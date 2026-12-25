@@ -89,8 +89,16 @@ export function phasesOf(
   const steps = stepsOf(metre);
   const [over, under] = rolls.among('lengths', LENGTHS);
   const every = rolls.among('every', [1, 2, 2]);
-  const figure = (name: string, length: number) =>
-    Array.from({ length }, (_, n) => rolls.whole(`${name}/${String(n)}`, 0, 3));
+  /** Which of a chord's tones a figure goes through, any three in a row different. */
+  const figure = (name: string, length: number): number[] => {
+    const tones: number[] = [];
+    while (tones.length < length) {
+      const last = new Set(tones.slice(-2));
+      const others = [0, 1, 2, 3].filter((tone) => !last.has(tone));
+      tones.push(rolls.among(`${name}/${String(tones.length)}`, others));
+    }
+    return tones;
+  };
   const high = figure('high', over);
   const low = figure('low', under);
   const passage = (name: string, rest: 'home' | 'open'): Passage => {
@@ -120,11 +128,13 @@ export function phasesOf(
       return [
         ...voice('lead', high, 3),
         ...voice('chord', low, 0),
-        sung(
-          'bass',
-          { onset: from, stepsLong: 2 * steps },
-          foldedInto(pitchAt(scale, root), 40),
-          { stirredBy: 0.1 },
+        ...[from, from + steps].map((at) =>
+          sung(
+            'bass',
+            { onset: at, stepsLong: steps },
+            foldedInto(pitchAt(scale, root), 40),
+            { stirredBy: 0.1 },
+          ),
         ),
       ];
     });

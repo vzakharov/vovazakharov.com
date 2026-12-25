@@ -13,6 +13,14 @@ export type Speaker = WithContext & { out: AudioNode };
 /** A place in the room that something else plays into, on the one strand it has. */
 export type Outlet = Movable<'heard'> & Speaker;
 
+/** What a page has things heard through that sound by themselves; both null while nothing can be heard. */
+export type Ears = {
+  /** Straight in the ear. */
+  speaker: () => Speaker | null;
+  /** From a place in the room. */
+  outlet: () => Outlet | null;
+};
+
 /** Where everything sounds: straight, and through the room. */
 type Ends = Record<'out' | 'sends', AudioNode>;
 

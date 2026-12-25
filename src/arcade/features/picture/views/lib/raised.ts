@@ -1,12 +1,17 @@
+import {
+  type Gaze,
+  type Painter,
+  type Shown,
+  backdropOf,
+  shakeOf,
+  layStanding,
+  FACES,
+  type Surface,
+  surfacesOf,
+} from '../../staging';
 import { type Canvas, canvasOf, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import type { Painter, Shown } from './actors';
-import { backdropOf } from './ground';
-import { shakeOf } from './sparks';
-import { type Depths, layStanding } from './stand';
-import { FACES, floorOf, type Surface, surfaceOf } from './surface';
+import { type Kit } from '../../kit';
 
 /** A board set aslant: where a step across and a step down it go on the canvas, in dots, and where its corner is. */
 type Slant = {
@@ -80,10 +85,21 @@ function slantOf({ design, layout, rolls }: Kit): Slant {
 /** How many dots deep the board itself is, where its near edges are seen. */
 const SLAB = 5;
 
+/** Whether a face met at a place is one that looks east or west: the dot before was past the cell's side, not its foot. */
+const cellAside = (
+  x: number,
+  y: number,
+  cellX: number,
+  cellY: number,
+  stepX: number,
+  stepY: number,
+): boolean =>
+  Math.floor(x + stepX) !== cellX && Math.floor(y + stepY) === cellY;
+
 /** Paints the board, and into `depths` how near what stands on it is. */
 function layBoard(
   canvas: Canvas,
-  depths: Depths,
+  depths: Float32Array,
   { design, layout: { field } }: Kit,
   surface: Surface,
   { across, down, origin, up }: Slant,
@@ -128,20 +144,9 @@ function layBoard(
   }
 }
 
-/** Whether a face met at a place is one that looks east or west: the dot before was past the cell's side, not its foot. */
-const cellAside = (
-  x: number,
-  y: number,
-  cellX: number,
-  cellY: number,
-  stepX: number,
-  stepY: number,
-): boolean =>
-  Math.floor(x + stepX) !== cellX && Math.floor(y + stepY) === cellY;
-
 /** The board as `slant` has it, as a gaze. */
-const gazeBy = ({ layout }: Kit, slant: Slant): Gaze => ({
-  field: layout.field,
+const gazeBy = ({ layout: { field } }: Kit, slant: Slant): Gaze => ({
+  field,
   walls: 1,
   holds: 'squat',
   swell: 1.6,
@@ -171,19 +176,21 @@ export function raisedOf(kit: Kit): Painter {
   const slant = slantOf(kit);
   const { across, down, origin } = slant;
   const gaze = gazeBy(kit, slant);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
-  let known: { surface: Surface; board: Canvas; depths: Depths } | null = null;
+  let known: { edition: number; board: Canvas; depths: Float32Array } | null =
+    null;
   const boardOf = (
     surface: Surface,
     wide: number,
     tall: number,
-  ): { board: Canvas; depths: Depths } => {
-    if (known?.surface.looksLike(surface) === true) return known;
+  ): { board: Canvas; depths: Float32Array } => {
+    const { edition } = surface;
+    if (known?.edition === edition) return known;
     const board = canvasOf(wide, tall);
     const depths = new Float32Array(wide * tall).fill(Number.POSITIVE_INFINITY);
     layBoard(board, depths, kit, surface, slant);
-    known = { surface, board, depths };
+    known = { edition, board, depths };
     return known;
   };
   const hide = (canvas: Canvas, { isDark }: Surface): void => {
@@ -199,7 +206,7 @@ export function raisedOf(kit: Kit): Painter {
   };
   return (canvas: Canvas, shown: Shown) => {
     const { scene } = shown;
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     const isDark = design.laws.dark > 0;
     if (!isDark) backdrop(canvas, field, scene.seconds, 0);
     const { board, depths } = boardOf(surface, canvas.wide, canvas.tall);

@@ -34,6 +34,8 @@ export const HAPPENINGS = [
   /** The player lost a life. */
   'die',
   'close',
+  /** The player went into a game within the game. */
+  'enter',
 ] as const;
 export type Happening = (typeof HAPPENINGS)[number];
 

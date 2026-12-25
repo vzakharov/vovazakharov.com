@@ -37,7 +37,9 @@ export type Effect =
   /** Turns the place's pull over. */
   | { do: 'flip' }
   /** Holds it where it is for so many ticks. */
-  | { do: 'stun'; to: Which; ticks: number };
+  | { do: 'stun'; to: Which; ticks: number }
+  /** Takes the player into a game of its own, and stands still until they are out of it. */
+  | { do: 'enter' };
 
 /** On what terms a meeting counts, beyond the two having met. */
 export const TERMS = [

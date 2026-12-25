@@ -273,7 +273,7 @@ const crown = ({ among, step }: Growth): Part[] => {
 };
 
 /** A sign of no known tongue. */
-const mark = ({ among, step }: Growth): Part[] => {
+const emblem = ({ among, step }: Growth): Part[] => {
   const pulse = step % 2 === 0 ? second : light;
   return [
     ...among<readonly Part[]>('sign', [
@@ -352,6 +352,6 @@ export const THINGS = {
   heart: { facing: 'front', grow: heart },
   egg: { facing: 'front', grow: egg },
   crown: { facing: 'front', grow: crown },
-  mark: { facing: 'front', grow: mark },
+  mark: { facing: 'front', grow: emblem },
   bone: { facing: 'front', grow: bone },
 } satisfies Record<string, Plan>;

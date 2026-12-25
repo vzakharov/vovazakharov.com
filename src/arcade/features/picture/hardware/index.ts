@@ -12,6 +12,7 @@ export {
   type Develop,
   four,
   lamps,
+  type Phosphor,
   plain,
   screened,
   segments,

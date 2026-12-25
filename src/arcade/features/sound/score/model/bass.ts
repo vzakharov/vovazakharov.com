@@ -1,7 +1,7 @@
 import { BASSES, type BassName } from '../config/kinds';
 import { chordOver, pitchAt } from '../lib/scale';
 import { type Bars, foldedInto, type Note, sung } from './note';
-import { inRow, startsOf, stepsOf } from './rhythm';
+import { endToEnd, startsOf, stepsOf } from './rhythm';
 
 /** The lowest pitch a cabinet has anything to say to. */
 const LOWEST = 38;
@@ -13,7 +13,7 @@ export function bassOf(name: BassName, bars: Bars): Note[] {
   const steps = stepsOf(metre);
   const starts = startsOf(metre);
   const spans = metre.beats.flatMap((beat, n) =>
-    inRow(cuts[beat === 6 ? 6 : 4], starts[n]),
+    endToEnd(cuts[beat === 6 ? 6 : 4], starts[n]),
   );
   return chords.flatMap((root, bar) => {
     const low = foldedInto(pitchAt(scale, root), LOWEST);

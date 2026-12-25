@@ -125,6 +125,11 @@ export const SAYS = {
     'TOUCH {W.a} AND {K:RUN} FROM YOU.',
     'AFTER {W.a} EVEN {K:FEAR} YOU.',
   ],
+  enters: [
+    'THERE IS A WHOLE GAME INSIDE {K.every}.',
+    'EACH {K.one} HAS A GAME IN IT. WIN THAT TO GET OUT.',
+    'GO INTO {K.a} AND WIN WHAT IS IN THERE.',
+  ],
   warps: [
     'STEP INTO {K.a} AND COME OUT ELSEWHERE.',
     '{K:SEND} YOU SOMEWHERE ELSE.',

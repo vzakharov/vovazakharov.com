@@ -1,17 +1,17 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import { dot3 } from '@/gpu/shared/view';
+import { dot3, type WithEye } from '@/gpu/shared/view';
 
 import { minus, type Vec3 } from '@/cube/entities/world';
 
 /** A machine's glass as an eye finds it: its middle, and which way it faces. */
-export type Placing = WithId & { middle: Vec3; facing: Vec3 };
+export type Placing = WithId & { centredAt: Vec3; faces: Vec3 };
 
 /** An eye, and the way it looks. */
-export type Looking = { eye: Vec3; looks: Vec3 };
+export type Looking = WithEye & { looks: Vec3 };
 
 /** A machine awake, and how many milliseconds a picture of its stays up: for good, on one too far to tell. */
-export type Awake = WithId & { every: number };
+export type Awake = WithId & { stays: number };
 
 /** How many machines hold a picture at once. */
 export const MOST_AWAKE = 10;
@@ -43,20 +43,20 @@ export function awakeFor(
   awake: ReadonlySet<string>,
 ): Awake[] {
   return machines
-    .flatMap(({ id, middle, facing }) => {
-      const to = minus(middle, eye);
+    .flatMap(({ id, centredAt, faces }) => {
+      const to = minus(centredAt, eye);
       const off = Math.hypot(...to);
-      if (off > SEEN_WITHIN || dot3(facing, to) >= 0) return [];
+      if (off > SEEN_WITHIN || dot3(faces, to) >= 0) return [];
       const isBehind = dot3(looks, to) < -0.1;
       const counts = off * (isBehind ? BEHIND : 1) * (awake.has(id) ? KEPT : 1);
       const rate = isBehind
         ? undefined
         : RATES.find(({ within }) => off <= within);
-      return [{ id, counts, every: rate?.every ?? Infinity }];
+      return [{ id, counts, stays: rate?.every ?? Infinity }];
     })
     .toSorted((a, b) => a.counts - b.counts)
     .slice(0, MOST_AWAKE)
-    .map(({ id, every }) => ({ id, every }));
+    .map(({ id, stays }) => ({ id, stays }));
 }
 
 /**
@@ -69,9 +69,9 @@ export const dueAt = (
   now: number,
 ): string[] =>
   awake
-    .map(({ id, every }) => {
+    .map(({ id, stays }) => {
       const last = painted.get(id);
-      return { id, late: last === undefined ? Infinity : (now - last) / every };
+      return { id, late: last === undefined ? Infinity : (now - last) / stays };
     })
     .filter(({ late }) => late >= 1)
     .toSorted((a, b) => (a.late === b.late ? 0 : b.late - a.late))

@@ -89,7 +89,7 @@ fn tubeLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let shade = 1.0 - 0.22 * dot(off * off, off * off) * 0.5;
   // What the glass itself scatters, so that black is not quite black.
   let haze = thrown.rgb * 0.05 + vec3f(0.0025, 0.003, 0.004);
-  return (shown * scan * mask * 1.75 * shade + haze) * rim;
+  return (shown * scan * mask * 2.05 * shade + haze) * rim;
 }
 
 /// The panel at `tex`, two lamps lying behind it.
@@ -99,7 +99,7 @@ fn panelLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let lamp = abs(abs(tex.y - 0.5) - 0.2);
   let ends = smoothstep(0.0, 0.06, tex.x) * smoothstep(0.0, 0.06, 1.0 - tex.x);
   let behind = (0.7 + 0.6 * exp(-lamp * lamp * 40.0)) * mix(0.55, 1.0, ends);
-  return (shown * 1.5 + vec3f(0.012)) * behind;
+  return (shown * 1.9 + vec3f(0.012)) * behind;
 }
 
 @fragment

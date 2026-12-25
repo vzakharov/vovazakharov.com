@@ -31,6 +31,8 @@ export const AIM_WEIGHTS: Record<AimGene, number> = {
 
 export const LINK_WEIGHTS: Record<LinkGene, number> = {
   touch: 1,
+  // No game made from nothing has another in it by itself: whoever makes it puts one there.
+  enter: 0,
   stomp: 1,
   ram: 1.1,
   ambush: 0.9,

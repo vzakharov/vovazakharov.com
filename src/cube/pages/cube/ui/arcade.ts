@@ -14,23 +14,24 @@ import {
   type Quad,
   type Room,
 } from '@/cube/entities/world';
+import type { Ears } from '@/cube/features/sound';
 
 import { type Awake, awakeFor, dueAt } from '../lib/awake';
 import { forward } from '../lib/camera';
 import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf } from '../lib/panel-controls';
-import type { StandingMachine } from '../lib/standing-machines';
+import type { StandingMachine, WithMachines } from '../lib/standing-machines';
 import { seatFor, type Sitter } from './arcade-seat';
-import { callersOf, type Ears } from './arcade-sound';
-import { type Glasses, MARQUEE } from './glasses';
+import { callersOf } from './arcade-sound';
+import { type Glasses, MARQUEE, type WithGlasses } from './glasses';
 
 /** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
-type Sight = AtEpoch & {
-  frame: Room;
-  at: Pose;
-  machines: readonly StandingMachine[];
-  glasses: Glasses;
-};
+type Sight = AtEpoch &
+  WithGlasses &
+  WithMachines & {
+    frame: Room;
+    seenFrom: Pose;
+  };
 
 /** How long a frame may spend on painting glasses, in milliseconds, past the first. */
 const PAINTING = 3;
@@ -57,9 +58,9 @@ export type Arcade = Sitter & {
 
 /** `awake` with those yet to find their game looked at again soon, however far off. */
 const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
-  awake.map(({ id, every }) => ({
+  awake.map(({ id, stays }) => ({
     id,
-    every: glasses.isTitled(id) ? every : Math.min(every, STARTING),
+    stays: glasses.isTitled(id) ? stays : Math.min(stays, STARTING),
   }));
 
 /**
@@ -72,7 +73,7 @@ export function openArcade(ears: Ears | null): Arcade {
   const machinesMade = (): Machines => (made ??= createMachines());
   /** What each floor writes its machines' letters as. */
   const glyphs = new Map<number, ReturnType<typeof floorGlyphs>>();
-  const machineAt = ({ slot, cabinet: { room } }: StandingMachine): Machine => {
+  const machineAt = ({ slot, built: { room } }: StandingMachine): Machine => {
     if (!glyphs.has(room.n)) glyphs.set(room.n, floorGlyphs(room.n));
     return machinesMade().at(slot, glyphs.get(room.n));
   };
@@ -141,7 +142,7 @@ export function openArcade(ears: Ears | null): Arcade {
 
   return {
     frame: (sight) => {
-      const { frame, at: pose, glasses, epochMs } = sight;
+      const { frame, seenFrom: pose, glasses, epochMs } = sight;
       standing = sight.machines;
       callers?.hear(standing, pose, epochMs, seat.played()?.id ?? null);
       if (standing.length === 0 && uploaded === null) return [];
@@ -160,15 +161,15 @@ export function openArcade(ears: Ears | null): Arcade {
         );
       }
       const played = seat.played();
-      return machines.flatMap(({ id, middle: [x, y, z], cabinet }) =>
+      return machines.flatMap(({ id, centredAt: [x, y, z], built }) =>
         Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
           ? []
-          : controlsOf(cabinet.panel, played?.id === id ? played.held : 0),
+          : controlsOf(built.panel, played?.id === id ? played.bitsHeld : 0),
       );
     },
     isOffered: (pose) => seat.isOffered(pose, standing),
     take: (pose) => seat.take(pose, standing),
-    ...pick(seat, 'eye', 'leave', 'hold'),
+    ...pick(seat, 'eye', 'getUp', 'hold'),
     quit: seat.dispose,
     dispose: () => {
       seat.dispose();

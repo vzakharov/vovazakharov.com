@@ -7,6 +7,7 @@ export {
   SHORTEST,
   type Showing,
   type Verdict,
+  verdictOn,
 } from './model/judge';
 export {
   flailing,

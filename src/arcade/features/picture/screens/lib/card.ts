@@ -1,7 +1,7 @@
 import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Font } from '../../type';
 import { headOf } from './page';
 import { drawRebus, picturesIn, type Pitch } from './rebus';
@@ -32,6 +32,9 @@ type Room = {
   most: number;
   least: number;
 };
+
+/** How many dots there are between a row's words and the next one's pictures, at least. */
+const APART = 4;
 
 /** The setting with the fewest pages, and of those the largest letters and the largest pictures there is room for. */
 function settingOf({ words, font, fine }: Kit, room: Room): Setting {
@@ -74,9 +77,6 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
   }
   return setIn(fine, Math.min(from, least), 1);
 }
-
-/** How many dots there are between a row's words and the next one's pictures, at least. */
-const APART = 4;
 
 /** For how many seconds each page of a card with several stands. */
 export const PAGE_STANDS = 4.5;

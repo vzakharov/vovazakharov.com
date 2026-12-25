@@ -1,9 +1,10 @@
 import { YOU } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import { type Box, type Canvas, fill, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 import { type Font, logoOf } from '../../type';
 
@@ -69,7 +70,7 @@ type Title = (canvas: Canvas, prompt: string, seconds: number) => void;
 
 /** The machine's name, its cast, who made it and when, and a line that blinks. */
 export function titleOf(kit: Kit): Title {
-  const { chip, words, font, sheet, palette, lettering } = kit;
+  const { chip, words, font, sheet, palette, lettering, isWire } = kit;
   const name = words.title;
   const rolls = kit.rolls.under('title');
   const { wide, tall, monitor } = CHIPS[chip];
@@ -83,7 +84,7 @@ export function titleOf(kit: Kit): Title {
     wide: wide - (wide >> 4),
     tall: Math.round(tall * rolls.among('tall', [0.32, 0.38, 0.44])),
   };
-  const logo = logoOf(broken(name, isFine ? 3 : 2), span, lettering);
+  const logo = logoOf(broken(name, isFine ? 3 : 2), span, lettering, isWire);
   const logoAt = {
     x: (wide - span.wide) >> 1,
     y: Math.round(tall * (isLow ? 0.36 : 0.09)),

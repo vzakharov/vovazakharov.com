@@ -1,7 +1,6 @@
 export { type Hit, kitOf } from './model/drums';
 export {
   type Asked,
-  type Instrument,
   instrumentOf,
   type Loud,
   played,

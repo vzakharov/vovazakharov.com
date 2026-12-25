@@ -6,7 +6,9 @@ type Weights = readonly [number, number, number, number, number, number];
 function biquad([b0, b1, b2, a0, a1, a2]: Weights): Filter {
   let [x1, x2, y1, y2] = [0, 0, 0, 0];
   return (x) => {
-    const y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    const full = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+    // Numbers next to nothing take a processor many times as long as any other.
+    const y = Math.abs(full) < 1e-15 ? 0 : full;
     x2 = x1;
     x1 = x;
     y2 = y1;

@@ -20,6 +20,7 @@ import {
   bearingOf,
   bodiesHeard,
   createSoundscape,
+  type Ears,
   heardFrom,
   type LetGo,
   type SoundCue,
@@ -36,7 +37,6 @@ import {
 import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
 import type { Body } from '../lib/visitors';
-import type { Ears } from './arcade-sound';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
 import { type Telephone, telephone } from './telephone';

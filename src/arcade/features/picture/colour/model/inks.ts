@@ -28,7 +28,7 @@ export const ROW = {
   kinds: 8,
 } as const;
 
-export const ROWS = 32;
+export const INK_ROWS = 32;
 
 /** How many inks a sky goes through. */
 export const SKY = 24;

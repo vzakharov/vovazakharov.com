@@ -5,7 +5,7 @@ import { callingOf, MOST_CALLING, type Within } from './calling';
 
 const at = (id: string, sidesOff: number, walls = 0): Within => ({
   id,
-  from: { position: [sidesOff, 0, 0], sidesOff, walls },
+  reach: { position: [sidesOff, 0, 0], sidesOff, walls },
 });
 const ids = (all: ReadonlyArray<{ id: string }>) => all.map(({ id }) => id);
 
@@ -24,7 +24,7 @@ describe('which machines call out', () => {
     assert.deepEqual(ids(calling), ['near']);
     const [open] = calling;
     const [walled] = callingOf([at('near', 1, 1)], new Set(), null);
-    assert.ok((walled?.level ?? 0) < (open?.level ?? 0));
+    assert.ok((walled?.loudness ?? 0) < (open?.loudness ?? 0));
   });
 
   it('one already calling is not taken over by another a step nearer', () => {
@@ -41,6 +41,6 @@ describe('which machines call out', () => {
     assert.equal(rest.length, 0);
     assert.equal(other?.id, 'other');
     const [heard] = callingOf([at('other', 0.6)], new Set(), null);
-    assert.ok(other.level < (heard?.level ?? 0) / 2);
+    assert.ok(other.loudness < (heard?.loudness ?? 0) / 2);
   });
 });

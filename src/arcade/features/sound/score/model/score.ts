@@ -13,7 +13,7 @@ import { MODE_NAMES, type ModeName, MODES, type Temper } from '../config/modes';
 import type { Scaled } from '../lib/scale';
 import { type Jingle, jinglesOf } from './jingles';
 import { drawn } from './motif';
-import type { Ground, Pace, Passage } from './note';
+import type { Ground, Looping, Pace, Passage } from './note';
 import { heartOf, phasesOf, scareOf, sirenOf } from './pulses';
 import { barOf, paletteOf } from './rhythm';
 import { shared } from './share';
@@ -21,22 +21,21 @@ import { suited } from './temper';
 import { type Material, tuneOf } from './tune';
 
 /** All the music one machine has. */
-export type Score = Scaled & {
-  kind: ScoreKind;
-  mode: ModeName;
-  metre: MetreName;
-  /** How late every other step comes, as a share of one. */
-  swung: number;
-  /** Its parts, played round. */
-  loop: readonly Passage[];
-  /** What goes round instead while what hunts is scared. */
-  scared: Passage;
-  jingles: Record<Jingle, Passage>;
-  /** Semitones it has risen by when the aim is reached. */
-  climbs: number;
-  /** How much of what presses it is the aim's coming near, from 0 to 1, over what is dangerous. */
-  leans: number;
-};
+export type Score = Scaled &
+  Looping & {
+    kind: ScoreKind;
+    mode: ModeName;
+    metre: MetreName;
+    /** How late every other step comes, as a share of one. */
+    swung: number;
+    /** What goes round instead while what hunts is scared. */
+    scared: Passage;
+    jingles: Record<Jingle, Passage>;
+    /** Semitones it has risen by when the aim is reached. */
+    climbs: number;
+    /** How much of what presses it is the aim's coming near, from 0 to 1, over what is dangerous. */
+    leans: number;
+  };
 
 /** Seconds a sixteenth takes by what a game is like, and when it presses. */
 function paceOf({ haste, threat, calm }: Temper, rolls: Rolls): Pace {

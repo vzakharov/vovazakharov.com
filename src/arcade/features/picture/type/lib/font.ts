@@ -115,7 +115,8 @@ export function fontOf(face: Face): Font {
           });
         }
       };
-      for (const [n, letter] of [...text].entries()) {
+      for (let n = 0; n < text.length; n += 1) {
+        const letter = text.charAt(n);
         if (letter === ' ') continue;
         const x = left + n * pitch * scale;
         if (shadow !== undefined) put(x + scale, at.y + scale, letter, shadow);
