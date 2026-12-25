@@ -22,7 +22,7 @@ export type Change = Turned & {
 };
 
 /** Who does what to whom, and that is the end of whom. */
-export type Feud = { who: string; does: string; whom: readonly string[] };
+type Feud = { who: string; does: string; whom: readonly string[] };
 
 /** A small world: where it is, what runs low there, who is in it, and what they do to each other. */
 export type Theme = Placed & {

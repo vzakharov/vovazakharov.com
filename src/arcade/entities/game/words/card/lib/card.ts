@@ -7,7 +7,7 @@ import { perilsTold } from './perils';
 import { twistsTold } from './twists';
 
 /** How many lines there is room for beside the screen. */
-export const MOST_LINES = 5;
+const MOST_LINES = 5;
 
 /**
  * How a design is played: from the hand to what wins the round, then what to

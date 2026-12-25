@@ -18,7 +18,7 @@ export type Said = Readonly<Record<string, string | number>>;
 export type Figures = ReadonlyArray<KindId | Sign>;
 
 /** The most letters a line has: two rows beside the screen. */
-export const LONGEST_LINE = 68;
+const LONGEST_LINE = 68;
 
 /** What a voice puts round an aim, at the most. */
 const FRAME = 16;
