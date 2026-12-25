@@ -1,62 +1,66 @@
+import type { Timed, WithText } from '@/kernel/shared/typings';
+
+import type { Reach } from '@/scene/shared/lib/plane';
+
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
 import { speckle, type Spot, TURN } from '../../canvas';
-import { INK, inkOf, SLOT } from '../../colour';
-import { type Kit } from '../../kit';
+import { INK, inkOf, SLOT, type WithInk } from '../../colour';
+import type { Kit } from '../../kit';
 import type { Mark } from '../../scene';
+import type { Patch } from '../model/sight';
 
-/** A bit of something flying, in cells; `size` a share of a cell. */
-export type Spark = Spot & { ink: number; size: number };
+/** A bit of something flying, in cells. */
+export type Spark = Patch & WithInk;
 
 /** A few letters rising from where something happened. */
-export type Pop = Spot & { text: string; ink: number };
+export type Pop = Spot & WithText & WithInk;
 
-/** How what happens is seen: how many bits, for how long, how far, and whether they come in or go out. */
-type Burst = {
-  count: number;
-  lasts: number;
-  far: number;
-  gathers?: boolean;
-  size?: number;
-};
+/** How what happens is seen: how many bits, for how long, how far, how large each, and whether they come in rather than go out. */
+type Burst = Reach &
+  Timed & {
+    bits: number;
+    large: number;
+    gathers?: boolean;
+  };
 
 const BURSTS: Partial<Record<Happening, Burst>> = {
-  end: { count: 12, lasts: 0.45, far: 1.7, size: 0.22 },
-  die: { count: 34, lasts: 0.95, far: 5, size: 0.3 },
-  turn: { count: 8, lasts: 0.35, far: 1.1, size: 0.16 },
-  bring: { count: 8, lasts: 0.3, far: 1.2, gathers: true, size: 0.14 },
-  tally: { count: 10, lasts: 0.5, far: 1.6, size: 0.18 },
-  fill: { count: 8, lasts: 0.4, far: 1.2, gathers: true, size: 0.16 },
-  fling: { count: 5, lasts: 0.22, far: 0.8, size: 0.14 },
-  bounce: { count: 4, lasts: 0.18, far: 0.6, size: 0.12 },
-  warp: { count: 14, lasts: 0.45, far: 1.8, gathers: true, size: 0.14 },
-  dig: { count: 5, lasts: 0.3, far: 0.8, size: 0.16 },
-  stun: { count: 6, lasts: 0.35, far: 0.9, size: 0.14 },
-  scare: { count: 26, lasts: 0.7, far: 6, size: 0.16 },
-  flip: { count: 16, lasts: 0.45, far: 3, size: 0.14 },
-  jump: { count: 4, lasts: 0.22, far: 0.6, size: 0.12 },
+  end: { bits: 12, seconds: 0.45, reach: 1.7, large: 0.22 },
+  die: { bits: 34, seconds: 0.95, reach: 5, large: 0.3 },
+  turn: { bits: 8, seconds: 0.35, reach: 1.1, large: 0.16 },
+  bring: { bits: 8, seconds: 0.3, reach: 1.2, gathers: true, large: 0.14 },
+  tally: { bits: 10, seconds: 0.5, reach: 1.6, large: 0.18 },
+  fill: { bits: 8, seconds: 0.4, reach: 1.2, gathers: true, large: 0.16 },
+  fling: { bits: 5, seconds: 0.22, reach: 0.8, large: 0.14 },
+  bounce: { bits: 4, seconds: 0.18, reach: 0.6, large: 0.12 },
+  warp: { bits: 14, seconds: 0.45, reach: 1.8, gathers: true, large: 0.14 },
+  dig: { bits: 5, seconds: 0.3, reach: 0.8, large: 0.16 },
+  stun: { bits: 6, seconds: 0.35, reach: 0.9, large: 0.14 },
+  scare: { bits: 26, seconds: 0.7, reach: 6, large: 0.16 },
+  flip: { bits: 16, seconds: 0.45, reach: 3, large: 0.14 },
+  jump: { bits: 4, seconds: 0.22, reach: 0.6, large: 0.12 },
 };
 
 /** All that flies about `marks`, by nothing but how long ago each was. */
 export function sparksOf({ palette }: Kit, marks: readonly Mark[]): Spark[] {
   return marks.flatMap(({ what, kind, x, y, ago }): Spark[] => {
     const burst = BURSTS[what];
-    if (burst === undefined || ago >= burst.lasts) return [];
-    const { count, lasts, far, gathers = false, size = 0.16 } = burst;
-    const share = ago / lasts;
+    if (burst === undefined || ago >= burst.seconds) return [];
+    const { bits, seconds, reach, gathers = false, large } = burst;
+    const share = ago / seconds;
     // Fast at first and slower and slower, as in thick air.
     const gone = gathers ? 1 - share : 1 - (1 - share) ** 2;
     const seed = Math.floor(x * 31 + y * 17);
     const row = palette.rowOf(kind);
-    return Array.from({ length: count }, (_, n): Spark => {
-      const angle = ((n + speckle(n, 1, seed) * 0.7) / count) * TURN;
-      const reach = far * gone * (0.45 + 0.55 * speckle(n, 2, seed));
+    return Array.from({ length: bits }, (_, n): Spark => {
+      const angle = ((n + speckle(n, 1, seed) * 0.7) / bits) * TURN;
+      const off = reach * gone * (0.45 + 0.55 * speckle(n, 2, seed));
       const slot = [SLOT.light, SLOT.main, SLOT.second][n % 3] ?? SLOT.main;
       return {
-        x: x + Math.cos(angle) * reach,
-        y: y + Math.sin(angle) * reach,
+        x: x + Math.cos(angle) * off,
+        y: y + Math.sin(angle) * off,
         ink: share < 0.2 ? INK.white : inkOf(row, slot),
-        size: size * (1 - share * 0.7),
+        across: large * (1 - share * 0.7),
       };
     });
   });

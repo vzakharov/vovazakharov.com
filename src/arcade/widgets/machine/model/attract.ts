@@ -97,6 +97,7 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
         acts: [act],
         voiceOf: () => null,
         seed: CRITIC_SEED,
+        areDoorsAlike: true,
         says: {
           won: ({ words }) => words.won,
           lost: ({ words }) => words.lost,

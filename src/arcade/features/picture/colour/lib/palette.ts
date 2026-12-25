@@ -10,9 +10,10 @@ import { apart, type Gun } from './guns';
 /** How light it is behind the things: black, a deep colour, or daylight. */
 export type Hour = 'night' | 'dusk' | 'day';
 
+type WithHour = { hour: Hour };
+
 /** Every ink's colour, and which row each kind is drawn in. */
-export type Palette = {
-  hour: Hour;
+export type Inks = WithHour & {
   colours: readonly Rgb[];
   /** The row of the kind's bodies of `hue`, or of its tiles. */
   rowOf: (kind: KindId, hue?: number) => number;
@@ -53,26 +54,23 @@ function huesOf(
   return hues;
 }
 
-type Setting = {
-  design: Design;
+type Setting = WithHour & {
   gun: Gun;
-  hour: Hour;
   /** How strong its colours are beside a plain machine's. */
   vivid: number;
-  rolls: Rolls;
 };
 
-/** The seven inks of one thing whose own colour is `hue`. */
+/** The seven inks of one thing whose own colour is `hue`, its shades leaning `leans` degrees off it. */
 function paintsOf(
-  { gun, hour, vivid, rolls }: Setting,
+  { gun, hour, vivid }: Setting,
   role: Kind['role'],
   hue: number,
   second: number,
+  leans: number,
 ): Record<Slot, Rgb> {
   const wish = WISHES[role];
   const strong = wish.strong * vivid;
   const light = hour === 'day' ? wish.light * 0.78 : wish.light;
-  const leans = rolls.share('leans') < 0.5 ? 18 : -18;
   const other = role === 'ground' ? light * 0.72 : hour === 'day' ? 0.72 : 0.86;
   return {
     [SLOT.main]: gun(light, strong, hue),
@@ -86,9 +84,13 @@ function paintsOf(
 }
 
 /** The colours of a machine playing `design`, all its choices of them thrown by `rolls`. */
-export function paletteOf(setting: Setting): Palette {
-  const { design, gun, hour, vivid, rolls } = setting;
-  const { kinds } = design;
+export function paletteOf(
+  { kinds }: Design,
+  rolls: Rolls,
+  setting: Setting,
+): Inks {
+  const { gun, hour, vivid } = setting;
+  const leans = rolls.share('leans') < 0.5 ? 18 : -18;
   const ground = rolls.whole('ground', 0, 23) * 15;
   const hues = huesOf(kinds, ground, rolls);
   const colours: Rgb[] = Array.from({ length: INK_ROWS * 8 }, () => [0, 0, 0]);
@@ -103,9 +105,9 @@ export function paletteOf(setting: Setting): Palette {
   for (const [id, kind] of kinds.entries()) {
     const hue = hues.get(id) ?? 0;
     const second = hue + gap + rolls.whole(`second/${String(id)}`, -2, 2) * 15;
-    setRow(ROW.kinds + id, paintsOf(setting, kind.role, hue, second));
+    setRow(ROW.kinds + id, paintsOf(setting, kind.role, hue, second, leans));
     if (kind.form === 'body' && kind.hued && spare < INK_ROWS) {
-      setRow(spare, paintsOf(setting, kind.role, hue + 165, hue));
+      setRow(spare, paintsOf(setting, kind.role, hue + 165, hue, leans));
       rowsOfTwo.set(id, spare);
       spare += 1;
     }

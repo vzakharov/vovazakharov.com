@@ -250,6 +250,74 @@ its player stands: the lettering first, since a card of rules nobody can read is
 a wall. The floor's look is the cube's, so the lead turns it down and the cube
 session looks at it seated and from across the room.
 
+And on my having cut that tube to a third all over:
+
+> I think we can try this mechanics: the outer view stays more or less the same
+> (maybe just a tad subtler), but as you start playing the outer layer all but
+> fades (not on-off though, there should be a transition) immersion and stuff,
+> as if you "stop noticing" it
+
+So the floor's tube is as it was, a tad subtler, and how much of it an eye sees
+is the eye's own state: it goes to next to nothing over the first seconds of
+play and comes back, slower, once the player has got up. It is attention rather
+than the glide into the seat, so it goes on fading after the eye has arrived,
+and dying brings a little of it back. Only the lens reads it, which is how one
+player's eye presents the world, so two players still stand in the same room.
+The cube session builds it.
+
+On the review board:
+
+> when building the board don't generate the artifact itself, as two sessions
+> are working in parallel, you'll be stepping on each other's toes
+
+So this branch only commits what a board is made of — frames under
+`docs/remove-before-merging/frames/`, with what was said of each — and neither
+the lead nor a child publishes or republishes a board artifact.
+
+> so roughly 4.5 × 10³⁷ machines.
+>
+> what about the overall possible (combinatorial) quantity given the language?
+
+Counted by writing sentences at random into the grammar and keeping those it
+holds to be games (200,000 samples):
+
+| what is counted                                             | how many   |
+| ----------------------------------------------------------- | ---------- |
+| aims with a whole way to them                               | 911        |
+| sentences of one act, up to two perils and two twists       | 5.8 × 10^7 |
+| the same with as many perils and twists as fit              | ~10^10     |
+| three acts steered alike, as the machines have them at most | 7 × 10^21  |
+| by hand, `then` and doors without end                       | no limit   |
+
+Each has 999,999 numbers, a layout and a cast each. **The cube has far more
+machines than dice to tell them apart**: a machine's number comes of its room's
+`grain`, one 32-bit word, so a floor holds at most about 4 billion rooms' worth
+of different machines and then repeats.
+
+On which, and on my having said I leave it so:
+
+> but what about "nestings"? first, they can be virtually unlimited (we can have
+> nestings within nestings), second even with a fixed number I guess we can
+> quickly reach a 10e37 (or more)?
+
+> on the other hand -- "finding an exact twin" could be an achievement in itself
+
+Right about the language: 565,000 of the one-act sentences have doors, so each
+door deeper multiplies by that. Six deep passes 10^37, and so do three acts with
+a door each. The machines had doors one deep and never in a game of several
+acts, for no reason but that nobody had written it: now any act may have them,
+and what is behind one may too.
+
+The dice stay narrow, because of his second thought. Two rooms of a floor with
+one `grain` hold the same machines, and at four machines a room floor 10 has
+seven such pairs, each room with four or five: (48, 403) and (212, 200);
+(69, 391) and (288, 362); (116, 200) and (457, 40); (131, 242) and (483, 323);
+(131, 323) and (483, 242); (198, 311) and (350, 412); (198, 412) and (350, 311).
+
+**A twin is found by one's own score**: bests are kept by sentence in the
+player's browser, so a machine never touched already has their name on its
+table. Sitting down at it says so.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

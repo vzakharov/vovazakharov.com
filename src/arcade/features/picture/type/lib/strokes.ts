@@ -4,10 +4,14 @@ import type { Glyphs } from '../model/glyphs';
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
 export type Node = readonly [number, number];
 
+/** The letters a machine writes in; null where all is Latin. */
+export type WithGlyphs = { glyphs: Glyphs | null };
+
 /** How a machine's letters are written, small or large. */
-export type Script = {
-  /** Null where all is Latin. */
-  glyphs: Glyphs | null;
+export type Script = WithGlyphs & {
+  /** How thick strokes down and strokes across are, in the letters' own measure. */
+  stem: number;
+  bar: number;
   /** Whether corners are square rather than cut. */
   square: boolean;
   /** How far down the middle bar of a letter lies, 3 being half way. */

@@ -15,14 +15,16 @@ export function marqueeOf(own: Kit): (glass: Glass) => void {
   const kit = kitOf(own, { chip: 'board', view });
   const { design, words, sheet, lettering } = kit;
   const rolls = kit.rolls.under('marquee');
-  const palette = paletteOf({
+  const palette = paletteOf(
     design,
-    gun: GUNS.free,
-    hour: 'night',
-    vivid: 1.2,
     // The same colours the glass has, where its hardware has them.
-    rolls: kit.rolls.under('colour'),
-  });
+    kit.rolls.under('colour'),
+    {
+      gun: GUNS.free,
+      hour: 'night',
+      vivid: 1.2,
+    },
+  );
   const scene = rolls.among<Scenery>('scene', [
     'rays',
     'sunset',
@@ -45,7 +47,7 @@ export function marqueeOf(own: Kit): (glass: Glass) => void {
         if (member === undefined) continue;
         const picture = sheet.drawn(
           member.thing,
-          { step: n, heading: n === 0 ? 0 : 16 },
+          { strides: n, faces: n === 0 ? 0 : 16 },
           { wide: side, tall: side },
         );
         lay(
@@ -53,7 +55,7 @@ export function marqueeOf(own: Kit): (glass: Glass) => void {
           picture,
           { x: n === 0 ? 3 : wide - side - 3, y: (tall - side) >> 1 },
           {
-            row: palette.rowOf(member.id),
+            inkRow: palette.rowOf(member.id),
             flip: n === 1 && sheet.facing(member.thing) === 'side',
           },
         );
@@ -62,8 +64,8 @@ export function marqueeOf(own: Kit): (glass: Glass) => void {
     const span = { wide: wide - margin * 2, tall: Math.round(tall * 0.84) };
     const logo = logoOf(broken(words.title, 2), span, {
       ...lettering,
-      rim: 2,
-      depth: Math.max(3, lettering.depth),
+      edging: 2,
+      back: Math.max(3, lettering.back),
     });
     lay(canvas, logo, { x: margin, y: (tall - span.tall) >> 1 });
     const edge = rolls.among('edge', [INK.white, INK.side, INK.accent]);

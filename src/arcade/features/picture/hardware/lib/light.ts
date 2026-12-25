@@ -1,12 +1,4 @@
-import {
-  FACE,
-  INK,
-  INK_ROWS,
-  type Palette,
-  ROW,
-  SKY,
-  SLOT,
-} from '../../colour';
+import { FACE, INK, INK_ROWS, type Inks, ROW, SKY, SLOT } from '../../colour';
 
 /** How light each slot of a thing is where there is but one colour. */
 const SLOTS = {
@@ -20,7 +12,7 @@ const SLOTS = {
 };
 
 /** How light every ink is, from 0 to 1, for glass that has light and no colour: what words are written in is lit whole, a screen of dots being no letter. */
-export function lightsOf({ quiet }: Palette): Float32Array {
+export function lightsOf({ quiet }: Inks): Float32Array {
   const lights = new Float32Array(INK_ROWS * 8);
   for (const row of Array.from({ length: INK_ROWS }, (_, n) => n)) {
     if (row < ROW.scared) continue;

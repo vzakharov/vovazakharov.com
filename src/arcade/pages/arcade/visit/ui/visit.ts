@@ -1,11 +1,11 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { PAD } from '@/arcade/entities/game';
+import { shelf, shelved } from '@/arcade/features/shelf';
 import { createMachines, type Play } from '@/arcade/widgets/machine';
 
 import { handsOn, leaning, swipesOn } from '../../hands';
 import { addressOf, FARTHEST, placeAt } from '../../language';
-import { shelf, shelved } from '../../shelf';
 import { slotAt } from '../lib/slot';
 import {
   isDark,
@@ -300,8 +300,11 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     const standing = row.at(walk.front);
     if (held !== was) standing?.stand.press(held);
     if (onNow === null) {
-      if ((held & ~was & PAD.button) === 0) {roam(time);}
-      else {begin('you');}
+      if ((held & ~was & PAD.button) === 0) {
+        roam(time);
+      } else {
+        begin('you');
+      }
     }
     if (isStill) {
       row.seek(walk.front);

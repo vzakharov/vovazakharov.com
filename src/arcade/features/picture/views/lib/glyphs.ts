@@ -1,18 +1,18 @@
 import { downOf, eastOf } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import {
-  type Actor,
-  type Painter,
-  type Playing,
-  tailOf,
-  writeOver,
-  sparksOf,
-  darkOf,
-} from '../../staging';
 import { type Box, type Canvas, cycled, fill, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
+import {
+  type Actor,
+  darkOf,
+  type Painter,
+  type Playing,
+  sparksOf,
+  tailOf,
+  writeOver,
+} from '../../staging';
 
 /** What a terminal draws its walls with. */
 const MASONRY = ['hash', 'block', 'pipes', 'screen'] as const;
@@ -82,7 +82,7 @@ export function glyphsOf(kit: Kit): Painter {
     const box = boxOf(column, row);
     fill(canvas, box, isTurned ? ink : INK.back);
     const at = {
-      x: box.x + ((cell.wide - font.pitch + 1) >> 1),
+      x: box.x + ((cell.wide - font.perLetter + 1) >> 1),
       y: box.y + ((cell.tall - font.tall) >> 1),
     };
     font.write(canvas, letter, at, { ink: isTurned ? INK.box : ink });
@@ -171,7 +171,7 @@ export function glyphsOf(kit: Kit): Painter {
   };
 
   /** Which way the player is turned, as a line in the next cell that way. */
-  const layAim = (canvas: Canvas, { x, y, heading }: Actor): void => {
+  const layAim = (canvas: Canvas, { x, y, faces: heading }: Actor): void => {
     const [dx, dy] = [eastOf(heading), downOf(heading)];
     const next = cellOf({ x: x + dx * 1.2, y: y + dy * 1.2 });
     if (next === null) return;
@@ -191,11 +191,11 @@ export function glyphsOf(kit: Kit): Painter {
       const member = cast[kind];
       if (kind === 0 || member === undefined) {
         if (ground !== '') write(canvas, [column, row], ground, INK.dim);
-      } else if (member.kind.role === 'ground') {
+      } else if (member.nature.role === 'ground') {
         layWall(canvas, scene, column, row, kind);
       } else {
         const ink = member.texture === null ? INK.accent : INK.dim;
-        write(canvas, [column, row], member.letter, ink);
+        write(canvas, [column, row], member.sign, ink);
       }
     }
     for (const spot of laws.tail > 0 ? tailOf(scene) : []) {
@@ -206,7 +206,7 @@ export function glyphsOf(kit: Kit): Painter {
       const { member, isHidden, nth, x, y } = actor;
       if (isHidden || isDark(x, y)) continue;
       const isYou = member.id === YOU;
-      const letter = nth === null ? member.letter : String(nth % 10);
+      const letter = nth === null ? member.sign : String(nth % 10);
       for (const at of cellsUnder(actor)) {
         write(canvas, at, letter, INK.text, isYou);
       }

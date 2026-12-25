@@ -1,21 +1,37 @@
-import { type Box, type Canvas, dot, fill, line, polygon } from '../../canvas';
+import type { Timed } from '@/kernel/shared/typings';
 
-/** A square to draw a sign in, its sides from 0 to 1 whatever dots it has. */
-export type Slate = {
-  /** How many dots its lesser side has. */
-  side: number;
-  seconds: number;
-  disc: (x: number, y: number, reach: number, ink: number) => void;
-  /** A box about its middle. */
-  bar: (x: number, y: number, wide: number, tall: number, ink: number) => void;
-  /** Filled, its corners as `x, y, x, y…`. */
-  shape: (corners: readonly number[], ink: number) => void;
-  line: (
-    from: readonly [number, number],
-    to: readonly [number, number],
-    ink: number,
-  ) => void;
-};
+import type { WithSide } from '@/scene/shared/lib/plane';
+
+import {
+  type Box,
+  type Canvas,
+  dot,
+  fill,
+  line,
+  polygon,
+  type Wiry,
+} from '../../canvas';
+
+/** A square to draw a sign in, its sides from 0 to 1 though its lesser one has `side` dots. */
+export type Slate = WithSide &
+  Timed & {
+    disc: (x: number, y: number, reach: number, ink: number) => void;
+    /** A box about its middle. */
+    bar: (
+      x: number,
+      y: number,
+      wide: number,
+      tall: number,
+      ink: number,
+    ) => void;
+    /** Filled, its corners as `x, y, x, y…`. */
+    shape: (corners: readonly number[], ink: number) => void;
+    line: (
+      from: readonly [number, number],
+      to: readonly [number, number],
+      ink: number,
+    ) => void;
+  };
 
 export function slateOn(canvas: Canvas, box: Box, seconds: number): Slate {
   const { wide, tall } = box;
@@ -77,11 +93,9 @@ export function slateOn(canvas: Canvas, box: Box, seconds: number): Slate {
 }
 
 /** How the signs of one machine are drawn. */
-export type Drawn = {
+export type Drawn = Wiry & {
   /** Which ways a stick can be pushed there, each a step across and down. */
   ways: ReadonlyArray<readonly [number, number]>;
-  /** Whether no more than their edges are drawn. */
-  isWire: boolean;
 };
 
 export type Drawer = (slate: Slate, drawn: Drawn) => void;

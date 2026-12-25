@@ -5,4 +5,4 @@ export {
   type Wall,
   WALLS,
 } from './config/textures';
-export { GRAINS, NEIGHBOURS, type Tiling, tilingOf, WAYS } from './lib/tiling';
+export { type Tiling, tilingOf, VARIANTS, WAYS } from './lib/tiling';
