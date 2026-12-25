@@ -49,12 +49,14 @@ Three things follow:
 
 **A third door, `.github/workflows/preview.yml`, never reaches production.**
 Dispatched by hand for one site from any ref, it publishes through
-`scripts/publish-site.sh <site> --preview` to one of two slots —
-`vzakharov/preview.vovazakharov.com` (slot 1, the default) or
-`vzakharov/preview2.vovazakharov.com` (slot 2), each serving whichever site came
-to it last — in a concurrency group per slot, apart from `pages`.
-`.claude/skills/preview/SKILL.md` § "Published, for someone else to look at"
-carries how it is used. Майя has a slot of her own,
+`scripts/publish-site.sh <site> --preview` to one of three slots —
+`vzakharov/preview.vovazakharov.com` (slot 1, the default),
+`vzakharov/preview2.vovazakharov.com` (slot 2) or
+`vzakharov/preview3.vovazakharov.com` (slot 3), each serving whichever site came
+to it last — in a concurrency group per slot, apart from `pages`. A vova preview
+deploys the cube's Worker too: slots 1 and 2 share one, and slot 3 has its own,
+with a world of its own. `.claude/skills/preview/SKILL.md` § "Published, for
+someone else to look at" carries how it is used. Майя has a slot of her own,
 `vzakharov/preview.mayawonders.com`, which `.github/workflows/maya-preview.yml`
 republishes from a `claude/maya-*` branch when `.claude/hooks/maya-preview.sh`
 dispatches it, at the end of a turn that pushed a change the site serves.

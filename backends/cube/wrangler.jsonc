@@ -1,6 +1,6 @@
 // The cube's Worker. `deploy.yml` puts its secrets, CUBE_SECRET and
 // GOOGLE_CLIENT_SECRET, in with each deploy;
-// `preview.yml` deploys the `preview` environment.
+// `preview.yml` deploys the `preview` and `preview3` environments.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "cube-backend",
@@ -28,6 +28,17 @@
     "preview": {
       "name": "cube-backend-preview",
       // A world where cubles are given for the asking.
+      "vars": { "WORLD": "preview" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
+      },
+    },
+    // Slot 3's, a world no other slot's publish touches.
+    "preview3": {
+      "name": "cube-backend-preview3",
       "vars": { "WORLD": "preview" },
       "durable_objects": {
         "bindings": [
