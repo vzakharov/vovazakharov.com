@@ -301,7 +301,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await held(page, `${TAGGED} && ${BALANCE} !== undefined`);
   await taxedFor(page, SHOP, 1, 2);
   await page.press('Digit1');
-  await held(page, `${ROW} !== undefined`);
+  const isRowUp = `(${ROW} !== undefined)`;
+  await held(page, isRowUp);
   assert.ok(await isSo(page, `${BALANCE}.bottom <= ${ROW}.top`));
   await shoot('taken-with-the-tax');
 
@@ -313,7 +314,6 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     'No tax was shown on a match',
   );
   await shoot('owed-with-a-match');
-  const isRowUp = `(${ROW} !== undefined)`;
   await once(async () => isSo(page, `!${isRowUp}`), 'The row never went');
   await noting(page, 'rowed', isRowUp);
   await page.press('KeyB');
