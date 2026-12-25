@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
 
-import { capAt, chargeForPen, type LyingPen, penQuads } from './pen';
+import { capAt, type LyingPen, penQuads, purchaseOfPen } from './pen';
 import { PEN_SHAPES } from './pen-build';
 import { FIRST_PEN } from './pen-ink';
-import { penPriceOf } from './price';
+import { priceOf } from './price';
 import type { Quad } from './quad';
 import { lyingAt } from './takeable';
 
@@ -21,10 +21,13 @@ const LYING: LyingPen = {
   ink: INK,
 };
 
-describe('chargeForPen', () => {
+describe('purchaseOfPen', () => {
   it('is its floor’s price, and nothing for a player’s first', () => {
-    assert.equal(chargeForPen(LYING), penPriceOf(9));
-    assert.equal(chargeForPen({ ...LYING, ...FIRST_PEN, isWelcome: true }), 0);
+    assert.equal(priceOf(...purchaseOfPen(LYING)), priceOf('pen', 9));
+    assert.equal(
+      priceOf(...purchaseOfPen({ ...LYING, ...FIRST_PEN, isWelcome: true })),
+      0,
+    );
   });
 });
 

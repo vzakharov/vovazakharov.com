@@ -120,6 +120,15 @@ export const ENTRY = z.discriminatedUnion('about', [
 
 export type Entry = z.infer<typeof ENTRY>;
 
+type AboutReceipted<Each extends Entry> = Each extends unknown
+  ? 'receipt' extends keyof Each
+    ? Each['about']
+    : never
+  : never;
+
+/** What cubles can make of the world, by what the entry with its receipt is about. */
+export type Payable = AboutReceipted<Entry>;
+
 /** An entry as it is written, before the ledger numbers it. */
 export type Writing = Unnumbered<Entry, 'seq'>;
 

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { pinPriceOf } from '@/cube/entities/world';
+import { priceOf } from '@/cube/entities/world';
 
 import { sheetName } from '../lib/sheet-paper';
 import { Cubles, type WithCubles } from './cubles-mark';
@@ -54,7 +54,7 @@ export function SheetInHand({
   const { pinIn, isLeaving } = out;
   const pinnable = () => {
     if (pinIn === null) return null;
-    const price = pinPriceOf(pinIn.n);
+    const price = priceOf('drawing', pinIn.n);
     const isShort = purse.balance < price;
     return (
       <>

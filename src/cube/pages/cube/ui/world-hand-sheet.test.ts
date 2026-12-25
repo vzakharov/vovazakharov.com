@@ -10,10 +10,8 @@ import {
   type Held,
   type LooseSheet,
   type LyingPen,
-  penPriceOf,
-  pinPriceOf,
+  priceOf,
   roomKey,
-  sheetPriceOf,
   type Takeable,
   UNALTERED,
 } from '@/cube/entities/world';
@@ -113,7 +111,7 @@ async function taken(link: Partial<WorldLink>, find: Takeable) {
 describe('worldHand by a sheet of paper', () => {
   const find: LooseSheet = { ...LYING, as: 'haunted-sheet', beat: 5 };
   const sheet: Aim = { at: 'find', find };
-  const price = sheetPriceOf(1);
+  const price = priceOf('haunted-sheet', 1);
 
   it('offers it for its price, and puts nothing before the player', () => {
     const { line, tag, press, jotted } = handAt(holding(price), sheet);
@@ -165,7 +163,7 @@ describe('worldHand by a sheet of paper', () => {
 describe('worldHand by a pen', () => {
   const lying: LyingPen = { ...LYING, as: 'pen', ...pick(PEN, 'kind', 'ink') };
   const first: LyingPen = { ...lying, isWelcome: true };
-  const price = penPriceOf(1);
+  const price = priceOf('pen', 1);
   const own = { ...PEN, room: roomKey(ROOM) };
 
   it('takes it for its price, however many the player has', async () => {
@@ -210,7 +208,7 @@ describe('worldHand by a pen', () => {
 
 describe('worldHand by the place for a drawing', () => {
   const pin: Aim = { at: 'pin' };
-  const price = pinPriceOf(1);
+  const price = priceOf('drawing', 1);
 
   it('has the sheet put before the player, to pin there, and charges nothing itself', () => {
     const { line, tag, press, jotted } = handAt(

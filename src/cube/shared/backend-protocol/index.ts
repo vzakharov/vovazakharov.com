@@ -24,6 +24,7 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Payable,
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,

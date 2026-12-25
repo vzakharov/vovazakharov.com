@@ -19,8 +19,8 @@ import { z } from 'zod';
 
 import {
   maze,
-  pinPriceOf,
   planted,
+  priceOf,
   restroomBy,
   roomKey,
   type Setting,
@@ -263,7 +263,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     (entry) =>
       entry.about === 'drawing' &&
       entry.room === pinned &&
-      entry.reserved === pinPriceOf(DEEP_FLOOR),
+      entry.reserved === priceOf('drawing', DEEP_FLOOR),
     'The drawing was never pinned',
   );
   await carrying(

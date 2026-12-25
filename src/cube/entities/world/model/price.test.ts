@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appreciated, HOME_TAX, teleportTaxAfter } from './price';
+import { ENTRY } from '@/cube/shared/backend-protocol';
+
+import { appreciated, HOME_TAX, priceOf, teleportTaxAfter } from './price';
 
 describe('appreciated', () => {
   it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
@@ -38,6 +40,20 @@ describe('appreciated', () => {
   it('stays a safe whole number on the dearest floor', () => {
     assert.ok(Number.isSafeInteger(appreciated(100, 1)));
   });
+});
+
+describe('priceOf', () => {
+  for (const { shape } of ENTRY.options) {
+    if (!('receipt' in shape)) continue;
+    const of = shape.about.value;
+    it(`has a ${of} cost more on each floor up from the tenth, and the same below`, () => {
+      const base = priceOf(of, 10);
+      for (let n = 1; n < 10; n += 1)
+        assert.ok(priceOf(of, n) > priceOf(of, n + 1));
+      for (const n of [11, 43, 66]) assert.equal(priceOf(of, n), base);
+      assert.ok(base > 0 && Number.isSafeInteger(priceOf(of, 1)));
+    });
+  }
 });
 
 describe('teleportTaxAfter', () => {

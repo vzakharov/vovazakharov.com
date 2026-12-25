@@ -44,11 +44,11 @@ export {
   withOpen,
 } from './model/doorway';
 export {
-  chargeFor,
   type Find,
   type Gifted,
   type Left,
   pocketed,
+  purchaseOf,
 } from './model/find';
 export {
   descend,
@@ -93,7 +93,7 @@ export {
   type SignMount,
 } from './model/mount';
 export { ownPen, ownSheet } from './model/own';
-export { capAt, chargeForPen, type LyingPen, penQuads } from './model/pen';
+export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
 export { PEN_SHAPES } from './model/pen-build';
 export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
@@ -131,14 +131,11 @@ export type {
   WallMounted,
 } from './model/pose';
 export {
-  fineOf,
+  BOX_IN_MATCHES,
   HOME_TAX,
-  matchboxPriceOf,
-  matchesPriceOf,
-  penPriceOf,
-  pinPriceOf,
+  priceOf,
+  type Purchase,
   RESURRECTION_TAX,
-  sheetPriceOf,
   teleportTaxAfter,
 } from './model/price';
 export {
@@ -188,7 +185,6 @@ export {
   isViewers,
   type Lots,
   lotSign,
-  priceOf,
   type Sign,
   type Signed,
   signFacets,

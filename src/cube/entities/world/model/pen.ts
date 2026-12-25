@@ -9,16 +9,19 @@ import { loft, type Ring } from './loft';
 import type { Drawn } from './matchbox';
 import { type Part, PEN_BUILDS, PEN_SHAPES } from './pen-build';
 import type { Lying, ThingAt } from './pose';
-import { penPriceOf } from './price';
+import type { Purchase } from './price';
 import { box, plus, type Quad } from './quad';
 import type { Room } from './room';
 
 /** A pen left lying for the taking. */
 export type LyingPen = Lying & Inked & Gifted & { as: 'pen' };
 
-/** What taking a pen costs, in whole cubles. */
-export const chargeForPen = ({ room, isWelcome }: LyingPen): number =>
-  isWelcome === true ? 0 : penPriceOf(room.n);
+/** What taking a pen buys. */
+export const purchaseOfPen = ({ room, isWelcome }: LyingPen): Purchase => [
+  'pen',
+  room.n,
+  isWelcome === true ? 0 : 1,
+];
 
 /** How far a cap comes off, of the pen's length: clear of the tip. */
 const CAP_COMES = 0.62;

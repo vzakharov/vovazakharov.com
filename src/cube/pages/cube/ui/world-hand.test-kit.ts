@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 
 import {
   arrivedOn,
+  BOX_IN_MATCHES,
   type Find,
-  matchboxPriceOf,
+  priceOf,
   type Room,
   type Takeable,
 } from '@/cube/entities/world';
@@ -17,7 +18,7 @@ import { worldHand } from './world-hand';
 export const ROOM = { n: 1, x: 0n, y: 0n };
 
 /** More than any find of floor 1 costs. */
-export const RICH = 10 * matchboxPriceOf(1, 1);
+export const RICH = 10 * priceOf('find', 1, BOX_IN_MATCHES + 1);
 
 export const PLAYER = standingAt(arrivedOn(1));
 

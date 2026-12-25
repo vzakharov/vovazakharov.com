@@ -4,14 +4,7 @@ import { describe, it } from 'node:test';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Drawing, Inked } from '@/cube/shared/backend-protocol';
-import {
-  penPriceOf,
-  pinPriceOf,
-  restroomBy,
-  type Room,
-  roomKey,
-  sheetPriceOf,
-} from '@/cube/entities/world';
+import { priceOf, restroomBy, type Room, roomKey } from '@/cube/entities/world';
 import { sheetIn } from '@/cube/features/happenings';
 
 import { rolled, settingAt, WIRE_S } from './floor';
@@ -87,11 +80,11 @@ function littered() {
 async function holder(
   world: ReturnType<typeof standing>,
   id: string,
-  left = pinPriceOf(restroom.n),
+  left = priceOf('drawing', restroom.n),
 ) {
   const page = await world.signedIn(id);
   await page.stand(DEEP);
-  const price = sheetPriceOf(DEEP.n);
+  const price = priceOf('haunted-sheet', DEEP.n);
   const spare = left + price - (page.balance() ?? 0);
   assert.ok(spare > 0);
   await page.ask({ do: 'free', count: spare });
@@ -111,7 +104,7 @@ describe('picking a sheet up', () => {
     await anna.stand(DEEP);
     await boris.stand(DEEP);
     assert.equal(await anna.ask(pickUp), null);
-    const paid = sheetPriceOf(DEEP.n);
+    const paid = priceOf('haunted-sheet', DEEP.n);
     assert.equal(anna.balance(), FIRST_GIFT - paid);
     const sheet = { room: roomKey(DEEP), ...pick(LOOSE, 'beat') };
     assert.deepEqual(anna.sheet(), sheet);
@@ -166,7 +159,7 @@ describe('picking a pen up', () => {
     await anna.stand(DEEP);
     await boris.stand(DEEP);
     assert.equal(await anna.ask(pickPen), null);
-    const paid = penPriceOf(DEEP.n);
+    const paid = priceOf('pen', DEEP.n);
     assert.equal(anna.balance(), FIRST_GIFT - paid);
     assert.deepEqual(anna.pens(), [pen]);
     const taken = world.entries().find(({ about }) => about === 'pen');
@@ -208,7 +201,7 @@ describe('pinning a drawing', () => {
     assert.equal(await anna.ask(pin), null);
     assert.equal(anna.balance(), 0);
     assert.equal(anna.sheet(), undefined);
-    const paid = pinPriceOf(restroom.n);
+    const paid = priceOf('drawing', restroom.n);
     const hung = world.entries().find(({ about }) => about === 'drawing');
     assert.partialDeepStrictEqual(hung, {
       about: 'drawing',
@@ -230,7 +223,7 @@ describe('pinning a drawing', () => {
     await awaitNext(world);
     const boris = await holder(world, BORIS);
     assert.equal(await boris.ask({ ...pin, strokes: DOT }), 'hung');
-    assert.equal(boris.balance(), pinPriceOf(restroom.n));
+    assert.equal(boris.balance(), priceOf('drawing', restroom.n));
     assert.notEqual(boris.sheet(), undefined);
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
   });
@@ -261,7 +254,7 @@ describe('pinning a drawing', () => {
       });
     assert.equal(await pinning({ ...PEN, ink: PEN.ink + 1 }), 'no-pen');
     assert.equal(await pinning({ ...PEN, kind: 'crayon' }), 'no-pen');
-    assert.equal(anna.balance(), pinPriceOf(restroom.n));
+    assert.equal(anna.balance(), priceOf('drawing', restroom.n));
     assert.equal(world.drawnIn(HERE), null);
   });
 
@@ -270,7 +263,7 @@ describe('pinning a drawing', () => {
     const bare = await world.signedIn(BORIS);
     await bare.stand(restroom);
     assert.equal(await bare.ask(pin), 'no-sheet');
-    const anna = await holder(world, ANNA, pinPriceOf(restroom.n) - 1);
+    const anna = await holder(world, ANNA, priceOf('drawing', restroom.n) - 1);
     assert.equal(await anna.ask(pin), 'short');
     assert.notEqual(anna.sheet(), undefined);
     assert.equal(world.drawnIn(HERE), null);

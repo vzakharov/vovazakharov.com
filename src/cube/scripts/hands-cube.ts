@@ -19,10 +19,9 @@
 
 import { MATCH_BURNS_FOR, PEN_KINDS } from '@/cube/shared/backend-protocol';
 import {
-  fineOf,
+  BOX_IN_MATCHES,
   inkOf,
-  matchboxPriceOf,
-  matchesPriceOf,
+  priceOf,
   roomKey,
   type Vec3,
 } from '@/cube/entities/world';
@@ -85,7 +84,10 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     );
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'matchbox', price: matchboxPriceOf(n, box.matches) },
+      tag: {
+        on: 'matchbox',
+        price: priceOf('find', n, BOX_IN_MATCHES + box.matches),
+      },
     });
     await shoot(
       handsFrame(`lying-${what}.jpg`),
@@ -94,7 +96,7 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     const { room, at } = findOn('matches', n, up);
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'match', price: matchesPriceOf(n, 1) },
+      tag: { on: 'match', price: priceOf('find', n, 1) },
     });
     await shoot(
       handsFrame(`lying-${what}-matches.jpg`),
@@ -185,7 +187,7 @@ async function strike(page: CubePage): Promise<void> {
       const found = frameAt(played, when, phase);
       await prompt({
         line: says === null ? null : { says },
-        tag: { on: 'arson', price: fineOf(n) },
+        tag: { on: 'arson', price: priceOf('mannequin', n) },
       });
       await shoot(
         handsFrame(`strike-${what}-${phase}.jpg`),

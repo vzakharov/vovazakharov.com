@@ -7,12 +7,10 @@ import type {
   Inked,
 } from '@/cube/shared/backend-protocol';
 import {
-  chargeForPen,
-  pinPriceOf,
+  purchaseOfPen,
   type Room,
   roomAt,
   roomKey,
-  sheetPriceOf,
 } from '@/cube/entities/world';
 import { sheetIn } from '@/cube/features/happenings';
 
@@ -39,7 +37,7 @@ async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
       sheetIn(setting, room.n, now, sheets) ??
       sheetIn(setting, room.n, now - WIRE_S, sheets);
     if (loose === null) return 'nothing-there';
-    const receipt = bought(floor, orderer, sheetPriceOf(room.n));
+    const receipt = bought(floor, orderer, ['haunted-sheet', room.n]);
     if (typeof receipt === 'string') return receipt;
     const sheet = { room: roomKey(room), ...pick(loose, 'beat') };
     write({ ...ledger.pocketOf(account), hauntedSheet: sheet });
@@ -67,7 +65,7 @@ async function pickingPen(room: Room, floor: Floor): Promise<Ready> {
       ? pens.some((own) => own.room === key)
       : altered().pens.has(key);
     if (isTaken) return 'nothing-there';
-    const receipt = bought(floor, orderer, chargeForPen(pen));
+    const receipt = bought(floor, orderer, purchaseOfPen(pen));
     if (typeof receipt === 'string') return receipt;
     const found = { room: key, ...pick(pen, 'kind', 'ink') };
     write({ ...ledger.pocketOf(account), pens: [...pens, found] });
@@ -117,7 +115,7 @@ export async function pinning(
     const { hauntedSheet, pens = [] } = ledger.pocketOf(account);
     if (hauntedSheet === undefined) return 'no-sheet';
     if (!isDrawnWith(pens, strokes)) return 'no-pen';
-    const receipt = bought(floor, orderer, pinPriceOf(room.n));
+    const receipt = bought(floor, orderer, ['drawing', room.n]);
     if (typeof receipt === 'string') return receipt;
     write({ ...ledger.pocketOf(account), hauntedSheet: undefined });
     ledger.keepDrawn(key, strokes);

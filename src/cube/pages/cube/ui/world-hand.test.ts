@@ -4,11 +4,10 @@ import { setImmediate } from 'node:timers/promises';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import {
+  BOX_IN_MATCHES,
   type Find,
-  fineOf,
-  matchboxPriceOf,
-  matchesPriceOf,
   ownPen,
+  priceOf,
   roomKey,
   type Vec3,
 } from '@/cube/entities/world';
@@ -51,10 +50,10 @@ describe('worldHand by a matchbox', () => {
   });
 
   it('lets a press through that the purse runs to, and says it of no other', () => {
-    const rich = atMatches(holding(matchboxPriceOf(1, 2)));
+    const rich = atMatches(holding(priceOf('find', 1, BOX_IN_MATCHES + 2)));
     assert.deepEqual(rich.line(), { says: 'take' });
     assert.equal(rich.press(), true);
-    const poor = atMatches(holding(matchboxPriceOf(1, 2) - 1));
+    const poor = atMatches(holding(priceOf('find', 1, BOX_IN_MATCHES + 2) - 1));
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);
     assert.equal(rich.asked() + poor.asked(), 0);
@@ -67,7 +66,10 @@ describe('worldHand by a matchbox', () => {
       loose,
     );
     assert.deepEqual(fits.line(), { says: 'take' });
-    assert.deepEqual(fits.tag(), { on: 'match', price: matchesPriceOf(1, 1) });
+    assert.deepEqual(fits.tag(), {
+      on: 'match',
+      price: priceOf('find', 1, 1),
+    });
     for (const [held, why] of [
       [[], 'no-box'],
       [[MATCHBOX_HOLDS, MATCHBOX_HOLDS], 'full'],
@@ -216,16 +218,16 @@ describe('worldHand with a match in the hands', () => {
     assert.deepEqual(lineWith({ state: 'lit' }, null, chest), {
       says: 'short',
     });
-    const { hand, prompts } = handOf(holding(fineOf(1), 3));
+    const { hand, prompts } = handOf(holding(priceOf('mannequin', 1), 3));
     const player = { ...PLAYER, match: FRESH };
     assert.equal(hand.fire(chest, player), true);
     assert.equal(hand.fire(null, player), true);
     hand.follow(player, { aim: null, target: chest });
     assert.deepEqual(prompts.at(-1), {
       line: { says: 'light' },
-      tag: { on: 'arson', price: fineOf(1) },
+      tag: { on: 'arson', price: priceOf('mannequin', 1) },
     });
-    const poor = handOf(holding(fineOf(1) - 1, 3)).hand;
+    const poor = handOf(holding(priceOf('mannequin', 1) - 1, 3)).hand;
     assert.equal(poor.fire(chest, player), false);
   });
 

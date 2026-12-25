@@ -2,15 +2,13 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Asked, Denial, Drawing } from '@/cube/shared/backend-protocol';
 import {
-  chargeFor,
-  chargeForPen,
-  fineOf,
   type Held,
-  pinPriceOf,
   pocketed,
+  priceOf,
+  purchaseOf,
+  purchaseOfPen,
   type Purse,
   roomKey,
-  sheetPriceOf,
   type Takeable,
 } from '@/cube/entities/world';
 import { askedOf, type Player, type Pressed } from '@/cube/features/player';
@@ -32,13 +30,16 @@ function takenFrom(
   priced: (tag: Tag) => Offered,
 ): Offered {
   if (find.as === 'haunted-sheet') {
-    const tag: Tag = { on: 'haunted-sheet', price: sheetPriceOf(find.room.n) };
+    const tag: Tag = {
+      on: 'haunted-sheet',
+      price: priceOf('haunted-sheet', find.room.n),
+    };
     const isHeld = purse !== null && purse.sheet !== null;
     return isHeld ? { tag, why: 'has-sheet' } : priced(tag);
   }
   if (find.as === 'pen') {
     const on = find.isWelcome === true ? 'first-pen' : find.kind;
-    return priced({ on, price: chargeForPen(find) });
+    return priced({ on, price: priceOf(...purchaseOfPen(find)) });
   }
   const tagged = (count: number): Tag => ({
     on:
@@ -47,7 +48,7 @@ function takenFrom(
         : find.as === 'matchbox'
           ? 'matchbox'
           : 'match',
-    price: chargeFor(find, count),
+    price: priceOf(...purchaseOf(find, count)),
   });
   const got = purse === null ? null : pocketed(purse.matchboxes, find);
   return typeof got === 'string'
@@ -65,9 +66,10 @@ export function offeredTo(
     const isShort = purse !== null && purse.balance < tag.price;
     return { tag, why: isShort ? 'short' : null };
   };
-  if (target !== null) return priced({ on: 'arson', price: fineOf(n) });
+  if (target !== null)
+    return priced({ on: 'arson', price: priceOf('mannequin', n) });
   if (aim?.at === 'pin') {
-    const tag: Tag = { on: 'pin', price: pinPriceOf(n) };
+    const tag: Tag = { on: 'pin', price: priceOf('drawing', n) };
     const isBare = purse !== null && purse.sheet === null;
     return isBare ? { tag, why: 'no-sheet' } : priced(tag);
   }

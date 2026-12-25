@@ -26,7 +26,10 @@ catches a breach of any of them:
   by purchase: a room, matches, a pen or a sheet of paper taken, a drawing
   pinned, a mannequin set alight for the fine. What a player's body does is
   theirs alone (their pose, their hands, what they swallowed); the world is as
-  it was for whoever comes next.
+  it was for whoever comes next. Whatever is sold is a `Payable` with its base
+  price in `entities/world/model/price.ts`, dearer the higher the floor; what
+  costs the same on every floor is a tax, on getting somewhere, never on a
+  thing.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the

@@ -234,7 +234,7 @@ await rehearsed(async ({ hurry, player }) => {
   await inTurn([...lots, ...pair], async ({ room, sign }) => {
     await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
     // To the cuble, the day's gift first, so that one tax is all they have later.
-    const short = priceOf(room.n) - (await balanceOf(page));
+    const short = priceOf('room', room.n) - (await balanceOf(page));
     if (short > 0) await given(short);
     await page.drawn(3);
     await page.press('KeyE');

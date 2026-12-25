@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
 import {
-  matchboxPriceOf,
+  BOX_IN_MATCHES,
   priceOf,
   RESURRECTION_TAX,
 } from '@/cube/entities/world';
@@ -27,7 +27,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-const PRICE = priceOf(LOT.n);
+const PRICE = priceOf('room', LOT.n);
 const MOUNT = {
   at: { u: 0, v: 0 },
   facing: { u: 1, v: 0 },
@@ -169,7 +169,7 @@ describe('the day’s gift', () => {
   it('leaves nobody with more than 400', async () => {
     const world = standing();
     const { signedIn, clock } = world;
-    const box = matchboxPriceOf(DEEP.n, BOX_OF_TWO.matches);
+    const box = priceOf('find', DEEP.n, BOX_IN_MATCHES + BOX_OF_TWO.matches);
     const anna = await ownerOf(world, ANNA, 300 + box);
     clock.now += DAY;
     assert.equal((await signedIn(ANNA)).balance(), 300 + box);

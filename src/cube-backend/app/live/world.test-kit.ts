@@ -340,7 +340,10 @@ export async function ownerOf(
 ) {
   const page = await signedIn(id);
   await page.stand(LOT);
-  await page.ask({ do: 'free', count: priceOf(LOT.n) - FIRST_GIFT + left });
+  await page.ask({
+    do: 'free',
+    count: priceOf('room', LOT.n) - FIRST_GIFT + left,
+  });
   const room = roomKey(LOT);
   assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
   assert.equal(page.balance(), left);

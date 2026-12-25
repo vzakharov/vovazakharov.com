@@ -115,7 +115,9 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
           <Stack gap="sm">
             <Text size="xl" fw={700}>
               {fillSlots(isSold(kind) ? copy.paid : copy.price, {
-                price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
+                price: (
+                  <Cubles sum={priceOf('room', floor)} label={copy.cubles} />
+                ),
               })}
             </Text>
             <Text c="dimmed">
@@ -125,7 +127,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
               })}
             </Text>
             {!isSold(kind) && (
-              <Purse price={priceOf(floor)} {...{ copy }} {...paying} />
+              <Purse price={priceOf('room', floor)} {...{ copy }} {...paying} />
             )}
           </Stack>
         )}
