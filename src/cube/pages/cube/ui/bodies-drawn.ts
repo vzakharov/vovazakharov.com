@@ -3,6 +3,8 @@ import type { WithId } from '@/kernel/shared/typings';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Quad } from '@/cube/entities/world';
 import {
+  type Badge,
+  badgeOf,
   type Firelight,
   firelightOf,
   type NearPortals,
@@ -25,7 +27,7 @@ type Among = {
 
 /**
  * The bodies of `tracks` that stand in the rooms in view, on prepared `floors`,
- * as they are at `epochMs`, and their fires.
+ * as they are at `epochMs`, their fires and their badges.
  */
 export function bodiesDrawn(
   tracks: ReadonlyMap<string, Track>,
@@ -36,6 +38,7 @@ export function bodiesDrawn(
 ) {
   const quads: Quad[] = [];
   const fires: Firelight[] = [];
+  const badges: Badge[] = [];
   const now = performance.now();
   const players = new Map<string, Whoever>();
   for (const [id, { to, being }] of tracks) {
@@ -57,6 +60,8 @@ export function bodiesDrawn(
     quads.push(...someoneAt(someone, epochMs));
     const light = firelightOf(someone, epochMs);
     if (light !== null) fires.push(light);
+    const badge = being === undefined ? badgeOf(someone, epochMs / 1000) : null;
+    if (badge !== null) badges.push(badge);
   }
-  return { quads, fires };
+  return { quads, fires, badges };
 }

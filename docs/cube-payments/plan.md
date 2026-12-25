@@ -50,12 +50,12 @@ and the elephant below implements it.
   purchases atomic; the R table.
 - **The public `ledger` branch** — a nightly snapshot of balances, rooms, finds
   and mannequins by public ID, with who paid for each change of the world, how
-  much and when, so that any can be undone; history kept. The nightly site build bakes the rooms into the page;
-  the open connection to the world's Durable Object carries what changed since.
-  `GET /ledger` answers anyone with it as it stands. That everything in it is
-  public is a feature, on the operator's word: whoever sees a player pay can
-  find their public ID, and it is the way from that ID to a person that stays
-  shut.
+  much and when, so that any can be undone; history kept. The nightly site build
+  bakes the rooms into the page; the open connection to the world's Durable
+  Object carries what changed since. `GET /ledger` answers anyone with it as it
+  stands. That everything in it is public is a feature, on the operator's word:
+  whoever sees a player's badge, or sees them pay, can find their public ID, and
+  it is the way from that ID to a person that stays shut.
 
 ### Money
 

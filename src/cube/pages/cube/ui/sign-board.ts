@@ -1,3 +1,4 @@
+import { shownId } from '@/cube/shared/backend-protocol';
 import type { Glyph } from '@/cube/shared/lettering';
 import {
   calledAs,
@@ -18,7 +19,6 @@ import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import type { Scenery } from '../lib/mesh';
 import { signOf } from '../lib/palette';
-import { shownId } from '../lib/public-id';
 import { rowsOf } from '../lib/rows-of';
 import { letteredBoard } from './board-canvas';
 import type { Boards } from './board-textures';

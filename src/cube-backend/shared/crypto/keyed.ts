@@ -70,10 +70,3 @@ export async function isKeyed(
     framed([label, ...parts]),
   );
 }
-
-/** SHA-256 of `bytes`, in base64url. */
-export async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  return base64url(
-    new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
-  );
-}

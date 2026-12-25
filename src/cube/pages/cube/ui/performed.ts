@@ -2,6 +2,7 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Pose, Quad } from '@/cube/entities/world';
+import type { Badge } from '@/cube/features/happenings';
 
 import type { DrawingOf } from '../lib/drawings';
 import { floorsIn, type Scenery } from '../lib/mesh';
@@ -18,6 +19,7 @@ type Instant = Bearing &
     clock: Clock;
     among: readonly Quad[];
     walkers: readonly Quad[];
+    badges: readonly Badge[];
   };
 
 /** The floors whose shaders `mesh`, its `scenery` packed and seen from `pose`, takes. */
@@ -42,7 +44,7 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   let isMoving = false;
   return (
     { mesh, lenses }: Played,
-    { clock, epochMs, among, walkers, ...bearing }: Instant,
+    { clock, epochMs, among, walkers, badges, ...bearing }: Instant,
   ): Heard[] => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const pinned = mesh.pinned(bearing.world, drawingOf);
@@ -57,7 +59,11 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
     );
     const moves = shown.length + walkers.length > 0;
     if (moves || isMoving) {
-      stage.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      stage.uploadMoving(
+        mesh.stood(shown),
+        mesh.stood(walkers),
+        mesh.badges(badges),
+      );
       isMoving = moves;
     }
     return heard;

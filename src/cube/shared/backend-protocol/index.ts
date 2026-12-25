@@ -1,4 +1,4 @@
-export { base64url, base64urlBytes, random32 } from './base64url';
+export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
   type Drawing,
   DRAWING_PATH,
@@ -32,6 +32,7 @@ export {
   type Writing,
 } from './ledger';
 export {
+  type Badged,
   BEING,
   type Being,
   BEING_STATES,
@@ -53,6 +54,7 @@ export {
   SCREAM_CARRIES,
   WAY_THROUGH,
 } from './presence';
+export { shownId } from './shown-id';
 export {
   BYTES_32,
   FORGET_REQUEST,

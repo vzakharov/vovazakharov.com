@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
@@ -32,8 +33,21 @@ const page = {
   pathname: '/cube',
 };
 
-/** Google's window, which comes back with a code once it is sent to Google. */
+/** Google's window: whether the player takes their time in it, and what became of it. */
+const popup = { isSlow: false, closed: 0, unheard: 0 };
+
+/** The window comes back from Google. */
+const comeBack = (): void => {
+  relayGoogle(localStorage, () => {
+    popup.unheard += 1;
+  });
+};
+
+/** Opens Google's window, which comes back with a code once sent there, unless the player is slow. */
 const open = (): object => ({
+  close: () => {
+    popup.closed += 1;
+  },
   location: new Proxy(
     { href: '' },
     {
@@ -44,7 +58,7 @@ const open = (): object => ({
           code: 'a-code',
           state: searchParams.get('state') ?? '',
         })}`;
-        relayGoogle();
+        if (!popup.isSlow) comeBack();
         return true;
       },
     },
@@ -61,6 +75,8 @@ const BROWSER = {
   window: { open, close: nothing },
   location: page,
   document: { addEventListener: nothing },
+  addEventListener: nothing,
+  removeEventListener: nothing,
   history: { replaceState: nothing },
   localStorage: {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -107,6 +123,13 @@ async function erased(): Promise<SignInStep> {
   });
 }
 
+/** Settles once Google's window is sent to Google. */
+async function askedOfGoogle(): Promise<void> {
+  if (page.search !== '') return;
+  await setImmediate();
+  await askedOfGoogle();
+}
+
 boot();
 
 describe('deleting the player’s data', () => {
@@ -118,6 +141,23 @@ describe('deleting the player’s data', () => {
 
   afterEach(() => {
     mock.restoreAll();
+  });
+
+  it('closes Google’s window once cancelled, and has one finished all the same say it was for nothing', async () => {
+    const { google } = services();
+    popup.isSlow = true;
+    page.search = '';
+    confirmErase();
+    await askedOfGoogle();
+    assert.deepEqual(heldNow().step, { at: 'google' });
+    cancel();
+    assert.deepEqual(heldNow().step, { at: 'idle' });
+    assert.equal(popup.closed, 1);
+    comeBack();
+    assert.equal(popup.unheard, 1);
+    popup.isSlow = false;
+    assert.deepEqual(google.changes, []);
+    assert.deepEqual(heldNow().identity, ME);
   });
 
   it('deletes nothing where Google’s account is not the player’s', async () => {

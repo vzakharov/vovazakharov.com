@@ -44,7 +44,7 @@ type Picture = Taken &
 const STILL_EVERY = 1000;
 
 /** What a still has of beings. */
-const NO_BEINGS = { quads: [], fires: [] };
+const NO_BEINGS = { quads: [], fires: [], badges: [] };
 
 /** A room on the GPU. */
 type Staged = Played & CanDispose & { stage: Stage; perform: Performed };
@@ -130,9 +130,11 @@ export async function openRoomPictures(
     const clock = clockAt(epochMs);
     const { mesh, lenses, stage, perform } = staged;
     const known = { epochMs, portalNear: search.near };
-    const { quads: walkers, fires } = isLive
-      ? beings.draw(mesh, lenses, known)
-      : NO_BEINGS;
+    const {
+      quads: walkers,
+      fires,
+      badges,
+    } = isLive ? beings.draw(mesh, lenses, known) : NO_BEINGS;
     perform(staged, {
       ...known,
       clock,
@@ -140,6 +142,7 @@ export async function openRoomPictures(
       offHook: null,
       among: [],
       walkers,
+      badges,
     });
     fit(picture);
     const isMoving = isLive && !still.matches;

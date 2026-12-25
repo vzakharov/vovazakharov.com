@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { asError } from '@/kernel/shared/lib/error-class';
 
 import {
-  base64url,
+  digest,
   GOOGLE_CLIENT_ID,
   type GOOGLE_REQUEST,
   random32,
@@ -22,6 +22,9 @@ export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 
 /** The channel the window that came back hands Google's answer over on. */
 const CHANNEL = 'cube-google';
+
+/** Where a page waiting for Google's window says so, a key for each `state` it waits for. */
+const WAITING_KEYS = 'cube.waiting.';
 
 const ALLOWED = z.object({ state: z.string(), code: z.string().min(1) });
 
@@ -55,17 +58,14 @@ export async function googleUrl(
   verifier: string,
   origin: string,
 ): Promise<string> {
-  const challenge = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(verifier),
-  );
+  const challenge = await digest(new TextEncoder().encode(verifier));
   return `${AUTH}?${new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: `${origin}${SIGNED_IN_PATH}`,
     response_type: 'code',
     access_type: 'offline',
     prompt: 'consent',
-    code_challenge: base64url(new Uint8Array(challenge)),
+    code_challenge: challenge,
     code_challenge_method: 'S256',
     scope: DRIVE_SCOPE,
     state,
@@ -75,7 +75,7 @@ export async function googleUrl(
 /** What a sign-in brings back: Google's code, and what proves it was asked for here. */
 type Proof = Extract<z.infer<typeof GOOGLE_REQUEST>, { code: string }>;
 
-/** A sign-in under way: Google's answer, and the way to stop waiting for it. */
+/** A sign-in under way: Google's answer, and the way to stop waiting for it, its window closed. */
 export type Asking = { answered: Promise<Proof>; abandon: () => void };
 
 /**
@@ -83,9 +83,10 @@ export type Asking = { answered: Promise<Proof>; abandon: () => void };
  * block a window opened later, which is why it opens empty, its address
  * taking a moment to make. Its answer comes back over a channel rather
  * than through `window.opener`, which an opener policy on Google's pages may
- * cut. Throws when the browser blocks the window all the same.
+ * cut. Throws when the browser blocks the window all the same. While it waits
+ * it says so in `store`, for the window to read.
  */
-export function askGoogle(): Asking {
+export function askGoogle(store: Storage | null): Asking {
   const state = random32();
   const verifier = random32();
   const channel = new BroadcastChannel(CHANNEL);
@@ -94,6 +95,15 @@ export function askGoogle(): Asking {
     channel.close();
     throw new Error('The browser blocked Google’s window');
   }
+  const waiting = `${WAITING_KEYS}${state}`;
+  store?.setItem(waiting, '');
+  const stop = (): void => {
+    channel.close();
+    store?.removeItem(waiting);
+    globalThis.removeEventListener('pagehide', stop);
+  };
+  // A page that goes waits no longer, and a window it left open must know.
+  globalThis.addEventListener('pagehide', stop);
   const answered = new Promise<Proof>((resolve, reject) => {
     googleUrl(state, verifier, location.origin)
       .then((url) => {
@@ -108,24 +118,34 @@ export function askGoogle(): Asking {
       } catch (error) {
         reject(asError(error));
       }
-      channel.close();
+      stop();
     });
   });
   return {
     answered,
     abandon: () => {
-      channel.close();
+      stop();
+      opened.close();
     },
   };
 }
 
 /**
- * Hands Google's answer from the window it came back to over to the page
- * that asked, wipes it from the address and closes the window.
+ * Hands Google's answer from the window it came back to over to the page that
+ * asked, wipes it from the address and closes the window; calls `unheard`
+ * instead where `store` says that page waits no more, so that finishing at
+ * Google is never for nothing unsaid.
  */
-export function relayGoogle(): void {
+export function relayGoogle(store: Storage | null, unheard: () => void): void {
   const { hash, pathname, search } = location;
+  // Told already, or opened by hand: there is no answer to hand over.
+  if (search === '' && hash === '') return;
   history.replaceState(null, '', pathname);
+  const state = new URLSearchParams(search).get('state');
+  if (state !== null && store?.getItem(`${WAITING_KEYS}${state}`) === null) {
+    unheard();
+    return;
+  }
   const channel = new BroadcastChannel(CHANNEL);
   // A page opened before the cube asked for a code asked for a token, which comes after the `#`.
   // eslint-disable-next-line unicorn/require-post-message-target-origin -- false positive: a BroadcastChannel, not window.postMessage

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { BYTES_32 } from '@/cube/shared/backend-protocol';
+import {
+  base64urlBytes,
+  BYTES_32,
+  digest,
+} from '@/cube/shared/backend-protocol';
 
 import { folder } from './drive';
 
@@ -16,3 +20,7 @@ export const keptKey = async (token: string): Promise<string | null> =>
 /** Keeps `key` in the player's Drive, over any key it kept before. */
 export const keepKey = async (token: string, key: string): Promise<void> =>
   folder.write(token, FILE, { key });
+
+/** What `key` is told from any other by, and not to be had back from. */
+export const markOf = async (key: string): Promise<string> =>
+  digest(base64urlBytes(key));

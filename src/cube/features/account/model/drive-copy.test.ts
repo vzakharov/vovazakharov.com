@@ -13,8 +13,12 @@ import {
   roomsOf,
 } from '@/cube/shared/keeping/index.test-only';
 
+import { markOf } from './cube-key';
 import { driveCopy, type DriveState } from './drive-copy';
 import { type FakeGoogle, fakeGoogle, REFRESH } from './google.test-kit';
+import type { Opener } from './identity';
+
+const KEY = 'k'.repeat(43);
 
 const NONE: Kept = { seen: [], switches: [] };
 
@@ -55,13 +59,15 @@ async function toldOf(
 }
 
 let google: FakeGoogle;
+let opener: Opener;
 let reported: unknown[];
 
-beforeEach(() => {
+beforeEach(async () => {
+  opener = { refresh: REFRESH, mark: await markOf(KEY) };
   mock.timers.enable({ apis: ['setTimeout'] });
   freshBrowser();
   google = fakeGoogle();
-  google.folder.set('local-cube.json', JSON.stringify({ key: 'k'.repeat(43) }));
+  google.folder.set('local-cube.json', JSON.stringify({ key: KEY }));
   reported = [];
   Object.assign(globalThis, {
     reportError: (error: unknown) => reported.push(error),
@@ -80,7 +86,7 @@ describe('opening a player’s Drive', () => {
       await inDrive({ ...NONE, seen: [room(1), room(2)] }),
     );
     const { keeping, copy, states } = await annasPage([2, 3]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await copy.shut();
     assert.deepEqual(await roomsOf(keeping), [1, 2, 3]);
     assert.deepEqual(await roomsInDrive(google), [1, 2, 3]);
@@ -94,7 +100,7 @@ describe('opening a player’s Drive', () => {
       await inDrive({ ...NONE, seen: [room(1)] }),
     );
     const { copy } = await annasPage([1]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await copy.shut();
     assert.deepEqual(google.changes, []);
   });
@@ -103,7 +109,7 @@ describe('opening a player’s Drive', () => {
     const newer = await pack({ ...NONE, rooms: [] });
     google.folder.set('local-kept.json', JSON.stringify({ kept: newer }));
     const { keeping, copy, states } = await annasPage([1]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await assert.rejects(copy.leave());
     assert.deepEqual(google.changes, []);
     assert.ok(states.includes('late'));
@@ -113,17 +119,53 @@ describe('opening a player’s Drive', () => {
   it('writes nothing where the folder was emptied from another device', async () => {
     google.folder.clear();
     const { copy, states } = await annasPage([1]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await assert.rejects(copy.leave());
     assert.equal(google.folder.size, 0);
     assert.deepEqual(states, ['shut']);
+  });
+
+  it('writes and takes nothing where the account began anew on another device', async () => {
+    google.folder.set(
+      'local-cube.json',
+      JSON.stringify({ key: 'n'.repeat(43) }),
+    );
+    const anew = await inDrive({ ...NONE, seen: [room(9)] });
+    google.folder.set('local-kept.json', anew);
+    const { keeping, copy, states } = await annasPage([1]);
+    copy.open(ANNA, opener);
+    await toldOf(states, 1);
+    await keeping.see([room(2)]);
+    copy.hurry();
+    mock.timers.tick(180_000);
+    await turn();
+    assert.deepEqual(google.changes, []);
+    assert.equal(google.folder.get('local-kept.json'), anew);
+    assert.deepEqual(await roomsOf(keeping), [1, 2]);
+    assert.deepEqual(states, ['shut']);
+  });
+
+  it('writes nothing more once the account begins anew while the page is open', async () => {
+    const { keeping, copy, states } = await annasPage([1]);
+    copy.open(ANNA, opener);
+    await toldOf(states, 1);
+    google.folder.set(
+      'local-cube.json',
+      JSON.stringify({ key: 'n'.repeat(43) }),
+    );
+    google.folder.delete('local-kept.json');
+    await keeping.see([room(2)]);
+    copy.hurry();
+    await toldOf(states, 2);
+    assert.deepEqual(states, ['kept', 'shut']);
+    assert.equal(google.folder.has('local-kept.json'), false);
   });
 });
 
 describe('writing what changes', () => {
   it('waits half a minute, or for the page to be hidden', async () => {
     const { keeping, copy, states } = await annasPage();
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await toldOf(states, 1);
     await keeping.see([room(1)]);
     await turn();
@@ -146,7 +188,7 @@ describe('writing what changes', () => {
   it('tries again minutes after Drive failed', async () => {
     const { copy, states } = await annasPage([1]);
     google.isUp = false;
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await toldOf(states, 1);
     google.isUp = true;
     mock.timers.tick(30_000);
@@ -160,14 +202,14 @@ describe('writing what changes', () => {
 
   it('merges in what another device wrote since', async () => {
     const { keeping, copy } = await annasPage([1]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await copy.shut();
     google.folder.set(
       'local-kept.json',
       await inDrive({ ...NONE, seen: [room(1), room(7)] }),
     );
     await keeping.see([room(2)]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await copy.shut();
     assert.deepEqual(await roomsInDrive(google), [1, 2, 7]);
     assert.deepEqual(await roomsOf(keeping), [1, 2, 7]);
@@ -177,7 +219,7 @@ describe('writing what changes', () => {
 describe('signing out', () => {
   it('writes once more, then clears the browser of the player', async () => {
     const { keeping, copy } = await annasPage([1]);
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await keeping.see([room(2)]);
     await copy.leave();
     assert.deepEqual(await roomsInDrive(google), [1, 2]);
@@ -187,7 +229,7 @@ describe('signing out', () => {
   it('leaves them filed under the player where Drive did not take them', async () => {
     const { copy } = await annasPage([1]);
     google.isUp = false;
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await assert.rejects(copy.leave(), /503/);
     assert.deepEqual(await roomsOf(await pageOf(null)), []);
     assert.deepEqual(await roomsOf(await pageOf(ANNA)), [1]);
@@ -196,7 +238,7 @@ describe('signing out', () => {
   it('leaves them where the player took the cube’s access back, which shuts it', async () => {
     const { keeping, copy, states } = await annasPage([1]);
     google.isHonoured = false;
-    copy.open(ANNA, REFRESH);
+    copy.open(ANNA, opener);
     await assert.rejects(copy.leave(), /no longer/);
     assert.deepEqual(states, ['shut']);
     assert.deepEqual(await roomsOf(keeping), [1]);

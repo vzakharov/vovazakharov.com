@@ -156,6 +156,17 @@ function pageOn(join: World['join']) {
 
 export type Page = ReturnType<typeof pageOn>;
 
+/** The bodies `page` has in sight, by id, as it was last told of each. */
+export function inSight({ told }: Page) {
+  const seen = new Map<string, Presence>();
+  for (const event of told) {
+    if ('news' in event) continue;
+    if (event.pose === null) seen.delete(event.id);
+    else seen.set(event.id, event);
+  }
+  return seen;
+}
+
 /** Has the player of `page`, who stands in `DEEP`, set its mannequin alight. */
 export async function burns(page: Page): Promise<void> {
   await page.ask(take);

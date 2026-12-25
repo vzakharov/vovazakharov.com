@@ -135,6 +135,13 @@ describe('nearby walkers', () => {
     tracks.delete(walking);
     assert.deepEqual(positions(), []);
   });
+  it('keeps the badge a body was last told of with, as it walks and as it snaps', () => {
+    const badge = 'mey-buzbof';
+    const named = moved(undefined, source, 0, { badge });
+    const on = moved(named, { ...source, u: 0.6 }, MOVE_MS, { badge });
+    assert.equal(bodyOn(on, MOVE_MS).badge, badge);
+    assert.equal(bodyOn(moved(on, source, 2 * MOVE_MS), 0).badge, undefined);
+  });
   it('walks smoothly across a room boundary and settles in place', () => {
     const before = moved(undefined, { ...ear, room: roomKey(ear), v: 0.98 }, 0);
     const at = { ...source, v: 0.02 };

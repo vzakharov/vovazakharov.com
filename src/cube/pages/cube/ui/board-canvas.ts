@@ -11,7 +11,7 @@ import {
 import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
 
 /** A board texture's width in pixels, and its height on a board twice as wide as tall. */
-const WIDTH = 512;
+export const BOARD_WIDE = 512;
 const HEIGHT = 256;
 const BORDER = 14;
 /** The nib's width, as a share of the capitals' height. */
@@ -55,18 +55,18 @@ export function letteredBoard(
   edge: Rgb,
   tall = HEIGHT,
 ): Lettered {
-  const canvas = new OffscreenCanvas(WIDTH, tall);
+  const canvas = new OffscreenCanvas(BOARD_WIDE, tall);
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to draw a board on');
   context.fillStyle = cssRgb(edge);
-  context.fillRect(0, 0, WIDTH, tall);
+  context.fillRect(0, 0, BOARD_WIDE, tall);
   context.fillStyle = cssRgb(board);
-  context.fillRect(BORDER, BORDER, WIDTH - 2 * BORDER, tall - 2 * BORDER);
+  context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall - 2 * BORDER);
   const script = scriptOf(n);
   const ink: Lettered['ink'] = (lines, wide, cap, colour, height) => {
-    const fit = Math.min(cap, (WIDTH - 6 * BORDER) / wide);
+    const fit = Math.min(cap, (BOARD_WIDE - 6 * BORDER) / wide);
     paintStrokes(context, lines, {
-      leftPixel: (WIDTH - wide * fit) / 2,
+      leftPixel: (BOARD_WIDE - wide * fit) / 2,
       baseline: tall * height + fit / 2,
       pixelsPerUnit: fit,
       nibPixels: fit * BOARD_NIB,

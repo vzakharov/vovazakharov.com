@@ -7,6 +7,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Lots, SignKind } from '@/cube/entities/world';
+import { heldNow } from '@/cube/features/account';
 import { Atlas } from '@/cube/features/atlas';
 
 import type COPY from '../config/messages/en.json';
@@ -115,6 +116,7 @@ export function CubeCanvas({
   const putAwayRef = useRef(NOTHING_OPEN);
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
+<<<<<<< HEAD
   const { hold, isHeld } = useHold({ paused, onMenu }, isVeiledRef);
   const {
     hasSheet,
@@ -123,6 +125,22 @@ export function CubeCanvas({
     hooks: sheetHooks,
     jot,
   } = useSheet(hold, isHeld);
+=======
+  /** Whether a dialog is open, read by every frame. */
+  const offeringRef = useRef(false);
+  const pausedRef = useRef(paused);
+  const hold = useCallback((still: boolean) => {
+    offeringRef.current = still;
+  }, []);
+  const isHeld = useCallback(
+    () =>
+      offeringRef.current ||
+      pausedRef.current ||
+      isVeiledRef.current ||
+      heldNow().step.at !== 'idle',
+    [isVeiledRef],
+  );
+>>>>>>> origin/claude/cube-keeping-8EhGS
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
@@ -387,7 +405,7 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-        opened={accountOpen}
+        opened={!paused && (accountOpen || held.step.at !== 'idle')}
         account={held}
         copy={accountCopy}
         {...pick(offerCopy, 'cubles')}

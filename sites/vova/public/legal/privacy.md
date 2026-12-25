@@ -35,7 +35,7 @@ The cube’s server mixes your Google account ID, your key and a secret only the
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes, and once you leave, your body stays standing where you left it until you come back and move, or delete your data. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. If you’re signed in, it wears a badge with your short name, up to three syllables the cube makes from your player ID, and once you leave, it stays standing where you left it, badge and all, until you come back and move, or delete your data. Anybody who reads the badge can work out which player ID is yours, as the next part says.
 
 ## What is public
 
@@ -43,9 +43,11 @@ The cube is one world for everybody, so what lasts in it is public: your player 
 
 A drawing you pin hangs there for everybody, so don’t put on it what you wouldn’t want seen. The server gives its lines to anyone who asks, and the nightly copy leaves them out: it says that you pinned a drawing in that room, and not what is on it.
 
-So somebody who sees you buy a room, take matches or set a mannequin alight can look up who paid for it, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
+Where your body stands is public too, while you are in the cube and after you leave it: on the floors where players meet, the server tells anyone who asks about a room who stands in it and what their badge says, even if they are nowhere near it themselves. It goes into no list and no copy.
 
-The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and what the mannequins you set alight are up to.
+So somebody who sees your body in the cube can read the name on its badge, find the player ID it is made from on that list, and look up all of the above about you, night by night. So can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account. To walk about with no name on you, stay signed out.
+
+The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, when you last paid the tax on teleporting, whether you died there and have yet to see it, and what the mannequins you set alight are up to.
 
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
@@ -53,9 +55,9 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not. What you draw in the cube stays in local storage too, and goes nowhere else until you pin it.
 
-Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
+Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above, with a fingerprint of your key that tells the cube the Drive is still yours to write to. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
 
-When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
+When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, the fingerprint, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 

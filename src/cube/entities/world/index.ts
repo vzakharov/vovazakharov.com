@@ -146,6 +146,7 @@ export {
   box,
   face,
   type Facet,
+  facet,
   forward,
   minus,
   plus,

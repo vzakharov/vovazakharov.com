@@ -245,6 +245,36 @@ describe('live rooms', () => {
     });
   });
 
+  it('tells the badge of a body to who sees it, and not to who hears it', () => {
+    const rooms = new Rooms();
+    const [body, sees, hears] = ['body', 'sees', 'hears'].map((id) =>
+      join(rooms, id),
+    );
+    assert.ok(body && sees && hears);
+    sees.move({ pose: west, watch: [west.room] });
+    const above = { ...west, room: '6/0/0' };
+    hears.move({ pose: above, watch: [], listen: [west.room] });
+    body.move({ pose: west });
+    body.wear('mey-buzbof');
+    body.wear('mey-buzbof');
+    const step = { strength: 1, count: 1 };
+    body.move({ pose: west, step: 1 });
+    body.wear(null);
+    const worn = { id: 'body', pose: west, badge: 'mey-buzbof' };
+    assert.deepEqual(sees.events, [
+      { id: 'body', pose: west },
+      worn,
+      { ...worn, step },
+      { id: 'body', pose: west },
+    ]);
+    assert.deepEqual(hears.events, [{ id: 'body', pose: west, step }]);
+    // Put on out of sight, it is there with the body.
+    body.leave();
+    body.wear('mey-buzbof');
+    body.move({ pose: west });
+    assert.deepEqual(sees.events.slice(4), [{ id: 'body', pose: null }, worn]);
+  });
+
   it('accepts 65-bit coordinates and rejects invalid positions and oversized subscriptions', () => {
     const last = '66/36893488147419103231/0';
     assert.ok(
