@@ -45,13 +45,13 @@ export const RESTROOM_SCHEMES: readonly [RestroomScheme, ...RestroomScheme[]] =
     },
     // Terracotta.
     {
-      stalls: [0x9a_64_50, 0xc2_96_82],
+      stalls: [0x90_64_54, 0xbc_98_86],
       tiles: [0xcc_c4_b0, 0x74_42_34, 0x8a_72_62],
       counter: 'speckled',
     },
     // Mustard over near black.
     {
-      stalls: [0xa8_82_28, 0xcc_ae_5a],
+      stalls: [0x94_80_44, 0xba_a8_72],
       tiles: [0xcc_cc_c2, 0x36_33_2c, 0x7c_78_6c],
       counter: 'dark',
     },
@@ -69,14 +69,14 @@ export const RESTROOM_SCHEMES: readonly [RestroomScheme, ...RestroomScheme[]] =
     },
     // Brick among pale pink tiles.
     {
-      stalls: [0x80_4c_48, 0xb2_84_7c],
+      stalls: [0x78_50_4c, 0xac_88_80],
       tiles: [0xd6_ba_ae, 0x6c_2e_30, 0x82_74_70],
       counter: 'speckled',
     },
-    // Mint among pale pink tiles.
+    // Dusty rose among pale green tiles.
     {
-      stalls: [0x80_a8_98, 0xb2_d0_c0],
-      tiles: [0xd6_bc_b0, 0x3c_60_56, 0x8a_84_80],
+      stalls: [0xa8_80_7c, 0xcc_ae_a8],
+      tiles: [0xb4_cc_c0, 0x3c_60_56, 0x84_86_80],
       counter: 'steel',
     },
     // Petrol among cream tiles.

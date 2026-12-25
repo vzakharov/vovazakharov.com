@@ -1,10 +1,11 @@
 /**
  * Shoots restrooms of `/cube` at eye level, on the dev server: the door from
- * across the room before it, from a step away, where the plate beside it
- * reads, and open; then inside, from the doorway, from before the stall a
- * drawing hangs in and from within it, away from that stall, and the whole
- * room from under its ceiling. Each floor's are those of its first blocks. Chromium runs WebGPU on SwiftShader,
- * so the frames say what the scene draws, not how fast.
+ * 5 m across the room before it and from 1 m off, where the plate beside it
+ * reads, and standing open; then inside, from the doorway, from before the
+ * stall a drawing hangs in and from within it, away from that stall, and the
+ * whole room from under its ceiling. A blank sheet hangs where a drawing
+ * would. Each floor's are those of its first blocks. Chromium runs WebGPU on
+ * SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm restroom:cube                      # frames to tmp/cube/restroom/
  *   pnpm restroom:cube --out <dir>          # frames there instead
@@ -19,9 +20,11 @@ import path from 'node:path';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
+  boardFacets,
   type InRoom,
   maze,
   mazeDoored,
+  placed,
   planted,
   type Pose,
   type Restroom,
@@ -30,9 +33,11 @@ import {
   roomKey,
   settingOf,
   traits,
+  WALL_HALF,
   type WallMounted,
 } from '@/cube/entities/world';
-import { pinSpotIn } from '@/cube/features/decor';
+import { type PinSpot, pinSpotIn } from '@/cube/features/decor';
+import { SHEET_SIDES } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
@@ -119,6 +124,20 @@ function looking(
   };
 }
 
+/** A blank sheet hung at `spot` of `room`, in the room's own frame. */
+function sheetAt(room: Room, { at, facing, hungAt }: PinSpot) {
+  const [width, , height] = SHEET_SIDES;
+  const mount = {
+    at: { u: at.u - facing.u * WALL_HALF, v: at.v - facing.v * WALL_HALF },
+    facing,
+    onPost: false,
+  };
+  const place = placed(room, room);
+  return boardFacets(mount, { width, height, hungAt }, room, place).map(
+    (facet) => ({ ...facet, surface: 'paper', paint: 0xf4_f2_ea }) as const,
+  );
+}
+
 /** Every view of `restroom`, by its name: what its frame is staged with. */
 function viewsOf(
   restroom: Restroom,
@@ -128,31 +147,36 @@ function viewsOf(
   const pin = pinSpotIn(settingOf(walls, traitsHere, room, null));
   if (pin === null) throw new Error(`No pin spot in ${roomKey(room)}`);
   const toward = roomKey(door) === roomKey(room) ? -1 : 1;
+  const moving = sheetAt(room, pin);
   const open = { door: { ...door, toward, angle: Math.PI / 2 } } as const;
   const middle = { u: 0.5, v: 0.5 };
   const corridor = looking(room, before(entrance, -0.75, 0.12), entrance.at);
-  // Facing the plate, which is to one side of the doorway outside.
+  // The plate beside the door, and the point of the room it is in 5 m off it.
+  const along = DOORWAY_CUT.from - 0.015;
   const plate = {
     ...entrance,
     at: door.isEast
-      ? { ...entrance.at, v: DOORWAY_CUT.from - 0.015 }
-      : { ...entrance.at, u: DOORWAY_CUT.from - 0.015 },
+      ? { ...entrance.at, v: along }
+      : { ...entrance.at, u: along },
   };
-  const step = looking(room, before(plate, -0.18), plate.at, 0.3);
+  const far = before(plate, -0.92);
+  const across = door.isEast
+    ? { ...far, v: along - 0.4 }
+    : { ...far, u: along - 0.4 };
   // The corner across the room from the door, from which all of it is in view.
   const corner = {
     u: Math.min(0.95, Math.max(0.05, 1 - entrance.at.u)),
     v: Math.min(0.95, Math.max(0.05, 1 - entrance.at.v)),
   };
   return {
-    corridor: [corridor],
-    plate: [step],
+    corridor: [looking(room, across, plate.at)],
+    plate: [looking(room, before(plate, -0.2), plate.at, 0.3)],
     open: [corridor, open],
-    doorway: [looking(room, before(entrance, 0.06), middle)],
-    towards: [looking(room, before(pin, 0.6), pin.at)],
+    doorway: [looking(room, before(entrance, 0.06), middle), { moving }],
+    towards: [looking(room, before(pin, 0.6), pin.at), { moving }],
     away: [looking(room, before(pin, 0.4), before(pin, 0.7))],
-    pin: [looking(room, before(pin, 0.24), pin.at, 0.28)],
-    above: [looking(room, corner, middle, 0.12, 0.42)],
+    pin: [looking(room, before(pin, 0.24), pin.at, 0.28), { moving }],
+    above: [looking(room, corner, middle, 0.12, 0.42), { moving }],
   };
 }
 
