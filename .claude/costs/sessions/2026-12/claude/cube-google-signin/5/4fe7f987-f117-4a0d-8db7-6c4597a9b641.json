@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 58,
+    "inputTokens": 78,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 149036,
-    "cacheReadTokens": 4020963,
-    "outputTokens": 18216,
-    "thinkingTokens": 5287,
-    "responses": 27,
-    "costUsd": 2.3610325999999997
+    "cacheWrite1hTokens": 316767,
+    "cacheReadTokens": 5672243,
+    "outputTokens": 24818,
+    "thinkingTokens": 6915,
+    "responses": 36,
+    "costUsd": 4.165256599999999
   },
   "estimate": {
-    "at": "2026-12-25T05:20:52.791Z",
-    "subjectLine": "chore: check the cube's Google console setup and hand over its secret",
+    "at": "2026-12-25T08:33:14.677Z",
+    "subjectLine": "chore: set up the cube's Google secret and try its real sign-in",
     "parts": [
       {
         "hours": 0.5,
         "grade": "middle",
         "role": "developer",
         "comment": "Console checks and one credential handover: routine work, but it needs someone who knows OAuth clients and will not leak a secret into a public repository."
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "A scripted manual pass over sign-in, sync and deletion with two accounts in two browser profiles, on a 3D game no test drives, written up step by step."
       }
     ],
     "comment": null
@@ -46,18 +52,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:19:18.221Z",
-  "lastResponseAt": "2026-12-25T05:24:34.859Z",
+  "lastResponseAt": "2026-12-25T08:33:35.699Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 2.4915239000000002,
   "ownTurns": {
-    "inputTokens": 58,
+    "inputTokens": 78,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 149036,
-    "cacheReadTokens": 4020963,
-    "outputTokens": 18216,
-    "thinkingTokens": 5287,
-    "responses": 27,
-    "costUsd": 2.3610325999999997
+    "cacheWrite1hTokens": 316767,
+    "cacheReadTokens": 5672243,
+    "outputTokens": 24818,
+    "thinkingTokens": 6915,
+    "responses": 36,
+    "costUsd": 4.165256599999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 58,
+      "inputTokens": 78,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 149036,
-      "cacheReadTokens": 4020963,
-      "outputTokens": 18216,
-      "thinkingTokens": 5287,
-      "responses": 27,
-      "costUsd": 2.3610325999999997
+      "cacheWrite1hTokens": 316767,
+      "cacheReadTokens": 5672243,
+      "outputTokens": 24818,
+      "thinkingTokens": 6915,
+      "responses": 36,
+      "costUsd": 4.165256599999999
     }
   },
   "warnings": [],
