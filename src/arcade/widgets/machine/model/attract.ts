@@ -33,23 +33,25 @@ export const expertsHands = ({ design, verdict }: Held): Hands => {
 };
 
 /** How many scores the table has. */
-const ROWS = 8;
+const LISTED = 8;
 
-const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ.!'];
+const INITIALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ.!';
 
 /** The best a machine has seen, by people nobody has met, and `best`, whoever is asking's own. */
 function tableOf({ text }: Held, best: number | null) {
   const rolls = rollsOf(readSentence(text).number).under('scores');
   let score = rolls.whole('top', 40, 990) * 100;
-  const theirs = Array.from({ length: ROWS }, (_, nth) => {
+  const theirs = Array.from({ length: LISTED }, (_, nth) => {
     const own = rolls.under(String(nth));
-    const who = ['a', 'b', 'c'].map((at) => own.among(at, LETTERS)).join('');
+    const who = ['a', 'b', 'c']
+      .map((at) => INITIALS[own.whole(at, 0, INITIALS.length - 1)])
+      .join('');
     const row = { who, score };
     score = Math.floor((score * (0.62 + 0.3 * own.share('less'))) / 10) * 10;
     return row;
   });
   const all = best === null ? theirs : [...theirs, { who: 'YOU', score: best }];
-  return all.toSorted((one, other) => other.score - one.score).slice(0, ROWS);
+  return all.toSorted((one, other) => other.score - one.score).slice(0, LISTED);
 }
 
 /**
@@ -60,12 +62,12 @@ export function attracting(
   held: Held,
   bestOf: () => number | null,
 ): (seconds: number, glass: Glass) => void {
-  const { picture, game, words, verdict, kin } = held;
+  const { text, picture, game, words, verdict, kin } = held;
   const round = (verdict?.best.ticks ?? 0) / TICKS + PARTING;
   const demo = verdict === null ? 0 : Math.min(DEMO, round);
   const cycle = TITLE + CARD + demo + SCORES;
   // Machines in a row do not all say the same at once.
-  const { number } = readSentence(held.text);
+  const { number } = readSentence(text);
   const ahead = rollsOf(number).share('ahead') * cycle;
   const hands = expertsHands(held);
   let playing: { session: Session; ran: number } | null = null;
@@ -77,7 +79,7 @@ export function attracting(
         picture,
         voice: null,
         seed: CRITIC_SEED,
-        says: { won: () => words.won, lost: words.lost },
+        says: { ...words, won: () => words.won },
       });
       playing = { session, ran: 0 };
     }

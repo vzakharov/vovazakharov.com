@@ -6,8 +6,8 @@ import {
   compile,
   complete,
   CRITIC_SEED,
-  type Found,
   findFor,
+  type Found,
   judge,
   readSentence,
 } from '@/arcade/entities/game';
@@ -23,10 +23,13 @@ function judged(text: string): Found {
   return { text, verdict: judge(design, CRITIC_SEED) };
 }
 
+const foundFor = (ask: Ask): Found =>
+  ask.ask === 'find' ? findFor(ask.slot) : judged(ask.text);
+
 function answered(ask: Ask): Answer {
   const { key } = ask;
   try {
-    const found = ask.ask === 'find' ? findFor(ask.slot) : judged(ask.text);
+    const found = foundFor(ask);
     return { key, found };
   } catch (error) {
     // A throw in a worker reaches no listener of the page's, so it is posted.
@@ -35,5 +38,5 @@ function answered(ask: Ask): Answer {
 }
 
 globalThis.addEventListener('message', ({ data }: MessageEvent<Ask>) => {
-  globalThis.postMessage(answered(data));
+  globalThis.postMessage(answered(data), { transfer: [] });
 });
