@@ -1,0 +1,127 @@
+/** What a rehearsal's player draws on their sheet of paper, and the mouse that draws it. */
+import assert from 'node:assert/strict';
+import { z } from 'zod';
+
+import type { PlayerPage } from './rehearsal-rig';
+
+import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+type Point = readonly [across: number, down: number];
+
+/** A ring of points round a middle, each a share of the sheet. */
+const ring = (x: number, y: number, wide: number, tall: number): Point[] =>
+  Array.from({ length: 25 }, (_, at) => {
+    const turn = (at / 24) * 2 * Math.PI;
+    return [x + wide * Math.cos(turn), y + tall * Math.sin(turn)];
+  });
+
+/** How far a hand at its ease goes between two of a mouse's moves, as a share of the sheet. */
+const MOVE = 0.025;
+
+/** `stroke` with as many points on its straights as a hand would leave there. */
+const byHand = (stroke: readonly Point[]): Point[] =>
+  stroke.flatMap((from, at) => {
+    const to = stroke[at + 1];
+    if (to === undefined) return [from];
+    const [across, down] = [to[0] - from[0], to[1] - from[1]];
+    const moves = Math.max(1, Math.round(Math.hypot(across, down) / MOVE));
+    return Array.from(
+      { length: moves },
+      (_, move): Point => [
+        from[0] + (across * move) / moves,
+        from[1] + (down * move) / moves,
+      ],
+    );
+  });
+
+/** Somebody in a crown, with a long smile, as a child draws them. */
+export const BODY: Point[][] = [
+  ring(0.5, 0.3, 0.17, 0.12),
+  [
+    [0.34, 0.2],
+    [0.32, 0.09],
+    [0.42, 0.15],
+    [0.5, 0.06],
+    [0.58, 0.15],
+    [0.68, 0.09],
+    [0.66, 0.2],
+  ],
+  [
+    [0.5, 0.42],
+    [0.5, 0.46],
+    [0.26, 0.84],
+    [0.74, 0.84],
+    [0.5, 0.46],
+  ],
+  [
+    [0.42, 0.56],
+    [0.2, 0.5],
+    [0.12, 0.62],
+  ],
+  [
+    [0.58, 0.56],
+    [0.8, 0.5],
+    [0.88, 0.62],
+  ],
+];
+export const FACE: Point[][] = [
+  ring(0.43, 0.28, 0.02, 0.014),
+  ring(0.57, 0.28, 0.02, 0.014),
+  [
+    [0.39, 0.33],
+    [0.45, 0.37],
+    [0.55, 0.37],
+    [0.61, 0.33],
+  ],
+  [
+    [0.5, 0.58],
+    [0.43, 0.67],
+    [0.5, 0.64],
+    [0.57, 0.67],
+    [0.5, 0.58],
+  ],
+  [
+    [0.5, 0.64],
+    [0.5, 0.72],
+  ],
+];
+
+const RECT = z.object({
+  left: z.number(),
+  top: z.number(),
+  width: z.number(),
+  height: z.number(),
+});
+
+/** Draws `strokes` on the sheet before the player of `page`, with the mouse. */
+export async function drawnOn(
+  page: PlayerPage,
+  strokes: readonly Point[][],
+): Promise<void> {
+  const { left, top, width, height } = await page.evaluate(
+    `(() => {
+      const [, wet] = document.querySelectorAll('dialog[open] canvas');
+      return wet.getBoundingClientRect().toJSON();
+    })()`,
+    RECT,
+  );
+  const mouse = async (type: string, [across, down]: Point) =>
+    page.send('Input.dispatchMouseEvent', {
+      type,
+      x: left + across * width,
+      y: top + down * height,
+      button: 'left',
+      buttons: type === 'mouseReleased' ? 0 : 1,
+      clickCount: 1,
+    });
+  await inTurn(strokes, async (stroke) => {
+    const [first, last] = [stroke[0], stroke.at(-1)];
+    assert.ok(first && last);
+    // Sent all at once, since a page answers a move no sooner than its next frame.
+    await Promise.all([
+      mouse('mousePressed', first),
+      ...byHand(stroke).map(async (point) => mouse('mouseMoved', point)),
+      mouse('mouseReleased', last),
+    ]);
+  });
+}

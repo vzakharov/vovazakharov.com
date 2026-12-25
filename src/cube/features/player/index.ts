@@ -33,7 +33,6 @@ export {
   plantedWalls,
   type Player,
   type Said,
-  type Spread,
   standingAt,
   STILL,
   swingingOf,

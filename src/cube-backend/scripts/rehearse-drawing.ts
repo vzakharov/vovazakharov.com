@@ -14,6 +14,7 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 
 import {
@@ -35,11 +36,11 @@ import { sheetIn } from '@/cube/features/happenings';
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { entered, entriesOf } from './lib/rehearsal-heard';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { rehearsed } from './lib/rehearsal-rig';
+import { BODY, drawnOn, FACE } from './lib/rehearsal-strokes';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
-import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');
@@ -69,7 +70,7 @@ const sheet = nthIn(
       sheetIn(setting, DEEP_FLOOR, at, NOBODYS),
     );
     if (now === null || now === undefined) return null;
-    return JSON.stringify(now) === JSON.stringify(later) ? now : null;
+    return isDeepStrictEqual(now, later) ? now : null;
   },
   0,
 );
@@ -94,126 +95,7 @@ const eyeAtSpot = (away: number) =>
     [spot.at.u, spot.hungAt, spot.at.v],
   );
 
-type Point = readonly [across: number, down: number];
-
-/** A ring of points round a middle, each a share of the sheet. */
-const ring = (x: number, y: number, wide: number, tall: number): Point[] =>
-  Array.from({ length: 25 }, (_, at) => {
-    const turn = (at / 24) * 2 * Math.PI;
-    return [x + wide * Math.cos(turn), y + tall * Math.sin(turn)];
-  });
-
-/** How far a hand at its ease goes between two of a mouse's moves, as a share of the sheet. */
-const MOVE = 0.025;
-
-/** `stroke` with as many points on its straights as a hand would leave there. */
-const byHand = (stroke: readonly Point[]): Point[] =>
-  stroke.flatMap((from, at) => {
-    const to = stroke[at + 1];
-    if (to === undefined) return [from];
-    const [across, down] = [to[0] - from[0], to[1] - from[1]];
-    const moves = Math.max(1, Math.round(Math.hypot(across, down) / MOVE));
-    return Array.from(
-      { length: moves },
-      (_, move): Point => [
-        from[0] + (across * move) / moves,
-        from[1] + (down * move) / moves,
-      ],
-    );
-  });
-
-/** Somebody in a crown, with a long smile, as a child draws them. */
-const BODY: Point[][] = [
-  ring(0.5, 0.3, 0.17, 0.12),
-  [
-    [0.34, 0.2],
-    [0.32, 0.09],
-    [0.42, 0.15],
-    [0.5, 0.06],
-    [0.58, 0.15],
-    [0.68, 0.09],
-    [0.66, 0.2],
-  ],
-  [
-    [0.5, 0.42],
-    [0.5, 0.46],
-    [0.26, 0.84],
-    [0.74, 0.84],
-    [0.5, 0.46],
-  ],
-  [
-    [0.42, 0.56],
-    [0.2, 0.5],
-    [0.12, 0.62],
-  ],
-  [
-    [0.58, 0.56],
-    [0.8, 0.5],
-    [0.88, 0.62],
-  ],
-];
-const FACE: Point[][] = [
-  ring(0.43, 0.28, 0.02, 0.014),
-  ring(0.57, 0.28, 0.02, 0.014),
-  [
-    [0.39, 0.33],
-    [0.45, 0.37],
-    [0.55, 0.37],
-    [0.61, 0.33],
-  ],
-  [
-    [0.5, 0.58],
-    [0.43, 0.67],
-    [0.5, 0.64],
-    [0.57, 0.67],
-    [0.5, 0.58],
-  ],
-  [
-    [0.5, 0.64],
-    [0.5, 0.72],
-  ],
-];
-
-const RECT = z.object({
-  left: z.number(),
-  top: z.number(),
-  width: z.number(),
-  height: z.number(),
-});
-
-/** Draws `strokes` on the sheet before the player of `page`, with the mouse. */
-async function drawnOn(
-  page: PlayerPage,
-  strokes: readonly Point[][],
-): Promise<void> {
-  const { left, top, width, height } = await page.evaluate(
-    `(() => {
-      const [, wet] = document.querySelectorAll('dialog[open] canvas');
-      return wet.getBoundingClientRect().toJSON();
-    })()`,
-    RECT,
-  );
-  const mouse = async (type: string, [across, down]: Point) =>
-    page.send('Input.dispatchMouseEvent', {
-      type,
-      x: left + across * width,
-      y: top + down * height,
-      button: 'left',
-      buttons: type === 'mouseReleased' ? 0 : 1,
-      clickCount: 1,
-    });
-  await inTurn(strokes, async (stroke) => {
-    const [first, last] = [stroke[0], stroke.at(-1)];
-    assert.ok(first && last);
-    await mouse('mousePressed', first);
-    await inTurn(byHand(stroke), async (point) => {
-      await mouse('mouseMoved', point);
-    });
-    await mouse('mouseReleased', last);
-  });
-}
-
-await rehearsed(async ({ hurry, player }) => {
+await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);
   const page = await player();
   const shoot = async (what: string, by = page): Promise<void> =>
@@ -232,15 +114,32 @@ await rehearsed(async ({ hurry, player }) => {
         }),
       missing,
     );
-  /** Resolves once the sheet is before the player, or no longer is. */
-  const sheetIsOut = async (isOut: boolean): Promise<void> =>
-    once(
+  /** Resolves once the sheet is up in the player's hands, to be drawn on. */
+  const sheetIsUp = async (): Promise<void> => {
+    await once(
       async () =>
         isSo(
           page,
-          `(document.querySelector('dialog[open] canvas') !== null) === ${String(isOut)}`,
+          `(() => {
+            const ink = document.querySelector('dialog[open] canvas');
+            return ink !== null && getComputedStyle(ink).visibility === 'visible';
+          })()`,
         ),
-      isOut ? 'The sheet never came out' : 'The sheet never went away',
+      'The sheet never came up',
+    );
+    assert.ok(
+      await isSo(
+        page,
+        `document.querySelector('dialog[class*="flat"]') === null`,
+      ),
+      'the sheet lies on a desk, with hands there to hold it',
+    );
+  };
+  const sheetIsAway = async (): Promise<void> =>
+    once(
+      async () =>
+        isSo(page, `document.querySelector('dialog[open] canvas') === null`),
+      'The sheet never went away',
     );
   const reads = async (line: string): Promise<void> =>
     once(
@@ -281,12 +180,16 @@ await rehearsed(async ({ hurry, player }) => {
   await carrying(({ hasSheet }) => hasSheet, 'The paper was never taken');
   // Off the floor, so that the line is of what is next.
   await reads('to draw');
-  await page.drawn(2);
+  // Hands go by the clock as well, which stood still for the paper to.
+  await hurry(worldNow(), 1);
+  await page.drawn(9);
   await shoot('the-paper-taken');
 
   // Drawn on where it was found, the key bringing it out and putting it away.
   await page.press('KeyJ');
-  await sheetIsOut(true);
+  await page.drawn(7);
+  await shoot('the-sheet-coming');
+  await sheetIsUp();
   await drawnOn(page, BODY);
   await page.evaluate(
     `document.querySelectorAll('dialog[open] input[type=radio]')[1].click()`,
@@ -298,8 +201,14 @@ await rehearsed(async ({ hurry, player }) => {
     await isSo(page, `!document.body.innerText.includes('for good')`),
     'nothing is pinned outside a restroom',
   );
+  await page.click('Flip');
+  await page.drawn(4);
+  await shoot('turning');
+  await page.drawn(12);
+  await shoot('its-back');
+  await page.click('Flip');
   await page.press('KeyJ');
-  await sheetIsOut(false);
+  await sheetIsAway();
 
   await page.press('KeyI');
   await reads('2 pens');
@@ -323,7 +232,8 @@ await rehearsed(async ({ hurry, player }) => {
     `document.querySelector('button[aria-label^="Draw on"]').click()`,
     z.unknown(),
   );
-  await sheetIsOut(true);
+  await sheetIsUp();
+  await page.drawn(2);
   await shoot('phone-sheet');
   await sized(false);
 
@@ -333,8 +243,9 @@ await rehearsed(async ({ hurry, player }) => {
   await page.drawn(2);
   await shoot('the-place');
   await page.press('KeyE');
-  await sheetIsOut(true);
+  await sheetIsUp();
   await reads('for good');
+  await page.drawn(2);
   await shoot('to-be-pinned');
   await page.evaluate(
     `[...document.querySelectorAll('dialog[open] button')]
@@ -342,6 +253,9 @@ await rehearsed(async ({ hurry, player }) => {
       .click()`,
     z.unknown(),
   );
+  await sheetIsAway();
+  await page.drawn(4);
+  await shoot('pinning');
   const pinned = roomKey(restroom.room);
   await entered(
     page,
@@ -356,8 +270,7 @@ await rehearsed(async ({ hurry, player }) => {
     'The sheet never left the pocket',
   );
   say(`pinned in ${pinned}`);
-  await sheetIsOut(false);
-  await page.drawn(6);
+  await page.drawn(12);
   await shoot('pinned');
   await page.press('KeyI');
   await reads('Held back');
