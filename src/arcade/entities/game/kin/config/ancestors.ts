@@ -109,6 +109,14 @@ export const ANCESTORS = {
     control: 'walk',
     plan: 'solid',
   },
+  Tetris: {
+    aim: 'gather',
+    chain: ['row', 'drop'],
+    perils: [],
+    twists: [],
+    control: 'drop',
+    plan: 'open',
+  },
   Bomberman: {
     aim: 'hunt',
     chain: ['mine'],

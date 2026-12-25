@@ -56,6 +56,7 @@ export const GLOSSES: {
     collide: 'getting two of them to run into each other',
     pit: 'getting them into a hole',
     kindle: 'a fire that goes from one to the next',
+    row: 'filling a row from wall to wall, which goes all at once',
     herd: 'scaring them there',
     lure: 'having them chase you there',
     carry: 'carrying them',
@@ -74,6 +75,7 @@ export const GLOSSES: {
     trail: 'the trail you leave',
     lay: 'laying pieces',
     build: 'building ahead of you',
+    drop: 'yourself: where you land you stay',
   },
   against: {
     hunters: 'those that hunt you',
@@ -129,6 +131,7 @@ export const GLOSSES: {
     turret: 'a gun that turns',
     tilt: 'nobody: you tip the floor',
     hand: 'a hand from above',
+    drop: 'a piece that falls, turned as it goes',
   },
   in: {
     open: 'an open field',

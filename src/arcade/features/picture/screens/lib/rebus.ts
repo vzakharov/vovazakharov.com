@@ -33,6 +33,7 @@ const WAYS_OF: Record<Control, readonly Way[]> = {
   turret: SIDEWAYS,
   tilt: ALL,
   hand: ALL,
+  drop: ALL,
 };
 
 /** Draws one of a kind, `side` dots tall: walls and floors as a square of them. */

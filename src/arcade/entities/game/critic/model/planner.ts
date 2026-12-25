@@ -55,6 +55,7 @@ const HELD: Record<Control, readonly number[]> = {
   turret: [0, PAD.left, PAD.right],
   tilt: STICKS,
   hand: STICKS,
+  drop: SQUARE,
 };
 
 /** A move out of all there are: a way to hold the stick, and now and then the button. */
@@ -63,6 +64,20 @@ function anyMove({ control, deed }: Design, chance: () => number): number {
   const stick = sticks[Math.floor(chance() * sticks.length)] ?? 0;
   const isUseful = deed !== null || control === 'swing';
   return isUseful && chance() < 0.4 ? stick | PAD.button : stick;
+}
+
+/** Moves that turn a falling piece so far, take it so far across, and let it fall. */
+function steeredFall(sight: number, chance: () => number): number[] {
+  const turns = Math.floor(chance() * 4);
+  const steps = Math.floor(chance() * sight);
+  const side = chance() < 0.5 ? PAD.left : PAD.right;
+  const isHurried = chance() < 0.3;
+  return Array.from({ length: sight }, (_, at) => {
+    // A turn is a push, and the next one has to be a push of its own.
+    if (at < turns * 2) return at % 2 === 0 ? PAD.up : 0;
+    if (at < turns * 2 + steps) return side;
+    return isHurried ? PAD.down : 0;
+  });
 }
 
 /** Whether what does the work goes its own way, and so answers a move only much later. */
@@ -111,6 +126,9 @@ export function planning(game: Game, hand: Hand, seed: number): Player {
 
   const altered = (kind: number): number[] => {
     if (kind === 0) return plan;
+    if (design.control === 'drop' && kind % 2 === 1) {
+      return steeredFall(sight, chance);
+    }
     const next = [...plan];
     // Now a change from some move on, now of a single one, now all of it.
     const from = kind % 3 === 0 ? 0 : Math.floor(chance() * sight);
@@ -128,7 +146,7 @@ export function planning(game: Game, hand: Hand, seed: number): Player {
     for (const input of moves) {
       for (let t = 0; t < move; t += 1) tick(game, ahead, input, TELL_NOBODY);
     }
-    return worthOf(game, ahead);
+    return worthOf(game, ahead, start);
   };
 
   return (world) => {

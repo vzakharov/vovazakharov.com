@@ -15,7 +15,7 @@ import {
   YOU,
 } from '../../design';
 import { cellAt, gapAcross, gapAlong, isOpen, lay, OFF, rowOf } from './board';
-import { bring, NOBODY, pick, remove } from './bodies';
+import { bring, NOBODY, pick, remove, removeAll } from './bodies';
 import { ridersOf } from './carrying';
 import type { Game, Tell } from './game';
 import { bringIn } from './places';
@@ -73,7 +73,7 @@ export const spot = (
 export function die(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.safe) > 0 || kindOf(world, PLAYER) !== YOU) return;
   tell('die', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
-  remove(game, world, PLAYER);
+  removeAll(game, world, YOU);
   world.whole[AT.lives] = whole(world, AT.lives) - 1;
   world.whole[AT.away] = TICKS;
   world.whole[AT.peg] = 0;
@@ -95,7 +95,7 @@ export function end(
     return;
   }
   const body = to === 'a' ? a : b;
-  if (body === PLAYER) {
+  if (kindOf(world, body) === YOU) {
     die(game, world, tell);
     return;
   }

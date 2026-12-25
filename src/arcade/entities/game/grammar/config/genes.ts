@@ -77,6 +77,8 @@ export const CHANGES = [
   'pit',
   /** By fire, which goes from one to the next. */
   'kindle',
+  /** With the whole row it is in, once that is full. */
+  'row',
 ] as const;
 export type ChangeGene = (typeof CHANGES)[number];
 
@@ -109,7 +111,7 @@ export const MOVES = [
 export type MoveGene = (typeof MOVES)[number];
 
 /** What lays a tile where there was none. */
-export const LAYS = ['trail', 'lay', 'build'] as const;
+export const LAYS = ['trail', 'lay', 'build', 'drop'] as const;
 export type LayGene = (typeof LAYS)[number];
 
 /**

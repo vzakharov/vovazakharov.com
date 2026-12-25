@@ -61,7 +61,8 @@ export function buttonTold({ design: { deed }, tell }: Teller): Told[] {
 }
 
 export function stickTold({ design: { control, kinds }, tell }: Teller): Told {
-  const need = control === 'walk' || control === 'float' ? 1 : 2.2;
+  const isPlain = control === 'walk' || control === 'float';
+  const need = control === 'drop' ? 8.6 : isPlain ? 1 : 2.2;
   if (control !== 'swing') {
     return tell(need, ['stick', 'gives', YOU], PUSHED[control]);
   }
@@ -137,7 +138,7 @@ export function wayTold(
   kind: KindId,
 ): Told | null {
   const { design, tell } = teller;
-  const { rules, kinds, laws, control } = design;
+  const { rules, kinds, laws, control, falling } = design;
   const shape = kinds[kind];
   if (kind === YOU || shape === undefined || isOfButton(teller, kind)) {
     return null;
@@ -159,6 +160,9 @@ export function wayTold(
   }
   if (laws.trail === kind && kind !== NOTHING) {
     return tell(need, [YOU, 'gives', kind], SAYS.leaves, { K: kind });
+  }
+  if (falling?.of === kind) {
+    return tell(need, [YOU, 'falls', 'gives', kind], SAYS.lands, { K: kind });
   }
   if (shape.form === 'tile') {
     const ground = kinds.findIndex((one) => one.form === 'tile' && one.dug);

@@ -1,4 +1,13 @@
-import type { Body, Design, KindId, Reaction, Rule, Tile } from '../../design';
+import {
+  type Body,
+  type Design,
+  formsOf,
+  type KindId,
+  type Reaction,
+  type Rule,
+  type Shape,
+  type Tile,
+} from '../../design';
 import { MOST_CELLS, MOST_KINDS } from './world';
 
 /** What a game tells of what happens in it, for whoever draws, sounds or judges it. */
@@ -58,14 +67,29 @@ export type Game = {
   renewed: readonly KindId[];
   /** The kinds that send something out. */
   emitting: readonly KindId[];
+  /** What happens in a full row, and by kind, whether a tile helps to fill one. */
+  rowed: readonly Rule[];
+  fills: Uint8Array;
+  /** Each shape the player falls as, in its four turns. */
+  forms: ReadonlyArray<readonly Shape[]>;
 };
+
+/** By kind, whether a tile fills a row: what is laid in one, what goes with it, and what that becomes. */
+function fillingOf(rowed: readonly Rule[]): Uint8Array {
+  const fills = new Uint8Array(MOST_KINDS);
+  for (const { a, b, does } of rowed) {
+    for (const kind of [a, b]) fills[kind] = 1;
+    for (const effect of does) if (effect.do === 'turn') fills[effect.into] = 1;
+  }
+  return fills;
+}
 
 const isRestless = (tile: Tile): boolean =>
   tile.falls || tile.spreads !== undefined || tile.fades !== undefined;
 
 /** `design` made ready to run; throws where it is more than a world holds. */
 export function gameOf(design: Design): Game {
-  const { kinds, rules, board, reactions } = design;
+  const { kinds, rules, board, reactions, falling } = design;
   const { wide, tall } = board;
   if (kinds.length > MOST_KINDS || wide * tall > MOST_CELLS) {
     throw new Error('A design too big for the world');
@@ -80,6 +104,7 @@ export function gameOf(design: Design): Game {
     const at = rule.a * MOST_KINDS + rule.b;
     meets[at] = [...(meets[at] ?? []), rule];
   }
+  const rowed = rules.filter(({ terms }) => terms === 'row');
   const kindsWhere = (holds: (kind: (typeof kinds)[number]) => boolean) =>
     kinds.flatMap((kind, id) => (holds(kind) ? [id] : []));
   return {
@@ -97,5 +122,8 @@ export function gameOf(design: Design): Game {
     reactions,
     renewed: kindsWhere(({ stock }) => stock.again > 0),
     emitting: kindsWhere(({ emits }) => emits !== undefined),
+    rowed,
+    fills: fillingOf(rowed),
+    forms: (falling?.shapes ?? []).map((shape) => formsOf(shape)),
   };
 }

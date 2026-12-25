@@ -2,6 +2,7 @@ import {
   bodyOf,
   type KindId,
   NOTHING,
+  type Plan,
   stockOf,
   tileOf,
   YOU,
@@ -13,6 +14,7 @@ import {
   amendTile,
   type Change,
   crowd,
+  bodyIn,
   type Draft,
   driven,
   hasButton,
@@ -37,6 +39,7 @@ import {
   setGoing,
   setHunting,
 } from '../lib/moving';
+import { laidTile } from '../lib/quarry';
 
 /** Whether the tile `kind` lies thick enough for something thrown at random to find it. */
 function isMany(draft: Draft, kind: KindId): boolean {
@@ -45,6 +48,19 @@ function isMany(draft: Draft, kind: KindId): boolean {
     stock !== undefined && (stock.count > 6 || stock.place === 'everywhere')
   );
 }
+
+/** The plans with rows long enough to be worth filling. */
+const ROWED = [
+  'open',
+  'pillars',
+  'blocks',
+  'rooms',
+  'halves',
+  'ledges',
+  'maze',
+  'caves',
+  'rings',
+] as const satisfies readonly Plan[];
 
 /** Changes the player can only arrange for. */
 export const ARRANGED_CHANGES = {
@@ -248,6 +264,33 @@ export const ARRANGED_CHANGES = {
       if (rolls.happens('burns', 0.7)) hurts(draft, fire);
       leads(draft, fire, change.of, 1);
       draft.need = { need: 'lay', of: fire };
+    },
+  },
+  row: {
+    fits: (draft, change) =>
+      roomIn(draft) > 1 &&
+      // A floor that only changes would have every row full from the start.
+      (change.into === 'end' ||
+        tileIn(draft, change.of)?.stock.place !== 'everywhere') &&
+      layable(draft, ROWED),
+    write: (draft, change, rolls) => {
+      const { of } = change;
+      plot(draft, ROWED);
+      const { wide, tall } = draft.board;
+      draft.board = {
+        ...draft.board,
+        wide: Math.min(wide, rolls.whole('wide', 12, 16)),
+        tall: Math.min(tall, rolls.whole('tall', 11, 14)),
+      };
+      if (tileIn(draft, of)?.stock.place === 'everywhere') {
+        amendTile(draft, of, { stock: stockOf(rolls.whole('count', 10, 18)) });
+      }
+      const laid = laidTile(draft);
+      strike(draft, laid, change, { terms: 'row' });
+      const isBody = bodyIn(draft, of) !== null;
+      if (isBody && rolls.happens('hunts', 0.4)) setHunting(draft, of);
+      else setGoing(draft, of, rolls);
+      draft.need = { need: 'lay', of: laid };
     },
   },
 } satisfies Record<string, Link<Change>>;

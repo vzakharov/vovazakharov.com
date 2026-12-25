@@ -50,13 +50,15 @@ export const TERMS = [
   'behind',
   'same-hue',
   'other-hue',
+  /** `a` is a tile, and it and its like have filled the row `b` is in from wall to wall. */
+  'row',
 ] as const;
 export type Terms = (typeof TERMS)[number];
 
 /** Which strand of the game a rule belongs to: what the machine explains first. */
 export type Why = 'aim' | 'means' | 'peril' | 'twist' | 'physics';
 
-/** What happens when a body of kind `a` meets a body or a tile of kind `b`. */
+/** What happens when a body of kind `a` meets a body or a tile of kind `b`, or as `terms` has it. */
 export type Rule = {
   a: KindId;
   b: KindId;
@@ -135,8 +137,16 @@ export const CONTROLS = [
   'tilt',
   /** Over everything, touching nothing it is not told to. */
   'hand',
+  /** Piece after piece from the top, across and round until each comes to rest. */
+  'drop',
 ] as const;
 export type Control = (typeof CONTROLS)[number];
+
+/** The cells of a piece, by column and row. */
+export type Shape = ReadonlyArray<readonly [number, number]>;
+
+/** What a player who drops is: which shapes they come as, and the tile each comes to rest as. */
+export type Falling = { of: KindId; shapes: readonly Shape[] };
 
 /** What the button does. `every` is the ticks between two, `cost` what the meter pays. */
 export type Deed = { every: number; cost: number } & (
@@ -266,4 +276,6 @@ export type Design = {
   /** How much faster everything but the player is each round, as a share. */
   quickens: number;
   leads: readonly Lead[];
+  /** Only where the control is `drop`. */
+  falling?: Falling;
 };

@@ -59,7 +59,7 @@ function sway(
   for (let body = 1; body < whole(world, AT.bodies); body += 1) {
     const is = kindOf(world, body);
     const shape = game.bodies[is];
-    if (shape === null || shape === undefined) continue;
+    if (shape === null || shape === undefined || is === YOU) continue;
     if (kind !== null && is !== kind) continue;
     if (shape.role === 'ground' || shape.role === 'place') continue;
     if (apart(game, world, PLAYER, body) > reach * reach) continue;
