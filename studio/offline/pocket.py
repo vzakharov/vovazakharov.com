@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from .band import SR, contour, eq
+from .band import SR, contour
+from .strum import wave
 
 
 def bass(dry, notes, origin=0):
@@ -54,50 +55,57 @@ def bass(dry, notes, origin=0):
     return y
 
 
-def rhythm(dry, origin=0):
-    """Ease the pick on the short upstroke and clear the strings before the toms."""
-    start = round((125.1 - origin) * SR)
-    stop = round((126.55 - origin) * SR)
+def rhythm(dry, part, notes, origin=0):
+    """Let the E string ring into the A chord as the hand crosses the tom fill."""
+    start = round((124.6 - origin) * SR)
+    stop = round((126.85 - origin) * SR)
     if start < 0 or stop > len(dry):
         return dry
-    x = dry[start:stop]
-    t = np.arange(len(x)) / SR + 125.1
-    # Change picking position as the right hand comes over the bridge.
-    bridge = eq(
-        x,
-        (82, 0),
-        (113, 0.9),
-        (170, -1.7),
-        (221, 2),
-        (334, -5),
-        (450, -1.2),
-        (664, 3.8),
-        (960, 1.9),
-        (1400, -0.7),
-        (2050, 0.9),
-        (3550, 1.9),
-        (6000, 0.3),
-    )
-    weight = contour(t, [(125.205, 0), (125.25, 0.73), (126.3, 0.73), (126.45, 0)])
-    mute = contour(
-        t,
-        [
-            (125.177, 1),
-            (125.249, 0.27),
-            (125.273, 0.64),
-            (125.367, 0.33),
-            (125.397, 0.19),
-            (125.44, 0.68),
-            (125.543, 0.10),
-            (125.574, 1.12),
-            (125.801, 0.95),
-            (125.886, 0.18),
-            (125.913, 1.09),
-            (126.125, 0.96),
-            (126.23, 0.29),
-            (126.33, 1),
-        ],
-    )
-    y = dry.copy()
-    y[start:stop] = (x + weight * (bridge - x)) * mute**1.49
-    return y
+    strokes = [(a, b, key, v) for a, b, key, v in notes if 124.70 < a < 126.09]
+    # Only use this fingering for the original chord changes. On a rewritten
+    # phrase, keep the player's own timing, voicing and releases.
+    gestures = [
+        (124.77, 125.216, (40, 47), 0, 0.83, 0.14),
+        (125.253, 125.414, (52, 59), 0, 0.45 if part else 0.31, 0.24),
+        (
+            125.432,
+            125.562,
+            (45, 52, 57),
+            -0.064 if part else -0.109,
+            0.46 if part else 0.68,
+            0.201,
+        ),
+        (125.589, 125.890, (45, 52, 57), 0, 0.85 if part else 0.51, 0.095),
+        (125.923, 126.28, (45, 52, 57), 0, 0.57 if part else 0.83, 0.126),
+    ]
+    expected = [
+        (a, b, k, shift, pressure, extra)
+        for a, b, keys, shift, pressure, extra in gestures
+        for k in keys
+    ]
+    if len(strokes) != len(expected):
+        return dry
+    rng = np.random.default_rng(1083 + part)
+    y = np.zeros(stop - start)
+    for (a, b, k, v), (on, end, pitch, shift, pressure, extra) in zip(strokes, expected):
+        if abs(a - on) > 0.012 or abs(b - end) > 0.014 or k != pitch:
+            return dry
+        if a < 125:
+            extra = 0.122 if k == 40 else 0.155
+        length = b - a + extra
+        pos = round((a + shift + rng.uniform(-0.004, 0.012) - origin) * SR) - start
+        u = np.arange(min(len(y) - pos, round((length + 0.29) * SR))) / SR
+        f = 440 * 2 ** ((k - 69) / 12)
+        z = wave(u, f, rng, pressure, 17, length, 0)
+        # A second plane of motion decays slowly as the pick glances off.
+        phase = (
+            2 * np.pi * f * (u * (1 + 0.002 * (2 * part - 1)) + 0.00043 * (1 - np.exp(-u / 0.025)))
+        )
+        z += 1.02 * np.sin(phase) * np.exp(-u * 1.65 - np.maximum(u - length, 0) * 19)
+        z *= 1 - np.exp(-u / 0.008)
+        y[pos : pos + len(u)] += pressure * (v / 105) ** 1.43 * 0.069 * z
+    t = origin + (start + np.arange(len(y))) / SR
+    active = contour(t, [(124.84, 0), (125.14, 1), (126.26, 1), (126.48, 0)])
+    out = dry.copy()
+    out[start:stop] += active * (0.78 * y - 0.51 * dry[start:stop])
+    return out

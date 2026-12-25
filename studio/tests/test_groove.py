@@ -46,7 +46,9 @@ class TestGroove(unittest.TestCase):
 
     def test_first_downstroke(self):
         for part, key in enumerate(["Rhythm", "Rhythm II"]):
-            dry = entrance.pickup(np.zeros(11 * SR), part, np.asarray(self.song.parts[key]), origin=84)
+            dry = entrance.pickup(
+                np.zeros(11 * SR), part, np.asarray(self.song.parts[key]), origin=84
+            )
             onset = 84 + np.flatnonzero(abs(dry) > 0.002)[0] / SR
             self.assertAlmostEqual(onset, 85.169, delta=0.010)
             self.assertFalse(dry[round(8.7 * SR) : 9 * SR].any())
@@ -61,4 +63,45 @@ class TestGroove(unittest.TestCase):
         self.assertAlmostEqual(abs(np.fft.rfft(answer, SR)).argmax(), 110, delta=1)
         edited = notes[abs(notes[:, 0] - 125.32) > 0.001]
         np.testing.assert_array_equal(pocket.bass(dry, edited, origin=124), dry)
-        np.testing.assert_array_equal(pocket.rhythm(dry, origin=124), dry)
+
+    def test_fill_leaves_room_for_ringing_strings(self):
+        for part, key in enumerate(("Rhythm", "Rhythm II")):
+            dry = np.zeros(4 * SR)
+            notes = np.asarray(self.song.parts[key])
+            y = pocket.rhythm(dry, part, notes, origin=124)
+            for start in [1.32, 1.37, 1.51, 1.54, 1.86, 2.18]:
+                i = round(start * SR)
+                self.assertGreater(y[i : i + 1323].std(), 0.012)
+            self.assertFalse(y[: round(0.84 * SR)].any() or y[round(2.48 * SR) :].any())
+            notes[abs(notes[:, 0] - 125.432) < 0.01, 2] += 1
+            np.testing.assert_array_equal(pocket.rhythm(dry, part, notes, origin=124), dry)
+
+    def test_shells_keep_the_old_backbeat(self):
+        x = np.random.default_rng(42).normal(size=(SR, 2))
+        hits = [(0.1, 0.2, 36, 101), (0.5, 0.6, 38, 116)]
+        np.testing.assert_array_equal(shells.heads(x, hits), x)
+        hits.insert(1, (0.411, 0.43, 43, 98))
+        heard = shells.heads(x, hits)
+        self.assertFalse(np.array_equal(heard, x))
+        np.testing.assert_array_equal(heard[SR // 2 : SR // 2 + 2400], x[SR // 2 : SR // 2 + 2400])
+
+    def test_silent_plates_preserve_the_beater_and_wire_sequence(self):
+        # The close and overhead microphones must add up to the exact original
+        # instrument even with multiple active voices sharing a noise source.
+        self.song.parts["Drums"] = [
+            (1, 1.1, 49, 111),
+            (1.2, 1.3, 36, 106),
+            (1.27, 1.4, 46, 87),
+            (1.42, 1.5, 38, 121),
+            (1.42, 1.52, 42, 90),
+        ]
+
+        def stem(exclude):
+            return engine.instrument(self.song, "Drums", 2 * SR, exclude).astype(float)
+
+        whole = stem(())
+        body = stem(bronze.PLATES)
+        cymbals = stem((36, 38))
+        self.assertGreater(body.std(), 0.001)
+        self.assertGreater(cymbals.std(), 0.001)
+        np.testing.assert_allclose(body + cymbals, whole, atol=2e-7)

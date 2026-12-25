@@ -71,7 +71,7 @@ def pickup(song, key, frames):
     if key in ("Rhythm", "Rhythm II"):
         part = int(key == "Rhythm II")
         dry = legato.shape_rhythm(mix.rhythm_pickup(original, part, notes), part, notes)
-        return DI_SCALE * pocket.rhythm(dry)
+        return DI_SCALE * pocket.rhythm(dry, part, notes)
     if key == "Bass":
         return pocket.bass(verse_bass.pickup(original, notes), notes)
     return original

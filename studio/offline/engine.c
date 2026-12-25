@@ -35,9 +35,20 @@ int main(void) {
     for (int j = 0; j < n; ++j) {
       while (pos < count && events[pos][0] <= base + j) {
         int key = events[pos][1], v = events[pos][2];
-        if (v)
+        // A negative key marks a silent voice. Keep advancing its state so
+        // replacement cymbals leave every other drum's performance intact.
+        int silent = key < 0;
+        if (silent)
+          key = -(key + 1);
+        if (v) {
           note_on(s, 0, key, -1, v / 127.f, 0);
-        else
+          if (silent)
+            for (int i = 0; i < Notes; ++i) {
+              Voice *voice = &s->notes[i];
+              if (voice->active && voice->key == key && voice->age == 0)
+                voice->left = voice->right = 0;
+            }
+        } else
           note_off(s, 0, key, -1);
         ++pos;
       }

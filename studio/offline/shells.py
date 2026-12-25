@@ -24,7 +24,9 @@ def contact(t, rng, key, v, beat):
         knock += 0.124 * thump + 0.069 * hip(lop(noise2, 5850), 3400)
         knock *= np.exp(-t / 0.012)
         knock += 0.160 * impact * np.exp(-(((t - 0.0056) / 0.0048) ** 2))
-        knock += 0.059 * np.cos(TAU * (105 * t + 0.13 * (1 - np.exp(-t / 0.022)))) * np.exp(-t / 0.029)
+        knock += (
+            0.059 * np.cos(TAU * (105 * t + 0.13 * (1 - np.exp(-t / 0.022)))) * np.exp(-t / 0.029)
+        )
         knock += 0.028 * np.sin(bend * 2018) * np.exp(-t / 0.0053)
         return press * knock * hand * (1 - np.exp(-t / 0.00084))
     pitch = {38: 196, 40: 200, 41: 62, 43: 88, 45: 117, 47: 136, 48: 159, 50: 174}[key]
@@ -64,15 +66,19 @@ def contact(t, rng, key, v, beat):
             )
         if 125.2 < beat < 126.1:
             head += (
-                0.078 * np.sin(phase * (55 if key == 45 else 89 if key == 43 else 119)) * np.exp(-t / 0.11)
+                0.078
+                * np.sin(phase * (55 if key == 45 else 89 if key == 43 else 119))
+                * np.exp(-t / 0.11)
             )
-        head += 0.083 * thump * np.exp(-t / 0.022) + (0.101 * impact + 0.024 * strike) * np.exp(-t / 0.011)
+        head += 0.083 * thump * np.exp(-t / 0.022) + (0.101 * impact + 0.024 * strike) * np.exp(
+            -t / 0.011
+        )
         head += 0.023 * hip(lop(noise2, 7330), 1440) * np.exp(-t / 0.036)
         head += 0.091 * hip(lop(noise2, 11700), 5870) * np.exp(-t / 0.0061)
     return head * press * hand * (1 - np.exp(-t / 0.00063))
 
 
-def heads(x, events, origin=0):
+def close_mics(x, events, origin=0):
     close = np.zeros(len(x))
     off = np.zeros_like(close)
     tail = np.zeros_like(close)
@@ -93,7 +99,11 @@ def heads(x, events, origin=0):
             if 85 < a < 85.2:
                 new *= 1.12
             tail[sl] = np.maximum(
-                tail[sl], contour(u, [(0, 0.16), (0.009, 0.34), (0.023, 0.53), (0.14, 0.57), (0.205, 0)])
+                tail[sl],
+                contour(
+                    u,
+                    [(0, 0.16), (0.009, 0.34), (0.023, 0.53), (0.14, 0.57), (0.205, 0)],
+                ),
             )
         elif k in [38, 40]:
             pan = -0.04
@@ -170,3 +180,36 @@ def heads(x, events, origin=0):
         ],
     )[:, None]
     return wet + direct
+
+
+TOMS = (41, 43, 45, 47, 48, 50)
+
+
+def heads(x, events, origin=0):
+    """Use the tom microphones during fills. Leave the kick and snare open."""
+    mask = np.zeros(len(x))
+    for a, _, key, _ in events:
+        if key not in TOMS:
+            continue
+        i = round((a - origin) * SR)
+        lo = max(0, i - round(0.013 * SR))
+        hi = min(len(x), i + round(0.27 * SR))
+        if hi <= lo:
+            continue
+        t = (np.arange(lo, hi) - i) / SR
+        env = contour(t, [(-0.013, 0), (0, 1), (0.083, 1), (0.27, 0)])
+        mask[lo:hi] = np.maximum(mask[lo:hi], env)
+    if not mask.any():
+        return x
+    # Rolls can go straight into a snare accent. Give that strike the full
+    # bandwidth of the original microphones even if the tom is still ringing.
+    for a, _, key, _ in events:
+        if key not in (36, 38, 40):
+            continue
+        i = round((a - origin) * SR)
+        lo = max(0, i - round(0.024 * SR))
+        hi = min(len(x), i + round(0.126 * SR))
+        if hi > lo:
+            t = (np.arange(lo, hi) - i) / SR
+            mask[lo:hi] *= contour(t, [(-0.024, 1), (0, 0), (0.064, 0), (0.126, 1)])
+    return x + mask[:, None] * (close_mics(x, events, origin) - x)

@@ -1,4 +1,4 @@
-# Horizons · Studio 2.6
+# Horizons · Studio 2.6.1
 
 Open `Horizons.RPP` next to its `Media` folder. No plug-ins or downloads are
 needed to play it. The eleven folders each play a processed stereo print at
@@ -10,7 +10,7 @@ also have muted audio from before the amp. The lead is a stereo pair. The other
 five are mono. Solo one dry track and unmute it to hear the pickup directly.
 Leave the corresponding print muted while auditioning a replacement.
 
-**Edits require a new render.** The 2.6 sounds run offline. The
+**Edits require a new render.** The 2.6.1 sounds run offline. The
 [2.2 session](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
 has the real-time VST3 instruments, inserts and alternative performances. The
 written notes are identical in both editions. Use the same score and parts. The
@@ -67,7 +67,7 @@ Import the resulting stereo print at zero in the corresponding folder with its
 fader centered at unity. Mute the old print and the dry recording. The new print
 includes the amp, panning, ambience and fader moves. The lead chain processes
 only the break. For real-time tracking with headphones, use the 2.2 inserts.
-Reamp the dry performance here for the 2.6 mix. To match the break on guitar,
+Reamp the dry performance here for the 2.6.1 mix. To match the break on guitar,
 play the lead with its lower octave or record the lower line separately and
 combine the takes before reamping. The octave is part of the synthesized dry
 performance. The amp will leave the choice to you.
@@ -104,8 +104,10 @@ extraction or time-varying mask from a recording enter the render.
   change in groups of three against two ringing kick heads. Edit the note in the
   MIDI or change the accents in `verse_bass.py`. The claps, beater, tom roll and
   cymbal releases follow the drum events in `hands.py` and `roll.py`.
-- The C kit plays the shells. `shells.py` adds stick and beater contact, wire
-  movement, resonant heads and room reflections. `bronze.py` plays the two
+- The C kit plays the 2.5 kick and snare. Its cymbal voices run silently so
+  they leave the randomness of the other drums intact. `shells.py` blends
+  in close microphones over the toms and opens the full bandwidth for the
+  kick and snare. `bronze.py` plays the two
   crashes and the open and closed hats in stereo. Thousands of inharmonic modes
   radiate in pairs, with a different rise and decay for each frequency band.
   Pedal closures damp the open hat. For a separate stereo stem use
@@ -117,7 +119,9 @@ extraction or time-varying mask from a recording enter the render.
   ms window, keeping the pick and the final choke audible. `mix.py` brings out
   the clean high C. The bass sustains through the tom roll.
 - At 2:05, `pocket.py` brings the bass attacks toward the toms and lets the
-  first low A ring into the next. The upstroke is lighter on both rhythm tracks.
+  first low A ring into the next. The two guitarists let the
+  open strings carry across the fill and brush the A at slightly different
+  times.
   These changes are part of the dry performance. The special bass fingering
   switches off when the pitches or timing of the three notes change. These
   gestures and mixer moves follow the Horizons arrangement.

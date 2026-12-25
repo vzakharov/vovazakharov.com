@@ -61,7 +61,12 @@ def render(name, params, frames, events=(), audio=None):
 
 def instrument(song, key, frames, exclude=()):
     track = song.tracks[key]
-    events = [e for e in schedule(song, key) if e[1] not in exclude]
+    # Keep the kit's voice allocation and noise sequence when replacing the
+    # cymbals. Removing their MIDI events changes the beater and wire sounds.
+    events = [
+        (at, -1 - pitch if pitch in exclude else pitch, velocity)
+        for at, pitch, velocity in schedule(song, key)
+    ]
     audio = render(track["instrument"], track.get("controls", DEFAULT), frames, events)
     if track["live"]:
         if not np.array_equal(audio[:, 0], audio[:, 1]):
