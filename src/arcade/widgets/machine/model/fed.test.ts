@@ -16,7 +16,6 @@ const SEED = 5;
 const held = (): Held => {
   const holding = holdingOf(
     'gather by touch against hunters as walk in open then hunt by shoot as rail in open #3',
-    null,
   );
   assert.ok('game' in holding);
   return { ...holding, verdict: null, verdicts: new Map() };

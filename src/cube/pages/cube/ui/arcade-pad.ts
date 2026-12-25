@@ -1,6 +1,6 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { type Gamepadded, heldOf, PAD_KEYS, padOf } from '../lib/pad';
+import { gripOf, heldByGamepads, keyed } from '@/arcade/features/panel';
 
 /** What a stick and a button on screen are told to. */
 export type Holding = {
@@ -10,13 +10,12 @@ export type Holding = {
 
 export type Pad = CanDispose &
   Holding & {
-    /** What is held on the stick and the button now, as `PAD`'s bits. */
+    /** What is held on the stick and the button now, and was tapped since the last look, as `PAD`'s bits. */
     read: () => number;
   };
 
-/** The gamepads there are, none in a browser that knows of none. */
-const gamepads = (): ReadonlyArray<Gamepadded | null> =>
-  'getGamepads' in navigator ? navigator.getGamepads() : [];
+/** The holder of the stick and the button on screen, beside the keys by their codes. */
+const THUMBS = 'screen';
 
 /**
  * The keys, or a gamepad, as a machine's stick and button, for as long as
@@ -24,28 +23,28 @@ const gamepads = (): ReadonlyArray<Gamepadded | null> =>
  * is the machine's alone then: nothing else on the page hears it.
  */
 export function bindPad(leave: () => void): Pad {
-  const keys = new Set<string>();
-  let onScreen = 0;
+  const grip = gripOf<string>();
   const wasLocked = document.pointerLockElement !== null;
 
   const onKey = (event: KeyboardEvent): void => {
     const { code, type, repeat } = event;
     if (type === 'keyup') {
-      keys.delete(code);
+      grip.letGo(code);
       return;
     }
     if (code === 'Escape') event.stopImmediatePropagation();
     if ((code === 'Escape' || code === 'KeyE') && !repeat) leave();
-    if (!(code in PAD_KEYS)) return;
+    const bits = keyed(code);
+    if (bits === undefined) return;
     event.preventDefault();
-    keys.add(code);
+    grip.take(code, bits);
   };
   const onLock = (): void => {
     // The browser keeps the Escape that frees the pointer to itself.
     if (wasLocked && document.pointerLockElement === null) leave();
   };
   const onBlur = (): void => {
-    keys.clear();
+    grip.dropAll();
   };
   globalThis.addEventListener('keydown', onKey, true);
   globalThis.addEventListener('keyup', onKey, true);
@@ -53,13 +52,10 @@ export function bindPad(leave: () => void): Pad {
   document.addEventListener('pointerlockchange', onLock);
 
   return {
-    read: () => {
-      let bits = heldOf(keys) | onScreen;
-      for (const pad of gamepads()) bits |= pad === null ? 0 : padOf(pad);
-      return bits;
-    },
+    read: () => grip.look() | heldByGamepads(),
     hold: (bits) => {
-      onScreen = bits;
+      if (bits === 0) grip.letGo(THUMBS);
+      else grip.take(THUMBS, bits);
     },
     dispose: () => {
       globalThis.removeEventListener('keydown', onKey, true);

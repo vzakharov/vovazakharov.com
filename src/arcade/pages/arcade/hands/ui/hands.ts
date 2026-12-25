@@ -1,16 +1,16 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { PAD } from '@/arcade/entities/game';
+import { gripOf, heldByGamepads, keyed } from '@/arcade/features/panel';
 
-import { gripOf } from '../lib/grip';
-import { keyed, pushed } from '../lib/panel';
+import { pushed } from '../lib/panel';
 
 /** The parts of a machine's panel that can be held, by their `data-hold`. */
 export type Hold = 'stick' | 'button';
 
 /** Whoever's hands are on the page. */
 export type Hands = CanDispose & {
-  /** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
+  /** What is held, as `PAD`'s bits: by whatever holds anything, and by `keys` and gamepads alone, which walk too. */
   look: () => { all: number; keys: number };
 };
 
@@ -118,7 +118,7 @@ export function handsOn(
 
   return {
     look: () => {
-      const byKeys = keys.look();
+      const byKeys = keys.look() | heldByGamepads();
       return { all: byKeys | fingers.look(), keys: byKeys };
     },
     dispose: () => {
