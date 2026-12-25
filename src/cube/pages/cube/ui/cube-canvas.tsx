@@ -6,7 +6,6 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Lots, SignKind } from '@/cube/entities/world';
-import { heldNow } from '@/cube/features/account';
 import { Atlas } from '@/cube/features/atlas';
 import {
   AccountDialog,
@@ -21,7 +20,6 @@ import { backToMenu } from '../lib/start';
 import { ArcadeTouch } from './arcade-touch';
 import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
-import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
@@ -40,6 +38,7 @@ import { useAccount } from './use-account';
 import { useInventory } from './use-inventory';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
+import { useStill, type WithMenu } from './use-still';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
 import { Veil } from './veil';
@@ -55,6 +54,7 @@ const NOTHING_OPEN = (): void => undefined;
 type CubeCanvasProps = AccountWorded &
   Gone &
   WithTold &
+  WithMenu &
   HintsCopy & {
     /** The canvas's accessible name. */
     canvas: string;
@@ -70,13 +70,6 @@ type CubeCanvasProps = AccountWorded &
     veil: (typeof COPY)['veil'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
-    /** Whether the menu is over the walk, which holds the body still. */
-    paused: boolean;
-    /**
-     * Asks for the menu: Escape pressed with the pointer free and no dialog
-     * open, or, on a touch screen, which has no Escape, its menu button.
-     */
-    onMenu: () => void;
   };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -120,20 +113,7 @@ export function CubeCanvas({
   const putAwayRef = useRef(NOTHING_OPEN);
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
-  /** Whether a dialog is open, read by every frame. */
-  const offeringRef = useRef(false);
-  const pausedRef = useRef(paused);
-  const hold = useCallback((still: boolean) => {
-    offeringRef.current = still;
-  }, []);
-  const isHeld = useCallback(
-    () =>
-      offeringRef.current ||
-      pausedRef.current ||
-      isVeiledRef.current ||
-      heldNow().step.at !== 'idle',
-    [isVeiledRef],
-  );
+  const { hold, isHeld } = useStill({ paused, onMenu }, isVeiledRef);
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
@@ -170,28 +150,13 @@ export function CubeCanvas({
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
-  const onMenuRef = useRef(onMenu);
   useEffect(() => {
-    pausedRef.current = paused;
-    onMenuRef.current = onMenu;
     putAwayRef.current = () => {
       closeOffer();
       closeAccount();
       closeInventory();
     };
   });
-
-  // While the pointer is held, the browser takes Escape to free it, so the
-  // menu takes a second one.
-  useEffect(
-    () =>
-      onEscape(() => {
-        if (document.pointerLockElement !== null) return;
-        if (isHeld()) return;
-        onMenuRef.current();
-      }),
-    [isHeld],
-  );
 
   // A login, a logout or anything anybody changed redraws the rooms.
   useEffect(() => {
