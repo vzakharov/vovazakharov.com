@@ -23,7 +23,7 @@ export function painterOf(): (ask: PaintAsk) => Painted {
     if (at !== undefined) return at;
     const found = known.get(key);
     if (found === undefined) throw new Error(`No game is known at ${key}`);
-    const held = heldOf(found, glyphs);
+    const held = heldOf(found, { glyphs });
     const made = { held, attract: attracting(held) };
     kept.put(key, made);
     return made;

@@ -329,7 +329,8 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
       isInPlay: onNow !== null,
       isStill,
     });
-    if (time - fittedAt > FITS_EACH) {
+    // Measured while the row moves, a cabinet has the browser lay out the whole page anew.
+    if (isStill && time - fittedAt > FITS_EACH) {
       fittedAt = time;
       standing?.stand.fit();
     }

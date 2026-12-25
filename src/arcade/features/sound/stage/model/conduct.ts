@@ -160,11 +160,16 @@ export function awaited(
   deck: Deck,
   design: Design,
 ): Voice {
-  const madeOn = (): Voice | null => {
-    const step = making.next();
-    return step.done === true ? conduct(step.value, deck, design) : null;
+  /** Makes on until there is a voice, no more can be made, or it is `until`. */
+  const madeOn = (until: number): Voice | null => {
+    let step = making.next();
+    while (step.done !== true) {
+      if (step.value === 'waits' || performance.now() >= until) return null;
+      step = making.next();
+    }
+    return conduct(step.value, deck, design);
   };
-  let voice = madeOn();
+  let voice = madeOn(0);
   let first: Standing | null = null;
   let isStopped = false;
 
@@ -176,8 +181,7 @@ export function awaited(
       if (isStopped) return;
       if (voice === null) {
         first ??= standing;
-        const until = performance.now() + SPENT;
-        while (voice === null && performance.now() < until) voice = madeOn();
+        voice = madeOn(performance.now() + SPENT);
         // It begins as the game did, however far that has got by now.
         voice?.follow(first);
       }

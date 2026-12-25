@@ -1,5 +1,8 @@
-/** Work done a little at a time, for no frame to have much of it: it yields wherever it may be left. */
-export type Stepped<T> = Generator<undefined, T>;
+/**
+ * Work done a little at a time, for no frame to have much of it: it yields
+ * wherever it may be left, and says where it waits for somebody else's.
+ */
+export type Stepped<T> = Generator<'waits' | undefined, T>;
 
 /** What `work` comes to, all that is left of it done at once. */
 export function finished<T>(work: Stepped<T>): T {
@@ -15,7 +18,7 @@ export function once<T>(work: Stepped<T>): () => Stepped<T> {
     while (done === null) {
       const step = work.next();
       if (step.done === true) done = step;
-      else yield;
+      else yield step.value;
     }
     return done.value;
   };
