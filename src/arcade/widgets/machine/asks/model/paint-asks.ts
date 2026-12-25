@@ -1,0 +1,44 @@
+import type { WithKey } from '@/kernel/shared/typings';
+
+import type { Glass } from '@/arcade/shared/glass';
+import type { Row } from '@/arcade/shared/table';
+import type { Glyphs } from '@/arcade/features/picture';
+
+import type { Known } from '../../holding';
+import type { Moment } from './moment';
+
+/** What a machine shows while its game is looked for: `number` is what it is rolled from. */
+export type Booting = {
+  number: string;
+  /** How much of the search is over as far as the glass lets on, from 0 to 1. */
+  done: number;
+};
+
+/** What has been scored at a machine, its own rolled names aside. */
+export type Scored = {
+  /** What players put on it. */
+  recorded: readonly Row[];
+  /** The best score of whoever asks; null for none. */
+  best: number | null;
+};
+
+/** What there is to paint of a machine. */
+type Paint =
+  | { paint: 'marquee' }
+  | { paint: 'boot'; moment: Moment; booting: Booting }
+  | (Scored & { paint: 'idle'; moment: Moment });
+
+/** A picture somebody wants of a machine; `glyphs` is what it is lettered in, null for Latin. */
+export type Wanted = WithKey & { glyphs: Glyphs | null } & Paint;
+
+/** What the page asks the painter, who works beside it so that no frame waits for a picture. */
+export type PaintAsk = Wanted & {
+  /** What has been found out of the machine since it was last asked for; null for nothing. */
+  news: Known | null;
+  /** A glass to paint on, which goes there and comes back. */
+  onto: Glass;
+};
+
+export type Painted =
+  | (WithKey & { painted: Glass; paint: Paint['paint'] })
+  | { failed: string };

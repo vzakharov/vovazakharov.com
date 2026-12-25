@@ -158,3 +158,16 @@ the page. Two things, measured in the cube's own profile:
 
 The page still runs, paints and sounds the game somebody plays. Its first board
 takes some 60 ms, once, at the press that puts the card away.
+
+## Two players, and hands on the panel
+
+On "bystanders will see and hear your actual game, a moment behind":
+
+> how big of a deal would it be to introduce 2-player games? if too big, we can
+> postpone this post-merge-to-main
+>
+> also: the player's "hands" should be on the buttons as we play
+
+The hands are an order, with the cube's session. Two players is a question first:
+of 3,968 machines drawn, 43 have a rival, about one in ninety, so a second seat
+alone would mostly stand empty.
