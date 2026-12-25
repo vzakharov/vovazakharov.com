@@ -124,9 +124,9 @@ const syllablesOf = (name: string): string[] =>
     .match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
 
 /**
- * The word for `name`, a player's `shownId`, such as `Mey Buzbof` or `Cbab`,
- * leaning on the first syllable and, in a name of three, on the second, before
- * which it breaks where a surname starts there; for null, a crackle.
+ * The word for `name`, a player's `shownId`, such as `Mey Buzbof` or `Cbab`;
+ * for null, a crackle. It leans on the first syllable and, in a name of three,
+ * on the second, with a break before that one if a surname starts there.
  * Every one lasts as long, so that all who hear a line hear the rest of it
  * together.
  */

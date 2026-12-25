@@ -28,7 +28,7 @@ const NAMED = [186, 488] as const;
  * An ID photo of whoever wears the badge, in pixels of the card: the head and
  * shoulders every player has, so that one photo is a true likeness of all.
  * The figure is darker than the card, with backdrop all round it, or from a few
- * steps away it runs into the card and is no longer a figure.
+ * steps away it runs into the card.
  */
 function drawPhoto(block: ReturnType<typeof letteredBoard>['block']) {
   block(BACKDROP, 30, 84, 140, 206);
