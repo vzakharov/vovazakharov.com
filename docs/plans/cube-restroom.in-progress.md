@@ -214,9 +214,16 @@ sees, paper that moves in a room with no wind, and promises the rest.
   own `about: 'pen'` entry and its own list in the pocket. Beats a third kind of
   `find`: a room has one find, the welcome's room must hold a matchbox and a
   pen, and a new kind would change what lies in rooms today.
-- **Pens lie on desks alone**, about as often as matchboxes lie anywhere. The
-  first is a gift like the matchbox beside it: each player's own, gone from the
-  room for whoever has it, written in no public entry.
+- **Pens lie on desks first, and on whatever else a matchbox may lie on where a
+  room has no desk**, about as often as matchboxes do and never on the floor.
+  Desks alone would leave them on floor 2 only: no other of the first sixty
+  floors has one. The first is a gift like the matchbox beside it: each player's
+  own, gone from the room for whoever has it, written in no public entry.
+- **A pen is 19 cubles on the usual curve**, about twice a sheet, since it never
+  runs out. All pens are one build, and only the ink differs, every ink as light
+  as any other of its depth, so none is illegible on paper.
+- **Where two inks cross, each channel keeps the darker**, so a drawing looks
+  the same whatever order its strokes are drawn in.
 - **A pen's ink is rolled from the room it was found in**; the gift's is
   ballpoint blue. A player picks among the pens they carry, so one drawing can
   have several inks.
@@ -240,16 +247,19 @@ sees, paper that moves in a room with no wind, and promises the rest.
 - Lead: this session. World law, protocol, sheet, pin, server, wiring, board.
 - Interior (subagent, local branch `claude/cube-restroom-interior`): the layout,
   the pin spot, the tiles, the RESTROOM sign, `pnpm restroom:cube`.
-- Jotter (subagent, local branch `claude/cube-restroom-jotter`): the ink, the
-  pen, the dialog, keeping the drawing in the browser.
+- Jotter (subagent, local branch `claude/cube-restroom-jotter`): done and
+  merged: the ink, the pens, the dialog, keeping the drawing in the browser.
 
 ## State
 
-- **Built**: the restroom's law, `Setting.isRestroom`, the drawing's schema.
-- **In flight**: the interior, the jotter, receipts.
-- **Left**: the sheet; the pin and its reservation; the jotter and the pinned
-  drawings wired into the page; what the inventory shows of both; privacy and
-  About copy; the board; the preview; the shelf doc.
+- **Built and wired**: the restroom's law and its door; receipts; the sheet and
+  the pens, picked up, in the pocket and in the inventory; the jotter; the pin,
+  its reservation and the drawing on the wall; `features/decor` cut in five.
+- **In flight**: the interior's look, its sign and its first frames.
+- **Left**: walking the whole flow in a browser against a server of its own;
+  reconciling receipts with the pull request above; forgetting a deleted
+  player's things; privacy and About copy, and `src/cube/CLAUDE.md`; the word
+  for the sheet; the board; the preview; the pull request; the shelf doc.
 
 ## DRY notes
 
