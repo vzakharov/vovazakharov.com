@@ -116,8 +116,21 @@ Later, of the session leading `claude/cube-player-traces-8EhGS`
 > belong there too as a groundwork for any further cuble-spending activities
 
 So receipts are a commit of their own here, which that branch can take without
-the restrooms, and its session is written to. Until it answers, this branch
-carries them.
+the restrooms, and its session is written to. Its answer: its pull request lands
+as it is, receipts come on top as a change of their own, and it has asked the
+operator about both that and whether a find should say publicly who took it.
+Nothing here is built on either answer until it writes again.
+
+Then, once the sheet, the jotter and the pin were wired together:
+
+> actually, correction, let us pick sheets separately and have pens scattered
+> across desks, the very first (free) one on the first desk encountered on floor
+> 2 (along with the matchbox). Pens but the first one are procedurally generated
+> like matchboxes, each drawing in its own color. they're infinite for now,
+> we'll come back to that at some future point.
+
+So drawing takes two things found apart, paper and a pen, and § "Paper and pens"
+is the design.
 
 ## Design
 
@@ -145,8 +158,8 @@ carries them.
 - **The sheet**: a press on the paper within reach takes it, `about: 'sheet'` by
   room and beat in the ledger as a mannequin is, so it is gone for everyone. The
   paper plays longer than its gusts, so it can be caught. One sheet at a time.
-- **Jotting** is a dialog with one ballpoint: strokes as quantised polylines
-  under a cap, undo, clear. They stay in the browser until pinned.
+- **Jotting** is a dialog with the pens a player has: strokes as quantised
+  polylines under a cap, undo, clear. They stay in the browser until pinned.
 - **Pinning**: `pin {room, strokes}`. The server checks that the room is a
   restroom nobody owns, that nothing hangs there, that the player holds a sheet
   and can pay.
@@ -175,6 +188,27 @@ carries them.
 - **Prices**: the pin is 999 and the sheet 9, both on the usual curve.
 - **"Nothing authored" gains its one exception**: a pinned drawing is what a
   player drew, kept as strokes and drawn by a procedure, never as an image.
+
+### Paper and pens
+
+- **A pen is a thing of its own beside a room's find**, with its own roll, its
+  own `about: 'pen'` entry and its own list in the pocket. Beats a third kind of
+  `find`: a room has one find, the welcome's room must hold a matchbox and a
+  pen, and a new kind would change what lies in rooms today.
+- **Pens lie on desks alone**, about as often as matchboxes lie anywhere. The
+  first is a gift like the matchbox beside it: each player's own, gone from the
+  room for whoever has it, written in no public entry.
+- **A pen's ink is rolled from the room it was found in**; the gift's is
+  ballpoint blue. A player picks among the pens they carry, so one drawing can
+  have several inks.
+- **Each stroke keeps its ink's colour, not its pen's name**: a drawing hangs
+  for good, and must not change with the law that colours pens. The server lets
+  only the inks of the player's own pens through.
+- **Pens never run out, a sheet does**: the cap on strokes is what a sheet has
+  room for, and the dialog says so.
+- **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
+  then says what is still missing, or that the inventory is where to draw. By
+  the place for a drawing, the press opens the sheet with the pin's button.
 
 ## Part II, for the shelf
 
