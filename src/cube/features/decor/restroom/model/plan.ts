@@ -1,281 +1,124 @@
-import { clamp, lerp } from '@/scene/shared/lib/ease';
+import { pick } from '@/kernel/shared/lib/collections';
+import type { Ranged, Turned } from '@/kernel/shared/typings';
 
-import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
+import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Setting } from '@/cube/entities/world';
 
-import { type Bounds, clearZones, column, isClear } from '../../place';
-import type { Vary } from '../../tools';
+import { type Bounds, clearZones, column, isClear, waysIn } from '../../place';
+import { type Bank, bankOf, type VariedRun } from './bank';
 import {
-  ENDS,
+  chosen,
+  type Draws,
+  drawsOf,
+  HUNG_THINGS,
+  type HungThing,
+  type Varied,
+  varying,
+} from './draws';
+import {
+  apart,
   footprint,
-  freeRuns,
-  lengthOf,
-  type OnSide,
+  hangingRuns,
+  longOf,
+  type Midway,
+  midwayOf,
+  type OnWall,
+  PLASTER,
   type Run,
-  SIDES,
+  spotOf,
 } from './runs';
 
-/** A stall's sizes in metres, and how many stand in one bank. */
-const STALL = {
-  least: 0.86,
-  most: 1.02,
-  /** The one wide enough to turn a wheelchair in, where there is one. */
-  roomy: 1.5,
-  fewest: 2,
-  many: 5,
-} as const;
+/** The floor in metres kept bare before a bank of stalls, sinks and a drawing, and in from the door. */
+const BEFORE = { stalls: 0.75, sinks: 0.6, drawing: 0.6, door: 2 };
 
-/** The floor in metres kept bare before a bank of stalls, and before sinks. */
-const BEFORE = { stalls: 0.75, sinks: 0.6 };
+/** How far out sinks and urinals reach, what hangs on a wall, and a mop in its bucket. */
+const DEEP = { sinks: 0.56, urinals: 0.4, hung: 0.24, mop: 0.45 };
 
-/** How far out sinks and urinals reach, and what hangs on a wall. */
-const DEEP = { sinks: 0.56, urinals: 0.4, hung: 0.24 };
+/** How much of a wall in metres a drawing takes, bare tiles round it and all. */
+const SHEET = 0.44;
 
-/** How far off a corner, in metres, whatever hangs on a wall keeps: past the pillar in it. */
-const CORNER = 0.26;
-
-/** How far to every side of the room's middle nothing stands: a body may land there. */
+/** How far to every side of the room's middle, in room sides, nothing stands: a body may land there. */
 const MIDDLE = 0.1;
 
-const unit = roll.uniform(0, 1);
-const looks = roll.over(roll.key({ k: roll.int }), unit);
+/** How often a thing hangs in a restroom, and how much of a wall in metres it takes. */
+const HUNG_AS: Readonly<Record<HungThing, { share: number; wide: number }>> = {
+  dryer: { share: 0.65, wide: 0.45 },
+  towels: { share: 0.6, wide: 0.5 },
+  'changing-table': { share: 0.3, wide: 1 },
+};
 
-/** What there may be on a wall besides stalls and sinks, in the order it is found room. */
-const HUNG = [
-  { as: 'dryer', share: 0.65, wide: 0.45 },
-  { as: 'towels', share: 0.6, wide: 0.5 },
-  { as: 'changing-table', share: 0.3, wide: 1 },
-] as const;
-type HungName = (typeof HUNG)[number]['as'];
+/** Fixtures of a kind along a wall, each as wide as the next. */
+export type Row = VariedRun & {
+  /** Where along the wall the middle of each is. */
+  middles: readonly number[];
+};
 
-const Rolls = roll.struct({
-  restroom: roll.struct({
-    bank: roll.struct({
-      side: unit,
-      count: unit,
-      corner: unit,
-      deep: unit,
-      roomy: unit,
-      hinge: unit,
-      pinned: unit,
-      look: looks,
-    }),
-    stall: roll.over(
-      roll.key({ i: roll.int }),
-      roll.struct({ shut: unit, angle: unit, look: looks }),
-    ),
-    sinks: roll.struct({ side: unit, count: unit, along: unit, look: looks }),
-    urinals: roll.struct({ here: unit, count: unit, look: looks }),
-    hung: roll.over(
-      roll.key(HUNG.map(({ as }) => as)),
-      roll.struct({ here: unit, along: unit, look: looks }),
-    ),
-    loose: roll.over(
-      roll.key(['wet-floor-sign', 'mop', 'pipes']),
-      roll.struct({
-        here: unit,
-        look: looks,
-        spot: roll.over(
-          roll.key({ t: roll.int }),
-          roll.struct({ u: unit, v: unit }),
-        ),
-      }),
-    ),
-  }),
-});
-type Draws = Rolled<typeof Rolls>['restroom'];
+/** A place on a wall, about a point along it. */
+type About = OnWall & Midway;
 
-/** Something with looks of its own. */
-type Varied = { vary: Vary };
+/** One thing on a wall or against it. */
+export type Fitted = About & Varied;
 
-/** One stall of a bank, and its door: the middle of the way in, and how far in it has swung. */
-export type Stall = Run &
-  Varied & { door: { at: number; angle: number; hinge: 'left' | 'right' } };
-
-/** A row of stalls along a wall, `deep` metres out from it. */
-export type Bank = Run &
-  Varied & {
-    deep: number;
-    stalls: readonly Stall[];
-    /** The stall whose shut door a drawing hangs on. */
-    pinned: Stall;
-  };
-
-/** A row of `count` of a fixture evenly along a wall. */
-export type Row = Run & Varied & { count: number };
-
-/** One thing on a wall, its middle `at` metres along. */
-export type Fitted = OnSide & Varied & { as: HungName; at: number };
-
-/** One thing stood on the floor at `[u, v]`, in metres from the room's north-west corner. */
-export type Loose = Varied & { at: readonly [number, number]; turn: number };
+/** One thing stood on the open floor at `[east, south]`, in metres. */
+type Loose = Varied & Turned & { at: readonly [number, number] };
 
 export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
+  /** The bare stretch of tiles a drawing hangs in the middle of. */
+  drawing: Run;
   urinals: Row | null;
-  hung: readonly Fitted[];
+  hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
   pipes: Varied | null;
   sign: Loose | null;
-  mop: (OnSide & Varied & { at: number }) | null;
+  mop: Fitted | null;
 };
 
-const chosen = <T>(options: readonly T[], at: number): T | undefined =>
-  options[Math.floor(at * options.length)];
+/** How few and how many of a fixture stand in a row, and how wide each is, in metres. */
+type Fixture = Ranged & { spaced: number };
 
-type VaryingLook = { at: (key: { k: number }) => number };
-
-const varying =
-  (look: VaryingLook): Vary =>
-  (k) =>
-    look.at({ k });
-
-/** `runs` clear of the pillars in the corners, those left no `least` long dropped. */
-const offCorners = (runs: readonly Run[], least: number): Run[] =>
-  runs
-    .map((run) => ({
-      ...run,
-      from: Math.max(run.from, CORNER),
-      to: Math.min(run.to, ROOM_METRES - CORNER),
-    }))
-    .filter((run) => lengthOf(run) >= least);
-
-/** The bank `draws` stands in one of the rooms' stretches clear of `taken`: across from the door or beside it where it can. */
-function bankOf(
-  { doors }: Setting,
-  { bank: draw, stall }: Draws,
-  taken: readonly Bounds[],
-): Bank {
-  const deep = lerp(1.45, 1.58, draw.deep);
-  const fits = SIDES.flatMap((side) => freeRuns(side, deep, taken))
-    .map((run) => ({
-      run,
-      most: Math.min(STALL.many, Math.floor(lengthOf(run) / STALL.least)),
-    }))
-    .filter(({ most }) => most >= STALL.fewest);
-  const facing = fits.filter(({ run }) => !doors[run.side]);
-  const pool = facing.length > 0 ? facing : fits;
-  const roomiest = Math.max(...pool.map(({ most }) => most));
-  const fit = chosen(
-    pool.filter(({ most }) => most >= Math.min(roomiest, 3)),
-    draw.side,
-  );
-  if (fit === undefined) throw new Error('No wall for a restroom’s stalls');
-  const { run, most } = fit;
-  const fewest = Math.min(most, 3);
-  const count = fewest + Math.floor(draw.count * (most - fewest + 1));
-  const spare = lengthOf(run) - count * STALL.least;
-  const isRoomy = draw.roomy < 0.4 && spare > STALL.roomy - STALL.least + 0.1;
-  const even = Math.min(
-    (lengthOf(run) - (isRoomy ? STALL.roomy : 0)) / (count - (isRoomy ? 1 : 0)),
-    STALL.most,
-  );
-  const wides = Array.from({ length: count }, (_, i) =>
-    isRoomy && i === count - 1 ? STALL.roomy : even,
-  );
-  const whole = wides.reduce((sum, wide) => sum + wide, 0);
-  const isLeft = draw.corner < 0.5;
-  // From the corner it stands in out: the roomy one is the last of them.
-  let from = isLeft ? run.from : run.to;
-  const hinge = draw.hinge < 0.5 ? 'left' : 'right';
-  const spans = wides.map((wide) => {
-    const span = isLeft
-      ? { from, to: from + wide }
-      : { from: from - wide, to: from };
-    from = isLeft ? span.to : span.from;
-    return span;
-  });
-  const { side } = run;
-  const isReached = ({ from: a, to: b }: (typeof spans)[number]): boolean => {
-    const at = (a + b) / 2;
-    const stand = { side, from: at - 0.3, to: at + 0.3 };
-    return isClear(footprint(stand, deep + BEFORE.stalls), taken);
-  };
-  const reached = spans.flatMap((span, i) => (isReached(span) ? [i] : []));
-  const pinnedAt = chosen(reached, draw.pinned) ?? 0;
-  const stalls = spans.map((span, i): Stall => {
-    const own = stall.at({ i });
-    const isShut = i === pinnedAt || own.shut < 0.25;
-    return {
-      side,
-      ...span,
-      vary: varying(own.look),
-      door: {
-        // Hard by a partition, so that a roomy one's is no wider than any.
-        at:
-          hinge === 'left'
-            ? Math.min((span.from + span.to) / 2, span.from + STALL.most / 2)
-            : Math.max((span.from + span.to) / 2, span.to - STALL.most / 2),
-        angle: isShut ? 0 : lerp(0.12, 1.45, own.angle),
-        hinge,
-      },
-    };
-  });
-  const pinned = stalls[pinnedAt];
-  if (pinned === undefined) throw new Error('A bank lost its pinned stall');
-  return {
-    side,
-    from: isLeft ? run.from : run.to - whole,
-    to: isLeft ? run.from + whole : run.to,
-    deep,
-    stalls,
-    pinned,
-    vary: varying(draw.look),
-  };
-}
-
-/** A row of a fixture each `each` metres wide within `run`, as many as `share` of what fits, `along` it as far as there is room. */
+/** `count` of the way from the fewest of a fixture to as many as `run` takes, `along` it as far as there is room. */
 function rowIn(
   run: Run,
-  each: number,
-  { fewest, many }: { fewest: number; many: number },
-  { share, along, vary }: { share: number; along: number; vary: Vary },
+  { from: fewest, to: most, spaced }: Fixture,
+  { count, along = 0.5, look }: Draws['urinals'] & { along?: number },
 ): Row {
-  const most = clamp(Math.floor(lengthOf(run) / each), 1, many);
-  const least = Math.min(fewest, most);
-  const count = least + Math.floor(share * (most - least + 1));
-  const from = run.from + along * (lengthOf(run) - count * each);
-  return { side: run.side, from, to: from + count * each, count, vary };
+  const room = clamp(Math.floor(longOf(run) / spaced), 1, most);
+  const least = Math.min(fewest, room);
+  const fixtures = least + Math.floor(count * (room - least + 1));
+  const from = run.from + along * (longOf(run) - fixtures * spaced);
+  return {
+    ...run,
+    from,
+    to: from + fixtures * spaced,
+    middles: Array.from(
+      { length: fixtures },
+      (_, i) => from + (i + 0.5) * spaced,
+    ),
+    vary: varying(look),
+  };
 }
 
-const longest = (runs: readonly Run[]): Run | undefined =>
-  runs.toSorted((a, b) => lengthOf(b) - lengthOf(a))[0];
+/** The stretches `wide` metres long at either end of each of `runs`, nearest to `beside` first. */
+const endsNear = (runs: readonly Run[], wide: number, beside: Run): Run[] =>
+  runs
+    .flatMap((run) => [
+      { ...run, to: run.from + wide },
+      { ...run, from: run.to - wide },
+    ])
+    .toSorted((a, b) => apart(a, beside) - apart(b, beside));
 
-/** Where in the room, in metres, the middle of `run` is. */
-function middleOf(run: Run): readonly [number, number] {
-  const { least, most } = footprint(run, 0.1);
-  return [
-    ((least[0] + most[0]) / 2) * ROOM_METRES,
-    ((least[2] + most[2]) / 2) * ROOM_METRES,
-  ];
-}
-
-/** Where on the walls `wide` metres are free, nearest to `beside`. */
-function nearestTo(
-  beside: Run,
-  wide: number,
-  taken: readonly Bounds[],
-): (OnSide & { at: number }) | undefined {
-  const [u, v] = middleOf(beside);
-  return SIDES.flatMap((side) =>
-    offCorners(freeRuns(side, DEEP.hung, taken), wide).flatMap((run) => [
-      { side, from: run.from, to: run.from + wide },
-      { side, from: run.to - wide, to: run.to },
-    ]),
-  )
-    .map((run) => {
-      const [x, z] = middleOf(run);
-      return {
-        side: run.side,
-        at: (run.from + run.to) / 2,
-        away: Math.hypot(x - u, z - v),
-      };
-    })
-    .toSorted((a, b) => a.away - b.away)[0];
-}
+/** The column `reach` metres to every side of `[x, z]`, in metres. */
+const squareAt = (x: number, z: number, reach: number): Bounds =>
+  column(
+    (x - reach) / ROOM_METRES,
+    (z - reach) / ROOM_METRES,
+    (x + reach) / ROOM_METRES,
+    (z + reach) / ROOM_METRES,
+  );
 
 /** Tries of a spot on the open floor before the room goes without what would stand there. */
 const TRIES = 8;
@@ -286,110 +129,120 @@ function looseIn(
   reach: number,
   taken: readonly Bounds[],
 ): Loose | null {
+  const { from, to } = PLASTER;
   for (let t = 0; t < TRIES; t += 1) {
     const { u, v } = spot.at({ t });
-    const at = (share: number) =>
-      lerp(ENDS.from + reach, ENDS.to - reach, share);
-    const [x, z] = [at(u), at(v)];
-    const box = column(
-      (x - reach) / ROOM_METRES,
-      (z - reach) / ROOM_METRES,
-      (x + reach) / ROOM_METRES,
-      (z + reach) / ROOM_METRES,
-    );
-    if (isClear(box, taken)) {
+    const x = lerp(from + reach, to - reach, u);
+    const z = lerp(from + reach, to - reach, v);
+    if (isClear(squareAt(x, z, reach), taken)) {
       return { at: [x, z], turn: look.at({ k: 0 }), vary: varying(look) };
     }
   }
   return null;
 }
 
+/** Whether one a step in from a door of `setting`'s room sees `run`, past the bank `stood` in it. */
+function isSeenFromDoor(setting: Setting, run: Run, stood: Bounds): boolean {
+  const [x, z] = spotOf(run);
+  return waysIn(setting, 0.4 / ROOM_METRES).some(({ least, most }) => {
+    const [from, to] = [
+      ((least[0] + most[0]) / 2) * ROOM_METRES,
+      ((least[2] + most[2]) / 2) * ROOM_METRES,
+    ];
+    const [dx, dz] = [x - from, z - to];
+    // Faced no flatter than a third of a right angle off the wall's own line.
+    const across = run.wall % 2 === 0 ? dx : dz;
+    if (Math.abs(across) < 0.5 * Math.hypot(dx, dz)) return false;
+    return Array.from({ length: 24 }, (_, i) => i / 24).every((share) =>
+      isClear(squareAt(from + dx * share, to + dz * share, 0.05), [stood]),
+    );
+  });
+}
+
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
- * bare floor from it, urinals now and then, and what hangs and stands about
- * them, all clear of `clearZones` and of the room's middle. The same setting
- * gives the same plan.
+ * bare floor from it, a stretch of bare tiles for a drawing by them, urinals
+ * now and then, and what hangs and stands about them, all clear of
+ * `clearZones` and of the room's middle. The same setting gives the same
+ * plan.
  */
 export function restroomPlan(setting: Setting): RestroomPlan {
-  const draws = rollWith(Rolls, pathHash(String(setting.grain))).restroom;
+  const draws = drawsOf(setting.grain);
   const taken: Bounds[] = [
     ...clearZones(setting),
     column(0.5 - MIDDLE, 0.5 - MIDDLE, 0.5 + MIDDLE, 0.5 + MIDDLE),
   ];
-  const bank = bankOf(setting, draws, taken);
+  const bank = bankOf(setting, draws, [
+    ...taken,
+    ...waysIn(setting, BEFORE.door / ROOM_METRES),
+  ]);
+  const stood = footprint(bank, bank.deep);
   taken.push(footprint(bank, bank.deep + BEFORE.stalls));
 
-  const sinkRuns = SIDES.flatMap((side) =>
-    offCorners(freeRuns(side, DEEP.sinks, taken), 0.8),
+  const byLength = hangingRuns(DEEP.sinks, taken, 0.8).toSorted(
+    (a, b) => longOf(b) - longOf(a),
   );
-  const longs = sinkRuns.filter((run) => lengthOf(run) >= 1.6);
-  const sinkRun = chosen(longs, draws.sinks.side) ?? longest(sinkRuns);
-  if (sinkRun === undefined) throw new Error('No wall for a restroom’s sinks');
+  const forSinks =
+    chosen(
+      byLength.filter((run) => longOf(run) >= 2.2),
+      draws.sinks.place,
+    ) ?? byLength[0];
+  if (forSinks === undefined) throw new Error('No wall for a restroom’s sinks');
   const sinks = rowIn(
-    sinkRun,
-    0.78,
-    { fewest: 2, many: 4 },
-    {
-      share: draws.sinks.count,
-      along: draws.sinks.along,
-      vary: varying(draws.sinks.look),
-    },
+    forSinks,
+    { from: 2, to: 4, spaced: 0.78 },
+    { here: 0, ...draws.sinks },
   );
   taken.push(footprint(sinks, DEEP.sinks + BEFORE.sinks));
 
-  const urinalRun = longest(
-    SIDES.flatMap((side) =>
-      offCorners(freeRuns(side, DEEP.urinals, taken), 1.5),
-    ),
+  const bare = endsNear(
+    hangingRuns(BEFORE.drawing, taken, SHEET),
+    SHEET,
+    sinks,
+  );
+  const drawing =
+    bare.find((run) => isSeenFromDoor(setting, run, stood)) ?? bare[0];
+  if (drawing === undefined) {
+    throw new Error('No bare tiles in a restroom for a drawing');
+  }
+  taken.push(footprint(drawing, BEFORE.drawing));
+
+  const [forUrinals] = hangingRuns(DEEP.urinals, taken, 1.5).toSorted(
+    (a, b) => longOf(b) - longOf(a),
   );
   const urinals =
-    urinalRun === undefined || draws.urinals.here > 0.6
+    forUrinals === undefined || draws.urinals.here > 0.6
       ? null
-      : rowIn(
-          urinalRun,
-          0.72,
-          { fewest: 2, many: 4 },
-          {
-            share: draws.urinals.count,
-            along: 0.5,
-            vary: varying(draws.urinals.look),
-          },
-        );
+      : rowIn(forUrinals, { from: 2, to: 4, spaced: 0.72 }, draws.urinals);
   if (urinals !== null) taken.push(footprint(urinals, DEEP.urinals));
 
-  const hung = HUNG.flatMap(({ as, share, wide }): Fitted[] => {
+  /** `wide` metres of wall free as near to `beside` as there are, taken `deep` metres out. */
+  const taking = (beside: Run, wide: number, deep: number): About | null => {
+    const [run] = endsNear(hangingRuns(deep, taken, wide), wide, beside);
+    if (run === undefined) return null;
+    taken.push(footprint(run, deep));
+    return { ...pick(run, 'wall'), midway: midwayOf(run) };
+  };
+
+  const hung = HUNG_THINGS.flatMap((as) => {
     const { here, look } = draws.hung.at(as);
-    const spot = here < share ? nearestTo(sinks, wide, taken) : undefined;
-    if (spot === undefined) return [];
-    const { side, at } = spot;
-    const run = { side, from: at - wide / 2, to: at + wide / 2 };
-    taken.push(footprint(run, DEEP.hung));
-    return [{ as, side, at, vary: varying(look) }];
+    const { share, wide } = HUNG_AS[as];
+    const about = here < share ? taking(sinks, wide, DEEP.hung) : null;
+    return about === null ? [] : [{ as, ...about, vary: varying(look) }];
   });
 
   const mopped = draws.loose.at('mop');
-  const mopSpot = mopped.here < 0.22 ? nearestTo(bank, 0.5, taken) : undefined;
-  if (mopSpot !== undefined) {
-    const { side, at } = mopSpot;
-    taken.push(footprint({ side, from: at - 0.25, to: at + 0.25 }, 0.45));
-  }
-
+  const about = mopped.here < 0.22 ? taking(bank, 0.5, DEEP.mop) : null;
   const signed = draws.loose.at('wet-floor-sign');
   const piped = draws.loose.at('pipes');
   return {
     bank,
     sinks,
+    drawing,
     urinals,
     hung,
     pipes: piped.here < 0.6 ? { vary: varying(piped.look) } : null,
-    mop:
-      mopSpot === undefined
-        ? null
-        : {
-            side: mopSpot.side,
-            at: mopSpot.at,
-            vary: varying(mopped.look),
-          },
+    mop: about === null ? null : { ...about, vary: varying(mopped.look) },
     sign: signed.here < 0.3 ? looseIn(signed, 0.3, taken) : null,
   };
 }

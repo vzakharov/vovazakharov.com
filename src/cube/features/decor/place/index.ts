@@ -1,9 +1,10 @@
 export {
-  against,
+  againstWall,
   carriedQuads,
   type Mapping,
   moved,
-  seen,
+  unhidden,
+  type WithQuads,
   yawed,
 } from './lib/carry';
 export {
@@ -19,5 +20,6 @@ export {
   overlap,
   turned,
   WALKWAY,
+  waysIn,
   within,
 } from './model/clear';

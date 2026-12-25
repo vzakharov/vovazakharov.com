@@ -7,10 +7,11 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Furnishing, type Thing, THINGS } from '@/cube/shared/lib/thing';
 import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 
-import { against, carriedQuads, seen, yawed } from '../../place';
 import {
+  againstWall,
   type Bounds,
   boundsOf,
+  carriedQuads,
   clearZones,
   crowds,
   hangs,
@@ -18,19 +19,24 @@ import {
   INSIDE,
   isClear,
   overlap,
+  unhidden,
   WALKWAY,
   within,
+  type WithQuads,
+  yawed,
 } from '../../place';
 import { type RestroomThing, restroomThings } from '../../restroom';
 import { RECIPES } from '../../things';
 import { type Recipe, toolsFor } from '../../tools';
 import { partsOf } from './parts';
 
-/** The most quads one thing is made of, and the things of one room together, and of one restroom. */
-export const MOST_QUADS = { thing: 60, room: 250, restroom: 1500 };
+/** The most quads one thing is made of, and the things of one room together. */
+export const MOST_QUADS = { thing: 60, room: 250 };
+
+type Named = { thing: Thing | RestroomThing };
 
 /** One thing of a room, in the room's frame. */
-export type Stood = { thing: Thing | RestroomThing; quads: Quad[] };
+export type Stood = Named & WithQuads;
 
 /** How far off a wall's face what backs onto it sits. */
 const OFF_WALL = 0.002;
@@ -73,7 +79,7 @@ const Decor = roll.struct({
 });
 
 /** One thing made in its own frame, and how far off its wall it stands. */
-type Made = { quads: Quad[]; off: number };
+type Made = WithQuads & { off: number };
 
 type Draw = ReturnType<
   ReturnType<Rolled<typeof Decor>['thing']['at']>['item']['at']
@@ -87,7 +93,7 @@ function make(setting: Setting, recipe: Recipe, draw: Draw): Made {
   const turn = yawed((recipe.turn ?? 0) * draw.turn);
   const [least, most] = recipe.gap ?? [0, 0];
   return {
-    quads: carriedQuads(seen(built, flush), turn, turn),
+    quads: carriedQuads(unhidden(built, flush), turn, turn),
     off: OFF_WALL + (least + draw.gap * (most - least)) / ROOM_METRES,
   };
 }
@@ -154,7 +160,7 @@ function stood(
       ? corner
       : along(runs, spot.along);
   if (start === null) return null;
-  const { point, direction } = against(
+  const { point, direction } = againstWall(
     side,
     start - own.least[0],
     WALL_HALF + off - own.least[2],
@@ -189,7 +195,7 @@ export function furnished(
 export const standingParts = (
   setting: Setting,
   decor: readonly Furnishing[],
-): Array<Pick<Stood, 'thing'> & { parts: Box[] }> =>
+): Array<Named & { parts: Box[] }> =>
   stoodIn(setting, decor)
     .filter(({ quads }) => !hangs(boundsOf(quads)))
     .map(({ thing, quads }) => ({

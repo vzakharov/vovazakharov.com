@@ -90,18 +90,17 @@ export function column(x0: number, z0: number, x1: number, z1: number): Bounds {
 const JAMB = 0.03;
 
 /**
- * The way through a doorway in the wall on `side`, jambs and all, as deep as
- * a walkway — deeper than a door's leaf is wide, so its swing is clear too.
- * Every doorway is cut where floor 1's is along its wall.
+ * The way through a doorway in the wall on `side`, jambs and all, `deep` room
+ * sides into the room. Every doorway is cut where floor 1's is along its wall.
  */
-function threshold(side: WallSide): Bounds {
+function threshold(side: WallSide, deep: number): Bounds {
   const from = ROOM_DOORWAY.from / ROOM_METRES - JAMB;
   const to = ROOM_DOORWAY.to / ROOM_METRES + JAMB;
   const inside: Record<WallSide, Bounds> = {
-    east: column(1 - WALKWAY, from, 1, to),
-    south: column(from, 1 - WALKWAY, to, 1),
-    west: column(0, from, WALKWAY, to),
-    north: column(from, 0, to, WALKWAY),
+    east: column(1 - deep, from, 1, to),
+    south: column(from, 1 - deep, to, 1),
+    west: column(0, from, deep, to),
+    north: column(from, 0, to, deep),
   };
   return inside[side];
 }
@@ -113,6 +112,15 @@ const WALL_SIDES = [
   'west',
   'north',
 ] as const satisfies readonly WallSide[];
+
+/**
+ * The way through each door of a room, `threshold` deep: by default as deep as
+ * a walkway, further than a door's leaf is wide, so its swing is clear too.
+ */
+export const waysIn = ({ doors }: Setting, deep = WALKWAY): Bounds[] =>
+  WALL_SIDES.filter((_, side) => doors[side] === true).map((side) =>
+    threshold(side, deep),
+  );
 
 /** The box along the room's side `side` that `bounds` is along the east one. */
 export function turned({ least, most }: Bounds, side: number): Bounds {
@@ -152,7 +160,7 @@ export function shelfSpot({
  * signs hang — but in a restroom, on whose walls none do.
  */
 export function clearZones(setting: Setting): Bounds[] {
-  const { hole, closed, doors, room, isRestroom } = setting;
+  const { hole, closed, room, isRestroom } = setting;
   const round = (x: number, z: number, reach: number): Bounds =>
     column(x - reach, z - reach, x + reach, z + reach);
   const shelf = shelfSpot(setting);
@@ -171,9 +179,7 @@ export function clearZones(setting: Setting): Bounds[] {
       ? []
       : [round(holeMiddle(hole).u, holeMiddle(hole).v, HOLE_SIDE / 2 + REACH)]),
     ...(shelf === null ? [] : [round(shelf[0], shelf[1], REACH)]),
-    ...WALL_SIDES.filter((_, side) => doors[side] === true).map((side) =>
-      threshold(side),
-    ),
-    ...(room.n === 1 ? [threshold(ROOM_DOORWAY.wall)] : []),
+    ...waysIn(setting),
+    ...(room.n === 1 ? [threshold(ROOM_DOORWAY.wall, WALKWAY)] : []),
   ];
 }

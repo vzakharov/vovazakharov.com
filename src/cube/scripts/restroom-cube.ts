@@ -12,6 +12,7 @@
  *   pnpm restroom:cube --rooms 4            # so many restrooms of each
  *   pnpm restroom:cube --views doorway,pin  # those views alone
  *   pnpm restroom:cube --as jpg             # JPEGs instead of PNGs
+ *   pnpm restroom:cube --wide 640           # smaller frames, and sooner
  */
 
 import path from 'node:path';
@@ -34,7 +35,7 @@ import {
 import { pinSpotIn } from '@/cube/features/decor';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
-import { type SheetFrame, withCubePage } from './lib/cube-page';
+import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -50,6 +51,8 @@ const FLOORS = (flag('floors') ?? '3,20,27,58').split(',').map(Number);
 
 /** How many restrooms of each floor are shot. */
 const ROOMS = Number(flag('rooms') ?? '1');
+
+const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 
 /** How far apart the points a restroom is asked for are, a block's sides. */
 const BLOCK = { x: 32n, y: 16n };
@@ -147,19 +150,21 @@ function viewsOf(
 
 const VIEWS = flag('views')?.split(',');
 
-await withCubePage(async ({ shoot }) =>
-  inTurn(FLOORS, async (n) =>
-    inTurn(restroomsOf(n), async (restroom) => {
-      const { x, y } = restroom.room;
-      const views = Object.entries(viewsOf(restroom)).filter(
-        ([view]) => VIEWS?.includes(view) ?? true,
-      );
-      await inTurn(views, async ([view, staged]) =>
-        shoot(
-          path.join(FRAMES, `floor-${String(n)}-${x}-${y}-${view}.${KIND}`),
-          ...staged,
-        ),
-      );
-    }),
-  ),
+await withCubePage(
+  async ({ shoot }) =>
+    inTurn(FLOORS, async (n) =>
+      inTurn(restroomsOf(n), async (restroom) => {
+        const { x, y } = restroom.room;
+        const views = Object.entries(viewsOf(restroom)).filter(
+          ([view]) => VIEWS?.includes(view) ?? true,
+        );
+        await inTurn(views, async ([view, staged]) =>
+          shoot(
+            path.join(FRAMES, `floor-${String(n)}-${x}-${y}-${view}.${KIND}`),
+            ...staged,
+          ),
+        );
+      }),
+    ),
+  { width: WIDE, height: (WIDE * VIEWPORT.height) / VIEWPORT.width },
 );
