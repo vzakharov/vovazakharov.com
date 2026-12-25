@@ -7,8 +7,8 @@ catches a breach of any of them:
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
   that procedure's working, and allowed. The one thing drawn elsewhere is the
-  lettering of signs and posters, which a canvas draws because WebGPU draws no
-  text.
+  lettering of signs, posters and badges, which a canvas draws because WebGPU
+  draws no text.
 
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
@@ -32,7 +32,8 @@ repo; a page is built with the copy, and `overlaid` alone lays over it what the
 server tells. A deletion never takes an entry out: it writes `undone` over it,
 that the thing is as it was before anybody changed it. A mannequin still out has
 only its receipt taken off, its stand being empty until it is back. **The ledger
-is public**, and a purchase's receipt says who paid, how much and when. What
-else would tell on a player — where they stand, a death that waits for them,
-what a being is up to — stays in the server's own tables and never becomes an
-entry.
+is public**, and a purchase's receipt says who paid, how much and when. A
+signed-in player's badge tells whoever sees their body the name `shownId` makes
+of their public ID, and with it their entries. What else would tell on a player
+— where they stand, a death that waits for them, what a being is up to — stays
+in the server's own tables and never becomes an entry.

@@ -6,9 +6,14 @@ after them still came to the spot; and a player who deleted their data
 left everything behind for good: rooms nobody could buy, finds nobody
 could take, revenants hunting someone who could never return.
 
-Whoever leaves now stands where they left until they walk again, as a
-body like any other: no name on it, nothing in the public ledger. The
-dead have none, nor does anybody out on the island.
+Whoever leaves signed in now stands where they left until they walk
+again, with nothing of it in the public ledger. The dead have no such
+figure, nor does anybody out on the island.
+
+A signed-in player's body, there or left standing, wears a badge with
+their short name, so it can be told from a mannequin. The name leads to
+the player's public entries, which the privacy policy now says. Signed
+out, a player wears none and leaves no figure.
 
 The public ledger now says of every change cubles paid for who paid, how
 much and when, so that any of it can be undone. No screen of the game

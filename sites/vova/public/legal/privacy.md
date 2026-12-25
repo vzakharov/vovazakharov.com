@@ -30,13 +30,13 @@ The cube’s server mixes your Google account ID, your key and a secret only the
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes, and once you leave, your body stays standing where you left it until you come back and move, or delete your data. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes, and once you leave, your body stays standing where you left it until you come back and move, or delete your data. If you’re signed in, both wear a badge with your short name, three syllables the cube makes from your player ID. Anybody who reads it can work out which player ID is yours, as the next part says.
 
 ## What is public
 
 The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, the rooms you bought, with your ID on their signs, the matches you took and the mannequins you set alight. For each room, match and mannequin the list says which player ID paid, how much and when, so that a purchase could be undone if it ever had to be. It therefore also tells where in the cube that player was at that moment, and, while a mannequin of theirs is out, that it may be after them. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
 
-So somebody who sees you buy a room, take matches or set a mannequin alight can look up who paid for it, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
+So somebody who sees your body in the cube can read the name on its badge, find the player ID it is made from on that list, and look up all of the above about you, night by night. So can anyone you tell your ID to. To walk about with no name on you, stay signed out. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
 
 The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and what the mannequins you set alight are up to.
 

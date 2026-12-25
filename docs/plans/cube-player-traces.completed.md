@@ -123,13 +123,15 @@ theirs about it.
   and none above floor 7, where players do not see each other.
 - `bodyOf(account)` answers with the figure's id where no page is open, so a
   revenant standing by looks at the figure.
-- Nothing changes on the wire or in the page: a figure is a body that does not
-  move.
+- A signed-in player's body, live or left standing, wears a badge with its
+  `shownId`, on the operator's word: "let's have "dahnencode names" of signed-in
+  players as badges on them". The server adds the name to a body's presence, as
+  an optional field that a page built before it passes over.
 
 ### Words
 
-- `privacy.md`: "Your player ID" (your body stays where you left it, seen but
-  not named), "What is public" (undone entries; earlier copies stay in the
+- `privacy.md`: "Your player ID" (your body stays where you left it, and wears
+  your short name), "What is public" (undone entries; earlier copies stay in the
   repository's history), "Deleting it", and the date.
 - `eraseWhy` and a new line for the wrong Google account in `en.json`. Proposed
   `eraseWhy`: "This deletes your cube key and everything you have in the cube.
