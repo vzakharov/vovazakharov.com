@@ -75,12 +75,25 @@ One engine runs any design.
 
 ## The team
 
-- **Lead** — the language, the engine, the grammar, the critic.
-- Others are listed here as they start, by branch and package.
+Each works in a worktree of its own from this branch, on a branch of its own,
+and the lead merges `origin/<branch>`:
+
+- **Lead** — the language, the engine, the grammar, the critic, the `machine`
+  widget that puts the parts together.
+- **Picture** — `claude/arcade-picture`: `src/arcade/features/picture`, painting
+  a `Scene` onto a `Glass` in a look of the machine's own, and a contact sheet
+  to judge it by.
+- **Sound** — `claude/arcade-sound`: `src/arcade/features/sound`, a chip, its
+  effects and a tune per machine, behind `Sound`.
+- **Words** — `claude/arcade-words`: `src/arcade/entities/game/words`, naming a
+  design's kinds by what they do, its title, maker and instruction card.
+- **Cube** — `claude/arcade-cube`: cabinets, the live glass, walking up and
+  playing, on `Machines` from `src/arcade/widgets/machine`, whose stand-in rolls
+  coloured bars until real games are behind it.
 
 ## State
 
-- [ ] foundation: design language, world, engine
+- [x] foundation: design language, world, engine
 - [ ] genes, compile, critic, kin
 - [ ] picture: raster, sprites, type, views, cards
 - [ ] sound

@@ -1,0 +1,200 @@
+import { HEADINGS } from '@/arcade/shared/headings';
+
+import { type KindId, NOTHING, type Place, YOU } from '../../design';
+import {
+  cellAt,
+  cellBeside,
+  columnOf,
+  isSolid,
+  lay,
+  OFF,
+  rowOf,
+} from './board';
+import { bring, chance, pick } from './bodies';
+import type { Game } from './game';
+import { AT, PLAYER, real, tileAt, whole, type World, X, Y } from './world';
+
+/** How many cells are tried before one that merely is free is taken. */
+const TRIES = 60;
+
+/** How far from the player nothing that is put `far` stands, in cells. */
+const FAR = 6;
+
+const between = (world: World, from: number, to: number): number =>
+  from + pick(world, Math.max(1, to - from));
+
+/** A cell where `place` would have the `nth` of a kind, whatever lies there. */
+function proposed(
+  game: Game,
+  world: World,
+  place: Place,
+  nth: number,
+): readonly [number, number] {
+  const { wide, tall } = game;
+  const anywhere = [pick(world, wide), pick(world, tall)] as const;
+  switch (place) {
+    case 'near': {
+      const x = Math.floor(real(world, PLAYER, X));
+      const y = Math.floor(real(world, PLAYER, Y));
+      return [x + between(world, -4, 5), y + between(world, -4, 5)];
+    }
+    case 'centre': {
+      return [
+        Math.floor(wide / 2) + between(world, -1, 2),
+        Math.floor(tall / 2) + between(world, -1, 2),
+      ];
+    }
+    case 'edges': {
+      const side = pick(world, 4);
+      if (side === 0) return [1, anywhere[1]];
+      if (side === 1) return [wide - 2, anywhere[1]];
+      return [anywhere[0], side === 2 ? 1 : tall - 2];
+    }
+    case 'corners': {
+      return [
+        nth % 2 === 0
+          ? between(world, 1, 3)
+          : between(world, wide - 3, wide - 1),
+        nth % 4 < 2 ? between(world, 1, 3) : between(world, tall - 3, tall - 1),
+      ];
+    }
+    case 'top': {
+      return [anywhere[0], between(world, 0, 2)];
+    }
+    case 'bottom': {
+      return [anywhere[0], between(world, tall - 2, tall)];
+    }
+    case 'ranks': {
+      const across = Math.max(3, Math.floor((wide - 4) / 2));
+      return [2 + (nth % across) * 2, 1 + Math.floor(nth / across) * 2];
+    }
+    case 'clump': {
+      const [cx, cy] = [Math.floor(wide * 0.5), Math.floor(tall * 0.35)];
+      return [cx + between(world, -3, 4), cy + between(world, -2, 3)];
+    }
+    case 'lanes': {
+      const lanes = Math.max(1, tall - 5);
+      return [anywhere[0], 2 + (nth % lanes)];
+    }
+    case 'scattered':
+    case 'far':
+    case 'lattice':
+    case 'everywhere': {
+      return anywhere;
+    }
+    default: {
+      throw new TypeError(`Not a place: ${String(place satisfies never)}`);
+    }
+  }
+}
+
+/** Whether something can be stood in `cell`, `bodily` things only where no tile is solid. */
+function isFree(
+  game: Game,
+  world: World,
+  cell: number,
+  bodily: boolean,
+): boolean {
+  if (cell === OFF) return false;
+  const tile = tileAt(world, cell);
+  return bodily ? !isSolid(game, world, tile) : tile === NOTHING;
+}
+
+/** Whether something heavy stood in `cell` has ground under it. */
+const hasFooting = (game: Game, world: World, cell: number): boolean => {
+  const below = cellBeside(game, cell, 0, 1);
+  return below === OFF || isSolid(game, world, tileAt(world, below));
+};
+
+/** A free cell for the `nth` of `kind`, by where its kind is put; `OFF` where there is none. */
+export function cellFor(
+  game: Game,
+  world: World,
+  kind: KindId,
+  nth: number,
+): number {
+  const shape = game.design.kinds[kind];
+  if (shape === undefined) return OFF;
+  const { place } = shape.stock;
+  const bodily = shape.form === 'body';
+  const falls = game.design.laws.pull === 'down';
+  const stands =
+    falls && (!bodily || shape.heavy || shape.drive.do === 'still');
+  const isKeptOff = kind !== YOU && place !== 'near' && bodily;
+  let spare = OFF;
+  for (let t = 0; t < TRIES; t += 1) {
+    const [x, y] = proposed(game, world, place, nth);
+    const cell =
+      x < 0 || y < 0 || x >= game.wide || y >= game.tall
+        ? OFF
+        : cellAt(game, x + 0.5, y + 0.5);
+    if (!isFree(game, world, cell, bodily)) continue;
+    const dx = x + 0.5 - real(world, PLAYER, X);
+    const dy = y + 0.5 - real(world, PLAYER, Y);
+    const far = place === 'far' ? FAR : 3;
+    if (isKeptOff && dx * dx + dy * dy < far * far) continue;
+    spare = cell;
+    if (!stands || hasFooting(game, world, cell)) return cell;
+  }
+  return spare;
+}
+
+/** Puts one more of `kind` in, where its kind comes in; nothing where there is no room. */
+export function bringIn(
+  game: Game,
+  world: World,
+  kind: KindId,
+  nth: number = pick(world, 64),
+): void {
+  const shape = game.design.kinds[kind];
+  const cell = cellFor(game, world, kind, nth);
+  if (shape === undefined || cell === OFF) return;
+  if (shape.form === 'tile') {
+    lay(game, world, cell, kind);
+    return;
+  }
+  const { place } = shape.stock;
+  const row = rowOf(game, cell);
+  // A row's own way along: neighbours go opposite ways.
+  const heading = place === 'lanes' ? (row % 2) * (HEADINGS / 2) : undefined;
+  bring(game, world, kind, columnOf(game, cell) + 0.5, row + 0.5, heading);
+}
+
+/** Lays `kind` over the board as thickly as `place` says. */
+export function strew(
+  game: Game,
+  world: World,
+  kind: KindId,
+  place: 'lattice' | 'everywhere',
+): void {
+  const shape = game.design.kinds[kind];
+  for (let cell = 0; cell < game.cells; cell += 1) {
+    const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
+    if (place === 'lattice' && (x % 3 !== 1 || y % 3 !== 1)) continue;
+    if (!isFree(game, world, cell, shape?.form === 'body')) continue;
+    if (cell === cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y))) {
+      continue;
+    }
+    if (shape?.form === 'tile') lay(game, world, cell, kind);
+    else bring(game, world, kind, x + 0.5, y + 0.5);
+  }
+}
+
+/** Brings back what is due back, one of each kind at a time. */
+export function renew(game: Game, world: World): void {
+  const tick = whole(world, AT.tick);
+  for (const kind of game.renewed) {
+    const due = whole(world, AT.due + kind);
+    if (due === 0 || tick < due) continue;
+    bringIn(game, world, kind);
+    const stock = game.design.kinds[kind]?.stock;
+    const wanted =
+      (stock?.count ?? 0) + (stock?.more ?? 0) * (whole(world, AT.round) - 1);
+    const isShort = whole(world, AT.counts + kind) < wanted;
+    world.whole[AT.due + kind] = isShort ? tick + (stock?.again ?? 0) : 0;
+  }
+}
+
+/** Whether a draw falls within `share`. */
+export const happens = (world: World, share: number): boolean =>
+  chance(world) < share;

@@ -1,0 +1,80 @@
+import { TICKS, YOU } from '../../design';
+import { hasPlayer, measureOf } from './aims';
+import { layOut } from './arena';
+import { columnOf, OFF, rowOf } from './board';
+import { bring } from './bodies';
+import type { Game } from './game';
+import { keepTrace } from './motion';
+import { bringIn, cellFor, strew } from './places';
+import { AT, blankWorld, METER, TRACE, type World } from './world';
+
+/** Where the player comes in: the bottom for one bound to it, the middle of an edge or of the board. */
+export function comeIn(game: Game, world: World): void {
+  const { control, laws } = game.design;
+  const { wide, tall } = game;
+  if (!hasPlayer(game)) return;
+  if (control === 'rail' || control === 'rim') {
+    bring(game, world, YOU, wide / 2, tall - 0.5, 24);
+    return;
+  }
+  const cell = cellFor(game, world, YOU, 0);
+  if (cell === OFF) return;
+  // Something to stand on is under the player when they come, whatever the plan.
+  if (laws.pull === 'down') world.whole[AT.down] = 0;
+  bring(
+    game,
+    world,
+    YOU,
+    columnOf(game, cell) + 0.5,
+    rowOf(game, cell) + 0.5,
+    0,
+  );
+}
+
+/** What a round takes over from the one before it. */
+export type Carried = { score: number; lives: number };
+
+/** The world as round `round` of `game` begins, everything in it drawn from `seed`. */
+export function begin(
+  game: Game,
+  seed: number,
+  round = 1,
+  carried: Carried | null = null,
+): World {
+  const world = blankWorld();
+  const { kinds, laws, meter, lives } = game.design;
+  Object.assign(world.whole, {
+    [AT.seed]: seed + round * 7919,
+    [AT.score]: carried?.score ?? 0,
+    [AT.lives]: carried?.lives ?? lives,
+    [AT.round]: round,
+    [AT.march]: 1,
+    [AT.safe]: TICKS,
+    [AT.tail]: laws.tail,
+    [AT.wide]: game.wide,
+    [AT.tall]: game.tall,
+    [AT.bodies]: 1,
+  });
+  world.fraction[METER] = meter?.full ?? 0;
+  layOut(game, world);
+  comeIn(game, world);
+  for (const [kind, { stock }] of kinds.entries()) {
+    if (kind === YOU) continue;
+    const { place, count, more } = stock;
+    if (count === 0) continue;
+    if (place === 'everywhere' || place === 'lattice') {
+      strew(game, world, kind, place);
+      continue;
+    }
+    for (let nth = 0; nth < count + more * (round - 1); nth += 1) {
+      bringIn(game, world, kind, nth);
+    }
+  }
+  world.whole[AT.free] = measureOf(game, world);
+  for (let ago = 0; ago < TRACE; ago += 1) {
+    world.whole[AT.tick] = ago;
+    keepTrace(world);
+  }
+  world.whole[AT.tick] = 0;
+  return world;
+}

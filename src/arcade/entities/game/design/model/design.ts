@@ -1,0 +1,265 @@
+/**
+ * What a game is, said whole: the kinds of thing in it, what happens when two
+ * of them meet, what is wanted, and how the player is in it. The engine plays
+ * any design; nothing else about a game is known anywhere.
+ *
+ * Lengths are in cells, speeds in cells a second, times in ticks.
+ */
+
+import type { Kind, KindId } from './kinds';
+
+/** Which of the two that met an effect is done to. */
+export type Which = 'a' | 'b';
+
+export type Effect =
+  /** Ends it; the player loses a life. */
+  | { do: 'end'; to: Which }
+  | { do: 'turn'; to: Which; into: KindId }
+  /** Puts `count` of `kind` in where the two met, or far off. */
+  | { do: 'bring'; kind: KindId; count: number; at: 'here' | 'far' }
+  | { do: 'score'; points: number }
+  /** Counts one towards an aim that tallies. */
+  | { do: 'tally' }
+  | { do: 'meter'; by: number }
+  /** Sends it away from the other. */
+  | { do: 'fling'; to: Which }
+  /** Turns it back the way a ball is, by where it was hit. */
+  | { do: 'bounce'; to: Which }
+  | { do: 'warp'; to: Which }
+  /** `a` takes `b` along, up to `most` at once, until `b` is dropped or ends. */
+  | { do: 'take'; most: number }
+  /** For so many ticks what chases flees, and what the player died of dies of the player. */
+  | { do: 'scare'; ticks: number }
+  /** Turns the place's pull over. */
+  | { do: 'flip' }
+  /** Holds it where it is for so many ticks. */
+  | { do: 'stun'; to: Which; ticks: number };
+
+/** On what terms a meeting counts, beyond the two having met. */
+export const TERMS = [
+  'any',
+  /** `a` came down on `b`. */
+  'above',
+  /** `a` is the player, in a dash. */
+  'dashing',
+  /** `b` faces away from `a`. */
+  'behind',
+  'same-hue',
+  'other-hue',
+] as const;
+export type Terms = (typeof TERMS)[number];
+
+/** Which strand of the game a rule belongs to: what the machine explains first. */
+export type Why = 'aim' | 'means' | 'peril' | 'twist' | 'physics';
+
+/** What happens when a body of kind `a` meets a body or a tile of kind `b`. */
+export type Rule = {
+  a: KindId;
+  b: KindId;
+  terms: Terms;
+  does: readonly Effect[];
+  why: Why;
+};
+
+/** What becomes of two tiles lying next to each other. */
+export type Reaction = {
+  a: KindId;
+  b: KindId;
+  into: readonly [KindId, KindId];
+  /** How likely it is each time it is looked at, a few times a second. */
+  chance: number;
+  why: Why;
+};
+
+/** What ends a round well. Each is as far along as `progressOf` says. */
+export type Aim =
+  /** None of the kind is left. */
+  | { want: 'none'; of: KindId }
+  /** So many of the kind stand at once. */
+  | { want: 'many'; of: KindId; count: number }
+  | { want: 'tally'; count: number }
+  /** So many ticks have gone by. */
+  | { want: 'last'; ticks: number }
+  /** The kind's number has stayed from `least` to `most` for so many ticks, all told. */
+  | { want: 'band'; of: KindId; least: number; most: number; ticks: number }
+  /** The tile lies on such a share of the cells that were free. */
+  | { want: 'cover'; of: KindId; share: number }
+  /** Every `left` is in the left half and every `right` in the right. */
+  | { want: 'apart'; left: KindId; right: KindId }
+  /** All of the kind are within so many cells of their middle. */
+  | { want: 'together'; of: KindId; within: number }
+  /** A path over `by` leads from every `from` to a `to`. */
+  | { want: 'joined'; from: KindId; to: KindId; by: KindId }
+  /** Each of the kind is shut in: it can reach no more than so many cells. */
+  | { want: 'penned'; of: KindId; cells: number }
+  /** The kind's bodies met in the order they light up in. */
+  | { want: 'order'; of: KindId; count: number };
+
+/** What ends a round badly, besides the player's own end. */
+export type Loss =
+  | { when: 'fewer'; of: KindId; than: number }
+  | { when: 'more'; of: KindId; than: number }
+  /** The meter ran out. */
+  | { when: 'empty' }
+  | { when: 'late'; ticks: number };
+
+/** What the stick is to the player. */
+export const CONTROLS = [
+  /** From cell to cell while held. */
+  'walk',
+  /** From cell to cell, never stopping. */
+  'glide',
+  /** Any way, at once. */
+  'float',
+  /** Any way, slowly gathered and slowly lost. */
+  'skid',
+  /** Turns, and thrusts the way it points. */
+  'ship',
+  /** Along the ground, and up from it. */
+  'run',
+  /** Beats upward against the pull. */
+  'flap',
+  /** To and fro along the bottom. */
+  'rail',
+  /** Along all four edges. */
+  'rim',
+  /** Round a peg, a body of the ground; the button lets go, and catches the nearest. */
+  'swing',
+  /** In one place, turning. */
+  'turret',
+  /** Nowhere, having no body: the stick leans the place, and all that is heavy slides. */
+  'tilt',
+  /** Over everything, touching nothing it is not told to. */
+  'hand',
+] as const;
+export type Control = (typeof CONTROLS)[number];
+
+/** What the button does. `every` is the ticks between two, `cost` what the meter pays. */
+export type Deed = { every: number; cost: number } & (
+  | { do: 'shoot'; kind: KindId; most: number }
+  /** Leaves a body, or a tile, where the player is. */
+  | { do: 'lay'; kind: KindId; most: number }
+  | { do: 'dash' }
+  /** Out here and in, so many cells on. */
+  | { do: 'blink'; reach: number }
+  /** Drives off all bodies but the player's within reach. */
+  | { do: 'blast'; reach: number }
+  /** Draws `kind` in, from within reach. */
+  | { do: 'call'; kind: KindId; reach: number }
+  | { do: 'flip' }
+  /** Trades places with the nearest `kind`. */
+  | { do: 'swap'; kind: KindId }
+  | { do: 'hue' }
+  /** Holds every other body where it is, while the button is down. */
+  | { do: 'hush' }
+  /** Turns the tile ahead: `kind` into nothing, or nothing into `kind`. */
+  | { do: 'build'; kind: KindId }
+  /** Lets go of all that is taken along. */
+  | { do: 'drop' }
+);
+
+/** What a thing leaving the board meets. */
+export const EDGES = [
+  'wall',
+  /** In again at the far side. */
+  'wrap',
+  /** In again at the far side, upside down. */
+  'twist',
+  /** Round from left to right, shut above and below. */
+  'tube',
+  /** Nothing: it is gone, and the player with it. */
+  'void',
+] as const;
+export type Edges = (typeof EDGES)[number];
+
+/** When time goes. */
+export const TIMES = [
+  'flows',
+  /** While the player moves or acts, and slower than slow otherwise. */
+  'yours',
+  /** In beats: everything that goes from cell to cell goes at once. */
+  'beat',
+] as const;
+export type Time = (typeof TIMES)[number];
+
+/** Which way things fall. */
+export const PULLS = ['none', 'down', 'centre'] as const;
+export type Pull = (typeof PULLS)[number];
+
+export type Laws = {
+  edges: Edges;
+  pull: Pull;
+  /** Ticks between the pull's quarter turns; 0 for never. */
+  turns: number;
+  time: Time;
+  /** How far the player sees; 0 for all of it. */
+  dark: number;
+  /** The tile the player leaves behind, `NOTHING` for none. */
+  trail: KindId;
+  /** How long a tail follows the player, in cells, to begin with; 0 for none. Biting it is an end. */
+  tail: number;
+  /** Ticks between the board's losing a ring of cells to its wall; 0 for never. */
+  closing: number;
+  /** What ground that a trail closes off fills with, `NOTHING` where it does not. */
+  fills: KindId;
+};
+
+/** What the arena is laid out as, before anything is stood in it. */
+export const PLANS = [
+  'open',
+  'pillars',
+  'maze',
+  'rooms',
+  'caves',
+  /** Ledges to stand on, for a place with a pull. */
+  'ledges',
+  'blocks',
+  'rings',
+  /** Banks of rows between a near and a far shore. */
+  'lanes',
+  /** Filled with ground to dig. */
+  'solid',
+  /** Two halves with a gap between. */
+  'halves',
+] as const;
+export type Plan = (typeof PLANS)[number];
+
+export type Board = {
+  wide: number;
+  tall: number;
+  plan: Plan;
+  /** What its walls are of, `NOTHING` where it has none. */
+  wall: KindId;
+};
+
+export type Meter = {
+  /** What it starts at and holds at most. */
+  full: number;
+  /** What it loses each second. */
+  drains: number;
+};
+
+/**
+ * What a planner should bring together or keep apart to be getting somewhere:
+ * the game's own causal chain, link by link. `weight` below zero is a danger.
+ */
+export type Lead = { a: KindId; b: KindId; weight: number };
+
+export type Design = {
+  board: Board;
+  laws: Laws;
+  kinds: readonly Kind[];
+  rules: readonly Rule[];
+  reactions: readonly Reaction[];
+  aim: Aim;
+  losses: readonly Loss[];
+  control: Control;
+  /** Null where the machine has no button. */
+  deed: Deed | null;
+  /** Null where nothing runs low. */
+  meter: Meter | null;
+  lives: number;
+  /** How much faster everything but the player is each round, as a share. */
+  quickens: number;
+  leads: readonly Lead[];
+};

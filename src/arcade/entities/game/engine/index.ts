@@ -1,0 +1,20 @@
+export { begin, type Carried } from './model/begin';
+export { isSolid } from './model/board';
+export {
+  type Game,
+  gameOf,
+  type Happening,
+  HAPPENINGS,
+  type Tell,
+  TELL_NOBODY,
+} from './model/game';
+export { PAD, STICKS } from './model/input';
+export {
+  bodiesSeen,
+  type BodySeen,
+  type Standing,
+  standingOf,
+  tailSeen,
+} from './model/seen';
+export { tick } from './model/tick';
+export { blankWorld, copyWorld, type World } from './model/world';
