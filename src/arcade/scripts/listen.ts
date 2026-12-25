@@ -1,0 +1,92 @@
+/**
+ * Tapes what machines sound like into WAVs under `tmp/listen/`, and prints what
+ * can be said of each without hearing it: a play by a beginner, or the tune by
+ * itself, or what a machine calls out.
+ *
+ *     npx tsx src/arcade/scripts/listen.ts 1..12 [--what play|tune|calls] [--seconds 40]
+ *     npx tsx src/arcade/scripts/listen.ts "lamps none by herding #7"
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+
+import { rollsOf } from '@/arcade/shared/rolls';
+import { readSentence } from '@/arcade/entities/game';
+import { onTape } from '@/arcade/features/sound';
+
+import { cabinetOf } from './bench/cabinet';
+import { measured } from './lib/measures';
+import {
+  callsTaped,
+  type Machine,
+  playTaped,
+  type Reel,
+  tuneTaped,
+} from './lib/taping';
+import { wavOf } from './lib/wav';
+
+const OUT = 'tmp/listen';
+
+const TAPINGS: Record<string, (machine: Machine, reel: Reel) => Float32Array> =
+  {
+    play: (machine, reel) => playTaped(machine, reel).samples,
+    tune: tuneTaped,
+    calls: callsTaped,
+  };
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    what: { type: 'string', default: 'play' },
+    seconds: { type: 'string', default: '40' },
+    rate: { type: 'string', default: '44100' },
+  },
+});
+
+/** The sentences asked for: one by one, or the numbers from one to another. */
+function sentencesOf(asked: string): string[] {
+  const [, from, to] = /^(\d+)(?:\.\.(\d+))?$/u.exec(asked) ?? [];
+  if (from === undefined) return [asked];
+  const first = Number(from);
+  const count = Number(to ?? from) - first + 1;
+  return Array.from({ length: count }, (_, n) => `#${String(first + n)}`);
+}
+
+function machineOf(sentence: string): Machine {
+  const cabinet = cabinetOf(sentence);
+  if (!('game' in cabinet)) {
+    throw new Error(`No game: ${sentence}, ${JSON.stringify(cabinet)}`);
+  }
+  const { design, words } = cabinet;
+  const { number } = readSentence(sentence);
+  return { design, rolls: rollsOf(number).under('sound'), name: words.title };
+}
+
+const way = TAPINGS[values.what];
+if (way === undefined) {
+  throw new Error(`None of ${Object.keys(TAPINGS).join(', ')}: ${values.what}`);
+}
+const reel = { seconds: Number(values.seconds), rate: Number(values.rate) };
+mkdirSync(OUT, { recursive: true });
+const asked = positionals.length === 0 ? ['1..6'] : positionals;
+for (const sentence of asked.flatMap((one) => sentencesOf(one))) {
+  const machine = machineOf(sentence);
+  const samples = way(machine, reel);
+  const { score, chip } = onTape(machine, reel.rate).rig;
+  const name = sentence.replaceAll(/\W+/gu, '-').replace(/^-/u, '');
+  const file = `${OUT}/${name}-${values.what}.wav`;
+  writeFileSync(file, wavOf(samples, reel.rate));
+  const { peak, rms, loudest, silent, centre, lean } = measured(
+    samples,
+    reel.rate,
+  );
+  const said = [
+    file,
+    [chip.board, score.kind, score.mode, score.metre].join(' '),
+    `peak ${peak.toFixed(1)} dB`,
+    `rms ${rms.toFixed(1)} dB, ${loudest.toFixed(1)} at its loudest`,
+    `silent ${(100 * silent).toFixed(0)}%`,
+    `about ${centre.toFixed(0)} Hz`,
+    `off its rest by ${lean.toFixed(4)}`,
+  ];
+  process.stdout.write(`${said.join('; ')}\n`);
+}

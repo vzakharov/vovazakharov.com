@@ -19,11 +19,11 @@ type Occasion = {
   meaning: Meaning;
   /** Whether there are so many of the kind that what befalls one of them is heard all the time. */
   isCommon: boolean;
-  /** How near the aim is, from 0 to 1. */
-  progress: number;
-  /** How many times it has been asked for before. */
+  /** The degree that the round's nearness to its aim has climbed to. */
+  reached: number;
+  /** How many times it has been asked for before, of a few that are told apart. */
   nth: number;
-  /** The dice of the happening, the same whatever it happens to. */
+  /** The machine's own dice, the same whatever happens. */
   rolls: Rolls;
 };
 
@@ -37,6 +37,15 @@ export type Ask = Mark &
 
 /** What a cry has of a tone, and of a noise. */
 export type Cry = { tone?: readonly Row[]; burst?: readonly Row[] };
+
+/** One of `all`, the same one for all that a machine calls `name`. */
+export const ways =
+  (name: string, all: ReadonlyArray<(ask: Ask) => Cry>) =>
+  (ask: Ask): Cry =>
+    ask.rolls.among(name, all)(ask);
+
+/** The clock of a noise for what has a pitch of its own. */
+export const clockOf = (own: number): number => 104 + (own - 69) * 0.9;
 
 /** How many of a kind make what befalls them common. */
 const COMMON = 12;

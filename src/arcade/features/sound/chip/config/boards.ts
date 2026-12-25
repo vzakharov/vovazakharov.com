@@ -1,5 +1,5 @@
 /** What a machine has to sound: the four parts of a tune, and the two of an effect. */
-export const PARTS = [
+export const CHIP_PARTS = [
   'lead',
   'chord',
   'bass',
@@ -9,7 +9,7 @@ export const PARTS = [
   /** An effect without one. */
   'burst',
 ] as const;
-export type Part = (typeof PARTS)[number];
+export type Part = (typeof CHIP_PARTS)[number];
 
 /** How a volume from 0 to 15 is heard. */
 export type Law =

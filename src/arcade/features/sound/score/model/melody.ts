@@ -9,71 +9,108 @@ import { inRow, stepsOf, stressOf } from './rhythm';
 /** Where a bar of a tune is: over which chord, coming from which degree, about which one. */
 type Place = { root: number; last: number; about: number };
 
-/** What it costs to go from one degree to the next: a step is best, and to stay is dull. */
-const leapOf = (from: number, to: number): number => {
-  const far = Math.abs(to - from);
-  if (far === 0) return 0.6;
-  return far <= 2 ? 0 : (far - 2) * 0.9;
-};
+/** A degree that a tone may be sung on, and the cheapest way of coming to it. */
+type Way = { degree: number; cost: number; before: Way | null };
+
+const cheapest = (ways: readonly Way[]): Way | undefined =>
+  ways.toSorted((one, other) => one.cost - other.cost)[0];
 
 /**
- * `line` over its chord, moved to where it fits best: what is stressed or held
- * is a tone of the chord, and what is not goes by step on one side at least.
+ * How far a bar may be moved from where it lies nearest to its place, and a
+ * tone within it: a week of degrees, so that one of any chord is among them.
+ */
+const SHIFTS = [0, 1, -1, 2, -2, 3, -3] as const;
+
+/** What it costs to go from one degree to the next: a step is best. */
+const leapOf = (from: number, to: number): number =>
+  Math.max(0, Math.abs(to - from) - 2) * 0.9;
+
+/**
+ * `line` over its chord, moved to where it fits best. What is stressed or held
+ * is a tone of the chord, what is not goes by step, and the line rises, falls
+ * and stays where the motif does: a motif is known by its outline.
  */
 function fitted(
   line: Line,
   { root, last, about }: Place,
-  scale: Scale,
+  { mode }: Scale,
   metre: Metre,
 ): Tone[] {
   const isKept = (degree: number): boolean =>
-    !scale.mode.skips.includes(roundTo(degree, 7));
+    !mode.skips.includes(roundTo(degree, 7));
   const rests = (degree: number): boolean =>
     isKept(degree) && isTone(degree, root);
-  /** How many of the kept degrees lie between two. */
-  const apart = (one: number, other: number): number => {
-    const [low, high] = one < other ? [one, other] : [other, one];
-    let count = 0;
-    for (let degree = low; degree < high; degree += 1) {
-      count += Number(isKept(degree));
+  /** Whether nothing of the mode lies between two degrees. */
+  const isStep = (one: number, other: number): boolean => {
+    const way = Math.sign(other - one);
+    for (let degree = one + way; degree !== other + way; degree += way) {
+      if (isKept(degree)) return degree === other;
     }
-    return count;
+    return true;
   };
-  let best: Tone[] = [];
-  let least = Number.POSITIVE_INFINITY;
-  for (let shift = -7; shift <= 7; shift += 1) {
-    let cost = 0;
-    const settled = line.map((tone) => {
-      const wanted = tone.degree + shift;
-      const isFirm = stressOf(metre, tone.at) >= 2 || tone.long >= 4;
-      const degree = nearest(wanted, isFirm ? rests : isKept);
-      cost += Math.abs(degree - wanted) * (isFirm ? 0.6 : 0.3);
-      return { ...tone, degree };
-    });
-    const smooth = settled.map((tone, n) => {
-      if (rests(tone.degree)) return tone;
-      const before = settled[n - 1]?.degree ?? last;
-      const after = settled[n + 1]?.degree ?? tone.degree + 9;
-      const isPassing =
-        apart(before, tone.degree) <= 1 || apart(after, tone.degree) <= 1;
-      return isPassing
-        ? tone
-        : { ...tone, degree: nearest(tone.degree, rests) };
-    });
-    const mean =
-      smooth.reduce((sum, { degree }) => sum + degree, 0) / smooth.length;
-    cost += leapOf(last, smooth[0]?.degree ?? last);
-    cost += 0.8 * Math.abs(mean - about);
-    for (const { degree } of smooth) {
-      cost += 2 * Math.max(0, Math.abs(degree - about) - 5);
+
+  const between = (from: number, to: number, wanted: number): number => {
+    const goes = Math.sign(to - from);
+    const strays = goes === Math.sign(wanted) ? 0 : goes === 0 ? 1.5 : 0.8;
+    const isLoose = !isStep(from, to) && !(rests(from) && rests(to));
+    return leapOf(from, to) + strays + (isLoose ? 0.8 : 0);
+  };
+
+  /** The cheapest of `ways` to go on to `degree`, where the motif moves by `moves`. */
+  const goneOn = (ways: readonly Way[], degree: number, moves: number): Way => {
+    let best: Way = { degree, cost: Number.POSITIVE_INFINITY, before: null };
+    for (const before of ways) {
+      const cost = before.cost + between(before.degree, degree, moves);
+      if (cost < best.cost) best = { degree, cost, before };
     }
-    if (cost < least) [best, least] = [smooth, cost];
+    return best;
+  };
+
+  /** The cheapest way through the whole line, moved by `shift`. */
+  const wayAt = (shift: number, cost: number): Way[] => {
+    let ways: Way[] = [{ degree: last, cost, before: null }];
+    for (const [n, { at, long, degree }] of line.entries()) {
+      const wanted = degree + shift;
+      const fits = stressOf(metre, at) >= 2 || long >= 4 ? rests : isKept;
+      const moves =
+        wanted - (n === 0 ? last : (line[n - 1]?.degree ?? 0) + shift);
+      const before = ways;
+      ways = SHIFTS.map((bend) => wanted + bend)
+        .filter((to) => fits(to))
+        .map((to) => {
+          const way = goneOn(before, to, moves);
+          const bent = 0.4 * Math.abs(to - wanted);
+          const out = 2 * Math.max(0, Math.abs(to - about) - 5);
+          return { ...way, cost: way.cost + bent + out };
+        });
+    }
+    return ways;
+  };
+
+  const mean = line.reduce((sum, { degree }) => sum + degree, 0) / line.length;
+  const middle = Math.round(about - mean);
+  const best = cheapest(
+    SHIFTS.flatMap((off) => wayAt(middle + off, 0.8 * Math.abs(off))),
+  );
+  const degrees: number[] = [];
+  for (let way = best; way?.before; way = way.before) {
+    degrees.unshift(way.degree);
   }
-  return best;
+  return line.map((tone, n) => ({
+    ...tone,
+    degree: degrees[n] ?? tone.degree,
+  }));
 }
 
+type RestingParams = { to: number; last: number };
+
 /** A bar that comes to rest on `to`, by step, in the rhythm `says` begins with, and breathes. */
-function resting(says: Line, to: number, last: number, metre: Metre): Tone[] {
+function resting(
+  says: Line,
+  { to, last }: RestingParams,
+  { mode }: Scale,
+  metre: Metre,
+): Tone[] {
   const steps = stepsOf(metre);
   const beat = metre.beats[0] ?? steps;
   const runs = says.filter(({ at }) => at < beat).slice(0, 3);
@@ -81,10 +118,12 @@ function resting(says: Line, to: number, last: number, metre: Metre): Tone[] {
   // A breath: the last beat is left to whoever goes on.
   const held = steps - beat - (metre.beats.at(-1) ?? 0);
   const way = last >= to ? 1 : -1;
-  return inRow([...lengths, Math.max(4, held)]).map((span, n, all) => ({
-    ...span,
-    degree: to + way * (all.length - 1 - n),
-  }));
+  const spans = inRow([...lengths, Math.max(4, held)]);
+  const down = [to];
+  for (let at = to + way; down.length < spans.length; at += way) {
+    if (!mode.skips.includes(roundTo(at, 7))) down.unshift(at);
+  }
+  return spans.map((span, n) => ({ ...span, degree: down[n] ?? to }));
 }
 
 type MelodyOfParams = { scale: Scale; metre: Metre; chords: readonly number[] };
@@ -113,7 +152,7 @@ export function melodyOf(
                 isTone(degree, root) &&
                 !scale.mode.skips.includes(roundTo(degree, 7)),
             );
-      bar = resting(motif.says, to, last, metre);
+      bar = resting(motif.says, { to, last }, scale, metre);
     } else {
       const second = turn === 'slowed' && plan[n - 1]?.[0] === 'slowed';
       const lined = turnedBy(motif, turn, metre, second);
