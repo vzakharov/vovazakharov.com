@@ -1,2 +1,2 @@
-export { type Beings, beingsOf } from './model/beings';
+export { type Beings, beingsOf, type WithSettle } from './model/beings';
 export type { Lit } from './model/chase';

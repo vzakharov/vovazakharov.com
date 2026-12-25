@@ -11,7 +11,6 @@ import {
   type Entry,
   FILMING,
   type Location,
-  MATCH_BURNS_FOR,
   MOVEMENT,
   type Movement,
   type News,
@@ -30,12 +29,21 @@ import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
+<<<<<<< HEAD
 import { keptIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
 import type { Floor, Rules } from './floor';
+=======
+import { chronicleIn } from './chronicle';
+import { type Commits, commitsIn } from './commits';
+import { type Figures, figuresIn } from './figures';
+import type { Floor, Rules } from './floor';
+import { forgets } from './forgetting';
+>>>>>>> origin/claude/cube-player-traces-8EhGS
 import { gifted } from './gift';
 import type { Order } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
+import { reachIn } from './reaching';
 
 /** What a page says over its socket, pings aside. */
 const SAID = z.union([COMMAND, MOVEMENT, FILMING]);
@@ -64,6 +72,10 @@ export class World {
   readonly #floor: Floor;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
+<<<<<<< HEAD
+=======
+  readonly #figures: Figures;
+>>>>>>> origin/claude/cube-player-traces-8EhGS
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
@@ -71,6 +83,7 @@ export class World {
     this.#commit = commit;
     this.#after = after;
     this.#ledger = ledgerIn(parts.db);
+<<<<<<< HEAD
     const { chronicle, settle } = keptIn(
       { ledger: this.#ledger },
       after,
@@ -106,12 +119,42 @@ export class World {
     this.#floor = {
       ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
       ...chronicle,
+=======
+    this.#figures = figuresIn(this.#rooms, { ledger: this.#ledger });
+    const reach = reachIn(
+      {
+        ...pick(parts, 'db'),
+        after,
+        bodies: this.#rooms,
+        players: this.#players,
+        figures: this.#figures,
+        floor: () => this.#floor,
+      },
+      (account, death) => {
+        this.#kill(account, death);
+      },
+    );
+    this.#beings = parts.beings(reach);
+    this.#floor = {
+      ...pick(parts, 'lyingIn', 'givesFreely'),
+      ...chronicleIn({
+        after,
+        ledger: this.#ledger,
+        tell: (account, news) => {
+          this.#tell(account, news);
+        },
+      }),
+>>>>>>> origin/claude/cube-player-traces-8EhGS
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,
       struck: new Map(),
       owed: new Map(),
       tell: (account, news) => {
+<<<<<<< HEAD
         after(() => {
+=======
+        this.#after(() => {
+>>>>>>> origin/claude/cube-player-traces-8EhGS
           this.#tell(account, news);
         });
       },
@@ -123,6 +166,7 @@ export class World {
         players: this.#players,
       }),
     };
+    for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
@@ -164,6 +208,7 @@ export class World {
     return this.#ledger.all();
   }
 
+<<<<<<< HEAD
   /** What is drawn on the drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
   drawnIn(room: string): Drawing | null {
     return this.#ledger.drawnIn(room);
@@ -171,14 +216,30 @@ export class World {
 
   /** Ends every session opened with a cube key of one of `marks`. */
   retire(marks: readonly string[]): void {
+=======
+  /**
+   * Ends every session opened with a cube key of one of `marks`, and leaves
+   * nothing of the player `account` they are of, null for one nobody can name.
+   */
+  forget(marks: readonly string[], account: string | null): void {
+    const now = this.#parts.clock();
+>>>>>>> origin/claude/cube-player-traces-8EhGS
     this.#commit(() => {
-      for (const mark of marks) this.#ledger.retire(mark, this.#parts.clock());
+      for (const mark of marks) this.#ledger.retire(mark, now);
     });
+    // Before their sockets close, or closing them would leave a figure.
+    if (account !== null) this.#players.delete(account);
     // Told so when it says hello again, its page signs out.
     for (const guest of this.#guests) {
       if (guest.mark !== null && marks.includes(guest.mark))
         this.#dismiss(guest);
     }
+    if (account === null) return;
+    this.#commit(() => {
+      forgets(this.#floor, this.#beings, account, now);
+    });
+    this.#figures.drop(account);
+    this.tick();
   }
 
   /** Closes every socket. */
@@ -210,7 +271,11 @@ export class World {
     });
   }
 
+<<<<<<< HEAD
   /** `Tell`s it, a page yet to be greeted aside: that one hears of it all then. */
+=======
+  /** `Tell`s it, but not to a page yet to be greeted, which hears of it all then. */
+>>>>>>> origin/claude/cube-player-traces-8EhGS
   #tell(account: string | null, news: News): void {
     const guests =
       account === null ? this.#guests : this.#players.get(account)?.guests;
@@ -222,6 +287,7 @@ export class World {
     this.#ledger.die(account, death);
     this.#floor.owed.delete(account);
     this.#after(() => {
+      this.#figures.drop(account);
       const player = this.#players.get(account);
       if (player === undefined) return;
       player.dead = true;
@@ -307,7 +373,7 @@ export class World {
     return death;
   }
 
-  /** Has `guest` be nobody's, its player gone once it was their last. */
+  /** Has `guest` be nobody's, its player gone once it was their last, and a figure of them left there. */
   #part(guest: Guest): void {
     const { account } = guest;
     guest.account = null;
@@ -318,13 +384,15 @@ export class World {
     if (player.guests.size > 0) return;
     this.#players.delete(account);
     const { at, dead } = player;
-    if (at === null) return;
-    this.#commit(() => {
-      this.#ledger.keepPlace(account, at);
-      // Where the dead lie is no news to what still hunts: they rise elsewhere.
-      if (!dead) this.#whereabouts(account, at);
-      this.#beings.parted(account);
-    });
+    if (at !== null) {
+      this.#commit(() => {
+        this.#ledger.keepPlace(account, at);
+        // Where the dead lie is no news to what still hunts: they rise elsewhere.
+        if (!dead) this.#whereabouts(account, at);
+        this.#beings.parted(account);
+      });
+    }
+    this.#figures.stand(account);
     this.tick();
   }
 
@@ -336,6 +404,7 @@ export class World {
     const { account, body, at: before } = guest;
     const player = account === null ? undefined : this.#players.get(account);
     if (player?.dead === true) return;
+    if (account !== null) this.#figures.drop(account);
     body.move(movement);
     const { pose, ashore = false, watch, arrived: begunIn } = movement;
     const at = { pose, ashore };

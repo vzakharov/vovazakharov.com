@@ -50,6 +50,7 @@ const RECEIPT = z.object({
 
 export type Receipt = z.infer<typeof RECEIPT>;
 
+<<<<<<< HEAD
 /** What a purchase made of a room, which an entry written before receipts were does not say. */
 const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
 
@@ -63,16 +64,31 @@ const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
 
 export type CarriedPen = z.infer<typeof CARRIED_PEN>;
 
+=======
+/**
+ * What a purchase made of a room. An entry written before receipts were has
+ * none, nor has a mannequin whose lighter deleted their data while it was out.
+ */
+const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
+
+>>>>>>> origin/claude/cube-player-traces-8EhGS
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
+<<<<<<< HEAD
  * lingering act of that `beat`; the last `sheet` picked up in a room, and the
  * beat it lay there in; a room's `pen`, once taken; the `drawing` pinned in a
  * restroom, and how many of the cubles paid for it are only `reserved`, until it
  * comes alive; a `player`'s balance, their matchboxes, in the order they found
  * or refilled them, their pens, in the order they found them, and the sheet they
  * hold.
+=======
+ * lingering act of that `beat`; a `player`'s balance and their matchboxes, in
+ * the order they found or refilled them; or a thing `undone`, as it was before
+ * anybody changed it, `thing` being what `thingOf` answers for the entry it
+ * replaces.
+>>>>>>> origin/claude/cube-player-traces-8EhGS
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
@@ -111,6 +127,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     pens: z.array(CARRIED_PEN).optional(),
     sheet: SHEET.optional(),
   }),
+  WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
@@ -128,8 +145,44 @@ export const ENTRIES = z.array(ENTRY);
 export type Ledger = ReadonlyMap<string, Entry>;
 
 /** The one thing `entry` is about: two entries with one answer replace each other. */
-export const thingOf = (entry: Writing): string =>
-  `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+export function thingOf(entry: Writing): string {
+  if (entry.about === 'undone') return entry.thing;
+  return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+}
+
+/** What `thingOf` answers for a player's pocket begins so. */
+export const POCKET_PREFIX = 'player/';
+
+/** The player whose pocket `entry` is about, whom alone the server tells of it; null for what everybody is told. */
+export function pocketOwnerOf(entry: Writing): string | null {
+  const thing = thingOf(entry);
+  return thing.startsWith(POCKET_PREFIX)
+    ? thing.slice(POCKET_PREFIX.length)
+    : null;
+}
+
+/** The player who made a thing what `entry` says it is; null where it does not say. */
+export function doerOf(entry: Writing): string | null {
+  switch (entry.about) {
+    case 'player': {
+      return entry.player;
+    }
+    // Named even where there is no receipt.
+    case 'room': {
+      return entry.owner;
+    }
+    case 'find':
+    case 'mannequin': {
+      return entry.receipt?.by ?? null;
+    }
+    case 'undone': {
+      return null;
+    }
+    default: {
+      return entry satisfies never;
+    }
+  }
+}
 
 /**
  * `ledger` with `entries` laid over it: of two about one thing the later

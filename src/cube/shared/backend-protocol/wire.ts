@@ -23,7 +23,13 @@ export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
  * What proves a Google account: the Drive token Google hands back on sign-in,
  * which the Worker asks Google whose it is.
  */
-export const SIGNED = z.object({ token: z.string().min(1) });
+const SIGNED = z.object({ token: z.string().min(1) });
+
+/**
+ * `POST /forget`: the Google account, and the session of the player whose data
+ * is deleted, where the page has one.
+ */
+export const FORGET_REQUEST = SIGNED.extend({ session: z.string().optional() });
 
 /** `POST /session`: the Google account, and the cube key its Drive holds. */
 export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
@@ -35,8 +41,9 @@ export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
 export const SESSION = z.object({ publicId: BYTES_32, session: z.string() });
 
 /**
- * Why a cube key is turned away: the account holds another, this one was
- * retired by "Delete my data", or the account is banned.
+ * Why a cube key, or a session opened with it, is turned away: the account
+ * holds another, this one was retired by "Delete my data", or the account is
+ * banned.
  */
 export const REFUSALS = ['other', 'retired', 'banned'] as const;
 

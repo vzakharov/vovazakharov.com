@@ -10,4 +10,4 @@ export {
   sampled,
   sensed,
 } from './course';
-export { type Beings, beingsOf, type Lit } from './hunt';
+export { type Beings, beingsOf, type Lit, type WithSettle } from './hunt';

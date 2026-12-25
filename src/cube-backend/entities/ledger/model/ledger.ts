@@ -6,12 +6,20 @@ import { z } from 'zod';
 import {
   DEATH,
   type Death,
+<<<<<<< HEAD
   type Drawing,
+=======
+  doerOf,
+>>>>>>> origin/claude/cube-player-traces-8EhGS
   ENTRY,
   type Entry,
   type Gift,
   LOCATION,
+<<<<<<< HEAD
   STROKES,
+=======
+  POCKET_PREFIX,
+>>>>>>> origin/claude/cube-player-traces-8EhGS
   thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
@@ -116,6 +124,16 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),
 
+    /** The entries that stand by `account`'s doing, as `doerOf` has it, oldest first. */
+    doneBy: (account: string): Entry[] =>
+      entries().filter((each) => doerOf(each) === account),
+
+    /** Drops all that is kept of `account` beside the ledger's entries. */
+    drop: (account: string): void => {
+      for (const table of [gift, taxed, place, waiting])
+        db.delete(table).where(eq(table.account, account)).run();
+    },
+
     /**
      * The entries `account`, null for nobody, is told of having those up to
      * `seq`, oldest first: everyone's written since, and always their own.
@@ -123,7 +141,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     toldTo: (account: string | null, seq: number): Entry[] =>
       entries(
         or(
-          and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
+          and(gt(entry.seq, seq), notLike(entry.thing, `${POCKET_PREFIX}%`)),
           account === null
             ? undefined
             : eq(entry.thing, thingOf(emptyPocket(account))),
@@ -204,6 +222,14 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .get();
       return row === undefined ? null : PLACE.parse(row);
     },
+
+    /** Everybody who ever was anywhere. */
+    placed: (): string[] =>
+      db
+        .select()
+        .from(place)
+        .all()
+        .map(({ account }) => account),
 
     keepPlace: (account: string, at: Place): void => {
       db.insert(place)

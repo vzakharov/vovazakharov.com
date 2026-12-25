@@ -302,10 +302,11 @@ export function arrived(life: Life, knowing: Knowing): Life {
       return chosen({ ...life, behind }, knowing, out, now);
     }
     case 'douse': {
+      const then = life.by === null ? 'home' : 'hunt';
       return {
         ...life,
         being: { state: 'doused', since: now },
-        plan: { course: standing(at, now, DOUSING), next: { do: 'hunt' } },
+        plan: { course: standing(at, now, DOUSING), next: { do: then } },
       };
     }
     case 'hunt': {

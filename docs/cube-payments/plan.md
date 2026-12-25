@@ -28,11 +28,13 @@ and the elephant below implements it.
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts.
-- **"Delete my data"** retires the current hash and deletes the Drive file. The
-  public ID becomes unlinkable to anyone, and what it owns stays under it,
-  anonymous. The record outlives the deletion — the ban and the guard against
-  alts are a legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the
-  privacy policy says so.
+- **"Delete my data"** retires the current hash, has the world undo all that the
+  public ID did there, and deletes the Drive file. The ID stays in the ledger
+  with nothing under it, and in its earlier copies, unlinkable to anyone. The
+  record outlives the deletion — the ban and the guard against alts are a
+  legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the privacy policy
+  says so. The page's session is what names the ID to the world, so a P deleted
+  by hand in Drive leaves an ID nobody can name, and what it owns stays under it.
 - Pseudonymous while P exists, anonymous once it is deleted.
 
 ### Where data lives
@@ -41,8 +43,9 @@ and the elephant below implements it.
   visited, settings, the walked map).
 - **A Durable Object per world** — balances and rooms under public IDs,
   purchases atomic; the R table.
-- **The public `ledger` branch** — a nightly snapshot of balances and rooms by
-  public ID, history kept. The nightly site build bakes the rooms into the page;
+- **The public `ledger` branch** — a nightly snapshot of balances, rooms, finds
+  and mannequins by public ID, with who paid for each change of the world, how
+  much and when, so that any can be undone; history kept. The nightly site build bakes the rooms into the page;
   the open connection to the world's Durable Object carries what changed since.
   `GET /ledger` answers anyone with it as it stands. That everything in it is
   public is a feature, on the operator's word: whoever sees a player pay can
@@ -88,9 +91,11 @@ alts with no quota to tune).
     it, which the object runs on waking. Nothing bans yet: the chargeback is the
     first caller.
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
-    `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ token }`
-    → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),
-    good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
+    `{ publicId, session }` or 403 `{ reason }`; `POST /forget`
+    `{ token, session? }` → 204, or 403 where the session is of another Google
+    account. The session is `{ publicId, mark, exp }` sealed with
+    HMAC(S, "session"), good for 30 days, `mark` telling which P it was opened
+    with; the world reads it at every hello, and `/forget` with it. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
   and `base64url`, read by both sides.
@@ -99,7 +104,7 @@ alts with no quota to tune).
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player` with the
   session, which lasts 30 days past the last visit. The account dialog walks the
-  steps, offers "Delete my data" (Drive file, then `/forget`), and on
+  steps, offers "Delete my data" (`/forget`, then the Drive file), and on
   `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with `CUBE_SECRET` through
@@ -171,19 +176,6 @@ built. What is left, each a PR of its own:
   world's seed alone (`src/cube/features/atlas/chart/api/store.ts`), so whoever
   signs in there next sees the last one's, and the same player elsewhere sees
   none. Filed by player first, then kept in `cube.json`'s folder beside the key.
-- **Figures of those who are away** — on the operator's word: "let's keep
-  figures of signed out players at the spot where they signed out". The server
-  already knows where each stands and hunts them there; what a passer-by may
-  learn of who it is, and whether a page merely shut counts, is still to settle.
-- **A deleted player leaves nothing behind** — on the operator's word: their
-  revenants stop hunting whoever is gone, and the finds they took, the rooms
-  they bought and the mannequins they lit are as they were before them. Until
-  then all of it stays under the old public ID for good, so rooms bought before
-  a deletion are lost to everyone. `/forget` brings only Google's token, which
-  does not say which public ID to clear, so the page sends its session too; a
-  key deleted by hand in Drive leaves an ID the server cannot name. The privacy
-  policy and the account window (`eraseWhy`) promise today's way, and change
-  with it.
 
 ### Resuming
 
