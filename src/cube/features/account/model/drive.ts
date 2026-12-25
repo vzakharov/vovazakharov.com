@@ -1,14 +1,18 @@
 import { z } from 'zod';
 
+import { IS_LIVE } from '@/cube/shared/backend-protocol';
+
+import { revoke } from './grant';
+
 /** Drive's name for the app's hidden folder, as a space and as a parent. */
 const APP_FOLDER = 'appDataFolder';
 const FILES = 'https://www.googleapis.com/drive/v3/files';
 const UPLOADS = 'https://www.googleapis.com/upload/drive/v3/files';
 
-/** The files the cube keeps in its folder: the player's cube key, and what they keep. */
+/** The files a world keeps in the folder: the player's cube key there, and what they keep. */
 const FILE_NAMES = ['cube.json', 'kept.json'] as const;
 
-export type FileName = (typeof FILE_NAMES)[number];
+type FileName = (typeof FILE_NAMES)[number];
 
 const LISTED = z.object({
   files: z.array(z.object({ id: z.string(), name: z.string() })),
@@ -38,63 +42,83 @@ async function listed(token: string): Promise<z.infer<typeof LISTED>['files']> {
   return LISTED.parse(await answer.json()).files;
 }
 
-async function fileId(token: string, name: FileName): Promise<string | null> {
-  const files = await listed(token);
-  return files.find((file) => file.name === name)?.id ?? null;
-}
-
-/** The JSON the player's app folder keeps as `name`, or null where it keeps none. */
-export async function readFile(
-  token: string,
-  name: FileName,
-): Promise<unknown> {
-  const id = await fileId(token, name);
-  if (id === null) return null;
-  const file = await drive(token, `${FILES}/${id}?alt=media`);
-  return file.json();
-}
-
 const jsonBlob = (value: unknown): Blob =>
   new Blob([JSON.stringify(value)], { type: 'application/json' });
 
-/** Keeps `value` as `name` in the player's app folder, over any kept before. */
-export async function writeFile(
-  token: string,
-  name: FileName,
-  value: unknown,
-): Promise<void> {
-  const content = jsonBlob(value);
-  const id = await fileId(token, name);
-  if (id !== null) {
-    await drive(token, `${UPLOADS}/${id}?uploadType=media`, {
-      method: 'PATCH',
-      body: content,
-    });
-    return;
-  }
-  const body = new FormData();
-  body.append('metadata', jsonBlob({ name, parents: [APP_FOLDER] }));
-  body.append('file', content);
-  await drive(token, `${UPLOADS}?uploadType=multipart`, {
-    method: 'POST',
-    body,
-  });
+/** What one world keeps in a player's app folder, which every world shares. */
+type WorldFolder = {
+  /** The JSON kept as `name`, or null where none is. */
+  read: (token: string, name: FileName) => Promise<unknown>;
+  /** Keeps `value` as `name`, over any kept before. */
+  write: (token: string, name: FileName, value: unknown) => Promise<void>;
+  /**
+   * Deletes this world's files and no other's, the key first: a page signed in
+   * elsewhere writes nothing where there is no key. The live world then ends
+   * the cube's access at Google, which is one for all worlds, so that any
+   * other's doing it would cut live players off.
+   */
+  erase: (token: string) => Promise<void>;
+};
+
+/** The folder as the live world has it, or as every other one does, under names of its own. */
+export function folderOf(isLive: boolean): WorldFolder {
+  const named = (name: FileName): string => (isLive ? name : `preview-${name}`);
+
+  const idOf = async (
+    token: string,
+    name: FileName,
+  ): Promise<string | null> => {
+    const files = await listed(token);
+    return files.find((file) => file.name === named(name))?.id ?? null;
+  };
+
+  return {
+    read: async (token, name) => {
+      const id = await idOf(token, name);
+      if (id === null) return null;
+      const file = await drive(token, `${FILES}/${id}?alt=media`);
+      const kept: unknown = await file.json();
+      return kept;
+    },
+    write: async (token, name, value) => {
+      const content = jsonBlob(value);
+      const id = await idOf(token, name);
+      if (id !== null) {
+        await drive(token, `${UPLOADS}/${id}?uploadType=media`, {
+          method: 'PATCH',
+          body: content,
+        });
+        return;
+      }
+      const body = new FormData();
+      body.append(
+        'metadata',
+        jsonBlob({ name: named(name), parents: [APP_FOLDER] }),
+      );
+      body.append('file', content);
+      await drive(token, `${UPLOADS}?uploadType=multipart`, {
+        method: 'POST',
+        body,
+      });
+    },
+    erase: async (token) => {
+      const files = await listed(token);
+      const drop = async (dropped: FileName): Promise<void> => {
+        await Promise.all(
+          files
+            .filter(({ name }) => name === named(dropped))
+            .map(async ({ id }) =>
+              drive(token, `${FILES}/${id}`, { method: 'DELETE' }),
+            ),
+        );
+      };
+      const [key, kept] = FILE_NAMES;
+      await drop(key);
+      await drop(kept);
+      if (isLive) await revoke(token);
+    },
+  };
 }
 
-/**
- * Deletes everything in the player's app folder, whatever put it there, the
- * key first: a page signed in elsewhere writes nothing where there is no key.
- */
-export async function emptyFolder(token: string): Promise<void> {
-  const files = await listed(token);
-  const drop = async (dropped: typeof files): Promise<void> => {
-    await Promise.all(
-      dropped.map(async ({ id }) =>
-        drive(token, `${FILES}/${id}`, { method: 'DELETE' }),
-      ),
-    );
-  };
-  const [key] = FILE_NAMES;
-  await drop(files.filter(({ name }) => name === key));
-  await drop(files.filter(({ name }) => name !== key));
-}
+/** The folder of the world this page is built for. */
+export const folder = folderOf(IS_LIVE);

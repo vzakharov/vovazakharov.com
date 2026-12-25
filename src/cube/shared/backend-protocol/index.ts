@@ -71,3 +71,9 @@ export {
 /** The cube's Worker: the deploy's, or wrangler dev on this machine. */
 export const CUBE_BACKEND =
   process.env.NEXT_PUBLIC_CUBE_BACKEND ?? 'http://localhost:8787';
+
+/** The Worker holding the world players keep; `deploy.yml` fails a live build made for any other. */
+const LIVE_BACKEND = 'https://cube-backend.vzakharov-c7b.workers.dev';
+
+/** Whether this page is built for the live world, rather than a preview's or this machine's. */
+export const IS_LIVE = CUBE_BACKEND === LIVE_BACKEND;

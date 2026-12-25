@@ -5,10 +5,10 @@ import { keeping } from '@/cube/shared/keeping';
 
 import { forgotten, opened } from './backend';
 import { keepKey, keptKey } from './cube-key';
-import { emptyFolder } from './drive';
+import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
-import { type Grant, grantFor, revoke } from './grant';
+import { type Grant, grantFor } from './grant';
 import type { Identity } from './identity';
 import {
   dropWallets,
@@ -254,8 +254,7 @@ async function erase(
     return;
   }
   await copy.shut();
-  await emptyFolder(token);
-  await revoke(token);
+  await folder.erase(token);
   // Made nobody's first, so that the page files nothing more under the player.
   await keeping.belongTo(null);
   const kept = player === null ? null : await keeping.all(player.id);

@@ -244,6 +244,11 @@ jobs:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_URL }}
         run: |
           : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the address of the cube Worker}"
+          # A build for any other address leaves players' files in Drive alone, live ones included.
+          grep -qF "'$NEXT_PUBLIC_CUBE_BACKEND'" src/cube/shared/backend-protocol/index.ts || {
+            echo "::error::CUBE_BACKEND_URL is $NEXT_PUBLIC_CUBE_BACKEND, which is not LIVE_BACKEND in src/cube/shared/backend-protocol/index.ts: players would find neither their key nor their map"
+            exit 1
+          }
           pnpm build vova
 
       - name: Render page PDFs

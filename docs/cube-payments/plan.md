@@ -29,7 +29,7 @@ and the elephant below implements it.
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts.
 - **"Delete my data"** retires the current hash, has the world undo all that the
-  public ID did there, empties the Drive folder, and has Google end the cube's access to it. The ID stays in the ledger
+  public ID did there, deletes that world's files in Drive, and on the live site has Google end the cube's access to it. The ID stays in the ledger
   with nothing under it, and in its earlier copies, unlinkable to anyone. The
   record outlives the deletion — the ban and the guard against alts are a
   legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the privacy policy
@@ -41,7 +41,9 @@ and the elephant below implements it.
 
 - **Drive app folder** — P in `cube.json`, and in `kept.json` what may be edited
   without harm: the walked map and the settings, each device merging its own in
-  (`cube/shared/keeping`, `features/account/model/drive-copy.ts`).
+  (`cube/shared/keeping`, `features/account/model/drive-copy.ts`). A page built
+  for any Worker but the live one names its files `preview-…`, since the folder
+  is one for all (`IS_LIVE` in `cube/shared/backend-protocol`).
 - **A Durable Object per world** — balances and rooms under public IDs,
   purchases atomic; the R table.
 - **The public `ledger` branch** — a nightly snapshot of balances and rooms by
@@ -104,7 +106,7 @@ alts with no quota to tune).
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player` with the
   session, which lasts 30 days past the last visit. The account dialog walks the
-  steps, offers "Delete my data" (`/forget`, then the Drive folder, Google's access and the browser's copy), and on
+  steps, offers "Delete my data" (`/forget`, then the files in Drive, Google's access and the browser's copy), and on
   `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with its secrets through

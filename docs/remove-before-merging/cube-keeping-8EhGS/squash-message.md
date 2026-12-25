@@ -12,8 +12,13 @@ A signed-in player's things are also kept in their own Drive folder, as
 kept.json beside the key, written half a minute after a change and as
 the page is hidden, each write merging what another device wrote first.
 Signing out clears the browser once Drive has the copy, and leaves it
-filed under the player where Drive failed. Deleting empties the whole
-folder, ends the cube's access at Google and clears the browser.
+filed under the player where Drive failed. Deleting removes both files,
+ends the cube's access at Google and clears the browser.
+
+Google gives an app one folder and one grant, so a page built for any
+Worker but the live one names its files preview-*, deletes no others and
+leaves the grant alone. The live deploy fails if CUBE_BACKEND_URL is not
+the address the code calls live, since players would lose their keys.
 
 Writing to Drive days after a sign-in takes a refresh token, so Google's
 window now answers with a code, and the Worker's POST /google trades it,

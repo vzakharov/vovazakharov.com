@@ -12,7 +12,7 @@ import {
 } from '@/cube/shared/keeping';
 
 import { keptKey } from './cube-key';
-import { readFile, writeFile } from './drive';
+import { folder } from './drive';
 import { grantFor, type Pass, WithdrawnError } from './grant';
 
 const FILE = 'kept.json';
@@ -84,14 +84,14 @@ export function driveCopy(
     const token = await tokenFor(to);
     // Emptied by "Delete my data" on another device, it is to stay empty.
     if ((await keptKey(token)) === null) throw new WithdrawnError();
-    const packed = HELD.parse(await readFile(token, FILE));
+    const packed = HELD.parse(await folder.read(token, FILE));
     const theirs = KEPT_COPY.parse(
       packed === null ? {} : await unpack(packed.kept),
     );
     await keeping.merge(to.player, theirs);
     const ours = await keeping.all(to.player);
     if (ours !== null && !isEmpty(newTo(theirs, ours)))
-      await writeFile(token, FILE, { kept: await pack(ours) });
+      await folder.write(token, FILE, { kept: await pack(ours) });
     return ours;
   };
 
