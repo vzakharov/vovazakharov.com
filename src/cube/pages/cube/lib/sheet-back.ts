@@ -14,22 +14,23 @@ import { drawSheet, type Papering } from './sheet-paper';
 
 /**
  * What is written on the back of every sheet, a rhyme of two lines, each going
- * on in a second row.
+ * on in a second row. It tells a tale, and leaves what to do with a sheet for
+ * whoever reads it to see.
  */
 const WRITTEN = [
-  { text: 'Hang what you draw', from: 0 },
-  { text: 'where one sits all alone:', from: 1.6 },
-  { text: 'by morning it may', from: 0 },
-  { text: 'have a life of its own.', from: 1.6 },
+  { text: 'A king once hung his portrait', from: 0 },
+  { text: 'where a king must go alone.', from: 1.6 },
+  { text: 'By morning there were two of him,', from: 0 },
+  { text: 'and still a single throne.', from: 1.6 },
 ] as const;
 
 /** A capital, and from one row to the next in capitals: small, for whoever looks. */
-const CAP = 25;
-const ROW_EVERY = 1.9;
+const CAP = 21;
+const ROW_EVERY = 2;
 /** Where the first row begins, in the units a sheet is drawn on by, and how it slopes. */
-const AT = { left: 96, top: 640, tilt: -0.045 };
+const AT = { left: 84, top: 430, tilt: -0.045 };
 const NIB = 2.2;
-const PENCIL = 'rgb(92 88 84 / 62%)';
+const PENCIL = 'rgb(78 74 72 / 80%)';
 /** Whose hand it is in, one for every sheet there is. */
 const HAND = 7;
 
