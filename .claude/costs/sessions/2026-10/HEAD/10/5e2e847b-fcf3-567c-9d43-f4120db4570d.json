@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 6014,
-    "cacheWrite5mTokens": 18589835,
-    "cacheWrite1hTokens": 7741325,
-    "cacheReadTokens": 695969170,
-    "outputTokens": 5184709,
-    "thinkingTokens": 1822535,
-    "responses": 2982,
-    "costUsd": 397.2355964000004
+    "inputTokens": 6259,
+    "cacheWrite5mTokens": 19066677,
+    "cacheWrite1hTokens": 9050366,
+    "cacheReadTokens": 725801811,
+    "outputTokens": 5379528,
+    "thinkingTokens": 1876047,
+    "responses": 3113,
+    "costUsd": 419.95602260000095
   },
   "estimate": {
     "at": "2026-12-25T16:47:50.642Z",
@@ -75,8 +75,8 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/cube-arcade-5e0u2h",
-  "cwd": "/home/user/vovazakharov.com",
+  "branch": "HEAD",
+  "cwd": "/home/user/vovazakharov.com/.claude/worktrees/merge-main",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
     331
@@ -84,39 +84,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T21:33:44.926Z",
+  "lastResponseAt": "2026-12-25T22:49:41.712Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 416.4527225999992,
   "ownTurns": {
-    "inputTokens": 2202,
+    "inputTokens": 2393,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 7741325,
-    "cacheReadTokens": 288664672,
-    "outputTokens": 1729038,
-    "thinkingTokens": 548585,
-    "responses": 1167,
-    "costUsd": 154.25310240000005
+    "cacheWrite1hTokens": 9050366,
+    "cacheReadTokens": 313679228,
+    "outputTokens": 1889271,
+    "thinkingTokens": 588765,
+    "responses": 1271,
+    "costUsd": 172.9337656000001
   },
   "subagents": {
-    "inputTokens": 3812,
-    "cacheWrite5mTokens": 18589835,
+    "inputTokens": 3866,
+    "cacheWrite5mTokens": 19066677,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 407304498,
-    "outputTokens": 3455671,
-    "thinkingTokens": 1273950,
-    "responses": 1815,
-    "costUsd": 242.98249399999935
+    "cacheReadTokens": 412122583,
+    "outputTokens": 3490257,
+    "thinkingTokens": 1287282,
+    "responses": 1842,
+    "costUsd": 247.02225699999929
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5986,
-      "cacheWrite5mTokens": 18445394,
-      "cacheWrite1hTokens": 7741325,
-      "cacheReadTokens": 694974369,
-      "outputTokens": 5175148,
-      "thinkingTokens": 1821255,
-      "responses": 2971,
-      "costUsd": 396.67934780000036
+      "inputTokens": 6231,
+      "cacheWrite5mTokens": 18922236,
+      "cacheWrite1hTokens": 9050366,
+      "cacheReadTokens": 724807010,
+      "outputTokens": 5369967,
+      "thinkingTokens": 1874767,
+      "responses": 3102,
+      "costUsd": 419.3997740000009
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -953,30 +953,189 @@
           "Bash": 3
         },
         "estimatedTokens": 1142,
-        "estimatedUsd": 0.016211000000000003
+        "estimatedUsd": 0.017353
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:07:52.396Z",
+      "trigger": "auto",
+      "compactedFrom": 357893,
+      "summaryChars": 32518,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/arcade/features/sound/chip/speech/model/speech.ts",
+        "endedAt": "2026-12-25T22:12:18.656Z",
+        "contextTokens": 298137,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 228480,
+          "cacheReadTokens": 2515838,
+          "outputTokens": 31685,
+          "thinkingTokens": 16231,
+          "responses": 11,
+          "costUsd": 2.9647876
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:18:10.907Z",
+      "trigger": "auto",
+      "compactedFrom": 350716,
+      "summaryChars": 34907,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube-backend/scripts/lib/rehearsal-page.ts",
+        "endedAt": "2026-12-25T22:25:59.941Z",
+        "contextTokens": 141044,
+        "spend": {
+          "inputTokens": 80,
+          "cacheWrite5mTokens": 415163,
+          "cacheWrite1hTokens": 178491,
+          "cacheReadTokens": 8163639,
+          "outputTokens": 42111,
+          "thinkingTokens": 14867,
+          "responses": 41,
+          "costUsd": 5.9790108
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 120,
+        "estimatedUsd": 0.001368
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:28:26.691Z",
+      "trigger": "auto",
+      "compactedFrom": 359520,
+      "summaryChars": 35071,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/merge-main/src/cube/shared/backend-protocol/ledger.ts",
+        "endedAt": "2026-12-25T22:28:31.707Z",
+        "contextTokens": 184412,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 3179,
+        "estimatedUsd": 0.029119399999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:32:45.768Z",
+      "trigger": "auto",
+      "compactedFrom": 346312,
+      "summaryChars": 35666,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/merge-main/src/cube/pages/cube/ui/cube-canvas.tsx",
+        "endedAt": "2026-12-25T22:32:49.405Z",
+        "contextTokens": 171683,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "estimatedTokens": 3299,
+        "estimatedUsd": 0.033464999999999995
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:45:10.434Z",
+      "trigger": "auto",
+      "compactedFrom": 350927,
+      "summaryChars": 34920,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/merge-main/src/cube-board/app/config/cube/accounts.yaml",
+        "endedAt": "2026-12-25T22:45:12.615Z",
+        "contextTokens": 159468,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 2238,
-    "review": 0,
+    "chat": 2289,
+    "review": 87,
     "threads": 0
   },
-  "reviewPosts": {},
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhAJTnw": 20,
+    "PRRC_kwDOQXZBKM8AAAABLW_9kw": 4,
+    "PRRC_kwDOQXZBKM8AAAABLXANog": 14,
+    "PRRC_kwDOQXZBKM8AAAABLXAtyQ": 11,
+    "PRRC_kwDOQXZBKM8AAAABLXA2Pg": 10,
+    "PRRC_kwDOQXZBKM8AAAABLXCT0w": 20,
+    "PRRC_kwDOQXZBKM8AAAABLXCyUQ": 8
+  },
   "threadPosts": {},
   "branchLines": {
-    ".md": 59,
-    ".yml": 1,
-    ".jsonc": 22,
-    ".ts": 56064,
-    ".json": 713,
-    ".tsx": 1597,
+    ".ts": 56019,
+    ".md": 993,
+    ".gitattributes": 6,
+    ".json": 714,
+    ".tsx": 1606,
     ".scss": 2002,
     ".sql": 3,
     ".js": 2,
-    ".yaml": 176,
+    ".yaml": 154,
     ".wgsl": 144
   }
 }
