@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { type Drawing,STROKES } from '@/cube/shared/backend-protocol';
+import { type Drawing, STROKES } from '@/cube/shared/backend-protocol';
 
 /** A drawing not pinned yet, with the sheet it is on. */
 const JOTTED = z.object({ sheet: z.string(), drawing: STROKES });
