@@ -13,8 +13,9 @@ struct Uniforms {
   /// What the outside's lens is set to: its exposure, how far the eyelids
   /// are open, 0 shut to 1, and how far indoors the eye is, 0 to 1.
   lens: vec4f,
-  /// How far the drowsy eye darkens the frame's corners, 0 not at all.
-  drowsy: vec4f,
+  /// The state the eye is in: how far a drowsy one darkens the frame's
+  /// corners, 0 not at all, and how absorbed it is, as a `Lens` has it.
+  state: vec4f,
   /// A burning body's fire: where it is in the eye's frame, and in `w` how
   /// strong, 0 where nothing burns.
   fire: vec4f,
@@ -29,7 +30,7 @@ struct Uniforms {
 /// says: what hides the blur a turn brings in at the frame's edge.
 fn vignetted(colour: vec3f, uv: vec2f) -> vec3f {
   let out = length(uv - 0.5) * 1.25;
-  return colour * (1.0 - uniforms.drowsy.x * smoothstep(0.35, 1.0, out));
+  return colour * (1.0 - uniforms.state.x * smoothstep(0.35, 1.0, out));
 }
 
 fn lensOf(at: vec4f) -> Lens {
@@ -39,5 +40,6 @@ fn lensOf(at: vec4f) -> Lens {
   l.uv = at.xy / l.size;
   l.time = uniforms.clock.x;
   l.hour = u32(uniforms.clock.y);
+  l.absorbed = uniforms.state.y;
   return l;
 }

@@ -151,6 +151,7 @@ export async function openRoomPictures(
       eye,
       stage,
       handLight: null,
+      absorbed: 0,
       through: null,
       fire: litFrom(pose, fires),
       clear: airAt(pose.n),
