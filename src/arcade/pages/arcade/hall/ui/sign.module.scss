@@ -93,9 +93,18 @@
   }
 }
 
-@include shapes.sideways {
+// On a phone there is no room for the middle and a corner both.
+@mixin aside {
   .sign {
     left: 12px;
     transform: none;
   }
+}
+
+@include shapes.upright {
+  @include aside;
+}
+
+@include shapes.sideways {
+  @include aside;
 }

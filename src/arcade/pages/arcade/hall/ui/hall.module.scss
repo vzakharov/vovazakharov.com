@@ -102,6 +102,14 @@ $wall-back: 80;
   button {
     @include plates.plate;
   }
+
+  @include shapes.upright {
+    right: 8px;
+
+    button {
+      padding: 0 8px;
+    }
+  }
 }
 
 .ground {
