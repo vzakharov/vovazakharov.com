@@ -7,6 +7,7 @@ import type {
   Words,
 } from '@/arcade/entities/game';
 
+import { type Machine } from '../../machine';
 import type { Thing } from '../../sprites';
 import {
   type Floor,
@@ -15,7 +16,6 @@ import {
   type Wall,
   WALLS,
 } from '../../tiles';
-import type { Machine } from '../model/machine';
 import { bearingOf } from './bearing';
 
 /** How one kind of a design is shown on its machine. */

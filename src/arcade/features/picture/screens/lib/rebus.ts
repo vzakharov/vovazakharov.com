@@ -1,7 +1,7 @@
 import type { Control, KindId, Shown } from '@/arcade/entities/game';
 
 import { type Box, type Canvas, lay, type Span, type Spot } from '../../canvas';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { drawSign } from '../../signs';
 
 type Way = readonly [number, number];

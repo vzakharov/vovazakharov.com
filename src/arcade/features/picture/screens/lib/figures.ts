@@ -6,6 +6,7 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
+import { type Playing, type Shown } from '../../staging';
 import {
   type Box,
   type Canvas,
@@ -15,9 +16,8 @@ import {
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { drawSign } from '../../signs';
-import type { Playing, Shown } from '../../views';
 
 /** How a machine shows how much there is of something. */
 const GAUGES = ['solid', 'cells', 'line', 'notches'] as const;

@@ -1,6 +1,8 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design } from '@/arcade/entities/game';
 
+import { type Machine } from '../../machine';
+import { castOf, type Member } from '../../cast';
 import {
   type GunName,
   GUNS,
@@ -20,8 +22,6 @@ import {
   PENS,
   STANCES,
 } from '../../type';
-import type { Machine } from '../model/machine';
-import { castOf, type Member } from './cast';
 import { chosen, type Fixed, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
 

@@ -1,23 +1,26 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { speckle, type Spot, TURN } from '../../canvas';
-import { INK, inkOf, SLOT } from '../../colour';
-import type { Beam } from '../../hardware';
-import type { Kit, Member } from '../../kit';
-import type { Gaze, Sight } from '../model/sight';
+import { type Member } from '../../cast';
 import {
+  type Gaze,
+  type Sight,
   type Actor,
   type Painter,
   playerSpot,
   type Shown,
   tailOf,
-} from './actors';
+  gleamOf,
+  writeOver,
+  eachPlace,
+  sparksOf,
+  darkOf,
+} from '../../staging';
+import { speckle, type Spot, TURN } from '../../canvas';
+import { INK, inkOf, SLOT } from '../../colour';
+import type { Beam } from '../../hardware';
+import { type Kit } from '../../kit';
 import { contoursOf, type Side } from './contours';
-import { gleamOf, writeOver } from './cues';
-import { eachPlace } from './flat';
-import { sparksOf } from './sparks';
-import { darkOf } from './surface';
 
 /** How many cells of a board that goes on for ever are drawn each way. */
 const AROUND = 14;

@@ -1,3 +1,4 @@
+import { type Sight, FACES, type Surface } from '../../staging';
 import {
   type Box,
   type Canvas,
@@ -6,9 +7,7 @@ import {
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
-import type { Goes } from '../../kit';
-import type { Sight } from '../model/sight';
-import { FACES, type Surface } from './surface';
+import { type Goes } from '../../kit';
 
 /** An eye over the board. */
 export type Camera = Spot & {

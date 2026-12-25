@@ -1,7 +1,7 @@
 import type { Canvas } from '../../canvas';
 import { INK, SLOT } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { playerSpot, type Shown } from './actors';
 import { tileAt } from './flat';
 

@@ -2,6 +2,17 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
 import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  type Shown,
+  backdropOf,
+  layRadar,
+  shakeOf,
+  layStanding,
+  surfacesOf,
+} from '../../staging';
+import {
   type Box,
   type Canvas,
   clamp,
@@ -12,15 +23,8 @@ import {
   TURN,
 } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
-import { backdropOf } from './ground';
+import { type Kit } from '../../kit';
 import { type Camera, castBoard, sightBy } from './lens';
-import { layRadar } from './radar';
-import { shakeOf } from './sparks';
-import { layStanding } from './stand';
-import { surfacesOf } from './surface';
 
 /** One way of standing an eye over a board. */
 type Stand = {

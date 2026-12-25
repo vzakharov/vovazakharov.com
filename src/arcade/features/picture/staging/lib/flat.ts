@@ -1,5 +1,6 @@
 import { isSolid } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import {
   type Box,
   type Canvas,
@@ -12,7 +13,7 @@ import {
   type Spot,
 } from '../../canvas';
 import { INK, SLOT } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import { GRAINS, WAYS } from '../../tiles';
 import {
   type Actor,

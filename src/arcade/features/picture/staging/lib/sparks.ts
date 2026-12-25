@@ -2,7 +2,7 @@ import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
 import { speckle, type Spot, TURN } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Mark } from '../../scene';
 
 /** A bit of something flying, in cells; `size` a share of a cell. */

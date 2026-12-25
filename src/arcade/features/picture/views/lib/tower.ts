@@ -1,13 +1,17 @@
+import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  type Shown,
+  backdropOf,
+  layRadar,
+  shakeOf,
+  layStanding,
+  surfacesOf,
+} from '../../staging';
 import { clamp, cycled, screenAt, TURN } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
-import { backdropOf } from './ground';
-import { layRadar } from './radar';
-import { shakeOf } from './sparks';
-import { layStanding } from './stand';
-import { surfacesOf } from './surface';
+import { type Kit } from '../../kit';
 
 /** How far what stands on a tower stands out from it, as a share of its girth. */
 const OUT = 1.13;

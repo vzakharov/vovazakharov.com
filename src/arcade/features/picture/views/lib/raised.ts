@@ -1,12 +1,17 @@
+import {
+  type Gaze,
+  type Painter,
+  type Shown,
+  backdropOf,
+  shakeOf,
+  layStanding,
+  FACES,
+  type Surface,
+  surfacesOf,
+} from '../../staging';
 import { type Canvas, canvasOf, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import type { Painter, Shown } from './actors';
-import { backdropOf } from './ground';
-import { shakeOf } from './sparks';
-import { layStanding } from './stand';
-import { FACES, type Surface, surfacesOf } from './surface';
+import { type Kit } from '../../kit';
 
 /** A board set aslant: where a step across and a step down it go on the canvas, in dots, and where its corner is. */
 type Slant = {

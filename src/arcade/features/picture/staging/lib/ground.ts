@@ -11,7 +11,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 
 /** Lays what is behind a board, gone by as far as `by`. */

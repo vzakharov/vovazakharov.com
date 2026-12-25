@@ -1,12 +1,19 @@
+import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  type Shown,
+  darken,
+  type Flat,
+  layBodies,
+  layTiles,
+  groundOf,
+  layRadar,
+  shakeOf,
+} from '../../staging';
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
-import { darken, type Flat, layBodies, layTiles } from './flat';
-import { groundOf } from './ground';
-import { layRadar } from './radar';
-import { shakeOf } from './sparks';
 
 /** Where along a field `room` dots long a board of `many` cells begins, for its place `at` to be in the middle. */
 const along = (

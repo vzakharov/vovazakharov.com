@@ -1,9 +1,10 @@
 import { YOU } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import { type Box, type Canvas, fill, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 import { type Font, logoOf } from '../../type';
 

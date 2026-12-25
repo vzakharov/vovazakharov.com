@@ -1,4 +1,14 @@
 import {
+  type Painter,
+  tailOf,
+  writeOver,
+  darken,
+  eachPlace,
+  pictureOfActor,
+  tileAt,
+  sparksOf,
+} from '../../staging';
+import {
   type Canvas,
   canvasOf,
   fill,
@@ -10,10 +20,6 @@ import {
 import { INK, SLOT } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
-import { type Painter, tailOf } from './actors';
-import { writeOver } from './cues';
-import { darken, eachPlace, pictureOfActor, tileAt } from './flat';
-import { sparksOf } from './sparks';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
 const PRINTS: Partial<Record<number, number>> = {

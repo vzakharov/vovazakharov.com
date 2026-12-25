@@ -1,4 +1,14 @@
 import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  backdropOf,
+  shakeOf,
+  layStanding,
+  GRAIN,
+  surfacesOf,
+} from '../../staging';
+import {
   type Box,
   canvasOf,
   cycled,
@@ -9,13 +19,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot } from './actors';
-import { backdropOf } from './ground';
-import { shakeOf } from './sparks';
-import { layStanding } from './stand';
-import { GRAIN, surfacesOf } from './surface';
+import { type Kit } from '../../kit';
 
 /** A well looked down into: how large its mouth and its far end are, in dots, and where. */
 type Well = {

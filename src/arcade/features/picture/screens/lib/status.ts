@@ -1,7 +1,7 @@
+import { type Shown } from '../../staging';
 import type { Canvas } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Shown } from '../../views';
+import { type Kit } from '../../kit';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(

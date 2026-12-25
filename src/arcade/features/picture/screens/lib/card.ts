@@ -1,7 +1,7 @@
 import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Font } from '../../type';
 import { headOf } from './page';
 import { drawRebus, picturesIn, type Pitch } from './rebus';

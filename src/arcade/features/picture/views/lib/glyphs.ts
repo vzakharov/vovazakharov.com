@@ -1,13 +1,18 @@
 import { downOf, eastOf } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
+import {
+  type Actor,
+  type Painter,
+  type Playing,
+  tailOf,
+  writeOver,
+  sparksOf,
+  darkOf,
+} from '../../staging';
 import { type Box, type Canvas, cycled, fill, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
-import { type Actor, type Painter, type Playing, tailOf } from './actors';
-import { writeOver } from './cues';
-import { sparksOf } from './sparks';
-import { darkOf } from './surface';
 
 /** What a terminal draws its walls with. */
 const MASONRY = ['hash', 'block', 'pipes', 'screen'] as const;

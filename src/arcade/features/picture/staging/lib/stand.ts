@@ -1,5 +1,6 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 
+import { type Member } from '../../cast';
 import {
   type Box,
   type Canvas,
@@ -12,7 +13,7 @@ import {
   TURN,
 } from '../../canvas';
 import { SLOT } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Gaze, Seen, Sight } from '../model/sight';
 import { type Shown, tailOf } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';

@@ -18,7 +18,7 @@ import {
   segments,
   type Tint,
 } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 
 const BLACK: Rgb = [0, 0, 0];
 

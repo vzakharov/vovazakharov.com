@@ -7,9 +7,10 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import type { Canvas, Spot } from '../../canvas';
 import { ROW } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Scene } from '../../scene';
 
 /** A game as its glass shows it. */

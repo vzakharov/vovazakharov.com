@@ -1,8 +1,9 @@
 import { YOU } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import { type Canvas, cycled, dot, fill, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Shown } from './actors';
 import { type Pop, popsOf } from './sparks';
 
