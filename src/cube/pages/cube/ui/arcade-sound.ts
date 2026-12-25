@@ -1,24 +1,16 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, Hushing } from '@/kernel/shared/typings';
 
 import type { Machine } from '@/arcade/widgets/machine';
 
 import type { Pose } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
-import { type Outlet, placedFrom, type Speaker } from '@/cube/features/sound';
+import { type Ears, type Outlet, placedFrom } from '@/cube/features/sound';
 
 import { callingOf } from '../lib/calling';
 import { reachOf } from '../lib/earshot';
 import { centreOf } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
-
-/** What a page has machines heard through; both null until it may sound. */
-export type Ears = {
-  /** Straight in the ear, for whoever plays. */
-  speaker: () => Speaker | null;
-  /** From a place in the room. */
-  outlet: () => Outlet | null;
-};
 
 export type Callers = CanDispose & {
   /**
@@ -38,7 +30,7 @@ export type Callers = CanDispose & {
 const DIES = 0.25;
 
 /** A call out of `outlet`, and what ends it. */
-type Call = { outlet: Outlet; stop: () => void };
+type Call = Hushing & { outlet: Outlet };
 
 export function callersOf(
   { outlet }: Ears,
@@ -65,9 +57,9 @@ export function callersOf(
   return {
     hear: (machines, ear, epochMs, played) => {
       const calling = callingOf(
-        machines.map(({ id, cabinet: { room, glass } }) => ({
+        machines.map(({ id, built: { room, glass } }) => ({
           id,
-          from: reachOf(plantedWalls, ear, { room, at: centreOf(glass) }),
+          reach: reachOf(plantedWalls, ear, { room, at: centreOf(glass) }),
         })),
         new Set(calls.keys()),
         played,
@@ -75,11 +67,14 @@ export function callersOf(
       for (const [id, call] of calls) {
         if (!calling.some((one) => one.id === id)) end(id, call);
       }
-      for (const { id, from, level } of calling) {
+      for (const { id, reach, loudness } of calling) {
         const standing = machines.find((machine) => machine.id === id);
         if (standing === undefined) continue;
         const call = calls.get(id) ?? begun(standing, epochMs);
-        call?.outlet.place({ ...placedFrom(from), levels: { heard: level } });
+        call?.outlet.place({
+          ...placedFrom(reach),
+          levels: { heard: loudness },
+        });
       }
     },
     dispose: () => {

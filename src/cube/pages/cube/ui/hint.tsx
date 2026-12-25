@@ -22,6 +22,8 @@ type HintProps = WithCubles &
     pill: PillPrompt | null;
     /** Whether the hands are before the eyes, which the line then goes under. */
     isHandsUp: boolean;
+    /** Whether they sit before a machine, whose glass the line soon leaves alone. */
+    isSeated: boolean;
     copy: { pill: PillCopy; matches: MatchesCopy };
     /** A question's answers, each named by its key or by what it does. */
     answers: Record<Said, string>;
@@ -42,6 +44,7 @@ export function Hint({
   onBack,
   pill,
   isHandsUp,
+  isSeated,
   copy,
   cubles,
   answers,
@@ -93,7 +96,8 @@ export function Hint({
       <p
         className={cx(
           classes['hint'],
-          (line !== null || isHandsUp) && classes['hintLow'],
+          (line !== null || isHandsUp || isSeated) && classes['hintLow'],
+          isSeated && classes['hintBrief'],
         )}
         aria-live="polite"
       >

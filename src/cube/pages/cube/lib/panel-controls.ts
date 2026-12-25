@@ -2,7 +2,7 @@ import { scaled, unit3 } from '@/gpu/shared/view';
 
 import { PAD } from '@/arcade/entities/game';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { METRE } from '@/cube/shared/lib/room-shape';
 import {
   box,
   type Facet,
@@ -12,22 +12,20 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-const metres = (m: number): number => m / ROOM_METRES;
-
 /** Where along the panel the stick and the button are, from its left end. */
 const STICK_AT = 0.27;
 const BUTTON_AT = 0.74;
 
 /** How far over the panel the stick's ball is, how thick the rod and the ball are, and how far it tips. */
 const STICK = {
-  tall: metres(0.075),
-  rod: metres(0.012),
-  ball: metres(0.036),
-  tips: metres(0.028),
+  tall: 0.075 * METRE,
+  rod: 0.012 * METRE,
+  ball: 0.036 * METRE,
+  tips: 0.028 * METRE,
 };
 
 /** How wide the button is, and how high it stands up and held down. */
-const BUTTON = { wide: metres(0.045), up: metres(0.016), down: metres(0.004) };
+const BUTTON = { wide: 0.045 * METRE, up: 0.016 * METRE, down: 0.004 * METRE };
 
 const CHROME = 0xc0_c4_c8;
 const RED = 0xe0_24_1c;

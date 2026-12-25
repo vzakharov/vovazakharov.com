@@ -1,21 +1,15 @@
 import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
-import type {
-  Facet,
-  InRoomOf,
-  Quad,
-  Setting,
-  Vec3,
-} from '@/cube/entities/world';
+import type { Facet, InRoomOf, Setting, Vec3 } from '@/cube/entities/world';
 
-import { CABINETS } from '../config/cabinets';
+import { CABINETS } from '../../cabinet';
 import { type Bounds, boundsOf } from './clear';
 import { findIn } from './find';
-import { type Stood, stoodBesides, stoodIn } from './furnish';
+import { type Built, type Stood, stoodBesides, stoodIn } from './furnish';
 
 /** A cabinet a game is played at, in its room's frame. */
 export type Cabinet = InRoomOf & {
   /** Which of its room's it is. */
-  nth: number;
+  ordinal: number;
   /** What the game is seen on, its lower left corner first. */
   glass: Facet;
   /** The lit panel with the game's name, four times as wide as tall. */
@@ -27,7 +21,7 @@ export type Cabinet = InRoomOf & {
 };
 
 /** What stands in a room, and the cabinets among it. */
-type Equipped = { quads: Quad[]; cabinets: Cabinet[] };
+type Equipped = Built & { cabinets: Cabinet[] };
 
 /**
  * How many of a hundred rooms hold a cabinet on a floor that is no arcade: a
@@ -55,7 +49,7 @@ function cabinetOf({ quads }: Stood, nth: number): Cabinet {
     throw new Error('A cabinet lacks a face a machine is known by');
   }
   const { room } = glass;
-  return { room, nth, glass, marquee, panel, bands: [right, left] };
+  return { room, ordinal: nth, glass, marquee, panel, bands: [right, left] };
 }
 
 /** The cabinet standing by itself on a floor that has no others, if `setting`'s room is one of the few. */

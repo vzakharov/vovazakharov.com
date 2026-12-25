@@ -1,7 +1,7 @@
 import { SHRUB, shrubHeight } from '@/cube/shared/lib/shrub';
 import type { Thing } from '@/cube/shared/lib/thing';
 
-import { oneOf, type Recipe } from '../lib/tools';
+import { oneOf, type Recipe } from '../../tools';
 
 const DARK = 0x16_17_1a;
 const ALUMINIUM = 0xb0_b4_b8;

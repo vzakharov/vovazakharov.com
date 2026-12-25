@@ -73,7 +73,7 @@ describe('the cabinets of an arcade', () => {
   it('are numbered in their room', () => {
     for (const { cabinets } of rooms) {
       assert.deepEqual(
-        cabinets.map(({ nth }) => nth),
+        cabinets.map(({ ordinal }) => ordinal),
         cabinets.map((_, i) => i),
       );
     }

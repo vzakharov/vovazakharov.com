@@ -21,7 +21,7 @@ type ArcadeTouchProps = {
 const REACH = 44;
 
 /** A thumb on the stick: which finger, where it landed, and how far over it has the stick, from -1 to 1. */
-type Thumb = { id: number; landed: Point; over: Point };
+type Thumb = { finger: number; landed: Point; over: Point };
 
 const upToOne = (value: number): number => Math.max(-1, Math.min(1, value));
 
@@ -43,7 +43,7 @@ export function ArcadeTouch({ copy, sitting }: ArcadeTouchProps) {
   }, [sitting, bits]);
 
   const onMove = ({ pointerId, clientX, clientY }: PointerEvent): void => {
-    if (thumb?.id !== pointerId) return;
+    if (thumb?.finger !== pointerId) return;
     const { landed } = thumb;
     setThumb({
       ...thumb,
@@ -54,7 +54,7 @@ export function ArcadeTouch({ copy, sitting }: ArcadeTouchProps) {
     });
   };
   const letGo = ({ pointerId }: PointerEvent): void => {
-    if (thumb?.id === pointerId) setThumb(null);
+    if (thumb?.finger === pointerId) setThumb(null);
   };
   const release = ({ pointerId }: PointerEvent): void => {
     setPressing((held) => held.filter((id) => id !== pointerId));
@@ -69,7 +69,11 @@ export function ArcadeTouch({ copy, sitting }: ArcadeTouchProps) {
         onPointerDown={(event) => {
           const { pointerId: id, clientX, clientY, currentTarget } = event;
           currentTarget.setPointerCapture(id);
-          setThumb({ id, landed: { x: clientX, y: clientY }, over: CENTRED });
+          setThumb({
+            finger: id,
+            landed: { x: clientX, y: clientY },
+            over: CENTRED,
+          });
         }}
         onPointerMove={onMove}
         onPointerUp={letGo}
@@ -105,7 +109,7 @@ export function ArcadeTouch({ copy, sitting }: ArcadeTouchProps) {
       <button
         type="button"
         className={classes['leave']}
-        onClick={() => sitting.current?.leave()}
+        onClick={() => sitting.current?.getUp()}
       >
         {copy.leave}
       </button>

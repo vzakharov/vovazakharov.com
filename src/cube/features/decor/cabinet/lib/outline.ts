@@ -1,4 +1,6 @@
-import type { Tools, Vary } from './tools';
+import type { Wide } from '@/scene/shared/lib/plane';
+
+import type { Tools, Vary } from '../../tools';
 
 /** How thick a cabinet's side is. */
 const SIDE = 0.022;
@@ -10,19 +12,18 @@ export const INSET = { glass: 0.025, marquee: 0.01 };
 export type Point = readonly [z: number, y: number];
 
 /** A cabinet as it is seen from the side, and how wide it is. */
-export type Outline = {
-  wide: number;
+export type Outline = Wide & {
   /**
    * Its front from the foot up: foot, chin, the panel's lip, the glass's sill,
    * its brow, the marquee's foot and its crown.
    */
   front: readonly [Point, Point, Point, Point, Point, Point, Point];
   /** How far it leans sideways, per metre up. */
-  lean: number;
+  rake: number;
 };
 
 /** What an outline is drawn to: where it starts, how high its lower part goes, and how big it is. */
-type Frame = { base: number; chin: number; deep: number; wide: number };
+type Frame = Wide & { base: number; chin: number; stoutness: number };
 
 const upFrom = ([z, y]: Point, angle: number, length: number): Point => [
   z + Math.sin(angle) * length,
@@ -43,13 +44,13 @@ export const marqueeWide = (inner: number): number => inner - 0.02;
  * at the top of the cube, and farther from any the deeper its room.
  */
 export function outlineOf(
-  { depth }: Tools,
+  { depth: warped }: Tools,
   vary: Vary,
-  { base, chin, deep, wide }: Frame,
+  { base, chin, stoutness: deep, across }: Frame,
 ): Outline {
-  const small = Math.min(1, wide / 0.66);
-  const warp = (k: number): number => (vary(k) - 0.5) * 2 * depth;
-  const inner = between(wide);
+  const small = Math.min(1, across / 0.66);
+  const warp = (k: number): number => (vary(k) - 0.5) * 2 * warped;
+  const inner = between(across);
   const foot: Point = [deep * (0.84 + 0.12 * vary(4)), base];
   const lip: Point = [
     deep + small * (0.05 + 0.07 * vary(5)),
@@ -74,7 +75,7 @@ export function outlineOf(
     marqueeWide(inner) / 4 + 2 * INSET.marquee,
   );
   return {
-    wide,
+    across,
     front: [
       foot,
       [foot[0] + 0.12 * warp(10), chin],
@@ -84,6 +85,6 @@ export function outlineOf(
       visor,
       crown,
     ],
-    lean: 0.22 * warp(16),
+    rake: 0.22 * warp(16),
   };
 }
