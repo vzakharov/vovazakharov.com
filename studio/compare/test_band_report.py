@@ -41,3 +41,8 @@ class BandReport(unittest.TestCase):
     def test_wrong_duration(self):
         with self.assertRaises(SystemExit), patch("sys.stderr"):
             self.generate(167, "--band")
+
+    def test_caption(self):
+        page, _ = self.generate(168, "--band", "--reference-note", "New <test> & old")
+        self.assertIn("New &lt;test&gt; &amp; old", page)
+        self.assertNotIn("A and B use the same earlier performance", page)

@@ -26,6 +26,15 @@ python studio/compare/report.py A-261.wav B-27.wav Horizons-Full.wav Horizons-AB
   --band --title "Horizons · With vocals"
 ```
 
+For a balance check, keep the same passage buttons and provide a new caption.
+The following example embeds the full album. Keep that page private.
+
+```sh
+python studio/compare/report.py Album.flac Horizons-Full.wav Horizons-Balanced.wav Balance.html \
+  --band --title "Horizons · Balance" --labels Album "Band mix" Rebalanced \
+  --reference-note "A is the album. B and C use the same performance and guide vocal."
+```
+
 For a different song, supply your own title and source labels.
 
 ```sh
@@ -38,8 +47,8 @@ python studio/compare/report.py ref.wav before.wav after.wav tmp/listen.html \
 Open the saved file in a current desktop browser. It works offline with
 JavaScript enabled. Press **Space** to play. Press **A**, **B** or **C** to
 switch in place. The three decodes run on one Web Audio clock with a 12 ms
-crossfade on switches. C is selected initially. The embedded audio is 192 kbps
-MP3. Use the WAVs for critical listening.
+crossfade on switches. C is selected initially. The embedded MP3s use 320 kbps
+with `--band` and 192 kbps otherwise. Use the WAVs for critical listening.
 
 Select **Opening E** for 0:12 or **Low notes** for 1:13 and 1:15. Click a lane
 to seek, drag horizontally to loop a selection, or use **+** and **−** to zoom

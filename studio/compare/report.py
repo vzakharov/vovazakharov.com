@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import html
 import json
 import subprocess
 from pathlib import Path
@@ -199,6 +200,9 @@ def main():
         nargs=3,
         metavar=("A", "B", "C"),
     )
+    parser.add_argument(
+        "--reference-note", help="Replace the caption for the Horizons comparison"
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--band",
@@ -248,7 +252,11 @@ def main():
     }
     template = (HERE / "view.html").read_text()
     template = template.replace("<!-- bitrate -->", str(bitrate))
-    if args.band:
+    if args.reference_note:
+        template = template.replace(
+            "<!-- reference -->", html.escape(args.reference_note)
+        )
+    elif args.band:
         template = template.replace(
             "<!-- reference -->",
             (
