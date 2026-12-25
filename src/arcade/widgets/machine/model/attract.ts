@@ -6,6 +6,7 @@ import {
   readSentence,
   TICKS,
 } from '@/arcade/entities/game';
+import { PAGE_STANDS } from '@/arcade/features/picture';
 
 import { kinLine } from '../lib/kin-line';
 import type { Held } from './machine';
@@ -13,8 +14,10 @@ import { type Hands, type Session, sessionOf } from './session';
 
 /** Seconds each part of what a machine shows by itself lasts. */
 const TITLE = 8;
-const CARD = 9;
 const SCORES = 6;
+
+/** The least seconds a card is up, however few pages it has. */
+const READING = 9;
 
 /** The most seconds of the expert's play that whoever passes is shown. */
 const DEMO = 24;
@@ -63,7 +66,8 @@ export function attracting(
   const { picture, game, words, verdict, kin } = held;
   const round = (verdict?.best.ticks ?? 0) / TICKS + PARTING;
   const demo = verdict === null ? 0 : Math.min(DEMO, round);
-  const cycle = TITLE + CARD + demo + SCORES;
+  const card = Math.max(READING, picture.cardPages * PAGE_STANDS);
+  const cycle = TITLE + card + demo + SCORES;
   // Machines in a row do not all say the same at once.
   const { number } = readSentence(held.text);
   const ahead = rollsOf(number).share('ahead') * cycle;
@@ -93,13 +97,13 @@ export function attracting(
       return;
     }
     const later = seconds - TITLE;
-    if (later < CARD) {
+    if (later < card) {
       const line = kinLine(kin);
       picture.paint({ show: 'card', kin: line, seconds: later }, glass);
       return;
     }
-    if (later < CARD + demo) {
-      paintDemo(later - CARD, glass);
+    if (later < card + demo) {
+      paintDemo(later - card, glass);
       return;
     }
     const scores = tableOf(held, bestOf());

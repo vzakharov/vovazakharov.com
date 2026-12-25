@@ -9,7 +9,7 @@ import {
   modulo,
   type Spot,
 } from '../../canvas';
-import { INK, SLOT } from '../../colour';
+import { SLOT } from '../../colour';
 import type { Kit, Member } from '../../kit';
 import type { Gaze, Seen, Sight } from '../model/sight';
 import { type Shown, tailOf } from './actors';
