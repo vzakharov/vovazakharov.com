@@ -115,15 +115,17 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] a machine somebody plays is taken, and shows their game to whoever is near
 - [ ] what a room on floor 10 costs: Vova is trying curves on the price dials,
       and nothing changes until one is named
-- [ ] recorded scores: 9 cubles, three letters
+- [x] recorded scores: 9 cubles, three letters
+- [ ] the row one has just signed stands out on the table
+- [x] chords stay under the tune, and fewer machines go without one
+- [x] a machine whose worker did not load says it is out of order
 - [x] the player's own best on a machine of the cube, with the place it was won
 - [ ] the player's hands on the stick and the button as they play
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
-- [ ] shared bases, in one sweep once laws and scores are in:
-      `pnpm type-overlap` lists some 90 in `src/arcade`, most a single member
-      another app has too
-- [ ] tests for `kin`, `slot`, `mend`; eslint, `type-overlap`, `knip`, `/dry`,
-      `/tend-prose`, vet; the PR through `/pr`
+- [x] shared bases, but for four findings in the scoring agent's files
+- [x] tests for `kin`, `slot`, `mend`
+- [ ] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`, vet; the PR through
+      `/pr`
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 

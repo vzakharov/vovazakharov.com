@@ -96,8 +96,8 @@ export function stickTold({ design, tell }: Teller): Told {
   if (isFaller(control) && aslope !== null) {
     const { sign, way } = aslope;
     const figures = ['stick', 'gives', YOU, 'falls', sign] as const;
-    const patterns = PUSHED_ASLOPE[control];
-    return tell(Math.max(6, need), figures, patterns, {}, { way });
+    // Nobody can try which way down is without falling.
+    return tell(8.65, figures, PUSHED_ASLOPE[control], {}, { way });
   }
   if (control !== 'swing') {
     return tell(need, ['stick', 'gives', YOU], PUSHED[control]);

@@ -6,6 +6,7 @@ import {
   type Design,
   NOTHING,
   PLAIN_LAWS,
+  type Pull,
   stockOf,
   tileOf,
   YOU,
@@ -28,6 +29,7 @@ import {
   X,
   Y,
 } from '../../world';
+import { LOOK } from './matter';
 
 const [DIRT, BAG, HUNTER] = [1, 2, 3];
 const HANGS = 24;
@@ -75,8 +77,9 @@ const MINE: Design = {
 function mineWith(
   hollow: ReadonlyArray<readonly [number, number]>,
   [x, y]: readonly [number, number],
+  pull: Pull = 'none',
 ): { game: Game; world: World; at: (x: number, y: number) => number } {
-  const game = gameOf(MINE);
+  const game = gameOf({ ...MINE, laws: { ...MINE.laws, pull } });
   const world = begin(game, 3);
   const at = (column: number, row: number) => row * game.wide + column;
   for (let cell = 0; cell < game.cells; cell += 1) lay(game, world, cell, DIRT);
@@ -153,5 +156,22 @@ describe('a bag', () => {
     );
     run(up.game, up.world, 9, PAD.up);
     assert.equal(tileAt(up.world, up.at(5, 3)), BAG);
+  });
+
+  it('goes a cell in a look after the player, and no farther', () => {
+    const row = [6, 7, 8].map((column) => [column, 3] as const);
+    const { game, world, at } = mineWith(row, [9, 3], 'player');
+    const columns: number[] = [];
+    for (let n = 0; n < 120 && whole(world, AT.lives) === MINE.lives; n += 1) {
+      tick(game, world, 0, TELL_NOBODY);
+      const column = [5, 6, 7, 8, 9].find(
+        (x) => tileAt(world, at(x, 3)) === BAG,
+      );
+      if (column !== undefined && column !== columns.at(-1))
+        columns.push(column);
+      if (column !== undefined) assert.ok(column <= 5 + n / LOOK);
+    }
+    assert.deepEqual(columns.slice(0, 4), [5, 6, 7, 8]);
+    assert.equal(whole(world, AT.lives), MINE.lives - 1);
   });
 });

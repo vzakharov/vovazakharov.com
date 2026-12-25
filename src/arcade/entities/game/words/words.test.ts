@@ -3,9 +3,10 @@ import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
-import { type Design, YOU } from '../design';
+import { type Design, isFaller, YOU } from '../design';
 import { compile, invent } from '../grammar';
 import { type CardLine, type Words, wordsOf } from '.';
+import { WAYS_DOWN } from './lines';
 
 const DRAWABLE = /^(?:[\d !%&',./:?A-Z]|-)+$/;
 
@@ -112,6 +113,23 @@ describe('wordsOf', () => {
       }
     }
     assert.ok(made > 5, String(made));
+  });
+
+  it('tells on its first page which way one falls, wherever that is not down', () => {
+    let told = 0;
+    for (const { design, words } of MACHINES) {
+      const { laws, control } = design;
+      const down = WAYS_DOWN[laws.pull];
+      const isFalling = isFaller(control);
+      if (down === null || !isFalling) continue;
+      told += 1;
+      const first = words.card.slice(0, 2).map(({ says }) => says);
+      assert.ok(
+        first.some((says) => says.includes(down.way)),
+        first.join(' / '),
+      );
+    }
+    assert.ok(told > 5, String(told));
   });
 
   it('hardly ever has two machines of one name', () => {

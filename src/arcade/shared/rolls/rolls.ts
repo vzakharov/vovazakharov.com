@@ -22,6 +22,7 @@ export type Rolls = {
   under: (name: string) => Rolls;
 };
 
+/** What is thrown for by dice of its own. */
 export type WithRolls = { rolls: Rolls };
 
 function rollsAt(source: (path: string) => number, at: string): Rolls {

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 4134,
-    "cacheWrite5mTokens": 12206740,
-    "cacheWrite1hTokens": 3797973,
-    "cacheReadTokens": 468129479,
-    "outputTokens": 3936733,
-    "thinkingTokens": 1391979,
-    "responses": 2019,
-    "costUsd": 263.238327199999
+    "inputTokens": 4084,
+    "cacheWrite5mTokens": 11643787,
+    "cacheWrite1hTokens": 3793759,
+    "cacheReadTokens": 461279902,
+    "outputTokens": 3913988,
+    "thinkingTokens": 1385403,
+    "responses": 1994,
+    "costUsd": 258.56483479999906
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,46 +69,46 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/cube-arcade-5e0u2h",
+  "branch": "claude/arcade-together",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T10:55:41.748Z",
+  "lastResponseAt": "2026-12-25T10:34:44.327Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1098,
+    "inputTokens": 1096,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3797973,
-    "cacheReadTokens": 140442567,
-    "outputTokens": 989468,
-    "thinkingTokens": 306013,
-    "responses": 579,
-    "costUsd": 78.26604939999989
+    "cacheWrite1hTokens": 3793759,
+    "cacheReadTokens": 140201027,
+    "outputTokens": 988931,
+    "thinkingTokens": 305828,
+    "responses": 578,
+    "costUsd": 78.17328139999988
   },
   "subagents": {
-    "inputTokens": 3036,
-    "cacheWrite5mTokens": 12206740,
+    "inputTokens": 2988,
+    "cacheWrite5mTokens": 11643787,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 327686912,
-    "outputTokens": 2947265,
-    "thinkingTokens": 1085966,
-    "responses": 1440,
-    "costUsd": 184.97227779999974
+    "cacheReadTokens": 321078875,
+    "outputTokens": 2925057,
+    "thinkingTokens": 1079575,
+    "responses": 1416,
+    "costUsd": 180.39155339999982
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 4106,
-      "cacheWrite5mTokens": 12062299,
-      "cacheWrite1hTokens": 3797973,
-      "cacheReadTokens": 467134678,
-      "outputTokens": 3927172,
-      "thinkingTokens": 1390699,
-      "responses": 2008,
-      "costUsd": 262.68207859999904
+      "inputTokens": 4056,
+      "cacheWrite5mTokens": 11499346,
+      "cacheWrite1hTokens": 3793759,
+      "cacheReadTokens": 460285101,
+      "outputTokens": 3904427,
+      "thinkingTokens": 1384123,
+      "responses": 1983,
+      "costUsd": 258.0085861999992
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -536,7 +536,7 @@
     ".jsonc": 22,
     ".json": 16,
     ".tsx": 1413,
-    ".ts": 49965,
+    ".ts": 50468,
     ".scss": 1925,
     ".wgsl": 144
   }
