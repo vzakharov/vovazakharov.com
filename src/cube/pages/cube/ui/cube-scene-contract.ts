@@ -14,6 +14,7 @@ import type { Charting } from '@/cube/features/atlas';
 
 import type { OutsideLens } from '../lib/outside-lens';
 import type { AtHand, ScenePlay } from '../lib/play';
+import type { Arcade } from './arcade';
 import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
@@ -67,6 +68,7 @@ export type CubeOptions = Building &
   WithOffHook &
   WithVisitors &
   Clocked & {
+    arcade: Arcade;
     start: Pose;
     onFrame: FrameHook;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */
