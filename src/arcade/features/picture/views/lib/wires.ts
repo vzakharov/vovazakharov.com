@@ -14,7 +14,8 @@ import {
 } from './actors';
 import { contoursOf, type Side } from './contours';
 import { eachPlace } from './flat';
-import { popsOf, sparksOf } from './sparks';
+import { gleamOf, writtenOver } from './cues';
+import { sparksOf } from './sparks';
 import { darkOf } from './surface';
 
 /** How many cells of a board that goes on for ever are drawn each way. */
@@ -337,7 +338,7 @@ export function wiresOf(
       const seen = sight(x, y, 0.4);
       if (seen !== null) beam.point(seen, ink, Math.min(1.5, size * 8));
     }
-    for (const pop of popsOf(kit, marks)) {
+    for (const pop of writtenOver(kit, shown)) {
       const seen = sight(pop.x, pop.y, 1);
       if (seen === null) continue;
       kit.font.write(canvas, pop.text, seen, { ink: pop.ink, align: 'middle' });

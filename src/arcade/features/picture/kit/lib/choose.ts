@@ -76,11 +76,18 @@ function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
   ];
 }
 
-/** The hardware a machine has and the way it shows its board. */
+/** What is not left to the dice: hardware or a view asked for by name. */
+export type Fixed = { chip?: ChipName; view?: View };
+
+/** The hardware a machine has and the way it shows its board: from above where hardware asked for by name could not show it the way the dice say. */
 export function chosen(
   design: Design,
   rolls: Rolls,
-): { chip: ChipName; view: View } {
-  const view = rolls.weighed('view', viewsOf(design));
-  return { view, chip: rolls.weighed('chip', chipsOf(design, view)) };
+  fixed: Fixed,
+): Required<Fixed> {
+  const thrown = fixed.view ?? rolls.weighed('view', viewsOf(design));
+  const chips = chipsOf(design, thrown);
+  const chip = fixed.chip ?? rolls.weighed('chip', chips);
+  const isAble = chips.some(([one, weight]) => one === chip && weight > 0);
+  return { chip, view: isAble ? thrown : (fixed.view ?? 'above') };
 }

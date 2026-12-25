@@ -32,7 +32,7 @@ export const ROWS = 32;
 
 /** How many inks a sky goes through. */
 export const SKY = 24;
-/** How many a big letter's face goes through; its rim, side and gleam come after. */
+/** How many a big letter's face goes through; its rim and side come after. */
 export const FACE = 12;
 
 export const INK = {
@@ -48,9 +48,11 @@ export const INK = {
   white: 7,
   sky: ROW.sky * 8,
   logo: ROW.logo * 8,
+  /** The line round a big letter, and round the player. */
   rim: ROW.logo * 8 + FACE,
   side: ROW.logo * 8 + FACE + 1,
-  gleam: ROW.logo * 8 + FACE + 2,
+  /** The line round what harms. */
+  harm: ROW.logo * 8 + FACE + 2,
   /** What a box of words is on, and what a letter's shadow is: every ink words are written in stands out on it. */
   box: ROW.logo * 8 + FACE + 3,
 } as const;

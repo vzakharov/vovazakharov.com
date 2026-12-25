@@ -28,7 +28,8 @@ type Set = { ink: number; align?: Aligned; scale?: number; shadow?: number };
 
 /** A ROM of letters, each drawn once. */
 export type Font = {
-  /** How far apart letters and lines are. */
+  /** How tall a letter is, and how far apart letters and lines are. */
+  tall: number;
   pitch: number;
   leading: number;
   glyph: (letter: string) => Canvas;
@@ -93,6 +94,7 @@ export function fontOf(face: Face): Font {
     Math.max(0, text.length * pitch - 1) * scale;
 
   return {
+    tall,
     pitch,
     leading: tall + Math.max(3, Math.round(tall / 2.4)),
     glyph,

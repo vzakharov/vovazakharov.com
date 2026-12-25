@@ -31,7 +31,7 @@ export function lightsOf({ quiet }: Palette): Float32Array {
     [INK.white]: 1,
     [INK.rim]: 1,
     [INK.side]: 0.34,
-    [INK.gleam]: 1,
+    [INK.harm]: 1,
   };
   for (const [ink, light] of Object.entries(own)) lights[Number(ink)] = light;
   return lights;

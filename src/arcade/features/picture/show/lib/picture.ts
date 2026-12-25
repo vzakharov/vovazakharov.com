@@ -9,6 +9,7 @@ import {
   drawFigures,
   drawOver,
   drawScores,
+  drawStatus,
   titleOf,
 } from '../../screens';
 import { painterOf, shownOf } from '../../views';
@@ -60,7 +61,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
         case 'game': {
           const shown = shownOf(kit, scene);
           painter()(canvas, shown);
-          drawFigures(canvas, kit, shown);
+          if (kit.layout.arrangement === 'letters') {
+            drawStatus(canvas, kit, shown);
+          } else drawFigures(canvas, kit, shown);
           if (scene.over !== null) {
             drawOver(canvas, kit, scene.over, scene.seconds);
           }

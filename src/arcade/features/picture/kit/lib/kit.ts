@@ -21,12 +21,9 @@ import {
   type Tongue,
 } from '../../type';
 import { castOf, type Member } from './cast';
-import { chosen, type View } from './choose';
+import { chosen, type Fixed, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
 import type { Machine } from '../model/machine';
-
-/** What is not left to the dice: hardware or a view asked for by name. */
-export type Fixed = { chip?: ChipName; view?: View };
 
 /** Which way a board goes on past its edges, in again at the far side. */
 export type Goes = { across: boolean; along: boolean };
@@ -115,8 +112,7 @@ const letteringOf = (
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
 export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
   const { design, rolls, tongue } = machine;
-  const own = chosen(design, rolls);
-  const [chip, view] = [fixed.chip ?? own.chip, fixed.view ?? own.view];
+  const { chip, view } = chosen(design, rolls, fixed);
   const { gun, wide, tall } = CHIPS[chip];
   const guns: readonly GunName[] =
     chip === 'board' ? ['steps', 'steps', 'four', 'free'] : [gun];
@@ -138,6 +134,12 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
           : palette.hour === 'night'
             ? rolls.among('outline', OUTLINES)
             : 6,
+      tells:
+        wide < 320
+          ? 'none'
+          : CHIPS[chip].monitor === 'raster'
+            ? 'rims'
+            : 'hollow',
       slack: rolls.among('slack', [0.9, 1.3, 1.9]),
       isWire,
     },

@@ -32,6 +32,12 @@ export type Actor = Spot & {
   isHidden: boolean;
 };
 
+/** `member` as it is while it harms nobody. */
+const tamed = (member: Member): Member => ({
+  ...member,
+  thing: { ...member.thing, bearing: 'want' },
+});
+
 /** Every body to be drawn, the player last so as to be over the others. */
 export function actorsOf(
   { cast, palette, sheet, design }: Kit,
@@ -66,7 +72,7 @@ export function actorsOf(
     const pace = isMoving ? 5 : 14;
     const shakes = stunned ? (tick % 2) * 0.08 : 0;
     actors.push({
-      member,
+      member: flees ? tamed(member) : member,
       x: body.x - dx * behind + shakes,
       y: body.y - dy * behind,
       row,

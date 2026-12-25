@@ -10,6 +10,7 @@ import type { Told } from '../../signs';
 import type { Thing } from '../../sprites';
 import type { Tongue } from '../../type';
 import type { Machine } from '../model/machine';
+import { bearingOf } from './bearing';
 import {
   type Floor,
   FLOORS,
@@ -25,6 +26,8 @@ export type Member = {
   thing: Thing;
   /** How many cells its picture is across. */
   reach: number;
+  /** How far its foot is below its middle, in cells. */
+  foot: number;
   /** What its cell is filled with; null for one that stands in its cell. */
   texture: TextureName | null;
   /** Whether it stands up from the floor. */
@@ -91,9 +94,12 @@ function lettersOf(
   });
 }
 
-/** How many cells across a body's picture is: a little more than what it hits with. */
+/**
+ * How many cells across a body's picture is: a good deal more than what it hits
+ * with, as large as a thing between two walls can be and be told what it is.
+ */
 const bodyReach = (size: number): number =>
-  size < 0.25 ? 0.42 : Math.max(0.7, Math.min(4, size * 2 * 1.2));
+  size < 0.25 ? 0.5 : Math.max(0.9, Math.min(4, size * 2 * 1.6));
 
 /** Every kind of `design` as this machine shows it. */
 export function castOf(
@@ -109,12 +115,18 @@ export function castOf(
   let nthFloor = 0;
   return kinds.map((kind, id): Member => {
     const figure = words.names[id]?.figure ?? 'mark';
-    const thing = { key: id, figure, lit: kind.role === 'changed' };
-    const own = { id, kind, thing, letter: letters[id] ?? 'X' };
+    const thing = {
+      key: id,
+      figure,
+      lit: kind.role === 'changed',
+      bearing: bearingOf(design, id),
+    };
+    const own = { id, kind, thing, foot: 0.5, letter: letters[id] ?? 'X' };
     if (kind.form === 'body') {
       return {
         ...own,
         reach: bodyReach(kind.size),
+        foot: kind.size,
         texture: null,
         isTall: true,
       };

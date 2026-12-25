@@ -188,6 +188,7 @@ export function screened(palette: Palette, tint: Tint): Develop {
   const lights = lightsOf(palette);
   const dark = packed(tint.unlit);
   const main = packed(tint.lit);
+  const half = packed(blend(tint.unlit, tint.lit, 0.62));
   return (canvas, glass) => {
     let [line, lit] = [-1, main];
     spread(canvas, glass, (ink, x, y) => {
@@ -196,6 +197,8 @@ export function screened(palette: Palette, tint: Tint): Develop {
         const strip = tint.strips.find(([end]) => y < end * canvas.tall);
         lit = strip === undefined ? main : packed(strip[1]);
       }
+      // Letters that matter less are less bright: a screen of dots is no letter.
+      if (ink === INK.dim && tint.strips.length === 0) return half;
       return (lights[ink] ?? 0) > screenAt(x, y) ? lit : dark;
     });
   };
@@ -249,22 +252,32 @@ const LAMP = [
   0.2,
 ];
 
+const RED: Rgb = [255, 44, 24];
+const AMBER: Rgb = [255, 170, 30];
+const GREEN: Rgb = [80, 255, 90];
+
 /** Round lamps with the dark between them, red, amber and green. */
-export function lamps({ colours }: Palette): Develop {
-  const unlit: Rgb = [34, 17, 17];
+export function lamps({ colours, quiet }: Palette): Develop {
+  const unlit: Rgb = [30, 15, 15];
   const table = colours.map((colour, ink) => {
-    const isOff = ink === INK.back || lightOf(colour) < 0.08;
+    const isOff = isBehind(ink) || lightOf(colour) < 0.08;
+    const isYou = ink >> 3 === ROW.kinds;
     const [red, green, blue] = colour;
     const cool = Math.max(green, blue);
     const lit: Rgb =
-      red > 90 && green > 90
-        ? [255, 176, 32]
-        : red >= cool
-          ? [255, 48, 28]
-          : [90, 255, 70];
+      isYou || (green > 90 && red <= 90)
+        ? GREEN
+        : red >= cool && green <= 90
+          ? RED
+          : AMBER;
     const base = isOff
       ? unlit
-      : blend(unlit, lit, clamp(0.35 + lightOf(colour)));
+      : blend(
+          unlit,
+          quiet.includes(ink >> 3) ? AMBER : lit,
+          // What the place is made of glows no more than it has to.
+          quiet.includes(ink >> 3) ? 0.42 : clamp(0.55 + lightOf(colour)),
+        );
     return LAMP.map((share) =>
       packed([
         Math.min(255, Math.round(base[0] * share)),
