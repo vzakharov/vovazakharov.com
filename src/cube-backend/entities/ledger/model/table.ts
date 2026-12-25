@@ -16,11 +16,6 @@ export const entry = sqliteTable('entry', {
   thing: text().primaryKey(),
   seq: integer().notNull().unique(),
   entry: text({ mode: 'json' }).$type<Entry>().notNull(),
-  /**
-   * Whose doing the entry is, by which deleting a player's data finds it; null
-   * for nobody's. Never published: it says who took a find, as no entry does.
-   */
-  account: text(),
 });
 
 // What only the server knows of a player.

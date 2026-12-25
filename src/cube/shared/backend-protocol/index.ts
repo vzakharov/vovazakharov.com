@@ -1,5 +1,6 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
+  doerOf,
   ENTRIES,
   ENTRY,
   type Entry,
@@ -10,6 +11,7 @@ export {
   overlaid,
   POCKET_PREFIX,
   pocketOwnerOf,
+  type Receipt,
   thingOf,
   type Writing,
 } from './ledger';

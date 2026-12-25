@@ -10,12 +10,16 @@ Whoever leaves now stands where they left until they walk again, as a
 body like any other: no name on it, nothing in the public ledger. The
 dead have none, nor does anybody out on the island.
 
+The public ledger now says of every change cubles paid for who paid, how
+much and when, so that any of it can be undone. No screen of the game
+shows that. What leaves the world as it was, a trip or a gift, is not
+written.
+
 Deleting your data puts the world back as it was. The rooms go on sale
 and the finds back in place, through a new kind of ledger entry that
 says a thing is undone, which open pages and the nightly copy both
-follow. The server now records whose doing each entry is, privately, so
-finds can be traced to their taker. Mannequins the player lit walk home
-as after a kill, a burning one by way of its shower.
+follow. Mannequins the player lit walk home as after a kill, a burning
+one by way of its shower, their entries naming nobody.
 
 The page now names the player to delete by its session, checked against
 the Google account before anything goes, so picking another account in

@@ -1,12 +1,11 @@
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import { roomKey } from '@/cube/entities/world';
 
 import type { WithDb } from '@/cube-backend/shared/sql';
 import type { Rooms } from '@/cube-backend/entities/presence';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Figures } from './figures';
-import type { Floor } from './orders';
+import type { Floor } from './floor';
 import type { WithPlayers } from './players';
 
 type Reached = WithDb &
@@ -44,8 +43,7 @@ export function reachIn(
       floor().tell(account, { news: 'sins', sins });
     },
     settle: (room, beat) => {
-      const entry = { about: 'mannequin' as const, room: roomKey(room), beat };
-      floor().write(entry, null);
+      floor().settle(room, beat);
     },
   };
 }

@@ -31,9 +31,10 @@ import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
 import { type Figures, figuresIn } from './figures';
+import type { Floor, Rules } from './floor';
 import { forgets } from './forgetting';
 import { gifted } from './gift';
-import type { Floor, Order, Rules } from './orders';
+import type { Order } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
 import { reachIn } from './reaching';
 
@@ -92,11 +93,8 @@ export class World {
       ...chronicleIn({
         after,
         ledger: this.#ledger,
-        tellPlayer: (account, news) => {
-          this.#tell(this.#guestsOf(account), news);
-        },
-        tellAll: (news) => {
-          this.#tell(this.#guests, news);
+        tell: (account, news) => {
+          this.#tell(account, news);
         },
       }),
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
@@ -105,7 +103,7 @@ export class World {
       owed: new Map(),
       tell: (account, news) => {
         this.#after(() => {
-          this.#tell(this.#guestsOf(account), news);
+          this.#tell(account, news);
         });
       },
       carry: carrying({
@@ -211,12 +209,11 @@ export class World {
     });
   }
 
-  #guestsOf(account: string): Iterable<Guest> {
-    return this.#players.get(account)?.guests ?? [];
-  }
-
-  #tell(guests: Iterable<Guest>, news: News): void {
-    for (const { greeted, send } of guests) if (greeted) send(news);
+  /** `Tell`s it, but not to a page yet to be greeted, which hears of it all then. */
+  #tell(account: string | null, news: News): void {
+    const guests =
+      account === null ? this.#guests : this.#players.get(account)?.guests;
+    for (const { greeted, send } of guests ?? []) if (greeted) send(news);
   }
 
   #kill(account: string, death: Death): void {
