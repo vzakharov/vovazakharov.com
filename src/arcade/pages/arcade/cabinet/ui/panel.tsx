@@ -8,7 +8,6 @@ const BUTTON: Hold = 'button';
 export type Marked = {
   /** Whether somebody here won what the expert never did. */
   isFeat: boolean;
-  /** Whether somebody is playing it. */
   isPlayed: boolean;
 };
 
@@ -19,7 +18,6 @@ type PanelProps = Marked & {
 
 const PRESS = 'The machine’s button: press to play';
 
-/** What a machine is played by. */
 export function Panel({ onPlay, isFeat, isPlayed }: PanelProps) {
   return (
     <>
@@ -37,7 +35,10 @@ export function Panel({ onPlay, isFeat, isPlayed }: PanelProps) {
             <>
               <b>1 player</b>
               {isPlayed ? (
-                <span className={classes['byKeys']}>Esc walks away</span>
+                <>
+                  <span className={classes['byKeys']}>Space is the button</span>
+                  <span className={classes['byKeys']}>Esc walks away</span>
+                </>
               ) : (
                 <>
                   <span className={classes['byKeys']}>Space plays</span>

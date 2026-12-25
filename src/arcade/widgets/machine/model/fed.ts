@@ -5,7 +5,8 @@ import type { Glass } from '@/arcade/shared/glass';
 import { type Lasting, pressesRead, TICKS } from '@/arcade/entities/game';
 
 import { followed } from './following';
-import type { Heard, Held } from './machine';
+import type { Held } from './held';
+import type { Heard } from './machine';
 import { seatAt, voiceIn } from './plays';
 import { sessionOf } from './session';
 

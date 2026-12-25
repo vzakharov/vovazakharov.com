@@ -140,7 +140,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     if (onNow === null) return;
     keep(onNow);
     onNow.play.dispose();
-    row.rewind(onNow.taken, Date.now());
+    row.rewind(onNow.taken);
     onNow = null;
     tell({ playing: 'nobody' });
   };
@@ -276,6 +276,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     const wasFeat = play.isFeat();
     taken.stand.show((glass) => {
       play.frame(seconds, held, glass);
+      return true;
     });
     if (!wasFeat && play.isFeat()) keep(now);
     if (play.isOver()) leave();
@@ -299,7 +300,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     last = time;
     const now = Date.now();
     const seconds = Math.min(LONGEST_FRAME, gone / 1000);
-    const { held, keys } = hands.look();
+    const { all: held, keys } = hands.look();
     const isStill = drag === null && isStanding(walk);
     if (!isStill && drag === null) {
       walk = walked(walk, seconds);

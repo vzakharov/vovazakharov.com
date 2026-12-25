@@ -119,3 +119,15 @@ On the review board:
 So this branch only commits what a board is made of — frames under
 `docs/remove-before-merging/frames/`, with what was said of each — and neither
 the lead nor a child publishes or republishes a board artifact.
+
+## Lags as machines come into sight
+
+> man that's so awesome. I feel like I'm getting short lags every time an arcade
+> is loaded -- are they not doing it in a worker?
+
+Half of it: the search for a game is in a worker, and all that follows was on
+the page. Over 25 machines here, in milliseconds, median and worst: making the
+machine ready 34 and 100, its marquee 42 and 174, its first picture 48 and 547.
+So **what an idle machine shows is painted in a worker as well**, and the page
+only puts up the last picture that came. The page keeps the machine somebody
+plays, and makes that one ready as they sit down.

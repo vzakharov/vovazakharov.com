@@ -5,8 +5,9 @@ import { chanceAt } from '@/arcade/shared/chance';
 import { blankGlass } from '@/arcade/shared/glass';
 
 import { fedTo } from './fed';
+import type { Held } from './held';
 import { holdingOf } from './holding';
-import type { Held, Play } from './machine';
+import type { Play } from './machine';
 import { playedBy } from './plays';
 
 const SEED = 5;

@@ -130,16 +130,11 @@ export function openArcade(ears: Ears | null): Arcade {
       const standingThere = machines.get(id);
       if (standingThere === undefined) continue;
       const machine = machineAt(standingThere);
-      // A machine new here is slow to make, to title and to show, so each may
-      // have a frame of its own; it stays due until it is shown.
-      const isReady = machine.held() !== null;
-      if (isSpent()) return;
-      if (isReady && !glasses.isTitled(id)) {
-        machine.marquee(name);
+      if (!glasses.isTitled(id) && machine.marquee(name)) {
         glasses.title(id, name);
-        if (isSpent()) return;
       }
-      machine.show(epochMs, picture);
+      // One whose picture has yet to come stays due.
+      if (!machine.show({ epochMs }, picture)) continue;
       glasses.paint(id, picture);
       painted.set(id, begun);
       if (isSpent()) return;

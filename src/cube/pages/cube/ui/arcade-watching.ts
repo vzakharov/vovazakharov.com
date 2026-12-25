@@ -1,7 +1,7 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import { type Fed, fedTo, type Machine } from '@/arcade/widgets/machine';
+import { type Fed, fedTo, type Held } from '@/arcade/widgets/machine';
 
 import type { Coin, Pressed, Seated } from '@/cube/shared/backend-protocol';
 
@@ -43,9 +43,10 @@ const sat = (coin: Coin | null): Theirs => ({
   isDone: false,
 });
 
+/** `heldAt` tells what a machine holds, null until that has been found. */
 export function watchingOf(
   { onSeated, epoch }: Seats,
-  machineAt: (standing: StandingMachine) => Pick<Machine, 'held'>,
+  heldAt: (standing: StandingMachine) => Held | null,
 ): Watching {
   const taken = new Map<string, Theirs>();
   let era = epoch();
@@ -85,14 +86,16 @@ export function watchingOf(
   });
 
   /** The play of `theirs`, begun once the machine's game is found: null where that is another game than theirs. */
-  const fedAt = (theirs: Theirs, standing: StandingMachine): Fed | null => {
-    const { coin, early } = theirs;
-    if (coin === null || theirs.fed !== null) return theirs.fed;
-    const held = machineAt(standing).held();
+  const begun = (
+    { coin, early }: Theirs,
+    standing: StandingMachine,
+  ): Fed | null => {
+    if (coin === null) return null;
+    const held = heldAt(standing);
     if (held?.text !== coin.text) return null;
-    theirs.fed = fedTo(held, coin.seed);
-    theirs.fed.feed(early.presses, early.until);
-    return theirs.fed;
+    const fed = fedTo(held, coin.seed);
+    fed.feed(early.presses, early.until);
+    return fed;
   };
   const playAt = (id: string): Fed | null => {
     const theirs = taken.get(id);
@@ -118,9 +121,10 @@ export function watchingOf(
       for (const { standing, theirs } of due) {
         const left = now + WINDING - performance.now();
         if (left < 0) return;
-        const fed = fedAt(theirs, standing);
+        theirs.fed ??= begun(theirs, standing);
+        const { fed, ranAt } = theirs;
         if (fed === null) continue;
-        fed.run((now - theirs.ranAt) / 1000, left);
+        fed.run((now - ranAt) / 1000, left);
         theirs.ranAt = now;
         theirs.isDone = fed.isOver() && fed.isCaughtUp();
       }

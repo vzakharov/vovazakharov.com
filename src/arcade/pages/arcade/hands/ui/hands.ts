@@ -8,19 +8,15 @@ import { keyed, pushed } from '../lib/panel';
 /** The parts of a machine's panel that can be held, by their `data-hold`. */
 export type Hold = 'stick' | 'button';
 
-/** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
-type Held = { held: number; keys: number };
-
 /** Whoever's hands are on the page. */
 export type Hands = CanDispose & {
-  /** What is held now, or was since the last look: a tap may be over before a slow frame comes to it. */
-  look: () => Held;
+  /** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
+  look: () => { all: number; keys: number };
 };
 
 type HandsOn = {
   /** Whether a game is on, and every key is its own. */
   isPlaying: () => boolean;
-  /** Escape was pressed. */
   onEscape: () => void;
 };
 
@@ -123,7 +119,7 @@ export function handsOn(
   return {
     look: () => {
       const byKeys = keys.look();
-      return { held: byKeys | fingers.look(), keys: byKeys };
+      return { all: byKeys | fingers.look(), keys: byKeys };
     },
     dispose: () => {
       listening.abort();

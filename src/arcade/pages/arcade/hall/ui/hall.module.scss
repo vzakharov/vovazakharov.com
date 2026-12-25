@@ -1,5 +1,5 @@
 @use 'sass:math';
-@use '../../../../../../styles/unseen';
+@use '../../parts/ui/shapes';
 
 // How far the eye is from the glass of the machines, and how far behind it the
 // wall stands, in hundredths of a machine's width.
@@ -201,7 +201,7 @@ $wall-back: 80;
 }
 
 // Held upright, the machine takes the width, and its panel grows for thumbs.
-@media (width <= 700px) and (orientation: portrait) {
+@include shapes.upright {
   .hall {
     @include cabinet(32, 26);
 
@@ -240,7 +240,7 @@ $wall-back: 80;
 }
 
 // A phone on its side has room for the glass and the panel alone.
-@media (height <= 520px) and (orientation: landscape) {
+@include shapes.sideways {
   .hall {
     --top: 6px;
     --w: min(60vw, calc((100dvh - 12px) / 115 * 100));
@@ -255,8 +255,4 @@ $wall-back: 80;
   .lights {
     transition: none;
   }
-}
-
-.told {
-  @include unseen.text;
 }

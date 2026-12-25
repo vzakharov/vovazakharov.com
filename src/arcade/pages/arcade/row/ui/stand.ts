@@ -7,13 +7,16 @@ import { leaning } from '../../hands';
 /** The parts of a cabinet that change by themselves, by their `data-part`. */
 type StandPart = 'glass' | 'marquee' | 'reflection' | 'halo';
 
+/** Puts a picture on a glass; false for nothing. */
+type Paint = (glass: Glass) => boolean;
+
 /** A cabinet as it stands on the page, lit and showing. */
 export type Stand = {
   readonly root: HTMLElement;
-  /** Shows what `paint` puts on the glass, and lights the cabinet by it. */
-  show: (paint: (glass: Glass) => void) => void;
-  /** Lights the panel over the glass with what `paint` puts on it. */
-  sign: (paint: (glass: Glass) => void) => void;
+  /** Shows what `paint` puts on the glass, and lights the cabinet by it; as it was where that is nothing. */
+  show: (paint: Paint) => void;
+  /** Lights the panel over the glass with what `paint` puts on it; whether that was anything. */
+  sign: (paint: Paint) => boolean;
   /** Goes by the look of what it holds now. */
   wear: (look: Held['look'] | null) => void;
   /** Moves the stick and the button as they are `held`, in `PAD`'s bits. */
@@ -138,7 +141,7 @@ export function standIn(root: HTMLElement): Stand {
   return {
     root,
     show: (paint) => {
-      paint(glass);
+      if (!paint(glass)) return;
       small.putImageData(picture, 0, 0);
       const { width, height } = tube;
       screen.drawImage(small.canvas, 0, 0, width, height);
@@ -153,8 +156,9 @@ export function standIn(root: HTMLElement): Stand {
     },
     sign: (paint) => {
       const sign = blankGlass(...SIGN);
-      paint(sign);
+      if (!paint(sign)) return false;
       marquee.putImageData(new ImageData(sign.pixels, ...SIGN), 0, 0);
+      return true;
     },
     wear: (look) => {
       root.toggleAttribute('data-on', look !== null);

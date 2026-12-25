@@ -1,3 +1,5 @@
+@use '../../parts/ui/shapes';
+
 .dock {
   position: absolute;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -75,8 +77,7 @@
   }
 }
 
-// A phone on its side has room beside the machine, and none under its panel.
-@media (height <= 520px) and (orientation: landscape) {
+@include shapes.sideways {
   .dock {
     right: 12px;
     left: auto;

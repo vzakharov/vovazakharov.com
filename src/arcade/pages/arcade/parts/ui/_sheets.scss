@@ -1,0 +1,24 @@
+@use './shapes';
+
+// What is laid out beside the machine in front, where the hall makes room for
+// it; under the glass, from `$top` down, on a phone held upright.
+@mixin beside($top) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--aside);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+
+  @include shapes.upright {
+    top: $top;
+    width: 100%;
+  }
+}
+
+@mixin paper {
+  background: linear-gradient(96deg, #f8efd8, #efe2c2);
+  color: #23180c;
+}

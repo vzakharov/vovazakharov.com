@@ -4,8 +4,9 @@ import { CRITIC_SEED, PAD, pressing } from '@/arcade/entities/game';
 import type { Voice } from '@/arcade/features/sound';
 
 import { expertsHands } from './experts-hands';
+import type { Held } from './held';
 import type { Cast } from './holding';
-import type { Heard, Held, Play } from './machine';
+import type { Heard, Play } from './machine';
 import { type Hands, sessionOf } from './session';
 
 /** The most seconds one frame makes up for: a page that slept does not play on without its player. */
