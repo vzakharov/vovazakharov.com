@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5969,
+    "inputTokens": 6009,
     "cacheWrite5mTokens": 18589835,
-    "cacheWrite1hTokens": 7692929,
-    "cacheReadTokens": 689638357,
-    "outputTokens": 5167247,
-    "thinkingTokens": 1817982,
-    "responses": 2958,
-    "costUsd": 395.2328458000004
+    "cacheWrite1hTokens": 7737512,
+    "cacheReadTokens": 695114861,
+    "outputTokens": 5183656,
+    "thinkingTokens": 1822390,
+    "responses": 2979,
+    "costUsd": 397.0131506000004
   },
   "estimate": {
     "at": "2026-12-25T16:47:50.642Z",
@@ -84,18 +84,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T20:53:06.156Z",
+  "lastResponseAt": "2026-12-25T21:23:47.001Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 416.4527225999992,
   "ownTurns": {
-    "inputTokens": 2157,
+    "inputTokens": 2197,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 7692929,
-    "cacheReadTokens": 282333859,
-    "outputTokens": 1711576,
-    "thinkingTokens": 544032,
-    "responses": 1143,
-    "costUsd": 152.25035180000003
+    "cacheWrite1hTokens": 7737512,
+    "cacheReadTokens": 287810363,
+    "outputTokens": 1727985,
+    "thinkingTokens": 548440,
+    "responses": 1164,
+    "costUsd": 154.03065660000004
   },
   "subagents": {
     "inputTokens": 3812,
@@ -109,14 +109,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5941,
+      "inputTokens": 5981,
       "cacheWrite5mTokens": 18445394,
-      "cacheWrite1hTokens": 7692929,
-      "cacheReadTokens": 688643556,
-      "outputTokens": 5157686,
-      "thinkingTokens": 1816702,
-      "responses": 2947,
-      "costUsd": 394.67659720000034
+      "cacheWrite1hTokens": 7737512,
+      "cacheReadTokens": 694120060,
+      "outputTokens": 5174095,
+      "thinkingTokens": 1821110,
+      "responses": 2968,
+      "costUsd": 396.45690200000035
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -948,12 +948,12 @@
         }
       },
       "rereads": {
-        "calls": 2,
+        "calls": 3,
         "byTool": {
-          "Bash": 2
+          "Bash": 3
         },
-        "estimatedTokens": 891,
-        "estimatedUsd": 0.0088218
+        "estimatedTokens": 1142,
+        "estimatedUsd": 0.0155258
       },
       "billedUsd": null
     }
@@ -967,7 +967,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1251,
+    ".md": 59,
     ".yml": 1,
     ".jsonc": 22,
     ".ts": 56064,
