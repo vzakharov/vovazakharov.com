@@ -1,5 +1,7 @@
 import type { Sized } from '@/kernel/shared/typings';
 
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import {
   LATIN,
@@ -13,24 +15,40 @@ import {
 import { drawSheet, type Papering } from './sheet-paper';
 
 /**
- * What is written on the back of every sheet, a rhyme of two lines, each going
- * on in a second row. It tells a tale, and leaves what to do with a sheet for
- * whoever reads it to see.
+ * What may be written on the back of a haunted sheet: nursery rhymes of two
+ * lines, each line going on in a second row. A rhyme tells a tale, and leaves
+ * what to do with a sheet for whoever reads it to see.
  */
-const WRITTEN = [
-  { text: 'A king once hung his portrait', from: 0 },
-  { text: 'where a king must go alone.', from: 1.6 },
-  { text: 'By morning there were two of him,', from: 0 },
-  { text: 'and still a single throne.', from: 1.6 },
+export const SHEET_RHYMES = [
+  ['Drawn at seven,', 'hung at nine,', 'up by morning,', 'thing of thine.'],
+  ['Paper lady,', 'pinned up tight,', 'went out walking', 'in the night.'],
+  ['Kitty, kitty,', 'by the loo,', 'who was it that', 'pencilled you?'],
 ] as const;
 
-/** A capital, and from one row to the next in capitals: small, for whoever looks. */
-const CAP = 21;
-const ROW_EVERY = 2;
-/** Where the first row begins, in the units a sheet is drawn on by, and how it slopes. */
-const AT = { left: 84, top: 430, tilt: -0.045 };
-const NIB = 2.2;
-const PENCIL = 'rgb(78 74 72 / 80%)';
+const Back = roll.struct({
+  rhyme: roll.pick(SHEET_RHYMES.length),
+  /** How far down the sheet it begins, in the units a sheet is drawn on by, and how it slopes. */
+  down: roll.uniform(350, 520),
+  tilt: roll.uniform(-0.07, 0.02),
+});
+
+const word = pathHash('0');
+
+const backOf = (sheet: string) =>
+  rollWith(Back, (path) => word(`cube/sheet/${sheet}/back/${path}`));
+
+/** The rhyme on the back of the sheet `sheet` names. */
+export const rhymeOn = (sheet: string): (typeof SHEET_RHYMES)[number] =>
+  SHEET_RHYMES[backOf(sheet).rhyme] ?? SHEET_RHYMES[0];
+
+/** A capital, and from one row to the next in capitals. */
+const CAP = 34;
+const ROW_EVERY = 1.95;
+/** Where a line begins, and how much further in it goes on, in capitals. */
+const LEFT = 130;
+const INDENT = 1.2;
+const NIB = 2.6;
+const PENCIL = 'rgb(78 74 72 / 75%)';
 /** Whose hand it is in, one for every sheet there is. */
 const HAND = 7;
 
@@ -47,12 +65,18 @@ export function drawSheetBack(
   context.scale(1, -1);
   drawSheet(context, sized, sheet);
   context.restore();
+  const { down, tilt } = backOf(sheet);
   context.save();
   context.scale(width / JOTTED_ON.wide, height / JOTTED_ON.tall);
-  context.translate(AT.left, AT.top);
-  context.rotate(AT.tilt);
-  const lines = WRITTEN.flatMap(({ text, from }, row) =>
-    placedAt(strokes(text, LATIN), 1, from, -row * ROW_EVERY),
+  context.translate(LEFT, down);
+  context.rotate(tilt);
+  const lines = rhymeOn(sheet).flatMap((text, row) =>
+    placedAt(
+      strokes(text, LATIN),
+      1,
+      row % 2 === 0 ? 0 : INDENT,
+      -row * ROW_EVERY,
+    ),
   );
   paintStrokes(context, scrawled(lines, HAND), {
     leftPixel: 0,
