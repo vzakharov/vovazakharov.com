@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1160,
-    "cacheWrite5mTokens": 128228,
+    "inputTokens": 1100,
+    "cacheWrite5mTokens": 1206,
     "cacheWrite1hTokens": 172370,
-    "cacheReadTokens": 12750412,
-    "outputTokens": 56586,
+    "cacheReadTokens": 8176193,
+    "outputTokens": 34807,
     "thinkingTokens": 10399,
-    "responses": 79,
-    "costUsd": 6.0912264
+    "responses": 48,
+    "costUsd": 3.7243866
   },
   "estimate": {
     "at": "2026-11-18T19:00:07.916Z",
@@ -29,19 +29,19 @@
     "comment": null
   },
   "orientation": {
-    "endedBy": "Write",
-    "endedOn": "vovazakharov.com/tmp/explainer/2026-11-18-cube-portal-tempo.artifact.html",
-    "endedAt": "2026-11-18T18:56:37.464Z",
-    "contextTokens": 159549,
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-11-18T19:00:20.565Z",
+    "contextTokens": 174782,
     "spend": {
-      "inputTokens": 28,
+      "inputTokens": 49,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 104628,
-      "cacheReadTokens": 1817526,
-      "outputTokens": 6421,
-      "thinkingTokens": 3235,
-      "responses": 15,
-      "costUsd": 1.3290612
+      "cacheWrite1hTokens": 119810,
+      "cacheReadTokens": 3504882,
+      "outputTokens": 17482,
+      "thinkingTokens": 4470,
+      "responses": 25,
+      "costUsd": 2.0092923999999996
     }
   },
   "sessionId": "a892935d-2b91-57c5-804d-58deffd8bfcc",
@@ -79,34 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1160,
-      "cacheWrite5mTokens": 128228,
+      "inputTokens": 1100,
+      "cacheWrite5mTokens": 1206,
       "cacheWrite1hTokens": 172370,
-      "cacheReadTokens": 12750412,
-      "outputTokens": 56586,
+      "cacheReadTokens": 8176193,
+      "outputTokens": 34807,
       "thinkingTokens": 10399,
-      "responses": 79,
-      "costUsd": 6.0912264
+      "responses": 48,
+      "costUsd": 3.7243866
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
     "events": 33,
-    "matched": 0,
-    "matchedTableUsd": 0.0,
-    "matchedEventUsd": 0.0,
+    "matched": 31,
+    "matchedTableUsd": 2.3668397999999997,
+    "matchedEventUsd": 2.3668397999999997,
     "unseen": {
-      "sdk": {
-        "inputTokens": 60,
-        "cacheWrite5mTokens": 127022,
-        "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 4574219,
-        "outputTokens": 21779,
-        "thinkingTokens": 0,
-        "responses": 31,
-        "costUsd": 2.3668397999999997
-      },
       "prompt_suggestion": {
         "inputTokens": 1012,
         "cacheWrite5mTokens": 1206,
@@ -130,5 +120,70 @@
     ".md": 405,
     ".yaml": 39,
     ".ts": 288
+  },
+  "earlier": {
+    "through": "2026-11-18T19:56:02.415Z",
+    "total": {
+      "inputTokens": 566,
+      "cacheWrite5mTokens": 842,
+      "cacheWrite1hTokens": 127022,
+      "cacheReadTokens": 4748999,
+      "outputTokens": 21791,
+      "thinkingTokens": 4770,
+      "responses": 32,
+      "costUsd": 2.4107958
+    },
+    "ownTurns": {
+      "inputTokens": 60,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 127022,
+      "cacheReadTokens": 4574219,
+      "outputTokens": 21779,
+      "thinkingTokens": 4770,
+      "responses": 31,
+      "costUsd": 2.3668397999999997
+    },
+    "subagents": {
+      "inputTokens": 0,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "responses": 0,
+      "costUsd": 0.0
+    },
+    "byRate": {
+      "claude-opus-5-5/standard": {
+        "inputTokens": 566,
+        "cacheWrite5mTokens": 842,
+        "cacheWrite1hTokens": 127022,
+        "cacheReadTokens": 4748999,
+        "outputTokens": 21791,
+        "thinkingTokens": 4770,
+        "responses": 32,
+        "costUsd": 2.4107958
+      }
+    },
+    "warnings": [],
+    "chat": 44,
+    "telemetry": {
+      "events": 32,
+      "matched": 31,
+      "matchedTableUsd": 2.3668397999999997,
+      "matchedEventUsd": 2.3668397999999997,
+      "unseen": {
+        "prompt_suggestion": {
+          "inputTokens": 506,
+          "cacheWrite5mTokens": 842,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 174780,
+          "outputTokens": 12,
+          "thinkingTokens": 0,
+          "responses": 1,
+          "costUsd": 0.043956
+        }
+      }
+    }
   }
 }
