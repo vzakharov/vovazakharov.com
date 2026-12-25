@@ -54,6 +54,7 @@ describe('createMachines', () => {
     const glass = blankGlass();
     const [play, demo] = [machine.play(null), machine.demo(null)];
     assert.ok(play !== null && demo !== null);
+    for (const input of [0, PAD.button]) play.frame(0.1, input, glass);
     for (let nth = 0; nth < 100; nth += 1) {
       play.frame(0.1, PAD.left, glass);
       demo.frame(0.1, 0, glass);

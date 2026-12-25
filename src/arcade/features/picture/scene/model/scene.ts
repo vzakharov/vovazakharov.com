@@ -32,8 +32,8 @@ export type Scene = Timed &
       }
     /** The name, the maker and the year, and a line that blinks. */
     | { show: 'title'; prompt: string }
-    /** How it is played, `kin` the line that says which known game it is nearest. */
-    | { show: 'card'; kin: string }
+    /** How it is played, and a line at its foot. */
+    | { show: 'card'; foot: string }
     | {
         show: 'scores';
         scores: ReadonlyArray<{ who: string; score: number }>;

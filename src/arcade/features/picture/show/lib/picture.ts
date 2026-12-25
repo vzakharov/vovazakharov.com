@@ -56,7 +56,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
           break;
         }
         case 'card': {
-          card().draw(canvas, scene.kin, scene.seconds);
+          card().draw(canvas, scene.foot, scene.seconds);
           break;
         }
         case 'scores': {

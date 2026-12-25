@@ -130,7 +130,7 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
   );
   const scenes: Scene[] = [
     { show: 'title', prompt: 'PRESS BUTTON', seconds: 5.2 },
-    { show: 'card', kin: 'HALF WAY TO NOWHERE', seconds: 1 },
+    { show: 'card', foot: 'HALF WAY TO NOWHERE', seconds: 1 },
     ...played(design, Number(number) || 1, moments),
   ];
   const sign = blankGlass(320, 80);
