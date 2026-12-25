@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6d89f86bf13925ca79f668df54e49fe86afacfe1
+          ref: a4982950e326b206a33f437b064b6009caceba23
           persist-credentials: false
           sparse-checkout: studio
       - name: Fetch and verify the rendering tools
@@ -96,6 +96,6 @@ jobs:
         run: |
           set -eu
           repo=vzakharov/vovazakharov.com
-          gh api "repos/$repo/releases/496976530" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.1" and .target_commitish=="6d89f86bf13925ca79f668df54e49fe86afacfe1" and (.assets | length)==0'
+          gh api "repos/$repo/releases/496976530" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.1" and .target_commitish=="a4982950e326b206a33f437b064b6009caceba23" and (.assets | length)==0'
           sha256sum -c SHA256SUMS.txt
           gh release upload horizons-studio-v2.1 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
