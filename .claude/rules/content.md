@@ -291,8 +291,8 @@ collections' documents; the rest is held by reading.
   transcribe.
 - **Every asset a document points at lives under `assets/`, never off-site.** A
   `github.com/user-attachments/…` URL is what a drag-and-drop into an issue
-  leaves behind, and it holds up in a browser — but the PDF run prints through a
-  headless Chromium that may have no route to that host, and a fetch it loses
+  leaves behind, and it holds up in a browser — but the PDF run's Chromium
+  resolves no host but the one it prints from, so an image from anywhere else
   becomes a broken-image icon in a PDF the run still exits 0 on. Self-hosting
   also buys the typable URL the trap above wants.
   `scripts/export-github-item.py`'s fetch ladder downloads an attachment the
