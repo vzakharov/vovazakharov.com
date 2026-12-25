@@ -3,7 +3,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import { CUTS, type Metre } from '../config/metres';
 
 /** When something sounds, in steps from the start of what it is in, and for how many. */
-export type Span = { at: number; long: number };
+export type Span = { onset: number; stepsLong: number };
 
 export const stepsOf = ({ beats }: Metre): number =>
   beats.reduce((sum, beat) => sum + beat, 0);
@@ -24,9 +24,9 @@ export function stressOf(metre: Metre, at: number): number {
 
 /** Spans end to end, as long as `lengths`. */
 export const inRow = (lengths: readonly number[], from = 0): Span[] =>
-  lengths.map((long, n) => ({
-    at: from + lengths.slice(0, n).reduce((sum, length) => sum + length, 0),
-    long,
+  lengths.map((stepsLong, n) => ({
+    onset: from + lengths.slice(0, n).reduce((sum, length) => sum + length, 0),
+    stepsLong,
   }));
 
 /** The cuts a machine's rhythms are made of: few, so that one comes back. */

@@ -1,10 +1,10 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design } from '@/arcade/entities/game';
 
+import { type Rig, rigOf } from '../../rig';
 import { conduct, type Voice } from './conduct';
 import type { Deck } from './deck';
 import { type Calls, callsOf } from './figures';
-import { type Rig, rigOf } from './rig';
 import { type Tape, tapeOf } from './tape';
 
 /** What a machine's sound is made from: its game, its dice, and the name it says where it can speak. */

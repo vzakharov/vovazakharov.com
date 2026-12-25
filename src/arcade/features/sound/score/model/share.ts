@@ -26,7 +26,8 @@ export function shared(
   channels: Chip['channels'],
 ): Note[] {
   const inOrder = notes.toSorted(
-    (one, other) => one.at - other.at || RANKS[other.part] - RANKS[one.part],
+    (one, other) =>
+      one.onset - other.onset || RANKS[other.part] - RANKS[one.part],
   );
   const last = new Map<number, Note>();
   const kept: Note[] = [];
@@ -35,20 +36,20 @@ export function shared(
     const before = last.get(channel);
     if (before !== undefined) {
       const isUnder = RANKS[note.part] < RANKS[before.part];
-      const since = note.at - before.at;
+      const since = note.onset - before.onset;
       if (since === 0) {
         if (
           before.part === 'lead' &&
           note.part === 'chord' &&
-          before.long >= BROKEN
+          before.stepsLong >= BROKEN
         ) {
-          const apart = note.pitch - before.pitch;
+          const apart = note.semitone - before.semitone;
           before.also = [apart, ...note.also.map((more) => apart + more)];
         }
         continue;
       }
-      if (isUnder && since < Math.min(HEARD, before.long)) continue;
-      before.long = Math.min(before.long, since);
+      if (isUnder && since < Math.min(HEARD, before.stepsLong)) continue;
+      before.stepsLong = Math.min(before.stepsLong, since);
     }
     const own = { ...note };
     kept.push(own);

@@ -22,14 +22,14 @@ export const SCORE_KINDS = [
 export type ScoreKind = (typeof SCORE_KINDS)[number];
 
 export const KIND_WEIGHTS: Record<ScoreKind, Suited> = {
-  tune: { weight: 34, suits: { haste: 14, calm: 6, threat: 4 } },
-  groove: { weight: 10, suits: { haste: 12, threat: 4 } },
-  round: { weight: 5, suits: { puzzle: 14, calm: 4 } },
-  phases: { weight: 5, suits: { puzzle: 16, calm: 6 } },
-  drift: { weight: 3, suits: { calm: 20, puzzle: 4 } },
-  heart: { weight: 3, suits: { threat: 9 } },
-  siren: { weight: 1.5, suits: { threat: 2, haste: 3 } },
-  hush: { weight: 1, suits: { threat: 2, calm: 2 } },
+  tune: { odds: 34, suits: { haste: 14, calm: 6, threat: 4 } },
+  groove: { odds: 10, suits: { haste: 12, threat: 4 } },
+  round: { odds: 5, suits: { puzzle: 14, calm: 4 } },
+  phases: { odds: 5, suits: { puzzle: 16, calm: 6 } },
+  drift: { odds: 3, suits: { calm: 20, puzzle: 4 } },
+  heart: { odds: 3, suits: { threat: 9 } },
+  siren: { odds: 1.5, suits: { threat: 2, haste: 3 } },
+  hush: { odds: 1, suits: { threat: 2, calm: 2 } },
 };
 
 /** What a machine with no chip has circuits for. */

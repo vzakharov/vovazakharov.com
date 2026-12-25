@@ -1,9 +1,8 @@
 /** A machine's sound put on a tape: nothing here is heard, and all of it can be measured. */
-import { blankGlass } from '@/arcade/shared/glass';
-import type { Rolls } from '@/arcade/shared/rolls';
+import type { SampleRated, Timed } from '@/kernel/shared/typings';
+
 import {
   begin,
-  type Design,
   gameOf,
   moveOf,
   NOVICE,
@@ -13,13 +12,11 @@ import {
   TICKS,
 } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
-import { onTape } from '@/arcade/features/sound';
+import { onTape, type SoundOf } from '@/arcade/features/sound';
 import { sessionOf } from '@/arcade/widgets/machine';
 
-export type Machine = { design: Design; rolls: Rolls; name?: string };
-
 /** How long is taped, and at how many samples a second. */
-export type Reel = { seconds: number; rate: number };
+export type Reel = Timed & SampleRated;
 
 const FRAME = 1 / 60;
 
@@ -37,8 +34,8 @@ const UNSEEN: Picture = {
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
 export function playTaped(
-  machine: Machine,
-  { seconds, rate }: Reel,
+  machine: SoundOf,
+  { seconds, sampleRate: rate }: Reel,
 ): { samples: Float32Array; told: number; coins: number } {
   const { tape, playOn: seated } = onTape(machine, rate);
   const { design } = machine;
@@ -67,12 +64,11 @@ export function playTaped(
         },
       },
       seed,
-      says: { won: '', lost: '' },
+      says: { won: () => '', lost: '' },
     });
     return { moves, session };
   };
 
-  const glass = blankGlass();
   let { moves, session } = begun();
   for (let at = 0; at < seconds - TAIL; at += FRAME) {
     tape.wind(at);
@@ -81,10 +77,9 @@ export function playTaped(
       ({ moves, session } = begun());
     }
     const played = moves;
-    session.frame(
+    session.run(
       FRAME,
       (tick) => played[Math.floor(tick / every) % played.length] ?? 0,
-      glass,
     );
   }
   session.dispose();
@@ -93,8 +88,8 @@ export function playTaped(
 
 /** The tune by itself, from the coin on: a game in which nothing ever happens. */
 export function tuneTaped(
-  machine: Machine,
-  { seconds, rate }: Reel,
+  machine: SoundOf,
+  { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, voice } = onTape(machine, rate);
   const game = gameOf(machine.design);
@@ -109,8 +104,8 @@ export function tuneTaped(
 
 /** A machine's calls to whoever passes, a second apart rather than as far as they are in a room. */
 export function callsTaped(
-  machine: Machine,
-  { seconds, rate }: Reel,
+  machine: SoundOf,
+  { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, calls } = onTape(machine, rate);
   for (let [nth, from] = [0, 0.2]; from < seconds; nth += 1) {
@@ -118,7 +113,7 @@ export function callsTaped(
     let step = making.next();
     while (step.done !== true) step = making.next();
     let gone = 0;
-    for (const { samples, at, until } of step.value) {
+    for (const { samples, startsAt: at, endsAt: until } of step.value) {
       const end = Math.min(until, at + samples.length / rate);
       tape.over(samples, from + at).cut(from + end);
       gone = Math.max(gone, end);

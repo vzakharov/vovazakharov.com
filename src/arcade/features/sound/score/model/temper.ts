@@ -70,10 +70,10 @@ export function temperOf(design: Design): Temper {
 }
 
 /** `weight` and what `temper` adds to it. */
-export function suited({ weight, suits }: Suited, temper: Temper): number {
+export function suited({ odds, suits }: Suited, temper: Temper): number {
   const { threat = 0, haste = 0, calm = 0, puzzle = 0 } = suits;
   return (
-    weight +
+    odds +
     threat * temper.threat +
     haste * temper.haste +
     calm * temper.calm +

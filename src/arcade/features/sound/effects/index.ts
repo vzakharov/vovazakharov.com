@@ -1,1 +1,6 @@
-export { type Effect, type Effects, effectsOf } from './model/effects';
+export {
+  type Effect,
+  type Effects,
+  effectsOf,
+  type Weighty,
+} from './model/effects';

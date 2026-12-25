@@ -4,3 +4,4 @@ export * from './engine';
 export * from './grammar';
 export * from './kin';
 export * from './words';
+export * from './slot';

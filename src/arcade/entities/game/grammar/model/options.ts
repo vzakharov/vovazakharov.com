@@ -4,10 +4,12 @@ import { AIMS, type LinkGene, PERILS, TWISTS } from '../config/genes';
 import { linksFor, startOn } from './compile';
 import { settingsOf } from './finish';
 import { complete, type Said } from './invent';
-import type { Part } from './sentence';
+import type { Part, PARTS } from './sentence';
 
 /** What each part of a sentence could say, the rest of it standing as it is. */
-export type Options = Readonly<Record<Part, readonly string[]>>;
+export type Options = {
+  readonly [P in Part]: ReadonlyArray<(typeof PARTS)[P][number]>;
+};
 
 /** The links that could stand last in `chain`, or next where something more has to. */
 function lastLinks(
