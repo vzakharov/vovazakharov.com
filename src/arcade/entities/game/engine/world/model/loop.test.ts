@@ -7,7 +7,7 @@ import { begin, bodiesSeen } from '../../play';
 import { RACE } from '../../races.test-kit';
 import { cellAt, isShut } from './board';
 import { type Game, gameOf } from './game';
-import { roadCells, startOfRoad } from './loop';
+import { startOfRoad } from './loop';
 import { tileAt, type World } from './world';
 
 const SEEDS = Array.from({ length: 40 }, (_, n) => n + 1);
@@ -41,12 +41,15 @@ function shutAt({ wide }: Game, road: readonly number[], middle: number) {
 
 describe('a road', () => {
   for (const board of BOARDS) {
-    const game = gameOf({ ...RACE, board: { ...RACE.board, ...board } });
-    const gates = game.design.kinds[2]?.stock.count ?? 0;
+    const games = SEEDS.map((seed) =>
+      gameOf({ ...RACE, seed, board: { ...RACE.board, ...board } }),
+    );
+    const gates = RACE.kinds[2]?.stock.count ?? 0;
 
     it(`comes round to where it began on ${board.wide} by ${board.tall}`, () => {
-      for (const seed of SEEDS) {
-        const world = begin(game, seed);
+      for (const game of games) {
+        const { seed } = game.design;
+        const world = begin(game, 1);
         const road = freeIn(game, world);
         const middles = bodiesSeen(world)
           .filter(({ kind }) => kind === 2)
@@ -60,8 +63,8 @@ describe('a road', () => {
     });
 
     it(`has all of them begin on it, headed along it, on ${board.wide} by ${board.tall}`, () => {
-      for (const seed of SEEDS) {
-        const world = begin(game, seed);
+      for (const game of games) {
+        const world = begin(game, 1);
         const starts = [0, 1, 2, 3].map((nth) => startOfRoad(game, world, nth));
         assert.equal(new Set(starts.map((one) => one?.onCell)).size, 4);
         for (const start of starts) {
@@ -74,13 +77,11 @@ describe('a road', () => {
     });
   }
 
-  it('is another for another seed', () => {
-    const game = gameOf(RACE);
-    const roads = SEEDS.map((seed) =>
-      roadCells(game, begin(game, seed))
-        .toSorted((a, b) => a - b)
-        .join(','),
-    );
+  it('is another in another game', () => {
+    const roads = SEEDS.map((seed) => {
+      const game = gameOf({ ...RACE, seed });
+      return freeIn(game, begin(game, 1)).join(',');
+    });
     assert.ok(new Set(roads).size > 8);
   });
 });

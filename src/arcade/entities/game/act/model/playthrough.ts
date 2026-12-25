@@ -1,9 +1,14 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Seeded } from '@/kernel/shared/typings';
 
 import { TICKS } from '../../design';
 import { type Briefing, briefingOf } from './briefing';
-import { type Going, runOf, type Staged, type Ticking } from './run';
+import {
+  type Going,
+  runOf,
+  type Staged,
+  type Ticking,
+  type WithLuck,
+} from './run';
 import type { WithActs } from './script';
 
 /** Ticks a board is held between an act's end and what follows it. */
@@ -12,11 +17,9 @@ const HELD = 2.4 * TICKS;
 /** Ticks the last board stays before the machine is anybody's again. */
 const PARTING = 4 * TICKS;
 
-/** What a play is made of: the game's acts, and the seed its luck is thrown from. */
-export type Coin<Act> = Seeded &
+/** What a play is made of: the game's acts, and what its luck is thrown from. */
+export type Coin<Act> = WithLuck &
   WithActs<Act> & {
-    /** Has every door open on the game the critic played, for its moves to fit. */
-    areDoorsAlike?: boolean;
     /** Has each game's card stand before it, for somebody who presses buttons. */
     hasCards?: boolean;
   };
@@ -47,10 +50,9 @@ export type Playthrough<Act> = Ticking<Act> &
 export function playthroughOf<Act extends Staged<Act>>({
   acts,
   seed,
-  areDoorsAlike = false,
   hasCards = false,
 }: Coin<Act>): Playthrough<Act> {
-  const run = runOf(acts, seed, areDoorsAlike ? 0 : undefined);
+  const run = runOf(acts, seed);
   const briefing = hasCards ? briefingOf<Act>() : null;
   briefing?.turnTo(run.now().act);
   let ticks = 0;

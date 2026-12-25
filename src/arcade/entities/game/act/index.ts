@@ -13,7 +13,7 @@ export {
   playthroughOf,
 } from './model/playthrough';
 export { pressesRead, pressing, type Replayable } from './model/presses';
-export { type Staged } from './model/run';
+export type { Staged, WithLuck } from './model/run';
 export {
   type Act,
   completeScript,

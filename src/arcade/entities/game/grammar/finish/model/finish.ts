@@ -360,6 +360,7 @@ export function finish(
   const { board, laws, kinds, rules, reactions, aim, losses } = draft;
   const { deed, meter, lives, leads, falling } = draft;
   return {
+    seed: rolls.whole('seed', 0, 999_999),
     board,
     laws,
     kinds,

@@ -75,17 +75,29 @@ export type Carried = WithLives & WithScore;
 /** What a round has come to, and how long it has taken. */
 export type Tallied = Carried & Ticked;
 
-/** The world as round `round` of `game` begins, everything in it drawn from `seed`. */
+/** Seeds between two games behind doors of one act: another lie of the same land behind each. */
+const NEXT_DOOR = 101;
+
+/** Seeds between two rounds. */
+const NEXT_ROUND = 7919;
+
+/**
+ * The world as round `round` of `game` begins. How it lies is the game's own,
+ * the same for whoever plays it, and another behind each of the `doors` gone
+ * through; what luck there is in it from then on is thrown from `seed`.
+ */
 export function begin(
   game: Game,
   seed: number,
   round = 1,
   carried: Carried | null = null,
+  doors = 0,
 ): World {
   const world = blankWorld();
-  const { kinds, laws, meter, lives } = game.design;
+  const { kinds, laws, meter, lives, seed: own } = game.design;
+  const apart = doors * NEXT_DOOR + round * NEXT_ROUND;
   Object.assign(world.whole, {
-    [AT.seed]: seed + round * 7919,
+    [AT.seed]: own + apart,
     [AT.score]: carried?.score ?? 0,
     [AT.lives]: carried?.lives ?? lives,
     [AT.round]: round,
@@ -127,6 +139,10 @@ export function begin(
     world.whole[AT.tick] = ago;
     keepTrace(world);
   }
-  world.whole[AT.tick] = 0;
+  Object.assign(world.whole, {
+    [AT.tick]: 0,
+    [AT.seed]: seed + apart,
+    [AT.draws]: 0,
+  });
   return world;
 }

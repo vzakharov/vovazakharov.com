@@ -321,3 +321,18 @@ own goal first stood, but written as an aim of its own, `outplay`, whose rival
 slope went above falling: whoever has a goal has it by the same rules as the
 player, and `outplay` is the case where the goal is a place of the other's.
 Sentences with `outplay` go on playing to the bit as they did.
+
+## A machine's boards are its own
+
+The lead's decision, after racing: every play used to deal the board anew, while
+the critic always tried the same one deal. So a verdict of "can be won" was
+about a board no player got: of 120 levels of the Sokoban sentence three can be
+won, and the machine passed on one of them. All demos of one size of maze or
+road showed one and the same maze or road.
+
+A design has a `seed` of its own now. Its boards are laid by it, the same in
+every play and another for each round and behind each door; the critic plays that
+very board, and only the luck in motion is thrown from the play's seed. So what
+was proven is what a player gets, a level can be learned, and everybody's
+recorded scores are of one level. Every old sentence plays otherwise, which by
+Vova's rule is a major version: `1.0`.

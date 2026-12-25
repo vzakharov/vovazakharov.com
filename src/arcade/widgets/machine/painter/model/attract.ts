@@ -1,12 +1,7 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { rollsOf } from '@/arcade/shared/rolls';
 import { ranked, type Row } from '@/arcade/shared/scores';
-import {
-  CRITIC_SEED,
-  everyAct,
-  readScript,
-  TICKS,
-} from '@/arcade/entities/game';
+import { everyAct, readScript, TICKS } from '@/arcade/entities/game';
 import { PAGE_STANDS } from '@/arcade/features/picture';
 
 import { type Moment, msOf, type Scored } from '../../asks';
@@ -69,8 +64,7 @@ export function attracting(held: Held): Attract {
     sessionOf({
       acts: [act],
       voiceOf: () => null,
-      seed: CRITIC_SEED,
-      areDoorsAlike: true,
+      seed: null,
       says: {
         won: ({ words }) => words.victory,
         lost: ({ words }) => words.defeat,

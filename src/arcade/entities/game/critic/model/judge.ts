@@ -41,7 +41,7 @@ type Showing = Tallied & Decided;
 export type Verdict = {
   /** Null where the game holds. */
   fault: Fault | null;
-  /** The best player's round, move by move, from `seed`. */
+  /** The best player's round, move by move, from the design's own seed. */
   moves: readonly number[];
   best: Showing;
   /** How many of `NOVICES` rounds a beginner wins. */
@@ -61,9 +61,6 @@ export function verdictOn(verdicts: readonly Verdict[]): Verdict {
     novices: Math.min(...verdicts.map(({ novices }) => novices)),
   };
 }
-
-/** The seed the critic plays from, which its best play is shown again from. */
-export const CRITIC_SEED = 11;
 
 /** How long a round is watched at most, whatever it says itself. */
 const LONGEST = 130 * TICKS;
@@ -94,10 +91,11 @@ const held = ({ deed }: Design): number[] => {
 };
 
 /** What is wrong with a game that takes no thought to see; null where nothing is. */
-function* dullness(game: Game, seed: number): Stepped<Fault | null> {
+function* dullness(game: Game): Stepped<Fault | null> {
+  const { design } = game;
+  const { seed } = design;
   const { isWon: isIdle } = yield* show(game, seed, () => 0);
   if (isIdle) return 'idle';
-  const { design } = game;
   for (const input of held(design)) {
     const { isWon } = yield* show(game, seed, () => input);
     if (isWon) return 'stuck';
@@ -112,10 +110,11 @@ function* dullness(game: Game, seed: number): Stepped<Fault | null> {
 }
 
 /** Plays `design` as an idler, a masher, a beginner and a master, a move to a step, and says whether it is a game. */
-export function* judge(design: Design, seed: number): Stepped<Verdict> {
+export function* judge(design: Design): Stepped<Verdict> {
+  const { seed } = design;
   const game = gameOf(design);
   const none: Showing = { isWon: false, ticks: 0, lives: 0, score: 0 };
-  const dull = yield* dullness(game, seed);
+  const dull = yield* dullness(game);
   if (dull !== null) return { fault: dull, moves: [], best: none, novices: 0 };
   const world = begin(game, seed);
   const master = planning(game, MASTER, seed);

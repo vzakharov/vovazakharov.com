@@ -5,6 +5,7 @@ import {
   type Heard,
   type Keeper,
   type Passing,
+  type Playing,
   turnOf,
   type WithPlay,
 } from '@/arcade/widgets/machine';
@@ -12,14 +13,14 @@ import {
 import type { Standing } from '../../row';
 import type { SightStore } from '../model/sight';
 
-export type Player = 'you' | 'expert';
+/** What goes on at the machine somebody has taken: a play, and what is then asked about its score. */
+type Taken = { taken: Standing; passing: Passing & CanDispose };
 
-/** Somebody's play at a machine, and what the machine then asks about its score. */
-type OnNow = WithPlay & {
-  by: Player;
-  taken: Standing;
-  passing: Passing & CanDispose;
-};
+type Yours = Taken & WithPlay & { by: 'you' };
+
+type OnNow = Yours | (Taken & { by: 'expert'; play: Playing });
+
+export type Player = OnNow['by'];
 
 type PlaysIn = {
   sights: SightStore;
@@ -36,7 +37,7 @@ export function playsIn({ sights, keeper, isRewired, onLeft }: PlaysIn) {
   let onNow: OnNow | null = null;
 
   /** Puts a play of whoever is here among those they keep a ticket of. */
-  const shelve = ({ play, taken: { game, nth } }: OnNow): void => {
+  const shelve = ({ play, taken: { game, nth } }: Yours): void => {
     if (game === null) return;
     const {
       text,
@@ -63,34 +64,39 @@ export function playsIn({ sights, keeper, isRewired, onLeft }: PlaysIn) {
     sights.tell({ playing: 'nobody' });
   };
 
+  /** What `by` begins at the machine `taken`; null where it cannot yet be played. */
+  const begun = (by: Player, taken: Standing, heard: Heard): OnNow | null => {
+    const { machine } = taken;
+    const picture = machine?.held()?.picture;
+    if (machine === null || picture === undefined) return null;
+    if (by === 'expert') {
+      const play = machine.demo(heard);
+      return play && { by, play, taken, passing: play };
+    }
+    const play = machine.play(heard);
+    if (play === null) return null;
+    const passing = turnOf(
+      { play, picture, lingers: 0 },
+      { hear: shelveYours, offer: () => keeper?.offer(play) ?? null },
+    );
+    return { by, play, taken, passing };
+  };
+
   return {
     by: (): Player | null => onNow?.by ?? null,
     /** Begins a play at the machine `standing`; where it cannot yet, there is none. */
     begin: (by: Player, standing: Standing, heard: Heard): void => {
       leave();
-      const { machine, stand } = standing;
-      const picture = machine?.held()?.picture;
-      const play = machine?.[by === 'you' ? 'play' : 'demo'](heard) ?? null;
-      if (play === null || picture === undefined) return;
-      const passing =
-        by === 'expert'
-          ? play
-          : turnOf(
-              { play, picture, lingers: 0 },
-              {
-                hear: shelveYours,
-                offer: () => keeper?.offer(play) ?? null,
-              },
-            );
-      onNow = { play, by, taken: standing, passing };
+      onNow = begun(by, standing, heard);
+      if (onNow === null) return;
       shelveYours();
-      if (by === 'you') stand.focus();
+      if (by === 'you') standing.stand.focus();
       sights.tell({ playing: by });
     },
     /** One frame of the play that is on, `held` on the panel. */
     goOn: (seconds: number, held: number): void => {
       if (onNow === null) return;
-      const { play, by, taken, passing } = onNow;
+      const { by, play, taken, passing } = onNow;
       const wasFeat = play.isFeat();
       taken.stand.show((glass) => {
         passing.frame(seconds, held, glass);

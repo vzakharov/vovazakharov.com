@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5366,
-    "cacheWrite5mTokens": 16478354,
-    "cacheWrite1hTokens": 6211506,
-    "cacheReadTokens": 614731143,
-    "outputTokens": 4800670,
-    "thinkingTokens": 1694488,
-    "responses": 2642,
-    "costUsd": 350.5086619999999
+    "inputTokens": 5357,
+    "cacheWrite5mTokens": 16193026,
+    "cacheWrite1hTokens": 6124824,
+    "cacheReadTokens": 614038987,
+    "outputTokens": 4797968,
+    "thinkingTokens": 1693969,
+    "responses": 2638,
+    "costUsd": 348.1960587999999
   },
   "estimate": {
     "at": "2026-12-25T14:02:19.022Z",
@@ -69,7 +69,7 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-accounts",
+  "branch": "claude/cube-arcade-5e0u2h",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T14:46:01.488Z",
+  "lastResponseAt": "2026-12-25T14:43:41.070Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1738,
+    "inputTokens": 1735,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6211506,
-    "cacheReadTokens": 227125297,
-    "outputTokens": 1442999,
-    "thinkingTokens": 452822,
-    "responses": 921,
-    "costUsd": 123.98403939999989
+    "cacheWrite1hTokens": 6124824,
+    "cacheReadTokens": 226717613,
+    "outputTokens": 1441464,
+    "thinkingTokens": 452613,
+    "responses": 919,
+    "costUsd": 123.17833459999989
   },
   "subagents": {
-    "inputTokens": 3628,
-    "cacheWrite5mTokens": 16478354,
+    "inputTokens": 3622,
+    "cacheWrite5mTokens": 16193026,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 387605846,
-    "outputTokens": 3357671,
-    "thinkingTokens": 1241666,
-    "responses": 1721,
-    "costUsd": 226.52462259999942
+    "cacheReadTokens": 387321374,
+    "outputTokens": 3356504,
+    "thinkingTokens": 1241356,
+    "responses": 1719,
+    "costUsd": 225.0177241999994
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5338,
-      "cacheWrite5mTokens": 16333913,
-      "cacheWrite1hTokens": 6211506,
-      "cacheReadTokens": 613736342,
-      "outputTokens": 4791109,
-      "thinkingTokens": 1693208,
-      "responses": 2631,
-      "costUsd": 349.95241339999984
+      "inputTokens": 5329,
+      "cacheWrite5mTokens": 16048585,
+      "cacheWrite1hTokens": 6124824,
+      "cacheReadTokens": 613044186,
+      "outputTokens": 4788407,
+      "thinkingTokens": 1692689,
+      "responses": 2627,
+      "costUsd": 347.63981019999983
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -767,35 +767,6 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
-    },
-    {
-      "at": "2026-12-25T14:45:53.681Z",
-      "trigger": "auto",
-      "compactedFrom": 350024,
-      "summaryChars": 35828,
-      "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
-        "spend": {
-          "inputTokens": 8,
-          "cacheWrite5mTokens": 285328,
-          "cacheWrite1hTokens": 79622,
-          "cacheReadTokens": 350890,
-          "outputTokens": 1775,
-          "thinkingTokens": 441,
-          "responses": 3,
-          "costUsd": 2.169326
-        }
-      },
-      "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
-      },
-      "billedUsd": null
     }
   ],
   "telemetry": null,
@@ -810,10 +781,10 @@
     ".md": 1124,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 54857,
-    ".json": 684,
-    ".tsx": 1598,
-    ".scss": 1985,
+    ".ts": 54040,
+    ".json": 675,
+    ".tsx": 1413,
+    ".scss": 1925,
     ".sql": 3,
     ".js": 2,
     ".wgsl": 144

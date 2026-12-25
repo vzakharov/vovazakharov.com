@@ -159,7 +159,7 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
 30. On recorded scores that vanish: "old games become new games -- this isn't a
     problem per se […]; old games become unplayable due to language changes --
     this needs to be solved by versioning" — every score keeps the language's
-    version, `0.1` now. A computer in one's room that loads any game with a
+    version, `1.0` now, since a machine's boards became its own. A computer in one's room that loads any game with a
     recorded score is his idea for later.
 31. On invented names: "no; there should be no highscores in the beginning at
     all" and "the name is always the actual (dahnencoded) name of the player" —

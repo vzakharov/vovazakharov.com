@@ -139,7 +139,9 @@ Each works on a branch of its own from this one, and the lead merges
       `0a88e53dd7`; the PR is #331, a draft
 - [x] a version for the language, kept beside every recorded score, and a test
       that tells whether old sentences still play as they did; it stands at
-      `0.1`, races being its new words
+      `1.0`
+- [x] a machine's boards are its own, the same in every play, so that what the
+      critic proved is what a player gets (`steering-language.md`)
 - [x] no invented names on the score tables; a row is its player's public ID,
       said by `shownId`, and nobody signs with letters
 - [x] the search goes through the machines of the rooms around the player,

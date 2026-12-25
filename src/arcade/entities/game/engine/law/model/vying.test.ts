@@ -38,22 +38,21 @@ const bodiesOf = (world: World, kind: number): number[] =>
 describe('those who vie', () => {
   it('get all the way round whatever the road, and so beat who stands still', () => {
     for (let seed = 1; seed <= 30; seed += 1) {
-      const world = begin(race, seed);
-      wait(race, world, 4 * MINUTE);
-      assert.equal(standingOf(race, world).status, 'lost', String(seed));
+      const game = gameOf({ ...RACE, seed });
+      const world = begin(game, 1);
+      wait(game, world, 4 * MINUTE);
+      assert.equal(standingOf(game, world).status, 'lost', String(seed));
     }
   });
 
   it('gather in a maze until more than half of it is theirs, however they get about', () => {
     for (const gait of ['cells', 'free'] as const) {
-      const maze = gameOf({
-        ...SCRAMBLE,
-        kinds: SCRAMBLE.kinds.map((kind, id) =>
-          id === RIVAL && kind.form === 'body' ? { ...kind, gait } : kind,
-        ),
-      });
+      const kinds = SCRAMBLE.kinds.map((kind, id) =>
+        id === RIVAL && kind.form === 'body' ? { ...kind, gait } : kind,
+      );
       for (let seed = 1; seed <= 12; seed += 1) {
-        const world = begin(maze, seed);
+        const maze = gameOf({ ...SCRAMBLE, kinds, seed });
+        const world = begin(maze, 1);
         wait(maze, world, MINUTE);
         const { status } = standingOf(maze, world);
         assert.equal(status, 'lost', `${gait} ${String(seed)}`);

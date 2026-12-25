@@ -1,12 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Seeded } from '@/kernel/shared/typings';
 
-import { CRITIC_SEED, PAD, pressing } from '@/arcade/entities/game';
+import { PAD, pressing, type WithLuck } from '@/arcade/entities/game';
 import type { Voice } from '@/arcade/features/sound';
 
 import type { Cast, Held } from '../../holding';
 import { expertsHands } from './experts-hands';
-import type { Heard, Play } from './play';
+import type { Heard, Play, Playing } from './play';
 import { type Hands, sessionOf } from './session';
 
 /** The most seconds one frame makes up for: a page that slept does not play on without its player. */
@@ -15,10 +14,11 @@ const LONGEST_FRAME = 0.2;
 /** What the glass says when a round is won that the critic's best could not win. */
 const FEAT = 'THE EXPERT NEVER DID THAT';
 
-type PlayOf = Seeded & {
+type PlayOf = WithLuck & {
   heard: Heard;
-  /** What plays instead of whoever holds the panel; null for them. */
-  hands: Hands<Cast> | null;
+  hands: Hands<Cast>;
+  /** Hears what is held on the panel. */
+  hold?: (input: number) => void;
 };
 
 /** The hands of whoever holds the panel, who are asked at every tick and press whenever they like. */
@@ -54,7 +54,6 @@ export function seatAt({ acts, verdicts }: Held, isExpert: boolean) {
     isUnbeaten,
     seat: {
       acts,
-      areDoorsAlike: isExpert,
       hasCards: !isExpert,
       says: {
         won: (act: Cast, round: number): string =>
@@ -69,15 +68,15 @@ export function seatAt({ acts, verdicts }: Held, isExpert: boolean) {
 export const voiceIn = (heard: Heard, { sound }: Cast): Voice | null =>
   heard && sound.play(heard.context, heard.out);
 
-function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
+function playOf(held: Held, { heard, seed, hands, hold }: PlayOf): Playing {
   const { acts } = held;
-  const { isUnbeaten, seat } = seatAt(held, hands !== null);
+  const isExpert = seed === null;
+  const { isUnbeaten, seat } = seatAt(held, isExpert);
   const session = sessionOf({
     ...seat,
     seed,
     voiceOf: (act) => voiceIn(heard, act),
   });
-  const panel = handsOn();
   let isFeat = false;
   /** Whether the expert, whose moves are for one time round, has none left. */
   const isShown = (): boolean => {
@@ -87,26 +86,26 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
   };
   return {
     frame: (seconds, input, glass) => {
-      panel.hold(input);
-      session.run(Math.min(seconds, LONGEST_FRAME), hands ?? panel.hands);
+      hold?.(input);
+      session.run(Math.min(seconds, LONGEST_FRAME), hands);
       const { status, nthRound } = session.standing();
       isFeat ||= status === 'won' && isUnbeaten(session.act(), nthRound);
       session.paint(glass);
     },
     ...pick(session, 'standing', 'ticks', 'isLost'),
-    ...pick(panel, 'presses'),
-    ...pick(held, 'text'),
-    seed,
     isFeat: () => isFeat,
-    isOver: hands === null ? session.isOver : isShown,
+    isOver: isExpert ? isShown : session.isOver,
     dispose: session.hush,
   };
 }
 
 /** Somebody's play, whose luck is their own. */
-export const playedBy = (held: Held, heard: Heard, seed: number): Play =>
-  playOf(held, { heard, seed, hands: null });
+export function playedBy(held: Held, heard: Heard, seed: number): Play {
+  const { presses, ...panel } = handsOn();
+  const play = playOf(held, { heard, seed, ...panel });
+  return { ...play, ...pick(held, 'text'), seed, presses };
+}
 
 /** The critic's best round over again. */
-export const playedByExpert = (held: Held, heard: Heard): Play =>
-  playOf(held, { heard, seed: CRITIC_SEED, hands: expertsHands(held) });
+export const playedByExpert = (held: Held, heard: Heard): Playing =>
+  playOf(held, { heard, seed: null, hands: expertsHands(held) });
