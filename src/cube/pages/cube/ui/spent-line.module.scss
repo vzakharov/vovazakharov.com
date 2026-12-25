@@ -1,13 +1,13 @@
 @use '../../../../../styles/unseen';
 @use './lines';
 
-// What was just paid and what is left, where the eye read the price a moment
-// ago: a room's is paid with the offer's dialog still open, which this shows
-// over. Clear of a line told meanwhile.
+// What was just paid and what is left, under where the eye read the price a
+// moment ago: a room's is paid with the offer's dialog still open, which this
+// shows over. Clear of a line told meanwhile.
 .spent {
-  @include lines.told;
+  @include lines.line;
+  @include lines.hung(lines.$tags + 28px);
 
-  top: calc(18% + 28px);
   z-index: calc(var(--mantine-z-index-modal) + 1);
   font-size: 24px;
   font-variant-numeric: tabular-nums;

@@ -27,6 +27,7 @@ import {
   type RehearsalClock,
 } from './rehearsal-clock';
 
+import { WITH_MOUSE } from '@/cube/scripts/lib/cube-page';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
@@ -331,7 +332,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch(WEBGPU_FLAGS);
+    const chromium = await launch([...WEBGPU_FLAGS, WITH_MOUSE]);
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];

@@ -1,3 +1,5 @@
+@use './lines';
+
 // A matchbox from above: its label, and the striker down its near side.
 .label {
   display: block;
@@ -8,10 +10,11 @@
 }
 
 // The boxes the number keys take out, told at a press of one and gone by
-// themselves: under the price tag, clear of the hands and the line below them.
+// themselves: under the tags, clear of the hands and the line below them.
 .row {
+  @include lines.hung(lines.$tags);
+
   position: fixed;
-  top: 88px;
   left: 50%;
   display: flex;
   gap: 10px;
@@ -25,11 +28,6 @@
   pointer-events: none;
   user-select: none;
   animation: row-told 3s ease-in forwards;
-
-  // The tag hangs lower on a touch screen, which may have a keyboard by it.
-  @media (hover: none) {
-    top: 128px;
-  }
 }
 
 .slot {

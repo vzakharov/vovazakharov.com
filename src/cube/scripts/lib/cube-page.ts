@@ -28,6 +28,24 @@ import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 export const VIEWPORT = { width: 1280, height: 800 };
 /** The viewport of a phone held upright. */
 export const PHONE = { width: 390, height: 780 };
+
+/**
+ * Has Chromium tell a page of the mouse a desktop has, which a headless one
+ * leaves out: the styles that ask for `hover` take it for a touch screen.
+ */
+export const WITH_MOUSE =
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
+
+/** Makes the page that `send` reaches a phone's from here on: a small upright touch screen. */
+export async function phoned(send: Tab['send']): Promise<void> {
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await send('Emulation.setDeviceMetricsOverride', {
+    ...PHONE,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+}
+
 /** How long the page gets to compile, load and install its hook. */
 const HOOK_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
@@ -85,7 +103,7 @@ export type CubePage = {
   ) => Promise<void>;
   /** Shows the row of matchboxes of a player who has `held`, and is held still there, one of them `out`. */
   carry: (carried: Parameters<CubePlayHook['carry']>[0]) => Promise<void>;
-  /** Makes the page a phone's from here on: a small upright touch screen. */
+  /** `phoned`, for this page. */
   asPhone: () => Promise<void>;
   /** Stops the page's clock at `ms` since the epoch. */
   setClock: (ms: number) => Promise<void>;
@@ -146,7 +164,7 @@ export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
   viewport = VIEWPORT,
 ): Promise<void> {
-  const browser = await launch(WEBGPU_FLAGS);
+  const browser = await launch([...WEBGPU_FLAGS, WITH_MOUSE]);
   // A page that reported an error may never draw the frame the script waits
   // for, so the first one ends the run rather than the wait's timeout.
   const failed = Promise.withResolvers<never>();
@@ -233,14 +251,7 @@ export async function withCubePage(
           "for (const told of document.getAnimations()) if (told.animationName?.includes('row-told')) { told.pause(); told.currentTime = 500; }",
         );
       },
-      asPhone: async () => {
-        await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-        await tab.send('Emulation.setDeviceMetricsOverride', {
-          ...PHONE,
-          deviceScaleFactor: 2,
-          mobile: true,
-        });
-      },
+      asPhone: async () => phoned(tab.send),
       setClock: async (ms) => {
         await tab.evaluate(call('setClock', String(ms)), z.unknown());
       },

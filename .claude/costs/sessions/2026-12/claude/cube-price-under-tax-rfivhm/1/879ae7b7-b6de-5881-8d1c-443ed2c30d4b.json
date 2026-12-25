@@ -1,0 +1,101 @@
+{
+  "total": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 235344,
+    "cacheReadTokens": 6101727,
+    "outputTokens": 43395,
+    "thinkingTokens": 21122,
+    "responses": 28,
+    "costUsd": 3.9712014000000004
+  },
+  "estimate": {
+    "at": "2026-12-25T15:57:12.886Z",
+    "subjectLine": "fix: show a price in reach while the cube's teleportation tax is up",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Two tags stacked in one component and its styles, clear of the lines told near them on desktop and phone"
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Staging a tax owed and one paid beside a thing for sale against the local Worker, on both screens, takes a script"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T15:56:17.740Z",
+    "contextTokens": 138933,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 55613,
+      "cacheReadTokens": 157951,
+      "outputTokens": 1323,
+      "thinkingTokens": 50,
+      "responses": 2,
+      "costUsd": 0.5029782
+    }
+  },
+  "sessionId": "879ae7b7-b6de-5881-8d1c-443ed2c30d4b",
+  "branch": "claude/cube-price-under-tax-rfivhm",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "In the cube (vovazakharov.com/cube), a player who has just teleported sees the teleportation tax's tag over the hint line: first the countdown (`OwedTag`), then…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnLmJWcUA54qNmP6Um",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T15:56:00.610Z",
+  "lastResponseAt": "2026-12-25T16:11:47.725Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 235344,
+    "cacheReadTokens": 6101727,
+    "outputTokens": 43395,
+    "thinkingTokens": 21122,
+    "responses": 28,
+    "costUsd": 3.9712014000000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 51,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 235344,
+      "cacheReadTokens": 6101727,
+      "outputTokens": 43395,
+      "thinkingTokens": 21122,
+      "responses": 28,
+      "costUsd": 3.9712014000000004
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 266,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}

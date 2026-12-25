@@ -2,10 +2,24 @@
 
 $paper: #e8d6a4;
 
+// How far down two tags over the view reach, one of them a tax's with its way
+// back a finger tall: whatever comes up under them starts here.
+$tags: 90px;
+
 // A price's paper, its corners cut on the left, where a string goes through.
 @mixin paper {
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
   color: #2c1612;
+}
+
+// `$under` the height the tags over the view hang at: on a touch screen, below
+// the buttons it has up there.
+@mixin hung($under: 0px) {
+  top: calc(9% + #{$under});
+
+  @media (hover: none) {
+    top: calc(88px + #{$under});
+  }
 }
 
 // A line across the middle, at a height for whatever includes it to say.
@@ -24,13 +38,6 @@ $paper: #e8d6a4;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
-}
-
-// A line told near the top.
-@mixin told {
-  @include line;
-
-  top: 18%;
 }
 
 // The keyframes of what shows for as long as it takes to read.

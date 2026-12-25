@@ -11,6 +11,7 @@ import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine, PriceTag } from './matches-line';
 import { OwedTag, type WithWayBack } from './owed-tag';
 import type { PillCopy, PillPrompt } from './pill-prompt';
+import tagClasses from './tag.module.scss';
 import { useTold, world } from './use-world';
 
 type HintProps = WithCubles &
@@ -32,9 +33,10 @@ type HintProps = WithCubles &
   };
 
 /**
- * The line under the view that says what a press does, and the price tag over
- * it, that of a tax before any other; `children` is the line where neither a
- * pill nor a match has a say.
+ * The line under the view that says what a press does, and the tags over it: a
+ * tax's, and under it the price of that press, since none may charge what is
+ * not on the screen; `children` is the line where neither a pill nor a match
+ * has a say.
  */
 export function Hint({
   prompt,
@@ -49,10 +51,9 @@ export function Hint({
   onAway,
   children,
 }: HintProps) {
-  const { line, tag: found } = prompt ?? { line: null, tag: null };
+  const { line, tag } = prompt ?? { line: null, tag: null };
   const told = useTold();
   const { tax, owed } = isTaxRead ? told : { tax: null, owed: null };
-  const tag = tax ?? found;
   const key = (name: string, onPress: () => void) => (
     <button type="button" className={classes['key']} onClick={onPress}>
       {name}
@@ -75,21 +76,25 @@ export function Hint({
   };
   return (
     <>
-      {owed !== null && (
-        <OwedTag
-          key={owed.falls}
-          {...{ owed, cubles, onBack }}
-          copy={copy.matches}
-        />
-      )}
-      {owed === null && tag !== null && (
-        <PriceTag
-          key={tax === null ? 'price' : tax.on}
-          {...{ tag, cubles }}
-          copy={copy.matches}
-          onShown={tax === null ? undefined : world.taxShown}
-        />
-      )}
+      <div className={tagClasses['tags']}>
+        {owed !== null && (
+          <OwedTag
+            key={owed.falls}
+            {...{ owed, cubles, onBack }}
+            copy={copy.matches}
+          />
+        )}
+        {tax !== null && (
+          <PriceTag
+            key={tax.on}
+            tag={tax}
+            {...{ cubles }}
+            copy={copy.matches}
+            onShown={world.taxShown}
+          />
+        )}
+        {tag !== null && <PriceTag {...{ tag, cubles }} copy={copy.matches} />}
+      </div>
       <p
         className={cx(
           classes['hint'],
