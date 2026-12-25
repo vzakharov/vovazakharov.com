@@ -1,6 +1,7 @@
 """Render a session in REAPER and check its dry and printed stem projects."""
 
 import argparse
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path
@@ -74,13 +75,26 @@ def invoke(host, folder, song):
     return sound
 
 
+def confirmed(host, folder, song, attempts=8):
+    """Some offline runs ramp a panned channel for one buffer. Require two identical passes."""
+    seen = set()
+    for _ in range(attempts):
+        samples = invoke(host, folder, song)
+        digest = hashlib.sha256(samples).digest()
+        if digest in seen:
+            return samples
+        seen.add(digest)
+        (folder / "print.wav").unlink()
+    raise ValueError(f"No two offline renders agreed in {attempts} attempts")
+
+
 def mixdown(song, host, dest):
     dest.mkdir(parents=True, exist_ok=False)
     reference = dest / (song.title + "-Tracking.wav")
     with TemporaryDirectory(dir=dest) as scratch:
         temp = Path(scratch)
         song.project(temp, "print")
-        mix = invoke(host, temp, song)
+        mix = confirmed(host, temp, song)
         shutil.copyfile(temp / "print.wav", reference)
     for dry, title in [(True, "Dry recordings"), (False, "Printed mix")]:
         root = dest / title
@@ -91,7 +105,8 @@ def mixdown(song, host, dest):
             with TemporaryDirectory(dir=dest) as scratch:
                 temp = Path(scratch)
                 song.project(temp, "print", key, dry)
-                data = invoke(host, temp, song)
+                render = confirmed if t["pan"] and not dry else invoke
+                data = render(host, temp, song)
                 if dry and t["live"]:
                     if not np.array_equal(data[:, 0], data[:, 1]):
                         raise ValueError(f"Expected dual mono DI for {key}")
@@ -99,7 +114,7 @@ def mixdown(song, host, dest):
                 sf.write(media / (key + ".flac"), data, 44100, subtype="PCM_24")
         # Render the project once before replacing its absolute path with a portable one.
         stem_project(song, root, dry, "print")
-        test = invoke(host, root, song)
+        test = confirmed(host, root, song) if dry else invoke(host, root, song)
         error = float(abs(test - mix).max())
         print(f"{title} peak difference {error:.3g}", flush=True)
         if error > 1e-5:
