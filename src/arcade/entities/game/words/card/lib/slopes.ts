@@ -2,7 +2,10 @@ import { type Design, isFaller, isToPoint, YOU } from '../../../design';
 import { SAYS, type Teller, type Told, WAYS_DOWN } from '../../lines';
 import { secondsOf } from '../../reading';
 
-/** What falls besides whoever the stick's line says it of: a tile, or a player whose stick does not fight it. */
+/**
+ * What falls besides whoever the stick's line says it of: a tile, or a player
+ * whose stick does not fight it.
+ */
 function fallenIn({ kinds, control }: Design) {
   const loose = kinds.findIndex((kind) => kind.form === 'tile' && kind.falls);
   if (loose !== -1) return loose;

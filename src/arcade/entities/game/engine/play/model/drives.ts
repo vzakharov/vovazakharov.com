@@ -11,12 +11,10 @@ import { type Body, type Drive, type KindId, YOU } from '../../../design';
 import { type Bump, rally, setOff, tracedAt } from '../../laws';
 import {
   AT,
-  cellAt,
   cellBeside,
+  cellOf,
   chance,
   type Game,
-  gapAcross,
-  gapAlong,
   HEADING,
   isOpen,
   isPlayerIn,
@@ -31,11 +29,13 @@ import {
   PLAYER,
   pullAt,
   real,
+  send,
   setMark,
   setReal,
   stickOf,
   type Tell,
   tileAt,
+  towards,
   VX,
   VY,
   whole,
@@ -50,20 +50,14 @@ const HALF = HEADINGS / 2;
 /** How many ticks a beat lasts, where time goes in beats. */
 export const BEAT = 9;
 
+/** Whether nobody sets off for another cell this tick, time going in beats. */
+export const isOffBeat = ({ design }: Game, world: World): boolean =>
+  design.laws.time === 'beat' && whole(world, AT.tick) % BEAT !== 0;
+
 /** What a drive makes of a body this tick: whom it goes to or from, if anyone. */
 type Bent = { whom: number; isAway: boolean };
 
 const AIMLESS: Bent = { whom: NOBODY, isAway: false };
-
-const towards = (
-  game: Game,
-  world: World,
-  body: number,
-  other: number,
-): readonly [number, number] => [
-  gapAcross(game, real(world, body, X), real(world, other, X)),
-  gapAlong(game, real(world, body, Y), real(world, other, Y)),
-];
 
 function bentOf(game: Game, world: World, body: number, drive: Drive): Bent {
   if (drive.do === 'chase') {
@@ -115,7 +109,7 @@ function wayInCells(
     return headingOf(sx * drive.sign, sx === 0 ? sy * drive.sign : 0);
   }
   const kind = kindOf(world, body);
-  const here = cellAt(game, real(world, body, X), real(world, body, Y));
+  const here = cellOf(game, world, body);
   if (here === OFF) return null;
   const now = Math.round(mark(world, body, HEADING) / QUARTER) * QUARTER;
   const back = (now + HALF) % HEADINGS;
@@ -167,14 +161,13 @@ function steer(
   pace: number,
   heavy: boolean,
 ): void {
+  if (!heavy) {
+    send(world, body, heading, pace);
+    return;
+  }
   setMark(world, body, HEADING, heading);
   const vx = eastOf(heading) * pace;
   const vy = downOf(heading) * pace;
-  if (!heavy) {
-    setReal(world, body, VX, vx);
-    setReal(world, body, VY, vy);
-    return;
-  }
   const [px, py] = pullAt(game, world, body);
   const falls = real(world, body, VX) * px + real(world, body, VY) * py;
   const along = vx * -py + vy * px;
@@ -269,8 +262,7 @@ export function driveOn(
     return;
   }
   if (real(world, body, LEFT) > 0 || pace === 0) return;
-  const { time } = game.design.laws;
-  if (time === 'beat' && whole(world, AT.tick) % BEAT !== 0) return;
+  if (isOffBeat(game, world)) return;
   const way = wayInCells(game, world, body, shape.drive);
   if (way !== null) setOff(game, world, body, way, tell, bump);
 }

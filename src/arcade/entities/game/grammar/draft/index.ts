@@ -6,6 +6,7 @@ export {
   blankDraft,
   bodyIn,
   type Change,
+  comesBack,
   crowd,
   type Draft,
   driven,
@@ -36,7 +37,7 @@ export {
   isBody,
   isIdle,
   isMobile,
-  NOTHING_MORE,
+  nothingMore,
   setGoing,
   setHunting,
 } from './lib/moving';

@@ -3,8 +3,8 @@ import type { Ranged, WithHeight } from '@/kernel/shared/typings';
 import { FOUR_WAYS, NOTHING, YOU } from '../../../design';
 import {
   AT,
-  cellAt,
   cellBeside,
+  cellOf,
   columnOf,
   type Game,
   heightOf,
@@ -13,14 +13,11 @@ import {
   NOBODY,
   OFF,
   PLAYER,
-  real,
   rowOf,
   type Tell,
   tileAt,
   whole,
   type World,
-  X,
-  Y,
 } from '../../world';
 import { apply } from './effects';
 
@@ -29,8 +26,8 @@ const LEAST_RUN = 4;
 
 /**
  * Cells of one height side by side, from `from` up to and without `to` of
- * `cells`: a row, or a column where it is sideways down, or a ring round the
- * middle, which walls cut and so does its upper left corner.
+ * `cells`. Where those are a ring, a run ends at its upper left corner as at a
+ * wall.
  */
 export type Run = Ranged & WithHeight & { cells: readonly number[] };
 
@@ -125,7 +122,7 @@ function clear(game: Game, world: World, run: Run, tell: Tell): void {
     }
     for (let body = PLAYER + 1; body < whole(world, AT.bodies); body += 1) {
       if (b === YOU || kindOf(world, body) !== b) continue;
-      const cell = cellAt(game, real(world, body, X), real(world, body, Y));
+      const cell = cellOf(game, world, body);
       if (!cells.includes(cell)) continue;
       const meeting = { a: PLAYER, b: body, where: cell };
       for (const effect of does) apply(game, world, effect, meeting, tell);

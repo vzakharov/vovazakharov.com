@@ -43,7 +43,6 @@ export type Session<Act> = Lasting &
      * goes on from there at the next call.
      */
     reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
-    /** Runs on by `seconds`. */
     run: (seconds: number, hands: Hands<Act>) => void;
     /** The act on the glass. */
     act: () => Act;

@@ -5,7 +5,7 @@ import type {
 } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Row } from '@/arcade/shared/table';
+import type { Row } from '@/arcade/shared/scores';
 import type { WithGlyphs } from '@/arcade/features/picture';
 
 import type { Known } from '../../holding';

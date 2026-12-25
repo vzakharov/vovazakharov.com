@@ -13,6 +13,7 @@ import {
   bring,
   cellAt,
   cellBeside,
+  cellOf,
   type Game,
   gapAcross,
   gapAlong,
@@ -30,6 +31,7 @@ import {
   paceOf,
   PAD,
   pick,
+  placeOf,
   PLAYER,
   real,
   removeAll,
@@ -46,7 +48,10 @@ import {
 } from '../../world';
 import { meet } from './meeting';
 
-/** Ticks from one step across to the next while the stick is held, and from row to row while it is held down. */
+/**
+ * Ticks from one step across to the next while the stick is held, and from row
+ * to row while it is held down.
+ */
 const ACROSS = 6;
 const HURRIED = 2;
 
@@ -68,7 +73,10 @@ export function holdsOf(world: World) {
   };
 }
 
-/** Where a turned piece goes that has no room where it is, across and down: the nearest of these that is free. */
+/**
+ * Where a turned piece goes that has no room where it is, across and down: the
+ * nearest of these that is free.
+ */
 const NUDGES = [
   [0, 0],
   [1, 0],
@@ -80,7 +88,10 @@ const NUDGES = [
   [0, -2],
 ] as const;
 
-/** A piece as it is turned, by where the corner of its box is, and the way it goes down, in quarter turns from down. */
+/**
+ * A piece as it is turned, by where the corner of its box is, and the way it
+ * goes down, in quarter turns from down.
+ */
 type Spot = Cornered & { form: number; quarter: number };
 
 const shapeOf = ({ forms }: Game, form: number): Shape =>
@@ -131,7 +142,10 @@ function spotOf(game: Game, world: World): Spot {
   };
 }
 
-/** Whether a piece comes to rest against `cell`: on any tile but one it has business with, or that is open just now. */
+/**
+ * Whether a piece comes to rest against `cell`: on any tile but one it has
+ * business with, or that is open just now.
+ */
 function isShut(game: Game, world: World, cell: number): boolean {
   if (cell === OFF) return true;
   const tile = tileAt(world, cell);
@@ -159,7 +173,10 @@ function put(game: Game, world: World, spot: Spot): void {
   world.whole[AT.way] = spot.quarter;
 }
 
-/** Where a piece that goes down `way` comes in: as high up and as near the middle as the walls alone let it. */
+/**
+ * Where a piece that goes down `way` comes in: as high up and as near the
+ * middle as the walls alone let it.
+ */
 function entryOf(game: Game, world: World, form: number, way: number): Spot {
   const { wide, tall, design } = game;
   const [boxWide, boxTall] = boxOf(game, form);
@@ -189,7 +206,10 @@ function entryOf(game: Game, world: World, form: number, way: number): Spot {
   return at(0, middle);
 }
 
-/** The ways a piece may come in going down, the first of them first to be tried: to a point and from it, any. */
+/**
+ * The ways down a piece may come in going, in the order they are tried: all
+ * four where down is to a point or from it.
+ */
 function waysIn(game: Game, world: World): readonly number[] {
   if (!isToPoint(game.design.laws.pull)) return [whole(world, AT.down)];
   const first = pick(world, 4);
@@ -255,7 +275,10 @@ function restOf(game: Game, world: World, spot: Spot): Spot {
   return rest;
 }
 
-/** The cells the piece would come to rest in were it let fall from where it is; none where there is no piece. */
+/**
+ * The cells the piece would come to rest in were it let fall from where it is;
+ * none where there is no piece.
+ */
 export const restingCells = (game: Game, world: World): readonly number[] =>
   kindOf(world, PLAYER) === YOU
     ? cellsOf(game, restOf(game, world, spotOf(game, world)))
@@ -266,13 +289,13 @@ function comeOn(game: Game, world: World, way: number, tell: Tell): void {
   const [dx, dy] = stepOf(way);
   world.whole[AT.way] = way;
   for (const part of partsOf(world)) {
-    const cell = cellAt(game, real(world, part, X), real(world, part, Y));
+    const cell = cellOf(game, world, part);
     const under = cellBeside(game, cell, dx, dy);
     setReal(world, part, dx === 0 ? MY : MX, dx + dy);
     for (let body = 1; body < whole(world, AT.bodies); body += 1) {
       const kind = kindOf(world, body);
       if (kind === NOBODY || kind === YOU) continue;
-      const at = cellAt(game, real(world, body, X), real(world, body, Y));
+      const at = cellOf(game, world, body);
       if (at === under) meet(game, world, part, body, OFF, tell);
       if (kindOf(world, PLAYER) !== YOU) return;
     }
@@ -290,7 +313,7 @@ function sink(game: Game, world: World, tell: Tell): void {
     return;
   }
   const of = game.design.falling?.of ?? NOTHING;
-  tell('drop', of, real(world, PLAYER, X), real(world, PLAYER, Y));
+  tell('drop', of, ...placeOf(world, PLAYER));
   for (const cell of cellsOf(game, spot)) lay(game, world, cell, of);
   removeAll(game, world, YOU);
   enterPiece(game, world, tell);

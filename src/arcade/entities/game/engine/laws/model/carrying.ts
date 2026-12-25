@@ -12,6 +12,7 @@ import {
   mark,
   MX,
   MY,
+  placeOf,
   PLAYER,
   real,
   setMark,
@@ -65,6 +66,6 @@ export function dropAll(world: World, tell: Tell): void {
     setMark(world, body, HUSH, TICKS);
   }
   if (letGo(world, PLAYER) > 0) {
-    tell('drop', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
+    tell('drop', YOU, ...placeOf(world, PLAYER));
   }
 }

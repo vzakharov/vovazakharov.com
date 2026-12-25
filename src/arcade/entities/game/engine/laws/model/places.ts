@@ -11,6 +11,7 @@ import {
   AT,
   bring,
   cellAt,
+  cellOf,
   chance,
   columnOf,
   type Game,
@@ -275,10 +276,7 @@ export function strew(
     const isCore = heightIn(game.design.board, 'centre', 0, cell) < count;
     if (place === 'core' && !isCore) continue;
     if (!isFree(game, world, cell, shape?.form === 'body')) continue;
-    if (
-      place !== 'floor' &&
-      cell === cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y))
-    ) {
+    if (place !== 'floor' && cell === cellOf(game, world, PLAYER)) {
       continue;
     }
     if (shape?.form === 'tile') lay(game, world, cell, kind);

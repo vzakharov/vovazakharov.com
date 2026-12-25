@@ -21,6 +21,7 @@ import {
   AT,
   bring,
   cellAt,
+  cellOf,
   columnOf,
   FUSE,
   type Game,
@@ -37,6 +38,7 @@ import {
   nearest,
   NOBODY,
   OFF,
+  placeOf,
   PLAYER,
   real,
   remove,
@@ -64,7 +66,7 @@ import { steerPlayer } from './steering';
 function leaveTrail(game: Game, world: World, from: number, tell: Tell): void {
   const { trail, fills } = game.design.laws;
   if (trail === NOTHING || kindOf(world, PLAYER) !== YOU) return;
-  const to = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
+  const to = cellOf(game, world, PLAYER);
   if (to === from || to === OFF || from === OFF) return;
   if (tileAt(world, from) === NOTHING) {
     lay(game, world, from, trail);
@@ -81,7 +83,7 @@ function biteTail(game: Game, world: World, tell: Tell): void {
   const tail = whole(world, AT.tail);
   if (tail === 0 || kindOf(world, PLAYER) !== YOU) return;
   const speed = game.bodies[YOU]?.speed ?? 1;
-  const [x, y] = [real(world, PLAYER, X), real(world, PLAYER, Y)];
+  const [x, y] = placeOf(world, PLAYER);
   for (let cell = 2; cell <= tail; cell += 1) {
     const ago = Math.round((cell * TICKS) / speed);
     if (ago >= TRACE || ago > whole(world, AT.tick)) return;
@@ -251,7 +253,7 @@ export function tick(
       remove(game, world, body);
     }
   };
-  const [x, y] = [real(world, PLAYER, X), real(world, PLAYER, Y)];
+  const [x, y] = placeOf(world, PLAYER);
   const from = cellAt(game, x, y);
   steerPlayer(game, world, control, tell, bump);
   act(game, world, tell);
@@ -262,14 +264,9 @@ export function tick(
       die(game, world, tell);
     }
     keepTrace(world);
-    const here = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
+    const here = cellOf(game, world, PLAYER);
     if (here !== OFF && game.tiles[tileAt(world, here)]?.dug === true) {
-      tell(
-        'dig',
-        tileAt(world, here),
-        real(world, PLAYER, X),
-        real(world, PLAYER, Y),
-      );
+      tell('dig', tileAt(world, here), ...placeOf(world, PLAYER));
       meet(game, world, PLAYER, NOBODY, here, tell);
       if (game.tiles[tileAt(world, here)]?.dug === true) {
         lay(game, world, here, NOTHING);

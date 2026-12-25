@@ -104,6 +104,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await watches.standAt(beside);
   await hurry(worldNow(), SLOWED);
   await passes(1500);
+  // A page too slow to answer pings is let go of, and told anew.
+  await reads(watches, 'Somebody is playing');
   await shoot('late');
   const [coin] = await machinesTo(watches);
   assert.equal(coin?.seat, 'coin', 'who comes late is told of the play first');

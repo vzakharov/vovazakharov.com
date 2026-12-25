@@ -2,8 +2,8 @@ import { bodyOf, NOTHING, stockOf, tileOf, YOU } from '../../../design';
 import {
   add,
   addBody,
-  amendBody,
   bodyIn,
+  comesBack,
   crowd,
   type Draft,
   type Extra,
@@ -220,12 +220,7 @@ export const DANGERS = {
         }),
       );
       for (const kind of draft.quarry) {
-        const body = bodyIn(draft, kind);
-        if (body === null) continue;
-        const { stock } = body;
-        // What went down comes back, or the aim could be out of reach.
-        const again = Math.max(stock.again, 40);
-        amendBody(draft, kind, { stock: { ...stock, again } });
+        comesBack(draft, kind);
         when(draft, kind, hole, 'peril', [
           { do: 'end', to: 'a' },
           { do: 'cost' },

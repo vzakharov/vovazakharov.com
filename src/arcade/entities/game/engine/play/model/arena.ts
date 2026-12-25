@@ -240,7 +240,10 @@ const LAYERS: Record<Plan, Layer | null> = {
   },
 };
 
-/** Fills a third of each side in at every corner, so that pieces that fall to all four have a well to each. */
+/**
+ * Fills a third of each side in at every corner, so that pieces that fall to
+ * all four have a well to each.
+ */
 function fourWells(game: Game, world: World, wall: KindId): void {
   const { wide, tall } = game;
   const [across, along] = [Math.round(wide / 3), Math.round(tall / 3)];

@@ -7,13 +7,13 @@ import {
   complete,
   type Genome,
   type Misfit,
+  NOTHING_SAID,
   readSentence,
   type Said,
   spell,
   type Unread,
 } from '../../grammar';
 
-/** What is played act by act. */
 export type WithActs<One> = { acts: readonly One[] };
 
 /** One act: a game, how hard it is, and the game behind each of its doors, null where it has none. */
@@ -38,15 +38,6 @@ export type Script = WithActs<Act> & WithNumber;
 
 /** What a text says, before the dice have filled in what it leaves open. */
 export type ScriptReading = WithActs<SaidAct> & WithNumber & Unread;
-
-const NOTHING_SAID: Said = {
-  aim: null,
-  chain: null,
-  perils: null,
-  twists: null,
-  control: null,
-  plan: null,
-};
 
 /** One act's words, and those in its brackets; null where it has none. */
 type Cut = { said: string; inside: string | null };
@@ -100,7 +91,10 @@ export function readScript(text: string): ScriptReading {
   return { number, acts, unknown };
 }
 
-/** The dice of the act that is `nth` of its game, by the game's own `dice`: the first act's are the game's. */
+/**
+ * The dice of the act that is `nth` of its game, by the game's own `dice`: the
+ * first act's are the game's.
+ */
 export const diceOfAct = (dice: Rolls, nth: number): Rolls =>
   nth === 0 ? dice : dice.under(`then/${String(nth)}`);
 

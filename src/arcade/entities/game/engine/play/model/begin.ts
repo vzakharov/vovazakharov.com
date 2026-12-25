@@ -1,6 +1,6 @@
 import type { Ticked } from '@/kernel/shared/typings';
 
-import type { WithScore } from '@/arcade/shared/table';
+import type { WithScore } from '@/arcade/shared/scores';
 
 import { TICKS, type WithLives, YOU } from '../../../design';
 import {
@@ -29,7 +29,10 @@ import {
 } from '../../world';
 import { layOut } from './arena';
 
-/** Where the player comes in: the bottom for one bound to it, the middle of an edge or of the board, the top for one that falls. */
+/**
+ * Where the player comes in: the bottom for one bound to it, the middle of an
+ * edge or of the board, the top for one that falls.
+ */
 export function comeIn(
   game: Game,
   world: World,

@@ -3,7 +3,10 @@ import type { Voice } from '../config/voices';
 import type { Subject } from '../model/noun';
 import { withArticle } from './nouns';
 
-/** What a pattern's names stand for: things, verbs, or what is said as it is, which is what the player goes by. */
+/**
+ * What a pattern's names stand for: things, verbs, or what is said as it is,
+ * which is what the player goes by.
+ */
 export type Slots = Readonly<
   Record<string, readonly Subject[] | string | number>
 >;

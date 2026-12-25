@@ -68,7 +68,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
           break;
         }
         case 'scores': {
-          drawScores(canvas, kit, scene.scores, scene.seconds);
+          drawScores(canvas, kit, scene);
           break;
         }
         case 'asks': {

@@ -69,7 +69,10 @@ export type Place =
   | 'everywhere'
   /** In the lowest rows, or whatever is of one height there, none of them full. */
   | 'heap'
-  /** On the player's side of a board that is played across, and on the other: all along its ground, or, a body, standing there. */
+  /**
+   * On the player's side of a board that is played across, and on the other:
+   * all along its ground, or, a body, standing there.
+   */
   | 'ours'
   | 'theirs'
   /** High over the player, let fall for them to meet. */
@@ -143,7 +146,10 @@ export type Body = Being &
     halfWidth: number;
     /** Whether the place's pull acts on it. */
     heavy: boolean;
-    /** How much of the pull a heavy one feels, where that is not all of it; one that is batted goes off at its own speed. */
+    /**
+     * How much of the pull a heavy one feels, where that is not all of it; one
+     * that is batted goes off at its own speed.
+     */
     heft?: number;
     /** Whether solid tiles stop it. */
     ghostly: boolean;

@@ -11,6 +11,7 @@ import {
   AT,
   cellAt,
   cellBeside,
+  cellOf,
   columnOf,
   countOf,
   type Game,
@@ -23,15 +24,13 @@ import {
   mark,
   MOST_CELLS,
   OFF,
+  placeOf,
   PLAYER,
-  real,
   rowOf,
   STATUS,
   tileAt,
   whole,
   type World,
-  X,
-  Y,
 } from '../../world';
 import { heapWorth } from './stack';
 
@@ -44,7 +43,7 @@ const queue = new Int16Array(MOST_CELLS);
 /** Counts the steps from the player to every cell they can get to, into `steps`. */
 function pace(game: Game, world: World): void {
   steps.fill(FAR);
-  const from = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
+  const from = cellOf(game, world, PLAYER);
   if (from === OFF) return;
   steps[from] = 0;
   queue[0] = from;
@@ -80,7 +79,7 @@ function eachOf(
       // Of an order, only the one that is next is worth going to.
       const isNext = mark(world, body, HUE) === whole(world, AT.next);
       if (isOrdered && !isNext) continue;
-      const [x, y] = [real(world, body, X), real(world, body, Y)];
+      const [x, y] = placeOf(world, body);
       see(x, y, cellAt(game, x, y));
     }
     return;
@@ -115,7 +114,7 @@ function gapOf(game: Game, world: World, { a, b }: Lead): number {
     if (!isPlayerIn(world)) return FAR;
     const isWalled = game.design.board.plan !== 'open';
     if (isWalled) pace(game, world);
-    const [px, py] = [real(world, PLAYER, X), real(world, PLAYER, Y)];
+    const [px, py] = placeOf(world, PLAYER);
     eachOf(game, world, b, (x, y, cell) => {
       const dx = Math.abs(gapAcross(game, px, x));
       const dy = Math.abs(gapAlong(game, py, y));

@@ -27,7 +27,10 @@ export const AT = {
   scared: 8,
   /** Ticks the aim has held. */
   held: 9,
-  /** Which way things fall, in quarter turns from down; where that is to a point, 0 for to it and 2 for from it. */
+  /**
+   * Which way things fall, in quarter turns from down; where that is to a
+   * point, 0 for to it and 2 for from it.
+   */
   down: 10,
   /** The first tick the button works again. */
   ready: 11,
@@ -59,7 +62,10 @@ export const AT = {
   /** The first cell of an open trail, plus one; 0 where none is being laid. */
   opened: 26,
   draws: 27,
-  /** Which shape the player's piece is and how it is turned, four turns to a shape; and the shape that comes next, plus one. */
+  /**
+   * Which shape the player's piece is and how it is turned, four turns to a
+   * shape; and the shape that comes next, plus one.
+   */
   form: 28,
   coming: 29,
   /** The ticks the piece came in at, last came down a row at, and was first pushed at the way it is. */
@@ -83,7 +89,10 @@ const FRACTIONS = 4;
 
 export const STATUS = { playing: 0, won: 1, lost: 2 } as const;
 
-/** A body's fractions: where it is, its velocity a tick, how it last moved, and how far it has to the next cell. */
+/**
+ * A body's fractions: where it is, its velocity a tick, how it last moved, and
+ * how far it has to the next cell.
+ */
 export const X = 0;
 export const Y = 1;
 export const VX = 2;
