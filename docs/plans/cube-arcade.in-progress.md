@@ -87,18 +87,13 @@ Each works on a branch of its own from this one, and the lead merges
 
 - **Lead** — the language, the engine, the grammar, the critic, the scale of
   strangeness (`kin/`, `slot/`), what crosses packages, the previews.
-- **Laws** — `claude/arcade-laws`, agent `ae83da356dc286c62`: `row`, `drop`,
-  `outplay`, `bags` and the slope are in; it finishes `entities/game`, clusters,
-  overlaps and tests included.
-- **Together** — `claude/arcade-together`, agent `a136187dff1c114b0`: plays by
-  the tick, one player to a machine, watching, recorded scores. It holds
-  `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
-  `ui/arcade.ts` and the backend.
-- **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
-  cabinets, glass, seat, floor 10, the player's own bests and hands; finished,
-  the session is archived.
-- **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
-  Sound (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
+- **Accounts** — `claude/arcade-accounts`, agent `a93fca22d20fb6d06`: `/arcade`
+  on the cube's account, purse and recorded scores.
+- **Finished**, all merged: Page (`claude/arcade-page`), Picture
+  (`claude/arcade-picture`), Sound (`claude/arcade-sound`), Words
+  (`claude/arcade-words`), Laws (`claude/arcade-laws`), Together
+  (`claude/arcade-together`), Cube (`claude/arcade-cube`), and the versions and
+  empty tables.
 
 ## State
 
@@ -115,10 +110,11 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] a machine somebody plays is taken, and shows their game to whoever is near
 - [ ] what a room on floor 10 costs: Vova is trying curves on the price dials,
       and nothing changes until one is named
-- [x] recorded scores: 9 cubles, three letters
-- [x] the row one has just signed stands out on the table
-- [ ] for Vova: whether "Delete my data" takes a player's recorded scores with
-      it; a row holds letters, score and seed, and no account, so today it stays
+- [x] recorded scores: 9 cubles, under the player's own public ID
+- [x] the row one has just recorded stands out on the table
+- [ ] for Vova: "Delete my data" leaves recorded scores under the old public ID,
+      as it leaves rooms, and says so; `sites/vova/public/legal/privacy.md` does
+      not say yet that a recorded score is public under that ID
 - [ ] merging with `claude/cube-keeping-8EhGS` and
       `claude/cube-restroom-tomj6q`: they move `charged`, `Floor` and `Ready`
       from `app/live/orders.ts` to a `floor.ts`, which `recording.ts` imports,
@@ -141,18 +137,21 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] tests for `kin`, `slot`, `mend`
 - [x] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`; vet green on
       `0a88e53dd7`; the PR is #331, a draft
-- [ ] a version for the language, `0.0`, kept beside every recorded score, and a
-      test that tells whether old sentences still play as they did
-- [ ] no invented names on the score tables; a row is its player's public ID,
+- [x] a version for the language, kept beside every recorded score, and a test
+      that tells whether old sentences still play as they did; it stands at
+      `0.1`, races being its new words
+- [x] no invented names on the score tables; a row is its player's public ID,
       said by `shownId`, and nobody signs with letters
-- [ ] the search starts for every machine of the rooms around the player, and
-      what it finds is kept in the browser under the language's version
+- [x] the search goes through the machines of the rooms around the player,
+      nearest first and one at a time, and what it finds is kept in the browser
+      under the language's version
 - **For later, his idea**: a computer in one's own room that loads any game with
   a recorded score, by its sentence and its version
 - [ ] `/arcade` on the cube's account, purse and recorded scores, one copy of
       each (`steering-machines.md`)
-- [ ] boards larger than the glass, grip, and rivals who play the player's own
-      aim, of which racing is one case (`steering-language.md`); Vova said yes
+- [x] boards larger than the glass, grip, and rivals who play the player's own
+      aim, of which racing is one case (`steering-language.md`); one machine in
+      thirty holds a race, and frames are in `frames/arcade-races.jpg`
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 
