@@ -187,8 +187,6 @@
     "loading": "Loading"
   },
   "told": {
-    "firstGift": "{count} cubles to start you off",
-    "gift": "{count} cubles for coming by today",
     "home": "You are back in your own room",
     "spent": "Cubles spent: {spent}. Left: {left}."
   },

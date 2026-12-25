@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 
-import { useHeld, useTold, world } from '@/cube/widgets/session';
+import {
+  useHeld,
+  useTold,
+  useWorldTended,
+  world,
+} from '@/cube/widgets/session';
 
 import { isScripted } from '../lib/start';
 
 /** How long the world is given to say whether a death waits, in milliseconds. */
 const WITHIN = 4000;
-const TEND_EVERY = 100;
 
 /**
  * Whether the page is still asking the world if the player died while away:
@@ -25,7 +29,7 @@ export function useDeathFirst(
   const isKnown = identity !== null && !isScripted();
   // Till the welcome, just before which a death is told: hanging up between them would lose it.
   const asking = isKnown && player === null && !late;
-  const attends = isKnown && (asking || !isWalking);
+  useWorldTended(isKnown && (asking || !isWalking));
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -43,16 +47,6 @@ export function useDeathFirst(
       }),
     [onDeath],
   );
-
-  useEffect(() => {
-    if (!attends) return;
-    const leave = world.attend();
-    const timer = setInterval(world.tend, TEND_EVERY);
-    return () => {
-      clearInterval(timer);
-      leave();
-    };
-  }, [attends]);
 
   return asking;
 }

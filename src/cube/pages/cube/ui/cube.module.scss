@@ -1,3 +1,4 @@
+@use '../../../../../styles/passing';
 @use './lines';
 
 // The cube owns the whole screen, pinned over the page at the dynamic
@@ -130,7 +131,7 @@
 }
 
 @keyframes told {
-  @include lines.passing;
+  @include passing.keyframes;
 }
 
 // The touch screen's controls, laid over the canvas until a drag: two halves,

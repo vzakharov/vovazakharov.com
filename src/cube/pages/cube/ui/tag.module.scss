@@ -1,3 +1,4 @@
+@use '../../../../../styles/passing';
 @use './lines';
 
 // What a press would charge for, on a paper tag clear of the hands.
@@ -127,5 +128,5 @@
 }
 
 @keyframes passing {
-  @include lines.passing;
+  @include passing.keyframes;
 }

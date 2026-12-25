@@ -32,16 +32,3 @@ $paper: #e8d6a4;
 
   top: 18%;
 }
-
-// The keyframes of what shows for as long as it takes to read.
-@mixin passing {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  8%,
-  85% {
-    opacity: 1;
-  }
-}

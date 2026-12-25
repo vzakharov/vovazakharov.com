@@ -1,7 +1,5 @@
-import { fillSlots } from '@/kernel/shared/i18n';
-
-import { formatCubles } from '@/cube/entities/cubles/index.node-safe';
 import type { WithGift } from '@/cube/features/link';
+import { giftSaid } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import classes from './cube.module.scss';
@@ -19,9 +17,7 @@ export const ToldLine = ({ gift, isHome, copy, onThanked }: ToldLineProps) => {
   if (gift !== null) {
     return (
       <output key="gift" className={classes['told']} onAnimationEnd={onThanked}>
-        {fillSlots(gift.isFirst ? copy.firstGift : copy.gift, {
-          count: formatCubles(gift.cubles),
-        })}
+        {giftSaid(gift)}
       </output>
     );
   }
