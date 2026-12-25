@@ -1,11 +1,16 @@
 import { ramp } from '@/scene/shared/lib/ease';
 
-import { isOpenable, type Takeable, type Vec3 } from '@/cube/entities/world';
+import {
+  isOpenable,
+  looseKey,
+  type Takeable,
+  type Vec3,
+} from '@/cube/entities/world';
 
 import { type Cue, type Cued, NO_CUES } from './cue';
 import { drawerAt, isDrawnBetween, LOOKED_OVER_BY, UP_BY } from './drawer';
 import { rise } from './ease';
-import type { HandsTold, WithSpread, WithTold } from './step';
+import type { HandsTold, Spread, WithSpread, WithTold } from './step';
 
 /**
  * A `find` a hand has gone to: `reaching` for it; `asking`, the hand on it, for
@@ -190,9 +195,17 @@ function turnedOver(
  */
 type Heard = HandsTold & WithSpread & { isPinning: boolean };
 
+/** `spread`, where it is of the very sheet in the hands. */
+const ofThis = ({ find }: Found, spread: Spread | null): Spread | null =>
+  spread !== null &&
+  find.as === 'haunted-sheet' &&
+  looseKey(find) === looseKey(spread.sheet)
+    ? spread
+    : null;
+
 /**
- * `was`, what is in the hands, as the player's own sheet is to be spread, or
- * else a pen of theirs looked at: a sheet they have just taken goes on from
+ * `was`, what is in the hands, as a sheet of the player's own is to be spread,
+ * or else a pen of theirs looked at: a sheet they have just taken goes on from
  * where it is, once it is up, and anything else that is theirs is in the
  * pocket. A find that is not theirs yet is left to be had or not.
  */
@@ -204,7 +217,7 @@ function broughtOut(
   if (spread === null) {
     return penSeen === null ? was : outOfPocket(penSeen, 'raising');
   }
-  if (was?.find.as === 'haunted-sheet') {
+  if (was !== null && ofThis(was, spread) !== null) {
     const { downFrom, goneBy } = LOOKS.read;
     const { foundFor: t } = was;
     if (t < UP_BY) return was;
@@ -219,12 +232,17 @@ function broughtOut(
 
 const heldFor = ({ held }: Found): number => held?.heldFor ?? 0;
 
-/** `was`, a sheet spread out, `dt` seconds on: up while there is a `spread` or the body `isPinning` it, and down again once there is neither. */
+/**
+ * `was`, a sheet spread out, `dt` seconds on: up while it is the one to be
+ * `spread` or the body `isPinning` it, and down again once it is neither, out of
+ * the way of another.
+ */
 function spreadAfter(
   was: Found,
-  { spread, isPinning }: Heard,
+  { spread: asked, isPinning }: Heard,
   dt: number,
 ): Cued & WithFound {
+  const spread = ofThis(was, asked);
   const isUp = spread !== null || isPinning;
   const foundFor = isUp
     ? Math.min(UP_BY, was.foundFor + dt)

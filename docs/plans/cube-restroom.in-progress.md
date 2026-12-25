@@ -43,7 +43,7 @@ work is quoted there before any code changes.
 - **The sheet**: a press on the paper within reach takes it,
   `about: 'haunted-sheet'` by room and beat in the ledger as a mannequin is, so
   it is gone for everyone. The paper plays longer than its gusts, so it can be
-  caught. One sheet at a time, and none of them a gift.
+  caught. A player holds as many as they like, and none of them is a gift.
 - **The paper is haunted**, in the ledger, the pocket, the asks and the copy, so
   that a plain sheet can come later under its own name; code that would hold any
   sheet says `sheet`. His word for something inside it craving to get out; it
@@ -51,10 +51,14 @@ work is quoted there before any code changes.
   renamed by migration 0007, which only the preview's world needs: the live one
   never had a sheet.
 - **Jotting** is done with the pens a player has: strokes as quantised polylines
-  under a cap, undo, clear. They stay in the browser until pinned.
-- **Pinning**: `pin {room, strokes}`. The server checks that the room is a
-  restroom nobody owns, that nothing hangs there, that the player holds a sheet
-  and can pay.
+  under a cap, undo, clear. They stay in the browser until pinned, by sheet, and
+  are nowhere else: on another device the player's sheets are all blank. That is
+  what the privacy page promises of them. Beats keeping them with what else a
+  player's browser keeps and their Drive carries, which would have to change
+  that promise.
+- **Pinning**: `pin {room, sheet, strokes}`. The server checks that the room is
+  a restroom nobody owns, that nothing hangs there, that the player holds that
+  sheet and can pay.
 - **Reserved cubles** leave the balance and stay on the drawing's own entry
   until its happening is made, which writes them off. What a player has reserved
   is the sum over their drawings with nothing made of them yet, so there is no
@@ -140,9 +144,19 @@ work is quoted there before any code changes.
 - **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
   then says what is still missing, or how to draw. By the place for a drawing,
   the press opens the sheet with the pin's button.
-- **{J} brings the sheet out wherever the player stands**, and on a phone a
-  button beside the matches' does, for as long as they hold one; the inventory's
-  own button stays. Beats the inventory alone, which nothing on screen leads to.
+- **The blank sheets a player holds are one pile, and each drawn on is one by
+  itself**, the drawn ones first, in the order they were found. His word. A pile
+  shows its top sheet and how many there are.
+- **{J} brings a sheet out wherever the player stands**, and on a phone a button
+  beside the matches' does, for as long as they hold one: the one that was out
+  last, or the newest where one was found since. The inventory has a button by
+  each pile. Beats the inventory alone, which nothing on screen leads to.
+- **By the place for a drawing a sheet that is drawn on comes out**, if the
+  player has one, since a blank one cannot be pinned.
+- **With more than one sheet, a row of the piles stands over the pens**, and a
+  press has another out: the one in the hands goes down first. The row is there
+  for a single pile of blank ones too, or the first line drawn, which parts that
+  sheet from its pile, would move the paper under the pen.
 - **The inventory has two tabs, by what the things are for**: matchboxes, and
   drawing, which holds the sheet and the pens. A drawing takes both, so they are
   looked for together. His word, over one tab for each kind.
@@ -248,16 +262,12 @@ work is quoted there before any code changes.
   `restroomsOf(rolled, n, count)` in place of the `32n` and `16n` that four
   tests and `restroom-cube.ts` each walk a floor's blocks by; one home for
   `wallAcross` and `wallsAround`; the vet; `/finalize` on his word.
-- **The pens of the top floors, counted room by room**: none on floor 2 but the
-  free one, 1 crayon on 3; 1 ballpoint, 3 pencils and 3 markers on 5; 84 pencils
-  on 7, 1,458 crayons on 9; 7,489 ballpoints, 5,241 pencils and 4,944 markers on
-  11; none on 4, 6, 8 and 10. The school holds one pen whatever its kinds, so it
-  stays with crayons alone. That crayon costs 6,299,999 cubles.
+- **The pens of floors 2 to 11 are counted room by room** on a page private to
+  him, "Pens on every floor", beside each deeper floor's odds. None lies on
+  floor 2 but the free one; floor 3 has one, a crayon at 6,299,999 cubles, and
+  would have one whatever its kinds, so it stays with crayons alone.
 - **Asked and not answered**: whether to fix, in a PR of its own, that the tag
   of the teleport tax hides the price of what is in reach while E still buys it.
-- **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
-  the player's Drive. It is minutes of work between finding a sheet and pinning
-  it, and the file it would go into is another branch's, still unmerged.
 
 ## DRY notes
 

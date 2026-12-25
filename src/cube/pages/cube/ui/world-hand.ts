@@ -132,7 +132,7 @@ export function worldHand(
         awaited.delete(thingKey(find));
         if (why === null) take(find);
       }
-      if (put.do === 'pin' && why === null) hang(put.room, put.strokes);
+      if (put.do === 'pin' && why === null) hang(put.room, put);
       asked.told = why === null ? 'done' : 'refused';
     });
   };

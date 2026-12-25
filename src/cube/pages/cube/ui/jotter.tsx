@@ -6,13 +6,16 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import type { WithOptionalChildren } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
+import { sheetKey } from '@/cube/entities/world';
 
 import type { WithDrawing } from '../lib/drawings';
 import { roomLeft } from '../lib/pen';
+import type { WithPiles } from '../lib/piles';
 import { cover } from './covered';
 import classes from './jotter.module.scss';
-import { JotterBack, type OfSheet } from './jotter-back';
+import { JotterBack } from './jotter-back';
 import { JotterPens, type WithNamedPens } from './jotter-pens';
+import { JotterSheets } from './jotter-sheets';
 import { type Jotting, openJotting } from './jotting';
 import { useHeldPlace } from './use-held-place';
 import type { Going, SheetShown } from './use-sheet';
@@ -26,32 +29,35 @@ const LAID_OUT = {
 
 type JotterProps = WithOptionalChildren &
   WithNamedPens &
+  WithPiles &
   WithDrawing &
   SheetShown &
-  Going &
-  OfSheet & {
+  Going & {
     /** Hears what the sheet has on it after a stroke, an undo or a clearing. */
     onDraw: (drawing: Drawing) => void;
   };
 
 /**
- * The player's sheet over the walk, with `pens` to draw on it, the first of
- * them until another is taken, or a line that there are none. The hands hold it
- * where it is laid out here, and it is drawn on once it is up; where there are
- * no hands to, it lies here `flat`, on a desk that hides the walk. Under it, the
- * ways to undo, to clear it, to turn it over and to be done, and among them
- * `children`, for what else can be done with the sheet.
+ * A sheet of the player's over the walk, with `pens` to draw on it, the first
+ * of them until another is taken, or a line that there are none. The hands hold
+ * it where it is laid out here, and it is drawn on once it is up; where there
+ * are no hands to, it lies here `flat`, on a desk that hides the walk. Under it,
+ * the player's other `piles` of sheets, the ways to undo, to clear it, to turn
+ * it over and to be done, and among them `children`, for what else can be done
+ * with the sheet.
  */
 export function Jotter({
   sheet,
   drawing,
   pens,
+  piles,
   copy,
   children,
   how,
   lay,
   isLeaving,
   onDraw,
+  onSwap,
   onClose,
 }: JotterProps) {
   const { screenRef, deskRef, sheetRef, held } = useHeldPlace();
@@ -65,7 +71,8 @@ export function Jotter({
   const [isTurned, setIsTurned] = useState(false);
   const pen = pens.find(({ room }) => room === taken) ?? pens[0] ?? null;
   const isFlat = how === 'flat';
-  const paper = isFlat ? sheet : null;
+  const name = sheetKey(sheet);
+  const paper = isFlat ? name : null;
 
   const undo = (): void => {
     if (isTurned) return;
@@ -95,11 +102,11 @@ export function Jotter({
   // Before the frame after this render is drawn, so that the ink is never on neither.
   useLayoutEffect(() => {
     if (isLeaving || held === null) return;
-    lay({ held, isTurned, drawing, isInked: how === 'up' && !isTurned });
+    lay({ sheet, held, isTurned, isInked: how === 'up' && !isTurned });
     return () => {
       lay(null);
     };
-  }, [lay, isLeaving, held, isTurned, drawing, how]);
+  }, [lay, isLeaving, sheet, held, isTurned, how]);
 
   useEffect(() => {
     const [dry, wet] = [dryRef.current, wetRef.current];
@@ -112,15 +119,15 @@ export function Jotter({
       jottingRef.current = null;
       jotting.dispose();
     };
-  }, [sheet, paper]);
+  }, [name, paper]);
 
   useEffect(() => {
     jottingRef.current?.show(drawing);
-  }, [drawing, sheet, paper]);
+  }, [drawing, name, paper]);
 
   useEffect(() => {
     jottingRef.current?.take(pen);
-  }, [pen, sheet, paper]);
+  }, [pen, name, paper]);
 
   useEffect(() => {
     const press = (event: KeyboardEvent): void => {
@@ -179,23 +186,25 @@ export function Jotter({
               aria-label={copy.nib}
             />
             {isFlat && isTurned && (
-              <JotterBack {...{ sheet }} className={cx(classes['layer'])} />
+              <JotterBack {...{ name }} className={cx(classes['layer'])} />
             )}
             {roomLeft(drawing) === 0 && !isTurned && (
               <output className={classes['full']}>{copy.full}</output>
             )}
           </div>
         </div>
+        <JotterSheets
+          {...{ piles, sheet, copy }}
+          onSwap={(next) => {
+            setCleared([]);
+            setIsTurned(false);
+            onSwap(next);
+          }}
+        />
         {pen === null ? (
           <p className={classes['penless']}>{copy.penless}</p>
         ) : (
-          <JotterPens
-            {...{ pens, copy }}
-            inUse={pen}
-            onTake={({ room }) => {
-              setTaken(room);
-            }}
-          />
+          <JotterPens {...{ pens, copy }} inUse={pen} onTake={setTaken} />
         )}
         <div className={classes['tools']}>
           <button

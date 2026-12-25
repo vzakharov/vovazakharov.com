@@ -11,14 +11,14 @@ import type { Jotting } from './use-sheet';
 type HandButtonsProps = Jotting & {
   /** Whether a matchbox is in the hands. */
   hasBox: boolean;
-  /** Whether a sheet of paper is in the pocket. */
+  /** Whether any sheet of paper is in the pocket. */
   hasSheet: boolean;
   copy: (typeof COPY)['tapped']['hands'];
   onPress: (what: Press) => void;
 };
 
 /**
- * A touch screen's buttons for what is in the hands and for the sheet in the
+ * A touch screen's buttons for what is in the hands and for a sheet in the
  * pocket, by the right thumb, clear of the map and the line under the view.
  * The hands' answer a finger landing on them, whatever another does meanwhile:
  * a click comes of the first finger down alone. The sheet's takes a click,
@@ -38,7 +38,9 @@ export function HandButtons({
           type="button"
           className={cx(classes['button'], classes['small'])}
           aria-label={copy.jot}
-          onClick={onJot}
+          onClick={() => {
+            onJot(null);
+          }}
         >
           <Pencil aria-hidden />
         </button>

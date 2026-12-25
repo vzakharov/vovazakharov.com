@@ -1,0 +1,6 @@
+// A phone laid on its side, where height is what there is least of.
+@mixin on-its-side {
+  @media (height <= 520px) and (orientation: landscape) {
+    @content;
+  }
+}

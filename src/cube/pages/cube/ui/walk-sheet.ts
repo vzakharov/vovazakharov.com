@@ -1,11 +1,12 @@
-import type { Drawing } from '@/cube/shared/backend-protocol';
+import type { Drawing, Sheet } from '@/cube/shared/backend-protocol';
 import {
   blended,
-  type LooseSheet,
+  looseKey,
   ownSheet,
   placed,
   roomKey,
   SHEET_SIZE,
+  sheetKey,
   type ThingAt,
   UP,
 } from '@/cube/entities/world';
@@ -18,17 +19,18 @@ import {
   sheetOf,
 } from '@/cube/features/player';
 
-import type { WithDrawing, WithHung } from '../lib/drawings';
+import type { WithHung } from '../lib/drawings';
+import { UNDRAWN } from '../lib/jottings';
+import type { OwnSheet, Put } from '../lib/piles';
 import type { SheetInHands } from '../lib/play';
-import { looseName } from '../lib/sheet-paper';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
 /**
- * The player's sheet of paper as the page has it out, `isInked` where the page
+ * A sheet of the player's as the page has it out, `isInked` where the page
  * shows what is drawn on it by itself, over the scene.
  */
-export type SheetLaid = Holding & WithDrawing & { isInked: boolean };
+export type SheetLaid = Holding & OwnSheet & { isInked: boolean };
 
 /**
  * What becomes of the sheet the page has out: it is `up` in the hands, where it
@@ -37,23 +39,25 @@ export type SheetLaid = Holding & WithDrawing & { isInked: boolean };
  */
 export type SheetHeld = 'flat' | 'coming' | 'up';
 
-/** What a walk hears of the player's sheet, and tells of it. */
+/** What a walk hears of the player's sheets, and tells of them. */
 export type SheetHooks = {
-  /** The sheet as the page has it out, null while it is in the pocket. */
+  /** The one the page has out, null while all are in the pocket. */
   laid: () => SheetLaid | null;
   /** Hears what becomes of it, every frame. */
   setSheetHeld: (how: SheetHeld) => void;
+  /** What is drawn on the one of key `sheet`, the same value until that changes. */
+  drawnOn: (sheet: string) => Drawing;
+  /** Hears that the one of key `sheet` is the player's no more. */
+  spend: (sheet: string) => void;
 };
 
-/** What a hand that pins the sheet asks of it. */
+/** What a hand that pins a sheet asks of it. */
 export type Hanging = {
-  /** What is drawn on the sheet that was out last. */
-  drawn: () => Drawing;
-  /** Hears that `drawing` hangs in the restroom of key `room`, by the world's word. */
-  hang: (room: string, drawing: Drawing) => void;
+  /** The sheet that was out last, and what is drawn on it. */
+  drawn: () => Put;
+  /** Hears that `put` hangs in the restroom of key `room`, by the world's word. */
+  hang: (room: string, put: Put) => void;
 };
-
-const BLANK: Drawing = [];
 
 /** Where a sheet is to hang in the restroom of `pose`, by its place for a drawing; null where there is none. */
 function pinAt({ n, x, y }: Player['pose'], { pinIn }: Known): ThingAt | null {
@@ -70,28 +74,40 @@ function pinAt({ n, x, y }: Player['pose'], { pinIn }: Known): ThingAt | null {
 }
 
 /**
- * The player's sheet of paper in their hands, frame by frame: spread before
- * them for as long as the page has it `laid` out, and pinned up on `pin`. What
- * is drawn on it stays with it as it goes down, and as it goes up on a wall,
- * when `link` says it is the player's no more.
+ * A sheet of the player's in their hands, frame by frame: spread before them
+ * for as long as the page has it `laid` out, and pinned up on `pin`. What is
+ * drawn on it stays with it as it goes down, and as it goes up on a wall, when
+ * `link` says it is the player's no more.
  */
 export function walkSheet(
   { altered, purse }: WorldLink,
-  { laid, setSheetHeld }: SheetHooks,
+  { laid, setSheetHeld, drawnOn, spend }: SheetHooks,
 ) {
-  /** The sheet the page last had out, and what was on it. */
-  let last: { sheet: LooseSheet; drawing: Drawing } | null = null;
+  /** The sheet the page last had out. */
+  let last: Sheet | null = null;
+  /** The one that hangs on a wall since the last time one was pinned up. */
+  let up: Put | null = null;
   /** The sheet as this frame has it out. */
   let out: SheetLaid | null = null;
   let isDue = false;
   /** What of the player's own the walls are yet to show. */
   const hung: WithHung['hung'] = new Map();
   const hanging: Hanging = {
-    drawn: () => last?.drawing ?? BLANK,
-    hang: (room, drawing) => {
-      hung.set(room, drawing);
+    drawn: () => {
+      if (last === null)
+        throw new Error('A sheet is pinned that never was out');
+      return { sheet: last, strokes: drawnOn(sheetKey(last)) };
+    },
+    hang: (room, put) => {
+      up = put;
+      hung.set(room, put.strokes);
+      spend(sheetKey(put.sheet));
     },
   };
+
+  /** What is on the sheet of key `sheet`, in the hands or, for a while yet, just pinned up. */
+  const onSheet = (sheet: string): Drawing =>
+    up !== null && sheetKey(up.sheet) === sheet ? up.strokes : drawnOn(sheet);
 
   /** Whether the sheet that `player` has just put on the wall hangs there by the world's word. */
   const isHung = ({ act, pose }: Player): boolean =>
@@ -108,26 +124,26 @@ export function walkSheet(
     },
     /** What the page and the world have to say of the sheet to the next frame of `player`, once. */
     heard: ({ pose }: Player, known: Known): Papered => {
-      const own = purse()?.sheet ?? null;
-      out = own === null ? null : laid();
+      const next = laid();
+      const own = (purse()?.sheets ?? []).map((sheet) => sheetKey(sheet));
+      out = next !== null && own.includes(sheetKey(next.sheet)) ? next : null;
       const pin = isDue ? pinAt(pose, known) : null;
       isDue = false;
-      if (own === null || out === null) return { spread: null, pin };
-      const { drawing, held, isTurned } = out;
-      const sheet = ownSheet(own);
-      last = { sheet, drawing };
-      return { spread: { sheet, held, isTurned }, pin };
+      if (out === null) return { spread: null, pin };
+      const { sheet, held, isTurned } = out;
+      last = sheet;
+      return { spread: { sheet: ownSheet(sheet), held, isTurned }, pin };
     },
     /** The sheet in the hands of `player`, and what the scene shows on it; the page is told how it is. */
     inHands: (player: Player, halfAcross: number): SheetInHands | null => {
       const held = isHung(player) ? null : sheetOf(player, halfAcross);
-      const isUp = out !== null && player.act === null;
-      setSheetHeld(isUp && isSpread(player.found) ? 'up' : 'coming');
-      if (held === null) return null;
-      const isLast =
-        last !== null && looseName(last.sheet) === looseName(held.sheet);
-      const isBare = out?.isInked === true || !isLast;
-      return { ...held, drawing: isBare ? BLANK : (last?.drawing ?? BLANK) };
+      const sheet = held === null ? null : looseKey(held.sheet);
+      const isOut = out !== null && sheetKey(out.sheet) === sheet;
+      const isUp = isOut && player.act === null && isSpread(player.found);
+      setSheetHeld(isUp ? 'up' : 'coming');
+      if (held === null || sheet === null) return null;
+      const isInked = isOut && out?.isInked === true;
+      return { ...held, drawing: isInked ? UNDRAWN : onSheet(sheet) };
     },
     /** Has no hands to hold it: the player is outdoors, or dying. */
     rest: (): void => {

@@ -2,45 +2,54 @@ import { useCallback, useRef, useState } from 'react';
 
 import type { WithOnClose } from '@/kernel/shared/typings';
 
+import type { Sheet } from '@/cube/shared/backend-protocol';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import type { Room } from '@/cube/entities/world';
 
-import { useTold } from './use-world';
+import {
+  type OwnSheet,
+  sheetOnTop,
+  sheetToPin,
+  type Swapping,
+} from '../lib/piles';
+import { jottedOn, jottings } from './use-jotted';
+import { useTold, world } from './use-world';
 import type { SheetHeld, SheetHooks, SheetLaid } from './walk-sheet';
 
-/** The key that brings the sheet out and puts it away, by the letter it types and by position. */
+/** The key that brings the sheet on top out and puts it away, by the letter it types and by position. */
 export const SHEET_KEY = 'J';
 const KEY = `Key${SHEET_KEY}`;
 
-/** Whether the sheet has been put away, and is shown until the hands have it to take down. */
-export type Going = { isLeaving: boolean };
+/** A sheet of the player's before them, and whether it has been put away, and is shown until the hands have it to take down. */
+export type Going = OwnSheet & { isLeaving: boolean };
 
-/**
- * The player's sheet of paper before them; it can be pinned in the restroom
- * `pinIn` where that is not null.
- */
+/** The sheet before the player, which can be pinned in the restroom `pinIn` where that is not null. */
 export type SheetOut = Going & { pinIn: Room | null };
 
-/** Has the sheet out, to jot on. */
-export type Jotting = { onJot: () => void };
-
-/** What the page has of the sheet out: how it is, by the word of the scene, and what tells the scene how it lies. */
-export type SheetShown = WithOnClose & {
-  how: SheetHeld;
-  lay: (laid: SheetLaid | null) => void;
-};
+/** Has `sheet` out to jot on, or, for null, the one on top. */
+export type Jotting = { onJot: (sheet: Sheet | null) => void };
 
 /**
- * Whether the player's sheet of paper is before them, the body held still by
- * `hold` while it is. Its key brings it out wherever they stand, unless
- * something else holds the body, which `isHeld` tells, or they have no sheet.
- * `hooks` are the walk's, and never change.
+ * What the page has of the sheet out: how it is, by the word of the scene, what
+ * tells the scene how it lies, and what has another out in its place.
+ */
+export type SheetShown = WithOnClose &
+  Swapping & {
+    how: SheetHeld;
+    lay: (laid: SheetLaid | null) => void;
+  };
+
+/**
+ * Which of the player's sheets of paper is before them, the body held still by
+ * `hold` while one is. The key brings one out wherever they stand, unless
+ * something else holds the body, which `isHeld` tells, or they have none.
+ * `hooks` are the walk's, and never change, nor does `jot`.
  */
 export function useSheet(
   hold: (still: boolean) => void,
   isHeld: () => boolean,
 ) {
-  const hasSheet = (useTold().purse?.sheet ?? null) !== null;
+  const hasSheet = (useTold().purse?.sheets ?? []).length > 0;
   const [sheet, setSheet] = useState<SheetOut | null>(null);
   const [how, setHow] = useState<SheetHeld>('flat');
   const laidRef = useRef<SheetLaid | null>(null);
@@ -50,13 +59,31 @@ export function useSheet(
   const [hooks] = useState<SheetHooks>(() => ({
     laid: () => laidRef.current,
     setSheetHeld: setHow,
+    drawnOn: jottedOn,
+    spend: (spent) => {
+      jottings.draw(spent, []);
+    },
   }));
   const jot = useCallback(
-    (pinIn: Room | null): void => {
+    (pinIn: Room | null, asked: Sheet | null = null): void => {
+      const sheets = world.told().purse?.sheets ?? [];
+      const choose = pinIn === null ? sheetOnTop : sheetToPin;
+      const next = asked ?? choose(sheets, jottings.jotted());
+      if (next === null) return;
+      jottings.raise(next, sheets);
       hold(true);
-      setSheet({ pinIn, isLeaving: false });
+      setSheet({ sheet: next, pinIn, isLeaving: false });
+      // Another may be up in the hands, to be taken down first.
+      setHow((was) => (was === 'up' ? 'coming' : was));
     },
     [hold],
+  );
+  const pinIn = sheet?.pinIn ?? null;
+  const onSwap = useCallback(
+    (next: Sheet): void => {
+      jot(pinIn, next);
+    },
+    [jot, pinIn],
   );
   const onClose = useCallback((): void => {
     hold(false);
@@ -68,5 +95,5 @@ export function useSheet(
     else if (hasSheet && !isHeld()) jot(null);
   }, [out, hasSheet, isHeld, jot, onClose]);
   useKeyPress(KEY, toggle);
-  return { hasSheet, out, shown: { how, lay, onClose }, hooks, jot };
+  return { hasSheet, out, shown: { how, lay, onSwap, onClose }, hooks, jot };
 }

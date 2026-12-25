@@ -1,17 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { priceOf } from '@/cube/entities/world';
+import { priceOf, sheetKey } from '@/cube/entities/world';
 
-import { sheetName } from '../lib/sheet-paper';
+import { pilesOf } from '../lib/piles';
 import { Cubles, type WithCubles } from './cubles-mark';
 import { Jotter } from './jotter';
 import type { WithJotterCopy } from './jotter-pens';
 import classes from './sheet-in-hand.module.scss';
 import type { WithDenials } from './use-asked';
-import { useJotted } from './use-jotted';
+import { jottedOn, jottings, useJotted } from './use-jotted';
 import type { SheetOut, SheetShown } from './use-sheet';
 import { useTold } from './use-world';
 
@@ -19,14 +19,14 @@ type SheetInHandProps = WithCubles &
   WithDenials &
   WithJotterCopy &
   SheetShown & {
-    /** What is to be done with the sheet; null while it is in the pocket. */
+    /** The sheet, and what is to be done with it; null while all are in the pocket. */
     out: SheetOut | null;
     /** Has it pinned up where the player stands. */
     onPin: () => void;
   };
 
 /**
- * The player's sheet of paper before them, to jot on, and, by the place for a
+ * A sheet of the player's before them, to jot on, and, by the place for a
  * drawing, the button that has them pin it there for good.
  */
 export function SheetInHand({
@@ -37,21 +37,25 @@ export function SheetInHand({
   cubles,
   copy,
   onPin,
+  onSwap,
   onClose,
 }: SheetInHandProps) {
   const { purse } = useTold();
-  const held = purse?.sheet ?? null;
-  const sheet = held === null ? null : sheetName(held);
-  const { drawing, draw } = useJotted(sheet);
+  const jotted = useJotted();
+  const sheets = purse?.sheets;
+  const piles = useMemo(() => pilesOf(sheets ?? [], jotted), [sheets, jotted]);
+  const name = out === null ? null : sheetKey(out.sheet);
 
   // Pinned from another page, or its player signed out: there is no sheet to hold.
-  const isGone = out !== null && sheet === null;
+  const isGone =
+    name !== null && sheets?.some((own) => sheetKey(own) === name) !== true;
   useEffect(() => {
     if (isGone) onClose();
   }, [isGone, onClose]);
 
-  if (out === null || purse === null || sheet === null) return null;
-  const { pinIn, isLeaving } = out;
+  if (out === null || purse === null || name === null || isGone) return null;
+  const { sheet, pinIn, isLeaving } = out;
+  const drawing = jottedOn(name);
   const pinnable = () => {
     if (pinIn === null) return null;
     const price = priceOf('drawing', pinIn.n);
@@ -81,9 +85,11 @@ export function SheetInHand({
   };
   return (
     <Jotter
-      {...{ sheet, drawing, copy, how, lay, isLeaving, onClose }}
+      {...{ sheet, drawing, piles, copy, how, lay, isLeaving, onSwap, onClose }}
       {...pick(purse, 'pens')}
-      onDraw={draw}
+      onDraw={(drawn) => {
+        jottings.draw(name, drawn);
+      }}
     >
       {pinnable()}
     </Jotter>

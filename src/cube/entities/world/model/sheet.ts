@@ -1,10 +1,11 @@
 import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 
+import type { Sheet } from '@/cube/shared/backend-protocol';
 import type { Counted } from '@/cube/shared/lib/clock';
 
 import type { Lying, ThingAt } from './pose';
 import { type Facet, plus } from './quad';
-import type { Room } from './room';
+import { type Room, roomKey } from './room';
 
 /** A sheet of paper, in room sides of the floor it lies on: A4 on floor 1. */
 export const SHEET_SIZE = { wide: 0.042, thick: 0.0004, long: 0.06 } as const;
@@ -14,6 +15,14 @@ export const SHEET_TACK = { down: 0.055, radius: 0.026 } as const;
 
 /** A sheet of paper loose in a room, and the beat it is there in. */
 export type LooseSheet = Lying & Counted & { as: 'haunted-sheet' };
+
+/** A key naming one sheet of paper: no other is of its room and its beat. */
+export const sheetKey = ({ room, beat }: Sheet): string =>
+  `${room}/${String(beat)}`;
+
+/** The `sheetKey` of a sheet as the world has it, loose. */
+export const looseKey = ({ room, beat }: LooseSheet): string =>
+  sheetKey({ room: roomKey(room), beat });
 
 /** How many strips a sheet that bends is drawn in. */
 const STRIPS = 10;

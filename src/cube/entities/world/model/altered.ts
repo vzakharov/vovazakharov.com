@@ -90,15 +90,14 @@ export function alteredBy(ledger: Ledger): Altered {
  * What a player has about them: their cubles, those of them `reserved` for
  * drawings that are yet to come alive, which nothing else can be paid with and
  * `balance` leaves out, their matchboxes in the order they found or refilled
- * them, their pens in the order they found them, and the sheet of paper they
- * picked up.
+ * them, and their pens and sheets of paper in the order they found them.
  */
 export type Held = {
   balance: number;
   reserved: number;
   matchboxes: readonly Matchbox[];
   pens: readonly CarriedPen[];
-  sheet: Sheet | null;
+  sheets: readonly Sheet[];
 };
 
 /** All a player has: what they have about them, and the rooms they bought. */
@@ -118,7 +117,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
       .reduce((sum, { reserved }) => sum + reserved, 0),
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
-    sheet: own?.hauntedSheet ?? null,
+    sheets: own?.hauntedSheets ?? [],
     holdings: new Map(
       entries
         .filter(isAbout('room'))

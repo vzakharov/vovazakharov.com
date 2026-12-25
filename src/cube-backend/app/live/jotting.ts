@@ -11,6 +11,7 @@ import {
   type Room,
   roomAt,
   roomKey,
+  sheetKey,
 } from '@/cube/entities/world';
 import { sheetIn } from '@/cube/features/happenings';
 
@@ -23,14 +24,13 @@ import {
   WIRE_S,
 } from './floor';
 
-/** Has the sheet of paper loose in `room` be in the hand of whoever holds none. */
+/** Has the sheet of paper loose in `room` join a player's others. */
 async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
   const { ledger, altered, write } = floor;
   const setting = await settingAt(room);
   return (orderer) => {
     const { account, at, epochMs } = orderer;
     if (!isBy(at, room)) return 'too-far';
-    if (ledger.pocketOf(account).hauntedSheet !== undefined) return 'has-sheet';
     const { sheets } = altered();
     const now = epochMs / 1000;
     const loose =
@@ -40,7 +40,9 @@ async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
     const receipt = bought(floor, orderer, ['haunted-sheet', room.n]);
     if (typeof receipt === 'string') return receipt;
     const sheet = { room: roomKey(room), ...pick(loose, 'beat') };
-    write({ ...ledger.pocketOf(account), hauntedSheet: sheet });
+    const pocket = ledger.pocketOf(account);
+    const hauntedSheets = [...(pocket.hauntedSheets ?? []), sheet];
+    write({ ...pocket, hauntedSheets });
     write({ about: 'haunted-sheet', ...sheet, receipt });
     return null;
   };
@@ -95,12 +97,12 @@ function isDrawnWith(pens: readonly CarriedPen[], strokes: Drawing): boolean {
 }
 
 /**
- * Has the sheet a player holds hang in a restroom, with what they drew on it
+ * Has a `sheet` of a player's hang in a restroom, with what they drew on it
  * with the pens they have: for good, one to a restroom. What they pay for it is
  * only reserved, until the drawing comes alive.
  */
 export async function pinning(
-  { room: key, strokes }: Extract<Command, { do: 'pin' }>,
+  { room: key, sheet, strokes }: Extract<Command, { do: 'pin' }>,
   floor: Floor,
 ): Promise<Ready> {
   const { ledger, altered, write } = floor;
@@ -112,12 +114,15 @@ export async function pinning(
     const { sold, drawings } = altered();
     if (!isRestroom || sold.has(key)) return 'nothing-there';
     if (drawings.has(key)) return 'hung';
-    const { hauntedSheet, pens = [] } = ledger.pocketOf(account);
-    if (hauntedSheet === undefined) return 'no-sheet';
+    const { hauntedSheets = [], pens = [] } = ledger.pocketOf(account);
+    const others = hauntedSheets.filter(
+      (own) => sheetKey(own) !== sheetKey(sheet),
+    );
+    if (others.length === hauntedSheets.length) return 'no-sheet';
     if (!isDrawnWith(pens, strokes)) return 'no-pen';
     const receipt = bought(floor, orderer, ['drawing', room.n]);
     if (typeof receipt === 'string') return receipt;
-    write({ ...ledger.pocketOf(account), hauntedSheet: undefined });
+    write({ ...ledger.pocketOf(account), hauntedSheets: others });
     ledger.keepDrawn(key, strokes);
     write({ about: 'drawing', room: key, receipt, reserved: receipt.paid });
     return null;

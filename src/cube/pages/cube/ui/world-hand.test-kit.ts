@@ -122,7 +122,7 @@ export const holding = (
       matches,
     })),
     pens: [],
-    sheet: null,
+    sheets: [],
     holdings: new Map(),
   }),
 });

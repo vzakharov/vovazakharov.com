@@ -35,6 +35,7 @@ const SHEET = { room: '20/3/4', beat: 5 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x10_40_80 };
 
 const DRAWN: Drawing = [{ ...pick(PEN, 'kind', 'ink'), points: [1, 2, 3, 4] }];
+const PUT = { sheet: SHEET, strokes: DRAWN };
 
 /** The player holding its sheet to a wall. */
 const PINNING: Player = {
@@ -65,7 +66,7 @@ const having = (balance: number, more: Partial<Held>): Partial<WorldLink> => {
   };
 };
 
-const withSheet = (balance: number) => having(balance, { sheet: SHEET });
+const withSheet = (balance: number) => having(balance, { sheets: [SHEET] });
 
 /**
  * A player with `balance` whose every ask the world grants, by which they come
@@ -122,7 +123,7 @@ describe('worldHand by a sheet of paper', () => {
   });
 
   it('asks for it, and has it gone from the floor before the world says so', async () => {
-    const { asked, link } = granted(price, {}, { sheet: SHEET });
+    const { asked, link } = granted(price, {}, { sheets: [SHEET] });
     const { altered } = await taken(link, find);
     assert.deepEqual(asked, [
       { do: 'pick', what: 'haunted-sheet', room: roomKey(ROOM) },
@@ -135,10 +136,10 @@ describe('worldHand by a sheet of paper', () => {
   });
 
   it('says what is next: a pen, or, with one, to draw', async () => {
-    const bare = granted(price, {}, { sheet: SHEET });
+    const bare = granted(price, {}, { sheets: [SHEET] });
     const { line } = await taken(bare.link, find);
     assert.deepEqual(line, { says: 'needs-pen' });
-    const armed = granted(price, { pens: [PEN] }, { sheet: SHEET });
+    const armed = granted(price, { pens: [PEN] }, { sheets: [SHEET] });
     const next = await taken(armed.link, find);
     assert.deepEqual(next.line, { says: 'draw' });
   });
@@ -150,13 +151,13 @@ describe('worldHand by a sheet of paper', () => {
     assert.equal(altered.sheets.size, 0);
   });
 
-  it('is out of reach to whoever is short of its price or holds one already', () => {
+  it('is out of reach to whoever is short of its price, and to no one for what they hold', () => {
     const poor = handAt(holding(price - 1), sheet);
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);
     const laden = handAt(withSheet(price), sheet);
-    assert.deepEqual(laden.line(), { says: 'refused', why: 'has-sheet' });
-    assert.equal(laden.press(), false);
+    assert.deepEqual(laden.line(), { says: 'take' });
+    assert.equal(laden.press(), true);
   });
 });
 
@@ -245,9 +246,9 @@ describe('worldHand by the place for a drawing', () => {
         show: (prompt) => {
           said.push(prompt);
         },
-        drawn: () => DRAWN,
-        hang: (room, drawing) => {
-          hung.push([room, drawing]);
+        drawn: () => PUT,
+        hang: (room, { sheet, strokes }) => {
+          hung.push([room, sheet, strokes]);
         },
       },
     );
@@ -262,8 +263,8 @@ describe('worldHand by the place for a drawing', () => {
       return told;
     };
     assert.equal(await press(), 'done');
-    assert.deepEqual(asked, [{ do: 'pin', room, strokes: DRAWN }]);
-    assert.deepEqual(hung, [[room, DRAWN]]);
+    assert.deepEqual(asked, [{ do: 'pin', room, ...PUT }]);
+    assert.deepEqual(hung, [[room, SHEET, DRAWN]]);
     assert.equal(await press(), 'refused');
     assert.equal(hung.length, 1);
     assert.deepEqual(said.at(-1)?.line, {

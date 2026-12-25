@@ -2,9 +2,8 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { JOTTED_ON, type Sheet } from '@/cube/shared/backend-protocol';
+import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
-import { type LooseSheet, roomKey } from '@/cube/entities/world';
 
 /** What drawing a sheet asks of a 2D canvas context, on or off screen. */
 export type Papering = Pick<
@@ -18,14 +17,6 @@ export type Papering = Pick<
   | 'fillRect'
   | 'createRadialGradient'
 >;
-
-/** What a sheet goes by: it is creased its own way, and no other is. */
-export const sheetName = ({ room, beat }: Sheet): string =>
-  `${room}/${String(beat)}`;
-
-/** The same of a sheet as the world has it, loose. */
-export const looseName = ({ room, beat }: LooseSheet): string =>
-  sheetName({ room: roomKey(room), beat });
 
 /** The colour of a sheet where it lies flat. */
 export const SHEET_TONE: Rgb = [0.957, 0.945, 0.91];
@@ -77,7 +68,7 @@ function fading(
 
 /**
  * Draws a blank sheet over a canvas `width` by `height` pixels: off-white, and
- * creased as the sheet `sheet` names is and no other.
+ * creased as the sheet of key `sheet` is and no other.
  */
 export function drawSheet(
   context: Papering,

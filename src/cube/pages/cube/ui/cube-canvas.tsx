@@ -312,8 +312,8 @@ export function CubeCanvas({
               onPress={(what) => {
                 sceneRef.current?.press(what);
               }}
-              onJot={() => {
-                jot(null);
+              onJot={(sheet) => {
+                jot(null, sheet);
               }}
             />
           )}
@@ -371,9 +371,9 @@ export function CubeCanvas({
           // A click on the canvas is what takes the pointer back.
           canvasRef.current?.click();
         }}
-        onJot={() => {
+        onJot={(sheet) => {
           closeInventory();
-          jot(null);
+          jot(null, sheet);
         }}
       />
       <SheetInHand

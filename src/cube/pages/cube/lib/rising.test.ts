@@ -55,7 +55,7 @@ const purse = (...rooms: string[]): Purse => ({
   reserved: 0,
   matchboxes: [],
   pens: [],
-  sheet: null,
+  sheets: [],
   holdings: new Map(rooms.map((key) => [key, MOUNT])),
 });
 

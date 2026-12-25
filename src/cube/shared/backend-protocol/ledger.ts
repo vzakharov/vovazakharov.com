@@ -57,7 +57,7 @@ export type Receipt = z.infer<typeof RECEIPT>;
 const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
 
 /** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
-const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 
 export type Sheet = z.infer<typeof SHEET>;
 
@@ -74,8 +74,8 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * beat it lay there in; a room's `pen`, once taken; the `drawing` pinned in a
  * restroom, and how many of the cubles paid for it are only `reserved`, until it
  * comes alive; a `player`'s balance, their matchboxes, in the order they found
- * or refilled them, their pens, in the order they found them, and the haunted sheet
- * they hold; or a thing `undone`, as it was before anybody changed it, `thing` being
+ * or refilled them, their pens and their haunted sheets, in the order they found
+ * them; or a thing `undone`, as it was before anybody changed it, `thing` being
  * what `thingOf` answers for the entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
@@ -113,7 +113,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
     pens: z.array(CARRIED_PEN).optional(),
-    hauntedSheet: SHEET.optional(),
+    hauntedSheets: z.array(SHEET).optional(),
   }),
   WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);

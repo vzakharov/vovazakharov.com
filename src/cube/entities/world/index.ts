@@ -195,11 +195,13 @@ export {
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export {
+  looseKey,
   type LooseSheet,
   SHEET_SIZE,
   SHEET_TACK,
   sheetBack,
   sheetFacets,
+  sheetKey,
 } from './model/sheet';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export {

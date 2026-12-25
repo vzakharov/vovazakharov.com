@@ -1,8 +1,8 @@
 /**
  * Plays a drawing's whole way to a restroom's wall in the browser, against the
  * cube's Worker on this machine: a player takes the pen they are given on floor
- * 2, another off a deep floor and the sheet of paper that blows about there,
- * draws on it where they stand with both inks, looks at what they carry, on a
+ * 2, another off a deep floor and two sheets of paper that blow about there,
+ * draws on one where they stand with both inks, looks at what they carry, on a
  * phone as well, carries it to a restroom and pins it in a stall; then another
  * player comes in and sees it hang.
  *
@@ -63,17 +63,20 @@ const penOf = (setting: Setting) =>
 const NOBODYS: ReadonlyMap<string, number> = new Map();
 const given = welcome.pen;
 const pen = nthIn(await settingsOf(LAB_FLOOR, 60), penOf, 0);
-const sheet = nthIn(
-  deep,
-  (setting) => {
-    const [now, later] = [LOOKED, LOOKED + STILL].map((at) =>
-      sheetIn(setting, DEEP_FLOOR, at, NOBODYS),
-    );
-    if (now === null || now === undefined) return null;
-    return isDeepStrictEqual(now, later) ? now : null;
-  },
-  0,
+const [sheet, another] = [0, 1].map((nth) =>
+  nthIn(
+    deep,
+    (setting) => {
+      const [now, later] = [LOOKED, LOOKED + STILL].map((at) =>
+        sheetIn(setting, DEEP_FLOOR, at, NOBODYS),
+      );
+      if (now === null || now === undefined) return null;
+      return isDeepStrictEqual(now, later) ? now : null;
+    },
+    nth,
+  ),
 );
+assert.ok(sheet && another);
 const restroom = restroomBy(maze(planted.seed), {
   n: DEEP_FLOOR,
   x: 0n,
@@ -101,7 +104,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const shoot = async (what: string, by = page): Promise<void> =>
     by.shoot(path.join(FRAMES, `${what}.jpg`));
   const carrying = async (
-    isSoOf: (held: { pens: number; hasSheet: boolean }) => boolean,
+    isSoOf: (held: { pens: number; sheets: number }) => boolean,
     missing: string,
   ): Promise<void> =>
     entered(
@@ -110,7 +113,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
         entry.about === 'player' &&
         isSoOf({
           pens: entry.pens?.length ?? 0,
-          hasSheet: (entry.hauntedSheet ?? null) !== null,
+          sheets: entry.hauntedSheets?.length ?? 0,
         }),
       missing,
     );
@@ -177,9 +180,14 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.drawn(2);
   await shoot('the-paper');
   await page.press('KeyE');
-  await carrying(({ hasSheet }) => hasSheet, 'The paper was never taken');
+  await carrying(({ sheets }) => sheets === 1, 'The paper was never taken');
   // Off the floor, so that the line is of what is next.
   await reads('to draw');
+  say(`more paper: ${roomKey(another.room)}`);
+  await page.standAt(eyeBy(another.room, another.found.at, AT_HAND));
+  await page.drawn(2);
+  await page.press('KeyE');
+  await carrying(({ sheets }) => sheets === 2, 'More was never taken');
   // Hands go by the clock as well, which stood still for the paper to.
   await hurry(worldNow(), 1);
   await page.drawn(9);
@@ -190,12 +198,26 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.drawn(7);
   await shoot('the-sheet-coming');
   await sheetIsUp();
+  /** Takes the \`nth\` of what the dialog's row \`of\` holds. */
+  const choose = async (of: string, nth: number): Promise<void> => {
+    await page.evaluate(
+      `document.querySelectorAll('dialog[open] fieldset[aria-label="${of}"] input')[${String(nth)}].click()`,
+      z.unknown(),
+    );
+  };
   await drawnOn(page, BODY);
-  await page.evaluate(
-    `document.querySelectorAll('dialog[open] input[type=radio]')[1].click()`,
-    z.unknown(),
-  );
+  await choose('Your pens', 1);
   await drawnOn(page, FACE);
+  // The blank one, which has parted from it, is out and away again.
+  await choose('Your sheets', 1);
+  await page.drawn(4);
+  await shoot('one-for-another');
+  await sheetIsUp();
+  await page.drawn(2);
+  await shoot('the-blank-one');
+  await choose('Your sheets', 0);
+  await page.drawn(2);
+  await sheetIsUp();
   await shoot('drawn-where-it-was-found');
   assert.ok(
     await isSo(page, `!document.body.innerText.includes('for good')`),
@@ -211,7 +233,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sheetIsAway();
 
   await page.press('KeyI');
-  await page.click('Drawing 3');
+  await page.click('Drawing 4');
   await page.drawn(2);
   await shoot('carried');
   await page.press('KeyI');
@@ -267,7 +289,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     'The drawing was never pinned',
   );
   await carrying(
-    ({ pens, hasSheet }) => pens === 2 && !hasSheet,
+    ({ pens, sheets }) => pens === 2 && sheets === 1,
     'The sheet never left the pocket',
   );
   say(`pinned in ${pinned}`);
@@ -278,7 +300,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await shoot('held-back');
 
   // Out of the pocket for a look.
-  await page.click('Drawing 2');
+  await page.click('Drawing 3');
   await page.click('View');
   await page.drawn(8);
   await shoot('a-pen-looked-at');

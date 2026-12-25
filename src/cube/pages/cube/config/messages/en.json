@@ -224,6 +224,9 @@
     "title": "A haunted sheet of paper",
     "sheet": "What is on the sheet",
     "nib": "Where the pen goes",
+    "sheets": "Your sheets",
+    "blank": "Blank sheets: {count}",
+    "drawn": "Drawing {nth} of {all}",
     "pens": "Your pens",
     "pen": {
       "ballpoint": "Ballpoint pen, {nth} of {all}",
@@ -257,7 +260,6 @@
     "no-box": "You need a matchbox to put them in.",
     "full": "Your matchboxes are full.",
     "empty": "This matchbox is empty.",
-    "has-sheet": "You hold a sheet already.",
     "no-sheet": "You have nothing to pin. Paper blows about in the rooms.",
     "no-pen": "You have nothing that draws a line like this one.",
     "hung": "Something hangs here already.",

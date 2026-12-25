@@ -167,6 +167,21 @@ describe('a sheet held open', () => {
     assert.ok(isSpread(lastOf(through(over, 0.6, { spread })).found));
   });
 
+  it('goes down before another comes up in its place', () => {
+    const other: Spread = { ...spread, sheet: { ...LYING, beat: 1 } };
+    const played = through(open, 1.5, { spread: other });
+    const beats = played.flatMap(({ found }) =>
+      found?.find.as === 'haunted-sheet' ? [found.find.beat] : [],
+    );
+    const swapped = beats.indexOf(1);
+    assert.ok(swapped > 0 && beats.lastIndexOf(0) < swapped);
+    const last = lastOf(played).found;
+    assert.ok(isSpread(last) && last?.find.as === 'haunted-sheet');
+    assert.equal(last.find.beat, 1);
+    for (const one of [played.slice(0, swapped), played.slice(swapped + 1)])
+      assert.ok(busiest(one) < 0.012);
+  });
+
   it('goes back into the pocket, from its back too', () => {
     for (const from of [open, over]) {
       const going = through(from, 0.6);

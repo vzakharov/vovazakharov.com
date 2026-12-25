@@ -34,7 +34,7 @@ const ENTRIES: readonly Entry[] = [
     balance: 40,
     matchboxes: [{ room: '9/1/2', matches: 3 }],
     pens: [PEN],
-    hauntedSheet: SHEET,
+    hauntedSheets: [SHEET],
   },
   {
     seq: 7,
@@ -136,7 +136,7 @@ describe('purseOf', () => {
       reserved: 100,
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
-      sheet: SHEET,
+      sheets: [SHEET],
       holdings: new Map([['9/1/2', MOUNT]]),
     });
   });
@@ -147,7 +147,7 @@ describe('purseOf', () => {
       reserved: 0,
       matchboxes: [],
       pens: [],
-      sheet: null,
+      sheets: [],
       holdings: new Map(),
     });
   });

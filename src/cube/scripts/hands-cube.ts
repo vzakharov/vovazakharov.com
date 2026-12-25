@@ -272,7 +272,7 @@ const HAVING = {
     kind,
     ink: inkOf(kind, 8 + 90 * i, 0.4),
   })),
-  sheet: { room: '9/2/5', beat: 0 },
+  sheets: [0, 1, 2].map((beat) => ({ room: '9/2/5', beat })),
 };
 
 /** The row a number key brings up with a box in the hands, and on a phone the buttons by them. */
@@ -297,7 +297,7 @@ async function inventory(page: CubePage): Promise<void> {
   const { room, at } = findOn('matchbox', 6, 0.8);
   const pose = eyeOn(room, at, 0.3, 0.2);
   // It opens on the first kind there is any of.
-  await openInventory({ ...HAVING, matchboxes: [], sheet: null });
+  await openInventory({ ...HAVING, matchboxes: [], sheets: [] });
   await shoot(handsFrame('inventory-pens.jpg'), pose);
   await openInventory({ ...HAVING, matchboxes: [] });
   await shoot(handsFrame('inventory-paper.jpg'), pose);
