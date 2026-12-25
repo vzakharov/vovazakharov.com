@@ -29,7 +29,7 @@ export type Stage = CanDispose & {
   draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
 
-/** An empty stage on `device`, which keeps its boards' textures in ones `texturing` makes. */
+/** An empty stage on `device`, its boards' and badges' textures each in a store `texturing` makes. */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],

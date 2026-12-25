@@ -154,8 +154,8 @@ export class Rooms {
   }
 
   /**
-   * Shows a player's body where it now is to all who see it there. Who only
-   * hears it is not told whose step it is.
+   * Shows a player's body where it now is to all who see it there. Those who
+   * only hear it get its step without its badge.
    */
   #appear(event: Presence, pose: Location): void {
     const { step, ...body } = event;
@@ -211,7 +211,6 @@ export class Rooms {
     let listening = new Set<string>();
     let count = 0;
     let lastFloor = 0;
-    /** What its body has on: the badge of whoever is signed in. */
     let worn: Badged = {};
 
     // No snapshots or departures for rooms heard only through a slab.
@@ -308,7 +307,7 @@ export class Rooms {
         viewer.filmed = new Set(film);
         this.#catchUp(viewer);
       },
-      /** Has the body wear `badge` from now on, none for null, as those who see it are told at once. */
+      /** Has the body wear `badge` from now on, none for null, and tells those who see it. */
       wear: (badge: string | null) => {
         if ((worn.badge ?? null) === badge) return;
         worn = badge === null ? {} : { badge };

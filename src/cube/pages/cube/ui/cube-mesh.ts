@@ -104,10 +104,9 @@ export type RoomsInView = { rooms: Rooms };
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, the `badges` among them near enough to read,
- * `leaf`, the leaf of the door it was built
- * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
- * the settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
+ * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
+ * `plaques`, those hanging at an instant, the settings of the rooms whose
+ * happenings it shows, and the cameras hung in them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms & {
