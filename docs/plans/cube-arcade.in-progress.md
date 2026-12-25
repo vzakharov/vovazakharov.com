@@ -71,6 +71,22 @@ expert takes from 23 to 237 seconds in all, mostly about 50. So:
   game of its own behind every door would be more to learn than a sitting has
   room for; not built.
 
+On scores and on who plays, for after the first preview:
+
+> re. high scores (implement after the first preview is live): playing is free,
+> but recording your score costs say 9 cubles
+>
+> also: only one person can play at the same time (until we implement 2-player
+> games -- we have none now do we?)
+>
+> also: when one person plays, will another player see their actual game being
+> played?
+
+So the shared table is on: a play stays free, and putting its score on the
+machine for everybody costs 9 cubles, which keeps the rule that nothing changes
+the world but a purchase. One player to a machine. No design has a second
+player. Whoever walks up to a machine being played is to see that game.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
