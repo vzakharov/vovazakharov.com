@@ -20,10 +20,10 @@ their price tables, so the report's count of rows on old prices includes
 it. The estimate notice fetches a missing local ledger through
 `ledger.py fetch --if-absent`, the one check the commit hook uses.
 
-The record of how this repository differs from muthur gives the reason
-for 27 more differing files. An unnamed one reads as taken unchanged, so
-the next sync would have merged over it blind. The board's own files
-under `.claude/artifacts/` are not among them.
+`/update-muthur` now starts by listing every file that differs from
+muthur with no reason on record, and the 44 it would have found have one.
+An unnamed file reads as taken unchanged, so the next sync would have
+merged over it blind, the review board's pictures among them.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

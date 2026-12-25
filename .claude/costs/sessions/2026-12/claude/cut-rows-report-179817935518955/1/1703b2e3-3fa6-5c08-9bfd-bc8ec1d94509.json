@@ -10,7 +10,7 @@
     "costUsd": 48.44685979999998
   },
   "estimate": {
-    "at": "2026-12-25T06:20:13.868Z",
+    "at": "2026-12-25T12:24:07.623Z",
     "subjectLine": "fix: keep and report a resumed session's earlier cost in the ledger",
     "parts": [
       {
@@ -26,10 +26,10 @@
         "comment": "Finding which of a thousand sessions were hit, and rebuilding their figures from the ledger's history, is forensic accounting."
       },
       {
-        "hours": 2.5,
+        "hours": 4.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "Porting each change to the source repository, checking it there, and naming every file that differs between the two is routine."
+        "comment": "Porting each change to the source repository, naming every file that differs between the two with its reason, and a small script that lists the ones left out, is routine work over many files."
       }
     ],
     "comment": null
@@ -270,9 +270,9 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 71,
-    ".sh": -2,
-    ".py": 155,
-    ".json": 5
+    ".md": 122,
+    ".sh": -1,
+    ".py": 338,
+    ".json": 15
   }
 }
