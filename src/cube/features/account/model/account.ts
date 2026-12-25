@@ -34,7 +34,8 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
-  | { at: 'erased' }
+  /** `player` is the public ID of whoever is deleted, for what else is kept under it to go too. */
+  | { at: 'erased'; player: string | null }
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -260,7 +261,7 @@ async function erase(
   await keeping.belongTo(null);
   const kept = player === null ? null : await keeping.all(player.id);
   if (player !== null && kept !== null) await keeping.drop(player.id, kept);
-  leave({ at: 'erased' });
+  leave({ at: 'erased', player: player?.id ?? null });
 }
 
 /**

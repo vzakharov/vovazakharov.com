@@ -38,6 +38,12 @@ function storageOf(entries: Record<string, string> = {}) {
   return storage;
 }
 
+/** `openJottings` for a page `player` plays on. */
+const openFor = (
+  storage: Parameters<typeof openJottings>[0],
+  player: string | null = 'me',
+) => openJottings(storage, () => player);
+
 const refusing = (): never => {
   throw new Error('Access is denied');
 };
@@ -47,14 +53,14 @@ const onNext = (
   storage: ReturnType<typeof storageOf>,
   own: Sheet,
 ): Drawing | undefined =>
-  openJottings(() => storage)
+  openFor(() => storage)
     .jotted()
     .drawn.get(sheetKey(own));
 
 describe('what is drawn on sheets', () => {
   it('stays on each of them for the next visit', () => {
     const storage = storageOf({ 'cube.map': 'on' });
-    const { draw } = openJottings(() => storage);
+    const { draw } = openFor(() => storage);
     draw(sheetKey(A), DRAWN);
     draw(sheetKey(B), DOT);
     assert.deepEqual(onNext(storage, A), DRAWN);
@@ -67,7 +73,7 @@ describe('what is drawn on sheets', () => {
   });
 
   it('is one value until it changes, which the page hears of', () => {
-    const { jotted, draw, onChange } = openJottings(() => storageOf());
+    const { jotted, draw, onChange } = openFor(() => storageOf());
     let heard = 0;
     const stop = onChange(() => {
       heard += 1;
@@ -86,11 +92,32 @@ describe('what is drawn on sheets', () => {
   it('holds until the page closes in a browser that keeps nothing, or no more', () => {
     const full = storageOf();
     full.isFull = true;
-    for (const storage of [refusing, () => full]) {
-      const { jotted, draw } = openJottings(storage);
+    const unsigned = storageOf();
+    for (const { jotted, draw } of [
+      openFor(refusing),
+      openFor(() => full),
+      openFor(() => unsigned, null),
+    ]) {
       draw(sheetKey(A), DRAWN);
       assert.deepEqual(jotted().drawn.get(sheetKey(A)), DRAWN);
     }
+    assert.equal(unsigned.held.size, 0);
+  });
+
+  it('goes with the player who is deleted, and with nobody else', () => {
+    const storage = storageOf({ 'cube.map': 'on' });
+    openFor(() => storage, 'another').draw(sheetKey(C), DOT);
+    const { jotted, draw, raise, forget } = openFor(() => storage);
+    draw(sheetKey(A), DRAWN);
+    draw(sheetKey(B), DOT);
+    raise(A, [A, B]);
+    forget('me');
+    assert.deepEqual([...jotted().drawn], [[sheetKey(C), DOT]]);
+    assert.equal(jotted().raised, null);
+    assert.deepEqual(
+      [...storage.held.keys()],
+      ['cube.map', `cube.jotted/another/${sheetKey(C)}`],
+    );
   });
 
   it('is nothing where what is kept is no drawing', () => {
@@ -103,7 +130,7 @@ describe('what is drawn on sheets', () => {
       '[{"kind":"ballpoint","ink":0,"points":[701,0]}]',
       '[{"kind":"quill","ink":0,"points":[1,2]}]',
     ]) {
-      const storage = storageOf({ [`cube.jotted/${sheetKey(A)}`]: text });
+      const storage = storageOf({ [`cube.jotted/me/${sheetKey(A)}`]: text });
       assert.equal(onNext(storage, A), undefined, text);
     }
   });
@@ -111,7 +138,7 @@ describe('what is drawn on sheets', () => {
 
 /** A page whose player has drawn on `B` and `D`. */
 function page() {
-  const jottings = openJottings(() => storageOf());
+  const jottings = openFor(() => storageOf());
   jottings.draw(sheetKey(B), DRAWN);
   jottings.draw(sheetKey(D), DOT);
   return jottings;

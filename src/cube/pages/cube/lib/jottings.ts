@@ -5,8 +5,11 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
-/** What a drawing is kept under, before the key of its sheet. */
+/** What every drawing is kept under, before whose it is and the key of its sheet. */
 const KEPT_UNDER = 'cube.jotted/';
+
+/** What the drawings of public ID `player` are kept under, before the key of each one's sheet. */
+const keptOf = (player: string): string => `${KEPT_UNDER}${player}/`;
 
 /** What is on a blank sheet, one value for all of them. */
 export const UNDRAWN: Drawing = [];
@@ -27,6 +30,8 @@ export type Jottings = {
   draw: (sheet: string, drawing: Drawing) => void;
   /** Puts `sheet`, one of the player's `sheets`, on top of the others. */
   raise: (sheet: Sheet, sheets: readonly Sheet[]) => void;
+  /** Has every drawing of public ID `player` gone from the browser. */
+  forget: (player: string) => void;
   onChange: (hear: () => void) => () => void;
 };
 
@@ -48,15 +53,20 @@ function drawingIn(text: string): Drawing {
   return STROKES.safeParse(kept).data ?? UNDRAWN;
 }
 
-/** Every drawing kept in `storage`. */
-function keptIn(storage: Storing): Drawn {
+/** The keys in `storage` that start with `prefix`. */
+function keysUnder(storage: Storing, prefix: string): string[] {
   const { length } = storage;
-  const keys = Array.from({ length }, (_, i) => storage.key(i));
+  return Array.from({ length }, (_, i) => storage.key(i)).filter(
+    (key): key is string => key?.startsWith(prefix) === true,
+  );
+}
+
+/** Every drawing kept in `storage`, whoever drew it: no two players have the same sheet. */
+function keptIn(storage: Storing): Drawn {
   return new Map(
-    keys.flatMap((key): Array<[string, Drawing]> => {
-      if (key?.startsWith(KEPT_UNDER) !== true) return [];
+    keysUnder(storage, KEPT_UNDER).flatMap((key): Array<[string, Drawing]> => {
       const drawing = drawingIn(storage.getItem(key) ?? '');
-      const sheet = key.slice(KEPT_UNDER.length);
+      const sheet = key.slice(key.indexOf('/', KEPT_UNDER.length) + 1);
       return drawing.length === 0 ? [] : [[sheet, drawing]];
     }),
   );
@@ -65,10 +75,14 @@ function keptIn(storage: Storing): Drawn {
 /**
  * What the player has drawn on their own sheets and which of those was out
  * last. The drawings stay in the browser's storage, which `storageOf` answers
- * with, until they are pinned; a browser that refuses it, by throwing or by
- * being full, has them until the page closes.
+ * with, filed under whoever `playerOf` says is playing, until they are pinned;
+ * a browser that refuses it, by throwing or by being full, has them until the
+ * page closes, and so it is with nobody signed in.
  */
-export function openJottings(storageOf: () => Storing): Jottings {
+export function openJottings(
+  storageOf: () => Storing,
+  playerOf: () => string | null,
+): Jottings {
   const listeners = new Set<() => void>();
   let all: Jotted | null = null;
 
@@ -101,8 +115,10 @@ export function openJottings(storageOf: () => Storing): Jottings {
       const isBlank = drawing.length === 0;
       if (isBlank) drawn.delete(sheet);
       else drawn.set(sheet, drawing);
+      const player = playerOf();
       stored((storage) => {
-        const key = KEPT_UNDER + sheet;
+        if (player === null) return;
+        const key = keptOf(player) + sheet;
         if (isBlank) storage.removeItem(key);
         else storage.setItem(key, JSON.stringify(drawing));
       }, undefined);
@@ -111,6 +127,13 @@ export function openJottings(storageOf: () => Storing): Jottings {
     raise: (sheet, sheets) => {
       const newest = sheetKey(sheets.at(-1) ?? sheet);
       change({ raised: { sheet: sheetKey(sheet), newest } });
+    },
+    forget: (player) => {
+      stored((storage) => {
+        for (const key of keysUnder(storage, keptOf(player)))
+          storage.removeItem(key);
+      }, undefined);
+      change({ drawn: stored(keptIn, new Map()), raised: null });
     },
     onChange: (hear) => {
       listeners.add(hear);
