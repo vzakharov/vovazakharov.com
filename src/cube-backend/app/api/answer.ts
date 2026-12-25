@@ -4,10 +4,11 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
+  FORGET_REQUEST,
   LEDGER_PATH,
+  type Refusal,
   RESET_PATH,
   SESSION_REQUEST,
-  SIGNED,
 } from '@/cube/shared/backend-protocol';
 
 import { digest, keyed } from '@/cube-backend/shared/crypto';
@@ -15,8 +16,10 @@ import {
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
-import { markOf, sealed } from '@/cube-backend/shared/session';
+import { markOf, opened, sealed } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
+
+import type { Forgotten } from '../live/asked';
 
 /** What every end of the Worker works with. */
 export type Serving = {
@@ -33,8 +36,8 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
-  /** Ends every session opened with a key of one of `marks`, wherever it is. */
-  retire: (marks: readonly string[]) => Promise<void>;
+  /** Has the world forget a player who deleted their data. */
+  forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
   reset: (() => Promise<void>) | null;
   now: Date;
@@ -83,10 +86,7 @@ async function session(
       hash,
     },
   );
-  if (refusal !== null) {
-    context.log.info('refused', { reason: refusal });
-    return Response.json({ reason: refusal }, { status: 403 });
-  }
+  if (refusal !== null) return refused(refusal, context);
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
   return Response.json({
     publicId,
@@ -98,21 +98,39 @@ async function session(
   });
 }
 
+/** Turns a key or a session away for `reason`, and logs it. */
+function refused(reason: Refusal, { log }: Answering): Response {
+  log.info('refused', { reason });
+  return Response.json({ reason }, { status: 403 });
+}
+
 /**
- * `POST /forget`: retires the key the Google account's record holds, and ends
- * every session opened with it. The token alone authorises it, so a player
- * whose key is gone can start over.
+ * `POST /forget`: retires the key the Google account's record holds, ends every
+ * session opened with it, and leaves nothing in the world of the player whose
+ * `session` it is. A session opened with no key of that account's is refused
+ * before anything is deleted: its player picked another account in Google's
+ * window. With no session, as for a player whose key is gone, the token alone
+ * authorises it, and nobody can say what in the world was theirs.
  */
 async function forget(request: Request, context: Answering): Promise<Response> {
-  const { token } = SIGNED.parse(await request.json());
-  const googleId = await verifiedGoogleId(token);
-  const { secret } = context;
-  const { retired } = await context.ask(await addressOf(secret, googleId), {
-    command: 'retire',
+  const body = FORGET_REQUEST.parse(await request.json());
+  const { secret, now } = context;
+  const googleId = await verifiedGoogleId(body.token);
+  const bearer =
+    body.session === undefined ? null : await opened(secret, body.session, now);
+  if (body.session !== undefined && bearer === null)
+    throw new UnverifiedError('The session is good no more');
+  const address = await addressOf(secret, googleId);
+  const marksAfter = async (command: 'keys' | 'retire'): Promise<string[]> => {
+    const { keys } = await context.ask(address, { command });
+    return Promise.all(keys.map(async (hash) => markOf(secret, hash)));
+  };
+  if (bearer !== null && !(await marksAfter('keys')).includes(bearer.mark))
+    return refused('other', context);
+  await context.forget({
+    marks: await marksAfter('retire'),
+    account: bearer?.publicId ?? null,
   });
-  await context.retire(
-    await Promise.all(retired.map(async (hash) => markOf(secret, hash))),
-  );
   return new Response(null, { status: 204 });
 }
 

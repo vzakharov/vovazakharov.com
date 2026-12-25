@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
+  type FORGET_REQUEST,
   REFUSAL,
   type Refusal,
   SESSION,
@@ -38,7 +39,15 @@ export async function opened(
     : SESSION.parse(body);
 }
 
-/** Retires the cube key the Google account `token` proves now holds. */
-export async function forgotten(token: string): Promise<void> {
-  await posted('/forget', { token }, false);
+/**
+ * Retires the cube key of the Google account `token` proves, and has the world
+ * forget the player of `session`. False, and nothing done, where that player is
+ * not that account's.
+ */
+export async function forgotten(
+  request: z.input<typeof FORGET_REQUEST>,
+): Promise<boolean> {
+  const isRefusable = request.session !== undefined;
+  const { ok } = await posted('/forget', request, isRefusable);
+  return ok;
 }

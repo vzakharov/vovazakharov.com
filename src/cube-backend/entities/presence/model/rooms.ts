@@ -166,6 +166,16 @@ export class Rooms {
     if (step !== undefined) this.#tread(room, event);
   }
 
+  /** Has a body with nobody in it stand at `pose`, a room where players meet, as theirs do. */
+  stand(id: string, pose: Location): void {
+    this.#appear({ id, pose }, pose);
+  }
+
+  /** Takes the body `id` that was had to `stand` away. */
+  unstand(id: string): void {
+    this.#leave(id);
+  }
+
   /** Sends `event`'s footstep to those who only hear `room`. */
   #tread(room: Room, event: Presence): void {
     for (const viewer of room.listening) {

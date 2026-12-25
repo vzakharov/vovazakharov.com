@@ -16,7 +16,7 @@ describe('the most gifts there are', () => {
       migratedDb(new URL('migrations/', import.meta.url)),
     );
     // Neither is new here, which is worth more.
-    for (const player of [idOf(1), idOf(2)]) write(pocketOf(player));
+    for (const player of [idOf(1), idOf(2)]) write(pocketOf(player), player);
     // Every other day at first, so that days are counted apart from gifts.
     for (let gifts = 0; gifts < 14; gifts += 1) {
       const now = START + 2 * gifts * DAY;

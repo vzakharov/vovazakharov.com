@@ -29,6 +29,8 @@ catches a breach of any of them:
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the
 repo; a page is built with the copy, and `overlaid` alone lays over it what the
-server tells. **The ledger is public**, so what would tell on a player — where
-they stand, a death that waits for them, whom a being hunts — stays in the
-server's own tables and never becomes an entry.
+server tells. A deletion never takes an entry out: it writes `undone` over it,
+that the thing is as it was before anybody changed it. **The ledger is public**,
+so what would tell on a player — where they stand, a death that waits for them,
+whom a being hunts, who took a find — stays in the server's own tables and never
+becomes an entry.

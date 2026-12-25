@@ -13,7 +13,8 @@ type Intent = 'enter' | 'erase';
 
 /**
  * Where signing in, or deleting, stands. `erasing` waits for the player to
- * confirm, `google` for Google's window to answer.
+ * confirm, `google` for Google's window to answer; `mismatched` has the player
+ * confirm again, having picked a Google account that is not the player's.
  */
 export type SignInStep =
   | { at: 'idle' }
@@ -21,8 +22,9 @@ export type SignInStep =
   | { at: 'google' }
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
+  | { at: 'mismatched' }
   | { at: 'erased' }
-  | { at: 'failed'; message: string };
+  | { at: 'failed'; message: string; intent: Intent };
 
 /**
  * Who is playing on this page, and whether this browser keeps anything: where
@@ -59,6 +61,12 @@ let held = NOBODY;
 let pass: Pass | null = null;
 /** Stops waiting for Google's window, while a step does. */
 let abandon: (() => void) | null = null;
+/**
+ * While the player's data is being deleted, whether the Worker has turned their
+ * session away meanwhile. It does so once it has forgotten them, and signing
+ * out at that would leave nothing to try the rest again with. Null otherwise.
+ */
+let turnedAway: boolean | null = null;
 let store: Storage | null = null;
 let booted = false;
 const listeners = new Set<() => void>();
@@ -106,6 +114,7 @@ export function boot(): void {
 /** Signs out, and this browser forgets who was signed in. */
 function leave(step: SignInStep): void {
   pass = null;
+  turnedAway = null;
   if (store !== null) remember(store, null);
   hold({ ...NOBODY, ...pick(held, 'storable'), step });
 }
@@ -121,6 +130,11 @@ export const logOut = (): void => {
 export const cancel = (): void => {
   abandon?.();
   abandon = null;
+  if (turnedAway === true) {
+    leave(IDLE);
+    return;
+  }
+  turnedAway = null;
   pass = null;
   stepTo(IDLE);
 };
@@ -134,11 +148,12 @@ export const beginErase = (): void => {
  * Starts `work` at once, within the click that asked for it, and shows its
  * failure as the step's, so the click has nothing left to handle.
  */
-function shown(work: () => Promise<void>): void {
+function shown(intent: Intent, work: () => Promise<void>): void {
   work().catch((error: unknown) => {
     stepTo({
       at: 'failed',
       message: error instanceof Error ? error.message : String(error),
+      intent,
     });
   });
 }
@@ -161,12 +176,19 @@ async function admit(token: string, key: string): Promise<void> {
 }
 
 /**
- * Deletes the key from Drive and retires it at the Worker, so the public ID
- * links to no one, and forgets the player on this browser.
+ * Has the Worker forget the player of `session`, then deletes the key from
+ * Drive and forgets them on this browser. In that order, a failure at either
+ * can be tried again.
  */
-async function erase(token: string): Promise<void> {
+async function erase(
+  token: string,
+  session: string | undefined,
+): Promise<void> {
+  if (!(await forgotten({ token, session }))) {
+    stepTo({ at: 'mismatched' });
+    return;
+  }
   await dropKey(token);
-  await forgotten(token);
   leave({ at: 'erased' });
 }
 
@@ -175,7 +197,8 @@ async function erase(token: string): Promise<void> {
  * click that asks: the window needs one.
  */
 function viaGoogle(intent: Intent): void {
-  shown(async () => {
+  const session = held.identity?.session;
+  shown(intent, async () => {
     const asking = askGoogle();
     abandon = asking.abandon;
     stepTo({ at: 'google' });
@@ -184,7 +207,7 @@ function viaGoogle(intent: Intent): void {
     pass = token;
     stepTo({ at: 'busy' });
     await (intent === 'erase'
-      ? erase(token)
+      ? erase(token, session)
       : admit(token, (await keptKey(token)) ?? (await newKey(token))));
   });
 }
@@ -195,6 +218,7 @@ export const signIn = (): void => {
 
 /** Deletes the player's data, once Google proves the account again. */
 export const confirmErase = (): void => {
+  turnedAway ??= false;
   viaGoogle('erase');
 };
 
@@ -206,14 +230,15 @@ async function newKey(drive: string): Promise<string> {
 }
 
 /**
- * Starts the Google account over with a new key, its old one retired: what
- * the old public ID owns stays under it, which nobody can link to the player.
+ * Starts the Google account over with a new key, its old one retired. What the
+ * old public ID owns stays in the world: with no session of its own, nobody can
+ * tell which ID that was.
  */
 export function startOver(): void {
-  shown(async () => {
+  shown('enter', async () => {
     const token = passed();
     stepTo({ at: 'busy' });
-    await forgotten(token);
+    await forgotten({ token });
     await admit(token, await newKey(token));
   });
 }
@@ -225,5 +250,7 @@ export function renew(identity: Identity): void {
 
 /** Signs out whoever is signed in by `session`, which the Worker turned away. */
 export function expire(session: string): void {
-  if (held.identity?.session === session) leave(IDLE);
+  if (held.identity?.session !== session) return;
+  if (turnedAway === null) leave(IDLE);
+  else turnedAway = true;
 }

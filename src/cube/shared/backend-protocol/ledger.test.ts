@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Entry, type Ledger, overlaid, thingOf } from './ledger';
+import {
+  type Entry,
+  type Ledger,
+  overlaid,
+  pocketOwnerOf,
+  thingOf,
+} from './ledger';
 
 const PLAYER = 'p'.repeat(43);
 
@@ -22,6 +28,8 @@ const SERVER: readonly Entry[] = [
 ];
 const NONE: Ledger = new Map();
 
+const undone = (thing: string) => ({ about: 'undone', thing }) as const;
+
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {
     const both = overlaid(overlaid(NONE, REPO), SERVER);
@@ -41,6 +49,34 @@ describe('overlaid', () => {
     const ledger = overlaid(NONE, [...REPO, ...SERVER]);
     assert.equal(overlaid(ledger, REPO), ledger);
     assert.equal(overlaid(ledger, []), ledger);
+  });
+
+  it('lays an undone entry over the one it undoes, until that is done again', () => {
+    const last: Entry = { ...undone('find/9/1/2'), seq: 6 };
+    const gone = overlaid(overlaid(NONE, REPO), [last]);
+    assert.equal(gone.size, REPO.length);
+    assert.equal(gone.get('find/9/1/2'), last);
+    const again: Entry = { seq: 7, about: 'find', room: '9/1/2' };
+    assert.equal(overlaid(gone, [again]).get('find/9/1/2'), again);
+  });
+});
+
+describe('pocketOwnerOf', () => {
+  it('names the player of a pocket, undone as well, and of nothing else', () => {
+    const [find, pocket, mannequin] = REPO;
+    assert.ok(
+      find !== undefined && pocket !== undefined && mannequin !== undefined,
+    );
+    assert.deepEqual(
+      [
+        pocket,
+        undone(thingOf(pocket)),
+        find,
+        mannequin,
+        undone(thingOf(find)),
+      ].map((entry) => pocketOwnerOf(entry)),
+      [PLAYER, PLAYER, null, null, null],
+    );
   });
 });
 

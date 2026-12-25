@@ -185,6 +185,7 @@ export const IDLE: Beings = {
   isStoodBy: () => false,
   sins: () => 0,
   ignite: nothing,
+  release: nothing,
   tick: () => null,
 };
 
@@ -269,9 +270,16 @@ export function standing({
     },
     /** All `GET /ledger` answers with. */
     entries: () => world.entries(),
-    /** Ends the sessions of whoever `ids` are, as deleting their data does. */
+    /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
     retire: (...ids: string[]) => {
-      world.retire(ids.map((id) => bearerOf(id).mark));
+      world.forget(
+        ids.map((id) => bearerOf(id).mark),
+        null,
+      );
+    },
+    /** Has the world forget the player of public ID `id`, as deleting their data does. */
+    forget: (id: string) => {
+      world.forget([bearerOf(id).mark], id);
     },
     restart: () => {
       world = stood();

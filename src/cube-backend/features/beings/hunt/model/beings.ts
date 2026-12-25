@@ -24,6 +24,7 @@ import {
   isUpon,
   type Lit,
   lookedAt,
+  released,
   toldOf,
   wardedOff,
 } from './chase';
@@ -65,6 +66,8 @@ export type Beings = {
   ) => void;
   /** Tells whoever hunts `account` that it left where it was last told of, and stands there till it is back. */
   parted: (account: string) => void;
+  /** Has every being `account` set alight be done with them for good at `now`, forget who they were and make its way home. */
+  release: (account: string, now: number) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
   /** Whether a being stands so near `account` at `now` that a step is the end of them. */
@@ -138,7 +141,7 @@ export function beingsOf({
   /** The presence id of the player `life` hunts, on its floor at `pose`. */
   const preyOf = (life: Life, pose: Location): string | null => {
     const { by, quarry } = life;
-    if (!isHunting(life) || quarry === null) return null;
+    if (!isHunting(life) || by === null || quarry === null) return null;
     return roomAt(quarry.room).n === roomAt(pose.room).n ? bodyOf(by) : null;
   };
 
@@ -173,7 +176,7 @@ export function beingsOf({
     senses,
     seen,
     mayCross,
-    isOwn: (room) => isOwn(by, room),
+    isOwn: (room) => by !== null && isOwn(by, room),
     others: [...lives.values()].filter((other) => other.id !== id),
   });
 
@@ -184,6 +187,7 @@ export function beingsOf({
 
   /** Only the one that had its quarry is over with them: every other fire of theirs is left to wander. */
   const died = ({ id: killer, by }: Life, death: Death): void => {
+    if (by === null) throw new Error('A being killed for nobody');
     kill(by, death);
     for (const life of lives.values()) {
       if (life.by !== by || life.id === killer || isHomeward(life)) continue;
@@ -195,7 +199,7 @@ export function beingsOf({
   /** `life` told what keeps it off its quarry at `now`. */
   const warded = (life: Life, now: number, hides = life.hides): Life => {
     const { by, quarry, burns } = life;
-    if (isHomeward(life)) return life;
+    if (by === null || isHomeward(life)) return life;
     const ward = {
       refuge: quarry !== null && isOwn(by, quarry.room),
       // The world forgets a strike when it restarts; the row does not.
@@ -265,6 +269,13 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by === account) keep({ ...life, stirred: 0 });
+        }
+      });
+    },
+    release: (account, now) => {
+      whole(() => {
+        for (const life of lives.values()) {
+          if (life.by === account) keep(released(life, now));
         }
       });
     },

@@ -1,10 +1,13 @@
 import type { WithDb } from '@/cube-backend/shared/sql';
 
-export type Commits = {
-  /** Runs `work` whole or not at all, then what it left to be done after. */
-  commit: <Answer>(work: () => Answer) => Answer;
+export type WithAfter = {
   /** Has `effect` wait for the transaction under way to hold. */
   after: (effect: () => void) => void;
+};
+
+export type Commits = WithAfter & {
+  /** Runs `work` whole or not at all, then what it left to be done after. */
+  commit: <Answer>(work: () => Answer) => Answer;
 };
 
 /** The transactions of `db`, each telling of what it changed only once it has held. */
