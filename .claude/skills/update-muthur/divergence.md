@@ -138,22 +138,48 @@ record" holds the three rules this file keeps.
   `corepack enable pnpm` and `pnpm install --frozen-lockfile` where the source
   ships a TODO, and the `.claude/artifacts/` install line without the source's
   prettier warm-up.
-- **`.claude/artifacts/`** — taken byte for byte, its `vet.sh` included, and run
-  by nothing here: like `scripts/gh_export/`, its suite stays where its code is
-  edited, so `scripts/vet.sh` has no artifacts line, and the root ESLint,
-  Prettier, knip and line-limit configs skip the tree (`.prettierignore` because
-  the source formats it to its own style and Prettier pin). The board's focus
-  file stays at the flat `docs/remove-before-merging/review-focus.json` that
+- **`.claude/artifacts/`** — the source's copy but for the files named here, its
+  `vet.sh` included, and run by nothing here: like `scripts/gh_export/`, its
+  suite stays at the source, so `scripts/vet.sh` has no artifacts line, and the
+  root ESLint, Prettier, knip and line-limit configs skip the tree
+  (`.prettierignore` because the source formats it to its own style and Prettier
+  pin). A source edit to a file below is merged around what it carries, and each
+  is a candidate to carry upstream:
+  - **The board shows pictures**, published as files beside the page:
+    `.claude/artifacts/src/review-board/scripts/build.ts`,
+    `.claude/artifacts/src/review-board/scripts/collect.ts`,
+    `.claude/artifacts/src/review-board/scripts/collect.test.ts`,
+    `.claude/artifacts/src/review-board/shared/review-data/schema.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/file-diff.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/file-diff.test.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/view-file-url.test.ts`,
+    `.claude/artifacts/src/review-board/pages/board/card/ui/file-card.ts` and
+    `.claude/artifacts/src/review-board/app/styles/_card.scss`, with `images.ts`
+    and `git.ts` beside the collector, which are not at the source.
+  - **The collector leaves off every path `.gitattributes` marks
+    `linguist-generated`**: `generated.ts`, called from `collect.ts`. It was
+    sent to the source on the operator's ask; once the source carries it, the
+    sync takes the source's version and this item goes.
+  - **WGSL and WESL are highlighted**:
+    `.claude/artifacts/src/review-board/shared/lib/highlight.ts` and
+    `.claude/artifacts/src/review-board/shared/lib/highlight.test.ts`.
+  - **A second app, `blind-test`**, which the source does not have, adds its
+    entry to `.claude/artifacts/package.json` and
+    `.claude/artifacts/src/masd.json`.
+  - **`masd-check` asks for a promotion only where the sub-slice has a layer to
+    land on**, so there is no `masd-disable promotion` marker:
+    `.claude/artifacts/scripts/lib/sub-slices/promotion.ts`,
+    `.claude/artifacts/scripts/lib/masd-marker.ts`,
+    `.claude/artifacts/scripts/masd-check-sub-slices.test.ts` and
+    `.claude/artifacts/scripts/masd-check.README.md`.
+
+  The board's focus file stays at the flat
+  `docs/remove-before-merging/review-focus.json` that
   `.claude/artifacts/src/review-board/scripts/focus.ts` names, rather than under
-  `scripts/working-dir.sh`'s folder, so the vendored code needs no edit; a
-  per-branch path there is a candidate to carry upstream. One edit is ahead of
-  the source, sent there on the operator's ask: the board's collector leaves off
-  every path `.gitattributes` marks `linguist-generated`
-  (`.claude/artifacts/src/review-board/scripts/generated.ts`, called from
-  `collect.ts`); once the source carries it, the next sync takes the source's
-  version and this sentence goes. The pinned-base file,
-  `docs/remove-before-merging/review-base`, stays flat for the focus file's
-  reason.
+  `scripts/working-dir.sh`'s folder, so that file needs no edit; a per-branch
+  path there is a candidate to carry upstream. The pinned-base file,
+  `docs/remove-before-merging/review-base`, stays flat for the same reason.
+
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
 - **`.claude/keepalive/test_keepalive.py`** — one test more: a response written
@@ -202,14 +228,17 @@ record" holds the three rules this file keeps.
   rather than citing the source's `CLAUDE.md` clause, and reads the catalog link
   as any skill's `catalog.md`.
 - **`.claude/skills/update-muthur/SKILL.md`** — hydrated for this repo, where
-  the source ships a stub, its watermark section describing this repo's file,
-  with paragraphs of its own: the record naming a renamed path the source's way,
-  Step 3's backtick match, the unit of triage, the renumbered-reference trap,
-  the passes that leave a `take` verbatim, the clone with no working tree, and
-  the merge of an unmentioned path. It drops what addresses a repo this one is
-  not: one with no record, one without the PR loop, one with no standing answer
-  to opt-in rows (offered by their own path at the source), and one still
-  carrying the source's cost rows, which live on `cost-ledger` here.
+  the source ships a stub, its session-start section in `offer.md` beside it,
+  its watermark section describing this repo's file, with paragraphs of its own:
+  the record naming a renamed path the source's way, Step 3's backtick match,
+  the unrecorded differences listed before triage
+  (`scripts/muthur-unrecorded.py`, not at the source), the unit of triage, the
+  renumbered-reference trap, the passes that leave a `take` verbatim, the clone
+  with no working tree, and the merge of an unmentioned path. It drops what
+  addresses a repo this one is not: one with no record, one without the PR loop,
+  one with no standing answer to opt-in rows (offered by their own path at the
+  source), and one still carrying the source's cost rows, which live on
+  `cost-ledger` here.
 
 ## Declined
 

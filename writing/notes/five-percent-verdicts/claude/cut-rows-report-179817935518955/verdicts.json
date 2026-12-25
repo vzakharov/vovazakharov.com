@@ -1,0 +1,11 @@
+{
+  "pr": 328,
+  "verdicts": [
+    {
+      "comment": 5053168108,
+      "about": "Have `/update-muthur` list the differing files the record gives no reason for",
+      "verdict": 0.7,
+      "why": "Left to the session: \"ok, up to you\" in the chat, after it had recommended the proposal. Taken whole, though as a delegation rather than a yes to the idea itself. The script then listed exactly the seventeen files the proposal named."
+    }
+  ]
+}
