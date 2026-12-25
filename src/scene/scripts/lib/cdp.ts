@@ -159,7 +159,8 @@ export const WEBGPU_FLAGS: readonly string[] = [
  * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
  * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
  * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
- * stderr and the verdict cached under `tmp/`.
+ * stderr and the verdict cached under `tmp/` for as long as the winner's version
+ * stands, since a browser updates in place.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
@@ -173,11 +174,13 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
   if (remembered !== undefined) {
-    if (remembered.notice !== undefined) {
-      process.stderr.write(`${remembered.notice}\n`);
+    const { notice, version, winner } = remembered;
+    const browser = await start(winner.binary, [...flags, winner.angle]);
+    if ((await versionOf(browser)) === version) {
+      if (notice !== undefined) process.stderr.write(`${notice}\n`);
+      return browser;
     }
-    const { binary, angle } = remembered.winner;
-    return start(binary, [...flags, angle]);
+    await browser.close();
   }
 
   const page = await serveBlank();
@@ -192,12 +195,20 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
     if (found === undefined) throw new Error(noneSurvived(tried, given));
     const notice = passedOver(given, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
-    const { binary, angle, browser } = found;
-    rememberVerdict(key, { winner: { binary, angle }, notice });
+    const { binary, angle, version, browser } = found;
+    rememberVerdict(key, { winner: { binary, angle }, version, notice });
     return browser;
   } finally {
     page.close();
   }
+}
+
+/** What `browser` says it is, as `Chrome/159.0.8154.112`. */
+async function versionOf(browser: Browser): Promise<string> {
+  const { product } = z
+    .object({ product: z.string() })
+    .parse(await browser.send('Browser.getVersion'));
+  return product;
 }
 
 /**
@@ -209,16 +220,14 @@ async function firstSurviving(
   flags: readonly string[],
   origin: string,
   tried: Tried[],
-): Promise<(Candidate & { browser: Browser }) | undefined> {
+): Promise<(Required<Candidate> & { browser: Browser }) | undefined> {
   const [attempt, ...rest] = attempts;
   if (attempt === undefined) return undefined;
   let browser: Browser | undefined;
   let version: string | undefined;
   try {
     browser = await start(attempt.binary, [...flags, attempt.angle]);
-    ({ product: version } = z
-      .object({ product: z.string() })
-      .parse(await browser.send('Browser.getVersion')));
+    version = await versionOf(browser);
     const failure = await probe(browser, origin);
     if (failure === undefined) return { ...attempt, version, browser };
     tried.push({ ...attempt, version, failure });

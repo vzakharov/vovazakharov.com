@@ -195,6 +195,8 @@ export function verdictKey(
 const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-shown.json');
 const Verdict = z.object({
   winner: Attempt,
+  /** The winner's, at which alone the verdict holds. */
+  version: z.string(),
   /** `passedOver`'s line, repeated on every launch the verdict serves. */
   notice: z.string().optional(),
 });
