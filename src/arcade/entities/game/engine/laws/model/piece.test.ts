@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NOTHING, YOU } from '../../../design';
-import { WELL } from '../../designs.test-kit';
+import { WELL, WELLS } from '../../designs.test-kit';
 import { fumble } from '../../fumble.test-kit';
 import { begin, bodiesSeen, tick } from '../../play';
 import {
@@ -19,21 +19,38 @@ import {
 const LAID = 3;
 const game = gameOf(WELL);
 
-const pieceIn = (world: World): number[] =>
+const pieceIn = (world: World, { wide } = game): number[] =>
   bodiesSeen(world)
     .filter(({ kind }) => kind === YOU)
-    .map(({ x, y }) => Math.floor(y) * game.wide + Math.floor(x));
+    .map(({ x, y }) => Math.floor(y) * wide + Math.floor(x));
 
 describe('a piece', () => {
-  it('lies over nothing and in no wall, however it is pushed and turned', () => {
-    const world = begin(game, 5);
-    for (let n = 0; n < 3000; n += 1) {
-      fumble(game, world, 1, n);
-      const cells = pieceIn(world);
-      assert.ok(cells.length === 4 || whole(world, AT.away) > 0);
-      assert.equal(new Set(cells).size, cells.length);
-      for (const cell of cells) assert.equal(tileAt(world, cell), NOTHING);
+  for (const [name, design] of Object.entries({ down: WELL, ...WELLS })) {
+    it(`lies over nothing and in no wall, however it is pushed and turned: ${name}`, () => {
+      const well = gameOf(design);
+      const world = begin(well, 5);
+      for (let n = 0; n < 2000; n += 1) {
+        fumble(well, world, 1, n);
+        const cells = pieceIn(world, well);
+        assert.ok(cells.length === 4 || whole(world, AT.away) > 0);
+        assert.equal(new Set(cells).size, cells.length);
+        for (const cell of cells) assert.equal(tileAt(world, cell), NOTHING);
+      }
+    });
+  }
+
+  it('comes in from every side by turns where down is to the middle', () => {
+    const well = gameOf(WELLS.centre);
+    const world = begin(well, 5);
+    const ways = new Set<number>();
+    for (let n = 0; n < 900; n += 1) {
+      tick(well, world, 0, TELL_NOBODY);
+      ways.add(whole(world, AT.way));
     }
+    assert.deepEqual(
+      [...ways].toSorted((one, other) => one - other),
+      [0, 1, 2, 3],
+    );
   });
 
   it('is laid where it comes to rest, and the next one comes in at the top', () => {

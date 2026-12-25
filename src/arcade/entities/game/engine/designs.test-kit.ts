@@ -3,6 +3,7 @@ import {
   type Design,
   everyShape,
   PLAIN_LAWS,
+  type Pull,
   stockOf,
   tileOf,
 } from '../design';
@@ -314,4 +315,19 @@ export const WELL: Design = {
   falling: { of: 3, shapes: everyShape(4) },
 };
 
-export const DESIGNS = { LAMPS, ROCKS, LEDGES, CORRIDORS, WELL };
+/** `WELL` with its pieces falling to `pull`, on a board of the shape that has room for its rows. */
+const wellTo = (pull: Pull, wide: number, tall: number): Design => ({
+  ...WELL,
+  board: { ...WELL.board, wide, tall },
+  laws: { ...WELL.laws, pull },
+});
+
+/** A well for each way down there is besides down. */
+export const WELLS = {
+  left: wellTo('left', 16, 10),
+  right: wellTo('right', 16, 10),
+  centre: wellTo('centre', 17, 17),
+  out: wellTo('out', 16, 16),
+};
+
+export const DESIGNS = { LAMPS, ROCKS, LEDGES, CORRIDORS, WELL, ...WELLS };
