@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 4423,
+    "inputTokens": 4428,
     "cacheWrite5mTokens": 12971045,
-    "cacheWrite1hTokens": 4131890,
-    "cacheReadTokens": 501068133,
-    "outputTokens": 4060331,
-    "thinkingTokens": 1423545,
-    "responses": 2164,
-    "costUsd": 278.79203499999886
+    "cacheWrite1hTokens": 4135404,
+    "cacheReadTokens": 501982470,
+    "outputTokens": 4061594,
+    "thinkingTokens": 1423597,
+    "responses": 2167,
+    "costUsd": 279.0282943999989
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -78,18 +78,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T11:48:22.713Z",
+  "lastResponseAt": "2026-12-25T11:50:28.455Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1265,
+    "inputTokens": 1270,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4131890,
-    "cacheReadTokens": 162767205,
-    "outputTokens": 1051877,
-    "thinkingTokens": 315852,
-    "responses": 667,
-    "costUsd": 86.65116099999989
+    "cacheWrite1hTokens": 4135404,
+    "cacheReadTokens": 163681542,
+    "outputTokens": 1053140,
+    "thinkingTokens": 315904,
+    "responses": 670,
+    "costUsd": 86.8874203999999
   },
   "subagents": {
     "inputTokens": 3158,
@@ -103,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 4395,
+      "inputTokens": 4400,
       "cacheWrite5mTokens": 12826604,
-      "cacheWrite1hTokens": 4131890,
-      "cacheReadTokens": 500073332,
-      "outputTokens": 4050770,
-      "thinkingTokens": 1422265,
-      "responses": 2153,
-      "costUsd": 278.235786399999
+      "cacheWrite1hTokens": 4135404,
+      "cacheReadTokens": 500987669,
+      "outputTokens": 4052033,
+      "thinkingTokens": 1422317,
+      "responses": 2156,
+      "costUsd": 278.47204579999897
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -564,7 +564,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 930,
+    ".md": 933,
     ".yml": 1,
     ".jsonc": 22,
     ".ts": 51037,
