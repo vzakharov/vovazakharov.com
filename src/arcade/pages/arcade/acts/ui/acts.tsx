@@ -50,7 +50,7 @@ export function Acts({ written, holds, onLook, onRewrite }: ActsProps) {
     return [{ nth, aim: aimOf(act.genome), board }];
   });
   return (
-    <section className={classes['acts']}>
+    <section>
       {isAlone
         ? boards.map(({ board }) => board)
         : boards.map(({ nth, aim, board }) => (

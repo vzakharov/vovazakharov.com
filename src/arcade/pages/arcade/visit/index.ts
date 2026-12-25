@@ -8,5 +8,6 @@ export {
   type WithGames,
   type WithNullableTrouble,
 } from './model/sight';
-export type { Visit, Visited, WithVisit } from './model/visit';
+export type { Visit, Visited, Visiting, WithVisit } from './model/visit';
+export { loadAnew } from './ui/anew';
 export { visitTo } from './ui/visit';

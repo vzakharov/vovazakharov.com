@@ -1,8 +1,10 @@
 import { isSolid } from '@/arcade/entities/game';
 
 import {
+  type Box,
   type Canvas,
   canvasOf,
+  clamp,
   cycled,
   dot,
   fill,
@@ -220,6 +222,24 @@ export function darken(
   }
 }
 
+/** What of the canvas the pictures of bodies may be on: past the board where there is field about it, but not where the dark hides them. */
+function roomOf(
+  { design: { board, laws }, layout: { field } }: Kit,
+  { origin, cell }: Flat,
+): Box {
+  const wide = board.wide * cell.wide;
+  const tall = board.tall * cell.tall;
+  if (laws.dark > 0) return { ...origin, wide, tall };
+  const x = Math.min(origin.x, field.x);
+  const y = Math.min(origin.y, field.y);
+  return {
+    x,
+    y,
+    wide: Math.max(origin.x + wide, field.x + field.wide) - x,
+    tall: Math.max(origin.y + tall, field.y + field.tall) - y,
+  };
+}
+
 /** Paints bodies, tail, what flies and what rises over a flat board. */
 export function layBodies(
   canvas: Canvas,
@@ -235,6 +255,10 @@ export function layBodies(
   });
   const { laws } = kit.design;
   const isSide = laws.pull === 'down' && laws.turns === 0;
+  const room = roomOf(kit, flat);
+  // A body goes out over an edge that does not stop it, and its picture with it.
+  const isShutAcross = laws.edges === 'wall';
+  const isShutAlong = isShutAcross || laws.edges === 'tube';
   if (laws.tail > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
     const { inkRow, flip, nth, member, isHidden } = actor;
@@ -243,12 +267,16 @@ export function layBodies(
     const gleam = gleamOf(member, actor, scene.seconds);
     eachPlace(kit, scene, actor, (spot) => {
       const { x, y } = place(spot);
+      const left = x - picture.wide / 2;
+      // Where things fall it stands with its foot where the body's is.
+      const top = isSide
+        ? y + member.sole * cell.tall - picture.tall
+        : y - picture.tall / 2;
+      const right = room.x + room.wide - picture.wide;
+      const foot = room.y + room.tall - picture.tall;
       const corner = {
-        x: x - picture.wide / 2,
-        // Where things fall it stands with its foot where the body's is.
-        y: isSide
-          ? y + member.sole * cell.tall - picture.tall
-          : y - picture.tall / 2,
+        x: isShutAcross ? clamp(left, room.x, right) : left,
+        y: isShutAlong ? clamp(top, room.y, foot) : top,
       };
       lay(canvas, picture, corner, { inkRow, flip });
       if (gleam !== null) {

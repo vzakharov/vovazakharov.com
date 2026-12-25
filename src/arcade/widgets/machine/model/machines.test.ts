@@ -2,50 +2,74 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { findFor, PAD } from '@/arcade/entities/game';
+import { PAD } from '@/arcade/entities/game';
 
-import type { Answer, Ask } from './asks';
+import { answered } from './critic';
 import type { Machine } from './machine';
 import { createMachines } from './machines';
+import type { Moment } from './moment';
+import { painterOf } from './painter';
+import { promptWorker } from './workers.test-kit';
 
-const nothing = (): void => {
-  // Nothing comes of it.
-};
-
-/** A critic that answers on the spot. */
-function promptCritic(): Worker {
-  const target = new EventTarget();
-  const postMessage = (ask: Ask): void => {
-    assert.ok(ask.ask === 'find');
-    const { key, slot } = ask;
-    const data: Answer = { key, found: findFor(slot) };
-    target.dispatchEvent(Object.assign(new Event('message'), { data }));
-  };
-  return Object.assign(target, {
-    postMessage,
-    terminate: nothing,
-    onmessage: null,
-    onmessageerror: null,
-    onerror: null,
-  });
-}
+const engage = (): Worker => promptWorker(painterOf());
+const summon = (): Worker => promptWorker(answered);
 
 const machineAt = (number: string): Machine =>
-  createMachines({ summon: promptCritic }).at({ number, strangeness: 0 });
+  createMachines({ summon, engage }).at({ number, strangeness: 0 });
 
-/** The glass of `machine` once somebody has stood before it at each of `clocks`, in seconds. */
-function seen(machine: Machine, clocks: readonly number[]): Uint8ClampedArray {
+/** The glass of `machine` once somebody has stood before it at each of `moments`. */
+function seen(machine: Machine, moments: readonly Moment[]): Uint8ClampedArray {
   const glass = blankGlass();
-  for (const clock of clocks) machine.show(clock * 1000, glass);
+  for (const moment of moments) {
+    // The painter is asked, and what it painted is there the next time.
+    machine.show(moment, glass);
+    assert.ok(machine.show(moment, glass));
+  }
   return glass.pixels;
 }
 
+const clocks = (from: number): Moment[] =>
+  Array.from({ length: 30 }, (_, nth) => ({
+    epochMs: (from + nth / 5) * 1000,
+  }));
+
 describe('createMachines', () => {
-  it('shows whoever passes the same glass, whenever they came', () => {
-    const [stood, came] = [machineAt('3'), machineAt('3')];
-    for (let now = 5000; now < 5048; now += 6) {
-      const before = Array.from({ length: 30 }, (_, nth) => now - 6 + nth / 5);
-      assert.deepEqual(seen(came, [now]), seen(stood, [...before, now]));
+  for (const [half, from] of [
+    ['first', 5000],
+    ['second', 5024],
+  ] as const) {
+    it(`shows whoever passes the same glass, whenever they came: the ${half} half of its round`, () => {
+      const [stood, came] = [machineAt('3'), machineAt('3')];
+      for (let now = from; now < from + 24; now += 6) {
+        const last = { epochMs: now * 1000 };
+        const before = [...clocks(now - 6), last];
+        assert.deepEqual(seen(came, [last]), seen(stood, before));
+      }
+    });
+  }
+
+  it('shows no picture of another time', () => {
+    const machine = machineAt('3');
+    const glass = blankGlass();
+    machine.show({ sinceTitleMs: 9000 }, glass);
+    assert.ok(!machine.show({ sinceTitleMs: 0 }, glass));
+    assert.deepEqual(glass, blankGlass());
+    assert.ok(machine.show({ sinceTitleMs: 0 }, glass));
+    assert.notDeepEqual(glass, blankGlass());
+  });
+
+  it('is lettered with its name once its game has been found', () => {
+    const searching = createMachines({
+      summon: () => promptWorker(null),
+      engage,
+    }).at({ number: '3', strangeness: 0 });
+    const panel = blankGlass(320, 80);
+    for (const [machine, isNamed] of [
+      [searching, false],
+      [machineAt('3'), true],
+    ] as const) {
+      machine.marquee(panel);
+      assert.equal(machine.marquee(panel), isNamed);
     }
   });
 
@@ -54,6 +78,7 @@ describe('createMachines', () => {
     const glass = blankGlass();
     const [play, demo] = [machine.play(null), machine.demo(null)];
     assert.ok(play !== null && demo !== null);
+    for (const input of [0, PAD.button]) play.frame(0.1, input, glass);
     for (let nth = 0; nth < 100; nth += 1) {
       play.frame(0.1, PAD.left, glass);
       demo.frame(0.1, 0, glass);
@@ -63,9 +88,7 @@ describe('createMachines', () => {
   });
 
   it('holds what a sentence says, or says why it cannot', () => {
-    const machines = createMachines({
-      summon: () => Object.assign(promptCritic(), { postMessage: nothing }),
-    });
+    const machines = createMachines({ summon: () => promptWorker(null) });
     const text = 'hunt by shoot against marchers as rail in open #7';
     const machine = machines.saying(text);
     assert.ok('held' in machine);

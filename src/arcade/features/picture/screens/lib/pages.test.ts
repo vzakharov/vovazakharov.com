@@ -5,7 +5,7 @@ import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Kit, kitOf } from '../../kit';
 import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
-import { cardOf, PAGE_STANDS } from './card';
+import { type Card, cardOf, PAGE_STANDS } from './card';
 import { titleOf } from './title';
 
 const kits = Array.from({ length: 12 }, (_, nth) => {
@@ -52,6 +52,28 @@ describe('a card', () => {
       return canvas.dots.join('');
     });
     assert.equal(new Set(pages.slice(0, -1)).size, card.pages);
+  });
+});
+
+/** Every dot of a card late in the time `page` has. */
+function lateOn(card: Card, closing: string, page: number): string {
+  const canvas = canvasOf(320, 240);
+  card.draw(canvas, closing, (page + 0.75) * PAGE_STANDS);
+  return canvas.dots.join('');
+}
+
+describe('the line that closes a card', () => {
+  it('is to be read on every page of it, however few dots there are', () => {
+    for (const kit of kits) {
+      const card = cardOf(kit);
+      for (let page = 0; page < card.pages; page += 1) {
+        assert.notEqual(
+          lateOn(card, 'PRESS BUTTON', page),
+          lateOn(card, 'PRESS BOTTOM', page),
+          `${kit.words.title} on ${kit.chip}`,
+        );
+      }
+    }
   });
 });
 

@@ -1,6 +1,5 @@
-import type { Found } from '@/arcade/entities/game';
-
 import type { Answer, Ask } from './asks';
+import type { Known } from './held';
 
 /** The critics who look for games, and what is waiting for them. */
 export type Search = {
@@ -16,7 +15,7 @@ type SearchOn = {
   summon: () => Worker;
   /** How many of them there are at most. */
   crew: number;
-  found: (key: string, found: Found) => void;
+  found: (key: string, found: Known) => void;
 };
 
 type Critic = { worker: Worker; isBusy: boolean };

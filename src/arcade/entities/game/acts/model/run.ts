@@ -22,7 +22,7 @@ export type Staged<Act> = { game: Game; inside: Act | null };
 type Scene<Act> = {
   act: Act;
   world: World;
-  /** The lives it was begun with. */
+  /** The lives the player came into it with, by its beginning or back out of a door. */
   lives: number;
   /** How many of its doors have been gone through. */
   entered: number;
@@ -31,18 +31,26 @@ type Scene<Act> = {
   out: Scene<Act> | null;
 };
 
-/** A whole game under way, act after act and behind its doors. */
-export type Run<Act> = {
+/** How a whole game goes. */
+export type Going = {
+  /** The lives and the round are the game's, the rest is the act's. */
+  standing: () => Standing;
+  /** Whether the last life is spent, and nothing follows. */
+  isLost: () => boolean;
+};
+
+/** A game that goes on by ticks. */
+export type Ticking<Act> = Going & {
   /** The act that is on, and how it stands. */
   now: () => { act: Act; world: World };
-  /** Runs the act that is on by one tick; nothing once it is over. */
+  /** Runs one tick on, with `input`, `PAD`'s bits, held on the panel. */
   tick: (input: number, tell: Tell) => void;
-  /** How the whole game stands: the lives and the round are the game's, the rest the act's. */
-  standing: () => Standing;
+};
+
+/** A whole game under way, act after act and behind its doors; once an act is over, no tick runs until `goOn`. */
+export type Run<Act> = Ticking<Act> & {
   /** Goes on to what follows an act that is over; false where nothing does, the last life being spent. */
   goOn: (tell: Tell) => boolean;
-  /** Whether nothing follows. */
-  isOver: () => boolean;
 };
 
 /** Seeds between two games behind doors of one act: another lie of the same land behind each. */
@@ -51,7 +59,7 @@ const NEXT_DOOR = 101;
 /**
  * A game of `acts` from its beginning, all its luck drawn from `seed`. The acts
  * come round again once the last is won, each time harder. A life lost behind
- * a door is lost out here as well, and puts the player back out. `apart` 0 has
+ * a door puts the player back out of that door and of no other. `apart` 0 has
  * every door open on the very same game, for moves that know no other.
  */
 export function runOf<Act extends Staged<Act>>(
@@ -105,10 +113,14 @@ export function runOf<Act extends Staged<Act>>(
 
   /** Puts the player back out of what is behind a door. */
   const leave = (out: Scene<Act>, tell: Tell): void => {
-    const { score, status } = standing();
+    const { score, lives: left, status } = standing();
     const isWon = status === 'won';
+    // A game lost by anything but a death costs one here.
+    const lives = isWon || left < now.lives ? left : left - 1;
     if (!isWon && out.before !== null) copyWorld(out.before, out.world);
-    comeOut(out.act.game, out.world, { score, isWon }, tell);
+    comeOut(out.act.game, out.world, { score, lives, isWon }, tell);
+    // With none left, every door on the way out is lost as well.
+    if (lives > 0) out.lives = lives;
     now = out;
   };
 
@@ -146,6 +158,6 @@ export function runOf<Act extends Staged<Act>>(
       now = sceneOf(actOf(round), seed, { score, lives }, null);
       return true;
     },
-    isOver: () => now.out === null && !isUnderWay(now.world) && next() === null,
+    isLost: () => now.out === null && !isUnderWay(now.world) && next() === null,
   };
 }

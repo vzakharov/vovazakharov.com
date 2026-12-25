@@ -1,6 +1,10 @@
 import { PAD } from '@/arcade/entities/game';
 import { shelf, shelved } from '@/arcade/features/shelf';
-import { createMachines, type Play } from '@/arcade/widgets/machine';
+import {
+  createMachines,
+  type Play,
+  type Trouble,
+} from '@/arcade/widgets/machine';
 
 import { handsOn, leaning, swipesOn } from '../../hands';
 import { addressOf, FARTHEST, placeAt } from '../../language';
@@ -17,6 +21,7 @@ import {
 } from '../lib/walk';
 import type { SightStore } from '../model/sight';
 import type { Visit } from '../model/visit';
+import { isAnewFor } from './anew';
 import { speakerFor } from './speaker';
 
 /** How many machines down the row the doorway is out of sight. */
@@ -61,7 +66,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     bestOf: (text) =>
       sight().games.find((game) => game.text === text)?.best ?? null,
   });
-  /** What somebody said to machines, by their numbers. */
+  /** What somebody said to machines, by their numbers: sentences that make games. */
   const saidTo = new Map<number, string>();
   let walk: Walk = standingAt(1);
   let drag: Walk | null = null;
@@ -73,11 +78,9 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     machineAt: (nth) => {
       const text = saidTo.get(nth);
       const machine = text === undefined ? null : machines.saying(text);
-      if (machine !== null && 'held' in machine) return machine;
-      // The address said no game: the machine keeps its own.
-      saidTo.delete(nth);
-      if (nth === walk.standsAt) tell({ trouble: machine, isRewired: false });
-      return machines.at(slotAt(nth));
+      return machine !== null && 'held' in machine
+        ? machine
+        : machines.at(slotAt(nth));
     },
     prefer: (nths) => {
       machines.prefer(nths.map((nth) => slotAt(nth)));
@@ -93,6 +96,8 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     tell({ standsAt, game, isRewired: saidTo.has(standsAt) });
   }
   const write = (): void => {
+    // What could not be read stays in the address, for a newer page to read.
+    if (sight().unread !== null) return;
     const { standsAt } = walk;
     const text = saidTo.get(standsAt);
     const own = `#${addressOf(text === undefined ? { nth: standsAt } : { text })}`;
@@ -106,7 +111,9 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   const place = (): void => {
     const { position } = drag ?? walk;
     row.place(position);
-    backdrop?.style.setProperty('--slid', (-(position % 1)).toFixed(4));
+    // The wall and the floor repeat with every machine, and reach half a step past what is seen.
+    const slid = Math.round(position) - position;
+    backdrop?.style.setProperty('--slid', slid.toFixed(4));
     const gone = Math.min(position, OUT_OF_SIGHT).toFixed(4);
     backdrop?.style.setProperty('--gone', gone);
     tell({ nearest: Math.max(1, Math.round(position)), isDark: isDark(walk) });
@@ -133,7 +140,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     if (onNow === null) return;
     keep(onNow);
     onNow.play.dispose();
-    row.rewind(onNow.taken, Date.now());
+    row.rewind(onNow.taken);
     onNow = null;
     tell({ playing: 'nobody' });
   };
@@ -144,6 +151,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     if (standing === undefined || machine === null || isElsewhere) return;
     leave();
     quiet();
+    if (by === 'you') tell({ unread: null });
     const { stand } = standing;
     const play = machine[by === 'you' ? 'play' : 'demo'](speaker.heard());
     if (play === null) return;
@@ -159,42 +167,55 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     leave();
     quiet();
     drag = null;
+    if (standsAt !== walk.standsAt) tell({ unread: null });
     walk = calm.matches ? standingAt(standsAt) : setOff(walk, standsAt);
     tell({ trouble: null });
     tellFront();
     place();
+    if (isStanding(walk)) write();
   };
-  const say = (text: string): boolean => {
+  /** Has the machine in front hold what `text` says, or tells why that is no game. */
+  const hold = (text: string): Trouble | null => {
     const machine = machines.saying(text);
-    if (!('held' in machine)) {
-      tell({ trouble: machine });
-      return false;
-    }
+    if (!('held' in machine)) return machine;
     leave();
     quiet();
     const { standsAt } = walk;
     saidTo.set(standsAt, machine.held()?.text ?? text);
     row.forget(standsAt);
-    tell({ trouble: null, isRewired: true });
-    write();
-    return true;
+    return null;
   };
-  const putBack = (): void => {
+  /** Has the machine in front hold its own game. */
+  const clear = (): void => {
     leave();
     quiet();
     saidTo.delete(walk.standsAt);
     row.forget(walk.standsAt);
-    tell({ trouble: null, isRewired: false });
+  };
+  const say = (text: string): boolean => {
+    const trouble = hold(text);
+    tell({ trouble });
+    if (trouble !== null) return false;
+    tell({ unread: null, isRewired: true });
+    write();
+    return true;
+  };
+  const putBack = (): void => {
+    clear();
+    tell({ trouble: null, unread: null, isRewired: false });
     write();
   };
   /** Comes in where the address says, or where they stood last. */
   const arrive = (): void => {
     const asked = placeAt(location.hash);
     const nth = asked !== null && 'nth' in asked ? asked.nth : null;
+    leave();
+    drag = null;
     walk = standingAt(nth ?? (asked === null ? shelf.stood() : walk.standsAt));
-    if (nth !== null) saidTo.delete(nth);
-    if (asked !== null && 'text' in asked)
-      saidTo.set(walk.standsAt, asked.text);
+    clear();
+    const why = asked !== null && 'text' in asked ? hold(asked.text) : null;
+    const isAnew = isAnewFor(location.hash);
+    tell({ trouble: null, unread: why && { why, isAnew } });
     place();
     tellFront();
   };
@@ -238,8 +259,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   );
 
   /** What the hands do while nobody plays. */
-  const roam = (now: number): void => {
-    const keys = hands.keys();
+  const roam = (now: number, keys: number): void => {
     const way = leaning(keys)[0];
     if (way === 0) return;
     const isFresh = leaning(wasKeys)[0] !== way;
@@ -256,6 +276,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     const wasFeat = play.isFeat();
     taken.stand.show((glass) => {
       play.frame(seconds, held, glass);
+      return true;
     });
     if (!wasFeat && play.isFeat()) keep(now);
     if (play.isOver()) leave();
@@ -279,7 +300,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     last = time;
     const now = Date.now();
     const seconds = Math.min(LONGEST_FRAME, gone / 1000);
-    const held = hands.held();
+    const { all: held, keys } = hands.look();
     const isStill = drag === null && isStanding(walk);
     if (!isStill && drag === null) {
       walk = walked(walk, seconds);
@@ -290,7 +311,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     if (held !== was) standing?.stand.press(held);
     if (onNow === null) {
       if ((held & ~was & PAD.button) === 0) {
-        roam(time);
+        roam(time, keys);
       } else {
         begin('you');
       }
@@ -312,7 +333,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
       fittedAt = time;
       standing?.stand.fit();
     }
-    [was, wasKeys] = [held, hands.keys()];
+    [was, wasKeys] = [held, keys];
   };
 
   tell({ games: shelf.games(), isMuted: shelf.isMuted() });

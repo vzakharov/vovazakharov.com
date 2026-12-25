@@ -2,6 +2,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { PAD } from '@/arcade/entities/game';
 
+import { gripOf } from '../lib/grip';
 import { keyed, pushed } from '../lib/panel';
 
 /** The parts of a machine's panel that can be held, by their `data-hold`. */
@@ -9,16 +10,13 @@ export type Hold = 'stick' | 'button';
 
 /** Whoever's hands are on the page. */
 export type Hands = CanDispose & {
-  /** What is held now, by keys and on the panel, as `PAD`'s bits. */
-  held: () => number;
-  /** What the keys hold of it. */
-  keys: () => number;
+  /** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
+  look: () => { all: number; keys: number };
 };
 
 type HandsOn = {
   /** Whether a game is on, and every key is its own. */
   isPlaying: () => boolean;
-  /** Escape was pressed. */
   onEscape: () => void;
 };
 
@@ -37,13 +35,6 @@ function isTaken(target: EventTarget | null, bit: number): boolean {
 const holdOf = ({ target }: Event): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>('[data-hold]') : null;
 
-/** All that is held at once. */
-function all(holds: ReadonlyMap<unknown, number>): number {
-  let held = 0;
-  for (const bits of holds.values()) held |= bits;
-  return held;
-}
-
 /** Hears the keys, and the stick and the button of whichever machine in `hall` is touched. */
 export function handsOn(
   hall: HTMLElement,
@@ -51,9 +42,8 @@ export function handsOn(
 ): Hands {
   const listening = new AbortController();
   const { signal } = listening;
-  const keys = new Map<string, number>();
-  /** What each finger holds. */
-  const fingers = new Map<number, number>();
+  const keys = gripOf<string>();
+  const fingers = gripOf<number>();
 
   globalThis.addEventListener(
     'keydown',
@@ -64,22 +54,22 @@ export function handsOn(
       if (bit === undefined || ctrlKey || metaKey || altKey) return;
       if (!isPlaying() && isTaken(target, bit)) return;
       event.preventDefault();
-      keys.set(code, bit);
+      keys.take(code, bit);
     },
     { signal },
   );
   globalThis.addEventListener(
     'keyup',
     ({ code }) => {
-      keys.delete(code);
+      keys.letGo(code);
     },
     { signal },
   );
   globalThis.addEventListener(
     'blur',
     () => {
-      keys.clear();
-      fingers.clear();
+      keys.dropAll();
+      fingers.dropAll();
     },
     { signal },
   );
@@ -87,7 +77,7 @@ export function handsOn(
   const lean = (stick: HTMLElement, event: PointerEvent): void => {
     const { left, top, width, height } = stick.getBoundingClientRect();
     const across = Math.max(width, height);
-    fingers.set(
+    fingers.take(
       event.pointerId,
       pushed(
         (event.clientX - left - width / 2) / across,
@@ -102,7 +92,7 @@ export function handsOn(
       if (part === null) return;
       part.setPointerCapture(event.pointerId);
       if (part.dataset['hold'] === 'stick') lean(part, event);
-      else fingers.set(event.pointerId, PAD.button);
+      else fingers.take(event.pointerId, PAD.button);
     },
     { signal },
   );
@@ -120,15 +110,17 @@ export function handsOn(
     hall.addEventListener(
       ending,
       ({ pointerId }) => {
-        fingers.delete(pointerId);
+        fingers.letGo(pointerId);
       },
       { signal },
     );
   }
 
   return {
-    held: () => all(keys) | all(fingers),
-    keys: () => all(keys),
+    look: () => {
+      const byKeys = keys.look();
+      return { all: byKeys | fingers.look(), keys: byKeys };
+    },
     dispose: () => {
       listening.abort();
     },

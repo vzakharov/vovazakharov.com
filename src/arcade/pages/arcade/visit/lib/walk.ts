@@ -35,7 +35,7 @@ export const standingAt = (standsAt: number): Walk => ({
   run: null,
 });
 
-/** Off to `front`: at a run where it is farther than anybody would watch. */
+/** Off to `standsAt`: at a run where it is farther than anybody would watch. */
 export const setOff = ({ position }: Walk, standsAt: number): Walk =>
   Math.abs(standsAt - position) <= SEEN
     ? { position, standsAt, run: null }
@@ -45,7 +45,6 @@ export const setOff = ({ position }: Walk, standsAt: number): Walk =>
 export const isDark = ({ run, standsAt, position }: Walk): boolean =>
   run !== null && (run.soFar < LIGHTS_OUT || Math.abs(standsAt - position) > 2);
 
-/** Whether it has come to rest. */
 export const isStanding = ({ position, standsAt }: Walk): boolean =>
   position === standsAt;
 

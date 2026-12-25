@@ -7,19 +7,26 @@
 
   label {
     display: flex;
+    max-width: 100%;
     gap: 10px;
     align-items: center;
     font-weight: 600;
   }
 
+  span {
+    flex: none;
+  }
+
   input {
     height: 44px;
-    accent-color: #ffe27a;
+    accent-color: var(--lit);
     user-select: text;
   }
 
   input:not([type='range']) {
-    width: 8.5em;
+    field-sizing: content;
+    min-width: 8.5em;
+    max-width: 100%;
     padding: 0 12px;
     border: 0;
     border-radius: 4px;

@@ -23,4 +23,11 @@ export { layRadar } from './lib/radar';
 export { shakeOf, sparksOf } from './lib/sparks';
 export { layStanding } from './lib/stand';
 export { darkOf, FACES, GRAIN, surfacesOf, type Terrain } from './lib/surface';
-export type { Figured, Gaze, Lofty, Sighting, Walled } from './model/sight';
+export {
+  type Figured,
+  type Gaze,
+  type Lofty,
+  type Sighting,
+  swollen,
+  type Walled,
+} from './model/sight';

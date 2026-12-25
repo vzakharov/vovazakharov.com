@@ -1,3 +1,5 @@
+@use '../../parts/ui/shapes';
+
 // A lit box on two rods from the ceiling.
 .sign {
   position: absolute;
@@ -88,5 +90,12 @@
   :focus-visible {
     outline: 3px solid #c2185b;
     outline-offset: 1px;
+  }
+}
+
+@include shapes.sideways {
+  .sign {
+    left: 12px;
+    transform: none;
   }
 }

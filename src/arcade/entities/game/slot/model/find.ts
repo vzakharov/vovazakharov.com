@@ -1,4 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithText } from '@/kernel/shared/typings';
 
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
@@ -7,9 +8,11 @@ import {
   behindDoor,
   diceInside,
   diceOfAct,
+  doorsOf,
   spellScript,
 } from '../../acts';
 import { CRITIC_SEED, judge, SHORTEST, tune, type Verdict } from '../../critic';
+import { TICKS } from '../../design';
 import { compile, type Genome, mended } from '../../grammar';
 import { bred } from '../../kin';
 
@@ -17,7 +20,7 @@ import { bred } from '../../kin';
 export type Slot = { number: string; strangeness: number };
 
 /** What a machine was found to hold: the sentence, and what the critic made of its acts and of what is behind their doors, in the order it has them. */
-export type Found = { text: string; verdicts: readonly Verdict[] };
+export type Found = WithText & { verdicts: readonly Verdict[] };
 
 /**
  * The share of machines that are given a game only once the critic holds it to
@@ -38,11 +41,17 @@ const PATIENCE = 8;
 const isWorthACoin = ({ fault, best }: Verdict): boolean =>
   fault === null || (fault === 'hopeless' && best.ticks >= SHORTEST);
 
+/** How long an act may take the expert, all that is behind its doors counted: what makes doors too many is not how deep they go but how much there is to win. */
+const LONGEST_ACT = 240 * TICKS;
+
+/** The least time a game behind a door is given; an act that leaves less for each of its doors has none. */
+const LEAST_BEHIND = 12 * TICKS;
+
 /** How a machine's games are thrown. */
 type Throwing = { strangeness: number; isCaredFor: boolean };
 
-/** An act that may stay, and what the critic made of it and of what is behind its doors. */
-type Settled = { act: Act; verdicts: readonly Verdict[] };
+/** An act that may stay, and what the critic made of it and of what is behind its doors; `ticks` is how long all of it took the expert. */
+type Settled = { act: Act; verdicts: readonly Verdict[]; ticks: number };
 
 type SettleParams = Throwing & {
   /** The dice its numbers are thrown from, and those that say all else of it. */
@@ -50,6 +59,8 @@ type SettleParams = Throwing & {
   rolls: Rolls;
   isInside?: boolean;
   hasDoors?: boolean;
+  /** How long it may take. */
+  within?: number;
 };
 
 /** How likely an act is to have doors where nothing else says so: one behind a door as well, and so on down. */
@@ -57,6 +68,13 @@ const doorsFor = (strangeness: number): number => 0.05 + 0.12 * strangeness;
 
 const hasDoorsBy = (rolls: Rolls, { strangeness }: Throwing): boolean =>
   rolls.happens('doors', doorsFor(strangeness));
+
+/** An act with nothing behind its doors, as `verdict` has it. */
+function alone(genome: Genome, heat: number, verdict: Verdict): Settled {
+  const { ticks } = verdict.best;
+  const act = { genome, heat, inside: null };
+  return { act, verdicts: [verdict], ticks };
+}
 
 /** `genome` with its difficulty set, and nothing behind its doors yet; null where it may not stay. */
 function settledAlone(
@@ -68,18 +86,14 @@ function settledAlone(
     const tuned = tune(genome, own, CRITIC_SEED, playedAs);
     if (tuned === null) return null;
     const { heat, verdict } = tuned;
-    return verdict.fault === null
-      ? { act: { genome, heat, inside: null }, verdicts: [verdict] }
-      : null;
+    return verdict.fault === null ? alone(genome, heat, verdict) : null;
   }
   const harsh = 1 + strangeness * (HARSHEST - 1) * rolls.share('harsh');
   const heat = Math.round(harsh * 100) / 100;
   const design = compile(genome, own, heat);
   if (design === null) return null;
   const verdict = judge(playedAs?.(design) ?? design, CRITIC_SEED);
-  return isWorthACoin(verdict)
-    ? { act: { genome, heat, inside: null }, verdicts: [verdict] }
-    : null;
+  return isWorthACoin(verdict) ? alone(genome, heat, verdict) : null;
 }
 
 /** `genome` with a door for each thing it is about; null where it is about nothing that could be one. */
@@ -90,21 +104,31 @@ function doored(genome: Genome, own: Rolls): Genome | null {
 
 /** `genome` as an act, with a game behind its doors where it is to have them; null where it may not stay. */
 function settled(genome: Genome, how: SettleParams): Settled | null {
-  const { own, rolls, hasDoors = false } = how;
-  if (!hasDoors) return settledAlone(genome, how);
-  const said = doored(genome, own);
-  const alone = said && settledAlone(said, how);
-  if (alone === null) return null;
-  const { act, verdicts } = alone;
-  const inside = behind(how, own, rolls.under('inside'));
+  const { own, rolls, hasDoors = false, within = LONGEST_ACT } = how;
+  const said = hasDoors ? doored(genome, own) : genome;
+  const street = said && settledAlone(said, how);
+  if (street === null || street.ticks > within) return null;
+  if (!hasDoors) return street;
+  const { act, verdicts, ticks } = street;
+  const design = compile(act.genome, own, act.heat);
+  if (design === null) return null;
+  const doors = doorsOf(design);
+  const each = (within - ticks) / doors;
+  if (each < LEAST_BEHIND) return null;
+  const inside = behind({ ...how, within: each }, own, rolls.under('inside'));
   return {
     act: { ...act, inside: inside.act },
     verdicts: [...verdicts, ...inside.verdicts],
+    ticks: ticks + doors * inside.ticks,
   };
 }
 
 /** The game behind the doors of one whose dice are `own`. */
-function behind(how: Throwing, own: Rolls, rolls: Rolls): Settled {
+function behind(
+  how: Throwing & { within: number },
+  own: Rolls,
+  rolls: Rolls,
+): Settled {
   const inside = diceInside(own);
   for (let nth = 0; ; nth += 1) {
     const dice = rolls.under(`throw/${String(nth)}`);
@@ -113,7 +137,7 @@ function behind(how: Throwing, own: Rolls, rolls: Rolls): Settled {
     const found =
       genome &&
       settled(genome, {
-        ...pick(how, 'strangeness', 'isCaredFor'),
+        ...pick(how, 'strangeness', 'isCaredFor', 'within'),
         own: inside,
         rolls: dice,
         isInside: true,

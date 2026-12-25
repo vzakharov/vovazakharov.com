@@ -10,8 +10,9 @@ import { PAGE_STANDS } from '@/arcade/features/picture';
 
 import { kinLine } from '../lib/kin-line';
 import { expertsHands } from './experts-hands';
+import type { Held } from './held';
 import type { Cast } from './holding';
-import type { Held } from './machine';
+import { type Moment, msOf } from './moment';
 import { type Session, sessionOf } from './session';
 
 /** Seconds each part of what a machine shows by itself lasts. */
@@ -26,9 +27,6 @@ const DEMO = 24;
 
 /** How long the glass is held once the expert's round is over: less than a session waits to go on. */
 const PARTING = 2;
-
-/** How far a clock may leap, in seconds, before the play is wound there from its beginning. */
-const LEAP = 1;
 
 /** How many scores the table has. */
 const LISTED = 8;
@@ -54,9 +52,8 @@ function tableOf({ text }: Held, best: number | null) {
 
 /** What a machine shows while nobody plays, over and over. */
 export type Attract = {
-  paint: (seconds: number, glass: Glass) => void;
-  /** When the turn that is on at `seconds` began, its title first. */
-  turnedAt: (seconds: number) => number;
+  /** `best` is the best score of whoever looks; null for none. */
+  paint: (moment: Moment, best: number | null, glass: Glass) => void;
 };
 
 /** One time round, about one act: how long each part of it lasts, and all of it. */
@@ -75,7 +72,7 @@ function turnOf({ verdicts }: Held, act: Cast): Turn {
  * its name, how it is played, the expert at it, and the best scores by turns;
  * where it has several acts, another of them each time round.
  */
-export function attracting(held: Held, bestOf: () => number | null): Attract {
+export function attracting(held: Held): Attract {
   const { text, picture, acts, kin } = held;
   const turns = everyAct(acts).map((act) => turnOf(held, act));
   const cycle = turns.reduce((sum, { lasts }) => sum + lasts, 0);
@@ -83,38 +80,34 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
   const { number } = readScript(text);
   const ahead = rollsOf(number).share('ahead') * cycle;
   const hands = expertsHands(held);
-  let playing: { act: Cast; session: Session<Cast>; ran: number } | null = null;
+  const demoOf = (act: Cast): Session<Cast> =>
+    sessionOf({
+      acts: [act],
+      voiceOf: () => null,
+      seed: CRITIC_SEED,
+      areDoorsAlike: true,
+      says: {
+        won: ({ words }) => words.won,
+        lost: ({ words }) => words.lost,
+      },
+    });
+  let playing: { act: Cast; session: Session<Cast> } | null = null;
 
   const paintDemo = (act: Cast, at: number, glass: Glass): void => {
-    const isOn = playing?.act === act;
-    if (
-      playing === null ||
-      !isOn ||
-      at < playing.ran ||
-      at > playing.ran + LEAP
-    ) {
-      const session = sessionOf({
-        acts: [act],
-        voiceOf: () => null,
-        seed: CRITIC_SEED,
-        areDoorsAlike: true,
-        says: {
-          won: ({ words }) => words.won,
-          lost: ({ words }) => words.lost,
-        },
-      });
-      playing = { act, session, ran: 0 };
+    // The expert plays every time alike, so an earlier time round goes on as well.
+    if (playing?.act !== act || playing.session.ticks() > at * TICKS) {
+      playing = { act, session: demoOf(act) };
     }
-    playing.session.run(at - playing.ran, hands);
-    playing.ran = at;
+    playing.session.reach(at, hands);
     playing.session.paint(glass);
   };
 
-  /** The turn that is on at `clock`, and how many seconds into it that is. */
+  /** The turn that is on at `moment`, and how many seconds into it that is. */
   const turnAt = (
-    clock: number,
+    moment: Moment,
   ): { turn: Turn | undefined; seconds: number } => {
-    let seconds = (clock + ahead) % cycle;
+    const begun = 'epochMs' in moment ? ahead : 0;
+    let seconds = (msOf(moment) / 1000 + begun) % cycle;
     for (const turn of turns) {
       if (seconds < turn.lasts) return { turn, seconds };
       seconds -= turn.lasts;
@@ -122,8 +115,8 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
     return { turn: turns.at(-1), seconds: 0 };
   };
 
-  const paint = (clock: number, glass: Glass): void => {
-    const { turn, seconds } = turnAt(clock);
+  const paint: Attract['paint'] = (moment, best, glass) => {
+    const { turn, seconds } = turnAt(moment);
     if (turn === undefined) return;
     const { act, card, demo } = turn;
     if (seconds < TITLE) {
@@ -132,17 +125,17 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
     }
     const later = seconds - TITLE;
     if (later < card) {
-      const line = kinLine(kin);
-      act.picture.paint({ show: 'card', kin: line, seconds: later }, glass);
+      const foot = kinLine(kin);
+      act.picture.paint({ show: 'card', foot, seconds: later }, glass);
       return;
     }
     if (later < card + demo) {
       paintDemo(act, later - card, glass);
       return;
     }
-    const scores = tableOf(held, bestOf());
+    const scores = tableOf(held, best);
     picture.paint({ show: 'scores', scores, seconds: later }, glass);
   };
 
-  return { paint, turnedAt: (clock) => clock - turnAt(clock).seconds };
+  return { paint };
 }
