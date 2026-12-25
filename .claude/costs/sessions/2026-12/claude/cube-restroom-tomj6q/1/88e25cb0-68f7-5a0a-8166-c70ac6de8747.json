@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1198,
+    "inputTokens": 1210,
     "cacheWrite5mTokens": 2699913,
-    "cacheWrite1hTokens": 3255811,
-    "cacheReadTokens": 142955927,
-    "outputTokens": 1047545,
-    "thinkingTokens": 311703,
-    "responses": 609,
-    "costUsd": 89.09293039999997
+    "cacheWrite1hTokens": 3286576,
+    "cacheReadTokens": 144407619,
+    "outputTokens": 1053147,
+    "thinkingTokens": 312659,
+    "responses": 614,
+    "costUsd": 89.74147679999994
   },
   "estimate": {
     "at": "2026-12-25T05:56:25.826Z",
@@ -72,22 +72,24 @@
   "branch": "claude/cube-restroom-tomj6q",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche an insane challenge for the cube: remember that paper-sheet-on-the-floor happening? I want the user to be able to pick it up, jot something on it…",
-  "prs": [],
+  "prs": [
+    329
+  ],
   "url": "https://claude.ai/code/session_016Z4TKmDNmuHiE9LdXLat4c",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:48:52.295Z",
-  "lastResponseAt": "2026-12-25T08:22:21.878Z",
+  "lastResponseAt": "2026-12-25T08:23:15.231Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 592,
+    "inputTokens": 604,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3255811,
-    "cacheReadTokens": 79225350,
-    "outputTokens": 564902,
-    "thinkingTokens": 141684,
-    "responses": 333,
-    "costUsd": 53.191965999999994
+    "cacheWrite1hTokens": 3286576,
+    "cacheReadTokens": 80677042,
+    "outputTokens": 570504,
+    "thinkingTokens": 142640,
+    "responses": 338,
+    "costUsd": 53.840512399999994
   },
   "subagents": {
     "inputTokens": 606,
@@ -101,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1198,
+      "inputTokens": 1210,
       "cacheWrite5mTokens": 2699913,
-      "cacheWrite1hTokens": 3255811,
-      "cacheReadTokens": 142955927,
-      "outputTokens": 1047545,
-      "thinkingTokens": 311703,
-      "responses": 609,
-      "costUsd": 89.09293039999997
+      "cacheWrite1hTokens": 3286576,
+      "cacheReadTokens": 144407619,
+      "outputTokens": 1053147,
+      "thinkingTokens": 312659,
+      "responses": 614,
+      "costUsd": 89.74147679999994
     }
   },
   "warnings": [],
@@ -449,7 +451,7 @@
           "Bash": 1
         },
         "estimatedTokens": 796,
-        "estimatedUsd": 0.009169
+        "estimatedUsd": 0.009965000000000002
       },
       "billedUsd": null
     }
@@ -468,7 +470,7 @@
     ".ts": 8159,
     ".sql": 4,
     ".js": 2,
-    ".yaml": 57,
+    ".yaml": 71,
     ".wgsl": 230,
     ".tsx": 461,
     ".scss": 337
