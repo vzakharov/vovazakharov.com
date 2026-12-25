@@ -24,10 +24,8 @@ const refused = (error: string): string =>
   `?${new URLSearchParams({ state: STATE, error })}`;
 
 describe('codeOf', () => {
-  it('reads the code off a grant, in the query or after the #', () => {
-    const answer = answerOf({});
-    assert.equal(codeOf(answer, STATE), '4/the-code');
-    assert.equal(codeOf(answer.replace('?', '#'), STATE), '4/the-code');
+  it('reads the code off a grant', () => {
+    assert.equal(codeOf(answerOf({}), STATE), '4/the-code');
   });
 
   it('ignores an answer to another sign-in', () => {

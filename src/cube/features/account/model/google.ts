@@ -28,14 +28,12 @@ const ALLOWED = z.object({ state: z.string(), code: z.string().min(1) });
 const DENIED = z.object({ state: z.string(), error: z.string() });
 
 /**
- * The code Google's answer carries, read off the part of the address the
+ * The code Google's answer carries, read off the query of the address the
  * window came back with: null when it answers another sign-in than `state`,
  * as one in another tab does. Throws on a refusal.
  */
 export function codeOf(answer: string, state: string): string | null {
-  const fields = Object.fromEntries(
-    new URLSearchParams(answer.replace(/^[#?]/, '')),
-  );
+  const fields = Object.fromEntries(new URLSearchParams(answer));
   if (fields['state'] !== state) return null;
   const denied = DENIED.safeParse(fields);
   if (denied.success)
@@ -129,6 +127,7 @@ export function relayGoogle(): void {
   const { hash, pathname, search } = location;
   history.replaceState(null, '', pathname);
   const channel = new BroadcastChannel(CHANNEL);
+  // A page opened before the cube asked for a code asked for a token, which comes after the `#`.
   // eslint-disable-next-line unicorn/require-post-message-target-origin -- false positive: a BroadcastChannel, not window.postMessage
   channel.postMessage(search === '' ? hash : search);
   channel.close();

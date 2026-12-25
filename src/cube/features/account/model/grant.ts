@@ -1,12 +1,12 @@
 import type { z } from 'zod';
 
 import {
-  CUBE_BACKEND,
   GOOGLE_GRANT,
   GOOGLE_PATH,
   type GOOGLE_REQUEST,
 } from '@/cube/shared/backend-protocol';
 
+import { posted } from './backend';
 import { DRIVE_SCOPE } from './google';
 
 const REVOKE = 'https://oauth2.googleapis.com/revoke';
@@ -35,14 +35,8 @@ export class WithdrawnError extends Error {
 export async function grantFor(
   asked: z.infer<typeof GOOGLE_REQUEST>,
 ): Promise<Grant> {
-  const response = await fetch(`${CUBE_BACKEND}${GOOGLE_PATH}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(asked),
-  });
+  const response = await posted(GOOGLE_PATH, asked, [401]);
   if (response.status === 401) throw new WithdrawnError();
-  if (!response.ok)
-    throw new Error(`The cube’s server answered ${response.status}`);
   const {
     access_token: bearer,
     expires_in: seconds,
