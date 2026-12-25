@@ -90,3 +90,11 @@
     outline-offset: 1px;
   }
 }
+
+// A phone on its side has room beside the machine, and none over it.
+@media (height <= 520px) and (orientation: landscape) {
+  .sign {
+    left: 12px;
+    transform: none;
+  }
+}

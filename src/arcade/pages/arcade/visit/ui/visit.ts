@@ -106,7 +106,9 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   const place = (): void => {
     const { position } = drag ?? walk;
     row.place(position);
-    backdrop?.style.setProperty('--slid', (-(position % 1)).toFixed(4));
+    // The wall and the floor repeat with every machine, and reach half a step past what is seen.
+    const slid = Math.round(position) - position;
+    backdrop?.style.setProperty('--slid', slid.toFixed(4));
     const gone = Math.min(position, OUT_OF_SIGHT).toFixed(4);
     backdrop?.style.setProperty('--gone', gone);
     tell({ nearest: Math.max(1, Math.round(position)), isDark: isDark(walk) });
@@ -163,6 +165,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     tell({ trouble: null });
     tellFront();
     place();
+    if (isStanding(walk)) write();
   };
   const say = (text: string): boolean => {
     const machine = machines.saying(text);
@@ -238,8 +241,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   );
 
   /** What the hands do while nobody plays. */
-  const roam = (now: number): void => {
-    const keys = hands.keys();
+  const roam = (now: number, keys: number): void => {
     const way = leaning(keys)[0];
     if (way === 0) return;
     const isFresh = leaning(wasKeys)[0] !== way;
@@ -279,7 +281,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     last = time;
     const now = Date.now();
     const seconds = Math.min(LONGEST_FRAME, gone / 1000);
-    const held = hands.held();
+    const { held, keys } = hands.look();
     const isStill = drag === null && isStanding(walk);
     if (!isStill && drag === null) {
       walk = walked(walk, seconds);
@@ -290,7 +292,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     if (held !== was) standing?.stand.press(held);
     if (onNow === null) {
       if ((held & ~was & PAD.button) === 0) {
-        roam(time);
+        roam(time, keys);
       } else {
         begin('you');
       }
@@ -312,7 +314,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
       fittedAt = time;
       standing?.stand.fit();
     }
-    [was, wasKeys] = [held, hands.keys()];
+    [was, wasKeys] = [held, keys];
   };
 
   tell({ games: shelf.games(), isMuted: shelf.isMuted() });

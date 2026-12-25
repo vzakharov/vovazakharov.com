@@ -87,8 +87,8 @@ export function Hall({ carpet }: HallProps) {
             ))}
           </div>
         </div>
+        <div className={classes['haze']} />
       </div>
-      <div className={classes['haze']} />
       <div className={classes['lights']} data-out={isDark || undefined} />
       {playing !== 'you' && <Sign {...{ standsAt, visit }} />}
       {beside === 'insides' && playing !== 'you' && (
