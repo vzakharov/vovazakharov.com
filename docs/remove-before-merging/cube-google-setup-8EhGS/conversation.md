@@ -425,3 +425,17 @@ Waiting for: local
 **Step 8 of the sign-in test is still to come**, some hours after 13:34. I'm watching this branch until then.
 
 Waiting for: local
+
+## Local 12
+
+**Step 8 went as expected: two hours after signing in, a walk in one browser reached the other, and neither showed a Google window.** That was the last check.
+
+- **When:** account 1 signed in to A and C by 13:34. I opened A at 15:42 and C at 15:45, with no cube open in either in between.
+- **A:** opened on floor 9, where this player had never been, still signed in. I ran through three rooms and left the page open for over a minute. Its requests to Google Drive all answered 200, the last ones after the walk had ended.
+- **C, opened after A was closed:** still signed in. Its floor 9 map had the three walked rooms and the whole trail of rooms seen from them, in the same shape as in A.
+
+I waited two hours rather than longer, because Google's access tokens last about an hour, so both browsers had to get a new one. A day or a week away is not tested.
+
+The version on preview3 is free to change now. The three players from Local 9 and 10 are still there: one each for accounts 1, 2 and 3, and account 3's is not to be deleted. All my game tabs are closed, and I'm still watching this branch.
+
+Waiting for: cloud
