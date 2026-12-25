@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Mapping, Optional, Set
 
-from lib.billed import Event, Telemetry, compaction_costs, disagreement
+from lib.billed import Calls, Event, Telemetry, compaction_costs, disagreement
 from lib.identity import (
     cost_state_of,
     kind_of,
@@ -76,8 +76,8 @@ def summarise_transcript(
     be the `end_turn` that closed it; anything else is warned about as a tail
     the file had not yet been given.
 
-    `events` are the session's telemetry by request id. A response they cover
-    keeps its table price, the event's checking it; an event no response
+    `events` are the session's telemetry by request id. A response one of them
+    billed keeps its table price, the event's checking it; an event no response
     matches is a call the transcript never recorded, and is added to the
     totals at the event's own price.
 
@@ -104,8 +104,8 @@ def summarise_transcript(
     trail = Trail()
     # The priced responses by id, which a later record of one adds its calls to.
     held: Dict[str, Priced] = {}
-    # The requests behind the responses `span` leaves out, whose events are no
-    # unseen calls.
+    api_calls = Calls(events or {})
+    # The events of responses `span` leaves out, which are no unseen calls.
     outside: Set[str] = set()
     matched: Set[str] = set()
     matched_event_usd = 0.0
@@ -179,9 +179,10 @@ def summarise_transcript(
                     timestamps.append(response.timestamp)
                 continue
             seen[response.message_id] = response
+            event = api_calls.of(response.request_id, response.model, response.tokens)
             if not span.holds(response.timestamp):
-                if response.request_id is not None:
-                    outside.add(response.request_id)
+                if event is not None:
+                    outside.add(event.request_id)
                 continue
             warnings.extend(noted)
 
@@ -215,7 +216,6 @@ def summarise_transcript(
                 unpriced.add(key)
                 continue
 
-            event = events.get(response.request_id or "") if events else None
             # A record with no `stop_reason` carries the usage the stream
             # started with, its output a partial count; the event has the final.
             if event is not None:

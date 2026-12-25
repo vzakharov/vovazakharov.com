@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from lib.shape import (
     ShapeError,
@@ -84,6 +84,26 @@ def parse_events(text: str, where: str) -> Dict[str, Event]:
             ),
         )
     return events
+
+
+def _usage(model: str, tokens: Tally) -> Tuple[object, ...]:
+    writes = tokens.cache_write_5m_tokens + tokens.cache_write_1h_tokens
+    return model, tokens.input_tokens, writes, tokens.cache_read_tokens, tokens.output_tokens
+
+
+class Calls:
+    """The events, each found by the response it billed."""
+
+    def __init__(self, events: Mapping[str, Event]) -> None:
+        self.events = events
+        self._by_usage = {_usage(event.model, event.tokens): event for event in events.values()}
+
+    def of(self, request_id: Optional[str], model: str, tokens: Tally) -> Optional[Event]:
+        """By its usage where the response names no request, as a rebuilt
+        transcript's do not: a turn's cache reads alone are all but its own."""
+        if request_id is not None:
+            return self.events.get(request_id)
+        return self._by_usage.get(_usage(model, tokens))
 
 
 @dataclass

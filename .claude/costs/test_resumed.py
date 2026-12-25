@@ -159,6 +159,15 @@ class WithEvents(ResumedTest):
         row = priced(rebuilt, [self.first], events=[*self.EVENTS, *self.NEW_EVENTS])
         self.assertCounts(row, self.uncut)
 
+    def test_a_response_the_first_container_never_counted_is_not_an_unseen_call_too(self) -> None:
+        # Answered after the last row, so only its usage says whose event it is.
+        def late(request: Optional[str] = None) -> str:
+            return response(id="msg_9", at=t(9), input=3, read=700, output=1_000_000, stop="end_turn", request=request)
+
+        events = [*self.EVENTS, event("req_9", second=10, read=700)]
+        row = priced([own(1), own(5, stop="end_turn"), late()], [self.first], events=events)
+        self.assertCounts(row, priced([*self.LINES, late("req_9")], events=events))
+
 
 class WithTheSameTranscriptGrown(unittest.TestCase):
     def test_the_row_carries_nothing(self) -> None:

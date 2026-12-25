@@ -39,8 +39,8 @@ wrong and the totals are confidently incorrect rather than absent.
 - **A web session resumed in a new container gets a rebuilt transcript.** It
   keeps the records' timestamps and drops the rest of what a price needs: it may
   start at the last compaction, no subagent's file comes with it, and its
-  records may carry no request id, so every event kept from before would read as
-  an unseen call. `lib/resumed.py` prices it past what the row already counts.
+  records may name no request, which leaves a response's usage to find its event
+  by. `lib/resumed.py` prices it past what the row already counts.
 - **One API response is written as several records** — one per content block, so
   a turn that thought and called two tools writes three — and each carries that
   response's _whole_ `usage`. Records are deduplicated by `message.id`; summing
