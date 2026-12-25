@@ -10,28 +10,33 @@
     "costUsd": 2.4180179999999996
   },
   "estimate": {
-    "at": "2026-10-22T12:20:24.167Z",
+    "at": "2026-12-25T18:02:09.858Z",
+    "subjectLine": "docs: plan the Toy Wolves EP's intake",
     "parts": [
       {
-        "hours": 14.0,
+        "hours": 2.0,
         "grade": "senior",
-        "role": "musician",
-        "comment": "six songs to master, each blind-tested against three references, plus judging the recovered or rebuilt mixes by ear"
-      },
-      {
-        "hours": 10.0,
-        "grade": "middle",
-        "role": "developer",
-        "comment": "intake plumbing per song: repos, stems, transcripts, scaffold, tags; a possible RPP re-render with peak checks"
-      },
-      {
-        "hours": 8.0,
-        "grade": "senior",
-        "role": "editor",
-        "comment": "six Mandelstam poems reconciled with what is sung, English cribs, sourced histories, hooks"
+        "role": "architect",
+        "comment": "Six songs whose final renders never reached git: working out what each repository still holds, and an order of work that does not wait on the missing audio, takes someone who knows the whole music pipeline."
       }
     ],
     "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/plans/toy-wolves.draft.do-not-implement.md",
+    "endedAt": "2026-10-22T12:19:46.554Z",
+    "contextTokens": 161263,
+    "spend": {
+      "inputTokens": 42,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 112290,
+      "cacheReadTokens": 2624140,
+      "outputTokens": 10895,
+      "thinkingTokens": 6013,
+      "responses": 21,
+      "costUsd": 1.641216
+    }
   },
   "sessionId": "668ed79b-2802-566e-9f11-6b3071764c29",
   "branch": "claude/toy-wolves-uani04",
@@ -79,22 +84,10 @@
     }
   },
   "warnings": [],
-  "orientation": {
-    "endedBy": "Write",
-    "endedOn": "docs/plans/toy-wolves.draft.do-not-implement.md",
-    "endedAt": "2026-10-22T12:19:46.554Z",
-    "contextTokens": 161263,
-    "spend": {
-      "inputTokens": 42,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 112290,
-      "cacheReadTokens": 2624140,
-      "outputTokens": 10895,
-      "thinkingTokens": 6013,
-      "responses": 21,
-      "costUsd": 1.641216
-    }
-  },
   "compactions": [],
-  "telemetry": null
+  "telemetry": null,
+  "operatorWords": null,
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": null
 }
