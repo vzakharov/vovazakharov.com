@@ -17,8 +17,10 @@ import { answer } from './answer';
 const SITE = 'https://vovazakharov.com';
 
 /** Fails the test: nothing about Google's tokens reaches the world or an account. */
-const untouched = async (): Promise<never> =>
-  Promise.reject(new Error('Reached past Google'));
+const untouched = async (): Promise<never> => {
+  await Promise.resolve();
+  throw new Error('Reached past Google');
+};
 
 type Posting = { origin?: string; googleSecret?: string | null };
 
@@ -78,7 +80,7 @@ describe('POST /google', () => {
   });
 
   it('answers 401 to what Google honours no more, and logs none of it', async () => {
-    const refused = [
+    const refused: Array<Record<string, string>> = [
       { refresh: 'withdrawn-refresh-token' },
       { ...GOOD_CODE, code: 'spent-code' },
       { ...GOOD_CODE, verifier: 'w'.repeat(43) },

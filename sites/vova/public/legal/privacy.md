@@ -16,9 +16,14 @@ The site itself is served by GitHub Pages, and GitHub logs the IP address of eve
 
 ## Signing in to the cube with Google
 
-When you sign in to the cube with Google, the cube asks Google for one thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps one file there, `cube.json`, holding a random key it made for you. Your key lives in your Drive and nowhere else, so it is in your hands.
+When you sign in to the cube with Google, the cube asks Google for one thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps two files there. `cube.json` holds a random key it made for you, and `kept.json` a copy of what the cube remembers for you on your own devices: the map of the rooms you have seen, whether the map is open, and whether you walk or run. Your key lives in your Drive and nowhere else, so it is in your hands. The map and settings never go to the cube’s server: the page reads and writes them in your Drive itself.
 
-Google hands the page a token that opens that folder. The page sends it to the cube’s server, which asks Google whether the token was issued to the cube and asks Google Drive for one thing about whose Drive it opens: your Google account’s ID, a number, without your name or email address. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
+Google hands the page a one-time code. The page sends it to the cube’s server, which adds the cube’s own password with Google, trades the code for two tokens and hands both back without storing or logging them:
+
+- One opens the folder and lasts about an hour.
+- The other, a refresh token, gets the page a new one of the first kind, through the same server, so the cube can keep your Drive copy up to date for days without asking you again. It is kept in your browser only. It opens that one folder and nothing else.
+
+The page sends the first token to the cube’s server once more, which asks Google whether the token was issued to the cube and asks Google Drive for one thing about whose Drive it opens: your Google account’s ID, a number, without your name or email address. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
 
 The sign-in button is the cube’s own, so Google hears nothing from the cube until you press it. What Google does with your sign-in is under [its own privacy policy](https://policies.google.com/privacy).
 
@@ -44,7 +49,11 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 ## In your browser
 
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID there too, and a session that signs you in again for up to 30 days after your last visit. It all stays on your device until you clear the site’s data in your browser.
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not.
+
+Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive a few minutes after they change and when you leave the page.
+
+When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -52,7 +61,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window deletes your key from your Drive, retires its fingerprint on the server and signs you out everywhere. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance and rooms. Your next sign-in starts you over with a new key and a new ID.
+“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, empties the cube’s folder in your Drive, tells Google to cancel the cube’s access to it, removes your map and settings from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map until you clear the site’s data there. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance and rooms. Your next sign-in starts you over with a new key and a new ID.
 
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data. That has the same effect on your player ID, though the server only learns the key is gone when you next sign in.
 

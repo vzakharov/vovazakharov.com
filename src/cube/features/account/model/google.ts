@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { base64url, GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
+import { asError } from '@/kernel/shared/lib/error-class';
+
+import {
+  base64url,
+  GOOGLE_CLIENT_ID,
+  type GOOGLE_REQUEST,
+  SIGNED_IN_PATH,
+} from '@/cube/shared/backend-protocol';
 
 const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 
@@ -12,31 +19,22 @@ const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
  */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 
-/**
- * Where Google's window comes back to. Google sends it nowhere it was not
- * told of: every host serving the cube has this path among the redirect URIs
- * of the cube's OAuth client.
- */
-export const SIGNED_IN_PATH = '/cube/signed-in';
-
 /** The channel the window that came back hands Google's answer over on. */
 const CHANNEL = 'cube-google';
 
-const GRANTED = z.object({
-  state: z.string(),
-  access_token: z.string(),
-  scope: z.string(),
-});
+const ALLOWED = z.object({ state: z.string(), code: z.string().min(1) });
 
 const DENIED = z.object({ state: z.string(), error: z.string() });
 
 /**
- * The Drive token Google's answer carries, read off the fragment `hash` the
+ * The code Google's answer carries, read off the part of the address the
  * window came back with: null when it answers another sign-in than `state`,
  * as one in another tab does. Throws on a refusal.
  */
-export function driveTokenOf(hash: string, state: string): string | null {
-  const fields = Object.fromEntries(new URLSearchParams(hash.slice(1)));
+export function codeOf(answer: string, state: string): string | null {
+  const fields = Object.fromEntries(
+    new URLSearchParams(answer.replace(/^[#?]/, '')),
+  );
   if (fields['state'] !== state) return null;
   const denied = DENIED.safeParse(fields);
   if (denied.success)
@@ -45,51 +43,75 @@ export function driveTokenOf(hash: string, state: string): string | null {
         ? 'Google sign-in was cancelled'
         : `Google answered ${denied.data.error}`,
     );
-  const granted = GRANTED.parse(fields);
-  if (!granted.scope.split(' ').includes(DRIVE_SCOPE))
-    throw new Error('The cube needs its folder in your Google Drive');
-  return granted.access_token;
+  return ALLOWED.parse(fields).code;
 }
 
-/** Google's address for one sign-in, `state` naming it. */
-export const googleUrl = (state: string, origin: string): string =>
-  `${AUTH}?${new URLSearchParams({
+/** 32 random bytes in base64url. */
+const fresh = (): string =>
+  base64url(crypto.getRandomValues(new Uint8Array(32)));
+
+/**
+ * Google's address for one sign-in, `state` naming it and `verifier` making
+ * the code it ends in of use to this page alone. The consent it asks every
+ * time is what makes Google give a refresh token every time.
+ */
+export async function googleUrl(
+  state: string,
+  verifier: string,
+  origin: string,
+): Promise<string> {
+  const challenge = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(verifier),
+  );
+  return `${AUTH}?${new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: `${origin}${SIGNED_IN_PATH}`,
-    response_type: 'token',
+    response_type: 'code',
+    access_type: 'offline',
+    prompt: 'consent',
+    code_challenge: base64url(new Uint8Array(challenge)),
+    code_challenge_method: 'S256',
     scope: DRIVE_SCOPE,
     state,
   })}`;
+}
+
+/** What a sign-in brings back: Google's code, and what proves it was asked for here. */
+type Proof = Extract<z.infer<typeof GOOGLE_REQUEST>, { code: string }>;
 
 /** A sign-in under way: Google's answer, and the way to stop waiting for it. */
-export type Asking = { answered: Promise<string>; abandon: () => void };
+export type Asking = { answered: Promise<Proof>; abandon: () => void };
 
 /**
  * Opens Google's window, so call it within the click that asks: browsers
- * block a window opened later. Its answer comes back over a channel rather
+ * block a window opened later, which is why it opens empty, its address
+ * taking a moment to make. Its answer comes back over a channel rather
  * than through `window.opener`, which an opener policy on Google's pages may
  * cut. Throws when the browser blocks the window all the same.
  */
 export function askGoogle(): Asking {
-  const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  const state = fresh();
+  const verifier = fresh();
   const channel = new BroadcastChannel(CHANNEL);
-  const opened = window.open(
-    googleUrl(state, location.origin),
-    'cube-google',
-    'popup,width=500,height=640',
-  );
+  const opened = window.open('', 'cube-google', 'popup,width=500,height=640');
   if (opened === null) {
     channel.close();
     throw new Error('The browser blocked Google’s window');
   }
-  const answered = new Promise<string>((resolve, reject) => {
+  const answered = new Promise<Proof>((resolve, reject) => {
+    googleUrl(state, verifier, location.origin)
+      .then((url) => {
+        opened.location.href = url;
+      })
+      .catch(reject);
     channel.addEventListener('message', ({ data }: MessageEvent<unknown>) => {
       try {
-        const token = driveTokenOf(z.string().parse(data), state);
-        if (token === null) return;
-        resolve(token);
+        const code = codeOf(z.string().parse(data), state);
+        if (code === null) return;
+        resolve({ code, verifier });
       } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)));
+        reject(asError(error));
       }
       channel.close();
     });
@@ -107,11 +129,11 @@ export function askGoogle(): Asking {
  * that asked, wipes it from the address and closes the window.
  */
 export function relayGoogle(): void {
-  const { hash, pathname } = location;
+  const { hash, pathname, search } = location;
   history.replaceState(null, '', pathname);
   const channel = new BroadcastChannel(CHANNEL);
   // eslint-disable-next-line unicorn/require-post-message-target-origin -- false positive: a BroadcastChannel, not window.postMessage
-  channel.postMessage(hash);
+  channel.postMessage(search === '' ? hash : search);
   channel.close();
   window.close();
 }

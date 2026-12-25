@@ -1,4 +1,4 @@
 export {
-  rootMetadata as metadata,
   UncountedRootLayout as default,
+  rootMetadata as metadata,
 } from '@/kernel/app/ui';

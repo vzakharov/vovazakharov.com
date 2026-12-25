@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { mock } from 'node:test';
 
 import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
@@ -88,8 +89,10 @@ export function fakeGoogle(): void {
     'fetch',
     (input: RequestInfo | URL, init?: RequestInit) => {
       const url = new URL(input instanceof Request ? input.url : input);
-      if (url.pathname === '/token')
-        return tokens(new URLSearchParams(String(init?.body)));
+      if (url.pathname === '/token') {
+        assert.ok(init?.body instanceof URLSearchParams);
+        return tokens(init.body);
+      }
       const bearer = new Headers(init?.headers).get('Authorization') ?? '';
       return url.hostname === 'oauth2.googleapis.com'
         ? tokenInfo(url.searchParams.get('access_token') ?? '')

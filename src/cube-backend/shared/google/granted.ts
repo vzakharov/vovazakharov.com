@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_GRANT,
@@ -11,7 +13,7 @@ import { UnverifiedError } from './verified';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 /** Why Google gives no tokens: one word of its own, safe to log. */
-const DENIED = z.object({ error: z.string().regex(/^[a-z_]+$/) });
+const DENIED = z.object({ error: z.string().regex(/^[_a-z]+$/) });
 
 /** Google's word for a code or a refresh token it no longer honours. */
 const WITHDRAWN = 'invalid_grant';
@@ -36,7 +38,7 @@ export async function granted(
         ? { grant_type: 'refresh_token', refresh_token: asked.refresh }
         : {
             grant_type: 'authorization_code',
-            code: asked.code,
+            ...pick(asked, 'code'),
             code_verifier: asked.verifier,
             redirect_uri: redirectUri,
           }),
