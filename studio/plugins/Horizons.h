@@ -11,14 +11,24 @@ enum { Notes = 32, Modes = 48, Ring = 32768, Travel = 512 };
 typedef struct {
   float re, im, cosine, sine;
 } Mode;
+enum { Mask = 4095 };
 typedef struct {
+  float line[VOICE == Drive || VOICE == Lead ? Mask + 1 : 1], delay, node, allpass, loss, gain, last, older,
+      memory;
+  int head;
+} Rail;
+typedef struct {
+  // An individual note uses either waveguides or a bank of modes.
+  union {
+    Rail rail[2];
+    Mode m[Modes];
+  };
   int key, active, channel, id, releasing, count;
   double age, pitch, phase;
   float amp, attack, decay, release, gate, left, right, velocity, sweep;
   float z1, z2, z3, z4;
-  int wait, head;
+  int wait, initialWait, head;
   float wire[4], string[Travel], slack, recovery, rate, depth, contact;
-  Mode m[Modes];
 } Voice;
 typedef struct {
   float low, band, a, b, c;
@@ -30,8 +40,8 @@ typedef struct {
   float dry[Ring], line[4][Ring], feedback[4];
   int lengths[4], counter;
   uint32_t noise;
-  float ampState[2][12], dispersion[6];
-  Pole cabinet[2][18];
+  float ampState[2][6];
+  Pole cabinet[2][15];
   Voice notes[Notes];
 } Synth;
 static inline float square(float x) { return x * x; }

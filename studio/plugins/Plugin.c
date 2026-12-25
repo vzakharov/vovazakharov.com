@@ -114,11 +114,12 @@ static Result info(void *p, int i, struct V(ParameterInfo) * o) {
   if (i < 0 || i >= NPARAM)
     return S(kInvalidArgument);
   const char *names[] = {"Output", "Tone",
-                         VOICE == Space ? "Decay"
-                         : FX           ? "Gain"
-                         : VOICE == Kit ? "Shell size"
-                         : VOICE == Air ? "Attack speed"
-                                        : "Touch",
+                         VOICE == Glass   ? "Compression"
+                         : VOICE == Space ? "Decay"
+                         : FX             ? "Gain"
+                         : VOICE == Kit   ? "Shell size"
+                         : VOICE == Air   ? "Attack speed"
+                                          : "Touch",
                          FX ? "Room" : "Sustain"};
   memset(o, 0, sizeof(*o));
   o->id = i;

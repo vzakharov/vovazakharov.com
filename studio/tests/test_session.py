@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 import mido
 import numpy as np
 
+from performance import double_take
 from prints import check, confirmed, stem_project
 from session import Session
 
@@ -29,19 +30,19 @@ class TestSession(unittest.TestCase):
         song = self.session
         song.export(self.out)
         project = (self.out / "Horizons.RPP").read_text()
-        self.assertEqual(project.count("<SOURCE MIDI"), 10)
+        self.assertEqual(project.count("<SOURCE MIDI"), 11)
         self.assertNotIn("<SOURCE WAVE", project)
         self.assertNotIn("<SOURCE FLAC", project)
         self.assertNotIn(str(self.out), project)
-        self.assertEqual(project.count("MUTESOLO 1 0 0"), 5)
-        self.assertEqual(project.count('  /  Live DI"'), 5)
-        self.assertEqual(project.count('<VST "VST3i:'), 10)
-        self.assertEqual(project.count('<VST "VST3:'), 10)
-        self.assertEqual(len(list((self.out / "FX chains").glob("*.RfxChain"))), 10)
+        self.assertEqual(project.count("MUTESOLO 1 0 0"), 6)
+        self.assertEqual(project.count('  /  Live DI"'), 6)
+        self.assertEqual(project.count('<VST "VST3i:'), 11)
+        self.assertEqual(project.count('<VST "VST3:'), 11)
+        self.assertEqual(len(list((self.out / "FX chains").glob("*.RfxChain"))), 11)
         mid = mido.MidiFile(self.out / "Horizons.mid")
         self.assertAlmostEqual(mid.length, 168, delta=0.00014)
         tracks = project.split("<SOURCE MIDI")[1:]
-        self.assertEqual(len(mid.tracks), 11)
+        self.assertEqual(len(mid.tracks), 12)
         for text, track in zip(tracks, mid.tracks[1:], strict=True):
             group = track.name
             events = [m for m in track if not m.is_meta]
@@ -55,7 +56,7 @@ class TestSession(unittest.TestCase):
 
     def test_alternates_and_default(self):
         original = self.session.parts
-        self.assertEqual(sum(map(len, original.values())), 1384)
+        self.assertEqual(sum(map(len, original.values())), 1927)
         for index in (42, 90, 138, 186):
             self.assertEqual([x[2] for x in original["Arpeggio"][index : index + 2]], [72, 71])
 
@@ -67,13 +68,46 @@ class TestSession(unittest.TestCase):
             take = Session(SONG, file.stem)
             take.midi(self.out)
             changed = [k for k in original if original[k] != take.parts[k]]
-            self.assertEqual(len(changed), 1)
-            if changed == ["Rhythm"]:
-                self.assertEqual(
-                    [x for x in take.parts["Rhythm"] if not 93.96 < x[0] < 95.91],
-                    [x for x in original["Rhythm"] if not 93.96 < x[0] < 95.91],
-                )
+            if "Rhythm" in changed:
+                self.assertEqual(changed, ["Rhythm", "Rhythm II"])
+                for key in changed:
+                    self.assertEqual(
+                        [x for x in take.parts[key] if not 93.96 < x[0] < 95.91],
+                        [x for x in original[key] if not 93.96 < x[0] < 95.91],
+                    )
+            else:
+                self.assertEqual(changed, ["Arpeggio"])
         self.assertEqual(roots(Session(SONG, "Repeated A").parts["Rhythm"]), [45] * 4 + [47, 48])
+
+    def test_double_is_a_repeatable_performance_of_the_same_chords(self):
+        song = self.session
+        original = song.parts["Rhythm"]
+        second = song.parts["Rhythm II"]
+        self.assertEqual(second, Session(SONG).parts["Rhythm II"])
+        self.assertNotEqual(second, original)
+        self.assertEqual(len(second), 507)
+        delays = {}
+        for (start, _, key, vel), (a, b, note, v) in zip(original, second, strict=True):
+            self.assertEqual(note, key)
+            self.assertLess(a, b)
+            self.assertLessEqual(abs(vel - v), 7)
+            self.assertLess(abs(start - a), 0.014)
+            self.assertEqual(delays.setdefault(start, a), a)
+        self.assertGreater(len(set(delays.values())), 100)
+        self.assertLess(song.tracks["Rhythm"]["pan"], 0)
+        self.assertGreater(song.tracks["Rhythm II"]["pan"], 0)
+        self.assertEqual(
+            sum(len(p) for k, p in song.parts.items() if "double_of" not in song.tracks[k]), 1420
+        )
+
+    def test_double_respects_short_retriggers_and_track_boundaries(self):
+        source = [[0, 0.004, 40, 1], [0.004, 0.012, 40, 127], [0.005, 0.014, 45, 2]]
+        for seed in range(25):
+            notes = double_take(source, seed, 0, 0.014)
+            self.assertTrue(all(0 <= a < b <= 0.014 and 1 <= v <= 127 for a, b, n, v in notes))
+            self.assertLessEqual(notes[0][1], notes[1][0])
+        with self.assertRaisesRegex(ValueError, "seed"):
+            double_take(source, None, 0, 0.014)
 
     def test_dry_and_printed_paths(self):
         song = self.session
@@ -85,7 +119,7 @@ class TestSession(unittest.TestCase):
         for dry in (False, True):
             stem_project(song, self.out, dry)
             text = (self.out / "Horizons.RPP").read_text()
-            self.assertEqual(text.count("<SOURCE FLAC"), 10)
+            self.assertEqual(text.count("<SOURCE FLAC"), 11)
             self.assertNotIn("HzBridge.vst3", text)
             self.assertEqual("HzIron.vst3" in text, dry)
             self.assertIn("MASTER_VOLUME 0.54 " if dry else "MASTER_VOLUME 1 ", text)
@@ -147,7 +181,7 @@ class TestSession(unittest.TestCase):
             for n in score.findall(".//note")
             if n.find("rest") is None and n.find('tie[@type="stop"]') is None
         ]
-        self.assertEqual(len(notes), 1384)
+        self.assertEqual(len(notes), 1420)
         for bar, strings in [(9, 3), (11, 4), (13, 3)]:
             part = score.find('part[@id="P2"]')
             start = part.find(f'measure[@number="{bar}"]')
