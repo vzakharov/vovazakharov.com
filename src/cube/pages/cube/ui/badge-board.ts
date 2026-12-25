@@ -38,8 +38,8 @@ function drawPhoto(block: ReturnType<typeof letteredBoard>['block']) {
 
 /**
  * A badge's card as a canvas to upload: a strip of colour, and under it the
- * wearer's photo and `says` in the script of floor `n`, broken after its hyphen, as a card so small has
- * no room for letters that can be read otherwise.
+ * wearer's photo and `says` in the script of floor `n`, broken after its
+ * hyphen to keep the letters large enough to read.
  */
 function drawBadge(says: string, n: number): OffscreenCanvas {
   const { canvas, fill, block, write } = letteredBoard(
@@ -62,8 +62,8 @@ function drawBadge(says: string, n: number): OffscreenCanvas {
 }
 
 /**
- * The faces of `badges`, one texture for each name on each floor, which a
- * portal can show two of, their facets packed by `paper`.
+ * The faces of `badges`, their facets packed by `paper`: one texture for each
+ * name on each floor, since a portal can show two floors at once.
  */
 export const badgeBoards = (
   badges: readonly Badge[],

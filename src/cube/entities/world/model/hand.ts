@@ -209,8 +209,8 @@ export function padOf(pose: HandPose, index: 0 | 1 | 2 | 3 | 4): Vec3 {
 
 /**
  * One hand's quads, its wrist at `wrist`, at `scale` of a whole body's, held
- * as `pose` has it, out of the `sleeve` its pose gives it. `axes` that are
- * left-handed make a left hand.
+ * as `pose` has it, out of `sleeve`, the pose's own where not given. `axes`
+ * that are left-handed make a left hand.
  */
 export function hand(
   wrist: Vec3,

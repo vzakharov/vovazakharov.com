@@ -19,7 +19,7 @@ const COARSE: Fineness = {
  */
 const OUT = 7;
 
-/** The room a hand on no arm is in, for want of another. */
+/** Stands in for a room until `armsHand` gives the hand its arm's. */
 const NOWHERE: Room = { n: 1, x: 0n, y: 0n };
 
 /** `side`'s hand held loose at the origin, reaching along x, its palm facing up. */
@@ -55,6 +55,7 @@ export function armsHand(
   const [bx, by, bz] = up;
   const [cx, cy, cz] = cross(along, up);
   const [x, y, z] = at;
+  // `inAxes` written out: it makes five lists a point, on every frame.
   const turned = ([a, b, c]: Vec3): Vec3 => [
     ax * a + bx * b + cx * c,
     ay * a + by * b + cy * c,

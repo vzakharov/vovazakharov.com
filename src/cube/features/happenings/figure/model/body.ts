@@ -75,9 +75,9 @@ const STOPS = 0.05;
 export const ARM_DOWN = { armSwing: 0, splayed: 0.06 } as const satisfies Arm;
 
 /**
- * What a figure's clothes and its head are made of, and how long its arms are
- * before the hands it has for itself, in body heights; where not given they
- * end in stumps.
+ * What a figure's clothes and its head are made of, and how long its arms are,
+ * in body heights, where hands are to be added to them; by default they are
+ * whole and end in stumps.
  */
 export type Dress = { clothes: Made; flesh: Made; sleeves?: number };
 
