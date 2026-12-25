@@ -122,6 +122,35 @@ cube's machines**: `/arcade` stops being a wall to judge the generator by and
 becomes a game to open and play, holding nothing of the cube. The bench becomes
 that page, and the artifact is built from the same parts.
 
+> the english works perfectly, I don't think we need my "non-existing language"
+> idea, apart from mangling the script on lower levels (provided there are
+> arcades there at all, we're _not_ talking about the arcades floor itself)
+
+**The made-up languages go** (`shared/tongue`, its script and its sheets, and
+the `tongue` of a picture). Every machine speaks English. What stays is the
+script, and it is the building's own: the cube already writes its signs so
+(`cube/shared/lettering/script.ts` — Latin to floor 8, each letter an invented
+glyph of that floor's with a chance that rises to certainty at floor 40, strokes
+coming loose from 53), so a machine on a lower floor has its glass lettered in
+its floor's script, and `/arcade` and the Arcade floor in plain Latin.
+
+> also, unwinnable games are part of the story. ideally of course we want a
+> healthy ratio of them to be playable, but "finding a game that's actually
+> playable" would be a dopamine kick in itself, I imagine.
+
+**The critic no longer turns a game down; it sees to the ratio.** A machine's
+dice say first whether it is to be one that holds, and only then does the search
+throw until the critic agrees; the rest hold whatever their first throw was.
+About two in three hold on the Arcade floor and early in the row, fewer the
+deeper. The machine does not say which it is. As rolled, 45 of 86 held in the
+first trial, so the ratio is also cheap: most machines need no search. What the
+expert never beat and a player does is worth a mark of its own.
+
+> which one is the arcades floor btw, how many arcades will we have across it?
+
+Floor 10: 512 rooms a side, 262,144 rooms, and about one dead cabinet a room
+today (sampled over 576 rooms). Aimed at: four a room, about a million.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
