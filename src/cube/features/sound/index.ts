@@ -40,5 +40,4 @@ export {
   impulse,
   type Outlet,
   ROOM_LEVELS,
-  type Speaker,
 } from './scape';

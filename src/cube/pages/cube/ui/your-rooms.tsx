@@ -6,6 +6,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
+import { Cubles } from '@/cube/entities/cubles';
 import {
   calledAs,
   type Holdings,
@@ -18,18 +19,17 @@ import {
   suitesOf,
 } from '@/cube/entities/world';
 import { RoomMap } from '@/cube/features/atlas';
+import { useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import { backIn } from '../lib/rising';
 import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
-import { Cubles } from './cubles-mark';
 import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
-import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
 type WithOffer = { offer: (typeof COPY)['offer'] };

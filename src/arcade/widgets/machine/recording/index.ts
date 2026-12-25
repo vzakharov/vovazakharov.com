@@ -1,1 +1,1 @@
-export { type Offer, type Recording, recordingOf } from './model/recording';
+export { type Turn, turnOf } from './model/turn';

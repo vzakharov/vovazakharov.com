@@ -1,8 +1,9 @@
 import { fillSlots } from '@/kernel/shared/i18n';
 
+import { formatCubles } from '@/cube/entities/cubles/index.node-safe';
+import type { WithGift } from '@/cube/features/link';
+
 import type COPY from '../config/messages/en.json';
-import { formatCubles } from '../lib/figures';
-import type { WithGift } from '../lib/told';
 import classes from './cube.module.scss';
 
 type ToldLineProps = WithGift & {

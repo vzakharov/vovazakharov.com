@@ -12,6 +12,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet } from '@/cube/features/happenings';
+import type { WorldLink } from '@/cube/features/link';
 import {
   type Aim,
   type Answered,
@@ -34,7 +35,6 @@ import type {
   Tagged,
 } from '../lib/matches-prompt';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
-import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
 /** Seconds a refusal stays told. */

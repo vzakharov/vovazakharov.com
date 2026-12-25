@@ -18,10 +18,10 @@ import {
   type Seated,
   type Seating,
 } from '@/cube/shared/backend-protocol';
-import type { Identity } from '@/cube/features/account';
+import type { Identity } from '@/cube/entities/player';
 
 import { lastSeq, signedOut, telling, type Told, toldFrom } from '../lib/told';
-import type { WorldLink } from '../lib/world-link';
+import type { WorldLink } from './world-link';
 import { worldSocket } from './world-socket';
 
 /** What the server says over the socket. */

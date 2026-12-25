@@ -5,15 +5,15 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import { useKeyPress } from '@/cube/shared/lib/key-press';
+import { Cubles } from '@/cube/entities/cubles';
+import type { Owing } from '@/cube/features/link';
+import { world } from '@/cube/widgets/session';
 
 import { backWhere } from '../lib/rising';
 import type { Start } from '../lib/start';
-import type { Owing } from '../lib/told';
-import { Cubles } from './cubles-mark';
 import { keyed } from './keyed';
 import type { TagProps } from './matches-line';
 import classes from './tag.module.scss';
-import { world } from './use-world';
 
 /** The key that goes back, by position. */
 const BACK = 'KeyB';

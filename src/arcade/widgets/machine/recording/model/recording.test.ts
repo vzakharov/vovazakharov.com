@@ -4,9 +4,9 @@ import { setImmediate } from 'node:timers/promises';
 
 import { blankGlass } from '@/arcade/shared/glass';
 import { PAD } from '@/arcade/entities/game';
-import type { Picture } from '@/arcade/features/picture';
 
 import { type Offer, recordingOf } from './recording';
+import { pictureSeen } from './recording.test-kit';
 
 const glass = blankGlass();
 const FRAME = 1 / 60;
@@ -27,16 +27,7 @@ function asked({
   isRefused = false,
 } = {}) {
   let puts = 0;
-  let scene: Parameters<Picture['paint']>[0] | null = null;
-  const picture: Picture = {
-    paint: (shown) => {
-      scene = shown;
-    },
-    marquee: () => {
-      throw new Error('Nobody asked for its name');
-    },
-    cardPages: 1,
-  };
+  const { picture, scene } = pictureSeen();
   const record: Offer['record'] = async () => {
     puts += 1;
     await setImmediate();
@@ -74,11 +65,15 @@ function asked({
       hold(0, 0.6);
     },
     /** The table the glass shows; null where it shows none. */
-    table: () => (scene?.show === 'scores' ? scene : null),
+    table: () => {
+      const shown = scene();
+      return shown?.show === 'scores' ? shown : null;
+    },
     /** The answers on the glass, and what it says under the score. */
     shown: () => {
-      assert.ok(scene?.show === 'asks');
-      const { choices, says } = scene;
+      const asking = scene();
+      assert.ok(asking?.show === 'asks');
+      const { choices, says } = asking;
       return { choices: choices.join(' '), says: says.at(-1) };
     },
   };

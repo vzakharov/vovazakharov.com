@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { base64url, type Entry } from '@/cube/shared/backend-protocol';
 
-import { settled, stoodUp } from './world.test-kit';
+import { settled, stoodUp } from './fake-world';
 
 const idOf = (byte: number): string => base64url(new Uint8Array(32).fill(byte));
 const ME = { id: idOf(1), session: 'mine' };

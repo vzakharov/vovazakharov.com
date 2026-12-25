@@ -7,11 +7,16 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Lots, SignKind } from '@/cube/entities/world';
 import { Atlas } from '@/cube/features/atlas';
+import {
+  AccountDialog,
+  type AccountWorded,
+} from '@/cube/widgets/account-window';
+import { useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { AccountDialog, type AccountWorded } from './account-dialog';
+import { backToMenu } from '../lib/start';
 import { ArcadeTouch } from './arcade-touch';
 import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
@@ -36,7 +41,6 @@ import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
-import { useTold, world } from './use-world';
 import { Veil } from './veil';
 import { walk } from './walk';
 import type { Walk, Way } from './walk-contract';
@@ -133,14 +137,11 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = useCallback(() => {
-    hold(true);
-    setAccountOpen(true);
-  }, [hold]);
-  const held = useAccount(openAccount);
+  const account = useAccount(hold);
+  const { held, open: openAccount, close: closeAccount } = account;
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift } = useTold();
+  const told = useTold();
+  const { altered, purse, gift } = told;
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
   const lots = useCallback(() => lotsRef.current, []);
@@ -159,11 +160,6 @@ export function CubeCanvas({
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
-
-  const closeAccount = () => {
-    offeringRef.current = false;
-    setAccountOpen(false);
-  };
 
   const onMenuRef = useRef(onMenu);
   useEffect(() => {
@@ -386,9 +382,11 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-        opened={accountOpen}
+        {...pick(account, 'opened')}
         account={held}
+        owned={told}
         copy={accountCopy}
+        onLoggedOut={backToMenu}
         {...pick(offerCopy, 'cubles')}
         onClose={closeAccount}
       />

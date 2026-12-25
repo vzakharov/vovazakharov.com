@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { type Entry, NEWS, overlaid } from '@/cube/shared/backend-protocol';
-import type { Identity } from '@/cube/features/account';
+import type { Identity } from '@/cube/entities/player';
 
 import { openWorld } from './world';
 

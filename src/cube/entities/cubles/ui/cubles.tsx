@@ -1,11 +1,10 @@
 import type { Labeled, Openable } from '@/kernel/shared/typings';
 
-import { bounds } from '@/cube/shared/lettering';
+import { BOARD_NIB, bounds } from '@/cube/shared/lettering';
 
 import { CUBLES_MARK } from '../lib/cubles-mark';
-import { formatCubles } from '../lib/figures';
-import { BOARD_NIB } from './board-canvas';
-import classes from './cube.module.scss';
+import { formatCubles } from '../lib/format-cubles';
+import classes from './cubles.module.scss';
 
 const [left, bottom, right, top] = bounds(CUBLES_MARK.lines);
 const pad = BOARD_NIB / 2;
@@ -31,7 +30,7 @@ type CublesProps = Labeled & { sum: number };
 export function CublesMark({ label }: Labeled) {
   return (
     <>
-      <svg className={classes['cublesMark']} {...{ viewBox }} aria-hidden>
+      <svg className={classes['mark']} {...{ viewBox }} aria-hidden>
         {strokes.map((points) => (
           <polyline
             key={points}

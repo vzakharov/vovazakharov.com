@@ -20,5 +20,7 @@ export type Play = Running &
     isFeat: () => boolean;
   };
 
+export type WithPlay = { play: Play };
+
 /** What a play is heard through; null for one in silence. */
 export type Heard = { context: AudioContext; out: AudioNode } | null;

@@ -1,6 +1,6 @@
 'use client';
 
-import './mantine-sheets';
+import '@/cube/shared/dialog-sheets';
 
 import {
   Button,
@@ -16,42 +16,38 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  Cubles,
+  type CublesDialog,
+  type WithCubles,
+} from '@/cube/entities/cubles';
+import { type Identity, shownId } from '@/cube/entities/player';
+import {
   beginErase,
   cancel,
   confirmErase,
   type Held,
-  type Identity,
   logOut,
   signIn,
   type SignInStep,
   startOver,
 } from '@/cube/features/account';
+import type { Owned } from '@/cube/features/link';
 
-import type COPY from '../config/messages/en.json';
-import { formatDay } from '../lib/figures';
-import { shownId } from '../lib/public-id';
-import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
+import type { AccountCopy } from '../config/account-copy';
+import { formatDay } from '../lib/format-day';
 import { GoogleButton } from './google-button';
-import { useTold } from './use-world';
 
-/** The account's words, as the badge, the dialog and the start menu say them. */
-export type AccountWorded = { account: (typeof COPY)['account'] };
+type WithAccountCopy = { copy: AccountCopy };
 
-type WithAccountCopy = { copy: (typeof COPY)['account'] };
-
-/** Who is playing, as the account feature tells it. */
-type WithAccount = { account: Held };
+/** Who is playing, as the account feature tells it, and what they own. */
+type WithAccount = {
+  account: Held;
+  owned: Owned;
+  /** Hears that they have signed out. */
+  onLoggedOut: () => void;
+};
 
 type AccountDialogProps = CublesDialog & WithAccountCopy & WithAccount;
-
-/**
- * Signs out and loads the page afresh at its start menu, whatever address
- * started the walk: the walk is left with the player who took it.
- */
-const logOutToMenu = (): void => {
-  logOut();
-  location.assign(location.pathname);
-};
 
 /**
  * A signed-in account: what it holds, once the world has said, the name its
@@ -62,8 +58,9 @@ function SignedIn({
   copy,
   cubles,
   identity: { id },
+  owned: { purse, giftsFrom },
+  onLoggedOut,
 }: WithAccountCopy & WithAccount & WithCubles & { identity: Identity }) {
-  const { purse, giftsFrom } = useTold();
   return (
     <Stack gap="sm">
       {purse !== null && (
@@ -85,7 +82,13 @@ function SignedIn({
         </Text>
       )}
       <Group justify="space-between">
-        <Button variant="subtle" onClick={logOutToMenu}>
+        <Button
+          variant="subtle"
+          onClick={() => {
+            logOut();
+            onLoggedOut();
+          }}
+        >
           {copy.logOut}
         </Button>
         <Button variant="subtle" color="red" onClick={beginErase}>
@@ -165,12 +168,15 @@ function Stepped({
   }
 }
 
+/** The account window: signing in, what a signed-in account holds, and the ways out of it. */
 export function AccountDialog({
   opened,
   account: held,
   copy,
   cubles,
+  owned,
   onClose,
+  onLoggedOut,
 }: AccountDialogProps) {
   const { identity, step } = held;
   const idle =
@@ -180,7 +186,10 @@ export function AccountDialog({
         <GoogleButton label={copy.google} onClick={signIn} />
       </>
     ) : (
-      <SignedIn account={held} {...{ copy, cubles, identity }} />
+      <SignedIn
+        account={held}
+        {...{ copy, cubles, identity, owned, onLoggedOut }}
+      />
     );
   return (
     <MantineProvider forceColorScheme="dark">

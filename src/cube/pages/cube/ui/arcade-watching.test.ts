@@ -4,7 +4,12 @@ import { afterEach, describe, it, mock } from 'node:test';
 import { blankGlass } from '@/arcade/shared/glass';
 import { type Held, holdingOf } from '@/arcade/widgets/machine';
 
-import { clockHeld, MACHINE, worldOfSeats } from './arcade-seats.test-kit';
+import {
+  clockHeld,
+  SAT_AT,
+  worldOfSeats,
+} from '@/cube/widgets/arcade-link/index.test-only';
+
 import { watchingOf } from './arcade-watching';
 
 const TEXT = 'gather by touch against hunters as walk in open #3';
@@ -28,17 +33,17 @@ function watcher(holds: () => Held | null = held) {
     look: (frames: number): void => {
       for (let nth = 0; nth < frames; nth += 1) {
         pass(1000 / 30);
-        watching.frame([{ id: MACHINE }]);
+        watching.frame([{ id: SAT_AT }]);
       }
     },
-    sees: (): boolean => watching.paint(MACHINE, glass),
+    sees: (): boolean => watching.paint(SAT_AT, glass),
   };
 }
 
 const coin = (text: string) =>
-  ({ seat: 'coin', machine: MACHINE, seed: 5, text }) as const;
+  ({ seat: 'coin', machine: SAT_AT, seed: 5, text }) as const;
 const press = (until: number, ...presses: number[]) =>
-  ({ seat: 'press', machine: MACHINE, presses, until }) as const;
+  ({ seat: 'press', machine: SAT_AT, presses, until }) as const;
 
 describe('watchingOf', () => {
   afterEach(() => {
@@ -47,12 +52,12 @@ describe('watchingOf', () => {
 
   it('has a machine taken from when its player sits down to when they leave', () => {
     const { watching, tell, sees } = watcher();
-    assert.ok(!watching.isTaken(MACHINE));
-    tell({ seat: 'taken', machine: MACHINE });
-    assert.ok(watching.isTaken(MACHINE));
+    assert.ok(!watching.isTaken(SAT_AT));
+    tell({ seat: 'taken', machine: SAT_AT });
+    assert.ok(watching.isTaken(SAT_AT));
     assert.ok(!sees());
-    tell({ seat: 'free', machine: MACHINE });
-    assert.ok(!watching.isTaken(MACHINE));
+    tell({ seat: 'free', machine: SAT_AT });
+    assert.ok(!watching.isTaken(SAT_AT));
   });
 
   it('runs a play no further than it has been told of', () => {
@@ -62,10 +67,10 @@ describe('watchingOf', () => {
     assert.ok(sees());
     tell(press(60, 16));
     look(200);
-    assert.equal(watching.playAt(MACHINE)?.ticks(), 60);
+    assert.equal(watching.playAt(SAT_AT)?.ticks(), 60);
     tell(press(66));
     look(200);
-    assert.equal(watching.playAt(MACHINE)?.ticks(), 66);
+    assert.equal(watching.playAt(SAT_AT)?.ticks(), 66);
   });
 
   it('has a play that was told of before its game was found', () => {
@@ -78,7 +83,7 @@ describe('watchingOf', () => {
     found = held();
     look(200);
     assert.ok(sees());
-    assert.equal(watching.playAt(MACHINE)?.ticks(), 30);
+    assert.equal(watching.playAt(SAT_AT)?.ticks(), 30);
   });
 
   it('shows nothing of a play of another game than the machine has here', () => {
@@ -87,7 +92,7 @@ describe('watchingOf', () => {
     tell(press(30));
     look(5);
     assert.ok(!sees());
-    assert.ok(watching.isTaken(MACHINE));
+    assert.ok(watching.isTaken(SAT_AT));
   });
 
   it('forgets it all with the connection it was told over', () => {
@@ -95,7 +100,7 @@ describe('watchingOf', () => {
     tell(coin(TEXT));
     look(1);
     comeBack();
-    assert.ok(!watching.isTaken(MACHINE));
+    assert.ok(!watching.isTaken(SAT_AT));
     look(1);
     assert.ok(!sees());
   });

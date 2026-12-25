@@ -19,8 +19,8 @@ export type Offer = {
   record: (() => Promise<Outcome>) | null;
 };
 
-/** A score being put on a machine, or not, by its own stick and button. */
-export type Recording = Handled & CanEnd;
+/** What goes on on a machine's glass, under its stick and button, until it is over. */
+export type Passing = Handled & CanEnd;
 
 /** Seconds a question hears nothing: whoever is still hammering the button has not read it. */
 const DEAF = 0.5;
@@ -39,12 +39,12 @@ const UNHEARD = 'NO ANSWER: TRY AGAIN';
 /** What the button answers, the harmless one lit first. */
 const ANSWERS = ['NO', 'YES'];
 
-/** Asks by `offer` whether `score` is to stay on the machine of `picture`. */
+/** Asks by `offer` whether `score` is to stay on the machine of `picture`, and puts it there or not by the machine's own stick and button. */
 export function recordingOf(
   picture: Picture,
   score: number,
   { asks, record }: Offer,
-): Recording {
+): Passing {
   let stage: Stage | 'over' = record === null ? 'tells' : 'asks';
   let told: Outcome = asks;
   /** Whether nobody answered, and what the glass says is to try again. */

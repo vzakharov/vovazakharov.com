@@ -4,8 +4,7 @@ import type { Glass } from '@/arcade/shared/glass';
 import { type Fed, fedTo, type Held } from '@/arcade/widgets/machine';
 
 import type { Coin, Pressed, Seated } from '@/cube/shared/backend-protocol';
-
-import type { Seats } from './world';
+import type { Seats } from '@/cube/features/link';
 
 /** What other players do at the machines in sight, and their plays run here. */
 export type Watching<At extends WithId> = CanDispose & {

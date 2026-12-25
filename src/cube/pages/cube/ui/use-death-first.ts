@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import { useHeld, useTold, world } from '@/cube/widgets/session';
+
 import { isScripted } from '../lib/start';
-import { useHeld } from './use-account';
-import { useTold, world } from './use-world';
 
 /** How long the world is given to say whether a death waits, in milliseconds. */
 const WITHIN = 4000;

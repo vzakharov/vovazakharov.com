@@ -3,15 +3,10 @@ import { afterEach, describe, it, mock } from 'node:test';
 
 import { MOST_AT_ONCE } from '@/cube/shared/backend-protocol';
 
-import {
-  clockHeld,
-  MACHINE,
-  playSaid,
-  worldOfSeats,
-} from './arcade-seats.test-kit';
-import { wireTo } from './arcade-wire';
+import { clockHeld, playSaid, SAT_AT, worldOfSeats } from './fake-seats';
+import { wireTo } from './wire';
 
-const TAKE = { seat: 'take', machine: MACHINE };
+const TAKE = { seat: 'take', machine: SAT_AT };
 const COIN = { seat: 'coin', seed: 7, text: 'hunt by shoot #7' };
 
 /** Somebody who has just sat down, and the world they play in. */
@@ -20,7 +15,7 @@ function sat() {
   const world = worldOfSeats();
   const wire = wireTo(world.seats);
   const refused = mock.fn();
-  wire.take(MACHINE, refused);
+  wire.take(SAT_AT, refused);
   return { ...world, wire, pass, refused, ...playSaid() };
 }
 
@@ -77,7 +72,7 @@ describe('wireTo', () => {
   it('sends off who finds somebody else there, and nobody who has long played', () => {
     const early = sat();
     early.wire.tell(null);
-    early.tell({ seat: 'refused', machine: MACHINE });
+    early.tell({ seat: 'refused', machine: SAT_AT });
     assert.equal(early.refused.mock.callCount(), 1);
     mock.restoreAll();
 
@@ -86,14 +81,14 @@ describe('wireTo', () => {
     pass(60_000);
     comeBack();
     wire.tell(play);
-    tell({ seat: 'refused', machine: MACHINE });
+    tell({ seat: 'refused', machine: SAT_AT });
     assert.equal(refused.mock.callCount(), 0);
     said();
     pass(1000);
     wire.tell(play);
     assert.deepEqual(said(), []);
     // The seat was held by the connection this page had lost.
-    tell({ seat: 'free', machine: MACHINE });
+    tell({ seat: 'free', machine: SAT_AT });
     wire.tell(play);
     assert.deepEqual(said().slice(0, 2), [TAKE, COIN]);
   });

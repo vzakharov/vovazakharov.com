@@ -16,6 +16,7 @@ import {
   type Spotted,
 } from '@/cube/entities/world';
 import type { NearPortals } from '@/cube/features/happenings';
+import type { World } from '@/cube/features/link';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
@@ -40,7 +41,6 @@ import {
   watchedFrom,
 } from '../lib/watching';
 import { bodiesDrawn, type InView } from './bodies-drawn';
-import type { World } from './world';
 
 const EMPTY: Rooms = new Map();
 

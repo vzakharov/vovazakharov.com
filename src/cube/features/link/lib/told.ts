@@ -35,14 +35,18 @@ export type Owing = Owed & { falls: number };
 /** What the player is to pay for where they have turned up, while they may still go back; else null. */
 type WithOwed = { owed: Owing | null };
 
-/** When the next gift may come, for a player who has had a month's; else null. */
-type WithGiftsFrom = { giftsFrom: number | null };
+/** What the player owns, as the world has told it. */
+export type Owned = {
+  purse: Purse | null;
+  /** When the next gift may come, for a player who has had a month's; else null. */
+  giftsFrom: number | null;
+};
 
 /** All a page has been told of the world. */
 export type Told = WithGift &
   WithTax &
   WithOwed &
-  WithGiftsFrom &
+  Owned &
   WithDeath & {
     ledger: Ledger;
     /** `ledger` as the world shows it. */
@@ -51,7 +55,6 @@ export type Told = WithGift &
     player: string | null;
     /** The presence id of this page's body, as a being's `prey` names it. */
     body: string | null;
-    purse: Purse | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
     /** Where the player left with something hunting them, for a walk to start from; else null. */

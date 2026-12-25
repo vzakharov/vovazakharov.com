@@ -1,9 +1,7 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import type { Denial } from '@/cube/shared/backend-protocol';
-import { type Lots, UNALTERED } from '@/cube/entities/world';
+import { UNALTERED } from '@/cube/entities/world';
 
-import type { WorldLink } from './world-link';
+import type { WorldLink } from '../model/world-link';
 
 /** Ends the listening to a world that never changes. */
 const silent = (): void => {
@@ -20,10 +18,4 @@ export const NOBODY_SIGNED_IN: WorldLink = {
   death: () => null,
   ask: async () => SIGN_IN_FIRST,
   onChange: () => silent,
-};
-
-/** The rooms bought there: none. */
-export const NOBODYS_LOTS: Lots = {
-  ...pick(UNALTERED, 'sold'),
-  viewer: null,
 };

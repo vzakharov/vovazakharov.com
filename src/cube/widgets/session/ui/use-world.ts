@@ -2,9 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { ENTRIES, overlaid } from '@/cube/shared/backend-protocol';
 import { expire, heldNow, renew, subscribe } from '@/cube/features/account';
-
-import { type Told, toldFrom } from '../lib/told';
-import { openWorld } from './world';
+import { openWorld, type Told, toldFrom } from '@/cube/features/link';
 
 /**
  * The ledger as the build had it, which the server's later entries go over. A

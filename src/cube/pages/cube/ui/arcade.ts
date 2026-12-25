@@ -11,6 +11,8 @@ import {
   type Machine,
   type Machines,
   type Play,
+  type Turn,
+  turnOf,
 } from '@/arcade/widgets/machine';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -21,8 +23,10 @@ import {
   type Quad,
   type Room,
 } from '@/cube/entities/world';
+import type { World } from '@/cube/features/link';
 import { handsPlaying } from '@/cube/features/player';
 import type { Ears } from '@/cube/features/sound';
+import { recordsOf, wireTo } from '@/cube/widgets/arcade-link';
 
 import { absorbedNow, absorbedOn, UNABSORBED } from '../lib/absorption';
 import { type Awake, awakeFor, dueAt, soughtFrom } from '../lib/awake';
@@ -31,13 +35,10 @@ import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf, touchedOn, UPRIGHT } from '../lib/panel-controls';
 import type { StandingMachine, WithMachines } from '../lib/standing-machines';
 import { stillAsked } from '../lib/still-asked';
-import { recordsOf } from './arcade-records';
 import { seatFor, type Sitter } from './arcade-seat';
 import { callersOf } from './arcade-sound';
 import { watchingOf } from './arcade-watching';
-import { wireTo } from './arcade-wire';
 import { type Glasses, MARQUEE, type WithGlasses } from './glasses';
-import type { World } from './world';
 
 /** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
 type Sight = AtEpoch &
@@ -58,6 +59,9 @@ const TOLD_WITHIN = 1.6;
 
 /** How much of the eye's way to the glass is gone when the hands start up to the panel. */
 const RISES_FROM = 0.4;
+
+/** Seconds a game over is left on the glass before the machine asks about its score, or is anybody's again. */
+const OVER_LINGERS = 3;
 
 /** Milliseconds a machine still starting up is left before it is looked at again. */
 const STARTING = 120;
@@ -123,13 +127,22 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
   const wire = world && wireTo(world);
   const watching =
     world && watchingOf(world, (at: StandingMachine) => machineAt(at).held());
-  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire, {
-    keep,
-    recording: (at, play) => {
-      const held = machineAt(at).held();
-      return held && (records?.recording(at.id, held, play) ?? null);
-    },
-  });
+  const begin = (at: StandingMachine): Turn | null => {
+    const machine = machineAt(at);
+    const held = machine.held();
+    const play = machine.play(ears?.speaker() ?? null);
+    if (held === null || play === null) return null;
+    return turnOf(
+      { play, ...pick(held, 'picture'), lingers: OVER_LINGERS },
+      {
+        hear: () => {
+          keep(at, play);
+        },
+        offer: () => records?.offer(at.id, play) ?? null,
+      },
+    );
+  };
+  const seat = seatFor(begin, wire);
   const callers =
     ears && callersOf(ears, machineAt, (id) => watching?.playAt(id) ?? null);
   let absorption = UNABSORBED;

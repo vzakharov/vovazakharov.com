@@ -1,13 +1,12 @@
 import { mock } from 'node:test';
 
-import type { Play } from '@/arcade/widgets/machine';
-
 import type { Seated, Seating } from '@/cube/shared/backend-protocol';
+import type { Seats } from '@/cube/features/link';
 
-import type { Seats } from './world';
+import type { Playing } from './playing';
 
 /** The machine every test sits at. */
-export const MACHINE = '10/4.5/0';
+export const SAT_AT = '10/4.5/0';
 
 /** A world that keeps what it is said of machines, and says what a test has it say. */
 export function worldOfSeats() {
@@ -54,13 +53,11 @@ export function clockHeld() {
   };
 }
 
-const nothing = (): void => undefined;
-
 /** A play that has run for as long and been pressed as often as a test says. */
 export function playSaid(seed = 7) {
   const presses: number[] = [];
   let ticks = 0;
-  const play: Play = {
+  const play: Playing = {
     text: 'hunt by shoot #7',
     seed,
     presses,
@@ -69,10 +66,6 @@ export function playSaid(seed = 7) {
       throw new Error('Nobody asks how it stands.');
     },
     isLost: () => false,
-    isOver: () => false,
-    isFeat: () => false,
-    frame: nothing,
-    dispose: nothing,
   };
   return {
     play,

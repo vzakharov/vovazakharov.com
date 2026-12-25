@@ -1,12 +1,7 @@
+import type { WithText } from '@/kernel/shared/typings';
+
 import { isListed, type Row } from '@/arcade/shared/scores';
 import { LANGUAGE_VERSION } from '@/arcade/entities/game';
-import {
-  type Held,
-  type Offer,
-  type Play,
-  type Recording,
-  recordingOf,
-} from '@/arcade/widgets/machine';
 
 import {
   type Denial,
@@ -14,19 +9,11 @@ import {
   type Recorded,
   scoresAt,
 } from '@/cube/shared/backend-protocol';
+import { shownId } from '@/cube/entities/player';
 import { SCORE_PRICE } from '@/cube/entities/world';
+import type { WithTold, WorldLink } from '@/cube/features/link';
 
-import { shownId } from '../lib/public-id';
-import type { WorldLink } from '../lib/world-link';
-import type { WithTold } from './world';
-
-/** The scores players have put on arcade machines. */
-export type Records = {
-  /** The table of machine `id` in the game it is `held` to have. */
-  at: (id: string, held: Held) => readonly Row[];
-  /** What the machine asks whoever has lost `play` at it; null for a score that has no place there. */
-  recording: (id: string, held: Held, play: Play) => Recording | null;
-};
+import type { Playing } from './playing';
 
 const PRICE = `${String(SCORE_PRICE)} CUBLES`;
 
@@ -42,19 +29,30 @@ const DENIED: Partial<Record<Denial, string>> = {
 };
 const UNKEPT = 'THIS ONE CANNOT BE KEPT';
 
-/** Reads the scores off what `world` has told, and has it put others there. */
-export function recordsOf(world: WorldLink & WithTold): Records {
-  const recordedAt = (machine: string, { text }: Held): readonly Recorded[] => {
+/** The scores players have put on arcade machines, read off what `world` has told, and the way to have it put others there. */
+export function recordsOf(world: WorldLink & WithTold) {
+  const recordedAt = (
+    machine: string,
+    { text }: WithText,
+  ): readonly Recorded[] => {
     const thing = scoresAt({ machine, text, version: LANGUAGE_VERSION });
     const entry = world.told().ledger.get(thing);
     return entry?.about === 'scores' ? entry.best : [];
   };
-  const at: Records['at'] = (id, held) =>
-    recordedAt(id, held).map(({ player, score }) => ({
+  /** The table of machine `id` in the game of a sentence. */
+  const at = (id: string, game: WithText): readonly Row[] =>
+    recordedAt(id, game).map(({ player, score }) => ({
       who: shownId(player),
       score,
     }));
-  const offerAt = (id: string, held: Held, { seed }: Play): Offer => {
+  /**
+   * What machine `id` asks whoever has lost `play` at it, and puts its score on
+   * the table by; null for a score that has no place there.
+   */
+  const offer = (id: string, play: Playing) => {
+    const { score } = play.standing();
+    const isKnown = play.isLost() && play.ticks() <= LONGEST_PLAY;
+    if (!isKnown || !isListed(recordedAt(id, play), score)) return null;
     if (!world.isSignedIn()) return { asks: SIGN_IN, record: null };
     // Where the world has yet to say what they have, it says so when it is asked.
     const { balance } = world.purse() ?? { balance: SCORE_PRICE };
@@ -66,19 +64,13 @@ export function recordsOf(world: WorldLink & WithTold): Records {
         // After a lost connection it has yet to be told of the play again.
         if (denied === 'nothing-there') throw new Error('No play is known');
         if (denied !== null) return DENIED[denied] ?? UNKEPT;
-        const own = recordedAt(id, held).findIndex((row) => row.seed === seed);
-        return { scores: at(id, held), own };
+        const own = recordedAt(id, play).findIndex(
+          ({ seed }) => seed === play.seed,
+        );
+        return { scores: at(id, play), own };
       },
     };
   };
 
-  return {
-    at,
-    recording: (id, held, play) => {
-      const { score } = play.standing();
-      const isKnown = play.isLost() && play.ticks() <= LONGEST_PLAY;
-      if (!isKnown || !isListed(recordedAt(id, held), score)) return null;
-      return recordingOf(held.picture, score, offerAt(id, held, play));
-    },
-  };
+  return { at, offer };
 }

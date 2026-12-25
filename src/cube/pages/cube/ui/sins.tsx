@@ -1,7 +1,8 @@
 import { fillSlots } from '@/kernel/shared/i18n';
 
+import { useTold } from '@/cube/widgets/session';
+
 import classes from './sins.module.scss';
-import { useTold } from './use-world';
 
 /** What a component that counts the player's sins says of them, `{sins}` their number. */
 export type WithSins = { sins: string };

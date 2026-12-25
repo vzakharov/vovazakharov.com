@@ -1,15 +1,14 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { Play } from '@/arcade/widgets/machine';
-
 import {
   type AtMachine,
   LONGEST_PLAY,
   MOST_AT_ONCE,
 } from '@/cube/shared/backend-protocol';
+import type { Seats } from '@/cube/features/link';
 
-import type { Seats } from './world';
+import type { Playing } from './playing';
 
 /**
  * What tells the world what this page's player does at a machine. The player
@@ -24,7 +23,7 @@ export type Wire = CanDispose & {
    * every frame, the body's own move told of before it, for the world lets
    * nobody sit in a room they are not in.
    */
-  tell: (play: Play | null) => void;
+  tell: (play: Playing | null) => void;
   /** They get up. */
   letGo: () => void;
 };
@@ -37,7 +36,7 @@ const FRESH = 1500;
 
 /** What the world has been told of a play. */
 type Said = {
-  of: Play;
+  of: Playing;
   /** How many of its presses, up to which of its ticks, and when that was. */
   sent: number;
   upTo: number;
