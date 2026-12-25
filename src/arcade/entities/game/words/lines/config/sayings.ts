@@ -30,6 +30,24 @@ export const SAYS = {
     'TOUCH {K.a} TO TAKE {K.same} WITH YOU.',
     '{K:COME} WITH YOU IF TOUCHED.',
   ],
+  /** What is done by a row that is full, and by one that is no more once it is. */
+  fills: [
+    'A FULL ROW OF {W} WILL {do} {K} THERE.',
+    'FILL A ROW WITH {W} TO {do} {K} THERE.',
+    'FILL A ROW, WALL TO WALL, TO {do} {K} THERE.',
+  ],
+  clears: [
+    'A ROW OF {W} AND {K} WITH NO GAP IS GONE.',
+    'FILL A ROW FROM WALL TO WALL AND IT IS GONE.',
+  ],
+  lands: [
+    'WHERE YOU LAND, YOU LEAVE {K}.',
+    'WHERE YOU COME TO REST THERE WILL BE {K}.',
+  ],
+  heaps: [
+    'PILE {K} UP TO THE TOP AND YOU LOSE A LIFE.',
+    'NO ROOM AT THE TOP COSTS A LIFE.',
+  ],
   pushes: [
     'WALK INTO {K.a} TO PUSH {K.same}.',
     '{K} CAN BE PUSHED, NEVER PULLED.',

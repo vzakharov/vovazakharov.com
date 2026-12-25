@@ -19,10 +19,11 @@ import { act, isHushing, isStirring } from './deeds';
 import { driveOn, isHeldBy, marshal } from './drives';
 import { die } from './effects';
 import type { Game, Tell } from './game';
-import { closeTrail, stir } from './matter';
+import { closeTrail, LOOK, stir } from './matter';
 import { meet, meetAll } from './meeting';
 import { goOn, keepTrace, tracedAt } from './motion';
 import { renew } from './places';
+import { clearRows } from './rows';
 import { steerPlayer } from './steering';
 import {
   AT,
@@ -146,7 +147,7 @@ function runDown(game: Game, world: World, tell: Tell): void {
   if (away > 0) {
     world.whole[AT.away] = away - 1;
     if (away === 1) {
-      comeIn(game, world);
+      comeIn(game, world, tell);
       world.whole[AT.safe] = TICKS * 1.5;
       world.whole[AT.opened] = 0;
       if (laws.fills !== NOTHING) clear(game, world, laws.trail);
@@ -176,7 +177,7 @@ function moveOthers(
   for (let body = 1; body < whole(world, AT.bodies); body += 1) {
     const kind = kindOf(world, body);
     const shape = game.bodies[kind];
-    if (shape === null || shape === undefined) continue;
+    if (shape === null || shape === undefined || kind === YOU) continue;
     const hush = mark(world, body, HUSH);
     if (hush > 0) setMark(world, body, HUSH, hush - 1);
     if (mark(world, body, HOST) > 0) continue;
@@ -243,7 +244,8 @@ export function tick(
   steerPlayer(game, world, control, tell, bump);
   act(game, world, tell);
   if (kindOf(world, PLAYER) === YOU) {
-    if (!goOn(game, world, PLAYER, bump)) {
+    // A piece has gone on already, a row or a column at a time.
+    if (control !== 'drop' && !goOn(game, world, PLAYER, bump)) {
       world.whole[AT.safe] = 0;
       die(game, world, tell);
     }
@@ -273,6 +275,7 @@ export function tick(
   meetAll(game, world, tell);
   biteTail(game, world, tell);
   stir(game, world, tell);
+  if (whole(world, AT.tick) % LOOK === 0) clearRows(game, world, tell);
   renew(game, world);
   emit(game, world, tell);
   runDown(game, world, tell);

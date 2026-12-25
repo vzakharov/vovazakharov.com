@@ -1,6 +1,5 @@
+import type { Played } from '@/arcade/features/shelf';
 import type { Held, Trouble } from '@/arcade/widgets/machine';
-
-import type { Played } from '../../shelf';
 
 /** What is laid out beside the machine in front: its insides, or the tickets of the games played. */
 export type Beside = 'nothing' | 'insides' | 'tickets';

@@ -1,4 +1,5 @@
-import type { Played } from '../../shelf';
+import type { Played } from '@/arcade/features/shelf';
+
 import type { Visit } from '../../visit';
 import classes from './tickets.module.scss';
 

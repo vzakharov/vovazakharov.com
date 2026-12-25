@@ -1,25 +1,25 @@
-import {
-  type Gaze,
-  type Painter,
-  type Shown,
-  backdropOf,
-  shakeOf,
-  layStanding,
-  FACES,
-  type Surface,
-  surfacesOf,
-} from '../../staging';
 import { type Canvas, canvasOf, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import {
+  backdropOf,
+  FACES,
+  type Gaze,
+  layStanding,
+  type Painter,
+  shakeOf,
+  type Shown,
+  surfacesOf,
+  type Terrain,
+} from '../../staging';
 
 /** A board set aslant: where a step across and a step down it go on the canvas, in dots, and where its corner is. */
 type Slant = {
   across: Spot;
   down: Spot;
-  origin: Spot;
+  corner: Spot;
   /** How many dots tall what stands is. */
-  up: number;
+  risen: number;
 };
 
 /** Ways to set a board aslant: a step across, and a step down, each of whose greater part is the way the stick is pushed. */
@@ -74,11 +74,11 @@ function slantOf({ design, layout, rolls }: Kit): Slant {
   return {
     across: { x: across.x * side, y: across.y * side },
     down: { x: down.x * side, y: down.y * side },
-    origin: {
+    corner: {
       x: field.x + (field.wide - span.wide * side) / 2 - left * side,
       y: field.y + (field.tall - span.tall * side) / 2 + (stands - top) * side,
     },
-    up: Math.round(stands * side),
+    risen: Math.round(stands * side),
   };
 }
 
@@ -101,8 +101,8 @@ function layBoard(
   canvas: Canvas,
   depths: Float32Array,
   { design, layout: { field } }: Kit,
-  surface: Surface,
-  { across, down, origin, up }: Slant,
+  surface: Terrain,
+  { across, down, corner, risen }: Slant,
 ): void {
   const { wide, tall } = design.board;
   const area = across.x * down.y - across.y * down.x;
@@ -112,12 +112,12 @@ function layBoard(
   const lean = across.y / down.y;
   for (let row = field.y; row < field.y + field.tall; row += 1) {
     for (let column = field.x; column < field.x + field.wide; column += 1) {
-      const [dx, dy] = [column + 0.5 - origin.x, row + 0.5 - origin.y];
+      const [dx, dy] = [column + 0.5 - corner.x, row + 0.5 - corner.y];
       const floorX = (dx * down.y - dy * down.x) / area;
       const floorY = (dy * across.x - dx * across.y) / area;
       const at = row * canvas.wide + column;
       // From the height of what stands down to the floor: the first met is seen.
-      for (let over = up; over >= -SLAB; over -= 1) {
+      for (let over = risen; over >= -SLAB; over -= 1) {
         const x = floorX + stepX * over;
         const y = floorY + stepY * over;
         if (x < 0 || y < 0 || x >= wide || y >= tall) continue;
@@ -130,7 +130,7 @@ function layBoard(
           break;
         }
         if (isTall) {
-          const isTop = over === up;
+          const isTop = over === risen;
           const isAside = !isTop && cellAside(x, y, cellX, cellY, stepX, stepY);
           const face = FACES[isAside ? 1 : 0][ink & 7] ?? 0;
           canvas.dots[at] = isTop ? ink : (ink & ~7) + face;
@@ -147,7 +147,7 @@ function layBoard(
 /** The board as `slant` has it, as a gaze. */
 const gazeBy = ({ layout: { field } }: Kit, slant: Slant): Gaze => ({
   field,
-  walls: 1,
+  wallsTall: 1,
   holds: 'squat',
   swell: 1.6,
   isOnce: false,
@@ -155,14 +155,14 @@ const gazeBy = ({ layout: { field } }: Kit, slant: Slant): Gaze => ({
   leaves: null,
   horizonOf: null,
   sightOf: ({ scene }) => {
-    const { across, down, origin, up } = slant;
+    const { across, down, corner, risen } = slant;
     const shake = shakeOf(scene.marks);
     const lean = across.y / down.y;
-    return (x, y, high) => ({
-      x: origin.x + across.x * x + down.x * y + shake.x * 6,
-      y: origin.y + across.y * x + down.y * y - high * up + shake.y * 6,
-      size: Math.max(across.x, down.y),
-      far: -(y + x * lean),
+    return (x, y, over) => ({
+      x: corner.x + across.x * x + down.x * y + shake.x * 6,
+      y: corner.y + across.y * x + down.y * y - over * risen + shake.y * 6,
+      across: Math.max(across.x, down.y),
+      distance: -(y + x * lean),
     });
   },
 });
@@ -174,14 +174,14 @@ export function raisedOf(kit: Kit): Painter {
   const { design, layout } = kit;
   const { field } = layout;
   const slant = slantOf(kit);
-  const { across, down, origin } = slant;
+  const { across, down, corner } = slant;
   const gaze = gazeBy(kit, slant);
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
   let known: { edition: number; board: Canvas; depths: Float32Array } | null =
     null;
   const boardOf = (
-    surface: Surface,
+    surface: Terrain,
     wide: number,
     tall: number,
   ): { board: Canvas; depths: Float32Array } => {
@@ -193,11 +193,11 @@ export function raisedOf(kit: Kit): Painter {
     known = { edition, board, depths };
     return known;
   };
-  const hide = (canvas: Canvas, { isDark }: Surface): void => {
+  const hide = (canvas: Canvas, { isDark }: Terrain): void => {
     const area = across.x * down.y - across.y * down.x;
     for (let row = field.y; row < field.y + field.tall; row += 1) {
       for (let column = field.x; column < field.x + field.wide; column += 1) {
-        const [dx, dy] = [column - origin.x, row - origin.y];
+        const [dx, dy] = [column - corner.x, row - corner.y];
         const x = (dx * down.y - dy * down.x) / area;
         const y = (dy * across.x - dx * across.y) / area;
         if (isDark(x, y)) canvas.dots[row * canvas.wide + column] = INK.black;

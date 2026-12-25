@@ -1,9 +1,9 @@
 import { YOU } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
 import { type Canvas, cycled, dot, fill, type Spot } from '../../canvas';
+import type { Member } from '../../cast';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import type { Shown } from './actors';
 import { type Pop, popsOf } from './sparks';
 
@@ -13,7 +13,7 @@ const POINTED = 70;
 /** A word over the player and an arrow down to them, while a round is new or they are new in it. */
 function pointersOf(
   { font, layout, sheet, view }: Kit,
-  { scene, standing, actors }: Shown,
+  { scene, tally: standing, actors }: Shown,
 ): Pop[] {
   // Out of the player's own eyes there is nobody to point at.
   if (view === 'cockpit') return [];

@@ -16,7 +16,7 @@ export const ARCADE: FloorTheme = {
   dark: 0.1,
   sound: { footing: 'carpet', hum: 60, air: 0.15, echo: 0.6 },
   decor: [
-    { thing: 'arcade-cabinet', perRoom: 3.6 },
+    { thing: 'arcade-cabinet', perRoom: 4.5 },
     { thing: 'cocktail-cabinet', perRoom: 0.35 },
     { thing: 'vending-machine', perRoom: 0.4 },
     { thing: 'chair-stack', perRoom: 0.2 },

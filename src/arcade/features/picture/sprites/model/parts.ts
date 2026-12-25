@@ -89,7 +89,7 @@ export const within = (...parts: readonly Part[]): Part[] =>
   parts.map((part) => ({ ...part, within: true }));
 
 /** Every point of `part` moved by `move`. */
-export function moved(part: Part, move: (point: Point) => Point): Part {
+function moved(part: Part, move: (point: Point) => Point): Part {
   switch (part.form) {
     case 'oval':
     case 'bead': {

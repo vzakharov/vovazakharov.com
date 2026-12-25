@@ -1,3 +1,4 @@
 export * from './lib/makers';
+export { everyShape, formsOf } from './lib/shapes';
 export * from './model/design';
 export * from './model/kinds';

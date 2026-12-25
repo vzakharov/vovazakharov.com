@@ -27,8 +27,11 @@ import {
   amendTile,
   bodyIn,
   type Draft,
+  pace,
+  score,
   tileIn,
   WALL,
+  when,
 } from '../lib/draft';
 import { setHunting } from '../lib/moving';
 
@@ -41,9 +44,13 @@ const EDGED = new Set<Control>(['rail', 'rim', 'turret']);
 /** What a player who touches nothing can yet do something by. */
 const REACHING = new Set<Deed['do']>(['blast', 'call', 'lay']);
 
-/** Whether `control` leaves the player anything to do: two of them have no body to do it with. */
-function isUsable({ controls, deed }: Draft, control: Control): boolean {
+/** Whether `control` leaves the player anything to do: two of them have no body to do it with, and one has to be something that falls. */
+function isUsable(
+  { controls, deed, falling }: Draft,
+  control: Control,
+): boolean {
   if (control === 'tilt') return controls.length === 1;
+  if (control === 'drop') return falling !== null;
   return control !== 'hand' || (deed !== null && REACHING.has(deed.do));
 }
 
@@ -107,6 +114,8 @@ function gaitOf(draft: Draft, { drive }: Body, rolls: Rolls): Partial<Body> {
   const { laws, board, control } = draft;
   if (laws.time === 'beat' || NARROW.has(board.plan)) return { gait: 'cells' };
   const falls = laws.pull === 'down';
+  // Under one who falls, everybody is on the ground.
+  if (control === 'drop') return { gait: 'free', heavy: true };
   if (falls && (control === 'run' || control === 'flap')) {
     const walks = ['patrol', 'wander', 'still'].includes(drive.do);
     // What does not go along the ground flies, and flies through ledges.
@@ -142,6 +151,21 @@ const hangPegs = (draft: Draft): KindId =>
     }),
   );
 
+/** Has a player who falls crush from above whoever would be the end of them. */
+function crush(draft: Draft): void {
+  const deadly = draft.rules.filter(
+    ({ a, b, terms, does }) =>
+      a === YOU &&
+      terms === 'any' &&
+      bodyIn(draft, b) !== null &&
+      does.some((effect) => effect.do === 'end' && effect.to === 'a'),
+  );
+  for (const { b } of deadly) {
+    const does = [{ do: 'end', to: 'b' }, score(20)] as const;
+    when(draft, YOU, b, 'means', does, 'above');
+  }
+}
+
 /** Whether the aim is one that waiting alone would bring about. */
 const isWaitedFor = ({ aim }: Draft): boolean =>
   aim.want === 'last' || aim.want === 'band';
@@ -156,16 +180,17 @@ export function finish(
   draft.control = control;
   const encloses = draft.laws.fills !== NOTHING;
   const { speed, gait, place } = PLAYERS[control];
-  const falls = control === 'run' || control === 'flap';
-  if (falls) draft.laws = { ...draft.laws, pull: 'down' };
+  const stands = control === 'run' || control === 'flap';
+  if (stands || control === 'drop')
+    draft.laws = { ...draft.laws, pull: 'down' };
   draft.board = sized(draft, plan, rolls);
   // Whoever comes in is in a hollow of it, with everything else beyond.
   if (plan === 'solid') amendTile(draft, WALL, { dug: true });
   if (control === 'swing') hangPegs(draft);
   amendBody(draft, YOU, {
-    speed,
+    speed: control === 'drop' ? pace(draft, speed) : speed,
     gait,
-    heavy: falls || bodyIn(draft, YOU)?.heavy === true,
+    heavy: stands || bodyIn(draft, YOU)?.heavy === true,
     ghostly: control === 'hand',
     stock: stockOf(1, {
       place: encloses ? 'edges' : plan === 'lanes' ? 'bottom' : place,
@@ -188,12 +213,14 @@ export function finish(
     amendBody(draft, kind, gaitOf(draft, body, by));
   }
   raise(draft);
-  if (!isWaitedFor(draft)) {
+  if (control === 'drop') crush(draft);
+  // Where the player falls, the heap is what there is no time for.
+  if (!isWaitedFor(draft) && control !== 'drop') {
     const seconds = Math.max(45, Math.min(120, 85 / draft.heat));
     draft.losses.push({ when: 'late', ticks: Math.round(seconds * TICKS) });
   }
   const { board, laws, kinds, rules, reactions, aim, losses } = draft;
-  const { deed, meter, lives, leads } = draft;
+  const { deed, meter, lives, leads, falling } = draft;
   return {
     board,
     laws,
@@ -208,5 +235,6 @@ export function finish(
     lives,
     quickens: 0.08 + 0.07 * rolls.share('quickens'),
     leads,
+    ...(falling === null ? {} : { falling }),
   };
 }

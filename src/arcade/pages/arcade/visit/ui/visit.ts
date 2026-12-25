@@ -1,11 +1,11 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { PAD } from '@/arcade/entities/game';
+import { shelf, shelved } from '@/arcade/features/shelf';
 import { createMachines, type Play } from '@/arcade/widgets/machine';
 
 import { handsOn, leaning, swipesOn } from '../../hands';
 import { addressOf, FARTHEST, placeAt } from '../../language';
-import { shelf, shelved } from '../../shelf';
 import { slotAt } from '../lib/slot';
 import {
   isDark,

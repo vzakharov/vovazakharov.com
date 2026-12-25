@@ -1,25 +1,25 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
-import {
-  type Gaze,
-  type Sight,
-  type Actor,
-  type Painter,
-  playerSpot,
-  type Shown,
-  tailOf,
-  gleamOf,
-  writeOver,
-  eachPlace,
-  sparksOf,
-  darkOf,
-} from '../../staging';
 import { speckle, type Spot, TURN } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
 import type { Beam } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import {
+  type Acting,
+  type Actor,
+  darkOf,
+  eachPlace,
+  type Gaze,
+  gleamOf,
+  type Painter,
+  playerSpot,
+  type Shown,
+  type Sighting,
+  sparksOf,
+  tailOf,
+  writeOver,
+} from '../../staging';
 import { contoursOf, type Side } from './contours';
 
 /** How many cells of a board that goes on for ever are drawn each way. */
@@ -29,12 +29,7 @@ const AROUND = 14;
 const NETS = ['none', 'lanes', 'net'] as const;
 
 /** One thing drawn in lines. */
-type Drawn = Spot & {
-  member: Member;
-  row: number;
-  step: number;
-  heading: number;
-  flip: boolean;
+type Drawn = Acting & {
   power: number;
   /** Whether it is no more than a light left behind. */
   isGhost: boolean;
@@ -74,8 +69,16 @@ export function wiresOf(
   const { cast, design, goes, palette, rolls, sheet } = kit;
   const { board, laws } = design;
   const { wide, tall, wall } = board;
-  const { field, holds, walls, swell, isBent, isOnce, leaves, horizonOf } =
-    gaze;
+  const {
+    field,
+    holds,
+    wallsTall: walls,
+    swell,
+    isBent,
+    isOnce,
+    leaves,
+    horizonOf,
+  } = gaze;
   const isDeep = walls > 0;
   const net =
     isBent || isDeep
@@ -89,7 +92,7 @@ export function wiresOf(
 
   /** Draws from place to place of the board, in as many parts as the way it is seen asks for. */
   const run = (
-    sight: Sight,
+    sight: Sighting,
     from: Spot,
     to: Spot,
     high: number,
@@ -123,7 +126,7 @@ export function wiresOf(
     );
   };
 
-  const layNet = (sight: Sight, you: Spot): void => {
+  const layNet = (sight: Sighting, you: Spot): void => {
     const ink = INK.sky + 22;
     const [columns, rows] = [
       linesIn(wide, goes.across, you.x),
@@ -200,7 +203,7 @@ export function wiresOf(
   };
 
   const layContours = (
-    sight: Sight,
+    sight: Sighting,
     sides: readonly Side[],
     isDark: (x: number, y: number) => boolean,
   ): void => {
@@ -223,17 +226,27 @@ export function wiresOf(
 
   /** Draws a thing in its own lines, on the board or stood up from it. */
   const draw = (
-    sight: Sight,
-    { x, y, member, row, step: beat, heading, flip, power, isGhost }: Drawn,
+    sight: Sighting,
+    {
+      x,
+      y,
+      member,
+      inkRow: row,
+      strides: beat,
+      faces: heading,
+      flip,
+      power,
+      isGhost,
+    }: Drawn,
   ): void => {
     const seen = sight(x, y, 0);
     if (seen === null) return;
     const isRound = sheet.facing(member.thing) === 'round';
     const reach = member.reach * swell * (holds === 'flat' ? 1.25 : 1);
-    const side = seen.size * reach;
+    const side = seen.across * reach;
     // The lines of what is small lie so close that they light each other.
     const bright = power * Math.min(1, 0.4 + side / 40);
-    if (side < 5 || (member.reach < 0.6 && member.kind.form === 'tile')) {
+    if (side < 5 || (member.reach < 0.6 && member.nature.form === 'tile')) {
       beam.point(seen, inkOf(row, SLOT.main), Math.min(1.2, 0.35 + side / 8));
       return;
     }
@@ -243,9 +256,9 @@ export function wiresOf(
       (isLaid ? 0 : (seen.turn ?? 0));
     const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
     const foot = seen.y - (holds === 'squat' ? side * 0.35 : 0);
-    for (const { points, ink } of sheet.lined(member.thing, {
-      step: beat,
-      heading,
+    for (const { path: points, ink } of sheet.lined(member.thing, {
+      strides: beat,
+      faces: heading,
     })) {
       // Of what is small only its outline is told from a blot.
       const isMain = ink === SLOT.main;
@@ -272,7 +285,7 @@ export function wiresOf(
   };
 
   const layThings = (
-    sight: Sight,
+    sight: Sighting,
     { scene, actors }: Shown,
     isDark: (x: number, y: number) => boolean,
   ): void => {
@@ -293,9 +306,9 @@ export function wiresOf(
         draw(sight, {
           ...at,
           member,
-          row: palette.rowOf(kind),
-          step: Math.floor(seconds * 5 + cell) % 4,
-          heading: 8,
+          inkRow: palette.rowOf(kind),
+          strides: Math.floor(seconds * 5 + cell) % 4,
+          faces: 8,
           flip: false,
           power: 0.8 + (gleamOf(member, spot, seconds) === null ? 0 : 0.7),
           isGhost: false,
@@ -337,9 +350,9 @@ export function wiresOf(
     if (laws.dark === 0) layNet(sight, playerSpot(scene, actors));
     layContours(sight, contoursOf(kit, scene), isDark);
     layThings(sight, shown, isDark);
-    for (const { x, y, ink, size } of sparksOf(kit, marks)) {
+    for (const { x, y, ink, across } of sparksOf(kit, marks)) {
       const seen = sight(x, y, 0.4);
-      if (seen !== null) beam.point(seen, ink, Math.min(1.5, size * 8));
+      if (seen !== null) beam.point(seen, ink, Math.min(1.5, across * 8));
     }
     writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
     before?.(canvas, shown);

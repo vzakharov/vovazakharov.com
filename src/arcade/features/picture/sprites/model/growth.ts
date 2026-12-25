@@ -1,25 +1,33 @@
+import type { Rolls } from '@/arcade/shared/rolls';
+
 import { SLOT } from '../../colour';
 import { bead, box, limb, oval, type Part, type Point } from './parts';
 
 /** How a machine's artist does eyes. */
 export const EYES = ['dots', 'big', 'tall', 'visor', 'angry'] as const;
-export type Eyes = (typeof EYES)[number];
+type EyeStyle = (typeof EYES)[number];
+
+/** What a thing is doing in a picture of it. */
+export type Pose = {
+  /** Which of its four pictures; any whole number goes round them. */
+  strides: number;
+  faces: number;
+};
+
+/** Whether a thing is what another was turned into: a lamp that is lit. */
+export type Changed = { isChanged: boolean };
+export type Eyed = { eyes: EyeStyle };
 
 /** What a plan is drawn from: the thing's own dice, and what it is doing. */
-export type Growth = {
-  share: (name: string) => number;
-  happens: (name: string, chance: number) => boolean;
-  among: <T>(name: string, values: readonly T[]) => T;
-  /** Which of the four pictures of its going about. */
-  step: number;
-  /** That picture as a swing: 0, 1, 0, -1. */
-  sway: number;
-  /** Where it looks, -1 to 1 each way. */
-  look: Point;
-  eyes: Eyes;
-  /** Whether it is what something was turned into: a lamp that is lit. */
-  lit: boolean;
-};
+export type Growth = Rolls &
+  Pose &
+  Changed &
+  Eyed & {
+    /** Its picture as a swing: 0, 1, 0, -1. */
+    swaying: number;
+    /** Where it looks, -1 to 1 each way. */
+    look: Point;
+  };
 
 /** Which way a thing drawn by a plan goes: turned all round, turned about, or always facing whoever looks. */
 export type Facing = 'round' | 'side' | 'front';

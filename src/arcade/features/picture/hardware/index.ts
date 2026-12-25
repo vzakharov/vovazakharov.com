@@ -1,9 +1,8 @@
 export {
-  type Chip,
   type ChipName,
   CHIPS,
   type Develops,
-  type Monitor,
+  type WithMonitor,
 } from './config/chips';
 export { type Beam, beamOf } from './lib/beam';
 export {

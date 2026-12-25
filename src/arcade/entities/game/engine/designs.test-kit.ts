@@ -1,4 +1,11 @@
-import { bodyOf, type Design, PLAIN_LAWS, stockOf, tileOf } from '../design';
+import {
+  bodyOf,
+  type Design,
+  everyShape,
+  PLAIN_LAWS,
+  stockOf,
+  tileOf,
+} from '../design';
 
 const WALL = tileOf({ role: 'ground', solid: true, stock: stockOf(0) });
 
@@ -264,4 +271,47 @@ export const CORRIDORS: Design = {
   ],
 };
 
-export const DESIGNS = { LAMPS, ROCKS, LEDGES, CORRIDORS };
+/** A well that pieces come down in, with a heap at the bottom: rows go when they are full. */
+export const WELL: Design = {
+  board: { wide: 10, tall: 16, plan: 'open', wall: 1 },
+  laws: { ...PLAIN_LAWS, pull: 'down' },
+  kinds: [
+    bodyOf({
+      role: 'you',
+      gait: 'cells',
+      speed: 3,
+      stock: stockOf(1, { place: 'top' }),
+    }),
+    WALL,
+    tileOf({
+      role: 'quarry',
+      solid: true,
+      stock: stockOf(8, { place: 'heap' }),
+    }),
+    tileOf({ role: 'tool', solid: true, stock: stockOf(0) }),
+  ],
+  rules: [
+    {
+      a: 3,
+      b: 2,
+      terms: 'row',
+      does: [
+        { do: 'end', to: 'b' },
+        { do: 'score', points: 10 },
+      ],
+      why: 'aim',
+    },
+  ],
+  reactions: [],
+  aim: { want: 'none', of: 2 },
+  losses: [],
+  control: 'drop',
+  deed: null,
+  meter: null,
+  lives: 3,
+  quickens: 0.1,
+  leads: [],
+  falling: { of: 3, shapes: everyShape(4) },
+};
+
+export const DESIGNS = { LAMPS, ROCKS, LEDGES, CORRIDORS, WELL };

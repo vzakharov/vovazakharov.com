@@ -1,10 +1,9 @@
 import type { Glass } from '@/arcade/shared/glass';
 
-import { type Machine } from '../../machine';
-import { shownOf } from '../../staging';
 import { canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Fixed, kitOf } from '../../kit';
+import type { Machine } from '../../machine';
 import type { Scene } from '../../scene';
 import {
   cardOf,
@@ -14,6 +13,7 @@ import {
   drawStatus,
   titleOf,
 } from '../../screens';
+import { shownOf } from '../../staging';
 import { painterOf } from '../../views';
 import { tubeOf } from './develop';
 import { marqueeOf } from './marquee';

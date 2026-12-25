@@ -1,9 +1,12 @@
+import type { Timed } from '@/kernel/shared/typings';
+
 import type { Glass } from '@/arcade/shared/glass';
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import { type Canvas, canvasOf, fill, frame, lay, speckle } from '../../canvas';
 import type { Rgb } from '../../colour';
-import { type Font, fontOf, type Glyphs } from '../../type';
+import type { Dealt } from '../../machine';
+import { type Font, fontOf } from '../../type';
 
 /** The inks of a board that knows of no game yet: black, white, the six the guns make, and two greys. */
 const TEST: readonly Rgb[] = [
@@ -79,7 +82,7 @@ function report(
     canvas,
     'SELF TEST',
     { x: 160, y: 14 },
-    { ink: 5, align: 'middle', scale: 2 },
+    { ink: 5, align: 'middle', times: 2 },
   );
   for (const [n, part] of parts.entries()) {
     if (n > at) break;
@@ -107,18 +110,14 @@ function report(
   }
 }
 
-type PaintBootParts = {
-  rolls: Rolls;
-  glyphs: Glyphs | null;
-  seconds: number;
-  done: number;
-};
-
 /**
  * A machine starting up, `done` of the way from 0 to 1, before any game is
  * known: garbage first, the net for a moment, and then its parts by turns.
  */
-export function paintBoot(parts: PaintBootParts, glass: Glass): void {
+export function paintBoot(
+  parts: Dealt & Timed & { done: number },
+  glass: Glass,
+): void {
   const { seconds, done, glyphs } = parts;
   const rolls = parts.rolls.under('boot');
   const canvas = canvasOf(320, 240);

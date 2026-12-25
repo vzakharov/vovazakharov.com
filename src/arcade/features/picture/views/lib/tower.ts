@@ -1,31 +1,32 @@
-import {
-  type Gaze,
-  type Painter,
-  playerSpot,
-  type Shown,
-  backdropOf,
-  layRadar,
-  shakeOf,
-  layStanding,
-  surfacesOf,
-} from '../../staging';
+import type { Reach, WithSide } from '@/scene/shared/lib/plane';
+
 import { clamp, cycled, screenAt, TURN } from '../../canvas';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import {
+  backdropOf,
+  type Gaze,
+  layRadar,
+  layStanding,
+  type Painter,
+  playerSpot,
+  shakeOf,
+  type Shown,
+  surfacesOf,
+} from '../../staging';
 
 /** How far what stands on a tower stands out from it, as a share of its girth. */
 const OUT = 1.13;
 
-/** A tower: how large a cell of it is, how far its wall is from its middle, and where that is. */
-type Tower = {
-  side: number;
-  reach: number;
-  middle: number;
-  /** How much lower than its sides the near part of a ring hangs. */
-  sag: number;
-  /** Where on the canvas the top of the board is, as a scene now is. */
-  topOf: (shown: Shown) => number;
-};
+/** A tower: how large a cell of it is, how far its wall is from its axis, and where that is. */
+type Tower = WithSide &
+  Reach & {
+    axis: number;
+    /** How much lower than its sides the near part of a ring hangs. */
+    sag: number;
+    /** Where on the canvas the top of the board is, as a scene now is. */
+    topOf: (shown: Shown) => number;
+  };
 
 function towerIn({ design, layout: { field } }: Kit): Tower {
   const { wide, tall } = design.board;
@@ -34,7 +35,7 @@ function towerIn({ design, layout: { field } }: Kit): Tower {
   return {
     side,
     reach: Math.min(field.wide * 0.4, (wide * side * 1.4) / TURN),
-    middle: field.x + field.wide / 2,
+    axis: field.x + field.wide / 2,
     sag: side * 0.5,
     topOf: ({ scene, actors }) => {
       const wanted = field.tall * 0.55 - playerSpot(scene, actors).y * side;
@@ -46,7 +47,7 @@ function towerIn({ design, layout: { field } }: Kit): Tower {
 
 const gazeBy = ({ design, layout: { field } }: Kit, tower: Tower): Gaze => ({
   field,
-  walls: 0,
+  wallsTall: 0,
   holds: 'upright',
   swell: 1.15,
   isOnce: true,
@@ -54,18 +55,18 @@ const gazeBy = ({ design, layout: { field } }: Kit, tower: Tower): Gaze => ({
   leaves: null,
   horizonOf: null,
   sightOf: (shown) => {
-    const { side, reach, middle, sag, topOf } = tower;
+    const { side, reach, axis, sag, topOf } = tower;
     const you = playerSpot(shown.scene, shown.actors);
     const top = topOf(shown);
-    return (x, y, high) => {
+    return (x, y, over) => {
       const angle = ((x - you.x) / design.board.wide) * TURN;
       const cosine = Math.cos(angle);
       if (cosine < -0.1) return null;
       return {
-        x: middle + Math.sin(angle) * reach * (OUT + high * 0.03),
-        y: top + (y - high * 0.5) * side + sag * cosine,
-        size: side,
-        far: -cosine,
+        x: axis + Math.sin(angle) * reach * (OUT + over * 0.03),
+        y: top + (y - over * 0.5) * side + sag * cosine,
+        across: side,
+        distance: -cosine,
       };
     };
   },
@@ -79,7 +80,7 @@ export function towerOf(kit: Kit): Painter {
   const { field } = layout;
   const { wide, tall } = design.board;
   const tower = towerIn(kit);
-  const { side, reach, middle, sag, topOf } = tower;
+  const { side, reach, axis, sag, topOf } = tower;
   const gaze = gazeBy(kit, tower);
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, true);
@@ -91,11 +92,11 @@ export function towerOf(kit: Kit): Painter {
     backdrop(canvas, field, scene.seconds, you.x / wide);
     const outer = reach * OUT;
     for (
-      let column = Math.ceil(middle - outer);
-      column < middle + outer;
+      let column = Math.ceil(axis - outer);
+      column < axis + outer;
       column += 1
     ) {
-      const aside = column + 0.5 - middle;
+      const aside = column + 0.5 - axis;
       const outSine = aside / outer;
       const outCosine = Math.sqrt(Math.max(0, 1 - outSine * outSine));
       const outX = cycled((Math.asin(outSine) / TURN) * wide + you.x, wide);

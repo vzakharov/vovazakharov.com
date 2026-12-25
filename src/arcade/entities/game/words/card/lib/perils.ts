@@ -106,8 +106,12 @@ function lossTold({ design, tell }: Teller, loss: Loss): Told {
 
 function wakeTold(teller: Teller): Told[] {
   const { design, tell } = teller;
-  const { laws, rules } = design;
+  const { laws, rules, falling } = design;
   const lines: Told[] = [];
+  if (falling !== undefined) {
+    const figures = ['many', falling.of, 'gives', 'death'] as const;
+    lines.push(tell(7, figures, SAYS.heaps, { K: falling.of }));
+  }
   if (laws.trail !== NOTHING && killersOf(teller).includes(laws.trail)) {
     const figures = [YOU, 'gives', laws.trail] as const;
     lines.push(tell(5.6, figures, SAYS.leaves, { K: laws.trail }));

@@ -1,8 +1,8 @@
-import { type Gaze, type Painter } from '../../staging';
 import { afarGazeOf, afarOf } from '../../afar';
-import { wiresOf } from '../../wires';
 import type { Beam } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import type { Gaze, Painter } from '../../staging';
+import { wiresOf } from '../../wires';
 import { aboveOf, flatGazeOf, nearOf } from './above';
 import { glyphsOf } from './glyphs';
 import { raisedGazeOf, raisedOf } from './raised';
