@@ -91,6 +91,7 @@ export const HUSH = 3;
 export const HUE = 4;
 /** The body that carries it, plus one; 0 for none. */
 export const HOST = 5;
+/** Ticks it is held where it is for; below zero, ticks it goes on as it was flung, whatever steers it. */
 export const STUN = 6;
 /** Whether it stands on something. */
 export const GROUNDED = 7;

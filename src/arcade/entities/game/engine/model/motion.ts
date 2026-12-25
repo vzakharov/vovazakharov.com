@@ -41,6 +41,9 @@ const QUARTER = HEADINGS / 4;
 /** How hard things fall, in cells a second a second. */
 export const PULL = 38;
 
+/** How hard they are drawn to the middle: little enough for a ship to climb out. */
+const DRAW = 4;
+
 /** Hears of `body` having run into the solid tile of `cell`. */
 export type Bump = (body: number, cell: number) => void;
 
@@ -241,7 +244,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
 /** Draws every heavy free body down by a tick's worth of the pull. */
 function fall(game: Game, world: World, body: number): void {
   const [px, py] = pullAt(game, world, body);
-  const gained = PULL / TICKS / TICKS;
+  const { pull } = game.design.laws;
+  const gained = (pull === 'centre' ? DRAW : PULL) / TICKS / TICKS;
   // Never so fast that a cell goes by unseen.
   const most = 0.7;
   const clamped = (v: number) => Math.max(-most, Math.min(most, v));
