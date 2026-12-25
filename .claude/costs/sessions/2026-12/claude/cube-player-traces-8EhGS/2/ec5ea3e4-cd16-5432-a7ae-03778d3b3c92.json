@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 598,
+    "inputTokens": 623,
     "cacheWrite5mTokens": 740825,
-    "cacheWrite1hTokens": 2229001,
-    "cacheReadTokens": 70590142,
-    "outputTokens": 374655,
-    "thinkingTokens": 91413,
-    "responses": 308,
-    "costUsd": 43.149653399999956
+    "cacheWrite1hTokens": 2370624,
+    "cacheReadTokens": 73540257,
+    "outputTokens": 388479,
+    "thinkingTokens": 93587,
+    "responses": 322,
+    "costUsd": 45.149240399999954
   },
   "estimate": {
-    "at": "2026-12-25T12:52:53.649Z",
+    "at": "2026-12-25T14:05:32.753Z",
     "subjectLine": "feat: figures of the away, badges, clean deletions, public receipts",
     "parts": [
       {
@@ -26,10 +26,10 @@
         "comment": "every state of a being needs its own way home once its player is gone"
       },
       {
-        "hours": 7.0,
+        "hours": 11.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "a lettered card hanging plumb from a clip on a moving chest in the mirror-only body pass and through portals, one texture per name with mips, a blank far card that matches; its look judged at three distances on dark and bright floors"
+        "comment": "a lettered card hanging plumb on a moving chest, through mirrors and portals; skinned hands on every player's arms, mirrored, joined at a cuff, within a frame budget that a naive build overruns; looks judged on several floors"
       },
       {
         "hours": 2.0,
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T14:01:16.616Z",
+  "lastResponseAt": "2026-12-25T14:36:56.904Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 24.089277599999996,
   "ownTurns": {
-    "inputTokens": 506,
+    "inputTokens": 531,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2229001,
-    "cacheReadTokens": 62122804,
-    "outputTokens": 317191,
-    "thinkingTokens": 72757,
-    "responses": 260,
-    "costUsd": 36.60241279999999
+    "cacheWrite1hTokens": 2370624,
+    "cacheReadTokens": 65072919,
+    "outputTokens": 331015,
+    "thinkingTokens": 74931,
+    "responses": 274,
+    "costUsd": 38.60199979999999
   },
   "subagents": {
     "inputTokens": 92,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 598,
+      "inputTokens": 623,
       "cacheWrite5mTokens": 740825,
-      "cacheWrite1hTokens": 2229001,
-      "cacheReadTokens": 70590142,
-      "outputTokens": 374655,
-      "thinkingTokens": 91413,
-      "responses": 308,
-      "costUsd": 43.149653399999956
+      "cacheWrite1hTokens": 2370624,
+      "cacheReadTokens": 73540257,
+      "outputTokens": 388479,
+      "thinkingTokens": 93587,
+      "responses": 322,
+      "costUsd": 45.149240399999954
     }
   },
   "warnings": [],
@@ -284,7 +284,39 @@
           "Read": 3
         },
         "estimatedTokens": 7920,
-        "estimatedUsd": 0.10235440000000001
+        "estimatedUsd": 0.10869040000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T14:06:11.392Z",
+      "trigger": "auto",
+      "compactedFrom": 350882,
+      "summaryChars": 18914,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 18,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 129637,
+          "cacheReadTokens": 1575474,
+          "outputTokens": 9734,
+          "thinkingTokens": 1862,
+          "responses": 10,
+          "costUsd": 1.5469428
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 647,
+        "estimatedUsd": 0.0053054
       },
       "billedUsd": null
     }
@@ -298,10 +330,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 327,
+    ".md": 331,
     ".json": 2,
     ".yaml": 105,
-    ".ts": 1942,
+    ".ts": 2241,
     ".wgsl": 16,
     ".tsx": 5
   }

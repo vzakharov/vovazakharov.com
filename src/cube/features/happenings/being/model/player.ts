@@ -55,7 +55,7 @@ const STRAP = 0x9a_a4_ab;
  * What a card is all over, from where nobody can read it: the mean of its
  * face, so that nobody sees the letters go.
  */
-const CARD = 0xba_c0_c3;
+const CARD = 0xb6_be_c2;
 
 /** How far off its card the lettered face is, in body heights: clear of it for the depth, and too near to be seen so. */
 const CLEAR = 0.0006;

@@ -17,14 +17,26 @@ const BORDER = 14;
 /** The nib's width, as a share of the capitals' height. */
 export const BOARD_NIB = 0.15;
 
+/** The pixels lettering keeps between, from the left and to the right. */
+type Span = readonly [from: number, to: number];
+const BETWEEN: Span = [3 * BORDER, BOARD_WIDE - 3 * BORDER];
+
 /** A board being lettered: its canvas, and the ways colour goes on it. */
 type Lettered = {
   canvas: OffscreenCanvas;
   /** Colours the board between the borders, `share` of its height down from the top. */
   fill: (colour: Rgb, share: number) => void;
+  /** Colours a block `wide` by `tall` pixels, `left` and `top` from the board's corner. */
+  block: (
+    colour: Rgb,
+    left: number,
+    top: number,
+    wide: number,
+    tall: number,
+  ) => void;
   /**
-   * `lines`, `wide` em across, centred on `height` of the board, an em `cap`
-   * px or as few as fit them between the borders.
+   * `lines`, `wide` em across, centred on `height` of the board and in `span`,
+   * an em `cap` px or as few as fit them there.
    */
   ink: (
     lines: readonly Polyline[],
@@ -32,6 +44,7 @@ type Lettered = {
     cap: number,
     colour: Rgb,
     height: number,
+    span?: Span,
   ) => void;
   /**
    * `text` inked the same way, in the floor's script: after `lead` if given,
@@ -42,7 +55,7 @@ type Lettered = {
     cap: number,
     colour: Rgb,
     height: number,
-    how?: { lead?: Glyph; hand?: number },
+    how?: { lead?: Glyph; hand?: number; span?: Span },
   ) => void;
 };
 
@@ -65,10 +78,17 @@ export function letteredBoard(
   context.fillStyle = cssRgb(board);
   context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall - 2 * BORDER);
   const script = scriptOf(n);
-  const ink: Lettered['ink'] = (lines, wide, cap, colour, height) => {
-    const fit = Math.min(cap, (BOARD_WIDE - 6 * BORDER) / wide);
+  const ink: Lettered['ink'] = (
+    lines,
+    wide,
+    cap,
+    colour,
+    height,
+    [from, to] = BETWEEN,
+  ) => {
+    const fit = Math.min(cap, (to - from) / wide);
     paintStrokes(context, lines, {
-      leftPixel: (BOARD_WIDE - wide * fit) / 2,
+      leftPixel: (from + to - wide * fit) / 2,
       baseline: tall * height + fit / 2,
       pixelsPerUnit: fit,
       nibPixels: fit * BOARD_NIB,
@@ -81,8 +101,12 @@ export function letteredBoard(
       context.fillStyle = cssRgb(colour);
       context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall * share);
     },
+    block: (colour, left, top, wide, high) => {
+      context.fillStyle = cssRgb(colour);
+      context.fillRect(left, top, wide, high);
+    },
     ink,
-    write: (text, cap, colour, height, { lead, hand } = {}) => {
+    write: (text, cap, colour, height, { lead, hand, span } = {}) => {
       const shift = lead?.advance ?? 0;
       const lines = placedAt(strokes(text, script), 1, shift);
       const drawn = hand === undefined ? lines : scrawled(lines, hand);
@@ -92,6 +116,7 @@ export function letteredBoard(
         cap,
         colour,
         height,
+        span,
       );
     },
   };
