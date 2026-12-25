@@ -93,7 +93,6 @@
   }
 }
 
-// A phone on its side has room beside the machine, and none over it.
 @include shapes.sideways {
   .sign {
     left: 12px;

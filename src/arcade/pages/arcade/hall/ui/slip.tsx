@@ -3,11 +3,10 @@
 import { useState } from 'react';
 
 import { type Unread, unreadOf } from '../../language';
-import type { Placed } from '../../row';
-import { loadAnew, type WithVisit } from '../../visit';
+import { loadAnew, type Visiting } from '../../visit';
 import classes from './slip.module.scss';
 
-type SlipProps = Placed & WithVisit & { unread: Unread };
+type SlipProps = Visiting & { unread: Unread };
 
 const LOADS = {
   no: 'Load the page anew',

@@ -5,7 +5,7 @@ import classes from './press.module.scss';
 /** What hears that it is pressed. */
 export type Pressed = {
   onPress: (() => void) | undefined;
-  /** Somebody looks at it. */
+  /** A mouse is over it, or the keyboard on it. */
   onLook?: () => void;
 };
 

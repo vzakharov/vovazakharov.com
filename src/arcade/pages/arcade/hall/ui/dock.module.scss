@@ -77,7 +77,6 @@
   }
 }
 
-// A phone on its side has room beside the machine, and none under its panel.
 @include shapes.sideways {
   .dock {
     right: 12px;
