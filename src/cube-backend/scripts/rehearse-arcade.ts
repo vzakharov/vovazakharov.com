@@ -63,7 +63,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   });
   await plays.standAt(standing(CABINET, 0.34));
-  const beside = standing(CABINET, 0.45, 0.75);
+  // Near enough to be offered this machine, not the one next to it.
+  const beside = standing(CABINET, 0.34, 0.75);
   await watches.standAt(beside);
   await reads(watches, 'to play');
 
