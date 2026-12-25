@@ -165,7 +165,7 @@ export function glyphsOf(kit: Kit): Painter {
     const { world, marks } = scene;
     const isDark = darkOf(kit, shown);
     if (isBare) layRim(canvas);
-    for (const [at, kind] of world.tiles.entries()) {
+    for (const [at, kind] of world.tiles.subarray(0, wide * tall).entries()) {
       const [column, row] = [at % wide, Math.floor(at / wide)];
       if (isDark(column + 0.5, row + 0.5)) continue;
       const member = cast[kind];

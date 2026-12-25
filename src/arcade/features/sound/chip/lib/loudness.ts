@@ -1,13 +1,14 @@
 import { highpass, lowpass } from './filters';
 
-/** Seconds an ear takes a sound's loudness over. */
-const HEARD_OVER = 0.12;
-
-/** The force of the loudest moment of `samples`, less what an ear makes little of. */
-export function loudnessOf(samples: Float32Array, rate: number): number {
+/** The force of the loudest `seconds` of `samples`, less what an ear makes little of. */
+export function loudnessOf(
+  samples: Float32Array,
+  rate: number,
+  seconds = 0.12,
+): number {
   const deep = highpass(300, 0.6, rate);
   const high = lowpass(9000, 0.6, rate);
-  const window = Math.round(HEARD_OVER * rate);
+  const window = Math.round(seconds * rate);
   let [sum, most] = [0, 0];
   const powers = new Float64Array(window);
   for (const [i, sample] of samples.entries()) {

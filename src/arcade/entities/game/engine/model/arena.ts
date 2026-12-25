@@ -170,10 +170,16 @@ const LAYERS: Record<Plan, Layer | null> = {
   lanes: null,
   solid: (game, world, wall) => {
     lie(game, world, wall, (_, y) => y > 1);
-    const hollows = 3 + pick(world, 3);
+    const hollows = 4 + pick(world, 3);
     for (let n = 0; n < hollows; n += 1) {
-      const hx = pick(world, game.wide - 4);
-      const hy = 3 + pick(world, game.tall - 5);
+      // The first is in the middle, for whoever comes in there.
+      const isFirst = n === 0;
+      const hx = isFirst
+        ? Math.floor(game.wide / 2) - 2
+        : pick(world, game.wide - 4);
+      const hy = isFirst
+        ? Math.floor(game.tall / 2)
+        : 3 + pick(world, game.tall - 5);
       lie(game, world, NOTHING, (x, y) => y === hy && x >= hx && x < hx + 4);
     }
   },

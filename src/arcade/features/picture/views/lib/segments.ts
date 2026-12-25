@@ -133,10 +133,10 @@ export function segmentsOf(kit: Kit): Painter {
     const { scene, actors } = shown;
     const { world, game, marks } = scene;
     if (print !== null) lay(canvas, print, field);
-    ghosts ??= ghostsOf(world.tiles);
+    ghosts ??= ghostsOf(world.tiles.subarray(0, game.cells));
     lay(canvas, ghosts, { x: 0, y: 0 });
     if (isOpen) frame(canvas, rim, INK.sky + 8);
-    for (const [at, kind] of world.tiles.entries()) {
+    for (const [at, kind] of world.tiles.subarray(0, game.cells).entries()) {
       const [x, y] = [at % game.wide, Math.floor(at / game.wide)];
       const tile = tileAt(kit, scene, x, y, cell);
       if (tile === null) continue;

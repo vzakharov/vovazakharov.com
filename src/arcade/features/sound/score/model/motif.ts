@@ -100,26 +100,22 @@ function along(points: readonly number[], share: number): number {
   return start + (at - from) * ((points[from + 1] ?? start) - start);
 }
 
-/** `spans` with pitches along a contour by dice, now and then coming back to one of them between. */
+/**
+ * `spans` with pitches along a contour by dice, now and then coming back to
+ * one of them between, and seldom staying where they are.
+ */
 export function drawn(spans: readonly Span[], rolls: Rolls): Tone[] {
-  const contour =
-    CONTOURS[
-      rolls.among('contour', [
-        'arch',
-        'valley',
-        'rise',
-        'fall',
-        'wave',
-        'hook',
-        'dive',
-        'call',
-      ] as const)
-    ];
+  const contour = rolls.among('contour', Object.values(CONTOURS));
   const wide = rolls.whole('wide', 2, 5);
   const returns = spans.length > 4 && rolls.happens('returns', 0.3);
-  return spans.map((span, n) => {
+  const line: Tone[] = [];
+  for (const [n, span] of spans.entries()) {
     const share = spans.length < 2 ? 0 : n / (spans.length - 1);
-    const degree = Math.round(wide * along(contour, share));
-    return { ...span, degree: returns && n % 2 === 1 ? 0 : degree };
-  });
+    const led = Math.round(wide * along(contour, share));
+    const degree = returns && n % 2 === 1 ? 0 : led;
+    const stays = line.at(-1)?.degree === degree;
+    const sways = stays && rolls.happens(`sways/${String(n)}`, 0.65);
+    line.push({ ...span, degree: degree + (sways ? 1 : 0) });
+  }
+  return line;
 }

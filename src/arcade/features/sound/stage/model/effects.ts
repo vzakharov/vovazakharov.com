@@ -3,8 +3,8 @@ import type { Happening, KindId } from '@/arcade/entities/game';
 import type { Deck, Sounding } from './deck';
 import type { Rig } from './rig';
 
-/** What has happened since the last frame, each thing once, by a name of its own. */
-export type Heard = ReadonlyMap<string, readonly [Happening, KindId]>;
+/** What has happened since the last frame, each thing once. */
+export type Heard = ReadonlyArray<readonly [Happening, KindId]>;
 
 /** How many effects are begun at once. */
 const TOGETHER = 2;
@@ -17,7 +17,7 @@ type Held = Sounding & { weight: number; from: number; until: number };
 
 /** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter. */
 export function conductEffects(
-  { chip, effects, cry }: Rig,
+  { rate, chip, effects, cry }: Rig,
   deck: Deck,
 ): (heard: Heard, progress: number) => void {
   const held = new Map<number, Held>();
@@ -32,23 +32,23 @@ export function conductEffects(
 
   return (heard, progress) => {
     const at = deck.now();
-    const asked = [...heard.values()].map(([what, kind]) => {
+    const asked = heard.map(([what, kind]) => {
       const key = `${what}/${String(kind)}`;
       const nth = times.get(key) ?? 0;
       times.set(key, nth + 1);
       return effects(what, kind, { progress, nth });
     });
     const taken = new Set<number>();
-    for (const { weight, loud, ...cries } of asked
+    for (const effect of asked
       .toSorted((one, other) => other.weight - one.weight)
       .slice(0, TOGETHER)) {
+      const { weight } = effect;
       for (const part of ['tone', 'burst'] as const) {
         const channel = chip.channels[part];
-        const track = cries[part];
-        if (track === undefined || taken.has(channel)) continue;
-        if (!isFree(channel, weight)) continue;
-        const samples = cry(part, track, loud, deck.rate);
-        const until = at + samples.length / deck.rate;
+        if (taken.has(channel) || !isFree(channel, weight)) continue;
+        const samples = cry(part, effect);
+        if (samples === null) continue;
+        const until = at + samples.length / rate;
         taken.add(channel);
         held.get(channel)?.cut(at);
         deck.hush(channel, at, until);

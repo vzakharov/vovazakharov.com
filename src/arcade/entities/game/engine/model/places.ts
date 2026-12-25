@@ -145,7 +145,12 @@ export function cellFor(
     spare = cell;
     if (!stands || hasFooting(game, world, cell)) return cell;
   }
-  return spare;
+  if (spare !== OFF || kind !== YOU) return spare;
+  // Whatever else finds no room is left out; without the player there is no game.
+  for (let cell = 0; cell < game.cells; cell += 1) {
+    if (isFree(game, world, cell, bodily)) return cell;
+  }
+  return OFF;
 }
 
 /** Puts one more of `kind` in, where its kind comes in; nothing where there is no room. */

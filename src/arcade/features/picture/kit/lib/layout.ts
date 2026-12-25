@@ -61,7 +61,8 @@ export function layoutOf({ design, chip, view, font, rolls }: Parts): Layout {
   const fits = view === 'above';
   // How many times as wide as tall a dot is.
   const stretch = (320 / wide) * (tall / 240);
-  const line = font.leading + (tall < 240 ? 0 : 1);
+  // The fewest lamps there are cannot spare one more between a letter and the board.
+  const line = tall < 100 ? font.tall + 1 : font.leading + Number(tall === 240);
   const column = COLUMN * font.pitch + 6;
   const shares: ReadonlyArray<readonly [Arrangement, Box, readonly Box[]]> = [
     [

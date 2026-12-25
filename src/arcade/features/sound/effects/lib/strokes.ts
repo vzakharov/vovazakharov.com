@@ -1,5 +1,8 @@
 import type { Row } from '../../chip';
 
+/** Nothing, for a frame. */
+export const SILENCE: Row = { pitch: 60, volume: 0, colour: 0 };
+
 /** Rows of `frames` frames, each by how far along it is, from 0 to 1, and which it is. */
 export const drawnOut = (
   frames: number,
@@ -22,8 +25,12 @@ export const slide = (
     colour,
   }));
 
+/** A noise that falls: big from low down, small from high up. */
+export const boom = (clock: number, frames: number, volume = 14): Row[] =>
+  slide(clock, clock - 26, frames, { volume, colour: 0 });
+
 /** Pitches one after another, `each` frames long, every one struck anew. */
-export const steps = (
+export const inTurn = (
   pitches: readonly number[],
   each: number,
   { volume = 14, colour = 0.5, dies = 0.5, fades = 0 } = {},
@@ -49,9 +56,30 @@ export const shaking = (
       depth * (n / rows.length) * Math.sin((2 * Math.PI * n) / every),
   }));
 
+/** How a machine moves from one note to another, and how long it takes over it. */
+export type Manner = {
+  /** Slides there, trembles between the note and its octave, or simply goes. */
+  goes: 'plainly' | 'gliding' | 'trembling';
+  /** How many times as long as others it takes. */
+  slow: number;
+};
+
+/** `rows` in a machine's own manner. */
+export function mannered(rows: readonly Row[], { goes, slow }: Manner): Row[] {
+  let last = rows[0]?.pitch ?? 0;
+  return Array.from({ length: Math.ceil(rows.length * slow) }, (_, n): Row => {
+    const row = rows[Math.floor(n / slow)] ?? SILENCE;
+    last += (row.pitch - last) * (goes === 'gliding' ? 0.45 : 1);
+    return {
+      ...row,
+      pitch: last + (goes === 'trembling' && n % 4 > 1 ? 12 : 0),
+    };
+  });
+}
+
 /** `rows` and what is left of them, twice as soft. */
 export const echoed = (rows: readonly Row[], gap: number): Row[] => [
   ...rows,
-  ...Array.from({ length: gap }, () => ({ pitch: 0, volume: 0, colour: 0 })),
+  ...Array.from({ length: gap }, () => SILENCE),
   ...rows.map((row) => ({ ...row, volume: row.volume * 0.45 })),
 ];

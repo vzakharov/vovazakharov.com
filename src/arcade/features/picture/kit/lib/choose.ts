@@ -61,11 +61,13 @@ function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
   const isNear = view === 'near';
   const isWarped = !isPlain && !isNear && view !== 'raised';
   const fits = board.wide <= 26 && board.tall <= 19;
+  // Of large dots there are enough for a small board only, or for a part of one.
+  const isSmall = board.wide <= 17 && board.tall <= 13;
   return [
     ['board', 5],
     ['early', 3.5],
-    ['blocks', (isPlain && fits) || isNear ? 2 : 0],
-    ['bricks', (isPlain && fits) || isNear ? 2.5 : 0],
+    ['blocks', (isPlain && isSmall) || isNear ? 3 : 0],
+    ['bricks', (isPlain && isSmall) || isNear ? 3 : 0],
     ['home', isWarped ? 0 : 3],
     ['office', 1.5],
     ['green', isWarped ? 1.5 : 3],

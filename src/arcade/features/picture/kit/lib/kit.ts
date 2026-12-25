@@ -1,5 +1,5 @@
-import type { Design } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design } from '@/arcade/entities/game';
 
 import {
   type GunName,
@@ -18,12 +18,12 @@ import {
   type Lettering,
   PENS,
   STANCES,
-  type Tongue,
+  type Glyphs,
 } from '../../type';
+import type { Machine } from '../model/machine';
 import { castOf, type Member } from './cast';
 import { chosen, type Fixed, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
-import type { Machine } from '../model/machine';
 
 /** Which way a board goes on past its edges, in again at the far side. */
 export type Goes = { across: boolean; along: boolean };
@@ -40,16 +40,8 @@ export type Kit = Machine & {
   lettering: Lettering;
   layout: Layout;
   goes: Goes;
-  /** `english` as the machine says it. */
-  say: (english: string) => string;
-  /**
-   * One of several ways of saying a thing, thrown under `name`. A machine with
-   * a tongue of its own has the first alone, for its words are found out by
-   * their coming again.
-   */
+  /** One of several ways of saying a thing, thrown under `name`. */
   phrase: (name: string, ways: readonly [string, ...string[]]) => string;
-  /** Whether its lines run from right to left. */
-  isBack: boolean;
   /** Whether its tube draws lines, not dots. */
   isWire: boolean;
 };
@@ -71,13 +63,13 @@ const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
 
 /** The letters of a ROM, no wider than `room` dots each. */
 function faceOf(
-  tongue: Tongue | null,
+  glyphs: Glyphs | null,
   rolls: Rolls,
   { isSmall, isWide, isWire }: Record<'isSmall' | 'isWide' | 'isWire', boolean>,
 ): Font {
   const isBold = !isSmall && !isWire && rolls.happens('bold', 0.6);
   return fontOf({
-    tongue,
+    glyphs,
     // Of dots twice as wide as tall, a letter has fewer.
     wide: isSmall ? 4 : isWide ? 4 : isBold ? rolls.among('wide', [6, 7]) : 5,
     tall: isSmall ? 5 : isWide ? 8 : rolls.among('tall', [7, 7, 8]),
@@ -90,11 +82,11 @@ function faceOf(
 }
 
 const letteringOf = (
-  tongue: Tongue | null,
+  glyphs: Glyphs | null,
   rolls: Rolls,
   isSmall: boolean,
 ): Omit<Lettering, 'isWire'> => ({
-  tongue,
+  glyphs,
   pen: rolls.among('pen', PENS),
   square: rolls.happens('square', 0.5),
   waist: rolls.among('waist', [2, 3, 3, 4]),
@@ -111,7 +103,7 @@ const letteringOf = (
 
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
 export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
-  const { design, rolls, tongue } = machine;
+  const { design, rolls, glyphs } = machine;
   const { chip, view } = chosen(design, rolls, fixed);
   const { gun, wide, tall } = CHIPS[chip];
   const guns: readonly GunName[] =
@@ -146,9 +138,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     rolls.under('sheet'),
   );
   const isSmall = tall < 240;
-  const say = (english: string): string =>
-    tongue === null ? english.toUpperCase() : tongue.say(english);
-  const font = faceOf(tongue, rolls.under('font'), {
+  const font = faceOf(glyphs, rolls.under('font'), {
     isSmall,
     isWide: wide < 320 && !isSmall,
     isWire,
@@ -163,14 +153,11 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     cast: castOf(machine, isWire),
     font,
     lettering: {
-      ...letteringOf(tongue, rolls.under('logo'), isSmall),
+      ...letteringOf(glyphs, rolls.under('logo'), isSmall),
       isWire,
     },
     goes: goesOf(design),
-    say,
-    phrase: (name, ways) =>
-      tongue === null ? rolls.among(name, ways) : say(ways[0]),
-    isBack: tongue?.runs === 'left',
+    phrase: (name, ways) => rolls.among(name, ways),
     isWire,
     layout: layoutOf({ design, chip, view, font, rolls }),
   };

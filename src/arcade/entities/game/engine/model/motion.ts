@@ -194,6 +194,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
   const shape = game.bodies[kind];
   if (shape === null || shape === undefined) return true;
   const half = shape.size * 0.86;
+  // One wider than a cell is held up only by what is in its own row or column.
+  const flank = Math.min(half * 0.7, 0.45);
   const rebounds = shape.drive.do === 'drift' && kind !== YOU;
   const [px, py] = pullAt(game, world, body);
   const x = real(world, body, X);
@@ -208,8 +210,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
     vx === 0
       ? null
       : shutAt(game, world, kind, [
-          [edgeX, y - half * 0.7],
-          [edgeX, y + half * 0.7],
+          [edgeX, y - flank],
+          [edgeX, y + flank],
         ]);
   if (onX === OFF && shape.brittle) return false;
   if (onX !== null) {
@@ -223,8 +225,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
     vy === 0
       ? null
       : shutAt(game, world, kind, [
-          [x + mx - half * 0.7, edgeY],
-          [x + mx + half * 0.7, edgeY],
+          [x + mx - flank, edgeY],
+          [x + mx + flank, edgeY],
         ]);
   if (onY === OFF && shape.brittle) return false;
   if (onY !== null) {

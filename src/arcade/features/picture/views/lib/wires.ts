@@ -1,4 +1,5 @@
 import { HEADINGS } from '@/arcade/shared/headings';
+import { YOU } from '@/arcade/entities/game';
 
 import { speckle, type Spot } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
@@ -248,9 +249,12 @@ export function wiresOf(
   };
 
   /** What a body is and what light it leaves behind it, the last places it was at. */
-  const drawnOf = (actor: Actor): Drawn[] => {
-    const { went, x, y } = actor;
-    const own = { ...actor, power: 1, isGhost: false };
+  const drawnOf = (actor: Actor, seconds: number): Drawn[] => {
+    const { went, x, y, member } = actor;
+    // What is wanted lights up now and then; what the beam goes over twice is the player.
+    const isGleaming = gleamOf(member, actor, seconds) !== null;
+    const power = member.id === YOU || isGleaming ? 1.5 : 1;
+    const own = { ...actor, power, isGhost: false };
     const pace = Math.abs(went.x) + Math.abs(went.y);
     // What is slow is still where it was, and would only light itself up.
     if (pace < 0.1) return [own];
@@ -294,7 +298,7 @@ export function wiresOf(
           step: Math.floor(seconds * 5 + cell) % 4,
           heading: 8,
           flip: false,
-          power: 0.8,
+          power: 0.8 + (gleamOf(member, spot, seconds) === null ? 0 : 0.7),
           isGhost: false,
         });
       });
@@ -314,7 +318,7 @@ export function wiresOf(
     }
     for (const actor of actors) {
       if (actor.isHidden || actor.member.id === leaves) continue;
-      for (const one of drawnOf(actor)) {
+      for (const one of drawnOf(actor, seconds)) {
         each(one, (at) => {
           draw(sight, { ...one, ...at });
         });

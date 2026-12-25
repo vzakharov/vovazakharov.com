@@ -1,4 +1,4 @@
-export { DUTIES, type Part } from './config/boards';
+export { type BoardName, DUTIES, type Part } from './config/boards';
 export { levelled, loudnessOf } from './lib/loudness';
 export { type Chip, chipOf } from './model/chip';
 export { type Hit, HITS, type Kit, kitOf } from './model/drums';

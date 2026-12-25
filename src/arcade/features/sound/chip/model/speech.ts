@@ -14,7 +14,7 @@ import { boxed } from './render';
 
 /** Samples a second a speaking chip makes, and how many levels one can have. */
 const CRUDE = 8000;
-const LEVELS = 24;
+const CRUDE_LEVELS = 24;
 
 /** Frames of speech a second. */
 const FRAMES = 100;
@@ -123,7 +123,7 @@ export function spoken(
   );
   for (let i = 0; i < samples.length; i += 1) {
     const sample = crude[Math.floor((i * CRUDE) / rate)] ?? 0;
-    samples[i] = Math.round(sample * LEVELS) / LEVELS;
+    samples[i] = Math.round(sample * CRUDE_LEVELS) / CRUDE_LEVELS;
   }
   return boxed(samples, cabinet, rate);
 }

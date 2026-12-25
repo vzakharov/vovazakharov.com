@@ -1,4 +1,4 @@
-import type { Control, KindId } from '@/arcade/entities/game';
+import type { Control, KindId, Shown } from '@/arcade/entities/game';
 
 import {
   type Box,
@@ -10,7 +10,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
-import { drawSign, type Shown, shownIn } from '../../signs';
+import { drawSign } from '../../signs';
 import { drawHead } from './page';
 
 type Way = readonly [number, number];
@@ -117,20 +117,21 @@ const picturesIn = (
 
 type Row = { pictures: ReturnType<typeof picturesIn>; says: string };
 
-/** The rebus of one line, begun at the side its script begins at. */
+type DrawRebusSize = { wide: number; tall: number; gap: number };
+
+/** The rebus of one line. */
 function drawRebus(
   canvas: Canvas,
   kit: Kit,
   { pictures }: Row,
   at: Spot,
-  size: { wide: number; tall: number; gap: number },
+  size: DrawRebusSize,
   seconds: number,
 ): void {
-  const { design, isBack, isWire } = kit;
+  const { design, isWire } = kit;
   const { wide, tall, gap } = size;
-  const drawn = { ways: WAYS_OF[design.control], isBack, isWire };
-  const order = isBack ? pictures.toReversed() : pictures;
-  for (const [n, { shown, isCrowd }] of order.entries()) {
+  const drawn = { ways: WAYS_OF[design.control], isWire };
+  for (const [n, { shown, isCrowd }] of pictures.entries()) {
     const box = { x: Math.round(at.x + n * (wide + gap)), y: at.y, wide, tall };
     if ('sign' in shown) drawSign(canvas, shown.sign, box, seconds, drawn);
     else if (isCrowd) drawCrowd(canvas, kit, shown.kind, box, seconds);
@@ -148,7 +149,7 @@ export function drawCard(
   kin: string,
   seconds: number,
 ): void {
-  const { font, words, rolls, isBack, say } = kit;
+  const { font, words, rolls } = kit;
   const { wide, tall } = canvas;
   const isFine = tall >= 240;
   const top = drawHead(
@@ -160,8 +161,8 @@ export function drawCard(
   const edge = isFine ? Math.round(wide / 26) : 2;
   const rows = words.card.map(
     (line): Row => ({
-      pictures: picturesIn(shownIn(line)),
-      says: say(line.says),
+      pictures: picturesIn(line.shows),
+      says: line.says,
     }),
   );
   const deep = Math.floor((foot - top) / Math.max(1, rows.length));
@@ -202,13 +203,13 @@ export function drawCard(
       if (n % 2 === 0) fill(canvas, box, INK.panel);
       frame(canvas, box, INK.dim);
     }
-    const x = isMiddle ? (wide - long) / 2 : isBack ? wide - edge - long : edge;
+    const x = isMiddle ? (wide - long) / 2 : edge;
     drawRebus(canvas, kit, row, { x, y: y + 1 }, size, seconds);
     const set = { ink: INK.dim } as const;
     if (isUnder) {
       const said = font.wrapped(row.says, wide - edge * 2)[0] ?? '';
-      const align = isMiddle ? 'middle' : isBack ? 'right' : 'left';
-      const from = { left: edge, middle: wide / 2, right: wide - edge }[align];
+      const align = isMiddle ? 'middle' : 'left';
+      const from = isMiddle ? wide / 2 : edge;
       font.write(canvas, said, { x: from, y: y + side + 4 }, { ...set, align });
       continue;
     }
@@ -223,17 +224,17 @@ export function drawCard(
         canvas,
         line,
         {
-          x: isBack ? wide - edge - long - gap * 2 : edge + long + gap * 2,
+          x: edge + long + gap * 2,
           y: from + nth * font.leading + 1,
         },
-        { ...set, align: isBack ? 'right' : 'left' },
+        set,
       );
     }
   }
   if (!isFine) return;
   font.write(
     canvas,
-    font.wrapped(say(kin), wide - 8)[0] ?? '',
+    font.wrapped(kin, wide - 8)[0] ?? '',
     { x: wide / 2, y: tall - font.leading },
     { ink: INK.other, align: 'middle' },
   );

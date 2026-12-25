@@ -21,7 +21,7 @@ const THOUGHTFUL: ReadonlySet<Aim['want']> = new Set([
   'many',
 ]);
 
-const within = (value: number): number => Math.max(0, Math.min(1, value));
+const asShare = (value: number): number => Math.max(0, Math.min(1, value));
 
 /** How much of a threat a kind is by itself. */
 function menaceOf(kind: Kind): number {
@@ -41,13 +41,13 @@ export function temperOf(design: Design): Temper {
   const isLate = losses.some(({ when }) => when === 'late');
   const isYours = laws.time === 'yours';
   const shoots = deed?.do === 'shoot';
-  const threat = within(
+  const threat = asShare(
     menace +
       0.25 * Number(laws.dark > 0) +
       0.25 * Number(laws.closing > 0) +
       0.15 * Number(lives === 1),
   );
-  const haste = within(
+  const haste = asShare(
     0.3 * Number(isLate) +
       0.3 * Number((meter?.drains ?? 0) > 0) +
       0.2 * Number(HURRIED.has(control)) +
@@ -55,7 +55,7 @@ export function temperOf(design: Design): Temper {
       quickens -
       0.5 * Number(isYours),
   );
-  const puzzle = within(
+  const puzzle = asShare(
     0.4 * Number(THOUGHTFUL.has(aim.want)) +
       0.2 * Number(PATIENT.has(control)) +
       0.3 * Number(laws.time !== 'flows') +
@@ -63,7 +63,9 @@ export function temperOf(design: Design): Temper {
       0.15 * Number(reactions.length > 0) -
       0.3 * Number(shoots),
   );
-  const calm = within(0.9 - 0.9 * threat - 0.6 * haste + 0.2 * Number(isYours));
+  const calm = asShare(
+    0.9 - 0.9 * threat - 0.6 * haste + 0.2 * Number(isYours),
+  );
   return { threat, haste, calm, puzzle };
 }
 

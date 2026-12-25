@@ -65,6 +65,13 @@ function anyMove({ control, deed }: Design, chance: () => number): number {
   return isUseful && chance() < 0.4 ? stick | PAD.button : stick;
 }
 
+/** Whether what does the work goes its own way, and so answers a move only much later. */
+const hasBall = ({ kinds }: Design): boolean =>
+  kinds.some(
+    (kind) =>
+      kind.form === 'body' && kind.role === 'tool' && kind.drive.do === 'drift',
+  );
+
 /** Whoever plays: says what to hold for the next move. */
 export type Player = (world: World) => number;
 
@@ -94,7 +101,8 @@ export function flailing(design: Design, seed: number): Player {
  */
 export function planning(game: Game, hand: Hand, seed: number): Player {
   const { design } = game;
-  const { sight, tries, slips, isHuman } = hand;
+  const { tries, slips, isHuman } = hand;
+  const sight = hand.sight * (hasBall(design) ? 2 : 1);
   const move = moveOf(design);
   const chance = drawsOf(seed);
   const [start, ahead] = [blankWorld(), blankWorld()];

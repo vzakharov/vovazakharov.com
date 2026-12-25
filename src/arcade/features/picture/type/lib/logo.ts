@@ -7,7 +7,6 @@ import {
   type Span,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
-import { standing } from '../model/tongue';
 import { type Node, type Script, strokesOf } from './strokes';
 
 export const PENS = ['round', 'square', 'diamond'] as const;
@@ -65,7 +64,7 @@ function typeset(
   const { stem } = lettering;
   const letters: Placed[] = [];
   let at = 0;
-  for (const letter of standing(line, lettering.tongue)) {
+  for (const letter of line) {
     const strokes = strokesOf(letter, lettering);
     if (strokes.length === 0) {
       at += 2.6;
@@ -169,7 +168,7 @@ function faceInk(
       return band > 0.92 - down * 0.5 ? INK.black : shade;
     }
     case 'inline': {
-      return far < 0.34 ? INK.gleam : shade;
+      return far < 0.34 ? INK.white : shade;
     }
     case 'chisel': {
       if (far < 0.42) return shade;

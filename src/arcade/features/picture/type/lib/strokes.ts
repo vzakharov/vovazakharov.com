@@ -1,13 +1,13 @@
 import { ALWAYS_CUT, LETTERS, STAND_INS } from '../config/letters';
-import type { Tongue } from '../model/tongue';
+import type { Glyphs } from '../model/glyphs';
 
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
 export type Node = readonly [number, number];
 
 /** How a machine's letters are written, small or large. */
 export type Script = {
-  /** Null for Latin letters. */
-  tongue: Tongue | null;
+  /** Null where all is Latin. */
+  glyphs: Glyphs | null;
   /** Whether corners are square rather than cut. */
   square: boolean;
   /** How far down the middle bar of a letter lies, 3 being half way. */
@@ -31,9 +31,9 @@ function squared(way: readonly Node[]): Node[] {
 /** The strokes of `letter`; none for a space, a box for what no ROM has. */
 export function strokesOf(letter: string, script: Script): Node[][] {
   if (letter === ' ') return [];
-  const { tongue, square, waist } = script;
-  const own = tongue?.letters[letter];
+  const { glyphs, square, waist } = script;
   const known = STAND_INS[letter] ?? letter.toUpperCase();
+  const own = glyphs?.[known];
   const written = own ?? LETTERS[known] ?? '00 40 46 06 00';
   const isSquare = square && own === undefined && !ALWAYS_CUT.has(known);
   const sunk = (y: number): number =>

@@ -4,12 +4,10 @@ import type {
   Kind,
   KindId,
   Role,
+  Words,
 } from '@/arcade/entities/game';
 
-import type { Told } from '../../signs';
 import type { Thing } from '../../sprites';
-import type { Tongue } from '../../type';
-import type { Machine } from '../model/machine';
 import { bearingOf } from './bearing';
 import {
   type Floor,
@@ -18,6 +16,7 @@ import {
   type Wall,
   WALLS,
 } from '../../tiles';
+import type { Machine } from '../model/machine';
 
 /** How one kind of a design is shown on its machine. */
 export type Member = {
@@ -63,11 +62,7 @@ const SPARE = [
 ];
 
 /** Each its own letter, its name's own where that is free. */
-function lettersOf(
-  design: Design,
-  words: Told,
-  tongue: Tongue | null,
-): string[] {
+function lettersOf(design: Design, words: Words): string[] {
   const taken = new Set<string>();
   const signs: Partial<Record<Role, string>> = {
     quarry: '*',
@@ -81,12 +76,9 @@ function lettersOf(
     if (role === 'ground') return '#';
     if (role === 'trail') return ':';
     const english = words.names[id]?.one ?? '';
-    const name = tongue?.say(english) ?? english.toUpperCase();
+    const name = english.toUpperCase();
     const sign = signs[role] ?? '?';
-    const wished =
-      form === 'tile'
-        ? [sign, ...Array.from(name)]
-        : [...Array.from(name), sign];
+    const wished = form === 'tile' ? [sign, ...name] : [...name, sign];
     const spare = [...wished, ...SPARE];
     const letter = spare.find((one) => one !== ' ' && !taken.has(one)) ?? 'X';
     taken.add(letter);
@@ -103,12 +95,12 @@ const bodyReach = (size: number): number =>
 
 /** Every kind of `design` as this machine shows it. */
 export function castOf(
-  { design, words, tongue, rolls: all }: Machine,
+  { design, words, rolls: all }: Machine,
   isWire: boolean,
 ): Member[] {
   const rolls = all.under('cast');
   const { kinds, laws } = design;
-  const letters = lettersOf(design, words, tongue);
+  const letters = lettersOf(design, words);
   const walls = rolls.shuffled('walls', isWire ? WIRES : ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
   let nthWall = 0;

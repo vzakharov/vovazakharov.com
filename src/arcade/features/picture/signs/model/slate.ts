@@ -80,8 +80,6 @@ export function slateOn(canvas: Canvas, box: Box, seconds: number): Slate {
 export type Drawn = {
   /** Which ways a stick can be pushed there, each a step across and down. */
   ways: ReadonlyArray<readonly [number, number]>;
-  /** Whether what is read first is on the right. */
-  isBack: boolean;
   /** Whether no more than their edges are drawn. */
   isWire: boolean;
 };
