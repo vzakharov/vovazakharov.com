@@ -250,6 +250,21 @@ its player stands: the lettering first, since a card of rules nobody can read is
 a wall. The floor's look is the cube's, so the lead turns it down and the cube
 session looks at it seated and from across the room.
 
+And on my having cut that tube to a third all over:
+
+> I think we can try this mechanics: the outer view stays more or less the same
+> (maybe just a tad subtler), but as you start playing the outer layer all but
+> fades (not on-off though, there should be a transition) immersion and stuff,
+> as if you "stop noticing" it
+
+So the floor's tube is as it was, a tad subtler, and how much of it an eye sees
+is the eye's own state: it goes to next to nothing over the first seconds of
+play and comes back, slower, once the player has got up. It is attention rather
+than the glide into the seat, so it goes on fading after the eye has arrived,
+and dying brings a little of it back. Only the lens reads it, which is how one
+player's eye presents the world, so two players still stand in the same room.
+The cube session builds it.
+
 On the review board:
 
 > when building the board don't generate the artifact itself, as two sessions
