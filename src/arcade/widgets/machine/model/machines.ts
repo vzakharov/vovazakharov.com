@@ -3,7 +3,7 @@ import { rollsOf } from '@/arcade/shared/rolls';
 import type { Found, Slot } from '@/arcade/entities/game';
 import { type Glyphs, paintBoot } from '@/arcade/features/picture';
 
-import { attracting } from './attract';
+import { type Attract, attracting } from './attract';
 import { holdingOf } from './holding';
 import type { Held, Machine, Machines } from './machine';
 import { playedBy, playedByExpert } from './plays';
@@ -50,7 +50,7 @@ export function createMachines({
   const machines = new Map<string, Machine>();
   /** What has been found out of each: its sentence, and the verdict once there is one. */
   const known = new Map<string, { text: string; verdict: Held['verdict'] }>();
-  type Kept = { held: Held; attract: ReturnType<typeof attracting> };
+  type Kept = { held: Held; attract: Attract };
   const kept = new Map<string, Kept>();
   let plays = 0;
 
@@ -97,7 +97,11 @@ export function createMachines({
         const seconds = epochMs / 1000;
         const mine = keeping(tag);
         if (mine === null) boot(seconds, glass);
-        else mine.attract(seconds, glass);
+        else mine.attract.paint(seconds, glass);
+      },
+      turnedAt: (epochMs) => {
+        const mine = keeping(tag);
+        return mine && mine.attract.turnedAt(epochMs / 1000) * 1000;
       },
       marquee: (glass) => {
         const mine = held();

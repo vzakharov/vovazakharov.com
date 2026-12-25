@@ -52,14 +52,18 @@ function tableOf({ text }: Held, best: number | null) {
   return all.toSorted((one, other) => other.score - one.score).slice(0, ROWS);
 }
 
+/** What a machine shows while nobody plays, over and over. */
+export type Attract = {
+  paint: (seconds: number, glass: Glass) => void;
+  /** When the turn that is on at `seconds` began, its title first. */
+  turnedAt: (seconds: number) => number;
+};
+
 /**
  * What a machine shows while nobody plays, as a function of the clock alone:
  * its name, how it is played, the expert at it, and the best scores by turns.
  */
-export function attracting(
-  held: Held,
-  bestOf: () => number | null,
-): (seconds: number, glass: Glass) => void {
+export function attracting(held: Held, bestOf: () => number | null): Attract {
   const { picture, game, words, verdict, kin } = held;
   const round = (verdict?.best.ticks ?? 0) / TICKS + PARTING;
   const demo = verdict === null ? 0 : Math.min(DEMO, round);
@@ -86,8 +90,10 @@ export function attracting(
     playing.session.paint(glass);
   };
 
-  return (clock, glass) => {
-    const seconds = (clock + ahead) % cycle;
+  const intoTurn = (clock: number): number => (clock + ahead) % cycle;
+
+  const paint = (clock: number, glass: Glass): void => {
+    const seconds = intoTurn(clock);
     if (seconds < TITLE) {
       picture.paint({ show: 'title', prompt: 'PRESS BUTTON', seconds }, glass);
       return;
@@ -105,4 +111,6 @@ export function attracting(
     const scores = tableOf(held, bestOf());
     picture.paint({ show: 'scores', scores, seconds: later }, glass);
   };
+
+  return { paint, turnedAt: (clock) => clock - intoTurn(clock) };
 }

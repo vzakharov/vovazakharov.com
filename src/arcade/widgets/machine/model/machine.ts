@@ -31,6 +31,8 @@ export type Machine = {
   held: () => Held | null;
   /** Paints the glass as whoever passes at `epochMs` sees it, which is the same for everybody. */
   show: (epochMs: number, glass: Glass) => void;
+  /** When what it shows at `epochMs` last came round to its title; null until its game has been found. */
+  turnedAt: (epochMs: number) => number | null;
   /** Paints the lit panel over the glass: the game's name; dark until it has been found. */
   marquee: (glass: Glass) => void;
   /** Has it call out to whoever passes; what comes back stops it. Silent until its game has been found. */
