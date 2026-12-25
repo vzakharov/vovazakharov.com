@@ -36,6 +36,10 @@ function asked({
       throw new Error('Nobody asked for its name');
     },
     cardPages: 1,
+    partAt: () => {
+      throw new Error('Nobody went anywhere');
+    },
+    behind: () => [],
   };
   const record: Offer['record'] = async () => {
     puts += 1;

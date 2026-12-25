@@ -67,6 +67,7 @@ export function attracting(held: Held): Attract {
       seed: null,
       says: {
         won: ({ words }) => words.victory,
+        again: ({ words }) => words.defeat,
         lost: ({ words }) => words.defeat,
       },
     });

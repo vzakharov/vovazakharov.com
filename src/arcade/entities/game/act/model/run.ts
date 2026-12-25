@@ -1,3 +1,5 @@
+import type { Point as Spot } from '@/scene/shared/lib/plane';
+
 import type { WithLives } from '../../design';
 import {
   begin,
@@ -5,7 +7,6 @@ import {
   type Carried,
   comeOut,
   copyWorld,
-  type Happening,
   isUnderWay,
   type Standing,
   standingOf,
@@ -18,19 +19,26 @@ import {
 /** An act made ready to be played, with whatever else its player keeps by it. */
 export type Staged<Act> = WithGame & { inside: Act | null };
 
-/**
- * An act under way: its `lives` are what the player came into it with, by its
- * beginning or back out of a door, and `out` is the one it is behind a door of.
- */
-type Scene<Act> = WithLives & {
-  act: Act;
-  state: World;
-  /** How many of its doors have been gone through. */
-  entered: number;
+/** An act, and how things stand on its board. */
+export type Played<Act> = { act: Act; board: World };
+
+/** An act under way, as whoever looks at it finds it. */
+export type Place<Act> = Played<Act> & {
   /** How it was before its last tick, for one with doors: where a player who loses in there comes out. */
   before: World | null;
-  out: Scene<Act> | null;
+  /** Where on its board the last door gone through was; null while none has been. */
+  door: Spot | null;
+  /** The one it is behind a door of. */
+  out: Place<Act> | null;
 };
+
+/** One as it is run: its `lives` are what the player came into it with, by its beginning or back out of a door. */
+type Scene<Act> = Place<Act> &
+  WithLives & {
+    /** How many of its doors have been gone through. */
+    entered: number;
+    out: Scene<Act> | null;
+  };
 
 /** How a whole game goes. */
 export type Going = {
@@ -41,8 +49,8 @@ export type Going = {
 };
 
 export type Ticking<Act> = Going & {
-  /** The act that is on, and how it stands. */
-  now: () => { act: Act; world: World };
+  /** The act that is on: the same place for as long as it is, whatever goes on there. */
+  now: () => Place<Act>;
   /** Runs one tick on, with `input`, `PAD`'s bits, held on the panel. */
   tick: (input: number, tell: Tell) => void;
 };
@@ -89,17 +97,17 @@ export function runOf<Act extends Staged<Act>>(
     const { game, inside } = act;
     const luck = seed ?? game.design.seed;
     const doors = seed === null ? 0 : (out?.entered ?? 0);
-    const world = begin(game, luck, turnOf(round), carried, doors);
-    const { lives } = standingOf(game, world);
+    const board = begin(game, luck, turnOf(round), carried, doors);
+    const { lives } = standingOf(game, board);
     const before = inside === null ? null : blankWorld();
-    return { act, state: world, lives, entered: 0, before, out };
+    return { act, board, lives, entered: 0, before, door: null, out };
   };
   let now = sceneOf(actOf(round), null, null);
 
   /** How the act that is on stands; one behind a door is lost with the first life. */
   const standing = (): Standing => {
-    const { act, state: world, lives, out } = now;
-    const stands = standingOf(act.game, world);
+    const { act, board, lives, out } = now;
+    const stands = standingOf(act.game, board);
     const isThrownOut = out !== null && stands.lives < lives;
     return {
       ...stands,
@@ -108,12 +116,14 @@ export function runOf<Act extends Staged<Act>>(
     };
   };
 
-  const enter = (scene: Scene<Act>): void => {
-    const { act, state: world } = scene;
+  /** Takes the player through the door at `door`. */
+  const enter = (scene: Scene<Act>, door: Spot): void => {
+    const { act, board } = scene;
     if (act.inside === null) return;
-    const { score, lives } = standingOf(act.game, world);
+    const { score, lives } = standingOf(act.game, board);
     now = sceneOf(act.inside, { score, lives }, scene);
     scene.entered += 1;
+    scene.door = door;
   };
 
   /** Puts the player back out of what is behind a door. */
@@ -122,8 +132,8 @@ export function runOf<Act extends Staged<Act>>(
     const isWon = status === 'won';
     // A game lost by anything but a death costs one here.
     const lives = isWon || left < now.lives ? left : left - 1;
-    if (!isWon && out.before !== null) copyWorld(out.before, out.state);
-    comeOut(out.act.game, out.state, { score, lives, isWon }, tell);
+    if (!isWon && out.before !== null) copyWorld(out.before, out.board);
+    comeOut(out.act.game, out.board, { score, lives, isWon }, tell);
     // With none left, every door on the way out is lost as well.
     if (lives > 0) out.lives = lives;
     now = out;
@@ -136,22 +146,20 @@ export function runOf<Act extends Staged<Act>>(
   };
 
   return {
-    now: () => {
-      const { act, state: world } = now;
-      return { act, world };
-    },
+    now: () => now,
     standing,
     tick: (input, tell) => {
       const scene = now;
       if (standing().status !== 'playing') return;
-      const { act, state: world, before } = scene;
-      if (before !== null) copyWorld(world, before);
-      const heard = new Set<Happening>();
-      tick(act.game, world, input, (what, ...where) => {
-        heard.add(what);
-        tell(what, ...where);
+      const { act, board, before } = scene;
+      if (before !== null) copyWorld(board, before);
+      const doors: Spot[] = [];
+      tick(act.game, board, input, (what, kind, x, y) => {
+        if (what === 'enter') doors.push({ x, y });
+        tell(what, kind, x, y);
       });
-      if (heard.has('enter')) enter(scene);
+      const [door] = doors;
+      if (door !== undefined) enter(scene, door);
     },
     goOn: (tell) => {
       if (now.out !== null) {
@@ -166,6 +174,6 @@ export function runOf<Act extends Staged<Act>>(
       now = sceneOf(actOf(round), { score, lives }, null);
       return true;
     },
-    isLost: () => now.out === null && !isUnderWay(now.state) && next() === null,
+    isLost: () => now.out === null && !isUnderWay(now.board) && next() === null,
   };
 }

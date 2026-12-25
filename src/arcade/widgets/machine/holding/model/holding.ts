@@ -89,7 +89,7 @@ export function holdingOf(
   const says = sayings ?? sayingsOf(designs, number);
   const dice = rollsOf(number);
 
-  const castOf = (designed: Designed): Cast => {
+  const castOf = (designed: Designed, outer: Cast | null = null): Cast => {
     const { genome, design, inside } = designed;
     const nth = all.indexOf(designed);
     const words = says[nth];
@@ -99,14 +99,15 @@ export function holdingOf(
     const { title: name } = words;
     const rolls = dice.under('sound');
     const by = composerOf?.(spelled, nth, name);
-    return {
+    const cast: Cast = {
       genome,
       ...pick(shown, 'design', 'words'),
       game: gameOf(design),
-      picture: pictureOf(shown),
+      picture: pictureOf(shown, {}, outer?.picture.behind),
       sound: soundOf({ design, rolls, name, by }),
-      inside: inside && castOf(inside),
+      inside: null,
     };
+    return { ...cast, inside: inside && castOf(inside, cast) };
   };
   const acts = designs.map((one) => castOf(one));
   const [first] = acts;

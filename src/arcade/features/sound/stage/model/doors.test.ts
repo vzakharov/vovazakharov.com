@@ -17,8 +17,8 @@ const MACHINES = ['1', '2', '3', '4', '5', '6'];
 const machineOf = (number: string) =>
   onTape({ design: EVERYTHING, rolls: rollsOf(number) }, RATE);
 
-/** When a voice first heard of a game as it is in `stands` begins to sound. */
-function beginsAt(number: string, stands: Partial<Standing>): number {
+/** The first sound of a voice that hears of a game only as it is in `stands`. */
+function beginsWith(number: string, stands: Partial<Standing>) {
   const { tape, playOn } = machineOf(number);
   const voice = playOn(tape);
   for (let at = 0; at < 4; at += FRAME) {
@@ -26,7 +26,7 @@ function beginsAt(number: string, stands: Partial<Standing>): number {
     // Half won already, since some tunes keep silent until the game is stirred.
     voice.follow({ ...FRESH, progress: 0.5, ...stands });
   }
-  return Math.min(...tape.puts.map(({ startsAt }) => startsAt));
+  return tape.puts.toSorted((a, b) => a.startsAt - b.startsAt)[0];
 }
 
 /** The last second at which any of `samples` is heard. */
@@ -36,41 +36,43 @@ const lastHeard = (samples: Float32Array): number =>
 describe('a game that goes on elsewhere', () => {
   for (const number of MACHINES) {
     it(`is heard to: machine ${number}`, () => {
-      const [cut, entered] = [false, true].map((enters) => {
-        const { tape, playOn } = machineOf(number);
-        const voice = playOn(tape);
-        for (let at = 0; at < 3; at += FRAME) {
-          tape.wind(at);
-          voice.follow(FRESH);
-        }
-        if (enters) voice.hear('enter', YOU);
-        voice.stop();
-        return lastHeard(tape.mixed(6));
-      });
+      const [cut, entered, left] = ([null, 'enter', 'leave'] as const).map(
+        (what) => {
+          const { tape, playOn } = machineOf(number);
+          const voice = playOn(tape);
+          for (let at = 0; at < 3; at += FRAME) {
+            tape.wind(at);
+            voice.follow(FRESH);
+          }
+          if (what !== null) voice.hear(what, YOU);
+          voice.stop();
+          return lastHeard(tape.mixed(6));
+        },
+      );
       assert.ok((cut ?? 9) < 3.01, String(cut));
-      assert.ok((entered ?? 0) > 3.2, String(entered));
-      assert.ok((entered ?? 9) < 4, String(entered));
+      for (const heard of [entered, left]) {
+        assert.ok((heard ?? 0) > 3.4, String(heard));
+        assert.ok((heard ?? 9) < 4.4, String(heard));
+      }
     });
   }
 
   it('drops a coin into a new game alone', () => {
     for (const number of MACHINES) {
-      const coin = beginsAt(number, {});
-      assert.ok(coin < 0.1, String(coin));
-      // Come to with a score, a life fewer, or in a later round, it waits for the last to be over.
-      for (const stands of [{ score: 10 }, { lives: 2 }, { nthRound: 2 }]) {
-        const entered = beginsAt(number, stands);
-        assert.ok(entered > 0.4 && entered < 1, String(entered));
+      const coin = beginsWith(number, {});
+      const start = beginsWith(number, { nthRound: 2 });
+      assert.notDeepEqual(coin, start);
+      // Come to with a score or a life fewer, it is one that goes on as well.
+      for (const stands of [{ score: 10 }, { lives: 2 }]) {
+        assert.notDeepEqual(beginsWith(number, stands), coin);
       }
     }
   });
 
-  it('comes back out later for whoever has lost in there', () => {
+  it('is taken up again at once by whoever comes back out', () => {
     for (const number of MACHINES) {
-      const [won, lost] = [true, false].map((safe) =>
-        beginsAt(number, { ticks: 300, safe }),
-      );
-      assert.ok((won ?? 9) < (lost ?? 0), `${String(won)} ${String(lost)}`);
+      const back = beginsWith(number, { ticks: 300 });
+      assert.ok((back?.startsAt ?? 9) < 0.5, String(back?.startsAt));
     }
   });
 

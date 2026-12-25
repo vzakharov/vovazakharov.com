@@ -2,14 +2,8 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design } from '@/arcade/entities/game';
 
 import type { Wiry } from '../../canvas';
-import { castOf, type Member } from '../../cast';
-import {
-  type GunName,
-  GUNS,
-  type Hour,
-  type Inks,
-  paletteOf,
-} from '../../colour';
+import { castOf } from '../../cast';
+import { type GunName, GUNS, type Hour, lent, paletteOf } from '../../colour';
 import { EYES } from '../../growth';
 import { type ChipName, CHIPS, type Develops } from '../../hardware';
 import type { Machine } from '../../machine';
@@ -26,6 +20,7 @@ import {
 } from '../../type';
 import { chosen, type Fixed, type Vantage } from './choose';
 import { type Equipped, type Layout, layoutOf } from './layout';
+import { type Lent, lentOf, type Outer, type Troupe } from './outer';
 
 /** Which way a board goes on past its edges, in again at the far side. */
 type Goes = { across: boolean; along: boolean };
@@ -34,17 +29,18 @@ export type Looping = { goes: Goes };
 /** All that is a machine's own in how it looks. */
 export type Kit = Equipped &
   Looping &
+  Troupe &
   Wiry & {
-    palette: Inks;
     sheet: Sheet;
     tiling: Tiling;
-    cast: readonly Member[];
     /** Its letters at their narrowest, for what is long. */
     fine: Font;
     /** `font` in Latin, whatever the machine is lettered in, for what has to be understood. */
     plain: Font;
     lettering: Lettering;
     layout: Layout;
+    /** What its game is inside of, the outermost first. */
+    outers: readonly Lent[];
     /** Whether no wall of the board's own shows where it ends. */
     isBare: boolean;
     /** One of several ways of saying a thing, thrown under `name`. */
@@ -127,18 +123,27 @@ const PLAINER: Partial<Record<Develops, Partial<Lettering>>> = {
   beam: { stance: 'flat', edging: 0, back: 2 },
 };
 
-/** What `machine` looks like, the hardware as `fixed` where that is said. */
-export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
+/** What `machine` looks like, the hardware as `fixed` where that is said, and its game inside of `within`. */
+export function kitOf(
+  machine: Machine,
+  fixed: Fixed = {},
+  within: readonly Outer[] = [],
+): Kit {
   const { design, rolls, glyphs } = machine;
   const { chip, view } = chosen(design, rolls, fixed);
   const { gun, wide, tall } = CHIPS[chip];
   const guns: readonly GunName[] =
     chip === 'board' ? ['steps', 'steps', 'four', 'free'] : [gun];
-  const palette = paletteOf(design, rolls.under('colour'), {
+  const outers = lentOf(within);
+  const inks = paletteOf(design, rolls.under('colour'), {
     gun: GUNS[rolls.among('gun', guns)],
     hour: hourOf(chip, view, rolls),
     vivid: rolls.among('vivid', [0.75, 1, 1.15, 1.3]),
   });
+  const palette = lent(
+    inks,
+    outers.map(({ dyes }) => dyes),
+  );
   const isWire = CHIPS[chip].monitor === 'vector';
   const sheet = sheetOf(
     {
@@ -179,6 +184,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     chip,
     view,
     palette,
+    outers,
     sheet,
     tiling: tilingOf(rolls.among('round', isSmall ? [0, 1] : [0, 2, 3, 4])),
     cast: castOf(machine, isWire),

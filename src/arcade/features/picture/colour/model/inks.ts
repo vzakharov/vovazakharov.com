@@ -26,7 +26,12 @@ export const ROW = {
   flash: 7,
   /** The first of the kinds'. */
   kinds: 8,
+  /** The first of those kept for what a game is inside of, `OUTERS` of them. */
+  outer: 29,
 } as const;
+
+/** How many of the games one is inside of are shown, the nearest ones. */
+export const OUTERS = 3;
 
 export const INK_ROWS = 32;
 

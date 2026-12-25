@@ -5,6 +5,9 @@ import type { Point as Spot } from '@/scene/shared/lib/plane';
 import type { Row } from '@/arcade/shared/scores';
 import type { Game, Happening, WithKind, World } from '@/arcade/entities/game';
 
+/** How many pages come before a card's own, and how many there are with them. */
+export type Among = { before: number; altogether: number };
+
 /** Something that has just happened at a place in cells, for as long as it is worth a flash. */
 export type Mark = Spot &
   WithKind & {
@@ -42,11 +45,13 @@ export type Scene = Timed &
         marks: readonly Mark[];
         /** A line over the board, as between rounds; null for none. */
         over: string | null;
+        /** How many seconds whoever has just come in is reminded of what is to be done; null once they are not. */
+        reminded?: number | null;
       }
     /** The name, the maker and the year, and a line that blinks. */
     | { show: 'title'; prompt: string }
-    /** How it is played, and a line at its foot. */
-    | { show: 'card'; foot: string }
+    /** How it is played, and a line at its foot, its pages `among` those of other cards. */
+    | { show: 'card'; foot: string; among?: Among }
     | (Listing & { show: 'scores' })
     | (Asking & { show: 'asks' })
   );

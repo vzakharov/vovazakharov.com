@@ -14,6 +14,10 @@ const LONGEST_FRAME = 0.2;
 /** What the glass says when a round is won that the critic's best could not win. */
 const FEAT = 'THE EXPERT NEVER DID THAT';
 
+/** What it says when a round is lost, and so many lives are left. */
+const spared = (lives: number): string =>
+  lives === 1 ? 'LAST LIFE' : `${String(lives)} LIVES LEFT`;
+
 type PlayOf = WithLuck & {
   heard: Heard;
   hands: Hands<Cast>;
@@ -58,6 +62,8 @@ export function seatAt({ acts, verdicts }: Held, isExpert: boolean) {
       says: {
         won: (act: Cast, round: number): string =>
           isUnbeaten(act, round) ? FEAT : act.words.victory,
+        again: ({ words }: Cast, lives: number): string =>
+          `${words.defeat} ${spared(lives)}`,
         lost: ({ words }: Cast): string => words.defeat,
       },
     },

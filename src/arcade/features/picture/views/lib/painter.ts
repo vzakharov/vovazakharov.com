@@ -44,6 +44,9 @@ const PAINTERS: Record<Kit['view'], Way> = {
   },
 };
 
+/** How the board of `kit`'s machine is seen, whatever it is painted in. */
+export const gazeOf = (kit: Kit): Gaze => PAINTERS[kit.view].gaze(kit).gaze;
+
 /** What paints the games of `kit`'s machine: with `beam` where its tube has one, else in letters, segments or dots. */
 export function painterOf(kit: Kit, beam: Beam | null): Painter {
   const { painter, gaze } = PAINTERS[kit.view];

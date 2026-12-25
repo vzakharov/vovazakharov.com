@@ -32,6 +32,8 @@ const UNSEEN: Picture = {
     // Nor from the street.
   },
   cardPages: 1,
+  partAt: () => ({ x: 0.5, y: 0.5, filling: 1 }),
+  behind: () => [],
 };
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
@@ -68,7 +70,7 @@ export function playTaped(
         },
       }),
       seed,
-      says: { won: () => '', lost: () => '' },
+      says: { won: () => '', again: () => '', lost: () => '' },
     });
     return { moves, session };
   };

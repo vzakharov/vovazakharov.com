@@ -5,8 +5,11 @@ export { PAGE_STANDS } from './screens';
 export {
   type Guise,
   guiseOf,
+  type Leaflet,
+  leafletOf,
   paintBoot,
   paintFault,
+  passing,
   type Picture,
   pictureOf,
   type WithPicture,

@@ -10,7 +10,7 @@ import {
 } from '@/arcade/entities/game';
 
 import type { Canvas, Laid, Spot, WithInkRow } from '../../canvas';
-import type { Member } from '../../cast';
+import type { Member, WithMember } from '../../cast';
 import { ROW } from '../../colour';
 import type { Pose } from '../../growth';
 import type { Kit } from '../../kit';
@@ -19,8 +19,10 @@ import type { Scene } from '../../scene';
 /** A game as its glass shows it. */
 export type Playing = Extract<Scene, { show: 'game' }>;
 
+export type WithPlaying = { scene: Playing };
+
 /** One of a cast somewhere on the board, in cells, and how it is drawn there. */
-export type Acting = Spot & Pose & Laid & { member: Member };
+export type Acting = Spot & Pose & Laid & WithMember;
 
 /** A body as it is drawn: where it is between two ticks, and what state it is in. */
 export type Actor = Acting & {
@@ -139,8 +141,7 @@ export function playerSpot(
 }
 
 /** A scene with what is worked out of it once for all who draw it. */
-export type Shown = {
-  scene: Playing;
+export type Shown = WithPlaying & {
   tally: Standing;
   actors: Actor[];
   /** The player's tail, and the line across the road at the gate that is next. */

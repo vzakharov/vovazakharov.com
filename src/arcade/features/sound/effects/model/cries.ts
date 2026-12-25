@@ -6,6 +6,9 @@ import { DEATHS } from './deaths';
 import { DEEDS } from './deeds';
 import { TOLD } from './told';
 
+/** Frames a way in or out of a door is sounded, of which it takes a few more. */
+const THROUGH = 48;
+
 /** What each happening adds to what it means, or sounds like by itself. */
 const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
   end: (ask) => {
@@ -95,11 +98,19 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       })),
     }),
   ]),
-  // Down a well, and the lid.
+  // Down a well, for as long as the way in takes.
   enter: ({ own, timbre }) => ({
-    tone: drawnOut(26, (share, n) => ({
+    tone: drawnOut(THROUGH, (share, n) => ({
       semitone: own + 19 - 31 * share + ([0, 7, 12][n % 3] ?? 0),
-      volumeStep: 13 - 3 * share,
+      volumeStep: 13 - 4 * share,
+      timbre,
+    })),
+  }),
+  // And up out of it again.
+  leave: ({ own, timbre }) => ({
+    tone: drawnOut(THROUGH, (share, n) => ({
+      semitone: own - 12 + 31 * share + ([0, 7, 12][n % 3] ?? 0),
+      volumeStep: 9 + 4 * share,
       timbre,
     })),
   }),

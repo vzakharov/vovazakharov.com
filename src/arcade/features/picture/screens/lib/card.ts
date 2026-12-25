@@ -4,9 +4,11 @@ import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
+import type { Among } from '../../scene';
 import type { Font } from '../../type';
-import { headOf } from './page';
+import { headOf, whereabouts } from './page';
 import { drawRebus, picturesIn, type Pitch } from './rebus';
+import { iconOf, trailOf } from './trail';
 
 /** One thing to know: its rebus, and the same in words, line by line. */
 type Row = WithTall & {
@@ -96,7 +98,12 @@ export const PAGE_STANDS = 4.5;
 /** A machine's card: how many pages it has, and what paints the one whose turn it is. */
 export type Card = {
   pages: number;
-  draw: (canvas: Canvas, closing: string, seconds: number) => void;
+  draw: (
+    canvas: Canvas,
+    closing: string,
+    seconds: number,
+    among?: Among,
+  ) => void;
 };
 
 /**
@@ -107,11 +114,9 @@ export function cardOf(kit: Kit): Card {
   const { chip, font, fine, rolls } = kit;
   const { wide, tall } = CHIPS[chip];
   const isFine = tall >= 240;
-  const heading = kit.phrase('page/head', [
-    'HOW TO PLAY',
-    'INSTRUCTIONS',
-    'MISSION',
-  ]);
+  const heading =
+    whereabouts(kit, wide) ??
+    kit.phrase('page/head', ['HOW TO PLAY', 'INSTRUCTIONS', 'MISSION']);
   const top = headOf(kit, heading).foot;
   const foot = tall - (isFine ? font.leading + 3 : 0);
   const edge = isFine ? Math.round(wide / 26) : 2;
@@ -145,19 +150,25 @@ export function cardOf(kit: Kit): Card {
       letters.write(canvas, line, at, { ink: INK.text, align });
     }
   };
-  /** Which page it is, as a mark for each in the lowest corner. */
-  const drawMarks = (canvas: Canvas, page: number): void => {
-    const mark = isFine ? 4 : 2;
-    for (const n of pages.keys()) {
-      const x = wide - (pages.length - n) * (mark + 1);
-      const box = { x, y: tall - mark, wide: mark, tall: mark };
-      fill(canvas, box, n === page ? INK.text : INK.sky + 12);
+  const trail = trailOf(kit, iconOf(kit, { wide, tall }));
+  const mark = isFine ? 4 : 2;
+  /** Which page it is of `all`, as a mark for each in the lowest corner, low for any but that. */
+  const drawMarks = (canvas: Canvas, page: number, all: number): void => {
+    for (let n = 0; n < all; n += 1) {
+      const x = wide - edge - (all - n) * (mark + 1);
+      const high = n === page ? mark : mark / 2;
+      const box = { x, y: tall - 1 - high, wide: mark, tall: high };
+      fill(canvas, box, n === page ? INK.text : INK.dim);
     }
   };
 
   return {
     pages: pages.length,
-    draw: (canvas, closing, seconds) => {
+    draw: (canvas, closing, seconds, among) => {
+      const { before, altogether } = among ?? {
+        before: 0,
+        altogether: pages.length,
+      };
       // Few dots have no line to spare at the foot: the one over the page says both by turns.
       const isHeld = !isFine && font.widthOf(closing) <= wide;
       const isLate = seconds % PAGE_STANDS > PAGE_STANDS / 2;
@@ -185,8 +196,9 @@ export function cardOf(kit: Kit): Card {
         drawRow(canvas, page, row, y, seconds);
         y += row.tall + spare;
       }
-      if (pages.length > 1) drawMarks(canvas, nth);
+      if (altogether > 1) drawMarks(canvas, before + nth, altogether);
       if (!isFine) return;
+      trail.draw(canvas, { x: edge, y: tall - font.leading });
       const said = fine.wrapped(closing, wide - 8)[0] ?? '';
       const at = { x: wide / 2, y: tall - fine.leading };
       fine.write(canvas, said, at, { ink: INK.other, align: 'middle' });

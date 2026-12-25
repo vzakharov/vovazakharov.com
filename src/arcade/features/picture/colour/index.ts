@@ -1,5 +1,12 @@
 export { type GunName, GUNS } from './lib/guns';
-export { type Hour, type Inks, paletteOf } from './lib/palette';
+export {
+  type Hour,
+  type Inks,
+  lent,
+  type Paints,
+  paintsIn,
+  paletteOf,
+} from './lib/palette';
 export {
   FACE,
   INK,
@@ -7,6 +14,7 @@ export {
   inkOf,
   isBehind,
   isGround,
+  OUTERS,
   ROW,
   SKY,
   SLOT,

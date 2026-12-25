@@ -12,13 +12,14 @@ import {
   clamp,
   fill,
   frame,
-  lay,
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import { drawSign } from '../../signs';
 import type { Playing, Shown } from '../../staging';
+import { drawMember } from './member';
+import { iconOf, STANDING, trailOf } from './trail';
 
 /** How a machine shows how much there is of something. */
 const GAUGES = ['solid', 'cells', 'line', 'notches'] as const;
@@ -87,6 +88,8 @@ export const placed = (nth: number): string =>
   `${String(nth)}${['ST', 'ND', 'RD'][nth - 1] ?? 'TH'}`;
 
 const NAMES = [
+  /** What the game is inside of. */
+  'inside',
   'score',
   'place',
   'lives',
@@ -103,13 +106,10 @@ function figuresOf(
   { scene, tally }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
   const { score, lives, nthRound, progress, meter, time, rank, lap } = tally;
-  const { font, sheet, cast, palette, design, rolls } = kit;
+  const { font, cast, palette, design, rolls, outers } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;
-  const icon = {
-    wide: Math.round(((font.leading - 2) * canvas.wide * 3) / canvas.tall / 4),
-    tall: font.leading - 2,
-  };
+  const icon = iconOf(kit, canvas);
   const before = icon.wide + 2;
   const picture = (of: Sign | KindId, { x, y }: Spot): void => {
     if (typeof of === 'string') {
@@ -119,12 +119,8 @@ function figuresOf(
     }
     const member = cast[of];
     if (member === undefined) return;
-    const { texture, thing } = member;
-    const drawn =
-      texture === null
-        ? sheet.drawn(thing, { strides: 0, faces: 24 }, icon)
-        : kit.tiling({ texture, beside: 0, variant: 0, pictured: 0 }, icon);
-    lay(canvas, drawn, { x, y }, { inkRow: palette.rowOf(of) });
+    const inkRow = palette.rowOf(of);
+    drawMember(canvas, kit, { member, inkRow }, { x, y, ...icon }, STANDING);
   };
   const written = (of: Sign | KindId, text: string, ink: number): Figure => {
     const isBare = !isFine && of === 'points';
@@ -171,7 +167,17 @@ function figuresOf(
   const supply = cast.find((member) => member.nature.role === 'supply');
   const digits = String(score).padStart(rolls.among('digits', [4, 5, 6]), '0');
   const shown = Math.min(lives, isFine ? 6 : 3);
+  const trail = trailOf(kit, icon);
   return {
+    inside:
+      outers.length === 0
+        ? null
+        : {
+            wide: () => trail.wide,
+            draw: (at) => {
+              trail.draw(canvas, at);
+            },
+          },
     score: written('points', digits, INK.text),
     place:
       rank === null
@@ -245,15 +251,15 @@ export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
       to -= wide + 5;
     }
   };
-  const { score, place, lives, round, aim, meter, time } = figures;
+  const { inside, score, place, lives, round, aim, meter, time } = figures;
   if (arrangement === 'top') {
-    along(first, [score, place, lives], [round, time, meter, aim]);
+    along(first, [inside, score, place, lives], [round, time, meter, aim]);
     return;
   }
   if (arrangement === 'bars' && last !== undefined) {
     const isTurned = rolls.happens('turned', 0.5);
     const [above, below] = isTurned ? [last, first] : [first, last];
-    along(above, [score], [round, time]);
+    along(above, [inside, score], [round, time]);
     along(below, [lives, place], [aim, meter]);
     return;
   }

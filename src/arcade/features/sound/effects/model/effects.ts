@@ -28,6 +28,7 @@ export type Effect = Named &
 const WEIGHTS: Record<Happening, number> = {
   die: 20,
   enter: 14,
+  leave: 14,
   scare: 12,
   close: 9,
   tally: 8,

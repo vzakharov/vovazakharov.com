@@ -6,7 +6,7 @@ import { placed } from './figures';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
-  const { cast, font, layout, words } = kit;
+  const { cast, font, layout, outers, words } = kit;
   const [strip] = layout.strips;
   if (strip === undefined) return;
   const { score, lives, nthRound, progress, meter, time, rank, lap } = tally;
@@ -29,6 +29,9 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
     return `(${'='.repeat(lit)}${'.'.repeat(many - lit)})`;
   };
   line(words.title, INK.accent);
+  for (const { name, member } of outers) {
+    line(`IN ${name}`, INK.dim, member.sign);
+  }
   y += 4;
   line(`SCORE ${String(score).padStart(5, '0')}`, INK.text);
   line(`LIVES ${'@'.repeat(Math.min(lives, 6))}`, INK.text);

@@ -1,6 +1,6 @@
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
-import type { Design } from '../../design';
+import type { Design, KindId } from '../../design';
 import { compile, type Compiled } from '../../grammar';
 import { type Act, diceInside, diceOfAct, type Script } from './script';
 
@@ -10,13 +10,20 @@ export type Designed = Compiled & { inside: Designed | null };
 /** `design` as it is played behind a door: whoever loses their one life is put back out. */
 export const behindDoor = (design: Design): Design => ({ ...design, lives: 1 });
 
-/** How many doors `design` has to be gone through to win it. */
-export function doorsOf({ kinds, rules, aim }: Design): number {
-  if (aim.want === 'tally') return aim.count;
-  const doors = rules.filter(({ does }) =>
-    does.some((effect) => effect.do === 'enter'),
+/** The kinds of `design` that have a game behind them. */
+export const doorsIn = ({ rules }: Design): KindId[] =>
+  rules.flatMap(({ b, does }) =>
+    does.some((effect) => effect.do === 'enter') ? [b] : [],
   );
-  return doors.reduce((sum, { b }) => sum + (kinds[b]?.stock.count ?? 0), 0);
+
+/** How many doors `design` has to be gone through to win it. */
+export function doorsOf(design: Design): number {
+  const { kinds, aim } = design;
+  if (aim.want === 'tally') return aim.count;
+  return doorsIn(design).reduce(
+    (sum, kind) => sum + (kinds[kind]?.stock.count ?? 0),
+    0,
+  );
 }
 
 function designed({ genome, heat, inside }: Act, dice: Rolls): Designed | null {

@@ -2,10 +2,12 @@ export {
   behindDoor,
   type Designed,
   designsOf,
+  doorsIn,
   doorsOf,
   everyAct,
 } from './model/designs';
 export { type Log, type Outcome, outcomeOf } from './model/outcome';
+export { PASSING, type WithDoor } from './model/passage';
 export {
   type CanEnd,
   type Coin,

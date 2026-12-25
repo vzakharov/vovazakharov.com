@@ -1,1 +1,1 @@
-export { painterOf } from './lib/painter';
+export { gazeOf, painterOf } from './lib/painter';

@@ -6,6 +6,7 @@ export {
   type Playing,
   type Shown,
   shownOf,
+  type WithPlaying,
 } from './lib/actors';
 export { gleamOf, writeOver } from './lib/cues';
 export {

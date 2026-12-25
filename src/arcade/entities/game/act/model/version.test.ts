@@ -82,11 +82,11 @@ function playOf(acts: readonly Bare[]) {
     };
     if (run.standing().status === 'playing') run.tick(hands(tick), tell);
     else run.goOn(tell);
-    const { act, world } = run.now();
+    const { act, board } = run.now();
     met.add(act);
     if (tick % TICKS > 0) continue;
-    const tiles = world.tiles.subarray(0, act.game.cells);
-    told.push([tiles.join(''), bodiesSeen(world), run.standing()]);
+    const tiles = board.tiles.subarray(0, act.game.cells);
+    told.push([tiles.join(''), bodiesSeen(board), run.standing()]);
   }
   return { told, met };
 }

@@ -16,4 +16,5 @@ export {
   screened,
   segments,
   type Tint,
+  wordsOf,
 } from './lib/raster';

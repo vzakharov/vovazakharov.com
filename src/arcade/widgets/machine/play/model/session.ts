@@ -4,24 +4,35 @@ import type { Glass } from '@/arcade/shared/glass';
 import {
   type Coin,
   type Lasting,
+  PASSING,
   playthroughOf,
   type Staged,
   type Tell,
   TICKS,
+  type World,
 } from '@/arcade/entities/game';
-import type { Mark, WithPicture } from '@/arcade/features/picture';
+import {
+  type Leaflet,
+  leafletOf,
+  type Mark,
+  passing,
+  type Picture,
+  type Scene,
+  type WithPicture,
+} from '@/arcade/features/picture';
 import type { Voice } from '@/arcade/features/sound';
 
 /** An act as a session shows it. */
-export type Shown<Act> = Staged<Act> & WithPicture;
+type Shown<Act> = Staged<Act> & WithPicture;
 
 /** A play, and how it is heard and what it says. */
 export type Seat<Act> = Coin<Act> & {
   /** Begins an act's sound; null for a play in silence. */
   voiceOf: (act: Act) => Voice | null;
-  /** What the glass says over the board when `round` is won, and when the game is lost. */
+  /** What the glass says over the board when `round` is won, when one is lost that leaves so many lives, and when the game is. */
   says: {
     won: (act: Act, round: number) => string;
+    again: (act: Act, lives: number) => string;
     lost: (act: Act) => string;
   };
 };
@@ -59,6 +70,35 @@ const HAIR = 1e-6;
 /** How many ticks a session makes up for at once, heard. */
 const LEAP = TICKS / 2;
 
+/** Seconds of a clock at which whoever blinks for being safe is seen. */
+const SEEN = 0.15;
+
+/** A board as nothing moves on it, `since` of the way to its next tick. */
+const stillOf = <Act extends Shown<Act>>(
+  { game }: Act,
+  world: World,
+  since: number,
+  over: string | null = null,
+) =>
+  ({
+    show: 'game',
+    game,
+    world,
+    since,
+    over,
+    seconds: SEEN,
+    marks: [],
+  }) as const satisfies Scene;
+
+/** What tells of `first` and of every game inside it. */
+function leafletOfNest<Act extends Shown<Act>>(first: Act): Leaflet {
+  const pictures: Picture[] = [];
+  for (let act: Act | null = first; act !== null; act = act.inside) {
+    pictures.push(act.picture);
+  }
+  return leafletOf(pictures);
+}
+
 /** One person's play, seen and heard. */
 export function sessionOf<Act extends Shown<Act>>({
   voiceOf,
@@ -68,10 +108,15 @@ export function sessionOf<Act extends Shown<Act>>({
   const { acts } = coin;
   const play = playthroughOf(coin);
   const act = (): Act => play.now().act;
-  let { world } = play.now();
+  let { board } = play.now();
   let sounding: { act: Act; voice: Voice | null } | null = null;
   /** What has happened in the act that is on, by the seconds of the play. */
   let marks: Array<{ of: Mark; at: number }> = [];
+  let leaflet: { act: Act; of: Leaflet } | null = null;
+  /** The way through a door that is on, with what paints it. */
+  let way: { of: object; paint: ReturnType<typeof passing> } | null = null;
+  /** What was last written over the board. */
+  let written: string | null = null;
   /** The seconds after the coin it was last run on to. */
   let reached = 0;
   /** How far on that is from the last tick to the next, from 0 to 1. */
@@ -93,18 +138,60 @@ export function sessionOf<Act extends Shown<Act>>({
     hush();
     sounding = { act: now, voice: voiceOf(now) };
   };
+  /** The cards that are up; null for none. */
+  const cards = (): { of: Leaflet; ticks: number } | null => {
+    const notice = play.notice();
+    if (notice?.tells !== 'card') return null;
+    const now = act();
+    if (leaflet?.act !== now) leaflet = { act: now, of: leafletOfNest(now) };
+    return { ...pick(leaflet, 'of'), ...pick(notice, 'ticks') };
+  };
   const tick = (hands: Hands<Act>): void => {
-    play.tick(hands(play.standing().ticks, act()), tell);
+    const input = hands(play.standing().ticks, act());
+    const up = cards();
+    up?.of.hear(input, up.ticks / TICKS);
+    play.tick(input, tell);
     const now = play.now();
-    if (now.world !== world) marks = [];
-    ({ world } = now);
+    if (now.board !== board) marks = [];
+    ({ board } = now);
   };
   /** What is written over the board. */
   const lineOver = (): string | null => {
-    const { status, nthRound } = play.standing();
+    const { status, nthRound, lives } = play.standing();
     if (status === 'playing') return null;
     if (status === 'won') return says.won(act(), nthRound);
-    return play.isLost() || !acts.includes(act()) ? says.lost(act()) : null;
+    return play.isLost() || !acts.includes(act())
+      ? says.lost(act())
+      : says.again(act(), lives - 1);
+  };
+  /** Paints the way through a door, if one is on. */
+  const paintPassage = (glass: Glass): boolean => {
+    const passage = play.passage();
+    if (passage === null) return false;
+    const { outside, inside, door, ticks } = passage;
+    const isIn = passage.way === 'in';
+    if (way?.of !== passage) {
+      const { act: outer } = outside;
+      const { act: inner } = inside;
+      way = {
+        of: passage,
+        paint: passing({
+          outside: {
+            ...pick(outer, 'picture'),
+            // It stops where it was last seen, and goes on from where it stands.
+            scene: stillOf(outer, outside.board, isIn ? 1 : 0),
+          },
+          inside: {
+            ...pick(inner, 'picture'),
+            scene: stillOf(inner, inside.board, 1, isIn ? null : written),
+          },
+          door,
+        }),
+      };
+    }
+    const gone = Math.min(1, (ticks + since()) / PASSING);
+    way.paint(glass, isIn ? gone : 1 - gone);
+    return true;
   };
 
   const reach = (
@@ -126,7 +213,9 @@ export function sessionOf<Act extends Shown<Act>>({
       tick(hands);
       sound();
     }
-    if (play.cardFor() === null) sounding?.voice?.follow(play.standing());
+    // Nothing is played to a card, nor on the way through a door.
+    if (play.notice()?.tells === 'card' || play.passage() !== null) return;
+    sounding?.voice?.follow(play.standing());
   };
 
   return {
@@ -135,24 +224,27 @@ export function sessionOf<Act extends Shown<Act>>({
       reach(reached + seconds, hands);
     },
     paint: (glass) => {
-      const cardFor = play.cardFor();
-      if (cardFor !== null) {
-        const seconds = (cardFor + since()) / TICKS;
-        const foot = 'PRESS BUTTON';
-        act().picture.paint({ show: 'card', foot, seconds }, glass);
+      const up = cards();
+      if (up !== null) {
+        up.of.paint(glass, 'PRESS BUTTON', (up.ticks + since()) / TICKS);
         return;
       }
+      if (paintPassage(glass)) return;
+      const notice = play.notice();
       const seconds = (play.ticks() + since()) / TICKS;
+      const isMoving = notice === null && play.standing().status === 'playing';
+      written = lineOver();
       marks = marks.filter(({ at }) => seconds - at < FLASH);
       act().picture.paint(
         {
           show: 'game',
           seconds,
           ...pick(act(), 'game'),
-          world,
-          since: play.standing().status === 'playing' ? since() : 1,
+          world: board,
+          since: isMoving ? since() : 1,
           marks: marks.map(({ of, at }) => ({ ...of, ago: seconds - at })),
-          over: lineOver(),
+          over: written,
+          reminded: notice && (notice.ticks + since()) / TICKS,
         },
         glass,
       );

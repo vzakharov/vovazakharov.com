@@ -36,6 +36,8 @@ export type Member = Reach & {
   sign: string;
 };
 
+export type WithMember = { member: Member };
+
 /** What each stuff a figure is of is painted with, where it fills its cell. */
 const STUFFS: Partial<Record<Figure, Floor>> = {
   water: 'waves',

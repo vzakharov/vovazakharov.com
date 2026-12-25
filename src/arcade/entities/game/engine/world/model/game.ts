@@ -39,6 +39,8 @@ export const HAPPENINGS = [
   'close',
   /** The player went into a game within the game. */
   'enter',
+  /** They came back out of it, as a play tells and no board does. */
+  'leave',
 ] as const;
 export type Happening = (typeof HAPPENINGS)[number];
 

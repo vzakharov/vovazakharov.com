@@ -23,6 +23,21 @@ export type Inks = WithHour & {
   hueOf: (kind: KindId) => number;
 };
 
+/** The paints of one row, slot by slot from 0 on. */
+export type Paints = readonly Rgb[];
+
+export const paintsIn = ({ colours }: Inks, row: number): Paints =>
+  colours.slice(row * 8, row * 8 + 8);
+
+/** `inks` with `paints` in the rows kept for what a game is inside of. */
+export function lent(inks: Inks, paints: readonly Paints[]): Inks {
+  const colours = [...inks.colours];
+  for (const [nth, own] of paints.entries()) {
+    colours.splice((ROW.outer + nth) * 8, own.length, ...own);
+  }
+  return { ...inks, colours };
+}
+
 /** What the kinds' hues are: each what its role wishes for, as far from the others' as may be. */
 function huesOf(
   kinds: readonly Kind[],
@@ -106,7 +121,7 @@ export function paletteOf(
     const hue = hues.get(id) ?? 0;
     const second = hue + gap + rolls.whole(`second/${String(id)}`, -2, 2) * 15;
     setRow(ROW.kinds + id, paintsOf(setting, kind.role, hue, second, leans));
-    if (kind.form === 'body' && kind.hued && spare < INK_ROWS) {
+    if (kind.form === 'body' && kind.hued && spare < ROW.outer) {
       setRow(spare, paintsOf(setting, kind.role, hue + 165, hue, leans));
       rowsOfTwo.set(id, spare);
       spare += 1;

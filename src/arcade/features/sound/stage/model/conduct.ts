@@ -35,9 +35,6 @@ export type Voice = Hushing & {
 /** Seconds the tune is silent when the player ends. */
 const MOURNED = 1.15;
 
-/** Seconds before the tune of a game that another led to: the other's last effect is heard out. */
-const ENTERED = 0.45;
-
 /** Milliseconds of a frame that go into a rig somebody waits for. */
 const SPENT = 5;
 
@@ -78,13 +75,14 @@ const isLate = ({ time }: Standing): boolean => time !== null && time < LOW;
 
 /** Begins the tune of a game first heard of as it is in `standing`: from the coin, from another game, or once more from behind a door. */
 function open(music: Music, standing: Standing, { lives }: Design): void {
-  const { ticks, nthRound, score, safe } = standing;
+  const { ticks, nthRound, score } = standing;
   if (ticks > TICKS / 2) {
-    // Whoever has won in there comes out safe, and whoever has lost there ends out here.
-    music.rest(safe ? ENTERED : MOURNED);
-  } else if (nthRound === 1 && score === 0 && standing.lives === lives) {
-    music.jingle(['coin', 'start'], { goesOn: true });
-  } else music.jingle(['start'], { goesOn: true, after: ENTERED });
+    // Whoever has no life left out here either is about to be told so.
+    music.rest(standing.lives > 0 ? 0 : MOURNED);
+    return;
+  }
+  const isNew = nthRound === 1 && score === 0 && standing.lives === lives;
+  music.jingle(isNew ? ['coin', 'start'] : ['start'], { goesOn: true });
 }
 
 /** Has the tune go where the game has gone since `last`; `died` is whether the player has just ended. */
