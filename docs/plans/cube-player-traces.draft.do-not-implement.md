@@ -86,7 +86,8 @@ only the operator can create. No open issue covers either slice.
   account to the ID, which the privacy page promises nobody has. The policy will
   say to use the button instead.
 - **Nor are deletions made before this is live**: the server has no list of
-  them, so what those players left stays, their revenants included.
+  them, so what those players left stays, their revenants included. The live
+  ledger started empty with the deploy of #319, so there are few if any.
 
 ### Mannequins whose player is gone
 
@@ -180,25 +181,30 @@ folder rather than one file. The identity and its session stay outside, local.
 secret `GOOGLE_CLIENT_SECRET`, and checks that the consent screen is published,
 since Google ends refresh tokens after 7 days for an app in testing.
 
-## Questions, each with what this plan assumes
+## Answered by the operator
 
-1. **Does shutting the page count as leaving?** (a) Any way of leaving puts the
-   figure there, a lost connection included. (b) Only "Sign out". **Assumed:
-   a.** Revenants already come for the absent at that spot, however they left,
-   so with (b) they would often stand around nothing.
-2. **What does a passer-by learn from a figure?** (a) Just a body, the same as a
-   living player standing still. (b) Whose it is. **Assumed: a.** It is what
-   they learn of a living player.
-3. **Signed-out walks, then signing in** (slice 2). (a) That map joins the
-   account and the signed-out one is emptied. (b) The two stay apart. **Assumed:
-   a.**
-4. **What stays in the browser after signing out** (slice 2). (a) Nothing of
-   that player's, once Drive has it; if the last write failed, it stays filed
-   under them, unseen by others, until they are back. (b) Everything, filed
-   under them. **Assumed: a.**
-5. **The refresh token in the browser** (slice 2). (a) As above. (b) No refresh
-   token: Drive is written at sign-in and for about an hour after, and what is
-   walked later waits for the next sign-in. **Assumed: a.**
+Given in the "Cube beings" session, which relayed them here.
+
+- **Any way of leaving puts the figure there**, a closed page first of all:
+  "yes, of course. I thought it was already the case. If it's not, then
+  basically the original request moves to closing the page". A lost connection
+  counts too, since the server cannot tell it from a closed page.
+- **A figure looks as a player does now**, with nothing added about whose it is:
+  "no changes to how it looks now for now, still thinking about how we want to
+  represent players".
+- **A map walked signed out joins the first account signed in to** (slice 2),
+  and the signed-out one is emptied: "whatever's explored before signing in is
+  added to the first signed in account".
+- **Signing out clears that player's things from the browser** (slice 2), once
+  Drive has them. If the last write failed, they stay filed under the player,
+  unseen by others, until they are back.
+
+## Still open
+
+- **The refresh token in the browser** (slice 2). (a) As above. (b) No refresh
+  token: Drive is written at sign-in and for about an hour after, and what is
+  walked later waits for the next sign-in. **Assumed: a.** It does not hold up
+  slice 1.
 
 ## DRY notes
 
