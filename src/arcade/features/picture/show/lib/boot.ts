@@ -1,10 +1,9 @@
 import type { Glass } from '@/arcade/shared/glass';
 import type { Rolls } from '@/arcade/shared/rolls';
-import type { Tongue } from '@/arcade/shared/tongue';
 
 import { type Canvas, canvasOf, fill, frame, lay, speckle } from '../../canvas';
 import type { Rgb } from '../../colour';
-import { type Font, fontOf } from '../../type';
+import { type Font, fontOf, type Glyphs } from '../../type';
 
 /** The inks of a board that knows of no game yet: black, white, the six the guns make, and two greys. */
 const TEST: readonly Rgb[] = [
@@ -20,8 +19,7 @@ const TEST: readonly Rgb[] = [
   [40, 40, 50],
 ];
 
-/** What lies in it besides the letters of the machine's own tongue. */
-const GARBAGE = [...'0#8%3/&7=1?9*'];
+const GARBAGE = [...'0#8%3/&7=1?9*AZK'];
 
 /** Memory never written to: whatever letters lie in it. */
 function garbage(
@@ -61,12 +59,10 @@ function crosshatch(canvas: Canvas, ink: number): void {
 function report(
   canvas: Canvas,
   font: Font,
-  tongue: Tongue | null,
   rolls: Rolls,
   seconds: number,
   done: number,
 ): void {
-  const say = (english: string): string => tongue?.say(english) ?? english;
   const parts = rolls.shuffled('parts', [
     'WORK RAM',
     'VIDEO RAM',
@@ -86,7 +82,7 @@ function report(
   const at = done * parts.length;
   font.write(
     canvas,
-    say('SELF TEST'),
+    'SELF TEST',
     { x: 160, y: 14 },
     { ink: 5, align: 'middle', scale: 2 },
   );
@@ -94,13 +90,13 @@ function report(
     if (n > at) break;
     const y = 46 + n * 14;
     const isDone = n + 1 <= at;
-    font.write(canvas, say(part), { x: 40, y }, { ink: 1 });
+    font.write(canvas, part, { x: 40, y }, { ink: 1 });
     font.write(canvas, chips[n] ?? '', { x: 160, y }, { ink: 8 });
     const isLit = isDone || Math.floor(seconds * 8) % 2 === 0;
     if (isLit) {
       font.write(
         canvas,
-        isDone ? say('OK') : '...',
+        isDone ? 'OK' : '...',
         { x: 264, y },
         { ink: isDone ? 3 : 5 },
       );
@@ -118,7 +114,7 @@ function report(
 
 type PaintBootParts = {
   rolls: Rolls;
-  tongue: Tongue | null;
+  glyphs: Glyphs | null;
   seconds: number;
   done: number;
 };
@@ -128,11 +124,11 @@ type PaintBootParts = {
  * known: garbage first, the net for a moment, and then its parts by turns.
  */
 export function paintBoot(parts: PaintBootParts, glass: Glass): void {
-  const { seconds, done, tongue } = parts;
+  const { seconds, done, glyphs } = parts;
   const rolls = parts.rolls.under('boot');
   const canvas = canvasOf(320, 240);
   const font = fontOf({
-    tongue,
+    glyphs,
     wide: 6,
     tall: 7,
     stem: rolls.among('stem', [1, 2]),
@@ -145,13 +141,9 @@ export function paintBoot(parts: PaintBootParts, glass: Glass): void {
   // However long the search takes, a flicker of garbage comes back now and then.
   const isGarbled = done < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
   if (isGarbled) {
-    const letters = [
-      ...GARBAGE,
-      ...Object.keys(tongue?.letters ?? { A: '', Z: '', K: '' }),
-    ];
-    garbage(canvas, font, letters, rolls.whole('seed', 0, 9999), beat);
+    garbage(canvas, font, GARBAGE, rolls.whole('seed', 0, 9999), beat);
   } else if (done < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
-  else report(canvas, font, tongue, rolls, seconds, (done - 0.2) / 0.8);
+  else report(canvas, font, rolls, seconds, (done - 0.2) / 0.8);
   const roll = done < 0.12 ? Math.floor(seconds * 90) % 240 : 0;
   const rolled = canvasOf(320, 240);
   lay(rolled, canvas, { x: 0, y: roll });

@@ -10,7 +10,7 @@ export function drawScores(
   scores: ReadonlyArray<{ who: string; score: number }>,
   seconds: number,
 ): void {
-  const { font, rolls, isBack, say } = kit;
+  const { font, rolls } = kit;
   const { wide, tall } = canvas;
   const isFine = tall >= 240;
   const top =
@@ -30,25 +30,16 @@ export function drawScores(
     Math.floor((tall - top - 6) / Math.max(1, shown.length)),
   );
   const edge = isFine ? wide * 0.16 : 3;
-  const begin = isBack ? wide - edge : edge;
-  const end = wide - begin;
-  const [near, far] = isBack
-    ? (['right', 'left'] as const)
-    : (['left', 'right'] as const);
+  const end = wide - edge;
   const lit = Math.floor(seconds * 6) % Math.max(1, shown.length);
   for (const [n, { who, score }] of shown.entries()) {
     const y = top + n * line;
     if (y + font.leading > tall) break;
     const ink = n === lit ? INK.text : (WRITTEN[1 + (n % 3)] ?? INK.dim);
-    const middle = begin + (end - begin) * 0.26;
-    font.write(canvas, String(n + 1), { x: begin, y }, { ink, align: near });
-    font.write(
-      canvas,
-      [...say(who)].slice(0, 8).join(''),
-      { x: middle, y },
-      { ink, align: near },
-    );
-    font.write(canvas, String(score), { x: end, y }, { ink, align: far });
+    const middle = edge + (end - edge) * 0.26;
+    font.write(canvas, String(n + 1), { x: edge, y }, { ink });
+    font.write(canvas, who.slice(0, 8), { x: middle, y }, { ink });
+    font.write(canvas, String(score), { x: end, y }, { ink, align: 'right' });
   }
   if (rolls.happens('page/frame', 0.5) && isFine) {
     const box = {

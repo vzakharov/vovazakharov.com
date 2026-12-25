@@ -65,23 +65,21 @@ export const BETWEEN = {
     drop(slate, 0.5, y + 0.1, 1, 0.34, INK.text);
     if (share > 0.6) crash(slate, 0.5, 0.78);
   },
-  behind: (slate, { isBack }) => {
-    const way = isBack ? -1 : 1;
+  behind: (slate) => {
     const share = lap(slate.seconds, 1);
     // Whoever is come at looks the other way.
-    slate.disc(0.5 + way * 0.24, 0.5, 0.24, INK.dim);
-    slate.disc(0.5 + way * 0.38, 0.42, 0.07, INK.box);
-    const at = 0.5 - way * (0.44 - Math.min(share, 0.6) * 0.3);
-    head(slate, at, 0.5, way, 0.26, INK.text);
+    slate.disc(0.5 + 0.24, 0.5, 0.24, INK.dim);
+    slate.disc(0.5 + 0.38, 0.42, 0.07, INK.box);
+    const at = 0.5 - (0.44 - Math.min(share, 0.6) * 0.3);
+    head(slate, at, 0.5, 1, 0.26, INK.text);
   },
-  dash: (slate, { isBack }) => {
-    const way = isBack ? -1 : 1;
+  dash: (slate) => {
     const beat = Math.floor(slate.seconds * 8) % 3;
     for (const [n, y] of [0.24, 0.5, 0.76].entries()) {
       const long = 0.28 + ((n + beat) % 3) * 0.1;
-      slate.bar(0.5 - way * (0.46 - long / 2), y, long, 0.08, INK.dim);
+      slate.bar(0.5 - (0.46 - long / 2), y, long, 0.08, INK.dim);
     }
-    head(slate, 0.5 + way * 0.02, 0.5, way, 0.44, INK.text);
+    head(slate, 0.5 + 0.02, 0.5, 1, 0.44, INK.text);
   },
   colour: ({ disc, seconds }) => {
     const isTurned = lap(seconds, 1.2) < 0.5;
@@ -90,26 +88,23 @@ export const BETWEEN = {
     disc(0.3, 0.5, 0.12, INK.text);
     disc(0.72, 0.5, 0.12, INK.text);
   },
-  gives: (slate, { isBack }) => {
-    const way = isBack ? -1 : 1;
-    const on = 0.5 + way * (lap(slate.seconds, 0.9) < 0.5 ? 0.06 : 0);
-    slate.bar(on - way * 0.16, 0.5, 0.46, 0.2, INK.accent);
-    head(slate, on + way * 0.04, 0.5, way, 0.38, INK.accent);
+  gives: (slate) => {
+    const on = 0.5 + (lap(slate.seconds, 0.9) < 0.5 ? 0.06 : 0);
+    slate.bar(on - 0.16, 0.5, 0.46, 0.2, INK.accent);
+    head(slate, on + 0.04, 0.5, 1, 0.38, INK.accent);
   },
-  after: (slate, { isBack }) => {
-    const way = isBack ? -1 : 1;
+  after: (slate) => {
     const on = lap(slate.seconds, 0.6) * 0.16;
     for (const from of [-0.36, -0.06, 0.24]) {
-      const at = 0.42 + way * (from + on);
-      head(slate, at, 0.5, way, 0.2, INK.text);
+      const at = 0.42 + (from + on);
+      head(slate, at, 0.5, 1, 0.2, INK.text);
     }
   },
-  away: (slate, { isBack }) => {
-    const way = isBack ? -1 : 1;
+  away: (slate) => {
     const on = lap(slate.seconds, 0.6) * 0.16;
-    slate.bar(0.5 + way * 0.44, 0.5, 0.08, 0.8, INK.dim);
+    slate.bar(0.5 + 0.44, 0.5, 0.08, 0.8, INK.dim);
     for (const from of [0.2, -0.1]) {
-      head(slate, 0.5 + way * (from - on), 0.5, -way, 0.26, INK.text);
+      head(slate, 0.5 + (from - on), 0.5, -1, 0.26, INK.text);
     }
   },
   left: push(-1),

@@ -53,8 +53,8 @@ type Title = (canvas: Canvas, prompt: string, seconds: number) => void;
 
 /** The machine's name, its cast, who made it and when, and a line that blinks. */
 export function titleOf(kit: Kit): Title {
-  const { chip, words, font, sheet, palette, lettering, say } = kit;
-  const name = say(words.title);
+  const { chip, words, font, sheet, palette, lettering } = kit;
+  const name = words.title;
   const rolls = kit.rolls.under('title');
   const { wide, tall, monitor } = CHIPS[chip];
   const isFine = tall >= 240;
@@ -170,7 +170,7 @@ export function titleOf(kit: Kit): Title {
     const middle = wide / 2;
     const shadow = INK.box;
     const foot = tall - font.leading * 2 - (isFine ? 6 : 0);
-    const by = `${say(words.maker)} ${String(words.year)}`;
+    const by = `${words.maker} ${String(words.year)}`;
     const line = font.widthOf(`© ${by}`) < wide - 4 ? `© ${by}` : by;
     font.write(
       canvas,
@@ -183,15 +183,14 @@ export function titleOf(kit: Kit): Title {
       },
     );
     if (seconds % 1 < 0.62) {
-      const asked = say(prompt);
       const scale =
         isFine &&
-        font.widthOf(asked, 2) < wide * 0.7 &&
+        font.widthOf(prompt, 2) < wide * 0.7 &&
         rolls.happens('large', 0.4)
           ? 2
           : 1;
       const y = foot - (isFine ? 8 : 1) - (scale - 1) * 7;
-      const long = font.widthOf(asked, scale);
+      const long = font.widthOf(prompt, scale);
       if (scene !== 'none') {
         fill(
           canvas,
@@ -206,7 +205,7 @@ export function titleOf(kit: Kit): Title {
       }
       font.write(
         canvas,
-        asked,
+        prompt,
         { x: middle, y },
         {
           ink: INK.accent,

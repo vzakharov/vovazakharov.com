@@ -6,7 +6,6 @@ import {
   layStretched,
   type Spot,
 } from '../../canvas';
-import { standing } from './standing';
 import { type Script, strokesOf } from './strokes';
 
 /** A machine's small letters: a cell of dots each, one like another in size. */
@@ -32,7 +31,7 @@ export type Font = {
   pitch: number;
   leading: number;
   glyph: (letter: string) => Canvas;
-  /** Writes `text` with its top at `at`, whichever way its letters run. */
+  /** Writes `text` with its top at `at`. */
   write: (canvas: Canvas, text: string, at: Spot, set: Set) => void;
   widthOf: (text: string, scale?: number) => number;
   /** `text` in lines of at most `wide` dots, broken between words. */
@@ -113,7 +112,7 @@ export function fontOf(face: Face): Font {
           });
         }
       };
-      for (const [n, letter] of [...standing(text, face.tongue)].entries()) {
+      for (const [n, letter] of [...text].entries()) {
         if (letter === ' ') continue;
         const x = left + n * pitch * scale;
         if (shadow !== undefined) put(x + scale, at.y + scale, letter, shadow);

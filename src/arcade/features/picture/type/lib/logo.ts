@@ -7,7 +7,6 @@ import {
   type Span,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
-import { standing } from './standing';
 import { type Node, type Script, strokesOf } from './strokes';
 
 export const PENS = ['round', 'square', 'diamond'] as const;
@@ -65,7 +64,7 @@ function typeset(
   const { stem } = lettering;
   const letters: Placed[] = [];
   let at = 0;
-  for (const letter of standing(line, lettering.tongue)) {
+  for (const letter of line) {
     const strokes = strokesOf(letter, lettering);
     if (strokes.length === 0) {
       at += 2.6;
