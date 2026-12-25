@@ -297,6 +297,11 @@ three days:
 > for the artefact, it calculates on its own (like the fire finder) -- not via
 > predefined set right?
 
+On what a player already carries, where a matchbox can be looked at again and a
+pen cannot:
+
+> btw let's make pens "viewable" too
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
