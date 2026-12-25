@@ -3,7 +3,6 @@ import {
   type AimGene,
   AIMS,
   CHANGES,
-  type Genome,
   LAYS,
   type LinkGene,
   MOVES,
@@ -32,7 +31,7 @@ export type Reading = { said: Said; unknown: readonly string[] } & Numbers;
 const LINKS: readonly LinkGene[] = [...CHANGES, ...MOVES, ...LAYS];
 
 /** The genes by the word that comes before them, in the order a sentence has them. */
-const PARTS = {
+export const PARTS = {
   aim: AIMS,
   by: LINKS,
   against: PERILS,
@@ -40,7 +39,7 @@ const PARTS = {
   as: CONTROLS,
   in: PLANS,
 } as const;
-type Part = keyof typeof PARTS;
+export type Part = keyof typeof PARTS;
 
 const PART_NAMES = Object.keys(PARTS).filter((name): name is Part =>
   Object.hasOwn(PARTS, name),
@@ -123,18 +122,22 @@ export function readSentence(text: string): Reading {
   };
 }
 
-/** `genome` written down, the way `readSentence` reads it. */
+/** What is `said` written down the way `readSentence` reads it, what is not left out. */
 export function spell(
-  { aim, chain, perils, twists, control, plan }: Genome,
+  { aim, chain, perils, twists, control, plan }: Said,
   { number, heat }: Numbers,
 ): string {
+  const listed = (before: Part, genes: readonly string[] | null): string[] => {
+    if (genes === null) return [`${before} ${ANYTHING}`];
+    return genes.length === 0 ? [] : [`${before} ${genes.join(' and ')}`];
+  };
   return [
-    aim,
-    ...chain.map((gene) => `by ${gene}`),
-    ...(perils.length === 0 ? [] : [`against ${perils.join(' and ')}`]),
-    ...(twists.length === 0 ? [] : [`with ${twists.join(' and ')}`]),
-    `as ${control}`,
-    `in ${plan}`,
+    aim ?? ANYTHING,
+    ...(chain ?? []).map((gene) => `by ${gene}`),
+    ...listed('against', perils),
+    ...listed('with', twists),
+    ...(control === null ? [] : [`as ${control}`]),
+    ...(plan === null ? [] : [`in ${plan}`]),
     `#${number}`,
     ...(heat === 1 ? [] : [`heat ${String(heat)}`]),
   ].join(' ');
