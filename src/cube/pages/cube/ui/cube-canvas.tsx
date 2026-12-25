@@ -135,12 +135,12 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = useCallback(() => {
-    hold(true);
-    setAccountOpen(true);
-  }, [hold]);
-  const held = useAccount(openAccount);
+  const {
+    held,
+    open: openAccount,
+    close: closeAccount,
+    opened: accountOpen,
+  } = useAccount(hold);
   const viewer = held.identity?.id ?? null;
   const { altered, purse } = useTold();
   const { sold } = altered;
@@ -161,11 +161,6 @@ export function CubeCanvas({
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
-
-  const closeAccount = () => {
-    offeringRef.current = false;
-    setAccountOpen(false);
-  };
 
   const onMenuRef = useRef(onMenu);
   useEffect(() => {
@@ -390,7 +385,7 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-        opened={!paused && (accountOpen || held.step.at !== 'idle')}
+        opened={!paused && accountOpen}
         account={held}
         copy={accountCopy}
         {...pick(offerCopy, 'cubles')}
