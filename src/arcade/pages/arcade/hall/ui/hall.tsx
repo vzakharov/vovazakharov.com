@@ -1,15 +1,16 @@
 'use client';
 
-import {
-  type CSSProperties,
-  useCallback,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
-import { Cabinet } from '../../cabinet';
+import { Cabinet, type Look } from '../../cabinet';
 import { Insides } from '../../insides';
-import { sightStore, STEP, type Visit, visitTo } from '../../visit';
+import {
+  sightStore,
+  STEP,
+  strangenessAt,
+  type Visit,
+  visitTo,
+} from '../../visit';
 import { Dock } from './dock';
 import { Doorway } from './doorway';
 import classes from './hall.module.scss';
@@ -17,7 +18,10 @@ import { Sign } from './sign';
 import { Tickets } from './tickets';
 
 /** How many machines stand to each side of the one in front. */
-const BESIDE = 2;
+const EACH_SIDE = 2;
+
+/** The light of a machine that is still starting up. */
+const UNLIT = [90, 90, 130];
 
 type HallProps = {
   /** The address of the picture the carpet repeats. */
@@ -41,17 +45,19 @@ export function Hall({ carpet }: HallProps) {
     },
     [sights],
   );
-  const { front, passing, held, playing, beside, isDark, games } = sight;
+  const { standsAt, nearest, game, playing, beside, isDark, games, isRewired } =
+    sight;
   const standing = Array.from(
-    { length: BESIDE * 2 + 1 },
-    (_, at) => passing - BESIDE + at,
+    { length: EACH_SIDE * 2 + 1 },
+    (_, at) => nearest - EACH_SIDE + at,
   ).filter((nth) => nth > 0);
-  const played = games.find(({ text }) => text === held?.text);
-  const look = {
+  const played = games.find(({ text }) => text === game?.text);
+  const look: Look = {
     '--step': `calc(var(--w) * ${String(STEP)})`,
     '--carpet-lit': carpet,
-    '--glow': (held?.look.glow ?? [90, 90, 130]).join(' '),
-  } as CSSProperties;
+    '--glow': (game?.look.glow ?? UNLIT).join(' '),
+    '--far': strangenessAt(standsAt).toFixed(3),
+  };
   return (
     <div
       ref={enter}
@@ -71,11 +77,12 @@ export function Hall({ carpet }: HallProps) {
               <Cabinet
                 key={nth}
                 {...{ nth, visit }}
-                offset={visit === null ? nth - passing : undefined}
-                isFront={nth === front}
-                title={nth === front ? (held?.words.title ?? null) : null}
-                isRewired={nth === front && sight.isRewired}
-                isFeat={nth === front && played?.isFeat === true}
+                offset={visit === null ? nth - nearest : undefined}
+                isFront={nth === standsAt}
+                title={nth === standsAt ? (game?.words.title ?? null) : null}
+                isRewired={nth === standsAt && isRewired}
+                isFeat={nth === standsAt && played?.isFeat === true}
+                isPlayed={nth === standsAt && playing === 'you'}
               />
             ))}
           </div>
@@ -83,14 +90,14 @@ export function Hall({ carpet }: HallProps) {
       </div>
       <div className={classes['haze']} />
       <div className={classes['lights']} data-out={isDark || undefined} />
-      {playing !== 'you' && <Sign {...{ front, visit }} />}
+      {playing !== 'you' && <Sign {...{ standsAt, visit }} />}
       {beside === 'insides' && playing !== 'you' && (
-        <Insides {...{ sight, visit }} />
+        <Insides seen={sight} {...{ visit }} />
       )}
       {beside === 'tickets' && playing !== 'you' && (
         <Tickets {...{ games, visit }} />
       )}
-      <Dock {...{ sight, visit }} />
+      <Dock seen={sight} {...{ visit }} />
     </div>
   );
 }

@@ -1,90 +1,112 @@
 'use client';
 
-import type { Held, Trouble } from '@/arcade/widgets/machine';
+import { useState } from 'react';
 
-import { CLASSICS, plainly } from '../../language';
-import type { Sight, Visit } from '../../visit';
-import { Chip } from './chip';
-import { Dials } from './dials';
+import { type Script, spellScript } from '@/arcade/entities/game';
+
+import { Acts } from '../../acts';
+import {
+  CLASSICS,
+  type Glossed,
+  scriptOf,
+  withOtherDice,
+} from '../../language';
+import { Chip, Chips, Fold, Press, Testers } from '../../parts';
+import type { Visited } from '../../visit';
+import { Dice } from './dice';
+import { Gloss } from './gloss';
 import classes from './insides.module.scss';
 import { Paper } from './paper';
-import { Testers } from './testers';
-import { Wiring } from './wiring';
 
-type InsidesProps = { sight: Sight; visit: Visit | null };
+const OPENED = 'The machine, opened up';
 
-type OpenedProps = {
-  held: Held;
-  trouble: Trouble | null;
-  isRewired: boolean;
-  visit: Visit | null;
-};
-
-function Opened({ held, trouble, isRewired, visit }: OpenedProps) {
-  const { genome, text, verdict } = held;
-  const say = (next: string): void => visit?.say(next);
+/** All that is on the board; `key` it by the machine, whose words are looked at and written over. */
+function Opened({ seen, visit }: Visited) {
+  const [looked, setLooked] = useState<Glossed>();
+  const [draft, setDraft] = useState<string | null>(null);
+  const { game, trouble, isRewired } = seen;
+  if (game === null) {
+    return (
+      <p className={classes['waiting']}>
+        It is still starting up. Give it a moment.
+      </p>
+    );
+  }
+  const { text, verdict, acts, inside } = game;
+  const script = scriptOf(text);
+  const isInParts = acts.length > 1 || inside !== null;
+  const say = (next: string): boolean => visit?.say(next) ?? false;
+  const put = (next: string): void => {
+    setDraft(null);
+    say(next);
+  };
+  const rewrite = (next: Script): void => {
+    put(spellScript(next));
+  };
   return (
     <>
-      <Paper {...{ text, trouble }} onSay={say} />
-      <p className={classes['plain']}>{plainly(genome)}</p>
-      <Wiring {...{ genome, text }} onSay={say} />
-      <Dials {...{ text }} onSay={say} />
+      <Paper {...{ text, draft }} onDraft={setDraft} onSay={say} />
+      <Gloss {...{ trouble, looked }} />
+      {script !== null && (
+        <>
+          <Acts
+            written={script}
+            holds={game}
+            onLook={setLooked}
+            onRewrite={rewrite}
+          />
+          <Dice
+            digits={script.number}
+            onType={(number) => {
+              rewrite({ ...script, number });
+            }}
+            onThrow={() => {
+              rewrite(withOtherDice(script));
+            }}
+          />
+        </>
+      )}
       {isRewired && (
-        <button
-          type="button"
-          className={classes['act']}
-          onClick={visit?.putBack}
+        <Press
+          onPress={() => {
+            setDraft(null);
+            visit?.putBack();
+          }}
         >
           Put its own game back
-        </button>
+        </Press>
       )}
-      <Testers {...{ verdict }} onWatch={visit?.watch} />
-      <details className={classes['fold']}>
-        <summary>Games you may have met</summary>
+      <Testers found={verdict} {...{ isInParts }} asked="it">
+        {verdict !== null && verdict.moves.length > 0 && (
+          <Press onPress={visit?.watch}>Watch the expert</Press>
+        )}
+      </Testers>
+      <Fold says="Games you may have met">
         <p>The same few words say these too, more or less.</p>
-        <div className={classes['chips']}>
+        <Chips>
           {CLASSICS.map(({ name, text: known }) => (
             <Chip
               key={name}
               {...{ name }}
               isIn={known === text}
               onPress={() => {
-                say(known);
+                put(known);
               }}
             />
           ))}
-        </div>
-      </details>
+        </Chips>
+      </Fold>
     </>
   );
 }
 
 /** The machine in front, opened up: the sentence its game is made of, and every word that could be in it. */
-export function Insides({ sight, visit }: InsidesProps) {
-  const { held, trouble, isRewired } = sight;
-  return (
-    <aside
-      className={classes['insides']}
-      aria-label="The machine, opened up"
-      data-own
-    >
-      <header>
-        <h2>One sentence runs this machine</h2>
-        <button
-          type="button"
-          className={classes['act']}
-          onClick={() => visit?.lay('nothing')}
-        >
-          Shut it
-        </button>
-      </header>
-      {held === null ? (
-        <p className={classes['plain']}>
-          It is still starting up. Give it a moment.
-        </p>
-      ) : (
-        <Opened {...{ held, trouble, isRewired, visit }} />
-      )}
-    </aside>
-  );
-}
+export const Insides = ({ seen, visit }: Visited) => (
+  <aside className={classes['insides']} aria-label={OPENED} data-own>
+    <header>
+      <h2>One sentence runs this machine</h2>
+      <Press onPress={() => visit?.lay('nothing')}>Shut it</Press>
+    </header>
+    <Opened key={seen.standsAt} {...{ seen, visit }} />
+  </aside>
+);

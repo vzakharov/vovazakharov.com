@@ -1,0 +1,36 @@
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  margin: 18px 0;
+
+  label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  input {
+    height: 44px;
+    accent-color: #ffe27a;
+    user-select: text;
+  }
+
+  input:not([type='range']) {
+    width: 8.5em;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #04190f;
+    color: #ff5b3d;
+    font: 700 20px/1 var(--font-typed);
+    text-shadow: 0 0 8px #ff3b1f;
+  }
+
+  output {
+    min-width: 2.4em;
+    font-variant-numeric: tabular-nums;
+  }
+}

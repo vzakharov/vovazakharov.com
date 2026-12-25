@@ -1,19 +1,19 @@
+import type { Placed } from '../../row';
+
 /** How far apart the machines stand, in widths of a cabinet. */
 export const STEP = 1.25;
 
 /** Where somebody stands along the row, a machine's number being where it is. */
-export type Walk = {
+export type Walk = Placed & {
   position: number;
-  /** The machine they stand before, or are on their way to. */
-  front: number;
   /** A run to somewhere far down the row; null for a walk. */
   run: Run | null;
 };
 
 type Run = {
-  startedAt: number;
+  leftFrom: number;
   /** Seconds since it began. */
-  gone: number;
+  soFar: number;
 };
 
 /** How many machines of the way are seen at either end of a run. */
@@ -29,48 +29,48 @@ const RUN_PACE = 4.2;
 /** How near is there. */
 const THERE = 0.002;
 
-export const standingAt = (front: number): Walk => ({
-  position: front,
-  front,
+export const standingAt = (standsAt: number): Walk => ({
+  position: standsAt,
+  standsAt,
   run: null,
 });
 
 /** Off to `front`: at a run where it is farther than anybody would watch. */
-export const setOff = ({ position }: Walk, front: number): Walk =>
-  Math.abs(front - position) <= SEEN
-    ? { position, front, run: null }
-    : { position, front, run: { startedAt: position, gone: 0 } };
+export const setOff = ({ position }: Walk, standsAt: number): Walk =>
+  Math.abs(standsAt - position) <= SEEN
+    ? { position, standsAt, run: null }
+    : { position, standsAt, run: { leftFrom: position, soFar: 0 } };
 
 /** Whether the lights are out for a run. */
-export const isDark = ({ run, front, position }: Walk): boolean =>
-  run !== null && (run.gone < LIGHTS_OUT || Math.abs(front - position) > 2);
+export const isDark = ({ run, standsAt, position }: Walk): boolean =>
+  run !== null && (run.soFar < LIGHTS_OUT || Math.abs(standsAt - position) > 2);
 
 /** Whether it has come to rest. */
-export const isThere = ({ position, front }: Walk): boolean =>
-  position === front;
+export const isStanding = ({ position, standsAt }: Walk): boolean =>
+  position === standsAt;
 
 /** The walk `seconds` later. */
 export function walked(walk: Walk, seconds: number): Walk {
-  const { position, front, run } = walk;
-  if (isThere(walk)) return run === null ? walk : standingAt(front);
-  const way = Math.sign(front - position);
-  if (run !== null && run.gone < LIGHTS_OUT) {
-    const gone = run.gone + seconds;
-    const share = Math.min(1, gone / LIGHTS_OUT);
-    const isOut = gone >= LIGHTS_OUT;
+  const { position, standsAt, run } = walk;
+  if (isStanding(walk)) return run === null ? walk : standingAt(standsAt);
+  const way = Math.sign(standsAt - position);
+  if (run !== null && run.soFar < LIGHTS_OUT) {
+    const soFar = run.soFar + seconds;
+    const share = Math.min(1, soFar / LIGHTS_OUT);
+    const isOut = soFar >= LIGHTS_OUT;
     return {
-      front,
+      standsAt,
       position: isOut
-        ? front - way * SEEN
-        : run.startedAt + way * SEEN * share * share,
-      run: { ...run, gone },
+        ? standsAt - way * SEEN
+        : run.leftFrom + way * SEEN * share * share,
+      run: { ...run, soFar },
     };
   }
   const pace = run === null ? PACE : RUN_PACE;
-  const left = (front - position) * Math.exp(-pace * seconds);
+  const left = (standsAt - position) * Math.exp(-pace * seconds);
   return Math.abs(left) < THERE
-    ? standingAt(front)
-    : { position: front - left, front, run };
+    ? standingAt(standsAt)
+    : { position: standsAt - left, standsAt, run };
 }
 
 /** How strange the game of the machine at `nth` is: a known one in other clothes at the door, and ever less so. */

@@ -1,13 +1,13 @@
-import classes from './chip.module.scss';
+import type { Named } from '@/kernel/shared/typings';
 
-type ChipProps = {
-  name: string;
-  /** Whether it sits in its socket. */
-  isIn: boolean;
-  onPress: () => void;
-  /** Somebody looks at it. */
-  onLook?: () => void;
-};
+import classes from './chip.module.scss';
+import type { Pressed } from './press';
+
+type ChipProps = Named &
+  Pressed & {
+    /** Whether it sits in its socket. */
+    isIn: boolean;
+  };
 
 /** A word, as the part of the board it is. */
 export function Chip({ name, isIn, onPress, onLook }: ChipProps) {
