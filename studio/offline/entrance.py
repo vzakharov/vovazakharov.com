@@ -1,59 +1,216 @@
-"""Soft brushed chords and an anticipatory pick scrape before the chorus."""
+"""Loose strum over the tom roll. Allow open strings to ring under the chord changes."""
 
 import numpy as np
 from scipy import signal
+from scipy.ndimage import uniform_filter1d
 
 from .band import SR, contour, db, eq, hip, lop, room
 
 
-def noise(rng, length, low, high):
-    burst = hip(lop(rng.normal(size=length), high), low)
-    return burst / max(np.std(burst), 1e-8)
+def wave(t, f, rng, v, palm, release, bend):
+    """Excite a damped delay loop and read the motion at the pickup."""
+    # A finite-width pick excites neighboring modes for a short time.
+    samples = max(4, round(SR / (f * 0.98)))
+    y = np.zeros(max(samples * 3, len(t) + len(t) // 16))
+    x = np.arange(samples)
+    contact = rng.uniform(0.076, 0.179)
+    sense = rng.uniform(0.039, 0.099)
+    for k in range(5):
+        h = rng.uniform(0.002, 0.016)
+        shape = contact + k / 130.0
+        # Release against both sides of the pick, high strings respond first.
+        y[:samples] += np.exp(-0.5 * ((x - shape * samples) / (h * samples)) ** 2)
+    y[:samples] += rng.normal(size=samples) * 0.19
+    y[:samples] -= np.mean(y[:samples])
+    y = lop(y, rng.uniform(3400, 7000))
+    feedback = np.zeros(samples + 1)
+    feedback[0] = 1
+    feedback[-1] = feedback[-2] = -0.4979
+    y = signal.lfilter([1], feedback, y)
+    y = np.cumsum(y)
+    lag = max(1, round(sense * samples))
+    y[lag:] -= y[:-lag].copy()
+    # Model the pickup position by subtracting a delayed copy of the wave.
+    y = lop(y, 2550, 1) * 0.69 + hip(y, 1800, 2) * 0.43 + lop(y, 415, 2) * 0.18
+    y /= max(np.std(y[: samples * 3]), 0.001)
+    y[:20] *= np.linspace(0, 1, min(20, len(y)))
+    # Pitch relaxes as the finger reaches the fret.
+    shift = rng.uniform(0.995, 1.005) + rng.uniform(0.008, 0.015) * np.exp(-t / rng.uniform(0.018, 0.056))
+    shift += rng.uniform(0.002, 0.0045) * np.sin(t * rng.uniform(21, 37) + rng.uniform(0, 6.3))
+    shift += bend * np.exp(-t / 0.063)
+    loc = np.cumsum((samples - 0.5) * shift * f / SR)
+    y = np.interp(loc, np.arange(len(y)), y, left=0, right=0)
+    # Impact and final damping against fret.
+    impulse = hip(lop(rng.standard_normal(len(t)), 5800), 510)
+    y += v * (0.72 * impulse + 0.29) * np.exp(-t / 0.013)
+    y += np.maximum(0, y - 1.42) * 0.34 * impulse * np.exp(-t / 0.121)
+    y *= 1 - np.exp(-t / 0.001)
+    y *= np.exp(-t * 0.39 - np.maximum(0, t - release) * palm)
+    return y + 0.039 * impulse * np.exp(-abs(t - release) / 0.013)
 
 
-def brush(notes, part, length, start):
-    """Brush across each MIDI chord. Vary pressure, attack and the slide into accents."""
-    rng = np.random.default_rng(95231 + part)
+def strings(notes, part, length, start, octave=0, spread=1):
     y = np.zeros(length)
-    ticks = np.unique(notes[:, 0], return_index=True)[1]
-    for index, chord in enumerate(np.split(notes, ticks[1:])):
+    rng = np.random.default_rng(44553 + part)
+    ix = np.unique(notes[:, 0], return_index=True)[1]
+    chords = np.split(notes, ix[1:])
+    for idx, chord in enumerate(chords):
         if not len(chord):
             continue
         a, b = chord[0, :2]
-        gap = b - a
-        spacing = rng.uniform(0.007, 0.019)
-        down = index % 2 == 0 or gap > 0.42
-        jitter = rng.uniform(-0.021, 0.009)
-        for j, (a, b, key, v) in enumerate(chord if down else chord[::-1]):
-            offset = jitter + spacing * j + rng.uniform(-0.003, 0.003)
-            loc = round((a + offset - start) * SR)
-            duration = max(0.035, b - a - offset + rng.uniform(-0.035, 0.068))
-            if loc < 0 or loc >= length:
+        up = b - a < 0.4 and idx % 2 == part
+        sweep = rng.uniform(0.008, 0.019) * spread
+        offset = rng.uniform(-0.021, 0.009) * spread
+        force = rng.uniform(0.67, 1.15)
+        if b - a > 0.4:
+            force *= 1.24
+        for j, (a, b, k, v) in enumerate(chord[::-1] if up else chord):
+            delay = sweep * j + offset
+            p = round((a - start + delay) * SR)
+            if p < 0 or p >= length:
                 continue
-            t = np.arange(min(length - loc, round((duration + 0.36) * SR))) / SR
-            attack = rng.uniform(0.004, 0.012) * (1.7 if j == 0 else 0.92)
-            envelope = (1 - np.exp(-t / attack)) * np.exp(-t / rng.uniform(0.18, 0.42))
-            envelope *= np.exp(-np.maximum(t - duration, 0) / rng.uniform(0.048, 0.089))
-            f = 440 * 2 ** ((key - 69) / 12)
-            shift = rng.uniform(-0.034, 0.044) * np.exp(-t / 0.033)
-            shift += rng.uniform(0.002, 0.01) * np.sin(t * rng.uniform(24, 39) + rng.uniform(-np.pi, np.pi))
-            shift += rng.uniform(-0.007, 0.01)
-            if index in (2, 8, 13):
-                shift -= rng.uniform(0.048, 0.103) * np.exp(-t / 0.063)
-            phase = np.cumsum((1 + shift) * (2 * np.pi * f / SR))
-            bend = rng.uniform(0.000025, 0.0001)
-            strike = rng.uniform(0.068, 0.165)
-            angle = rng.uniform(-0.18, 0.18)
-            string = np.zeros(len(t))
-            for h in range(1, min(25, int(7600 / f))):
-                amplitude = np.sin(np.pi * h * strike) * np.sin(0.096 * np.pi * h) / h**1.19
-                amplitude += [0, 0.18, 0.04, -0.04][h] if h < 4 else 0
-                damping = np.exp(-(h * 0.14 + (h * f / 2900) ** 2) * t)
-                string += amplitude * damping * np.sin(phase * h * np.sqrt(1 + bend * h * h) + h * angle)
-            string += 0.15 * noise(rng, len(t), 1800, 6500) * np.exp(-t / 0.027)
-            string += 0.043 * noise(rng, len(t), 550, 5600)
-            y[loc : loc + len(t)] += string * envelope * (0.069 * (v / 70) ** 1.55)
+            f = 440 * 2 ** ((k - 69) / 12)
+            root = min(chord[:, 2])
+            follows = idx + 1 < len(chords) and k in chords[idx + 1][:, 2]
+            release = max(0.04, b - a - delay + rng.uniform(-0.067, 0.044))
+            if follows:
+                release += rng.uniform(0.026, 0.11)
+            palm = 46 if b > 91.71 or b - a < 0.22 else 13
+            if a < 85.38:
+                release += 0.163
+            if 90 < a < 90.26:
+                release = max(0.043, release - 0.092)
+                palm = 21
+            t = np.arange(min(length - p, round((release + 0.4) * SR))) / SR
+            hard = (v / 71) ** 1.37 * force
+            bend = -0.026 if part == 0 and 86.43 < a < 86.67 and k == 62 else 0.002
+            if a < 85.38:
+                hard *= 1.43
+            # Let one player favor D4 and the other E4 to avoid excessive
+            # intermodulation while both notes ring out in this voicing.
+            if k == 60:
+                amount = 0.92
+            elif k == 62:
+                amount = 0.66 if part == 0 else 0.24
+            elif k == 64:
+                amount = 1.11 if part == 1 else 0.54
+            else:
+                amount = 0.55 if part == 1 else 0.90
+            if k == 65:
+                amount = 0.21
+            pluck = wave(t, f, rng, hard, palm, release, bend) * amount
+            # Fret hand moves audibly towards the next position.
+            rub = hip(lop(rng.standard_normal(len(t)), 5270), 610)
+            pluck += 0.31 * rub * np.exp(-t / 0.016) * force
+            pluck += 0.12 * rub * np.exp(-abs(t - release) / 0.028)
+            pluck += 0.085 * rub * np.exp(-t / 0.76)
+            if follows and j % 2 == 0:
+                pluck *= 1 - 0.73 * np.exp(-t / 0.078)
+            if a < 85.38:
+                pluck *= 1 - np.exp(-t / 0.115)
+            pluck *= 1 - 0.36 * np.exp(-t / 0.062)
+            if 87.0 < a < 89.25:
+                pluck *= 0.88
+            if 90.36 < a < 91.83:
+                pluck *= 1 - 0.64 * np.exp(-t / 0.026)
+            if k == root and k in (57, 60, 62):
+                # Always consume the same random draws for the optional lower
+                # course so changing its level never perturbs later strokes.
+                lower = wave(t, 0.5 * f, rng, hard, palm, release, bend * 0.35)
+                pluck += octave * (1 if k == 62 else 0.21) * (1 if part == 0 else 0.51) * lower
+            y[p : p + len(t)] += pluck * hard * 0.037
     return y
+
+
+def amp(x, part, drive=1):
+    z = hip(lop(x, 5500), 123, 1) + 0.52 * hip(x, 1200, 1)
+    env = uniform_filter1d(abs(z), size=2911)
+    z *= drive * 26 / (1 + 3.1 * env)
+    z += (
+        0.46
+        * hip(lop(np.random.default_rng(692 + part).standard_normal(len(z)), 4300), 980)
+        * np.minimum(0.46, abs(z))
+    )
+    z = signal.resample_poly(z, 2, 1)
+    z = np.tanh(z + 0.21) - np.tanh(0.21)
+    z = np.tanh(hip(z, 73, 1) * 2.46 - 0.31) + np.tanh(0.31)
+    z = signal.resample_poly(z, 1, 2)
+    z = eq(
+        hip(z, 132),
+        (45, -23),
+        (112, -4),
+        (190, 0.4),
+        (260, -5.7),
+        (347, -4.4),
+        (457, -1.5),
+        (630, 0.3),
+        (721, -1.2),
+        (802, 1.35),
+        (990, 1.2),
+        (1160, 1.9),
+        (1500, 2.6),
+        (1860, 0.63),
+        (2210, 4.1),
+        (2390, 6.6),
+        (2630, 3.8),
+        (3000, 4.4),
+        (3650, 3.62),
+        (4310, 2),
+        (5400, -2),
+        (7400, -14),
+        (12000, -36),
+    )
+    # Close and distant microphones hear the palm strike at different times.
+    pan = np.array([1.0, 0.157])[:: 1 - 2 * part]
+    reverb = room(z, 1.18, 0.024, 9566 + part) + room(z, 0.49, 0.009, 792 + part)
+    direct = z[:, None] * pan
+    v = direct[:, part]
+    cloud = np.zeros(len(v))
+    rng = np.random.default_rng(515 + part)
+    t = np.arange(len(v)) / SR
+    for i in range(7):
+        off = rng.uniform(0.012, 0.062) + 0.00081 * np.sin(
+            t * rng.uniform(13, 25) + rng.uniform(-np.pi, np.pi)
+        )
+        cloud += (-1) ** i * np.interp(t - off, t, v, left=0)
+    y = 0.603 * direct + 0.123 * cloud[:, None] * pan + 0.298 * reverb
+    return y
+
+
+def print_chords(x, part, start, drive=1):
+    t = start + np.arange(len(x)) / SR
+    y = amp(x, part, drive)
+    level = contour(
+        t,
+        [
+            (84, -12),
+            (85.14, -8),
+            (85.51, -3.1),
+            (86, -2.7),
+            (86.13, -6.8),
+            (86.3, -4.7),
+            (86.51, -3.3),
+            (86.73, 1),
+            (86.87, -1.5),
+            (87.02, -0.6),
+            (87.2, -2.1),
+            (87.61, -2.1),
+            (88.14, -1.7),
+            (88.39, -1.5),
+            (89, -2.4),
+            (89.34, 0.4),
+            (89.46, -0.84),
+            (90.29, -0.53),
+            (90.59, -2.7),
+            (90.93, 0.75),
+            (91.16, 0.85),
+            (91.63, -0.52),
+            (91.76, -1.35),
+            (91.91, -20),
+            (92.3, -48),
+        ],
+    )
+    return y * (0.071 * db(level))[:, None]
 
 
 def scrape(rng, t):
@@ -76,19 +233,22 @@ def scrape(rng, t):
     return velocity * pressure
 
 
-def pickup(dry, part, notes, origin=0):
-    """Change the dry performance, preserving the original releases and MIDI pitches."""
+def noise(rng, length, low, high):
+    y = hip(lop(rng.standard_normal(length), high), low)
+    return y / max(1e-8, np.std(y))
+
+
+def pickup(dry, part, notes, origin=0, octave=0):
+    """Replace the chord strokes with one dry mono guitar performance."""
     if origin > 84 or len(dry) < round((95 - origin) * SR):
         return dry
     sel = slice(round((84 - origin) * SR), round((95 - origin) * SR))
     dry = np.asarray(dry, dtype=np.float64).copy()
     y = dry[sel]
-    z = brush(notes[(notes[:, 0] > 85) & (notes[:, 0] < 92)], part, len(y), 84)
+    z = strings(notes[(notes[:, 0] > 85) & (notes[:, 0] < 92)], part, len(y), 84, octave)
     t = 84 + np.arange(len(y)) / SR
     mix = contour(t, [(84.5, 0), (85, 1), (92, 1), (92.7, 0)])
-    # As the fill ends, dig back in with the normal strum under the brushed one.
-    depth = contour(t, [(85.3, 0), (86.13, 0.14), (86.41, 0.46), (91.8, 0.46), (92, 0)])
-    y += mix * (1 - depth) * (z - y * 0.81)
+    y += mix * (z - y)
     onset = notes[(notes[:, 0] > 93.9) & (notes[:, 0] < 94.1)]
     if len(onset):
         a = round(9 * SR)
@@ -98,110 +258,77 @@ def pickup(dry, part, notes, origin=0):
     return dry
 
 
-def cabinet(x):
-    z = hip(lop(x, 7200), 160)
-    z = signal.resample_poly(z, 2, 1)
-    z = np.tanh(32 * z + 0.095) - np.tanh(0.095)
-    # Filters here run at twice the project rate. A nominal 92.5 Hz becomes 185 Hz.
-    z = hip(z, 92.5)
-    z = np.tanh(2.3 * z - 0.21) + np.tanh(0.21)
-    z = signal.resample_poly(z, 1, 2)
-    return eq(
-        z,
-        (110, -14),
-        (270, 2.5),
-        (460, 1.5),
-        (650, -1.8),
-        (920, -0.5),
-        (1210, 3.8),
-        (1560, 1.8),
-        (1950, 2.9),
-        (2290, 8.4),
-        (2790, 1.4),
-        (3700, 3.7),
-        (4500, -3),
-        (6100, -16),
-        (8300, -33),
+def microphones(dry, wet, bite, t, part):
+    """Blend the close amp with the verse reflections as the right hand digs in."""
+
+    def level(*points):
+        return contour(t, points)[:, None]
+
+    upper = eq(
+        wet,
+        (90, -10),
+        (175, 0.2),
+        (275, 0.85),
+        (320, -0.8),
+        (545, -1),
+        (724, -1.7),
+        (868, -2.5),
+        (1210, -0.8),
+        (1650, 2.1),
+        (2350, 1.3),
+        (3640, 2.8),
+        (4700, 1.6),
+        (6300, 2.8),
+        (9500, 1.1),
     )
+    force = uniform_filter1d(abs(dry), size=647)
+    drag = uniform_filter1d(force, size=6053)
+    hit = np.clip((force - drag) / (0.015 + drag), 0, 1)
+    gain = level(
+        (85, 0),
+        (85.32, 0.37),
+        (86, 0.48),
+        (86.13, 0.19),
+        (86.51, 0.92),
+        (87.2, 1.05),
+        (88.1, 1.11),
+        (89, 1.15),
+        (89.58, 1.1),
+        (90, 1.02),
+        (91.03, 0.96),
+        (91.67, 0.88),
+        (91.89, 0.1),
+        (92, 0),
+    )
+    ring = bite * gain * (0.83 + hit * 0.3)[:, None]
+    inside = level(
+        (85.03, 0),
+        (85.38, 1.14),
+        (86.9, 0.92),
+        (87.2, 1.07),
+        (89, 1.14),
+        (89.48, 1),
+        (90.84, 0.93),
+        (91.62, 0.83),
+        (91.94, 1),
+    )
+    layer = 0.51
+    y = upper * inside * (1 - layer * 0.48) + ring * layer
+    y += 0.19 * room(hip(wet.mean(axis=1), 460), 1.2, 0.007, 5731 + part)
+    return wet + level((85.09, 0), (85.24, 1), (91.92, 1), (92.22, 0)) * (y - wet)
 
 
-def process(wet, dry, part, origin=0):
-    """Reamp either the synthesized part or a player through the quieter verse rig."""
+def process(wet, dry, part, origin=0, drive=1.74):
+    """Reamp either pickup audio or a player through the verse rig."""
     if origin > 84 or len(wet) < round((95 - origin) * SR):
         return wet
     sel = slice(round((84 - origin) * SR), round((95 - origin) * SR))
     x = dry[sel]
     t = 84 + np.arange(len(x)) / SR
-    g = cabinet(x)
-    pan = np.array([1.0, 0.085])[:: 1 - 2 * part]
-    early = room(g, 0.61, 0.006, 6722 + part)
-    wash = room(g, 1.28, 0.032, 2031 + part)
-    y = g[:, None] * pan * 0.49 + 0.50 * early + 0.27 * wash
-    level = contour(
-        t,
-        [
-            (84, -25),
-            (85.14, -15),
-            (85.47, -6),
-            (85.94, -6),
-            (86.13, -17),
-            (86.36, -11),
-            (86.66, 1),
-            (86.81, -2),
-            (87.03, -1),
-            (87.35, -4.5),
-            (87.61, -4),
-            (87.87, -7),
-            (88.23, -4),
-            (88.48, -4.6),
-            (88.97, -7),
-            (89.18, -5),
-            (89.52, -2.3),
-            (89.81, -3.2),
-            (90.2, -2.3),
-            (90.55, -6),
-            (90.85, -1),
-            (91.16, 1.7),
-            (91.44, 0.6),
-            (91.67, 0.6),
-            (91.78, -6),
-            (91.97, -24),
-            (92.2, -30),
-            (93, -11),
-            (93.94, -10),
-        ],
-    )
-    blend = contour(t, [(84.66, 0), (85, 1), (93.932, 1), (93.962, 0)])
+    y = print_chords(x, part, 84, drive)
+    y = microphones(x, y, wet[sel], t, part)
+    # Crossfade to the full amp as the pick rubs the wound strings.
+    blend = contour(t, [(84.66, 0), (85, 1), (92.7, 1), (93.07, 0.862), (93.932, 0.862), (93.962, 0)])
     wet = wet.copy()
-    # Bring in the main amp as the player digs in. Keep the pause clear
-    # so that the last brush of the muted strings is still audible.
-    swell = contour(
-        t,
-        [
-            (84, 0),
-            (85.14, 0.6),
-            (85.88, 0.8),
-            (86.13, 0.52),
-            (86.57, 1),
-            (91.52, 1),
-            (91.91, 0.54),
-            (92.3, 0),
-        ],
-    )
-    main = contour(
-        t,
-        [
-            (85, 0),
-            (85.45, 0.18),
-            (85.92, 0.17),
-            (86.13, 0.05),
-            (86.46, 0.47),
-            (90, 0.52),
-            (91.58, 0.59),
-            (91.85, 0.16),
-            (91.98, 0),
-        ],
-    )
-    y *= (0.023 * db(level) * (1 + 0.72 * swell))[:, None]
-    wet[sel] += (y - wet[sel] * (1 - main[:, None])) * blend[:, None]
+    wet[sel] += blend[:, None] * (y - wet[sel])
     return wet

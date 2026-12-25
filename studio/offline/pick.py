@@ -4,6 +4,7 @@ import numpy as np
 from scipy import signal
 
 from .model import KNOTS, partials, predict
+from .touch import Stroke
 
 SR = 44100
 
@@ -58,15 +59,17 @@ def guitar(notes, model, length, seed=9928):
     freq = partials(notes)
     rng = np.random.default_rng(seed)
     hand = np.random.default_rng(seed + 1)
+    stroke = Stroke(seed)
     dry = np.zeros(round(length * SR))
     for i, (start, end, key, velocity) in enumerate(notes):
         if start >= length:
             break
         t0 = round(start * SR)
-        before = min(t0, int(0.04 * SR))
+        before = min(t0, int(0.05 * SR))
         after = min(len(dry) - t0, int(1.16 * SR))
         t = np.arange(-before, after) / SR
         arrival = rng.uniform(0.0040, 0.0080) + (0.00155 if 61 <= key <= 64 else 0)
+        arrival += stroke.begin(notes, i)
         q = np.maximum(0, t - arrival)
         duration = end - start
         rise = 1 - np.exp(-q / rng.uniform(0.00055, 0.0013))
@@ -74,7 +77,13 @@ def guitar(notes, model, length, seed=9928):
         tail = np.exp(-np.maximum(q - 0.68, 0) / 0.14)
         gliss = rng.uniform(0.008, 0.017) * np.exp(-q / 0.0033) + 0.0013 * np.exp(-q / 0.020)
         detune = rng.normal(0, 0.00077) + rng.normal(0, 0.0008) * np.sin(2 * np.pi * 4 * q)
-        bridge = freq[i]
+        rise, shift = stroke.motion(q, rise)
+        gliss += shift
+        bridge = freq[i].copy()
+        if key <= 61:
+            # Reduce excess dispersion above the first seven partials of wound strings.
+            h = np.arange(1, len(bridge) + 1)
+            bridge -= 0.00009 * h * (h * h - 1) * bridge[0] * np.clip((h - 7) * 0.25, 0, 1)
         note = np.zeros_like(t)
         rough = np.interp(q, np.arange(0, 1.3, 0.011), rng.normal(size=len(np.arange(0, 1.3, 0.011))))
         detune += 0.00115 * rough - (0.0016 if key <= 60 else 0)
@@ -115,6 +124,9 @@ def guitar(notes, model, length, seed=9928):
             drift = np.interp(q, KNOTS, deviation[i, :, k])
             pitch = (drift + gliss + detune) * f
             angle = np.cumsum(pitch) * (2 * np.pi / SR)
+            factor, offset = stroke.partial(q, k + 1, f, key)
+            envelope *= factor
+            angle += offset
             polarity = np.sin(np.pi * pick * (k + 1)) * np.sin(np.pi * 0.195 * (k + 1))
             angle += (
                 direction
@@ -132,11 +144,13 @@ def guitar(notes, model, length, seed=9928):
             + 0.0042 * tone_noise(rng, len(t), 1200, 4450, 4) * (0.42 + 0.58 * np.exp(-q / 0.15))
             + 0.0021 * tone_noise(rng, len(t), 3900, 8900, 4) * (0.19 + 0.81 * np.exp(-q / 0.076))
         )
+        texture *= 0.58
+        impact = stroke.contact(t, arrival, bridge[0], impact, tone_noise)
         burst = np.exp(-q / 0.005)
-        out = (rise * (note * (1 + 0.35 * burst) + texture) + impact) * release * tail
-        dry[t0 - before : t0 + after] *= 1 - 0.071 * np.exp(-np.abs(t - arrival) / 0.010)
+        out = (rise * (note * (1 + 0.23 * burst) + texture) + impact) * release * tail
+        dry[t0 - before : t0 + after] *= 1 - 0.05 * np.exp(-np.abs(t - arrival) / 0.010)
         if i == 0:
-            out *= 1 + 0.70 * burst
+            out *= 1 + 0.32 * burst + 0.42 * np.exp(-q / 0.022)
         dry[t0 - before : t0 + after] += out
     return dry
 

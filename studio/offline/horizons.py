@@ -7,7 +7,20 @@ import numpy as np
 
 from session import Session
 
-from . import band, double, engine, hands, interlude, mix, pick, roll, verse_bass
+from . import (
+    accompaniment,
+    band,
+    double,
+    engine,
+    hands,
+    interlude,
+    legato,
+    mix,
+    pick,
+    ring,
+    roll,
+    verse_bass,
+)
 from .band import SR
 from .interlude import apply_break
 from .session import import_midi, midi_events, source_file, write24, write_project
@@ -20,16 +33,18 @@ DI_SCALE = 0.75
 def reamp(key, dry, song):
     """Return one post-fader stereo print from an aligned recording."""
     if key == "Arpeggio":
-        return double.reamp(dry)
+        return ring.swell(double.reamp(dry), np.arange(len(dry)) / SR)
     if key in ("Rhythm", "Rhythm II"):
         wet = mix.rhythm_print(dry / DI_SCALE, int(key == "Rhythm II"))
-        return apply_break(key, wet, None)
+        return legato.reamp(key, dry / DI_SCALE, apply_break(key, wet, None))
     if key == "Lead":
-        return apply_break(key, np.zeros((len(dry), 2)), None, live=dry)
+        return legato.reamp(key, dry, np.zeros((len(dry), 2)))
     if key == "Bass":
         wet = engine.insert(song, key, dry)
         wet = band.eq(wet, (30, -1), (55, 0.7), (80, -0.5), (125, 1), (230, 1.5), (490, 2))
-        return apply_break(key, mix.bassmix(wet, np.arange(len(dry)) / SR), None)
+        return accompaniment.balance(
+            key, apply_break(key, mix.bassmix(wet, np.arange(len(dry)) / SR), None)
+        )
     if key == "Clean chords":
         return mix.clean_chords(engine.insert(song, key, dry))
     raise ValueError(key)
@@ -43,15 +58,16 @@ def clean(notes, length, weights):
 def pickup(song, key, frames):
     notes = np.asarray(song.parts[key])
     if key == "Arpeggio":
-        return clean(notes, song.duration, SONG / "pick.npz")
+        return ring.upper(clean(notes, song.duration, SONG / "pick.npz"), notes)
     if key == "Lead":
         dry = np.zeros((frames, 2))
         region = slice(interlude.START * SR, interlude.END * SR)
-        dry[region] = interlude.voices(notes, len(dry[region]), True)
+        dry[region] = legato.lead_di(notes, len(dry[region]))
         return dry
     original = engine.instrument(song, key, frames)
     if key in ("Rhythm", "Rhythm II"):
-        return DI_SCALE * mix.rhythm_pickup(original, int(key == "Rhythm II"), notes)
+        part = int(key == "Rhythm II")
+        return DI_SCALE * legato.shape_rhythm(mix.rhythm_pickup(original, part, notes), part, notes)
     if key == "Bass":
         return verse_bass.pickup(original, notes)
     return original
@@ -72,7 +88,7 @@ def backing(song, key, frames):
             np.arange(frames) / SR,
             [(15, 0.63), (29, 0.63), (31, 0.75), (35, 0.75), (39, 0.98), (40, 1)],
         )[:, None]
-    return apply_break(key, wet, notes)
+    return accompaniment.balance(key, apply_break(key, wet, notes), notes)
 
 
 def build(destination, midi=None):
