@@ -1,0 +1,54 @@
+import type { Hold } from '../../hands';
+import classes from './panel.module.scss';
+
+const STICK: Hold = 'stick';
+const BUTTON: Hold = 'button';
+
+type PanelProps = {
+  /** Undefined until the page is awake. */
+  onPlay: (() => void) | undefined;
+  /** Whether somebody here won what the expert never did. */
+  isFeat: boolean;
+};
+
+const PRESS = 'The machine’s button: press to play';
+
+/** What a machine is played by. */
+export function Panel({ onPlay, isFeat }: PanelProps) {
+  return (
+    <>
+      <div className={classes['panel']}>
+        <div className={classes['shine']} data-lit />
+        <div className={classes['stick']} data-hold={STICK}>
+          <div className={classes['washer']} />
+        </div>
+        <p className={classes['plate']} data-feat={isFeat || undefined}>
+          {isFeat ? (
+            <>
+              <b>★ You won this.</b> The expert never did.
+            </>
+          ) : (
+            <>
+              <b>1 player</b>
+              <span className={classes['byKeys']}>Space plays</span>
+              <span className={classes['byKeys']}>← → walk</span>
+              <span className={classes['byTouch']}>Press to play</span>
+              <span className={classes['byTouch']}>Swipe to walk</span>
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          className={classes['press']}
+          data-hold={BUTTON}
+          aria-label={PRESS}
+          onClick={onPlay}
+        >
+          <i />
+        </button>
+      </div>
+      <div className={classes['shaft']} />
+      <div className={classes['ball']} />
+    </>
+  );
+}

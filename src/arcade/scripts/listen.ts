@@ -12,8 +12,8 @@ import { parseArgs } from 'node:util';
 import { rollsOf } from '@/arcade/shared/rolls';
 import { readSentence } from '@/arcade/entities/game';
 import { onTape, type SoundOf } from '@/arcade/features/sound';
+import { holdingOf } from '@/arcade/widgets/machine';
 
-import { cabinetOf } from './bench/cabinet';
 import { measured } from './lib/measures';
 import { callsTaped, playTaped, type Reel, tuneTaped } from './lib/taping';
 import { wavOf } from './lib/wav';
@@ -46,11 +46,11 @@ function sentencesOf(asked: string): string[] {
 }
 
 function machineOf(sentence: string): SoundOf {
-  const cabinet = cabinetOf(sentence);
-  if (!('game' in cabinet)) {
-    throw new Error(`No game: ${sentence}, ${JSON.stringify(cabinet)}`);
+  const holding = holdingOf(sentence, null);
+  if (!('game' in holding)) {
+    throw new Error(`No game: ${sentence}, ${JSON.stringify(holding)}`);
   }
-  const { design, words } = cabinet;
+  const { design, words } = holding;
   const { number } = readSentence(sentence);
   return { design, rolls: rollsOf(number).under('sound'), name: words.title };
 }
