@@ -7,7 +7,7 @@ items:
     text: 'Built: the map of what your eye has seen'
   - id: map-why
     type: sticky
-    updated: [2026-12-25T08:00:09.000Z, agent:cube]
+    updated: [2026-12-25T08:12:09.000Z, agent:cube]
     fresh: true
     box: [10478, 5430, 380, green]
     icon: 🗺️
@@ -26,7 +26,7 @@ items:
     text: 'M switches between a corner map and the whole floor, which pans and zooms, opens centred on you and leaves the walk free under it. , and . zoom; / toggles following you. The page keeps the keys it binds and a trackpad’s pinch from the browser, so / opens no quick find and a pinch zooms the map'
   - id: map-carry
     type: sticky
-    updated: [2026-12-25T08:00:10.000Z, agent:cube]
+    updated: [2026-12-25T08:12:10.000Z, agent:cube]
     fresh: true
     box: [10888, 5730, 380, purple]
     icon: 🧳
