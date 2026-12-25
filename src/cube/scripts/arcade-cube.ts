@@ -2,8 +2,8 @@
  * Shoots the arcade machines of `/cube` on the dev server: the arcade floor
  * from a doorway, one of its cabinets from where a body stands and from its
  * seat, on a desk's screen and a phone's, the seat again as the player is
- * absorbed, and a stray cabinet on another floor. Chromium runs WebGPU on SwiftShader, so the frames say what the scene
- * draws, not how fast.
+ * absorbed, and a stray cabinet on another floor. Chromium runs WebGPU on
+ * SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm arcade:cube                      # every frame, to tmp/cube/arcade/
  *   pnpm arcade:cube --only seat,stand    # those

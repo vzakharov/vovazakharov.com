@@ -130,9 +130,14 @@ Each works on a branch of its own from this one, and the lead merges
 - [ ] an idea, not asked for: a neighbour's figure with its hands on the panel.
       It takes the sitter's presence id in the `taken` message, a standing place
       at the panel told to the others, and the body drawn there, both arms out
-- [ ] darkness beside a rival hides ball and opponent both: forbid the pair
+- [x] darkness beside a rival who sends the ball back is refused
 - [x] shared bases
-- [ ] names of sub-slices in `entities/game`: five findings of `lint:fsd`
+- [x] names of sub-slices in `entities/game`
+- [x] the laws are finished and the language stands still: a change to it moves
+      the game of every machine
+- [ ] sentences the critic turns down every time, which cost only search:
+      `outplay by swap`, `balance` and `escort` by `row by drop`,
+      `convert by     row by drop` with inward pull
 - [x] tests for `kin`, `slot`, `mend`
 - [ ] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`, vet; the PR through
       `/pr`

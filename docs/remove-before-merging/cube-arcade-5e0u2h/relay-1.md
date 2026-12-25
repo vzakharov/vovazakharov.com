@@ -183,8 +183,7 @@ planner that plays each candidate; **heat** how much harder than thrown.
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
 - Merged: page, picture, sound, words, laws up to `81bfcbd4f0`, cube up to
-  `b36615edf` and together up to `d1c03e6492`, the last two finished. Running:
-  laws, on its closing pass.
+  `b36615edf` and together up to `d1c03e6492`. All finished; no child runs.
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
   of its own. Run 51776497285 of `1fd366e439` was opened there at 11:25 UTC and a
   machine played through: recorded scores, the hands on the panel. What is newer
