@@ -103,6 +103,14 @@ describe('an act', () => {
     }
   });
 
+  it('is thrown again with a number of as many digits', () => {
+    const number = '9'.repeat(47);
+    const text = `gather by touch as walk in open #${number}`;
+    const { number: other } = withOtherDice(read(text));
+    assert.ok(BigInt(other) > BigInt(number));
+    assert.equal(BigInt(other) - BigInt(number) <= 200n, true);
+  });
+
   it('is thrown again with a number that lets its words stand', () => {
     const other = withOtherDice(shifty);
     assert.notEqual(other.number, shifty.number);

@@ -27,3 +27,4 @@ export {
   testers,
   troubleOf,
 } from './lib/telling';
+export { type Unread, unreadOf } from './lib/unread';
