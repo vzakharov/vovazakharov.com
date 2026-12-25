@@ -40,7 +40,3 @@ what the thing holds up), "quietly" (say what happened and who did not notice).
 When I suggest copy for a game or a site, say whether it can be better, and how,
 in the reply that reports it built: "going forward, tell me if the copy I
 suggest in the game has to be improved, i'm not a native English speaker".
-
-A link he asks for is sent at once, unvisited if need be, with a word on what
-has not been checked; the look at where it leads is his: "why? i can look
-myself".
