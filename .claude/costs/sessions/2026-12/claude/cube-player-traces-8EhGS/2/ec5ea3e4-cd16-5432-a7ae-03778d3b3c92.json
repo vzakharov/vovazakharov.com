@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 257,
+    "inputTokens": 319,
     "cacheWrite5mTokens": 493080,
-    "cacheWrite1hTokens": 978406,
-    "cacheReadTokens": 28522410,
-    "outputTokens": 174846,
-    "thinkingTokens": 43577,
-    "responses": 131,
-    "costUsd": 19.495078000000007
+    "cacheWrite1hTokens": 1102703,
+    "cacheReadTokens": 36519597,
+    "outputTokens": 203591,
+    "thinkingTokens": 49343,
+    "responses": 163,
+    "costUsd": 22.6640394
   },
   "estimate": {
-    "at": "2026-12-25T05:18:49.164Z",
-    "subjectLine": "feat: figures of the away, and a deletion that leaves nothing behind",
+    "at": "2026-12-25T06:45:44.015Z",
+    "subjectLine": "feat: figures of the away, clean deletions and public receipts",
     "parts": [
       {
-        "hours": 14.0,
+        "hours": 17.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "a live world's data is migrated and deleted across Worker, two object kinds and page, where a slip loses players' property or privacy"
+        "comment": "a live world's ledger gains receipts and loses entries across Worker, two object kinds and page, where a slip loses players' property or privacy"
       },
       {
         "hours": 4.0,
@@ -26,10 +26,10 @@
         "comment": "every state of a being needs its own way home once its player is gone"
       },
       {
-        "hours": 1.0,
+        "hours": 1.5,
         "grade": "middle",
         "role": "copywriter",
-        "comment": "privacy page and window lines restate a settled behaviour"
+        "comment": "privacy page, window lines and the public list restate a settled behaviour"
       }
     ],
     "comment": null
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T06:45:25.791Z",
+  "lastResponseAt": "2026-12-25T08:08:18.725Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 197,
+    "inputTokens": 259,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 978406,
-    "cacheReadTokens": 22948448,
-    "outputTokens": 137199,
-    "thinkingTokens": 30606,
-    "responses": 100,
-    "costUsd": 15.161705599999998
+    "cacheWrite1hTokens": 1102703,
+    "cacheReadTokens": 30945635,
+    "outputTokens": 165944,
+    "thinkingTokens": 36372,
+    "responses": 132,
+    "costUsd": 18.330666999999995
   },
   "subagents": {
     "inputTokens": 60,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 257,
+      "inputTokens": 319,
       "cacheWrite5mTokens": 493080,
-      "cacheWrite1hTokens": 978406,
-      "cacheReadTokens": 28522410,
-      "outputTokens": 174846,
-      "thinkingTokens": 43577,
-      "responses": 131,
-      "costUsd": 19.495078000000007
+      "cacheWrite1hTokens": 1102703,
+      "cacheReadTokens": 36519597,
+      "outputTokens": 203591,
+      "thinkingTokens": 49343,
+      "responses": 163,
+      "costUsd": 22.6640394
     }
   },
   "warnings": [],
@@ -181,10 +181,12 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 370,
+        "estimatedUsd": 0.004958
       },
       "billedUsd": null
     }
@@ -198,7 +200,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 311,
+    ".md": 312,
     ".ts": 1242,
     ".json": 1,
     ".tsx": 5
