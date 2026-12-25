@@ -10,7 +10,7 @@ import { type Pop, popsOf } from './sparks';
 /** For how many ticks of a round the player is pointed out. */
 const POINTED = 70;
 
-/** A word over the player and an arrow down to them, while a round is new or they are new in it. */
+/** A word over the player, all the bodies they are of, and an arrow down to them, while a round is new or they are new in it. */
 function pointersOf(
   { font, layout, sheet, view }: Kit,
   { scene, tally: standing, actors }: Shown,
@@ -22,17 +22,20 @@ function pointersOf(
   // Where nothing else of the player's own is seen, the arrow stays.
   const isKept = sheet.tells === 'hollow' || view === 'raised';
   if ((!isNew && !isKept) || scene.over !== null) return [];
-  const you = actors.find(({ member }) => member.id === YOU);
+  const yours = actors.filter(({ member }) => member.id === YOU);
+  const [you] = yours;
   if (you === undefined) return [];
+  const [xs, ys] = [yours.map(({ x }) => x), yours.map(({ y }) => y)];
+  const [top, foot] = [Math.min(...ys), Math.max(...ys)];
+  const x = (Math.min(...xs) + Math.max(...xs)) / 2;
   // Letters are as large on a small board as on a large one, and have to clear it.
   const line = font.leading / layout.cell.tall;
   const hop = isNew ? Math.abs(Math.sin(scene.seconds * 6)) * 0.35 : 0.1;
-  const { x, y, member } = you;
-  const isBelow = y < line * 2 + 1.2;
-  const near = member.reach / 2 + hop;
+  const isBelow = top < line * 2 + 1.2;
+  const near = you.member.reach / 2 + hop;
   const [arrow, word] = isBelow
-    ? [y + near, y + near + line]
-    : [y - near - line, y - near - line * 2];
+    ? [foot + near, foot + near + line]
+    : [top - near - line, top - near - line * 2];
   const isLit = !isNew || Math.floor(scene.seconds * 6) % 2 === 0;
   const ink = isLit ? INK.text : INK.accent;
   const pointer = { x, y: arrow, text: isBelow ? '▲' : '▼', ink };

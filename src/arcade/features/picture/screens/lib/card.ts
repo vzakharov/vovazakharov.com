@@ -12,9 +12,9 @@ type Row = WithTall & {
   lines: string[];
 };
 
-/** How a card is set: so many rows to a page, all to be read to their end. */
-type Setting = {
-  pages: Row[][];
+/** A page of a card, and how it is set for all of it to be on the glass. */
+type Page = {
+  rows: Row[];
   letters: Font;
   size: Pitch;
   /** How far apart the lines of one row's words are. */
@@ -32,8 +32,8 @@ type Room = Pitch & {
 /** How many dots there are between a row's words and the next one's pictures, at least. */
 const APART = 4;
 
-/** The setting with the fewest pages, and of those the largest letters and the largest pictures there is room for. */
-function settingOf({ words, font, fine }: Kit, room: Room): Setting {
+/** A card on as few pages as may be, and on those in the largest letters and pictures there is room for. */
+function pagesOf({ words, font, fine }: Kit, room: Room): Page[] {
   const { wide, tall, aspect, between, largest, smallest } = room;
   const all = words.card.map(({ shows, says }) => ({
     pictures: picturesIn(shows),
@@ -41,12 +41,15 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
   }));
   const longest = Math.max(1, ...all.map(({ pictures }) => pictures.length));
   const broadest = Math.floor((wide + between) / longest / aspect - between);
-  const setIn = (letters: Font, side: number, perPage: number): Setting => {
-    const lineStep = letters.tall + 3;
-    const rows = all.map(({ pictures, says }): Row => {
-      const lines = letters.wrapped(says, wide);
-      return { pictures, lines, tall: side + 3 + lines.length * lineStep };
-    });
+  const from = Math.min(largest, broadest);
+  const least = Math.min(from, smallest);
+  const setIn = (
+    said: typeof all,
+    letters: Font,
+    side: number,
+    lineGap = 3,
+  ): Page => {
+    const lineStep = letters.tall + lineGap;
     return {
       letters,
       lineStep,
@@ -55,27 +58,34 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
         tall: side,
         between,
       },
-      pages: Array.from({ length: Math.ceil(rows.length / perPage) }, (_, n) =>
-        rows.slice(n * perPage, (n + 1) * perPage),
-      ),
+      rows: said.map(({ pictures, says }): Row => {
+        const lines = letters.wrapped(says, wide);
+        return { pictures, lines, tall: side + 3 + lines.length * lineStep };
+      }),
     };
   };
-  const isHeld = ({ pages }: Setting): boolean =>
-    pages.every((rows) => {
-      let deep = 0;
-      for (const row of rows) deep += row.tall + APART;
-      return deep <= tall;
-    });
-  const from = Math.min(largest, broadest);
+  const isHeld = ({ rows }: Page): boolean => {
+    let deep = 0;
+    for (const row of rows) deep += row.tall + APART;
+    return deep <= tall;
+  };
   for (let perPage = Math.max(1, all.length); perPage > 0; perPage -= 1) {
+    const parts = Array.from(
+      { length: Math.ceil(all.length / perPage) },
+      (_, n) => all.slice(n * perPage, (n + 1) * perPage),
+    );
     for (const letters of [font, fine]) {
-      for (let side = from; side >= Math.min(from, smallest); side -= 1) {
-        const setting = setIn(letters, side, perPage);
-        if (isHeld(setting)) return setting;
+      for (let side = from; side >= least; side -= 1) {
+        const pages = parts.map((said) => setIn(said, letters, side));
+        if (pages.every((page) => isHeld(page))) return pages;
       }
     }
   }
-  return setIn(fine, Math.min(from, smallest), 1);
+  // Where one thing takes more than a page of few dots, that one is set closer, and its pictures smaller.
+  return all.map((one) => {
+    const page = setIn([one], fine, least);
+    return isHeld(page) ? page : setIn([one], fine, least - 3, 1);
+  });
 }
 
 /** For how many seconds each page of a card with several stands. */
@@ -103,7 +113,7 @@ export function cardOf(kit: Kit): Card {
   const top = headOf(kit, heading).foot;
   const foot = tall - (isFine ? font.leading + 3 : 0);
   const edge = isFine ? Math.round(wide / 26) : 2;
-  const setting = settingOf(kit, {
+  const pages = pagesOf(kit, {
     wide: wide - edge * 2,
     tall: foot - top,
     aspect: (wide * 3) / (tall * 4),
@@ -111,11 +121,11 @@ export function cardOf(kit: Kit): Card {
     largest: isFine ? 30 : 16,
     smallest: isFine ? 17 : 9,
   });
-  const { pages, size, lineStep, letters } = setting;
   const isMiddle = rolls.happens('page/middle', 0.4);
 
   const drawRow = (
     canvas: Canvas,
+    { size, letters, lineStep }: Page,
     row: Row,
     y: number,
     seconds: number,
@@ -147,8 +157,10 @@ export function cardOf(kit: Kit): Card {
     pages: pages.length,
     draw: (canvas, kin, seconds) => {
       headOf(kit, heading).draw(canvas);
-      const page = Math.floor(seconds / PAGE_STANDS) % pages.length;
-      const rows = pages[page] ?? [];
+      const nth = Math.floor(seconds / PAGE_STANDS) % pages.length;
+      const page = pages[nth];
+      if (page === undefined) return;
+      const { rows } = page;
       let deep = 0;
       for (const row of rows) deep += row.tall;
       const spare = Math.min(14, Math.floor((foot - top - deep) / rows.length));
@@ -165,10 +177,10 @@ export function cardOf(kit: Kit): Card {
           if (n % 2 === 0) fill(canvas, box, INK.panel);
           frame(canvas, box, INK.dim);
         }
-        drawRow(canvas, row, y, seconds);
+        drawRow(canvas, page, row, y, seconds);
         y += row.tall + spare;
       }
-      if (pages.length > 1) drawMarks(canvas, page);
+      if (pages.length > 1) drawMarks(canvas, nth);
       if (!isFine) return;
       const said = fine.wrapped(kin, wide - 8)[0] ?? '';
       const at = { x: wide / 2, y: tall - fine.leading };
