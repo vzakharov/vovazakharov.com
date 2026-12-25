@@ -1,14 +1,15 @@
-import type { Rolls } from '@/arcade/shared/rolls';
 import type {
   Design,
   Figure,
   Kind,
   KindId,
   Role,
-  Words,
 } from '@/arcade/entities/game';
 
+import type { Told } from '../../signs';
 import type { Thing } from '../../sprites';
+import type { Tongue } from '../../type';
+import type { Machine } from '../model/machine';
 import {
   type Floor,
   FLOORS,
@@ -47,8 +48,16 @@ const ofNames = <T extends string>(table: Record<T, unknown>): T[] =>
   // `Object.keys` forgets whose keys they are.
   Object.keys(table).filter((name): name is T => name in table);
 
+/** What is written for a kind whose name has no letter left. */
+const SPARE = [
+  '&',
+  '$',
+  '!',
+  ...Array.from({ length: 10 }, (_, n) => String(n)),
+];
+
 /** Each its own letter, its name's own where that is free. */
-function lettersOf(design: Design, words: Words): string[] {
+function lettersOf(design: Design, words: Told, { say }: Tongue): string[] {
   const taken = new Set<string>();
   const signs: Partial<Record<Role, string>> = {
     quarry: '*',
@@ -61,10 +70,13 @@ function lettersOf(design: Design, words: Words): string[] {
     if (id === 0) return '@';
     if (role === 'ground') return '#';
     if (role === 'trail') return ':';
-    const name = words.names[id]?.one.toUpperCase() ?? '';
+    const name = say(words.names[id]?.one ?? '');
     const sign = signs[role] ?? '?';
-    const wished = form === 'tile' ? [sign, ...name] : [...name, sign];
-    const spare = [...wished, ...'&$!0123456789XYZ'];
+    const wished =
+      form === 'tile'
+        ? [sign, ...Array.from(name)]
+        : [...Array.from(name), sign];
+    const spare = [...wished, ...SPARE];
     const letter = spare.find((one) => one !== ' ' && !taken.has(one)) ?? 'X';
     taken.add(letter);
     return letter;
@@ -76,9 +88,15 @@ const bodyReach = (size: number): number =>
   size < 0.25 ? 0.42 : Math.max(0.7, Math.min(4, size * 2 * 1.2));
 
 /** Every kind of `design` as this machine shows it. */
-export function castOf(design: Design, words: Words, rolls: Rolls): Member[] {
+export function castOf({
+  design,
+  words,
+  tongue,
+  rolls: all,
+}: Machine): Member[] {
+  const rolls = all.under('cast');
   const { kinds, laws } = design;
-  const letters = lettersOf(design, words);
+  const letters = lettersOf(design, words, tongue);
   const walls = rolls.shuffled('walls', ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
   let nthWall = 0;

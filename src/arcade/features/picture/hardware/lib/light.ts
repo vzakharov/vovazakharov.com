@@ -28,7 +28,6 @@ export function lightsOf({ quiet }: Palette): Float32Array {
     [INK.dim]: 0.6,
     [INK.accent]: 1,
     [INK.other]: 0.7,
-    [INK.panel]: 0.14,
     [INK.white]: 1,
     [INK.rim]: 1,
     [INK.side]: 0.34,

@@ -26,7 +26,7 @@ import { VIEWS } from '@/arcade/features/picture/kit';
 import { pictureOf } from '@/arcade/features/picture/show';
 
 import { writeSheet } from './lib/sheet';
-import { wordsFor } from './lib/stand-ins';
+import { tongueFor, wordsFor } from './lib/stand-ins';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -117,7 +117,12 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
     sample === undefined ? invented(rolls.under('game')) : DESIGNS[sample];
   const words = wordsFor(design, rolls.under('words'));
   const picture = pictureOf(
-    { design, words, rolls: rolls.under('look') },
+    {
+      design,
+      words,
+      tongue: tongueFor(rolls.under('tongue')),
+      rolls: rolls.under('look'),
+    },
     fixed,
   );
   const scenes: Scene[] = [

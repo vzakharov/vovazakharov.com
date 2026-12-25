@@ -63,7 +63,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
         case 'game': {
           const shown = shownOf(kit, scene);
           painter()(canvas, shown);
-          drawFigures(canvas, kit, shown.standing);
+          drawFigures(canvas, kit, shown);
           if (scene.over !== null) {
             drawOver(canvas, kit, scene.over, scene.seconds);
           }

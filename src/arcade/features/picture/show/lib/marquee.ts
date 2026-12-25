@@ -10,7 +10,7 @@ import { logoOf } from '../../type';
 
 /** The sign over a machine: printed, so in better colours than its glass has. */
 export function marqueeOf(kit: Kit): (glass: Glass) => void {
-  const { design, words, sheet, lettering } = kit;
+  const { design, words, sheet, lettering, tongue } = kit;
   const rolls = kit.rolls.under('marquee');
   const palette = paletteOf({
     design,
@@ -57,7 +57,7 @@ export function marqueeOf(kit: Kit): (glass: Glass) => void {
       }
     }
     const span = { wide: wide - margin * 2, tall: Math.round(tall * 0.84) };
-    const logo = logoOf(broken(words.title, 2), span, {
+    const logo = logoOf(broken(tongue.say(words.title), 2), span, {
       ...lettering,
       rim: 2,
       depth: Math.max(3, lettering.depth),

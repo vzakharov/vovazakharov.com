@@ -1,4 +1,9 @@
-import { type Standing, YOU } from '@/arcade/entities/game';
+import {
+  bodiesSeen,
+  type Design,
+  type KindId,
+  YOU,
+} from '@/arcade/entities/game';
 
 import {
   type Box,
@@ -10,6 +15,8 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
+import { drawSign, type Sign } from '../../signs';
+import type { Playing, Shown } from '../../views';
 
 /** How a machine shows how much there is of something. */
 const GAUGES = ['solid', 'cells', 'line', 'notches'] as const;
@@ -53,97 +60,137 @@ type Figure = {
   draw: (at: Spot, room: number) => void;
 };
 
-/** What a machine tells of how the game stands, each drawn wherever there is room for it. */
+/** What an aim is about, as far as one picture tells it. */
+function soughtBy({ aim, rules }: Design): KindId | null {
+  if ('of' in aim) return aim.of;
+  if (aim.want === 'joined') return aim.by;
+  if (aim.want === 'apart') return aim.left;
+  if (aim.want !== 'tally') return null;
+  const counted = rules.find(({ does }) =>
+    does.some((effect) => effect.do === 'tally'),
+  );
+  return counted?.b ?? null;
+}
+
+/** How many of a kind there are, bodies and tiles. */
+function countIn({ world }: Playing, kind: KindId): number {
+  let count = 0;
+  for (const tile of world.tiles) count += Number(tile === kind);
+  for (const body of bodiesSeen(world)) count += Number(body.kind === kind);
+  return count;
+}
+
+const NAMES = ['score', 'lives', 'round', 'aim', 'meter', 'time'] as const;
+
+/** What a machine tells of how the game stands, each with a small picture of what it is and drawn wherever there is room for it. */
 function figuresOf(
   canvas: Canvas,
   kit: Kit,
-  { score, lives, round, progress, meter, time }: Standing,
-): Record<
-  'score' | 'lives' | 'round' | 'aim' | 'meter' | 'time',
-  Figure | null
-> {
-  const { font, sheet, cast, palette, design, rolls } = kit;
+  { scene, standing }: Shown,
+): Record<(typeof NAMES)[number], Figure | null> {
+  const { score, lives, round, progress, meter, time } = standing;
+  const { font, sheet, cast, palette, design, rolls, tongue } = kit;
   const kind = rolls.among('gauge', GAUGES);
-  const line = font.leading;
-  const icon = Math.max(3, line - 3);
-  const iconOf = (id: number, at: Spot): void => {
-    const member = cast[id];
-    if (member === undefined) return;
-    const picture = sheet.drawn(
-      member.thing,
-      { step: 0, heading: 24 },
-      {
-        wide: Math.round((icon * canvas.wide) / canvas.tall / 1.3334),
-        tall: icon,
-      },
-    );
-    lay(canvas, picture, at, { row: palette.rowOf(id) });
+  const isFine = canvas.tall >= 240;
+  const icon = {
+    wide: Math.round(((font.leading - 2) * canvas.wide * 3) / canvas.tall / 4),
+    tall: font.leading - 2,
   };
-  const written = (text: string, ink: number): Figure => ({
-    wide: () => font.widthOf(text),
-    draw: ({ x, y }) => {
-      font.write(canvas, text, { x, y: y + 1 }, { ink });
-    },
-  });
-  const gauged = (share: number, ink: number, id: number | null): Figure => {
-    const before = id === null ? 0 : icon + 2;
+  const before = icon.wide + 2;
+  const picture = (of: Sign | KindId, { x, y }: Spot): void => {
+    if (typeof of === 'string') {
+      const drawn = { ways: [], isBack: tongue.runs === 'left' };
+      drawSign(canvas, of, { x, y, ...icon }, 0.3, drawn);
+      return;
+    }
+    const member = cast[of];
+    if (member === undefined) return;
+    const { texture, thing } = member;
+    const drawn =
+      texture === null
+        ? sheet.drawn(thing, { step: 0, heading: 24 }, icon)
+        : kit.tiling({ texture, beside: 0, grain: 0, step: 0 }, icon);
+    lay(canvas, drawn, { x, y }, { row: palette.rowOf(of) });
+  };
+  const written = (of: Sign | KindId, text: string, ink: number): Figure => {
+    const isBare = !isFine && of === 'points';
+    const from = isBare ? 0 : before;
     return {
-      wide: (room) => Math.min(room, before + canvas.wide / 5),
+      wide: () => from + font.widthOf(text),
+      draw: ({ x, y }) => {
+        if (!isBare) picture(of, { x, y });
+        font.write(canvas, text, { x: x + from, y: y + 1 }, { ink });
+      },
+    };
+  };
+  const gauged = (of: Sign | KindId, share: number, ink: number): Figure => {
+    const most = before + canvas.wide / 5;
+    return {
+      wide: (room) => Math.min(room, most),
       draw: ({ x, y }, room) => {
-        if (id !== null) iconOf(id, { x, y: y + 1 });
-        const long = Math.min(room, before + canvas.wide / 5) - before;
-        const box = { x: x + before, y: y + 2, wide: long, tall: icon - 2 };
+        picture(of, { x, y });
+        const box = {
+          x: x + before,
+          y: y + 1,
+          wide: Math.min(room, most) - before,
+          tall: icon.tall - 2,
+        };
         gauge(canvas, box, share, ink, kind);
       },
     };
   };
   const { aim } = design;
-  const sought = 'of' in aim ? aim.of : null;
-  const digits = String(score).padStart(rolls.among('digits', [4, 5, 6]), '0');
+  const sought = soughtBy(design);
+  const left =
+    aim.want === 'tally'
+      ? Math.round(aim.count * (1 - progress))
+      : aim.want === 'none'
+        ? countIn(scene, aim.of)
+        : null;
+  const aimed = sought ?? (aim.want === 'last' ? 'time' : 'round');
   const supply = cast.find((member) => member.kind.role === 'supply');
-  const shown = Math.min(lives, 6);
+  const digits = String(score).padStart(rolls.among('digits', [4, 5, 6]), '0');
+  const shown = Math.min(lives, isFine ? 6 : 3);
   return {
-    score: written(digits, INK.text),
-    round: written(
-      `${rolls.among('round', ['R', 'RD ', 'L'])}${String(round)}`,
-      INK.other,
-    ),
+    score: written('points', digits, INK.text),
+    round: written('round', String(round), INK.text),
     lives: {
-      wide: () => shown * (icon + 1),
+      wide: () => shown * (icon.wide + 1),
       draw: ({ x, y }) => {
         for (let n = 0; n < shown; n += 1) {
-          iconOf(YOU, { x: x + n * (icon + 1), y: y + 1 });
+          picture(YOU, { x: x + n * (icon.wide + 1), y });
         }
       },
     },
-    aim: gauged(progress, INK.accent, sought),
+    aim:
+      left !== null && rolls.happens('counted', 0.6)
+        ? written(aimed, String(left), INK.accent)
+        : gauged(aimed, progress, INK.accent),
     meter:
       meter === null
         ? null
         : gauged(
+            supply?.id ?? 'button',
             meter,
             meter < 0.25 ? INK.other : INK.text,
-            supply?.id ?? null,
           ),
     time:
-      time === null
+      time === null || aim.want === 'last'
         ? null
         : written(
-            `T${String(Math.ceil(time * 99))}`,
-            time < 0.2 ? INK.other : INK.dim,
+            'time',
+            String(Math.ceil(time * 99)),
+            time < 0.2 ? INK.other : INK.text,
           ),
   };
 }
 
 /** Tells how the game stands, on the strips the layout keeps for it. */
-export function drawFigures(
-  canvas: Canvas,
-  kit: Kit,
-  standing: Standing,
-): void {
-  const { rolls, font } = kit;
+export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
+  const { rolls, font, tongue, words } = kit;
   const { arrangement, strips } = kit.layout;
-  const figures = figuresOf(canvas, kit, standing);
+  const isBack = tongue.runs === 'left';
+  const figures = figuresOf(canvas, kit, shown);
   const isLined = rolls.happens('lined', 0.35);
   for (const strip of strips) {
     fill(canvas, strip, isLined ? INK.panel : INK.black);
@@ -154,16 +201,18 @@ export function drawFigures(
   /** Sets figures along a strip: from its left, its right, and in between. */
   const along = (
     strip: Box,
-    sets: readonly [Array<Figure | null>, Array<Figure | null>],
+    begun: Array<Figure | null>,
+    ended: Array<Figure | null>,
   ): void => {
+    const sets = isBack ? [ended, begun] : [begun, ended];
     let [from, to] = [strip.x + 3, strip.x + strip.wide - 3];
     const y = strip.y + Math.floor((strip.tall - line) / 2) + 1;
-    for (const figure of sets[0]) {
+    for (const figure of sets[0] ?? []) {
       if (figure === null) continue;
       figure.draw({ x: from, y }, to - from);
       from += figure.wide(to - from) + 5;
     }
-    for (const figure of sets[1]) {
+    for (const figure of sets[1] ?? []) {
       if (figure === null) continue;
       const room = to - from;
       if (room < 12) return;
@@ -174,40 +223,34 @@ export function drawFigures(
   };
   const { score, lives, round, aim, meter, time } = figures;
   if (arrangement === 'top') {
-    along(first, [
-      [score, lives],
-      [round, time, meter, aim],
-    ]);
+    along(first, [score, lives], [round, time, meter, aim]);
     return;
   }
   if (arrangement === 'bars' && last !== undefined) {
     const isTurned = rolls.happens('turned', 0.5);
     const [above, below] = isTurned ? [last, first] : [first, last];
-    along(above, [[score], [round, time]]);
-    along(below, [[lives], [aim, meter]]);
+    along(above, [score], [round, time]);
+    along(below, [lives], [aim, meter]);
     return;
   }
   const x = first.x + 3;
   let y = first.y + 6;
   const room = first.wide - 6;
-  const lines = font.wrapped(kit.words.title.toUpperCase(), room).slice(0, 4);
+  const start = isBack ? x + room : x;
+  const align = isBack ? 'right' : 'left';
+  const lines = font.wrapped(tongue.say(words.title), room).slice(0, 4);
   for (const text of lines) {
-    font.write(canvas, text, { x, y }, { ink: INK.accent });
+    font.write(canvas, text, { x: start, y }, { ink: INK.accent, align });
     y += line;
   }
-  for (const [label, figure] of [
-    ['SCORE', score],
-    ['ROUND', round],
-    ['TIME', time],
-    ['DONE', aim],
-    ['LEFT', meter],
-    ['LIVES', lives],
-  ] as const) {
+  for (const name of NAMES) {
+    const figure = figures[name];
     if (figure === null) continue;
     y += Math.round(line * 0.8);
-    font.write(canvas, label, { x, y }, { ink: INK.dim });
+    const label = tongue.say(name.toUpperCase());
+    font.write(canvas, label, { x: start, y }, { ink: INK.dim, align });
     y += line;
-    figure.draw({ x, y }, room);
+    figure.draw({ x: isBack ? start - figure.wide(room) : x, y }, room);
     y += line;
   }
 }
@@ -215,11 +258,11 @@ export function drawFigures(
 /** Words over the middle of the board, on a ground of their own. */
 export function drawOver(
   canvas: Canvas,
-  { font, layout: { field } }: Kit,
-  text: string,
+  { font, tongue, layout: { field } }: Kit,
+  english: string,
   seconds: number,
 ): void {
-  const lines = font.wrapped(text.toUpperCase(), field.wide - 16);
+  const lines = font.wrapped(tongue.say(english), field.wide - 16);
   const wide = Math.max(...lines.map((line) => font.widthOf(line))) + 12;
   const tall = lines.length * font.leading + 8;
   const box = {
