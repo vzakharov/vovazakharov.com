@@ -1,4 +1,4 @@
-name: Build Horizons 2.1 release files
+name: Build Horizons 2.2 release files
 on:
   push:
     branches: [codex/build-horizons-studio-2-1]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a4982950e326b206a33f437b064b6009caceba23
+          ref: b87818153716047fbb010658904cfdeb9d5f977e
           persist-credentials: false
           sparse-checkout: studio
       - name: Fetch and verify the rendering tools
@@ -58,7 +58,7 @@ jobs:
           mv paper 'Sheet music'
           zip -qr ../../assets/Horizons-Scores.zip 'Sheet music'
           zip -qr ../../assets/Horizons-Studio.zip Studio -x '*.pyc' '*.lib' '*.pdb'
-      - name: Render and null-test all ten parts
+      - name: Render and null-test all eleven tracks
         working-directory: studio
         run: |
           source ../env/bin/activate
@@ -67,7 +67,7 @@ jobs:
           xvfb-run -a python prints.py songs/horizons build/prints --reaper "$host/reaper"
           cp build/prints/Horizons-Tracking.wav ../assets/
           python master.py ../assets/Horizons-Tracking.wav ../assets/Horizons.wav
-          ffmpeg -loglevel error -i ../assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.1 instrumental)" -b:a 320k ../assets/Horizons.mp3
+          ffmpeg -loglevel error -i ../assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.2 instrumental)" -b:a 320k ../assets/Horizons.mp3
           cd build/prints
           zip -qr ../../../assets/Horizons-Prints.zip 'Printed mix' -x '*.reapeaks' '*.RPP-bak'
           zip -qr ../../../assets/Horizons-Dry.zip 'Dry recordings' -x '*.reapeaks' '*.RPP-bak'
@@ -96,6 +96,6 @@ jobs:
         run: |
           set -eu
           repo=vzakharov/vovazakharov.com
-          gh api "repos/$repo/releases/496976530" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.1" and .target_commitish=="a4982950e326b206a33f437b064b6009caceba23" and (.assets | length)==0'
+          gh api "repos/$repo/releases/497013223" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.2" and .target_commitish=="b87818153716047fbb010658904cfdeb9d5f977e" and (.assets | length)==0'
           sha256sum -c SHA256SUMS.txt
-          gh release upload horizons-studio-v2.1 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
+          gh release upload horizons-studio-v2.2 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
