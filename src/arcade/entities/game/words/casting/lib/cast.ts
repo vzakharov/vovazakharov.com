@@ -24,7 +24,7 @@ export type Cast = Themed & {
 };
 
 /** How many themes are dealt, how many of those looked into, and how many of the best the dice choose among. */
-const DEALT = 26;
+const DEALT = 14;
 const LOOKED = 10;
 const CHOICE = [4, 3, 3, 2, 2] as const;
 

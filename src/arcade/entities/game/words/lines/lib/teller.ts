@@ -8,7 +8,6 @@ import { GATHERS, HARMS } from '../config/verbs';
 import { WAYS_TO_ASK } from '../config/voices';
 import type { CardLine, Sign } from '../model/line';
 
-/** A line, and how badly the player needs it. */
 export type Told = CardLine & { need: number };
 
 /** What a line speaks of, by the names its pattern has for it. */
@@ -121,7 +120,6 @@ const MET: Record<Rule['terms'], Sign> = {
   'other-hue': 'meets',
 };
 
-/** The verb for one's doing that to another. */
 export function verbOf(
   { cast, speaker: { rolls } }: Teller,
   { who, whom, into, terms }: Doing,
@@ -138,7 +136,6 @@ export function verbOf(
   return rolls.among(`verb/${String(who)}/${String(whom)}`, verbs);
 }
 
-/** What one does to another, and what comes of it. */
 export function actTold(teller: Teller, need: number, act: Act): Told {
   const { who, whom, into, terms, why, isFatal } = act;
   const { tell } = teller;

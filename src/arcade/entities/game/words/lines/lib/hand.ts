@@ -53,7 +53,6 @@ function pressed(deed: Deed): Figures {
   }
 }
 
-/** What the button does; nothing where there is none. */
 export function buttonTold({ design: { deed }, tell }: Teller): Told[] {
   if (deed === null) return [];
   const named: Named = 'kind' in deed ? { K: deed.kind } : {};
