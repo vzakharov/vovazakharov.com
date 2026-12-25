@@ -14,7 +14,7 @@ export type Measures = {
   brightness: number;
 };
 
-export const decibels = (force: number): number =>
+const decibels = (force: number): number =>
   20 * Math.log10(Math.max(1e-7, force));
 
 /** Seconds of the frames that silence is looked for in, and of what is loudest. */

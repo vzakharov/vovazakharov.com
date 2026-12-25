@@ -1,18 +1,14 @@
-/** What a machine has to sound: the four parts of a tune, and the two of an effect. */
-export const CHIP_PARTS = [
-  'lead',
-  'chord',
-  'bass',
-  'drums',
-  /** An effect with a pitch. */
-  'tone',
-  /** An effect without one. */
-  'burst',
-] as const;
-export type Part = (typeof CHIP_PARTS)[number];
-
 /** A part of a tune with a pitch. */
-export type Singing = Extract<Part, 'lead' | 'chord' | 'bass'>;
+export type Singing = 'lead' | 'chord' | 'bass';
+
+/** What a machine has to sound: the four parts of a tune, and the two of an effect. */
+export type Part =
+  | Singing
+  | 'drums'
+  /** An effect with a pitch. */
+  | 'tone'
+  /** An effect without one. */
+  | 'burst';
 
 /** How a volume from 0 to 15 is heard. */
 export type Law =

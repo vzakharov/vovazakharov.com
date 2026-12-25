@@ -32,7 +32,7 @@ export const speakerOf = (rolls: Rolls): Speaker => ({
 });
 
 /** `text` read letter by letter, as a machine reads. */
-export function phonesOf(text: string): PhoneName[] {
+function phonesOf(text: string): PhoneName[] {
   const letters = text
     .toLowerCase()
     .replaceAll(/[^a-z ]/gu, ' ')
