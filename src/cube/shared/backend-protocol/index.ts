@@ -1,6 +1,5 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
-<<<<<<< HEAD
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
@@ -12,9 +11,7 @@ export {
 } from './drawing';
 export {
   type CarriedPen,
-=======
   doerOf,
->>>>>>> origin/claude/cube-player-traces-8EhGS
   ENTRIES,
   ENTRY,
   type Entry,
@@ -23,14 +20,10 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
-<<<<<<< HEAD
-  type Receipt,
-  type Sheet,
-=======
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
->>>>>>> origin/claude/cube-player-traces-8EhGS
+  type Sheet,
   thingOf,
   type Writing,
 } from './ledger';

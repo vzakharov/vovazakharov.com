@@ -15,11 +15,7 @@ import {
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import {
-<<<<<<< HEAD
   type Gifted,
-  holesOf,
-=======
->>>>>>> origin/claude/cube-player-traces-8EhGS
   type Left,
   priceOf,
   type Room,
@@ -277,13 +273,9 @@ export function standing({
     },
     /** All `GET /ledger` answers with. */
     entries: () => world.entries(),
-<<<<<<< HEAD
     /** All `GET /drawing` answers with for the restroom of key `room`. */
     drawnIn: (room: string) => world.drawnIn(room),
-    /** Ends the sessions of whoever `ids` are, as deleting their data does. */
-=======
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
->>>>>>> origin/claude/cube-player-traces-8EhGS
     retire: (...ids: string[]) => {
       world.forget(
         ids.map((id) => bearerOf(id).mark),

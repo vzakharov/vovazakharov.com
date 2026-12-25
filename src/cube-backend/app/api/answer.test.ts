@@ -2,20 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { z } from 'zod';
 
-<<<<<<< HEAD
-import { logger } from '@/backend/shared/log';
-import { recorder } from '@/backend/shared/log/index.test-only';
-
 import {
-  base64url,
   DRAWING_PATH,
   drawingPathOf,
   REFUSAL,
-  SESSION,
 } from '@/cube/shared/backend-protocol';
-=======
-import { REFUSAL } from '@/cube/shared/backend-protocol';
->>>>>>> origin/claude/cube-player-traces-8EhGS
 
 import {
   DRIVE_DOWN_TOKEN,
@@ -25,12 +16,7 @@ import {
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
 
-import { keyOf, SITE, worker } from './answer.test-kit';
-
-const DOT = [[7, 7]];
-/** A world with one drawing in it, in the restroom of key `20/3/3`. */
-const drawn = async (room: string): Promise<string> =>
-  Response.json(room === '20/3/3' ? DOT : null).text();
+import { DOT, keyOf, SITE, worker } from './answer.test-kit';
 
 /** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
@@ -40,66 +26,6 @@ const LOGGED = z.object({
   ray: z.string(),
 });
 
-<<<<<<< HEAD
-const keyOf = (fill: number): string =>
-  base64url(new Uint8Array(32).fill(fill));
-
-/**
- * A Worker over accounts kept in a map, answering through JSON as the
- * Durable Objects do, a way to call it from `origin`, and what it logged.
- */
-function worker({ isPreview = false } = {}) {
-  const records = new Map<string, AccountRecord>();
-  const { sink, lines } = recorder();
-  const log = logger(sink, { ray: 'r1' });
-  const marks: string[][] = [];
-  const resets = { times: 0 };
-  const reset = async (): Promise<void> => {
-    await Promise.resolve((resets.times += 1));
-  };
-  /** How many times yet the world is out of the Worker's reach. */
-  const away = { times: 0 };
-  const retire = async (retired: readonly string[]): Promise<void> => {
-    if (away.times > 0) {
-      away.times -= 1;
-      throw new Error('The world answered 500');
-    }
-    await Promise.resolve(marks.push([...retired]));
-  };
-  const ask: AskAccount = async (address, command) => {
-    const after = answered(records.get(address) ?? EMPTY_RECORD, command);
-    records.set(address, after.record);
-    return ANSWER.parse(await Response.json(after.answer).json());
-  };
-  const call = async (
-    path: string,
-    body: unknown,
-    { method = 'POST', origin = SITE } = {},
-  ): Promise<Response> =>
-    answer(
-      new Request(`https://cube-backend.test${path}`, {
-        method,
-        headers: { Origin: origin, 'Content-Type': 'application/json' },
-        body: method === 'POST' ? JSON.stringify(body) : null,
-      }),
-      {
-        secret: SECRET,
-        ask,
-        ledger,
-        drawn,
-        retire,
-        now: NOW,
-        log,
-        reset: isPreview ? reset : null,
-      },
-    );
-  const session = async (key: string) =>
-    SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, session, lines, marks, away, resets };
-}
-
-=======
->>>>>>> origin/claude/cube-player-traces-8EhGS
 describe('answer', () => {
   fakeGoogle();
 

@@ -84,20 +84,33 @@ describe('alteredBy', () => {
       ]),
       sheets: new Map([['20/9/9', 77]]),
       pens: new Set([PEN.room]),
-      drawings: new Set(['3/0/1', '3/1/1', '4/1/1', '4/2/1']),
+      drawings: new Map([
+        ['3/0/1', 6],
+        ['3/1/1', 7],
+        ['4/1/1', 8],
+        ['4/2/1', 9],
+      ]),
     });
   });
 
   it('has what was undone as rolled, beside what was not', () => {
-    const undone = ['find/9/1/2', 'room/9/1/2', `player/${ME}`].map(
-      (thing, i): Entry => ({ seq: 7 + i, about: 'undone', thing }),
-    );
+    const undone = [
+      'find/9/1/2',
+      'room/9/1/2',
+      'sheet/20/9/9',
+      `pen/${PEN.room}`,
+      'drawing/3/0/1',
+      'drawing/4/1/1',
+      'drawing/4/2/1',
+      `player/${ME}`,
+    ].map((thing, i): Entry => ({ seq: 13 + i, about: 'undone', thing }));
     const after = overlaid(LEDGER, undone);
     const { mannequins } = alteredBy(LEDGER);
     assert.deepEqual(alteredBy(after), {
-      taken: new Set(),
+      ...UNALTERED,
       sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
       mannequins,
+      drawings: new Map([['3/1/1', 7]]),
     });
     assert.deepEqual(purseOf(after, ME), purseOf(new Map(), ME));
   });

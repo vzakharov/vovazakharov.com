@@ -86,10 +86,11 @@ export function pinnedAt(
   });
   return ({ drawings }, drawingOf) => {
     const boards = hangers.flatMap(({ room, scenery }): Boards[] => {
-      const drawing = drawings.has(room) ? drawingOf(room) : null;
+      const pinned = drawings.get(room);
+      const drawing = pinned === undefined ? null : drawingOf(room, pinned);
       if (drawing === null) return [];
       const image = () => drawPinned(room, drawing);
-      return [{ id: `drawing/${room}`, image, scenery }];
+      return [{ id: `drawing/${room}/${pinned}`, image, scenery }];
     });
     return boards.length === 0
       ? NONE_PINNED

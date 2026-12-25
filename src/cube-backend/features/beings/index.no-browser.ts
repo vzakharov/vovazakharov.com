@@ -1,1 +1,1 @@
-export { beingsIn, type Reach, type WithSettle } from './hunt/index.no-browser';
+export { beingsIn, type Reach } from './hunt/index.no-browser';

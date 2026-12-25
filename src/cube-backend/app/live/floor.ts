@@ -9,10 +9,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Find,
   holesOf,
-<<<<<<< HEAD
   type LyingPen,
-=======
->>>>>>> origin/claude/cube-player-traces-8EhGS
   maze,
   mazeDoored,
   planted,
@@ -37,11 +34,8 @@ export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
 export type Rules = {
   /** What lay in `setting`'s room for the taking when the world was made. */
   lyingIn: (setting: Setting) => Find | null;
-<<<<<<< HEAD
   /** What pen did. */
   penIn: (setting: Setting) => LyingPen | null;
-=======
->>>>>>> origin/claude/cube-player-traces-8EhGS
   /** Whether cubles are given here for the asking. */
   givesFreely: boolean;
 };
@@ -61,11 +55,7 @@ export type Floor = Rules &
     owed: Map<string, Due>;
   };
 
-<<<<<<< HEAD
-/** How much later than it is over a thing may still be done something with, in seconds, for the wire's sake. */
-=======
 /** How long past its end a thing still counts, in seconds, to allow for the wire. */
->>>>>>> origin/claude/cube-player-traces-8EhGS
 export const WIRE_S = 5;
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
@@ -98,13 +88,8 @@ export function charged(
 }
 
 /**
-<<<<<<< HEAD
- * Has `orderer` pay `cubles` for what is to be changed in the world, whose entry
- * keeps the receipt; or says why they do not, and takes none.
-=======
  * Has `orderer` pay `cubles` for a change of the world, and answers with the
  * receipt for its entry; or says why they cannot, and takes none.
->>>>>>> origin/claude/cube-player-traces-8EhGS
  */
 export function bought(
   floor: Floor,

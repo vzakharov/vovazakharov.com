@@ -6,20 +6,14 @@ import { z } from 'zod';
 import {
   DEATH,
   type Death,
-<<<<<<< HEAD
-  type Drawing,
-=======
   doerOf,
->>>>>>> origin/claude/cube-player-traces-8EhGS
+  type Drawing,
   ENTRY,
   type Entry,
   type Gift,
   LOCATION,
-<<<<<<< HEAD
-  STROKES,
-=======
   POCKET_PREFIX,
->>>>>>> origin/claude/cube-player-traces-8EhGS
+  STROKES,
   thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
@@ -157,6 +151,11 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     drawnIn: (room: string): Drawing | null => {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       return row === undefined ? null : STROKES.parse(row.strokes);
+    },
+
+    /** Keeps nothing of what was drawn in the restroom of key `room`. */
+    dropDrawn: (room: string): void => {
+      db.delete(drawn).where(eq(drawn.room, room)).run();
     },
 
     /**

@@ -30,14 +30,10 @@ import {
 } from './chase';
 
 export type WithSettle = {
-<<<<<<< HEAD
-  /** Called when a being is a mannequin again, in its own `room`, for good, posed as in the act of `beat`. */
-=======
   /**
    * Called when a being is a mannequin again, in its own `room`, for good:
    * posed as in the act of `beat`.
    */
->>>>>>> origin/claude/cube-player-traces-8EhGS
   settle: (room: Room, beat: number) => void;
 };
 
@@ -52,11 +48,7 @@ export type Doing = WithSeen &
     show: (presence: Presence) => void;
     /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
     watched: (room: string) => boolean;
-<<<<<<< HEAD
-    /** The presence id of the body of a player who is about, else null. */
-=======
     /** The presence id of a player's body, or of the one left standing while they are away; null for neither. */
->>>>>>> origin/claude/cube-player-traces-8EhGS
     bodyOf: (account: string) => string | null;
     /** Whether `room` is one that `account` bought. */
     isOwn: (account: string, room: string) => boolean;

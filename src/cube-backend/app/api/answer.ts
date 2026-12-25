@@ -4,11 +4,8 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
-<<<<<<< HEAD
   DRAWING_PATH,
-=======
   FORGET_REQUEST,
->>>>>>> origin/claude/cube-player-traces-8EhGS
   LEDGER_PATH,
   type Refusal,
   RESET_PATH,
@@ -41,15 +38,10 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
-<<<<<<< HEAD
   /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where nothing is. */
   drawn: (room: string) => Promise<string>;
-  /** Ends every session opened with a key of one of `marks`, wherever it is. */
-  retire: (marks: readonly string[]) => Promise<void>;
-=======
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
->>>>>>> origin/claude/cube-player-traces-8EhGS
   /** Empties the world of all that was done in it; null where it is no preview's. */
   reset: (() => Promise<void>) | null;
   now: Date;

@@ -43,10 +43,7 @@ import {
   settingAt,
   WIRE_S,
 } from './floor';
-<<<<<<< HEAD
 import { picking, pinning } from './jotting';
-=======
->>>>>>> origin/claude/cube-player-traces-8EhGS
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;

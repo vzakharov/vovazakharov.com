@@ -222,6 +222,24 @@ describe('pinning a drawing', () => {
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
   });
 
+  it('comes off the wall with whoever deletes their data, and leaves it to the next', async () => {
+    const world = littered();
+    const anna = await holder(world, ANNA);
+    await anna.ask(pin);
+    world.forget(ANNA);
+    assert.equal(world.drawnIn(HERE), null);
+    assert.deepEqual(
+      world.entries().map(({ about }) => about),
+      ['undone', 'undone', 'undone'],
+    );
+    const next = await sheetAfter(await goneAfter(LOOSE));
+    world.clock.now = next.at;
+    const boris = await holder(world, BORIS);
+    const strokes = [{ ink: INK, points: [1, 1] }];
+    assert.equal(await boris.ask({ ...pin, strokes }), null);
+    assert.deepEqual(world.drawnIn(HERE), strokes);
+  });
+
   it('is in the inks of the player’s own pens alone', async () => {
     const world = littered();
     const anna = await holder(world, ANNA);

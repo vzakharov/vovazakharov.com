@@ -201,12 +201,12 @@ describe('worldHand by the place for a drawing', () => {
       hungAt: 0.29,
     };
     const known = { ...NOTHING_NEAR, pinIn: () => spot };
-    const pinSeen = (drawings: ReadonlySet<string>) => {
+    const pinSeen = (drawings: ReadonlyMap<string, number>) => {
       const altered = { ...UNALTERED, drawings };
       const hand = handOver({ altered: () => altered }, {});
       return hand.around(PLAYER, known, 0).pin;
     };
-    assert.equal(pinSeen(new Set()), spot);
-    assert.equal(pinSeen(new Set([roomKey(PLAYER.pose)])), null);
+    assert.equal(pinSeen(new Map()), spot);
+    assert.equal(pinSeen(new Map([[roomKey(PLAYER.pose), 1]])), null);
   });
 });

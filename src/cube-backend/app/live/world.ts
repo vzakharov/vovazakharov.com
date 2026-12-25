@@ -29,17 +29,11 @@ import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
-<<<<<<< HEAD
-import { keptIn } from './chronicle';
-import { type Commits, commitsIn } from './commits';
-import type { Floor, Rules } from './floor';
-=======
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
 import { type Figures, figuresIn } from './figures';
 import type { Floor, Rules } from './floor';
 import { forgets } from './forgetting';
->>>>>>> origin/claude/cube-player-traces-8EhGS
 import { gifted } from './gift';
 import type { Order } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
@@ -72,10 +66,7 @@ export class World {
   readonly #floor: Floor;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
-<<<<<<< HEAD
-=======
   readonly #figures: Figures;
->>>>>>> origin/claude/cube-player-traces-8EhGS
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
@@ -83,43 +74,6 @@ export class World {
     this.#commit = commit;
     this.#after = after;
     this.#ledger = ledgerIn(parts.db);
-<<<<<<< HEAD
-    const { chronicle, settle } = keptIn(
-      { ledger: this.#ledger },
-      after,
-      (account, news) => {
-        this.#tell(account, news);
-      },
-    );
-    const reach: Reach = {
-      ...pick(parts, 'db'),
-      show: (presence) => {
-        this.#after(() => {
-          this.#rooms.show(presence);
-        });
-      },
-      seen: (room) => this.#rooms.seen(room),
-      watched: (room) => this.#rooms.watched(room),
-      bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
-      isOwn: (account, room) =>
-        chronicle.altered().sold.get(room)?.owner === account,
-      burnsUntil: (account) => {
-        const struck = this.#floor.struck.get(account)?.epochMs;
-        return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;
-      },
-      kill: (account, death) => {
-        this.#kill(account, death);
-      },
-      owes: (account, sins) => {
-        this.#floor.tell(account, { news: 'sins', sins });
-      },
-      settle,
-    };
-    this.#beings = parts.beings(reach);
-    this.#floor = {
-      ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
-      ...chronicle,
-=======
     this.#figures = figuresIn(this.#rooms, { ledger: this.#ledger });
     const reach = reachIn(
       {
@@ -136,7 +90,7 @@ export class World {
     );
     this.#beings = parts.beings(reach);
     this.#floor = {
-      ...pick(parts, 'lyingIn', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
       ...chronicleIn({
         after,
         ledger: this.#ledger,
@@ -144,17 +98,12 @@ export class World {
           this.#tell(account, news);
         },
       }),
->>>>>>> origin/claude/cube-player-traces-8EhGS
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,
       struck: new Map(),
       owed: new Map(),
       tell: (account, news) => {
-<<<<<<< HEAD
-        after(() => {
-=======
         this.#after(() => {
->>>>>>> origin/claude/cube-player-traces-8EhGS
           this.#tell(account, news);
         });
       },
@@ -208,22 +157,17 @@ export class World {
     return this.#ledger.all();
   }
 
-<<<<<<< HEAD
   /** What is drawn on the drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
   drawnIn(room: string): Drawing | null {
     return this.#ledger.drawnIn(room);
   }
 
-  /** Ends every session opened with a cube key of one of `marks`. */
-  retire(marks: readonly string[]): void {
-=======
   /**
    * Ends every session opened with a cube key of one of `marks`, and leaves
    * nothing of the player `account` they are of, null for one nobody can name.
    */
   forget(marks: readonly string[], account: string | null): void {
     const now = this.#parts.clock();
->>>>>>> origin/claude/cube-player-traces-8EhGS
     this.#commit(() => {
       for (const mark of marks) this.#ledger.retire(mark, now);
     });
@@ -271,11 +215,7 @@ export class World {
     });
   }
 
-<<<<<<< HEAD
-  /** `Tell`s it, a page yet to be greeted aside: that one hears of it all then. */
-=======
   /** `Tell`s it, but not to a page yet to be greeted, which hears of it all then. */
->>>>>>> origin/claude/cube-player-traces-8EhGS
   #tell(account: string | null, news: News): void {
     const guests =
       account === null ? this.#guests : this.#players.get(account)?.guests;

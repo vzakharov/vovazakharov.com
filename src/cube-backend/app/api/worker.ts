@@ -11,18 +11,14 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import { durableAccounts } from '@/cube-backend/entities/account';
 
-<<<<<<< HEAD
 import {
   drawnIn,
+  forgetsIn,
   ledgerOf,
   PREVIEW,
   resetsIn,
-  retiresIn,
   worldOf,
 } from '../live/asked';
-=======
-import { forgetsIn, ledgerOf, PREVIEW, resetsIn, worldOf } from '../live/asked';
->>>>>>> origin/claude/cube-player-traces-8EhGS
 import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
@@ -52,12 +48,8 @@ export const worker = {
       secret: SECRET.parse(env.CUBE_SECRET),
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),
-<<<<<<< HEAD
       drawn: drawnIn(env.LIVE, ray),
-      retire: retiresIn(env.LIVE, ray),
-=======
       forget: forgetsIn(env.LIVE, ray),
->>>>>>> origin/claude/cube-player-traces-8EhGS
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),
       log: logger(console, { ray }),

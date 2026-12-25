@@ -34,8 +34,8 @@ export type Emptied = {
 export type Altered = WithSold &
   Meddled &
   Emptied & {
-    /** The restrooms with a drawing on the wall. */
-    drawings: ReadonlySet<string>;
+    /** The restrooms with a drawing on the wall: to when it was pinned, in milliseconds since the epoch. */
+    drawings: ReadonlyMap<string, number>;
   };
 
 /** The world as players have changed it, read afresh each time. */
@@ -47,7 +47,7 @@ export const UNALTERED: Altered = {
   mannequins: new Map(),
   sheets: new Map(),
   pens: new Set(),
-  drawings: new Set(),
+  drawings: new Map(),
 };
 
 type About<Kind extends Entry['about']> = Extract<Entry, { about: Kind }>;
@@ -76,8 +76,10 @@ export function alteredBy(ledger: Ledger): Altered {
       entries.filter(isAbout('sheet')).map(({ room, beat }) => [room, beat]),
     ),
     pens: new Set(entries.filter(isAbout('pen')).map(({ room }) => room)),
-    drawings: new Set(
-      entries.filter(isAbout('drawing')).map(({ room }) => room),
+    drawings: new Map(
+      entries
+        .filter(isAbout('drawing'))
+        .map(({ room, receipt }) => [room, receipt.at]),
     ),
   };
 }

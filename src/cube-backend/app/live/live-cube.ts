@@ -122,18 +122,13 @@ export class LiveCube {
     const { world } = await this.#awake;
     const { pathname, searchParams } = new URL(request.url);
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
-<<<<<<< HEAD
     if (pathname === DRAWING_PATH) {
       const room = ROOM_KEY.parse(searchParams.get('room'));
       return Response.json(world.drawnIn(room));
     }
-    if (pathname === RETIRED_PATH) {
-      world.retire(RETIRED_MARKS.parse(await request.json()));
-=======
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = FORGOTTEN.parse(await request.json());
       world.forget(marks, account);
->>>>>>> origin/claude/cube-player-traces-8EhGS
       return new Response(null, { status: 204 });
     }
     if (pathname === RESET_PATH && this.#isPreview) {

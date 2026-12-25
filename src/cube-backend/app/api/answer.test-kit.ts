@@ -21,6 +21,11 @@ export const NOW = new Date(Date.UTC(2026, 11, 11));
 
 const ledger = async (): Promise<string> => Response.json([]).text();
 
+export const DOT = [[7, 7]];
+/** A world with one drawing in it, in the restroom of key `20/3/3`. */
+const drawn = async (room: string): Promise<string> =>
+  Response.json(room === '20/3/3' ? DOT : null).text();
+
 export const keyOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
 
@@ -66,6 +71,7 @@ export function worker({ isPreview = false } = {}) {
         secret: SECRET,
         ask,
         ledger,
+        drawn,
         forget,
         now: NOW,
         log,
