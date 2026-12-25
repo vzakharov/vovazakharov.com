@@ -6,6 +6,7 @@ import type { Sides } from '@/cube/shared/lib/sides';
 import { type Thing, THINGS } from '@/cube/shared/lib/thing';
 import type { Quarter, Room, Setting } from '@/cube/entities/world';
 
+import { CABINETS } from '../../cabinet';
 import { RECIPES } from '../../recipes';
 import { toolsFor } from '../../tools';
 import {
@@ -150,10 +151,13 @@ describe('furnish', () => {
     }
   });
 
-  it('leaves a room with no closed side empty', () => {
+  it('leaves a room with no closed side empty but for cabinets', () => {
     const open: Sides = [false, false, false, false];
     assert.deepEqual(
-      furnish({ room, closed: open, doors: open, hole: null, grain: 5 }, CROWD),
+      furnish(
+        { room, closed: open, doors: open, hole: null, grain: 5 },
+        CROWD.filter(({ thing }) => !(thing in CABINETS)),
+      ),
       [],
     );
   });
