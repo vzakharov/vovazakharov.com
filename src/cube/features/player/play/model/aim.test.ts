@@ -72,7 +72,7 @@ describe('aimOf', () => {
   });
 
   it('answers a sheet of paper within reach on the floor', () => {
-    const sheet: LooseSheet = { ...LYING, as: 'sheet', beat: 0 };
+    const sheet: LooseSheet = { ...LYING, as: 'haunted-sheet', beat: 0 };
     const strewn = { ...all, sign: null, finds: [sheet] };
     assert.deepEqual(aimOf(at(0.35, 0.3, 0), strewn), {
       at: 'find',

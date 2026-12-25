@@ -32,7 +32,7 @@ async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
   return (orderer) => {
     const { account, at, epochMs } = orderer;
     if (!isBy(at, room)) return 'too-far';
-    if (ledger.pocketOf(account).sheet !== undefined) return 'has-sheet';
+    if (ledger.pocketOf(account).hauntedSheet !== undefined) return 'has-sheet';
     const { sheets } = altered();
     const now = epochMs / 1000;
     const loose =
@@ -42,8 +42,8 @@ async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
     const receipt = bought(floor, orderer, sheetPriceOf(room.n));
     if (typeof receipt === 'string') return receipt;
     const sheet = { room: roomKey(room), ...pick(loose, 'beat') };
-    write({ ...ledger.pocketOf(account), sheet });
-    write({ about: 'sheet', ...sheet, receipt });
+    write({ ...ledger.pocketOf(account), hauntedSheet: sheet });
+    write({ about: 'haunted-sheet', ...sheet, receipt });
     return null;
   };
 }
@@ -82,7 +82,9 @@ export async function picking(
   floor: Floor,
 ): Promise<Ready> {
   const room = roomAt(key);
-  return what === 'sheet' ? pickingSheet(room, floor) : pickingPen(room, floor);
+  return what === 'haunted-sheet'
+    ? pickingSheet(room, floor)
+    : pickingPen(room, floor);
 }
 
 /** What tells one pen's line from another's. */
@@ -112,12 +114,12 @@ export async function pinning(
     const { sold, drawings } = altered();
     if (!isRestroom || sold.has(key)) return 'nothing-there';
     if (drawings.has(key)) return 'hung';
-    const { sheet, pens = [] } = ledger.pocketOf(account);
-    if (sheet === undefined) return 'no-sheet';
+    const { hauntedSheet, pens = [] } = ledger.pocketOf(account);
+    if (hauntedSheet === undefined) return 'no-sheet';
     if (!isDrawnWith(pens, strokes)) return 'no-pen';
     const receipt = bought(floor, orderer, pinPriceOf(room.n));
     if (typeof receipt === 'string') return receipt;
-    write({ ...ledger.pocketOf(account), sheet: undefined });
+    write({ ...ledger.pocketOf(account), hauntedSheet: undefined });
     ledger.keepDrawn(key, strokes);
     write({ about: 'drawing', room: key, receipt, reserved: receipt.paid });
     return null;

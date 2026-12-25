@@ -64,7 +64,7 @@ const doneWith = (find: Takeable): keyof typeof LOOKS =>
     ? 'opened'
     : find.as === 'pen'
       ? 'turned'
-      : find.as === 'sheet'
+      : find.as === 'haunted-sheet'
         ? 'read'
         : 'glanced';
 
@@ -145,7 +145,7 @@ const RUSTLES: readonly Cue[] = [{ cue: 'sheet' }];
 const leaving = ({ as }: Takeable): readonly Cue[] =>
   as === 'matches'
     ? [{ cue: 'match', does: 'comes up' }]
-    : as === 'sheet'
+    : as === 'haunted-sheet'
       ? RUSTLES
       : NO_CUES;
 
@@ -180,7 +180,7 @@ function turnedOver(
  */
 function broughtOut(was: Found | null, { sheet, held }: Spread): Found {
   if (was !== null && was.stage !== 'raising') return was;
-  if (was?.find.as === 'sheet') {
+  if (was?.find.as === 'haunted-sheet') {
     const { downFrom, goneBy } = LOOKS.read;
     const { foundFor: t } = was;
     if (t < UP_BY) return was;
@@ -268,7 +268,7 @@ export function foundAfter(
     (stage === 'withdrawing' && t >= COME_AWAY);
   if (isOver) return { found: null, cues: NO_CUES };
   if (stage !== 'raising') return { found, cues: NO_CUES };
-  const isRead = find.as === 'sheet' && t >= READ.from && t < READ.to;
+  const isRead = find.as === 'haunted-sheet' && t >= READ.from && t < READ.to;
   const { overFor, cues } = turnedOver(now, isRead, dt);
   return {
     found: { ...found, overFor },

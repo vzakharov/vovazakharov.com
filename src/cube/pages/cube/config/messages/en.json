@@ -26,7 +26,7 @@
     "light": "Press {Space} to set on fire",
     "pin": "Press {E} to pin your drawing here",
     "draw": "Press {J} to draw, here or anywhere",
-    "needs-pen": "Now for something to draw with. Pens, pencils and crayons lie about on desks and lab tables.",
+    "needs-pen": "Now for something to draw with. Look on desks and lab tables, and where children have played.",
     "needs-sheet": "Now for something to draw on. Paper blows about in the rooms.",
     "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
@@ -35,7 +35,7 @@
       "welcome": "Matchbox, a gift",
       "match": "1 match",
       "arson": "Arson",
-      "sheet": "Sheet of paper",
+      "haunted-sheet": "Haunted sheet of paper",
       "ballpoint": "Ballpoint pen",
       "marker": "Marker",
       "pencil": "Pencil",
@@ -223,7 +223,7 @@
     "close": "Close"
   },
   "jotter": {
-    "title": "A sheet of paper",
+    "title": "A haunted sheet of paper",
     "sheet": "What is on the sheet",
     "nib": "Where the pen goes",
     "pens": "Your pens",
@@ -233,7 +233,7 @@
       "pencil": "Pencil, {nth} of {all}",
       "crayon": "Crayon, {nth} of {all}"
     },
-    "penless": "You have nothing to draw with. Pens, pencils and crayons lie about on desks and lab tables.",
+    "penless": "You have nothing to draw with. Look on desks and lab tables, and where children have played.",
     "undo": "Undo",
     "clear": "Clear",
     "done": "Done",

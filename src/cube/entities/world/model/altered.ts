@@ -73,7 +73,9 @@ export function alteredBy(ledger: Ledger): Altered {
         .map(({ room, beat }) => [room, beat]),
     ),
     sheets: new Map(
-      entries.filter(isAbout('sheet')).map(({ room, beat }) => [room, beat]),
+      entries
+        .filter(isAbout('haunted-sheet'))
+        .map(({ room, beat }) => [room, beat]),
     ),
     pens: new Set(entries.filter(isAbout('pen')).map(({ room }) => room)),
     drawings: new Map(
@@ -116,7 +118,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
       .reduce((sum, { reserved }) => sum + reserved, 0),
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
-    sheet: own?.sheet ?? null,
+    sheet: own?.hauntedSheet ?? null,
     holdings: new Map(
       entries
         .filter(isAbout('room'))

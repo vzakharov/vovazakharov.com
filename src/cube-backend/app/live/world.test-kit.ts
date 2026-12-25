@@ -150,7 +150,7 @@ function pageOn(join: World['join']) {
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
     pens: () => purse()?.pens,
-    sheet: () => purse()?.sheet,
+    sheet: () => purse()?.hauntedSheet,
   };
 }
 

@@ -93,14 +93,14 @@ async function taken(link: Partial<WorldLink>, find: Takeable) {
 }
 
 describe('worldHand by a sheet of paper', () => {
-  const find: LooseSheet = { ...LYING, as: 'sheet', beat: 5 };
+  const find: LooseSheet = { ...LYING, as: 'haunted-sheet', beat: 5 };
   const sheet: Aim = { at: 'find', find };
   const price = sheetPriceOf(1);
 
   it('offers it for its price, and puts nothing before the player', () => {
     const { line, tag, press, jotted } = handAt(holding(price), sheet);
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'sheet', price });
+    assert.deepEqual(tag(), { on: 'haunted-sheet', price });
     assert.equal(press(), true);
     assert.deepEqual(jotted, []);
   });
@@ -109,7 +109,7 @@ describe('worldHand by a sheet of paper', () => {
     const { asked, link } = granted(price, {}, { sheet: SHEET });
     const { altered } = await taken(link, find);
     assert.deepEqual(asked, [
-      { do: 'pick', what: 'sheet', room: roomKey(ROOM) },
+      { do: 'pick', what: 'haunted-sheet', room: roomKey(ROOM) },
     ]);
     assert.equal(altered.sheets.get(roomKey(ROOM)), find.beat);
     const since = new Map([[roomKey(ROOM), find.beat + 1]]);

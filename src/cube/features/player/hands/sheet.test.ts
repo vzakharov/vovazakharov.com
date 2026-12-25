@@ -40,12 +40,16 @@ const LYING: LooseSheet = {
   room,
   at: [0.4, 0, 0.5],
   yaw: 0.4,
-  as: 'sheet',
+  as: 'haunted-sheet',
   beat: 0,
 };
 const RUSTLE = { cue: 'sheet' } as const;
 
-const spread: Spread = { sheet: LYING, held: [0.07, 0, 0.004], isTurned: false };
+const spread: Spread = {
+  sheet: LYING,
+  held: [0.07, 0, 0.004],
+  isTurned: false,
+};
 
 const facetsOf = (player: Player): readonly Facet[] =>
   sheetOf(player)?.facets ?? [];

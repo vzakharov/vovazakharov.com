@@ -145,7 +145,7 @@ export function sheetIn(
   const plan = playing(setting, n, 'brief', now);
   if (plan?.kind !== 'paper' || isPicked(setting, plan, sheets)) return null;
   return {
-    as: 'sheet',
+    as: 'haunted-sheet',
     ...pick(setting, 'room'),
     ...pick(plan, 'beat'),
     ...sheetAt(plan, now - plan.sinceEpoch),

@@ -14,11 +14,11 @@ export const SHEET_SIZE = { wide: 0.042, thick: 0.0004, long: 0.06 } as const;
 export const SHEET_TACK = { down: 0.055, radius: 0.026 } as const;
 
 /** A sheet of paper loose in a room, and the beat it is there in. */
-export type LooseSheet = Lying & Counted & { as: 'sheet' };
+export type LooseSheet = Lying & Counted & { as: 'haunted-sheet' };
 
 /** A player's own `sheet`, out of their pocket: it lies nowhere. */
 export const ownSheet = ({ room, beat }: Sheet): LooseSheet => ({
-  as: 'sheet',
+  as: 'haunted-sheet',
   room: roomAt(room),
   beat,
   at: [0, 0, 0],

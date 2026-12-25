@@ -40,7 +40,7 @@ const withPen = having({ ...lying, as: 'pen', kind: 'ballpoint', ink: 0 });
 const withSheet = having({
   ...lying,
   at: [0.4, 0, 0.5],
-  as: 'sheet',
+  as: 'haunted-sheet',
   beat: 0,
 });
 

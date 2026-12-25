@@ -34,9 +34,14 @@ const ENTRIES: readonly Entry[] = [
     balance: 40,
     matchboxes: [{ room: '9/1/2', matches: 3 }],
     pens: [PEN],
-    sheet: SHEET,
+    hauntedSheet: SHEET,
   },
-  { seq: 7, about: 'sheet', ...SHEET, receipt: { by: ME, paid: 14, at: 5 } },
+  {
+    seq: 7,
+    about: 'haunted-sheet',
+    ...SHEET,
+    receipt: { by: ME, paid: 14, at: 5 },
+  },
   {
     seq: 8,
     about: 'drawing',
@@ -101,7 +106,7 @@ describe('alteredBy', () => {
     const undone = [
       'find/9/1/2',
       'room/9/1/2',
-      'sheet/20/9/9',
+      'haunted-sheet/20/9/9',
       `pen/${PEN.room}`,
       'drawing/3/0/1',
       'drawing/4/1/1',

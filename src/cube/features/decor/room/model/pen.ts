@@ -31,14 +31,11 @@ import {
 } from './find';
 import { type Stood, stoodIn } from './furnish';
 
-/** The pens left in a kind of place, and the share of rooms with one there, of those that have the place. */
-type Leaving = { kinds: readonly PenKind[]; share: number };
+/** The pens left in a kind of place, and how many rooms with such a place there are to one with a pen there. */
+type Leaving = { kinds: readonly PenKind[]; among: number };
 
-/** As many rooms as have a matchbox. */
-const AS_BOXES = BOXES / ONE_ROOM_IN;
-
-/** A tray is where a pen is looked for, and there are few of them. */
-const IN_TRAY = 1 / 3;
+/** As many as there are to one with a matchbox. */
+const AS_BOXES = ONE_ROOM_IN / BOXES;
 
 /** How wide a top is at the least for a pen to be put down on it: any of them can be, with as much again to spare. */
 const NARROWEST =
@@ -46,9 +43,10 @@ const NARROWEST =
 
 /** What somebody writes at, and with what. */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
-  desk: { kinds: ['ballpoint', 'pencil'], share: AS_BOXES },
-  'lab-bench': { kinds: ['ballpoint', 'pencil', 'marker'], share: AS_BOXES },
-  whiteboard: { kinds: ['marker'], share: IN_TRAY },
+  desk: { kinds: ['ballpoint', 'pencil'], among: AS_BOXES },
+  'lab-bench': { kinds: ['ballpoint', 'pencil', 'marker'], among: AS_BOXES },
+  // Few rooms have one, and its tray is where a marker is looked for.
+  whiteboard: { kinds: ['marker'], among: 3 },
 };
 
 const Rolls = roll.struct({
@@ -122,10 +120,10 @@ export function penIn(
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
   const leftAt = (thing: Stood['thing']): readonly PenKind[] => {
-    const { kinds, share } = WRITTEN_AT[thing] ?? { kinds: [], share: 0 };
-    return pen.here < share ? kinds : [];
+    const { kinds, among } = WRITTEN_AT[thing] ?? { kinds: [], among: 1 };
+    return pen.here * among < 1 ? kinds : [];
   };
-  const about = pen.here < AS_BOXES ? strewn : [];
+  const about = pen.here * AS_BOXES < 1 ? strewn : [];
   // Standing a room's things is most of the work, and few rooms have any need of it.
   const isAnywhere = decor.some(({ thing }) => leftAt(thing).length > 0);
   if (about.length === 0 && !isAnywhere) return null;

@@ -29,7 +29,7 @@ const HELD: Record<
     { what: 'in-hand', from: 0.5 },
     { what: 'open', from: 1.6 },
   ],
-  sheet: [
+  'haunted-sheet': [
     { what: '1-coming', from: 0.22 },
     { what: '2-face', from: 0.7 },
     { what: '3-turning', from: 1.1 },
@@ -85,5 +85,11 @@ export async function paper(page: CubePage): Promise<void> {
     await takingShot(page, `take-${kind}`, { ...pen, kind });
   });
   const { room, at, yaw } = findOn('matches', 5, 0);
-  await takingShot(page, 'take-sheet', { room, at, yaw, as: 'sheet', beat: 0 });
+  await takingShot(page, 'take-sheet', {
+    room,
+    at,
+    yaw,
+    as: 'haunted-sheet',
+    beat: 0,
+  });
 }

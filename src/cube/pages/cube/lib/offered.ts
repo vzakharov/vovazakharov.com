@@ -31,8 +31,8 @@ function takenFrom(
   purse: Purse | null,
   priced: (tag: Tag) => Offered,
 ): Offered {
-  if (find.as === 'sheet') {
-    const tag: Tag = { on: 'sheet', price: sheetPriceOf(find.room.n) };
+  if (find.as === 'haunted-sheet') {
+    const tag: Tag = { on: 'haunted-sheet', price: sheetPriceOf(find.room.n) };
     const isHeld = purse !== null && purse.sheet !== null;
     return isHeld ? { tag, why: 'has-sheet' } : priced(tag);
   }
@@ -76,7 +76,7 @@ export function offeredTo(
 
 /** What taking `find` asks of the world. */
 const takingOf = ({ as, room }: Takeable): Asked =>
-  as === 'pen' || as === 'sheet'
+  as === 'pen' || as === 'haunted-sheet'
     ? { do: 'pick', what: as, room: roomKey(room) }
     : { do: 'take', room: roomKey(room) };
 
@@ -97,7 +97,7 @@ export const nextOf = (
   { as }: Takeable,
   { sheet, pens }: Held,
 ): Drawable | null =>
-  as !== 'pen' && as !== 'sheet'
+  as !== 'pen' && as !== 'haunted-sheet'
     ? null
     : sheet === null
       ? 'needs-sheet'

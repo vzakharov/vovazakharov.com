@@ -4,7 +4,7 @@ import { FOV_Y } from '@/cube/shared/lib/body';
 import { SHEET_SIZE, type Vec3 } from '@/cube/entities/world';
 
 /** A box on the page, in CSS pixels from its top left corner. */
-type Laid = Sized & { left: number; top: number };
+type Laid = Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>;
 
 /**
  * Where the middle of a sheet of paper held square to the eyes is, ahead,

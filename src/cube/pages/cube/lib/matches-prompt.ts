@@ -19,7 +19,7 @@ export type Tag =
         | 'match'
         | 'welcome'
         | 'arson'
-        | 'sheet'
+        | 'haunted-sheet'
         | PenKind
         | 'first-pen'
         | 'pin';

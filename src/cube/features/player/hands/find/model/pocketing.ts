@@ -118,7 +118,7 @@ export function pocketingHand(
           come,
         );
   const heldAs = (seen: ThingAt, wayOut = 0): HeldSheet | null =>
-    find.as === 'sheet'
+    find.as === 'haunted-sheet'
       ? {
           sheet: find,
           facets: sheetFacets(seen, scale, room, bendOf(looked, wayOut)),

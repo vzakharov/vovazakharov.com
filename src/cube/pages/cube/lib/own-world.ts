@@ -18,7 +18,7 @@ function without(
   for (const thing of taken) {
     const key = roomKey(thing.room);
     if (thing.as === 'pen') pens.add(key);
-    else if (thing.as !== 'sheet') finds.add(key);
+    else if (thing.as !== 'haunted-sheet') finds.add(key);
     // One somebody has picked up there since stays the one that is gone.
     else if (thing.beat > (sheets.get(key) ?? -Infinity)) {
       sheets.set(key, thing.beat);

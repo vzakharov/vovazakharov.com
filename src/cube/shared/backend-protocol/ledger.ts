@@ -56,7 +56,7 @@ export type Receipt = z.infer<typeof RECEIPT>;
  */
 const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
 
-/** A sheet of paper, by the room it was blown through and the beat it was in. */
+/** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
 const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 
 export type Sheet = z.infer<typeof SHEET>;
@@ -70,12 +70,12 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
- * lingering act of that `beat`; the last `sheet` picked up in a room, and the
+ * lingering act of that `beat`; the last `haunted-sheet` picked up in a room, and the
  * beat it lay there in; a room's `pen`, once taken; the `drawing` pinned in a
  * restroom, and how many of the cubles paid for it are only `reserved`, until it
  * comes alive; a `player`'s balance, their matchboxes, in the order they found
- * or refilled them, their pens, in the order they found them, and the sheet they
- * hold; or a thing `undone`, as it was before anybody changed it, `thing` being
+ * or refilled them, their pens, in the order they found them, and the haunted sheet
+ * they hold; or a thing `undone`, as it was before anybody changed it, `thing` being
  * what `thingOf` answers for the entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
@@ -97,7 +97,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     beat: BEAT.nullable(),
   }),
   OF_ROOM.extend({
-    about: z.literal('sheet'),
+    about: z.literal('haunted-sheet'),
     beat: BEAT,
     receipt: RECEIPT,
   }),
@@ -113,7 +113,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
     pens: z.array(CARRIED_PEN).optional(),
-    sheet: SHEET.optional(),
+    hauntedSheet: SHEET.optional(),
   }),
   WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);
@@ -161,7 +161,7 @@ export function doerOf(entry: Writing): string | null {
     }
     case 'find':
     case 'mannequin':
-    case 'sheet':
+    case 'haunted-sheet':
     case 'pen':
     case 'drawing': {
       return entry.receipt?.by ?? null;

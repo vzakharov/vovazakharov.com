@@ -228,7 +228,7 @@ await rehearsed(async ({ hurry, player }) => {
         entry.about === 'player' &&
         isSoOf({
           pens: entry.pens?.length ?? 0,
-          hasSheet: (entry.sheet ?? null) !== null,
+          hasSheet: (entry.hauntedSheet ?? null) !== null,
         }),
       missing,
     );

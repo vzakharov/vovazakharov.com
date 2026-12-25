@@ -57,7 +57,11 @@ async function awaitNext({ clock }: ReturnType<typeof standing>) {
   return next;
 }
 
-const pickUp = { do: 'pick', what: 'sheet', room: roomKey(DEEP) } as const;
+const pickUp = {
+  do: 'pick',
+  what: 'haunted-sheet',
+  room: roomKey(DEEP),
+} as const;
 const pickPen = { ...pickUp, what: 'pen' } as const;
 
 /** The restroom nearest `DEEP` by its block, and a pin in it. */
@@ -113,7 +117,11 @@ describe('picking a sheet up', () => {
     assert.deepEqual(anna.sheet(), sheet);
     const receipt = { by: ANNA, paid, ...pick(LOOSE, 'at') };
     const [heard] = boris.news('entries').at(-1)?.entries ?? [];
-    assert.partialDeepStrictEqual(heard, { about: 'sheet', ...sheet, receipt });
+    assert.partialDeepStrictEqual(heard, {
+      about: 'haunted-sheet',
+      ...sheet,
+      receipt,
+    });
     assert.equal(await boris.ask(pickUp), 'nothing-there');
     assert.equal(boris.balance(), FIRST_GIFT);
   });

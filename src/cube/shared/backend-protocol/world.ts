@@ -29,7 +29,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
   NUMBERED.extend({
     do: z.literal('pick'),
-    what: z.enum(['sheet', 'pen']),
+    what: z.enum(['haunted-sheet', 'pen']),
     room: ROOM_KEY,
   }),
   NUMBERED.extend({

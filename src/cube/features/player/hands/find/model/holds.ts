@@ -143,7 +143,7 @@ export function holdOf(
   scale: number,
   halfAcross: number,
 ): Hold {
-  if (find.as === 'sheet') {
+  if (find.as === 'haunted-sheet') {
     return sheetHeld(view, scale, halfAcross, held?.at ?? null, looked);
   }
   if (find.as === 'pen') return penHeld(find, view, scale);

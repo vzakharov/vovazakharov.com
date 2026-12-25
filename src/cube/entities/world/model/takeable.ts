@@ -15,7 +15,7 @@ export type Takeable = Find | LyingPen | LooseSheet;
 const THICK = {
   matchbox: MATCHBOX.tall,
   matches: MATCH.head,
-  sheet: SHEET_SIZE.thick,
+  'haunted-sheet': SHEET_SIZE.thick,
 } as const;
 
 /** Whether `thing` has a part that is drawn out and put back: a matchbox's tray, or a pen's cap. */
