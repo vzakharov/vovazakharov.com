@@ -303,15 +303,18 @@ On which, and on my having said I leave it so:
 > on the other hand -- "finding an exact twin" could be an achievement in itself
 
 Right about the language: 565,000 of the one-act sentences have doors, so each
-door deeper multiplies by that, and five deep passes 10^37; so do three acts
-with a door each. The machines had doors one deep and never in a game of several
+door deeper multiplies by that. Six deep passes 10^37, and so do three acts with
+a door each. The machines had doors one deep and never in a game of several
 acts, for no reason but that nobody had written it: now any act may have them,
 and what is behind one may too.
 
 The dice stay narrow, because of his second thought. Two rooms of a floor with
-one `grain` hold the same machines, and floor 10 has exactly one such pair with
-machines in both: rooms (48, 403) and (212, 200), five machines each, 261 rooms
-apart. **A twin is found by one's own score**: bests are kept by sentence in the
+one `grain` hold the same machines, and at four machines a room floor 10 has
+seven such pairs, each room with four or five: (48, 403) and (212, 200);
+(69, 391) and (288, 362); (116, 200) and (457, 40); (131, 242) and (483, 323);
+(131, 323) and (483, 242); (198, 311) and (350, 412); (198, 412) and (350, 311).
+
+**A twin is found by one's own score**: bests are kept by sentence in the
 player's browser, so a machine never touched already has their name on its
 table. Sitting down at it says so.
 
