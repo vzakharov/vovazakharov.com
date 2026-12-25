@@ -1,6 +1,6 @@
 import type { Sized } from '@/kernel/shared/typings';
 
-import { type RgbTable, pngFileOf } from '@/kernel/scripts/lib/png';
+import { pngFileOf,type RgbTable } from '@/kernel/scripts/lib/png';
 
 /** An image of palette indices, row-major, each below the palette's length. */
 export type IndexedImage = Sized & {
