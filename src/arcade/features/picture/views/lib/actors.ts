@@ -1,0 +1,108 @@
+import {
+  bodiesSeen,
+  type Standing,
+  standingOf,
+  tailSeen,
+  YOU,
+} from '@/arcade/entities/game';
+import { eastOf } from '@/arcade/shared/headings';
+
+import type { Spot } from '../../canvas';
+import { ROW } from '../../colour';
+import type { Kit, Member } from '../../kit';
+import type { Scene } from '../../scene';
+
+/** A game as its glass shows it. */
+export type Playing = Extract<Scene, { show: 'game' }>;
+
+/** A body as it is drawn: where it is between two ticks, and what state it is in. */
+export type Actor = Spot & {
+  member: Member;
+  /** The row of inks it is drawn in now. */
+  row: number;
+  step: number;
+  heading: number;
+  /** Whether it is turned to the left. */
+  flip: boolean;
+  /** How far it went since the last tick, in cells. */
+  went: Spot;
+  /** Its place in the order they are to be met in; null where there is none. */
+  nth: number | null;
+  /** Whether this is a moment it blinks out. */
+  isHidden: boolean;
+};
+
+/** Every body to be drawn, the player last so as to be over the others. */
+export function actorsOf(
+  { cast, palette, sheet, design }: Kit,
+  { game, world, since, seconds }: Playing,
+  standing: Standing,
+): Actor[] {
+  const { aim } = design;
+  const { tick, scared, safe, next } = standing;
+  const actors: Actor[] = [];
+  for (const body of bodiesSeen(world)) {
+    const { id, kind, dx, dy, hue, heading, stunned } = body;
+    const member = cast[kind];
+    if (member === undefined) continue;
+    const isYou = kind === YOU;
+    const isHidden = isYou && safe && Math.floor(seconds * 10) % 3 === 0;
+    const { role } = member.kind;
+    const isOrdered = aim.want === 'order' && aim.of === kind;
+    const isMoving = dx !== 0 || dy !== 0;
+    const flees = scared && role === 'foe';
+    const isCalled = isOrdered && hue === next && Math.floor(seconds * 5) % 2;
+    const row =
+      stunned && Math.floor(seconds * 8) % 2 === 0
+        ? ROW.scared
+        : flees
+          ? ROW.scared
+          : isCalled
+            ? ROW.flash
+            : palette.rowOf(kind, isOrdered ? 0 : hue);
+    // A jump in at the far side is not a way that was gone.
+    const isJump = Math.abs(dx) > game.wide / 2 || Math.abs(dy) > game.tall / 2;
+    const behind = isJump ? 0 : 1 - since;
+    const pace = isMoving ? 5 : 14;
+    const shakes = stunned ? (tick % 2) * 0.08 : 0;
+    actors.push({
+      member,
+      x: body.x - dx * behind + shakes,
+      y: body.y - dy * behind,
+      row,
+      step: Math.floor(tick / pace) + id,
+      heading,
+      flip: sheet.facing(member.thing) === 'side' && eastOf(heading) < -0.05,
+      went: { x: isJump ? 0 : dx, y: isJump ? 0 : dy },
+      nth: isOrdered ? hue + 1 : null,
+      isHidden,
+    });
+  }
+  return actors.reverse();
+}
+
+/** The cells of the player's tail, the last first, as places in cells. */
+export const tailOf = ({ game, world }: Playing): Spot[] =>
+  tailSeen(game, world)
+    .map(([x, y]): Spot => ({ x, y }))
+    .toReversed();
+
+/** Where the player is, or last was; the middle of the board where the game has none. */
+export function playerSpot(
+  { game, world }: Playing,
+  actors: readonly Actor[],
+): Spot {
+  const you = actors.find(({ member }) => member.id === YOU);
+  if (you !== undefined) return you;
+  // The player's body is the world's first, in or not, and its place the first two of its numbers.
+  const [x = 0, y = 0] = world.reals;
+  return x === 0 && y === 0 ? { x: game.wide / 2, y: game.tall / 2 } : { x, y };
+}
+
+/** A scene with what is worked out of it once for all who draw it. */
+export type Shown = { scene: Playing; standing: Standing; actors: Actor[] };
+
+export function shownOf(kit: Kit, scene: Playing): Shown {
+  const standing = standingOf(scene.game, scene.world);
+  return { scene, standing, actors: actorsOf(kit, scene, standing) };
+}

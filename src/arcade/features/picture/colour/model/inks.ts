@@ -1,0 +1,56 @@
+/**
+ * Which ink number is what. A machine has 32 rows of eight inks; a picture of a
+ * thing is drawn in one row's slots, so that the same picture laid in another
+ * row is the thing in another state.
+ */
+export const SLOT = {
+  main: 1,
+  shade: 2,
+  light: 3,
+  second: 4,
+  deep: 5,
+  dark: 6,
+  white: 7,
+} as const;
+export type Slot = (typeof SLOT)[keyof typeof SLOT];
+
+export const ROW = {
+  /** The glass's own: `INK`. */
+  own: 0,
+  /** What lies behind everything, from its top or far end, three rows long. */
+  sky: 1,
+  /** The big letters', two rows long. */
+  logo: 4,
+  scared: 6,
+  /** Everything lit at once. */
+  flash: 7,
+  /** The first of the kinds'. */
+  kinds: 8,
+} as const;
+
+export const ROWS = 32;
+
+/** How many inks a sky goes through. */
+export const SKY = 24;
+/** How many a big letter's face goes through; its rim, side and gleam come after. */
+export const FACE = 12;
+
+export const INK = {
+  /** Where there is nothing. */
+  back: 0,
+  text: 1,
+  dim: 2,
+  accent: 3,
+  other: 4,
+  /** What a panel of figures is on. */
+  panel: 5,
+  black: 6,
+  white: 7,
+  sky: ROW.sky * 8,
+  logo: ROW.logo * 8,
+  rim: ROW.logo * 8 + FACE,
+  side: ROW.logo * 8 + FACE + 1,
+  gleam: ROW.logo * 8 + FACE + 2,
+} as const;
+
+export const inkOf = (row: number, slot: Slot): number => row * 8 + slot;

@@ -1,0 +1,116 @@
+import { type Canvas, canvasOf, type Span } from '../../canvas';
+import { type TextureName, TEXTURES } from '../config/textures';
+
+/** Which of the eight cells about a cell are filled as it is, a bit each. */
+export const BESIDE = {
+  north: 1,
+  east: 2,
+  south: 4,
+  west: 8,
+  northEast: 16,
+  southEast: 32,
+  southWest: 64,
+  northWest: 128,
+} as const;
+/** The way to each of `BESIDE`, in the order of its bits. */
+export const WAYS = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+  [-1, -1],
+] as const;
+
+/** How many cells that look alike but for their grain there are. */
+export const GRAINS = 8;
+
+type Asked = {
+  texture: TextureName;
+  /** `BESIDE`'s bits. */
+  beside: number;
+  /** Below `GRAINS`. */
+  grain: number;
+  step: number;
+};
+
+/** The pictures of a machine's filled cells, `span` large, each made once. */
+export type Tiling = (asked: Asked, span: Span) => Canvas;
+
+/** Of a filled cell's corner: how far in a dot is, below zero where the corner is cut away. */
+function cornered(
+  x: number,
+  y: number,
+  round: number,
+  opens: readonly [boolean, boolean, boolean],
+): number {
+  const [isOpenAcross, isOpenAlong, isOpenAslant] = opens;
+  if (isOpenAcross && isOpenAlong) {
+    if (x >= round || y >= round) return Math.min(x, y);
+    const [dx, dy] = [round - x - 0.5, round - y - 0.5];
+    return round - Math.sqrt(dx * dx + dy * dy);
+  }
+  if (isOpenAcross) return x;
+  if (isOpenAlong) return y;
+  return isOpenAslant ? Math.sqrt(x * x + y * y) : Number.POSITIVE_INFINITY;
+}
+
+/** Tiles whose outer corners are cut to a round of `round` dots. */
+export function tilingOf(round: number): Tiling {
+  const pictures = new Map<string, Canvas>();
+  return ({ texture, beside, grain, step }, { wide, tall }) => {
+    const key = `${texture}/${String((beside * GRAINS + grain) * 4 + step)}/${String(wide)}/${String(tall)}`;
+    const known = pictures.get(key);
+    if (known !== undefined) return known;
+    const canvas = canvasOf(wide, tall);
+    const isOpen = (bit: number): boolean => (beside & bit) === 0;
+    const { north, east, south, west } = BESIDE;
+    const { northEast, southEast, southWest, northWest } = BESIDE;
+    for (let y = 0; y < tall; y += 1) {
+      for (let x = 0; x < wide; x += 1) {
+        const [right, below] = [wide - 1 - x, tall - 1 - y];
+        const nw = cornered(x, y, round, [
+          isOpen(west),
+          isOpen(north),
+          isOpen(northWest),
+        ]);
+        const ne = cornered(right, y, round, [
+          isOpen(east),
+          isOpen(north),
+          isOpen(northEast),
+        ]);
+        const sw = cornered(x, below, round, [
+          isOpen(west),
+          isOpen(south),
+          isOpen(southWest),
+        ]);
+        const se = cornered(right, below, round, [
+          isOpen(east),
+          isOpen(south),
+          isOpen(southEast),
+        ]);
+        const deep = Math.min(nw, ne, sw, se);
+        if (deep < 0) continue;
+        const across = Math.min(isOpen(west) ? x : 99, isOpen(north) ? y : 99);
+        const back = Math.min(
+          isOpen(east) ? right : 99,
+          isOpen(south) ? below : 99,
+        );
+        canvas.dots[y * wide + x] = TEXTURES[texture]({
+          x,
+          y,
+          wide,
+          tall,
+          deep: Math.floor(deep),
+          isLit: across <= back,
+          seed: grain,
+          step,
+        });
+      }
+    }
+    pictures.set(key, canvas);
+    return canvas;
+  };
+}
