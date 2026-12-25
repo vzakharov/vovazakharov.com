@@ -29,6 +29,8 @@ export type Picture = {
   cardPages: number;
 };
 
+export type WithPicture = { picture: Picture };
+
 /** `value` once it is first wanted, and the same from then on. */
 function once<T>(value: () => T): () => T {
   let made: { of: T } | null = null;

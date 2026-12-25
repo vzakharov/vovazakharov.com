@@ -3,7 +3,7 @@ export type Stash<T> = {
   get: (key: string) => T | undefined;
   put: (key: string, thing: T) => void;
   drop: (key: string) => void;
-  clear: () => void;
+  empty: () => void;
 };
 
 /** A stash of `most` things. */
@@ -25,7 +25,7 @@ export function stashOf<T>(most: number): Stash<T> {
     drop: (key) => {
       things.delete(key);
     },
-    clear: () => {
+    empty: () => {
       things.clear();
     },
   };

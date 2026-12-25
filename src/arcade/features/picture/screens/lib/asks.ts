@@ -9,21 +9,21 @@ import { headOf } from './page';
 const LARGEST = 4;
 
 /**
- * A question under its heading, and what may be answered in a row below it, the
+ * A question under its title, and what may be answered in a row below it, the
  * chosen one lit and underlined; in Latin, for nobody to answer what they
  * cannot read.
  */
 export function drawAsks(
   canvas: Canvas,
   kit: Kit,
-  { heading, says, choices, chosen }: Asking,
+  { title, says, choices, chosen }: Asking,
   seconds: number,
 ): void {
   const { chip, plain: font } = kit;
   const { wide, tall } = CHIPS[chip];
   const isFine = tall >= 240;
   const middle = wide / 2;
-  const head = headOf({ ...kit, font }, heading);
+  const head = headOf({ ...kit, font }, title);
   head.draw(canvas);
   let y = head.foot + (isFine ? 14 : 1);
   for (const [nth, line] of says.entries()) {

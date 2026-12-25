@@ -1,3 +1,5 @@
+import type { WithInk, WithTall } from '@/kernel/shared/typings';
+
 import {
   type Canvas,
   canvasOf,
@@ -6,9 +8,7 @@ import {
   layStretched,
   type Span,
   type Spot,
-  type WithTall,
 } from '../../canvas';
-import type { WithInk } from '../../colour';
 import { LATIN_EVEN, LATIN_LOW } from '../config/letters';
 import { type Script, strokesOf } from './strokes';
 

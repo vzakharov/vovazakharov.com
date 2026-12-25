@@ -2,8 +2,6 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 export type Radiused = { r: number };
 export type Circle = Point & Radiused;
-/** How tall a thing stands, in its module's units. */
-export type Tall = { tall: number };
 /** How far a thing leans from upright, in its module's units. */
 export type Leaning = { lean: number };
 

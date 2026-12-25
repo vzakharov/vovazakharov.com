@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 
+import type { WithInk } from '@/kernel/shared/typings';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { ellipse, sample } from '../lib/geometry';
@@ -199,10 +201,10 @@ export function ovalArc(
  */
 export type Place = (point: Point) => Point;
 /** How a painter inks, tints and lights: the ink line in pixels, the haze a colour takes, and the light it is drawn in. */
-export type Brush = Lighted & {
-  ink: number;
-  tone: (colour: number) => number;
-};
+export type Brush = Lighted &
+  WithInk & {
+    tone: (colour: number) => number;
+  };
 
 export function box(left: number, bottom: number, right: number, top: number) {
   return [

@@ -1,4 +1,6 @@
-import { type Canvas, fill, frame, type WithTall } from '../../canvas';
+import type { WithTall } from '@/kernel/shared/typings';
+
+import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';

@@ -109,7 +109,7 @@ describe('a machine’s picture', () => {
     const boot = painted(
       (into) => {
         paintBoot(
-          { glyphs: null, rolls: rollsOf('1'), done: 0.7, seconds: 2 },
+          { glyphs: null, rolls: rollsOf('1'), progress: 0.7, seconds: 2 },
           into,
         );
       },
