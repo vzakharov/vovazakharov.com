@@ -1,6 +1,6 @@
 import { type Design, type KindId, type Rule, YOU } from '../../../design';
 import type { Cast } from '../../casting';
-import type { Act } from '../../reading';
+import type { Act, Doing } from '../../reading';
 import { say, type Slots, type Speaker } from '../../speech';
 import { YOU_DO } from '../config/hands';
 import { SAYS } from '../config/sayings';
@@ -18,7 +18,7 @@ export type Said = Readonly<Record<string, string | number>>;
 export type Figures = ReadonlyArray<KindId | Sign>;
 
 /** The most letters a line has: two rows beside the screen. */
-export const LONGEST_LINE = 68;
+const LONGEST_LINE = 68;
 
 /** What a voice puts round an aim, at the most. */
 const FRAME = 16;
@@ -85,7 +85,7 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
         say(speaker, {
           patterns,
           slots: slotsOf(named, said),
-          most: LONGEST_LINE,
+          room: LONGEST_LINE,
           of: kindsIn(named),
         }),
       ),
@@ -93,13 +93,13 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
       const VP = say(speaker, {
         patterns,
         slots: slotsOf(named, said),
-        most: LONGEST_LINE - FRAME,
+        room: LONGEST_LINE - FRAME,
       });
       const slots = { VP };
       const says = say(speaker, {
         patterns: WAYS_TO_ASK[speaker.voice],
         slots,
-        most: LONGEST_LINE,
+        room: LONGEST_LINE,
       });
       return lineOf(WANTED, figures, says);
     },
@@ -124,7 +124,7 @@ const MET: Record<Rule['terms'], Sign> = {
 /** The verb for one's doing that to another. */
 export function verbOf(
   { cast, speaker: { rolls } }: Teller,
-  { who, whom, into, terms }: Act,
+  { who, whom, into, terms }: Doing,
 ): string {
   if (into !== null) return cast.turned(whom, into) ?? 'CHANGE';
   const known = cast.feud(who, whom);

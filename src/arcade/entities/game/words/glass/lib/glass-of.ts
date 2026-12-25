@@ -1,9 +1,12 @@
+import type { Titled } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import { type Aim, type Design, type KindId, YOU } from '../../../design';
 import type { Cast } from '../../casting';
 import { secondsOf } from '../../reading';
 import { say, type Slots, type Speaker } from '../../speech';
+import { titleOf } from '../../title';
 import { LOST, WON } from '../config/calls';
 import {
   FIRST_HALVES,
@@ -13,11 +16,9 @@ import {
   YEARS,
 } from '../config/makers';
 import { WHO, WHOSE_FAULT, WHY, WHY_BY_AIM } from '../config/stories';
-import { titleOf } from './title';
 
 /** What a machine says of itself, besides how it is played. */
-export type Glass = {
-  title: string;
+export type Glass = Titled & {
   /** Who made the machine, and the year its glass says. */
   maker: string;
   year: number;
@@ -85,8 +86,8 @@ export function glassOf(design: Design, cast: Cast, speaker: Speaker): Glass {
     [WHY, 2],
     [foe === undefined ? WHY : WHOSE_FAULT, 3],
   ]);
-  const tell = (patterns: readonly string[], most: number): string =>
-    say(speaker, { patterns, slots, most });
+  const tell = (patterns: readonly string[], room: number): string =>
+    say(speaker, { patterns, slots, room });
   return {
     title: titleOf(design, slots, rolls.under('title')),
     maker: makerOf(rolls.under('maker')),

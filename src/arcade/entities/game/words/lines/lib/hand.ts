@@ -58,7 +58,7 @@ export function buttonTold({ design: { deed }, tell }: Teller): Told[] {
   if (deed === null) return [];
   const named: Named = 'kind' in deed ? { K: deed.kind } : {};
   const said: Said = deed.do === 'blink' ? { n: deed.reach } : {};
-  return [tell(8, pressed(deed), PRESSED[deed.do], named, said)];
+  return [tell(8.7, pressed(deed), PRESSED[deed.do], named, said)];
 }
 
 export function stickTold({ design: { control, kinds }, tell }: Teller): Told {

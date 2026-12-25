@@ -23,32 +23,3 @@ export const WAYS_TO_ASK: Record<Voice, readonly string[]> = {
     'IF IT IS NO TROUBLE, {VP}.',
   ],
 };
-
-/** How each warns of what is not to be touched on any terms. */
-export const SHUNS: Record<Voice, readonly string[]> = {
-  plain: [
-    'DO NOT TOUCH {K.any}.',
-    'KEEP AWAY FROM {K}.',
-    '{K:MEAN} THE END OF YOU.',
-  ],
-  eager: [
-    '{K:BE} NOT FRIEND.',
-    'NO TOUCH {K.any}. VERY BAD.',
-    '{K:BE} BAD NEWS.',
-  ],
-  stern: [
-    '{K} MUST NOT BE TOUCHED.',
-    'CONTACT WITH {K.any} IS FORBIDDEN.',
-    'PLAYERS TOUCHING {K.any} WILL BE REMOVED.',
-  ],
-  loud: [
-    'BEWARE OF {K}.',
-    '{K}: ONE TOUCH AND YOU ARE DUST.',
-    'ONE TOUCH OF {K.any} AND IT IS ALL OVER.',
-  ],
-  polite: [
-    'DO AVOID {K}.',
-    '{K:BE} BEST LEFT ALONE.',
-    'YOU AND {K} SHOULD NOT MEET.',
-  ],
-};

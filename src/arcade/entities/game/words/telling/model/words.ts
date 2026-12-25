@@ -1,5 +1,5 @@
-import type { CardLine } from '../../card';
 import type { Glass } from '../../glass';
+import type { CardLine } from '../../lines';
 import type { Name } from '../../speech';
 
 /** Everything a machine says, in capitals, in letters a cheap ROM has. */

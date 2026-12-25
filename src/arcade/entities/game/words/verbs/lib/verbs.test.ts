@@ -18,21 +18,20 @@ describe('agreed', () => {
 describe('doneOf and doingOf', () => {
   it('change the verb and leave what follows it', () => {
     const verbs = ['STAMP', 'PUT OUT', 'BAKE', 'TIDY AWAY', 'GRAB', 'QUIZ'];
-    assert.deepEqual(verbs.map(doneOf), [
-      'STAMPED',
-      'PUT OUT',
-      'BAKED',
-      'TIDIED AWAY',
-      'GRABBED',
-      'QUIZZED',
-    ]);
-    assert.deepEqual(verbs.map(doingOf), [
-      'STAMPING',
-      'PUTTING OUT',
-      'BAKING',
-      'TIDYING AWAY',
-      'GRABBING',
-      'QUIZZING',
-    ]);
+    assert.deepEqual(
+      verbs.map((verb) => doneOf(verb)),
+      ['STAMPED', 'PUT OUT', 'BAKED', 'TIDIED AWAY', 'GRABBED', 'QUIZZED'],
+    );
+    assert.deepEqual(
+      verbs.map((verb) => doingOf(verb)),
+      [
+        'STAMPING',
+        'PUTTING OUT',
+        'BAKING',
+        'TIDYING AWAY',
+        'GRABBING',
+        'QUIZZING',
+      ],
+    );
   });
 });
