@@ -5,7 +5,7 @@ import { CHIPS } from '../../hardware';
 import { type Fixed, kitOf, type Machine } from '../../kit';
 import type { Scene } from '../../scene';
 import {
-  drawCard,
+  cardOf,
   drawFigures,
   drawOver,
   drawScores,
@@ -22,6 +22,8 @@ export type Picture = {
   paint: (scene: Scene, glass: Glass) => void;
   /** Paints the lit panel over the machine: its name as a sign. Its glass is wide and low, e.g. 320×80. */
   marquee: (glass: Glass) => void;
+  /** How many pages the card has: they come by turns, `PAGE_STANDS` seconds each. */
+  cardPages: number;
 };
 
 /** `value` once it is first wanted, and the same from then on. */
@@ -41,6 +43,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
   const { develop, beam } = tubeOf(kit);
   const title = once(() => titleOf(kit));
   const painter = once(() => painterOf(kit, beam));
+  const card = once(() => cardOf(kit));
   const marquee = once(() => marqueeOf(kit));
   return {
     paint: (scene, glass) => {
@@ -51,7 +54,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
           break;
         }
         case 'card': {
-          drawCard(canvas, kit, scene.kin, scene.seconds);
+          card().draw(canvas, scene.kin, scene.seconds);
           break;
         }
         case 'scores': {
@@ -74,6 +77,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
     },
     marquee: (glass) => {
       marquee()(glass);
+    },
+    get cardPages() {
+      return card().pages;
     },
   };
 }

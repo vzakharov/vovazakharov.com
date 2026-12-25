@@ -182,8 +182,11 @@ export function paletteOf(setting: Setting): Palette {
   for (let n = 0; n < FACE; n += 1) {
     const share = n / (FACE - 1);
     const chrome = share < 0.5 ? 0.55 + share * 0.85 : 0.35 + share * 0.6;
+    // As far from the light behind them as letters of the night are from the dark.
+    const light =
+      (isChrome ? chrome : 0.94 - 0.36 * share) * (isDay ? 0.62 : 1);
     colours[INK.logo + n] = gun(
-      isChrome ? chrome : 0.94 - 0.36 * share,
+      light,
       (isChrome ? 0.1 : 0.1 + 0.13 * share) * vivid,
       isChrome && share >= 0.5 ? bottom : top + (bottom - top) * share,
     );

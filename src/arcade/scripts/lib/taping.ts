@@ -30,6 +30,7 @@ const UNSEEN: Picture = {
   marquee: () => {
     // Nor from the street.
   },
+  cardPages: 1,
 };
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */

@@ -9,11 +9,11 @@ import {
   modulo,
   type Spot,
 } from '../../canvas';
-import { INK, SLOT } from '../../colour';
+import { SLOT } from '../../colour';
 import type { Kit, Member } from '../../kit';
 import type { Gaze, Seen, Sight } from '../model/sight';
 import { type Shown, tailOf } from './actors';
-import { gleamOf, layGleam, writtenOver } from './cues';
+import { gleamOf, layGleam, writeOver } from './cues';
 import { eachPlace } from './flat';
 import { sparksOf } from './sparks';
 import type { Surface } from './surface';
@@ -222,13 +222,5 @@ export function layStanding(
       );
     }
   }
-  for (const pop of writtenOver(kit, shown)) {
-    const seen = sight(pop.x, pop.y, 1);
-    if (seen === null) continue;
-    kit.font.write(canvas, pop.text, seen, {
-      ink: pop.ink,
-      align: 'middle',
-      shadow: INK.box,
-    });
-  }
+  writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
 }
