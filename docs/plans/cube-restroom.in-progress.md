@@ -204,6 +204,11 @@ in the pocket:
 > there should be a "taking a pen and looking at it" animation, just as there is
 > for matchboxes
 
+> same for sheet
+
+> and for viewing the sheet, both blank and already drawn-on, also, there should
+> be a more "in-game" animation
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
