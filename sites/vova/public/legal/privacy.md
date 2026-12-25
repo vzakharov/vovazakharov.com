@@ -56,8 +56,6 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 The public list then says of each of those things only that it is as it was before anybody changed it. Your old ID stays on the list for that, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance and rooms included. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
 
-Matches taken before the end of December 2026 are an exception, unless you still carry the matchbox they were found in: the server did not yet note who took them, so they stay taken.
-
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data, but use the button instead if you can. If you have already deleted the key, the button still works in any browser where you are signed in to the cube. Once you are signed in nowhere, neither you nor the server can tell which player ID was yours, so your cubles, your rooms and your body stay in the world under it for good.
 
 The account record outlives a deletion, because it is what stops a retired key from being used again and keeps a ban in place; it holds nothing more than the fingerprints and that ban. Clearing the site’s data in your browser deletes what the cube keeps there. You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
