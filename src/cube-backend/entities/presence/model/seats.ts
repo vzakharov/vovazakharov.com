@@ -27,6 +27,12 @@ export type Playing = AtMachine & { play: Kept };
 /** Somebody at a machine, and what they play there. */
 type Seat = AtMachine & { sitter: string; play: Kept | null };
 
+/** The room others see who is at `machine` in, one player to it; null where each has it to themselves. */
+function sharedRoomOf(machine: string): string | null {
+  const room = roomOfMachine(machine);
+  return room !== null && floorOf(room) >= FIRST_SHARED_FLOOR ? room : null;
+}
+
 /** What tells of `play` on `machine` from its beginning, however long it is. */
 function* retold(machine: string, play: Kept): Generator<Seated> {
   yield { seat: 'coin', machine, ...pick(play, 'seed', 'text') };
@@ -46,8 +52,8 @@ function* retold(machine: string, play: Kept): Generator<Seated> {
 /**
  * Who sits at which arcade machine, first come, and what they play there: told
  * to whoever watches its room, the play so far to whoever comes later. Nothing
- * here outlives the sockets. On a floor where players do not meet, each has
- * every machine to themselves.
+ * here outlives the sockets. On a floor where players do not meet, and at the
+ * arcade, each has every machine to themselves.
  */
 export class Seats {
   readonly #rooms: Rooms;
@@ -59,7 +65,8 @@ export class Seats {
   }
 
   #tell({ machine, sitter }: Seat, event: Seated): void {
-    this.#rooms.tell(roomOfMachine(machine), sitter, event);
+    const room = sharedRoomOf(machine);
+    if (room !== null) this.#rooms.tell(room, sitter, event);
   }
 
   /** Has a socket's body join the rooms, its hands free. */
@@ -71,7 +78,7 @@ export class Seats {
     let watched = body.watched();
 
     const keyOf = (machine: string): string =>
-      floorOf(machine) < FIRST_SHARED_FLOOR ? `${machine} ${id}` : machine;
+      sharedRoomOf(machine) === null ? `${machine} ${id}` : machine;
 
     const leave = (): void => {
       if (seat === null) return;
@@ -79,6 +86,11 @@ export class Seats {
       this.#seats.delete(keyOf(machine));
       this.#tell(seat, { seat: 'free', machine });
       seat = null;
+    };
+    /** Has it stand in `next`, and let go of a machine that is not there. */
+    const enter = (next: string | null): void => {
+      room = next;
+      if (seat !== null && roomOfMachine(seat.machine) !== room) leave();
     };
     const take = (machine: string): void => {
       leave();
@@ -114,9 +126,9 @@ export class Seats {
       watched = body.watched();
       if (watched === before) return;
       for (const { machine, sitter, play } of this.#seats.values()) {
-        const there = roomOfMachine(machine);
-        const isTold = sitter !== id && floorOf(there) >= FIRST_SHARED_FLOOR;
-        if (!isTold || watched.has(there) === before.has(there)) continue;
+        const there = sharedRoomOf(machine);
+        if (there === null || sitter === id) continue;
+        if (watched.has(there) === before.has(there)) continue;
         if (before.has(there)) send({ seat: 'free', machine });
         else if (play === null) send({ seat: 'taken', machine });
         else for (const event of retold(machine, play)) send(event);
@@ -134,8 +146,7 @@ export class Seats {
       move: (movement: Movement): void => {
         body.move(movement);
         const { pose, ashore } = movement;
-        room = ashore === true ? null : pose.room;
-        if (seat !== null && roomOfMachine(seat.machine) !== room) leave();
+        enter(ashore === true ? null : pose.room);
         look();
       },
       /** Has its player do at a machine what their page says they do; what cannot be is passed over. */
@@ -155,8 +166,7 @@ export class Seats {
       },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave: (): void => {
-        leave();
-        room = null;
+        enter(null);
         body.leave();
       },
       close: (): void => {

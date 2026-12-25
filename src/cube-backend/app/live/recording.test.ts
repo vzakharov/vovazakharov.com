@@ -12,7 +12,11 @@ import {
   spellScript,
 } from '@/arcade/entities/game';
 
-import { type Denial, LONGEST_PLAY } from '@/cube/shared/backend-protocol';
+import {
+  ARCADE_KEY,
+  type Denial,
+  LONGEST_PLAY,
+} from '@/cube/shared/backend-protocol';
 import { roomKey, SCORE_PRICE } from '@/cube/entities/world';
 
 import {
@@ -26,7 +30,6 @@ import {
 } from './world.test-kit';
 
 const MACHINE = `${roomKey(DEEP)}/0`;
-const TAKE = { seat: 'take', machine: MACHINE } as const;
 
 /** The game played here, as the grammar spells it. */
 const TEXT = ((): string => {
@@ -86,17 +89,23 @@ async function recordedBy(
   return denied;
 }
 
-/** `page`, its player at a machine. */
+/** `page`, its player at the machine in `DEEP`. */
 async function atMachine(page: Page): Promise<Page> {
   await page.stand(DEEP);
-  await page.sit(TAKE);
+  await page.sit({ seat: 'take', machine: MACHINE });
   return page;
 }
 
-/** A world, a player at a machine in it, and the scores recorded there. */
-async function seated() {
+/** `page`, its player at the arcade. */
+async function atArcade(page: Page): Promise<Page> {
+  await page.sit({ seat: 'take', machine: ARCADE_KEY });
+  return page;
+}
+
+/** A world, a player `sat` somewhere to play, and the scores recorded there. */
+async function seated(sat: typeof atMachine) {
   const world = standing();
-  const page = await atMachine(await world.signedIn(idOf(1)));
+  const page = await sat(await world.signedIn(idOf(1)));
   const recorded = () =>
     world.entries().filter((entry) => entry.about === 'scores');
   return { ...world, player: page, recorded };
@@ -106,107 +115,157 @@ const [first] = PLAYS;
 assert.ok(first !== undefined);
 const { score, seed } = first;
 
-describe('recording a score', () => {
-  it('costs its price, and puts what the presses come to on the machine', async () => {
-    const { player: page, signedIn, recorded } = await seated();
-    const other = await signedIn(idOf(2));
-    assert.equal(await recordedBy(page, logOf(seed)), null);
-    assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
-    const [entry, ...more] = recorded();
-    assert.deepEqual(more, []);
-    assert.deepEqual(entry, {
-      seq: entry?.seq,
-      about: 'scores',
-      machine: MACHINE,
-      text: TEXT,
-      version: LANGUAGE_VERSION,
-      best: [{ player: idOf(1), score, seed }],
+const PLACES = {
+  'in a room': { machine: MACHINE, sat: atMachine },
+  'at the arcade': { machine: ARCADE_KEY, sat: atArcade },
+};
+
+for (const [where, { machine, sat }] of Object.entries(PLACES)) {
+  describe(`recording a score ${where}`, () => {
+    it('costs its price, and puts what the presses come to on the machine', async () => {
+      const { player: page, signedIn, recorded } = await seated(sat);
+      const other = await signedIn(idOf(2));
+      assert.equal(await recordedBy(page, logOf(seed)), null);
+      assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
+      const [entry, ...more] = recorded();
+      assert.deepEqual(more, []);
+      assert.deepEqual(entry, {
+        seq: entry?.seq,
+        about: 'scores',
+        machine,
+        text: TEXT,
+        version: LANGUAGE_VERSION,
+        best: [{ player: idOf(1), score, seed }],
+      });
+      assert.deepEqual(other.news('entries').at(-1)?.entries, [entry]);
     });
-    assert.deepEqual(other.news('entries').at(-1)?.entries, [entry]);
+
+    it('is paid for once, however often it is asked for', async () => {
+      const { player: page, signedIn, recorded } = await seated(sat);
+      await recordedBy(page, logOf(seed));
+      // As a page does whose connection was lost before it heard.
+      assert.equal(await recordedBy(page, logOf(seed)), null);
+      assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
+      await page.sit({ seat: 'leave' });
+      // Whoever watched has all the presses, and gets nothing by them.
+      const other = await sat(await signedIn(idOf(2)));
+      assert.equal(await recordedBy(other, logOf(seed)), null);
+      assert.equal(other.balance(), FIRST_GIFT);
+      assert.deepEqual(
+        recorded().map(({ best }) => best.map(({ player }) => player)),
+        [[idOf(1)]],
+      );
+    });
+
+    it('is refused, and nobody charged, where nothing came of the play', async () => {
+      const { player: page, recorded } = await seated(sat);
+      assert.equal(await page.ask(record), 'nothing-there');
+      const denied = await Promise.all(
+        [
+          { ...logOf(seed), presses: [] },
+          logOf(seed, 60),
+          { ...logOf(seed), text: `${TEXT} indeed` },
+        ].map(async (log) => recordedBy(page, log)),
+      );
+      assert.deepEqual(denied, ['no-score', 'no-score', 'no-score']);
+      assert.equal(page.balance(), FIRST_GIFT);
+      assert.deepEqual(recorded(), []);
+    });
+
+    it('takes an account', async () => {
+      const guest = await sat(standing().page());
+      assert.equal(await recordedBy(guest, logOf(seed)), 'signed-out');
+    });
+
+    it('takes the price of it on them, and none of what is short of that', async () => {
+      const world = standing();
+      const left = SCORE_PRICE - 1;
+      await ownerOf(world, idOf(1), left);
+      const page = await sat(await world.signedIn(idOf(1)));
+      assert.equal(await recordedBy(page, logOf(seed)), 'short');
+      assert.equal(page.balance(), left);
+    });
+
+    it('is not for the dead', async () => {
+      const { player: page, being, recorded } = await seated(sat);
+      being(({ kill }) => {
+        kill(idOf(1), deathIn(DEEP));
+      });
+      assert.equal(await recordedBy(page, logOf(seed)), 'dead');
+      assert.deepEqual(recorded(), []);
+    });
+
+    it('has a place for as many as a table has, and then for the best alone', async () => {
+      const { player: page, recorded } = await seated(sat);
+      const best = PLAYS.slice(0, LISTED);
+      const last = PLAYS.at(-1);
+      assert.ok(last !== undefined && last.score < (best.at(-1)?.score ?? 0));
+      await Promise.all(
+        best
+          .toReversed()
+          .map(async (play) => recordedBy(page, logOf(play.seed))),
+      );
+      const paid = FIRST_GIFT - LISTED * SCORE_PRICE;
+      assert.equal(page.balance(), paid);
+      assert.equal(await recordedBy(page, logOf(last.seed)), 'no-place');
+      assert.equal(page.balance(), paid);
+      assert.deepEqual(
+        recorded().map((entry) => entry.best.map((row) => row.score)),
+        [best.map((row) => row.score)],
+      );
+    });
+
+    it('has no more judged than there was time to play', async () => {
+      const { player: page, clock } = await seated(sat);
+      const [, second, third] = PLAYS;
+      assert.ok(second !== undefined && third !== undefined);
+      const long = LONGEST_PLAY - 1;
+      assert.equal(await recordedBy(page, logOf(seed, long)), null);
+      const more = logOf(second.seed, long);
+      assert.equal(await recordedBy(page, more), 'no-score');
+      clock.now += 3_600_000;
+      assert.equal(await recordedBy(page, more), null);
+      assert.equal(page.balance(), FIRST_GIFT - 2 * SCORE_PRICE);
+    });
+  });
+}
+
+describe('a score of the arcade, and one of a machine in a room', () => {
+  it('are on tables of their own, though the game is one', async () => {
+    const { player: page, signedIn, recorded } = await seated(atArcade);
+    const other = await atMachine(await signedIn(idOf(2)));
+    const [, second] = PLAYS;
+    assert.ok(second !== undefined);
+    assert.equal(await recordedBy(page, logOf(seed)), null);
+    assert.equal(await recordedBy(other, logOf(second.seed)), null);
+    assert.deepEqual(
+      recorded().map((entry) => [entry.machine, entry.text, entry.best]),
+      [
+        [ARCADE_KEY, TEXT, [{ player: idOf(1), score, seed }]],
+        [MACHINE, TEXT, [{ player: idOf(2), ...second }]],
+      ],
+    );
   });
 
-  it('is paid for once, however often it is asked for', async () => {
-    const { player: page, signedIn, recorded } = await seated();
-    await recordedBy(page, logOf(seed));
-    // As a page does whose connection was lost before it heard.
+  it('are never of one play, which whoever watched it in the room has all of', async () => {
+    const { player: page, signedIn, recorded } = await seated(atMachine);
     assert.equal(await recordedBy(page, logOf(seed)), null);
-    assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
-    await page.sit({ seat: 'leave' });
-    // Whoever watched has all the presses, and gets nothing by them.
-    const other = await atMachine(await signedIn(idOf(2)));
-    assert.equal(await recordedBy(other, logOf(seed)), null);
+    const other = await atArcade(await signedIn(idOf(2)));
+    assert.equal(await recordedBy(other, logOf(seed)), 'no-score');
     assert.equal(other.balance(), FIRST_GIFT);
     assert.deepEqual(
-      recorded().map(({ best }) => best.map(({ player }) => player)),
-      [[idOf(1)]],
+      recorded().map((entry) => entry.machine),
+      [MACHINE],
     );
   });
 
-  it('is refused, and nobody charged, where nothing came of the play', async () => {
-    const { player: page, recorded } = await seated();
+  it('are asked for where the play was had, and nowhere else', async () => {
+    const { player: page, recorded } = await seated(atMachine);
+    await page.sit({ seat: 'coin', text: TEXT, seed });
+    await page.sit({ seat: 'press', presses: [...PRESSES], until: 1800 });
+    await page.sit({ seat: 'take', machine: ARCADE_KEY });
     assert.equal(await page.ask(record), 'nothing-there');
-    const denied = await Promise.all(
-      [
-        { ...logOf(seed), presses: [] },
-        logOf(seed, 60),
-        { ...logOf(seed), text: `${TEXT} indeed` },
-      ].map(async (log) => recordedBy(page, log)),
-    );
-    assert.deepEqual(denied, ['no-score', 'no-score', 'no-score']);
-    assert.equal(page.balance(), FIRST_GIFT);
+    assert.equal(await recordedBy(page, logOf(seed)), 'nothing-there');
     assert.deepEqual(recorded(), []);
-  });
-
-  it('takes an account', async () => {
-    const guest = await atMachine(standing().page());
-    assert.equal(await recordedBy(guest, logOf(seed)), 'signed-out');
-  });
-
-  it('takes the price of it on them, and none of what is short of that', async () => {
-    const world = standing();
-    const left = SCORE_PRICE - 1;
-    const page = await atMachine(await ownerOf(world, idOf(1), left));
-    assert.equal(await recordedBy(page, logOf(seed)), 'short');
-    assert.equal(page.balance(), left);
-  });
-
-  it('is not for the dead', async () => {
-    const { player: page, being, recorded } = await seated();
-    being(({ kill }) => {
-      kill(idOf(1), deathIn(DEEP));
-    });
-    assert.equal(await recordedBy(page, logOf(seed)), 'dead');
-    assert.deepEqual(recorded(), []);
-  });
-
-  it('has a place for as many as a table has, and then for the best alone', async () => {
-    const { player: page, recorded } = await seated();
-    const best = PLAYS.slice(0, LISTED);
-    const last = PLAYS.at(-1);
-    assert.ok(last !== undefined && last.score < (best.at(-1)?.score ?? 0));
-    await Promise.all(
-      best.toReversed().map(async (play) => recordedBy(page, logOf(play.seed))),
-    );
-    const paid = FIRST_GIFT - LISTED * SCORE_PRICE;
-    assert.equal(page.balance(), paid);
-    assert.equal(await recordedBy(page, logOf(last.seed)), 'no-place');
-    assert.equal(page.balance(), paid);
-    assert.deepEqual(
-      recorded().map((entry) => entry.best.map((row) => row.score)),
-      [best.map((row) => row.score)],
-    );
-  });
-
-  it('has no more judged than there was time to play', async () => {
-    const { player: page, clock } = await seated();
-    const [, second, third] = PLAYS;
-    assert.ok(second !== undefined && third !== undefined);
-    const long = LONGEST_PLAY - 1;
-    assert.equal(await recordedBy(page, logOf(seed, long)), null);
-    const more = logOf(second.seed, long);
-    assert.equal(await recordedBy(page, more), 'no-score');
-    clock.now += 3_600_000;
-    assert.equal(await recordedBy(page, more), null);
-    assert.equal(page.balance(), FIRST_GIFT - 2 * SCORE_PRICE);
   });
 });

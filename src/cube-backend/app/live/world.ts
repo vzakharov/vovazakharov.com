@@ -301,7 +301,7 @@ export class World {
     return death;
   }
 
-  /** Has `guest` be nobody's, its player gone once it was their last. */
+  /** Has `guest` be nobody's, its player out of the rooms once no other page of theirs walks there. */
   #part(guest: Guest): void {
     const { account } = guest;
     guest.account = null;
@@ -309,10 +309,11 @@ export class World {
     if (account === null || player === undefined) return;
     player.guests.delete(guest);
     if (player.mover === guest) player.mover = null;
-    if (player.guests.size > 0) return;
-    this.#players.delete(account);
+    if (player.guests.size === 0) this.#players.delete(account);
+    if ([...player.guests].some((other) => other.at !== null)) return;
     const { at, dead } = player;
     if (at === null) return;
+    player.at = null;
     this.#commit(() => {
       this.#ledger.keepPlace(account, at);
       // Where the dead lie is no news to what still hunts: they rise elsewhere.

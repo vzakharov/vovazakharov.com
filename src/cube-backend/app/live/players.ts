@@ -78,6 +78,8 @@ export const carrying =
       const player = players.get(account);
       if (player === undefined) return;
       player.at = at;
-      for (const guest of player.guests) guest.at = at;
+      for (const guest of player.guests) {
+        if (guest.at !== null) guest.at = at;
+      }
     });
   };

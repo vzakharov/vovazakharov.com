@@ -12,6 +12,7 @@ export {
   type ScoredAt,
   scoresAt,
   thingOf,
+  type ToldGame,
   type Writing,
 } from './ledger';
 export {
@@ -37,6 +38,7 @@ export {
   WAY_THROUGH,
 } from './presence';
 export {
+  ARCADE_KEY,
   type AtMachine,
   type Coin,
   LONGEST_PLAY,

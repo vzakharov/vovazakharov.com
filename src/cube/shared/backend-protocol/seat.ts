@@ -2,15 +2,24 @@ import { z } from 'zod';
 
 import { ROOM_KEY } from './presence';
 
-/** The key of the room machine `machine` stands in. */
-export const roomOfMachine = (machine: string): string =>
-  machine.slice(0, machine.lastIndexOf('/'));
+/**
+ * The key of every machine at the arcade, which stands in no room: a game there
+ * is known by its sentence alone, whichever machine holds it.
+ */
+export const ARCADE_KEY = 'arcade';
 
-/** An arcade machine, by its room's key and which of that room's it is. */
-export const MACHINE = z
-  .string()
-  .regex(/\/\d{1,2}$/)
-  .refine((key) => ROOM_KEY.safeParse(roomOfMachine(key)).success);
+/** The key of the room machine `machine` stands in; null for one at the arcade. */
+export const roomOfMachine = (machine: string): string | null =>
+  machine === ARCADE_KEY ? null : machine.slice(0, machine.lastIndexOf('/'));
+
+/** A machine to play at: at the arcade, or in a room, by its key and which of that room's it is. */
+export const MACHINE = z.union([
+  z.literal(ARCADE_KEY),
+  z
+    .string()
+    .regex(/\/\d{1,2}$/)
+    .refine((key) => ROOM_KEY.safeParse(roomOfMachine(key)).success),
+]);
 
 const AT_MACHINE = z.object({ machine: MACHINE });
 
@@ -54,8 +63,8 @@ export type Pressed = z.infer<typeof PRESSED>;
 
 /**
  * What a page says of its player at an arcade machine: they `take` one in the
- * room they stand in, put a `coin` in it, `press` its panel, and `leave` it, as
- * they do by walking off.
+ * room they stand in, or at the arcade while they stand in none, put a `coin`
+ * in it, `press` its panel, and `leave` it, as they do by walking off.
  */
 export const SEATING = z.discriminatedUnion('seat', [
   AT_MACHINE.extend({ seat: z.literal('take') }),

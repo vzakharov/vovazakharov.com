@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  ARCADE_KEY,
   type Location,
   LONGEST_PLAY,
   MOST_AT_ONCE,
@@ -27,12 +28,18 @@ const at = (room: string): Location => ({
   yaw: 0,
 });
 
-/** Somebody in `room` who watches it and `NEXT`, and all they were told of machines since last asked. */
-function join(seats: Seats, id: string, room = ROOM) {
+/** Somebody who stands nowhere, and all they are told of machines. */
+function outside(seats: Seats, id: string) {
   const events: Seated[] = [];
   const body = seats.join(id, (event) => {
     if ('seat' in event) events.push(SEATED.parse(event));
   });
+  return { ...body, told: () => events.splice(0) };
+}
+
+/** Somebody in `room` who watches it and `NEXT`, and all they were told of machines since last asked. */
+function join(seats: Seats, id: string, room = ROOM) {
+  const body = outside(seats, id);
   const watch = [ROOM, NEXT];
   body.move({ pose: at(room), watch });
   return {
@@ -40,7 +47,6 @@ function join(seats: Seats, id: string, room = ROOM) {
     stand: (where: string) => {
       body.move({ pose: at(where), watch });
     },
-    told: () => events.splice(0),
   };
 }
 
@@ -104,12 +110,48 @@ describe('Seats', () => {
     const one = join(seats, 'one', NEXT);
     one.sit({ seat: 'take', machine: MACHINE });
     assert.deepEqual(one.told(), [{ seat: 'refused', machine: MACHINE }]);
-    const unplaced: Seated[] = [];
-    const body = seats.join('nowhere', (event) => {
-      if ('seat' in event) unplaced.push(event);
-    });
-    body.sit({ seat: 'take', machine: MACHINE });
-    assert.deepEqual(unplaced, [{ seat: 'refused', machine: MACHINE }]);
+    const unplaced = outside(seats, 'nowhere');
+    unplaced.sit({ seat: 'take', machine: MACHINE });
+    assert.deepEqual(unplaced.told(), [{ seat: 'refused', machine: MACHINE }]);
+  });
+
+  it('gives each the arcade to themselves, and tells nobody of it', () => {
+    const seats = anew();
+    const [first, second] = [outside(seats, 'one'), outside(seats, 'two')];
+    const inside = join(seats, 'inside');
+    for (const [nth, each] of [first, second].entries()) {
+      each.sit({ seat: 'take', machine: ARCADE_KEY });
+      each.sit({ seat: 'coin', ...COIN, seed: nth });
+      each.sit({ seat: 'press', presses: [33], until: 6 });
+    }
+    join(seats, 'late');
+    assert.deepEqual(
+      [first, second].map((each) => each.playing()),
+      [0, 1].map((seed) => ({
+        machine: ARCADE_KEY,
+        play: { ...COIN, seed, presses: [33], until: 6 },
+      })),
+    );
+    first.sit({ seat: 'leave' });
+    assert.equal(first.playing(), null);
+    for (const each of [first, second, inside]) {
+      assert.deepEqual(each.told(), []);
+    }
+  });
+
+  it('has nobody at the arcade and in a room at once', () => {
+    const seats = anew();
+    const one = join(seats, 'one');
+    one.sit({ seat: 'take', machine: ARCADE_KEY });
+    assert.deepEqual(one.told(), [{ seat: 'refused', machine: ARCADE_KEY }]);
+    const other = outside(seats, 'other');
+    other.sit({ seat: 'take', machine: ARCADE_KEY });
+    other.sit({ seat: 'coin', ...COIN });
+    // A death takes them out of the rooms, where they are not.
+    other.leave();
+    assert.notEqual(other.playing(), null);
+    other.move({ pose: at(ROOM) });
+    assert.equal(other.playing(), null);
   });
 
   it('gives each a machine to themselves where players do not meet', () => {

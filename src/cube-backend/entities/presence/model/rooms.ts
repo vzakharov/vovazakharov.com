@@ -177,9 +177,8 @@ export class Rooms {
     }
   }
 
-  /** Tells all who watch the room `key` of what the player `id` does there; nobody, on a floor where players do not meet. */
+  /** Tells all who watch the room `key`, on a floor where players meet, of what the player `id` does there. */
   tell(key: string, id: string, event: Seated): void {
-    if (floorOf(key) < FIRST_SHARED_FLOOR) return;
     for (const viewer of this.#rooms.get(key)?.watching ?? []) {
       if (viewer.shares && viewer.id !== id) viewer.send(event);
     }
