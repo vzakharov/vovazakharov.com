@@ -18,12 +18,11 @@ from lib.shape import (
     names_but_empty,
     read_list,
     read_number,
-    read_object,
     read_string,
     required,
     to_json,
 )
-from lib.tally import Tally, parse_tallies, parse_tally
+from lib.tally import Tally, parse_tally, read_tallies
 from lib.words import OperatorWords, parse_operator_words, parse_post_words
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -106,8 +105,8 @@ def _int_map(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[str,
 
 def parse_session_cost(text: str, where: str = "row") -> SessionCost:
     """Rows are read back in a later process, so they are parsed rather than
-    trusted. The naming, orientation, telemetry and estimate fields default when absent,
-    so a row written before they existed still parses."""
+    trusted. A field some ledger's rows predate defaults when absent, so an
+    older row still parses."""
     row = json.loads(text)
     if not isinstance(row, dict):
         raise ShapeError(f"{where}: not an object")
@@ -129,7 +128,7 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         total=parse_tally(row.get("total"), f"{where} total"),
         own_turns=parse_tally(row.get("ownTurns"), f"{where} ownTurns"),
         subagents=parse_tally(row.get("subagents"), f"{where} subagents"),
-        by_rate=parse_tallies(required(read_object, row, "byRate", where), f"{where} byRate"),
+        by_rate=read_tallies(row, "byRate", where),
         warnings=read_list(row, "warnings", where, str),
         orientation=(
             None
