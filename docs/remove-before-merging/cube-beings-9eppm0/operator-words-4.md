@@ -87,3 +87,10 @@ and the corner itself come away with its trim.)
 > also for future (maybe after merging this one): let's keep figures of signed out players at the spot where they signed out
 
 > "More than you have" reads confusing, if not too final yet, let's change to "Not enough [cuble glyph]" (no need to re-polish after that)
+
+(On the two proposals of the review of the whole change: the live ledger open to
+anybody, and 400 cubles again after "Delete my data".)
+
+> 1- the fact that all data is public is a feature, not a bug. I assume no one can track it back to your actual google account though (pseudonymity). If this is true and there are claims to the otherwise in documentation, the latter is what needs to be changed. If this is false, let's continue talking.
+>
+> 2- again, what seems to be the problem here? if you delete your account and restart, I imagine you are an entirely new player, with no rooms in possession, no matchboxes/matches, etc. You can't hoard rooms by deleting your data, or can you (e.g. because the id you get after re-signing-in stays the same?)? If you can, that's the part to fix. If you can't, that's functioning is intended. One thing perhaps worth fixing is that revenants stop chasing who was never there, and any items taken/rooms bought/etc. get to their initial state, but that's something for a new run, not to fix here.
