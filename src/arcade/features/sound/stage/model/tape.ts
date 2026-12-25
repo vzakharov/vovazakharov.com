@@ -1,3 +1,5 @@
+import type { Ending } from '@/kernel/shared/typings';
+
 import type { Sampled, Samples } from '@/sound/shared/signal';
 
 import type { Deck, Sounding } from './deck';
@@ -6,7 +8,7 @@ import type { Deck, Sounding } from './deck';
 const CUT = 0.004;
 
 /** A stretch of a deck's time. */
-export type Stretch = { startsAt: number; endsAt: number };
+export type Stretch = Ending & { startsAt: number };
 
 /** What was put on a tape, over by its end at the latest. */
 export type Put = Stretch & Sampled;

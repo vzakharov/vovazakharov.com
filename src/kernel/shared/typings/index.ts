@@ -51,6 +51,9 @@ export type Timed = { seconds: number };
 /** How long a thing lasts, or has gone on, in the ticks of its module's clock. */
 export type Ticked = { ticks: number };
 
+/** When a thing is over, on its module's clock: a sound on a tape, a token's leave. */
+export type Ending = { endsAt: number };
+
 /** How far along a thing is, from 0 to 1: a run to its door, a round to its aim. */
 export type WithProgress = { progress: number };
 
@@ -116,6 +119,9 @@ export type Strange = { strangeness: number };
 
 /** The short name a thing is shown or logged under. */
 export type Labeled = { label: string };
+
+/** What a thing tells in words: a line of instructions, a badge. */
+export type Saying = { says: string };
 
 /** What a control does when pressed. */
 export type Clickable = { onClick: () => void };

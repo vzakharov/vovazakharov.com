@@ -1,3 +1,5 @@
+import type { Saying } from '@/kernel/shared/typings';
+
 import type { KindId } from '../../../design';
 
 /** What a card draws where no thing stands for it. */
@@ -55,4 +57,4 @@ export type Sign =
 export type Shown = { kind: KindId } | { sign: Sign };
 
 /** One line of a machine's instructions: a rebus that says it without words, and the words. */
-export type CardLine = { shows: readonly Shown[]; says: string };
+export type CardLine = Saying & { shows: readonly Shown[] };

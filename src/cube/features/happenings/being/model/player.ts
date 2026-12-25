@@ -1,3 +1,5 @@
+import type { Saying } from '@/kernel/shared/typings';
+
 import type { Scaling } from '@/scene/shared/lib/plane';
 
 import type { Badged } from '@/cube/shared/backend-protocol';
@@ -61,7 +63,7 @@ const CARD = 0xab_b5_b9;
 const CLEAR = 0.0006;
 
 /** What a badge says, and the face it says it on, in its room's frame. */
-export type Badge = { says: string; face: Facet };
+export type Badge = Saying & { face: Facet };
 
 /** The way up a card hangs on a chest facing `out`: plumb where the chest leans over it, and flat along the `spine` where it would sink in. */
 const hanging = ({ spine, side }: Joints, out: Vec3): Vec3 =>
