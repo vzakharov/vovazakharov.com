@@ -1,1 +1,2 @@
-export type { Mark, Scene } from './model/scene';
+export type { Mark, Scene } from './scene';
+export { type Look, lookOf, paintBoot, type Picture, pictureOf } from './show';

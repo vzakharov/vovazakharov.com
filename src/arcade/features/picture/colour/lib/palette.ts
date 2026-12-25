@@ -1,0 +1,198 @@
+import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design, Kind, KindId } from '@/arcade/entities/game';
+
+import { FIRST, WISHES } from '../config/wishes';
+import { FACE, INK, ROW, ROWS, SKY, SLOT, type Slot } from '../model/inks';
+import type { Rgb } from '../model/rgb';
+import { apart, type Gun } from './guns';
+
+/** How light it is behind the things: black, a deep colour, or daylight. */
+export type Hour = 'night' | 'dusk' | 'day';
+
+/** Every ink's colour, and which row each kind is drawn in. */
+export type Palette = {
+  hour: Hour;
+  colours: readonly Rgb[];
+  /** The row of the kind's bodies of `hue`, or of its tiles. */
+  rowOf: (kind: KindId, hue?: number) => number;
+  /** The rows of what the place is made of, which stand back from the rest. */
+  quiet: readonly number[];
+  /** The hue of the kind, in degrees. */
+  hueOf: (kind: KindId) => number;
+};
+
+/** What the kinds' hues are: each what its role wishes for, as far from the others' as may be. */
+function huesOf(
+  kinds: readonly Kind[],
+  ground: number,
+  rolls: Rolls,
+): Map<KindId, number> {
+  const hues = new Map<KindId, number>();
+  const order = kinds
+    .map((kind, id) => ({ id, role: kind.role }))
+    .toSorted((a, b) => FIRST.indexOf(a.role) - FIRST.indexOf(b.role));
+  for (const { id, role } of order) {
+    if (role === 'ground') {
+      hues.set(id, ground);
+      continue;
+    }
+    const { hues: wished } = WISHES[role];
+    const dice = rolls.under(`hue/${String(id)}`);
+    const costs = Array.from({ length: 24 }, (_, n) => {
+      const hue = n * 15;
+      const far = Math.min(
+        ...wished.map((wish, nth) => apart(wish, hue) + nth * 9),
+      );
+      let cost = far + dice.share(String(n)) * 30;
+      for (const taken of hues.values()) {
+        cost += Math.max(0, 55 - apart(taken, hue)) * 1.4;
+      }
+      return { hue, cost: cost + Math.max(0, 40 - apart(ground, hue)) };
+    });
+    const best = costs.reduce((one, other) =>
+      other.cost < one.cost ? other : one,
+    );
+    hues.set(id, best.hue);
+  }
+  return hues;
+}
+
+type Setting = {
+  design: Design;
+  gun: Gun;
+  hour: Hour;
+  /** How strong its colours are beside a plain machine's. */
+  vivid: number;
+  rolls: Rolls;
+};
+
+/** The seven inks of one thing whose own colour is `hue`. */
+function paintsOf(
+  { gun, hour, vivid, rolls }: Setting,
+  role: Kind['role'],
+  hue: number,
+  second: number,
+): Record<Slot, Rgb> {
+  const wish = WISHES[role];
+  const strong = wish.strong * vivid;
+  const light = hour === 'day' ? wish.light * 0.78 : wish.light;
+  const leans = rolls.share('leans') < 0.5 ? 18 : -18;
+  const other = role === 'ground' ? light * 0.72 : hour === 'day' ? 0.72 : 0.86;
+  return {
+    [SLOT.main]: gun(light, strong, hue),
+    [SLOT.shade]: gun(light * 0.66, strong * 0.95, hue + leans),
+    [SLOT.light]: gun(Math.min(0.97, light + 0.17), strong * 0.6, hue - leans),
+    [SLOT.second]: gun(other, strong * 0.85, second),
+    [SLOT.deep]: gun(other * 0.62, strong * 0.85, second + leans),
+    [SLOT.dark]: gun(0.13, 0.03 * vivid, hue),
+    [SLOT.white]: gun(0.98, 0.01, 100),
+  };
+}
+
+/** The colours of a machine playing `design`, all its choices of them thrown by `rolls`. */
+export function paletteOf(setting: Setting): Palette {
+  const { design, gun, hour, vivid, rolls } = setting;
+  const { kinds } = design;
+  const ground = rolls.whole('ground', 0, 23) * 15;
+  const hues = huesOf(kinds, ground, rolls);
+  const colours: Rgb[] = Array.from({ length: ROWS * 8 }, () => [0, 0, 0]);
+  const setRow = (row: number, paints: Record<Slot, Rgb>): void => {
+    for (const slot of Object.values(SLOT)) {
+      colours[row * 8 + slot] = paints[slot];
+    }
+  };
+  const rowsOfTwo = new Map<KindId, number>();
+  let spare = ROW.kinds + kinds.length;
+  const gap = rolls.among('second', [120, 180, 60, 200, 30]);
+  for (const [id, kind] of kinds.entries()) {
+    const hue = hues.get(id) ?? 0;
+    const second = hue + gap + rolls.whole(`second/${String(id)}`, -2, 2) * 15;
+    setRow(ROW.kinds + id, paintsOf(setting, kind.role, hue, second));
+    if (kind.form === 'body' && kind.hued && spare < ROWS) {
+      setRow(spare, paintsOf(setting, kind.role, hue + 165, hue));
+      rowsOfTwo.set(id, spare);
+      spare += 1;
+    }
+  }
+
+  const behind = {
+    night: gun(0, 0, 0),
+    dusk: gun(0.25, 0.09 * vivid, ground + 20),
+    day: gun(0.86, 0.09 * vivid, ground + rolls.among('sky', [180, 40, 110])),
+  }[hour];
+  const isDay = hour === 'day';
+  const accent = hues.get(0) ?? 100;
+  Object.assign(colours, {
+    [INK.back]: behind,
+    [INK.text]: isDay ? gun(0.2, 0.05, ground) : gun(0.97, 0.02, 100),
+    [INK.dim]: isDay ? gun(0.45, 0.08, ground) : gun(0.68, 0.1, ground),
+    [INK.accent]: gun(isDay ? 0.5 : 0.85, 0.19 * vivid, accent),
+    [INK.other]: gun(isDay ? 0.5 : 0.7, 0.23 * vivid, accent + 180 + gap / 4),
+    [INK.panel]: isDay
+      ? gun(0.94, 0.04, ground)
+      : gun(0.24, 0.08 * vivid, ground),
+    [INK.black]: gun(0, 0, 0),
+    [INK.white]: gun(1, 0, 0),
+  });
+
+  const from = ground + rolls.whole('sky/from', -3, 3) * 20;
+  const to = from + rolls.among('sky/to', [60, 100, 140, -60, -100, 30]);
+  const [far, near] = isDay ? [0.8, 0.93] : [0.12, 0.46];
+  for (let n = 0; n < SKY; n += 1) {
+    const share = n / (SKY - 1);
+    colours[INK.sky + n] = gun(
+      far + (near - far) * share ** 1.4,
+      (isDay ? 0.08 : 0.05 + 0.13 * share) * vivid,
+      from + (to - from) * share,
+    );
+  }
+
+  const top = accent + rolls.among('logo', [0, 180, 40, -60, 240]);
+  const bottom = top + rolls.among('logo/to', [40, -40, 90, -90, 180]);
+  const isChrome = rolls.happens('logo/chrome', 0.3);
+  for (let n = 0; n < FACE; n += 1) {
+    const share = n / (FACE - 1);
+    const chrome = share < 0.5 ? 0.55 + share * 0.85 : 0.35 + share * 0.6;
+    colours[INK.logo + n] = gun(
+      isChrome ? chrome : 0.94 - 0.36 * share,
+      (isChrome ? 0.1 : 0.1 + 0.13 * share) * vivid,
+      isChrome && share >= 0.5 ? bottom : top + (bottom - top) * share,
+    );
+  }
+  colours[INK.rim] = isDay ? gun(0.16, 0.05, bottom) : gun(0.97, 0.03, 100);
+  colours[INK.side] = gun(0.4, 0.17 * vivid, bottom + 30);
+  colours[INK.gleam] = gun(1, 0, 0);
+
+  const pale = gun(isDay ? 0.55 : 0.6, 0.21, 262);
+  setRow(ROW.scared, {
+    [SLOT.main]: pale,
+    [SLOT.shade]: gun(0.42, 0.19, 268),
+    [SLOT.light]: gun(0.82, 0.1, 230),
+    [SLOT.second]: gun(0.9, 0.05, 20),
+    [SLOT.deep]: gun(0.6, 0.08, 20),
+    [SLOT.dark]: gun(0.95, 0.02, 100),
+    [SLOT.white]: gun(0.95, 0.02, 100),
+  });
+  const lit = gun(1, 0, 0);
+  setRow(ROW.flash, {
+    [SLOT.main]: lit,
+    [SLOT.shade]: lit,
+    [SLOT.light]: lit,
+    [SLOT.second]: lit,
+    [SLOT.deep]: lit,
+    [SLOT.dark]: gun(0.5, 0.2, 27),
+    [SLOT.white]: lit,
+  });
+  return {
+    hour,
+    colours,
+    rowOf: (kind, hue = 0) =>
+      hue % 2 === 1
+        ? (rowsOfTwo.get(kind) ?? ROW.kinds + kind)
+        : ROW.kinds + kind,
+    quiet: kinds.flatMap(({ role }, id) =>
+      role === 'ground' || role === 'trail' ? [ROW.kinds + id] : [],
+    ),
+    hueOf: (kind) => hues.get(kind) ?? 0,
+  };
+}

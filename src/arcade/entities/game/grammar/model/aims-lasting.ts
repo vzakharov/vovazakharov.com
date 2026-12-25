@@ -14,7 +14,9 @@ export const LASTING_AIMS = {
       role: 'ward',
       speed: 1.6,
       drive: { do: rolls.among('ward', ['still', 'wander'] as const) },
-      stock: stockOf(wards, { place: 'centre' }),
+      stock: stockOf(wards, {
+        place: rolls.among('where', ['clump', 'bottom', 'corners'] as const),
+      }),
     });
     const of = addBody(draft, {
       role: 'foe',

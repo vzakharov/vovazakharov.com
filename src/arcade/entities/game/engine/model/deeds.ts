@@ -8,6 +8,7 @@ import {
   gapAcross,
   gapAlong,
   isOpen,
+  isSolid,
   lay,
   OFF,
   rowOf,
@@ -102,19 +103,18 @@ function swap(game: Game, world: World, kind: KindId): boolean {
   return true;
 }
 
-/** Turns the tile the player faces into nothing, or nothing into one. */
-function build(game: Game, world: World, kind: KindId): boolean {
+/** The cell the player faces. */
+function cellAhead(game: Game, world: World): number {
   const heading = mark(world, PLAYER, HEADING);
   const here = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
-  const ahead =
-    here === OFF
-      ? OFF
-      : cellBeside(
-          game,
-          here,
-          Math.round(eastOf(heading)),
-          Math.round(downOf(heading)),
-        );
+  if (here === OFF) return OFF;
+  const [dx, dy] = [eastOf(heading), downOf(heading)];
+  return cellBeside(game, here, Math.round(dx), Math.round(dy));
+}
+
+/** Turns the tile the player faces into nothing, or nothing into one. */
+function build(game: Game, world: World, kind: KindId): boolean {
+  const ahead = cellAhead(game, world);
   if (ahead === OFF) return false;
   const lies = tileAt(world, ahead);
   if (lies === kind) lay(game, world, ahead, NOTHING);
@@ -145,10 +145,15 @@ function done(game: Game, world: World, deed: Deed, tell: Tell): boolean {
     }
     case 'lay': {
       if (countOf(world, deed.kind) >= deed.most) return false;
-      const cell = cellAt(game, x, y);
+      const tile = game.tiles[deed.kind];
+      const isFire = tile?.role === 'hazard';
+      // Fire is laid at arm's length, and on whatever lies there.
+      const cell = isFire ? cellAhead(game, world) : cellAt(game, x, y);
       if (cell === OFF) return false;
-      if (game.tiles[deed.kind] !== null) {
-        if (tileAt(world, cell) !== NOTHING) return false;
+      if (tile !== null) {
+        const lies = tileAt(world, cell);
+        const isTaken = isFire ? isSolid(game, world, lies) : lies !== NOTHING;
+        if (isTaken) return false;
         lay(game, world, cell, deed.kind);
         return true;
       }

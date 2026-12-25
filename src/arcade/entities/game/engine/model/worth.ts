@@ -15,8 +15,10 @@ import { flood } from './matter';
 import {
   AT,
   countOf,
+  HUE,
   isPlayerIn,
   kindOf,
+  mark,
   MOST_CELLS,
   PLAYER,
   real,
@@ -73,8 +75,13 @@ function eachOf(
 ): void {
   if (countOf(world, kind) === 0) return;
   if (game.tiles[kind] === null) {
+    const { aim } = game.design;
+    const isOrdered = aim.want === 'order' && aim.of === kind;
     for (let body = 0; body < whole(world, AT.bodies); body += 1) {
       if (kindOf(world, body) !== kind) continue;
+      // Of an order, only the one that is next is worth going to.
+      const isNext = mark(world, body, HUE) === whole(world, AT.next);
+      if (isOrdered && !isNext) continue;
       const [x, y] = [real(world, body, X), real(world, body, Y)];
       see(x, y, cellAt(game, x, y));
     }
