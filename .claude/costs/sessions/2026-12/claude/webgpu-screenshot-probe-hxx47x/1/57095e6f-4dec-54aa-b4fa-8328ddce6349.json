@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 189,
+    "inputTokens": 191,
     "cacheWrite5mTokens": 310043,
-    "cacheWrite1hTokens": 374201,
-    "cacheReadTokens": 19414492,
-    "outputTokens": 68319,
+    "cacheWrite1hTokens": 375902,
+    "cacheReadTokens": 19578427,
+    "outputTokens": 68352,
     "thinkingTokens": 12747,
-    "responses": 95,
-    "costUsd": 9.7938574
+    "responses": 96,
+    "costUsd": 9.8409204
   },
   "estimate": {
     "at": "2026-12-25T08:32:37.963Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_016Z4TKowpDqCwSvaczBxAi9",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T08:24:03.200Z",
-  "lastResponseAt": "2026-12-25T11:18:32.931Z",
+  "lastResponseAt": "2026-12-25T12:13:35.090Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 139,
+    "inputTokens": 141,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 374201,
-    "cacheReadTokens": 17008348,
-    "outputTokens": 51691,
+    "cacheWrite1hTokens": 375902,
+    "cacheReadTokens": 17172283,
+    "outputTokens": 51724,
     "thinkingTokens": 8927,
-    "responses": 71,
-    "costUsd": 7.429653600000001
+    "responses": 72,
+    "costUsd": 7.4767166000000005
   },
   "subagents": {
     "inputTokens": 50,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 189,
+      "inputTokens": 191,
       "cacheWrite5mTokens": 310043,
-      "cacheWrite1hTokens": 374201,
-      "cacheReadTokens": 19414492,
-      "outputTokens": 68319,
+      "cacheWrite1hTokens": 375902,
+      "cacheReadTokens": 19578427,
+      "outputTokens": 68352,
       "thinkingTokens": 12747,
-      "responses": 95,
-      "costUsd": 9.7938574
+      "responses": 96,
+      "costUsd": 9.8409204
     }
   },
   "warnings": [],
@@ -112,7 +112,7 @@
           "Read": 2
         },
         "estimatedTokens": 7305,
-        "estimatedUsd": 0.06428400000000001
+        "estimatedUsd": 0.065745
       },
       "billedUsd": null
     }
