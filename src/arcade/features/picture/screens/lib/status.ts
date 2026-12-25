@@ -1,13 +1,13 @@
-import { type Shown } from '../../staging';
 import type { Canvas } from '../../canvas';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import type { Shown } from '../../staging';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(
   canvas: Canvas,
   kit: Kit,
-  { standing }: Shown,
+  { tally: standing }: Shown,
 ): void {
   const { cast, font, layout, words } = kit;
   const [strip] = layout.strips;
@@ -17,7 +17,7 @@ export function drawStatus(
   let y = top + 6;
   /** Writes `text` to its end, on as many lines as that takes, beside `mark` where it has one. */
   const line = (text: string, ink: number, mark = ''): void => {
-    const x = left + (mark === '' ? 0 : font.pitch * 2);
+    const x = left + (mark === '' ? 0 : font.perLetter * 2);
     font.write(canvas, mark, { x: left, y }, { ink });
     for (const part of font.wrapped(text, left + wide - x)) {
       if (y + font.leading > top + tall) return;
@@ -43,7 +43,7 @@ export function drawStatus(
   line(barOf(progress), INK.text);
   if (meter !== null) line(barOf(meter), INK.accent);
   y += 5;
-  for (const { id, letter, kind } of cast) {
+  for (const { id, sign: letter, nature: kind } of cast) {
     const name = words.names[id]?.one ?? '';
     if (name === '' || kind.role === 'ground') continue;
     line(name, INK.dim, letter);

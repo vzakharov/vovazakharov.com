@@ -7,24 +7,21 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
-import type { Canvas, Spot } from '../../canvas';
+import type { Canvas, Laid, Spot } from '../../canvas';
+import type { Member } from '../../cast';
 import { ROW } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import type { Scene } from '../../scene';
+import type { Pose } from '../../sprites';
 
 /** A game as its glass shows it. */
 export type Playing = Extract<Scene, { show: 'game' }>;
 
+/** One of a cast somewhere on the board, in cells, and how it is drawn there. */
+export type Acting = Spot & Pose & Laid & { member: Member };
+
 /** A body as it is drawn: where it is between two ticks, and what state it is in. */
-export type Actor = Spot & {
-  member: Member;
-  /** The row of inks it is drawn in now. */
-  row: number;
-  step: number;
-  heading: number;
-  /** Whether it is turned to the left. */
-  flip: boolean;
+export type Actor = Acting & {
   /** How far it went since the last tick, in cells. */
   went: Spot;
   /** Its place in the order they are to be met in; null where there is none. */
@@ -40,7 +37,7 @@ const tamed = (member: Member): Member => ({
 });
 
 /** Every body to be drawn, the player last so as to be over the others. */
-export function actorsOf(
+function actorsOf(
   { cast, palette, sheet, design }: Kit,
   { game, world, since, seconds }: Playing,
   standing: Standing,
@@ -54,7 +51,7 @@ export function actorsOf(
     if (member === undefined) continue;
     const isYou = kind === YOU;
     const isHidden = isYou && safe && Math.floor(seconds * 10) % 3 === 0;
-    const { role } = member.kind;
+    const { role } = member.nature;
     const isOrdered = aim.want === 'order' && aim.of === kind;
     const isMoving = dx !== 0 || dy !== 0;
     const flees = scared && role === 'foe';
@@ -77,9 +74,9 @@ export function actorsOf(
       member: flees ? tamed(member) : member,
       x: x - dx * behind + shakes,
       y: y - dy * behind,
-      row,
-      step: Math.floor(tick / pace) + id,
-      heading,
+      inkRow: row,
+      strides: Math.floor(tick / pace) + id,
+      faces: heading,
       flip: sheet.facing(member.thing) === 'side' && eastOf(heading) < -0.05,
       went: { x: isJump ? 0 : dx, y: isJump ? 0 : dy },
       nth: isOrdered ? hue + 1 : null,
@@ -108,11 +105,11 @@ export function playerSpot(
 }
 
 /** A scene with what is worked out of it once for all who draw it. */
-export type Shown = { scene: Playing; standing: Standing; actors: Actor[] };
+export type Shown = { scene: Playing; tally: Standing; actors: Actor[] };
 
 export function shownOf(kit: Kit, scene: Playing): Shown {
   const standing = standingOf(scene.game, scene.world);
-  return { scene, standing, actors: actorsOf(kit, scene, standing) };
+  return { scene, tally: standing, actors: actorsOf(kit, scene, standing) };
 }
 
 /** Paints a game on the part of the canvas that is its own. */

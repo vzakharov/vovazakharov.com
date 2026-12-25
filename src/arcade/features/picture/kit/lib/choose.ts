@@ -22,7 +22,7 @@ export const VIEWS = [
   /** Out of the player's own eyes. */
   'cockpit',
 ] as const;
-export type View = (typeof VIEWS)[number];
+export type Vantage = (typeof VIEWS)[number];
 
 type Weighed<T> = Array<readonly [T, number]>;
 
@@ -39,7 +39,7 @@ function nearness({ kinds, control, board: { plan } }: Design): number {
 }
 
 /** What suits `design`: a view must leave the stick meaning what it says. */
-function viewsOf(design: Design): Weighed<View> {
+function viewsOf(design: Design): Weighed<Vantage> {
   const { laws, control, board } = design;
   const isFlat = laws.pull === 'none' && laws.turns === 0;
   const isRound = laws.edges === 'tube' || laws.edges === 'wrap';
@@ -69,7 +69,7 @@ function viewsOf(design: Design): Weighed<View> {
   ];
 }
 
-function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
+function chipsOf({ board, kinds }: Design, view: Vantage): Weighed<ChipName> {
   const isPlain = view === 'above';
   const isNear = view === 'near';
   const isWarped = !isPlain && !isNear && view !== 'raised';
@@ -91,15 +91,14 @@ function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
   ];
 }
 
-/** What is not left to the dice: hardware or a view asked for by name. */
-export type Fixed = { chip?: ChipName; view?: View };
+/** The hardware a machine has, and the way it shows its board. */
+export type Chosen = { chip: ChipName; view: Vantage };
 
-/** The hardware a machine has and the way it shows its board: from above where hardware asked for by name could not show it the way the dice say. */
-export function chosen(
-  design: Design,
-  rolls: Rolls,
-  fixed: Fixed,
-): Required<Fixed> {
+/** What of it is not left to the dice, but asked for by name. */
+export type Fixed = Partial<Chosen>;
+
+/** What `design`'s machine has: a view from above where hardware asked for by name could not show it the way the dice say. */
+export function chosen(design: Design, rolls: Rolls, fixed: Fixed): Chosen {
   const thrown = fixed.view ?? rolls.weighed('view', viewsOf(design));
   const chips = chipsOf(design, thrown);
   const chip = fixed.chip ?? rolls.weighed('chip', chips);

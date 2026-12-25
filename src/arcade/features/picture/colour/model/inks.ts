@@ -73,4 +73,7 @@ export const isGround = (ink: number): boolean =>
 export const isBehind = (ink: number): boolean =>
   isGround(ink) || (ink >= INK.sky && ink < INK.logo);
 
+/** The ink a thing is drawn in. */
+export type WithInk = { ink: number };
+
 export const inkOf = (row: number, slot: Slot): number => row * 8 + slot;

@@ -106,12 +106,13 @@ function byNature(shape: Kind): Call {
 }
 
 /** What is asked of a thing for the way the player comes by it. */
-function byHand({ deed, laws }: Design, kind: KindId): Call {
+function byHand({ deed, laws, falling }: Design, kind: KindId): Call {
   if (deed !== null && 'kind' in deed && deed.kind === kind) {
     if (deed.do === 'lay') return { laid: 4 };
     if (deed.do === 'build') return { laid: 2, wall: 2 };
   }
   if (laws.trail === kind) return { trace: 4 };
+  if (falling?.of === kind) return { laid: 2, wall: 2 };
   return laws.fills === kind ? { grows: 2, trace: 2 } : {};
 }
 

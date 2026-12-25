@@ -11,7 +11,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 
 /** Lays what is behind a board, gone by as far as `by`. */
@@ -40,10 +40,10 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   ]);
   const seed = rolls.whole('ground/seed', 0, 9999);
   if (kind === 'stars') {
-    const count = rolls.whole('stars', 30, 80);
+    const stars = rolls.whole('stars', 30, 80);
     return (canvas, field, seconds, { x, y }) => {
       const drift = { x: x + seconds * 6, y };
-      sprinkle(canvas, field, { count, drift, seconds, seed });
+      sprinkle(canvas, field, { stars, drift, seconds, seed });
     };
   }
   if (kind === 'points') {
@@ -152,7 +152,7 @@ export function backdropOf(kit: Kit, hasHorizon: boolean): Backdrop {
     }
     if (scenery === 'none' || scenery === 'space' || scenery === 'mist') {
       sprinkle(canvas, box, {
-        count: 46,
+        stars: 46,
         drift: {
           x: -turn * box.wide * 2 + (hasHorizon ? 0 : seconds * 5),
           y: 0,

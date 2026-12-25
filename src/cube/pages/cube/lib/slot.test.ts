@@ -9,8 +9,8 @@ const SETTING = {
   hole: null,
 } as const;
 
-const at = (n: number, grain: number, nth = 0) =>
-  slotOf({ ...SETTING, room: { n, x: 0n, y: 0n }, grain }, nth);
+const at = (n: number, grain: number, nth = 0, x = 0n) =>
+  slotOf({ ...SETTING, room: { n, x, y: 0n }, grain }, nth);
 
 const GRAINS = Array.from({ length: 200 }, (_, i) => i * 104_729);
 
@@ -38,5 +38,12 @@ describe('slotOf', () => {
       means.toSorted((a, b) => a - b),
     );
     assert.ok((means[0] ?? 1) < 0.25 && (means[3] ?? 0) > 0.75);
+  });
+
+  it('runs the whole scale on an arcade’s floor, nearer the known where bodies arrive', () => {
+    const far = GRAINS.map((grain) => at(10, grain, 0, 100n).strangeness);
+    assert.ok(Math.min(...far) < 0.15 && Math.max(...far) > 0.85);
+    const near = GRAINS.map((grain) => at(10, grain).strangeness);
+    assert.ok(Math.max(...near) < 0.4);
   });
 });

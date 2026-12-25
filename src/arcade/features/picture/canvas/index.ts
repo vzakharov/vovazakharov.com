@@ -4,7 +4,6 @@ export {
   cheapest,
   clamp,
   cycled,
-  mix,
   noise,
   screenAt,
   speckle,
@@ -20,6 +19,7 @@ export {
   inkAt,
   line,
   polygon,
-  type Span,
-  type Spot,
+  type Wiry,
 } from './model/canvas';
+export type { Span, WithTall, WithWide } from '@/arcade/shared/glass';
+export type { Point as Spot } from '@/scene/shared/lib/plane';

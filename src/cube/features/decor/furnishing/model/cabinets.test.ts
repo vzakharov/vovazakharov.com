@@ -21,12 +21,12 @@ const ARCADE = 10;
 const OFFICE = 7;
 
 const SHUT: Sides = [true, true, true, true];
-const NO_DOORS: Sides = [false, false, false, false];
+const OPEN: Sides = [false, false, false, false];
 
 const shut = (n: number, grain: number): Setting => ({
   room: { n, x: 3n, y: 5n },
   closed: SHUT,
-  doors: NO_DOORS,
+  doors: OPEN,
   hole: null,
   grain,
 });
@@ -76,6 +76,24 @@ describe('the cabinets of an arcade', () => {
         cabinets.map(({ ordinal }) => ordinal),
         cabinets.map((_, i) => i),
       );
+    }
+  });
+});
+
+describe('the cabinets of an arcade’s room with no walls', () => {
+  const rooms = GRAINS.slice(0, 60).map((grain) =>
+    equipped({ ...shut(ARCADE, grain), closed: OPEN }, themeOf(ARCADE).decor),
+  );
+
+  it('stand in the middle of its floor', () => {
+    const held = rooms.reduce((sum, { cabinets }) => sum + cabinets.length, 0);
+    assert.ok(held / rooms.length > 2, String(held / rooms.length));
+  });
+
+  it('leave its very middle, where bodies arrive, clear', () => {
+    const body = { least: [0.45, 0, 0.45], most: [0.55, 1, 0.55] } as const;
+    for (const { quads } of rooms) {
+      for (const quad of quads) assert.ok(!overlap(boundsOf([quad]), body));
     }
   });
 });

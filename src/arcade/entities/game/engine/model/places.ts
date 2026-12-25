@@ -76,6 +76,15 @@ function proposed(
       const [cx, cy] = [Math.floor(wide * 0.5), Math.floor(tall * 0.35)];
       return [cx + between(world, -3, 4), cy + between(world, -2, 3)];
     }
+    case 'heap': {
+      // Six cells in ten of each row, and five rows at the most.
+      const inside = wide - 2;
+      const each = Math.max(1, Math.floor(inside * 0.6));
+      return [
+        1 + pick(world, inside),
+        tall - 2 - Math.floor((nth % (each * 5)) / each),
+      ];
+    }
     case 'lanes': {
       const lanes = Math.max(1, tall - 5);
       return [anywhere[0], 2 + (nth % lanes)];
@@ -127,7 +136,9 @@ export function cellFor(
   const bodily = shape.form === 'body';
   const falls = game.design.laws.pull === 'down';
   const stands =
-    falls && (!bodily || shape.heavy || shape.drive.do === 'still');
+    falls &&
+    place !== 'heap' &&
+    (!bodily || shape.heavy || shape.drive.do === 'still');
   const isKeptOff = kind !== YOU && place !== 'near' && bodily;
   let spare = OFF;
   for (let t = 0; t < TRIES; t += 1) {

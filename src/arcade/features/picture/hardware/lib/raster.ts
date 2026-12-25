@@ -7,9 +7,9 @@ import {
   FACE,
   INK,
   INK_ROWS,
+  type Inks,
   isBehind,
   lightOf,
-  type Palette,
   type Rgb,
   ROW,
   SKY,
@@ -71,7 +71,7 @@ export type Copper = 'none' | 'sky' | 'bars';
 const DIMMEST = 0.45;
 
 /** Every ink its own colour. */
-export function plain({ colours }: Palette, copper: Copper): Develop {
+export function plain({ colours }: Inks, copper: Copper): Develop {
   const own = Uint32Array.from(colours, (colour) => packed(colour));
   const table = tableOf((ink) => own[ink] ?? 0);
   const back = own[INK.back] ?? 0;
@@ -114,7 +114,7 @@ const gapOf = (one: Rgb, other: Rgb): number => {
 };
 
 /** Four colours, the first of them behind everything; what is between two of them is a screen of both. */
-export function four({ colours }: Palette, own: readonly Rgb[]): Develop {
+export function four({ colours }: Inks, own: readonly Rgb[]): Develop {
   const pairs = own.flatMap((one, n) =>
     own.slice(n).map((other) => [one, other] as const),
   );
@@ -148,7 +148,7 @@ export function four({ colours }: Palette, own: readonly Rgb[]): Develop {
 }
 
 /** Two colours to a square of eight dots: what is behind, and what matters most in it. */
-export function clash({ colours, quiet }: Palette): Develop {
+export function clash({ colours, quiet }: Inks): Develop {
   const table = Uint32Array.from(colours, (colour) => packed(colour));
   const weights = Float32Array.from(colours, (_, ink) => {
     const slot = ink & 7;
@@ -215,7 +215,7 @@ function part({ dots, wide }: Canvas): void {
 }
 
 /** Light and no light, what is between being a screen of dots. */
-export function screened(palette: Palette, tint: Tint): Develop {
+export function screened(palette: Inks, tint: Tint): Develop {
   const lights = lightsOf(palette);
   const dark = packed(tint.unlit);
   const half = packed(blend(tint.unlit, tint.lit, 0.62));
@@ -245,7 +245,7 @@ export function screened(palette: Palette, tint: Tint): Develop {
 }
 
 /** Segments that darken what is printed behind them, each with its shadow on the print. */
-export function segments(palette: Palette, paper: Rgb, dark: Rgb): Develop {
+export function segments(palette: Inks, paper: Rgb, dark: Rgb): Develop {
   const lights = lightsOf(palette);
   const { colours } = palette;
   const isLit = Uint8Array.from(colours, (_, ink) => {
@@ -298,7 +298,7 @@ const LIT = {
 } as const satisfies Record<string, Rgb>;
 
 /** Round lamps with the dark between them, red, amber and green. */
-export function lamps({ colours, quiet }: Palette): Develop {
+export function lamps({ colours, quiet }: Inks): Develop {
   const unlit: Rgb = [30, 15, 15];
   const table = colours.map((colour, ink) => {
     const isOff = isBehind(ink) || lightOf(colour) < 0.08;

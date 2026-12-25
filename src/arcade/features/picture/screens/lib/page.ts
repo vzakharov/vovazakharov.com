@@ -1,7 +1,7 @@
 import { type Canvas, fill } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 
 /** A heading over a page the way the machine's maker likes them, and how far down the page goes on. */
 export function headOf(
@@ -19,7 +19,7 @@ export function headOf(
     draw: (canvas) => {
       const band = { x: 0, y: y - 4, wide, tall: deep + 4 };
       if (isBanded) fill(canvas, band, INK.panel);
-      const set = { ink: INK.accent, align: 'middle', scale } as const;
+      const set = { ink: INK.accent, align: 'middle', times: scale } as const;
       font.write(canvas, text, { x: wide / 2, y }, { ...set, shadow: INK.box });
     },
   };

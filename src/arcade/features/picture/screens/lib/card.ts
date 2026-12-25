@@ -1,36 +1,32 @@
-import { type Canvas, fill, frame } from '../../canvas';
+import { type Canvas, fill, frame, type WithTall } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import type { Font } from '../../type';
 import { headOf } from './page';
 import { drawRebus, picturesIn, type Pitch } from './rebus';
 
 /** One thing to know: its rebus, and the same in words, line by line. */
-type Row = {
+type Row = WithTall & {
   pictures: ReturnType<typeof picturesIn>;
   lines: string[];
-  tall: number;
 };
 
 /** How a card is set: so many rows to a page, all to be read to their end. */
 type Setting = {
   pages: Row[][];
-  font: Font;
+  letters: Font;
   size: Pitch;
   /** How far apart the lines of one row's words are. */
-  leading: number;
+  lineStep: number;
 };
 
-type Room = {
-  wide: number;
-  tall: number;
+type Room = Pitch & {
   /** How many times as wide as tall a picture is in dots, to be square to the eye. */
-  stretch: number;
-  gap: number;
+  aspect: number;
   /** How large a picture may be, and has to be to be told what it is. */
-  most: number;
-  least: number;
+  largest: number;
+  smallest: number;
 };
 
 /** How many dots there are between a row's words and the next one's pictures, at least. */
@@ -38,23 +34,27 @@ const APART = 4;
 
 /** The setting with the fewest pages, and of those the largest letters and the largest pictures there is room for. */
 function settingOf({ words, font, fine }: Kit, room: Room): Setting {
-  const { wide, tall, stretch, gap, most, least } = room;
+  const { wide, tall, aspect, between, largest, smallest } = room;
   const all = words.card.map(({ shows, says }) => ({
     pictures: picturesIn(shows),
     says,
   }));
   const longest = Math.max(1, ...all.map(({ pictures }) => pictures.length));
-  const broadest = Math.floor((wide + gap) / longest / stretch - gap);
+  const broadest = Math.floor((wide + between) / longest / aspect - between);
   const setIn = (letters: Font, side: number, perPage: number): Setting => {
-    const leading = letters.tall + 3;
+    const lineStep = letters.tall + 3;
     const rows = all.map(({ pictures, says }): Row => {
       const lines = letters.wrapped(says, wide);
-      return { pictures, lines, tall: side + 3 + lines.length * leading };
+      return { pictures, lines, tall: side + 3 + lines.length * lineStep };
     });
     return {
-      font: letters,
-      leading,
-      size: { wide: Math.max(4, Math.round(side * stretch)), tall: side, gap },
+      letters,
+      lineStep,
+      size: {
+        wide: Math.max(4, Math.round(side * aspect)),
+        tall: side,
+        between,
+      },
       pages: Array.from({ length: Math.ceil(rows.length / perPage) }, (_, n) =>
         rows.slice(n * perPage, (n + 1) * perPage),
       ),
@@ -66,16 +66,16 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
       for (const row of rows) deep += row.tall + APART;
       return deep <= tall;
     });
-  const from = Math.min(most, broadest);
+  const from = Math.min(largest, broadest);
   for (let perPage = Math.max(1, all.length); perPage > 0; perPage -= 1) {
     for (const letters of [font, fine]) {
-      for (let side = from; side >= Math.min(from, least); side -= 1) {
+      for (let side = from; side >= Math.min(from, smallest); side -= 1) {
         const setting = setIn(letters, side, perPage);
         if (isHeld(setting)) return setting;
       }
     }
   }
-  return setIn(fine, Math.min(from, least), 1);
+  return setIn(fine, Math.min(from, smallest), 1);
 }
 
 /** For how many seconds each page of a card with several stands. */
@@ -106,12 +106,12 @@ export function cardOf(kit: Kit): Card {
   const setting = settingOf(kit, {
     wide: wide - edge * 2,
     tall: foot - top,
-    stretch: (wide * 3) / (tall * 4),
-    gap: isFine ? 5 : 2,
-    most: isFine ? 30 : 16,
-    least: isFine ? 17 : 9,
+    aspect: (wide * 3) / (tall * 4),
+    between: isFine ? 5 : 2,
+    largest: isFine ? 30 : 16,
+    smallest: isFine ? 17 : 9,
   });
-  const { pages, size, leading, font: letters } = setting;
+  const { pages, size, lineStep, letters } = setting;
   const isMiddle = rolls.happens('page/middle', 0.4);
 
   const drawRow = (
@@ -120,13 +120,14 @@ export function cardOf(kit: Kit): Card {
     y: number,
     seconds: number,
   ): void => {
-    const long = row.pictures.length * (size.wide + size.gap) - size.gap;
+    const long =
+      row.pictures.length * (size.wide + size.between) - size.between;
     const x = isMiddle ? (wide - long) / 2 : edge;
     drawRebus(canvas, kit, row.pictures, { x, y: y + 1 }, size, seconds);
     for (const [nth, line] of row.lines.entries()) {
       const at = {
         x: isMiddle ? wide / 2 : edge,
-        y: y + size.tall + 4 + nth * leading,
+        y: y + size.tall + 4 + nth * lineStep,
       };
       const align = isMiddle ? 'middle' : 'left';
       letters.write(canvas, line, at, { ink: INK.text, align });

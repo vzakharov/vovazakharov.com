@@ -21,10 +21,10 @@ const keeled = (...parts: ReadonlyArray<(side: number) => Part>): Part[] =>
   parts.flatMap((part) => [part(-1), part(1)]);
 
 /** Drawn pointing right, and turned from there. */
-const craft = ({ among, share, happens, step }: Growth): Part[] => {
+const craft = ({ among, share, happens, strides }: Growth): Part[] => {
   const sweep = -0.86 + share('sweep') * 0.5;
   const span = 0.62 + share('span') * 0.28;
-  const flame = -0.6 - ([0.1, 0.24, 0.16, 0.32][step] ?? 0);
+  const flame = -0.6 - ([0.1, 0.24, 0.16, 0.32][strides] ?? 0);
   const hull = among('hull', [
     [area([0.94, 0, -0.5, -0.24, -0.6, 0, -0.5, 0.24])],
     [area([0.94, 0, 0.1, -0.2, -0.6, -0.2, -0.6, 0.2, 0.1, 0.2])],
@@ -58,9 +58,9 @@ const craft = ({ among, share, happens, step }: Growth): Part[] => {
   ];
 };
 
-const wheel = ({ among, step }: Growth): Part[] => {
+const wheel = ({ among, strides }: Growth): Part[] => {
   const spokes = among('spokes', [3, 4, 5, 6]);
-  const turn = step / 4 / spokes;
+  const turn = strides / 4 / spokes;
   const teeth = among('teeth', [true, false]);
   return [
     ...(teeth
@@ -77,13 +77,13 @@ const wheel = ({ among, step }: Growth): Part[] => {
   ];
 };
 
-const ball = ({ among, step }: Growth): Part[] => [
+const ball = ({ among, strides }: Growth): Part[] => [
   oval(0, 0, 0.84),
   ...within(
     ...among('band', [
       [box(0, 0, 1, 0.16, second)],
-      [oval(-0.9 + step * 0.45, 0, 0.3, 1, second)],
-      about(0, 0, 3, () => 0.62, step / 12).map(([x, y]) =>
+      [oval(-0.9 + strides * 0.45, 0, 0.3, 1, second)],
+      about(0, 0, 3, () => 0.62, strides / 12).map(([x, y]) =>
         oval(x, y, 0.24, 0.24, second),
       ),
       [],
@@ -92,7 +92,7 @@ const ball = ({ among, step }: Growth): Part[] => [
   ),
 ];
 
-const gem = ({ among, step }: Growth): Part[] => {
+const gem = ({ among, strides }: Growth): Part[] => {
   const cut = among('cut', [
     [-0.52, -0.7, 0.52, -0.7, 0.92, -0.18, 0, 0.92, -0.92, -0.18],
     [0, -0.94, 0.68, 0, 0, 0.94, -0.68, 0],
@@ -101,8 +101,8 @@ const gem = ({ among, step }: Growth): Part[] => {
       -0.74, 0.46, -0.74, -0.46,
     ],
   ]);
-  const x = [-0.3, 0.3, 0.2, -0.24][step] ?? 0;
-  const y = [-0.4, -0.36, 0.3, 0.14][step] ?? 0;
+  const x = [-0.3, 0.3, 0.2, -0.24][strides] ?? 0;
+  const y = [-0.4, -0.36, 0.3, 0.14][strides] ?? 0;
   return [
     area(cut),
     ...within(
@@ -116,10 +116,10 @@ const gem = ({ among, step }: Growth): Part[] => {
 };
 
 const star = (growth: Growth): Part[] => {
-  const { among, share, step, happens } = growth;
+  const { among, share, strides, happens } = growth;
   const points = among('points', [4, 5, 5, 6, 8]);
   const waist = 0.36 + share('waist') * 0.14;
-  const swell = step % 2 === 0 ? 0.96 : 0.84;
+  const swell = strides % 2 === 0 ? 0.96 : 0.84;
   const rays = about(
     0,
     0,
@@ -136,8 +136,8 @@ const star = (growth: Growth): Part[] => {
   ];
 };
 
-const key = ({ among, step }: Growth): Part[] => {
-  const tilt = step % 2 === 0 ? 0 : 0.05;
+const key = ({ among, strides }: Growth): Part[] => {
+  const tilt = strides % 2 === 0 ? 0 : 0.05;
   const teeth = among('teeth', [[0.3, 0.62], [0.44, 0.7], [0.34]]);
   return [
     limb([-0.1, tilt], [0.86, tilt], 0.11),
@@ -152,10 +152,10 @@ const key = ({ among, step }: Growth): Part[] => {
   ];
 };
 
-const lamp = ({ among, lit, step }: Growth): Part[] => {
-  const glow = lit ? white : second;
-  const rays = lit
-    ? about(0, -0.12, 8, () => 0.94, step % 2 === 0 ? 0 : 1 / 16).map(
+const lamp = ({ among, isChanged, strides }: Growth): Part[] => {
+  const glow = isChanged ? white : second;
+  const rays = isChanged
+    ? about(0, -0.12, 8, () => 0.94, strides % 2 === 0 ? 0 : 1 / 16).map(
         ([x, y]) => limb([x * 0.86, y * 0.86], [x, y], 0.05, light),
       )
     : [];
@@ -185,17 +185,17 @@ const lamp = ({ among, lit, step }: Growth): Part[] => {
     box(0, 0.4, 0.26, 0.5),
     box(0, 0.86, 0.6, 0.1, shade),
     limb([0, -0.1], [0, -0.24], 0.04, dark),
-    ...(lit
+    ...(isChanged
       ? [oval(0, -0.46, 0.2, 0.32, light), oval(0, -0.4, 0.1, 0.16, white)]
       : []),
     ...within(box(-0.14, 0.4, 0.06, 0.5, light)),
   ];
 };
 
-const bell = ({ among, sway }: Growth): Part[] => {
+const bell = ({ among, swaying }: Growth): Part[] => {
   const flare = among('flare', [0.76, 0.88]);
   return [
-    oval(sway * 0.3, 0.74, 0.17, 0.17, second),
+    oval(swaying * 0.3, 0.74, 0.17, 0.17, second),
     oval(0, -0.82, 0.13, 0.13, shade),
     oval(0, -0.3, 0.46, 0.46),
     area([
@@ -219,8 +219,8 @@ const bell = ({ among, sway }: Growth): Part[] => {
   ];
 };
 
-const heart = ({ sway }: Growth): Part[] => {
-  const beat = sway > 0 ? 1.08 : 1;
+const heart = ({ swaying }: Growth): Part[] => {
+  const beat = swaying > 0 ? 1.08 : 1;
   const lobe = 0.44 * beat;
   return [
     oval(-0.4 * beat, -0.28, lobe, lobe),
@@ -233,8 +233,8 @@ const heart = ({ sway }: Growth): Part[] => {
   ];
 };
 
-const egg = ({ among, share, step }: Growth): Part[] => {
-  const x = step === 1 ? 0.06 : step === 3 ? -0.06 : 0;
+const egg = ({ among, share, strides }: Growth): Part[] => {
+  const x = strides === 1 ? 0.06 : strides === 3 ? -0.06 : 0;
   return [
     oval(x, 0.2, 0.64, 0.66),
     oval(x, -0.16, 0.5, 0.72),
@@ -254,7 +254,7 @@ const egg = ({ among, share, step }: Growth): Part[] => {
   ];
 };
 
-const crown = ({ among, step }: Growth): Part[] => {
+const crown = ({ among, strides }: Growth): Part[] => {
   const spikes = among('spikes', [3, 4, 5]);
   const teeth = Array.from({ length: spikes * 2 - 1 }, (_, n): Point => {
     const x = 0.88 - (1.76 * n) / (spikes * 2 - 2);
@@ -267,14 +267,14 @@ const crown = ({ among, step }: Growth): Part[] => {
       .map(([x, y]) => oval(x, y, 0.11, 0.11, light)),
     ...within(box(0, 0.6, 1, 0.13, second)),
     ...[-0.4, 0, 0.4].map((x, n) =>
-      bead(x, 0.26, 1.4, 1.4, step === n ? white : deep),
+      bead(x, 0.26, 1.4, 1.4, strides === n ? white : deep),
     ),
   ];
 };
 
 /** A sign of no known tongue. */
-const emblem = ({ among, step }: Growth): Part[] => {
-  const pulse = step % 2 === 0 ? second : light;
+const emblem = ({ among, strides }: Growth): Part[] => {
+  const pulse = strides % 2 === 0 ? second : light;
   return [
     ...among<readonly Part[]>('sign', [
       [
@@ -328,8 +328,8 @@ const emblem = ({ among, step }: Growth): Part[] => {
 
 const tooth = (x: number, y: number): Part => oval(x, y, 0.25, 0.22);
 
-const bone = ({ step }: Growth): Part[] => {
-  const turn = [0, 0.03, 0, -0.03][step] ?? 0;
+const bone = ({ strides }: Growth): Part[] => {
+  const turn = [0, 0.03, 0, -0.03][strides] ?? 0;
   return [
     limb([-0.5, 0.42 + turn], [0.5, -0.42 - turn], 0.14),
     tooth(-0.7, 0.34),

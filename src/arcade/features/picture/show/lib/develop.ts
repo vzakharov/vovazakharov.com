@@ -18,7 +18,7 @@ import {
   segments,
   type Tint,
 } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 
 const BLACK: Rgb = [0, 0, 0];
 
@@ -70,7 +70,7 @@ const PAPERS: readonly Rgb[] = [
   [200, 184, 150],
 ];
 
-export const phosphorOf = (rolls: Rolls): Tint => {
+const phosphorOf = (rolls: Rolls): Tint => {
   const phosphor = rolls.among('phosphor', PHOSPHORS);
   const isWhite = phosphor.lit[0] === 214;
   return {
@@ -156,7 +156,7 @@ export function glowOf(kit: Kit): Rgb {
     vector: beamColour(rolls) ?? [150, 200, 255],
     office: ofFour(rolls)[1] ?? BLACK,
   };
-  const ground = cast.find(({ kind }) => kind.role === 'ground');
+  const ground = cast.find(({ nature }) => nature.role === 'ground');
   const row = palette.rowOf(ground?.id ?? 0);
   return own[chip] ?? palette.colours[row * 8 + 1] ?? BLACK;
 }

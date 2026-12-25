@@ -185,6 +185,7 @@ export function cabinet(
       ]),
     ]),
     made(strip(-half, half, rimOf(crown, 6), [0, crown[1]]), 'wood', body),
+    made(strip(-half, half, [0, crown[1]], [0, foot[1]]), 'wood', body),
     made(plate([-door / 2, doorAt], [door, door], SEEN_FROM), 'metal', steel),
     ...[-door / 3, door / 6].map((x) =>
       made(

@@ -59,6 +59,8 @@ export const PLACES = [
   'lattice',
   /** On every free cell. */
   'everywhere',
+  /** In the lowest rows, none of them full. */
+  'heap',
 ] as const;
 export type Place = (typeof PLACES)[number];
 
