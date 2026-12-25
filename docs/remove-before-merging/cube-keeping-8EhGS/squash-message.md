@@ -1,37 +1,36 @@
 Proposed squash body:
 
 ```
-The cube kept one map per browser, whoever had walked it: the next
-player to sign in there saw the last one's, and the same player
-elsewhere saw none. The map and two switches are now filed under the
-player's public ID, or under nobody's while signed out, in a database
-that takes the old map in once. A walk taken signed out joins the next
-account to sign in.
+A player who closed the cube vanished from it, one who deleted their
+data left rooms and finds nobody could ever have again, and the map
+stayed in one browser, shown to whoever signed in there next.
 
-A signed-in player's copy is also kept in their own Drive folder, beside
-the key, written half a minute after a change and as the page is hidden,
-each write merging what another device wrote first. Signing out clears
-the browser once Drive has the copy. Deleting removes both files, ends
-the cube's access at Google and clears the browser. A browser still
-signed in as a deleted player leaves a Drive holding another key alone,
-and a click beside the account window no longer drops a deletion or a
-sign-in under way.
+Whoever leaves signed in now stands where they left until they walk
+again, unless dead or out on the island. A signed-in player's body wears
+a badge with their name, and every player's has hands. dahnencode names
+rooms by letters, B for a floor's first, and players by a first name and
+a surname, Foc Muqwib, made from the public ID and stored nowhere.
 
-Writing to Drive days after a sign-in takes a refresh token, so Google's
-window now answers with a code, and the Worker's POST /google trades it
-with GOOGLE_CLIENT_SECRET, which both deploys now require. The Worker
-stores and logs no token, and the refresh token stays in the player's
-browser: a server holding it would hold the link from a Google account
-to a public ID that the design avoids. The code comes back in the
-address's query, so /cube/signed-in carries no visit statistics.
+The public ledger says who paid for each change, how much and when, so
+that it can be undone. Deleting your data does undo it: a new kind of
+entry puts rooms back on sale and finds back in place, and mannequins
+the player lit walk home. Deletion names the player by the page's
+session, so picking another Google account deletes nothing.
 
-There are three preview slots now, each with a Worker and a world of its
-own. Google gives an app one folder and one grant, so a page built for
-any Worker but the live one names its Drive files after its own world,
-deletes no others and leaves the grant alone. The live deploy fails if
-CUBE_BACKEND_URL is not the address the code calls live, since players
-would lose their keys.
+The map and two switches are filed in the browser under the public ID,
+or under nobody's while signed out, and what was walked signed out joins
+the next account to sign in. A signed-in player's copy is merged into
+their own Drive folder, beside the key; signing out clears the browser
+once Drive has it. That takes a refresh token, so Google now answers
+with a code, which the Worker trades using GOOGLE_CLIENT_SECRET, needed
+by both deploys. The Worker stores and logs no token: one it held would
+link a Google account to a public ID. There are three preview slots,
+each with a Worker, a world and Drive files of its own, and the live
+deploy fails if CUBE_BACKEND_URL is not the address the code calls live,
+since players would lose their keys. The privacy policy covers it all.
 
+Closes #323
+Closes #324
 Closes #325
 
 Co-authored-by: Claude <noreply@anthropic.com>
