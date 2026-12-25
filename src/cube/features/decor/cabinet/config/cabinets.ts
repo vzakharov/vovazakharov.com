@@ -37,6 +37,7 @@ export const CABINETS = {
   'arcade-cabinet': {
     cornered: true,
     rowed: true,
+    islanded: true,
     build: (tools, vary) => {
       const make = vary(9);
       const colours = coloursOf(vary);
@@ -69,6 +70,7 @@ export const CABINETS = {
   'cocktail-cabinet': {
     gap: [0.35, 1],
     turn: 0.5,
+    islanded: true,
     build: ({ block, panel }, vary) => {
       const { body, art, edge } = coloursOf(vary);
       const [wide, deep, tall] = [0.62, 0.7, 0.74];

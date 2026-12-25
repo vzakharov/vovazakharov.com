@@ -234,4 +234,6 @@ export type Recipe = {
   cornered?: boolean;
   /** Whether each after the first goes beside the last, in one row along the wall. */
   rowed?: boolean;
+  /** Where no wall has a place for it, it stands in the middle of the floor, back to back with others. */
+  islanded?: boolean;
 };
