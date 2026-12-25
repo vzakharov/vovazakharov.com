@@ -11,7 +11,7 @@ import type { Offer } from './recording';
 export type Keeper = {
   /** The scores kept in a sentence's game, the best first. */
   kept: (game: WithText) => readonly Row[];
-  /** Whether whoever is here can have scores kept under a name of theirs; a best of their own is shown as theirs until they can. */
+  /** Whether scores can be kept under the name of whoever is here; until they can, a table shows them a best of their own. */
   isNamed: () => boolean;
   /** Hears of the play somebody is at, every frame until their turn is over. */
   hear: (play: Play) => void;

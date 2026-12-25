@@ -157,7 +157,7 @@ items:
     updated: [2026-12-25T19:00:23.000Z, agent:cube]
     box: [16016, 9840, 380, green]
     icon: 🏁
-    text: 'Racing isn’t a kind of game here either. Boards got bigger than the screen, players got a grip, and rivals got the same goal as you. About one machine in thirty turned out to be a race'
+    text: 'Races came by themselves, out of three smaller things: boards bigger than the screen, players with a grip, and rivals with the same goal as you. About one machine in thirty turned out to be a race'
     fresh: true
   - id: arcade-nested
     type: sticky

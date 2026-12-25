@@ -21,10 +21,9 @@ sites/*/public/papers/**              linguist-generated=true
 # off the review board as GitHub collapses it.
 *.generated.*                         linguist-generated=true
 
-# Tests, and the kits they share. Nothing generates them: this is GitHub's one
-# way to have a file collapsed in a pull request, and a diff is read for what
-# the code does before how it is held to it. Each is a click away, and off the
-# review board.
+# Tests, and the kits they share, written by hand: the mark is GitHub's one way
+# to collapse a file in a pull request, where a diff is read for what the code
+# does before how it is held to it. The review board leaves them off by it.
 *.test.*                              linguist-generated=true
 *.test-kit.*                          linguist-generated=true
 

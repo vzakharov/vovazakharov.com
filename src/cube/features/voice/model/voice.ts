@@ -17,7 +17,6 @@ export const SPEAKERS = ['visitor', 'building', 'somewhere'] as const;
 
 export type Speaker = (typeof SPEAKERS)[number];
 
-/** Somebody's in the cube. */
 export type Voice = Heard & {
   /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
   piped: boolean;
