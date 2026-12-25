@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { bandpass, filterOf, resonator, type Tuned } from './filters';
+import { bandpass, filterOf, resonator } from './filters';
 import { noise } from './noise';
 import { powerIn } from './spectrum';
 
 const RATE = 16_000;
 
-const through = (filter: Tuned, seed: number): Float32Array => {
+/** A second of the noise of `seed`, each sample through `run`. */
+const through = (
+  run: (sample: number) => number,
+  seed: number,
+): Float32Array => {
   const random = noise(seed);
-  return Float32Array.from({ length: RATE }, () => filter.run(random()));
+  return Float32Array.from({ length: RATE }, () => run(random()));
 };
 
 describe('noise', () => {
@@ -33,7 +37,7 @@ describe('resonator', () => {
   it('rings where it is tuned', () => {
     const filter = resonator(RATE);
     filter.tune(1500, 80);
-    const rung = through(filter, 3);
+    const rung = through(filter.run, 3);
     const near = powerIn(rung, RATE, 1400, 1600);
     assert.ok(near > 10 * powerIn(rung, RATE, 3400, 3600));
     assert.ok(near > 10 * powerIn(rung, RATE, 400, 600));
@@ -51,7 +55,7 @@ describe('bandpass', () => {
   it('keeps its band and loses the rest', () => {
     const filter = bandpass(RATE);
     filter.tune(5000, 1000);
-    const hissed = through(filter, 5);
+    const hissed = through(filter.run, 5);
     assert.ok(
       powerIn(hissed, RATE, 4800, 5200) > 20 * powerIn(hissed, RATE, 800, 1200),
     );
@@ -60,8 +64,7 @@ describe('bandpass', () => {
 
 const heard = (pass: 'low' | 'band' | 'high', hz: number, q: number) => {
   const filter = filterOf(pass, RATE);
-  const random = noise(5);
-  return Float32Array.from({ length: RATE }, () => filter(random(), hz, q));
+  return through((sample) => filter(sample, hz, q), 5);
 };
 const lows = (samples: Float32Array) => powerIn(samples, RATE, 200, 600);
 const highs = (samples: Float32Array) => powerIn(samples, RATE, 6000, 6400);
@@ -78,9 +81,8 @@ describe('filterOf', () => {
 
   it('follows where it is tuned from one sample to the next', () => {
     const filter = filterOf('low', RATE);
-    const random = noise(5);
     const heardAt = (hz: number, q: number) =>
-      Float32Array.from({ length: RATE }, () => filter(random(), hz, q));
+      through((sample) => filter(sample, hz, q), 5);
     const dull = heardAt(500, 0.7);
     assert.ok(highs(heardAt(6500, 0.7)) > 50 * highs(dull));
     const flat = powerIn(heardAt(400, 0.7), RATE, 350, 450);

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
 import { fidgeting } from './fidgeting.test-kit';
-import { bareOf, type Outcome, outcomeOf,type Replay } from './outcome';
+import { bareOf, type Outcome, outcomeOf, type Replay } from './outcome';
 import { playthroughOf } from './playthrough';
 import { pressing } from './presses';
 import { completeScript, readScript, spellScript } from './script';
