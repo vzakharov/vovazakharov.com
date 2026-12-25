@@ -10,7 +10,6 @@
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
- *   pnpm rehearse:score --gl            # where every frame comes out black
  *
  * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
  */

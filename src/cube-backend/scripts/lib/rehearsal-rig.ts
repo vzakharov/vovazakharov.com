@@ -25,7 +25,7 @@ import {
   launch,
   openTab,
   type Tab,
-  webGpuFlagsAsked,
+  WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
@@ -163,7 +163,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch(webGpuFlagsAsked());
+    const chromium = await launch(WEBGPU_FLAGS);
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];

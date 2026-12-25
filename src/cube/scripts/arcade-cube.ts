@@ -8,7 +8,6 @@
  *   pnpm arcade:cube                      # every frame, to tmp/cube/arcade/
  *   pnpm arcade:cube --only seat,stand    # those
  *   pnpm arcade:cube --floor 34 --nth 2   # the third of another floor's
- *   pnpm arcade:cube --gl                 # where every frame comes out black
  *   pnpm arcade:cube --out <dir>          # frames there instead
  */
 
@@ -22,7 +21,6 @@ import { PHONE, VIEWPORT, withCubePage } from './lib/cube-page';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { webGpuFlagsAsked } from '@/scene/scripts/lib/cdp';
 import { inTurn, timesInTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = path.resolve(
@@ -55,28 +53,24 @@ const asked = flag('only')?.split(',');
 const isAsked = (what: string): boolean => asked?.includes(what) ?? true;
 const file = (what: string): string => path.join(FRAMES, `cube-${what}.jpg`);
 
-await withCubePage(
-  async ({ shoot, asPhone }) => {
-    /** Shoots a view new to the eye, whose machines take a few frames to find their games and light their names. */
-    const settled = async (...shot: Parameters<typeof shoot>) =>
-      timesInTurn(4, async () => shoot(...shot));
-    await inTurn(
-      Object.entries(SHOTS).filter(([what]) => isAsked(what)),
-      async ([what, pose]) => settled(file(what), pose),
+await withCubePage(async ({ shoot, asPhone }) => {
+  /** Shoots a view new to the eye, whose machines take a few frames to find their games and light their names. */
+  const settled = async (...shot: Parameters<typeof shoot>) =>
+    timesInTurn(4, async () => shoot(...shot));
+  await inTurn(
+    Object.entries(SHOTS).filter(([what]) => isAsked(what)),
+    async ([what, pose]) => settled(file(what), pose),
+  );
+  if (isAsked('fading')) {
+    await inTurn(FADING, async (seconds) =>
+      (seconds === 0 ? settled : shoot)(
+        file(`fading-${String(seconds)}s`),
+        SHOTS.seat,
+        { absorbed: absorbedAfter(seconds) },
+      ),
     );
-    if (isAsked('fading')) {
-      await inTurn(FADING, async (seconds) =>
-        (seconds === 0 ? settled : shoot)(
-          file(`fading-${String(seconds)}s`),
-          SHOTS.seat,
-          { absorbed: absorbedAfter(seconds) },
-        ),
-      );
-    }
-    if (!isAsked('phone')) return;
-    await asPhone();
-    await settled(file('phone'), seatAt(one, upright, onPhone));
-  },
-  VIEW,
-  webGpuFlagsAsked(),
-);
+  }
+  if (!isAsked('phone')) return;
+  await asPhone();
+  await settled(file('phone'), seatAt(one, upright, onPhone));
+}, VIEW);

@@ -140,15 +140,13 @@ const tiled = (images: readonly string[], columns: number): string => `
  * Runs `script` against `/cube?play` on the dev server, in a Chromium that
  * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
  * how fast. Prints the adapter, and fails on any error the page reported. A
- * `viewport` smaller than the usual one draws the faster for it; `flags` are
- * Chromium's.
+ * `viewport` smaller than the usual one draws the faster for it.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
   viewport = VIEWPORT,
-  flags = WEBGPU_FLAGS,
 ): Promise<void> {
-  const browser = await launch(flags);
+  const browser = await launch(WEBGPU_FLAGS);
   // A page that reported an error may never draw the frame the script waits
   // for, so the first one ends the run rather than the wait's timeout.
   const failed = Promise.withResolvers<never>();

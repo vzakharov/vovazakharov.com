@@ -26,7 +26,6 @@ import {
   WEBGPU_PROBE,
 } from './webgpu-verdict';
 
-import { given } from '@/kernel/scripts/lib/argv';
 import {
   chromiumCandidates,
   findChromium,
@@ -154,25 +153,6 @@ export const WEBGPU_FLAGS: readonly string[] = [
   '--use-webgpu-adapter=swiftshader',
 ];
 
-<<<<<<< HEAD
-/**
- * `WEBGPU_FLAGS` with ANGLE left on SwiftShader's GL, for a container whose
- * Chromium presents nothing on ANGLE's Vulkan: there every screenshot of a
- * WebGPU canvas is black, with no error. `launch` takes these on trust, unprobed.
- */
-const WEBGPU_GL_FLAGS: readonly string[] = WEBGPU_FLAGS.filter(
-  (flag) => !flag.startsWith('--use-angle='),
-);
-
-/** `WEBGPU_FLAGS`, or, for a script given `--gl`, those that draw where they shoot black. */
-export const webGpuFlagsAsked = (): readonly string[] =>
-  given('gl') ? WEBGPU_GL_FLAGS : WEBGPU_FLAGS;
-
-/** The ANGLE backend `launch` picks when its `flags` name none. */
-const SOFTWARE_ANGLE = '--use-angle=swiftshader';
-
-=======
->>>>>>> origin/main
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
@@ -189,7 +169,7 @@ export async function launch(flags: readonly string[] = []): Promise<Browser> {
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
-  const named = process.env['PUPPETEER_EXECUTABLE_PATH'];
+  const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
@@ -206,11 +186,6 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const page = await serveBlank();
   const tried: Tried[] = [];
   try {
-<<<<<<< HEAD
-    const found = await firstSurviving(candidates, flags, page.origin, tried);
-    if (found === undefined) throw new Error(noneSurvived(tried, named));
-    const notice = passedOver(named, tried, found);
-=======
     const found = await firstSurviving(
       attemptsOf(candidates),
       flags,
@@ -219,7 +194,6 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
     );
     if (found === undefined) throw new Error(noneSurvived(tried, given));
     const notice = passedOver(given, tried, found);
->>>>>>> origin/main
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
     const { binary, angle, version, browser } = found;
     rememberVerdict(key, { winner: { binary, angle }, version, notice });
