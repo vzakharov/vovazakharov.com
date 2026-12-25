@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { CRITIC_SEED } from '@/arcade/entities/game';
 
 import { expertsHands } from './attract';
@@ -27,8 +29,8 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
     voice: heard && sound.play(heard.context, heard.out),
     seed,
     says: {
+      ...words,
       won: (round) => (isUnbeaten && round === 1 ? FEAT : words.won),
-      lost: words.lost,
     },
   });
   const isWon = (): boolean => {
@@ -40,13 +42,12 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
       session.run(Math.min(seconds, LONGEST_FRAME), hands ?? input);
       session.paint(glass);
     },
-    standing: session.standing,
+    ...pick(session, 'standing', 'dispose'),
     isFeat: () => isUnbeaten && isWon(),
     isOver:
       hands === null
         ? session.isOver
         : () => session.standing().status !== 'playing',
-    dispose: session.dispose,
   };
 }
 

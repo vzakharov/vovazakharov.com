@@ -12,7 +12,7 @@ import { boardIn, type Kit } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
 import { type Painter, tailOf } from './actors';
 import { darken, eachPlace, pictureOfActor, tileAt } from './flat';
-import { writtenOver } from './cues';
+import { writeOver } from './cues';
 import { sparksOf } from './sparks';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
@@ -169,9 +169,6 @@ export function segmentsOf(kit: Kit): Painter {
     }
     darken(canvas, kit, shown, { origin: board, cell, field: board });
     if (goes.across || goes.along) wipe(canvas, kit);
-    for (const { x, y, text } of writtenOver(kit, shown)) {
-      const set = { ink: INK.text, align: 'middle' } as const;
-      kit.font.write(canvas, text, placeOf({ x, y }), set);
-    }
+    writeOver(canvas, kit, shown, placeOf);
   };
 }

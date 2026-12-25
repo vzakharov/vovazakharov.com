@@ -26,7 +26,7 @@ export const STRANGERS_TOLD: readonly string[] = [
   'SPARK star shot brief',
   'PEBBLE ball shot',
   'BOMB ball laid',
-  'BAIT fruit laid food',
+  'MORSEL fruit laid food',
   'COIN gem loot food',
   'KEY key loot',
   'APPLE fruit food loot',

@@ -144,7 +144,7 @@ const gazeBy = ({ layout }: Kit, slant: Slant): Gaze => ({
   field: layout.field,
   walls: 1,
   holds: 'squat',
-  swell: 1.45,
+  swell: 1.6,
   isOnce: false,
   isBent: false,
   leaves: null,

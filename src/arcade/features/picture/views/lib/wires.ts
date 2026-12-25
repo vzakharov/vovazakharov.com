@@ -15,7 +15,7 @@ import {
 } from './actors';
 import { contoursOf, type Side } from './contours';
 import { eachPlace } from './flat';
-import { gleamOf, writtenOver } from './cues';
+import { gleamOf, writeOver } from './cues';
 import { sparksOf } from './sparks';
 import { darkOf } from './surface';
 
@@ -253,7 +253,7 @@ export function wiresOf(
     const { went, x, y, member } = actor;
     // What is wanted lights up now and then; what the beam goes over twice is the player.
     const isGleaming = gleamOf(member, actor, seconds) !== null;
-    const power = member.id === YOU || isGleaming ? 1.5 : 1;
+    const power = isGleaming ? 1.5 : member.id === YOU ? 1.15 : 1;
     const own = { ...actor, power, isGhost: false };
     const pace = Math.abs(went.x) + Math.abs(went.y);
     // What is slow is still where it was, and would only light itself up.
@@ -342,11 +342,7 @@ export function wiresOf(
       const seen = sight(x, y, 0.4);
       if (seen !== null) beam.point(seen, ink, Math.min(1.5, size * 8));
     }
-    for (const pop of writtenOver(kit, shown)) {
-      const seen = sight(pop.x, pop.y, 1);
-      if (seen === null) continue;
-      kit.font.write(canvas, pop.text, seen, { ink: pop.ink, align: 'middle' });
-    }
+    writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
     before?.(canvas, shown);
   };
 }

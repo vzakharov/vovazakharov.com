@@ -1,7 +1,7 @@
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
 import { CRITIC_SEED, judge, SHORTEST, tune, type Verdict } from '../../critic';
-import { compile, type Genome, spell } from '../../grammar';
+import { compile, spell } from '../../grammar';
 import { bred } from '../../kin';
 
 /** Which game a machine holds: a decimal number, and how far from any known game it is asked to be, from 0 to 1. */
@@ -36,20 +36,22 @@ function thrown(
   if (made === null) return null;
   const { genome, number } = made;
   const own = rollsOf(number);
-  const said = (one: Genome, heat: number): string =>
-    spell(one, { number, heat });
   if (isCaredFor) {
     const tuned = tune(genome, own, CRITIC_SEED);
-    return tuned === null || tuned.verdict.fault !== null
-      ? null
-      : { text: said(genome, tuned.heat), verdict: tuned.verdict };
+    if (tuned === null) return null;
+    const { heat, verdict } = tuned;
+    return verdict.fault === null
+      ? { text: spell(genome, { number, heat }), verdict }
+      : null;
   }
   const harsh = 1 + strangeness * (HARSHEST - 1) * rolls.share('harsh');
   const heat = Math.round(harsh * 100) / 100;
   const design = compile(genome, own, heat);
   if (design === null) return null;
   const verdict = judge(design, CRITIC_SEED);
-  return isWorthACoin(verdict) ? { text: said(genome, heat), verdict } : null;
+  return isWorthACoin(verdict)
+    ? { text: spell(genome, { number, heat }), verdict }
+    : null;
 }
 
 /**
@@ -59,7 +61,7 @@ function thrown(
  */
 export function findFor(
   { number, strangeness }: Slot,
-  turnedDown: () => void = () => undefined,
+  turnedDown?: () => void,
 ): Found {
   const rolls = rollsOf(number).under('slot');
   const isCaredFor = rolls.happens('care', caredFor(strangeness));
@@ -67,6 +69,6 @@ export function findFor(
     const dice = rolls.under(`throw/${String(nth)}`);
     const found = thrown(strangeness, isCaredFor, dice);
     if (found !== null) return found;
-    turnedDown();
+    turnedDown?.();
   }
 }

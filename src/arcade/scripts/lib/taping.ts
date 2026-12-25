@@ -30,6 +30,7 @@ const UNSEEN: Picture = {
   marquee: () => {
     // Nor from the street.
   },
+  cardPages: 1,
 };
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
@@ -107,13 +108,10 @@ export function callsTaped(
   machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
-  const { tape, calls } = onTape(machine, rate);
+  const { tape, called } = onTape(machine, rate);
   for (let [nth, from] = [0, 0.2]; from < seconds; nth += 1) {
-    const making = calls.figure(nth);
-    let step = making.next();
-    while (step.done !== true) step = making.next();
     let gone = 0;
-    for (const { samples, startsAt: at, endsAt: until } of step.value) {
+    for (const { samples, startsAt: at, endsAt: until } of called(nth)) {
       const end = Math.min(until, at + samples.length / rate);
       tape.over(samples, from + at).cut(from + end);
       gone = Math.max(gone, end);

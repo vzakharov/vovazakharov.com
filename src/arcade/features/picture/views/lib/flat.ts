@@ -21,7 +21,7 @@ import {
   type Shown,
   tailOf,
 } from './actors';
-import { gleamOf, layGleam, writtenOver } from './cues';
+import { gleamOf, layGleam, writeOver } from './cues';
 import { sparksOf } from './sparks';
 
 /** A board laid flat on a canvas: where its first cell is, how large each is, and what may be drawn on. */
@@ -269,11 +269,5 @@ export function layBodies(
     const tall = Math.max(1, Math.round(spark.size * cell.tall));
     fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
   }
-  for (const pop of writtenOver(kit, shown)) {
-    kit.font.write(canvas, pop.text, place(pop), {
-      ink: pop.ink,
-      align: 'middle',
-      shadow: INK.box,
-    });
-  }
+  writeOver(canvas, kit, shown, place);
 }

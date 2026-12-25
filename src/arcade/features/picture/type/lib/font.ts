@@ -53,7 +53,8 @@ export function fontOf(face: Face): Font {
       const lean = leans && y < tall / 2 ? 1 : 0;
       fill(glyph, { x: x + lean, y, wide: stem, tall: bar }, 1);
     };
-    for (const stroke of strokesOf(letter, face)) {
+    const isEven = (wide - stem) % 2 === 1;
+    for (const stroke of strokesOf(letter, face, isEven)) {
       for (const [n, to] of stroke.entries()) {
         const from = stroke[n - 1] ?? to;
         const [fx, fy] = [across(from[0]), down(from[1])];

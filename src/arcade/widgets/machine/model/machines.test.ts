@@ -8,17 +8,22 @@ import type { Answer, Ask } from './asks';
 import type { Machine } from './machine';
 import { createMachines } from './machines';
 
+const nothing = (): void => {
+  // Nothing comes of it.
+};
+
 /** A critic that answers on the spot. */
 function promptCritic(): Worker {
   const target = new EventTarget();
   const postMessage = (ask: Ask): void => {
     assert.ok(ask.ask === 'find');
-    const data: Answer = { key: ask.key, found: findFor(ask.slot) };
+    const { key, slot } = ask;
+    const data: Answer = { key, found: findFor(slot) };
     target.dispatchEvent(Object.assign(new Event('message'), { data }));
   };
   return Object.assign(target, {
     postMessage,
-    terminate: () => undefined,
+    terminate: nothing,
     onmessage: null,
     onmessageerror: null,
     onerror: null,
@@ -59,8 +64,7 @@ describe('createMachines', () => {
 
   it('holds what a sentence says, or says why it cannot', () => {
     const machines = createMachines({
-      summon: () =>
-        Object.assign(promptCritic(), { postMessage: () => undefined }),
+      summon: () => Object.assign(promptCritic(), { postMessage: nothing }),
     });
     const text = 'hunt by shoot against marchers as rail in open #7';
     const machine = machines.saying(text);

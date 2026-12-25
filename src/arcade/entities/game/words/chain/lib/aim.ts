@@ -1,8 +1,7 @@
 import { type Aim, type KindId, YOU } from '../../../design';
+import { isOfButton, type Teller, type Told, verbOf } from '../../lines';
 import { type Act, actsOf, effectOf, secondsOf } from '../../reading';
-import { TOUCHES, TOUCHES_ANYTHING } from '../config/verbs';
-import { WINS, WINS_BY } from '../config/wins';
-import { isOfButton, type Teller, type Told, verbOf } from './teller';
+import { TOUCHES, TOUCHES_ANYTHING, WINS, WINS_BY } from '../config/wins';
 
 const isPlace = ({ design: { kinds } }: Teller, kind: KindId): boolean =>
   kinds[kind]?.role === 'place';
@@ -83,7 +82,6 @@ function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
   return want(figures, patterns, { K: whom, W: who }, said);
 }
 
-/** What the round is won by. */
 export function aimTold(teller: Teller): Told {
   const { design, cast, speaker, want } = teller;
   const { aim } = design;
