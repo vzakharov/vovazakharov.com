@@ -249,7 +249,7 @@ and each one rolls its colours.
 - **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
   then says what is still missing, or how to draw. By the place for a drawing,
   the press opens the sheet with the pin's button.
-- **{F} brings the sheet out wherever the player stands**, and on a phone a
+- **{J} brings the sheet out wherever the player stands**, and on a phone a
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
 

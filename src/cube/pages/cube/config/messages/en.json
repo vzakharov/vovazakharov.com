@@ -25,7 +25,7 @@
     "burn": "Press {away} to throw it away",
     "light": "Press {Space} to set on fire",
     "pin": "Press {E} to pin your drawing here",
-    "draw": "Press {I} to open the inventory and draw",
+    "draw": "Press {J} to draw, here or anywhere",
     "needs-pen": "Now for something to draw with. Pens lie about on desks and boxes.",
     "needs-sheet": "Now for something to draw on. Paper blows about in the rooms.",
     "short": "Not enough {cubles}",
@@ -90,7 +90,7 @@
       "take": "Tap to take it",
       "light": "Tap the flame to set on fire",
       "pin": "Tap to pin your drawing here",
-      "draw": "Open the inventory to draw",
+      "draw": "Tap the pencil to draw, here or anywhere",
       "strike": "Tap the flame to light a match {away}",
       "burn": "{away}",
       "owed": {
@@ -119,7 +119,8 @@
     },
     "hands": {
       "fire": "Light a match",
-      "view": "Look at the box"
+      "view": "Look at the box",
+      "jot": "Draw on your sheet of paper"
     },
     "menu": "Menu"
   },

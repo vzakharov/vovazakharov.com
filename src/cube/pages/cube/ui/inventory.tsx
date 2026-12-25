@@ -25,6 +25,7 @@ import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import { Sins, type WithSins } from './sins';
+import { SHEET_KEY } from './use-sheet';
 import type { Carried } from './walk-contract';
 
 /** Hears what is to become of a matchbox. */
@@ -137,9 +138,12 @@ export function Inventory({
               {held.sheet !== null && (
                 <Group justify="space-between">
                   <Text>{sheet.title}</Text>
-                  <Button size="xs" variant="default" onClick={onJot}>
-                    {sheet.takeOut}
-                  </Button>
+                  <Group gap="sm">
+                    <kbd className={classes['keptKey']}>{SHEET_KEY}</kbd>
+                    <Button size="xs" variant="default" onClick={onJot}>
+                      {sheet.takeOut}
+                    </Button>
+                  </Group>
                 </Group>
               )}
               {held.pens.length > 0 && (
