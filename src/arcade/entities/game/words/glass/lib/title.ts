@@ -37,7 +37,7 @@ function thoughtOf({ aim, control }: Design, slots: Slots, rolls: Rolls) {
     isDescribed && rolls.happens('manner', 0.5)
       ? rolls.among('how', MANNERS[control])
       : rolls.among('temper', TEMPERS);
-  const isMore = !isDescribed && rolls.happens('more', 0.6);
+  const isMore = !isDescribed && rolls.happens('more', 0.7);
   const title = fill(
     isMore ? pattern.replace(NAMED, '{A} $&') : pattern,
     { ...slots, A },
