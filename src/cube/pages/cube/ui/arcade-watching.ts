@@ -1,0 +1,139 @@
+import type { CanDispose } from '@/kernel/shared/typings';
+
+import type { Glass } from '@/arcade/shared/glass';
+import { type Fed, fedTo, type Machine } from '@/arcade/widgets/machine';
+
+import type { Coin, Pressed, Seated } from '@/cube/shared/backend-protocol';
+
+import type { StandingMachine } from '../lib/standing-machines';
+import type { Seats } from './world';
+
+/** What other players do at the machines in sight, and their plays run here. */
+export type Watching = CanDispose & {
+  /** Whether somebody else sits at machine `id`. */
+  isTaken: (id: string) => boolean;
+  /** Runs on what is played at `machines`; a frame calls this. */
+  frame: (machines: readonly StandingMachine[]) => void;
+  /** Paints the glass of machine `id` as the play there has it; false where there is none to see. */
+  paint: (id: string, glass: Glass) => boolean;
+  /** The play at machine `id`, to be heard; null for none. */
+  playAt: (id: string) => Fed | null;
+};
+
+/** How many milliseconds of a frame go on winding plays that were come upon late, all of them together. */
+const WINDING = 4;
+
+type Theirs = {
+  /** What the play is thrown from; null while they only sit there. */
+  coin: Coin | null;
+  /** What was pressed before there was a game here to press it in. */
+  early: Pressed;
+  fed: Fed | null;
+  /** When it last ran on, on this page's own clock. */
+  ranAt: number;
+  /** Whether it has been seen to its end, and the machine shows itself again. */
+  isDone: boolean;
+};
+
+const sat = (coin: Coin | null): Theirs => ({
+  coin,
+  early: { presses: [], until: 0 },
+  fed: null,
+  ranAt: performance.now(),
+  isDone: false,
+});
+
+export function watchingOf(
+  { onSeated, epoch }: Seats,
+  machineAt: (standing: StandingMachine) => Pick<Machine, 'held'>,
+): Watching {
+  const taken = new Map<string, Theirs>();
+  let era = epoch();
+
+  const letGo = (id: string): void => {
+    taken.get(id)?.fed?.dispose();
+    taken.delete(id);
+  };
+  const letAllGo = (): void => {
+    for (const id of taken.keys()) letGo(id);
+  };
+  /** Forgets what was told over a connection that is lost. */
+  const keepUp = (): void => {
+    if (era === epoch()) return;
+    era = epoch();
+    letAllGo();
+  };
+  const press = ({ fed, early }: Theirs, { presses, until }: Pressed): void => {
+    if (fed !== null) {
+      fed.feed(presses, until);
+      return;
+    }
+    early.presses.push(...presses);
+    early.until = Math.max(early.until, until);
+  };
+  const stop = onSeated((seated: Seated) => {
+    keepUp();
+    const { seat, machine: id } = seated;
+    if (seat === 'refused') return;
+    if (seat === 'press') {
+      const theirs = taken.get(id);
+      if (theirs !== undefined) press(theirs, seated);
+      return;
+    }
+    letGo(id);
+    if (seat !== 'free') taken.set(id, sat(seat === 'coin' ? seated : null));
+  });
+
+  /** The play of `theirs`, begun once the machine's game is found: null where that is another game than theirs. */
+  const fedAt = (theirs: Theirs, standing: StandingMachine): Fed | null => {
+    const { coin, early } = theirs;
+    if (coin === null || theirs.fed !== null) return theirs.fed;
+    const held = machineAt(standing).held();
+    if (held?.text !== coin.text) return null;
+    theirs.fed = fedTo(held, coin.seed);
+    theirs.fed.feed(early.presses, early.until);
+    return theirs.fed;
+  };
+  const playAt = (id: string): Fed | null => {
+    const theirs = taken.get(id);
+    return theirs === undefined || theirs.isDone ? null : theirs.fed;
+  };
+
+  return {
+    isTaken: (id) => {
+      keepUp();
+      return taken.has(id);
+    },
+    frame: (machines) => {
+      keepUp();
+      if (taken.size === 0) return;
+      const now = performance.now();
+      const due = machines
+        .flatMap((standing) => {
+          const theirs = taken.get(standing.id);
+          return theirs === undefined ? [] : [{ standing, theirs }];
+        })
+        // One left out of a frame is the first in the next.
+        .toSorted((a, b) => a.theirs.ranAt - b.theirs.ranAt);
+      for (const { standing, theirs } of due) {
+        const left = now + WINDING - performance.now();
+        if (left < 0) return;
+        const fed = fedAt(theirs, standing);
+        if (fed === null) continue;
+        fed.run((now - theirs.ranAt) / 1000, left);
+        theirs.ranAt = now;
+        theirs.isDone = fed.isOver() && fed.isCaughtUp();
+      }
+    },
+    paint: (id, glass) => {
+      const play = playAt(id);
+      play?.paint(glass);
+      return play !== null;
+    },
+    playAt,
+    dispose: () => {
+      stop();
+      letAllGo();
+    },
+  };
+}

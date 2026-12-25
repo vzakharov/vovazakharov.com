@@ -42,11 +42,15 @@ export type Session<Act> = Lasting & {
   paint: (glass: Glass) => void;
   /** The act on the glass. */
   act: () => Act;
-  dispose: () => void;
+  /** Ends its sound; it begins again, by `voiceOf`, as it next runs on. */
+  hush: () => void;
 };
 
 /** Seconds a flash is remembered. */
 const FLASH = 1;
+
+/** What a tick's own seconds may fall short of it by, for they are not whole. */
+const HAIR = 1e-6;
 
 /** How many ticks a session makes up for at once, heard. */
 const LEAP = TICKS / 2;
@@ -105,11 +109,12 @@ export function sessionOf<Act extends Shown<Act>>({
     atMost = Infinity,
   ): void => {
     reached = seconds;
-    const due = Math.floor(seconds * TICKS);
+    const due = Math.floor(seconds * TICKS + HAIR);
     if (due - play.ticks() > LEAP) {
       hush();
       const until = performance.now() + atMost;
-      while (due > play.ticks() && performance.now() < until) tick(hands);
+      do tick(hands);
+      while (due > play.ticks() && performance.now() < until);
       return;
     }
     sound();
@@ -150,6 +155,6 @@ export function sessionOf<Act extends Shown<Act>>({
     },
     ...pick(play, 'standing', 'ticks', 'isLost', 'isOver'),
     act,
-    dispose: hush,
+    hush,
   };
 }
