@@ -87,18 +87,18 @@ Each works on a branch of its own from this one, and the lead merges
 
 - **Lead** — the language, the engine, the grammar, the critic, the scale of
   strangeness (`kin/`, `slot/`), what crosses packages, the previews.
-- **Page** — `claude/arcade-page`, agent `a632ddcfb2c467521`:
-  `src/arcade/pages/arcade`. Left: the 24 eslint errors there.
 - **Laws** — `claude/arcade-laws`, agent `ae83da356dc286c62`: `row`, `drop`,
-  `outplay`, `bags` are in; the slope is next.
+  `outplay`, `bags` and the slope are in; it finishes `entities/game`, clusters,
+  overlaps and tests included.
 - **Together** — `claude/arcade-together`, agent `a136187dff1c114b0`: plays by
-  the tick, one player to a machine, watching, recorded scores, and the demo's
-  winding without a hitch. It holds `session.ts`, `briefing.ts`, `plays.ts`,
-  `attract.ts`, `machines.ts` and the backend.
+  the tick, one player to a machine, watching, recorded scores. It holds
+  `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
+  `ui/arcade.ts` and the backend. **Not to be merged halfway**: its page asks
+  for routes that only its own Worker has.
 - **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
   cabinets, glass, seat, floor 10. Next is the tube that fades as one plays.
-- **Finished**: Picture (`claude/arcade-picture`), Sound
-  (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
+- **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
+  Sound (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
 
 ## State
 
@@ -107,7 +107,10 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] picture, sound, words
 - [x] `/arcade`, and the cube's machines with sound, four to a room on floor 10
 - [x] a card before each game; a link that cannot be read says so
-- [ ] the fading tube; the slope; a seat, watching, recorded scores
+- [x] the slope: pieces, bags and bodies fall whichever way is down
+- [x] a machine coming into sight costs the page nothing: its game, its pictures
+      and its sounds are each made in a worker
+- [ ] the fading tube; a seat, watching, recorded scores
 - [ ] the player's own best on a machine of the cube, with the place it was won
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
 - [ ] shared bases for `design` + `rolls` (`SoundOf`, `WordsOfParams`),
@@ -118,7 +121,13 @@ Each works on a branch of its own from this one, and the lead merges
 - [ ] nobody has judged the sound by ear but the operator
 
 **Previews go to slot 2 with `worker=keep`**: both slots share one Worker with
-other sessions' branches.
+other sessions' branches. The session of
+[#327](https://github.com/vzakharov/vovazakharov.com/pull/327) is making each
+slot a Worker and a world of its own, one commit on `claude/cube-keeping-8EhGS`
+to cherry-pick when it names it; recorded scores can be published only after
+that. Until then the restrooms session
+([#329](https://github.com/vzakharov/vovazakharov.com/pull/329)) holds its own
+publish back, since its ledger entries would stop a page of this branch.
 
 **Census**, before the new laws (`Chao1` over 15,000 throws at strangeness 1, no
 critic): at least 200,000 different sentences, 2,400 different trios of aim,
