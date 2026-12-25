@@ -29,6 +29,10 @@ export type Figured = Walled & {
   leaves: number | null;
 };
 
+/** How many cells across what is `reach` of them is drawn: no larger than it is where that is much already, or it would hide the rest. */
+export const swollen = (reach: number, swell: number): number =>
+  Math.max(reach, Math.min(3, reach * swell));
+
 /** A way of looking at a board: where its places are seen, whatever then draws them. */
 export type Gaze = Figured & {
   sightOf: (shown: Shown) => Sighting;
