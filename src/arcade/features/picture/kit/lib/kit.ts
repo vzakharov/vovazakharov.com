@@ -37,6 +37,8 @@ export type Kit = Machine & {
   tiling: Tiling;
   cast: readonly Member[];
   font: Font;
+  /** Its letters at their narrowest, for what is long. */
+  fine: Font;
   lettering: Lettering;
   layout: Layout;
   goes: Goes;
@@ -81,6 +83,18 @@ function faceOf(
     waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3, 4]),
   });
 }
+
+const fineOf = (glyphs: Glyphs | null, rolls: Rolls): Font =>
+  fontOf({
+    glyphs,
+    wide: 5,
+    tall: 7,
+    stem: 1,
+    bar: 1,
+    leans: false,
+    square: rolls.happens('square', 0.4),
+    waist: 3,
+  });
 
 const letteringOf = (
   glyphs: Glyphs | null,
@@ -153,6 +167,10 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     tiling: tilingOf(rolls.among('round', isSmall ? [0, 1] : [0, 2, 3, 4])),
     cast: castOf(machine, isWire),
     font,
+    fine:
+      isSmall || CHIPS[chip].wide < 320
+        ? font
+        : fineOf(glyphs, rolls.under('font')),
     lettering: {
       ...letteringOf(glyphs, rolls.under('logo'), isSmall),
       isWire,

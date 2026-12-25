@@ -11,28 +11,29 @@ const POINTED = 70;
 
 /** A word over the player and an arrow down to them, while a round is new or they are new in it. */
 function pointersOf(
-  { font, layout }: Kit,
+  { font, layout, sheet, view }: Kit,
   { scene, standing, actors }: Shown,
 ): Pop[] {
   const { tick, safe } = standing;
-  if ((tick > POINTED && !safe) || scene.over !== null) return [];
+  const isNew = tick <= POINTED || safe;
+  // Where nothing else of the player's own is seen, the arrow stays.
+  const isKept = sheet.tells === 'hollow' || view === 'raised';
+  if ((!isNew && !isKept) || scene.over !== null) return [];
   const you = actors.find(({ member }) => member.id === YOU);
   if (you === undefined) return [];
   // Letters are as large on a small board as on a large one, and have to clear it.
   const line = font.leading / layout.cell.tall;
-  const hop = Math.abs(Math.sin(scene.seconds * 6)) * 0.35;
+  const hop = isNew ? Math.abs(Math.sin(scene.seconds * 6)) * 0.35 : 0.1;
   const { x, y, member } = you;
   const isBelow = y < line * 2 + 1.2;
   const near = member.reach / 2 + hop;
   const [arrow, word] = isBelow
     ? [y + near, y + near + line]
     : [y - near - line, y - near - line * 2];
-  const isLit = Math.floor(scene.seconds * 6) % 2 === 0;
+  const isLit = !isNew || Math.floor(scene.seconds * 6) % 2 === 0;
   const ink = isLit ? INK.text : INK.accent;
-  return [
-    { x, y: arrow, text: isBelow ? '▲' : '▼', ink },
-    { x, y: word, text: 'YOU', ink },
-  ];
+  const pointer = { x, y: arrow, text: isBelow ? '▲' : '▼', ink };
+  return isNew ? [pointer, { x, y: word, text: 'YOU', ink }] : [pointer];
 }
 
 /** All that is written over a board: what points the player out, and scores as they rise. */

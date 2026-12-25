@@ -28,6 +28,8 @@ export type Pose = {
   heading: number;
 };
 
+export type Tells = 'rims' | 'hollow' | 'none';
+
 /** What all of one machine's pictures have in common. */
 export type Manner = {
   eyes: Eyes;
@@ -40,7 +42,7 @@ export type Manner = {
    * hollow and all else solid; by nothing but the rows of inks where dots are
    * too few.
    */
-  tells: 'rims' | 'hollow' | 'none';
+  tells: Tells;
   /** How far a line drawing may stray from the thing: the more, the plainer. */
   slack: number;
   /** Whether pictures are the line drawings themselves, where they are large enough to be told from a blot. */
@@ -49,6 +51,7 @@ export type Manner = {
 
 /** A machine's pictures of things, each drawn once. */
 export type Sheet = {
+  tells: Tells;
   facing: (thing: Thing) => Facing;
   /** In dots, `span` large. */
   drawn: (thing: Thing, pose: Pose, span: Span) => Canvas;
@@ -64,6 +67,9 @@ const RIMS: Partial<Record<Bearing, number>> = {
 
 /** How many dots each way a thing is before lines are drawn round it. */
 const TRACED = 34;
+
+/** How many dots each way a picture of one colour needs to be shaded. */
+const SHADED = 20;
 
 /** How many dots each way a line drawing needs. */
 const WIRED = 11;
@@ -124,6 +130,7 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
   };
 
   return {
+    tells: manner.tells,
     facing: ({ figure }) => PLANS[figure].facing,
     drawn: (thing, asked, { wide, tall }) => {
       const pose = settled(thing, asked);
@@ -148,7 +155,9 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
         turn,
         margin: rim === null || least < 9 ? 0 : 1,
       });
-      const lit = shaded(plain, manner.shading);
+      // A screen of dots over so few of them would eat the picture.
+      const isCoarse = manner.tells === 'hollow' && least < SHADED;
+      const lit = isCoarse ? plain : shaded(plain, manner.shading);
       const isHollow =
         manner.tells === 'hollow' && thing.bearing === 'want' && least >= 7;
       const picture = isHollow

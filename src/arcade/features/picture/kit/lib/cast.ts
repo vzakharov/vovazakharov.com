@@ -88,10 +88,13 @@ function lettersOf(design: Design, words: Words): string[] {
 
 /**
  * How many cells across a body's picture is: a good deal more than what it hits
- * with, as large as a thing between two walls can be and be told what it is.
+ * with, and as large as what goes between two walls can be, or larger in the
+ * open, so as to be told what it is.
  */
-const bodyReach = (size: number): number =>
-  size < 0.25 ? 0.5 : Math.max(0.9, Math.min(4, size * 2 * 1.6));
+const bodyReach = (size: number, isOpen: boolean): number =>
+  size < 0.25
+    ? 0.55
+    : Math.max(0.9, Math.min(4, size * 2 * (isOpen ? 2 : 1.6)));
 
 /** Every kind of `design` as this machine shows it. */
 export function castOf(
@@ -103,6 +106,8 @@ export function castOf(
   const letters = lettersOf(design, words);
   const walls = rolls.shuffled('walls', isWire ? WIRES : ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
+  const { plan } = design.board;
+  const isOpen = plan === 'open' || plan === 'pillars' || plan === 'halves';
   let nthWall = 0;
   let nthFloor = 0;
   return kinds.map((kind, id): Member => {
@@ -117,7 +122,7 @@ export function castOf(
     if (kind.form === 'body') {
       return {
         ...own,
-        reach: bodyReach(kind.size),
+        reach: bodyReach(kind.size, isOpen),
         foot: kind.size,
         texture: null,
         isTall: true,
