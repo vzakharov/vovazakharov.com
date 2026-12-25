@@ -26,6 +26,13 @@ items:
     src: images/restroom-queen.webp
     text: 'The paper that blows about the rooms can be caught now, and drawn on wherever you stand. This is a queen of spades, drawn by a script on a metro platform'
     fresh: true
+  - id: restroom-img-pinned
+    type: image
+    updated: [2026-12-25T09:00:00.000Z, agent:cube]
+    box: [12446, 14220, 626]
+    src: images/restroom-pinned.webp
+    text: 'The queen, pinned, as the next visitor finds her. “Pinning must happen inside a stall,” said Vova, so that’s the only place you’re asked, and this stall’s door is always open'
+    fresh: true
   - id: restroom-idea
     type: sticky
     updated: [2026-12-25T08:00:04.000Z, agent:cube]
