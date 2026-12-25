@@ -33,6 +33,20 @@ items:
     src: images/restroom-pinned.webp
     text: 'The queen, pinned, as the next visitor finds her. “Pinning must happen inside a stall,” said Vova, so that’s the only place you’re asked, and this stall’s door is always open'
     fresh: true
+  - id: restroom-img-eight
+    type: image
+    updated: [2026-12-25T09:30:00.000Z, agent:cube]
+    box: [13102, 14220, 626]
+    src: images/restroom-eight.webp
+    text: 'Eight restrooms off eight floors. Vova, on the first frames: “restrooms should be colored differently, not all-purple”. There are 13 sets of colours now, and purple is one'
+    fresh: true
+  - id: restroom-img-plate
+    type: image
+    updated: [2026-12-25T09:30:01.000Z, agent:cube]
+    box: [12446, 14740, 626]
+    src: images/restroom-plate.webp
+    text: 'The plate, from a step away. From across the room it’s a speck'
+    fresh: true
   - id: restroom-idea
     type: sticky
     updated: [2026-12-25T08:00:04.000Z, agent:cube]
