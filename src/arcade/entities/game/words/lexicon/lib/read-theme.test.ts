@@ -25,7 +25,7 @@ for (const theme of THEMES) {
     it('has only its own people in its quarrels', () => {
       const party = [
         ...theme.turnings.flatMap(({ by, against }) => [...by, ...against]),
-        ...theme.feuds.flatMap(({ who, whom }) => [who, ...whom]),
+        ...theme.feuds.flatMap(({ doer, whom }) => [doer, ...whom]),
       ];
       for (const one of party) assert.ok(names.has(one), one);
     });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { gamesFrom, type Played, shelved } from './shelf';
+import { bestIn, gamesFrom, type Played, shelved } from './shelf';
 
 const played = (text: string, own: Partial<Played> = {}): Played => ({
   text,
@@ -46,6 +46,20 @@ describe('shelved', () => {
     ]);
   });
 
+  it('keeps every place in the cube a game was played at, once each', () => {
+    const first = shelved([], played('a', { places: ['10/4/7/0'] }));
+    const again = shelved(first, played('a', { places: ['10/4/7/0'] }));
+    const twin = shelved(again, played('a', { places: ['10/9/2/3'] }));
+    const elsewhere = shelved(twin, played('a'));
+    assert.deepEqual(elsewhere[0]?.places, ['10/4/7/0', '10/9/2/3']);
+  });
+
+  it('knows no place for a game played outside the cube, nor asks one of an old record', () => {
+    const old = gamesFrom([played('a')]);
+    assert.equal(old.length, 1);
+    assert.ok(!('places' in (shelved(old, played('a'))[0] ?? {})));
+  });
+
   it('forgets the oldest, but no feat', () => {
     let games = [played('feat', { isFeat: true }), played('old')];
     for (let nth = 0; nth < 100; nth += 1) {
@@ -55,5 +69,13 @@ describe('shelved', () => {
     assert.ok(texts.includes('feat'));
     assert.ok(!texts.includes('old'));
     assert.equal(texts[0], 'game 99');
+  });
+});
+
+describe('bestIn', () => {
+  it('is the best score of that game alone', () => {
+    const games = [played('a', { best: 40 }), played('b', { best: 7 })];
+    assert.equal(bestIn(games, 'b'), 7);
+    assert.equal(bestIn(games, 'c'), null);
   });
 });

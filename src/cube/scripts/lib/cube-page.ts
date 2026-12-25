@@ -4,22 +4,22 @@ import { z } from 'zod';
 
 import type { Outside, Pose } from '@/cube/entities/world';
 import {
-  type CubePlayHook,
-  type InsideSet,
-  type OutsideLens,
-  type OutsideSet,
-  PLAY_HOOK,
-  PLAY_QUERY,
+    type CubePlayHook,
+    type InsideSet,
+    type OutsideLens,
+    type OutsideSet,
+    PLAY_HOOK,
+    PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
-  launch,
-  openTab,
-  type Tab,
-  WEBGPU_FLAGS,
+    launch,
+    openTab,
+    type Tab,
+    WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
@@ -140,13 +140,15 @@ const tiled = (images: readonly string[], columns: number): string => `
  * Runs `script` against `/cube?play` on the dev server, in a Chromium that
  * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
  * how fast. Prints the adapter, and fails on any error the page reported. A
- * `viewport` smaller than the usual one draws the faster for it.
+ * `viewport` smaller than the usual one draws the faster for it; `flags` are
+ * Chromium's.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
   viewport = VIEWPORT,
+  flags = WEBGPU_FLAGS,
 ): Promise<void> {
-  const browser = await launch(WEBGPU_FLAGS);
+  const browser = await launch(flags);
   // A page that reported an error may never draw the frame the script waits
   // for, so the first one ends the run rather than the wait's timeout.
   const failed = Promise.withResolvers<never>();

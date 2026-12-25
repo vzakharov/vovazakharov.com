@@ -2,12 +2,12 @@ import type { Readying } from '@/kernel/shared/typings';
 
 import type { Laddered } from '@/cube/entities/island';
 import type {
-  Ajar,
-  Held,
-  InRoomOf,
-  Outside,
-  Pose,
-  Quad,
+    Ajar,
+    Held,
+    InRoomOf,
+    Outside,
+    Pose,
+    Quad,
 } from '@/cube/entities/world';
 import type { Firelight } from '@/cube/features/happenings';
 
@@ -38,8 +38,8 @@ type Among = {
  * through it in its floor's place, which is how a frame is shot as an eye
  * still used to daylight sees the room; the room whose pill is `taken` off its
  * shelf; the rooms, by `roomKey`, `emptied` of their finds; the `door` the body
- * holds open, its leaf as it stands; and the `handLight` of the flame in its
- * hand.
+ * holds open, its leaf as it stands; the `handLight` of the flame in its hand;
+ * and how `absorbed` by a machine's game it is.
  */
 export type InsideSet = Among &
   AtHand & {
@@ -48,6 +48,8 @@ export type InsideSet = Among &
     fires?: readonly Firelight[];
     taken?: InRoomOf | null;
     emptied?: readonly string[];
+    /** How absorbed the player is; as they are, where none is given. */
+    absorbed?: number | null;
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */

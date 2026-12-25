@@ -10,6 +10,7 @@ export {
   type Standing,
   standingOf,
   tailSeen,
+  type Tallied,
   tick,
 } from './play';
 export {

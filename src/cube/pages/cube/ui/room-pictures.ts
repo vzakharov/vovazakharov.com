@@ -1,9 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
-import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
+import { clockAt } from '@/cube/shared/lib/clock';
 
 import { viewProjection } from '../lib/camera';
 import { litFrom } from '../lib/firelight';
@@ -16,10 +16,10 @@ import { filmed } from './filmed';
 import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
 import {
-  floorsFor,
-  type Performed,
-  performedOn,
-  type Played,
+    floorsFor,
+    type Performed,
+    performedOn,
+    type Played,
 } from './performed';
 import { openPortalsNear } from './portals-near';
 import { createRenderer } from './renderer';
@@ -151,6 +151,7 @@ export async function openRoomPictures(
       eye,
       stage,
       handLight: null,
+      absorbed: 0,
       through: null,
       fire: litFrom(pose, fires),
       clear: airAt(pose.n),

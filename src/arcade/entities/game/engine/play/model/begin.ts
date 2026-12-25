@@ -1,3 +1,7 @@
+import type { Ticked } from '@/kernel/shared/typings';
+
+import type { WithScore } from '@/arcade/shared/table';
+
 import { TICKS, type WithLives, YOU } from '../../../design';
 import {
   bringIn,
@@ -57,7 +61,10 @@ export function comeIn(
 }
 
 /** What a round takes over from the one before it. */
-export type Carried = WithLives & { score: number };
+export type Carried = WithLives & WithScore;
+
+/** What a round has come to, and how long it has taken. */
+export type Tallied = Carried & Ticked;
 
 /** The world as round `round` of `game` begins, everything in it drawn from `seed`. */
 export function begin(

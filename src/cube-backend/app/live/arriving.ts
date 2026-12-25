@@ -1,29 +1,29 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Location,
-  type Owed,
-  TAX_WAITS,
+    HOME_TAX,
+    parent,
+    type Room,
+    roomAt,
+    straightSteps,
+    teleportTaxAfter,
+} from '@/cube/entities/world';
+import {
+    type Location,
+    type Owed,
+    TAX_WAITS,
 } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
-import {
-  HOME_TAX,
-  parent,
-  type Room,
-  roomAt,
-  straightSteps,
-  teleportTaxAfter,
-} from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
 import {
-  type Due,
-  type Floor,
-  levied,
-  type Order,
-  readied,
-  type Ready,
+    type Due,
+    type Errand,
+    type Floor,
+    levied,
+    readied,
+    type Ready,
 } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
@@ -165,7 +165,10 @@ const goingBack =
  * What `readied` has of `order`, and the way back. Whoever has done anything
  * else where they turned up has come to stay, and pays for it at once.
  */
-export async function readiedWhere(order: Order, floor: Floor): Promise<Ready> {
+export async function readiedWhere(
+  order: Errand,
+  floor: Floor,
+): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
   const ready = await readied(order, floor);
   return (orderer) => {

@@ -7,34 +7,36 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  base64url,
-  CUBE_BACKEND,
-  NEWS,
-  type News,
-  PRESENCE,
-  type Presence,
-} from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
+import {
+    base64url,
+    CUBE_BACKEND,
+    NEWS,
+    type News,
+    PRESENCE,
+    type Presence,
+    SEATED,
+    type Seated,
+} from '@/cube/shared/backend-protocol';
 
-import { sealed } from '@/cube-backend/shared/session';
 import { LIFE, type Life } from '@/cube-backend/features/beings';
+import { sealed } from '@/cube-backend/shared/session';
 
 import {
-  pageOnClock,
-  readAt,
-  REHEARSAL_PATH,
-  type RehearsalClock,
+    pageOnClock,
+    readAt,
+    REHEARSAL_PATH,
+    type RehearsalClock,
 } from './rehearsal-clock';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
-  type Browser,
-  launch,
-  openTab,
-  type Tab,
-  WEBGPU_FLAGS,
+    type Browser,
+    launch,
+    openTab,
+    type Tab,
+    webGpuFlagsAsked,
 } from '@/scene/scripts/lib/cdp';
 
 /** The one origin of this machine the Worker lets a page of in from. */
@@ -60,7 +62,7 @@ const DRAWN_BYTES = 8000;
 
 const CAPTURED = z.object({ data: z.string() });
 
-const HEARD = z.array(z.union([NEWS, PRESENCE]));
+const HEARD = z.array(z.union([NEWS, SEATED, PRESENCE]));
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
@@ -230,7 +232,7 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
       );
     },
     /** All the page has heard since it opened. */
-    heard: async (): Promise<Array<News | Presence>> =>
+    heard: async (): Promise<Array<News | Seated | Presence>> =>
       tab.evaluate('window.told', HEARD),
     shoot: async (file: string): Promise<void> => {
       const { data } = CAPTURED.parse(
@@ -331,7 +333,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch(WEBGPU_FLAGS);
+    const chromium = await launch(webGpuFlagsAsked());
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];

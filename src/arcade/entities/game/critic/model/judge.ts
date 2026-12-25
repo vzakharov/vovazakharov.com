@@ -1,12 +1,11 @@
-import type { Ticked } from '@/kernel/shared/typings';
-
-import { type Decided, type Design, TICKS, type WithLives } from '../../design';
+import { type Decided, type Design, TICKS } from '../../design';
 import {
   begin,
   type Game,
   gameOf,
   PAD,
   standingOf,
+  type Tallied,
   type World,
 } from '../../engine';
 import {
@@ -32,7 +31,7 @@ export type Fault =
   | 'short';
 
 /** A round as somebody played it. */
-type Showing = WithLives & Ticked & Decided;
+type Showing = Tallied & Decided;
 
 export type Verdict = {
   /** Null where the game holds. */
@@ -70,8 +69,8 @@ export const NOVICES = 4;
 const FLAILS = 3;
 
 const shown = (game: Game, world: World): Showing => {
-  const { status, ticks, lives } = standingOf(game, world);
-  return { isWon: status === 'won', ticks, lives };
+  const { status, ticks, lives, score } = standingOf(game, world);
+  return { isWon: status === 'won', ticks, lives, score };
 };
 
 function show(game: Game, seed: number, player: Player): Showing {
@@ -103,7 +102,7 @@ function dullness(game: Game, seed: number): Fault | null {
 /** Plays `design` as an idler, a masher, a beginner and a master, and says whether it is a game. */
 export function judge(design: Design, seed: number): Verdict {
   const game = gameOf(design);
-  const none: Showing = { isWon: false, ticks: 0, lives: 0 };
+  const none: Showing = { isWon: false, ticks: 0, lives: 0, score: 0 };
   const dull = dullness(game, seed);
   if (dull !== null) return { fault: dull, moves: [], best: none, novices: 0 };
   const world = begin(game, seed);

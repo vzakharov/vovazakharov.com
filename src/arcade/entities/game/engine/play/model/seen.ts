@@ -1,4 +1,4 @@
-import type { Ticked, WithProgress } from '@/kernel/shared/typings';
+import type { WithProgress } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
@@ -23,7 +23,7 @@ import {
   X,
   Y,
 } from '../../world';
-import type { Carried } from './begin';
+import type { Tallied } from './begin';
 
 /** A body as whoever draws it sees it. */
 type BodySeen = Point &
@@ -76,8 +76,7 @@ export function tailSeen(
 }
 
 /** What a machine shows of a game besides its board. */
-export type Standing = Carried &
-  Ticked &
+export type Standing = Tallied &
   WithProgress & {
     nthRound: number;
     status: keyof typeof STATUS;

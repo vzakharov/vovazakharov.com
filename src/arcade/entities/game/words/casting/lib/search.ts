@@ -120,7 +120,7 @@ function isHeardOf({ turnings, feuds }: Theme, act: Act, cast: Cast): boolean {
   if (who === undefined || whom === undefined) return false;
   if (act.into === null) {
     return feuds.some(
-      (feud) => feud.who === who && feud.whom.includes(whom.root.one),
+      (feud) => feud.doer === who && feud.whom.includes(whom.root.one),
     );
   }
   const into = cast(act.into);

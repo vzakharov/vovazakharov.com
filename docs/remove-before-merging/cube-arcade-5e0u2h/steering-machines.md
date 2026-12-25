@@ -84,11 +84,19 @@ How it is built (`claude/arcade-together`):
 > artifact for it but for some reason I can't seem to be able to open it rn
 
 The artifact is [Cube price dials](https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN).
-A newcomer is given 400 cubles, and no gift takes a balance past 400, so a room
-over 400 is out of a newcomer's reach for good; there is no way to pay for
-cubles yet. The lead's pick: rooms rise 5.6 times a floor instead of 8, floor 2
-staying at a billion, which makes 999 of floor 10, 179 of floor 11 and 99 from
-floor 12 down. Matches, matchboxes and fines stay as they are.
+The lead took that for an order and built 999 for floor 10. Vova:
+
+> sorry, I had to say it was just a question. your suggestion is too much. let me
+> play around and come back to you
+
+> don't reset the artifact, let me play around
+
+So the prices are as they were, 99 from floor 10 down, until Vova names a curve,
+and nobody publishes over
+[the dials](https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd) meanwhile.
+What to weigh it by: a newcomer is given 400 cubles, no gift takes a balance past
+400, and there is no way to pay for cubles yet, so a room over 400 is one nobody
+can buy.
 
 ## Floor 10 and what it looks like
 
@@ -150,3 +158,23 @@ the page. Two things, measured in the cube's own profile:
 
 The page still runs, paints and sounds the game somebody plays. Its first board
 takes some 60 ms, once, at the press that puts the card away.
+
+## Two players, and hands on the panel
+
+On "bystanders will see and hear your actual game, a moment behind":
+
+> how big of a deal would it be to introduce 2-player games? if too big, we can
+> postpone this post-merge-to-main
+>
+> also: the player's "hands" should be on the buttons as we play
+
+The hands are an order, with the cube's session. Two players is a question first:
+of 3,968 machines drawn, 43 have a rival, about one in ninety, so a second seat
+alone would mostly stand empty.
+
+> let's not do multiplayer for now
+
+So nothing is built towards a second seat. If he comes back to it: the presses
+already carry a game between browsers, so the work is in the laws (more duels,
+and games for two side by side), a second stick and seat, and the computer
+taking over from whoever walks off.

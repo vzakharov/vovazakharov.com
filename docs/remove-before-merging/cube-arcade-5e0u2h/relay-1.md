@@ -128,6 +128,23 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
     build with a fuller floor 10 is on its way, that machines change their games
     as the language grows, and that one publish broke sign-in on slot 1 for a few
     minutes. (verbatim in Last agent turn)
+24. "man that's so awesome. I feel like I'm getting short lags every time an
+    arcade is loaded -- are they not doing it in a worker?" — the tune, the
+    pictures and the calls are made in workers now; he was told of two small
+    hitches left, at a first key and at a play's first board.
+25. "I'm guessing (hoping) floor 10 would be quite popular, so let's recalibrate
+    room prices so that new arrivees can't buy a floor there at just 99. we had
+    an artifact for it but for some reason I can't seem to be able to open it rn"
+    — read as an order and built at 999, then: "sorry, I had to say it was just a
+    question. your suggestion is too much. let me play around and come back to
+    you" and "don't reset the artifact, let me play around". Prices are as they
+    were; the dials page is his until he is done.
+26. "how many rooms are on floor 9?", "how many exactly?" — 65,536, of which
+    13,451 can be bought at the start; floor 10 has 262,144 and about 54,000.
+27. "how big of a deal would it be to introduce 2-player games? if too big, we
+    can postpone this post-merge-to-main / also: the player's "hands" should be
+    on the buttons as we play", then "let's not do multiplayer for now" — the
+    hands are with the cube's session; nothing is built for two.
 
 ## Intent
 
@@ -161,10 +178,13 @@ planner that plays each candidate; **heat** how much harder than thrown.
 - Branch `claude/cube-arcade-5e0u2h`; no PR; plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- Merged: page, laws up to `bags`, picture, sound, words, cube up to
-  `dc0b7eb781`. Running: together, laws, page, cube's fading tube.
-- Preview: slot 2, https://preview2.vovazakharov.com, run 51757580655 of
-  `06284bc0fe`.
+- Merged: page, picture, sound, words, laws up to `37c359f769`, cube up to
+  `7cd1f73447`, together up to `ea4d5f6531`. Running: together (recorded
+  scores), laws (finishing `entities/game`), cube (hands on the panel).
+- Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
+  of its own; run 51765688352 of `76672a39ec` was sent off at 09:50 UTC.
+- The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his
+  hands: nobody publishes over them.
 - Artifact "Say a game", private to him:
   https://claude.ai/artifact/4uo8jrTn1f3k2HVSCLYahQ
 
@@ -179,8 +199,8 @@ planner that plays each candidate; **heat** how much harder than thrown.
 ## Next step
 
 Go on with the plan's State from the top: merge what the children push, look at
-it, publish, tell him. First among them his own latest asks: the tube that fades
-as one plays, one player to a machine, watching, scores for 9 cubles.
+it, publish, tell him. First among them his own latest asks: scores for 9
+cubles, hands on the panel, and the price curve when he names one.
 
 ## Last agent turn
 

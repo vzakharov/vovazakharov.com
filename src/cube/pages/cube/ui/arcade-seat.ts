@@ -7,6 +7,7 @@ import type { Machine, Play } from '@/arcade/widgets/machine';
 import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
 
+import type { Heed } from '../lib/absorption';
 import { glidedTo, looksRather, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Holding, type Pad } from './arcade-pad';
@@ -49,6 +50,8 @@ export type Seat = Sitter & {
   /** Sits a body at `pose` down to the machine it could, if one is there. */
   take: (pose: Pose, machines: readonly StandingMachine[]) => boolean;
   played: () => Played | null;
+  /** What whoever sits attends to; null for nobody, or somebody getting up. */
+  heed: () => Heed | null;
 };
 
 /** Seconds the eye takes to a glass, and back. */
@@ -66,6 +69,8 @@ type Sitting = Pressing & {
   pad: Pad;
   /** Whether a play is wanted as soon as the machine can begin one. */
   isWanted: boolean;
+  /** Whether the play has had anything of their hands. */
+  isTaken: boolean;
   /** Seconds the play has yet to run on. */
   unspent: number;
   /** Seconds since the play was over. */
@@ -74,20 +79,28 @@ type Sitting = Pressing & {
 
 /**
  * The one player's place before a machine; `machineAt` is where its games are,
- * `speaker` where they are heard, and `wire` tells the world of it, null where
- * there is nobody to tell.
+ * `speaker` where they are heard, `wire` tells the world of it, null where there
+ * is nobody to tell, and `keep` hears of each play that had anything of their
+ * hands, as it ends.
  */
 export function seatFor(
   machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
   wire: Wire | null,
+  keep: (at: StandingMachine, play: Play) => void,
 ): Seat {
   let sitting: Sitting | null = null;
 
+  const stop = (now: Sitting): void => {
+    if (now.play === null) return;
+    if (now.isTaken) keep(now.at, now.play);
+    now.play.dispose();
+    now.play = null;
+  };
   const end = (): void => {
     if (sitting !== null) wire?.letGo();
     sitting?.pad.dispose();
-    sitting?.play?.dispose();
+    if (sitting !== null) stop(sitting);
     sitting = null;
   };
   const getUp = (): void => {
@@ -96,14 +109,12 @@ export function seatFor(
 
   /** Ends a play whose end has been read, and begins one that is wanted. */
   const settle = (now: Sitting): Play | null => {
-    if (now.play !== null && now.sinceOver > OVER_STAYS) {
-      now.play.dispose();
-      now.play = null;
-    }
+    if (now.sinceOver > OVER_STAYS) stop(now);
     if (now.play === null && now.isWanted && !now.isLeaving) {
       now.play = machineAt(now.at).play(speaker());
       now.isWanted = now.play === null;
       now.sinceOver = 0;
+      now.isTaken = false;
     }
     return now.play;
   };
@@ -137,6 +148,7 @@ export function seatFor(
         bitsHeld: 0,
         play: null,
         isWanted: true,
+        isTaken: false,
         unspent: 0,
         sinceOver: 0,
       };
@@ -156,6 +168,7 @@ export function seatFor(
       // A press on a machine nobody plays is a coin in it.
       if (now.play === null && held > now.bitsHeld) now.isWanted = true;
       now.bitsHeld = held;
+      now.isTaken ||= now.play !== null && held !== 0;
       if (!isHeld) now.unspent += seconds;
       if (now.play?.isOver() === true) now.sinceOver += seconds;
       const seated = seatAt(now.at.built, now.stoodAt, aspect);
@@ -166,6 +179,12 @@ export function seatFor(
       if (sitting === null) return null;
       const { at } = sitting;
       return { ...pick(at, 'id'), ...pick(sitting, 'bitsHeld', 'play'), paint };
+    },
+    heed: () => {
+      if (sitting === null || sitting.isLeaving) return null;
+      const { play, isTaken } = sitting;
+      const isPlaying = play !== null && isTaken && !play.isOver();
+      return { lives: isPlaying ? play.standing().lives : null };
     },
     hold: (bits) => {
       sitting?.pad.hold(bits);

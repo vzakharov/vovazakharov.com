@@ -1,0 +1,89 @@
+import {
+    type Log,
+    type Outcome,
+    outcomeOf,
+    TICKS,
+} from '@/arcade/entities/game';
+import { ranked } from '@/arcade/shared/table';
+
+import { SCORE_PRICE } from '@/cube/entities/world';
+import { LONGEST_PLAY, type Recorded } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+
+import type { Playing } from '@/cube-backend/entities/presence';
+
+import { charged, type Floor, type Order, type Ready } from './orders';
+import type { WithClock } from './players';
+
+/** Who asks for a score to be recorded, and what they play as they do; null for nothing. */
+type Asking = { by: string; playing: Playing | null };
+
+/** Has whoever else waits for the world have it first. */
+const turnOver = async (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+/** Has `play` over again, turning the world over to others every so often. */
+async function judged(play: Log): Promise<Outcome | null> {
+  const going = outcomeOf(play);
+  const goOn = async (): Promise<Outcome | null> => {
+    const { done, value } = going.next();
+    if (done === true) return value;
+    await turnOver();
+    return goOn();
+  };
+  return goOn();
+}
+
+/**
+ * Has scores recorded on `floor`. The page's word is not taken for one: the
+ * play is run over again from the presses the world was told of while it was on,
+ * before anybody pays. An hour of it may take seconds, so an account has as
+ * much judged as it has had the time to play, and the longest play there is in
+ * advance.
+ */
+export function recordingOn(floor: Floor, { clock }: WithClock) {
+  const { ledger, write } = floor;
+  /** How many ticks each account has had judged ahead of the time to play them, and when that was. */
+  const judgedAhead = new Map<string, AtEpoch & { ticks: number }>();
+
+  /** Whether `by` may have `until` more ticks judged; from here on they have. */
+  const isDue = (by: string, until: number): boolean => {
+    const epochMs = clock();
+    const last = judgedAhead.get(by) ?? { ticks: 0, epochMs };
+    const since = ((epochMs - last.epochMs) / 1000) * TICKS;
+    const ticks = Math.max(0, last.ticks - since) + until;
+    if (ticks > LONGEST_PLAY) return false;
+    judgedAhead.set(by, { ticks, epochMs });
+    return true;
+  };
+
+  return async (
+    { who }: Extract<Order, { do: 'record' }>,
+    { by, playing }: Asking,
+  ): Promise<Ready> => {
+    if (playing === null) return () => 'nothing-there';
+    const { machine, play } = playing;
+    const { seed, text, until } = play;
+    const isRecorded = (best: readonly Recorded[]): boolean =>
+      best.some((row) => row.seed === seed);
+    // One whose answer was lost on the way is asked for again, and paid for once.
+    if (isRecorded(ledger.bestAt(machine, text))) return () => null;
+    if (ledger.pocketOf(by).balance < SCORE_PRICE) return () => 'short';
+    const outcome = isDue(by, until) ? await judged(play) : null;
+    return ({ account }) => {
+      if (outcome?.isLost !== true || outcome.score === 0) return 'no-score';
+      const { score } = outcome;
+      const before = ledger.bestAt(machine, text);
+      if (isRecorded(before)) return null;
+      const mine = { who, score, seed };
+      const best = ranked([...before, mine]);
+      if (!best.includes(mine)) return 'no-place';
+      const denied = charged(floor, account, SCORE_PRICE);
+      if (denied !== null) return denied;
+      write({ about: 'scores', machine, text, best });
+      return null;
+    };
+  };
+}

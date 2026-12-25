@@ -12,20 +12,21 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import {
-  noneSurvived,
-  passedOver,
-  rememberedVerdict,
-  rememberVerdict,
-  serveBlank,
-  SURVIVED,
-  type Tried,
-  verdictKey,
-  WEBGPU_PROBE,
+    noneSurvived,
+    passedOver,
+    rememberedVerdict,
+    rememberVerdict,
+    serveBlank,
+    SURVIVED,
+    type Tried,
+    verdictKey,
+    WEBGPU_PROBE,
 } from './webgpu-verdict';
 
+import { given } from '@/kernel/scripts/lib/argv';
 import {
-  chromiumCandidates,
-  findChromium,
+    chromiumCandidates,
+    findChromium,
 } from '@/kernel/scripts/lib/chromium';
 
 /** A reply to a command when it carries an `id`, an event when a `method`. */
@@ -201,6 +202,19 @@ export const WEBGPU_FLAGS: readonly string[] = [
   '--use-angle=vulkan',
 ];
 
+/**
+ * `WEBGPU_FLAGS` with ANGLE left on SwiftShader's GL, for a container whose
+ * Chromium presents nothing on ANGLE's Vulkan: there every screenshot of a
+ * WebGPU canvas is black, with no error. `launch` takes these on trust, unprobed.
+ */
+const WEBGPU_GL_FLAGS: readonly string[] = WEBGPU_FLAGS.filter(
+  (flag) => !flag.startsWith('--use-angle='),
+);
+
+/** `WEBGPU_FLAGS`, or, for a script given `--gl`, those that draw where they shoot black. */
+export const webGpuFlagsAsked = (): readonly string[] =>
+  given('gl') ? WEBGPU_GL_FLAGS : WEBGPU_FLAGS;
+
 /** The ANGLE backend `launch` picks when its `flags` name none. */
 const SOFTWARE_ANGLE = '--use-angle=swiftshader';
 
@@ -219,7 +233,7 @@ export async function launch(flags: readonly string[] = []): Promise<Browser> {
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
-  const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
+  const named = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
@@ -234,8 +248,8 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const tried: Tried[] = [];
   try {
     const found = await firstSurviving(candidates, flags, page.origin, tried);
-    if (found === undefined) throw new Error(noneSurvived(tried, given));
-    const notice = passedOver(given, tried, found);
+    if (found === undefined) throw new Error(noneSurvived(tried, named));
+    const notice = passedOver(named, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
     rememberVerdict(key, { winner: found.binary, notice });
     return found.browser;

@@ -1,5 +1,5 @@
 import { PAD } from '@/arcade/entities/game';
-import { shelf, shelved } from '@/arcade/features/shelf';
+import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
 import {
   createMachines,
   type Play,
@@ -63,8 +63,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   const backdrop = hall.querySelector<HTMLElement>('[data-slides]');
   const speaker = speakerFor(shelf.isMuted());
   const machines = createMachines({
-    bestOf: (text) =>
-      sight().games.find((game) => game.text === text)?.best ?? null,
+    bestOf: (text) => bestIn(sight().games, text),
   });
   /** What somebody said to machines, by their numbers: sentences that make games. */
   const saidTo = new Map<number, string>();

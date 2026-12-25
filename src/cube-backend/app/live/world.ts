@@ -1,28 +1,28 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  type Command,
-  type Death,
-  type Denial,
-  type Entry,
-  type Ledger,
-  MATCH_BURNS_FOR,
-  type Movement,
-  type News,
-  overlaid,
-  type Writing,
-} from '@/cube/shared/backend-protocol';
 import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
-
-import { opened, sealed } from '@/cube-backend/shared/session';
 import {
-  ledgerIn,
-  type Place,
-  type ServerLedger,
+    type Command,
+    type Death,
+    type Denial,
+    type Entry,
+    type Ledger,
+    MATCH_BURNS_FOR,
+    type Movement,
+    type News,
+    overlaid,
+    type Writing,
+} from '@/cube/shared/backend-protocol';
+
+import {
+    ledgerIn,
+    type Place,
+    type ServerLedger,
 } from '@/cube-backend/entities/ledger';
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
+import { opened, sealed } from '@/cube-backend/shared/session';
 
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { type Commits, commitsIn } from './commits';
@@ -30,6 +30,7 @@ import { gifted } from './gift';
 import type { Floor, Order } from './orders';
 import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
+import { recordingOn } from './recording';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -45,6 +46,7 @@ export class World {
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
+  readonly #record: ReturnType<typeof recordingOn>;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
   /** Every entry but players'. */
@@ -108,6 +110,7 @@ export class World {
         players: this.#players,
       }),
     };
+    this.#record = recordingOn(this.#floor, parts);
   }
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
@@ -355,12 +358,14 @@ export class World {
   }
 
   async #order(guest: Guest, order: Order): Promise<void> {
-    const { account: orderer } = guest;
+    const { account: orderer, body } = guest;
     if (orderer === null) {
       this.#answer(guest, order.ask, 'signed-out');
       return;
     }
-    const ready = await readiedWhere(order, this.#floor);
+    const ready = await (order.do === 'record'
+      ? this.#record(order, { by: orderer, playing: body.playing() })
+      : readiedWhere(order, this.#floor));
     const { account, at, closed } = guest;
     if (closed || account === null) return;
     const denied = this.#commit(() =>
