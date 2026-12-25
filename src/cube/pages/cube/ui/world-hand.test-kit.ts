@@ -54,6 +54,9 @@ export const NOTHING_NEAR = {
   signOf: () => null,
 };
 
+/** What a hand is at that looks away from all there is. */
+export const AT_NOTHING = { aim: null, target: null };
+
 /** A hand over what `link` says, which fails the test by asking the page for anything `handing` does not take. */
 export const handOver = (
   link: Partial<WorldLink>,

@@ -5,11 +5,9 @@ import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
 import type { Furnished } from '@/cube/shared/lib/thing';
 import {
   type Find,
-  lyingAt,
   type LyingPen,
   maze,
   mazeDoored,
-  penQuads,
   planted,
   restroomBy,
   type Setting,
@@ -17,11 +15,11 @@ import {
   traits,
 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
+import { boundsOf, INSIDE, overlap, within } from '../../place';
 import { findIn } from './find';
 import { stoodIn } from './furnish';
 import { penIn } from './pen';
-import { boxOf } from './planted.test-kit';
+import { boxOf, isUnder, spaceOf } from './planted.test-kit';
 import { acrossFloor } from './welcome';
 
 const GRAINS = 10_000;
@@ -104,24 +102,10 @@ const everywhere = [
   nursery,
 ].flat();
 
-/** What `pen` takes up where it lies. */
-const spaceOf = (pen: LyingPen): Bounds =>
-  boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen));
-
 /** The things of its room whose top a pen lies on. */
 const thingsUnder = ({ furnished, setting, pen }: Found): string[] =>
   stoodIn(setting, furnished.decor)
-    .filter(({ quads }) =>
-      quads.some((quad) => {
-        const { least, most } = boundsOf([quad]);
-        const [x, y, z] = pen.at;
-        const isFlat = quad.normal[1] > 0.999;
-        const isUnder = Math.abs(most[1] - y) < 0.001;
-        const isOver =
-          least[0] <= x && x <= most[0] && least[2] <= z && z <= most[2];
-        return isFlat && isUnder && isOver;
-      }),
-    )
+    .filter((each) => isUnder(each, pen.at))
     .map(({ thing }) => thing);
 
 /** How many of the rooms furnished as `furnished` have a `thing` in them. */

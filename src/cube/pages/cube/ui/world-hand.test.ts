@@ -16,6 +16,7 @@ import type { Aim, Player } from '@/cube/features/player';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { WorldLink } from '../lib/world-link';
 import {
+  AT_NOTHING,
   handAt,
   handOver,
   holding,
@@ -105,9 +106,8 @@ describe('worldHand by a matchbox', () => {
       ...reachingFor(find),
       pose: { ...PLAYER.pose, x: 1n },
     };
-    const nothing = { aim: null, target: null };
-    hand.follow(taking, nothing);
-    hand.follow(taking, nothing);
+    hand.follow(taking, AT_NOTHING);
+    hand.follow(taking, AT_NOTHING);
     assert.deepEqual(asked, [{ do: 'take', room: roomKey(ROOM) }]);
     assert.deepEqual(lying(), []);
     assert.equal(hand.heard(taking).told, null);
@@ -196,18 +196,17 @@ describe('worldHand with a match in the hands', () => {
   });
 
   it('is spoken of no more once it is not there: in a new walk or outdoors', () => {
-    const nothing = { aim: null, target: null };
     // The page is shown it still, by the hand of the walk before.
     const anew = handOf(holding(0, 3));
-    anew.hand.follow(PLAYER, nothing);
+    anew.hand.follow(PLAYER, AT_NOTHING);
     assert.deepEqual(anew.prompts, [null]);
 
     const { hand, prompts } = handOf(holding(0, 3));
     const player = { ...PLAYER, match: FRESH };
-    hand.follow(player, nothing);
+    hand.follow(player, AT_NOTHING);
     hand.rest();
     hand.rest();
-    hand.follow(player, nothing);
+    hand.follow(player, AT_NOTHING);
     const says = prompts.map((prompt) => prompt?.line?.says ?? null);
     assert.deepEqual(says, ['strike', null, 'strike']);
   });

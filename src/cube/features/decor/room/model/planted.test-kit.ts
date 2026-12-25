@@ -2,14 +2,18 @@ import {
   type Find,
   holesOf,
   lyingAt,
+  type LyingPen,
   matchboxQuads,
   maze,
   mazeDoored,
+  penQuads,
   planted,
   type Room,
   type Setting,
   settingOf,
   traits,
+  type Vec3,
+  type WithQuads,
 } from '@/cube/entities/world';
 
 import { type Bounds, boundsOf } from '../../place';
@@ -33,3 +37,17 @@ export const boxOf = (find: Find): Bounds =>
       prints: [],
     }),
   );
+
+/** What `pen` takes up where it lies. */
+export const spaceOf = (pen: LyingPen): Bounds =>
+  boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen));
+
+/** Whether what lies at a point of the room lies on a level top of `quads`. */
+export const isUnder = ({ quads }: WithQuads, [x, y, z]: Vec3): boolean =>
+  quads.some((quad) => {
+    const { least, most } = boundsOf([quad]);
+    const isTop = quad.normal[1] > 0.999 && Math.abs(most[1] - y) < 0.001;
+    const isOver =
+      least[0] <= x && x <= most[0] && least[2] <= z && z <= most[2];
+    return isTop && isOver;
+  });

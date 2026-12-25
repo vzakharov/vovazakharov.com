@@ -21,6 +21,7 @@ import type { Aim, Player } from '@/cube/features/player';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { WorldLink } from '../lib/world-link';
 import {
+  AT_NOTHING,
   handAt,
   handOver,
   holding,
@@ -102,10 +103,9 @@ async function taken(link: Partial<WorldLink>, find: Takeable) {
       said.push(prompt);
     },
   });
-  const nothing = { aim: null, target: null };
-  hand.follow(reachingFor(find), nothing);
+  hand.follow(reachingFor(find), AT_NOTHING);
   await setImmediate();
-  hand.follow(PLAYER, nothing);
+  hand.follow(PLAYER, AT_NOTHING);
   return { line: said.at(-1)?.line, altered: hand.altered() };
 }
 
@@ -252,14 +252,13 @@ describe('worldHand by the place for a drawing', () => {
         },
       },
     );
-    const nothing = { aim: null, target: null };
     const room = roomKey(ROOM);
     const press = async () => {
-      hand.follow(PINNING, nothing);
-      hand.follow(PINNING, nothing);
+      hand.follow(PINNING, AT_NOTHING);
+      hand.follow(PINNING, AT_NOTHING);
       await setImmediate();
       const { told } = hand.heard(PINNING);
-      hand.follow(PLAYER, nothing);
+      hand.follow(PLAYER, AT_NOTHING);
       return told;
     };
     assert.equal(await press(), 'done');

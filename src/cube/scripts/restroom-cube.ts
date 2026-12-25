@@ -31,7 +31,6 @@ import {
   type Room,
   roomKey,
   settingOf,
-  SHEET_SIZE,
   traits,
   type WallMounted,
 } from '@/cube/entities/world';
@@ -109,13 +108,10 @@ function looking(
 }
 
 /** A blank sheet hung at `spot` of `room`, in the room's own frame. */
-function sheetAt(room: Room, spot: PinSpot) {
-  const { wide: width, long: height } = SHEET_SIZE;
-  const place = placed(room, room);
-  return pinnedFacets(spot, { width, height }, room, place).map(
+const sheetAt = (room: Room, spot: PinSpot) =>
+  pinnedFacets(spot, room, placed(room, room)).map(
     (facet) => ({ ...facet, surface: 'paper', paint: 0xf4_f2_ea }) as const,
   );
-}
 
 /** Every view of `restroom`, by its name: what its frame is staged with. */
 function viewsOf(

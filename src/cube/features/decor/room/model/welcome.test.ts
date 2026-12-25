@@ -10,11 +10,9 @@ import {
   FIRST_PEN,
   holesOf,
   lotSign,
-  lyingAt,
   type LyingPen,
   maze,
   mazeDoored,
-  penQuads,
   planted,
   type Room,
   roomKey,
@@ -26,7 +24,7 @@ import {
 
 import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
 import { furnish, stoodIn } from './furnish';
-import { boxOf, plantedSetting } from './planted.test-kit';
+import { boxOf, isUnder, plantedSetting, spaceOf } from './planted.test-kit';
 import {
   acrossFloor,
   firstPen,
@@ -40,20 +38,9 @@ const { box, pen } = await welcomeIn(planted);
 const FIRST: Room = { n: 1, x: 0n, y: 0n };
 
 /** What stands under the middle of `lying`: the thing whose top it is on. */
-async function thingUnder({ room, at: [x, y, z] }: Find | LyingPen) {
+async function thingUnder({ room, at }: Find | LyingPen) {
   const things = stoodIn(await plantedSetting(room), themeOf(room.n).decor);
-  return things.find(({ quads }) =>
-    quads.some((quad) => {
-      const { least, most } = boundsOf([quad]);
-      return (
-        Math.abs(most[1] - y) < 0.001 &&
-        least[0] < x &&
-        x < most[0] &&
-        least[2] < z &&
-        z < most[2]
-      );
-    }),
-  );
+  return things.find((each) => isUnder(each, at));
 }
 
 /** Asserts that `lying`, taking up `space`, lies on a thing under a standing eye, in nothing. */
@@ -87,7 +74,7 @@ describe('welcomeIn', () => {
 
   it('has both on things under a standing eye, in nothing', async () => {
     await liesWell(box, boxOf(box));
-    await liesWell(pen, boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen)));
+    await liesWell(pen, spaceOf(pen));
   });
 
   it('has the pen on a desk of its own, a step from the matchbox’s room', async () => {
@@ -115,10 +102,7 @@ describe('firstPen', () => {
     assert.deepEqual(await thingUnder(alone), await thingUnder(box));
     // Most of a desk's length, of 1.4 m.
     assert.ok(acrossFloor(alone.at, box.at) > 0.15);
-    await liesWell(
-      alone,
-      boundsOf(penQuads(lyingAt(alone), 1, alone.room, alone)),
-    );
+    await liesWell(alone, spaceOf(alone));
   });
 
   it('is nowhere without a desk', () => {

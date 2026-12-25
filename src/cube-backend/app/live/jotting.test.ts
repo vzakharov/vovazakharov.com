@@ -43,11 +43,13 @@ async function goneAfter({ at, beat }: Blown) {
 
 const LOOSE = await sheetAfter(NOON);
 
-/** Has `world` go on to when the sheet after `LOOSE` comes into `DEEP`, and answers with that sheet. */
+const SHEET = { room: roomKey(DEEP), ...pick(LOOSE, 'beat') };
+
+/** Has `world` go on to when the sheet after `SHEET` comes into `DEEP`, and answers with that sheet. */
 async function awaitNext({ clock }: ReturnType<typeof standing>) {
   const next = await sheetAfter(await goneAfter(LOOSE));
   clock.now = next.at;
-  return next;
+  return { ...SHEET, ...pick(next, 'beat') };
 }
 
 const pickUp = {
@@ -64,7 +66,6 @@ const restroom = (() => {
   return near.room;
 })();
 const HERE = roomKey(restroom);
-const SHEET = { room: roomKey(DEEP), ...pick(LOOSE, 'beat') };
 const pin = {
   do: 'pin',
   room: HERE,
@@ -130,7 +131,7 @@ describe('picking a sheet up', () => {
     await anna.stand(DEEP);
     await anna.ask(pickUp);
     assert.equal(await anna.ask(pickUp), 'nothing-there');
-    const next = { ...SHEET, ...pick(await awaitNext(world), 'beat') };
+    const next = await awaitNext(world);
     assert.equal(await anna.ask(pickUp), null);
     assert.deepEqual(anna.sheets(), [SHEET, next]);
     assert.equal(
@@ -224,7 +225,7 @@ describe('pinning a drawing', () => {
     const world = littered();
     const anna = await holder(world, ANNA);
     await anna.ask(pin);
-    const next = { ...SHEET, ...pick(await awaitNext(world), 'beat') };
+    const next = await awaitNext(world);
     const boris = await holder(world, BORIS);
     const second = { ...pin, sheet: next, strokes: DOT };
     assert.equal(await boris.ask(second), 'hung');
@@ -237,7 +238,7 @@ describe('pinning a drawing', () => {
     const world = littered();
     const anna = await holder(world, ANNA);
     await anna.ask({ do: 'free', count: priceOf('haunted-sheet', DEEP.n) });
-    const next = { ...SHEET, ...pick(await awaitNext(world), 'beat') };
+    const next = await awaitNext(world);
     await anna.stand(DEEP);
     assert.equal(await anna.ask(pickUp), null);
     await anna.stand(restroom);
@@ -255,7 +256,7 @@ describe('pinning a drawing', () => {
       world.entries().map(({ about }) => about),
       ['undone', 'undone', 'undone'],
     );
-    const next = { ...SHEET, ...pick(await awaitNext(world), 'beat') };
+    const next = await awaitNext(world);
     const boris = await holder(world, BORIS);
     const second = { ...pin, sheet: next, strokes: DOT };
     assert.equal(await boris.ask(second), null);

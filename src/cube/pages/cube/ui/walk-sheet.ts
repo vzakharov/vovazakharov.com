@@ -5,7 +5,6 @@ import {
   ownSheet,
   placed,
   roomKey,
-  SHEET_SIZE,
   sheetKey,
   type ThingAt,
   UP,
@@ -64,9 +63,7 @@ function pinAt({ n, x, y }: Player['pose'], { pinIn }: Known): ThingAt | null {
   const room = { n, x, y };
   const spot = pinIn(room);
   if (spot === null) return null;
-  const { wide: width, long: height } = SHEET_SIZE;
-  const place = placed(room, room);
-  const [hung] = pinnedFacets(spot, { width, height }, room, place);
+  const [hung] = pinnedFacets(spot, room, placed(room, room));
   if (hung === undefined) throw new Error('A sheet that hangs has no face');
   const { corners, normal: faceward } = hung;
   const centred = blended(corners[0], corners[2], 0.5);

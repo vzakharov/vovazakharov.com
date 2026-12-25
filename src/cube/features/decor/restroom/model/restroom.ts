@@ -1,5 +1,3 @@
-import type { Sized } from '@/kernel/shared/typings';
-
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { restroomScheme } from '@/cube/entities/theme';
 import {
@@ -11,6 +9,7 @@ import {
   type Quad,
   type Room,
   type Setting,
+  SHEET_SIZE,
   WALL_HALF,
   type WallMounted,
   type WithQuads,
@@ -149,13 +148,9 @@ export function pinSpotIn(setting: Setting): PinSpot | null {
   };
 }
 
-/**
- * A sheet of `sized` room sides hung at `spot` of `room`, which is placed at
- * `place` in the eye's frame.
- */
+/** A sheet of paper hung at `spot` of `room`, which is placed at `place` in the eye's frame. */
 export const pinnedFacets = (
   { at, facing, hungAt }: PinSpot,
-  sized: Sized,
   room: Room,
   place: Placed,
 ): Facet[] =>
@@ -166,7 +161,7 @@ export const pinnedFacets = (
       facing,
       onPost: false,
     },
-    { ...sized, hungAt },
+    { width: SHEET_SIZE.wide, height: SHEET_SIZE.long, hungAt },
     room,
     place,
   );
