@@ -2,16 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
-import { hex, luminance } from '@/cube/shared/lib/colour';
 
-import {
-  chargeForPen,
-  FIRST_PEN,
-  inkOf,
-  type LyingPen,
-  PEN_SHAPES,
-  penQuads,
-} from './pen';
+import { capAt, chargeForPen, type LyingPen, penQuads } from './pen';
+import { PEN_SHAPES } from './pen-build';
+import { FIRST_PEN } from './pen-ink';
 import { penPriceOf } from './price';
 import type { Quad } from './quad';
 import { lyingAt } from './takeable';
@@ -26,33 +20,6 @@ const LYING: LyingPen = {
   kind: 'ballpoint',
   ink: INK,
 };
-
-describe('inkOf', () => {
-  const HUES = Array.from({ length: 36 }, (_, i) => i * 10);
-
-  it('is as light in every hue, from what paper shows well to short of black', () => {
-    for (const depth of [0, 0.5, 1]) {
-      const lights = HUES.map((hue) => luminance(hex(inkOf(hue, depth))));
-      const [least, most] = [Math.min(...lights), Math.max(...lights)];
-      assert.ok(most - least < 0.01, `${String(least)} to ${String(most)}`);
-      assert.ok(most < 0.19 && least > 0.03);
-    }
-  });
-
-  it('is of its hue', () => {
-    const [red, green, blue] = [0, 120, 240].map((hue) => hex(inkOf(hue, 0.5)));
-    assert.ok(red && red[0] > 3 * Math.max(red[1], red[2]));
-    assert.ok(green && green[1] > 3 * Math.max(green[0], green[2]));
-    assert.ok(blue && blue[2] > 3 * Math.max(blue[0], blue[1]));
-  });
-
-  it('darkens with its depth', () => {
-    const [pale, dark] = [0, 1].map((depth) =>
-      luminance(hex(inkOf(50, depth))),
-    );
-    assert.ok(pale !== undefined && dark !== undefined && pale > 3 * dark);
-  });
-});
 
 describe('chargeForPen', () => {
   it('is its floor’s price, and nothing for a player’s first', () => {
@@ -98,6 +65,18 @@ describe('penQuads', () => {
       const comes =
         spanOf(alongOf(quadsOf(kind, 1))) - spanOf(alongOf(quadsOf(kind)));
       assert.equal(comes > (1 - (capFrom ?? 1)) * long, capFrom !== null);
+    });
+
+    it(`has the middle of a ${kind}’s cap, if it has one, where capAt says`, () => {
+      for (const drawn of [0, 0.4, 1]) {
+        const at = capAt(kind, { drawn });
+        if (at === null || capFrom === null) {
+          assert.equal(at, capFrom);
+          continue;
+        }
+        const end = Math.max(...alongOf(quadsOf(kind, drawn))) / long + 0.5;
+        assert.ok(Math.abs(end - (1 - capFrom) / 2 - at) < 1e-9);
+      }
     });
   }
 });

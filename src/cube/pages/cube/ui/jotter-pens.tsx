@@ -6,8 +6,8 @@ import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import type { Held } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { Biro } from './biro';
 import classes from './jotter.module.scss';
+import { PenIcon } from './pen-icon';
 
 export type WithJotterCopy = { copy: (typeof COPY)['jotter'] };
 
@@ -39,7 +39,7 @@ export function JotterPens({ pens, inUse, copy, onTake }: JotterPensProps) {
               type="radio"
               name={id}
               className={classes['unseen']}
-              aria-label={copy.pen
+              aria-label={copy.pen[pen.kind]
                 .replace('{nth}', String(i + 1))
                 .replace('{all}', String(pens.length))}
               checked={isInUse}
@@ -47,10 +47,10 @@ export function JotterPens({ pens, inUse, copy, onTake }: JotterPensProps) {
                 onTake(pen);
               }}
             />
-            <Biro
+            <PenIcon
               {...inked}
               className={cx(classes['standing'])}
-              isUncapped={isInUse}
+              {...{ isInUse }}
             />
           </label>
         );

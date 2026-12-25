@@ -158,7 +158,7 @@ describe('worldHand by a pen', () => {
     );
     const { line, tag, press } = handAt(link, { at: 'find', find: lying });
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'pen', price });
+    assert.deepEqual(tag(), { on: 'ballpoint', price });
     assert.equal(press(), true);
     const { altered } = await taken(link, lying);
     assert.deepEqual(asked, [

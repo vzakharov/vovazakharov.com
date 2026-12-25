@@ -11,11 +11,11 @@ import type { Held } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { matchesIn } from '../lib/slots';
-import { Biro } from './biro';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import classes from './inventory.module.scss';
 import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';
+import { PenIcon } from './pen-icon';
 import { Sins, type WithSins } from './sins';
 import type { WithBoxOut } from './use-matchboxes';
 import { type Jotting, SHEET_KEY } from './use-sheet';
@@ -65,7 +65,7 @@ const ownedKinds = (
     children: (
       <div className={classes['things']}>
         {pens.map(({ room, ...inked }) => (
-          <Biro key={room} {...inked} />
+          <PenIcon key={room} {...inked} />
         ))}
       </div>
     ),

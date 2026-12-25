@@ -37,7 +37,7 @@ function takenFrom(
     return isHeld ? { tag, why: 'has-sheet' } : priced(tag);
   }
   if (find.as === 'pen') {
-    const on = find.isWelcome === true ? 'first-pen' : 'pen';
+    const on = find.isWelcome === true ? 'first-pen' : find.kind;
     return priced({ on, price: chargeForPen(find) });
   }
   const tagged = (count: number): Tag => ({

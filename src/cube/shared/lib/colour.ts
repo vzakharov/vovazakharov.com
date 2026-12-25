@@ -1,3 +1,5 @@
+import { lerp } from '@/scene/shared/lib/ease';
+
 /** A colour as red, green and blue, each 0 to 1. */
 export type Rgb = readonly [number, number, number];
 
@@ -16,6 +18,13 @@ export function hsl(hue: number, saturation: number, lightness: number): Rgb {
   };
   return [channel(0), channel(8), channel(4)];
 }
+
+/** The colour `share` of the way from `a` to `b`, as a screen shows them. */
+export const colourBetween = (a: Rgb, b: Rgb, share: number): Rgb => [
+  lerp(a[0], b[0], share),
+  lerp(a[1], b[1], share),
+  lerp(a[2], b[2], share),
+];
 
 /** `0xRRGGBB` as a colour. */
 export const hex = (rgb: number): Rgb => [

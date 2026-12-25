@@ -30,9 +30,11 @@ const HELD: Record<
     { what: 'open', from: 1.6 },
   ],
   sheet: [
-    { what: 'coming', from: 0.22 },
-    { what: 'held', from: 1.2 },
-    { what: 'going', from: 1.95 },
+    { what: '1-coming', from: 0.22 },
+    { what: '2-face', from: 0.7 },
+    { what: '3-turning', from: 1.1 },
+    { what: '4-back', from: 2.4 },
+    { what: '5-going', from: 4.6 },
   ],
 };
 

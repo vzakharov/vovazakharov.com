@@ -46,6 +46,13 @@ id, the later by `lib/rows.py`'s `recency` winning. The tree side is how a
 repository that has not migrated still counts, and how a copy that reached the
 trunk without `/finalize` is counted once.
 
+**A row can hold what no transcript does.** A session that moved to a new
+container may have a cut transcript, so its row's `earlier` carries what was
+counted before the cut (`lib/resumed.py`). A branch whose hook predates that
+cuts the row itself. The session's next turn on this code puts it back from the
+row's older versions on the ledger; a session that takes none has it rebuilt
+from them by hand.
+
 What each failure costs:
 
 - **A push that loses the ledger's tip** to another session re-reads it and
@@ -64,9 +71,9 @@ What each failure costs:
 The ledger reads as what each branch cost, session by session, and only the
 ledger sees every session on a branch, so it decides the path. The display copy
 goes where the local copy of the ledger files it (`ledger.py path-for`), which
-is as fresh as the last `Stop` hook's fetch, so a session's first commit before
-its first `Stop` can take an ordinal the ledger then gives another session; its
-next commit moves it. `lib/filing.py` holds the rules.
+is as fresh as the clone's last fetch of it, so a commit can take an ordinal the
+ledger then gives another session; the session's next commit moves it.
+`lib/filing.py` holds the rules.
 
 - **`<YYYY-MM>` is the month of the branch's first filed session**, fixed once
   the branch has a directory, so a branch never splits across months: the trunk

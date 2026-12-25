@@ -1,4 +1,9 @@
-import type { Denial, Priced, Taxed } from '@/cube/shared/backend-protocol';
+import type {
+  Denial,
+  PenKind,
+  Priced,
+  Taxed,
+} from '@/cube/shared/backend-protocol';
 
 /** Why the world did not do what the hand asked: its own denial, or no answer from it at all. */
 export type Refusal = Denial | 'away';
@@ -15,7 +20,7 @@ export type Tag =
         | 'welcome'
         | 'arson'
         | 'sheet'
-        | 'pen'
+        | PenKind
         | 'first-pen'
         | 'pin';
     })

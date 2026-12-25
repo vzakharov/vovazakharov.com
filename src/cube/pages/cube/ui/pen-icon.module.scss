@@ -1,5 +1,5 @@
 // Edged with light, since the darkest inks are as dark as what is behind them.
-.biro {
+.pen {
   width: 21px;
   height: 56px;
   stroke: rgb(255 255 255 / 45%);
@@ -7,10 +7,31 @@
 }
 
 // As light as the paper, so an ink that reads on the one shows on the other.
-.barrel {
+.pale {
   fill: rgb(244 241 232 / 100%);
 }
 
-.tip {
+.steel {
   fill: rgb(200 204 212 / 100%);
+}
+
+.dark {
+  fill: rgb(58 58 62 / 100%);
+}
+
+.eraser {
+  fill: rgb(216 128 120 / 100%);
+}
+
+.brass {
+  fill: rgb(200 168 80 / 100%);
+}
+
+.wood {
+  fill: rgb(230 192 138 / 100%);
+}
+
+// Over the ink, which it lets down to the colour of a crayon's sleeve.
+.paper {
+  fill: rgb(255 255 255 / 50%);
 }

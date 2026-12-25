@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { PEN_KINDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
@@ -87,6 +88,14 @@ describe('penIn', () => {
     const lab: readonly Furnishing[] = [{ thing: 'lab-bench', perRoom: 0.7 }];
     assert.ok(search(lab).length > 100);
     assert.deepEqual(search(OFFICE.slice(1)), []);
+  });
+
+  it('is of any kind about as often', () => {
+    for (const kind of PEN_KINDS) {
+      const share =
+        office.filter(({ pen }) => pen.kind === kind).length / office.length;
+      assert.ok(share > 0.17 && share < 0.33, `${kind}: ${String(share)}`);
+    }
   });
 
   it('lies inside the room, in nothing, the room’s find included', () => {
