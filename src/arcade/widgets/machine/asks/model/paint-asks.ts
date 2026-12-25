@@ -8,7 +8,7 @@ import type { Known } from '../../holding';
 import type { Moment } from './moment';
 
 /** What a machine shows while its game is looked for: `number` is what it is rolled from. */
-export type Booting = {
+type Booting = {
   number: string;
   /** How much of the search is over as far as the glass lets on, from 0 to 1. */
   done: number;

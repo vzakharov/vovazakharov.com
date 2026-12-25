@@ -1,1 +1,1 @@
-export { type Rolls, rollsOf } from './rolls';
+export { type Rolls, rollsOf, type WithRolls } from './rolls';

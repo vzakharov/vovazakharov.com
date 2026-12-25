@@ -27,9 +27,9 @@ export const KIND_WEIGHTS: Record<ScoreKind, Suited> = {
   round: { odds: 5, suits: { puzzle: 14, calm: 4 } },
   phases: { odds: 5, suits: { puzzle: 16, calm: 6 } },
   drift: { odds: 3, suits: { calm: 20, puzzle: 4 } },
-  heart: { odds: 3, suits: { threat: 9 } },
-  siren: { odds: 1, suits: { threat: 2, haste: 1 } },
-  hush: { odds: 1, suits: { threat: 2, calm: 2 } },
+  heart: { odds: 1, suits: { threat: 4 } },
+  siren: { odds: 0.3, suits: { threat: 0.5 } },
+  hush: { odds: 0.5, suits: { threat: 1, calm: 1 } },
 };
 
 /** What a machine with no chip has circuits for. */

@@ -1,8 +1,6 @@
 export { STEP, strangenessAt } from './lib/walk';
 export {
   type Beside,
-  type Sight,
-  type SightStore,
   sightStore,
   type WhetherRewired,
   type WithGames,

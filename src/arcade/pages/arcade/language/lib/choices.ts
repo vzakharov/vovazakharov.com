@@ -15,7 +15,7 @@ import { GLOSSES } from '../config/glosses';
 export type Glossed = Named & { means: string };
 
 /** A word that could be said, and the game it makes. */
-export type Choice = Glossed & {
+type Choice = Glossed & {
   isSaid: boolean;
   makes: Genome;
 };
