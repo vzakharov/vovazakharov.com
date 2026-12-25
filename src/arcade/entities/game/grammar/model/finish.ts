@@ -1,0 +1,196 @@
+import type { Rolls } from '@/arcade/shared/rolls';
+
+import {
+  type Board,
+  type Body,
+  bodyOf,
+  type Control,
+  type Deed,
+  type Design,
+  type Drive,
+  type KindId,
+  NOTHING,
+  type Plan,
+  stockOf,
+  TICKS,
+  YOU,
+} from '../../design';
+import {
+  CONTROL_WEIGHTS,
+  PLAN_WEIGHTS,
+  PLANS_FOR,
+  PLAYERS,
+} from '../config/pairs';
+import { add, amendBody, bodyIn, type Draft, tileIn } from '../lib/draft';
+
+/** The plans too narrow for anything but going from cell to cell. */
+const NARROW = new Set<Plan>(['maze', 'caves', 'solid', 'rings', 'lanes']);
+
+/** The ways of steering that leave the board's edge to itself. */
+const EDGED = new Set<Control>(['rail', 'rim', 'turret']);
+
+/** What a player who touches nothing can yet do something by. */
+const REACHING = new Set<Deed['do']>(['blast', 'call', 'lay']);
+
+/** Whether `control` leaves the player anything to do: two of them have no body to do it with. */
+function isUsable({ controls, deed }: Draft, control: Control): boolean {
+  if (control === 'tilt') return controls.length === 1;
+  return control !== 'hand' || (deed !== null && REACHING.has(deed.do));
+}
+
+/** Every pair the draft still allows. */
+export const settingsOf = (
+  draft: Draft,
+): ReadonlyArray<readonly [Control, Plan]> =>
+  draft.controls
+    .filter((control) => isUsable(draft, control))
+    .flatMap((control) =>
+      PLANS_FOR[control]
+        .filter((plan) => draft.plans.includes(plan))
+        .map((plan) => [control, plan] as const),
+    );
+
+export function chooseSetting(
+  draft: Draft,
+  rolls: Rolls,
+): readonly [Control, Plan] | null {
+  const settings = settingsOf(draft);
+  if (settings.length === 0) return null;
+  const control = rolls.weighed(
+    'control',
+    [...new Set(settings.map(([one]) => one))].map(
+      (one) => [one, CONTROL_WEIGHTS[one]] as const,
+    ),
+  );
+  const plan = rolls.weighed(
+    `plan/${control}`,
+    settings
+      .filter(([one]) => one === control)
+      .map(([, one]) => [one, PLAN_WEIGHTS[one]] as const),
+  );
+  return [control, plan];
+}
+
+/** The board's size, its lanes a cell wide where it is a maze, which takes odd ones. */
+function sized(draft: Draft, plan: Plan, rolls: Rolls): Board {
+  const { board, control } = draft;
+  const wall = EDGED.has(control) ? NOTHING : board.wall;
+  if (plan !== 'maze') return { ...board, plan, wall };
+  const tall = 13 + 2 * rolls.whole('tall', 0, 2);
+  return { wide: Math.round((tall * 4) / 3 / 2) * 2 + 1, tall, plan, wall };
+}
+
+/** What one nobody has told anything does. */
+function idleDrive(draft: Draft, rolls: Rolls): Drive {
+  const way = rolls.weighed('way', [
+    ['wander', 3],
+    ['patrol', 2],
+    ['drift', draft.laws.edges === 'void' ? 0 : 1],
+    ['flee', draft.control === 'tilt' ? 0 : 1.5],
+  ] as const);
+  return way === 'flee'
+    ? { do: 'flee', whom: YOU, within: rolls.whole('within', 3, 5) }
+    : { do: way };
+}
+
+/** How a body whose gait is open gets about, by what the place is like. */
+function gaitOf(draft: Draft, { drive }: Body, rolls: Rolls): Partial<Body> {
+  const { laws, board, control } = draft;
+  if (laws.time === 'beat' || NARROW.has(board.plan)) return { gait: 'cells' };
+  const falls = laws.pull === 'down';
+  if (falls && (control === 'run' || control === 'flap')) {
+    const walks = ['patrol', 'wander', 'still'].includes(drive.do);
+    // What does not go along the ground flies, and flies through ledges.
+    return walks
+      ? { gait: 'free', heavy: true }
+      : { gait: 'free', ghostly: true };
+  }
+  const isBound = drive.do === 'mimic' || control === 'walk';
+  return {
+    gait: rolls.happens('cells', isBound ? 0.8 : 0.3) ? 'cells' : 'free',
+  };
+}
+
+/** Where what the aim is about is stood, for a player who never leaves the edge. */
+function raise(draft: Draft): void {
+  if (draft.control !== 'rail') return;
+  for (const kind of draft.quarry) {
+    const tile = tileIn(draft, kind);
+    if (tile === null || tile.stock.place === 'floor') continue;
+    draft.kinds[kind] = { ...tile, stock: { ...tile.stock, place: 'ranks' } };
+  }
+}
+
+/** Pegs to swing from, about a leap apart. */
+const hangPegs = (draft: Draft): KindId =>
+  add(
+    draft,
+    bodyOf({
+      role: 'ground',
+      ghostly: true,
+      size: 0.3,
+      stock: stockOf(11),
+    }),
+  );
+
+/** Whether the aim is one that waiting alone would bring about. */
+const isWaitedFor = ({ aim }: Draft): boolean =>
+  aim.want === 'last' || aim.want === 'band';
+
+/** Says all that the genes left open, by the control and the plan, and hands the game over. */
+export function finish(
+  draft: Draft,
+  control: Control,
+  plan: Plan,
+  rolls: Rolls,
+): Design {
+  draft.control = control;
+  const encloses = draft.laws.fills !== NOTHING;
+  const { speed, gait, place } = PLAYERS[control];
+  const falls = control === 'run' || control === 'flap';
+  if (falls) draft.laws = { ...draft.laws, pull: 'down' };
+  draft.board = sized(draft, plan, rolls);
+  if (control === 'swing') hangPegs(draft);
+  amendBody(draft, YOU, {
+    speed,
+    gait,
+    heavy: falls || bodyIn(draft, YOU)?.heavy === true,
+    ghostly: control === 'hand',
+    stock: stockOf(1, {
+      place: encloses ? 'edges' : plan === 'lanes' ? 'bottom' : place,
+    }),
+  });
+  for (const kind of draft.idle) {
+    amendBody(draft, kind, {
+      drive: idleDrive(draft, rolls.under(`idle/${String(kind)}`)),
+    });
+  }
+  for (const kind of draft.loose) {
+    const body = bodyIn(draft, kind);
+    if (body === null) continue;
+    const by = rolls.under(`gait/${String(kind)}`);
+    amendBody(draft, kind, gaitOf(draft, body, by));
+  }
+  raise(draft);
+  if (!isWaitedFor(draft)) {
+    const seconds = Math.max(45, Math.min(120, 85 / draft.heat));
+    draft.losses.push({ when: 'late', ticks: Math.round(seconds * TICKS) });
+  }
+  const { board, laws, kinds, rules, reactions, aim, losses } = draft;
+  const { deed, meter, lives, leads } = draft;
+  return {
+    board,
+    laws,
+    kinds,
+    rules,
+    reactions,
+    aim,
+    losses,
+    control,
+    deed,
+    meter,
+    lives,
+    quickens: 0.08 + 0.07 * rolls.share('quickens'),
+    leads,
+  };
+}
