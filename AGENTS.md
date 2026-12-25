@@ -20,3 +20,8 @@ model and totals. When writes are allowed, repeat with `--append` to update
 If usage counters are unavailable or the write fails, say so at handoff and
 include the branch and PR when known. Never pass transcript estimates to the
 importer as measured usage.
+
+For a read-only cost report, run `python3 .claude/costs/codex_usage.py`.
+When asked for an estimate without counters, use the
+[Codex history replay](.claude/costs/replay/README.md) from a trusted checkout.
+Report the script's assumptions, coverage and figures. Keep the report local.
