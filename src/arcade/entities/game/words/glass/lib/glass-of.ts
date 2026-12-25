@@ -40,7 +40,6 @@ function partiesOf(aim: Aim): ReadonlyArray<KindId | undefined> {
   return 'from' in aim ? [aim.from, aim.to] : [];
 }
 
-/** How many it takes, or how long. */
 function countOf(aim: Aim): number {
   if (aim.want === 'last') return secondsOf(aim.ticks);
   return 'count' in aim ? aim.count : 0;

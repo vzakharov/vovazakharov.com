@@ -104,7 +104,6 @@ function lossTold({ design, tell }: Teller, loss: Loss): Told {
   }
 }
 
-/** What the player's own trail and tail do. */
 function wakeTold(teller: Teller): Told[] {
   const { design, tell } = teller;
   const { laws, rules } = design;
@@ -125,7 +124,6 @@ function wakeTold(teller: Teller): Told[] {
   return lines;
 }
 
-/** What comes out of things, and what spreads. */
 function increaseTold({ design: { kinds, aim }, tell }: Teller): Told[] {
   return kinds.flatMap((shape, kind) => {
     const lines: Told[] = [];
@@ -146,7 +144,6 @@ function increaseTold({ design: { kinds, aim }, tell }: Teller): Told[] {
   });
 }
 
-/** What there is to fear, for the player and for what they have done. */
 export function perilsTold(teller: Teller): Told[] {
   const { design } = teller;
   const against = actsOf(design).filter(

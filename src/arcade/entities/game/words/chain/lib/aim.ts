@@ -82,7 +82,6 @@ function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
   return want(figures, patterns, { K: whom, W: who }, said);
 }
 
-/** What the round is won by. */
 export function aimTold(teller: Teller): Told {
   const { design, cast, speaker, want } = teller;
   const { aim } = design;
