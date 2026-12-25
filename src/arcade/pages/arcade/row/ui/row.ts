@@ -2,13 +2,18 @@ import type { Held, Machine } from '@/arcade/widgets/machine';
 
 import { type Stand, standIn } from './stand';
 
+/** The machine somebody stands before, or is on their way to. */
+export type Placed = { standsAt: number };
+
+/** What a machine holds; null until it has been found. */
+export type WithNullableGame = { game: Held | null };
+
 /** A machine of the row that stands on the page. */
-export type Standing = {
+export type Standing = WithNullableGame & {
   readonly nth: number;
   readonly stand: Stand;
   /** Null until somebody has come to rest near it. */
   machine: Machine | null;
-  held: Held | null;
   /** Whether the sign over its glass says what it holds. */
   isSigned: boolean;
   /** What its clock says, which goes only while it shows itself, so that nothing on its glass leaps. */
@@ -27,29 +32,31 @@ const LONGEST = 500;
 /** How far from the front a machine is looked for: nearest first, ahead before behind. */
 const NEAR = [0, 1, -1, 2, -2] as const;
 
-export type Row = {
-  /** `root` is the cabinet of the machine at `nth`; what comes back takes it away. */
+/** `root` is the cabinet of the machine at `nth`; what comes back takes it away. */
+export type CanStand = {
   stood: (nth: number, root: HTMLElement) => () => void;
+};
+
+export type Row = CanStand & {
   at: (nth: number) => Standing | undefined;
   /** Puts every cabinet where it is seen from `position`. */
   place: (position: number) => void;
   /** Has the machines about `front` looked for, that one first. */
-  seek: (front: number) => void;
+  seek: (standsAt: number) => void;
   /** Has the machine at `nth` looked for anew. */
   forget: (nth: number) => void;
   /** Shows `standing` as it is when nobody plays it, its title first. */
   rewind: (standing: Standing, now: number) => void;
-  /** Paints one frame: the front one, unless `isBusy` with a play, and at most one more. */
+  /** Paints one frame: the front one, unless `isInPlay`, and at most one more. */
   show: (frame: Frame) => void;
 };
 
-type Frame = {
-  front: number;
+type Frame = Placed & {
   /** The page's clock, and how long the last frame took, in milliseconds. */
-  now: number;
-  gone: number;
+  clockNow: number;
+  sinceLast: number;
   /** Whether somebody plays the machine in front, and paints it. */
-  isBusy: boolean;
+  isInPlay: boolean;
   /** Whether the row stands still, and there is time for what takes long. */
   isStill: boolean;
 };
@@ -71,14 +78,14 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
   };
   /** Sees whether what `standing` holds has been found: making it takes a while the first time. */
   const look = (standing: Standing, now: number): void => {
-    const held = standing.machine?.held() ?? null;
-    if (held === null || held === standing.held) return;
-    const isNew = held.text !== standing.held?.text;
-    standing.held = held;
+    const game = standing.machine?.held() ?? null;
+    if (game === null || game === standing.game) return;
+    const isNew = game.text !== standing.game?.text;
+    standing.game = game;
     if (isNew) {
       rewind(standing, now);
       standing.isSigned = false;
-      standing.stand.wear(held.look);
+      standing.stand.wear(game.look);
     }
     onFound(standing);
   };
@@ -94,8 +101,8 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
   };
   /** Lights the sign of a machine that has a name by now; whether there was one to light. */
   const sign = (standing: Standing): boolean => {
-    const { held, machine, isSigned, stand } = standing;
-    if (isSigned || held === null || machine === null) return false;
+    const { game, machine, isSigned, stand } = standing;
+    if (isSigned || game === null || machine === null) return false;
     stand.sign(machine.marquee);
     standing.isSigned = true;
     return true;
@@ -108,7 +115,7 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
         nth,
         stand,
         machine: null,
-        held: null,
+        game: null,
         isSigned: false,
         clock: 0,
         dueAt: 0,
@@ -121,8 +128,8 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
     place: (position) => {
       for (const { nth, stand } of row.values()) stand.place(nth - position);
     },
-    seek: (front) => {
-      const near = NEAR.flatMap((off) => row.get(front + off) ?? []);
+    seek: (standsAt) => {
+      const near = NEAR.flatMap((off) => row.get(standsAt + off) ?? []);
       if (near.every(({ machine }) => machine !== null)) return;
       prefer(near.map(({ nth }) => nth));
       for (const standing of near) {
@@ -134,21 +141,21 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
       if (standing !== undefined) standing.machine = null;
     },
     rewind,
-    show: ({ front, now, gone, isBusy, isStill }) => {
-      const first = row.get(front);
-      const isMade = first?.held !== null;
-      if (first !== undefined && !isBusy && (isStill || isMade)) {
-        paint(first, now, gone);
+    show: ({ standsAt, clockNow: now, sinceLast, isInPlay, isStill }) => {
+      const first = row.get(standsAt);
+      const isMade = first?.game !== null;
+      if (first !== undefined && !isInPlay && (isStill || isMade)) {
+        paint(first, now, sinceLast);
       }
       // What takes long is done one to a frame.
-      if (isStill && !isBusy && first !== undefined && sign(first)) return;
-      const others = [...row.values()].filter(({ nth }) => nth !== front);
-      if (isStill && !isBusy && others.some((other) => sign(other))) return;
+      if (isStill && !isInPlay && first !== undefined && sign(first)) return;
+      const others = [...row.values()].filter(({ nth }) => nth !== standsAt);
+      if (isStill && !isInPlay && others.some((other) => sign(other))) return;
       const due = others
-        .filter(({ held, dueAt }) => dueAt <= now && (isStill || held !== null))
+        .filter(({ game, dueAt }) => dueAt <= now && (isStill || game !== null))
         .toSorted((one, other) => one.dueAt - other.dueAt)[0];
       if (due === undefined) return;
-      const each = isBusy ? EACH_ASIDE : EACH;
+      const each = isInPlay ? EACH_ASIDE : EACH;
       paint(due, now, due.dueAt === 0 ? 0 : now - due.dueAt + each);
       due.dueAt = now + each;
     },

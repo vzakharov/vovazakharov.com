@@ -1,17 +1,14 @@
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import type { Heard } from '@/arcade/widgets/machine';
 
+import type { CanMute } from '../model/visit';
+
 /** What the page is heard through. */
-export type Speaker = CanDispose & {
+export type Speaker = CanMute & {
   /** Where to sound; null until somebody has pressed something. */
   heard: () => Heard;
-  mute: (isMuted: boolean) => void;
 };
 
-type Session = { type: string };
-
-const isSession = (value: unknown): value is Session =>
+const isSession = (value: unknown): value is { type: string } =>
   typeof value === 'object' && value !== null && 'type' in value;
 
 /** Seconds the sound takes to come and go, so that neither clicks. */

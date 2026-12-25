@@ -2,19 +2,19 @@
 
 import { useId } from 'react';
 
-import classes from './insides.module.scss';
+import { Dials } from '../../parts';
 
-type HeatProps = { heat: number; onTurn: (heat: number) => void };
+type HeatProps = { setTo: number; onTurn: (heat: number) => void };
 
 const NAME = 'Heat';
 
 const RANGE = { min: 0.35, max: 2.2, step: 0.05 };
 
 /** How hard an act is. */
-export function Heat({ heat, onTurn }: HeatProps) {
+export function Heat({ setTo, onTurn }: HeatProps) {
   const id = useId();
   return (
-    <div className={classes['dials']}>
+    <Dials>
       <label htmlFor={id}>
         <span>{NAME}</span>
         <input
@@ -22,13 +22,13 @@ export function Heat({ heat, onTurn }: HeatProps) {
           aria-label={NAME}
           type="range"
           {...RANGE}
-          value={heat}
+          value={setTo}
           onChange={({ target }) => {
             onTurn(Number(target.value));
           }}
         />
-        <output>{heat}</output>
+        <output>{setTo}</output>
       </label>
-    </div>
+    </Dials>
   );
 }

@@ -25,7 +25,7 @@ export type Look = CSSProperties &
 
 /** What one cabinet has of its own, whatever game is in it. */
 export type Trim = Slotted & {
-  board: Board;
+  cladding: Board;
   grille: (typeof GRILLES)[number];
   /** Its paints and its print, as its style sheet asks for them. */
   style: Look;
@@ -36,7 +36,7 @@ export function trimOf(number: string): Trim {
   const rolls = rollsOf(number).under('cabinet');
   const paints = rolls.among('paints', PAINTINGS);
   const [a, b, c, d, ground] = paints;
-  const board = rolls.weighed<Board>('board', [
+  const cladding = rolls.weighed<Board>('board', [
     ['black', 6],
     ['navy', 2],
     ['oxblood', 2],
@@ -45,7 +45,7 @@ export function trimOf(number: string): Trim {
   ]);
   const ball = rolls.among('ball', PLASTICS);
   return {
-    board,
+    cladding,
     grille: rolls.among('grille', GRILLES),
     slots: rolls.happens('slots', 0.6) ? 2 : 1,
     style: {
@@ -54,7 +54,7 @@ export function trimOf(number: string): Trim {
       '--c': c,
       '--d': d,
       '--ground': ground,
-      '--board': CLADDING[board],
+      '--board': CLADDING[cladding],
       '--strip': rolls.happens('strip', 0.4)
         ? b
         : rolls.among('strips', EDGINGS),

@@ -1,35 +1,40 @@
 import type { Played } from '@/arcade/features/shelf';
-import type { Held, Trouble } from '@/arcade/widgets/machine';
+import type { Trouble } from '@/arcade/widgets/machine';
+
+import type { Placed, WithNullableGame } from '../../row';
 
 /** What is laid out beside the machine in front: its insides, or the tickets of the games played. */
 export type Beside = 'nothing' | 'insides' | 'tickets';
 
+/** Whether a machine holds what somebody said rather than its own. */
+export type WhetherRewired = { isRewired: boolean };
+
+/** Why the last sentence said is no game. */
+export type WithNullableTrouble = { trouble: Trouble | null };
+
+/** The games played here, the latest first. */
+export type WithGames = { games: readonly Played[] };
+
+type Found = WithNullableGame & WithNullableTrouble & WhetherRewired;
+
 /** What of a visit the page says in words and buttons. */
-export type Sight = {
-  /** The machine somebody stands before, or is on their way to. */
-  front: number;
-  /** The one nearest to the middle of the hall while the row slides. */
-  passing: number;
-  /** What the one in front holds; null until it has been found. */
-  held: Held | null;
-  /** Whether it holds what somebody said rather than its own. */
-  isRewired: boolean;
-  /** Why the last sentence said is no game. */
-  trouble: Trouble | null;
-  playing: 'nobody' | 'you' | 'expert';
-  beside: Beside;
-  isMuted: boolean;
-  /** Whether the lights are out for a run down the hall. */
-  isDark: boolean;
-  /** The games played here, the latest first. */
-  games: readonly Played[];
-};
+export type Sight = Placed &
+  Found &
+  WithGames & {
+    /** The one nearest to the middle of the hall while the row slides. */
+    nearest: number;
+    playing: 'nobody' | 'you' | 'expert';
+    beside: Beside;
+    isMuted: boolean;
+    /** Whether the lights are out for a run down the hall. */
+    isDark: boolean;
+  };
 
 /** What everybody sees on coming in. */
 const DOORWAY: Sight = {
-  front: 1,
-  passing: 1,
-  held: null,
+  standsAt: 1,
+  nearest: 1,
+  game: null,
   isRewired: false,
   trouble: null,
   playing: 'nobody',

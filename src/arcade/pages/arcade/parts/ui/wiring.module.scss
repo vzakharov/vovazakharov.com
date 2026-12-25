@@ -1,0 +1,22 @@
+// Outlined in the white print of the board, as every part of it is.
+.row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 0 0 10px;
+  padding: 5px 8px 5px 12px;
+  border: 1.5px solid rgb(236 251 233 / 34%);
+  border-radius: 3px;
+
+  h3 {
+    margin: 0;
+    font: 600 18px/44px var(--font-label);
+  }
+}
+
+@media (width <= 700px) and (orientation: portrait) {
+  .row {
+    grid-template-columns: 50px minmax(0, 1fr);
+    padding-inline: 8px 4px;
+  }
+}

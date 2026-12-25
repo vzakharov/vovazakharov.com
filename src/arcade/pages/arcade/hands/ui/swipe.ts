@@ -22,8 +22,8 @@ export function swipesOn(
   { isFree, onDrag, onLetGo, onTap }: Swiped,
   signal: AbortSignal,
 ): void {
-  type Drag = { id: number; from: number; at: number; when: number };
-  let drag: Drag | null = null;
+  let drag: { id: number; from: number; at: number; when: number } | null =
+    null;
   let [speed, isMoved] = [0, false];
 
   hall.addEventListener(

@@ -4,26 +4,22 @@ import { useCallback, useMemo } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import type { Visit } from '../../visit';
+import type { WhetherRewired, WithVisit } from '../../visit';
 import { type Look, trimOf } from '../lib/trim';
 import classes from './cabinet.module.scss';
 import { CoinDoor } from './coin-door';
-import { Panel } from './panel';
+import { type Marked, Panel } from './panel';
 
-type CabinetProps = {
-  nth: number;
-  /** How many cabinets to the right of the middle it stands; undefined once the visit moves it. */
-  offset: number | undefined;
-  isFront: boolean;
-  /** The name of its game; null until that is known. */
-  title: string | null;
-  isRewired: boolean;
-  isFeat: boolean;
-  /** Whether somebody is playing it. */
-  isPlayed: boolean;
-  /** Null until the page is awake. */
-  visit: Visit | null;
-};
+type CabinetProps = Marked &
+  WhetherRewired &
+  WithVisit & {
+    nth: number;
+    /** How many cabinets to the right of the middle it stands; undefined once the visit moves it. */
+    offset: number | undefined;
+    isFront: boolean;
+    /** The name of its game; null until that is known. */
+    title: string | null;
+  };
 
 /** One machine of the row, in the paint its number gives it. */
 export function Cabinet({
@@ -36,7 +32,7 @@ export function Cabinet({
   isPlayed,
   visit,
 }: CabinetProps) {
-  const { board, grille, slots, style } = useMemo(
+  const { cladding, grille, slots, style } = useMemo(
     () => trimOf(String(nth)),
     [nth],
   );
@@ -50,7 +46,7 @@ export function Cabinet({
     <article
       ref={stand}
       className={cx(classes['cabinet'], isFront && classes['front'])}
-      data-board={board}
+      data-board={cladding}
       aria-label={`Machine ${String(nth)}: ${name}`}
       aria-hidden={!isFront}
       inert={!isFront}

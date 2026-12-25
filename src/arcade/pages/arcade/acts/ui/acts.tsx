@@ -13,35 +13,37 @@ import {
   withAnother,
   withoutAct,
 } from '../../language';
+import { type HandlesLook, Press } from '../../parts';
 import { ActBoard } from './act';
-import classes from './insides.module.scss';
-import type { Looked } from './wiring';
+import classes from './acts.module.scss';
 
-type ActsProps = {
-  script: Script;
-  held: Held;
-  onLook: (looked: Looked) => void;
-  onRewrite: (script: Script) => void;
+type ActsProps = HandlesLook & {
+  written: Script;
+  /** The machine's own of the same. */
+  holds: Held;
+  onRewrite: (written: Script) => void;
 };
 
 /** The acts of a game in the order they are played, one of them open where there are several. */
-export function Acts({ script, held, onLook, onRewrite }: ActsProps) {
+export function Acts({ written, holds, onLook, onRewrite }: ActsProps) {
   const [open, setOpen] = useState<number | null>(0);
-  const { verdicts } = held;
-  const { number, acts } = script;
+  const { number, acts } = written;
   const dice = rollsOf(number);
   const isAlone = acts.length === 1;
   const boards = acts.flatMap((act, nth) => {
-    const cast = held.acts[nth];
+    const cast = holds.acts[nth];
     if (cast === undefined) return [];
     const board = (
       <ActBoard
         key={nth}
-        {...{ act, cast, verdicts, onLook }}
-        dice={diceOfAct(dice, nth)}
-        stands={isAlone ? 'alone' : 'act'}
+        written={act}
+        holds={cast}
+        {...{ isAlone, onLook }}
+        verdictOn={(one) => holds.verdicts.get(one) ?? null}
+        thrown={diceOfAct(dice, nth)}
+        deep={0}
         onRewrite={(next) => {
-          onRewrite(withAct(script, nth, next));
+          onRewrite(withAct(written, nth, next));
         }}
       />
     );
@@ -67,32 +69,28 @@ export function Acts({ script, held, onLook, onRewrite }: ActsProps) {
               {open === nth && (
                 <>
                   {board}
-                  <button
-                    type="button"
-                    className={classes['act']}
-                    onClick={() => {
+                  <Press
+                    onPress={() => {
                       setOpen(Math.max(0, nth - 1));
-                      onRewrite(withoutAct(script, nth));
+                      onRewrite(withoutAct(written, nth));
                     }}
                   >
                     Take this act off
-                  </button>
+                  </Press>
                 </>
               )}
             </details>
           ))}
       <div className={classes['next']}>
-        <button
-          type="button"
-          className={classes['act']}
-          onClick={() => {
+        <Press
+          onPress={() => {
             setOpen(acts.length);
-            onRewrite(withAnother(script));
+            onRewrite(withAnother(written));
           }}
         >
           And then another act
-        </button>
-        <p>
+        </Press>
+        <p className={classes['note']}>
           <b>then</b> {JOINTS.following}
         </p>
       </div>

@@ -1,10 +1,8 @@
-import type { Trouble } from '@/arcade/widgets/machine';
-
-import { troubleOf } from '../../language';
+import { type Glossed, troubleOf } from '../../language';
+import type { WithNullableTrouble } from '../../visit';
 import classes from './insides.module.scss';
-import type { Looked } from './wiring';
 
-type GlossProps = { trouble: Trouble | null; looked: Looked | undefined };
+type GlossProps = WithNullableTrouble & { looked: Glossed | undefined };
 
 /** A line that stays in sight however far the board is scrolled: why the last thing said makes no game, or what the word looked at means. */
 export function Gloss({ trouble, looked }: GlossProps) {

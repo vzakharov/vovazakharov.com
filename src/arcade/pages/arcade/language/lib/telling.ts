@@ -1,3 +1,5 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import {
   type Fault,
   type Genome,
@@ -70,7 +72,7 @@ export const summedOfParts = (verdict: Verdict): string =>
     : `One part of it went like this. ${summed(verdict)}`;
 
 /** Who tried a game, and what became of them. */
-export type Tester = { who: string; fared: string };
+export type Tester = Named & { fared: string };
 
 const UNASKED = 'was not asked';
 
@@ -83,22 +85,22 @@ export function testers({ fault, best, novices }: Verdict): Tester[] {
     : `lasted ${seconds} seconds`;
   return [
     {
-      who: 'The one who does nothing',
+      name: 'The one who does nothing',
       fared: fault === 'idle' ? 'won' : 'lost',
     },
     {
-      who: 'The one who shakes the stick',
+      name: 'The one who shakes the stick',
       fared: isShaken ? 'won' : fault === 'idle' ? UNASKED : 'lost',
     },
     {
-      who: 'The beginner',
+      name: 'The beginner',
       fared:
         fault === null
           ? `won ${String(novices)} times of ${String(NOVICES)}`
           : UNASKED,
     },
     {
-      who: 'The expert',
+      name: 'The expert',
       fared: isShaken || fault === 'idle' ? UNASKED : expert,
     },
   ];

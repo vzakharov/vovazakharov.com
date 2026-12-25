@@ -1,33 +1,35 @@
-import type { Named } from '@/kernel/shared/typings';
-
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Genome } from '@/arcade/entities/game';
 
-import { choicesOf } from '../../language';
+import { choicesOf, type Glossed } from '../../language';
 import { Chip } from './chip';
-import classes from './insides.module.scss';
+import { Chips } from './chips';
+import classes from './wiring.module.scss';
 
 const FIT = 'The words that fit';
 
-/** A word somebody looks at, and what it means. */
-export type Looked = Named & { means: string };
+/** Hears of each word somebody looks at. */
+export type HandlesLook = { onLook: (looked: Glossed) => void };
 
-type WiringProps = {
-  genome: Genome;
-  /** Its act's own. */
-  dice: Rolls;
-  onLook: (looked: Looked) => void;
+/** What the words of one act are chosen by. */
+export type Thrown = HandlesLook & {
+  /** The act's own dice. */
+  thrown: Rolls;
+};
+
+type WiringProps = Thrown & {
+  said: Genome;
   onSwap: (genome: Genome) => void;
 };
 
 /** Every place of an act's sentence with the words that fit there, those that are in it in their sockets. */
-export function Wiring({ genome, dice, onLook, onSwap }: WiringProps) {
+export function Wiring({ said, thrown, onLook, onSwap }: WiringProps) {
   return (
     <section aria-label={FIT}>
-      {choicesOf(genome, dice).map(({ part, words }, at) => (
+      {choicesOf(said, thrown).map(({ part, words }, at) => (
         <div key={`${part}/${String(at)}`} className={classes['row']}>
           <h3>{part}</h3>
-          <div className={classes['chips']}>
+          <Chips>
             {words.map(({ name, means, isSaid, makes }) => (
               <Chip
                 key={name}
@@ -41,7 +43,7 @@ export function Wiring({ genome, dice, onLook, onSwap }: WiringProps) {
                 }}
               />
             ))}
-          </div>
+          </Chips>
         </div>
       ))}
     </section>

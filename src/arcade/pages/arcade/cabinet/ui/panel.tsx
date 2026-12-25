@@ -4,12 +4,17 @@ import classes from './panel.module.scss';
 const STICK: Hold = 'stick';
 const BUTTON: Hold = 'button';
 
-type PanelProps = {
-  /** Undefined until the page is awake. */
-  onPlay: (() => void) | undefined;
+/** What has come of a machine here, and what is on. */
+export type Marked = {
   /** Whether somebody here won what the expert never did. */
   isFeat: boolean;
+  /** Whether somebody is playing it. */
   isPlayed: boolean;
+};
+
+type PanelProps = Marked & {
+  /** Undefined until the page is awake. */
+  onPlay: (() => void) | undefined;
 };
 
 const PRESS = 'The machine’s button: press to play';

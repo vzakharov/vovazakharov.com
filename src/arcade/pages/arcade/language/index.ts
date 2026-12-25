@@ -18,7 +18,7 @@ export {
   type Place,
   placeAt,
 } from './lib/address';
-export { choicesOf, hasDoor } from './lib/choices';
+export { choicesOf, type Glossed, hasDoor } from './lib/choices';
 export {
   aimOf,
   plainly,
