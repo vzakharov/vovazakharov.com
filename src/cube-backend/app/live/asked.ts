@@ -10,6 +10,7 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   BYTES_32,
+  drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -50,6 +51,12 @@ export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
     (await asked(namespace, ray, LEDGER_PATH)).text();
+
+/** What is drawn in each restroom of the world of `namespace`, by its key, as the JSON of `STROKES`, `null` where nothing is. */
+export const drawnIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (room: string): Promise<string> =>
+    (await asked(namespace, ray, drawingPathOf(room))).text();
 
 /** Has the world of `namespace` end every session opened with a key of one of `marks`. */
 export const retiresIn =

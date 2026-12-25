@@ -5,8 +5,16 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import { cutKind, isPassable } from './doorways';
 import type { RolledMaze } from './maze';
 import { portalAt } from './portals';
-import { type Cell, type InRoomOf, isRoom, type Room, roomKey } from './room';
-import { type Step, stepped, STEPS } from './rooms';
+import {
+  type Cell,
+  type InRoomOf,
+  isRoom,
+  type Room,
+  roomKey,
+  type Step,
+  stepped,
+  STEPS,
+} from './room';
 import { type DoorWall, isSameWall } from './wall-frame';
 
 /**

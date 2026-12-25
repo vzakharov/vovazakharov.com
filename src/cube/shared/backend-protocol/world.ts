@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { STROKES } from './drawing';
 import { CUBLES, ENTRIES, MOUNT } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
 import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
@@ -9,10 +10,11 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * whoever is signed in, and the last `seq` of the ledger the page starts
  * from. `take` has a room's find. `strike` spends a match of `box`, wherever
  * the player is, and `light` puts the one still burning to the room's
- * mannequin. `go` takes the player to a room of theirs, wherever they are, and
- * `back` to where they were before a tax still `owed`. `risen` says the player
- * has watched their death through; `free` gives cubles, where the server's
- * world is a preview.
+ * mannequin. `pick` has the sheet of paper that is blowing through a room, and
+ * `pin` hangs it in a restroom with `strokes` on it. `go` takes the player to a
+ * room of theirs, wherever they are, and `back` to where they were before a tax
+ * still `owed`. `risen` says the player has watched their death through; `free`
+ * gives cubles, where the server's world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({
@@ -24,6 +26,12 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
+  NUMBERED.extend({ do: z.literal('pick'), room: ROOM_KEY }),
+  NUMBERED.extend({
+    do: z.literal('pin'),
+    room: ROOM_KEY,
+    strokes: STROKES,
+  }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
@@ -51,6 +59,9 @@ const DENIALS = [
   'no-box',
   'full',
   'empty',
+  'has-sheet',
+  'no-sheet',
+  'hung',
   'too-far',
   'dead',
   'not-yours',

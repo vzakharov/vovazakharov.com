@@ -26,7 +26,7 @@ export type Stroke = z.infer<typeof STROKE>;
  * What a player drew, as the pen went and never as an image, in the order it
  * was drawn.
  */
-export const DRAWING = z
+export const STROKES = z
   .array(STROKE)
   .min(1)
   .max(MOST_JOTTED.strokes)
@@ -37,4 +37,11 @@ export const DRAWING = z
     'Too many points',
   );
 
-export type Drawing = z.infer<typeof DRAWING>;
+export type Drawing = z.infer<typeof STROKES>;
+
+/** Where the Worker answers anybody with the `STROKES` of the drawing in the restroom its `room` names, null where none hangs. */
+export const DRAWING_PATH = '/drawing';
+
+/** `DRAWING_PATH`, asked about the restroom of key `room`. */
+export const drawingPathOf = (room: string): string =>
+  `${DRAWING_PATH}?${new URLSearchParams({ room }).toString()}`;

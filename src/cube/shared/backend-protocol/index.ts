@@ -1,10 +1,12 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
-  DRAWING,
   type Drawing,
+  DRAWING_PATH,
+  drawingPathOf,
   JOTTED_ON,
   MOST_JOTTED,
   type Stroke,
+  STROKES,
 } from './drawing';
 export {
   ENTRIES,
@@ -15,6 +17,8 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Receipt,
+  type Sheet,
   thingOf,
   type Writing,
 } from './ledger';
@@ -37,6 +41,7 @@ export {
   type Presence,
   PRESENCE_SOCKET,
   type Pushed,
+  ROOM_KEY,
   SCREAM_CARRIES,
   WAY_THROUGH,
 } from './presence';

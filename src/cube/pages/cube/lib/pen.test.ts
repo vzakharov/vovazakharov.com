@@ -4,11 +4,11 @@ import { describe, it } from 'node:test';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import {
-  DRAWING,
   type Drawing,
   JOTTED_ON,
   MOST_JOTTED,
   type Stroke,
+  STROKES,
 } from '@/cube/shared/backend-protocol';
 
 import {
@@ -110,7 +110,7 @@ describe('a stroke', () => {
 
   it('stays on the sheet, in its whole units', () => {
     const stroke = drawn((at) => ({ x: at * 1.3 - 60, y: 990 + at / 9 }), 700);
-    assert.ok(DRAWING.safeParse([stroke]).success);
+    assert.ok(STROKES.safeParse([stroke]).success);
   });
 });
 
@@ -143,7 +143,7 @@ describe('the ink', () => {
     assert.deepEqual(dry.at(-1), long(3));
     assert.equal(inkLeft(dry), 0);
     assert.equal(added(dry, [1, 1]), dry);
-    assert.ok(DRAWING.safeParse(dry).success);
+    assert.ok(STROKES.safeParse(dry).success);
   });
 
   it('ends with the strokes a drawing may have', () => {
@@ -152,6 +152,6 @@ describe('the ink', () => {
     const dry = added(dots, [6, 6]);
     assert.equal(inkLeft(dry), 0);
     assert.equal(added(dry, [7, 7]), dry);
-    assert.ok(DRAWING.safeParse(dry).success);
+    assert.ok(STROKES.safeParse(dry).success);
   });
 });

@@ -60,7 +60,7 @@ word; Part II is shelved in `docs/cube-pinned/`.
    So 999 from the first day, and no word anywhere of a cheaper beginning.
 
 2. _One drawing per restroom until it is removed, any number of restrooms per
-   player._ — unanswered; the default stands.
+   player._ — "for now, yes", below.
 3. _A drawing is seen by everyone the moment it is pinned, and a take-down with
    a refund ships in Part I._ —
 
@@ -78,6 +78,46 @@ word; Part II is shelved in `docs/cube-pinned/`.
    > but it brings an important detail: any cuble spend should be logged in the
    > ledger very precisely, to be able to know what to revert whenever it
    > becomes a thing.
+
+Asked again in the second report, with these three questions: one drawing to a
+restroom for good, and any number of restrooms to a player; the pin on the usual
+curve, 999 from floor 10 down and over a billion on floor 3; the log of spending
+kept private.
+
+> > one dead end per 512 rooms (portals are one per 480) on 16 public floors
+>
+> one of 512 dead ends? or one of 512 rooms, statistically? because the former
+> would be _way_ too rare
+>
+> > It's called a "restroom" everywhere
+>
+> we never discussed naming btw
+>
+> 1-for now, yes
+>
+> 2 yes
+>
+> 3 all public. my only fear is that we'll overfill the repo if we price every
+> teleport. and I don't think we have to. The ledger should be only for things
+> that should be reversible (world state changed); teleporting/moving to a room
+> isn't one of those things.
+
+So there is no table of the server's own. The ledger's entry for a thing a
+purchase changed says who paid, how much and when; teleports, trips home,
+risings and gifts are written nowhere. The name was picked, as the first message
+asked, and told rather than discussed: he may still change it.
+
+Later, of the session leading `claude/cube-player-traces-8EhGS`
+([vzakharov/vovazakharov.com#322](https://github.com/vzakharov/vovazakharov.com/pull/322)):
+
+> btw wrt reversible-ledger thing, you might want to share the idea with this
+> session: "Cube: own map per player, figures of those away, clean deletion",
+> who's doing some other infrastructural changes rn. Such kind of changes might
+> belong there too as a groundwork for any further cuble-spending activities
+
+So receipts are a commit of their own here, which that branch can take without
+the restrooms, and its session is written to. Until it answers, this branch
+carries them.
 
 ## Design
 
@@ -110,18 +150,25 @@ word; Part II is shelved in `docs/cube-pinned/`.
 - **Pinning**: `pin {room, strokes}`. The server checks that the room is a
   restroom nobody owns, that nothing hangs there, that the player holds a sheet
   and can pay.
-- **Reserved cubles** leave the balance and stay on the drawing's own row until
-  its happening is made, which writes them off. What a player has reserved is
-  the sum over their drawings with nothing made of them yet, so there is no
+- **Reserved cubles** leave the balance and stay on the drawing's own entry
+  until its happening is made, which writes them off. What a player has reserved
+  is the sum over their drawings with nothing made of them yet, so there is no
   second number to drift. Nothing in Part I writes them off: Part II's run does.
-- **The journal**: an append-only table of every movement of cubles, spends and
-  gains alike — whose, when, how many, on exactly what (the thing, and what of
-  it: a mannequin's beat, how many matches, which tax), and the balance after.
-  Gains are in it because which spend used up which bought cubles takes both
-  sides. Until now a charge left only the new balance. It is the server's own
-  table, never the published ledger: a tax tells where a player went and when
-  they died. `charged` and its counterpart for gains are the only two ways a
-  balance moves, so nothing can move one unlogged.
+- **Receipts**: an entry of a thing a purchase changed — a find, a room, a
+  mannequin, a sheet, a drawing — carries `{by, paid, at}`, and a find how many
+  matches it gave. Still one entry to a thing, so the repository grows by things
+  changed and never by moves. What a later purchase changed again has nothing
+  left to undo, so its earlier receipt goes with it. A mannequin that comes back
+  keeps the receipt it was lit under. Beats an append-only list of purchases,
+  which grows without end. An entry written before receipts has none.
+- **It contradicts `claude/cube-player-traces-8EhGS`** (its pull request is
+  still a draft), which writes down privately who took a find and says that no
+  entry does. The operator's "all public" is the later word; whichever branch
+  lands second takes it in, and the receipt's `by` stands in for that branch's
+  `account` column.
+- **A deletion meets receipts and drawings**, which that branch's `undone` does
+  not know yet: a mannequin's receipt names whoever lit it, a deleted player's
+  drawing goes from the wall with its strokes, and its reserved cubles with it.
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
@@ -145,11 +192,11 @@ word; Part II is shelved in `docs/cube-pinned/`.
 
 ## State
 
-- **Built**: nothing.
-- **In flight**: the restroom's law in the world.
-- **Left**: the journal; the interior and its tiles; the sheet; the dialog; the
-  pin and its reservation; privacy and About copy; the board; the preview; the
-  shelf doc.
+- **Built**: the restroom's law, `Setting.isRestroom`, the drawing's schema.
+- **In flight**: the interior, the jotter, receipts.
+- **Left**: the sheet; the pin and its reservation; the jotter and the pinned
+  drawings wired into the page; what the inventory shows of both; privacy and
+  About copy; the board; the preview; the shelf doc.
 
 ## DRY notes
 

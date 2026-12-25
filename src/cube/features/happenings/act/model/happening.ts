@@ -1,6 +1,15 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Clock } from '@/nature/shared/lib/seen';
 
-import type { Altered, Setting } from '@/cube/entities/world';
+import type { Counted } from '@/cube/shared/lib/clock';
+import {
+  type Heading,
+  type Located,
+  type Meddled,
+  roomKey,
+  type Setting,
+} from '@/cube/entities/world';
 
 import {
   type Act,
@@ -19,7 +28,7 @@ import {
 } from '../../staging';
 import { corner, door, unfolding } from './fixtures';
 import { balloon, chairs } from './lingering';
-import { ball, cat, paper } from './passing';
+import { ball, cat, paper, sheetAt } from './passing';
 import { hand, shadow } from './traces';
 import { footsteps, knock, phone, ringOf } from './unseen';
 
@@ -46,6 +55,13 @@ const PACE_NAMES = Object.keys(PACES).filter(
   (name): name is Pace => name in PACES,
 );
 
+/** Whether somebody has picked up the sheet blowing through `setting`'s room in `beat`. */
+const isPicked = (
+  { room }: Setting,
+  { beat }: Counted,
+  sheets: Meddled['sheets'],
+): boolean => sheets.get(roomKey(room)) === beat;
+
 const HOUR = 3600;
 
 /** `clock`'s instant as seconds since the epoch. */
@@ -55,24 +71,29 @@ export const secondsAt = ({ hour, seconds }: Clock): number =>
 /**
  * What goes on by itself in `setting`'s room on floor `n` at `clock`: the
  * quads of that instant in the room's frame and the sounds it is making. A
- * function of the room, the instant and the `mannequins` players have set
- * loose alone — never of who is there or where they look — so everyone in a
- * place at a moment gets one answer, once `portalNear` has answered for it;
- * nearly always it is `NOTHING` itself. Only a viewer with the room's phone
- * `offHook`, in their own hand, has it otherwise.
+ * function of the room, the instant, the `mannequins` players have set loose
+ * and the `sheets` they have picked up alone — never of who is there or where
+ * they look — so everyone in a place at a moment gets one answer, once
+ * `portalNear` has answered for it; nearly always it is `NOTHING` itself. Only
+ * a viewer with the room's phone `offHook`, in their own hand, has it
+ * otherwise.
  */
 export function happening(
   setting: Setting,
   n: number,
   clock: Clock,
   portalNear: PortalsNear,
-  mannequins: Altered['mannequins'],
+  { mannequins, sheets }: Meddled,
   offHook = false,
 ): Happening {
   const now = secondsAt(clock);
   const others = PACE_NAMES.map((pace) =>
     playing(setting, n, pace, now),
-  ).filter((plan) => plan?.kind !== 'mannequin');
+  ).filter(
+    (plan) =>
+      plan?.kind !== 'mannequin' &&
+      (plan?.kind !== 'paper' || !isPicked(setting, plan, sheets)),
+  );
   const plans = [...others, mannequinIn(setting, n, now, mannequins)];
   const played = plans.flatMap((plan) => {
     if (plan === null) return [];
@@ -110,4 +131,22 @@ export function phoneIn(
 ): Ringing | null {
   const plan = playing(setting, n, 'brief', now);
   return plan?.kind === 'phone' ? ringOf(plan, now) : null;
+}
+
+/** A sheet of paper loose in a room: the beat it is, where it is and how it is turned. */
+export type Sheeted = Counted & Located & Heading;
+
+/**
+ * The sheet of paper in `setting`'s room on floor `n` at `now`, seconds since
+ * the epoch, if one is there that nobody has picked up, as `sheets` has it.
+ */
+export function sheetIn(
+  setting: Setting,
+  n: number,
+  now: number,
+  sheets: Meddled['sheets'],
+): Sheeted | null {
+  const plan = playing(setting, n, 'brief', now);
+  if (plan?.kind !== 'paper' || isPicked(setting, plan, sheets)) return null;
+  return { ...pick(plan, 'beat'), ...sheetAt(plan, now - plan.sinceEpoch) };
 }

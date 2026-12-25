@@ -15,8 +15,8 @@ import {
   restroomBy,
   restroomIn,
 } from './restroom';
-import { type Room, roomKey } from './room';
-import { opens, parent, stepped, STEPS } from './rooms';
+import { type Room, roomKey, stepped, STEPS } from './room';
+import { opens, parent } from './rooms';
 import { endsOf, lotSign, type Sold } from './sale';
 import { eastKind, openingsOf, southKind } from './wall-kinds';
 

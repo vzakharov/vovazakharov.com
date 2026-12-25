@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import { DRAWING, type Drawing } from '@/cube/shared/backend-protocol';
+import { type Drawing,STROKES } from '@/cube/shared/backend-protocol';
 
 /** A drawing not pinned yet, with the sheet it is on. */
-const JOTTED = z.object({ sheet: z.string(), drawing: DRAWING });
+const JOTTED = z.object({ sheet: z.string(), drawing: STROKES });
 
 /** `drawing` on `sheet`, as a browser keeps it. */
 export const jottedText = (sheet: string, drawing: Drawing): string =>

@@ -7,18 +7,15 @@ import {
   type Command,
   type Death,
   type Denial,
+  type Drawing,
   type Entry,
   FILMING,
-  type Ledger,
   type Location,
   MATCH_BURNS_FOR,
   MOVEMENT,
   type Movement,
   type News,
-  overlaid,
-  type Writing,
 } from '@/cube/shared/backend-protocol';
-import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
 import type { WithDb } from '@/cube-backend/shared/sql';
@@ -33,9 +30,11 @@ import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
+import { keptIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
+import type { Floor, Rules } from './floor';
 import { gifted } from './gift';
-import type { Floor, Order, Rules } from './orders';
+import type { Order } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
@@ -65,9 +64,6 @@ export class World {
   readonly #floor: Floor;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
-  /** Every entry but players'. */
-  #lasting: Ledger;
-  #altered: Altered;
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
@@ -75,8 +71,13 @@ export class World {
     this.#commit = commit;
     this.#after = after;
     this.#ledger = ledgerIn(parts.db);
-    this.#lasting = overlaid(new Map(), this.#ledger.toldTo(null, 0));
-    this.#altered = alteredBy(this.#lasting);
+    const { chronicle, settle } = keptIn(
+      { ledger: this.#ledger },
+      after,
+      (account, news) => {
+        this.#tell(account, news);
+      },
+    );
     const reach: Reach = {
       ...pick(parts, 'db'),
       show: (presence) => {
@@ -87,7 +88,8 @@ export class World {
       seen: (room) => this.#rooms.seen(room),
       watched: (room) => this.#rooms.watched(room),
       bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
-      isOwn: (account, room) => this.#altered.sold.get(room)?.owner === account,
+      isOwn: (account, room) =>
+        chronicle.altered().sold.get(room)?.owner === account,
       burnsUntil: (account) => {
         const struck = this.#floor.struck.get(account)?.epochMs;
         return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;
@@ -98,24 +100,19 @@ export class World {
       owes: (account, sins) => {
         this.#floor.tell(account, { news: 'sins', sins });
       },
-      settle: (room, beat) => {
-        this.#write({ about: 'mannequin', room: roomKey(room), beat });
-      },
+      settle,
     };
     this.#beings = parts.beings(reach);
     this.#floor = {
       ...pick(parts, 'lyingIn', 'givesFreely'),
-      altered: () => this.#altered,
+      ...chronicle,
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,
       struck: new Map(),
       owed: new Map(),
-      write: (writing) => {
-        this.#write(writing);
-      },
       tell: (account, news) => {
-        this.#after(() => {
-          this.#tell(this.#guestsOf(account), news);
+        after(() => {
+          this.#tell(account, news);
         });
       },
       carry: carrying({
@@ -167,6 +164,11 @@ export class World {
     return this.#ledger.all();
   }
 
+  /** What is drawn on the drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
+  drawnIn(room: string): Drawing | null {
+    return this.#ledger.drawnIn(room);
+  }
+
   /** Ends every session opened with a cube key of one of `marks`. */
   retire(marks: readonly string[]): void {
     this.#commit(() => {
@@ -208,26 +210,11 @@ export class World {
     });
   }
 
-  #write(writing: Writing): void {
-    const entry = this.#ledger.write(writing);
-    const news: News = { news: 'entries', entries: [entry] };
-    this.#after(() => {
-      if (entry.about === 'player') {
-        this.#tell(this.#guestsOf(entry.player), news);
-        return;
-      }
-      this.#lasting = overlaid(this.#lasting, [entry]);
-      this.#altered = alteredBy(this.#lasting);
-      this.#tell(this.#guests, news);
-    });
-  }
-
-  #guestsOf(account: string): Iterable<Guest> {
-    return this.#players.get(account)?.guests ?? [];
-  }
-
-  #tell(guests: Iterable<Guest>, news: News): void {
-    for (const { greeted, send } of guests) if (greeted) send(news);
+  /** `Tell`s it, a page yet to be greeted aside: that one hears of it all then. */
+  #tell(account: string | null, news: News): void {
+    const guests =
+      account === null ? this.#guests : this.#players.get(account)?.guests;
+    for (const { greeted, send } of guests ?? []) if (greeted) send(news);
   }
 
   #kill(account: string, death: Death): void {

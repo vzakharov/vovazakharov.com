@@ -60,10 +60,12 @@ const holding = (balance: number, ...counts: number[]): Partial<WorldLink> => ({
   isSignedIn: () => true,
   purse: () => ({
     balance,
+    reserved: 0,
     matchboxes: counts.map((matches, i) => ({
       room: `9/0/${String(i)}`,
       matches,
     })),
+    sheet: null,
     holdings: new Map(),
   }),
 });

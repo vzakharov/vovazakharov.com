@@ -8,8 +8,8 @@ import { type Doored, doorSides } from './doorway';
 import type { Placed } from './frame';
 import type { InRoom, WallMounted } from './pose';
 import { box, type Facet, facet, type Quad } from './quad';
-import type { InRoomOf, Room } from './room';
-import { opens, type Sided, type Step, STEPS } from './rooms';
+import { type InRoomOf, type Room, type Sided, type Step, STEPS } from './room';
+import { opens } from './rooms';
 
 /**
  * Where a board hangs: on a wall, or, `onPost`, on a post standing at `at`,

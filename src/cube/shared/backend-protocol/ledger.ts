@@ -34,31 +34,73 @@ export const CUBLES = z.number().int().nonnegative();
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
 
+/** One of the beats a room's happenings keep. */
+const BEAT = z.number().int();
+
 /**
- * How one lasting thing stands: a room's `find`, once taken; a `room`,
- * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
- * out, or back for good, posed as in the lingering act of that `beat`; a
- * `player`'s balance and their matchboxes, in the order they found or refilled
- * them.
+ * Whose cubles made a thing what it is, how many, and when, in milliseconds
+ * since the epoch: enough to undo it by.
+ */
+const RECEIPT = z.object({
+  by: BYTES_32,
+  paid: CUBLES,
+  at: z.number().int().positive(),
+});
+
+export type Receipt = z.infer<typeof RECEIPT>;
+
+/** What a purchase made of a room, which an entry written before receipts were does not say. */
+const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
+
+/** A sheet of paper, by the room it was blown through and the beat it was in. */
+const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+
+export type Sheet = z.infer<typeof SHEET>;
+
+/**
+ * How one lasting thing stands: a room's `find`, once taken, and how many
+ * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
+ * room's `mannequin`, once lit — out, or back for good, posed as in the
+ * lingering act of that `beat`; the last `sheet` picked up in a room, and the
+ * beat it lay there in; the `drawing` pinned in a restroom, and how many of
+ * the cubles paid for it are only `reserved`, until it comes alive; a
+ * `player`'s balance, their matchboxes, in the order they found or refilled
+ * them, and the sheet they hold.
  *
- * Every entry is published in the repository.
+ * Every entry is published in the repository, so there is one for each thing
+ * players change and none for what leaves the world as it was: a trip, a
+ * rising, a gift.
  */
 export const ENTRY = z.discriminatedUnion('about', [
-  OF_ROOM.extend({ about: z.literal('find') }),
-  OF_ROOM.extend({
+  BOUGHT.extend({
+    about: z.literal('find'),
+    matches: z.number().int().positive().optional(),
+  }),
+  BOUGHT.extend({
     about: z.literal('room'),
     owner: BYTES_32,
     mount: MOUNT,
   }),
-  OF_ROOM.extend({
+  BOUGHT.extend({
     about: z.literal('mannequin'),
-    beat: z.number().int().nullable(),
+    beat: BEAT.nullable(),
+  }),
+  OF_ROOM.extend({
+    about: z.literal('sheet'),
+    beat: BEAT,
+    receipt: RECEIPT,
+  }),
+  OF_ROOM.extend({
+    about: z.literal('drawing'),
+    receipt: RECEIPT,
+    reserved: CUBLES,
   }),
   WRITTEN.extend({
     about: z.literal('player'),
     player: BYTES_32,
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
+    sheet: SHEET.optional(),
   }),
 ]);
 

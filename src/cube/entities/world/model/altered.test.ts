@@ -12,6 +12,7 @@ const MOUNT = {
   facing: { u: -1, v: 0 },
   onPost: false,
 };
+const SHEET = { room: '20/9/9', beat: 77 };
 
 const ENTRIES: readonly Entry[] = [
   { seq: 1, about: 'find', room: '9/1/2' },
@@ -25,6 +26,36 @@ const ENTRIES: readonly Entry[] = [
     player: ME,
     balance: 40,
     matchboxes: [{ room: '9/1/2', matches: 3 }],
+    sheet: SHEET,
+  },
+  { seq: 7, about: 'sheet', ...SHEET, receipt: { by: ME, paid: 14, at: 5 } },
+  {
+    seq: 8,
+    about: 'drawing',
+    room: '3/0/1',
+    receipt: { by: ME, paid: 70, at: 6 },
+    reserved: 70,
+  },
+  {
+    seq: 9,
+    about: 'drawing',
+    room: '3/1/1',
+    receipt: { by: OTHER, paid: 80, at: 7 },
+    reserved: 80,
+  },
+  {
+    seq: 10,
+    about: 'drawing',
+    room: '4/1/1',
+    receipt: { by: ME, paid: 30, at: 8 },
+    reserved: 30,
+  },
+  {
+    seq: 11,
+    about: 'drawing',
+    room: '4/2/1',
+    receipt: { by: ME, paid: 9, at: 9 },
+    reserved: 0,
   },
 ];
 const LEDGER = overlaid(new Map(), ENTRIES);
@@ -41,6 +72,8 @@ describe('alteredBy', () => {
         ['20/7/7', 41],
         ['20/8/7', null],
       ]),
+      sheets: new Map([['20/9/9', 77]]),
+      drawings: new Set(['3/0/1', '3/1/1', '4/1/1', '4/2/1']),
     });
   });
 
@@ -50,10 +83,12 @@ describe('alteredBy', () => {
 });
 
 describe('purseOf', () => {
-  it('is that player’s cubles, things and rooms', () => {
+  it('is that player’s cubles, those their drawings still hold, things and rooms', () => {
     assert.deepEqual(purseOf(LEDGER, ME), {
       balance: 40,
+      reserved: 100,
       matchboxes: [{ room: '9/1/2', matches: 3 }],
+      sheet: SHEET,
       holdings: new Map([['9/1/2', MOUNT]]),
     });
   });
@@ -61,7 +96,9 @@ describe('purseOf', () => {
   it('is empty for a player with no entry yet', () => {
     assert.deepEqual(purseOf(new Map(), OTHER), {
       balance: 0,
+      reserved: 0,
       matchboxes: [],
+      sheet: null,
       holdings: new Map(),
     });
   });

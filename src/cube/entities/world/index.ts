@@ -8,6 +8,7 @@ export {
   type Altered,
   alteredBy,
   type Held,
+  type Meddled,
   type Purse,
   purseOf,
   UNALTERED,
@@ -127,7 +128,9 @@ export {
   HOME_TAX,
   matchboxPriceOf,
   matchesPriceOf,
+  pinPriceOf,
   RESURRECTION_TAX,
+  sheetPriceOf,
   teleportTaxAfter,
 } from './model/price';
 export {
@@ -156,6 +159,9 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type Step,
+  stepped,
+  STEPS,
 } from './model/room';
 export { calledAs } from './model/room-number';
 export {
@@ -166,9 +172,6 @@ export {
   type Sight,
   sight,
   slabRooms,
-  type Step,
-  stepped,
-  STEPS,
   straightSteps,
   type View,
   withBelow,
