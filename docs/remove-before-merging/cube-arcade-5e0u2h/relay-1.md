@@ -144,7 +144,7 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
 27. "how big of a deal would it be to introduce 2-player games? if too big, we
     can postpone this post-merge-to-main / also: the player's "hands" should be
     on the buttons as we play", then "let's not do multiplayer for now" — the
-    hands are with the cube's session; nothing is built for two.
+    hands are built; nothing is built for two.
 28. "side question: how is music generated? sounds nice (sometimes lol)" —
     explained; then nearly one machine in four was found to have no tune and one
     in five its chords over it, and both were mended. He may name machines that
@@ -183,8 +183,8 @@ planner that plays each candidate; **heat** how much harder than thrown.
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
 - Merged: page, picture, sound, words, laws up to `d58e660a6a`, cube up to
-  `7cd1f73447`, together up to `d1c03e6492`, which is finished. Running: laws
-  (sub-slice names `pnpm lint:fsd` refuses), cube (hands on the panel).
+  `b36615edf`, which is finished, together up to `d1c03e6492`, which is finished. Running: laws
+  (sub-slice names `pnpm lint:fsd` refuses).
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
   of its own; run 51770160865 of `bca95343e6` was opened there at 10:33 UTC,
   and 51775237270 of `af7cd15ed8` was sent off at 11:07:

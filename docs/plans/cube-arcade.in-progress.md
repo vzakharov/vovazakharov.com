@@ -95,8 +95,8 @@ Each works on a branch of its own from this one, and the lead merges
   `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
   `ui/arcade.ts` and the backend.
 - **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
-  cabinets, glass, seat, floor 10, the player's own bests. Next are the player's
-  hands on the panel.
+  cabinets, glass, seat, floor 10, the player's own bests and hands; finished,
+  the session is archived.
 - **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
   Sound (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
 
@@ -126,7 +126,10 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] chords stay under the tune, and fewer machines go without one
 - [x] a machine whose worker did not load says it is out of order
 - [x] the player's own best on a machine of the cube, with the place it was won
-- [ ] the player's hands on the stick and the button as they play
+- [x] the player's hands on the stick and the button as they play
+- [ ] an idea, not asked for: a neighbour's figure with its hands on the panel.
+      It takes the sitter's presence id in the `taken` message, a standing place
+      at the panel told to the others, and the body drawn there, both arms out
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
 - [x] shared bases
 - [ ] names of sub-slices in `entities/game`: five findings of `lint:fsd`
