@@ -7,7 +7,7 @@ const NAME_SYLLABLES = 3;
 const NAMES = SYLLABLES ** NAME_SYLLABLES;
 
 /**
- * The name `id` is shown by, in the account window and on a sold room's board.
+ * The name `id` is shown by to anybody, its own player included.
  * Two players may share one, so whatever tells players apart reads `id`.
  */
 export function shownId(id: string): string {
