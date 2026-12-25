@@ -78,6 +78,8 @@ const Evaluated = z.object({
 type EvaluateOptions = {
   /** Waits for the promise the expression returns and parses what it resolves to. */
   readonly awaitPromise?: boolean;
+  /** Counts as the visitor's own press, for what a page may do on nothing else, as taking the pointer. */
+  readonly userGesture?: boolean;
 };
 
 /** A page a script can read values out of. */
@@ -154,12 +156,17 @@ export async function openTab(
     contextId,
     send,
     on,
-    evaluate: async (expression, schema, { awaitPromise = false } = {}) => {
+    evaluate: async (
+      expression,
+      schema,
+      { awaitPromise = false, userGesture = false } = {},
+    ) => {
       const reply = Evaluated.parse(
         await send('Runtime.evaluate', {
           expression,
           returnByValue: true,
           awaitPromise,
+          userGesture,
         }),
       );
       if (reply.exceptionDetails) {

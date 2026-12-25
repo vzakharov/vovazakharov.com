@@ -219,6 +219,7 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
               return button !== undefined;
             })()`,
             z.boolean(),
+            { userGesture: true },
           ),
         { timeoutMs: 20_000, everyMs: 200, missing: `No button says ${label}` },
       );

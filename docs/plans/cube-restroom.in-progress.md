@@ -420,6 +420,10 @@ pen cannot:
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
 - **The inventory has a tab for each kind of thing**: matchboxes, paper, pens.
+- **Each pen in it has a View**, as an empty matchbox has: the pen comes up from
+  the pocket and goes through the same look as one just taken, and gives way to
+  whatever else the hands are wanted for. A button and no key: {V} is for the
+  box in the hands, and no pen stays in them.
 
 ### In the hands
 
@@ -503,8 +507,8 @@ pen cannot:
   ([vzakharov/vovazakharov.com#327](https://github.com/vzakharov/vovazakharov.com/pull/327)),
   merged in whole at `6eca6e1e5e`. That one keeps a preview's player keys apart
   from the live ones: a preview of this branch without it deletes the live key
-  on "Delete my data". Both preview slots share one Worker, and that branch's
-  session is told before each publish.
+  on "Delete my data". Each of the three preview slots has a Worker of its own,
+  and this branch holds the first.
 - **A page that leads to the next sheet by a restroom**, private to him, reckons
   the sheets in the browser from this branch's own code: a change to when or
   where they blow, or to what stands in the rooms, has it built anew.
@@ -512,8 +516,11 @@ pen cannot:
   `restroomsOf(rolled, n, count)` in place of the `32n` and `16n` that four
   tests and `restroom-cube.ts` each walk a floor's blocks by; one home for
   `wallAcross` and `wallsAround`; the vet; `/finalize` on his word.
-- **Asked and not answered**: whether to fix, in a PR of its own, that the tag
-  of the teleport tax hides the price of what is in reach while E still buys it.
+- **Asked and not answered**: whether pens on desks and lab benches are to be
+  one in 15 instead of one in 46, whiteboards as they are; whether the school,
+  floor 3, is to have pens of all four kinds; whether to fix, in a PR of its
+  own, that the tag of the teleport tax hides the price of what is in reach
+  while E still buys it.
 - **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
   the player's Drive. It is minutes of work between finding a sheet and pinning
   it, and the file it would go into is another branch's, still unmerged.
