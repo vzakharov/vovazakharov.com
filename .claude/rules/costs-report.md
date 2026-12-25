@@ -37,15 +37,15 @@ counted twice.
 `cost-ledger` and the default branch's tree of every repository the `gh` user
 can reach, unioned per repository as `.claude/costs/CLAUDE.md` § "Where rows
 live" unions them, and `--repo` just the ones named, so nothing needs cloning.
-The ledgers' history is not read, so a cut row goes unnamed there. A `report.py`
-older than the ledger branch reads the tree alone and undercounts a migrated
-repository. A repository counts by its ledger, not muthur's watermark: the
-ledger is opt-in, so a watermark alone has nothing to count. A row GitHub
-truncates stops the run, since a missing one understates every total it belongs
-to, and these rows are never written back: they are another branch's to change.
-Each row is rated by this checkout's `rates.json` plus the `rates.repo.json` on
-its own repository's `cost-ledger`, since it may name a role only that
-repository rates.
+The ledgers' history is not read, so a row priced from a cut transcript goes
+unnamed there. A `report.py` older than the ledger branch reads the tree alone
+and undercounts a migrated repository. A repository counts by its ledger, not
+muthur's watermark: the ledger is opt-in, so a watermark alone has nothing to
+count. A row GitHub truncates stops the run, since a missing one understates
+every total it belongs to, and these rows are never written back: they are
+another branch's to change. Each row is rated by this checkout's `rates.json`
+plus the `rates.repo.json` on its own repository's `cost-ledger`, since it may
+name a role only that repository rates.
 
 **`contribution.py` is one branch's figures** — dollars, senior-hours, the
 operator's words and the branch's lines per extension — now, or `--at` a past

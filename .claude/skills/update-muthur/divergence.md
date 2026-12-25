@@ -53,9 +53,10 @@ record" holds the three rules this file keeps.
   The files citing a section that moved name its rule instead, and differ in
   nothing else: `.claude/costs/lib/transcript.py`,
   `.claude/costs/lib/orientation.py`, `.claude/costs/oriented.py`,
-  `.claude/costs/hooks/stage-cost-row.sh`,
   `.claude/costs/hooks/start-telemetry-receiver.sh`,
   `.claude/costs/hooks/stop-session-cost.sh` and `.claude/cold-cache/CLAUDE.md`.
+  `.claude/costs/hooks/stage-cost-row.sh` differs in its comments alone, which
+  name each case it stages nothing in where the source cites the section.
 - **The ledger also prices hand-fed Codex usage, ahead of the source**:
   `.claude/costs/import_codex.py` with `.claude/costs/test_import_codex.py` and
   `.claude/rules/costs-codex-import.md`; OpenAI rates in
@@ -64,9 +65,10 @@ record" holds the three rules this file keeps.
   `.claude/costs/lib/prices.py`; `append_row`'s `reconcile` hook in
   `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/lib/checks.py`, with
   `.claude/costs/test_checks.py`, skipping `codex-` rows in the Claude Code
-  total check. `.claude/costs/report.py` says "the models'" rates for it. Claude
-  rows stay byte-identical, so a source edit to these files is merged around the
-  additions rather than ported over them.
+  total check. `.claude/costs/report.py`'s header says "the models' API rates"
+  where the source says Claude's. Claude rows stay byte-identical, so a source
+  edit to these files is merged around the additions rather than ported over
+  them.
 - **Issues are filed by hand here**, `/propose-issue` being declined below, so
   every source passage that hands filing to it says the mechanics instead:
   `.claude/skills/go/SKILL.md` (the parent first where it does not exist),
