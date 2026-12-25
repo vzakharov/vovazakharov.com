@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IS_LIVE } from '@/cube/shared/backend-protocol';
+import { PAGE_WORLD } from '@/cube/shared/backend-protocol';
 
 import { revoke } from './grant';
 
@@ -60,9 +60,11 @@ type WorldFolder = {
   erase: (token: string) => Promise<void>;
 };
 
-/** The folder as the live world has it, or as every other one does, under names of its own. */
-export function folderOf(isLive: boolean): WorldFolder {
-  const named = (name: FileName): string => (isLive ? name : `preview-${name}`);
+/** The folder as `world` has it, every one but the live opening its files' names with its own. */
+export function folderOf(world: string): WorldFolder {
+  const isLive = world === 'live';
+  const named = (name: FileName): string =>
+    isLive ? name : `${world}-${name}`;
 
   const idOf = async (
     token: string,
@@ -121,4 +123,4 @@ export function folderOf(isLive: boolean): WorldFolder {
 }
 
 /** The folder of the world this page is built for. */
-export const folder = folderOf(IS_LIVE);
+export const folder = folderOf(PAGE_WORLD);

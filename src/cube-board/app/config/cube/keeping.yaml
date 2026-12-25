@@ -39,14 +39,14 @@ items:
     fresh: true
     box: [12654, 14470, 380, purple]
     icon: 🧪
-    text: 'The preview has files of its own in the same Drive folder: preview-cube.json and preview-kept.json. With shared files, deleting your data on the preview would have deleted your live key'
+    text: 'Each preview is a world of its own, with a key and a map of its own in the same Drive folder: preview-, preview2- and preview3- files. With shared files, deleting your data on a preview would have deleted your live key'
   - id: k-delete
     type: sticky
     updated: [2026-12-25T08:12:06.000Z, agent:cube]
     fresh: true
     box: [12654, 14720, 380, yellow]
     icon: 🗑️
-    text: '“Delete my data” takes the key and the map out of Drive, clears this browser, and ends the cube’s access at Google. The preview takes only its own two files and leaves the access: Google gives one for both sites'
+    text: '“Delete my data” takes the key and the map out of Drive, clears this browser, and ends the cube’s access at Google. A preview takes only its own two files and leaves the access: Google gives one for all the sites'
   - id: k-window
     type: image
     updated: [2026-12-25T08:12:07.000Z, agent:cube]
