@@ -1,0 +1,100 @@
+{
+  "total": {
+    "inputTokens": 26,
+    "cacheWrite5mTokens": 93415,
+    "cacheWrite1hTokens": 117886,
+    "cacheReadTokens": 1269093,
+    "outputTokens": 9662,
+    "thinkingTokens": 1967,
+    "responses": 12,
+    "costUsd": 1.8573256
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-25T03:54:07.073Z",
+    "contextTokens": 178296,
+    "spend": {
+      "inputTokens": 24,
+      "cacheWrite5mTokens": 93415,
+      "cacheWrite1hTokens": 109515,
+      "cacheReadTokens": 1099170,
+      "outputTokens": 8809,
+      "thinkingTokens": 1183,
+      "responses": 11,
+      "costUsd": 1.7393050000000003
+    }
+  },
+  "sessionId": "9dd5f242-4098-593e-9552-10155657a73a",
+  "branch": "claude/cube-beings-9eppm0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/revive claude/cube-beings-9eppm0",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnPewFGgUZNfXrAhL7",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T03:53:03.484Z",
+  "lastResponseAt": "2026-12-25T03:54:07.073Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 117886,
+    "cacheReadTokens": 1013290,
+    "outputTokens": 6843,
+    "thinkingTokens": 1610,
+    "responses": 8,
+    "costUsd": 1.282678
+  },
+  "subagents": {
+    "inputTokens": 8,
+    "cacheWrite5mTokens": 93415,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 255803,
+    "outputTokens": 2819,
+    "thinkingTokens": 357,
+    "responses": 4,
+    "costUsd": 0.5746475999999999
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 26,
+      "cacheWrite5mTokens": 93415,
+      "cacheWrite1hTokens": 117886,
+      "cacheReadTokens": 1269093,
+      "outputTokens": 9662,
+      "thinkingTokens": 1967,
+      "responses": 12,
+      "costUsd": 1.8573256
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 18,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 40178,
+    ".md": 1826,
+    ".yml": 69,
+    ".prettierignore": 1,
+    ".jsonc": 2,
+    ".html": 317,
+    ".txt": 1,
+    ".json": 1369,
+    ".yaml": 559,
+    ".sh": 93,
+    ".tsx": 1923,
+    ".sql": 103,
+    ".js": 20,
+    ".css": 244,
+    ".wgsl": 73,
+    ".scss": 1463
+  }
+}
