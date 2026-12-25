@@ -329,11 +329,18 @@ three days:
   reaches 2.4 m and through partitions, so it is offered only to a body standing
   between that stall's own. Its door is always wide open, so the paper is seen
   from the room as well.
-- **The sheet**: a press on the paper within reach takes it, `about: 'sheet'` by
-  room and beat in the ledger as a mannequin is, so it is gone for everyone. The
-  paper plays longer than its gusts, so it can be caught. One sheet at a time.
-- **Jotting** is a dialog with the pens a player has: strokes as quantised
-  polylines under a cap, undo, clear. They stay in the browser until pinned.
+- **The sheet**: a press on the paper within reach takes it,
+  `about: 'haunted-sheet'` by room and beat in the ledger as a mannequin is, so
+  it is gone for everyone. The paper plays longer than its gusts, so it can be
+  caught. One sheet at a time, and none of them a gift.
+- **The paper is haunted**, in the ledger, the pocket, the asks and the copy, so
+  that a plain sheet can come later under its own name; code that would hold any
+  sheet says `sheet`. His word for something inside it craving to get out; it
+  beat "restless", "magical", "uneasy" and "hungry". Entries told as `sheet` are
+  renamed by migration 0007, which only the preview's world needs: the live one
+  never had a sheet.
+- **Jotting** is done with the pens a player has: strokes as quantised polylines
+  under a cap, undo, clear. They stay in the browser until pinned.
 - **Pinning**: `pin {room, strokes}`. The server checks that the room is a
   restroom nobody owns, that nothing hangs there, that the player holds a sheet
   and can pay.
@@ -371,11 +378,14 @@ three days:
   own `about: 'pen'` entry and its own list in the pocket. Beats a third kind of
   `find`: a room has one find, the welcome's room must hold a matchbox and a
   pen, and a new kind would change what lies in rooms today.
-- **Pens lie on desks and lab benches and nowhere else**, in about one in 46 of
-  the rooms that have one, as often as a matchbox lies in any. Nine floors stand
-  either: 2 open plan, 5 clean room, 11 wafer, 17 wet lab, 23 agar plate, 29
-  gel, 34 darkroom, 53 stained section and 63 figure 49; none of them has
-  restrooms, so a pen is always carried to where it is used.
+- **A pen lies where its kind is used**: ballpoints and pencils on desks,
+  markers with them on lab benches and alone in the trays of whiteboards,
+  crayons strewn where children play. About one in 46 of the rooms with a desk
+  or a bench has one, as often as a matchbox lies in any, and one in three of
+  those with a whiteboard, which are few. Desks and benches stand on 2, 5, 11,
+  17, 23, 29, 34, 53 and 63, whiteboards on 26 and 63; crayons lie on 3, 9, 15,
+  21, 33 and 57, pencils on 7 and 22 as well. Only 3, 22, 26 and 33 have
+  restrooms too, so a pen is mostly carried to where it is used.
 - **The first pen is a gift like the first matchbox**: each player's own, gone
   from the room for whoever has it, written in no public entry. It lies on the
   desk nearest to where a body falls onto floor 2 that the matchbox is not on,
@@ -384,10 +394,9 @@ three days:
   floor 2 that puts the pen in the room between the landing and the hole.
 - **A pen is 5 cubles on the usual curve**, whatever its kind.
 - **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
-  staying the word for any of them. The kind is rolled by place beside the ink,
-  each with a build, a size, a line and an icon of its own; the gift stays the
-  blue ballpoint. Every ink is as light as any other of its depth, so none is
-  illegible on paper.
+  staying the word for any of them, each with a build, a size, a line and an
+  icon of its own; the gift stays the blue ballpoint. Every ink is as light as
+  any other of its depth, so none is illegible on paper.
 - **Where two inks cross, each channel keeps the darker**, so a drawing looks
   the same whatever order its strokes are drawn in.
 - **A pen's ink is rolled from the room it was found in**; the gift's is
@@ -405,26 +414,26 @@ three days:
 - **{J} brings the sheet out wherever the player stands**, and on a phone a
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
+- **The inventory has a tab for each kind of thing**: matchboxes, paper, pens.
 
 ### In the hands
 
 - **One act takes everything.** What lies for the taking is one union told apart
-  by `as` (`matchbox`, `matches`, `pen`, `sheet`); the aim, the hand, the
-  question to the world, the look before the eyes and the pocket are one path,
-  and only the table of how long a thing is looked at, how it is held and what
-  it sounds like goes by `as`. Beats an act for each, of which there would be
-  four.
+  by `as` (`matchbox`, `matches`, `pen`, `haunted-sheet`); the aim, the hand,
+  the question to the world, the look before the eyes and the pocket are one
+  path, and only the table of how long a thing is looked at, how it is held and
+  what it sounds like goes by `as`. Beats an act for each, of which there would
+  be four.
 - **A pen is looked at as a matchbox is**: brought before the eyes, its cap
   pulled off by the left hand, its tip seen and the cap put back. A pencil and a
   crayon have none, and are turned over.
 - **A sheet is brought up in both hands**, blank and with its own creases, bent
   while it moves.
-- **On its back, in faint pencil**: "Hang what you draw where one sits all
-  alone: / by morning it may have a life of its own." A stall is where one sits
-  all alone, and "may" is true before Part II as after it. It beat "Leave a
-  drawing where the tiles are cold. / By morning it won't do as it's told.",
-  which says less of where, and "This side down. / The other side, once hung by
-  the lavatory, up and about by morning.", which says all of it.
+- **On its back, in faint pencil, a nursery rhyme**: one of the three he kept,
+  each hinting at another part of it. Which one belongs to the sheet, by the
+  room and the beat it blew through, as its creases do, so whoever turns that
+  sheet over reads the same. They beat two lines that told the player what to
+  do, and a tale of a king, whose lines were too long to be a rhyme.
 - **Whoever takes a sheet sees its back then and there**: it comes up, is turned
   over, stays so long enough to read two lines, is turned back and goes in the
   pocket, the body walking on meanwhile. Brought out again it comes up face
@@ -445,6 +454,11 @@ three days:
   middle of an act, on the page's own paper and desk. Beats drawing into the
   scene's texture with a pen in the hand after the pointer, which would lag by a
   frame and blur at the scene's resolution.
+- **What is told over the walk is hushed while the sheet is out**: the dialog is
+  see-through, so the floor's name, the hints and the map would show under the
+  pens.
+- **Accepted**: on a tall phone with its player's nose to a wall, the wall cuts
+  the paper; and the ink is not lit by the room while it is the page's.
 - **Up and down are one clock run forwards and back**, and so are turning over
   and turning back, so whatever the player changes their mind about goes on from
   where it is.
@@ -456,6 +470,10 @@ three days:
   where every other refusal is, the sheet back in the pocket with the drawing on
   it. Beats the sheet coming back before the eyes, for which the dialog would
   have to open by itself.
+- **The player's own drawing hangs with no word from the server of what it is**:
+  the page has it, and hands it to the wall for the pinning it was granted. A
+  drawing asked for would leave the board blank for a moment after the hands let
+  go.
 
 ## Part II, for the shelf
 
@@ -466,34 +484,15 @@ three days:
 
 ## Team
 
-- Lead: this session. World law, protocol, sheet, pin, server, wiring, board.
-- Interior (subagent, local branch `claude/cube-restroom-interior`): the layout,
-  the pin spot, the tiles, the plate by the door, `pnpm restroom:cube`.
-- Jotter (subagent, local branch `claude/cube-restroom-jotter`): done and
-  merged: the ink, the pens, the dialog, keeping the drawing in the browser.
-- Inventory (subagent, own worktree): what a player has grouped by type, one
-  component for each group. Its files: `inventory.tsx` and its styles,
-  `lib/slots.ts`, the inventory's frames in `hands:cube`.
-- Pens (subagent, own worktree): the marker, the pencil and the crayon, on the
-  seam the lead landed (`kind` on `Inked`, `PEN_SHAPES`). Its files:
-  `entities/world/model/pen*`, `features/decor/room/model/pen*`,
-  `pages/cube/lib/ink*`, `biro.tsx`, the pens' copy.
-- The hands (the lead): the one act, the sheet held and drawn on, the pinning.
+- Lead: this session, and by now the only one: the interior, the jotter, the
+  inventory's tabs and the four pens were subagents' branches, all merged.
 
 ## State
 
-- **Built and wired**: the restroom's law and its door; receipts; the sheet and
-  the pens, picked up, in the pocket and in the inventory; the jotter; the pin,
-  its reservation and the drawing on the wall; `features/decor` cut in five; the
-  board's first cards, in `restrooms.yaml`.
+- **Built, wired and tested**: all of § "Design". Every gate but the whole vet
+  has passed on the head that holds the sheet open in the walk.
 - **Walked in a browser** by `pnpm rehearse:drawing`, from the first pen to a
   second player looking at the drawing, against a server of its own.
-- **Merged since**: the player-traces branch; pinning inside a stall, each
-  restroom's colours and the plate, wired at `ae3c9af3b2`; forgetting a deleted
-  player's things; the shelf doc.
-- **Done after that**: the interior, its colours and its plate; the privacy
-  page; the board's cards, unpublished; `/polish`; the first pen on a desk of
-  its own.
 - **[vzakharov/vovazakharov.com#329](https://github.com/vzakharov/vovazakharov.com/pull/329)
   is a draft stacked on `claude/cube-keeping-8EhGS`**
   ([vzakharov/vovazakharov.com#327](https://github.com/vzakharov/vovazakharov.com/pull/327)),
@@ -501,15 +500,18 @@ three days:
   from the live ones: a preview of this branch without it deletes the live key
   on "Delete my data". Both preview slots share one Worker, and that branch's
   session is told before each publish.
-- **In flight**: the vet run and the rehearsal on `6eca6e1e5e`, then the
-  preview.
-- **Left**: the word for the sheet, and with it `restroomsOf(rolled, n, count)`
-  in place of the `32n` and `16n` that four tests and `restroom-cube.ts` each
-  walk a floor's blocks by.
+- **A page that leads to the next sheet by a restroom**, private to him, reckons
+  the sheets in the browser from this branch's own code: a change to when or
+  where they blow, or to what stands in the rooms, has it built anew.
+- **Left**: frames of all of it for the board, unpublished from here;
+  `restroomsOf(rolled, n, count)` in place of the `32n` and `16n` that four
+  tests and `restroom-cube.ts` each walk a floor's blocks by; one home for
+  `wallAcross` and `wallsAround`; the vet; `/finalize` on his word.
+- **Asked and not answered**: whether to fix, in a PR of its own, that the tag
+  of the teleport tax hides the price of what is in reach while E still buys it.
 - **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
   the player's Drive. It is minutes of work between finding a sheet and pinning
-  it, and the file it would go into is another branch's, still unmerged. The
-  first sheet as a gift is the operator's to say.
+  it, and the file it would go into is another branch's, still unmerged.
 
 ## DRY notes
 
