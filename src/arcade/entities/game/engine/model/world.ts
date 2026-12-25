@@ -13,6 +13,7 @@ export const TRACE_STEPS = 64;
 /** What the world's whole numbers are, by their slot. */
 export const AT = {
   tick: 0,
+  /** Whose dice the game throws, and how many times it has. */
   seed: 1,
   score: 2,
   lives: 3,
@@ -57,6 +58,7 @@ export const AT = {
   tall: 25,
   /** The first cell of an open trail, plus one; 0 where none is being laid. */
   opened: 26,
+  draws: 27,
   /** The first tick a kind may come in again, by kind. */
   due: 32,
   /** How many of each kind there are. */

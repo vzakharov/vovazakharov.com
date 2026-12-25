@@ -41,8 +41,12 @@ Steering since, verbatim:
 > right?)
 
 Designs, looks, tunes and words roll through `shared/rolls`, which is `rollWith`
-a leaf at a time; only a game under way draws from the generator in its own
-state, because a copied world has to play on alike.
+a leaf at a time. A game under way had a generator of its own, until:
+
+> why? can't we have the primitives it uses use our deterministic mechanics?
+
+It now throws the same dice by number, `worldHash(seed)(nth)`, with only the
+count in its state.
 
 ## The idea
 

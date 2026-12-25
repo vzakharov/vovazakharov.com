@@ -208,6 +208,7 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
           [edgeX, y - half * 0.7],
           [edgeX, y + half * 0.7],
         ]);
+  if (onX === OFF && shape.brittle) return false;
   if (onX !== null) {
     if (px * vx > 0) setMark(world, body, GROUNDED, 1);
     vx = rebounds ? -vx : 0;
@@ -222,6 +223,7 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
           [x + mx - half * 0.7, edgeY],
           [x + mx + half * 0.7, edgeY],
         ]);
+  if (onY === OFF && shape.brittle) return false;
   if (onY !== null) {
     if (py * vy > 0) setMark(world, body, GROUNDED, 1);
     vy = rebounds ? -vy : 0;

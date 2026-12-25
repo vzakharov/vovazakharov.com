@@ -228,10 +228,21 @@ function apply(
       tell('score', other(world, meeting), x, y);
       return;
     }
+    case 'cost': {
+      world.whole[AT.safe] = 0;
+      die(game, world, tell);
+      return;
+    }
+    case 'grow': {
+      world.whole[AT.tail] = whole(world, AT.tail) + 1;
+      return;
+    }
     case 'tally': {
       const { aim } = game.design;
       if (aim.want === 'order' && b !== NOBODY) {
         const isNext = mark(world, b, HUE) === whole(world, AT.next);
+        // Standing on the one just met is not meeting it out of turn.
+        if (mark(world, b, HUE) === whole(world, AT.next) - 1) return;
         world.whole[AT.next] = isNext ? whole(world, AT.next) + 1 : 0;
         tell(isNext ? 'tally' : 'stun', aim.of, x, y);
         return;
