@@ -18,7 +18,10 @@ import { clearRows } from './rows';
 
 const [QUARRY, LAID] = [2, 3];
 
-/** `design` with its heap swept away and `rows` in its place, the last of them at the bottom: `q` is wanted, `x` laid. */
+/**
+ * `design` with its heap swept away and `rows` in its place, the last of them
+ * at the bottom: `q` is wanted, `x` laid.
+ */
 function heaped(design: Design, rows: readonly string[]): [Game, World] {
   const game = gameOf(design);
   const world = begin(game, 1);

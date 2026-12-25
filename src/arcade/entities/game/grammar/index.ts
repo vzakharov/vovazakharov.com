@@ -14,6 +14,7 @@ export {
   invent,
   mended,
   type Misfit,
+  NOTHING_SAID,
   optionsFor,
   type Part,
   readSentence,

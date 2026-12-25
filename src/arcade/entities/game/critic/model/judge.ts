@@ -43,7 +43,10 @@ export type Verdict = {
   novices: number;
 };
 
-/** What it comes to for a game of several acts: the first fault in any, and as few beginners as win the hardest. */
+/**
+ * What it comes to for a game of several acts: the first fault in any, and as
+ * few beginners as win the hardest.
+ */
 export function verdictOn(verdicts: readonly Verdict[]): Verdict {
   const [first] = verdicts;
   if (first === undefined) throw new Error('A verdict on nothing');

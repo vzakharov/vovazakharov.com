@@ -33,7 +33,7 @@ const DRAWN = [
   'drop',
 ] as const satisfies readonly Control[];
 
-/** The plans that nothing shuts whoever falls in, whichever way that is. */
+/** The plans that shut nobody in, whichever way they fall. */
 const ROOMY = ['blocks', 'open', 'pillars'] as const satisfies readonly Plan[];
 
 /** Those with the ledges, which lie along whatever slope the place begins with. */

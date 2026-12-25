@@ -2,7 +2,10 @@ import type { Rolls } from '@/arcade/shared/rolls';
 
 import { everyShape, type Shape } from '../../../design';
 
-/** How many cells a game's pieces have, one number or several: all that there are of four are the best known. */
+/**
+ * How many cells a game's pieces have, one number or several: all that there
+ * are of four are the best known.
+ */
 const SIZES: ReadonlyArray<readonly [readonly number[], number]> = [
   [[4], 4],
   [[5], 1.5],

@@ -50,7 +50,10 @@ const EDGED = new Set<Control>(['rail', 'rim', 'turret']);
 /** What a player who touches nothing can yet do something by. */
 const REACHING = new Set<Deed['do']>(['blast', 'call', 'lay']);
 
-/** Whether `control` leaves the player anything to do: two of them have no body to do it with, and one has to be something that falls. */
+/**
+ * Whether `control` leaves the player anything to do: two of them have no body
+ * to do it with, and one has to be something that falls.
+ */
 function isUsable(
   { controls, deed, falling }: Draft,
   control: Control,
@@ -95,7 +98,10 @@ export function chooseSetting(
 
 const square = (side: number) => ({ wide: side, tall: side });
 
-/** How big the well is that a player falls in: on its side where they do so sideways, and square where they may go to any. */
+/**
+ * How big the well is that a player falls in: on its side where they do so
+ * sideways, and square where they may go to any.
+ */
 function wellOf({ laws, board }: Draft): { wide: number; tall: number } {
   const { wide, tall } = board;
   const { pull, turnsEvery } = laws;
@@ -293,7 +299,7 @@ export function finish(
     crush(draft);
     if (draft.laws.turnsEvery > 0 || draft.deed?.do === 'flip') loosen(draft);
   }
-  // Where the player falls, the heap is what there is no time for.
+  // Where the player falls as pieces, the growing heap is the clock.
   if (!isWaitedFor(draft) && control !== 'drop') {
     const seconds = Math.max(45, Math.min(120, 85 / draft.heat));
     draft.losses.push({ when: 'late', ticks: Math.round(seconds * TICKS) });

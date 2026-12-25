@@ -21,12 +21,18 @@ import { TICKS } from '../../design';
 import { compile, type Genome, mended } from '../../grammar';
 import { bred } from '../../kin';
 
-/** Which game a machine holds: a decimal number, and how far from any known game it is asked to be, from 0 to 1. */
+/**
+ * Which game a machine holds: a decimal number, and how far from any known game
+ * it is asked to be, from 0 to 1.
+ */
 export type Slot = WithNumber & Strange;
 
 type Judged = { verdicts: readonly Verdict[] };
 
-/** What a machine was found to hold: the sentence, and what the critic made of its acts and of what is behind their doors, in the order it has them. */
+/**
+ * What a machine was found to hold: the sentence, and what the critic made of
+ * its acts and of what is behind their doors, in the order it has them.
+ */
 export type Found = WithText & Judged;
 
 /**
@@ -48,7 +54,11 @@ const PATIENCE = 8;
 const isWorthACoin = ({ fault, best }: Verdict): boolean =>
   fault === null || (fault === 'hopeless' && best.ticks >= SHORTEST);
 
-/** How long an act may take the expert, all that is behind its doors counted: what makes doors too many is not how deep they go but how much there is to win. */
+/**
+ * How long an act may take the expert, all that is behind its doors counted:
+ * what makes doors too many is not how deep they go but how much there is to
+ * win.
+ */
 const LONGEST_ACT = 240 * TICKS;
 
 /** The least time a game behind a door is given; an act that leaves less for each of its doors has none. */
@@ -57,7 +67,10 @@ const LEAST_BEHIND = 12 * TICKS;
 /** How a machine's games are thrown. */
 type Throwing = Strange & { isCaredFor: boolean };
 
-/** An act that may stay, and what the critic made of it and of what is behind its doors; `ticks` is how long all of it took the expert. */
+/**
+ * An act that may stay, and what the critic made of it and of what is behind
+ * its doors; `ticks` is how long all of it took the expert.
+ */
 type Settled = Judged & Ticked & { kept: Act };
 
 type SettleParams = Throwing &
@@ -70,7 +83,10 @@ type SettleParams = Throwing &
     within?: number;
   };
 
-/** How likely an act is to have doors where nothing else says so: one behind a door as well, and so on down. */
+/**
+ * How likely an act is to have doors where nothing else says so: one behind a
+ * door as well, and so on down.
+ */
 const doorsFor = (strangeness: number): number => 0.05 + 0.12 * strangeness;
 
 const hasDoorsBy = (rolls: Rolls, { strangeness }: Throwing): boolean =>

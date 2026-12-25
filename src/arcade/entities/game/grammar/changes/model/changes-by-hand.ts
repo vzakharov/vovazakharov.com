@@ -21,7 +21,7 @@ import {
   isIdle,
   leads,
   type Link,
-  NOTHING_MORE,
+  nothingMore,
   plot,
   ROAMING,
   roams,
@@ -59,7 +59,7 @@ export const HANDMADE_CHANGES = {
       setGoing(draft, change.of, rolls);
       strike(draft, YOU, change);
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   enter: {
@@ -76,7 +76,7 @@ export const HANDMADE_CHANGES = {
       setGoing(draft, change.of, rolls);
       strike(draft, YOU, change, { cost: () => [{ do: 'enter' }] });
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   stomp: {
@@ -94,7 +94,7 @@ export const HANDMADE_CHANGES = {
       });
       hurts(draft, change.of);
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   ram: {
@@ -111,7 +111,7 @@ export const HANDMADE_CHANGES = {
         when(draft, YOU, change.of, 'physics', [{ do: 'fling', to: 'b' }]);
       }
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   ambush: {
@@ -122,7 +122,7 @@ export const HANDMADE_CHANGES = {
       strike(draft, YOU, change, { terms: 'behind' });
       hurts(draft, change.of);
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   match: {
@@ -137,7 +137,7 @@ export const HANDMADE_CHANGES = {
       strike(draft, YOU, change, { terms: 'same-hue' });
       hurts(draft, change.of);
       leads(draft, YOU, change.of, 1);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   shoot: {
@@ -172,7 +172,7 @@ export const HANDMADE_CHANGES = {
       strike(draft, shot, change, { cost: (to) => [{ do: 'end', to }] });
       leads(draft, shot, change.of, 1);
       leads(draft, YOU, change.of, 0.2);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   oust: {
@@ -200,7 +200,7 @@ export const HANDMADE_CHANGES = {
       when(draft, YOU, of, why, [{ do: 'fling', to: 'b' }, ...also], 'dashing');
       when(draft, YOU, of, 'peril', [{ do: 'fling', to: 'a' }]);
       leads(draft, YOU, of, 0.3);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   twice: {

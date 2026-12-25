@@ -3,16 +3,14 @@ import { downOf, eastOf, headingOf } from '@/arcade/shared/headings';
 import { type Deed, type KindId, NOTHING, YOU } from '../../../design';
 import { dropAll } from '../../laws';
 import {
-  apart,
   AT,
   bring,
   cellAt,
   cellBeside,
+  cellOf,
   columnOf,
   countOf,
   type Game,
-  gapAcross,
-  gapAlong,
   HEADING,
   HUE,
   HUSH,
@@ -28,18 +26,19 @@ import {
   NOBODY,
   OFF,
   paceOf,
+  placeOf,
   PLAYER,
   real,
   rowOf,
+  send,
   setMark,
   setReal,
   stickOf,
   STUN,
   type Tell,
   tileAt,
+  towards,
   turnSlope,
-  VX,
-  VY,
   whole,
   type World,
   X,
@@ -67,16 +66,16 @@ function sway(
     if (shape === null || shape === undefined || is === YOU) continue;
     if (kind !== null && is !== kind) continue;
     if (shape.role === 'ground' || shape.role === 'place') continue;
-    if (apart(game, world, PLAYER, body) > reach * reach) continue;
-    const dx = gapAcross(game, real(world, PLAYER, X), real(world, body, X));
-    const dy = gapAlong(game, real(world, PLAYER, Y), real(world, body, Y));
+    const [dx, dy] = towards(game, world, PLAYER, body);
+    if (dx * dx + dy * dy > reach * reach) continue;
     const heading = headingOf(dx * sign, dy * sign);
-    setMark(world, body, HEADING, heading);
-    if (shape.gait === 'cells') continue;
+    if (shape.gait === 'cells') {
+      setMark(world, body, HEADING, heading);
+      continue;
+    }
     if (shape.drive.do !== 'drift') setMark(world, body, STUN, -SWAYED);
     const speed = Math.max(0.16, paceOf(game, world, is) * 1.6);
-    setReal(world, body, VX, eastOf(heading) * speed);
-    setReal(world, body, VY, downOf(heading) * speed);
+    send(world, body, heading, speed);
   }
 }
 
@@ -111,7 +110,7 @@ function swap(game: Game, world: World, kind: KindId): boolean {
 /** The cell the player faces. */
 function cellAhead(game: Game, world: World): number {
   const heading = mark(world, PLAYER, HEADING);
-  const here = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
+  const here = cellOf(game, world, PLAYER);
   if (here === OFF) return OFF;
   const [dx, dy] = [eastOf(heading), downOf(heading)];
   return cellBeside(game, here, Math.round(dx), Math.round(dy));
@@ -175,9 +174,7 @@ function done(game: Game, world: World, deed: Deed, tell: Tell): boolean {
     }
     case 'dash': {
       world.whole[AT.dash] = DASH;
-      const pace = paceOf(game, world, YOU) * DASHES;
-      setReal(world, PLAYER, VX, eastOf(heading) * pace);
-      setReal(world, PLAYER, VY, downOf(heading) * pace);
+      send(world, PLAYER, heading, paceOf(game, world, YOU) * DASHES);
       return true;
     }
     case 'blink': {
@@ -238,7 +235,7 @@ export function act(game: Game, world: World, tell: Tell): void {
   if (!done(game, world, deed, tell)) return;
   if (deed.spends > 0) world.fraction[METER] = meter - deed.spends;
   world.whole[AT.ready] = tick + deed.lull;
-  tell('deed', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
+  tell('deed', YOU, ...placeOf(world, PLAYER));
 }
 
 /** Whether the player is doing anything, which is when time goes where it is theirs. */

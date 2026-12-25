@@ -23,7 +23,10 @@ export type Coin<Act> = Seeded &
 
 export type CanEnd = { isOver: () => boolean };
 
-/** How far a play has come, and whether it goes on, being over once whoever played has had time to see that it is lost. */
+/**
+ * How far a play has come, and whether it goes on, being over once whoever
+ * played has had time to see that it is lost.
+ */
 export type Lasting = Going &
   CanEnd & {
     /** How many ticks have been run. */

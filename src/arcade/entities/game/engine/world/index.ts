@@ -14,14 +14,18 @@ export {
 export {
   apart,
   bring,
+  cellOf,
   chance,
   letGo,
   nearest,
   NOBODY,
   paceOf,
   pick,
+  placeOf,
   remove,
   removeAll,
+  send,
+  towards,
 } from './model/bodies';
 export {
   type Game,

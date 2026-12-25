@@ -25,7 +25,7 @@ import {
   layable,
   leads,
   type Link,
-  NOTHING_MORE,
+  nothingMore,
   plot,
   ROAMING,
   roams,
@@ -93,7 +93,7 @@ export const ARRANGED_CHANGES = {
       });
       leads(draft, mine, change.of, 1);
       leads(draft, YOU, change.of, 0.2);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   ball: {
@@ -171,7 +171,7 @@ export const ARRANGED_CHANGES = {
       hurts(draft, change.of);
       hurts(draft, rock);
       leads(draft, change.of, rock, 0.6);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   collide: {
@@ -211,7 +211,7 @@ export const ARRANGED_CHANGES = {
       draft.lives = 1;
       leads(draft, change.of, change.of, 0.8);
       leads(draft, change.of, wreck, 0.8);
-      draft.need = NOTHING_MORE;
+      nothingMore(draft);
     },
   },
   pit: {

@@ -23,6 +23,7 @@ import {
   leads,
   type Link,
   type Need,
+  nothingMore,
   pace,
   plot,
   ROAMING,
@@ -60,10 +61,6 @@ const isBall = (draft: Draft, { of }: Asked): boolean =>
 const isBatted = (draft: Draft, asked: Asked): boolean =>
   isBall(draft, asked) || (draft.rival !== null && areIdle(draft, asked));
 
-const nothingMore = (draft: Draft): void => {
-  draft.need = { need: 'nothing' };
-};
-
 /** Has them all go about in one way, with the player after them or before them. */
 function sendOff(
   draft: Draft,
@@ -96,7 +93,10 @@ function idleAbout(
 /** The plans with room for something to roll. */
 const WIDE = ['open', 'pillars', 'blocks', 'halves', 'rooms'] as const;
 
-/** Has the ball turned back by the player, one that nobody has told what to do going on by itself from now on. */
+/**
+ * Has the ball turned back by the player, one that nobody has told what to do
+ * going on by itself from now on.
+ */
 function bats(draft: Draft, ball: KindId): void {
   if (draft.idle.has(ball)) {
     driven(draft, ball, { do: 'drift' }, 'free');

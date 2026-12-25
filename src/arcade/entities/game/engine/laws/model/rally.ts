@@ -11,6 +11,7 @@ import {
   NOBODY,
   paceOf,
   pick,
+  placeOf,
   real,
   setMark,
   setReal,
@@ -35,7 +36,10 @@ function folded(at: number, least: number, most: number): number {
   return least + (gone > span ? 2 * span - gone : gone);
 }
 
-/** The ticks until something at `from` going `speed`, and gaining `gain` a tick, is at `to`; null where it never is. */
+/**
+ * The ticks until something at `from` going `speed`, and gaining `gain` a tick,
+ * is at `to`; null where it never is.
+ */
 function ticksTo(
   from: number,
   to: number,
@@ -103,12 +107,12 @@ export function struckFrom(
   by: number,
   ball: number,
 ): readonly [number, number] {
-  const [x, y] = [real(world, by, X), real(world, by, Y)];
+  const [x, y] = placeOf(world, by);
   const drive = game.bodies[kindOf(world, by)]?.drive;
   if (drive?.do !== 'rally' || splitOf(game) !== 'floor') return [x, y];
   const kind = kindOf(world, ball);
   const speed = paceOf(game, world, kind);
-  const [from, high] = [real(world, ball, X), real(world, ball, Y)];
+  const [from, high] = placeOf(world, ball);
   const to = 2 + pick(world, Math.floor(game.wide / 2) - 4);
   // What goes up at `speed` is down again after twice the ticks it slows for.
   const gain = gainOf(game, game.bodies[kind]?.heft);

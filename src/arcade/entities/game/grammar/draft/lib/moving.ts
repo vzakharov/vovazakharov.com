@@ -3,7 +3,10 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import { type KindId, YOU } from '../../../design';
 import { bodyIn, type Change, type Draft, driven, hurts } from './draft';
 
-export const NOTHING_MORE = { need: 'nothing' } as const;
+/** Leaves `draft` with nothing for a further link to do. */
+export function nothingMore(draft: Draft): void {
+  draft.need = { need: 'nothing' };
+}
 
 export const isBody = (draft: Draft, { of }: Change): boolean =>
   bodyIn(draft, of) !== null;

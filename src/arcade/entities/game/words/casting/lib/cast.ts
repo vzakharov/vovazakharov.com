@@ -23,7 +23,10 @@ export type Cast = Themed & {
   feud: (who: KindId, whom: KindId) => string | null;
 };
 
-/** How many themes are dealt, how many of those looked into, and how many of the best the dice choose among. */
+/**
+ * How many themes are dealt, how many of those looked into, and how many of the
+ * best the dice choose among.
+ */
 const DEALT = 14;
 const LOOKED = 10;
 const CHOICE = [4, 3, 3, 2, 2] as const;

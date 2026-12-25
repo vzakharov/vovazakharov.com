@@ -3,7 +3,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, WithDesign } from '../../../design';
 import { AIM_WRITERS } from '../../aims';
 import { CHANGE_LINKS } from '../../changes';
-import { blankDraft, type Draft } from '../../draft';
+import { blankDraft, type Draft, type Link } from '../../draft';
 import { finish, settingsOf } from '../../finish';
 import {
   type AimGene,
@@ -55,6 +55,18 @@ export function linksFor(draft: Draft): readonly LinkGene[] {
   }
 }
 
+/** Writes a link into `draft` where it fits; whether it does. */
+function linked<Asked>(
+  { fits, write }: Link<Asked>,
+  draft: Draft,
+  asked: Asked,
+  rolls: Rolls,
+): boolean {
+  if (!fits(draft, asked)) return false;
+  write(draft, asked, rolls);
+  return true;
+}
+
 /**
  * A genome written into a draft gene by gene. Every gene throws dice under a
  * name of its own, so one gene more or fewer leaves the others' numbers alone.
@@ -82,22 +94,13 @@ export function startOn(aim: AimGene, rolls: Rolls, heat: number): Writing {
       const dice = rolls.under(`link/${String(links)}/${gene}`);
       links += 1;
       if (need.need === 'change' && isChange(gene)) {
-        const { fits, write } = CHANGE_LINKS[gene];
-        if (!fits(draft, need)) return false;
-        write(draft, need, dice);
-        return true;
+        return linked(CHANGE_LINKS[gene], draft, need, dice);
       }
       if (need.need === 'move' && isMove(gene)) {
-        const { fits, write } = MOVE_LINKS[gene];
-        if (!fits(draft, need)) return false;
-        write(draft, need, dice);
-        return true;
+        return linked(MOVE_LINKS[gene], draft, need, dice);
       }
       if (need.need === 'lay' && isLay(gene)) {
-        const { fits, write } = LAY_LINKS[gene];
-        if (!fits(draft, need)) return false;
-        write(draft, need, dice);
-        return true;
+        return linked(LAY_LINKS[gene], draft, need, dice);
       }
       return false;
     },

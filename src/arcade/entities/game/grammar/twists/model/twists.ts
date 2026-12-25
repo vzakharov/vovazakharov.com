@@ -9,8 +9,8 @@ import {
 } from '../../../design';
 import {
   add,
-  amendBody,
   bodyIn,
+  comesBack,
   type Draft,
   type Extra,
   FLOATING,
@@ -89,11 +89,7 @@ function crushes(draft: Draft, bag: KindId, kind: KindId): void {
       (a === kind ? b !== kind && kinds[b]?.role !== 'place' : b === kind),
   );
   if (wanted === undefined) {
-    const stock = bodyIn(draft, kind)?.stock;
-    if (stock !== undefined && quarry.includes(kind)) {
-      const again = Math.max(stock.again, 40);
-      amendBody(draft, kind, { stock: { ...stock, again } });
-    }
+    if (quarry.includes(kind)) comesBack(draft, kind);
     when(draft, kind, bag, 'means', [{ do: 'end', to: 'a' }]);
     return;
   }

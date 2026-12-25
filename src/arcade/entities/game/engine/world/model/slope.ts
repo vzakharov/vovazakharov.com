@@ -2,9 +2,10 @@ import { lengthOf } from '@/arcade/shared/headings';
 
 import { FOUR_WAYS, isFaller, isToPoint, YOU } from '../../../design';
 import { cellBeside, columnOf, gapAcross, gapAlong, OFF, rowOf } from './board';
+import { placeOf } from './bodies';
 import type { Game } from './game';
 import { heightIn, quarterTo } from './levels';
-import { AT, kindOf, PLAYER, real, whole, type World, X, Y } from './world';
+import { AT, kindOf, PLAYER, whole, type World } from './world';
 
 /** A step of one cell. */
 export type Step = readonly [number, number];
@@ -23,7 +24,7 @@ function gapTo(game: Game, world: World, x: number, y: number): Step {
     return [game.wide / 2 - x, game.tall / 2 - y];
   }
   // To the middle of the player's cell, so that what comes to it is in it.
-  const [px, py] = [real(world, PLAYER, X), real(world, PLAYER, Y)];
+  const [px, py] = placeOf(world, PLAYER);
   return [
     gapAcross(game, x, Math.floor(px) + 0.5),
     gapAlong(game, y, Math.floor(py) + 0.5),
@@ -41,7 +42,10 @@ function downAt(game: Game, world: World, x: number, y: number): number | null {
   return quarterTo(dx, dy, isAway(world));
 }
 
-/** The way down for what is at `(x, y)` and has been going `quarter`: the same for as long as that leads down. */
+/**
+ * The way down for what is at `(x, y)` and has been going `quarter`: the same
+ * for as long as that leads down.
+ */
 export function keptDown(
   game: Game,
   world: World,
@@ -77,7 +81,7 @@ export function pullAt(game: Game, world: World, body: number): Step {
   if (control === 'drop' && kindOf(world, body) === YOU) {
     return stepOf(whole(world, AT.way));
   }
-  const [x, y] = [real(world, body, X), real(world, body, Y)];
+  const [x, y] = placeOf(world, body);
   if (!isToPoint(laws.pull) || isFaller(control)) {
     const quarter = downAt(game, world, x, y);
     return quarter === null ? NOWHERE : stepOf(quarter);

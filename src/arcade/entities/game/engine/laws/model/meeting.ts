@@ -4,7 +4,7 @@ import { NOTHING, type Rule, YOU } from '../../../design';
 import {
   apart,
   AT,
-  cellAt,
+  cellOf,
   type Game,
   gapAcross,
   gapAlong,
@@ -122,7 +122,7 @@ export function meetAll(game: Game, world: World, tell: Tell): void {
       if (kindOf(world, a) !== kind) break;
     }
     if (kindOf(world, a) !== kind) continue;
-    const cell = cellAt(game, real(world, a, X), real(world, a, Y));
+    const cell = cellOf(game, world, a);
     if (cell !== OFF && tileAt(world, cell) !== NOTHING) {
       meet(game, world, a, NOBODY, cell, tell);
     }

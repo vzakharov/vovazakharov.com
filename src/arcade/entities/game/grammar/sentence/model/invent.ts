@@ -23,7 +23,7 @@ const LONGEST = 4;
 /** As much of a genome as somebody has said; null for what the dice are to say. */
 export type Said = { [Part in keyof Genome]: Genome[Part] | null };
 
-const NOTHING_SAID: Said = {
+export const NOTHING_SAID: Said = {
   aim: null,
   chain: null,
   perils: null,
@@ -32,7 +32,10 @@ const NOTHING_SAID: Said = {
   plan: null,
 };
 
-/** A gene said where it does not fit, and those that would; an empty `gene` where the game stops short of one. */
+/**
+ * A gene said where it does not fit, and those that would; an empty `gene`
+ * where the game stops short of one.
+ */
 export type Misfit = { gene: string; fits: readonly string[] };
 
 /** The genes a part of the genome holds, how likely each number of them is, and how one is written. */

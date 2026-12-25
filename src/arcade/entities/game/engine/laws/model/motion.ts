@@ -5,6 +5,7 @@ import {
   AT,
   cellAt,
   cellBeside,
+  cellOf,
   type Game,
   GROUNDED,
   HEADING,
@@ -114,7 +115,7 @@ export function setOff(
 ): boolean {
   const dx = Math.round(eastOf(heading));
   const dy = Math.round(downOf(heading));
-  const here = cellAt(game, real(world, body, X), real(world, body, Y));
+  const here = cellOf(game, world, body);
   const next = here === OFF ? OFF : cellBeside(game, here, dx, dy);
   setMark(world, body, HEADING, heading);
   if (!givesWay(game, world, kindOf(world, body), next, dx, dy, tell)) {
