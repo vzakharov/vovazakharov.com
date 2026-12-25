@@ -5,7 +5,7 @@ import { type Box, type Canvas, fill, modulo, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
 import { type Actor, type Painter, type Playing, tailOf } from './actors';
-import { writtenOver } from './cues';
+import { writeOver } from './cues';
 import { sparksOf } from './sparks';
 import { darkOf } from './surface';
 
@@ -196,10 +196,9 @@ export function glyphsOf(kit: Kit): Painter {
       const at = cellOf(spark);
       if (at !== null) write(canvas, at, '*', INK.accent);
     }
-    for (const { x, y, text, ink } of writtenOver(kit, shown)) {
-      const at = { x: board.x + x * cell.wide, y: board.y + y * cell.tall };
-      const set = { ink, align: 'middle', shadow: INK.box } as const;
-      font.write(canvas, text, at, set);
-    }
+    writeOver(canvas, kit, shown, ({ x, y }) => ({
+      x: board.x + x * cell.wide,
+      y: board.y + y * cell.tall,
+    }));
   };
 }

@@ -46,6 +46,9 @@ const STUFFS: Partial<Record<Figure, Floor>> = {
   cloud: 'screen',
 };
 
+/** How many cells across one of those is that lie everywhere: small, or nothing would be seen among them. */
+export const CRUMB = 0.45;
+
 /** What a wall drawn by itself is in on a tube of lines. */
 const WIRES: readonly Wall[] = ['neon', 'double', 'frame'];
 
@@ -144,7 +147,7 @@ export function castOf(
     const isCrumb = place === 'everywhere' || place === 'lattice';
     return {
       ...own,
-      reach: isCrumb && !kind.solid ? 0.55 : 1,
+      reach: isCrumb && !kind.solid ? CRUMB : 1,
       texture: null,
       isTall: kind.solid,
     };

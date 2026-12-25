@@ -142,7 +142,7 @@ function floorStand(kit: Kit): Stand {
     hasHorizon: false,
     walls: rolls.among('floor/walls', [0.5, 0.7]),
     farthest: least + tall + 2,
-    swell: 1.3,
+    swell: 1.55,
     before: null,
     leaves: null,
   };

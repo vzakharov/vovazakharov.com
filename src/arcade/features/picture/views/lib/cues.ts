@@ -1,6 +1,6 @@
 import { YOU } from '@/arcade/entities/game';
 
-import { type Canvas, dot, modulo, type Spot } from '../../canvas';
+import { type Canvas, dot, fill, modulo, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit, Member } from '../../kit';
 import type { Shown } from './actors';
@@ -14,6 +14,8 @@ function pointersOf(
   { font, layout, sheet, view }: Kit,
   { scene, standing, actors }: Shown,
 ): Pop[] {
+  // Out of the player's own eyes there is nobody to point at.
+  if (view === 'cockpit') return [];
   const { tick, safe } = standing;
   const isNew = tick <= POINTED || safe;
   // Where nothing else of the player's own is seen, the arrow stays.
@@ -36,11 +38,34 @@ function pointersOf(
   return isNew ? [pointer, { x, y: word, text: 'YOU', ink }] : [pointer];
 }
 
-/** All that is written over a board: what points the player out, and scores as they rise. */
-export const writtenOver = (kit: Kit, shown: Shown): Pop[] => [
-  ...popsOf(kit, shown.scene.marks),
-  ...pointersOf(kit, shown),
-];
+/** Writes over a board what points the player out, and scores as they rise, each where `placeOf` has its place in cells. */
+export function writeOver(
+  canvas: Canvas,
+  kit: Kit,
+  shown: Shown,
+  placeOf: (at: Spot) => Spot | null,
+): void {
+  const { font, isWire } = kit;
+  for (const { x, y, text, ink } of popsOf(kit, shown.scene.marks)) {
+    const at = placeOf({ x, y });
+    if (at === null) continue;
+    font.write(canvas, text, at, { ink, align: 'middle', shadow: INK.box });
+  }
+  for (const { x, y, text, ink } of pointersOf(kit, shown)) {
+    const at = placeOf({ x, y });
+    if (at === null) continue;
+    // Whatever it comes to be over, the word is on its own ground.
+    const wide = font.widthOf(text) + 3;
+    const plate = {
+      x: at.x - wide / 2,
+      y: at.y - 1,
+      wide,
+      tall: font.tall + 2,
+    };
+    if (!isWire && text.length > 1) fill(canvas, plate, INK.box);
+    font.write(canvas, text, at, { ink, align: 'middle', shadow: INK.box });
+  }
+}
 
 /** How long it is from one gleam to the next, and how long one lasts, in seconds. */
 const [EVERY, LASTS] = [1.7, 0.28];
