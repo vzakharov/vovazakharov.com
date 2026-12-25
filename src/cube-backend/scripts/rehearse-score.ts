@@ -14,10 +14,11 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Seeded } from '@/kernel/shared/typings';
 
+import type { WithScore } from '@/arcade/shared/scores';
 import { finished } from '@/arcade/shared/steps';
 import { type Log, outcomeOf } from '@/arcade/entities/game';
 
@@ -45,6 +46,9 @@ const CABINET = cabinetOf(10, 1);
 /** The most a slow frame moves a game by, in the world's milliseconds. */
 const FRAME_MS = 100;
 
+/** Seconds of a play in which it is lost by whoever only holds the button. */
+const LOST_WITHIN_S = 120;
+
 type Scores = Extract<Entry, { about: 'scores' }>;
 
 /** Page source: whether one button says all of `said`. */
@@ -65,6 +69,9 @@ async function lastPlay(page: PlayerPage): Promise<Log | null> {
     ticks: words.at(-1)?.until ?? 0,
   };
 }
+
+/** A play once it is lost. */
+type Lost = Seeded & WithScore;
 
 /** What `log` was lost with; null where it is not lost. */
 function lostWith(log: Log): number | null {
@@ -110,21 +117,17 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   };
 
   /** Resolves once the play that is on is lost, with its seed and its score. */
-  const lost = async (): Promise<{ seed: number; score: number }> => {
-    await once(async () => {
-      await sleep(1000);
-      const log = await lastPlay(page);
-      return log !== null && lostWith(log) !== null;
-    }, 'The play was never lost');
+  const lost = async (looks = LOST_WITHIN_S): Promise<Lost> => {
+    assert.ok(looks > 0, 'The play was never lost');
+    await passed(1000);
     const log = await lastPlay(page);
-    assert.ok(log !== null);
-    const score = lostWith(log);
-    assert.ok(score !== null);
+    const score = log === null ? null : lostWith(log);
+    if (log === null || score === null) return lost(looks - 1);
     say(`Lost with ${String(score)}`);
     return { ...pick(log, 'seed'), score };
   };
   /** Plays until a play comes to a score with a place on the machine. */
-  const listed = async (): Promise<Awaited<ReturnType<typeof lost>>> => {
+  const listed = async (): Promise<Lost> => {
     // A coin in it, the card put away, and the button held from there on.
     await tap('Space');
     await tap('Space');
