@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2972,
-    "cacheWrite5mTokens": 5839332,
-    "cacheWrite1hTokens": 10432821,
-    "cacheReadTokens": 376585039,
-    "outputTokens": 2661392,
-    "thinkingTokens": 917945,
-    "responses": 1555,
-    "costUsd": 241.21596380000025
+    "inputTokens": 3049,
+    "cacheWrite5mTokens": 6236360,
+    "cacheWrite1hTokens": 10544691,
+    "cacheReadTokens": 386419353,
+    "outputTokens": 2705027,
+    "thinkingTokens": 926758,
+    "responses": 1595,
+    "costUsd": 246.93593460000025
   },
   "estimate": {
     "at": "2026-12-25T09:44:09.737Z",
@@ -75,8 +75,8 @@
     }
   },
   "sessionId": "88e25cb0-68f7-5a0a-8166-c70ac6de8747",
-  "branch": "claude/cube-restroom-tomj6q",
-  "cwd": "/home/user/vovazakharov.com",
+  "branch": "worktree-agent-aa4b5150f12899180",
+  "cwd": "/home/user/vovazakharov.com/.claude/worktrees/agent-aa4b5150f12899180",
   "openingPrompt": "/carte-blanche an insane challenge for the cube: remember that paper-sheet-on-the-floor happening? I want the user to be able to pick it up, jot something on it…",
   "prs": [
     329
@@ -84,39 +84,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmDNmuHiE9LdXLat4c",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:48:52.295Z",
-  "lastResponseAt": "2026-12-25T14:00:33.130Z",
+  "lastResponseAt": "2026-12-25T14:13:23.834Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1947,
+    "inputTokens": 1991,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 10432821,
-    "cacheReadTokens": 267128524,
-    "outputTokens": 1825645,
-    "thinkingTokens": 619172,
-    "responses": 1072,
-    "costUsd": 173.40896080000007
+    "cacheWrite1hTokens": 10544691,
+    "cacheReadTokens": 273538281,
+    "outputTokens": 1856384,
+    "thinkingTokens": 625538,
+    "responses": 1095,
+    "costUsd": 176.20082820000007
   },
   "subagents": {
-    "inputTokens": 1025,
-    "cacheWrite5mTokens": 5839332,
+    "inputTokens": 1058,
+    "cacheWrite5mTokens": 6236360,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 109456515,
-    "outputTokens": 835747,
-    "thinkingTokens": 298773,
-    "responses": 483,
-    "costUsd": 67.80700300000004
+    "cacheReadTokens": 112881072,
+    "outputTokens": 848643,
+    "thinkingTokens": 301220,
+    "responses": 500,
+    "costUsd": 70.73510640000006
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2972,
-      "cacheWrite5mTokens": 5839332,
-      "cacheWrite1hTokens": 10432821,
-      "cacheReadTokens": 376585039,
-      "outputTokens": 2661392,
-      "thinkingTokens": 917945,
-      "responses": 1555,
-      "costUsd": 241.21596380000025
+      "inputTokens": 3049,
+      "cacheWrite5mTokens": 6236360,
+      "cacheWrite1hTokens": 10544691,
+      "cacheReadTokens": 386419353,
+      "outputTokens": 2705027,
+      "thinkingTokens": 926758,
+      "responses": 1595,
+      "costUsd": 246.93593460000025
     }
   },
   "warnings": [],
@@ -1272,16 +1272,16 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1234,
+    ".md": 1224,
     ".yml": 21,
     ".jsonc": 23,
-    ".json": 796,
+    ".json": 547,
     ".yaml": 249,
-    ".tsx": 998,
-    ".ts": 14919,
-    ".sql": 30,
-    ".js": 6,
+    ".tsx": 830,
+    ".ts": 14544,
+    ".sql": 20,
+    ".js": 4,
     ".wgsl": 250,
-    ".scss": 579
+    ".scss": 527
   }
 }
