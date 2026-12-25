@@ -14,6 +14,8 @@ import type { Firelit } from '../lib/firelight';
 import type { Scenery } from '../lib/mesh';
 import { DOORWAY_VERTICES } from '../lib/portal-frame';
 import { createUniforms } from '../lib/uniforms';
+import type { Boards, Texturing } from './board-textures';
+import { createBoardsDrawn } from './boards-drawn';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
 import { PORTAL_PASS } from './portal-pass.shader.generated';
 import { type Programs, SCENE_TARGETS } from './programs';
@@ -35,6 +37,8 @@ export type Through = {
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
   moving: Scenery | null;
+  /** The badges on who moves there. */
+  badges: readonly Boards[];
 };
 
 /** One encoding of the rooms beyond: what `Through` leaves to the frame. */
@@ -80,6 +84,7 @@ export function createPortalPass(
   device: GPUDevice,
   uniformLayout: GPUBindGroupLayout,
   programOf: Programs['of'],
+  texturing: Texturing,
 ): PortalPass {
   const reflection = createReflection(device);
   const depth = createDepthTarget(device);
@@ -121,6 +126,11 @@ export function createPortalPass(
   let door: Drawn | null = null;
   let moving: Drawn | null = null;
   let floor = 1;
+  const badges = createBoardsDrawn(
+    device,
+    texturing(),
+    (n) => programOf(n, floor).badges,
+  );
 
   return {
     upload: (scenery, air) => {
@@ -150,6 +160,7 @@ export function createPortalPass(
         through.moving === null
           ? null
           : drawnOf(device, through.moving, (n) => programOf(n, floor).walkers);
+      badges.upload(through.badges);
       if (door !== null) {
         pass.setBindGroup(0, group);
         drawRuns(pass, door);
@@ -157,6 +168,7 @@ export function createPortalPass(
       if (moving !== null) {
         pass.setBindGroup(0, uniforms.group);
         drawRuns(pass, moving);
+        badges.draw(pass);
       }
       pass.end();
       return reflection.run(encoder, through.seen, moving !== null);
@@ -182,6 +194,7 @@ export function createPortalPass(
       rooms?.buffer.destroy();
       door?.buffer.destroy();
       moving?.buffer.destroy();
+      badges.dispose();
       reflection.dispose();
       depth.dispose();
       uniforms.buffer.destroy();

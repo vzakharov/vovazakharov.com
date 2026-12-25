@@ -42,8 +42,8 @@ const nothing = (): void => {
 /** The seed of a call that says the name of whoever answers. */
 const NAMING =
   Array.from({ length: 100 }, (_, seed) => seed).find((seed) =>
-    callFor(ROOM.n, seed, 'mey-buzbof').lines.some(({ text }) =>
-      text.includes('mey-buzbof'),
+    callFor(ROOM.n, seed, 'Mey Buzbof').lines.some(({ text }) =>
+      text.includes('Mey Buzbof'),
     ),
   ) ?? 0;
 
@@ -130,7 +130,7 @@ describe('telephone', () => {
 
   it('says the name of whoever answers, in as long a call', async () => {
     const [mine, theirs, nobodys] = await Promise.all(
-      ['mey-buzbof', 'xix-gahvun', null].map(async (name) =>
+      ['Mey Buzbof', 'Xix Gahvun', null].map(async (name) =>
         installed({ name, word: () => NAMING }).answer(0.5),
       ),
     );

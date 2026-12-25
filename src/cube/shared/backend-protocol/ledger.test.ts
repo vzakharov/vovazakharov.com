@@ -2,10 +2,18 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+<<<<<<< HEAD
   type Entry,
   type Ledger,
   overlaid,
   type ScoredAt,
+=======
+  doerOf,
+  type Entry,
+  type Ledger,
+  overlaid,
+  pocketOwnerOf,
+>>>>>>> origin/main
   thingOf,
 } from './ledger';
 
@@ -28,12 +36,16 @@ const SERVER: readonly Entry[] = [
 ];
 const NONE: Ledger = new Map();
 
+<<<<<<< HEAD
 /** A machine, and a game it holds. */
 const PLAYED: ScoredAt = {
   machine: '10/1/2/0',
   text: 'hunt #1',
   version: { major: 0, minor: 0 },
 };
+=======
+const undone = (thing: string) => ({ about: 'undone', thing }) as const;
+>>>>>>> origin/main
 
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {
@@ -54,6 +66,53 @@ describe('overlaid', () => {
     const ledger = overlaid(NONE, [...REPO, ...SERVER]);
     assert.equal(overlaid(ledger, REPO), ledger);
     assert.equal(overlaid(ledger, []), ledger);
+  });
+
+  it('lays an undone entry over the one it undoes, until that is done again', () => {
+    const last: Entry = { ...undone('find/9/1/2'), seq: 6 };
+    const gone = overlaid(overlaid(NONE, REPO), [last]);
+    assert.equal(gone.size, REPO.length);
+    assert.equal(gone.get('find/9/1/2'), last);
+    const again: Entry = { seq: 7, about: 'find', room: '9/1/2' };
+    assert.equal(overlaid(gone, [again]).get('find/9/1/2'), again);
+  });
+});
+
+describe('pocketOwnerOf', () => {
+  it('names the player of a pocket, undone as well, and of nothing else', () => {
+    const [find, pocket, mannequin] = REPO;
+    assert.ok(
+      find !== undefined && pocket !== undefined && mannequin !== undefined,
+    );
+    assert.deepEqual(
+      [
+        pocket,
+        undone(thingOf(pocket)),
+        find,
+        mannequin,
+        undone(thingOf(find)),
+      ].map((entry) => pocketOwnerOf(entry)),
+      [PLAYER, PLAYER, null, null, null],
+    );
+  });
+});
+
+describe('doerOf', () => {
+  it('names the owner of a room and of a pocket, and whoever paid for the rest', () => {
+    const [find, pocket] = REPO;
+    assert.ok(find?.about === 'find' && pocket !== undefined);
+    const receipt = { by: PLAYER, paid: 7, at: 1 };
+    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
+    assert.deepEqual(
+      [
+        pocket,
+        { about: 'room', room: '9/1/2', owner: PLAYER, mount } as const,
+        { ...find, receipt },
+        find,
+        undone(thingOf(pocket)),
+      ].map((entry) => doerOf(entry)),
+      [PLAYER, PLAYER, PLAYER, null, null],
+    );
   });
 });
 

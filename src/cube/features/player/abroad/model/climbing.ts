@@ -1,8 +1,13 @@
 import { turnedToRoom } from '@/cube/shared/cube-boundary';
 import { LADDER_OUT, toCube } from '@/cube/entities/island';
-import { type Quad, type Room, times, type Vec3 } from '@/cube/entities/world';
+import {
+  grippingHand,
+  type Quad,
+  type Room,
+  times,
+  type Vec3,
+} from '@/cube/entities/world';
 
-import { grippingHand } from '../../hand';
 import type { Stage } from '../../scene';
 
 /** Floor 1's room, whose frame the body's quads are in out of doors. */

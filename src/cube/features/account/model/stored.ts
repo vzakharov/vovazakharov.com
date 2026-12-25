@@ -1,6 +1,13 @@
+<<<<<<< HEAD
 import { IDENTITY, type Identity } from '@/cube/entities/player';
+=======
+import { IDENTITY, type Identity, OPENER, type Opener } from './identity';
+>>>>>>> origin/main
 
 const IDENTITY_KEY = 'cube.player';
+
+/** Where this browser, and nothing else, keeps what opens the player's Drive anew. */
+const REFRESH_KEY = 'cube.refresh';
 
 /**
  * This browser's storage, or null where it refuses it (a private window,
@@ -43,4 +50,19 @@ export function rememberedIdentity(store: Storage): Identity | null {
 export function remember(store: Storage, identity: Identity | null): void {
   if (identity === null) store.removeItem(IDENTITY_KEY);
   else store.setItem(IDENTITY_KEY, JSON.stringify(identity));
+}
+
+/**
+ * What opens the Drive of whoever is signed in, if this browser keeps it. A
+ * token kept with no mark could be any key's, so it opens nothing.
+ */
+export function rememberedOpener(store: Storage): Opener | null {
+  const text = store.getItem(REFRESH_KEY);
+  return text?.startsWith('{') === true ? OPENER.parse(JSON.parse(text)) : null;
+}
+
+/** Keeps `opener` on this browser, or drops the one it kept given null. */
+export function rememberOpener(store: Storage, opener: Opener | null): void {
+  if (opener === null) store.removeItem(REFRESH_KEY);
+  else store.setItem(REFRESH_KEY, JSON.stringify(opener));
 }

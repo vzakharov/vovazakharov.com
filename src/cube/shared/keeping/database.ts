@@ -1,0 +1,160 @@
+import { z } from 'zod';
+
+import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
+
+import { isEmpty, type Kept, KEPT_COPY, newTo, SECTION_KEYS } from './sections';
+
+const DATABASE = 'cube-kept';
+
+/** Whose a row is: a player's public ID, or nobody's, walked signed out. */
+export type Owner = string;
+
+/** Whose the rows are that a signed-out page keeps. */
+export const UNOWNED = '';
+
+const STORES = Object.keys(SECTION_KEYS);
+
+/**
+ * The browser's copy of what players keep, a store a section, every row filed
+ * under its owner first; undefined where the browser keeps nothing.
+ */
+export async function openDatabase(): Promise<IDBDatabase | undefined> {
+  const database = await openKept(DATABASE, (opened) => {
+    for (const [name, key] of Object.entries(SECTION_KEYS)) {
+      opened.createObjectStore(name, { keyPath: ['owner', ...key] });
+    }
+  });
+  // A newer build asking to upgrade gets the database rather than waiting.
+  database?.addEventListener('versionchange', () => {
+    database.close();
+  });
+  return database;
+}
+
+/** Everything under `start`, the leading fields of a key: an array sorts after any text or number. */
+const keysUnder = (start: IDBValidKey[]): IDBKeyRange =>
+  IDBKeyRange.bound(start, [...start, []]);
+
+/** The rows of `store` in `range`, their owner left out. */
+async function rowsIn(
+  store: IDBObjectStore,
+  range: IDBKeyRange,
+): Promise<object[]> {
+  const rows = z
+    .array(z.looseObject({}))
+    .parse(await answer(store.getAll(range)));
+  return rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).filter(([field]) => field !== 'owner'),
+    ),
+  );
+}
+
+/** What `transaction` finds kept of `owner`. */
+async function heldOf(
+  transaction: IDBTransaction,
+  owner: Owner,
+): Promise<Kept> {
+  const range = keysUnder([owner]);
+  const sections = await Promise.all(
+    STORES.map(async (name) => [
+      name,
+      await rowsIn(transaction.objectStore(name), range),
+    ]),
+  );
+  return KEPT_COPY.parse(Object.fromEntries(sections));
+}
+
+/** Everything `database` keeps of `owner`. */
+export const readAll = async (
+  database: IDBDatabase,
+  owner: Owner,
+): Promise<Kept> => heldOf(database.transaction(STORES, 'readonly'), owner);
+
+/** What `database` keeps of `owner`'s map of floor `n` in `world`. */
+export async function readFloor(
+  database: IDBDatabase,
+  owner: Owner,
+  world: string,
+  n: number,
+): Promise<Kept['seen']> {
+  const store = database.transaction('seen', 'readonly').objectStore('seen');
+  return KEPT_COPY.parse({
+    seen: await rowsIn(store, keysUnder([owner, world, n])),
+  }).seen;
+}
+
+function putIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
+  for (const [name, rows] of Object.entries(kept)) {
+    const store = transaction.objectStore(name);
+    for (const row of rows) store.put({ owner, ...row });
+  }
+}
+
+function deleteIn(transaction: IDBTransaction, owner: Owner, kept: Kept): void {
+  const { seen, switches } = kept;
+  const seenIn = transaction.objectStore('seen');
+  for (const row of seen) {
+    seenIn.delete([owner, ...SECTION_KEYS.seen.map((field) => row[field])]);
+  }
+  const switchesIn = transaction.objectStore('switches');
+  for (const { name } of switches) switchesIn.delete([owner, name]);
+}
+
+/** Keeps `kept` as `owner`'s in `database`, over what it had of the same. */
+export async function putInto(
+  database: IDBDatabase,
+  owner: Owner,
+  kept: Kept,
+): Promise<void> {
+  const transaction = database.transaction(STORES, 'readwrite');
+  putIn(transaction, owner, kept);
+  await committed(transaction);
+}
+
+/** Merges `kept` into what `database` has of `owner`; answers what was new to it. */
+export async function mergeInto(
+  database: IDBDatabase,
+  owner: Owner,
+  kept: Kept,
+): Promise<Kept> {
+  const transaction = database.transaction(STORES, 'readwrite');
+  const gained = newTo(await heldOf(transaction, owner), kept);
+  if (isEmpty(gained)) return gained;
+  putIn(transaction, owner, gained);
+  await committed(transaction);
+  return gained;
+}
+
+/** Makes everything `database` keeps of nobody `owner`'s, merged with theirs. */
+export async function joinNobodys(
+  database: IDBDatabase,
+  owner: Owner,
+): Promise<void> {
+  const transaction = database.transaction(STORES, 'readwrite');
+  const [nobodys, theirs] = await Promise.all([
+    heldOf(transaction, UNOWNED),
+    heldOf(transaction, owner),
+  ]);
+  if (isEmpty(nobodys)) return;
+  putIn(transaction, owner, newTo(theirs, nobodys));
+  deleteIn(transaction, UNOWNED, nobodys);
+  await committed(transaction);
+}
+
+/** Drops from `database` what `kept` has of `owner`, but a switch set again since. */
+export async function dropFrom(
+  database: IDBDatabase,
+  owner: Owner,
+  kept: Kept,
+): Promise<void> {
+  const transaction = database.transaction(STORES, 'readwrite');
+  const { switches } = newTo(kept, await heldOf(transaction, owner));
+  const isSetSince = (name: string): boolean =>
+    switches.some((row) => row.name === name);
+  deleteIn(transaction, owner, {
+    ...kept,
+    switches: kept.switches.filter(({ name }) => !isSetSince(name)),
+  });
+  await committed(transaction);
+}

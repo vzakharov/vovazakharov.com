@@ -1,6 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+<<<<<<< HEAD
 import { shownId } from '@/cube/entities/player';
+=======
+import { shownId } from '@/cube/shared/backend-protocol';
+>>>>>>> origin/main
 import {
   type Facing,
   farSideOf,
@@ -34,7 +38,11 @@ import {
 
 import { halfAcrossOf } from '../lib/camera';
 import type { Follow } from '../lib/fragment';
+<<<<<<< HEAD
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
+=======
+import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
+>>>>>>> origin/main
 import {
   followPlanted,
   pushCheat,

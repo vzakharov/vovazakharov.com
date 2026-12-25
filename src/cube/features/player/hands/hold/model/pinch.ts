@@ -1,16 +1,28 @@
 import {
+  type Axes,
+  CM,
   cross,
+  hand,
+  HAND_LOOSE,
+  HAND_PINCH,
+  handAxes,
+  heldBetween,
+  inAxes,
   type Located,
   minus,
+  padOf,
   plus,
   type Quad,
   type Room,
   squared,
   times,
+  turnedAbout,
   unit,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
+<<<<<<< HEAD
 import {
   type Axes,
   between,
@@ -24,9 +36,11 @@ import {
   turnedAbout,
 } from '../../../hand';
 
+=======
+>>>>>>> origin/main
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
 function padsAt(shut: number): { thumb: Vec3; forefinger: Vec3 } {
-  const pose = between(LOOSE, PINCH, shut);
+  const pose = heldBetween(HAND_LOOSE, HAND_PINCH, shut);
   return { thumb: padOf(pose, 4), forefinger: padOf(pose, 0) };
 }
 
@@ -70,7 +84,7 @@ export type Coming = Located & {
   arm: Vec3;
   palm: Vec3;
   wristTurn?: number;
-  side?: 'left' | 'right';
+  side?: WhichHand;
 };
 
 /** The axes of a hand `Coming` so. */
@@ -83,12 +97,7 @@ export function comingAxes({
 }: Coming): Axes {
   const along = unit(minus(at, arm));
   const palm = squared(facing, along);
-  const through = turnedAbout(palm, along, wristTurn);
-  return [
-    along,
-    side === 'right' ? cross(along, through) : cross(through, along),
-    through,
-  ];
+  return handAxes(along, turnedAbout(palm, along, wristTurn), side);
 }
 
 /**
@@ -106,7 +115,11 @@ export function touchingHand(
   const { at, arm } = coming;
   const wrist = minus(at, times(inAxes(axes, spot), scale * CM));
   return hand(wrist, axes, scale, room, {
+<<<<<<< HEAD
     ...pose,
+=======
+    ...heldBetween(HAND_LOOSE, HAND_PINCH, shut),
+>>>>>>> origin/main
     sleeve: Math.hypot(...minus(wrist, arm)) / (scale * CM),
   });
 }

@@ -229,10 +229,15 @@ items:
     text: 'They used to stroll through your rooms while you were out, and Vova came home to one. “I don’t understand why they have to be allowed to walk inside mine at all”. They aren’t any more'
   - id: being-bahbab
     type: sticky
-    updated: [2026-12-24T15:30:14.000Z, agent:cube]
+    updated: [2026-12-25T11:45:01.000Z, agent:cube]
     box: [11708, 13820, 380, yellow]
     icon: 🔤
+<<<<<<< HEAD
     text: 'Rooms are numbered up to 9999. After that a number is no use to anybody, so they get names you can say out loud. The first one is called bahbab'
+=======
+    text: 'Rooms go by letters. The first on every floor is B, the 238th is DEX, and deep down they’re names you can say out loud. Vova: “if rooms 1/2/3 become B/C/D etc., we can actually use them throughout instead of numbers”'
+    fresh: true
+>>>>>>> origin/main
   - id: being-eight
     type: sticky
     updated: [2026-12-24T15:30:15.000Z, agent:cube]

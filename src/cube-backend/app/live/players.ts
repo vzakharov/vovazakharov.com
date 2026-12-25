@@ -11,7 +11,7 @@ import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 
-import type { Commits } from './commits';
+import type { WithAfter } from './commits';
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = WithPlace &
@@ -46,6 +46,7 @@ export type WithLedger = { ledger: ServerLedger };
 /** The world's time, in milliseconds since the epoch. */
 export type WithClock = { clock: () => number };
 
+<<<<<<< HEAD
 /** What knows where players are, and what hunts them. */
 type Finding = WithLedger & {
   beings: Beings;
@@ -64,6 +65,15 @@ export function leftBy(
 
 /** What of the world has to know where a player is. */
 type Knowing = Finding & WithClock & { after: Commits['after'] };
+=======
+/** Everybody who has a page open, by public ID, told of a change once it has held. */
+export type WithPlayers = WithAfter & {
+  players: ReadonlyMap<string, Player>;
+};
+
+/** What of the world has to know where a player is. */
+type Knowing = WithLedger & WithClock & WithPlayers & { beings: Beings };
+>>>>>>> origin/main
 
 /** Has a player be at a pose they came to by no way that could be followed there. */
 export type Carry = (account: string, pose: Location) => void;

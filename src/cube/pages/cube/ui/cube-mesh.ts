@@ -32,6 +32,7 @@ import {
   placed,
   planted,
   plaquesSeen,
+  plus,
   type Pose,
   type Quad,
   type Room,
@@ -44,13 +45,20 @@ import {
   signPost,
   signsSeen,
   slabRooms,
+  times,
   traits,
+  type Vec3,
   withBelow,
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
+<<<<<<< HEAD
 import { type Cctv, cctvsIn, equipped, lyingIn } from '@/cube/features/decor';
 import type { NearPortals } from '@/cube/features/happenings';
+=======
+import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
+import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
+>>>>>>> origin/main
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -59,6 +67,7 @@ import { roomLooks } from '../lib/room-look';
 import { standingIn, type WithMachines } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
+import { badgeBoards } from './badge-board';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -100,9 +109,16 @@ export type Emptied = Altered['taken'];
 
 export type RoomsInView = { rooms: Rooms };
 
+/** Whether what stands at a place of a room is too far from the eye for its smallest parts to be made out. */
+type Afar = { isAfar: (at: StoodIn) => boolean };
+
+/** The rooms an eye sees, and how far off things are in them. */
+export type Viewed = RoomsInView & Afar;
+
 /**
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
+<<<<<<< HEAD
  * where the view has their rooms, `leaf`, the leaf of the door it was built
  * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
  * the settings of the rooms whose happenings it shows, and the cameras hung and
@@ -110,9 +126,18 @@ export type RoomsInView = { rooms: Rooms };
  */
 export type Mesh = RoomsInView &
   WithMachines &
+=======
+ * where the view has their rooms, the `badges` among them near enough to read,
+ * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
+ * `plaques`, those hanging at an instant, the settings of the rooms whose
+ * happenings it shows, and the cameras hung in them.
+ */
+export type Mesh = Viewed &
+>>>>>>> origin/main
   KnownOfRooms & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
+    badges: (worn: readonly Badge[]) => Boards[];
     leaf: (door: Ajar | null) => Quad[];
     boards: readonly Boards[];
     plaques: (epochMs: number) => Plaques;
@@ -158,6 +183,25 @@ const posterBoards = (
       lookOf,
     ),
   }));
+
+/**
+ * How many room sides from the middle of the eye's room a player's badge is
+ * lettered and their hands are drawn: past it nobody could tell.
+ */
+const TOLD_WITHIN = 1.5;
+
+/** Whether a point of `pose`'s frame is too far off to tell a letter or a finger. */
+const isPastTelling = ([east, up, south]: Vec3): boolean =>
+  Math.hypot(east - 0.5, up, south - 0.5) >= TOLD_WITHIN;
+
+/** The badges of `worn` that an eye at `pose` may read, each in its frame. */
+const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
+  worn.flatMap(({ says, face }) => {
+    const { room } = face;
+    const [near] = inPlace([face], placed(pose, room));
+    if (near === undefined) return [];
+    return isPastTelling(near.corners[0]) ? [] : [{ says, face: near }];
+  });
 
 /** How far past a wall's face a quad still counts as the wall's own, in room sides. */
 const WALL_SLACK = 1e-4;
@@ -273,6 +317,11 @@ export async function build(
         ),
         lookOf,
       ),
+    isAfar: ({ room, feet }) => {
+      const { origin, roomSide } = placed(pose, room);
+      return isPastTelling(plus(origin, times(feet, roomSide)));
+    },
+    badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
       ...signBoards(pose, signed, lots, copy, paper),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),

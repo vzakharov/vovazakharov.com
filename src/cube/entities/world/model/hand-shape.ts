@@ -1,11 +1,12 @@
 import {
-  cross,
-  dot,
-  plus,
-  times,
-  unit,
+  cross3 as cross,
+  dot3 as dot,
+  scaled as times,
+  unit3 as unit,
   type Vec3,
-} from '@/cube/entities/world';
+} from '@/gpu/shared/view';
+
+import { plus } from './quad';
 
 // The hand's shape down to `NAIL` is in centimetres of a whole body, in the
 // hand's own axes — along the fingers, across the palm towards the thumb,
@@ -98,7 +99,7 @@ export const HAND_DIGITS: readonly Digit[] = [
 const FOREARM = 28;
 
 /** A hand held loose, as one looked at is. */
-export const LOOSE: HandPose = {
+export const HAND_LOOSE: HandPose = {
   curls: [
     [0.14, 0.3, 0.2],
     [0.17, 0.33, 0.22],
@@ -111,7 +112,7 @@ export const LOOSE: HandPose = {
 };
 
 /** Thumb and forefinger closed on a pill, the other fingers folded out of the way. */
-export const PINCH: HandPose = {
+export const HAND_PINCH: HandPose = {
   curls: [
     [0.75, 0.86, 0.44],
     [0.95, 1.15, 0.6],
@@ -172,7 +173,11 @@ export const PRESSING: HandPose = {
 export const RUNG_AT: Vec3 = [8.6, 0, 2.5];
 
 /** The pose `share` of the way from `from` to `to`. */
-export function between(from: HandPose, to: HandPose, share: number): HandPose {
+export function heldBetween(
+  from: HandPose,
+  to: HandPose,
+  share: number,
+): HandPose {
   const mixed = (a: number, b: number): number => a * (1 - share) + b * share;
   const curl = (index: 0 | 1 | 2 | 3 | 4): Curl =>
     from.curls[index].map((bend, joint) =>
@@ -205,6 +210,13 @@ export const sleeveOf = (long: number): readonly Slice[] => [
   [-3.2, 0, 3.85, 2.75],
   [-1.2, 0, 3.85, 2.75],
   [-0.9, 0, 3.4, 2.3],
+  [-0.8, 0, 2.8, 1.5],
+];
+
+/** A short sleeve's cuff alone, from inside the arm it ends to the wrist. */
+export const CUFF: readonly Slice[] = [
+  [-8.5, 0, 3.85, 2.75],
+  [-1.2, 0, 3.85, 2.75],
   [-0.8, 0, 2.8, 1.5],
 ];
 

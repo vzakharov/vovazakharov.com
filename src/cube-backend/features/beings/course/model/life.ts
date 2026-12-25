@@ -43,8 +43,8 @@ export type Ward = z.infer<typeof WARD>;
 /** Everything a being is between two looks at it: one row of the object's storage. */
 export const LIFE = WARD.extend({
   id: z.string(),
-  /** The account of whoever lit it. */
-  by: z.string(),
+  /** The account of whoever lit it; null once they are gone for good, when it hunts nobody and is on its way home, by the water if it burns. */
+  by: z.string().nullable(),
   /** Where it stood as a mannequin, and in which beat; a row may know its room alone. */
   home: z.object({
     room: ROOM,

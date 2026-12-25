@@ -2,16 +2,19 @@
 
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
+import { type Halver, levelsOf } from '@/gpu/shared/frame';
+
 import type { Scenery } from '../lib/mesh';
 
 /**
  * Faces of one floor sharing one texture: `scenery` holds them, and `image`
  * is drawn once per `id`, the first time the id is uploaded since an upload
- * without it.
+ * without it. One that `fades` blurs into its own mean colour with distance.
  */
 export type Boards = WithId & {
   image: () => GPUCopyExternalImageSource & { width: number; height: number };
   scenery: Scenery;
+  fades?: boolean;
 };
 
 /** The boards' textures, each painted once and kept while it is shown. */
@@ -25,24 +28,32 @@ export type BoardTextures = CanDispose & {
   keepOnly: (kept: ReadonlySet<string>) => void;
 };
 
-/** Board textures on `device`, each bound by `layout` with `sampler`. */
+/** What a board's texture holds. */
+export const BOARD_FORMAT = 'rgba8unorm';
+
+/** Makes a store of board textures, holding none yet. */
+export type Texturing = () => BoardTextures;
+
+/** Board textures on `device`, each bound by `layout` with `sampler`, their mips filled by `halver`. */
 export function createBoardTextures(
   device: GPUDevice,
   layout: GPUBindGroupLayout,
   sampler: GPUSampler,
+  halver: Halver,
 ): BoardTextures {
   const textures = new Map<
     string,
     { texture: GPUTexture; group: GPUBindGroup }
   >();
   return {
-    groupOf: ({ id, image }) => {
+    groupOf: ({ id, image, fades = false }) => {
       const known = textures.get(id);
       if (known !== undefined) return known.group;
       const source = image();
       const texture = device.createTexture({
         size: [source.width, source.height],
-        format: 'rgba8unorm',
+        format: BOARD_FORMAT,
+        mipLevelCount: fades ? levelsOf(source.width, source.height) : 1,
         usage:
           GPUTextureUsage.TEXTURE_BINDING |
           GPUTextureUsage.COPY_DST |
@@ -52,6 +63,11 @@ export function createBoardTextures(
         source.width,
         source.height,
       ]);
+      if (fades) {
+        const encoder = device.createCommandEncoder();
+        halver(texture).fill(encoder);
+        device.queue.submit([encoder.finish()]);
+      }
       const group = device.createBindGroup({
         layout,
         entries: [

@@ -1,5 +1,7 @@
 import {
+  type Axes,
   blended,
+  CM,
   type Find,
   looseAt,
   lyingAt,
@@ -29,7 +31,6 @@ import {
   rise,
   viewOf,
 } from '../../../body';
-import { type Axes, CM } from '../../../hand';
 import {
   acrossPinch,
   BOX_OUT,

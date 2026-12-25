@@ -45,17 +45,27 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       # vova's cube talks to a Worker of its slot's own, with a world of its
+<<<<<<< HEAD
       # own: a page and the server of another branch may not read one ledger.
+=======
+      # own: a page fails on a ledger entry of a kind only another branch knows.
+>>>>>>> origin/main
       - name: Deploy the preview Worker
         if: env.SITE == 'vova'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CUBE_SECRET: ${{ secrets.CUBE_PREVIEW_SECRET }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
           set -euo pipefail
+          : "${GOOGLE_CLIENT_SECRET:?set the GitHub secret GOOGLE_CLIENT_SECRET to the client secret of the cube in Google Cloud, without which nobody can sign in}"
           secrets="$RUNNER_TEMP/cube-secrets.json"
+<<<<<<< HEAD
           jq -n '{CUBE_SECRET: env.CUBE_SECRET}' > "$secrets"
+=======
+          jq -n 'env | {CUBE_SECRET, GOOGLE_CLIENT_SECRET}' > "$secrets"
+>>>>>>> origin/main
           pnpm worker:cube --env="preview$NTH" --secrets-file "$secrets"
 
       # The cube's ledger is not baked: the preview's world can be reset, and a

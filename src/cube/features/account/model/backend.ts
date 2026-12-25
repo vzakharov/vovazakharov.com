@@ -2,24 +2,25 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
+  type FORGET_REQUEST,
   REFUSAL,
   type Refusal,
   SESSION,
   type SESSION_REQUEST,
 } from '@/cube/shared/backend-protocol';
 
-/** The Worker's answer to `body` at `path`; throws on a failure, bar a `refusable` 403. */
-async function posted(
+/** The Worker's answer to `body` at `path`; throws on a failure, bar one `allowed` for the caller to read. */
+export async function posted(
   path: string,
   body: object,
-  refusable: boolean,
+  allowed: readonly number[] = [],
 ): Promise<Response> {
   const response = await fetch(`${CUBE_BACKEND}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!response.ok && !(refusable && response.status === 403))
+  if (!response.ok && !allowed.includes(response.status))
     throw new Error(`The cube’s server answered ${response.status}`);
   return response;
 }
@@ -31,14 +32,22 @@ async function posted(
 export async function opened(
   request: z.input<typeof SESSION_REQUEST>,
 ): Promise<z.infer<typeof SESSION> | Refusal> {
-  const response = await posted('/session', request, true);
+  const response = await posted('/session', request, [403]);
   const body: unknown = await response.json();
   return response.status === 403
     ? REFUSAL.parse(body).reason
     : SESSION.parse(body);
 }
 
-/** Retires the cube key the Google account `token` proves now holds. */
-export async function forgotten(token: string): Promise<void> {
-  await posted('/forget', { token }, false);
+/**
+ * Retires the cube key of the Google account `token` proves, and has the world
+ * forget the player of `session`. False, and nothing done, where that player is
+ * not that account's.
+ */
+export async function forgotten(
+  request: z.input<typeof FORGET_REQUEST>,
+): Promise<boolean> {
+  const allowed = request.session === undefined ? [] : [403];
+  const { ok } = await posted('/forget', request, allowed);
+  return ok;
 }

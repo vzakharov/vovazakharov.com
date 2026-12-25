@@ -138,7 +138,7 @@ export function roundFrom(start: Start): Round {
       life,
     ]),
   );
-  const accounts = new Set([...lives.values()].map(({ by }) => by));
+  const accounts = new Set([...lives.values()].flatMap(({ by }) => by ?? []));
   const pushed = new Map<string, NonNullable<Being['doors']>>();
   const beings = beingsOf({
     senses,

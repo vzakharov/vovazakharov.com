@@ -3,6 +3,7 @@ import type { Seeded, WithId } from '@/kernel/shared/typings';
 import { clamp, clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 
 import {
+  type Badged,
   type Being,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
@@ -98,7 +99,7 @@ type Walked = Swift & { started: number; arrived: number };
  * What is known of another body in the rooms, a player's or a being's: where
  * it was and is, how it walked between, and, on a being, what it is up to.
  */
-export type Track = {
+export type Track = Badged & {
   from: Visitor;
   to: Visitor;
   receivedAt: number;
@@ -106,8 +107,8 @@ export type Track = {
   being: Individual | undefined;
 };
 
-/** What comes with a move: the footfall it made, counted, and the being it is. */
-type Moving = WithBeing & { step?: Presence['step'] };
+/** What comes with a move: the footfall it made, counted, the being it is, and the badge it wears. */
+type Moving = WithBeing & Badged & { step?: Presence['step'] };
 
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
@@ -188,14 +189,14 @@ export function moved(
   last: Track | undefined,
   to: Visitor,
   now: number,
-  { being, step }: Moving = {},
+  { being, badge, step }: Moving = {},
 ): Track {
   const snapped = (): Track => {
     // It keeps its pace, and no foot falls for the ground it skipped.
     const count = last === undefined ? 0 : footfallsOf(last, now);
     const swiftness = last?.walked.swiftness ?? 0;
     const walked = { started: count, arrived: count, swiftness };
-    return { from: to, to, receivedAt: now, walked, being };
+    return { from: to, to, receivedAt: now, walked, being, badge };
   };
   if (last?.to.n !== to.n) return snapped();
   const prior = between(last, now);
@@ -209,19 +210,24 @@ export function moved(
     receivedAt: now,
     walked: walking(last, distance, now, step),
     being,
+    badge,
   };
 }
 
 /** Keeps in `tracks` the body a word of the world is about, now `at` where it says. */
 export function keepTrack(
   tracks: Map<string, Track>,
-  { id, step, being }: Presence,
+  { id, step, being, badge }: Presence,
   at: Visitor,
 ): void {
   const individual = being && { ...being, seed: seedOf(id) };
   tracks.set(
     id,
-    moved(tracks.get(id), at, performance.now(), { step, being: individual }),
+    moved(tracks.get(id), at, performance.now(), {
+      step,
+      badge,
+      being: individual,
+    }),
   );
 }
 
@@ -279,7 +285,7 @@ export function bodyOn(
 ): Someone {
   const pose = between(track, now);
   const { u, v, eyeAbove, scale, yaw } = pose;
-  const { walked, being, receivedAt } = track;
+  const { walked, being, badge, receivedAt } = track;
   const elapsed = (now - receivedAt) / MOVE_MS;
   return {
     room: pose,
@@ -292,6 +298,7 @@ export function bodyOn(
       swiftness: walked.swiftness * ramp(elapsed, 4, 1.5),
     },
     being,
+    badge,
     watches: being === undefined ? null : watchedBy(pose, being, players),
   };
 }

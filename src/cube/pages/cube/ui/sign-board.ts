@@ -1,3 +1,4 @@
+import { shownId } from '@/cube/shared/backend-protocol';
 import type { Glyph } from '@/cube/shared/lettering';
 import {
   CUBLES_MARK,

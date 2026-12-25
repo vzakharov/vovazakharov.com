@@ -1,4 +1,5 @@
 {
   "title": "Signing in to The Cube",
-  "closing": "You can close this window."
+  "closing": "You can close this window.",
+  "unheard": "The cube had stopped waiting for Google, so nothing happened: nobody was signed in and nothing was deleted. Close this window and start again in the cube."
 }

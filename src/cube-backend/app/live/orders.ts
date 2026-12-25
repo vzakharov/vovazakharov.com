@@ -4,25 +4,21 @@ import {
   type Command,
   type Denial,
   MATCH_BURNS_FOR,
-  type News,
-  type Priced,
-  type Taxed,
-  type Writing,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+<<<<<<< HEAD
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { WithAltered } from '@/cube/entities/ledger';
+=======
+>>>>>>> origin/main
 import {
   arrivedHome,
   chargeFor,
   endsOf,
-  type Find,
   fineOf,
   holesOf,
   HOME_TAX,
   lotSign,
-  maze,
-  mazeDoored,
   parent,
   planted,
   pocketed,
@@ -32,10 +28,13 @@ import {
   type Room,
   roomAt,
   roomKey,
+<<<<<<< HEAD
   type Setting,
   settingOf,
   straightSteps,
   traits,
+=======
+>>>>>>> origin/main
 } from '@/cube/entities/world';
 import {
   lightableIn,
@@ -44,14 +43,23 @@ import {
   POINTS_WITHIN,
 } from '@/cube/features/happenings';
 
-import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
-import type { Beings } from '@/cube-backend/features/beings';
-
-import type { Carry, WithLedger } from './players';
+import {
+  bought,
+  charged,
+  doored,
+  type Floor,
+  isBy,
+  levied,
+  type Ready,
+  rolled,
+  settingAt,
+  WIRE_S,
+} from './floor';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
 
+<<<<<<< HEAD
 /** An order that is about something in the rooms: any but to record a score. */
 export type Errand = Exclude<Order, { do: 'record' }>;
 
@@ -132,6 +140,8 @@ function isBy(at: WithPlace['at'], room: Room): boolean {
   return stood.n === room.n && straightSteps(stood, room) <= 1n;
 }
 
+=======
+>>>>>>> origin/main
 async function buying(room: Room, floor: Floor): Promise<Ready> {
   const { altered, write } = floor;
   const key = roomKey(room);
@@ -139,17 +149,23 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
     planted,
     room.n === 1 ? [room] : [room, parent(room)],
   );
-  return ({ account, at }) => {
+  return (orderer) => {
+    const { account, at } = orderer;
     if (!isBy(at, room)) return 'too-far';
     const { sold } = altered();
     if (sold.has(key)) return 'sold';
-    const sign = lotSign(walls, { sold, viewer: account }, room, endsOf(known));
+    const sign = lotSign(
+      doored,
+      { sold, viewer: account },
+      room,
+      endsOf(known),
+    );
     if (sign === null) return 'nothing-there';
-    const denied = charged(floor, account, priceOf(room.n));
-    if (denied !== null) return denied;
+    const receipt = bought(floor, orderer, priceOf(room.n));
+    if (typeof receipt === 'string') return receipt;
     // The world's own mount, whatever the page's was worked out from.
     const mount = pick(sign, 'at', 'facing', 'onPost');
-    write({ about: 'room', room: key, owner: account, mount });
+    write({ about: 'room', room: key, owner: account, mount, receipt });
     return null;
   };
 }
@@ -166,7 +182,8 @@ async function taking(
   const { ledger, altered, write, lyingIn } = floor;
   const room = roomAt(key);
   const find = lyingIn(await settingAt(room));
-  return ({ account, at }) => {
+  return (orderer) => {
+    const { account, at } = orderer;
     if (!isBy(at, room)) return 'too-far';
     if (find === null) return 'nothing-there';
     const had = ledger.pocketOf(account).matchboxes;
@@ -178,10 +195,11 @@ async function taking(
     const got = pocketed(had, find);
     if (typeof got === 'string') return got;
     const { gained, matchboxes } = got;
-    const denied = charged(floor, account, chargeFor(find, gained));
-    if (denied !== null) return denied;
+    const receipt = bought(floor, orderer, chargeFor(find, gained));
+    if (typeof receipt === 'string') return receipt;
     write({ ...ledger.pocketOf(account), matchboxes });
-    if (!isWelcome) write({ about: 'find', room: key });
+    if (!isWelcome)
+      write({ about: 'find', room: key, matches: gained, receipt });
     return null;
   };
 }
@@ -213,7 +231,8 @@ async function lighting(
   const room = roomAt(key);
   const setting = await settingAt(room);
   const portal = portalNear(rolled, room, POINTS_WITHIN);
-  return ({ account, at, epochMs }) => {
+  return (orderer) => {
+    const { account, at, epochMs } = orderer;
     if (!isBy(at, room)) return 'too-far';
     const { mannequins } = altered();
     const standing = lightableIn(setting, room.n, epochMs / 1000, mannequins);
@@ -223,9 +242,9 @@ async function lighting(
     const burntFor = (epochMs - (match?.epochMs ?? -Infinity)) / 1000;
     if (match?.box !== box || burntFor > MATCH_BURNS_FOR + WIRE_S)
       return 'no-match';
-    const denied = charged(floor, account, fineOf(room.n));
-    if (denied !== null) return denied;
-    write({ about: 'mannequin', room: key, beat: null });
+    const receipt = bought(floor, orderer, fineOf(room.n));
+    if (typeof receipt === 'string') return receipt;
+    write({ about: 'mannequin', room: key, beat: null, receipt });
     const { beat, chance } = standing;
     const [u, , v] = mannequinFeet(chance);
     const feet = {
