@@ -46,8 +46,11 @@ const LOOSE = [
 ] as const satisfies readonly Control[];
 
 /** Whether the edges are still the plain walls they begin as, and nothing counts on them. */
-const isPlain = ({ laws }: Draft): boolean =>
-  laws.edges === 'wall' && laws.closing === 0 && laws.fills === NOTHING;
+const isPlain = ({ laws, rival }: Draft): boolean =>
+  laws.edges === 'wall' &&
+  laws.closing === 0 &&
+  laws.fills === NOTHING &&
+  rival === null;
 
 const isUntimed = ({ aim }: Draft): boolean =>
   aim.want !== 'last' && aim.want !== 'band';

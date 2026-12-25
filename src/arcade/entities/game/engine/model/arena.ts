@@ -185,6 +185,12 @@ const LAYERS: Record<Plan, Layer | null> = {
   },
   halves: (game, world, wall) => {
     const middle = Math.floor(game.wide / 2);
+    if (game.design.laws.pull === 'down') {
+      // Where things fall, what goes across goes over the top.
+      const net = Math.round(game.tall * 0.64);
+      lie(game, world, wall, (x, y) => x === middle && y >= net);
+      return;
+    }
     const gap = 2 + pick(world, game.tall - 6);
     lie(game, world, wall, (x, y) => x === middle && (y < gap || y >= gap + 3));
   },

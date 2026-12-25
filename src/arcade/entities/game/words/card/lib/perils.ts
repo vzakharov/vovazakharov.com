@@ -8,7 +8,7 @@ import {
   type Told,
   verbOf,
 } from '../../lines';
-import { actsOf, effectOf, isDeath, secondsOf } from '../../reading';
+import { actsOf, effectOf, isDeath, rivalOf, secondsOf } from '../../reading';
 import { LOSES, SHUNS } from '../config/warnings';
 
 /** The most kinds one line can warn of, and the most letters it can do it in. */
@@ -160,7 +160,10 @@ export function perilsTold(teller: Teller): Told[] {
       against.some(({ who }) => who === kind);
     return isFoe ? (goingTold(teller, 5.2, kind) ?? []) : [];
   });
+  const rival = rivalOf(design);
+  const returned = rival === undefined ? null : goingTold(teller, 7.1, rival);
   return [
+    ...(returned === null ? [] : [returned]),
     ...deathsTold(teller),
     ...against.map((act) => actTold(teller, act.isFatal ? 7.2 : 6, act)),
     ...wakeTold(teller),

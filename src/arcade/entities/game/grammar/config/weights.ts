@@ -27,6 +27,7 @@ export const AIM_WEIGHTS: Record<AimGene, number> = {
   join: 0.9,
   grow: 1,
   stoke: 0.8,
+  outplay: 1.3,
 };
 
 export const LINK_WEIGHTS: Record<LinkGene, number> = {

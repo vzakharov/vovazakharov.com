@@ -15,6 +15,10 @@ export const GOES = {
     '{K:GO} WHERE YOU WENT, A LITTLE LATER.',
     '{K:COME} THE WAY YOU CAME. DO NOT GO BACK.',
   ],
+  rally: [
+    '{K:KEEP} THE OTHER SIDE, AND WILL SEND {W} BACK.',
+    '{K} ACROSS FROM YOU WILL SEND {W} BACK.',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export const SAYS = {

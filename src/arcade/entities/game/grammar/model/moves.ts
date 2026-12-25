@@ -2,6 +2,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
   bodyOf,
+  type Control,
   type Drive,
   type KindId,
   stockOf,
@@ -22,6 +23,7 @@ import {
   layable,
   leads,
   type Need,
+  pace,
   plot,
   ROAMING,
   roams,
@@ -53,6 +55,10 @@ const isBall = (draft: Draft, { of }: Asked): boolean =>
     (kind) =>
       !draft.idle.has(kind) && bodyIn(draft, kind)?.drive.do === 'drift',
   );
+
+/** Whether it is a ball, or may be made one, as whatever is between two sides may. */
+const isBatted = (draft: Draft, asked: Asked): boolean =>
+  isBall(draft, asked) || (draft.rival !== null && areIdle(draft, asked));
 
 const nothingMore = (draft: Draft): void => {
   draft.need = { need: 'nothing' };
@@ -90,11 +96,23 @@ function idleAbout(
 /** The plans with room for something to roll. */
 const WIDE = ['open', 'pillars', 'blocks', 'halves', 'rooms'] as const;
 
-/** Has the ball turned back by the player. */
+/** Has the ball turned back by the player, one that nobody has told what to do going on by itself from now on. */
 function bats(draft: Draft, ball: KindId): void {
+  if (draft.idle.has(ball)) {
+    driven(draft, ball, { do: 'drift' }, 'free');
+    amendBody(draft, ball, { speed: pace(draft, 9), size: 0.35 });
+  }
   when(draft, YOU, ball, 'means', [{ do: 'bounce', to: 'b' }]);
   leads(draft, YOU, ball, 0.5);
 }
+
+/** Who can bat a ball from anywhere: over a net, those who jump too. */
+const battersOf = ({ rival }: Draft): readonly Control[] => [
+  'rim',
+  'walk',
+  ...FLOATING,
+  ...(rival === null ? [] : (['run', 'flap'] as const)),
+];
 
 export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
   herd: {
@@ -259,12 +277,15 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
   },
   serve: {
     fits: (draft, asked) =>
-      isBall(draft, asked) && roomIn(draft) > 1 && steersBy(draft, ['rail']),
+      isBatted(draft, asked) && roomIn(draft) > 1 && steersBy(draft, ['rail']),
     write: (draft, asked) => {
       const [ball = YOU] = asked.of;
       steer(draft, ['rail']);
       bats(draft, ball);
       amendBody(draft, YOU, { size: 0.9 });
+      nothingMore(draft);
+      // Against a rival it has a place already that it must not get to.
+      if (draft.rival !== null) return;
       const gutter = add(
         draft,
         tileOf({ role: 'hazard', stock: stockOf(1, { place: 'floor' }) }),
@@ -273,15 +294,14 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
         { do: 'end', to: 'a' },
         { do: 'cost' },
       ]);
-      nothingMore(draft);
     },
   },
   parry: {
     fits: (draft, asked) =>
-      isBall(draft, asked) && steersBy(draft, ['rim', 'walk', ...FLOATING]),
+      isBatted(draft, asked) && steersBy(draft, battersOf(draft)),
     write: (draft, asked) => {
       const [ball = YOU] = asked.of;
-      steer(draft, ['rim', 'walk', ...FLOATING]);
+      steer(draft, battersOf(draft));
       bats(draft, ball);
       nothingMore(draft);
     },

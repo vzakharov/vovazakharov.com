@@ -84,7 +84,9 @@ function steeredFall(sight: number, chance: () => number): number[] {
 const hasBall = ({ kinds }: Design): boolean =>
   kinds.some(
     (kind) =>
-      kind.form === 'body' && kind.role === 'tool' && kind.drive.do === 'drift',
+      kind.form === 'body' &&
+      ((kind.role === 'tool' && kind.drive.do === 'drift') ||
+        kind.drive.do === 'rally'),
   );
 
 /** Whoever plays: says what to hold for the next move. */
