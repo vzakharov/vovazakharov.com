@@ -93,8 +93,9 @@ export function outdoorsOf(
   return {
     set: (mix, seconds) => {
       const now = context.currentTime;
-      wall.frequency.setTargetAtTime(mix.muffle, now, FILTER_EASE);
-      humWall.frequency.setTargetAtTime(mix.humMuffle, now, FILTER_EASE);
+      for (const { frequency } of [wall, humWall]) {
+        frequency.setTargetAtTime(mix.muffle, now, FILTER_EASE);
+      }
       for (const layer of SOUND_LAYERS) {
         let playing = sounding.get(layer);
         if (playing === undefined) {

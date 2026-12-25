@@ -7,20 +7,20 @@ import { shoreClock, WAKE_AT } from '@/cube/entities/island';
 import type { Pose } from '@/cube/entities/world';
 
 import { heardFrom, SOUNDING_ISLAND } from './island';
-import { type Ears, OPEN_AIR } from './mix';
+import { type Ears, OPEN_AIR, SOUND_LAYERS } from './mix';
 import { type Stretch, surfAt } from './shore';
 
 const both = ({ leftEar, rightEar }: Ears): number =>
   Math.hypot(leftEar, rightEar);
 
-/** An eye in the middle of a room on floor `n`, facing `yaw`. */
-const inside = (n: number, yaw = 0, u = 0.5): Pose => ({
+/** An eye in the middle of a room on floor `n`. */
+const inside = (n: number): Pose => ({
   n,
   x: 0n,
   y: 0n,
-  u,
+  u: 0.5,
   v: 0.5,
-  yaw,
+  yaw: 0,
   elevation: 0,
   scale: 1,
   eyeAbove: 0.4,
@@ -78,30 +78,17 @@ describe('heardFrom', () => {
     assert.ok(both(mix.layers.hum) < 0.2);
   });
 
-  it('has no sea and no wind indoors, wherever in the room', () => {
-    for (const [u, yaw] of [
-      [0.95, 0],
-      [0.05, Math.PI / 2],
-    ] as const) {
-      const mix = heardFrom(SOUNDING_ISLAND, inside(1, yaw, u), 100);
-      assert.ok(mix);
-      assert.ok(mix.muffle < OPEN_AIR);
-      assert.equal(both(mix.layers.wash), 0);
-      assert.equal(both(mix.layers.wind), 0);
-      assert.equal(both(mix.layers.hum), 0);
+  it('is silent in the entrance hall, the hum with it, and kept ready', () => {
+    const mix = heardFrom(SOUNDING_ISLAND, inside(1), 100);
+    assert.ok(mix);
+    for (const layer of SOUND_LAYERS) {
+      assert.equal(both(mix.layers[layer]), 0, layer);
     }
   });
 
-  it('hums on the floors below the hall, fainter on each, and is gone below the fourth', () => {
-    const levels = [2, 3, 4].map((n) => {
-      const mix = heardFrom(SOUNDING_ISLAND, inside(n), 100);
-      assert.ok(mix);
-      return both(mix.layers.hum);
-    });
-    for (const [n, level] of levels.entries()) {
-      assert.ok(level > 0);
-      if (n > 0) assert.ok(level < (levels[n - 1] ?? 0));
+  it('is nothing at all on any floor below the hall', () => {
+    for (const n of [2, 3, 4, 5, 64]) {
+      assert.equal(heardFrom(SOUNDING_ISLAND, inside(n), 100), null);
     }
-    assert.equal(heardFrom(SOUNDING_ISLAND, inside(5), 100), null);
   });
 });
