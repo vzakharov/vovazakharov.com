@@ -89,7 +89,11 @@ The lead took that for an order and built 999 for floor 10. Vova:
 > sorry, I had to say it was just a question. your suggestion is too much. let me
 > play around and come back to you
 
-So the prices are as they were, 99 from floor 10 down, until Vova names a curve.
+> don't reset the artifact, let me play around
+
+So the prices are as they were, 99 from floor 10 down, until Vova names a curve,
+and nobody publishes over
+[the dials](https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd) meanwhile.
 What to weigh it by: a newcomer is given 400 cubles, no gift takes a balance past
 400, and there is no way to pay for cubles yet, so a room over 400 is one nobody
 can buy.
