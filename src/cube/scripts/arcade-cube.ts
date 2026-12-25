@@ -14,24 +14,10 @@
 
 import path from 'node:path';
 
-import { themeOf } from '@/cube/entities/theme';
-import {
-  maze,
-  mazeDoored,
-  planted,
-  type Pose,
-  type Room,
-  settingOf,
-  traits,
-} from '@/cube/entities/world';
-import { type Cabinet, equipped } from '@/cube/features/decor';
-import { EYE_HEIGHT } from '@/cube/features/player';
-import {
-  absorbedAfter,
-  centreOf,
-  seatAt,
-} from '@/cube/pages/cube/index.node-safe';
+import type { Pose } from '@/cube/entities/world';
+import { absorbedAfter, seatAt } from '@/cube/pages/cube/index.node-safe';
 
+import { cabinetOf, standing } from './lib/cabinets';
 import { PHONE, VIEWPORT, withCubePage } from './lib/cube-page';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
@@ -49,54 +35,6 @@ const VIEW = { width: Math.round((TALL * 16) / 10), height: TALL };
 
 /** How far before a glass a body stands to look at it, in room sides. */
 const STANDS = 0.34;
-
-const walls = mazeDoored(maze(planted.seed));
-const rolled = traits(planted.seed);
-
-/** The cabinets of floor `n` in rooms from its middle on, a room at a time. */
-function* cabinetsOf(n: number): Generator<Cabinet> {
-  const side = 2n ** BigInt(n - 1);
-  const across = side < 30n ? side : 30n;
-  for (let at = 0n; at < across * across; at += 1n) {
-    const [x, y] = [(side - across) / 2n + (at % across), at / across];
-    const room: Room = { n, x, y: (side - across) / 2n + y };
-    const setting = settingOf(walls, rolled, room, null);
-    yield* equipped(setting, themeOf(n).decor).cabinets;
-  }
-}
-
-function cabinetOf(n: number, nth: number): Cabinet {
-  const found = [...cabinetsOf(n).take(nth + 1)].at(nth);
-  if (found === undefined) throw new Error(`Floor ${String(n)} has too few`);
-  return found;
-}
-
-/** A body on its feet before `cabinet`, `off` from its glass and turned `askew`. */
-function standing(cabinet: Cabinet, off: number, askew = 0): Pose {
-  const { u, v, yaw, ...seat } = seatAt(
-    cabinet,
-    {
-      ...cabinet.room,
-      u: 0,
-      v: 0,
-      yaw: 0,
-      elevation: 0,
-      eyeAbove: 0,
-      scale: 1,
-    },
-    1,
-  );
-  const [x, y, z] = centreOf(cabinet.glass);
-  const [du, dv] = [Math.cos(yaw + askew), Math.sin(yaw + askew)];
-  return {
-    ...seat,
-    u: x - du * off,
-    v: z - dv * off,
-    yaw: yaw + askew,
-    eyeAbove: EYE_HEIGHT,
-    elevation: Math.atan2(y - EYE_HEIGHT, off) * 0.6,
-  };
-}
 
 const lone = cabinetOf(Number(flag('lone') ?? 5), 0);
 const one = cabinetOf(FLOOR, NTH);
