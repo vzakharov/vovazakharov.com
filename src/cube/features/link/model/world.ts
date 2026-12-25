@@ -261,7 +261,10 @@ export function openWorld(account: Account, baked: Ledger): World {
     attend: () => {
       const stop = account.subscribe(() => {
         const id = account.identity()?.id ?? null;
-        if (socket.isOpen() && id !== greeted) greet();
+        if (!socket.isOpen()) {
+          // What one player alone was told is not the next one's to see until the world is back.
+          if (told.player !== null && told.player !== id) tell(signedOut(told));
+        } else if (id !== greeted) greet();
       });
       const turned = (): void => {
         away = document.hidden;

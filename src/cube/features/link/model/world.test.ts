@@ -268,6 +268,15 @@ describe('the page’s end of the world', () => {
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/0/1']);
   });
 
+  it('shows the last one’s purse to nobody while it is out of reach', async () => {
+    const { world, server, signIn } = await welcomed();
+    server.close();
+    assert.equal(world.purse()?.balance, 100);
+    signIn({ id: YOU, session: 'yours' });
+    assert.equal(world.purse(), null);
+    assert.ok(!world.told().isCaughtUp);
+  });
+
   it('holds a death until it is watched through', async () => {
     const { world, server } = await welcomed();
     server.tell(DEATH);
