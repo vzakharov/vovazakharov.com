@@ -127,6 +127,7 @@ describe('insignificantApps', () => {
           'music',
           'mushrooms',
           'island',
+          'arcade',
           'cube',
           'cube-backend',
           'hide-and-seek',

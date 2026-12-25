@@ -150,16 +150,16 @@ fn themeLens(l: Lens) -> vec3f {
   let triad = vec3u(u32(l.pixel.x) % 3u) == vec3u(0u, 1u, 2u);
   let mask = 1.0 + shows * select(vec3f(-0.11), vec3f(0.22), triad);
   let roll =
-    1.0 + 0.06 * shows * smoothstep(
-      0.08,
-      0.0,
-      abs(fract(l.uv.y - l.time * 0.11) - 0.5),
-    );
+    1.0 + 0.06
+      * shows
+      * smoothstep(0.08, 0.0, abs(fract(l.uv.y - l.time * 0.11) - 0.5));
   let edge = roundBox(bowed - 0.5, vec2f(0.5), 0.03);
   let glass = 1.0 - smoothstep(-0.012, 0.0, edge);
   return
-    (tonemap(seen) * mean * line * mask * roll * vignette(
-      l,
-      0.4 * frames,
-    ) + grain(l) * 0.025 * shows) * glass;
+    (tonemap(seen)
+      * mean
+      * line
+      * mask
+      * roll
+      * vignette(l, 0.4 * frames) + grain(l) * 0.025 * shows) * glass;
 }
