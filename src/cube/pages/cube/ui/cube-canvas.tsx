@@ -5,63 +5,72 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  type Holdings,
-  priceOf,
-  roomKey,
-  type Signed,
-  type SignKind,
-} from '@/cube/entities/world';
-import { buy as buyRoom } from '@/cube/features/account';
-import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
-import type { Said } from '@/cube/features/player';
+import type { Lots, SignKind } from '@/cube/entities/world';
+import { Atlas } from '@/cube/features/atlas';
 
 import type COPY from '../config/messages/en.json';
+import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { startOf } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
-import type { Selling } from './cube-mesh';
+import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
-import type { PillCopy, PillPrompt } from './pill-prompt';
+import { HandButtons } from './hand-buttons';
+import { Hint } from './hint';
+import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { Inventory } from './inventory';
+import { MatchCount } from './match-count';
+import { MatchboxRow } from './matchbox-row';
+import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { SpentLine, type WithTold } from './spent-line';
+import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
-import { type Walk, walk, type Way } from './walk';
+import { useInventory } from './use-inventory';
+import { useMatchboxes } from './use-matchboxes';
+import { useOffer } from './use-offer';
+import { useVeil } from './use-veil';
+import { type Gone, startOfVisit, useVisit } from './use-visit';
+import { useTold, world } from './use-world';
+import { Veil } from './veil';
+import { walk } from './walk';
+import type { Walk, Way } from './walk-contract';
 
-type CubeCanvasProps = AccountWorded & {
-  /** The canvas's accessible name. */
-  canvas: string;
-  /** The one line shown where the browser has no WebGPU. */
-  unsupported: string;
-  /** The floor the eye stands on, `{floor}` its number. */
-  floor: string;
-  /** The one line shown when the URL's fragment leads nowhere. */
-  nowhere: string;
-  /** The hint for each way, a sign's and a pill's taking its place first. */
-  ways: Record<Way | QualityWay, string>;
-  /** The lines shown by a pill in reach and by one in the hand. */
-  pill: PillCopy;
-  /** The line shown by a closed door the hand would open. */
-  door: (typeof COPY)['door'];
-  /** A for-sale room's sign, hint and offer. */
-  offer: Selling['copy'];
-  /** The hints a touch screen words as taps, in place of the keys'. */
-  tapped: (typeof COPY)['tapped'];
-  /** What each part of a touch screen does, shown a while on one. */
-  controls: (typeof COPY)['controls'];
-  /** The map's names and lines. */
-  atlas: AtlasCopy;
-  /** Whether the menu is over the walk, which holds the body still. */
-  paused: boolean;
-  /**
-   * Asks for the menu: Escape pressed with the pointer free and no dialog
-   * open, or, on a touch screen, which has no Escape, its menu button.
-   */
-  onMenu: () => void;
-};
+/** What a question's answers are pressed by, off a touch screen. */
+const KEYS = { yes: 'Y', no: 'N' };
+
+/** Puts away nothing, before the first render has something to. */
+const NOTHING_OPEN = (): void => undefined;
+
+type CubeCanvasProps = AccountWorded &
+  Gone &
+  WithTold &
+  HintsCopy & {
+    /** The canvas's accessible name. */
+    canvas: string;
+    /** The one line shown where the browser has no WebGPU. */
+    unsupported: string;
+    /** The floor the eye stands on, `{floor}` its number. */
+    floor: string;
+    /** The one line shown when the URL's fragment leads nowhere. */
+    nowhere: string;
+    /** The inventory's words. */
+    inventory: (typeof COPY)['inventory'];
+    /** What is said over the dark before a walk is drawn. */
+    veil: (typeof COPY)['veil'];
+    /** What each part of a touch screen does, shown a while on one. */
+    controls: (typeof COPY)['controls'];
+    /** Whether the menu is over the walk, which holds the body still. */
+    paused: boolean;
+    /**
+     * Asks for the menu: Escape pressed with the pointer free and no dialog
+     * open, or, on a touch screen, which has no Escape, its menu button.
+     */
+    onMenu: () => void;
+  };
 
 /** The canvas the cube draws into, filling the viewport. */
 export function CubeCanvas({
@@ -69,17 +78,17 @@ export function CubeCanvas({
   unsupported,
   floor: floorLine,
   nowhere,
-  ways,
-  pill: pillCopy,
-  door: doorCopy,
-  offer: offerCopy,
+  inventory: inventoryCopy,
   account: accountCopy,
-  tapped,
+  told: toldCopy,
   controls,
-  atlas: atlasCopy,
   paused,
   onMenu,
+  gone,
+  veil: veilCopy,
+  ...hintsCopy
 }: CubeCanvasProps) {
+  const { offer: offerCopy, denials, tapped } = hintsCopy;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   const [missing, setMissing] = useState(false);
@@ -94,29 +103,49 @@ export function CubeCanvas({
   /** What a press does where the body stands, a sign in reach aside. */
   const [way, setWay] = useState<Way | QualityWay | null>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
+  const [matches, setMatches] = useState<MatchesPrompt | null>(null);
+  const { isHandsUp, out, presses, lower, hooks: boxHooks } = useMatchboxes();
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
   const [toldControls, setToldControls] = useState(false);
   /** Whether the body answers the controls: awake, and no scene playing. */
   const [free, setFree] = useState(false);
+  const putAwayRef = useRef(NOTHING_OPEN);
+  const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
+    useVeil(putAwayRef);
   /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
-  const [offer, setOffer] = useState<Signed | null>(null);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = () => {
-    offeringRef.current = true;
-    setAccountOpen(true);
-  };
-  const held = useAccount(openAccount);
+  const pausedRef = useRef(paused);
+  const hold = useCallback((still: boolean) => {
+    offeringRef.current = still;
+  }, []);
+  const isHeld = useCallback(
+    () => offeringRef.current || pausedRef.current || isVeiledRef.current,
+    [isVeiledRef],
+  );
+  const inventory = useInventory(hold, isHeld);
   const {
-    identity,
-    wallet: { holdings, balance },
-  } = held;
-  /** The rooms the player holds, each where its sign hung, read by every mesh build. */
-  const holdingsRef = useRef<Holdings>(holdings);
+    openWith: openInventory,
+    carry,
+    open: openOwnInventory,
+    close: closeInventory,
+    opened: inventoryOpen,
+  } = inventory;
+  const [accountOpen, setAccountOpen] = useState(false);
+  const openAccount = useCallback(() => {
+    hold(true);
+    setAccountOpen(true);
+  }, [hold]);
+  const held = useAccount(openAccount);
+  const viewer = held.identity?.id ?? null;
+  const { altered, purse, gift } = useTold();
+  const { sold } = altered;
+  const lotsRef = useRef<Lots>({ sold, viewer });
+  const lots = useCallback(() => lotsRef.current, []);
+  const { open: openOffer, sale } = useOffer({ sold, viewer }, denials, hold);
+  const { offer, onClose: closeOffer } = sale;
   const sceneRef = useRef<Walk | null>(null);
-  /** Counts the browser's steps through history, each a walk from its URL. */
-  const [visit, setVisit] = useState(0);
+  const { visit, goOn } = useVisit({ gone });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -129,82 +158,60 @@ export function CubeCanvas({
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
-  const closeOffer = () => {
-    offeringRef.current = false;
-    setOffer(null);
-  };
-
   const closeAccount = () => {
     offeringRef.current = false;
     setAccountOpen(false);
   };
 
-  const buy = () => {
-    if (offer === null) return;
-    const { room, sign } = offer;
-    const { at, facing, onPost } = sign;
-    buyRoom(roomKey(room), { at, facing, onPost }, priceOf(room.n));
-    setOffer({ room, sign: { ...sign, kind: 'yours' } });
-  };
-
-  const pausedRef = useRef(paused);
   const onMenuRef = useRef(onMenu);
   useEffect(() => {
     pausedRef.current = paused;
     onMenuRef.current = onMenu;
+    putAwayRef.current = () => {
+      closeOffer();
+      closeAccount();
+      closeInventory();
+    };
   });
 
   // While the pointer is held, the browser takes Escape to free it, so the
   // menu takes a second one.
-  useEffect(() => {
-    const escape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.repeat) return;
-      if (document.pointerLockElement !== null) return;
-      if (offeringRef.current || pausedRef.current) return;
-      onMenuRef.current();
-    };
-    globalThis.addEventListener('keydown', escape);
-    return () => {
-      globalThis.removeEventListener('keydown', escape);
-    };
-  }, []);
-
-  // A login, a logout or a purchase redraws the signs.
-  useEffect(() => {
-    holdingsRef.current = holdings;
-    sceneRef.current?.refresh();
-  }, [holdings]);
-
-  /** A question's answer as a button, named by its key or, on a touch screen, by what it does. */
-  const answerKey = (said: Said, key: string) => (
-    <button
-      type="button"
-      className={classes['key']}
-      onClick={() => {
-        sceneRef.current?.answer(said);
-      }}
-    >
-      {key}
-    </button>
+  useEffect(
+    () =>
+      onEscape(() => {
+        if (document.pointerLockElement !== null) return;
+        if (isHeld()) return;
+        onMenuRef.current();
+      }),
+    [isHeld],
   );
+
+  // A login, a logout or anything anybody changed redraws the rooms.
+  useEffect(() => {
+    lotsRef.current = { sold, viewer };
+    sceneRef.current?.refresh();
+  }, [altered, sold, viewer]);
+
+  useEffect(() => world.attend(), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
     const query = new URLSearchParams(globalThis.location.search);
     let live = true;
-    startOf(query, globalThis.location.hash.slice(1))
-      .then((start) => {
+    startOfVisit(visit, query)
+      .then(async (start) => {
         if (!live) return;
         if (start === null) {
           setLost(true);
           return;
         }
-        sceneRef.current = walk(
+        const begun = walk(
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, bought: () => holdingsRef.current },
+          { copy: offerCopy, lots },
+          world,
           {
             setFloor,
             setFailure,
@@ -215,90 +222,133 @@ export function CubeCanvas({
               setWay(sceneRef.current?.hinted(next) ?? next);
             },
             setPill,
+            setMatches,
+            ...boxHooks,
+            openInventory,
+            carry,
             setFree,
-            open: (signed) => {
-              offeringRef.current = true;
-              setOffer(signed);
-            },
-            offering: () => offeringRef.current || pausedRef.current,
+            open: openOffer,
+            signIn: openAccount,
+            offering: isHeld,
+            setDying,
+            rise: goOn,
           },
         );
+        sceneRef.current = begun;
+        await lift(begun);
       })
       .catch(setFailure);
-    // Back from a portal's far side leads to where the walk went through it.
-    const revisit = (): void => {
-      setVisit((count) => count + 1);
-    };
-    globalThis.addEventListener('popstate', revisit);
     return () => {
       live = false;
-      globalThis.removeEventListener('popstate', revisit);
       sceneRef.current?.dispose();
       sceneRef.current = null;
+      setFloor(null);
+      cover();
     };
-  }, [offerCopy, visit]);
+  }, [
+    offerCopy,
+    lots,
+    visit,
+    goOn,
+    openOffer,
+    openInventory,
+    carry,
+    openAccount,
+    isHeld,
+    setDying,
+    cover,
+    lift,
+    boxHooks,
+  ]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
-  // A phone has no Shift, so the run's key goes untold on one.
-  const hints = touch
-    ? {
-        ways: { ...ways, ...tapped.ways, run: '' },
-        pill: { ...pillCopy, ...tapped.pill },
-        door: { ...doorCopy, ...tapped.door },
-        offer: { ...offerCopy, ...tapped.offer },
-        atlas: { ...atlasCopy, ...tapped.atlas },
-      }
-    : {
-        ways,
-        pill: pillCopy,
-        door: doorCopy,
-        offer: offerCopy,
-        atlas: atlasCopy,
-      };
-  /** The line for what a press does where no pill is in question. */
-  const pressHint =
-    inReach === 'yours'
-      ? hints.offer.hintYours
-      : inReach === null
-        ? door
-          ? hints.door.open
-          : way === null
-            ? ''
-            : hints.ways[way]
-        : hints.offer.hint;
+  /** Whether the hands are the player's to use, with nothing over the walk. */
+  const isPlaying = free && !paused && !inventoryOpen;
+  const boxes = inventory.held?.matchboxes ?? [];
+  const hints = hintsWorded(touch, hintsCopy);
+  /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
+  const isRead = floor !== null && !paused;
+  const drawn = (
+    <canvas
+      ref={canvasRef}
+      className={classes['cube']}
+      aria-label={label}
+      tabIndex={0}
+    />
+  );
+  const veil = <Veil {...{ veiled }} copy={veilCopy} />;
+  // Nothing stands between a player and their death, or over what is yet to be drawn.
+  if (isVeiled) {
+    return (
+      <>
+        {drawn}
+        {veil}
+      </>
+    );
+  }
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        className={classes['cube']}
-        aria-label={label}
-        tabIndex={0}
-      />
+      {drawn}
+      {veil}
       {floor !== null && (
         <p className={classes['floor']} aria-live="polite">
           {fillSlots(floorLine, { floor })}
         </p>
       )}
       {touch && free && !paused && (
-        <button type="button" className={classes['menu']} onClick={onMenu}>
-          {tapped.menu}
-        </button>
+        <div className={classes['corner']}>
+          <button type="button" className={classes['menu']} onClick={onMenu}>
+            {tapped.menu}
+          </button>
+          <button
+            type="button"
+            className={classes['menu']}
+            onClick={openOwnInventory}
+          >
+            {inventoryCopy.title}
+          </button>
+        </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <Atlas {...{ here, touch }} copy={hints.atlas} />
-      <p className={classes['hint']} aria-live="polite">
-        {pill === 'ask'
-          ? fillSlots(hints.pill.ask, {
-              yes: answerKey('yes', touch ? tapped.answers.yes : 'Y'),
-              no: answerKey('no', touch ? tapped.answers.no : 'N'),
-            })
-          : pill === null
-            ? offer === null
-              ? pressHint
-              : ''
-            : hints.pill[pill]}
-      </p>
+      <ToldLine
+        {...{ gift }}
+        isHome={visit.start?.ashore === null}
+        copy={toldCopy}
+        onThanked={world.thanked}
+      />
+      {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
+      <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+        {isPlaying && (
+          <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+        )}
+        {touch && isPlaying && out !== null && (
+          <HandButtons
+            copy={tapped.hands}
+            onPress={(what) => {
+              sceneRef.current?.press(what);
+            }}
+          />
+        )}
+      </Atlas>
+      <Hint
+        prompt={offer === null && !inventoryOpen ? matches : null}
+        isTaxRead={isRead && offer === null && !inventoryOpen}
+        onBack={goOn}
+        {...{ pill, isHandsUp }}
+        copy={hints}
+        {...pick(offerCopy, 'cubles')}
+        answers={touch ? tapped.answers : KEYS}
+        onAnswer={(said) => {
+          sceneRef.current?.answer(said);
+        }}
+        onAway={() => {
+          if (!isHeld()) sceneRef.current?.order('away');
+        }}
+      >
+        {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
+      </Hint>
+      <MatchboxRow {...{ boxes, presses, out }} />
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}
@@ -308,11 +358,29 @@ export function CubeCanvas({
         />
       )}
       <SaleOffer
-        {...{ offer }}
-        balance={identity === null ? null : balance}
-        onBuy={buy}
-        onClose={closeOffer}
+        {...sale}
+        {...pick(denials, 'away')}
+        known={viewer !== null}
+        balance={purse?.balance ?? null}
+        onSignIn={() => {
+          closeOffer();
+          openAccount();
+        }}
         copy={offerCopy}
+      />
+      <Inventory
+        {...pick(inventory, 'opened', 'held')}
+        copy={inventoryCopy}
+        {...pick(offerCopy, 'cubles')}
+        onClose={closeInventory}
+        {...{ out }}
+        {...pick(accountCopy, 'sins')}
+        onOrder={(order) => {
+          sceneRef.current?.order(order);
+          closeInventory();
+          // A click on the canvas is what takes the pointer back.
+          canvasRef.current?.click();
+        }}
       />
       <AccountDialog
         opened={accountOpen}

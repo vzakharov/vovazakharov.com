@@ -15,7 +15,7 @@ import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
 import { type Room, roomKey } from './room';
 import { parent, stepped, STEPS, type View } from './rooms';
-import { type Holdings, lotSign } from './sale';
+import { lotSign, type Sold } from './sale';
 import type { DoorWall } from './wall-frame';
 
 const rolled = maze('8675309');
@@ -148,16 +148,16 @@ describe('the planted world’s first portal', () => {
   it('never sells a room beside it, whatever is bought around it', () => {
     const walls = mazeDoored(world);
     for (const room of rooms) {
-      const around: Holdings = new Map(
+      const around: Sold = new Map(
         STEPS.map((step) => [
           roomKey(stepped(room, step)),
-          wallMount(walls, room),
+          { mount: wallMount(walls, room), owner: 'somebody' },
         ]),
       );
-      const holdings: readonly Holdings[] = [new Map(), around];
-      for (const bought of holdings) {
+      const states: readonly Sold[] = [new Map(), around];
+      for (const sold of states) {
         assert.equal(
-          lotSign(walls, bought, room, () => false),
+          lotSign(walls, { sold, viewer: null }, room, () => false),
           null,
         );
       }

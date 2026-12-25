@@ -1,0 +1,313 @@
+import assert from 'node:assert/strict';
+
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { logger } from '@/backend/shared/log';
+import { recorder } from '@/backend/shared/log/index.test-only';
+
+import {
+  type Asked,
+  base64url,
+  type Death,
+  type Denial,
+  type News,
+  type Presence,
+} from '@/cube/shared/backend-protocol';
+import {
+  holesOf,
+  type Left,
+  maze,
+  mazeDoored,
+  planted,
+  priceOf,
+  type Room,
+  roomKey,
+  settingOf,
+  type SignMount,
+  traits,
+} from '@/cube/entities/world';
+import {
+  mannequinIn,
+  SHOWER_FLOOR,
+  showerIn,
+} from '@/cube/features/happenings';
+
+import { type Bearer, sealed } from '@/cube-backend/shared/session';
+import {
+  migratedDb,
+  type Old,
+} from '@/cube-backend/shared/sql/index.test-only';
+import { type Beings, type Lit, sensed } from '@/cube-backend/features/beings';
+import {
+  beingsIn,
+  type Reach,
+} from '@/cube-backend/features/beings/index.no-browser';
+
+import { World } from './world';
+
+const SECRET = 'a-secret-of-at-least-thirty-two-characters';
+export const NOON = Date.UTC(2026, 11, 23, 12);
+
+/** A player's public ID. */
+export const idOf = (fill: number): string =>
+  base64url(new Uint8Array(32).fill(fill));
+
+/** Whom the session of the player of public ID `id` is for. */
+const bearerOf = (publicId: string): Bearer => ({
+  publicId,
+  mark: base64url(new TextEncoder().encode(publicId.slice(0, 32))),
+});
+
+const walls = mazeDoored(maze(planted.seed));
+
+/** A room of floor `n`, and a mannequin that stands in it at some time past noon. */
+export async function mannequinOn(n: number) {
+  const room: Room = { n, x: 3n, y: 3n };
+  const holeOf = await holesOf(planted, [room]);
+  const setting = settingOf(walls, traits(planted.seed), room, holeOf(room));
+  for (let at = NOON; ; at += 60_000) {
+    const plan = mannequinIn(setting, n, at / 1000, new Map());
+    if (plan !== null) return { room, at, ...pick(plan, 'beat') };
+  }
+}
+
+/** A pose in the middle of `room`. */
+export const within = (room: Room) => ({
+  room: roomKey(room),
+  u: 0.5,
+  v: 0.5,
+  eyeAbove: 0.32,
+  scale: 1,
+  yaw: 0,
+});
+
+/** The death of somebody who stood in `room`. */
+export const deathIn = (room: Room): Death => ({
+  pose: within(room),
+  by: within(room),
+  at: 5,
+});
+
+/** A room with a mannequin to burn, and with a matchbox in it to burn it by, which goes by the room's key. */
+export const DEEP: Room = { n: 20, x: 3n, y: 3n };
+export const BOX = roomKey(DEEP);
+export const take = { do: 'take', room: BOX } as const;
+export const strike = { do: 'strike', box: BOX } as const;
+export const light = { do: 'light', room: BOX, box: BOX } as const;
+
+/**
+ * A page on a socket to the world `join` lets into: all it was `told`, and its
+ * way to `ask` for something and hear what came of it.
+ */
+function pageOn(join: World['join']) {
+  const told: Array<News | Presence> = [];
+  let isOpen = true;
+  const guest = join(
+    (event) => {
+      told.push(event);
+    },
+    () => {
+      isOpen = false;
+    },
+  );
+  /** The news of one kind it was told, in order. */
+  const news = <Kind extends News['news']>(kind: Kind) =>
+    told.filter(
+      (event): event is Extract<News, { news: Kind }> =>
+        'news' in event && event.news === kind,
+    );
+  const purse = () =>
+    news('entries')
+      .flatMap(({ entries }) => entries)
+      .findLast((entry) => entry.about === 'player');
+  let asks = 0;
+  return {
+    ...guest,
+    /** Whether the world has left its socket open. */
+    isOpen: () => isOpen,
+    told,
+    news,
+    ask: async (asked: Asked): Promise<Denial | null> => {
+      asks += 1;
+      const own = asks;
+      await guest.hear(JSON.stringify({ ...asked, ask: own }));
+      const answer = news('answer').find(({ ask }) => ask === own);
+      if (answer === undefined) throw new Error('Never answered');
+      return answer.denied ?? null;
+    },
+    stand: async (room: Room, u?: number): Promise<void> =>
+      guest.hear(
+        JSON.stringify({
+          pose: { ...within(room), ...(u !== undefined && { u }) },
+        }),
+      ),
+    /** Watches `room` from where it is, and is told once everybody in it has been told of. */
+    watch: async (room: Room): Promise<void> => {
+      asks += 1;
+      const watched = { pose: within(room), watch: [roomKey(room)], ask: asks };
+      await guest.hear(JSON.stringify(watched));
+    },
+    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`. */
+    arrive: async (room: Room, begunIn = room): Promise<void> =>
+      guest.hear(
+        JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
+      ),
+    /** The cubles it was last told it has, and its matchboxes. */
+    balance: () => purse()?.balance,
+    matchboxes: () => purse()?.matchboxes,
+  };
+}
+
+export type Page = ReturnType<typeof pageOn>;
+
+/** Has the player of `page`, who stands in `DEEP`, set its mannequin alight. */
+export async function burns(page: Page): Promise<void> {
+  await page.ask(take);
+  await page.ask(strike);
+  assert.equal(await page.ask(light), null);
+}
+
+/** The cubles a player who has never been here before is given. */
+export const FIRST_GIFT = 400;
+
+export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
+
+/** The beings of the world itself, for a `Standing` to be `inhabited` by. */
+export const living = beingsIn(sensed(showerIn, SHOWER_FLOOR));
+
+const nothing = (): void => undefined;
+
+/** Beings that do nothing and hunt nobody. */
+export const IDLE: Beings = {
+  whereabouts: nothing,
+  parted: nothing,
+  isHunted: () => false,
+  isStoodBy: () => false,
+  sins: () => 0,
+  ignite: nothing,
+  tick: () => null,
+};
+
+type Standing = {
+  /** The world of the site itself, no preview's. */
+  isLive?: boolean;
+  /** The beings in it, in place of ones that only write down what is set alight. */
+  inhabited?: (reach: Reach) => Beings;
+  /** What lies in each room, in place of a matchbox with two matches. */
+  finds?: (room: Room) => Left;
+  /** What its SQL held before a migration of it. */
+  old?: Old;
+};
+
+/**
+ * A world over SQL in memory, its clock at noon until moved, a find in
+ * every room. `restart` is the object waking with nothing but its SQL.
+ */
+export function standing({
+  isLive = false,
+  inhabited,
+  finds = () => BOX_OF_TWO,
+  old,
+}: Standing = {}) {
+  const db = migratedDb(new URL('migrations/', import.meta.url), old);
+  const clock = { now: NOON };
+  const ignited: Lit[] = [];
+  const { sink, lines } = recorder();
+  let deed: ((reach: Reach) => void) | null = null;
+  const alarm: { at: number | null } = { at: null };
+  const beings = (reach: Reach): Beings => ({
+    ...IDLE,
+    ignite: (lit) => {
+      ignited.push(lit);
+    },
+    tick: () => {
+      const now = deed;
+      deed = null;
+      now?.(reach);
+      return null;
+    },
+  });
+  const stood = () =>
+    new World({
+      db,
+      secret: SECRET,
+      beings: inhabited ?? beings,
+      lyingIn: ({ room }) => ({
+        ...finds(room),
+        room,
+        at: [0.5, 0, 0.5],
+        yaw: 0,
+      }),
+      givesFreely: !isLive,
+      log: logger(sink, {}),
+      clock: () => clock.now,
+      wake: (at) => {
+        alarm.at = at;
+      },
+    });
+  let world = stood();
+  const page = () => pageOn((...ends) => world.join(...ends));
+  const sessionOf = async (id: string, secret = SECRET) =>
+    sealed(secret, bearerOf(id), new Date(clock.now));
+  return {
+    clock,
+    ignited,
+    lines,
+    page,
+    sessionOf,
+    /** A page that said hello as the player of public ID `id`. */
+    signedIn: async (id: string) => {
+      const mine = page();
+      const session = await sessionOf(id);
+      await mine.ask({ do: 'hello', since: 0, session });
+      return mine;
+    },
+    /** Has the beings do `work` when next they are called on, which is now. */
+    being: (work: (reach: Reach) => void) => {
+      deed = work;
+      world.tick();
+    },
+    /** All `GET /ledger` answers with. */
+    entries: () => world.entries(),
+    /** Ends the sessions of whoever `ids` are, as deleting their data does. */
+    retire: (...ids: string[]) => {
+      world.retire(ids.map((id) => bearerOf(id).mark));
+    },
+    restart: () => {
+      world = stood();
+      world.tick();
+    },
+    /** Rings the object's alarm each time it is due, for `hours`. */
+    elapse: (hours: number) => {
+      const until = clock.now + hours * 3_600_000;
+      while (alarm.at !== null && alarm.at <= until) {
+        clock.now = Math.max(clock.now, alarm.at);
+        world.tick();
+      }
+      clock.now = until;
+    },
+  };
+}
+
+/** The planted world's one room for sale on floor 2, and the board it is sold by. */
+export const LOT: Room = { n: 2, x: 1n, y: 1n };
+const MOUNT: SignMount = {
+  at: { u: 1, v: 0.5 },
+  facing: { u: -1, v: 0 },
+  onPost: false,
+};
+
+/** A page of the player of public ID `id`, new here, who has just bought `LOT` and has `left` cubles. */
+export async function ownerOf(
+  { signedIn }: ReturnType<typeof standing>,
+  id: string,
+  left: number,
+) {
+  const page = await signedIn(id);
+  await page.stand(LOT);
+  await page.ask({ do: 'free', count: priceOf(LOT.n) - FIRST_GIFT + left });
+  const room = roomKey(LOT);
+  assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
+  assert.equal(page.balance(), left);
+  return page;
+}

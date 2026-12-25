@@ -1,12 +1,13 @@
 import {
   DROP,
+  fromHole,
   HOLE_SIDE,
   holeMiddle,
   type InRoom,
   type Quarter,
 } from '@/cube/entities/world';
 
-import { BODY_RADIUS, rise } from '../../body';
+import { radiusAt, rise } from '../../body';
 import { SMALL } from './shrink';
 
 /** The speed a hop leaves the slab at, upward, in room sides a second. */
@@ -32,7 +33,7 @@ export const feetAt = (t: number): number =>
   Math.max(-DROP, HOP_UP * t - (GRAVITY_SIDES / 2) * t * t);
 
 const HALF_HOLE = HOLE_SIDE / 2;
-const SMALL_RADIUS = BODY_RADIUS * SMALL;
+const SMALL_RADIUS = radiusAt(SMALL);
 
 /** How far a shrunk body's middle may be from the shaft's, along each axis. */
 export const SHAFT_STRAY = HALF_HOLE - SMALL_RADIUS;
@@ -44,13 +45,8 @@ export const SHAFT_STRAY = HALF_HOLE - SMALL_RADIUS;
 const HOP_STRAY = HALF_HOLE + SMALL_RADIUS / 2;
 
 /** Whether a shrunk body at `at` has walked onto the hole in `quarter`. */
-export function onHole(at: InRoom, quarter: Quarter): boolean {
-  const middle = holeMiddle(quarter);
-  return (
-    Math.abs(at.u - middle.u) < HOP_STRAY &&
-    Math.abs(at.v - middle.v) < HOP_STRAY
-  );
-}
+export const onHole = (at: InRoom, quarter: Quarter): boolean =>
+  fromHole(at, quarter) < HOP_STRAY;
 
 const confine = (value: number, middle: number): number =>
   Math.min(middle + SHAFT_STRAY, Math.max(middle - SHAFT_STRAY, value));

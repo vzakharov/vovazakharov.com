@@ -11,6 +11,7 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import { durableAccounts } from '@/cube-backend/entities/account';
 
+import { ledgerOf, PREVIEW, resetsIn, retiresIn, worldOf } from '../live/asked';
 import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
@@ -18,6 +19,7 @@ type Env = {
   LIVE: DurableObjectNamespace;
   ACCOUNT: DurableObjectNamespace;
   CUBE_SECRET: string;
+  WORLD?: string;
 };
 
 export const worker = {
@@ -28,7 +30,7 @@ export const worker = {
     if (new URL(request.url).pathname === PRESENCE_SOCKET.path) {
       const status = socketRefusal(request, ORIGINS);
       if (status !== undefined) return new Response(null, { status });
-      return env.LIVE.getByName('cube').fetch(request.url, {
+      return worldOf(env.LIVE).fetch(request.url, {
         headers: [...request.headers],
       });
     }
@@ -38,6 +40,9 @@ export const worker = {
       // "undefined", which anyone can guess.
       secret: SECRET.parse(env.CUBE_SECRET),
       ask: durableAccounts(env.ACCOUNT, ray),
+      ledger: ledgerOf(env.LIVE, ray),
+      retire: retiresIn(env.LIVE, ray),
+      reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),
       log: logger(console, { ray }),
     });

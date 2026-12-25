@@ -1,4 +1,6 @@
 export { adapted, lensAdapted } from './lib/adaptation';
+export { halfAcrossOf } from './lib/camera';
+export { dyingAt, eyeOf, stagedDeath } from './lib/dying';
 export { lensOf } from './lib/lit-stage';
 export {
   outdoorSources,

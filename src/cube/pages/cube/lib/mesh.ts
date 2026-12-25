@@ -7,8 +7,8 @@ import { offsetOf, VERTEX_WORDS } from './vertex';
 
 /**
  * What a face takes from the room it faces into: where that room stands in
- * the eye's frame, and the room's own word, flags and place on its floor as
- * the shader reads them.
+ * the eye's frame, and the room's own word, flags, and place on its floor and
+ * in its suite as the shader reads them.
  */
 export type RoomLook = Placed &
   Seeded & {

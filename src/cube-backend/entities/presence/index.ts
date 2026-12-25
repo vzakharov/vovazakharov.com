@@ -1,1 +1,1 @@
-export { LiveCube } from './model/live-cube';
+export { Rooms } from './model/rooms';

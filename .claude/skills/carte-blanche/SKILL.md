@@ -98,7 +98,9 @@ until they say otherwise:
 - **No outside services**, whatever they would save.
 - **A remark is not an order** — «всё что я говорю -- не значит "беги и делай",
   решай сам в какой момент до этого дойти». It goes into the plan, and the lead
-  picks the moment.
+  picks the moment. His belief about how a thing works is not even a remark but
+  a question: it is answered, and what he believed is not built unasked («mate,
+  no. and I never asked to do that»).
 - **MASD, the linters and the file-length cap are not negotiable** — «Чистый,
   красивый, сухой код». Only an `insignificant` marker may be set, and only
   knowing which consumer removes it.

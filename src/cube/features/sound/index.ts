@@ -1,8 +1,21 @@
+export { type Beds, bedsOf, rendered } from './beds';
+export {
+  type Bearings,
+  bodiesHeard,
+  type Follower,
+  type Following,
+  type Gaited,
+  type HeardBeing,
+  type HeardBodies,
+  type HeardShower,
+  type LetGo,
+  type Living,
+  type Reach,
+} from './bodies';
 export { bearingOf, samplesOf, type SoundCue, voicedOf } from './cues';
+export { isWhole, piecework, whole } from './dsp';
 export {
   BEACH,
-  type Beds,
-  bedsOf,
   gustAt,
   heardFrom,
   indoors,
@@ -11,11 +24,9 @@ export {
   type OutsideMix,
   outsideMix,
   perLayer,
-  rendered,
   type Scene,
   SOUND_LAYERS,
   SOUNDING_ISLAND,
   surfAt,
-  whole,
 } from './outdoors';
-export { createSoundscape } from './scape';
+export { air, createSoundscape, hum, impulse, ROOM_LEVELS } from './scape';

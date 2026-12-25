@@ -11,7 +11,7 @@ import {
   type Struck,
   swell,
 } from '../../dsp';
-import { footstep, stepSeconds } from './footstep';
+import { footstep, stepSeconds } from '../../steps';
 
 /** A pill's shell: small, hard and hollow. */
 const CAPSULE: readonly Struck[] = [

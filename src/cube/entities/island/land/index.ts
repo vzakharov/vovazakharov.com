@@ -1,4 +1,3 @@
-// masd-disable promotion -- the island reads land itself, and entities do not import one another, so land has no slice of its own to go to
 export {
   DOOR_LADDER,
   LADDER_ACROSS,

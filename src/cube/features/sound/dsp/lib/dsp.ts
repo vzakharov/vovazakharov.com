@@ -2,6 +2,8 @@ import type { Timed } from '@/kernel/shared/typings';
 
 import { hashOf, unitOf } from '@/gpu/shared/shader';
 
+import type { Rendering } from '@/cube/shared/lib/rendering';
+
 export const CYCLE = 2 * Math.PI;
 
 /** A draw in `[-1, 1)`; the same seed gives the same run of them. */
@@ -57,6 +59,10 @@ export function filterOf(pass: 'low' | 'band' | 'high', rate: number): Filter {
 export const dying = (t: number, dies: number): number =>
   t < 0 ? 0 : Math.exp((-6.9 * t) / dies);
 
+/** What is left, a sample on, of a level `dying` over `dies` seconds. */
+export const dyingEach = (dies: number, rate: number): number =>
+  Math.exp(-6.9 / (dies * rate));
+
 /** A rise and fall, 0 outside `x` in `[0, 1]` and 1 at the middle. */
 export const swell = (x: number): number =>
   x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x) ** 2;
@@ -68,23 +74,42 @@ export const samplesIn = (seconds: number, rate: number): number =>
 /** Seconds a sound takes to fade at its end. */
 const FADE = 0.004;
 
+/** A sound's sample `i`, `t` seconds into it. */
+type Heard = (t: number, i: number) => number;
+
 /**
- * `seconds` of sound at `rate`: sample `i` is `at(i / rate, i)`, asked in
- * order so `at` may keep state, squeezed to stay inside ±1 and faded over its
- * last few milliseconds, so it ends at nothing and never clicks.
+ * A sound made piece by piece, of `seconds` at `rate`: sample `i` is
+ * `at(i / rate, i)`, asked in order so `at` may keep state, squeezed to stay
+ * inside ±1 and faded over its last few milliseconds, so it never clicks.
  */
-export function sampled(
-  seconds: number,
-  rate: number,
-  at: (t: number, i: number) => number,
-): Float32Array<ArrayBuffer> {
+export function sampling(seconds: number, rate: number, at: Heard): Rendering {
   const length = samplesIn(seconds, rate);
   const fade = Math.max(1, Math.min(length, Math.round(FADE * rate)));
   const samples = new Float32Array(length);
-  for (let i = 0; i < length; i += 1) {
-    samples[i] =
-      Math.tanh(at(i / rate, i)) * Math.min(1, (length - 1 - i) / fade);
-  }
+  let done = 0;
+  return {
+    rate,
+    samples,
+    render: (count) => {
+      const upTo = Math.min(length, done + count);
+      for (; done < upTo; done += 1) {
+        samples[done] =
+          Math.tanh(at(done / rate, done)) *
+          Math.min(1, (length - 1 - done) / fade);
+      }
+      return done === length;
+    },
+  };
+}
+
+/** What `sampling` makes, made in one go. */
+export function sampled(
+  seconds: number,
+  rate: number,
+  at: Heard,
+): Float32Array<ArrayBuffer> {
+  const { samples, render } = sampling(seconds, rate, at);
+  render(Number.POSITIVE_INFINITY);
   return samples;
 }
 
@@ -92,7 +117,7 @@ export function sampled(
 export type Struck = { hz: number; dies: number; force: number };
 
 /** Something that rings when struck, in each of its `modes`. */
-type Resonant = { modes: readonly Struck[] };
+export type Resonant = { modes: readonly Struck[] };
 
 /** A blow's whole answer: what rings, and for how long it is heard. */
 export type Sounding = Timed & Resonant;

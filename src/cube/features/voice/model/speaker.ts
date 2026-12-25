@@ -1,3 +1,7 @@
+import type { Rated, Rendering } from '@/cube/shared/lib/rendering';
+
+import { share } from './filter';
+
 /** The hertz a loudspeaker in a ceiling lets through. */
 const LOW = 380;
 const HIGH = 3200;
@@ -15,22 +19,13 @@ const ECHOES = [
 /** Seconds the room goes on answering after the speaker stops. */
 const RING = 0.45;
 
-/** A one-pole filter's share of the way to its input each sample. */
-const share = (hertz: number, sampleRate: number) =>
-  1 - Math.exp((-2 * Math.PI * hertz) / sampleRate);
-
-/**
- * `samples` as a ceiling loudspeaker gives them to a room: only the middle of
- * the band, twice over at each end, the peaks flattened, and the room's echoes
- * running `RING` seconds past the end.
- */
-export function piped(samples: Float32Array, sampleRate: number): Float32Array {
-  const out = new Float32Array(samples.length + Math.round(RING * sampleRate));
+/** A small loudspeaker's band, a sample at a time: only its middle, twice over at each end. */
+function banded(sampleRate: number): (sample: number) => number {
   const low = share(LOW, sampleRate);
   const high = share(HIGH, sampleRate);
   const lows = [0, 0];
   const highs = [0, 0];
-  const narrowed = samples.map((sample) => {
+  return (sample) => {
     let kept = sample;
     for (const n of [0, 1]) {
       lows[n] = (lows[n] ?? 0) + low * (kept - (lows[n] ?? 0));
@@ -39,7 +34,18 @@ export function piped(samples: Float32Array, sampleRate: number): Float32Array {
       kept = highs[n] ?? 0;
     }
     return kept;
-  });
+  };
+}
+
+/**
+ * `samples` as a ceiling loudspeaker gives them to a room: only the middle of
+ * the band, twice over at each end, the peaks flattened, and the room's echoes
+ * running `RING` seconds past the end.
+ */
+export function piped(samples: Float32Array, sampleRate: number): Float32Array {
+  const out = new Float32Array(samples.length + Math.round(RING * sampleRate));
+  const band = banded(sampleRate);
+  const narrowed = samples.map((sample) => band(sample));
   let peak = 0;
   for (const sample of narrowed) peak = Math.max(peak, Math.abs(sample));
   if (peak === 0) return out;
@@ -52,6 +58,65 @@ export function piped(samples: Float32Array, sampleRate: number): Float32Array {
     }
   }
   return out;
+}
+
+/** Seconds of nothing between one sound and the next. */
+export type Paced = { pause: number };
+
+/** `parts`, all at `rate`, one after another with `pause` seconds of nothing between. */
+export function inTurn(
+  parts: readonly Rendering[],
+  { rate, pause }: Rated & Paced,
+): Rendering {
+  const gap = Math.round(pause * rate);
+  const starts: number[] = [];
+  let length = 0;
+  for (const { samples } of parts) {
+    starts.push(length);
+    length += samples.length + gap;
+  }
+  const samples = new Float32Array(Math.max(0, length - gap));
+  let part = 0;
+  return {
+    rate,
+    samples,
+    render: (count) => {
+      for (;;) {
+        const making = parts[part];
+        if (making === undefined) return true;
+        if (!making.render(count)) return false;
+        samples.set(making.samples, starts[part]);
+        part += 1;
+      }
+    },
+  };
+}
+
+/** What the band leaves of a voice's peaks, made up for before the drive. */
+const MAKE_UP = 1.6;
+
+/**
+ * `said` as a telephone gives it to the one ear against it: the loudspeaker's
+ * band and its flattened peaks, with no room to answer.
+ */
+export function earpiece(said: Rendering): Rendering {
+  const { rate } = said;
+  const samples = new Float32Array(said.samples.length);
+  const band = banded(rate);
+  let done = 0;
+  return {
+    rate,
+    samples,
+    render: (count) => {
+      if (done === 0 && !said.render(count)) return false;
+      const upTo = Math.min(samples.length, done + count);
+      for (; done < upTo; done += 1) {
+        const heard = band(said.samples[done] ?? 0);
+        samples[done] = Math.tanh(DRIVE * MAKE_UP * heard);
+      }
+      return done === samples.length;
+    },
+  };
 }
 
 /** The two notes of the chime, in hertz at a voice pitched at `CHIME_AT`. */

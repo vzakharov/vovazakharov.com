@@ -128,6 +128,8 @@ describe('insignificantApps', () => {
           'mushrooms',
           'island',
           'cube',
+          'cube-backend',
+          'hide-and-seek',
           'clip',
           'tsim-demo',
           'bible',

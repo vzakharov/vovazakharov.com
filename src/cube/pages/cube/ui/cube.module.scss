@@ -1,4 +1,5 @@
 @use '../../../../../styles/unseen';
+@use './lines';
 
 // The cube owns the whole screen, pinned over the page at the dynamic
 // viewport's height, every pointer and touch going to it.
@@ -50,12 +51,18 @@
   white-space: pre-line;
 }
 
-// A touch screen's way to the menu, which a keyboard reaches by Escape: under
-// the floor, clear of the map's corner across from it.
-.menu {
+// A touch screen's ways to the menu and to what the player carries, which a
+// keyboard reaches by keys: under the floor, clear of the map's corner across
+// from it.
+.corner {
   position: fixed;
   top: 44px;
   left: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.menu {
   padding: 6px 14px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 4px;
@@ -83,37 +90,56 @@
 
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
-  position: fixed;
+  @include lines.line;
+
   bottom: 18%;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  transform: translateX(-50%);
-  color: rgb(255 255 255 / 92%);
-  text-align: center;
-  font:
-    600 15px / 1.4 system-ui,
-    sans-serif;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  pointer-events: none;
-  user-select: none;
+  font-size: 15px;
 }
 
-// A key the hint names, pressable on a screen with no keyboard: the one
-// thing in the hint that takes a pointer.
-.key {
+// With a matchbox in the hands, under them.
+.hintLow {
+  bottom: 5%;
+}
+
+// A key the hint names, drawn as one.
+%keycap {
   margin: 0 4px;
-  padding: 6px 14px;
+  padding: 3px 10px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 4px;
   background: rgb(0 0 0 / 35%);
   color: inherit;
   font: inherit;
   text-shadow: inherit;
+}
+
+.keycap {
+  @extend %keycap;
+}
+
+// The same, pressable, on a screen with no keyboard above all: the one thing
+// in the hint that takes a pointer.
+.key {
+  @extend %keycap;
+
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
+
+  @media (hover: none) {
+    padding: 6px 14px;
+  }
+}
+
+// A line gone by itself: the day's cubles, or where a death has left the player.
+.told {
+  @include lines.told;
+
+  animation: told 7s ease-in-out forwards;
+}
+
+@keyframes told {
+  @include lines.passing;
 }
 
 // The touch screen's controls, laid over the canvas until a drag: two halves,
@@ -173,9 +199,10 @@
   box-shadow: 0 0 0 6px rgb(0 0 0 / 20%);
 }
 
+// Clear of the row of matchboxes over it.
 .controlsUse {
   position: absolute;
-  top: 18%;
+  top: max(26%, 216px);
   left: 50%;
   margin: 0;
   transform: translateX(-50%);
@@ -187,6 +214,50 @@
     opacity: 1;
   }
 
+  100% {
+    opacity: 0;
+  }
+}
+
+// The dark over everything: the one a death ends in, lifting as its player
+// rises, and the one before a walk is drawn, clearing once it is.
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+.lifting {
+  animation: veil-lift 1.6s ease-in forwards;
+}
+
+.clearing {
+  animation: veil-lift 0.6s ease-in forwards;
+}
+
+// Comes up slowly: a wait too short to read a line in is left without one.
+.loading {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+  text-align: center;
+  font:
+    15px / 1.4 system-ui,
+    sans-serif;
+  animation: loading-in 1.2s ease-in both;
+}
+
+@keyframes loading-in {
+  0%,
+  40% {
+    opacity: 0;
+  }
+}
+
+@keyframes veil-lift {
   100% {
     opacity: 0;
   }

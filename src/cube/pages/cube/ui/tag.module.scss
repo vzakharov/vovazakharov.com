@@ -1,0 +1,131 @@
+@use './lines';
+
+// What a press would charge for, on a paper tag clear of the hands.
+.tag {
+  @include lines.paper;
+
+  position: fixed;
+  top: 9%;
+  left: 50%;
+  width: max-content;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 5px 14px 5px 26px;
+  background: radial-gradient(
+    circle at 13px 50%,
+    transparent 3px,
+    lines.$paper 3.5px
+  );
+  font:
+    600 15px / 1.4 system-ui,
+    sans-serif;
+  pointer-events: none;
+  user-select: none;
+
+  // Under the buttons a touch screen has up there.
+  @media (hover: none) {
+    top: 88px;
+  }
+}
+
+// The tag of what has been charged already, up for as long as it takes to read.
+.passing {
+  animation: passing 5s ease-in-out forwards;
+}
+
+// The tag of what is yet to be charged: the seconds it waits, and a stub that
+// takes it back.
+.owed {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: calc(100vw - 24px);
+  padding-right: 0;
+
+  button {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 10px;
+    border: 0;
+    border-left: 2px dashed rgb(0 0 0 / 35%);
+    background: none;
+    color: inherit;
+    white-space: nowrap;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  kbd {
+    padding: 0 7px;
+    border-color: currentcolor;
+    background: none;
+  }
+
+  // For a finger, as big as one.
+  @media (hover: none) {
+    button {
+      padding: 8px 14px;
+    }
+  }
+}
+
+// As wide with one figure as with two, so that the stub stays put.
+.countdown {
+  min-width: 3.3em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+// The tag of a sin: the same paper burnt black, its far end torn and still
+// glowing.
+.charred {
+  padding-right: 24px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 64%,
+      rgb(232 72 12 / 45%) 88%,
+      rgb(255 176 72 / 95%)
+    ),
+    linear-gradient(#2a1b14, #120b08);
+  mask: radial-gradient(circle at 13px 50%, transparent 3px, #000 3.5px);
+  clip-path: polygon(
+    10px 0,
+    97% 0,
+    95.5% 14%,
+    99% 24%,
+    96.5% 39%,
+    100% 52%,
+    96% 66%,
+    98.5% 79%,
+    94.5% 88%,
+    96.5% 100%,
+    10px 100%,
+    0 72%,
+    0 28%
+  );
+  color: #f0d9b4;
+}
+
+.sin {
+  margin-left: 4px;
+  color: #ff8d4a;
+}
+
+@keyframes passing {
+  @include lines.passing;
+}

@@ -14,6 +14,7 @@ import {
   GOOD_GOOGLE_ID,
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
+import { opened } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
@@ -27,6 +28,8 @@ import { answer } from './answer';
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 const SITE = 'https://vovazakharov.com';
 const NOW = new Date(Date.UTC(2026, 11, 11));
+
+const ledger = async (): Promise<string> => Response.json([]).text();
 
 /** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
@@ -43,10 +46,24 @@ const keyOf = (fill: number): string =>
  * A Worker over accounts kept in a map, answering through JSON as the
  * Durable Objects do, a way to call it from `origin`, and what it logged.
  */
-function worker() {
+function worker({ isPreview = false } = {}) {
   const records = new Map<string, AccountRecord>();
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
+  const marks: string[][] = [];
+  const resets = { times: 0 };
+  const reset = async (): Promise<void> => {
+    await Promise.resolve((resets.times += 1));
+  };
+  /** How many times yet the world is out of the Worker's reach. */
+  const away = { times: 0 };
+  const retire = async (retired: readonly string[]): Promise<void> => {
+    if (away.times > 0) {
+      away.times -= 1;
+      throw new Error('The world answered 500');
+    }
+    await Promise.resolve(marks.push([...retired]));
+  };
   const ask: AskAccount = async (address, command) => {
     const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
@@ -63,11 +80,19 @@ function worker() {
         headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: method === 'POST' ? JSON.stringify(body) : null,
       }),
-      { secret: SECRET, ask, now: NOW, log },
+      {
+        secret: SECRET,
+        ask,
+        ledger,
+        retire,
+        now: NOW,
+        log,
+        reset: isPreview ? reset : null,
+      },
     );
   const session = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, session, lines };
+  return { records, call, session, lines, marks, away, resets };
 }
 
 describe('answer', () => {
@@ -107,6 +132,26 @@ describe('answer', () => {
     const old = await call('/session', { token, key: keyOf(1) });
     assert.deepEqual(REFUSAL.parse(await old.json()), { reason: 'retired' });
     assert.notEqual((await session(keyOf(2))).publicId, before.publicId);
+  });
+
+  it('ends the sessions of the key it forgets, and of no other', async () => {
+    const { call, session, marks } = worker();
+    const markIn = async (key: string) =>
+      (await opened(SECRET, (await session(key)).session, NOW))?.mark;
+    const first = await markIn(keyOf(1));
+    assert.equal(await markIn(keyOf(1)), first);
+    await call('/forget', { token });
+    assert.deepEqual(marks, [[first]]);
+    assert.notEqual(await markIn(keyOf(2)), first);
+  });
+
+  it('ends them on the next try where the world was out of reach', async () => {
+    const { call, session, marks, away } = worker();
+    await session(keyOf(1));
+    away.times = 1;
+    assert.equal((await call('/forget', { token })).status, 500);
+    assert.equal((await call('/forget', { token })).status, 204);
+    assert.equal(marks.flat().length, 1);
   });
 
   it('keeps no Google account ID, only keyed hashes of it', async () => {
@@ -157,6 +202,28 @@ describe('answer', () => {
     const { call } = worker();
     assert.equal((await call('/session', { token, key: 'short' })).status, 400);
     assert.equal((await call('/elsewhere', {})).status, 404);
+    const read = await call('/session', null, { method: 'GET' });
+    assert.equal(read.status, 404);
+  });
+
+  it('tells the ledger to anybody who asks', async () => {
+    const { call } = worker();
+    const response = await call('/ledger', null, { method: 'GET' });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), []);
+    assert.equal((await call('/ledger', {})).status, 404);
+  });
+
+  it('empties a preview’s world for anybody who asks, and no other', async () => {
+    const live = worker();
+    assert.equal((await live.call('/reset', {})).status, 404);
+    assert.equal(live.resets.times, 0);
+    const preview = worker({ isPreview: true });
+    const read = await preview.call('/reset', null, { method: 'GET' });
+    assert.equal(read.status, 404);
+    assert.equal(preview.resets.times, 0);
+    assert.equal((await preview.call('/reset', {})).status, 204);
+    assert.equal(preview.resets.times, 1);
   });
 
   it('lets the site read its answers, and no other page', async () => {

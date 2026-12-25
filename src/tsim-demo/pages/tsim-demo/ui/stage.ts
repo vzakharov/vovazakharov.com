@@ -1,4 +1,4 @@
-import type { CanDispose, Pausing } from '@/kernel/shared/typings';
+import type { CanDispose, Pausing, WithCanvas } from '@/kernel/shared/typings';
 
 import { clamp } from '@/scene/shared/lib/ease';
 
@@ -21,8 +21,7 @@ import {
 import { LETTERING } from '../config/copy';
 import { bindControls } from './controls';
 
-export type StageParts = {
-  canvas: HTMLCanvasElement;
+export type StageParts = WithCanvas & {
   /** The part of the canvas the track fills. The rest is under the heading. */
   field: HTMLElement;
   /** What is set in the brain's own voice, whose font its words on the track take. */

@@ -53,7 +53,7 @@ export class Account {
     LOG.info('commanded', {
       ray: rayOf(request),
       ...pick(command, 'command'),
-      ...after.answer,
+      ...pick(after.answer, 'refusal'),
       changed,
     });
     return Response.json(after.answer);

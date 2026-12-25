@@ -2,7 +2,7 @@ import type { WithTilt } from '@/scene/shared/lib/plane';
 
 import { scaled as times, type Vec3 } from '@/gpu/shared/view';
 
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
@@ -11,7 +11,7 @@ import { DOORWAY_HEAD, type Facing, fromOtherSide, LEAF_HALF } from './door';
 import { wallsAround } from './doorway';
 import { walledRooms } from './geometry';
 import type { RolledMaze } from './maze';
-import { planted } from './planted';
+import { plantedWord } from './planted';
 import { portalAt } from './portals';
 import { face, minus, plus, type Quad, UP } from './quad';
 import type { View } from './rooms';
@@ -49,7 +49,7 @@ const Looks = roll.struct({
   ),
 });
 
-const looks = rollWith(Looks, pathHash(planted.seed));
+const looks = rollWith(Looks, plantedWord);
 
 /**
  * One face of a shut portal's plaque, hung in the doorway of `wall` facing
