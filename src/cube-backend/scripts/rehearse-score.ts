@@ -39,6 +39,9 @@ const FRAMES = framesIn('score');
 /** A machine whose shooter is lost in seconds by whoever only holds the button, mostly with something to show for it. */
 const CABINET = cabinetOf(10, 1);
 
+/** The most a slow frame moves a game by, in the world's milliseconds. */
+const FRAME_MS = 100;
+
 type Scores = Extract<Entry, { about: 'scores' }>;
 
 /** Page source: whether one button says all of `said`. */
@@ -80,9 +83,10 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await page.release(key);
     await page.drawn(5);
   };
-  /** Resolves once the world's clock has gone on by `ms`. */
+  /** Resolves once a game has gone on by `ms`, of which no frame makes up for more than `FRAME_MS`. */
   const passed = async (ms: number): Promise<void> => {
     const from = worldNow();
+    await page.drawn(Math.ceil(ms / FRAME_MS));
     await once(async () => {
       await page.drawn(1);
       return worldNow() >= from + ms;
@@ -170,7 +174,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await once(async () => (await lastPlay(page)) !== null, 'No play ever began');
   const { text } = await recorded('cube');
 
-  // A page of flat machines is drawn as fast as anywhere.
+  // It asks nothing of a GPU, so its frames come as fast here as anywhere.
   pace = 1;
   await hurry(worldNow(), pace);
   const address = `/arcade#${encodeURIComponent(text)}`;
