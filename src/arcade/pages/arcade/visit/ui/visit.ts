@@ -103,7 +103,7 @@ export function visitTo(
     isRewired: (nth) => saidTo.has(nth),
     onLeft: row.rewind,
   });
-  const { leave } = plays;
+  const { leave, walkAway } = plays;
 
   function tellFront(): void {
     const { standsAt } = walk;
@@ -204,7 +204,7 @@ export function visitTo(
     isPlaying: () => plays.by() === 'you',
     onEscape: () => {
       if (plays.by() === null) tell({ beside: 'nothing' });
-      else leave();
+      else walkAway();
     },
   });
   /** How many pixels the machines stand apart. */
@@ -337,7 +337,7 @@ export function visitTo(
     watch: () => {
       begin('expert');
     },
-    walkAway: leave,
+    walkAway,
     say,
     putBack,
     lay: (beside) => {

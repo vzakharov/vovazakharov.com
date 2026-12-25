@@ -65,7 +65,6 @@ export function playSaid(seed = 7) {
     standing: () => {
       throw new Error('Nobody asks how it stands.');
     },
-    isLost: () => false,
   };
   return {
     play,

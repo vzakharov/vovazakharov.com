@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 
 import { chanceAt } from '@/arcade/shared/chance';
 import { LISTED } from '@/arcade/shared/scores';
+import { finished } from '@/arcade/shared/steps';
 import {
   completeScript,
   LANGUAGE_VERSION,
   type Log,
+  type Outcome,
   outcomeOf,
   readScript,
   spellScript,
@@ -54,15 +56,18 @@ const logOf = (seed: number, ticks = 1800): Log => ({
   ticks,
 });
 
-/** What the play from `seed` comes to, for whoever has not taken the server's word. */
+/** What `log` comes to, for whoever has not taken the server's word. */
+function outcomeFor(log: Log): Outcome {
+  const outcome = finished(outcomeOf(log));
+  assert.ok(outcome !== null);
+  return outcome;
+}
+
+/** What the play from `seed` is lost with. */
 function scoreOf(seed: number): number {
-  const going = outcomeOf(logOf(seed));
-  for (;;) {
-    const { done, value } = going.next();
-    if (done !== true) continue;
-    assert.ok(value?.isLost === true);
-    return value.score;
-  }
+  const { isLost, score } = outcomeFor(logOf(seed));
+  assert.ok(isLost);
+  return score;
 }
 
 /** Plays that came to something, the best first. */
@@ -171,6 +176,22 @@ for (const [where, { machine, sat }] of Object.entries(PLACES)) {
       assert.deepEqual(denied, ['no-score', 'no-score', 'no-score']);
       assert.equal(page.balance(), FIRST_GIFT);
       assert.deepEqual(recorded(), []);
+    });
+
+    it('is what they had where they got up from a game not lost', async () => {
+      const { player: page, recorded } = await seated(sat);
+      const gotUpAt = Array.from({ length: 30 }, (_, nth) => 60 * nth);
+      const left = gotUpAt
+        .map((ticks) => logOf(seed, ticks))
+        .find((log) => outcomeFor(log).score > 0);
+      assert.ok(left !== undefined);
+      const { isLost, score: had } = outcomeFor(left);
+      assert.ok(!isLost && had < score);
+      assert.equal(await recordedBy(page, left), null);
+      assert.deepEqual(
+        recorded().map(({ best }) => best),
+        [[{ player: idOf(1), score: had, seed }]],
+      );
     });
 
     it('takes an account', async () => {

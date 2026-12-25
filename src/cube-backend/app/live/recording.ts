@@ -44,7 +44,7 @@ async function judged(play: Log): Promise<Outcome | null> {
 /**
  * Has scores recorded on `floor`. The page's word is not taken for one: the
  * play is run over again from the presses the world was told of while it was on,
- * before anybody pays. An hour of it may take seconds, so an account has as
+ * to its last life or to where its player got up, before anybody pays. An hour of it may take seconds, so an account has as
  * much judged as it has had the time to play, and the longest play there is in
  * advance.
  */
@@ -83,7 +83,7 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       ? await judged({ seed, text, presses, ticks })
       : null;
     return ({ account }) => {
-      if (outcome?.isLost !== true || outcome.score === 0) return 'no-score';
+      if (outcome === null || outcome.score === 0) return 'no-score';
       const { score } = outcome;
       const before = ledger.bestAt(at);
       if (isRecorded(before)) return null;

@@ -78,11 +78,7 @@ function lost({
       return null;
     },
   });
-  const over: Playing = {
-    ...play,
-    isLost: () => true,
-    standing: () => ({ score: SCORE }),
-  };
+  const over: Playing = { ...play, standing: () => ({ score: SCORE }) };
   return { records, over, asked, offered: records.offer(SAT_AT, over) };
 }
 
@@ -126,7 +122,6 @@ describe('the score of a play', () => {
     const { records, over } = lost();
     const unasked: Playing[] = [
       { ...over, standing: () => ({ score: 0 }) },
-      { ...over, isLost: () => false },
       { ...over, ticks: () => LONGEST_PLAY + 1 },
     ];
     for (const play of unasked) {

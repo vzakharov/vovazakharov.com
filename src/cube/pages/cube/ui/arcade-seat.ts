@@ -32,7 +32,7 @@ type Played = Posture &
 
 /** What a screen's own stick and buttons do at a machine. */
 export type Leaving = Holding & {
-  /** Gets up, the eye still on its way back. */
+  /** Gets up, the eye still on its way back; where the machine asks about a score first, once that is answered or at the next call. */
   getUp: () => void;
 };
 
@@ -70,6 +70,8 @@ type Sitting = Posture & {
   /** What is held, as `PAD`'s bits. */
   bitsHeld: number;
   isLeaving: boolean;
+  /** Whether they get up as soon as the turn is over. */
+  wantsUp: boolean;
   pad: Pad;
   /** Null while nothing is played. */
   turn: Turn | null;
@@ -100,13 +102,21 @@ export function seatFor(
     if (sitting !== null) stop(sitting);
     sitting = null;
   };
-  const getUp = (): void => {
+  const rise = (): void => {
     if (sitting !== null) sitting.isLeaving = true;
+  };
+  const getUp = (): void => {
+    if (sitting === null) return;
+    sitting.wantsUp = true;
+    if (sitting.turn?.getUp() !== false) rise();
   };
 
   /** Ends a turn that is done with, and begins one that is wanted. */
   const settle = (now: Sitting): Turn | null => {
-    if (now.turn?.isOver() === true) stop(now);
+    if (now.turn?.isOver() === true) {
+      stop(now);
+      if (now.wantsUp) rise();
+    }
     if (now.turn === null && now.isWanted && !now.isLeaving) {
       now.turn = begin(now.at);
       now.isWanted = now.turn === null;
@@ -139,6 +149,7 @@ export function seatFor(
         at,
         glided: 0,
         isLeaving: false,
+        wantsUp: false,
         pad: bindPad(getUp),
         bitsHeld: 0,
         leant: UPRIGHT,
@@ -146,7 +157,7 @@ export function seatFor(
         isWanted: true,
         unspent: 0,
       };
-      wire?.take(at.id, getUp);
+      wire?.take(at.id, rise);
       return true;
     },
     eye: (seconds, aspect, isHeld) => {

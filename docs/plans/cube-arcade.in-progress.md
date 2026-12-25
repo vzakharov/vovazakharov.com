@@ -87,13 +87,11 @@ Each works on a branch of its own from this one, and the lead merges
 
 - **Lead** — the language, the engine, the grammar, the critic, the scale of
   strangeness (`kin/`, `slot/`), what crosses packages, the previews.
-- **Accounts** — `claude/arcade-accounts`, agent `a93fca22d20fb6d06`: `/arcade`
-  on the cube's account, purse and recorded scores.
 - **Finished**, all merged: Page (`claude/arcade-page`), Picture
   (`claude/arcade-picture`), Sound (`claude/arcade-sound`), Words
   (`claude/arcade-words`), Laws (`claude/arcade-laws`), Together
-  (`claude/arcade-together`), Cube (`claude/arcade-cube`), and the versions and
-  empty tables.
+  (`claude/arcade-together`), Cube (`claude/arcade-cube`), Accounts
+  (`claude/arcade-accounts`), and the versions and empty tables.
 
 ## State
 
@@ -139,7 +137,7 @@ Each works on a branch of its own from this one, and the lead merges
       `0a88e53dd7`; the PR is #331, a draft
 - [x] a version for the language, kept beside every recorded score, and a test
       that tells whether old sentences still play as they did; it stands at
-      `1.0`
+      `1.1`, which gave a game behind a door its way in and out
 - [x] a machine's boards are its own, the same in every play, so that what the
       critic proved is what a player gets (`steering-language.md`)
 - [x] no invented names on the score tables; a row is its player's public ID,
@@ -149,8 +147,14 @@ Each works on a branch of its own from this one, and the lead merges
       under the language's version
 - **For later, his idea**: a computer in one's own room that loads any game with
   a recorded score, by its sentence and its version
-- [ ] `/arcade` on the cube's account, purse and recorded scores, one copy of
+- [x] `/arcade` on the cube's account, purse and recorded scores, one copy of
       each (`steering-machines.md`)
+- [x] going into a game inside a game is seen, and the first card tells of all
+      of them
+- [x] getting up in the middle of a game asks about the score first; the server
+      takes a play left there as it takes a lost one
+- [ ] for Vova: 9 cubles open a public table for any sentence the language
+      reads, typed ones included
 - [x] boards larger than the glass, grip, and rivals who play the player's own
       aim, of which racing is one case (`steering-language.md`); one machine in
       thirty holds a race, and frames are in `frames/arcade-races.jpg`

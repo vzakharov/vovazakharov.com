@@ -159,7 +159,7 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
 30. On recorded scores that vanish: "old games become new games -- this isn't a
     problem per se […]; old games become unplayable due to language changes --
     this needs to be solved by versioning" — every score keeps the language's
-    version, `1.0` now, since a machine's boards became its own. A computer in one's room that loads any game with a
+    version, `1.1` now. A computer in one's room that loads any game with a
     recorded score is his idea for later.
 31. On invented names: "no; there should be no highscores in the beginning at
     all" and "the name is always the actual (dahnencoded) name of the player" —
@@ -171,7 +171,18 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
     want to overload the CPU that much" — done; found games are kept in the
     browser.
 33. "can we use the same cloudflare machinery on arcade/ as we do in the game, in
-    a DRY way?" — being built on `claude/arcade-accounts`.
+    a DRY way?" — done: `/arcade` has the cube's sign-in, purse and recorded
+    scores, by the slices the cube itself uses.
+34. "hm, the transition from game to inner game is not superb; it shows
+    instructions for the new game, which makes it feel as if you're lost; and
+    there's no animation to show "going inside a new game"", "can maybe the
+    original instructions show the full nesting?" — done: the glass zooms into
+    the thing entered, a short reminder stands in for the card, and the first
+    card tells of every game behind the doors.
+35. "are highscores up? i raced […] again and again but never got to anything
+    resembling high score logging" — the question came only after the last life.
+    Now a lost life says how many are left, getting up asks about the score
+    first, and a press of the button passes the game over.
 
 ## Intent
 
@@ -206,12 +217,10 @@ planner that plays each candidate; **heat** how much harder than thrown.
   [#331](https://github.com/vzakharov/vovazakharov.com/pull/331); plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- One child runs: `claude/arcade-accounts`, whose branch holds the page's end of
-  the world moved out of the cube's page and `/arcade` keeping scores for
-  whoever is signed in. Everything else is merged.
+- No child runs; every branch is merged.
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
-  of its own, last published from `80ccc00340`: races, versions and empty tables
-  are newer.
+  of its own, published from this branch's head at every milestone: the runs of
+  `preview.yml` say which commit it holds.
 - The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his
   hands: nobody publishes over them.
 - Artifact "Say a game", private to him:
@@ -227,9 +236,8 @@ planner that plays each candidate; **heat** how much harder than thrown.
 
 ## Next step
 
-Merge `claude/arcade-accounts` once it says it is done, look at its frames, run
-the gates, the tests and vet, publish to slot 2, open the deployed page, and tell
-him with links to a race. Then refresh the PR body and the squash comment. Left
+Put to him: what `sites/vova/public/legal/privacy.md` is to say of recorded
+scores, and whether a table may be opened for any sentence somebody typed. Left
 of his own asks: the price curve, when he names one.
 
 ## Last agent turn

@@ -6,6 +6,7 @@ import {
   type Keeper,
   type Passing,
   type Playing,
+  type Turn,
   turnOf,
   type WithPlay,
 } from '@/arcade/widgets/machine';
@@ -14,11 +15,13 @@ import type { Standing } from '../../row';
 import type { SightStore } from '../model/sight';
 
 /** What goes on at the machine somebody has taken: a play, and what is then asked about its score. */
-type Taken = { taken: Standing; passing: Passing & CanDispose };
+type Taken<By, Goes> = { by: By; taken: Standing; passing: Goes };
 
-type Yours = Taken & WithPlay & { by: 'you' };
+type Yours = WithPlay & Taken<'you', Turn>;
 
-type OnNow = Yours | (Taken & { by: 'expert'; play: Playing });
+type OnNow =
+  | Yours
+  | (Taken<'expert', Passing & CanDispose> & { play: Playing });
 
 export type Player = OnNow['by'];
 
@@ -64,6 +67,16 @@ export function playsIn({ sights, keeper, isRewired, onLeft }: PlaysIn) {
     sights.tell({ playing: 'nobody' });
   };
 
+  /** Leaves as soon as the machine has nothing to ask about the score, or at once if it is asking. */
+  const walkAway = (): void => {
+    if (onNow?.by !== 'you' || onNow.passing.getUp()) {
+      leave();
+      return;
+    }
+    // Off whatever they walked away by, for the button is the glass's now.
+    onNow.taken.stand.focus();
+  };
+
   /** What `by` begins at the machine `taken`; null where it cannot yet be played. */
   const begun = (by: Player, taken: Standing, heard: Heard): OnNow | null => {
     const { machine } = taken;
@@ -76,7 +89,7 @@ export function playsIn({ sights, keeper, isRewired, onLeft }: PlaysIn) {
     const play = machine.play(heard);
     if (play === null) return null;
     const passing = turnOf(
-      { play, picture, lingers: 0 },
+      { play, picture },
       { hear: shelveYours, offer: () => keeper?.offer(play) ?? null },
     );
     return { by, play, taken, passing };
@@ -108,5 +121,6 @@ export function playsIn({ sights, keeper, isRewired, onLeft }: PlaysIn) {
     },
     shelve: shelveYours,
     leave,
+    walkAway,
   };
 }

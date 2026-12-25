@@ -60,9 +60,6 @@ const TOLD_WITHIN = 1.6;
 /** How much of the eye's way to the glass is gone when the hands start up to the panel. */
 const RISES_FROM = 0.4;
 
-/** Seconds a game over is left on the glass before the machine asks about its score, or is anybody's again. */
-const OVER_LINGERS = 3;
-
 /** Milliseconds a machine still starting up is left before it is looked at again. */
 const STARTING = 120;
 
@@ -133,7 +130,7 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
     const play = machine.play(ears?.speaker() ?? null);
     if (held === null || play === null) return null;
     return turnOf(
-      { play, ...pick(held, 'picture'), lingers: OVER_LINGERS },
+      { play, ...pick(held, 'picture') },
       {
         hear: () => {
           keep(at, play);

@@ -3,8 +3,10 @@
  * Worker on this machine, and put the score on it: the glass asks, one answer
  * has the cubles go, and the machine's table has it under their name. What the
  * ledger then says is held against the page's own presses, played over here.
- * They do it in the cube and then on `/arcade`, at the same game, whose table
- * there is another, and find the score on it when they open the page anew.
+ * In the cube they then play once more and get up in the middle, which the
+ * glass has them wait with until it is answered. On `/arcade` they lose at the
+ * same game, whose table there is another, and find the score on it when they
+ * open the page anew.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -16,11 +18,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Seeded } from '@/kernel/shared/typings';
 
-import type { WithScore } from '@/arcade/shared/scores';
 import { finished } from '@/arcade/shared/steps';
-import { type Log, outcomeOf } from '@/arcade/entities/game';
+import { type Log, type Outcome, outcomeOf } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,
@@ -46,8 +46,8 @@ const CABINET = cabinetOf(10, 1);
 /** The most a slow frame moves a game by, in the world's milliseconds. */
 const FRAME_MS = 100;
 
-/** Seconds of a play in which it is lost by whoever only holds the button. */
-const LOST_WITHIN_S = 120;
+/** Seconds of a play in which whoever only holds the button has scored, and lost. */
+const DONE_WITHIN_S = 120;
 
 type Scores = Extract<Entry, { about: 'scores' }>;
 
@@ -70,14 +70,24 @@ async function lastPlay(page: PlayerPage): Promise<Log | null> {
   };
 }
 
-/** A play once it is lost. */
-type Lost = Seeded & WithScore;
-
-/** What `log` was lost with; null where it is not lost. */
-function lostWith(log: Log): number | null {
-  const outcome = finished(outcomeOf(log));
-  return outcome?.isLost === true ? outcome.score : null;
+/** What the play `page` has told the world of last has come to. */
+async function lastOutcome(page: PlayerPage): Promise<Outcome | null> {
+  const log = await lastPlay(page);
+  return log && finished(outcomeOf(log));
 }
+
+/** How the player is done with a play that has come to something, `ends` ending one that goes on. */
+type Way = {
+  isDone: (outcome: Outcome) => boolean;
+  ends?: (page: PlayerPage) => Promise<void>;
+};
+
+const LOSING: Way = { isDone: ({ isLost }) => isLost };
+
+const GETTING_UP: Way = {
+  isDone: ({ score, isLost }) => score > 0 || isLost,
+  ends: async (page) => page.press('KeyE'),
+};
 
 await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);
@@ -116,30 +126,36 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     return own;
   };
 
-  /** Resolves once the play that is on is lost, with its seed and its score. */
-  const lost = async (looks = LOST_WITHIN_S): Promise<Lost> => {
-    assert.ok(looks > 0, 'The play was never lost');
+  /** Resolves once the play that is on is done with, with what it has come to. */
+  const done = async (
+    isDone: Way['isDone'],
+    looks = DONE_WITHIN_S,
+  ): Promise<Outcome> => {
+    assert.ok(looks > 0, 'The play came to nothing');
     await passed(1000);
-    const log = await lastPlay(page);
-    const score = log === null ? null : lostWith(log);
-    if (log === null || score === null) return lost(looks - 1);
-    say(`Lost with ${String(score)}`);
-    return { ...pick(log, 'seed'), score };
+    const outcome = await lastOutcome(page);
+    return outcome !== null && isDone(outcome)
+      ? outcome
+      : done(isDone, looks - 1);
   };
   /** Plays until a play comes to a score with a place on the machine. */
-  const listed = async (): Promise<Lost> => {
+  const listed = async (isDone: Way['isDone']): Promise<void> => {
     // A coin in it, the card put away, and the button held from there on.
     await tap('Space');
     await tap('Space');
     await page.hold('Space');
-    const play = await lost();
+    const { score } = await done(isDone);
     await page.release('Space');
-    return play.score > 0 ? play : listed();
+    if (score === 0) await listed(isDone);
   };
 
-  /** Plays at the machine they are at, and puts the score on it; answers with what the table then says. */
-  const recorded = async (where: string): Promise<Scores> => {
-    const { seed, score } = await listed();
+  /** Plays at the machine they are at until they are done with it, and puts the score on it; answers with what the table then says. */
+  const recorded = async (
+    where: string,
+    { isDone, ends }: Way,
+  ): Promise<Scores> => {
+    await listed(isDone);
+    await ends?.(page);
     await hurry(worldNow(), pace);
     // The play runs on for as long as its end is on the glass, and no longer.
     await once(async () => {
@@ -147,6 +163,11 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
       await passed(500);
       return (await lastPlay(page))?.ticks === ran;
     }, 'The end of the play stays on the glass');
+    const outcome = await lastOutcome(page);
+    const seed = (await lastPlay(page))?.seed;
+    assert.ok(outcome !== null && seed !== undefined);
+    const { score, isLost } = outcome;
+    say(`${isLost ? 'Lost' : 'Got up'} with ${String(score)}`);
     await shoot(`${where}-asks`);
 
     const { player: id, balance } = await pocket();
@@ -168,7 +189,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
     const entry = await ofTheirs();
     assert.ok(entry?.about === 'scores');
-    assert.deepEqual(entry.best, [{ player: id, score, seed }]);
+    const theirOwn = entry.best.filter((best) => best.seed === seed);
+    assert.deepEqual(theirOwn, [{ player: id, score, seed }]);
     assert.equal((await pocket()).balance, balance - SCORE_PRICE);
     say(
       `They have ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
@@ -178,7 +200,14 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
   await page.press('KeyE');
   await once(async () => (await lastPlay(page)) !== null, 'No play ever began');
-  const { text } = await recorded('cube');
+  const { text } = await recorded('cube', LOSING);
+  await tap('Space');
+  await recorded('cube-got-up', GETTING_UP);
+  await tap('Space');
+  await once(
+    async () => (await page.sat()).at(-1)?.seat === 'leave',
+    'They never get up',
+  );
 
   // It asks nothing of a GPU, so its frames come as fast here as anywhere.
   pace = 1;
@@ -189,7 +218,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await tap('Space');
     return (await lastPlay(page)) !== null;
   }, 'No play ever began on /arcade');
-  const there = await recorded('arcade');
+  const there = await recorded('arcade', LOSING);
   assert.deepEqual(pick(there, 'machine', 'text'), {
     machine: ARCADE_KEY,
     text,
