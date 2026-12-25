@@ -1,36 +1,52 @@
 import type { Glass } from '@/arcade/shared/glass';
+import type { Found, Slot, Standing } from '@/arcade/entities/game';
+import type { Glyphs } from '@/arcade/features/picture';
 
-/** Which game a machine holds: a decimal number, and how far from any known game it is asked to be, from 0 to 1. */
-export type Slot = { number: string; strangeness: number };
+import type { Holding, Trouble } from './holding';
 
-/** One person's play at a machine, seen and heard by them alone. */
+/** One play at a machine, seen and heard by whoever began it alone. */
 export type Play = {
   /** Runs on by `seconds` with `input`, `PAD`'s bits, held on the panel, and paints what comes of it. */
   frame: (seconds: number, input: number, glass: Glass) => void;
+  standing: () => Standing;
+  /** Whether a round has been won that the expert never got through. */
+  isFeat: () => boolean;
   /** Whether it has ended, and the machine is anybody's again. */
   isOver: () => boolean;
   dispose: () => void;
 };
 
+/** What a machine was found to hold, and all that shows it and sounds it. */
+export type Held = Holding & {
+  /** What the critic made of it; null until it has played it. */
+  verdict: Found['verdict'] | null;
+};
+
+/** What a play is heard through; null for one in silence. */
+export type Heard = { context: AudioContext; out: AudioNode } | null;
+
 /** A machine, as whoever stands it somewhere has it. */
 export type Machine = {
-  slot: Slot;
-  /** Whether its game has been found; until then it shows itself starting up. */
-  isReady: () => boolean;
+  /** Its game; null until that has been found, and the machine shows itself starting up. */
+  held: () => Held | null;
   /** Paints the glass as whoever passes at `epochMs` sees it, which is the same for everybody. */
   show: (epochMs: number, glass: Glass) => void;
   /** Paints the lit panel over the glass: the game's name; dark until it has been found. */
   marquee: (glass: Glass) => void;
   /** Has it call out to whoever passes; what comes back stops it. Silent until its game has been found. */
-  call: (context: AudioContext, out: AudioNode, epochMs: number) => () => void;
-  /** Begins a play; null until the game has been found. `context` is null for a play in silence. */
-  play: (context: AudioContext | null, out: AudioNode | null) => Play | null;
+  call: (heard: NonNullable<Heard>, epochMs: number) => () => void;
+  /** Begins a play; null until the game has been found. */
+  play: (heard: Heard) => Play | null;
+  /** The expert's play, which no input reaches; null until the critic has seen the game. */
+  demo: (heard: Heard) => Play | null;
 };
 
 /** Where machines come from: one search for games behind them all. */
 export type Machines = {
-  /** The machine of `slot`, the same one each time it is asked for. */
-  at: (slot: Slot) => Machine;
+  /** The machine of `slot`, the same one each time it is asked for; `glyphs` is what it is lettered in, null for Latin. */
+  at: (slot: Slot, glyphs?: Glyphs | null) => Machine;
+  /** A machine that holds what `text` says. */
+  saying: (text: string) => Machine | Trouble;
   /** Says which machines are wanted first, the nearest first; any other's search waits. */
   prefer: (slots: readonly Slot[]) => void;
   dispose: () => void;

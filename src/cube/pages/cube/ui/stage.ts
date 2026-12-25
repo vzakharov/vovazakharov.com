@@ -5,6 +5,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 import type { Scenery } from '../lib/mesh';
 import type { Boards, BoardTextures } from './board-textures';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
+import type { Glasses } from './glasses';
 import type { Programs } from './programs';
 
 /**
@@ -18,17 +19,20 @@ export type Stage = CanDispose & {
   uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
   /** Replaces the boards, drawn after the rooms. */
   uploadBoards: (boards: readonly Boards[]) => void;
+  /** The live glasses of the machines among the rooms. */
+  glasses: Glasses;
   /** Whether anybody walks among the rooms. */
   isWalked: () => boolean;
   /** Draws all of it, seen through `group`. */
   draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
 
-/** An empty stage on `device`, which disposes of `textures` with itself. */
+/** An empty stage on `device`, which disposes of `textures` and `glasses` with itself. */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],
   textures: BoardTextures,
+  glasses: Glasses,
 ): Stage {
   const drawn = (
     scenery: Scenery,
@@ -64,6 +68,7 @@ export function createStage(
       boards = made;
       textures.keepOnly(new Set(next.map(({ id }) => id)));
     },
+    glasses,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
@@ -73,6 +78,7 @@ export function createStage(
         pass.setBindGroup(1, board.group);
         drawRuns(pass, board);
       }
+      glasses.draw(pass, group);
       if (walkers !== null) drawRuns(pass, walkers);
     },
     dispose: () => {
@@ -81,6 +87,7 @@ export function createStage(
       walkers?.buffer.destroy();
       for (const { buffer } of boards) buffer.destroy();
       textures.dispose();
+      glasses.dispose();
     },
   };
 }

@@ -1,7 +1,7 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, Kind, KindId } from '@/arcade/entities/game';
 
-import { FIRST, WISHES } from '../config/wishes';
+import { FIRST, MAGENTA, RED, WISHES } from '../config/wishes';
 import { FACE, INK, ROW, ROWS, SKY, SLOT, type Slot } from '../model/inks';
 import { contrast, lightOf, type Rgb } from '../model/rgb';
 import { apart, type Gun } from './guns';
@@ -190,7 +190,9 @@ export function paletteOf(setting: Setting): Palette {
   }
   colours[INK.rim] = isDay ? gun(0.16, 0.05, bottom) : gun(0.97, 0.03, 100);
   colours[INK.side] = gun(0.4, 0.17 * vivid, bottom + 30);
-  colours[INK.gleam] = gun(1, 0, 0);
+  // As hot as harm is, but never the colour of the walls it is seen among.
+  const hot = apart(ground, RED) < 40 ? MAGENTA : RED;
+  colours[INK.harm] = isDay ? gun(0.48, 0.23, hot) : gun(0.6, 0.27, hot);
 
   const pale = gun(isDay ? 0.55 : 0.6, 0.21, 262);
   setRow(ROW.scared, {

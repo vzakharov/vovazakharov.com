@@ -27,8 +27,8 @@ const steady = (
   each: number,
   notes: readonly Note[],
 ): Passage => ({
-  steps,
-  pace: { easy: each, pressed: each },
+  stepCount: steps,
+  tempo: { easy: each, pressed: each },
   notes,
 });
 
@@ -42,17 +42,17 @@ export function jinglesOf(
   const steps = stepsOf(metre);
   const beat = metre.beats[0] ?? steps;
   const low = (degree: number) => foldedInto(pitchAt(scale, degree), 43);
-  const lead = (at: number, long: number, degree: number): Note =>
-    sung('lead', { at, long }, pitchAt(scale, degree));
-  const bass = (at: number, long: number, degree: number): Note =>
-    sung('bass', { at, long }, low(degree));
-  const first = says[0]?.degree ?? 0;
+  const lead = (at: number, stepsLong: number, degree: number): Note =>
+    sung('lead', { onset: at, stepsLong }, pitchAt(scale, degree));
+  const bass = (at: number, stepsLong: number, degree: number): Note =>
+    sung('bass', { onset: at, stepsLong }, low(degree));
+  const first = says[0]?.scaleDegree ?? 0;
   /** `line` from `at` on, its first note at `degree`. */
   const from = (line: Line, at: number, degree: number): Note[] =>
     line.map((tone) =>
-      lead(at + tone.at, tone.long, tone.degree - first + degree),
+      lead(at + tone.onset, tone.stepsLong, tone.scaleDegree - first + degree),
     );
-  const piece = says.filter(({ at }) => at < beat);
+  const piece = says.filter(({ onset: at }) => at < beat);
   const pieces = (degrees: readonly number[]): Note[] =>
     degrees.flatMap((degree, n) => [
       ...from(piece, n * beat, degree),
@@ -83,10 +83,10 @@ export function jinglesOf(
       ...pieces([0, 2, 4]),
       ...[7, 9, 11].map((degree, n) => lead(top + n, 1, degree)),
       lead(top + 3, 8, 14),
-      sung('chord', { at: top + 3, long: 8 }, pitchAt(scale, 7), {
+      sung('chord', { onset: top + 3, stepsLong: 8 }, pitchAt(scale, 7), {
         // Home is bright here, whatever the scale.
         also: [4, 7],
-        loud: 0.8,
+        loudShare: 0.8,
       }),
       bass(top + 3, 8, 0),
     ]),
@@ -95,7 +95,7 @@ export function jinglesOf(
       lead(10, 8, -5),
       bass(0, 6, 0),
       bass(6, 4, -1),
-      sung('bass', { at: 10, long: 9 }, low(0) - 5, {
+      sung('bass', { onset: 10, stepsLong: 9 }, low(0) - 5, {
         wail: { depth: 0.5, rounds: 6 },
       }),
     ]),

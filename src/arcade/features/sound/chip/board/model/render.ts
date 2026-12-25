@@ -1,0 +1,78 @@
+import type { Law } from '../config/boards';
+import { highpass, lowpass, peaking } from '../lib/filters';
+import { oscillatorOf } from '../lib/oscillator';
+import type { Cabinet, Chip } from './chip';
+import { hzOf, type Row, type Track } from './track';
+
+/** Sound as numbers: what a browser's buffer can be filled with. */
+export type Samples = Float32Array<ArrayBuffer>;
+
+/** Seconds a cabinet goes on after what shook it, the last few of them faded. */
+const TAIL = 0.03;
+const FADE = 0.006;
+
+/** How loud a volume from 0 to 15 is, 15 being 1. */
+function forceOf(law: Law, volume: number): number {
+  if (volume <= 0) return 0;
+  if (law === 'bit') return 1;
+  if (law === 'smooth') return volume / 15;
+  if (law === 'linear') return Math.min(15, Math.round(volume)) / 15;
+  // To the nearest of its steps, two decibels each, the fourteenth being the last.
+  const step = Math.min(0, Math.round(10 * Math.log10(volume / 15)));
+  return step < -14 ? 0 : 10 ** (step / 10);
+}
+
+/** `samples` as they come out of the cabinet, in place. */
+export function boxed<T extends Float32Array>(
+  samples: T,
+  { lowCut, highCut, ring }: Cabinet,
+  rate: number,
+): T {
+  const deep = highpass(lowCut, 0.75, rate);
+  const rings = peaking(ring.hz, ring.q, ring.gain, rate);
+  const shut = lowpass(highCut, 0.7, rate);
+  for (let i = 0; i < samples.length; i += 1) {
+    samples[i] = shut(rings(deep(samples[i] ?? 0)));
+  }
+  const fade = Math.round(FADE * rate);
+  for (let i = 0; i < fade; i += 1) {
+    const at = samples.length - 1 - i;
+    samples[at] = ((samples[at] ?? 0) * i) / fade;
+  }
+  return samples;
+}
+
+/** What `track` sounds like from the chip's own cabinet at `rate`, about full scale at volume 15. */
+export function voiced(
+  { law, frameRate, cabinet }: Chip,
+  { wave, rows }: Track,
+  rate: number,
+): Samples {
+  const samples = new Float32Array(
+    Math.round((rows.length / frameRate + TAIL) * rate),
+  );
+  const next = oscillatorOf(wave);
+  const isSmooth = law === 'smooth';
+  const narrows = law === 'bit' && wave.shape === 'pulse';
+  for (const [n, row] of rows.entries()) {
+    const begins = Math.round((n * rate) / frameRate);
+    const ends = Math.round(((n + 1) * rate) / frameRate);
+    const then: Row = isSmooth
+      ? (rows[n + 1] ?? { ...row, volumeStep: 0 })
+      : row;
+    const force = forceOf(law, row.volumeStep);
+    const slope = (forceOf(law, then.volumeStep) - force) / (ends - begins);
+    const step = hzOf(row.semitone) / rate;
+    const bends = isSmooth && row.volumeStep > 0 && then.volumeStep > 0;
+    const steeper = bends
+      ? (hzOf(then.semitone) / rate - step) / (ends - begins)
+      : 0;
+    const colour = narrows ? (row.timbre * row.volumeStep) / 15 : row.timbre;
+    if (force === 0 && slope === 0) continue;
+    for (let i = begins; i < ends; i += 1) {
+      const gone = i - begins;
+      samples[i] = next(step + steeper * gone, colour) * (force + slope * gone);
+    }
+  }
+  return boxed(samples, cabinet, rate);
+}

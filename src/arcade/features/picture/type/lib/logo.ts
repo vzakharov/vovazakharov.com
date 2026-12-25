@@ -168,7 +168,7 @@ function faceInk(
       return band > 0.92 - down * 0.5 ? INK.black : shade;
     }
     case 'inline': {
-      return far < 0.34 ? INK.gleam : shade;
+      return far < 0.34 ? INK.white : shade;
     }
     case 'chisel': {
       if (far < 0.42) return shade;
