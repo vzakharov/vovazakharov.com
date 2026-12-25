@@ -1,5 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { smoothstep } from '@/scene/shared/lib/ease';
+
 import { blankGlass } from '@/arcade/shared/glass';
 import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
 import {
@@ -17,13 +19,14 @@ import {
   type Quad,
   type Room,
 } from '@/cube/entities/world';
+import { handsPlaying } from '@/cube/features/player';
 import type { Ears } from '@/cube/features/sound';
 
 import { absorbedNow, absorbedOn, UNABSORBED } from '../lib/absorption';
 import { type Awake, awakeFor, dueAt } from '../lib/awake';
 import { forward } from '../lib/camera';
 import { floorGlyphs } from '../lib/floor-glyphs';
-import { controlsOf } from '../lib/panel-controls';
+import { controlsOf, touchedOn, UPRIGHT } from '../lib/panel-controls';
 import type { StandingMachine, WithMachines } from '../lib/standing-machines';
 import { stillAsked } from '../lib/still-asked';
 import { seatFor, type Sitter } from './arcade-seat';
@@ -50,13 +53,16 @@ const LONGEST = 0.1;
 /** How far off a stick and a button are still drawn, in room sides. */
 const TOLD_WITHIN = 1.6;
 
+/** How much of the eye's way to the glass is gone when the hands start up to the panel. */
+const RISES_FROM = 0.4;
+
 /** Milliseconds a machine still starting up is left before it is looked at again. */
 const STARTING = 120;
 
 export type Arcade = Sitter & {
   /**
    * Keeps the glasses of the nearest machines alive; answers with their sticks
-   * and buttons, each in its room's frame.
+   * and buttons, and the hands of the player at theirs, each in its room's frame.
    */
   frame: (sight: Sight) => Quad[];
   /**
@@ -226,10 +232,22 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
       }
       const played = seat.played();
       wire?.tell(played?.play ?? null);
-      return machines.flatMap(({ id, centredAt: [x, y, z], built }) =>
-        Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
-          ? []
-          : controlsOf(built.panel, played?.id === id ? played.bitsHeld : 0),
+      return machines.flatMap(
+        ({ id, centredAt: [x, y, z], built: { panel } }) => {
+          if (played?.id === id) {
+            const { leant, glided } = played;
+            const raised = still.matches
+              ? Math.floor(glided)
+              : smoothstep(RISES_FROM, 1, glided);
+            return [
+              ...controlsOf(panel, leant),
+              ...handsPlaying(pose, touchedOn(panel, leant), raised),
+            ];
+          }
+          return Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
+            ? []
+            : controlsOf(panel, UPRIGHT);
+        },
       );
     },
     offers,

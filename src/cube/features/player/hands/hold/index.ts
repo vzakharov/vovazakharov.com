@@ -15,5 +15,6 @@ export {
   pinchingHand,
   RAISED_ELBOW,
   SHOULDER,
+  touchingHand,
 } from './model/pinch';
 export { lookedOver } from './model/viewed';

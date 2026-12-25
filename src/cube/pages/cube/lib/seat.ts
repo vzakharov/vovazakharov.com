@@ -24,14 +24,19 @@ const TAKEN_WITHIN = 0.36;
 /** How far off the gaze, in radians, a glass may be and still be taken: 40°. */
 const LOOKED_AT = (40 * Math.PI) / 180;
 
-/** How much of the view's height, and of its width, a glass fills for who plays at it. */
-const FILLS = { height: 0.64, width: 0.94 };
+/**
+ * How a glass is seen by who plays at it: how much of the view's height it
+ * fills, and how far under its middle they look, in radians, to have the hands
+ * on the panel in sight. A table's panel is nearer the eye than its glass.
+ */
+const CABINET = { height: 0.64, lowered: 0.115 };
+const TABLE = { height: 0.5, lowered: 0.28 };
+
+/** The most of the view's width a glass fills. */
+const WIDEST = 0.94;
 
 /** How far from straight down an eye over a glass lying flat looks, in radians. */
 const OVER = 0.5;
-
-/** How far under the glass's middle a seated eye looks, in radians, to have the stick in sight. */
-const LOWERED = 0.07;
 
 /** The middle of a face. */
 export const centreOf = ({ corners: [a, , c] }: Facet): Vec3 =>
@@ -94,6 +99,7 @@ export function seatAt(
   const [a, b, , d] = glass.corners;
   const middle = centreOf(glass);
   const isFlat = liesFlat(glass);
+  const { height, lowered } = isFlat ? TABLE : CABINET;
   const [ox, , oz] = minus(centreOf(panel), middle);
   const back = isFlat
     ? unit3(
@@ -104,8 +110,8 @@ export function seatAt(
       )
     : glass.normal;
   const off = Math.max(
-    Math.hypot(...minus(d, a)) / (2 * Math.tan(FOV_Y / 2) * FILLS.height),
-    Math.hypot(...minus(b, a)) / (2 * halfAcrossOf(aspect) * FILLS.width),
+    Math.hypot(...minus(d, a)) / (2 * Math.tan(FOV_Y / 2) * height),
+    Math.hypot(...minus(b, a)) / (2 * halfAcrossOf(aspect) * WIDEST),
   );
   const [u, eyeAbove, v] = plus(middle, scaled(back, off));
   return {
@@ -117,7 +123,7 @@ export function seatAt(
     eyeAbove,
     scale,
     yaw: Math.atan2(-back[2], -back[0]),
-    elevation: -Math.asin(back[1]) - LOWERED,
+    elevation: -Math.asin(back[1]) - lowered,
   };
 }
 

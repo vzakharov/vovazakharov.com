@@ -8,13 +8,19 @@ import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
 
 import type { Heed } from '../lib/absorption';
+import { type Leant, leantOn, UPRIGHT } from '../lib/panel-controls';
 import { glidedTo, looksRather, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Holding, type Pad } from './arcade-pad';
 import type { Wire } from './arcade-wire';
 
-/** What is played at a machine, null where nothing is, and what is held on its panel, as `PAD`'s bits. */
-type Pressing = { play: Play | null; bitsHeld: number };
+/** What is played at a machine, null where nothing is, and by whom: how they hold its stick and button. */
+type Pressing = {
+  play: Play | null;
+  leant: Leant;
+  /** How much of the way to the glass the eye has gone. */
+  glided: number;
+};
 
 /** The machine somebody plays, as its cabinet is drawn for them. */
 type Played = Pressing &
@@ -63,8 +69,8 @@ const OVER_STAYS = 3;
 type Sitting = Pressing & {
   stoodAt: Pose;
   at: StandingMachine;
-  /** How much of the way to the glass the eye has gone. */
-  glided: number;
+  /** What is held, as `PAD`'s bits. */
+  bitsHeld: number;
   isLeaving: boolean;
   pad: Pad;
   /** Whether a play is wanted as soon as the machine can begin one. */
@@ -146,6 +152,7 @@ export function seatFor(
         isLeaving: false,
         pad: bindPad(getUp),
         bitsHeld: 0,
+        leant: UPRIGHT,
         play: null,
         isWanted: true,
         isTaken: false,
@@ -168,6 +175,7 @@ export function seatFor(
       // A press on a machine nobody plays is a coin in it.
       if (now.play === null && held > now.bitsHeld) now.isWanted = true;
       now.bitsHeld = held;
+      now.leant = leantOn(now.leant, held, seconds);
       now.isTaken ||= now.play !== null && held !== 0;
       if (!isHeld) now.unspent += seconds;
       if (now.play?.isOver() === true) now.sinceOver += seconds;
@@ -178,7 +186,11 @@ export function seatFor(
     played: () => {
       if (sitting === null) return null;
       const { at } = sitting;
-      return { ...pick(at, 'id'), ...pick(sitting, 'bitsHeld', 'play'), paint };
+      return {
+        ...pick(at, 'id'),
+        ...pick(sitting, 'glided', 'leant', 'play'),
+        paint,
+      };
     },
     heed: () => {
       if (sitting === null || sitting.isLeaving) return null;

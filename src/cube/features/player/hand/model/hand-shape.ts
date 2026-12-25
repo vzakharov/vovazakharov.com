@@ -136,6 +136,35 @@ export const RUNG_GRIP: HandPose = {
   sleeve: FOREARM,
 };
 
+/** A hand laid over a ball on a stick: the fingers down round it, the thumb beside. */
+export const OVER_BALL: HandPose = {
+  curls: [
+    [0.62, 0.85, 0.5],
+    [0.66, 0.9, 0.5],
+    [0.7, 0.9, 0.5],
+    [0.72, 0.95, 0.55],
+    [0.3, 0.45, 0.4],
+  ],
+  oppose: 0.7,
+  sleeve: FOREARM,
+};
+
+/** Where the middle of that ball is, in the hand's own axes: under the knuckles. */
+export const BALL_AT: Vec3 = [9.4, 0.2, 3];
+
+/** A hand with its forefinger out to press, the others half folded. */
+export const PRESSING: HandPose = {
+  curls: [
+    [0.42, 0.4, 0.2],
+    [0.6, 0.75, 0.4],
+    [0.75, 0.9, 0.45],
+    [0.85, 0.95, 0.5],
+    [0.1, 0.3, 0.3],
+  ],
+  oppose: 0.3,
+  sleeve: FOREARM,
+};
+
 /**
  * Where a gripped rung's middle passes the hand, in its own axes: in the
  * crook of the fingers, the rung running across the palm.

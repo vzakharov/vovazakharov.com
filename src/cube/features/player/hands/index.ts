@@ -1,3 +1,3 @@
 export { labelOf, labelWelcome } from './hold';
 export { type Glow, glowOf } from './match';
-export { handsOf } from './sight';
+export { type Controls, handsOf, handsPlaying } from './sight';
