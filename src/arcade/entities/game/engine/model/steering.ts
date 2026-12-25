@@ -37,8 +37,8 @@ import {
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
 
-/** How fast the player goes up from the ground, in cells a second: a little over two cells high. */
-const LEAP = 13.5;
+/** How fast the player goes up from the ground, in cells a second: a little over three cells high, which is how far apart ledges are. */
+const LEAP = 16;
 
 /** How much of its way a skidding body keeps each tick, and a ship. */
 const SLIDES = { skid: 0.955, ship: 0.992 };

@@ -36,8 +36,8 @@ export const CHANGING_AIMS = {
   paint: (draft, rolls) => {
     draft.board = {
       ...draft.board,
-      wide: rolls.whole('wide', 14, 18),
-      tall: rolls.whole('tall', 10, 13),
+      wide: rolls.whole('wide', 10, 14),
+      tall: rolls.whole('tall', 8, 10),
     };
     const of = quarryTiles(draft, rolls, stockOf(1, { place: 'everywhere' }));
     draft.aim = { want: 'none', of };

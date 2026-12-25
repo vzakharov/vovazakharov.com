@@ -19,8 +19,10 @@ import {
   hasButton,
   hurts,
   isMet,
+  layable,
   leads,
   type Need,
+  plot,
   ROAMING,
   roams,
   roomIn,
@@ -85,6 +87,9 @@ function idleAbout(
   }
 }
 
+/** The plans with room for something to roll. */
+const WIDE = ['open', 'pillars', 'blocks', 'halves', 'rooms'] as const;
+
 /** Has the ball turned back by the player. */
 function bats(draft: Draft, ball: KindId): void {
   when(draft, YOU, ball, 'means', [{ do: 'bounce', to: 'b' }]);
@@ -131,9 +136,13 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
   },
   kick: {
     fits: (draft, asked) =>
-      areIdle(draft, asked) && areMild(draft, asked) && roams(draft),
+      areIdle(draft, asked) &&
+      areMild(draft, asked) &&
+      steersBy(draft, ['walk', ...FLOATING]) &&
+      layable(draft, WIDE),
     write: (draft, asked, rolls) => {
       steer(draft, ['walk', ...FLOATING]);
+      plot(draft, WIDE);
       for (const kind of asked.of) {
         driven(draft, kind, { do: 'drift' }, 'free');
         amendBody(draft, kind, { speed: 3 + 3 * rolls.share('speed') });

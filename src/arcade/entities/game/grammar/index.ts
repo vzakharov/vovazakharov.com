@@ -1,3 +1,4 @@
 export type { Genome } from './config/genes';
 export { compile } from './model/compile';
-export { invent } from './model/invent';
+export { complete, invent, type Misfit, type Said } from './model/invent';
+export { ANYTHING, type Reading, readSentence, spell } from './model/sentence';
