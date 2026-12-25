@@ -356,3 +356,14 @@ On how often one comes across a pen, told that a portal's door is in one room of
 
 > yeah i've got the feeling. not necessarily "too", but we'll need to play to
 > understand. if we make pens endable, this becomes more reasonable
+
+On whether each kind of pen is to have a set of colours of its own (ballpoints
+mostly blue and black, now and then red or green; markers black, blue, red and
+green, with a rare odd one; pencils mostly graphite, some coloured; crayons a
+full box, yellow included) or stay any hue at all:
+
+> yeah let's do this
+
+With a picture of floor 13's mirror and the shelf under it:
+
+> let's add lipstick!
