@@ -9,9 +9,10 @@ shows it. Known games are written in the same language and serve only as
 a measure of strangeness, so a machine ranges from a cousin of Pac-Man
 to a game like none of them. Acts, dice and doors within doors leave no
 bound on how many there are, and going through a door is seen: the glass
-closes in on the thing entered until the game inside it fills the tube. A race is no genre of its own: it comes out
-of boards larger than the glass, grip, goals met in order, and rivals
-who want what the player wants.
+closes in on the thing entered until the game inside it fills the tube.
+A race is no genre of its own: it comes out of boards larger than the
+glass, grip, goals met in order, and rivals who want what the player
+wants.
 
 A critic plays every candidate before a machine takes it: nobody at the
 stick, a held stick, random hands and a planner that looks ahead. Its
@@ -28,10 +29,10 @@ play. One player has a machine at a time, and whoever stands near sees
 and hears their game. Playing is free; signing a score onto the table
 everybody shares costs 9 cubles, and the server replays the presses
 before it believes one. Getting up in the middle of a game asks about
-its score too. Tables start empty, with players' names only.
-`/arcade`, unlisted, is an endless row of the same machines and a board
-to write one's own sentence on, with the cube's own account, purse and
-recorded scores.
+its score too. Tables start empty, with players' names only. `/arcade`,
+unlisted, is an endless row of the same machines and a board to write
+one's own sentence on, with the cube's own account, purse and recorded
+scores.
 
 Each preview slot has a cube backend and a world of its own, a third
 slot included, so two branches no longer share one ledger.
