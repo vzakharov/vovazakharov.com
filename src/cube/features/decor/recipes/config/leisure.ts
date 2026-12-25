@@ -1,6 +1,6 @@
 import type { Thing } from '@/cube/shared/lib/thing';
 
-import { oneOf, type Recipe } from '../lib/tools';
+import { oneOf, type Recipe } from '../../tools';
 
 const DARK = 0x16_17_1a;
 const CHROME = 0xc0_c4_c8;

@@ -6,8 +6,8 @@ import type { Sides } from '@/cube/shared/lib/sides';
 import { type Thing, THINGS } from '@/cube/shared/lib/thing';
 import type { Quarter, Room, Setting } from '@/cube/entities/world';
 
-import { RECIPES } from '../config/recipes';
-import { toolsFor } from '../lib/tools';
+import { RECIPES } from '../../recipes';
+import { toolsFor } from '../../tools';
 import {
   boundsOf,
   clearZones,

@@ -1,31 +1,26 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import type { Scenery } from '../lib/mesh';
 import type { Boards, BoardTextures } from './board-textures';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
-import type { Glasses } from './glasses';
+import type { Drawable, Glasses, WithGlasses } from './glasses';
 import type { Programs } from './programs';
 
 /**
  * The rooms of one place on the GPU: what they are made of, what moves in them
  * and their boards. Every floor uploaded must be prepared.
  */
-export type Stage = CanDispose & {
-  /** Replaces the rooms drawn. */
-  upload: (scenery: Scenery) => void;
-  /** Replaces what moves among the rooms, drawn with them. */
-  uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
-  /** Replaces the boards, drawn after the rooms. */
-  uploadBoards: (boards: readonly Boards[]) => void;
-  /** The live glasses of the machines among the rooms. */
-  glasses: Glasses;
-  /** Whether anybody walks among the rooms. */
-  isWalked: () => boolean;
-  /** Draws all of it, seen through `group`. */
-  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
-};
+export type Stage = Drawable &
+  WithGlasses & {
+    /** Replaces the rooms drawn. */
+    upload: (scenery: Scenery) => void;
+    /** Replaces what moves among the rooms, drawn with them. */
+    uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
+    /** Replaces the boards, drawn after the rooms. */
+    uploadBoards: (boards: readonly Boards[]) => void;
+    /** Whether anybody walks among the rooms. */
+    isWalked: () => boolean;
+  };
 
 /** An empty stage on `device`, which disposes of `textures` and `glasses` with itself. */
 export function createStage(

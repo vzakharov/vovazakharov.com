@@ -1,6 +1,7 @@
 import type { Surface } from '@/cube/shared/lib/surface';
 import type { Quad, Vec3 } from '@/cube/entities/world';
 
+import type { Sheet, Tools } from '../../tools';
 import {
   between,
   glassWide,
@@ -8,8 +9,7 @@ import {
   marqueeWide,
   type Outline,
   type Point,
-} from './cabinet-outline';
-import type { Sheet, Tools } from './tools';
+} from './outline';
 
 /** What a cabinet is painted: its sides, its bands, their edging, and what is alike on all. */
 export type Colours = Record<
@@ -79,13 +79,13 @@ const rimOf = ([z, y]: Point, nth: number): Point => [
 /** A cabinet of `outline`, the faces a machine is known by first, as `CABINETS` orders them. */
 export function cabinet(
   { sheet }: Tools,
-  { wide, front, lean }: Outline,
+  { across, front, rake }: Outline,
   { body, art, edge, panel, black, steel }: Colours,
 ): Quad[] {
-  const half = wide / 2;
-  const inner = between(wide);
+  const half = across / 2;
+  const inner = between(across);
   const [foot, chin, lip, sill, brow, visor, crown] = front;
-  const leant = ([x, y, z]: Vec3): Vec3 => [x + lean * (y - foot[1]), y, z];
+  const leant = ([x, y, z]: Vec3): Vec3 => [x + rake * (y - foot[1]), y, z];
   const made = ([a, b, c, d]: Sheet, surface: Surface, paint: number): Quad[] =>
     sheet([leant(a), leant(b), leant(c), leant(d)], surface, paint);
 
@@ -121,12 +121,12 @@ export function cabinet(
   const door = Math.min(0.26, lower * 0.45);
   const plate = (
     [x, y]: readonly [number, number],
-    [across, tall]: readonly [number, number],
+    [long, tall]: readonly [number, number],
     out: number,
   ): Sheet =>
     strip(
       x,
-      x + across,
+      x + long,
       [foot[0] + (chin[0] - foot[0]) * ((y - foot[1]) / lower) + out, y],
       [
         foot[0] + (chin[0] - foot[0]) * ((y + tall - foot[1]) / lower) + out,

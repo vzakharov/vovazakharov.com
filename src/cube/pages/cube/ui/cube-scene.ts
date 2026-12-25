@@ -201,7 +201,7 @@ export function mountCube(
     const leaf = mesh.leaf(door);
     const told = arcade.frame({
       frame: built.pose,
-      at,
+      seenFrom: at,
       ...pick(mesh, 'machines'),
       ...pick(renderer.own, 'glasses'),
       epochMs: instant,

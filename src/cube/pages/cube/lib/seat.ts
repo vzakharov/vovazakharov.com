@@ -40,14 +40,14 @@ const turnBetween = (from: number, to: number): number =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /** Which of `cabinets` a body at `pose` could play at: the nearest in its room, looked at from its front. */
-export function takenFrom<At extends { cabinet: Cabinet }>(
+export function takenFrom<At extends { built: Cabinet }>(
   pose: Pose,
   cabinets: readonly At[],
 ): At | null {
   const [nearest] = cabinets
-    .filter(({ cabinet }) => roomKey(cabinet.room) === roomKey(pose))
+    .filter(({ built }) => roomKey(built.room) === roomKey(pose))
     .flatMap((at) => {
-      const { glass } = at.cabinet;
+      const { glass } = at.built;
       const [x, , z] = centreOf(glass);
       const [du, dv] = [x - pose.u, z - pose.v];
       const off = Math.hypot(du, dv);

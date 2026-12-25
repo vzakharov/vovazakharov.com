@@ -21,8 +21,8 @@ import {
   wayOut,
 } from '@/cube/entities/world';
 
+import { toolsFor } from '../../tools';
 import { carriedQuads, type Mapping, yawed } from '../lib/carry';
-import { toolsFor } from '../lib/tools';
 
 /** A camera over somebody's suite: the room it hangs in, the point it turns about there, and its gaze at rest. */
 export type Cctv = Stationed & Gazing;

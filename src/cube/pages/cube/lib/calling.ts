@@ -1,12 +1,13 @@
 import type { WithId } from '@/kernel/shared/typings';
 
+import type { Loud } from '@/cube/shared/lib/acoustics';
 import { LAWS, levelAt, type Reach } from '@/cube/features/sound';
 
 /** A machine's glass, as an ear has it. */
-export type Within = WithId & { from: Reach };
+export type Within = WithId & { reach: Reach };
 
 /** One that calls out, and how loud it is for the ear. */
-type Calling = Within & { level: number };
+type Calling = Within & Loud;
 
 /** How many machines call out at once. */
 export const MOST_CALLING = 4;
@@ -24,16 +25,16 @@ export function callingOf(
   played: string | null,
 ): Calling[] {
   const share = played === null ? 1 : HUSHED;
-  const counts = ({ id, level }: Calling): number =>
-    level * (calling.has(id) ? KEPT : 1);
+  const counts = ({ id, loudness }: Calling): number =>
+    loudness * (calling.has(id) ? KEPT : 1);
   return machines
     .filter(({ id }) => id !== played)
-    .map(({ id, from }) => ({
+    .map(({ id, reach }) => ({
       id,
-      from,
-      level: share * levelAt(LAWS.machine, from),
+      reach,
+      loudness: share * levelAt(LAWS.machine, reach),
     }))
-    .filter(({ level }) => level > 0)
+    .filter(({ loudness }) => loudness > 0)
     .toSorted((a, b) => counts(b) - counts(a))
     .slice(0, MOST_CALLING);
 }

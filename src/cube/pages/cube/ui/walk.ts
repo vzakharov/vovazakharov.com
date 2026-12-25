@@ -379,7 +379,7 @@ export function walk(
       input?.press(what);
     },
     ...pick(hand, 'order'),
-    ...pick(arcade, 'leave', 'hold'),
+    ...pick(arcade, 'getUp', 'hold'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);

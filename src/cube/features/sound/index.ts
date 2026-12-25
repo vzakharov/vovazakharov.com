@@ -35,6 +35,7 @@ export {
 export {
   air,
   createSoundscape,
+  type Ears,
   hum,
   impulse,
   type Outlet,

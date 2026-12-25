@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Room } from '@/cube/entities/world';
 
-import { toolsFor } from '../lib/tools';
+import { toolsFor } from '../../tools';
 import { type Bounds, boundsOf } from './clear';
 import { partsOf } from './parts';
 

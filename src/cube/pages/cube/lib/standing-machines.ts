@@ -37,7 +37,7 @@ export type Glazing = {
 /** A machine where it stands in the rooms drawn: which game it holds, and its glass in the eye's frame. */
 export type StandingMachine = Placing & {
   slot: Slot;
-  cabinet: Cabinet;
+  built: Cabinet;
   glazing: () => Glazing;
 };
 
@@ -102,14 +102,14 @@ export function standingIn(
   const stood = (quads: readonly Quad[]): Scenery =>
     pack(inPlace(quads, place), lookOf);
   return cabinets.map((cabinet) => {
-    const { nth, glass, marquee, panel, bands } = cabinet;
+    const { ordinal, glass, marquee, panel, bands } = cabinet;
     const { origin, roomSide } = place;
     return {
-      id: `${roomKey(setting.room)}/${String(nth)}`,
-      slot: slotOf(setting, nth),
-      cabinet,
-      middle: plus(origin, scaled(centreOf(glass), roomSide)),
-      facing: glass.normal,
+      id: `${roomKey(setting.room)}/${String(ordinal)}`,
+      slot: slotOf(setting, ordinal),
+      built: cabinet,
+      centredAt: plus(origin, scaled(centreOf(glass), roomSide)),
+      faces: glass.normal,
       glazing: () => ({
         lit: stood([
           partOf(glass, 'tube', LIVE_BEFORE),
@@ -129,3 +129,6 @@ export function standingIn(
     };
   });
 }
+
+/** Whatever has machines in sight. */
+export type WithMachines = { machines: readonly StandingMachine[] };

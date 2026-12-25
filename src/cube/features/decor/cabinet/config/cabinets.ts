@@ -1,8 +1,8 @@
 import type { Thing } from '@/cube/shared/lib/thing';
 
+import { oneOf, type Recipe, type Vary } from '../../tools';
 import { cabinet, type Colours, SEEN_FROM } from '../lib/cabinet';
-import { outlineOf } from '../lib/cabinet-outline';
-import { oneOf, type Recipe, type Vary } from '../lib/tools';
+import { outlineOf } from '../lib/outline';
 
 const BODIES = [
   0x14_1a_3a, 0x1a_1a_1c, 0x3a_14_3a, 0x14_3a_2a, 0x4a_16_14, 0x5a_3a_1c,
@@ -45,8 +45,8 @@ export const CABINETS = {
         const outline = outlineOf(tools, vary, {
           base: 0.74,
           chin: 0.82,
-          deep: 0.46,
-          wide: 0.5,
+          stoutness: 0.46,
+          across: 0.5,
         });
         return [
           cabinet(tools, outline, colours),
@@ -58,8 +58,8 @@ export const CABINETS = {
       const outline = outlineOf(tools, vary, {
         base: 0,
         chin: 0.82 + 0.06 * vary(18),
-        deep: 0.62 + 0.1 * vary(19),
-        wide: isGreat ? 0.92 : 0.62 + 0.08 * vary(17),
+        stoutness: 0.62 + 0.1 * vary(19),
+        across: isGreat ? 0.92 : 0.62 + 0.08 * vary(17),
       });
       return cabinet(tools, outline, colours);
     },
