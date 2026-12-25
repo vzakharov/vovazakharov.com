@@ -29,7 +29,7 @@ and the elephant below implements it.
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts.
 - **"Delete my data"** retires the current hash, has the world undo all that the
-  public ID did there, and deletes the Drive file. The ID stays in the ledger
+  public ID did there, deletes that world's files in Drive, and on the live site has Google end the cube's access to it. The ID stays in the ledger
   with nothing under it, and in its earlier copies, unlinkable to anyone. The
   record outlives the deletion — the ban and the guard against alts are a
   legitimate interest (GDPR Art. 17(1)(c), Recital 47) — and the privacy policy
@@ -39,8 +39,11 @@ and the elephant below implements it.
 
 ### Where data lives
 
-- **Drive app folder** — P, and later whatever may be edited without harm (rooms
-  visited, settings, the walked map).
+- **Drive app folder** — P in `cube.json`, and in `kept.json` what may be edited
+  without harm: the walked map and the settings, each device merging its own in
+  (`cube/shared/keeping`, `features/account/model/drive-copy.ts`). A page built
+  for any Worker but the live one names its files `preview-…`, since the folder
+  is one for all (`IS_LIVE` in `cube/shared/backend-protocol`).
 - **A Durable Object per world** — balances and rooms under public IDs,
   purchases atomic; the R table.
 - **The public `ledger` branch** — a nightly snapshot of balances, rooms, finds
@@ -99,18 +102,19 @@ alts with no quota to tune).
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
   and `base64url`, read by both sides.
-- **The browser** (`cube/features/account`): `drive.ts` reads or makes the key
-  in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
+- **The browser** (`cube/features/account`): `cube-key.ts` reads and keeps the
+  key in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player` with the
   session, which lasts 30 days past the last visit. The account dialog walks the
-  steps, offers "Delete my data" (`/forget`, then the Drive file), and on
+  steps, offers "Delete my data" (`/forget`, then the files in Drive, Google's access and the browser's copy), and on
   `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
-  before its build, deploys the Worker with `CUBE_SECRET` through
-  `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
-  Actions cache; `preview.yml` deploys the `preview` environment with
-  `CUBE_PREVIEW_SECRET` for a vova preview. Both builds refuse to run without
+  before its build, deploys the Worker with its secrets through
+  `--secrets-file`, unless the hash of its bundle and secrets matches the live
+  one's, kept in the Actions cache; `preview.yml` deploys the `preview`
+  environment with `CUBE_PREVIEW_SECRET` in place of `CUBE_SECRET` for a vova
+  preview. Both builds refuse to run without
   the Worker's address (repo variables `CUBE_BACKEND_URL`,
   `CUBE_BACKEND_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script
   or toolchain action changed.
@@ -120,15 +124,19 @@ alts with no quota to tune).
 ### One-click sign-in
 
 - **One window asks for the Drive folder alone**: the cube's own button opens
-  Google's OAuth window within the click, with `response_type=token` and scope
-  `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
+  Google's OAuth window within the click, with `response_type=code`, PKCE and
+  scope `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
   leaves unticked, which a player clicking through misses; asked alone, it is
   one Allow. The Worker learns the account from the Drive token, so nothing else
   is asked. Google hears nothing until the button is pressed.
-- **The window comes back to `/cube/signed-in`**, a static page that hands the
-  fragment to the cube over a `BroadcastChannel` and closes — not through
+- **The window comes back to `/cube/signed-in`**, a static page that hands
+  Google's answer to the cube over a `BroadcastChannel` and closes — not through
   `window.opener`, which an opener policy on Google's pages may cut. The cube
-  checks `state` and that the Drive scope was granted.
+  checks `state` and that the Drive scope was granted. The code comes back in
+  the address's query, so that page alone carries no visit statistics.
+- **`POST /google`** trades the code, and later the refresh token, for a Drive
+  token, adding the client secret (`GOOGLE_CLIENT_SECRET`); it stores and logs
+  neither. The refresh token lies in the player's browser alone.
 - **Logging out reloads the page at its start menu**, whatever address started
   the walk.
 - **The button is drawn to Google's branding rules** (`google-button.tsx`):
@@ -172,10 +180,6 @@ built. What is left, each a PR of its own:
   balance, the R table, refunds and chargebacks (the first ban), sandbox then
   production, the privacy policy and terms. The gifts stay: the first of 400
   cubles and the daily ones fall short of a room on floor 9, on purpose.
-- **The map in Drive** — the walked map lies in the browser's IndexedDB by the
-  world's seed alone (`src/cube/features/atlas/chart/api/store.ts`), so whoever
-  signs in there next sees the last one's, and the same player elsewhere sees
-  none. Filed by player first, then kept in `cube.json`'s folder beside the key.
 
 ### Resuming
 
@@ -200,6 +204,8 @@ built. What is left, each a PR of its own:
    `drive.appdata` on the consent screen, and `/cube/signed-in` on every host
    serving the cube (production, both preview slots, `localhost:3000`) among the
    web client's redirect URIs.
+5. That client's secret as the GitHub secret `GOOGLE_CLIENT_SECRET`, and the
+   consent screen published.
 
 Until then the vova deploy fails at the Worker job, and leaves the live site as
 it was.
@@ -215,10 +221,12 @@ it was.
 
 ## Risks
 
-- **Each sign-in opens Google's window**, since the browser flow gives no
-  refresh token, and a Worker holding one would keep the very link this design
-  avoids. A browser remembers who signed in, so that is once per browser, not
-  per visit; after the first consent the window closes on its own.
+- **A refresh token lies in the browser's local storage**, where a script run on
+  the site could read it; it opens the cube's own folder and nothing else. A
+  Worker holding it would keep the very link this design avoids.
+- **Google ends a refresh token** when access is withdrawn, after six months
+  unused, and after 7 days while the consent screen is in testing. The player
+  stays signed in, their map in that browser only until they sign in anew.
 - **Every sign-in costs the Worker a call to Google's `tokeninfo`**, which
   Google rate-limits and documents for debugging, and one to Drive's `about`.
   Once per browser keeps both far below any limit.

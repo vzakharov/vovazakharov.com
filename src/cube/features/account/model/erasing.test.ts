@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { FORGET_REQUEST } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
+import { room, roomsOf } from '@/cube/shared/keeping/index.test-only';
 
 import {
   beginErase,
@@ -17,33 +19,48 @@ import {
   subscribe,
 } from './account';
 import { relayGoogle } from './google';
+import { fakeGoogle, TOKEN } from './google.test-kit';
 
 const ME = { id: 'p'.repeat(43), session: 'claims.mac' };
 const KEPT = 'cube.player';
 
 const stored = new Map([[KEPT, JSON.stringify(ME)]]);
-const page = { origin: 'https://cube.test', hash: '', pathname: '/cube' };
+const page = {
+  origin: 'https://cube.test',
+  hash: '',
+  search: '',
+  pathname: '/cube',
+};
 
-/** Google's window, which comes back at once with a token for the cube. */
-function open(address: string): object {
-  const { searchParams } = new URL(address);
-  const granted = new URLSearchParams({ access_token: 'drive-token' });
-  for (const name of ['state', 'scope'])
-    granted.set(name, searchParams.get(name) ?? '');
-  // The cube listens for the answer only once the window is open.
-  setImmediate(() => {
-    page.hash = `#${granted}`;
-    relayGoogle();
-  });
-  return {};
-}
+/** Google's window, which comes back with a code once it is sent to Google. */
+const open = (): object => ({
+  location: new Proxy(
+    { href: '' },
+    {
+      set: (_, name, address: string) => {
+        assert.equal(name, 'href');
+        const { searchParams } = new URL(address);
+        page.search = `?${new URLSearchParams({
+          code: 'a-code',
+          state: searchParams.get('state') ?? '',
+        })}`;
+        relayGoogle();
+        return true;
+      },
+    },
+  ),
+});
 
 const nothing = (): void => undefined;
 
 /** What of a browser the account needs. */
 const BROWSER = {
+  reportError: (error: unknown): never => {
+    throw error;
+  },
   window: { open, close: nothing },
   location: page,
+  document: { addEventListener: nothing },
   history: { replaceState: nothing },
   localStorage: {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -54,32 +71,27 @@ const BROWSER = {
 for (const [name, value] of Object.entries(BROWSER))
   Object.defineProperty(globalThis, name, { value, configurable: true });
 
-/** The statuses the Worker and Drive answer with, and what was asked of each, in order. */
+/** Google with the player's folder full, and before it the Worker, answering `/forget` with `status`. */
 function services() {
-  const status = { forget: 204, drive: 204 };
-  const asked: string[] = [];
+  const google = fakeGoogle();
+  google.folder.set('preview-kept.json', '{}').set('preview-cube.json', '{}');
+  const behind = globalThis.fetch;
   const told: unknown[] = [];
-  /** Called as the Worker answers, which has by then turned the session away. */
-  const forgetting = { meanwhile: nothing };
+  /** `meanwhile` is called as the Worker answers, which has by then turned the session away. */
+  const forgetting = { status: 204, meanwhile: nothing };
   mock.method(
     globalThis,
     'fetch',
     async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init);
-      const { pathname } = new URL(request.url);
-      if (pathname === '/forget') {
-        asked.push('forget');
-        told.push(FORGET_REQUEST.parse(await request.json()));
-        forgetting.meanwhile();
-        return new Response(null, { status: status.forget });
-      }
-      if (request.method !== 'DELETE')
-        return Response.json({ files: [{ id: 'cube-json' }] });
-      asked.push('drive');
-      return new Response(null, { status: status.drive });
+      if (new URL(request.url).pathname !== '/forget') return behind(request);
+      google.changes.push('forget');
+      told.push(FORGET_REQUEST.parse(await request.json()));
+      forgetting.meanwhile();
+      return new Response(null, pick(forgetting, 'status'));
     },
   );
-  return { status, asked, told, forgetting };
+  return { google, told, forgetting };
 }
 
 /** Confirms the deletion; the step it comes to. */
@@ -98,8 +110,9 @@ async function erased(): Promise<SignInStep> {
 boot();
 
 describe('deleting the player’s data', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     renew(ME);
+    await keeping.see([room(1)]);
     beginErase();
   });
 
@@ -108,39 +121,47 @@ describe('deleting the player’s data', () => {
   });
 
   it('deletes nothing where Google’s account is not the player’s', async () => {
-    const { status, asked } = services();
-    status.forget = 403;
+    const { google, forgetting } = services();
+    forgetting.status = 403;
     assert.deepEqual(await erased(), { at: 'mismatched' });
-    assert.deepEqual(asked, ['forget']);
+    assert.deepEqual(google.changes, ['forget']);
     assert.deepEqual(heldNow().identity, ME);
+    assert.deepEqual(await roomsOf(keeping), [1]);
     cancel();
     assert.deepEqual(heldNow().identity, ME);
   });
 
   it('keeps the key where the server failed', async () => {
-    const { status, asked } = services();
-    status.forget = 500;
+    const { google, forgetting } = services();
+    forgetting.status = 500;
     assert.equal((await erased()).at, 'failed');
-    assert.deepEqual(asked, ['forget']);
+    assert.deepEqual(google.changes, ['forget']);
     assert.deepEqual(heldNow().identity, ME);
+    assert.deepEqual(await roomsOf(keeping), [1]);
   });
 
   it('tells the server first, and can be tried again where Drive failed', async () => {
-    const { status, asked, told, forgetting } = services();
-    status.drive = 500;
+    const { google, told, forgetting } = services();
+    google.isUp = false;
     forgetting.meanwhile = () => {
       expire(ME.session);
     };
     const failed = await erased();
     assert.ok(failed.at === 'failed' && failed.intent === 'erase');
-    assert.deepEqual(asked, ['forget', 'drive']);
+    assert.deepEqual(google.changes, ['forget']);
     assert.deepEqual(heldNow().identity, ME);
-    status.drive = 204;
+    google.isUp = true;
     assert.deepEqual(await erased(), { at: 'erased' });
-    assert.deepEqual(asked, ['forget', 'drive', 'forget', 'drive']);
-    const forget = { token: 'drive-token', ...pick(ME, 'session') };
+    assert.deepEqual(google.changes, [
+      'forget',
+      'forget',
+      'DELETE preview-cube.json',
+      'DELETE preview-kept.json',
+    ]);
+    const forget = { token: TOKEN, ...pick(ME, 'session') };
     assert.deepEqual(told, [forget, forget]);
     assert.equal(heldNow().identity, null);
-    assert.equal(stored.has(KEPT), false);
+    assert.equal(stored.size, 0);
+    assert.deepEqual((await keeping.all(ME.id))?.seen, []);
   });
 });

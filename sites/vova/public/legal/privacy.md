@@ -16,9 +16,14 @@ The site itself is served by GitHub Pages, and GitHub logs the IP address of eve
 
 ## Signing in to the cube with Google
 
-When you sign in to the cube with Google, the cube asks Google for one thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps one file there, `cube.json`, holding a random key it made for you. Your key lives in your Drive and nowhere else, so it is in your hands.
+When you sign in to the cube with Google, the cube asks Google for one thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps two files there. `cube.json` holds a random key it made for you, and `kept.json` a copy of what the cube remembers for you on your own devices: the map of the rooms you have seen, whether the map is open, and whether you walk or run. Your key lives in your Drive and nowhere else, so it is in your hands. The map and settings never go to the cube’s server: the page reads and writes them in your Drive itself.
 
-Google hands the page a token that opens that folder. The page sends it to the cube’s server, which asks Google whether the token was issued to the cube and asks Google Drive for one thing about whose Drive it opens: your Google account’s ID, a number, without your name or email address. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
+Google hands the page a one-time code. The page sends it to the cube’s server, which adds the cube’s own password with Google, trades the code for two tokens and hands both back without storing or logging them:
+
+- One opens the folder and lasts about an hour.
+- The other, a refresh token, gets the page a new one of the first kind, through the same server, so the cube can keep your Drive copy up to date for days without asking you again. It is kept in your browser only. It opens that one folder and nothing else.
+
+The page sends the first token to the cube’s server once more, which asks Google whether the token was issued to the cube and asks Google Drive for one thing about whose Drive it opens: your Google account’s ID, a number, without your name or email address. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
 
 The sign-in button is the cube’s own, so Google hears nothing from the cube until you press it. What Google does with your sign-in is under [its own privacy policy](https://policies.google.com/privacy).
 
@@ -46,7 +51,11 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 ## In your browser
 
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. What you draw stays there too, and goes nowhere else until you pin it. Once you sign in, it keeps your player ID there too, and a session that signs you in again for up to 30 days after your last visit. It all stays on your device until you clear the site’s data in your browser.
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not. What you draw in the cube stays in local storage too, and goes nowhere else until you pin it.
+
+Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
+
+When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -54,7 +63,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window deletes your key from your Drive, retires its fingerprint on the server and signs you out everywhere. It also takes you out of the world: your cubles and all you carry are gone, your rooms go back on sale, what you took lies where it lay, the drawings you pinned come off the walls and are deleted, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
+“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, deletes both of the cube’s files from your Drive, tells Google to cancel the cube’s access to it, removes your map and settings from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map until you clear the site’s data there. It also takes you out of the world: your cubles and all you carry are gone, your rooms go back on sale, what you took lies where it lay, the drawings you pinned come off the walls and are deleted, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
 
 The public list then says of each of those things only that it is as it was before anybody changed it, or, of a mannequin still on its way home, that it is out, but no longer who lit it. Your old ID stays on the list for your cubles and what you carried, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance, its rooms and what it paid for included. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
 

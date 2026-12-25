@@ -1,0 +1,177 @@
+import { z } from 'zod';
+
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { pack, unpack } from '@/cube/shared/console';
+import {
+  isEmpty,
+  type Keeping,
+  type Kept,
+  KEPT_COPY,
+  newTo,
+} from '@/cube/shared/keeping';
+
+import { keptKey } from './cube-key';
+import { folder } from './drive';
+import { grantFor, type Pass, WithdrawnError } from './grant';
+
+const FILE = 'kept.json';
+
+/** What `kept.json` holds: everything kept, as `pack` packs it. */
+const HELD = z.object({ kept: z.string() }).nullable();
+
+/** How long after a change the Drive copy is brought up to it, in milliseconds. */
+const WRITES_AFTER_MS = 30_000;
+
+/** How long after a try that failed the next is made, in milliseconds. */
+const RETRIES_AFTER_MS = 3 * 60_000;
+
+/** How long signing out waits for the last write, in milliseconds. */
+const LEAVES_WITHIN_MS = 15_000;
+
+/**
+ * How the player's Drive stands: `kept` up to what this browser has, or about
+ * to be; `late` where the last try failed, to be made again; `shut` where the
+ * cube has no way into it until the player signs in anew.
+ */
+export type DriveState = 'kept' | 'late' | 'shut';
+
+/** Whose Drive is open to this page, and what opens it. */
+type Link = { player: string; refresh: string };
+
+/** The second copy of what a signed-in player keeps, in their own Drive. */
+export type DriveCopy = {
+  /** Opens `owner`'s Drive by `refresh`, and by `pass` while it lasts, and merges the two copies. */
+  open: (owner: string, refresh: string, pass?: Pass | null) => void;
+  /** Writes what has changed now rather than in a while: the page may be going. */
+  hurry: () => void;
+  /** Writes once more, and once that is done drops the player's things from this browser. */
+  leave: () => Promise<void>;
+  /** Shuts the Drive; settles once nothing more will be written there. */
+  shut: () => Promise<void>;
+};
+
+/**
+ * The Drive copy of what `keeping` holds, `told` how it stands. Every write
+ * reads the copy and merges it in first, so two devices never drop each
+ * other's walks.
+ */
+export function driveCopy(
+  keeping: Keeping,
+  told: (state: DriveState) => void,
+): DriveCopy {
+  let link: Link | null = null;
+  /** The pass each Drive was last opened with. */
+  const passes = new WeakMap<Link, Pass>();
+  let changed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  /** The last write asked for, which the next one waits for. */
+  let last: Promise<unknown> = Promise.resolve();
+
+  const tokenFor = async (to: Link): Promise<string> => {
+    const known = passes.get(to);
+    if (known === undefined || known.endsAt < Date.now()) {
+      const { pass } = await grantFor(pick(to, 'refresh'));
+      passes.set(to, pass);
+      return pass.bearer;
+    }
+    return known.bearer;
+  };
+
+  /** Merges the player's Drive copy and this browser's; answers what both now hold. */
+  const merged = async (to: Link): Promise<Kept | null> => {
+    changed = false;
+    const token = await tokenFor(to);
+    // Emptied by "Delete my data" on another device, it is to stay empty.
+    if ((await keptKey(token)) === null) throw new WithdrawnError();
+    const packed = HELD.parse(await folder.read(token, FILE));
+    const theirs = KEPT_COPY.parse(
+      packed === null ? {} : await unpack(packed.kept),
+    );
+    await keeping.merge(to.player, theirs);
+    const ours = await keeping.all(to.player);
+    if (ours !== null && !isEmpty(newTo(theirs, ours)))
+      await folder.write(token, FILE, { kept: await pack(ours) });
+    return ours;
+  };
+
+  const later = (wait: number): void => {
+    timer ??= setTimeout(write, wait);
+  };
+
+  /** Merges the copies once the write before is through, telling how it went. */
+  const carried = async (to: Link): Promise<Kept | null> => {
+    clearTimeout(timer);
+    timer = undefined;
+    const before = last;
+    const working = (async () => {
+      await before;
+      return merged(to);
+    })();
+    last = working.catch(() => null);
+    try {
+      const both = await working;
+      if (link === to) told('kept');
+      return both;
+    } catch (error) {
+      passes.delete(to);
+      if (link !== to) throw error;
+      if (error instanceof WithdrawnError) {
+        link = null;
+        told('shut');
+      } else {
+        changed = true;
+        told('late');
+        later(RETRIES_AFTER_MS);
+      }
+      throw error;
+    }
+  };
+
+  /** Writes with nobody waiting for it: how it goes, `told` hears. */
+  function write(): void {
+    timer = undefined;
+    if (link === null) return;
+    carried(link).catch((error: unknown) => {
+      if (!(error instanceof WithdrawnError)) reportError(error);
+    });
+  }
+
+  keeping.subscribe((event) => {
+    if (event !== 'wrote' || link === null) return;
+    changed = true;
+    later(WRITES_AFTER_MS);
+  });
+
+  return {
+    open: (owner, refresh, pass = null) => {
+      link = { player: owner, refresh };
+      if (pass !== null) passes.set(link, pass);
+      write();
+    },
+    hurry: () => {
+      if (changed) write();
+    },
+    leave: async () => {
+      if (link === null) return;
+      const to = link;
+      const timeout = Promise.withResolvers<never>();
+      const waited = setTimeout(() => {
+        timeout.reject(new Error('Google Drive takes too long'));
+      }, LEAVES_WITHIN_MS);
+      try {
+        const both = await Promise.race([carried(to), timeout.promise]);
+        keeping.finish();
+        if (both !== null) await keeping.drop(to.player, both);
+      } finally {
+        clearTimeout(waited);
+      }
+    },
+    shut: async () => {
+      link = null;
+      clearTimeout(timer);
+      timer = undefined;
+      await last;
+    },
+  };
+}

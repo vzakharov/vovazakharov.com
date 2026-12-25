@@ -25,10 +25,11 @@ items:
     text: 'The Worker tracks players by room. Both maps use the same dot and direction tick for everyone. Yours is red. Other players’ markers are muted teal and disappear when you look away. Neither map saves player positions.'
   - id: presence-leave
     type: sticky
-    updated: [2026-12-17T12:21:58.000Z, agent:cube]
+    updated: [2026-12-25T08:10:21.000Z, agent:cube]
     box: [11708, 7210, 380, purple]
     icon: 🫥
-    text: 'Each visit has a temporary ID. Hide the tab or step outside and your figure disappears. A lost connection expires after 30 seconds. You can keep walking offline and reappear when you reconnect. The server keeps no trail.'
+    text: 'Each visit has a temporary ID. Step outside and your figure disappears. Hide the tab and it does too, unless you’re signed in: then it stays where you left it. A lost connection expires after 30 seconds. You can keep walking offline and reappear when you reconnect. The server keeps your last spot and no trail.'
+    fresh: true
   - id: presence-floor-three
     type: image
     updated: [2026-12-17T13:08:56.000Z, agent:cube]

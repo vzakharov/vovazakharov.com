@@ -1,0 +1,56 @@
+items:
+  - id: z-keeping
+    type: zone
+    updated: [2026-12-25T08:12:00.000Z, agent:cube]
+    box: [12216, 14110, 1540, 840, green]
+    icon: 🎒
+    text: 'Built: your map and settings come with you'
+  - id: k-where
+    type: sticky
+    updated: [2026-12-25T08:12:01.000Z, agent:cube]
+    fresh: true
+    box: [12244, 14220, 380, green]
+    icon: 🗂️
+    text: 'Signed in, your map and settings are in your own Google Drive, in a hidden folder only the cube can open, with a copy in the browser. Signed out, they are in the browser alone. The cube’s server never gets them'
+  - id: k-one-way
+    type: sticky
+    updated: [2026-12-25T08:12:02.000Z, agent:cube]
+    fresh: true
+    box: [12244, 14470, 380, purple]
+    icon: 🏷️
+    text: 'One way of keeping is behind both: everything is filed under its player, or under nobody. What you walked signed out joins the next account to sign in there. Signing out clears the browser once Drive has the copy'
+  - id: k-merge
+    type: sticky
+    updated: [2026-12-25T08:12:03.000Z, agent:cube]
+    fresh: true
+    box: [12244, 14720, 380, green]
+    icon: 🔀
+    text: 'Two devices draw one map: each adds its walk to what the other left in Drive. A walk gets there half a minute after it, or the next time you open the cube in that browser'
+  - id: k-once
+    type: sticky
+    updated: [2026-12-25T08:12:04.000Z, agent:cube]
+    fresh: true
+    box: [12654, 14220, 380, green]
+    icon: 🎫
+    text: 'Sign in once per browser, and it holds while you come by at least once in 30 days. Google gives the browser a pass that reopens Drive with no window. The server helps get it and keeps no copy'
+  - id: k-preview
+    type: sticky
+    updated: [2026-12-25T08:12:05.000Z, agent:cube]
+    fresh: true
+    box: [12654, 14470, 380, purple]
+    icon: 🧪
+    text: 'The preview has files of its own in the same Drive folder: preview-cube.json and preview-kept.json. With shared files, deleting your data on the preview would have deleted your live key'
+  - id: k-delete
+    type: sticky
+    updated: [2026-12-25T08:12:06.000Z, agent:cube]
+    fresh: true
+    box: [12654, 14720, 380, yellow]
+    icon: 🗑️
+    text: '“Delete my data” takes the key and the map out of Drive, clears this browser, and ends the cube’s access at Google. The preview takes only its own two files and leaves the access: Google gives one for both sites'
+  - id: k-window
+    type: image
+    updated: [2026-12-25T08:12:07.000Z, agent:cube]
+    fresh: true
+    box: [13064, 14220, 664]
+    src: images/keeping-account-window.webp
+    text: 'If Google withdraws the pass, you stay signed in and the account window offers to sign in again. Shot against a stand-in for Google'

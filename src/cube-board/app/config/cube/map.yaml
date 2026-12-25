@@ -7,10 +7,11 @@ items:
     text: 'Built: the map of what your eye has seen'
   - id: map-why
     type: sticky
-    updated: [2026-12-17T14:00:00.000Z, agent:cube]
+    updated: [2026-12-25T08:12:09.000Z, agent:cube]
+    fresh: true
     box: [10478, 5430, 380, green]
     icon: 🗺️
-    text: 'The corner map appears automatically from floor 5. It shows what you’ve seen and where you’ve walked. Run cube.map() in the browser console to turn it on earlier or hide it. The browser remembers your choice.'
+    text: 'The corner map appears automatically from floor 5. It shows what you’ve seen and where you’ve walked. Run cube.map() in the browser console to turn it on earlier or hide it. Your choice is remembered, on every device once you sign in.'
   - id: map-sight
     type: sticky
     updated: [2026-12-07T15:00:02.000Z, agent:cube]
@@ -25,10 +26,11 @@ items:
     text: 'M switches between a corner map and the whole floor, which pans and zooms, opens centred on you and leaves the walk free under it. , and . zoom; / toggles following you. The page keeps the keys it binds and a trackpad’s pinch from the browser, so / opens no quick find and a pinch zooms the map'
   - id: map-carry
     type: sticky
-    updated: [2026-12-07T15:00:04.000Z, agent:cube]
+    updated: [2026-12-25T08:12:10.000Z, agent:cube]
+    fresh: true
     box: [10888, 5730, 380, purple]
     icon: 🧳
-    text: 'Kept per browser in IndexedDB, under the world’s seed. cube.export() packs the map into one line and cube.import() merges it into another browser’s, dropping nothing; copy(await cube.export()) puts the line on the clipboard'
+    text: 'Kept in the browser, in IndexedDB under the world’s seed, and once you sign in, in your Google Drive too, so every device has it. Signed out, cube.export() packs the map into one line and cube.import() merges it into another browser’s, dropping nothing; copy(await cube.export()) puts the line on the clipboard'
   - id: map-zoom
     type: sticky
     updated: [2026-12-07T15:00:05.000Z, agent:cube]

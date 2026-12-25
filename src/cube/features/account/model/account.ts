@@ -1,12 +1,23 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Refusal } from '@/cube/shared/backend-protocol';
+import { random32, type Refusal } from '@/cube/shared/backend-protocol';
+import { keeping } from '@/cube/shared/keeping';
 
 import { forgotten, opened } from './backend';
-import { dropKey, freshKey, keepKey, keptKey } from './drive';
+import { keepKey, keptKey } from './cube-key';
+import { folder } from './drive';
+import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
+import { type Grant, grantFor } from './grant';
 import type { Identity } from './identity';
-import { dropWallets, remember, rememberedIdentity, storage } from './stored';
+import {
+  dropWallets,
+  remember,
+  rememberedIdentity,
+  rememberedRefresh,
+  rememberRefresh,
+  storage,
+} from './stored';
 
 /** What Google's answer is for: signing in, or deleting the player's data. */
 type Intent = 'enter' | 'erase';
@@ -34,6 +45,8 @@ export type Held = {
   identity: Identity | null;
   /** Whether this browser keeps anything; false, nothing outlives the page. */
   storable: boolean;
+  /** How the signed-in player's Drive stands beside what this browser keeps. */
+  drive: DriveState;
   step: SignInStep;
 };
 
@@ -43,22 +56,20 @@ const IDLE: SignInStep = { at: 'idle' };
 export const NOBODY: Held = {
   identity: null,
   storable: false,
+  drive: 'shut',
   step: IDLE,
 };
-
-/**
- * The Drive token Google answered with, held in memory only while a step
- * needs it: the cube's folder opens with it, and the Worker learns the
- * account by it.
- */
-type Pass = string;
 
 /**
  * The page's one account. Memory is its truth and storage only its copy, so
  * a browser refusing storage still plays, its account lasting the visit.
  */
 let held = NOBODY;
-let pass: Pass | null = null;
+/**
+ * What Google answered a step with, held in memory only while the step needs
+ * it: the cube's folder opens with it, and the Worker learns the account by it.
+ */
+let grant: Grant | null = null;
 /** Stops waiting for Google's window, while a step does. */
 let abandon: (() => void) | null = null;
 /**
@@ -91,9 +102,25 @@ const stepTo = (step: SignInStep): void => {
   hold({ ...held, step });
 };
 
+/** The player's things in their Drive, beside this browser's. */
+const copy = driveCopy(keeping, (drive) => {
+  if (drive === 'shut' && store !== null) rememberRefresh(store, null);
+  hold({ ...held, drive });
+});
+
 const enter = (identity: Identity): void => {
   hold({ ...held, identity, step: IDLE });
 };
+
+/** Makes what this page keeps `owner`'s, or nobody's; the page goes on where the browser fails it. */
+const keepFor = async (owner: string | null): Promise<void> =>
+  keeping.belongTo(owner).catch(reportError);
+
+/** Opens the Drive of player `id` by `refresh`; `keepFor` has by then made the page theirs. */
+function openDrive(id: string, refresh: string, pass?: Grant['pass']): void {
+  hold({ ...held, drive: 'kept' });
+  copy.open(id, refresh, pass);
+}
 
 /**
  * Starts the account, once the page runs, as whoever this browser remembers.
@@ -106,22 +133,47 @@ export function boot(): void {
   store = storage();
   held = { ...held, storable: store !== null };
   if (store !== null) dropWallets(store);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) copy.hurry();
+  });
   const kept = store === null ? null : rememberedIdentity(store);
-  if (kept === null) hold(held);
-  else enter(kept);
+  keepFor(kept?.id ?? null).catch(reportError);
+  if (kept === null) {
+    hold(held);
+    return;
+  }
+  enter(kept);
+  const refresh = store === null ? null : rememberedRefresh(store);
+  if (refresh !== null) openDrive(kept.id, refresh);
 }
 
-/** Signs out, and this browser forgets who was signed in. */
+/**
+ * Signs out, and this browser forgets who was signed in and what opens their
+ * Drive. What it keeps of theirs stays filed under them, shown to nobody else.
+ */
 function leave(step: SignInStep): void {
-  pass = null;
+  grant = null;
   turnedAway = null;
-  if (store !== null) remember(store, null);
+  if (store !== null) {
+    remember(store, null);
+    rememberRefresh(store, null);
+  }
+  copy.shut().catch(reportError);
   hold({ ...NOBODY, ...pick(held, 'storable'), step });
+  keepFor(null).catch(reportError);
 }
 
-export const logOut = (): void => {
+/**
+ * Signs the player out for good: their things go to their Drive once more, and
+ * then from this browser, where they stay if Drive did not take them. Nothing
+ * the page does afterwards is kept, so load it anew once this settles.
+ */
+export async function logOut(): Promise<void> {
+  stepTo({ at: 'busy' });
+  await copy.leave().catch(reportError);
+  keeping.finish();
   leave(IDLE);
-};
+}
 
 /**
  * Drops whatever step is under way, and what Google proved for it; a window
@@ -135,7 +187,7 @@ export const cancel = (): void => {
     return;
   }
   turnedAway = null;
-  pass = null;
+  grant = null;
   stepTo(IDLE);
 };
 
@@ -158,37 +210,55 @@ function shown(intent: Intent, work: () => Promise<void>): void {
   });
 }
 
-/** The pass a step needs, which only a step Google answered leaves in memory. */
-function passed(): Pass {
-  if (pass === null) throw new Error('Google has not answered yet');
-  return pass;
+/** What Google granted a step, which only a step it answered leaves in memory. */
+function granted(): Grant {
+  if (grant === null) throw new Error('Google has not answered yet');
+  return grant;
 }
 
-/** Signs in with `key`, or stops at the Worker's refusal of it. */
-async function admit(token: string, key: string): Promise<void> {
+/**
+ * Signs in with `key`, or stops at the Worker's refusal of it. The player's
+ * Drive merges in behind it, what was walked signed out being theirs by then.
+ */
+async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
+  const { bearer: token } = pass;
   const answer = await opened({ token, key });
   if (typeof answer === 'string') {
     stepTo({ at: 'refused', reason: answer });
     return;
   }
-  pass = null;
-  enter({ id: answer.publicId, ...pick(answer, 'session') });
+  grant = null;
+  const id = answer.publicId;
+  await keepFor(id);
+  enter({ id, ...pick(answer, 'session') });
+  if (store !== null) rememberRefresh(store, refresh);
+  if (refresh !== null) {
+    openDrive(id, refresh, pass);
+    return;
+  }
+  hold({ ...held, drive: 'shut' });
+  await copy.shut();
 }
 
 /**
- * Has the Worker forget the player of `session`, then deletes the key from
- * Drive and forgets them on this browser. In that order, a failure at either
- * can be tried again.
+ * Has the Worker forget `player`, then deletes all they keep, from their Drive
+ * and from this browser, and signs them out. In that order, a failure at any
+ * of it can be tried again whole.
  */
 async function erase(
-  token: string,
-  session: string | undefined,
+  { pass: { bearer: token } }: Grant,
+  player: Identity | null,
 ): Promise<void> {
-  if (!(await forgotten({ token, session }))) {
+  if (!(await forgotten({ token, session: player?.session }))) {
     stepTo({ at: 'mismatched' });
     return;
   }
-  await dropKey(token);
+  await copy.shut();
+  await folder.erase(token);
+  // Made nobody's first, so that the page files nothing more under the player.
+  await keeping.belongTo(null);
+  const kept = player === null ? null : await keeping.all(player.id);
+  if (player !== null && kept !== null) await keeping.drop(player.id, kept);
   leave({ at: 'erased' });
 }
 
@@ -197,18 +267,19 @@ async function erase(
  * click that asks: the window needs one.
  */
 function viaGoogle(intent: Intent): void {
-  const session = held.identity?.session;
+  const player = held.identity;
   shown(intent, async () => {
     const asking = askGoogle();
     abandon = asking.abandon;
     stepTo({ at: 'google' });
-    const token = await asking.answered;
+    const proof = await asking.answered;
     abandon = null;
-    pass = token;
     stepTo({ at: 'busy' });
+    grant = await grantFor(proof);
+    const { bearer: token } = grant.pass;
     await (intent === 'erase'
-      ? erase(token, session)
-      : admit(token, (await keptKey(token)) ?? (await newKey(token))));
+      ? erase(grant, player)
+      : admit(grant, (await keptKey(token)) ?? (await newKey(token))));
   });
 }
 
@@ -224,7 +295,7 @@ export const confirmErase = (): void => {
 
 /** A fresh cube key, kept in the player's Drive. */
 async function newKey(drive: string): Promise<string> {
-  const key = freshKey();
+  const key = random32();
   await keepKey(drive, key);
   return key;
 }
@@ -236,10 +307,11 @@ async function newKey(drive: string): Promise<string> {
  */
 export function startOver(): void {
   shown('enter', async () => {
-    const token = passed();
+    const again = granted();
+    const { bearer: token } = again.pass;
     stepTo({ at: 'busy' });
     await forgotten({ token });
-    await admit(token, await newKey(token));
+    await admit(again, await newKey(token));
   });
 }
 

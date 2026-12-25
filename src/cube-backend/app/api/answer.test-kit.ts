@@ -69,6 +69,7 @@ export function worker({ isPreview = false } = {}) {
       }),
       {
         secret: SECRET,
+        googleSecret: null,
         ask,
         ledger,
         drawn,

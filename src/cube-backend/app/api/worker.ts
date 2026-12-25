@@ -21,11 +21,12 @@ import {
 } from '../live/asked';
 import { answer, ORIGINS } from './answer';
 
-/** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
+/** The Worker's bindings: `wrangler.jsonc` and the deploy's secrets. */
 type Env = {
   LIVE: DurableObjectNamespace;
   ACCOUNT: DurableObjectNamespace;
   CUBE_SECRET: string;
+  GOOGLE_CLIENT_SECRET?: string;
   WORLD?: string;
 };
 
@@ -46,6 +47,7 @@ export const worker = {
       // Checked, because an absent secret would key every ID with the text
       // "undefined", which anyone can guess.
       secret: SECRET.parse(env.CUBE_SECRET),
+      googleSecret: env.GOOGLE_CLIENT_SECRET ?? null,
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),
       drawn: drawnIn(env.LIVE, ray),

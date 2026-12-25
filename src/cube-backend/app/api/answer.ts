@@ -7,14 +7,18 @@ import {
   DRAWING_PATH,
   drawingRoomOf,
   FORGET_REQUEST,
+  GOOGLE_PATH,
+  GOOGLE_REQUEST,
   LEDGER_PATH,
   type Refusal,
   RESET_PATH,
   SESSION_REQUEST,
+  SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
 import { digest, keyed } from '@/cube-backend/shared/crypto';
 import {
+  granted,
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
@@ -36,6 +40,8 @@ export type Serving = {
  */
 export type Answering = Serving & {
   ask: AskAccount;
+  /** The cube's client secret at Google; null where the deploy put none. */
+  googleSecret: string | null;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
   /** The drawing in the restroom of a room key, as the JSON of `STROKES`, `null` where none hangs. */
@@ -138,6 +144,31 @@ async function forget(request: Request, context: Answering): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+/**
+ * `POST /google`: Google's tokens for a code its window came back with, or for
+ * a refresh token; Google gives them only against the client's secret. They
+ * pass through: nothing of them is kept or logged, and the answer names no
+ * account.
+ */
+async function google(request: Request, context: Answering): Promise<Response> {
+  const origin = request.headers.get('Origin');
+  if (origin === null || !ORIGINS.has(origin))
+    return Response.json({ error: 'Not a page of the cube' }, { status: 403 });
+  const { googleSecret, log } = context;
+  if (googleSecret === null) {
+    log.error('unset', { secret: 'GOOGLE_CLIENT_SECRET' });
+    return Response.json(
+      { error: 'This server was deployed without GOOGLE_CLIENT_SECRET' },
+      { status: 503 },
+    );
+  }
+  const asked = GOOGLE_REQUEST.parse(await request.json());
+  return Response.json(
+    await granted(asked, googleSecret, `${origin}${SIGNED_IN_PATH}`),
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
 /** An answer of `text`, which is JSON already. */
 const asJson = (text: string): Response =>
   new Response(text, { headers: { 'Content-Type': 'application/json' } });
@@ -170,6 +201,7 @@ const ROUTES: Record<
 > = {
   'POST /session': session,
   'POST /forget': forget,
+  [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,
   [`POST ${RESET_PATH}`]: reset,
@@ -224,7 +256,8 @@ export async function answer(
     const status = callerStatusOf(error);
     if (status === null || !(error instanceof Error))
       return failed(error, cors, log);
-    const { message } = error;
+    // The parser quotes the body it choked on, which may hold a token.
+    const message = error instanceof SyntaxError ? 'Not JSON' : error.message;
     log.warn('turned away', { status, message });
     return Response.json({ error: message }, { status, headers: cors });
   }

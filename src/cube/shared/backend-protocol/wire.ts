@@ -8,6 +8,13 @@ import { z } from 'zod';
 export const GOOGLE_CLIENT_ID =
   '18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com';
 
+/**
+ * Where Google's window comes back to. Google sends it nowhere it was not
+ * told of: every host serving the cube has this path among the redirect URIs
+ * of the cube's OAuth client.
+ */
+export const SIGNED_IN_PATH = '/cube/signed-in';
+
 /** The number of what a page asks over the socket, which its answer carries back. */
 export const NUMBERED = z.object({ ask: z.number().int().nonnegative() });
 
@@ -33,6 +40,30 @@ export const FORGET_REQUEST = SIGNED.extend({ session: z.string().optional() });
 
 /** `POST /session`: the Google account, and the cube key its Drive holds. */
 export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
+
+/** Where the page has Google's tokens made, which takes the client's secret. */
+export const GOOGLE_PATH = '/google';
+
+/**
+ * `POST /google`: the code Google's window came back with and the verifier of
+ * its PKCE challenge, or the refresh token an earlier one was answered with.
+ */
+export const GOOGLE_REQUEST = z.union([
+  z.strictObject({ code: z.string().min(1), verifier: BYTES_32 }),
+  z.strictObject({ refresh: z.string().min(1) }),
+]);
+
+/**
+ * What Google answers either with, passed on as it is; the refresh token comes
+ * for a code alone.
+ */
+export const GOOGLE_GRANT = z.object({
+  access_token: z.string().min(1),
+  /** How many seconds the access token is good for. */
+  expires_in: z.number(),
+  scope: z.string(),
+  refresh_token: z.string().min(1).optional(),
+});
 
 /**
  * A session's answer: the player's public ID, and a token the Worker reads
