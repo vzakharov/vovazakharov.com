@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chanceAt } from '@/arcade/shared/chance';
-
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
+import { fidgeting } from './fidgeting.test-kit';
 import { bareOf, type Log, type Outcome, outcomeOf } from './outcome';
 import { playthroughOf } from './playthrough';
 import { pressing } from './presses';
@@ -22,8 +21,9 @@ const SEED = 5;
 function played(): { log: Log; score: number } {
   const play = playthroughOf({ acts: ACTS, seed: SEED, hasCards: true });
   const { note, presses } = pressing();
+  const hands = fidgeting(11);
   while (!play.isOver()) {
-    const input = Math.floor(chanceAt(11, Math.floor(play.ticks() / 7)) * 32);
+    const input = hands(play.ticks());
     note(input);
     play.tick(input, TELL_NOBODY);
   }

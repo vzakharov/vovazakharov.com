@@ -7,4 +7,10 @@ export {
 } from './model/invent';
 export { mended } from './model/mend';
 export { optionsFor } from './model/options';
-export { type Part, readSentence, spell, type Unread } from './model/sentence';
+export {
+  type Part,
+  PARTS,
+  readSentence,
+  spell,
+  type Unread,
+} from './model/sentence';

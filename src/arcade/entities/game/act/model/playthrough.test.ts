@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 
-import { chanceAt } from '@/arcade/shared/chance';
-
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
+import { fidgeting } from './fidgeting.test-kit';
 import { type Bare, bareOf } from './outcome';
 import { type Playthrough, playthroughOf } from './playthrough';
 import { type Presses, pressesRead, pressing } from './presses';
@@ -45,12 +44,6 @@ function played(
   }
   return told;
 }
-
-/** Somebody who presses whatever comes to hand, a new thing about four times a second. */
-const fidgeting =
-  (seed: number) =>
-  (tick: number): number =>
-    Math.floor(chanceAt(seed, Math.floor(tick / 7)) * 32);
 
 const GAMES = [
   'hunt by shoot against marchers as rail in open #7',
