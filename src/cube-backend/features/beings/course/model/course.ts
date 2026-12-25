@@ -2,24 +2,24 @@ import { z } from 'zod';
 
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
-import { LOCATION, type Location } from '@/cube/shared/backend-protocol';
+import { type Location, locationSchema } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-const { room: ROOM } = LOCATION.shape;
+const { room: ROOM } = locationSchema.shape;
 
 /**
  * A point of a course: `t` seconds into it, `east` and `south` of the
  * north-west corner of the course's room in room sides.
  */
-const MARK = z.object({
+const markSchema = z.object({
   t: z.number(),
   east: z.number(),
   south: z.number(),
 });
 
-export type Mark = z.infer<typeof MARK>;
+export type Mark = z.infer<typeof markSchema>;
 
 /**
  * A being's way over one floor: where it is at any moment from `starts`, in
@@ -29,16 +29,16 @@ export type Mark = z.infer<typeof MARK>;
  * at the end, null where it keeps the way it came. `isBackwards`, it is
  * walked with its back to the way it goes.
  */
-export const COURSE = z.object({
+export const courseSchema = z.object({
   room: ROOM,
   starts: z.number(),
   yaw: z.number(),
   faces: z.number().nullable(),
   isBackwards: z.boolean().optional(),
-  marks: z.array(MARK).min(1),
+  marks: z.array(markSchema).min(1),
 });
 
-export type Course = z.infer<typeof COURSE>;
+export type Course = z.infer<typeof courseSchema>;
 
 /** How long a course runs, in seconds. */
 export const runsFor = ({ marks }: Course): number => marks.at(-1)?.t ?? 0;
@@ -147,7 +147,7 @@ export const roomUnder = ({ n, x, y }: Room, [east, south]: Point): string =>
     y: y + BigInt(Math.floor(south)),
   });
 
-/** What is left of one coordinate past whole rooms, as `LOCATION` has it. */
+/** What is left of one coordinate past whole rooms, as `locationSchema` has it. */
 const pastRooms = (w: number): number =>
   // The difference rounds to 1 for a `w` a hair under a room's edge.
   Math.min(w - Math.floor(w), 1 - Number.EPSILON);

@@ -13,7 +13,7 @@ import {
   MOST_REST_TURN,
   MOST_SPIN,
   MOST_TURN_RATE,
-  Watch,
+  watchSchema,
 } from './flier-watch.ts';
 import type { Expect, Page } from './mushroom-probe-drive.ts';
 
@@ -49,7 +49,7 @@ export async function checkWatch(
     pollinating,
     worstTurn,
     worstLight,
-  } = await page.evaluate('window.__watch', Watch);
+  } = await page.evaluate('window.__watch', watchSchema);
   expect(
     worstTurn.kind === null ||
       worstTurn.rate <= (MOST_TURN_RATE[worstTurn.kind] ?? 0),

@@ -7,4 +7,4 @@ export { relaxSequence } from './sequence.ts';
 export { type Snapshot, snapshot } from './snapshot.ts';
 export { type Vec3 } from './space.ts';
 export { type FoldDirection, type FoldState, where } from './state.ts';
-export { StepsSchema } from './steps-file.ts';
+export { stepsSchema } from './steps-file.ts';

@@ -108,7 +108,7 @@ const COUNTS_GPU = `(() => {
   counted(GPUDevice.prototype, 'createBuffer', ({ size }) => { gpu.bytes += size; });
   counted(CanvasRenderingContext2D.prototype, 'drawImage', () => { gpu.sent += 1; });
 })()`;
-const GPU_COUNTED = z.object({
+const gpuCountedSchema = z.object({
   opened: z.number(),
   ended: z.number(),
   bytes: z.number(),
@@ -273,7 +273,7 @@ await rehearsed(async ({ hurry, player }) => {
   await page.drawn(2);
   await shoot('list-phone');
   await sized(1);
-  const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
+  const counted = async () => page.evaluate('window.gpu', gpuCountedSchema);
   const before = await counted();
   assert.ok(
     await isSo(

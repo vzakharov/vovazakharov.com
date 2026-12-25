@@ -1,28 +1,28 @@
 import { z } from 'zod';
 
-import { BYTES_32, REFUSALS } from '@/cube/shared/backend-protocol';
+import { bytes32Schema, REFUSALS } from '@/cube/shared/backend-protocol';
 
 import { type AccountRecord, admitting, retiring } from './record';
 
 /** What the Worker tells one account's object to do. */
-export const ACCOUNT_COMMAND = z.discriminatedUnion('command', [
-  z.object({ command: z.literal('admit'), hash: BYTES_32 }),
+export const accountCommandSchema = z.discriminatedUnion('command', [
+  z.object({ command: z.literal('admit'), hash: bytes32Schema }),
   z.object({ command: z.enum(['keys', 'retire']) }),
 ]);
 
-export type AccountCommand = z.infer<typeof ACCOUNT_COMMAND>;
+export type AccountCommand = z.infer<typeof accountCommandSchema>;
 
 /**
  * The object's answer: why it refused, or null for done, and the hashes of all
  * the keys it ever held, which `admit` leaves out. Those retired earlier are
  * among them, so that a deletion that failed halfway can be asked for again.
  */
-export const ANSWER = z.object({
+export const answerSchema = z.object({
   refusal: z.enum(REFUSALS).nullable(),
-  keys: z.array(BYTES_32),
+  keys: z.array(bytes32Schema),
 });
 
-export type AccountAnswer = z.infer<typeof ANSWER>;
+export type AccountAnswer = z.infer<typeof answerSchema>;
 
 /** Asks the account kept under `address` to carry out `command`. */
 export type AskAccount = (

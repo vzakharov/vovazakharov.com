@@ -86,7 +86,7 @@ export const FACE: Point[][] = [
   ],
 ];
 
-const RECT = z.object({
+const rectSchema = z.object({
   left: z.number(),
   top: z.number(),
   width: z.number(),
@@ -103,7 +103,7 @@ export async function drawnOn(
       const [, wet] = document.querySelectorAll('dialog[open] canvas');
       return wet.getBoundingClientRect().toJSON();
     })()`,
-    RECT,
+    rectSchema,
   );
   const mouse = async (type: string, [across, down]: Point) =>
     page.send('Input.dispatchMouseEvent', {

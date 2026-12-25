@@ -25,7 +25,7 @@ const decimal = (range: z.ZodNumber) =>
  * clockwise from north, its look in degrees above the pitch its height gives,
  * and optionally the clock's hours since the opening.
  */
-const POSE = z
+const poseSchema = z
   .tuple([
     decimal(z.number().min(-90).max(90)),
     decimal(z.number().min(-180).max(180)),
@@ -44,7 +44,7 @@ const POSE = z
   }));
 
 /** Where and how the eye stands, and at what hour, as a hash spells it. */
-export type Pose = z.output<typeof POSE>;
+export type Pose = z.output<typeof poseSchema>;
 
 /** The world a thing is of, by its name. */
 export type InWorld = { readonly world: string };
@@ -66,7 +66,7 @@ export function parsePlace(hash: string): Place {
   const head = at === -1 ? body : body.slice(0, at);
   if (!isWorldNumber(head)) return { world: OUR_WORLD };
   if (at === -1) return { world: head };
-  const pose = POSE.safeParse(body.slice(at + 1).split(','));
+  const pose = poseSchema.safeParse(body.slice(at + 1).split(','));
   return pose.success ? { world: head, pose: pose.data } : { world: head };
 }
 

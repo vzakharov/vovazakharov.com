@@ -32,7 +32,7 @@ export type Shot = {
   readonly frames: readonly Framing[];
 };
 
-const ConsoleCall = z.object({
+const consoleCallSchema = z.object({
   type: z.string(),
   args: z.array(
     z.object({ value: z.unknown(), description: z.string().optional() }),
@@ -87,7 +87,7 @@ export async function render(
       errors.push(message);
     });
     tab.on('Runtime.consoleAPICalled', (params) => {
-      const { type, args } = ConsoleCall.parse(params);
+      const { type, args } = consoleCallSchema.parse(params);
       if (type === 'error') {
         errors.push(
           args

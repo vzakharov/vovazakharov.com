@@ -1,7 +1,7 @@
 import {
   type Drawing,
   type Sheet,
-  STROKES,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
@@ -50,7 +50,7 @@ function drawingIn(text: string): Drawing {
     // Not a drawing at all: the sheet is blank.
     return UNDRAWN;
   }
-  return STROKES.safeParse(kept).data ?? UNDRAWN;
+  return strokesSchema.safeParse(kept).data ?? UNDRAWN;
 }
 
 /** The keys in `storage` that start with `prefix`. */

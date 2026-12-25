@@ -10,11 +10,11 @@
 
 import { z } from 'zod';
 
-import { type Controls, Point } from './mushroom-probe-answers.ts';
+import { type controlsSchema, pointSchema } from './mushroom-probe-answers.ts';
 import { type Expect, type Page, walkAndTurn } from './mushroom-probe-drive.ts';
 
 /** The meadow's planting as the page holds it. */
-const Planting = z.object({
+const plantingSchema = z.object({
   open: z.boolean(),
   chosen: z.boolean(),
   /** The seeds the shape stage shows, in shape order; empty before a colour. */
@@ -22,12 +22,12 @@ const Planting = z.object({
   planted: z.number(),
 });
 /** The child's newest planted flower: its seed, whether it stands on a tuft, and where its head shows. */
-export const Newest = z
+export const newestSchema = z
   .object({
     seed: z.number(),
     onTuft: z.boolean(),
     shown: z.boolean(),
-    head: Point,
+    head: pointSchema,
   })
   .nullable();
 
@@ -72,7 +72,7 @@ export const NEWEST = `(() => {
  * `tapMeadow` judges it, and whether that tuft takes a flower: a refused
  * tap's failure says which of the two turned it away.
  */
-const tuftAt = (at: z.infer<typeof Point>) => `(() => {
+const tuftAt = (at: z.infer<typeof pointSchema>) => `(() => {
   const world = __probe.toWorld(${JSON.stringify(at)});
   const sprout = __probe.scene.grass.at(world);
   const refused = __probe.scene.grass.refused;
@@ -88,8 +88,8 @@ const tuftAt = (at: z.infer<typeof Point>) => `(() => {
  */
 async function firstOpening(
   page: Page,
-  [tuft, ...rest]: ReadonlyArray<z.infer<typeof Point>>,
-): Promise<z.infer<typeof Point> | undefined> {
+  [tuft, ...rest]: ReadonlyArray<z.infer<typeof pointSchema>>,
+): Promise<z.infer<typeof pointSchema> | undefined> {
   if (!tuft) return undefined;
   await page.tap(tuft);
   await page.step(30);
@@ -105,16 +105,17 @@ const TRIES = 16;
 
 /** The `tries` nearest of `tufts`, nearest first, `TUFTS` listing them farthest first. */
 const nearestOf = (
-  tufts: ReadonlyArray<z.infer<typeof Point>>,
+  tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
   tries = TRIES,
-): ReadonlyArray<z.infer<typeof Point>> => tufts.toReversed().slice(0, tries);
+): ReadonlyArray<z.infer<typeof pointSchema>> =>
+  tufts.toReversed().slice(0, tries);
 
 /** Of the `tries` nearest of `tufts`, the nearest that opens the flower picker. */
 export const nearestOpening = async (
   page: Page,
-  tufts: ReadonlyArray<z.infer<typeof Point>>,
+  tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
   tries = TRIES,
-): Promise<z.infer<typeof Point> | undefined> =>
+): Promise<z.infer<typeof pointSchema> | undefined> =>
   firstOpening(page, nearestOf(tufts, tries));
 
 /** A stage's buttons where they stand. */
@@ -126,15 +127,18 @@ export const buttonsOf = (picker: 'colourPicker' | 'shapePicker') =>
  * opens the picker, and grown; whether one opened it.
  */
 export async function plantNearest(page: Page): Promise<boolean> {
-  const tufts = await page.evaluate(TUFTS, z.array(Point));
+  const tufts = await page.evaluate(TUFTS, z.array(pointSchema));
   if (!(await nearestOpening(page, tufts))) return false;
   const [colour] = await page.evaluate(
     buttonsOf('colourPicker'),
-    z.array(Point),
+    z.array(pointSchema),
   );
   if (colour) await page.tap(colour);
   await page.step(30);
-  const [shape] = await page.evaluate(buttonsOf('shapePicker'), z.array(Point));
+  const [shape] = await page.evaluate(
+    buttonsOf('shapePicker'),
+    z.array(pointSchema),
+  );
   if (shape) await page.tap(shape);
   await page.step(80);
   return true;
@@ -145,12 +149,12 @@ const CLOSE = 200;
 
 export async function playTufts(
   page: Page,
-  _controls: z.infer<typeof Controls>,
+  _controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const planting = async () => page.evaluate(PLANTING, Planting);
-  const tufts = await page.evaluate(TUFTS, z.array(Point));
+  const planting = async () => page.evaluate(PLANTING, plantingSchema);
+  const tufts = await page.evaluate(TUFTS, z.array(pointSchema));
   expect(tufts.length > 0, 'no tuft a tap reaches bare');
 
   // Every tuft of a meadow not yet full takes a flower, the farthest too.
@@ -189,7 +193,7 @@ export async function playTufts(
 
   const colours = await page.evaluate(
     buttonsOf('colourPicker'),
-    z.array(Point),
+    z.array(pointSchema),
   );
   expect(colours.length === 5, `${String(colours.length)} colours offered`);
   const [blue] = colours;
@@ -202,7 +206,10 @@ export async function playTufts(
   );
   await page.shoot('tuft-2-shapes');
 
-  const shapes = await page.evaluate(buttonsOf('shapePicker'), z.array(Point));
+  const shapes = await page.evaluate(
+    buttonsOf('shapePicker'),
+    z.array(pointSchema),
+  );
   expect(shapes.length === 4, `${String(shapes.length)} shapes offered`);
   const pointed = shapes[2];
   if (pointed) await page.tap(pointed);
@@ -211,7 +218,7 @@ export async function playTufts(
   await page.shoot('tuft-3-planting');
   await page.step(80);
   const grown = await planting();
-  const newest = await page.evaluate(NEWEST, Newest);
+  const newest = await page.evaluate(NEWEST, newestSchema);
   expect(!grown.open, 'a shape left the picker open');
   expect(
     grown.planted === before.planted + 1 &&
@@ -272,7 +279,9 @@ export async function playTufts(
 
   // Turned and walked in, the nearest tuft drawn still opens the picker.
   note(`tufts: ${await walkAndTurn(page)}`);
-  const [walked] = (await page.evaluate(TUFTS, z.array(Point))).toReversed();
+  const [walked] = (
+    await page.evaluate(TUFTS, z.array(pointSchema))
+  ).toReversed();
   if (!walked) {
     expect(false, 'no tuft a tap reaches bare after turning and walking');
     return;

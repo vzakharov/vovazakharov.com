@@ -134,14 +134,16 @@ function poisonChain(root: string, kind: RootKind): string[] | undefined {
   return undefined;
 }
 
-const packageJson = z.object({ scripts: z.record(z.string(), z.string()) });
+const packageJsonSchema = z.object({
+  scripts: z.record(z.string(), z.string()),
+});
 
 /**
  * The entries `package.json` runs under the `react-server` condition, with
  * `scripts/site-task.sh`'s `{site}` read as any app.
  */
 function reactServerEntries(): Set<string> {
-  const { scripts } = packageJson.parse(
+  const { scripts } = packageJsonSchema.parse(
     JSON.parse(readFileSync('package.json', 'utf8')),
   );
   const apps = subdirectories('src');

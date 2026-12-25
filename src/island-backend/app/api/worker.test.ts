@@ -7,7 +7,10 @@ import { z } from 'zod';
 
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
-import { LEASE_STATUS, RESERVED } from '@/island-backend/entities/room';
+import {
+  leaseStatusSchema,
+  reservedSchema,
+} from '@/island-backend/entities/room';
 
 // The Worker runs in Cloudflare's own runtime, under the date and flags it is
 // deployed with, and everything it fetches comes to this process's `fetch`.
@@ -46,7 +49,7 @@ const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 const lease = async (method = 'GET') => {
   const answer = await ask('/lease', method, bearer(vars.LAUNCH_TOKEN));
   assert.equal(answer.status, 200);
-  return LEASE_STATUS.parse(await answer.json());
+  return leaseStatusSchema.parse(await answer.json());
 };
 
 const signal = async (ticket: string, from = origin) =>
@@ -104,7 +107,7 @@ const hibernate = async () =>
 async function flight() {
   await lease('POST');
   const host = await join(`host-${vars.HOST_KEY}`);
-  const { invite } = RESERVED.parse(await host.next());
+  const { invite } = reservedSchema.parse(await host.next());
   const seat = async () => {
     const guest = await join(`guest-${invite}`);
     const { peer } = z.object({ peer: z.uuid() }).parse(await host.next());
@@ -154,7 +157,7 @@ it('arms a lease once, and tells the launcher the invite once the host is in', a
   const again = await ask('/lease', 'POST', bearer(vars.LAUNCH_TOKEN));
   assert.equal(again.status, 409);
   const host = await join(`host-${vars.HOST_KEY}`);
-  const issued = RESERVED.parse(await host.next());
+  const issued = reservedSchema.parse(await host.next());
   assert.deepEqual(await lease(), issued);
   assert.equal(issued.deadline, deadline);
 });
@@ -165,7 +168,7 @@ it('keeps an invite issued ahead of the host for the guests already waiting', as
     ...bearer(vars.HOST_KEY),
     Origin: origin,
   });
-  const issued = RESERVED.parse(await answer.json());
+  const issued = reservedSchema.parse(await answer.json());
   const guest = await join(`guest-${issued.invite}`);
   const { deadline } = issued;
   assert.deepEqual(await guest.next(), {
@@ -208,7 +211,7 @@ for (const [how, code, reason] of [
     assert.deepEqual(await first.next(), goodbye);
     assert.deepEqual(await second.next(), goodbye);
     const back = await join(`host-${vars.HOST_KEY}`);
-    assert.equal(RESERVED.parse(await back.next()).invite, invite);
+    assert.equal(reservedSchema.parse(await back.next()).invite, invite);
   });
 
 it('ends the flight and destroys its own machine, and clears the lease only once Vast lists it no more', async (t) => {

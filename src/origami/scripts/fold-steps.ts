@@ -17,7 +17,7 @@ import {
   PAPER_IDS,
   PAPERS,
   relaxSequence,
-  StepsSchema,
+  stepsSchema,
   type Vec,
   type Vec3,
 } from '@/origami/shared/fold';
@@ -40,7 +40,7 @@ const { values, positionals } = parseArgs({
 const file = z.string().endsWith('.steps.json').parse(positionals[0]);
 const paperId = z.enum(PAPER_IDS).parse(values.paper);
 const views = parseViews(values.views);
-const steps = StepsSchema.parse(JSON.parse(await readFile(file, 'utf8')));
+const steps = stepsSchema.parse(JSON.parse(await readFile(file, 'utf8')));
 
 const name = path.basename(file, '.steps.json');
 const out = path.resolve(REPO_ROOT, 'tmp/origami', name);

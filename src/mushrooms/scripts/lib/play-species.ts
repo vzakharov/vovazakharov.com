@@ -14,7 +14,12 @@ import {
   type Species,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
-import { Box, type Controls, Point, State } from './mushroom-probe-answers.ts';
+import {
+  boxSchema,
+  type controlsSchema,
+  pointSchema,
+  stateSchema,
+} from './mushroom-probe-answers.ts';
 import type { Expect, Page } from './mushroom-probe-drive.ts';
 import { bandGaps } from './play-band.ts';
 import { fliersOn, REST_LOOK } from './play-fliers.ts';
@@ -39,11 +44,11 @@ const PIECES = 5;
 
 export async function playSpecies(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const state = async () => page.evaluate('__probe.state()', State);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
   const sporesGone = async () =>
     timesInTurn(SPORES_GONE, async () => {
       await sleep(TWEEN_STEP_MS);
@@ -57,7 +62,7 @@ export async function playSpecies(
   const close = async (id: string, step: string) => {
     const box = await page.evaluate(
       `__probe.bounds(${JSON.stringify(id)})`,
-      Box,
+      boxSchema,
     );
     const side = Math.min(
       Math.max(LEAST_SIDE, Math.max(box.width, box.height) * (1 + MARGIN * 2)),
@@ -79,7 +84,7 @@ export async function playSpecies(
   const tapMushroom = async (id: string) => {
     const at = await page.evaluate(
       `__probe.mushroom(${JSON.stringify(id)}, true)`,
-      Point.nullable(),
+      pointSchema.nullable(),
     );
     if (at === null) expect(false, `no tap reaches ${id}'s cap`);
     else await page.tap(at);

@@ -1,4 +1,4 @@
-import { element, worldNumber } from '@/island/features/flight';
+import { element, worldNumberSchema } from '@/island/features/flight';
 
 /**
  * The panel that picks a world, telling `choose` which. `showWorld` keeps it on
@@ -22,7 +22,7 @@ export function bindWorlds(
   }
 
   function chooseWorld(raw: string) {
-    const parsed = worldNumber.safeParse(raw.trim().replace(/^#/, ''));
+    const parsed = worldNumberSchema.safeParse(raw.trim().replace(/^#/, ''));
     if (!parsed.success) {
       worldInput.setCustomValidity(
         'Enter 0 or a positive whole number without leading zeros.',

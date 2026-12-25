@@ -32,19 +32,20 @@ import {
 import { z } from 'zod';
 
 import {
-  Item,
+  type Item,
+  itemSchema,
   SPIRALS,
   STICKY_COLORS,
   TEXT_SIZES,
 } from '@/board/entities/item';
 
-const Color = z.enum(STICKY_COLORS);
-const Size = z.enum(TEXT_SIZES);
-const N = z.number();
+const colorSchema = z.enum(STICKY_COLORS);
+const sizeSchema = z.enum(TEXT_SIZES);
+const numberSchema = z.number();
 
 /** What an item's type reads its fields from. */
-const Shape = z.object({
-  box: z.array(z.union([N, z.string()])).optional(),
+const shapeSchema = z.object({
+  box: z.array(z.union([numberSchema, z.string()])).optional(),
   ends: z.array(z.string()).optional(),
   src: z.string().optional(),
   icon: z.string().optional(),
@@ -53,41 +54,53 @@ const Shape = z.object({
   weight: z.number().optional(),
   done: z.literal(true).optional(),
 });
-type Shape = z.infer<typeof Shape>;
+type Shape = z.infer<typeof shapeSchema>;
 
 // The parsed object's keys follow the schema's, and a written item's follow
 // those: so `id`, `type` and `updated` are declared first.
-const FileItem = z
+const fileItemSchema = z
   .object({
     id: z.string(),
     type: z.enum(['sticky', 'zone', 'image', 'text', 'line']),
     updated: z.tuple([z.string(), z.string()]),
   })
-  .extend(Shape.shape)
+  .extend(shapeSchema.shape)
   .extend({
     fresh: z.literal(true).optional(),
     deleted: z.literal(true).optional(),
   });
-type FileItem = z.infer<typeof FileItem>;
+type FileItem = z.infer<typeof fileItemSchema>;
 
-const BoardFile = z.object({
+const boardFileSchema = z.object({
   title: z.string(),
-  items: z.array(FileItem),
+  items: z.array(fileItemSchema),
 });
-const ZoneFile = BoardFile.pick({ items: true });
+const zoneFileSchema = boardFileSchema.pick({ items: true });
 
 /** A board's own file states its title; a zone's file, its items alone. */
 export type FileKind = 'board' | 'zone';
 
 /** Each type's `box`, the numbers and the trailing word read off it in place. */
 const BOX = {
-  sticky: z.tuple([N, N, N, Color]),
-  zone: z.union([z.tuple([N, N, N, N, Color]), z.tuple([N, N, N, N])]),
-  image: z.tuple([N, N, N]),
-  text: z.union([z.tuple([N, N, N, Size]), z.tuple([N, N, Size])]),
+  sticky: z.tuple([numberSchema, numberSchema, numberSchema, colorSchema]),
+  zone: z.union([
+    z.tuple([
+      numberSchema,
+      numberSchema,
+      numberSchema,
+      numberSchema,
+      colorSchema,
+    ]),
+    z.tuple([numberSchema, numberSchema, numberSchema, numberSchema]),
+  ]),
+  image: z.tuple([numberSchema, numberSchema, numberSchema]),
+  text: z.union([
+    z.tuple([numberSchema, numberSchema, numberSchema, sizeSchema]),
+    z.tuple([numberSchema, numberSchema, sizeSchema]),
+  ]),
 } as const;
 
-const ENDS = z.union([
+const endsSchema = z.union([
   z.tuple([z.string(), z.string(), z.literal('dashed')]),
   z.tuple([z.string(), z.string()]),
 ]);
@@ -124,7 +137,7 @@ function fields({
         : { x, y, size: parsed[2], text };
     }
     case 'line': {
-      const [from, to, dashed] = ENDS.parse(ends);
+      const [from, to, dashed] = endsSchema.parse(ends);
       return {
         from,
         to,
@@ -154,7 +167,7 @@ export function decodeItem(file: FileItem): Item {
     fresh,
     deleted,
   } = file;
-  return Item.parse(
+  return itemSchema.parse(
     defined({
       id,
       kind: type,
@@ -213,7 +226,7 @@ function shape(item: Item): Shape {
 /** The item as the file spells it, keys in the file's order and none left undefined. */
 export function encodeItem(item: Item): FileItem {
   const { id, kind, updated, author, fresh, deleted } = item;
-  return FileItem.parse(
+  return fileItemSchema.parse(
     defined({
       id,
       type: kind,
@@ -236,7 +249,7 @@ export function assertUnique(items: readonly Item[]): void {
 
 /** Every item in a board file, checked. */
 export function decodeBoard(text: string, kind: FileKind = 'board'): Item[] {
-  const file = (kind === 'board' ? BoardFile : ZoneFile).parse(
+  const file = (kind === 'board' ? boardFileSchema : zoneFileSchema).parse(
     parseDocument(text).toJS(),
   );
   const items = file.items.map((item) => decodeItem(item));
@@ -246,7 +259,7 @@ export function decodeBoard(text: string, kind: FileKind = 'board'): Item[] {
 
 /** The board's title, from its own file. */
 export const decodeTitle = (text: string): string =>
-  BoardFile.pick({ title: true }).parse(parseDocument(text).toJS()).title;
+  boardFileSchema.pick({ title: true }).parse(parseDocument(text).toJS()).title;
 
 /** Keys whose value is a short tuple, written inline (`[x, y, w, blue]`). */
 const FLOW_KEYS = new Set(['updated', 'box', 'ends']);

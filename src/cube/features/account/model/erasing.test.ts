@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { FORGET_REQUEST } from '@/cube/shared/backend-protocol';
+import { forgetRequestSchema } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 import { room, roomsOf } from '@/cube/shared/keeping/index.test-only';
 
@@ -102,7 +102,7 @@ function services() {
       const request = new Request(input, init);
       if (new URL(request.url).pathname !== '/forget') return behind(request);
       google.changes.push('forget');
-      told.push(FORGET_REQUEST.parse(await request.json()));
+      told.push(forgetRequestSchema.parse(await request.json()));
       forgetting.meanwhile();
       return new Response(null, pick(forgetting, 'status'));
     },

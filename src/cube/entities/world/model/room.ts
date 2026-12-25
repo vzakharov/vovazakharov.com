@@ -39,7 +39,7 @@ export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({
 /** A key naming one room, for sets and maps of rooms. */
 export const roomKey = ({ n, x, y }: Room): string => `${n}/${x}/${y}`;
 
-/** The room `key` names, a `roomKey` or one the wire's `ROOM_KEY` let through. */
+/** The room `key` names, a `roomKey` or one the wire's `roomKeySchema` let through. */
 export function roomAt(key: string): Room {
   const [n, x, y] = key.split('/');
   if (n === undefined || x === undefined || y === undefined)

@@ -5,12 +5,12 @@ import { z } from 'zod';
 import { wrap } from '@/mushrooms/shared/lib/geometry';
 
 import {
-  type Box,
-  Clouds,
-  type Controls,
-  Eye,
-  type Point,
-  SunAt,
+  type boxSchema,
+  cloudsSchema,
+  type controlsSchema,
+  eyeSchema,
+  type pointSchema,
+  sunAtSchema,
 } from './mushroom-probe-answers.ts';
 
 import type { Evaluating } from '@/scene/scripts/lib/cdp';
@@ -83,15 +83,15 @@ export type Page = Evaluating & {
   ) => Promise<Parsed[]>;
   /** The JS time of every frame `step` has drawn, in ms. */
   rendered: readonly number[];
-  tap: (point: z.infer<typeof Point>) => Promise<void>;
+  tap: (point: z.infer<typeof pointSchema>) => Promise<void>;
   /**
    * One finger pressed at `from`, moved to `to` over `frames` frames, one
    * move a frame, and lifted: a pan, or a tap where it moves less than the
    * slop. Every touch carries the frames' clock, as a real finger's does.
    */
   drag: (
-    from: z.infer<typeof Point>,
-    to: z.infer<typeof Point>,
+    from: z.infer<typeof pointSchema>,
+    to: z.infer<typeof pointSchema>,
     frames: number,
   ) => Promise<void>;
   /**
@@ -99,8 +99,8 @@ export type Page = Evaluating & {
    * what the finger moved, move by move, up to its lift.
    */
   dragTraced: <Parsed>(
-    from: z.infer<typeof Point>,
-    to: z.infer<typeof Point>,
+    from: z.infer<typeof pointSchema>,
+    to: z.infer<typeof pointSchema>,
     frames: number,
     expression: string,
     schema: z.ZodType<Parsed>,
@@ -117,7 +117,7 @@ export type Page = Evaluating & {
   /** The screen turned: its width and height swapped. */
   turn: () => Promise<void>;
   /** A frame of the whole screen, or of `clip` alone. */
-  shoot: (step: string, clip?: z.infer<typeof Box>) => Promise<void>;
+  shoot: (step: string, clip?: z.infer<typeof boxSchema>) => Promise<void>;
 };
 
 export type Expect = (holds: boolean, message: string) => void;
@@ -129,7 +129,7 @@ export type Expect = (holds: boolean, message: string) => void;
  * and walked.
  */
 export async function walkAndTurn(page: Page): Promise<string> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   const holdFor = async (key: Arrow, frames: number) => {
     await page.key(key, 'keyDown');
     await page.step(frames);
@@ -155,8 +155,8 @@ export async function press(
 /** A mushroom grown as a child grows one: `+` tapped, then `cap` of the picker, each left to settle. */
 export async function grow(
   page: Page,
-  controls: z.infer<typeof Controls>,
-  cap: z.infer<typeof Point> | undefined,
+  controls: z.infer<typeof controlsSchema>,
+  cap: z.infer<typeof pointSchema> | undefined,
 ): Promise<void> {
   await page.tap(controls.plus);
   await page.step(30);
@@ -191,10 +191,10 @@ export async function backToFront(
 
 /** Where `Page.drag`'s finger stands after each of its `frames` moves from `from` to `to`. */
 export function dragMoves(
-  from: z.infer<typeof Point>,
-  to: z.infer<typeof Point>,
+  from: z.infer<typeof pointSchema>,
+  to: z.infer<typeof pointSchema>,
   frames: number,
-): Array<z.infer<typeof Point>> {
+): Array<z.infer<typeof pointSchema>> {
   return Array.from({ length: frames }, (_, index) => {
     const along = (index + 1) / frames;
     return {
@@ -218,8 +218,8 @@ export async function timedSteps(
 export async function tapCloud(
   page: Page,
   expect: Expect,
-): Promise<z.infer<typeof Point> | undefined> {
-  const cloud = (await page.evaluate('__probe.clouds()', Clouds)).find(
+): Promise<z.infer<typeof pointSchema> | undefined> {
+  const cloud = (await page.evaluate('__probe.clouds()', cloudsSchema)).find(
     (point) => point !== null,
   );
   expect(cloud !== undefined, 'no cloud a tap reaches on the screen');
@@ -231,8 +231,8 @@ export async function tapCloud(
 export async function tapSun(
   page: Page,
   expect: Expect,
-): Promise<z.infer<typeof Point> | undefined> {
-  const sun = await page.evaluate('__probe.sunAt()', SunAt);
+): Promise<z.infer<typeof pointSchema> | undefined> {
+  const sun = await page.evaluate('__probe.sunAt()', sunAtSchema);
   expect(sun !== null, 'no sun on the screen to tap');
   if (!sun) return undefined;
   await page.tap(sun);

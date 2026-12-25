@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
 
-import { FLIGHT_FPS, FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
+import {
+  FLIGHT_FPS,
+  flightHeightSchema,
+} from '@/island/shared/flight-protocol';
 
 import { armed, deploy, fixture, sent } from './launch.fixture.ts';
 import { choose } from './lib/vast.ts';
@@ -187,7 +190,7 @@ it('offers only what the sender can send, before a machine is rented to find out
   const sender = readFileSync(new URL('sender.py', import.meta.url), 'utf8');
   const [, ceilings = ''] = /^CEILINGS = {(.*)}$/m.exec(sender) ?? [];
   const heights = [...ceilings.matchAll(/(\d+):/g)].map(([, height]) => height);
-  assert.deepEqual(heights, FLIGHT_HEIGHT.unwrap().options);
+  assert.deepEqual(heights, flightHeightSchema.unwrap().options);
   assert.match(sender, new RegExp(`^FPS = ${FLIGHT_FPS}$`, 'm'));
 });
 

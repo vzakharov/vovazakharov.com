@@ -20,6 +20,7 @@ export const vovaRules = {
     'vova/no-split-jsx-spreads', // multiple {...{ prop }} spreads on one element belong in one — merged when no attribute between them invokes anything
     'vova/no-uncaused-rethrow', // `throw new X(…)` in a catch block must carry the caught error as `{ cause }` (type-aware: a non-Error cause carries no stack)
     'vova/prefer-shorthand-spread', // enforce {...{ prop }} over prop={prop}
+    'vova/schema-name', // a variable holding a zod schema is camelCase ending in `Schema`, leaving the plain name to its type and UPPER_CASE to constants (type-aware)
     'vova/sub-slice-entry', // what sits outside a sub-slice enters it through its barrels, so its internals stay its own as a slice's do
   ]),
 } satisfies Linter.RulesRecord;

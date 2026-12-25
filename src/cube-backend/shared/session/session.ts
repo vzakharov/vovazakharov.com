@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
   base64url,
   base64urlBytes,
-  BYTES_32,
+  bytes32Schema,
 } from '@/cube/shared/backend-protocol';
 
 import { isKeyed, keyed } from '@/cube-backend/shared/crypto';
@@ -11,16 +11,16 @@ import { isKeyed, keyed } from '@/cube-backend/shared/crypto';
 /** How long a session lasts from the last time its player showed up. */
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
-const BEARER = z.object({
-  publicId: BYTES_32,
+const bearerSchema = z.object({
+  publicId: bytes32Schema,
   /** `markOf` the cube key it was opened with, by which it can be ended. */
-  mark: BYTES_32,
+  mark: bytes32Schema,
 });
 
 /** Whom a session is for. */
-export type Bearer = z.infer<typeof BEARER>;
+export type Bearer = z.infer<typeof bearerSchema>;
 
-const CLAIMS = BEARER.extend({ exp: z.number() });
+const claimsSchema = bearerSchema.extend({ exp: z.number() });
 
 /**
  * What a session carries of the cube key hashing to `hash`. It is made of the
@@ -39,7 +39,7 @@ export async function sealed(
   { publicId, mark }: Bearer,
   now: Date,
 ): Promise<string> {
-  const claims: z.infer<typeof CLAIMS> = {
+  const claims: z.infer<typeof claimsSchema> = {
     publicId,
     mark,
     exp: now.getTime() + SESSION_MS,
@@ -61,7 +61,7 @@ export async function opened(
   if (body === undefined || mac === undefined) return null;
   if (!(await isKeyed(mac, secret, 'session', body))) return null;
   const text = new TextDecoder().decode(base64urlBytes(body));
-  const { data } = CLAIMS.safeParse(JSON.parse(text));
+  const { data } = claimsSchema.safeParse(JSON.parse(text));
   if (data === undefined || data.exp <= now.getTime()) return null;
   const { publicId, mark } = data;
   return { publicId, mark };

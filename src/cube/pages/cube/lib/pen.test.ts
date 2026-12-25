@@ -8,7 +8,7 @@ import {
   type Inked,
   JOTTED_ON,
   MOST_JOTTED,
-  STROKES,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 import {
@@ -118,7 +118,7 @@ describe('a stroke', () => {
 
   it('stays on the sheet, in its whole units', () => {
     const stroke = drawn((at) => ({ x: at * 1.3 - 60, y: 990 + at / 9 }), 700);
-    assert.ok(STROKES.safeParse([{ ...RED, points: stroke }]).success);
+    assert.ok(strokesSchema.safeParse([{ ...RED, points: stroke }]).success);
   });
 });
 
@@ -151,7 +151,7 @@ describe('the room on a sheet', () => {
     assert.deepEqual(full.at(-1), long(3));
     assert.equal(roomLeft(full), 0);
     assert.equal(added(full, DOT), full);
-    assert.ok(STROKES.safeParse(full).success);
+    assert.ok(strokesSchema.safeParse(full).success);
   });
 
   it('ends with the strokes a drawing may have', () => {
@@ -160,6 +160,6 @@ describe('the room on a sheet', () => {
     const full = added(dots, DOT);
     assert.equal(roomLeft(full), 0);
     assert.equal(added(full, DOT), full);
-    assert.ok(STROKES.safeParse(full).success);
+    assert.ok(strokesSchema.safeParse(full).success);
   });
 });

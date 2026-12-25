@@ -97,12 +97,12 @@ export function written(take: Take): string {
   ].join('.');
 }
 
-const NUMBER = z
+const numberSchema = z
   .string()
   .regex(/^[\da-z]{1,10}$/)
   .transform((text) => Number.parseInt(text, 36));
 
-const HOME = z
+const homeSchema = z
   .string()
   .regex(/^\d{1,2}(\/\d{1,20}){2}$/)
   .transform((key) => roomAt(key))
@@ -110,17 +110,17 @@ const HOME = z
     ({ n, x, y }) => n >= PORTALS.first && n <= PORTALS.last && isRoom(n, x, y),
   );
 
-const HEADER = z.tuple([
+const headerSchema = z.tuple([
   z.literal(NAME),
-  HOME,
+  homeSchema,
   z.coerce.number().int().min(1).max(MOST.pack),
   z.coerce.number().int().min(0).max(MOST.matches),
   z.string().regex(/^[01]{3}$/),
-  NUMBER,
-  NUMBER,
-  NUMBER,
-  NUMBER,
-  NUMBER,
+  numberSchema,
+  numberSchema,
+  numberSchema,
+  numberSchema,
+  numberSchema,
   z.string().regex(/^[\w-]*$/),
 ]);
 
@@ -170,7 +170,7 @@ function changesIn(text: string): Change[] | null {
 
 /** The round `text` holds, null where it holds none. A message it was sent in may have broken its lines. */
 export function readTake(text: string): Take | null {
-  const header = HEADER.safeParse(text.replaceAll(/\s/g, '').split('.'));
+  const header = headerSchema.safeParse(text.replaceAll(/\s/g, '').split('.'));
   if (!header.success) return null;
   const [
     ,

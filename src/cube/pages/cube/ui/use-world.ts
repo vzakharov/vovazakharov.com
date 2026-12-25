@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { ENTRIES, overlaid } from '@/cube/shared/backend-protocol';
+import { entriesSchema, overlaid } from '@/cube/shared/backend-protocol';
 import { expire, heldNow, renew, subscribe } from '@/cube/features/account';
 
 import { type Told, toldFrom } from '../lib/told';
@@ -12,7 +12,7 @@ import { openWorld } from './world';
  */
 const BAKED = overlaid(
   new Map(),
-  ENTRIES.parse(JSON.parse(process.env.NEXT_PUBLIC_CUBE_LEDGER ?? '[]')),
+  entriesSchema.parse(JSON.parse(process.env.NEXT_PUBLIC_CUBE_LEDGER ?? '[]')),
 );
 
 /** The page's world, as its account is one: connected while a walk tends it. */

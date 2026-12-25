@@ -12,9 +12,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { logger, rayHeaders, rayOf } from '@/backend/shared/log';
 
-import { ACCOUNT_COMMAND, ANSWER, answered, type AskAccount } from './command';
+import {
+  accountCommandSchema,
+  answered,
+  answerSchema,
+  type AskAccount,
+} from './command';
 import migrations from './migrations/migrations';
-import { EMPTY_RECORD, RECORD } from './record';
+import { EMPTY_RECORD, recordSchema } from './record';
 import { account, ROW_ID } from './table';
 
 /** Every account object's logger, which names no account. */
@@ -39,9 +44,9 @@ export class Account {
 
   async fetch(request: Request): Promise<Response> {
     await this.#migrated;
-    const command = ACCOUNT_COMMAND.parse(await request.json());
+    const command = accountCommandSchema.parse(await request.json());
     const [row] = this.#db.select().from(account).all();
-    const record = row === undefined ? EMPTY_RECORD : RECORD.parse(row);
+    const record = row === undefined ? EMPTY_RECORD : recordSchema.parse(row);
     const after = answered(record, command);
     const changed = after.record !== record;
     if (changed)
@@ -76,5 +81,5 @@ export const durableAccounts =
       });
     if (!response.ok)
       throw new Error(`The account answered ${response.status}`);
-    return ANSWER.parse(await response.json());
+    return answerSchema.parse(await response.json());
   };

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const WHOLE = z.string().regex(/^-?\d+$/u);
+const wholeSchema = z.string().regex(/^-?\d+$/u);
 
 /**
  * What a record of the map is of: a room, the east or south wall of it, that
@@ -18,15 +18,15 @@ const WHATS = [
 ] as const;
 
 /** One thing a player has seen, `world` being the planted seed it was seen under. */
-export const SEEN = z.strictObject({
+export const seenSchema = z.strictObject({
   world: z.string(),
   n: z.number().int(),
-  x: WHOLE,
-  y: WHOLE,
+  x: wholeSchema,
+  y: wholeSchema,
   what: z.enum(WHATS),
 });
 
-export type Seen = z.infer<typeof SEEN>;
+export type Seen = z.infer<typeof seenSchema>;
 
 /** The switches kept: whether the map shows, and whether the body runs with no Shift held. */
 export const SWITCHES = ['map', 'run'] as const;
@@ -34,7 +34,7 @@ export const SWITCHES = ['map', 'run'] as const;
 export type SwitchName = (typeof SWITCHES)[number];
 
 /** A switch, and when it was last set, in milliseconds since the epoch. */
-const SWITCH = z.strictObject({
+const switchSchema = z.strictObject({
   name: z.enum(SWITCHES),
   on: z.boolean(),
   at: z.number(),
@@ -46,12 +46,12 @@ const SWITCH = z.strictObject({
  * fails to read a newer copy rather than writing it back with that part gone;
  * a section an older copy lacks reads as empty.
  */
-export const KEPT_COPY = z.strictObject({
-  seen: z.array(SEEN).default([]),
-  switches: z.array(SWITCH).default([]),
+export const keptCopySchema = z.strictObject({
+  seen: z.array(seenSchema).default([]),
+  switches: z.array(switchSchema).default([]),
 });
 
-export type Kept = z.infer<typeof KEPT_COPY>;
+export type Kept = z.infer<typeof keptCopySchema>;
 
 /** The fields each section's rows are told apart by, whoever they belong to. */
 export const SECTION_KEYS = {

@@ -4,7 +4,7 @@ import {
   CUBE_BACKEND,
   type Drawing,
   drawingPathOf,
-  STROKES,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { type DrawingOf, openDrawings, type WithHung } from '../lib/drawings';
@@ -16,7 +16,7 @@ async function drawnIn(room: string): Promise<Drawing | null> {
     () => null,
   );
   if (answer?.ok !== true) return null;
-  return STROKES.nullable().parse(await answer.json());
+  return strokesSchema.nullable().parse(await answer.json());
 }
 
 /** The drawings on the restrooms' walls as the server has them, but for the player's own of `hung`. */

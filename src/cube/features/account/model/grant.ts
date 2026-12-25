@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 
 import {
-  GOOGLE_GRANT,
   GOOGLE_PATH,
-  type GOOGLE_REQUEST,
+  googleGrantSchema,
+  type googleRequestSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { posted } from './backend';
@@ -36,7 +36,7 @@ export class WithdrawnError extends Error {
 
 /** What Google gives, through the Worker, for `asked`. */
 export async function grantFor(
-  asked: z.infer<typeof GOOGLE_REQUEST>,
+  asked: z.infer<typeof googleRequestSchema>,
 ): Promise<Grant> {
   const response = await posted(GOOGLE_PATH, asked, [401]);
   if (response.status === 401) throw new WithdrawnError();
@@ -45,7 +45,7 @@ export async function grantFor(
     expires_in: seconds,
     refresh_token: refresh = null,
     scope,
-  } = GOOGLE_GRANT.parse(await response.json());
+  } = googleGrantSchema.parse(await response.json());
   if (!scope.split(' ').includes(DRIVE_SCOPE))
     throw new Error('The cube needs its folder in your Google Drive');
   return {

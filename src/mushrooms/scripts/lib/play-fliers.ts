@@ -11,10 +11,10 @@ import {
 } from '@/mushrooms/entities/insect/index.node-safe';
 
 import {
-  Insects,
-  type Point,
-  ShownInsect,
-  State,
+  insectsSchema,
+  type pointSchema,
+  shownInsectSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import type { Expect, Page } from './mushroom-probe-drive.ts';
 
@@ -39,7 +39,7 @@ export const REST_LOOK = Math.floor(
  */
 const CAP_LOOK = LOOK * 3;
 
-export type Insect = z.infer<typeof Insects>[number];
+export type Insect = z.infer<typeof insectsSchema>[number];
 
 /** Whether `insect` has come down on a perch, its landing done, by `at` ms. */
 export function landed(insect: Insect, at: number): boolean {
@@ -51,10 +51,10 @@ export function landed(insect: Insect, at: number): boolean {
 
 /** The insects as the page shows them, and the looks and waits every insect step takes. */
 export function fliersOn(page: Page, expect: Expect) {
-  const state = async () => page.evaluate('__probe.state()', State);
-  const insects = async () => page.evaluate('__probe.insects()', Insects);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
+  const insects = async () => page.evaluate('__probe.insects()', insectsSchema);
   const shown = async (id: string) =>
-    page.evaluate(`__probe.insect(${JSON.stringify(id)})`, ShownInsect);
+    page.evaluate(`__probe.insect(${JSON.stringify(id)})`, shownInsectSchema);
   const byId = async (id: string) =>
     (await insects()).find((insect) => insect.id === id);
   const now = async () => (await state()).clock * 1000;
@@ -84,7 +84,7 @@ export function fliersOn(page: Page, expect: Expect) {
    * and off every control, which stands over the meadow and takes a tap
    * within its reach first, as a child's finger on a button means the button.
    */
-  const tappable = async (point: z.infer<typeof Point>) =>
+  const tappable = async (point: z.infer<typeof pointSchema>) =>
     page.evaluate(
       `(() => {
         const { map, plus, minus, house, releases } = __probe.scene.layout;
@@ -106,7 +106,7 @@ export function fliersOn(page: Page, expect: Expect) {
     found: (all: Insect[], at: number) => Insect | undefined,
     looks = MOST_LOOKS,
   ): Promise<
-    | { insect: Insect; point: NonNullable<z.infer<typeof ShownInsect>> }
+    | { insect: Insect; point: NonNullable<z.infer<typeof shownInsectSchema>> }
     | undefined
   > => {
     const insect = await waitFor(
@@ -126,7 +126,7 @@ export function fliersOn(page: Page, expect: Expect) {
   };
 
   /** What a tap at each of `points` reaches first (`__probe.topAt`). */
-  const topsAt = async (points: ReadonlyArray<z.infer<typeof Point>>) =>
+  const topsAt = async (points: ReadonlyArray<z.infer<typeof pointSchema>>) =>
     Promise.all(
       points.map(async (point) =>
         page.evaluate(

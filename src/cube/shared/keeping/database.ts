@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { isEmpty, type Kept, KEPT_COPY, newTo, SECTION_KEYS } from './sections';
+import {
+  isEmpty,
+  type Kept,
+  keptCopySchema,
+  newTo,
+  SECTION_KEYS,
+} from './sections';
 
 const DATABASE = 'cube-kept';
 
@@ -62,7 +68,7 @@ async function heldOf(
       await rowsIn(transaction.objectStore(name), range),
     ]),
   );
-  return KEPT_COPY.parse(Object.fromEntries(sections));
+  return keptCopySchema.parse(Object.fromEntries(sections));
 }
 
 /** Everything `database` keeps of `owner`. */
@@ -79,7 +85,7 @@ export async function readFloor(
   n: number,
 ): Promise<Kept['seen']> {
   const store = database.transaction('seen', 'readonly').objectStore('seen');
-  return KEPT_COPY.parse({
+  return keptCopySchema.parse({
     seen: await rowsIn(store, keysUnder([owner, world, n])),
   }).seen;
 }

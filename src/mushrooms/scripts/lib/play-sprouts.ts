@@ -17,11 +17,11 @@ import {
 } from '@/mushrooms/features/grow-mushroom/index.node-safe';
 
 import {
-  type Controls,
-  Point,
-  Shower,
-  Sprouts,
-  State,
+  type controlsSchema,
+  pointSchema,
+  showerSchema,
+  sproutsSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import {
   type Expect,
@@ -52,11 +52,11 @@ const SLACK = 1.5;
 
 export async function playSprouts(
   page: Page,
-  _controls: z.infer<typeof Controls>,
+  _controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const read = async () => page.evaluate('__probe.sprouts()', Sprouts);
+  const read = async () => page.evaluate('__probe.sprouts()', sproutsSchema);
   const front = await page.evaluate(
     `__probe.state().mushrooms.reduce((front, id) => (__probe.depth(id) > __probe.depth(front) ? id : front))`,
     z.string().optional(),
@@ -66,7 +66,7 @@ export async function playSprouts(
       ? null
       : await page.evaluate(
           `__probe.mushroom(${JSON.stringify(front)})`,
-          Point.nullable(),
+          pointSchema.nullable(),
         );
   if (front === undefined || cap === null) {
     expect(false, 'no tap reaches the front cap');
@@ -112,13 +112,13 @@ export async function playSprouts(
   await page.shoot('sprouts-2-picked');
 
   if ((await tapCloud(page, expect)) === undefined) return;
-  const { span } = await page.evaluate('__probe.rain()', Shower);
+  const { span } = await page.evaluate('__probe.rain()', showerSchema);
   if (span === null) {
     expect(false, 'a tap on a cloud started no shower');
     return;
   }
   const framesTo = async (moment: number) => {
-    const { clock } = await page.evaluate('__probe.state()', State);
+    const { clock } = await page.evaluate('__probe.state()', stateSchema);
     return Math.max(0, Math.floor((moment - clock * 1000) / FRAME_MS));
   };
   await page.step((await framesTo(darkAt(span))) - 1);

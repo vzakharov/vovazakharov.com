@@ -97,7 +97,7 @@ export const middlePixel = (png: string): string => `(async () => {
   return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
 })()`;
 
-export const RGB = z.tuple([z.number(), z.number(), z.number()]);
+export const rgbSchema = z.tuple([z.number(), z.number(), z.number()]);
 
 /** What is wrong with a screenshot of the probe whose pixel is `seen`, if anything. */
 export function misshown(seen: Rgb): string | undefined {
@@ -118,10 +118,10 @@ export function misshown(seen: Rgb): string | undefined {
 const ANGLES = ['--use-angle=vulkan', '--use-angle=swiftshader'] as const;
 
 /** One browser on one ANGLE backend. */
-const Attempt = z
+const attemptSchema = z
   .object({ binary: z.string(), angle: z.enum(ANGLES) })
   .readonly();
-export type Attempt = z.infer<typeof Attempt>;
+export type Attempt = z.infer<typeof attemptSchema>;
 
 /** Every backend of a browser before the next browser. */
 export function attemptsOf(binaries: readonly string[]): Attempt[] {
@@ -190,19 +190,19 @@ export function verdictKey(
 }
 
 const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-shown.json');
-const Verdict = z.object({
-  winner: Attempt,
+const verdictSchema = z.object({
+  winner: attemptSchema,
   /** The winner's, at which alone the verdict holds. */
   version: z.string(),
   /** `passedOver`'s line, repeated on every launch the verdict serves. */
   notice: z.string().optional(),
 });
-type Verdict = z.infer<typeof Verdict>;
-const Verdicts = z.record(z.string(), Verdict);
+type Verdict = z.infer<typeof verdictSchema>;
+const verdictsSchema = z.record(z.string(), verdictSchema);
 
 function readVerdicts(): Record<string, Verdict> {
   if (!fs.existsSync(VERDICTS)) return {};
-  return Verdicts.parse(JSON.parse(fs.readFileSync(VERDICTS, 'utf8')));
+  return verdictsSchema.parse(JSON.parse(fs.readFileSync(VERDICTS, 'utf8')));
 }
 
 /** The verdict remembered for `key`, while its winner is still on disk. */

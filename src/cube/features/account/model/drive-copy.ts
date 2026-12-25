@@ -7,7 +7,7 @@ import {
   isEmpty,
   type Keeping,
   type Kept,
-  KEPT_COPY,
+  keptCopySchema,
   newTo,
 } from '@/cube/shared/keeping';
 
@@ -19,7 +19,7 @@ import type { Opener } from './identity';
 const FILE = 'kept.json';
 
 /** What `kept.json` holds: everything kept, as `pack` packs it. */
-const HELD = z.object({ kept: z.string() }).nullable();
+const heldSchema = z.object({ kept: z.string() }).nullable();
 
 /** How long after a change the Drive copy is brought up to it, in milliseconds. */
 const WRITES_AFTER_MS = 30_000;
@@ -88,8 +88,8 @@ export function driveCopy(
     const key = await keptKey(token);
     if (key === null || (await markOf(key)) !== to.mark)
       throw new WithdrawnError();
-    const packed = HELD.parse(await folder.read(token, FILE));
-    const theirs = KEPT_COPY.parse(
+    const packed = heldSchema.parse(await folder.read(token, FILE));
+    const theirs = keptCopySchema.parse(
       packed === null ? {} : await unpack(packed.kept),
     );
     await keeping.merge(to.player, theirs);

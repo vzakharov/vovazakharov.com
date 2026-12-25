@@ -5,7 +5,7 @@ import { asError } from '@/kernel/shared/lib/error-class';
 import {
   digest,
   GOOGLE_CLIENT_ID,
-  type GOOGLE_REQUEST,
+  type googleRequestSchema,
   random32,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -26,9 +26,9 @@ const CHANNEL = 'cube-google';
 /** Where a page waiting for Google's window says so, a key for each `state` it waits for. */
 const WAITING_KEYS = 'cube.waiting.';
 
-const ALLOWED = z.object({ state: z.string(), code: z.string().min(1) });
+const allowedSchema = z.object({ state: z.string(), code: z.string().min(1) });
 
-const DENIED = z.object({ state: z.string(), error: z.string() });
+const deniedSchema = z.object({ state: z.string(), error: z.string() });
 
 /**
  * The code Google's answer carries, read off the query of the address the
@@ -38,14 +38,14 @@ const DENIED = z.object({ state: z.string(), error: z.string() });
 export function codeOf(answer: string, state: string): string | null {
   const fields = Object.fromEntries(new URLSearchParams(answer));
   if (fields['state'] !== state) return null;
-  const denied = DENIED.safeParse(fields);
+  const denied = deniedSchema.safeParse(fields);
   if (denied.success)
     throw new Error(
       denied.data.error === 'access_denied'
         ? 'Google sign-in was cancelled'
         : `Google answered ${denied.data.error}`,
     );
-  return ALLOWED.parse(fields).code;
+  return allowedSchema.parse(fields).code;
 }
 
 /**
@@ -73,7 +73,7 @@ export async function googleUrl(
 }
 
 /** What a sign-in brings back: Google's code, and what proves it was asked for here. */
-type Proof = Extract<z.infer<typeof GOOGLE_REQUEST>, { code: string }>;
+type Proof = Extract<z.infer<typeof googleRequestSchema>, { code: string }>;
 
 /** A sign-in under way: Google's answer, and the way to stop waiting for it, its window closed. */
 export type Asking = { answered: Promise<Proof>; abandon: () => void };

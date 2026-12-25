@@ -13,7 +13,11 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 import { NIGHT_GAP } from '@/mushrooms/features/mice-run/index.node-safe';
 
-import { type Controls, Runs, State } from './mushroom-probe-answers.ts';
+import {
+  type controlsSchema,
+  runsSchema,
+  stateSchema,
+} from './mushroom-probe-answers.ts';
 import {
   deselect,
   type Expect,
@@ -43,12 +47,12 @@ const SETTLE = 45;
 /** Frames from the sun's tap to full dusk, and the harness clock's slack. */
 const TO_DUSK = Math.round(DUSK_MS / FRAME_MS) + 20;
 
-const Outing = z.object({
+const outingSchema = z.object({
   from: z.string().nullable(),
   to: z.string().nullable(),
   made: z.number(),
 });
-type Outing = z.infer<typeof Outing>;
+type Outing = z.infer<typeof outingSchema>;
 
 /** The dusk's first outing after `made` that `wanted` takes, within `frames`; `undefined` where none comes. */
 async function outingAfter(
@@ -60,7 +64,7 @@ async function outingAfter(
   const read = async () =>
     page.evaluate(
       `(({ made, last }) => ({ made, from: last?.from ?? null, to: last?.to ?? null }))(__probe.scene.meadow.nightRuns)`,
-      Outing,
+      outingSchema,
     );
   const look = async (
     looked: number,
@@ -86,7 +90,7 @@ async function shootRunner(
   note: (line: string) => void,
 ): Promise<void> {
   const running = async (looked: number) => {
-    const runs = await page.evaluate('__probe.runs()', Runs);
+    const runs = await page.evaluate('__probe.runs()', runsSchema);
     const run = runs.find(({ shown, elapsed }) => shown && elapsed >= MID_RUN);
     if (run || looked >= TO_GROUND) return run;
     await page.step(LOOK_EVERY);
@@ -129,7 +133,7 @@ export async function shootNightRun(
 /** `GROWN` mushrooms grown with `+`, each given a door while it is the one selected, then let go; returns their ids. */
 async function growDoored(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
 ): Promise<string[]> {
   const door = controls.housePicker.at(-1);
   const grown: string[] = [];
@@ -141,7 +145,7 @@ async function growDoored(
     await page.step(6);
     await page.tap(controls.house);
     await page.step(SETTLE);
-    const { mushrooms } = await page.evaluate('__probe.state()', State);
+    const { mushrooms } = await page.evaluate('__probe.state()', stateSchema);
     const newest = mushrooms.at(-1);
     if (newest !== undefined) grown.push(newest);
   });
@@ -156,12 +160,15 @@ async function growDoored(
  */
 export async function playGrownRuns(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: z.infer<typeof controlsSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
   const grown = await growDoored(page, controls);
-  const { houses, mushrooms } = await page.evaluate('__probe.state()', State);
+  const { houses, mushrooms } = await page.evaluate(
+    '__probe.state()',
+    stateSchema,
+  );
   const doored = grown.filter(
     (id) => houses[mushrooms.indexOf(id)]?.door === true,
   );

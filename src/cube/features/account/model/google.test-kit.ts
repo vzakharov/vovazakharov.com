@@ -10,7 +10,7 @@ export const TOKEN = 'drive-token';
 /** The refresh token the fake Google honours, until it is told to withdraw it. */
 export const REFRESH = 'refresh-token';
 
-const ASKED = z.object({
+const askedSchema = z.object({
   refresh: z.string().optional(),
   code: z.string().optional(),
 });
@@ -38,7 +38,7 @@ export function fakeGoogle(): FakeGoogle {
   const { folder, changes } = google;
 
   const granted = async (request: Request): Promise<Response> => {
-    const { code } = ASKED.parse(await request.json());
+    const { code } = askedSchema.parse(await request.json());
     const { isHonoured } = google;
     return isHonoured
       ? Response.json({

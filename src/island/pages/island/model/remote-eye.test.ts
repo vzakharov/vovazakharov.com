@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { SCRUBS } from '@/island/features/clock/index.test-only';
 import { STILL } from '@/island/features/eye';
-import { worldNumber } from '@/island/features/flight';
+import { worldNumberSchema } from '@/island/features/flight';
 
 import { advance, OPENING_CLOCK } from '../lib/day';
 import { remoteEye } from './remote-eye';
@@ -114,7 +114,7 @@ describe('streamed flight', () => {
       eye.receive({ ...STILL, world });
     }
     assert.deepEqual(seen, ['0']);
-    assert.equal(worldNumber.parse('42'), '42');
+    assert.equal(worldNumberSchema.parse('42'), '42');
     assert.deepEqual(eye.read(), STILL);
   });
   it('scrubs time with both brackets, Shift and the held-state timeout', () => {

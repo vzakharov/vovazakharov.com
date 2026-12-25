@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 
-import { ENTRY, type Entry, thingOf } from '@/cube/shared/backend-protocol';
+import {
+  type Entry,
+  entrySchema,
+  thingOf,
+} from '@/cube/shared/backend-protocol';
 
 import { migrated } from '@/cube-backend/shared/sql/index.test-only';
 
-const ROW = z.object({ thing: z.string(), seq: z.number(), entry: z.string() });
+const rowSchema = z.object({
+  thing: z.string(),
+  seq: z.number(),
+  entry: z.string(),
+});
 
 /** `entries`, as the ledger held them when `before` was the next of its migrations to run, once that and all after it have. */
 export function migratedOver(
@@ -31,8 +39,8 @@ export function migratedOver(
     .prepare('SELECT * FROM entry ORDER BY seq')
     .all()
     .map((raw) => {
-      const { thing, seq, entry } = ROW.parse(raw);
-      const parsed = ENTRY.parse(JSON.parse(entry));
+      const { thing, seq, entry } = rowSchema.parse(raw);
+      const parsed = entrySchema.parse(JSON.parse(entry));
       assert.equal(thing, thingOf(parsed));
       assert.equal(seq, parsed.seq);
       return parsed;

@@ -18,7 +18,7 @@ import {
   PROBE_TIMEOUT_MS,
   rememberedVerdict,
   rememberVerdict,
-  RGB,
+  rgbSchema,
   serveBlank,
   SURVIVED,
   type Tried,
@@ -31,13 +31,13 @@ import {
   findChromium,
 } from '@/kernel/scripts/lib/chromium';
 
-const Thrown = z.object({
+const thrownSchema = z.object({
   exceptionDetails: z.object({
     text: z.string(),
     exception: z.object({ description: z.string() }).optional(),
   }),
 });
-const Evaluated = z.object({
+const evaluatedSchema = z.object({
   result: z.object({ value: z.unknown().optional() }),
   exceptionDetails: z
     .object({ exception: z.object({ description: z.string() }).optional() })
@@ -106,7 +106,7 @@ export async function openTab(
     });
   };
   on('Runtime.exceptionThrown', (params) => {
-    const { exceptionDetails } = Thrown.parse(params);
+    const { exceptionDetails } = thrownSchema.parse(params);
     const said =
       exceptionDetails.exception?.description ?? exceptionDetails.text;
     onError(said.split('\n')[0] ?? said);
@@ -130,7 +130,7 @@ export async function openTab(
       schema,
       { awaitPromise = false, userGesture = false } = {},
     ) => {
-      const reply = Evaluated.parse(
+      const reply = evaluatedSchema.parse(
         await send('Runtime.evaluate', {
           expression,
           returnByValue: true,
@@ -148,12 +148,12 @@ export async function openTab(
   };
 }
 
-const Captured = z.object({ data: z.string() });
+const capturedSchema = z.object({ data: z.string() });
 
 /** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
 export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
   Buffer.from(
-    Captured.parse(await send('Page.captureScreenshot', how)).data,
+    capturedSchema.parse(await send('Page.captureScreenshot', how)).data,
     'base64',
   );
 
@@ -294,7 +294,7 @@ async function probe(
 async function shownWrong(tab: Tab): Promise<string | undefined> {
   const shot = await shotOf(tab, { format: 'png' });
   return misshown(
-    await tab.evaluate(middlePixel(shot.toString('base64')), RGB, {
+    await tab.evaluate(middlePixel(shot.toString('base64')), rgbSchema, {
       awaitPromise: true,
     }),
   );

@@ -9,7 +9,7 @@ export function base64url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
-/** 32 random bytes in base64url, as `BYTES_32` reads them. */
+/** 32 random bytes in base64url, as `bytes32Schema` reads them. */
 export const random32 = (): string =>
   base64url(crypto.getRandomValues(new Uint8Array(32)));
 

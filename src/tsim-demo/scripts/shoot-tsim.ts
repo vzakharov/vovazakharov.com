@@ -30,7 +30,7 @@ const FACES = [
   { file: 'lmroman10-italic.otf', weight: '500', style: 'italic' },
 ];
 
-const Stills: z.ZodType<Still[]> = z.array(
+const stillsSchema: z.ZodType<Still[]> = z.array(
   z.object({ name: z.string(), light: z.string(), dark: z.string() }),
 );
 
@@ -48,7 +48,7 @@ for (const { file } of FACES) {
   const found = execFileSync('kpsewhich', [file], { encoding: 'utf8' }).trim();
   fs.copyFileSync(found, path.join(PAGE_DIR, file));
 }
-const stills = await drawInPage(ENTRY, PAGE_DIR, Stills);
+const stills = await drawInPage(ENTRY, PAGE_DIR, stillsSchema);
 fs.mkdirSync(SHOTS_DIR, { recursive: true });
 for (const { name, light, dark } of stills) {
   for (const [scheme, png] of Object.entries({ light, dark })) {

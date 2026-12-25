@@ -12,9 +12,9 @@ import { LiveCube as Live } from '@/cube-backend/app/live';
 
 import {
   readAt,
-  REHEARSAL_CLOCK,
   REHEARSAL_PATH,
   type RehearsalClock,
+  rehearsalClockSchema,
 } from './rehearsal-clock';
 
 const realNow = Date.now.bind(Date);
@@ -90,7 +90,7 @@ function onClock(state: DurableObjectState): DurableObjectState {
 }
 
 /** The beings' rows, each one's life the JSON it is kept as. */
-const ROWS = z.array(z.object({ life: z.string() }));
+const rowsSchema = z.array(z.object({ life: z.string() }));
 
 export class LiveCube extends Live {
   readonly #sql: DurableObjectState['storage']['sql'];
@@ -104,10 +104,10 @@ export class LiveCube extends Live {
     if (new URL(request.url).pathname !== REHEARSAL_PATH) {
       return super.fetch(request);
     }
-    reset(REHEARSAL_CLOCK.parse(await request.json()));
+    reset(rehearsalClockSchema.parse(await request.json()));
     await this.alarm();
     const rows = this.#sql.exec('SELECT life FROM being').toArray();
-    const lives = ROWS.parse(rows).map(({ life }) => life);
+    const lives = rowsSchema.parse(rows).map(({ life }) => life);
     return new Response(`[${lives.join(',')}]`);
   }
 }

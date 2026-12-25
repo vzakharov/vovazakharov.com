@@ -4,7 +4,7 @@ import nodePath from 'node:path';
 import { z } from 'zod';
 
 import { FlightError, type Runtime } from './runtime.ts';
-import { type Host, hourly, type Vast } from './vast.ts';
+import { type Host, hourlySchema, type Vast } from './vast.ts';
 
 /** What `desktop.sh` was doing when it failed, by the status it exits with. */
 const stages = new Map([
@@ -45,7 +45,7 @@ for (const [network, bits] of [
   notPublic.addSubnet(network, bits);
 
 /** How Vast says to reach a rental. A container may be running before it has a port. */
-const address = z.object({
+const addressSchema = z.object({
   public_ipaddr: z.ipv4().refine((ip) => !notPublic.check(ip)),
   ports: z
     .object({
@@ -54,8 +54,8 @@ const address = z.object({
     .nullish(),
   machine_dir_ssh_port: z.unknown().optional(),
 });
-const portNumber = z.coerce.number().int().min(1).max(65_535);
-const sshPort = (at: z.infer<typeof address>) =>
+const portNumberSchema = z.coerce.number().int().min(1).max(65_535);
+const sshPort = (at: z.infer<typeof addressSchema>) =>
   at.ports?.['22/tcp']?.[0]?.HostPort ?? at.machine_dir_ssh_port;
 
 /**
@@ -64,8 +64,8 @@ const sshPort = (at: z.infer<typeof address>) =>
  * Throws where Vast gave no port, or an address that is not public.
  */
 export function sshTarget(item: unknown, directory: string) {
-  const at = address.parse(item);
-  const port = portNumber.parse(sshPort(at));
+  const at = addressSchema.parse(item);
+  const port = portNumberSchema.parse(sshPort(at));
   return [
     '-F',
     '/dev/null',
@@ -115,12 +115,15 @@ export function desktop(
     const items = await provider.instances().catch(() => []);
     const vm = items.find((item) => item.id === instance);
     if (vm?.['actual_status'] === 'running') {
-      if (vm.label !== label || !hourly.safeParse(vm['dph_total']).success)
+      if (
+        vm.label !== label ||
+        !hourlySchema.safeParse(vm['dph_total']).success
+      )
         throw new FlightError('Rental identity or rate changed');
-      const at = address.safeParse(vm);
+      const at = addressSchema.safeParse(vm);
       if (at.success) {
         // A container can be running before the SSH port mapping is assigned.
-        if (!portNumber.safeParse(sshPort(at.data)).success)
+        if (!portNumberSchema.safeParse(sshPort(at.data)).success)
           return connect(instance, until, host, attached);
         const ssh = sshTarget(vm, directory);
         try {

@@ -19,7 +19,7 @@ import {
 } from '@/mushrooms/entities/insect/index.node-safe';
 import { MUSHROOM_SPECIES } from '@/mushrooms/entities/mushroom/index.node-safe';
 
-export const State = z.object({
+export const stateSchema = z.object({
   picking: z.boolean(),
   furnishing: z.boolean(),
   /** One per mushroom, in the meadow's order. */
@@ -33,26 +33,26 @@ export const State = z.object({
   mapOpen: z.boolean(),
   clock: z.number(),
 });
-export const Point = z.object({ x: z.number(), y: z.number() });
+export const pointSchema = z.object({ x: z.number(), y: z.number() });
 /** A flower by its id, at a point. */
-export const FlowerAt = Point.extend({ id: z.string() });
+export const flowerAtSchema = pointSchema.extend({ id: z.string() });
 /** `__probe.map()`: as last drawn, the map's centre (plane, clump sizes), middle and scale (CSS px, a clump size), and where its flowers, the child and his heading show (CSS px). */
-export const MapShown = z.object({
+export const mapShownSchema = z.object({
   open: z.boolean(),
   drawn: z
     .object({
-      centre: Point,
-      middle: Point,
+      centre: pointSchema,
+      middle: pointSchema,
       scale: z.number(),
       things: z.number(),
-      flowers: z.array(FlowerAt),
-      child: Point,
-      ahead: Point,
+      flowers: z.array(flowerAtSchema),
+      child: pointSchema,
+      ahead: pointSchema,
     })
     .nullable(),
 });
 /** `__probe.scene.layout.camera`, parsing to the model's camera. */
-export const Camera = z.object({
+export const cameraSchema = z.object({
   width: z.number(),
   height: z.number(),
   groundTop: z.number(),
@@ -62,7 +62,10 @@ export const Camera = z.object({
   unit: z.number(),
 }) satisfies z.ZodType<ModelCamera>;
 /** A box on screen, in CSS px. */
-export const Box = Point.extend({ width: z.number(), height: z.number() });
+export const boxSchema = pointSchema.extend({
+  width: z.number(),
+  height: z.number(),
+});
 /** One schema per kind of perch, each parsing to the model's perch of that kind. */
 const PERCHES = {
   flower: z.object({ kind: z.literal('flower'), id: z.string() }),
@@ -77,20 +80,20 @@ const PERCHES = {
 } satisfies {
   [Kind in PerchKind]: z.ZodType<Extract<ModelPerch, { kind: Kind }>>;
 };
-const Perch = z.discriminatedUnion('kind', [
+const perchSchema = z.discriminatedUnion('kind', [
   PERCHES.flower,
   PERCHES.cap,
   PERCHES.air,
   PERCHES.shelter,
   PERCHES.away,
 ]);
-export const Insects = z.array(
+export const insectsSchema = z.array(
   z.object({
     id: z.string(),
     kind: z.enum(INSECT_KINDS),
     legs: z.number(),
-    from: Perch,
-    to: Perch,
+    from: perchSchema,
+    to: perchSchema,
     departs: z.number(),
     arrives: z.number(),
     leaves: z.number(),
@@ -98,27 +101,29 @@ export const Insects = z.array(
     inSight: z.boolean(),
   }),
 );
-export const ShownInsect = Point.extend({
-  at: Point,
-  end: Point.nullable(),
-  /** How far its open wings span as drawn this frame, in CSS px. */
-  span: z.number(),
-  tappedAt: z.number().nullable(),
-}).nullable();
+export const shownInsectSchema = pointSchema
+  .extend({
+    at: pointSchema,
+    end: pointSchema.nullable(),
+    /** How far its open wings span as drawn this frame, in CSS px. */
+    span: z.number(),
+    tappedAt: z.number().nullable(),
+  })
+  .nullable();
 /** `__probe.drawnAt()` and `__probe.boundAt()`: a plane point per insect, in the clump's size, by id. */
-export const InsectPoints = z.record(z.string(), Point);
-export const Controls = z.object({
-  plus: Point,
-  minus: Point,
-  map: Point,
-  gait: Point,
-  picker: z.array(Point),
-  house: Point,
-  housePicker: z.array(Point),
-  releases: z.record(z.enum(INSECT_KINDS), Point),
+export const insectPointsSchema = z.record(z.string(), pointSchema);
+export const controlsSchema = z.object({
+  plus: pointSchema,
+  minus: pointSchema,
+  map: pointSchema,
+  gait: pointSchema,
+  picker: z.array(pointSchema),
+  house: pointSchema,
+  housePicker: z.array(pointSchema),
+  releases: z.record(z.enum(INSECT_KINDS), pointSchema),
 });
 /** `__probe.eye()`: the eye on the plane, in the clump's size, its heading in radians, and the screen in CSS px. */
-export const Eye = z.object({
+export const eyeSchema = z.object({
   x: z.number(),
   y: z.number(),
   heading: z.number(),
@@ -134,51 +139,53 @@ export const Eye = z.object({
   unit: z.number(),
 });
 /** `__probe.sun()`: the sun's middle across the screen, `null` while the view leaves it out. */
-export const Sun = z.number().nullable();
+export const sunSchema = z.number().nullable();
 /** `__probe.dusk()`: how far toward dusk the meadow shows, 0 to 1, and which way the light is turning. */
-export const DuskShown = z.object({
+export const duskShownSchema = z.object({
   level: z.number(),
   toward: z.enum(TOWARDS),
 });
 /** `__probe.sunAt()`: the sun's, or the moon's, screen point, `null` while it stands off the screen. */
-export const SunAt = z.object({ x: z.number(), y: z.number() }).nullable();
+export const sunAtSchema = z
+  .object({ x: z.number(), y: z.number() })
+  .nullable();
 /** `__probe.fireflies()`: each lit firefly by its place in the dozen, on the screen in CSS px, its host and its flare, 0 to 1. */
-export const Fireflies = z.array(
-  Point.extend({
+export const firefliesSchema = z.array(
+  pointSchema.extend({
     index: z.number(),
     host: z.string().nullable(),
     flare: z.number(),
   }),
 );
 /** `__probe.hitches()`: how long each lawn-tending call and each perch re-sight since the last call took, in ms. */
-export const Hitches = z.object({
+export const hitchesSchema = z.object({
   tend: z.array(z.number()),
   see: z.array(z.number()),
 });
 /** `__probe.tendFrames()`: each frame since the last call whose update ran a lawn-tending call, its update ms and the tending calls' share. */
-export const TendFrames = z.array(
+export const tendFramesSchema = z.array(
   z.object({ ms: z.number(), tend: z.number() }),
 );
 /** `__probe.windows(id)`, its reaches in CSS px. */
-export const Windows = z.object({
-  reaches: z.array(Point.extend({ r: z.number() })),
+export const windowsSchema = z.object({
+  reaches: z.array(pointSchema.extend({ r: z.number() })),
   capLeft: z.number(),
 });
-const Maybe = z.number().nullable();
+const maybeSchema = z.number().nullable();
 /** `__probe.worm(id)`, its girth in CSS px as painted at the last frame. */
-export const Worm = z.object({
-  tappedAt: Maybe,
-  from: Maybe,
-  to: Maybe,
+export const wormSchema = z.object({
+  tappedAt: maybeSchema,
+  from: maybeSchema,
+  to: maybeSchema,
   trips: z.number(),
   phase: z.enum(['out', 'crawl', 'in', 'peek']).nullable(),
-  head: Point.nullable(),
-  girth: Maybe,
+  head: pointSchema.nullable(),
+  girth: maybeSchema,
   /** How open the tapped window and the one it crawls to are, 0 shut to 1. */
   fromOpen: z.number(),
   toOpen: z.number(),
 });
-export const Mouse = z.object({
+export const mouseSchema = z.object({
   tappedAt: z.number().nullable(),
   out: z.number(),
   /** In CSS px, as painted at the last frame: 0 with no door. */
@@ -186,22 +193,22 @@ export const Mouse = z.object({
   door: z.number(),
 });
 /** Which mushroom's door a run left, and which one's it is bound for. */
-export const RunEnds = z.object({ from: z.string(), to: z.string() });
-export const Runs = z.array(
-  Point.extend(RunEnds.shape).extend({
+export const runEndsSchema = z.object({ from: z.string(), to: z.string() });
+export const runsSchema = z.array(
+  pointSchema.extend(runEndsSchema.shape).extend({
     elapsed: z.number(),
     shown: z.boolean(),
     depth: z.number(),
     width: z.number().nullable(),
   }),
 );
-export const Mice = z.record(z.string(), z.number());
-export const Top = z.string().nullable();
-export const Pose = z
+export const miceSchema = z.record(z.string(), z.number());
+export const topSchema = z.string().nullable();
+export const poseSchema = z
   .object({ mushroom: z.number(), house: z.number(), shown: z.boolean() })
   .nullable();
-export const Flower = FlowerAt.nullable();
-export const Shower = z.object({
+export const flowerSchema = flowerAtSchema.nullable();
+export const showerSchema = z.object({
   span: z.object({ startedAt: z.number(), stopsAt: z.number() }).nullable(),
   raining: z.boolean(),
   wetness: z.number(),
@@ -215,8 +222,8 @@ export const Shower = z.object({
   /** Seats under the caps in reach, two a cap wide enough. */
   shelters: z.number(),
 });
-export const Clouds = z.array(Point.nullable());
-export const Sprouts = z.object({
+export const cloudsSchema = z.array(pointSchema.nullable());
+export const sproutsSchema = z.object({
   /** Whether the flower picker is open. */
   planting: z.boolean(),
   spores: z.array(
@@ -224,7 +231,7 @@ export const Sprouts = z.object({
       id: z.string(),
       parent: z.string(),
       shown: z.boolean(),
-      at: Point.nullable(),
+      at: pointSchema.nullable(),
       apart: z.number().nullable(),
     }),
   ),

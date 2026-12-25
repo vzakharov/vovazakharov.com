@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { WITH_INK } from './drawing';
-import { ROOM_KEY } from './presence';
-import { BYTES_32, type Unnumbered } from './wire';
+import { withInkSchema } from './drawing';
+import { roomKeySchema } from './presence';
+import { bytes32Schema, type Unnumbered } from './wire';
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -12,59 +12,59 @@ export const MATCHBOX_HOLDS = 8;
  * matches are in it: with no upper bound, as a ledger may hold a box of more
  * than `MATCHBOX_HOLDS`, and an entry that does not parse is an error.
  */
-const CARRIED_BOX = z.object({
-  room: ROOM_KEY,
+const carriedBoxSchema = z.object({
+  room: roomKeySchema,
   matches: z.number().int().min(0),
 });
 
-export type Matchbox = z.infer<typeof CARRIED_BOX>;
+export type Matchbox = z.infer<typeof carriedBoxSchema>;
 
-const POINT = z.object({ u: z.number(), v: z.number() });
+const pointSchema = z.object({ u: z.number(), v: z.number() });
 
 /** Where a room's sign hung when the room was bought. */
-export const MOUNT = z.object({
-  at: POINT,
-  facing: POINT,
+export const mountSchema = z.object({
+  at: pointSchema,
+  facing: pointSchema,
   onPost: z.boolean(),
 });
 
 /** Whole, and never below nothing. */
-export const CUBLES = z.number().int().nonnegative();
+export const cublesSchema = z.number().int().nonnegative();
 
 /** Grows with every entry written, so that the later of two can be told. */
-const WRITTEN = z.object({ seq: z.number().int().positive() });
-const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
+const writtenSchema = z.object({ seq: z.number().int().positive() });
+const ofRoomSchema = writtenSchema.extend({ room: roomKeySchema });
 
 /** One of the beats a room's happenings keep. */
-const BEAT = z.number().int();
+const beatSchema = z.number().int();
 
 /**
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
  * since the epoch: enough to undo it by.
  */
-const RECEIPT = z.object({
-  by: BYTES_32,
-  paid: CUBLES,
+const receiptSchema = z.object({
+  by: bytes32Schema,
+  paid: cublesSchema,
   at: z.number().int().positive(),
 });
 
-export type Receipt = z.infer<typeof RECEIPT>;
+export type Receipt = z.infer<typeof receiptSchema>;
 
 /**
  * What a purchase made of a room. An entry written before receipts were has
  * none, nor has a mannequin whose lighter deleted their data while it was out.
  */
-const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
+const boughtSchema = ofRoomSchema.extend({ receipt: receiptSchema.optional() });
 
 /** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
-export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+export const sheetSchema = z.object({ room: roomKeySchema, beat: beatSchema });
 
-export type Sheet = z.infer<typeof SHEET>;
+export type Sheet = z.infer<typeof sheetSchema>;
 
 /** A pen a player carries, known by the room it was found in. */
-const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
+const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 
-export type CarriedPen = z.infer<typeof CARRIED_PEN>;
+export type CarriedPen = z.infer<typeof carriedPenSchema>;
 
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
@@ -82,43 +82,46 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * players change and none for what leaves the world as it was: a trip, a
  * rising, a gift.
  */
-export const ENTRY = z.discriminatedUnion('about', [
-  BOUGHT.extend({
+export const entrySchema = z.discriminatedUnion('about', [
+  boughtSchema.extend({
     about: z.literal('find'),
     matches: z.number().int().positive().optional(),
   }),
-  BOUGHT.extend({
+  boughtSchema.extend({
     about: z.literal('room'),
-    owner: BYTES_32,
-    mount: MOUNT,
+    owner: bytes32Schema,
+    mount: mountSchema,
   }),
-  BOUGHT.extend({
+  boughtSchema.extend({
     about: z.literal('mannequin'),
-    beat: BEAT.nullable(),
+    beat: beatSchema.nullable(),
   }),
-  OF_ROOM.extend({
+  ofRoomSchema.extend({
     about: z.literal('haunted-sheet'),
-    beat: BEAT,
-    receipt: RECEIPT,
+    beat: beatSchema,
+    receipt: receiptSchema,
   }),
-  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
-  OF_ROOM.extend({
+  ofRoomSchema.extend({ about: z.literal('pen'), receipt: receiptSchema }),
+  ofRoomSchema.extend({
     about: z.literal('drawing'),
-    receipt: RECEIPT,
-    reserved: CUBLES,
+    receipt: receiptSchema,
+    reserved: cublesSchema,
   }),
-  WRITTEN.extend({
+  writtenSchema.extend({
     about: z.literal('player'),
-    player: BYTES_32,
-    balance: CUBLES,
-    matchboxes: z.array(CARRIED_BOX),
-    pens: z.array(CARRIED_PEN).optional(),
-    hauntedSheets: z.array(SHEET).optional(),
+    player: bytes32Schema,
+    balance: cublesSchema,
+    matchboxes: z.array(carriedBoxSchema),
+    pens: z.array(carriedPenSchema).optional(),
+    hauntedSheets: z.array(sheetSchema).optional(),
   }),
-  WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
+  writtenSchema.extend({
+    about: z.literal('undone'),
+    thing: z.string().min(1),
+  }),
 ]);
 
-export type Entry = z.infer<typeof ENTRY>;
+export type Entry = z.infer<typeof entrySchema>;
 
 type AboutReceipted<Each extends Entry> = Each extends unknown
   ? 'receipt' extends keyof Each
@@ -136,7 +139,7 @@ export type Writing = Unnumbered<Entry, 'seq'>;
 export const LEDGER_PATH = '/ledger';
 
 /** `GET /ledger`, and the file the nightly run leaves in the repository. */
-export const ENTRIES = z.array(ENTRY);
+export const entriesSchema = z.array(entrySchema);
 
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;
