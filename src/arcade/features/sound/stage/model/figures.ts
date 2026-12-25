@@ -21,7 +21,7 @@ export type Making = Generator<undefined, readonly Put[]>;
 export type Calls = {
   /** Seconds from one call to the next, and to the first one of all. */
   period: number;
-  offset: number;
+  callPhase: number;
   /** Makes the `nth` call. */
   figure: (nth: number) => Making;
 };
@@ -33,7 +33,7 @@ function* performed(
 ): Making {
   const tape = tapeOf(rig.sampleRate);
   const music = musicOn(rig, tape);
-  const still = { stirred: 0.3, haste: 0, lift: 0, beat: null };
+  const still = { stirred: 0.3, haste: 0, keyLift: 0, beat: null };
   if (figure === 'tune') music.rest(0);
   else music.jingle([figure], { goesOn: false });
   for (let at = 0; at < TUNED; at += EACH) {
@@ -103,12 +103,12 @@ export function callsOf(
     const figure = rolls.among(`figure/${String(nth)}`, figures);
     if (figure === 'says') {
       const samples = said(spoken(chip, speaker, says, rate));
-      return [{ samples, begins: 0, ends: Number.POSITIVE_INFINITY }];
+      return [{ samples, startsAt: 0, endsAt: Number.POSITIVE_INFINITY }];
     }
     return yield* figure === 'play'
       ? overheard(rig, design, rolls.under(`play/${String(nth % 3)}`))
       : performed(rig, figure);
   }
   const period = 19 + 26 * rolls.share('every');
-  return { period, offset: period * rolls.share('first'), figure: made };
+  return { period, callPhase: period * rolls.share('first'), figure: made };
 }

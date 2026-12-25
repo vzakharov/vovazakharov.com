@@ -80,7 +80,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
   const sounded = (track: Track): Samples => voiced(chip, track, rate);
   /** What brings `samples` to the level of `part`. */
   const gainOf = (part: Part, samples: Samples, over?: number): number =>
-    (trim.loudness * LEVELS[part].loudness) /
+    (trim.loudShare * LEVELS[part].loudShare) /
     Math.max(1e-6, loudnessOf(samples, rate, over));
   const under = (part: Part, samples: Samples, gain: number): Samples =>
     levelled(samples, gain, trim.most * LEVELS[part].most);
@@ -96,15 +96,15 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
         semitone: TAKEN_AT[part],
         chipFrames: Math.round(TAKEN_OVER * chip.frameRate),
         also: [],
-        loudness: 1,
+        loudShare: 1,
       }),
     );
     const gain = gainOf(part, taken, TAKEN_OVER);
     return (asked: Asked): Samples =>
       under(
         part,
-        sounded(played(instrument, { ...asked, loudness: 1 })),
-        gain * asked.loudness,
+        sounded(played(instrument, { ...asked, loudShare: 1 })),
+        gain * asked.loudShare,
       );
   };
   const band = {
@@ -132,7 +132,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
       if (track === undefined) return null;
       return keep(`${part}/${effect.name}`, () => {
         const samples = sounded(track);
-        return under(part, samples, gainOf(part, samples) * effect.loudness);
+        return under(part, samples, gainOf(part, samples) * effect.loudShare);
       });
     },
     said: (samples) => under('tone', samples, gainOf('tone', samples)),

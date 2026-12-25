@@ -54,15 +54,17 @@ export function voiced(
   for (const [n, row] of rows.entries()) {
     const begins = Math.round((n * rate) / frameRate);
     const ends = Math.round(((n + 1) * rate) / frameRate);
-    const then: Row = isSmooth ? (rows[n + 1] ?? { ...row, volume: 0 }) : row;
-    const force = forceOf(law, row.volume);
-    const slope = (forceOf(law, then.volume) - force) / (ends - begins);
+    const then: Row = isSmooth
+      ? (rows[n + 1] ?? { ...row, volumeStep: 0 })
+      : row;
+    const force = forceOf(law, row.volumeStep);
+    const slope = (forceOf(law, then.volumeStep) - force) / (ends - begins);
     const step = hzOf(row.semitone) / rate;
-    const bends = isSmooth && row.volume > 0 && then.volume > 0;
+    const bends = isSmooth && row.volumeStep > 0 && then.volumeStep > 0;
     const steeper = bends
       ? (hzOf(then.semitone) / rate - step) / (ends - begins)
       : 0;
-    const colour = narrows ? (row.timbre * row.volume) / 15 : row.timbre;
+    const colour = narrows ? (row.timbre * row.volumeStep) / 15 : row.timbre;
     if (force === 0 && slope === 0) continue;
     for (let i = begins; i < ends; i += 1) {
       const gone = i - begins;

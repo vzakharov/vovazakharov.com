@@ -26,7 +26,7 @@ export type Score = {
   metre: MetreName;
   scale: Scale;
   /** How late every other step comes, as a share of one. */
-  lilt: number;
+  swung: number;
   /** Its parts, played round. */
   loop: readonly Passage[];
   /** What goes round instead while what hunts is scared. */
@@ -126,7 +126,7 @@ export function scoreOf(
     notes: shared(
       notes.map((note) => ({
         ...note,
-        lasts: Math.min(note.lasts, steps - note.onset),
+        stepsLong: Math.min(note.stepsLong, steps - note.onset),
       })),
       chip.channels,
     ),
@@ -143,7 +143,7 @@ export function scoreOf(
     mode,
     metre,
     scale,
-    lilt:
+    swung:
       !isPulse && beat === null && rolls.happens('swings', 0.22)
         ? 0.2 + 0.15 * rolls.share('swing')
         : 0,

@@ -59,7 +59,7 @@ export function hardship(line: Line, scale: Scale, bar: number): number {
   );
   const even = shareOf(
     bars,
-    (tones) => new Set(tones.map(({ lasts }) => lasts)).size < 2,
+    (tones) => new Set(tones.map(({ stepsLong }) => stepsLong)).size < 2,
   );
   return (
     2 * outside(mean(sizes), 1.6, 3.2) +

@@ -118,7 +118,7 @@ export function callsTaped(
     let step = making.next();
     while (step.done !== true) step = making.next();
     let gone = 0;
-    for (const { samples, begins: at, ends: until } of step.value) {
+    for (const { samples, startsAt: at, endsAt: until } of step.value) {
       const end = Math.min(until, at + samples.length / rate);
       tape.over(samples, from + at).cut(from + end);
       gone = Math.max(gone, end);

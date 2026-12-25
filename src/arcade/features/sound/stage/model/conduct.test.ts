@@ -123,11 +123,11 @@ describe('calls', () => {
     for (const number of MACHINES.values()) {
       const { calls } = tapedPlay(machineOf(number), 0.6, {}, RATE);
       const ends = figured(number, 3).map(
-        ({ samples, begins: at, ends: until }) =>
+        ({ samples, startsAt: at, endsAt: until }) =>
           Math.min(until, at + samples.length / RATE),
       );
       assert.ok(Math.max(...ends) < calls.period / 2);
-      assert.ok(calls.offset >= 0 && calls.offset <= calls.period);
+      assert.ok(calls.callPhase >= 0 && calls.callPhase <= calls.period);
     }
   });
 });

@@ -9,11 +9,11 @@ import type { Row, Track, Wave } from './track';
 /** How a part's notes begin, hold and end. Times are in frames, volumes from 0 to 15. */
 export type Instrument = {
   wave: Wave;
-  attack: number;
-  peak: number;
+  attackFrames: number;
+  peakVolume: number;
   /** What it falls to while it is held, and by how much a frame. */
-  holds: number;
-  falls: number;
+  heldVolume: number;
+  fallPerFrame: number;
   release: number;
   /** A frame each, the last one holding. */
   colours: readonly number[];
@@ -26,7 +26,7 @@ export type Instrument = {
 };
 
 /** From 0 to 1. */
-export type Loud = { loudness: number };
+export type Loud = { loudShare: number };
 
 /** What an instrument sounds for as long as it is asked to. */
 export type Voicing = {
@@ -70,10 +70,10 @@ export function instrumentOf(
   const wave = chip.waves[part];
   return {
     wave,
-    attack: plucked ? 0 : rolls.among('attack', [0, 0, 1, 2]),
-    peak: part === 'lead' ? 15 : rolls.whole('peak', 12, 15),
-    holds: plucked ? 0 : rolls.whole('holds', 6, 11),
-    falls: plucked
+    attackFrames: plucked ? 0 : rolls.among('attack', [0, 0, 1, 2]),
+    peakVolume: part === 'lead' ? 15 : rolls.whole('peak', 12, 15),
+    heldVolume: plucked ? 0 : rolls.whole('holds', 6, 11),
+    fallPerFrame: plucked
       ? 0.35 + 0.7 * rolls.share('falls')
       : 0.4 + 1.2 * rolls.share('falls'),
     release: part === 'bass' ? 1 : rolls.whole('release', 1, 5),
@@ -106,17 +106,17 @@ export function instrumentOf(
 export function played(
   {
     wave,
-    attack,
-    peak,
-    holds: held,
-    falls,
+    attackFrames,
+    peakVolume,
+    heldVolume: held,
+    fallPerFrame,
     release,
     colours,
     scoop,
     vibrato: own,
     spins,
   }: Instrument,
-  { semitone, chipFrames: frames, also, loudness, wail }: Asked,
+  { semitone, chipFrames: frames, also, loudShare, wail }: Asked,
 ): Track {
   const vibrato =
     wail === undefined
@@ -126,9 +126,9 @@ export function played(
   const holds = wail === undefined ? held : 11;
   const tones = [0, ...also];
   const heldAt = (n: number): number =>
-    n < attack
-      ? (peak * (n + 1)) / (attack + 1)
-      : Math.max(holds, peak - falls * (n - attack));
+    n < attackFrames
+      ? (peakVolume * (n + 1)) / (attackFrames + 1)
+      : Math.max(holds, peakVolume - fallPerFrame * (n - attackFrames));
   const last = heldAt(frames - 1);
   const rows = Array.from({ length: frames + release }, (_, n): Row => {
     const volume =
@@ -143,7 +143,7 @@ export function played(
     const tone = tones[Math.floor(n / spins) % tones.length] ?? 0;
     return {
       semitone: semitone + tone + (scoop[n] ?? 0) + shakes,
-      volume: volume * loudness,
+      volumeStep: volume * loudShare,
       timbre: colours[Math.min(n, colours.length - 1)] ?? 0.5,
     };
   });

@@ -34,16 +34,16 @@ export type Bars = Ground & { chords: readonly number[] };
 
 export const sung = (
   part: Singing,
-  { onset: at, lasts }: Span,
+  { onset: at, stepsLong }: Span,
   semitone: number,
   how: Partial<Way & Voicing> = {},
 ): Note => ({
   part,
   onset: at,
-  lasts,
+  stepsLong,
   semitone,
   also: [],
-  loudness: 1,
+  loudShare: 1,
   stirredBy: 0,
   ...how,
 });
@@ -51,14 +51,14 @@ export const sung = (
 export const struck = (
   at: number,
   hit: Hit,
-  loudness = 1,
+  loudShare = 1,
   stirredBy = 0,
 ): Note => ({
   part: 'drums',
   onset: at,
-  lasts: 1,
+  stepsLong: 1,
   hit,
-  loudness,
+  loudShare,
   stirredBy,
 });
 

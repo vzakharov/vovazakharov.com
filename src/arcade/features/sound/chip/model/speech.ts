@@ -66,7 +66,7 @@ export const babble = (rolls: Rolls): string =>
 function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
   const all = phones.map((name) => PHONES[name]);
   return all.flatMap((phone, n) => {
-    const next: Phone = all[n + 1] ?? { ...phone, voice: 0, hiss: 0 };
+    const next: Phone = all[n + 1] ?? { ...phone, voice: 0, hissing: 0 };
     const count = Math.max(2, Math.round(phone.chipFrames * slow));
     return Array.from({ length: count }, (_, frame): Phone => {
       // The mouth is on its way for the last third of a sound.
@@ -80,7 +80,7 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
           over(three, next.rings[2]),
         ],
         voice: over(phone.voice, next.voice),
-        hiss: over(phone.hiss, next.hiss),
+        hissing: over(phone.hissing, next.hissing),
         chipFrames: 1,
       };
     });
@@ -101,7 +101,7 @@ export function spoken(
   let bits = 0x5a_5a;
   // Broader the higher they ring, as a mouth does.
   const throats = [70, 110, 170].map((wide) => throat(wide, CRUDE));
-  for (const [n, { rings, voice, hiss }] of frames.entries()) {
+  for (const [n, { rings, voice, hissing: hiss }] of frames.entries()) {
     const falls = 1 - (0.12 * n) / frames.length;
     for (let i = 0; i < each; i += 1) {
       phase += (voicedAt * falls) / CRUDE;

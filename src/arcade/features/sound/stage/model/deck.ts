@@ -6,7 +6,7 @@ export type Sounding = { cut: (at: number) => void };
 
 /** Where a machine's sound goes: to a loudspeaker, or to a tape. Times are in seconds on its own clock. */
 export type Deck = {
-  clock: () => number;
+  playhead: () => number;
   /** Has a channel of the tune sound `samples` from `at` on. */
   tune: (channel: number, samples: Samples, at: number) => Sounding;
   /** Has `samples` sound from `at` on, whatever the tune does. */

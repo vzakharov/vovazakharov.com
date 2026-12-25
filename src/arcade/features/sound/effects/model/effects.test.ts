@@ -28,7 +28,9 @@ const rowsOf = ({ tone, burst }: Effect): Row[] => [
 
 /** The pitch an effect is at on the whole, of what of it is heard. */
 function heightOf(effect: Effect): number {
-  const heard = (effect.tone?.rows ?? []).filter(({ volume }) => volume > 1);
+  const heard = (effect.tone?.rows ?? []).filter(
+    ({ volumeStep }) => volumeStep > 1,
+  );
   return heard.reduce((sum, { semitone }) => sum + semitone, 0) / heard.length;
 }
 
@@ -42,13 +44,15 @@ describe('effectsOf', () => {
         for (const kind of KINDS) {
           const effect = effects(what, kind, { progress: 0.5, nth: 3 });
           const rows = rowsOf(effect);
-          assert.ok(rows.some(({ volume }) => volume > 4));
+          assert.ok(rows.some(({ volumeStep }) => volumeStep > 4));
           assert.ok(
             rows.length < 160,
             `${what} is ${String(rows.length)} long`,
           );
-          for (const { semitone, volume } of rows) {
-            assert.ok(Number.isFinite(semitone) && volume >= 0 && volume <= 15);
+          for (const { semitone, volumeStep } of rows) {
+            assert.ok(
+              Number.isFinite(semitone) && volumeStep >= 0 && volumeStep <= 15,
+            );
           }
         }
       }
@@ -89,7 +93,9 @@ describe('effectsOf', () => {
         if (what === 'die') continue;
         assert.ok(effects(what, FOE, FRESH).matters < end.matters);
       }
-      const heard = (end.tone?.rows ?? []).filter(({ volume }) => volume > 1);
+      const heard = (end.tone?.rows ?? []).filter(
+        ({ volumeStep }) => volumeStep > 1,
+      );
       const [first, last] = [heard[0], heard.at(-1)];
       assert.ok(first && last && last.semitone < first.semitone - 10);
     }

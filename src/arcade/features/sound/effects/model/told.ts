@@ -9,30 +9,26 @@ function blip({ at, climbed, timbre, nth }: Ask): Cry {
 }
 
 const chime = ways('chime', [
-  ({ own, at, climbed, interval, timbre }) => ({
+  ({ own, at, climbed, leaps, timbre }) => ({
     tone: [
       ...inTurn([own], 3, { timbre }),
       ...inTurn([at(climbed)], 4, { timbre, dies: 0.3 }),
-      ...slide(at(climbed + interval), at(climbed + interval), 13, { timbre }),
+      ...slide(at(climbed + leaps), at(climbed + leaps), 13, { timbre }),
     ],
   }),
-  ({ own, at, climbed, interval, timbre }) => ({
+  ({ own, at, climbed, leaps, timbre }) => ({
     tone: [
-      ...inTurn(
-        [own, at(climbed), at(climbed + 2), at(climbed + interval)],
-        2,
-        {
-          timbre,
-          dies: 0.2,
-        },
-      ),
+      ...inTurn([own, at(climbed), at(climbed + 2), at(climbed + leaps)], 2, {
+        timbre,
+        dies: 0.2,
+      }),
       ...slide(at(climbed + 7), at(climbed + 7), 9, { volume: 11, timbre }),
     ],
   }),
-  ({ own, at, climbed, interval, timbre }) => ({
+  ({ own, at, climbed, leaps, timbre }) => ({
     tone: [
       ...slide(own, at(climbed), 5, { timbre }),
-      ...echoed(inTurn([at(climbed + interval)], 6, { timbre }), 2),
+      ...echoed(inTurn([at(climbed + leaps)], 6, { timbre }), 2),
     ],
   }),
 ]);
@@ -55,10 +51,10 @@ export const TOLD: Record<Meaning, (ask: Ask) => Cry> = {
       tone: inTurn([own, at(climbed - 1), at(climbed - 3)], 5, { timbre }),
     }),
   ]),
-  good: ({ own, at, scaleDegree, interval, timbre, isCommon }) => ({
+  good: ({ own, at, scaleDegree, leaps, timbre, isCommon }) => ({
     tone: isCommon
       ? slide(own, own + 5, 4, { volume: 10, timbre })
-      : inTurn([own, at(scaleDegree + interval)], 3, { timbre }),
+      : inTurn([own, at(scaleDegree + leaps)], 3, { timbre }),
   }),
   bad: ways('bad', [
     ({ own, timbre }) => ({

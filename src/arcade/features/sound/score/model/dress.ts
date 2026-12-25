@@ -15,24 +15,24 @@ const eachBar = (
 ): Note[] => chords.flatMap((root, bar) => of(root, bar * stepsOf(metre), bar));
 
 /** The chord's tones one after another, in an order by dice that is the same in every bar. */
-function rolled(bars: Bars, rolls: Rolls, loudness: number): Note[] {
+function rolled(bars: Bars, rolls: Rolls, loudShare: number): Note[] {
   const { scale, metre } = bars;
   const every = rolls.among('every', [1, 2, 2]);
   const order = rolls.shuffled('order', [0, 1, 2, 3]);
-  const lasts = rolls.among('cycle', [4, 4, 3, 6]);
+  const stepsLong = rolls.among('cycle', [4, 4, 3, 6]);
   return eachBar(bars, (root, from) => {
     const low = foldedInto(pitchAt(scale, root), MIDDLE);
     const tones = [0, ...chordOver(scale, root), 12];
     return Array.from({ length: stepsOf(metre) / every }, (_, n) => {
-      const nth = order[(n % lasts) % order.length] ?? 0;
-      const span = { onset: from + n * every, lasts: every };
-      return sung('chord', span, low + (tones[nth] ?? 0), { loudness });
+      const nth = order[(n % stepsLong) % order.length] ?? 0;
+      const span = { onset: from + n * every, stepsLong: every };
+      return sung('chord', span, low + (tones[nth] ?? 0), { loudShare });
     });
   });
 }
 
 /** One long tone a bar, going as little up or down as the chords let it. */
-function countered(bars: Bars, loudness: number): Note[] {
+function countered(bars: Bars, loudShare: number): Note[] {
   const { scale, metre } = bars;
   let last = -4;
   return eachBar(bars, (root, from) => {
@@ -40,10 +40,10 @@ function countered(bars: Bars, loudness: number): Note[] {
     return [
       sung(
         'chord',
-        { onset: from, lasts: stepsOf(metre) - 1 },
+        { onset: from, stepsLong: stepsOf(metre) - 1 },
         pitchAt(scale, last),
         {
-          loudness,
+          loudShare,
         },
       ),
     ];
@@ -70,9 +70,9 @@ export function dressed(
       return eachBar(bars, (root, at) => [
         sung(
           'chord',
-          { onset: at, lasts: steps },
+          { onset: at, stepsLong: steps },
           foldedInto(pitchAt(scale, root), MIDDLE),
-          { also: chordOver(scale, root), loudness: 0.6 },
+          { also: chordOver(scale, root), loudShare: 0.6 },
         ),
       ]);
     }
@@ -82,9 +82,9 @@ export function dressed(
           const at = from + start + (metre.beats[n] ?? 4) / 2;
           return sung(
             'chord',
-            { onset: at, lasts: 1 },
+            { onset: at, stepsLong: 1 },
             foldedInto(pitchAt(scale, root), MIDDLE),
-            { also: chordOver(scale, root), loudness: 0.75 },
+            { also: chordOver(scale, root), loudShare: 0.75 },
           );
         }),
       );
@@ -95,23 +95,27 @@ export function dressed(
     case 'echo': {
       const late = rolls.among('late', [2, 3, 3, 4]);
       const all = steps * chords.length;
-      return line.flatMap(({ onset: from, lasts, scaleDegree }) => {
+      return line.flatMap(({ onset: from, stepsLong, scaleDegree }) => {
         const at = (from + late) % all;
         const pitch = pitchAt(scale, scaleDegree);
         const isRubbed = line.some(
           (tone) =>
-            tone.onset < at + lasts &&
-            tone.onset + tone.lasts > at &&
+            tone.onset < at + stepsLong &&
+            tone.onset + tone.stepsLong > at &&
             rubs(pitchAt(scale, tone.scaleDegree) - pitch),
         );
         return isRubbed
           ? []
-          : [sung('chord', { onset: at, lasts }, pitch, { loudness: 0.45 })];
+          : [
+              sung('chord', { onset: at, stepsLong }, pitch, {
+                loudShare: 0.45,
+              }),
+            ];
       });
     }
     case 'shadow': {
-      return line.flatMap(({ onset: at, lasts, scaleDegree }) => {
-        if (stressOf(metre, at) < 2 && lasts < 3) return [];
+      return line.flatMap(({ onset: at, stepsLong, scaleDegree }) => {
+        if (stressOf(metre, at) < 2 && stepsLong < 3) return [];
         const root = chords[Math.floor(at / steps)] ?? 0;
         const under = nearest(
           scaleDegree - 3,
@@ -121,8 +125,8 @@ export function dressed(
             !scale.mode.skips.includes(roundTo(tone, 7)),
         );
         return [
-          sung('chord', { onset: at, lasts }, pitchAt(scale, under), {
-            loudness: 0.7,
+          sung('chord', { onset: at, stepsLong }, pitchAt(scale, under), {
+            loudShare: 0.7,
           }),
         ];
       });

@@ -47,7 +47,7 @@ function followed(
   return {
     stirred: Math.max(progress, danger, round > 1 ? 0.2 : 0),
     haste: Math.min(1, leans * progress + (1 - leans / 2) * danger),
-    lift: ((round - 1) % 5) + Math.floor(climbs * progress),
+    keyLift: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
           next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,

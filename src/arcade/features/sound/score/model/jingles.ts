@@ -42,15 +42,15 @@ export function jinglesOf(
   const steps = stepsOf(metre);
   const beat = metre.beats[0] ?? steps;
   const low = (degree: number) => foldedInto(pitchAt(scale, degree), 43);
-  const lead = (at: number, lasts: number, degree: number): Note =>
-    sung('lead', { onset: at, lasts }, pitchAt(scale, degree));
-  const bass = (at: number, lasts: number, degree: number): Note =>
-    sung('bass', { onset: at, lasts }, low(degree));
+  const lead = (at: number, stepsLong: number, degree: number): Note =>
+    sung('lead', { onset: at, stepsLong }, pitchAt(scale, degree));
+  const bass = (at: number, stepsLong: number, degree: number): Note =>
+    sung('bass', { onset: at, stepsLong }, low(degree));
   const first = says[0]?.scaleDegree ?? 0;
   /** `line` from `at` on, its first note at `degree`. */
   const from = (line: Line, at: number, degree: number): Note[] =>
     line.map((tone) =>
-      lead(at + tone.onset, tone.lasts, tone.scaleDegree - first + degree),
+      lead(at + tone.onset, tone.stepsLong, tone.scaleDegree - first + degree),
     );
   const piece = says.filter(({ onset: at }) => at < beat);
   const pieces = (degrees: readonly number[]): Note[] =>
@@ -83,10 +83,10 @@ export function jinglesOf(
       ...pieces([0, 2, 4]),
       ...[7, 9, 11].map((degree, n) => lead(top + n, 1, degree)),
       lead(top + 3, 8, 14),
-      sung('chord', { onset: top + 3, lasts: 8 }, pitchAt(scale, 7), {
+      sung('chord', { onset: top + 3, stepsLong: 8 }, pitchAt(scale, 7), {
         // Home is bright here, whatever the scale.
         also: [4, 7],
-        loudness: 0.8,
+        loudShare: 0.8,
       }),
       bass(top + 3, 8, 0),
     ]),
@@ -95,7 +95,7 @@ export function jinglesOf(
       lead(10, 8, -5),
       bass(0, 6, 0),
       bass(6, 4, -1),
-      sung('bass', { onset: 10, lasts: 9 }, low(0) - 5, {
+      sung('bass', { onset: 10, stepsLong: 9 }, low(0) - 5, {
         wail: { depth: 0.5, rounds: 6 },
       }),
     ]),

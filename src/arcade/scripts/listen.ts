@@ -78,14 +78,14 @@ for (const sentence of asked.flatMap((one) => sentencesOf(one))) {
   const name = sentence.replaceAll(/\W+/gu, '-').replace(/^-/u, '');
   const file = `${OUT}/${name}-${values.what}.wav`;
   writeFileSync(file, wavOf(samples, reel.sampleRate));
-  const { highest, rms, loudest, silence, brightness, bias } = measured(
+  const { peakLevel, rms, loudest, silence, brightness, bias } = measured(
     samples,
     reel.sampleRate,
   );
   const said = [
     file,
     [chip.board, score.kind, score.mode, score.metre].join(' '),
-    `peak ${highest.toFixed(1)} dB`,
+    `peak ${peakLevel.toFixed(1)} dB`,
     `rms ${rms.toFixed(1)} dB, ${loudest.toFixed(1)} at its loudest`,
     `silent ${(100 * silence).toFixed(0)}%`,
     `about ${brightness.toFixed(0)} Hz`,

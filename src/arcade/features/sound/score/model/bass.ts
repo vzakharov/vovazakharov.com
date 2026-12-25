@@ -25,7 +25,7 @@ export function bassOf(name: BassName, bars: Bars): Note[] {
       const letter = tones[n % tones.length] ?? 'R';
       if (letter === '.') {
         const held = notes.at(-1);
-        if (held !== undefined) held.lasts += span.lasts;
+        if (held !== undefined) held.stepsLong += span.stepsLong;
         continue;
       }
       const pitch = {

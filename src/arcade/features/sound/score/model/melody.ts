@@ -7,7 +7,7 @@ import { type Line, type Motif, type Tone, turnedBy } from './motif';
 import { inRow, stepsOf, stressOf } from './rhythm';
 
 /** Where a bar of a tune is: over which chord, coming from which degree, about which one. */
-type Place = { over: number; last: number; near: number };
+type Place = { chordRoot: number; last: number; nearTo: number };
 
 /** A degree that a tone may be sung on, and the cheapest way of coming to it. */
 type Way = { scaleDegree: number; price: number; before: Way | null };
@@ -32,7 +32,7 @@ const leapOf = (from: number, to: number): number =>
  */
 function fitted(
   line: Line,
-  { over: root, last, near: about }: Place,
+  { chordRoot: root, last, nearTo: about }: Place,
   { mode }: Scale,
   metre: Metre,
 ): Tone[] {
@@ -44,7 +44,7 @@ function fitted(
   const isKept = (degree: number): boolean => kept[roundTo(degree, 7)] ?? false;
   const rests = (degree: number): boolean => tones[roundTo(degree, 7)] ?? false;
   const firm = line.map(
-    ({ onset: at, lasts }) => stressOf(metre, at) >= 2 || lasts >= 4,
+    ({ onset: at, stepsLong }) => stressOf(metre, at) >= 2 || stepsLong >= 4,
   );
   /** Whether nothing of the mode lies between two degrees. */
   const isStep = (one: number, other: number): boolean => {
@@ -174,7 +174,12 @@ export function melodyOf(
     } else {
       const second = turn === 'slowed' && plan[n - 1]?.[0] === 'slowed';
       const lined = turnedBy(motif, turn, metre, second);
-      bar = fitted(lined, { over: root, last, near: about }, scale, metre);
+      bar = fitted(
+        lined,
+        { chordRoot: root, last, nearTo: about },
+        scale,
+        metre,
+      );
     }
     last = bar.at(-1)?.scaleDegree ?? last;
     line.push(
@@ -187,8 +192,12 @@ export function melodyOf(
 /** `line` with its long notes broken by a neighbour, here and there by dice. */
 export function graced(line: Line, scale: Scale, rolls: Rolls): Tone[] {
   return line.flatMap((tone, n) => {
-    const { onset: at, lasts, scaleDegree } = tone;
-    if (lasts < 4 || lasts > 6 || !rolls.happens(`grace/${String(n)}`, 0.5)) {
+    const { onset: at, stepsLong, scaleDegree } = tone;
+    if (
+      stepsLong < 4 ||
+      stepsLong > 6 ||
+      !rolls.happens(`grace/${String(n)}`, 0.5)
+    ) {
       return [tone];
     }
     const next = line[n + 1]?.scaleDegree ?? scaleDegree;
@@ -196,11 +205,11 @@ export function graced(line: Line, scale: Scale, rolls: Rolls): Tone[] {
     const isKept = (to: number): boolean =>
       to !== scaleDegree && !scale.mode.skips.includes(roundTo(to, 7));
     const beside = nearest(scaleDegree + way, isKept);
-    const before = lasts - 2;
+    const before = stepsLong - 2;
     return [
-      { onset: at, lasts: before, scaleDegree },
-      { onset: at + before, lasts: 1, scaleDegree: beside },
-      { onset: at + before + 1, lasts: 1, scaleDegree },
+      { onset: at, stepsLong: before, scaleDegree },
+      { onset: at + before, stepsLong: 1, scaleDegree: beside },
+      { onset: at + before + 1, stepsLong: 1, scaleDegree },
     ];
   });
 }

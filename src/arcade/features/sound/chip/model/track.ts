@@ -3,7 +3,7 @@ export type Row = {
   /** In semitones, 69 being 440 Hz; of a noise, the pitch of the clock that shakes it. */
   semitone: number;
   /** From 0 to 15. */
-  volume: number;
+  volumeStep: number;
   /**
    * What the wave makes of it: how wide a pulse is, how bright a bell, whether
    * a noise comes round soon enough to hum.

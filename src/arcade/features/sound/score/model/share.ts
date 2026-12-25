@@ -41,15 +41,15 @@ export function shared(
         if (
           before.part === 'lead' &&
           note.part === 'chord' &&
-          before.lasts >= BROKEN
+          before.stepsLong >= BROKEN
         ) {
           const apart = note.semitone - before.semitone;
           before.also = [apart, ...note.also.map((more) => apart + more)];
         }
         continue;
       }
-      if (isUnder && since < Math.min(HEARD, before.lasts)) continue;
-      before.lasts = Math.min(before.lasts, since);
+      if (isUnder && since < Math.min(HEARD, before.stepsLong)) continue;
+      before.stepsLong = Math.min(before.stepsLong, since);
     }
     const own = { ...note };
     kept.push(own);

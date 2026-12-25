@@ -38,8 +38,8 @@ function pieces(line: Line, metre: Metre, way: number): Tone[] {
   return Array.from({ length: Math.ceil(steps / every) }, (_, n) =>
     lifted(piece, n * way).flatMap((tone) => {
       const at = tone.onset + n * every;
-      const until = Math.min(steps, at + tone.lasts, (n + 1) * every);
-      return at < steps ? [{ ...tone, onset: at, lasts: until - at }] : [];
+      const until = Math.min(steps, at + tone.stepsLong, (n + 1) * every);
+      return at < steps ? [{ ...tone, onset: at, stepsLong: until - at }] : [];
     }),
   ).flat();
 }
@@ -52,15 +52,24 @@ function slowed(line: Line, metre: Metre, second: boolean): Tone[] {
     const at = tone.onset * 2 - from;
     return at < 0 || at >= steps
       ? []
-      : [{ ...tone, onset: at, lasts: Math.min(tone.lasts * 2, steps - at) }];
+      : [
+          {
+            ...tone,
+            onset: at,
+            stepsLong: Math.min(tone.stepsLong * 2, steps - at),
+          },
+        ];
   });
   const [head] = slow;
   if (head === undefined)
-    return [{ onset: 0, lasts: steps, scaleDegree: firstOf(line) }];
+    return [{ onset: 0, stepsLong: steps, scaleDegree: firstOf(line) }];
   // What is held over from the first half goes on under the second.
   return head.onset === 0
     ? slow
-    : [{ ...head, onset: 0, lasts: head.onset + head.lasts }, ...slow.slice(1)];
+    : [
+        { ...head, onset: 0, stepsLong: head.onset + head.stepsLong },
+        ...slow.slice(1),
+      ];
 }
 
 /** `motif` as a bar of a tune turns it; the ones that rest are written, not turned. */

@@ -197,12 +197,12 @@ export function tuneOf(
     );
     const under: Note[] =
       kind === 'round'
-        ? line.map(({ onset: at, lasts, scaleDegree }) =>
+        ? line.map(({ onset: at, stepsLong, scaleDegree }) =>
             sung(
               'chord',
-              { onset: (at + steps / 2) % steps, lasts },
+              { onset: (at + steps / 2) % steps, stepsLong },
               pitchAt(scale, scaleDegree - 7),
-              { loudness: 0.7 },
+              { loudShare: 0.7 },
             ),
           )
         : dressed(dress, line, bars, rolls.under(`dress/${String(nth)}`));

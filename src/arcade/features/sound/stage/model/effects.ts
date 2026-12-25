@@ -13,7 +13,7 @@ const TOGETHER = 2;
 const NEARLY_OVER = 0.35;
 
 /** An effect on a channel: how much it matters, and until when. */
-type Held = Sounding & { matters: number; begins: number; ends: number };
+type Held = Sounding & { matters: number; startsAt: number; endsAt: number };
 
 /** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter. */
 export function conductEffects(
@@ -26,12 +26,12 @@ export function conductEffects(
   const isFree = (channel: number, weight: number): boolean => {
     const had = held.get(channel);
     if (had === undefined || weight >= had.matters) return true;
-    const left = (had.ends - deck.clock()) / (had.ends - had.begins);
+    const left = (had.endsAt - deck.playhead()) / (had.endsAt - had.startsAt);
     return left < NEARLY_OVER;
   };
 
   return (heard, progress) => {
-    const at = deck.clock();
+    const at = deck.playhead();
     const asked = heard.map(([what, kind]) => {
       const key = `${what}/${String(kind)}`;
       const nth = times.get(key) ?? 0;
@@ -53,7 +53,12 @@ export function conductEffects(
         held.get(channel)?.cut(at);
         deck.hush(channel, at, until);
         const sounding = deck.over(samples, at);
-        held.set(channel, { ...sounding, matters, begins: at, ends: until });
+        held.set(channel, {
+          ...sounding,
+          matters,
+          startsAt: at,
+          endsAt: until,
+        });
       }
     }
   };

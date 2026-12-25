@@ -25,11 +25,11 @@ describe('wavOf', () => {
 
 describe('measured', () => {
   it('tells a tone by its level and its pitch', () => {
-    const { highest, rms, bias, silence, brightness } = measured(
+    const { peakLevel, rms, bias, silence, brightness } = measured(
       tone(500, 0.5),
       RATE,
     );
-    assert.ok(Math.abs(highest + 6.02) < 0.1);
+    assert.ok(Math.abs(peakLevel + 6.02) < 0.1);
     assert.ok(Math.abs(rms + 9.03) < 0.1);
     assert.ok(Math.abs(bias) < 1e-3);
     assert.equal(silence, 0);

@@ -1,7 +1,7 @@
 import type { Row } from '../../chip';
 
 /** Nothing, for a frame. */
-export const SILENCE: Row = { semitone: 60, volume: 0, timbre: 0 };
+export const SILENCE: Row = { semitone: 60, volumeStep: 0, timbre: 0 };
 
 /** Rows of `frames` frames, each by how far along it is, from 0 to 1, and which it is. */
 export const drawnOut = (
@@ -21,7 +21,7 @@ export const slide = (
 ): Row[] =>
   drawnOut(frames, (share) => ({
     semitone: from + (to - from) * share ** bend,
-    volume: volume * (1 - 0.85 * share),
+    volumeStep: volume * (1 - 0.85 * share),
     timbre,
   }));
 
@@ -38,7 +38,8 @@ export const inTurn = (
   pitches.flatMap((semitone, n) =>
     drawnOut(each, (share) => ({
       semitone,
-      volume: volume * (1 - dies * share) * (1 - (fades * n) / pitches.length),
+      volumeStep:
+        volume * (1 - dies * share) * (1 - (fades * n) / pitches.length),
       timbre,
     })),
   );
@@ -81,5 +82,5 @@ export function mannered(rows: readonly Row[], { goes, slow }: Manner): Row[] {
 export const echoed = (rows: readonly Row[], gap: number): Row[] => [
   ...rows,
   ...Array.from({ length: gap }, () => SILENCE),
-  ...rows.map((row) => ({ ...row, volume: row.volume * 0.45 })),
+  ...rows.map((row) => ({ ...row, volumeStep: row.volumeStep * 0.45 })),
 ];

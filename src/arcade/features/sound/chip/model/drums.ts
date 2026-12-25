@@ -61,7 +61,7 @@ export function kitOf({ waves, law }: Chip, rolls: Rolls): Kit {
             (!isNoise && hit === 'snare'
               ? 14 * of.share(`shake/${String(n)}`)
               : 0),
-          volume: punch * (1 - n / lasts) ** 1.2,
+          volumeStep: punch * (1 - n / lasts) ** 1.2,
           timbre,
         }),
       ),

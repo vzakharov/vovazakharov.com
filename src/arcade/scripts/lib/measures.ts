@@ -1,6 +1,6 @@
 /** What can be said of a sound without hearing it. Levels are in decibels under full scale. */
 export type Measures = {
-  highest: number;
+  peakLevel: number;
   /** How loud it is on the whole, and in its loudest three seconds. */
   rms: number;
   loudest: number;
@@ -67,7 +67,7 @@ export function measured(samples: Float32Array, rate: number): Measures {
   }
   const still = powers.filter((power) => Math.sqrt(power) < SILENT).length;
   return {
-    highest: decibels(peak),
+    peakLevel: decibels(peak),
     rms: decibels(Math.sqrt(powerOf(samples) / samples.length)),
     loudest: decibels(Math.sqrt(most)),
     bias: sum / samples.length,

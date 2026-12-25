@@ -26,7 +26,7 @@ export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
     ({ own, timbre, dice: rolls }) => ({
       tone: drawnOut(8, (share, n) => ({
         semitone: own + rolls.whole('from', 10, 22) - 20 * share - (n % 2) * 7,
-        volume: 10 * (1 - 0.7 * share),
+        volumeStep: 10 * (1 - 0.7 * share),
         timbre,
       })),
     }),

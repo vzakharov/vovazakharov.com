@@ -30,11 +30,8 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     ),
     burst: boom(88, 6),
   }),
-  tally: ({ at, interval, timbre, climbed }) => ({
-    tone: echoed(
-      inTurn([at(climbed), at(climbed + interval)], 4, { timbre }),
-      1,
-    ),
+  tally: ({ at, leaps, timbre, climbed }) => ({
+    tone: echoed(inTurn([at(climbed), at(climbed + leaps)], 4, { timbre }), 1),
   }),
   score: ways('score', [
     ({ own, timbre }) => ({
@@ -51,7 +48,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     ({ own, timbre }) => ({
       tone: drawnOut(20, (share, n) => ({
         semitone: own - 7 + 19 * share + (n % 4 < 2 ? 0 : 7),
-        volume: 12 - 4 * share,
+        volumeStep: 12 - 4 * share,
         timbre,
       })),
     }),
@@ -70,7 +67,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     ({ own, timbre }) => ({
       tone: drawnOut(14, (share, n) => ({
         semitone: own + 9 * share + 7 * (1 - share) * Math.sin(n * 1.3),
-        volume: 12 * (1 - 0.8 * share),
+        volumeStep: 12 * (1 - 0.8 * share),
         timbre,
       })),
     }),
@@ -86,24 +83,24 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       tone: drawnOut(24, (share, n) => ({
         semitone:
           own + 24 * Math.sin(Math.PI * share) + ([0, 7, 12][n % 3] ?? 0),
-        volume: 11 - 5 * share,
+        volumeStep: 11 - 5 * share,
         timbre,
       })),
     }),
     ({ own, timbre }) => ({
       tone: drawnOut(22, (share, n) => ({
         semitone: own + (n % 2 === 0 ? 24 * share : 24 - 24 * share),
-        volume: 11 - 5 * share,
+        volumeStep: 11 - 5 * share,
         timbre,
       })),
     }),
   ]),
-  take: ({ meaning, own, at, scaleDegree, interval, timbre }) => ({
+  take: ({ meaning, own, at, scaleDegree, leaps, timbre }) => ({
     tone:
       meaning === 'bad'
         ? inTurn([own, own - 6], 4, { timbre })
         : inTurn(
-            [at(scaleDegree), at(scaleDegree + 2), at(scaleDegree + interval)],
+            [at(scaleDegree), at(scaleDegree + 2), at(scaleDegree + leaps)],
             3,
             {
               timbre,
@@ -137,7 +134,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     ({ own, timbre }) => ({
       tone: drawnOut(18, (share) => ({
         semitone: own + 10 * Math.sin(2 * Math.PI * share),
-        volume: 12 - 6 * share,
+        volumeStep: 12 - 6 * share,
         timbre,
       })),
     }),
@@ -152,7 +149,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     return {
       tone: drawnOut(18, (share, n) => ({
         semitone: from + (n % 4 < 2 ? 0 : 1),
-        volume: 11 * (1 - 0.8 * share),
+        volumeStep: 11 * (1 - 0.8 * share),
         timbre,
       })),
     };
@@ -163,7 +160,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
   shove: ({ own }) => ({
     burst: drawnOut(8, (share, n) => ({
       semitone: clockOf(own) - 22 + (n % 2) * 5,
-      volume: 9 * (1 - 0.6 * share),
+      volumeStep: 9 * (1 - 0.6 * share),
       timbre: 1,
     })),
   }),

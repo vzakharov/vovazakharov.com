@@ -15,7 +15,7 @@ export type Effect = {
   /** Which of two at once is heard, and which a channel is taken from. */
   matters: number;
   /** From 0 to 1: how loud it is among the machine's effects. */
-  loudness: number;
+  loudShare: number;
   tone?: Track;
   burst?: Track;
 };
@@ -98,7 +98,7 @@ export function effectsOf(
   return (what, kind, { progress, nth: all }) => {
     const nth = all % DETUNES.length;
     const climbed = Math.round(CLIMB * Math.max(0, Math.min(1, progress)));
-    const mark = marks[kind] ?? { scaleDegree: 0, timbre: 0.5, interval: 2 };
+    const mark = marks[kind] ?? { scaleDegree: 0, timbre: 0.5, leaps: 2 };
     const meaning = meaningOf(design, what, kind);
     const isCommon = isCommonIn(design, kind);
     const { tone, burst } = cryOf(
@@ -118,7 +118,7 @@ export function effectsOf(
       name: [what, kind, climbed, nth].join('/'),
       matters:
         WEIGHTS[what] + (meaning === 'plain' ? 0 : 1) - (isCommon ? 2 : 0),
-      loudness: what === 'die' ? 1 : SOFT.has(what) || isCommon ? 0.5 : 0.8,
+      loudShare: what === 'die' ? 1 : SOFT.has(what) || isCommon ? 0.5 : 0.8,
       ...(tone && {
         // What is short and soft stays so in any manner.
         tone: trackOf(

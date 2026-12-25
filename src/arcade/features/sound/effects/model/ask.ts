@@ -11,7 +11,7 @@ export type Mark = {
   scaleDegree: number;
   /** The colour of its tone, and the interval it speaks in, in degrees. */
   timbre: number;
-  interval: number;
+  leaps: number;
 };
 
 /** What has come about, and when. */
@@ -82,7 +82,7 @@ export function marksOf(
         5 + apart * (order.indexOf(kind) - (kinds.length - 1) / 2),
       ),
       timbre: isBell ? 1 + 3 * of.share('bright') : of.among('duty', DUTIES),
-      interval: of.among('leap', [2, 4, 3, 7]),
+      leaps: of.among('leap', [2, 4, 3, 7]),
     };
   });
 }

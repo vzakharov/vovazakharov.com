@@ -47,9 +47,9 @@ describe('scoreOf', () => {
     for (const machine of MACHINES) {
       for (const { stepCount: steps, notes } of passagesOf(scoreFor(machine))) {
         assert.ok(notes.length > 0);
-        for (const { onset: at, lasts } of notes) {
+        for (const { onset: at, stepsLong } of notes) {
           assert.ok(Number.isInteger(at) && at >= 0 && at < steps);
-          assert.ok(lasts > 0 && at + lasts <= steps + 1e-9);
+          assert.ok(stepsLong > 0 && at + stepsLong <= steps + 1e-9);
         }
       }
     }
@@ -63,7 +63,7 @@ describe('scoreOf', () => {
         for (const note of notes) {
           const before = last.get(channels[note.part]);
           assert.ok(
-            !before || before.onset + before.lasts <= note.onset + 1e-9,
+            !before || before.onset + before.stepsLong <= note.onset + 1e-9,
           );
           last.set(channels[note.part], note);
         }

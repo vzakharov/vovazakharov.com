@@ -37,11 +37,11 @@ export function heartOf(scale: Scale, rolls: Rolls, stirredBy = 0): Passage[] {
       },
       notes: beats.flatMap((degree, at) => {
         const pitch = low + pitchAt(scale, degree) - scale.tonic;
-        const span = { onset: at, lasts: 0.3 };
+        const span = { onset: at, stepsLong: 0.3 };
         return [
           sung('bass', span, pitch, { stirredBy }),
           // Its octave, for a loudspeaker with nothing to say to the first.
-          sung('chord', span, pitch + 12, { stirredBy, loudness: 0.8 }),
+          sung('chord', span, pitch + 12, { stirredBy, loudShare: 0.8 }),
           ...(thumps ? [struck(at, 'kick', 0.8, stirredBy)] : []),
         ];
       }),
@@ -62,9 +62,9 @@ export function sirenOf(scale: Scale, rolls: Rolls): Passage[] {
     notes: [
       sung(
         'lead',
-        { onset: 0, lasts: 4 },
+        { onset: 0, stepsLong: 4 },
         low + pitchAt(scale, degree) - scale.tonic,
-        { loudness: 0.5, wail: { depth, rounds: 4 } },
+        { loudShare: 0.5, wail: { depth, rounds: 4 } },
       ),
     ],
   }));
@@ -112,9 +112,9 @@ export function phasesOf(
           const step = of[(at / every) % of.length] ?? 0;
           return sung(
             part,
-            { onset: at, lasts: every },
+            { onset: at, stepsLong: every },
             pitchAt(scale, tones[up + step] ?? 0),
-            { loudness: part === 'lead' ? 0.85 : 0.6 },
+            { loudShare: part === 'lead' ? 0.85 : 0.6 },
           );
         });
       return [
@@ -122,7 +122,7 @@ export function phasesOf(
         ...voice('chord', low, 0),
         sung(
           'bass',
-          { onset: from, lasts: 2 * steps },
+          { onset: from, stepsLong: 2 * steps },
           foldedInto(pitchAt(scale, root), 40),
           { stirredBy: 0.1 },
         ),
@@ -151,12 +151,14 @@ export function scareOf(scale: Scale, rolls: Rolls): Passage {
     tempo: { easy: each, pressed: each },
     notes: [
       ...steps.map((off, at) =>
-        sung('lead', { onset: at, lasts: 1 }, high + off, { loudness: 0.7 }),
+        sung('lead', { onset: at, stepsLong: 1 }, high + off, {
+          loudShare: 0.7,
+        }),
       ),
       ...[0, 4].map((at) =>
         sung(
           'bass',
-          { onset: at, lasts: 2 },
+          { onset: at, stepsLong: 2 },
           foldedInto(scale.tonic + 1.5 * at, 43),
         ),
       ),
