@@ -178,8 +178,9 @@ const LAYERS: Record<Plan, Layer | null> = {
   },
   halves: (game, world, wall) => {
     const middle = Math.floor(game.wide / 2);
-    if (game.design.laws.pull === 'down') {
-      // Where things fall, what goes across goes over the top.
+    const { laws, control } = game.design;
+    if (laws.pull === 'down' && control !== 'drop') {
+      // Where things fall, whoever is there can only send them over the top.
       const net = Math.round(game.tall * 0.64);
       lie(game, world, wall, (x, y) => x === middle && y >= net);
       return;
