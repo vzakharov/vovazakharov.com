@@ -59,12 +59,21 @@ export const AT = {
   /** The first cell of an open trail, plus one; 0 where none is being laid. */
   opened: 26,
   draws: 27,
+  /** Which shape the player's piece is and how it is turned, four turns to a shape; and the shape that comes next, plus one. */
+  form: 28,
+  coming: 29,
+  /** The ticks the piece came in at, last came down a row at, and was first pushed at the way it is. */
+  came: 30,
+  fell: 31,
+  pushed: 32,
+  /** What was held the tick before. */
+  was: 33,
   /** The first tick a kind may come in again, by kind. */
-  due: 32,
+  due: 36,
   /** How many of each kind there are. */
-  counts: 48,
+  counts: 52,
 } as const;
-const WHOLES = 64;
+const WHOLES = 68;
 
 /** What the world's one fraction is, by its slot. */
 export const METER = 0;

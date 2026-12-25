@@ -26,6 +26,7 @@ export const PLANS_FOR: Record<Control, readonly Plan[]> = {
   turret: OPEN,
   tilt: ['open', 'pillars', 'blocks', 'rooms', 'halves'],
   hand: ['open', 'pillars', 'blocks', 'halves'],
+  drop: ['open', 'halves'],
 };
 
 /** How likely each is where all fit: what has the most of a game to itself, the most. */
@@ -43,6 +44,7 @@ export const CONTROL_WEIGHTS: Record<Control, number> = {
   turret: 1.2,
   tilt: 1.5,
   hand: 1,
+  drop: 1,
 };
 
 export const PLAN_WEIGHTS: Record<Plan, number> = {
@@ -76,4 +78,5 @@ export const PLAYERS: Record<Control, Player> = {
   turret: { speed: 1, gait: 'free', place: 'centre' },
   tilt: { speed: 1, gait: 'free', place: 'centre' },
   hand: { speed: 12, gait: 'free', place: 'centre' },
+  drop: { speed: 2.6, gait: 'cells', place: 'top' },
 };

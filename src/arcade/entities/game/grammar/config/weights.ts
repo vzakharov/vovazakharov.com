@@ -47,6 +47,7 @@ export const LINK_WEIGHTS: Record<LinkGene, number> = {
   collide: 1.1,
   pit: 1.6,
   kindle: 1.6,
+  row: 1.6,
   herd: 1.5,
   lure: 1.3,
   carry: 0.8,
@@ -65,4 +66,5 @@ export const LINK_WEIGHTS: Record<LinkGene, number> = {
   trail: 1,
   lay: 1,
   build: 1.2,
+  drop: 2,
 };

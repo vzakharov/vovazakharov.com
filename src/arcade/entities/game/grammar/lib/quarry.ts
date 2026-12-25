@@ -6,6 +6,7 @@ import {
   type Stock,
   stockOf,
   TICKS,
+  type Tile,
   tileOf,
 } from '../../design';
 import { add, addBody, type Draft, leads, type Outcome, pace } from './draft';
@@ -55,6 +56,10 @@ export const changedTile = (draft: Draft): KindId => {
   draft.changed = changed;
   return changed;
 };
+
+/** A tile that is only ever laid, to bring about what the player cannot. */
+export const laidTile = (draft: Draft, rest: Partial<Tile> = {}): KindId =>
+  add(draft, tileOf({ role: 'tool', stock: stockOf(0), ...rest }));
 
 export const seconds = (rolls: Rolls, least: number, most: number): number =>
   rolls.whole('seconds', least, most) * TICKS;
