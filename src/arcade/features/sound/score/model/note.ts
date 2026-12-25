@@ -1,15 +1,12 @@
-import type { Hit, Loud, Voicing } from '../../chip';
+import type { Hit, Loud, Singing, Voicing } from '../../chip';
 import type { Metre } from '../config/metres';
-import type { Scale } from '../lib/scale';
+import type { Scaled } from '../lib/scale';
 import type { Span } from './rhythm';
-
-/** A part of a tune with a pitch. */
-export type Singing = 'lead' | 'chord' | 'bass';
 
 /** How a note is sounded, whatever sounds it. */
 type Way = Loud & {
   /** How stirred up a game has to be for it to sound, from 0 to 1. */
-  since: number;
+  stirredBy: number;
 };
 
 export type Note = Span &
@@ -20,28 +17,46 @@ export type Note = Span &
 export type Pace = { easy: number; pressed: number };
 
 /** Notes that go together, to be sounded once or round and round. */
-export type Passage = { steps: number; pace: Pace; notes: readonly Note[] };
+export type Passage = {
+  stepCount: number;
+  tempo: Pace;
+  notes: readonly Note[];
+};
 
 /** What a machine's music is on: its scale and its bar. */
-export type Ground = { scale: Scale; metre: Metre };
+export type Ground = Scaled & { metre: Metre };
 
 /** That, under so many bars, a chord each, by its root's degree. */
 export type Bars = Ground & { chords: readonly number[] };
 
 export const sung = (
   part: Singing,
-  { at, long }: Span,
-  pitch: number,
+  { onset: at, stepsLong }: Span,
+  semitone: number,
   how: Partial<Way & Voicing> = {},
-): Note => ({ part, at, long, pitch, also: [], loud: 1, since: 0, ...how });
+): Note => ({
+  part,
+  onset: at,
+  stepsLong,
+  semitone,
+  also: [],
+  loudShare: 1,
+  stirredBy: 0,
+  ...how,
+});
 
-export const struck = (at: number, hit: Hit, loud = 1, since = 0): Note => ({
+export const struck = (
+  at: number,
+  hit: Hit,
+  loudShare = 1,
+  stirredBy = 0,
+): Note => ({
   part: 'drums',
-  at,
-  long: 1,
+  onset: at,
+  stepsLong: 1,
   hit,
-  loud,
-  since,
+  loudShare,
+  stirredBy,
 });
 
 /** `pitch` by whole octaves into the one that `from` begins. */

@@ -1,5 +1,6 @@
 export { SHADINGS } from './lib/raster';
 export {
+  type Bearing,
   type Manner,
   OUTLINES,
   type Pose,

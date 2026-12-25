@@ -1,6 +1,5 @@
-import type { Rolls } from '@/arcade/shared/rolls';
-
 import { INK } from '../../colour';
+import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import { playerSpot, type Shown } from './actors';
 import { tileAt } from './flat';
@@ -80,7 +79,12 @@ export function darkOf(
   };
 }
 
-export const floorOf = (rolls: Rolls): Floor => rolls.among('floor', FLOORS);
+/** What the floor is: no more than lines where a screen of dots is all there is between light and dark. */
+export const floorOf = ({ rolls, chip }: Kit): Floor =>
+  rolls.among(
+    'floor',
+    CHIPS[chip].monitor === 'mono' ? (['net', 'glass'] as const) : FLOORS,
+  );
 
 export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
   const { scene } = shown;

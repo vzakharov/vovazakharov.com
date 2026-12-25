@@ -2,9 +2,10 @@ import type { Calls, Making } from '../model/figures';
 import type { Put } from '../model/tape';
 import { liveDeck } from './live';
 
-/** Seconds before a call is due that its making begins, and between two steps of it. */
+/** Seconds before a call is due that its making begins, and between two steps of it: in good time, and once it is due. */
 const BEFORE = 5;
 const EACH = 0.08;
+const LATE = 0.01;
 
 /** Runs `then` once `context`'s clock has got to `until`, which it never does while it stands still; the answer calls it off. */
 function waitOn(
@@ -36,7 +37,7 @@ function waitOn(
  * stops it.
  */
 export function calling(
-  { every, first, figure }: Calls,
+  { period, callPhase, figure }: Calls,
   context: BaseAudioContext,
   out: AudioNode,
   seconds: number,
@@ -47,8 +48,8 @@ export function calling(
   let callOff: (() => void) | null = null;
 
   const sound = (puts: readonly Put[], due: number): void => {
-    for (const { samples, at, until } of puts) {
-      const from = Math.max(deck.now(), due + at);
+    for (const { samples, startsAt: at, endsAt: until } of puts) {
+      const from = Math.max(deck.playhead(), due + at);
       const gone = Math.ceil((from - due - at) * context.sampleRate);
       if (gone >= samples.length || due + until <= from) continue;
       const left = gone === 0 ? samples : samples.slice(gone);
@@ -58,22 +59,24 @@ export function calling(
   };
   const makeOn = (making: Making, nth: number): void => {
     const step = making.next();
+    const due = zero + callPhase + nth * period;
     if (step.done === true) {
-      sound(step.value, zero + first + nth * every);
+      sound(step.value, due);
       waitFor(nth + 1);
       return;
     }
-    callOff = waitOn(context, out, deck.now() + EACH, () => {
+    const now = deck.playhead();
+    callOff = waitOn(context, out, now + (now < due ? EACH : LATE), () => {
       makeOn(making, nth);
     });
   };
   function waitFor(nth: number): void {
-    const due = zero + first + nth * every;
+    const due = zero + callPhase + nth * period;
     callOff = waitOn(context, out, due - BEFORE, () => {
       makeOn(figure(nth), nth);
     });
   }
-  waitFor(Math.max(0, Math.floor((seconds - first) / every)));
+  waitFor(Math.max(0, Math.floor((seconds - callPhase) / period)));
 
   return () => {
     callOff?.();

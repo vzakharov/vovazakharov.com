@@ -11,6 +11,9 @@ export const CHIP_PARTS = [
 ] as const;
 export type Part = (typeof CHIP_PARTS)[number];
 
+/** A part of a tune with a pitch. */
+export type Singing = Extract<Part, 'lead' | 'chord' | 'bass'>;
+
 /** How a volume from 0 to 15 is heard. */
 export type Law =
   | 'linear'

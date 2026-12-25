@@ -1,13 +1,14 @@
-import type { Deck, Samples, Sounding } from './deck';
+import type { Samples } from '../../chip';
+import type { Deck, Sounding } from './deck';
 
 /** Seconds something cut takes to fall silent. */
 const CUT = 0.004;
 
-/** What was put on a tape: when, and until when at the latest. */
-export type Put = { samples: Samples; at: number; until: number };
+/** A stretch of a deck's time. */
+export type Stretch = { startsAt: number; endsAt: number };
 
-/** A stretch of time. */
-type Stretch = { from: number; until: number };
+/** What was put on a tape, over by its end at the latest. */
+export type Put = Stretch & { samples: Samples };
 
 /** A deck that is wound on by hand and kept: for a figure that is played again, and for whoever measures. */
 export type Tape = Deck & {
@@ -20,7 +21,7 @@ export type Tape = Deck & {
 
 /** How much is let through at `t` of what is silenced for `hushes`. */
 function openAt(hushes: readonly Stretch[], t: number): number {
-  for (const { from, until } of hushes) {
+  for (const { startsAt: from, endsAt: until } of hushes) {
     if (t >= from && t < until) return Math.max(0, 1 - (t - from) / CUT);
   }
   return 1;
@@ -33,15 +34,15 @@ export function tapeOf(rate: number): Tape {
   const hushes = new Map<number, Stretch[]>();
   let clock = 0;
   const put = (samples: Samples, at: number): [Put, Sounding] => {
-    const it = { samples, at, until: Number.POSITIVE_INFINITY };
+    const it = { samples, startsAt: at, endsAt: Number.POSITIVE_INFINITY };
     puts.push(it);
     const cut = (until: number): void => {
-      it.until = Math.min(it.until, until);
+      it.endsAt = Math.min(it.endsAt, until);
     };
     return [it, { cut }];
   };
   return {
-    now: () => clock,
+    playhead: () => clock,
     tune: (channel, samples, at) => {
       const [it, sounding] = put(samples, at);
       channels.set(it, channel);
@@ -51,11 +52,11 @@ export function tapeOf(rate: number): Tape {
     hush: (channel, from, until) => {
       const all = hushes.get(channel) ?? [];
       const last = all.at(-1);
-      if (last !== undefined) last.until = Math.min(last.until, from);
-      hushes.set(channel, [...all, { from, until }]);
+      if (last !== undefined) last.endsAt = Math.min(last.endsAt, from);
+      hushes.set(channel, [...all, { startsAt: from, endsAt: until }]);
     },
     stop: () => {
-      for (const it of puts) it.until = Math.min(it.until, clock);
+      for (const it of puts) it.endsAt = Math.min(it.endsAt, clock);
     },
     wind: (at) => {
       clock = at;
@@ -64,10 +65,11 @@ export function tapeOf(rate: number): Tape {
     mixed: (seconds) => {
       const mix = new Float32Array(Math.ceil(seconds * rate));
       for (const it of puts) {
-        const { samples, at, until } = it;
+        const { samples, startsAt: at, endsAt: until } = it;
         const first = Math.round(at * rate);
         const hushed = (hushes.get(channels.get(it) ?? -1) ?? []).filter(
-          (hush) => hush.until > at && hush.from < at + samples.length / rate,
+          (hush) =>
+            hush.endsAt > at && hush.startsAt < at + samples.length / rate,
         );
         for (const [i, sample] of samples.entries()) {
           const slot = first + i;

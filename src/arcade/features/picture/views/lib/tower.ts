@@ -72,13 +72,13 @@ export const towerGazeOf = (kit: Kit): Gaze => gazeBy(kit, towerIn(kit));
 
 /** Round the outside of a tower that turns under the player, and all of it unrolled in a corner. */
 export function towerOf(kit: Kit): Painter {
-  const { design, layout, rolls } = kit;
+  const { design, layout } = kit;
   const { field } = layout;
   const { wide, tall } = design.board;
   const tower = towerIn(kit);
   const { side, reach, middle, sag, topOf } = tower;
   const gaze = gazeBy(kit, tower);
-  const floor = floorOf(rolls);
+  const floor = floorOf(kit);
   const backdrop = backdropOf(kit, true);
   return (canvas, shown) => {
     const { scene, actors } = shown;

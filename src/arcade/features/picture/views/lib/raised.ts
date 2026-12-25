@@ -1,8 +1,8 @@
-import { type Canvas, canvasOf, fill, lay, type Spot } from '../../canvas';
+import { type Canvas, canvasOf, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
+import type { Painter, Shown } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
 import { type Depths, layStanding } from './stand';
@@ -166,12 +166,12 @@ export const raisedGazeOf = (kit: Kit): Gaze => gazeBy(kit, slantOf(kit));
 
 /** The board set aslant, what is solid standing up from it. */
 export function raisedOf(kit: Kit): Painter {
-  const { design, rolls, layout } = kit;
+  const { design, layout } = kit;
   const { field } = layout;
   const slant = slantOf(kit);
   const { across, down, origin } = slant;
   const gaze = gazeBy(kit, slant);
-  const floor = floorOf(rolls);
+  const floor = floorOf(kit);
   const backdrop = backdropOf(kit, false);
   let known: { surface: Surface; board: Canvas; depths: Depths } | null = null;
   const boardOf = (
@@ -198,7 +198,7 @@ export function raisedOf(kit: Kit): Painter {
     }
   };
   return (canvas: Canvas, shown: Shown) => {
-    const { scene, actors } = shown;
+    const { scene } = shown;
     const surface = surfaceOf(kit, shown, floor);
     const isDark = design.laws.dark > 0;
     if (!isDark) backdrop(canvas, field, scene.seconds, 0);
@@ -207,16 +207,5 @@ export function raisedOf(kit: Kit): Painter {
     const sight = gaze.sightOf(shown);
     layStanding(canvas, kit, shown, gaze, { sight, surface, depths });
     if (isDark) hide(canvas, surface);
-    // A mark under the player, to be found by among many.
-    const you = playerSpot(scene, actors);
-    const seen = sight(you.x, you.y, 2.4);
-    if (seen !== null && Math.floor(scene.seconds * 3) % 2 === 0) {
-      fill(canvas, { x: seen.x - 2, y: seen.y, wide: 4, tall: 1 }, INK.text);
-      fill(
-        canvas,
-        { x: seen.x - 1, y: seen.y + 1, wide: 2, tall: 1 },
-        INK.text,
-      );
-    }
   };
 }

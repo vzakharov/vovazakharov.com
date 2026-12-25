@@ -1,4 +1,4 @@
-import { type Canvas, canvasOf, type Span, speckle } from '../../canvas';
+import { type Canvas, canvasOf, inkAt, type Span, speckle } from '../../canvas';
 import { SLOT } from '../../colour';
 import type { Part, Point } from '../model/parts';
 
@@ -147,6 +147,25 @@ export function shaded(picture: Canvas, shading: Shading): Canvas {
         shading !== 'half' && !isIn(x - deep, y) && !isIn(x, y - deep);
       const dim = ink === main ? shade : secondShade;
       canvas.dots[at] = isShady ? dim : isLit && ink === main ? light : ink;
+    }
+  }
+  return canvas;
+}
+
+/** What `picture` is bounded by, and nothing of what is in it. */
+export function hollowed(picture: Canvas): Canvas {
+  const { wide, tall, dots } = picture;
+  const canvas = canvasOf(wide, tall);
+  for (let y = 0; y < tall; y += 1) {
+    for (let x = 0; x < wide; x += 1) {
+      const at = y * wide + x;
+      const isEdge =
+        dots[at] !== 0 &&
+        (inkAt(picture, x - 1, y) === 0 ||
+          inkAt(picture, x + 1, y) === 0 ||
+          inkAt(picture, x, y - 1) === 0 ||
+          inkAt(picture, x, y + 1) === 0);
+      if (isEdge) canvas.dots[at] = SLOT.main;
     }
   }
   return canvas;

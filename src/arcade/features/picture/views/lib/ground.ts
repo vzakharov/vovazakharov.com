@@ -29,11 +29,12 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   const { rolls, design, palette, chip } = kit;
   const { monitor } = CHIPS[chip];
   const isSide = design.laws.pull === 'down';
+  const isDay = palette.hour === 'day';
   const isPlain = monitor !== 'raster' || chip === 'home' || chip === 'office';
   const kind = rolls.weighed<(typeof GROUNDS)[number]>('ground', [
     ['none', 2],
-    ['stars', isSide || palette.hour === 'day' ? 0.5 : 2],
-    ['points', monitor === 'lcd' ? 0 : 1],
+    ['stars', monitor === 'led' ? 0 : isSide || isDay ? 0.5 : 2],
+    ['points', monitor === 'led' ? 0 : 1],
     ['squares', isPlain ? 0 : 2],
     ['scenery', isPlain ? 0 : isSide ? 6 : 2],
   ]);
@@ -89,7 +90,7 @@ export function groundOf(kit: Kit, cell: Span): Ground {
           ['well', 1],
         ],
   );
-  const most = palette.hour === 'day' ? 0.7 : 0.4;
+  const most = isDay ? 0.7 : 0.4;
   let drawn: Canvas | null = null;
   return (canvas, field) => {
     drawn ??= sceneryOf(scenery, rolls.under('ground'), field, most);
