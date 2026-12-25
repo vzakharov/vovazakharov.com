@@ -190,7 +190,15 @@ the matchbox:
 > not by hardcoding)
 
 There are four, one to a room, so the pen has a desk of its own (§ "Paper and
-pens"), and the desk's other side is what a floor with one desk gets.
+pens"), and the desk's other side is what a floor with one desk gets. Then,
+while trying the preview:
+
+> while we're at it: disable cube sounds on floor 2. we disabled on 1, but it
+> permeates to 2
+
+It is the hum the cube gives off on its island, which floors 2 to 4 heard
+through the walls, each half as loud as the one above. None of them does now:
+silent on 2 alone, it would have started again on 3.
 
 ## Design
 
