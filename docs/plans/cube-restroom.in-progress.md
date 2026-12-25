@@ -159,7 +159,12 @@ Then, having seen the first frames of a restroom:
 
 So a key and a button of its own bring the sheet out anywhere (§ "Paper and
 pens"); a restroom is marked by the small plate on its door and nothing else;
-and each one rolls its colours.
+and each one rolls its colours. Then, at a frame of a pen on a metro bench:
+
+> let's make it desks (and desk-like things like lab tables) only
+
+So a pen lies nowhere else, and § "Paper and pens" says which floors that
+leaves.
 
 ## Design
 
@@ -228,11 +233,13 @@ and each one rolls its colours.
   own `about: 'pen'` entry and its own list in the pocket. Beats a third kind of
   `find`: a room has one find, the welcome's room must hold a matchbox and a
   pen, and a new kind would change what lies in rooms today.
-- **Pens lie on desks first, and on whatever else a matchbox may lie on where a
-  room has no desk**, about as often as matchboxes do and never on the floor.
-  Desks alone would leave them on floor 2 only: no other of the first sixty
-  floors has one. The first is a gift like the matchbox beside it: each player's
-  own, gone from the room for whoever has it, written in no public entry.
+- **Pens lie on desks and lab benches and nowhere else**, in about one in 46 of
+  the rooms that have one, as often as a matchbox lies in any. Nine floors stand
+  either: 2 open plan, 5 clean room, 11 wafer, 17 wet lab, 23 agar plate, 29
+  gel, 34 darkroom, 53 stained section and 63 figure 49; none of them has
+  restrooms, so a pen is always carried to where it is used. The first is a gift
+  like the matchbox beside it: each player's own, gone from the room for whoever
+  has it, written in no public entry.
 - **A pen is 19 cubles on the usual curve**, about twice a sheet, since it never
   runs out. All pens are one build, and only the ink differs, every ink as light
   as any other of its depth, so none is illegible on paper.
