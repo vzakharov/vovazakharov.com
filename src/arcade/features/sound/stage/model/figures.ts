@@ -20,8 +20,8 @@ export type Making = Generator<undefined, readonly Put[]>;
 /** How a machine calls to whoever passes, as a function of the shared clock. */
 export type Calls = {
   /** Seconds from one call to the next, and to the first one of all. */
-  every: number;
-  first: number;
+  period: number;
+  offset: number;
   /** Makes the `nth` call. */
   figure: (nth: number) => Making;
 };
@@ -31,9 +31,9 @@ function* performed(
   rig: Rig,
   figure: 'coin' | 'start' | 'won' | 'tune',
 ): Making {
-  const tape = tapeOf(rig.rate);
+  const tape = tapeOf(rig.sampleRate);
   const music = musicOn(rig, tape);
-  const still = { stirred: 0.3, pressed: 0, up: 0, beat: null };
+  const still = { stirred: 0.3, haste: 0, lift: 0, beat: null };
   if (figure === 'tune') music.rest(0);
   else music.jingle([figure], { goesOn: false });
   for (let at = 0; at < TUNED; at += EACH) {
@@ -49,7 +49,7 @@ function* performed(
 
 /** A moment of somebody's play: the button a few times, and what came of it. */
 function* overheard(rig: Rig, design: Design, rolls: Rolls): Making {
-  const tape = tapeOf(rig.rate);
+  const tape = tapeOf(rig.sampleRate);
   const sound = conductEffects(rig, tape);
   const kinds = design.kinds.flatMap(({ role }, kind) =>
     role === 'quarry' || role === 'foe' || role === 'changed' ? [kind] : [],
@@ -81,7 +81,7 @@ export function callsOf(
   name: string | undefined,
   rolls: Rolls,
 ): Calls {
-  const { chip, rate, said } = rig;
+  const { chip, sampleRate: rate, said } = rig;
   const own = rolls
     .shuffled<Figure>('figures', [
       'coin',
@@ -103,12 +103,12 @@ export function callsOf(
     const figure = rolls.among(`figure/${String(nth)}`, figures);
     if (figure === 'says') {
       const samples = said(spoken(chip, speaker, says, rate));
-      return [{ samples, at: 0, until: Number.POSITIVE_INFINITY }];
+      return [{ samples, begins: 0, ends: Number.POSITIVE_INFINITY }];
     }
     return yield* figure === 'play'
       ? overheard(rig, design, rolls.under(`play/${String(nth % 3)}`))
       : performed(rig, figure);
   }
-  const every = 19 + 26 * rolls.share('every');
-  return { every, first: every * rolls.share('first'), figure: made };
+  const period = 19 + 26 * rolls.share('every');
+  return { period, offset: period * rolls.share('first'), figure: made };
 }

@@ -26,7 +26,7 @@ export type Score = {
   metre: MetreName;
   scale: Scale;
   /** How late every other step comes, as a share of one. */
-  swing: number;
+  lilt: number;
   /** Its parts, played round. */
   loop: readonly Passage[];
   /** What goes round instead while what hunts is scared. */
@@ -80,7 +80,7 @@ export function scoreOf(
   );
   const metre = rolls.weighed(
     'metre',
-    METRE_NAMES.map((name) => [name, METRES[name].weight] as const),
+    METRE_NAMES.map((name) => [name, METRES[name].odds] as const),
   );
   const scale = { tonic: rolls.whole('tonic', 57, 68), mode: MODES[mode] };
   const ground = { scale, metre: METRES[metre] };
@@ -120,13 +120,13 @@ export function scoreOf(
     }
   })();
 
-  const one = ({ steps, pace: its, notes }: Passage): Passage => ({
-    steps,
-    pace: its,
+  const one = ({ stepCount: steps, tempo: its, notes }: Passage): Passage => ({
+    stepCount: steps,
+    tempo: its,
     notes: shared(
       notes.map((note) => ({
         ...note,
-        long: Math.min(note.long, steps - note.at),
+        lasts: Math.min(note.lasts, steps - note.onset),
       })),
       chip.channels,
     ),
@@ -143,7 +143,7 @@ export function scoreOf(
     mode,
     metre,
     scale,
-    swing:
+    lilt:
       !isPulse && beat === null && rolls.happens('swings', 0.22)
         ? 0.2 + 0.15 * rolls.share('swing')
         : 0,

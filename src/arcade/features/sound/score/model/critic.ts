@@ -12,7 +12,7 @@ const outside = (value: number, least: number, most: number): number =>
 function barsOf(line: Line, bar: number): Tone[][] {
   const bars = new Map<number, Tone[]>();
   for (const tone of line) {
-    const nth = Math.floor(tone.at / bar);
+    const nth = Math.floor(tone.onset / bar);
     bars.set(nth, [...(bars.get(nth) ?? []), tone]);
   }
   return [...bars.values()];
@@ -31,7 +31,7 @@ const shareOf = (
  * and neither says one thing only nor never the same thing twice.
  */
 export function hardship(line: Line, scale: Scale, bar: number): number {
-  const pitches = line.map(({ degree }) => pitchAt(scale, degree));
+  const pitches = line.map(({ scaleDegree }) => pitchAt(scale, scaleDegree));
   const leaps = pitches.slice(1).map((pitch, n) => pitch - (pitches[n] ?? 0));
   const sizes = leaps.map((leap) => Math.abs(leap));
   const [low, high] = [Math.min(...pitches), Math.max(...pitches)];
@@ -40,23 +40,26 @@ export function hardship(line: Line, scale: Scale, bar: number): number {
     return Math.abs(leap) > 5 && next * leap > 0 && Math.abs(next) > 2;
   });
   const tops = pitches.filter((pitch) => pitch === high).length;
-  const heard = new Set(line.map(({ degree }) => roundTo(degree, 7)));
+  const heard = new Set(line.map(({ scaleDegree }) => roundTo(scaleDegree, 7)));
   const still = sizes.filter((size) => size === 0).length / sizes.length;
 
   const bars = barsOf(line, bar);
   const said = new Set(
     bars.map((tones) =>
-      tones.map(({ at, degree }) => [at % bar, degree].join(':')).join(' '),
+      tones
+        .map(({ onset: at, scaleDegree }) => [at % bar, scaleDegree].join(':'))
+        .join(' '),
     ),
   );
   const flat = shareOf(
     bars,
     (tones) =>
-      tones.length > 3 && new Set(tones.map(({ degree }) => degree)).size < 3,
+      tones.length > 3 &&
+      new Set(tones.map(({ scaleDegree }) => scaleDegree)).size < 3,
   );
   const even = shareOf(
     bars,
-    (tones) => new Set(tones.map(({ long }) => long)).size < 2,
+    (tones) => new Set(tones.map(({ lasts }) => lasts)).size < 2,
   );
   return (
     2 * outside(mean(sizes), 1.6, 3.2) +

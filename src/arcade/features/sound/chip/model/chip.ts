@@ -13,8 +13,8 @@ import type { Wave } from './track';
 /** The box a machine's loudspeaker is in: what it lets out, and what it hums along with. */
 export type Cabinet = {
   /** Hertz below which, and above which, little gets out. */
-  low: number;
-  high: number;
+  lowCut: number;
+  highCut: number;
   ring: { hz: number; q: number; gain: number };
 };
 
@@ -22,7 +22,7 @@ export type Cabinet = {
 export type Chip = Wiring & {
   board: BoardName;
   /** How often its registers are written, a second. */
-  fps: number;
+  frameRate: number;
   waves: Record<Part, Wave>;
   cabinet: Cabinet;
   talks: boolean;
@@ -101,8 +101,8 @@ function waveOf(shape: Shape, rolls: Rolls): Wave {
 
 function cabinetOf(rolls: Rolls): Cabinet {
   return {
-    low: 70 + 70 * rolls.share('low'),
-    high: 4500 + 4500 * rolls.share('high'),
+    lowCut: 70 + 70 * rolls.share('low'),
+    highCut: 4500 + 4500 * rolls.share('high'),
     ring: {
       hz: 260 * 2 ** (2 * rolls.share('ring')),
       q: 0.8 + 1.4 * rolls.share('q'),
@@ -120,7 +120,7 @@ export function chipOf(rolls: Rolls): Chip {
     board,
     law,
     channels,
-    fps: rolls.happens('slow', 0.3) ? 50 : 60,
+    frameRate: rolls.happens('slow', 0.3) ? 50 : 60,
     waves: {
       lead: wave('lead'),
       chord: wave('chord'),

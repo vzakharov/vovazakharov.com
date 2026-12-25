@@ -46,8 +46,8 @@ function followed(
   const danger = dangerOf(standing);
   return {
     stirred: Math.max(progress, danger, round > 1 ? 0.2 : 0),
-    pressed: Math.min(1, leans * progress + (1 - leans / 2) * danger),
-    up: ((round - 1) % 5) + Math.floor(climbs * progress),
+    haste: Math.min(1, leans * progress + (1 - leans / 2) * danger),
+    lift: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
           next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,

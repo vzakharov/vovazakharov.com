@@ -4,7 +4,7 @@ export type Metre = {
   beats: readonly number[];
   /** The beats a snare answers on. */
   answers: readonly number[];
-  weight: number;
+  odds: number;
 };
 
 export const METRE_NAMES = [
@@ -18,13 +18,13 @@ export const METRE_NAMES = [
 export type MetreName = (typeof METRE_NAMES)[number];
 
 export const METRES: Record<MetreName, Metre> = {
-  common: { beats: [4, 4, 4, 4], answers: [1, 3], weight: 58 },
-  waltz: { beats: [4, 4, 4], answers: [1, 2], weight: 9 },
-  jig: { beats: [6, 6], answers: [1], weight: 12 },
+  common: { beats: [4, 4, 4, 4], answers: [1, 3], odds: 58 },
+  waltz: { beats: [4, 4, 4], answers: [1, 2], odds: 9 },
+  jig: { beats: [6, 6], answers: [1], odds: 12 },
   /** Three, three and two eighths. */
-  tresillo: { beats: [6, 6, 4], answers: [2], weight: 9 },
-  seven: { beats: [4, 4, 6], answers: [2], weight: 7 },
-  five: { beats: [6, 6, 4, 4], answers: [2, 3], weight: 5 },
+  tresillo: { beats: [6, 6, 4], answers: [2], odds: 9 },
+  seven: { beats: [4, 4, 6], answers: [2], odds: 7 },
+  five: { beats: [6, 6, 4, 4], answers: [2, 3], odds: 5 },
 };
 
 /** The ways a beat of so many steps can be cut, each with how busy it is, from 0 to 1. */

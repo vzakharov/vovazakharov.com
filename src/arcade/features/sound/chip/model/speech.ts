@@ -22,14 +22,14 @@ const FRAMES = 100;
 /** How a machine talks. */
 export type Speaker = {
   /** Hertz of its voice, which hardly moves. */
-  hz: number;
+  voicedAt: number;
   /** How long it takes over everything, 1 being as long as people do. */
-  slow: number;
+  drawl: number;
 };
 
 export const speakerOf = (rolls: Rolls): Speaker => ({
-  hz: 74 + 70 * rolls.share('hz'),
-  slow: 0.9 + 0.5 * rolls.share('slow'),
+  voicedAt: 74 + 70 * rolls.share('hz'),
+  drawl: 0.9 + 0.5 * rolls.share('slow'),
 });
 
 /** `text` read letter by letter, as a machine reads. */
@@ -66,8 +66,8 @@ export const babble = (rolls: Rolls): string =>
 function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
   const all = phones.map((name) => PHONES[name]);
   return all.flatMap((phone, n) => {
-    const next: Phone = all[n + 1] ?? { ...phone, voice: 0, breath: 0 };
-    const count = Math.max(2, Math.round(phone.frames * slow));
+    const next: Phone = all[n + 1] ?? { ...phone, voice: 0, hiss: 0 };
+    const count = Math.max(2, Math.round(phone.chipFrames * slow));
     return Array.from({ length: count }, (_, frame): Phone => {
       // The mouth is on its way for the last third of a sound.
       const share = Math.max(0, (3 * frame) / count - 2);
@@ -80,8 +80,8 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
           over(three, next.rings[2]),
         ],
         voice: over(phone.voice, next.voice),
-        breath: over(phone.breath, next.breath),
-        frames: 1,
+        hiss: over(phone.hiss, next.hiss),
+        chipFrames: 1,
       };
     });
   });
@@ -90,27 +90,27 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
 /** `text` said by `speaker` out of `chip`'s cabinet at `rate`, about full scale. */
 export function spoken(
   { cabinet }: Chip,
-  { hz, slow }: Speaker,
+  { voicedAt, drawl }: Speaker,
   text: string,
   rate: number,
 ): Float32Array<ArrayBuffer> {
-  const frames = framesOf(phonesOf(text), slow);
+  const frames = framesOf(phonesOf(text), drawl);
   const each = CRUDE / FRAMES;
   const crude = new Float32Array(frames.length * each);
   let phase = 0;
   let bits = 0x5a_5a;
   // Broader the higher they ring, as a mouth does.
   const throats = [70, 110, 170].map((wide) => throat(wide, CRUDE));
-  for (const [n, { rings, voice, breath }] of frames.entries()) {
+  for (const [n, { rings, voice, hiss }] of frames.entries()) {
     const falls = 1 - (0.12 * n) / frames.length;
     for (let i = 0; i < each; i += 1) {
-      phase += (hz * falls) / CRUDE;
+      phase += (voicedAt * falls) / CRUDE;
       const isPulse = phase >= 1;
       if (isPulse) phase -= 1;
       const fed = (bits ^ (bits >> 1)) & 1;
       bits = (bits >> 1) | (fed << 14);
       const source =
-        voice * (isPulse ? 6 : -0.08) + breath * ((bits & 1) * 2 - 1);
+        voice * (isPulse ? 6 : -0.08) + hiss * ((bits & 1) * 2 - 1);
       let sample = 0;
       for (const [nth, ring] of throats.entries()) {
         sample += (ring(source, rings[nth] ?? 0) * 3) / (3 + nth);

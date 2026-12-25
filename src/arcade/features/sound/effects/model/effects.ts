@@ -13,9 +13,9 @@ export type Effect = {
   /** What no other effect of the machine is called, unless it sounds the same. */
   name: string;
   /** Which of two at once is heard, and which a channel is taken from. */
-  weight: number;
+  matters: number;
   /** From 0 to 1: how loud it is among the machine's effects. */
-  loud: number;
+  loudness: number;
   tone?: Track;
   burst?: Track;
 };
@@ -64,12 +64,12 @@ const CLIMB = 14;
 const jumbled = (rows: readonly Row[]): Row[] =>
   rows.map((row, n) => ({
     ...row,
-    pitch: row.pitch - 48 + ((n * 7) % 5) * 3,
+    semitone: row.semitone - 48 + ((n * 7) % 5) * 3,
   }));
 
 const trackOf = (wave: Wave, rows: readonly Row[], off: number): Track => ({
   wave,
-  rows: rows.map((row) => ({ ...row, pitch: row.pitch + off })),
+  rows: rows.map((row) => ({ ...row, semitone: row.semitone + off })),
 });
 
 /** What the machine sounds as something happens to one of `kind`. */
@@ -97,8 +97,8 @@ export function effectsOf(
   };
   return (what, kind, { progress, nth: all }) => {
     const nth = all % DETUNES.length;
-    const reached = Math.round(CLIMB * Math.max(0, Math.min(1, progress)));
-    const mark = marks[kind] ?? { degree: 0, colour: 0.5, leap: 2 };
+    const climbed = Math.round(CLIMB * Math.max(0, Math.min(1, progress)));
+    const mark = marks[kind] ?? { scaleDegree: 0, timbre: 0.5, interval: 2 };
     const meaning = meaningOf(design, what, kind);
     const isCommon = isCommonIn(design, kind);
     const { tone, burst } = cryOf(
@@ -107,18 +107,18 @@ export function effectsOf(
       askOf(mark, scale, {
         meaning,
         isCommon,
-        reached,
+        climbed,
         nth,
-        rolls,
+        dice: rolls,
       }),
     );
     const off = DETUNES[nth] ?? 0;
     const { waves } = chip;
     return {
-      name: [what, kind, reached, nth].join('/'),
-      weight:
+      name: [what, kind, climbed, nth].join('/'),
+      matters:
         WEIGHTS[what] + (meaning === 'plain' ? 0 : 1) - (isCommon ? 2 : 0),
-      loud: what === 'die' ? 1 : SOFT.has(what) || isCommon ? 0.5 : 0.8,
+      loudness: what === 'die' ? 1 : SOFT.has(what) || isCommon ? 0.5 : 0.8,
       ...(tone && {
         // What is short and soft stays so in any manner.
         tone: trackOf(

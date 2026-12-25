@@ -3,7 +3,7 @@ export const TEMPERS = ['threat', 'haste', 'calm', 'puzzle'] as const;
 export type Temper = Record<(typeof TEMPERS)[number], number>;
 
 /** How likely something is, and what each temper adds to that. */
-export type Suited = { weight: number; suits: Partial<Temper> };
+export type Suited = { odds: number; suits: Partial<Temper> };
 
 export type Mode = Suited & {
   /** Its seven degrees, in semitones over the first. */
@@ -36,91 +36,91 @@ export const MODES: Record<ModeName, Mode> = {
     semis: [0, 2, 4, 5, 7, 9, 11],
     skips: [],
     leads: 4,
-    weight: 3,
+    odds: 3,
     suits: { haste: 4, calm: 3, puzzle: 4 },
   },
   mixolydian: {
     semis: [0, 2, 4, 5, 7, 9, 10],
     skips: [],
     leads: 6,
-    weight: 2,
+    odds: 2,
     suits: { haste: 4, calm: 1 },
   },
   lydian: {
     semis: [0, 2, 4, 6, 7, 9, 11],
     skips: [],
     leads: 1,
-    weight: 1,
+    odds: 1,
     suits: { calm: 4, puzzle: 4 },
   },
   dorian: {
     semis: [0, 2, 3, 5, 7, 9, 10],
     skips: [],
     leads: 6,
-    weight: 2,
+    odds: 2,
     suits: { haste: 4, puzzle: 3, threat: 1 },
   },
   minor: {
     semis: [0, 2, 3, 5, 7, 8, 10],
     skips: [],
     leads: 6,
-    weight: 2,
+    odds: 2,
     suits: { threat: 3, haste: 3 },
   },
   harmonic: {
     semis: [0, 2, 3, 5, 7, 8, 11],
     skips: [],
     leads: 4,
-    weight: 1,
+    odds: 1,
     suits: { threat: 5, puzzle: 2 },
   },
   phrygian: {
     semis: [0, 1, 3, 5, 7, 8, 10],
     skips: [],
     leads: 1,
-    weight: 0.5,
+    odds: 0.5,
     suits: { threat: 5 },
   },
   spanish: {
     semis: [0, 1, 4, 5, 7, 8, 10],
     skips: [],
     leads: 1,
-    weight: 0.5,
+    odds: 0.5,
     suits: { threat: 4, haste: 1 },
   },
   hungarian: {
     semis: [0, 2, 3, 6, 7, 8, 11],
     skips: [],
     leads: 4,
-    weight: 0.3,
+    odds: 0.3,
     suits: { threat: 3, puzzle: 1 },
   },
   'five of major': {
     semis: [0, 2, 4, 5, 7, 9, 11],
     skips: [3, 6],
     leads: 4,
-    weight: 1.5,
+    odds: 1.5,
     suits: { calm: 4, haste: 2, puzzle: 1 },
   },
   'five of minor': {
     semis: [0, 2, 3, 5, 7, 8, 10],
     skips: [1, 5],
     leads: 6,
-    weight: 1.5,
+    odds: 1.5,
     suits: { haste: 3, threat: 2 },
   },
   hirajoshi: {
     semis: [0, 2, 3, 5, 7, 8, 10],
     skips: [3, 6],
     leads: 6,
-    weight: 0.5,
+    odds: 0.5,
     suits: { calm: 3, puzzle: 3 },
   },
   insen: {
     semis: [0, 1, 3, 5, 7, 8, 10],
     skips: [2, 5],
     leads: 1,
-    weight: 0.3,
+    odds: 0.3,
     suits: { calm: 2, threat: 1, puzzle: 2 },
   },
 };

@@ -1,14 +1,14 @@
 /** What a channel's registers hold through one frame. */
 export type Row = {
   /** In semitones, 69 being 440 Hz; of a noise, the pitch of the clock that shakes it. */
-  pitch: number;
+  semitone: number;
   /** From 0 to 15. */
   volume: number;
   /**
    * What the wave makes of it: how wide a pulse is, how bright a bell, whether
    * a noise comes round soon enough to hum.
    */
-  colour: number;
+  timbre: number;
 };
 
 /** A channel's own shape of wave. */

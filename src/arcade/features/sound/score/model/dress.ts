@@ -15,24 +15,24 @@ const eachBar = (
 ): Note[] => chords.flatMap((root, bar) => of(root, bar * stepsOf(metre), bar));
 
 /** The chord's tones one after another, in an order by dice that is the same in every bar. */
-function rolled(bars: Bars, rolls: Rolls, loud: number): Note[] {
+function rolled(bars: Bars, rolls: Rolls, loudness: number): Note[] {
   const { scale, metre } = bars;
   const every = rolls.among('every', [1, 2, 2]);
   const order = rolls.shuffled('order', [0, 1, 2, 3]);
-  const long = rolls.among('cycle', [4, 4, 3, 6]);
+  const lasts = rolls.among('cycle', [4, 4, 3, 6]);
   return eachBar(bars, (root, from) => {
     const low = foldedInto(pitchAt(scale, root), MIDDLE);
     const tones = [0, ...chordOver(scale, root), 12];
     return Array.from({ length: stepsOf(metre) / every }, (_, n) => {
-      const nth = order[(n % long) % order.length] ?? 0;
-      const span = { at: from + n * every, long: every };
-      return sung('chord', span, low + (tones[nth] ?? 0), { loud });
+      const nth = order[(n % lasts) % order.length] ?? 0;
+      const span = { onset: from + n * every, lasts: every };
+      return sung('chord', span, low + (tones[nth] ?? 0), { loudness });
     });
   });
 }
 
 /** One long tone a bar, going as little up or down as the chords let it. */
-function countered(bars: Bars, loud: number): Note[] {
+function countered(bars: Bars, loudness: number): Note[] {
   const { scale, metre } = bars;
   let last = -4;
   return eachBar(bars, (root, from) => {
@@ -40,10 +40,10 @@ function countered(bars: Bars, loud: number): Note[] {
     return [
       sung(
         'chord',
-        { at: from, long: stepsOf(metre) - 1 },
+        { onset: from, lasts: stepsOf(metre) - 1 },
         pitchAt(scale, last),
         {
-          loud,
+          loudness,
         },
       ),
     ];
@@ -70,9 +70,9 @@ export function dressed(
       return eachBar(bars, (root, at) => [
         sung(
           'chord',
-          { at, long: steps },
+          { onset: at, lasts: steps },
           foldedInto(pitchAt(scale, root), MIDDLE),
-          { also: chordOver(scale, root), loud: 0.6 },
+          { also: chordOver(scale, root), loudness: 0.6 },
         ),
       ]);
     }
@@ -82,9 +82,9 @@ export function dressed(
           const at = from + start + (metre.beats[n] ?? 4) / 2;
           return sung(
             'chord',
-            { at, long: 1 },
+            { onset: at, lasts: 1 },
             foldedInto(pitchAt(scale, root), MIDDLE),
-            { also: chordOver(scale, root), loud: 0.75 },
+            { also: chordOver(scale, root), loudness: 0.75 },
           );
         }),
       );
@@ -95,33 +95,35 @@ export function dressed(
     case 'echo': {
       const late = rolls.among('late', [2, 3, 3, 4]);
       const all = steps * chords.length;
-      return line.flatMap(({ at: from, long, degree }) => {
+      return line.flatMap(({ onset: from, lasts, scaleDegree }) => {
         const at = (from + late) % all;
-        const pitch = pitchAt(scale, degree);
+        const pitch = pitchAt(scale, scaleDegree);
         const isRubbed = line.some(
           (tone) =>
-            tone.at < at + long &&
-            tone.at + tone.long > at &&
-            rubs(pitchAt(scale, tone.degree) - pitch),
+            tone.onset < at + lasts &&
+            tone.onset + tone.lasts > at &&
+            rubs(pitchAt(scale, tone.scaleDegree) - pitch),
         );
         return isRubbed
           ? []
-          : [sung('chord', { at, long }, pitch, { loud: 0.45 })];
+          : [sung('chord', { onset: at, lasts }, pitch, { loudness: 0.45 })];
       });
     }
     case 'shadow': {
-      return line.flatMap(({ at, long, degree }) => {
-        if (stressOf(metre, at) < 2 && long < 3) return [];
+      return line.flatMap(({ onset: at, lasts, scaleDegree }) => {
+        if (stressOf(metre, at) < 2 && lasts < 3) return [];
         const root = chords[Math.floor(at / steps)] ?? 0;
         const under = nearest(
-          degree - 3,
+          scaleDegree - 3,
           (tone) =>
-            tone <= degree - 2 &&
+            tone <= scaleDegree - 2 &&
             isTone(tone, root) &&
             !scale.mode.skips.includes(roundTo(tone, 7)),
         );
         return [
-          sung('chord', { at, long }, pitchAt(scale, under), { loud: 0.7 }),
+          sung('chord', { onset: at, lasts }, pitchAt(scale, under), {
+            loudness: 0.7,
+          }),
         ];
       });
     }

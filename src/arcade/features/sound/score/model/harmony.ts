@@ -8,7 +8,7 @@ const ROOT_MOVES = [0, 2, 1, 5, 2.5, 3, 2.5] as const;
 /** What a phrase comes to rest on: home, or the chord that wants to go there. */
 export type Rest = 'home' | 'open';
 
-type ChordsOfParams = { first: number; rest: Rest };
+type ChordsOfParams = { opensOn: number; rest: Rest };
 
 /**
  * The roots of `bars` chords, a bar each, from `first` to a rest; the one
@@ -17,7 +17,7 @@ type ChordsOfParams = { first: number; rest: Rest };
 export function chordsOf(
   scale: Scale,
   bars: number,
-  { first, rest }: ChordsOfParams,
+  { opensOn: first, rest }: ChordsOfParams,
   rolls: Rolls,
 ): number[] {
   const { leads } = scale.mode;

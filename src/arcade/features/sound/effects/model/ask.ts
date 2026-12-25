@@ -8,10 +8,10 @@ import type { Meaning } from './meaning';
 /** What a kind sounds like whatever befalls it, which no other kind in its game does. */
 export type Mark = {
   /** Its own degree of the scale. */
-  degree: number;
+  scaleDegree: number;
   /** The colour of its tone, and the interval it speaks in, in degrees. */
-  colour: number;
-  leap: number;
+  timbre: number;
+  interval: number;
 };
 
 /** What has come about, and when. */
@@ -20,11 +20,11 @@ type Occasion = {
   /** Whether there are so many of the kind that what befalls one of them is heard all the time. */
   isCommon: boolean;
   /** The degree that the round's nearness to its aim has climbed to. */
-  reached: number;
+  climbed: number;
   /** How many times it has been asked for before, of a few that are told apart. */
   nth: number;
   /** The machine's own dice, the same whatever happens. */
-  rolls: Rolls;
+  dice: Rolls;
 };
 
 /** Where and how a machine is asked for one cry. */
@@ -42,7 +42,7 @@ export type Cry = { tone?: readonly Row[]; burst?: readonly Row[] };
 export const ways =
   (name: string, all: ReadonlyArray<(ask: Ask) => Cry>) =>
   (ask: Ask): Cry =>
-    ask.rolls.among(name, all)(ask);
+    ask.dice.among(name, all)(ask);
 
 /** The clock of a noise for what has a pitch of its own. */
 export const clockOf = (own: number): number => 104 + (own - 69) * 0.9;
@@ -78,11 +78,11 @@ export function marksOf(
   return kinds.map((_, kind) => {
     const of = rolls.under(String(kind));
     return {
-      degree: Math.round(
+      scaleDegree: Math.round(
         5 + apart * (order.indexOf(kind) - (kinds.length - 1) / 2),
       ),
-      colour: isBell ? 1 + 3 * of.share('bright') : of.among('duty', DUTIES),
-      leap: of.among('leap', [2, 4, 3, 7]),
+      timbre: isBell ? 1 + 3 * of.share('bright') : of.among('duty', DUTIES),
+      interval: of.among('leap', [2, 4, 3, 7]),
     };
   });
 }
@@ -90,6 +90,6 @@ export function marksOf(
 export const askOf = (mark: Mark, scale: Scale, occasion: Occasion): Ask => ({
   ...mark,
   ...occasion,
-  own: pitchAt(scale, mark.degree),
+  own: pitchAt(scale, mark.scaleDegree),
   at: (degree) => pitchAt(scale, degree),
 });

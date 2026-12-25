@@ -65,7 +65,7 @@ function themeOf(
   const away = [3, 5, 2, 4].filter((root) => isSound(scale, root));
   const from = away.length === 0 ? 0 : rolls.among('away', away);
   const four = (name: string, first: number, rest: 'home' | 'open') =>
-    chordsOf(scale, 4, { first, rest }, rolls.under(name));
+    chordsOf(scale, 4, { opensOn: first, rest }, rolls.under(name));
   // A round's halves lie over each other, so they are on the same chords.
   const homeward = four('homeward', 0, 'home');
   const tells = joined(
@@ -189,27 +189,27 @@ export function tuneOf(
     // A groove only says something in the second half of every four bars.
     const heard =
       kind === 'groove'
-        ? line.filter(({ at }) => at % (steps / 2) >= steps / 4)
+        ? line.filter(({ onset: at }) => at % (steps / 2) >= steps / 4)
         : line;
     const dress = setting.dresses[isAway ? 1 : isAgain ? 2 : 0] ?? 'none';
     const notes: Note[] = heard.map((tone) =>
-      sung('lead', tone, pitchAt(scale, tone.degree)),
+      sung('lead', tone, pitchAt(scale, tone.scaleDegree)),
     );
     const under: Note[] =
       kind === 'round'
-        ? line.map(({ at, long, degree }) =>
+        ? line.map(({ onset: at, lasts, scaleDegree }) =>
             sung(
               'chord',
-              { at: (at + steps / 2) % steps, long },
-              pitchAt(scale, degree - 7),
-              { loud: 0.7 },
+              { onset: (at + steps / 2) % steps, lasts },
+              pitchAt(scale, scaleDegree - 7),
+              { loudness: 0.7 },
             ),
           )
         : dressed(dress, line, bars, rolls.under(`dress/${String(nth)}`));
     const bass = setting.basses[isAway ? 1 : 0] ?? 'pulse';
     return {
-      steps,
-      pace,
+      stepCount: steps,
+      tempo: pace,
       notes: [
         ...notes,
         ...under,

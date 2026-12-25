@@ -22,12 +22,12 @@ function forceOf(law: Law, volume: number): number {
 /** `samples` as they come out of the cabinet, in place. */
 export function boxed<T extends Float32Array>(
   samples: T,
-  { low, high, ring }: Cabinet,
+  { lowCut, highCut, ring }: Cabinet,
   rate: number,
 ): T {
-  const deep = highpass(low, 0.75, rate);
+  const deep = highpass(lowCut, 0.75, rate);
   const rings = peaking(ring.hz, ring.q, ring.gain, rate);
-  const shut = lowpass(high, 0.7, rate);
+  const shut = lowpass(highCut, 0.7, rate);
   for (let i = 0; i < samples.length; i += 1) {
     samples[i] = shut(rings(deep(samples[i] ?? 0)));
   }
@@ -41,28 +41,28 @@ export function boxed<T extends Float32Array>(
 
 /** What `track` sounds like from the chip's own cabinet at `rate`, about full scale at volume 15. */
 export function voiced(
-  { law, fps, cabinet }: Chip,
+  { law, frameRate, cabinet }: Chip,
   { wave, rows }: Track,
   rate: number,
 ): Float32Array<ArrayBuffer> {
   const samples = new Float32Array(
-    Math.round((rows.length / fps + TAIL) * rate),
+    Math.round((rows.length / frameRate + TAIL) * rate),
   );
   const next = oscillatorOf(wave);
   const isSmooth = law === 'smooth';
   const narrows = law === 'bit' && wave.shape === 'pulse';
   for (const [n, row] of rows.entries()) {
-    const begins = Math.round((n * rate) / fps);
-    const ends = Math.round(((n + 1) * rate) / fps);
+    const begins = Math.round((n * rate) / frameRate);
+    const ends = Math.round(((n + 1) * rate) / frameRate);
     const then: Row = isSmooth ? (rows[n + 1] ?? { ...row, volume: 0 }) : row;
     const force = forceOf(law, row.volume);
     const slope = (forceOf(law, then.volume) - force) / (ends - begins);
-    const step = hzOf(row.pitch) / rate;
+    const step = hzOf(row.semitone) / rate;
     const bends = isSmooth && row.volume > 0 && then.volume > 0;
     const steeper = bends
-      ? (hzOf(then.pitch) / rate - step) / (ends - begins)
+      ? (hzOf(then.semitone) / rate - step) / (ends - begins)
       : 0;
-    const colour = narrows ? (row.colour * row.volume) / 15 : row.colour;
+    const colour = narrows ? (row.timbre * row.volume) / 15 : row.timbre;
     if (force === 0 && slope === 0) continue;
     for (let i = begins; i < ends; i += 1) {
       const gone = i - begins;

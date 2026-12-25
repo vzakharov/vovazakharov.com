@@ -26,7 +26,7 @@ type Singing = 'lead' | 'chord' | 'bass';
 /** Everything of a machine's sound but the playing of it. */
 export type Rig = {
   /** Samples a second of all it makes. */
-  rate: number;
+  sampleRate: number;
   chip: Chip;
   score: Score;
   effects: Effects;
@@ -80,7 +80,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
   const sounded = (track: Track): Samples => voiced(chip, track, rate);
   /** What brings `samples` to the level of `part`. */
   const gainOf = (part: Part, samples: Samples, over?: number): number =>
-    (trim.loud * LEVELS[part].loud) /
+    (trim.loudness * LEVELS[part].loudness) /
     Math.max(1e-6, loudnessOf(samples, rate, over));
   const under = (part: Part, samples: Samples, gain: number): Samples =>
     levelled(samples, gain, trim.most * LEVELS[part].most);
@@ -93,18 +93,18 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
     );
     const taken = sounded(
       played(instrument, {
-        pitch: TAKEN_AT[part],
-        frames: Math.round(TAKEN_OVER * chip.fps),
+        semitone: TAKEN_AT[part],
+        chipFrames: Math.round(TAKEN_OVER * chip.frameRate),
         also: [],
-        loud: 1,
+        loudness: 1,
       }),
     );
     const gain = gainOf(part, taken, TAKEN_OVER);
     return (asked: Asked): Samples =>
       under(
         part,
-        sounded(played(instrument, { ...asked, loud: 1 })),
-        gain * asked.loud,
+        sounded(played(instrument, { ...asked, loudness: 1 })),
+        gain * asked.loudness,
       );
   };
   const band = {
@@ -117,7 +117,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
   const keep = keeper(KEPT * rate);
 
   return {
-    rate,
+    sampleRate: rate,
     chip,
     score,
     effects: effectsOf(design, chip, score.scale, rolls.under('effects')),
@@ -132,7 +132,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
       if (track === undefined) return null;
       return keep(`${part}/${effect.name}`, () => {
         const samples = sounded(track);
-        return under(part, samples, gainOf(part, samples) * effect.loud);
+        return under(part, samples, gainOf(part, samples) * effect.loudness);
       });
     },
     said: (samples) => under('tone', samples, gainOf('tone', samples)),

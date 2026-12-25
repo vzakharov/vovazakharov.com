@@ -37,7 +37,7 @@ function waitOn(
  * stops it.
  */
 export function calling(
-  { every, first, figure }: Calls,
+  { period, offset, figure }: Calls,
   context: BaseAudioContext,
   out: AudioNode,
   seconds: number,
@@ -48,8 +48,8 @@ export function calling(
   let callOff: (() => void) | null = null;
 
   const sound = (puts: readonly Put[], due: number): void => {
-    for (const { samples, at, until } of puts) {
-      const from = Math.max(deck.now(), due + at);
+    for (const { samples, begins: at, ends: until } of puts) {
+      const from = Math.max(deck.clock(), due + at);
       const gone = Math.ceil((from - due - at) * context.sampleRate);
       if (gone >= samples.length || due + until <= from) continue;
       const left = gone === 0 ? samples : samples.slice(gone);
@@ -59,24 +59,24 @@ export function calling(
   };
   const makeOn = (making: Making, nth: number): void => {
     const step = making.next();
-    const due = zero + first + nth * every;
+    const due = zero + offset + nth * period;
     if (step.done === true) {
       sound(step.value, due);
       waitFor(nth + 1);
       return;
     }
-    const now = deck.now();
+    const now = deck.clock();
     callOff = waitOn(context, out, now + (now < due ? EACH : LATE), () => {
       makeOn(making, nth);
     });
   };
   function waitFor(nth: number): void {
-    const due = zero + first + nth * every;
+    const due = zero + offset + nth * period;
     callOff = waitOn(context, out, due - BEFORE, () => {
       makeOn(figure(nth), nth);
     });
   }
-  waitFor(Math.max(0, Math.floor((seconds - first) / every)));
+  waitFor(Math.max(0, Math.floor((seconds - offset) / period)));
 
   return () => {
     callOff?.();

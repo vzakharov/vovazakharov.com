@@ -19,7 +19,7 @@ import { sessionOf } from '@/arcade/widgets/machine';
 export type Machine = { design: Design; rolls: Rolls; name?: string };
 
 /** How long is taped, and at how many samples a second. */
-export type Reel = { seconds: number; rate: number };
+export type Reel = { seconds: number; sampleRate: number };
 
 const FRAME = 1 / 60;
 
@@ -38,7 +38,7 @@ const UNSEEN: Picture = {
 /** A beginner at the machine from the coin on, and another coin after each last life. */
 export function playTaped(
   machine: Machine,
-  { seconds, rate }: Reel,
+  { seconds, sampleRate: rate }: Reel,
 ): { samples: Float32Array; told: number; coins: number } {
   const { tape, playOn: seated } = onTape(machine, rate);
   const { design } = machine;
@@ -94,7 +94,7 @@ export function playTaped(
 /** The tune by itself, from the coin on: a game in which nothing ever happens. */
 export function tuneTaped(
   machine: Machine,
-  { seconds, rate }: Reel,
+  { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, voice } = onTape(machine, rate);
   const game = gameOf(machine.design);
@@ -110,7 +110,7 @@ export function tuneTaped(
 /** A machine's calls to whoever passes, a second apart rather than as far as they are in a room. */
 export function callsTaped(
   machine: Machine,
-  { seconds, rate }: Reel,
+  { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, calls } = onTape(machine, rate);
   for (let [nth, from] = [0, 0.2]; from < seconds; nth += 1) {
@@ -118,7 +118,7 @@ export function callsTaped(
     let step = making.next();
     while (step.done !== true) step = making.next();
     let gone = 0;
-    for (const { samples, at, until } of step.value) {
+    for (const { samples, begins: at, ends: until } of step.value) {
       const end = Math.min(until, at + samples.length / rate);
       tape.over(samples, from + at).cut(from + end);
       gone = Math.max(gone, end);

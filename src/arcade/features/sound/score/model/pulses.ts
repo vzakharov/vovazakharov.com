@@ -23,26 +23,26 @@ const BEATS = [
   [0, -2, -1, -3],
 ] as const;
 
-/** Two to four low notes, over and over; from `since` on, for one that keeps silent until then. */
-export function heartOf(scale: Scale, rolls: Rolls, since = 0): Passage[] {
+/** Two to four low notes, over and over; from `stirredBy` on, for one that keeps silent until then. */
+export function heartOf(scale: Scale, rolls: Rolls, stirredBy = 0): Passage[] {
   const beats = rolls.among('beats', BEATS);
   const low = foldedInto(scale.tonic, 43);
   const thumps = rolls.happens('thumps', 0.5);
   return [
     {
-      steps: beats.length,
-      pace: {
+      stepCount: beats.length,
+      tempo: {
         easy: 0.55 + 0.25 * rolls.share('easy'),
         pressed: 0.13 + 0.05 * rolls.share('pressed'),
       },
       notes: beats.flatMap((degree, at) => {
         const pitch = low + pitchAt(scale, degree) - scale.tonic;
-        const span = { at, long: 0.3 };
+        const span = { onset: at, lasts: 0.3 };
         return [
-          sung('bass', span, pitch, { since }),
+          sung('bass', span, pitch, { stirredBy }),
           // Its octave, for a loudspeaker with nothing to say to the first.
-          sung('chord', span, pitch + 12, { since, loud: 0.8 }),
-          ...(thumps ? [struck(at, 'kick', 0.8, since)] : []),
+          sung('chord', span, pitch + 12, { stirredBy, loudness: 0.8 }),
+          ...(thumps ? [struck(at, 'kick', 0.8, stirredBy)] : []),
         ];
       }),
     },
@@ -57,14 +57,14 @@ export function sirenOf(scale: Scale, rolls: Rolls): Passage[] {
   const over = rolls.among('over', [1, 2, 4]);
   const breath = rolls.whole('breath', 1, 3);
   return [0, 0, over, 0].map((degree) => ({
-    steps: 4 + breath,
-    pace: { easy: every, pressed: every * 0.45 },
+    stepCount: 4 + breath,
+    tempo: { easy: every, pressed: every * 0.45 },
     notes: [
       sung(
         'lead',
-        { at: 0, long: 4 },
+        { onset: 0, lasts: 4 },
         low + pitchAt(scale, degree) - scale.tonic,
-        { loud: 0.5, wail: { depth, rounds: 4 } },
+        { loudness: 0.5, wail: { depth, rounds: 4 } },
       ),
     ],
   }));
@@ -94,7 +94,7 @@ export function phasesOf(
   const high = figure('high', over);
   const low = figure('low', under);
   const passage = (name: string, rest: 'home' | 'open'): Passage => {
-    const roots = chordsOf(scale, 4, { first: 0, rest }, rolls.under(name));
+    const roots = chordsOf(scale, 4, { opensOn: 0, rest }, rolls.under(name));
     const notes = roots.flatMap((root, nth): Note[] => {
       const from = nth * 2 * steps;
       const tones = Array.from(
@@ -112,9 +112,9 @@ export function phasesOf(
           const step = of[(at / every) % of.length] ?? 0;
           return sung(
             part,
-            { at, long: every },
+            { onset: at, lasts: every },
             pitchAt(scale, tones[up + step] ?? 0),
-            { loud: part === 'lead' ? 0.85 : 0.6 },
+            { loudness: part === 'lead' ? 0.85 : 0.6 },
           );
         });
       return [
@@ -122,13 +122,13 @@ export function phasesOf(
         ...voice('chord', low, 0),
         sung(
           'bass',
-          { at: from, long: 2 * steps },
+          { onset: from, lasts: 2 * steps },
           foldedInto(pitchAt(scale, root), 40),
-          { since: 0.1 },
+          { stirredBy: 0.1 },
         ),
       ];
     });
-    return { steps: 8 * steps, pace, notes };
+    return { stepCount: 8 * steps, tempo: pace, notes };
   };
   return [passage('one', 'open'), passage('two', 'home')];
 }
@@ -147,14 +147,18 @@ export function scareOf(scale: Scale, rolls: Rolls): Passage {
   const each = 0.065 + 0.025 * rolls.share('each');
   const high = foldedInto(scale.tonic, 66);
   return {
-    steps: steps.length,
-    pace: { easy: each, pressed: each },
+    stepCount: steps.length,
+    tempo: { easy: each, pressed: each },
     notes: [
       ...steps.map((off, at) =>
-        sung('lead', { at, long: 1 }, high + off, { loud: 0.7 }),
+        sung('lead', { onset: at, lasts: 1 }, high + off, { loudness: 0.7 }),
       ),
       ...[0, 4].map((at) =>
-        sung('bass', { at, long: 2 }, foldedInto(scale.tonic + 1.5 * at, 43)),
+        sung(
+          'bass',
+          { onset: at, lasts: 2 },
+          foldedInto(scale.tonic + 1.5 * at, 43),
+        ),
       ),
     ],
   };

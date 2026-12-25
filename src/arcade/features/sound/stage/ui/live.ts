@@ -58,7 +58,7 @@ export function liveDeck(context: BaseAudioContext, out: AudioNode): Deck {
   };
 
   return {
-    now: () => context.currentTime,
+    clock: () => context.currentTime,
     tune: (channel, samples, at) => start(samples, at, channelOf(channel)),
     over: (samples, at) => start(samples, at, master),
     hush: (channel, from, until) => {

@@ -13,11 +13,11 @@ const TOGETHER = 2;
 const NEARLY_OVER = 0.35;
 
 /** An effect on a channel: how much it matters, and until when. */
-type Held = Sounding & { weight: number; from: number; until: number };
+type Held = Sounding & { matters: number; begins: number; ends: number };
 
 /** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter. */
 export function conductEffects(
-  { rate, chip, effects, cry }: Rig,
+  { sampleRate: rate, chip, effects, cry }: Rig,
   deck: Deck,
 ): (heard: Heard, progress: number) => void {
   const held = new Map<number, Held>();
@@ -25,13 +25,13 @@ export function conductEffects(
 
   const isFree = (channel: number, weight: number): boolean => {
     const had = held.get(channel);
-    if (had === undefined || weight >= had.weight) return true;
-    const left = (had.until - deck.now()) / (had.until - had.from);
+    if (had === undefined || weight >= had.matters) return true;
+    const left = (had.ends - deck.clock()) / (had.ends - had.begins);
     return left < NEARLY_OVER;
   };
 
   return (heard, progress) => {
-    const at = deck.now();
+    const at = deck.clock();
     const asked = heard.map(([what, kind]) => {
       const key = `${what}/${String(kind)}`;
       const nth = times.get(key) ?? 0;
@@ -40,12 +40,12 @@ export function conductEffects(
     });
     const taken = new Set<number>();
     for (const effect of asked
-      .toSorted((one, other) => other.weight - one.weight)
+      .toSorted((one, other) => other.matters - one.matters)
       .slice(0, TOGETHER)) {
-      const { weight } = effect;
+      const { matters } = effect;
       for (const part of ['tone', 'burst'] as const) {
         const channel = chip.channels[part];
-        if (taken.has(channel) || !isFree(channel, weight)) continue;
+        if (taken.has(channel) || !isFree(channel, matters)) continue;
         const samples = cry(part, effect);
         if (samples === null) continue;
         const until = at + samples.length / rate;
@@ -53,7 +53,7 @@ export function conductEffects(
         held.get(channel)?.cut(at);
         deck.hush(channel, at, until);
         const sounding = deck.over(samples, at);
-        held.set(channel, { ...sounding, weight, from: at, until });
+        held.set(channel, { ...sounding, matters, begins: at, ends: until });
       }
     }
   };

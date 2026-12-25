@@ -26,18 +26,18 @@ export type Instrument = {
 };
 
 /** From 0 to 1. */
-export type Loud = { loud: number };
+export type Loud = { loudness: number };
 
 /** What an instrument sounds for as long as it is asked to. */
 export type Voicing = {
-  pitch: number;
+  semitone: number;
   /** Semitones over it that it goes round, as a chord. */
   also: readonly number[];
   /** Goes `depth` semitones up and down so many times, in place of the instrument's own vibrato. */
   wail?: { depth: number; rounds: number };
 };
 
-export type Asked = Loud & Voicing & { frames: number };
+export type Asked = Loud & Voicing & { chipFrames: number };
 
 function coloursOf(wave: Wave, rolls: Rolls): number[] {
   if (wave.shape === 'bell') {
@@ -116,7 +116,7 @@ export function played(
     vibrato: own,
     spins,
   }: Instrument,
-  { pitch, frames, also, loud, wail }: Asked,
+  { semitone, chipFrames: frames, also, loudness, wail }: Asked,
 ): Track {
   const vibrato =
     wail === undefined
@@ -142,9 +142,9 @@ export function played(
           Math.sin((2 * Math.PI * (n - vibrato.after)) / vibrato.every);
     const tone = tones[Math.floor(n / spins) % tones.length] ?? 0;
     return {
-      pitch: pitch + tone + (scoop[n] ?? 0) + shakes,
-      volume: volume * loud,
-      colour: colours[Math.min(n, colours.length - 1)] ?? 0.5,
+      semitone: semitone + tone + (scoop[n] ?? 0) + shakes,
+      volume: volume * loudness,
+      timbre: colours[Math.min(n, colours.length - 1)] ?? 0.5,
     };
   });
   return { wave, rows };
