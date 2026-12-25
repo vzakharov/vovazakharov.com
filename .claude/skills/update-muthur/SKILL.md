@@ -187,10 +187,11 @@ python3 scripts/muthur-unrecorded.py tmp/muthur-source
 ```
 
 It lists each file that differs from the source as of `lastSyncedSha` and that
-the record does not name, the edits made here since someone last wrote it. Give
-each its reason in the record — `git log -- <path>` has it — in a commit of its
-own, ahead of the ports. A difference with no reason worth keeping goes back to
-the source's version instead.
+the record does not name: an edit made here, or a source change a sync skipped,
+since the record was last written. Give each its reason in the record, from
+`git log -- <path>` or from that sync's PR, in a commit of its own, ahead of the
+ports. A difference with no reason worth keeping goes back to the source's
+version instead.
 
 ### Step 3 — Build the candidate set
 
@@ -257,8 +258,8 @@ substance before relaying it**: an operator who solved the same thing earlier,
 in their own words, has nothing left to do, and a config without the name the
 paragraph quotes can still hold the thing it names. What the paragraph still
 gates on the operator goes to them once, in the sync's report and in its terms,
-and § "Offered at session start"'s never-chase rule holds for it as it does for
-the sync.
+and `@.claude/skills/update-muthur/offer.md`'s never-chase rule holds for it as
+it does for the sync.
 
 **The source's fix may not be this repo's fix.** Split a commit's rationale
 before deciding: one commit can carry a change that addresses a defect this repo
@@ -306,7 +307,7 @@ vocabulary and file layout.
 **A path the record never mentions is the exception**: its local copy is the
 source's, so `git merge-file <local> <base> <new>` — the base and new being the
 commit's parent and own version of the file, read out with `git show` — lands
-the change, and a conflict marks a local edit the record should have named.
+the change, and a conflict marks an earlier source change that was skipped.
 
 **`.claude/model-capabilities.md` is merged by lesson, never ported or
 skipped.** Each repo's copy holds what its own delegations and reviews taught,
@@ -385,9 +386,7 @@ Step 4 — not a quality pass quietly diverging it.
 ## Offered at session start
 
 `@.claude/skills/update-muthur/offer.md` is how a session handles the nudge a
-`SessionStart` hook prints when the source has moved: offered once and never
-chased, the lock re-checked right before, and the sync itself in a session of
-its own.
+`SessionStart` hook prints when the source has moved.
 
 ## Add what the next sync teaches you
 
