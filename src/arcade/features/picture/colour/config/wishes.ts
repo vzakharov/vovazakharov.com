@@ -1,4 +1,4 @@
-import type { Role } from '@/arcade/entities/game';
+import type { GameRole } from '@/arcade/entities/game';
 
 /** The hues, in OKLCH degrees, a kind of the role is looked for among, and how light it is. */
 type Wish = { hues: readonly number[]; light: number; strong: number };
@@ -14,7 +14,7 @@ export const MAGENTA_HUE = 330;
 const PINK = 5;
 
 /** What harms is hot, what helps is cool or green, what is wanted shines like gold or sweets. */
-export const WISHES: Record<Role, Wish> = {
+export const WISHES: Record<GameRole, Wish> = {
   you: { hues: [YELLOW_HUE, CYAN_HUE, GREEN_HUE], light: 0.87, strong: 0.17 },
   quarry: {
     hues: [YELLOW_HUE, PINK, ORANGE_HUE, CYAN_HUE],
@@ -38,7 +38,7 @@ export const WISHES: Record<Role, Wish> = {
 };
 
 /** Who gets the hue it wishes for first. */
-export const FIRST: readonly Role[] = [
+export const FIRST: readonly GameRole[] = [
   'you',
   'foe',
   'quarry',

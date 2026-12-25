@@ -121,7 +121,7 @@ export function castOf(design: Design, rolls: Rolls): Cast {
     feud: (who, whom) =>
       theme.feuds.find(
         (feud) =>
-          feud.who === pick(who).root.one &&
+          feud.doer === pick(who).root.one &&
           feud.whom.includes(pick(whom).root.one),
       )?.does ?? null,
   };

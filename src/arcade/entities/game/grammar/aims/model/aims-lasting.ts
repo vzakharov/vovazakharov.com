@@ -44,7 +44,7 @@ export const LASTING_AIMS = {
     const gate = addBody(draft, {
       role: 'place',
       drive: { do: 'still' },
-      size: 0.6,
+      halfWidth: 0.6,
       stock: stockOf(1, { place: 'across' }),
     });
     const ward = addBody(draft, {

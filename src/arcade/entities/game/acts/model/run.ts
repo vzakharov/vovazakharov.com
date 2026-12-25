@@ -1,31 +1,27 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
+import type { WithLives } from '../../design';
 import {
   begin,
   blankWorld,
+  type Carried,
   comeOut,
   copyWorld,
-  type Game,
   type Happening,
   isUnderWay,
   type Standing,
   standingOf,
   type Tell,
   tick,
+  type WithGame,
   type World,
 } from '../../engine';
-
-export type WithGame = { game: Game };
 
 /** An act made ready to be played, with whatever else its player keeps by it. */
 export type Staged<Act> = WithGame & { inside: Act | null };
 
-/** An act under way: `out` is the one it is behind a door of. */
-type Scene<Act> = {
+/** An act under way: its `lives` are what the player came into it with, by its beginning or back out of a door, and `out` is the one it is behind a door of. */
+type Scene<Act> = WithLives & {
   act: Act;
-  world: World;
-  /** The lives the player came into it with, by its beginning or back out of a door. */
-  lives: number;
+  state: World;
   /** How many of its doors have been gone through. */
   entered: number;
   /** How it was before its last tick, for one with doors: where a player who loses in there comes out. */
@@ -81,30 +77,30 @@ export function runOf<Act extends Staged<Act>>(
   const sceneOf = (
     act: Act,
     own: number,
-    carried: { score: number; lives: number } | null,
+    carried: Carried | null,
     out: Scene<Act> | null,
   ): Scene<Act> => {
     const world = begin(act.game, own, turnOf(round), carried);
     const { lives } = standingOf(act.game, world);
     const before = act.inside === null ? null : blankWorld();
-    return { act, world, lives, entered: 0, before, out };
+    return { act, state: world, lives, entered: 0, before, out };
   };
   let now = sceneOf(actOf(round), seed, null, null);
 
   /** How the act that is on stands; one behind a door is lost with the first life. */
   const standing = (): Standing => {
-    const { act, world, lives, out } = now;
+    const { act, state: world, lives, out } = now;
     const stands = standingOf(act.game, world);
     const isThrownOut = out !== null && stands.lives < lives;
     return {
       ...stands,
-      round,
+      nthRound: round,
       status: isThrownOut ? 'lost' : stands.status,
     };
   };
 
   const enter = (scene: Scene<Act>): void => {
-    const { act, world, entered } = scene;
+    const { act, state: world, entered } = scene;
     if (act.inside === null) return;
     const { score, lives } = standingOf(act.game, world);
     scene.entered += 1;
@@ -118,8 +114,8 @@ export function runOf<Act extends Staged<Act>>(
     const isWon = status === 'won';
     // A game lost by anything but a death costs one here.
     const lives = isWon || left < now.lives ? left : left - 1;
-    if (!isWon && out.before !== null) copyWorld(out.before, out.world);
-    comeOut(out.act.game, out.world, { score, lives, isWon }, tell);
+    if (!isWon && out.before !== null) copyWorld(out.before, out.state);
+    comeOut(out.act.game, out.state, { score, lives, isWon }, tell);
     // With none left, every door on the way out is lost as well.
     if (lives > 0) out.lives = lives;
     now = out;
@@ -132,12 +128,15 @@ export function runOf<Act extends Staged<Act>>(
   };
 
   return {
-    now: () => pick(now, 'act', 'world'),
+    now: () => {
+      const { act, state: world } = now;
+      return { act, world };
+    },
     standing,
     tick: (input, tell) => {
       const scene = now;
       if (standing().status !== 'playing') return;
-      const { act, world, before } = scene;
+      const { act, state: world, before } = scene;
       if (before !== null) copyWorld(world, before);
       const heard = new Set<Happening>();
       tick(act.game, world, input, (what, ...where) => {
@@ -159,6 +158,6 @@ export function runOf<Act extends Staged<Act>>(
       now = sceneOf(actOf(round), seed, { score, lives }, null);
       return true;
     },
-    isLost: () => now.out === null && !isUnderWay(now.world) && next() === null,
+    isLost: () => now.out === null && !isUnderWay(now.state) && next() === null,
   };
 }

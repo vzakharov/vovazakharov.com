@@ -6,10 +6,10 @@ import {
   compile,
   type Design,
   gameOf,
+  type GameRole,
   HAPPENINGS,
   invent,
   PLAIN_LAWS,
-  type Role,
   ROLES,
   stockOf,
   TELL_NOBODY,
@@ -26,7 +26,7 @@ export const CHIP_NAMES = Object.keys(CHIPS).filter(
   (name): name is ChipName => name in CHIPS,
 );
 
-const TILES: ReadonlySet<Role> = new Set([
+const TILES: ReadonlySet<GameRole> = new Set([
   'ground',
   'changed',
   'place',
@@ -35,7 +35,13 @@ const TILES: ReadonlySet<Role> = new Set([
 ]);
 
 /** Every role, and some twice: as many kinds as a design may have. */
-const CROWD: readonly Role[] = [...ROLES, 'quarry', 'foe', 'hazard', 'ground'];
+const CROWD: readonly GameRole[] = [
+  ...ROLES,
+  'quarry',
+  'foe',
+  'hazard',
+  'ground',
+];
 
 /** A design with all there can be in one, on a board of any size: not a game to play, but nothing is missing from its picture. */
 export const crowdedOn = (wide: number, tall: number): Design => ({

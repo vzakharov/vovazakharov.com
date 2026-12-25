@@ -149,11 +149,12 @@ function runDown(game: Game, world: World, tell: Tell): void {
     world.fraction[METER] = Math.max(0, after);
   }
   const now = whole(world, AT.tick);
-  if (laws.turns > 0 && now % laws.turns === 0) {
+  if (laws.turnsEvery > 0 && now % laws.turnsEvery === 0) {
     turnSlope(game, world, 1);
     tell('flip', YOU, game.wide / 2, game.tall / 2);
   }
-  if (laws.closing > 0 && now % laws.closing === 0) closeIn(game, world);
+  if (laws.closesEvery > 0 && now % laws.closesEvery === 0)
+    closeIn(game, world);
   const away = whole(world, AT.away);
   if (away > 0) {
     world.whole[AT.away] = away - 1;
@@ -182,7 +183,7 @@ function moveOthers(
 ): void {
   const isHushed = isHushing(game, world);
   if (isHushed) {
-    const cost = game.design.deed?.cost ?? 0;
+    const cost = game.design.deed?.spends ?? 0;
     world.fraction[METER] = Math.max(0, (world.fraction[METER] ?? 0) - cost);
   }
   for (let body = 1; body < whole(world, AT.bodies); body += 1) {

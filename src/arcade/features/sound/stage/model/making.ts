@@ -1,5 +1,4 @@
-import type { Rolls } from '@/arcade/shared/rolls';
-import type { Design } from '@/arcade/entities/game';
+import type { RolledDesign } from '@/arcade/entities/game';
 
 import { type Rig, rigOf } from '../../rig';
 import type { Score } from '../../score';
@@ -17,9 +16,7 @@ export type Composer = {
 };
 
 /** What a machine's sound is made from: its game, its dice, the name it says where it can speak, and who composes it if not whoever asks. */
-export type SoundOf = {
-  design: Design;
-  rolls: Rolls;
+export type SoundOf = RolledDesign & {
   name?: string;
   by?: Composer;
 };

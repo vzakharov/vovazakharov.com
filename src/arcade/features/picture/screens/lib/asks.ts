@@ -3,27 +3,27 @@ import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import type { Asking } from '../../scene';
-import { headOf } from './page';
+import { headOf, isLitAt } from './page';
 
 /** How many times as large as its letters an answer is at most. */
 const LARGEST = 4;
 
 /**
- * A question under its heading, and what may be answered in a row below it, the
+ * A question under its headline, and what may be answered in a row below it, the
  * chosen one lit and underlined; in Latin, for nobody to answer what they
  * cannot read.
  */
 export function drawAsks(
   canvas: Canvas,
   kit: Kit,
-  { heading, says, choices, chosen }: Asking,
+  { headline, says, choices, chosen }: Asking,
   seconds: number,
 ): void {
   const { chip, plain: font } = kit;
   const { wide, tall } = CHIPS[chip];
   const isFine = tall >= 240;
   const middle = wide / 2;
-  const head = headOf({ ...kit, font }, heading);
+  const head = headOf({ ...kit, font }, headline);
   head.draw(canvas);
   let y = head.foot + (isFine ? 14 : 1);
   for (const [nth, line] of says.entries()) {
@@ -46,7 +46,7 @@ export function drawAsks(
   const times = Math.max(1, Math.min(LARGEST, fits));
   let x = middle - font.widthOf(row, times) / 2;
   const top = y + Math.max(0, (room - font.leading * times) >> 1);
-  const isLit = seconds % 0.6 < 0.42;
+  const isLit = isLitAt(seconds);
   for (const [nth, choice] of choices.entries()) {
     const long = font.widthOf(choice, times);
     const isChosen = nth === chosen;

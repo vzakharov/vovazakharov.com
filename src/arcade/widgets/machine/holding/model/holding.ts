@@ -2,18 +2,18 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 import {
+  type Compiled,
   completeScript,
-  type Design,
   type Designed,
   designsOf,
   everyAct,
-  type Game,
   gameOf,
-  type Genome,
   type Kin,
   nearestTo,
   readScript,
   spellScript,
+  type WithGame,
+  type WithWords,
   type Words,
 } from '@/arcade/entities/game';
 import {
@@ -28,16 +28,14 @@ import { type Composer, type Sound, soundOf } from '@/arcade/features/sound';
 import { sayingsOf } from './sayings';
 
 /** One act of a game, and all that shows it and sounds it. */
-export type Cast = {
-  game: Game;
-  picture: Picture;
-  /** What is behind its doors; null where it has none. */
-  inside: Cast | null;
-  genome: Genome;
-  design: Design;
-  words: Words;
-  sound: Sound;
-};
+export type Cast = Compiled &
+  WithGame &
+  WithWords & {
+    picture: Picture;
+    /** What is behind its doors; null where it has none. */
+    inside: Cast | null;
+    sound: Sound;
+  };
 
 /** A sentence's game: its first act, and what is the whole game's. */
 export type Holding = Cast & {

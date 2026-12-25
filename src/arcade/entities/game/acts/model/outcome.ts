@@ -1,15 +1,26 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Ticked } from '@/kernel/shared/typings';
 
 import type { WithScore } from '@/arcade/shared/scores';
 
-import { TELL_NOBODY } from '../../engine';
-import { designsOf } from './designs';
-import { bareOf, playthroughOf } from './playthrough';
+import { gameOf, TELL_NOBODY, type WithGame } from '../../engine';
+import { type Designed, designsOf } from './designs';
+import { playthroughOf } from './playthrough';
 import { pressesRead, type Replayable } from './presses';
 import { completeScript, readScript, spellScript } from './script';
 
-/** A play as it was told of, `until` a tick of it. */
-export type Log = Replayable & { until: number };
+/** An act nobody looks at. */
+export type Bare = WithGame & { inside: Bare | null };
+
+/** The acts of `designs`, to be played and not seen. */
+export const bareOf = (designs: readonly Designed[]): Bare[] =>
+  designs.map(({ design, inside }) => ({
+    game: gameOf(design),
+    inside: inside === null ? null : (bareOf([inside])[0] ?? null),
+  }));
+
+/** A play as far as it was told of. */
+export type Log = Replayable & Ticked;
 
 /** What came of a play: its score, and whether it was played to its last life. */
 export type Outcome = WithScore & { isLost: boolean };
@@ -23,7 +34,7 @@ const SLICE = 1000;
  * says it in other words than the grammar's own, which a machine never does.
  */
 export function* outcomeOf(log: Log): Generator<void, Outcome | null> {
-  const { text, seed, presses, until } = log;
+  const { text, seed, presses, ticks } = log;
   const reading = readScript(text);
   if (reading.unknown.length > 0) return null;
   const script = completeScript(reading);
@@ -32,7 +43,7 @@ export function* outcomeOf(log: Log): Generator<void, Outcome | null> {
   if (designs === null) return null;
   const play = playthroughOf({ acts: bareOf(designs), seed, hasCards: true });
   const next = pressesRead(presses);
-  while (play.ticks() < until && !play.isLost()) {
+  while (play.ticks() < ticks && !play.isLost()) {
     play.tick(next(), TELL_NOBODY);
     if (play.ticks() % SLICE === 0) yield;
   }

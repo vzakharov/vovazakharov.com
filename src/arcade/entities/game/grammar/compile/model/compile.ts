@@ -1,6 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import type { Design } from '../../../design';
+import type { Design, WithDesign } from '../../../design';
 import { AIM_WRITERS } from '../../aims';
 import { CHANGE_LINKS } from '../../changes';
 import { blankDraft, type Draft } from '../../draft';
@@ -17,6 +17,7 @@ import {
   MOVES,
   type PerilGene,
   type TwistGene,
+  type WithGenome,
 } from '../../genes';
 import { LAY_LINKS } from '../../lays';
 import { PERIL_WRITERS } from '../../perils';
@@ -118,6 +119,9 @@ export function startOn(aim: AimGene, rolls: Rolls, heat: number): Writing {
     },
   };
 }
+
+/** A genome, and what it came out as. */
+export type Compiled = WithGenome & WithDesign;
 
 /**
  * The game `genome` says, its numbers thrown from `rolls`, as hard as `heat`

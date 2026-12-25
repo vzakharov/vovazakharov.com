@@ -35,12 +35,7 @@ function gapTo(game: Game, world: World, x: number, y: number): Step {
  * whatever is loose goes, be it a body, a tile or a piece. Null where nowhere
  * is lower.
  */
-export function downAt(
-  game: Game,
-  world: World,
-  x: number,
-  y: number,
-): number | null {
+function downAt(game: Game, world: World, x: number, y: number): number | null {
   if (!isToPoint(game.design.laws.pull)) return whole(world, AT.down);
   const [dx, dy] = gapTo(game, world, x, y);
   return quarterTo(dx, dy, isAway(world));

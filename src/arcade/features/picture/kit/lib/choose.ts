@@ -45,7 +45,7 @@ const isMatch = ({ kinds }: Design): boolean =>
 /** What suits `design`: a view must leave the stick meaning what it says. */
 function viewsOf(design: Design): Weighed<Vantage> {
   const { laws, control, board } = design;
-  const isFlat = laws.pull === 'none' && laws.turns === 0;
+  const isFlat = laws.pull === 'none' && laws.turnsEvery === 0;
   const isRound = laws.edges === 'tube' || laws.edges === 'wrap';
   const turnsBody = control === 'ship' || control === 'turret';
   const isBig = board.wide >= 20 && board.tall >= 14;
@@ -70,7 +70,7 @@ function viewsOf(design: Design): Weighed<Vantage> {
           ? 4
           : 0,
     ],
-    ['tower', isRound && laws.pull === 'down' && laws.turns === 0 ? 9 : 0],
+    ['tower', isRound && laws.pull === 'down' && laws.turnsEvery === 0 ? 9 : 0],
     ['cockpit', isFlat && turnsBody && !isWhole ? 6 : 0],
   ];
 }

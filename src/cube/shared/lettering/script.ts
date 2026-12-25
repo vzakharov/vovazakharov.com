@@ -1,3 +1,5 @@
+import type { Strange } from '@/kernel/shared/typings';
+
 import { ramp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -11,7 +13,7 @@ import { mapped, type Point, type Polyline } from './polyline';
  * one of the floor's invented glyphs (`strangeness`, 0 to 1) and how far every
  * stroke has come loose from its glyph (`looseness`, 0 to 1).
  */
-export type Script = { storey: number; strangeness: number; looseness: number };
+export type Script = Strange & { storey: number; looseness: number };
 
 /** The last floor written in plain Latin. */
 const LAST_LATIN = 8;

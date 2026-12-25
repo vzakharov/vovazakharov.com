@@ -48,6 +48,12 @@ export type Dated = { date: string };
 /** How long a thing lasts, in seconds — a recording's, in whole ones. */
 export type Timed = { seconds: number };
 
+/** How long a thing lasts, or has gone on, in the ticks of its module's clock. */
+export type Ticked = { ticks: number };
+
+/** How far along a thing is, from 0 to 1: a run to its door, a round to its aim. */
+export type WithProgress = { progress: number };
+
 /** How fast a thing goes, in its module's units a second. */
 export type WithSpeed = { speed: number };
 
@@ -89,6 +95,15 @@ export type Strewn = Sized & Partial<Seeded>;
 
 /** A place in a counted series — a meadow, a plate. */
 export type Numbered = { number: number };
+
+/** The number a thing is rolled from, in as many digits as it takes: an arcade machine's game, a race. */
+export type WithNumber = { number: string };
+
+/** How many there are: of a kind in a game, of the vertices in a run. */
+export type Counted = { count: number };
+
+/** How far from what is known a thing is thrown, from 0 to 1: a machine's game, a floor's lettering. */
+export type Strange = { strangeness: number };
 
 /** The short name a thing is shown or logged under. */
 export type Labeled = { label: string };

@@ -1,4 +1,12 @@
-import { type Control, CONTROLS, type Plan, PLANS } from '../../../design';
+import type { WithNumber } from '@/kernel/shared/typings';
+
+import {
+  type Control,
+  CONTROLS,
+  type Plan,
+  PLANS,
+  type WithHeat,
+} from '../../../design';
 import {
   type AimGene,
   AIMS,
@@ -23,10 +31,13 @@ import type { Said } from './invent';
  * out as; `#7` is the number its dice are thrown from, `heat 0.6` how hard it
  * is, 1 being as the dice have it.
  */
-type Numbers = { number: string; heat: number };
+type Numbers = WithNumber & WithHeat;
 
 /** What a sentence says, the words in it nobody knows apart. */
-export type Reading = { said: Said; unknown: readonly string[] } & Numbers;
+export type Reading = { said: Said } & Unread & Numbers;
+
+/** The words of a text that nobody knows. */
+export type Unread = { unknown: readonly string[] };
 
 const LINKS: readonly LinkGene[] = [...CHANGES, ...MOVES, ...LAYS];
 
@@ -46,7 +57,7 @@ const PART_NAMES = Object.keys(PARTS).filter((name): name is Part =>
 );
 
 /** Leaves a part to the dice, said in place of a gene. */
-export const ANYTHING = 'anything';
+const ANYTHING = 'anything';
 
 /** What a sentence may have between its words for the look of it. */
 const FILLERS = new Set(['a', 'an', 'and', 'the', 'on', 'then']);
@@ -127,7 +138,7 @@ export function readSentence(text: string): Reading {
 }
 
 /** What a sentence ends with. */
-type Ending = { number?: string; heat: number };
+type Ending = WithHeat & { number?: string };
 
 /**
  * What is `said` written down the way `readSentence` reads it, what is not

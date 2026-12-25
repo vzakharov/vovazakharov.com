@@ -1,6 +1,6 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/scores';
-import { PAD } from '@/arcade/entities/game';
+import { type CanEnd, PAD } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
 
 import type { Handled } from '../../play';
@@ -23,9 +23,7 @@ export type Offer = {
 };
 
 /** A score being put on a machine, or not, by its own stick and button. */
-export type Signing = Handled & {
-  isOver: () => boolean;
-};
+export type Signing = Handled & CanEnd;
 
 /** Seconds a question hears nothing: whoever is still hammering the button has not read it. */
 const DEAF = 0.5;
@@ -146,35 +144,41 @@ export function signingOf(
       case 'asks': {
         const says = [worth, asks];
         picture.paint(
-          { ...scene, heading: OVER_SCORE, says, choices: ANSWERS },
+          { ...scene, headline: OVER_SCORE, says, choices: ANSWERS },
           glass,
         );
         break;
       }
       case 'signs': {
         const says = [worth, 'STICK SETS A LETTER, BUTTON THE NEXT'];
-        const heading = 'SIGN IT';
+        const headline = 'SIGN IT';
         const choices = Array.from({ length: SIGNED_WITH }, (_, at) =>
           signed.charAt(at),
         );
-        picture.paint({ ...scene, heading, says, choices }, glass);
+        picture.paint({ ...scene, headline, says, choices }, glass);
         break;
       }
       case 'waits': {
         const says = [worth, 'ONE MOMENT'];
-        picture.paint({ ...scene, heading: signed, says, choices: [] }, glass);
+        picture.paint({ ...scene, headline: signed, says, choices: [] }, glass);
         break;
       }
       case 'tells':
       case 'over': {
         if (typeof told !== 'string') {
-          const table = { show: 'scores', scores: told } as const;
-          picture.paint({ ...table, seconds: shownFor }, glass);
+          // Of two rows alike the later is the one just signed.
+          const own = told.findLastIndex(
+            (row) => row.who === signed && row.score === score,
+          );
+          picture.paint(
+            { show: 'scores', scores: told, own, seconds: shownFor },
+            glass,
+          );
           break;
         }
         const says = [worth, told];
         picture.paint(
-          { ...scene, heading: OVER_SCORE, says, choices: [] },
+          { ...scene, headline: OVER_SCORE, says, choices: [] },
           glass,
         );
         break;

@@ -1,4 +1,4 @@
-import type { Control, Plan } from '../../../design';
+import type { WithControl, WithPlan } from '../../../design';
 
 /** What a round is won by. */
 export const AIMS = [
@@ -183,11 +183,12 @@ export const TWISTS = [
 export type TwistGene = (typeof TWISTS)[number];
 
 /** A game in the language: what it is made of, and none of its numbers. */
-export type Genome = {
-  aim: AimGene;
-  chain: readonly LinkGene[];
-  perils: readonly PerilGene[];
-  twists: readonly TwistGene[];
-  control: Control;
-  plan: Plan;
-};
+export type Genome = WithControl &
+  WithPlan & {
+    aim: AimGene;
+    chain: readonly LinkGene[];
+    perils: readonly PerilGene[];
+    twists: readonly TwistGene[];
+  };
+
+export type WithGenome = { genome: Genome };

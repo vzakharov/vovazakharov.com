@@ -12,7 +12,7 @@ function fallenIn({ kinds, control }: Design) {
 /** Where down is, and what becomes of it. */
 export function slopesTold({ design, tell }: Teller): Told[] {
   const { control, laws } = design;
-  const { pull, turns } = laws;
+  const { pull, turnsEvery } = laws;
   const lines: Told[] = [];
   const K = fallenIn(design);
   const down = WAYS_DOWN[pull];
@@ -24,10 +24,10 @@ export function slopesTold({ design, tell }: Teller): Told[] {
     const need = K === YOU ? 2 : 6.9;
     lines.push(tell(need, figures, SAYS.falls, { K }, { way }));
   }
-  if (turns > 0) {
+  if (turnsEvery > 0) {
     const need = control === 'drop' ? 7.4 : 6.3;
     const patterns = isToPoint(pull) ? SAYS.turnsOver : SAYS.turns;
-    const said = { n: secondsOf(turns) };
+    const said = { n: secondsOf(turnsEvery) };
     lines.push(tell(need, ['time', 'gives', 'falls'], patterns, {}, said));
   }
   return lines;

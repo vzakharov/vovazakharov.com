@@ -1,4 +1,8 @@
-import { TICKS, YOU } from '../../../design';
+import type { Ticked } from '@/kernel/shared/typings';
+
+import type { WithScore } from '@/arcade/shared/scores';
+
+import { TICKS, type WithLives, YOU } from '../../../design';
 import {
   bringIn,
   cellFor,
@@ -57,7 +61,10 @@ export function comeIn(
 }
 
 /** What a round takes over from the one before it. */
-export type Carried = { score: number; lives: number };
+export type Carried = WithLives & WithScore;
+
+/** What a round has come to, and how long it has taken. */
+export type Tallied = Carried & Ticked;
 
 /** The world as round `round` of `game` begins, everything in it drawn from `seed`. */
 export function begin(
@@ -76,7 +83,7 @@ export function begin(
     [AT.down]: firstTurn(laws.pull),
     [AT.march]: 1,
     [AT.safe]: TICKS,
-    [AT.tail]: laws.tail,
+    [AT.tail]: laws.tailLength,
     [AT.wide]: game.wide,
     [AT.tall]: game.tall,
     [AT.bodies]: 1,

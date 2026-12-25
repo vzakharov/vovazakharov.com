@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import {
   type Design,
+  type GameRole,
   type KindId,
-  type Role,
   type Rule,
   YOU,
 } from '@/arcade/entities/game';
@@ -13,7 +13,7 @@ import { crowdedOn } from '../../machines.test-kit';
 import { bearingOf } from './bearing';
 
 const plain = crowdedOn(24, 18);
-const idOf = (role: Role): KindId =>
+const idOf = (role: GameRole): KindId =>
   plain.kinds.findIndex((kind) => kind.role === role);
 const [quarry, foe, ground] = [idOf('quarry'), idOf('foe'), idOf('ground')];
 

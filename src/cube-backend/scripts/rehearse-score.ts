@@ -46,7 +46,7 @@ async function lastPlay(page: PlayerPage): Promise<Log | null> {
   return {
     ...pick(coin, 'text', 'seed'),
     presses: words.flatMap(({ presses }) => presses),
-    until: words.at(-1)?.until ?? 0,
+    ticks: words.at(-1)?.until ?? 0,
   };
 }
 
@@ -113,9 +113,9 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(worldNow(), SLOWED);
   // The play runs on for as long as its end is on the glass, and no longer.
   await once(async () => {
-    const ran = (await lastPlay(page))?.until;
+    const ran = (await lastPlay(page))?.ticks;
     await page.drawn(8);
-    return (await lastPlay(page))?.until === ran;
+    return (await lastPlay(page))?.ticks === ran;
   }, 'The end of the play stays on the glass');
   await shoot('asks');
 

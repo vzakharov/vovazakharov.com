@@ -207,7 +207,7 @@ export function raisedOf(kit: Kit): Painter {
   return (canvas: Canvas, shown: Shown) => {
     const { scene } = shown;
     const surface = surfaceOf(shown);
-    const isDark = design.laws.dark > 0;
+    const isDark = design.laws.litWithin > 0;
     if (!isDark) backdrop(canvas, field, scene.seconds, 0);
     const { board, depths } = boardOf(surface, canvas.wide, canvas.tall);
     lay(canvas, board, { x: 0, y: 0 });

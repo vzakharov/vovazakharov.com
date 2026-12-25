@@ -71,7 +71,7 @@ export function meet(
   cell: number,
   tell: Tell,
 ): boolean {
-  const meeting = { a, b, cell };
+  const meeting = { a, b, where: cell };
   const kind = kindOf(world, a);
   const rules = game.meets[kind * MOST_KINDS + other(world, meeting)];
   if (rules === null || rules === undefined) return false;
@@ -104,7 +104,7 @@ export function meetAll(game: Game, world: World, tell: Tell): void {
   for (let a = 0; a < bodies; a += 1) {
     const kind = kindOf(world, a);
     if (kind < 0) continue;
-    const half = game.bodies[kind]?.size ?? 0;
+    const half = game.bodies[kind]?.halfWidth ?? 0;
     for (let b = a + 1; b < bodies; b += 1) {
       const against = kindOf(world, b);
       if (against < 0) continue;
@@ -112,7 +112,7 @@ export function meetAll(game: Game, world: World, tell: Tell): void {
       const ba = game.meets[against * MOST_KINDS + kind] ?? null;
       if (ab === null && ba === null) continue;
       if (isHushed(world, a) || isHushed(world, b)) continue;
-      const reach = half + (game.bodies[against]?.size ?? 0);
+      const reach = half + (game.bodies[against]?.halfWidth ?? 0);
       if (apart(game, world, a, b) >= reach * reach) continue;
       if (ab === null) {
         meet(game, world, b, a, OFF, tell);

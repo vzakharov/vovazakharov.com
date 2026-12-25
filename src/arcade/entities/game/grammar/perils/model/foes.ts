@@ -1,8 +1,10 @@
+import type { Counted } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
   bodyOf,
-  type Drive,
+  type Driven,
   type KindId,
   type Place,
   stockOf,
@@ -35,7 +37,7 @@ const SOMEWHERE = [
   ['edges', 1],
 ] as const satisfies ReadonlyArray<readonly [Place, number]>;
 
-type FoeParams = { drive: Drive; count: number; speed: number };
+type FoeParams = Driven & Counted;
 
 /** A creature that goes about as `drive` says and ends the player. */
 function foe(
@@ -98,7 +100,7 @@ export const FOES = {
       });
       driven(draft, kind, { do: 'drift' }, 'free');
       const body = bodyIn(draft, kind);
-      if (body !== null) body.size = 0.35 + 0.4 * rolls.share('size');
+      if (body !== null) body.halfWidth = 0.35 + 0.4 * rolls.share('size');
     },
   },
   splitters: {
@@ -114,7 +116,7 @@ export const FOES = {
           role: 'hazard',
           drive: { do: 'drift' },
           speed: pace(draft, 5),
-          size: 0.25,
+          halfWidth: 0.25,
           fuse: rolls.whole('fuse', 60, 150),
           stock: stockOf(0),
         }),
@@ -143,7 +145,7 @@ export const FOES = {
           role: 'hazard',
           drive: { do: 'drift' },
           speed: pace(draft, rolls.whole('speed', 5, 8)),
-          size: 0.18,
+          halfWidth: 0.18,
           brittle: true,
           fuse: 90,
           stock: stockOf(0),

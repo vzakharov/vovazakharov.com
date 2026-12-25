@@ -1,3 +1,5 @@
+import type { Ticked } from '@/kernel/shared/typings';
+
 import type { Line, Uttered } from './line';
 import { type Band, type Formants, type PhoneSpec, SPECS } from './phone';
 import { lasting, type Piece, PIECES, quiet, voices } from './pieces';
@@ -24,7 +26,7 @@ export type Curve = (typeof CURVES)[number];
 export const FRAME_SECONDS = 0.001;
 
 /** A line laid out in time: every curve's value at every frame. */
-export type Track = { ticks: number; curves: Record<Curve, Float32Array> };
+export type Track = Ticked & { curves: Record<Curve, Float32Array> };
 
 type Key = readonly [at: number, value: number];
 

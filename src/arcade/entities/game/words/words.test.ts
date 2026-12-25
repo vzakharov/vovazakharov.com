@@ -36,13 +36,13 @@ describe('wordsOf', () => {
 
   it('keeps to what there is room for, in letters there are', () => {
     for (const { words } of MACHINES) {
-      const { title, maker, story, card, won, lost, names } = words;
+      const { title, maker, story, card, victory, defeat, names } = words;
       const lines = card.map(({ says }) => says);
-      const all = [title, maker, ...story, ...lines, won, lost];
+      const all = [title, maker, ...story, ...lines, victory, defeat];
       const called = names.flatMap(({ one, many }) => [one, many]);
       for (const line of [...all, ...called]) assert.match(line, DRAWABLE);
       assert.ok(title.length <= 26, title);
-      for (const line of [won, lost]) assert.ok(line.length <= 30, line);
+      for (const line of [victory, defeat]) assert.ok(line.length <= 30, line);
       for (const line of story) assert.ok(line.length <= 60, line);
       for (const line of lines) assert.ok(line.length <= 68, line);
     }

@@ -6,6 +6,8 @@
  * seconds.
  */
 
+import type { WithProgress } from '@/kernel/shared/typings';
+
 import type { Point, Wide } from '@/scene/shared/lib/plane';
 
 import { distanceBetween } from '@/mushrooms/shared/lib/geometry';
@@ -131,16 +133,16 @@ function eased(t: number, span: number): number {
  * stands open (0 shut, 1 open); whether its `runner` is out on the ground to
  * be drawn; and how far it has `travelled` on the plane, for its stride.
  */
-export type RunMoment = InLeg & {
-  progress: number;
-  sill: number;
-  bounce: number;
-  headOut: number;
-  fromOpen: number;
-  toOpen: number;
-  runner: boolean;
-  travelled: number;
-};
+export type RunMoment = InLeg &
+  WithProgress & {
+    sill: number;
+    bounce: number;
+    headOut: number;
+    fromOpen: number;
+    toOpen: number;
+    runner: boolean;
+    travelled: number;
+  };
 
 /** The leg a run is in. */
 export type InLeg = { leg: RunLeg };

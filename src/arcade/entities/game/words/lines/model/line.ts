@@ -1,57 +1,55 @@
 import type { KindId } from '../../../design';
 
 /** What a card draws where no thing stands for it. */
-export const SIGNS = [
+export type Sign =
   /** The stick pushed. */
-  'stick',
+  | 'stick'
   /** The button pressed. */
-  'button',
+  | 'button'
   /** The two on either side come together. */
-  'meets',
+  | 'meets'
   /** The first comes down on the second. */
-  'above',
+  | 'above'
   /** The first comes at the back of the second. */
-  'behind',
+  | 'behind'
   /** The first runs into the second in a dash; by itself, the dash. */
-  'dash',
+  | 'dash'
   /** The two meet, being of one colour; by itself, a change of colour. */
-  'colour',
+  | 'colour'
   /** What follows is what comes of it. */
-  'gives',
+  | 'gives'
   /** It is no more. */
-  'gone',
+  | 'gone'
   /** Every one of what follows. */
-  'all',
+  | 'all'
   /** Several of what follows; twice over, too many. */
-  'many',
+  | 'many'
   /** The first goes after the second. */
-  'after',
+  | 'after'
   /** The first goes away from the second. */
-  'away',
+  | 'away'
   /** What stands before it goes, or is, on that side. */
-  'left',
-  'right',
-  'together',
+  | 'left'
+  | 'right'
+  | 'together'
   /** Walled in. */
-  'shut',
+  | 'shut'
   /** One after another, as they light up. */
-  'order',
+  | 'order'
   /** The end of the board. */
-  'edge',
-  'falls',
+  | 'edge'
+  | 'falls'
   /** Somewhere else at once. */
-  'warp',
+  | 'warp'
   /** Held where it is. */
-  'still',
+  | 'still'
   /** A life lost. */
-  'death',
-  'points',
+  | 'death'
+  | 'points'
   /** A while kept up, or running out. */
-  'time',
+  | 'time'
   /** The round won. */
-  'round',
-] as const;
-export type Sign = (typeof SIGNS)[number];
+  | 'round';
 
 /** One figure of a rebus: a thing of the game, or a sign. */
 export type Shown = { kind: KindId } | { sign: Sign };

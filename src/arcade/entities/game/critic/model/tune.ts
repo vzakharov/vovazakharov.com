@@ -1,11 +1,11 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import type { Design } from '../../design';
+import type { Design, WithHeat } from '../../design';
 import { compile, type Genome } from '../../grammar';
 import { judge, NOVICES, type Verdict } from './judge';
 
 /** A game with its difficulty set, and what the critic made of it. */
-export type Tuned = { heat: number; verdict: Verdict };
+export type Tuned = WithHeat & { verdict: Verdict };
 
 /** The hardest a game is made, and the easiest. */
 const HOTTEST = 2.2;

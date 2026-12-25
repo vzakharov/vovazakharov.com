@@ -140,7 +140,7 @@ export function tunnelOf(kit: Kit): Painter {
   });
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
-  const isDark = design.laws.dark > 0;
+  const isDark = design.laws.litWithin > 0;
   return (canvas, shown) => {
     const { scene, actors } = shown;
     const surface = surfaceOf(shown);

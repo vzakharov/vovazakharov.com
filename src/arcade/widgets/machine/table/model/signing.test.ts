@@ -33,7 +33,13 @@ function asked({
     signed.push(letters);
     await setImmediate();
     if (isUnheard) throw new Error('Nobody there');
-    return isRefused ? 'NO ROOM' : [{ who: letters, score: 1240 }];
+    if (isRefused) return 'NO ROOM';
+    // Somebody else's best, somebody who came to as much, and the one just signed.
+    return [
+      { who: letters, score: 2000 },
+      { who: 'ZZZ', score: 1240 },
+      { who: letters, score: 1240 },
+    ];
   };
   const signing = signingOf(picture, 1240, {
     asks: 'KEEP IT?',
@@ -56,9 +62,8 @@ function asked({
         hold(0, 0.05);
       }
     },
-    /** Who is on the table the glass shows; null where it shows none. */
-    table: () =>
-      scene?.show === 'scores' ? scene.scores.map((row) => row.who) : null,
+    /** The table the glass shows, and which row of it stands out; null where it shows none. */
+    table: () => (scene?.show === 'scores' ? scene : null),
     /** The answers on the glass, and which is chosen. */
     shown: () => {
       assert.ok(scene?.show === 'asks');
@@ -84,7 +89,8 @@ describe('signingOf', () => {
     await setImmediate();
     await setImmediate();
     hold(0, 0.6);
-    assert.deepEqual(table(), ['BAB']);
+    assert.equal(table()?.scores[2]?.who, 'BAB');
+    assert.equal(table()?.own, 2);
     assert.ok(!isOver());
     press(button);
     assert.ok(isOver());

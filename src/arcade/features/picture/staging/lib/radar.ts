@@ -24,7 +24,7 @@ export function layRadar(
   };
   fill(canvas, map, INK.black);
   frame(canvas, map, INK.dim);
-  const isDark = design.laws.dark > 0;
+  const isDark = design.laws.litWithin > 0;
   const [left, top] = [map.x + 1, map.y + 1];
   for (const [cell, kind] of scene.world.tiles.entries()) {
     if (kind === 0 || isDark || cast[kind]?.reach === CRUMB) continue;

@@ -45,7 +45,7 @@ const TURNABLE = PLANS.filter((plan) => plan !== 'ledges');
 /** Whether the edges are still the plain walls they begin as, and nothing counts on them. */
 export const isPlain = ({ laws, rival }: Draft): boolean =>
   laws.edges === 'wall' &&
-  laws.closing === 0 &&
+  laws.closesEvery === 0 &&
   laws.fills === NOTHING &&
   rival === null;
 
@@ -121,7 +121,7 @@ export const SLOPE_WRITERS = {
         plot(draft, ROOMY);
       }
       const turns = rolls.whole('turns', 220, 400);
-      draft.laws = { ...draft.laws, turns };
+      draft.laws = { ...draft.laws, turnsEvery: turns };
     },
   },
   flip: {
@@ -135,7 +135,7 @@ export const SLOPE_WRITERS = {
         steer(draft, ['run', 'drop']);
         plot(draft, ['blocks', 'ledges', 'open']);
       }
-      draft.deed = { do: 'flip', every: 20, cost: 0 };
+      draft.deed = { do: 'flip', lull: 20, spends: 0 };
     },
   },
 } satisfies Partial<Record<TwistGene, Extra>>;

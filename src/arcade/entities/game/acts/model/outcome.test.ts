@@ -5,8 +5,8 @@ import { chanceAt } from '@/arcade/shared/chance';
 
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
-import { type Log, type Outcome, outcomeOf } from './outcome';
-import { bareOf, playthroughOf } from './playthrough';
+import { bareOf, type Log, type Outcome, outcomeOf } from './outcome';
+import { playthroughOf } from './playthrough';
 import { pressing } from './presses';
 import { completeScript, readScript, spellScript } from './script';
 
@@ -28,7 +28,7 @@ function played(): { log: Log; score: number } {
     play.tick(input, TELL_NOBODY);
   }
   const { score } = play.standing();
-  const log = { text: TEXT, seed: SEED, presses, until: play.ticks() };
+  const log = { text: TEXT, seed: SEED, presses, ticks: play.ticks() };
   return { log, score };
 }
 
@@ -50,7 +50,7 @@ describe('outcomeOf', () => {
   });
 
   it('stops on the way for whoever has others to attend to', () => {
-    assert.equal(judged({ ...log, presses: [], until: 5000 }).stops, 5);
+    assert.equal(judged({ ...log, presses: [], ticks: 5000 }).stops, 5);
   });
 
   it('comes to another by another seed or other presses', () => {
@@ -62,7 +62,7 @@ describe('outcomeOf', () => {
   });
 
   it('knows a play that is not over', () => {
-    const { outcome } = judged({ ...log, until: 200 });
+    const { outcome } = judged({ ...log, ticks: 200 });
     assert.equal(outcome?.isLost, false);
   });
 

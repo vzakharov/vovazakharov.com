@@ -3,7 +3,6 @@ export {
   BEAT,
   begin,
   bodiesSeen,
-  type BodySeen,
   type Carried,
   comeOut,
   foresee,
@@ -11,6 +10,7 @@ export {
   type Standing,
   standingOf,
   tailSeen,
+  type Tallied,
   tick,
 } from './play';
 export {
@@ -25,6 +25,7 @@ export {
   STICKS,
   type Tell,
   TELL_NOBODY,
+  type WithGame,
   type World,
 } from './world';
 export { worthOf } from './worth';

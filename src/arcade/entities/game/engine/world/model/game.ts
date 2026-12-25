@@ -1,12 +1,14 @@
+import type { Span } from '@/arcade/shared/glass';
+
 import {
   type Body,
   type Design,
   formsOf,
   type KindId,
-  type Reaction,
   type Rule,
   type Shape,
   type Tile,
+  type WithDesign,
 } from '../../../design';
 import { type Flank, flanksOf, type Levels, levelsOf } from './levels';
 import { MOST_CELLS, MOST_KINDS } from './world';
@@ -51,36 +53,33 @@ export type Tell = (
 export const TELL_NOBODY: Tell = (): void => undefined;
 
 /** A design made ready to be run: what a tick looks up, by kind. */
-export type Game = {
-  design: Design;
-  wide: number;
-  tall: number;
-  cells: number;
-  /** Each kind as a body, null where it is a tile; and the other way round. */
-  bodies: ReadonlyArray<Body | null>;
-  tiles: ReadonlyArray<Tile | null>;
-  /** The rules of `a` meeting `b`, at `a * MOST_KINDS + b`, the choosy ones first. */
-  meets: ReadonlyArray<readonly Rule[] | null>;
-  /** Whether a tile of the kind is ever solid. */
-  solid: Uint8Array;
-  /** The tile kinds that do something by themselves. */
-  restless: readonly KindId[];
-  reactions: readonly Reaction[];
-  /** The kinds another of which comes in when one goes. */
-  renewed: readonly KindId[];
-  /** The kinds that send something out. */
-  emitting: readonly KindId[];
-  /** What happens in a full row, and by kind, whether a tile helps to fill one. */
-  rowed: readonly Rule[];
-  fills: Uint8Array;
-  /** Each shape the player falls as, in its four turns. */
-  forms: ReadonlyArray<readonly Shape[]>;
-  /** How far each of those goes from the corner of its box, across and down. */
-  boxes: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
-  /** What is of one height, and what is one above another, at each quarter turn of the pull; none where nothing asks. */
-  levels: readonly Levels[];
-  flanks: ReadonlyArray<readonly Flank[]>;
-};
+export type Game = WithDesign &
+  Span & {
+    cells: number;
+    /** Each kind as a body, null where it is a tile; and the other way round. */
+    bodies: ReadonlyArray<Body | null>;
+    tiles: ReadonlyArray<Tile | null>;
+    /** The rules of `a` meeting `b`, at `a * MOST_KINDS + b`, the choosy ones first. */
+    meets: ReadonlyArray<readonly Rule[] | null>;
+    /** Whether a tile of the kind is ever solid. */
+    solid: Uint8Array;
+    /** The tile kinds that do something by themselves. */
+    restless: readonly KindId[];
+    /** The kinds another of which comes in when one goes. */
+    renewed: readonly KindId[];
+    /** The kinds that send something out. */
+    emitting: readonly KindId[];
+    /** What happens in a full row, and by kind, whether a tile helps to fill one. */
+    rowed: readonly Rule[];
+    fills: Uint8Array;
+    /** Each shape the player falls as, in its four turns. */
+    forms: ReadonlyArray<readonly Shape[]>;
+    /** How far each of those goes from the corner of its box, across and down. */
+    boxes: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
+    /** What is of one height, and what is one above another, at each quarter turn of the pull; none where nothing asks. */
+    levels: readonly Levels[];
+    flanks: ReadonlyArray<readonly Flank[]>;
+  };
 
 /** By kind, whether a tile fills a row: what is laid in one, what goes with it, and what that becomes. */
 function fillingOf(rowed: readonly Rule[]): Uint8Array {
@@ -102,7 +101,7 @@ const isRestless = (tile: Tile): boolean =>
 
 /** `design` made ready to run; throws where it is more than a world holds. */
 export function gameOf(design: Design): Game {
-  const { kinds, rules, board, laws, reactions, falling } = design;
+  const { kinds, rules, board, laws, falling } = design;
   const { wide, tall } = board;
   if (kinds.length > MOST_KINDS || wide * tall > MOST_CELLS) {
     throw new Error('A design too big for the world');
@@ -133,7 +132,6 @@ export function gameOf(design: Design): Game {
       Number(kind.form === 'tile' && kind.solid),
     ),
     restless: kindsWhere((kind) => kind.form === 'tile' && isRestless(kind)),
-    reactions,
     renewed: kindsWhere(({ stock }) => stock.again > 0),
     emitting: kindsWhere(({ emits }) => emits !== undefined),
     rowed,
@@ -147,3 +145,5 @@ export function gameOf(design: Design): Game {
     flanks: falling === undefined ? [] : flanksOf(board, laws.pull),
   };
 }
+
+export type WithGame = { game: Game };

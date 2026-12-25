@@ -43,17 +43,17 @@ function actorsOf(
   standing: Standing,
 ): Actor[] {
   const { aim } = design;
-  const { tick, scared, safe, next } = standing;
+  const { ticks, scared, safe, next } = standing;
   const actors: Actor[] = [];
   for (const body of bodiesSeen(world)) {
-    const { id, kind, x, y, dx, dy, hue, heading, stunned } = body;
+    const { slot, kind, x, y, movedX, movedY, hue, pointing, stunned } = body;
     const member = cast[kind];
     if (member === undefined) continue;
     const isYou = kind === YOU;
     const isHidden = isYou && safe && Math.floor(seconds * 10) % 3 === 0;
     const { role } = member.nature;
     const isOrdered = aim.want === 'order' && aim.of === kind;
-    const isMoving = dx !== 0 || dy !== 0;
+    const isMoving = movedX !== 0 || movedY !== 0;
     const flees = scared && role === 'foe';
     const isCalled =
       isOrdered && hue === next && Math.floor(seconds * 5) % 2 === 1;
@@ -66,19 +66,20 @@ function actorsOf(
             ? ROW.flash
             : palette.rowOf(kind, isOrdered ? 0 : hue);
     // A jump in at the far side is not a way that was gone.
-    const isJump = Math.abs(dx) > game.wide / 2 || Math.abs(dy) > game.tall / 2;
+    const isJump =
+      Math.abs(movedX) > game.wide / 2 || Math.abs(movedY) > game.tall / 2;
     const behind = isJump ? 0 : 1 - since;
     const pace = isMoving ? 5 : 14;
-    const shakes = stunned ? (tick % 2) * 0.08 : 0;
+    const shakes = stunned ? (ticks % 2) * 0.08 : 0;
     actors.push({
       member: flees ? tamed(member) : member,
-      x: x - dx * behind + shakes,
-      y: y - dy * behind,
+      x: x - movedX * behind + shakes,
+      y: y - movedY * behind,
       inkRow: row,
-      strides: Math.floor(tick / pace) + id,
-      faces: heading,
-      flip: sheet.facing(member.thing) === 'side' && eastOf(heading) < -0.05,
-      went: { x: isJump ? 0 : dx, y: isJump ? 0 : dy },
+      strides: Math.floor(ticks / pace) + slot,
+      faces: pointing,
+      flip: sheet.facing(member.thing) === 'side' && eastOf(pointing) < -0.05,
+      went: { x: isJump ? 0 : movedX, y: isJump ? 0 : movedY },
       nth: isOrdered ? hue + 1 : null,
       isHidden,
     });

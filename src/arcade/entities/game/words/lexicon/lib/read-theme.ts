@@ -25,7 +25,7 @@ export type Change = Turned & {
 };
 
 /** Who does what to whom, and that is the end of whom. */
-type Feud = WithVerb & { who: string; whom: readonly string[] };
+type Feud = WithVerb & { doer: string; whom: readonly string[] };
 
 /** A small world: where it is, what runs low there, who is in it, and what they do to each other. */
 export type Theme = Placed & {
@@ -103,7 +103,7 @@ function feudOf(line: string): Feud {
     line,
     /^([^:]+): ([^:]+): ([^:]+)$/,
   );
-  return { who, does, whom: listOf(whom) };
+  return { doer: who, does, whom: listOf(whom) };
 }
 
 const themeOf = ({ nouns, changes, feuds, ...placed }: Told): Theme => {
