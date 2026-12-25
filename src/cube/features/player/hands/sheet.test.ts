@@ -237,6 +237,15 @@ describe('pinning it up', () => {
     assert.ok(busiest([open, ...played]) < 0.012);
   });
 
+  it('keeps the hands out of the wall', () => {
+    for (const player of [...pinned('done'), ...pinned('refused')]) {
+      const depths = cornersOf(handsOf(player), 'skin').map((at) =>
+        dot(minus(wall.centred, at), faceward),
+      );
+      assert.ok(Math.max(...depths) < 1e-6);
+    }
+  });
+
   it('comes back in the hands, and goes into the pocket, where the world refuses', () => {
     const played = pinned('refused');
     const last = lastOf(played);

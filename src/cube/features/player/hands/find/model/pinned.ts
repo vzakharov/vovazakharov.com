@@ -1,6 +1,8 @@
 import {
   blended,
+  dot,
   minus,
+  plus,
   type Quad,
   type Room,
   type ThingAt,
@@ -35,10 +37,21 @@ function pressed({ stage, actFor: t, isDone }: Pinning): number {
   return isDone ? 1 : 1 - rise(t, 0, PRESS_TIME);
 }
 
+/** How far the deepest of `quads` is behind the face of a flat thing, 0 where none is. */
+const depthIn = ({ centred, faceward }: ThingAt, quads: readonly Quad[]) =>
+  Math.max(
+    0,
+    ...quads.flatMap(({ corners }) =>
+      corners.map((corner) => dot(minus(centred, corner), faceward)),
+    ),
+  );
+
 /**
  * Both hands of a body that sees by `view` at `scale` as it pins up the sheet
  * it had `before` its eyes, and that sheet: they put it to the wall, the right
  * pins it there, and they come away without it once it `isDone`, or with it.
+ * Their fingers reach past what they pinch, so near the wall they keep off the
+ * sheet by as much as would be in the wall.
  */
 export function pinningHands(
   before: ThingAt,
@@ -62,7 +75,14 @@ export function pinningHands(
     const at = isDone ? blended(own(POCKET), hold, out) : hold;
     const arm = blended(own(RAISED_ELBOW), own(SHOULDER), out);
     const palm = palmFor(unit(minus(at, arm)), times(view.ahead, -1), side);
-    return pinchingHand({ at, arm, palm, side }, 1, scale, room);
+    const heldOff = (depth: number): Quad[] => {
+      const off = times(faceward, depth);
+      const coming = { at: plus(at, off), arm: plus(arm, off), palm, side };
+      return pinchingHand(coming, 1, scale, room);
+    };
+    const reaching = heldOff(0);
+    const depth = depthIn(onWall, reaching);
+    return depth === 0 ? reaching : heldOff(depth);
   };
   return {
     quads: [...handAt('right'), ...handAt('left')],
