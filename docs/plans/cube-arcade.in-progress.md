@@ -250,6 +250,35 @@ its player stands: the lettering first, since a card of rules nobody can read is
 a wall. The floor's look is the cube's, so the lead turns it down and the cube
 session looks at it seated and from across the room.
 
+On the review board:
+
+> when building the board don't generate the artifact itself, as two sessions
+> are working in parallel, you'll be stepping on each other's toes
+
+So this branch only commits what a board is made of — frames under
+`docs/remove-before-merging/frames/`, with what was said of each — and neither
+the lead nor a child publishes or republishes a board artifact.
+
+> so roughly 4.5 × 10³⁷ machines.
+>
+> what about the overall possible (combinatorial) quantity given the language?
+
+Counted by writing sentences at random into the grammar and keeping those it
+holds to be games (200,000 samples):
+
+| what is counted                                             | how many   |
+| ----------------------------------------------------------- | ---------- |
+| aims with a whole way to them                               | 911        |
+| sentences of one act, up to two perils and two twists       | 5.8 × 10^7 |
+| the same with as many perils and twists as fit              | ~10^10     |
+| three acts steered alike, as the machines have them at most | 7 × 10^21  |
+| by hand, `then` and doors without end                       | no limit   |
+
+Each has 999,999 numbers, a layout and a cast each. **The cube has far more
+machines than dice to tell them apart**: a machine's number comes of its room's
+`grain`, one 32-bit word, so a floor holds at most about 4 billion rooms' worth
+of different machines and then repeats.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
