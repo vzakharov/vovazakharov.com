@@ -11,9 +11,10 @@ whether the device survived.
 The check now paints a known colour through a shader, takes a screenshot
 and reads a pixel of it. Each installed browser is tried on the vulkan
 backend, then on swiftshader, and the first that shows the colour is
-kept. Neither backend works everywhere: on some machines Chrome 158
-loses its device under swiftshader. When nothing shows the colour, the
-error lists each attempt and what it gave.
+kept until that browser's version changes. Neither backend works
+everywhere: on some machines Chrome 158 loses its device under
+swiftshader. When nothing shows the colour, the error lists each attempt
+and what it gave.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
