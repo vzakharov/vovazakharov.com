@@ -1,25 +1,32 @@
 # Studio
 
-[Horizons · Studio 2.6.1](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.6.1)
-plays in REAPER without plug-ins. This edition revises the drums, pre-chorus
-strumming and bass timing at the break. It includes eleven editable MIDI parts
-and six dry tracks. See the [offline guide](offline/README.md) to rebuild the
-mix, edit notes or reamp live recordings. The score still applies.
+[Horizons · Studio 2.7](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.7)
+has two REAPER projects. Both include the same eleven MIDI parts and work with
+the same [sheet music](songs/horizons/README.md).
+
+- **Horizons-Offline.zip** plays the detailed listening arrangement as stems. It
+  includes six dry tracks and works without plug-ins. Use the
+  [offline guide](offline/README.md) to edit, reamp or master the song.
+- **Horizons-Live.zip** plays MIDI through the real-time VST3s. Use this version
+  to track instruments or play new parts. It sounds different. The offline build
+  adds detailed guitar articulation, modeled cymbal pairs, a verse-specific
+  keyboard performance and mix automation.
+
+To compare three aligned mixes by ear and inspect the waveforms, spectra and
+stereo image, build a [private listening page](compare/README.md).
 
 ## Real-time edition
 
-[Horizons · Studio 2.2 downloads](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
-include a REAPER session, plug-ins, a tracking mix, a listening master, dry
-recordings, printed stems and sheet music. The
-[song notes](songs/horizons/README.md) document the transcription choices and
-engraving.
+Plug-in version 1.3.0 adjusts the high E in HzPick, adds damping to low HzAir
+notes at low Tone and high Attack speed, and reshapes the cabinet response in
+HzGlass and HzIron. The part names and plug-in IDs are unchanged.
 
 ## Play or record
 
 Open `Studio/Horizons.RPP` after installing the 12 bundles for your platform.
 The MIDI is embedded. The separate type 1 MIDI file carries the same notes,
 clock and markers. Loading both at once will double every part. For playback
-without plug-ins, use the Printed mix project.
+without plug-ins, use the offline project.
 
 | Computer             | Bundle directory   | VST3 location                        |
 | -------------------- | ------------------ | ------------------------------------ |

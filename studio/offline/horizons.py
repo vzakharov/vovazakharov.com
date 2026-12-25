@@ -9,13 +9,16 @@ from session import Session
 
 from . import (
     accompaniment,
+    balance,
     band,
     bronze,
+    coda,
     double,
     engine,
     hands,
     interlude,
     legato,
+    low_keys,
     mix,
     pick,
     pocket,
@@ -35,6 +38,10 @@ DI_SCALE = 0.75
 
 def reamp(key, dry, song):
     """Return one post-fader stereo print from an aligned recording."""
+    return balance.finish(key, chain(key, dry, song))
+
+
+def chain(key, dry, song):
     if key == "Arpeggio":
         return ring.swell(double.reamp(dry), np.arange(len(dry)) / SR)
     if key in ("Rhythm", "Rhythm II"):
@@ -80,7 +87,14 @@ def pickup(song, key, frames):
 def backing(song, key, frames):
     notes = np.asarray(song.parts[key])
     exclude = bronze.PLATES if key == "Drums" else ()
-    wet = engine.insert(song, key, engine.instrument(song, key, frames, exclude))
+    dry = engine.instrument(song, key, frames, exclude)
+    if key == "Low keys":
+        dry = low_keys.perform(dry, notes)
+    if key == "Coda":
+        dry = coda.perform(dry, notes)
+    wet = engine.insert(song, key, dry)
+    if key == "Low keys":
+        wet = low_keys.narrow(wet)
     if key == "Drums":
         kit = band.kit(wet, notes)
         wet = mix.kitmix(kit, np.arange(frames) / SR)
@@ -88,14 +102,14 @@ def backing(song, key, frames):
         wet = hands.build(wet, notes)
         wet = roll.build(wet, notes)
         wet = accompaniment.balance(key, apply_break(key, wet, notes), notes)
-        return shells.heads(wet, notes) + bronze.overheads(notes, frames)
+        return balance.finish(key, shells.heads(wet, notes) + bronze.overheads(notes, frames))
     elif key == "Strings":
         wet = band.eq(wet, (90, 0.4), (400, 0.4), (760, -0.4), (1530, -2.6), (3200, -5.7), (6200, -5.8))
         wet *= band.contour(
             np.arange(frames) / SR,
             [(15, 0.63), (29, 0.63), (31, 0.75), (35, 0.75), (39, 0.98), (40, 1)],
         )[:, None]
-    return accompaniment.balance(key, apply_break(key, wet, notes), notes)
+    return balance.finish(key, accompaniment.balance(key, apply_break(key, wet, notes), notes))
 
 
 def build(destination, midi=None):
@@ -122,7 +136,7 @@ def build(destination, midi=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="operation", required=True)
-    for cmd in ("build", "reamp", "pick"):
+    for cmd in ("build", "reamp", "pick", "master"):
         sub = subs.add_parser(cmd)
         if cmd != "build":
             sub.add_argument("source", type=Path)
@@ -141,7 +155,9 @@ def main():
         return
     if args.destination.exists():
         raise FileExistsError(args.destination)
-    if args.operation == "reamp":
+    if args.operation == "master":
+        result = band.master(source_file(args.source, round(SR * Session(SONG).duration), (2,)))
+    elif args.operation == "reamp":
         song = Session(SONG)
         channels = (1, 2) if args.part == "Lead" else (1,)
         dry = source_file(args.source, round(SR * song.duration), channels)

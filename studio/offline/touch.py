@@ -3,6 +3,45 @@
 import numpy as np
 
 
+def open_string(notes, i):
+    """Find an accented E4 above a descending C4–B3 pair in a picked triplet."""
+    if not i or i + 2 >= len(notes) or notes[i, 2] != 64:
+        return None
+    group = notes[i - 1 : i + 3]
+    previous = group[0, 2]
+    if previous not in (59, 60) or tuple(group[2:, 2]) != (60, 59):
+        return None
+    spacing = np.diff(group[:, 0])
+    if min(spacing) < 0.1 or max(spacing) > 1.15 * min(spacing):
+        return None
+    # Soft accompaniment stays on the inner string. A stronger lead stroke
+    # crosses to the thin open string, picked at a different point on the return.
+    amount = np.clip((group[1, 3] - 82) / 8, 0, 1)
+    if amount == 0:
+        return None
+    return previous == 59, amount
+
+
+def top_response(q, h, repeated):
+    """Modal excitation in dB relative to the pickup model's usual E4."""
+    if repeated:
+        # A shift toward the bridge on the return favors modes 3, 9 and 11.
+        modes = (-8, 1, 13, 3, 0, 4, -4, 1, 14, 1, 9, 0)
+        level = modes[h - 1] if h <= len(modes) else 3.8
+        return level + np.interp(q, [0, 0.06, 0.22, 0.33, 0.51], [1.3, 1, 0.6, 1.3, 0])
+
+    # The first stroke opens with a bright octave and a slower fundamental.
+    modes = (-8, 1, 3, -4, -1, 4, 2, 3, 5, 0, 3)
+    level = modes[h - 1] if h <= len(modes) else 0
+    edge = {1: -7, 2: 4, 7: 2.7, 8: 2.5}.get(h, 0)
+    level += edge * np.exp(-q / 0.081)
+    if h >= 13:
+        level += 4.5 * np.exp(-q / 0.068)
+    return level + np.interp(
+        q, [0, 0.04, 0.13, 0.21, 0.33, 0.51], [0, -1, -1.7, -0.5, 0.7, 0]
+    )
+
+
 class Stroke:
     """Track a player's pressure over consecutive picks and the release of each string."""
 
@@ -14,6 +53,7 @@ class Stroke:
     def begin(self, notes, i):
         p = self.player
         _, _, key, velocity = notes[i]
+        self.open_e = open_string(notes, i)
         self.lead = i == 0 or key > notes[i - 1, 2]
         self.first = i == 0
         # The picking hand changes angle over several notes of each sweep.
@@ -125,6 +165,9 @@ class Stroke:
         level *= 1 - np.clip((f - 1660) * 0.000067, 0.0, 0.22) * self.damping
         level *= 1 + 0.11 * np.sin(1.7 * h + angle + q * 63) * self.damping
         level *= 1 + self.bloom * (0.04 + self.body.normal(0, 0.15))
+        if self.open_e is not None:
+            repeated, amount = self.open_e
+            level *= 10 ** (amount * top_response(q, h, repeated) / 20)
         phase = self.retard * np.sin(q * 63 + angle + 1.6 * h) * self.flex * h
         return level, phase
 

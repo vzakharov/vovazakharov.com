@@ -250,6 +250,11 @@ def overheads(notes, frames, origin=0):
         # A pedal stroke or the next closed hat silences an open pair, even
         # when another crash intervenes. The cymbals on stands keep ringing.
         if k == 46:
+            # A lighter foot in the chorus lets the two plates shimmer
+            # between hits. The next pedal closure still kills their tails.
+            if 93.9 <= a < 125.26:
+                age = np.arange(len(x)) / SR
+                x *= np.minimum(2.42, 1.10 * np.exp(1.48 * age))[:, None]
             choke = next((t for t, key, _ in hits[i + 1 :] if key in (42, 44)), None)
             if choke is not None and (choke - a) * SR < len(x):
                 x *= np.exp(-np.maximum(0, np.arange(len(x)) / SR + a - choke) / 0.009)[:, None]

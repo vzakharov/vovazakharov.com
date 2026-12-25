@@ -1,0 +1,52 @@
+# Three-way listening comparison
+
+Build one private HTML file from three aligned stereo mixes. It embeds all three
+recordings. Keep generated pages out of Git and public releases.
+
+Use the studio Python environment with `pyloudnorm>=0.2,<1` and FFmpeg with
+`libmp3lame` on your path. From the repository root, run
+
+```sh
+python studio/compare/report.py bed.wav studio-261.wav studio-27.wav tmp/listen.html
+```
+
+All inputs must start at the same instant, have the same number of frames and
+use the same sample rate (44.1 or 48 kHz). The tool checks the file dimensions.
+It assumes you have aligned the performances. The default 168-second Horizons
+preset expects an album introduction with vocal reduction starting at 0:56 in
+input A. Separation can affect instruments, particularly during vocal phrases.
+
+For a different song, supply your own title and source labels.
+
+```sh
+python studio/compare/report.py ref.wav before.wav after.wav tmp/listen.html \
+  --generic --title "Mix review" --labels "Reference" "Before" "After"
+```
+
+## Audition
+
+Open the saved file in a current desktop browser. It works offline with
+JavaScript enabled. Press **Space** to play. Press **A**, **B** or **C** to
+switch in place. The three decodes run on one Web Audio clock with a 12 ms
+crossfade on switches. C is selected initially. The embedded audio is 192 kbps
+MP3. Use the WAVs for critical listening.
+
+Select **Opening E** for 0:12 or **Low notes** for 1:13 and 1:15. Click a lane
+to seek, drag horizontally to loop a selection, or use **+** and **−** to zoom
+around the playhead. **Full song** restores the whole timeline. Hover a waveform
+to compare loudness and width or a spectrogram to compare frequency bands.
+
+## Measurements
+
+- Buttons show original integrated LUFS. One gain per track matches the full
+  song to −16 LUFS or lower for at least 3 dB of sample peak headroom before
+  encoding. Differences in section dynamics remain audible.
+- All plots use level-matched PCM. Waveforms show stereo extrema in roughly 2 ms
+  intervals. The displayed vertical magnification is shared by all tracks.
+- The spectrogram shows average channel power in 144 logarithmic bands from 30
+  Hz to 18 kHz. Hann windows use 16,384 samples below 270 Hz, 4,096 through 1.75
+  kHz and 1,024 above. The display interpolates bass and midrange power to 80
+  frames per second. Bass transients will appear spread in time.
+- The lower plots use 400 ms windows at 100 ms intervals. Stereo width is the
+  RMS ratio of side to mid, in dB. Strongly out-of-phase material can read very
+  wide. Silence leaves gaps.

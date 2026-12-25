@@ -37,8 +37,17 @@ static float cabinet(Synth *s, int i, float x) {
     svf(&p[j], cone);
   mic += -.092f * p[3].band - .032f * p[4].band + .13f * p[5].band + .12f * p[6].band;
   mic += .02f * p[7].band + .63f * p[8].band - .22f * p[9].band + .25f * p[10].band + .04f * p[11].band;
+  if (VOICE == Iron)
+    mic += s->param[Colour] * (.21f * p[11].band - .048f * p[8].band);
   float out = svf(&p[12], svf(&p[13], mic));
   return .151f * out;
+}
+static float clean_speaker(Pole *p, float x) {
+  // Keep the cabinet's lower-mid resonance and a broader presence peak
+  // after drive, ahead of the common room send.
+  svf(p + 3, x);
+  svf(p + 4, x);
+  return svf(p + 13, x + .24f * p[3].band + .13f * p[4].band);
 }
 static float doublet(Synth *s, float x, float delay) {
   int w = s->counter;
@@ -111,8 +120,8 @@ void effect(Synth *s, float *l, float *r) {
     right = .53f * valve(gain * right * 1.89f, .25f);
     left -= lowpass(z + 2, left, 215.f / s->rate);
     right -= lowpass(z + 3, right, 215.f / s->rate);
-    left = svf(&s->cabinet[0][13], left);
-    right = svf(&s->cabinet[1][13], right);
+    left = clean_speaker(s->cabinet[0], left);
+    right = clean_speaker(s->cabinet[1], right);
   }
   ambience(s, &left, &right);
   *l = left * 2 * s->param[Level];

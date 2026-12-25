@@ -1,0 +1,187 @@
+<script>
+  'use strict';
+  const rack = document.querySelector('.rack');
+  const make = (tag, parent, text, cls) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  function range(a, b, offset = a) {
+    const resume = playing;
+    stop();
+    from = a;
+    to = b;
+    position = clamp(offset, a, b);
+    el('readout').hidden = true;
+    el('guide').style.display = 'none';
+    [...el('parts').children].forEach((button, i) => {
+      const [, left, right] = presets[i];
+      button.setAttribute('aria-pressed', String(left === a && right === b));
+    });
+    draw();
+    if (resume) start();
+  }
+  function zoom(factor) {
+    const span = clamp((to - from) * factor, 0.5, duration);
+    const x = now();
+    const a = clamp(x - span / 2, 0, duration - span);
+    range(a, a + span, x);
+  }
+  document.title = title + ' · Listening desk';
+  el('title').textContent = title;
+  el('level').textContent = target + ' LUFS';
+  el('reference').hidden = presets.length === 1;
+  tracks.forEach((track, i) => {
+    track.wave = new Int16Array(unpack(track.wave).buffer);
+    track.spectra = unpack(track.spectra);
+    const choice = make('button', el('sources'), '');
+    choice.style.setProperty('--accent', colors[i]);
+    make('strong', choice, letters[i]);
+    make('span', choice, track.name);
+    make('small', choice, track.lufs.toFixed(1) + ' LUFS');
+    choice.onclick = () => switchTo(i);
+    const lane = make('div', el('lanes'), '', 'lane');
+    lane.style.setProperty('--accent', colors[i]);
+    make('strong', lane, letters[i], 'mark');
+    make('canvas', lane, 'Waveform', 'wave');
+    make('canvas', lane, 'Log-frequency spectrogram', 'heat');
+    const labels = make('div', lane, '', 'labels');
+    for (const f of [60, 250, 1000, 4000, 16000]) {
+      const label = make('span', labels, f < 1000 ? f : f / 1000 + 'k');
+      label.style.bottom = bandAt(f) * 100 + '%';
+    }
+  });
+  for (const [name, a, b] of presets) {
+    const button = make('button', el('parts'), name);
+    button.title = clock(a) + ' – ' + clock(b);
+    button.onclick = () => range(a, b);
+  }
+  for (const [name, id] of [
+    ['Momentary loudness · LUFS', 'loudness'],
+    ['Stereo width · side / mid in dB', 'width'],
+  ]) {
+    const panel = make('figure', el('profiles'), '');
+    make('figcaption', panel, name);
+    make('canvas', panel, name).id = id;
+  }
+  el('less').onclick = () => zoom(2);
+  el('more').onclick = () => zoom(0.5);
+  el('play').onclick = () => (playing ? stop() : start());
+  el('loop').onclick = () => {
+    const resume = playing;
+    stop();
+    looping = !looping;
+    el('loop').setAttribute('aria-pressed', String(looping));
+    if (resume) start();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      el('play').click();
+    }
+    const i = letters.indexOf(e.key.toUpperCase());
+    if (i >= 0) switchTo(i);
+  });
+  let anchor = null;
+  function seconds(event) {
+    const box = rack.getBoundingClientRect();
+    return (
+      from + clamp((event.clientX - box.left) / box.width, 0, 1) * (to - from)
+    );
+  }
+  function inspect(event) {
+    const t = seconds(event);
+    const x = fraction(t) * rack.clientWidth;
+    const y = event.clientY - rack.getBoundingClientRect().top;
+    const guide = el('guide');
+    guide.style.display = 'block';
+    guide.style.left = x + 'px';
+    const display = el('readout');
+    display.hidden = false;
+    if (anchor !== null) {
+      display.textContent =
+        clock(Math.min(anchor, t)) + ' – ' + clock(Math.max(t, anchor));
+    } else {
+      const heat = [...document.querySelectorAll('.heat')].find((c) => {
+        const rect = c.getBoundingClientRect();
+        return event.clientY >= rect.top && event.clientY < rect.bottom;
+      });
+      let row;
+      let text = clock(t);
+      if (heat) {
+        const rect = heat.getBoundingClientRect();
+        row = clamp(
+          Math.floor((rows * (rect.bottom - event.clientY)) / rect.height),
+          0,
+          rows - 1,
+        );
+        const hz = low * (high / low) ** ((row + 0.5) / rows);
+        text += '  ' + Math.round(hz) + ' Hz';
+      }
+      tracks.forEach((track, i) => {
+        const j = instant(track, t);
+        text += '\n' + letters[i] + '  ';
+        if (heat) {
+          const db = track.spectra[amount(track, t) * rows + row] / 2 - 100;
+          text += (db <= -100 ? '≤−100' : db.toFixed(1)) + ' dBFS';
+        } else {
+          const width = track.width[j];
+          text +=
+            track.levels[j].toFixed(1) +
+            ' LUFS   ' +
+            (width === null ? '—' : width.toFixed(1) + ' dB');
+        }
+      });
+      display.textContent = text;
+    }
+    display.style.left =
+      clamp(
+        x + display.offsetWidth + 20 > rack.clientWidth
+          ? x - display.offsetWidth - 12
+          : x + 12,
+        0,
+        rack.clientWidth - display.offsetWidth,
+      ) + 'px';
+    display.style.top =
+      clamp(y - 24, 0, rack.clientHeight - display.offsetHeight) + 'px';
+  }
+  function dismiss() {
+    el('readout').hidden = true;
+    el('guide').style.display = 'none';
+    anchor = null;
+  }
+  rack.onpointerdown = (event) => {
+    if (event.button !== 0) return;
+    anchor = seconds(event);
+    rack.setPointerCapture(event.pointerId);
+  };
+  rack.onpointerup = (event) => {
+    if (anchor === null) return;
+    const a = anchor;
+    const b = seconds(event);
+    dismiss();
+    if (Math.abs(b - a) > Math.max(((to - from) * 4) / rack.clientWidth, 0.2)) {
+      looping = true;
+      el('loop').setAttribute('aria-pressed', 'true');
+      range(Math.min(a, b), Math.max(a, b));
+    } else {
+      const resume = playing;
+      stop();
+      position = Math.min(to - 0.001, b);
+      if (resume) start();
+    }
+  };
+  rack.onpointermove = inspect;
+  rack.onpointercancel = dismiss;
+  rack.onpointerleave = () => {
+    if (anchor === null) dismiss();
+  };
+  window.addEventListener('resize', draw);
+  switchTo(selected);
+  range(0, duration);
+  frame();
+  prepare();
+</script>

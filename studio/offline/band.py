@@ -312,23 +312,33 @@ def master(x):
     x = eq(
         x,
         (40, 0),
-        (74, 0.9),
-        (215, 0.55),
-        (400, 0.1),
+        (69, 1.19),
+        (144, 0.25),
+        (230, 0.5),
+        (440, 0.62),
         (670, 0.8),
         (960, -0.15),
         (1900, 0.85),
         (3300, 0.8),
-        (4700, 0.35),
-        (6480, 0.76),
-        (9300, 1.2),
-        (14900, -0.5),
+        (4700, 1.13),
+        (6480, 2.28),
+        (9300, 2.35),
+        (14900, 0.5),
         (18000, -4.5),
         (21000, -12),
     )
-    x *= 1.96
-    return (
-        np.sign(x)
-        * (0.62 * np.minimum(1, abs(x) / 0.62) + 0.38 * np.tanh(np.maximum(0, (abs(x) - 0.62) / 0.38)))
-        * 0.89
-    )
+    return ceiling(x * 2.042)
+
+
+def ceiling(x):
+    """Oversample only the nonlinear stage. Overlap covers both FIR half lengths."""
+    y = np.empty_like(x)
+    for i in range(0, len(x), SR * 3):
+        j = min(len(x), i + SR * 3)
+        a = max(0, i - 48)
+        u = signal.resample_poly(x[a : j + 48], 4, 1, axis=0, window=("kaiser", 9.0))
+        peaks = abs(u) > 0.62
+        u[peaks] = np.sign(u[peaks]) * (0.62 + 0.38 * np.tanh((abs(u[peaks]) - 0.62) / 0.38))
+        v = signal.resample_poly(u, 1, 4, axis=0, window=("kaiser", 9.0))
+        y[i:j] = v[i - a : j - a]
+    return y * 0.872

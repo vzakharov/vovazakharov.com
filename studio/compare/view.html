@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listening desk</title>
+    <style>
+      /* style */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">Listening desk <span> / </span> 03 sources</div>
+          <h1 id="title"></h1>
+        </div>
+        <div class="match">
+          <b id="level"></b>
+          <small id="status" role="status">Preparing playback…</small>
+        </div>
+      </header>
+      <section id="transport" aria-label="Playback and source">
+        <button id="play" disabled>▶︎ Play</button>
+        <output id="time">0:00.00</output>
+        <button id="loop" aria-pressed="true">Loop</button>
+        <div id="sources"></div>
+      </section>
+      <nav id="parts" aria-label="Passages"></nav>
+      <section class="view">
+        <div class="bar">
+          <div id="scope">
+            <strong id="span"></strong>
+            <button id="less" aria-label="Zoom out">−</button>
+            <button id="more" aria-label="Zoom in">+</button>
+          </div>
+          <div class="scale">
+            <b id="magnify"></b><span>−90</span><i></i><span>−15 dBFS</span>
+          </div>
+        </div>
+        <div class="rack">
+          <div id="ticks"></div>
+          <div id="lanes"></div>
+          <div id="head"></div>
+          <div id="guide"></div>
+          <output id="readout" hidden></output>
+        </div>
+        <div class="hint">
+          Click to seek or drag to loop a selection. Space plays or pauses.
+          Press A, B or C to switch takes.
+        </div>
+      </section>
+      <div id="profiles"></div>
+      <footer>
+        <b id="reference"
+          >A uses the album introduction and a vocal-reduced estimate from 0:56
+          onward. Separation can suppress instruments or leave vocal traces.</b
+        >
+        <p>
+          Each take has one level adjustment for the whole song. Source buttons
+          show the original integrated loudness. All plots use level-matched
+          PCM. Audition audio is 192 kbps MP3.
+        </p>
+        <p>
+          Color shows stereo energy in equal log-frequency bands. Longer FFT
+          windows resolve bass notes and shorter windows follow transients. The
+          lower plots show 400 ms measurements at 100 ms intervals. Width
+          compares the side channel to the mid channel. Higher values indicate a
+          wider image.
+        </p>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      /* data */
+    </script>
+    <!-- transport -->
+    <!-- plots -->
+    <!-- controls -->
+  </body>
+</html>

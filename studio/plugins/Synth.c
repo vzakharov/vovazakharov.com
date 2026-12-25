@@ -43,6 +43,10 @@ void change(Synth *s, int id, double value) {
       setup_pole(p + 12, (3970 + 2290 * value) * axis, .77, s->rate);
       setup_pole(p + 14, (1070 + 2690 * value) * axis, .76, s->rate);
       setup_pole(p + 13, 5890 * axis, .74, s->rate);
+      if (VOICE == Glass) {
+        setup_pole(p + 3, 405 * axis, .96, s->rate);
+        setup_pole(p + 4, 1560 * axis, .77, s->rate);
+      }
     }
   }
 }

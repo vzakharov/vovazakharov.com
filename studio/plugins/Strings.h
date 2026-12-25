@@ -19,6 +19,11 @@ static void excite(Synth *s, Voice *v) {
   double f = v->pitch;
   float velocity = v->velocity;
   float tone = s->param[Colour], shape = s->param[Character];
+  // Fade from a beating pad to a single, damped bass voice at the
+  // dark, fast end of the Air controls. Keep the treble strings free.
+  float damper = VOICE == Air && v->key <= 45
+                     ? fmaxf(0, fminf(1, fminf((.25f - tone) * 5, (shape - .60f) * 5)))
+                     : 0;
   float jitter = random_bipolar(s);
   double attack = .0039, release = .163, life = 2.85;
   float amp = .073f;
@@ -48,8 +53,8 @@ static void excite(Synth *s, Voice *v) {
   } else if (VOICE == Air) {
     amp = tone > .5 ? .055 : .094;
     life = 7;
-    attack = .019 + .19 * (1 - shape);
-    release = .35;
+    attack = (.019 + .19 * (1 - shape)) * (1 - .29 * damper);
+    release = .35 - .328 * damper;
     stretch = .000005;
     v->rate = TAU * (4.72 + jitter);
     v->depth = s->rate * (.000059 + .000036 * jitter);
@@ -69,6 +74,12 @@ static void excite(Synth *s, Voice *v) {
     double phase = .06 * h * jitter;
     if (VOICE == Clean) {
       level = pickup(v->key, h) * (.96 + .13 * sin(pick * h) + .10 * random_bipolar(s));
+      if (v->key == 64) {
+        // The open high E couples less strongly to the neck pickup.
+        static const float response[] = {.36f, 1.16f, 1.78f, .98f, 1.42f, 1.47f, .86f};
+        if (h <= 7)
+          level *= response[h - 1];
+      }
       sustain = (1 + .22 * random_bipolar(s)) / (.19 + .041 * h + .00000032 * freq * freq);
       phase += .32 * h + 1.22 * sin(.82 * h) + .85 * random_bipolar(s);
       // The short bridge impulse falls between the string resonances.
@@ -118,7 +129,9 @@ static void excite(Synth *s, Voice *v) {
     }
     level *= brightness;
     float split = VOICE == Air ? .0055f : VOICE == Keys ? .0015f : .0021f;
+    split *= 1 - damper;
     double drift = (VOICE == Air ? 1.003 : 1.) + .00166 * jitter - .28 * split;
+    drift -= .006 * damper;
     if (VOICE == Clean) {
       drift += .0013 + .001 * random_bipolar(s);
       split *= 1 + .56f * random_bipolar(s);

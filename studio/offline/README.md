@@ -1,4 +1,4 @@
-# Horizons · Studio 2.6.1
+# Horizons · Studio 2.7
 
 Open `Horizons.RPP` next to its `Media` folder. No plug-ins or downloads are
 needed to play it. The eleven folders each play a processed stereo print at
@@ -10,8 +10,8 @@ also have muted audio from before the amp. The lead is a stereo pair. The other
 five are mono. Solo one dry track and unmute it to hear the pickup directly.
 Leave the corresponding print muted while auditioning a replacement.
 
-**Edits require a new render.** The 2.6.1 sounds run offline. The
-[2.2 session](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
+**Edits require a new render.** The 2.7 sounds run offline. The
+[live project](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.7)
 has the real-time VST3 instruments, inserts and alternative performances. The
 written notes are identical in both editions. Use the same score and parts. The
 C5–B4 turn is at 0:13.78 and bar 49 lets A ring into B–C.
@@ -66,11 +66,40 @@ python -m offline.horizons reamp ../MyDI.wav ../Right.wav "Rhythm II"
 Import the resulting stereo print at zero in the corresponding folder with its
 fader centered at unity. Mute the old print and the dry recording. The new print
 includes the amp, panning, ambience and fader moves. The lead chain processes
-only the break. For real-time tracking with headphones, use the 2.2 inserts.
-Reamp the dry performance here for the 2.6.1 mix. To match the break on guitar,
+only the break. For real-time tracking with headphones, use the live inserts.
+Reamp the dry performance here for the 2.7 mix. To match the break on guitar,
 play the lead with its lower octave or record the lower line separately and
 combine the takes before reamping. The octave is part of the synthesized dry
 performance. The amp will leave the choice to you.
+
+## Master a replacement mix
+
+Export the 168-second stereo tracking mix including the tail, at 44.1 kHz. Leave
+the master bus at unity. Match the gain of the supplied tracking WAV before
+running the following command. This chain uses fixed gain.
+
+```sh
+python -m offline.horizons master ../Tracking.wav ../Listening.wav
+```
+
+The command applies the same broad EQ and 4× oversampled soft saturation as the
+listening WAV. Check peaks again after changing the mix.
+
+## Changes in 2.7
+
+- The accented high E at 0:12 and the repeat excite the thinner string. The
+  higher C–B turn at 0:13.78 is unchanged.
+- `low_keys.py` plays the low verse notes with independent release times and
+  pressure curves. Changing the pitches or moving the attacks switches this
+  phrase back to the general HzAir voice. The low end of the return is centered.
+- `balance.py` automates the cabinet tone, stereo width, cymbal detail and bass
+  weight before summing. The open hats sustain longer in the chorus. The 2.6.1
+  kick, snare and crash models are unchanged.
+- `coda.py` adds a soft reed tone to the last low notes. The timbre is an
+  interpretation, since the singing covers much of this line on the album.
+- Use the [comparison tool](../compare/README.md) for private A/B/C playback. It
+  runs separately from synthesis. Vocal reduction can remove instruments from a
+  comparison track, especially through the pre-chorus.
 
 ## How it works
 
@@ -104,27 +133,26 @@ extraction or time-varying mask from a recording enter the render.
   change in groups of three against two ringing kick heads. Edit the note in the
   MIDI or change the accents in `verse_bass.py`. The claps, beater, tom roll and
   cymbal releases follow the drum events in `hands.py` and `roll.py`.
-- The C kit plays the 2.5 kick and snare. Its cymbal voices run silently so
-  they leave the randomness of the other drums intact. `shells.py` blends
-  in close microphones over the toms and opens the full bandwidth for the
-  kick and snare. `bronze.py` plays the two
-  crashes and the open and closed hats in stereo. Thousands of inharmonic modes
-  radiate in pairs, with a different rise and decay for each frequency band.
-  Pedal closures damp the open hat. For a separate stereo stem use
-  `bronze.overheads(notes, frames)` with the drum note array and the project
-  length in samples. Its level is already included in the Drums print.
+- The C kit plays the 2.5 kick and snare. Its cymbal voices run silently so they
+  leave the randomness of the other drums intact. `shells.py` blends in close
+  microphones over the toms and opens the full bandwidth for the kick and snare.
+  `bronze.py` plays the two crashes and the open and closed hats in stereo.
+  Thousands of inharmonic modes radiate in pairs, with a different rise and
+  decay for each frequency band. Pedal closures damp the open hat. For a
+  separate stereo stem use `bronze.overheads(notes, frames)` with the drum note
+  array and the project length in samples. Its level is already included in the
+  Drums print.
 - The first strum at 1:25 lands around the kick. `strum.py` models the string,
   pick pressure, direction and release. A string shared by two chords can keep
   vibrating through the next strum. `entrance.py` rides the two amps over a 236
   ms window, keeping the pick and the final choke audible. `mix.py` brings out
   the clean high C. The bass sustains through the tom roll.
 - At 2:05, `pocket.py` brings the bass attacks toward the toms and lets the
-  first low A ring into the next. The two guitarists let the
-  open strings carry across the fill and brush the A at slightly different
-  times.
-  These changes are part of the dry performance. The special bass fingering
-  switches off when the pitches or timing of the three notes change. These
-  gestures and mixer moves follow the Horizons arrangement.
+  first low A ring into the next. The two guitarists let the open strings carry
+  across the fill and brush the A at slightly different times. These changes are
+  part of the dry performance. The special bass fingering switches off when the
+  pitches or timing of the three notes change. These gestures and mixer moves
+  follow the Horizons arrangement.
 - In the 2:05–2:24 break, `strokes.py` connects neighboring notes, doubles the
   lead an octave below and brings the falling notes forward by up to 162 ms near
   2:08. These are performance choices in the renderer. The score and MIDI retain
@@ -177,9 +205,9 @@ candidate. The script checks loudness after writing the WAV files to within 0.05
 LU. Compare the answers with the private key after the reviewer commits to a
 ranking. Keep private recordings and test excerpts out of git.
 
-Two AI listeners compared short level-matched excerpts against Studio 2.5. Both
-preferred the new strums, the accents at the break and the shorter crash in
-isolation. They could barely distinguish the first crash versions under the
-guitars. The two lighter strumming variants tied. The final mix uses the one
+In 2.6, two AI listeners compared short level-matched excerpts against Studio
+2.5. Both preferred the new strums, the accents at the break and the shorter
+crash in isolation. They could barely distinguish the first crash versions under
+the guitars. The two lighter strumming variants tied. The final mix uses the one
 with a little more pick definition and a further bass adjustment on the floor
 tom. These tests cover a few passages with one model family.
