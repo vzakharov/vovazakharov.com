@@ -7,7 +7,6 @@ import {
   type News,
   type Priced,
   type Taxed,
-  type Writing,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -35,7 +34,6 @@ import {
   settingOf,
   straightSteps,
   traits,
-  type WithAltered,
 } from '@/cube/entities/world';
 import {
   lightableIn,
@@ -47,6 +45,7 @@ import {
 import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
 
+import type { Chronicle } from './chronicle';
 import type { Carry, WithLedger } from './players';
 
 /** What a signed-in player tells the world to do, a hello aside. */
@@ -65,10 +64,8 @@ export type Rules = {
 
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
-  WithAltered &
+  Chronicle &
   WithLedger & {
-    /** Writes an entry of the ledger, and has whoever it concerns told of it. */
-    write: (writing: Writing) => void;
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
@@ -108,7 +105,7 @@ function charged(
 ): Denial | null {
   const pocket = ledger.pocketOf(account);
   if (pocket.balance < cubles) return 'short';
-  write({ ...pocket, balance: pocket.balance - cubles });
+  write({ ...pocket, balance: pocket.balance - cubles }, account);
   return null;
 }
 
@@ -146,7 +143,7 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
     if (denied !== null) return denied;
     // The world's own mount, whatever the page's was worked out from.
     const mount = pick(sign, 'at', 'facing', 'onPost');
-    write({ about: 'room', room: key, owner: account, mount });
+    write({ about: 'room', room: key, owner: account, mount }, account);
     return null;
   };
 }
@@ -177,8 +174,8 @@ async function taking(
     const { gained, matchboxes } = got;
     const denied = charged(floor, account, chargeFor(find, gained));
     if (denied !== null) return denied;
-    write({ ...ledger.pocketOf(account), matchboxes });
-    if (!isWelcome) write({ about: 'find', room: key });
+    write({ ...ledger.pocketOf(account), matchboxes }, account);
+    if (!isWelcome) write({ about: 'find', room: key }, account);
     return null;
   };
 }
@@ -193,12 +190,10 @@ function struckFrom(
   const own = matchboxes.find(({ room }) => room === box);
   if (own === undefined) return 'no-box';
   if (own.matches === 0) return 'empty';
-  write({
-    ...pocket,
-    matchboxes: matchboxes.map((each) =>
-      each === own ? { ...own, matches: own.matches - 1 } : each,
-    ),
-  });
+  const left = matchboxes.map((each) =>
+    each === own ? { ...own, matches: own.matches - 1 } : each,
+  );
+  write({ ...pocket, matchboxes: left }, account);
   return null;
 }
 
@@ -222,7 +217,8 @@ async function lighting(
       return 'no-match';
     const denied = charged(floor, account, fineOf(room.n));
     if (denied !== null) return denied;
-    write({ about: 'mannequin', room: key, beat: null });
+    // Its being, not its entry, is what answers for who lit it.
+    write({ about: 'mannequin', room: key, beat: null }, null);
     const { beat, chance } = standing;
     const [u, , v] = mannequinFeet(chance);
     const feet = {
@@ -292,7 +288,8 @@ export async function readied(
       return ({ account }) => {
         if (!floor.givesFreely) return 'not-here';
         const pocket = floor.ledger.pocketOf(account);
-        floor.write({ ...pocket, balance: pocket.balance + order.count });
+        const balance = pocket.balance + order.count;
+        floor.write({ ...pocket, balance }, account);
         return null;
       };
     }

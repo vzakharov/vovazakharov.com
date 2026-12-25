@@ -19,7 +19,7 @@ const ASKED = z.object({
 export type FakeGoogle = {
   /** The app folder: each file's text, by its name. */
   folder: Map<string, string>;
-  /** Every request made of Drive that changed it, as `method name`. */
+  /** Every request that changed anything, in order: of Drive as `method name`, `REVOKE` of Google. */
   changes: string[];
   /** Whether Drive answers. */
   isUp: boolean;
@@ -96,6 +96,10 @@ export function fakeGoogle(): FakeGoogle {
       const request = new Request(input, init);
       const { pathname, hostname } = new URL(request.url);
       if (pathname === '/google') return granted(request);
+      if (pathname === '/revoke') {
+        changes.push('REVOKE');
+        return new Response(null, { status: 200 });
+      }
       return hostname === 'www.googleapis.com'
         ? drive(request)
         : new Response(null, { status: 404 });

@@ -13,8 +13,7 @@ import {
 } from '@/cube-backend/shared/google/index.test-only';
 
 import { answer } from './answer';
-
-const SITE = 'https://vovazakharov.com';
+import { SECRET, SITE } from './answer.test-kit';
 
 /** Fails the test: nothing about Google's tokens reaches the world or an account. */
 const untouched = async (): Promise<never> => {
@@ -37,11 +36,11 @@ async function posted(
       body,
     }),
     {
-      secret: 'a-secret-of-at-least-thirty-two-characters',
+      secret: SECRET,
       googleSecret,
       ask: untouched,
       ledger: untouched,
-      retire: untouched,
+      forget: untouched,
       reset: null,
       now: new Date(),
       log: logger(sink, { ray: 'r1' }),

@@ -24,7 +24,8 @@ type Intent = 'enter' | 'erase';
 
 /**
  * Where signing in, or deleting, stands. `erasing` waits for the player to
- * confirm, `google` for Google's window to answer.
+ * confirm, `google` for Google's window to answer; `mismatched` has the player
+ * confirm again, having picked a Google account that is not the player's.
  */
 export type SignInStep =
   | { at: 'idle' }
@@ -32,9 +33,9 @@ export type SignInStep =
   | { at: 'google' }
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
+  | { at: 'mismatched' }
   | { at: 'erased' }
-  /** `erasing` is a deletion failed halfway, which can be tried again whole. */
-  | { at: 'failed'; message: string; erasing: boolean };
+  | { at: 'failed'; message: string; intent: Intent };
 
 /**
  * Who is playing on this page, and whether this browser keeps anything: where
@@ -72,10 +73,11 @@ let grant: Grant | null = null;
 /** Stops waiting for Google's window, while a step does. */
 let abandon: (() => void) | null = null;
 /**
- * Whose data is being deleted, until all of it is: the Worker signs the page
- * out halfway, and a second try still needs to know who it was.
+ * While the player's data is being deleted, whether the Worker has turned their
+ * session away meanwhile. It does so once it has forgotten them, and signing
+ * out at that would leave nothing to try the rest again with. Null otherwise.
  */
-let doomed: Identity | null = null;
+let turnedAway: boolean | null = null;
 let store: Storage | null = null;
 let booted = false;
 const listeners = new Set<() => void>();
@@ -151,6 +153,7 @@ export function boot(): void {
  */
 function leave(step: SignInStep): void {
   grant = null;
+  turnedAway = null;
   if (store !== null) {
     remember(store, null);
     rememberRefresh(store, null);
@@ -179,8 +182,12 @@ export async function logOut(): Promise<void> {
 export const cancel = (): void => {
   abandon?.();
   abandon = null;
+  if (turnedAway === true) {
+    leave(IDLE);
+    return;
+  }
+  turnedAway = null;
   grant = null;
-  doomed = null;
   stepTo(IDLE);
 };
 
@@ -193,12 +200,12 @@ export const beginErase = (): void => {
  * Starts `work` at once, within the click that asked for it, and shows its
  * failure as the step's, so the click has nothing left to handle.
  */
-function shown(work: () => Promise<void>): void {
+function shown(intent: Intent, work: () => Promise<void>): void {
   work().catch((error: unknown) => {
     stepTo({
       at: 'failed',
       message: error instanceof Error ? error.message : String(error),
-      erasing: doomed !== null,
+      intent,
     });
   });
 }
@@ -233,28 +240,27 @@ async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
   await copy.shut();
 }
 
-/** Ends a deletion, nothing being left of it to do. */
-function erased(): void {
-  doomed = null;
-  stepTo({ at: 'erased' });
-}
-
 /**
- * Retires the player's key at the Worker, so the public ID links to no one,
- * and deletes all they keep, from their Drive and from this browser. Every
- * part of it can be done again, so a failure halfway is tried again whole.
+ * Has the Worker forget `player`, then deletes all they keep, from their Drive
+ * and from this browser, and signs them out. In that order, a failure at any
+ * of it can be tried again whole.
  */
-async function erase({ pass: { bearer: token } }: Grant): Promise<void> {
-  const id = doomed?.id;
-  await forgotten(token);
+async function erase(
+  { pass: { bearer: token } }: Grant,
+  player: Identity | null,
+): Promise<void> {
+  if (!(await forgotten({ token, session: player?.session }))) {
+    stepTo({ at: 'mismatched' });
+    return;
+  }
   await copy.shut();
   await emptyFolder(token);
   await revoke(token);
-  // Nothing more is filed under the player once the page is nobody's.
-  leave({ at: 'busy' });
-  const kept = id === undefined ? null : await keeping.all(id);
-  if (id !== undefined && kept !== null) await keeping.drop(id, kept);
-  erased();
+  // Made nobody's first, so that the page files nothing more under the player.
+  await keeping.belongTo(null);
+  const kept = player === null ? null : await keeping.all(player.id);
+  if (player !== null && kept !== null) await keeping.drop(player.id, kept);
+  leave({ at: 'erased' });
 }
 
 /**
@@ -262,7 +268,8 @@ async function erase({ pass: { bearer: token } }: Grant): Promise<void> {
  * click that asks: the window needs one.
  */
 function viaGoogle(intent: Intent): void {
-  shown(async () => {
+  const player = held.identity;
+  shown(intent, async () => {
     const asking = askGoogle();
     abandon = asking.abandon;
     stepTo({ at: 'google' });
@@ -272,7 +279,7 @@ function viaGoogle(intent: Intent): void {
     grant = await grantFor(proof);
     const { bearer: token } = grant.pass;
     await (intent === 'erase'
-      ? erase(grant)
+      ? erase(grant, player)
       : admit(grant, (await keptKey(token)) ?? (await newKey(token))));
   });
 }
@@ -283,7 +290,7 @@ export const signIn = (): void => {
 
 /** Deletes the player's data, once Google proves the account again. */
 export const confirmErase = (): void => {
-  doomed = held.identity ?? doomed;
+  turnedAway ??= false;
   viaGoogle('erase');
 };
 
@@ -295,15 +302,16 @@ async function newKey(drive: string): Promise<string> {
 }
 
 /**
- * Starts the Google account over with a new key, its old one retired: what
- * the old public ID owns stays under it, which nobody can link to the player.
+ * Starts the Google account over with a new key, its old one retired. What the
+ * old public ID owns stays in the world: with no session of its own, nobody can
+ * tell which ID that was.
  */
 export function startOver(): void {
-  shown(async () => {
+  shown('enter', async () => {
     const again = granted();
     const { bearer: token } = again.pass;
     stepTo({ at: 'busy' });
-    await forgotten(token);
+    await forgotten({ token });
     await admit(again, await newKey(token));
   });
 }
@@ -315,6 +323,7 @@ export function renew(identity: Identity): void {
 
 /** Signs out whoever is signed in by `session`, which the Worker turned away. */
 export function expire(session: string): void {
-  if (held.identity?.session === session)
-    leave(doomed === null ? IDLE : held.step);
+  if (held.identity?.session !== session) return;
+  if (turnedAway === null) leave(IDLE);
+  else turnedAway = true;
 }

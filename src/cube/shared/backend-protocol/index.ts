@@ -8,6 +8,7 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  pocketOwnerOf,
   thingOf,
   type Writing,
 } from './ledger';
@@ -35,6 +36,7 @@ export {
 } from './presence';
 export {
   BYTES_32,
+  FORGET_REQUEST,
   GOOGLE_CLIENT_ID,
   GOOGLE_GRANT,
   GOOGLE_PATH,
@@ -44,7 +46,6 @@ export {
   REFUSALS,
   SESSION,
   SESSION_REQUEST,
-  SIGNED,
   SIGNED_IN_PATH,
 } from './wire';
 export {

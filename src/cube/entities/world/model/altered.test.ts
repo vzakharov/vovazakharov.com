@@ -44,6 +44,20 @@ describe('alteredBy', () => {
     });
   });
 
+  it('has what was undone as rolled, beside what was not', () => {
+    const undone = ['find/9/1/2', 'room/9/1/2', `player/${ME}`].map(
+      (thing, i): Entry => ({ seq: 7 + i, about: 'undone', thing }),
+    );
+    const after = overlaid(LEDGER, undone);
+    const { mannequins } = alteredBy(LEDGER);
+    assert.deepEqual(alteredBy(after), {
+      taken: new Set(),
+      sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
+      mannequins,
+    });
+    assert.deepEqual(purseOf(after, ME), purseOf(new Map(), ME));
+  });
+
   it('leaves the world as rolled where the ledger is empty', () => {
     assert.deepEqual(alteredBy(new Map()), UNALTERED);
   });

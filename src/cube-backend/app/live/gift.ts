@@ -14,7 +14,7 @@ export function gifted(
   const { gift, from } = ledger.giftFor(account, at);
   if (gift !== null) {
     const pocket = ledger.pocketOf(account);
-    write({ ...pocket, balance: pocket.balance + gift.cubles });
+    write({ ...pocket, balance: pocket.balance + gift.cubles }, account);
   }
   return {
     ...(gift !== null && { gift }),

@@ -39,9 +39,10 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
  * out, or back for good, posed as in the lingering act of that `beat`; a
  * `player`'s balance and their matchboxes, in the order they found or refilled
- * them.
+ * them; or a thing `undone`, as it was before anybody changed it, `thing` being
+ * what `thingOf` answers for the entry it replaces.
  *
- * Every entry is published in the repository.
+ * Every entry is published in the repository, so none says who took a find.
  */
 export const ENTRY = z.discriminatedUnion('about', [
   OF_ROOM.extend({ about: z.literal('find') }),
@@ -60,6 +61,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
   }),
+  WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
@@ -77,8 +79,19 @@ export const ENTRIES = z.array(ENTRY);
 export type Ledger = ReadonlyMap<string, Entry>;
 
 /** The one thing `entry` is about: two entries with one answer replace each other. */
-export const thingOf = (entry: Writing): string =>
-  `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+export function thingOf(entry: Writing): string {
+  if (entry.about === 'undone') return entry.thing;
+  return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+}
+
+/** What `thingOf` answers for a player's pocket begins so. */
+const POCKET = 'player/';
+
+/** The player whose pocket `entry` is about, whom alone the server tells of it; null for what everybody is told. */
+export function pocketOwnerOf(entry: Writing): string | null {
+  const thing = thingOf(entry);
+  return thing.startsWith(POCKET) ? thing.slice(POCKET.length) : null;
+}
 
 /**
  * `ledger` with `entries` laid over it: of two about one thing the later

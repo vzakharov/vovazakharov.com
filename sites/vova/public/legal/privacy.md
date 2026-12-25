@@ -35,7 +35,7 @@ The cube’s server mixes your Google account ID, your key and a secret only the
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes, and once you leave, your body stays standing where you left it until you come back and move, or delete your data. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
 
 ## What is public
 
@@ -61,9 +61,13 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, empties the cube’s folder in your Drive, tells Google to cancel the cube’s access to it, removes your map and settings from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map until you clear the site’s data there. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance and rooms. Your next sign-in starts you over with a new key and a new ID.
+“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, empties the cube’s folder in your Drive, tells Google to cancel the cube’s access to it, removes your map and settings from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map until you clear the site’s data there. It also takes you out of the world: your cubles and matches are gone, your rooms go back on sale, what you took lies where it lay, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
 
-You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data. That has the same effect on your player ID, though the server only learns the key is gone when you next sign in.
+The public list then says of each of those things only that it is as it was before anybody changed it. Your old ID stays on the list for that, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance and rooms included. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
+
+Matches taken before the end of December 2026 are an exception, unless you still carry the matchbox they were found in: the server did not yet note who took them, so they stay taken.
+
+You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data, but use the button instead if you can. With the key gone, neither you nor the server can tell which player ID was yours, so your cubles, your rooms and your body stay in the world under it for good.
 
 The account record outlives a deletion, because it is what stops a retired key from being used again and keeps a ban in place; it holds nothing more than the fingerprints and that ban. Clearing the site’s data in your browser deletes what the cube keeps there. You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
 

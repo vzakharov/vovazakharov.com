@@ -151,14 +151,19 @@ function Stepped({
   step,
   copy,
 }: WithAccountCopy & { step: Exclude<SignInStep, { at: 'idle' }> }) {
+  const erasing = <GoogleButton label={copy.google} onClick={confirmErase} />;
   switch (step.at) {
     case 'erasing': {
       return (
-        <Stage
-          {...{ copy }}
-          action={<GoogleButton label={copy.google} onClick={confirmErase} />}
-        >
+        <Stage {...{ copy }} action={erasing}>
           {copy.eraseWhy}
+        </Stage>
+      );
+    }
+    case 'mismatched': {
+      return (
+        <Stage {...{ copy }} action={erasing}>
+          {copy.mismatched}
         </Stage>
       );
     }
@@ -185,14 +190,7 @@ function Stepped({
     }
     case 'failed': {
       return (
-        <Stage
-          {...{ copy }}
-          action={
-            step.erasing && (
-              <GoogleButton label={copy.google} onClick={confirmErase} />
-            )
-          }
-        >
+        <Stage {...{ copy }} action={step.intent === 'erase' && erasing}>
           {fillSlots(copy.failed, pick(step, 'message'))}
         </Stage>
       );

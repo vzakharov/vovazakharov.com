@@ -1,0 +1,141 @@
+{
+  "total": {
+    "inputTokens": 52,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 502694,
+    "cacheReadTokens": 5692341,
+    "outputTokens": 73249,
+    "thinkingTokens": 18583,
+    "responses": 28,
+    "costUsd": 6.625208200000001
+  },
+  "estimate": {
+    "at": "2026-12-25T05:18:49.164Z",
+    "subjectLine": "feat: figures of the away, and a deletion that leaves nothing behind",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a live world's data is migrated and deleted across Worker, two object kinds and page, where a slip loses players' property or privacy"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "every state of a being needs its own way home once its player is gone"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "copywriter",
+        "comment": "privacy page and window lines restate a settled behaviour"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:17:06.456Z",
+    "contextTokens": 252922,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 163082,
+      "cacheReadTokens": 720639,
+      "outputTokens": 11448,
+      "thinkingTokens": 5877,
+      "responses": 6,
+      "costUsd": 1.6777798
+    }
+  },
+  "sessionId": "ec5ea3e4-cd16-5432-a7ae-03778d3b3c92",
+  "branch": "claude/cube-player-traces-8EhGS",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You build slice 1 of a two-part job on the cube game (issue #324, draft PR #322). I am the session leading it; I write no code. The operator, Vova Zakharov (@vz…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:15:16.122Z",
+  "lastResponseAt": "2026-12-25T05:33:25.540Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 52,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 502694,
+    "cacheReadTokens": 5692341,
+    "outputTokens": 73249,
+    "thinkingTokens": 18583,
+    "responses": 28,
+    "costUsd": 6.625208200000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 52,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 502694,
+      "cacheReadTokens": 5692341,
+      "outputTokens": 73249,
+      "thinkingTokens": 18583,
+      "responses": 28,
+      "costUsd": 6.625208200000001
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T05:21:16.948Z",
+      "trigger": "auto",
+      "compactedFrom": 353636,
+      "summaryChars": 17171,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 35,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 211702,
+          "cacheReadTokens": 3157223,
+          "outputTokens": 37585,
+          "thinkingTokens": 3968,
+          "responses": 16,
+          "costUsd": 3.0769006
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 25708,
+        "estimatedUsd": 0.2657726
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 316
+  }
+}
