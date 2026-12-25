@@ -38,6 +38,10 @@ function nearness({ kinds, control, board: { plan } }: Design): number {
   return many > 16 ? 0.5 : isOpen ? 5 : 2.5;
 }
 
+/** Whether it is played across the board against somebody at the other end, who is to be seen all the time. */
+const isMatch = ({ kinds }: Design): boolean =>
+  kinds.some((kind) => kind.form === 'body' && kind.drive.do === 'rally');
+
 /** What suits `design`: a view must leave the stick meaning what it says. */
 function viewsOf(design: Design): Weighed<Vantage> {
   const { laws, control, board } = design;
@@ -50,12 +54,14 @@ function viewsOf(design: Design): Weighed<Vantage> {
     control === 'flap' ||
     control === 'float' ||
     control === 'skid';
+  const isWhole = isMatch(design);
+  const isOver = isBig && laws.edges !== 'twist' && !isWhole;
   return [
     ['above', 5],
-    ['near', isBig && laws.edges !== 'twist' ? nearness(design) : 0],
+    ['near', isOver ? nearness(design) : 0],
     ['raised', isFlat ? 3.5 : 0],
     ['floor', isFlat ? (control === 'rail' ? 6 : 2.5) : 0],
-    ['chase', isFlat && !turnsBody && follows && isBig ? 2 : 0],
+    ['chase', isFlat && !turnsBody && follows && isBig && !isWhole ? 2 : 0],
     [
       'tunnel',
       isFlat && isRound && !turnsBody
@@ -65,7 +71,7 @@ function viewsOf(design: Design): Weighed<Vantage> {
           : 0,
     ],
     ['tower', isRound && laws.pull === 'down' && laws.turns === 0 ? 9 : 0],
-    ['cockpit', isFlat && turnsBody ? 6 : 0],
+    ['cockpit', isFlat && turnsBody && !isWhole ? 6 : 0],
   ];
 }
 

@@ -17,6 +17,7 @@ import {
   type Shown,
   type Sighting,
   sparksOf,
+  swollen,
   tailOf,
   writeOver,
 } from '../../staging';
@@ -224,7 +225,7 @@ export function wiresOf(
     const seen = sight(x, y, 0);
     if (seen === null) return;
     const isRound = sheet.facing(member.thing) === 'round';
-    const reach = member.reach * swell * (holds === 'flat' ? 1.25 : 1);
+    const reach = swollen(member.reach, swell * (holds === 'flat' ? 1.25 : 1));
     const side = seen.across * reach;
     // The lines of what is small lie so close that they light each other.
     const bright = power * Math.min(1, 0.4 + side / 40);

@@ -15,6 +15,7 @@ import { Dock } from './dock';
 import { Doorway } from './doorway';
 import classes from './hall.module.scss';
 import { Sign } from './sign';
+import { Slip } from './slip';
 import { Tickets } from './tickets';
 
 /** How many machines stand to each side of the one in front. */
@@ -45,8 +46,8 @@ export function Hall({ carpet }: HallProps) {
     },
     [sights],
   );
-  const { standsAt, nearest, game, playing, beside, isDark, games, isRewired } =
-    sight;
+  const { standsAt, nearest, game, playing, beside, isDark, games } = sight;
+  const { isRewired, unread } = sight;
   const standing = Array.from(
     { length: EACH_SIDE * 2 + 1 },
     (_, at) => nearest - EACH_SIDE + at,
@@ -87,10 +88,13 @@ export function Hall({ carpet }: HallProps) {
             ))}
           </div>
         </div>
+        <div className={classes['haze']} />
       </div>
-      <div className={classes['haze']} />
       <div className={classes['lights']} data-out={isDark || undefined} />
       {playing !== 'you' && <Sign {...{ standsAt, visit }} />}
+      {unread !== null && beside === 'nothing' && (
+        <Slip {...{ unread, standsAt, visit }} />
+      )}
       {beside === 'insides' && playing !== 'you' && (
         <Insides seen={sight} {...{ visit }} />
       )}

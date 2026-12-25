@@ -13,6 +13,9 @@ type DiceProps = {
 
 const NAME = 'Dice number';
 
+/** The digits of the longest number any machine is known by: one at the bottom of the cube. */
+const MOST_DIGITS = 48;
+
 /** The number everything the words leave open is thrown from. */
 export function Dice({ digits, onType, onThrow }: DiceProps) {
   const id = useId();
@@ -26,7 +29,7 @@ export function Dice({ digits, onType, onThrow }: DiceProps) {
           aria-label={NAME}
           inputMode="numeric"
           autoComplete="off"
-          maxLength={12}
+          maxLength={MOST_DIGITS}
           defaultValue={digits}
           onBlur={({ target }) => {
             const typed = target.value.replaceAll(/\D/g, '');

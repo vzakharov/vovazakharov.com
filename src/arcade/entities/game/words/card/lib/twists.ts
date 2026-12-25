@@ -112,6 +112,17 @@ function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
     lines.push(tell(4.8, ['time', 'gives', 'edge', 'after', YOU], SAYS.closes));
   }
   const dug = kinds.findIndex((kind) => kind.form === 'tile' && kind.dug);
+  const bag = kinds.findIndex(
+    (kind) => kind.form === 'tile' && kind.hangs !== undefined,
+  );
+  if (bag !== -1) {
+    const figures =
+      dug > NOTHING
+        ? ([YOU, 'meets', dug, 'gives', bag, 'falls'] as const)
+        : ([YOU, 'meets', bag, 'gives', bag, 'falls'] as const);
+    const patterns = dug > NOTHING ? SAYS.undermines : SAYS.topples;
+    lines.push(tell(6.6, figures, patterns, { K: bag }));
+  }
   if (dug > NOTHING) {
     const figures = [YOU, 'meets', dug, 'gives', 'gone'] as const;
     lines.push(tell(3.2, figures, SAYS.digs, { K: dug }));

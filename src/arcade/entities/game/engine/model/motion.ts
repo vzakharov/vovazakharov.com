@@ -12,6 +12,7 @@ import {
 } from './board';
 import { paceOf } from './bodies';
 import type { Game, Tell } from './game';
+import { lowerOf } from './slope';
 import {
   AT,
   GROUNDED,
@@ -96,6 +97,9 @@ function shove(
   if (game.tiles[tile]?.shoved !== true) return false;
   const next = cellBeside(game, cell, dx, dy);
   if (next === OFF) return false;
+  const { hangs } = game.tiles[tile] ?? {};
+  // What takes its time to fall is too heavy to be lifted.
+  if (hangs !== undefined && lowerOf(game, world, next) === cell) return false;
   const lies = tileAt(world, next);
   // What is not solid is covered by what is pushed onto it.
   if (lies !== NOTHING && isSolid(game, world, lies)) return false;

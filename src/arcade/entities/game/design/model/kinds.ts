@@ -150,6 +150,8 @@ export type Tile = Being & {
   solid: boolean;
   /** Falls while the cell below is free. */
   falls: boolean;
+  /** The ticks what falls hangs on for, once there is nothing below it, where it does not go at once. */
+  hangs?: number;
   /** Moves on a cell when a body walks against it, where that cell is free. */
   shoved: boolean;
   /** Gives way to the player walking into it. */

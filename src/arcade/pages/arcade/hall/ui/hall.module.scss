@@ -70,6 +70,7 @@ $wall-back: 80;
   position: absolute;
   inset: 0;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .world {
@@ -172,7 +173,7 @@ $wall-back: 80;
   transform: var(--sliding);
 }
 
-// What the front glass throws into the smoke of the room.
+// What the front glass throws into the smoke of the room, behind the machines.
 .haze {
   position: absolute;
   inset: 0;
