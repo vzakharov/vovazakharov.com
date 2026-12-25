@@ -6,9 +6,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithChildren } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
+import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
@@ -35,9 +35,6 @@ import { Glyph } from './glyph';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
-
-/** Whether `cube.map()` last left the map on in this browser. */
-const SHOWING = storedSwitch('cube.map', { on: 'on', off: 'off' });
 
 /** The pixels a room's side takes in the corner, and on opening the whole floor. */
 const CORNER_SIDE = 18;
@@ -142,14 +139,15 @@ export function Atlas({
 
   useEffect(() => {
     const store = plantedAtlas();
-    let choice = SHOWING.read();
+    /** Whether `cube.map()` last left the map on, for this player. */
+    const choice = (): boolean | null => keeping.isOn('map');
     let floor = 0;
     const installed = installConsole({
       ...pick(store, 'export', 'import'),
       map: () => {
-        choice = !mapEnabled(floor, choice);
-        SHOWING.store(choice);
-        return choice;
+        const shows = !mapEnabled(floor, choice());
+        keeping.set('map', shows);
+        return shows;
       },
     });
     const draw = drawingOf(store, lots);
@@ -159,7 +157,7 @@ export function Atlas({
     const tick = () => {
       const now = here();
       floor = now?.pose.n ?? 0;
-      const visible = now !== null && mapEnabled(floor, choice);
+      const visible = now !== null && mapEnabled(floor, choice());
       setShowing(visible);
       if (!visible) setWhole(false);
       setForgetful(!store.remembers());

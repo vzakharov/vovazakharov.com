@@ -6,6 +6,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Lots, SignKind } from '@/cube/entities/world';
+import { heldNow } from '@/cube/features/account';
 import { Atlas } from '@/cube/features/atlas';
 
 import type COPY from '../config/messages/en.json';
@@ -119,7 +120,11 @@ export function CubeCanvas({
     offeringRef.current = still;
   }, []);
   const isHeld = useCallback(
-    () => offeringRef.current || pausedRef.current || isVeiledRef.current,
+    () =>
+      offeringRef.current ||
+      pausedRef.current ||
+      isVeiledRef.current ||
+      heldNow().step.at !== 'idle',
     [isVeiledRef],
   );
   const inventory = useInventory(hold, isHeld);
@@ -385,7 +390,7 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-        opened={accountOpen}
+        opened={!paused && (accountOpen || held.step.at !== 'idle')}
         account={held}
         copy={accountCopy}
         {...pick(offerCopy, 'cubles')}

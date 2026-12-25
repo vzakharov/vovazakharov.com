@@ -29,6 +29,9 @@ importers:
       '@unified-latex/unified-latex-util-print-raw':
         specifier: 1.8.4
         version: 1.8.4
+      dahnencode:
+        specifier: 1.2.0
+        version: 1.2.0
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261209.1)
@@ -195,6 +198,9 @@ importers:
       eslint-plugin-unicorn:
         specifier: ^63.0.0
         version: 63.0.0(eslint@9.39.1(jiti@2.7.0))
+      fake-indexeddb:
+        specifier: 6.2.9
+        version: 6.2.9
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
@@ -2650,6 +2656,9 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
+  dahnencode@1.2.0:
+    resolution: {integrity: sha512-DI0BFKiF08H9+uOVFZEUYpGg1l4nf2UC7RQaOBj2hWg2E7h4plHkZDOmC99yW6pJT+vaR2z5aLOoRSMk65ogog==}
+
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
 
@@ -3217,6 +3226,10 @@ packages:
 
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
+
+  fake-indexeddb@6.2.9:
+    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
+    engines: {node: '>=18'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -7529,6 +7542,8 @@ snapshots:
 
   csstype@3.2.3: {}
 
+  dahnencode@1.2.0: {}
+
   damerau-levenshtein@1.0.8: {}
 
   data-view-buffer@1.0.2:
@@ -8290,6 +8305,8 @@ snapshots:
       is-extendable: 0.1.1
 
   extend@3.0.2: {}
+
+  fake-indexeddb@6.2.9: {}
 
   fast-deep-equal@3.1.3: {}
 

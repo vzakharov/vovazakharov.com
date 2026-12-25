@@ -24,33 +24,41 @@ import {
   isUpon,
   type Lit,
   lookedAt,
+  released,
   toldOf,
   wardedOff,
 } from './chase';
+
+export type WithSettle = {
+  /**
+   * Called when a being is a mannequin again, in its own `room`, for good:
+   * posed as in the act of `beat`.
+   */
+  settle: (room: Room, beat: number) => void;
+};
 
 /**
  * What the world does for its beings, whatever keeps their rows; players are
  * told of it once the transaction it is done in has held. No revenant's door
  * opens before whoever has its room `seen`.
  */
-export type Doing = WithSeen & {
-  /** Puts a being before whoever watches its room, or takes it away by a null pose. */
-  show: (presence: Presence) => void;
-  /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
-  watched: (room: string) => boolean;
-  /** The presence id of the body of a player who is about, else null. */
-  bodyOf: (account: string) => string | null;
-  /** Whether `room` is one that `account` bought. */
-  isOwn: (account: string, room: string) => boolean;
-  /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
-  burnsUntil: (account: string) => number;
-  /** Called with the death of a being's quarry, once. */
-  kill: (account: string, death: Death) => void;
-  /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
-  owes: (account: string, sins: number) => void;
-  /** Called when a being is a mannequin again, in its own room, for good. */
-  settle: (room: Room, beat: number) => void;
-};
+export type Doing = WithSeen &
+  WithSettle & {
+    /** Puts a being before whoever watches its room, or takes it away by a null pose. */
+    show: (presence: Presence) => void;
+    /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
+    watched: (room: string) => boolean;
+    /** The presence id of a player's body, or of the one left standing while they are away; null for neither. */
+    bodyOf: (account: string) => string | null;
+    /** Whether `room` is one that `account` bought. */
+    isOwn: (account: string, room: string) => boolean;
+    /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
+    burnsUntil: (account: string) => number;
+    /** Called with the death of a being's quarry, once. */
+    kill: (account: string, death: Death) => void;
+    /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
+    owes: (account: string, sins: number) => void;
+  };
 
 /** Every call runs inside one transaction of the object that `rows` are in. */
 export type Beings = {
@@ -65,6 +73,8 @@ export type Beings = {
   ) => void;
   /** Tells whoever hunts `account` that it left where it was last told of, and stands there till it is back. */
   parted: (account: string) => void;
+  /** Has every being `account` set alight be done with them for good at `now`, forget who they were and make its way home. */
+  release: (account: string, now: number) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
   /** Whether a being stands so near `account` at `now` that a step is the end of them. */
@@ -138,7 +148,7 @@ export function beingsOf({
   /** The presence id of the player `life` hunts, on its floor at `pose`. */
   const preyOf = (life: Life, pose: Location): string | null => {
     const { by, quarry } = life;
-    if (!isHunting(life) || quarry === null) return null;
+    if (!isHunting(life) || by === null || quarry === null) return null;
     return roomAt(quarry.room).n === roomAt(pose.room).n ? bodyOf(by) : null;
   };
 
@@ -173,7 +183,7 @@ export function beingsOf({
     senses,
     seen,
     mayCross,
-    isOwn: (room) => isOwn(by, room),
+    isOwn: (room) => by !== null && isOwn(by, room),
     others: [...lives.values()].filter((other) => other.id !== id),
   });
 
@@ -184,6 +194,7 @@ export function beingsOf({
 
   /** Only the one that had its quarry is over with them: every other fire of theirs is left to wander. */
   const died = ({ id: killer, by }: Life, death: Death): void => {
+    if (by === null) throw new Error('A being killed for nobody');
     kill(by, death);
     for (const life of lives.values()) {
       if (life.by !== by || life.id === killer || isHomeward(life)) continue;
@@ -195,7 +206,7 @@ export function beingsOf({
   /** `life` told what keeps it off its quarry at `now`. */
   const warded = (life: Life, now: number, hides = life.hides): Life => {
     const { by, quarry, burns } = life;
-    if (isHomeward(life)) return life;
+    if (by === null || isHomeward(life)) return life;
     const ward = {
       refuge: quarry !== null && isOwn(by, quarry.room),
       // The world forgets a strike when it restarts; the row does not.
@@ -265,6 +276,13 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by === account) keep({ ...life, stirred: 0 });
+        }
+      });
+    },
+    release: (account, now) => {
+      whole(() => {
+        for (const life of lives.values()) {
+          if (life.by === account) keep(released(life, now));
         }
       });
     },

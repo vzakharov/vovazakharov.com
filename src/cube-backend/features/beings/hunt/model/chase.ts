@@ -13,6 +13,7 @@ import {
   endOf,
   FLAILING,
   isAstray,
+  isHomeward,
   isHunting,
   isStill,
   isWary,
@@ -221,6 +222,29 @@ export function bereft(life: Life, now: number): Life {
   if (!isHunting(life)) return lost;
   const course = standing(sampled(life.plan.course, now), now, 0);
   return { ...lost, plan: { course, next: { do: 'look' } } };
+}
+
+/**
+ * `life` with whoever lit it gone for good at `now`, and nothing of them left
+ * in it: a revenant is over with them as after a kill, one under the water goes
+ * home from there, and one that burns runs on to its water first.
+ */
+export function released(life: Life, now: number): Life {
+  if (isHomeward(life)) return { ...life, by: null };
+  const { state } = life.being;
+  const free = {
+    ...life,
+    by: null,
+    quarry: null,
+    aimed: null,
+    refuge: false,
+    burns: 0,
+    hides: false,
+  };
+  if (state === 'lit') return free;
+  if (state !== 'doused') return sated(free, now);
+  const { course } = life.plan;
+  return { ...free, plan: { course, next: { do: 'home' } } };
 }
 
 /**

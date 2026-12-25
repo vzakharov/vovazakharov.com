@@ -3,6 +3,8 @@ import type { WithId } from '@/kernel/shared/typings';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Quad } from '@/cube/entities/world';
 import {
+  type Badge,
+  badgeOf,
   type Firelight,
   firelightOf,
   type NearPortals,
@@ -11,10 +13,10 @@ import {
 } from '@/cube/features/happenings';
 
 import { bodyOn, type Track, type Whoever } from '../lib/visitors';
-import type { RoomsInView, Settings } from './cube-mesh';
+import type { Settings, Viewed } from './cube-mesh';
 
 /** The rooms bodies are drawn in, and what is known of them. */
-export type InView = RoomsInView & Settings;
+export type InView = Viewed & Settings;
 
 type Among = {
   /** The page's own body, which a being may look at though nothing here draws it. */
@@ -25,17 +27,18 @@ type Among = {
 
 /**
  * The bodies of `tracks` that stand in the rooms in view, on prepared `floors`,
- * as they are at `epochMs`, and their fires.
+ * as they are at `epochMs`, their fires and their badges.
  */
 export function bodiesDrawn(
   tracks: ReadonlyMap<string, Track>,
   { own, shows }: Among,
-  { rooms, settingOf }: InView,
+  { rooms, settingOf, isAfar }: InView,
   floors: ReadonlySet<number>,
   { epochMs, portalNear }: AtEpoch & NearPortals,
 ) {
   const quads: Quad[] = [];
   const fires: Firelight[] = [];
+  const badges: Badge[] = [];
   const now = performance.now();
   const players = new Map<string, Whoever>();
   for (const [id, { to, being }] of tracks) {
@@ -54,9 +57,11 @@ export function bodiesDrawn(
             being.back.beat,
           );
     const someone = { ...bodyOn(track, now, players), poses };
-    quads.push(...someoneAt(someone, epochMs));
+    quads.push(...someoneAt(someone, epochMs, isAfar(someone)));
     const light = firelightOf(someone, epochMs);
     if (light !== null) fires.push(light);
+    const badge = being === undefined ? badgeOf(someone, epochMs / 1000) : null;
+    if (badge !== null) badges.push(badge);
   }
-  return { quads, fires };
+  return { quads, fires, badges };
 }

@@ -1,7 +1,8 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose, Labeled } from '@/kernel/shared/typings';
+import type { Labeled } from '@/kernel/shared/typings';
 
+import type { PassDrawer } from '@/gpu/shared/frame';
 import type { Grouped, Wgsl } from '@/gpu/shared/shader';
 
 import type { CubeFrame } from '../../stage';
@@ -30,10 +31,7 @@ export type Prepare = (
  * One drawer of the outside. `prepare` records the layer's own passes;
  * `draw` draws into the scene pass, where group 0 is already the kit's.
  */
-export type OutdoorLayer = CanDispose & {
-  prepare?: Prepare;
-  draw: (pass: GPURenderPassEncoder) => void;
-};
+export type OutdoorLayer = PassDrawer & { prepare?: Prepare };
 
 /** How a scene-pass pipeline meets the depth buffer. */
 type Depth =

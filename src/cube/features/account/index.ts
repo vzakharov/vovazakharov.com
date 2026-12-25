@@ -14,5 +14,6 @@ export {
   startOver,
   subscribe,
 } from './model/account';
-export { relayGoogle, SIGNED_IN_PATH } from './model/google';
+export { relayGoogle } from './model/google';
 export { type Identity } from './model/identity';
+export { storage } from './model/stored';

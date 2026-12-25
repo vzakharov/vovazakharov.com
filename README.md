@@ -63,6 +63,7 @@ only.
 │   │   │   │   ├── case-studies/, papers/ # → src/blog/pages/collection-index, article
 │   │   │   │   └── music/, writing/
 │   │   │   ├── (game)/mushrooms/ # → src/mushrooms/pages/mushrooms, on kernel's root layout
+│   │   │   ├── (uncounted)/cube/signed-in/ # → src/cube/pages/signed-in, on kernel's root layout without the visit statistics
 │   │   │   └── sitemap.ts
 │   │   ├── public/             # served at the site root — case studies, CV renders, logos, .nojekyll
 │   │   ├── next.config.ts

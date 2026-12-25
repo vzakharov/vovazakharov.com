@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { shownId } from '@/cube/shared/backend-protocol';
 import {
   beginErase,
   cancel,
@@ -29,7 +30,6 @@ import {
 
 import type COPY from '../config/messages/en.json';
 import { formatDay } from '../lib/figures';
-import { shownId } from '../lib/public-id';
 import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
 import { useTold } from './use-world';
@@ -45,13 +45,43 @@ type WithAccount = { account: Held };
 type AccountDialogProps = CublesDialog & WithAccountCopy & WithAccount;
 
 /**
- * Signs out and loads the page afresh at its start menu, whatever address
+ * Signs out and then loads the page afresh at its start menu, whatever address
  * started the walk: the walk is left with the player who took it.
  */
 const logOutToMenu = (): void => {
-  logOut();
-  location.assign(location.pathname);
+  logOut()
+    .finally(() => {
+      location.assign(location.pathname);
+    })
+    .catch(reportError);
 };
+
+/** Where the player's Drive is behind this browser, what that means and the way out of it. */
+function DriveBehind({ account, copy }: WithAccountCopy & WithAccount) {
+  switch (account.drive) {
+    case 'kept': {
+      return null;
+    }
+    case 'late': {
+      return (
+        <Text size="sm" c="dimmed">
+          {copy.driveLate}
+        </Text>
+      );
+    }
+    case 'shut': {
+      return (
+        <>
+          <Text size="sm">{copy.driveShut}</Text>
+          <GoogleButton label={copy.google} onClick={signIn} />
+        </>
+      );
+    }
+    default: {
+      return account.drive satisfies never;
+    }
+  }
+}
 
 /**
  * A signed-in account: what it holds, once the world has said, the name its
@@ -84,6 +114,7 @@ function SignedIn({
           {copy.unstorable}
         </Text>
       )}
+      <DriveBehind account={held} {...{ copy }} />
       <Group justify="space-between">
         <Button variant="subtle" onClick={logOutToMenu}>
           {copy.logOut}
@@ -120,14 +151,19 @@ function Stepped({
   step,
   copy,
 }: WithAccountCopy & { step: Exclude<SignInStep, { at: 'idle' }> }) {
+  const erasing = <GoogleButton label={copy.google} onClick={confirmErase} />;
   switch (step.at) {
     case 'erasing': {
       return (
-        <Stage
-          {...{ copy }}
-          action={<GoogleButton label={copy.google} onClick={confirmErase} />}
-        >
+        <Stage {...{ copy }} action={erasing}>
           {copy.eraseWhy}
+        </Stage>
+      );
+    }
+    case 'mismatched': {
+      return (
+        <Stage {...{ copy }} action={erasing}>
+          {copy.mismatched}
         </Stage>
       );
     }
@@ -154,7 +190,7 @@ function Stepped({
     }
     case 'failed': {
       return (
-        <Stage {...{ copy }}>
+        <Stage {...{ copy }} action={step.intent === 'erase' && erasing}>
           {fillSlots(copy.failed, pick(step, 'message'))}
         </Stage>
       );
@@ -191,6 +227,9 @@ export function AccountDialog({
           cancel();
           onClose();
         }}
+        // A step's outcome is for the player to see, so only a button leaves it.
+        closeOnClickOutside={step.at === 'idle'}
+        closeOnEscape={step.at === 'idle'}
         title={identity === null ? copy.titleOut : copy.titleIn}
         closeButtonProps={{ 'aria-label': copy.close }}
         centered

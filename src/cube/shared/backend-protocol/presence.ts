@@ -123,11 +123,16 @@ export const BEING = z.object({
 
 export type Being = z.infer<typeof BEING>;
 
+/** A signed-in player's body, whose badge says their `shownId`; no other has one. */
+const BADGED = z.object({ badge: z.string().optional() });
+
+export type Badged = z.infer<typeof BADGED>;
+
 /**
  * A null pose removes the body. A body that is no player's carries the `being`
  * it is.
  */
-const BODY = z.object({
+const BODY = BADGED.extend({
   id: z.string(),
   pose: LOCATION.nullable(),
   being: BEING.optional(),

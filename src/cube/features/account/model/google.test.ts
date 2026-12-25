@@ -1,60 +1,63 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
+import {
+  GOOGLE_CLIENT_ID,
+  SIGNED_IN_PATH,
+} from '@/cube/shared/backend-protocol';
 
-import { DRIVE_SCOPE, driveTokenOf, googleUrl, SIGNED_IN_PATH } from './google';
+import { codeOf, DRIVE_SCOPE, googleUrl } from './google';
 
 const STATE = 'the-state';
 
-/** The fragment Google's window comes back with, `fields` over a grant. */
-const hashOf = (fields: Record<string, string>): string =>
-  `#${new URLSearchParams({
+/** What Google's window comes back with, `fields` over a grant. */
+const answerOf = (fields: Record<string, string>): string =>
+  `?${new URLSearchParams({
     state: STATE,
-    access_token: 'drive-token',
-    token_type: 'Bearer',
-    expires_in: '3599',
+    code: '4/the-code',
     scope: DRIVE_SCOPE,
     ...fields,
   })}`;
 
 /** Google's refusal of this sign-in, for `error`. */
 const refused = (error: string): string =>
-  `#${new URLSearchParams({ state: STATE, error })}`;
+  `?${new URLSearchParams({ state: STATE, error })}`;
 
-describe('driveTokenOf', () => {
-  it('reads the Drive token off a grant', () => {
-    assert.equal(driveTokenOf(hashOf({}), STATE), 'drive-token');
+describe('codeOf', () => {
+  it('reads the code off a grant', () => {
+    assert.equal(codeOf(answerOf({}), STATE), '4/the-code');
   });
 
   it('ignores an answer to another sign-in', () => {
-    assert.equal(driveTokenOf(hashOf({ state: 'other' }), STATE), null);
-    assert.equal(driveTokenOf('', STATE), null);
+    assert.equal(codeOf(answerOf({ state: 'other' }), STATE), null);
+    assert.equal(codeOf('', STATE), null);
   });
 
   it('says so when the player cancels, and passes on any other refusal', () => {
-    assert.throws(() => driveTokenOf(refused('access_denied'), STATE), {
+    assert.throws(() => codeOf(refused('access_denied'), STATE), {
       message: 'Google sign-in was cancelled',
     });
-    assert.throws(() => driveTokenOf(refused('server_error'), STATE), {
+    assert.throws(() => codeOf(refused('server_error'), STATE), {
       message: 'Google answered server_error',
-    });
-  });
-
-  it('refuses a grant without the Drive folder', () => {
-    assert.throws(() => driveTokenOf(hashOf({ scope: 'openid' }), STATE), {
-      message: 'The cube needs its folder in your Google Drive',
     });
   });
 });
 
 describe('googleUrl', () => {
-  it('asks for the Drive folder alone, back to this host', () => {
-    const url = new URL(googleUrl(STATE, 'https://preview.vovazakharov.com'));
+  it('asks for the Drive folder alone, back to this host, for good', async () => {
+    // The verifier and its challenge of RFC 7636, Appendix B.
+    const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+    const url = new URL(
+      await googleUrl(STATE, verifier, 'https://preview.vovazakharov.com'),
+    );
     assert.deepEqual(Object.fromEntries(url.searchParams), {
       client_id: GOOGLE_CLIENT_ID,
       redirect_uri: `https://preview.vovazakharov.com${SIGNED_IN_PATH}`,
-      response_type: 'token',
+      response_type: 'code',
+      access_type: 'offline',
+      prompt: 'consent',
+      code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+      code_challenge_method: 'S256',
       scope: DRIVE_SCOPE,
       state: STATE,
     });
