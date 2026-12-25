@@ -146,10 +146,12 @@ is the design. Then:
 > matchboxes and pens -- those won't lead to things being concocted (we'll think
 > about the use for such ordinary sheets in future)
 
-So everything that names it says which sheet it is: the ledger's entry, the
-pocket, the tag, the copy. It is `magical` until the operator picks another word
-from those offered: "restless" is the lead's own pick, since it says what one
-sees, paper that moves in a room with no wind, and promises the rest.
+So everything that names it is to say which sheet it is: the ledger's entry, the
+pocket, the tag, the copy. All of them say plain `sheet` until the operator
+picks a word from those offered: "restless" is the lead's own pick, since it
+says what one sees, paper that moves in a room with no wind, and promises the
+rest. The rename has to come before the merge, since the first two are stored
+for good.
 
 Then, having seen the first frames of a restroom:
 
@@ -315,11 +317,25 @@ pens"), and the desk's other side is what a floor with one desk gets.
 - **Merged since**: the player-traces branch; pinning inside a stall, each
   restroom's colours and the plate, wired at `ae3c9af3b2`; forgetting a deleted
   player's things; the shelf doc.
-- **In flight**: walking it again with the stall; the interior agent's last
-  tuning, from a sheet of eight restrooms side by side.
-- **Left**: privacy and About copy; the word for the sheet; the board's frames
-  of a restroom; the build and the vet run, never run on this branch; the
-  preview; the pull request.
+- **Done after that**: the interior, its colours and its plate; the privacy
+  page; the board's cards, unpublished; `/polish`; the first pen on a desk of
+  its own.
+- **[vzakharov/vovazakharov.com#329](https://github.com/vzakharov/vovazakharov.com/pull/329)
+  is a draft stacked on `claude/cube-keeping-8EhGS`**
+  ([vzakharov/vovazakharov.com#327](https://github.com/vzakharov/vovazakharov.com/pull/327)),
+  merged in whole at `6eca6e1e5e`. That one keeps a preview's player keys apart
+  from the live ones: a preview of this branch without it deletes the live key
+  on "Delete my data". Both preview slots share one Worker, and that branch's
+  session is told before each publish.
+- **In flight**: the vet run and the rehearsal on `6eca6e1e5e`, then the
+  preview.
+- **Left**: the word for the sheet, and with it `restroomsOf(rolled, n, count)`
+  in place of the `32n` and `16n` that four tests and `restroom-cube.ts` each
+  walk a floor's blocks by.
+- **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
+  the player's Drive. It is minutes of work between finding a sheet and pinning
+  it, and the file it would go into is another branch's, still unmerged. The
+  first sheet as a gift is the operator's to say.
 
 ## DRY notes
 

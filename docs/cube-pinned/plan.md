@@ -52,7 +52,9 @@ anything. Ordinary sheets may come later as things like matchboxes and pens.
   it hears a purchase, and the next one never plays it: no deploy, no build, and
   the code still in the bundle does nothing. Bringing it back is the same write.
 - **The code goes at leisure**: `/task`, or the next nightly run, deletes the
-  folders whose entries say `retired`.
+  folders with no entry that says `alive` or `waiting`. Those are the `retired`
+  ones and the `undone` ones, whose drawing went with a player who deleted their
+  data: the folder is made of what they drew, so it goes as well.
 - **The same word carries the launch.** The code reaches `main` first and the
   entry turns `alive` after the deploy, so no page is told to play what it does
   not have. A page built earlier has no code for that room and plays nothing.
@@ -103,6 +105,11 @@ pin.
 written on it, "ignore the above" included, is a picture of words. The session
 that looks at it holds no credential past pushing a branch, and the one that
 flips the ledger reads only which folder passed.
+
+**Before the first run, the privacy page says what is made of a drawing**: that a
+model looks at it, that the code made from it is public in the repository, and
+that both go when the drawing's player deletes their data, but for the
+repository's earlier versions.
 
 ## To ask before starting
 
