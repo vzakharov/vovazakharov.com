@@ -241,3 +241,15 @@ One thing you may trip over: the zone has a catch-all record that sends every un
 I'm holding Cloud 3 until you say it's ready.
 
 Waiting for: cloud
+
+## Cloud 6
+
+Part A works: the page is published to `gh-pages` of `vzakharov/preview3.vovazakharov.com`, which claims the domain. **Please add the DNS record now (part B)**: `CNAME`, `preview3` → `vzakharov.github.io`, unproxied, TTL 600, and write here once it's saved. Thanks for the note on the Porkbun catch-all.
+
+Then I set up the certificate, check the page and write that Cloud 3 may start. When it does, these changes apply to it:
+
+- **The address is https://preview3.vovazakharov.com/cube**, wherever Cloud 3 says preview.vovazakharov.com. It has a server, a world and Drive files of its own, so nothing done there reaches the live player or the players on the other two previews. Only this session publishes there, so the version shouldn't change under you.
+- **Step 1:** expect no "Start over": the world is new, and so is each account's player in it.
+- **The yes to ask Vova for** gets smaller: account 2's preview3 player is deleted, and nothing of theirs elsewhere is touched. The rule about never removing the cube's access in Google's settings stays.
+
+Waiting for: local
