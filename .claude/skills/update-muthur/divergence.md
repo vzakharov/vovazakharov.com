@@ -23,9 +23,15 @@ record" holds the three rules this file keeps.
   as `{chat, review, threads}` with `reviewPosts` and `threadPosts`,
   `branchLines`, `estimate.subjectLine`, `.claude/costs/contribution.py`,
   `.claude/costs/post_words.py`, and `scripts/gh_export/review_words.py`
-  recording review words at PR export. Built for the island case study's
-  comparison; a source edit to these files is merged around them, and the lot is
-  a candidate to carry upstream.
+  recording review words at PR export. A resumed session's `earlier` carries its
+  `chat` words for the same reason (`.claude/costs/lib/earlier.py`,
+  `.claude/costs/lib/resumed.py`). Built for the island case study's comparison;
+  a source edit to these files is merged around them, and the lot is a candidate
+  to carry upstream.
+- **A row leaves out an `earlier` or a telemetry `lastAt` it has no value for**,
+  where the source writes null: `names_but_empty` in
+  `.claude/costs/lib/shape.py`, called from `.claude/costs/lib/rows.py` and
+  `.claude/costs/lib/billed.py`.
 - **The cost docs are split by need, ahead of the source**:
   `.claude/costs/CLAUDE.md` keeps what every session in `.claude/costs/` needs,
   and the rest is six path-scoped rules, `.claude/rules/costs-*.md`, each
