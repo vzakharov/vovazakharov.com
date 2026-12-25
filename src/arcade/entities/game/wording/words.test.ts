@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { rollsOf } from '@/arcade/shared/rolls';
 
 import { type Design, isFaller, YOU } from '../design';
-import { compile, invent } from '../grammar';
+import { compile, complete, invent, readSentence } from '../grammar';
 import { type CardLine, type Words, wordsOf } from '.';
 import { WAYS_DOWN } from './line';
 
@@ -130,6 +130,19 @@ describe('wordsOf', () => {
       );
     }
     assert.ok(told > 5, String(told));
+  });
+
+  it('never has one let bags crush what one has to bring together', () => {
+    for (let n = 1; n <= 12; n += 1) {
+      const rolls = rollsOf(String(n));
+      const { said } = readSentence('huddle by carry with bags');
+      const genome = complete(said, rolls);
+      assert.ok('aim' in genome);
+      const design = compile(genome, rolls, 1);
+      if (design === null) continue;
+      const { card } = wordsOf({ design, rolls: rolls.under('words') });
+      for (const { says } of card) assert.doesNotMatch(says, /\. LET /);
+    }
   });
 
   it('hardly ever has two machines of one name', () => {
