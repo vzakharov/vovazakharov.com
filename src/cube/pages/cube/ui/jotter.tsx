@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { cx } from '@/kernel/shared/lib/class-names';
 import type {
   WithOnClose,
   WithOptionalChildren,
@@ -9,10 +10,10 @@ import type {
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 
-import type COPY from '../config/messages/en.json';
-import { inkLeft } from '../lib/pen';
+import { roomLeft } from '../lib/pen';
 import { cover } from './covered';
 import classes from './jotter.module.scss';
+import { JotterPens, type WithNamedPens } from './jotter-pens';
 import { type Jotting, openJotting } from './jotting';
 
 const { wide, tall } = JOTTED_ON;
@@ -23,24 +24,26 @@ const LAID_OUT = {
 };
 
 type JotterProps = WithOnClose &
-  WithOptionalChildren & {
+  WithOptionalChildren &
+  WithNamedPens & {
     /** Which sheet it is: it is creased its own way. */
     sheet: string;
     /** What is on the sheet: `[]` for a blank one. */
     drawing: Drawing;
     /** Hears what the sheet has on it after a stroke, an undo or a clearing. */
     onDraw: (drawing: Drawing) => void;
-    copy: (typeof COPY)['jotter'];
   };
 
 /**
- * The sheet in the player's hands, over the whole screen, with one pen to draw
- * on it. Under it, the ways to undo, to clear it and to be done, and among them
+ * The sheet in the player's hands, over the whole screen, with `pens` to draw on
+ * it, the first of them until another is taken, or a line that there are none.
+ * Under it, the ways to undo, to clear it and to be done, and among them
  * `children`, for what else can be done with the sheet.
  */
 export function Jotter({
   sheet,
   drawing,
+  pens,
   copy,
   children,
   onDraw,
@@ -52,6 +55,9 @@ export function Jotter({
   const jottingRef = useRef<Jotting | null>(null);
   /** What the sheet had on it before it was cleared, for an undo to bring back. */
   const [cleared, setCleared] = useState<Drawing>([]);
+  /** The room the pen taken last was found in. */
+  const [taken, setTaken] = useState<string | null>(null);
+  const pen = pens.find(({ room }) => room === taken) ?? pens[0] ?? null;
 
   const undo = (): void => {
     if (drawing.length > 0) {
@@ -94,6 +100,10 @@ export function Jotter({
   }, [drawing, sheet]);
 
   useEffect(() => {
+    jottingRef.current?.take(pen);
+  }, [pen, sheet]);
+
+  useEffect(() => {
     const press = (event: KeyboardEvent): void => {
       const { key, ctrlKey, metaKey, shiftKey, altKey } = event;
       if (key.toLowerCase() !== 'z' || !(ctrlKey || metaKey)) return;
@@ -126,14 +136,28 @@ export function Jotter({
             />
             <canvas
               ref={wetRef}
-              className={classes['layer']}
-              aria-label={copy.pen}
+              className={cx(
+                classes['layer'],
+                pen !== null && classes['drawnOn'],
+              )}
+              aria-label={copy.nib}
             />
-            {inkLeft(drawing) === 0 && (
-              <output className={classes['dry']}>{copy.dry}</output>
+            {roomLeft(drawing) === 0 && (
+              <output className={classes['full']}>{copy.full}</output>
             )}
           </div>
         </div>
+        {pen === null ? (
+          <p className={classes['penless']}>{copy.penless}</p>
+        ) : (
+          <JotterPens
+            {...{ pens, copy }}
+            inUse={pen}
+            onTake={({ room }) => {
+              setTaken(room);
+            }}
+          />
+        )}
         <div className={classes['tools']}>
           <button
             type="button"

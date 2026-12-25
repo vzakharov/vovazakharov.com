@@ -213,12 +213,15 @@
   "jotter": {
     "title": "A sheet of paper",
     "sheet": "What is on the sheet",
-    "pen": "Where the pen goes",
+    "nib": "Where the pen goes",
+    "pens": "Your pens",
+    "pen": "Pen {nth} of {all}",
+    "penless": "You have nothing to draw with. Pens lie about on desks and boxes.",
     "undo": "Undo",
     "clear": "Clear",
     "done": "Done",
     "pin": "Pin it here for good: {price}",
-    "dry": "The pen has run dry."
+    "full": "The sheet is full."
   },
   "veil": {
     "loading": "Loading"

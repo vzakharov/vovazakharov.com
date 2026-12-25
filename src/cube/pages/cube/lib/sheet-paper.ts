@@ -18,7 +18,8 @@ type Papering = Pick<
   | 'createRadialGradient'
 >;
 
-const PAPER: Rgb = [0.957, 0.945, 0.91];
+/** The colour of a sheet where it lies flat. */
+export const SHEET_TONE: Rgb = [0.957, 0.945, 0.91];
 
 const CREASES = 9;
 const FLECKS = 260;
@@ -80,7 +81,7 @@ export function drawSheet(
   const { wide, tall } = JOTTED_ON;
   context.save();
   context.scale(width / wide, height / tall);
-  context.fillStyle = cssRgb(PAPER);
+  context.fillStyle = cssRgb(SHEET_TONE);
   context.fillRect(0, 0, wide, tall);
   for (let i = 0; i < CREASES; i += 1) {
     const { x, y, angle, depth, long, reach } = creases.at({ i });

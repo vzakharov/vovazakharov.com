@@ -7,8 +7,8 @@ import { jottedOn, jottedText } from './jotted';
 
 const SHEET = '3/12/7@481';
 const DRAWN: Drawing = [
-  [10, 20, 30, 40],
-  [700, 1000],
+  { ink: 0x1f_29_6f, points: [10, 20, 30, 40] },
+  { ink: 0xb0_28_30, points: [700, 1000] },
 ];
 
 it('has on a sheet what was drawn on it', () => {
@@ -26,9 +26,9 @@ it('has nothing on a sheet whose drawing is not one', () => {
     '{',
     'null',
     '[]',
-    jottedText(SHEET, [[10]]),
-    jottedText(SHEET, [[701, 0]]),
-    jottedText(SHEET, [[1.5, 2]]),
+    jottedText(SHEET, [{ ink: 0, points: [10] }]),
+    jottedText(SHEET, [{ ink: 0, points: [701, 0] }]),
+    jottedText(SHEET, [{ ink: 0x1_00_00_00, points: [1, 2] }]),
   ]) {
     assert.deepEqual(jottedOn(SHEET, text), [], text);
   }

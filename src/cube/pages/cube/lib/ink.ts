@@ -7,13 +7,15 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
   type Drawing,
+  type Inked,
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
 import type { Pen } from '@/cube/shared/lettering';
-import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
+import { cssRgb, hex, type Rgb } from '@/cube/shared/lib/colour';
 
 import { SLOWEST, TOLERANCE } from './pen';
+import { SHEET_TONE } from './sheet-paper';
 
 /** What inking asks of a 2D canvas context, on or off screen. */
 export type Inking = Pen &
@@ -70,16 +72,35 @@ const DROPS = 0.05;
 /** The most places a line is drawn through from one point to the next, however far apart. */
 const MOST_PLACES = 40;
 
-/** The ink from its thinnest on the paper to its thickest. */
-const THIN: Rgb = [0.56, 0.61, 0.8];
-const THICK: Rgb = [0.075, 0.1, 0.27];
-const TONES = Array.from({ length: 9 }, (_, tone, share = tone / 8) =>
-  cssRgb([
-    lerp(THIN[0], THICK[0], share),
-    lerp(THIN[1], THICK[1], share),
-    lerp(THIN[2], THICK[2], share),
-  ]),
-);
+/** How much of the paper shows through an ink at its thinnest. */
+const SHOWS = 0.42;
+/** How much of its own light an ink keeps at its thickest. */
+const KEEPS = 0.6;
+/** The tones an ink is laid in; tone 0 leaves the paper bare. */
+const TONES = 8;
+/** How far from the thinnest tone to the thickest an ink is of its own colour. */
+const OWN = 0.75;
+
+const mixed = (a: Rgb, b: Rgb, share: number): Rgb => [
+  lerp(a[0], b[0], share),
+  lerp(a[1], b[1], share),
+  lerp(a[2], b[2], share),
+];
+
+/** The colours of `ink`, tone by tone, from its thinnest on the paper to its thickest. */
+function tonesOf({ ink }: Inked): string[] {
+  const own = hex(ink);
+  const thin = mixed(own, SHEET_TONE, SHOWS);
+  const thick = mixed([0, 0, 0], own, KEEPS);
+  return Array.from({ length: TONES + 1 }, (_, tone) => {
+    const share = tone / TONES;
+    return cssRgb(
+      share < OWN
+        ? mixed(thin, own, share / OWN)
+        : mixed(own, thick, (share - OWN) / (1 - OWN)),
+    );
+  });
+}
 
 /**
  * The passes a line is made of, each a share of its width across and off its
@@ -100,11 +121,11 @@ type Place = Point &
     flow: number;
   };
 
-/** The points of `stroke`, one after another, each a new place. */
-const pointsOf = (stroke: Stroke): Point[] =>
-  Array.from({ length: stroke.length / 2 }, (_, i) => ({
-    x: stroke[i * 2] ?? 0,
-    y: stroke[i * 2 + 1] ?? 0,
+/** The points of a stroke, one after another, each a new place. */
+const placesOf = ({ points }: Stroke): Point[] =>
+  Array.from({ length: points.length / 2 }, (_, i) => ({
+    x: points[i * 2] ?? 0,
+    y: points[i * 2 + 1] ?? 0,
   })).filter(
     ({ x, y }, i, all) => i === 0 || x !== all[i - 1]?.x || y !== all[i - 1]?.y,
   );
@@ -229,6 +250,7 @@ const aside = (
 function inkThread(
   context: Inking,
   places: readonly Place[],
+  tones: readonly string[],
   { across, off, dark, bite }: (typeof THREADS)[number],
 ): void {
   let tone = 0;
@@ -247,7 +269,7 @@ function inkThread(
       0.3 * haste +
       0.07 * flow -
       (1 - tooth) * bite * (0.16 + 0.5 * haste * haste);
-    const toneHere = Math.round(clamp01(share) * (TONES.length - 1));
+    const toneHere = Math.round(clamp01(share) * TONES);
     const wideHere = Math.round(width * across * 5) / 5;
     if (toneHere !== tone || wideHere !== wide) {
       if (tone > 0) context.stroke();
@@ -257,7 +279,7 @@ function inkThread(
       context.beginPath();
       context.moveTo(start.x, start.y);
       context.lineWidth = wide;
-      context.strokeStyle = TONES[tone] ?? '';
+      context.strokeStyle = tones[tone] ?? '';
     }
     context.lineTo(to.x, to.y);
   }
@@ -274,9 +296,10 @@ function inkPart(
   { from, to }: Ranged,
   step: number,
 ): void {
-  const points = pointsOf(stroke);
+  const points = placesOf(stroke);
+  const tones = tonesOf(stroke);
   const [first] = points;
-  context.fillStyle = TONES.at(-1) ?? '';
+  context.fillStyle = tones.at(-1) ?? '';
   if (from === 0 && first !== undefined) {
     // The ball put down, and rolling from there.
     const { size } = rolled.at.at(first);
@@ -285,7 +308,7 @@ function inkPart(
   }
   for (let i = from; i < to; i += 1) {
     const places = placesFrom(points, i, step);
-    for (const thread of THREADS) inkThread(context, places, thread);
+    for (const thread of THREADS) inkThread(context, places, tones, thread);
     const end = places.at(-1);
     const point = points[i + 1];
     if (end === undefined || point === undefined) continue;
@@ -305,21 +328,28 @@ function inUnits(
   context.scale(unit, height / JOTTED_ON.tall);
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  // The same ink twice is no darker, so a line's parts show no joins.
+  // One ink twice is no darker, so a line's parts show no joins; where two
+  // cross, each takes out the light the other let by, whichever is on top.
   context.globalCompositeOperation = 'darken';
   ink(Math.max(2, 1.25 / unit));
   context.restore();
 }
 
 /**
- * Draws `drawing` in blue-black ballpoint over a canvas `width` by `height`
- * pixels, whatever of the paper is there showing through: the faster the pen
- * went, the farther apart its points and the thinner the line.
+ * Draws `drawing` in ballpoint, each stroke in its own ink, over a canvas
+ * `width` by `height` pixels, whatever of the paper is there showing through:
+ * the faster the pen went, the farther apart its points and the thinner the
+ * line.
  */
 export function drawInk(context: Inking, drawing: Drawing, sized: Sized): void {
   inUnits(context, sized, (step) => {
     for (const stroke of drawing) {
-      inkPart(context, stroke, { from: 0, to: stroke.length / 2 - 1 }, step);
+      inkPart(
+        context,
+        stroke,
+        { from: 0, to: stroke.points.length / 2 - 1 },
+        step,
+      );
     }
   });
 }

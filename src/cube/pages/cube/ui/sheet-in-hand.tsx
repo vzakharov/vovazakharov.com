@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { pinPriceOf, roomKey } from '@/cube/entities/world';
@@ -80,6 +81,7 @@ export function SheetInHand({
   return (
     <Jotter
       {...{ sheet, drawing, copy }}
+      {...pick(purse, 'pens')}
       onDraw={draw}
       onClose={() => {
         forget();

@@ -3,6 +3,7 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import {
   type Drawing,
+  type Inked,
   JOTTED_ON,
   MOST_JOTTED,
   type Stroke,
@@ -33,7 +34,7 @@ const STRING = 2;
 const SAME = 1.5;
 
 /** A stroke being drawn: what there is of it, which stays as it is, and where the pen went from its last point on. */
-export type Pass = { stroke: Stroke; since: readonly [Spot, ...Spot[]] };
+export type Pass = Stroke & { since: readonly [Spot, ...Spot[]] };
 
 const between = (a: Point, b: Point): number =>
   Math.hypot(b.x - a.x, b.y - a.y);
@@ -67,7 +68,7 @@ function bends(way: readonly Spot[]): Spot[] {
 }
 
 /** `points` and those of `spots` after them, in the sheet's whole units. */
-function laid(points: Stroke, spots: readonly Spot[]): Stroke {
+function laid(points: readonly number[], spots: readonly Spot[]): number[] {
   const all = [...points];
   for (const spot of spots) {
     const x = clamp(Math.round(spot.x), 0, JOTTED_ON.wide);
@@ -82,15 +83,16 @@ function laid(points: Stroke, spots: readonly Spot[]): Stroke {
   return all;
 }
 
-/** The pen put to the sheet at `spot`. */
-export const touched = (spot: Spot): Pass => ({
-  stroke: laid([], [spot]),
+/** A pen of `ink` put to the sheet at `spot`. */
+export const touched = ({ ink }: Inked, spot: Spot): Pass => ({
+  ink,
+  points: laid([], [spot]),
   since: [spot],
 });
 
 /** `pass` with the hand moved on to `to`, and the pen after it. */
 export function moved(pass: Pass, to: Spot): Pass {
-  const { stroke, since } = pass;
+  const { points, since } = pass;
   const [from] = since;
   const pen = since.at(-1) ?? from;
   const apart = between(pen, to);
@@ -102,16 +104,18 @@ export function moved(pass: Pass, to: Spot): Pass {
     y: lerp(pen.y, to.y, share),
   };
   const way: Pass['since'] = [...since, spot];
-  if (spot.timeStamp - from.timeStamp < BEAT) return { stroke, since: way };
+  if (spot.timeStamp - from.timeStamp < BEAT) return { ...pass, since: way };
   const shape = bends(way);
   return shape.length === 0 && between(from, spot) < SLOWEST
-    ? { stroke, since: way }
-    : { stroke: laid(stroke, [...shape, spot]), since: [spot] };
+    ? { ...pass, since: way }
+    : { ...pass, points: laid(points, [...shape, spot]), since: [spot] };
 }
 
 /** The stroke `pass` makes with the pen lifted where it is. */
-export const lifted = ({ stroke, since }: Pass): Stroke =>
-  laid(stroke, [...bends(since), ...since.slice(-1)]);
+export const lifted = ({ ink, points, since }: Pass): Stroke => ({
+  ink,
+  points: laid(points, [...bends(since), ...since.slice(-1)]),
+});
 
 /** Whether `point` is on the sheet. */
 export const isOnSheet = ({ x, y }: Point): boolean =>
@@ -134,16 +138,20 @@ export function leaving(on: Spot, off: Spot): Spot {
   };
 }
 
-/** How many more points `drawing` has ink for: none once it is `MOST_JOTTED` in either way. */
-export const inkLeft = (drawing: Drawing): number =>
+/** How many more points the sheet with `drawing` on it has room for: none once it is `MOST_JOTTED` in either way. */
+export const roomLeft = (drawing: Drawing): number =>
   drawing.length >= MOST_JOTTED.strokes
     ? 0
     : MOST_JOTTED.points -
-      drawing.reduce((points, stroke) => points + stroke.length / 2, 0);
+      drawing.reduce((sum, { points }) => sum + points.length / 2, 0);
 
-/** `drawing` with `stroke` drawn last, as much of it as there is ink for. */
+/** `drawing` with `stroke` drawn last, as much of it as there is room for. */
 export function added(drawing: Drawing, stroke: Stroke): Drawing {
-  const most = inkLeft(drawing) * 2;
+  const most = roomLeft(drawing) * 2;
   if (most === 0) return drawing;
-  return [...drawing, stroke.length > most ? stroke.slice(0, most) : stroke];
+  const { ink, points } = stroke;
+  return [
+    ...drawing,
+    points.length > most ? { ink, points: points.slice(0, most) } : stroke,
+  ];
 }
