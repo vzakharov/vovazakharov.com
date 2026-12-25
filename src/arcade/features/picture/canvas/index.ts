@@ -1,6 +1,15 @@
 export { edgesOf } from './lib/edges';
-export { inRow, type Laid, lay, layStretched } from './lib/lay';
-export { clamp, mix, modulo, noise, screenAt, speckle } from './lib/noise';
+export { inkInRow, type Laid, lay, layStretched } from './lib/lay';
+export {
+  cheapest,
+  clamp,
+  cycled,
+  mix,
+  noise,
+  screenAt,
+  speckle,
+  TURN,
+} from './lib/noise';
 export {
   type Box,
   type Canvas,

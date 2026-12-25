@@ -1,15 +1,18 @@
-import { clamp, modulo, screenAt } from '../../canvas';
+import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  type Shown,
+  backdropOf,
+  layRadar,
+  shakeOf,
+  layStanding,
+  surfacesOf,
+} from '../../staging';
+import { clamp, cycled, screenAt, TURN } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
-import { backdropOf } from './ground';
-import { layRadar } from './radar';
-import { shakeOf } from './sparks';
-import { layStanding } from './stand';
-import { floorOf, surfaceOf } from './surface';
+import { type Kit } from '../../kit';
 
-const TURN = 2 * Math.PI;
 /** How far what stands on a tower stands out from it, as a share of its girth. */
 const OUT = 1.13;
 
@@ -41,8 +44,8 @@ function towerIn({ design, layout: { field } }: Kit): Tower {
   };
 }
 
-const gazeBy = ({ design, layout }: Kit, tower: Tower): Gaze => ({
-  field: layout.field,
+const gazeBy = ({ design, layout: { field } }: Kit, tower: Tower): Gaze => ({
+  field,
   walls: 0,
   holds: 'upright',
   swell: 1.15,
@@ -78,11 +81,11 @@ export function towerOf(kit: Kit): Painter {
   const tower = towerIn(kit);
   const { side, reach, middle, sag, topOf } = tower;
   const gaze = gazeBy(kit, tower);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, true);
   return (canvas, shown) => {
     const { scene, actors } = shown;
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     const you = playerSpot(scene, actors);
     const top = topOf(shown);
     backdrop(canvas, field, scene.seconds, you.x / wide);
@@ -95,12 +98,12 @@ export function towerOf(kit: Kit): Painter {
       const aside = column + 0.5 - middle;
       const outSine = aside / outer;
       const outCosine = Math.sqrt(Math.max(0, 1 - outSine * outSine));
-      const outX = modulo((Math.asin(outSine) / TURN) * wide + you.x, wide);
+      const outX = cycled((Math.asin(outSine) / TURN) * wide + you.x, wide);
       const sine = aside / reach;
       const isOn = Math.abs(sine) < 1;
       const cosine = isOn ? Math.sqrt(1 - sine * sine) : 0;
       const x = isOn
-        ? modulo((Math.asin(sine) / TURN) * wide + you.x, wide)
+        ? cycled((Math.asin(sine) / TURN) * wide + you.x, wide)
         : 0;
       const light = (isOn ? cosine : outCosine) * 1.5 + 0.08;
       for (let row = field.y; row < field.y + field.tall; row += 1) {

@@ -1,7 +1,17 @@
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
-
 import { YOU } from '@/arcade/entities/game';
 
+import {
+  type Gaze,
+  type Painter,
+  playerSpot,
+  type Shown,
+  backdropOf,
+  layRadar,
+  shakeOf,
+  layStanding,
+  surfacesOf,
+} from '../../staging';
 import {
   type Box,
   type Canvas,
@@ -10,17 +20,11 @@ import {
   fill,
   type Span,
   type Spot,
+  TURN,
 } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
-import { type Painter, playerSpot, type Shown } from './actors';
-import { backdropOf } from './ground';
+import { type Kit } from '../../kit';
 import { type Camera, castBoard, sightBy } from './lens';
-import { layRadar } from './radar';
-import { layStanding } from './stand';
-import { shakeOf } from './sparks';
-import { floorOf, surfaceOf } from './surface';
 
 /** One way of standing an eye over a board. */
 type Stand = {
@@ -51,7 +55,7 @@ function shakenBy({ camera }: Stand, shown: Shown): Camera {
 }
 
 const turnOf = ({ ahead }: Camera): number =>
-  Math.atan2(ahead.x, -ahead.y) / (2 * Math.PI);
+  Math.atan2(ahead.x, -ahead.y) / TURN;
 
 const gazeBy = (stand: Stand): Gaze => {
   const { field, walls, swell, leaves, farthest, hasHorizon } = stand;
@@ -79,7 +83,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
   const { goes } = kit;
   const { field, hasHorizon, walls, farthest, before } = stand;
   const gaze = gazeBy(stand);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, hasHorizon);
   let depths = new Float32Array(0);
   return (canvas, shown) => {
@@ -101,7 +105,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
       depths = new Float32Array(canvas.dots.length);
     }
     depths.fill(Number.POSITIVE_INFINITY);
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     castBoard(canvas, depths, surface, eye, {
       field,
       goes,
@@ -282,5 +286,6 @@ export function afarGazeOf(
   view: Afar,
 ): { gaze: Gaze; before: Stand['before'] } {
   const stand = STANDS[view](kit);
-  return { gaze: gazeBy(stand), before: stand.before };
+  const { before } = stand;
+  return { gaze: gazeBy(stand), before };
 }

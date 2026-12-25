@@ -1,13 +1,18 @@
 import { downOf, eastOf } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { type Box, type Canvas, fill, modulo, type Spot } from '../../canvas';
+import {
+  type Actor,
+  type Painter,
+  type Playing,
+  tailOf,
+  writeOver,
+  sparksOf,
+  darkOf,
+} from '../../staging';
+import { type Box, type Canvas, cycled, fill, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
-import { type Actor, type Painter, type Playing, tailOf } from './actors';
-import { writeOver } from './cues';
-import { sparksOf } from './sparks';
-import { darkOf } from './surface';
 
 /** What a terminal draws its walls with. */
 const MASONRY = ['hash', 'block', 'pipes', 'screen'] as const;
@@ -53,12 +58,13 @@ function layPipe(
 export function glyphsOf(kit: Kit): Painter {
   const { cast, design, font, goes, layout, rolls } = kit;
   const { cell } = layout;
-  const { wide, tall } = design.board;
+  const { laws, control } = design;
+  const { wide, tall, wall } = design.board;
   const board = boardIn(layout, design.board);
   const masonry = rolls.among('masonry', MASONRY);
   const ground = rolls.among('glyph/ground', GROUNDS);
-  const isAimed = design.control === 'ship' || design.control === 'turret';
-  const isBare = design.laws.edges !== 'wall' || design.board.wall === 0;
+  const isAimed = control === 'ship' || control === 'turret';
+  const isBare = laws.edges !== 'wall' || wall === 0;
 
   const boxOf = (column: number, row: number): Box => ({
     x: board.x + column * cell.wide,
@@ -90,34 +96,48 @@ export function glyphsOf(kit: Kit): Painter {
     kind: number,
   ): void => {
     const box = boxOf(column, row);
-    if (masonry === 'hash') write(canvas, [column, row], '#', INK.dim);
-    else if (masonry === 'block') fill(canvas, box, INK.dim);
-    else if (masonry === 'screen') {
-      for (let y = box.y; y < box.y + box.tall; y += 1) {
-        for (let x = box.x + (y & 1); x < box.x + box.wide; x += 2) {
-          canvas.dots[y * canvas.wide + x] = INK.dim;
-        }
+    switch (masonry) {
+      case 'hash': {
+        write(canvas, [column, row], '#', INK.dim);
+        break;
       }
-    } else {
-      const isWall = (x: number, y: number): boolean =>
-        x >= 0 &&
-        y >= 0 &&
-        x < wide &&
-        y < tall &&
-        world.tiles[y * wide + x] === kind;
-      layPipe(canvas, box, [
-        isWall(column, row - 1),
-        isWall(column + 1, row),
-        isWall(column, row + 1),
-        isWall(column - 1, row),
-      ]);
+      case 'block': {
+        fill(canvas, box, INK.dim);
+        break;
+      }
+      case 'screen': {
+        for (let y = box.y; y < box.y + box.tall; y += 1) {
+          for (let x = box.x + (y & 1); x < box.x + box.wide; x += 2) {
+            canvas.dots[y * canvas.wide + x] = INK.dim;
+          }
+        }
+        break;
+      }
+      case 'pipes': {
+        const isWall = (x: number, y: number): boolean =>
+          x >= 0 &&
+          y >= 0 &&
+          x < wide &&
+          y < tall &&
+          world.tiles[y * wide + x] === kind;
+        layPipe(canvas, box, [
+          isWall(column, row - 1),
+          isWall(column + 1, row),
+          isWall(column, row + 1),
+          isWall(column - 1, row),
+        ]);
+        break;
+      }
+      default: {
+        throw new TypeError(`Not masonry: ${String(masonry satisfies never)}`);
+      }
     }
   };
 
   /** The cell a place is in, in again at the far side where the board goes round; null off it. */
   const cellOf = ({ x, y }: Spot): readonly [number, number] | null => {
-    const column = goes.across ? modulo(Math.floor(x), wide) : Math.floor(x);
-    const row = goes.along ? modulo(Math.floor(y), tall) : Math.floor(y);
+    const column = goes.across ? cycled(Math.floor(x), wide) : Math.floor(x);
+    const row = goes.along ? cycled(Math.floor(y), tall) : Math.floor(y);
     const isOn = column >= 0 && row >= 0 && column < wide && row < tall;
     return isOn ? [column, row] : null;
   };
@@ -178,13 +198,13 @@ export function glyphsOf(kit: Kit): Painter {
         write(canvas, [column, row], member.letter, ink);
       }
     }
-    for (const spot of design.laws.tail > 0 ? tailOf(scene) : []) {
+    for (const spot of laws.tail > 0 ? tailOf(scene) : []) {
       const at = cellOf(spot);
       if (at !== null) write(canvas, at, 'O', INK.text);
     }
     for (const actor of actors) {
-      const { member, isHidden, nth } = actor;
-      if (isHidden || isDark(actor.x, actor.y)) continue;
+      const { member, isHidden, nth, x, y } = actor;
+      if (isHidden || isDark(x, y)) continue;
       const isYou = member.id === YOU;
       const letter = nth === null ? member.letter : String(nth % 10);
       for (const at of cellsUnder(actor)) {

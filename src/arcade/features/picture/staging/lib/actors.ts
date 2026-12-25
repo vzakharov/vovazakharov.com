@@ -7,9 +7,10 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import type { Canvas, Spot } from '../../canvas';
 import { ROW } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Scene } from '../../scene';
 
 /** A game as its glass shows it. */
@@ -48,7 +49,7 @@ export function actorsOf(
   const { tick, scared, safe, next } = standing;
   const actors: Actor[] = [];
   for (const body of bodiesSeen(world)) {
-    const { id, kind, dx, dy, hue, heading, stunned } = body;
+    const { id, kind, x, y, dx, dy, hue, heading, stunned } = body;
     const member = cast[kind];
     if (member === undefined) continue;
     const isYou = kind === YOU;
@@ -57,7 +58,8 @@ export function actorsOf(
     const isOrdered = aim.want === 'order' && aim.of === kind;
     const isMoving = dx !== 0 || dy !== 0;
     const flees = scared && role === 'foe';
-    const isCalled = isOrdered && hue === next && Math.floor(seconds * 5) % 2;
+    const isCalled =
+      isOrdered && hue === next && Math.floor(seconds * 5) % 2 === 1;
     const row =
       stunned && Math.floor(seconds * 8) % 2 === 0
         ? ROW.scared
@@ -73,8 +75,8 @@ export function actorsOf(
     const shakes = stunned ? (tick % 2) * 0.08 : 0;
     actors.push({
       member: flees ? tamed(member) : member,
-      x: body.x - dx * behind + shakes,
-      y: body.y - dy * behind,
+      x: x - dx * behind + shakes,
+      y: y - dy * behind,
       row,
       step: Math.floor(tick / pace) + id,
       heading,
@@ -84,7 +86,7 @@ export function actorsOf(
       isHidden,
     });
   }
-  return actors.reverse();
+  return actors.toReversed();
 }
 
 /** The cells of the player's tail, the last first, as places in cells. */

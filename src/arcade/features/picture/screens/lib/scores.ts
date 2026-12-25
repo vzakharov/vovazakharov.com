@@ -1,6 +1,6 @@
 import { type Canvas, frame } from '../../canvas';
 import { INK, WRITTEN } from '../../colour';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { headOf } from './page';
 
 /** The table of the best. */

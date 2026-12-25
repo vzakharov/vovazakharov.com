@@ -7,8 +7,8 @@ import type {
   Words,
 } from '@/arcade/entities/game';
 
+import { type Machine } from '../../machine';
 import type { Thing } from '../../sprites';
-import { bearingOf } from './bearing';
 import {
   type Floor,
   FLOORS,
@@ -16,7 +16,7 @@ import {
   type Wall,
   WALLS,
 } from '../../tiles';
-import type { Machine } from '../model/machine';
+import { bearingOf } from './bearing';
 
 /** How one kind of a design is shown on its machine. */
 export type Member = {
@@ -57,12 +57,7 @@ const ofNames = <T extends string>(table: Record<T, unknown>): T[] =>
   Object.keys(table).filter((name): name is T => name in table);
 
 /** What is written for a kind whose name has no letter left. */
-const SPARE = [
-  '&',
-  '$',
-  '!',
-  ...Array.from({ length: 10 }, (_, n) => String(n)),
-];
+const SPARE = '&$!0123456789';
 
 /** Each its own letter, its name's own where that is free. */
 function lettersOf(design: Design, words: Words): string[] {
@@ -74,6 +69,12 @@ function lettersOf(design: Design, words: Words): string[] {
     hazard: '%',
     place: '=',
   };
+  const free = (letters: string): string => {
+    for (const one of letters) {
+      if (one !== ' ' && !taken.has(one)) return one;
+    }
+    return 'X';
+  };
   return design.kinds.map(({ role, form }, id) => {
     if (id === 0) return '@';
     if (role === 'ground') return '#';
@@ -81,9 +82,8 @@ function lettersOf(design: Design, words: Words): string[] {
     const english = words.names[id]?.one ?? '';
     const name = english.toUpperCase();
     const sign = signs[role] ?? '?';
-    const wished = form === 'tile' ? [sign, ...name] : [...name, sign];
-    const spare = [...wished, ...SPARE];
-    const letter = spare.find((one) => one !== ' ' && !taken.has(one)) ?? 'X';
+    const wished = form === 'tile' ? `${sign}${name}` : `${name}${sign}`;
+    const letter = free(`${wished}${SPARE}`);
     taken.add(letter);
     return letter;
   });
@@ -105,11 +105,11 @@ export function castOf(
   isWire: boolean,
 ): Member[] {
   const rolls = all.under('cast');
-  const { kinds, laws } = design;
+  const { kinds, laws, board } = design;
+  const { plan } = board;
   const letters = lettersOf(design, words);
   const walls = rolls.shuffled('walls', isWire ? WIRES : ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
-  const { plan } = design.board;
   const isOpen = plan === 'open' || plan === 'pillars' || plan === 'halves';
   let nthWall = 0;
   let nthFloor = 0;

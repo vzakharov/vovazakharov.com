@@ -2,7 +2,7 @@ import { type Canvas, canvasOf, type Span } from '../../canvas';
 import { type TextureName, TEXTURES } from '../config/textures';
 
 /** Which of the eight cells about a cell are filled as it is, a bit each. */
-export const BESIDE = {
+export const NEIGHBOURS = {
   north: 1,
   east: 2,
   south: 4,
@@ -12,7 +12,7 @@ export const BESIDE = {
   southWest: 64,
   northWest: 128,
 } as const;
-/** The way to each of `BESIDE`, in the order of its bits. */
+/** The way to each of `NEIGHBOURS`, in the order of its bits. */
 export const WAYS = [
   [0, -1],
   [1, 0],
@@ -29,7 +29,7 @@ export const GRAINS = 8;
 
 type Asked = {
   texture: TextureName;
-  /** `BESIDE`'s bits. */
+  /** `NEIGHBOURS`'s bits. */
   beside: number;
   /** Below `GRAINS`. */
   grain: number;
@@ -66,8 +66,8 @@ export function tilingOf(round: number): Tiling {
     if (known !== undefined) return known;
     const canvas = canvasOf(wide, tall);
     const isOpen = (bit: number): boolean => (beside & bit) === 0;
-    const { north, east, south, west } = BESIDE;
-    const { northEast, southEast, southWest, northWest } = BESIDE;
+    const { north, east, south, west } = NEIGHBOURS;
+    const { northEast, southEast, southWest, northWest } = NEIGHBOURS;
     for (let y = 0; y < tall; y += 1) {
       for (let x = 0; x < wide; x += 1) {
         const [right, below] = [wide - 1 - x, tall - 1 - y];

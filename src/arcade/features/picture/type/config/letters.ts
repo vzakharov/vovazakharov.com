@@ -4,7 +4,7 @@
  * A corner cut across one square of the net may be drawn square instead,
  * except in `ALWAYS_CUT`, which only the cut tells from another letter.
  */
-export const LETTERS: Readonly<Record<string, string>> = {
+export const LATIN: Readonly<Record<string, string>> = {
   A: '06 02 20 42 46|04 44',
   B: '00 30 41 42 33 03|33 44 45 36 06 00',
   C: '40 10 01 05 16 46',
@@ -69,7 +69,7 @@ export const LETTERS: Readonly<Record<string, string>> = {
 };
 
 /** Letters whose strokes meet in the middle, where there are two dots for them to meet at. */
-export const EVEN: Readonly<Record<string, string>> = {
+export const LATIN_EVEN: Readonly<Record<string, string>> = {
   I: '10 40|20 26|16 46',
   M: '06 00 12 32 40 46',
   W: '00 06 14 34 46 40',
