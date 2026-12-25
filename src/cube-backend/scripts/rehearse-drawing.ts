@@ -211,7 +211,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sheetIsAway();
 
   await page.press('KeyI');
-  await reads('2 pens');
+  await page.click('Pens 2');
+  await page.drawn(2);
   await shoot('carried');
   await page.press('KeyI');
 
