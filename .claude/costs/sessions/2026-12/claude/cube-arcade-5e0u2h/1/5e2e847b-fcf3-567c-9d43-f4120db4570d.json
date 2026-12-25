@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5219,
+    "inputTokens": 5237,
     "cacheWrite5mTokens": 15076647,
-    "cacheWrite1hTokens": 5818115,
-    "cacheReadTokens": 596206946,
-    "outputTokens": 4720043,
-    "thinkingTokens": 1670961,
-    "responses": 2567,
-    "costUsd": 335.03503159999974
+    "cacheWrite1hTokens": 5848683,
+    "cacheReadTokens": 599486779,
+    "outputTokens": 4728374,
+    "thinkingTokens": 1672746,
+    "responses": 2577,
+    "costUsd": 336.10223419999977
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -78,18 +78,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T13:54:31.474Z",
+  "lastResponseAt": "2026-12-25T13:58:56.556Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1627,
+    "inputTokens": 1645,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 5818115,
-    "cacheReadTokens": 211517098,
-    "outputTokens": 1376375,
-    "thinkingTokens": 432815,
-    "responses": 862,
-    "costUsd": 116.38234759999987
+    "cacheWrite1hTokens": 5848683,
+    "cacheReadTokens": 214796931,
+    "outputTokens": 1384706,
+    "thinkingTokens": 434600,
+    "responses": 872,
+    "costUsd": 117.44955019999989
   },
   "subagents": {
     "inputTokens": 3592,
@@ -103,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5191,
+      "inputTokens": 5209,
       "cacheWrite5mTokens": 14932206,
-      "cacheWrite1hTokens": 5818115,
-      "cacheReadTokens": 595212145,
-      "outputTokens": 4710482,
-      "thinkingTokens": 1669681,
-      "responses": 2556,
-      "costUsd": 334.4787829999997
+      "cacheWrite1hTokens": 5848683,
+      "cacheReadTokens": 598491978,
+      "outputTokens": 4718813,
+      "thinkingTokens": 1671466,
+      "responses": 2566,
+      "costUsd": 335.5459855999997
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -748,7 +748,7 @@
     ".md": 1100,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 53936,
+    ".ts": 54007,
     ".json": 675,
     ".tsx": 1413,
     ".scss": 1925,
