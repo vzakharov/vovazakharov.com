@@ -1,6 +1,6 @@
 import type { Named } from '@/kernel/shared/typings';
 
-import { rollsOf } from '@/arcade/shared/rolls';
+import type { Rolls } from '@/arcade/shared/rolls';
 import {
   type Genome,
   mended,
@@ -24,15 +24,17 @@ export type Row = { part: Part; words: readonly Choice[] };
 const meaningOf = (part: Part, name: string): string =>
   (GLOSSES[part] as Readonly<Record<string, string>>)[name] ?? '';
 
+/** Whether there is a game to be gone into in a game of `genome`. */
+export const hasDoor = ({ chain }: Genome): boolean => chain.includes('enter');
+
 /** `genes` with `name` in them, or out where it was in. */
 const flipped = <T extends string>(genes: readonly T[], name: T): T[] =>
   genes.includes(name)
     ? genes.filter((gene) => gene !== name)
     : [...genes, name];
 
-/** Every word that could be said in `genome`'s place, row by row as a sentence runs. */
-export function choicesOf(genome: Genome, number: string): Row[] {
-  const rolls = rollsOf(number);
+/** Every word that could be said in `genome`'s place, row by row as a sentence runs, `rolls` being its act's own. */
+export function choicesOf(genome: Genome, rolls: Rolls): Row[] {
   const options = optionsFor(genome, rolls);
   const { aim, chain, perils, twists, control, plan } = genome;
 
@@ -61,7 +63,11 @@ export function choicesOf(genome: Genome, number: string): Row[] {
     }));
   });
   return [
-    row('aim', options.aim, [aim], (name) => ({ aim: name, chain: [] })),
+    // A door stays where the new aim has a use for one, and so does what is behind it.
+    row('aim', options.aim, [aim], (name) => ({
+      aim: name,
+      chain: hasDoor(genome) ? ['enter'] : [],
+    })),
     ...links,
     row(
       'against',

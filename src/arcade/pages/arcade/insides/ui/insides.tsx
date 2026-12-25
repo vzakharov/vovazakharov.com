@@ -1,15 +1,22 @@
 'use client';
 
+import { useState } from 'react';
+
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { type Script, spellScript } from '@/arcade/entities/game';
 import type { Held, Trouble } from '@/arcade/widgets/machine';
 
-import { CLASSICS, plainly } from '../../language';
+import { CLASSICS, scriptOf, withOtherDice } from '../../language';
 import type { Sight, Visit } from '../../visit';
+import { Acts } from './acts';
 import { Chip } from './chip';
-import { Dials } from './dials';
+import { Dice } from './dice';
+import { Gloss } from './gloss';
 import classes from './insides.module.scss';
 import { Paper } from './paper';
 import { Testers } from './testers';
-import { Wiring } from './wiring';
+import type { Looked } from './wiring';
 
 const OPENED = 'The machine, opened up';
 
@@ -23,24 +30,60 @@ type OpenedProps = {
 };
 
 function Opened({ held, trouble, isRewired, visit }: OpenedProps) {
-  const { genome, text, verdict } = held;
-  const say = (next: string): void => visit?.say(next);
+  const [looked, setLooked] = useState<Looked>();
+  const [draft, setDraft] = useState<string | null>(null);
+  const { text, verdict, acts, inside } = held;
+  const script = scriptOf(text);
+  const isInParts = acts.length > 1 || inside !== null;
+  const say = (next: string): boolean => visit?.say(next) ?? false;
+  const put = (next: string): void => {
+    setDraft(null);
+    say(next);
+  };
+  const rewrite = (next: Script): void => {
+    put(spellScript(next));
+  };
   return (
     <>
-      <Paper {...{ text, trouble }} onSay={say} />
-      <p className={classes['plain']}>{plainly(genome)}</p>
-      <Wiring {...{ genome, text }} onSay={say} />
-      <Dials {...{ text }} onSay={say} />
+      <Paper {...{ text, draft }} onDraft={setDraft} onSay={say} />
+      <Gloss {...{ trouble, looked }} />
+      {script !== null && (
+        <>
+          <Acts {...{ script, held }} onLook={setLooked} onRewrite={rewrite} />
+          <Dice
+            {...pick(script, 'number')}
+            onType={(number) => {
+              rewrite({ ...script, number });
+            }}
+            onThrow={() => {
+              rewrite(withOtherDice(script));
+            }}
+          />
+        </>
+      )}
       {isRewired && (
         <button
           type="button"
           className={classes['act']}
-          onClick={visit?.putBack}
+          onClick={() => {
+            setDraft(null);
+            visit?.putBack();
+          }}
         >
           Put its own game back
         </button>
       )}
-      <Testers {...{ verdict }} onWatch={visit?.watch} />
+      <Testers {...{ verdict, isInParts }} asked="it">
+        {verdict !== null && verdict.moves.length > 0 && (
+          <button
+            type="button"
+            className={classes['act']}
+            onClick={visit?.watch}
+          >
+            Watch the expert
+          </button>
+        )}
+      </Testers>
       <details className={classes['fold']}>
         <summary>Games you may have met</summary>
         <p>The same few words say these too, more or less.</p>
@@ -51,7 +94,7 @@ function Opened({ held, trouble, isRewired, visit }: OpenedProps) {
               {...{ name }}
               isIn={known === text}
               onPress={() => {
-                say(known);
+                put(known);
               }}
             />
           ))}
@@ -63,7 +106,7 @@ function Opened({ held, trouble, isRewired, visit }: OpenedProps) {
 
 /** The machine in front, opened up: the sentence its game is made of, and every word that could be in it. */
 export function Insides({ sight, visit }: InsidesProps) {
-  const { held, trouble, isRewired } = sight;
+  const { front, held, trouble, isRewired } = sight;
   return (
     <aside className={classes['insides']} aria-label={OPENED} data-own>
       <header>
@@ -81,7 +124,7 @@ export function Insides({ sight, visit }: InsidesProps) {
           It is still starting up. Give it a moment.
         </p>
       ) : (
-        <Opened {...{ held, trouble, isRewired, visit }} />
+        <Opened key={front} {...{ held, trouble, isRewired, visit }} />
       )}
     </aside>
   );

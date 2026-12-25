@@ -1,10 +1,7 @@
-'use client';
+import type { Named } from '@/kernel/shared/typings';
 
-import { useState } from 'react';
-
-import type { WithText } from '@/kernel/shared/typings';
-
-import { type Genome, readSentence, spell } from '@/arcade/entities/game';
+import type { Rolls } from '@/arcade/shared/rolls';
+import type { Genome } from '@/arcade/entities/game';
 
 import { choicesOf } from '../../language';
 import { Chip } from './chip';
@@ -12,28 +9,22 @@ import classes from './insides.module.scss';
 
 const FIT = 'The words that fit';
 
-type WiringProps = WithText & {
+/** A word somebody looks at, and what it means. */
+export type Looked = Named & { means: string };
+
+type WiringProps = {
   genome: Genome;
-  onSay: (text: string) => void;
+  /** Its act's own. */
+  dice: Rolls;
+  onLook: (looked: Looked) => void;
+  onSwap: (genome: Genome) => void;
 };
 
-/** Every place of the sentence with the words that fit there, those that are in it in their sockets. */
-export function Wiring({ genome, text, onSay }: WiringProps) {
-  const [looked, setLooked] = useState<{ name: string; means: string }>();
-  const { number, heat } = readSentence(text);
-  const rows = choicesOf(genome, number);
+/** Every place of an act's sentence with the words that fit there, those that are in it in their sockets. */
+export function Wiring({ genome, dice, onLook, onSwap }: WiringProps) {
   return (
-    <section className={classes['wiring']} aria-label={FIT}>
-      <output className={classes['gloss']}>
-        {looked === undefined ? (
-          'Every word in its socket is in the sentence. Press another and it is another game.'
-        ) : (
-          <>
-            <b>{looked.name}</b> {looked.means}
-          </>
-        )}
-      </output>
-      {rows.map(({ part, words }, at) => (
+    <section aria-label={FIT}>
+      {choicesOf(genome, dice).map(({ part, words }, at) => (
         <div key={`${part}/${String(at)}`} className={classes['row']}>
           <h3>{part}</h3>
           <div className={classes['chips']}>
@@ -43,10 +34,10 @@ export function Wiring({ genome, text, onSay }: WiringProps) {
                 {...{ name }}
                 isIn={isSaid}
                 onLook={() => {
-                  setLooked({ name, means });
+                  onLook({ name, means });
                 }}
                 onPress={() => {
-                  onSay(spell(makes, { number, heat }));
+                  onSwap(makes);
                 }}
               />
             ))}

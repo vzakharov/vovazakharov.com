@@ -11,11 +11,14 @@ import { GLOSSES } from '../config/glosses';
 
 const and = (parts: readonly string[]): string => parts.join(' and ');
 
+/** What there is to do in a game of `genome`. */
+export const aimOf = ({ aim }: Genome): string => GLOSSES.aim[aim];
+
 /** What `genome` says, in words anybody uses. */
 export function plainly(genome: Genome): string {
-  const { aim, chain, perils, twists, control, plan } = genome;
+  const { chain, perils, twists, control, plan } = genome;
   const whole = [
-    `The aim is to ${GLOSSES.aim[aim]}`,
+    `The aim is to ${aimOf(genome)}`,
     ...(chain.length === 0
       ? []
       : [`by ${chain.map((gene) => GLOSSES.by[gene]).join(', by ')}`]),
@@ -59,6 +62,12 @@ export function summed({ fault, novices }: Verdict): string {
     ? 'It can be won, by almost anybody.'
     : 'It can be won.';
 }
+
+/** What came of a game in several parts, each of which the four tried by itself. */
+export const summedOfParts = (verdict: Verdict): string =>
+  verdict.fault === null
+    ? summed(verdict)
+    : `One part of it went like this. ${summed(verdict)}`;
 
 /** Who tried a game, and what became of them. */
 export type Tester = { who: string; fared: string };

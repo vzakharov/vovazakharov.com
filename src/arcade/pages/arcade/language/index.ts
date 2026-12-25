@@ -1,4 +1,16 @@
 export { CLASSICS } from './config/classics';
+export { JOINTS } from './config/glosses';
+export {
+  laidOut,
+  rewritten,
+  scriptOf,
+  withAct,
+  withAnother,
+  withDoor,
+  withOtherDice,
+  withoutAct,
+  withoutDoor,
+} from './lib/acts';
 export {
   addressOf,
   FARTHEST,
@@ -6,5 +18,12 @@ export {
   type Place,
   placeAt,
 } from './lib/address';
-export { type Choice, choicesOf, type Row } from './lib/choices';
-export { plainly, summed, testers, troubleOf } from './lib/telling';
+export { choicesOf, hasDoor } from './lib/choices';
+export {
+  aimOf,
+  plainly,
+  summed,
+  summedOfParts,
+  testers,
+  troubleOf,
+} from './lib/telling';

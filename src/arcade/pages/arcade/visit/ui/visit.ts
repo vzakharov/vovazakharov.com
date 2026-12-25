@@ -34,8 +34,8 @@ export type Visit = CanDispose & {
   watch: () => void;
   /** Walks away from a play. */
   leave: () => void;
-  /** Has the machine in front hold what `text` says. */
-  say: (text: string) => void;
+  /** Has the machine in front hold what `text` says; false where that is no game. */
+  say: (text: string) => boolean;
   /** Gives the machine in front its own game back. */
   putBack: () => void;
   lay: (beside: Beside) => void;
@@ -187,11 +187,11 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     tellFront();
     place();
   };
-  const say = (text: string): void => {
+  const say = (text: string): boolean => {
     const machine = machines.saying(text);
     if (!('held' in machine)) {
       tell({ trouble: machine });
-      return;
+      return false;
     }
     leave();
     quiet();
@@ -200,6 +200,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     row.forget(front);
     tell({ trouble: null, isRewired: true });
     write();
+    return true;
   };
   const putBack = (): void => {
     leave();

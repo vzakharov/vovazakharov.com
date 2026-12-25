@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
-import { invent, readSentence, spell } from '@/arcade/entities/game';
+import { invent, readScript, spell, spellScript } from '@/arcade/entities/game';
 
 import { CLASSICS } from '../config/classics';
+import { scriptOf, withAnother } from './acts';
 import { addressOf, FARTHEST, placeAt } from './address';
 
-/** What a sentence says, however it is spelled. */
-const said = (text: string) => readSentence(text);
+/** What a text says, however it is spelled. */
+const said = (text: string) => readScript(text);
 
 describe('the address of a machine', () => {
   it('is its number', () => {
@@ -49,6 +50,36 @@ describe('the address of a game', () => {
     assert.equal(
       addressOf({ text }),
       'hunt-by-shoot-against-marchers-as-rail-in-open-7-heat-0-6',
+    );
+  });
+
+  it('carries acts, and what is behind a door', () => {
+    for (const text of [
+      'gather by enter (gather by touch as walk in open) against patrols as walk in maze #1',
+      'gather by enter (hunt by shoot against hunters as float in open heat 0.7) against patrols as run in ledges heat 0.9 #12',
+      'gather by touch as walk in maze then hunt by shoot as float in open heat 2 #5',
+      'gather by enter (hunt by enter (gather by touch as walk in open heat 1.05) as walk in open) as walk in maze heat 1.5 then hunt by shoot as float in open #7',
+    ]) {
+      readsBack(text);
+    }
+  });
+
+  it('carries whatever the dice write', () => {
+    for (let n = 1; n <= 20; n += 1) {
+      const thrown = `anything heat 1.35 then hunt by shoot heat 2 #${String(n)}`;
+      const script = scriptOf(thrown);
+      assert.ok(script !== null, thrown);
+      readsBack(spellScript(withAnother(script)));
+      readsBack(spellScript(script));
+    }
+  });
+
+  it('is of nothing but what a link may hold', () => {
+    const text =
+      'gather by enter (gather by touch as walk in open heat 0.8) as walk in maze then hunt by shoot as float in open heat 1.2 #12';
+    assert.equal(
+      addressOf({ text }),
+      '12-gather-by-enter(gather-by-touch-as-walk-in-open-heat-0-8)as-walk-in-maze-then-hunt-by-shoot-as-float-in-open-heat-1-2',
     );
   });
 });

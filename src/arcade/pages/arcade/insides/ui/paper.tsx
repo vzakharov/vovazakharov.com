@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { WithText } from '@/kernel/shared/typings';
 
-import type { Trouble } from '@/arcade/widgets/machine';
-
-import { troubleOf } from '../../language';
+import { laidOut } from '../../language';
 import classes from './insides.module.scss';
 
 type PaperProps = WithText & {
-  trouble: Trouble | null;
-  onSay: (text: string) => void;
+  /** What somebody has written over it; null where it shows what the machine holds. */
+  draft: string | null;
+  onDraft: (draft: string | null) => void;
+  /** Says it to the machine, and whether the machine holds it now. */
+  onSay: (text: string) => boolean;
 };
 
 /** Milliseconds somebody stops typing for before the machine takes them at their word. */
@@ -26,19 +27,20 @@ const COPIED = {
 };
 
 /** The sentence itself, on the paper stuck inside the door, where it can be written over. */
-export function Paper({ text, trouble, onSay }: PaperProps) {
-  const [draft, setDraft] = useState<string | null>(null);
+export function Paper({ text, draft, onDraft, onSay }: PaperProps) {
   const [copied, setCopied] = useState<keyof typeof COPIED>('no');
   const pausingRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(
-    () => () => {
-      clearTimeout(pausingRef.current);
-    },
-    [],
-  );
-  const write = (written: string): void => {
-    setDraft(written);
+  const hush = (): void => {
     clearTimeout(pausingRef.current);
+  };
+  useEffect(() => hush, []);
+  // What was being written is given up once the paper is somebody else's to fill.
+  useEffect(() => {
+    if (draft === null) hush();
+  }, [draft]);
+  const write = (written: string): void => {
+    onDraft(written);
+    hush();
     pausingRef.current = setTimeout(() => {
       onSay(written);
     }, PAUSE);
@@ -61,19 +63,14 @@ export function Paper({ text, trouble, onSay }: PaperProps) {
         spellCheck={false}
         autoCapitalize="off"
         autoComplete="off"
-        value={draft ?? text}
+        value={draft ?? laidOut(text)}
         onChange={(event) => {
           write(event.target.value);
         }}
         onBlur={() => {
-          if (trouble === null) setDraft(null);
+          if (draft !== null && onSay(draft)) onDraft(null);
         }}
       />
-      {trouble !== null && (
-        <p className={classes['trouble']} role="alert">
-          {troubleOf(trouble)}
-        </p>
-      )}
       <button type="button" onClick={copy}>
         {COPIED[copied]}
       </button>
