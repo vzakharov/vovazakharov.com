@@ -22,7 +22,7 @@ import {
 } from '../../staging';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
-const PRINTS: Partial<Record<number, number>> = {
+const PRINTED_IN: Partial<Record<number, number>> = {
   [SLOT.main]: 19,
   [SLOT.shade]: 13,
   [SLOT.light]: 23,
@@ -36,7 +36,7 @@ const PRINTS: Partial<Record<number, number>> = {
 function printed({ wide, tall, dots }: Canvas): Canvas {
   const canvas = canvasOf(wide, tall);
   for (const [at, slot] of dots.entries()) {
-    const level = PRINTS[slot];
+    const level = PRINTED_IN[slot];
     if (level !== undefined) canvas.dots[at] = INK.sky + level;
   }
   return canvas;

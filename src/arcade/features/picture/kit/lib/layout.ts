@@ -1,7 +1,7 @@
 import type { Box, Span } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import type { Machine } from '../../machine';
-import type { Font } from '../../type';
+import { breakable, type Font } from '../../type';
 import type { Chosen } from './choose';
 
 /** Where the figures stand about the board: above and below, all above, beside it, or in letters beside it. */
@@ -19,8 +19,8 @@ export type Layout = Celled & {
   strips: readonly Box[];
 };
 
-/** How many dots wide a column of figures is, in letters. */
-const COLUMN = 9;
+/** How wide a column of figures is, in letters: as its machine's name takes, from the one to the other. */
+const [NARROW, BROAD] = [9, 12];
 
 /** A machine with its hardware and the letters it writes in. */
 export type Equipped = Machine & Chosen & { font: Font };
@@ -52,6 +52,7 @@ export function layoutOf({
   view,
   font,
   rolls,
+  words,
 }: Equipped): Layout {
   const { wide, tall } = CHIPS[chip];
   const { board } = design;
@@ -63,7 +64,9 @@ export function layoutOf({
   const stretch = (320 / wide) * (tall / 240);
   // The fewest lamps there are cannot spare one more between a letter and the board.
   const line = tall < 100 ? font.tall + 1 : font.leading + Number(tall === 240);
-  const column = COLUMN * font.perLetter + 6;
+  const long = Math.max(...breakable(words.title).map((part) => part.length));
+  const letters = Math.max(NARROW, Math.min(BROAD, long));
+  const column = letters * font.perLetter + 6;
   const shares: ReadonlyArray<readonly [Arrangement, Box, readonly Box[]]> = [
     [
       'bars',

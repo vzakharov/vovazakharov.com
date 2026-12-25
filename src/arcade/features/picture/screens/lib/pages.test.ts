@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { type Canvas, canvasOf } from '../../canvas';
+import { CHIPS } from '../../hardware';
+import { type Kit, kitOf } from '../../kit';
+import { designOf, machineOf } from '../../machines.test-kit';
+import { cardOf, PAGE_STANDS } from './card';
+import { titleOf } from './title';
+
+const CHIP_NAMES = Object.keys(CHIPS).filter(
+  (name): name is Kit['chip'] => name in CHIPS,
+);
+
+const kits = Array.from({ length: 12 }, (_, nth) => {
+  const design = designOf(nth + 1);
+  return CHIP_NAMES.map((chip) => kitOf(machineOf(design, nth + 1), { chip }));
+}).flat();
+
+/** What `paint` leaves of ink past the right and the lower edge of a glass, from its row `from` on, given a canvas that goes on beyond them. */
+function spilt(
+  { chip }: Kit,
+  paint: (canvas: Canvas) => void,
+  from = 0,
+): number {
+  const { wide, tall } = CHIPS[chip];
+  const canvas = canvasOf(wide * 2, tall * 2);
+  paint(canvas);
+  return canvas.dots.filter((ink, at) => {
+    const [x, y] = [at % canvas.wide, Math.floor(at / canvas.wide)];
+    return ink !== 0 && y >= from && (x >= wide || y >= tall);
+  }).length;
+}
+
+describe('a card', () => {
+  it('has all it says on its glass, on as many pages as that takes', () => {
+    for (const kit of kits) {
+      const card = cardOf(kit);
+      for (let page = 0; page < card.pages; page += 1) {
+        const lost = spilt(kit, (canvas) => {
+          card.draw(canvas, 'HALF WAY TO NOWHERE', page * PAGE_STANDS + 1);
+        });
+        assert.equal(lost, 0, `${kit.words.title} on ${kit.chip}`);
+      }
+    }
+  });
+
+  it('shows each of its pages by turns, and then the first again', () => {
+    const several = kits.find((kit) => cardOf(kit).pages > 1);
+    assert.ok(several !== undefined);
+    const card = cardOf(several);
+    const pages = Array.from({ length: card.pages + 1 }, (_, page) => {
+      const canvas = canvasOf(320, 240);
+      // Rows of pictures move with the clock, words with the page alone.
+      card.draw(canvas, '', page * PAGE_STANDS);
+      return canvas.dots.join('');
+    });
+    assert.equal(new Set(pages.slice(0, -1)).size, card.pages);
+  });
+});
+
+describe('a title', () => {
+  it('has whoever made it, and what to press, on its glass', () => {
+    const maker = 'CROOKED NILE ELECTRIC GAMES';
+    for (const own of kits.slice(0, CHIP_NAMES.length * 3)) {
+      const kit = { ...own, words: { ...own.words, maker } };
+      const title = titleOf(kit);
+      // Higher up, those it is about may be on their way in or out.
+      const from = Math.round(CHIPS[kit.chip].tall * 0.8);
+      const lost = spilt(
+        kit,
+        (canvas) => {
+          title(canvas, 'PRESS BUTTON', 5.2);
+        },
+        from,
+      );
+      assert.equal(lost, 0, `${kit.words.title} on ${kit.chip}`);
+    }
+  });
+});
