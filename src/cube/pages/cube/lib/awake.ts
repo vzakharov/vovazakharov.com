@@ -14,7 +14,7 @@ export type Looking = WithEye & { looks: Vec3 };
 export type Awake = WithId & { stays: number };
 
 /** How many machines hold a picture at once. */
-export const MOST_AWAKE = 10;
+export const MOST_AWAKE = 16;
 
 /** How far off a glass is still worth a picture, in room sides: 17 m on every floor. */
 const SEEN_WITHIN = 3.4;
