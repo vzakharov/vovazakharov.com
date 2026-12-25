@@ -1,12 +1,12 @@
 import type { Sized } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
-import { type Facet, roomKey, sheetBack } from '@/cube/entities/world';
+import { type Facet, sheetBack } from '@/cube/entities/world';
 
 import { drawInk } from '../lib/ink';
 import type { SheetInHands } from '../lib/play';
 import { drawSheetBack } from '../lib/sheet-back';
-import { drawSheet, sheetName } from '../lib/sheet-paper';
+import { drawSheet, looseName } from '../lib/sheet-paper';
 import type { Boards } from './board-textures';
 import type { Mesh } from './cube-mesh';
 import type { Played } from './performed';
@@ -43,7 +43,7 @@ export function heldOn(stage: Stage) {
   ): Boards[] => {
     if (drawing !== last) changes += 1;
     last = drawing;
-    const name = sheetName({ ...sheet, room: roomKey(sheet.room) });
+    const name = looseName(sheet);
     const held = (faces: readonly Facet[]) =>
       stood(faces.map((facet) => ({ ...facet, surface: 'held' as const })));
     return [

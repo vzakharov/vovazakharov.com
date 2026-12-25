@@ -32,7 +32,14 @@ export const lies = (as: Find['as'], matches: number): Aim => ({
 /** The player with a hand on its way to `find`. */
 export const reachingFor = (find: Takeable): Player => ({
   ...PLAYER,
-  found: { find, stage: 'reaching', foundFor: 0, told: null },
+  found: {
+    find,
+    stage: 'reaching',
+    foundFor: 0,
+    overFor: 0,
+    held: null,
+    told: null,
+  },
 });
 
 /** What a frame knows of rooms with nothing in them. */

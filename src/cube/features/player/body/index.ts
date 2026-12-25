@@ -57,8 +57,10 @@ export { canPress } from './model/press';
 export { outOf } from './model/putting';
 export {
   type Answered,
+  type Holding,
   type Input,
   type MatchOrder,
+  type Papered,
   type Said,
   type Spread,
   step,
