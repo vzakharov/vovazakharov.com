@@ -115,13 +115,12 @@ export const ANGLES = [
   '--use-angle=vulkan',
   '--use-angle=swiftshader',
 ] as const;
-const Angle = z.enum(ANGLES);
 
 /** One browser on one ANGLE backend. */
-export type Attempt = {
-  readonly binary: string;
-  readonly angle: z.infer<typeof Angle>;
-};
+const Attempt = z
+  .object({ binary: z.string(), angle: z.enum(ANGLES) })
+  .readonly();
+export type Attempt = z.infer<typeof Attempt>;
 
 /** Every backend of a browser before the next browser. */
 export function attemptsOf(binaries: readonly string[]): Attempt[] {
@@ -191,7 +190,7 @@ export function verdictKey(
 
 const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-shown.json');
 const Verdict = z.object({
-  winner: z.object({ binary: z.string(), angle: Angle }),
+  winner: Attempt,
   /** `passedOver`'s line, repeated on every launch the verdict serves. */
   notice: z.string().optional(),
 });

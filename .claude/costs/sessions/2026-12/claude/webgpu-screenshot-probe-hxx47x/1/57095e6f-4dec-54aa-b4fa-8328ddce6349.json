@@ -1,0 +1,97 @@
+{
+  "total": {
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 91608,
+    "cacheWrite1hTokens": 158788,
+    "cacheReadTokens": 3565026,
+    "outputTokens": 31314,
+    "thinkingTokens": 7400,
+    "responses": 25,
+    "costUsd": 3.0678212
+  },
+  "estimate": {
+    "at": "2026-12-25T08:32:37.963Z",
+    "subjectLine": "chore: find the ANGLE backend that shows a WebGPU canvas",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "telling a device that survives from a canvas that is shown takes knowledge of ANGLE, Vulkan and Chromium's compositor, and a probe that catches both"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T08:24:17.587Z",
+    "contextTokens": 121063,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40348,
+      "cacheReadTokens": 60408,
+      "outputTokens": 835,
+      "thinkingTokens": 29,
+      "responses": 1,
+      "costUsd": 0.35157360000000004
+    }
+  },
+  "sessionId": "57095e6f-4dec-54aa-b4fa-8328ddce6349",
+  "branch": "claude/webgpu-screenshot-probe-hxx47x",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "In the repository vzakharov/vovazakharov.com, the scripts that photograph WebGPU scenes (`src/cube/scripts/*-cube.ts` and others that use `src/scene/scripts/lib…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKowpDqCwSvaczBxAi9",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T08:24:03.200Z",
+  "lastResponseAt": "2026-12-25T08:34:05.047Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 158788,
+    "cacheReadTokens": 2621679,
+    "outputTokens": 25204,
+    "thinkingTokens": 5678,
+    "responses": 16,
+    "costUsd": 2.2988438
+  },
+  "subagents": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 91608,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 943347,
+    "outputTokens": 6110,
+    "thinkingTokens": 1722,
+    "responses": 9,
+    "costUsd": 0.7689773999999999
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 48,
+      "cacheWrite5mTokens": 91608,
+      "cacheWrite1hTokens": 158788,
+      "cacheReadTokens": 3565026,
+      "outputTokens": 31314,
+      "thinkingTokens": 7400,
+      "responses": 25,
+      "costUsd": 3.0678212
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 264,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 160
+  }
+}
