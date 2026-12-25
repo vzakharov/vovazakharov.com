@@ -270,7 +270,7 @@ const HAVING = {
   pens: PEN_KINDS.map((kind, i) => ({
     room: `9/${String(i)}/7`,
     kind,
-    ink: inkOf(kind, 8 + 90 * i, 0.4),
+    ink: inkOf(kind, 0.76),
   })),
   sheets: [0, 1, 2].map((beat) => ({ room: '9/2/5', beat })),
 };

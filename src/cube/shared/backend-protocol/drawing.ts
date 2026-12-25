@@ -12,7 +12,13 @@ export const JOTTED_ON = { wide: 700, tall: 1000 } as const;
 export const MOST_JOTTED = { strokes: 400, points: 4000 } as const;
 
 /** What there is to draw with, a pen being any of them. */
-export const PEN_KINDS = ['ballpoint', 'marker', 'pencil', 'crayon'] as const;
+export const PEN_KINDS = [
+  'ballpoint',
+  'marker',
+  'pencil',
+  'crayon',
+  'lipstick',
+] as const;
 
 export type PenKind = (typeof PEN_KINDS)[number];
 

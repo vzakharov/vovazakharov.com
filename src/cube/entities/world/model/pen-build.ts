@@ -19,10 +19,15 @@ export const PEN_SHAPES: Record<
   marker: { long: 0.028, wide: 0.0038, capFrom: 0.64 },
   pencil: { long: 0.034, wide: 0.0016, capFrom: null },
   crayon: { long: 0.019, wide: 0.0026, capFrom: null },
+  lipstick: { long: 0.0164, wide: 0.0042, capFrom: 0.42 },
 };
 
-/** Where a ring of a pen is, of the way from its tail to its point or its cap's end, and how stout, of its thickness. */
-type Cut = readonly [along: number, stout: number];
+/**
+ * Where a ring of a pen is, of the way from its tail to its point or its cap's
+ * end, how stout, of its thickness, and how far along it each step from the
+ * ring's middle to its top takes one, in such steps: none where it is square on.
+ */
+type Cut = readonly [along: number, stout: number, slant?: number];
 
 /**
  * A part of a pen, turned about its length: through its `cuts`, of what its
@@ -221,6 +226,49 @@ export const PEN_BUILDS: Record<PenKind, Build> = {
     ],
     cap: [],
     tip: [],
+    clip: null,
+  },
+  // A brass case, a black ring round its waist, and its cap in its shade; under
+  // that the sleeve the stick winds up out of, and the stick, worn to a slant.
+  lipstick: {
+    barrel: [
+      round(14, 'metal', always(0xa0_78_38), [
+        [0, 0.02],
+        [0.002, 0.86],
+        [0.02, 0.94],
+        [0.36, 0.94],
+      ]),
+      round(14, 'plastic', always(0x26_20_24), [
+        [0.36, 0.9],
+        [0.362, 0.98],
+        [0.418, 0.98],
+        [0.42, 0.9],
+      ]),
+    ],
+    cap: [
+      round(14, 'plastic', inInk, [
+        [0.42, 0.8],
+        [0.422, 1],
+        [0.95, 1],
+        [0.996, 0.88],
+        [1, 0.02],
+      ]),
+    ],
+    tip: [
+      round(14, 'metal', always(0x94_90_88), [
+        [0.42, 0.9],
+        [0.422, 0.78],
+        [0.6, 0.78],
+        [0.602, 0.66],
+      ]),
+      round(14, 'plastic', inInk, [
+        [0.6, 0.62],
+        [0.8, 0.62, 1.1],
+        [0.83, 0.52, 1.1],
+        [0.84, 0.3, 1.1],
+        [0.842, 0.02, 1.1],
+      ]),
+    ],
     clip: null,
   },
 };

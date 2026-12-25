@@ -63,9 +63,10 @@ const trap = ({ prism, beam }: Tools, y: number, z: number): Quad[] =>
     beam([0, y - 0.19, z], [0, y - 0.19, 0], 0.03, 'metal', PLATED),
   ].flat();
 
-/** A basin hung on the wall, the middle of its back at x 0. */
+/** A basin hung on the wall, and a shelf over it, the middle of its back at x 0. */
 const hungBasin = (tools: Tools, vary: Vary): Quad[] =>
   [
+    tools.block([0, 1.086, 0], [0.44, 0.014, 0.115], 'metal', PLATED),
     tools.vessel(
       [
         { y: 0.66, forth: 0.14, half: [0.1, 0.14] },

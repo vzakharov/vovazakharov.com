@@ -94,11 +94,48 @@ function Crayon({ isInUse }: InUse) {
   );
 }
 
+function Lipstick({ isInUse }: InUse) {
+  return (
+    <>
+      {isInUse ? (
+        <>
+          <path d="M8 44h8v11q0 3-2 4.2l-4 2.6q-2 1-2-2z" />
+          <rect
+            className={classes['steel']}
+            x="6.5"
+            y="36"
+            width="11"
+            height="10"
+          />
+        </>
+      ) : (
+        <rect x="4.5" y="38" width="15" height="25" rx="2.5" />
+      )}
+      <rect
+        className={classes['brass']}
+        x="5"
+        y="18"
+        width="14"
+        height="18"
+        rx="2"
+      />
+      <rect
+        className={classes['dark']}
+        x="4.8"
+        y="34.5"
+        width="14.4"
+        height="4"
+      />
+    </>
+  );
+}
+
 const LOOKS: Record<PenKind, (props: InUse) => ReactNode> = {
   ballpoint: Ballpoint,
   marker: Marker,
   pencil: Pencil,
   crayon: Crayon,
+  lipstick: Lipstick,
 };
 
 type PenIconProps = Inked & WithOptionalClassName & Partial<InUse>;

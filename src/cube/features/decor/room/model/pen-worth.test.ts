@@ -23,7 +23,7 @@ const rolled = traits(planted.seed);
 
 // They cost the same, so none may be much harder to come by. A floor's things
 // move these counts as much as the pens' own odds do.
-it('leaves the four kinds of pen about as common over all floors', () => {
+it('leaves the kinds of pen about as common over all floors', () => {
   const kinds = Array.from(
     { length: DEEPEST_FLOOR - FIRST + 1 },
     (_, floor) => FIRST + floor,

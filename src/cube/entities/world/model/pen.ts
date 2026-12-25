@@ -59,10 +59,10 @@ export function penQuads(
     parts.flatMap(({ cuts, lofted, isFaceted }) => {
       const quads = loft(
         cuts.map(
-          ([share, stout]): Ring => ({
+          ([share, stout, slant = 0]): Ring => ({
             centre: upTo(share + on),
             wide: scaled(across, stout * half),
-            thick: scaled(up, stout * half),
+            thick: scaled(plus(up, scaled(along, slant)), stout * half),
           }),
         ),
         room,

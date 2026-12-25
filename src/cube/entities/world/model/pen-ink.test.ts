@@ -2,47 +2,71 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
-import { hex, luminance } from '@/cube/shared/lib/colour';
+import { hex } from '@/cube/shared/lib/colour';
 
-import { inkOf } from './pen-ink';
+import { FIRST_PEN, inkOf } from './pen-ink';
 
-const HUES = Array.from({ length: 36 }, (_, i) => i * 10);
+const STEPS = 10_000;
 
-/** The least and the most light the inks of `kind`, `depth` deep, give back. */
-function lightsOf(kind: PenKind, depth: number): [least: number, most: number] {
-  const lights = HUES.map((hue) => luminance(hex(inkOf(kind, hue, depth))));
-  return [Math.min(...lights), Math.max(...lights)];
+/** The inks of `kind`, each with its share of all pens of it. */
+function sharesOf(kind: PenKind): ReadonlyMap<number, number> {
+  const shares = new Map<number, number>();
+  for (let step = 0; step < STEPS; step += 1) {
+    const ink = inkOf(kind, step / STEPS);
+    shares.set(ink, (shares.get(ink) ?? 0) + 1 / STEPS);
+  }
+  return shares;
 }
 
+/** What share of pens of `kind` is of an ink that `is` so, by its channels. */
+const shareOf = (
+  kind: PenKind,
+  is: (red: number, green: number, blue: number) => boolean,
+): number =>
+  [...sharesOf(kind)]
+    .filter(([ink]) => is(...hex(ink)))
+    .reduce((sum, [, share]) => sum + share, 0);
+
+const isGrey = (...rgb: number[]): boolean =>
+  Math.max(...rgb) - Math.min(...rgb) < 0.05;
+const isBlack = (...rgb: number[]): boolean =>
+  isGrey(...rgb) && Math.max(...rgb) < 0.2;
+
 describe('inkOf', () => {
-  for (const kind of PEN_KINDS) {
-    it(`is as light in every hue of a ${kind}, from what paper shows well to short of black`, () => {
-      for (const depth of [0, 0.5, 1]) {
-        const [least, most] = lightsOf(kind, depth);
-        assert.ok(most - least < 0.012, `${String(least)} to ${String(most)}`);
-        assert.ok(most < 0.25 && least > 0.025);
-      }
-    });
-
-    it(`is of its hue in a ${kind}`, () => {
-      const [red, green, blue] = [0, 120, 240].map((hue) =>
-        hex(inkOf(kind, hue, 0.5)),
-      );
-      assert.ok(red && red[0] > 3 * Math.max(red[1], red[2]));
-      assert.ok(green && green[1] > 3 * Math.max(green[0], green[2]));
-      assert.ok(blue && blue[2] > 3 * Math.max(blue[0], blue[1]));
-    });
-
-    it(`darkens with its depth in a ${kind}`, () => {
-      assert.ok(lightsOf(kind, 0)[0] > 3 * lightsOf(kind, 1)[1]);
-    });
-  }
-
-  it('goes over into graphite in a pencil alone', () => {
+  it('has an ink for the first and the last pen of every kind, and none past it', () => {
     for (const kind of PEN_KINDS) {
-      const darkest = hex(inkOf(kind, 0, 1));
-      const isGrey = Math.max(...darkest) - Math.min(...darkest) < 0.05;
-      assert.equal(isGrey, kind === 'pencil');
+      assert.ok(Number.isInteger(inkOf(kind, 0)));
+      assert.ok(Number.isInteger(inkOf(kind, 1 - 2 ** -32)));
+      assert.throws(() => inkOf(kind, 1), RangeError);
     }
+  });
+
+  it('is blue or black in most ballpoints, the blue one the first pen’s', () => {
+    const blue = sharesOf('ballpoint').get(FIRST_PEN.ink) ?? 0;
+    const black = shareOf('ballpoint', isBlack);
+    assert.ok(blue > black && blue + black > 0.7);
+    const red = shareOf('ballpoint', (r, g, b) => r > 2 * Math.max(g, b));
+    const green = shareOf('ballpoint', (r, g, b) => g > 1.5 * Math.max(r, b));
+    assert.ok(red > green && green > 0.05);
+  });
+
+  it('is one of the usual four in nine markers of ten, each as likely', () => {
+    const shares = [...sharesOf('marker').values()].toSorted((a, b) => b - a);
+    const [usual, odd] = [shares.slice(0, 4), shares.slice(4)];
+    assert.ok(Math.max(...usual) - Math.min(...usual) < 0.001);
+    assert.ok(Math.min(...usual) > 0.2);
+    assert.ok(odd.length > 0 && Math.max(...odd) < 0.04);
+  });
+
+  it('is a grey of graphite in over half of the pencils, and a colour in the rest', () => {
+    const graphite = shareOf('pencil', isGrey);
+    assert.ok(graphite > 0.5 && graphite < 0.75, String(graphite));
+  });
+
+  it('is any of a full box of crayons alike, a yellow one among them', () => {
+    const shares = sharesOf('crayon');
+    assert.ok(shares.size >= 24);
+    assert.ok(Math.max(...shares.values()) < 1.02 / shares.size);
+    assert.ok(shareOf('crayon', (r, g, b) => r > 0.9 && g > 0.8 && b < 0.1));
   });
 });
