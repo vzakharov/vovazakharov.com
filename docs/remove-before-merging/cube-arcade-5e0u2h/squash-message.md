@@ -29,10 +29,11 @@ play. One player has a machine at a time, and whoever stands near sees
 and hears their game. Playing is free; keeping a score on the table
 everybody shares costs 9 cubles, and the server replays the presses
 before it believes one. Tables start empty and hold players' public IDs
-only, which the privacy page now says. `/arcade`, unlisted, is an
-endless row of the same machines and a board to write one's own
-sentence on, with the cube's own account and purse, and everyone sees
-the scores recorded there.
+only, and whoever deletes their data takes their scores off them, which
+the privacy page now says. `/arcade`, unlisted, is an endless row of the
+same machines and a board to write one's own sentence on, with the
+cube's own account and purse, and everyone sees the scores recorded
+there.
 
 Each preview slot has a cube backend and a world of its own, a third
 slot included, so two branches no longer share one ledger.
