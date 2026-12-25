@@ -6,14 +6,13 @@ import { roomKey } from '@/cube/entities/world';
 
 import {
   BOX,
-  burns,
+  burning,
   deathIn,
   DEEP,
   FIRST_GIFT,
   idOf,
   living,
   LOT,
-  mannequinOn,
   ownerOf,
   standing,
   strike,
@@ -41,18 +40,6 @@ const naming = ({ entries }: World, id: string) =>
 /** What the public ledger of `world` says of the mannequins ever lit. */
 const mannequinsOf = ({ entries }: World) =>
   entries().flatMap((entry) => (entry.about === 'mannequin' ? [entry] : []));
-
-/** A world in which Anna has just set the mannequin of `DEEP` alight. */
-async function burning(parts?: Parameters<typeof standing>[0]) {
-  const world = standing(parts);
-  const { room, beat, at } = await mannequinOn(DEEP.n);
-  world.clock.now = at;
-  const anna = await world.signedIn(ANNA);
-  await anna.ask({ do: 'free', count: 10_000 });
-  await anna.stand(DEEP);
-  await burns(anna);
-  return { world, room, beat };
-}
 
 describe('a player who deletes their data', () => {
   it('leaves their room for sale and what they took where it lay', async () => {
@@ -162,7 +149,7 @@ describe('a player who deletes their data', () => {
   });
 
   it('has the mannequin they lit put itself out and go back to its stand, naming nobody', async () => {
-    const { world } = await burning({ inhabited: living });
+    const { world } = await burning(ANNA, { inhabited: living });
     assert.equal(naming(world, ANNA).length, 3);
     world.forget(ANNA);
     const [out] = mannequinsOf(world);
@@ -178,7 +165,7 @@ describe('a player who deletes their data', () => {
   });
 
   it('has a mannequin that came back before then be as it was at first', async () => {
-    const { world, room, beat } = await burning();
+    const { world, room, beat } = await burning(ANNA);
     world.being(({ settle }) => {
       settle(room, beat);
     });

@@ -11,6 +11,7 @@ import {
 import {
   BOX,
   BOX_OF_TWO,
+  burning,
   burns,
   deathIn,
   DEEP,
@@ -51,12 +52,7 @@ describe('the ledger', () => {
   });
 
   it('keeps the receipt of a mannequin that has come back', async () => {
-    const world = standing();
-    const { room, at, beat } = await mannequinOn(DEEP.n);
-    world.clock.now = at;
-    const anna = await world.signedIn(ANNA);
-    await anna.stand(DEEP);
-    await burns(anna);
+    const { world, room, beat } = await burning(ANNA);
     const burnt = lastingOf(world).at(-1);
     assert.partialDeepStrictEqual(burnt, { about: 'mannequin', beat: null });
     world.being(({ settle }) => {

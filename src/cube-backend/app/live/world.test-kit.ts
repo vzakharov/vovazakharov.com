@@ -14,17 +14,11 @@ import {
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import {
-  holesOf,
   type Left,
-  maze,
-  mazeDoored,
-  planted,
   priceOf,
   type Room,
   roomKey,
-  settingOf,
   type SignMount,
-  traits,
 } from '@/cube/entities/world';
 import {
   mannequinIn,
@@ -43,6 +37,7 @@ import {
   type Reach,
 } from '@/cube-backend/features/beings/index.no-browser';
 
+import { settingAt } from './floor';
 import { World } from './world';
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
@@ -58,13 +53,10 @@ const bearerOf = (publicId: string): Bearer => ({
   mark: base64url(new TextEncoder().encode(publicId.slice(0, 32))),
 });
 
-const walls = mazeDoored(maze(planted.seed));
-
 /** A room of floor `n`, and a mannequin that stands in it at some time past noon. */
 export async function mannequinOn(n: number) {
   const room: Room = { n, x: 3n, y: 3n };
-  const holeOf = await holesOf(planted, [room]);
-  const setting = settingOf(walls, traits(planted.seed), room, holeOf(room));
+  const setting = await settingAt(room);
   for (let at = NOON; ; at += 60_000) {
     const plan = mannequinIn(setting, n, at / 1000, new Map());
     if (plan !== null) return { room, at, ...pick(plan, 'beat') };
@@ -295,6 +287,17 @@ export function standing({
       clock.now = until;
     },
   };
+}
+
+/** A world where the player of public ID `id`, new here, has just set the mannequin of `DEEP` alight, and stands there yet. */
+export async function burning(id: string, parts?: Standing) {
+  const world = standing(parts);
+  const { room, at, beat } = await mannequinOn(DEEP.n);
+  world.clock.now = at;
+  const page = await world.signedIn(id);
+  await page.stand(room);
+  await burns(page);
+  return { world, page, room, beat };
 }
 
 /** The planted world's one room for sale on floor 2, and the board it is sold by. */
