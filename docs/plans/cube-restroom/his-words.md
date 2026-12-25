@@ -348,3 +348,11 @@ On how many sheets one may hold, with a screenshot of a second one refused:
 
 > we must be able to hold as many sheets as we want; the ones we have are
 > grouped if blank, separate if not
+
+On how often one comes across a pen, told that a portal's door is in one room of
+240, any pen in one of 58 with random surfaces and in one of 140 before them:
+
+> let's chart all per-floor
+
+> yeah i've got the feeling. not necessarily "too", but we'll need to play to
+> understand. if we make pens endable, this becomes more reasonable
