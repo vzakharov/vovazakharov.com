@@ -62,6 +62,24 @@ describe('aimOf', () => {
     assert.equal(aimOf(at(0.7, 0.75, -0.35), all)?.at, 'sign');
   });
 
+  it('answers a sheet of paper within reach on the floor', () => {
+    const strewn = { ...all, sign: null, sheet: [0.5, 0, 0.3] as const };
+    assert.equal(aimOf(at(0.35, 0.3, 0), strewn)?.at, 'sheet');
+    assert.equal(aimOf(at(0.35, 0.3, Math.PI), strewn), null);
+    assert.equal(aimOf(at(0.25, 0.3, 0), strewn), null);
+  });
+
+  it('answers the place for a drawing from before it, and not from behind', () => {
+    const bare = { ...NONE_AROUND, shelf: null };
+    const pinnable: Pressable = {
+      ...bare,
+      pin: { at: { u: 0.5, v: 0.3 }, facing: { u: -1, v: 0 } },
+    };
+    assert.equal(aimOf(at(0.35, 0.3, 0), pinnable)?.at, 'pin');
+    assert.equal(aimOf(at(0.65, 0.3, Math.PI), pinnable), null);
+    assert.equal(aimOf(at(0.05, 0.3, 0), pinnable), null);
+  });
+
   it('answers the pill or the door, whichever the gaze is nearer', () => {
     const shelved = { ...all, sign: null, shelf: SHELF };
     assert.equal(aimOf(at(0.82, 0.75, -0.1), shelved)?.at, 'pill');

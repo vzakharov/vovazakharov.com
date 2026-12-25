@@ -8,7 +8,9 @@ export type Refusal = Denial | 'away';
  * The `welcome`'s says it is a gift.
  */
 export type Tag =
-  | (Priced & { on: 'matchbox' | 'match' | 'welcome' | 'arson' })
+  | (Priced & {
+      on: 'matchbox' | 'match' | 'welcome' | 'arson' | 'sheet' | 'pin';
+    })
   | Taxed;
 
 export type Tagged = { tag: Tag };
@@ -17,14 +19,15 @@ export type Tagged = { tag: Tag };
 export type PuttingAway = 'strike' | 'burn';
 
 /**
- * The line under the view. By a find, how to `take` it; with a matchbox in
- * the hands, how to `strike` a match or be done with the box, how to be done
- * with one left to `burn`, or, by a mannequin, to `light` them; that the player
- * is `short` of the price; or why the world refused, or would. `key` is the
- * matchbox's, null where it has none.
+ * The line under the view. By a find or a sheet of paper, how to `take` it, and
+ * by the place for a drawing, how to `pin` one; with a matchbox in the hands,
+ * how to `strike` a match or be done with the box, how to be done with one left
+ * to `burn`, or, by a mannequin, to `light` them; that the player is `short` of
+ * the price; or why the world refused, or would. `key` is the matchbox's, null
+ * where it has none.
  */
 export type Line =
-  | { says: 'take' | 'light' | 'short' }
+  | { says: 'take' | 'pin' | 'light' | 'short' }
   | { says: PuttingAway; key: string | null }
   | { says: 'refused'; why: Refusal };
 

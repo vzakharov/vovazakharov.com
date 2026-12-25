@@ -56,7 +56,7 @@ const BLOCK = { x: 32n, y: 16n };
 
 const rolled = maze(planted.seed);
 const walls = mazeDoored(rolled);
-const rolledTraits = traits(planted.seed);
+const traitsHere = traits(planted.seed);
 
 /** The restrooms of floor `n`'s first blocks, west to east. */
 function restroomsOf(n: number): Restroom[] {
@@ -122,7 +122,7 @@ function viewsOf(
 ): Readonly<Record<string, SheetFrame['staged']>> {
   const { room, door } = restroom;
   const entrance = entranceOf(restroom);
-  const pin = pinSpotIn(settingOf(walls, rolledTraits, room, null));
+  const pin = pinSpotIn(settingOf(walls, traitsHere, room, null));
   if (pin === null) throw new Error(`No pin spot in ${roomKey(room)}`);
   const toward = roomKey(door) === roomKey(room) ? -1 : 1;
   const open = { door: { ...door, toward, angle: Math.PI / 2 } } as const;

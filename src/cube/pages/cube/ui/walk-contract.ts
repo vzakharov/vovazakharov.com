@@ -1,4 +1,4 @@
-import type { Held, Signed, SignKind } from '@/cube/entities/world';
+import type { Held, Room, Signed, SignKind } from '@/cube/entities/world';
 import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -35,6 +35,18 @@ export type Scripted = {
   carry: (carried: Carried) => void;
 };
 
+/** What a press of the hand has the page do, past what a prompt shows. */
+export type Handed = {
+  /** Hears a press that takes an account, by a player without one. */
+  signIn: () => void;
+  /**
+   * Has the player's sheet of paper put before them, to jot on: one just picked
+   * up, or, by the place for a drawing in the restroom `pinIn`, one to be
+   * pinned there.
+   */
+  jot: (pinIn: Room | null) => void;
+};
+
 /**
  * `open` hears a press on a sign in reach; `offering` whether a dialog is open.
  * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
@@ -42,7 +54,8 @@ export type Scripted = {
  */
 export type Hooks = Scripted &
   Deathly &
-  BoxHooks & {
+  BoxHooks &
+  Handed & {
     setFloor: (n: number | null) => void;
     setFailure: (error: Error) => void;
     setMissing: (missing: boolean) => void;
@@ -51,7 +64,5 @@ export type Hooks = Scripted &
     setWay: (way: Way | null) => void;
     setFree: (free: boolean) => void;
     open: (offer: Signed) => void;
-    /** Hears a press that takes an account, by a player without one. */
-    signIn: () => void;
     offering: () => boolean;
   };

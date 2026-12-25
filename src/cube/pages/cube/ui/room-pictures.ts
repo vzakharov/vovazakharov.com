@@ -12,6 +12,7 @@ import type { Take, Taken } from '../lib/room-take';
 import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
 import { build, type Building } from './cube-mesh';
+import { worldDrawings } from './drawn-in';
 import { filmed } from './filmed';
 import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
@@ -77,6 +78,7 @@ export async function openRoomPictures(
   const rooms = new Map<Take, Staged | null>();
   const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
   const beings = filmed(world);
+  const drawingOf = worldDrawings({ onError });
   let isDisposed = false;
   let frame = 0;
 
@@ -102,7 +104,7 @@ export async function openRoomPictures(
       mesh,
       lenses: new Set(floors),
       stage,
-      perform: performedOn(stage),
+      perform: performedOn(stage, drawingOf),
       ...pick(stage, 'dispose'),
     });
   };

@@ -5,13 +5,15 @@ import {
   type Altered,
   chargeFor,
   fineOf,
+  pinPriceOf,
   pocketed,
   type Purse,
   type Room,
   roomKey,
+  sheetPriceOf,
   type Vec3,
 } from '@/cube/entities/world';
-import { mannequinMet } from '@/cube/features/happenings';
+import { mannequinMet, sheetIn } from '@/cube/features/happenings';
 import {
   type Aim,
   type Answered,
@@ -36,14 +38,23 @@ import type {
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
+import type { Handed } from './walk-contract';
 
 /** Seconds a refusal stays told. */
 const REFUSED_FOR = 4;
 
-/** What a press would take, or a match set alight, and why it would not, if anything stands in its way. */
+/** What a press would take or pin, or a match set alight, and why it would not, if anything stands in its way. */
 type Offered = Tagged & {
-  why: Extract<Denial, 'short' | 'no-box' | 'full'> | null;
+  why: Extract<
+    Denial,
+    'short' | 'no-box' | 'full' | 'has-sheet' | 'no-sheet'
+  > | null;
 };
+
+/** What the hand has the page do; `show` hears of a prompt at the first frame, and then only when it changes. */
+type Handing = Handed & { show: (prompt: MatchesPrompt | null) => void };
+
+const roomOf = ({ n, x, y }: Room): Room => ({ n, x, y });
 
 /** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
 function offeredTo(
@@ -56,6 +67,16 @@ function offeredTo(
     return { tag, why: isShort ? 'short' : null };
   };
   if (target !== null) return priced({ on: 'arson', price: fineOf(n) });
+  if (aim?.at === 'sheet') {
+    const tag: Tag = { on: 'sheet', price: sheetPriceOf(n) };
+    const isHeld = purse !== null && purse.sheet !== null;
+    return isHeld ? { tag, why: 'has-sheet' } : priced(tag);
+  }
+  if (aim?.at === 'pin') {
+    const tag: Tag = { on: 'pin', price: pinPriceOf(n) };
+    const isBare = purse !== null && purse.sheet === null;
+    return isBare ? { tag, why: 'no-sheet' } : priced(tag);
+  }
   if (aim?.at !== 'find') return null;
   const { find } = aim;
   const tagged = (count: number): Tag => ({
@@ -90,21 +111,17 @@ const askedBy = (player: Player): Asked | null => {
 /**
  * The hand's dealings with the world of `link`, frame by frame: what lies and
  * stands around it to put itself to, whether a press may, the one question an
- * act asks, its answer, the matchbox that is out, the match that is struck, and
- * what to show. `show` hears of that at the first frame and then only when it
- * changes, and `signIn` of a press that takes an account, by a player without
- * one.
+ * act asks, its answer, the sheet of paper it picks up, the matchbox that is
+ * out, the match that is struck, and what to show.
  */
-export function worldHand(
-  link: WorldLink,
-  show: (prompt: MatchesPrompt | null) => void,
-  signIn: () => void,
-) {
+export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
   /** The rooms whose find this hand has, which the world may yet have to say. */
   let granted: ReadonlySet<string> = new Set();
   let merged: { of: Altered; own: string; whole: Altered } | null = null;
   /** The rooms whose find it has asked for and not been told of. */
   const awaited = new Set<string>();
+  /** Whether it has asked for a sheet of paper and not been told of it. */
+  let isPicking = false;
   /** The question `player` waits to be told of, by what it is about, and its answer. */
   let question: { about: string; told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
@@ -179,6 +196,15 @@ export function worldHand(
     });
   };
 
+  /** Picks up the sheet of paper lying in `room`. */
+  const pickUp = (room: Room): void => {
+    isPicking = true;
+    ask({ do: 'pick', room: roomKey(room) }, (why) => {
+      isPicking = false;
+      if (why === null) jot(null);
+    });
+  };
+
   /**
    * Whether `player`'s hands go ahead with what they are `at`. What something
    * stands in the way of stops there, its line saying why already; where there
@@ -203,7 +229,8 @@ export function worldHand(
       const { tag, why } = offered;
       if (why === 'short') return { says: why };
       if (why !== null) return { says: 'refused', why };
-      return { says: tag.on === 'arson' ? 'light' : 'take' };
+      if (tag.on === 'arson') return { says: 'light' };
+      return { says: tag.on === 'pin' ? 'pin' : 'take' };
     }
     if (match === null || aimed) return null;
     const key = slotKeyOf(boxes(), match.box, match.box);
@@ -217,25 +244,38 @@ export function worldHand(
     /** What the room of `player` offers the hand, of what the world sells or fines. */
     around: (
       { pose, match }: Player,
-      { lyingIn, settingOf, portalNear }: Known,
+      { lyingIn, settingOf, pinIn, portalNear }: Known,
       epochNow: number,
     ): Priceable => {
-      const { mannequins, taken } = altered();
-      const { n, x, y } = pose;
-      const room: Room = { n, x, y };
-      const setting = match === null ? null : settingOf(room);
-      const isGone = taken.has(roomKey(room)) || awaited.has(roomKey(room));
+      const { mannequins, taken, sheets, drawings } = altered();
+      const room = roomOf(pose);
+      const key = roomKey(room);
+      const setting = settingOf(room);
+      const isGone = taken.has(key) || awaited.has(key);
       return {
         find: isGone ? null : lyingIn(room),
         chest:
-          setting === null
+          setting === null || match === null
             ? null
             : mannequinMet({ setting, epochNow, portalNear, mannequins }, pose),
+        sheet:
+          setting === null || isPicking
+            ? null
+            : (sheetIn(setting, room.n, epochNow, sheets)?.at ?? null),
+        pin: drawings.has(key) ? null : pinIn(room),
       };
     },
-    /** Whether a press of `player` at `aim` goes ahead, as `goesAhead` has it. */
-    press: (aim: Aim | null, player: Player): boolean =>
-      goesAhead({ aim, target: null }, player),
+    /**
+     * Whether a press of `player` at `aim` goes ahead, as `goesAhead` has it.
+     * One at a sheet of paper picks it up, and one at the place for a drawing
+     * has the player's own put before them, neither being a body's to act out.
+     */
+    press: (aim: Aim | null, player: Player): boolean => {
+      if (!goesAhead({ aim, target: null }, player)) return false;
+      if (aim?.at === 'sheet') pickUp(player.pose);
+      if (aim?.at === 'pin') jot(roomOf(player.pose));
+      return true;
+    },
     /** Whether `player` firing at `target` goes ahead, as `goesAhead` has it. */
     fire: (target: Vec3 | null, player: Player): boolean =>
       goesAhead({ aim: null, target }, player),

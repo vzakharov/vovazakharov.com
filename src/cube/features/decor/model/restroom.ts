@@ -97,6 +97,9 @@ export function restroomThings(
 /** How high up a stall's door the middle of a sheet hangs, in room sides: 1.45 m. */
 const HUNG_AT = 0.29;
 
+/** Where a drawing hangs, and how high its middle is, in room sides. */
+export type PinSpot = WallMounted & { hungAt: number };
+
 /**
  * Where a drawing hangs in `setting`'s restroom, on the outside of the one
  * stall door that is always shut; null in any other room. `at` is on the
@@ -105,9 +108,7 @@ const HUNG_AT = 0.29;
  * in room sides. Round it an A4 sheet's worth of door is bare, and the floor
  * before it is clear.
  */
-export function pinSpotIn(
-  setting: Setting,
-): (WallMounted & { hungAt: number }) | null {
+export function pinSpotIn(setting: Setting): PinSpot | null {
   if (!setting.isRestroom) return null;
   const { bank } = restroomPlan(setting);
   const { side, door } = bank.pinned;

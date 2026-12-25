@@ -35,6 +35,7 @@ import type { HandLit } from '../lib/uniforms';
 import { isCovered } from './covered';
 import { build, type Emptied, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
+import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
 import {
   floorsFor,
@@ -296,7 +297,7 @@ export function mountCube(
       return;
     }
     renderer = created;
-    perform = performedOn(created.own);
+    perform = performedOn(created.own, worldDrawings({ onError }));
     timing.settle(renderer);
     frame = requestAnimationFrame(tick);
   };

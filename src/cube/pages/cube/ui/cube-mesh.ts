@@ -49,7 +49,14 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
+import {
+  type Cctv,
+  cctvsIn,
+  furnish,
+  lyingIn,
+  type PinSpot,
+  pinSpotIn,
+} from '@/cube/features/decor';
 import type { NearPortals } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
@@ -60,6 +67,7 @@ import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
+import { pinnedAt } from './pinned-board';
 import { type Plaques, plaquesAt } from './plaque-board';
 import { drawPoster, POSTER } from './poster-board';
 import { signBoards, type SignCopy } from './sign-board';
@@ -78,11 +86,12 @@ export type Settings = { settingOf: (room: Room) => Setting | null };
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
  * the scene has not resolved it yet: its sign, the find lying in it, taken or
- * not, and its setting.
+ * not, the place for a drawing in it, taken or not, and its setting.
  */
 type KnownOfRooms = Settings & {
   signOf: SignOf;
   lyingIn: (room: Room) => Find | null;
+  pinIn: (room: Room) => PinSpot | null;
 };
 
 /** What a frame knows: of its rooms, and which portals are near them. */
@@ -91,6 +100,7 @@ export type Known = KnownOfRooms & NearPortals;
 export const NOTHING_KNOWN: KnownOfRooms = {
   signOf: () => null,
   lyingIn: () => null,
+  pinIn: () => null,
   settingOf: () => null,
 };
 
@@ -103,9 +113,9 @@ export type RoomsInView = { rooms: Rooms };
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, `leaf`, the leaf of the door it was built
- * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
- * the settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
+ * open as a frame's `door` swings it, `plaques` and `pinned`, those and the
+ * drawings hanging at an instant, the settings of the rooms whose happenings it
+ * shows, and the cameras hung in them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms & {
@@ -114,6 +124,7 @@ export type Mesh = RoomsInView &
     leaf: (door: Ajar | null) => Quad[];
     boards: readonly Boards[];
     plaques: (epochMs: number) => Plaques;
+    pinned: ReturnType<typeof pinnedAt>;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
   };
@@ -245,6 +256,12 @@ export async function build(
   const known = new Map(
     settings.map((setting) => [roomKey(setting.room), setting]),
   );
+  const pins = new Map(
+    settings.flatMap((setting) => {
+      const spot = pinSpotIn(setting);
+      return spot === null ? [] : [[roomKey(setting.room), spot]];
+    }),
+  );
   return {
     faces: (taken, emptied) =>
       pack(
@@ -276,6 +293,7 @@ export async function build(
       ...hintBoards(rolled, pose, full, paper),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
+    pinned: pinnedAt(pose, settings, pins, paper),
     // A frame whose door is another, or none, sees this one's leaf shut.
     leaf: (door) =>
       opened === null
@@ -288,6 +306,7 @@ export async function build(
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
+    pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
     cctvs: cctvsIn(walls, lots, full.near),

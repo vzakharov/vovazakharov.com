@@ -269,7 +269,7 @@ const flownOn = (
  * `around` what else its room offers the hand.
  *
  * A press of the hand answers one thing, `aimFor`'s: a pill, a find, a door,
- * or a phone or a sign, which are the page's to answer. A whole body using a
+ * or anything else, which is the page's to answer. A whole body using a
  * pill it can take reaches for it, and what follows is `taking`'s; the pill
  * swallowed, it shrinks where it stands, to `SMALL` over `SHRINK_TIME`, its
  * feet rooted and its gaze the look's while that lasts. Its shelf has a pill

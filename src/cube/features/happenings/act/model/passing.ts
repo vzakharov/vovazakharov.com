@@ -110,8 +110,8 @@ export const ball: Act = (staging) => {
   );
 };
 
-/** A sheet's sides in room sides: A4 on its own floor. */
-const SHEET: Vec3 = [0.042, 0.0004, 0.06];
+/** A sheet's sides in room sides, lying: across, thick and long. A4 on its own floor. */
+export const SHEET_SIDES = [0.042, 0.0004, 0.06] as const satisfies Vec3;
 const GUSTS = 3;
 /** How long a gust and the lull after it take, in seconds. */
 const GUST = 4;
@@ -135,7 +135,7 @@ export const paper: Act = (staging) => {
   const { setting, age } = staging;
   const { at, yaw } = sheetAt(staging, age);
   return shown(
-    block(setting.room, at, SHEET, heading(yaw), { stuff: 'paper' }),
+    block(setting.room, at, SHEET_SIDES, heading(yaw), { stuff: 'paper' }),
     Array.from({ length: GUSTS }, (_, index) =>
       sounding(staging, 'rustle', at, 0.2, [index * GUST, 1.2]),
     ).flat(),

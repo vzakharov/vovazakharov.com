@@ -2,7 +2,14 @@
 
 import './mantine-sheets';
 
-import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
+import {
+  Button,
+  Group,
+  MantineProvider,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
@@ -71,10 +78,16 @@ type InventoryProps = CublesDialog &
   Carried &
   WithSins &
   Ordering & {
+    /** Has the sheet of paper out, to jot on. */
+    onJot: () => void;
     copy: (typeof COPY)['inventory'];
   };
 
-/** What the player carries: every matchbox they found, with how many matches are in it, the empty ones last, and their cubles. */
+/**
+ * What the player carries: every matchbox they found, with how many matches are
+ * in it, the empty ones last, the sheet of paper they picked up, and their
+ * cubles, those held back for their drawings apart.
+ */
 export function Inventory({
   opened,
   held,
@@ -84,8 +97,11 @@ export function Inventory({
   sins,
   onClose,
   onOrder,
+  onJot,
 }: InventoryProps) {
-  const { matchbox, close, nobody, empty, balance } = copy;
+  const { matchbox, sheet, close, nobody, empty, balance, reserved } = copy;
+  const isBare =
+    held !== null && held.matchboxes.length === 0 && held.sheet === null;
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
@@ -100,9 +116,8 @@ export function Inventory({
             <Text>{nobody}</Text>
           ) : (
             <>
-              {held.matchboxes.length === 0 ? (
-                <Text>{empty}</Text>
-              ) : (
+              {isBare && <Text>{empty}</Text>}
+              {held.matchboxes.length > 0 && (
                 <ol className={classes['album']}>
                   {laidOut(held.matchboxes, out).map((box) => (
                     <Kept
@@ -115,11 +130,26 @@ export function Inventory({
                   ))}
                 </ol>
               )}
+              {held.sheet !== null && (
+                <Group justify="space-between">
+                  <Text>{sheet.title}</Text>
+                  <Button size="xs" variant="default" onClick={onJot}>
+                    {sheet.takeOut}
+                  </Button>
+                </Group>
+              )}
               <Text size="sm" c="dimmed">
                 {fillSlots(balance, {
                   balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>
+              {held.reserved > 0 && (
+                <Text size="sm" c="dimmed">
+                  {fillSlots(reserved, {
+                    reserved: <Cubles sum={held.reserved} label={cubles} />,
+                  })}
+                </Text>
+              )}
               <Sins {...{ sins }} />
             </>
           )}
