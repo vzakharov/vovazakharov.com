@@ -36,8 +36,11 @@ const PINNED = { up: 0.245, left: 0.066, wide: 0.142, thick: 0.008 } as const;
 /** How many times as wide as tall a badge is. */
 export const BADGE_SHAPE = 2.5;
 
-/** What a badge is all over, from where nobody can read it. */
-export const BADGE_PLATE = 0x23_30_46;
+/**
+ * What a badge is all over, from where nobody can read it: the mean of its
+ * enamel, its edge and its letters, so that nobody sees the letters go.
+ */
+const BADGE_PLATE = 0x4c_4f_4e;
 
 /** How far off its plate the lettered face is, in body heights: clear of it for the depth, and too near to be seen so. */
 const CLEAR = 0.0006;

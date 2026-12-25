@@ -6,4 +6,4 @@ export {
   someoneAt,
   type WithBeing,
 } from './model/being';
-export { type Badge, BADGE_PLATE, BADGE_SHAPE, badgeOf } from './model/player';
+export { type Badge, BADGE_SHAPE, badgeOf } from './model/player';

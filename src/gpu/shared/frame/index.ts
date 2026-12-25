@@ -20,5 +20,6 @@ export {
   createDepthTarget,
   DEPTH_FORMAT,
   type DepthTarget,
+  type PassDrawer,
   SCENE_FORMAT,
 } from './targets';

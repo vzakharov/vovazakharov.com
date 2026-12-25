@@ -1,16 +1,14 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { PassDrawer } from '@/gpu/shared/frame';
 
 import type { Boards, BoardTextures } from './board-textures';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
 
-/** Boards on the GPU, each with its texture. */
-export type BoardsDrawn = CanDispose & {
+/** Boards on the GPU, each with its texture, drawn over group 0 as the pass has it set. */
+export type BoardsDrawn = PassDrawer & {
   /** Replaces the boards drawn; their floors must be prepared. */
   upload: (boards: readonly Boards[]) => void;
-  /** Draws them, over group 0 as the pass has it set. */
-  draw: (pass: GPURenderPassEncoder) => void;
 };
 
 /**
