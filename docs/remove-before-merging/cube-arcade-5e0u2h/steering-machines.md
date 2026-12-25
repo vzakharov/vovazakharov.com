@@ -77,6 +77,19 @@ How it is built (`claude/arcade-together`):
 - **Two players** are for later. Pong and volleyball come first: the other side
   of those is already a body with moves of its own.
 
+## What a room on floor 10 costs
+
+> I'm guessing (hoping) floor 10 would be quite popular, so let's recalibrate
+> room prices so that new arrivees can't buy a floor there at just 99. we had an
+> artifact for it but for some reason I can't seem to be able to open it rn
+
+The artifact is [Cube price dials](https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN).
+A newcomer is given 400 cubles, and no gift takes a balance past 400, so a room
+over 400 is out of a newcomer's reach for good; there is no way to pay for
+cubles yet. The lead's pick: rooms rise 5.6 times a floor instead of 8, floor 2
+staying at a billion, which makes 999 of floor 10, 179 of floor 11 and 99 from
+floor 12 down. Matches, matchboxes and fines stay as they are.
+
 ## Floor 10 and what it looks like
 
 > which one is the arcades floor btw, how many arcades will we have across it?
@@ -125,9 +138,15 @@ the lead nor a child publishes or republishes a board artifact.
 > man that's so awesome. I feel like I'm getting short lags every time an arcade
 > is loaded -- are they not doing it in a worker?
 
-Half of it: the search for a game is in a worker, and all that follows was on
-the page. Over 25 machines here, in milliseconds, median and worst: making the
-machine ready 34 and 100, its marquee 42 and 174, its first picture 48 and 547.
-So **what an idle machine shows is painted in a worker as well**, and the page
-only puts up the last picture that came. The page keeps the machine somebody
-plays, and makes that one ready as they sit down.
+Half of it: the search for a game was in a worker, and all that followed was on
+the page. Two things, measured in the cube's own profile:
+
+- **The tune**, 200 to 500 ms at a time for each machine that came into earshot:
+  by far the most of it. A composer in a worker makes the calls and the scores
+  now (`compositions.ts`).
+- **Making ready, the marquee and the first picture**, some 125 ms a machine. A
+  painter in a worker does it, and the page puts up the last picture that came
+  (`pictures.ts`), about 2 ms a machine.
+
+The page still runs, paints and sounds the game somebody plays. Its first board
+takes some 60 ms, once, at the press that puts the card away.

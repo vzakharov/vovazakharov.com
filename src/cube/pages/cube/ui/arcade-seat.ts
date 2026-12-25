@@ -11,9 +11,10 @@ import type { Heed } from '../lib/absorption';
 import { glidedTo, looksRather, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Holding, type Pad } from './arcade-pad';
+import type { Wire } from './arcade-wire';
 
-/** What is held on a machine's panel, as `PAD`'s bits. */
-type Pressing = { bitsHeld: number };
+/** What is played at a machine, null where nothing is, and what is held on its panel, as `PAD`'s bits. */
+type Pressing = { play: Play | null; bitsHeld: number };
 
 /** The machine somebody plays, as its cabinet is drawn for them. */
 type Played = Pressing &
@@ -40,12 +41,12 @@ export type Sitter = CanDispose &
   };
 
 export type Seat = Sitter & {
-  /** Whether a body at `pose` could sit down to one of `machines`, and looks at it `rather` than there. */
-  isOffered: (
+  /** Which of `machines` a body at `pose` could sit down to, and looks at `rather` than there; null for none. */
+  offered: (
     pose: Pose,
     machines: readonly StandingMachine[],
     rather?: InRoom | null,
-  ) => boolean;
+  ) => StandingMachine | null;
   /** Sits a body at `pose` down to the machine it could, if one is there. */
   take: (pose: Pose, machines: readonly StandingMachine[]) => boolean;
   played: () => Played | null;
@@ -66,7 +67,6 @@ type Sitting = Pressing & {
   glided: number;
   isLeaving: boolean;
   pad: Pad;
-  play: Play | null;
   /** Whether a play is wanted as soon as the machine can begin one. */
   isWanted: boolean;
   /** Whether the play has had anything of their hands. */
@@ -77,10 +77,16 @@ type Sitting = Pressing & {
   sinceOver: number;
 };
 
-/** The one player's place before a machine; `machineAt` is where its games are, `speaker` where they are heard; `keep` hears of each play that had anything of their hands, as it ends. */
+/**
+ * The one player's place before a machine; `machineAt` is where its games are,
+ * `speaker` where they are heard, `wire` tells the world of it, null where there
+ * is nobody to tell, and `keep` hears of each play that had anything of their
+ * hands, as it ends.
+ */
 export function seatFor(
   machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
+  wire: Wire | null,
   keep: (at: StandingMachine, play: Play) => void,
 ): Seat {
   let sitting: Sitting | null = null;
@@ -92,6 +98,7 @@ export function seatFor(
     now.play = null;
   };
   const end = (): void => {
+    if (sitting !== null) wire?.letGo();
     sitting?.pad.dispose();
     if (sitting !== null) stop(sitting);
     sitting = null;
@@ -120,15 +127,15 @@ export function seatFor(
     return true;
   };
 
-  const offered = (pose: Pose, machines: readonly StandingMachine[]) =>
-    sitting === null ? takenFrom(pose, machines) : null;
+  const offered: Seat['offered'] = (pose, machines, rather = null) => {
+    const at = sitting === null ? takenFrom(pose, machines) : null;
+    const isLookedAt =
+      at === null || rather === null || looksRather(pose, at.built, rather);
+    return isLookedAt ? at : null;
+  };
 
   return {
-    isOffered: (pose, machines, rather = null) => {
-      const at = offered(pose, machines);
-      if (at === null) return false;
-      return rather === null || looksRather(pose, at.built, rather);
-    },
+    offered,
     take: (pose, machines) => {
       const at = offered(pose, machines);
       if (at === null) return false;
@@ -145,6 +152,7 @@ export function seatFor(
         unspent: 0,
         sinceOver: 0,
       };
+      wire?.take(at.id, getUp);
       return true;
     },
     eye: (seconds, aspect, isHeld) => {
@@ -169,8 +177,8 @@ export function seatFor(
     getUp,
     played: () => {
       if (sitting === null) return null;
-      const { at, bitsHeld } = sitting;
-      return { ...pick(at, 'id'), bitsHeld, paint };
+      const { at } = sitting;
+      return { ...pick(at, 'id'), ...pick(sitting, 'bitsHeld', 'play'), paint };
     },
     heed: () => {
       if (sitting === null || sitting.isLeaving) return null;

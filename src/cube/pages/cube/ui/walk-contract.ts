@@ -21,6 +21,7 @@ export type Way =
   | 'answer'
   | 'hang-up'
   | 'play'
+  | 'taken'
   | 'leave';
 
 /**

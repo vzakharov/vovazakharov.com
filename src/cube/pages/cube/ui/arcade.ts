@@ -28,7 +28,10 @@ import type { StandingMachine, WithMachines } from '../lib/standing-machines';
 import { stillAsked } from '../lib/still-asked';
 import { seatFor, type Sitter } from './arcade-seat';
 import { callersOf } from './arcade-sound';
+import { watchingOf } from './arcade-watching';
+import { wireTo } from './arcade-wire';
 import { type Glasses, MARQUEE, type WithGlasses } from './glasses';
+import type { Seats } from './world';
 
 /** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
 type Sight = AtEpoch &
@@ -56,9 +59,12 @@ export type Arcade = Sitter & {
    * and buttons, each in its room's frame.
    */
   frame: (sight: Sight) => Quad[];
-  /** Whether a body at `pose` could sit down to a machine, and looks at it `rather` than there. */
-  isOffered: (pose: Pose, rather?: InRoom | null) => boolean;
-  /** Sits a body at `pose` down to the machine it could, if one is there. */
+  /**
+   * What the machine is to a body at `pose` that could sit down to it and looks
+   * at it `rather` than there: one to `play`, or `taken`. Null for no machine.
+   */
+  offers: (pose: Pose, rather?: InRoom | null) => 'play' | 'taken' | null;
+  /** Sits a body at `pose` down to the machine it could, if one is there and free. */
   take: (pose: Pose) => boolean;
   /** How absorbed the player is by what they play, 0 to 1. */
   absorbed: () => number;
@@ -77,10 +83,11 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
 
 /**
  * The arcade machines in the rooms drawn, and the player's place before the one
- * they play, heard through `ears`, null for a page in silence. Nothing is made until the first of them is in
- * sight.
+ * they play, heard through `ears`, null for a page in silence, and shared with
+ * other players by `seats`, null for a page that knows of none. Nothing is made
+ * until the first of them is in sight.
  */
-export function openArcade(ears: Ears | null): Arcade {
+export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
   let made: Machines | null = null;
   /** What the player has played, here and on the arcade's own page. */
   let games = shelf.games();
@@ -107,8 +114,12 @@ export function openArcade(ears: Ears | null): Arcade {
     });
     shelf.keepGames(games);
   };
-  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, keep);
-  const callers = ears === null ? null : callersOf(ears, machineAt);
+  const wire = seats && wireTo(seats);
+  const watching =
+    seats && watchingOf(seats, (at: StandingMachine) => machineAt(at).held());
+  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire, keep);
+  const callers =
+    ears && callersOf(ears, machineAt, (id) => watching?.playAt(id) ?? null);
   let absorption = UNABSORBED;
   const still = stillAsked();
   let staged: number | null = null;
@@ -174,11 +185,21 @@ export function openArcade(ears: Ears | null): Arcade {
         glasses.title(id, name);
       }
       // One whose picture has yet to come stays due.
-      if (!machine.show({ epochMs }, picture)) continue;
+      if (
+        watching?.paint(id, picture) !== true &&
+        !machine.show({ epochMs }, picture)
+      )
+        continue;
       glasses.paint(id, picture);
       painted.set(id, begun);
       if (isSpent()) return;
     }
+  };
+
+  const offers: Arcade['offers'] = (pose, rather) => {
+    const at = seat.offered(pose, standing, rather);
+    if (at === null) return null;
+    return watching?.isTaken(at.id) === true ? 'taken' : 'play';
   };
 
   return {
@@ -186,6 +207,7 @@ export function openArcade(ears: Ears | null): Arcade {
       const { frame, seenFrom: pose, glasses, epochMs } = sight;
       standing = sight.machines;
       attend();
+      watching?.frame(standing);
       callers?.hear(standing, pose, epochMs, seat.played()?.id ?? null);
       if (standing.length === 0 && uploaded === null) return [];
       const { eye } = eyeInFrame(frame, pose);
@@ -203,14 +225,15 @@ export function openArcade(ears: Ears | null): Arcade {
         );
       }
       const played = seat.played();
+      wire?.tell(played?.play ?? null);
       return machines.flatMap(({ id, centredAt: [x, y, z], built }) =>
         Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
           ? []
           : controlsOf(built.panel, played?.id === id ? played.bitsHeld : 0),
       );
     },
-    isOffered: (pose, rather) => seat.isOffered(pose, standing, rather),
-    take: (pose) => seat.take(pose, standing),
+    offers,
+    take: (pose) => offers(pose) === 'play' && seat.take(pose, standing),
     ...pick(seat, 'eye', 'getUp', 'hold'),
     absorbed: () => staged ?? absorbedNow(absorption),
     absorb: (absorbed) => {
@@ -219,7 +242,9 @@ export function openArcade(ears: Ears | null): Arcade {
     quit: seat.dispose,
     dispose: () => {
       seat.dispose();
+      wire?.dispose();
       callers?.dispose();
+      watching?.dispose();
       made?.dispose();
       made = null;
     },

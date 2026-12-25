@@ -16,7 +16,7 @@ const UNIFORM_FLOATS = 16 + 6 * 4;
 export type HandLit = { handLight: Glow | null };
 
 /** Both flames a frame is seen by: the nearest burning body's and the hand's. */
-export type FlameLit = Firelit & HandLit;
+type FlameLit = Firelit & HandLit;
 
 /** What the viewer brings to a frame: the light of its flames, and how much of it they notice. */
 export type SeenBy = FlameLit & Absorbed;

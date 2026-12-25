@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, Hushing } from '@/kernel/shared/typings';
 
-import type { Machine } from '@/arcade/widgets/machine';
+import type { Fed, Machine } from '@/arcade/widgets/machine';
 
 import type { Pose } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
@@ -15,8 +15,8 @@ import type { StandingMachine } from '../lib/standing-machines';
 export type Callers = CanDispose & {
   /**
    * Has the nearest of `machines` call out, each from its glass, to an ear at
-   * `ear` at `epochMs`; `played` is the one whoever listens plays. A frame may
-   * call this.
+   * `ear` at `epochMs`, or sound as what somebody else plays there does;
+   * `played` is the one whoever listens plays. A frame may call this.
    */
   hear: (
     machines: readonly StandingMachine[],
@@ -29,12 +29,14 @@ export type Callers = CanDispose & {
 /** Seconds a machine's call takes to die away once it is out of earshot. */
 const DIES = 0.25;
 
-/** A call out of `outlet`, and what ends it. */
-type Call = Hushing & { outlet: Outlet };
+/** What comes out of `outlet`, a play where it is `of` one and the machine's own call where not, and what ends it. */
+type Call = Hushing & { outlet: Outlet; of: Fed | null };
 
+/** `playAt` tells what somebody else plays at a machine, null for nothing. */
 export function callersOf(
   { outlet }: Ears,
   machineAt: (standing: StandingMachine) => Machine,
+  playAt: (id: string) => Fed | null,
 ): Callers {
   const calls = new Map<string, Call>();
 
@@ -48,8 +50,10 @@ export function callersOf(
     if (machine.held() === null) return null;
     const from = outlet();
     if (from === null) return null;
-    const stop = machine.call(pick(from, 'context', 'out'), epochMs);
-    const call = { outlet: from, stop };
+    const heard = pick(from, 'context', 'out');
+    const of = playAt(standing.id);
+    const stop = of?.hear(heard) ?? machine.call(heard, epochMs);
+    const call = { outlet: from, stop, of };
     calls.set(standing.id, call);
     return call;
   };
@@ -65,7 +69,8 @@ export function callersOf(
         played,
       );
       for (const [id, call] of calls) {
-        if (!calling.some((one) => one.id === id)) end(id, call);
+        const isHeard = calling.some((one) => one.id === id);
+        if (!isHeard || call.of !== playAt(id)) end(id, call);
       }
       for (const { id, reach, loudness } of calling) {
         const standing = machines.find((machine) => machine.id === id);

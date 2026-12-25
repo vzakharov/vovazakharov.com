@@ -1,8 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Seeded } from '@/kernel/shared/typings';
 
 import { TICKS } from '../../design';
 import { type Briefing, briefingOf } from './briefing';
 import { type Going, runOf, type Staged, type Ticking } from './run';
+import type { WithActs } from './script';
 
 /** Ticks a board is held between an act's end and what follows it. */
 const HELD = 2.4 * TICKS;
@@ -11,14 +13,13 @@ const HELD = 2.4 * TICKS;
 const PARTING = 4 * TICKS;
 
 /** What a play is made of: the game's acts, and the seed its luck is thrown from. */
-export type Coin<Act> = {
-  acts: readonly Act[];
-  seed: number;
-  /** Has every door open on the game the critic played, for its moves to fit. */
-  areDoorsAlike?: boolean;
-  /** Has each game's card stand before it, for somebody who presses buttons. */
-  hasCards?: boolean;
-};
+export type Coin<Act> = Seeded &
+  WithActs<Act> & {
+    /** Has every door open on the game the critic played, for its moves to fit. */
+    areDoorsAlike?: boolean;
+    /** Has each game's card stand before it, for somebody who presses buttons. */
+    hasCards?: boolean;
+  };
 
 /** How far a play has come, and whether it goes on. */
 export type Lasting = Going & {

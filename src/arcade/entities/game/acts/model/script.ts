@@ -9,6 +9,9 @@ import {
   spell,
 } from '../../grammar';
 
+/** What is played act by act. */
+export type WithActs<One> = { acts: readonly One[] };
+
 /** One act: a game, how hard it is, and the game behind each of its doors, null where it has none. */
 type ActOf<Told> = { genome: Told; heat: number; inside: ActOf<Told> | null };
 export type Act = ActOf<Genome>;
@@ -24,12 +27,11 @@ type SaidAct = ActOf<Said>;
  * brackets is behind every door of the act it stands in. One number throws
  * the dice of them all, each act's under a name of its own.
  */
-export type Script = { number: string; acts: readonly Act[] };
+export type Script = WithActs<Act> & { number: string };
 
 /** What a text says, before the dice have filled in what it leaves open. */
-export type ScriptReading = {
+export type ScriptReading = WithActs<SaidAct> & {
   number: string;
-  acts: readonly SaidAct[];
   /** The words nobody knows. */
   unknown: readonly string[];
 };

@@ -60,11 +60,15 @@ export const isViewers = ({ sold, viewer }: Lots, key: string): boolean =>
 const LOWEST_PRICE = 100;
 
 /**
- * A room of floor `n`'s price, in whole cubles. Every floor's room is an
- * eighth of the volume of the floor above's, so down to the lowest price this
- * is one price per cubic metre, but for the figures a price is rounded to.
+ * How many times less a room costs than one on the floor above: such that floor
+ * 10, where the arcades are, is past what gifts alone ever leave a player with,
+ * and floor 11 is not.
  */
-export const priceOf = (n: number): number => appreciated(LOWEST_PRICE, n);
+const PER_FLOOR = 5.6;
+
+/** A room of floor `n`'s price, in whole cubles. */
+export const priceOf = (n: number): number =>
+  appreciated(LOWEST_PRICE, n, PER_FLOOR);
 
 /**
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room
