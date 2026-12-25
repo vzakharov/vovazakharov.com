@@ -4,11 +4,17 @@ import argparse
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from drumchart import layers, performance_midi
 from scoredata import BARS, drummap, marks, scorebook, to_name
 
 cli = argparse.ArgumentParser()
 cli.add_argument("--source", type=Path, help="Fourteen-track band Source folder")
-scores, labels, short, clefs, order = scorebook(cli.parse_args().source)
+cli.add_argument("--midi", type=Path, help="Also extract a drum performance from this session MIDI")
+cli.add_argument("--drums", action="store_true", help="Separate kit part with hands and foot")
+args = cli.parse_args()
+scores, labels, short, clefs, order = scorebook(args.source)
+if args.drums:
+    order = [3]
 groups = list(scores)
 
 
@@ -26,14 +32,14 @@ drumpos = {
     38: "C5",
     39: "C5",
     41: "E4",
-    42: "G5",
+    42: "E5",
     43: "G4",
     45: "A4",
-    46: "G5",
+    46: "E5",
     47: "B4",
     48: "D5",
-    49: "A5",
-    57: "A5",
+    49: "G5",
+    57: "G5",
 }
 drumnames = [
     "Kick",
@@ -87,8 +93,7 @@ def setup(m, i):
     clef = add(a, "clef")
     bass = "bass" in clefs[i]
     add(clef, "sign", "percussion" if i == 3 else "F" if bass else "G")
-    if i != 3:
-        add(clef, "line", 4 if bass else 2)
+    add(clef, "line", 3 if i == 3 else 4 if bass else 2)
     if clefs[i].endswith("_8"):
         transpose = add(a, "transpose")
         add(transpose, "diatonic", 0)
@@ -109,6 +114,22 @@ def instructions(m, bar):
         add(direction, "sound", tempo="184.090867")
 
 
+def events(measure, rows):
+    if not args.drums:
+        for d, notes, starts, ends, _ in rows:
+            yield 1, d, notes, starts, ends
+        return
+    hands, feet = layers(rows)
+    if not hands and not feet:
+        yield 1, 24, [], set(), set()
+        return
+    for voice, layer in enumerate((hands, feet), 1):
+        if voice == 2 and hands and feet:
+            add(add(measure, "backup"), "duration", 24)
+        for d, notes, starts, ends, _ in layer:
+            yield voice, d, notes, starts, ends
+
+
 for i in order:
     pid = f"P{i + 1}"
     part = add(root, "part", id=pid)
@@ -116,10 +137,10 @@ for i in order:
         m = add(part, "measure", number=str(bar))
         if bar == 1:
             setup(m, i)
-        if i == 0:
+        if i == 0 or args.drums:
             instructions(m, bar)
         assert sum(c[0] for c in rows) == 24
-        for d, notes, starts, ends, _ in rows:
+        for voice, d, notes, starts, ends in events(m, rows):
             for j, n in enumerate(notes or [None]):
                 note = add(m, "note")
                 if j:
@@ -148,10 +169,12 @@ for i in order:
                     add(note, "tie", type=t)
                 if i == 3 and n is not None:
                     add(note, "instrument", id=f"{pid}-I{n}")
-                add(note, "voice", 1)
+                add(note, "voice", voice)
                 add(note, "type", types[d])
                 if d in [3, 6, 12, 24]:
                     add(note, "dot")
+                if args.drums and n is not None:
+                    add(note, "stem", "up" if voice == 1 else "down")
                 if i == 3 and n in (37, 39, 42, 46, 49, 57):
                     add(note, "notehead", {39: "triangle", 46: "circle-x", 49: "circle-x"}.get(n, "x"))
                 if ties:
@@ -165,8 +188,10 @@ for i in order:
                 "light-heavy" if bar == BARS else "light-light",
             )
 ET.indent(root)
-path = Path("paper/Horizons.musicxml")
+path = Path("paper") / ("Horizons-Drums.musicxml" if args.drums else "Horizons.musicxml")
 path.parent.mkdir(exist_ok=True, parents=True)
+if args.midi:
+    performance_midi(args.midi, path.parent / "Horizons-Drums.mid")
 path.write_bytes(
     b'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n'
     + ET.tostring(root, encoding="utf-8")

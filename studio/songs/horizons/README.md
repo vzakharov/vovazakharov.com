@@ -46,6 +46,21 @@ The band score includes the extra kick, intro pad and low guitar. The player
 parts use short syncopations without unnecessary ties. Holds into the next bar
 and longer chords such as the opening of bar 49 stay tied.
 
+### Drum chart
+
+The band build above produces `04-Drum-kit.pdf` from the hand and kick voices on
+a single five-line percussion staff. The chart has a kit key on page one and a
+page turn during the seven bars of rest. The two crash symbols distinguish the
+left and right cymbals. For isolated MusicXML and a performance MIDI with
+original timing, run this alongside the band export.
+
+```sh
+python "$tools/scorexml.py" --source "$song" --drums --midi "$song/../Horizons.mid"
+```
+
+The MusicXML uses the written 12/8 grid. The kit MIDI keeps the session clock,
+including its pickup, and carries only tempo, markers and drums.
+
 ## Engraving
 
 Run the following from the studio directory after installing the Python

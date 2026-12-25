@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from drumchart import chart
 from scoredata import BARS, drummap, marks, scorebook, to_name
 
 cli = argparse.ArgumentParser()
@@ -186,15 +187,7 @@ def write(indices, tag, label):
                 lines.append(r"\break")
         lines.append(r'\bar "|." }')
     lines += [">>", "}"]
-    if 3 in indices and not full:
-        lines.append(r"""\markup \column {
-          \vspace #1.2
-          \with-color #sea \sans \bold "DRUM KEY"
-          \vspace #0.4
-          \sans \small "Cross on the snare line = rim. Triangle = clap. Hat with circle = open."
-          \sans \small "The two crashes share the top space. The MIDI file retains their assignments."
-        }""")
-    (p / (tag + ".ly")).write_text("\n".join(lines) + "\n")
+    (p / (tag + ".ly")).write_text("\n".join(line.rstrip() for line in lines) + "\n")
 
 
 write(order, "00-Score", "Full score")
@@ -203,4 +196,7 @@ if len(order) > 10:
     parts.extend([[10], [11]])
 for j, indices in enumerate(parts):
     name = {5: "Strings", 7: "Coda"}.get(j, labels[indices[0]])
-    write(indices, f"{j + 1:02d}-" + name.replace(" ", "-"), name)
+    if indices == [3]:
+        (p / "04-Drum-kit.ly").write_text(chart(header, scores["Drums"], symbol), encoding="utf-8")
+    else:
+        write(indices, f"{j + 1:02d}-" + name.replace(" ", "-"), name)
