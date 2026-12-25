@@ -1,15 +1,27 @@
 {
   "total": {
-    "inputTokens": 22,
-    "cacheWrite5mTokens": 148199,
-    "cacheWrite1hTokens": 70758,
-    "cacheReadTokens": 1103787,
-    "outputTokens": 8943,
-    "thinkingTokens": 2529,
-    "responses": 11,
-    "costUsd": 1.7067644000000002
+    "inputTokens": 961,
+    "cacheWrite5mTokens": 149452,
+    "cacheWrite1hTokens": 145625,
+    "cacheReadTokens": 4938346,
+    "outputTokens": 23490,
+    "thinkingTokens": 5506,
+    "responses": 35,
+    "costUsd": 3.35394402
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-25T10:35:23.871Z",
+    "subjectLine": "chore: land the hung-print fix, vetted against the advanced main",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "landing is routine: vet the branch, merge an advanced base, read what came in for collisions with the print scripts, and settle the squash record"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,63 +42,89 @@
   "branch": "claude/print-job-hang-1pm8ho",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/merge claude/print-job-hang-1pm8ho",
-  "prs": [],
+  "prs": [
+    320
+  ],
   "url": "https://claude.ai/code/session_01DaohkBS6KtZDwbLS1Bvk6d",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T10:33:42.702Z",
-  "lastResponseAt": "2026-12-25T10:35:01.715Z",
-  "pricesAsOf": "2026-12-15",
+  "lastResponseAt": "2026-12-25T10:54:42.322Z",
+  "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 9,
+    "inputTokens": 49,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 70758,
-    "cacheReadTokens": 408746,
-    "outputTokens": 3261,
-    "thinkingTokens": 416,
-    "responses": 4,
-    "costUsd": 0.7130692000000002
+    "cacheWrite1hTokens": 145625,
+    "cacheReadTokens": 4076404,
+    "outputTokens": 16102,
+    "thinkingTokens": 3292,
+    "responses": 24,
+    "costUsd": 2.3025168000000007
   },
   "subagents": {
-    "inputTokens": 13,
-    "cacheWrite5mTokens": 148199,
+    "inputTokens": 15,
+    "cacheWrite5mTokens": 149452,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 695041,
-    "outputTokens": 5682,
-    "thinkingTokens": 2113,
-    "responses": 7,
-    "costUsd": 0.9936952
+    "cacheReadTokens": 843240,
+    "outputTokens": 6743,
+    "thinkingTokens": 2214,
+    "responses": 8,
+    "costUsd": 1.050828
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 22,
-      "cacheWrite5mTokens": 148199,
-      "cacheWrite1hTokens": 70758,
-      "cacheReadTokens": 1103787,
-      "outputTokens": 8943,
-      "thinkingTokens": 2529,
-      "responses": 11,
-      "costUsd": 1.7067644000000002
+      "inputTokens": 64,
+      "cacheWrite5mTokens": 149452,
+      "cacheWrite1hTokens": 145625,
+      "cacheReadTokens": 4919644,
+      "outputTokens": 22845,
+      "thinkingTokens": 5506,
+      "responses": 32,
+      "costUsd": 3.3533448000000003
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 897,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 18702,
+      "outputTokens": 645,
+      "thinkingTokens": 0,
+      "responses": 3,
+      "costUsd": 0.00059922
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 10,
-    "matched": 10,
-    "matchedTableUsd": 1.6570326000000002,
-    "matchedEventUsd": 1.6570326000000002,
-    "unseen": {}
+    "events": 35,
+    "matched": 32,
+    "matchedTableUsd": 3.3533448000000003,
+    "matchedEventUsd": 3.3533448,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 897,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 18702,
+        "outputTokens": 645,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.00059922
+      }
+    },
+    "lastAt": "2026-12-25T10:54:42.360Z"
   },
   "operatorWords": {
     "chat": 19,
-    "review": 0,
+    "review": 9,
     "threads": 0
   },
-  "reviewPosts": {},
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABgvh3Ug": 9
+  },
   "threadPosts": {},
   "branchLines": {
-    ".md": 27,
+    ".md": 0,
     ".ts": 165
   }
 }
