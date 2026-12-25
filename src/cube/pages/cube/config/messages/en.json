@@ -234,6 +234,7 @@
     "empty": "This matchbox is empty.",
     "has-sheet": "You hold a sheet already.",
     "no-sheet": "You have nothing to pin. Paper blows about in the rooms.",
+    "no-pen": "You have no pen of this colour.",
     "hung": "Something hangs here already.",
     "too-far": "That is too far away.",
     "dead": "You are dead.",

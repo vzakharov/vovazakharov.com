@@ -1,4 +1,5 @@
 import type {
+  CarriedPen,
   Entry,
   Ledger,
   Matchbox,
@@ -26,6 +27,8 @@ export type Altered = WithSold &
   Meddled & {
     /** The rooms whose find somebody has taken. */
     taken: ReadonlySet<string>;
+    /** The rooms whose pen somebody has taken. */
+    pens: ReadonlySet<string>;
     /** The restrooms with a drawing on the wall. */
     drawings: ReadonlySet<string>;
   };
@@ -38,6 +41,7 @@ export const UNALTERED: Altered = {
   sold: new Map(),
   mannequins: new Map(),
   sheets: new Map(),
+  pens: new Set(),
   drawings: new Set(),
 };
 
@@ -66,6 +70,7 @@ export function alteredBy(ledger: Ledger): Altered {
     sheets: new Map(
       entries.filter(isAbout('sheet')).map(({ room, beat }) => [room, beat]),
     ),
+    pens: new Set(entries.filter(isAbout('pen')).map(({ room }) => room)),
     drawings: new Set(
       entries.filter(isAbout('drawing')).map(({ room }) => room),
     ),
@@ -76,12 +81,14 @@ export function alteredBy(ledger: Ledger): Altered {
  * What a player has about them: their cubles, those of them `reserved` for
  * drawings that are yet to come alive, which nothing else can be paid with and
  * `balance` leaves out, their matchboxes in the order they found or refilled
- * them, and the sheet of paper they picked up.
+ * them, their pens in the order they found them, and the sheet of paper they
+ * picked up.
  */
 export type Held = {
   balance: number;
   reserved: number;
   matchboxes: readonly Matchbox[];
+  pens: readonly CarriedPen[];
   sheet: Sheet | null;
 };
 
@@ -101,6 +108,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
       .filter(({ receipt }) => receipt.by === player)
       .reduce((sum, { reserved }) => sum + reserved, 0),
     matchboxes: own?.matchboxes ?? [],
+    pens: own?.pens ?? [],
     sheet: own?.sheet ?? null,
     holdings: new Map(
       entries

@@ -3,12 +3,14 @@ export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
+  type Inked,
   JOTTED_ON,
   MOST_JOTTED,
   type Stroke,
   STROKES,
 } from './drawing';
 export {
+  type CarriedPen,
   ENTRIES,
   ENTRY,
   type Entry,

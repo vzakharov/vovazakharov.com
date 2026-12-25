@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { INKED } from './drawing';
 import { ROOM_KEY } from './presence';
 import { BYTES_32, type Unnumbered } from './wire';
 
@@ -57,15 +58,21 @@ const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 
 export type Sheet = z.infer<typeof SHEET>;
 
+/** A pen a player carries, known by the room it was found in, and what it draws in: it never runs out. */
+const CARRIED_PEN = INKED.extend({ room: ROOM_KEY });
+
+export type CarriedPen = z.infer<typeof CARRIED_PEN>;
+
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `sheet` picked up in a room, and the
- * beat it lay there in; the `drawing` pinned in a restroom, and how many of
- * the cubles paid for it are only `reserved`, until it comes alive; a
- * `player`'s balance, their matchboxes, in the order they found or refilled
- * them, and the sheet they hold.
+ * beat it lay there in; a room's `pen`, once taken; the `drawing` pinned in a
+ * restroom, and how many of the cubles paid for it are only `reserved`, until it
+ * comes alive; a `player`'s balance, their matchboxes, in the order they found
+ * or refilled them, their pens, in the order they found them, and the sheet they
+ * hold.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
@@ -90,6 +97,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     beat: BEAT,
     receipt: RECEIPT,
   }),
+  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
   OF_ROOM.extend({
     about: z.literal('drawing'),
     receipt: RECEIPT,
@@ -100,6 +108,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     player: BYTES_32,
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
+    pens: z.array(CARRIED_PEN).optional(),
     sheet: SHEET.optional(),
   }),
 ]);

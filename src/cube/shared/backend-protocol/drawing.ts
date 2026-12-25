@@ -6,24 +6,35 @@ import { z } from 'zod';
  */
 export const JOTTED_ON = { wide: 700, tall: 1000 } as const;
 
-/** The most strokes a drawing has, and the most points all of them together. */
+/** The most strokes a sheet has room for, and the most points all of them together. */
 export const MOST_JOTTED = { strokes: 400, points: 4000 } as const;
 
-/** One pass of the pen: the points it went through, `x0, y0, x1, y1, …`; a dot is one point. */
-const STROKE = z
-  .array(z.number().int().min(0).max(JOTTED_ON.tall))
-  .min(2)
-  .refine(
-    (points) =>
-      points.length % 2 === 0 &&
-      points.every((at, i) => i % 2 === 1 || at <= JOTTED_ON.wide),
-    'Not points of the sheet',
-  );
+/** Drawn, or drawing, in one colour, `0xRRGGBB`. */
+export const INKED = z.object({ ink: z.number().int().min(0).max(0xff_ff_ff) });
+
+export type Inked = z.infer<typeof INKED>;
+
+/**
+ * One pass of a pen: the points it went through, `x0, y0, x1, y1, …`; a dot is
+ * one point. It keeps its own `ink`, which no later change to how pens are
+ * coloured may touch.
+ */
+const STROKE = INKED.extend({
+  points: z
+    .array(z.number().int().min(0).max(JOTTED_ON.tall))
+    .min(2)
+    .refine(
+      (points) =>
+        points.length % 2 === 0 &&
+        points.every((at, i) => i % 2 === 1 || at <= JOTTED_ON.wide),
+      'Not points of the sheet',
+    ),
+});
 
 export type Stroke = z.infer<typeof STROKE>;
 
 /**
- * What a player drew, as the pen went and never as an image, in the order it
+ * What a player drew, as their pens went and never as an image, in the order it
  * was drawn.
  */
 export const STROKES = z
@@ -32,7 +43,7 @@ export const STROKES = z
   .max(MOST_JOTTED.strokes)
   .refine(
     (strokes) =>
-      strokes.reduce((points, stroke) => points + stroke.length / 2, 0) <=
+      strokes.reduce((sum, { points }) => sum + points.length / 2, 0) <=
       MOST_JOTTED.points,
     'Too many points',
   );
