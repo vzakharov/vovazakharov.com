@@ -8,12 +8,10 @@ import { keyed, pushed } from '../lib/panel';
 /** The parts of a machine's panel that can be held, by their `data-hold`. */
 export type Hold = 'stick' | 'button';
 
-/** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
-type Held = { all: number; keys: number };
-
 /** Whoever's hands are on the page. */
 export type Hands = CanDispose & {
-  look: () => Held;
+  /** What is held, as `PAD`'s bits: by keys and on the panel, and by the keys alone. */
+  look: () => { all: number; keys: number };
 };
 
 type HandsOn = {
