@@ -354,7 +354,6 @@ export function CubeCanvas({
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}
-          hasButtons={out !== null}
           onShown={() => {
             setToldControls(true);
           }}

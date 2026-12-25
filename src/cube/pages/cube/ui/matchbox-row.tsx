@@ -17,8 +17,8 @@ export type WithPresses = WithBoxes & {
  * in it, for as long as the row's fade lasts.
  */
 export function MatchboxRow({ boxes, out, presses }: WithPresses) {
-  /** The last press whose row has faded. */
-  const [faded, setFaded] = useState(0);
+  /** The last press whose row is over: faded, or shown on a walk before this one. */
+  const [faded, setFaded] = useState(presses);
   if (presses === faded) return null;
   return (
     <ol

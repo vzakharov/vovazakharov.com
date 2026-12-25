@@ -26,6 +26,7 @@
     "light": "Press {Space} to set on fire",
     "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
+    "paid": "{tax} paid",
     "tags": {
       "matchbox": "Matchbox",
       "welcome": "Matchbox, a gift",
@@ -121,8 +122,7 @@
   },
   "controls": {
     "walk": "Drag here to walk, further to run",
-    "look": "Drag here to look around",
-    "use": "Tap to use what is in reach"
+    "look": "Drag here to look around"
   },
   "offer": {
     "signs": {

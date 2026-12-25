@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
@@ -52,8 +53,9 @@ type PriceTagProps = TagProps &
   };
 
 /**
- * `tag` on paper: what it is for, its price, and the tax that goes with it.
- * Fire's is charred, a sin being part of what it costs.
+ * `tag` on paper: what it is for, its price, and the tax that goes with it. A
+ * tax just paid is said to be, or it would read as a price. Fire's is charred,
+ * a sin being part of what it costs.
  */
 export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
   const isSin = tag.on === 'arson';
@@ -67,7 +69,9 @@ export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
       onAnimationEnd={onShown}
       aria-live="polite"
     >
-      {copy.tags[tag.on]}
+      {'tax' in tag
+        ? copy.tags[tag.on]
+        : fillSlots(copy.paid, { tax: copy.tags[tag.on] })}
       {tag.price > 0 && (
         <>
           {' '}

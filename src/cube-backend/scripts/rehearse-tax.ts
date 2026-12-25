@@ -62,7 +62,7 @@ const saying = (element: 'p' | 'button', what: string): string =>
   `[...document.querySelectorAll('${element}')].find(({ textContent }) => textContent.startsWith('${what}'))`;
 
 /** Page source for whether the tag of a tax that has been taken is up. */
-const TAGGED = `(${saying('p', 'Teleportation tax')} !== undefined)`;
+const TAGGED = `(${saying('p', 'Teleportation tax paid')} !== undefined)`;
 
 /** Page source for whether the element it is asked of says a tax with its price. */
 const WITH_TAX = `textContent.includes('+ tax')`;
@@ -85,14 +85,23 @@ const WAY_BACK = saying('button', 'Go back');
 const OWED = `(${WAY_BACK} !== undefined)`;
 
 /**
- * Has the page note by itself that the tag of a tax came up, as `window.tagged`:
- * it stays for seconds, which a slow machine takes between two questions.
+ * Has `page` note by itself, as `window[as]`, that `isUp`, page source, held:
+ * what comes and goes stays for seconds, which a slow machine takes between two
+ * questions.
  */
-const NOTES_TAG = `(() => {
-  const note = () => { window.tagged ||= ${TAGGED}; };
-  note();
-  new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
-})()`;
+const noting = async (
+  page: PlayerPage,
+  as: string,
+  isUp: string,
+): Promise<unknown> =>
+  page.evaluate(
+    `(() => {
+      const note = () => { window.${as} ||= ${isUp}; };
+      note();
+      new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
+    })()`,
+    z.unknown(),
+  );
 
 /** Page source for the row of matchboxes and the line of the balance, each undefined where it is not up. */
 const ROW = `document.querySelector('ol')?.getBoundingClientRect()`;
@@ -227,7 +236,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
   await page.standAt(FAR);
-  await page.evaluate(NOTES_TAG, z.unknown());
+  await noting(page, 'tagged', TAGGED);
   await taxedFor(page, FAR, 1, 0);
   await once(
     async () => isSo(page, 'window.tagged'),
@@ -304,8 +313,14 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     'No tax was shown on a match',
   );
   await shoot('owed-with-a-match');
+  const isRowUp = `(${ROW} !== undefined)`;
+  await once(async () => isSo(page, `!${isRowUp}`), 'The row never went');
+  await noting(page, 'rowed', isRowUp);
   await page.press('KeyB');
   await forgiven(page, 'the tag, a match in hand');
+  await once(async () => isOn(SHOP), 'The walk never went on in the shop');
+  await page.drawn(3);
+  assert.ok(await isSo(page, '!window.rowed'), 'the row came back by itself');
 
   // The dialogs whose buttons take it: a room's offer, and the list of rooms in the menu.
   const isIn = async (within: string): Promise<void> =>
