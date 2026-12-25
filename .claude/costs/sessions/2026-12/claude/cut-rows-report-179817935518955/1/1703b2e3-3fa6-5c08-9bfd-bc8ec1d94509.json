@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 587,
-    "cacheWrite5mTokens": 1376999,
-    "cacheWrite1hTokens": 1365904,
-    "cacheReadTokens": 66413273,
-    "outputTokens": 410664,
-    "thinkingTokens": 170645,
-    "responses": 301,
-    "costUsd": 39.31050960000003
+    "inputTokens": 619,
+    "cacheWrite5mTokens": 1500962,
+    "cacheWrite1hTokens": 1391751,
+    "cacheReadTokens": 70117045,
+    "outputTokens": 430314,
+    "thinkingTokens": 176821,
+    "responses": 318,
+    "costUsd": 41.27098300000002
   },
   "estimate": {
     "at": "2026-12-25T06:20:13.868Z",
@@ -56,44 +56,46 @@
   "openingPrompt": "The cost ledger loses most of a session's cost when a Claude Code web session is resumed in a fresh container. What happened: session `95245171-f665-5ab2-b272-e…",
   "prs": [
     288,
-    321
+    289,
+    321,
+    328
   ],
   "url": "https://claude.ai/code/session_016Z4TKo4TYr29m8s4oF72WD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:20:56.046Z",
-  "lastResponseAt": "2026-12-25T06:25:26.196Z",
+  "lastResponseAt": "2026-12-25T06:29:33.329Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 31.58290540000001,
   "ownTurns": {
-    "inputTokens": 383,
+    "inputTokens": 397,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1365904,
-    "cacheReadTokens": 50053316,
-    "outputTokens": 272610,
-    "thinkingTokens": 102642,
-    "responses": 202,
-    "costUsd": 26.391627200000002
+    "cacheWrite1hTokens": 1391751,
+    "cacheReadTokens": 52605809,
+    "outputTokens": 280652,
+    "thinkingTokens": 103996,
+    "responses": 210,
+    "costUsd": 27.2697978
   },
   "subagents": {
-    "inputTokens": 204,
-    "cacheWrite5mTokens": 1376999,
+    "inputTokens": 222,
+    "cacheWrite5mTokens": 1500962,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 16359957,
-    "outputTokens": 138054,
-    "thinkingTokens": 68003,
-    "responses": 99,
-    "costUsd": 12.918882400000005
+    "cacheReadTokens": 17511236,
+    "outputTokens": 149662,
+    "thinkingTokens": 72825,
+    "responses": 108,
+    "costUsd": 14.001185200000004
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 587,
-      "cacheWrite5mTokens": 1376999,
-      "cacheWrite1hTokens": 1365904,
-      "cacheReadTokens": 66413273,
-      "outputTokens": 410664,
-      "thinkingTokens": 170645,
-      "responses": 301,
-      "costUsd": 39.31050960000003
+      "inputTokens": 619,
+      "cacheWrite5mTokens": 1500962,
+      "cacheWrite1hTokens": 1391751,
+      "cacheReadTokens": 70117045,
+      "outputTokens": 430314,
+      "thinkingTokens": 176821,
+      "responses": 318,
+      "costUsd": 41.27098300000002
     }
   },
   "warnings": [],
@@ -219,7 +221,7 @@
           "Bash": 1
         },
         "estimatedTokens": 198,
-        "estimatedUsd": 0.0016236
+        "estimatedUsd": 0.0019404000000000001
       },
       "billedUsd": null
     }
@@ -236,9 +238,9 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 41,
+    ".md": 69,
     ".sh": -2,
-    ".py": 162,
+    ".py": 155,
     ".json": 5
   }
 }
