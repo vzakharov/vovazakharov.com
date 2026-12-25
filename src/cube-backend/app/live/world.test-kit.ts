@@ -12,6 +12,8 @@ import {
   type Denial,
   type News,
   type Presence,
+  type Seated,
+  type Seating,
 } from '@/cube/shared/backend-protocol';
 import {
   holesOf,
@@ -100,7 +102,7 @@ export const light = { do: 'light', room: BOX, box: BOX } as const;
  * way to `ask` for something and hear what came of it.
  */
 function pageOn(join: World['join']) {
-  const told: Array<News | Presence> = [];
+  const told: Array<News | Presence | Seated> = [];
   let isOpen = true;
   const guest = join(
     (event) => {
@@ -152,6 +154,11 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
+    /** Has its player do something at an arcade machine. */
+    sit: async (said: Seating): Promise<void> =>
+      guest.hear(JSON.stringify(said)),
+    /** All it was told of machines. */
+    machines: () => told.filter((event) => 'seat' in event),
     /** The cubles it was last told it has, and its matchboxes. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,

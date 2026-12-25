@@ -29,24 +29,33 @@ export type Seat<Act> = Coin<Act> & {
 /** What the hands do at each tick, given which of the act's it is. */
 export type Hands<Act> = (tick: number, act: Act) => number;
 
-export type Session<Act> = Lasting & {
-  /**
-   * Runs on to `seconds` after the coin, in silence where that is far ahead;
-   * then it may take no more than `atMost` milliseconds of its page's time, and
-   * goes on from there at the next call.
-   */
-  reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
-  /** Runs on by `seconds`. */
-  run: (seconds: number, hands: Hands<Act>) => void;
+/** A play that can be looked at. */
+export type Painting = {
   /** Paints it as it stands. */
   paint: (glass: Glass) => void;
-  /** The act on the glass. */
-  act: () => Act;
-  dispose: () => void;
 };
+
+export type Session<Act> = Lasting &
+  Painting & {
+    /**
+     * Runs on to `seconds` after the coin, in silence where that is far ahead;
+     * then it may take no more than `atMost` milliseconds of its page's time, and
+     * goes on from there at the next call.
+     */
+    reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
+    /** Runs on by `seconds`. */
+    run: (seconds: number, hands: Hands<Act>) => void;
+    /** The act on the glass. */
+    act: () => Act;
+    /** Ends its sound; it begins again, by `voiceOf`, as it next runs on. */
+    hush: () => void;
+  };
 
 /** Seconds a flash is remembered. */
 const FLASH = 1;
+
+/** What a tick's own seconds may fall short of it by, for they are not whole. */
+const HAIR = 1e-6;
 
 /** How many ticks a session makes up for at once, heard. */
 const LEAP = TICKS / 2;
@@ -105,11 +114,12 @@ export function sessionOf<Act extends Shown<Act>>({
     atMost = Infinity,
   ): void => {
     reached = seconds;
-    const due = Math.floor(seconds * TICKS);
+    const due = Math.floor(seconds * TICKS + HAIR);
     if (due - play.ticks() > LEAP) {
       hush();
       const until = performance.now() + atMost;
-      while (due > play.ticks() && performance.now() < until) tick(hands);
+      do tick(hands);
+      while (due > play.ticks() && performance.now() < until);
       return;
     }
     sound();
@@ -150,6 +160,6 @@ export function sessionOf<Act extends Shown<Act>>({
     },
     ...pick(play, 'standing', 'ticks', 'isLost', 'isOver'),
     act,
-    dispose: hush,
+    hush,
   };
 }
