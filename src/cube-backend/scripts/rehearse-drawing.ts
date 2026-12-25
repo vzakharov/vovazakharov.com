@@ -211,7 +211,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sheetIsAway();
 
   await page.press('KeyI');
-  await page.click('Pens 2');
+  await page.click('Drawing 3');
   await page.drawn(2);
   await shoot('carried');
   await page.press('KeyI');
@@ -278,7 +278,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await shoot('held-back');
 
   // Out of the pocket for a look.
-  await page.click('Pens 2');
+  await page.click('Drawing 2');
   await page.click('View');
   await page.drawn(8);
   await shoot('a-pen-looked-at');

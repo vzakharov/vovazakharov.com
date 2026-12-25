@@ -26,7 +26,7 @@ type Showing = WithBoxOut &
   Ordering &
   Jotting & { copy: (typeof COPY)['inventory'] };
 
-/** `held` by kind of thing. */
+/** `held` by what it is for: lighting with, and drawing with and on. */
 const ownedKinds = (
   { matchboxes, sheet, pens }: Held,
   { out, copy, onOrder, onJot }: Showing,
@@ -45,25 +45,20 @@ const ownedKinds = (
     ),
   },
   {
-    key: 'sheet',
-    ...pick(copy.sheet, 'title'),
-    owned: sheet === null ? 0 : 1,
+    key: 'drawing',
+    ...pick(copy.drawing, 'title'),
+    owned: pens.length + (sheet === null ? 0 : 1),
     children: (
       <div className={classes['things']}>
-        <span className={classes['sheet']} />
-        <kbd className={classes['key']}>{SHEET_KEY}</kbd>
-        <Button size="xs" variant="default" onClick={onJot}>
-          {copy.sheet.takeOut}
-        </Button>
-      </div>
-    ),
-  },
-  {
-    key: 'pens',
-    ...pick(copy.pens, 'title'),
-    owned: pens.length,
-    children: (
-      <div className={classes['things']}>
+        {sheet !== null && (
+          <div className={classes['thing']}>
+            <span className={classes['sheet']} />
+            <Button size="xs" variant="default" onClick={onJot}>
+              {copy.drawing.takeOut}
+              <kbd className={classes['key']}>{SHEET_KEY}</kbd>
+            </Button>
+          </div>
+        )}
         {pens.map((pen) => (
           <div key={pen.room} className={classes['thing']}>
             <PenIcon {...pick(pen, 'kind', 'ink')} />
@@ -74,7 +69,7 @@ const ownedKinds = (
                 onOrder({ pen });
               }}
             >
-              {copy.pens.view}
+              {copy.drawing.view}
             </Button>
           </div>
         ))}
@@ -87,7 +82,7 @@ type InventoryProps = CublesDialog & Carried & WithSins & Showing;
 
 /**
  * What the player carries: their cubles, those held back for their drawings
- * apart, and everything else on a tab for each kind of thing.
+ * apart, and everything else on a tab for each use there is for it.
  */
 export function Inventory({
   opened,

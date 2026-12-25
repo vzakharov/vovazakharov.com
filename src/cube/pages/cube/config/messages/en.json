@@ -65,12 +65,9 @@
       "view": "View",
       "putBack": "Put away"
     },
-    "sheet": {
-      "title": "Paper",
-      "takeOut": "Draw on it"
-    },
-    "pens": {
-      "title": "Pens",
+    "drawing": {
+      "title": "Drawing",
+      "takeOut": "Draw on it",
       "view": "View"
     },
     "balance": "You have {balance}",
