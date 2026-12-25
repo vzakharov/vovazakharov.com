@@ -86,7 +86,7 @@ export const signBoards = (
               false,
               says,
               signs[kind],
-              formatCubles(priceOf(room.n)),
+              formatCubles(priceOf('room', room.n)),
               CUBLES_MARK,
             ),
       scenery: paper(signFacets(sign, room, placed(pose, room))),

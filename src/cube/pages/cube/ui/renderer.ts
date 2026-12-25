@@ -8,7 +8,6 @@ import { createBloom } from '@/gpu/shared/bloom';
 import {
   cover,
   createDepthTarget,
-  createHalver,
   createPassTimer,
   encodeRepeats,
   type Timed,
@@ -27,7 +26,7 @@ import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
-import { BOARD_FORMAT, createBoardTextures } from './board-textures';
+import { boardTexturesOn } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
@@ -137,10 +136,7 @@ export async function createRenderer(
     minFilter: 'linear',
     mipmapFilter: 'linear',
   });
-  const halver = createHalver(device, BOARD_FORMAT);
-  const texturing = () =>
-    createBoardTextures(device, layouts.board, sampler, halver);
-
+  const texturing = boardTexturesOn(device, layouts.board);
   const stage = (): Stage => createStage(device, programOf, texturing);
   const own = stage();
   const bloom = createBloom(device);

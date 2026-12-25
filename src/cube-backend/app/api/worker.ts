@@ -11,7 +11,14 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import { durableAccounts } from '@/cube-backend/entities/account';
 
-import { forgetsIn, ledgerOf, PREVIEW, resetsIn, worldOf } from '../live/asked';
+import {
+  drawnIn,
+  forgetsIn,
+  ledgerOf,
+  PREVIEW,
+  resetsIn,
+  worldOf,
+} from '../live/asked';
 import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secrets. */
@@ -43,6 +50,7 @@ export const worker = {
       googleSecret: env.GOOGLE_CLIENT_SECRET ?? null,
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),
+      drawn: drawnIn(env.LIVE, ray),
       forget: forgetsIn(env.LIVE, ray),
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),

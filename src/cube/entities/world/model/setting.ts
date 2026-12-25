@@ -1,13 +1,13 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
-import type { Sides, Walled } from '@/cube/shared/lib/sides';
+import type { RoomBuild, Sides } from '@/cube/shared/lib/sides';
 
-import { type Doored, doorSides } from './doorway';
+import { doorSides, type Laid } from './doorway';
 import type { Placed } from './frame';
 import type { Quarter } from './hole';
 import type { Facet } from './quad';
-import type { InRoomOf, Room } from './room';
-import { opens, STEPS } from './rooms';
+import { type InRoomOf, type Room, STEPS } from './room';
+import { opens } from './rooms';
 import type { RolledTraits } from './traits';
 import type { Walls } from './walls';
 
@@ -21,7 +21,7 @@ import type { Walls } from './walls';
  * `inPlace` stands them in the eye's.
  */
 export type Setting = InRoomOf &
-  Walled & {
+  RoomBuild & {
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
@@ -45,7 +45,7 @@ export function closedSides(walls: Walls, room: Room): Sides {
 }
 
 export const settingOf = (
-  walls: Doored,
+  walls: Laid,
   rolled: RolledTraits,
   room: Room,
   hole: Quarter | null,
@@ -57,6 +57,7 @@ export const settingOf = (
     doors: doorSides(walls, room),
     hole,
     grain,
+    isRestroom: walls.isRestroom(room),
   };
 };
 

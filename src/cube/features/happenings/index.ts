@@ -1,4 +1,4 @@
-export { happening, phoneIn } from './act';
+export { happening, phoneIn, sheetIn } from './act';
 export {
   type Badge,
   BADGE_SHAPE,

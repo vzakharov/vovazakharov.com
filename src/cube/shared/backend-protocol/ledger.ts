@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { WITH_INK } from './drawing';
 import { ROOM_KEY } from './presence';
 import { BYTES_32, type Unnumbered } from './wire';
 
@@ -34,6 +35,9 @@ export const CUBLES = z.number().int().nonnegative();
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
 
+/** One of the beats a room's happenings keep. */
+const BEAT = z.number().int();
+
 /**
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
  * since the epoch: enough to undo it by.
@@ -52,16 +56,31 @@ export type Receipt = z.infer<typeof RECEIPT>;
  */
 const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
 
+/** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
+export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+
+export type Sheet = z.infer<typeof SHEET>;
+
+/** A pen a player carries, known by the room it was found in. */
+const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
+
+export type CarriedPen = z.infer<typeof CARRIED_PEN>;
+
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
- * lingering act of that `beat`; a `player`'s balance and their matchboxes, in
- * the order they found or refilled them; or a thing `undone`, as it was before
- * anybody changed it, `thing` being what `thingOf` answers for the entry it
- * replaces.
+ * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
+ * and the beat it lay there in; a room's `pen`, once taken; the `drawing` pinned
+ * in a restroom, and how many of the cubles paid for it are only `reserved`,
+ * until it comes alive; a `player`'s balance, their matchboxes, in the order
+ * they found or refilled them, their pens and their haunted sheets, in the order
+ * they found them; or a thing `undone`, as it was before anybody changed it,
+ * `thing` being what `thingOf` answers for the entry it replaces.
  *
- * Every entry is published in the repository.
+ * Every entry is published in the repository, so there is one for each thing
+ * players change and none for what leaves the world as it was: a trip, a
+ * rising, a gift.
  */
 export const ENTRY = z.discriminatedUnion('about', [
   BOUGHT.extend({
@@ -75,18 +94,40 @@ export const ENTRY = z.discriminatedUnion('about', [
   }),
   BOUGHT.extend({
     about: z.literal('mannequin'),
-    beat: z.number().int().nullable(),
+    beat: BEAT.nullable(),
+  }),
+  OF_ROOM.extend({
+    about: z.literal('haunted-sheet'),
+    beat: BEAT,
+    receipt: RECEIPT,
+  }),
+  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
+  OF_ROOM.extend({
+    about: z.literal('drawing'),
+    receipt: RECEIPT,
+    reserved: CUBLES,
   }),
   WRITTEN.extend({
     about: z.literal('player'),
     player: BYTES_32,
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
+    pens: z.array(CARRIED_PEN).optional(),
+    hauntedSheets: z.array(SHEET).optional(),
   }),
   WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
+
+type AboutReceipted<Each extends Entry> = Each extends unknown
+  ? 'receipt' extends keyof Each
+    ? Each['about']
+    : never
+  : never;
+
+/** What cubles can make of the world, by what the entry with its receipt is about. */
+export type Payable = AboutReceipted<Entry>;
 
 /** An entry as it is written, before the ledger numbers it. */
 export type Writing = Unnumbered<Entry, 'seq'>;
@@ -128,7 +169,10 @@ export function doerOf(entry: Writing): string | null {
       return entry.owner;
     }
     case 'find':
-    case 'mannequin': {
+    case 'mannequin':
+    case 'haunted-sheet':
+    case 'pen':
+    case 'drawing': {
       return entry.receipt?.by ?? null;
     }
     case 'undone': {

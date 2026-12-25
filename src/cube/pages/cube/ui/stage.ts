@@ -23,13 +23,18 @@ export type Stage = CanDispose & {
   ) => void;
   /** Replaces the boards, drawn after the rooms. */
   uploadBoards: (boards: readonly Boards[]) => void;
+  /** Replaces the boards in the player's own hands, drawn after those. */
+  uploadHeld: (boards: readonly Boards[]) => void;
   /** Whether anybody walks among the rooms. */
   isWalked: () => boolean;
   /** Draws all of it, seen through `group`. */
   draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
 
-/** An empty stage on `device`, its boards' and badges' textures each in a store `texturing` makes. */
+/**
+ * An empty stage on `device`, the textures of its boards, of those in the
+ * player's hands and of its badges each in a store `texturing` makes.
+ */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],
@@ -44,6 +49,7 @@ export function createStage(
   const hung = (kind: 'boards' | 'badges'): BoardsDrawn =>
     createBoardsDrawn(device, texturing(), (n) => programOf(n)[kind]);
   const boards = hung('boards');
+  const held = hung('boards');
   const badges = hung('badges');
 
   return {
@@ -61,12 +67,14 @@ export function createStage(
       badges.upload(worn);
     },
     uploadBoards: boards.upload,
+    uploadHeld: held.upload,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
       if (rooms !== null) drawRuns(pass, rooms);
       if (moving !== null) drawRuns(pass, moving);
       boards.draw(pass);
+      held.draw(pass);
       if (walkers !== null) drawRuns(pass, walkers);
       badges.draw(pass);
     },
@@ -75,6 +83,7 @@ export function createStage(
       moving?.buffer.destroy();
       walkers?.buffer.destroy();
       boards.dispose();
+      held.dispose();
       badges.dispose();
     },
   };

@@ -39,6 +39,12 @@ const Maze = roll.struct({
       }),
     ),
   ),
+  // Where the search of a block of rooms for its restroom starts, and half its
+  // stride.
+  restroom: roll.over(
+    roll.key({ n: roll.int, x: roll.big, y: roll.big }),
+    roll.struct({ from: roll.word(), by: roll.word() }),
+  ),
   portal: roll.struct({
     // One round function of a floor's site permutation, two draws wide
     // because the last floor's halves pass 64 bits.

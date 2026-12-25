@@ -5,6 +5,8 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 import {
   base64urlBytes,
   digest,
+  DRAWING_PATH,
+  drawingRoomOf,
   FORGET_REQUEST,
   GOOGLE_PATH,
   GOOGLE_REQUEST,
@@ -43,6 +45,8 @@ export type Answering = Serving & {
   googleSecret: string | null;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
+  /** The drawing in the restroom of a room key, as the JSON of `STROKES`, `null` where none hangs. */
+  drawn: (room: string) => Promise<string>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
@@ -167,11 +171,19 @@ async function google(request: Request, context: Answering): Promise<Response> {
   );
 }
 
+/** An answer of `text`, which is JSON already. */
+const asJson = (text: string): Response =>
+  new Response(text, { headers: { 'Content-Type': 'application/json' } });
+
 /** `GET /ledger`: everything that lasts in the world, for the nightly copy. */
 const ledger = async (_: Request, context: Answering): Promise<Response> =>
-  new Response(await context.ledger(), {
-    headers: { 'Content-Type': 'application/json' },
-  });
+  asJson(await context.ledger());
+
+/** `GET /drawing`: the drawing in a restroom, for whoever comes near. */
+const drawing = async (
+  { url }: Request,
+  context: Answering,
+): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>
@@ -193,6 +205,7 @@ const ROUTES: Record<
   'POST /forget': forget,
   [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
+  [`GET ${DRAWING_PATH}`]: drawing,
   [`POST ${RESET_PATH}`]: reset,
 };
 

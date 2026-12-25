@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { cssRgb, hex, hsl, hueOf, linear, toHex } from './colour';
+import {
+  colourBetween,
+  cssRgb,
+  hex,
+  hsl,
+  hueOf,
+  linear,
+  toHex,
+} from './colour';
 
 const close = (actual: readonly number[], expected: readonly number[]) => {
   for (const [i, value] of expected.entries()) {
@@ -30,6 +38,10 @@ describe('colour', () => {
     close(hex(0xff_80_00), [1, 128 / 255, 0]);
     assert.equal(toHex(hex(0x12_ab_9f)), 0x12_ab_9f);
     assert.equal(cssRgb(hex(0x00_ab_9f)), '#00ab9f');
+  });
+
+  it('goes from one colour to another', () => {
+    close(colourBetween([0, 0.5, 1], [1, 0.5, 0], 0.25), [0.25, 0.5, 0.75]);
   });
 
   it('takes sRGB to linear light at both ends and the knee', () => {

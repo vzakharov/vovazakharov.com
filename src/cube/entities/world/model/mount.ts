@@ -8,8 +8,8 @@ import { type Doored, doorSides } from './doorway';
 import type { Placed } from './frame';
 import type { InRoom, WallMounted } from './pose';
 import { box, type Facet, facet, type Quad } from './quad';
-import type { InRoomOf, Room } from './room';
-import { opens, type Sided, type Step, STEPS } from './rooms';
+import { type InRoomOf, type Room, type Sided, type Step, STEPS } from './room';
+import { opens } from './rooms';
 
 /**
  * Where a board hangs: on a wall, or, `onPost`, on a post standing at `at`,
@@ -23,11 +23,11 @@ export type Mounted = { mount: SignMount };
 /** A room with a board, and where in it the board hangs. */
 export type Hung = InRoomOf & Mounted;
 
-/**
- * A board's size and height, in room sides: its middle `hungAt` over the
- * slab, which is also how tall a post under it stands.
- */
-export type BoardShape = Sized & { hungAt: number };
+/** Hung flat, its middle `hungAt` room sides over the slab. */
+export type HungFlat = { hungAt: number };
+
+/** A board's size and height, in room sides: a post under it is as tall as it hangs high. */
+export type BoardShape = Sized & HungFlat;
 
 /** One side of a room: a wall, a wall with a door, an opening onto a bought room, or open. */
 export type Side = Sided & { is: 'wall' | 'door' | 'bought' | 'open' };

@@ -32,6 +32,7 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
   launch,
   openTab,
+  shotOf,
   type Tab,
   WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
@@ -57,8 +58,6 @@ const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 
 /** More bytes than a PNG of `MIDDLE` takes while the canvas is one flat colour. */
 const DRAWN_BYTES = 8000;
-
-const CAPTURED = z.object({ data: z.string() });
 
 const HEARD = z.array(z.union([NEWS, PRESENCE]));
 
@@ -138,13 +137,8 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
   const shown = async (): Promise<void> => {
     await poll(
       async () => {
-        const { data } = CAPTURED.parse(
-          await tab.send('Page.captureScreenshot', {
-            format: 'png',
-            clip: MIDDLE,
-          }),
-        );
-        return Buffer.from(data, 'base64').length > DRAWN_BYTES;
+        const shot = await shotOf(tab, { format: 'png', clip: MIDDLE });
+        return shot.length > DRAWN_BYTES;
       },
       { timeoutMs: STARTS_IN_MS, everyMs: 200, missing: 'No room was drawn' },
     );
@@ -225,6 +219,7 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
               return button !== undefined;
             })()`,
             z.boolean(),
+            { userGesture: true },
           ),
         { timeoutMs: 20_000, everyMs: 200, missing: `No button says ${label}` },
       );
@@ -233,14 +228,11 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
     heard: async (): Promise<Array<News | Presence>> =>
       tab.evaluate('window.told', HEARD),
     shoot: async (file: string): Promise<void> => {
-      const { data } = CAPTURED.parse(
-        await tab.send('Page.captureScreenshot', {
-          format: 'jpeg',
-          quality: 82,
-        }),
-      );
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, Buffer.from(data, 'base64'));
+      fs.writeFileSync(
+        file,
+        await shotOf(tab, { format: 'jpeg', quality: 82 }),
+      );
       process.stdout.write(`shot ${path.relative(REPO_ROOT, file)}\n`);
     },
   };

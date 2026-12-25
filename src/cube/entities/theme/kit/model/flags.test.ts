@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { roomFlags, type RoomState } from './flags';
+import { RESTROOM_SCHEMES } from './schemes';
 
 const NONE = [false, false, false, false] as const;
 const ALL = [true, true, true, true] as const;
@@ -17,6 +18,7 @@ const DARK_AND_OPEN: RoomState = {
   litAcross: NONE,
   waysAcross: [NONE, NONE],
   wallsBeside: [NONE, NONE],
+  isRestroom: false,
 };
 
 /** The flags of a room that differs from a dark, open one by `over`. */
@@ -52,17 +54,39 @@ describe('roomFlags', () => {
     );
   });
 
-  it('packs a room with everything set into 29 bits, unsigned', () => {
+  it('keeps a restroom clear of all of them', () => {
+    assert.equal(flagsOf({ isRestroom: true }), 2 ** 29);
+  });
+
+  it('numbers a restroom’s scheme in the bits its closed corners leave', () => {
+    const restroom: RoomState = {
+      ...DARK_AND_OPEN,
+      closed: ALL,
+      isRestroom: true,
+    };
+    const last = RESTROOM_SCHEMES.length - 1;
+    assert.ok(last < 16);
     assert.equal(
-      roomFlags({
-        closed: ALL,
-        lampsOn: true,
-        litBeside: ALL,
-        litAcross: ALL,
-        waysAcross: [ALL, ALL],
-        wallsBeside: [ALL, ALL],
-      }),
-      2 ** 29 - 1,
+      roomFlags(restroom, last) - roomFlags(restroom, 0),
+      last * 2 ** 9,
+    );
+  });
+
+  it('packs a room with everything set into 30 bits, unsigned', () => {
+    assert.equal(
+      roomFlags(
+        {
+          closed: ALL,
+          lampsOn: true,
+          litBeside: ALL,
+          litAcross: ALL,
+          waysAcross: [ALL, ALL],
+          wallsBeside: [ALL, ALL],
+          isRestroom: true,
+        },
+        15,
+      ),
+      2 ** 30 - 1,
     );
   });
 });

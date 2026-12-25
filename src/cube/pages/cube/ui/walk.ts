@@ -53,6 +53,7 @@ import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
 import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
+import { walkSheet } from './walk-sheet';
 import type { World } from './world';
 import { worldHand } from './world-hand';
 
@@ -85,7 +86,12 @@ export function walk(
     setFree,
     open,
     signIn,
+    jot,
     offering,
+    laid,
+    setSheetHeld,
+    drawnOn,
+    spend,
     ...deathly
   }: Hooks,
 ): Walk {
@@ -104,9 +110,16 @@ export function walk(
   const freePointer = (): void => {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
   };
-  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches, () => {
-    signIn();
-    freePointer();
+  const link = play ? NOBODY_SIGNED_IN : world;
+  const sheet = walkSheet(link, { laid, setSheetHeld, drawnOn, spend });
+  const hand = worldHand(link, {
+    ...sheet.hanging,
+    show: setMatches,
+    signIn: () => {
+      signIn();
+      freePointer();
+    },
+    jot,
   });
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
@@ -189,6 +202,7 @@ export function walk(
       unreach();
       // Nobody has anything in their hands out there, whatever they died with.
       hand.rest();
+      sheet.rest();
       setHandsUp(false);
       setBoxOut(null);
       setPill(null);
@@ -208,14 +222,13 @@ export function walk(
     const { pose, door } = inside;
     others?.move(inside);
     const lens = abroad.lensIn(pose, dt);
+    const across = halfAcrossOf(canvas.clientWidth / canvas.clientHeight);
     const shown = {
       pose,
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
-      moving: handsOf(
-        inside,
-        halfAcrossOf(canvas.clientWidth / canvas.clientHeight),
-      ),
+      moving: handsOf(inside, across),
+      sheet: sheet.inHands(inside, across),
       door: swingingOf(door),
       pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
@@ -230,12 +243,16 @@ export function walk(
     lots: play ? () => NOBODYS_LOTS : lots,
     altered: () => death.seen(hand.altered()),
     ...pick(phone, 'offHook'),
+    ...pick(sheet, 'hung'),
     onFrame:
       input === null
         ? script.onFrame
         : (pose, seconds, known) => {
             const dying = death.frame(pose, seconds, known);
-            if (dying !== null) return { ...dying, taken: null };
+            if (dying !== null) {
+              sheet.rest();
+              return { ...dying, taken: null };
+            }
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
@@ -274,6 +291,7 @@ export function walk(
                 fire,
                 isLowered: isLowered(),
                 ...hand.heard(was),
+                ...sheet.heard(was, known),
               },
               seconds,
               ways,
@@ -345,6 +363,7 @@ export function walk(
       input?.press(what);
     },
     ...pick(hand, 'order'),
+    ...pick(sheet, 'pin'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);

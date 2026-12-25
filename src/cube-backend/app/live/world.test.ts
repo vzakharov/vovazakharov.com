@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
-import {
-  matchboxPriceOf,
-  priceOf,
-  RESURRECTION_TAX,
-} from '@/cube/entities/world';
+import { BOX_IN_MATCHES, priceOf, taxOf } from '@/cube/entities/world';
 
 import {
   BOX_OF_TWO,
@@ -27,7 +23,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-const PRICE = priceOf(LOT.n);
+const PRICE = priceOf('room', LOT.n);
 const MOUNT = {
   at: { u: 0, v: 0 },
   facing: { u: 1, v: 0 },
@@ -36,6 +32,7 @@ const MOUNT = {
 const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
 
 const death = deathIn(DEEP);
+const TAX = taxOf({ on: 'resurrection' });
 
 /** Does `work` with each of `items` at once. */
 const each = async <Item>(
@@ -169,7 +166,7 @@ describe('the day’s gift', () => {
   it('leaves nobody with more than 400', async () => {
     const world = standing();
     const { signedIn, clock } = world;
-    const box = matchboxPriceOf(DEEP.n, BOX_OF_TWO.matches);
+    const box = priceOf('find', DEEP.n, BOX_IN_MATCHES + BOX_OF_TWO.matches);
     const anna = await ownerOf(world, ANNA, 300 + box);
     clock.now += DAY;
     assert.equal((await signedIn(ANNA)).balance(), 300 + box);
@@ -277,22 +274,22 @@ describe('a death', () => {
     assert.equal(anna.balance(), FIRST_GIFT);
     await anna.ask({ do: 'risen' });
     await other.ask({ do: 'risen' });
-    const told = { news: 'taxed', on: 'resurrection', price: RESURRECTION_TAX };
+    const told = { news: 'taxed', on: 'resurrection', price: TAX };
     assert.deepEqual(
       [anna, other].map((page) => page.news('taxed')),
       [[told], [told]],
     );
-    assert.equal(other.balance(), FIRST_GIFT - RESURRECTION_TAX);
+    assert.equal(other.balance(), FIRST_GIFT - TAX);
   });
 
   it('is risen from for nothing by whoever is short of the tax', async () => {
     const world = standing();
-    const anna = await ownerOf(world, ANNA, RESURRECTION_TAX - 1);
+    const anna = await ownerOf(world, ANNA, TAX - 1);
     world.being(({ kill }) => {
       kill(ANNA, death);
     });
     assert.equal(await anna.ask({ do: 'risen' }), null);
-    assert.equal(anna.balance(), RESURRECTION_TAX - 1);
+    assert.equal(anna.balance(), TAX - 1);
     assert.deepEqual(anna.news('taxed'), []);
   });
 });

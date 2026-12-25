@@ -1,0 +1,73 @@
+// Mantine's own dimmed is too dark to read at this size on its dark dialog.
+.inventory {
+  --mantine-color-dimmed: rgb(255 255 255 / 70%);
+}
+
+// The kinds of things, held under the dialog's heading while those of one scroll
+// by: as wide as the dialog and opaque, so that nothing shows past them.
+.inventory .tabs {
+  position: sticky;
+  z-index: 1;
+
+  // How tall Mantine makes a modal's header.
+  top: max(60px, 3.75rem);
+  margin: 0 calc(-1 * var(--mantine-spacing-md));
+  background: var(--mantine-color-body);
+}
+
+.inventory .tab {
+  padding: 12px 8px;
+  color: var(--mantine-color-dimmed);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+
+  &[data-active] {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  span span {
+    margin-left: 4px;
+    opacity: 0.7;
+    font-weight: 400;
+  }
+}
+
+// Tall enough that the dialog keeps its place from one kind to another.
+.kind {
+  min-height: min(320px, 40dvh);
+  padding-top: 16px;
+}
+
+// Things that need no more said of them than what they look like.
+.things {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 8px;
+  align-items: center;
+}
+
+// One of several, over what is done with it.
+.thing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.key {
+  min-width: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 4px;
+  text-align: center;
+  font:
+    600 12px / 20px system-ui,
+    sans-serif;
+
+  // A phone has no keys to press.
+  @media (hover: none) {
+    display: none;
+  }
+}

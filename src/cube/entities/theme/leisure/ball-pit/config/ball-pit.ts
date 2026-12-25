@@ -16,6 +16,7 @@ export const BALL_PIT: FloorTheme = {
   pillar: 0.035,
   dark: 0.02,
   sound: { footing: 'hollow', hum: 100, air: 0.1, echo: 0.4 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'slide', perRoom: 0.9 },
     { thing: 'balloon', perRoom: 0.8 },

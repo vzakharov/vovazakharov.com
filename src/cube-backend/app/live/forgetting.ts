@@ -8,8 +8,8 @@ import type { Floor } from './floor';
 
 /**
  * Has nothing be left of `account` at `now`: every thing they changed is as it
- * was before, and the beings they set alight go home. Runs inside one
- * transaction.
+ * was before, what they drew comes off the walls, and the beings they set
+ * alight go home. Runs inside one transaction.
  */
 export function forgets(
   { ledger, write, struck, owed }: Floor,
@@ -18,6 +18,7 @@ export function forgets(
   now: number,
 ): void {
   for (const entry of ledger.doneBy(account)) {
+    if (entry.about === 'drawing') ledger.dropDrawn(entry.room);
     if (entry.about === 'mannequin' && entry.beat === null) {
       // Still out, so its stand stays empty; it settles under no receipt.
       write(pick(entry, 'about', 'room', 'beat'));

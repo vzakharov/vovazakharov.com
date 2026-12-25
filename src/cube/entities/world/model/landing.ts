@@ -1,4 +1,4 @@
-import type { Doored } from './doorway';
+import type { Laid } from './doorway';
 import { walledRooms } from './geometry';
 import { type HoleOf, under } from './hole';
 import { type Hung, wallMount } from './mount';
@@ -16,12 +16,8 @@ export function isLanding(room: Room, holeOf: HoleOf): boolean {
   return quarter !== null && roomKey(under(over, quarter)) === roomKey(room);
 }
 
-/** The landing rooms among those whose walls `view` draws. */
-export const landingsSeen = (
-  walls: Doored,
-  view: View,
-  holeOf: HoleOf,
-): Hung[] =>
+/** The landing rooms among those whose walls `view` draws, but for restrooms, whose walls are taken. */
+export const landingsSeen = (walls: Laid, view: View, holeOf: HoleOf): Hung[] =>
   walledRooms(view)
-    .filter((room) => isLanding(room, holeOf))
+    .filter((room) => isLanding(room, holeOf) && !walls.isRestroom(room))
     .map((room) => ({ room, mount: wallMount(walls, room) }));

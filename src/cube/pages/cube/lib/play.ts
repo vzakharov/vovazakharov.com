@@ -10,7 +10,9 @@ import type {
   Quad,
 } from '@/cube/entities/world';
 import type { Firelight } from '@/cube/features/happenings';
+import type { HeldSheet } from '@/cube/features/player';
 
+import type { WithDrawing } from './drawings';
 import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
 import type { HandLit } from './uniforms';
@@ -37,9 +39,9 @@ type Among = {
  * What a script sets beside a pose: an eye on floor 1 given a `lens` sees
  * through it in its floor's place, which is how a frame is shot as an eye
  * still used to daylight sees the room; the room whose pill is `taken` off its
- * shelf; the rooms, by `roomKey`, `emptied` of their finds; the `door` the body
- * holds open, its leaf as it stands; and the `handLight` of the flame in its
- * hand.
+ * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
+ * body holds open, its leaf as it stands; the `handLight` of the flame in its
+ * hand; and the `sheet` in its hands.
  */
 export type InsideSet = Among &
   AtHand & {
@@ -53,8 +55,12 @@ export type InsideSet = Among &
 /** The door the body holds open, its leaf as it stands, if any. */
 type HeldOpen = { door?: Ajar | null };
 
-/** What the body has in hand: the door it holds open, and the flame it sees by. */
-export type AtHand = HeldOpen & Partial<HandLit>;
+/** The sheet of paper in the hands, and what is drawn on it. */
+export type SheetInHands = HeldSheet & WithDrawing;
+
+/** What the body has in hand: the door it holds open, the flame it sees by, and its sheet of paper. */
+export type AtHand = HeldOpen &
+  Partial<HandLit> & { sheet?: SheetInHands | null };
 
 /**
  * What a script sets beside an outside eye, every quad of its `moving` in the

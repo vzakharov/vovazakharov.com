@@ -22,6 +22,7 @@ export function canReach(pose: Pose, at: InRoom): boolean {
   return facing >= distance * Math.cos(GAZE);
 }
 
-/** Whether a body at `pose`, in the room `sign` hangs in, can press it. */
-export const canPress = (pose: Pose, { at }: WallMounted): boolean =>
+/** Whether a body at `pose` can press what is mounted in its room: from before it alone. */
+export const canPress = (pose: Pose, { at, facing }: WallMounted): boolean =>
+  (pose.u - at.u) * facing.u + (pose.v - at.v) * facing.v > 0 &&
   canReach(pose, at);

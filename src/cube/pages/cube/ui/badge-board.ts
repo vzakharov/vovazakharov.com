@@ -82,6 +82,5 @@ export const badgeBoards = (
       id,
       image: () => drawBadge(first.says, first.face.room.n),
       scenery: paper(worn.map(({ face }) => face)),
-      fades: true,
     };
   });

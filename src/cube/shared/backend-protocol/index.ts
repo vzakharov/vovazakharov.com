@@ -1,5 +1,20 @@
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Drawing,
+  DRAWING_PATH,
+  drawingPathOf,
+  drawingRoomOf,
+  type Inked,
+  JOTTED_ON,
+  MOST_JOTTED,
+  PEN_KINDS,
+  type PenKind,
+  pointsIn,
+  type Stroke,
+  STROKES,
+} from './drawing';
+export {
+  type CarriedPen,
   doerOf,
   ENTRIES,
   ENTRY,
@@ -9,9 +24,11 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Payable,
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
+  type Sheet,
   thingOf,
   type Writing,
 } from './ledger';
@@ -67,6 +84,7 @@ export {
   type Owed,
   type Priced,
   RESET_PATH,
+  type Tax,
   TAX_WAITS,
   type Taxed,
   type WithDeath,

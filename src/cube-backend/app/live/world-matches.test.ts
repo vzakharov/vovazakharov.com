@@ -6,11 +6,10 @@ import {
   MATCHBOX_HOLDS,
 } from '@/cube/shared/backend-protocol';
 import {
-  fineOf,
+  BOX_IN_MATCHES,
   type Left,
-  matchboxPriceOf,
-  matchesPriceOf,
   PORTALS,
+  priceOf,
   type Room,
   roomKey,
 } from '@/cube/entities/world';
@@ -50,7 +49,10 @@ describe('taking a find', () => {
     const answers = await Promise.all([anna.ask(take), boris.ask(take)]);
     assert.deepEqual(new Set(answers), new Set(['nothing-there', null]));
     const [taker, other] = answers[0] === null ? [anna, boris] : [boris, anna];
-    assert.equal(taker.balance(), FIRST_GIFT - matchboxPriceOf(20, 2));
+    assert.equal(
+      taker.balance(),
+      FIRST_GIFT - priceOf('find', 20, BOX_IN_MATCHES + 2),
+    );
     assert.deepEqual(taker.matchboxes(), [{ room: BOX, matches: 2 }]);
     assert.equal(other.balance(), FIRST_GIFT);
     assert.equal(await taker.ask({ ...take, room: LOOSE }), null);
@@ -90,7 +92,7 @@ describe('taking a find', () => {
     await anna.ask(take);
     const before = anna.balance() ?? 0;
     assert.equal(await anna.ask(takeLoose), null);
-    assert.equal(anna.balance(), before - matchesPriceOf(20, 1));
+    assert.equal(anna.balance(), before - priceOf('find', 20, 1));
     const full = [{ room: BOX, matches: MATCHBOX_HOLDS }];
     assert.deepEqual(anna.matchboxes(), full);
     await anna.stand({ ...DEEP, x: 4n, y: 4n });
@@ -105,10 +107,13 @@ describe('taking a find', () => {
     const anna = await signedIn(ANNA);
     const dear: Room = { n: 6, x: 3n, y: 3n };
     await anna.stand(dear);
-    assert.ok(matchboxPriceOf(6, 2) > FIRST_GIFT);
+    assert.ok(priceOf('find', 6, BOX_IN_MATCHES + 2) > FIRST_GIFT);
     assert.equal(await anna.ask({ ...take, room: '6/3/3' }), 'short');
     assert.deepEqual(anna.matchboxes(), []);
-    await anna.ask({ do: 'free', count: matchboxPriceOf(6, 2) });
+    await anna.ask({
+      do: 'free',
+      count: priceOf('find', 6, BOX_IN_MATCHES + 2),
+    });
     assert.equal(await anna.ask({ ...take, room: '6/3/3' }), null);
   });
 });
@@ -222,7 +227,9 @@ describe('setting a mannequin alight', () => {
     assert.equal(await anna.ask(light), null);
     assert.equal(
       anna.balance(),
-      FIRST_GIFT - matchboxPriceOf(20, 2) - fineOf(20),
+      FIRST_GIFT -
+        priceOf('find', 20, BOX_IN_MATCHES + 2) -
+        priceOf('mannequin', 20),
     );
     const [lit] = ignited;
     assert.ok(lit !== undefined);
@@ -245,7 +252,7 @@ describe('setting a mannequin alight', () => {
     const anna = await ownerOf(
       world,
       ANNA,
-      matchboxPriceOf(20, 1) + 2 * fineOf(20),
+      priceOf('find', 20, BOX_IN_MATCHES + 1) + 2 * priceOf('mannequin', 20),
     );
     await anna.stand(room);
     await anna.ask(take);

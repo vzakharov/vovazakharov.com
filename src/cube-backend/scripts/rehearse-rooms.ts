@@ -18,11 +18,11 @@ import { z } from 'zod';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
-  HOME_TAX as TAX,
   priceOf,
   roomKey,
   type Setting,
   type Signed,
+  taxOf,
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
@@ -41,6 +41,9 @@ import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('rooms');
+
+/** What a trip to a room of one’s own costs. */
+const TAX = taxOf({ on: 'teleportation' });
 
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;
@@ -234,7 +237,7 @@ await rehearsed(async ({ hurry, player }) => {
   await inTurn([...lots, ...pair], async ({ room, sign }) => {
     await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
     // To the cuble, the day's gift first, so that one tax is all they have later.
-    const short = priceOf(room.n) - (await balanceOf(page));
+    const short = priceOf('room', room.n) - (await balanceOf(page));
     if (short > 0) await given(short);
     await page.drawn(3);
     await page.press('KeyE');

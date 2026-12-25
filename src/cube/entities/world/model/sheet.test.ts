@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { dot3 as dot, type Vec3 } from '@/gpu/shared/view';
+
+import type { ThingAt } from './pose';
+import { type Facet, minus, UP } from './quad';
+import { SHEET_SIZE, sheetBack, sheetFacets } from './sheet';
+
+const ROOM = { n: 3, x: 0n, y: 0n };
+/** Held up, its face to the west. */
+const HELD: ThingAt = {
+  centred: [0.5, 0.3, 0.5],
+  lengthwise: UP,
+  faceward: [-1, 0, 0],
+};
+
+const apart = (a: Vec3, b: Vec3): number => Math.hypot(...minus(a, b));
+
+/** How long the way up the left edge of `facets` is. */
+const longOf = (facets: readonly Facet[]): number =>
+  facets.reduce(
+    (sum, { corners: { 0: foot, 3: top } }) => sum + apart(foot, top),
+    0,
+  );
+
+/** The way across what is printed on `facet` and the way up it, as it is held. */
+function printedWays({ corners, printed }: Facet): readonly [Vec3, Vec3] {
+  assert.ok(printed !== undefined);
+  const cornerAt = (across: number, isTop: boolean): Vec3 => {
+    const downs = printed.map(([, down]) => down);
+    const down = isTop ? Math.min(...downs) : Math.max(...downs);
+    const index = printed.findIndex((at) => at[0] === across && at[1] === down);
+    const corner = corners[index];
+    assert.ok(corner !== undefined);
+    return corner;
+  };
+  const foot = cornerAt(0, false);
+  return [minus(cornerAt(1, false), foot), minus(cornerAt(0, true), foot)];
+}
+
+describe('sheetFacets', () => {
+  it('is one face, the whole picture on it, the right way round to who looks at it', () => {
+    const [flat, ...more] = sheetFacets(HELD, 1, ROOM);
+    assert.ok(flat !== undefined && more.length === 0);
+    const [bottomLeft, bottomRight, , topLeft] = flat.corners;
+    assert.ok(
+      Math.abs(apart(bottomLeft, bottomRight) - SHEET_SIZE.wide) < 1e-9,
+    );
+    assert.ok(Math.abs(apart(bottomLeft, topLeft) - SHEET_SIZE.long) < 1e-9);
+    // Looking east, the right is to the south.
+    assert.ok(bottomRight[2] > bottomLeft[2] && topLeft[1] > bottomLeft[1]);
+    assert.deepEqual(flat.printed, [
+      [0, 1],
+      [1, 1],
+      [1, 0],
+      [0, 0],
+    ]);
+  });
+
+  it('bends in strips that meet, as long as it is flat, its ends away from the eye', () => {
+    const strips = sheetFacets(HELD, 1, ROOM, 1);
+    assert.ok(strips.length > 4);
+    for (const [i, { corners, printed }] of strips.entries()) {
+      const next = strips[i + 1];
+      if (next === undefined) continue;
+      assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
+      assert.deepEqual(printed?.[3], next.printed?.[0]);
+    }
+    assert.ok(Math.abs(longOf(strips) - SHEET_SIZE.long) < 1e-4);
+    const ahead = strips.map(({ corners: [a] }) => a[0]);
+    assert.ok((ahead[0] ?? 0) > HELD.centred[0]);
+  });
+});
+
+describe('sheetBack', () => {
+  it('is the same strips seen from behind', () => {
+    const facets = sheetFacets(HELD, 1, ROOM, 0.5);
+    const back = sheetBack(facets);
+    assert.equal(back.length, facets.length);
+    for (const [i, { normal }] of back.entries()) {
+      assert.ok(dot(normal, facets[i]?.normal ?? UP) < -0.999);
+    }
+  });
+
+  it('has its print the right way up once the sheet is turned over its foot', () => {
+    const over: ThingAt = {
+      ...HELD,
+      lengthwise: [0, -1, 0],
+      faceward: [1, 0, 0],
+    };
+    const [back] = sheetBack(sheetFacets(over, 1, ROOM));
+    assert.ok(back !== undefined);
+    const [across, up] = printedWays(back);
+    // Looking east still, at what faces west.
+    assert.ok(back.normal[0] < -0.999);
+    assert.ok(across[2] > 0 && up[1] > 0);
+  });
+});

@@ -40,6 +40,7 @@ async function posted(
       googleSecret,
       ask: untouched,
       ledger: untouched,
+      drawn: untouched,
       forget: untouched,
       reset: null,
       now: new Date(),

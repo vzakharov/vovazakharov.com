@@ -7,6 +7,7 @@ import {
   type Command,
   type Death,
   type Denial,
+  type Drawing,
   type Entry,
   FILMING,
   type Location,
@@ -90,7 +91,7 @@ export class World {
     );
     this.#beings = parts.beings(reach);
     this.#floor = {
-      ...pick(parts, 'lyingIn', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
       ...chronicleIn({
         after,
         ledger: this.#ledger,
@@ -155,6 +156,11 @@ export class World {
   /** The whole ledger, which anybody may read. */
   entries(): Entry[] {
     return this.#ledger.all();
+  }
+
+  /** The drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
+  drawnIn(room: string): Drawing | null {
+    return this.#ledger.drawnIn(room);
   }
 
   /**

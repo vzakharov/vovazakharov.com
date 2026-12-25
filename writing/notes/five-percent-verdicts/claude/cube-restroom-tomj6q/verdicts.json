@@ -1,0 +1,11 @@
+{
+  "pr": 329,
+  "verdicts": [
+    {
+      "comment": 5057523961,
+      "about": "Name the drawings in the window that confirms a data deletion",
+      "verdict": 0.5,
+      "why": "Took the problem, not the remedy: rather than a list grown by one more item, the window gets a generalized wording that covers whatever a player owns or has made."
+    }
+  ]
+}

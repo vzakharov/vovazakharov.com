@@ -3,7 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { CORE, STUFF } from '@/cube/entities/theme';
+import { CORE, RESTROOM, STUFF } from '@/cube/entities/theme';
 
 import { LENS_STAGE } from './lens-stage.shader.generated';
 import { VERTEX } from './vertex';
@@ -43,6 +43,20 @@ fn surfOf(in: Varying) -> Surf {
   s.time = uniforms.clock.x;
   s.hour = u32(uniforms.clock.y);
   return s;
+}
+
+fn materialOf(s: Surf) -> Material {
+  if (inRestroom(s)) {
+    return restroomMaterial(s);
+  }
+  return themeMaterial(s);
+}
+
+fn lightOf(s: Surf, m: Material) -> vec3f {
+  if (inRestroom(s)) {
+    return restroomLight(s, m);
+  }
+  return themeLight(s, m);
 }
 
 /// What a burning body's fire adds to a point of \`albedo\`. Nothing shades it,
@@ -90,7 +104,7 @@ struct Scene {
   @location(2) plane: vec4f,
 }
 
-/// \`light\`, the theme's for \`s\`, with the mirror it left.
+/// \`light\`, \`lightOf\`'s for \`s\`, with the mirror it left.
 fn sceneOf(s: Surf, light: vec3f) -> Scene {
   return
     Scene(
@@ -103,11 +117,11 @@ fn sceneOf(s: Surf, light: vec3f) -> Scene {
 @fragment
 fn fragmentMain(in: Varying) -> Scene {
   let s = surfOf(in);
-  var m = themeMaterial(s);
+  var m = materialOf(s);
   if (s.kind == OWNED) {
     m = ownedMark(s, in.cell >> 16u, m);
   }
-  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
+  return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
 }
 
 /// A walker leaves the room's light and distance intact behind it. The
@@ -115,12 +129,12 @@ fn fragmentMain(in: Varying) -> Scene {
 @fragment
 fn walkerFragment(in: Varying) -> @location(1) vec4f {
   let s = surfOf(in);
-  return walkerOf(in, s, themeMaterial(s));
+  return walkerOf(in, s, materialOf(s));
 }
 
 /// What a walker made of \`m\` leaves at \`s\`.
 fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
-  let light = themeLight(s, m) + firelight(in, s.normal, m.albedo);
+  let light = lightOf(s, m) + firelight(in, s.normal, m.albedo);
   return vec4f(light, -s.far);
 }
 
@@ -141,11 +155,16 @@ fn badgeFragment(in: Varying) -> @location(1) vec4f {
 fn boardFragment(in: Varying) -> Scene {
   let m = drawnOn(in);
   let s = surfOf(in);
-  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
+  var light = lightOf(s, m) + flamelit(in, s, m);
+  if (s.kind == HELD) {
+    light = max(light, 0.3 * m.albedo);
+  }
+  return sceneOf(s, light);
 }
 `,
   LENS_STAGE,
   VERTEX,
   CORE,
+  RESTROOM,
   STUFF,
 );

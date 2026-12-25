@@ -16,6 +16,7 @@ export const GRANDMOTHER: FloorTheme = {
   pillar: 0.016,
   dark: 0.06,
   sound: { footing: 'carpet', hum: 0, air: 0.03, echo: 0.3 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'armchair', perRoom: 1 },
     { thing: 'sofa', perRoom: 0.4 },

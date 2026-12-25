@@ -1,5 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   type Location,
   type Owed,
@@ -7,17 +5,17 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
-  HOME_TAX,
+  type Levy,
   parent,
   type Room,
   roomAt,
   straightSteps,
-  teleportTaxAfter,
+  taxOf,
 } from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { type Due, type Floor, levied, type Ready } from './floor';
+import { type Due, type Floor, levied, type Ready, taxedBy } from './floor';
 import { type Order, readied } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
@@ -59,9 +57,8 @@ function isStray(was: Room, room: Room): boolean {
 }
 
 /** What a page is told of `due` at `now`. */
-const toldOf = ({ price, epochMs, back }: Due, now: number): Owed => ({
-  on: 'teleportation',
-  price,
+const toldOf = ({ levy, epochMs, back }: Due, now: number): Owed => ({
+  ...taxedBy(levy),
   waitsMs: Math.max(0, epochMs - now),
   back: back.ashore ? null : back.pose,
 });
@@ -87,8 +84,8 @@ function settled(floor: Floor, account: string, now: number): void {
   const due = owed.get(account);
   if (due === undefined) return;
   owed.delete(account);
-  const tax = { on: 'teleportation' as const, ...pick(due, 'price') };
-  if (!levied(floor, account, tax)) tell(account, { news: 'owed', owed: null });
+  const isPaid = levied(floor, account, due.levy);
+  if (!isPaid) tell(account, { news: 'owed', owed: null });
   else if (due.climbs) ledger.keepTax(account, now);
 }
 
@@ -130,12 +127,11 @@ export function arrived(
   settled(floor, account, now);
   if (room.n === 1 || was === null) return;
   const isHome = altered().sold.get(key)?.owner === account;
-  const price = isHome
-    ? HOME_TAX
-    : teleportTaxAfter(ledger.taxesPaid(account, now));
-  if (ledger.pocketOf(account).balance < price) return;
+  const lately = isHome ? 0 : ledger.taxesPaid(account, now);
+  const levy: Levy = { on: 'teleportation', lately };
+  if (ledger.pocketOf(account).balance < taxOf(levy)) return;
   const due = {
-    price,
+    levy,
     climbs: !isHome,
     epochMs: now + 1000 * TAX_WAITS,
     back: was,

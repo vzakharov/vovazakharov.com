@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  fineOf,
-  matchboxPriceOf,
-  priceOf,
-  roomKey,
-} from '@/cube/entities/world';
+import { BOX_IN_MATCHES, priceOf, roomKey } from '@/cube/entities/world';
 
 import {
   BOX,
@@ -43,11 +38,11 @@ describe('the ledger', () => {
       entry.about,
       'receipt' in entry ? entry.receipt : null,
     ]);
-    const box = matchboxPriceOf(DEEP.n, BOX_OF_TWO.matches);
+    const box = priceOf('find', DEEP.n, BOX_IN_MATCHES + BOX_OF_TWO.matches);
     assert.deepEqual(receipts, [
-      ['room', { by: ANNA, paid: priceOf(LOT.n), at: bought }],
+      ['room', { by: ANNA, paid: priceOf('room', LOT.n), at: bought }],
       ['find', { by: ANNA, paid: box, at }],
-      ['mannequin', { by: ANNA, paid: fineOf(DEEP.n), at }],
+      ['mannequin', { by: ANNA, paid: priceOf('mannequin', DEEP.n), at }],
     ]);
   });
 

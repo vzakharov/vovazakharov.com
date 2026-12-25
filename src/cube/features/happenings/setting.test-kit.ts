@@ -21,6 +21,7 @@ export const settingOf = (
   doors: OPEN,
   hole,
   grain,
+  isRestroom: false,
 });
 
 /** A second since the epoch for an act under test to have begun at. */

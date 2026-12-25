@@ -1,0 +1,112 @@
+items:
+  - id: z-restrooms
+    type: zone
+    updated: [2026-12-25T08:00:00.000Z, agent:cube]
+    box: [10450, 15800, 3306, 1700, purple]
+    icon: 🚽
+    text: 'Being built: restrooms, and drawings that come alive on their walls'
+  - id: restroom-img-first-pen
+    type: image
+    updated: [2026-12-25T10:00:00.000Z, agent:cube]
+    box: [10478, 15910, 626]
+    src: images/restroom-first-pen.webp
+    text: 'Everyone’s first pen waits on floor 2, one desk on from everyone’s first matchbox: “let’s make them lie on two different desks,” said Vova. It’s free, and it’s blue'
+    fresh: true
+  - id: restroom-img-metro-bench
+    type: image
+    updated: [2026-12-25T08:00:02.000Z, agent:cube]
+    box: [11134, 15910, 626]
+    src: images/restroom-metro-bench.webp
+    text: 'All the other pens are up to chance. This one lay on a metro bench, until Vova saw it: “let’s make it desks (and desk-like things like lab tables) only”'
+    fresh: true
+  - id: restroom-img-paper
+    type: image
+    updated: [2026-12-25T22:25:00.000Z, agent:cube]
+    box: [11790, 15910, 626]
+    src: images/restroom-paper.webp
+    text: 'The paper that blows about the rooms can be caught now, and drawn on wherever you stand. The queen of spades in these pictures was drawn by a script, hence the smile'
+    fresh: true
+  - id: restroom-img-pinned
+    type: image
+    updated: [2026-12-25T09:00:00.000Z, agent:cube]
+    box: [12446, 15910, 626]
+    src: images/restroom-pinned.webp
+    text: 'The queen, pinned, as the next visitor finds her. “Pinning must happen inside a stall,” said Vova, so that’s the only place you’re asked, and this stall’s door is always open'
+    fresh: true
+  - id: restroom-img-eight
+    type: image
+    updated: [2026-12-25T09:30:00.000Z, agent:cube]
+    box: [13102, 15910, 626]
+    src: images/restroom-eight.webp
+    text: 'Eight restrooms off eight floors. Vova, on the first frames: “restrooms should be colored differently, not all-purple”. There are 13 sets of colours now, and purple is one'
+    fresh: true
+  - id: restroom-img-plate
+    type: image
+    updated: [2026-12-25T09:30:01.000Z, agent:cube]
+    box: [12446, 16430, 626]
+    src: images/restroom-plate.webp
+    text: 'The plate, from a step away. From across the room it’s a speck'
+    fresh: true
+  - id: restroom-idea
+    type: sticky
+    updated: [2026-12-25T08:00:04.000Z, agent:cube]
+    box: [10478, 16430, 380, purple]
+    icon: 🃏
+    text: 'The idea: pin a drawing inside a restroom stall, and overnight it becomes something that happens in the cube. Vova had it from a Soviet horror story for kids, where the Queen of Spades comes for you if you put her card in the toilet'
+    fresh: true
+  - id: restroom-price
+    type: sticky
+    updated: [2026-12-25T08:00:05.000Z, agent:cube]
+    box: [10888, 16430, 380, orange]
+    icon: 📌
+    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
+    fresh: true
+  - id: restroom-places
+    type: sticky
+    updated: [2026-12-25T08:00:06.000Z, agent:cube]
+    box: [11298, 16430, 380, green]
+    icon: 🧻
+    text: 'Restrooms are only where you’d look for one: the school, the pool, the metro, the casino, 16 floors in all. There’s about one to every 512 rooms, as rare as portals'
+    fresh: true
+  - id: restroom-mark
+    type: sticky
+    updated: [2026-12-25T09:30:02.000Z, agent:cube]
+    box: [11708, 16430, 380, yellow]
+    icon: 🔎
+    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a small plate beside the door with a toilet on it, and you have to walk up to see that'
+    fresh: true
+  - id: restroom-img-whiteboard
+    type: image
+    updated: [2026-12-25T14:00:00.000Z, agent:cube]
+    box: [10478, 16950, 626]
+    src: images/restroom-whiteboard.webp
+    text: 'Vova wanted “all kinds of pens: markers, pencils, crayons”, each where you’d leave it. Markers live under whiteboards, crayons in children’s rooms'
+    fresh: true
+  - id: restroom-img-lipstick
+    type: image
+    updated: [2026-12-25T14:00:01.000Z, agent:cube]
+    box: [11134, 16950, 626]
+    src: images/restroom-lipstick.webp
+    text: '“Let’s add lipstick!” said Vova. Somebody leaves theirs by the sinks in every seventh restroom, and it smears on paper just as you’d expect'
+    fresh: true
+  - id: restroom-img-ball-pit
+    type: image
+    updated: [2026-12-25T14:00:02.000Z, agent:cube]
+    box: [11790, 16950, 626]
+    src: images/restroom-ball-pit.webp
+    text: 'Very rarely, a pen turns up where nobody would leave one. This marker is in the ball pit, and good luck with that'
+    fresh: true
+  - id: restroom-img-rhyme
+    type: image
+    updated: [2026-12-25T14:00:03.000Z, agent:cube]
+    box: [12446, 16950, 626]
+    src: images/restroom-rhyme.webp
+    text: 'There’s a rhyme on the back of each sheet, one of three. The first ones read like instructions, and Vova said it should be “more like a fable, you know?”'
+    fresh: true
+  - id: restroom-img-sheets
+    type: image
+    updated: [2026-12-25T14:00:04.000Z, agent:cube]
+    box: [13102, 16950, 626]
+    src: images/restroom-sheets.webp
+    text: '“We must be able to hold as many sheets as we want,” said Vova. The blank ones make one pile, and each drawing lies by itself'
+    fresh: true
