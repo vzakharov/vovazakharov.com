@@ -68,7 +68,17 @@ class TestSession(unittest.TestCase):
             take = Session(SONG, file.stem)
             take.midi(self.out)
             changed = [k for k in original if original[k] != take.parts[k]]
-            if "Rhythm" in changed:
+            if file.stem == "Tight break":
+                self.assertEqual(
+                    set(changed), {"Lead", "Strings", "Rhythm", "Rhythm II", "Bass"}
+                )
+                for key in changed:
+                    self.assertEqual(len(original[key]), len(take.parts[key]))
+                    for before, after in zip(original[key], take.parts[key]):
+                        if before != after:
+                            self.assertTrue(126 < after[0] < before[0] < 127.4)
+                            self.assertEqual(before[2], after[2])
+            elif "Rhythm" in changed:
                 self.assertEqual(changed, ["Rhythm", "Rhythm II"])
                 for key in changed:
                     self.assertEqual(

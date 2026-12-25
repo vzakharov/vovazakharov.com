@@ -85,6 +85,35 @@ python -m offline.horizons master ../Tracking.wav ../Listening.wav
 The command applies the same broad EQ and 4× oversampled soft saturation as the
 listening WAV. Check peaks again after changing the mix.
 
+## Compare masters or try the tighter break
+
+The branch includes two optional commands. Use a fresh destination for each. To
+compare the mastering chains on the same performance, export the stereo mix as
+above, including any vocal or live tracks you want to hear.
+
+```sh
+python -m offline.master_pair ../Tracking.wav ../Masters
+```
+
+`A-261.wav` uses the 2.6.1 chain and `B-27.wav` uses 2.7. Each gets one constant
+output trim to match integrated loudness. The target is −11.65 LUFS or lower if
+either version needs more room for sample peaks. Check true peaks separately
+after encoding.
+
+To try the earlier entries at 2:06–2:07, start with the unpacked stock 2.7
+offline session and run the following command.
+
+```sh
+python -m offline.tight_break ../Horizons ../Tight
+```
+
+The alternate brings the lead and rhythm guitars in with the snare, starts the
+string swell earlier and moves the next low A onto the tom. It replaces only the
+affected passages in the four dry takes and strings, then reamps the guitars and
+bass. The new folder includes the alternate MIDI and project. Use the unedited
+source session because this command assumes stock routing and MIDI. The album
+and vocal are unnecessary for either instrumental build.
+
 ## Changes in 2.7
 
 - The accented high E at 0:12 and the repeat excite the thinner string. The
