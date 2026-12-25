@@ -9,7 +9,43 @@
     "responses": 13,
     "costUsd": 3.0725257999999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-25T04:51:00.034Z",
+    "subjectLine": "feat: figures of absent cube players, and a deletion that undoes all",
+    "parts": [
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "A live ledger with real players' data gains an undo form, a private owner column and a hand-extended migration, and the deletion endpoint is authorisation code"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Hunting, burning and doused beings each need their own way home, by a state machine that also catches up on days asleep"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "What a figure shows and what a deletion undoes are rules of the world"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "Drive writes days after sign-in with no server-held link need an OAuth and storage design"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "The privacy policy and deletion text must match behaviour exactly"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,7 +66,9 @@
   "branch": "claude/cube-player-traces-8EhGS",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "New task: three follow-ups to the cube game (`/cube`, `src/cube`, `src/cube-backend`), just merged to `main` and live as cde67a43c (PR 319). It asks for a chang…",
-  "prs": [],
+  "prs": [
+    322
+  ],
   "url": "https://claude.ai/code/session_016Z4TKpuQe9L6Hs2uB8EhGS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:46:47.560Z",
@@ -79,5 +117,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 255
+  }
 }
