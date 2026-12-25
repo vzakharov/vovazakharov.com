@@ -37,7 +37,7 @@ const FRAMES = framesIn('tax');
 
 /** A place by a matchbox on floor `n`. */
 const placeOn = async (n: number): Promise<Pose> =>
-  eyeByBox(await settingsOf(n, 40), n, 0);
+  eyeByBox(await settingsOf(n, 40), 0);
 
 const [HOME, FAR] = [await placeOn(20), await placeOn(30)];
 
@@ -45,16 +45,16 @@ const [HOME, FAR] = [await placeOn(20), await placeOn(30)];
 const taxes = async (page: PlayerPage): Promise<number[]> =>
   (await newsOf(page, 'taxed')).map(({ price }) => price);
 
-/** Page source for the tag that says `what`, undefined where none does. */
-const tagOf = (what: string): string =>
-  `[...document.querySelectorAll('p')].find(({ textContent }) => textContent.startsWith('${what}'))`;
+/** Page source for the first `element` that opens with `what`, undefined where none does. */
+const saying = (element: 'p' | 'button', what: string): string =>
+  `[...document.querySelectorAll('${element}')].find(({ textContent }) => textContent.startsWith('${what}'))`;
 
 /** Page source for whether the tag of a tax that has been taken is up. */
-const TAGGED = `(${tagOf('Teleportation tax')} !== undefined)`;
+const TAGGED = `(${saying('p', 'Teleportation tax')} !== undefined)`;
 
 /** Page source for whether the price of the matchbox in reach is, no line told over the view covering it. */
 const PRICED = `(() => {
-  const tag = ${tagOf('Matchbox')};
+  const tag = ${saying('p', 'Matchbox')};
   if (tag === undefined) return false;
   const { top, bottom } = tag.getBoundingClientRect();
   return [...document.querySelectorAll('output')].every((line) => {
@@ -64,7 +64,7 @@ const PRICED = `(() => {
 })()`;
 
 /** Page source for the way back on the tag of a tax yet to be taken, undefined where none is. */
-const WAY_BACK = `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.startsWith('Go back'))`;
+const WAY_BACK = saying('button', 'Go back');
 
 /** Page source for whether that tag is up. */
 const OWED = `(${WAY_BACK} !== undefined)`;

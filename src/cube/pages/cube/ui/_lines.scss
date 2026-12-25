@@ -22,22 +22,29 @@ $tags: 90px;
   }
 }
 
-// A line across the middle, at a height for whatever includes it to say.
-@mixin line {
+// In the middle, `$margins` in all kept at the sides, letting every pointer
+// through, at a height for whatever includes it to say.
+@mixin across($margins) {
   position: fixed;
   left: 50%;
   width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
+  max-width: calc(100vw - #{$margins});
   transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+// A line `across` the view.
+@mixin line {
+  @include across(32px);
+
+  margin: 0;
   color: rgb(255 255 255 / 92%);
   text-align: center;
   font:
     600 17px / 1.4 system-ui,
     sans-serif;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  pointer-events: none;
-  user-select: none;
 }
 
 // The keyframes of what shows for as long as it takes to read.

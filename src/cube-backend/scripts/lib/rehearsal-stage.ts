@@ -40,7 +40,7 @@ async function boxed(
 ): Promise<PlayerPage> {
   const page = await player();
   await hurry(worldNow(), SLOWLY);
-  await page.standAt(eyeByBox(settings, FLOOR, turn, matches));
+  await page.standAt(eyeByBox(settings, turn, matches));
   await page.evaluate('void cube.giveCubles(100000)', z.unknown());
   await entered(
     page,

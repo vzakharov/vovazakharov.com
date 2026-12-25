@@ -54,6 +54,7 @@ export function Hint({
   const { line, tag } = prompt ?? { line: null, tag: null };
   const told = useTold();
   const { tax, owed } = isTaxRead ? told : { tax: null, owed: null };
+  const worded = { cubles, copy: copy.matches };
   const key = (name: string, onPress: () => void) => (
     <button type="button" className={classes['key']} onClick={onPress}>
       {name}
@@ -68,9 +69,7 @@ export function Hint({
       return keyed(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
     }
     if (line !== null) {
-      return matchesLine(line, { copy: copy.matches, cubles }, (name) =>
-        key(name, onAway),
-      );
+      return matchesLine(line, worded, (name) => key(name, onAway));
     }
     return keyed(pill === null ? children : copy.pill[pill]);
   };
@@ -78,22 +77,17 @@ export function Hint({
     <>
       <div className={tagClasses['tags']}>
         {owed !== null && (
-          <OwedTag
-            key={owed.falls}
-            {...{ owed, cubles, onBack }}
-            copy={copy.matches}
-          />
+          <OwedTag key={owed.falls} {...{ owed, onBack }} {...worded} />
         )}
         {tax !== null && (
           <PriceTag
             key={tax.on}
             tag={tax}
-            {...{ cubles }}
-            copy={copy.matches}
+            {...worded}
             onShown={world.taxShown}
           />
         )}
-        {tag !== null && <PriceTag {...{ tag, cubles }} copy={copy.matches} />}
+        {tag !== null && <PriceTag {...{ tag }} {...worded} />}
       </div>
       <p
         className={cx(

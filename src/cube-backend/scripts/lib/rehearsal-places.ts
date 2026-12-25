@@ -158,18 +158,16 @@ export function eyeBy(room: Room, target: Vec3, away: number): Pose {
   );
 }
 
-/** An eye by the `turn`th matchbox of `matches` at least among `settings`, all of floor `n`. */
+/** An eye by the `turn`th matchbox of `matches` at least among `settings`. */
 export function eyeByBox(
   settings: readonly Setting[],
-  n: number,
   turn: number,
   matches = 1,
 ): Pose {
-  const { decor } = themeOf(n);
   const { room, found } = nthIn(
     settings,
     (setting) => {
-      const find = findIn(setting, decor);
+      const find = findIn(setting, themeOf(setting.room.n).decor);
       return find?.as === 'matchbox' && find.matches >= matches ? find : null;
     },
     turn,

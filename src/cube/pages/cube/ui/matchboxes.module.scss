@@ -12,21 +12,15 @@
 // The boxes the number keys take out, told at a press of one and gone by
 // themselves: under the tags, clear of the hands and the line below them.
 .row {
+  @include lines.across(24px);
   @include lines.hung(lines.$tags);
 
-  position: fixed;
-  left: 50%;
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  width: max-content;
-  max-width: calc(100vw - 24px);
   margin: 0;
   padding: 0;
-  transform: translateX(-50%);
   list-style: none;
-  pointer-events: none;
-  user-select: none;
   animation: row-told 3s ease-in forwards;
 }
 
