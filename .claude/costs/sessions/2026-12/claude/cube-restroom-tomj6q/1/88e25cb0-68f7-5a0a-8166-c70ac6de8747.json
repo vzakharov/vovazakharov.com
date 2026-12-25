@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 3623,
+    "inputTokens": 3632,
     "cacheWrite5mTokens": 7396918,
-    "cacheWrite1hTokens": 11867059,
-    "cacheReadTokens": 456926084,
-    "outputTokens": 2964121,
-    "thinkingTokens": 1015742,
-    "responses": 1892,
-    "costUsd": 282.6031907999999
+    "cacheWrite1hTokens": 11874472,
+    "cacheReadTokens": 458340658,
+    "outputTokens": 2966102,
+    "thinkingTokens": 1016431,
+    "responses": 1897,
+    "costUsd": 282.98506559999987
   },
   "estimate": {
     "at": "2026-12-25T14:44:17.897Z",
@@ -84,18 +84,18 @@
   "url": "https://claude.ai/code/session_016Z4TKmDNmuHiE9LdXLat4c",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:48:52.295Z",
-  "lastResponseAt": "2026-12-25T22:51:09.567Z",
+  "lastResponseAt": "2026-12-25T22:51:44.597Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 295.29249820000007,
   "ownTurns": {
-    "inputTokens": 2418,
+    "inputTokens": 2427,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 11867059,
-    "cacheReadTokens": 329836570,
-    "outputTokens": 2024852,
-    "thinkingTokens": 677653,
-    "responses": 1310,
-    "costUsd": 201.4104980000002
+    "cacheWrite1hTokens": 11874472,
+    "cacheReadTokens": 331251144,
+    "outputTokens": 2026833,
+    "thinkingTokens": 678342,
+    "responses": 1315,
+    "costUsd": 201.79237280000015
   },
   "subagents": {
     "inputTokens": 1205,
@@ -109,14 +109,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 3623,
+      "inputTokens": 3632,
       "cacheWrite5mTokens": 7396918,
-      "cacheWrite1hTokens": 11867059,
-      "cacheReadTokens": 456926084,
-      "outputTokens": 2964121,
-      "thinkingTokens": 1015742,
-      "responses": 1892,
-      "costUsd": 282.6031907999999
+      "cacheWrite1hTokens": 11874472,
+      "cacheReadTokens": 458340658,
+      "outputTokens": 2966102,
+      "thinkingTokens": 1016431,
+      "responses": 1897,
+      "costUsd": 282.98506559999987
     }
   },
   "warnings": [],
