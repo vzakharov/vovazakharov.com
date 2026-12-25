@@ -39,6 +39,9 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');
 
+/** How far off, in room sides, a player stands from what they pick up: well within an arm's reach. */
+const AT_HAND = 0.17;
+
 /** The world's seconds at which the paper is looked for, and how long it is to lie still. */
 const LOOKED = (FROM + 600_000) / 1000;
 const STILL = 10;
@@ -219,7 +222,7 @@ await rehearsed(async ({ hurry, player }) => {
 
   // The gift, by the matchbox on the first desk.
   say(`the first pen: ${roomKey(given.room)}`);
-  await page.standAt(eyeBy(given.room, given.found.at, 0.17));
+  await page.standAt(eyeBy(given.room, given.found.at, AT_HAND));
   await page.drawn(2);
   await shoot('the-first-pen');
   await page.press('KeyE');
@@ -232,7 +235,7 @@ await rehearsed(async ({ hurry, player }) => {
 
   await page.evaluate('void cube.giveCubles(5000)', z.unknown());
   say(`another: ${roomKey(pen.room)}`);
-  await page.standAt(eyeBy(pen.room, pen.found.at, 0.17));
+  await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await page.drawn(2);
   await shoot('another-pen');
   await page.press('KeyE');
@@ -240,7 +243,7 @@ await rehearsed(async ({ hurry, player }) => {
 
   say(`the paper: ${roomKey(sheet.room)}`);
   await hurry(LOOKED * 1000, 0);
-  await page.standAt(eyeBy(sheet.room, sheet.found.at, 0.2));
+  await page.standAt(eyeBy(sheet.room, sheet.found.at, AT_HAND));
   await page.drawn(2);
   await shoot('the-paper');
   await page.press('KeyE');
