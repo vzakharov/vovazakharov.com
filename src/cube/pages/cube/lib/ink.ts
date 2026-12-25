@@ -72,11 +72,13 @@ const DROPS = 0.05;
 /** The most places a line is drawn through from one point to the next, however far apart. */
 const MOST_PLACES = 40;
 
-/** How much of the paper shows through an ink at its thinnest, and how much of its light an ink keeps at its thickest. */
+/** How much of the paper shows through an ink at its thinnest. */
 const SHOWS = 0.42;
+/** How much of its own light an ink keeps at its thickest. */
 const KEEPS = 0.6;
-/** The tones an ink is laid in, past none at all, and which share of the way to the thickest is its own colour. */
+/** The tones an ink is laid in; tone 0 leaves the paper bare. */
 const TONES = 8;
+/** How far from the thinnest tone to the thickest an ink is of its own colour. */
 const OWN = 0.75;
 
 const mixed = (a: Rgb, b: Rgb, share: number): Rgb => [
@@ -85,7 +87,7 @@ const mixed = (a: Rgb, b: Rgb, share: number): Rgb => [
   lerp(a[2], b[2], share),
 ];
 
-/** `ink` from its thinnest on the paper to its thickest. */
+/** The colours of `ink`, tone by tone, from its thinnest on the paper to its thickest. */
 function tonesOf({ ink }: Inked): string[] {
   const own = hex(ink);
   const thin = mixed(own, SHEET_TONE, SHOWS);
@@ -334,9 +336,10 @@ function inUnits(
 }
 
 /**
- * Draws `drawing` in ballpoint, each stroke in its own ink, over a canvas `width` by `height`
- * pixels, whatever of the paper is there showing through: the faster the pen
- * went, the farther apart its points and the thinner the line.
+ * Draws `drawing` in ballpoint, each stroke in its own ink, over a canvas
+ * `width` by `height` pixels, whatever of the paper is there showing through:
+ * the faster the pen went, the farther apart its points and the thinner the
+ * line.
  */
 export function drawInk(context: Inking, drawing: Drawing, sized: Sized): void {
   inUnits(context, sized, (step) => {

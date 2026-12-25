@@ -80,10 +80,10 @@ const isSame = (a: Drawing, b: Drawing): boolean =>
   a.length === b.length && a.every((stroke, i) => stroke === b[i]);
 
 /**
- * A pen over `sheet`, none until one is taken: what a mouse, a finger or a stylus draws is on the
- * canvases at once, and as the pen lifts `onDrawn` hears what is on the
- * sheet. A second finger draws nothing, nor does a palm, nor any touch once a
- * stylus has drawn.
+ * A pen over `sheet`, once one is taken: what a mouse, a finger or a stylus
+ * draws is on the canvases at once, and as the pen lifts `onDrawn` hears what
+ * is on the sheet. A second finger draws nothing, nor does a palm, nor any
+ * touch once a stylus has drawn.
  */
 export function openJotting(
   layers: Layers,

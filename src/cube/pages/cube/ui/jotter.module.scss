@@ -1,3 +1,8 @@
+@use '../../../../../styles/unseen';
+
+// How far the pen in use stands out of its row.
+$raised: 10px;
+
 // The sheet on a dark desk: opaque, since the walk behind it is not drawn
 // meanwhile.
 .jotter {
@@ -31,8 +36,8 @@
   }
 }
 
-// The sheet over the pens and what can be done with it, the latter in one row
-// or, on a narrow screen, two; on a phone's side, between the halves of that.
+// The sheet over the pens, and under them what can be done with it, in one row
+// or, on a narrow screen, two; on a phone on its side, the sheet between them.
 .body {
   display: grid;
   grid-template:
@@ -62,8 +67,11 @@
 
   @include on-its-side {
     grid-template:
-      'pens desk more' 1fr
-      'tools desk way' 1fr / minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      'pens desk more' minmax(0, 1fr)
+      'tools desk way' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.4fr) minmax(
+        0,
+        1fr
+      );
   }
 }
 
@@ -116,19 +124,109 @@
   align-items: center;
 }
 
-.pens {
+.penless {
   grid-area: pens;
-  min-width: 0;
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  text-align: center;
 
   @include on-its-side {
     align-self: end;
   }
 }
 
-.penless {
+// One row, its pens closer together the more there are, and scrolled once they
+// are too many for the screen; its top leaves room for the one raised.
+.pens {
+  display: flex;
+  grid-area: pens;
+  justify-content: safe center;
+  min-width: 0;
   margin: 0;
-  color: rgb(255 255 255 / 80%);
-  text-align: center;
+  padding: $raised 0 0;
+  overflow: auto hidden;
+  border: 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+
+  @include on-its-side {
+    flex-wrap: wrap;
+    row-gap: $raised;
+    align-self: end;
+    max-height: 100%;
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+}
+
+.pen {
+  position: relative;
+  display: flex;
+  flex: 0 1 44px;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 0 6px;
+  cursor: pointer;
+
+  @include on-its-side {
+    flex-basis: 32px;
+  }
+
+  // The line under the pen in use, and a fainter one under the pointer's.
+  &::after {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 1px;
+    background: none;
+    content: '';
+  }
+
+  &:hover::after {
+    background: rgb(255 255 255 / 35%);
+  }
+
+  &.inUse::after {
+    background: rgb(255 255 255 / 90%);
+  }
+
+  &:has(:focus-visible) {
+    border-radius: 6px;
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+// Edged with light, since the darkest inks are as dark as the desk.
+.biro {
+  width: 21px;
+  height: 56px;
+  transition: transform 120ms ease-out;
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 0.7px;
+
+  .inUse & {
+    transform: translateY(-$raised);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// As light as the paper, so an ink that reads on the one shows on the other.
+.barrel {
+  fill: rgb(244 241 232 / 100%);
+}
+
+.tip {
+  fill: rgb(200 204 212 / 100%);
+}
+
+.unseen {
+  @include unseen.text;
 }
 
 .tools {

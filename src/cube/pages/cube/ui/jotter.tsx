@@ -13,7 +13,7 @@ import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { roomLeft } from '../lib/pen';
 import { cover } from './covered';
 import classes from './jotter.module.scss';
-import { JotterPens, type WithJotterCopy, type WithPens } from './jotter-pens';
+import { JotterPens, type WithNamedPens } from './jotter-pens';
 import { type Jotting, openJotting } from './jotting';
 
 const { wide, tall } = JOTTED_ON;
@@ -25,8 +25,7 @@ const LAID_OUT = {
 
 type JotterProps = WithOnClose &
   WithOptionalChildren &
-  WithPens &
-  WithJotterCopy & {
+  WithNamedPens & {
     /** Which sheet it is: it is creased its own way. */
     sheet: string;
     /** What is on the sheet: `[]` for a blank one. */
@@ -148,19 +147,17 @@ export function Jotter({
             )}
           </div>
         </div>
-        <div className={classes['pens']}>
-          {pen === null ? (
-            <p className={classes['penless']}>{copy.penless}</p>
-          ) : (
-            <JotterPens
-              {...{ pens, copy }}
-              inUse={pen}
-              onTake={({ room }) => {
-                setTaken(room);
-              }}
-            />
-          )}
-        </div>
+        {pen === null ? (
+          <p className={classes['penless']}>{copy.penless}</p>
+        ) : (
+          <JotterPens
+            {...{ pens, copy }}
+            inUse={pen}
+            onTake={({ room }) => {
+              setTaken(room);
+            }}
+          />
+        )}
         <div className={classes['tools']}>
           <button
             type="button"
