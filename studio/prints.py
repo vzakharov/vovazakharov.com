@@ -10,28 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import soundfile as sf
 
-from session import Session
-
-
-def audio_item(song, key):
-    return [
-        "<ITEM",
-        "POSITION 0",
-        f"LENGTH {song.duration}",
-        "LOOP 0",
-        "FADEIN 1 0 0 1 0 0 0",
-        "FADEOUT 1 0 0 1 0 0 0",
-        "IGUID " + song.ident(key + " print"),
-        f'NAME "{key}"',
-        "VOLPAN 1 0 1 -1",
-        "SOFFS 0",
-        "PLAYRATE 1 1 0 -1 0 0.0025",
-        "GUID " + song.ident(key + " audio"),
-        "<SOURCE FLAC",
-        f'FILE "Media/{key}.flac"',
-        ">",
-        ">",
-    ]
+from session import Session, audio_item
 
 
 def stem_project(song, out, dry, render=""):

@@ -62,13 +62,13 @@ def upper(dry, notes):
     return y
 
 
-def swell(x, t):
+def swell(x, t, depth=None):
     a = uniform_filter1d(abs(x.mean(axis=1)), 460)
     b = uniform_filter1d(a, 6240)
     attack = np.clip((a - b) / (0.007 + b), 0, 1.3)
     mix = contour(
         t,
-        [
+        depth if depth is not None else [
             (39.15, 0),
             (39.45, 0.22),
             (42.9, 0.18),

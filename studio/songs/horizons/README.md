@@ -27,6 +27,25 @@ and bass staves sound an octave below the written pitches.
   bass reaches sounding A0.
 - The clean intro, high lead and tom roll still sound synthesized in places.
 
+## Band score and tablature from the session
+
+Use the same `Source` directory as the hybrid project. From an empty build
+directory point `tools` at this directory and `song` at the song repository's
+`Studio/Source` folder. Use absolute paths.
+
+```sh
+python "$tools/scorexml.py" --source "$song"
+python "$tools/engrave.py" --source "$song"
+python "$tools/tabs.py" Tabs --source "$song"
+lilypond -dno-point-and-click paper/sources/*.ly
+pdfunite 0[1-9]-*.pdf 10-*.pdf Horizons-Parts.pdf
+```
+
+See the [band reading guide](Band.md) and the TAB book assembly commands below.
+The band score includes the extra kick, intro pad and low guitar. The player
+parts use short syncopations without unnecessary ties. Holds into the next bar
+and longer chords such as the opening of bar 49 stay tied.
+
 ## Engraving
 
 Run the following from the studio directory after installing the Python

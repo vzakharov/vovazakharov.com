@@ -1,5 +1,6 @@
 """Fret assignments and the portable tabs should reproduce the same notes."""
 
+import itertools
 import sys
 import unittest
 from pathlib import Path
@@ -25,6 +26,28 @@ class TestTabs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.parts = material()
+
+    def test_syncopations_and_holds(self):
+        rhythm = self.parts["Guitar II"]
+        # Keep the long chord split at the half bar. Show the next attack
+        # as one quarter, then two distinct dotted quarters in the later bar.
+        self.assertEqual([d for d, *_ in rhythm[48]], [12, 4, 4, 4])
+        self.assertEqual(rhythm[48][0][3], set(rhythm[48][1][1]))
+        self.assertFalse(rhythm[48][2][3])
+        self.assertEqual([d for d, *_ in rhythm[50]], [6, 2, 6, 6, 4])
+        self.assertFalse(rhythm[50][2][3])
+        self.assertFalse(rhythm[50][3][2])
+        for name in ("Guitar II", "Bass"):
+            bars = self.parts[name]
+            for i in (9, 11, 13):
+                held = bars[i - 1][-1][3]
+                self.assertTrue(held)
+                self.assertEqual(held, bars[i][0][2])
+        for bars in self.parts.values():
+            for bar in bars:
+                for left, right in itertools.pairwise(bar):
+                    if left[3] and not left[2] and not right[3] and left[1] == right[1]:
+                        self.assertNotIn(left[0] + right[0], (4, 6))
 
     def test_positions(self):
         for name, bars in self.parts.items():

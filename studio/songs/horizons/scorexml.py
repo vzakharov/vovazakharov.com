@@ -1,19 +1,15 @@
 """Write the quantized score in MusicXML 4.0."""
 
+import argparse
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from scoredata import (
-    BARS,
-    clefs,
-    drummap,
-    groups,
-    labels,
-    marks,
-    scores,
-    short,
-    to_name,
-)
+from scoredata import BARS, drummap, marks, scorebook, to_name
+
+cli = argparse.ArgumentParser()
+cli.add_argument("--source", type=Path, help="Fourteen-track band Source folder")
+scores, labels, short, clefs, order = scorebook(cli.parse_args().source)
+groups = list(scores)
 
 
 def add(parent, name, text=None, **attrs):
@@ -23,7 +19,6 @@ def add(parent, name, text=None, **attrs):
     return child
 
 
-order = [0, 1, 2, 3, 4, 5, 8, 6, 7, 9]
 types = {1: "16th", 2: "eighth", 3: "eighth", 4: "quarter", 6: "quarter", 12: "half", 24: "whole"}
 drumpos = {
     36: "F4",
@@ -73,8 +68,8 @@ for i in order:
         add(spec, "instrument-name", name)
     for n in ids:
         spec = add(part, "midi-instrument", id=f"{pid}-I{n}")
-        add(spec, "midi-channel", 10 if i == 3 else 11 if i == 9 else i + 1)
-        add(spec, "midi-program", [28, 30, 34, 1, 11, 49, 89, 89, 49, 89][i])
+        add(spec, "midi-channel", 10 if i == 3 else i + 2 if i >= 9 else i + 1)
+        add(spec, "midi-program", [28, 30, 34, 1, 11, 49, 89, 89, 49, 89, 30, 89][i])
         if i == 3:
             add(spec, "midi-unpitched", n + 1)
 
@@ -94,7 +89,7 @@ def setup(m, i):
     add(clef, "sign", "percussion" if i == 3 else "F" if bass else "G")
     if i != 3:
         add(clef, "line", 4 if bass else 2)
-    if i < 3:
+    if clefs[i].endswith("_8"):
         transpose = add(a, "transpose")
         add(transpose, "diatonic", 0)
         add(transpose, "chromatic", 0)
@@ -117,7 +112,7 @@ def instructions(m, bar):
 for i in order:
     pid = f"P{i + 1}"
     part = add(root, "part", id=pid)
-    for bar, rows in enumerate(scores[list(groups)[i]], 1):
+    for bar, rows in enumerate(scores[groups[i]], 1):
         m = add(part, "measure", number=str(bar))
         if bar == 1:
             setup(m, i)
@@ -142,7 +137,7 @@ for i in order:
                     add(pitch, "step", name[0].upper())
                     if len(name) > 1:
                         add(pitch, "alter", 1)
-                    add(pitch, "octave", n // 12 - 1 + (i < 3))
+                    add(pitch, "octave", n // 12 - 1 + (clefs[i].endswith("_8")))
                 add(note, "duration", d)
                 ties = []
                 if n in starts:

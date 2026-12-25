@@ -133,7 +133,13 @@ def token(row):
     return "<" + " ".join(items) + ">" + dur
 
 
-def material():
+def material(source=None):
+    if source:
+        parts = Performance(source).parts
+        return {
+            k: generate(k, parts, ("Low guitar L",) if k == "Low double" else None)
+            for k in PARTS
+        }
     from offline.weight import notes
 
     song = Performance(ROOT, "Tight break")
@@ -225,9 +231,9 @@ def engrave(group, bars, tuning):
     return "\n".join(lines) + "\n"
 
 
-def write(folder):
+def write(folder, source=None):
     folder.mkdir(parents=True, exist_ok=True)
-    data = material()
+    data = material(source)
     for tuning, (tag, label, _) in TUNINGS.items():
         (folder / f"Horizons-{tag}.musicxml").write_bytes(musicxml(data, tuning, label))
         for i, group in enumerate(PARTS, 1):
@@ -240,4 +246,6 @@ def write(folder):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("folder", type=Path)
-    write(cli.parse_args().folder)
+    cli.add_argument("--source", type=Path, help="Fourteen-track band Source folder")
+    args = cli.parse_args()
+    write(args.folder, args.source)

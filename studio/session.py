@@ -18,6 +18,39 @@ def chunk(name):
     return base64.b64encode(struct.pack(f"<{len(values)}I", *values)).decode()
 
 
+def audio_item(song, key, path=None):
+    if path is None:
+        path = f"Media/{key}.flac"
+    return [
+        "<ITEM",
+        "POSITION 0",
+        f"LENGTH {song.duration}",
+        "LOOP 0",
+        "FADEIN 1 0 0 1 0 0 0",
+        "FADEOUT 1 0 0 1 0 0 0",
+        "IGUID " + song.ident(key + " print"),
+        f'NAME "{key}"',
+        "VOLPAN 1 0 1 -1",
+        "SOFFS 0",
+        "PLAYRATE 1 1 0 -1 0 0.0025",
+        "GUID " + song.ident(key + " audio"),
+        "<SOURCE FLAC",
+        f'FILE "{path}"',
+        ">",
+        ">",
+    ]
+
+
+def write_chunks(path, lines):
+    with path.open("w", encoding="utf8", newline="\n") as f:
+        depth = 0
+        for line in lines:
+            depth -= line == ">"
+            print("  " * depth + line, file=f)
+            depth += line.startswith("<")
+        assert depth == 0
+
+
 class Session(Performance):
     def ident(self, name):
         return "{" + str(uuid5(NAMESPACE_URL, self.title + "/DI/" + name)).upper() + "}"
@@ -26,7 +59,9 @@ class Session(Performance):
         i = NAMES.index(name)
         kind = "VST3i" if name not in EFFECTS else "VST3"
         uid = f"{IDS[name]}{{485A4E53C6774A2199BC079A729132{i:02X}}}"
-        state = base64.b64encode(b"".join(struct.pack("<II4d", 32, k, *values) for k in (1, 0))).decode()
+        state = base64.b64encode(
+            b"".join(struct.pack("<II4d", 32, k, *values) for k in (1, 0))
+        ).decode()
         return [
             "<FXCHAIN",
             "SHOW 0",
@@ -52,7 +87,7 @@ class Session(Performance):
             f"VOLPAN {10 ** (gain / 20):.9f} {pan} -1 -1 1",
             f"MUTESOLO {int(muted)} 0 0",
             "NCHAN 2",
-            "ISBUS " + {"": "0 0", "start": "1 1", "end": "2 -1"}[folder],
+            "ISBUS " + {"": "0 0", "start": "1 1", "end": "2 -1", "end_pair": "2 -2"}[folder],
             "BUSCOMP 0 0 0 0 0",
             "TRACKHEIGHT 56 0 0 0 0 0 0",
             "TRACKID " + self.ident(key),
@@ -135,38 +170,64 @@ class Session(Performance):
         t = self.tracks[key]
         return self.chain(self.bus(key), t["effect"], t.get("insert", DEFAULT))
 
+    def instrument_folder(
+        self,
+        key,
+        *,
+        dry=False,
+        empty=False,
+        gain=None,
+        pan=None,
+        muted=False,
+        nested=False,
+        di=None,
+    ):
+        """One instrument, its parent insert and optional dry input lanes."""
+        t = self.tracks[key]
+        inst, fx, color, live = t["instrument"], t["effect"], t["color"], t["live"]
+        if inst in EFFECTS or inst not in IDS or fx not in EFFECTS:
+            raise ValueError(f"Invalid plug-in routing for {key}")
+        if gain is None:
+            gain = 0 if dry else t["db"]
+        if pan is None:
+            pan = 0 if dry else t["pan"]
+        lines = self.track(self.bus(key), gain, pan, color, "start", muted)
+        if not dry:
+            lines += self.insert(key)
+        lines.append(">")
+        name = key + "  /  MIDI"
+        end = "end_pair" if nested else "end"
+        lines += self.track(name, 0, 0, color, "" if live else end)
+        lines += self.chain(name, inst, t.get("controls", DEFAULT))
+        if not empty:
+            lines += self.item(key)
+        lines.append(">")
+        if di:
+            if not live:
+                raise ValueError(f"No direct input for {key}")
+            lines += self.track(key + "  /  Dry take", 0, 0, color, muted=True)
+            lines += audio_item(self, key + " DI", di) + [">"]
+        if live:
+            lines += self.track(key + "  /  Live DI", 0, 0, color, end, True) + [">"]
+        return lines
+
     def project(self, out, render="", solo="", dry=False):
         if solo and solo not in self.tracks:
             raise KeyError(solo)
         lines = self.header(out, render, dry)
-        for key, t in self.tracks.items():
-            if solo and key != solo:
-                continue
-            inst, fx, color, live = t["instrument"], t["effect"], t["color"], t["live"]
-            if inst in EFFECTS or inst not in IDS or fx not in EFFECTS:
-                raise ValueError(f"Invalid plug-in routing for {key}")
-            lines += self.track(
-                self.bus(key), 0 if dry else t["db"], 0 if dry else t["pan"], color, "start"
-            )
-            if not dry:
-                lines += self.insert(key)
-            lines.append(">")
-            name = key + "  /  MIDI"
-            lines += self.track(name, 0, 0, color, "" if live else "end")
-            lines += self.chain(name, inst, t.get("controls", DEFAULT)) + self.item(key) + [">"]
-            if live:
-                lines += self.track(key + "  /  Live DI", 0, 0, color, "end", True) + [">"]
+        for key in self.tracks:
+            if not solo or key == solo:
+                lines += self.instrument_folder(key, dry=dry)
         self.save(lines, out)
 
     def save(self, lines, out):
         lines += self.track("New vocal", 0, 0, "B54969") + [">", ">"]
-        with (out / (self.title + ".RPP")).open("w", encoding="utf8") as f:
-            depth = 0
-            for line in lines:
-                depth -= line == ">"
-                print("  " * depth + line, file=f)
-                depth += line.startswith("<")
-            assert depth == 0
+        write_chunks(out / (self.title + ".RPP"), lines)
+
+    def preset(self, key, folder):
+        (folder / (key + ".RfxChain")).write_text(
+            "\n".join(self.insert(key)[1:-1]) + "\n", encoding="utf-8"
+        )
 
     def export(self, out):
         presets = out / "FX chains"
@@ -174,9 +235,7 @@ class Session(Performance):
         self.project(out)
         self.midi(out)
         for key in self.tracks:
-            (presets / (key + ".RfxChain")).write_text(
-                "\n".join(self.insert(key)[1:-1]) + "\n", encoding="utf8"
-            )
+            self.preset(key, presets)
 
 
 if __name__ == "__main__":

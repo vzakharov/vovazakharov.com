@@ -1,5 +1,47 @@
 # Studio
 
+## Hybrid sessions and reusable tracks
+
+[Horizons · Hybrid](https://github.com/vovas-music/horizons/tree/studio-hybrid-v1/Studio)
+contains the performance, the session files and the one-command installer. The
+[instrument and processor sources](plugins/) live here. The installer uses the
+published 1.3.0 binaries from this repository's Studio 2.7 release.
+
+From this directory, install Mido 1.3.3 and use fresh output directories.
+
+```sh
+python hybrid.py ../horizons/Studio/Source build/arrangement
+python hybrid.py songs/horizons build/starter --starter
+```
+
+- **Hybrid.RPP** starts with stereo prints and the editable guide fader. Select
+  a track and run [switch.lua](switch.lua) from REAPER's action list to toggle
+  that part between the print and live folder. You can also mute one and unmute
+  the other manually. A print already includes amplification. Only the MIDI
+  instrument, recorded DI and live input feed the separate amp.
+- **Live.RPP** plays the same embedded MIDI with no audio dependency. The
+  real-time voices have their own tone and dynamics. The detailed offline
+  performance adds articulations, rooms and section-specific processing.
+- **New song.RPP** starts at 120 BPM with empty tracks. Import any individual
+  track template or FX chain into another project. The blank export uses track
+  definitions only and omits notes, markers, recordings and automation.
+
+The two arrangement files come from `song.json` and `notes/<track>.jsonl`. Rows
+contain start and end in seconds, MIDI pitch and velocity. Each track specifies
+its print path and each recordable track has a DI path. The optional guide has a
+file and an envelope of time and dB pairs. The offline media stay separate. Copy
+the projects alongside the relative media directories to hear the prints.
+Editing the MIDI changes the live performance only.
+
+To rebuild the revised clean guitar from the Band edition with the offline
+dependencies installed, use a fresh destination.
+
+```sh
+python -m offline.detail ../horizons/Studio build/Detail/Arpeggio.flac
+```
+
+## Band edition
+
 [Horizons · Band edition](https://github.com/vovas-music/horizons/releases/tag/studio-band-v1)
 includes four related REAPER projects, vocal and instrumental mixes, editable
 MIDI and separate staff and TAB books. Open `Balanced.RPP` for the

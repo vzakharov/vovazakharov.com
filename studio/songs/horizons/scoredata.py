@@ -118,7 +118,7 @@ def generate(group, parts=parts, sources=None):
                 b = min((t // 6 + 1) * 6, after)
             elif k == "Arpeggio":
                 b = min(t + 4, after)
-            elif k in ("drive", "Rhythm", "Lead", "Clean chords", "Chimes", "Bass"):
+            elif k in ("drive", "Low guitar L", "Rhythm", "Lead", "Clean chords", "Chimes", "Bass"):
                 b = min(b, after)
                 if 0 < after - b <= 2:
                     b = after
@@ -135,8 +135,11 @@ def generate(group, parts=parts, sources=None):
             b = a + 1
             while b < stop and s == playing[b]:
                 b += 1
-            if group in ("Guitar I", "Chimes") and (bar < 32 or group == "Chimes") and b - a == 4:
-                choices = [4]
+            # A syncopated quarter or dotted quarter is a single gesture.
+            # Preserve the beat divisions of longer holds and all distinct
+            # attacks. At a voicing change the common tones still carry ties.
+            if s and b - a in (4, 6) and (a % SIZE == 0 or playing[a - 1] != s):
+                choices = [b - a]
             elif a % 6 == 0:
                 choices = [
                     d
@@ -157,4 +160,17 @@ def generate(group, parts=parts, sources=None):
     return score
 
 
-scores = {k: generate(k) for k in groups}
+def scorebook(source=None):
+    """The original ten staves or the band edition with its two overdubs."""
+    performance = Performance(source) if source else song
+    channels = dict(groups)
+    names, tags, signs = labels.copy(), short.copy(), clefs.copy()
+    order = [0, 1, 2, 3, 4, 5, 8, 6, 7, 9]
+    if source:
+        channels.update({"Low double": ("Low guitar L",), "Intro pad": ("Intro pad",)})
+        names.extend(["Low guitar double", "Intro pad"])
+        tags.extend(["Gtr. III", "Pad"])
+        signs.extend(["treble_8", "treble"])
+        order = [0, 1, 10, 2, 3, 4, 11, 5, 8, 6, 7, 9]
+    book = {k: generate(k, performance.parts, tracks) for k, tracks in channels.items()}
+    return book, names, tags, signs, order

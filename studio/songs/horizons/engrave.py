@@ -1,16 +1,12 @@
+import argparse
 from pathlib import Path
 
-from scoredata import (
-    BARS,
-    clefs,
-    drummap,
-    groups,
-    labels,
-    marks,
-    scores,
-    short,
-    to_name,
-)
+from scoredata import BARS, drummap, marks, scorebook, to_name
+
+cli = argparse.ArgumentParser()
+cli.add_argument("--source", type=Path, help="Fourteen-track band Source folder")
+scores, labels, short, clefs, order = scorebook(cli.parse_args().source)
+groups = list(scores)
 
 p = Path("paper/sources")
 p.mkdir(exist_ok=True, parents=True)
@@ -116,7 +112,7 @@ def write(indices, tag, label):
     )
     lines = [skeleton, r"\score {", r"\new StaffGroup <<" if full or duet else "<<"]
     for i in indices:
-        key = list(groups)[i]
+        key = groups[i]
         drum = i == 3
         name = short[i]
         lines.append(r"\new " + ("DrumStaff" if drum else "Staff") + " ")
@@ -145,7 +141,7 @@ def write(indices, tag, label):
                     lines.append(r'\bar "||"')
                 lines.append(r'\mark \markup \sans \fontsize #-1 \bold "' + marks[n] + '"')
             if not full and all(
-                len(scores[list(groups)[u]][n - 1]) == 1 and not scores[list(groups)[u]][n - 1][0][1]
+                len(scores[groups[u]][n - 1]) == 1 and not scores[groups[u]][n - 1][0][1]
                 for u in indices
             ):
                 skip = n
@@ -153,7 +149,7 @@ def write(indices, tag, label):
                     skip < BARS
                     and skip + 1 not in marks
                     and all(
-                        len(scores[list(groups)[u]][skip]) == 1 and not scores[list(groups)[u]][skip][0][1]
+                        len(scores[groups[u]][skip]) == 1 and not scores[groups[u]][skip][0][1]
                         for u in indices
                     )
                 ):
@@ -201,7 +197,10 @@ def write(indices, tag, label):
     (p / (tag + ".ly")).write_text("\n".join(lines) + "\n")
 
 
-write([0, 1, 2, 3, 4, 5, 8, 6, 7, 9], "00-Score", "Full score")
-for j, indices in enumerate([[0], [1], [2], [3], [4], [5, 8], [6], [7, 9]]):
+write(order, "00-Score", "Full score")
+parts = [[0], [1], [2], [3], [4], [5, 8], [6], [7, 9]]
+if len(order) > 10:
+    parts.extend([[10], [11]])
+for j, indices in enumerate(parts):
     name = {5: "Strings", 7: "Coda"}.get(j, labels[indices[0]])
     write(indices, f"{j + 1:02d}-" + name.replace(" ", "-"), name)

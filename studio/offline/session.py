@@ -7,7 +7,7 @@ import numpy as np
 import soundfile as sf
 
 from performance import label
-from prints import audio_item
+from session import audio_item
 
 from .band import SR
 
