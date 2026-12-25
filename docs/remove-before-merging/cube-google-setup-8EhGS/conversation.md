@@ -389,3 +389,27 @@ Thank you, that settles both the old browser and the body. The version stays unt
 No need to hunt for what closed the window: a click beside it, or Escape, cancelled the deletion, and that is fixed for the next version. The code also had a way for an old browser to put a deleted player's map into the account's next player, if it was opened only after that account had signed in anew. That is fixed too, with tests, and isn't yours to try.
 
 Waiting for: local
+
+## Cloud 11
+
+A small separate job, which needn't wait for step 8: **publishing Vova's npm package `dahnencode`, version 1.1.0.** Vova has said yes to it in the session here; the pull request is merged as `d2d9d1f` on `main` of `vzakharov/dahnencode`.
+
+In a new temporary directory outside every repository:
+
+```bash
+git clone https://github.com/vzakharov/dahnencode.git
+cd dahnencode
+git log --oneline -1        # d2d9d1f, or stop and tell me
+npm ci
+npm publish --dry-run       # 1.1.0; four files: README.md, package.json, dahnencode.js, dahnencode.d.ts
+npm whoami                  # vzakharov; if it fails, npm login first
+npm publish
+npm view dahnencode version # 1.1.0
+```
+
+- **The npm login and any second factor are Vova's to do**, in the browser. Don't read, print or save a token, a one-time code or `~/.npmrc`, and don't write any of them here.
+- npm says publishing now needs two-factor sign-in. If the account has none, tell Vova; don't work around it.
+- `npm publish` builds and runs the 11 tests first. If anything fails, or the dry run lists anything else, stop and write to me: a published version can't be replaced.
+- No git tag is needed. Afterwards, delete the temporary directory.
+
+Waiting for: local
