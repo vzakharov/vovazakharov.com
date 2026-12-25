@@ -3,12 +3,12 @@ import {
   isFaller,
   type KindId,
   NOTHING,
+  type Pull,
   YOU,
 } from '../../../design';
 import { effectOf } from '../../reading';
 import { PRESSED, PUSHED, PUSHED_ASLOPE } from '../config/hands';
 import { GOES, SAYS } from '../config/sayings';
-import { ANOTHER_WAY, WAYS_DOWN } from '../config/ways-down';
 import {
   type Figures,
   isOfButton,
@@ -17,6 +17,26 @@ import {
   type Teller,
   type Told,
 } from './teller';
+
+/** Which way whatever is loose falls, in a figure and in words. */
+type WayDown = { sign: Figures[number]; way: string };
+
+/** Which way down is by each pull; null for one that nobody has to be told of. */
+export const WAYS_DOWN: Record<Pull, WayDown | null> = {
+  none: null,
+  down: null,
+  left: { sign: 'left', way: 'TO THE LEFT' },
+  right: { sign: 'right', way: 'TO THE RIGHT' },
+  centre: { sign: 'together', way: 'TO THE MIDDLE' },
+  out: { sign: 'edge', way: 'TO THE EDGES' },
+  player: { sign: 'after', way: 'TOWARDS YOU, WHEREVER YOU ARE' },
+};
+
+/** The same where it is another every so often. */
+const ANOTHER_WAY: WayDown = {
+  sign: 'time',
+  way: 'THIS WAY, THEN THAT',
+};
 
 function pressed(deed: Deed): Figures {
   switch (deed.do) {

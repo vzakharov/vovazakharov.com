@@ -1,0 +1,16 @@
+export {
+  type AimGene,
+  AIMS,
+  type ChangeGene,
+  CHANGES,
+  type Genome,
+  type LayGene,
+  LAYS,
+  type LinkGene,
+  type MoveGene,
+  MOVES,
+  type PerilGene,
+  PERILS,
+  type TwistGene,
+  TWISTS,
+} from './config/genes';
