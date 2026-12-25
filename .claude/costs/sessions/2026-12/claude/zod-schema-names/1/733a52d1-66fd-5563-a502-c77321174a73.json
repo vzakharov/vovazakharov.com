@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 83,
-    "cacheWrite5mTokens": 201693,
-    "cacheWrite1hTokens": 235806,
-    "cacheReadTokens": 7589010,
-    "outputTokens": 55212,
-    "thinkingTokens": 10812,
-    "responses": 40,
-    "costUsd": 5.517287
+    "inputTokens": 92,
+    "cacheWrite5mTokens": 208282,
+    "cacheWrite1hTokens": 244775,
+    "cacheReadTokens": 8895434,
+    "outputTokens": 61320,
+    "thinkingTokens": 11819,
+    "responses": 45,
+    "costUsd": 6.0054647999999995
   },
   "estimate": {
-    "at": "2026-12-25T23:32:01.157Z",
-    "subjectLine": "refactor: plan one name shape for zod schemas and its lint rule",
+    "at": "2026-12-25T23:57:13.356Z",
+    "subjectLine": "refactor: one name shape for zod schemas, with a lint rule to hold it",
     "parts": [
       {
         "hours": 3.0,
         "grade": "senior",
         "role": "developer",
         "comment": "weighing naming conventions against 318 schemas, type derivation and two house checkers needs someone who knows how a repo-wide rename goes wrong"
+      },
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a symbol-aware rename across 157 files with proof that no wire or stored value moved, plus a type-aware lint rule and its tests, is compiler-API work"
       }
     ],
     "comment": null
@@ -48,39 +54,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmryxUjt5s6sRV4SCi",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T23:28:50.830Z",
-  "lastResponseAt": "2026-12-25T23:56:24.564Z",
+  "lastResponseAt": "2026-12-25T23:57:33.632Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 64,
+    "inputTokens": 69,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 235806,
-    "cacheReadTokens": 6391325,
-    "outputTokens": 42119,
-    "thinkingTokens": 7047,
-    "responses": 30,
-    "costUsd": 4.007349
+    "cacheWrite1hTokens": 244775,
+    "cacheReadTokens": 7288994,
+    "outputTokens": 45798,
+    "thinkingTokens": 7442,
+    "responses": 33,
+    "costUsd": 4.3322348
   },
   "subagents": {
-    "inputTokens": 19,
-    "cacheWrite5mTokens": 201693,
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 208282,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1197685,
-    "outputTokens": 13093,
-    "thinkingTokens": 3765,
-    "responses": 10,
-    "costUsd": 1.5099380000000002
+    "cacheReadTokens": 1606440,
+    "outputTokens": 15522,
+    "thinkingTokens": 4377,
+    "responses": 12,
+    "costUsd": 1.6732300000000002
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 83,
-      "cacheWrite5mTokens": 201693,
-      "cacheWrite1hTokens": 235806,
-      "cacheReadTokens": 7589010,
-      "outputTokens": 55212,
-      "thinkingTokens": 10812,
-      "responses": 40,
-      "costUsd": 5.517287
+      "inputTokens": 92,
+      "cacheWrite5mTokens": 208282,
+      "cacheWrite1hTokens": 244775,
+      "cacheReadTokens": 8895434,
+      "outputTokens": 61320,
+      "thinkingTokens": 11819,
+      "responses": 45,
+      "costUsd": 6.0054647999999995
     }
   },
   "warnings": [],
