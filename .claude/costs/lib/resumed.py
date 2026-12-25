@@ -14,7 +14,7 @@ so one that comes out short was cut."""
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from lib.billed import Event, Telemetry
 from lib.earlier import Earlier
@@ -81,6 +81,12 @@ def before_cuts(versions: Sequence[SessionCost]) -> List[SessionCost]:
     return [before for before, row in zip(versions, versions[1:]) if _lacks(row, before)]
 
 
+def lost_by(row: SessionCost, versions: Iterable[SessionCost]) -> Optional[SessionCost]:
+    """Of a row's older versions, the largest that counted something `row` does
+    not; None where `row` holds all of each."""
+    return max((v for v in versions if _lacks(row, v)), key=lambda v: v.total.cost_usd, default=None)
+
+
 def _uncut(copies: Sequence[SessionCost]) -> List[SessionCost]:
     """The copies that hold all an earlier one does, the latest first."""
     held: List[SessionCost] = []
@@ -130,6 +136,8 @@ def _joined(earlier: Earlier, row: SessionCost, now: SessionCost) -> SessionCost
         operator_words=OperatorWords(chat=earlier.chat + chat_words_of(now), review=0),
         first_response_at=row.first_response_at,
         last_response_at=now.last_response_at or earlier.through,
+        # The oldest table any part was priced under: `now` alone names today's.
+        prices_as_of=min(row.prices_as_of, now.prices_as_of),
         claude_code_total_usd=max(floors, default=None),
         total=earlier.total + now.total,
         own_turns=earlier.own_turns + now.own_turns,

@@ -5,10 +5,12 @@ paths:
   - .claude/costs/contribution.py
   - .claude/costs/post_words.py
   - .claude/costs/lib/totals.py
+  - .claude/costs/lib/checks.py
   - .claude/costs/lib/github.py
   - .claude/costs/lib/period.py
   - .claude/costs/lib/words.py
   - .claude/costs/test_totals.py
+  - .claude/costs/test_checks.py
   - .claude/costs/test_contribution.py
   - .claude/costs/test_github.py
   - .claude/costs/test_period.py
@@ -34,15 +36,16 @@ counted twice.
 **Across repositories, the rows are read off GitHub.** `--all-my-repos` reads
 `cost-ledger` and the default branch's tree of every repository the `gh` user
 can reach, unioned per repository as `.claude/costs/CLAUDE.md` § "Where rows
-live" unions them, and `--repo` just the ones named, so nothing needs cloning. A
-`report.py` older than the ledger branch reads the tree alone and undercounts a
-migrated repository. A repository counts by its ledger, not muthur's watermark:
-the ledger is opt-in, so a watermark alone has nothing to count. A row GitHub
-truncates stops the run, since a missing one understates every total it belongs
-to, and these rows are never written back: they are another branch's to change.
-Each row is rated by this checkout's `rates.json` plus the `rates.repo.json` on
-its own repository's `cost-ledger`, since it may name a role only that
-repository rates.
+live" unions them, and `--repo` just the ones named, so nothing needs cloning.
+The ledgers' history is not read, so a row priced from a cut transcript goes
+unnamed there. A `report.py` older than the ledger branch reads the tree alone
+and undercounts a migrated repository. A repository counts by its ledger, not
+muthur's watermark: the ledger is opt-in, so a watermark alone has nothing to
+count. A row GitHub truncates stops the run, since a missing one understates
+every total it belongs to, and these rows are never written back: they are
+another branch's to change. Each row is rated by this checkout's `rates.json`
+plus the `rates.repo.json` on its own repository's `cost-ledger`, since it may
+name a role only that repository rates.
 
 **`contribution.py` is one branch's figures** — dollars, senior-hours, the
 operator's words and the branch's lines per extension — now, or `--at` a past
@@ -74,10 +77,10 @@ means only that the session kept going, which every row's last turn does.
 
 Without events, a row misses what Claude Code counts and the transcript does not
 record as a response: prompt suggestions, which are full-context calls on the
-session's own model, and each compact's own request. They measured a few percent
-of a session's spend; reading a subagent's file short of its spend was seven,
-which is the failure this check exists to catch. A row with events has them in
-its total.
+session's own model, and each compact's own request. They measured about 3% of
+spend; reading a subagent's file short of its spend was 7%, which is the failure
+this check exists to catch, so the tolerance, `SHORTFALL` in `lib/checks.py`,
+sits between the two. A row with events has those calls in its total.
 
 **The usage panel is not a third opinion, and what breaks it is compaction.**
 Against a session that has never compacted it agrees to within 1%, and each
