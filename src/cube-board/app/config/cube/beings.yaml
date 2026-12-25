@@ -106,7 +106,7 @@ items:
     updated: [2026-12-25T18:20:01.000Z, agent:cube]
     box: [12528, 8690, 380, yellow]
     icon: 🗣️
-    text: 'Every player has a name to say out loud, first name and surname: Mey Buzbof. It is their ID in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”. Then rooms got the same names, in capitals, on signs. Six syllables now borrow a J'
+    text: 'Every player has a name to say out loud, first name and surname: Mey Buzbof. It is their ID in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”. Then rooms got names made the same way, in capitals, on signs. Six syllables now borrow a J'
     fresh: true
   - id: being-face
     type: sticky

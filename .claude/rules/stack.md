@@ -44,6 +44,7 @@ python3 src/kernel/scripts/lib/test_ctc.py # forced alignment  │
 python3 src/music/scripts/song-intake/test_song_facts.py # spectrogram facts │
 python3 scripts/five-percent-verdicts/{test_tally,test_answered,tally}.py # verdicts │
 python3 scripts/memo/test_memo.py # the lead/member channel     │
+python3 scripts/test_muthur_unrecorded.py # sync's unrecorded edits │
 scripts/check-squash-message.sh # squash proposal size          │
 scripts/check-skill-catalog.sh  # skill @-references            │
 scripts/check-markdown-tables.sh # no tables, while markdown.md is │
@@ -207,7 +208,7 @@ Nineteen things about that list are deliberate:
   hours in one container) sit commented out there while they are cut down,
   `vet.sh`'s `probe` and `play` phases running them by hand. `pnpm test` is the
   run by hand, over only the tests the branch reached
-  (`.claude/rules/testing.md`). Six Python suites sit beside it:
+  (`.claude/rules/testing.md`). Seven Python suites sit beside it:
   `src/kernel/scripts/lib/test_hearing.py`, for
   `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
   `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
@@ -217,9 +218,10 @@ Nineteen things about that list are deliberate:
   `test_answered.py`, whose entry also runs `tally.py --check` over the
   committed verdicts, since a malformed row would otherwise surface only when
   the next article is written from them. `scripts/memo/test_memo.py` passes
-  notes between two clones of a temporary origin. `answered.py` itself, which
-  finds a missing row, reads the PR's threads, so `/finalize` runs it rather
-  than vet.
+  notes between two clones of a temporary origin, and
+  `scripts/test_muthur_unrecorded.py` compares two temporary repositories.
+  `answered.py` itself, which finds a missing row, reads the PR's threads, so
+  `/finalize` runs it rather than vet.
 - **The last twelve read the agent infrastructure itself and write nothing
   another check reads, which is why they overlap the rest safely.**
   `scripts/check-skill-catalog.sh` asserts that every `@`-reference into

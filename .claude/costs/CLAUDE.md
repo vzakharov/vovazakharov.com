@@ -46,6 +46,14 @@ id, the later by `lib/rows.py`'s `recency` winning. The tree side is how a
 repository that has not migrated still counts, and how a copy that reached the
 trunk without `/finalize` is counted once.
 
+**A row can hold what no transcript does.** A session that moved to a new
+container may have a cut transcript, so its row's `earlier` carries what was
+counted before the cut (`lib/resumed.py`). A branch whose hook predates that
+cuts the row itself. The session's next turn on this code puts it back from the
+row's older versions on the ledger; until then `report.py` names the row, with
+what it once counted, and a session that takes no more turns has it rebuilt from
+those versions by hand.
+
 What each failure costs:
 
 - **A push that loses the ledger's tip** to another session re-reads it and
@@ -64,9 +72,9 @@ What each failure costs:
 The ledger reads as what each branch cost, session by session, and only the
 ledger sees every session on a branch, so it decides the path. The display copy
 goes where the local copy of the ledger files it (`ledger.py path-for`), which
-is as fresh as the last `Stop` hook's fetch, so a session's first commit before
-its first `Stop` can take an ordinal the ledger then gives another session; its
-next commit moves it. `lib/filing.py` holds the rules.
+is as fresh as the clone's last fetch of it, so a commit can take an ordinal the
+ledger then gives another session; the session's next commit moves it.
+`lib/filing.py` holds the rules.
 
 - **`<YYYY-MM>` is the month of the branch's first filed session**, fixed once
   the branch has a directory, so a branch never splits across months: the trunk
@@ -110,12 +118,12 @@ in.
   arrives as a `user` record — so only the events price it. One compaction of a
   230k-token context with a warm cache measured about $0.22, most of it output.
 - **A rate that changed after a row was written.** Each row records the
-  `pricesAsOf` it was priced under and is never re-priced — its transcript is
-  usually gone by then — so a table update applies forward only, and `report.py`
-  prints the table's age and how many rows were priced under an older one. The
-  unpriced-pair error catches a **new** `(model, speed)` pair and is blind to a
-  number that changed; the `cost-state` comparison (`costs-report.md`) is what
-  covers that.
+  `pricesAsOf` it was priced under, the oldest where containers priced it in
+  parts, and is never re-priced — its transcript is usually gone by then — so a
+  table update applies forward only, and `report.py` prints the table's age and
+  how many rows were priced under an older one. The unpriced-pair error catches
+  a **new** `(model, speed)` pair and is blind to a number that changed; the
+  `cost-state` comparison (`costs-report.md`) is what covers that.
 - **Repositories the token cannot reach.** `--all-my-repos` sees what the `gh`
   user sees, so an organization that enforces SAML SSO is out of reach until the
   token is authorized for it.

@@ -23,25 +23,52 @@ record" holds the three rules this file keeps.
   as `{chat, review, threads}` with `reviewPosts` and `threadPosts`,
   `branchLines`, `estimate.subjectLine`, `.claude/costs/contribution.py`,
   `.claude/costs/post_words.py`, and `scripts/gh_export/review_words.py`
-  recording review words at PR export. Built for the island case study's
+  recording review words at PR export, called from
+  `scripts/export-github-item.py` with the session id
+  `.claude/hooks/prompt-handle-pr-export.sh` passes it.
+  `.claude/costs/session_cost.py` folds the posts and lines into the row,
+  `.claude/costs/lib/identity.py` tells the words a person typed, and
+  `.claude/costs/estimate.py`, `.claude/costs/lib/estimate_model.py` and
+  `.claude/costs/hooks/estimate-notice.sh` carry `--subject`;
+  `.claude/costs/check_estimates.py` also fails a row left short of these
+  fields. Their tests differ with them: `.claude/costs/test_estimate.py`,
+  `.claude/costs/test_estimate_notice.py` and
+  `.claude/costs/test_check_estimates.py`. A resumed session's `earlier` carries
+  its `chat` words for the same reason (`.claude/costs/lib/earlier.py`,
+  `.claude/costs/lib/resumed.py`, and `.claude/costs/lib/pricing.py`, which
+  counts only the prompts inside its `span`). Built for the island case study's
   comparison; a source edit to these files is merged around them, and the lot is
   a candidate to carry upstream.
+- **A row leaves out an `earlier` or a telemetry `lastAt` it has no value for**,
+  where the source writes null: `names_but_empty` in
+  `.claude/costs/lib/shape.py`, called from `.claude/costs/lib/rows.py` and
+  `.claude/costs/lib/billed.py`, and the check in
+  `.claude/costs/test_resumed.py`.
 - **The cost docs are split by need, ahead of the source**:
   `.claude/costs/CLAUDE.md` keeps what every session in `.claude/costs/` needs,
   and the rest is six path-scoped rules, `.claude/rules/costs-*.md`, each
   loading on the files it governs (6181be01). A source edit to the costs
   `CLAUDE.md` lands in whichever of the seven holds its topic now, and the split
   is a candidate to carry upstream — the operator asked that it reach muthur.
+  The files citing a section that moved name its rule instead, and differ in
+  nothing else: `.claude/costs/lib/transcript.py`,
+  `.claude/costs/lib/orientation.py`, `.claude/costs/oriented.py`,
+  `.claude/costs/hooks/start-telemetry-receiver.sh`,
+  `.claude/costs/hooks/stop-session-cost.sh` and `.claude/cold-cache/CLAUDE.md`.
+  `.claude/costs/hooks/stage-cost-row.sh` differs in its comments alone, which
+  name each case it stages nothing in where the source cites the section.
 - **The ledger also prices hand-fed Codex usage, ahead of the source**:
   `.claude/costs/import_codex.py` with `.claude/costs/test_import_codex.py` and
   `.claude/rules/costs-codex-import.md`; OpenAI rates in
   `.claude/costs/prices.json`; the 30-minute and 12-hour cache-write rates and
   token counts in `.claude/costs/lib/tally.py`, read per provider by
   `.claude/costs/lib/prices.py`; `append_row`'s `reconcile` hook in
-  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/report.py` skipping
-  `codex-` rows in its Claude Code total check. Claude rows stay byte-identical,
-  so a source edit to these files is merged around the additions rather than
-  ported over them.
+  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/lib/checks.py`, with
+  `.claude/costs/test_checks.py`, skipping `codex-` rows in the Claude Code
+  total check. `.claude/costs/report.py`'s header says "the models' API rates"
+  where the source says Claude's. Claude rows stay byte-identical, so a source
+  edit to these files is merged around the additions rather than ported over
+  them.
 - **Issues are filed by hand here**, `/propose-issue` being declined below, so
   every source passage that hands filing to it says the mechanics instead:
   `.claude/skills/go/SKILL.md` (the parent first where it does not exist),
@@ -111,24 +138,68 @@ record" holds the three rules this file keeps.
   `corepack enable pnpm` and `pnpm install --frozen-lockfile` where the source
   ships a TODO, and the `.claude/artifacts/` install line without the source's
   prettier warm-up.
-- **`.claude/artifacts/`** — taken byte for byte, its `vet.sh` included, and run
-  by nothing here: like `scripts/gh_export/`, its suite stays where its code is
-  edited, so `scripts/vet.sh` has no artifacts line, and the root ESLint,
-  Prettier, knip and line-limit configs skip the tree (`.prettierignore` because
-  the source formats it to its own style and Prettier pin). The board's focus
-  file stays at the flat `docs/remove-before-merging/review-focus.json` that
+- **`.claude/artifacts/`** — the source's copy, `vet.sh` included, but for the
+  files named here, and run by nothing here: like `scripts/gh_export/`, its
+  suite stays at the source, so `scripts/vet.sh` has no artifacts line, and the
+  root ESLint, Prettier, knip and line-limit configs skip the tree
+  (`.prettierignore` because the source formats it to its own style and Prettier
+  pin). A source edit to a file below is merged around what it carries, and each
+  is a candidate to carry upstream:
+  - **The board shows pictures**, published as files beside the page:
+    `.claude/artifacts/src/review-board/scripts/build.ts`,
+    `.claude/artifacts/src/review-board/scripts/collect.ts`,
+    `.claude/artifacts/src/review-board/scripts/collect.test.ts`,
+    `.claude/artifacts/src/review-board/shared/review-data/schema.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/file-diff.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/file-diff.test.ts`,
+    `.claude/artifacts/src/review-board/entities/file/model/view-file-url.test.ts`,
+    `.claude/artifacts/src/review-board/pages/board/card/ui/file-card.ts` and
+    `.claude/artifacts/src/review-board/app/styles/_card.scss`, with
+    `.claude/artifacts/src/review-board/scripts/images.ts` and
+    `.claude/artifacts/src/review-board/scripts/git.ts`, which are not at the
+    source.
+  - **The collector leaves off every path `.gitattributes` marks
+    `linguist-generated`**:
+    `.claude/artifacts/src/review-board/scripts/generated.ts`, called from
+    `collect.ts`. It was sent to the source on the operator's ask; once the
+    source carries it, the sync takes the source's version and this item goes.
+  - **WGSL and WESL are highlighted**:
+    `.claude/artifacts/src/review-board/shared/lib/highlight.ts` and
+    `.claude/artifacts/src/review-board/shared/lib/highlight.test.ts`.
+  - **A second app, `blind-test`**, which the source does not have, adds its
+    entry to `.claude/artifacts/package.json` and
+    `.claude/artifacts/src/masd.json`.
+  - **`masd-check` asks for a promotion only where the sub-slice has a layer to
+    land on**, so there is no `masd-disable promotion` marker:
+    `.claude/artifacts/scripts/lib/sub-slices/promotion.ts`,
+    `.claude/artifacts/scripts/lib/masd-marker.ts`,
+    `.claude/artifacts/scripts/masd-check-sub-slices.test.ts` and
+    `.claude/artifacts/scripts/masd-check.README.md`.
+
+  The board's focus file stays at the flat
+  `docs/remove-before-merging/review-focus.json` that
   `.claude/artifacts/src/review-board/scripts/focus.ts` names, rather than under
-  `scripts/working-dir.sh`'s folder, so the vendored code needs no edit; a
-  per-branch path there is a candidate to carry upstream. One edit is ahead of
-  the source, sent there on the operator's ask: the board's collector leaves off
-  every path `.gitattributes` marks `linguist-generated`
-  (`.claude/artifacts/src/review-board/scripts/generated.ts`, called from
-  `collect.ts`); once the source carries it, the next sync takes the source's
-  version and this sentence goes. The pinned-base file,
-  `docs/remove-before-merging/review-base`, stays flat for the focus file's
-  reason.
+  `scripts/working-dir.sh`'s folder, so that file needs no edit; a per-branch
+  path there is a candidate to carry upstream. The pinned-base file,
+  `docs/remove-before-merging/review-base`, stays flat for the same reason.
+
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
+- **`.claude/keepalive/test_keepalive.py`** — one test more: a response written
+  after the watcher starts replaces its deadline.
+- **`.claude/skills/polish/SKILL.md` and `.claude/skills/polish/passes.md`** — a
+  third pass, `/five-percent`, which the source does not have, and the brief
+  naming what the conversation ruled out.
+- **`.claude/skills/review-board/SKILL.md`** — the board's images are published
+  as files beside the page, in batches, rather than held in it.
+- **`.claude/skills/from-branch/SKILL.md`** — fast-forwards with `git merge`
+  from the ref it has just fetched, where the source pulls.
+- **`.claude/skills/finalize/attest.md`** — points at `CLAUDE.md` § "GitHub
+  comments" for the footer, whose rule here is that it signs alone.
+- **`scripts/staged.sh` and `scripts/check-skill-catalog.sh`** — `resolve` takes
+  many paths at once, so the check scans every staged file through its copy.
+- **`scripts/session-qa.py`** — a dump's part also stays under this repo's
+  400-line limit, with `--spare-lines` for what the caller adds to it.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
   here by them and possibly ahead of the source's. Another operator's file is
   their own, never a port.
@@ -160,14 +231,17 @@ record" holds the three rules this file keeps.
   rather than citing the source's `CLAUDE.md` clause, and reads the catalog link
   as any skill's `catalog.md`.
 - **`.claude/skills/update-muthur/SKILL.md`** — hydrated for this repo, where
-  the source ships a stub, its watermark section describing this repo's file,
-  with paragraphs of its own: the record naming a renamed path the source's way,
-  Step 3's backtick match, the unit of triage, the renumbered-reference trap,
-  the passes that leave a `take` verbatim, the clone with no working tree, and
-  the merge of an unmentioned path. It drops what addresses a repo this one is
-  not: one with no record, one without the PR loop, one with no standing answer
-  to opt-in rows (offered by their own path at the source), and one still
-  carrying the source's cost rows, which live on `cost-ledger` here.
+  the source ships a stub, its session-start section in
+  `.claude/skills/update-muthur/offer.md`, its watermark section describing this
+  repo's file, with paragraphs of its own: the record naming a renamed path the
+  source's way, Step 3's backtick match, the unrecorded differences listed
+  before triage (`scripts/muthur-unrecorded.py`, not at the source), the unit of
+  triage, the renumbered-reference trap, the passes that leave a `take`
+  verbatim, the clone with no working tree, and the merge of an unmentioned
+  path. It drops what addresses a repo this one is not: one with no record, one
+  without the PR loop, one with no standing answer to opt-in rows (offered by
+  their own path at the source), and one still carrying the source's cost rows,
+  which live on `cost-ledger` here.
 
 ## Declined
 
