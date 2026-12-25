@@ -7,28 +7,29 @@ import {
   type Drawing,
   JOTTED_ON,
   MOST_JOTTED,
-  type Stroke,
   STROKES,
 } from '@/cube/shared/backend-protocol';
 
 import {
   added,
-  inkLeft,
   isOnSheet,
   leaving,
   lifted,
   moved,
   type Pass,
+  roomLeft,
   SLOWEST,
   touched,
 } from './pen';
+
+const RED = { ink: 0xb0_28_30 };
 
 /** How often a hand's place is told, in ms. */
 const EVERY = 8;
 
 /** The passes of a pen whose hand is at `place(ms)`, one for each time it is told, for `lasts` ms. */
 function passes(place: (at: number) => Point, lasts: number): Pass[] {
-  const all = [touched({ ...place(0), timeStamp: 0 })];
+  const all = [touched(RED, { ...place(0), timeStamp: 0 })];
   for (let timeStamp = EVERY; timeStamp <= lasts; timeStamp += EVERY) {
     const last = all.at(-1);
     if (last) all.push(moved(last, { ...place(timeStamp), timeStamp }));
@@ -36,14 +37,15 @@ function passes(place: (at: number) => Point, lasts: number): Pass[] {
   return all;
 }
 
-const drawn = (place: (at: number) => Point, lasts: number): Stroke => {
+/** The points such a pen leaves. */
+const drawn = (place: (at: number) => Point, lasts: number): number[] => {
   const last = passes(place, lasts).at(-1);
   assert.ok(last);
-  return lifted(last);
+  return lifted(last).points;
 };
 
-/** The lengths from each point of `stroke` to the next. */
-const stretches = (stroke: Stroke): number[] =>
+/** The lengths from each point of a stroke to the next. */
+const stretches = (stroke: readonly number[]): number[] =>
   Array.from({ length: stroke.length / 2 - 1 }, (_, i) => {
     const [x = 0, y = 0, nextX = 0, nextY = 0] = stroke.slice(i * 2, i * 2 + 4);
     return Math.hypot(nextX - x, nextY - y);
@@ -64,9 +66,16 @@ const loop = (at: number): Point => ({
 const corner = (at: number): Point =>
   at < 24 ? { x: 100 + at * 5, y: 100 } : { x: 220, y: 100 + (at - 24) * 5 };
 
-/** A stroke of `points` points, each a new place. */
-const long = (points: number): Stroke =>
-  Array.from({ length: points }, (_, i) => [(i * 7) % 700, i % 1000]).flat();
+/** A stroke of `count` points, each a new place. */
+const long = (count: number) => ({
+  ...RED,
+  points: Array.from({ length: count }, (_, i) => [
+    (i * 7) % 700,
+    i % 1000,
+  ]).flat(),
+});
+
+const DOT = { ...RED, points: [5, 5] };
 
 describe('a stroke', () => {
   it('has its points farther apart the faster the pen went', () => {
@@ -92,10 +101,8 @@ describe('a stroke', () => {
   });
 
   it('is one point where the pen only touched, or shook where it stood', () => {
-    assert.deepEqual(
-      lifted(touched({ x: 10.4, y: 20.6, timeStamp: 0 })),
-      [10, 21],
-    );
+    const touch = touched(RED, { x: 10.4, y: 20.6, timeStamp: 0 });
+    assert.deepEqual(lifted(touch), { ...RED, points: [10, 21] });
     const shaken = drawn((at) => ({ x: 200 + ((at / 8) % 2), y: 200 }), 400);
     assert.deepEqual(shaken, [200, 200]);
   });
@@ -103,14 +110,14 @@ describe('a stroke', () => {
   it('never moves a point the pen has left', () => {
     const all = passes(loop, 1000);
     const whole = drawn(loop, 1000);
-    for (const { stroke } of all) {
-      assert.deepEqual(whole.slice(0, stroke.length), stroke);
+    for (const { points } of all) {
+      assert.deepEqual(whole.slice(0, points.length), points);
     }
   });
 
   it('stays on the sheet, in its whole units', () => {
     const stroke = drawn((at) => ({ x: at * 1.3 - 60, y: 990 + at / 9 }), 700);
-    assert.ok(STROKES.safeParse([stroke]).success);
+    assert.ok(STROKES.safeParse([{ ...RED, points: stroke }]).success);
   });
 });
 
@@ -135,23 +142,23 @@ describe('the edge of the sheet', () => {
   });
 });
 
-describe('the ink', () => {
+describe('the room on a sheet', () => {
   it('ends with the points a drawing may have', () => {
     const nearly: Drawing = [long(MOST_JOTTED.points - 3)];
-    assert.equal(inkLeft(nearly), 3);
-    const dry = added(nearly, long(10));
-    assert.deepEqual(dry.at(-1), long(3));
-    assert.equal(inkLeft(dry), 0);
-    assert.equal(added(dry, [1, 1]), dry);
-    assert.ok(STROKES.safeParse(dry).success);
+    assert.equal(roomLeft(nearly), 3);
+    const full = added(nearly, long(10));
+    assert.deepEqual(full.at(-1), long(3));
+    assert.equal(roomLeft(full), 0);
+    assert.equal(added(full, DOT), full);
+    assert.ok(STROKES.safeParse(full).success);
   });
 
   it('ends with the strokes a drawing may have', () => {
-    const dots = Array.from({ length: MOST_JOTTED.strokes - 1 }, () => [5, 5]);
-    assert.ok(inkLeft(dots) > 0);
-    const dry = added(dots, [6, 6]);
-    assert.equal(inkLeft(dry), 0);
-    assert.equal(added(dry, [7, 7]), dry);
-    assert.ok(STROKES.safeParse(dry).success);
+    const dots = Array.from({ length: MOST_JOTTED.strokes - 1 }, () => DOT);
+    assert.ok(roomLeft(dots) > 0);
+    const full = added(dots, DOT);
+    assert.equal(roomLeft(full), 0);
+    assert.equal(added(full, DOT), full);
+    assert.ok(STROKES.safeParse(full).success);
   });
 });

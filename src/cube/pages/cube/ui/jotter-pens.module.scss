@@ -1,0 +1,80 @@
+@use '../../../../../styles/unseen';
+
+$raised: 10px;
+
+// One row, its pens drawn closer together the more there are, and scrolled
+// once they are too many for the screen; its top leaves room for the one raised.
+.pens {
+  display: flex;
+  justify-content: safe center;
+  min-width: 0;
+  margin: 0;
+  padding: $raised 0 0;
+  overflow: auto hidden;
+  border: 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.pen {
+  position: relative;
+  display: flex;
+  flex: 0 1 44px;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 0 6px;
+  cursor: pointer;
+
+  // The line under the pen in use, and the one it would be.
+  &::after {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 1px;
+    background: none;
+    content: '';
+  }
+
+  &:hover::after {
+    background: rgb(255 255 255 / 35%);
+  }
+
+  &.inUse::after {
+    background: rgb(255 255 255 / 90%);
+  }
+
+  &:has(:focus-visible) {
+    border-radius: 6px;
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+.biro {
+  width: 21px;
+  height: 56px;
+  transition: transform 120ms ease-out;
+
+  .inUse & {
+    transform: translateY(-$raised);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// As light as the paper, so an ink that reads on the one shows on the other.
+.barrel {
+  fill: rgb(244 241 232 / 100%);
+}
+
+.tip {
+  fill: rgb(200 204 212 / 100%);
+}
+
+.unseen {
+  @include unseen.text;
+}

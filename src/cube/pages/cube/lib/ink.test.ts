@@ -6,8 +6,14 @@ import {
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
+import { hex, linear, type Rgb } from '@/cube/shared/lib/colour';
 
 import { drawInk, drawPart, type Inking, LOOKS_AHEAD } from './ink';
+import { SHEET_TONE } from './sheet-paper';
+
+const BLUE = { ink: 0x1f_29_6f };
+const RED = { ink: 0xb0_28_30 };
+const OLIVE = { ink: 0x6f_6f_00 };
 
 const FULL = { width: JOTTED_ON.wide, height: JOTTED_ON.tall };
 
@@ -15,6 +21,7 @@ const FULL = { width: JOTTED_ON.wide, height: JOTTED_ON.tall };
 function noted() {
   const marks: string[] = [];
   const widths: number[] = [];
+  const tones = new Set<string>();
   const scales: number[][] = [];
   let path: string[] = [];
   const context: Inking = {
@@ -47,6 +54,9 @@ function noted() {
     },
     stroke: () => {
       widths.push(context.lineWidth);
+      if (typeof context.strokeStyle === 'string') {
+        tones.add(context.strokeStyle);
+      }
       marks.push(
         `${JSON.stringify(context.strokeStyle)} ${context.lineWidth} ${path.join(' ')}`,
       );
@@ -55,7 +65,7 @@ function noted() {
       marks.push(`${JSON.stringify(context.fillStyle)} ${path.join(' ')}`);
     },
   };
-  return { context, marks, widths, scales };
+  return { context, marks, widths, tones, scales };
 }
 
 const marksOf = (drawing: Drawing, sized = FULL): string[] => {
@@ -71,14 +81,28 @@ const widthOf = (stroke: Stroke): number => {
   return widths.reduce((sum, width) => sum + width, 0) / widths.length;
 };
 
-const wave: Stroke = Array.from({ length: 24 }, (_, i) => [
-  60 + i * 22,
-  Math.round(400 + 60 * Math.sin(i / 2)),
-]).flat();
+const wave: Stroke = {
+  ...BLUE,
+  points: Array.from({ length: 24 }, (_, i) => [
+    60 + i * 22,
+    Math.round(400 + 60 * Math.sin(i / 2)),
+  ]).flat(),
+};
 
 /** A straight stroke whose points are `apart`. */
-const straight = (apart: number): Stroke =>
-  Array.from({ length: 6 }, (_, i) => [50 + i * apart, 200]).flat();
+const straight = (apart: number): Stroke => ({
+  ...BLUE,
+  points: Array.from({ length: 6 }, (_, i) => [50 + i * apart, 200]).flat(),
+});
+
+const light = (colour: Rgb): number => {
+  const [r, g, b] = linear(colour);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+};
+
+/** How `colour` stands against the sheet, as WCAG counts contrast. */
+const contrast = (colour: number): number =>
+  light(SHEET_TONE) / light(hex(colour));
 
 describe('drawInk', () => {
   it('draws one drawing the same way every time', () => {
@@ -86,17 +110,42 @@ describe('drawInk', () => {
   });
 
   it('draws a stroke of one point as one dot', () => {
-    const marks = marksOf([[100, 200]]);
+    const marks = marksOf([{ ...BLUE, points: [100, 200] }]);
     assert.equal(marks.length, 1);
     assert.match(marks[0] ?? '', /O100,200,/);
   });
 
   it('draws a point told twice as if it were told once', () => {
-    assert.deepEqual(marksOf([[100, 200, 100, 200]]), marksOf([[100, 200]]));
+    assert.deepEqual(
+      marksOf([{ ...BLUE, points: [100, 200, 100, 200] }]),
+      marksOf([{ ...BLUE, points: [100, 200] }]),
+    );
   });
 
   it('draws a fast stroke thinner than a slow one', () => {
     assert.ok(widthOf(straight(100)) < widthOf(straight(6)) * 0.8);
+  });
+
+  it('draws each stroke in its own ink, whatever is under it', () => {
+    const red = { ...wave, ...RED };
+    assert.deepEqual(marksOf([wave, red]), [
+      ...marksOf([wave]),
+      ...marksOf([red]),
+    ]);
+    assert.notDeepEqual(marksOf([red]), marksOf([wave]));
+  });
+
+  it('lays an ink both darker and lighter than its colour, and never lost on the sheet', () => {
+    for (const { ink } of [BLUE, RED, OLIVE]) {
+      const { context, tones } = noted();
+      drawInk(context, [{ ...wave, ink }], FULL);
+      const stands = [...tones].map((tone) =>
+        contrast(Number.parseInt(tone.slice(1), 16)),
+      );
+      assert.ok(Math.max(...stands) > contrast(ink));
+      assert.ok(Math.min(...stands) < contrast(ink));
+      assert.ok(Math.min(...stands) > 1.5);
+    }
   });
 
   it('fits the sheet to the canvas', () => {
@@ -109,12 +158,13 @@ describe('drawInk', () => {
 describe('drawPart', () => {
   it('draws a stroke as it grows just as the whole of it is drawn', () => {
     const { context, marks } = noted();
-    const last = wave.length / 2 - 1;
+    const last = wave.points.length / 2 - 1;
     let from = 0;
     for (let reached = 1; reached <= last; reached += 1) {
       const to = reached === last ? last : reached - LOOKS_AHEAD;
       if (to <= from) continue;
-      drawPart(context, wave.slice(0, (reached + 1) * 2), { from, to }, FULL);
+      const points = wave.points.slice(0, (reached + 1) * 2);
+      drawPart(context, { ...BLUE, points }, { from, to }, FULL);
       from = to;
     }
     assert.deepEqual(marks, marksOf([wave]));

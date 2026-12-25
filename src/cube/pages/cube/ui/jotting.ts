@@ -2,6 +2,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import {
   type Drawing,
+  type Inked,
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
@@ -9,12 +10,12 @@ import {
 import { drawInk, drawPart, LOOKS_AHEAD } from '../lib/ink';
 import {
   added,
-  inkLeft,
   isOnSheet,
   leaving,
   lifted,
   moved,
   type Pass,
+  roomLeft,
   type Spot,
   touched,
 } from '../lib/pen';
@@ -35,8 +36,9 @@ type Layers = {
   wet: HTMLCanvasElement;
 };
 
-/** The pointer that is drawing, as it landed, and what it has drawn since. */
+/** The pointer that is drawing, as it landed, with the pen in it, and what it has drawn since. */
 type Hand = Pick<PointerEvent, 'pointerId' | 'pointerType' | 'timeStamp'> & {
+  pen: Inked;
   last: Spot;
   /** The stroke it is drawing; null while it is past the sheet's edge. */
   pass: Pass | null;
@@ -47,6 +49,8 @@ type Hand = Pick<PointerEvent, 'pointerId' | 'pointerType' | 'timeStamp'> & {
 export type Jotting = CanDispose & {
   /** Has `drawing` on the sheet, under whatever stroke is being drawn. */
   show: (drawing: Drawing) => void;
+  /** Takes `pen` to draw with from the next stroke on; null draws nothing. */
+  take: (pen: Inked | null) => void;
 };
 
 function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -55,7 +59,7 @@ function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
-const lastPoint = (stroke: Stroke): number => stroke.length / 2 - 1;
+const lastPoint = ({ points }: Stroke): number => points.length / 2 - 1;
 
 /** Inks `stroke` from its point `from` on. */
 function inkFrom(
@@ -76,7 +80,7 @@ const isSame = (a: Drawing, b: Drawing): boolean =>
   a.length === b.length && a.every((stroke, i) => stroke === b[i]);
 
 /**
- * The pen over `sheet`: what a mouse, a finger or a stylus draws is on the
+ * A pen over `sheet`, none until one is taken: what a mouse, a finger or a stylus draws is on the
  * canvases at once, and as the pen lifts `onDrawn` hears what is on the
  * sheet. A second finger draws nothing, nor does a palm, nor any touch once a
  * stylus has drawn.
@@ -89,6 +93,7 @@ export function openJotting(
   const { dry, wet } = layers;
   const [paper, over] = [contextOf(dry), contextOf(wet)];
   let onSheet: Drawing = [];
+  let taken: Inked | null = null;
   let hand: Hand | null = null;
   let hasStylus = false;
 
@@ -97,10 +102,9 @@ export function openJotting(
     over.clearRect(0, 0, wet.width, wet.height);
     const pass = hand?.pass ?? null;
     if (hand === null || pass === null) return;
-    const { stroke } = pass;
-    const settled = lastPoint(stroke) - LOOKS_AHEAD;
+    const settled = lastPoint(pass) - LOOKS_AHEAD;
     if (settled > hand.inkedTo) {
-      inkFrom(paper, stroke, hand.inkedTo, settled);
+      inkFrom(paper, pass, hand.inkedTo, settled);
       hand.inkedTo = settled;
     }
     inkFrom(over, lifted(pass), hand.inkedTo);
@@ -118,8 +122,9 @@ export function openJotting(
   const lift = (drawing: Hand): void => {
     if (drawing.pass === null) return;
     onSheet = added(onSheet, lifted(drawing.pass));
-    // As much of the stroke as there was ink for.
-    inkFrom(paper, onSheet.at(-1) ?? [], drawing.inkedTo);
+    // As much of the stroke as there was room for.
+    const stroke = onSheet.at(-1);
+    if (stroke !== undefined) inkFrom(paper, stroke, drawing.inkedTo);
     drawing.pass = null;
     drawing.inkedTo = 0;
     onDrawn(onSheet);
@@ -142,12 +147,12 @@ export function openJotting(
 
   /** Moves the pen on to `spot`; past the sheet's edge it draws nothing. */
   const go = (drawing: Hand, spot: Spot): void => {
-    const { last, pass } = drawing;
+    const { pen, last, pass } = drawing;
     drawing.last = spot;
     if (isOnSheet(spot)) {
-      const next = moved(pass ?? touched(leaving(spot, last)), spot);
+      const next = moved(pass ?? touched(pen, leaving(spot, last)), spot);
       drawing.pass = next;
-      if (next.stroke.length / 2 >= inkLeft(onSheet)) lift(drawing);
+      if (next.points.length / 2 >= roomLeft(onSheet)) lift(drawing);
     } else if (pass !== null) {
       drawing.pass = moved(pass, leaving(last, spot));
       lift(drawing);
@@ -167,10 +172,10 @@ export function openJotting(
       hasStylus = true;
       if (hand?.pointerType === 'touch') drop();
     }
-    if (hand !== null) return;
-    const last = spotOf(event);
-    const pass = inkLeft(onSheet) === 0 ? null : touched(last);
-    hand = { pointerId, pointerType, timeStamp, last, pass, inkedTo: 0 };
+    if (hand !== null || taken === null) return;
+    const [pen, last] = [taken, spotOf(event)];
+    const pass = roomLeft(onSheet) === 0 ? null : touched(pen, last);
+    hand = { pointerId, pointerType, timeStamp, pen, last, pass, inkedTo: 0 };
     wet.setPointerCapture(pointerId);
     ink();
   };
@@ -180,7 +185,7 @@ export function openJotting(
     // Every place it has been since the last frame, where the browser says.
     const all = event.getCoalescedEvents();
     for (const each of all.length === 0 ? [event] : all) {
-      if (inkLeft(onSheet) > 0) go(hand, spotOf(each));
+      if (roomLeft(onSheet) > 0) go(hand, spotOf(each));
     }
     ink();
   };
@@ -210,6 +215,9 @@ export function openJotting(
       if (isSame(drawing, onSheet)) return;
       onSheet = drawing;
       redraw();
+    },
+    take: (pen) => {
+      taken = pen;
     },
     dispose: () => {
       resized.disconnect();
