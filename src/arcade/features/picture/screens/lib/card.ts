@@ -126,8 +126,7 @@ function drawRebus(
   size: { wide: number; tall: number; gap: number },
   seconds: number,
 ): void {
-  const { tongue, design } = kit;
-  const isBack = tongue.runs === 'left';
+  const { design, isBack } = kit;
   const { wide, tall, gap } = size;
   const drawn = { ways: WAYS_OF[design.control], isBack };
   const order = isBack ? pictures.toReversed() : pictures;
@@ -149,17 +148,20 @@ export function drawCard(
   kin: string,
   seconds: number,
 ): void {
-  const { font, words, rolls, tongue } = kit;
+  const { font, words, rolls, isBack, say } = kit;
   const { wide, tall } = canvas;
   const isFine = tall >= 240;
-  const isBack = tongue.runs === 'left';
-  const top = drawHead(canvas, kit, 'HOW TO PLAY');
+  const top = drawHead(
+    canvas,
+    kit,
+    kit.phrase('page/head', ['HOW TO PLAY', 'INSTRUCTIONS', 'MISSION']),
+  );
   const foot = tall - (isFine ? font.leading + 3 : 0);
   const edge = isFine ? Math.round(wide / 26) : 2;
   const rows = words.card.map(
     (line): Row => ({
       pictures: picturesIn(shownIn(line)),
-      says: tongue.say(line.says),
+      says: say(line.says),
     }),
   );
   const deep = Math.floor((foot - top) / Math.max(1, rows.length));
@@ -230,7 +232,7 @@ export function drawCard(
   if (!isFine) return;
   font.write(
     canvas,
-    font.wrapped(tongue.say(kin), wide - 8)[0] ?? '',
+    font.wrapped(say(kin), wide - 8)[0] ?? '',
     { x: wide / 2, y: tall - font.leading },
     { ink: INK.other, align: 'middle' },
   );

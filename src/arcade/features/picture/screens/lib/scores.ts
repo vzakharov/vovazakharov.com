@@ -1,5 +1,5 @@
 import { type Canvas, frame } from '../../canvas';
-import { INK } from '../../colour';
+import { INK, WRITTEN } from '../../colour';
 import type { Kit } from '../../kit';
 import { drawHead } from './page';
 
@@ -10,11 +10,20 @@ export function drawScores(
   scores: ReadonlyArray<{ who: string; score: number }>,
   seconds: number,
 ): void {
-  const { font, rolls, palette, cast, tongue } = kit;
+  const { font, rolls, isBack, say } = kit;
   const { wide, tall } = canvas;
   const isFine = tall >= 240;
-  const isBack = tongue.runs === 'left';
-  const top = drawHead(canvas, kit, 'HIGH SCORES') + (isFine ? 6 : 0);
+  const top =
+    drawHead(
+      canvas,
+      kit,
+      kit.phrase('page/best', [
+        'HIGH SCORES',
+        'BEST PLAYERS',
+        'HALL OF FAME',
+        'TOP TEN',
+      ]),
+    ) + (isFine ? 6 : 0);
   const shown = scores.slice(0, 10);
   const line = Math.min(
     font.leading * 2,
@@ -30,13 +39,12 @@ export function drawScores(
   for (const [n, { who, score }] of shown.entries()) {
     const y = top + n * line;
     if (y + font.leading > tall) break;
-    const row = palette.rowOf(n % cast.length);
-    const ink = n === lit ? INK.white : row * 8 + 1;
+    const ink = n === lit ? INK.text : (WRITTEN[1 + (n % 3)] ?? INK.dim);
     const middle = begin + (end - begin) * 0.26;
     font.write(canvas, String(n + 1), { x: begin, y }, { ink, align: near });
     font.write(
       canvas,
-      Array.from(tongue.say(who)).slice(0, 8).join(''),
+      Array.from(say(who)).slice(0, 8).join(''),
       { x: middle, y },
       { ink, align: near },
     );

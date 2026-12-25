@@ -1,3 +1,4 @@
+import type { Design } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
@@ -27,6 +28,9 @@ import type { Machine } from '../model/machine';
 /** What is not left to the dice: hardware or a view asked for by name. */
 export type Fixed = { chip?: ChipName; view?: View };
 
+/** Which way a board goes on past its edges, in again at the far side. */
+export type Goes = { across: boolean; along: boolean };
+
 /** All that is a machine's own in how it looks. */
 export type Kit = Machine & {
   chip: ChipName;
@@ -38,6 +42,22 @@ export type Kit = Machine & {
   font: Font;
   lettering: Lettering;
   layout: Layout;
+  goes: Goes;
+  /** `english` as the machine says it. */
+  say: (english: string) => string;
+  /**
+   * One of several ways of saying a thing, thrown under `name`. A machine with
+   * a tongue of its own has the first alone, for its words are found out by
+   * their coming again.
+   */
+  phrase: (name: string, ways: readonly [string, ...string[]]) => string;
+  /** Whether its lines run from right to left. */
+  isBack: boolean;
+};
+
+const goesOf = ({ laws: { edges } }: Design): Goes => {
+  const both = edges === 'wrap' || edges === 'twist';
+  return { across: both || edges === 'tube', along: both };
 };
 
 const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
@@ -52,7 +72,7 @@ const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
 
 /** The letters of a ROM, no wider than `room` dots each. */
 function faceOf(
-  tongue: Tongue,
+  tongue: Tongue | null,
   rolls: Rolls,
   isSmall: boolean,
   isWide: boolean,
@@ -72,7 +92,7 @@ function faceOf(
 }
 
 const letteringOf = (
-  tongue: Tongue,
+  tongue: Tongue | null,
   rolls: Rolls,
   isSmall: boolean,
 ): Lettering => ({
@@ -121,6 +141,8 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     rolls.under('sheet'),
   );
   const isSmall = tall < 240;
+  const say = (english: string): string =>
+    tongue === null ? english.toUpperCase() : tongue.say(english);
   const font = faceOf(
     tongue,
     rolls.under('font'),
@@ -137,6 +159,11 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     cast: castOf(machine),
     font,
     lettering: letteringOf(tongue, rolls.under('logo'), isSmall),
+    goes: goesOf(design),
+    say,
+    phrase: (name, ways) =>
+      tongue === null ? rolls.among(name, ways) : say(ways[0]),
+    isBack: tongue?.runs === 'left',
     layout: layoutOf({ design, chip, view, font, rolls }),
   };
 }

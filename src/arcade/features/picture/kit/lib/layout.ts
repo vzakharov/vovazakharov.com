@@ -77,9 +77,12 @@ export function layoutOf({ design, chip, view, font, rolls }: Parts): Layout {
     if (isTiny && arrangement === 'bars') return false;
     return !fits || cellIn(field) >= most * (isAside ? 0.82 : 0.99);
   });
-  const [arrangement, field, strips] = rolls.among(
+  const [arrangement, field, strips] = rolls.weighed(
     'layout',
-    near.length > 0 ? near : shares.slice(1, 2),
+    (near.length > 0 ? near : shares.slice(1, 2)).map((one) => [
+      one,
+      one[0] === 'left' || one[0] === 'right' ? 0.5 : 1,
+    ]),
   );
   const side = Math.max(2, cellIn(field));
   return {

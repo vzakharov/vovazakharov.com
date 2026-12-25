@@ -11,7 +11,7 @@ const SLOTS = {
   [SLOT.white]: 1,
 };
 
-/** How light every ink is, from 0 to 1, for glass that has light and no colour. */
+/** How light every ink is, from 0 to 1, for glass that has light and no colour: what words are written in is lit whole, a screen of dots being no letter. */
 export function lightsOf({ quiet }: Palette): Float32Array {
   const lights = new Float32Array(ROWS * 8);
   for (let row = ROW.scared; row < ROWS; row += 1) {
@@ -25,9 +25,9 @@ export function lightsOf({ quiet }: Palette): Float32Array {
   for (let n = 0; n < FACE; n += 1) lights[INK.logo + n] = 1 - (0.6 * n) / FACE;
   const own = {
     [INK.text]: 1,
-    [INK.dim]: 0.6,
+    [INK.dim]: 1,
     [INK.accent]: 1,
-    [INK.other]: 0.7,
+    [INK.other]: 1,
     [INK.white]: 1,
     [INK.rim]: 1,
     [INK.side]: 0.34,

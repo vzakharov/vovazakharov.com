@@ -8,6 +8,7 @@ import type { Tongue } from '../../type';
 export type Machine = {
   design: Design;
   words: Told;
-  tongue: Tongue;
+  /** Null for a machine that speaks English. */
+  tongue: Tongue | null;
   rolls: Rolls;
 };

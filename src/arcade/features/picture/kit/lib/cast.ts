@@ -57,7 +57,11 @@ const SPARE = [
 ];
 
 /** Each its own letter, its name's own where that is free. */
-function lettersOf(design: Design, words: Told, { say }: Tongue): string[] {
+function lettersOf(
+  design: Design,
+  words: Told,
+  tongue: Tongue | null,
+): string[] {
   const taken = new Set<string>();
   const signs: Partial<Record<Role, string>> = {
     quarry: '*',
@@ -70,7 +74,8 @@ function lettersOf(design: Design, words: Told, { say }: Tongue): string[] {
     if (id === 0) return '@';
     if (role === 'ground') return '#';
     if (role === 'trail') return ':';
-    const name = say(words.names[id]?.one ?? '');
+    const english = words.names[id]?.one ?? '';
+    const name = tongue?.say(english) ?? english.toUpperCase();
     const sign = signs[role] ?? '?';
     const wished =
       form === 'tile'

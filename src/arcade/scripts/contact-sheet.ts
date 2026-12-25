@@ -38,6 +38,7 @@ const { values, positionals } = parseArgs({
     scale: { type: 'string', default: '1' },
     at: { type: 'string', default: '3,8' },
     only: { type: 'string' },
+    tongue: { type: 'string' },
   },
 });
 
@@ -120,7 +121,12 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
     {
       design,
       words,
-      tongue: tongueFor(rolls.under('tongue')),
+      tongue: rolls.happens(
+        'tongue',
+        values.tongue === undefined ? 0.2 : Number(values.tongue),
+      )
+        ? tongueFor(rolls.under('tongue'))
+        : null,
       rolls: rolls.under('look'),
     },
     fixed,

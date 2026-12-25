@@ -53,8 +53,8 @@ type Title = (canvas: Canvas, prompt: string, seconds: number) => void;
 
 /** The machine's name, its cast, who made it and when, and a line that blinks. */
 export function titleOf(kit: Kit): Title {
-  const { chip, words, font, sheet, palette, lettering, tongue } = kit;
-  const name = tongue.say(words.title);
+  const { chip, words, font, sheet, palette, lettering, say } = kit;
+  const name = say(words.title);
   const rolls = kit.rolls.under('title');
   const { wide, tall, monitor } = CHIPS[chip];
   const isFine = tall >= 240;
@@ -168,9 +168,9 @@ export function titleOf(kit: Kit): Title {
     drawTroupe(canvas, seconds);
     lay(canvas, logo, logoAt);
     const middle = wide / 2;
-    const shadow = INK.black;
+    const shadow = INK.box;
     const foot = tall - font.leading * 2 - (isFine ? 6 : 0);
-    const by = `${tongue.say(words.maker)} ${String(words.year)}`;
+    const by = `${say(words.maker)} ${String(words.year)}`;
     const line = font.widthOf(`© ${by}`) < wide - 4 ? `© ${by}` : by;
     font.write(
       canvas,
@@ -183,7 +183,7 @@ export function titleOf(kit: Kit): Title {
       },
     );
     if (seconds % 1 < 0.62) {
-      const asked = tongue.say(prompt);
+      const asked = say(prompt);
       const scale =
         isFine &&
         font.widthOf(asked, 2) < wide * 0.7 &&
@@ -201,7 +201,7 @@ export function titleOf(kit: Kit): Title {
             wide: long + 6,
             tall: font.leading * scale + 1,
           },
-          INK.black,
+          INK.box,
         );
       }
       font.write(

@@ -89,7 +89,7 @@ function figuresOf(
   { scene, standing }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
   const { score, lives, round, progress, meter, time } = standing;
-  const { font, sheet, cast, palette, design, rolls, tongue } = kit;
+  const { font, sheet, cast, palette, design, rolls, isBack } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;
   const icon = {
@@ -99,7 +99,7 @@ function figuresOf(
   const before = icon.wide + 2;
   const picture = (of: Sign | KindId, { x, y }: Spot): void => {
     if (typeof of === 'string') {
-      const drawn = { ways: [], isBack: tongue.runs === 'left' };
+      const drawn = { ways: [], isBack };
       drawSign(canvas, of, { x, y, ...icon }, 0.3, drawn);
       return;
     }
@@ -187,13 +187,12 @@ function figuresOf(
 
 /** Tells how the game stands, on the strips the layout keeps for it. */
 export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
-  const { rolls, font, tongue, words } = kit;
+  const { rolls, font, isBack, say, words } = kit;
   const { arrangement, strips } = kit.layout;
-  const isBack = tongue.runs === 'left';
   const figures = figuresOf(canvas, kit, shown);
   const isLined = rolls.happens('lined', 0.35);
   for (const strip of strips) {
-    fill(canvas, strip, isLined ? INK.panel : INK.black);
+    fill(canvas, strip, isLined ? INK.panel : INK.box);
   }
   const line = font.leading;
   const [first, last] = strips;
@@ -238,7 +237,7 @@ export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
   const room = first.wide - 6;
   const start = isBack ? x + room : x;
   const align = isBack ? 'right' : 'left';
-  const lines = font.wrapped(tongue.say(words.title), room).slice(0, 4);
+  const lines = font.wrapped(say(words.title), room).slice(0, 4);
   for (const text of lines) {
     font.write(canvas, text, { x: start, y }, { ink: INK.accent, align });
     y += line;
@@ -247,7 +246,7 @@ export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
     const figure = figures[name];
     if (figure === null) continue;
     y += Math.round(line * 0.8);
-    const label = tongue.say(name.toUpperCase());
+    const label = say(name.toUpperCase());
     font.write(canvas, label, { x: start, y }, { ink: INK.dim, align });
     y += line;
     figure.draw({ x: isBack ? start - figure.wide(room) : x, y }, room);
@@ -258,11 +257,11 @@ export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
 /** Words over the middle of the board, on a ground of their own. */
 export function drawOver(
   canvas: Canvas,
-  { font, tongue, layout: { field } }: Kit,
+  { font, say, layout: { field } }: Kit,
   english: string,
   seconds: number,
 ): void {
-  const lines = font.wrapped(tongue.say(english), field.wide - 16);
+  const lines = font.wrapped(say(english), field.wide - 16);
   const wide = Math.max(...lines.map((line) => font.widthOf(line))) + 12;
   const tall = lines.length * font.leading + 8;
   const box = {
@@ -271,14 +270,14 @@ export function drawOver(
     wide,
     tall,
   };
-  fill(canvas, box, INK.black);
+  fill(canvas, box, INK.box);
   frame(canvas, box, Math.floor(seconds * 6) % 2 === 0 ? INK.accent : INK.text);
   for (const [n, line] of lines.entries()) {
     font.write(
       canvas,
       line,
       { x: field.x + field.wide / 2, y: box.y + 5 + n * font.leading },
-      { ink: INK.white, align: 'middle' },
+      { ink: INK.text, align: 'middle' },
     );
   }
 }

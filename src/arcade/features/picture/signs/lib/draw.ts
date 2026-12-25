@@ -118,10 +118,10 @@ const DRAWERS: Record<Sign, Drawer> = {
     const ink = lap(seconds, 0.7) < 0.5 ? INK.text : INK.other;
     disc(0.5, 0.4, 0.38, ink);
     bar(0.5, 0.78, 0.44, 0.26, ink);
-    disc(0.34, 0.44, 0.12, INK.black);
-    disc(0.66, 0.44, 0.12, INK.black);
-    bar(0.5, 0.62, 0.08, 0.1, INK.black);
-    for (const x of [0.4, 0.5, 0.6]) bar(x, 0.86, 0.04, 0.12, INK.black);
+    disc(0.34, 0.44, 0.12, INK.box);
+    disc(0.66, 0.44, 0.12, INK.box);
+    bar(0.5, 0.62, 0.08, 0.1, INK.box);
+    for (const x of [0.4, 0.5, 0.6]) bar(x, 0.86, 0.04, 0.12, INK.box);
   },
   points: ({ shape, disc, seconds }) => {
     const share = lap(seconds, 1.2);
@@ -132,11 +132,11 @@ const DRAWERS: Record<Sign, Drawer> = {
       return [0.5 + Math.sin(angle) * reach, 0.52 - Math.cos(angle) * reach];
     });
     shape(corners.flat(), INK.accent);
-    disc(0.42, 0.44, 0.07, INK.white);
+    disc(0.42, 0.44, 0.07, INK.text);
   },
   time: ({ disc, line, bar, side, seconds }) => {
     disc(0.5, 0.52, 0.46, INK.text);
-    disc(0.5, 0.52, side < 12 ? 0.3 : 0.37, INK.black);
+    disc(0.5, 0.52, side < 12 ? 0.3 : 0.37, INK.box);
     const angle = lap(seconds, 2) * TURN;
     line(
       [0.5, 0.52],
@@ -161,7 +161,7 @@ const DRAWERS: Record<Sign, Drawer> = {
           0.12 + (row + 0.5) * tall + sway,
           wide,
           tall,
-          isLit ? INK.white : INK.other,
+          isLit ? INK.text : INK.other,
         );
       }
     }

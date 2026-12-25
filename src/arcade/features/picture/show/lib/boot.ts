@@ -60,11 +60,12 @@ function crosshatch(canvas: Canvas, ink: number): void {
 function report(
   canvas: Canvas,
   font: Font,
-  { say }: Tongue,
+  tongue: Tongue | null,
   rolls: Rolls,
   seconds: number,
   done: number,
 ): void {
+  const say = (english: string): string => tongue?.say(english) ?? english;
   const parts = rolls.shuffled('parts', [
     'WORK RAM',
     'VIDEO RAM',
@@ -116,7 +117,7 @@ function report(
 
 type PaintBootParts = {
   rolls: Rolls;
-  tongue: Tongue;
+  tongue: Tongue | null;
   seconds: number;
   done: number;
 };
@@ -143,7 +144,10 @@ export function paintBoot(parts: PaintBootParts, glass: Glass): void {
   // However long the search takes, a flicker of garbage comes back now and then.
   const isGarbled = done < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
   if (isGarbled) {
-    const letters = [...GARBAGE, ...Object.keys(tongue.letters)];
+    const letters = [
+      ...GARBAGE,
+      ...Object.keys(tongue?.letters ?? { A: '', Z: '', K: '' }),
+    ];
     garbage(canvas, font, letters, rolls.whole('seed', 0, 9999), beat);
   } else if (done < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
   else report(canvas, font, tongue, rolls, seconds, (done - 0.2) / 0.8);

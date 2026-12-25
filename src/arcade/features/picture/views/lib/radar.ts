@@ -1,0 +1,55 @@
+import { type Canvas, fill, frame, type Spot } from '../../canvas';
+import { INK } from '../../colour';
+import type { Kit } from '../../kit';
+import type { Shown } from './actors';
+
+/** Paints all of the board, `side` dots to a cell, its corner at `at`; in the dark no more than the player. */
+export function layRadar(
+  canvas: Canvas,
+  kit: Kit,
+  { scene, actors }: Shown,
+  at: Spot,
+  side: number,
+): void {
+  const { palette, cast, design } = kit;
+  const { wide, tall } = design.board;
+  const map = {
+    x: Math.round(at.x),
+    y: Math.round(at.y),
+    wide: wide * side + 2,
+    tall: tall * side + 2,
+  };
+  fill(canvas, map, INK.black);
+  frame(canvas, map, INK.dim);
+  const isDark = design.laws.dark > 0;
+  const [left, top] = [map.x + 1, map.y + 1];
+  for (const [cell, kind] of scene.world.tiles.entries()) {
+    if (kind === 0 || isDark || cast[kind]?.reach === 0.55) continue;
+    const isLaid = cast[kind]?.texture !== null;
+    fill(
+      canvas,
+      {
+        x: left + (cell % wide) * side,
+        y: top + Math.floor(cell / wide) * side,
+        wide: side,
+        tall: side,
+      },
+      palette.rowOf(kind) * 8 + (isLaid ? 2 : 1),
+    );
+  }
+  for (const { x, y, row, member } of actors) {
+    const isYou = member.id === 0;
+    if (isDark && !isYou) continue;
+    const size = Math.max(2, side);
+    fill(
+      canvas,
+      {
+        x: left + Math.round(x * side - size / 2),
+        y: top + Math.round(y * side - size / 2),
+        wide: size,
+        tall: size,
+      },
+      isYou ? INK.white : row * 8 + 1,
+    );
+  }
+}
