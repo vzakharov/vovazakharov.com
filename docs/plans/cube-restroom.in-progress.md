@@ -180,7 +180,15 @@ Then, as the first cards of all this were about to go up:
 > are working in parallel, you'll be stepping on each other's toes
 
 So this branch adds cards to `src/cube-board/` and publishes no page: whoever
-publishes the board next takes them along.
+publishes the board next takes them along. Then, at the first pen lying right by
+the matchbox:
+
+> let the pen lie on the other side of the desk. are there two desks on the
+> second floor currently? if yes let's make them lie on two different desks (but
+> not by hardcoding)
+
+There are four, one to a room, so the pen has a desk of its own (§ "Paper and
+pens"), and the desk's other side is what a floor with one desk gets.
 
 ## Design
 
