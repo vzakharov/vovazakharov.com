@@ -37,18 +37,23 @@ function once<T>(value: () => T): () => T {
   };
 }
 
-/** A machine's picture: `rolls` are its dice for its look alone, and `fixed` is what they do not decide. */
+/**
+ * A machine's picture, nothing of which is made before it is asked for: `rolls`
+ * are its dice for its look alone, and `fixed` is what they do not decide.
+ */
 export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
-  const kit = kitOf(machine, fixed);
-  const { wide, tall } = CHIPS[kit.chip];
-  const canvas = canvasOf(wide, tall);
-  const { develop, beam } = tubeOf(kit);
-  const title = once(() => titleOf(kit));
-  const painter = once(() => painterOf(kit, beam));
-  const card = once(() => cardOf(kit));
-  const marquee = once(() => marqueeOf(kit));
+  const drawn = once(() => {
+    const kit = kitOf(machine, fixed);
+    const { wide, tall } = CHIPS[kit.chip];
+    return { kit, canvas: canvasOf(wide, tall), ...tubeOf(kit) };
+  });
+  const title = once(() => titleOf(drawn().kit));
+  const painter = once(() => painterOf(drawn().kit, drawn().beam));
+  const card = once(() => cardOf(drawn().kit));
+  const marquee = once(() => marqueeOf(drawn().kit));
   return {
     paint: (scene, glass) => {
+      const { kit, canvas, develop } = drawn();
       canvas.dots.fill(0);
       switch (scene.show) {
         case 'title': {

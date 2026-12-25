@@ -1,7 +1,7 @@
 import { moveOf } from '@/arcade/entities/game';
 
+import type { Held } from './held';
 import type { Cast } from './holding';
-import type { Held } from './machine';
 import type { Hands } from './session';
 
 /** The expert's own moves in each act, tick by tick. */

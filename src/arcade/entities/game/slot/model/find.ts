@@ -1,4 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithText } from '@/kernel/shared/typings';
 
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
@@ -19,7 +20,7 @@ import { bred } from '../../kin';
 export type Slot = { number: string; strangeness: number };
 
 /** What a machine was found to hold: the sentence, and what the critic made of its acts and of what is behind their doors, in the order it has them. */
-export type Found = { text: string; verdicts: readonly Verdict[] };
+export type Found = WithText & { verdicts: readonly Verdict[] };
 
 /**
  * The share of machines that are given a game only once the critic holds it to
