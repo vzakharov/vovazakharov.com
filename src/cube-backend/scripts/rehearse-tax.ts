@@ -3,10 +3,11 @@
  * Worker on this machine: by an address far from where they were, which is
  * taxed once it has waited, by loading the page again, which is not, and by an
  * address put into the open page, from which they go back by the tag, then by
- * the browser, neither of them taxed, and where they then stay; by taking a
- * matchbox before the tax is, which has them pay for both at once; and on a
- * phone, where the tag is tapped. Every place is by a matchbox, whose price is
- * to be on the screen with the tax's, and with the tax in it while that is owed.
+ * the browser, neither of them taxed, and where they then stay. Then come the
+ * presses that take the tax before its time: for a matchbox, a match to strike,
+ * a room and a trip to it; and a phone, where the tag is tapped. What a press
+ * takes is to be on the screen before it: its price, and the tax while one is
+ * owed.
  *
  *   pnpm rehearse:tax                 # frames to tmp/cube/tax/
  *   pnpm rehearse:tax --out <dir>     # frames there instead
@@ -66,7 +67,7 @@ const TAGGED = `(${saying('p', 'Teleportation tax')} !== undefined)`;
 /** Page source for whether the element it is asked of says a tax with its price. */
 const WITH_TAX = `textContent.includes('+ tax')`;
 
-/** Page source for whether the price of the matchbox in reach is up, `hasTax` or not, with no line told over it. */
+/** Page source for whether the price of the matchbox in reach is up, a tax said with it only if `hasTax`, and no line told over it. */
 const priced = (hasTax: boolean): string => `(() => {
   const tag = ${saying('p', 'Matchbox')};
   if (tag?.${WITH_TAX} !== ${String(hasTax)}) return false;
@@ -101,8 +102,8 @@ const BALANCE = `[...document.querySelectorAll('output')].find(({ textContent })
 const GO_THERE = 'dialog section button';
 
 /**
- * Stops whatever comes and goes by itself on `page` once `isUp`, page source:
- * a slow machine takes its picture long after.
+ * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
+ * holds: a slow machine takes its picture long after.
  */
 const held = async (page: PlayerPage, isUp: string): Promise<unknown> =>
   page.evaluate(
@@ -306,7 +307,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.press('KeyB');
   await forgiven(page, 'the tag, a match in hand');
 
-  // The dialogs whose buttons take it: the offer of a room, and the way to it from the menu.
+  // The dialogs whose buttons take it: a room's offer, and the list of rooms in the menu.
   const isIn = async (within: string): Promise<void> =>
     once(
       async () =>

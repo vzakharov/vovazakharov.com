@@ -268,7 +268,7 @@ export function CubeCanvas({
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
-  /** Whether nothing the player opened is over it. */
+  /** Whether nothing the player opened is over the walk. */
   const isUncovered = offer === null && !inventoryOpen;
   const prompt = isUncovered ? matches : null;
   const drawn = (

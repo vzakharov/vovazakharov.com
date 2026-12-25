@@ -15,7 +15,7 @@ type HungLinesProps = WithWayBack &
     prompt: MatchesPrompt | null;
     /** Whether a tax is told of here: nothing is over the walk. */
     isTaxRead: boolean;
-    /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
+    /** Whether what was paid is told of here. */
     isRead: boolean;
   };
 

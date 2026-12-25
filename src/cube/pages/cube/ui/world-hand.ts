@@ -45,7 +45,7 @@ type Offered = Tagged & {
   why: Extract<Denial, 'short' | 'no-box' | 'full'> | null;
 };
 
-/** The tax that a press costing `price` takes as well of the player `link` tells of; null for none. */
+/** `taxToo` of a press costing `price`, for the player `link` tells of. */
 const taxWith = ({ owed, purse }: WorldLink, price: number): number | null =>
   taxToo(owed(), purse()?.balance ?? null, price);
 
