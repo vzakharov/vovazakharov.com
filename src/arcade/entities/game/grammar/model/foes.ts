@@ -24,6 +24,7 @@ import {
   roomIn,
   steer,
   steersBy,
+  tileIn,
   when,
 } from '../lib/draft';
 import type { Extra } from '../lib/gene';
@@ -245,6 +246,34 @@ export const FOES = {
         speed: 3,
       });
       when(draft, kind, of, 'peril', [{ do: 'end', to: 'b' }]);
+    },
+  },
+  rivals: {
+    fits: (draft) => {
+      const [of = YOU] = draft.quarry;
+      return (
+        roomIn(draft) > 2 &&
+        draft.falling === null &&
+        draft.aim.want === 'none' &&
+        draft.quarry.length === 1 &&
+        tileIn(draft, of) !== null &&
+        tileIn(draft, of)?.stock.place !== 'everywhere'
+      );
+    },
+    write: (draft, rolls) => {
+      const [of = YOU] = draft.quarry;
+      const taken = add(draft, tileOf({ role: 'trail', stock: stockOf(0) }));
+      const kind = addBody(draft, {
+        role: 'foe',
+        drive: { do: 'follow', tile: of },
+        speed: pace(draft, 3.5 + 1.5 * rolls.share('speed')),
+        stock: stockOf(1, { place: 'far' }),
+      });
+      draft.foes.push(kind);
+      when(draft, kind, of, 'peril', [{ do: 'turn', to: 'b', into: taken }]);
+      const all = tileIn(draft, of)?.stock.count ?? 0;
+      const than = Math.max(1, Math.floor(all / 2));
+      draft.losses.push({ when: 'more', of: taken, than });
     },
   },
 } satisfies Record<string, Extra>;

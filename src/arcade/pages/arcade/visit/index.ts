@@ -1,8 +1,12 @@
-export { STEP } from './lib/walk';
+export { STEP, strangenessAt } from './lib/walk';
 export {
   type Beside,
   type Sight,
   type SightStore,
   sightStore,
+  type WhetherRewired,
+  type WithGames,
+  type WithNullableTrouble,
 } from './model/sight';
-export { type Visit, visitTo } from './ui/visit';
+export type { Visit, Visited, WithVisit } from './model/visit';
+export { visitTo } from './ui/visit';

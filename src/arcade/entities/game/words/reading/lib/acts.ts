@@ -88,6 +88,14 @@ export const effectOf = <Do extends Effect['do']>(
     (effect): effect is Extract<Effect, { do: Do }> => effect.do === what,
   );
 
+/** Who keeps the other side of the board, where somebody does. */
+export function rivalOf({ kinds }: Design): KindId | undefined {
+  const rival = kinds.findIndex(
+    (kind) => kind.form === 'body' && kind.drive.do === 'rally',
+  );
+  return rival === -1 ? undefined : rival;
+}
+
 /** Whether a rule is the end of the player. */
 export const isDeath = (rule: Rule): boolean =>
   rule.does.some((effect) => effect.do === 'end' && rule[effect.to] === YOU);

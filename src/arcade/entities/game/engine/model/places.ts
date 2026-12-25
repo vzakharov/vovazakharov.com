@@ -10,9 +10,22 @@ import {
   OFF,
   rowOf,
 } from './board';
-import { bring, chance, pick } from './bodies';
+import { bring, chance, NOBODY, pick } from './bodies';
 import type { Game } from './game';
-import { AT, PLAYER, real, tileAt, whole, type World, X, Y } from './world';
+import { isGroundOf, standIn } from './sides';
+import {
+  AT,
+  PLAYER,
+  real,
+  setReal,
+  tileAt,
+  VX,
+  VY,
+  whole,
+  type World,
+  X,
+  Y,
+} from './world';
 
 /** How many cells are tried before one that merely is free is taken. */
 const TRIES = 60;
@@ -89,6 +102,14 @@ function proposed(
       const lanes = Math.max(1, tall - 5);
       return [anywhere[0], 2 + (nth % lanes)];
     }
+    case 'ours':
+    case 'theirs': {
+      return standIn(game, place);
+    }
+    case 'toss': {
+      const x = Math.floor(real(world, PLAYER, X)) + between(world, -3, 4);
+      return [Math.max(1, Math.min(Math.floor(wide / 2) - 2, x)), 2];
+    }
     case 'scattered':
     case 'far':
     case 'floor':
@@ -138,6 +159,7 @@ export function cellFor(
   const stands =
     falls &&
     place !== 'heap' &&
+    place !== 'toss' &&
     (!bodily || shape.heavy || shape.drive.do === 'still');
   const isKeptOff = kind !== YOU && place !== 'near' && bodily;
   let spare = OFF;
@@ -182,7 +204,11 @@ export function bringIn(
   const row = rowOf(game, cell);
   // A row's own way along: neighbours go opposite ways.
   const heading = place === 'lanes' ? (row % 2) * (HEADINGS / 2) : undefined;
-  bring(game, world, kind, columnOf(game, cell) + 0.5, row + 0.5, heading);
+  const column = columnOf(game, cell);
+  const body = bring(game, world, kind, column + 0.5, row + 0.5, heading);
+  if (place !== 'toss' || body === NOBODY) return;
+  setReal(world, body, VX, 0);
+  setReal(world, body, VY, 0);
 }
 
 /** Lays `kind` over the board as thickly as `place` says. */
@@ -190,10 +216,15 @@ export function strew(
   game: Game,
   world: World,
   kind: KindId,
-  place: 'lattice' | 'everywhere' | 'floor',
+  place: 'lattice' | 'everywhere' | 'floor' | 'ours' | 'theirs',
 ): void {
   const shape = game.design.kinds[kind];
   for (let cell = 0; cell < game.cells; cell += 1) {
+    if (place === 'ours' || place === 'theirs') {
+      // A side's ground is in place of the wall there.
+      if (isGroundOf(game, place, cell)) lay(game, world, cell, kind);
+      continue;
+    }
     const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
     if (place === 'lattice' && (x % 3 !== 1 || y % 3 !== 1)) continue;
     if (place === 'floor' && y !== game.tall - 1) continue;

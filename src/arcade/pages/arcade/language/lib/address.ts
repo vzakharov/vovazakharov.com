@@ -4,11 +4,19 @@ export type Place = { nth: number } | { text: string };
 /** The number of the last machine anybody walks to. */
 export const FARTHEST = 999_999_999;
 
-/** What follows the `#` of an address that leads to `place`. */
+/**
+ * What follows the `#` of an address that leads to `place`: a sentence with
+ * dashes in it for spaces, points and all but the brackets. A number that came
+ * right after a heat would read as its decimals, so it goes first.
+ */
 export const addressOf = (place: Place): string =>
   'nth' in place
     ? String(place.nth)
-    : place.text.replaceAll(/[ .]/g, '-').replace('#', '');
+    : place.text
+        .replace(/^(.* heat [\d.]+) (#\d+)$/, '$2 $1')
+        .replace('#', '')
+        .replaceAll(/ ?([()]) ?/g, '$1')
+        .replaceAll(/[ .]/g, '-');
 
 /** The number of a machine, as typed; null where there is no such machine. */
 export function nthFrom(typed: string): number | null {
@@ -31,7 +39,9 @@ export function placeAt(hash: string): Place | null {
     return nth === null ? null : { nth };
   }
   const text = said
-    .replace(/heat-(\d+)-(\d+)$/, 'heat $1.$2')
-    .replaceAll('-', ' ');
+    .replaceAll(/heat-(\d+)-(\d+)/g, 'heat $1.$2')
+    .replaceAll(/[()]/g, ' $& ')
+    .replaceAll(/[ -]+/g, ' ')
+    .trim();
   return { text };
 }

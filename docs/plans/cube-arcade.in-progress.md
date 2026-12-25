@@ -303,17 +303,42 @@ On which, and on my having said I leave it so:
 > on the other hand -- "finding an exact twin" could be an achievement in itself
 
 Right about the language: 565,000 of the one-act sentences have doors, so each
-door deeper multiplies by that, and five deep passes 10^37; so do three acts
-with a door each. The machines had doors one deep and never in a game of several
+door deeper multiplies by that. Six deep passes 10^37, and so do three acts with
+a door each. The machines had doors one deep and never in a game of several
 acts, for no reason but that nobody had written it: now any act may have them,
 and what is behind one may too.
 
-The dice stay narrow, because of his second thought. Two rooms of a floor with
-one `grain` hold the same machines, and floor 10 has exactly one such pair with
-machines in both: rooms (48, 403) and (212, 200), five machines each, 261 rooms
-apart. **A twin is found by one's own score**: bests are kept by sentence in the
+On which, and on my having said that the dice are the limit that is left:
+
+> how so? can't we rollWith for each subsequent word/token (parentheses
+> included), thus resulting in mathematically unlimited number of possibilities?
+
+Each word is rolled for itself already, but all of a machine's rolls are read
+off its room's `grain`, one 32-bit word, and `pathHash` keeps 32 bits of
+whatever number it is given: four billion rows of words, however long each row.
+From floor 17 down there are more rooms than rows, so every game there would
+have copies, some 3 × 10^29 of each on the lowest floor: against "no game like
+another". So:
+
+- **A machine is numbered by its place**, floor, room and which cabinet, no two
+  alike, and its dice keep the whole of a long number (`rollsOf`, a lane of 32
+  bits for each nine digits). A number of up to nine digits rolls as it did.
+- **A game's own number is as long as its machine's**, by sixes of digits: with
+  six for all, a floor of millions has games alike in every word by chance.
+- **Twins stand by a rule instead of by accident**: of the machines on a floor,
+  one in 24 shares its dice with the same cabinet of the room across the
+  diagonal, `(x, y)` and `(y, x)`. It can be worked out from one pair, and near
+  where bodies arrive it is a short walk.
+
+**A twin is found by one's own score**: bests are kept by sentence in the
 player's browser, so a machine never touched already has their name on its
-table. Sitting down at it says so.
+table. On that:
+
+> that's cool; later on we will have an actual "achievements" mechanism that
+> will detect such things on its own
+
+So the arcade builds no achievement and no line that points a twin out. It keeps
+what such a mechanism reads: of each game played, where in the cube it was.
 
 ## The idea
 

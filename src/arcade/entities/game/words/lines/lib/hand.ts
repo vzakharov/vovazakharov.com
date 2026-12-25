@@ -115,6 +115,10 @@ export function goingTold(
     case 'echo': {
       return say(GOES.echo, [kind, 'after', YOU, 'time']);
     }
+    case 'rally': {
+      const { whom } = drive;
+      return say(GOES.rally, [kind, 'meets', whom, 'gives', 'away'], whom);
+    }
     case 'still':
     case 'drift':
     case 'wander':

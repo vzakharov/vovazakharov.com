@@ -39,4 +39,28 @@ describe('rollsOf', () => {
   it('shuffles without losing any', () => {
     assert.deepEqual(rolls.shuffled('all', NAMES).toSorted(), NAMES.toSorted());
   });
+
+  it('keeps the whole of a long number', () => {
+    const long = '418000000000000000000000000000000000007';
+    const others = Array.from(long, (digit, at) => {
+      const other = (Number(digit) % 9) + 1;
+      return long.slice(0, at) + String(other) + long.slice(at + 1);
+    });
+    const thrown = [long, ...others].map((number) =>
+      ['a', 'b'].map((name) => rollsOf(number).share(name)).join(','),
+    );
+    assert.equal(new Set(thrown).size, thrown.length);
+    assert.throws(() => rollsOf('12345678901 or so'));
+  });
+
+  it('tells the lanes of a long number apart', () => {
+    assert.notEqual(
+      rollsOf('1000000002000000003').share('a'),
+      rollsOf('1000000003000000002').share('a'),
+    );
+    const shares = NAMES.map((name) => rollsOf(`99${name.padStart(12, '0')}`));
+    const mean =
+      shares.reduce((sum, one) => sum + one.share('a'), 0) / NAMES.length;
+    assert.ok(Math.abs(mean - 0.5) < 0.03);
+  });
 });

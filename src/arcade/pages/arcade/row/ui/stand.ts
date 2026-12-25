@@ -32,6 +32,9 @@ const SIGN = [320, 56] as const;
 /** How many dots the bezel mirrors of the glass, which the browser blurs by stretching them. */
 const MIRROR = [24, 18] as const;
 
+/** How many dots the light on the wall has. */
+const HALO = [28, 23] as const;
+
 /** Every so many bytes of a picture one is looked at for how bright it is: a prime number of dots apart. */
 const STRIDE = 4 * 331;
 
@@ -47,11 +50,17 @@ const SHARPEST = 4;
 /** How dark the gap between two lines of a picture tube is. */
 const GAP = 'rgb(0 0 0 / 26%)';
 
-const partOf = (root: HTMLElement, part: StandPart): HTMLCanvasElement => {
-  const found = root.querySelector<HTMLCanvasElement>(`[data-part='${part}']`);
+function partOf(root: HTMLElement, part: StandPart): HTMLElement {
+  const found = root.querySelector<HTMLElement>(`[data-part='${part}']`);
   if (found === null) throw new Error(`A cabinet has no ${part}`);
   return found;
-};
+}
+
+function canvasOf(root: HTMLElement, part: StandPart): HTMLCanvasElement {
+  const canvas = partOf(root, part);
+  if (canvas instanceof HTMLCanvasElement) return canvas;
+  throw new Error(`Nothing can be painted on the ${part} of a cabinet`);
+}
 
 const brushOf = (canvas: HTMLCanvasElement): CanvasRenderingContext2D => {
   const brush = canvas.getContext('2d');
@@ -64,6 +73,16 @@ function easel(width: number, height: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [width, height];
   return brushOf(canvas);
+}
+
+/** A canvas of a few dots, stretched over the part of a cabinet it hangs in. */
+function hungIn(
+  part: HTMLElement,
+  [width, height]: readonly [number, number],
+): CanvasRenderingContext2D {
+  const brush = easel(width, height);
+  part.replaceChildren(brush.canvas);
+  return brush;
 }
 
 /** How bright a picture is, from 0 to 1. */
@@ -90,11 +109,11 @@ function shineOn(wall: CanvasRenderingContext2D, color: string): void {
 }
 
 export function standIn(root: HTMLElement): Stand {
-  const tube = partOf(root, 'glass');
+  const tube = canvasOf(root, 'glass');
   const screen = brushOf(tube);
-  const mirror = brushOf(partOf(root, 'reflection'));
-  const marquee = brushOf(partOf(root, 'marquee'));
-  const wall = brushOf(partOf(root, 'halo'));
+  const mirror = hungIn(partOf(root, 'reflection'), MIRROR);
+  const marquee = brushOf(canvasOf(root, 'marquee'));
+  const wall = hungIn(partOf(root, 'halo'), HALO);
   const lights = root.querySelectorAll<HTMLElement>('[data-lit]');
   const glass = blankGlass();
   const picture = new ImageData(glass.pixels, glass.wide, glass.tall);

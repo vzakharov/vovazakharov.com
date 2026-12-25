@@ -17,7 +17,7 @@ const YARNS = [
 ];
 
 /** A figure about the origin, no farther out than half a cell, in one yarn. */
-const FIGURES: ReadonlyArray<(yarn: string) => string> = [
+const WOVEN: ReadonlyArray<(yarn: string) => string> = [
   (yarn) =>
     `<path d="M-15 4q5-13 10 0t10 0t10 0" fill="none" stroke="${yarn}" stroke-width="3.4" stroke-linecap="round"/>`,
   (yarn) =>
@@ -37,7 +37,7 @@ function woven(rolls: Rolls, across: number, down: number): string {
   const x = (across + 0.5) * CELL + rolls.whole('x', -5, 5);
   const y = (down + 0.5) * CELL + rolls.whole('y', -5, 5);
   const turn = rolls.whole('turn', 0, 359);
-  const figure = rolls.among('figure', FIGURES)(rolls.among('yarn', YARNS));
+  const figure = rolls.among('figure', WOVEN)(rolls.among('yarn', YARNS));
   return `<g transform="translate(${String(x)} ${String(y)}) rotate(${String(turn)})">${figure}</g>`;
 }
 

@@ -2,9 +2,10 @@ import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
 import type { Facet, InRoomOf, Setting, Vec3 } from '@/cube/entities/world';
 
 import { CABINETS } from '../../cabinet';
+import type { Built } from './berth';
 import { type Bounds, boundsOf } from './clear';
 import { findIn } from './find';
-import { type Built, type Stood, stoodBesides, stoodIn } from './furnish';
+import { type Stood, stoodBesides, stoodIn } from './furnish';
 
 /** A cabinet a game is played at, in its room's frame. */
 export type Cabinet = InRoomOf & {

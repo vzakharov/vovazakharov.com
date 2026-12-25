@@ -13,13 +13,13 @@ import {
 } from '../lib/scale';
 import { type Line, type Motif, type Tone, turnedBy } from './motif';
 import type { Bars } from './note';
-import { endToEnd, stepsOf, stressOf } from './rhythm';
+import { endToEnd, type Span, stepsOf, stressOf } from './rhythm';
 
-/** From the degree that was sung last. */
-type Coming = { last: number };
+/** What a bar of a tune comes from, the degree that was sung last, and is over. */
+type Coming = { last: number; chordRoot: number };
 
-/** Where a bar of a tune is: over which chord, about which degree. */
-type Place = Coming & { chordRoot: number; nearTo: number };
+/** The same, and about which degree it lies. */
+type Place = Coming & { nearTo: number };
 
 /** A degree that a tone may be sung on, and the cheapest way of coming to it. */
 type Way = WithDegree & { price: number; before: Way | null };
@@ -32,6 +32,10 @@ const SHIFTS = [0, 1, -1, 2, -2] as const;
 
 /** How far a tone may be bent within its bar: a week of degrees, so that one of any chord is among them. */
 const BENDS = [...SHIFTS, 3, -3] as const;
+
+/** Whether a tone is stressed or held, and so has to be one of its chord's. */
+const isFirm = (metre: Metre, { onset: at, stepsLong }: Span): boolean =>
+  stressOf(metre, at) >= 2 || stepsLong >= 4;
 
 /** What it costs to go from one degree to the next: a step is best. */
 const leapOf = (from: number, to: number): number =>
@@ -55,9 +59,7 @@ function fitted(
   );
   const isKept = (degree: number): boolean => kept[roundTo(degree, 7)] ?? false;
   const rests = (degree: number): boolean => tones[roundTo(degree, 7)] ?? false;
-  const firm = line.map(
-    ({ onset: at, stepsLong }) => stressOf(metre, at) >= 2 || stepsLong >= 4,
-  );
+  const firm = line.map((tone) => isFirm(metre, tone));
   /** Whether nothing of the mode lies between two degrees. */
   const isStep = (one: number, other: number): boolean => {
     const way = Math.sign(other - one);
@@ -132,10 +134,10 @@ function fitted(
 
 type RestingParams = Coming & Aimed;
 
-/** A bar that comes to rest on `to`, by step, in the rhythm `says` begins with, and breathes. */
+/** A bar that comes to rest on `to`, by step where it is not firm, in the rhythm `says` begins with, and breathes. */
 function resting(
   says: Line,
-  { to, last }: RestingParams,
+  { to, last, chordRoot: root }: RestingParams,
   { mode }: Scale,
   metre: Metre,
 ): Tone[] {
@@ -149,11 +151,23 @@ function resting(
   const held = steps - beat - (metre.beats.at(-1) ?? 0);
   const way = last >= to ? 1 : -1;
   const spans = endToEnd([...lengths, Math.max(4, held)]);
-  const down = [to];
-  for (let at = to + way; down.length < spans.length; at += way) {
-    if (!mode.skips.includes(roundTo(at, 7))) down.unshift(at);
-  }
-  return spans.map((span, n) => ({ ...span, scaleDegree: down[n] ?? to }));
+  let next = to + way;
+  const upTo = spans
+    .slice(0, -1)
+    .toReversed()
+    .map((span) => {
+      const fits = (degree: number): boolean =>
+        !mode.skips.includes(roundTo(degree, 7)) &&
+        (!isFirm(metre, span) || isTone(degree, root));
+      while (!fits(next)) next += way;
+      const tone = { ...span, scaleDegree: next };
+      next += way;
+      return tone;
+    });
+  return [
+    ...upTo.toReversed(),
+    ...spans.slice(-1).map((span) => ({ ...span, scaleDegree: to })),
+  ];
 }
 
 /** Eight bars of `motif`, by `plan`, over the chords there are. */
@@ -180,7 +194,7 @@ export function melodyOf(
                 isTone(degree, root) &&
                 !scale.mode.skips.includes(roundTo(degree, 7)),
             );
-      bar = resting(motif.says, { to, last }, scale, metre);
+      bar = resting(motif.says, { to, last, chordRoot: root }, scale, metre);
     } else {
       const second = turn === 'slowed' && plan[n - 1]?.[0] === 'slowed';
       const lined = turnedBy(motif, turn, metre, second);

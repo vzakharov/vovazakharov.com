@@ -55,8 +55,8 @@ export function tapeOf(rate: number): Tape {
       if (last !== undefined) last.endsAt = Math.min(last.endsAt, from);
       hushes.set(channel, [...all, { startsAt: from, endsAt: until }]);
     },
-    stop: () => {
-      for (const it of puts) it.endsAt = Math.min(it.endsAt, clock);
+    stop: (at = clock) => {
+      for (const it of puts) it.endsAt = Math.min(it.endsAt, at);
     },
     wind: (at) => {
       clock = at;

@@ -1,3 +1,5 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import {
   type Fault,
   type Genome,
@@ -11,11 +13,14 @@ import { GLOSSES } from '../config/glosses';
 
 const and = (parts: readonly string[]): string => parts.join(' and ');
 
+/** What there is to do in a game of `genome`. */
+export const aimOf = ({ aim }: Genome): string => GLOSSES.aim[aim];
+
 /** What `genome` says, in words anybody uses. */
 export function plainly(genome: Genome): string {
-  const { aim, chain, perils, twists, control, plan } = genome;
+  const { chain, perils, twists, control, plan } = genome;
   const whole = [
-    `The aim is to ${GLOSSES.aim[aim]}`,
+    `The aim is to ${aimOf(genome)}`,
     ...(chain.length === 0
       ? []
       : [`by ${chain.map((gene) => GLOSSES.by[gene]).join(', by ')}`]),
@@ -60,8 +65,14 @@ export function summed({ fault, novices }: Verdict): string {
     : 'It can be won.';
 }
 
+/** What came of a game in several parts, each of which the four tried by itself. */
+export const summedOfParts = (verdict: Verdict): string =>
+  verdict.fault === null
+    ? summed(verdict)
+    : `One part of it went like this. ${summed(verdict)}`;
+
 /** Who tried a game, and what became of them. */
-export type Tester = { who: string; fared: string };
+export type Tester = Named & { fared: string };
 
 const UNASKED = 'was not asked';
 
@@ -74,22 +85,22 @@ export function testers({ fault, best, novices }: Verdict): Tester[] {
     : `lasted ${seconds} seconds`;
   return [
     {
-      who: 'The one who does nothing',
+      name: 'The one who does nothing',
       fared: fault === 'idle' ? 'won' : 'lost',
     },
     {
-      who: 'The one who shakes the stick',
+      name: 'The one who shakes the stick',
       fared: isShaken ? 'won' : fault === 'idle' ? UNASKED : 'lost',
     },
     {
-      who: 'The beginner',
+      name: 'The beginner',
       fared:
         fault === null
           ? `won ${String(novices)} times of ${String(NOVICES)}`
           : UNASKED,
     },
     {
-      who: 'The expert',
+      name: 'The expert',
       fared: isShaken || fault === 'idle' ? UNASKED : expert,
     },
   ];

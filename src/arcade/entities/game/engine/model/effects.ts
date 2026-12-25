@@ -15,10 +15,11 @@ import {
   YOU,
 } from '../../design';
 import { cellAt, gapAcross, gapAlong, isOpen, lay, OFF, rowOf } from './board';
-import { bring, NOBODY, pick, remove, removeAll } from './bodies';
+import { bring, NOBODY, paceOf, pick, remove, removeAll } from './bodies';
 import { ridersOf } from './carrying';
 import type { Game, Tell } from './game';
 import { bringIn } from './places';
+import { struckFrom } from './rally';
 import {
   AT,
   HEADING,
@@ -262,15 +263,20 @@ export function apply(
       return;
     }
     case 'bounce': {
-      const struck = effect.to === 'a' ? a : b;
-      const [fx, fy] = spot(
-        game,
-        world,
-        meeting,
-        effect.to === 'a' ? 'b' : 'a',
-      );
-      const speed = struck === NOBODY ? 0 : speedOf(world, struck);
-      fling(game, world, struck, fx, fy, speed);
+      const [struck, by] = effect.to === 'a' ? [a, b] : [b, a];
+      if (struck !== NOBODY) {
+        const [fx, fy] =
+          by === NOBODY
+            ? spot(game, world, meeting, effect.to === 'a' ? 'b' : 'a')
+            : struckFrom(game, world, by, struck);
+        // What the pull slows and quickens would else go off as it happened to come.
+        const kind = kindOf(world, struck);
+        const speed =
+          game.bodies[kind]?.weight === undefined
+            ? speedOf(world, struck)
+            : paceOf(game, world, kind);
+        fling(game, world, struck, fx, fy, speed);
+      }
       tell('bounce', kindOf(world, a), x, y);
       return;
     }

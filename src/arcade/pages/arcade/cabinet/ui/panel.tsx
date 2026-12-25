@@ -4,17 +4,23 @@ import classes from './panel.module.scss';
 const STICK: Hold = 'stick';
 const BUTTON: Hold = 'button';
 
-type PanelProps = {
-  /** Undefined until the page is awake. */
-  onPlay: (() => void) | undefined;
+/** What has come of a machine here, and what is on. */
+export type Marked = {
   /** Whether somebody here won what the expert never did. */
   isFeat: boolean;
+  /** Whether somebody is playing it. */
+  isPlayed: boolean;
+};
+
+type PanelProps = Marked & {
+  /** Undefined until the page is awake. */
+  onPlay: (() => void) | undefined;
 };
 
 const PRESS = 'The machine’s button: press to play';
 
 /** What a machine is played by. */
-export function Panel({ onPlay, isFeat }: PanelProps) {
+export function Panel({ onPlay, isFeat, isPlayed }: PanelProps) {
   return (
     <>
       <div className={classes['panel']}>
@@ -30,10 +36,16 @@ export function Panel({ onPlay, isFeat }: PanelProps) {
           ) : (
             <>
               <b>1 player</b>
-              <span className={classes['byKeys']}>Space plays</span>
-              <span className={classes['byKeys']}>← → walk</span>
-              <span className={classes['byTouch']}>Press to play</span>
-              <span className={classes['byTouch']}>Swipe to walk</span>
+              {isPlayed ? (
+                <span className={classes['byKeys']}>Esc walks away</span>
+              ) : (
+                <>
+                  <span className={classes['byKeys']}>Space plays</span>
+                  <span className={classes['byKeys']}>← → walk</span>
+                  <span className={classes['byTouch']}>Press to play</span>
+                  <span className={classes['byTouch']}>Swipe to walk</span>
+                </>
+              )}
             </>
           )}
         </p>

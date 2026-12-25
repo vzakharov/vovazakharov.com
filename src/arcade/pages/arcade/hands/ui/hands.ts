@@ -37,6 +37,13 @@ function isTaken(target: EventTarget | null, bit: number): boolean {
 const holdOf = ({ target }: Event): HTMLElement | null =>
   target instanceof Element ? target.closest<HTMLElement>('[data-hold]') : null;
 
+/** All that is held at once. */
+function all(holds: ReadonlyMap<unknown, number>): number {
+  let held = 0;
+  for (const bits of holds.values()) held |= bits;
+  return held;
+}
+
 /** Hears the keys, and the stick and the button of whichever machine in `hall` is touched. */
 export function handsOn(
   hall: HTMLElement,
@@ -119,11 +126,6 @@ export function handsOn(
     );
   }
 
-  const all = (holds: ReadonlyMap<unknown, number>): number => {
-    let held = 0;
-    for (const bits of holds.values()) held |= bits;
-    return held;
-  };
   return {
     held: () => all(keys) | all(fingers),
     keys: () => all(keys),

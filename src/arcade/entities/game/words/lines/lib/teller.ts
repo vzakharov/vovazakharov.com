@@ -136,6 +136,12 @@ export function verbOf(
   return rolls.among(`verb/${String(who)}/${String(whom)}`, verbs);
 }
 
+/** Whether a thing is where it was laid until it is gone. */
+function isStill({ kinds }: Design, kind: KindId): boolean {
+  const shape = kinds[kind];
+  return shape?.form === 'tile' && !shape.falls && shape.spreads === undefined;
+}
+
 export function actTold(teller: Teller, need: number, act: Act): Told {
   const { who, whom, into, terms, why, isFatal } = act;
   const { tell, design } = teller;
@@ -155,7 +161,10 @@ export function actTold(teller: Teller, need: number, act: Act): Told {
   }
   const met = [who, MET[terms], whom, 'gives'] as const;
   if (isFatal) {
-    return tell(need, [...met, 'death'], SAYS.costs, { W: who, K: whom });
+    // What lies still is come to, and never comes.
+    const [W, K] = isStill(design, who) ? [whom, who] : [who, whom];
+    const figures = [W, MET[terms], K, 'gives', 'death'] as const;
+    return tell(need, figures, SAYS.costs, { W, K });
   }
   const figures = [...met, into ?? 'gone'] as const;
   if (who === whom) {
