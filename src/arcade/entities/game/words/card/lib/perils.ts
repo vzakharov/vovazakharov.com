@@ -161,7 +161,7 @@ export function perilsTold(teller: Teller): Told[] {
   });
   return [
     ...deathsTold(teller),
-    ...against.map((act) => actTold(teller, 6, act)),
+    ...against.map((act) => actTold(teller, act.isFatal ? 7.2 : 6, act)),
     ...wakeTold(teller),
     ...foes,
     ...increaseTold(teller),

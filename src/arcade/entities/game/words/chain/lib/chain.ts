@@ -126,21 +126,33 @@ function leadingTo(
   return [...leadingTo(others, needed), ...last];
 }
 
+/** Whether `kind` makes for where it is wanted without being told. */
+const isBound = ({ design }: Teller, acts: readonly Act[], kind: KindId) => {
+  const shape = design.kinds[kind];
+  if (shape?.form !== 'body' || shape.drive.do !== 'chase') return false;
+  const { whom: goal } = shape.drive;
+  return acts.some(({ who, whom }) => whom === kind && who === goal);
+};
+
 /** Link by link from what the hand does to what the round is won by. */
 export function chainTold(teller: Teller): Told[] {
-  const acts = aimActs(teller);
-  const isOrdered = teller.design.aim.want === 'order';
-  const means = actsOf(teller.design).filter(
-    ({ isCost, why }) => !isCost && why === 'means',
+  const { aim, kinds, control } = teller.design;
+  const wanted = aimActs(teller);
+  const all = actsOf(teller.design).filter(({ isCost }) => !isCost);
+  // Where the thing wanted goes by itself, the work is to keep it from harm.
+  const guarding =
+    aim.want === 'tally'
+      ? all.filter(({ why, isCounted }) => why === 'aim' && !isCounted)
+      : [];
+  const acts = [...wanted, ...guarding];
+  const before = leadingTo(
+    all.filter(({ why }) => why === 'means'),
+    [...acts.flatMap(({ who, whom }) => [who, whom]), orderedBy(teller) ?? YOU],
   );
-  const before = leadingTo(means, [
-    ...acts.flatMap(({ who, whom }) => [who, whom]),
-    orderedBy(teller) ?? YOU,
-  ]);
   const steps = [...before, ...acts].filter(
     // What the aim's own line already shows.
     ({ who, isCounted }) =>
-      !(isCounted && (isOrdered || teller.design.kinds[who]?.role === 'place')),
+      !(isCounted && (aim.want === 'order' || kinds[who]?.role === 'place')),
   );
   const met = [...new Set([...led(teller, before), ...moved(teller, acts)])];
   // A thing made of another goes about as that one did.
@@ -148,9 +160,14 @@ export function chainTold(teller: Teller): Told[] {
     before.some(({ whom, into }) => into === kind && met.includes(whom));
   const ways = met
     .filter((kind) => !isSame(kind))
-    .flatMap((kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? []);
+    .flatMap((kind, nth) => {
+      const need = nth === 0 ? 8.5 : 7.5;
+      return (
+        wayTold(teller, isBound(teller, wanted, kind) ? 6 : need, kind) ?? []
+      );
+    });
   // What the floor does to a thing says what the stick does to the floor.
-  const isSaid = teller.design.control === 'tilt' && ways.length > 0;
+  const isSaid = control === 'tilt' && ways.length > 0;
   return [
     ...(isSaid ? [] : [stickTold(teller)]),
     ...buttonTold(teller),
