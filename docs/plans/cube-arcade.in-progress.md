@@ -110,9 +110,9 @@ Each works on a branch of its own from this one, and the lead merges
       and nothing changes until one is named
 - [x] recorded scores: 9 cubles, under the player's own public ID
 - [x] the row one has just recorded stands out on the table
-- [ ] for Vova: "Delete my data" leaves recorded scores under the old public ID,
-      as it leaves rooms, and says so; `sites/vova/public/legal/privacy.md` does
-      not say yet that a recorded score is public under that ID
+- [x] `sites/vova/public/legal/privacy.md` says that a recorded score is public
+      under the player's ID, which leads to no Google account, and that "Delete
+      my data" leaves it there, as it leaves rooms
 - [ ] merging with `claude/cube-keeping-8EhGS` and
       `claude/cube-restroom-tomj6q`: they move `charged`, `Floor` and `Ready`
       from `app/live/orders.ts` to a `floor.ts`, which `recording.ts` imports,
@@ -153,8 +153,6 @@ Each works on a branch of its own from this one, and the lead merges
       of them
 - [x] getting up in the middle of a game asks about the score first; the server
       takes a play left there as it takes a lost one
-- [ ] for Vova: 9 cubles open a public table for any sentence the language
-      reads, typed ones included
 - [x] boards larger than the glass, grip, and rivals who play the player's own
       aim, of which racing is one case (`steering-language.md`); one machine in
       thirty holds a race, and frames are in `frames/arcade-races.jpg`

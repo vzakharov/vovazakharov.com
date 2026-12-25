@@ -34,17 +34,25 @@ The cube’s account window shows you your player ID. While you are in the cube,
 
 ## What is public
 
-The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, and the rooms you bought, with your ID on their signs. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
+The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, the rooms you bought, with your ID on their signs, and the scores you recorded on arcade machines, with your ID beside them. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
 
 So somebody who sees you buy a room, take matches or set a mannequin alight can look up whose cubles have just gone down, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
 
 The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
 
+## The arcade
+
+The arcade machines, in the cube and at /arcade, need no account to play, and /arcade uses the same account as the cube. While you play in the cube, others near your machine see and hear your game. For that, and to check a score before it is recorded, the page tells the cube’s server which game you play and every press as you make it; at /arcade it does so only while you are signed in. The server holds them in memory while you play and stores none of them.
+
+A score becomes public only when you choose to record it. What is stored then is your player ID, the score, the sentence that describes the game, including one you typed yourself, and the number the game’s luck was drawn from. It is as pseudonymous as everything else under your ID: nothing public leads from it to your Google account.
+
+## Where it is kept
+
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
 ## In your browser
 
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID there too, and a session that signs you in again for up to 30 days after your last visit. It all stays on your device until you clear the site’s data in your browser.
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. The arcade keeps the games you played and your best score in each, the machine you last stood at, whether the sound is on, and the games it has already worked out, so as not to do it again. Once you sign in, it keeps your player ID there too, and a session that signs you in again for up to 30 days after your last visit. It all stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -52,7 +60,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window deletes your key from your Drive, retires its fingerprint on the server and signs you out everywhere. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance and rooms. Your next sign-in starts you over with a new key and a new ID.
+“Delete my data” in the cube’s account window deletes your key from your Drive, retires its fingerprint on the server and signs you out everywhere. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance, rooms and scores. Your next sign-in starts you over with a new key and a new ID.
 
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data. That has the same effect on your player ID, though the server only learns the key is gone when you next sign in.
 

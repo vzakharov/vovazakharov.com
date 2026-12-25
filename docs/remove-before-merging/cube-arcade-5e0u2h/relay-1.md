@@ -236,9 +236,7 @@ planner that plays each candidate; **heat** how much harder than thrown.
 
 ## Next step
 
-Put to him: what `sites/vova/public/legal/privacy.md` is to say of recorded
-scores, and whether a table may be opened for any sentence somebody typed. Left
-of his own asks: the price curve, when he names one.
+Left of his own asks: the price curve, when he names one.
 
 ## Last agent turn
 
