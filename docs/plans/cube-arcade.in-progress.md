@@ -114,6 +114,14 @@ knows becomes one more thing that goes with depth, which keeps both of his ideas
 and gives each its place. A machine's `tongue` is null for English. The rebus
 stays for all, since a card read at a glance is worth having in any language.
 
+> man that's so awesome. can you make it into its own minigame that can be
+> played regardless of the cube?
+
+Said of the page where a sentence is played. **Yes, and it goes before the
+cube's machines**: `/arcade` stops being a wall to judge the generator by and
+becomes a game to open and play, holding nothing of the cube. The bench becomes
+that page, and the artifact is built from the same parts.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
