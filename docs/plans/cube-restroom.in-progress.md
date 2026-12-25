@@ -326,6 +326,14 @@ On what the pens' tab is to be called:
 > I was talking more about naming them in the codebase, not copy. But let's call
 > the tab Drawing, and combine both pens & paper there
 
+On fewer whiteboards on floor 63 and more on floor 26, he said yes. On one pen
+in 15 rooms with a desk or a lab bench, mostly ballpoints, with markers the
+rarest and at 15 cubles where the rest are at 5:
+
+> why not pencils?
+
+> ideally I'd like a configuration that makes all of them similarly valuable
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
