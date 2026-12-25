@@ -34,6 +34,9 @@ const BOX_IN_MATCHES = 6;
 
 const LIGHTING_FINE = 50;
 
+const SHEET_PRICE = 9;
+const PIN_PRICE = 999;
+
 /** The teleportation tax on coming to a room of one's own, in whole cubles, the same on every floor. */
 export const HOME_TAX = 10;
 
@@ -65,3 +68,9 @@ export const matchboxPriceOf = (n: number, count: number): number =>
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);
+
+/** What picking up a sheet of paper on floor `n` costs, in whole cubles: jotting on it is free. */
+export const sheetPriceOf = (n: number): number => appreciated(SHEET_PRICE, n);
+
+/** What pinning a drawing in a restroom of floor `n` costs, in whole cubles. */
+export const pinPriceOf = (n: number): number => appreciated(PIN_PRICE, n);

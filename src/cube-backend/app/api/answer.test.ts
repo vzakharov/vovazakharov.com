@@ -5,7 +5,13 @@ import { z } from 'zod';
 import { logger } from '@/backend/shared/log';
 import { recorder } from '@/backend/shared/log/index.test-only';
 
-import { base64url, REFUSAL, SESSION } from '@/cube/shared/backend-protocol';
+import {
+  base64url,
+  DRAWING_PATH,
+  drawingPathOf,
+  REFUSAL,
+  SESSION,
+} from '@/cube/shared/backend-protocol';
 
 import {
   DRIVE_DOWN_TOKEN,
@@ -30,6 +36,11 @@ const SITE = 'https://vovazakharov.com';
 const NOW = new Date(Date.UTC(2026, 11, 11));
 
 const ledger = async (): Promise<string> => Response.json([]).text();
+
+const DOT = [[7, 7]];
+/** A world with one drawing in it, in the restroom of key `20/3/3`. */
+const drawn = async (room: string): Promise<string> =>
+  Response.json(room === '20/3/3' ? DOT : null).text();
 
 /** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
@@ -84,6 +95,7 @@ function worker({ isPreview = false } = {}) {
         secret: SECRET,
         ask,
         ledger,
+        drawn,
         retire,
         now: NOW,
         log,
@@ -212,6 +224,16 @@ describe('answer', () => {
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), []);
     assert.equal((await call('/ledger', {})).status, 404);
+  });
+
+  it('shows anybody what is drawn in a restroom, and 400s what is no room', async () => {
+    const { call } = worker();
+    const asked = async (path: string) => call(path, null, { method: 'GET' });
+    const hung = await asked(drawingPathOf('20/3/3'));
+    assert.deepEqual(await hung.json(), DOT);
+    assert.equal(await (await asked(drawingPathOf('20/4/3'))).json(), null);
+    assert.equal((await asked(drawingPathOf('elsewhere'))).status, 400);
+    assert.equal((await asked(DRAWING_PATH)).status, 400);
   });
 
   it('empties a preview’s world for anybody who asks, and no other', async () => {

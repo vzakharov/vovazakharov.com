@@ -4,8 +4,10 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
+  DRAWING_PATH,
   LEDGER_PATH,
   RESET_PATH,
+  ROOM_KEY,
   SESSION_REQUEST,
   SIGNED,
 } from '@/cube/shared/backend-protocol';
@@ -33,6 +35,8 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
+  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where nothing is. */
+  drawn: (room: string) => Promise<string>;
   /** Ends every session opened with a key of one of `marks`, wherever it is. */
   retire: (marks: readonly string[]) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
@@ -116,11 +120,22 @@ async function forget(request: Request, context: Answering): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+/** An answer of `text`, which is JSON already. */
+const asJson = (text: string): Response =>
+  new Response(text, { headers: { 'Content-Type': 'application/json' } });
+
 /** `GET /ledger`: everything that lasts in the world, for the nightly copy. */
 const ledger = async (_: Request, context: Answering): Promise<Response> =>
-  new Response(await context.ledger(), {
-    headers: { 'Content-Type': 'application/json' },
-  });
+  asJson(await context.ledger());
+
+/** `GET /drawing`: what is drawn on the drawing in a restroom, for whoever comes near. */
+const drawing = async (
+  { url }: Request,
+  context: Answering,
+): Promise<Response> =>
+  asJson(
+    await context.drawn(ROOM_KEY.parse(new URL(url).searchParams.get('room'))),
+  );
 
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>
@@ -141,6 +156,7 @@ const ROUTES: Record<
   'POST /session': session,
   'POST /forget': forget,
   [`GET ${LEDGER_PATH}`]: ledger,
+  [`GET ${DRAWING_PATH}`]: drawing,
   [`POST ${RESET_PATH}`]: reset,
 };
 

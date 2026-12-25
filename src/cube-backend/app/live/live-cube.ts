@@ -12,7 +12,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { SECRET } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
-import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
+import {
+  DRAWING_PATH,
+  LEDGER_PATH,
+  RESET_PATH,
+  ROOM_KEY,
+} from '@/cube/shared/backend-protocol';
 import { planted } from '@/cube/entities/world';
 import { lyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
@@ -113,8 +118,12 @@ export class LiveCube {
 
   async fetch(request: Request): Promise<Response> {
     const { world } = await this.#awake;
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
+    if (pathname === DRAWING_PATH) {
+      const room = ROOM_KEY.parse(searchParams.get('room'));
+      return Response.json(world.drawnIn(room));
+    }
     if (pathname === RETIRED_PATH) {
       world.retire(RETIRED_MARKS.parse(await request.json()));
       return new Response(null, { status: 204 });

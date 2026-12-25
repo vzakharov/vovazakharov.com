@@ -6,17 +6,19 @@ import { z } from 'zod';
 import {
   DEATH,
   type Death,
+  type Drawing,
   ENTRY,
   type Entry,
   type Gift,
   LOCATION,
+  STROKES,
   thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { entry, gift, place, retired, taxed, waiting } from './table';
+import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
 
 /** What a player is given on the first day ever, and on a later one. */
 const FIRST_GIFT = 400;
@@ -127,6 +129,17 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
             : eq(entry.thing, thingOf(emptyPocket(account))),
         ),
       ),
+
+    /** Keeps what is drawn on the drawing pinned in the restroom of key `room`. */
+    keepDrawn: (room: string, strokes: Drawing): void => {
+      db.insert(drawn).values({ room, strokes }).run();
+    },
+
+    /** What is drawn on the drawing in the restroom of key `room`, null where none hangs. */
+    drawnIn: (room: string): Drawing | null => {
+      const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
+      return row === undefined ? null : STROKES.parse(row.strokes);
+    },
 
     /**
      * Today's gift for `account`, null where none is due, and when the next may

@@ -7,6 +7,7 @@ import {
   type Command,
   type Death,
   type Denial,
+  type Drawing,
   type Entry,
   FILMING,
   type Location,
@@ -161,6 +162,11 @@ export class World {
   /** The whole ledger, which anybody may read. */
   entries(): Entry[] {
     return this.#ledger.all();
+  }
+
+  /** What is drawn on the drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
+  drawnIn(room: string): Drawing | null {
+    return this.#ledger.drawnIn(room);
   }
 
   /** Ends every session opened with a cube key of one of `marks`. */

@@ -8,6 +8,7 @@ export {
   type Altered,
   alteredBy,
   type Held,
+  type Meddled,
   type Purse,
   purseOf,
   UNALTERED,
@@ -127,7 +128,9 @@ export {
   HOME_TAX,
   matchboxPriceOf,
   matchesPriceOf,
+  pinPriceOf,
   RESURRECTION_TAX,
+  sheetPriceOf,
   teleportTaxAfter,
 } from './model/price';
 export {

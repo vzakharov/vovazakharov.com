@@ -152,9 +152,10 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
-    /** The cubles it was last told it has, and its matchboxes. */
+    /** The cubles it was last told it has, its matchboxes, and the sheet in its hand. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
+    sheet: () => purse()?.sheet,
   };
 }
 
@@ -269,6 +270,8 @@ export function standing({
     },
     /** All `GET /ledger` answers with. */
     entries: () => world.entries(),
+    /** All `GET /drawing` answers with for the restroom of key `room`. */
+    drawnIn: (room: string) => world.drawnIn(room),
     /** Ends the sessions of whoever `ids` are, as deleting their data does. */
     retire: (...ids: string[]) => {
       world.retire(ids.map((id) => bearerOf(id).mark));

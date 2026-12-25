@@ -43,6 +43,7 @@ import {
   settingAt,
   WIRE_S,
 } from './floor';
+import { picking, pinning } from './jotting';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -197,6 +198,12 @@ export async function readied(
     }
     case 'go': {
       return going(roomAt(order.room), floor);
+    }
+    case 'pick': {
+      return picking(roomAt(order.room), floor);
+    }
+    case 'pin': {
+      return pinning(order, floor);
     }
     case 'strike': {
       const { box } = order;
