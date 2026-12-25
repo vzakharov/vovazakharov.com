@@ -225,6 +225,12 @@ And on the sheet's price again:
 > re. sheet price.. although.. sheets are pretty rare, right, can't make them
 > that cheap? wdyt?
 
+And, while the sheet was being put in the hands:
+
+> let's come up with a two-liner that would be a hint on how this can be used,
+> but a subtle one, on the back side of the sheet (so when viewing we turn the
+> back, see the inscription, and turn again)
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
