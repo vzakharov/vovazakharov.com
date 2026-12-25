@@ -213,6 +213,8 @@ in the pocket:
 
 > and now there are so many matchboxes I have, I suggest grouping items by type
 
+> pinning, too, should be animated
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
