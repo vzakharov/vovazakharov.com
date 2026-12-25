@@ -277,8 +277,9 @@ work is quoted there before any code changes.
 
 ## State
 
-- **Built, wired and tested**: all of § "Design". Every gate but the whole vet
-  has passed on the head that holds the sheet open in the walk.
+- **Built, wired and tested**: all of § "Design". The whole vet passed on
+  `35b0a599ce`, which has the five kinds of pen, their inks, any number of
+  sheets and the taxes' table.
 - **Walked in a browser** by `pnpm rehearse:drawing`, from the first pen to a
   second player looking at the drawing, against a server of its own.
 - **[vzakharov/vovazakharov.com#329](https://github.com/vzakharov/vovazakharov.com/pull/329)
@@ -293,7 +294,10 @@ work is quoted there before any code changes.
   where they blow, or to what stands in the rooms, has it built anew.
 - **The board's group** has frames of all of it, below the groups that #327
   brought, and is unpublished from here.
-- **Left**: the vet; `/finalize` on his word.
+- **The first preview slot is lent** to the session of #327, which gets his
+  preview player back with a branch of its own there. Nothing is published to it
+  from here until that session writes; then this branch goes up again.
+- **Left**: `/finalize` on his word.
 - **The pens of floors 2 to 11 are counted room by room** on a page private to
   him, "Pens on every floor", beside each deeper floor's odds. None lies on
   floor 2 but the free one; floor 3 has one, a crayon at 6,299,999 cubles, and
