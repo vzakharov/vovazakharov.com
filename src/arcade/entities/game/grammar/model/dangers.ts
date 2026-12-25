@@ -203,7 +203,7 @@ export const DANGERS = {
     fits: (draft) =>
       roomIn(draft) > 1 &&
       draft.aim.want !== 'none' &&
-      draft.quarry.some((kind) => bodyIn(draft, kind)?.drive.do !== 'still') &&
+      draft.quarry.length > 0 &&
       draft.quarry.every(
         (kind) => bodyIn(draft, kind) !== null && !draft.idle.has(kind),
       ),

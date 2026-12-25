@@ -97,8 +97,10 @@ export const MOVES = [
   'swap',
   /** The whole place is leaned. */
   'tilt',
-  /** It is batted back. */
+  /** It is batted back from the bottom, which it must not get past. */
   'serve',
+  /** It is batted back from anywhere. */
+  'parry',
   'orbit',
   'shove',
   /** It works only once it has been somewhere. */

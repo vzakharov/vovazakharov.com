@@ -22,6 +22,7 @@ import {
   PLAYERS,
 } from '../config/pairs';
 import { add, amendBody, bodyIn, type Draft, tileIn } from '../lib/draft';
+import { setHunting } from '../lib/moving';
 
 /** The plans too narrow for anything but going from cell to cell. */
 const NARROW = new Set<Plan>(['maze', 'caves', 'solid', 'rings', 'lanes']);
@@ -161,6 +162,11 @@ export function finish(
     }),
   });
   for (const kind of draft.idle) {
+    const isShotAt = draft.deed?.do === 'shoot' && draft.quarry.includes(kind);
+    if (isShotAt && rolls.happens(`hunts/${String(kind)}`, 0.5)) {
+      setHunting(draft, kind);
+      continue;
+    }
     amendBody(draft, kind, {
       drive: idleDrive(draft, rolls.under(`idle/${String(kind)}`)),
     });

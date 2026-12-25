@@ -136,9 +136,6 @@ export const HANDMADE_CHANGES = {
       strike(draft, shot, change, { cost: (to) => [{ do: 'end', to }] });
       leads(draft, shot, change.of, 1);
       leads(draft, YOU, change.of, 0.2);
-      if (draft.idle.has(change.of) && rolls.happens('hunts', 0.5)) {
-        setHunting(draft, change.of);
-      }
       draft.need = NOTHING_MORE;
     },
   },

@@ -48,6 +48,23 @@ a leaf at a time. A game under way had a generator of its own, until:
 It now throws the same dice by number, `worldHash(seed)(nth)`, with only the
 count in its state.
 
+> btw you never stopped to tell me your idea on how you went with it, and what
+> "how far you can take" entailed in that case.
+>
+> in parallel, I started wondering if every 80s game (ok maybe the top N ones)
+> can be represented via a single procedural language, so basically that _some_
+> combination gives you said game (not pixel-perfect of course, but the overall
+> look, feel and idea)
+
+Answered in chat with the idea, and with a first try at the second: 26 known
+games are written in the language (`kin/config/ancestors.ts`), and all 26
+compile. They take 56 of its 115 words, 3 to 6 a game, and later ones cost fewer
+new words than early ones. Whether each _feels_ like its original is unjudged
+until somebody plays them. What the language has no words for: a world that
+scrolls, a piece of several cells (Tetris), move sets (fighting games), a view
+from behind (racing), levels written by an author. A page of the classics as the
+language says them would be the answer he can play; the lead picks the moment.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

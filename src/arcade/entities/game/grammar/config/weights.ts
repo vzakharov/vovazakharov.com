@@ -56,6 +56,7 @@ export const LINK_WEIGHTS: Record<LinkGene, number> = {
   swap: 0.6,
   tilt: 1.4,
   serve: 3,
+  parry: 2.5,
   orbit: 0.8,
   shove: 3,
   armed: 0.5,
