@@ -2,7 +2,7 @@ import { PARTICIPLES } from '../config/participles';
 
 /** Whether a verb's last letter is written twice before -ED and -ING: STOP, GRAB. */
 const doubles = (word: string): boolean =>
-  /^(?:[^AEIOU]|QU)*[AEIOU][^AEIOUWXY]$/.test(word);
+  /^(?:[^AEIOU]|QU)*[AEIOU][^AEIOUW-Y]$/.test(word);
 
 const LAST_Y = /[^AEIOU]Y$/;
 
@@ -15,7 +15,7 @@ function onVerb(phrase: string, change: (verb: string) => string): string {
 const doesOf = (word: string): string => {
   if (word === 'BE') return 'IS';
   if (word === 'HAVE') return 'HAS';
-  if (/(?:[SXZO]|CH|SH)$/.test(word)) return `${word}ES`;
+  if (/(?:[OSXZ]|CH|SH)$/.test(word)) return `${word}ES`;
   return LAST_Y.test(word) ? `${word.slice(0, -1)}IES` : `${word}S`;
 };
 

@@ -40,6 +40,8 @@ export const TRAITS = [
   'grows',
   /** Does not last. */
   'brief',
+  /** Becomes something better if left alone. */
+  'ripens',
   'shot',
   /** Put down on purpose. */
   'laid',
@@ -59,7 +61,7 @@ export const TRAITS = [
 export type Trait = (typeof TRAITS)[number];
 
 /** Where a theme is, and what runs low there. */
-export type Placed ={ at: string; meter: string };
+export type Placed = { at: string; meter: string };
 
 /**
  * A theme as `config/` writes it. A noun is its name, its plural after a slash

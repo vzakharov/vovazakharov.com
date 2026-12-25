@@ -79,7 +79,9 @@ function byDrive(design: Design, kind: KindId): Handle | null {
       return null;
     }
     default: {
-      throw new TypeError(`Not a drive: ${JSON.stringify(drive satisfies never)}`);
+      throw new TypeError(
+        `Not a drive: ${JSON.stringify(drive satisfies never)}`,
+      );
     }
   }
 }

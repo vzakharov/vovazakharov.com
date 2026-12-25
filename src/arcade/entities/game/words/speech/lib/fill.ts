@@ -67,31 +67,37 @@ function listed(subjects: readonly Subject[], form: string, voice: Voice) {
   return said.length === 0 ? last : `${said.join(', ')} AND ${last}`;
 }
 
-function pronounOf(subjects: readonly Subject[], form: string): string | null {
-  const one = isOne(subjects) ? (subjects[0]?.pronoun ?? 'IT') : null;
-  if (form === 'it') return one === null ? 'THEM' : OBJECTS[one];
-  if (form === 'they') return one ?? 'THEY';
-  if (form === 'their') return one === null ? 'THEIR' : OWNERS[one];
-  return null;
+/** What is said of `subjects` instead of naming them again; `same` is one of them. */
+function pronounOf(
+  subjects: readonly Subject[],
+  form: string,
+): string | undefined {
+  const { pronoun = 'IT' } = subjects[0] ?? {};
+  if (form === 'same') return OBJECTS[pronoun];
+  const isMany = !isOne(subjects);
+  if (form === 'it') return isMany ? 'THEM' : OBJECTS[pronoun];
+  if (form === 'they') return isMany ? 'THEY' : pronoun;
+  if (form === 'their') return isMany ? 'THEIR' : OWNERS[pronoun];
+  return undefined;
 }
 
-/** A verb after its subject; somebody eager minds no agreement but IS. */
-const verbOf = (
-  verb: string,
-  subjects: readonly Subject[],
-  voice: Voice,
-): string => {
-  if (voice !== 'eager') return agreed(verb, isOne(subjects));
-  return verb.replace(/^BE\b/, 'IS');
-};
+/** The forms that speak of one, however many there are. */
+const SINGLE = new Set(['a', 'another', 'every', 'one']);
 
-const SLOT = /\{(\w+)(?:([.:~])(=?)([^}]*))?\}/g;
+/** A verb after its subject; somebody eager minds no agreement but IS. */
+const verbOf = (verb: string, isOneOnly: boolean, voice: Voice): string =>
+  voice === 'eager' ? verb.replace(/^BE\b/, 'IS') : agreed(verb, isOneOnly);
+
+/** PUT OUT IT, which is PUT IT OUT. */
+const PARTED = /\b([A-Z]+) (OUT|UP|IN|AWAY|DOWN|OFF|OVER) (IT|HER|HIM|THEM)\b/g;
+
+const SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
 
 /**
  * `pattern` with every `{…}` said by `slots` in `voice`'s English. A slot that
- * is a thing takes a form after a dot (`{A.all}`, `{A.it}`), or, after a
- * colon, the verb that is to agree with it: `{A:CHASE}`, or `{A:=does}` for
- * the verb another slot holds. A slot that is a verb is said as an order, and
+ * is a thing takes a form after a dot (`{A.all}`, `{A.it}`), and after a colon
+ * a verb to go with it: `{A:CHASE}`, `{A.they:CHASE}`, or `{A:=does}` for the
+ * verb another slot holds. A slot that is a verb is said as an order, and
  * takes `~ing` and `~ed`.
  */
 export function fill(pattern: string, slots: Slots, voice: Voice): string {
@@ -102,21 +108,29 @@ export function fill(pattern: string, slots: Slots, voice: Voice): string {
     }
     return slot;
   };
-  return pattern.replaceAll(
+  const said = pattern.replaceAll(
     SLOT,
-    (_, name: string, mark = '', named = '', tail = '') => {
+    (
+      _,
+      name: string,
+      tense: string | undefined,
+      form: string | undefined = '',
+      held: string | undefined,
+      verb: string | undefined,
+    ) => {
       const slot = slotOf(name);
-      const [form, how] = [String(tail), String(mark)];
       if (typeof slot === 'number') return String(slot);
       if (typeof slot === 'string') {
-        if (how === '~') return form === 'ed' ? doneOf(slot) : doingOf(slot);
-        return slot;
+        if (tense === undefined) return slot;
+        return tense === 'ed' ? doneOf(slot) : doingOf(slot);
       }
-      if (how === ':') {
-        const verb = named === '=' ? String(slotOf(form)) : form;
-        return verbOf(verb, slot, voice);
-      }
-      return pronounOf(slot, form) ?? listed(slot, form, voice);
+      const subject = pronounOf(slot, form) ?? listed(slot, form, voice);
+      if (verb === undefined) return subject;
+      const does = held === '=' ? slotOf(verb) : verb;
+      if (typeof does !== 'string') throw new Error(`Not a verb: ${pattern}`);
+      const isSingle = SINGLE.has(form) || isOne(slot);
+      return `${subject} ${verbOf(does, isSingle, voice)}`;
     },
   );
+  return said.replaceAll(PARTED, '$1 $3 $2');
 }

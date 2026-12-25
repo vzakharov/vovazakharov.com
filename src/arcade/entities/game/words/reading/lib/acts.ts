@@ -2,6 +2,7 @@ import {
   type Design,
   type Effect,
   type KindId,
+  NOTHING,
   type Rule,
   type Which,
   YOU,
@@ -14,14 +15,18 @@ export type Act = {
   /** What becomes of it; null where that is its end. */
   into: KindId | null;
   rule: Rule;
+  /** Whether it is only what doing the rule's real work costs: the shot that is gone when it has hit. */
+  isCost: boolean;
 };
 
 const otherOf = (which: Which): Which => (which === 'a' ? 'b' : 'a');
 
+type IsMeansParams = { whom: KindId };
+
 /** Who is done to what by whom, rule by rule. */
-export const actsOf = ({ rules }: Design): readonly Act[] =>
-  rules.flatMap((rule) =>
-    rule.does.flatMap((effect) => {
+export const actsOf = ({ kinds, rules }: Design): readonly Act[] =>
+  rules.flatMap((rule) => {
+    const acts = rule.does.flatMap((effect) => {
       if (effect.do !== 'end' && effect.do !== 'turn') return [];
       return [
         {
@@ -31,8 +36,16 @@ export const actsOf = ({ rules }: Design): readonly Act[] =>
           rule,
         },
       ];
-    }),
-  );
+    });
+    const isMeans = acts.map(({ whom }) =>
+      ['shot', 'tool'].includes(kinds[whom]?.role ?? ''),
+    );
+    const isAllMeans = isMeans.every(Boolean);
+    return acts.map((act, nth) => ({
+      ...act,
+      isCost: isMeans[nth] === true && (!isAllMeans || nth > 0),
+    }));
+  });
 
 /** The first effect of a kind that a rule has, if it has one. */
 export const effectOf = <Do extends Effect['do']>(
@@ -48,56 +61,67 @@ export const isDeath = (rule: Rule): boolean =>
   rule.does.some((effect) => effect.do === 'end' && rule[effect.to] === YOU);
 
 /** A thing's becoming another: by somebody's hand, by itself, or by what lies beside it. */
-export type Turn = { from: KindId; into: KindId };
+export type Turn = {
+  from: KindId;
+  into: KindId;
+  /** Whether it takes nothing but time. */
+  isRipening: boolean;
+};
 
 /**
  * Every turning there is, each once, and one that is another's undoing left
- * out: the way that is first in the design is the way forward.
+ * out: what stands at the beginning is what is turned.
  */
 export function turnsOf(design: Design): readonly Turn[] {
   const { kinds, reactions } = design;
+  const isRipening = false;
   const all: Turn[] = [
-    ...actsOf(design).flatMap(({ whom, into }) =>
-      into === null ? [] : [{ from: whom, into }],
-    ),
-    ...kinds.flatMap((kind, from) =>
-      kind.form === 'tile' && kind.fades !== undefined
-        ? [{ from, into: kind.fades.into }]
-        : [],
+    ...actsOf(design).flatMap(({ whom, into, isCost }) =>
+      into === null || isCost ? [] : [{ from: whom, into, isRipening }],
     ),
     ...reactions.flatMap(({ a, b, into }) => [
-      { from: a, into: into[0] },
-      { from: b, into: into[1] },
+      { from: a, into: into[0], isRipening },
+      { from: b, into: into[1], isRipening },
     ]),
-  ].filter(({ from, into }) => from !== YOU && into !== YOU && from !== into);
+    ...kinds.flatMap((kind, from) => {
+      if (kind.form === 'body' || kind.fades === undefined) return [];
+      const { into } = kind.fades;
+      return [{ from, into, isRipening: true }];
+    }),
+  ].filter(
+    ({ from, into }) =>
+      from !== YOU && into !== YOU && into !== NOTHING && from !== into,
+  );
   const stands = (kind: KindId): number =>
     Number((kinds[kind]?.stock.count ?? 0) > 0);
-  const forward = all.toSorted(
-    (one, other) => stands(other.from) - stands(one.from),
-  );
   const turns: Turn[] = [];
-  for (const { from, into } of forward) {
+  for (const turn of all.toSorted(
+    (one, other) => stands(other.from) - stands(one.from),
+  )) {
+    const { from, into } = turn;
     const isTold = turns.some(
-      (turn) =>
-        (turn.from === from && turn.into === into) ||
-        (turn.from === into && turn.into === from),
+      (told) =>
+        (told.from === from && told.into === into) ||
+        (told.from === into && told.into === from),
     );
-    if (!isTold) turns.push({ from, into });
+    if (!isTold) turns.push(turn);
   }
   return turns;
 }
 
+/** A thing's coming apart into others. */
+export type Piece = { from: KindId; into: KindId };
+
 /** Which kinds come out of which in pieces: what a rule ends and brings in its place. */
-export const piecesOf = ({ rules }: Design): readonly Turn[] =>
+export const piecesOf = ({ rules }: Design): readonly Piece[] =>
   rules.flatMap((rule) => {
     const brought = effectOf(rule, 'bring');
-    if (brought === undefined || brought.at !== 'here') return [];
-    const ended = rule.does.find(
-      (effect) =>
-        effect.do === 'end' &&
-        rule[effect.to] !== YOU &&
-        rule[effect.to] !== brought.kind,
+    if (brought?.at !== 'here') return [];
+    const ended = rule.does.flatMap((effect) =>
+      effect.do === 'end' ? [rule[effect.to]] : [],
     );
-    if (ended?.do !== 'end') return [];
-    return [{ from: rule[ended.to], into: brought.kind }];
+    const from = ended.findLast(
+      (kind) => kind !== YOU && kind !== brought.kind,
+    );
+    return from === undefined ? [] : [{ from, into: brought.kind }];
   });

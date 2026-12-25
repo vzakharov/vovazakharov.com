@@ -38,7 +38,7 @@ export const BY_DRIVE: Record<Drive['do'], Call> = {
 };
 
 /** The drives of what goes by a will of its own, which a thing has not. */
-export const WILFUL: readonly Drive['do'][] = [
+export const WILFUL: ReadonlyArray<Drive['do']> = [
   'wander',
   'patrol',
   'chase',

@@ -1,4 +1,10 @@
-import { type Design, type Kind, type KindId, YOU } from '../../../design';
+import {
+  type Design,
+  type Kind,
+  type KindId,
+  NOTHING,
+  YOU,
+} from '../../../design';
 import { type Entry, type Trait, TRAITS } from '../../lexicon';
 import { type Act, actsOf, handlesOf, isDeath } from '../../reading';
 import type { Figure } from '../../speech';
@@ -21,10 +27,16 @@ export type Part = {
   /** How a stuff would do for it, which cannot be counted. */
   mass: number;
   isYou: boolean;
+  /** Whether it is only in the way, whatever it was before. */
+  isNuisance: boolean;
 };
 
 /** What the aim makes of a kind, and so what it had better be. */
-function byAim({ aim, deed }: Design, kind: KindId, acts: readonly Act[]): Call {
+function byAim(
+  { aim, deed }: Design,
+  kind: KindId,
+  acts: readonly Act[],
+): Call {
   switch (aim.want) {
     case 'none':
     case 'tally': {
@@ -87,6 +99,7 @@ function byNature(shape: Kind): Call {
     ...(dug ? { soil: 6 } : {}),
     ...(spreads === undefined ? {} : { grows: 5 }),
     ...(fades === undefined && blinks === undefined ? {} : { brief: 1.5 }),
+    ...(fades === undefined || fades.into === NOTHING ? {} : { ripens: 6 }),
     ...(solid && !falls && !shoved && !dug ? { wall: 1 } : {}),
   };
 }
@@ -115,9 +128,7 @@ const summed = (calls: readonly Call[]): Call => {
   return all;
 };
 
-export function partOf(design: Design, kind: KindId): Part | null {
-  const shape = design.kinds[kind];
-  if (shape === undefined) return null;
+export function partOf(design: Design, kind: KindId, shape: Kind): Part {
   const acts = actsOf(design);
   const isDeadly = design.rules.some(
     (rule) => (rule.a === kind || rule.b === kind) && isDeath(rule),
@@ -135,7 +146,7 @@ export function partOf(design: Design, kind: KindId): Part | null {
       shape.spreads !== undefined ||
       shape.dug ||
       shape.role === 'trail');
-  const { aim } = design;
+  const { aim, control } = design;
   const isCounted =
     aim.want === 'tally' ||
     ('count' in aim && 'of' in aim && aim.of === kind) ||
@@ -143,6 +154,7 @@ export function partOf(design: Design, kind: KindId): Part | null {
   return {
     kind,
     isYou,
+    isNuisance: ['hazard', 'ground'].includes(shape.role),
     calls: isYou
       ? pairsOf(BY_ROLE.you)
       : pairsOf(
@@ -154,7 +166,7 @@ export function partOf(design: Design, kind: KindId): Part | null {
             isDeadly && shape.role !== 'foe' ? { hurts: 1.5 } : {},
           ]),
         ),
-    figures: isYou ? BY_CONTROL[design.control] : [],
+    figures: isYou ? BY_CONTROL[control] : [],
     alive: isWilful ? true : isLoose ? null : false,
     mass: shape.form === 'body' ? -5 : isStrewn ? 1.5 : isCounted ? -4 : -0.5,
   };

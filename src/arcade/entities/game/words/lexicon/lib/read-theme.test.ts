@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ANYWHERE, type Entry, THEMES } from './read-theme';
+import { ANYWHERE, THEMES } from './read-theme';
 
 /** What a cheap ROM has letters for. */
 const DRAWABLE = /^[\d !%&',./:?A-Z-]+$/;
@@ -31,9 +31,10 @@ for (const theme of THEMES) {
     });
 
     it('has somebody to be, to fear, to want and somewhere to go', () => {
-      const has = (trait: Parameters<Entry['traits']['has']>[0]): boolean =>
-        theme.nouns.some(({ traits }) => traits.has(trait));
-      assert.ok(has('hero') && has('bad') && has('loot') && has('goal'));
+      const traits = new Set(theme.nouns.flatMap((entry) => [...entry.traits]));
+      for (const trait of ['hero', 'bad', 'loot', 'goal'] as const) {
+        assert.ok(traits.has(trait), trait);
+      }
     });
   });
 }

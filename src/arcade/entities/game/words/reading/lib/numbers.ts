@@ -1,4 +1,10 @@
-import { type Design, type KindId, TICKS, YOU } from '../../../design';
+import {
+  type Design,
+  type Kind,
+  type KindId,
+  TICKS,
+  YOU,
+} from '../../../design';
 import { turnsOf } from './acts';
 
 /** The kinds that come of `kind`'s turning, or that it comes of. */
@@ -22,14 +28,17 @@ function isBrought(design: Design, kind: KindId): boolean {
   );
 }
 
+const isGrowing = (shape: Kind): boolean =>
+  shape.form === 'tile' && shape.spreads !== undefined;
+
 /** Whether there is only ever one of `kind`, so that it is THE wolf and not wolves. */
 export function isSole(design: Design, kind: KindId): boolean {
   if (kind === YOU) return true;
   const shape = design.kinds[kind];
   if (shape === undefined || isBrought(design, kind)) return false;
+  if (isGrowing(shape)) return false;
   const { stock, role } = shape;
   if (role === 'ground' || role === 'shot') return false;
-  if (shape.form === 'tile' && shape.spreads !== undefined) return false;
   if (stock.place === 'everywhere' || stock.place === 'lattice') return false;
   if (stock.count === 1) return stock.more === 0;
   if (stock.count > 1 || stock.more > 0) return false;
@@ -37,8 +46,7 @@ export function isSole(design: Design, kind: KindId): boolean {
   return (
     origins.length === 1 &&
     origins.every(
-      (from) =>
-        design.kinds[from]?.stock.count === 1 && isSole(design, from),
+      (from) => design.kinds[from]?.stock.count === 1 && isSole(design, from),
     )
   );
 }

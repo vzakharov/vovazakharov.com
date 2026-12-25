@@ -1,5 +1,5 @@
 import { doneOf, FIGURES, type Noun, pluralOf } from '../../speech';
-import { COMMON } from '../config/common';
+import { COMMON, RIPENINGS } from '../config/common';
 import { HALLS } from '../config/halls';
 import { NIGHTS } from '../config/nights';
 import { STREETS } from '../config/streets';
@@ -9,13 +9,14 @@ import { type Placed, type Told, type Trait, TRAITS } from '../model/theme';
 
 export type Entry = Noun & { traits: ReadonlySet<Trait> };
 
+/** The verbs for a thing's becoming another, there and back. */
+export type Turned = { does: string; undoes: string };
+
 /** What `was` can become, at whose hands, and who would have it back. */
-export type Change = {
+export type Change = Turned & {
   was: string;
   now: Noun;
-  does: string;
   by: readonly string[];
-  undoes: string;
   against: readonly string[];
 };
 
@@ -41,7 +42,7 @@ const listOf = (names: string): readonly string[] =>
 function entryOf(line: string): Entry {
   const [, one = '', many = '', rest = ''] = partsOf(
     line,
-    /^([A-Z' -]+?)(?:\/([A-Z' -]+))? ([a-z ]+)$/,
+    /^([ 'A-Z-]+?)(?:\/([ 'A-Z-]+))? ([ a-z]+)$/,
   );
   const [drawn, ...named] = rest.split(' ');
   const figure = FIGURES.find((known) => known === drawn);
@@ -121,3 +122,8 @@ export const THEMES: readonly Theme[] = [
 
 /** Who and what turns up in any theme. */
 export const ANYWHERE: readonly Entry[] = COMMON.map((line) => entryOf(line));
+
+/** What becomes of some of them in time. */
+export const RIPENED: readonly Change[] = RIPENINGS.map((line) =>
+  changeOf(line, ANYWHERE),
+);
