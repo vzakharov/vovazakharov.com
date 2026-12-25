@@ -189,7 +189,7 @@
     "startOver": "Start over",
     "banned": "This Google account may not enter the cube.",
     "erase": "Delete my data",
-    "eraseWhy": "This deletes your cube key and everything you have in the cube. Your cubles are gone, and so are your drawings, the pinned ones included. Your rooms go back on sale, and what you took is back where it lay. It can’t be undone. Sign in with Google to go on.",
+    "eraseWhy": "This deletes your cube key and everything you own or have made in the cube. It can’t be undone. Sign in with Google to go on.",
     "mismatched": "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with.",
     "erased": "Your data is deleted.",
     "failed": "That didn’t work: {message}"
