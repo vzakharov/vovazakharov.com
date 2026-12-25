@@ -1,5 +1,12 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
+  DRAWING,
+  type Drawing,
+  JOTTED_ON,
+  MOST_JOTTED,
+  type Stroke,
+} from './drawing';
+export {
   ENTRIES,
   ENTRY,
   type Entry,

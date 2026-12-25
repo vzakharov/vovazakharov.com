@@ -3,10 +3,10 @@ import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides as RoomSides } from '@/cube/shared/lib/sides';
 
 import { doorFrame, type Facing } from './door';
-import { eastKind, southKind } from './doorways';
 import type { RolledMaze } from './maze';
 import { isPortal } from './portal';
 import type { Quad } from './quad';
+import { restroomIn } from './restroom';
 import type { Room } from './room';
 import {
   type DoorWall,
@@ -15,11 +15,15 @@ import {
   leaning,
   wallFrame,
 } from './wall-frame';
+import { eastKind, southKind } from './wall-kinds';
 import { mazeWalls, type Walls } from './walls';
 
 export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
+
+/** A floor's walls and doors, and which of its rooms are restrooms. */
+export type Laid = Doored & { isRestroom: (room: Room) => boolean };
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
 export const wallsAround = ({
@@ -42,7 +46,8 @@ export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
  * `rolled`'s walls and doors, a portal's among them: a wall touching a room
  * outside its floor is no door.
  */
-export const mazeDoored = (rolled: RolledMaze): Doored => ({
+export const mazeDoored = (rolled: RolledMaze): Laid => ({
+  isRestroom: (room) => restroomIn(rolled, room) !== null,
   ...mazeWalls(rolled),
   isDoor: (wall) => {
     const { n, x, y, isEast } = wall;

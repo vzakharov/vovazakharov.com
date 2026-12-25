@@ -42,6 +42,7 @@ describe('settingOf', () => {
       doors: doorSides(walls, room),
       hole,
       grain,
+      isRestroom: false,
     });
   });
 

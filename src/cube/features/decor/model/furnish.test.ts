@@ -30,6 +30,7 @@ const shut = (grain: number): Setting => ({
   doors: NO_DOORS,
   hole: null,
   grain,
+  isRestroom: false,
 });
 
 /** Every way a room's four sides can be open or closed. */
@@ -60,6 +61,7 @@ const SETTINGS: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
       doors: again === 2 ? closed : NO_DOORS,
       hole,
       grain: 1000 + walling * 97 + holed * 13 + again,
+      isRestroom: false,
     })),
   ),
 );
@@ -153,7 +155,7 @@ describe('furnish', () => {
   it('leaves a room with no closed side empty', () => {
     const open: Sides = [false, false, false, false];
     assert.deepEqual(
-      furnish({ room, closed: open, doors: open, hole: null, grain: 5 }, CROWD),
+      furnish({ ...shut(5), closed: open, doors: open }, CROWD),
       [],
     );
   });

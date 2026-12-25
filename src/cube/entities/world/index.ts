@@ -36,11 +36,11 @@ export {
   type Doors,
   doorSides,
   EXIT,
+  type Laid,
   mazeDoored,
   wallsAround,
   withOpen,
 } from './model/doorway';
-export { eastKind, type Opened, openingsOf } from './model/doorways';
 export { chargeFor, type Find, type Left, pocketed } from './model/find';
 export {
   descend,
@@ -143,6 +143,12 @@ export {
   UP,
 } from './model/quad';
 export {
+  type Restroom,
+  RESTROOM_FLOORS,
+  restroomBy,
+  restroomIn,
+} from './model/restroom';
+export {
   type Cell,
   type Floored,
   type InRoomOf,
@@ -194,6 +200,7 @@ export {
 } from './model/suite';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
+export { eastKind, type Opened, openingsOf } from './model/wall-kinds';
 export { mazeWalls, type Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';

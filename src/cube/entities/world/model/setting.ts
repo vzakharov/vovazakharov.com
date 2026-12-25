@@ -2,7 +2,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import type { Sides, Walled } from '@/cube/shared/lib/sides';
 
-import { type Doored, doorSides } from './doorway';
+import { doorSides, type Laid } from './doorway';
 import type { Placed } from './frame';
 import type { Quarter } from './hole';
 import type { Quad } from './quad';
@@ -31,6 +31,8 @@ export type Setting = InRoomOf &
     hole: Quarter | null;
     /** The word to roll what stands in the room from. */
     grain: number;
+    /** Whether it is a restroom, fitted as one whatever its floor is. */
+    isRestroom: boolean;
   };
 
 /** Which of `room`'s sides are closed walls. */
@@ -45,7 +47,7 @@ export function closedSides(walls: Walls, room: Room): Sides {
 }
 
 export const settingOf = (
-  walls: Doored,
+  walls: Laid,
   rolled: RolledTraits,
   room: Room,
   hole: Quarter | null,
@@ -57,6 +59,7 @@ export const settingOf = (
     doors: doorSides(walls, room),
     hole,
     grain,
+    isRestroom: walls.isRestroom(room),
   };
 };
 

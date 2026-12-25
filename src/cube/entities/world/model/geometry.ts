@@ -9,7 +9,7 @@ import {
 
 import { doorLeaf } from './door';
 import { doorwayWall, EXIT, type Sides } from './doorway';
-import { eastKind, isPassable, southKind } from './doorways';
+import { isPassable } from './doorways';
 import { type Footprint, footprint, placed, slabHeight } from './frame';
 import { holeMiddle, type HoleOf, type Quarter, QUARTERS, under } from './hole';
 import type { RolledMaze } from './maze';
@@ -21,6 +21,7 @@ import type { View } from './rooms';
 import { inPlace } from './setting';
 import { shelfSeen } from './shelf';
 import { type DoorWall, isSameWall } from './wall-frame';
+import { eastKind, southKind } from './wall-kinds';
 
 /** A hole's side, in its room's side; it sits in the middle of its quarter. */
 export const HOLE_SIDE = 0.08;
