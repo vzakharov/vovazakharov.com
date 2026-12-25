@@ -1,0 +1,97 @@
+# The cube's arcade: games nobody designed
+
+The lead's memory for this run, under `/carte-blanche`. No approval gate runs on
+it.
+
+## The operator's words
+
+> a crazy one: fully procedurally generated 80s-style games on arcade machines
+> across the cube, no game like another. I want to test the limits of how far
+> one can go in regards of procedural game generation, where on one end of the
+> scale we have "look it's pacman but in different colours and shapes", and to
+> the right are entirely new games, with their own goals, mechanics,
+> presentation, logic, etc.
+>
+> surprise me!:)
+
+Standing rules, from the skill: never merge to `main`, a preview is enough; no
+outside services; a remark is not an order; MASD, the linters and the 400-line
+cap hold; each wave ends merged, wired and published; archive sessions that are
+done; chat in English.
+
+## Questions put to the operator, and what is built if no answer comes
+
+1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
+   by them alone, so nothing in the world changes and nothing is owed.
+2. A score table everybody shares? — **Not yet**: it would change the world, so
+   it needs the Worker and a price. Best scores stay in the browser.
+3. A page outside the cube, `/arcade`, a wall of machines to browse and play? —
+   **Yes, and not indexed.** It is also how the generator is judged.
+4. May a machine name its nearest real relative ("61% Qix")? — **Yes.**
+
+## The idea
+
+**A game is a sentence in a language of laws, not a template with numbers.** The
+language has genes: an _aim_, the _means_ by which the aim comes about, the
+_peril_ against it, the _body_ the player has, the _laws_ of the place (space,
+gravity, time, light), the _arena_. A genome compiles to a `Design`: kinds of
+thing, rules for what happens when two of them meet, a goal, a control scheme.
+One engine runs any design.
+
+- **Backwards from the aim.** The aim needs an event; the means is a causal
+  chain that ends in it and starts in something the player can do. So every kind
+  and rule in a game has a reason, and the machine can explain itself: its
+  instruction card is written from the same chain.
+- **A critic plays every candidate** before a machine shows it: nobody at the
+  stick, a held stick, random hands, and a planner that looks ahead. A game is
+  kept when doing nothing loses, luck rarely wins, planning does, and every rule
+  fired. The planner's best play is the machine's attract mode, so the demo is
+  somebody really playing.
+- **The operator's scale is a number.** Known games are written as genomes in
+  the same language. They never stand on a floor; they are the stars a machine's
+  position is measured from. Strangeness 0 is one of them with a gene or two
+  changed; strangeness 1 is synthesized from nothing and rejected if it lands
+  near any of them. Each machine shows its nearest relative and the distance.
+- **Presentation is another axis**: the same world drawn by a raster chip, a
+  vector tube, an LCD, a terminal, a perspective floor, a polar tunnel.
+
+## Decisions
+
+- **An app of its own, `src/arcade`**, knowing nothing of the cube, with the
+  cube and the `/arcade` page as its two users. The alternative, a feature
+  inside `cube`, would put a game engine where only the cube could reach it.
+- **The simulation is deterministic to the bit**: IEEE arithmetic and `sqrt`
+  only, sines from a table of our own, all state in one `ArrayBuffer`. The cube
+  promises two players the same sight at the same moment, the critic's verdict
+  decides which game a machine holds, and a copy for the planner is one memcpy.
+- **30 ticks a second**, drawn at any rate by interpolating the last step: the
+  critic pays for ticks, the eye for frames.
+- **Every machine's game is found on the player's machine, in a worker**, and
+  kept in IndexedDB. A shipped list of good seeds would be finite, so two
+  machines would hold one game. While the search runs the machine shows its boot
+  screen.
+- **Playing happens on the machine in the room**: the eye comes up to the glass,
+  the room stays around it.
+
+## The team
+
+- **Lead** — the language, the engine, the grammar, the critic.
+- Others are listed here as they start, by branch and package.
+
+## State
+
+- [ ] foundation: design language, world, engine
+- [ ] genes, compile, critic, kin
+- [ ] picture: raster, sprites, type, views, cards
+- [ ] sound
+- [ ] fiction: names, words, makers
+- [ ] cube: cabinets, live glass, playing
+- [ ] `/arcade`
+- [ ] census: how many games, how far apart
+
+## DRY notes
+
+- Rolls go through `@/dice/shared/roll`; the worker and IndexedDB pattern is
+  `portals-near.ts`'s over `@/scene/shared/lib/indexed-db`.
+- A live glass is a board: `createBoardTextures`' path, with a texture rewritten
+  as frames come rather than painted once.
