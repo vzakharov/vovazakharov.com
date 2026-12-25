@@ -178,3 +178,43 @@ So nothing is built towards a second seat. If he comes back to it: the presses
 already carry a game between browsers, so the work is in the laws (more duels,
 and games for two side by side), a second stick and seat, and the computer
 taking over from whoever walks off.
+
+## Versions of the language, and a table that starts empty
+
+On the review's three suggestions
+(https://github.com/vzakharov/vovazakharov.com/pull/331#pullrequestreview-6507309865).
+On "Recorded scores can vanish":
+
+> I think there are two issues here: a) old games become new games -- this isn't
+> a problem per se, because we might have some mechanism to "load earlier game"
+> (eg you can load any highscored game on a PC in your room -- not implemented
+> yet of course); b) old games become unplayable due to language changes -- this
+> needs to be solved by versioning; so any current games are versioned as 0.0;
+> backward compatible changes become 0.1,0.2; non-backward compatible (ones where
+> old language no longer works) change the major part. or some similar approach
+> you'll find better fitting
+
+On "Your browser searches for each machine's game itself":
+
+> the time itself is not a problem as the machines show this in a way that makes
+> sense (loading and stuff); what i don't understand though is what "your browser
+> searches" means
+
+On "Each machine's score table starts with eight made-up names":
+
+> no; there should be no highscores in the beginning at all
+
+What follows from it:
+
+- **The language has a version, `0.0` today.** The minor part grows with what
+  leaves every sentence said before the same game: new words, other odds, another
+  critic. The major part grows when an old sentence plays otherwise or cannot be
+  read. A test holds a fixed set of sentences to what they were, so nobody has to
+  judge by eye which of the two a change is.
+- **A recorded score keeps the version it was won under**, beside its sentence:
+  that is all "load an earlier game" will need. The loading itself is for later,
+  and is not built here.
+- **No found games are shipped as a file.** The search stays where it is, behind
+  the loading screen.
+- **A machine's table holds only scores somebody won there**, and nothing until
+  then. This takes the place of the third suggestion.

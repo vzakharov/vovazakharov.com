@@ -141,9 +141,14 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] tests for `kin`, `slot`, `mend`
 - [x] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`; vet green on
       `0a88e53dd7`; the PR is #331, a draft
+- [ ] a version for the language, `0.0`, kept beside every recorded score, and a
+      test that tells whether old sentences still play as they did
+- [ ] no invented names on the score tables
+- **For later, his idea**: a computer in one's own room that loads any game with
+  a recorded score, by its sentence and its version
 - [ ] racing, asked about and offered: a `track` longer than the screen, a
       `race` won by place, a body that `drive`s, a rival who follows the road.
-      Not begun before Vova's word; it moves the games once more
+      Not begun before Vova's word; with versions it can come after the merge
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 
