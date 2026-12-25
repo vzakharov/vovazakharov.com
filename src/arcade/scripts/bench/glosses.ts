@@ -42,6 +42,7 @@ export const GLOSSES: {
   },
   by: {
     touch: 'touching them',
+    enter: 'going into it, and winning the game that is in there',
     stomp: 'coming down on them',
     ram: 'dashing into them',
     ambush: 'reaching them from behind',

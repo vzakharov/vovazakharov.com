@@ -62,7 +62,9 @@ function mutated(genome: Genome, rolls: Rolls, own: Rolls): Said {
       return { ...genome, aim: other(options.aim, aim), chain: null };
     }
     case 'chain': {
-      const { by } = optionsFor({ ...genome, chain: [] }, own);
+      const { by: all } = optionsFor({ ...genome, chain: [] }, own);
+      // A door is not one gene for another: it needs a game behind it.
+      const by = all.filter((gene) => gene !== 'enter');
       const [first] = chain;
       return first === undefined
         ? { ...genome, chain: null }

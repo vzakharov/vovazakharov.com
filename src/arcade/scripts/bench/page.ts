@@ -212,11 +212,10 @@ function start(asDemo: boolean): void {
   const voice = context && cabinet.sound.play(context, context.destination);
   isDemo = asDemo;
   session = sessionOf({
-    game,
-    picture,
-    voice,
+    acts: [{ game, picture, inside: null }],
+    voiceOf: () => voice,
     seed: asDemo ? CRITIC_SEED : 1 + Math.floor(performance.now()),
-    says: { won: () => words.won, lost: words.lost },
+    says: { won: () => words.won, lost: () => words.lost },
   });
   if (asDemo) return;
   glassAt.focus({ preventScroll: true });

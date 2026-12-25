@@ -120,6 +120,7 @@ export function meaningOf(
     case 'fling':
     case 'bounce':
     case 'warp':
+    case 'enter':
     case 'drop':
     case 'flip':
     case 'dig':

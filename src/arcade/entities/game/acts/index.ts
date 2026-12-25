@@ -1,0 +1,17 @@
+export {
+  behindDoor,
+  type Designed,
+  designsOf,
+  everyAct,
+} from './model/designs';
+export { type Run, runOf, type Staged } from './model/run';
+export {
+  type Act,
+  completeScript,
+  diceInside,
+  diceOfAct,
+  readScript,
+  type Script,
+  type ScriptReading,
+  spellScript,
+} from './model/script';

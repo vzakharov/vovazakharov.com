@@ -95,6 +95,14 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       })),
     }),
   ]),
+  // Down a well, and the lid.
+  enter: ({ own, timbre }) => ({
+    tone: drawnOut(26, (share, n) => ({
+      semitone: own + 19 - 31 * share + ([0, 7, 12][n % 3] ?? 0),
+      volumeStep: 13 - 3 * share,
+      timbre,
+    })),
+  }),
   take: ({ meaning, own, at, scaleDegree, leaps, timbre }) => ({
     tone:
       meaning === 'bad'

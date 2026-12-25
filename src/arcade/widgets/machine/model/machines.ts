@@ -1,9 +1,14 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { rollsOf } from '@/arcade/shared/rolls';
-import type { Found, Slot } from '@/arcade/entities/game';
+import {
+  everyAct,
+  type Found,
+  type Slot,
+  verdictOn,
+} from '@/arcade/entities/game';
 import { type Glyphs, paintBoot } from '@/arcade/features/picture';
 
-import { attracting } from './attract';
+import { type Attract, attracting } from './attract';
 import { holdingOf } from './holding';
 import type { Held, Machine, Machines } from './machine';
 import { playedBy, playedByExpert } from './plays';
@@ -28,8 +33,8 @@ type Tag = {
   glyphs: Glyphs | null;
 };
 
-/** What has been found out of a machine: its sentence, and the verdict once there is one. */
-type Known = { text: string; verdict: Held['verdict'] };
+/** What has been found out of a machine: its sentence, and once there are any the verdicts on it. */
+type Known = { text: string; verdicts: Found['verdicts'] | null };
 
 type CreateMachines = {
   /** How many critics look for games at a time. */
@@ -52,7 +57,7 @@ export function createMachines({
 }: CreateMachines = {}): Machines {
   const machines = new Map<string, Machine>();
   const known = new Map<string, Known>();
-  type Kept = { held: Held; attract: ReturnType<typeof attracting> };
+  type Kept = { held: Held; attract: Attract };
   const kept = new Map<string, Kept>();
   let plays = 0;
 
@@ -62,10 +67,19 @@ export function createMachines({
   };
   const search = searchOn({ summon, crew, found: learn });
 
-  const made = ({ text, verdict }: Known, glyphs: Glyphs | null): Kept => {
+  const made = ({ text, verdicts }: Known, glyphs: Glyphs | null): Kept => {
     const holding = holdingOf(text, glyphs);
     if (!('game' in holding)) throw new Error(`Says no game: ${text}`);
-    const held = { ...holding, verdict };
+    const seen = verdicts ?? [];
+    const all = everyAct(holding.acts).flatMap((act, nth) => {
+      const verdict = seen[nth];
+      return verdict === undefined ? [] : [[act, verdict] as const];
+    });
+    const held = {
+      ...holding,
+      verdict: seen.length === 0 ? null : verdictOn(seen),
+      verdicts: new Map(all),
+    };
     return { held, attract: attracting(held, () => bestOf(text)) };
   };
   /** What `key` holds, made again where it was let go. */
@@ -95,7 +109,11 @@ export function createMachines({
         const seconds = epochMs / 1000;
         const mine = keeping(tag);
         if (mine === null) boot(seconds, glass);
-        else mine.attract(seconds, glass);
+        else mine.attract.paint(seconds, glass);
+      },
+      turnedAt: (epochMs) => {
+        const mine = keeping(tag);
+        return mine && mine.attract.turnedAt(epochMs / 1000) * 1000;
       },
       marquee: (glass) => {
         const mine = held();
@@ -135,7 +153,7 @@ export function createMachines({
       const holding = holdingOf(text, null);
       if (!('game' in holding)) return holding;
       const key = holding.text;
-      if (!known.has(key)) known.set(key, { text: key, verdict: null });
+      if (!known.has(key)) known.set(key, { text: key, verdicts: null });
       search.ask({ key, ask: 'judge', text: key });
       return standing({ key, number: '0', glyphs: null });
     },
