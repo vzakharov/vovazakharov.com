@@ -1,5 +1,5 @@
-import { base64urlBytes } from '@/cube/shared/backend-protocol';
-import { sayable, SYLLABLES } from '@/cube/shared/sayable';
+import { sayable, SYLLABLES } from '../sayable';
+import { base64urlBytes } from './base64url';
 
 const NAME_SYLLABLES = 3;
 
@@ -7,8 +7,9 @@ const NAME_SYLLABLES = 3;
 const NAMES = SYLLABLES ** NAME_SYLLABLES;
 
 /**
- * The name `id` is shown by, in the account window and on a sold room's board.
- * Two players may share one, so whatever tells players apart reads `id`.
+ * The name the player of public ID `id` is shown by: in the account window, on
+ * a sold room's board and on their body's badge. Two players may share one, so
+ * whatever tells players apart reads `id`.
  */
 export function shownId(id: string): string {
   // Six bytes are the most that a number holds whole.

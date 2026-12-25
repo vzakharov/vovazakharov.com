@@ -13,6 +13,7 @@ import {
   MOVEMENT,
   type Movement,
   type News,
+  shownId,
 } from '@/cube/shared/backend-protocol';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
@@ -260,6 +261,7 @@ export class World {
     const account = isGood ? bearer.publicId : null;
     guest.mark = isGood ? bearer.mark : null;
     const death = account === null ? null : this.#enter(guest, account);
+    guest.body.wear(account === null ? null : shownId(account));
     // A death that waited comes first, so nothing is seen before it.
     if (death !== null) guest.send({ news: 'death', death });
     guest.greeted = false;

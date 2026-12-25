@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import {
+  type Badged,
   type Body,
   type Filming,
   FIRST_AUDIBLE_FLOOR,
@@ -152,7 +153,10 @@ export class Rooms {
     }
   }
 
-  /** Shows a player's body where it now is to all who see it there. */
+  /**
+   * Shows a player's body where it now is to all who see it there. Who only
+   * hears it is not told whose step it is.
+   */
   #appear(event: Presence, pose: Location): void {
     const { step, ...body } = event;
     const { id } = body;
@@ -163,12 +167,12 @@ export class Rooms {
     for (const viewer of room.watching) {
       if (sees(viewer, body)) viewer.send(event);
     }
-    if (step !== undefined) this.#tread(room, event);
+    if (step !== undefined) this.#tread(room, { id, pose, step });
   }
 
-  /** Has a body with nobody in it stand at `pose`, a room where players meet, as theirs do. */
-  stand(id: string, pose: Location): void {
-    this.#appear({ id, pose }, pose);
+  /** Has a body with nobody in it stand at `pose`, a room where players meet, as theirs do, wearing `badge`. */
+  stand(id: string, pose: Location, badge: string): void {
+    this.#appear({ id, pose, badge }, pose);
   }
 
   /** Takes away the body `id` that `stand` put there. */
@@ -207,6 +211,8 @@ export class Rooms {
     let listening = new Set<string>();
     let count = 0;
     let lastFloor = 0;
+    /** What its body has on: the badge of whoever is signed in. */
+    let worn: Badged = {};
 
     // No snapshots or departures for rooms heard only through a slab.
     const listen = (next: Set<string>) => {
@@ -289,7 +295,7 @@ export class Rooms {
         if (step !== undefined && floor >= FIRST_AUDIBLE_FLOOR)
           event.step = { strength: step, count: ++count };
         if (shares) {
-          this.#appear(event, pose);
+          this.#appear({ ...event, ...worn }, pose);
           return;
         }
         leave();
@@ -301,6 +307,14 @@ export class Rooms {
       film: ({ film }: Filming) => {
         viewer.filmed = new Set(film);
         this.#catchUp(viewer);
+      },
+      /** Has the body wear `badge` from now on, none for null, as those who see it are told at once. */
+      wear: (badge: string | null) => {
+        if ((worn.badge ?? null) === badge) return;
+        worn = badge === null ? {} : { badge };
+        const room = this.#rooms.get(this.#stands.get(id) ?? '');
+        const pose = room?.occupants.get(id)?.pose ?? null;
+        if (pose !== null) this.#appear({ id, pose, ...worn }, pose);
       },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave,

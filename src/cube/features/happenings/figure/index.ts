@@ -13,6 +13,7 @@ export {
   reachOf,
   type Stance,
   type StoodIn,
+  TRUNK,
   type UpperHalf,
 } from './model/body';
 export {

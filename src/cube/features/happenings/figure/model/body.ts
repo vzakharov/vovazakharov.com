@@ -99,7 +99,7 @@ const LIMB = 0.1;
 /** How much thinner the lower half of a bent limb is, so no two faces meet. */
 const TAPER = 0.004;
 const ARM = 0.08;
-const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
+export const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
 /** The head from its face back, up, and across. */
 const SKULL = { deep: 0.13, tall: 0.14, wide: 0.12 } as const;
 

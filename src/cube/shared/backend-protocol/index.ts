@@ -16,6 +16,7 @@ export {
   type Writing,
 } from './ledger';
 export {
+  type Badged,
   BEING,
   type Being,
   BEING_STATES,
@@ -37,6 +38,7 @@ export {
   SCREAM_CARRIES,
   WAY_THROUGH,
 } from './presence';
+export { shownId } from './shown-id';
 export {
   BYTES_32,
   FORGET_REQUEST,

@@ -1,4 +1,4 @@
-import { FIRST_SHARED_FLOOR } from '@/cube/shared/backend-protocol';
+import { FIRST_SHARED_FLOOR, shownId } from '@/cube/shared/backend-protocol';
 import { roomAt } from '@/cube/entities/world';
 
 import type { Rooms } from '@/cube-backend/entities/presence';
@@ -6,8 +6,8 @@ import type { Rooms } from '@/cube-backend/entities/presence';
 import type { WithLedger } from './players';
 
 /**
- * The bodies of players who are away, each standing where it was last seen
- * under an id that names nobody.
+ * The bodies of players who are away, each standing where it was last seen in
+ * its player's badge, under a presence id of its own.
  */
 export type Figures = {
   /** Has `account`, who has no page open, stand where they left, unless players do not meet there or a death waits for them. */
@@ -42,7 +42,7 @@ export function figuresIn(rooms: Rooms, { ledger }: WithLedger): Figures {
       }
       const id = ids.get(account) ?? crypto.randomUUID();
       ids.set(account, id);
-      rooms.stand(id, place.pose);
+      rooms.stand(id, place.pose, shownId(account));
     },
     drop,
     idOf: (account) => ids.get(account) ?? null,

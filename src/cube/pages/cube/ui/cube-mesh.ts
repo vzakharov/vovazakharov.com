@@ -50,7 +50,7 @@ import {
   withOpen,
 } from '@/cube/entities/world';
 import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
-import type { NearPortals } from '@/cube/features/happenings';
+import type { Badge, NearPortals } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -58,6 +58,7 @@ import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
+import { badgeBoards } from './badge-board';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -102,7 +103,8 @@ export type RoomsInView = { rooms: Rooms };
 /**
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
- * where the view has their rooms, `leaf`, the leaf of the door it was built
+ * where the view has their rooms, the `badges` among them near enough to read,
+ * `leaf`, the leaf of the door it was built
  * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
  * the settings of the rooms whose happenings it shows, and the cameras hung in
  * them.
@@ -111,6 +113,7 @@ export type Mesh = RoomsInView &
   KnownOfRooms & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
+    badges: (worn: readonly Badge[]) => Boards[];
     leaf: (door: Ajar | null) => Quad[];
     boards: readonly Boards[];
     plaques: (epochMs: number) => Plaques;
@@ -156,6 +159,21 @@ const posterBoards = (
       lookOf,
     ),
   }));
+
+/** How many room sides from the middle of the eye's room a badge is lettered: past it nobody could read one. */
+const READ_WITHIN = 2.5;
+
+/** The badges of `worn` that an eye at `pose` may read, each in its frame. */
+const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
+  worn.flatMap(({ says, face }) => {
+    const { room } = face;
+    const [near] = inPlace([face], placed(pose, room));
+    if (near === undefined) return [];
+    const [[east, up, south]] = near.corners;
+    return Math.hypot(east - 0.5, up, south - 0.5) < READ_WITHIN
+      ? [{ says, face: near }]
+      : [];
+  });
 
 /** How far past a wall's face a quad still counts as the wall's own, in room sides. */
 const WALL_SLACK = 1e-4;
@@ -270,6 +288,7 @@ export async function build(
         ),
         lookOf,
       ),
+    badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
       ...signBoards(pose, signed, lots, copy, paper),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),

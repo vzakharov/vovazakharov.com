@@ -205,6 +205,7 @@ export function mountCube(
       offHook: offHook(),
       among: [...moving, ...leaf, ...staged],
       walkers: walkers?.quads ?? [],
+      badges: walkers?.badges ?? [],
     });
     onHeard(heard, outdoor?.outside ?? pose);
     const { width, height } = canvas;

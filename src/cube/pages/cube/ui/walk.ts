@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { shownId } from '@/cube/shared/backend-protocol';
 import {
   type Facing,
   farSideOf,
@@ -33,7 +34,6 @@ import {
 import { halfAcrossOf } from '../lib/camera';
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
-import { shownId } from '../lib/public-id';
 import {
   followPlanted,
   pushCheat,

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url } from '@/cube/shared/backend-protocol';
-
-import { shownId } from './public-id';
+import { base64url } from './base64url';
+import { shownId } from './shown-id';
 
 describe('shownId', () => {
   it('is three syllables for any public ID', () => {

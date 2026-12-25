@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { shownId } from '@/cube/shared/backend-protocol';
 import {
   beginErase,
   cancel,
@@ -29,7 +30,6 @@ import {
 
 import type COPY from '../config/messages/en.json';
 import { formatDay } from '../lib/figures';
-import { shownId } from '../lib/public-id';
 import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
 import { useTold } from './use-world';
