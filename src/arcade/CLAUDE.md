@@ -18,6 +18,10 @@ follows holds for all of it, and no checker catches a breach:
   new gene moves no other. A running game throws the same dice by number
   (`shared/chance`), and keeps the count in its own state, so a copied world
   plays on alike.
+- **A machine's boards are its own; only the luck in motion is a play's.**
+  Everything `begin` lays is thrown from the design's `seed`, whatever number
+  the play has. A board dealt by the play is one the critic never tried, so its
+  "can be won" says nothing of it.
 - **All of a running world is in its one buffer.** The critic copies it
   thousands of times a second; anything kept beside it is a bug that shows as a
   planner that cheats or a demo that drifts.

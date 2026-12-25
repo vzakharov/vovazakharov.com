@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5357,
-    "cacheWrite5mTokens": 16193026,
-    "cacheWrite1hTokens": 6124824,
-    "cacheReadTokens": 614038987,
-    "outputTokens": 4797968,
-    "thinkingTokens": 1693969,
-    "responses": 2638,
-    "costUsd": 348.1960587999999
+    "inputTokens": 5389,
+    "cacheWrite5mTokens": 16490459,
+    "cacheWrite1hTokens": 6236456,
+    "cacheReadTokens": 617283939,
+    "outputTokens": 4809740,
+    "thinkingTokens": 1696488,
+    "responses": 2653,
+    "costUsd": 351.46083819999984
   },
   "estimate": {
     "at": "2026-12-25T14:02:19.022Z",
@@ -69,7 +69,7 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/cube-arcade-5e0u2h",
+  "branch": "claude/arcade-accounts",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T14:43:41.070Z",
+  "lastResponseAt": "2026-12-25T14:52:16.770Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1735,
+    "inputTokens": 1749,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6124824,
-    "cacheReadTokens": 226717613,
-    "outputTokens": 1441464,
-    "thinkingTokens": 452613,
-    "responses": 919,
-    "costUsd": 123.17833459999989
+    "cacheWrite1hTokens": 6236456,
+    "cacheReadTokens": 227931181,
+    "outputTokens": 1446962,
+    "thinkingTokens": 453778,
+    "responses": 926,
+    "costUsd": 124.4241201999999
   },
   "subagents": {
-    "inputTokens": 3622,
-    "cacheWrite5mTokens": 16193026,
+    "inputTokens": 3640,
+    "cacheWrite5mTokens": 16490459,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 387321374,
-    "outputTokens": 3356504,
-    "thinkingTokens": 1241356,
-    "responses": 1719,
-    "costUsd": 225.0177241999994
+    "cacheReadTokens": 389352758,
+    "outputTokens": 3362778,
+    "thinkingTokens": 1242710,
+    "responses": 1727,
+    "costUsd": 227.03671799999938
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5329,
-      "cacheWrite5mTokens": 16048585,
-      "cacheWrite1hTokens": 6124824,
-      "cacheReadTokens": 613044186,
-      "outputTokens": 4788407,
-      "thinkingTokens": 1692689,
-      "responses": 2627,
-      "costUsd": 347.63981019999983
+      "inputTokens": 5361,
+      "cacheWrite5mTokens": 16346018,
+      "cacheWrite1hTokens": 6236456,
+      "cacheReadTokens": 616289138,
+      "outputTokens": 4800179,
+      "thinkingTokens": 1695208,
+      "responses": 2642,
+      "costUsd": 350.9045895999998
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -767,6 +767,35 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T14:45:53.681Z",
+      "trigger": "auto",
+      "compactedFrom": 350024,
+      "summaryChars": 35828,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 31,
+          "cacheWrite5mTokens": 297433,
+          "cacheWrite1hTokens": 104572,
+          "cacheReadTokens": 2903686,
+          "outputTokens": 10845,
+          "thinkingTokens": 2441,
+          "responses": 14,
+          "costUsd": 3.1215022
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
@@ -778,10 +807,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1124,
+    ".md": 1141,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 54040,
+    ".ts": 54082,
     ".json": 675,
     ".tsx": 1413,
     ".scss": 1925,
