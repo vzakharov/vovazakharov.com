@@ -1,25 +1,33 @@
 /**
- * A headless Chromium driven over the DevTools protocol with Node's own
- * `WebSocket`, for the scripts that have to play a page rather than print it:
- * the project keeps no Playwright or Puppeteer dependency.
+ * A headless Chromium and its pages, for the scripts that have to play a page
+ * rather than print it.
  */
 
-import { type ChildProcess, spawn } from 'node:child_process';
-import { once } from 'node:events';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
+import { type Browser, start } from './chromium-process';
 import {
+<<<<<<< HEAD
   type Candidate,
   type Launched,
   launchesOf,
   noneSurvived,
   passedOver,
   PROBED_CORNER,
+=======
+  type Attempt,
+  attemptsOf,
+  type Candidate,
+  middlePixel,
+  misshown,
+  noneSurvived,
+  passedOver,
+  PROBE_TIMEOUT_MS,
+>>>>>>> origin/main
   rememberedVerdict,
   rememberVerdict,
+  RGB,
   serveBlank,
   shownIn,
   SURVIVED,
@@ -32,35 +40,6 @@ import {
   chromiumCandidates,
   findChromium,
 } from '@/kernel/scripts/lib/chromium';
-
-/** A reply to a command when it carries an `id`, an event when a `method`. */
-const Message = z.object({
-  id: z.number().optional(),
-  method: z.string().optional(),
-  params: z.unknown().optional(),
-  result: z.unknown().optional(),
-  error: z.object({ message: z.string() }).optional(),
-  sessionId: z.string().optional(),
-});
-
-type Pending = {
-  resolve: (result: unknown) => void;
-  reject: (error: Error) => void;
-};
-
-type Listener = (params: unknown, sessionId: string | undefined) => void;
-
-export type Browser = {
-  /** Sends a command, to a page when `sessionId` names its session. */
-  send: (
-    method: string,
-    params?: object,
-    sessionId?: string,
-  ) => Promise<unknown>;
-  on: (event: string, listener: Listener) => void;
-  /** Stops Chromium and removes its profile once it has exited. */
-  close: () => Promise<void>;
-};
 
 const Thrown = z.object({
   exceptionDetails: z.object({
@@ -179,6 +158,7 @@ export async function openTab(
   };
 }
 
+<<<<<<< HEAD
 const Captured = z.object({ data: z.string() });
 
 /** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
@@ -210,6 +190,12 @@ async function endpoint(chrome: ChildProcess): Promise<string> {
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
  * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them.
+=======
+/**
+ * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
+ * a container without a GPU has. The ANGLE backend is `launch`'s to add, since
+ * which one shows a WebGPU canvas differs between machines.
+>>>>>>> origin/main
  */
 export const WEBGPU_FLAGS: readonly string[] = [
   '--enable-unsafe-webgpu',
@@ -221,10 +207,18 @@ export const WEBGPU_FLAGS: readonly string[] = [
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
+<<<<<<< HEAD
  * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`,
  * on the first of `ANGLES`, that shows what is presented to a WebGPU canvas, a
  * passed-over `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict
  * cached under `tmp/`.
+=======
+ * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
+ * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
+ * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
+ * stderr and the verdict cached under `tmp/` for as long as the winner's version
+ * stands, since a browser updates in place.
+>>>>>>> origin/main
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
@@ -238,32 +232,54 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
   if (remembered !== undefined) {
-    if (remembered.notice !== undefined) {
-      process.stderr.write(`${remembered.notice}\n`);
+    const { notice, version, winner } = remembered;
+    const browser = await start(winner.binary, [...flags, winner.angle]);
+    if ((await versionOf(browser)) === version) {
+      if (notice !== undefined) process.stderr.write(`${notice}\n`);
+      return browser;
     }
-    return start(remembered.winner, flags);
+    await browser.close();
   }
 
   const page = await serveBlank();
   const tried: Tried[] = [];
   try {
-    const found = await firstSurviving(candidates, flags, page.origin, tried);
+    const found = await firstSurviving(
+      attemptsOf(candidates),
+      flags,
+      page.origin,
+      tried,
+    );
     if (found === undefined) throw new Error(noneSurvived(tried, given));
     const notice = passedOver(given, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
+<<<<<<< HEAD
     const { binary, angle, browser } = found;
     rememberVerdict(key, { winner: { binary, angle }, notice });
+=======
+    const { binary, angle, version, browser } = found;
+    rememberVerdict(key, { winner: { binary, angle }, version, notice });
+>>>>>>> origin/main
     return browser;
   } finally {
     page.close();
   }
 }
 
+/** What `browser` says it is, as `Chrome/159.0.8154.112`. */
+async function versionOf(browser: Browser): Promise<string> {
+  const { product } = z
+    .object({ product: z.string() })
+    .parse(await browser.send('Browser.getVersion'));
+  return product;
+}
+
 /**
- * Launches each candidate in turn and keeps the first that passes the probe,
+ * Launches each attempt in turn and keeps the first that passes the probe,
  * closing every other and adding it to `tried` with what it failed with.
  */
 async function firstSurviving(
+<<<<<<< HEAD
   candidates: readonly Launched[],
   flags: readonly string[],
   origin: string,
@@ -285,6 +301,26 @@ async function firstSurviving(
   } catch (error) {
     tried.push({
       ...candidate,
+=======
+  attempts: readonly Attempt[],
+  flags: readonly string[],
+  origin: string,
+  tried: Tried[],
+): Promise<(Required<Candidate> & { browser: Browser }) | undefined> {
+  const [attempt, ...rest] = attempts;
+  if (attempt === undefined) return undefined;
+  let browser: Browser | undefined;
+  let version: string | undefined;
+  try {
+    browser = await start(attempt.binary, [...flags, attempt.angle]);
+    version = await versionOf(browser);
+    const failure = await probe(browser, origin);
+    if (failure === undefined) return { ...attempt, version, browser };
+    tried.push({ ...attempt, version, failure });
+  } catch (error) {
+    tried.push({
+      ...attempt,
+>>>>>>> origin/main
       version,
       failure: error instanceof Error ? error.message : String(error),
     });
@@ -307,6 +343,7 @@ async function probe(
   });
   await tab.send('Page.navigate', { url: origin });
   await loaded;
+<<<<<<< HEAD
   const asked = async (source: string): Promise<string> =>
     tab.evaluate(source, z.string(), { awaitPromise: true });
   const survived = await asked(WEBGPU_PROBE);
@@ -342,48 +379,32 @@ async function start(
       'about:blank',
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
+=======
+  const said = await tab.evaluate(WEBGPU_PROBE, z.string(), {
+    awaitPromise: true,
+  });
+  if (said !== SURVIVED || errors.length > 0) {
+    return [said, ...errors].filter((line) => line !== SURVIVED).join('; ');
+  }
+  const failure = await Promise.race([
+    shownWrong(tab),
+    sleep(PROBE_TIMEOUT_MS, 'no screenshot came', { ref: false }),
+  ]);
+  if (failure === undefined) {
+    await browser.send('Target.disposeBrowserContext', {
+      browserContextId: tab.contextId,
+    });
+  }
+  return failure;
+}
+
+/** What a screenshot of the probe `tab` has just run shows amiss, if anything. */
+async function shownWrong(tab: Tab): Promise<string | undefined> {
+  const { data } = z
+    .object({ data: z.string() })
+    .parse(await tab.send('Page.captureScreenshot', { format: 'png' }));
+  return misshown(
+    await tab.evaluate(middlePixel(data), RGB, { awaitPromise: true }),
+>>>>>>> origin/main
   );
-  const socket = new WebSocket(await endpoint(chrome));
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', reject, { once: true });
-  });
-
-  let nextId = 1;
-  const pending = new Map<number, Pending>();
-  const listeners = new Map<string, Listener[]>();
-  socket.addEventListener('message', (event) => {
-    const message = Message.parse(JSON.parse(String(event.data)));
-    if (message.id !== undefined) {
-      const waiting = pending.get(message.id);
-      pending.delete(message.id);
-      if (message.error) waiting?.reject(new Error(message.error.message));
-      else waiting?.resolve(message.result);
-      return;
-    }
-    for (const listener of listeners.get(message.method ?? '') ?? []) {
-      listener(message.params, message.sessionId);
-    }
-  });
-
-  return {
-    send: async (method, params, sessionId) =>
-      new Promise((resolve, reject) => {
-        const id = nextId++;
-        pending.set(id, { resolve, reject });
-        socket.send(
-          JSON.stringify({ id, method, params: params ?? {}, sessionId }),
-        );
-      }),
-    on: (event, listener) => {
-      listeners.set(event, [...(listeners.get(event) ?? []), listener]);
-    },
-    close: async () => {
-      socket.close();
-      const exited = once(chrome, 'exit');
-      chrome.kill();
-      await exited;
-      fs.rmSync(profile, { recursive: true, force: true });
-    },
-  };
 }
