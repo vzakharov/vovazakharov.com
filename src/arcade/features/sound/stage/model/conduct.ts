@@ -3,6 +3,7 @@ import {
   type KindId,
   type Standing,
   TICKS,
+  YOU,
 } from '@/arcade/entities/game';
 
 import type { Score } from '../../score';
@@ -56,6 +57,9 @@ function followed(
   };
 }
 
+/** Whether a round that is lost is the last: one lost with lives to spare is begun again. */
+const isLast = ({ lives }: Standing): boolean => lives <= 1;
+
 const isLate = ({ time }: Standing): boolean => time !== null && time < LOW;
 
 /** Has the tune go where the game has gone since `last`; `died` is whether the player has just ended. */
@@ -71,8 +75,11 @@ function turn(
   } else if (status !== last.status) {
     if (status === 'won') music.jingle(['won'], { goesOn: false });
     if (status === 'lost') {
-      // The player's own end is heard out first.
-      music.jingle(['lost'], { goesOn: false, after: died ? MOURNED : 0.1 });
+      // The player's own end is heard out first; with a life left, no more is said.
+      music.jingle(isLast(standing) ? ['lost'] : [], {
+        goesOn: false,
+        after: died ? MOURNED : 0.1,
+      });
     }
   } else if (died) music.rest(MOURNED);
   else if (isLate(standing) && !isLate(last)) {
@@ -97,6 +104,9 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
     },
     follow: (standing) => {
       if (isStopped) return;
+      const isLost = standing.status === 'lost' && last?.status === 'playing';
+      // However a round is lost, whoever played it falls.
+      if (isLost) heard.set(`die/${String(YOU)}`, ['die', YOU]);
       const happened = [...heard.values()];
       const died = happened.some(([what]) => what === 'die');
       if (last !== null) turn(music, standing, last, died);

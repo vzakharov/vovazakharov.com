@@ -1,4 +1,4 @@
-import { echoed, inTurn,shaking, slide } from '../lib/strokes';
+import { echoed, inTurn, shaking, slide } from '../lib/strokes';
 import { type Ask, type Cry, ways } from './ask';
 import type { Meaning } from './meaning';
 

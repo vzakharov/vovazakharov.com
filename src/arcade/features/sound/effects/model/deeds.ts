@@ -1,6 +1,6 @@
 import type { Deed } from '@/arcade/entities/game';
 
-import { boom, drawnOut, inTurn,shaking, slide } from '../lib/strokes';
+import { boom, drawnOut, inTurn, shaking, slide } from '../lib/strokes';
 import { type Ask, clockOf, type Cry, ways } from './ask';
 
 /**
