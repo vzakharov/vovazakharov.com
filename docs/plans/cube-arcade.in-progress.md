@@ -47,6 +47,30 @@ kept for ten minutes, and it passed over a sentence it could not read without a
 word. So **a link the page cannot read says so**: which word it does not know,
 and a button that loads the page anew.
 
+On nesting, after a round of Pong #7, which has the court round the inside of a
+tube ("definitely feels like a different game than other "dice" so there' sit"):
+
+> where are we with the nestings discussion now?
+
+> i don't want to overdo or underdo, ykwim?
+
+What makes nesting too much is not depth but what a win takes: an act has two to
+four doors, each a whole game to win, so three games at one deep are nine at two
+and twenty-seven at three. Measured on 16 games with doors: at one deep the
+expert takes from 23 to 237 seconds in all, mostly about 50. So:
+
+- **How often stays**: one game in 20 has doors near the known ones, one in six
+  at the strangest; two deep is one machine in 80 on floor 10, a find.
+- **The whole of an act with doors takes the expert four minutes at most**, all
+  it leads to counted, so the deeper a game goes the shorter each part of it is,
+  and the machines stop by themselves at about three deep. A sentence somebody
+  writes may go as deep as they like.
+- **A life lost puts the player outside the door they were behind, and no
+  further.** It put them out of all of them, with all of it to do again.
+- **All the doors of an act open on one game**, laid out anew behind each. A
+  game of its own behind every door would be more to learn than a sitting has
+  room for; not built.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
