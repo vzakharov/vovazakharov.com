@@ -6,12 +6,13 @@ import {
   inkAt,
   type Span,
   TURN,
+  type WithWide,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
 import { type Node, type Script, strokesOf } from './strokes';
 
 export const PENS = ['round', 'square', 'diamond'] as const;
-type Pen = (typeof PENS)[number];
+type Nib = (typeof PENS)[number];
 
 /** What the letters' tops and feet stand along. */
 export const STANCES = [
@@ -23,7 +24,7 @@ export const STANCES = [
   'wave',
   'crawl',
 ] as const;
-type Stance = (typeof STANCES)[number];
+type Baseline = (typeof STANCES)[number];
 
 /** What the letters' faces are done in. */
 export const FILLS = [
@@ -38,22 +39,18 @@ type Fill = (typeof FILLS)[number];
 
 /** How a maker's sign painter does a name. */
 export type Lettering = Script & {
-  pen: Pen;
-  /** Half a stroke's width, in squares of the letters' net, down and across. */
-  stem: number;
-  bar: number;
-  lean: number;
-  stance: Stance;
+  pen: Nib;
+  slant: number;
+  stance: Baseline;
   fill: Fill;
   /** The line round the letters, in dots. */
-  rim: number;
-  /** How many dots back the letters go, and which way. */
-  depth: number;
-  across: number;
-  down: number;
+  edging: number;
+  /** How many dots back and down the letters go, and which way across. */
+  back: number;
+  sideways: number;
 };
 
-type Placed = { strokes: readonly Node[][]; from: number; wide: number };
+type Placed = WithWide & { strokes: readonly Node[][]; leftmost: number };
 
 /** The letters of `line` side by side, and how wide they are together, in squares of the net. */
 function typeset(
@@ -76,7 +73,7 @@ function typeset(
       strokes: strokes.map((stroke) =>
         stroke.map(([x, y]): Node => [x - least + stem, y]),
       ),
-      from: at,
+      leftmost: at,
       wide,
     });
     at += wide + 0.55;
@@ -85,7 +82,7 @@ function typeset(
 }
 
 /** Where the letters' tops and feet are at `share` of the way along, as shares of the sign's height. */
-function envelope(stance: Stance, share: number): readonly [number, number] {
+function envelope(stance: Baseline, share: number): readonly [number, number] {
   const aside = Math.abs(share * 2 - 1);
   switch (stance) {
     case 'flat':
@@ -204,30 +201,34 @@ export function logoOf(
   lettering: Lettering,
   isWire = false,
 ): Canvas {
-  const { rim, depth, across, down, lean, stance, fill, stem, bar } = lettering;
-  const [backX, backY] = [Math.abs(across) * depth, Math.abs(down) * depth];
+  const { edging, back, sideways, slant, stance, fill, stem, bar } = lettering;
+  const backX = Math.abs(sideways) * back;
   const canvas = canvasOf(wide, tall);
   const faces = canvasOf(wide, tall);
   const room = {
-    wide: wide - rim * 2 - backX - 2,
-    tall: tall - rim * 2 - backY - 2,
+    wide: wide - edging * 2 - backX - 2,
+    tall: tall - edging * 2 - back - 2,
   };
-  const originX = 1 + rim + (across < 0 ? backX : 0);
-  const originY = 1 + rim + (down < 0 ? backY : 0);
-  const gap = lines.length > 1 ? Math.max(3, rim + 2) : 0;
+  const originX = 1 + edging + (sideways < 0 ? backX : 0);
+  const originY = 1 + edging;
+  const gap = lines.length > 1 ? Math.max(3, edging + 2) : 0;
   const lineTall = (room.tall - gap * (lines.length - 1)) / lines.length;
   const deep = 6 + bar * 2;
   const signs = lines.map((line) => typeset(line, lettering));
   for (const [nth, { letters, long }] of signs.entries()) {
-    const slant = lean * deep;
+    const leaning = slant * deep;
     const scale = Math.min(
-      room.wide / (long + Math.abs(slant)),
+      room.wide / (long + Math.abs(leaning)),
       (lineTall / deep) * WIDEST,
     );
-    const left = originX + (room.wide - (long + Math.abs(slant)) * scale) / 2;
+    const left = originX + (room.wide - (long + Math.abs(leaning)) * scale) / 2;
     const top = originY + nth * (lineTall + gap);
-    const edge = 1 + rim / (Math.min(stem, bar) * scale);
-    for (let y = Math.floor(top - rim); y < top + lineTall + rim; y += 1) {
+    const edge = 1 + edging / (Math.min(stem, bar) * scale);
+    for (
+      let y = Math.floor(top - edging);
+      y < top + lineTall + edging;
+      y += 1
+    ) {
       for (let x = 0; x < wide; x += 1) {
         const share = clamp((x - originX) / room.wide);
         const [head, foot] = envelope(stance, share);
@@ -237,15 +238,19 @@ export function logoOf(
         const narrow = stance === 'crawl' ? 0.7 + 0.3 * v : 1;
         const flat = middle + (x + 0.5 - middle) / Math.max(0.3, narrow);
         const u =
-          (flat - left) / scale - (lean > 0 ? (1 - v) * slant : -v * slant);
+          (flat - left) / scale -
+          (slant > 0 ? (1 - v) * leaning : -v * leaning);
         let [far, isLit]: readonly [number, boolean] = [9, false];
         for (const letter of letters) {
-          if (u < letter.from - 0.6 || u > letter.from + letter.wide + 0.6) {
+          if (
+            u < letter.leftmost - 0.6 ||
+            u > letter.leftmost + letter.wide + 0.6
+          ) {
             continue;
           }
           const [next, lit] = reach(
             letter,
-            u - letter.from,
+            u - letter.leftmost,
             v * deep - bar,
             lettering,
           );
@@ -267,9 +272,9 @@ export function logoOf(
   for (let y = 0; y < tall; y += 1) {
     for (let x = 0; x < wide; x += 1) {
       let ink = faces.dots[y * wide + x] ?? 0;
-      for (let back = 1; back <= depth && ink === 0; back += 1) {
-        const before = inkAt(faces, x - across * back, y - down * back);
-        if (before !== 0) ink = back === depth ? INK.black : INK.side;
+      for (let step = 1; step <= back && ink === 0; step += 1) {
+        const before = inkAt(faces, x - sideways * step, y - step);
+        if (before !== 0) ink = step === back ? INK.black : INK.side;
       }
       canvas.dots[y * wide + x] = ink;
     }

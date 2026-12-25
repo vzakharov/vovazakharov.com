@@ -1,10 +1,10 @@
 import { YOU } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
 import { type Box, type Canvas, fill, lay, type Spot } from '../../canvas';
+import type { Member } from '../../cast';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 import { type Font, logoOf } from '../../type';
 
@@ -29,11 +29,11 @@ export function stars({ cast }: Kit): Member[] {
   const worth = ['you', 'foe', 'quarry', 'tool', 'ward', 'hazard', 'supply'];
   return cast
     .filter(
-      ({ texture, kind }) => texture === null && worth.includes(kind.role),
+      ({ texture, nature }) => texture === null && worth.includes(nature.role),
     )
     .toSorted(
       (one, other) =>
-        worth.indexOf(one.kind.role) - worth.indexOf(other.kind.role),
+        worth.indexOf(one.nature.role) - worth.indexOf(other.nature.role),
     );
 }
 
@@ -109,14 +109,18 @@ export function titleOf(kit: Kit): Title {
       tall: Math.max(4, Math.round(side)),
     };
     const step = Math.floor(seconds * 6) + member.id;
-    const picture = sheet.drawn(member.thing, { step, heading }, size);
+    const picture = sheet.drawn(
+      member.thing,
+      { strides: step, faces: heading },
+      size,
+    );
     const isLeft = heading > 8 && heading < 24;
     lay(
       canvas,
       picture,
       { x: x - size.wide / 2, y: y - size.tall / 2 },
       {
-        row: palette.rowOf(member.id),
+        inkRow: palette.rowOf(member.id),
         flip: isLeft && sheet.facing(member.thing) === 'side',
       },
     );
@@ -179,7 +183,7 @@ export function titleOf(kit: Kit): Title {
     }
     if (scene === 'none' || scene === 'space' || scene === 'floor') {
       sprinkle(canvas, all, {
-        count: 60,
+        stars: 60,
         drift: { x: seconds * 9, y: 0 },
         seconds,
         seed: rolls.whole('stars', 0, 999),
@@ -226,7 +230,7 @@ export function titleOf(kit: Kit): Title {
         {
           ink: INK.accent,
           align: 'middle',
-          scale,
+          times: scale,
         },
       );
     }

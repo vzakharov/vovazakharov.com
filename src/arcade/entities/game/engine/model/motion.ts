@@ -243,11 +243,14 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
   return put(game, world, body, x + mx, y + my);
 }
 
-/** Draws every heavy free body down by a tick's worth of the pull. */
-function fall(game: Game, world: World, body: number): void {
+/** What a tick's worth of the pull adds to the speed of what feels `weight` of it. */
+export const gainOf = ({ design }: Game, weight = 1): number =>
+  ((design.laws.pull === 'centre' ? DRAW : PULL) * weight) / TICKS / TICKS;
+
+/** Draws a heavy free body down by a tick's worth of the pull. */
+function fall(game: Game, world: World, body: number, weight?: number): void {
   const [px, py] = pullAt(game, world, body);
-  const { pull } = game.design.laws;
-  const gained = (pull === 'centre' ? DRAW : PULL) / TICKS / TICKS;
+  const gained = gainOf(game, weight);
   // Never so fast that a cell goes by unseen.
   const most = 0.7;
   const clamped = (v: number) => Math.max(-most, Math.min(most, v));
@@ -268,7 +271,7 @@ export function goOn(
   if (shape.gait === 'cells') {
     return goOnInCells(game, world, body, paceOf(game, world, kind));
   }
-  if (shape.heavy) fall(game, world, body);
+  if (shape.heavy) fall(game, world, body, shape.weight);
   return goOnFree(game, world, body, bump);
 }
 

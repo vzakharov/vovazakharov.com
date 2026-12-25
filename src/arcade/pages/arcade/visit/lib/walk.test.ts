@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   isDark,
-  isThere,
+  isStanding,
   setOff,
   standingAt,
   strangenessAt,
@@ -14,7 +14,7 @@ import {
 /** Every place on the way from `walk` to its end, at 60 steps a second. */
 function wayOf(walk: Walk): Walk[] {
   const way = [walk];
-  for (let now = walk; !isThere(now); way.push(now)) {
+  for (let now = walk; !isStanding(now); way.push(now)) {
     assert.ok(way.length < 600, 'never gets there');
     now = walked(now, 1 / 60);
   }

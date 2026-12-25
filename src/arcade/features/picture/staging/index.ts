@@ -1,4 +1,5 @@
 export {
+  type Acting,
   type Actor,
   type Painter,
   playerSpot,
@@ -21,5 +22,5 @@ export { backdropOf, groundOf } from './lib/ground';
 export { layRadar } from './lib/radar';
 export { shakeOf, sparksOf } from './lib/sparks';
 export { layStanding } from './lib/stand';
-export { darkOf, FACES, GRAIN, type Surface, surfacesOf } from './lib/surface';
-export type { Gaze, Sight } from './model/sight';
+export { darkOf, FACES, GRAIN, surfacesOf, type Terrain } from './lib/surface';
+export type { Figured, Gaze, Lofty, Sighting, Walled } from './model/sight';

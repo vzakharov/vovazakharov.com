@@ -1,23 +1,38 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
-
+import { rollsOf } from '@/arcade/shared/rolls';
 import type { Slot } from '@/arcade/entities/game';
 
-import { DEEPEST_FLOOR, type Room, type Setting } from '@/cube/entities/world';
+import {
+  DEEPEST_FLOOR,
+  type Room,
+  roomNumber,
+  type Setting,
+} from '@/cube/entities/world';
 
 import { isArcade } from './arcade-floor';
 
-const Rolls = roll.struct({
-  machine: roll.over(
-    roll.key({ nth: roll.int }),
-    roll.struct({
-      number: roll.word(),
-      strange: roll.uniform(0, 1),
-      other: roll.uniform(0, 1),
-    }),
-  ),
-});
+/** One machine in this many is the twin of another. */
+const TWINS = 24;
+
+/** The number of the cabinet `nth` of `room`, no two in the cube alike: how many rooms there are up to its own, and two digits of its own. */
+function placeOf(room: Room, nth: number): string {
+  const above = (4n ** BigInt(room.n - 1) - 1n) / 3n;
+  return `${String(above + roomNumber(room))}${String(nth).padStart(2, '0')}`;
+}
+
+/**
+ * The number a machine's dice go by: its place's, or, for a twin, the same as
+ * the cabinet that stands where it does in the room across the floor's
+ * diagonal.
+ */
+function numberAt({ n, x, y }: Room, nth: number): string {
+  const [low, high] = x < y ? [x, y] : [y, x];
+  const shared = placeOf({ n, x: low, y: high }, nth);
+  return rollsOf(shared).happens('twin', 1 / TWINS)
+    ? shared
+    : placeOf({ n, x, y }, nth);
+}
 
 /** How much of a machine's strangeness is its own luck; the rest is how deep it stands. */
 const LUCK = 0.35;
@@ -39,13 +54,14 @@ function keptIn({ x, y }: Room): number {
  * from near the known ones to like none ever seen on an arcade's floor, and on
  * any other the stranger the deeper it is.
  */
-export function slotOf({ room, grain }: Setting, nth: number): Slot {
-  const { machine } = rollWith(Rolls, pathHash(String(grain)));
-  const { number, strange, other } = machine.at({ nth });
+export function slotOf({ room }: Setting, nth: number): Slot {
+  const number = numberAt(room, nth);
+  const rolls = rollsOf(number).under('strange');
+  const strange = rolls.share('one');
   const depth = (room.n - 1) / (DEEPEST_FLOOR - 1);
   // Two throws together keep to the middle, and still reach both ends.
   const strangeness = isArcade(room.n)
-    ? ((strange + other) / 2) * keptIn(room)
+    ? ((strange + rolls.share('other')) / 2) * keptIn(room)
     : LUCK * strange + (1 - LUCK) * depth;
-  return { number: String(number), strangeness: clamp01(strangeness) };
+  return { number, strangeness: clamp01(strangeness) };
 }

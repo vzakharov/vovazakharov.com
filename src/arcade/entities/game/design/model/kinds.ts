@@ -61,6 +61,11 @@ export const PLACES = [
   'everywhere',
   /** In the lowest rows, none of them full. */
   'heap',
+  /** On the player's side of a board that is played across, and on the other: all along its ground, or, a body, standing there. */
+  'ours',
+  'theirs',
+  /** High over the player, let fall for them to meet. */
+  'toss',
 ] as const;
 export type Place = (typeof PLACES)[number];
 
@@ -108,7 +113,9 @@ export type Drive =
   /** Chases the player in the ticks the player moves, and in no other. */
   | { do: 'statue' }
   /** Goes where the player went, `delay` ticks ago. */
-  | { do: 'echo'; delay: number };
+  | { do: 'echo'; delay: number }
+  /** Keeps to its own side and is where `whom` will come to it, out by up to `errs` times its reach. */
+  | { do: 'rally'; whom: KindId; errs: number };
 
 /**
  * A body's way over the board: from cell to cell, or anywhere. A body between
@@ -125,6 +132,8 @@ export type Body = Being & {
   size: number;
   /** Whether the place's pull acts on it. */
   heavy: boolean;
+  /** How much of the pull a heavy one feels, where that is not all of it; one that is batted goes off at its own speed. */
+  weight?: number;
   /** Whether solid tiles stop it. */
   ghostly: boolean;
   /** Ticks it lasts; 0 for ever. */

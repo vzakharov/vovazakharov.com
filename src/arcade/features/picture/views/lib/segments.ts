@@ -1,14 +1,4 @@
 import {
-  type Painter,
-  tailOf,
-  writeOver,
-  darken,
-  eachPlace,
-  pictureOfActor,
-  tileAt,
-  sparksOf,
-} from '../../staging';
-import {
   type Canvas,
   canvasOf,
   fill,
@@ -20,9 +10,19 @@ import {
 import { INK, SLOT } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
+import {
+  darken,
+  eachPlace,
+  type Painter,
+  pictureOfActor,
+  sparksOf,
+  tailOf,
+  tileAt,
+  writeOver,
+} from '../../staging';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
-const PRINTS: Partial<Record<number, number>> = {
+const PRINTED_IN: Partial<Record<number, number>> = {
   [SLOT.main]: 19,
   [SLOT.shade]: 13,
   [SLOT.light]: 23,
@@ -36,7 +36,7 @@ const PRINTS: Partial<Record<number, number>> = {
 function printed({ wide, tall, dots }: Canvas): Canvas {
   const canvas = canvasOf(wide, tall);
   for (const [at, slot] of dots.entries()) {
-    const level = PRINTS[slot];
+    const level = PRINTED_IN[slot];
     if (level !== undefined) canvas.dots[at] = INK.sky + level;
   }
   return canvas;
@@ -78,7 +78,7 @@ function wipe(canvas: Canvas, { layout, design }: Kit): void {
 
 /** A game of segments: each thing is at one place or at the next and never between, over a printed place whose every other segment can be made out unlit. */
 export function segmentsOf(kit: Kit): Painter {
-  const { cast, design, goes, layout, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, layout, palette, rolls, sheet } = kit;
   const { cell, field } = layout;
   const board = boardIn(layout, design.board);
   const isSide = design.laws.pull === 'down';
@@ -92,7 +92,6 @@ export function segmentsOf(kit: Kit): Painter {
     scenery === 'none'
       ? null
       : sceneryOf(scenery, rolls.under('print/of'), field, 0.4);
-  const isOpen = design.laws.edges !== 'wall' || design.board.wall === 0;
   const rim = {
     x: board.x - 2,
     y: board.y - 2,
@@ -112,7 +111,8 @@ export function segmentsOf(kit: Kit): Painter {
 
   /** Those that move and are large enough to be told from a crumb, whose segments are everywhere. */
   const movers = cast.filter(
-    ({ kind, reach }) => kind.form === 'body' && reach >= 0.7 && reach < 1.6,
+    ({ nature, reach }) =>
+      nature.form === 'body' && reach >= 0.7 && reach < 1.6,
   );
   const span: Span = {
     wide: Math.round(cell.wide * 0.96),
@@ -125,9 +125,9 @@ export function segmentsOf(kit: Kit): Painter {
       const x = at % design.board.wide;
       const y = Math.floor(at / design.board.wide);
       const mover = movers[(x + y * 2) % Math.max(1, movers.length)];
-      const isWall = cast[kind]?.kind.role === 'ground';
+      const isWall = cast[kind]?.nature.role === 'ground';
       if (mover === undefined || isWall || (x + y) % 2 === 1) continue;
-      const pose = { step: x, heading: (y % 4) * 8 };
+      const pose = { strides: x, faces: (y % 4) * 8 };
       const picture = sheet.drawn(mover.thing, pose, span);
       lay(canvas, unlit(picture), placeOf({ x, y }));
     }
@@ -141,7 +141,7 @@ export function segmentsOf(kit: Kit): Painter {
     if (print !== null) lay(canvas, print, field);
     ghosts ??= ghostsOf(world.tiles.subarray(0, game.cells));
     lay(canvas, ghosts, { x: 0, y: 0 });
-    if (isOpen) frame(canvas, rim, INK.sky + 8);
+    if (isBare) frame(canvas, rim, INK.sky + 8);
     for (const [at, kind] of world.tiles.subarray(0, game.cells).entries()) {
       const [x, y] = [at % game.wide, Math.floor(at / game.wide)];
       const tile = tileAt(kit, scene, x, y, cell);
@@ -149,9 +149,9 @@ export function segmentsOf(kit: Kit): Painter {
       const corner = placeOf({ x, y });
       const { picture, row, at: aside } = tile;
       const spot = { x: corner.x + aside.x, y: corner.y + aside.y };
-      const isPrinted = cast[kind]?.kind.role === 'ground';
+      const isPrinted = cast[kind]?.nature.role === 'ground';
       if (isPrinted) lay(canvas, printOf(picture), spot);
-      else lay(canvas, picture, spot, { row });
+      else lay(canvas, picture, spot, { inkRow: row });
     }
     const bead = { wide: cell.wide * 0.6, tall: cell.tall * 0.6 };
     const inTail = palette.rowOf(0) * 8 + SLOT.main;
@@ -161,13 +161,13 @@ export function segmentsOf(kit: Kit): Painter {
       fill(canvas, box, inTail);
     }
     for (const actor of actors) {
-      const { row, flip, member, isHidden } = actor;
+      const { inkRow, flip, member, isHidden } = actor;
       if (isHidden) continue;
       const picture = pictureOfActor(kit, actor, cell);
       eachPlace(kit, scene, settled(actor, member.reach), (spot) => {
         const { x, y } = placeOf(spot);
         const at = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
-        lay(canvas, picture, at, { row, flip });
+        lay(canvas, picture, at, { inkRow, flip });
       });
     }
     for (const spark of sparksOf(kit, marks)) {

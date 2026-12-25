@@ -1,7 +1,7 @@
-import type { Trim } from '../lib/trim';
+import type { Slotted } from '../lib/trim';
 import classes from './coin-door.module.scss';
 
-type CoinDoorProps = Pick<Trim, 'slots'> & { onOpen: () => void };
+type CoinDoorProps = Slotted & { onOpen: () => void };
 
 const SLOTS = ['left', 'right'] as const;
 

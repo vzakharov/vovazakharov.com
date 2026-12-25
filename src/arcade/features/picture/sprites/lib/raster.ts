@@ -1,4 +1,13 @@
-import { type Canvas, canvasOf, inkAt, type Span, speckle } from '../../canvas';
+import type { Turned } from '@/kernel/shared/typings';
+
+import {
+  type Canvas,
+  canvasOf,
+  clamp,
+  inkAt,
+  type Span,
+  speckle,
+} from '../../canvas';
 import { SLOT } from '../../colour';
 import type { Part, Point } from '../model/parts';
 
@@ -15,9 +24,7 @@ function covers(part: Part, x: number, y: number, thinnest: number): boolean {
       const [dx, dy] = [part.to[0] - fx, part.to[1] - fy];
       const long = dx * dx + dy * dy;
       const along =
-        long === 0
-          ? 0
-          : Math.max(0, Math.min(1, ((x - fx) * dx + (y - fy) * dy) / long));
+        long === 0 ? 0 : clamp(((x - fx) * dx + (y - fy) * dy) / long);
       const [gx, gy] = [x - fx - dx * along, y - fy - dy * along];
       const thick = Math.max(part.thick, thinnest);
       return gx * gx + gy * gy <= thick * thick;
@@ -96,23 +103,22 @@ function beadSpan(dots: number, middle: number, span: number): number {
   return isCentred && (span - size) % 2 !== 0 ? size + 1 : size;
 }
 
-type Drawing = Span & {
-  /** How far it is turned from pointing right, in radians. */
-  turn: number;
-  /** Dots kept free all round it. */
-  margin: number;
-};
+type Drawing = Span &
+  Turned & {
+    /** Dots kept free all round it. */
+    border: number;
+  };
 
 /** `parts` in dots: slots of inks, 0 where there is nothing. */
 export function rastered(
   parts: readonly Part[],
-  { wide, tall, turn, margin }: Drawing,
+  { wide, tall, turn, border }: Drawing,
 ): Canvas {
   const canvas = canvasOf(wide, tall);
   const { dots } = canvas;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  const across = (wide - margin * 2) / 2;
-  const down = (tall - margin * 2) / 2;
+  const across = (wide - border * 2) / 2;
+  const down = (tall - border * 2) / 2;
   const thinnest = 0.52 / Math.min(across, down);
   /** The first of the dots and the last along `span` that `points`, their middle's places, may be over. */
   const within = (

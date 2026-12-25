@@ -7,6 +7,13 @@ import type {
   TwistGene,
 } from '@/arcade/entities/game';
 
+/** What it means for one game to follow another, and for one to be inside another. */
+export const JOINTS = {
+  following:
+    'win one, and the board becomes the next; your score and your lives come along',
+  door: 'a whole game behind each thing you go into: win it and that thing is done, lose it and you are back outside',
+};
+
 /** What each word of the language means, for whoever writes a sentence in it. */
 export const GLOSSES: {
   aim: Record<AimGene, string>;
@@ -39,6 +46,7 @@ export const GLOSSES: {
     join: 'lay a way from one side to the other',
     grow: 'have so many of them at once',
     stoke: 'keep the fire in',
+    outplay: 'get it past a rival before they get it past you',
   },
   by: {
     touch: 'touching them',
@@ -91,6 +99,7 @@ export const GLOSSES: {
     traffic: 'lanes of traffic',
     undoers: 'those that undo what you did',
     thieves: 'those that steal',
+    rivals: 'one who is after the same things',
     weeds: 'what grows over everything',
     wake: 'a wall left behind you',
     tail: 'your own tail',

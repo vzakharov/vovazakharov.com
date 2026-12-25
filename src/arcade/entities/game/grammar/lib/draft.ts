@@ -81,6 +81,8 @@ export type Draft = {
   idle: Set<KindId>;
   /** What the player falls as, where they do. */
   falling: Falling | null;
+  /** Who keeps the other side of the board, where it is played across. */
+  rival: KindId | null;
 };
 
 /** The tile every arena is built of; a plan that has none leaves it unused. */
@@ -115,6 +117,7 @@ export const blankDraft = (rolls: Rolls, heat: number): Draft => ({
   loose: new Set(),
   idle: new Set(),
   falling: null,
+  rival: null,
 });
 
 /** How many kinds a gene may still count on having room for. */

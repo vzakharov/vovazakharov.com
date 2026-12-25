@@ -1,9 +1,9 @@
 import { YOU } from '@/arcade/entities/game';
 
-import { CRUMB } from '../../cast';
 import { type Canvas, fill, frame, type Spot } from '../../canvas';
+import { CRUMB } from '../../cast';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import type { Shown } from './actors';
 
 /** Paints all of the board, `side` dots to a cell, its corner at `at`; in the dark no more than the player. */
@@ -40,7 +40,7 @@ export function layRadar(
       palette.rowOf(kind) * 8 + (isLaid ? 2 : 1),
     );
   }
-  for (const { x, y, row, member } of actors) {
+  for (const { x, y, inkRow, member } of actors) {
     const isYou = member.id === YOU;
     if (isDark && !isYou) continue;
     const size = isWire && !isYou ? 1 : Math.max(2, side);
@@ -52,7 +52,7 @@ export function layRadar(
         wide: size,
         tall: size,
       },
-      isYou ? INK.white : row * 8 + 1,
+      isYou ? INK.white : inkRow * 8 + 1,
     );
   }
 }

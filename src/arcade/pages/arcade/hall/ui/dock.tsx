@@ -1,14 +1,9 @@
-import type { Beside, Sight, Visit } from '../../visit';
+import type { Beside, Visited } from '../../visit';
 import classes from './dock.module.scss';
 
-type DockProps = {
-  sight: Sight;
-  visit: Visit | null;
-};
-
 /** What can be done in the hall without touching a machine. */
-export function Dock({ sight, visit }: DockProps) {
-  const { playing, beside, isMuted, games } = sight;
+export function Dock({ seen, visit }: Visited) {
+  const { playing, beside, isMuted, games } = seen;
   const isOut = playing === 'you';
   const lay = (what: Beside) => () => {
     visit?.lay(beside === what ? 'nothing' : what);
@@ -16,7 +11,7 @@ export function Dock({ sight, visit }: DockProps) {
   return (
     <div className={classes['dock']} data-own>
       {isOut ? (
-        <button type="button" onClick={visit?.leave}>
+        <button type="button" onClick={visit?.walkAway}>
           Walk away
         </button>
       ) : (
@@ -26,6 +21,7 @@ export function Dock({ sight, visit }: DockProps) {
           </button>
           <button
             type="button"
+            className={classes['opener']}
             aria-expanded={beside === 'insides'}
             onClick={lay('insides')}
           >

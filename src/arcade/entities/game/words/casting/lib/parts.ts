@@ -6,7 +6,7 @@ import {
   YOU,
 } from '../../../design';
 import { type Entry, type Trait, TRAITS } from '../../lexicon';
-import { type Act, actsOf, effectOf, isDeath } from '../../reading';
+import { type Act, actsOf, effectOf, isDeath, rivalOf } from '../../reading';
 import type { Figure } from '../../speech';
 import {
   ALIVE,
@@ -188,7 +188,8 @@ export function partOf(design: Design, kind: KindId, shape: Kind): Part {
         ),
     figures: isYou
       ? BY_CONTROL[control]
-      : isKnocked(design, kind) && shape.role === 'tool'
+      : isKnocked(design, kind) &&
+          (shape.role === 'tool' || rivalOf(design) !== undefined)
         ? BOUNCY
         : [],
     alive: isWilful ? true : isLoose ? null : false,

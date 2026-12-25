@@ -32,6 +32,7 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
     voiceOf: ({ sound }) => heard && sound.play(heard.context, heard.out),
     seed,
     areDoorsAlike: hands !== null,
+    hasCards: hands === null,
     says: {
       won: (act, round) => (isUnbeaten(act, round) ? FEAT : act.words.won),
       lost: ({ words }) => words.lost,

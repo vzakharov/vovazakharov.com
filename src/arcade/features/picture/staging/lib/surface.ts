@@ -1,7 +1,7 @@
-import type { Canvas } from '../../canvas';
+import type { Canvas, Span } from '../../canvas';
 import { INK, SLOT } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import { playerSpot, type Shown } from './actors';
 import { tileAt } from './flat';
 
@@ -50,9 +50,7 @@ export const FACES = [
 ] as const;
 
 /** A board to be looked at aslant: any dot of it by its place, in inks. */
-export type Surface = {
-  wide: number;
-  tall: number;
+export type Terrain = Span & {
   /** Whether each cell stands up from the floor. */
   talls: Uint8Array;
   /** Every cell's inks one cell after another, `GRAIN` rows of `GRAIN` each; 0 where there is none. */
@@ -89,7 +87,7 @@ const floorOf = ({ rolls, chip }: Kit): Floor =>
   );
 
 /** What gives a machine's board as a scene has it: the one surface each time, only what is another in it painted anew. */
-export function surfacesOf(kit: Kit): (shown: Shown) => Surface {
+export function surfacesOf(kit: Kit): (shown: Shown) => Terrain {
   const { wide, tall } = kit.design.board;
   const floor = floorOf(kit);
   const cells = wide * tall;
@@ -117,7 +115,7 @@ export function surfacesOf(kit: Kit): (shown: Shown) => Surface {
           : own + slot;
     }
   };
-  const inkAt: Surface['inkAt'] = (column, row, x, y) =>
+  const inkAt: Terrain['inkAt'] = (column, row, x, y) =>
     inks[
       (row * wide + column) * GRAIN * GRAIN +
         Math.floor(y * GRAIN) * GRAIN +

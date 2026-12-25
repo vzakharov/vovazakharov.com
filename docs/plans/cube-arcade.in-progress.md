@@ -19,6 +19,92 @@ outside services; a remark is not an order; MASD, the linters and the 400-line
 cap hold; each wave ends merged, wired and published; archive sessions that are
 done; chat in English.
 
+On `/arcade` ("looking majestic btw"):
+
+> does the one at /arcade (looking majestic btw) have in-game instruction
+> sections?
+
+> also: how various game titles are, and how are they constructed?
+
+The card of instructions is in what a machine shows by itself, between its title
+and its demo, and nowhere once somebody plays: who presses the button during the
+demo never sees it, and a door or the next act is another game with no word of
+its rules. So **a game's card stands before it the first time it comes up in a
+play**, at the start, behind a door and at each act; the game waits, and the
+button puts the card away. The session does it (`widgets/machine`), so the cube
+has it as well.
+
+Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
+drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
+43,000 in all by Chao1. Rules, not titles, are what no two machines share.
+
+On the link to volleyball, with a picture of machine No. 1 as it ever was:
+
+> hm, not sure it worked?
+
+His browser had the build before, whose page knew no `outplay`: a page may be
+kept for ten minutes, and it passed over a sentence it could not read without a
+word. So **a link the page cannot read says so**: which word it does not know,
+and a button that loads the page anew.
+
+On nesting, after a round of Pong #7, which has the court round the inside of a
+tube ("definitely feels like a different game than other "dice" so there' sit"):
+
+> where are we with the nestings discussion now?
+
+> i don't want to overdo or underdo, ykwim?
+
+What makes nesting too much is not depth but what a win takes: an act has two to
+four doors, each a whole game to win, so three games at one deep are nine at two
+and twenty-seven at three. Measured on 16 games with doors: at one deep the
+expert takes from 23 to 237 seconds in all, mostly about 50. So:
+
+- **How often stays**: one game in 20 has doors near the known ones, one in six
+  at the strangest; two deep is one machine in 80 on floor 10, a find.
+- **The whole of an act with doors takes the expert four minutes at most**, all
+  it leads to counted, so the deeper a game goes the shorter each part of it is,
+  and the machines stop by themselves at about three deep. A sentence somebody
+  writes may go as deep as they like.
+- **A life lost puts the player outside the door they were behind, and no
+  further.** It put them out of all of them, with all of it to do again.
+- **All the doors of an act open on one game**, laid out anew behind each. A
+  game of its own behind every door would be more to learn than a sitting has
+  room for; not built.
+
+On scores and on who plays, for after the first preview:
+
+> re. high scores (implement after the first preview is live): playing is free,
+> but recording your score costs say 9 cubles
+>
+> also: only one person can play at the same time (until we implement 2-player
+> games -- we have none now do we?)
+>
+> also: when one person plays, will another player see their actual game being
+> played?
+
+So the shared table is on: a play stays free, and putting its score on the
+machine for everybody costs 9 cubles, which keeps the rule that nothing changes
+the world but a purchase. One player to a machine. No design has a second
+player. Whoever walks up to a machine being played is to see that game.
+
+How it is built (`claude/arcade-together`):
+
+- **A seat is the server's to give**: first come, held in the live world and not
+  in the ledger, let go on getting up, on leaving the room and when the socket
+  closes. Whoever comes second is told that the machine is taken.
+- **What crosses the wire is the player's hands, not the picture**: the game is
+  the same to the bit in every browser, so a watcher runs it from the seed and
+  the presses, a moment behind. Somebody who walks up later is given all the
+  presses so far and catches up. So everything a play does goes by ticks, the
+  card and the pauses between games too.
+- **A recorded score is an entry of the ledger**: three letters, set with the
+  stick and the button, for 9 cubles. It carries the sentence of its game, so a
+  score made on some other game is dropped by every browser that knows what the
+  machine holds. The server has the presses, and plays them through before it
+  takes the money, if that turns out cheap enough to do there.
+- **Two players** are for later. Pong and volleyball come first: the other side
+  of those is already a body with moves of its own.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
@@ -293,6 +379,52 @@ Each has 999,999 numbers, a layout and a cast each. **The cube has far more
 machines than dice to tell them apart**: a machine's number comes of its room's
 `grain`, one 32-bit word, so a floor holds at most about 4 billion rooms' worth
 of different machines and then repeats.
+
+On which, and on my having said I leave it so:
+
+> but what about "nestings"? first, they can be virtually unlimited (we can have
+> nestings within nestings), second even with a fixed number I guess we can
+> quickly reach a 10e37 (or more)?
+
+> on the other hand -- "finding an exact twin" could be an achievement in itself
+
+Right about the language: 565,000 of the one-act sentences have doors, so each
+door deeper multiplies by that. Six deep passes 10^37, and so do three acts with
+a door each. The machines had doors one deep and never in a game of several
+acts, for no reason but that nobody had written it: now any act may have them,
+and what is behind one may too.
+
+On which, and on my having said that the dice are the limit that is left:
+
+> how so? can't we rollWith for each subsequent word/token (parentheses
+> included), thus resulting in mathematically unlimited number of possibilities?
+
+Each word is rolled for itself already, but all of a machine's rolls are read
+off its room's `grain`, one 32-bit word, and `pathHash` keeps 32 bits of
+whatever number it is given: four billion rows of words, however long each row.
+From floor 17 down there are more rooms than rows, so every game there would
+have copies, some 3 × 10^29 of each on the lowest floor: against "no game like
+another". So:
+
+- **A machine is numbered by its place**, floor, room and which cabinet, no two
+  alike, and its dice keep the whole of a long number (`rollsOf`, a lane of 32
+  bits for each nine digits). A number of up to nine digits rolls as it did.
+- **A game's own number is as long as its machine's**, by sixes of digits: with
+  six for all, a floor of millions has games alike in every word by chance.
+- **Twins stand by a rule instead of by accident**: of the machines on a floor,
+  one in 24 shares its dice with the same cabinet of the room across the
+  diagonal, `(x, y)` and `(y, x)`. It can be worked out from one pair, and near
+  where bodies arrive it is a short walk.
+
+**A twin is found by one's own score**: bests are kept by sentence in the
+player's browser, so a machine never touched already has their name on its
+table. On that:
+
+> that's cool; later on we will have an actual "achievements" mechanism that
+> will detect such things on its own
+
+So the arcade builds no achievement and no line that points a twin out. It keeps
+what such a mechanism reads: of each game played, where in the cube it was.
 
 ## The idea
 

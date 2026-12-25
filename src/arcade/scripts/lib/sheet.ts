@@ -14,7 +14,7 @@ function chunk(type: string, data: Uint8Array): Buffer {
 }
 
 /** `glass` as a PNG file's bytes, every dot `scale` pixels wide. */
-export function pngOf({ wide, tall, pixels }: Glass, scale = 1): Buffer {
+function pngOf({ wide, tall, pixels }: Glass, scale = 1): Buffer {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(wide * scale, 0);
   header.writeUInt32BE(tall * scale, 4);

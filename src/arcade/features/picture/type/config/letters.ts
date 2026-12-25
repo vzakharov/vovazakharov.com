@@ -1,12 +1,14 @@
+import type { Glyphs } from '../model/glyphs';
+
 /**
  * How each letter is written: strokes, `|` between them, each a way through
  * points of a net five across and seven down, a digit across and a digit down.
  * A corner cut across one square of the net may be drawn square instead,
  * except in `ALWAYS_CUT`, which only the cut tells from another letter.
  */
-export const LATIN: Readonly<Record<string, string>> = {
+export const LATIN: Glyphs = {
   A: '06 02 20 42 46|04 44',
-  B: '00 30 41 42 33 03|33 44 45 36 06 00',
+  B: '00 20 31 32 23 03|23 33 44 45 36 06 00',
   C: '40 10 01 05 16 46',
   D: '00 20 42 44 26 06 00',
   E: '40 00 06 46|03 33',
@@ -17,7 +19,7 @@ export const LATIN: Readonly<Record<string, string>> = {
   J: '20 40|30 35 26 16 05',
   K: '00 06|40 13 46|03 13',
   L: '00 06 46',
-  M: '06 00 22 40 46',
+  M: '06 00 23 40 46',
   N: '06 00 46 40',
   O: '10 30 41 45 36 16 05 01 10',
   P: '06 00 30 41 42 33 03',
@@ -27,7 +29,7 @@ export const LATIN: Readonly<Record<string, string>> = {
   T: '00 40|20 26',
   U: '00 05 16 36 45 40',
   V: '00 02 26 42 40',
-  W: '00 06 24 46 40',
+  W: '00 06 23 46 40',
   X: '00 46|40 06',
   Y: '00 01 23 41 40|23 26',
   Z: '00 40 06 46',
@@ -69,10 +71,17 @@ export const LATIN: Readonly<Record<string, string>> = {
 };
 
 /** Letters whose strokes meet in the middle, where there are two dots for them to meet at. */
-export const LATIN_EVEN: Readonly<Record<string, string>> = {
+export const LATIN_EVEN: Glyphs = {
+  F: '40 00 06|03 13',
   I: '10 40|20 26|16 46',
-  M: '06 00 12 32 40 46',
-  W: '00 06 14 34 46 40',
+  M: '06 00 11 31 40 46|12 32',
+  W: '00 06 15 35 46 40|14 34',
+};
+
+/** Letters which five rows of dots have no room for otherwise. */
+export const LATIN_LOW: Glyphs = {
+  M: '06 00|40 46|01 41|03 43',
+  W: '00 06|46 40|03 43|05 45',
 };
 
 /** What stands for a letter the ROM has none of its own for. */

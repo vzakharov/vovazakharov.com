@@ -1,19 +1,19 @@
-import {
-  type Gaze,
-  type Painter,
-  playerSpot,
-  type Shown,
-  darken,
-  type Flat,
-  layBodies,
-  layTiles,
-  groundOf,
-  layRadar,
-  shakeOf,
-} from '../../staging';
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
+import {
+  darken,
+  type Flat,
+  type Gaze,
+  groundOf,
+  layBodies,
+  layRadar,
+  layTiles,
+  type Painter,
+  playerSpot,
+  shakeOf,
+  type Shown,
+} from '../../staging';
 
 /** Where along a field `room` dots long a board of `many` cells begins, for its place `at` to be in the middle. */
 const along = (
@@ -31,19 +31,18 @@ const along = (
 
 /** Where a board larger than the field is, so that the player is in the middle of it as far as its edges let. */
 function following(
-  { design }: Kit,
+  { design: { board }, goes }: Kit,
   field: Box,
   cell: Span,
   { x, y }: Spot,
 ): Spot {
-  const { board, laws } = design;
-  const both = laws.edges === 'wrap' || laws.edges === 'twist';
-  const isRoundAcross = both || laws.edges === 'tube';
   return {
     x: Math.round(
-      field.x + along(x, cell.wide, field.wide, board.wide, isRoundAcross),
+      field.x + along(x, cell.wide, field.wide, board.wide, goes.across),
     ),
-    y: Math.round(field.y + along(y, cell.tall, field.tall, board.tall, both)),
+    y: Math.round(
+      field.y + along(y, cell.tall, field.tall, board.tall, goes.along),
+    ),
   };
 }
 
@@ -90,11 +89,11 @@ export function flatGazeOf(kit: Kit): Gaze {
       return (x, y) => ({
         x: origin.x + x * cell.wide,
         y: origin.y + y * cell.tall,
-        size: cell.tall,
-        far: 0,
+        across: cell.tall,
+        distance: 0,
       });
     },
-    walls: 0,
+    wallsTall: 0,
     holds: 'flat',
     swell: 1,
     isOnce: false,
@@ -106,12 +105,11 @@ export function flatGazeOf(kit: Kit): Gaze {
 
 /** The whole board from above, or from the side. */
 export function aboveOf(kit: Kit): Painter {
-  const { layout, design } = kit;
+  const { layout, design, isBare } = kit;
   const { field, cell } = layout;
   const own = boardIn(layout, design.board);
   const flatOf = wholeOf(kit);
   const ground = groundOf(kit, cell);
-  const isOpen = design.laws.edges !== 'wall' || design.board.wall === 0;
   const spare = {
     x: own.x - 1,
     y: own.y - 1,
@@ -121,7 +119,7 @@ export function aboveOf(kit: Kit): Painter {
   return (canvas, shown) => {
     const flat = flatOf(shown);
     ground(canvas, own, shown.scene.seconds, { x: 0, y: 0 });
-    if (isOpen && (own.wide < field.wide || own.tall < field.tall)) {
+    if (isBare && (own.wide < field.wide || own.tall < field.tall)) {
       frame(canvas, spare, INK.dim);
     }
     layTiles(canvas, kit, shown.scene, flat);
@@ -130,17 +128,16 @@ export function aboveOf(kit: Kit): Painter {
   };
 }
 
-/** Part of the board from near by, and all of it, small, in a corner. */
+/** Part of the board from near by, and all of it, small, in the right upper corner, or in the left one while the player is in that. */
 export function nearOf(kit: Kit): Painter {
   const { layout, design } = kit;
   const { field, cell: whole } = layout;
   const flatOf = partOf(kit);
   let ground: ReturnType<typeof groundOf> | null = null;
   const side = whole.wide > 6 ? 2 : 1;
-  const map = {
-    x: field.x + field.wide - design.board.wide * side - 5,
-    y: field.y + 4,
-  };
+  const { wide, tall } = design.board;
+  const right = field.x + field.wide - wide * side - 5;
+  const foot = field.y + tall * side + 5;
   return (canvas, shown) => {
     const flat = flatOf(shown);
     const { origin, cell } = flat;
@@ -154,6 +151,11 @@ export function nearOf(kit: Kit): Painter {
     layTiles(canvas, kit, shown.scene, flat);
     layBodies(canvas, kit, shown, flat);
     darken(canvas, kit, shown, flat);
-    layRadar(canvas, kit, shown, map, side);
+    const you = playerSpot(shown.scene, shown.actors);
+    const isUnder =
+      origin.x + (you.x + 1) * cell.wide > right &&
+      origin.y + (you.y - 1) * cell.tall < foot;
+    const at = { x: isUnder ? field.x + 3 : right, y: field.y + 4 };
+    layRadar(canvas, kit, shown, at, side);
   };
 }

@@ -57,12 +57,12 @@ function hat({ among }: Growth, top: number): Part[] {
 }
 
 const person = (growth: Growth): Part[] => {
-  const { among, happens, sway } = growth;
+  const { among, happens, swaying } = growth;
   const stout = among('stout', [0.28, 0.34, 0.4]);
   const hem = stout + 0.18;
-  const swing = 0.16 * sway;
+  const swing = 0.16 * swaying;
   const leg = (side: number): Part => {
-    const foot = side * sway > 0 ? 0.74 : 0.88;
+    const foot = side * swaying > 0 ? 0.74 : 0.88;
     return limb([side * 0.17, 0.42], [side * 0.2 + swing, foot], 0.11, deep);
   };
   const arm = (side: number): Part =>
@@ -86,7 +86,7 @@ const person = (growth: Growth): Part[] => {
 };
 
 const beast = (growth: Growth): Part[] => {
-  const { among, share, happens, sway, eyes } = growth;
+  const { among, share, happens, swaying, eyes } = growth;
   const long = 0.5 + share('long') * 0.14;
   const foot = 0.74 + share('leg') * 0.14;
   const at = -0.24 - share('neck') * 0.16;
@@ -101,14 +101,14 @@ const beast = (growth: Growth): Part[] => {
   return [
     limb(
       [-long, -0.02],
-      [-0.9, -0.3 - sway * 0.14],
+      [-0.9, -0.3 - swaying * 0.14],
       0.08,
       among('tail', [main, second]),
     ),
-    paw(-0.42, -sway, main),
-    paw(0.28, sway, main),
-    paw(-0.24, sway, shade),
-    paw(0.44, -sway, shade),
+    paw(-0.42, -swaying, main),
+    paw(0.28, swaying, main),
+    paw(-0.24, swaying, shade),
+    paw(0.44, -swaying, shade),
     oval(-0.08, 0.12, long, 0.32),
     ...(happens('spots', 0.6)
       ? within(mottle(0.34, 0.45, share('seed') * 999, second))
@@ -122,10 +122,10 @@ const beast = (growth: Growth): Part[] => {
   ];
 };
 
-const bird = ({ share, happens, sway, step }: Growth): Part[] => {
+const bird = ({ share, happens, swaying, strides }: Growth): Part[] => {
   const beak = 0.8 + share('beak') * 0.14;
-  const wing = [-0.74, -0.1, 0.46, -0.1][step] ?? 0;
-  const tail = -0.2 + sway * 0.06;
+  const wing = [-0.74, -0.1, 0.46, -0.1][strides] ?? 0;
+  const tail = -0.2 + swaying * 0.06;
   return [
     area([-0.36, -0.04, -0.94, tail, -0.9, 0.18, -0.3, 0.24], shade),
     limb([-0.02, 0.4], [0.04, 0.78], 0.05, second),
@@ -142,9 +142,9 @@ const bird = ({ share, happens, sway, step }: Growth): Part[] => {
   ];
 };
 
-const fish = ({ share, happens, sway, eyes }: Growth): Part[] => {
+const fish = ({ share, happens, swaying, eyes }: Growth): Part[] => {
   const tall = 0.34 + share('tall') * 0.22;
-  const flick = sway * 0.14;
+  const flick = swaying * 0.14;
   return [
     area([-0.4, 0, -0.94, flick - 0.4, -0.76, 0, -0.94, flick + 0.4], second),
     area([-0.3, -tall * 0.7, 0.02, -tall - 0.34, 0.3, -tall * 0.7], second),
@@ -162,12 +162,12 @@ const fish = ({ share, happens, sway, eyes }: Growth): Part[] => {
 };
 
 const insect = (growth: Growth): Part[] => {
-  const { share, happens, among, sway } = growth;
+  const { share, happens, among, swaying } = growth;
   const isWinged = happens('winged', 0.55);
   const fat = 0.24 + share('fat') * 0.12;
-  const spread = 0.36 + 0.13 * sway;
+  const spread = 0.36 + 0.13 * swaying;
   const legs = [-0.12, 0.16, 0.44].flatMap((y, n) => {
-    const knee = y - 0.1 + (n % 2 === 0 ? sway : -sway) * 0.09;
+    const knee = y - 0.1 + (n % 2 === 0 ? swaying : -swaying) * 0.09;
     return twin(
       limb([0.1, y], [0.52, knee], 0.05, deep),
       limb([0.52, knee], [0.8, knee + 0.26], 0.05, deep),
@@ -194,8 +194,8 @@ const insect = (growth: Growth): Part[] => {
 };
 
 const blob = (growth: Growth): Part[] => {
-  const { among, share, sway, happens } = growth;
-  const squash = 0.07 * sway;
+  const { among, share, swaying, happens } = growth;
+  const squash = 0.07 * swaying;
   const wide = 0.72 + share('wide') * 0.14 + squash;
   const tip = -0.8 - squash;
   return [
@@ -221,26 +221,26 @@ const blob = (growth: Growth): Part[] => {
 };
 
 const ghost = (growth: Growth): Part[] => {
-  const { among, sway, happens } = growth;
+  const { among, swaying, happens } = growth;
   const folds = among('folds', [3, 4]) * 2;
   const hem = Array.from({ length: folds + 1 }, (_, n): Point => {
-    const isLow = (n + Number(sway > 0)) % 2 === 0;
+    const isLow = (n + Number(swaying > 0)) % 2 === 0;
     return [0.72 - (1.44 * n) / folds, isLow ? 0.92 : 0.6];
   });
   return [
     oval(0, -0.18, 0.72, 0.72),
     poly([[0.72, -0.18], ...hem, [-0.72, -0.18]]),
     ...(happens('arms', 0.4)
-      ? twin(limb([0.6, 0.06], [0.88, -0.14 + sway * 0.1], 0.11))
+      ? twin(limb([0.6, 0.06], [0.88, -0.14 + swaying * 0.1], 0.11))
       : []),
     ...eyesAt(growth, 0, -0.22, 0.3, 0.23),
     ...(happens('mouth', 0.5) ? [oval(0, 0.24, 0.16, 0.18, dark)] : []),
   ];
 };
 
-const skull = ({ share, among, step }: Growth): Part[] => {
+const skull = ({ share, among, strides }: Growth): Part[] => {
   const jaw = 0.3 + share('jaw') * 0.14;
-  const gapes = step % 2 === 1 ? 0.08 : 0;
+  const gapes = strides % 2 === 1 ? 0.08 : 0;
   const gap = 0.32;
   return [
     box(0, 0.56 + gapes, jaw, 0.28, shade),
@@ -265,15 +265,15 @@ const skull = ({ share, among, step }: Growth): Part[] => {
 };
 
 const robot = (growth: Growth): Part[] => {
-  const { among, share, happens, sway } = growth;
+  const { among, share, happens, swaying } = growth;
   const wide = 0.44 + share('wide') * 0.18;
   const foot = (side: number): Part =>
-    box(side * 0.26, side * sway > 0 ? 0.6 : 0.72, 0.13, 0.24, deep);
+    box(side * 0.26, side * swaying > 0 ? 0.6 : 0.72, 0.13, 0.24, deep);
   const treads = [
     box(0, 0.78, wide + 0.18, 0.18, deep),
     ...within(
       ...[-0.5, -0.1, 0.3, 0.7].map((x) =>
-        box(x + sway * 0.1, 0.78, 0.05, 0.06, light),
+        box(x + swaying * 0.1, 0.78, 0.05, 0.06, light),
       ),
     ),
   ];
@@ -288,14 +288,14 @@ const robot = (growth: Growth): Part[] => {
     ...(happens('visor', 0.5)
       ? [
           box(0, -0.42, wide * 0.6, 0.1, dark),
-          bead(sway * 0.2, -0.42, 2, 1, second),
+          bead(swaying * 0.2, -0.42, 2, 1, second),
         ]
       : eyesAt(growth, 0, -0.42, 0.22, 0.15)),
   ];
 };
 
-const eye = ({ look, step, happens }: Growth): Part[] => {
-  const open = step === 3 ? 0.4 : 1;
+const eye = ({ look, strides, happens }: Growth): Part[] => {
+  const open = strides === 3 ? 0.4 : 1;
   const [x, y] = [look[0] * 0.24, look[1] * 0.16];
   return [
     ...(happens('lashes', 0.5)
@@ -313,8 +313,8 @@ const eye = ({ look, step, happens }: Growth): Part[] => {
   ];
 };
 
-const hand = ({ step, among }: Growth): Part[] => {
-  const curl = step % 2 === 1 ? 0.12 : 0;
+const hand = ({ strides, among }: Growth): Part[] => {
+  const curl = strides % 2 === 1 ? 0.12 : 0;
   return [
     ...[-0.42, -0.14, 0.14, 0.42].map((x, n) =>
       limb([x, 0.1], [x * 1.15, Math.abs(n - 1.4) * 0.13 + curl - 0.62], 0.115),
@@ -331,9 +331,9 @@ const hand = ({ step, among }: Growth): Part[] => {
 };
 
 /** All in one line, and drawn up in the middle as it goes. */
-const worm = ({ share, among, step, eyes }: Growth): Part[] => {
+const worm = ({ share, among, strides, eyes }: Growth): Part[] => {
   const fat = 0.17 + share('fat') * 0.07;
-  const rise = [0.16, 0.44, 0.3, 0.02][step] ?? 0;
+  const rise = [0.16, 0.44, 0.3, 0.02][strides] ?? 0;
   const drawn = 1 - rise * 0.24;
   const joints = Array.from({ length: 7 }, (_, n): Point => {
     const along = n / 6;

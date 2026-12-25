@@ -29,6 +29,18 @@ export const PLANS_FOR: Record<Control, readonly Plan[]> = {
   drop: ['open', 'halves'],
 };
 
+/** What each can get about in against a rival: with a net to jump at where it is one who falls. */
+export const COURTS_FOR = {
+  walk: ['open', 'pillars'],
+  glide: ['open', 'pillars'],
+  float: ['open', 'pillars'],
+  skid: ['open', 'pillars'],
+  ship: OPEN,
+  run: ['halves'],
+  flap: ['halves'],
+  rail: OPEN,
+} satisfies Partial<Record<Control, readonly Plan[]>>;
+
 /** How likely each is where all fit: what has the most of a game to itself, the most. */
 export const CONTROL_WEIGHTS: Record<Control, number> = {
   walk: 2,

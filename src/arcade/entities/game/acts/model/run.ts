@@ -22,7 +22,7 @@ export type Staged<Act> = { game: Game; inside: Act | null };
 type Scene<Act> = {
   act: Act;
   world: World;
-  /** The lives it was begun with. */
+  /** The lives the player came into it with, by its beginning or back out of a door. */
   lives: number;
   /** How many of its doors have been gone through. */
   entered: number;
@@ -51,7 +51,7 @@ const NEXT_DOOR = 101;
 /**
  * A game of `acts` from its beginning, all its luck drawn from `seed`. The acts
  * come round again once the last is won, each time harder. A life lost behind
- * a door is lost out here as well, and puts the player back out. `apart` 0 has
+ * a door puts the player back out of that door and of no other. `apart` 0 has
  * every door open on the very same game, for moves that know no other.
  */
 export function runOf<Act extends Staged<Act>>(
@@ -105,10 +105,14 @@ export function runOf<Act extends Staged<Act>>(
 
   /** Puts the player back out of what is behind a door. */
   const leave = (out: Scene<Act>, tell: Tell): void => {
-    const { score, status } = standing();
+    const { score, lives: left, status } = standing();
     const isWon = status === 'won';
+    // A game lost by anything but a death costs one here.
+    const lives = isWon || left < now.lives ? left : left - 1;
     if (!isWon && out.before !== null) copyWorld(out.before, out.world);
-    comeOut(out.act.game, out.world, { score, isWon }, tell);
+    comeOut(out.act.game, out.world, { score, lives, isWon }, tell);
+    // With none left, every door on the way out is lost as well.
+    if (lives > 0) out.lives = lives;
     now = out;
   };
 

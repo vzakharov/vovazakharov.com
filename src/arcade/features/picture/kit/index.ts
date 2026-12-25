@@ -1,3 +1,3 @@
-export { type Fixed, type View, VIEWS } from './lib/choose';
-export { type Goes, type Kit, kitOf } from './lib/kit';
-export { boardIn, type Layout } from './lib/layout';
+export { type Fixed, VIEWS } from './lib/choose';
+export { type Kit, kitOf, type Looping } from './lib/kit';
+export { boardIn, type Celled, type OnField } from './lib/layout';

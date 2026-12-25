@@ -11,6 +11,8 @@ import {
 import type { Mark, Picture } from '@/arcade/features/picture';
 import type { Voice } from '@/arcade/features/sound';
 
+import { briefingOf } from './briefing';
+
 /** An act as a session shows it. */
 export type Shown<Act> = Staged<Act> & { picture: Picture };
 
@@ -22,6 +24,8 @@ export type Seat<Act> = {
   seed: number;
   /** Has every door open on the game the critic played, for its moves to fit. */
   areDoorsAlike?: boolean;
+  /** Has each game's card stand before it, for somebody who presses buttons. */
+  hasCards?: boolean;
   /** What the glass says over the board when `round` is won, and when the game is lost. */
   says: {
     won: (act: Act, round: number) => string;
@@ -59,6 +63,7 @@ export function sessionOf<Act extends Shown<Act>>({
   voiceOf,
   seed,
   areDoorsAlike = false,
+  hasCards = false,
   says,
 }: Seat<Act>): Session<Act> {
   const game = runOf(acts, seed, areDoorsAlike ? 0 : undefined);
@@ -72,8 +77,12 @@ export function sessionOf<Act extends Shown<Act>>({
   let owed = 0;
   /** Seconds since the act ended. */
   let over = 0;
+  const briefing = hasCards ? briefingOf<Act>() : null;
+  briefing?.turnTo(act);
 
   const isPlaying = (): boolean => game.standing().status === 'playing';
+  /** How long a card has been up; null for none. */
+  const cardFor = (): number | null => briefing?.upFor() ?? null;
   const tell: Tell = (what, kind, x, y) => {
     marks.push({ of: { what, kind, x, y, ago: 0 }, at: clock - owed / TICKS });
     voice?.hear(what, kind);
@@ -86,9 +95,10 @@ export function sessionOf<Act extends Shown<Act>>({
     marks = [];
     voice?.stop();
     voice = voiceOf(act);
+    briefing?.turnTo(act);
   };
   const ticked = (hands: Hands<Act>): void => {
-    while (owed >= 1 && isPlaying()) {
+    while (owed >= 1 && isPlaying() && cardFor() === null) {
       owed -= 1;
       const input =
         typeof hands === 'number' ? hands : hands(game.standing().tick, act);
@@ -112,9 +122,14 @@ export function sessionOf<Act extends Shown<Act>>({
   return {
     run: (seconds, hands) => {
       clock += seconds;
+      const given =
+        briefing !== null && typeof hands === 'number'
+          ? briefing.pass(hands, seconds)
+          : hands;
+      if (given === null) return;
       if (isPlaying()) {
         owed += seconds * TICKS;
-        ticked(hands);
+        ticked(given);
         if (!isPlaying()) over = owed / TICKS;
       } else {
         over += seconds;
@@ -123,6 +138,12 @@ export function sessionOf<Act extends Shown<Act>>({
       voice?.follow(game.standing());
     },
     paint: (glass) => {
+      const seconds = cardFor();
+      if (seconds !== null) {
+        const foot = 'PRESS BUTTON';
+        act.picture.paint({ show: 'card', foot, seconds }, glass);
+        return;
+      }
       marks = marks.filter(({ at }) => clock - at < FLASH);
       act.picture.paint(
         {

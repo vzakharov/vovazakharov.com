@@ -47,6 +47,10 @@ export const WINS_BY = {
   othersSome: ['HAVE {W} {do} {n} {K.many}', 'LET {W} {do} {n} {K.many}'],
   covered: ['PUT {W.a} ON {K.every}', 'PUSH {W.a} ONTO {K.every}'],
   there: ['BRING {n} {K.many} TO {Q.the}', 'SEE {n} {K.many} TO {Q.the}'],
+  scored: [
+    'GET {K.the} INTO {Q.the} {n} TIMES',
+    'SEE {K.the} INTO {Q.the} {n} TIMES',
+  ],
   sorted: [
     'SORT {n} {K.many} BY COLOUR INTO {Q.the}',
     'GET {n} {K.many} TO {Q.the} OF THEIR COLOUR',

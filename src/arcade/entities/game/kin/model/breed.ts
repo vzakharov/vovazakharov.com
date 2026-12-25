@@ -17,12 +17,19 @@ export type Bred = { genome: Genome; number: string };
 
 const KNOWN: readonly Genome[] = Object.values(ANCESTORS);
 
-/** How many digits a game's own number has at most: it is read out, and typed. */
-const LARGEST = 999_999;
+/** The digits a game's own number has more of by the six. */
+const SIX = 6;
+const LARGEST = 10 ** SIX - 1;
 
-/** The number of a game's dice, by the dice of whatever wants one. */
-const numberFrom = (rolls: Rolls): string =>
-  String(rolls.whole('number', 1, LARGEST));
+/** The number of a game's dice, of `sixes` of digits, by the dice of whatever wants one. */
+const numberFrom = (rolls: Rolls, sixes: number): string =>
+  String(rolls.whole('number', 1, LARGEST)) +
+  Array.from({ length: sixes - 1 }, (_, nth) =>
+    String(rolls.whole(`number/${String(nth + 1)}`, 0, LARGEST)).padStart(
+      SIX,
+      '0',
+    ),
+  ).join('');
 
 /** What changes in a game when one thing does, each by how often. */
 const CHANGED = [
@@ -89,8 +96,8 @@ function mutated(genome: Genome, rolls: Rolls, own: Rolls): Said {
 }
 
 /** A known game, `steps` changes away from itself. */
-function descendant(steps: number, rolls: Rolls): Bred | null {
-  const number = numberFrom(rolls);
+function descendant(steps: number, rolls: Rolls, sixes: number): Bred | null {
+  const number = numberFrom(rolls, sixes);
   const own = rollsOf(number);
   let genome = mended(rolls.among('parent', KNOWN), own);
   for (let step = 0; step < steps && genome !== null; step += 1) {
@@ -103,8 +110,8 @@ function descendant(steps: number, rolls: Rolls): Bred | null {
 }
 
 /** What one known game is about, among what another is up against. */
-function crossed(rolls: Rolls): Bred | null {
-  const number = numberFrom(rolls);
+function crossed(rolls: Rolls, sixes: number): Bred | null {
+  const number = numberFrom(rolls, sixes);
   const [one, other] = rolls.shuffled('parents', KNOWN);
   if (one === undefined || other === undefined) return null;
   const isPlaceTheirs = rolls.happens('place', 0.6);
@@ -126,11 +133,11 @@ function crossed(rolls: Rolls): Bred | null {
 const LOOKED = 12;
 
 /** A game made from nothing, no more like any known one than `most`; the strangest found where none is. */
-function stranger(most: number, rolls: Rolls): Bred | null {
+function stranger(most: number, rolls: Rolls, sixes: number): Bred | null {
   let strangest: Bred | null = null;
   let least = Number.POSITIVE_INFINITY;
   for (let nth = 0; nth < LOOKED; nth += 1) {
-    const number = numberFrom(rolls.under(`look/${String(nth)}`));
+    const number = numberFrom(rolls.under(`look/${String(nth)}`), sixes);
     const genome = invent(rollsOf(number));
     if (genome === null) continue;
     const { likeness } = nearestTo(genome);
@@ -147,9 +154,13 @@ function stranger(most: number, rolls: Rolls): Bred | null {
  * A game as far from the known ones as `strangeness` asks: at 0 one of them
  * but for its looks, then one with this and that in it changed, half way there
  * two of them in one, and at 1 one that owes them nothing. Null where the dice
- * ran into a corner; other dice may not.
+ * ran into a corner; other dice may not. Its number has `sixes` of digits.
  */
-export function bred(strangeness: number, rolls: Rolls): Bred | null {
+export function bred(
+  strangeness: number,
+  rolls: Rolls,
+  sixes = 1,
+): Bred | null {
   const off = (rolls.share('off') - 0.5) * 0.2;
   const bent = Math.max(0, Math.min(1, strangeness + off));
   const way = rolls.weighed('way', [
@@ -160,13 +171,13 @@ export function bred(strangeness: number, rolls: Rolls): Bred | null {
   const dice = rolls.under(way);
   switch (way) {
     case 'changed': {
-      return descendant(Math.round(bent * 6), dice);
+      return descendant(Math.round(bent * 6), dice, sixes);
     }
     case 'crossed': {
-      return crossed(dice);
+      return crossed(dice, sixes);
     }
     case 'new': {
-      return stranger(0.8 - 0.55 * bent, dice);
+      return stranger(0.8 - 0.55 * bent, dice, sixes);
     }
     default: {
       throw new TypeError(`Not a way: ${String(way satisfies never)}`);

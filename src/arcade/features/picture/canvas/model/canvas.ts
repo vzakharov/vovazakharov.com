@@ -1,7 +1,7 @@
-/** How far something reaches, across and down. */
-export type Span = { wide: number; tall: number };
-/** Where something is, across and down. */
-export type Spot = { x: number; y: number };
+import type { Point as Spot } from '@/scene/shared/lib/plane';
+
+import type { Span } from '@/arcade/shared/glass';
+
 export type Box = Spot & Span;
 
 /**
@@ -9,6 +9,9 @@ export type Box = Spot & Span;
  * hardware's to say. In one laid over another, 0 is see-through.
  */
 export type Canvas = Readonly<Span> & { readonly dots: Uint8Array };
+
+/** Whether a thing is drawn in lines, as on a tube that has no dots. */
+export type Wiry = { isWire: boolean };
 
 export const canvasOf = (wide: number, tall: number): Canvas => ({
   wide,

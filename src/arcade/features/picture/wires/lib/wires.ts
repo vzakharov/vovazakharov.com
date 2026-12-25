@@ -1,25 +1,25 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
+import { cycled, speckle, type Spot, TURN } from '../../canvas';
+import { INK, inkOf, SLOT } from '../../colour';
+import type { Beam } from '../../hardware';
+import type { Kit } from '../../kit';
 import {
-  type Gaze,
-  type Sight,
+  type Acting,
   type Actor,
+  darkOf,
+  eachPlace,
+  type Gaze,
+  gleamOf,
   type Painter,
   playerSpot,
   type Shown,
-  tailOf,
-  gleamOf,
-  writeOver,
-  eachPlace,
+  type Sighting,
   sparksOf,
-  darkOf,
+  tailOf,
+  writeOver,
 } from '../../staging';
-import { speckle, type Spot, TURN } from '../../canvas';
-import { INK, inkOf, SLOT } from '../../colour';
-import type { Beam } from '../../hardware';
-import { type Kit } from '../../kit';
 import { contoursOf, type Side } from './contours';
 
 /** How many cells of a board that goes on for ever are drawn each way. */
@@ -29,12 +29,7 @@ const AROUND = 14;
 const NETS = ['none', 'lanes', 'net'] as const;
 
 /** One thing drawn in lines. */
-type Drawn = Spot & {
-  member: Member;
-  row: number;
-  step: number;
-  heading: number;
-  flip: boolean;
+type Drawn = Acting & {
   power: number;
   /** Whether it is no more than a light left behind. */
   isGhost: boolean;
@@ -71,12 +66,12 @@ export function wiresOf(
   { gaze, before }: Looked,
   beam: Beam,
 ): Painter {
-  const { cast, design, goes, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, palette, rolls, sheet } = kit;
   const { board, laws } = design;
-  const { wide, tall, wall } = board;
-  const { field, holds, walls, swell, isBent, isOnce, leaves, horizonOf } =
+  const { wide, tall } = board;
+  const { field, holds, wallsTall, swell, isBent, isOnce, leaves, horizonOf } =
     gaze;
-  const isDeep = walls > 0;
+  const isDeep = wallsTall > 0;
   const net =
     isBent || isDeep
       ? rolls.among('net', ['lanes', 'net'] as const)
@@ -89,7 +84,7 @@ export function wiresOf(
 
   /** Draws from place to place of the board, in as many parts as the way it is seen asks for. */
   const run = (
-    sight: Sight,
+    sight: Sighting,
     from: Spot,
     to: Spot,
     high: number,
@@ -123,7 +118,7 @@ export function wiresOf(
     );
   };
 
-  const layNet = (sight: Sight, you: Spot): void => {
+  const layNet = (sight: Sighting, you: Spot): void => {
     const ink = INK.sky + 22;
     const [columns, rows] = [
       linesIn(wide, goes.across, you.x),
@@ -141,7 +136,7 @@ export function wiresOf(
         run(sight, { x: left, y }, { x: right, y }, 0, ink, 0.4);
       }
     }
-    if (wall !== 0 && laws.edges === 'wall') return;
+    if (!isBare) return;
     // A board that goes on for ever has no edge to be drawn.
     if (horizonOf !== null && goes.along) return;
     const [nw, se] = [
@@ -173,7 +168,7 @@ export function wiresOf(
     const many = 24;
     const wideOf = (field.wide * 2) / many;
     const heightAt = (n: number): number =>
-      Math.max(0, speckle(((n % many) + many) % many, 5, seed) * 34 - 9);
+      Math.max(0, speckle(cycled(n, many), 5, seed) * 34 - 9);
     const gone = turn * many;
     const first = Math.floor(gone);
     for (let n = first; n <= first + many / 2 + 1; n += 1) {
@@ -200,7 +195,7 @@ export function wiresOf(
   };
 
   const layContours = (
-    sight: Sight,
+    sight: Sighting,
     sides: readonly Side[],
     isDark: (x: number, y: number) => boolean,
   ): void => {
@@ -208,12 +203,12 @@ export function wiresOf(
       if (isDark((from.x + to.x) / 2, (from.y + to.y) / 2)) continue;
       const isTall = cast[kind]?.isTall === true;
       const ink = inkOf(palette.rowOf(kind), SLOT.main);
-      const high = isTall ? walls : 0;
+      const high = isTall ? wallsTall : 0;
       run(sight, from, to, high, ink, isTall ? 1 : 0.55);
       if (!isTall || !isDeep) continue;
       run(sight, from, to, 0, ink, 0.4);
       for (const { x, y } of [from, to]) {
-        const [head, foot] = [sight(x, y, walls), sight(x, y, 0)];
+        const [head, foot] = [sight(x, y, wallsTall), sight(x, y, 0)];
         if (head === null || foot === null) continue;
         beam.line(head, foot, ink, 0.3);
         beam.point(head, ink, 0.35);
@@ -223,36 +218,40 @@ export function wiresOf(
 
   /** Draws a thing in its own lines, on the board or stood up from it. */
   const draw = (
-    sight: Sight,
-    { x, y, member, row, step: beat, heading, flip, power, isGhost }: Drawn,
+    sight: Sighting,
+    { x, y, member, inkRow, strides, faces, flip, power, isGhost }: Drawn,
   ): void => {
     const seen = sight(x, y, 0);
     if (seen === null) return;
     const isRound = sheet.facing(member.thing) === 'round';
     const reach = member.reach * swell * (holds === 'flat' ? 1.25 : 1);
-    const side = seen.size * reach;
+    const side = seen.across * reach;
     // The lines of what is small lie so close that they light each other.
     const bright = power * Math.min(1, 0.4 + side / 40);
-    if (side < 5 || (member.reach < 0.6 && member.kind.form === 'tile')) {
-      beam.point(seen, inkOf(row, SLOT.main), Math.min(1.2, 0.35 + side / 8));
+    if (side < 5 || (member.reach < 0.6 && member.nature.form === 'tile')) {
+      beam.point(
+        seen,
+        inkOf(inkRow, SLOT.main),
+        Math.min(1.2, 0.35 + side / 8),
+      );
       return;
     }
     const isLaid = holds === 'flat' || (holds === 'squat' && isRound);
     const angle =
-      (isRound ? (heading / HEADINGS) * TURN : 0) +
+      (isRound ? (faces / HEADINGS) * TURN : 0) +
       (isLaid ? 0 : (seen.turn ?? 0));
     const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
     const foot = seen.y - (holds === 'squat' ? side * 0.35 : 0);
-    for (const { points, ink } of sheet.lined(member.thing, {
-      step: beat,
-      heading,
+    for (const { path, ink } of sheet.lined(member.thing, {
+      strides,
+      faces,
     })) {
       // Of what is small only its outline is told from a blot.
       const isMain = ink === SLOT.main;
       if (!isMain && (isGhost || side < 14)) continue;
       const slot = ink === SLOT.dark ? SLOT.light : ink;
       let last: Spot | null = null;
-      for (const [px, py] of points) {
+      for (const [px, py] of path) {
         const across = (px * cosine - py * sine) * (flip ? -1 : 1);
         const down = px * sine + py * cosine;
         const next: Spot | null = isLaid
@@ -262,7 +261,7 @@ export function wiresOf(
           beam.line(
             last,
             next,
-            inkOf(row, slot),
+            inkOf(inkRow, slot),
             isMain ? bright : bright * 0.7,
           );
         }
@@ -272,7 +271,7 @@ export function wiresOf(
   };
 
   const layThings = (
-    sight: Sight,
+    sight: Sighting,
     { scene, actors }: Shown,
     isDark: (x: number, y: number) => boolean,
   ): void => {
@@ -293,9 +292,9 @@ export function wiresOf(
         draw(sight, {
           ...at,
           member,
-          row: palette.rowOf(kind),
-          step: Math.floor(seconds * 5 + cell) % 4,
-          heading: 8,
+          inkRow: palette.rowOf(kind),
+          strides: Math.floor(seconds * 5 + cell) % 4,
+          faces: 8,
           flip: false,
           power: 0.8 + (gleamOf(member, spot, seconds) === null ? 0 : 0.7),
           isGhost: false,
@@ -337,9 +336,9 @@ export function wiresOf(
     if (laws.dark === 0) layNet(sight, playerSpot(scene, actors));
     layContours(sight, contoursOf(kit, scene), isDark);
     layThings(sight, shown, isDark);
-    for (const { x, y, ink, size } of sparksOf(kit, marks)) {
+    for (const { x, y, ink, across } of sparksOf(kit, marks)) {
       const seen = sight(x, y, 0.4);
-      if (seen !== null) beam.point(seen, ink, Math.min(1.5, size * 8));
+      if (seen !== null) beam.point(seen, ink, Math.min(1.5, across * 8));
     }
     writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
     before?.(canvas, shown);

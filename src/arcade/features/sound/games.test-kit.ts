@@ -42,7 +42,8 @@ export const EVERYTHING: Design = {
   leads: [],
 };
 
-const FRESH: Standing = {
+/** How that game stands as it begins. */
+export const FRESH: Standing = {
   tick: 0,
   score: 0,
   lives: 3,

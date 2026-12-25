@@ -22,8 +22,8 @@ export function swipesOn(
   { isFree, onDrag, onLetGo, onTap }: Swiped,
   signal: AbortSignal,
 ): void {
-  type Drag = { id: number; from: number; at: number; when: number };
-  let drag: Drag | null = null;
+  let drag: { id: number; from: number; at: number; when: number } | null =
+    null;
   let [speed, isMoved] = [0, false];
 
   hall.addEventListener(
@@ -54,19 +54,29 @@ export function swipesOn(
     },
     { signal },
   );
-  for (const ending of ['pointerup', 'pointercancel'] as const) {
-    hall.addEventListener(
-      ending,
-      ({ pointerId, clientX, timeStamp, target }) => {
-        if (drag?.id !== pointerId) return;
-        const { when } = drag;
-        drag = null;
-        if (isMoved) onLetGo(timeStamp - when > STOPPED ? 0 : speed);
-        else if (ending === 'pointerup' && target instanceof Element) {
-          onTap(clientX - hall.clientWidth / 2, target);
-        }
-      },
-      { signal },
-    );
-  }
+  /** Whether it stayed on the spot. */
+  const end = ({ pointerId, timeStamp }: PointerEvent): boolean => {
+    if (drag?.id !== pointerId) return false;
+    const { when } = drag;
+    drag = null;
+    if (isMoved) onLetGo(timeStamp - when > STOPPED ? 0 : speed);
+    return !isMoved;
+  };
+  hall.addEventListener(
+    'pointerup',
+    (event) => {
+      const { clientX, target } = event;
+      if (end(event) && target instanceof Element) {
+        onTap(clientX - hall.clientWidth / 2, target);
+      }
+    },
+    { signal },
+  );
+  hall.addEventListener(
+    'pointercancel',
+    (event) => {
+      end(event);
+    },
+    { signal },
+  );
 }

@@ -3,7 +3,7 @@ import { SLOT, type Slot } from '../../colour';
 import type { Point } from '../model/parts';
 
 /** A line round something, closed, in the square from -1 to 1. */
-export type Stroke = { points: readonly Point[]; ink: Slot };
+export type Stroke = { path: readonly Point[]; ink: Slot };
 
 /** The loops along the dots' edges with a dot of `isIn` on their right. */
 function loopsOf(
@@ -46,26 +46,26 @@ function astray([x, y]: Point, [fx, fy]: Point, [tx, ty]: Point): number {
   return Math.abs(dx * (y - fy) - dy * (x - fx)) / long;
 }
 
-/** The corners of a way that matter, none left out being farther than `slack` from it. */
-function straightened(way: readonly Point[], slack: number): Point[] {
+/** The corners of a way that matter, none left out being farther than `stray` from it. */
+function straightened(way: readonly Point[], stray: number): Point[] {
   const [first, last] = [way[0], way.at(-1)];
   if (first === undefined || last === undefined || way.length < 3) {
     return [...way];
   }
-  let [far, most] = [0, slack];
+  let [far, most] = [0, stray];
   for (const [n, point] of way.entries()) {
     const off = astray(point, first, last);
     if (off > most) [far, most] = [n, off];
   }
   if (far === 0) return [first, last];
   return [
-    ...straightened(way.slice(0, far + 1), slack).slice(0, -1),
-    ...straightened(way.slice(far), slack),
+    ...straightened(way.slice(0, far + 1), stray).slice(0, -1),
+    ...straightened(way.slice(far), stray),
   ];
 }
 
-/** The outlines of `picture`, and of what is marked on it, as straight lines, the fewer the greater `slack`. */
-export function traced(picture: Canvas, slack: number): Stroke[] {
+/** The outlines of `picture`, and of what is marked on it, as straight lines, the fewer the greater `stray`. */
+export function traced(picture: Canvas, stray: number): Stroke[] {
   const { wide, tall, dots } = picture;
   const { main, second, deep, dark, white } = SLOT;
   const inkAt = (x: number, y: number): number =>
@@ -84,15 +84,15 @@ export function traced(picture: Canvas, slack: number): Stroke[] {
       const first = loop[0];
       if (first === undefined) return [];
       const points = [
-        ...straightened(a, slack).slice(0, -1),
-        ...straightened([...b, first], slack),
+        ...straightened(a, stray).slice(0, -1),
+        ...straightened([...b, first], stray),
       ];
       return points.length < 4 && ink !== dark
         ? []
         : [
             {
               ink,
-              points: points.map(
+              path: points.map(
                 ([x, y]): Point => [(x / wide) * 2 - 1, (y / tall) * 2 - 1],
               ),
             },
@@ -114,9 +114,9 @@ export function wired(
     y: ((x * sine + y * cosine + 1) / 2) * (tall - 1),
   });
   // The outline last, for it is what a thing is known by.
-  for (const { points, ink } of strokes.toReversed()) {
-    for (const [n, to] of points.entries()) {
-      const from = points[n - 1];
+  for (const { path, ink } of strokes.toReversed()) {
+    for (const [n, to] of path.entries()) {
+      const from = path[n - 1];
       if (from === undefined) continue;
       line(
         canvas,

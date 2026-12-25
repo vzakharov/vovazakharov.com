@@ -151,7 +151,7 @@ export {
   roomAt,
   roomKey,
 } from './model/room';
-export { calledAs } from './model/room-number';
+export { calledAs, roomNumber } from './model/room-number';
 export {
   opens,
   parent,

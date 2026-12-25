@@ -6,18 +6,19 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import { type Playing, type Shown } from '../../staging';
 import {
   type Box,
   type Canvas,
+  clamp,
   fill,
   frame,
   lay,
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
 import { drawSign } from '../../signs';
+import type { Playing, Shown } from '../../staging';
 
 /** How a machine shows how much there is of something. */
 const GAUGES = ['solid', 'cells', 'line', 'notches'] as const;
@@ -32,7 +33,7 @@ function gauge(
   kind: Gauge,
 ): void {
   const { x, y, wide, tall } = box;
-  const lit = Math.round((wide - 2) * Math.max(0, Math.min(1, share)));
+  const lit = Math.round((wide - 2) * clamp(share));
   if (kind === 'line') {
     fill(canvas, { x, y: y + (tall >> 1), wide, tall: 1 }, INK.dim);
     fill(canvas, { x, y: y + 1, wide: lit, tall: tall - 2 }, ink);
@@ -87,9 +88,9 @@ const NAMES = ['score', 'lives', 'round', 'aim', 'meter', 'time'] as const;
 function figuresOf(
   canvas: Canvas,
   kit: Kit,
-  { scene, standing }: Shown,
+  { scene, tally }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
-  const { score, lives, round, progress, meter, time } = standing;
+  const { score, lives, round, progress, meter, time } = tally;
   const { font, sheet, cast, palette, design, rolls } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;
@@ -109,9 +110,9 @@ function figuresOf(
     const { texture, thing } = member;
     const drawn =
       texture === null
-        ? sheet.drawn(thing, { step: 0, heading: 24 }, icon)
-        : kit.tiling({ texture, beside: 0, grain: 0, step: 0 }, icon);
-    lay(canvas, drawn, { x, y }, { row: palette.rowOf(of) });
+        ? sheet.drawn(thing, { strides: 0, faces: 24 }, icon)
+        : kit.tiling({ texture, beside: 0, variant: 0, pictured: 0 }, icon);
+    lay(canvas, drawn, { x, y }, { inkRow: palette.rowOf(of) });
   };
   const written = (of: Sign | KindId, text: string, ink: number): Figure => {
     const isBare = !isFine && of === 'points';
@@ -149,7 +150,7 @@ function figuresOf(
         ? countIn(scene, aim.of)
         : null;
   const aimed = sought ?? (aim.want === 'last' ? 'time' : 'round');
-  const supply = cast.find((member) => member.kind.role === 'supply');
+  const supply = cast.find((member) => member.nature.role === 'supply');
   const digits = String(score).padStart(rolls.among('digits', [4, 5, 6]), '0');
   const shown = Math.min(lives, isFine ? 6 : 3);
   return {

@@ -71,7 +71,13 @@ export function begin(
     if (kind === YOU) continue;
     const { place, count, more } = stock;
     if (count === 0) continue;
-    if (place === 'everywhere' || place === 'lattice' || place === 'floor') {
+    const isSide = place === 'ours' || place === 'theirs';
+    if (
+      place === 'everywhere' ||
+      place === 'lattice' ||
+      place === 'floor' ||
+      (isSide && game.tiles[kind] !== null)
+    ) {
       strew(game, world, kind, place);
       continue;
     }

@@ -1,8 +1,6 @@
 import { isSolid } from '@/arcade/entities/game';
 
-import { type Member } from '../../cast';
 import {
-  type Box,
   type Canvas,
   canvasOf,
   cycled,
@@ -12,9 +10,10 @@ import {
   type Span,
   type Spot,
 } from '../../canvas';
+import type { Member } from '../../cast';
 import { INK, SLOT } from '../../colour';
-import { type Kit } from '../../kit';
-import { GRAINS, WAYS } from '../../tiles';
+import type { Celled, Kit } from '../../kit';
+import { VARIANTS, WAYS } from '../../tiles';
 import {
   type Actor,
   playerSpot,
@@ -26,7 +25,7 @@ import { gleamOf, layGleam, writeOver } from './cues';
 import { sparksOf } from './sparks';
 
 /** A board laid flat on a canvas: where its first cell is, how large each is, and what may be drawn on. */
-export type Flat = { origin: Spot; cell: Span; field: Box };
+export type Flat = Celled & { origin: Spot };
 
 /** The cells of the board that `flat` shows, as they are painted: those past an edge that goes round are the ones there. */
 function eachCell(
@@ -87,18 +86,16 @@ export function tileAt(
   if (kind === 0 || member === undefined) return null;
   const own = kit.palette.rowOf(kind);
   const step = Math.floor(seconds * 5 + column + row * 2) % 4;
-  const { texture, reach, thing } = member;
+  const { texture, reach, thing, nature } = member;
   if (texture !== null) {
     const isShut =
-      member.kind.form !== 'tile' ||
-      !member.kind.solid ||
-      isSolid(game, world, kind);
+      nature.form !== 'tile' || !nature.solid || isSolid(game, world, kind);
     const picture = kit.tiling(
       {
         texture: isShut ? texture : 'dots',
         beside: besideOf(kit, scene, column, row),
-        grain: (column * 7 + row * 13) % GRAINS,
-        step: Math.floor(seconds * 4) % 4,
+        variant: (column * 7 + row * 13) % VARIANTS,
+        pictured: Math.floor(seconds * 4) % 4,
       },
       cell,
     );
@@ -107,7 +104,11 @@ export function tileAt(
   const wide = Math.max(3, Math.round(cell.wide * reach));
   const tall = Math.max(3, Math.round(cell.tall * reach));
   return {
-    picture: kit.sheet.drawn(thing, { step, heading: 8 }, { wide, tall }),
+    picture: kit.sheet.drawn(
+      thing,
+      { strides: step, faces: 8 },
+      { wide, tall },
+    ),
     member,
     at: {
       x: Math.floor((cell.wide - wide) / 2),
@@ -128,7 +129,7 @@ export function layTiles(
     const tile = tileAt(kit, scene, column, row, flat.cell);
     if (tile === null) return;
     const { picture, member, at, row: inks } = tile;
-    lay(canvas, picture, { x: x + at.x, y: y + at.y }, { row: inks });
+    lay(canvas, picture, { x: x + at.x, y: y + at.y }, { inkRow: inks });
     const gleam = gleamOf(member, { x: column, y: row }, scene.seconds);
     if (gleam === null) return;
     const [right, top] = [flat.cell.wide * 0.75, flat.cell.tall * 0.25];
@@ -139,12 +140,12 @@ export function layTiles(
 /** The picture of a body as it is now, `cell` large to a cell. */
 export function pictureOfActor(
   { sheet }: Kit,
-  { member, step, heading }: Actor,
+  { member, strides, faces }: Actor,
   { wide, tall }: Span,
 ): Canvas {
   return sheet.drawn(
     member.thing,
-    { step, heading },
+    { strides, faces },
     {
       wide: Math.max(3, Math.round(wide * member.reach)),
       tall: Math.max(3, Math.round(tall * member.reach)),
@@ -189,7 +190,7 @@ function layTail(
       x: origin.x + (x - 0.5) * cell.wide,
       y: origin.y + (y - 0.5) * cell.tall,
     };
-    lay(canvas, bead, at, { row });
+    lay(canvas, bead, at, { inkRow: row });
   }
 }
 
@@ -236,7 +237,7 @@ export function layBodies(
   const isSide = laws.pull === 'down' && laws.turns === 0;
   if (laws.tail > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
-    const { row, flip, nth, member, isHidden } = actor;
+    const { inkRow, flip, nth, member, isHidden } = actor;
     if (isHidden) continue;
     const picture = pictureOfActor(kit, actor, cell);
     const gleam = gleamOf(member, actor, scene.seconds);
@@ -246,10 +247,10 @@ export function layBodies(
         x: x - picture.wide / 2,
         // Where things fall it stands with its foot where the body's is.
         y: isSide
-          ? y + member.foot * cell.tall - picture.tall
+          ? y + member.sole * cell.tall - picture.tall
           : y - picture.tall / 2,
       };
-      lay(canvas, picture, corner, { row, flip });
+      lay(canvas, picture, corner, { inkRow, flip });
       if (gleam !== null) {
         const at = { x: x + picture.wide / 4, y: corner.y + picture.tall / 4 };
         layGleam(canvas, at, picture.wide * 0.3, gleam);
@@ -266,8 +267,8 @@ export function layBodies(
   }
   for (const spark of sparksOf(kit, scene.marks)) {
     const { x, y } = place(spark);
-    const wide = Math.max(1, Math.round(spark.size * cell.wide));
-    const tall = Math.max(1, Math.round(spark.size * cell.tall));
+    const wide = Math.max(1, Math.round(spark.across * cell.wide));
+    const tall = Math.max(1, Math.round(spark.across * cell.tall));
     fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
   }
   writeOver(canvas, kit, shown, place);

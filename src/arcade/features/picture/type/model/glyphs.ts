@@ -1,6 +1,2 @@
-/**
- * What letters are written as where they are not written in Latin: by the
- * capital, in strokes on the net `LATIN` are written on. A letter it does not
- * have is written in Latin.
- */
+/** How letters are written, by the capital: in strokes on the net `LATIN` tells of. */
 export type Glyphs = Readonly<Record<string, string>>;
