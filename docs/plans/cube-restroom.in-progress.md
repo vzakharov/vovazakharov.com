@@ -339,6 +339,13 @@ On prices that rise with the floor:
 > btw, is placing drawings appreciated too? we need some machinery to not forget
 > do this for every new payable we add
 
+> how do we handle stuff that has different mechanics like the various "taxes"?
+
+On where else pens lie:
+
+> ykw, let's make our pens appear, very rarely, on random surfaces too (that
+> gives per-surface odds say 5 times lower than on a desk-like one)
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
