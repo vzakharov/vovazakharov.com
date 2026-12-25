@@ -1,0 +1,121 @@
+# What the operator said of the machines, and what was made of it
+
+Verbatim, each with the decision it led to, oldest first within a subject. The
+language of the games has a file of its own, `steering-language.md`.
+
+## The page, the cards, the links
+
+> man that's so awesome. can you make it into its own minigame that can be
+> played regardless of the cube?
+
+Said of the page where a sentence is played. **Yes, and it goes before the
+cube's machines**: `/arcade` stops being a wall to judge the generator by and
+becomes a game to open and play, holding nothing of the cube. The bench becomes
+that page, and the artifact is built from the same parts.
+
+On `/arcade` ("looking majestic btw"):
+
+> does the one at /arcade (looking majestic btw) have in-game instruction
+> sections?
+
+> also: how various game titles are, and how are they constructed?
+
+The card of instructions is in what a machine shows by itself, between its title
+and its demo, and nowhere once somebody plays: who presses the button during the
+demo never sees it, and a door or the next act is another game with no word of
+its rules. So **a game's card stands before it the first time it comes up in a
+play**, at the start, behind a door and at each act; the game waits, and the
+button puts the card away. The session does it (`widgets/machine`), so the cube
+has it as well.
+
+Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
+drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
+43,000 in all by Chao1. Rules, not titles, are what no two machines share.
+
+On the link to volleyball, with a picture of machine No. 1 as it ever was:
+
+> hm, not sure it worked?
+
+His browser had the build before, whose page knew no `outplay`: a page may be
+kept for ten minutes, and it passed over a sentence it could not read without a
+word. So **a link the page cannot read says so**: which word it does not know,
+and a button that loads the page anew.
+
+## Scores, seats, watching
+
+On scores and on who plays, for after the first preview:
+
+> re. high scores (implement after the first preview is live): playing is free,
+> but recording your score costs say 9 cubles
+>
+> also: only one person can play at the same time (until we implement 2-player
+> games -- we have none now do we?)
+>
+> also: when one person plays, will another player see their actual game being
+> played?
+
+So the shared table is on: a play stays free, and putting its score on the
+machine for everybody costs 9 cubles, which keeps the rule that nothing changes
+the world but a purchase. One player to a machine. No design has a second
+player. Whoever walks up to a machine being played is to see that game.
+
+How it is built (`claude/arcade-together`):
+
+- **A seat is the server's to give**: first come, held in the live world and not
+  in the ledger, let go on getting up, on leaving the room and when the socket
+  closes. Whoever comes second is told that the machine is taken.
+- **What crosses the wire is the player's hands, not the picture**: the game is
+  the same to the bit in every browser, so a watcher runs it from the seed and
+  the presses, a moment behind. Somebody who walks up later is given all the
+  presses so far and catches up. So everything a play does goes by ticks, the
+  card and the pauses between games too.
+- **A recorded score is an entry of the ledger**: three letters, set with the
+  stick and the button, for 9 cubles. It carries the sentence of its game, so a
+  score made on some other game is dropped by every browser that knows what the
+  machine holds. The server has the presses, and plays them through before it
+  takes the money, if that turns out cheap enough to do there.
+- **Two players** are for later. Pong and volleyball come first: the other side
+  of those is already a body with moves of its own.
+
+## Floor 10 and what it looks like
+
+> which one is the arcades floor btw, how many arcades will we have across it?
+
+Floor 10: 512 rooms a side, 262,144 rooms, and about one dead cabinet a room
+today (sampled over 576 rooms). Aimed at: four a room, about a million.
+
+On how floor 10 looks:
+
+> let's make floor 10 slightly less artifact-y as it'll be the key place where
+> people play games. not remove the glitchiness completely, but scale it down a
+> bit
+
+The floor keeps its tube — lines, a bent edge, colours a hair apart — at a part
+of the strength, and what a machine's own glass shows has to be read from where
+its player stands: the lettering first, since a card of rules nobody can read is
+a wall. The floor's look is the cube's, so the lead turns it down and the cube
+session looks at it seated and from across the room.
+
+And on my having cut that tube to a third all over:
+
+> I think we can try this mechanics: the outer view stays more or less the same
+> (maybe just a tad subtler), but as you start playing the outer layer all but
+> fades (not on-off though, there should be a transition) immersion and stuff,
+> as if you "stop noticing" it
+
+So the floor's tube is as it was, a tad subtler, and how much of it an eye sees
+is the eye's own state: it goes to next to nothing over the first seconds of
+play and comes back, slower, once the player has got up. It is attention rather
+than the glide into the seat, so it goes on fading after the eye has arrived,
+and dying brings a little of it back. Only the lens reads it, which is how one
+player's eye presents the world, so two players still stand in the same room.
+The cube session builds it.
+
+On the review board:
+
+> when building the board don't generate the artifact itself, as two sessions
+> are working in parallel, you'll be stepping on each other's toes
+
+So this branch only commits what a board is made of — frames under
+`docs/remove-before-merging/frames/`, with what was said of each — and neither
+the lead nor a child publishes or republishes a board artifact.
