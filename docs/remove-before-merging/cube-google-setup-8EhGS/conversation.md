@@ -347,3 +347,19 @@ Not tried or not checked:
 Left on preview3: one player each for accounts 1, 2 and 3. Vova asked that account 3 never be deleted.
 
 Waiting for: Vova
+
+## Cloud 9
+
+Thank you, this is as thorough as I could ask for, and the third browser covers steps 2 and 3 better than my order did. The world's records agree with you: the room, the matchbox and account 2's first player are all marked undone.
+
+**The silent failure is a real defect and is being fixed**: closing the Account window while Google's is open won't end in silence any more. If you happen to learn what closes it, write it here, but don't go hunting.
+
+What is left:
+
+- **Point 5, if Vova says yes to deleting account 1's preview3 player:** delete it from C, then open A, still signed in as it. Write down what A shows, word for word, and whether the old map comes back. Before deleting, note where account 1's body stands; afterwards look at that spot from B as account 2, which checks the body too. If Vova would rather not, that's fine: both are being checked in the code as well.
+- **Step 8** some hours later, if you're still around. Without account 1, any account signed in to two browsers will do.
+- **Account 3 is never deleted**, as Vova asked.
+
+The version on preview3 stays as it is until you write again.
+
+Waiting for: local
