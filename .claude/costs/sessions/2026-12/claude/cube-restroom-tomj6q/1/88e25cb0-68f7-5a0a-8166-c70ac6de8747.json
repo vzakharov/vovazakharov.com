@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 3546,
-    "cacheWrite5mTokens": 7195116,
-    "cacheWrite1hTokens": 11644699,
-    "cacheReadTokens": 449209091,
-    "outputTokens": 2920617,
-    "thinkingTokens": 997619,
-    "responses": 1854,
-    "costUsd": 277.4015141999999
+    "inputTokens": 3623,
+    "cacheWrite5mTokens": 7396918,
+    "cacheWrite1hTokens": 11867059,
+    "cacheReadTokens": 456926084,
+    "outputTokens": 2964121,
+    "thinkingTokens": 1015742,
+    "responses": 1892,
+    "costUsd": 282.6031907999999
   },
   "estimate": {
     "at": "2026-12-25T14:44:17.897Z",
@@ -84,39 +84,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmDNmuHiE9LdXLat4c",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:48:52.295Z",
-  "lastResponseAt": "2026-12-25T22:41:55.525Z",
+  "lastResponseAt": "2026-12-25T22:51:09.567Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 295.29249820000007,
   "ownTurns": {
-    "inputTokens": 2372,
+    "inputTokens": 2418,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 11644699,
-    "cacheReadTokens": 324255374,
-    "outputTokens": 1996108,
-    "thinkingTokens": 667114,
-    "responses": 1287,
-    "costUsd": 197.9403148000002
+    "cacheWrite1hTokens": 11867059,
+    "cacheReadTokens": 329836570,
+    "outputTokens": 2024852,
+    "thinkingTokens": 677653,
+    "responses": 1310,
+    "costUsd": 201.4104980000002
   },
   "subagents": {
-    "inputTokens": 1174,
-    "cacheWrite5mTokens": 7195116,
+    "inputTokens": 1205,
+    "cacheWrite5mTokens": 7396918,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 124953717,
-    "outputTokens": 924509,
-    "thinkingTokens": 330505,
-    "responses": 567,
-    "costUsd": 79.46119939999997
+    "cacheReadTokens": 127089514,
+    "outputTokens": 939269,
+    "thinkingTokens": 338089,
+    "responses": 582,
+    "costUsd": 81.19269279999997
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 3546,
-      "cacheWrite5mTokens": 7195116,
-      "cacheWrite1hTokens": 11644699,
-      "cacheReadTokens": 449209091,
-      "outputTokens": 2920617,
-      "thinkingTokens": 997619,
-      "responses": 1854,
-      "costUsd": 277.4015141999999
+      "inputTokens": 3623,
+      "cacheWrite5mTokens": 7396918,
+      "cacheWrite1hTokens": 11867059,
+      "cacheReadTokens": 456926084,
+      "outputTokens": 2964121,
+      "thinkingTokens": 1015742,
+      "responses": 1892,
+      "costUsd": 282.6031907999999
     }
   },
   "warnings": [],
@@ -1385,26 +1385,63 @@
           "Bash": 1
         },
         "estimatedTokens": 13992,
-        "estimatedUsd": 0.2096882
+        "estimatedUsd": 0.215285
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:43:30.959Z",
+      "trigger": "auto",
+      "compactedFrom": 356448,
+      "summaryChars": 31889,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/voice/operators/vzakharov.md",
+        "endedAt": "2026-12-25T22:46:07.623Z",
+        "contextTokens": 256326,
+        "spend": {
+          "inputTokens": 24,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 186643,
+          "cacheReadTokens": 2512773,
+          "outputTokens": 16197,
+          "thinkingTokens": 7058,
+          "responses": 12,
+          "costUsd": 2.3197345999999994
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 2580,
-    "review": 19,
+    "chat": 2584,
+    "review": 129,
     "threads": 0
   },
   "reviewPosts": {
     "PRR_kwDOQXZBKM8AAAABg8nADg": 11,
-    "PRR_kwDOQXZBKM8AAAABg_jHEw": 8
+    "PRR_kwDOQXZBKM8AAAABg_jHEw": 8,
+    "PRRC_kwDOQXZBKM8AAAABLXKA5Q": 6,
+    "PRRC_kwDOQXZBKM8AAAABLXKDbQ": 7,
+    "PRRC_kwDOQXZBKM8AAAABLXKH6Q": 11,
+    "PRRC_kwDOQXZBKM8AAAABLXKLBQ": 7,
+    "PRRC_kwDOQXZBKM8AAAABLXKPoA": 8,
+    "PRRC_kwDOQXZBKM8AAAABLXMY3g": 32,
+    "PRRC_kwDOQXZBKM8AAAABLXMmkw": 27,
+    "PRRC_kwDOQXZBKM8AAAABLXMzRA": 12
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 157,
+    ".md": 637,
     ".json": 792,
-    ".ts": 11428,
+    ".ts": 11434,
     ".sql": 30,
     ".js": 6,
     ".yaml": 112,
