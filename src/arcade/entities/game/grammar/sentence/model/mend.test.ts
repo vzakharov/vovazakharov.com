@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { rollsOf } from '@/arcade/shared/rolls';
 
 import { compile } from '../../compile';
-import { AIMS, type Genome } from '../../genes';
+import { AIMS, type Genome } from '../../gene';
 import { mended } from './mend';
 import { readSentence } from './sentence';
 

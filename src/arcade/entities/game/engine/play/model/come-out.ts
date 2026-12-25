@@ -1,5 +1,5 @@
 import type { Decided } from '../../../design';
-import { die } from '../../laws';
+import { die } from '../../law';
 import { AT, type Game, type Tell, type World } from '../../world';
 import type { Carried } from './begin';
 

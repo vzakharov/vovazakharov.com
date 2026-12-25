@@ -2,7 +2,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 
 import { linksFor, startOn } from '../../compile';
 import { settingsOf } from '../../finish';
-import { AIMS, type LinkGene, PERILS, TWISTS } from '../../genes';
+import { AIMS, type LinkGene, PERILS, TWISTS } from '../../gene';
 import { complete, type Said } from './invent';
 import type { Part, PARTS } from './sentence';
 

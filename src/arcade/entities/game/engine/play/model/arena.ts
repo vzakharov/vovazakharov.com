@@ -6,7 +6,7 @@ import {
   NOTHING,
   type Plan,
 } from '../../../design';
-import { happens } from '../../laws';
+import { happens } from '../../law';
 import {
   AT,
   cellBeside,

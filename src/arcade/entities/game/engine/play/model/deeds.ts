@@ -1,7 +1,7 @@
 import { downOf, eastOf, headingOf } from '@/arcade/shared/headings';
 
 import { type Deed, type KindId, NOTHING, YOU } from '../../../design';
-import { dropAll } from '../../laws';
+import { dropAll } from '../../law';
 import {
   AT,
   bring,

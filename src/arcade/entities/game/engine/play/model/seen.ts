@@ -3,7 +3,7 @@ import type { WithProgress } from '@/kernel/shared/typings';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { TICKS, type WithKind, YOU } from '../../../design';
-import { progressOf, tracedAt } from '../../laws';
+import { progressOf, tracedAt } from '../../law';
 import {
   AT,
   type Game,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { completeScript, everyAct, readScript, spellScript } from '../../acts';
+import { completeScript, everyAct, readScript, spellScript } from '../../act';
 import { findFor, type Slot } from './find';
 
 const SHORT: Slot = { number: '3', strangeness: 0 };

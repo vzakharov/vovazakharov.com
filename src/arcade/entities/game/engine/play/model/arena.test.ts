@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Design, NOTHING, type Pull } from '../../../design';
 import { DESIGNS, WELLS } from '../../designs.test-kit';
-import { flood } from '../../laws';
+import { flood } from '../../law';
 import { type Game, gameOf, tileAt, type World } from '../../world';
 import { begin } from './begin';
 

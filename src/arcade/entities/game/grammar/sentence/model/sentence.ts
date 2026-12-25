@@ -18,7 +18,7 @@ import {
   PERILS,
   type TwistGene,
   TWISTS,
-} from '../../genes';
+} from '../../gene';
 import type { Said } from './invent';
 
 /**

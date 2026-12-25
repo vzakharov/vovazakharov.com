@@ -8,7 +8,7 @@ export {
   type TwistGene,
   TWISTS,
   type WithGenome,
-} from './genes';
+} from './gene';
 export {
   complete,
   invent,

@@ -11,7 +11,7 @@ import {
   keepTrace,
   measureOf,
   strew,
-} from '../../laws';
+} from '../../law';
 import {
   AT,
   blankWorld,
