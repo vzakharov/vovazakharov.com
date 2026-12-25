@@ -54,11 +54,33 @@ describe('roomNumber', () => {
 });
 
 describe('calledAs', () => {
-  it('is the number in figures up to 9999, and said aloud past it', () => {
-    const rooms = numbered(8).slice(9998, 10_000);
+  it('is the room’s place along the curve in letters, the first being B', () => {
+    const rooms = numbered(7);
+    const called = (number: number) => {
+      const room = rooms[number - 1];
+      assert.ok(room);
+      return calledAs(room);
+    };
     assert.deepEqual(
-      rooms.map((room) => calledAs(room)),
-      ['#9999', 'hbab'],
+      [1, 2, 3, 4, 20, 21, 101, 238, 2001].map((number) => called(number)),
+      ['B', 'C', 'D', 'F', 'Z', 'EB', 'CAB', 'DEX', 'CBAB'],
     );
+  });
+
+  it('calls no two rooms of a floor alike', () => {
+    for (const n of [1, 2, 7]) {
+      const rooms = numbered(n);
+      const names = new Set(rooms.map((room) => calledAs(room)));
+      assert.equal(names.size, rooms.length);
+    }
+  });
+
+  it('tells the last rooms of the deepest floor apart', () => {
+    const last = 2n ** BigInt(DEEPEST_FLOOR - 1) - 1n;
+    const names = [last, last - 1n].map((x) =>
+      calledAs({ n: DEEPEST_FLOOR, x, y: 0n }),
+    );
+    for (const name of names) assert.match(name, /^[A-Z]+(?:-[A-Z]{6})+$/);
+    assert.equal(new Set(names).size, 2);
   });
 });

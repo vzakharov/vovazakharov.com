@@ -25,15 +25,11 @@ export function roomNumber({ n, ...room }: Room): bigint {
   return before + 1n;
 }
 
-/** The highest number a room is called by in figures. */
-const LAST_IN_FIGURES = 9999n;
-
 /**
- * What `room` is called on its floor, where no two are called alike: its
- * `roomNumber`, in figures as far as `LAST_IN_FIGURES`, `#238`, and said aloud
- * past it, `cbab`.
+ * What `room` is called on its floor, where no two are called alike: how many
+ * rooms come before it by `roomNumber`, in letters to say aloud, `B` for the
+ * first and `DEX` for the 238th.
  */
 export function calledAs(room: Room): string {
-  const number = roomNumber(room);
-  return number > LAST_IN_FIGURES ? encode(number) : `#${number}`;
+  return encode(roomNumber(room) - 1n).toUpperCase();
 }
