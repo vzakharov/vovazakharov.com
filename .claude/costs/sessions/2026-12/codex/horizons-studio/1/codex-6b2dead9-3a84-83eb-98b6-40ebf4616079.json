@@ -1,0 +1,124 @@
+{
+  "total": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 201435943,
+    "outputTokens": 1185201,
+    "thinkingTokens": 0,
+    "responses": 2675,
+    "costUsd": 172.3252972,
+    "cacheWrite30mTokens": 4434288
+  },
+  "estimate": {
+    "at": "2026-12-25T20:46:14.330Z",
+    "subjectLine": "feat: rebuild Horizons as an editable band session and Studio toolkit",
+    "parts": [
+      {
+        "hours": 56.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "Overlapping parts in a stereo mix need a trained ear. Allow 20 hours to separate and transcribe the parts, 16 to shape the 14 performances and 20 for vocal rides, mix revisions, matched listening tests and mastering."
+      },
+      {
+        "hours": 128.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Real-time timing and independent offline synthesis require audio programming experience. Allow 80 hours for the 12 VST3 instruments and effects plus detailed offline voices, 24 for MIDI and REAPER routing and 24 for notation, drum voices and two TAB tunings."
+      },
+      {
+        "hours": 24.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Once the track and file formats are settled, a developer can build the synchronized comparison pages in a day and spend two more on setup, release packaging, checksums and rebuild instructions across the two repositories."
+      },
+      {
+        "hours": 16.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "A tester with REAPER can spend a day checking printed, live and hybrid routing against renders, then a day on fresh installs, archive integrity and note checks across the player books. Native Windows and macOS playback is outside this estimate."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": null,
+  "sessionId": "codex-6b2dead9-3a84-83eb-98b6-40ebf4616079",
+  "branch": "codex/horizons-studio",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [
+    326
+  ],
+  "url": null,
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T04:02:56.000Z",
+  "lastResponseAt": "2026-12-25T18:15:35.000Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 187623363,
+    "outputTokens": 818769,
+    "thinkingTokens": 0,
+    "responses": 1867,
+    "costUsd": 139.7002552,
+    "cacheWrite30mTokens": 3190015
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 13812580,
+    "outputTokens": 366432,
+    "thinkingTokens": 0,
+    "responses": 808,
+    "costUsd": 32.625042,
+    "cacheWrite30mTokens": 1244273
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 0,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 201435943,
+      "outputTokens": 1185201,
+      "thinkingTokens": 0,
+      "responses": 2675,
+      "costUsd": 172.3252972,
+      "cacheWrite30mTokens": 4434288
+    }
+  },
+  "warnings": [
+    "ESTIMATED from visible Codex history with no measured token counters. All token, response and USD figures are modeled API equivalents. Times are completed turn boundaries. Hidden reasoning and media are unpriced.",
+    "Horizons remake through 2026-12-25 18:15:35 UTC. Includes vovas-music/horizons PR #1 (codex/studio-band) in the same effort. Branch lines cover Studio PR #326 at 6fe119d3 only. Excludes later accounting work on PR #333.",
+    "One aggregate for 15 main turns and 65 turns across 63 subagents. Do not add the child threads separately. All children inherit the main model for pricing. Chat words count operator text, answers and annotations only.",
+    "Fresh o200k_base replay from PR #333. 9,785 items, 3,388 clipped, 127 media items and 3,373 encoded outputs with binary runs omitted. Groups consecutive tool actions. No allowance for hidden prompts, inherited context or compaction summaries.",
+    "Full reuse of eligible input, 30-minute writes for other input and separate caches per thread. Four gaps expired the cache. 18 compactions reset context (13 main, 5 child). Item timestamps, orientation and per-compaction costs unavailable.",
+    "Sensitivity only, excluded from the total. Ignoring expiry gives $168.14, 99% reuse $191.66, 95% $269.01, 90% $365.70, 12-hour writes $208.12 and separate tool requests $271.15."
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 2459,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 974,
+    ".gitignore": 11,
+    ".css": 808,
+    ".html": 893,
+    ".py": 11339,
+    ".c": 424,
+    ".h": 820,
+    ".txt": 32,
+    ".toml": 2,
+    ".json": 307,
+    ".jsonl": 1420,
+    ".lua": 46
+  }
+}
