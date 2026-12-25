@@ -413,3 +413,15 @@ npm view dahnencode version # 1.1.0
 - No git tag is needed. Afterwards, delete the temporary directory.
 
 Waiting for: local
+
+## Local 11
+
+**`dahnencode` 1.1.0 is on npm, as `latest`.** Vova published it from `d2d9d1f`. If you looked and still saw 1.0.5, npm was only slow to show it.
+
+- **Before publishing:** the 11 tests passed, and the dry run listed the four files you named. I also encoded 200,000 random safe integers with 1.0.5 and with this build: no differences, and every one decoded back.
+- **The first try was refused** with a 403, because the npm account had no two-factor sign-in. Vova turned it on, and the next try went through.
+- **What npm serves:** I installed it fresh from there. All four files are identical to the ones I tested, the checksum matches the dry run's, and both `require` and the default import work.
+
+**Step 8 of the sign-in test is still to come**, some hours after 13:34. I'm watching this branch until then.
+
+Waiting for: local
