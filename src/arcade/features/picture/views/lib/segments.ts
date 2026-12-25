@@ -162,13 +162,13 @@ export function segmentsOf(kit: Kit): Painter {
       fill(canvas, box, inTail);
     }
     for (const actor of actors) {
-      const { inkRow: row, flip, member, isHidden } = actor;
+      const { inkRow, flip, member, isHidden } = actor;
       if (isHidden) continue;
       const picture = pictureOfActor(kit, actor, cell);
       eachPlace(kit, scene, settled(actor, member.reach), (spot) => {
         const { x, y } = placeOf(spot);
         const at = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
-        lay(canvas, picture, at, { inkRow: row, flip });
+        lay(canvas, picture, at, { inkRow, flip });
       });
     }
     for (const spark of sparksOf(kit, marks)) {

@@ -40,7 +40,7 @@ function layDeep(
   { dots, wide, tall }: Canvas,
   picture: Canvas,
   box: Box,
-  { inkRow: row, flip }: Laid,
+  { inkRow, flip }: Laid,
   far: number,
   depths: Float32Array | null,
 ): void {
@@ -58,7 +58,7 @@ function layDeep(
       if (slot === undefined || slot === 0) continue;
       const at = (top + y) * wide + left + x;
       if (depths !== null && (depths[at] ?? 0) < far) continue;
-      dots[at] = inkInRow(slot, row);
+      dots[at] = inkInRow(slot, inkRow);
     }
   }
 }
@@ -128,15 +128,7 @@ function standersOf(
   }
   for (const actor of actors) {
     if (actor.isHidden) continue;
-    const {
-      member,
-      strides: step,
-      faces: heading,
-      x,
-      y,
-      inkRow: row,
-      flip,
-    } = actor;
+    const { member, strides, faces, x, y, inkRow, flip } = actor;
     const isRound = sheet.facing(member.thing) === 'round';
     standers.push({
       x,
@@ -145,17 +137,17 @@ function standersOf(
       reach: member.reach * 1.1,
       // What is seen from above lies on the floor rather than stands on it.
       squat: isRound && isSquat ? 0.7 : 1,
-      inkRow: row,
+      inkRow,
       flip,
       member,
       picture: (side, turn) =>
         sheet.drawn(
           member.thing,
           {
-            strides: step,
+            strides,
             faces: isRound
-              ? cycled(heading + Math.round((turn / TURN) * HEADINGS), HEADINGS)
-              : heading,
+              ? cycled(faces + Math.round((turn / TURN) * HEADINGS), HEADINGS)
+              : faces,
           },
           { wide: side, tall: side },
         ),
@@ -198,7 +190,7 @@ export function layStanding(
   placed.sort((a, b) => b.seen.distance - a.seen.distance);
   for (const { one, seen } of placed) {
     const { x, y, across, distance, turn = 0 } = seen;
-    const { reach, squat, inkRow: row, flip, member } = one;
+    const { reach, squat, inkRow, flip, member } = one;
     const side = Math.max(3, reach * across * swell);
     const picture = one.picture(Math.min(LARGEST, Math.round(side)), turn);
     const tall = side * squat;
@@ -208,7 +200,7 @@ export function layStanding(
       canvas,
       picture,
       { x: x - side / 2, y: foot - tall, wide: side, tall },
-      { inkRow: row, flip },
+      { inkRow, flip },
       distance - 0.45,
       depths,
     );

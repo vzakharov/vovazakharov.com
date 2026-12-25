@@ -24,7 +24,7 @@ const NEAREST = 0.3;
 
 export const sightBy =
   (
-    { x, y, ahead, loft: over, lens, vanishing }: Camera,
+    { x, y, ahead, loft, lens, vanishing }: Camera,
     farthest: number,
   ): Sighting =>
   (atX, atY, high) => {
@@ -35,7 +35,7 @@ export const sightBy =
     const across = lens / far;
     return {
       x: vanishing.x + aside * across,
-      y: vanishing.y + (over - high) * across,
+      y: vanishing.y + (loft - high) * across,
       across,
       distance: far,
     };
@@ -63,9 +63,9 @@ export function castBoard(
   depths: Float32Array,
   surface: Terrain,
   camera: Camera,
-  { field, goes, wallsTall: walls, farthest, isHazy }: Cast,
+  { field, goes, wallsTall, farthest, isHazy }: Cast,
 ): void {
-  const { x: eyeX, y: eyeY, ahead, loft: high, lens, vanishing } = camera;
+  const { x: eyeX, y: eyeY, ahead, loft, lens, vanishing } = camera;
   const { x: middle, y: horizon } = vanishing;
   const { wide, tall, talls } = surface;
   const { dots, wide: across } = canvas;
@@ -109,14 +109,14 @@ export function castBoard(
       const boardX = cycled(cellX, wide);
       const boardY = cycled(cellY, tall);
       const isTall = talls[boardY * wide + boardX] === 1;
-      const top = isTall ? walls : 0;
+      const top = isTall ? wallsTall : 0;
       const size = lens / far;
       if (top > before) {
         const from = Math.max(
           field.y,
-          Math.round(horizon + (high - top) * size),
+          Math.round(horizon + (loft - top) * size),
         );
-        const to = Math.min(last, Math.round(horizon + (high - before) * size));
+        const to = Math.min(last, Math.round(horizon + (loft - before) * size));
         const hitX = eyeX + dirX * far;
         const hitY = eyeY + dirY * far;
         const along = isAcross
@@ -125,10 +125,10 @@ export function castBoard(
         const isHidden = surface.isDark(hitX, hitY);
         const shades = FACES[isAcross ? 1 : 0];
         for (let y = from; y < to; y += 1) {
-          const over = high - (y + 0.5 - horizon) / size;
+          const over = loft - (y + 0.5 - horizon) / size;
           let ink: number = INK.sky + 5;
           if (over >= 0) {
-            const down = Math.min(0.99, Math.max(0, 1 - over / walls));
+            const down = Math.min(0.99, Math.max(0, 1 - over / wallsTall));
             const own = surface.inkAt(boardX, boardY, along, down);
             ink = (own & ~7) + (shades[own & 7] ?? 0);
           }
@@ -138,8 +138,8 @@ export function castBoard(
         }
         last = Math.min(last, from);
       }
-      if (high > top) {
-        const reach = (high - top) * lens;
+      if (loft > top) {
+        const reach = (loft - top) * lens;
         const from = Math.max(field.y, Math.round(horizon + reach / leaves));
         const to = Math.min(last, Math.round(horizon + reach / far));
         for (let y = to - 1; y >= from; y -= 1) {

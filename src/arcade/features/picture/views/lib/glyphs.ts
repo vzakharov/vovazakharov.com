@@ -171,8 +171,8 @@ export function glyphsOf(kit: Kit): Painter {
   };
 
   /** Which way the player is turned, as a line in the next cell that way. */
-  const layAim = (canvas: Canvas, { x, y, faces: heading }: Actor): void => {
-    const [dx, dy] = [eastOf(heading), downOf(heading)];
+  const layAim = (canvas: Canvas, { x, y, faces }: Actor): void => {
+    const [dx, dy] = [eastOf(faces), downOf(faces)];
     const next = cellOf({ x: x + dx * 1.2, y: y + dy * 1.2 });
     if (next === null) return;
     const steep = Math.abs(dy) / Math.max(0.01, Math.abs(dx));

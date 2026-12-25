@@ -87,9 +87,9 @@ const NAMES = ['score', 'lives', 'round', 'aim', 'meter', 'time'] as const;
 function figuresOf(
   canvas: Canvas,
   kit: Kit,
-  { scene, tally: standing }: Shown,
+  { scene, tally }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
-  const { score, lives, round, progress, meter, time } = standing;
+  const { score, lives, round, progress, meter, time } = tally;
   const { font, sheet, cast, palette, design, rolls } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;

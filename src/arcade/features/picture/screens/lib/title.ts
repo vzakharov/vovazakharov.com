@@ -29,8 +29,7 @@ export function stars({ cast }: Kit): Member[] {
   const worth = ['you', 'foe', 'quarry', 'tool', 'ward', 'hazard', 'supply'];
   return cast
     .filter(
-      ({ texture, nature: kind }) =>
-        texture === null && worth.includes(kind.role),
+      ({ texture, nature }) => texture === null && worth.includes(nature.role),
     )
     .toSorted(
       (one, other) =>
