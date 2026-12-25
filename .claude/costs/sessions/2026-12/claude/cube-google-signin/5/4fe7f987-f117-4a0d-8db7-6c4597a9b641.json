@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 412,
+    "inputTokens": 434,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 768205,
-    "cacheReadTokens": 51741391,
-    "outputTokens": 174243,
-    "thinkingTokens": 39230,
-    "responses": 201,
-    "costUsd": 19.980426199999993
+    "cacheWrite1hTokens": 895206,
+    "cacheReadTokens": 54237087,
+    "outputTokens": 182804,
+    "thinkingTokens": 41546,
+    "responses": 212,
+    "costUsd": 21.666881399999994
   },
   "estimate": {
-    "at": "2026-12-25T08:33:14.677Z",
+    "at": "2026-12-25T10:53:09.119Z",
     "subjectLine": "chore: set up the cube's Google secret and try its real sign-in",
     "parts": [
       {
-        "hours": 0.5,
+        "hours": 0.75,
         "grade": "middle",
         "role": "developer",
-        "comment": "Console checks and one credential handover: routine work, but it needs someone who knows OAuth clients and will not leak a secret into a public repository."
+        "comment": "Console checks, one credential handover and an npm release to vet: routine, but it needs someone who knows OAuth clients, won't leak a secret into a public repository, and checks a release that can't be replaced."
       },
       {
         "hours": 1.5,
         "grade": "middle",
         "role": "qa",
-        "comment": "A scripted manual pass over sign-in, sync and deletion with two accounts in two browser profiles, on a 3D game no test drives, written up step by step."
+        "comment": "A scripted manual pass over sign-in, sync and deletion with three accounts in three browser profiles, on a 3D game no test drives, written up step by step."
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:19:18.221Z",
-  "lastResponseAt": "2026-12-25T10:34:41.205Z",
+  "lastResponseAt": "2026-12-25T10:53:18.876Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 2.4915239000000002,
   "ownTurns": {
-    "inputTokens": 412,
+    "inputTokens": 434,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 768205,
-    "cacheReadTokens": 51741391,
-    "outputTokens": 174243,
-    "thinkingTokens": 39230,
-    "responses": 201,
-    "costUsd": 19.980426199999993
+    "cacheWrite1hTokens": 895206,
+    "cacheReadTokens": 54237087,
+    "outputTokens": 182804,
+    "thinkingTokens": 41546,
+    "responses": 212,
+    "costUsd": 21.666881399999994
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 412,
+      "inputTokens": 434,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 768205,
-      "cacheReadTokens": 51741391,
-      "outputTokens": 174243,
-      "thinkingTokens": 39230,
-      "responses": 201,
-      "costUsd": 19.980426199999993
+      "cacheWrite1hTokens": 895206,
+      "cacheReadTokens": 54237087,
+      "outputTokens": 182804,
+      "thinkingTokens": 41546,
+      "responses": 212,
+      "costUsd": 21.666881399999994
     }
   },
   "warnings": [],
@@ -116,14 +116,43 @@
           "Bash": 1
         },
         "estimatedTokens": 407,
-        "estimatedUsd": 0.0045584
+        "estimatedUsd": 0.004884
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T10:51:52.101Z",
+      "trigger": "auto",
+      "compactedFrom": 365949,
+      "summaryChars": 16007,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T10:53:18.876Z",
+        "contextTokens": 172547,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 120273,
+          "cacheReadTokens": 888851,
+          "outputTokens": 5049,
+          "thinkingTokens": 1726,
+          "responses": 6,
+          "costUsd": 1.2409822000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 491,
+    "chat": 498,
     "review": 0,
     "threads": 0
   },
