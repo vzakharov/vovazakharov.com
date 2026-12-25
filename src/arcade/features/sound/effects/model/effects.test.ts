@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
+import { finished } from '@/arcade/shared/steps';
 import { type Design, HAPPENINGS } from '@/arcade/entities/game';
 
 import { chipOf, type Row } from '../../chip';
 import { EVERYTHING } from '../../games.test-kit';
 import { scoreOf } from '../../score';
-import { finished } from '../../steps';
 import { type Effect, type Effects, effectsOf } from './effects';
 
 const GAME = {

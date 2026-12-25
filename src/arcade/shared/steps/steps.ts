@@ -5,7 +5,7 @@
 export type Stepped<T> = Generator<'waits' | undefined, T>;
 
 /** What `work` comes to, all that is left of it done at once. */
-export function finished<T>(work: Stepped<T>): T {
+export function finished<T>(work: Generator<unknown, T>): T {
   let step = work.next();
   while (step.done !== true) step = work.next();
   return step.value;

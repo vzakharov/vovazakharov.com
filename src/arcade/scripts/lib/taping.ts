@@ -1,6 +1,7 @@
 /** A machine's sound put on a tape: nothing here is heard, and all of it can be measured. */
 import type { SampleRated, Timed } from '@/kernel/shared/typings';
 
+import { finished } from '@/arcade/shared/steps';
 import {
   begin,
   gameOf,
@@ -47,11 +48,13 @@ export function playTaped(
   const begun = () => {
     coins += 1;
     const seed = coins;
-    const moves = playOn(
-      game,
-      begin(game, seed),
-      planning(game, NOVICE, seed),
-      seconds * TICKS,
+    const moves = finished(
+      playOn(
+        game,
+        begin(game, seed),
+        planning(game, NOVICE, seed),
+        seconds * TICKS,
+      ),
     );
     const voice = seated(tape);
     const session = sessionOf({

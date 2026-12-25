@@ -1,4 +1,4 @@
-export type { Answer, Ask } from './model/find-asks';
+export type { Answer, Ask, Order, Sought } from './model/find-asks';
 export { type Moment, msApart, msOf } from './model/moment';
 export type {
   PaintAsk,

@@ -29,8 +29,11 @@ const EACH_ASIDE = 450;
 /** The most milliseconds a machine's clock goes on in one picture. */
 const LONGEST = 500;
 
-/** How far from the front a machine is looked for: nearest first, ahead before behind. */
+/** How far from the front machines are asked what they hold: nearest first, ahead before behind. */
 const NEAR = [0, 1, -1, 2, -2] as const;
+
+/** How much further ahead of these what they hold is looked for. */
+const AHEAD = [3, 4, 5, 6, 7, 8] as const;
 
 /** `root` is the cabinet of the machine at `nth`; what comes back takes it away. */
 export type CanStand = {
@@ -63,13 +66,13 @@ type Frame = Placed & {
 
 type RowOf = {
   machineAt: (nth: number) => Machine;
-  /** Says which machines are wanted first, the nearest first. */
-  prefer: (nths: readonly number[]) => void;
+  /** Has what machines hold looked for, the first of them first. */
+  lookFor: (nths: readonly number[]) => void;
   /** What a machine holds has been found, or has changed. */
   onFound: (standing: Standing) => void;
 };
 
-export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
+export function rowOf({ machineAt, lookFor, onFound }: RowOf): Row {
   const row = new Map<number, Standing>();
 
   const rewind = (standing: Standing): void => {
@@ -128,7 +131,10 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
     seek: (standsAt) => {
       const near = NEAR.flatMap((off) => row.get(standsAt + off) ?? []);
       if (near.every(({ machine }) => machine !== null)) return;
-      prefer(near.map(({ nth }) => nth));
+      lookFor([
+        ...near.map(({ nth }) => nth),
+        ...AHEAD.map((off) => standsAt + off),
+      ]);
       for (const standing of near) {
         standing.machine ??= machineAt(standing.nth);
       }

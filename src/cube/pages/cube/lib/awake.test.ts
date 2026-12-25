@@ -6,7 +6,9 @@ import {
   dueAt,
   type Looking,
   MOST_AWAKE,
+  MOST_SOUGHT,
   type Placing,
+  soughtFrom,
 } from './awake';
 
 const LOOKING: Looking = { eye: [0, 0, 0], looks: [1, 0, 0] };
@@ -61,6 +63,21 @@ describe('awakeFor', () => {
     const last = String(MOST_AWAKE);
     assert.ok(!idsOf(awakeFor(row, LOOKING, NONE)).includes(last));
     assert.ok(idsOf(awakeFor(row, LOOKING, new Set([last]))).includes(last));
+  });
+});
+
+describe('soughtFrom', () => {
+  it('has those awake first, and then the nearest, whichever way they face', () => {
+    const away: Placing = { ...ahead('away', 0.5), faces: [1, 0, 0] };
+    const machines = [ahead('far', 9), ahead('mid', 3), away, ahead('near', 1)];
+    const awake = awakeFor(machines, LOOKING, NONE);
+    const sought = idsOf(soughtFrom(machines, LOOKING, awake));
+    assert.deepEqual(sought, ['near', 'mid', 'away', 'far']);
+  });
+
+  it('looks for no more than a walk of them', () => {
+    const many = Array.from({ length: 200 }, (_, i) => ahead(String(i), i));
+    assert.equal(soughtFrom(many, LOOKING, []).length, MOST_SOUGHT);
   });
 });
 

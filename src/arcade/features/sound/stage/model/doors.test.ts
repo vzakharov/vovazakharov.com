@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
+import { once } from '@/arcade/shared/steps';
 import { type Standing, YOU } from '@/arcade/entities/game';
 
 import { EVERYTHING, FRESH } from '../../games.test-kit';
-import { once } from '../../steps';
 import { awaited } from './conduct';
 import { onTape } from './making';
 

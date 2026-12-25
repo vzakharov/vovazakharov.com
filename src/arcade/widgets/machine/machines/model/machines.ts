@@ -20,7 +20,7 @@ import { searchOn } from './search';
 const KEPT = 24;
 
 /** Seconds in which a search is most of the way through, as far as the glass lets on. */
-const SEARCHED_IN = 2.5;
+const SEARCHED_IN = 6;
 
 const nothing = (): void => undefined;
 
@@ -28,9 +28,7 @@ const nothing = (): void => undefined;
 type Tag = Tagged & WithNumber;
 
 type CreateMachines = {
-  /** How many critics look for games at a time. */
-  crew?: number;
-  /** A critic. */
+  /** The critic, and whoever recalls what it found before. */
   summon?: () => Worker;
   /** Whoever paints what machines show while nobody plays them. */
   engage?: () => Worker;
@@ -40,13 +38,14 @@ type CreateMachines = {
   bestOf?: (text: string) => number | null;
 };
 
-/** `slot`, as it is known among the asks. */
-const keyOf = ({ number, strangeness }: Slot): string =>
-  `${number}/${String(strangeness)}`;
+/** What is asked of the critic for `slot`. */
+const askFor = (slot: Slot) => {
+  const key = `${slot.number}/${String(slot.strangeness)}`;
+  return { key, ask: 'find', slot } as const;
+};
 
 /** Machines for whoever stands them in a room or on a page; one lot is enough for all of them. */
 export function createMachines({
-  crew = 2,
   summon = summonCritic,
   engage = summonPainter,
   commission = summonComposer,
@@ -72,7 +71,7 @@ export function createMachines({
     known.set(key, found);
     kept.drop(key);
   };
-  const search = searchOn({ summon: hired(summon), crew, found: learn });
+  const search = searchOn({ summon: hired(summon), found: learn });
 
   /** What `key` holds, made again where it was let go; null until it has been found. */
   const keeping = ({ key, glyphs }: Tag): Held | null => {
@@ -136,8 +135,9 @@ export function createMachines({
 
   return {
     at: (slot, glyphs = null) => {
-      const key = keyOf(slot);
-      search.ask({ key, ask: 'find', slot });
+      const ask = askFor(slot);
+      search.ask(ask);
+      const { key } = ask;
       const { number } = slot;
       return standing({ key, number, glyphs });
     },
@@ -152,8 +152,8 @@ export function createMachines({
       search.ask({ key, ask: 'judge', text: key });
       return standing({ key, number: '0', glyphs: null });
     },
-    prefer: (slots) => {
-      search.prefer(slots.map((slot) => keyOf(slot)));
+    seek: (slots) => {
+      search.seek(slots.map((slot) => askFor(slot)));
     },
     dispose: () => {
       search.dispose();

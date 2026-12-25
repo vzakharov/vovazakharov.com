@@ -1,6 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Stepped } from '@/arcade/shared/steps';
 
-import type { Stepped } from '../../../steps';
 import { boxed, type Chip, type Samples } from '../../board';
 import {
   ONSETS,

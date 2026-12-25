@@ -1,8 +1,8 @@
+import { finished, once, type Stepped } from '@/arcade/shared/steps';
 import type { RolledDesign } from '@/arcade/entities/game';
 
 import { type Rig, rigOf } from '../../rig';
 import type { Score } from '../../score';
-import { finished, once, type Stepped } from '../../steps';
 import { awaited, type Voice } from './conduct';
 import type { Deck } from './deck';
 import { type Calls, callsOf, type Making } from './figures';

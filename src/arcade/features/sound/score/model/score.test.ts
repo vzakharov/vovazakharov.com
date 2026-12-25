@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
+import { finished } from '@/arcade/shared/steps';
 
 import { chipOf } from '../../chip';
-import { finished } from '../../steps';
 import type { Note, Passage } from './note';
 import { type Score, scoreOf } from './score';
 

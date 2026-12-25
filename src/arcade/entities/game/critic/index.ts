@@ -1,6 +1,7 @@
 export {
   CRITIC_SEED,
   type Fault,
+  FAULTS,
   judge,
   NOVICES,
   SHORTEST,

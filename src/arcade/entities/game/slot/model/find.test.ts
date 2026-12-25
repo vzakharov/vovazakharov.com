@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pathHash } from '@/dice/shared/roll';
+
+import { finished } from '@/arcade/shared/steps';
+
 import { completeScript, everyAct, readScript, spellScript } from '../../act';
 import { findFor, type Slot } from './find';
 
@@ -8,10 +12,66 @@ const SHORT: Slot = { number: '3', strangeness: 0 };
 /** One whose first game is turned down, and whose next has another inside. */
 const LONG: Slot = { number: '418000000000000008', strangeness: 0.6 };
 
+/** What a few machines hold, found within the second each, and the fingerprints of what the critic made of it. */
+const HELD = [
+  {
+    number: '85',
+    strangeness: 0,
+    text: 'guard by shoot as turret in open #444092',
+    verdicts: 4_107_176_078,
+  },
+  {
+    number: '50',
+    strangeness: 0.25,
+    text: 'order by match with wrap as ship in open #377522 heat 1.12',
+    verdicts: 1_648_156_560,
+  },
+  {
+    number: '900001',
+    strangeness: 0.25,
+    text: 'fetch by touch against tail as glide in open #380144396592 heat 1.11',
+    verdicts: 2_154_983_109,
+  },
+  {
+    number: '1737833',
+    strangeness: 0.5,
+    text: 'gather by ball by serve with yours as rail in open #372003175086 heat 1.37',
+    verdicts: 1_723_741_832,
+  },
+  {
+    number: '57',
+    strangeness: 0.5,
+    text: 'hunt by shoot as walk in blocks #567745 heat 1.27',
+    verdicts: 135_239_658,
+  },
+  {
+    number: '78',
+    strangeness: 0.75,
+    text: 'fetch by shoot against haunting and starving with inward as ship in open #196293 heat 1.38',
+    verdicts: 2_040_662_170,
+  },
+  {
+    number: '29',
+    strangeness: 1,
+    text: 'turn by agent by carry against haunting as walk in open #578829 heat 1.6',
+    verdicts: 1_603_578_177,
+  },
+  {
+    number: '64',
+    strangeness: 1,
+    text: 'paint by twice by shoot against patrols and starving with wrap and power as skid in pillars #875215 heat 1.66',
+    verdicts: 2_633_743_482,
+  },
+];
+
+/** What to do where a machine holds something else. */
+const RAISE =
+  'Browsers keep what they found under LANGUAGE_VERSION: raise its minor part, and write here what this machine holds now';
+
 describe('findFor', () => {
   it('finds a game that its sentence says whole, with a verdict for each act', () => {
     for (const slot of [SHORT, LONG]) {
-      const { text, verdicts } = findFor(slot);
+      const { text, verdicts } = finished(findFor(slot));
       const reading = readScript(text);
       assert.deepEqual(reading.unknown, []);
       const script = completeScript(reading);
@@ -29,12 +89,21 @@ describe('findFor', () => {
   it('finds the same game each time, and tells of each it turned down', () => {
     const found = [0, 1].map(() => {
       let turnedDown = 0;
-      const { text, verdicts } = findFor(LONG, () => {
+      const looking = findFor(LONG, () => {
         turnedDown += 1;
       });
+      const { text, verdicts } = finished(looking);
       return { text, verdicts, turnedDown };
     });
     assert.deepEqual(found[0], found[1]);
     assert.ok(found[0] !== undefined && found[0].turnedDown > 0);
+  });
+
+  it('finds what each machine held before, for as long as the language is of one version', () => {
+    for (const { number, strangeness, ...held } of HELD) {
+      const { text, verdicts } = finished(findFor({ number, strangeness }));
+      const print = pathHash('0')(JSON.stringify(verdicts));
+      assert.deepEqual({ text, verdicts: print }, held, `${number}: ${RAISE}`);
+    }
   });
 });

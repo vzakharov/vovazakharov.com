@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { finished } from '@/arcade/shared/steps';
+
 import { CRITIC_SEED, judge, moveOf } from '../../critic';
 import {
   type Game,
@@ -21,7 +23,7 @@ type Practised = {
 };
 
 const practised = ({ design, inside }: Designed): Practised => {
-  const { fault, moves } = judge(design, CRITIC_SEED);
+  const { fault, moves } = finished(judge(design, CRITIC_SEED));
   assert.equal(fault, null);
   return {
     game: gameOf(design),

@@ -1,5 +1,6 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
+import type { Stepped } from '@/arcade/shared/steps';
 import {
   completeScript,
   CRITIC_SEED,
@@ -10,9 +11,10 @@ import {
   type Found,
   judge,
   readScript,
+  type Verdict,
 } from '@/arcade/entities/game';
 
-import type { Answer, Ask } from '../../asks';
+import type { Answer, Sought } from '../../asks';
 import { type Known, sayingsOf } from '../../holding';
 
 function designsIn(text: string): readonly Designed[] {
@@ -22,27 +24,30 @@ function designsIn(text: string): readonly Designed[] {
   return designs;
 }
 
-const judged = (text: string): Found => ({
-  text,
-  verdicts: everyAct(designsIn(text)).map(({ design }) =>
-    judge(design, CRITIC_SEED),
-  ),
-});
+function* judged(text: string): Stepped<Found> {
+  const verdicts: Verdict[] = [];
+  for (const { design } of everyAct(designsIn(text))) {
+    verdicts.push(yield* judge(design, CRITIC_SEED));
+  }
+  return { text, verdicts };
+}
 
-function foundFor(ask: Ask): Known {
-  const found = ask.ask === 'find' ? findFor(ask.slot) : judged(ask.text);
+/** `found` with what it says: words take a while to find, and are found here so that no page waits for them. */
+export function worded(found: Found): Known {
   const { text } = found;
-  // Words take a while to find, and are found here so that no page waits for them.
   const sayings = sayingsOf(designsIn(text), readScript(text).number);
   return { ...found, sayings };
 }
 
-/** What the critic makes of `ask`. */
-export function answered(ask: Ask): Answer {
+const looked = (ask: Sought): Stepped<Found> =>
+  ask.ask === 'find' ? findFor(ask.slot) : judged(ask.text);
+
+/** What the critic makes of `ask`, a move of a round to a step. */
+export function* answered(ask: Sought): Stepped<Answer> {
   const { key } = ask;
   try {
-    const found = foundFor(ask);
-    return { key, found };
+    const found = yield* looked(ask);
+    return { key, found: worded(found) };
   } catch (error) {
     // A throw in a worker reaches no listener of the page's, so it is posted.
     return { key, failed: asError(error).message };

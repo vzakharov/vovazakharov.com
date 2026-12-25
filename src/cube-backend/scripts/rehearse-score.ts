@@ -16,6 +16,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { finished } from '@/arcade/shared/steps';
 import { type Log, outcomeOf } from '@/arcade/entities/game';
 
 import { SCORE_PRICE } from '@/cube/entities/world';
@@ -52,10 +53,8 @@ async function lastPlay(page: PlayerPage): Promise<Log | null> {
 
 /** What `log` was lost with; null where it is not lost. */
 function lostWith(log: Log): number | null {
-  const going = outcomeOf(log);
-  let step = going.next();
-  while (step.done !== true) step = going.next();
-  return step.value?.isLost === true ? step.value.score : null;
+  const outcome = finished(outcomeOf(log));
+  return outcome?.isLost === true ? outcome.score : null;
 }
 
 await rehearsed(async ({ hurry, player, worldNow }) => {

@@ -1,79 +1,93 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { Answer, Ask } from '../../asks';
+import type { Answer, Ask, Order, Sought } from '../../asks';
 import type { Known } from '../../holding';
 
-/** The critics who look for games, and what is waiting for them. */
+/** The critic who looks for games, one at a time, and what waits for it. */
 export type Search = CanDispose & {
-  /** Asks, unless it has been already. */
-  ask: (ask: Ask) => void;
-  /** Says which asks go first; the rest wait until none of them is left. */
-  prefer: (keys: readonly string[]) => void;
+  /** Has the game of a machine somebody stands before looked for. */
+  ask: (sought: Sought) => void;
+  /**
+   * Has those `around` looked for, the first of them first, and before any
+   * other; one no longer among them is put aside until it is again.
+   */
+  seek: (around: readonly Sought[]) => void;
 };
 
 type SearchOn = {
   /** A critic, in a worker of its own. */
   summon: () => Worker;
-  /** How many of them there are at most. */
-  crew: number;
   found: (key: string, found: Known) => void;
 };
 
-type Critic = { worker: Worker; isBusy: boolean };
+/** What a critic says of a machine; `found` is null where it has kept nothing. */
+type Heard = Extract<Answer, { found: unknown }>;
 
-export function searchOn({ summon, crew, found }: SearchOn): Search {
-  const waiting = new Map<string, Ask>();
-  const asked = new Set<string>();
-  const critics: Critic[] = [];
-  let first: readonly string[] = [];
+export function searchOn({ summon, found }: SearchOn): Search {
+  /** All that anybody has asked for: null once it has been found. */
+  const asked = new Map<string, Sought | null>();
+  /** What was asked for by itself and has yet to be found, the last of it last. */
+  const own = new Set<string>();
+  let around: readonly string[] = [];
+  let critic: Worker | null = null;
+  let clerk: Worker | null = null;
 
-  const next = (): Ask | undefined => {
-    const wanted = first.find((key) => waiting.has(key));
+  const hire = (hear: (heard: Heard) => void): Worker => {
+    const worker = summon();
+    worker.addEventListener('message', ({ data }: MessageEvent<Answer>) => {
+      if ('failed' in data) throw new Error(data.failed);
+      hear(data);
+    });
+    return worker;
+  };
+  const learn = (key: string, known: Known): void => {
+    asked.set(key, null);
+    own.delete(key);
+    found(key, known);
+  };
+  const criticise = (told: Sought | Order): void => {
+    critic ??= hire(({ key, found: known }) => {
+      if (known !== null) learn(key, known);
+    });
+    critic.postMessage(told, []);
+  };
+  /** Asks whoever reads what earlier visits found: a second critic, who never searches, for this not to wait for a search. */
+  const recall = (key: string): void => {
+    clerk ??= hire(({ key: of, found: known }) => {
+      const sought = asked.get(of) ?? null;
+      if (known !== null) learn(of, known);
+      else if (sought !== null) criticise(sought);
+    });
+    const ask: Ask = { key, ask: 'recall' };
+    clerk.postMessage(ask, []);
+  };
+  const begin = (sought: Sought): void => {
+    const { key } = sought;
+    if (asked.has(key)) return;
+    asked.set(key, sought);
+    recall(key);
+  };
+  const order = (): void => {
     // What was asked last is what somebody stands before.
-    return wanted === undefined
-      ? [...waiting.values()].at(-1)
-      : waiting.get(wanted);
+    criticise({ order: [...around, ...[...own].toReversed()] });
   };
-  const hire = (): Critic => {
-    const critic = { worker: summon(), isBusy: false };
-    critic.worker.addEventListener(
-      'message',
-      ({ data }: MessageEvent<Answer>) => {
-        critic.isBusy = false;
-        send();
-        if ('failed' in data) throw new Error(data.failed);
-        found(data.key, data.found);
-      },
-    );
-    critics.push(critic);
-    return critic;
-  };
-  function send(): void {
-    while (waiting.size > 0) {
-      const idle =
-        critics.find(({ isBusy }) => !isBusy) ??
-        (critics.length < crew ? hire() : undefined);
-      const ask = next();
-      if (idle === undefined || ask === undefined) return;
-      waiting.delete(ask.key);
-      idle.isBusy = true;
-      idle.worker.postMessage(ask, []);
-    }
-  }
 
   return {
-    ask: (ask) => {
-      if (asked.has(ask.key)) return;
-      asked.add(ask.key);
-      waiting.set(ask.key, ask);
-      send();
+    ask: (sought) => {
+      const { key } = sought;
+      if (own.has(key) || asked.get(key) === null) return;
+      own.add(key);
+      begin(sought);
+      order();
     },
-    prefer: (keys) => {
-      first = keys;
+    seek: (all) => {
+      around = all.map(({ key }) => key);
+      for (const sought of all) begin(sought);
+      order();
     },
     dispose: () => {
-      waiting.clear();
-      for (const { worker } of critics) worker.terminate();
+      critic?.terminate();
+      clerk?.terminate();
     },
   };
 }

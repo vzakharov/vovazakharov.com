@@ -2,6 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { smoothstep } from '@/scene/shared/lib/ease';
 
+import type { WithEye } from '@/gpu/shared/view';
+
 import { blankGlass } from '@/arcade/shared/glass';
 import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
 import {
@@ -23,7 +25,7 @@ import { handsPlaying } from '@/cube/features/player';
 import type { Ears } from '@/cube/features/sound';
 
 import { absorbedNow, absorbedOn, UNABSORBED } from '../lib/absorption';
-import { type Awake, awakeFor, dueAt } from '../lib/awake';
+import { type Awake, awakeFor, dueAt, soughtFrom } from '../lib/awake';
 import { forward } from '../lib/camera';
 import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf, touchedOn, UPRIGHT } from '../lib/panel-controls';
@@ -157,14 +159,15 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
   const upload = (
     awake: readonly Awake[],
     machines: readonly StandingMachine[],
-    glasses: Glasses,
+    { glasses }: Sight,
+    looking: WithEye,
   ): void => {
     const key = awake
       .map(({ id }) => id)
       .toSorted((a, b) => a.localeCompare(b))
       .join(' ');
     if (uploaded?.key === key && uploaded.from === standing) return;
-    uploaded = awake.length === 0 ? null : { key, from: standing };
+    uploaded = standing.length === 0 ? null : { key, from: standing };
     glasses.upload(
       machines.map((machine) => ({
         ...pick(machine, 'id'),
@@ -174,8 +177,9 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
     for (const id of painted.keys()) {
       if (!machines.some((machine) => machine.id === id)) painted.delete(id);
     }
-    if (machines.length > 0) {
-      machinesMade().prefer(machines.map(({ slot }) => slot));
+    const sought = soughtFrom(standing, looking, awake);
+    if (sought.length > 0 || made !== null) {
+      machinesMade().seek(sought.map(({ slot }) => slot));
     }
   };
 
@@ -232,7 +236,7 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
       const machines = awake.flatMap(({ id }) =>
         standing.filter((machine) => machine.id === id),
       );
-      upload(awake, machines, glasses);
+      upload(awake, machines, sight, looking);
       if (glasses.isReady()) {
         paint(
           eager(awake, glasses),
