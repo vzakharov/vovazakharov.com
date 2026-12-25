@@ -38,6 +38,15 @@ Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
 drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
 43,000 in all by Chao1. Rules, not titles, are what no two machines share.
 
+On the link to volleyball, with a picture of machine No. 1 as it ever was:
+
+> hm, not sure it worked?
+
+His browser had the build before, whose page knew no `outplay`: a page may be
+kept for ten minutes, and it passed over a sentence it could not read without a
+word. So **a link the page cannot read says so**: which word it does not know,
+and a button that loads the page anew.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
