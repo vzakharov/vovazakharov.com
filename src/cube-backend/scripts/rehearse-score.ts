@@ -6,7 +6,7 @@
  * In the cube they then play once more and get up in the middle, which the
  * glass has them wait with until it is answered. On `/arcade` they lose at the
  * same game, whose table there is another, and find the score on it when they
- * open the page anew.
+ * open the page anew, signed in or out.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -223,14 +223,21 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     text,
   });
 
-  await page.open(address);
-  const found = (await entriesOf(page)).filter(
-    (entry) => entry.about === 'scores' && entry.machine === ARCADE_KEY,
-  );
-  assert.deepEqual(found, [there]);
+  /** Opens the page anew as `who`, and finds the score there. */
+  const foundAnew = async (who: 'player' | 'guest'): Promise<void> => {
+    await page.open(address, who === 'guest');
+    const found = (await entriesOf(page)).filter(
+      (entry) => entry.about === 'scores' && entry.machine === ARCADE_KEY,
+    );
+    assert.deepEqual(found, [there]);
+    await shoot(`arcade-anew-${who}`);
+    say(`The ${who} finds it there when they open the page anew`);
+  };
+  await foundAnew('player');
   const { balance } = await pocket();
   const corner = onButton(shownId(page.id), String(balance));
   assert.ok(await isSo(page, corner), 'The corner does not say who they are');
-  await shoot('arcade-anew');
-  say('They find it there when they open the page anew');
+  await foundAnew('guest');
+  const out = onButton('Sign in');
+  assert.ok(await isSo(page, out), 'The guest is signed in');
 });

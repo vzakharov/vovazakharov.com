@@ -9,8 +9,8 @@ import { type Playing, recordsOf, wireTo } from '@/cube/widgets/arcade-link';
 const nothing = (): void => undefined;
 
 /**
- * Has `world` keep the scores of the arcade for whoever is signed in. While it
- * has yet to let them in, as when it is out of reach, it keeps nobody's.
+ * Has `world` keep the scores of the arcade: everybody sees them, and whoever
+ * is signed in may add theirs, once it has let them in.
  */
 export function keeperBy(world: WorldLink & WithTold & Seats) {
   const records = recordsOf(world);
@@ -19,7 +19,8 @@ export function keeperBy(world: WorldLink & WithTold & Seats) {
   wire.take(ARCADE_KEY, nothing);
   const isIn = (): boolean => world.isSignedIn() && world.told().isCaughtUp;
   return {
-    kept: (game: WithText) => (isIn() ? records.at(ARCADE_KEY, game) : null),
+    kept: (game: WithText) => records.at(ARCADE_KEY, game),
+    isNamed: isIn,
     hear: (play: Playing) => {
       if (world.isSignedIn()) wire.tell(play);
     },

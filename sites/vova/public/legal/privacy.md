@@ -42,7 +42,7 @@ The server keeps a few more things about your ID and publishes none of them: the
 
 ## The arcade
 
-The arcade machines, in the cube and at /arcade, need no account to play, and /arcade uses the same account as the cube. While you play in the cube, others near your machine see and hear your game. For that, and to check a score before it is recorded, the page tells the cube’s server which game you play and every press as you make it; at /arcade it does so only while you are signed in. The server holds them in memory while you play and stores none of them.
+The arcade machines, in the cube and at /arcade, need no account to play, and /arcade uses the same account as the cube. The page at /arcade connects to the cube’s server as soon as you open it, signed in or not, to show the scores players recorded there. While you play in the cube, others near your machine see and hear your game. For that, and to check a score before it is recorded, the page tells the cube’s server which game you play and every press as you make it; at /arcade it does so only while you are signed in. The server holds them in memory while you play and stores none of them.
 
 A score becomes public only when you choose to record it. What is stored then is your player ID, the score, the sentence that describes the game, including one you typed yourself, and the number the game’s luck was drawn from. It is as pseudonymous as everything else under your ID: nothing public leads from it to your Google account.
 

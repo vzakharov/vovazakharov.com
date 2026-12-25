@@ -94,12 +94,18 @@ export function playerPage(
       { timeoutMs: STARTS_IN_MS, everyMs: 200, missing: 'No room was drawn' },
     );
   };
-  /** Opens `address` of the site anew with the player signed in, and waits for the world to let them in. */
-  const open = async (address: string): Promise<void> => {
-    const clock = clockNow();
-    const now = readAt(clock, Date.now());
+  /** Page source that has the player signed in from `now` on. */
+  const signedInAt = async (now: number): Promise<string> => {
     const session = await sealed(SECRET, { publicId: id, mark }, new Date(now));
     const identity = JSON.stringify({ id, session });
+    return `localStorage.setItem('cube.player', ${JSON.stringify(identity)})`;
+  };
+  /** Opens `address` of the site anew, with the player signed in or out, and waits for the world to let them in. */
+  const open = async (address: string, isGuest = false): Promise<void> => {
+    const clock = clockNow();
+    const account = isGuest
+      ? `localStorage.removeItem('cube.player')`
+      : await signedInAt(readAt(clock, Date.now()));
     const last = scripts.pop();
     if (last !== undefined) {
       await tab.send('Page.removeScriptToEvaluateOnNewDocument', {
@@ -109,8 +115,7 @@ export function playerPage(
     const { identifier } = z.object({ identifier: z.string() }).parse(
       await tab.send('Page.addScriptToEvaluateOnNewDocument', {
         source: `${pageOnClock(clock)};
-          if (location.origin === '${SITE}')
-            localStorage.setItem('cube.player', ${JSON.stringify(identity)});`,
+          if (location.origin === '${SITE}') ${account};`,
       }),
     );
     scripts.push(identifier);

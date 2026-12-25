@@ -68,10 +68,9 @@ export function visitTo(
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const backdrop = hall.querySelector<HTMLElement>('[data-slides]');
   const speaker = speakerFor(shelf.isMuted());
-  const keptOf = (text: string) => keeper?.kept({ text }) ?? null;
   const machines = createMachines({
     bestOf: (text) =>
-      keptOf(text) === null ? bestIn(sight().games, text) : null,
+      keeper?.isNamed() === true ? null : bestIn(sight().games, text),
   });
   /** What somebody said to machines, by their numbers: sentences that make games. */
   const saidTo = new Map<number, string>();
@@ -95,7 +94,7 @@ export function visitTo(
     onFound: ({ nth }) => {
       if (nth === walk.standsAt) tellFront();
     },
-    keptIn: ({ text }) => keptOf(text) ?? [],
+    keptIn: (game) => keeper?.kept(game) ?? [],
   });
   const plays = playsIn({
     sights,

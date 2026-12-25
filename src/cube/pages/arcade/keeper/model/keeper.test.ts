@@ -70,10 +70,18 @@ describe('who keeps the arcade’s scores', () => {
     mock.restoreAll();
   });
 
-  it('has the table of a sentence there, and none of the cube’s, for a player let in', () => {
+  it('has the table of a sentence there, and none of the cube’s, for everybody', () => {
+    for (const visitor of [PLAYER, KEPT_OUT, NOBODY]) {
+      const { keeper, lost } = kept(visitor);
+      const table = [{ who: shownId(ANNA), score: SCORE }];
+      assert.deepEqual(keeper.kept(lost), table);
+      assert.deepEqual(keeper.kept({ text: 'another' }), []);
+    }
+  });
+
+  it('offers to keep the score of a player let in', () => {
     const { keeper, lost } = kept(PLAYER);
-    assert.deepEqual(keeper.kept(lost), [{ who: shownId(ANNA), score: SCORE }]);
-    assert.deepEqual(keeper.kept({ text: 'another' }), []);
+    assert.ok(keeper.isNamed());
     assert.equal(keeper.offer(lost)?.asks, 'KEEP IT FOR 9 CUBLES?');
   });
 
@@ -93,13 +101,13 @@ describe('who keeps the arcade’s scores', () => {
 
   it('leaves a player whom the world has not let in with a score of their own', () => {
     const { keeper, lost } = kept(KEPT_OUT);
-    assert.equal(keeper.kept(lost), null);
+    assert.ok(!keeper.isNamed());
     assert.equal(keeper.offer(lost), null);
   });
 
   it('tells nothing of whoever is signed out, and asks them to sign in', () => {
     const { keeper, said, lost } = kept(NOBODY);
-    assert.equal(keeper.kept(lost), null);
+    assert.ok(!keeper.isNamed());
     keeper.hear(lost);
     assert.deepEqual(said(), []);
     assert.deepEqual(keeper.offer(lost), {
