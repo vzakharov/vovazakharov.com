@@ -231,6 +231,11 @@ And, while the sheet was being put in the hands:
 > but a subtle one, on the back side of the sheet (so when viewing we turn the
 > back, see the inscription, and turn again)
 
+And, with the inventory grouped under headings:
+
+> let's have different kidns (matchboxes / paper / pens) as separate tabs in
+> inventory
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
