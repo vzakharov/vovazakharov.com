@@ -5,6 +5,7 @@ import {
   area,
   bead,
   box,
+  keeled,
   limb,
   mottle,
   oval,
@@ -15,10 +16,6 @@ import {
 } from '../model/parts';
 
 const { shade, light, second, deep, dark, white } = SLOT;
-
-/** `parts` and the same below, for what is drawn pointing right. */
-const keeled = (...parts: ReadonlyArray<(side: number) => Part>): Part[] =>
-  parts.flatMap((part) => [part(-1), part(1)]);
 
 /** Drawn pointing right, and turned from there. */
 const craft = ({ among, share, happens, strides }: Growth): Part[] => {

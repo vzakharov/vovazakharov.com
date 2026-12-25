@@ -130,6 +130,8 @@ export const GLOSSES: {
     blink: 'a jump through space',
     bags: 'heavy things, waiting to come down on somebody',
     flip: 'a way to turn gravity over',
+    vast: 'a place four screens big',
+    long: 'a place four screens long',
   },
   as: {
     walk: 'one who steps',
@@ -137,6 +139,7 @@ export const GLOSSES: {
     float: 'one who flies any way',
     skid: 'one on ice',
     ship: 'a ship that turns and thrusts',
+    car: 'a car, with a wheel and a brake',
     run: 'one who runs and jumps',
     flap: 'one who flaps',
     rail: 'a bat along the bottom',
@@ -159,5 +162,6 @@ export const GLOSSES: {
     lanes: 'lanes',
     solid: 'solid ground',
     halves: 'two halves',
+    loop: 'a road that comes back to itself',
   },
 };

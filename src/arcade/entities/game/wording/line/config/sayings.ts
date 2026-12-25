@@ -19,6 +19,7 @@ export const GOES = {
     '{K:KEEP} THE OTHER SIDE, AND WILL SEND {W} BACK.',
     '{K} ACROSS FROM YOU WILL SEND {W} BACK.',
   ],
+  vie: ['{K:WANT} {W} AS WELL.', '{K:BE} AFTER {W}, THE SAME AS YOU.'],
 } as const satisfies Record<string, readonly string[]>;
 
 export const SAYS = {

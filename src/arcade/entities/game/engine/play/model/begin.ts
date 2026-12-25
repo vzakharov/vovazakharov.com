@@ -10,6 +10,7 @@ import {
   hasPlayer,
   keepTrace,
   measureOf,
+  standOnRoad,
   strew,
 } from '../../law';
 import {
@@ -59,7 +60,7 @@ export function comeIn(
     YOU,
     columnOf(game, cell) + 0.5,
     rowOf(game, cell) + 0.5,
-    0,
+    standOnRoad(game, world, YOU, 0)?.heading ?? 0,
   );
 }
 

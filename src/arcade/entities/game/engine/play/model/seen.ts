@@ -3,7 +3,14 @@ import type { WithProgress } from '@/kernel/shared/typings';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { TICKS, type WithKind, YOU } from '../../../design';
-import { progressOf, tracedAt } from '../../law';
+import {
+  lapOf,
+  type Nth,
+  progressOf,
+  rankOf,
+  tracedAt,
+  turnOf,
+} from '../../law';
 import {
   AT,
   type Game,
@@ -92,6 +99,10 @@ export type Standing = Tallied &
     fallsTo: number;
     /** Which of an order's bodies is next. */
     next: number;
+    /** The player's place among those who vie for the aim; null where nobody does. */
+    rank: Nth | null;
+    /** Which time round an order the player is on; null where once is all. */
+    lap: Nth | null;
   };
 
 const STATUSES = ['playing', 'won', 'lost'] as const;
@@ -112,7 +123,9 @@ export function standingOf(game: Game, world: World): Standing {
     safe: whole(world, AT.safe) > 0,
     scared: whole(world, AT.scared) > 0,
     fallsTo: whole(world, AT.down),
-    next: whole(world, AT.next),
+    next: turnOf(game, whole(world, AT.next)),
+    rank: rankOf(game, world),
+    lap: lapOf(game, world),
   };
 }
 

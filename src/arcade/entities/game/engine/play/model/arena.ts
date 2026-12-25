@@ -2,6 +2,7 @@ import {
   FOUR_WAYS,
   isPlumb,
   isToPoint,
+  isVast,
   type KindId,
   NOTHING,
   type Plan,
@@ -16,6 +17,7 @@ import {
   levelsOf,
   OFF,
   pick,
+  roadCells,
   rowOf,
   tileAt,
   whole,
@@ -96,7 +98,8 @@ function ledges(game: Game, world: World, wall: KindId): void {
   const { wide, tall } = game;
   lie(game, world, wall, (_, y) => y === tall - 1);
   for (let y = tall - 4; y > 1; y -= 3) {
-    const gaps = [pick(world, wide), pick(world, wide)];
+    const many = isVast(game) ? Math.round(wide / 12) : 2;
+    const gaps = Array.from({ length: many }, () => pick(world, wide));
     const width = 3 + pick(world, 2);
     lie(
       game,
@@ -138,25 +141,41 @@ function terraces(game: Game, world: World, wall: KindId): void {
   }
 }
 
-/** Rooms two by two or three by two, a door in every wall between. */
+/** Rooms three by two, more of them on a vast board, a door in every wall between. */
 function rooms(game: Game, world: World, wall: KindId): void {
   const { wide, tall } = game;
-  const across = [Math.floor(wide / 3), Math.floor((2 * wide) / 3)];
-  const along = Math.floor(tall / 2);
-  lie(game, world, wall, (x, y) => across.includes(x) || y === along);
+  const columns = isVast(game) ? Math.round(wide / 8) : 3;
+  const rows = isVast(game) ? Math.round(tall / 9) : 2;
+  /** Where the walls between are, along a side, and where the doors, half-way between those. */
+  const parted = (side: number, many: number) => ({
+    walls: Array.from({ length: many - 1 }, (_, nth) =>
+      Math.floor(((nth + 1) * side) / many),
+    ),
+    doors: Array.from({ length: many }, (_, nth) =>
+      Math.floor(((2 * nth + 1) * side) / (2 * many)),
+    ),
+  });
+  const [across, down] = [parted(wide, columns), parted(tall, rows)];
+  lie(
+    game,
+    world,
+    wall,
+    (x, y) => across.walls.includes(x) || down.walls.includes(y),
+  );
   const open = (x: number, y: number): void => {
     lay(game, world, y * wide + x, NOTHING);
   };
-  for (const x of across) {
-    for (const y of [Math.floor(tall / 4), Math.floor((3 * tall) / 4)]) {
+  for (const x of across.walls) {
+    for (const y of down.doors) {
       open(x, y);
       open(x, y + 1);
     }
   }
-  for (const sixth of [1, 3, 5]) {
-    const x = Math.floor((wide * sixth) / 6);
-    open(x, along);
-    if (!across.includes(x + 1)) open(x + 1, along);
+  for (const x of across.doors) {
+    for (const y of down.walls) {
+      open(x, y);
+      if (!across.walls.includes(x + 1)) open(x + 1, y);
+    }
   }
 }
 
@@ -182,7 +201,8 @@ const LAYERS: Record<Plan, Layer | null> = {
     );
   },
   blocks: (game, world, wall) => {
-    const count = 5 + pick(world, 4);
+    const spread = isVast(game) ? Math.round(game.cells / 432) : 1;
+    const count = (5 + pick(world, 4)) * spread;
     for (let n = 0; n < count; n += 1) {
       const [bw, bh] = [1 + pick(world, 4), 1 + pick(world, 3)];
       const bx = 1 + pick(world, game.wide - bw - 1);
@@ -237,6 +257,10 @@ const LAYERS: Record<Plan, Layer | null> = {
     }
     const gap = 2 + pick(world, game.tall - 6);
     lie(game, world, wall, (x, y) => x === middle && (y < gap || y >= gap + 3));
+  },
+  loop: (game, world, wall) => {
+    lie(game, world, wall, () => true);
+    for (const cell of roadCells(game, world)) lay(game, world, cell, NOTHING);
   },
 };
 

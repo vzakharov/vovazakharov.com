@@ -23,7 +23,7 @@ import {
   type Sighting,
   swollen,
 } from '../model/sight';
-import { type Shown, tailOf } from './actors';
+import type { Shown } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';
 import { eachPlace } from './flat';
 import { sparksOf } from './sparks';
@@ -35,7 +35,7 @@ type Stander = Lofty &
   Laid & {
     /** How tall it is for the `reach` it is across. */
     squat: number;
-    /** Whose it is; null for a part of the player's tail. */
+    /** Whose it is; null for a bead. */
     member: Member | null;
     /** Its picture, as many dots each way as asked, `turn` being how far round a view turns it there. */
     picture: (side: number, turn: number) => Canvas;
@@ -72,7 +72,7 @@ function layDeep(
 /** Past this many dots a picture is drawn as large and stretched, for each size it is drawn at is kept. */
 const LARGEST = 26;
 
-/** A bead of a tail, in the inks of whoever it is of. */
+/** A bead, in the inks of whoever it is of. */
 function beadOf(side: number): Canvas {
   const bead = canvasOf(side, side);
   for (let y = 0; y < side; y += 1) {
@@ -85,10 +85,10 @@ function beadOf(side: number): Canvas {
   return bead;
 }
 
-/** All of a scene that stands: what lies in cells and does not fill them, the tail and the bodies. */
+/** All of a scene that stands: what lies in cells and does not fill them, the beads and the bodies. */
 function standersOf(
   kit: Kit,
-  { scene, actors }: Shown,
+  { scene, actors, beads }: Shown,
   isSquat: boolean,
 ): Stander[] {
   const { sheet, cast, palette } = kit;
@@ -119,14 +119,14 @@ function standersOf(
         ),
     });
   }
-  for (const { x, y } of tailOf(scene)) {
+  for (const { x, y, inkRow } of beads) {
     standers.push({
       x,
       y,
       loft: 0,
       reach: 0.7,
       squat: 1,
-      inkRow: palette.rowOf(0),
+      inkRow,
       flip: false,
       member: null,
       picture: beadOf,

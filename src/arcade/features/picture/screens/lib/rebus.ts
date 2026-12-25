@@ -24,6 +24,7 @@ const WAYS_OF: Record<Control, readonly Way[]> = {
   float: FOUR_WAYS,
   skid: FOUR_WAYS,
   ship: TURNING,
+  car: FOUR_WAYS,
   run: TURNING,
   flap: TURNING,
   rail: SIDEWAYS,

@@ -1,4 +1,4 @@
-import { type Canvas, cycled, screenAt, type Spot } from '../../canvas';
+import { type Canvas, cycled, screenAt, type Spot, TURN } from '../../canvas';
 import { INK } from '../../colour';
 import type { Looping } from '../../kit';
 import {
@@ -19,15 +19,17 @@ export type Camera = Lofty & {
   vanishing: Spot;
 };
 
+/** How far round from north `camera` looks, in turns, clockwise. */
+export const turnOf = ({ ahead }: Camera): number =>
+  Math.atan2(ahead.x, -ahead.y) / TURN;
+
 /** What is nearer than this is behind the eye. */
 const NEAREST = 0.3;
 
-export const sightBy =
-  (
-    { x, y, ahead, loft, lens, vanishing }: Camera,
-    farthest: number,
-  ): Sighting =>
-  (atX, atY, high) => {
+export function sightBy(camera: Camera, farthest: number): Sighting {
+  const { x, y, ahead, loft, lens, vanishing } = camera;
+  const turn = -turnOf(camera) * TURN;
+  return (atX, atY, high) => {
     const [dx, dy] = [atX - x, atY - y];
     const far = dx * ahead.x + dy * ahead.y;
     if (far < NEAREST || far > farthest) return null;
@@ -38,8 +40,10 @@ export const sightBy =
       y: vanishing.y + (loft - high) * across,
       across,
       distance: far,
+      turn,
     };
   };
+}
 
 /** How deep the board itself is, in cells, where its rim is seen. */
 const SLAB = 0.7;

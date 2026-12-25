@@ -56,6 +56,8 @@ export const FRESH: Standing = {
   scared: false,
   fallsTo: 0,
   next: 0,
+  rank: null,
+  lap: null,
 };
 
 /** What happens in a play that is only told: in which second, what, to which kind. */

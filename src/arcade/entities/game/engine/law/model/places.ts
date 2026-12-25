@@ -8,6 +8,7 @@ import {
   YOU,
 } from '../../../design';
 import {
+  alongRoad,
   AT,
   bring,
   cellAt,
@@ -22,12 +23,14 @@ import {
   lowerOf,
   NOBODY,
   OFF,
+  type OnRoad,
   pick,
   PLAYER,
   real,
   rowOf,
   setReal,
   standIn,
+  startOfRoad,
   tileAt,
   VX,
   VY,
@@ -149,6 +152,8 @@ function proposed(
     case 'floor':
     case 'lattice':
     case 'core':
+    case 'along':
+    case 'start':
     case 'everywhere': {
       return anywhere;
     }
@@ -179,6 +184,22 @@ const hasFooting = (game: Game, world: World, cell: number): boolean => {
   return below === OFF || isSolid(game, world, tileAt(world, below));
 };
 
+/**
+ * Where the `nth` of `kind` stands on the board's road; null for one that is
+ * put anywhere else, or where there is no road.
+ */
+export function standOnRoad(
+  game: Game,
+  world: World,
+  kind: KindId,
+  nth: number,
+): OnRoad | null {
+  const { place, count } = game.design.kinds[kind]?.stock ?? {};
+  if (place === 'along') return alongRoad(game, world, nth, count ?? 1);
+  if (place !== 'start') return null;
+  return startOfRoad(game, world, kind === YOU ? 0 : nth + 1);
+}
+
 /** A free cell for the `nth` of `kind`, by where its kind is put; `OFF` where there is none. */
 export function cellFor(
   game: Game,
@@ -188,6 +209,8 @@ export function cellFor(
 ): number {
   const shape = game.design.kinds[kind];
   if (shape === undefined) return OFF;
+  const road = standOnRoad(game, world, kind, nth);
+  if (road !== null) return road.cell;
   const { place } = shape.stock;
   const bodily = shape.form === 'body';
   const { control, laws } = game.design;
@@ -247,7 +270,10 @@ export function bringIn(
   const { place } = shape.stock;
   const row = rowOf(game, cell);
   // A row's own way along: neighbours go opposite ways.
-  const heading = place === 'lanes' ? (row % 2) * (HEADINGS / 2) : undefined;
+  const heading =
+    place === 'lanes'
+      ? (row % 2) * (HEADINGS / 2)
+      : standOnRoad(game, world, kind, nth)?.heading;
   const column = columnOf(game, cell);
   const body = bring(game, world, kind, column + 0.5, row + 0.5, heading);
   if (place !== 'toss' || body === NOBODY) return;

@@ -3,7 +3,9 @@ import type { Counted } from '@/kernel/shared/typings';
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
+  type Aim,
   bodyOf,
+  type Control,
   type Driven,
   type KindId,
   type Place,
@@ -16,6 +18,7 @@ import {
   addBody,
   bodyIn,
   crowd,
+  doneTo,
   type Draft,
   driven,
   type Extra,
@@ -65,6 +68,65 @@ function gunner(draft: Draft): KindId | undefined {
     const being = draft.kinds[kind];
     return being?.form === 'body' && being.emits === undefined;
   });
+}
+
+/** Whether what the player is after lies about to be shared out, and is told by its tiles who has it. */
+const isSharedOut = (draft: Draft): boolean => {
+  const { aim, quarry, falling } = draft;
+  const [of = YOU] = quarry;
+  return (
+    roomIn(draft) > 2 &&
+    falling === null &&
+    aim.want === 'none' &&
+    quarry.length === 1 &&
+    tileIn(draft, of) !== null &&
+    tileIn(draft, of)?.stock.place !== 'everywhere'
+  );
+};
+
+/** The ways of steering that somebody else can go about by just as well. */
+const MATCHED = [
+  'walk',
+  'glide',
+  'float',
+  'skid',
+  'ship',
+  'car',
+] as const satisfies readonly Control[];
+
+const VIED = new Set<Aim['want']>(['none', 'tally', 'order']);
+
+/** Whether somebody else could come to the aim first, by meeting what it is about. */
+const isVied = (draft: Draft): boolean => {
+  const { aim, quarry, falling, rival } = draft;
+  const [of = YOU] = quarry;
+  return (
+    roomIn(draft) > 1 &&
+    falling === null &&
+    rival === null &&
+    VIED.has(aim.want) &&
+    quarry.length === 1 &&
+    draft.kinds[of]?.stock.place !== 'everywhere' &&
+    doneTo(draft, of, 'b') !== null &&
+    steersBy(draft, MATCHED)
+  );
+};
+
+/** Has others go for `of` as the player does, and count what they get as their own. */
+function vieFor(draft: Draft, of: KindId, rolls: Rolls): void {
+  steer(draft, MATCHED);
+  const most = draft.aim.want === 'order' ? 3 : 2;
+  const kind = addBody(draft, {
+    role: 'foe',
+    drive: { do: 'vie', after: of },
+    stock: stockOf(rolls.whole('n', 1, most), { place: 'far' }),
+  });
+  draft.foes.push(kind);
+  const does = (doneTo(draft, of, 'b') ?? []).filter(
+    (effect) => effect.do === 'end' || effect.do === 'turn',
+  );
+  when(draft, kind, of, 'peril', [...does, { do: 'tally' }]);
+  draft.losses.push({ when: 'beaten', by: kind });
 }
 
 /** Creatures that mean the player harm. */
@@ -251,19 +313,13 @@ export const FOES = {
     },
   },
   rivals: {
-    fits: (draft) => {
-      const [of = YOU] = draft.quarry;
-      return (
-        roomIn(draft) > 2 &&
-        draft.falling === null &&
-        draft.aim.want === 'none' &&
-        draft.quarry.length === 1 &&
-        tileIn(draft, of) !== null &&
-        tileIn(draft, of)?.stock.place !== 'everywhere'
-      );
-    },
+    fits: (draft) => isSharedOut(draft) || isVied(draft),
     write: (draft, rolls) => {
       const [of = YOU] = draft.quarry;
+      if (!isSharedOut(draft)) {
+        vieFor(draft, of, rolls);
+        return;
+      }
       const taken = add(draft, tileOf({ role: 'trail', stock: stockOf(0) }));
       const kind = addBody(draft, {
         role: 'foe',

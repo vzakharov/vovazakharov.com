@@ -109,15 +109,30 @@ export function isOpen(
   return game.tiles[tile]?.dug === true || tile === game.design.laws.fills;
 }
 
+/** Whether a tile of `kind` is in the way for good: one that is so by turns will open. */
+export const isShut = ({ solid, tiles }: Game, kind: KindId): boolean =>
+  kind !== NOTHING && solid[kind] === 1 && tiles[kind]?.blinks === undefined;
+
+/** A number of `cell`'s own, for `AT.walls` to be made of. */
+function stampOf(cell: number): number {
+  const spread = Math.imul(cell + 1, 0x9e_37_79_b1);
+  const mixed = Math.imul(spread ^ (spread >>> 15), 0x85_eb_ca_77);
+  return mixed ^ (mixed >>> 13);
+}
+
 /** Lays `kind` in `cell`, in place of what lies there. */
 export function lay(
-  { tiles }: Game,
+  game: Game,
   world: World,
   cell: number,
   kind: KindId,
 ): void {
+  const { tiles } = game;
   const was = tileAt(world, cell);
   if (was === kind) return;
+  if (isShut(game, was) !== isShut(game, kind)) {
+    world.whole[AT.walls] = whole(world, AT.walls) ^ stampOf(cell);
+  }
   const tick = whole(world, AT.tick);
   if (was !== NOTHING) {
     world.whole[AT.counts + was] = whole(world, AT.counts + was) - 1;

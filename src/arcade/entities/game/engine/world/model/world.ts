@@ -1,7 +1,7 @@
 /** The most bodies at once; one more is not brought in. */
 export const MOST_BODIES = 72;
-/** The most cells a board has. */
-export const MOST_CELLS = 32 * 32;
+/** The most cells a board has: four times what a glass shows, and something over. */
+export const MOST_CELLS = 2048;
 /** The most kinds a design has. */
 export const MOST_KINDS = 16;
 
@@ -76,6 +76,8 @@ export const AT = {
   was: 33,
   /** Which way the piece goes down, in quarter turns from down. */
   way: 34,
+  /** What tells one lay of walls from another: the same number for the same walls. */
+  walls: 35,
   /** The first tick a kind may come in again, by kind. */
   due: 36,
   /** How many of each kind there are. */
@@ -115,7 +117,11 @@ export const HOST = 5;
 export const STUN = 6;
 /** Whether it stands on something. */
 export const GROUNDED = 7;
-export const MARKS = 8;
+/** What one who vies for the player's aim has come to of it. */
+export const GOT = 8;
+/** The cell it is making for on its way there, plus one; 0 for none. */
+export const WAY = 9;
+export const MARKS = 10;
 
 /**
  * A game under way: every number it has is in `buffer`, the arrays being views

@@ -101,7 +101,10 @@ export type Aim =
   | { want: 'joined'; from: KindId; to: KindId; by: KindId }
   /** Each of the kind is shut in: it can reach no more than so many cells. */
   | { want: 'penned'; of: KindId; cells: number }
-  /** The kind's bodies met in the order they light up in. */
+  /**
+   * The kind's bodies met in the order they light up in, `count` in all: more
+   * than there are where they are met round after round.
+   */
   | { want: 'order'; of: KindId; count: number };
 
 /** What ends a round badly, besides the player's own end. */
@@ -110,6 +113,8 @@ export type Loss =
   | { when: 'more'; of: KindId; than: number }
   /** The meter ran out. */
   | { when: 'empty' }
+  /** One of the kind, who vies for the player's aim, has come to it first. */
+  | { when: 'beaten'; by: KindId }
   | { when: 'late'; ticks: number };
 
 /** What the stick is to the player. */
@@ -124,6 +129,8 @@ export const CONTROLS = [
   'skid',
   /** Turns, and thrusts the way it points. */
   'ship',
+  /** Turns as it goes, and goes on the way it points: forward, or back. */
+  'car',
   /** Along the ground, and up from it. */
   'run',
   /** Beats upward against the pull. */
@@ -245,6 +252,8 @@ export const PLANS = [
   'solid',
   /** Two halves with a gap between. */
   'halves',
+  /** A road that comes round to where it began. */
+  'loop',
 ] as const;
 export type Plan = (typeof PLANS)[number];
 

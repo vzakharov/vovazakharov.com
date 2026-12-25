@@ -52,6 +52,7 @@ const HELD: Record<Control, readonly number[]> = {
   float: STICKS,
   skid: STICKS,
   ship: LEAPING,
+  car: LEAPING,
   run: LEAPING,
   flap: LEAPING,
   rail: ACROSS,

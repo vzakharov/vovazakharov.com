@@ -16,13 +16,7 @@ import type { Member } from '../../cast';
 import { INK, SLOT } from '../../colour';
 import type { Celled, Kit } from '../../kit';
 import { VARIANTS, WAYS } from '../../tiles';
-import {
-  type Actor,
-  playerSpot,
-  type Playing,
-  type Shown,
-  tailOf,
-} from './actors';
+import { type Actor, playerSpot, type Playing, type Shown } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';
 import { sparksOf } from './sparks';
 
@@ -120,6 +114,23 @@ export function tileAt(
   };
 }
 
+/** Paints the road of a board that has one, for it to be told from what is beside it. */
+export function layRoad(
+  canvas: Canvas,
+  kit: Kit,
+  scene: Playing,
+  flat: Flat,
+): void {
+  const { plan, wall } = kit.design.board;
+  if (plan !== 'loop') return;
+  const { game, world } = scene;
+  eachCell(kit, scene, flat, (column, row, at) => {
+    if (world.tiles[row * game.wide + column] === wall) return;
+    const isOdd = (column + row) % 2 === 1;
+    fill(canvas, { ...at, ...flat.cell }, INK.sky + (isOdd ? 9 : 7));
+  });
+}
+
 /** Paints what lies in the cells. */
 export function layTiles(
   canvas: Canvas,
@@ -170,14 +181,11 @@ export function eachPlace(
   }
 }
 
-function layTail(
+function layBeads(
   canvas: Canvas,
-  kit: Kit,
-  scene: Playing,
+  { beads }: Shown,
   { origin, cell }: Flat,
 ): void {
-  const tail = tailOf(scene);
-  const row = kit.palette.rowOf(0);
   const bead = canvasOf(cell.wide, cell.tall);
   for (let y = 0; y < bead.tall; y += 1) {
     for (let x = 0; x < bead.wide; x += 1) {
@@ -187,12 +195,12 @@ function layTail(
       if (far < 0.17) dot(bead, x, y, far < 0.06 ? SLOT.main : SLOT.shade);
     }
   }
-  for (const { x, y } of tail) {
+  for (const { x, y, inkRow } of beads) {
     const at = {
       x: origin.x + (x - 0.5) * cell.wide,
       y: origin.y + (y - 0.5) * cell.tall,
     };
-    lay(canvas, bead, at, { inkRow: row });
+    lay(canvas, bead, at, { inkRow });
   }
 }
 
@@ -259,7 +267,7 @@ export function layBodies(
   // A body goes out over an edge that does not stop it, and its picture with it.
   const isShutAcross = laws.edges === 'wall';
   const isShutAlong = isShutAcross || laws.edges === 'tube';
-  if (laws.tailLength > 0) layTail(canvas, kit, scene, flat);
+  if (shown.beads.length > 0) layBeads(canvas, shown, flat);
   for (const actor of actors) {
     const { inkRow, flip, nth, member, isHidden } = actor;
     if (isHidden) continue;

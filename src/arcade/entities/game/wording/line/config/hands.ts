@@ -16,6 +16,10 @@ export const PUSHED: Record<Control, readonly string[]> = {
     'THE STICK TURNS YOU. UP IS FULL AHEAD.',
     'TURN LEFT AND RIGHT. PUSH UP TO GO.',
   ],
+  car: [
+    'UP IS GO, DOWN IS STOP. LEFT AND RIGHT STEER.',
+    'PUSH UP TO DRIVE. STEER LEFT AND RIGHT.',
+  ],
   run: ['PUSH UP TO JUMP.', 'LEFT, RIGHT, AND UP TO JUMP.'],
   flap: [
     'PUSH UP, AND UP AGAIN, TO FLY.',

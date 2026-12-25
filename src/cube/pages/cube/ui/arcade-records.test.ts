@@ -114,6 +114,8 @@ function lost({
       scared: false,
       fallsTo: 0,
       next: 0,
+      rank: null,
+      lap: null,
     }),
   };
   const recording = records.recording(MACHINE, held, over);

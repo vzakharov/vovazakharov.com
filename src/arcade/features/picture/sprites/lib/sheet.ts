@@ -2,10 +2,25 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Figure } from '@/arcade/entities/game';
 
-import { type Canvas, cycled, type Span, TURN, type Wiry } from '../../canvas';
+import {
+  type Canvas,
+  cycled,
+  lay,
+  type Span,
+  TURN,
+  type Wiry,
+} from '../../canvas';
 import { INK, SLOT, type Slot } from '../../colour';
+import { type Mount, MOUNTS } from '../config/mounts';
 import { FIGURE_PLANS } from '../config/plans';
-import type { Changed, Eyed, Facing, Growth, Pose } from '../model/growth';
+import type {
+  Changed,
+  Eyed,
+  Facing,
+  Growth,
+  Plan,
+  Pose,
+} from '../model/growth';
 import type { Part } from '../model/parts';
 import { hollowed, outlined, rastered, shaded, type Shading } from './raster';
 import { type Stroke, traced, wired } from './trace';
@@ -18,6 +33,8 @@ export type Subject = Changed & {
   key: number;
   plan: Figure;
   bearing: Bearing;
+  /** What it sits in; null for what goes by itself. */
+  mount: Mount | null;
 };
 
 type Telling = {
@@ -63,12 +80,20 @@ const SHADED = 20;
 /** How many dots each way a line drawing needs. */
 const WIRED = 11;
 
+/** How large whoever sits in a mount is beside it, and in how few dots nobody is made out. */
+const SEATED = 0.62;
+const LEAST_SEATED = 7;
+
 /** Eight ways of looking are as many as an eye of three dots shows. */
 const EIGHTH = HEADINGS / 8;
 
+/** What of a thing is turned the way it faces: what it sits in, where it does. */
+const planOf = ({ plan, mount }: Subject): Plan =>
+  mount === null ? FIGURE_PLANS[plan] : MOUNTS[mount];
+
 /** The same pose for all that would look alike. */
-const settled = ({ plan }: Subject, { strides, faces }: Pose): Pose => {
-  const { facing } = FIGURE_PLANS[plan];
+const settled = (thing: Subject, { strides, faces }: Pose): Pose => {
+  const { facing } = planOf(thing);
   const ways = {
     round: Math.round(faces) % HEADINGS,
     side: 0,
@@ -87,8 +112,11 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
   const pictures = new Map<string, Canvas>();
   const drawings = new Map<string, readonly Stroke[]>();
 
-  const grown = (thing: Subject, { strides, faces }: Pose): Part[] => {
-    const { key, plan, isChanged } = thing;
+  const grown = (
+    { grow }: Plan,
+    { key, isChanged }: Subject,
+    { strides, faces }: Pose,
+  ): Part[] => {
     const growth: Growth = {
       ...rolls.under(String(key)),
       strides,
@@ -98,7 +126,21 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
       eyes,
       isChanged,
     };
-    return FIGURE_PLANS[plan].grow(growth);
+    return grow(growth);
+  };
+  /** Puts whoever sits in a mount in the middle of its picture, upright however it is turned. */
+  const seat = (canvas: Canvas, thing: Subject, pose: Pose): void => {
+    const plan = FIGURE_PLANS[thing.plan];
+    if (thing.mount === null || plan.facing === 'round') return;
+    const wide = Math.round(canvas.wide * SEATED);
+    const tall = Math.round(canvas.tall * SEATED);
+    if (Math.min(wide, tall) < LEAST_SEATED) return;
+    const drawing = { wide, tall, turn: 0, border: 1 };
+    const sits = rastered(grown(plan, thing, pose), drawing);
+    lay(canvas, outlined(sits, SLOT.dark), {
+      x: (canvas.wide - wide) >> 1,
+      y: (canvas.tall - tall) >> 1,
+    });
   };
   const lined: Sheet['lined'] = (thing, asked) => {
     const pose = settled(thing, asked);
@@ -106,7 +148,7 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
     const known = drawings.get(key);
     if (known !== undefined) return known;
     const drawing = traced(
-      rastered(grown(thing, pose), {
+      rastered(grown(planOf(thing), thing, pose), {
         wide: TRACED,
         tall: TRACED,
         turn: 0,
@@ -120,13 +162,13 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
 
   return {
     tells,
-    facing: ({ plan }) => FIGURE_PLANS[plan].facing,
+    facing: (thing) => planOf(thing).facing,
     drawn: (thing, asked, { wide, tall }) => {
       const pose = settled(thing, asked);
       const key = `${keyOf(thing, pose)}/${String(wide)}/${String(tall)}`;
       const known = pictures.get(key);
       if (known !== undefined) return known;
-      const turns = FIGURE_PLANS[thing.plan].facing === 'round';
+      const turns = planOf(thing).facing === 'round';
       const turn = turns ? (pose.faces / HEADINGS) * TURN : 0;
       if (isWire && Math.min(wide, tall) >= WIRED) {
         const wire = wired(lined(thing, pose), { wide, tall }, turn);
@@ -138,12 +180,13 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
         tells === 'rims' && least >= 9
           ? (RIMS[thing.bearing] ?? outline)
           : outline;
-      const plain = rastered(grown(thing, pose), {
+      const plain = rastered(grown(planOf(thing), thing, pose), {
         wide,
         tall,
         turn,
         border: rim === null || least < 9 ? 0 : 1,
       });
+      seat(plain, thing, pose);
       // A screen of dots over so few of them would eat the picture.
       const isCoarse = tells === 'hollow' && least < SHADED;
       const lit = isCoarse ? plain : shaded(plain, shading);

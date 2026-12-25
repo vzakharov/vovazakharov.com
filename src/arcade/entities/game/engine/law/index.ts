@@ -12,6 +12,21 @@ export {
   tracedAt,
 } from './model/motion';
 export { enterPiece, guidePiece, holdsOf, restingCells } from './model/piece';
-export { bringIn, cellFor, happens, renew, strew } from './model/places';
+export {
+  bringIn,
+  cellFor,
+  happens,
+  renew,
+  standOnRoad,
+  strew,
+} from './model/places';
 export { rally } from './model/rally';
 export { clearRows, eachRun, filledIn, type Run } from './model/rows';
+export {
+  isNextFor,
+  lapOf,
+  type Nth,
+  rankOf,
+  turnOf,
+  vie,
+} from './model/vying';

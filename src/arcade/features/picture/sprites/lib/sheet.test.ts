@@ -11,6 +11,7 @@ const subjectOf = (plan: Figure, key = FIGURES.indexOf(plan)): Subject => ({
   plan,
   isChanged: false,
   bearing: 'else',
+  mount: null,
 });
 
 const sheetBy = (rest: Partial<Parameters<typeof sheetOf>[0]> = {}): Sheet =>

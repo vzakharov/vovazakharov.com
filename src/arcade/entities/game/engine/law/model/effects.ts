@@ -52,6 +52,7 @@ import {
 import { ridersOf } from './carrying';
 import { bringIn } from './places';
 import { struckFrom } from './rally';
+import { credit, isNextFor, isVying } from './vying';
 
 /** How many ticks two that met and both live leave each other alone. */
 export const HUSHED = 10;
@@ -239,8 +240,12 @@ export function apply(
     }
     case 'tally': {
       const { aim } = game.design;
+      if (isVying(game, kindOf(world, a))) {
+        credit(world, a);
+        return;
+      }
       if (aim.want === 'order' && b !== NOBODY) {
-        const isNext = mark(world, b, HUE) === whole(world, AT.next);
+        const isNext = isNextFor(game, world, PLAYER, b);
         // Standing on the one just met is not meeting it out of turn.
         if (mark(world, b, HUE) === whole(world, AT.next) - 1) return;
         world.whole[AT.next] = isNext ? whole(world, AT.next) + 1 : 0;

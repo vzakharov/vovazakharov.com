@@ -1,12 +1,13 @@
 import {
   type Aim,
   FOUR_WAYS,
+  isVast,
   type KindId,
   type Lead,
   NOTHING,
   YOU,
 } from '../../../design';
-import { flood, progressOf } from '../../law';
+import { flood, isNextFor, progressOf } from '../../law';
 import {
   AT,
   cellAt,
@@ -17,11 +18,9 @@ import {
   type Game,
   gapAcross,
   gapAlong,
-  HUE,
   isOpen,
   isPlayerIn,
   kindOf,
-  mark,
   MOST_CELLS,
   OFF,
   placeOf,
@@ -34,7 +33,11 @@ import {
 } from '../../world';
 import { heapWorth } from './stack';
 
+/** How far what cannot be got to is, on a board that is seen whole, and on one that is not. */
 const FAR = 99;
+const FARTHEST = 999;
+
+const farIn = (game: Game): number => (isVast(game) ? FARTHEST : FAR);
 
 /** How many steps each cell is from the player, written anew by every look that reads it. */
 const steps = new Int16Array(MOST_CELLS);
@@ -42,7 +45,8 @@ const queue = new Int16Array(MOST_CELLS);
 
 /** Counts the steps from the player to every cell they can get to, into `steps`. */
 function pace(game: Game, world: World): void {
-  steps.fill(FAR);
+  const far = farIn(game);
+  steps.fill(far);
   const from = cellOf(game, world, PLAYER);
   if (from === OFF) return;
   steps[from] = 0;
@@ -50,7 +54,7 @@ function pace(game: Game, world: World): void {
   let last = 1;
   for (let head = 0; head < last; head += 1) {
     const cell = queue[head] ?? 0;
-    const next = (steps[cell] ?? FAR) + 1;
+    const next = (steps[cell] ?? far) + 1;
     for (const [dx, dy] of FOUR_WAYS) {
       const beside = cellBeside(game, cell, dx, dy);
       if (beside === OFF || (steps[beside] ?? 0) <= next) continue;
@@ -77,8 +81,7 @@ function eachOf(
     for (let body = 0; body < whole(world, AT.bodies); body += 1) {
       if (kindOf(world, body) !== kind) continue;
       // Of an order, only the one that is next is worth going to.
-      const isNext = mark(world, body, HUE) === whole(world, AT.next);
-      if (isOrdered && !isNext) continue;
+      if (isOrdered && !isNextFor(game, world, PLAYER, body)) continue;
       const [x, y] = placeOf(world, body);
       see(x, y, cellAt(game, x, y));
     }
@@ -98,7 +101,7 @@ function spread(game: Game, world: World, kind: KindId): number {
     sy += y;
     count += 1;
   });
-  if (count < 2) return FAR;
+  if (count < 2) return farIn(game);
   let far = 0;
   eachOf(game, world, kind, (x, y) => {
     far += Math.abs(x - sx / count) + Math.abs(y - sy / count);
@@ -106,12 +109,13 @@ function spread(game: Game, world: World, kind: KindId): number {
   return far / count;
 }
 
-/** How near the nearest two of a lead's kinds are, in cells; `FAR` where there are none. */
+/** How near the nearest two of a lead's kinds are, in cells; `farIn` of the board where there are none. */
 function gapOf(game: Game, world: World, { a, b }: Lead): number {
   if (a === b) return spread(game, world, a);
-  let least = FAR;
+  const far = farIn(game);
+  let least = far;
   if (a === YOU) {
-    if (!isPlayerIn(world)) return FAR;
+    if (!isPlayerIn(world)) return far;
     const isWalled = game.design.board.plan !== 'open';
     if (isWalled) pace(game, world);
     const [px, py] = placeOf(world, PLAYER);
@@ -119,7 +123,7 @@ function gapOf(game: Game, world: World, { a, b }: Lead): number {
       const dx = Math.abs(gapAcross(game, px, x));
       const dy = Math.abs(gapAlong(game, py, y));
       const straight = Math.max(dx, dy) + 0.4 * Math.min(dx, dy);
-      const walked = isWalled && cell !== OFF ? (steps[cell] ?? FAR) - 1 : 0;
+      const walked = isWalled && cell !== OFF ? (steps[cell] ?? far) - 1 : 0;
       least = Math.min(least, Math.max(straight, walked));
     });
     return least;
@@ -234,7 +238,7 @@ export function worthOf(game: Game, world: World, from = world): number {
     heapWorth(game, world, whole(from, AT.tick));
   for (const lead of game.design.leads) {
     const gap = gapOf(game, world, lead);
-    if (gap >= FAR) continue;
+    if (gap >= farIn(game)) continue;
     const near = lead.bond > 0 ? 4 / (4 + gap) : Math.max(0, 1 - gap / DREAD);
     worth += lead.bond * WORTH.lead * near;
   }

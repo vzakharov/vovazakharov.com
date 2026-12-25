@@ -1,3 +1,5 @@
+import { isVast } from '@/arcade/entities/game';
+
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
@@ -8,9 +10,11 @@ import {
   groundOf,
   layBodies,
   layRadar,
+  layRoad,
   layTiles,
   type Painter,
   playerSpot,
+  radarSideOf,
   shakeOf,
   type Shown,
 } from '../../staging';
@@ -66,7 +70,10 @@ function wholeOf({ layout, design }: Kit): FlatOf {
 /** Part of the board from near by, the player in the middle. */
 function partOf(kit: Kit): FlatOf {
   const { field, cell: whole } = kit.layout;
-  const larger = kit.rolls.among('larger', [1.5, 1.75, 2]);
+  const larger = kit.rolls.among(
+    'larger',
+    isVast(kit.design.board) ? [1, 1.25, 1.5] : [1.5, 1.75, 2],
+  );
   const cell = {
     wide: Math.round(whole.wide * larger),
     tall: Math.round(whole.tall * larger),
@@ -122,6 +129,7 @@ export function aboveOf(kit: Kit): Painter {
     if (isBare && (own.wide < field.wide || own.tall < field.tall)) {
       frame(canvas, spare, INK.dim);
     }
+    layRoad(canvas, kit, shown.scene, flat);
     layTiles(canvas, kit, shown.scene, flat);
     layBodies(canvas, kit, shown, flat);
     darken(canvas, kit, shown, flat);
@@ -134,7 +142,7 @@ export function nearOf(kit: Kit): Painter {
   const { field, cell: whole } = layout;
   const flatOf = partOf(kit);
   let ground: ReturnType<typeof groundOf> | null = null;
-  const side = whole.wide > 6 ? 2 : 1;
+  const side = whole.wide > 6 ? radarSideOf(design) : 1;
   const { wide, tall } = design.board;
   const right = field.x + field.wide - wide * side - 5;
   const foot = field.y + tall * side + 5;
@@ -148,6 +156,7 @@ export function nearOf(kit: Kit): Painter {
       y: (field.y - origin.y) / 2 + 9999 * cell.tall,
     };
     ground(canvas, field, shown.scene.seconds, by);
+    layRoad(canvas, kit, shown.scene, flat);
     layTiles(canvas, kit, shown.scene, flat);
     layBodies(canvas, kit, shown, flat);
     darken(canvas, kit, shown, flat);

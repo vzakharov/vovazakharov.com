@@ -148,6 +148,7 @@ export const MANNERS: Record<Control, readonly string[]> = {
   float: ['FLOATING', 'WEIGHTLESS', 'DRIFTING'],
   skid: ['SLIPPERY', 'SLIDING', 'SKIDDING'],
   ship: ['ROCKET', 'ORBITING', 'JET'],
+  car: ['MOTOR', 'TURBO', 'SPEEDING'],
   run: ['JUMPING', 'LEAPING', 'BOUNCING'],
   flap: ['FLYING', 'FLAPPING', 'AIRBORNE'],
   rail: ['SIDEWAYS', 'LEFT-RIGHT', 'SHUTTLE'],

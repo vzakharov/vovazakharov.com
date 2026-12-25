@@ -1,4 +1,6 @@
-import type { Laws } from '../model/design';
+import type { Span } from '@/arcade/shared/glass';
+
+import type { Control, Laws } from '../model/design';
 import {
   type Being,
   type Body,
@@ -40,6 +42,17 @@ export const tileOf = (rest: Being & Partial<Tile>): Tile => ({
   dug: false,
   ...rest,
 });
+
+/** The most cells a board has that a glass shows the whole of. */
+const SHOWN_WHOLE = 32 * 32;
+
+/** Whether a board is more than a glass shows, so that whoever is there sees only what is about them. */
+export const isVast = ({ wide, tall }: Span): boolean =>
+  wide * tall > SHOWN_WHOLE;
+
+/** Whether the stick turns whoever is steered to their own left and right. */
+export const turnsItself = (control: Control): boolean =>
+  control === 'ship' || control === 'turret' || control === 'car';
 
 /** A walled place where nothing out of the ordinary holds. */
 export const PLAIN_LAWS: Laws = {

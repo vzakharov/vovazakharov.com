@@ -78,7 +78,11 @@ export type Place =
   /** High over the player, let fall for them to meet. */
   | 'toss'
   /** All of a square in the middle, `count` cells from its middle to its edge. */
-  | 'core';
+  | 'core'
+  /** Along the way round of a loop, as far from each other as they are many. */
+  | 'along'
+  /** Where the way round begins, and in ranks behind it. */
+  | 'start';
 
 export type WithPlace = { place: Place };
 
@@ -126,6 +130,11 @@ export type Drive =
   | { do: 'statue' }
   /** Goes where the player went, `delay` ticks ago. */
   | { do: 'echo'; delay: number }
+  /**
+   * Goes for `after` as the player does, by the ways that are open, and counts
+   * what it gets as its own.
+   */
+  | { do: 'vie'; after: KindId }
   /** Keeps to its own side and is where `whom` will come to it, out by up to `errs` times its reach. */
   | { do: 'rally'; whom: KindId; errs: number };
 

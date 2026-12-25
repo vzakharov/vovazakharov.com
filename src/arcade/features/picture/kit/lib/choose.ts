@@ -1,5 +1,5 @@
 import type { Rolls } from '@/arcade/shared/rolls';
-import type { Design } from '@/arcade/entities/game';
+import { type Design, isVast, turnsItself } from '@/arcade/entities/game';
 
 import type { ChipName } from '../../hardware';
 
@@ -29,7 +29,7 @@ type Weighed<T> = Array<readonly [T, number]>;
 /** How much there is to be said for looking from near by: the emptier the board, the more, for all that is on it is a long way from anything. */
 function nearness({ kinds, control, board: { plan } }: Design): number {
   if (control === 'rail' || control === 'rim' || control === 'hand') return 0;
-  const isOpen = plan === 'open' || plan === 'pillars' || plan === 'caves';
+  const isOpen = ['open', 'pillars', 'caves', 'loop'].includes(plan);
   let many = 0;
   for (const { stock } of kinds) {
     const isAll = stock.place === 'everywhere' || stock.place === 'lattice';
@@ -42,12 +42,24 @@ function nearness({ kinds, control, board: { plan } }: Design): number {
 const isMatch = ({ kinds }: Design): boolean =>
   kinds.some((kind) => kind.form === 'body' && kind.drive.do === 'rally');
 
+/** What suits a board there is too much of to be seen whole: a view that goes along with the player. */
+const viewsAlong = ({ laws, control }: Design): Weighed<Vantage> => {
+  const isFlat = laws.pull === 'none' && laws.turnsEvery === 0;
+  const turnsBody = turnsItself(control);
+  return [
+    ['near', 5],
+    ['chase', isFlat ? (turnsBody ? 6 : 3) : 0],
+    ['cockpit', isFlat && turnsBody ? 3 : 0],
+  ];
+};
+
 /** What suits `design`: a view must leave the stick meaning what it says. */
 function viewsOf(design: Design): Weighed<Vantage> {
   const { laws, control, board } = design;
+  if (isVast(board)) return viewsAlong(design);
   const isFlat = laws.pull === 'none' && laws.turnsEvery === 0;
   const isRound = laws.edges === 'tube' || laws.edges === 'wrap';
-  const turnsBody = control === 'ship' || control === 'turret';
+  const turnsBody = turnsItself(control);
   const isBig = board.wide >= 20 && board.tall >= 14;
   const follows =
     control === 'run' ||
@@ -61,7 +73,16 @@ function viewsOf(design: Design): Weighed<Vantage> {
     ['near', isOver ? nearness(design) : 0],
     ['raised', isFlat ? 3.5 : 0],
     ['floor', isFlat ? (control === 'rail' ? 6 : 2.5) : 0],
-    ['chase', isFlat && !turnsBody && follows && isBig && !isWhole ? 2 : 0],
+    [
+      'chase',
+      isFlat && isBig && !isWhole
+        ? control === 'car'
+          ? 7
+          : follows
+            ? 2
+            : 0
+        : 0,
+    ],
     [
       'tunnel',
       isFlat && isRound && !turnsBody
@@ -109,5 +130,6 @@ export function chosen(design: Design, rolls: Rolls, fixed: Fixed): Chosen {
   const chips = chipsOf(design, thrown);
   const chip = fixed.chip ?? rolls.weighed('chip', chips);
   const isAble = chips.some(([one, weight]) => one === chip && weight > 0);
-  return { chip, view: isAble ? thrown : (fixed.view ?? 'above') };
+  const usual = isVast(design.board) ? 'near' : 'above';
+  return { chip, view: isAble ? thrown : (fixed.view ?? usual) };
 }

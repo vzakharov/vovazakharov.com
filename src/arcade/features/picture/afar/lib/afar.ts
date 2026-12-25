@@ -1,10 +1,11 @@
-import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
-import { FOUR_WAYS, YOU } from '@/arcade/entities/game';
+import { HEADINGS } from '@/arcade/shared/headings';
+import { FOUR_WAYS, turnsItself, YOU } from '@/arcade/entities/game';
 
 import {
   type Box,
   type Canvas,
   clamp,
+  cycled,
   dot,
   fill,
   type Span,
@@ -21,12 +22,13 @@ import {
   layStanding,
   type Painter,
   playerSpot,
+  radarSideOf,
   shakeOf,
   type Shown,
   surfacesOf,
   swollen,
 } from '../../staging';
-import { type Camera, castBoard, type Lensed, sightBy } from './lens';
+import { type Camera, castBoard, type Lensed, sightBy, turnOf } from './lens';
 
 /** One way of standing an eye over a board. */
 type Stand = Figured &
@@ -53,8 +55,29 @@ function shakenBy({ camera }: Stand, shown: Shown): Camera {
   };
 }
 
-const turnOf = ({ ahead }: Camera): number =>
-  Math.atan2(ahead.x, -ahead.y) / TURN;
+/** The heading the player has; north where there is nobody. */
+const facedBy = ({ actors }: Shown): number =>
+  actors.find(({ member }) => member.id === YOU)?.faces ?? HEADINGS * 0.75;
+
+/**
+ * Which way the player faces, for an eye that turns with them: as they turn it
+ * comes round after them, `quick` telling how soon, and is there at once in a
+ * scene that does not go on from the last one.
+ */
+function lookingWith(quick: number): (shown: Shown) => Spot {
+  let [at, last] = [0, Number.NEGATIVE_INFINITY];
+  return (shown) => {
+    const { seconds } = shown.scene;
+    const gone = seconds - last;
+    const wanted = facedBy(shown);
+    const gap = cycled(wanted - at + HEADINGS / 2, HEADINGS) - HEADINGS / 2;
+    const isOn = gone >= 0 && gone < 0.5;
+    at = isOn ? at + gap * (1 - Math.exp(-gone * quick)) : wanted;
+    last = seconds;
+    const angle = (at / HEADINGS) * TURN;
+    return { x: Math.cos(angle), y: Math.sin(angle) };
+  };
+}
 
 const gazeBy = (stand: Stand): Gaze => {
   const { field, wallsTall, swell, leaves, farthest, hasHorizon } = stand;
@@ -167,12 +190,21 @@ function chaseStand(kit: Kit): Stand {
   const behind = rolls.among('chase/behind', [5, 6]);
   const across = rolls.among('chase/across', [18, 21]);
   const high = behind * rolls.among('chase/high', [0.72, 0.9]);
-  const camera = ({ scene, actors }: Shown): Camera => {
-    const { x, y } = playerSpot(scene, actors);
+  // Whoever is turned by the stick is followed from behind, whichever way that is.
+  const looking = turnsItself(design.control) ? lookingWith(6) : null;
+  const camera = (shown: Shown): Camera => {
+    const { x, y } = playerSpot(shown.scene, shown.actors);
+    const ahead = looking?.(shown) ?? NORTH;
+    const eye =
+      looking === null
+        ? {
+            x: goes.across ? x : clamp(x, 6, wide - 6),
+            y: (goes.along ? y : Math.min(y, tall - 2.6)) + behind,
+          }
+        : { x: x - ahead.x * behind, y: y - ahead.y * behind };
     return {
-      x: goes.across ? x : clamp(x, 6, wide - 6),
-      y: (goes.along ? y : Math.min(y, tall - 2.6)) + behind,
-      ahead: NORTH,
+      ...eye,
+      ahead,
       loft: high,
       lens: across * behind,
       vanishing: {
@@ -190,7 +222,7 @@ function chaseStand(kit: Kit): Stand {
     swell: 1,
     leaves: null,
     before: (canvas, shown) => {
-      const side = 2;
+      const side = radarSideOf(design);
       const at = { x: field.x + field.wide - wide * side - 6, y: field.y + 4 };
       layRadar(canvas, kit, shown, at, side);
     },
@@ -237,18 +269,17 @@ function layPanel(
 function cockpitStand(kit: Kit): Stand {
   const { layout, design } = kit;
   const { field: whole } = layout;
-  const side = 2;
+  const side = radarSideOf(design);
   const panel = design.board.tall * side + 10;
   const field = { ...whole, tall: whole.tall - panel };
   const foot = { ...whole, y: whole.y + field.tall, tall: panel };
-  const camera = ({ scene, actors }: Shown): Camera => {
-    const { x, y } = playerSpot(scene, actors);
-    const you = actors.find(({ member }) => member.id === YOU);
-    const heading = you?.faces ?? HEADINGS * 0.75;
+  const looking = lookingWith(18);
+  const camera = (shown: Shown): Camera => {
+    const { x, y } = playerSpot(shown.scene, shown.actors);
     return {
       x,
       y,
-      ahead: { x: eastOf(heading), y: downOf(heading) },
+      ahead: looking(shown),
       loft: 0.62,
       lens: field.wide / 2,
       vanishing: {
