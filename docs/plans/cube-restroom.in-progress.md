@@ -271,6 +271,21 @@ haunted:
 
 > "haunted" is fine I think
 
+On seven rhymes in that metre, "Paper king upon his throne, / come the morning,
+skin and bone." the lead's pick:
+
+> Drawn at seven, hung at nine,\
+> up by morning, thing of thine.
+>
+> Paper lady, pinned up tight,\
+> went out walking in the night.
+>
+> Kitty, kitty, by the loo,\
+> who was it that pencilled you?
+>
+> I like these three (with my correction in the first one), each gives a certain
+> hint; let's use them for now until we figure out a way to have more
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
