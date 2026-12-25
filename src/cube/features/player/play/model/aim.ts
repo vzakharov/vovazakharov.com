@@ -1,13 +1,12 @@
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Doors,
-  type Find,
   type InRoom,
-  type LyingPen,
   pillOn,
   type Pose,
   type Posed,
   type Shelf,
+  type Takeable,
   type Vec3,
   type WallMounted,
 } from '@/cube/entities/world';
@@ -24,15 +23,13 @@ import {
 } from '../../body';
 
 /**
- * What a press of the hand answers: the room's pill, the `Find` in it, the
- * `LyingPen` in it, the sheet of paper on its floor, the phone ringing in it,
- * its sign, the place for a drawing on its wall, or a closed door, opened.
+ * What a press of the hand answers: the room's pill, a `find` lying in it for
+ * the taking, the phone ringing in it, its sign, the place for a drawing on its
+ * wall, or a closed door, opened.
  */
 export type Aim =
   | { at: 'pill' }
-  | { at: 'find'; find: Find }
-  | { at: 'pen'; pen: LyingPen }
-  | { at: 'sheet' }
+  | { at: 'find'; find: Takeable }
   | { at: 'phone' }
   | { at: 'sign' }
   | { at: 'pin' }
@@ -45,15 +42,12 @@ type WithChest = { chest: Vec3 | null };
 export type Pressed = { aim: Aim | null; target: Vec3 | null };
 
 /**
- * What a room offers the hand of what the world prices, null where it has
- * none: the find and the pen lying in it, the mannequin standing in it, the
- * `sheet` of paper on its floor, and the place on its wall a drawing may still
- * be `pin`ned at.
+ * What a room offers the hand of what the world prices: all that lies in it for
+ * the taking, the mannequin standing in it, and the place on its wall a drawing
+ * may still be `pin`ned at, each of the two null where it has none.
  */
 export type Priceable = WithChest & {
-  find: Find | null;
-  pen: LyingPen | null;
-  sheet: Vec3 | null;
+  finds: readonly Takeable[];
   pin: WallMounted | null;
 };
 
@@ -68,10 +62,8 @@ export type Around = Priceable & {
 
 export const NONE_AROUND: Around = {
   sign: null,
-  find: null,
-  pen: null,
+  finds: [],
   chest: null,
-  sheet: null,
   pin: null,
 };
 
@@ -106,7 +98,7 @@ export const aimFor = (body: Armed, pressable: Pressable): Aim | null =>
     body.pose,
     targetOf(body, pressable) === null
       ? pressable
-      : { ...pressable, find: null, pen: null, sheet: null, pin: null },
+      : { ...pressable, finds: [], pin: null },
   );
 
 /** How far off the gaze of a body at `pose` the point `at` is, in radians. */
@@ -115,13 +107,13 @@ const offGaze = (pose: Pose, { u, v }: InRoom): number =>
 
 /**
  * What a press of the hand by a body at `pose` answers, of the pill it can
- * take, the find, the pen, the sheet and the phone it can touch, the sign and
- * the place for a drawing it can press and the closed doors it faces: the one
- * nearest its gaze, a tie going in that order; null where it reaches none.
+ * take, the finds and the phone it can touch, the sign and the place for a
+ * drawing it can press and the closed doors it faces: the one nearest its gaze,
+ * a tie going in that order; null where it reaches none.
  */
 export function aimOf(
   pose: Pose,
-  { shelf, sign, find, pen, sheet, pin, phone = null, isDoor }: Pressable,
+  { shelf, sign, finds, pin, phone = null, isDoor }: Pressable,
 ): Aim | null {
   const aims: Array<{ aim: Aim; off: number }> = [];
   const touchable = (aim: Aim, at: Vec3): void => {
@@ -133,9 +125,7 @@ export function aimOf(
     if (mounted === null || !canPress(pose, mounted)) return;
     aims.push({ aim, off: offGaze(pose, mounted.at) });
   };
-  if (find !== null) touchable({ at: 'find', find }, find.at);
-  if (pen !== null) touchable({ at: 'pen', pen }, pen.at);
-  if (sheet !== null) touchable({ at: 'sheet' }, sheet);
+  for (const find of finds) touchable({ at: 'find', find }, find.at);
   if (phone !== null) touchable({ at: 'phone' }, phone);
   pressable({ at: 'sign' }, sign);
   pressable({ at: 'pin' }, pin);

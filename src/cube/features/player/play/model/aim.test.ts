@@ -5,6 +5,7 @@ import {
   type DoorWall,
   type Find,
   isSameWall,
+  type LooseSheet,
   type LyingPen,
   type Pose,
   type Shelf,
@@ -48,6 +49,13 @@ const at = (u: number, v: number, yaw: number): Pose => ({
   elevation: 0,
 });
 
+/** Where a thing lies in the room for the taking. */
+const LYING = {
+  room: { n: 3, x: 1n, y: 2n },
+  at: [0.5, 0, 0.3],
+  yaw: 0,
+} as const;
+
 const all: Pressable = { ...NONE_AROUND, shelf: null, sign: SIGN, isDoor };
 
 describe('aimOf', () => {
@@ -64,8 +72,12 @@ describe('aimOf', () => {
   });
 
   it('answers a sheet of paper within reach on the floor', () => {
-    const strewn = { ...all, sign: null, sheet: [0.5, 0, 0.3] as const };
-    assert.equal(aimOf(at(0.35, 0.3, 0), strewn)?.at, 'sheet');
+    const sheet: LooseSheet = { ...LYING, as: 'sheet', beat: 0 };
+    const strewn = { ...all, sign: null, finds: [sheet] };
+    assert.deepEqual(aimOf(at(0.35, 0.3, 0), strewn), {
+      at: 'find',
+      find: sheet,
+    });
     assert.equal(aimOf(at(0.35, 0.3, Math.PI), strewn), null);
     assert.equal(aimOf(at(0.25, 0.3, 0), strewn), null);
   });
@@ -119,14 +131,9 @@ describe('aimOf', () => {
 
 describe('aimFor', () => {
   const pose = at(0.35, 0.3, 0);
-  const spot = [0.5, 0, 0.3] as const;
-  const find: Find = {
-    room: { n: 3, x: 1n, y: 2n },
-    at: spot,
-    yaw: 0,
-    as: 'matches',
-    matches: 1,
-  };
+  const spot = LYING.at;
+  const find: Find = { ...LYING, as: 'matches', matches: 1 };
+  const finds = [find];
   const held: InHand = { ...takenOut('9/0/1'), handsUp: 1 };
   const lit: InHand = { ...held, state: 'lit' };
   const around: Pressable = { ...NONE_AROUND, shelf: null };
@@ -134,31 +141,30 @@ describe('aimFor', () => {
   it('takes a find and answers a phone whatever is in the hands, a lit match too', () => {
     for (const match of [null, held, lit]) {
       const body = { pose, match };
-      assert.equal(aimFor(body, { ...around, find })?.at, 'find');
+      assert.equal(aimFor(body, { ...around, finds })?.at, 'find');
       assert.equal(aimFor(body, { ...around, phone: spot })?.at, 'phone');
     }
   });
 
   it('leaves a find by a mannequin alone while a match is to be put to them', () => {
-    const both = { ...around, find, chest: spot };
+    const both = { ...around, finds, chest: spot };
     assert.equal(aimFor({ pose, match: lit }, both), null);
     assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
   });
 
   it('tells a pen from the find it lies beside by which is looked at', () => {
-    const { room, yaw } = find;
     const pen: LyingPen = {
-      room,
-      yaw,
+      ...LYING,
       at: [0.5, 0, 0.34],
       as: 'pen',
       kind: 'ballpoint',
       ink: 0,
     };
     const turned = at(0.35, 0.3, 0.3);
-    const both = { ...around, find, pen };
-    assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
-    assert.equal(aimFor({ pose: turned, match: null }, both)?.at, 'pen');
+    const both = { ...around, finds: [find, pen] };
+    const looked = (from: Pose) => aimFor({ pose: from, match: null }, both);
+    assert.deepEqual(looked(pose), { at: 'find', find });
+    assert.deepEqual(looked(turned), { at: 'find', find: pen });
     const mannequin = { ...both, chest: spot };
     assert.equal(aimFor({ pose: turned, match: lit }, mannequin), null);
   });

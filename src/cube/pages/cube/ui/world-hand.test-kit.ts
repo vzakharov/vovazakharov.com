@@ -5,8 +5,9 @@ import {
   type Find,
   matchboxPriceOf,
   type Room,
+  type Takeable,
 } from '@/cube/entities/world';
-import { type Aim, standingAt } from '@/cube/features/player';
+import { type Aim, type Player, standingAt } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { NOBODY_SIGNED_IN } from '../lib/nobody';
@@ -20,9 +21,18 @@ export const RICH = 10 * matchboxPriceOf(1, 1);
 
 export const PLAYER = standingAt(arrivedOn(1));
 
+/** Where a thing lies in it for the taking. */
+export const LYING = { room: ROOM, at: [0.5, 0, 0.5], yaw: 0 } as const;
+
 export const lies = (as: Find['as'], matches: number): Aim => ({
   at: 'find',
-  find: { room: ROOM, at: [0.5, 0, 0.5], yaw: 0, as, matches },
+  find: { ...LYING, as, matches },
+});
+
+/** The player with a hand on its way to `find`. */
+export const reachingFor = (find: Takeable): Player => ({
+  ...PLAYER,
+  found: { find, stage: 'reaching', foundFor: 0, told: null },
 });
 
 /** What a frame knows of rooms with nothing in them. */

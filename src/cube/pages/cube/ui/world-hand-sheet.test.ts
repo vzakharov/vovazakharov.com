@@ -8,11 +8,13 @@ import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   type Held,
+  type LooseSheet,
   type LyingPen,
   penPriceOf,
   pinPriceOf,
   roomKey,
   sheetPriceOf,
+  type Takeable,
   UNALTERED,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
@@ -24,8 +26,10 @@ import {
   handAt,
   handOver,
   holding,
+  LYING,
   NOTHING_NEAR,
   PLAYER,
+  reachingFor,
   ROOM,
 } from './world-hand.test-kit';
 
@@ -70,49 +74,64 @@ function granted(
   return { asked, link };
 }
 
-/** What `hand` says once it has looked away from all there is to take. */
-async function saidAfter(link: Partial<WorldLink>, aim: Aim) {
+/**
+ * What a hand that has reached `find` says of it, once it is told of it and
+ * looks away from all else there is to take, and the world it then sees.
+ */
+async function taken(link: Partial<WorldLink>, find: Takeable) {
   const said: Array<MatchesPrompt | null> = [];
   const hand = handOver(link, {
     show: (prompt) => {
       said.push(prompt);
     },
   });
-  hand.press(aim, PLAYER);
+  const nothing = { aim: null, target: null };
+  hand.follow(reachingFor(find), nothing);
   await setImmediate();
-  hand.follow(PLAYER, { aim: null, target: null });
-  return said.at(-1)?.line;
+  hand.follow(PLAYER, nothing);
+  return { line: said.at(-1)?.line, altered: hand.altered() };
 }
 
 describe('worldHand by a sheet of paper', () => {
-  const sheet: Aim = { at: 'sheet' };
+  const find: LooseSheet = { ...LYING, as: 'sheet', beat: 5 };
+  const sheet: Aim = { at: 'find', find };
   const price = sheetPriceOf(1);
 
-  it('puts it in the pocket for its price, and nothing before the player', async () => {
-    const { asked, link } = granted(price, {}, { sheet: SHEET });
-    const { line, tag, press, jotted } = handAt(link, sheet);
+  it('offers it for its price, and puts nothing before the player', () => {
+    const { line, tag, press, jotted } = handAt(holding(price), sheet);
     assert.deepEqual(line(), { says: 'take' });
     assert.deepEqual(tag(), { on: 'sheet', price });
     assert.equal(press(), true);
+    assert.deepEqual(jotted, []);
+  });
+
+  it('asks for it, and has it gone from the floor before the world says so', async () => {
+    const { asked, link } = granted(price, {}, { sheet: SHEET });
+    const { altered } = await taken(link, find);
     assert.deepEqual(asked, [
       { do: 'pick', what: 'sheet', room: roomKey(ROOM) },
     ]);
-    await setImmediate();
-    assert.deepEqual(jotted, []);
+    assert.equal(altered.sheets.get(roomKey(ROOM)), find.beat);
+    const since = new Map([[roomKey(ROOM), find.beat + 1]]);
+    const world = { ...UNALTERED, sheets: since };
+    const later = await taken({ ...link, altered: () => world }, find);
+    assert.equal(later.altered.sheets.get(roomKey(ROOM)), find.beat + 1);
   });
 
   it('says what is next: a pen, or, with one, to draw', async () => {
     const bare = granted(price, {}, { sheet: SHEET });
-    assert.deepEqual(await saidAfter(bare.link, sheet), { says: 'needs-pen' });
+    const { line } = await taken(bare.link, find);
+    assert.deepEqual(line, { says: 'needs-pen' });
     const armed = granted(price, { pens: [PEN] }, { sheet: SHEET });
-    assert.deepEqual(await saidAfter(armed.link, sheet), { says: 'draw' });
+    const next = await taken(armed.link, find);
+    assert.deepEqual(next.line, { says: 'draw' });
   });
 
-  it('says why the world refuses', async () => {
-    const lost = handAt({ ...holding(price), ask: async () => GONE }, sheet);
-    lost.press();
-    await setImmediate();
-    assert.deepEqual(lost.line(), { says: 'refused', why: 'nothing-there' });
+  it('says why the world refuses, and leaves it where it was', async () => {
+    const link = { ...holding(price), ask: async () => GONE };
+    const { line, altered } = await taken(link, find);
+    assert.deepEqual(line, { says: 'refused', why: 'nothing-there' });
+    assert.equal(altered.sheets.size, 0);
   });
 
   it('is out of reach to whoever is short of its price or holds one already', () => {
@@ -126,13 +145,7 @@ describe('worldHand by a sheet of paper', () => {
 });
 
 describe('worldHand by a pen', () => {
-  const lying: LyingPen = {
-    room: ROOM,
-    at: [0.5, 0.1, 0.5],
-    yaw: 0,
-    as: 'pen',
-    ...pick(PEN, 'kind', 'ink'),
-  };
+  const lying: LyingPen = { ...LYING, as: 'pen', ...pick(PEN, 'kind', 'ink') };
   const first: LyingPen = { ...lying, isWelcome: true };
   const price = penPriceOf(1);
   const own = { ...PEN, room: roomKey(ROOM) };
@@ -143,36 +156,37 @@ describe('worldHand by a pen', () => {
       { pens: [PEN] },
       { pens: [PEN, own] },
     );
-    const { line, tag, press } = handAt(link, { at: 'pen', pen: lying });
+    const { line, tag, press } = handAt(link, { at: 'find', find: lying });
     assert.deepEqual(line(), { says: 'take' });
     assert.deepEqual(tag(), { on: 'pen', price });
     assert.equal(press(), true);
+    const { altered } = await taken(link, lying);
     assert.deepEqual(asked, [
       { do: 'pick', what: 'pen', ...pick(own, 'room') },
     ]);
-    await setImmediate();
-    const poor = handAt(holding(price - 1), { at: 'pen', pen: lying });
+    assert.ok(altered.pens.has(own.room));
+    const poor = handAt(holding(price - 1), { at: 'find', find: lying });
     assert.deepEqual(poor.line(), { says: 'short' });
   });
 
   it('has the first be a gift, and says to find paper', async () => {
     const { link } = granted(0, {}, { pens: [own] });
-    const { line, tag } = handAt(link, { at: 'pen', pen: first });
+    const { line, tag } = handAt(link, { at: 'find', find: first });
     assert.deepEqual(line(), { says: 'take' });
     assert.deepEqual(tag(), { on: 'first-pen', price: 0 });
-    const said = await saidAfter(link, { at: 'pen', pen: first });
-    assert.deepEqual(said, { says: 'needs-sheet' });
+    const next = await taken(link, first);
+    assert.deepEqual(next.line, { says: 'needs-sheet' });
   });
 
   it('is there until it is taken by anybody, or, a gift, by this player', () => {
     const known = { ...NOTHING_NEAR, penIn: () => lying };
-    const penSeen = (link: Partial<WorldLink>) =>
-      handOver(link, {}).around(PLAYER, known, 0).pen;
-    assert.equal(penSeen({}), lying);
+    const seen = (link: Partial<WorldLink>) =>
+      handOver(link, {}).around(PLAYER, known, 0).finds;
+    assert.deepEqual(seen({}), [lying]);
     const altered = { ...UNALTERED, pens: new Set([roomKey(PLAYER.pose)]) };
-    assert.equal(penSeen({ altered: () => altered }), null);
+    assert.deepEqual(seen({ altered: () => altered }), []);
     const pens = [{ ...PEN, room: roomKey(PLAYER.pose) }];
-    assert.equal(penSeen(having(0, { pens })), null);
+    assert.deepEqual(seen(having(0, { pens })), []);
   });
 });
 

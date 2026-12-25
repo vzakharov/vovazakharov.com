@@ -1,0 +1,106 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import {
+  chargeFor,
+  chargeForPen,
+  fineOf,
+  type Held,
+  pinPriceOf,
+  pocketed,
+  type Purse,
+  roomKey,
+  sheetPriceOf,
+  type Takeable,
+} from '@/cube/entities/world';
+import { askedOf, type Player, type Pressed } from '@/cube/features/player';
+
+import type { Drawable, Tag, Tagged } from './matches-prompt';
+
+/** What a press would take or pin, or a match set alight, and why it would not, if anything stands in its way. */
+export type Offered = Tagged & {
+  why: Extract<
+    Denial,
+    'short' | 'no-box' | 'full' | 'has-sheet' | 'no-sheet'
+  > | null;
+};
+
+/** What a press at `find` would take for a player with `purse`; `priced` is an offer of what a tag says, if they can pay it. */
+function takenFrom(
+  find: Takeable,
+  purse: Purse | null,
+  priced: (tag: Tag) => Offered,
+): Offered {
+  if (find.as === 'sheet') {
+    const tag: Tag = { on: 'sheet', price: sheetPriceOf(find.room.n) };
+    const isHeld = purse !== null && purse.sheet !== null;
+    return isHeld ? { tag, why: 'has-sheet' } : priced(tag);
+  }
+  if (find.as === 'pen') {
+    const on = find.isWelcome === true ? 'first-pen' : 'pen';
+    return priced({ on, price: chargeForPen(find) });
+  }
+  const tagged = (count: number): Tag => ({
+    on:
+      find.isWelcome === true
+        ? 'welcome'
+        : find.as === 'matchbox'
+          ? 'matchbox'
+          : 'match',
+    price: chargeFor(find, count),
+  });
+  const got = purse === null ? null : pocketed(purse.matchboxes, find);
+  return typeof got === 'string'
+    ? { tag: tagged(find.matches), why: got }
+    : priced(tagged(got?.gained ?? find.matches));
+}
+
+/** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
+export function offeredTo(
+  { pose: { n } }: Player,
+  { aim, target }: Pressed,
+  purse: Purse | null,
+): Offered | null {
+  const priced = (tag: Tag): Offered => {
+    const isShort = purse !== null && purse.balance < tag.price;
+    return { tag, why: isShort ? 'short' : null };
+  };
+  if (target !== null) return priced({ on: 'arson', price: fineOf(n) });
+  if (aim?.at === 'pin') {
+    const tag: Tag = { on: 'pin', price: pinPriceOf(n) };
+    const isBare = purse !== null && purse.sheet === null;
+    return isBare ? { tag, why: 'no-sheet' } : priced(tag);
+  }
+  return aim?.at === 'find' ? takenFrom(aim.find, purse, priced) : null;
+}
+
+/** What taking `find` asks of the world. */
+const takingOf = ({ as, room }: Takeable): Asked =>
+  as === 'pen' || as === 'sheet'
+    ? { do: 'pick', what: as, room: roomKey(room) }
+    : { do: 'take', room: roomKey(room) };
+
+/** What `player` waits to be told of, as it is asked of the world; null where it waits for nothing. */
+export function askedBy(player: Player): Asked | null {
+  const { pose, match, found } = player;
+  const does = askedOf(player);
+  if (does === null) return null;
+  if (does === 'take' && found !== null) return takingOf(found.find);
+  if (match === null) {
+    throw new Error('A mannequin is lit with no match in the hand');
+  }
+  return { do: 'light', room: roomKey(pose), ...pick(match, 'box') };
+}
+
+/** What whoever has just picked `find` up, and has `held`, is to do next, null where it is nothing to draw with. */
+export const nextOf = (
+  { as }: Takeable,
+  { sheet, pens }: Held,
+): Drawable | null =>
+  as !== 'pen' && as !== 'sheet'
+    ? null
+    : sheet === null
+      ? 'needs-sheet'
+      : pens.length === 0
+        ? 'needs-pen'
+        : 'draw';

@@ -1,9 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Find,
   portalNear,
   type Pose,
+  type Takeable,
   UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
@@ -45,7 +45,7 @@ export function frameAt(
  */
 export function takenFind(
   pose: Pose,
-  find: Find,
+  find: Takeable,
   moving: Partial<Input> = {},
 ): Player[] {
   const ANSWERED_AFTER = 0.3;
@@ -63,7 +63,7 @@ export function takenFind(
       use: played.length === 1,
       told: waited > ANSWERED_AFTER ? 'done' : null,
     };
-    const around = { ...NONE_AROUND, find };
+    const around = { ...NONE_AROUND, finds: [find] };
     played.push(play(was, input, PLAYED_FRAME, plantedWalls, null, around));
   } while (played.at(-1)?.found !== null);
   return played;

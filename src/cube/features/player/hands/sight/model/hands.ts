@@ -12,9 +12,9 @@ import {
 
 import { glimpse, type Look, type Player, viewOf } from '../../../body';
 import { hand, inAxes, LOOSE } from '../../../hand';
+import { pocketingHand } from '../../find';
 import { matchHands, thrownQuads } from '../../match';
 import { takingHand } from './held';
-import { pocketingHand } from './pocketing';
 
 /** Where the wrists are held before the eyes: ahead, to each side, below. */
 const HELD: Vec3 = [0.07, 0.034, -0.04];
@@ -73,7 +73,7 @@ function inSight(player: Player, halfAcross: number): Quad[] {
         ? lookedAt(pose, act.shrinkLook, act.actFor)
         : found === null
           ? []
-          : pocketingHand(pose, found);
+          : pocketingHand(pose, found, halfAcross);
   const isMatchSeen = match !== null && match.handsUp > 0;
   return isMatchSeen
     ? [...taking, ...matchHands(player, match, halfAcross)]

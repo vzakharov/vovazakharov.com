@@ -4,6 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import {
+  type Find,
   fineOf,
   matchboxPriceOf,
   matchesPriceOf,
@@ -19,8 +20,10 @@ import {
   handOver,
   holding,
   lies,
+  LYING,
   NOTHING_NEAR,
   PLAYER,
+  reachingFor,
   RICH,
   ROOM,
 } from './world-hand.test-kit';
@@ -91,27 +94,24 @@ describe('worldHand by a matchbox', () => {
         },
       },
     );
-    const aim = lies('matchbox', 2);
-    assert.ok(aim.at === 'find');
-    const { find } = aim;
+    const find: Find = { ...LYING, as: 'matchbox', matches: 2 };
     const known = { ...NOTHING_NEAR, lyingIn: () => find };
-    const lying = () => hand.around(PLAYER, known, 0).find;
-    assert.equal(lying(), find);
+    const lying = () => hand.around(PLAYER, known, 0).finds;
+    assert.deepEqual(lying(), [find]);
     const taking: Player = {
-      ...PLAYER,
+      ...reachingFor(find),
       pose: { ...PLAYER.pose, x: 1n },
-      found: { find, stage: 'reaching', foundFor: 0, told: null },
     };
     const nothing = { aim: null, target: null };
     hand.follow(taking, nothing);
     hand.follow(taking, nothing);
     assert.deepEqual(asked, [{ do: 'take', room: roomKey(ROOM) }]);
-    assert.equal(lying(), null);
+    assert.deepEqual(lying(), []);
     assert.equal(hand.heard(taking).told, null);
     answer.resolve(null);
     await setImmediate();
     assert.equal(hand.heard(taking).told, 'done');
-    assert.equal(lying(), null);
+    assert.deepEqual(lying(), []);
   });
 });
 
@@ -160,14 +160,7 @@ const lineWith = (
 describe('worldHand by the welcome matchbox', () => {
   const welcome: Aim = {
     at: 'find',
-    find: {
-      room: ROOM,
-      at: [0.5, 0, 0.5],
-      yaw: 0,
-      as: 'matchbox',
-      matches: 1,
-      isWelcome: true,
-    },
+    find: { ...LYING, as: 'matchbox', matches: 1, isWelcome: true },
   };
 
   it('is a gift, to a player with no cubles too', () => {

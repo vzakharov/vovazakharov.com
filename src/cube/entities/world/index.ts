@@ -93,6 +93,7 @@ export {
   type SignMount,
 } from './model/mount';
 export {
+  capAt,
   chargeForPen,
   FIRST_PEN,
   inkOf,
@@ -214,7 +215,7 @@ export {
   suiteOf,
   suitesOf,
 } from './model/suite';
-export { lyingAt, type Takeable } from './model/takeable';
+export { isOpenable, lyingAt, type Takeable } from './model/takeable';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { eastKind, type Opened, openingsOf } from './model/wall-kinds';

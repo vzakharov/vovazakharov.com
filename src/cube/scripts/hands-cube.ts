@@ -1,27 +1,24 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
  * lying on a crate, a lab bench and the floor, from across the room and from
- * arm's length; one being taken, as a sheet, and by a body running past; a
- * match put to a mannequin, on a light floor and on a dark one, as a sheet and
- * in four frames whole; the same match thrown away; one lit alone in the dark,
- * down to its end; a box in the hands looked at, a full one and an empty; the
- * row of matchboxes and the inventory, on a desktop and on a phone; and the
- * welcome matchbox lying, taken and carried. The world's answers are given
- * here, not by a server.
+ * arm's length; one being taken, as a sheet, and by a body running past; a pen
+ * of each kind and a sheet of paper being taken; a match put to a mannequin, on
+ * a light floor and on a dark one, as a sheet and in four frames whole; the
+ * same match thrown away; one lit alone in the dark, down to its end; a box in
+ * the hands looked at, a full one and an empty; the row of matchboxes and the
+ * inventory, on a desktop and on a phone; and the welcome matchbox lying, taken
+ * and carried. The world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
- *   pnpm hands:cube --only strike    # or lying, take, run, throw, alone, view, row, inventory, welcome, by commas
+ *   pnpm hands:cube --only strike    # or lying, take, paper, run, throw, alone, view, row, inventory, welcome, by commas
  *   pnpm hands:cube --out <dir>      # frames there instead
  *   pnpm hands:cube --size 640x400   # that small, and several times as fast
  *   pnpm hands:cube --sheets none    # no sheets
  *   pnpm hands:cube --light 5 --dark 14 --unlit 43   # on those floors
  */
 
-import path from 'node:path';
-
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import {
-  type Find,
   fineOf,
   matchboxPriceOf,
   matchesPriceOf,
@@ -39,6 +36,12 @@ import {
   withCubePage,
 } from './lib/cube-page';
 import {
+  HANDS_SHEETS,
+  handsFrame,
+  SHEET_ACROSS,
+  SHEET_EVERY,
+} from './lib/hands-frames';
+import {
   frameAt,
   lightingUp,
   lookedInto,
@@ -55,26 +58,15 @@ import {
   unlitOn,
   welcomed,
 } from './lib/hands-stage';
+import { paper, take, takingShot } from './lib/hands-taking';
 
 import { flag } from '@/kernel/scripts/lib/argv';
-import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
-
-const FRAMES = path.resolve(
-  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube-hands'),
-);
-
-const frame = (name: string): string => path.join(FRAMES, name);
 
 const [width = VIEWPORT.width, height = VIEWPORT.height] = (flag('size') ?? '')
   .split('x')
   .filter(Boolean)
   .map(Number);
-const SHEETS = flag('sheets') !== 'none';
-
-/** Simulated frames between two of a sheet, and how many it has across. */
-const EVERY = 6;
-const COLUMNS = 6;
 
 /** What lies where, and so what it lies on. */
 const LYING = [
@@ -87,66 +79,28 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
   await inTurn(LYING, async ({ what, n, up }) => {
     const box = findOn('matchbox', n, up);
     await shoot(
-      frame(`lying-${what}-far.jpg`),
+      handsFrame(`lying-${what}-far.jpg`),
       eyeOn(box.room, box.at, 0.45, 0.3),
     );
     await prompt({
       line: { says: 'take' },
       tag: { on: 'matchbox', price: matchboxPriceOf(n, box.matches) },
     });
-    await shoot(frame(`lying-${what}.jpg`), eyeOn(box.room, box.at, 0.15, 0.2));
+    await shoot(
+      handsFrame(`lying-${what}.jpg`),
+      eyeOn(box.room, box.at, 0.15, 0.2),
+    );
     const { room, at } = findOn('matches', n, up);
     await prompt({
       line: { says: 'take' },
       tag: { on: 'match', price: matchesPriceOf(n, 1) },
     });
-    await shoot(frame(`lying-${what}-matches.jpg`), eyeOn(room, at, 0.15, 0.2));
+    await shoot(
+      handsFrame(`lying-${what}-matches.jpg`),
+      eyeOn(room, at, 0.15, 0.2),
+    );
     await prompt(null);
   });
-}
-
-/** The frames of a find taken shot whole: seconds from when it left where it lay. */
-const HELD = {
-  matches: [{ what: 'in-hand', from: 0.5 }],
-  matchbox: [
-    { what: 'in-hand', from: 0.5 },
-    { what: 'opening', from: 1.15 },
-    { what: 'open', from: 1.8 },
-  ],
-} as const;
-
-/** Takes `find`, as frames named after `name`. */
-async function taking(
-  { shoot, sheet }: CubePage,
-  name: string,
-  find: Find,
-): Promise<void> {
-  const start = eyeOn(find.room, find.at, 0.16, 0.2);
-  const played = takenFind(start, find);
-  const key = roomKey(find.room);
-  const goneFrom = (player: Player): string[] =>
-    player.found?.told === 'done' || player.found === null ? [key] : [];
-  const frames = played
-    .filter((_, index) => index % EVERY === 0)
-    .map(
-      (player): SheetFrame => ({
-        staged: stagedHands(player, goneFrom(player)),
-        prompt: null,
-      }),
-    );
-  if (SHEETS) await sheet(frame(`${name}.webp`), frames, COLUMNS);
-  await inTurn(HELD[find.as], async ({ what, from }) => {
-    const looked = played.find(
-      ({ found }) => found?.stage === 'raising' && found.foundFor >= from,
-    );
-    if (looked === undefined) throw new Error(`Never ${what}`);
-    await shoot(frame(`${name}-${what}.jpg`), ...stagedHands(looked, [key]));
-  });
-}
-
-async function take(page: CubePage): Promise<void> {
-  await taking(page, 'take', findOn('matchbox', 6, 0.8));
-  await taking(page, 'take-loose', findOn('matches', 6, 0.8));
 }
 
 /** The moments of a find taken by a body that runs by it, in seconds from the press. */
@@ -168,7 +122,7 @@ async function running({ shoot, prompt }: CubePage): Promise<void> {
   await inTurn(RUNNING, async ({ what, at }) => {
     const found = frameAt(played, at, what);
     const gone = found.found?.told === 'done' ? [roomKey(find.room)] : [];
-    await shoot(frame(`run-${what}.jpg`), ...stagedHands(found, gone));
+    await shoot(handsFrame(`run-${what}.jpg`), ...stagedHands(found, gone));
   });
 }
 
@@ -208,7 +162,7 @@ async function throwing(
   await inTurn(THROWN, async ({ what, at }) => {
     const found = played[letGo + Math.round(at / PLAYED_FRAME)];
     if (letGo < 0 || found === undefined) throw new Error(`Never ${what}`);
-    await shoot(frame(`${name}-${what}.jpg`), ...stagedHands(found));
+    await shoot(handsFrame(`${name}-${what}.jpg`), ...stagedHands(found));
   });
 }
 
@@ -232,21 +186,24 @@ async function strike(page: CubePage): Promise<void> {
         line: says === null ? null : { says },
         tag: { on: 'arson', price: fineOf(n) },
       });
-      await shoot(frame(`strike-${what}-${phase}.jpg`), ...stagedHands(found));
+      await shoot(
+        handsFrame(`strike-${what}-${phase}.jpg`),
+        ...stagedHands(found),
+      );
     });
     await prompt(null);
-    if (!SHEETS) return;
+    if (!HANDS_SHEETS) return;
     await sheet(
-      frame(`strike-${what}.webp`),
+      handsFrame(`strike-${what}.webp`),
       played
-        .filter((_, index) => index % (EVERY * 2) === 0)
+        .filter((_, index) => index % (SHEET_EVERY * 2) === 0)
         .map(
           (player): SheetFrame => ({
             staged: stagedHands(player),
             prompt: null,
           }),
         ),
-      COLUMNS,
+      SHEET_ACROSS,
     );
   });
 }
@@ -270,7 +227,7 @@ async function alone({ shoot, prompt }: CubePage): Promise<void> {
       await prompt(
         says === null ? null : { line: { says, key: '1' }, tag: null },
       );
-      await shoot(frame(`alone-${what}.jpg`), ...stagedHands(found));
+      await shoot(handsFrame(`alone-${what}.jpg`), ...stagedHands(found));
     },
   );
 }
@@ -291,13 +248,13 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
     ],
     async ({ what, at: when, from }) => {
       const found = frameAt(from, when, what);
-      await shoot(frame(`view-${what}.jpg`), ...stagedHands(found));
+      await shoot(handsFrame(`view-${what}.jpg`), ...stagedHands(found));
     },
   );
   await asPhone();
   const up = frameAt(full, 2.4, 'up');
   await shoot(
-    frame('view-phone.jpg'),
+    handsFrame('view-phone.jpg'),
     ...stagedHands(up, [], halfAcrossOf(PHONE.width / PHONE.height)),
   );
 }
@@ -320,7 +277,7 @@ async function row(page: CubePage): Promise<void> {
   await prompt({ line: { says: 'strike', key: '2' }, tag: null });
   const shown = async (what: string): Promise<void> => {
     await carry({ held: HAVING, out });
-    await shoot(frame(`row-${what}.jpg`), ...stagedHands(held));
+    await shoot(handsFrame(`row-${what}.jpg`), ...stagedHands(held));
   };
   await shown('desktop');
   await asPhone();
@@ -332,9 +289,9 @@ async function inventory(page: CubePage): Promise<void> {
   const { room, at } = findOn('matchbox', 6, 0.8);
   const pose = eyeOn(room, at, 0.3, 0.2);
   await openInventory(HAVING);
-  await shoot(frame('inventory-desktop.jpg'), pose);
+  await shoot(handsFrame('inventory-desktop.jpg'), pose);
   await asPhone();
-  await shoot(frame('inventory-phone.jpg'), pose);
+  await shoot(handsFrame('inventory-phone.jpg'), pose);
 }
 
 /** Where it lies, as one comes upon it; taken; and among the player's others. */
@@ -342,20 +299,21 @@ async function welcome(page: CubePage): Promise<void> {
   const { shoot, prompt, openInventory } = page;
   const find = await welcomed();
   const { room, at } = find;
-  await shoot(frame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
+  await shoot(handsFrame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
   await prompt({ line: { says: 'take' }, tag: { on: 'welcome', price: 0 } });
-  await shoot(frame('welcome-near.jpg'), eyeOn(room, at, 0.14));
+  await shoot(handsFrame('welcome-near.jpg'), eyeOn(room, at, 0.14));
   await prompt(null);
-  await taking(page, 'welcome', find);
+  await takingShot(page, 'welcome', find);
   const first = { room: roomKey(room), matches: 1 };
   const matchboxes = [first, ...HAVING.matchboxes.slice(0, 5)];
   await openInventory({ ...HAVING, matchboxes });
-  await shoot(frame('welcome-inventory.jpg'), eyeOn(room, at, 0.3));
+  await shoot(handsFrame('welcome-inventory.jpg'), eyeOn(room, at, 0.3));
 }
 
 const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
   lying,
   take,
+  paper,
   run: running,
   strike,
   throw: throwAway,

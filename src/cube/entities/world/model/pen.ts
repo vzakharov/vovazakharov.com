@@ -100,6 +100,15 @@ const BALL: readonly Cut[] = [
 /** How far the cap comes off, of the pen's length: clear of the tip. */
 const CAP_COMES = 0.62;
 
+/**
+ * How far along a pen of `kind`, 0 to 1 from its tail, the middle of its cap is
+ * while that is `drawn` of the way off, null where it has none.
+ */
+export function capAt(kind: PenKind, { drawn }: Drawn): number | null {
+  const { capFrom } = PEN_SHAPES[kind];
+  return capFrom === null ? null : (capFrom + 1) / 2 + drawn * CAP_COMES;
+}
+
 const CAPPED: Drawn = { drawn: 0 };
 
 /**

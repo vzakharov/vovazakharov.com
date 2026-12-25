@@ -1,12 +1,10 @@
 import {
-  blended,
   dot,
   MATCHBOX,
   plus,
   squared,
   type ThingAt,
   times,
-  unit,
   type Vec3,
 } from '@/cube/entities/world';
 
@@ -40,21 +38,6 @@ export function inHand(
   return {
     centred: plus(at, times(along, BOX_OUT * scale * CM)),
     lengthwise: along,
-    faceward: up,
-  };
-}
-
-/** A box `share` of the way from lying as `a` to being held as `b`. */
-export function boxBetween(a: ThingAt, b: ThingAt, share: number): ThingAt {
-  const up = unit(blended(a.faceward, b.faceward, share));
-  // The nearer end leads, so the box never turns end over end.
-  const lead = times(
-    a.lengthwise,
-    dot(a.lengthwise, b.lengthwise) < 0 ? -1 : 1,
-  );
-  return {
-    centred: blended(a.centred, b.centred, share),
-    lengthwise: squared(blended(lead, b.lengthwise, share), up),
     faceward: up,
   };
 }

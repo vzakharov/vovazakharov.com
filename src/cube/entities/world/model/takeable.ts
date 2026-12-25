@@ -17,6 +17,11 @@ const THICK = {
   sheet: SHEET_SIZE.thick,
 } as const;
 
+/** Whether `thing` has a part that is drawn out and put back: a matchbox's tray, or a pen's cap. */
+export const isOpenable = (thing: Takeable): boolean =>
+  thing.as === 'matchbox' ||
+  (thing.as === 'pen' && PEN_SHAPES[thing.kind].capFrom !== null);
+
 /** `thing` where it lies, face up. */
 export const lyingAt = (thing: Takeable): ThingAt => ({
   centred: plus(

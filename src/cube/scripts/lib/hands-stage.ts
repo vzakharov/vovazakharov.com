@@ -2,6 +2,7 @@ import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Find,
+  type LyingPen,
   planted,
   type Pose,
   type Room,
@@ -9,7 +10,7 @@ import {
   UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
-import { findIn, welcomeIn } from '@/cube/features/decor';
+import { findIn, lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT, labelWelcome } from '@/cube/features/player';
 
@@ -28,6 +29,16 @@ export function findOn(as: Find['as'], n: number, metres: number): Find {
     }
   }
   throw new Error(`No ${as} ${String(metres)} m up on floor ${String(n)}`);
+}
+
+/** A pen of floor `n`, of whatever kind it is there. */
+export async function penOn(n: number): Promise<LyingPen> {
+  const welcome = await welcomeIn(planted);
+  for (const setting of settingsOn(n, SEARCHED)) {
+    const pen = penLyingIn(setting, lyingIn(setting, welcome), welcome);
+    if (pen !== null) return pen;
+  }
+  throw new Error(`No pen on floor ${String(n)}`);
 }
 
 /** The matchbox each player is welcomed with, its label known to the hands from here on. */

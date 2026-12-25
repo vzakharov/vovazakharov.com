@@ -17,7 +17,8 @@ import {
   type View,
   type Viewing,
 } from '../../../body';
-import { boxBetween, fromEye } from './boxed';
+import { fromEye } from './boxed';
+import { leading, thingBetween } from './carried';
 import type { Coming } from './pinch';
 
 /** Where the middle of a box looked at is held. */
@@ -67,12 +68,13 @@ export function lookedOver(
     centred,
     times(plus(times(lengthwise, HOLD.left), times(upward, HOLD.down)), -scale),
   );
+  const viewed = { centred, lengthwise, faceward };
   return {
     coming: {
       ...coming,
       at: blended(coming.at, hold, up),
       arm: blended(coming.arm, from(ELBOW), up),
     },
-    at: boxBetween(at, { centred, lengthwise, faceward }, up),
+    at: thingBetween(leading(at, viewed), viewed, up),
   };
 }
