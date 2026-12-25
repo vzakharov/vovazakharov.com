@@ -5,7 +5,7 @@ import { cellAt, gapAcross, gapAlong, OFF } from './board';
 import { apart, NOBODY } from './bodies';
 import { apply, end, HUSHED, type Meeting, other, spot } from './effects';
 import type { Game, Tell } from './game';
-import { pullAt } from './motion';
+import { pullAt } from './slope';
 import {
   AT,
   HEADING,

@@ -24,6 +24,7 @@ import { meet, meetAll } from './meeting';
 import { goOn, keepTrace, tracedAt } from './motion';
 import { renew } from './places';
 import { clearRows } from './rows';
+import { turnSlope } from './slope';
 import { steerPlayer } from './steering';
 import {
   AT,
@@ -139,7 +140,7 @@ function runDown(game: Game, world: World, tell: Tell): void {
   }
   const now = whole(world, AT.tick);
   if (laws.turns > 0 && now % laws.turns === 0) {
-    world.whole[AT.down] = (whole(world, AT.down) + 1) % 4;
+    turnSlope(game, world, 1);
     tell('flip', YOU, game.wide / 2, game.tall / 2);
   }
   if (laws.closing > 0 && now % laws.closing === 0) closeIn(game, world);

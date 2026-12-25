@@ -198,14 +198,25 @@ export const TIMES = [
 ] as const;
 export type Time = (typeof TIMES)[number];
 
-/** Which way things fall. */
-export const PULLS = ['none', 'down', 'centre'] as const;
+/** Which way is down: whatever is loose goes there. */
+export const PULLS = [
+  /** Down, but for bodies, which nothing pulls at. */
+  'none',
+  'down',
+  'left',
+  'right',
+  /** To the middle of the board, and away from it. */
+  'centre',
+  'out',
+  /** To the player, wherever they are. */
+  'player',
+] as const;
 export type Pull = (typeof PULLS)[number];
 
 export type Laws = {
   edges: Edges;
   pull: Pull;
-  /** Ticks between the pull's quarter turns; 0 for never. */
+  /** Ticks between the pull's quarter turns, or its turning over where it goes to a point; 0 for never. */
   turns: number;
   time: Time;
   /** How far the player sees; 0 for all of it. */

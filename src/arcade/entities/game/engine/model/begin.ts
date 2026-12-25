@@ -4,6 +4,7 @@ import { layOut } from './arena';
 import { columnOf, OFF, rowOf } from './board';
 import { bring } from './bodies';
 import { type Game, type Tell, TELL_NOBODY } from './game';
+import { firstTurn } from './levels';
 import { keepTrace } from './motion';
 import { enterPiece } from './piece';
 import { bringIn, cellFor, strew } from './places';
@@ -26,10 +27,10 @@ export function comeIn(
     bring(game, world, YOU, wide / 2, tall - 0.5, 24);
     return;
   }
+  // What the place began as is what they come into, and stand on.
+  world.whole[AT.down] = firstTurn(laws.pull);
   const cell = cellFor(game, world, YOU, 0);
   if (cell === OFF) return;
-  // Something to stand on is under the player when they come, whatever the plan.
-  if (laws.pull === 'down') world.whole[AT.down] = 0;
   bring(
     game,
     world,
@@ -57,6 +58,7 @@ export function begin(
     [AT.score]: carried?.score ?? 0,
     [AT.lives]: carried?.lives ?? lives,
     [AT.round]: round,
+    [AT.down]: firstTurn(laws.pull),
     [AT.march]: 1,
     [AT.safe]: TICKS,
     [AT.tail]: laws.tail,
@@ -66,11 +68,15 @@ export function begin(
   });
   world.fraction[METER] = meter?.full ?? 0;
   layOut(game, world);
+  // Whoever comes in may have to stand on it.
+  for (const [kind, { stock }] of kinds.entries()) {
+    if (stock.place === 'core') strew(game, world, kind, 'core');
+  }
   comeIn(game, world);
   for (const [kind, { stock }] of kinds.entries()) {
     if (kind === YOU) continue;
     const { place, count, more } = stock;
-    if (count === 0) continue;
+    if (count === 0 || place === 'core') continue;
     const isSide = place === 'ours' || place === 'theirs';
     if (
       place === 'everywhere' ||

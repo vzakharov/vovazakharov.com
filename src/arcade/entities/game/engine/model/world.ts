@@ -27,7 +27,7 @@ export const AT = {
   scared: 8,
   /** Ticks the aim has held. */
   held: 9,
-  /** Which way things fall, in quarter turns from down. */
+  /** Which way things fall, in quarter turns from down; where that is to a point, 0 for to it and 2 for from it. */
   down: 10,
   /** The first tick the button works again. */
   ready: 11,
@@ -68,6 +68,8 @@ export const AT = {
   pushed: 32,
   /** What was held the tick before. */
   was: 33,
+  /** Which way the piece goes down, in quarter turns from down. */
+  way: 34,
   /** The first tick a kind may come in again, by kind. */
   due: 36,
   /** How many of each kind there are. */

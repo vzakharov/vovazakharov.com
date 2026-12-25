@@ -8,11 +8,14 @@ import {
   type Deed,
   type Design,
   type Drive,
+  isFaller,
   type KindId,
   NOTHING,
+  type Place,
   type Plan,
   stockOf,
   TICKS,
+  tileOf,
   YOU,
 } from '../../design';
 import {
@@ -29,6 +32,7 @@ import {
   type Draft,
   pace,
   score,
+  spare,
   tileIn,
   WALL,
   when,
@@ -88,11 +92,28 @@ export function chooseSetting(
   return [control, plan];
 }
 
+const square = (side: number) => ({ wide: side, tall: side });
+
+/** How big the well is that a player falls in: on its side where they do so sideways, and square where they may go to any. */
+function wellOf({ laws, board }: Draft): { wide: number; tall: number } {
+  const { wide, tall } = board;
+  const { pull, turns } = laws;
+  // Four wells, each as long as a third of the board and as wide.
+  if (pull === 'out') return square(wide + 6);
+  // Odd, for the core to be in the very middle.
+  if (pull === 'centre') return square(Math.floor(tall / 2) * 2 + 3);
+  if (turns > 0) return square(Math.round((wide + tall) / 2));
+  return pull === 'left' || pull === 'right'
+    ? { wide: tall, tall: wide }
+    : { wide, tall };
+}
+
 /** The board's size, its lanes a cell wide where it is a maze, which takes odd ones. */
 function sized(draft: Draft, plan: Plan, rolls: Rolls): Board {
   const { board, control, rival } = draft;
   const wall = EDGED.has(control) ? NOTHING : board.wall;
   if (rival !== null) return { ...courtOf(control), plan, wall };
+  if (control === 'drop') return { ...wellOf(draft), plan, wall };
   if (plan !== 'maze') return { ...board, plan, wall };
   const tall = 13 + 2 * rolls.whole('tall', 0, 2);
   return { wide: Math.round((tall * 4) / 3 / 2) * 2 + 1, tall, plan, wall };
@@ -115,10 +136,9 @@ function idleDrive(draft: Draft, rolls: Rolls): Drive {
 function gaitOf(draft: Draft, { drive }: Body, rolls: Rolls): Partial<Body> {
   const { laws, board, control } = draft;
   if (laws.time === 'beat' || NARROW.has(board.plan)) return { gait: 'cells' };
-  const falls = laws.pull === 'down';
   // Under one who falls, everybody is on the ground.
   if (control === 'drop') return { gait: 'free', heavy: true };
-  if (falls && (control === 'run' || control === 'flap')) {
+  if (isFaller(control)) {
     const walks = ['patrol', 'wander', 'still'].includes(drive.do);
     // What does not go along the ground flies, and flies through ledges.
     return walks
@@ -168,9 +188,60 @@ function crush(draft: Draft): void {
   }
 }
 
+/** Has the heap fall by itself wherever down turns over, for what is a hole one way is a hill the other. */
+function loosen(draft: Draft): void {
+  for (const [kind, { form, role }] of draft.kinds.entries()) {
+    if (form === 'tile' && role !== 'ground') {
+      amendTile(draft, kind, { falls: true });
+    }
+  }
+}
+
+/** Puts ground in the middle, in place of a sun, for whoever falls there to stand on. */
+function setGround(draft: Draft): void {
+  const count = draft.control === 'drop' ? 1 : 3;
+  const ground = tileOf({
+    role: 'ground',
+    solid: true,
+    stock: stockOf(count, { place: 'core' }),
+  });
+  if (draft.sun === null) {
+    add(draft, ground);
+    return;
+  }
+  spare(draft, draft.sun);
+  amendTile(draft, draft.sun, ground);
+}
+
 /** Whether the aim is one that waiting alone would bring about. */
 const isWaitedFor = ({ aim }: Draft): boolean =>
   aim.want === 'last' || aim.want === 'band';
+
+/** Whether the player runs or flaps where the ground is not simply below. */
+const isAslope = ({ laws }: Draft, control: Control): boolean =>
+  isFaller(control) &&
+  control !== 'drop' &&
+  laws.pull !== 'none' &&
+  laws.pull !== 'down';
+
+/** The places in mid-air, which only ground below brings within reach. */
+const HANGING = new Set<Place>(['centre', 'clump', 'ranks', 'top']);
+
+/** Has whatever would hang in mid-air be about the ground, wherever that is. */
+function settle(draft: Draft): void {
+  for (const [kind, being] of draft.kinds.entries()) {
+    const { stock } = being;
+    if (kind === YOU || !HANGING.has(stock.place)) continue;
+    draft.kinds[kind] = { ...being, stock: { ...stock, place: 'scattered' } };
+  }
+}
+
+/** Where the player comes in, `place` being where one steered so would. */
+function placeFor(draft: Draft, place: Place): Place {
+  if (draft.laws.fills !== NOTHING) return 'edges';
+  if (draft.board.plan === 'lanes') return 'bottom';
+  return isAslope(draft, draft.control) ? 'scattered' : place;
+}
 
 /** Says all that the genes left open, by the control and the plan, and hands the game over. */
 export function finish(
@@ -180,12 +251,16 @@ export function finish(
   rolls: Rolls,
 ): Design {
   draft.control = control;
-  const encloses = draft.laws.fills !== NOTHING;
   const { speed, gait, place } = PLAYERS[control];
-  const stands = control === 'run' || control === 'flap';
-  if (stands || control === 'drop')
-    draft.laws = { ...draft.laws, pull: 'down' };
+  const stands = isFaller(control) && control !== 'drop';
   draft.board = sized(draft, plan, rolls);
+  if (isAslope(draft, control)) settle(draft);
+  if (isFaller(control)) {
+    if (draft.laws.pull === 'centre') setGround(draft);
+    if (draft.laws.pull === 'none') {
+      draft.laws = { ...draft.laws, pull: 'down' };
+    }
+  }
   // Whoever comes in is in a hollow of it, with everything else beyond.
   if (plan === 'solid') amendTile(draft, WALL, { dug: true });
   if (control === 'swing') hangPegs(draft);
@@ -195,7 +270,7 @@ export function finish(
     heavy: stands || bodyIn(draft, YOU)?.heavy === true,
     ghostly: control === 'hand',
     stock: stockOf(1, {
-      place: encloses ? 'edges' : plan === 'lanes' ? 'bottom' : place,
+      place: placeFor(draft, place),
     }),
   });
   if (draft.rival !== null) setCourt(draft, draft.rival);
@@ -216,7 +291,10 @@ export function finish(
     amendBody(draft, kind, gaitOf(draft, body, by));
   }
   raise(draft);
-  if (control === 'drop') crush(draft);
+  if (control === 'drop') {
+    crush(draft);
+    if (draft.laws.turns > 0 || draft.deed?.do === 'flip') loosen(draft);
+  }
   // Where the player falls, the heap is what there is no time for.
   if (!isWaitedFor(draft) && control !== 'drop') {
     const seconds = Math.max(45, Math.min(120, 85 / draft.heat));
