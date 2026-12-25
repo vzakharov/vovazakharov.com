@@ -116,6 +116,11 @@ export const twin = (...parts: readonly Part[]): Part[] => [
   ...parts.map((part) => moved(part, ([x, y]) => [-x, y])),
 ];
 
+/** `parts` and the same below, for what is drawn pointing right. */
+export const keeled = (
+  ...parts: ReadonlyArray<(side: number) => Part>
+): Part[] => parts.flatMap((part) => [part(-1), part(1)]);
+
 /** `count` points about `(x, y)`, the first at `turn` from the right, in turns, as far as `far` says of each. */
 export const about = (
   x: number,

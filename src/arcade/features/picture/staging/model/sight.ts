@@ -5,6 +5,7 @@ import type { Distant, Wide } from '@/scene/shared/lib/plane';
 import type { Spot } from '../../canvas';
 import type { OnField } from '../../kit';
 import type { Shown } from '../lib/actors';
+import type { Written } from '../lib/sparks';
 
 /** A place, and how wide what is there is. */
 export type Patch = Spot & Wide;
@@ -17,6 +18,12 @@ export type Lofty = Spot & { loft: number };
 
 /** Where a place of the board, `over` cells over it, is on the canvas; null where it is out of sight. */
 export type Sighting = (x: number, y: number, over: number) => Seen | null;
+
+/** Where what is written over a place is seen: over it where one looks across the board, and farther up the board where one looks down on it. */
+export const writtenBy =
+  (sight: Sighting, holds: Gaze['holds']) =>
+  ({ x, y, up }: Written): Seen | null =>
+    holds === 'squat' ? sight(x, y, 1 + up) : sight(x, y - up, 1);
 
 /** A board seen in a field, and how tall what is solid stands there, in cells; 0 where it is not seen to stand. */
 export type Walled = OnField & { wallsTall: number };

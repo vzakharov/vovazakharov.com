@@ -5,7 +5,7 @@ import type { Member } from '../../cast';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Shown } from './actors';
-import { type Pop, popsOf } from './sparks';
+import { type Pop, popsOf, type Written } from './sparks';
 
 /** For how many ticks of a round the player is pointed out. */
 const POINTED = 70;
@@ -31,32 +31,33 @@ function pointersOf(
   // Letters are as large on a small board as on a large one, and have to clear it.
   const line = font.leading / layout.cell.tall;
   const hop = isNew ? Math.abs(Math.sin(scene.seconds * 6)) * 0.35 : 0.1;
-  const isBelow = top < line * 2 + 1.2;
+  // From behind the player there is always room over them.
+  const isBelow = view !== 'chase' && top < line * 2 + 1.2;
   const near = you.member.reach / 2 + hop;
-  const [arrow, word] = isBelow
-    ? [foot + near, foot + near + line]
-    : [top - near - line, top - near - line * 2];
+  const [y, arrow, word] = isBelow
+    ? [foot, -near, -near - line]
+    : [top, near + line, near + line * 2];
   const isLit = !isNew || Math.floor(scene.seconds * 6) % 2 === 0;
   const ink = isLit ? INK.text : INK.accent;
-  const pointer = { x, y: arrow, text: isBelow ? '▲' : '▼', ink };
-  return isNew ? [pointer, { x, y: word, text: 'YOU', ink }] : [pointer];
+  const pointer = { x, y, up: arrow, text: isBelow ? '▲' : '▼', ink };
+  return isNew ? [pointer, { x, y, up: word, text: 'YOU', ink }] : [pointer];
 }
 
-/** Writes over a board what points the player out, and scores as they rise, each where `placeOf` has its place in cells. */
+/** Writes over a board what points the player out, and scores as they rise, each where `placeOf` has its place. */
 export function writeOver(
   canvas: Canvas,
   kit: Kit,
   shown: Shown,
-  placeOf: (at: Spot) => Spot | null,
+  placeOf: (at: Written) => Spot | null,
 ): void {
   const { font, isWire } = kit;
-  for (const { x, y, text, ink } of popsOf(kit, shown.scene.marks)) {
-    const at = placeOf({ x, y });
+  for (const { text, ink, ...written } of popsOf(kit, shown.scene.marks)) {
+    const at = placeOf(written);
     if (at === null) continue;
     font.write(canvas, text, at, { ink, align: 'middle', shadow: INK.box });
   }
-  for (const { x, y, text, ink } of pointersOf(kit, shown)) {
-    const at = placeOf({ x, y });
+  for (const { text, ink, ...written } of pointersOf(kit, shown)) {
+    const at = placeOf(written);
     if (at === null) continue;
     // Whatever it comes to be over, the word is on its own ground.
     const wide = font.widthOf(text) + 3;

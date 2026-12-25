@@ -18,8 +18,8 @@ import {
   type Sighting,
   sparksOf,
   swollen,
-  tailOf,
   writeOver,
+  writtenBy,
 } from '../../staging';
 import { contoursOf, type Side } from './contours';
 
@@ -240,7 +240,8 @@ export function wiresOf(
     const isLaid = holds === 'flat' || (holds === 'squat' && isRound);
     const angle =
       (isRound ? (faces / HEADINGS) * TURN : 0) +
-      (isLaid ? 0 : (seen.turn ?? 0));
+      // What stands on a floor that turns about whoever looks stands upright still.
+      (holds === 'upright' ? (seen.turn ?? 0) : 0);
     const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
     const foot = seen.y - (holds === 'squat' ? side * 0.35 : 0);
     for (const { path, ink } of sheet.lined(member.thing, {
@@ -273,7 +274,7 @@ export function wiresOf(
 
   const layThings = (
     sight: Sighting,
-    { scene, actors }: Shown,
+    { scene, actors, beads }: Shown,
     isDark: (x: number, y: number) => boolean,
   ): void => {
     const { game, world, seconds } = scene;
@@ -303,15 +304,15 @@ export function wiresOf(
       });
     }
     let last: Spot | null = null;
-    const tailInk = inkOf(palette.rowOf(0), SLOT.shade);
-    for (const spot of tailOf(scene)) {
+    for (const spot of beads) {
+      const ink = inkOf(spot.inkRow, SLOT.shade);
       const isNext =
         last !== null &&
         Math.abs(last.x - spot.x) + Math.abs(last.y - spot.y) < 2;
       if (last !== null && isNext && !isDark(spot.x, spot.y)) {
-        run(sight, last, spot, 0, tailInk, 1);
+        run(sight, last, spot, 0, ink, 1);
         const at = sight(spot.x, spot.y, 0);
-        if (at !== null) beam.point(at, tailInk, 0.9);
+        if (at !== null) beam.point(at, ink, 0.9);
       }
       last = spot;
     }
@@ -341,7 +342,7 @@ export function wiresOf(
       const seen = sight(x, y, 0.4);
       if (seen !== null) beam.point(seen, ink, Math.min(1.5, across * 8));
     }
-    writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
+    writeOver(canvas, kit, shown, writtenBy(sight, holds));
     before?.(canvas, shown);
   };
 }

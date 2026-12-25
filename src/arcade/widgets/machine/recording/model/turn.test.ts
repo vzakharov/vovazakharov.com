@@ -35,6 +35,8 @@ function begun(asks: string | null = 'KEEP IT?') {
       scared: false,
       fallsTo: 0,
       next: 0,
+      rank: null,
+      lap: null,
     }),
     isLost: () => isOver,
     isOver: () => isOver,

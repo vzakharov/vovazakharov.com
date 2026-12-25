@@ -1,3 +1,5 @@
+import { isVast } from '@/arcade/entities/game';
+
 import { type Box, clamp, type Span } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import type { Machine } from '../../machine';
@@ -24,6 +26,9 @@ const [NARROW, BROAD] = [9, 12];
 
 /** A machine with its hardware and the letters it writes in. */
 export type Equipped = Machine & Chosen & { font: Font };
+
+/** As much of a vast board as is seen at once. */
+const SEEN: Span = { wide: 24, tall: 18 };
 
 /** The least room there is beside a board of letters, in letters. */
 const LETTERED = 13;
@@ -55,7 +60,7 @@ export function layoutOf({
   words,
 }: Equipped): Layout {
   const { wide, tall } = CHIPS[chip];
-  const { board } = design;
+  const board = isVast(design.board) ? SEEN : design.board;
   if (chip === 'terminal' && view === 'above') {
     return letteredOf(board, font, { wide, tall });
   }

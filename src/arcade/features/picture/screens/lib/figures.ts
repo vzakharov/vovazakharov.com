@@ -82,7 +82,19 @@ function countIn({ world }: Playing, kind: KindId): number {
   return count;
 }
 
-const NAMES = ['score', 'lives', 'round', 'aim', 'meter', 'time'] as const;
+/** A place among those who race for the aim, as it is told. */
+export const placed = (nth: number): string =>
+  `${String(nth)}${['ST', 'ND', 'RD'][nth - 1] ?? 'TH'}`;
+
+const NAMES = [
+  'score',
+  'place',
+  'lives',
+  'round',
+  'aim',
+  'meter',
+  'time',
+] as const;
 
 /** What a machine tells of how the game stands, each with a small picture of what it is and drawn wherever there is room for it. */
 function figuresOf(
@@ -90,7 +102,7 @@ function figuresOf(
   kit: Kit,
   { scene, tally }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
-  const { score, lives, nthRound, progress, meter, time } = tally;
+  const { score, lives, nthRound, progress, meter, time, rank, lap } = tally;
   const { font, sheet, cast, palette, design, rolls } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;
@@ -125,6 +137,12 @@ function figuresOf(
       },
     };
   };
+  const bare = (text: string, ink: number): Figure => ({
+    wide: () => font.widthOf(text),
+    draw: ({ x, y }) => {
+      font.write(canvas, text, { x, y: y + 1 }, { ink });
+    },
+  });
   const gauged = (of: Sign | KindId, share: number, ink: number): Figure => {
     const most = before + canvas.wide / 5;
     return {
@@ -155,6 +173,10 @@ function figuresOf(
   const shown = Math.min(lives, isFine ? 6 : 3);
   return {
     score: written('points', digits, INK.text),
+    place:
+      rank === null
+        ? null
+        : bare(placed(rank.nth), rank.nth === 1 ? INK.accent : INK.other),
     round: written('round', String(nthRound), INK.text),
     lives: {
       wide: () => shown * (icon.wide + 1),
@@ -165,9 +187,11 @@ function figuresOf(
       },
     },
     aim:
-      left !== null && rolls.happens('counted', 0.6)
-        ? written(aimed, String(left), INK.accent)
-        : gauged(aimed, progress, INK.accent),
+      lap === null
+        ? left !== null && rolls.happens('counted', 0.6)
+          ? written(aimed, String(left), INK.accent)
+          : gauged(aimed, progress, INK.accent)
+        : bare(`LAP ${String(lap.nth)}/${String(lap.among)}`, INK.accent),
     meter:
       meter === null
         ? null
@@ -221,16 +245,16 @@ export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
       to -= wide + 5;
     }
   };
-  const { score, lives, round, aim, meter, time } = figures;
+  const { score, place, lives, round, aim, meter, time } = figures;
   if (arrangement === 'top') {
-    along(first, [score, lives], [round, time, meter, aim]);
+    along(first, [score, place, lives], [round, time, meter, aim]);
     return;
   }
   if (arrangement === 'bars' && last !== undefined) {
     const isTurned = rolls.happens('turned', 0.5);
     const [above, below] = isTurned ? [last, first] : [first, last];
     along(above, [score], [round, time]);
-    along(below, [lives], [aim, meter]);
+    along(below, [lives, place], [aim, meter]);
     return;
   }
   const x = first.x + 3;

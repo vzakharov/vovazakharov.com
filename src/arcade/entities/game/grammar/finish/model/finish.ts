@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
@@ -10,6 +12,7 @@ import {
   type Drive,
   isFaller,
   isPlumb,
+  isVast,
   type KindId,
   NOTHING,
   type Place,
@@ -115,12 +118,23 @@ function wellOf({ laws, board }: Draft): { wide: number; tall: number } {
     : { wide, tall };
 }
 
+/** As many whole times `every` cells as there is room for each way, and the wall at the end. */
+const stretched = ({ wide, tall }: Board, every: number) => ({
+  wide: Math.floor(wide / every) * every + 1,
+  tall: Math.floor(tall / every) * every + 1,
+});
+
 /** The board's size, its lanes a cell wide where it is a maze, which takes odd ones. */
 function sized(draft: Draft, plan: Plan, rolls: Rolls): Board {
   const { board, control, rival } = draft;
   const wall = EDGED.has(control) ? NOTHING : board.wall;
   if (rival !== null) return { ...courtOf(control), plan, wall };
   if (control === 'drop') return { ...wellOf(draft), plan, wall };
+  // What is laid in lanes begins and ends with a wall, and so takes odd sizes.
+  if (plan === 'loop') return { ...stretched(board, 4), plan, wall };
+  if (plan === 'maze' && isVast(board)) {
+    return { ...stretched(board, 2), plan, wall };
+  }
   if (plan !== 'maze') return { ...board, plan, wall };
   const tall = 13 + 2 * rolls.whole('tall', 0, 2);
   return { wide: Math.round((tall * 4) / 3 / 2) * 2 + 1, tall, plan, wall };
@@ -143,6 +157,7 @@ function idleDrive(draft: Draft, rolls: Rolls): Drive {
 function gaitOf(draft: Draft, { drive }: Body, rolls: Rolls): Partial<Body> {
   const { laws, board, control } = draft;
   if (laws.time === 'beat' || NARROW.has(board.plan)) return { gait: 'cells' };
+  if (drive.do === 'vie') return pick(PLAYERS[control], 'gait');
   // Under one who falls, everybody is on the ground.
   if (control === 'drop') return { gait: 'free', heavy: true };
   if (isFaller(control)) {
@@ -243,8 +258,43 @@ function settle(draft: Draft): void {
 /** Where the player comes in, `place` being where one steered so would. */
 function placeFor(draft: Draft, place: Place): Place {
   if (draft.laws.fills !== NOTHING) return 'edges';
+  if (draft.board.plan === 'loop') return 'start';
   if (draft.board.plan === 'lanes') return 'bottom';
   return isAslope(draft, draft.control) ? 'scattered' : place;
+}
+
+/** Half the width of a loop's road, in cells. */
+const ROAD = 1.5;
+
+/** Has those who vie with the player be nearly as fast as they get to be there, and begin where they do. */
+function match(draft: Draft, rolls: Rolls): void {
+  const { speed, keeps = 1 } = PLAYERS[draft.control];
+  const isOnRoad = draft.board.plan === 'loop';
+  for (const [kind, being] of draft.kinds.entries()) {
+    if (being.form !== 'body' || being.drive.do !== 'vie') continue;
+    amendBody(draft, kind, {
+      speed: pace(draft, speed * keeps * (0.8 + 0.12 * rolls.share('zeal'))),
+      ...(isOnRoad ? { stock: { ...being.stock, place: 'start' } } : {}),
+    });
+  }
+}
+
+/** Stands the bodies of an order along the road, for it to be gone round so many times. */
+function setCourse(draft: Draft, rolls: Rolls): void {
+  const { aim, board, rules } = draft;
+  if (board.plan !== 'loop' || aim.want !== 'order') return;
+  const gate = bodyIn(draft, aim.of);
+  if (gate === null) return;
+  const isMet = rules.some(({ a, b }) => a === YOU && b === aim.of);
+  amendBody(draft, aim.of, {
+    // Whoever goes by goes through, on whichever side of the road.
+    halfWidth: isMet ? ROAD : gate.halfWidth,
+    stock: { ...gate.stock, place: 'along' },
+  });
+  const laps = isVast(board)
+    ? rolls.whole('laps', 1, 2)
+    : rolls.whole('laps', 3, 5);
+  draft.aim = { ...aim, count: gate.stock.count * laps };
 }
 
 /** Says all that the genes left open, by the control and the plan, and hands the game over. */
@@ -278,6 +328,8 @@ export function finish(
     }),
   });
   if (draft.rival !== null) setCourt(draft, draft.rival);
+  match(draft, rolls);
+  setCourse(draft, rolls);
   for (const kind of draft.idle) {
     const isShotAt = draft.deed?.do === 'shoot' && draft.quarry.includes(kind);
     if (isShotAt && rolls.happens(`hunts/${String(kind)}`, 0.5)) {
@@ -301,7 +353,8 @@ export function finish(
   }
   // Where the player falls as pieces, the growing heap is the clock.
   if (!isWaitedFor(draft) && control !== 'drop') {
-    const seconds = Math.max(45, Math.min(120, 85 / draft.heat));
+    const most = isVast(draft.board) ? 125 : 85;
+    const seconds = Math.max(45, Math.min(120, most / draft.heat));
     draft.losses.push({ when: 'late', ticks: Math.round(seconds * TICKS) });
   }
   const { board, laws, kinds, rules, reactions, aim, losses } = draft;

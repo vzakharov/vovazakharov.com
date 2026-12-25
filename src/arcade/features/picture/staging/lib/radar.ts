@@ -1,10 +1,14 @@
-import { YOU } from '@/arcade/entities/game';
+import { type Design, isVast, YOU } from '@/arcade/entities/game';
 
 import { type Canvas, fill, frame, type Spot } from '../../canvas';
 import { CRUMB } from '../../cast';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Shown } from './actors';
+
+/** How many dots a cell is on a radar of a glass that has enough of them. */
+export const radarSideOf = ({ board }: Design): number =>
+  isVast(board) ? 1 : 2;
 
 /** Paints all of the board, `side` dots to a cell, its corner at `at`; in the dark no more than the player. */
 export function layRadar(

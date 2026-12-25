@@ -155,6 +155,9 @@ export function goingTold(
       const { whom } = drive;
       return say(GOES.rally, [kind, 'meets', whom, 'gives', 'away'], whom);
     }
+    case 'vie': {
+      return say(GOES.vie, [kind, 'after', drive.after], drive.after);
+    }
     case 'still':
     case 'drift':
     case 'wander':

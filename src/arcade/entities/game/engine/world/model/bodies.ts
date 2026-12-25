@@ -72,6 +72,12 @@ export function chance(world: World): number {
 export const pick = (world: World, below: number): number =>
   Math.floor(chance(world) * below);
 
+/** The most who vie with the player at once. */
+export const MOST_VYING = 7;
+
+/** How much slower than all the rest those who vie grow faster: they are to be beaten in every round. */
+const VYING_GAIN = 0.3;
+
 /**
  * How far one of `kind` goes in a tick of this round; what the player does not
  * set the pace of goes faster in each.
@@ -85,8 +91,18 @@ export function paceOf(
   const role = bodies[kind]?.role;
   const isOwn = role === 'you' && design.control !== 'drop';
   if (isOwn || role === 'shot') return speed;
-  const rounds = whole(world, AT.round) - 1;
+  const gain = bodies[kind]?.drive.do === 'vie' ? VYING_GAIN : 1;
+  const rounds = (whole(world, AT.round) - 1) * gain;
   return speed * Math.min(2, 1 + design.quickens * rounds);
+}
+
+/** How many hues bodies of `kind` come in by turns. */
+function huesOf({ bodies, design }: Game, kind: KindId): number {
+  const { aim } = design;
+  // Of an aim that is an order, a body's hue is its place in it.
+  if (aim.want === 'order' && aim.of === kind) return aim.count;
+  // Of those who vie, no two are alike.
+  return bodies[kind]?.drive.do === 'vie' ? MOST_VYING : 2;
 }
 
 /**
@@ -122,10 +138,7 @@ export function bring(
   else setMark(world, body, HEADING, way);
   setMark(world, body, FUSE, fuse);
   const counts = AT.counts + kind;
-  const { aim } = game.design;
-  // Of an aim that is an order, a body's hue is its place in it.
-  const ordered = aim.want === 'order' && aim.of === kind;
-  setMark(world, body, HUE, whole(world, counts) % (ordered ? aim.count : 2));
+  setMark(world, body, HUE, whole(world, counts) % huesOf(game, kind));
   world.whole[counts] = whole(world, counts) + 1;
   world.whole[AT.bodies] = Math.max(whole(world, AT.bodies), body + 1);
   return body;

@@ -8,7 +8,7 @@ import {
 } from '@/arcade/shared/headings';
 
 import { type Body, type Drive, type KindId, YOU } from '../../../design';
-import { type Bump, rally, setOff, tracedAt } from '../../law';
+import { type Bump, rally, setOff, tracedAt, vie, zealOf } from '../../law';
 import {
   AT,
   cellBeside,
@@ -46,6 +46,12 @@ import {
 
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
+
+/** How many steps ahead of itself whoever vies looks, which is what cuts their corners. */
+const FORESIGHT = 3;
+
+/** How far they turn in a tick, in headings. */
+const VEERS = 3;
 
 /** How many ticks a beat lasts, where time goes in beats. */
 export const BEAT = 9;
@@ -124,6 +130,12 @@ function wayInCells(
   if (drive.do === 'patrol' || drive.do === 'drift') {
     if (isFree(now)) return now;
     if (drive.do === 'drift') return isFree(back) ? back : null;
+  }
+  if (drive.do === 'vie') {
+    const way = vie(game, world, body, drive, 1);
+    if (way !== null) {
+      return way[0] === 0 && way[1] === 0 ? null : headingOf(...way);
+    }
   }
   const { whom, isAway } = bentOf(game, world, body, drive);
   const [tx, ty] = whom === NOBODY ? [0, 0] : towards(game, world, body, whom);
@@ -220,6 +232,16 @@ function driveFree(
     const lean = Math.max(-6, Math.min(6, (far - drive.reach) * 3));
     go(headingOf(-dy, dx) + Math.round(-lean) + HEADINGS);
     return;
+  }
+  if (drive.do === 'vie') {
+    const way = vie(game, world, body, drive, FORESIGHT);
+    if (way !== null) {
+      go(
+        turnedTowards(now, headingOf(...way), VEERS),
+        zealOf(game, world, body),
+      );
+      return;
+    }
   }
   const { whom, isAway } = bentOf(game, world, body, drive);
   if (whom === NOBODY) {

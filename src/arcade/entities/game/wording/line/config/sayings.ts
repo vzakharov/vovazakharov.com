@@ -19,6 +19,7 @@ export const GOES = {
     '{K:KEEP} THE OTHER SIDE, AND WILL SEND {W} BACK.',
     '{K} ACROSS FROM YOU WILL SEND {W} BACK.',
   ],
+  vie: ['{K:WANT} {W} AS WELL.', '{K:BE} AFTER {W}, THE SAME AS YOU.'],
 } as const satisfies Record<string, readonly string[]>;
 
 export const SAYS = {
@@ -175,6 +176,11 @@ export const SAYS = {
   closes: [
     'THE WALLS ARE CLOSING IN.',
     'THE ROOM GETS SMALLER. THIS IS NORMAL.',
+  ],
+  vast: [
+    'THERE IS MORE OF IT THAN YOU SEE.',
+    'IT GOES ON PAST THE EDGE OF THE SCREEN.',
+    'THE SMALL MAP SHOWS ALL OF IT.',
   ],
   digs: ['YOU CAN DIG THROUGH {K}.', 'WALK INTO {K} TO DIG.'],
 } as const satisfies Record<string, readonly string[]>;

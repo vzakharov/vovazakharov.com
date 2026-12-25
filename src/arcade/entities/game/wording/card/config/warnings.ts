@@ -52,6 +52,11 @@ export const LOSES: Record<Loss['when'], readonly string[]> = {
     'THE LAST BUS LEAVES IN {n} SECONDS.',
     'YOUR COIN IS GOOD FOR {n} SECONDS.',
   ],
+  beaten: [
+    'BE DONE BEFORE {K.any}.',
+    'IF {K.a:BE} DONE FIRST, YOU LOSE.',
+    'SECOND PLACE IS NO PLACE AT ALL.',
+  ],
 };
 
 /** What is past the edge. */

@@ -1,6 +1,7 @@
 import {
   type Control,
   isFaller,
+  isVast,
   NOTHING,
   type Plan,
   PLANS,
@@ -69,6 +70,7 @@ const lean = (
   fits: (draft) =>
     draft.laws.pull === 'none' &&
     draft.rival === null &&
+    !isVast(draft.board) &&
     roomIn(draft) > 1 &&
     (hasLoose(draft) || (steersBy(draft, DRAWN) && layable(draft, plans))),
   write: (draft, rolls) => {
@@ -111,6 +113,7 @@ export const SLOPE_WRITERS = {
   turning: {
     fits: (draft) =>
       isPlain(draft) &&
+      !isVast(draft.board) &&
       (isLoose(draft)
         ? layable(draft, TURNABLE)
         : steersBy(draft, ['run', 'flap', 'drop']) && layable(draft, ROOMY)),

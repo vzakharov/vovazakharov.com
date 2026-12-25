@@ -8,6 +8,7 @@ export {
   type Change,
   comesBack,
   crowd,
+  doneTo,
   type Draft,
   driven,
   FLOATING,

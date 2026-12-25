@@ -15,6 +15,7 @@ import {
   Y,
 } from '../../world';
 import { flood } from './matter';
+import { isBeaten } from './vying';
 
 /** Ticks between two looks at the aims that take a look at the whole board. */
 const EVERY = 10;
@@ -196,6 +197,9 @@ export function isLost(game: Game, world: World): boolean {
       }
       case 'empty': {
         return (world.fraction[METER] ?? 0) <= 0;
+      }
+      case 'beaten': {
+        return isBeaten(game, world, loss.by);
       }
       case 'late': {
         return whole(world, AT.tick) > loss.ticks;

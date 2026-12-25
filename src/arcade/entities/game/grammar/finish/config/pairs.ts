@@ -11,15 +11,18 @@ const LOOSELY: readonly Plan[] = [
   'rings',
   'halves',
 ];
+/** What those get about in who can do without cells, or never stop. */
+const COURSES: readonly Plan[] = [...LOOSELY, 'loop'];
 const ANYHOW: readonly Plan[] = [...LOOSELY, 'maze', 'caves', 'lanes', 'solid'];
 
 /** What each way of steering can get about in. */
 export const PLANS_FOR: Record<Control, readonly Plan[]> = {
   walk: ANYHOW,
-  glide: [...LOOSELY, 'maze', 'caves', 'lanes'],
-  float: [...LOOSELY, 'caves', 'lanes'],
-  skid: LOOSELY,
-  ship: ['open', 'pillars', 'caves'],
+  glide: [...COURSES, 'maze', 'caves', 'lanes'],
+  float: [...COURSES, 'caves', 'lanes'],
+  skid: COURSES,
+  ship: ['open', 'pillars', 'caves', 'loop'],
+  car: ['loop', 'open', 'pillars', 'blocks'],
   run: ['ledges', 'blocks', 'open', 'pillars'],
   flap: ['ledges', 'blocks', 'open'],
   rail: OPEN,
@@ -50,6 +53,7 @@ export const CONTROL_WEIGHTS: Record<Control, number> = {
   float: 1.6,
   skid: 1.2,
   ship: 1,
+  car: 1.6,
   run: 2,
   flap: 1.4,
   rail: 1.6,
@@ -73,17 +77,24 @@ export const PLAN_WEIGHTS: Record<Plan, number> = {
   lanes: 0.3,
   solid: 0.7,
   ledges: 3,
+  loop: 2.4,
 };
 
 /** What the player is, under each way of steering. */
-type Player = WithSpeed & WithPlace & { gait: Body['gait'] };
+type Player = WithSpeed &
+  WithPlace & {
+    gait: Body['gait'];
+    /** How much of its speed one steered so keeps on a way that turns; all of it unless told. */
+    keeps?: number;
+  };
 
 export const PLAYERS: Record<Control, Player> = {
   walk: { speed: 7, gait: 'cells', place: 'centre' },
   glide: { speed: 6.5, gait: 'cells', place: 'centre' },
   float: { speed: 7, gait: 'free', place: 'centre' },
-  skid: { speed: 9, gait: 'free', place: 'centre' },
-  ship: { speed: 9, gait: 'free', place: 'centre' },
+  skid: { speed: 9, gait: 'free', place: 'centre', keeps: 0.75 },
+  ship: { speed: 9, gait: 'free', place: 'centre', keeps: 0.6 },
+  car: { speed: 11, gait: 'free', place: 'centre', keeps: 0.5 },
   run: { speed: 7.5, gait: 'free', place: 'bottom' },
   flap: { speed: 7.5, gait: 'free', place: 'bottom' },
   rail: { speed: 11, gait: 'free', place: 'bottom' },

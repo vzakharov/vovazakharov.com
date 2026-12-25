@@ -19,6 +19,7 @@ import {
   WALLS,
 } from '../../tiles';
 import { bearingOf } from './bearing';
+import { mountOf } from './mount';
 
 /** How one kind of a design is shown on its machine: `reach` is how many cells across its picture is. */
 export type Member = Reach & {
@@ -120,6 +121,7 @@ export function castOf(
       plan: figure,
       isChanged: kind.role === 'changed',
       bearing: bearingOf(design, id),
+      mount: mountOf(design, id),
     };
     const own = {
       id,

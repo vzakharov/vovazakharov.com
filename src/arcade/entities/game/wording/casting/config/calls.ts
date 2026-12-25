@@ -36,6 +36,7 @@ export const BY_DRIVE: Record<Drive['do'], Call> = {
   statue: { sneaks: 4 },
   echo: { copies: 4 },
   rally: { bad: 1 },
+  vie: { bad: 1, hero: 1.5 },
 };
 
 /** The drives of what goes by a will of its own, which a thing has not. */
@@ -51,6 +52,7 @@ export const WILFUL: ReadonlyArray<Drive['do']> = [
   'statue',
   'echo',
   'rally',
+  'vie',
 ];
 
 export const ALIVE: ReadonlySet<Figure> = new Set([
@@ -75,6 +77,7 @@ export const BY_CONTROL: Record<Control, readonly Figure[]> = {
   float: [...AFLOAT, 'insect', 'person'],
   skid: [...AFOOT, 'craft', 'fish'],
   ship: AFLOAT,
+  car: ['craft', 'wheel'],
   run: AFOOT,
   flap: ['bird', 'insect', 'ghost'],
   rail: ['person', 'craft'],

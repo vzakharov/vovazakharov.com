@@ -219,6 +219,7 @@ export const ROAMING = [
   'float',
   'skid',
   'ship',
+  'car',
   'run',
   'flap',
   'swing',
@@ -235,6 +236,7 @@ export const FLOATING = [
   'float',
   'skid',
   'ship',
+  'car',
 ] as const satisfies readonly Control[];
 
 /** Has a body of kind `a` meeting `b` come to what `does` says. */
@@ -281,6 +283,29 @@ export function strike(
     [...effectsOf(change, whom), ...cost(who)],
     terms,
   );
+}
+
+/**
+ * What the aim has done to `kind` by whatever meets it, as done to the one
+ * that is `to` of another meeting; null where it is not by a meeting.
+ */
+export function doneTo(
+  { rules, kinds }: Draft,
+  kind: KindId,
+  to: Which,
+): Effect[] | null {
+  const wanted = rules.find(
+    ({ a, b, why, terms }) =>
+      why === 'aim' &&
+      terms !== 'row' &&
+      (a === kind ? b !== kind && kinds[b]?.role !== 'place' : b === kind),
+  );
+  if (wanted === undefined) return null;
+  const its = wanted.a === kind ? 'a' : 'b';
+  return wanted.does.flatMap((effect): Effect[] => {
+    if (!('to' in effect)) return [effect];
+    return effect.to === its ? [{ ...effect, to }] : [];
+  });
 }
 
 /** Has the player end on `foe`, a body or a tile, whatever else they have a rule for. */

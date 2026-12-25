@@ -1,6 +1,7 @@
 import {
   type Design,
   type Effect,
+  isVast,
   type KindId,
   NOTHING,
   type Rule,
@@ -96,7 +97,7 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
   }
 }
 
-function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
+function lawsTold({ design: { laws, kinds, board }, tell }: Teller): Told[] {
   const lines: Told[] = [];
   const { edges, time, closesEvery } = laws;
   if (edges === 'void') {
@@ -111,6 +112,7 @@ function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
   if (closesEvery > 0) {
     lines.push(tell(4.8, ['time', 'gives', 'edge', 'after', YOU], SAYS.closes));
   }
+  if (isVast(board)) lines.push(tell(3.4, ['many', 'edge'], SAYS.vast));
   const dug = kinds.findIndex((kind) => kind.form === 'tile' && kind.dug);
   const bag = kinds.findIndex(
     (kind) => kind.form === 'tile' && kind.hangs !== undefined,

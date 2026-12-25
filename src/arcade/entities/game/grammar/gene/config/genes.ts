@@ -139,7 +139,7 @@ export const PERILS = [
   'traffic',
   'undoers',
   'thieves',
-  /** Somebody after the same things, who must not get more than half of them. */
+  /** Somebody after the same things as the player, who must not come to the aim first. */
   'rivals',
   'weeds',
   'wake',
@@ -179,6 +179,10 @@ export const TWISTS = [
   'outward',
   /** It falls to wherever the player is. */
   'homing',
+  /** Twice as far across as the player sees, and twice as far down. */
+  'vast',
+  /** Four times as far across. */
+  'long',
 ] as const;
 export type TwistGene = (typeof TWISTS)[number];
 

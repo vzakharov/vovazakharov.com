@@ -16,7 +16,6 @@ import {
   type Painter,
   pictureOfActor,
   sparksOf,
-  tailOf,
   tileAt,
   writeOver,
 } from '../../staging';
@@ -78,7 +77,7 @@ function wipe(canvas: Canvas, { layout, design }: Kit): void {
 
 /** A game of segments: each thing is at one place or at the next and never between, over a printed place whose every other segment can be made out unlit. */
 export function segmentsOf(kit: Kit): Painter {
-  const { cast, design, goes, isBare, layout, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, layout, rolls, sheet } = kit;
   const { cell, field } = layout;
   const board = boardIn(layout, design.board);
   const isSide = design.laws.pull === 'down';
@@ -136,7 +135,7 @@ export function segmentsOf(kit: Kit): Painter {
   let ghosts: Canvas | null = null;
 
   return (canvas, shown) => {
-    const { scene, actors } = shown;
+    const { scene, actors, beads } = shown;
     const { world, game, marks } = scene;
     if (print !== null) lay(canvas, print, field);
     ghosts ??= ghostsOf(world.tiles.subarray(0, game.cells));
@@ -154,11 +153,10 @@ export function segmentsOf(kit: Kit): Painter {
       else lay(canvas, picture, spot, { inkRow: row });
     }
     const bead = { wide: cell.wide * 0.6, tall: cell.tall * 0.6 };
-    const inTail = palette.rowOf(0) * 8 + SLOT.main;
-    for (const spot of design.laws.tailLength > 0 ? tailOf(scene) : []) {
-      const { x, y } = placeOf(spot);
+    for (const one of beads) {
+      const { x, y } = placeOf(one);
       const box = { x: x - bead.wide / 2, y: y - bead.tall / 2, ...bead };
-      fill(canvas, box, inTail);
+      fill(canvas, box, one.inkRow * 8 + SLOT.main);
     }
     for (const actor of actors) {
       const { inkRow, flip, member, isHidden } = actor;
@@ -176,6 +174,6 @@ export function segmentsOf(kit: Kit): Painter {
     }
     darken(canvas, kit, shown, { origin: board, cell, field: board });
     if (goes.across || goes.along) wipe(canvas, kit);
-    writeOver(canvas, kit, shown, placeOf);
+    writeOver(canvas, kit, shown, ({ x, y, up }) => placeOf({ x, y: y - up }));
   };
 }

@@ -29,6 +29,7 @@ import {
   Y,
 } from '../../world';
 import { apply, end, HUSHED, type Meeting, other, spot } from './effects';
+import { isOnCourse, isPassedBy } from './vying';
 
 function meets(
   game: Game,
@@ -71,6 +72,7 @@ export function meet(
   cell: number,
   tell: Tell,
 ): boolean {
+  if (isPassedBy(game, world, a, b)) return false;
   const meeting = { a, b, where: cell };
   const kind = kindOf(world, a);
   const rules = game.meets[kind * MOST_KINDS + other(world, meeting)];
@@ -86,8 +88,9 @@ export function meet(
       return true;
     }
   }
+  const isOpen = isOnCourse(game, world, b);
   for (const effect of rule.does) apply(game, world, effect, meeting, tell);
-  if (kindOf(world, a) === kind && b !== NOBODY) {
+  if (kindOf(world, a) === kind && b !== NOBODY && !isOpen) {
     setMark(world, a, HUSH, kind === YOU ? 0 : HUSHED);
     setMark(world, b, HUSH, HUSHED);
   }

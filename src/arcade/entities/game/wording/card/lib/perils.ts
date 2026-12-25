@@ -96,6 +96,10 @@ function lossTold({ design, tell }: Teller, loss: Loss): Told {
       const n = secondsOf(loss.ticks);
       return tell(2, figures, LOSES.late, {}, { n });
     }
+    case 'beaten': {
+      const figures = [loss.by, 'gives', 'round', 'gives', 'death'] as const;
+      return tell(8.4, figures, LOSES.beaten, { K: loss.by });
+    }
     default: {
       throw new TypeError(
         `Not a loss: ${JSON.stringify(loss satisfies never)}`,

@@ -10,7 +10,6 @@ import {
   type Painter,
   type Playing,
   sparksOf,
-  tailOf,
   writeOver,
 } from '../../staging';
 
@@ -58,7 +57,7 @@ function layPipe(
 export function glyphsOf(kit: Kit): Painter {
   const { cast, design, font, goes, isBare, layout, rolls } = kit;
   const { cell } = layout;
-  const { laws, control } = design;
+  const { control } = design;
   const { wide, tall } = design.board;
   const board = boardIn(layout, design.board);
   const masonry = rolls.among('masonry', MASONRY);
@@ -180,7 +179,7 @@ export function glyphsOf(kit: Kit): Painter {
   };
 
   return (canvas, shown) => {
-    const { scene, actors } = shown;
+    const { scene, actors, beads } = shown;
     const { world, marks } = scene;
     const isDark = darkOf(kit, shown);
     if (isBare) layRim(canvas);
@@ -197,7 +196,7 @@ export function glyphsOf(kit: Kit): Painter {
         write(canvas, [column, row], member.sign, ink);
       }
     }
-    for (const spot of laws.tailLength > 0 ? tailOf(scene) : []) {
+    for (const spot of beads) {
       const at = cellOf(spot);
       if (at !== null) write(canvas, at, 'O', INK.text);
     }
@@ -215,9 +214,9 @@ export function glyphsOf(kit: Kit): Painter {
       const at = cellOf(spark);
       if (at !== null) write(canvas, at, '*', INK.accent);
     }
-    writeOver(canvas, kit, shown, ({ x, y }) => ({
+    writeOver(canvas, kit, shown, ({ x, y, up }) => ({
       x: board.x + x * cell.wide,
-      y: board.y + y * cell.tall,
+      y: board.y + (y - up) * cell.tall,
     }));
   };
 }

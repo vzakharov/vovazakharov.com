@@ -2,13 +2,14 @@ import { type Canvas, clamp } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Shown } from '../../staging';
+import { placed } from './figures';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   const { cast, font, layout, words } = kit;
   const [strip] = layout.strips;
   if (strip === undefined) return;
-  const { score, lives, nthRound, progress, meter, time } = tally;
+  const { score, lives, nthRound, progress, meter, time, rank, lap } = tally;
   const { x: left, y: top, wide, tall } = strip;
   let y = top + 6;
   /** Writes `text` to its end, on as many lines as that takes, beside `mark` where it has one. */
@@ -34,6 +35,10 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   line(`ROUND ${String(nthRound)}`, INK.text);
   if (time !== null) {
     line(`TIME ${String(Math.ceil(time * 99))}`, INK.text);
+  }
+  if (rank !== null) line(`PLACE ${placed(rank.nth)}`, INK.text);
+  if (lap !== null) {
+    line(`LAP ${String(lap.nth)}/${String(lap.among)}`, INK.text);
   }
   line('AIM', INK.dim);
   line(barOf(progress), INK.text);

@@ -5,6 +5,7 @@ export {
   gapAcross,
   gapAlong,
   isOpen,
+  isShut,
   isSolid,
   lay,
   OFF,
@@ -38,6 +39,7 @@ export {
 } from './model/game';
 export { isPressed, PAD, stickOf, STICKS } from './model/input';
 export { firstTurn, heightIn, levelsOf } from './model/levels';
+export { alongRoad, type OnRoad, roadCells, startOfRoad } from './model/loop';
 export { isGroundOf, splitOf, standIn } from './model/sides';
 export {
   heightOf,
@@ -48,12 +50,14 @@ export {
   stepOf,
   turnSlope,
 } from './model/slope';
+export { nearestTile, NO_WAY, onward, stepsTo } from './model/ways';
 export {
   AT,
   blankWorld,
   copyWorld,
   countOf,
   FUSE,
+  GOT,
   GROUNDED,
   HEADING,
   HOST,
@@ -79,6 +83,7 @@ export {
   TRACE_STEPS,
   VX,
   VY,
+  WAY,
   whole,
   type World,
   X,

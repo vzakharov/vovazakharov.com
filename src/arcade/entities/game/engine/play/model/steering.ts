@@ -54,27 +54,54 @@ const HALF = HEADINGS / 2;
  */
 const LEAP = 16;
 
-/** How much of its way a skidding body keeps each tick, and a ship. */
-const SLIDES = { skid: 0.955, ship: 0.992 };
+/**
+ * How much of its velocity a body keeps each tick: of what goes along the way
+ * it points, and of what goes across it.
+ */
+type Grip = { along: number; across: number };
+
+const GRIPS = {
+  skid: { along: 0.955, across: 0.955 },
+  ship: { along: 0.992, across: 0.992 },
+  // It rolls on the way it points, and hardly slides.
+  car: { along: 0.975, across: 0.8 },
+} satisfies Partial<Record<Control, Grip>>;
+
+/** The speed, in cells a tick, from which a car turns every tick; below it, every third. */
+const ROLLING = 0.1;
 
 const setVelocity = (world: World, vx: number, vy: number): void => {
   setReal(world, PLAYER, VX, vx);
   setReal(world, PLAYER, VY, vy);
 };
 
-/** The player's velocity sped up along `heading`, never past `most`. */
+/** The player's velocity after a tick with `grip`, sped up along `heading`, never past `most`. */
 function thrust(
   world: World,
   heading: number,
   gain: number,
   most: number,
-  keeps: number,
+  { along, across }: Grip,
 ): void {
-  const vx = real(world, PLAYER, VX) * keeps + eastOf(heading) * gain;
-  const vy = real(world, PLAYER, VY) * keeps + downOf(heading) * gain;
+  const [east, down] = [eastOf(heading), downOf(heading)];
+  const [wasX, wasY] = [real(world, PLAYER, VX), real(world, PLAYER, VY)];
+  const kept = gain + (wasX * east + wasY * down) * (along - across);
+  const vx = wasX * across + east * kept;
+  const vy = wasY * across + down * kept;
   const speed = lengthOf(vx, vy);
   const share = speed > most ? most / speed : 1;
   setVelocity(world, vx * share, vy * share);
+}
+
+/** Turned by the stick to either side as it goes, and sent on or back by it the way it points. */
+function roll(world: World, pace: number): void {
+  const [sx, sy] = stickOf(world);
+  const speed = lengthOf(real(world, PLAYER, VX), real(world, PLAYER, VY));
+  const turns = speed > ROLLING || whole(world, AT.tick) % 3 === 0 ? sx : 0;
+  const heading = (mark(world, PLAYER, HEADING) + turns + HEADINGS) % HEADINGS;
+  setMark(world, PLAYER, HEADING, heading);
+  const gain = sy < 0 ? pace * 0.05 : sy * pace * -0.03;
+  thrust(world, heading, gain, pace, GRIPS.car);
 }
 
 /** From cell to cell; one that glides goes on when the stick is let go. */
@@ -286,13 +313,17 @@ export function steerPlayer(
     case 'skid': {
       const way = held ? headingOf(sx, sy) : heading;
       setMark(world, PLAYER, HEADING, way);
-      thrust(world, way, held ? pace * 0.09 : 0, pace, SLIDES.skid);
+      thrust(world, way, held ? pace * 0.09 : 0, pace, GRIPS.skid);
       return;
     }
     case 'ship': {
       const turned = (heading + sx + HEADINGS) % HEADINGS;
       setMark(world, PLAYER, HEADING, turned);
-      thrust(world, turned, sy < 0 ? pace * 0.05 : 0, pace, SLIDES.ship);
+      thrust(world, turned, sy < 0 ? pace * 0.05 : 0, pace, GRIPS.ship);
+      return;
+    }
+    case 'car': {
+      roll(world, pace);
       return;
     }
     case 'run':

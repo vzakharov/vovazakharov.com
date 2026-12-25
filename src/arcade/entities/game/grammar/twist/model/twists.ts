@@ -1,6 +1,6 @@
 import {
   type Control,
-  type Effect,
+  isVast,
   type KindId,
   type Plan,
   stockOf,
@@ -11,6 +11,7 @@ import {
   add,
   bodyIn,
   comesBack,
+  doneTo,
   type Draft,
   type Extra,
   FLOATING,
@@ -81,31 +82,68 @@ const underfoot = ({ kinds }: Draft): KindId[] =>
 
 /** Has `bag` do to `kind` what the aim wants done to it, or, where that is no harm, end it for now. */
 function crushes(draft: Draft, bag: KindId, kind: KindId): void {
-  const { rules, kinds, quarry } = draft;
-  const wanted = rules.find(
-    ({ a, b, why, terms }) =>
-      why === 'aim' &&
-      terms !== 'row' &&
-      (a === kind ? b !== kind && kinds[b]?.role !== 'place' : b === kind),
-  );
-  if (wanted === undefined) {
+  const wanted = doneTo(draft, kind, 'a');
+  if (wanted === null) {
     // The aim has other plans for its quarry than to have it crushed.
-    const isMissed = quarry.includes(kind);
+    const isMissed = draft.quarry.includes(kind);
     if (isMissed) comesBack(draft, kind);
     const why = isMissed ? 'peril' : 'means';
     when(draft, kind, bag, why, [{ do: 'end', to: 'a' }]);
     return;
   }
-  const its = wanted.a === kind ? 'a' : 'b';
-  const does = wanted.does.flatMap((effect): Effect[] => {
-    if (!('to' in effect)) return [effect];
-    return effect.to === its ? [{ ...effect, to: 'a' }] : [];
-  });
-  when(draft, kind, bag, 'means', does);
+  when(draft, kind, bag, 'means', wanted);
 }
+
+/** The aims that are as good over a long way: of things to get to, or to get away from. */
+const FAR_REACHING = new Set(['none', 'tally', 'order', 'last']);
+
+/** The ways of steering that take the player all over a board they see only a part of. */
+const TRAVELLING = ROAMING.filter((control) => control !== 'swing');
+
+/** The plans there is more of the farther one goes. */
+const SPREADING = [
+  'open',
+  'pillars',
+  'maze',
+  'rooms',
+  'caves',
+  'ledges',
+  'blocks',
+  'rings',
+  'loop',
+] as const satisfies readonly Plan[];
+
+/** Has the board be so many times what a glass shows, across and down. */
+const extended = (across: number, down: number): Extra => ({
+  fits: (draft) =>
+    isPlain(draft) &&
+    draft.laws.pull === 'none' &&
+    !hasLoose(draft) &&
+    !isVast(draft.board) &&
+    FAR_REACHING.has(draft.aim.want) &&
+    draft.kinds.every(({ stock }) => stock.place !== 'everywhere') &&
+    steersBy(draft, TRAVELLING) &&
+    layable(draft, SPREADING),
+  write: (draft) => {
+    steer(draft, TRAVELLING);
+    plot(draft, SPREADING);
+    const { wide, tall } = draft.board;
+    draft.board = { ...draft.board, wide: wide * across, tall: tall * down };
+    for (const [id, kind] of draft.kinds.entries()) {
+      const { stock } = kind;
+      // One on every third cell would be hundreds of them.
+      const place = stock.place === 'lattice' ? 'scattered' : stock.place;
+      const more = draft.foes.includes(id) ? 2 : 1;
+      const count = Math.min(24, stock.count * more);
+      draft.kinds[id] = { ...kind, stock: { ...stock, place, count } };
+    }
+  },
+});
 
 export const TWIST_WRITERS: Record<TwistGene, Extra> = {
   ...SLOPE_WRITERS,
+  vast: extended(2, 2),
+  long: extended(4, 1),
   wrap: rounded('wrap'),
   twist: rounded('twist'),
   void: {
