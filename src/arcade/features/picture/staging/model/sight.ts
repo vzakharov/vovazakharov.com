@@ -1,36 +1,43 @@
-import type { Box, Spot } from '../../canvas';
+import type { Turned } from '@/kernel/shared/typings';
+
+import type { Distant, Wide } from '@/scene/shared/lib/plane';
+
+import type { Spot } from '../../canvas';
+import type { OnField } from '../../kit';
 import type { Shown } from '../lib/actors';
 
-/** A place of the board as it is seen on the canvas. */
-export type Seen = Spot & {
-  /** How many dots across a cell is there. */
-  size: number;
-  /** How far off it is, to tell what hides what: the more the farther. */
-  far: number;
-  /** How far round, in radians, the board is turned there. */
-  turn?: number;
-};
+/** A place, and how wide what is there is. */
+export type Patch = Spot & Wide;
 
-/** Where a place of the board, `high` cells over it, is on the canvas; null where it is out of sight. */
-export type Sight = (x: number, y: number, high: number) => Seen | null;
+/** A place of the board as it is seen on the canvas: how many dots across a cell is there, how far off it is, to tell what hides what, and how far the board is turned. */
+export type Seen = Patch & Distant & Partial<Turned>;
 
-/** A way of looking at a board: where its places are seen, whatever then draws them. */
-export type Gaze = {
-  /** The part of the canvas the board is seen in. */
-  field: Box;
-  sightOf: (shown: Shown) => Sight;
-  /** How tall what is solid stands, in cells; 0 where it is not seen to stand. */
-  walls: number;
-  /** How a figure is held up to whoever looks: flat on the board, or standing on it, squat as things seen aslant are. */
-  holds: 'flat' | 'squat' | 'upright';
+/** A place in cells, and how many of them it is over the board. */
+export type Lofty = Spot & { loft: number };
+
+/** Where a place of the board, `over` cells over it, is on the canvas; null where it is out of sight. */
+export type Sighting = (x: number, y: number, over: number) => Seen | null;
+
+/** A board seen in a field, and how tall what is solid stands there, in cells; 0 where it is not seen to stand. */
+export type Walled = OnField & { wallsTall: number };
+
+/** One with figures on it. */
+export type Figured = Walled & {
   /** How much larger than it is a figure is drawn. */
   swell: number;
+  /** The kind not to be drawn, for being who looks. */
+  leaves: number | null;
+};
+
+/** A way of looking at a board: where its places are seen, whatever then draws them. */
+export type Gaze = Figured & {
+  sightOf: (shown: Shown) => Sighting;
+  /** How a figure is held up to whoever looks: flat on the board, or standing on it, squat as things seen aslant are. */
+  holds: 'flat' | 'squat' | 'upright';
   /** Whether each thing is seen in one place, however round the board goes. */
   isOnce: boolean;
   /** Whether the lines of the board are seen bent. */
   isBent: boolean;
-  /** The kind not to be drawn, for being who looks. */
-  leaves: number | null;
   /** Where the horizon is, and how far round whoever looks has turned; null where none is seen. */
   horizonOf: ((shown: Shown) => { y: number; turn: number }) | null;
 };

@@ -2,7 +2,7 @@ import type { Span } from '../../canvas';
 import type { GunName } from '../../colour';
 
 /** What a machine's glass is, which is what its cabinet and its sound go by. */
-export type Monitor = 'raster' | 'mono' | 'vector' | 'lcd' | 'led';
+type Monitor = 'raster' | 'mono' | 'vector' | 'lcd' | 'led';
 
 /** How a chip's inks become light. */
 export type Develops =
@@ -18,7 +18,9 @@ export type Develops =
   /** Lines, not dots. */
   | 'beam';
 
-type Chip = Span & { monitor: Monitor; gun: GunName; develops: Develops };
+export type WithMonitor = { monitor: Monitor };
+
+type Chip = Span & WithMonitor & { gun: GunName; develops: Develops };
 
 /** The hardware there is: how many dots its canvas has, and what it makes of them. */
 export const CHIPS = {
@@ -98,4 +100,3 @@ export const CHIPS = {
   led: { wide: 80, tall: 60, monitor: 'led', gun: 'eight', develops: 'lamps' },
 } satisfies Record<string, Chip>;
 export type ChipName = keyof typeof CHIPS;
-export type { Chip };

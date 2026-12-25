@@ -2,17 +2,6 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
 import {
-  type Gaze,
-  type Painter,
-  playerSpot,
-  type Shown,
-  backdropOf,
-  layRadar,
-  shakeOf,
-  layStanding,
-  surfacesOf,
-} from '../../staging';
-import {
   type Box,
   type Canvas,
   clamp,
@@ -23,23 +12,29 @@ import {
   TURN,
 } from '../../canvas';
 import { INK } from '../../colour';
-import { type Kit } from '../../kit';
-import { type Camera, castBoard, sightBy } from './lens';
+import type { Kit } from '../../kit';
+import {
+  backdropOf,
+  type Figured,
+  type Gaze,
+  layRadar,
+  layStanding,
+  type Painter,
+  playerSpot,
+  shakeOf,
+  type Shown,
+  surfacesOf,
+} from '../../staging';
+import { type Camera, castBoard, type Lensed, sightBy } from './lens';
 
 /** One way of standing an eye over a board. */
-type Stand = {
-  camera: (shown: Shown) => Camera;
-  field: Box;
-  hasHorizon: boolean;
-  /** How tall what is solid stands, in cells. */
-  walls: number;
-  farthest: number;
-  /** How much larger than it is a figure is drawn. */
-  swell: number;
-  /** Draws what is between the eye and the board. */
-  before: ((canvas: Canvas, shown: Shown) => void) | null;
-  leaves: number | null;
-};
+type Stand = Figured &
+  Lensed & {
+    camera: (shown: Shown) => Camera;
+    hasHorizon: boolean;
+    /** Draws what is between the eye and the board. */
+    before: ((canvas: Canvas, shown: Shown) => void) | null;
+  };
 
 const NORTH: Spot = { x: 0, y: -1 };
 
@@ -47,10 +42,13 @@ const NORTH: Spot = { x: 0, y: -1 };
 function shakenBy({ camera }: Stand, shown: Shown): Camera {
   const eye = camera(shown);
   const { x, y } = shakeOf(shown.scene.marks);
+  const { vanishing } = eye;
   return {
     ...eye,
-    middle: eye.middle + Math.round(x * 10),
-    horizon: eye.horizon + Math.round(y * 10),
+    vanishing: {
+      x: vanishing.x + Math.round(x * 10),
+      y: vanishing.y + Math.round(y * 10),
+    },
   };
 }
 
@@ -58,10 +56,10 @@ const turnOf = ({ ahead }: Camera): number =>
   Math.atan2(ahead.x, -ahead.y) / TURN;
 
 const gazeBy = (stand: Stand): Gaze => {
-  const { field, walls, swell, leaves, farthest, hasHorizon } = stand;
+  const { field, wallsTall, swell, leaves, farthest, hasHorizon } = stand;
   return {
     field,
-    walls,
+    wallsTall,
     swell,
     leaves,
     holds: 'squat',
@@ -72,7 +70,8 @@ const gazeBy = (stand: Stand): Gaze => {
     horizonOf: hasHorizon
       ? (shown) => {
           const eye = shakenBy(stand, shown);
-          return { y: eye.horizon, turn: turnOf(eye) };
+          const { y } = eye.vanishing;
+          return { y, turn: turnOf(eye) };
         }
       : null,
   };
@@ -81,14 +80,14 @@ const gazeBy = (stand: Stand): Gaze => {
 /** The board as `stand` has it seen. */
 function seenBy(kit: Kit, stand: Stand): Painter {
   const { goes } = kit;
-  const { field, hasHorizon, walls, farthest, before } = stand;
+  const { field, hasHorizon, wallsTall, farthest, before } = stand;
   const gaze = gazeBy(stand);
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, hasHorizon);
   let depths = new Float32Array(0);
   return (canvas, shown) => {
     const eye = shakenBy(stand, shown);
-    const horizon = Math.round(eye.horizon);
+    const horizon = Math.round(eye.vanishing.y);
     const sky = hasHorizon
       ? { ...field, tall: Math.max(1, horizon - field.y) }
       : field;
@@ -109,7 +108,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
     castBoard(canvas, depths, surface, eye, {
       field,
       goes,
-      walls,
+      wallsTall,
       farthest,
       isHazy: hasHorizon,
     });
@@ -135,16 +134,15 @@ function floorStand(kit: Kit): Stand {
     x: wide / 2,
     y: tall + least,
     ahead: NORTH,
-    high,
+    loft: high,
     lens: nearest * least,
-    middle: field.x + field.wide / 2,
-    horizon: foot - high * nearest,
+    vanishing: { x: field.x + field.wide / 2, y: foot - high * nearest },
   });
   return {
     camera,
     field,
     hasHorizon: false,
-    walls: rolls.among('floor/walls', [0.5, 0.7]),
+    wallsTall: rolls.among('floor/walls', [0.5, 0.7]),
     farthest: least + tall + 2,
     swell: 1.55,
     before: null,
@@ -166,17 +164,19 @@ function chaseStand(kit: Kit): Stand {
       x: goes.across ? x : clamp(x, 6, wide - 6),
       y: (goes.along ? y : Math.min(y, tall - 2.6)) + behind,
       ahead: NORTH,
-      high,
+      loft: high,
       lens: across * behind,
-      middle: field.x + field.wide / 2,
-      horizon: field.y + field.tall * 0.66 - high * across,
+      vanishing: {
+        x: field.x + field.wide / 2,
+        y: field.y + field.tall * 0.66 - high * across,
+      },
     };
   };
   return {
     camera,
     field,
     hasHorizon: true,
-    walls: 0.6,
+    wallsTall: 0.6,
     farthest: 26,
     swell: 1,
     leaves: null,
@@ -235,22 +235,24 @@ function cockpitStand(kit: Kit): Stand {
   const camera = ({ scene, actors }: Shown): Camera => {
     const { x, y } = playerSpot(scene, actors);
     const you = actors.find(({ member }) => member.id === YOU);
-    const heading = you?.heading ?? HEADINGS * 0.75;
+    const heading = you?.faces ?? HEADINGS * 0.75;
     return {
       x,
       y,
       ahead: { x: eastOf(heading), y: downOf(heading) },
-      high: 0.62,
+      loft: 0.62,
       lens: field.wide / 2,
-      middle: field.x + field.wide / 2,
-      horizon: field.y + field.tall * 0.46,
+      vanishing: {
+        x: field.x + field.wide / 2,
+        y: field.y + field.tall * 0.46,
+      },
     };
   };
   return {
     camera,
     field,
     hasHorizon: true,
-    walls: 1,
+    wallsTall: 1,
     farthest: 24,
     swell: 1,
     leaves: YOU,

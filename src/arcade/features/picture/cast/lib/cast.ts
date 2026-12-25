@@ -1,3 +1,5 @@
+import type { Reach } from '@/scene/shared/lib/plane';
+
 import type {
   Design,
   Figure,
@@ -7,8 +9,8 @@ import type {
   Words,
 } from '@/arcade/entities/game';
 
-import { type Machine } from '../../machine';
-import type { Thing } from '../../sprites';
+import type { Machine } from '../../machine';
+import type { Subject } from '../../sprites';
 import {
   type Floor,
   FLOORS,
@@ -18,21 +20,19 @@ import {
 } from '../../tiles';
 import { bearingOf } from './bearing';
 
-/** How one kind of a design is shown on its machine. */
-export type Member = {
+/** How one kind of a design is shown on its machine: `reach` is how many cells across its picture is. */
+export type Member = Reach & {
   id: KindId;
-  kind: Kind;
-  thing: Thing;
-  /** How many cells its picture is across. */
-  reach: number;
+  nature: Kind;
+  thing: Subject;
   /** How far its foot is below its middle, in cells. */
-  foot: number;
+  sole: number;
   /** What its cell is filled with; null for one that stands in its cell. */
   texture: TextureName | null;
   /** Whether it stands up from the floor. */
   isTall: boolean;
   /** What a machine that has only letters writes for it. */
-  letter: string;
+  sign: string;
 };
 
 /** What each stuff a figure is of is painted with, where it fills its cell. */
@@ -117,16 +117,22 @@ export function castOf(
     const figure = words.names[id]?.figure ?? 'mark';
     const thing = {
       key: id,
-      figure,
-      lit: kind.role === 'changed',
+      plan: figure,
+      isChanged: kind.role === 'changed',
       bearing: bearingOf(design, id),
     };
-    const own = { id, kind, thing, foot: 0.5, letter: letters[id] ?? 'X' };
+    const own = {
+      id,
+      nature: kind,
+      thing,
+      sole: 0.5,
+      sign: letters[id] ?? 'X',
+    };
     if (kind.form === 'body') {
       return {
         ...own,
         reach: bodyReach(kind.size, isOpen),
-        foot: kind.size,
+        sole: kind.size,
         texture: null,
         isTall: true,
       };

@@ -1,14 +1,4 @@
 import {
-  type Painter,
-  tailOf,
-  writeOver,
-  darken,
-  eachPlace,
-  pictureOfActor,
-  tileAt,
-  sparksOf,
-} from '../../staging';
-import {
   type Canvas,
   canvasOf,
   fill,
@@ -20,6 +10,16 @@ import {
 import { INK, SLOT } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
+import {
+  darken,
+  eachPlace,
+  type Painter,
+  pictureOfActor,
+  sparksOf,
+  tailOf,
+  tileAt,
+  writeOver,
+} from '../../staging';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
 const PRINTS: Partial<Record<number, number>> = {
@@ -112,7 +112,8 @@ export function segmentsOf(kit: Kit): Painter {
 
   /** Those that move and are large enough to be told from a crumb, whose segments are everywhere. */
   const movers = cast.filter(
-    ({ kind, reach }) => kind.form === 'body' && reach >= 0.7 && reach < 1.6,
+    ({ nature, reach }) =>
+      nature.form === 'body' && reach >= 0.7 && reach < 1.6,
   );
   const span: Span = {
     wide: Math.round(cell.wide * 0.96),
@@ -125,9 +126,9 @@ export function segmentsOf(kit: Kit): Painter {
       const x = at % design.board.wide;
       const y = Math.floor(at / design.board.wide);
       const mover = movers[(x + y * 2) % Math.max(1, movers.length)];
-      const isWall = cast[kind]?.kind.role === 'ground';
+      const isWall = cast[kind]?.nature.role === 'ground';
       if (mover === undefined || isWall || (x + y) % 2 === 1) continue;
-      const pose = { step: x, heading: (y % 4) * 8 };
+      const pose = { strides: x, faces: (y % 4) * 8 };
       const picture = sheet.drawn(mover.thing, pose, span);
       lay(canvas, unlit(picture), placeOf({ x, y }));
     }
@@ -149,9 +150,9 @@ export function segmentsOf(kit: Kit): Painter {
       const corner = placeOf({ x, y });
       const { picture, row, at: aside } = tile;
       const spot = { x: corner.x + aside.x, y: corner.y + aside.y };
-      const isPrinted = cast[kind]?.kind.role === 'ground';
+      const isPrinted = cast[kind]?.nature.role === 'ground';
       if (isPrinted) lay(canvas, printOf(picture), spot);
-      else lay(canvas, picture, spot, { row });
+      else lay(canvas, picture, spot, { inkRow: row });
     }
     const bead = { wide: cell.wide * 0.6, tall: cell.tall * 0.6 };
     const inTail = palette.rowOf(0) * 8 + SLOT.main;
@@ -161,13 +162,13 @@ export function segmentsOf(kit: Kit): Painter {
       fill(canvas, box, inTail);
     }
     for (const actor of actors) {
-      const { row, flip, member, isHidden } = actor;
+      const { inkRow: row, flip, member, isHidden } = actor;
       if (isHidden) continue;
       const picture = pictureOfActor(kit, actor, cell);
       eachPlace(kit, scene, settled(actor, member.reach), (spot) => {
         const { x, y } = placeOf(spot);
         const at = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
-        lay(canvas, picture, at, { row, flip });
+        lay(canvas, picture, at, { inkRow: row, flip });
       });
     }
     for (const spark of sparksOf(kit, marks)) {

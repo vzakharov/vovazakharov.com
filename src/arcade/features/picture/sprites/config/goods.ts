@@ -4,7 +4,7 @@ import { area, box, limb, oval, type Part, twin, within } from '../model/parts';
 
 const { shade, light, second, deep, dark, white } = SLOT;
 
-const book = ({ happens, step }: Growth): Part[] =>
+const book = ({ happens, strides }: Growth): Part[] =>
   happens('open', 0.5)
     ? [
         area([0, -0.5, -0.92, -0.7, -0.92, 0.6, 0, 0.8]),
@@ -16,7 +16,7 @@ const book = ({ happens, step }: Growth): Part[] =>
             [-0.62, y - 0.06],
             [-0.2, y + 0.02],
             0.04,
-            step === 1 ? second : deep,
+            strides === 1 ? second : deep,
           ),
         ),
         ...[-0.2, 0.06, 0.32].map((y) =>
@@ -50,19 +50,19 @@ const cup = ({ happens, among }: Growth): Part[] => {
   ];
 };
 
-const letter = ({ step }: Growth): Part[] => [
+const letter = ({ strides }: Growth): Part[] => [
   box(0, 0.06, 0.92, 0.62),
   limb([-0.88, 0.62], [-0.2, 0.06], 0.04, shade),
   limb([0.88, 0.62], [0.2, 0.06], 0.04, shade),
   area([-0.92, -0.56, 0.92, -0.56, 0, 0.24], light),
   limb([-0.92, -0.54], [0, 0.24], 0.04, dark),
   limb([0.92, -0.54], [0, 0.24], 0.04, dark),
-  oval(0, 0.2, 0.17, 0.17, step % 2 === 0 ? second : deep),
+  oval(0, 0.2, 0.17, 0.17, strides % 2 === 0 ? second : deep),
 ];
 
-/** Something with a handle, held up and swung. */
-const tool = ({ among, sway }: Growth): Part[] => {
-  const tilt = sway * 0.06;
+/** Something with a handle, held up and swaying. */
+const tool = ({ among, swaying }: Growth): Part[] => {
+  const tilt = swaying * 0.06;
   const kind = among('kind', ['blade', 'hammer', 'spanner', 'brush'] as const);
   const [head, foot] = [0.5 + tilt, -0.5 - tilt];
   const shaft = limb([foot, 0.78], [head * 0.5, -0.24], 0.11, second);
@@ -123,9 +123,9 @@ const tool = ({ among, sway }: Growth): Part[] => {
 };
 
 /** Something woven, worn or hung. */
-const cloth = ({ among, happens, sway }: Growth): Part[] => {
+const cloth = ({ among, happens, swaying }: Growth): Part[] => {
   const kind = among('kind', ['shirt', 'flag', 'towel'] as const);
-  const wave = sway * 0.07;
+  const wave = swaying * 0.07;
   switch (kind) {
     case 'shirt': {
       return [
@@ -205,9 +205,9 @@ const cloth = ({ among, happens, sway }: Growth): Part[] => {
 };
 
 /** Something baked. */
-const cake = ({ among, step }: Growth): Part[] => {
+const cake = ({ among, strides }: Growth): Part[] => {
   const kind = among('kind', ['tiers', 'slice', 'bun'] as const);
-  const flame = step % 2 === 0 ? 0.13 : 0.09;
+  const flame = strides % 2 === 0 ? 0.13 : 0.09;
   switch (kind) {
     case 'tiers': {
       return [

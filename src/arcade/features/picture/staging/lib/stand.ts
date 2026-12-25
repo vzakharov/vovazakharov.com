@@ -1,6 +1,7 @@
+import type { Reach } from '@/scene/shared/lib/plane';
+
 import { HEADINGS } from '@/arcade/shared/headings';
 
-import { type Member } from '../../cast';
 import {
   type Box,
   type Canvas,
@@ -12,36 +13,34 @@ import {
   type Spot,
   TURN,
 } from '../../canvas';
+import type { Member } from '../../cast';
 import { SLOT } from '../../colour';
-import { type Kit } from '../../kit';
-import type { Gaze, Seen, Sight } from '../model/sight';
+import type { Kit } from '../../kit';
+import type { Gaze, Lofty, Seen, Sighting } from '../model/sight';
 import { type Shown, tailOf } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';
 import { eachPlace } from './flat';
 import { sparksOf } from './sparks';
-import type { Surface } from './surface';
+import type { Terrain } from './surface';
 
-/** Something that stands on the board and is turned to whoever looks. */
-type Stander = Spot & {
-  /** How far its foot is over the board, in cells. */
-  high: number;
-  /** How many cells it is across, and how tall for that. */
-  reach: number;
-  squat: number;
-  row: number;
-  flip: boolean;
-  /** Whose it is; null for a part of the player's tail. */
-  member: Member | null;
-  /** Its picture, as many dots each way as asked, `turn` being how far round a view turns it there. */
-  picture: (side: number, turn: number) => Canvas;
-};
+/** Something that stands on the board, or `over` it, and is turned to whoever looks. */
+type Stander = Lofty &
+  Reach &
+  Laid & {
+    /** How tall it is for the `reach` it is across. */
+    squat: number;
+    /** Whose it is; null for a part of the player's tail. */
+    member: Member | null;
+    /** Its picture, as many dots each way as asked, `turn` being how far round a view turns it there. */
+    picture: (side: number, turn: number) => Canvas;
+  };
 
 /** Lays `picture` in `box` wherever nothing nearer than `far` is. */
 function layDeep(
   { dots, wide, tall }: Canvas,
   picture: Canvas,
   box: Box,
-  { row, flip }: Required<Laid>,
+  { inkRow: row, flip }: Laid,
   far: number,
   depths: Float32Array | null,
 ): void {
@@ -100,16 +99,16 @@ function standersOf(
     standers.push({
       x,
       y,
-      high: 0,
+      loft: 0,
       reach: member.reach * 0.92,
       squat: 1,
-      row: palette.rowOf(kind),
+      inkRow: palette.rowOf(kind),
       flip: false,
       member,
       picture: (side) =>
         sheet.drawn(
           member.thing,
-          { step, heading: 8 },
+          { strides: step, faces: 8 },
           { wide: side, tall: side },
         ),
     });
@@ -118,10 +117,10 @@ function standersOf(
     standers.push({
       x,
       y,
-      high: 0,
+      loft: 0,
       reach: 0.7,
       squat: 1,
-      row: palette.rowOf(0),
+      inkRow: palette.rowOf(0),
       flip: false,
       member: null,
       picture: beadOf,
@@ -129,24 +128,32 @@ function standersOf(
   }
   for (const actor of actors) {
     if (actor.isHidden) continue;
-    const { member, step, heading, x, y, row, flip } = actor;
+    const {
+      member,
+      strides: step,
+      faces: heading,
+      x,
+      y,
+      inkRow: row,
+      flip,
+    } = actor;
     const isRound = sheet.facing(member.thing) === 'round';
     standers.push({
       x,
       y,
-      high: 0,
+      loft: 0,
       reach: member.reach * 1.1,
       // What is seen from above lies on the floor rather than stands on it.
       squat: isRound && isSquat ? 0.7 : 1,
-      row,
+      inkRow: row,
       flip,
       member,
       picture: (side, turn) =>
         sheet.drawn(
           member.thing,
           {
-            step,
-            heading: isRound
+            strides: step,
+            faces: isRound
               ? cycled(heading + Math.round((turn / TURN) * HEADINGS), HEADINGS)
               : heading,
           },
@@ -158,10 +165,10 @@ function standersOf(
 }
 
 type Stood = {
-  surface: Surface;
+  surface: Terrain;
   /** How far off what is on each dot of the canvas is; null where nothing is before anything. */
   depths: Float32Array | null;
-  sight: Sight;
+  sight: Sighting;
 };
 
 /** Stands everything on a board seen by `gaze`, the farthest first. */
@@ -180,7 +187,7 @@ export function layStanding(
       if (surface.isDark(one.x, one.y)) return [];
       const found: Array<{ one: Stander; seen: Seen }> = [];
       const put = ({ x, y }: Spot): void => {
-        const seen = sight(x, y, one.high);
+        const seen = sight(x, y, one.loft);
         if (seen !== null) found.push({ one, seen });
       };
       if (isOnce) put(one);
@@ -188,21 +195,21 @@ export function layStanding(
       return found;
     },
   );
-  placed.sort((a, b) => b.seen.far - a.seen.far);
+  placed.sort((a, b) => b.seen.distance - a.seen.distance);
   for (const { one, seen } of placed) {
-    const { x, y, size, far, turn = 0 } = seen;
-    const { reach, squat, row, flip, member } = one;
-    const side = Math.max(3, reach * size * swell);
+    const { x, y, across, distance, turn = 0 } = seen;
+    const { reach, squat, inkRow: row, flip, member } = one;
+    const side = Math.max(3, reach * across * swell);
     const picture = one.picture(Math.min(LARGEST, Math.round(side)), turn);
     const tall = side * squat;
     // It stands with its foot a little before the middle of where it is.
-    const foot = isSquat ? y + size * 0.12 * reach : y + tall / 2;
+    const foot = isSquat ? y + across * 0.12 * reach : y + tall / 2;
     layDeep(
       canvas,
       picture,
       { x: x - side / 2, y: foot - tall, wide: side, tall },
-      { row, flip },
-      far - 0.45,
+      { inkRow: row, flip },
+      distance - 0.45,
       depths,
     );
     const gleam = member === null ? null : gleamOf(member, one, scene.seconds);
@@ -213,7 +220,7 @@ export function layStanding(
   for (const spark of sparksOf(kit, scene.marks)) {
     const seen = sight(spark.x, spark.y, 0.4);
     if (seen === null || surface.isDark(spark.x, spark.y)) continue;
-    const side = Math.max(1, Math.round(spark.size * seen.size));
+    const side = Math.max(1, Math.round(spark.across * seen.across));
     for (let n = 0; n < side * side; n += 1) {
       dot(
         canvas,

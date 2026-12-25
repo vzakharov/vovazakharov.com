@@ -1,8 +1,8 @@
 import { type Canvas, canvasOf, type Span } from '../../canvas';
-import { type TextureName, TEXTURES } from '../config/textures';
+import { type Animated, type TextureName, TEXTURES } from '../config/textures';
 
 /** Which of the eight cells about a cell are filled as it is, a bit each. */
-export const NEIGHBOURS = {
+const NEIGHBOURS = {
   north: 1,
   east: 2,
   south: 4,
@@ -24,16 +24,15 @@ export const WAYS = [
   [-1, -1],
 ] as const;
 
-/** How many cells that look alike but for their grain there are. */
-export const GRAINS = 8;
+/** How many cells that look alike but for their seed there are. */
+export const VARIANTS = 8;
 
-type Asked = {
+type Asked = Animated & {
   texture: TextureName;
   /** `NEIGHBOURS`'s bits. */
   beside: number;
-  /** Below `GRAINS`. */
-  grain: number;
-  step: number;
+  /** Below `VARIANTS`. */
+  variant: number;
 };
 
 /** The pictures of a machine's filled cells, `span` large, each made once. */
@@ -60,8 +59,8 @@ function cornered(
 /** Tiles whose outer corners are cut to a round of `round` dots. */
 export function tilingOf(round: number): Tiling {
   const pictures = new Map<string, Canvas>();
-  return ({ texture, beside, grain, step }, { wide, tall }) => {
-    const key = `${texture}/${String((beside * GRAINS + grain) * 4 + step)}/${String(wide)}/${String(tall)}`;
+  return ({ texture, beside, variant, pictured }, { wide, tall }) => {
+    const key = `${texture}/${String((beside * VARIANTS + variant) * 4 + pictured)}/${String(wide)}/${String(tall)}`;
     const known = pictures.get(key);
     if (known !== undefined) return known;
     const canvas = canvasOf(wide, tall);
@@ -103,10 +102,10 @@ export function tilingOf(round: number): Tiling {
           y,
           wide,
           tall,
-          deep: Math.floor(deep),
+          within: Math.floor(deep),
           isLit: across <= back,
-          seed: grain,
-          step,
+          seed: variant,
+          pictured,
         });
       }
     }

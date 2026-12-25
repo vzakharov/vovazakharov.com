@@ -4,14 +4,14 @@ import type { Role } from '@/arcade/entities/game';
 type Wish = { hues: readonly number[]; light: number; strong: number };
 
 export const RED_HUE = 27;
-export const ORANGE_HUE = 58;
-export const YELLOW_HUE = 102;
-export const GREEN_HUE = 143;
-export const CYAN_HUE = 200;
-export const BLUE_HUE = 262;
-export const VIOLET = 300;
+const ORANGE_HUE = 58;
+const YELLOW_HUE = 102;
+const GREEN_HUE = 143;
+const CYAN_HUE = 200;
+const BLUE_HUE = 262;
+const VIOLET = 300;
 export const MAGENTA_HUE = 330;
-export const PINK = 5;
+const PINK = 5;
 
 /** What harms is hot, what helps is cool or green, what is wanted shines like gold or sweets. */
 export const WISHES: Record<Role, Wish> = {

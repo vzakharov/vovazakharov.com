@@ -1,25 +1,22 @@
-import { type Sight, FACES, type Surface } from '../../staging';
-import {
-  type Box,
-  type Canvas,
-  cycled,
-  screenAt,
-  type Spot,
-} from '../../canvas';
+import { type Canvas, cycled, screenAt, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import { type Goes } from '../../kit';
+import type { Looping } from '../../kit';
+import {
+  FACES,
+  type Lofty,
+  type Sighting,
+  type Terrain,
+  type Walled,
+} from '../../staging';
 
 /** An eye over the board. */
-export type Camera = Spot & {
+export type Camera = Lofty & {
   /** Which way it looks, as a step of one across and down. */
   ahead: Spot;
-  /** How many cells it is over the board. */
-  high: number;
   /** How many dots across a cell is at one cell off. */
   lens: number;
-  /** Where on the canvas its middle and its horizon are. */
-  middle: number;
-  horizon: number;
+  /** Where on the canvas all that goes straight ahead comes to: on its horizon. */
+  vanishing: Spot;
 };
 
 /** What is nearer than this is behind the eye. */
@@ -27,35 +24,34 @@ const NEAREST = 0.3;
 
 export const sightBy =
   (
-    { x, y, ahead, high, lens, middle, horizon }: Camera,
+    { x, y, ahead, loft: over, lens, vanishing }: Camera,
     farthest: number,
-  ): Sight =>
-  (atX, atY, over) => {
+  ): Sighting =>
+  (atX, atY, high) => {
     const [dx, dy] = [atX - x, atY - y];
     const far = dx * ahead.x + dy * ahead.y;
     if (far < NEAREST || far > farthest) return null;
     const aside = dy * ahead.x - dx * ahead.y;
-    const size = lens / far;
+    const across = lens / far;
     return {
-      x: middle + aside * size,
-      y: horizon + (high - over) * size,
-      size,
-      far,
+      x: vanishing.x + aside * across,
+      y: vanishing.y + (over - high) * across,
+      across,
+      distance: far,
     };
   };
 
 /** How deep the board itself is, in cells, where its rim is seen. */
 const SLAB = 0.7;
 
-type Cast = {
-  field: Box;
-  goes: Goes;
-  /** How tall what stands is, in cells. */
-  walls: number;
-  farthest: number;
-  /** Whether what is far off is lost in a haze. */
-  isHazy: boolean;
-};
+/** A field seen by an eye that makes nothing out past so many cells. */
+export type Lensed = Walled & { farthest: number };
+
+type Cast = Lensed &
+  Looping & {
+    /** Whether what is far off is lost in a haze. */
+    isHazy: boolean;
+  };
 
 /**
  * Paints the board as `camera` sees it, a column of dots at a time: a ray goes
@@ -65,11 +61,12 @@ type Cast = {
 export function castBoard(
   canvas: Canvas,
   depths: Float32Array,
-  surface: Surface,
+  surface: Terrain,
   camera: Camera,
-  { field, goes, walls, farthest, isHazy }: Cast,
+  { field, goes, wallsTall: walls, farthest, isHazy }: Cast,
 ): void {
-  const { x: eyeX, y: eyeY, ahead, high, lens, middle, horizon } = camera;
+  const { x: eyeX, y: eyeY, ahead, loft: high, lens, vanishing } = camera;
+  const { x: middle, y: horizon } = vanishing;
   const { wide, tall, talls } = surface;
   const { dots, wide: across } = canvas;
   const foot = field.y + field.tall;

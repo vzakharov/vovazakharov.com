@@ -1,19 +1,19 @@
-import {
-  type Gaze,
-  type Painter,
-  playerSpot,
-  type Shown,
-  darken,
-  type Flat,
-  layBodies,
-  layTiles,
-  groundOf,
-  layRadar,
-  shakeOf,
-} from '../../staging';
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
+import {
+  darken,
+  type Flat,
+  type Gaze,
+  groundOf,
+  layBodies,
+  layRadar,
+  layTiles,
+  type Painter,
+  playerSpot,
+  shakeOf,
+  type Shown,
+} from '../../staging';
 
 /** Where along a field `room` dots long a board of `many` cells begins, for its place `at` to be in the middle. */
 const along = (
@@ -90,11 +90,11 @@ export function flatGazeOf(kit: Kit): Gaze {
       return (x, y) => ({
         x: origin.x + x * cell.wide,
         y: origin.y + y * cell.tall,
-        size: cell.tall,
-        far: 0,
+        across: cell.tall,
+        distance: 0,
       });
     },
-    walls: 0,
+    wallsTall: 0,
     holds: 'flat',
     swell: 1,
     isOnce: false,

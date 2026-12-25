@@ -1,3 +1,5 @@
+import type { Seeded, Timed } from '@/kernel/shared/typings';
+
 import {
   type Box,
   type Canvas,
@@ -8,21 +10,20 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 
-type Field = {
-  count: number;
-  /** How far the nearest have gone by, in dots; those farther off go slower. */
-  drift: Spot;
-  seconds: number;
-  seed: number;
-};
+type Field = Timed &
+  Seeded & {
+    stars: number;
+    /** How far the nearest have gone by, in dots; those farther off go slower. */
+    drift: Spot;
+  };
 
 /** Stars in three depths, some of them twinkling. */
 export function sprinkle(
   canvas: Canvas,
   box: Box,
-  { count, drift, seconds, seed }: Field,
+  { stars, drift, seconds, seed }: Field,
 ): void {
-  for (let n = 0; n < count; n += 1) {
+  for (let n = 0; n < stars; n += 1) {
     const depth = 1 + (n % 3);
     const x = cycled(
       speckle(n, 1, seed) * box.wide + drift.x / depth,

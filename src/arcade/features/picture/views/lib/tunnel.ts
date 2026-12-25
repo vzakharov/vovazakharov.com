@@ -1,14 +1,4 @@
 import {
-  type Gaze,
-  type Painter,
-  playerSpot,
-  backdropOf,
-  shakeOf,
-  layStanding,
-  GRAIN,
-  surfacesOf,
-} from '../../staging';
-import {
   type Box,
   canvasOf,
   cycled,
@@ -16,33 +6,43 @@ import {
   lay,
   type Spot,
   TURN,
+  type WithTall,
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import { type Kit } from '../../kit';
+import type { Kit } from '../../kit';
+import {
+  backdropOf,
+  type Gaze,
+  GRAIN,
+  layStanding,
+  type Painter,
+  playerSpot,
+  shakeOf,
+  surfacesOf,
+} from '../../staging';
 
-/** A well looked down into: how large its mouth and its far end are, in dots, and where. */
-type Well = {
+/** A well looked down into: how large its mouth and its far end, the pit, are, in dots, and where, and how many rows it is deep. */
+type Well = WithTall & {
   mouth: number;
-  end: number;
+  pit: number;
   /** The middles of the two, the mouth's first. */
   near: Spot;
   far: Spot;
   /** How much wider than tall it is. */
-  stretch: number;
+  flatness: number;
   /** How much slower than the mouth the far end goes by. */
   bend: number;
-  tall: number;
 };
 
 const wellIn = ({ x, y, wide, tall }: Box, rows: number): Well => {
   const mouth = tall * 0.5;
   return {
     mouth,
-    end: mouth * 0.13,
+    pit: mouth * 0.13,
     near: { x: x + wide / 2, y: y + tall * 0.5 },
     far: { x: x + wide / 2, y: y + tall * 0.4 },
-    stretch: Math.min(1.42, wide / tall),
+    flatness: Math.min(1.42, wide / tall),
     // A long well bent as much as a short one would have its far rows lost.
     bend: rows > 14 ? 1.15 : 1.4,
     tall: rows,
@@ -60,25 +60,25 @@ type Wall = {
 
 /** The wall as it is seen in `box` of a canvas so many dots `across`. */
 function wallOf(box: Box, well: Well, across: number): Wall {
-  const { mouth, end, near, far, stretch, bend, tall } = well;
+  const { mouth, pit, near, far, flatness, bend, tall } = well;
   const dots: number[] = [];
   const rounds: number[] = [];
   const downs: number[] = [];
   // The ring of each size has its middle on the way from the far end's to the mouth's.
-  const lean = (near.y - far.y) / (mouth - end);
-  const base = far.y - lean * end;
+  const lean = (near.y - far.y) / (mouth - pit);
+  const base = far.y - lean * pit;
   for (let row = 0; row < box.tall; row += 1) {
     for (let column = 0; column < box.wide; column += 1) {
-      const dx = (box.x + column + 0.5 - near.x) / stretch;
+      const dx = (box.x + column + 0.5 - near.x) / flatness;
       const dy = box.y + row + 0.5 - base;
       const root = Math.sqrt(
         dy * dy * lean * lean + (1 - lean * lean) * (dx * dx + dy * dy),
       );
       const reach = (root - dy * lean) / (1 - lean * lean);
-      if (reach < end || reach > mouth) continue;
+      if (reach < pit || reach > mouth) continue;
       dots.push((box.y + row) * across + box.x + column);
       rounds.push(Math.atan2(dx, dy - lean * reach) / TURN);
-      const down = tall * ((reach - end) / (mouth - end)) ** (1 / bend);
+      const down = tall * ((reach - pit) / (mouth - pit)) ** (1 / bend);
       downs.push(Math.min(tall - 0.001, down));
     }
   }
@@ -91,7 +91,7 @@ function wallOf(box: Box, well: Well, across: number): Wall {
 
 const gazeBy = ({ design, layout: { field } }: Kit, well: Well): Gaze => ({
   field,
-  walls: 1,
+  wallsTall: 1,
   holds: 'upright',
   swell: 1.5,
   isOnce: true,
@@ -99,21 +99,21 @@ const gazeBy = ({ design, layout: { field } }: Kit, well: Well): Gaze => ({
   leaves: null,
   horizonOf: null,
   sightOf: ({ scene, actors }) => {
-    const { mouth, end, near, far, stretch, bend, tall } = well;
+    const { mouth, pit, near, far, flatness, bend, tall } = well;
     const { wide } = design.board;
     const you = playerSpot(scene, actors);
-    return (x, y, high) => {
+    return (x, y, over) => {
       const share = Math.max(0, Math.min(1, y / tall));
-      const wall = end + (mouth - end) * share ** bend;
-      const slope = ((mouth - end) * bend * share ** (bend - 1)) / tall;
-      const reach = wall * (1 - high * 0.12);
+      const wall = pit + (mouth - pit) * share ** bend;
+      const slope = ((mouth - pit) * bend * share ** (bend - 1)) / tall;
+      const reach = wall * (1 - over * 0.12);
       const angle = ((x - you.x) / wide) * TURN;
-      const middle = far.y + ((near.y - far.y) * (wall - end)) / (mouth - end);
+      const middle = far.y + ((near.y - far.y) * (wall - pit)) / (mouth - pit);
       return {
-        x: near.x + Math.sin(angle) * reach * stretch,
+        x: near.x + Math.sin(angle) * reach * flatness,
         y: middle + Math.cos(angle) * reach,
-        size: Math.max(4, Math.sqrt(((TURN * wall) / wide) * slope)),
-        far: tall - y,
+        across: Math.max(4, Math.sqrt(((TURN * wall) / wide) * slope)),
+        distance: tall - y,
         turn: -angle,
       };
     };
@@ -123,7 +123,7 @@ const gazeBy = ({ design, layout: { field } }: Kit, well: Well): Gaze => ({
 export const tunnelGazeOf = (kit: Kit): Gaze =>
   gazeBy(kit, wellIn(kit.layout.field, kit.design.board.tall));
 
-/** Round the inside of a well, whose far end is the top of the board; it turns so that the player is always at its foot. */
+/** Round the inside of a well, whose far pit is the top of the board; it turns so that the player is always at its foot. */
 export function tunnelOf(kit: Kit): Painter {
   const { chip, design, layout } = kit;
   const { field } = layout;
