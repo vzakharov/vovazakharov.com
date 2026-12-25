@@ -94,24 +94,36 @@ work is quoted there before any code changes.
   crayons strewn where children play. One in seven of the rooms with a desk or a
   bench has one, and one in three of those with a whiteboard. Desks and benches
   stand on 2, 5, 11, 17, 23, 29, 34, 53 and 63, whiteboards on 26 and 63.
+- **A lipstick lies where one makes one's face up**: under one mirror in seven,
+  and by the sinks of one restroom in seven. Mirrors stand on 5, 11, 12, 13, 26,
+  37, 40, 43, 50, 53, 58 and 66; on 13, whose bathrooms he had in mind, that is
+  one room in 12. A shelf that shallow takes a pen only along itself, which the
+  tray of a whiteboard did already: laid any way at all, a third of those due
+  under a mirror found no room there and were left out.
+- **The hung basins of a restroom have a shelf over them**, plated as their
+  pipes are, since a bowl has no flat top to put anything on. Beats lipsticks in
+  the restrooms with a counter alone, a little over half of them.
+- **A mirror's shelf is for pens and not for matchboxes**: letting a room's find
+  lie there too would move those of twelve floors that are live.
 - **And, five times as rarely, on anything else a find is left on**, a sofa, a
-  crate, a restroom's sinks: one in 35 of the rooms with such a thing, of any of
-  the four kinds. A floor with a kind strewn about has that kind alone there,
-  and on its bare floor too: crayons on 3, 9, 15, 21, 33 and 57, pencils on 7
-  and 22. Elsewhere none lies on the bare floor, or every room of the cube would
-  have the odds of a furnished one.
+  crate, a bed: one in 35 of the rooms with such a thing, a lipstick once to six
+  or so of each other kind, there being so many mirrors. A floor with a kind
+  strewn about has that kind alone there, and on its bare floor too: crayons on
+  3, 9, 15, 21, 33 and 57, pencils on 7 and 22. Elsewhere none lies on the bare
+  floor, or every room of the cube would have the odds of a furnished one.
 - **The first pen is a gift like the first matchbox**: each player's own, gone
   from the room for whoever has it, written in no public entry. It lies on the
   desk nearest to where a body falls onto floor 2 that the matchbox is not on,
   and across the desk from it where the floor has no other. Rooms for sale are
   passed over, so nobody buys the room with everybody's gift in it: on today's
   floor 2 that puts the pen in the room between the landing and the hole.
-- **A pen is 5 cubles on the usual curve, and all four kinds are about as
-  common**: over all 66 floors one pencil in 229 rooms, one crayon in 212, one
-  ballpoint in 244 and one marker in 247, and one of any kind in 58. Most lie on
-  things nobody writes at, where all four are as likely, so a floor's furniture
-  hardly tips the balance; `pen-worth.test` holds it. Beats a price for each
-  kind, by how rare it happens to be.
+- **A pen is 5 cubles on the usual curve, and all five kinds are about as
+  common**: over floors 7 to 66, one lipstick in 199 rooms, one pencil in 224,
+  one crayon in 225, one ballpoint in 235 and one marker in 238, and one of any
+  kind in 45. The shares of what is lost on other things are tuned until they
+  come out even, and `pen-worth.test` holds it. Beats a price for each kind, by
+  how rare it happens to be, and thinning the other four to keep the one in 58
+  there was of any kind before the lipstick.
 - **Floor 63 has whiteboards in 6% of its rooms and floor 26 in 9%**, where it
   was 24% and 1.5%: the first asked for too many, and on the second the chairs
   stood first and took the walls. Both floors are live, and some of their rooms
@@ -122,15 +134,29 @@ work is quoted there before any code changes.
   tax, never for a number. So a new thing to sell does not compile without its
   base, and rises with the floors by itself. A test has every entry but a pocket
   and an undoing carry a receipt. Beats a checklist, which one may not read.
-- **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
-  staying the word for any of them, each with a build, a size, a line and an
-  icon of its own; the gift stays the blue ballpoint. Every ink is as light as
-  any other of its depth, so none is illegible on paper.
+- **There are five kinds of pen**: ballpoint, marker, pencil, crayon, lipstick,
+  "pen" staying the word for any of them, each with a build, a size, a line and
+  an icon of its own; the gift stays the blue ballpoint. A lipstick's line is
+  the widest, a smear with soft sides and the stick's own streaks along it,
+  hardly broken by the paper, where a crayon's is all grain.
+- **Each kind has its own set of inks**, picked from by one roll: ballpoints are
+  mostly blue and black, now and then red, seldom green, one in fifty violet;
+  markers black, blue, red and green about evenly, one in twelve of some other
+  colour; pencils graphite in four hardnesses more than half the time, else one
+  of a box of twelve; crayons a box of 25, all as likely, a real yellow among
+  them; lipsticks reds from coral to burgundy, plum, pinks and a nude, one in 35
+  black. Beats a hue at random, by which every kind came in the same colours and
+  none looked like a thing one knows.
+- **An ink has to tell from the paper, not to be as light as the others**: every
+  ink of every kind is held to a measured difference from the sheet, drawn
+  slowly and fast, and to one from every other of its kind. Beats one lightness
+  for all, which had no yellow in it.
 - **Where two inks cross, each channel keeps the darker**, so a drawing looks
   the same whatever order its strokes are drawn in.
-- **A pen's ink is rolled from the room it was found in**; the gift's is
-  ballpoint blue. A player picks among the pens they carry, so one drawing can
-  have several inks.
+- **A pen's ink is rolled from the room it was found in**, by a roll of its own,
+  so the sets can change and no pen moves for it; the gift's is ballpoint blue.
+  A player picks among the pens they carry, so one drawing can have several
+  inks.
 - **Each stroke keeps its pen's kind and its ink's colour, not its pen's name**:
   a drawing hangs for good, and must not change with the law that makes pens.
   The server lets only what the player's own pens draw through. A stroke that
@@ -150,12 +176,12 @@ work is quoted there before any code changes.
   the pocket and goes through the same look as one just taken, and gives way to
   whatever else the hands are wanted for. A button and no key: {V} is for the
   box in the hands, and no pen stays in them.
-- **In the code all four kinds are a `pen`**, and none of them is ever called
-  just that: its `kind` is `ballpoint`, `pencil`, `marker` or `crayon`. A pen is
-  what leaves a line, as in a plotter or a browser's pointer events. Beats
-  `implement`, which reads as a verb, and `marker` and `stylus`, one a kind of
-  its own and the other without ink. The ledger's entries say `pen` too, so
-  another word has to come before the merge.
+- **In the code all five kinds are a `pen`**, and none of them is ever called
+  just that: its `kind` is `ballpoint`, `pencil`, `marker`, `crayon` or
+  `lipstick`. A pen is what leaves a line, as in a plotter or a browser's
+  pointer events. Beats `implement`, which reads as a verb, and `marker` and
+  `stylus`, one a kind of its own and the other without ink. The ledger's
+  entries say `pen` too, so another word has to come before the merge.
 
 ### In the hands
 
