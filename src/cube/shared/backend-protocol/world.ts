@@ -148,7 +148,7 @@ export type Gift = z.infer<typeof giftSchema>;
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 
 /**
- * What the world tells a page, a body's `presenceSchema` aside. `welcome` says who
+ * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
  * go to that player alone, as do their `sins` whenever those change, any tax
  * they have paid, and the one they are `owed` for, null once it is not to be.

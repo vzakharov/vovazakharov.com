@@ -68,7 +68,7 @@ export const strokesSchema = z
 
 export type Drawing = z.infer<typeof strokesSchema>;
 
-/** Where the Worker answers anybody with the `strokesSchema` pinned in the restroom `room` names, null where none are. */
+/** Where the Worker answers anybody with the `Drawing` pinned in the restroom `room` names, null where none are. */
 export const DRAWING_PATH = '/drawing';
 
 /** `DRAWING_PATH`, asked about the restroom of key `room`. */

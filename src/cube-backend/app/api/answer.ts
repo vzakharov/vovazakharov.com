@@ -43,9 +43,9 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
-  /** The whole ledger, as the JSON of `ENTRIES`. */
+  /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-  /** The drawing in the restroom of a room key, as the JSON of `STROKES`, `null` where none hangs. */
+  /** The drawing in the restroom of a room key, as the JSON of a `Drawing`, `null` where none hangs. */
   drawn: (room: string) => Promise<string>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;

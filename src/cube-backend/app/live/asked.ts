@@ -51,7 +51,7 @@ async function asked(
   return response;
 }
 
-/** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
+/** The whole ledger of the world of `namespace`, as the JSON `entriesSchema` reads. */
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
@@ -59,7 +59,7 @@ export const ledgerOf =
 
 /**
  * The drawing in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of `STROKES`, `null` where none hangs.
+ * the JSON of a `Drawing`, `null` where none hangs.
  */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
