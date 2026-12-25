@@ -86,5 +86,8 @@ function wordsOf(number: string): (path: string) => number {
     );
 }
 
+/** What is thrown for by dice of its own. */
+export type WithRolls = { rolls: Rolls };
+
 /** The dice of the machine whose number is `number`, a whole number's decimal digits, as many as it takes. */
 export const rollsOf = (number: string): Rolls => rollsAt(wordsOf(number), '');

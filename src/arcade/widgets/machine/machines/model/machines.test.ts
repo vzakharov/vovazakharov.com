@@ -58,6 +58,21 @@ describe('createMachines', () => {
     assert.notDeepEqual(glass, blankGlass());
   });
 
+  it('says it is out of order once a worker has failed to come', () => {
+    const critic = promptWorker(null);
+    const machine = createMachines({ summon: () => critic, engage }).at({
+      number: '3',
+      strangeness: 0,
+    });
+    const [starting, broken] = [blankGlass(), blankGlass()];
+    const moment = { epochMs: 5_000_000 };
+    machine.show(moment, starting);
+    assert.ok(machine.show(moment, starting));
+    critic.dispatchEvent(new Event('error'));
+    assert.ok(machine.show(moment, broken));
+    assert.notDeepEqual(broken, starting);
+  });
+
   it('is lettered with its name once its game has been found', () => {
     const searching = createMachines({
       summon: () => promptWorker(null),

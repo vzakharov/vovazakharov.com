@@ -15,7 +15,9 @@ export type Machine = {
    * Shows on the glass what it shows by itself about `moment`, which at one
    * epoch is the same for everybody. A worker paints that, so the glass is left
    * as it was, and the answer false, until the picture has come: ask again.
-   * `recorded` are the scores players have put on it.
+   * `recorded` are the scores players have put on it. Where a worker never
+   * came, as when a deploy takes its script from under an open page, every
+   * machine shows that it is out of order.
    */
   show: (moment: Moment, glass: Glass, recorded?: readonly Row[]) => boolean;
   /** Shows the game's name on the lit panel over the glass; false, as with `show`, until that has come. */
