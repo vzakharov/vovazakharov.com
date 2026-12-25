@@ -17,7 +17,7 @@ export function drawScores(
     'HIGH SCORES',
     'BEST PLAYERS',
     'HALL OF FAME',
-    'TOP TEN',
+    'TOP SCORES',
   ]);
   const head = headOf(kit, heading);
   head.draw(canvas);
