@@ -238,6 +238,18 @@ The slope is one function that bodies, tiles and pieces read, and a twist says
 which it is (`inward`, `turning` and `flip` already do for bodies alone). The
 laws agent builds it, after Tetris holds with the plain fall.
 
+On how floor 10 looks:
+
+> let's make floor 10 slightly less artifact-y as it'll be the key place where
+> people play games. not remove the glitchiness completely, but scale it down a
+> bit
+
+The floor keeps its tube — lines, a bent edge, colours a hair apart — at a part
+of the strength, and what a machine's own glass shows has to be read from where
+its player stands: the lettering first, since a card of rules nobody can read is
+a wall. The floor's look is the cube's, so the lead turns it down and the cube
+session looks at it seated and from across the room.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

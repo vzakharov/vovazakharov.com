@@ -1,0 +1,54 @@
+.dock {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: var(--middle);
+  display: flex;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  transform: translateX(-50%);
+
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: rgb(24 15 44 / 88%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 14%),
+      0 4px 14px rgb(0 0 0 / 55%);
+    color: #f3ecff;
+    font: 600 17px/1.05 var(--font-label);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: #3b2768;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    &[aria-expanded='true'] {
+      background: #f3ecff;
+      color: #180f2c;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dock {
+    gap: 6px;
+    width: calc(100% - 16px);
+
+    button {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 6px;
+      font-size: 16px;
+      white-space: normal;
+    }
+  }
+}

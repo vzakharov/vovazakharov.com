@@ -1,0 +1,74 @@
+'use client';
+
+import { useState } from 'react';
+
+import { nthFrom } from '../../language';
+import type { Visit } from '../../visit';
+import classes from './sign.module.scss';
+
+type SignProps = { front: number; visit: Visit | null };
+
+const SAYS = {
+  back: 'Walk back one machine',
+  on: 'Walk on one machine',
+  nth: 'The number of the machine in front. Type another to go there.',
+};
+
+/** The sign that hangs over the machine in front: its number, which can be typed over, and the ways on. */
+export function Sign({ front, visit }: SignProps) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const go = (): void => {
+    const nth = nthFrom(typed ?? '');
+    if (nth !== null && nth !== front) visit?.goTo(nth);
+    setTyped(null);
+  };
+  return (
+    <nav className={classes['sign']} aria-label="The row">
+      <button
+        type="button"
+        aria-label={SAYS.back}
+        disabled={front === 1}
+        onClick={() => visit?.goTo(front - 1)}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden>
+          <path d="M13 3L5 10l8 7" />
+        </svg>
+      </button>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          go();
+        }}
+      >
+        <label>
+          <span>No.</span>
+          <input
+            aria-label={SAYS.nth}
+            inputMode="numeric"
+            autoComplete="off"
+            enterKeyHint="go"
+            maxLength={9}
+            size={Math.max(2, String(typed ?? front).length)}
+            value={typed ?? String(front)}
+            onFocus={(event) => {
+              event.target.select();
+            }}
+            onChange={(event) => {
+              setTyped(event.target.value.replaceAll(/\D/g, ''));
+            }}
+            onBlur={go}
+          />
+        </label>
+      </form>
+      <button
+        type="button"
+        aria-label={SAYS.on}
+        onClick={() => visit?.goTo(front + 1)}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden>
+          <path d="M7 3l8 7l-8 7" />
+        </svg>
+      </button>
+    </nav>
+  );
+}

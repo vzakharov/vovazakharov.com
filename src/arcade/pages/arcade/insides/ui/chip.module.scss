@@ -1,0 +1,70 @@
+// A part with two rows of legs. In its socket it wears a paper sticker.
+.chip {
+  position: relative;
+  min-height: 34px;
+  margin: 5px 0;
+  padding: 0 11px 0 15px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(#34313a, #17151b);
+  box-shadow: 0 3px 5px rgb(0 0 0 / 45%);
+  color: #bdb6c8;
+  font: 600 16px/1 var(--font-label);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+
+  // The legs.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -5px 5px;
+    background: repeating-linear-gradient(
+      90deg,
+      #8d9399 0 3px,
+      transparent 3px 9px
+    );
+  }
+
+  // The notch that says which end is which.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -1px;
+    width: 5px;
+    height: 10px;
+    border-radius: 0 5px 5px 0;
+    background: #0a090c;
+    transform: translateY(-50%);
+  }
+
+  &:hover {
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 5px;
+  }
+
+  &[aria-pressed='true'] {
+    color: #1b1408;
+
+    &::before {
+      background: repeating-linear-gradient(
+        90deg,
+        #ffe9a6 0 3px,
+        transparent 3px 9px
+      );
+    }
+
+    span {
+      display: block;
+      margin: 0 -5px;
+      padding: 5px 8px;
+      border-radius: 2px;
+      background: #ffe27a;
+    }
+  }
+}

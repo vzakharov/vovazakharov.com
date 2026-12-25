@@ -1,0 +1,222 @@
+@use './measures' as m;
+
+.panel {
+  position: absolute;
+  top: calc(var(--u) * var(--panel-top));
+  left: 0;
+  width: 100%;
+  height: calc(var(--u) * var(--panel-long));
+  border: solid var(--strip);
+  border-width: 0 m.u(1.5);
+  background:
+    linear-gradient(
+      100deg,
+      transparent 62%,
+      rgb(255 255 255 / 5%) 63% 78%,
+      transparent 79%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 6%,
+      var(--c) 6% 7.4%,
+      transparent 7.4% 8.2%,
+      var(--b) 8.2% 8.9%,
+      transparent 8.9% 91.1%,
+      var(--b) 91.1% 91.8%,
+      transparent 91.8% 92.6%,
+      var(--c) 92.6% 94%,
+      transparent 94%
+    ),
+    linear-gradient(#0d0b10, #29252f);
+  transform-origin: 50% 0;
+  transform: rotateX(var(--panel-tilt));
+  touch-action: none;
+
+  @include m.shaded;
+}
+
+// What the glass throws on the panel under it.
+.shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(var(--glow) / 55%), transparent 58%);
+  pointer-events: none;
+}
+
+.stick {
+  position: absolute;
+  top: calc(var(--hand-top) - var(--stick) / 2);
+  left: calc(var(--stick-left) - var(--stick) / 2);
+  width: var(--stick);
+  height: var(--stick);
+  cursor: grab;
+  touch-action: none;
+}
+
+.washer {
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background: radial-gradient(
+    #000 16%,
+    #2c2833 19% 58%,
+    #18151d 60% 66%,
+    #3d3846 68%
+  );
+  box-shadow: 0 m.u(0.6) m.u(1.4) #000b;
+}
+
+// What stands out of the panel starts where the stick goes through it, and
+// leans as the stick is held.
+%lever {
+  --foot: rotateX(var(--panel-tilt))
+    translate3d(calc(var(--stick-left) + #{m.u(1.5)}), var(--hand-top), 0)
+    rotateX(calc(var(--down) * -19deg)) rotateY(calc(var(--across) * 19deg));
+
+  position: absolute;
+  top: calc(var(--u) * var(--panel-top));
+  left: 0;
+  transform-origin: 0 0;
+  transition: transform 0.05s;
+  pointer-events: none;
+}
+
+.shaft {
+  @extend %lever;
+
+  width: m.u(2.4);
+  height: m.u(13);
+  background: linear-gradient(
+    90deg,
+    #55525c,
+    #f1eef5 40%,
+    #6d6975 70%,
+    #34313a
+  );
+  transform: var(--foot) rotateX(90deg) translateX(-50%);
+}
+
+.ball {
+  @extend %lever;
+
+  width: var(--ball-wide);
+  height: var(--ball-wide);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fff,
+    color-mix(in oklab, var(--ball) 72%, #fff) 13%,
+    var(--ball) 40%,
+    color-mix(in oklab, var(--ball) 45%, #000) 88%
+  );
+  transform: var(--foot) translateZ(m.u(14))
+    rotateX(calc(var(--panel-tilt) * -1)) translate(-50%, -50%);
+}
+
+.press {
+  position: absolute;
+  top: calc(var(--hand-top) - var(--press) / 2);
+  left: calc(var(--press-left) - var(--press) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--press);
+  height: var(--press);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+
+  i {
+    width: var(--cap-wide);
+    height: var(--cap-wide);
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle,
+        transparent 60%,
+        rgb(0 0 0 / 25%) 62% 66%,
+        transparent 67%
+      ),
+      radial-gradient(
+        circle at 40% 26%,
+        color-mix(in oklab, var(--cap) 45%, #fff),
+        var(--cap) 46%,
+        color-mix(in oklab, var(--cap) 62%, #000)
+      );
+    box-shadow:
+      0 m.u(1.8) 0 color-mix(in oklab, var(--cap) 45%, #000),
+      0 m.u(1.8) 0 m.u(1.5) #1a171f,
+      0 m.u(3) m.u(3) m.u(1.5) #000c;
+    transition:
+      transform 0.05s,
+      box-shadow 0.05s;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible i {
+    outline: m.u(0.7) solid #fff;
+    outline-offset: m.u(1.8);
+  }
+}
+
+[data-pressed] .press i {
+  transform: translateY(m.u(1.5));
+  box-shadow:
+    0 m.u(0.3) 0 color-mix(in oklab, var(--cap) 45%, #000),
+    0 m.u(0.3) 0 m.u(1.5) #1a171f,
+    0 m.u(1) m.u(2) m.u(1.5) #000c;
+}
+
+.plate {
+  position: absolute;
+  top: calc(var(--hand-top) + var(--u) * 1);
+  left: 50%;
+  width: m.u(24);
+  margin: 0;
+  color: #cfc8d8;
+  font: 500 max(9px, m.u(2.5)) / 1.2 var(--font-label);
+  letter-spacing: 0.03em;
+  text-align: center;
+  transform: translate(-50%, -50%);
+
+  b {
+    display: block;
+    color: var(--a);
+    font-size: 1.25em;
+  }
+
+  span {
+    display: block;
+  }
+
+  .byTouch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .byKeys {
+      display: none;
+    }
+
+    .byTouch {
+      display: block;
+    }
+  }
+
+  &[data-feat] {
+    padding: m.u(1.4) m.u(1.6);
+    border-radius: m.u(1);
+    background: linear-gradient(150deg, #fff0b3, #e0ab2b 45%, #9c6a10);
+    box-shadow: 0 m.u(0.3) m.u(1) #000a;
+    color: #2b1a02;
+
+    b {
+      color: inherit;
+    }
+  }
+}
