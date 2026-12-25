@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 777,
+    "inputTokens": 781,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1796519,
-    "cacheReadTokens": 92693692,
-    "outputTokens": 217751,
+    "cacheWrite1hTokens": 1799769,
+    "cacheReadTokens": 93068614,
+    "outputTokens": 217921,
     "thinkingTokens": 55532,
-    "responses": 391,
-    "costUsd": 37.2690184
+    "responses": 393,
+    "costUsd": 37.3734188
   },
   "estimate": {
     "at": "2026-12-25T12:44:11.658Z",
@@ -79,18 +79,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpuQe9L6Hs2uB8EhGS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:46:47.560Z",
-  "lastResponseAt": "2026-12-25T18:38:31.272Z",
+  "lastResponseAt": "2026-12-25T18:42:40.908Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 35.101662400000016,
   "ownTurns": {
-    "inputTokens": 777,
+    "inputTokens": 781,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1796519,
-    "cacheReadTokens": 92693692,
-    "outputTokens": 217751,
+    "cacheWrite1hTokens": 1799769,
+    "cacheReadTokens": 93068614,
+    "outputTokens": 217921,
     "thinkingTokens": 55532,
-    "responses": 391,
-    "costUsd": 37.2690184
+    "responses": 393,
+    "costUsd": 37.3734188
   },
   "subagents": {
     "inputTokens": 0,
@@ -104,14 +104,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 777,
+      "inputTokens": 781,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1796519,
-      "cacheReadTokens": 92693692,
-      "outputTokens": 217751,
+      "cacheWrite1hTokens": 1799769,
+      "cacheReadTokens": 93068614,
+      "outputTokens": 217921,
       "thinkingTokens": 55532,
-      "responses": 391,
-      "costUsd": 37.2690184
+      "responses": 393,
+      "costUsd": 37.3734188
     }
   },
   "warnings": [],
@@ -298,7 +298,7 @@
           "Bash": 1
         },
         "estimatedTokens": 362,
-        "estimatedUsd": 0.0030408
+        "estimatedUsd": 0.0031856000000000002
       },
       "billedUsd": null
     }
