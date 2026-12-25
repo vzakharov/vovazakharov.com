@@ -49,7 +49,7 @@ items:
     text: '“Delete my data” takes the key and the map out of Drive, clears this browser, and ends the cube’s access at Google. A preview takes only its own two files and leaves the access: Google gives one for all the sites'
   - id: k-window
     type: image
-    updated: [2026-12-25T08:12:07.000Z, agent:cube]
+    updated: [2026-12-25T18:48:19.000Z, agent:cube]
     fresh: true
     box: [13064, 14220, 664]
     src: images/keeping-account-window.webp
