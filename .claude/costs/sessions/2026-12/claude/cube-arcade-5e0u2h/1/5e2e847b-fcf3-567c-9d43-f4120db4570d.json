@@ -1,0 +1,1048 @@
+{
+  "total": {
+    "inputTokens": 6089,
+    "cacheWrite5mTokens": 18589835,
+    "cacheWrite1hTokens": 8220404,
+    "cacheReadTokens": 705359998,
+    "outputTokens": 5250156,
+    "thinkingTokens": 1846558,
+    "responses": 3020,
+    "costUsd": 404.2556340000005
+  },
+  "estimate": {
+    "at": "2026-12-25T16:47:50.642Z",
+    "subjectLine": "feat: arcade machines in the cube, each with a game generated from laws",
+    "parts": [
+      {
+        "hours": 66.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "a language of game laws and the synthesis that makes new playable games from it is design with no reference to copy; races had to come out of general laws, not as a genre"
+      },
+      {
+        "hours": 94.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "a deterministic engine for any design, boards larger than the glass, rivals who find their way, play in the cube, controls, critic players, and passages between games that a server can replay"
+      },
+      {
+        "hours": 36.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "procedural sprites, screens of ten kinds of hardware, cabinets and roads seen from every view, and a zoom into any thing on any of those screens"
+      },
+      {
+        "hours": 20.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "live CRT glass in the cube's WebGPU renderer"
+      },
+      {
+        "hours": 16.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "a generated sound chip and music per machine"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "one account, purse and ledger serving two pages: sharing the slices without a second copy, and a server that charges for scores and trusts no page"
+      },
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "several parallel packages briefed, merged and judged"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:33:01.828Z",
+    "contextTokens": 130528,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 44184,
+      "cacheReadTokens": 163509,
+      "outputTokens": 1209,
+      "thinkingTokens": 27,
+      "responses": 2,
+      "costUsd": 0.41036980000000006
+    }
+  },
+  "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
+  "branch": "claude/cube-arcade-5e0u2h",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
+  "prs": [
+    331
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:32:50.816Z",
+  "lastResponseAt": "2026-12-25T22:21:13.257Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": 416.4527225999992,
+  "ownTurns": {
+    "inputTokens": 2277,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 8220404,
+    "cacheReadTokens": 298055500,
+    "outputTokens": 1794485,
+    "thinkingTokens": 572608,
+    "responses": 1205,
+    "costUsd": 161.27314000000007
+  },
+  "subagents": {
+    "inputTokens": 3812,
+    "cacheWrite5mTokens": 18589835,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 407304498,
+    "outputTokens": 3455671,
+    "thinkingTokens": 1273950,
+    "responses": 1815,
+    "costUsd": 242.98249399999935
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 6061,
+      "cacheWrite5mTokens": 18445394,
+      "cacheWrite1hTokens": 8220404,
+      "cacheReadTokens": 704365197,
+      "outputTokens": 5240595,
+      "thinkingTokens": 1845278,
+      "responses": 3009,
+      "costUsd": 403.69938540000044
+    },
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 28,
+      "cacheWrite5mTokens": 144441,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 994801,
+      "outputTokens": 9561,
+      "thinkingTokens": 1280,
+      "responses": 11,
+      "costUsd": 0.5562486
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T05:50:43.923Z",
+      "trigger": "auto",
+      "compactedFrom": 359240,
+      "summaryChars": 19779,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/arcade/features/picture/model/scene.ts",
+        "endedAt": "2026-12-25T05:53:45.008Z",
+        "contextTokens": 207662,
+        "spend": {
+          "inputTokens": 21,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 139318,
+          "cacheReadTokens": 1760461,
+          "outputTokens": 14464,
+          "thinkingTokens": 2849,
+          "responses": 11,
+          "costUsd": 1.7560002
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 4339,
+        "estimatedUsd": 0.0494646
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:07:41.232Z",
+      "trigger": "auto",
+      "compactedFrom": 353712,
+      "summaryChars": 21080,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a714aa20675f73567/src/arcade/entities/game/words/lexicon/model/theme.ts",
+        "endedAt": "2026-12-25T06:07:45.291Z",
+        "contextTokens": 240767,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 19969,
+          "cacheWrite1hTokens": 73911,
+          "cacheReadTokens": 282476,
+          "outputTokens": 3176,
+          "thinkingTokens": 579,
+          "responses": 2,
+          "costUsd": 0.8111641999999999
+        }
+      },
+      "rereads": {
+        "calls": 16,
+        "byTool": {
+          "Read": 16
+        },
+        "estimatedTokens": 62112,
+        "estimatedUsd": 0.7512071999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:22:50.994Z",
+      "trigger": "auto",
+      "compactedFrom": 351537,
+      "summaryChars": 20871,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a714aa20675f73567/src/arcade/entities/game/words/card/config/verbs.ts",
+        "endedAt": "2026-12-25T06:23:34.875Z",
+        "contextTokens": 252665,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 6612,
+          "cacheWrite1hTokens": 90282,
+          "cacheReadTokens": 899982,
+          "outputTokens": 4140,
+          "thinkingTokens": 1079,
+          "responses": 6,
+          "costUsd": 1.0181604
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 8942,
+        "estimatedUsd": 0.1220156
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:42:49.216Z",
+      "trigger": "auto",
+      "compactedFrom": 342188,
+      "summaryChars": 19069,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a958324a9c1b42c83/src/arcade/shared/tongue/config/syllabaries.ts",
+        "endedAt": "2026-12-25T06:45:31.195Z",
+        "contextTokens": 294141,
+        "spend": {
+          "inputTokens": 52,
+          "cacheWrite5mTokens": 63909,
+          "cacheWrite1hTokens": 144102,
+          "cacheReadTokens": 6011399,
+          "outputTokens": 38002,
+          "thinkingTokens": 11169,
+          "responses": 27,
+          "costUsd": 3.4348887999999995
+        }
+      },
+      "rereads": {
+        "calls": 9,
+        "byTool": {
+          "Read": 9
+        },
+        "estimatedTokens": 31907,
+        "estimatedUsd": 0.44021059999999995
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:52:57.505Z",
+      "trigger": "auto",
+      "compactedFrom": 357821,
+      "summaryChars": 22196,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/agent-ad54b94b549c22779/src/arcade/features/sound/score/model/motif.ts",
+        "endedAt": "2026-12-25T06:54:10.130Z",
+        "contextTokens": 119720,
+        "spend": {
+          "inputTokens": 31,
+          "cacheWrite5mTokens": 93842,
+          "cacheWrite1hTokens": 104696,
+          "cacheReadTokens": 3100413,
+          "outputTokens": 21403,
+          "thinkingTokens": 2865,
+          "responses": 14,
+          "costUsd": 2.3550446000000003
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T07:09:08.198Z",
+      "trigger": "auto",
+      "compactedFrom": 352160,
+      "summaryChars": 21093,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/agent-ae83da356dc286c62/src/arcade/entities/game/grammar/model/changes-by-hand.ts",
+        "endedAt": "2026-12-25T07:09:12.075Z",
+        "contextTokens": 117647,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 71918,
+          "cacheReadTokens": 66418,
+          "outputTokens": 351,
+          "thinkingTokens": 47,
+          "responses": 1,
+          "costUsd": 0.5956556
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T07:28:24.531Z",
+      "trigger": "auto",
+      "compactedFrom": 351929,
+      "summaryChars": 23389,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-ae83da356dc286c62/tmp/shapes.ts",
+        "endedAt": "2026-12-25T07:28:58.276Z",
+        "contextTokens": 246754,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 26849,
+          "cacheWrite1hTokens": 71125,
+          "cacheReadTokens": 1220496,
+          "outputTokens": 12840,
+          "thinkingTokens": 6872,
+          "responses": 7,
+          "costUsd": 1.2042002
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Bash": 1,
+          "Read": 1
+        },
+        "estimatedTokens": 1982,
+        "estimatedUsd": 0.030934200000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T07:59:09.348Z",
+      "trigger": "auto",
+      "compactedFrom": 349519,
+      "summaryChars": 26715,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a21bff0a28f36f241/tmp/findrival.ts",
+        "endedAt": "2026-12-25T08:13:43.959Z",
+        "contextTokens": 135044,
+        "spend": {
+          "inputTokens": 181,
+          "cacheWrite5mTokens": 308976,
+          "cacheWrite1hTokens": 215895,
+          "cacheReadTokens": 22154814,
+          "outputTokens": 113884,
+          "thinkingTokens": 33082,
+          "responses": 90,
+          "costUsd": 9.981406799999998
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 9351,
+        "estimatedUsd": 0.12107520000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T08:25:29.116Z",
+      "trigger": "auto",
+      "compactedFrom": 349806,
+      "summaryChars": 26028,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T08:33:50.376Z",
+        "contextTokens": 198293,
+        "spend": {
+          "inputTokens": 124,
+          "cacheWrite5mTokens": 427910,
+          "cacheWrite1hTokens": 131538,
+          "cacheReadTokens": 9827760,
+          "outputTokens": 105195,
+          "thinkingTokens": 41483,
+          "responses": 56,
+          "costUsd": 6.705553400000002
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 14141,
+        "estimatedUsd": 0.13009719999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T08:51:47.867Z",
+      "trigger": "auto",
+      "compactedFrom": 356459,
+      "summaryChars": 25298,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T09:18:44.765Z",
+        "contextTokens": 331531,
+        "spend": {
+          "inputTokens": 248,
+          "cacheWrite5mTokens": 489566,
+          "cacheWrite1hTokens": 264225,
+          "cacheReadTokens": 28359133,
+          "outputTokens": 215215,
+          "thinkingTokens": 70331,
+          "responses": 118,
+          "costUsd": 14.538748600000003
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T09:21:28.156Z",
+      "trigger": "auto",
+      "compactedFrom": 350076,
+      "summaryChars": 27080,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T09:31:07.089Z",
+        "contextTokens": 253325,
+        "spend": {
+          "inputTokens": 110,
+          "cacheWrite5mTokens": 359346,
+          "cacheWrite1hTokens": 185353,
+          "cacheReadTokens": 12159495,
+          "outputTokens": 79329,
+          "thinkingTokens": 38414,
+          "responses": 56,
+          "costUsd": 7.2984729999999995
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 175,
+        "estimatedUsd": 0.00294
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T09:44:38.691Z",
+      "trigger": "auto",
+      "compactedFrom": 350387,
+      "summaryChars": 27879,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T09:48:26.116Z",
+        "contextTokens": 161851,
+        "spend": {
+          "inputTokens": 23,
+          "cacheWrite5mTokens": 93569,
+          "cacheWrite1hTokens": 92787,
+          "cacheReadTokens": 2154160,
+          "outputTokens": 12560,
+          "thinkingTokens": 2429,
+          "responses": 12,
+          "costUsd": 1.8922650000000005
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T10:21:53.308Z",
+      "trigger": "auto",
+      "compactedFrom": 350729,
+      "summaryChars": 26967,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/worktrees/agent-a136187dff1c114b0/src/cube-backend/scripts/rehearse-score.ts",
+        "endedAt": "2026-12-25T10:23:10.010Z",
+        "contextTokens": 208601,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 2412,
+          "cacheWrite1hTokens": 72972,
+          "cacheReadTokens": 260744,
+          "outputTokens": 1214,
+          "thinkingTokens": 351,
+          "responses": 2,
+          "costUsd": 0.6722807999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 240,
+        "estimatedUsd": 0.002016
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T11:25:14.992Z",
+      "trigger": "auto",
+      "compactedFrom": 348945,
+      "summaryChars": 24456,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/kernel/scripts/lib/png.ts",
+        "endedAt": "2026-12-25T11:25:35.696Z",
+        "contextTokens": 148347,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 76404,
+          "cacheReadTokens": 203817,
+          "outputTokens": 2063,
+          "thinkingTokens": 688,
+          "responses": 2,
+          "costUsd": 0.6932714
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:19:52.709Z",
+      "trigger": "auto",
+      "compactedFrom": 348714,
+      "summaryChars": 30238,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a7c40ee9b616e515d/src/arcade/entities/game/act/model/version.test.ts",
+        "endedAt": "2026-12-25T12:20:45.012Z",
+        "contextTokens": 344962,
+        "spend": {
+          "inputTokens": 5,
+          "cacheWrite5mTokens": 6224,
+          "cacheWrite1hTokens": 91825,
+          "cacheReadTokens": 552325,
+          "outputTokens": 3817,
+          "thinkingTokens": 1341,
+          "responses": 3,
+          "costUsd": 0.9525449999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 8761,
+        "estimatedUsd": 0.11914960000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:39:01.160Z",
+      "trigger": "auto",
+      "compactedFrom": 351690,
+      "summaryChars": 35205,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T12:39:53.725Z",
+        "contextTokens": 182113,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 2769,
+          "cacheWrite1hTokens": 112831,
+          "cacheReadTokens": 895155,
+          "outputTokens": 5458,
+          "thinkingTokens": 1661,
+          "responses": 5,
+          "costUsd": 1.204724
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 8681,
+        "estimatedUsd": 0.0820784
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:47:30.014Z",
+      "trigger": "auto",
+      "compactedFrom": 353454,
+      "summaryChars": 37569,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/arcade/entities/game/engine/law/model/vying.ts",
+        "endedAt": "2026-12-25T12:53:18.555Z",
+        "contextTokens": 297642,
+        "spend": {
+          "inputTokens": 59,
+          "cacheWrite5mTokens": 273658,
+          "cacheWrite1hTokens": 223028,
+          "cacheReadTokens": 5444892,
+          "outputTokens": 59452,
+          "thinkingTokens": 23253,
+          "responses": 28,
+          "costUsd": 5.430768399999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:57:31.135Z",
+      "trigger": "auto",
+      "compactedFrom": 347267,
+      "summaryChars": 39050,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 104,
+          "cacheWrite5mTokens": 116137,
+          "cacheWrite1hTokens": 280115,
+          "cacheReadTokens": 14417942,
+          "outputTokens": 91610,
+          "thinkingTokens": 31958,
+          "responses": 54,
+          "costUsd": 7.5378094
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T13:08:03.127Z",
+      "trigger": "auto",
+      "compactedFrom": 350743,
+      "summaryChars": 38289,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 150,
+          "cacheWrite5mTokens": 282432,
+          "cacheWrite1hTokens": 280444,
+          "cacheReadTokens": 18550929,
+          "outputTokens": 111533,
+          "thinkingTokens": 42533,
+          "responses": 78,
+          "costUsd": 9.597157799999996
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 182,
+        "estimatedUsd": 0.0017836000000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T13:26:26.086Z",
+      "trigger": "auto",
+      "compactedFrom": 350815,
+      "summaryChars": 36368,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/arcade/features/picture/staging/lib/ground.ts",
+        "endedAt": "2026-12-25T13:26:41.292Z",
+        "contextTokens": 163267,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 2162,
+          "cacheWrite1hTokens": 84381,
+          "cacheReadTokens": 395089,
+          "outputTokens": 2432,
+          "thinkingTokens": 918,
+          "responses": 2,
+          "costUsd": 0.8135317999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 65813,
+        "estimatedUsd": 0.526504
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T13:59:46.870Z",
+      "trigger": "auto",
+      "compactedFrom": 353756,
+      "summaryChars": 34440,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T14:03:42.156Z",
+        "contextTokens": 216302,
+        "spend": {
+          "inputTokens": 30,
+          "cacheWrite5mTokens": 255433,
+          "cacheWrite1hTokens": 146844,
+          "cacheReadTokens": 2308428,
+          "outputTokens": 12231,
+          "thinkingTokens": 1988,
+          "responses": 14,
+          "costUsd": 3.1583426000000006
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T14:45:53.681Z",
+      "trigger": "auto",
+      "compactedFrom": 350024,
+      "summaryChars": 35828,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T15:20:03.754Z",
+        "contextTokens": 236775,
+        "spend": {
+          "inputTokens": 101,
+          "cacheWrite5mTokens": 639157,
+          "cacheWrite1hTokens": 168915,
+          "cacheReadTokens": 11469815,
+          "outputTokens": 40695,
+          "thinkingTokens": 10271,
+          "responses": 50,
+          "costUsd": 7.655372
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 2052,
+        "estimatedUsd": 0.027086399999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T16:00:37.416Z",
+      "trigger": "auto",
+      "compactedFrom": 361368,
+      "summaryChars": 31693,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T16:09:08.147Z",
+        "contextTokens": 344398,
+        "spend": {
+          "inputTokens": 36,
+          "cacheWrite5mTokens": 4938,
+          "cacheWrite1hTokens": 277501,
+          "cacheReadTokens": 5055854,
+          "outputTokens": 50456,
+          "thinkingTokens": 25983,
+          "responses": 20,
+          "costUsd": 4.2651328
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T16:10:40.790Z",
+      "trigger": "auto",
+      "compactedFrom": 359008,
+      "summaryChars": 37947,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 75,
+          "cacheWrite5mTokens": 408463,
+          "cacheWrite1hTokens": 276876,
+          "cacheReadTokens": 9466033,
+          "outputTokens": 59661,
+          "thinkingTokens": 16530,
+          "responses": 40,
+          "costUsd": 7.3440496
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T16:28:57.152Z",
+      "trigger": "auto",
+      "compactedFrom": 348213,
+      "summaryChars": 33461,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T16:56:33.269Z",
+        "contextTokens": 304282,
+        "spend": {
+          "inputTokens": 73,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 236261,
+          "cacheReadTokens": 8967712,
+          "outputTokens": 42713,
+          "thinkingTokens": 13206,
+          "responses": 39,
+          "costUsd": 4.5381824
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 2,
+          "Bash": 2
+        },
+        "estimatedTokens": 1167,
+        "estimatedUsd": 0.014909200000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T18:29:06.339Z",
+      "trigger": "auto",
+      "compactedFrom": 350468,
+      "summaryChars": 30301,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T18:32:08.717Z",
+        "contextTokens": 204576,
+        "spend": {
+          "inputTokens": 36,
+          "cacheWrite5mTokens": 341087,
+          "cacheWrite1hTokens": 137179,
+          "cacheReadTokens": 2766933,
+          "outputTokens": 15881,
+          "thinkingTokens": 6426,
+          "responses": 19,
+          "costUsd": 3.6740176
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 224,
+        "estimatedUsd": 0.0019263999999999998
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T18:59:44.249Z",
+      "trigger": "auto",
+      "compactedFrom": 351080,
+      "summaryChars": 30717,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T18:59:48.466Z",
+        "contextTokens": 151442,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Bash": 3
+        },
+        "estimatedTokens": 1142,
+        "estimatedUsd": 0.017353
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:07:52.396Z",
+      "trigger": "auto",
+      "compactedFrom": 357893,
+      "summaryChars": 32518,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/arcade/features/sound/chip/speech/model/speech.ts",
+        "endedAt": "2026-12-25T22:12:18.656Z",
+        "contextTokens": 298137,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 228480,
+          "cacheReadTokens": 2515838,
+          "outputTokens": 31685,
+          "thinkingTokens": 16231,
+          "responses": 11,
+          "costUsd": 2.9647876
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T22:18:10.907Z",
+      "trigger": "auto",
+      "compactedFrom": 350716,
+      "summaryChars": 34907,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 23,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 140875,
+          "cacheReadTokens": 2145808,
+          "outputTokens": 12229,
+          "thinkingTokens": 2655,
+          "responses": 12,
+          "costUsd": 1.8008336000000003
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 2258,
+    "review": 87,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhAJTnw": 20,
+    "PRRC_kwDOQXZBKM8AAAABLW_9kw": 4,
+    "PRRC_kwDOQXZBKM8AAAABLXANog": 14,
+    "PRRC_kwDOQXZBKM8AAAABLXAtyQ": 11,
+    "PRRC_kwDOQXZBKM8AAAABLXA2Pg": 10,
+    "PRRC_kwDOQXZBKM8AAAABLXCT0w": 20,
+    "PRRC_kwDOQXZBKM8AAAABLXCyUQ": 8
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 554,
+    ".yml": 1,
+    ".jsonc": 22,
+    ".ts": 56064,
+    ".json": 713,
+    ".tsx": 1597,
+    ".scss": 2002,
+    ".sql": 3,
+    ".js": 2,
+    ".yaml": 176,
+    ".wgsl": 144
+  }
+}
