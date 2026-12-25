@@ -302,6 +302,15 @@ pen cannot:
 
 > btw let's make pens "viewable" too
 
+On how many pens lie about, one in 15 proposed for the desks and benches:
+
+> let's have an artifact with projected counts per floor and in general; based
+> on this we'll need to decide which kinds of pens are rarer and if we need to
+> price some of them higher.
+>
+> also is there a more generic term for "pen" that doesn't imply ballpoint? or
+> does "pen" not?
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
