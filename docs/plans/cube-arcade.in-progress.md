@@ -149,9 +149,11 @@ Each works on a branch of its own from this one, and the lead merges
       what it finds is kept in the browser under the language's version
 - **For later, his idea**: a computer in one's own room that loads any game with
   a recorded score, by its sentence and its version
-- [ ] racing, asked about and offered: a `track` longer than the screen, a
-      `race` won by place, a body that `drive`s, a rival who follows the road.
-      Not begun before Vova's word; with versions it can come after the merge
+- [ ] `/arcade` on the cube's account, purse and recorded scores, one copy of
+      each (`steering-machines.md`)
+- [ ] boards larger than the glass, grip, and rivals who play the player's own
+      aim, of which racing is one case (`steering-language.md`). Not begun
+      before Vova's word
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 

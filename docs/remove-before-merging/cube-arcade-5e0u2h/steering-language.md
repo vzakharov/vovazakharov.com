@@ -286,3 +286,25 @@ expert takes from 23 to 237 seconds in all, mostly about 50. So:
 - **All the doors of an act open on one game**, laid out anew behind each. A
   game of its own behind every door would be more to learn than a sitting has
   room for; not built.
+
+## Racing out of general laws
+
+On "What's missing is a track longer than one screen, a car that steers, rivals
+that follow the road, and winning by place":
+
+> this sounds as if we're hardcoding it instead of generalizing (remember
+> "falling" as something that "falling" is a subset of)?
+
+Right, and none of the four is a word of its own any more:
+
+- **A board may be larger than the glass**, and the view goes with the player.
+  Any plan may be: a long maze, a long shooter, a run of platforms, a track.
+- **Grip**, from none to all, is how much of its way a body keeps as it turns.
+  The skid and the ship of today are two points on it, and a car is a third.
+- **A rival plays the player's own aim**, whichever it is, where today only a
+  net or a board is played for. Whoever is done first wins, and that is a race.
+- **Laps are `order`** as it stands: gates to be passed in their turn.
+
+So a race is `order` against `rivals` on a long board with much grip, and the
+same words give what nobody asked for: a race through a maze, a rival who
+gathers, a long shooter. Not begun before his word.
