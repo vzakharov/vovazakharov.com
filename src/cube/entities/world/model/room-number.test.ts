@@ -58,7 +58,7 @@ describe('calledAs', () => {
     const rooms = numbered(8).slice(9998, 10_000);
     assert.deepEqual(
       rooms.map((room) => calledAs(room)),
-      ['#9999', 'bahbab'],
+      ['#9999', 'hbab'],
     );
   });
 });

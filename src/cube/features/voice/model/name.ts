@@ -74,15 +74,29 @@ const RHYMES: Readonly<Record<string, Sound>> = {
   uy: ['ay'],
 };
 
-/** The sounds of `syllable`, a consonant, a vowel and a consonant. */
+/** The vowel a consonant on its own is said with. */
+const ALONE: Sound = ['ah'];
+
+/**
+ * The sounds of `syllable`, a consonant, a vowel and a consonant. The first of a
+ * name may lack its consonant, or be one alone: `eb`, `c`.
+ */
 export function syllabled(syllable: string): Sound {
-  const [onset = '', vowel = '', coda = ''] = syllable;
+  if (syllable.length === 1) {
+    const alone = ONSETS[syllable];
+    if (alone !== undefined) return [...alone, ...ALONE];
+  }
+  const [onset = '', vowel = '', coda = ''] = syllable.padStart(3);
   const rhyme = RHYMES[vowel + coda] ?? [
     ...(SHORT_VOWELS[vowel] ?? []),
     ...(CODAS[coda] ?? []),
   ];
   const before =
-    onset === 'c' && SOFTENS.test(vowel) ? ['s' as const] : ONSETS[onset];
+    onset === 'c' && SOFTENS.test(vowel)
+      ? ['s' as const]
+      : onset === ' '
+        ? []
+        : ONSETS[onset];
   if (before === undefined || rhyme.length === 0) {
     throw new Error(`Not a syllable of a name: ${syllable}`);
   }
@@ -101,20 +115,26 @@ const uttered = (syllable: string, leans: boolean): Uttered[] =>
     ...(leans && isVowel(phone) && { stress: true }),
   }));
 
+/** The syllables of `name`, whole from its end, as it is counted. */
+const syllablesOf = (name: string): string[] =>
+  name.replaceAll('-', '').match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
+
 /**
- * The word for `name`, a player's public one such as `mey-buzbof`, leaning on
- * the first syllable and on the one after the hyphen; for null, a crackle.
+ * The word for `name`, a player's public one such as `mey-buzbof` or `cbab`,
+ * leaning on the first syllable and on the one before the last, where the
+ * hyphen of a name of three stands; for null, a crackle.
  * Every one lasts as long, so that all who hear a line hear the rest of it
  * together.
  */
 export function named(name: string | null): Word {
-  const [first = '', rest = ''] = (name ?? NOBODYS).split('-');
-  const sounds = [
-    ...uttered(first, true),
-    HYPHEN,
-    ...uttered(rest.slice(0, 3), true),
-    ...uttered(rest.slice(3), false),
-  ];
+  const syllables = syllablesOf(name ?? NOBODYS);
+  const sounds = syllables.flatMap((syllable, at) => {
+    const isPair = at > 0 && at === syllables.length - 2;
+    return [
+      ...(isPair ? [HYPHEN] : []),
+      ...uttered(syllable, at === 0 || isPair),
+    ];
+  });
   return {
     spelling: name ?? '…',
     sounds: sounds.map((sound) => ({

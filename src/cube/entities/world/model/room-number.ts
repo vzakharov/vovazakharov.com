@@ -1,5 +1,6 @@
+import { encode } from 'dahnencode';
+
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
-import { sayable } from '@/cube/shared/sayable';
 
 import type { Room } from './room';
 
@@ -30,9 +31,9 @@ const LAST_IN_FIGURES = 9999n;
 /**
  * What `room` is called on its floor, where no two are called alike: its
  * `roomNumber`, in figures as far as `LAST_IN_FIGURES`, `#238`, and said aloud
- * past it, `bahbab`.
+ * past it, `cbab`.
  */
 export function calledAs(room: Room): string {
   const number = roomNumber(room);
-  return number > LAST_IN_FIGURES ? sayable(number) : `#${number}`;
+  return number > LAST_IN_FIGURES ? encode(number) : `#${number}`;
 }

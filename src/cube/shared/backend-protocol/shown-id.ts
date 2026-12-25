@@ -1,10 +1,9 @@
-import { sayable, SYLLABLES } from '../sayable';
+import { encode } from 'dahnencode';
+
 import { base64urlBytes } from './base64url';
 
-const NAME_SYLLABLES = 3;
-
-/** How many names there are. */
-const NAMES = SYLLABLES ** NAME_SYLLABLES;
+/** How many names there are: those of up to three syllables, of 2000 each. */
+const NAMES = 2000 ** 3;
 
 /**
  * The name the player of public ID `id` is shown by: in the account window, on
@@ -16,5 +15,5 @@ export function shownId(id: string): string {
   let number = 0;
   for (const byte of base64urlBytes(id).subarray(0, 6))
     number = number * 256 + byte;
-  return sayable(BigInt(number % NAMES), NAME_SYLLABLES);
+  return encode(number % NAMES);
 }
