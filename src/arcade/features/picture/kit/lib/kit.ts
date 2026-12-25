@@ -74,10 +74,11 @@ function faceOf(
     wide: isSmall ? 4 : isWide ? 4 : isBold ? rolls.among('wide', [6, 7]) : 5,
     tall: isSmall ? 5 : isWide ? 8 : rolls.among('tall', [7, 7, 8]),
     stem: isBold && !isWide ? 2 : 1,
-    bar: isBold && !isWide ? rolls.among('bar', [1, 1, 2]) : 1,
+    // A stroke across twice as deep leaves no room between three of them.
+    bar: 1,
     leans: !isBold && !isSmall && !isWide && rolls.happens('leans', 0.2),
     square: rolls.happens('square', 0.4),
-    waist: rolls.among('waist', [2, 3, 3, 3, 4]),
+    waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3, 4]),
   });
 }
 
