@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 4124,
-    "cacheWrite5mTokens": 11944864,
+    "inputTokens": 4134,
+    "cacheWrite5mTokens": 12206740,
     "cacheWrite1hTokens": 3797973,
-    "cacheReadTokens": 466846918,
-    "outputTokens": 3932419,
-    "thinkingTokens": 1390796,
-    "responses": 2014,
-    "costUsd": 261.5861149999989
+    "cacheReadTokens": 468129479,
+    "outputTokens": 3936733,
+    "thinkingTokens": 1391979,
+    "responses": 2019,
+    "costUsd": 263.238327199999
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -76,7 +76,7 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T10:45:50.084Z",
+  "lastResponseAt": "2026-12-25T10:55:41.748Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -90,25 +90,25 @@
     "costUsd": 78.26604939999989
   },
   "subagents": {
-    "inputTokens": 3026,
-    "cacheWrite5mTokens": 11944864,
+    "inputTokens": 3036,
+    "cacheWrite5mTokens": 12206740,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 326404351,
-    "outputTokens": 2942951,
-    "thinkingTokens": 1084783,
-    "responses": 1435,
-    "costUsd": 183.32006559999988
+    "cacheReadTokens": 327686912,
+    "outputTokens": 2947265,
+    "thinkingTokens": 1085966,
+    "responses": 1440,
+    "costUsd": 184.97227779999974
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 4096,
-      "cacheWrite5mTokens": 11800423,
+      "inputTokens": 4106,
+      "cacheWrite5mTokens": 12062299,
       "cacheWrite1hTokens": 3797973,
-      "cacheReadTokens": 465852117,
-      "outputTokens": 3922858,
-      "thinkingTokens": 1389516,
-      "responses": 2003,
-      "costUsd": 261.02986639999904
+      "cacheReadTokens": 467134678,
+      "outputTokens": 3927172,
+      "thinkingTokens": 1390699,
+      "responses": 2008,
+      "costUsd": 262.68207859999904
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
