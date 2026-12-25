@@ -28,7 +28,7 @@ export const KIND_WEIGHTS: Record<ScoreKind, Suited> = {
   phases: { odds: 5, suits: { puzzle: 16, calm: 6 } },
   drift: { odds: 3, suits: { calm: 20, puzzle: 4 } },
   heart: { odds: 3, suits: { threat: 9 } },
-  siren: { odds: 1.5, suits: { threat: 2, haste: 3 } },
+  siren: { odds: 1, suits: { threat: 2, haste: 1 } },
   hush: { odds: 1, suits: { threat: 2, calm: 2 } },
 };
 

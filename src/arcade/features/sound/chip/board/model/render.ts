@@ -1,7 +1,7 @@
 import type { Law } from '../config/boards';
 import { highpass, lowpass, peaking } from '../lib/filters';
 import { oscillatorOf } from '../lib/oscillator';
-import type { Chip,Housing } from './chip';
+import type { Chip, Housing } from './chip';
 import { hzOf, type Row, type Track } from './track';
 
 /** Sound as numbers: what a browser's buffer can be filled with. */
