@@ -11,4 +11,4 @@
  *
  * `version.test.ts` tells whether the sentences ask for either.
  */
-export const LANGUAGE_VERSION = { major: 1, minor: 0 };
+export const LANGUAGE_VERSION = { major: 1, minor: 1 };

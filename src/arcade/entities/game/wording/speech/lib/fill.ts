@@ -111,9 +111,12 @@ const SINGLE = new Set(['a', 'another', 'every', 'one']);
 const verbOf = (verb: string, isSingle: boolean, voice: Voice): string =>
   voice === 'eager' ? verb.replace(/^BE\b/, 'IS') : agreed(verb, isSingle);
 
-/** PUT OUT IT, which is PUT IT OUT. */
-const PARTED =
-  /\b([A-Z]+) (OUT|UP|IN|AWAY|DOWN|OFF|OVER) (IT|HER|HIM|THEM|YOU)\b/g;
+/** A verb of two words, which is marked where a slot said it. */
+const PHRASAL = / (?:OUT|UP|IN|AWAY|DOWN|OFF|OVER)$/;
+const MARK = '~';
+
+/** PUT OUT IT, which is PUT IT OUT; what a pattern says itself, as A GAME IN IT, is right as it is. */
+const PARTED = /\b([A-Z]+) ([A-Z]+)~ (IT|HER|HIM|THEM|YOU)\b/g;
 
 const NAMED_SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
 
@@ -142,21 +145,26 @@ export function fill(pattern: string, slots: Slots, voice: Voice): string {
     }
     return slot;
   };
+  const filled = (...found: ReadonlyArray<string | undefined>): string => {
+    const [, name = '', tense, form = '', held, after] = found;
+    const slot = slotOf(name);
+    if (typeof slot === 'number') return String(slot);
+    const verb = held === '=' && after !== undefined ? slotOf(after) : after;
+    if (verb !== undefined && typeof verb !== 'string') {
+      throw new TypeError(`Not a verb: ${pattern}`);
+    }
+    if (typeof slot === 'string') return asItIs(slot, { form, tense, verb });
+    const subject = pronounOf(slot, form) ?? listed(slot, form, voice);
+    if (verb === undefined) return subject;
+    const isSingle = SINGLE.has(form) || isOne(slot);
+    return `${subject} ${verbOf(verb, isSingle, voice)}`;
+  };
   const spoken = voice === 'eager' ? pattern.replaceAll(ARTICLES, '') : pattern;
   return spoken
     .replaceAll(NAMED_SLOT, (...found: ReadonlyArray<string | undefined>) => {
-      const [, name = '', tense, form = '', held, after] = found;
-      const slot = slotOf(name);
-      if (typeof slot === 'number') return String(slot);
-      const verb = held === '=' && after !== undefined ? slotOf(after) : after;
-      if (verb !== undefined && typeof verb !== 'string') {
-        throw new TypeError(`Not a verb: ${pattern}`);
-      }
-      if (typeof slot === 'string') return asItIs(slot, { form, tense, verb });
-      const subject = pronounOf(slot, form) ?? listed(slot, form, voice);
-      if (verb === undefined) return subject;
-      const isSingle = SINGLE.has(form) || isOne(slot);
-      return `${subject} ${verbOf(verb, isSingle, voice)}`;
+      const said = filled(...found);
+      return PHRASAL.test(said) ? said + MARK : said;
     })
-    .replaceAll(PARTED, '$1 $3 $2');
+    .replaceAll(PARTED, '$1 $3 $2')
+    .replaceAll(MARK, '');
 }
