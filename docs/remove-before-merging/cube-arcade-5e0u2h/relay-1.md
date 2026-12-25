@@ -68,8 +68,8 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
 11. "also, unwinnable games are part of the story. ideally of course we want a
     healthy ratio of them to be playable, but "finding a game that's actually
     playable" would be a dopamine kick in itself, I imagine. / which one is the
-    arcades floor btw, how many arcades will we have across it?" — two in three
-    can be won on floor 10, fewer deeper; the machine does not say.
+    arcades floor btw, how many arcades will we have across it?" — three in
+    five can be won on floor 10 (62% of 209 counted), fewer deeper; the machine does not say.
 12. "btw, among the known games, is there the following (fond memories, not sure
     they were from arcades actually, I know them from DOS): digger, alley cat,
     arcade volleyball, livingstone / and.. there's no tetris among them :)", "you

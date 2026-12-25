@@ -40,7 +40,7 @@ export type Found = WithText & Judged;
  * The share of machines that are given a game only once the critic holds it to
  * be one. The rest hold whatever came up, and some of that can be won as well.
  */
-const caredFor = (strangeness: number): number => 0.35 - 0.35 * strangeness;
+const caredFor = (strangeness: number): number => (1 - strangeness) / 2;
 
 /** How much harder than the dice have it a game nobody saw to is, at the most. */
 const HARSHEST = 1.8;
@@ -244,7 +244,7 @@ function* thrown(
 
 /**
  * What the machine of `slot` holds, looked for a move of a round to a step. About
- * two in three can be won where the games are like the known ones, and fewer the
+ * three in five can be won where the games are like the known ones, and fewer the
  * stranger they are; `turnedDown` hears of each that may not stay.
  */
 export function* findFor(

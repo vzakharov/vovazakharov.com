@@ -3,27 +3,32 @@ Proposed squash body:
 ```
 The cube's rooms gave a visitor plenty to look at and little to do. Its
 arcade machines now each hold a playable game that nobody designed: a
-sentence in a language of laws (an aim, what brings it about, a peril,
-a body, a place), found from the machine's number by the browser that
+sentence in a language of laws (an aim, what brings it about, a peril, a
+body, a place), found from the machine's number by the browser that
 shows it. Known games are written in the same language and serve only as
 a measure of strangeness, so a machine ranges from a cousin of Pac-Man
 to a game like none of them. Acts, dice and doors within doors leave no
-bound on how many there are.
+bound on how many there are. A race is no genre of its own: it comes out
+of boards larger than the glass, grip, goals met in order, and rivals
+who want what the player wants.
 
 A critic plays every candidate before a machine takes it: nobody at the
 stick, a held stick, random hands and a planner that looks ahead. Its
-best play is the machine's own demo. Some machines cannot be won, on
-purpose. Pictures, sound, music, titles and rule cards are procedures of
-the same number. The simulation is exact to the bit in every browser, so
-everyone finds the same game in the same machine.
+best play is the machine's own demo. A machine's levels are its own, so
+what the critic proved holds for whoever plays. Some machines cannot be
+won, on purpose. Pictures, sound, music, titles and rule cards are
+procedures of the same number. The simulation is exact to the bit in
+every browser, so everyone finds the same game in the same machine. The
+language has a version, which a recorded score keeps.
 
 Floor 10 is the arcade, with strays on other floors. A player sits down,
 their hands take the panel, and the room fades from their eye as they
 play. One player has a machine at a time, and whoever stands near sees
 and hears their game. Playing is free; signing a score onto the table
 everybody shares costs 9 cubles, and the server replays the presses
-before it believes one. `/arcade`, unlisted, is an endless row of the
-same machines and a board to write one's own sentence on.
+before it believes one. Tables start empty, with players' names only.
+`/arcade`, unlisted, is an endless row of the same machines and a board
+to write one's own sentence on.
 
 Each preview slot has a cube backend and a world of its own, a third
 slot included, so two branches no longer share one ledger.
