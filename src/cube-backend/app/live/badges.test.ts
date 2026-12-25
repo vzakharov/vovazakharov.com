@@ -13,6 +13,7 @@ import {
   deathIn,
   DEEP,
   idOf,
+  inSight,
   type Page,
   standing,
 } from './world.test-kit';
@@ -24,14 +25,8 @@ const presences = ({ told }: Page): Presence[] =>
   told.flatMap((event) => ('news' in event ? [] : [event]));
 
 /** The badges on the bodies `page` has in sight, null for one that wears none. */
-function badgesSeen(page: Page) {
-  const seen = new Map<string, string | null>();
-  for (const { id, pose, badge = null } of presences(page)) {
-    if (pose === null) seen.delete(id);
-    else seen.set(id, badge);
-  }
-  return [...seen.values()];
-}
+const badgesSeen = (page: Page): Array<string | null> =>
+  [...inSight(page).values()].map(({ badge = null }) => badge);
 
 /** A world where Boris watches `room`. */
 async function watched(room: Room = DEEP) {

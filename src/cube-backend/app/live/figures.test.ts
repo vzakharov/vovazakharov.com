@@ -7,24 +7,13 @@ import {
   deathIn,
   DEEP,
   idOf,
-  type Page,
+  inSight,
   standing,
   within,
 } from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
-
-/** The bodies `page` has in sight, by id, as it was told of them. */
-function inSight(page: Page) {
-  const seen = new Map<string, unknown>();
-  for (const event of page.told) {
-    if ('news' in event) continue;
-    if (event.pose === null) seen.delete(event.id);
-    else seen.set(event.id, event.pose);
-  }
-  return seen;
-}
 
 /** A world where Boris watches `room`, and Anna has stood in it. */
 async function watching(room: Room = DEEP) {
@@ -41,9 +30,9 @@ describe('the figure of a player who is away', () => {
     const { anna, boris } = await watching();
     const [body] = inSight(boris).keys();
     anna.close();
-    const [[id, pose] = [], ...others] = [...inSight(boris)];
+    const [[id, figure] = [], ...others] = [...inSight(boris)];
     assert.deepEqual(others, []);
-    assert.deepEqual(pose, within(DEEP));
+    assert.deepEqual(figure?.pose, within(DEEP));
     assert.notEqual(id, body);
     assert.notEqual(id, ANNA);
   });
@@ -63,7 +52,8 @@ describe('the figure of a player who is away', () => {
     world.restart();
     const late = await world.signedIn(BORIS);
     await late.watch(DEEP);
-    assert.deepEqual([...inSight(late).values()], [within(DEEP)]);
+    const poses = [...inSight(late).values()].map(({ pose }) => pose);
+    assert.deepEqual(poses, [within(DEEP)]);
   });
 
   it('stays through a hello, and goes at a move', async () => {

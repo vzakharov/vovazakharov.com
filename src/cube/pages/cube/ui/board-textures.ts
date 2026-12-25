@@ -2,7 +2,7 @@
 
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
-import type { Halver } from '@/gpu/shared/frame';
+import { type Halver, levelsOf } from '@/gpu/shared/frame';
 
 import type { Scenery } from '../lib/mesh';
 
@@ -53,9 +53,7 @@ export function createBoardTextures(
       const texture = device.createTexture({
         size: [source.width, source.height],
         format: BOARD_FORMAT,
-        mipLevelCount: fades
-          ? 1 + Math.floor(Math.log2(Math.max(source.width, source.height)))
-          : 1,
+        mipLevelCount: fades ? levelsOf(source.width, source.height) : 1,
         usage:
           GPUTextureUsage.TEXTURE_BINDING |
           GPUTextureUsage.COPY_DST |
