@@ -26,7 +26,7 @@ export const SHUNS: Record<Voice, readonly string[]> = {
   polite: [
     'DO AVOID {K}.',
     '{K:BE} BEST LEFT ALONE.',
-    'YOU AND {K} SHOULD NOT MEET.',
+    'YOU WOULD NOT CARE FOR {K}.',
   ],
 };
 

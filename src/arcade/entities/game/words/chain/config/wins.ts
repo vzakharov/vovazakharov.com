@@ -6,7 +6,7 @@ import type { Figure } from '../../speech';
 
 export const WINS: Record<Aim['want'], readonly string[]> = {
   none: ['BE RID OF {K.all}', 'SEE THE LAST OF {K.all}', 'LEAVE {K.no} BEHIND'],
-  many: ['HAVE {n} {K.units} AT ONCE', 'GET UP TO {n} {K.units}'],
+  many: ['HAVE {n} {K.units} AT ONCE', 'GET {n} {K.units} GOING AT ONCE'],
   tally: ['{do} {n} {K.many}', '{do} {n} {K.many} IN ALL'],
   last: [
     'STAY ALIVE FOR {n} SECONDS',

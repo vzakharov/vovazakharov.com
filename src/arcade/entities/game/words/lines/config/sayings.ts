@@ -90,7 +90,7 @@ export const SAYS = {
   multiplies: [
     '{K:MULTIPLY}.',
     '{K:MAKE} MORE {K.many}. DO NOT ASK HOW.',
-    'THERE {K:BE} MORE BY THE MINUTE.',
+    'EVERY MINUTE BRINGS MORE {K.many}.',
   ],
   spreads: [
     '{K:SPREAD}.',

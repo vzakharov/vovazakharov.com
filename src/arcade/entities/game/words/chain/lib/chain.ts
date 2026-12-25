@@ -59,6 +59,14 @@ function oustingTold({ design, tell }: Teller, acts: readonly Act[]): Told[] {
 const isSeed = (kind: Kind, aim: Aim): boolean =>
   kind.form === 'tile' && 'of' in aim && kind.fades?.into === aim.of;
 
+/** Whom the player has to bring to the other, act by act, where neither is the player. */
+const led = (teller: Teller, acts: readonly Act[]): readonly KindId[] =>
+  acts.flatMap(({ who, whom }) => {
+    if (who === YOU) return [];
+    const isMoved = isOfButton(teller, who) || wayTold(teller, 0, who) !== null;
+    return [isMoved ? who : whom];
+  });
+
 /** The things the player has to have a way with for the aim to come about. */
 function moved(teller: Teller, acts: readonly Act[]): readonly KindId[] {
   const { aim, kinds } = teller.design;
@@ -101,32 +109,46 @@ function moved(teller: Teller, acts: readonly Act[]): readonly KindId[] {
       throw new TypeError(`Not an aim: ${JSON.stringify(aim satisfies never)}`);
     }
   }
-  for (const { who, whom } of acts) {
-    if (who === YOU) continue;
-    const isMoved = isOfButton(teller, who) || wayTold(teller, 0, who) !== null;
-    wanted.push(isMoved ? who : whom);
-  }
-  return [...new Set(wanted)];
+  return [...wanted, ...led(teller, acts)];
+}
+
+/** The acts that make things what `wanted` are, the furthest back first. */
+function leadingTo(
+  means: readonly Act[],
+  wanted: readonly KindId[],
+): readonly Act[] {
+  const last = means.filter(
+    ({ into }) => into !== null && wanted.includes(into),
+  );
+  if (last.length === 0) return [];
+  const others = means.filter((act) => !last.includes(act));
+  const needed = last.flatMap(({ who, whom }) => [who, whom]);
+  return [...leadingTo(others, needed), ...last];
 }
 
 /** Link by link from what the hand does to what the round is won by. */
 export function chainTold(teller: Teller): Told[] {
   const acts = aimActs(teller);
-  const agents = new Set([...acts.map(({ who }) => who), orderedBy(teller)]);
-  /** What makes an agent fit for its work, or the thing fit for it. */
-  const before = actsOf(teller.design).filter(
-    ({ into, isCost, why }) =>
-      !isCost && why === 'means' && into !== null && agents.has(into),
+  const isOrdered = teller.design.aim.want === 'order';
+  const means = actsOf(teller.design).filter(
+    ({ isCost, why }) => !isCost && why === 'means',
   );
+  const before = leadingTo(means, [
+    ...acts.flatMap(({ who, whom }) => [who, whom]),
+    orderedBy(teller) ?? YOU,
+  ]);
   const steps = [...before, ...acts].filter(
     // What the aim's own line already shows.
     ({ who, isCounted }) =>
-      !(isCounted && teller.design.kinds[who]?.role === 'place'),
+      !(isCounted && (isOrdered || teller.design.kinds[who]?.role === 'place')),
   );
-  const ways = [
-    ...before.map(({ whom }) => whom),
-    ...moved(teller, acts),
-  ].flatMap((kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? []);
+  const met = [...new Set([...led(teller, before), ...moved(teller, acts)])];
+  // A thing made of another goes about as that one did.
+  const isSame = (kind: KindId): boolean =>
+    before.some(({ whom, into }) => into === kind && met.includes(whom));
+  const ways = met
+    .filter((kind) => !isSame(kind))
+    .flatMap((kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? []);
   // What the floor does to a thing says what the stick does to the floor.
   const isSaid = teller.design.control === 'tilt' && ways.length > 0;
   return [

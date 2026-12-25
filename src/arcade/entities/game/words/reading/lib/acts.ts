@@ -94,10 +94,11 @@ export const effectOf = <Do extends Effect['do']>(
 export const isDeath = (rule: Rule): boolean =>
   rule.does.some((effect) => effect.do === 'end' && rule[effect.to] === YOU);
 
+/** A thing's coming apart into others. */
+export type Piece = { from: KindId; into: KindId };
+
 /** A thing's becoming another: by somebody's hand, by itself, or by what lies beside it. */
-export type Turn = {
-  from: KindId;
-  into: KindId;
+export type Turn = Piece & {
   /** Whether it takes nothing but time. */
   isRipening: boolean;
 };
@@ -137,9 +138,6 @@ export function turnsOf(design: Design): readonly Turn[] {
   }
   return turns;
 }
-
-/** A thing's coming apart into others. */
-export type Piece = { from: KindId; into: KindId };
 
 /** Which kinds come out of which in pieces: what a rule ends and brings in its place. */
 export const piecesOf = ({ rules }: Design): readonly Piece[] =>
