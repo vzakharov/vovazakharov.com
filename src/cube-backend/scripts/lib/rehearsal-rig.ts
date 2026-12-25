@@ -30,12 +30,12 @@ import {
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
-  type Browser,
   launch,
   openTab,
   type Tab,
   WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
+import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
 /** The one origin of this machine the Worker lets a page of in from. */
 const SITE = 'http://localhost:3000';
