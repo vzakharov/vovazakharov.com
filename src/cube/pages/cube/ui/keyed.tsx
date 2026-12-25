@@ -5,7 +5,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import classes from './cube.module.scss';
 
 /** The keys a line may name, each in braces and by what is printed on it. */
-const KEYS = ['B', 'E', 'V', 'Space', 'Shift'];
+const KEYS = ['B', 'E', 'V', 'WASD', 'Space', 'Shift'];
 
 /** `message` with every key it names drawn as one, and its other places filled by `slots`. */
 export function keyed(

@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 
 import { heldTiming } from '@/gpu/shared/frame';
@@ -56,6 +57,7 @@ export function mountCube(
   canvas: HTMLCanvasElement,
   {
     start,
+    arcade,
     others,
     copy,
     lots,
@@ -197,13 +199,20 @@ export function mountCube(
     const clock = clockAt(instant);
     const known = { epochMs: instant, portalNear: search.near };
     const leaf = mesh.leaf(door);
+    const told = arcade.frame({
+      frame: built.pose,
+      at,
+      ...pick(mesh, 'machines'),
+      ...pick(renderer.own, 'glasses'),
+      epochMs: instant,
+    });
     const walkers = others?.draw(mesh, lenses, known);
     const heard = perform(built, {
       ...known,
       clock,
       world: altered(),
       offHook: offHook(),
-      among: [...moving, ...leaf, ...staged],
+      among: [...moving, ...told, ...leaf, ...staged],
       walkers: walkers?.quads ?? [],
     });
     onHeard(heard, outdoor?.outside ?? pose);

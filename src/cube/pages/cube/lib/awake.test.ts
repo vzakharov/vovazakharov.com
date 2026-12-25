@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  awakeFor,
+  dueAt,
+  type Looking,
+  MOST_AWAKE,
+  type Placing,
+} from './awake';
+
+const LOOKING: Looking = { eye: [0, 0, 0], looks: [1, 0, 0] };
+const NONE: ReadonlySet<string> = new Set();
+
+/** A machine `off` ahead of the eye, facing it. */
+const ahead = (id: string, off: number): Placing => ({
+  id,
+  middle: [off, 0, 0],
+  facing: [-1, 0, 0],
+});
+
+const idsOf = (all: ReadonlyArray<{ id: string }>) => all.map(({ id }) => id);
+
+describe('awakeFor', () => {
+  it('takes the nearest first, and no more than there are pictures for', () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      ahead(String(i), 3 - i * 0.05),
+    );
+    const awake = idsOf(awakeFor(many, LOOKING, NONE));
+    assert.equal(awake.length, MOST_AWAKE);
+    assert.equal(awake[0], '29');
+  });
+
+  it('leaves out a glass that faces away or is out of sight', () => {
+    const away: Placing = { ...ahead('away', 1), facing: [1, 0, 0] };
+    assert.deepEqual(awakeFor([away, ahead('far', 9)], LOOKING, NONE), []);
+  });
+
+  it('repaints a near one oftener than a far one, and one behind the eye never', () => {
+    const behind: Placing = {
+      id: 'behind',
+      middle: [-0.5, 0, 0],
+      facing: [1, 0, 0],
+    };
+    const rates = new Map(
+      awakeFor(
+        [ahead('near', 0.5), ahead('mid', 1.8), ahead('far', 3), behind],
+        LOOKING,
+        NONE,
+      ).map(({ id, every }) => [id, every]),
+    );
+    assert.ok((rates.get('near') ?? 0) < (rates.get('mid') ?? 0));
+    assert.equal(rates.get('far'), Infinity);
+    assert.equal(rates.get('behind'), Infinity);
+  });
+
+  it('keeps one awake over another hardly nearer', () => {
+    const row = Array.from({ length: MOST_AWAKE + 1 }, (_, i) =>
+      ahead(String(i), 1 + i * 0.001),
+    );
+    const last = String(MOST_AWAKE);
+    assert.ok(!idsOf(awakeFor(row, LOOKING, NONE)).includes(last));
+    assert.ok(idsOf(awakeFor(row, LOOKING, new Set([last]))).includes(last));
+  });
+});
+
+describe('dueAt', () => {
+  const awake = [
+    { id: 'near', every: 25 },
+    { id: 'mid', every: 100 },
+    { id: 'still', every: Infinity },
+  ];
+
+  it('has one never painted first, whatever its rate', () => {
+    const painted = new Map([
+      ['near', 0],
+      ['mid', 0],
+    ]);
+    assert.deepEqual(dueAt(awake, painted, 60), ['still', 'near']);
+  });
+
+  it('has the longest overdue for its rate first', () => {
+    const painted = new Map([
+      ['near', 900],
+      ['mid', 0],
+      ['still', 0],
+    ]);
+    assert.deepEqual(dueAt(awake, painted, 1000), ['mid', 'near']);
+  });
+});

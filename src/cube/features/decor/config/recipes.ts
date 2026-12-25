@@ -1,6 +1,7 @@
 import type { Thing } from '@/cube/shared/lib/thing';
 
 import type { Recipe } from '../lib/tools';
+import { CABINETS } from './cabinets';
 import { CLUTTER } from './clutter';
 import { FITTINGS } from './fittings';
 import { DOMESTIC } from './home';
@@ -15,4 +16,5 @@ export const RECIPES: Readonly<Record<Thing, Recipe>> = {
   ...DOMESTIC,
   ...LEISURE,
   ...WORKS,
+  ...CABINETS,
 };
