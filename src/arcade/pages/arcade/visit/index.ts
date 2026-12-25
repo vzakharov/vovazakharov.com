@@ -9,4 +9,5 @@ export {
   type WithNullableTrouble,
 } from './model/sight';
 export type { Visit, Visited, WithVisit } from './model/visit';
+export { loadAnew } from './ui/anew';
 export { visitTo } from './ui/visit';

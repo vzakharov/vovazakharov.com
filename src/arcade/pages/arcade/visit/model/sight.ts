@@ -1,6 +1,7 @@
 import type { Played } from '@/arcade/features/shelf';
 import type { Trouble } from '@/arcade/widgets/machine';
 
+import type { Unread } from '../../language';
 import type { Placed, WithNullableGame } from '../../row';
 
 /** What is laid out beside the machine in front: its insides, or the tickets of the games played. */
@@ -23,6 +24,8 @@ export type Sight = Placed &
   WithGames & {
     /** The one nearest to the middle of the hall while the row slides. */
     nearest: number;
+    /** What the address asks for that makes no game, until they walk on. */
+    unread: Unread | null;
     playing: 'nobody' | 'you' | 'expert';
     beside: Beside;
     isMuted: boolean;
@@ -37,6 +40,7 @@ const DOORWAY: Sight = {
   game: null,
   isRewired: false,
   trouble: null,
+  unread: null,
   playing: 'nobody',
   beside: 'nothing',
   isMuted: false,
