@@ -1,5 +1,7 @@
 import { glyphIn, LATIN, type Point, scriptOf } from '@/cube/shared/lettering';
 
+import { isArcade } from './arcade-floor';
+
 /** What a machine's letters are written on: a net this many squares across and down. */
 const ACROSS = 4;
 const DOWN = 6;
@@ -33,11 +35,12 @@ function netted(lines: ReadonlyArray<readonly Point[]>): string {
 
 /**
  * The letters floor `n` does not write in Latin, in strokes on a machine's
- * net, by the capital; null where it writes them all so.
+ * net, by the capital; null where it writes them all so, and on an arcade's.
  */
 export function floorGlyphs(
   n: number,
 ): Readonly<Record<string, string>> | null {
+  if (isArcade(n)) return null;
   const script = scriptOf(n);
   const own = WRITTEN.flatMap((letter) => {
     const glyph = glyphIn(letter, script);

@@ -10,6 +10,7 @@ import {
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   eyeInFrame,
+  type InRoom,
   type Pose,
   type Quad,
   type Room,
@@ -48,8 +49,8 @@ export type Arcade = Sitter & {
    * and buttons, each in its room's frame.
    */
   frame: (sight: Sight) => Quad[];
-  /** Whether a body at `pose` could sit down to a machine. */
-  isOffered: (pose: Pose) => boolean;
+  /** Whether a body at `pose` could sit down to a machine, and looks at it `rather` than there. */
+  isOffered: (pose: Pose, rather?: InRoom | null) => boolean;
   /** Sits a body at `pose` down to the machine it could, if one is there. */
   take: (pose: Pose) => boolean;
   /** Ends whatever is being played, the eye let go where it is. */
@@ -167,7 +168,7 @@ export function openArcade(ears: Ears | null): Arcade {
           : controlsOf(built.panel, played?.id === id ? played.bitsHeld : 0),
       );
     },
-    isOffered: (pose) => seat.isOffered(pose, standing),
+    isOffered: (pose, rather) => seat.isOffered(pose, standing, rather),
     take: (pose) => seat.take(pose, standing),
     ...pick(seat, 'eye', 'getUp', 'hold'),
     quit: seat.dispose,

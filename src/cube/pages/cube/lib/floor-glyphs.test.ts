@@ -7,6 +7,7 @@ describe("a floor's letters on a machine", () => {
   it('the upper floors write in Latin, and the deepest none of it', () => {
     assert.equal(floorGlyphs(1), null);
     assert.equal(floorGlyphs(8), null);
+    assert.equal(floorGlyphs(10), null, 'the arcade');
     const deep = floorGlyphs(50) ?? {};
     assert.equal(Object.keys(deep).length, 36);
   });

@@ -4,8 +4,9 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Slot } from '@/arcade/entities/game';
 
-import { themeOf } from '@/cube/entities/theme';
 import { DEEPEST_FLOOR, type Room, type Setting } from '@/cube/entities/world';
+
+import { isArcade } from './arcade-floor';
 
 const Rolls = roll.struct({
   machine: roll.over(
@@ -26,10 +27,6 @@ const NEAR_ARRIVAL = 12;
 
 /** What is left of a machine's strangeness right where bodies arrive. */
 const AT_ARRIVAL = 0.35;
-
-/** Whether floor `n` is an arcade, whose machines run from the known to the new. */
-const isArcade = (n: number): boolean =>
-  themeOf(n).decor.some(({ thing }) => thing === 'arcade-cabinet');
 
 /** The share of its strangeness a machine in `room` of an arcade keeps: less by the floor's first room, where bodies arrive. */
 function keptIn({ x, y }: Room): number {
