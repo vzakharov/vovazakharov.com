@@ -6,6 +6,8 @@ export type Seen = Spot & {
   size: number;
   /** How far off it is, to tell what hides what: the more the farther. */
   far: number;
+  /** How far round, in radians, the board is turned there. */
+  turn?: number;
 };
 
 /** Where a place of the board, `high` cells over it, is on the canvas; null where it is out of sight. */

@@ -1,4 +1,13 @@
-import { type Box, type Canvas, canvasOf, dot, type Spot } from '../../canvas';
+import { HEADINGS } from '@/arcade/shared/headings';
+
+import {
+  type Box,
+  type Canvas,
+  canvasOf,
+  dot,
+  modulo,
+  type Spot,
+} from '../../canvas';
 import { INK, SLOT } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Sight } from '../model/sight';
@@ -20,7 +29,7 @@ type Stander = Spot & {
   row: number;
   flip: boolean;
   /** Its picture, as many dots each way as asked, `turn` being how far round a view turns it there. */
-  picture: (side: number) => Canvas;
+  picture: (side: number, turn: number) => Canvas;
 };
 
 /** Lays `picture` in `box` wherever nothing nearer than `far` is. */
@@ -125,10 +134,18 @@ function standersOf(
       squat: isRound && isSquat ? 0.7 : 1,
       row,
       flip,
-      picture: (side) =>
+      picture: (side, turn) =>
         sheet.drawn(
           member.thing,
-          { step, heading },
+          {
+            step,
+            heading: isRound
+              ? modulo(
+                  heading + Math.round((turn / (2 * Math.PI)) * HEADINGS),
+                  HEADINGS,
+                )
+              : heading,
+          },
           { wide: side, tall: side },
         ),
     });
@@ -144,6 +161,8 @@ type Stood = {
   isSquat: boolean;
   /** How much larger than it is a figure is drawn. */
   swell: number;
+  /** Whether each thing is seen in one place, however round the board goes. */
+  isOnce?: boolean;
   /** The kind not to be drawn, for being who looks. */
   leaves?: number;
 };
@@ -153,7 +172,7 @@ export function layStanding(
   canvas: Canvas,
   kit: Kit,
   shown: Shown,
-  { sight, surface, depths, isSquat, swell, leaves }: Stood,
+  { sight, surface, depths, isSquat, swell, leaves, isOnce = false }: Stood,
 ): void {
   const { scene } = shown;
   const own =
@@ -169,19 +188,22 @@ export function layStanding(
         y: number;
         size: number;
         far: number;
+        turn?: number;
       }> = [];
-      eachPlace(kit, scene, one, ({ x, y }) => {
+      const put = ({ x, y }: Spot): void => {
         const seen = sight(x, y, one.high);
         if (seen !== null) found.push({ one, ...seen });
-      });
+      };
+      if (isOnce) put(one);
+      else eachPlace(kit, scene, one, put);
       return found;
     },
   );
   placed.sort((a, b) => b.far - a.far);
-  for (const { one, x, y, size, far } of placed) {
+  for (const { one, x, y, size, far, turn = 0 } of placed) {
     const { reach, squat, row, flip } = one;
     const side = Math.max(3, reach * size * swell);
-    const picture = one.picture(Math.min(LARGEST, Math.round(side)));
+    const picture = one.picture(Math.min(LARGEST, Math.round(side)), turn);
     const tall = side * squat;
     // It stands with its foot a little before the middle of where it is.
     const foot = isSquat ? y + size * 0.12 * reach : y + tall / 2;

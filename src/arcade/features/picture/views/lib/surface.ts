@@ -43,6 +43,12 @@ function floorInk(
   }
 }
 
+/** What a wall's face is in, by what its top is: a step darker, and another on the sides that look east and west. */
+export const FACES = [
+  [0, 2, 2, 1, 5, 5, 6, 3],
+  [0, 5, 5, 2, 5, 6, 6, 2],
+] as const;
+
 /** A board to be looked at aslant: any dot of it by its place, in inks. */
 export type Surface = {
   wide: number;
@@ -53,6 +59,9 @@ export type Surface = {
   inkAt: (column: number, row: number, x: number, y: number) => number;
   /** Whether a place is too far from the player to be seen in the dark. */
   isDark: (x: number, y: number) => boolean;
+  /** Whether another is the same to look at, but for the dark. */
+  looksLike: (other: Surface) => boolean;
+  inks: ReadonlyArray<Uint8Array | null>;
 };
 
 export const floorOf = (rolls: Rolls): Floor => rolls.among('floor', FLOORS);
@@ -83,6 +92,8 @@ export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
     wide,
     tall,
     talls,
+    inks,
+    looksLike: (other) => inks.every((own, n) => own === other.inks[n]),
     inkAt: (column, row, x, y) => {
       const cell = row * wide + column;
       const own = inks[cell];

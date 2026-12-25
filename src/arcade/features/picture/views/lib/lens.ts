@@ -9,7 +9,7 @@ import { INK } from '../../colour';
 import type { Goes } from '../../kit';
 import type { Sight } from '../model/sight';
 import type { Depths } from './stand';
-import type { Surface } from './surface';
+import { FACES, type Surface } from './surface';
 
 /** An eye over the board. */
 export type Camera = Spot & {
@@ -45,12 +45,6 @@ export const sightBy =
       far,
     };
   };
-
-/** What a wall's face is in, by what its top is: a step darker, and another on the sides that look east and west. */
-const FACES = [
-  [0, 2, 2, 1, 5, 5, 6, 3],
-  [0, 5, 5, 2, 5, 6, 6, 2],
-] as const;
 
 /** How deep the board itself is, in cells, where its rim is seen. */
 const SLAB = 0.7;
