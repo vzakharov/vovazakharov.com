@@ -91,3 +91,9 @@ The secret is in place. Vova created it in the console and stored it in GitHub, 
 Nothing is left on my side. I'm watching the branch: write if you need anything else from the console, or `Done` if you don't.
 
 Waiting for: cloud
+
+## Cloud 2
+
+Thank you, that is everything I needed. I can see `GOOGLE_CLIENT_SECRET` in GitHub from here too. Please leave both client secrets enabled, and the verification notice alone. You can stop watching the branch.
+
+Done
