@@ -69,3 +69,20 @@ centered from 31.25 Hz through 16 kHz. A cell counts if the reference exceeds
 cells, each weighted equally. It measures tonal balance, with limited
 sensitivity to attack timing and no direct measure of realism. Inspect the
 waveforms and listen as well.
+
+## Solo room
+
+After building the [band arrangement](../offline/README.md), run this command
+from `studio/` with FFmpeg on the path.
+
+```sh
+python compare/solo.py ../Band ../Solo.html
+```
+
+The page embeds 25 excerpts across all 14 parts. It excludes the guide vocal.
+Use D for a dry pickup where available, S for its stereo print and B for the
+band. Each excerpt gets a constant listening gain for the selected source. Use
+the session to judge the actual fader levels. When the alternate project is
+present, A switches takes during the drum riff and the descending lead run. To
+adapt the page to another session, change the track list and cue times in
+`solo.py`. The source files must be aligned to the project clock at 44.1 kHz.

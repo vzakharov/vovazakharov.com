@@ -97,11 +97,13 @@ def include(group, n):
     return True
 
 
-def generate(group):
+def generate(group, parts=parts, sources=None):
+    if sources is None:
+        sources = groups[group]
     # All performed attacks are preserved. For guitar we show the picking rhythm,
     # leaving releases to the recording. Pedal/strings retain overlapping holds.
     attacks = defaultdict(list)
-    for k in groups[group]:
+    for k in sources:
         for a, b, n, v in parts[k]:
             if not include(group, n):
                 continue
@@ -150,7 +152,7 @@ def generate(group):
             a += length
         score.append(cells)
     check = Counter(n for m in score for _, notes, ties, _, _ in m for n in notes if n not in ties)
-    target = Counter(n for k in groups[group] for _, _, n, _ in parts[k] if include(group, n))
+    target = Counter(n for k in sources for _, _, n, _ in parts[k] if include(group, n))
     assert check == target, (group, check - target, target - check)
     return score
 

@@ -114,6 +114,50 @@ bass. The new folder includes the alternate MIDI and project. Use the unedited
 source session because this command assumes stock routing and MIDI. The album
 and vocal are unnecessary for either instrumental build.
 
+## Heavier band arrangement
+
+Use the Tight break session above as the source. These commands create the band
+arrangement, add a second REAPER project and build a private listening page. The
+last step requires FFmpeg.
+
+```sh
+python -m offline.band_take ../Tight ../Band
+python -m offline.alternate ../Band
+python compare/solo.py ../Band ../Solo.html
+```
+
+The band take adds a soft sustained intro, a new plucked bass, four tom landings
+and two low guitar doubles at bar 65. It includes 14 source MIDI tracks, eight
+direct recordings and a stereo print per instrument. This is a separate
+arrangement. The eleven-track MIDI importer above is for the original edition.
+To change the band parts, edit the source events and rebuild. See the
+[separate printed parts](../songs/horizons/README.md).
+
+For a guide track add `--vocal ../Aligned.wav` to the first command. Supply 168
+seconds of mono or stereo audio at 44.1 kHz from time zero at mix level. The
+guide gets its own fader in both projects. It is included in
+`Horizons-Tracking.wav` and excluded from `Instrumental.wav`. The latter already
+has the 2.6.1 chain. For a live pickup, use the following command with a
+full-length recording and the part name. Low guitar L and R only sound during
+the break.
+
+```sh
+python -m offline.band_take --reamp "Low guitar L" ../MyDI.wav ../Print.wav
+```
+
+`Alternate.RPP` shares all but three recordings with `Horizons.RPP`. It changes
+the drum performance in the riff and plays the descending C–B–A at 2:08 with one
+attack and two pull-offs. On each release the vibration of the shorter string is
+projected onto the longer one. The underlying MIDI stays the same. Render the
+desired project at unity before applying `offline.master_pair` above. Keep both
+projects beside `Media` and `Alternates`. The extra project is optional.
+
+To compare a third drum performance, run
+`python -m offline.alternate ../Band --tight-kit` after the alternate project
+has been built. `Tight kit.RPP` keeps the wider pull-off lead, shortens beater
+contact, holds the low end of the kick steadier and leaves more space between
+open hat strokes.
+
 ## Changes in 2.7
 
 - The accented high E at 0:12 and the repeat excite the thinner string. The

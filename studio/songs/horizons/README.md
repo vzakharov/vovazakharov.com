@@ -49,3 +49,30 @@ The optional last step uses Poppler. `scoredata.py` rounds the notes for
 reading, then checks every pitch count against the performance. MusicXML and
 LilyPond share that result. The score follows the main take. Player groups,
 clefs, line breaks and rehearsal letters are specific to Horizons.
+
+## Separate guitar and bass parts
+
+The band edition has three guitar parts and one bass part. The notation book
+uses a single staff per player. Each TAB book gives rhythms, rests, ties and bar
+numbers on the tab staff. Both guitar editions sound in A minor without a capo.
+The two rhythm takes share Guitar II. The additional low guitars share the Low
+double part. The bass needs the low A0.
+
+| Book     | Strings from low to high |
+| -------- | ------------------------ |
+| TAB-E    | E A D G B E              |
+| TAB-Cs   | C♯ F♯ B E G♯ C♯          |
+| TAB-Bass | A E A D G                |
+
+From `studio/`, use the studio dependencies, LilyPond 2.24.4 and Poppler. The
+Python command writes four MusicXML files and individual LilyPond parts. The
+remaining commands produce the individual PDFs and the four books.
+
+```sh
+python songs/horizons/tabs.py ../Tabs
+cd ../Tabs
+lilypond -dno-point-and-click Horizons-*.ly
+for book in TAB-E TAB-Cs TAB-Bass Notation; do
+  pdfunite Horizons-"$book"-[1-4].pdf "Horizons-$book.pdf"
+done
+```

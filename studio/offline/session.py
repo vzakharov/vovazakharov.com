@@ -30,7 +30,7 @@ def source_file(path, frames, channels):
     return x[:, 0] if x.shape[1] == 1 else x
 
 
-def write_project(song, destination, dry_tracks):
+def write_project(song, destination, dry_tracks, audio_tracks=()):
     lines = song.header(destination, unity=True)
     for key, settings in song.tracks.items():
         color = settings["color"]
@@ -44,6 +44,9 @@ def write_project(song, destination, dry_tracks):
             lines += audio_item(song, di) + [">"]
         lines += song.track(key + " notes", 0, 0, color, "end", True)
         lines += song.item(key) + [">"]
+    for key in audio_tracks:
+        lines += song.track(label(key), 0, 0, "DA8959")
+        lines += audio_item(song, key) + [">"]
     song.save(lines, destination)
     song.midi(destination)
 
