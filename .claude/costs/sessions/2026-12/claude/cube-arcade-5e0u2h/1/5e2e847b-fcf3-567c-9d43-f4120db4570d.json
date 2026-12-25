@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5542,
-    "cacheWrite5mTokens": 17507817,
-    "cacheWrite1hTokens": 6405219,
-    "cacheReadTokens": 635724169,
-    "outputTokens": 4884420,
-    "thinkingTokens": 1721232,
-    "responses": 2732,
-    "costUsd": 363.0799902
+    "inputTokens": 5565,
+    "cacheWrite5mTokens": 17520316,
+    "cacheWrite1hTokens": 6571735,
+    "cacheReadTokens": 638458208,
+    "outputTokens": 4900286,
+    "thinkingTokens": 1727814,
+    "responses": 2745,
+    "costUsd": 365.338833
   },
   "estimate": {
     "at": "2026-12-25T14:02:19.022Z",
@@ -69,8 +69,8 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-accounts",
-  "cwd": "/home/user/vovazakharov.com",
+  "branch": "claude/cube-arcade-5e0u2h",
+  "cwd": "/home/user/vovazakharov.com/src/arcade/entities/game/engine",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
     331
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T15:59:28.415Z",
+  "lastResponseAt": "2026-12-25T16:02:23.683Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1832,
+    "inputTokens": 1845,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6405219,
-    "cacheReadTokens": 238744440,
-    "outputTokens": 1486118,
-    "thinkingTokens": 466866,
-    "responses": 971,
-    "costUsd": 128.7203279999999
+    "cacheWrite1hTokens": 6571735,
+    "cacheReadTokens": 240519357,
+    "outputTokens": 1497596,
+    "thinkingTokens": 472307,
+    "responses": 979,
+    "costUsd": 130.6370513999999
   },
   "subagents": {
-    "inputTokens": 3710,
-    "cacheWrite5mTokens": 17507817,
+    "inputTokens": 3720,
+    "cacheWrite5mTokens": 17520316,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 396979729,
-    "outputTokens": 3398302,
-    "thinkingTokens": 1254366,
-    "responses": 1761,
-    "costUsd": 234.35966219999932
+    "cacheReadTokens": 397938851,
+    "outputTokens": 3402690,
+    "thinkingTokens": 1255507,
+    "responses": 1766,
+    "costUsd": 234.70178159999932
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5514,
-      "cacheWrite5mTokens": 17363376,
-      "cacheWrite1hTokens": 6405219,
-      "cacheReadTokens": 634729368,
-      "outputTokens": 4874859,
-      "thinkingTokens": 1719952,
-      "responses": 2721,
-      "costUsd": 362.52374159999994
+      "inputTokens": 5537,
+      "cacheWrite5mTokens": 17375875,
+      "cacheWrite1hTokens": 6571735,
+      "cacheReadTokens": 637463407,
+      "outputTokens": 4890725,
+      "thinkingTokens": 1726534,
+      "responses": 2734,
+      "costUsd": 364.78258439999996
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -795,21 +795,50 @@
           "Bash": 1
         },
         "estimatedTokens": 2052,
-        "estimatedUsd": 0.026265600000000004
+        "estimatedUsd": 0.027086399999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T16:00:37.416Z",
+      "trigger": "auto",
+      "compactedFrom": 361368,
+      "summaryChars": 31693,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 4938,
+          "cacheWrite1hTokens": 163056,
+          "cacheReadTokens": 1479217,
+          "outputTokens": 11644,
+          "thinkingTokens": 5387,
+          "responses": 8,
+          "costUsd": 1.8579173999999998
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 2093,
+    "chat": 2129,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1154,
+    ".md": 1176,
     ".yml": 1,
     ".jsonc": 22,
     ".ts": 54092,

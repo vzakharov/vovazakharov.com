@@ -317,3 +317,27 @@ as well. Now:
   that is new, what to do. It comes up once for each game.
 - **What one is inside of stays on the glass** as small pictures, one for each
   game further in.
+
+While the passage was being built:
+
+> can maybe the original instructions show the full nesting?
+
+Taken: the card before the coin's game tells of every game inside it as well,
+each under the picture of what it is inside of. So on the way in there is
+nothing new to read, only a reminder.
+
+## A score that never came up
+
+> also, are highscores up? i raced [this one](/cube#igGsnKDCPfr-2JW3Ylg) again
+> and again but never got to anything resembling high score logging
+
+They are up, and the race never got there. It has three lives, a lost race takes
+one and begins again without a word, and a won one goes on to the next; the
+machine asks about a score only once the last life is gone, so after three lost
+races, six minutes at the longest, and whoever gets up before that leaves the
+score behind. So:
+
+- **A round lost with lives to spare says so** on the glass, with how many are
+  left.
+- **Getting up with a score that has a place on the table asks about it first**,
+  by the same question as at the end.
