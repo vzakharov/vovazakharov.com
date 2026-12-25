@@ -353,19 +353,43 @@ And, while the sheet was being put in the hands:
   crayon have none, and are turned over.
 - **A sheet is brought up in both hands**, blank and with its own creases, bent
   while it moves.
+- **On its back, in faint pencil**: "Hang what you draw where one sits all
+  alone: / by morning it may have a life of its own." A stall is where one sits
+  all alone, and "may" is true before Part II as after it. It beat "Leave a
+  drawing where the tiles are cold. / By morning it won't do as it's told.",
+  which says less of where, and "This side down. / The other side, once hung by
+  the lavatory, up and about by morning.", which says all of it.
+- **Whoever takes a sheet sees its back then and there**: it comes up, is turned
+  over, stays so long enough to read two lines, is turned back and goes in the
+  pocket, the body walking on meanwhile. Brought out again it comes up face
+  first, and a button turns it over, so that nobody waits for a riddle they have
+  read each time they want to draw.
+- **It is turned about its middle from foot to head**, the hands staying low on
+  its edges, and what is on the back is written to be read that way up.
+- **The sheet in the hands is a board of the scene's**, as the pinned one is:
+  its face with the ink on it and its back are two textures over the same bent
+  strips. In the dark it keeps a light of its own, just enough to draw by.
 - **Drawing is that same act held open.** The sheet comes out of the pocket, or
   stays up if it has just been taken, and is held square to the eye for as long
   as it is drawn on, the room around it still going on. The dialog has no
-  backdrop: its canvases lie exactly over the sheet in the hands, which the walk
-  puts where the page says its own is. The ink stays the page's own canvas, so a
-  line keeps up with the pointer whatever the scene's frame rate, and one can
-  draw where no hands are drawn, outdoors, or with no WebGPU. Beats drawing into
-  the scene's texture with a pen in the hand after the pointer, which would lag
-  by a frame and blur at the scene's resolution.
-- **Pinning is how that act ends in a stall**: the gaze turns to the place, the
-  hands carry the sheet to the wall, the thumb goes on the tack while the world
-  is asked, and the world's own board takes over from the sheet in the frame it
-  answers. Refused, the sheet comes back before the eyes with the reason.
+  backdrop and draws no paper: its canvases lie exactly over the sheet in the
+  hands, which the walk puts where the page says its own is. The ink stays the
+  page's own canvas, so a line keeps up with the pointer whatever the scene's
+  frame rate, and one can draw where no hands are drawn, outdoors or in the
+  middle of an act, on the page's own paper and desk. Beats drawing into the
+  scene's texture with a pen in the hand after the pointer, which would lag by a
+  frame and blur at the scene's resolution.
+- **Up and down are one clock run forwards and back**, and so are turning over
+  and turning back, so whatever the player changes their mind about goes on from
+  where it is.
+- **Pinning is an act like lighting a mannequin**, the two sharing how a hand
+  reaches, touches until the world answers and comes back: the gaze turns to the
+  place, the hands carry the sheet to the wall, a thumb goes to the tack, and
+  the world's own board takes over from the sheet in the frame it answers. The
+  dialog is gone from the press on, so what the world has against it is said
+  where every other refusal is, the sheet back in the pocket with the drawing on
+  it. Beats the sheet coming back before the eyes, for which the dialog would
+  have to open by itself.
 
 ## Part II, for the shelf
 
