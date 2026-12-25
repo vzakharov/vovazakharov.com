@@ -26,10 +26,6 @@ export const levelsOf = (width: number, height: number): number =>
 /** `texture`'s chain; the texture must be a render attachment of `format`. */
 export type Halver = (texture: GPUTexture) => MipChain;
 
-/** How many mip levels a texture `width` by `height` has, down to one texel. */
-export const levelsOf = (width: number, height: number): number =>
-  Math.floor(Math.log2(Math.max(width, height))) + 1;
-
 /** Halves textures of `format` down their mips, a bilinear tap a texel. */
 export function createHalver(
   device: GPUDevice,

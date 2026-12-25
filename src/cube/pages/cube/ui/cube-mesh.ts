@@ -51,7 +51,6 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
 import {
   type Cctv,
   cctvsIn,
@@ -61,11 +60,7 @@ import {
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
-import type { NearPortals } from '@/cube/features/happenings';
-=======
-import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
 import type { Badge, NearPortals } from '@/cube/features/happenings';
->>>>>>> origin/claude/cube-keeping-8EhGS
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -73,12 +68,8 @@ import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
-<<<<<<< HEAD
-import type { Boards, WithBoards } from './board-textures';
-=======
 import { badgeBoards } from './badge-board';
-import type { Boards } from './board-textures';
->>>>>>> origin/claude/cube-keeping-8EhGS
+import type { Boards, WithBoards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { pinnedAt } from './pinned-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -123,21 +114,13 @@ export const NOTHING_KNOWN: KnownOfRooms = {
 export type RoomsInView = { rooms: Rooms };
 
 /**
-<<<<<<< HEAD
  * One room's view: its faces, the pill taken left off its shelf and what lies
  * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
- * where the view has their rooms, `leaf`, the leaf of the door it was built
- * open as a frame's `door` swings it, `plaques` and `pinned`, those and the
- * drawings hanging at an instant, the settings of the rooms whose happenings it
- * shows, and the cameras hung in them.
-=======
- * One room's view: its faces, the pill taken left off its shelf and the finds
- * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
- * `plaques`, those hanging at an instant, the settings of the rooms whose
- * happenings it shows, and the cameras hung in them.
->>>>>>> origin/claude/cube-keeping-8EhGS
+ * `plaques` and `pinned`, those and the drawings hanging at an instant, the
+ * settings of the rooms whose happenings it shows, and the cameras hung in
+ * them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms &

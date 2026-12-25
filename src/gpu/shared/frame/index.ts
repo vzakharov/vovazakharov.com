@@ -1,10 +1,6 @@
 export { cover } from './cover';
 export { COVER } from './cover.shader.generated';
-<<<<<<< HEAD
-export { createHalver, levelsOf, type MipChain } from './mips';
-=======
 export { createHalver, type Halver, levelsOf, type MipChain } from './mips';
->>>>>>> origin/claude/cube-keeping-8EhGS
 export {
   createPassTimer,
   heldTiming,

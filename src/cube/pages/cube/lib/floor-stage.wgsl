@@ -129,17 +129,12 @@ fn fragmentMain(in: Varying) -> Scene {
 @fragment
 fn walkerFragment(in: Varying) -> @location(1) vec4f {
   let s = surfOf(in);
-<<<<<<< HEAD
-  let m = materialOf(s);
-  let light = lightOf(s, m) + firelight(in, s.normal, m.albedo);
-=======
-  return walkerOf(in, s, themeMaterial(s));
+  return walkerOf(in, s, materialOf(s));
 }
 
 /// What a walker made of `m` leaves at `s`.
 fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
-  let light = themeLight(s, m) + firelight(in, s.normal, m.albedo);
->>>>>>> origin/claude/cube-keeping-8EhGS
+  let light = lightOf(s, m) + firelight(in, s.normal, m.albedo);
   return vec4f(light, -s.far);
 }
 
@@ -160,14 +155,9 @@ fn badgeFragment(in: Varying) -> @location(1) vec4f {
 fn boardFragment(in: Varying) -> Scene {
   let m = drawnOn(in);
   let s = surfOf(in);
-<<<<<<< HEAD
-  let m = matte(pow(drawn, vec3f(2.2)));
   var light = lightOf(s, m) + flamelit(in, s, m);
   if (s.kind == HELD) {
     light = max(light, 0.3 * m.albedo);
   }
   return sceneOf(s, light);
-=======
-  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
->>>>>>> origin/claude/cube-keeping-8EhGS
 }

@@ -7,16 +7,10 @@ catches a breach of any of them:
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
   that procedure's working, and allowed. The one thing drawn elsewhere is the
-<<<<<<< HEAD
-  lettering of signs and posters, which a canvas draws because WebGPU draws no
-  text. **A player's own drawing is theirs, not ours**: it is kept as the
-  strokes their pens made, never as an image, and drawn anew from them on every
-  page.
-=======
   lettering of signs, posters and badges, which a canvas draws because WebGPU
-  draws no text.
-
->>>>>>> origin/claude/cube-keeping-8EhGS
+  draws no text. **A player's own drawing is theirs, not ours**: it is kept as
+  the strokes their pens made, never as an image, and drawn anew from them on
+  every page.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what

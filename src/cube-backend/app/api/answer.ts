@@ -4,12 +4,9 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
-<<<<<<< HEAD
+  digest,
   DRAWING_PATH,
   drawingRoomOf,
-=======
-  digest,
->>>>>>> origin/claude/cube-keeping-8EhGS
   FORGET_REQUEST,
   GOOGLE_PATH,
   GOOGLE_REQUEST,

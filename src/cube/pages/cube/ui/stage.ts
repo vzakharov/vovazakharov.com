@@ -1,8 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose, WithId } from '@/kernel/shared/typings';
-
-import type { Grouped } from '@/gpu/shared/shader';
+import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Scenery } from '../lib/mesh';
 import type { Boards, Texturing } from './board-textures';
@@ -33,14 +31,10 @@ export type Stage = CanDispose & {
   draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
 
-<<<<<<< HEAD
-/** A board on the GPU, and the texture its id is painted on. */
-type Board = Drawn & WithId & Grouped;
-
-/** An empty stage on `device`, which disposes of `textures` with itself. */
-=======
-/** An empty stage on `device`, its boards' and badges' textures each in a store `texturing` makes. */
->>>>>>> origin/claude/cube-keeping-8EhGS
+/**
+ * An empty stage on `device`, the textures of its boards, of those in the
+ * player's hands and of its badges each in a store `texturing` makes.
+ */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],
@@ -52,33 +46,11 @@ export function createStage(
   let rooms: Drawn | null = null;
   let moving: Drawn | null = null;
   let walkers: Drawn | null = null;
-<<<<<<< HEAD
-  let boards: Board[] = [];
-  let held: Board[] = [];
-
-  /** `next` in the place of `last`, whose textures go unless something drawn shows them yet. */
-  const replaced = (
-    last: readonly Board[],
-    next: readonly Boards[],
-    besides: readonly Board[],
-  ): Board[] => {
-    const made = next.flatMap((board): Board[] => {
-      const hung = drawn(board.scenery, 'boards');
-      const { id } = board;
-      return hung === null
-        ? []
-        : [{ ...hung, id, group: textures.groupOf(board) }];
-    });
-    for (const { buffer } of last) buffer.destroy();
-    textures.keepOnly(new Set([...made, ...besides].map(({ id }) => id)));
-    return made;
-  };
-=======
   const hung = (kind: 'boards' | 'badges'): BoardsDrawn =>
     createBoardsDrawn(device, texturing(), (n) => programOf(n)[kind]);
   const boards = hung('boards');
+  const held = hung('boards');
   const badges = hung('badges');
->>>>>>> origin/claude/cube-keeping-8EhGS
 
   return {
     upload: (scenery) => {
@@ -94,29 +66,15 @@ export function createStage(
       walkers = drawn(people, 'walkers');
       badges.upload(worn);
     },
-<<<<<<< HEAD
-    uploadBoards: (next) => {
-      boards = replaced(boards, next, held);
-    },
-    uploadHeld: (next) => {
-      held = replaced(held, next, boards);
-    },
-=======
     uploadBoards: boards.upload,
->>>>>>> origin/claude/cube-keeping-8EhGS
+    uploadHeld: held.upload,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
       if (rooms !== null) drawRuns(pass, rooms);
       if (moving !== null) drawRuns(pass, moving);
-<<<<<<< HEAD
-      for (const board of [...boards, ...held]) {
-        pass.setBindGroup(1, board.group);
-        drawRuns(pass, board);
-      }
-=======
       boards.draw(pass);
->>>>>>> origin/claude/cube-keeping-8EhGS
+      held.draw(pass);
       if (walkers !== null) drawRuns(pass, walkers);
       badges.draw(pass);
     },
@@ -124,13 +82,9 @@ export function createStage(
       rooms?.buffer.destroy();
       moving?.buffer.destroy();
       walkers?.buffer.destroy();
-<<<<<<< HEAD
-      for (const { buffer } of [...boards, ...held]) buffer.destroy();
-      textures.dispose();
-=======
       boards.dispose();
+      held.dispose();
       badges.dispose();
->>>>>>> origin/claude/cube-keeping-8EhGS
     },
   };
 }

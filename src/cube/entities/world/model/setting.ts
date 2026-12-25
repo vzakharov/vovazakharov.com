@@ -5,15 +5,9 @@ import type { RoomBuild, Sides } from '@/cube/shared/lib/sides';
 import { doorSides, type Laid } from './doorway';
 import type { Placed } from './frame';
 import type { Quarter } from './hole';
-<<<<<<< HEAD
-import type { Quad } from './quad';
+import type { Facet } from './quad';
 import { type InRoomOf, type Room, STEPS } from './room';
 import { opens } from './rooms';
-=======
-import type { Facet } from './quad';
-import type { InRoomOf, Room } from './room';
-import { opens, STEPS } from './rooms';
->>>>>>> origin/claude/cube-keeping-8EhGS
 import type { RolledTraits } from './traits';
 import type { Walls } from './walls';
 

@@ -40,5 +40,4 @@ export const badgeBoards = (
     id: `badge/${says}`,
     image: () => drawBadge(says),
     scenery: paper(worn.map(({ face }) => face)),
-    fades: true,
   }));

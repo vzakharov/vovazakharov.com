@@ -1,5 +1,7 @@
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
+import { heldNow } from '@/cube/features/account';
+
 import { onEscape } from './escape';
 
 export type WithOnMenu = {
@@ -16,8 +18,8 @@ export type WithMenu = WithOnMenu & {
 };
 
 /**
- * What holds the body still: the menu, the veil, or a dialog, which says so by
- * `hold`. `isHeld` is read by every frame. Escape asks for the menu while
+ * What holds the body still: the menu, the veil, a step of the account's under
+ * way, or a dialog, which says so by `hold`. `isHeld` is read by every frame. Escape asks for the menu while
  * nothing does.
  */
 export function useHold(
@@ -35,7 +37,11 @@ export function useHold(
     isOpenRef.current = still;
   }, []);
   const isHeld = useCallback(
-    () => isOpenRef.current || pausedRef.current || isVeiledRef.current,
+    () =>
+      isOpenRef.current ||
+      pausedRef.current ||
+      isVeiledRef.current ||
+      heldNow().step.at !== 'idle',
     [isVeiledRef],
   );
   // While the pointer is held, the browser takes Escape to free it, so the
