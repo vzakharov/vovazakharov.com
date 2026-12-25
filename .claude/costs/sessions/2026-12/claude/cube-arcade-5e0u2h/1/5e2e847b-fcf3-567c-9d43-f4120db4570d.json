@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 4667,
-    "cacheWrite5mTokens": 13624554,
-    "cacheWrite1hTokens": 4450186,
-    "cacheReadTokens": 530006354,
-    "outputTokens": 4275165,
-    "thinkingTokens": 1505471,
-    "responses": 2284,
-    "costUsd": 294.6912481999991
+    "inputTokens": 4683,
+    "cacheWrite5mTokens": 13633959,
+    "cacheWrite1hTokens": 4565175,
+    "cacheReadTokens": 531899684,
+    "outputTokens": 4283909,
+    "thinkingTokens": 1507533,
+    "responses": 2292,
+    "costUsd": 296.21179519999924
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,7 +69,7 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-versions",
+  "branch": "claude/cube-arcade-5e0u2h",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T12:37:31.826Z",
+  "lastResponseAt": "2026-12-25T12:39:38.696Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1361,
+    "inputTokens": 1371,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4450186,
-    "cacheReadTokens": 176628853,
-    "outputTokens": 1141943,
-    "thinkingTokens": 348292,
-    "responses": 719,
-    "costUsd": 93.7715625999999
+    "cacheWrite1hTokens": 4565175,
+    "cacheReadTokens": 177540519,
+    "outputTokens": 1146733,
+    "thinkingTokens": 349953,
+    "responses": 724,
+    "costUsd": 94.9696477999999
   },
   "subagents": {
-    "inputTokens": 3306,
-    "cacheWrite5mTokens": 13624554,
+    "inputTokens": 3312,
+    "cacheWrite5mTokens": 13633959,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 353377501,
-    "outputTokens": 3133222,
-    "thinkingTokens": 1157179,
-    "responses": 1565,
-    "costUsd": 200.91968559999975
+    "cacheReadTokens": 354359165,
+    "outputTokens": 3137176,
+    "thinkingTokens": 1157580,
+    "responses": 1568,
+    "costUsd": 201.24214739999974
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 4639,
-      "cacheWrite5mTokens": 13480113,
-      "cacheWrite1hTokens": 4450186,
-      "cacheReadTokens": 529011553,
-      "outputTokens": 4265604,
-      "thinkingTokens": 1504191,
-      "responses": 2273,
-      "costUsd": 294.1349995999993
+      "inputTokens": 4655,
+      "cacheWrite5mTokens": 13489518,
+      "cacheWrite1hTokens": 4565175,
+      "cacheReadTokens": 530904883,
+      "outputTokens": 4274348,
+      "thinkingTokens": 1506253,
+      "responses": 2281,
+      "costUsd": 295.65554659999924
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -581,14 +581,43 @@
           "Read": 1
         },
         "estimatedTokens": 8761,
-        "estimatedUsd": 0.11739740000000001
+        "estimatedUsd": 0.11914960000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:39:01.160Z",
+      "trigger": "auto",
+      "compactedFrom": 351690,
+      "summaryChars": 35205,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 2769,
+          "cacheWrite1hTokens": 112831,
+          "cacheReadTokens": 895155,
+          "outputTokens": 5458,
+          "thinkingTokens": 1661,
+          "responses": 5,
+          "costUsd": 1.204724
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1951,
+    "chat": 1983,
     "review": 0,
     "threads": 0
   },
@@ -598,7 +627,7 @@
     ".md": 1088,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 51290,
+    ".ts": 51852,
     ".json": 412,
     ".tsx": 1413,
     ".scss": 1925,

@@ -307,4 +307,17 @@ Right, and none of the four is a word of its own any more:
 
 So a race is `order` against `rivals` on a long board with much grip, and the
 same words give what nobody asked for: a race through a maze, a rival who
-gathers, a long shooter. Not begun before his word.
+gathers, a long shooter.
+
+On "A rival goes for the same goal as you, whatever it is":
+
+> isn't this how we came up with pong-like games already?
+
+> and yes let's build racing
+
+**It is built into this PR.** And yes: Pong is where a rival with the player's
+own goal first stood, but written as an aim of its own, `outplay`, whose rival
+(`rally`) knows nothing but how to get a ball back. The law goes above it as the
+slope went above falling: whoever has a goal has it by the same rules as the
+player, and `outplay` is the case where the goal is a place of the other's.
+Sentences with `outplay` go on playing to the bit as they did.

@@ -152,8 +152,7 @@ Each works on a branch of its own from this one, and the lead merges
 - [ ] `/arcade` on the cube's account, purse and recorded scores, one copy of
       each (`steering-machines.md`)
 - [ ] boards larger than the glass, grip, and rivals who play the player's own
-      aim, of which racing is one case (`steering-language.md`). Not begun
-      before Vova's word
+      aim, of which racing is one case (`steering-language.md`); Vova said yes
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 
