@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 225491,
+    "cacheReadTokens": 2388099,
+    "outputTokens": 35578,
+    "thinkingTokens": 17178,
+    "responses": 12,
+    "costUsd": 2.9931998
+  },
+  "estimate": {
+    "at": "2026-12-25T05:18:48.895Z",
+    "subjectLine": "feat: keep a player's map and settings in Drive or in the browser",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "OAuth code flow with refresh tokens, a Worker endpoint holding a client secret, and a per-player IndexedDB store with merge and migration of live players' maps"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "Account switching, sign-out, deletion and lost-write cases need a fake Google and Drive and a real-browser pass"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "The privacy policy and account window must state exactly what is kept where"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:16:13.867Z",
+    "contextTokens": 238654,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 152806,
+      "cacheReadTokens": 596715,
+      "outputTokens": 4654,
+      "thinkingTokens": 512,
+      "responses": 5,
+      "costUsd": 1.434907
+    }
+  },
+  "sessionId": "b2eb276f-ce0f-5815-a363-a8e51667cb9f",
+  "branch": "claude/cube-keeping-8EhGS",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You build slice 2 of a two-part job on the cube game (issue #325). I am the session leading it; I write no code. The operator, Vova Zakharov (@vzakharov), gave …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKpCjuwPnNW21TMBtQo",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:15:22.086Z",
+  "lastResponseAt": "2026-12-25T05:20:33.646Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 225491,
+    "cacheReadTokens": 2388099,
+    "outputTokens": 35578,
+    "thinkingTokens": 17178,
+    "responses": 12,
+    "costUsd": 2.9931998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 225491,
+      "cacheReadTokens": 2388099,
+      "outputTokens": 35578,
+      "thinkingTokens": 17178,
+      "responses": 12,
+      "costUsd": 2.9931998
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}

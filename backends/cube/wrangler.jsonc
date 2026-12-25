@@ -1,4 +1,5 @@
-// The cube's Worker. `deploy.yml` puts CUBE_SECRET in with each deploy;
+// The cube's Worker. `deploy.yml` puts its secrets, CUBE_SECRET and
+// GOOGLE_CLIENT_SECRET, in with each deploy;
 // `preview.yml` deploys the `preview` environment.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",

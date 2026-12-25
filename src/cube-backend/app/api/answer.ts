@@ -4,14 +4,18 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
+  GOOGLE_PATH,
+  GOOGLE_REQUEST,
   LEDGER_PATH,
   RESET_PATH,
   SESSION_REQUEST,
   SIGNED,
+  SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
 import { digest, keyed } from '@/cube-backend/shared/crypto';
 import {
+  granted,
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
@@ -31,6 +35,8 @@ export type Serving = {
  */
 export type Answering = Serving & {
   ask: AskAccount;
+  /** The cube's client secret at Google; null where the deploy put none. */
+  googleSecret: string | null;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
   /** Ends every session opened with a key of one of `marks`, wherever it is. */
@@ -116,6 +122,30 @@ async function forget(request: Request, context: Answering): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+/**
+ * `POST /google`: Google's tokens for a code its window came back with, or for
+ * a refresh token, which takes the client's secret. They pass through: nothing
+ * of them is kept or logged, and what this answers names no account.
+ */
+async function google(request: Request, context: Answering): Promise<Response> {
+  const origin = request.headers.get('Origin');
+  if (origin === null || !ORIGINS.has(origin))
+    return Response.json({ error: 'Not a page of the cube' }, { status: 403 });
+  const { googleSecret, log } = context;
+  if (googleSecret === null) {
+    log.error('unset', { secret: 'GOOGLE_CLIENT_SECRET' });
+    return Response.json(
+      { error: 'This server was deployed without GOOGLE_CLIENT_SECRET' },
+      { status: 503 },
+    );
+  }
+  const asked = GOOGLE_REQUEST.parse(await request.json());
+  return Response.json(
+    await granted(asked, googleSecret, `${origin}${SIGNED_IN_PATH}`),
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
 /** `GET /ledger`: everything that lasts in the world, for the nightly copy. */
 const ledger = async (_: Request, context: Answering): Promise<Response> =>
   new Response(await context.ledger(), {
@@ -140,6 +170,7 @@ const ROUTES: Record<
 > = {
   'POST /session': session,
   'POST /forget': forget,
+  [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`POST ${RESET_PATH}`]: reset,
 };
@@ -193,7 +224,8 @@ export async function answer(
     const status = callerStatusOf(error);
     if (status === null || !(error instanceof Error))
       return failed(error, cors, log);
-    const { message } = error;
+    // The parser quotes the body it choked on, which may hold a token.
+    const message = error instanceof SyntaxError ? 'Not JSON' : error.message;
     log.warn('turned away', { status, message });
     return Response.json({ error: message }, { status, headers: cors });
   }

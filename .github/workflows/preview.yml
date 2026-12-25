@@ -50,10 +50,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CUBE_SECRET: ${{ secrets.CUBE_PREVIEW_SECRET }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
           set -euo pipefail
+          : "${GOOGLE_CLIENT_SECRET:?set the GitHub secret GOOGLE_CLIENT_SECRET to the client secret of the cube in Google Cloud, without which nobody can sign in}"
           secrets="$RUNNER_TEMP/cube-secrets.json"
-          jq -n '{CUBE_SECRET: env.CUBE_SECRET}' > "$secrets"
+          jq -n 'env | {CUBE_SECRET, GOOGLE_CLIENT_SECRET}' > "$secrets"
           pnpm worker:cube --env=preview --secrets-file "$secrets"
 
       # The cube's ledger is not baked: the preview's world can be reset, and a
