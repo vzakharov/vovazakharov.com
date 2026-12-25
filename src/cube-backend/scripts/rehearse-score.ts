@@ -80,6 +80,14 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await page.release(key);
     await page.drawn(5);
   };
+  /** Resolves once the world's clock has gone on by `ms`. */
+  const passed = async (ms: number): Promise<void> => {
+    const from = worldNow();
+    await once(async () => {
+      await page.drawn(1);
+      return worldNow() >= from + ms;
+    }, 'The clock stands');
+  };
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
     await page.drawn(3);
@@ -126,7 +134,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     // The play runs on for as long as its end is on the glass, and no longer.
     await once(async () => {
       const ran = (await lastPlay(page))?.ticks;
-      await page.drawn(8);
+      await passed(500);
       return (await lastPlay(page))?.ticks === ran;
     }, 'The end of the play stays on the glass');
     await shoot(`${where}-asks`);
@@ -138,6 +146,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
           entry.about === 'scores' &&
           entry.best.some((best) => best.seed === seed),
       );
+    // It hears nothing at first of whoever still hammers the button.
+    await passed(1000);
     await inTurn(['KeyD', 'Space'], tap);
     await once(
       async () => (await ofTheirs()) !== undefined,
