@@ -20,7 +20,7 @@ import { type Log, outcomeOf } from '@/arcade/entities/game';
 
 import { SCORE_PRICE } from '@/cube/entities/world';
 
-import { framesIn, FROM, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, once, SLOWED } from './lib/rehearsal-cues';
 import { entered, entriesOf } from './lib/rehearsal-heard';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
@@ -35,9 +35,6 @@ const CABINET = cabinetOf(10, 1);
 
 /** What its own table asks for a place, and a little more. */
 const WORTH = 100;
-
-/** How fast the world goes while the glass waits for an answer: a frame takes a machine with no GPU so long. */
-const SLOWED = 0.15;
 
 /** The play `page` has told the world of last; null before the first. */
 async function lastPlay(page: PlayerPage): Promise<Log | null> {

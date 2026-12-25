@@ -39,6 +39,9 @@ const RUNS_EVERY = 0.1;
 
 type Stage = keyof typeof PATIENCE;
 
+/** What stands over a score the glass asks or tells about. */
+const OVER_SCORE = 'HIGH SCORE';
+
 /** What the glass says where nobody answered. */
 const UNHEARD = 'NO ANSWER: TRY AGAIN';
 
@@ -142,8 +145,10 @@ export function signingOf(
     switch (stage) {
       case 'asks': {
         const says = [worth, asks];
-        const heading = 'HIGH SCORE';
-        picture.paint({ ...scene, heading, says, choices: ANSWERS }, glass);
+        picture.paint(
+          { ...scene, heading: OVER_SCORE, says, choices: ANSWERS },
+          glass,
+        );
         break;
       }
       case 'signs': {
@@ -168,8 +173,7 @@ export function signingOf(
           break;
         }
         const says = [worth, told];
-        const heading = 'HIGH SCORE';
-        picture.paint({ ...scene, heading, says, choices: [] }, glass);
+        picture.paint({ ...scene, heading: OVER_SCORE, says, choices: [] }, glass);
         break;
       }
       default: {
