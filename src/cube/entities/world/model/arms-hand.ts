@@ -1,6 +1,6 @@
 import { cross3 as cross, type Vec3 } from '@/gpu/shared/view';
 
-import { axesOf, type Side } from './grip';
+import { handAxes, type WhichHand } from './grip';
 import { CM, type Fineness, hand } from './hand';
 import { CUFF, HAND_LOOSE } from './hand-shape';
 import { type Quad, squared } from './quad';
@@ -23,10 +23,10 @@ const OUT = 7;
 const NOWHERE: Room = { n: 1, x: 0n, y: 0n };
 
 /** `side`'s hand held loose at the origin, reaching along x, its palm facing up. */
-const shaped = (side: Side): readonly Quad[] =>
+const shaped = (side: WhichHand): readonly Quad[] =>
   hand(
     [OUT * CM, 0, 0],
-    axesOf([1, 0, 0], [0, 1, 0], side),
+    handAxes([1, 0, 0], [0, 1, 0], side),
     1,
     NOWHERE,
     HAND_LOOSE,
@@ -46,7 +46,7 @@ export function armsHand(
   at: Vec3,
   along: Vec3,
   palm: Vec3,
-  side: Side,
+  side: WhichHand,
   scale: number,
   room: Room,
 ): Quad[] {

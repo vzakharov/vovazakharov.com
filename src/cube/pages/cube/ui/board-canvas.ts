@@ -73,10 +73,12 @@ export function letteredBoard(
   const canvas = new OffscreenCanvas(BOARD_WIDE, tall);
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to draw a board on');
-  context.fillStyle = cssRgb(edge);
-  context.fillRect(0, 0, BOARD_WIDE, tall);
-  context.fillStyle = cssRgb(board);
-  context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall - 2 * BORDER);
+  const block: Lettered['block'] = (colour, left, top, wide, high) => {
+    context.fillStyle = cssRgb(colour);
+    context.fillRect(left, top, wide, high);
+  };
+  block(edge, 0, 0, BOARD_WIDE, tall);
+  block(board, BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall - 2 * BORDER);
   const script = scriptOf(n);
   const ink: Lettered['ink'] = (
     lines,
@@ -98,13 +100,9 @@ export function letteredBoard(
   return {
     canvas,
     fill: (colour, share) => {
-      context.fillStyle = cssRgb(colour);
-      context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall * share);
+      block(colour, BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall * share);
     },
-    block: (colour, left, top, wide, high) => {
-      context.fillStyle = cssRgb(colour);
-      context.fillRect(left, top, wide, high);
-    },
+    block,
     ink,
     write: (text, cap, colour, height, { lead, hand, span } = {}) => {
       const shift = lead?.advance ?? 0;

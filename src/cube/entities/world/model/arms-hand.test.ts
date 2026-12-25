@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { cross3 as cross, dot3 as dot, type Vec3 } from '@/gpu/shared/view';
 
 import { armsHand } from './arms-hand';
-import type { Side } from './grip';
+import type { WhichHand } from './grip';
 import { CM } from './hand';
 import { NAIL } from './hand-shape';
 import { minus, type Quad } from './quad';
@@ -14,7 +14,7 @@ const AT: Vec3 = [0.5, 0.17, 0.5];
 const DOWN: Vec3 = [0, -1, 0];
 
 /** `side`'s hand of a body facing east, whose right is south, its arm hanging. */
-const hanging = (side: Side, scale = 1): Quad[] =>
+const hanging = (side: WhichHand, scale = 1): Quad[] =>
   armsHand(AT, DOWN, [0, 0, side === 'right' ? -1 : 1], side, scale, ROOM);
 
 const cornersOf = (quads: readonly Quad[]): Vec3[] =>

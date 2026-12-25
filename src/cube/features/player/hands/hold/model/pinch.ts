@@ -5,6 +5,7 @@ import {
   hand,
   HAND_LOOSE,
   HAND_PINCH,
+  handAxes,
   heldBetween,
   inAxes,
   type Located,
@@ -18,6 +19,7 @@ import {
   turnedAbout,
   unit,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
@@ -66,7 +68,7 @@ export type Coming = Located & {
   arm: Vec3;
   palm: Vec3;
   wristTurn?: number;
-  side?: 'left' | 'right';
+  side?: WhichHand;
 };
 
 /** The axes of a hand `Coming` so. */
@@ -79,12 +81,7 @@ export function comingAxes({
 }: Coming): Axes {
   const along = unit(minus(at, arm));
   const palm = squared(facing, along);
-  const through = turnedAbout(palm, along, wristTurn);
-  return [
-    along,
-    side === 'right' ? cross(along, through) : cross(through, along),
-    through,
-  ];
+  return handAxes(along, turnedAbout(palm, along, wristTurn), side);
 }
 
 /**

@@ -53,7 +53,7 @@ export {
   placed,
 } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
-export { grippingHand } from './model/grip';
+export { grippingHand, handAxes, type WhichHand } from './model/grip';
 export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
 export { HAND_LOOSE, HAND_PINCH, heldBetween } from './model/hand-shape';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';

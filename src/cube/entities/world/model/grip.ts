@@ -10,10 +10,10 @@ import { RUNG_AT, RUNG_GRIP } from './hand-shape';
 import { minus, type Quad, squared } from './quad';
 import type { Room } from './room';
 
-export type Side = 'left' | 'right';
+export type WhichHand = 'left' | 'right';
 
 /** The axes of a hand reaching `along`, a unit vector, its palm facing `palm` as nearly as that lets it. */
-export function axesOf(along: Vec3, palm: Vec3, side: Side): Axes {
+export function handAxes(along: Vec3, palm: Vec3, side: WhichHand): Axes {
   const through = squared(palm, along);
   return [
     along,
@@ -32,11 +32,11 @@ export function grippingHand(
   at: Vec3,
   palm: Vec3,
   arm: Vec3,
-  side: Side,
+  side: WhichHand,
   scale: number,
   room: Room,
 ): Quad[] {
-  const axes = axesOf(unit(minus(at, arm)), palm, side);
+  const axes = handAxes(unit(minus(at, arm)), palm, side);
   const wrist = minus(at, times(inAxes(axes, RUNG_AT), scale * CM));
   return hand(wrist, axes, scale, room, {
     ...RUNG_GRIP,
