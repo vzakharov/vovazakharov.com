@@ -9,7 +9,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Matchbox } from '@/cube/shared/backend-protocol';
-import { Cubles, type CublesDialog } from '@/cube/entities/cubles';
+import { Cubles, type CublesDialog } from '@/cube/entities/cuble';
 import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';

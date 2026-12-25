@@ -19,7 +19,7 @@ import {
   Cubles,
   type CublesDialog,
   type WithCubles,
-} from '@/cube/entities/cubles';
+} from '@/cube/entities/cuble';
 import { type Identity, shownId } from '@/cube/entities/player';
 import {
   beginErase,

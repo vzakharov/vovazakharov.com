@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import type { WithCubles } from '@/cube/entities/cubles';
+import type { WithCubles } from '@/cube/entities/cuble';
 import type { Said } from '@/cube/features/player';
 import { useTold, world } from '@/cube/widgets/session';
 

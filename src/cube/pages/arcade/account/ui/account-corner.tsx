@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useState } from 'react';
 
-import { Cubles } from '@/cube/entities/cubles';
+import { Cubles } from '@/cube/entities/cuble';
 import { shownId } from '@/cube/entities/player';
 import { NOBODY } from '@/cube/features/account';
 import { giftSaid, useHeld, useTold, world } from '@/cube/widgets/session';

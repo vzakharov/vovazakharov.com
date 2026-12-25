@@ -9,7 +9,7 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { Cubles } from '@/cube/entities/cubles';
+import { Cubles } from '@/cube/entities/cuble';
 import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';

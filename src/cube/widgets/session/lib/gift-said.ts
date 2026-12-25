@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type { Gift } from '@/cube/shared/backend-protocol';
-import { formatCubles } from '@/cube/entities/cubles/index.node-safe';
+import { formatCubles } from '@/cube/entities/cuble/index.node-safe';
 
 import COPY from '../config/messages/en.json';
 

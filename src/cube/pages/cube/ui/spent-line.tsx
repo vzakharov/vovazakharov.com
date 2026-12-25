@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import { Cubles, type WithCubles } from '@/cube/entities/cubles';
-import { formatCubles } from '@/cube/entities/cubles/index.node-safe';
+import { Cubles, type WithCubles } from '@/cube/entities/cuble';
+import { formatCubles } from '@/cube/entities/cuble/index.node-safe';
 import { type Run, runAt, type Spent } from '@/cube/features/link';
 import { useTold, world } from '@/cube/widgets/session';
 

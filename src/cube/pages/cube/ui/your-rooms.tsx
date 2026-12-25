@@ -6,7 +6,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
-import { Cubles } from '@/cube/entities/cubles';
+import { Cubles } from '@/cube/entities/cuble';
 import type { Holdings } from '@/cube/entities/ledger';
 import {
   calledAs,

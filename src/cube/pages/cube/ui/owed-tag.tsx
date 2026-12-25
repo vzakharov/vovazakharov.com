@@ -5,7 +5,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { Cubles } from '@/cube/entities/cubles';
+import { Cubles } from '@/cube/entities/cuble';
 import type { Owing } from '@/cube/features/link';
 import { world } from '@/cube/widgets/session';
 

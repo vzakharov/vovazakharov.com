@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5457,
-    "cacheWrite5mTokens": 16832183,
-    "cacheWrite1hTokens": 6298364,
-    "cacheReadTokens": 625617170,
-    "outputTokens": 4838694,
-    "thinkingTokens": 1703638,
-    "responses": 2688,
-    "costUsd": 355.9107204
+    "inputTokens": 5508,
+    "cacheWrite5mTokens": 17312188,
+    "cacheWrite1hTokens": 6339963,
+    "cacheReadTokens": 631024174,
+    "outputTokens": 4866227,
+    "thinkingTokens": 1714158,
+    "responses": 2714,
+    "costUsd": 360.27580220000004
   },
   "estimate": {
     "at": "2026-12-25T14:02:19.022Z",
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T15:19:36.221Z",
+  "lastResponseAt": "2026-12-25T15:45:45.475Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1785,
+    "inputTokens": 1806,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6298364,
-    "cacheReadTokens": 231847758,
-    "outputTokens": 1462073,
-    "thinkingTokens": 456892,
-    "responses": 946,
-    "costUsd": 126.00506359999994
+    "cacheWrite1hTokens": 6339963,
+    "cacheReadTokens": 234588982,
+    "outputTokens": 1470167,
+    "thinkingTokens": 459994,
+    "responses": 957,
+    "costUsd": 127.04806439999992
   },
   "subagents": {
-    "inputTokens": 3672,
-    "cacheWrite5mTokens": 16832183,
+    "inputTokens": 3702,
+    "cacheWrite5mTokens": 17312188,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 393769412,
-    "outputTokens": 3376621,
-    "thinkingTokens": 1246746,
-    "responses": 1742,
-    "costUsd": 229.9056567999994
+    "cacheReadTokens": 396435192,
+    "outputTokens": 3396060,
+    "thinkingTokens": 1254164,
+    "responses": 1757,
+    "costUsd": 233.22773779999932
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5429,
-      "cacheWrite5mTokens": 16687742,
-      "cacheWrite1hTokens": 6298364,
-      "cacheReadTokens": 624622369,
-      "outputTokens": 4829133,
-      "thinkingTokens": 1702358,
-      "responses": 2677,
-      "costUsd": 355.35447179999994
+      "inputTokens": 5480,
+      "cacheWrite5mTokens": 17167747,
+      "cacheWrite1hTokens": 6339963,
+      "cacheReadTokens": 630029373,
+      "outputTokens": 4856666,
+      "thinkingTokens": 1712878,
+      "responses": 2703,
+      "costUsd": 359.7195536
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -774,19 +774,19 @@
       "compactedFrom": 350024,
       "summaryChars": 35828,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-25T15:20:03.754Z",
+        "contextTokens": 236775,
         "spend": {
-          "inputTokens": 99,
+          "inputTokens": 101,
           "cacheWrite5mTokens": 639157,
-          "cacheWrite1hTokens": 166480,
-          "cacheReadTokens": 11236917,
-          "outputTokens": 39799,
-          "thinkingTokens": 9591,
-          "responses": 49,
-          "costUsd": 7.5713843999999995
+          "cacheWrite1hTokens": 168915,
+          "cacheReadTokens": 11469815,
+          "outputTokens": 40695,
+          "thinkingTokens": 10271,
+          "responses": 50,
+          "costUsd": 7.655372
         }
       },
       "rereads": {
@@ -794,15 +794,15 @@
         "byTool": {
           "Bash": 1
         },
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "estimatedTokens": 2052,
+        "estimatedUsd": 0.02052
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1983,
+    "chat": 2023,
     "review": 0,
     "threads": 0
   },
@@ -812,10 +812,10 @@
     ".md": 1150,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 54082,
-    ".json": 698,
-    ".tsx": 1413,
-    ".scss": 1925,
+    ".ts": 54931,
+    ".json": 707,
+    ".tsx": 1598,
+    ".scss": 2002,
     ".sql": 3,
     ".js": 2,
     ".wgsl": 144

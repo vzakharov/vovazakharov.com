@@ -2,7 +2,7 @@ import type { Glyph } from '@/cube/shared/lettering';
 import {
   CUBLES_MARK,
   formatCubles,
-} from '@/cube/entities/cubles/index.node-safe';
+} from '@/cube/entities/cuble/index.node-safe';
 import { shownId } from '@/cube/entities/player';
 import {
   calledAs,

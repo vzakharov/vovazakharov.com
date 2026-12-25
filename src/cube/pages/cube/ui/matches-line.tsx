@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import { Cubles, CublesMark, type WithCubles } from '@/cube/entities/cubles';
+import { Cubles, CublesMark, type WithCubles } from '@/cube/entities/cuble';
 
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
