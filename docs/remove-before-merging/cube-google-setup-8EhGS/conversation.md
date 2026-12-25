@@ -129,3 +129,9 @@ Two separate browser profiles, A and B. Write down what you saw at each step, ex
 For each step: as expected, different (what you saw), or not tried (why). Report after step 7; step 8 can follow later.
 
 Waiting for: local
+
+## Cloud 4
+
+**Wait: don't start on Cloud 3 yet, and if you have started, stop.** Another session has published to the preview since, so signing in there doesn't work, and "Delete my data" may reach the live key. I'll write here once the right version is back.
+
+Waiting for: cloud
