@@ -16,10 +16,11 @@ commits nothing.
 The rest are the hooks'. `hooks/stage-cost-row.sh` asks `display`, which prints
 `display=yes|no` — whether the branch still gets the row's display copy, which
 it does until it is finalized — and `path-for`, which prints where the local
-copy of the ledger files the row, and so where that copy goes; `fetch
---if-absent` first gives a clone with no local copy one.
-`hooks/stop-session-cost.sh` runs `append-row`, which files the row on the
-ledger, commits and pushes it, and prints the path it was filed at.
+copy of the ledger files the row, and so where that copy goes. Before pricing
+the row it runs `fetch --if-absent`, which fetches that local copy only where
+the clone has none. `hooks/stop-session-cost.sh` runs `append-row`, which files
+the row on the ledger, commits and pushes it, and prints the path it was filed
+at.
 
 Stdlib only — Python 3.9+.
 """

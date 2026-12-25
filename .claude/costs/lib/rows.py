@@ -84,8 +84,8 @@ class SessionCost:
     # row is their curve over time. Null where there was no base to measure
     # from, and on a row written before they were counted.
     branch_lines: Optional[Dict[str, int]] = None
-    # The part of the figures above counted from a transcript since cut, as a
-    # container the session outlived leaves it; null on every other row.
+    # The part of the figures above counted before the session's transcript was
+    # cut; absent from a row whose transcript never was.
     earlier: Optional[Earlier] = None
 
     @property

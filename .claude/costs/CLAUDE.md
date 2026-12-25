@@ -46,11 +46,10 @@ id, the later by `lib/rows.py`'s `recency` winning. The tree side is how a
 repository that has not migrated still counts, and how a copy that reached the
 trunk without `/finalize` is counted once.
 
-**A row can hold what no transcript does.** A session outlives its container,
-and the next one's transcript may be cut, so a row is priced from the transcript
-and from its own written copies together, and its `earlier` is the part only
-they had (`lib/resumed.py`). Deleting such a row to have it priced afresh loses
-that part, and only the ledger's history gives it back.
+**A row can hold what no transcript does.** A session that moved to a new
+container may have a cut transcript, and its row's `earlier` is what was counted
+before the cut (`lib/resumed.py`). Deleting such a row to have it priced afresh
+loses that part, and only the ledger's history gives it back.
 
 What each failure costs:
 

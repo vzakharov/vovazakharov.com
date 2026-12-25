@@ -2,9 +2,8 @@
 the calls the transcript never records included.
 
 `hooks/telemetry_receiver.py` writes them, and this reads them back for the
-pricing scan to join to its responses by request id.
-`.claude/rules/costs-telemetry.md` carries what the events add and what they
-cannot.
+pricing scan to join to its responses. `.claude/rules/costs-telemetry.md`
+carries what the events add and what they cannot.
 """
 
 from __future__ import annotations
@@ -99,8 +98,8 @@ class Calls:
         self._by_usage = {_usage(event.model, event.tokens): event for event in events.values()}
 
     def of(self, request_id: Optional[str], model: str, tokens: Tally) -> Optional[Event]:
-        """By its usage where the response names no request, as a rebuilt
-        transcript's do not: a turn's cache reads alone are all but its own."""
+        """By its usage where the response names no request, as in a rebuilt
+        transcript: two calls rarely read the same number of cached tokens."""
         if request_id is not None:
             return self.events.get(request_id)
         return self._by_usage.get(_usage(model, tokens))

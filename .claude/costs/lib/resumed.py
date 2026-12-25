@@ -1,11 +1,9 @@
-"""Prices a session whose transcript may no longer hold all it spent.
+"""Prices a session whose transcript may no longer hold all it spent, as the one
+rebuilt in a new container does not (`.claude/rules/costs-transcript.md`).
 
-A web session goes on in a new container once its old one is reclaimed, and the
-transcript there is a rebuilt one: it may start at the last compaction, and it
-has no subagents' files, while what it does hold keeps its timestamps. So the
-figures only the session's row still has are carried in the row's `earlier`, and
-the transcript is priced past the last response they count, which is what keeps
-the stretch both hold from counting twice.
+What the session's row had counted before the cut is carried in the row's
+`earlier`, and the transcript is priced past the last response that includes, so
+the stretch both hold counts once.
 
 A cut transcript is told from the same one grown longer by a recount. Priced up
 to the last response the row counted, a transcript that has only grown holds at
@@ -55,8 +53,8 @@ def _whole(row: SessionCost, through: str) -> Earlier:
 
 def _counts(figures: "SessionCost | Earlier") -> Tuple[int, ...]:
     """What only grows in a transcript that was not cut. `matched` is among them
-    because a rebuilt transcript drops the request ids that match its responses
-    to events, and the events would count those responses again as unseen."""
+    because a rebuilt transcript can leave a response without its event, which
+    would then count again as an unseen call."""
     telemetry = figures.telemetry
     return (
         figures.own_turns.responses,
@@ -125,9 +123,9 @@ def price_session(
     at_stop: bool = False,
     events: Optional[Mapping[str, Event]] = None,
 ) -> SessionCost:
-    """The session's row, from its transcript and from what `copies` — its row as
-    already written, in each place that holds one — counted that the transcript
-    has lost."""
+    """The session's row: its transcript priced, with what `copies` counted
+    before a cut added back. They are the row as already written, one from each
+    place that holds it."""
 
     def priced(earlier: Optional[Earlier], until: Optional[SessionCost]) -> SessionCost:
         return summarise_transcript(

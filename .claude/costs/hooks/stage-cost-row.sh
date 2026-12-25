@@ -67,7 +67,7 @@ python3 .claude/costs/ledger.py fetch --if-absent 2>/dev/null || exit 0
 mkdir -p tmp || exit 0
 session="$(field session_id)"
 staged="tmp/cost-row.$$.json"
-# The copy goes where the `Stop` hook's last fetch of the ledger files the row;
+# The copy goes where the clone's last fetch of the ledger files the row;
 # `.claude/costs/CLAUDE.md` § "Where a row is filed" names what that costs.
 python3 .claude/costs/session_cost.py \
   --transcript "$transcript" \

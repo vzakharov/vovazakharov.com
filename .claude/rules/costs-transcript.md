@@ -36,11 +36,11 @@ wrong and the totals are confidently incorrect rather than absent.
   session writes its own file too. A reading of the cleared file that kept them
   would bill the next session's spend to both rows, so a main-file record whose
   `sessionId` is not the session's is left out (`TranscriptSources.session_id`).
-- **A web session resumed in a new container gets a rebuilt transcript.** It
-  keeps the records' timestamps and drops the rest of what a price needs: it may
-  start at the last compaction, no subagent's file comes with it, and its
-  records may name no request, which leaves a response's usage to find its event
-  by. `lib/resumed.py` prices it past what the row already counts.
+- **A web session resumed in a new container gets a rebuilt transcript.** Its
+  records keep their timestamps, but it may start at the last compaction, no
+  subagent's file comes with it, and its records may name no request, so a
+  response finds its event by its usage. `lib/resumed.py` prices it past what
+  the row already counts.
 - **One API response is written as several records** — one per content block, so
   a turn that thought and called two tools writes three — and each carries that
   response's _whole_ `usage`. Records are deduplicated by `message.id`; summing

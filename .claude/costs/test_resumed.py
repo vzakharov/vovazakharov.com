@@ -132,8 +132,8 @@ class WithOnlyTheMainTranscriptRestored(ResumedTest):
 
 
 class WithEvents(ResumedTest):
-    """The first container's calls: one the transcript has, stamped by its event
-    after its own record, and two it never recorded."""
+    """The first container's calls: two the transcript has, each stamped by its
+    event after its own record, and a compaction's, which it never recorded."""
 
     LINES = [own(1, request="req_1"), own(5, request="req_5", stop="end_turn")]
     EVENTS = [event("req_1", second=2), event("req_c", source="compact", second=3, cost=0.5), event("req_5", second=7)]
@@ -153,8 +153,8 @@ class WithEvents(ResumedTest):
         self.assertEqual(row.telemetry, self.first.telemetry)
 
     def test_a_rebuilt_transcript_s_responses_are_not_unseen_calls(self) -> None:
-        # The file outlived the transcript, whose rebuilt records name no
-        # request for its events to match.
+        # The telemetry file outlived the transcript, whose rebuilt records name
+        # no request for its events to match.
         rebuilt = [own(1), own(5, stop="end_turn"), self.NEW]
         row = priced(rebuilt, [self.first], events=[*self.EVENTS, *self.NEW_EVENTS])
         self.assertCounts(row, self.uncut)
