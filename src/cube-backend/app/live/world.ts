@@ -364,7 +364,7 @@ export class World {
       return;
     }
     const ready = await (order.do === 'record'
-      ? this.#record(order, { by: orderer, playing: body.playing() })
+      ? this.#record(order, { asker: orderer, playing: body.playing() })
       : readiedWhere(order, this.#floor));
     const { account, at, closed } = guest;
     if (closed || account === null) return;

@@ -15,8 +15,10 @@ import {
   type World,
 } from '../../engine';
 
+export type WithGame = { game: Game };
+
 /** An act made ready to be played, with whatever else its player keeps by it. */
-export type Staged<Act> = { game: Game; inside: Act | null };
+export type Staged<Act> = WithGame & { inside: Act | null };
 
 /** An act under way: `out` is the one it is behind a door of. */
 type Scene<Act> = {

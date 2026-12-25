@@ -1,14 +1,17 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Seeded, WithText } from '@/kernel/shared/typings';
 
-import { type Game, gameOf, TELL_NOBODY } from '../../engine';
+import type { WithScore } from '@/arcade/shared/table';
+
+import { gameOf, TELL_NOBODY } from '../../engine';
 import { type Designed, designsOf } from './designs';
 import { playthroughOf } from './playthrough';
 import { type Pressed, pressesRead } from './presses';
+import type { WithGame } from './run';
 import { completeScript, readScript, spellScript } from './script';
 
 /** An act nobody looks at. */
-export type Bare = { game: Game; inside: Bare | null };
+export type Bare = WithGame & { inside: Bare | null };
 
 /** The acts of `designs`, to be played and not seen. */
 export const bareOf = (designs: readonly Designed[]): Bare[] =>
@@ -21,7 +24,7 @@ export const bareOf = (designs: readonly Designed[]): Bare[] =>
 export type Log = WithText & Seeded & Pressed & { until: number };
 
 /** What came of a play: its score, and whether it was played to its last life. */
-export type Outcome = { score: number; isLost: boolean };
+export type Outcome = WithScore & { isLost: boolean };
 
 /** How many ticks are run between two stops: some ten milliseconds of them. */
 const SLICE = 1000;

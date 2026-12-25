@@ -1,26 +1,29 @@
 import type { Glass } from '@/arcade/shared/glass';
-import { INITIALS, SIGNED_WITH } from '@/arcade/shared/table';
+import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/table';
 import { PAD } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
+
+import type { Handled } from '../../play';
+
+/** What comes of a score put on a machine: the table it is on, or what the glass says of its being refused. */
+type Outcome = readonly Row[] | string;
 
 /** What a machine asks of whoever has just played it. */
 export type Offer = {
   /** What the glass says under the score. */
   asks: string;
-  /** The letters it is signed with until others are set, `SIGNED_WITH` of them. */
-  who: string;
+  /** What it is signed with until others are set, `SIGNED_WITH` of them. */
+  letters: string;
   /**
-   * Puts the score on the machine, signed `who`, and answers with what the
-   * glass says of that; rejects where nobody answered, for it to be tried
-   * again. Null where it cannot be, and the glass asks nothing and only tells.
+   * Puts the score on the machine, signed `who`; rejects where nobody answered,
+   * for it to be tried again. Null where it cannot be, and the glass asks
+   * nothing and only tells.
    */
-  record: ((who: string) => Promise<string>) | null;
+  record: ((who: string) => Promise<Outcome>) | null;
 };
 
 /** A score being put on a machine, or not, by its own stick and button. */
-export type Signing = {
-  /** Goes on by `seconds` with `input`, `PAD`'s bits, held on the panel, and paints where it is. */
-  frame: (seconds: number, input: number, glass: Glass) => void;
+export type Signing = Handled & {
   isOver: () => boolean;
 };
 
@@ -51,11 +54,11 @@ const letterAfter = (letter: string, by: number): string => {
 export function signingOf(
   picture: Picture,
   score: number,
-  { asks, who, record }: Offer,
+  { asks, letters, record }: Offer,
 ): Signing {
-  let signed = who;
+  let signed = letters;
   let stage: Stage | 'over' = record === null ? 'tells' : 'asks';
-  let told = asks;
+  let told: Outcome = asks;
   /** Whether nobody answered, and what the glass says is to try again. */
   let isUnheard = false;
   let chosen = 0;
@@ -75,7 +78,7 @@ export function signingOf(
   const put = (): void => {
     if (record === null) return;
     turnTo('waits');
-    const hear = (heard: string | null): void => {
+    const hear = (heard: Outcome | null): void => {
       isUnheard = heard === null;
       told = heard ?? UNHEARD;
       turnTo('tells');
@@ -159,6 +162,11 @@ export function signingOf(
       }
       case 'tells':
       case 'over': {
+        if (typeof told !== 'string') {
+          const table = { show: 'scores', scores: told } as const;
+          picture.paint({ ...table, seconds: shownFor }, glass);
+          break;
+        }
         const says = [worth, told];
         const heading = 'HIGH SCORE';
         picture.paint({ ...scene, heading, says, choices: [] }, glass);

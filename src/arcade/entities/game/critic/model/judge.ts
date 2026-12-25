@@ -1,3 +1,5 @@
+import type { WithScore } from '@/arcade/shared/table';
+
 import { type Design, TICKS } from '../../design';
 import {
   begin,
@@ -32,11 +34,10 @@ export const FAULTS = [
 export type Fault = (typeof FAULTS)[number];
 
 /** A round as somebody played it. */
-export type Showing = {
+export type Showing = WithScore & {
   isWon: boolean;
   ticks: number;
   lives: number;
-  score: number;
 };
 
 export type Verdict = {

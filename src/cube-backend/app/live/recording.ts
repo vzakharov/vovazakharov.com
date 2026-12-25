@@ -16,7 +16,7 @@ import { charged, type Floor, type Order, type Ready } from './orders';
 import type { WithClock } from './players';
 
 /** Who asks for a score to be recorded, and what they play as they do; null for nothing. */
-type Asking = { by: string; playing: Playing | null };
+type Asking = { asker: string; playing: Playing | null };
 
 /** Has whoever else waits for the world have it first. */
 const turnOver = async (): Promise<void> =>
@@ -48,20 +48,20 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
   /** How many ticks each account has had judged ahead of the time to play them, and when that was. */
   const judgedAhead = new Map<string, AtEpoch & { ticks: number }>();
 
-  /** Whether `by` may have `until` more ticks judged; from here on they have. */
-  const isDue = (by: string, until: number): boolean => {
+  /** Whether `account` may have `until` more ticks judged; from here on they have. */
+  const isDue = (account: string, until: number): boolean => {
     const epochMs = clock();
-    const last = judgedAhead.get(by) ?? { ticks: 0, epochMs };
+    const last = judgedAhead.get(account) ?? { ticks: 0, epochMs };
     const since = ((epochMs - last.epochMs) / 1000) * TICKS;
     const ticks = Math.max(0, last.ticks - since) + until;
     if (ticks > LONGEST_PLAY) return false;
-    judgedAhead.set(by, { ticks, epochMs });
+    judgedAhead.set(account, { ticks, epochMs });
     return true;
   };
 
   return async (
     { who }: Extract<Order, { do: 'record' }>,
-    { by, playing }: Asking,
+    { asker, playing }: Asking,
   ): Promise<Ready> => {
     if (playing === null) return () => 'nothing-there';
     const { machine, play } = playing;
@@ -70,8 +70,8 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       best.some((row) => row.seed === seed);
     // One whose answer was lost on the way is asked for again, and paid for once.
     if (isRecorded(ledger.bestAt(machine, text))) return () => null;
-    if (ledger.pocketOf(by).balance < SCORE_PRICE) return () => 'short';
-    const outcome = isDue(by, until) ? await judged(play) : null;
+    if (ledger.pocketOf(asker).balance < SCORE_PRICE) return () => 'short';
+    const outcome = isDue(asker, until) ? await judged(play) : null;
     return ({ account }) => {
       if (outcome?.isLost !== true || outcome.score === 0) return 'no-score';
       const { score } = outcome;

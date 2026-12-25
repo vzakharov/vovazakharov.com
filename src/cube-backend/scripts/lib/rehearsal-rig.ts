@@ -16,6 +16,8 @@ import {
   type Presence,
   SEATED,
   type Seated,
+  SEATING,
+  type Seating,
 } from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
@@ -63,6 +65,7 @@ const DRAWN_BYTES = 8000;
 const CAPTURED = z.object({ data: z.string() });
 
 const HEARD = z.array(z.union([NEWS, SEATED, PRESENCE]));
+const SAT = z.array(SEATING);
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
@@ -234,6 +237,8 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
     /** All the page has heard since it opened. */
     heard: async (): Promise<Array<News | Seated | Presence>> =>
       tab.evaluate('window.told', HEARD),
+    /** All the page has said of what its player does at arcade machines since it opened. */
+    sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', SAT),
     shoot: async (file: string): Promise<void> => {
       const { data } = CAPTURED.parse(
         await tab.send('Page.captureScreenshot', {
