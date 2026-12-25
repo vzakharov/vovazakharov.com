@@ -139,8 +139,11 @@ Each works on a branch of its own from this one, and the lead merges
       `outplay by swap`, `balance` and `escort` by `row by drop`,
       `convert by     row by drop` with inward pull
 - [x] tests for `kin`, `slot`, `mend`
-- [ ] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`, vet; the PR through
-      `/pr`
+- [x] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`; vet green on
+      `0a88e53dd7`; the PR is #331, a draft
+- [ ] racing, asked about and offered: a `track` longer than the screen, a
+      `race` won by place, a body that `drive`s, a rival who follows the road.
+      Not begun before Vova's word; it moves the games once more
 - **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 
