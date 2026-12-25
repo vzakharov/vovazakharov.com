@@ -132,9 +132,9 @@ export function askGoogle(store: Storage | null): Asking {
 
 /**
  * Hands Google's answer from the window it came back to over to the page that
- * asked, wipes it from the address and closes the window; calls `unheard`
- * instead where `store` says that page waits no more, so that finishing at
- * Google is never for nothing unsaid.
+ * asked, wipes it from the address and closes the window. Where `store` says
+ * that page waits no more, it calls `unheard` instead, to tell the player that
+ * what they finished at Google had no effect.
  */
 export function relayGoogle(store: Storage | null, unheard: () => void): void {
   const { hash, pathname, search } = location;
@@ -147,7 +147,7 @@ export function relayGoogle(store: Storage | null, unheard: () => void): void {
     return;
   }
   const channel = new BroadcastChannel(CHANNEL);
-  // A page opened before the cube asked for a code asked for a token, which comes after the `#`.
+  // A page of an older build still open asked for a token, which comes after the `#`.
   // eslint-disable-next-line unicorn/require-post-message-target-origin -- false positive: a BroadcastChannel, not window.postMessage
   channel.postMessage(search === '' ? hash : search);
   channel.close();

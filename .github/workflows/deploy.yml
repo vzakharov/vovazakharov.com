@@ -244,7 +244,7 @@ jobs:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_URL }}
         run: |
           : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the address of the cube Worker}"
-          # A build for any other address leaves players' files in Drive alone, live ones included.
+          # A page built for any other address looks for players' files in Drive under other names.
           grep -qF "'$NEXT_PUBLIC_CUBE_BACKEND'" src/cube/shared/backend-protocol/index.ts || {
             echo "::error::CUBE_BACKEND_URL is $NEXT_PUBLIC_CUBE_BACKEND, which is not LIVE_BACKEND in src/cube/shared/backend-protocol/index.ts: players would find neither their key nor their map"
             exit 1

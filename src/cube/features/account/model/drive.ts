@@ -53,14 +53,14 @@ type WorldFolder = {
   write: (token: string, name: FileName, value: unknown) => Promise<void>;
   /**
    * Deletes this world's files and no other's, the key first: a page signed in
-   * elsewhere writes nothing where there is no key. The live world then ends
-   * the cube's access at Google, which is one for all worlds, so that any
-   * other's doing it would cut live players off.
+   * elsewhere writes nothing where there is no key. The live world alone then
+   * ends the cube's access at Google: that access is one for all worlds, and
+   * ending it from any other would cut live players off.
    */
   erase: (token: string) => Promise<void>;
 };
 
-/** The folder as `world` has it, every one but the live opening its files' names with its own. */
+/** The folder as `world` has it: every world but the live one starts its files' names with its own. */
 export function folderOf(world: string): WorldFolder {
   const isLive = world === 'live';
   const named = (name: FileName): string =>

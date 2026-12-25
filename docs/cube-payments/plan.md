@@ -82,7 +82,7 @@ alts with no quota to tune).
   with `--dry-run`. The checkers read `backends/*/` as a router.
 - **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
-    the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
+    the public ID, A and the session, over WebCrypto.
   - `shared/google` — whose a Drive token is: Google's `tokeninfo` proves it was
     issued to the cube's client, and Drive's `about` names the account
     (`user.permissionId`), since `tokeninfo` names none for a token holding the
@@ -102,8 +102,8 @@ alts with no quota to tune).
     HMAC(S, "session"), good for 30 days, `mark` telling which P it was opened
     with; the world reads it at every hello, and `/forget` with it. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
-- **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
-  and `base64url`, read by both sides.
+- **`src/cube/shared/backend-protocol/`** — the wire schemas,
+  `GOOGLE_CLIENT_ID`, `base64url` and `digest` (SHA-256), read by both sides.
 - **The browser** (`cube/features/account`): `cube-key.ts` reads and keeps the
   key in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
