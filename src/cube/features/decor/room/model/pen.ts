@@ -70,8 +70,7 @@ const Rolls = roll.struct({
   pen: roll.struct({
     here: roll.uniform(0, 1),
     kind: roll.uniform(0, 1),
-    hue: roll.uniform(0, 360),
-    depth: roll.uniform(0, 1),
+    ink: roll.uniform(0, 1),
     spot: SPOTS,
   }),
 });
@@ -177,7 +176,7 @@ export function penIn(
       ...place,
       as: 'pen',
       kind,
-      ink: inkOf(kind, pen.hue, pen.depth),
+      ink: inkOf(kind, pen.ink),
     };
   }
   return null;

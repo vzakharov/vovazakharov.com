@@ -173,11 +173,11 @@ describe('penIn', () => {
     assert.ok(beside > 20);
   });
 
-  it('is the same for the same setting, and of its own ink in each', () => {
+  it('is the same for the same setting, and not of one ink in all', () => {
     for (const { furnished, setting, find, pen } of everywhere) {
       assert.deepEqual(penIn(setting, find, furnished), pen);
     }
     const inks = new Set(office.map(({ pen }) => pen.ink));
-    assert.ok(inks.size > 0.98 * office.length);
+    assert.ok(inks.size > 10, String(inks.size));
   });
 });

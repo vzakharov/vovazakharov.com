@@ -2,19 +2,30 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
+import { hex } from '@/cube/shared/lib/colour';
 import { inkOf } from '@/cube/entities/world';
 
-import { inked, straightIn, waveIn, widthOf } from './ink.test-kit';
+import { gapOf, inked, straightIn, waveIn, widthOf } from './ink.test-kit';
 import { NIBS } from './ink-nibs';
+import { SHEET_TONE } from './sheet-paper';
 
-/** How the line of `kind` in `ink` stands against the sheet on the whole, and what share of its passes leaves any ink. */
+/** Every ink pens of `kind` come in. */
+const inksOf = (kind: PenKind): number[] => [
+  ...new Set(Array.from({ length: 1000 }, (_, i) => inkOf(kind, i / 1000))),
+];
+
+/** How a line of `kind` in `ink`, its points `apart`, stands against the sheet on the whole, by its light and by its colour, and what share of its passes leaves any ink. */
 function lookOf(kind: PenKind, apart: number, ink?: number) {
   const stroke = straightIn(kind, apart);
   const { lines } = inked([ink === undefined ? stroke : { ...stroke, ink }]);
   const laid = lines.reduce((sum, { long }) => sum + long, 0);
   const stands = lines.reduce((sum, { stands: s, long }) => sum + s * long, 0);
+  const tells = lines.reduce(
+    (sum, { tone, long }) => sum + gapOf(tone, SHEET_TONE) * long,
+    0,
+  );
   const passes = NIBS[kind].threads.length * 5 * apart;
-  return { stands: stands / laid, covers: laid / passes };
+  return { stands: stands / laid, tells: tells / laid, covers: laid / passes };
 }
 
 const [SLOW, FAST] = [8, 100];
@@ -23,17 +34,34 @@ const [SLOW, FAST] = [8, 100];
 const across = (kind: PenKind): number =>
   Math.max(
     ...inked([straightIn(kind, SLOW)])
-      .marks.flatMap((mark) => [...mark.matchAll(/[LM][^,]+,([\d.]+)/g)])
-      .map(([, y]) => 2 * Math.abs(Number(y) - 200)),
+      .marks.map((mark) => mark.split(' '))
+      .flatMap(([, wide, ...path]) =>
+        path.map(
+          (point) =>
+            2 * Math.abs(Number(point.split(',')[1]) - 200) + Number(wide),
+        ),
+      ),
   );
 
 describe('the line of each kind', () => {
   for (const kind of PEN_KINDS) {
-    it(`is legible in the palest inks a ${kind} comes in`, () => {
-      for (const hue of [0, 60, 120, 180, 240, 300]) {
-        const ink = inkOf(kind, hue, 0);
-        assert.ok(lookOf(kind, SLOW, ink).stands > 1.9);
-        assert.ok(lookOf(kind, FAST, ink).stands > 1.5);
+    it(`is legible in every ink a ${kind} comes in`, () => {
+      for (const ink of inksOf(kind)) {
+        for (const apart of [SLOW, FAST]) {
+          const { tells } = lookOf(kind, apart, ink);
+          assert.ok(tells > 0.14, `${ink.toString(16)}: ${tells}`);
+        }
+      }
+    });
+
+    it(`tells every ink of a ${kind} from the others`, () => {
+      const inks = inksOf(kind);
+      for (const [i, ink] of inks.entries()) {
+        for (const other of inks.slice(i + 1)) {
+          const gap = gapOf(hex(ink), hex(other));
+          const said = [ink, other].map((one) => one.toString(16)).join(', ');
+          assert.ok(gap > 0.07, `${said}: ${gap}`);
+        }
       }
     });
   }
