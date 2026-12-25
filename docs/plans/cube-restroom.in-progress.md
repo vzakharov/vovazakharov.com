@@ -286,6 +286,11 @@ skin and bone." the lead's pick:
 > I like these three (with my correction in the first one), each gives a certain
 > hint; let's use them for now until we figure out a way to have more
 
+On which sheet has which:
+
+> no, lines should be pinned to specific sheets as all things in the cube world
+> do
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
