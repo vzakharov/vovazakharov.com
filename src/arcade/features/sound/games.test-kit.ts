@@ -71,7 +71,8 @@ export function tapedPlay(
   rate = 22_050,
 ) {
   const made = onTape(machine, rate);
-  const { tape, voice } = made;
+  const { tape } = made;
+  const voice = made.playOn(tape);
   const frames = Math.round((seconds - 0.5) * 60);
   let next = 0;
   for (let frame = 0; frame < frames; frame += 1) {

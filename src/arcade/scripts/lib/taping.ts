@@ -96,7 +96,8 @@ export function tuneTaped(
   machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
-  const { tape, voice } = onTape(machine, rate);
+  const { tape, playOn: seated } = onTape(machine, rate);
+  const voice = seated(tape);
   const game = gameOf(machine.design);
   const standing = standingOf(game, begin(game, 1));
   for (let at = 0; at < seconds - TAIL; at += FRAME) {

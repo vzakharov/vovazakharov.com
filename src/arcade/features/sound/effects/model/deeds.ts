@@ -57,7 +57,7 @@ export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
   swap: ({ own, timbre }) => ({
     tone: inTurn([own, own + 7, own], 3, { volume: 10, timbre }),
   }),
-  hue: ({ own, timbre, nth }) => ({
+  hue: ({ own, timbre, repeats: nth }) => ({
     tone: inTurn(nth % 2 === 0 ? [own, own + 4] : [own + 4, own], 3, {
       volume: 10,
       timbre,
