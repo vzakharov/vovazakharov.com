@@ -103,11 +103,11 @@ const sunset: Print = (rolls, [a, b, c, d, ground]) => {
     shape([[0, TALL], ...ridge, [WIDE, TALL]], d),
     ...lines,
     shape(
-      [...ridge
-        .map(([hx, hy], nth): Point => [hx, hy + (nth % 2) * 3]), 
-          [WIDE, y + r + 12],
-          [0, y + r + 12],
-        ],
+      [
+        ...ridge.map(([hx, hy], nth): Point => [hx, hy + (nth % 2) * 3]),
+        [WIDE, y + r + 12],
+        [0, y + r + 12],
+      ],
       c,
     ),
   ].join('');
@@ -125,18 +125,20 @@ const rings: Print = (rolls, [a, b, c, d, ground]) => {
     .join('');
 };
 
+/** One bolt of lightning, `shift` from the left at its foot. */
+function bolt(shift: number, broad: number, paint: string): string {
+  const steps = 5;
+  const edge = Array.from({ length: steps * 2 }, (_, nth): Point => {
+    const row = Math.ceil(nth / 2) / steps;
+    const kick = nth % 2 === 0 ? 0 : 17;
+    return [shift + 74 - row * 62 + kick, row * TALL];
+  });
+  const back = edge.toReversed().map(([x, y]): Point => [x - broad, y + 4]);
+  return shape([...edge, ...back], paint);
+}
+
 /** Lightning from the marquee to the floor. */
 const bolts: Print = (rolls, [a, b, c, d]) => {
-  const bolt = (shift: number, broad: number, paint: string): string => {
-    const steps = 5;
-    const edge = Array.from({ length: steps * 2 }, (_, nth): Point => {
-      const row = Math.ceil(nth / 2) / steps;
-      const kick = nth % 2 === 0 ? 0 : 17;
-      return [shift + 74 - row * 62 + kick, row * TALL];
-    });
-    const back = edge.toReversed().map(([x, y]): Point => [x - broad, y + 4]);
-    return shape([...edge, ...back], paint);
-  };
   const lean = rolls.whole('lean', -14, 16);
   return [
     bolt(lean + 18, 34, d),
@@ -180,7 +182,7 @@ const PRINTED: readonly Print[] = [
 ];
 
 /** A few stars where nothing says otherwise. */
-const sky = (rolls: Rolls, [a, , , , ground]: Paints): string =>
+const sky = (rolls: Rolls, a: string, ground: string): string =>
   `<rect width="${String(WIDE)}" height="${String(TALL)}" fill="${ground}"/>${Array.from(
     { length: 16 },
     (_, nth) => {
@@ -193,6 +195,7 @@ const sky = (rolls: Rolls, [a, , , , ground]: Paints): string =>
 /** What both sides of a cabinet are printed with, as the address of a picture. */
 export function sideArt(rolls: Rolls, paints: Paints): string {
   const print = rolls.among('print', PRINTED);
-  const drawn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(WIDE)} ${String(TALL)}" preserveAspectRatio="none">${sky(rolls, paints)}${print(rolls, paints)}</svg>`;
+  const [bright] = paints;
+  const drawn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(WIDE)} ${String(TALL)}" preserveAspectRatio="none">${sky(rolls, bright, paints[4])}${print(rolls, paints)}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(drawn)}")`;
 }

@@ -17,6 +17,8 @@ type PaperProps = WithText & {
 /** Milliseconds somebody stops typing for before the machine takes them at their word. */
 const PAUSE = 450;
 
+const SENTENCE = 'The sentence. Change it and the game changes.';
+
 const COPIED = {
   no: 'Copy a link to it',
   yes: 'Copied',
@@ -27,17 +29,17 @@ const COPIED = {
 export function Paper({ text, trouble, onSay }: PaperProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [copied, setCopied] = useState<keyof typeof COPIED>('no');
-  const pausing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pausingRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(
     () => () => {
-      clearTimeout(pausing.current);
+      clearTimeout(pausingRef.current);
     },
     [],
   );
   const write = (written: string): void => {
     setDraft(written);
-    clearTimeout(pausing.current);
-    pausing.current = setTimeout(() => {
+    clearTimeout(pausingRef.current);
+    pausingRef.current = setTimeout(() => {
       onSay(written);
     }, PAUSE);
   };
@@ -55,7 +57,7 @@ export function Paper({ text, trouble, onSay }: PaperProps) {
   return (
     <div className={classes['paper']}>
       <textarea
-        aria-label="The sentence. Change it and the game changes."
+        aria-label={SENTENCE}
         spellCheck={false}
         autoCapitalize="off"
         autoComplete="off"

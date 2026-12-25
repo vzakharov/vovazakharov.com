@@ -46,13 +46,13 @@ export const isDark = ({ run, front, position }: Walk): boolean =>
   run !== null && (run.gone < LIGHTS_OUT || Math.abs(front - position) > 2);
 
 /** Whether it has come to rest. */
-export const isThere = ({ position, front }: Walk): boolean =>
+export const isStanding = ({ position, front }: Walk): boolean =>
   position === front;
 
 /** The walk `seconds` later. */
 export function walked(walk: Walk, seconds: number): Walk {
   const { position, front, run } = walk;
-  if (isThere(walk)) return run === null ? walk : standingAt(front);
+  if (isStanding(walk)) return run === null ? walk : standingAt(front);
   const way = Math.sign(front - position);
   if (run !== null && run.gone < LIGHTS_OUT) {
     const gone = run.gone + seconds;

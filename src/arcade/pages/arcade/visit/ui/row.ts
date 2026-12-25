@@ -86,9 +86,10 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
     const { machine, stand } = standing;
     if (machine === null) return;
     look(standing, now);
-    standing.clock += Math.min(LONGEST, gone);
+    const clock = standing.clock + Math.min(LONGEST, gone);
+    standing.clock = clock;
     stand.show((glass) => {
-      machine.show(standing.clock, glass);
+      machine.show(clock, glass);
     });
   };
   /** Lights the sign of a machine that has a name by now; whether there was one to light. */

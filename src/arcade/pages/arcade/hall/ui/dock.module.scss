@@ -38,7 +38,29 @@
   }
 }
 
-@media (max-width: 480px) {
+// While somebody plays, it keeps out of the panel's way.
+[data-view='play'] > .dock {
+  right: 16px;
+  left: auto;
+  transform: none;
+}
+
+// The door in the machine says so itself, wherever there is room for it.
+.dock .opener {
+  display: none;
+}
+
+@media (height <= 740px) and (width <= 940px) {
+  .dock .opener {
+    display: block;
+  }
+}
+
+@media (width <= 480px) {
+  [data-view='play'] > .dock {
+    right: 8px;
+  }
+
   .dock {
     gap: 6px;
     width: calc(100% - 16px);

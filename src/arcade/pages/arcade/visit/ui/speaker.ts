@@ -9,7 +9,10 @@ export type Speaker = CanDispose & {
   mute: (isMuted: boolean) => void;
 };
 
-type Session = { type: 'playback' | 'ambient' };
+type Session = { type: string };
+
+const isSession = (value: unknown): value is Session =>
+  typeof value === 'object' && value !== null && 'type' in value;
 
 /** Seconds the sound takes to come and go, so that neither clicks. */
 const FADE = 0.03;
@@ -26,9 +29,8 @@ export function speakerFor(startsMuted: boolean): Speaker {
 
   /** A phone's silent switch is for its ringing, not for a game somebody plays. */
   const claim = (): void => {
-    const { audioSession } = navigator as { audioSession?: Session };
-    if (audioSession !== undefined) {
-      audioSession.type = isMuted ? 'ambient' : 'playback';
+    if ('audioSession' in navigator && isSession(navigator.audioSession)) {
+      navigator.audioSession.type = isMuted ? 'ambient' : 'playback';
     }
   };
   const wake = (): void => {
@@ -41,7 +43,7 @@ export function speakerFor(startsMuted: boolean): Speaker {
       sound = { context, out };
     }
     const { context } = sound;
-    if (context.state !== 'running') void context.resume();
+    if (context.state !== 'running') context.resume().catch(reportError);
   };
   for (const press of ['pointerdown', 'pointerup', 'keydown'] as const) {
     document.addEventListener(press, wake, { signal, capture: true });
@@ -49,8 +51,8 @@ export function speakerFor(startsMuted: boolean): Speaker {
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (document.hidden) void sound?.context.suspend();
-      else void sound?.context.resume();
+      if (document.hidden) sound?.context.suspend().catch(reportError);
+      else sound?.context.resume().catch(reportError);
     },
     { signal },
   );
@@ -66,7 +68,7 @@ export function speakerFor(startsMuted: boolean): Speaker {
     },
     dispose: () => {
       listening.abort();
-      void sound?.context.close();
+      sound?.context.close().catch(reportError);
       sound = null;
     },
   };

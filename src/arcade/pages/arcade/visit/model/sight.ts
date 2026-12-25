@@ -40,6 +40,13 @@ const DOORWAY: Sight = {
   games: [],
 };
 
+const isShallowEqual = (one: object, other: object): boolean => {
+  const others = new Map<string, unknown>(Object.entries(other));
+  return Object.entries(one).every(([key, value]) =>
+    Object.is(value, others.get(key)),
+  );
+};
+
 export type SightStore = {
   now: () => Sight;
   subscribe: (listener: () => void) => () => void;
@@ -60,8 +67,7 @@ export function sightStore(): SightStore {
     },
     tell: (change) => {
       const next = { ...sight, ...change };
-      const keys = Object.keys(change) as Array<keyof Sight>;
-      if (keys.every((key) => Object.is(next[key], sight[key]))) return;
+      if (isShallowEqual(next, sight)) return;
       sight = next;
       for (const listener of listeners) listener();
     },

@@ -11,6 +11,8 @@ import { Paper } from './paper';
 import { Testers } from './testers';
 import { Wiring } from './wiring';
 
+const OPENED = 'The machine, opened up';
+
 type InsidesProps = { sight: Sight; visit: Visit | null };
 
 type OpenedProps = {
@@ -63,11 +65,7 @@ function Opened({ held, trouble, isRewired, visit }: OpenedProps) {
 export function Insides({ sight, visit }: InsidesProps) {
   const { held, trouble, isRewired } = sight;
   return (
-    <aside
-      className={classes['insides']}
-      aria-label="The machine, opened up"
-      data-own
-    >
+    <aside className={classes['insides']} aria-label={OPENED} data-own>
       <header>
         <h2>One sentence runs this machine</h2>
         <button

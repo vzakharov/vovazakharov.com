@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import type { WithText } from '@/kernel/shared/typings';
 
@@ -9,6 +9,8 @@ import { type Genome, readSentence, spell } from '@/arcade/entities/game';
 import { choicesOf } from '../../language';
 import { Chip } from './chip';
 import classes from './insides.module.scss';
+
+const FIT = 'The words that fit';
 
 type WiringProps = WithText & {
   genome: Genome;
@@ -19,10 +21,10 @@ type WiringProps = WithText & {
 export function Wiring({ genome, text, onSay }: WiringProps) {
   const [looked, setLooked] = useState<{ name: string; means: string }>();
   const { number, heat } = readSentence(text);
-  const rows = useMemo(() => choicesOf(genome, number), [genome, number]);
+  const rows = choicesOf(genome, number);
   return (
-    <section className={classes['wiring']} aria-label="The words that fit">
-      <p className={classes['gloss']} role="status">
+    <section className={classes['wiring']} aria-label={FIT}>
+      <output className={classes['gloss']}>
         {looked === undefined ? (
           'Every word in its socket is in the sentence. Press another and it is another game.'
         ) : (
@@ -30,7 +32,7 @@ export function Wiring({ genome, text, onSay }: WiringProps) {
             <b>{looked.name}</b> {looked.means}
           </>
         )}
-      </p>
+      </output>
       {rows.map(({ part, words }, at) => (
         <div key={`${part}/${String(at)}`} className={classes['row']}>
           <h3>{part}</h3>

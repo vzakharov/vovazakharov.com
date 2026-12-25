@@ -1,15 +1,16 @@
 'use client';
 
-import {
-  type CSSProperties,
-  useCallback,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
-import { Cabinet } from '../../cabinet';
+import { Cabinet, type Look } from '../../cabinet';
 import { Insides } from '../../insides';
-import { sightStore, STEP, type Visit, visitTo } from '../../visit';
+import {
+  sightStore,
+  STEP,
+  strangenessAt,
+  type Visit,
+  visitTo,
+} from '../../visit';
 import { Dock } from './dock';
 import { Doorway } from './doorway';
 import classes from './hall.module.scss';
@@ -17,7 +18,10 @@ import { Sign } from './sign';
 import { Tickets } from './tickets';
 
 /** How many machines stand to each side of the one in front. */
-const BESIDE = 2;
+const EACH_SIDE = 2;
+
+/** The light of a machine that is still starting up. */
+const UNLIT = [90, 90, 130];
 
 type HallProps = {
   /** The address of the picture the carpet repeats. */
@@ -41,17 +45,19 @@ export function Hall({ carpet }: HallProps) {
     },
     [sights],
   );
-  const { front, passing, held, playing, beside, isDark, games } = sight;
+  const { front, passing, held, playing, beside, isDark, games, isRewired } =
+    sight;
   const standing = Array.from(
-    { length: BESIDE * 2 + 1 },
-    (_, at) => passing - BESIDE + at,
+    { length: EACH_SIDE * 2 + 1 },
+    (_, at) => passing - EACH_SIDE + at,
   ).filter((nth) => nth > 0);
   const played = games.find(({ text }) => text === held?.text);
-  const look = {
+  const look: Look = {
     '--step': `calc(var(--w) * ${String(STEP)})`,
     '--carpet-lit': carpet,
-    '--glow': (held?.look.glow ?? [90, 90, 130]).join(' '),
-  } as CSSProperties;
+    '--glow': (held?.look.glow ?? UNLIT).join(' '),
+    '--far': strangenessAt(front).toFixed(3),
+  };
   return (
     <div
       ref={enter}
@@ -74,8 +80,9 @@ export function Hall({ carpet }: HallProps) {
                 offset={visit === null ? nth - passing : undefined}
                 isFront={nth === front}
                 title={nth === front ? (held?.words.title ?? null) : null}
-                isRewired={nth === front && sight.isRewired}
+                isRewired={nth === front && isRewired}
                 isFeat={nth === front && played?.isFeat === true}
+                isPlayed={nth === front && playing === 'you'}
               />
             ))}
           </div>

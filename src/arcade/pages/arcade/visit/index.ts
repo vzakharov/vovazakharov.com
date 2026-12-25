@@ -1,4 +1,4 @@
-export { STEP } from './lib/walk';
+export { STEP, strangenessAt } from './lib/walk';
 export {
   type Beside,
   type Sight,

@@ -26,6 +26,7 @@ export function Dock({ sight, visit }: DockProps) {
           </button>
           <button
             type="button"
+            className={classes['opener']}
             aria-expanded={beside === 'insides'}
             onClick={lay('insides')}
           >

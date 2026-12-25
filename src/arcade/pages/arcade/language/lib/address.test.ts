@@ -25,13 +25,13 @@ describe('the address of a machine', () => {
   });
 });
 
-describe('the address of a game', () => {
-  const readsBack = (text: string): void => {
-    const place = placeAt(`#${addressOf({ text })}`);
-    assert.ok(place !== null && 'text' in place, text);
-    assert.deepEqual(said(place.text), said(text));
-  };
+function readsBack(text: string): void {
+  const place = placeAt(`#${addressOf({ text })}`);
+  assert.ok(place !== null && 'text' in place, text);
+  assert.deepEqual(said(place.text), said(text));
+}
 
+describe('the address of a game', () => {
   it('reads back as its sentence', () => {
     for (const { text } of CLASSICS) readsBack(text);
     for (let n = 1; n <= 60; n += 1) {
