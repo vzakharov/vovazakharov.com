@@ -9,11 +9,11 @@ while signed out, in a database that takes the old map in once. A walk
 taken signed out joins the next account to sign in.
 
 A signed-in player's things are also kept in their own Drive folder, as
-kept.json beside the key, written minutes after a change and as the page
-is hidden, each write merging what another device wrote first. Signing
-out clears the browser once Drive has the copy, and leaves it filed
-under the player where Drive failed. Deleting empties the whole folder,
-ends the cube's access at Google and clears the browser.
+kept.json beside the key, written half a minute after a change and as
+the page is hidden, each write merging what another device wrote first.
+Signing out clears the browser once Drive has the copy, and leaves it
+filed under the player where Drive failed. Deleting empties the whole
+folder, ends the cube's access at Google and clears the browser.
 
 Writing to Drive days after a sign-in takes a refresh token, so Google's
 window now answers with a code, and the Worker's POST /google trades it,

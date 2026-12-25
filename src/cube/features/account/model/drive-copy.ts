@@ -21,7 +21,10 @@ const FILE = 'kept.json';
 const HELD = z.object({ kept: z.string() }).nullable();
 
 /** How long after a change the Drive copy is brought up to it, in milliseconds. */
-const WRITES_AFTER_MS = 3 * 60_000;
+const WRITES_AFTER_MS = 30_000;
+
+/** How long after a try that failed the next is made, in milliseconds. */
+const RETRIES_AFTER_MS = 3 * 60_000;
 
 /** How long signing out waits for the last write, in milliseconds. */
 const LEAVES_WITHIN_MS = 15_000;
@@ -40,7 +43,7 @@ type Link = { player: string; refresh: string };
 export type DriveCopy = {
   /** Opens `owner`'s Drive by `refresh`, and by `pass` while it lasts, and merges the two copies. */
   open: (owner: string, refresh: string, pass?: Pass | null) => void;
-  /** Writes what has changed now rather than minutes later: the page may be going. */
+  /** Writes what has changed now rather than in a while: the page may be going. */
   hurry: () => void;
   /** Writes once more, and once that is done drops the player's things from this browser. */
   leave: () => Promise<void>;
@@ -92,8 +95,8 @@ export function driveCopy(
     return ours;
   };
 
-  const later = (): void => {
-    timer ??= setTimeout(write, WRITES_AFTER_MS);
+  const later = (wait: number): void => {
+    timer ??= setTimeout(write, wait);
   };
 
   /** Merges the copies once the write before is through, telling how it went. */
@@ -119,7 +122,7 @@ export function driveCopy(
       } else {
         changed = true;
         told('late');
-        later();
+        later(RETRIES_AFTER_MS);
       }
       throw error;
     }
@@ -137,7 +140,7 @@ export function driveCopy(
   keeping.subscribe((event) => {
     if (event !== 'wrote' || link === null) return;
     changed = true;
-    later();
+    later(WRITES_AFTER_MS);
   });
 
   return {

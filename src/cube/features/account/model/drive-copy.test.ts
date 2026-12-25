@@ -44,6 +44,16 @@ async function annasPage(rooms: readonly number[] = []) {
 /** Lets whatever is ready run. */
 const turn = async (): Promise<unknown> => setImmediate();
 
+/** Settles once `states` has been told of `times` times. */
+async function toldOf(
+  states: readonly unknown[],
+  times: number,
+): Promise<void> {
+  if (states.length >= times) return;
+  await turn();
+  await toldOf(states, times);
+}
+
 let google: FakeGoogle;
 let reported: unknown[];
 
@@ -108,28 +118,41 @@ describe('opening a player’s Drive', () => {
 });
 
 describe('writing what changes', () => {
-  it('waits minutes, or for the page to be hidden', async () => {
+  it('waits half a minute, or for the page to be hidden', async () => {
     const { keeping, copy, states } = await annasPage();
-    const settled = async (times: number): Promise<void> => {
-      if (states.length >= times) return;
-      await turn();
-      await settled(times);
-    };
     copy.open(ANNA, REFRESH);
-    await settled(1);
+    await toldOf(states, 1);
     await keeping.see([room(1)]);
     await turn();
     assert.deepEqual(await roomsInDrive(google), []);
-    mock.timers.tick(3 * 60_000);
-    await settled(2);
+    mock.timers.tick(29_999);
+    await turn();
+    assert.deepEqual(await roomsInDrive(google), []);
+    mock.timers.tick(1);
+    await toldOf(states, 2);
     assert.deepEqual(await roomsInDrive(google), [1]);
     await keeping.see([room(2)]);
     copy.hurry();
-    await settled(3);
+    await toldOf(states, 3);
     assert.deepEqual(await roomsInDrive(google), [1, 2]);
     copy.hurry();
     await turn();
     assert.equal(states.length, 3);
+  });
+
+  it('tries again minutes after Drive failed', async () => {
+    const { copy, states } = await annasPage([1]);
+    google.isUp = false;
+    copy.open(ANNA, REFRESH);
+    await toldOf(states, 1);
+    google.isUp = true;
+    mock.timers.tick(30_000);
+    await turn();
+    assert.deepEqual(states, ['late']);
+    mock.timers.tick(150_000);
+    await toldOf(states, 2);
+    assert.deepEqual(states, ['late', 'kept']);
+    assert.deepEqual(await roomsInDrive(google), [1]);
   });
 
   it('merges in what another device wrote since', async () => {

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 133,
-    "cacheWrite5mTokens": 282452,
-    "cacheWrite1hTokens": 515597,
-    "cacheReadTokens": 14082263,
-    "outputTokens": 137894,
-    "thinkingTokens": 41724,
-    "responses": 67,
-    "costUsd": 11.111900599999998
+    "inputTokens": 172,
+    "cacheWrite5mTokens": 410194,
+    "cacheWrite1hTokens": 542788,
+    "cacheReadTokens": 18891166,
+    "outputTokens": 159808,
+    "thinkingTokens": 46590,
+    "responses": 88,
+    "costUsd": 13.3683552
   },
   "estimate": {
     "at": "2026-12-25T05:18:48.895Z",
@@ -54,43 +54,45 @@
   "branch": "claude/cube-keeping-8EhGS",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You build slice 2 of a two-part job on the cube game (issue #325). I am the session leading it; I write no code. The operator, Vova Zakharov (@vzakharov), gave …",
-  "prs": [],
+  "prs": [
+    327
+  ],
   "url": "https://claude.ai/code/session_016Z4TKpCjuwPnNW21TMBtQo",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:22.086Z",
-  "lastResponseAt": "2026-12-25T05:53:37.896Z",
+  "lastResponseAt": "2026-12-25T06:04:16.491Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 112,
+    "inputTokens": 134,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 515597,
-    "cacheReadTokens": 12164649,
-    "outputTokens": 117154,
-    "thinkingTokens": 32343,
-    "responses": 56,
-    "costUsd": 8.9012338
+    "cacheWrite1hTokens": 542788,
+    "cacheReadTokens": 15846177,
+    "outputTokens": 126414,
+    "thinkingTokens": 33103,
+    "responses": 68,
+    "costUsd": 10.0403554
   },
   "subagents": {
-    "inputTokens": 21,
-    "cacheWrite5mTokens": 282452,
+    "inputTokens": 38,
+    "cacheWrite5mTokens": 410194,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1917614,
-    "outputTokens": 20740,
-    "thinkingTokens": 9381,
-    "responses": 11,
-    "costUsd": 2.2106668
+    "cacheReadTokens": 3044989,
+    "outputTokens": 33394,
+    "thinkingTokens": 13487,
+    "responses": 20,
+    "costUsd": 3.3279997999999997
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 133,
-      "cacheWrite5mTokens": 282452,
-      "cacheWrite1hTokens": 515597,
-      "cacheReadTokens": 14082263,
-      "outputTokens": 137894,
-      "thinkingTokens": 41724,
-      "responses": 67,
-      "costUsd": 11.111900599999998
+      "inputTokens": 172,
+      "cacheWrite5mTokens": 410194,
+      "cacheWrite1hTokens": 542788,
+      "cacheReadTokens": 18891166,
+      "outputTokens": 159808,
+      "thinkingTokens": 46590,
+      "responses": 88,
+      "costUsd": 13.3683552
     }
   },
   "warnings": [],
@@ -101,19 +103,19 @@
       "compactedFrom": 353544,
       "summaryChars": 16917,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-25T06:03:37.624Z",
+        "contextTokens": 308082,
         "spend": {
-          "inputTokens": 97,
-          "cacheWrite5mTokens": 282452,
-          "cacheWrite1hTokens": 226590,
-          "cacheReadTokens": 9519528,
-          "outputTokens": 58213,
-          "thinkingTokens": 16520,
-          "responses": 48,
-          "costUsd": 6.293533600000003
+          "inputTokens": 121,
+          "cacheWrite5mTokens": 410194,
+          "cacheWrite1hTokens": 242331,
+          "cacheReadTokens": 11835683,
+          "outputTokens": 76769,
+          "thinkingTokens": 20916,
+          "responses": 61,
+          "costUsd": 7.892618600000002
         }
       },
       "rereads": {
@@ -122,7 +124,7 @@
           "Read": 1
         },
         "estimatedTokens": 9594,
-        "estimatedUsd": 0.14391
+        "estimatedUsd": 0.1669356
       },
       "billedUsd": null
     }
@@ -137,7 +139,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 15,
-    ".md": 329,
+    ".md": 362,
     ".jsonc": 1,
     ".json": 234,
     ".yaml": 9,
