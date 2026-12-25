@@ -52,10 +52,10 @@ const SCENES: ReadonlyArray<readonly [Scenery | 'none', number]> = [
 
 /** Who made it and when, in letters and lines that `room` dots hold. */
 function makerOf(
-  { font, fine, words: { maker, year } }: Kit,
+  { font, fine, words: { maker, vintage } }: Kit,
   room: number,
 ): { font: Font; lines: string[] } {
-  const signed = `© ${maker} ${String(year)}`;
+  const signed = `© ${maker} ${String(vintage)}`;
   const plain = signed.slice(2);
   for (const letters of [font, fine]) {
     for (const line of [signed, plain]) {

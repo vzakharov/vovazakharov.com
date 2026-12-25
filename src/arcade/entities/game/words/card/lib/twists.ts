@@ -98,7 +98,7 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
 
 function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
   const lines: Told[] = [];
-  const { edges, time, closing } = laws;
+  const { edges, time, closesEvery } = laws;
   if (edges === 'void') {
     const figures = [YOU, 'meets', 'edge', 'gives', 'death'] as const;
     lines.push(tell(6.2, figures, PAST_EDGE.void));
@@ -108,7 +108,7 @@ function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
   if (time === 'yours') {
     lines.push(tell(4.6, ['stick', 'gives', 'time'], SAYS.timed));
   }
-  if (closing > 0) {
+  if (closesEvery > 0) {
     lines.push(tell(4.8, ['time', 'gives', 'edge', 'after', YOU], SAYS.closes));
   }
   const dug = kinds.findIndex((kind) => kind.form === 'tile' && kind.dug);

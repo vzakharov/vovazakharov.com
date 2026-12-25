@@ -51,9 +51,9 @@ const HALF = HEADINGS / 2;
 export const BEAT = 9;
 
 /** What a drive makes of a body this tick: whom it goes to or from, if anyone. */
-type Bent = { target: number; away: boolean };
+type Bent = { whom: number; isAway: boolean };
 
-const AIMLESS: Bent = { target: NOBODY, away: false };
+const AIMLESS: Bent = { whom: NOBODY, isAway: false };
 
 const towards = (
   game: Game,
@@ -69,17 +69,17 @@ function bentOf(game: Game, world: World, body: number, drive: Drive): Bent {
   if (drive.do === 'chase') {
     const target = nearest(game, world, body, drive.whom);
     const scared = drive.whom === YOU && whole(world, AT.scared) > 0;
-    return { target, away: scared };
+    return { whom: target, isAway: scared };
   }
   if (drive.do === 'stalk' || drive.do === 'statue') {
-    return { target: nearest(game, world, body, YOU), away: false };
+    return { whom: nearest(game, world, body, YOU), isAway: false };
   }
   if (drive.do !== 'flee') return AIMLESS;
   const target = nearest(game, world, body, drive.whom);
   if (target === NOBODY) return AIMLESS;
   const [dx, dy] = towards(game, world, body, target);
   const near = dx * dx + dy * dy < drive.within * drive.within;
-  return near ? { target, away: true } : AIMLESS;
+  return near ? { whom: target, isAway: true } : AIMLESS;
 }
 
 /** Whether the player has `body` in the half they face. */
@@ -131,9 +131,8 @@ function wayInCells(
     if (isFree(now)) return now;
     if (drive.do === 'drift') return isFree(back) ? back : null;
   }
-  const { target, away } = bentOf(game, world, body, drive);
-  const [tx, ty] =
-    target === NOBODY ? [0, 0] : towards(game, world, body, target);
+  const { whom, isAway } = bentOf(game, world, body, drive);
+  const [tx, ty] = whom === NOBODY ? [0, 0] : towards(game, world, body, whom);
   let best: number | null = null;
   let least = Number.POSITIVE_INFINITY;
   for (let quarter = 0; quarter < 4; quarter += 1) {
@@ -145,12 +144,12 @@ function wayInCells(
     if (drive.do === 'follow') {
       const next = cellBeside(game, here, dx, dy);
       if (next !== OFF && tileAt(world, next) === drive.tile) cost -= 4;
-    } else if (target !== NOBODY) {
+    } else if (whom !== NOBODY) {
       const far = (tx - dx) * (tx - dx) + (ty - dy) * (ty - dy);
-      cost = cost * 0.9 + (away ? -far : far);
+      cost = cost * 0.9 + (isAway ? -far : far);
     } else if (way === now) cost -= 0.7;
     // Back the way it came is for a dead end, or it would dither in a corridor.
-    if (way === back) cost += away ? 1 : 1000;
+    if (way === back) cost += isAway ? 1 : 1000;
     if (cost < least) {
       least = cost;
       best = way;
@@ -229,15 +228,15 @@ function driveFree(
     go(headingOf(-dy, dx) + Math.round(-lean) + HEADINGS);
     return;
   }
-  const { target, away } = bentOf(game, world, body, drive);
-  if (target === NOBODY) {
+  const { whom, isAway } = bentOf(game, world, body, drive);
+  if (whom === NOBODY) {
     const wandered = chance(world) < 0.08 ? now + pick(world, 9) - 4 : now;
     go(wandered + HEADINGS, drive.do === 'flee' ? 0.35 : 0.8);
     return;
   }
-  const [dx, dy] = towards(game, world, body, target);
-  const wanted = headingOf(away ? -dx : dx, away ? -dy : dy);
-  go(turnedTowards(now, wanted, away ? 4 : 1));
+  const [dx, dy] = towards(game, world, body, whom);
+  const wanted = headingOf(isAway ? -dx : dx, isAway ? -dy : dy);
+  go(turnedTowards(now, wanted, isAway ? 4 : 1));
 }
 
 /** Has `body` do as its kind does, for this tick. */

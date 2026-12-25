@@ -125,7 +125,7 @@ describe('createMachines', () => {
       play.frame(0.1, PAD.left, glass);
       demo.frame(0.1, 0, glass);
     }
-    assert.ok(play.standing().tick > 0);
+    assert.ok(play.standing().ticks > 0);
     assert.ok(demo.standing().progress > 0);
   });
 

@@ -334,7 +334,7 @@ export function wiresOf(
     const horizon = horizonOf?.(shown) ?? null;
     layStars(seconds, horizon?.turn ?? 0, horizon?.y ?? field.y + field.tall);
     if (horizon !== null) layHills(horizon.y, horizon.turn);
-    if (laws.dark === 0) layNet(sight, playerSpot(scene, actors));
+    if (laws.litWithin === 0) layNet(sight, playerSpot(scene, actors));
     layContours(sight, contoursOf(kit, scene), isDark);
     layThings(sight, shown, isDark);
     for (const { x, y, ink, across } of sparksOf(kit, marks)) {

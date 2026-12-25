@@ -102,7 +102,7 @@ export const HANDMADE_CHANGES = {
       isBody(draft, change) && hasButton(draft) && steersBy(draft, FLOATING),
     write: (draft, change, rolls) => {
       steer(draft, FLOATING);
-      draft.deed = { do: 'dash', every: 18, cost: 0 };
+      draft.deed = { do: 'dash', lull: 18, spends: 0 };
       const hunts = rolls.happens('hunts', 0.6);
       if (hunts) setHunting(draft, change.of);
       else setGoing(draft, change.of, rolls);
@@ -130,7 +130,7 @@ export const HANDMADE_CHANGES = {
       isBody(draft, change) && hasButton(draft) && steersBy(draft, FLOATING),
     write: (draft, change, rolls) => {
       steer(draft, ['walk', ...FLOATING]);
-      draft.deed = { do: 'hue', every: 8, cost: 0 };
+      draft.deed = { do: 'hue', lull: 8, spends: 0 };
       setGoing(draft, change.of, rolls);
       amendBody(draft, change.of, { hued: true });
       amendBody(draft, YOU, { hued: true });
@@ -150,7 +150,7 @@ export const HANDMADE_CHANGES = {
           role: 'shot',
           drive: { do: 'drift' },
           speed: rolls.whole('speed', 12, 18),
-          size: 0.18,
+          halfWidth: 0.18,
           brittle: true,
           fuse: rolls.whole('fuse', 25, 50),
           stock: stockOf(0),
@@ -159,13 +159,13 @@ export const HANDMADE_CHANGES = {
       draft.deed = {
         do: 'shoot',
         kind: shot,
-        every: rolls.whole('every', 6, 14),
+        lull: rolls.whole('every', 6, 14),
         most: rolls.weighed('most', [
           [1, 1],
           [3, 3],
           [6, 1],
         ]),
-        cost: 0,
+        spends: 0,
       };
       if (tileIn(draft, change.of))
         amendTile(draft, change.of, { solid: true });
@@ -189,12 +189,12 @@ export const HANDMADE_CHANGES = {
       draft.laws = { ...draft.laws, edges: 'void' };
       driven(draft, change.of, { do: 'chase', whom: YOU }, 'free');
       draft.deed = rolls.happens('rams', 0.5)
-        ? { do: 'dash', every: 16, cost: 0 }
+        ? { do: 'dash', lull: 16, spends: 0 }
         : {
             do: 'blast',
             reach: rolls.whole('reach', 3, 4),
-            every: 26,
-            cost: 0,
+            lull: 26,
+            spends: 0,
           };
       const { of, also, why } = change;
       when(draft, YOU, of, why, [{ do: 'fling', to: 'b' }, ...also], 'dashing');

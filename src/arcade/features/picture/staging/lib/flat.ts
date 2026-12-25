@@ -203,12 +203,12 @@ export function darken(
   shown: Shown,
   { origin, cell, field }: Flat,
 ): void {
-  const { dark } = kit.design.laws;
-  if (dark === 0) return;
+  const { litWithin } = kit.design.laws;
+  if (litWithin === 0) return;
   const { x, y } = playerSpot(shown.scene, shown.actors);
   const [px, py] = [origin.x + x * cell.wide, origin.y + y * cell.tall];
   const flicker = Math.sin(shown.scene.seconds * 9) * 0.12;
-  const reach = dark + flicker;
+  const reach = litWithin + flicker;
   const { wide, dots } = canvas;
   for (let row = field.y; row < field.y + field.tall; row += 1) {
     const down = (row - py) / cell.tall;
@@ -229,7 +229,7 @@ function roomOf(
 ): Box {
   const wide = board.wide * cell.wide;
   const tall = board.tall * cell.tall;
-  if (laws.dark > 0) return { ...origin, wide, tall };
+  if (laws.litWithin > 0) return { ...origin, wide, tall };
   const x = Math.min(origin.x, field.x);
   const y = Math.min(origin.y, field.y);
   return {
@@ -254,12 +254,12 @@ export function layBodies(
     y: origin.y + y * cell.tall,
   });
   const { laws } = kit.design;
-  const isSide = laws.pull === 'down' && laws.turns === 0;
+  const isSide = laws.pull === 'down' && laws.turnsEvery === 0;
   const room = roomOf(kit, flat);
   // A body goes out over an edge that does not stop it, and its picture with it.
   const isShutAcross = laws.edges === 'wall';
   const isShutAlong = isShutAcross || laws.edges === 'tube';
-  if (laws.tail > 0) layTail(canvas, kit, scene, flat);
+  if (laws.tailLength > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
     const { inkRow, flip, nth, member, isHidden } = actor;
     if (isHidden) continue;

@@ -13,4 +13,5 @@ export {
   PERILS,
   type TwistGene,
   TWISTS,
+  type WithGenome,
 } from './config/genes';

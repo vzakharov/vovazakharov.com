@@ -6,7 +6,10 @@
  * Lengths are in cells, speeds in cells a second, times in ticks.
  */
 
-import type { Kind, KindId } from './kinds';
+import type { Span } from '@/arcade/shared/glass';
+import type { WithRolls } from '@/arcade/shared/rolls';
+
+import type { Kind, KindId, OfKind } from './kinds';
 
 /** Which of the two that met an effect is done to. */
 export type Which = 'a' | 'b';
@@ -42,41 +45,39 @@ export type Effect =
   | { do: 'enter' };
 
 /** On what terms a meeting counts, beyond the two having met. */
-export const TERMS = [
-  'any',
+export type Terms =
+  | 'any'
   /** `a` came down on `b`. */
-  'above',
+  | 'above'
   /** `a` is the player, in a dash. */
-  'dashing',
+  | 'dashing'
   /** `b` faces away from `a`. */
-  'behind',
-  'same-hue',
-  'other-hue',
+  | 'behind'
+  | 'same-hue'
+  | 'other-hue'
   /** `a` is a tile, and it and its like have filled the row `b` is in from wall to wall. */
-  'row',
-] as const;
-export type Terms = (typeof TERMS)[number];
+  | 'row';
+
+export type WithTerms = { terms: Terms };
 
 /** Which strand of the game a rule belongs to: what the machine explains first. */
 export type Why = 'aim' | 'means' | 'peril' | 'twist' | 'physics';
 
+export type WithWhy = { why: Why };
+
+type Pair = { a: KindId; b: KindId };
+
+/** What comes of two kinds together, and why the game has it. */
+type Law = Pair & WithWhy;
+
 /** What happens when a body of kind `a` meets a body or a tile of kind `b`, or as `terms` has it. */
-export type Rule = {
-  a: KindId;
-  b: KindId;
-  terms: Terms;
-  does: readonly Effect[];
-  why: Why;
-};
+export type Rule = Law & WithTerms & { does: readonly Effect[] };
 
 /** What becomes of two tiles lying next to each other. */
-export type Reaction = {
-  a: KindId;
-  b: KindId;
+export type Reaction = Law & {
   into: readonly [KindId, KindId];
   /** How likely it is each time it is looked at, a few times a second. */
-  chance: number;
-  why: Why;
+  likelihood: number;
 };
 
 /** What ends a round well. Each is as far along as `progressOf` says. */
@@ -144,14 +145,16 @@ export const CONTROLS = [
 ] as const;
 export type Control = (typeof CONTROLS)[number];
 
+export type WithControl = { control: Control };
+
 /** The cells of a piece, by column and row. */
 export type Shape = ReadonlyArray<readonly [number, number]>;
 
 /** What a player who drops is: which shapes they come as, and the tile each comes to rest as. */
-export type Falling = { of: KindId; shapes: readonly Shape[] };
+export type Falling = OfKind & { shapes: readonly Shape[] };
 
-/** What the button does. `every` is the ticks between two, `cost` what the meter pays. */
-export type Deed = { every: number; cost: number } & (
+/** What the button does. `lull` is the ticks between two, `spends` what the meter pays. */
+export type Deed = { lull: number; spends: number } & (
   | { do: 'shoot'; kind: KindId; most: number }
   /** Leaves a body, or a tile, where the player is. */
   | { do: 'lay'; kind: KindId; most: number }
@@ -175,58 +178,52 @@ export type Deed = { every: number; cost: number } & (
 );
 
 /** What a thing leaving the board meets. */
-export const EDGES = [
-  'wall',
+export type Edges =
+  | 'wall'
   /** In again at the far side. */
-  'wrap',
+  | 'wrap'
   /** In again at the far side, upside down. */
-  'twist',
+  | 'twist'
   /** Round from left to right, shut above and below. */
-  'tube',
+  | 'tube'
   /** Nothing: it is gone, and the player with it. */
-  'void',
-] as const;
-export type Edges = (typeof EDGES)[number];
+  | 'void';
 
 /** When time goes. */
-export const TIMES = [
-  'flows',
+type Time =
+  | 'flows'
   /** While the player moves or acts, and slower than slow otherwise. */
-  'yours',
+  | 'yours'
   /** In beats: everything that goes from cell to cell goes at once. */
-  'beat',
-] as const;
-export type Time = (typeof TIMES)[number];
+  | 'beat';
 
 /** Which way is down: whatever is loose goes there. */
-export const PULLS = [
+export type Pull =
   /** Down, but for bodies, which nothing pulls at. */
-  'none',
-  'down',
-  'left',
-  'right',
+  | 'none'
+  | 'down'
+  | 'left'
+  | 'right'
   /** To the middle of the board, and away from it. */
-  'centre',
-  'out',
+  | 'centre'
+  | 'out'
   /** To the player, wherever they are. */
-  'player',
-] as const;
-export type Pull = (typeof PULLS)[number];
+  | 'player';
 
 export type Laws = {
   edges: Edges;
   pull: Pull;
   /** Ticks between the pull's quarter turns, or its turning over where it goes to a point; 0 for never. */
-  turns: number;
+  turnsEvery: number;
   time: Time;
   /** How far the player sees; 0 for all of it. */
-  dark: number;
+  litWithin: number;
   /** The tile the player leaves behind, `NOTHING` for none. */
   trail: KindId;
   /** How long a tail follows the player, in cells, to begin with; 0 for none. Biting it is an end. */
-  tail: number;
+  tailLength: number;
   /** Ticks between the board's losing a ring of cells to its wall; 0 for never. */
-  closing: number;
+  closesEvery: number;
   /** What ground that a trail closes off fills with, `NOTHING` where it does not. */
   fills: KindId;
 };
@@ -251,15 +248,15 @@ export const PLANS = [
 ] as const;
 export type Plan = (typeof PLANS)[number];
 
-export type Board = {
-  wide: number;
-  tall: number;
-  plan: Plan;
-  /** What its walls are of, `NOTHING` where it has none. */
-  wall: KindId;
-};
+export type WithPlan = { plan: Plan };
 
-export type Meter = {
+export type Board = Span &
+  WithPlan & {
+    /** What its walls are of, `NOTHING` where it has none. */
+    wall: KindId;
+  };
+
+type Meter = {
   /** What it starts at and holds at most. */
   full: number;
   /** What it loses each second. */
@@ -268,27 +265,43 @@ export type Meter = {
 
 /**
  * What a planner should bring together or keep apart to be getting somewhere:
- * the game's own causal chain, link by link. `weight` below zero is a danger.
+ * the game's own causal chain, link by link. A `bond` below zero is a danger.
  */
-export type Lead = { a: KindId; b: KindId; weight: number };
+export type Lead = Pair & { bond: number };
 
-export type Design = {
-  board: Board;
-  laws: Laws;
+export type WithLives = { lives: number };
+
+/** Whether a round ended as it was meant to. */
+export type Decided = { isWon: boolean };
+
+/** How hard a game is made, 1 being as its dice have it. */
+export type WithHeat = { heat: number };
+
+/** What a game has one of, whatever kinds of thing are in it. */
+export type Setting = WithLives &
+  WithControl & {
+    board: Board;
+    laws: Laws;
+    aim: Aim;
+    /** Null where the machine has no button. */
+    deed: Deed | null;
+    /** Null where nothing runs low. */
+    meter: Meter | null;
+  };
+
+export type Design = Setting & {
   kinds: readonly Kind[];
   rules: readonly Rule[];
   reactions: readonly Reaction[];
-  aim: Aim;
   losses: readonly Loss[];
-  control: Control;
-  /** Null where the machine has no button. */
-  deed: Deed | null;
-  /** Null where nothing runs low. */
-  meter: Meter | null;
-  lives: number;
   /** How much faster everything but the player is each round, as a share. */
   quickens: number;
   leads: readonly Lead[];
   /** Only where the control is `drop`. */
   falling?: Falling;
 };
+
+export type WithDesign = { design: Design };
+
+/** A design, and the dice that say whatever it leaves open. */
+export type RolledDesign = WithDesign & WithRolls;

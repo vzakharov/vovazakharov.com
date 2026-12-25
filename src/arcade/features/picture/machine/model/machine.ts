@@ -1,5 +1,5 @@
 import type { WithRolls } from '@/arcade/shared/rolls';
-import type { Design, Words } from '@/arcade/entities/game';
+import type { WithDesign, WithWords } from '@/arcade/entities/game';
 
 import type { WithGlyphs } from '../../type';
 
@@ -7,4 +7,4 @@ import type { WithGlyphs } from '../../type';
 export type Dealt = WithGlyphs & WithRolls;
 
 /** What a picture of a machine is made for: its game, and what is said of it. */
-export type Machine = Dealt & { design: Design; words: Words };
+export type Machine = Dealt & WithDesign & WithWords;

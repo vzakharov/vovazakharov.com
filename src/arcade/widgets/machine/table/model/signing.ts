@@ -1,6 +1,6 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/table';
-import { PAD } from '@/arcade/entities/game';
+import { type CanEnd, PAD } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
 
 import type { Handled } from '../../play';
@@ -23,9 +23,7 @@ export type Offer = {
 };
 
 /** A score being put on a machine, or not, by its own stick and button. */
-export type Signing = Handled & {
-  isOver: () => boolean;
-};
+export type Signing = Handled & CanEnd;
 
 /** Seconds a question hears nothing: whoever is still hammering the button has not read it. */
 const DEAF = 0.5;
@@ -173,7 +171,10 @@ export function signingOf(
           break;
         }
         const says = [worth, told];
-        picture.paint({ ...scene, heading: OVER_SCORE, says, choices: [] }, glass);
+        picture.paint(
+          { ...scene, heading: OVER_SCORE, says, choices: [] },
+          glass,
+        );
         break;
       }
       default: {

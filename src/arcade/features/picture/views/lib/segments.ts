@@ -155,7 +155,7 @@ export function segmentsOf(kit: Kit): Painter {
     }
     const bead = { wide: cell.wide * 0.6, tall: cell.tall * 0.6 };
     const inTail = palette.rowOf(0) * 8 + SLOT.main;
-    for (const spot of design.laws.tail > 0 ? tailOf(scene) : []) {
+    for (const spot of design.laws.tailLength > 0 ? tailOf(scene) : []) {
       const { x, y } = placeOf(spot);
       const box = { x: x - bead.wide / 2, y: y - bead.tall / 2, ...bead };
       fill(canvas, box, inTail);

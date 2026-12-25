@@ -1,2 +1,2 @@
 export { wordsOf } from './lib/words-of';
-export type { Words } from './model/words';
+export { type WithWords, type Words } from './model/words';

@@ -21,12 +21,12 @@ import { WHO, WHOSE_FAULT, WHY, WHY_BY_AIM } from '../config/stories';
 export type Glass = Titled & {
   /** Who made the machine, and the year its glass says. */
   maker: string;
-  year: number;
+  vintage: number;
   /** What the player is told it is all about, in a line or two. */
   story: readonly string[];
   /** What it says when a round is won, and when the game is lost. */
-  won: string;
-  lost: string;
+  victory: string;
+  defeat: string;
 };
 
 /** The most letters there is room for in one line over the board, and in one of the story. */
@@ -56,7 +56,7 @@ function makerOf(rolls: Rolls): string {
 
 export function glassOf(design: Design, cast: Cast, speaker: Speaker): Glass {
   const { kinds, aim } = design;
-  const { voice, rolls } = speaker;
+  const { english, rolls } = speaker;
   const { subjects, theme } = cast;
   const { at } = theme;
   const [of, and] = partiesOf(aim);
@@ -90,9 +90,9 @@ export function glassOf(design: Design, cast: Cast, speaker: Speaker): Glass {
   return {
     title: titleOf(design, slots, rolls.under('title')),
     maker: makerOf(rolls.under('maker')),
-    year: rolls.weighed('year', YEARS),
+    vintage: rolls.weighed('year', YEARS),
     story: [tell(WHO, LONGEST_STORY), tell(why, LONGEST_STORY)],
-    won: tell(WON[voice], LONGEST_CALL),
-    lost: tell(LOST[voice], LONGEST_CALL),
+    victory: tell(WON[english], LONGEST_CALL),
+    defeat: tell(LOST[english], LONGEST_CALL),
   };
 }

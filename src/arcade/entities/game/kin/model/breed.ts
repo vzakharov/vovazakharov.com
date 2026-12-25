@@ -1,3 +1,5 @@
+import type { WithNumber } from '@/kernel/shared/typings';
+
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
 import {
@@ -8,12 +10,13 @@ import {
   PERILS,
   type Said,
   TWISTS,
+  type WithGenome,
 } from '../../grammar';
 import { ANCESTORS } from '../config/ancestors';
 import { nearestTo } from './nearest';
 
 /** A game and the number of the dice it was made with, which it is compiled with as well. */
-export type Bred = { genome: Genome; number: string };
+export type Bred = WithGenome & WithNumber;
 
 const KNOWN: readonly Genome[] = Object.values(ANCESTORS);
 

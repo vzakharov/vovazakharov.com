@@ -3,15 +3,15 @@ import type { Timed } from '@/kernel/shared/typings';
 import type { Point as Spot } from '@/scene/shared/lib/plane';
 
 import type { Row } from '@/arcade/shared/table';
-import type { Game, Happening, KindId, World } from '@/arcade/entities/game';
+import type { Game, Happening, WithKind, World } from '@/arcade/entities/game';
 
 /** Something that has just happened at a place in cells, for as long as it is worth a flash. */
-export type Mark = Spot & {
-  what: Happening;
-  kind: KindId;
-  /** How many seconds ago. */
-  ago: number;
-};
+export type Mark = Spot &
+  WithKind & {
+    what: Happening;
+    /** How many seconds ago. */
+    ago: number;
+  };
 
 /** A question under a heading, and which of its answers is `chosen`. */
 export type Asking = {

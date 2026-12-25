@@ -64,7 +64,9 @@ export function marksOf(
   { waves }: Chip,
   rolls: Rolls,
 ): readonly Mark[] {
-  const sizes = kinds.map((kind) => (kind.form === 'body' ? kind.size : 0.5));
+  const sizes = kinds.map((kind) =>
+    kind.form === 'body' ? kind.halfWidth : 0.5,
+  );
   const order = rolls
     .shuffled(
       'order',

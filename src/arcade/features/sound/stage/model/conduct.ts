@@ -56,15 +56,15 @@ function followed(
   standing: Standing,
   isBeaten: boolean,
 ): Following {
-  const { progress, round, tick } = standing;
+  const { progress, nthRound, ticks } = standing;
   const danger = dangerOf(standing);
   return {
-    stirred: Math.max(progress, danger, round > 1 ? 0.2 : 0),
+    stirred: Math.max(progress, danger, nthRound > 1 ? 0.2 : 0),
     haste: Math.min(1, leans * progress + (1 - leans / 2) * danger),
-    keyLift: ((round - 1) % 5) + Math.floor(climbs * progress),
+    keyLift: ((nthRound - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
-          next: (BEAT - (tick % BEAT)) / TICKS,
+          next: (BEAT - (ticks % BEAT)) / TICKS,
           every: BEAT / TICKS,
         }
       : null,
@@ -78,11 +78,11 @@ const isLate = ({ time }: Standing): boolean => time !== null && time < LOW;
 
 /** Begins the tune of a game first heard of as it is in `standing`: from the coin, from another game, or once more from behind a door. */
 function open(music: Music, standing: Standing, { lives }: Design): void {
-  const { tick, round, score, safe } = standing;
-  if (tick > TICKS / 2) {
+  const { ticks, nthRound, score, safe } = standing;
+  if (ticks > TICKS / 2) {
     // Whoever has won in there comes out safe, and whoever has lost there ends out here.
     music.rest(safe ? ENTERED : MOURNED);
-  } else if (round === 1 && score === 0 && standing.lives === lives) {
+  } else if (nthRound === 1 && score === 0 && standing.lives === lives) {
     music.jingle(['coin', 'start'], { goesOn: true });
   } else music.jingle(['start'], { goesOn: true, after: ENTERED });
 }
@@ -94,8 +94,8 @@ function turn(
   last: Standing,
   died: boolean,
 ): void {
-  const { status, round, tick, scared } = standing;
-  if (last.round !== round || tick < last.tick) {
+  const { status, nthRound, ticks, scared } = standing;
+  if (last.nthRound !== nthRound || ticks < last.ticks) {
     music.jingle(['start'], { goesOn: true });
   } else if (status !== last.status) {
     if (status === 'won') music.jingle(['won'], { goesOn: false });

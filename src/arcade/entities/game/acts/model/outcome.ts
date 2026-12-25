@@ -3,11 +3,10 @@ import type { Seeded, WithText } from '@/kernel/shared/typings';
 
 import type { WithScore } from '@/arcade/shared/table';
 
-import { gameOf, TELL_NOBODY } from '../../engine';
+import { gameOf, TELL_NOBODY, type WithGame } from '../../engine';
 import { type Designed, designsOf } from './designs';
 import { playthroughOf } from './playthrough';
 import { type Pressed, pressesRead } from './presses';
-import type { WithGame } from './run';
 import { completeScript, readScript, spellScript } from './script';
 
 /** An act nobody looks at. */

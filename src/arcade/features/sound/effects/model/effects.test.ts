@@ -109,7 +109,7 @@ describe('effectsOf', () => {
   it('says the same thing a little differently each time', () => {
     const effects = effectsFor('7', {
       ...EVERYTHING,
-      deed: { do: 'lay', kind: 3, most: 1, every: 5, cost: 0 },
+      deed: { do: 'lay', kind: 3, most: 1, lull: 5, spends: 0 },
     });
     const heights = [0, 1, 2, 3, 4, 5].map((nth) =>
       heightOf(effects('deed', YOURS, { progress: 0, nth })),

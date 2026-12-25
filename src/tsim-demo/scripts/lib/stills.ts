@@ -1,7 +1,7 @@
 /** Moments of races, drawn in a paper's colours. Runs in a browser, which `shoot-tsim.ts` opens. */
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Named } from '@/kernel/shared/typings';
+import type { Named, WithNumber } from '@/kernel/shared/typings';
 
 import {
   advance,
@@ -29,8 +29,8 @@ export type Still = Named & Schemes;
  * clear example in, and the size of its picture in pixels.
  */
 type Shot = Named &
+  WithNumber &
   WithTaste & {
-    number: string;
     size: readonly [across: number, fullHeight: number];
     /** From one layer to the next, where the game's own distance is not wanted. */
     layer?: number;

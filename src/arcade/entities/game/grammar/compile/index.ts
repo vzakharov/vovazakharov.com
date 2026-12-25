@@ -1,1 +1,7 @@
-export { compile, linksFor, startOn, type Writing } from './model/compile';
+export {
+  compile,
+  type Compiled,
+  linksFor,
+  startOn,
+  type Writing,
+} from './model/compile';

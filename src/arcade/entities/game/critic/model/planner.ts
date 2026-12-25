@@ -102,7 +102,7 @@ const hasBall = ({ kinds }: Design): boolean =>
 export type Player = (world: World) => number;
 
 /** Draws of its own for a player, that are the same for the same `seed`. */
-export function drawsOf(seed: number): () => number {
+function drawsOf(seed: number): () => number {
   let nth = 0;
   return () => {
     nth += 1;

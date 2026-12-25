@@ -1,11 +1,11 @@
-import type { Control, Drive, Role } from '../../../design';
+import type { Control, Drive, GameRole } from '../../../design';
 import type { Trait } from '../../lexicon';
 import type { Figure } from '../../speech';
 
 /** What is asked of whoever plays a part, and how much each trait of it counts. */
 export type Call = Partial<Record<Trait, number>>;
 
-export const BY_ROLE: Record<Role, Call> = {
+export const BY_ROLE: Record<GameRole, Call> = {
   you: { hero: 9 },
   quarry: { loot: 1, ward: 0.5 },
   changed: { loot: 1, ward: 0.5 },

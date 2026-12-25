@@ -1,4 +1,9 @@
-import type { Design, Happening, KindId, Role } from '@/arcade/entities/game';
+import type {
+  Design,
+  GameRole,
+  Happening,
+  KindId,
+} from '@/arcade/entities/game';
 
 /** What a happening is to whoever plays, by which it is told by ear. */
 export type Meaning =
@@ -12,7 +17,7 @@ export type Meaning =
   | 'plain';
 
 /** What there being one more of a kind means by its role, and one less. */
-const MORE: Record<Role, Meaning> = {
+const MORE: Record<GameRole, Meaning> = {
   you: 'good',
   quarry: 'far',
   changed: 'near',
@@ -26,7 +31,7 @@ const MORE: Record<Role, Meaning> = {
   trail: 'plain',
   supply: 'good',
 };
-const LESS: Record<Role, Meaning> = {
+const LESS: Record<GameRole, Meaning> = {
   you: 'bad',
   quarry: 'near',
   changed: 'far',

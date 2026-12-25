@@ -177,7 +177,7 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
   const kind = kindOf(world, body);
   const shape = game.bodies[kind];
   if (shape === null || shape === undefined) return true;
-  const half = shape.size * 0.86;
+  const half = shape.halfWidth * 0.86;
   // One wider than a cell is held up only by what is in its own row or column.
   const flank = Math.min(half * 0.7, 0.45);
   const rebounds = shape.drive.do === 'drift' && kind !== YOU;
@@ -227,14 +227,14 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
   return put(game, world, body, x + mx, y + my);
 }
 
-/** What a tick's worth of the pull adds to the speed of what feels `weight` of it. */
-export const gainOf = ({ design }: Game, weight = 1): number =>
-  ((isFaller(design.control) ? PULL : DRAW) * weight) / TICKS / TICKS;
+/** What a tick's worth of the pull adds to the speed of what feels `heft` of it. */
+export const gainOf = ({ design }: Game, heft = 1): number =>
+  ((isFaller(design.control) ? PULL : DRAW) * heft) / TICKS / TICKS;
 
 /** Draws a heavy free body down by a tick's worth of the pull. */
-function fall(game: Game, world: World, body: number, weight?: number): void {
+function fall(game: Game, world: World, body: number, heft?: number): void {
   const [px, py] = pullAt(game, world, body);
-  const gained = gainOf(game, weight);
+  const gained = gainOf(game, heft);
   // Never so fast that a cell goes by unseen.
   const most = 0.7;
   const clamped = (v: number) => Math.max(-most, Math.min(most, v));
@@ -255,7 +255,7 @@ export function goOn(
   if (shape.gait === 'cells') {
     return goOnInCells(game, world, body, paceOf(game, world, kind));
   }
-  if (shape.heavy) fall(game, world, body, shape.weight);
+  if (shape.heavy) fall(game, world, body, shape.heft);
   return goOnFree(game, world, body, bump);
 }
 

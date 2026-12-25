@@ -234,10 +234,10 @@ export function act(game: Game, world: World, tell: Tell): void {
   const tick = whole(world, AT.tick);
   if (tick < whole(world, AT.ready)) return;
   const meter = world.fraction[METER] ?? 0;
-  if (deed.cost > 0 && meter < deed.cost) return;
+  if (deed.spends > 0 && meter < deed.spends) return;
   if (!done(game, world, deed, tell)) return;
-  if (deed.cost > 0) world.fraction[METER] = meter - deed.cost;
-  world.whole[AT.ready] = tick + deed.every;
+  if (deed.spends > 0) world.fraction[METER] = meter - deed.spends;
+  world.whole[AT.ready] = tick + deed.lull;
   tell('deed', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
 }
 

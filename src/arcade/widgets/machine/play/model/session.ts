@@ -95,16 +95,16 @@ export function sessionOf<Act extends Shown<Act>>({
     sounding = { act: now, voice: voiceOf(now) };
   };
   const tick = (hands: Hands<Act>): void => {
-    play.tick(hands(play.standing().tick, act()), tell);
+    play.tick(hands(play.standing().ticks, act()), tell);
     const now = play.now();
     if (now.world !== world) marks = [];
     ({ world } = now);
   };
   /** What is written over the board. */
   const lineOver = (): string | null => {
-    const { status, round } = play.standing();
+    const { status, nthRound } = play.standing();
     if (status === 'playing') return null;
-    if (status === 'won') return says.won(act(), round);
+    if (status === 'won') return says.won(act(), nthRound);
     return play.isLost() || !acts.includes(act()) ? says.lost(act()) : null;
   };
 

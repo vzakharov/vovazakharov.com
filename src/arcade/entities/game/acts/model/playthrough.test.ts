@@ -70,7 +70,7 @@ describe('playthroughOf', () => {
         return input;
       });
       assert.ok(first.isOver());
-      assert.ok(first.standing().tick > 0);
+      assert.ok(first.standing().ticks > 0);
       const again = (log: Presses): string[] =>
         played(begun(text, 5), pressesRead(log));
       assert.deepEqual(again(presses), told);
@@ -82,7 +82,7 @@ describe('playthroughOf', () => {
     const play = begun(GAMES[0] ?? '', 5);
     for (let nth = 0; nth < 5000; nth += 1) play.tick(0, TELL_NOBODY);
     assert.equal(play.cardFor(), 5000);
-    assert.equal(play.standing().tick, 0);
+    assert.equal(play.standing().ticks, 0);
     assert.ok(!play.isOver());
   });
 });
