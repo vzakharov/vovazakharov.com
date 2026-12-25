@@ -1,0 +1,148 @@
+{
+  "total": {
+    "inputTokens": 77,
+    "cacheWrite5mTokens": 251000,
+    "cacheWrite1hTokens": 510266,
+    "cacheReadTokens": 7839587,
+    "outputTokens": 87131,
+    "thinkingTokens": 23671,
+    "responses": 40,
+    "costUsd": 8.647973400000001
+  },
+  "estimate": {
+    "at": "2026-12-25T05:18:49.164Z",
+    "subjectLine": "feat: figures of the away, and a deletion that leaves nothing behind",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a live world's data is migrated and deleted across Worker, two object kinds and page, where a slip loses players' property or privacy"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "every state of a being needs its own way home once its player is gone"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "copywriter",
+        "comment": "privacy page and window lines restate a settled behaviour"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:17:06.456Z",
+    "contextTokens": 252922,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 163082,
+      "cacheReadTokens": 720639,
+      "outputTokens": 11448,
+      "thinkingTokens": 5877,
+      "responses": 6,
+      "costUsd": 1.6777798
+    }
+  },
+  "sessionId": "ec5ea3e4-cd16-5432-a7ae-03778d3b3c92",
+  "branch": "claude/cube-player-traces-8EhGS",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You build slice 1 of a two-part job on the cube game (issue #324, draft PR #322). I am the session leading it; I write no code. The operator, Vova Zakharov (@vz…",
+  "prs": [
+    322
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:15:16.122Z",
+  "lastResponseAt": "2026-12-25T05:35:46.461Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 60,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 510266,
+    "cacheReadTokens": 6530406,
+    "outputTokens": 74576,
+    "thinkingTokens": 18619,
+    "responses": 31,
+    "costUsd": 6.8799692000000015
+  },
+  "subagents": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 251000,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1309181,
+    "outputTokens": 12555,
+    "thinkingTokens": 5052,
+    "responses": 9,
+    "costUsd": 1.7680042
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 77,
+      "cacheWrite5mTokens": 251000,
+      "cacheWrite1hTokens": 510266,
+      "cacheReadTokens": 7839587,
+      "outputTokens": 87131,
+      "thinkingTokens": 23671,
+      "responses": 40,
+      "costUsd": 8.647973400000001
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T05:21:16.948Z",
+      "trigger": "auto",
+      "compactedFrom": 353636,
+      "summaryChars": 17171,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/shared/backend-protocol/ledger.ts",
+        "endedAt": "2026-12-25T05:35:11.782Z",
+        "contextTokens": 251001,
+        "spend": {
+          "inputTokens": 57,
+          "cacheWrite5mTokens": 241705,
+          "cacheWrite1hTokens": 218488,
+          "cacheReadTokens": 4780073,
+          "outputTokens": 48902,
+          "thinkingTokens": 8972,
+          "responses": 26,
+          "costUsd": 4.8907116
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 25708,
+        "estimatedUsd": 0.28119740000000004
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 312,
+    ".ts": 1129,
+    ".sql": 19,
+    ".json": 231,
+    ".js": 2,
+    ".tsx": 5
+  }
+}
