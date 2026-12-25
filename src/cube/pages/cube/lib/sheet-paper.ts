@@ -2,11 +2,11 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { JOTTED_ON } from '@/cube/shared/backend-protocol';
+import { JOTTED_ON, type Sheet } from '@/cube/shared/backend-protocol';
 import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
 
 /** What drawing a sheet asks of a 2D canvas context, on or off screen. */
-type Papering = Pick<
+export type Papering = Pick<
   CanvasRenderingContext2D,
   | 'save'
   | 'restore'
@@ -18,13 +18,17 @@ type Papering = Pick<
   | 'createRadialGradient'
 >;
 
+/** What a sheet goes by: it is creased its own way, and no other is. */
+export const sheetName = ({ room, beat }: Sheet): string =>
+  `${room}/${String(beat)}`;
+
 /** The colour of a sheet where it lies flat. */
 export const SHEET_TONE: Rgb = [0.957, 0.945, 0.91];
 
 const CREASES = 9;
 const FLECKS = 260;
 
-const Sheet = roll.struct({
+const Paper = roll.struct({
   creases: roll.over(
     roll.key({ i: roll.int }),
     roll.struct({
@@ -75,7 +79,7 @@ export function drawSheet(
   { width, height }: Sized,
   sheet: string,
 ): void {
-  const { creases, flecks } = rollWith(Sheet, (path) =>
+  const { creases, flecks } = rollWith(Paper, (path) =>
     word(`cube/sheet/${sheet}/${path}`),
   );
   const { wide, tall } = JOTTED_ON;

@@ -139,7 +139,11 @@ fn boardFragment(in: Varying) -> Scene {
   let drawn = textureSample(board, boardSampler, in.tex).rgb;
   let s = surfOf(in);
   let m = matte(pow(drawn, vec3f(2.2)));
-  return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
+  var light = lightOf(s, m) + flamelit(in, s, m);
+  if (s.kind == HELD) {
+    light = max(light, 0.3 * m.albedo);
+  }
+  return sceneOf(s, light);
 }
 `,
   LENS_STAGE,

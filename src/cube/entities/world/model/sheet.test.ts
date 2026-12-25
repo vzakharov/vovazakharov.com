@@ -24,6 +24,21 @@ const longOf = (facets: readonly Facet[]): number =>
     0,
   );
 
+/** The way across what is printed on `facet` and the way up it, as it is held. */
+function printedWays({ corners, printed }: Facet): readonly [Vec3, Vec3] {
+  assert.ok(printed !== undefined);
+  const cornerAt = (across: number, isTop: boolean): Vec3 => {
+    const downs = printed.map(([, down]) => down);
+    const down = isTop ? Math.min(...downs) : Math.max(...downs);
+    const index = printed.findIndex((at) => at[0] === across && at[1] === down);
+    const corner = corners[index];
+    assert.ok(corner !== undefined);
+    return corner;
+  };
+  const foot = cornerAt(0, false);
+  return [minus(cornerAt(1, false), foot), minus(cornerAt(0, true), foot)];
+}
+
 describe('sheetFacets', () => {
   it('is one face, the whole picture on it, the right way round to who looks at it', () => {
     const [flat, ...more] = sheetFacets(HELD, 1, ROOM);
@@ -66,5 +81,19 @@ describe('sheetBack', () => {
     for (const [i, { normal }] of back.entries()) {
       assert.ok(dot(normal, facets[i]?.normal ?? UP) < -0.999);
     }
+  });
+
+  it('has its print the right way up once the sheet is turned over its foot', () => {
+    const over: ThingAt = {
+      ...HELD,
+      lengthwise: [0, -1, 0],
+      faceward: [1, 0, 0],
+    };
+    const [back] = sheetBack(sheetFacets(over, 1, ROOM));
+    assert.ok(back !== undefined);
+    const [across, up] = printedWays(back);
+    // Looking east still, at what faces west.
+    assert.ok(back.normal[0] < -0.999);
+    assert.ok(across[2] > 0 && up[1] > 0);
   });
 });

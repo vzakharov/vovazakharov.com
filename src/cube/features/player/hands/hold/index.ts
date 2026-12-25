@@ -1,5 +1,5 @@
 export { BOX_OUT, fromEye, inHand, MATCH_GRIP, ON_BOX } from './model/boxed';
-export { carriedBetween, leading } from './model/carried';
+export { carriedBetween, leading, thingBetween } from './model/carried';
 export { labelOf, labelWelcome } from './model/label-of';
 export {
   acrossPinch,

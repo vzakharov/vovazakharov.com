@@ -1,5 +1,8 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
 
+/** What is drawn on a sheet: `[]` for a blank one. */
+export type WithDrawing = { drawing: Drawing };
+
 /** The drawing `pinned` at a moment in the restroom of key `room`; null while the page has not got it yet. */
 export type DrawingOf = (room: string, pinned: number) => Drawing | null;
 

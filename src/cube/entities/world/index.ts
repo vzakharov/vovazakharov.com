@@ -157,6 +157,7 @@ export {
   type Quad,
   squared,
   UP,
+  type WithQuads,
 } from './model/quad';
 export { type Restroom, restroomBy } from './model/restroom';
 export {
@@ -203,7 +204,9 @@ export {
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export {
   type LooseSheet,
+  ownSheet,
   SHEET_SIZE,
+  SHEET_TACK,
   sheetBack,
   sheetFacets,
 } from './model/sheet';

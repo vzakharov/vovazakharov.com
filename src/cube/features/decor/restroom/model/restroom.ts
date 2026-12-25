@@ -13,15 +13,10 @@ import {
   type Setting,
   WALL_HALF,
   type WallMounted,
+  type WithQuads,
 } from '@/cube/entities/world';
 
-import {
-  againstWall,
-  type Bounds,
-  carriedQuads,
-  unhidden,
-  type WithQuads,
-} from '../../place';
+import { againstWall, type Bounds, carriedQuads, unhidden } from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
 import { shifted } from '../config/finish';

@@ -1,1 +1,1 @@
-export { handsOf } from './model/hands';
+export { handsOf, sheetOf } from './model/hands';

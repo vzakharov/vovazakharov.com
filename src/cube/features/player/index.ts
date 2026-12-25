@@ -23,6 +23,7 @@ export {
   isBurning,
   isCarried,
   isReady,
+  isSpread,
   isStanding,
   type MatchOrder,
   plantedHoled,
@@ -30,6 +31,7 @@ export {
   plantedWalls,
   type Player,
   type Said,
+  type Spread,
   standingAt,
   STILL,
   swingingOf,
@@ -38,7 +40,15 @@ export {
   WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
-export { type Glow, glowOf, handsOf, labelOf, labelWelcome } from './hands';
+export {
+  type Glow,
+  glowOf,
+  handsOf,
+  type HeldSheet,
+  labelOf,
+  labelWelcome,
+  sheetOf,
+} from './hands';
 export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,

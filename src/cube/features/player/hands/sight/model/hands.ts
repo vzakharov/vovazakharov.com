@@ -12,7 +12,7 @@ import {
 
 import { glimpse, type Look, type Player, viewOf } from '../../../body';
 import { hand, inAxes, LOOSE } from '../../../hand';
-import { pocketingHand } from '../../find';
+import { type HeldSheet, type InHands, pocketingHand } from '../../find';
 import { matchHands, thrownQuads } from '../../match';
 import { takingHand } from './held';
 
@@ -63,17 +63,23 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
   });
 }
 
+/** The hands of `player` on what they have found, null where they have nothing or are busy with a pill. */
+const onFind = (player: Player, halfAcross: number): InHands | null => {
+  const { act, found } = player;
+  return found === null || act?.act === 'taking' || act?.act === 'shrinking'
+    ? null
+    : pocketingHand(player, found, halfAcross);
+};
+
 /** The hands of `player` and what is in them, in the frame of its pose's room. */
 function inSight(player: Player, halfAcross: number): Quad[] {
-  const { pose, act, match, found } = player;
+  const { pose, act, match } = player;
   const taking =
     act?.act === 'taking'
       ? takingHand(pose, act)
       : act?.act === 'shrinking'
         ? lookedAt(pose, act.shrinkLook, act.actFor)
-        : found === null
-          ? []
-          : pocketingHand(pose, found, halfAcross);
+        : (onFind(player, halfAcross)?.quads ?? []);
   const isMatchSeen = match !== null && match.handsUp > 0;
   return isMatchSeen
     ? [...taking, ...matchHands(player, match, halfAcross)]
@@ -84,7 +90,8 @@ function inSight(player: Player, halfAcross: number): Quad[] {
  * The body's hands where it sees them, in the frame of its pose's room, at
  * its own scale: `skin` hands out of `fabric` sleeves. Taking a pill, the one
  * hand that takes it, the pill in it once it is; taking a find, the hands
- * and the find; in a shrink's look, both, held before the eyes. With a
+ * and the find, but for a sheet of paper, which is `sheetOf`'s; in a shrink's
+ * look, both, held before the eyes. With a
  * matchbox out, both, the box and its match, or the left and an empty box, on
  * their way down where the hands are wanted for any of those. Empty whenever
  * they are out of sight, but for a match they have thrown, in the frame of the
@@ -98,3 +105,9 @@ export function handsOf(player: Player, halfAcross = Infinity): Quad[] {
     ? hands
     : [...hands, ...thrownQuads(thrown, viewOf(pose))];
 }
+
+/** The sheet of paper in the hands of `player`, in the frame `handsOf` has those in, null where there is none. */
+export const sheetOf = (
+  player: Player,
+  halfAcross = Infinity,
+): HeldSheet | null => onFind(player, halfAcross)?.held ?? null;

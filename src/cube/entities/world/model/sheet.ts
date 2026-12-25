@@ -1,16 +1,29 @@
 import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 
+import type { Sheet } from '@/cube/shared/backend-protocol';
 import type { Counted } from '@/cube/shared/lib/clock';
 
 import type { Lying, ThingAt } from './pose';
-import { type Facet, plus, type Quad } from './quad';
-import type { Room } from './room';
+import { type Facet, plus } from './quad';
+import { type Room, roomAt } from './room';
 
 /** A sheet of paper, in room sides of the floor it lies on: A4 on floor 1. */
 export const SHEET_SIZE = { wide: 0.042, thick: 0.0004, long: 0.06 } as const;
 
+/** The pin one is hung by: how far from its top the middle of that is, and its radius, in the sheet's widths. */
+export const SHEET_TACK = { down: 0.055, radius: 0.026 } as const;
+
 /** A sheet of paper loose in a room, and the beat it is there in. */
 export type LooseSheet = Lying & Counted & { as: 'sheet' };
+
+/** A player's own `sheet`, out of their pocket: it lies nowhere. */
+export const ownSheet = ({ room, beat }: Sheet): LooseSheet => ({
+  as: 'sheet',
+  room: roomAt(room),
+  beat,
+  at: [0, 0, 0],
+  yaw: 0,
+});
 
 /** How many strips a sheet that bends is drawn in. */
 const STRIPS = 10;
@@ -76,11 +89,36 @@ export function sheetFacets(
   });
 }
 
-/** What is seen of a sheet from behind the face `facets` are of. */
-export const sheetBack = (facets: readonly Facet[]): Quad[] =>
-  facets.map(({ corners: [a, b, c, d], normal, room }) => ({
-    corners: [b, a, d, c],
-    normal: scaled(normal, -1),
-    room,
-    surface: 'paper',
-  }));
+const away = (way: Vec3): Vec3 => scaled(way, -1);
+
+/**
+ * What is seen of a sheet from behind the face `facets` are of. What is
+ * printed on it is upright once the sheet is turned over its foot, as its face
+ * is before that.
+ */
+export const sheetBack = (facets: readonly Facet[]): Facet[] =>
+  facets.map((face) => {
+    const { corners, normal, normals, printed, room } = face;
+    const [a, b, c, d] = corners;
+    return {
+      corners: [b, a, d, c],
+      normal: away(normal),
+      room,
+      ...(normals && {
+        normals: [
+          away(normals[1]),
+          away(normals[0]),
+          away(normals[3]),
+          away(normals[2]),
+        ],
+      }),
+      ...(printed && {
+        printed: [
+          [printed[1][0], 1 - printed[1][1]],
+          [printed[0][0], 1 - printed[0][1]],
+          [printed[3][0], 1 - printed[3][1]],
+          [printed[2][0], 1 - printed[2][1]],
+        ],
+      }),
+    };
+  });

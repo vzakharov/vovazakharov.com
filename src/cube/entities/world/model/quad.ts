@@ -35,6 +35,9 @@ export type Stuff = { surface: Surface; paint?: number };
 /** A facet and what it is made of. */
 export type Quad = Facet & Stuff;
 
+/** Something made of quads. */
+export type WithQuads = { quads: Quad[] };
+
 export const UP: Vec3 = [0, 1, 0];
 
 export const plus = (a: Vec3, b: Vec3): Vec3 => moved(a, b);

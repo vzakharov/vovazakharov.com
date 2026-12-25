@@ -28,6 +28,8 @@ import {
   matchAfter,
   NO_CUES,
   noWalk,
+  pinning,
+  pinTo,
   type Player,
   putTo,
   reachedFor,
@@ -42,6 +44,7 @@ import {
   thrownAfter,
   WALK_STRIDE,
   type Ways,
+  type WithFound,
   type WithThrown,
 } from '../../body';
 import {
@@ -200,6 +203,43 @@ const isCalledAway = (
   ((fire || view) && match !== null) ||
   (order !== null && order !== 'denied');
 
+/**
+ * What the hands have by the end of a frame `dt` seconds long that made of
+ * `player` one that has `acted`: a find they have just set out for, `aim`'s, or
+ * what they had, unless they are called away from it. A sheet comes out only of
+ * a body that stands, and stays with one that is pinning it up.
+ */
+function findingAfter(
+  player: Player,
+  acted: Player,
+  input: Input,
+  dt: number,
+  aim: Aim | null,
+): Cued & WithFound {
+  const { act, found } = player;
+  const isPinning =
+    act?.act === 'pinning' || (act === null && acted.act?.act === 'pinning');
+  if (isPinning) {
+    const heard = { told: null, spread: null, isPinning };
+    return foundAfter(acted.found, heard, dt);
+  }
+  const isReaching = act === null && aim?.at === 'find';
+  return foundAfter(
+    isReaching
+      ? reachedFor(aim.find)
+      : isCalledAway(player, input, aim)
+        ? null
+        : found,
+    {
+      // What is told in the frame of the press is of another question.
+      told: isReaching ? null : input.told,
+      spread: act === null ? input.spread : null,
+      isPinning,
+    },
+    dt,
+  );
+}
+
 function played(
   player: Player,
   input: Input,
@@ -211,6 +251,7 @@ function played(
   const { pose, act } = player;
   if (act?.act === 'taking') return taking({ ...player, act }, input, dt);
   if (act?.act === 'lighting') return lighting({ ...player, act }, input, dt);
+  if (act?.act === 'pinning') return pinning({ ...player, act }, input, dt);
   if (act?.act === 'shrinking') {
     return shrink({ ...player, act }, input, dt, walls);
   }
@@ -231,6 +272,9 @@ function played(
   }
   if (act === null && target !== null) {
     return lighting(putTo(player, target), input, dt);
+  }
+  if (act === null && input.pin !== null) {
+    return pinning(pinTo(player, input.pin), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }
@@ -288,7 +332,9 @@ const flownOn = (
  *
  * A find is `foundAfter`'s: the body walks on while a hand takes it, looks it
  * over and pockets it. Any other press the hands answer cuts that short, the
- * find in the pocket from then.
+ * find in the pocket from then. A sheet of the player's own is held open for as
+ * long as `input.spread` has it, and one told to be pinned goes up on its wall
+ * as `pinning` has it.
  *
  * A match in the hands is `matchAfter`'s, and walks along, as a look at its
  * box does, cut short as a find's is. Firing strikes it, and by `targetOf`'s
@@ -305,7 +351,7 @@ export function play(
 ): Player {
   const { isDoor, beyond } = walls;
   const player = { ...was, door: stillHeld(was.door, isDoor) };
-  const { pose, act, door, found } = player;
+  const { pose, act, door } = player;
   const aim = input.use
     ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
     : null;
@@ -314,17 +360,7 @@ export function play(
   const pressed = { aim, target };
   const acted = restocked(played(player, input, dt, ways, here, pressed), here);
   const doing = acted.act?.act;
-  const isReaching = act === null && aim?.at === 'find';
-  const finding = foundAfter(
-    isReaching
-      ? reachedFor(aim.find)
-      : isCalledAway(player, input, aim)
-        ? null
-        : found,
-    // What is told in the frame of the press is of another question.
-    isReaching ? null : input.told,
-    dt,
-  );
+  const finding = findingAfter(player, acted, input, dt, aim);
   const inHand = matchAfter(acted.match, input, dt, {
     busy: act !== null,
     tucked:

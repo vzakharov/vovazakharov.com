@@ -4,7 +4,6 @@ export {
   type Mapping,
   moved,
   unhidden,
-  type WithQuads,
   yawed,
 } from './lib/carry';
 export {

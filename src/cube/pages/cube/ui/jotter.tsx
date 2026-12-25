@@ -10,6 +10,7 @@ import type {
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 
+import type { WithDrawing } from '../lib/drawings';
 import { roomLeft } from '../lib/pen';
 import { cover } from './covered';
 import classes from './jotter.module.scss';
@@ -25,11 +26,10 @@ const LAID_OUT = {
 
 type JotterProps = WithOnClose &
   WithOptionalChildren &
-  WithNamedPens & {
+  WithNamedPens &
+  WithDrawing & {
     /** Which sheet it is: it is creased its own way. */
     sheet: string;
-    /** What is on the sheet: `[]` for a blank one. */
-    drawing: Drawing;
     /** Hears what the sheet has on it after a stroke, an undo or a clearing. */
     onDraw: (drawing: Drawing) => void;
   };

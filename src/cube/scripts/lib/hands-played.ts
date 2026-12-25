@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
   portalNear,
   type Pose,
@@ -17,6 +18,7 @@ import {
   plantedWalls,
   play,
   type Player,
+  sheetOf,
   standingAt,
   STILL,
 } from '@/cube/features/player';
@@ -73,15 +75,19 @@ export const stagedHands = (
   player: Player,
   taken: readonly string[] = [],
   halfAcross?: number,
-) =>
-  [
+  drawing: Drawing = [],
+) => {
+  const held = sheetOf(player, halfAcross);
+  return [
     player.pose,
     {
       moving: handsOf(player, halfAcross),
+      sheet: held && { ...held, drawing },
       emptied: taken,
       handLight: glowOf(player),
     },
   ] as const;
+};
 
 /** The matchbox in the hands of the scenes a match is struck in. */
 const BOX = '9/1/3';

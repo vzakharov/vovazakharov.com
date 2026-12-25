@@ -15,7 +15,7 @@ import {
   type Quad,
   roomKey,
 } from '@/cube/entities/world';
-import { type Firelight, POINTS_WITHIN } from '@/cube/features/happenings';
+import { POINTS_WITHIN } from '@/cube/features/happenings';
 
 import {
   acrossOf,
@@ -30,6 +30,7 @@ import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
+import type { InsideSet, SheetInHands } from '../lib/play';
 import { widerOf } from '../lib/pushed-doors';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
@@ -38,6 +39,7 @@ import { build, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
+import { heldOn } from './held-board';
 import {
   floorsFor,
   type Performed,
@@ -76,32 +78,24 @@ export function mountCube(
   /** The door the body holds open, and the one the eye sees open: that, or one a being has thrown. */
   let ownDoor: Ajar | null = null;
   let door: Ajar | null = null;
-  /** The door the play hook's last call holds open. */
-  let stagedDoor: Ajar | null = null;
-  /** What the play hook's last call put in the rooms, and set burning there. */
-  let staged: readonly Quad[] = [];
-  let stagedFires: readonly Firelight[] = [];
-  /** The pill the play hook's last call took off its shelf. */
-  let stagedTaken: InRoomOf | null = null;
-  /** The flame in the hand: the play hook's last call's, and this frame's. */
-  let stagedLight: HandLit['handLight'] = null;
-  let handLight: HandLit['handLight'] = null;
-  /** The rooms the play hook's last call wants nothing left lying in. */
+  /** What the play hook's last call set, which the frame hook's frames do not clear. */
+  let staged: InsideSet = {};
+  /** The rooms it wants nothing left lying in. */
   let stagedEmptied: Emptied | null = null;
+  /** The flame and the sheet of paper in the hands. */
+  let handLight: HandLit['handLight'] = null;
+  let sheet: SheetInHands | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
   let hooked: OutsideEye | null = null;
   let stagedEye: OutsideEye | null = null;
-  /**
-   * The lens for an eye on floor 1 as for one outside: the frame hook's, and
-   * the one a staged pose carries, which the hook's frames do not clear.
-   */
+  /** The frame hook's lens for an eye on floor 1, as for one outside. */
   let through: OutsideLens | null = null;
-  let stagedThrough: OutsideLens | null = null;
   /** The ladder as the frame hook last gave it, and the play hook's. */
   let hookedState: Laddered = {};
   let stagedState: Laddered = {};
   let renderer: Renderer | null = null;
   let perform: Performed | null = null;
+  let hold: ReturnType<typeof heldOn> | null = null;
   const timing = heldTiming(() => renderer);
   /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
@@ -205,9 +199,10 @@ export function mountCube(
       clock,
       world: altered(),
       offHook: offHook(),
-      among: [...moving, ...leaf, ...staged],
+      among: [...moving, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
     });
+    hold?.(built, outdoor === null ? sheet : null);
     onHeard(heard, outdoor?.outside ?? pose);
     const { width, height } = canvas;
     const { eye, side } =
@@ -238,13 +233,16 @@ export function mountCube(
       ...seen,
       handLight,
       through: portal,
-      fire: litFrom(built.pose, [...stagedFires, ...(walkers?.fires ?? [])]),
+      fire: litFrom(built.pose, [
+        ...(staged.fires ?? []),
+        ...(walkers?.fires ?? []),
+      ]),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
       lens:
         outdoor?.lens ??
-        (showsOutside ? (stagedThrough ?? through) : null) ??
+        (showsOutside ? (staged.lens ?? through) : null) ??
         (lenses.has(at.n) ? at.n : built.pose.n),
       outdoors: showsOutside
         ? {
@@ -274,10 +272,11 @@ export function mountCube(
       portalNear: search.near,
     });
     ({ pose, taken, moving } = next);
-    ownDoor = next.door ?? stagedDoor;
+    ownDoor = next.door ?? staged.door ?? null;
     door = widerOf(ownDoor, next.pushed ?? null);
-    handLight = next.handLight ?? stagedLight;
-    taken ??= stagedTaken;
+    handLight = next.handLight ?? staged.handLight ?? null;
+    sheet = next.sheet ?? staged.sheet ?? null;
+    taken ??= staged.taken ?? null;
     hookedState = { ladderGone };
     through = lens ?? null;
     hooked =
@@ -299,6 +298,7 @@ export function mountCube(
     }
     renderer = created;
     perform = performedOn(created.own, worldDrawings({ onError }));
+    hold = heldOn(created.own);
     timing.settle(renderer);
     frame = requestAnimationFrame(tick);
   };
@@ -319,35 +319,21 @@ export function mountCube(
 
   return {
     ready: async () => firstFrame.promise,
-    setPose: async (
-      next,
-      {
-        moving: among = [],
-        fires = [],
-        lens = null,
-        taken: off = null,
-        emptied = null,
-        door: held = null,
-        handLight: lit = null,
-      } = {},
-    ) => {
+    setPose: async (next, among = {}) => {
       await firstFrame.promise;
       pose = next;
-      stagedDoor = held;
-      ownDoor = held;
-      door = held;
-      stagedLight = lit;
-      handLight = lit;
       staged = among;
-      stagedFires = fires;
-      stagedTaken = off;
-      stagedEmptied = emptied && {
-        taken: new Set(emptied),
-        pens: new Set(emptied),
-      };
-      taken = off;
+      ownDoor = among.door ?? null;
+      door = ownDoor;
+      handLight = among.handLight ?? null;
+      sheet = among.sheet ?? null;
+      taken = among.taken ?? null;
+      const { emptied } = among;
+      stagedEmptied =
+        emptied === undefined
+          ? null
+          : { taken: new Set(emptied), pens: new Set(emptied) };
       stagedEye = null;
-      stagedThrough = lens;
       await shown(inEyeRoom(next));
     },
     setEye: async (
@@ -357,9 +343,8 @@ export function mountCube(
     ) => {
       await firstFrame.promise;
       stagedEye = { outside, lens };
-      staged = among;
+      staged = { moving: among };
       stagedState = state;
-      stagedThrough = null;
       await shown(FIRST_ROOM);
     },
     here: () => {

@@ -1,20 +1,28 @@
-import { isOpenable, type Takeable } from '@/cube/entities/world';
+import { ramp } from '@/scene/shared/lib/ease';
+
+import { isOpenable, type Takeable, type Vec3 } from '@/cube/entities/world';
 
 import { type Cue, type Cued, NO_CUES } from './cue';
 import { drawerAt, isDrawnBetween, LOOKED_OVER_BY, UP_BY } from './drawer';
 import { rise } from './ease';
-import type { Told, WithTold } from './step';
+import type { Spread, WithSpread, WithTold } from './step';
 
 /**
  * A `find` a hand has gone to: `reaching` for it; `asking`, the hand on it, for
  * as long as the world has not `told` whether it may be had; then `raising` it
  * to the eyes, to be looked over there, and pocketing it, or `withdrawing`
- * without it. The stage has lasted `foundFor` seconds.
+ * without it. A sheet of the player's own is `spread`, out of the pocket. The
+ * stage has lasted `foundFor` seconds, but for the last: that is how far up the
+ * sheet is, going back as it goes down. `overFor` is how far a sheet is turned
+ * over, in seconds as well, and `held` where a spread one is, `heldFor` seconds
+ * on its way there.
  */
 export type Found = WithTold & {
   find: Takeable;
-  stage: 'reaching' | 'asking' | 'raising' | 'withdrawing';
+  stage: 'reaching' | 'asking' | 'raising' | 'withdrawing' | 'spread';
   foundFor: number;
+  overFor: number;
+  held: { at: Vec3; heldFor: number } | null;
 };
 
 /** The find in a body's hand or on its way there, null where there is none: it walks on meanwhile. */
@@ -31,8 +39,8 @@ const LOOKS = {
   opened: { downFrom: LOOKED_OVER_BY, goneBy: 3.35 },
   /** Turned over in the fingers. */
   turned: { downFrom: 1.75, goneBy: 2.2 },
-  /** Held up in both hands. */
-  spread: { downFrom: 1.7, goneBy: 2.2 },
+  /** Held up in both hands, and its back read. */
+  read: { downFrom: 4.35, goneBy: 4.85 },
   glanced: { downFrom: 0.95, goneBy: 1.4 },
 } as const;
 
@@ -42,6 +50,14 @@ const LETS_GO = 0.2;
 /** When a pen with no cap is turned over, in seconds from when it began to come up. */
 const TURNED: readonly [from: number, to: number] = [0.55, 1.5];
 
+/** When a sheet just taken is turned over to be read, and turned back, counted so too. */
+const READ = { from: 0.85, to: 3.45 };
+/** Seconds a sheet takes to be turned over. */
+const TURN_TIME = 0.5;
+
+/** Seconds a sheet that is up already takes to where it is to be spread. */
+const SETTLE_TIME = 0.25;
+
 /** What is done with `find` while it is before the eyes. */
 const doneWith = (find: Takeable): keyof typeof LOOKS =>
   isOpenable(find)
@@ -49,7 +65,7 @@ const doneWith = (find: Takeable): keyof typeof LOOKS =>
     : find.as === 'pen'
       ? 'turned'
       : find.as === 'sheet'
-        ? 'spread'
+        ? 'read'
         : 'glanced';
 
 /** A hand setting out for `find`. */
@@ -57,18 +73,29 @@ export const reachedFor = (find: Takeable): Found => ({
   find,
   stage: 'reaching',
   foundFor: 0,
+  overFor: 0,
+  held: null,
   told: null,
 });
+
+/** Whether `found` is a sheet spread out, its face to the eyes and where it is to be. */
+export const isSpread = (found: Found | null): boolean =>
+  found?.stage === 'spread' &&
+  found.foundFor >= UP_BY &&
+  found.overFor === 0 &&
+  found.held !== null &&
+  found.held.heldFor >= SETTLE_TIME;
 
 /**
  * Where the hands of a body with something `found` are: the right `out` of the
  * way to the find from hanging down, `shut` on it, and `up` of the way from
  * where it lay to before the eyes and then `down` of the way out of sight; the
  * left `helping` of the way to the find's drawer or cap, which is `drawn` of
- * the way out, or to the far edge of a sheet; and how far the find is `turned`
- * over in the fingers.
+ * the way out, or to the far edge of a sheet; how far the find is `turned`
+ * over in the fingers, in whole turns; and how far a sheet is `placed` where it
+ * is to be spread, from where one just taken is.
  */
-export function foundOf({ stage, foundFor: t, find }: Found) {
+export function foundOf({ stage, foundFor: t, find, overFor, held }: Found) {
   const still = {
     out: 1,
     shut: 1,
@@ -76,7 +103,8 @@ export function foundOf({ stage, foundFor: t, find }: Found) {
     down: 0,
     helping: 0,
     drawn: 0,
-    turned: 0,
+    turned: rise(overFor, 0, TURN_TIME) / 2,
+    placed: held === null ? 0 : rise(held.heldFor, 0, SETTLE_TIME),
   };
   if (stage === 'reaching') {
     return {
@@ -85,16 +113,18 @@ export function foundOf({ stage, foundFor: t, find }: Found) {
       shut: rise(t, REACH_TIME * 0.6, REACH_TIME),
     };
   }
-  if (stage === 'raising') {
+  if (stage === 'raising' || stage === 'spread') {
+    const coming = { ...still, up: rise(t, 0, UP_BY) };
+    const helping = rise(t, 0.1, UP_BY);
+    if (stage === 'spread') return { ...coming, helping };
     const done = doneWith(find);
     const { downFrom, goneBy } = LOOKS[done];
     return {
-      ...still,
-      up: rise(t, 0, UP_BY),
+      ...coming,
       down: rise(t, downFrom, goneBy),
       ...(done === 'opened' && drawerAt(t, find.as === 'pen')),
-      ...(done === 'spread' && {
-        helping: rise(t, 0.1, UP_BY) - rise(t, downFrom, downFrom + LETS_GO),
+      ...(done === 'read' && {
+        helping: helping - rise(t, downFrom, downFrom + LETS_GO),
       }),
       ...(done === 'turned' && { turned: rise(t, ...TURNED) }),
     };
@@ -109,12 +139,14 @@ export function foundOf({ stage, foundFor: t, find }: Found) {
   return still;
 }
 
+const RUSTLES: readonly Cue[] = [{ cue: 'sheet' }];
+
 /** What is heard of `find` as it leaves where it lay. */
 const leaving = ({ as }: Takeable): readonly Cue[] =>
   as === 'matches'
     ? [{ cue: 'match', does: 'comes up' }]
     : as === 'sheet'
-      ? [{ cue: 'sheet' }]
+      ? RUSTLES
       : NO_CUES;
 
 /** What is heard of `find` between its `before` and `t` seconds of being looked over. */
@@ -127,21 +159,88 @@ const lookedOver = (
     ? [{ cue: find.as === 'pen' ? 'cap' : 'matchbox' }]
     : NO_CUES;
 
+/** A sheet `dt` seconds on, on its way over where it `isOver` and back where it is not, and what is heard as it sets out. */
+function turnedOver(
+  { overFor }: Found,
+  isOver: boolean,
+  dt: number,
+): Cued & { overFor: number } {
+  const next = isOver
+    ? Math.min(TURN_TIME, overFor + dt)
+    : Math.max(0, overFor - dt);
+  const setsOut = next !== overFor && (overFor === 0 || overFor === TURN_TIME);
+  return { overFor: next, cues: setsOut ? RUSTLES : NO_CUES };
+}
+
+/**
+ * `was`, what is in the hands, as the player's own sheet is to be spread: a
+ * sheet they have just taken goes on from where it is, once it is up, and
+ * anything else that is theirs is in the pocket. A find that is not theirs yet
+ * is left to be had or not.
+ */
+function broughtOut(was: Found | null, { sheet, held }: Spread): Found {
+  if (was !== null && was.stage !== 'raising') return was;
+  if (was?.find.as === 'sheet') {
+    const { downFrom, goneBy } = LOOKS.read;
+    const { foundFor: t } = was;
+    if (t < UP_BY) return was;
+    const upFor = UP_BY * (1 - ramp(t, downFrom, goneBy));
+    return { ...was, stage: 'spread', foundFor: upFor };
+  }
+  return {
+    find: sheet,
+    stage: 'spread',
+    foundFor: 0,
+    overFor: 0,
+    held: { at: held, heldFor: SETTLE_TIME },
+    told: 'done',
+  };
+}
+
+/** What a body hears of what it has found, and whether it `isPinning` up a sheet it held open. */
+type Heard = WithTold & WithSpread & { isPinning: boolean };
+
+const heldFor = ({ held }: Found): number => held?.heldFor ?? 0;
+
+/** `was`, a sheet spread out, `dt` seconds on: up while there is a `spread` or the body `isPinning` it, and down again once there is neither. */
+function spreadAfter(
+  was: Found,
+  { spread, isPinning }: Heard,
+  dt: number,
+): Cued & WithFound {
+  const isUp = spread !== null || isPinning;
+  const foundFor = isUp
+    ? Math.min(UP_BY, was.foundFor + dt)
+    : was.foundFor - dt;
+  if (!isUp && foundFor <= 0) return { found: null, cues: NO_CUES };
+  const { overFor, cues } = turnedOver(was, spread?.isTurned ?? false, dt);
+  const at = spread?.held ?? was.held?.at;
+  const held = at === undefined ? null : { at, heldFor: heldFor(was) + dt };
+  return { found: { ...was, foundFor, overFor, held }, cues };
+}
+
 /**
  * `was`, what a hand has found, `dt` seconds on, null once it is pocketed or
  * given up. The hand closes on it and stays there until the world has `told`,
- * which it may have before that.
+ * which it may have before that. The sheet of `spread` comes out of the pocket
+ * for as long as it is given.
  */
 export function foundAfter(
   was: Found | null,
-  heard: Told | null,
+  heard: Heard,
   dt: number,
 ): Cued & WithFound {
-  if (was === null) return { found: null, cues: NO_CUES };
-  const { find, stage, foundFor } = was;
-  const told = was.told ?? heard;
+  const { spread } = heard;
+  const now = spread === null ? was : broughtOut(was, spread);
+  if (now === null) return { found: null, cues: NO_CUES };
+  const { find, stage, foundFor } = now;
+  if (stage === 'spread') {
+    const next = spreadAfter(now, heard, dt);
+    return was === null ? { ...next, cues: RUSTLES } : next;
+  }
+  const told = now.told ?? heard.told;
   const t = foundFor + dt;
-  const found: Found = { ...was, told, foundFor: t };
+  const found: Found = { ...now, told, foundFor: t };
   const isClosed =
     stage === 'asking' || (stage === 'reaching' && t >= REACH_TIME);
   if (isClosed) {
@@ -168,8 +267,11 @@ export function foundAfter(
     (stage === 'raising' && t >= LOOKS[doneWith(find)].goneBy) ||
     (stage === 'withdrawing' && t >= COME_AWAY);
   if (isOver) return { found: null, cues: NO_CUES };
+  if (stage !== 'raising') return { found, cues: NO_CUES };
+  const isRead = find.as === 'sheet' && t >= READ.from && t < READ.to;
+  const { overFor, cues } = turnedOver(now, isRead, dt);
   return {
-    found,
-    cues: stage === 'raising' ? lookedOver(find, foundFor, t) : NO_CUES,
+    found: { ...found, overFor },
+    cues: [...lookedOver(find, foundFor, t), ...cues],
   };
 }

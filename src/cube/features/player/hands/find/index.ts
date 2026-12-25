@@ -1,1 +1,1 @@
-export { pocketingHand } from './model/pocketing';
+export { type HeldSheet, type InHands, pocketingHand } from './model/pocketing';

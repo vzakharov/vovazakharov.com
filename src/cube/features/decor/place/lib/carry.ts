@@ -2,9 +2,6 @@ import { plus, type Quad, type Vec3 } from '@/cube/entities/world';
 
 import { spun } from './spin';
 
-/** Something made of quads. */
-export type WithQuads = { quads: Quad[] };
-
 /** Where a point, or which way a direction, of one frame is in another. */
 export type Mapping = (at: Vec3) => Vec3;
 

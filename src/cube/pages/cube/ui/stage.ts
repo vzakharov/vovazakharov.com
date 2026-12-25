@@ -1,6 +1,8 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, WithId } from '@/kernel/shared/typings';
+
+import type { Grouped } from '@/gpu/shared/shader';
 
 import type { Scenery } from '../lib/mesh';
 import type { Boards, BoardTextures } from './board-textures';
@@ -18,11 +20,16 @@ export type Stage = CanDispose & {
   uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
   /** Replaces the boards, drawn after the rooms. */
   uploadBoards: (boards: readonly Boards[]) => void;
+  /** Replaces the boards in the player's own hands, drawn after those. */
+  uploadHeld: (boards: readonly Boards[]) => void;
   /** Whether anybody walks among the rooms. */
   isWalked: () => boolean;
   /** Draws all of it, seen through `group`. */
   draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
+
+/** A board on the GPU, and the texture its id is painted on. */
+type Board = Drawn & WithId & Grouped;
 
 /** An empty stage on `device`, which disposes of `textures` with itself. */
 export function createStage(
@@ -38,7 +45,26 @@ export function createStage(
   let rooms: Drawn | null = null;
   let moving: Drawn | null = null;
   let walkers: Drawn | null = null;
-  let boards: Array<Drawn & { group: GPUBindGroup }> = [];
+  let boards: Board[] = [];
+  let held: Board[] = [];
+
+  /** `next` in the place of `last`, whose textures go unless something drawn shows them yet. */
+  const replaced = (
+    last: readonly Board[],
+    next: readonly Boards[],
+    besides: readonly Board[],
+  ): Board[] => {
+    const made = next.flatMap((board): Board[] => {
+      const hung = drawn(board.scenery, 'boards');
+      const { id } = board;
+      return hung === null
+        ? []
+        : [{ ...hung, id, group: textures.groupOf(board) }];
+    });
+    for (const { buffer } of last) buffer.destroy();
+    textures.keepOnly(new Set([...made, ...besides].map(({ id }) => id)));
+    return made;
+  };
 
   return {
     upload: (scenery) => {
@@ -54,22 +80,17 @@ export function createStage(
       walkers = drawn(people, 'walkers');
     },
     uploadBoards: (next) => {
-      const made = next.flatMap((board) => {
-        const hung = drawn(board.scenery, 'boards');
-        return hung === null
-          ? []
-          : [{ ...hung, group: textures.groupOf(board) }];
-      });
-      for (const { buffer } of boards) buffer.destroy();
-      boards = made;
-      textures.keepOnly(new Set(next.map(({ id }) => id)));
+      boards = replaced(boards, next, held);
+    },
+    uploadHeld: (next) => {
+      held = replaced(held, next, boards);
     },
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
       if (rooms !== null) drawRuns(pass, rooms);
       if (moving !== null) drawRuns(pass, moving);
-      for (const board of boards) {
+      for (const board of [...boards, ...held]) {
         pass.setBindGroup(1, board.group);
         drawRuns(pass, board);
       }
@@ -79,7 +100,7 @@ export function createStage(
       rooms?.buffer.destroy();
       moving?.buffer.destroy();
       walkers?.buffer.destroy();
-      for (const { buffer } of boards) buffer.destroy();
+      for (const { buffer } of [...boards, ...held]) buffer.destroy();
       textures.dispose();
     },
   };

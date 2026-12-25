@@ -8,6 +8,7 @@ import {
   type Pose,
   roomKey,
   SHEET_SIZE,
+  SHEET_TACK,
 } from '@/cube/entities/world';
 import { pinnedFacets, type PinSpot } from '@/cube/features/decor';
 
@@ -28,8 +29,7 @@ const HEIGHT = (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide;
 /** The last level the sheet is drawn anew at: its size as seen from across the restroom. */
 const DRAWN_TO = 4;
 
-/** The drawing pin: how far from the sheet's top its middle is, and its radius, in the sheet's widths. */
-const TACK = { down: 0.055, radius: 0.026 };
+/** The drawing pin's brass, and the shade under it. */
 const BRASS = {
   light: cssRgb(hsl(44, 0.75, 0.78)),
   dark: cssRgb(hsl(36, 0.65, 0.36)),
@@ -48,8 +48,8 @@ function drawPinned(
   if (context === null) throw new Error('No 2D canvas to pin a drawing on');
   drawSheet(context, canvas, room);
   drawInk(context, drawing, canvas);
-  const [x, y] = [width / 2, width * TACK.down];
-  const radius = width * TACK.radius;
+  const [x, y] = [width / 2, width * SHEET_TACK.down];
+  const radius = width * SHEET_TACK.radius;
   const dab = (dx: number, dy: number, size: number, fill: string): void => {
     context.fillStyle = fill;
     context.beginPath();

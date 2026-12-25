@@ -5,7 +5,12 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 import type { Box } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Furnishing, type Thing, THINGS } from '@/cube/shared/lib/thing';
-import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
+import {
+  type Quad,
+  type Setting,
+  WALL_HALF,
+  type WithQuads,
+} from '@/cube/entities/world';
 
 import {
   againstWall,
@@ -22,7 +27,6 @@ import {
   unhidden,
   WALKWAY,
   within,
-  type WithQuads,
   yawed,
 } from '../../place';
 import { type RestroomThing, restroomThings } from '../../restroom';

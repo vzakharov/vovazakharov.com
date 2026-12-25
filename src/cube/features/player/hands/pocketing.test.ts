@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 
 import {
   dot,
+  type Facet,
   minus,
   plus,
-  type Quad,
   type Takeable,
   times,
   type Vec3,
@@ -29,7 +29,7 @@ import {
   stagesOf,
   through,
 } from './matches.test-kit';
-import { handsOf } from './sight';
+import { handsOf, sheetOf } from './sight';
 
 const lying = { room, at: [0.4, 0.16, 0.5], yaw: 0.4 } as const;
 const having = (find: Takeable): Around => ({ ...NONE_AROUND, finds: [find] });
@@ -45,7 +45,7 @@ const withSheet = having({
 });
 
 /** How far `at` is from the nearest point of a rectangle. */
-function apartFrom({ corners: [a, b, , d] }: Quad, at: Vec3): number {
+function apartFrom({ corners: [a, b, , d] }: Facet, at: Vec3): number {
   const out = minus(at, a);
   let nearest = a;
   for (const side of [minus(b, a), minus(d, a)]) {
@@ -107,7 +107,6 @@ describe('taking a find', () => {
 
   it('has a sheet up in both hands', () => {
     const played = acted(withSheet, () => ({ told: 'done' }));
-    assert.deepEqual(cuesOf(played), [{ cue: 'sheet' }]);
     const alone = skinOf(played[5] ?? beside);
     assert.ok(alone > 0);
     assert.ok(played.some((player) => skinOf(player) === 2 * alone));
@@ -181,7 +180,9 @@ describe('taking a find on the move', () => {
       const played = acted(around, () => ({ ...told, ...run }));
       for (const player of played.filter((_, frame) => frame % 12 === 0)) {
         const quads = handsOf(player);
-        const paper = quads.filter(({ surface }) => surface === 'paper');
+        const paper =
+          sheetOf(player)?.facets ??
+          quads.filter(({ surface }) => surface === 'paper');
         if (paper.length === 0) continue;
         const apart = Math.min(
           ...cornersOf(quads, 'skin').map((at) =>

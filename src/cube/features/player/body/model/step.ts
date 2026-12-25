@@ -1,6 +1,12 @@
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
-import type { Gazing, Pose } from '@/cube/entities/world';
+import type {
+  Gazing,
+  LooseSheet,
+  Pose,
+  ThingAt,
+  Vec3,
+} from '@/cube/entities/world';
 
 import { walk } from './body';
 import type { Ways } from './door';
@@ -37,6 +43,18 @@ export type Told = 'done' | 'refused';
  * is fresh and thrown once it burns.
  */
 export type MatchOrder = { box: string } | { view: string } | 'away' | 'denied';
+
+/** A sheet of paper there is one of. */
+export type WithSheet = { sheet: LooseSheet };
+
+/**
+ * A sheet of the player's own, held open: its middle is `held` so far ahead,
+ * right and up of the eyes, and its back is to them where it `isTurned`.
+ */
+export type Spread = WithSheet & { held: Vec3; isTurned: boolean };
+
+/** The sheet to be held open for as long as it is given, null for none. */
+export type WithSpread = { spread: Spread | null };
 
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
@@ -76,10 +94,12 @@ export type Answered = WithTold & {
  * `answer` what was said to a question, `slot` the matchbox asked for by its
  * key, from 1, and `goTo` the floor asked for by its number, each null when
  * none was. `isLowered` is whether a matchbox in the hands is to be out of the
- * way of what the page shows over the walk.
+ * way of what the page shows over the walk; `pin` is where the sheet held open is
+ * to hang, given once.
  */
 export type Input = Touched &
-  Answered & {
+  Answered &
+  WithSpread & {
     turnKeys: number;
     tiltKeys: number;
     fire: boolean;
@@ -88,6 +108,7 @@ export type Input = Touched &
     slot: number | null;
     goTo: number | null;
     isLowered: boolean;
+    pin: ThingAt | null;
   };
 
 /** A frame of no controls at all. */
@@ -106,6 +127,8 @@ export const STILL: Input = {
   slot: null,
   goTo: null,
   isLowered: false,
+  spread: null,
+  pin: null,
   told: null,
   match: null,
   left: null,

@@ -7,7 +7,7 @@
 
 import super::lens_stage::uniforms;
 import super::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{Material, OWNED, ROOM, Surf, inRestroom, matte, mirroring};
+import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, Surf, inRestroom, matte, mirroring};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
@@ -139,5 +139,9 @@ fn boardFragment(in: Varying) -> Scene {
   let drawn = textureSample(board, boardSampler, in.tex).rgb;
   let s = surfOf(in);
   let m = matte(pow(drawn, vec3f(2.2)));
-  return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
+  var light = lightOf(s, m) + flamelit(in, s, m);
+  if (s.kind == HELD) {
+    light = max(light, 0.3 * m.albedo);
+  }
+  return sceneOf(s, light);
 }
