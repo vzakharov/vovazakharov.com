@@ -209,34 +209,30 @@ items:
     box: [12118, 13400, 590]
     src: images/beings-watched.webp
     text: 'Vova stood face to face with a revenant outside his own door, then looked at the camera in the menu: an empty corridor. The camera shows them now. Look before you go out'
-    fresh: true
   - id: being-img-go-back
     type: image
     updated: [2026-12-24T15:30:11.000Z, agent:cube]
     box: [12736, 13400, 590]
     src: images/beings-go-back.webp
     text: 'The teleportation tax waits ten seconds before it’s charged. Change your mind, and you’re back where you were for nothing. Vova asked for a refund first, then found something better: “a timer before it is applied?”'
-    fresh: true
   - id: being-near
     type: sticky
     updated: [2026-12-24T15:30:12.000Z, agent:cube]
     box: [13354, 13400, 380, orange]
     icon: 📏
     text: 'A revenant used to attack from five metres. Vova: “I feel it’s too far away, intuitively”. Now it’s three. Stand still and it comes a little closer than that, and waits'
-    fresh: true
   - id: being-not-inside
     type: sticky
     updated: [2026-12-24T15:30:13.000Z, agent:cube]
     box: [13354, 13610, 380, purple]
     icon: 🏠
     text: 'They used to stroll through your rooms while you were out, and Vova came home to one. “I don’t understand why they have to be allowed to walk inside mine at all”. They aren’t any more'
-    fresh: true
   - id: being-bahbab
     type: sticky
-    updated: [2026-12-24T15:30:14.000Z, agent:cube]
+    updated: [2026-12-25T11:45:01.000Z, agent:cube]
     box: [11708, 13820, 380, yellow]
     icon: 🔤
-    text: 'Rooms are numbered up to 9999. After that a number is no use to anybody, so they get names you can say out loud. The first one is called bahbab'
+    text: 'Rooms go by letters. The first on every floor is B, the 238th is DEX, and deep down they’re names you can say out loud. Vova: “if rooms 1/2/3 become B/C/D etc., we can actually use them throughout instead of numbers”'
     fresh: true
   - id: being-eight
     type: sticky
@@ -244,4 +240,3 @@ items:
     box: [11298, 13820, 380, green]
     icon: 🧮
     text: 'A matchbox holds eight matches, because eight lie side by side in the drawer. Pick up a loose one and it goes into the first box with room for it. When all of them are full, you leave it where it is'
-    fresh: true

@@ -1,6 +1,7 @@
 import {
   blended,
   dot,
+  inAxes,
   pillOn,
   pillQuads,
   type Pose,
@@ -18,7 +19,6 @@ import {
   type View,
   viewOf,
 } from '../../../body';
-import { inAxes } from '../../../hand';
 import {
   type Coming,
   comingAxes,

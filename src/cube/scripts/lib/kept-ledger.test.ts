@@ -47,6 +47,20 @@ describe('the kept ledger', () => {
     );
   });
 
+  it('takes a thing undone for a later word of it, not a loss', () => {
+    const undone = [
+      numbered(4, { about: 'undone', thing: 'find/3/1/1' }),
+      numbered(5, { about: 'undone', thing: `player/${player}` }),
+      find(2, '2/0/1'),
+    ];
+    assert.equal(keeping(WORLD, undone), undone);
+    assert.deepEqual(entriesIn(filed(undone)).length, 3);
+    assert.deepEqual(
+      bakedFrom(undone).map(({ seq }) => seq),
+      [4, 2],
+    );
+  });
+
   it('is baked without anybody’s balance', () => {
     assert.deepEqual(
       bakedFrom(WORLD).map(({ about }) => about),

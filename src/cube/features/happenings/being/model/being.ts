@@ -1,7 +1,6 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
 import { clamp, clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
-import type { Scaling } from '@/scene/shared/lib/plane';
 
 import {
   type Being,
@@ -21,11 +20,9 @@ import {
 } from '@/cube/entities/world';
 
 import {
-  type Afoot,
   type Arm,
   bodyOf,
   DUMMY,
-  type Faced,
   GROWN,
   type Joints,
   type Leg,
@@ -45,6 +42,7 @@ import {
   flames,
   hissing,
 } from './fire';
+import { playerAt, type SomePlayer } from './player';
 
 /** One being out of all of them: what it is up to, and the seed of what is its alone. */
 export type Individual = Being & Seeded;
@@ -53,9 +51,7 @@ export type Individual = Being & Seeded;
 export type WithBeing = { being?: Individual | undefined };
 
 /** Another body in the rooms, a player's or a being's, as it is at an instant. */
-export type Someone = Faced &
-  Scaling &
-  Afoot &
+export type Someone = SomePlayer &
   WithBeing & {
     /** What it keeps its head turned on, in its room's frame. */
     watches: Vec3 | null;
@@ -203,20 +199,14 @@ const HOLDS: Readonly<Record<Being['state'], Holding>> = {
 };
 
 /** How `someone` holds itself, `age` seconds into its state. */
-function stanceOf(someone: Someone, seconds: number, age: number): Stance {
-  const { being, going } = someone;
-  const stride = strideOf(going);
-  if (being === undefined) {
-    return {
-      ...stride,
-      headTurn: 0.04 * Math.sin(seconds),
-      bowed: stride.bowed + 0.01 * Math.sin(seconds * 2),
-    };
-  }
-  return {
-    ...stride,
-    ...HOLDS[being.state](someone, stride, seconds, age),
-  };
+function stanceOf(
+  someone: Someone,
+  { state }: Being,
+  seconds: number,
+  age: number,
+): Stance {
+  const stride = strideOf(someone.going);
+  return { ...stride, ...HOLDS[state](someone, stride, seconds, age) };
 }
 
 const still = ({ thigh, shinBack }: Leg, share: number): Leg => ({
@@ -250,17 +240,17 @@ function eased(from: Stance, to: Stance, share: number): Stance {
   };
 }
 
-/** How `someone` stands `age` seconds into its state: where, which way, how, and on how much of its stand. */
-function stoodAt(someone: Someone, epochMs: number, age: number) {
-  const { feet, yaw, being, poses } = someone;
+/** How `someone`, `being`, stands `age` seconds into its state: where, which way, how, and on how much of its stand. */
+function stoodAt(someone: Someone, being: Being, epochMs: number, age: number) {
+  const { feet, yaw, poses } = someone;
   const seconds = epochMs / 1000;
-  const stance = stanceOf(someone, seconds, age);
+  const stance = stanceOf(someone, being, seconds, age);
   const share =
-    being?.back === undefined || !poses
+    being.back === undefined || !poses
       ? 0
       : smooth(clamp01((epochMs - being.back.since) / 1000 / POSES_FOR));
   if (!poses || share === 0) {
-    const writhes = being?.state === 'lit' ? writhing(someone, seconds) : 0;
+    const writhes = being.state === 'lit' ? writhing(someone, seconds) : 0;
     return { feet, yaw: yaw + writhes, stance, share };
   }
   return {
@@ -319,20 +309,26 @@ function steamed(room: Room, joints: Joints, age: number, seconds: number) {
 }
 
 /** `epochMs` in seconds, and how many of them `being` has been in its state. */
-const timed = (being: Being | undefined, epochMs: number) => ({
+const timed = (being: Being, epochMs: number) => ({
   seconds: epochMs / 1000,
-  age: being === undefined ? 0 : Math.max(0, (epochMs - being.since) / 1000),
+  age: Math.max(0, (epochMs - being.since) / 1000),
 });
 
 /**
  * Any body but the viewer's own at `epochMs`, in its room's frame: a
  * mannequin at its gait, and on a being what its state puts on it — flames,
- * soot, steam, a face. The same for every viewer of one instant.
+ * soot, steam, a face. The same for every viewer of one instant, but that a
+ * player's hands are left out `fromAfar`.
  */
-export function someoneAt(someone: Someone, epochMs: number): Quad[] {
+export function someoneAt(
+  someone: Someone,
+  epochMs: number,
+  fromAfar = false,
+): Quad[] {
   const { room, scale, being, going } = someone;
+  if (being === undefined) return playerAt(someone, epochMs / 1000, fromAfar);
   const { seconds, age } = timed(being, epochMs);
-  const { feet, yaw, stance, share } = stoodAt(someone, epochMs, age);
+  const { feet, yaw, stance, share } = stoodAt(someone, being, epochMs, age);
   const { legs, joints, ...upper } = bodyOf(
     room,
     feet,
@@ -341,13 +337,10 @@ export function someoneAt(someone: Someone, epochMs: number): Quad[] {
     stance,
     DUMMY,
   );
-  const soot = being === undefined ? 0 : sootOf(being, age);
+  const soot = sootOf(being, age);
   const { trunk, arms, skull } =
-    being === undefined || soot === 0
-      ? upper
-      : charred({ ...upper, joints }, soot, being.seed);
+    soot === 0 ? upper : charred({ ...upper, joints }, soot, being.seed);
   const quads = [...legs, ...trunk, ...arms, ...skull];
-  if (being === undefined) return quads;
   const { state } = being;
   if (share > 0) quads.push(standPlate(room, feet, share));
   const burning = fireOf(being, age);

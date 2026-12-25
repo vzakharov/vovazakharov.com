@@ -61,7 +61,7 @@ export function hidersOf(
   lives: Iterable<Life>,
   now: number,
 ): ReadonlySet<string> {
-  const packs = new Map<string, Array<WithId & { far: number }>>();
+  const packs = new Map<Life['by'], Array<WithId & { far: number }>>();
   for (const life of lives) {
     const { id, by, being } = life;
     const far = being.state === 'lunging' ? 0 : farOff(senses, life, now);

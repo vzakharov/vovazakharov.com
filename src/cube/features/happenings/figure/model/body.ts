@@ -74,8 +74,12 @@ const STOPS = 0.05;
 
 export const ARM_DOWN = { armSwing: 0, splayed: 0.06 } as const satisfies Arm;
 
-/** What a figure's clothes and its head are made of. */
-export type Dress = { clothes: Made; flesh: Made };
+/**
+ * What a figure's clothes and its head are made of, and how long its arms are,
+ * in body heights, where hands are to be added to them; by default they are
+ * whole and end in stumps.
+ */
+export type Dress = { clothes: Made; flesh: Made; sleeves?: number };
 
 /** What a shop mannequin is moulded of, and every other body a player sees. */
 export const DUMMY: Dress = {
@@ -99,7 +103,7 @@ const LIMB = 0.1;
 /** How much thinner the lower half of a bent limb is, so no two faces meet. */
 const TAPER = 0.004;
 const ARM = 0.08;
-const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
+export const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
 /** The head from its face back, up, and across. */
 const SKULL = { deep: 0.13, tall: 0.14, wide: 0.12 } as const;
 
@@ -113,7 +117,7 @@ export type Joints = {
   spine: Vec3;
   hips: Vec3;
   neck: Vec3;
-  arms: Pair<Record<'shoulder' | 'hand', Vec3>>;
+  arms: Pair<Record<'shoulder' | 'elbow' | 'hand', Vec3>>;
   /** The head's middle, and the turn a thing built looking east takes with it. */
   skull: { middle: Vec3; turn: Turn };
 };
@@ -169,7 +173,7 @@ export function bodyOf(
     lift = 0,
     thrown,
   }: Stance,
-  { clothes, flesh }: Dress,
+  { clothes, flesh, sleeves = REACH }: Dress,
 ): Body {
   const ahead = forward(yaw);
   const right = forward(yaw + Math.PI / 2);
@@ -191,6 +195,7 @@ export function bodyOf(
     const boxed = (ends: Pair<Vec3>, thick: number) =>
       bar(room, ends, [thick * tall, thick * tall], side, clothes);
     return {
+      bend,
       end,
       quads:
         distance(ways[0], ways[1]) < 1e-3
@@ -224,8 +229,12 @@ export function bodyOf(
       const { armSwing, splayed, elbow = 0 } = arm;
       return [reaching(armSwing, splayed), reaching(armSwing + elbow, splayed)];
     };
-    const { end: hand, quads } = limb(shoulder, ways(), [REACH, ARM], ahead);
-    return { joints: { shoulder, hand }, quads };
+    const {
+      bend: elbow,
+      end: hand,
+      quads,
+    } = limb(shoulder, ways(), [sleeves, ARM], ahead);
+    return { joints: { shoulder, elbow, hand }, quads };
   };
   const left = held(arms[0], -1);
   const other = held(arms[1], 1);

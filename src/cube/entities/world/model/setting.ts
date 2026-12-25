@@ -5,7 +5,7 @@ import type { Sides, Walled } from '@/cube/shared/lib/sides';
 import { type Doored, doorSides } from './doorway';
 import type { Placed } from './frame';
 import type { Quarter } from './hole';
-import type { Quad } from './quad';
+import type { Facet } from './quad';
 import type { InRoomOf, Room } from './room';
 import { opens, STEPS } from './rooms';
 import type { RolledTraits } from './traits';
@@ -61,10 +61,10 @@ export const settingOf = (
 };
 
 /** `quads`, set in a room's own frame, standing where the eye's frame has it. */
-export function inPlace(
-  quads: readonly Quad[],
+export function inPlace<Shape extends Facet>(
+  quads: readonly Shape[],
   { origin: [east, floor, south], roomSide }: Placed,
-): Quad[] {
+): Shape[] {
   const stood = ([x, y, z]: Vec3): Vec3 => [
     east + x * roomSide,
     floor + y * roomSide,

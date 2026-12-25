@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { pick } from '@/kernel/shared/lib/collections';
-
 import { BYTES_32, REFUSALS } from '@/cube/shared/backend-protocol';
 
 import { type AccountRecord, admitting, retiring } from './record';
@@ -9,19 +7,19 @@ import { type AccountRecord, admitting, retiring } from './record';
 /** What the Worker tells one account's object to do. */
 export const ACCOUNT_COMMAND = z.discriminatedUnion('command', [
   z.object({ command: z.literal('admit'), hash: BYTES_32 }),
-  z.object({ command: z.literal('retire') }),
+  z.object({ command: z.enum(['keys', 'retire']) }),
 ]);
 
 export type AccountCommand = z.infer<typeof ACCOUNT_COMMAND>;
 
 /**
  * The object's answer: why it refused, or null for done, and the hashes of all
- * the keys it ever retired, which `retire` alone gives, so that one told of
- * again ends the sessions an earlier one failed to.
+ * the keys it ever held, which `admit` leaves out. Those retired earlier are
+ * among them, so that a deletion that failed halfway can be asked for again.
  */
 export const ANSWER = z.object({
   refusal: z.enum(REFUSALS).nullable(),
-  retired: z.array(BYTES_32),
+  keys: z.array(BYTES_32),
 });
 
 export type AccountAnswer = z.infer<typeof ANSWER>;
@@ -37,15 +35,15 @@ export function answered(
   record: AccountRecord,
   command: AccountCommand,
 ): { record: AccountRecord; answer: AccountAnswer } {
-  if (command.command === 'retire') {
+  if (command.command !== 'admit') {
     const after = retiring(record);
     return {
-      record: after,
-      answer: { refusal: null, ...pick(after, 'retired') },
+      record: command.command === 'retire' ? after : record,
+      answer: { refusal: null, keys: after.retired },
     };
   }
   const next = admitting(record, command.hash);
   return typeof next === 'string'
-    ? { record, answer: { refusal: next, retired: [] } }
-    : { record: next, answer: { refusal: null, retired: [] } };
+    ? { record, answer: { refusal: next, keys: [] } }
+    : { record: next, answer: { refusal: null, keys: [] } };
 }

@@ -7,6 +7,7 @@ import {
   type News,
   overlaid,
   type Owed,
+  pocketOwnerOf,
   type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
@@ -100,7 +101,7 @@ export function telling(told: Told, news: News): Told {
         ...told,
         ledger,
         // The mesh is rebuilt when this changes, which no player's entry asks for.
-        altered: news.entries.some(({ about }) => about !== 'player')
+        altered: news.entries.some((entry) => pocketOwnerOf(entry) === null)
           ? alteredBy(ledger)
           : altered,
         purse,
