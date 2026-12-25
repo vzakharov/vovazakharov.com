@@ -10,6 +10,8 @@ import {
   type Entry,
   type Gift,
   LOCATION,
+  type Recorded,
+  scoresAt,
   thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
@@ -75,14 +77,15 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return written;
   };
 
+  /** How `thing` stands; null for one the ledger never heard of. */
+  const standing = (thing: string): Entry | null => {
+    const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
+    return row === undefined ? null : ENTRY.parse(row.entry);
+  };
+
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
-    const row = db
-      .select()
-      .from(entry)
-      .where(eq(entry.thing, thingOf(emptyPocket(account))))
-      .get();
-    const own = row === undefined ? undefined : ENTRY.parse(row.entry);
+    const own = standing(thingOf(emptyPocket(account)));
     return own?.about === 'player' ? own : null;
   };
 
@@ -110,6 +113,12 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   return {
     write,
     pocketOf,
+
+    /** The best scores recorded at `machine` in the game `text` says, best first. */
+    bestAt: (machine: string, text: string): readonly Recorded[] => {
+      const held = standing(scoresAt(machine, text));
+      return held?.about === 'scores' ? held.best : [];
+    },
 
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),

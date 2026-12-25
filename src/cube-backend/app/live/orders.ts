@@ -52,6 +52,9 @@ import type { Carry, WithLedger } from './players';
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
 
+/** An order that is about something in the rooms: any but to record a score. */
+export type Errand = Exclude<Order, { do: 'record' }>;
+
 /** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
 export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
 
@@ -101,7 +104,7 @@ const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(walls, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
 /** Takes `cubles` from `account`, or says that they are short of them and takes none. */
-function charged(
+export function charged(
   { ledger, write }: Floor,
   account: string,
   cubles: number,
@@ -255,7 +258,7 @@ const going =
 
 /** Works out what `order` needs known before it can be carried out on `floor`. */
 export async function readied(
-  order: Exclude<Order, { do: 'back' }>,
+  order: Exclude<Errand, { do: 'back' }>,
   floor: Floor,
 ): Promise<Ready> {
   switch (order.do) {

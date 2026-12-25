@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { INITIALS, LISTED, type Row, SIGNED_WITH } from '@/arcade/shared/table';
+
 import { ROOM_KEY } from './presence';
+import { MACHINE, SEED, SENTENCE } from './seat';
 import { BYTES_32, type Unnumbered } from './wire';
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
@@ -30,6 +33,20 @@ export const MOUNT = z.object({
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
 
+/** What a score is signed with: a machine's own letters. */
+export const INITIALLED = z
+  .string()
+  .regex(new RegExp(`^[${INITIALS}]{${String(SIGNED_WITH)}}$`));
+
+/** A score somebody has put on a machine, and the seed of the play it was made in. */
+const RECORDED = z.object({
+  who: INITIALLED,
+  score: z.number().int().positive(),
+  seed: SEED,
+}) satisfies z.ZodType<Row>;
+
+export type Recorded = z.infer<typeof RECORDED>;
+
 /** Grows with every entry written, so that the later of two can be told. */
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
@@ -39,7 +56,9 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
  * out, or back for good, posed as in the lingering act of that `beat`; a
  * `player`'s balance and their matchboxes, in the order they found or refilled
- * them.
+ * them; the best `scores` recorded at an arcade machine in the game that `text`
+ * says, which is all a page needs to know them from those of another game the
+ * machine held before.
  *
  * Every entry is published in the repository.
  */
@@ -60,6 +79,12 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
   }),
+  WRITTEN.extend({
+    about: z.literal('scores'),
+    machine: MACHINE,
+    text: SENTENCE,
+    best: z.array(RECORDED).max(LISTED),
+  }),
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
@@ -76,9 +101,15 @@ export const ENTRIES = z.array(ENTRY);
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;
 
+/** What `thingOf` answers for the scores recorded at `machine` in the game `text` says. */
+export const scoresAt = (machine: string, text: string): string =>
+  `scores/${machine}/${text}`;
+
 /** The one thing `entry` is about: two entries with one answer replace each other. */
-export const thingOf = (entry: Writing): string =>
-  `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+export function thingOf(entry: Writing): string {
+  if (entry.about === 'scores') return scoresAt(entry.machine, entry.text);
+  return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
+}
 
 /**
  * `ledger` with `entries` laid over it: of two about one thing the later

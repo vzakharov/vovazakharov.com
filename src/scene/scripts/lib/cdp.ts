@@ -233,7 +233,7 @@ export async function launch(flags: readonly string[] = []): Promise<Browser> {
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
-  const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
+  const named = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
@@ -248,8 +248,8 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const tried: Tried[] = [];
   try {
     const found = await firstSurviving(candidates, flags, page.origin, tried);
-    if (found === undefined) throw new Error(noneSurvived(tried, given));
-    const notice = passedOver(given, tried, found);
+    if (found === undefined) throw new Error(noneSurvived(tried, named));
+    const notice = passedOver(named, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
     rememberVerdict(key, { winner: found.binary, notice });
     return found.browser;

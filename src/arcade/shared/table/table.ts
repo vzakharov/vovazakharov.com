@@ -11,5 +11,5 @@ export const LISTED = 8;
 export type Row = { who: string; score: number };
 
 /** The best of `rows`, as many as a table has, the best first; of two alike the earlier. */
-export const ranked = (rows: readonly Row[]): Row[] =>
+export const ranked = <Scored extends Row>(rows: readonly Scored[]): Scored[] =>
   rows.toSorted((one, other) => other.score - one.score).slice(0, LISTED);

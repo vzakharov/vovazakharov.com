@@ -7,7 +7,7 @@ export const roomOfMachine = (machine: string): string =>
   machine.slice(0, machine.lastIndexOf('/'));
 
 /** An arcade machine, by its room's key and which of that room's it is. */
-const MACHINE = z
+export const MACHINE = z
   .string()
   .regex(/\/\d{1,2}$/)
   .refine((key) => ROOM_KEY.safeParse(roomOfMachine(key)).success);
@@ -16,11 +16,14 @@ const AT_MACHINE = z.object({ machine: MACHINE });
 
 export type AtMachine = z.infer<typeof AT_MACHINE>;
 
-/** What a play is thrown from: the seed of its luck, and the sentence of its game. */
-const COIN = z.object({
-  seed: z.number().int().nonnegative(),
-  text: z.string().min(1).max(2000),
-});
+/** The seed of a play's luck. */
+export const SEED = z.number().int().nonnegative();
+
+/** The sentence of a game, as the arcade spells it. */
+export const SENTENCE = z.string().min(1).max(2000);
+
+/** What a play is thrown from. */
+const COIN = z.object({ seed: SEED, text: SENTENCE });
 
 export type Coin = z.infer<typeof COIN>;
 
