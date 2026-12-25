@@ -130,7 +130,17 @@ Then, once the sheet, the jotter and the pin were wired together:
 > we'll come back to that at some future point.
 
 So drawing takes two things found apart, paper and a pen, and § "Paper and pens"
-is the design.
+is the design. Then:
+
+> also, the sheet in the happening should be called magical (or maybe other such
+> word, give me alternatives), as later on we might have sheets as objects like
+> matchboxes and pens -- those won't lead to things being concocted (we'll think
+> about the use for such ordinary sheets in future)
+
+So everything that names it says which sheet it is: the ledger's entry, the
+pocket, the tag, the copy. It is `magical` until the operator picks another word
+from those offered: "restless" is the lead's own pick, since it says what one
+sees, paper that moves in a room with no wind, and promises the rest.
 
 ## Design
 
