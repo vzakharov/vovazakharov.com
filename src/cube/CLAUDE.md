@@ -22,9 +22,10 @@ catches a breach of any of them:
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.
 - **Interactions come at a price.** Nothing one player does changes the state of
   the world — a footprint, a moved object, a ball kicked across a floor — except
-  by purchase: a room, matches taken, a mannequin set alight for the fine. What
-  a player's body does is theirs alone (their pose, their hands, what they
-  swallowed); the world is as it was for whoever comes next.
+  by purchase: a room, matches taken, a mannequin set alight for the fine, a
+  score kept on an arcade machine. What a player's body does is theirs alone
+  (their pose, their hands, what they swallowed); the world is as it was for
+  whoever comes next.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the
