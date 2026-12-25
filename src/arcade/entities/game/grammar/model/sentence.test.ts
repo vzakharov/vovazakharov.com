@@ -51,7 +51,7 @@ describe('a sentence', () => {
     const { aim, chain, perils, twists, control } = said;
     assert.deepEqual(
       [aim, chain, perils, twists, control],
-      ['hunt', null, [], [], null],
+      ['hunt', [], [], [], null],
     );
     const genome = complete(said, rollsOf('5'));
     assert.ok('aim' in genome && compile(genome, rollsOf('5')) !== null);

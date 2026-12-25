@@ -83,7 +83,7 @@ export function readSentence(text: string): Reading {
     with: [],
     as: [],
     in: [],
-    open: new Set(['aim', 'by', 'as', 'in']),
+    open: new Set(['aim', 'as', 'in']),
   };
   const unknown: string[] = [];
   let [number, heat, here, isHeat] = ['1', 1, 'aim' as Part, false];
