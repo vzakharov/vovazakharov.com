@@ -318,6 +318,14 @@ Then, of the same counts:
 > for top floors, where it is calculible normally, calculate exact counts for
 > our world
 
+> I think the bigger question it revealed is why there are so many whiteboards
+> on floor 63
+
+On what the pens' tab is to be called:
+
+> I was talking more about naming them in the codebase, not copy. But let's call
+> the tab Drawing, and combine both pens & paper there
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
