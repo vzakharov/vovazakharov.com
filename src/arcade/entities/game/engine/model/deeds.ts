@@ -30,6 +30,7 @@ import {
   real,
   setMark,
   setReal,
+  STUN,
   tileAt,
   VX,
   VY,
@@ -42,6 +43,9 @@ import {
 /** How many ticks a dash lasts, and how much faster it is. */
 const DASH = 7;
 const DASHES = 2.6;
+
+/** How many ticks what is driven off or drawn in goes that way, whatever it wants. */
+const SWAYED = 8;
 
 /** Pushes every body of `kind`, or every one but the player's where none is given, to or from the player. */
 function sway(
@@ -63,6 +67,7 @@ function sway(
     const heading = headingOf(dx * sign, dy * sign);
     setMark(world, body, HEADING, heading);
     if (shape.gait === 'cells') continue;
+    if (shape.drive.do !== 'drift') setMark(world, body, STUN, -SWAYED);
     const speed = Math.max(0.16, paceOf(game, world, is) * 1.6);
     setReal(world, body, VX, eastOf(heading) * speed);
     setReal(world, body, VY, downOf(heading) * speed);

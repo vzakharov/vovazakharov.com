@@ -1,4 +1,4 @@
-import { drawFrom } from '@/arcade/shared/chance';
+import { chanceAt } from '@/arcade/shared/chance';
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 
 import { type KindId, TICKS, YOU } from '../../design';
@@ -31,7 +31,11 @@ import {
 export const NOBODY = -1;
 
 /** The next draw on [0, 1) of the world's own chance. */
-export const chance = (world: World): number => drawFrom(world.whole, AT.seed);
+export function chance(world: World): number {
+  const nth = whole(world, AT.draws);
+  world.whole[AT.draws] = nth + 1;
+  return chanceAt(whole(world, AT.seed), nth);
+}
 
 /** The next whole number below `below`. */
 export const pick = (world: World, below: number): number =>

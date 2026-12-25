@@ -1,1 +1,1 @@
-export { chanceFrom, drawFrom } from './chance';
+export { chanceAt } from './chance';

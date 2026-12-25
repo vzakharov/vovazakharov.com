@@ -13,7 +13,7 @@ import {
   MX,
   MY,
   real,
-  type STATUS,
+  STATUS,
   STUN,
   whole,
   type World,
@@ -116,4 +116,13 @@ export function standingOf(game: Game, world: World): Standing {
     down: whole(world, AT.down),
     next: whole(world, AT.next),
   };
+}
+
+/** Whether the round is still being played. */
+export const isUnderWay = (world: World): boolean =>
+  whole(world, AT.status) === STATUS.playing;
+
+/** Gives the world another luck from here on: what one who plays it in their head can only guess. */
+export function foresee(world: World, seed: number): void {
+  world.whole[AT.seed] = seed;
 }

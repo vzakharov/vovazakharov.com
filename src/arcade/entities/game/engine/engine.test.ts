@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chanceFrom } from '@/arcade/shared/chance';
+import { chanceAt } from '@/arcade/shared/chance';
 
 import { DESIGNS } from './designs.test-kit';
 import {
@@ -25,7 +25,11 @@ function fumble(
   ticks: number,
   seed: number,
 ): void {
-  const chance = chanceFrom(seed);
+  let throws = 0;
+  const chance = (): number => {
+    throws += 1;
+    return chanceAt(seed, throws);
+  };
   let held = 0;
   for (let n = 0; n < ticks; n += 1) {
     if (n % 8 === 0) {

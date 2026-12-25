@@ -18,6 +18,10 @@ export type Effect =
   /** Puts `count` of `kind` in where the two met, or far off. */
   | { do: 'bring'; kind: KindId; count: number; at: 'here' | 'far' }
   | { do: 'score'; points: number }
+  /** Costs the player a life, wherever they are. */
+  | { do: 'cost' }
+  /** Makes the player's tail a cell longer. */
+  | { do: 'grow' }
   /** Counts one towards an aim that tallies. */
   | { do: 'tally' }
   | { do: 'meter'; by: number }

@@ -17,9 +17,10 @@ import { bring, nearest, NOBODY, remove } from './bodies';
 import { carry } from './carrying';
 import { act, isHushing, isStirring } from './deeds';
 import { driveOn, isHeldBy, marshal } from './drives';
+import { die } from './effects';
 import type { Game, Tell } from './game';
 import { closeTrail, stir } from './matter';
-import { die, meet, meetAll } from './meeting';
+import { meet, meetAll } from './meeting';
 import { goOn, keepTrace, tracedAt } from './motion';
 import { renew } from './places';
 import { steerPlayer } from './steering';
@@ -132,7 +133,8 @@ function runDown(game: Game, world: World, tell: Tell): void {
   const { meter, laws } = game.design;
   if (meter !== null) {
     const left = world.fraction[METER] ?? 0;
-    world.fraction[METER] = Math.max(0, left - meter.drains / TICKS);
+    const after = Math.min(meter.full, left - meter.drains / TICKS);
+    world.fraction[METER] = Math.max(0, after);
   }
   const now = whole(world, AT.tick);
   if (laws.turns > 0 && now % laws.turns === 0) {
@@ -179,7 +181,7 @@ function moveOthers(
     if (hush > 0) setMark(world, body, HUSH, hush - 1);
     if (mark(world, body, HOST) > 0) continue;
     const stun = mark(world, body, STUN);
-    if (stun > 0) setMark(world, body, STUN, stun - 1);
+    if (stun !== 0) setMark(world, body, STUN, stun - Math.sign(stun));
     const held =
       (isHushed && shape.role !== 'shot') ||
       stun > 0 ||
@@ -197,7 +199,7 @@ function moveOthers(
         continue;
       }
     }
-    driveOn(game, world, body, tell, bump);
+    if (stun === 0) driveOn(game, world, body, tell, bump);
     if (!goOn(game, world, body, bump)) remove(game, world, body);
   }
 }

@@ -24,6 +24,11 @@ done, no merge to `main` without the operator's word, and
 - **Asked once, in the reply to the first message**, as numbered prose, each
   with the answer the lead will act on if none comes. Only what changes what
   gets built and cannot be read off the code or decided on taste.
+- **They end the turn, and so does anything else the operator must read word for
+  word.** Text written before a turn is over reaches them as the app's own
+  summary, so a question asked mid-turn was never asked. Before the last message
+  the lead leaves something running that wakes it — an agent's report, a check
+  in a background shell — and goes on with the work when it does.
 - **Nothing waits on the answers that does not depend on them.** The skill file,
   the plan, the reading and every package the questions leave untouched start in
   the same turn.
