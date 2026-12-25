@@ -25,6 +25,7 @@ const ONSETS: Readonly<Record<string, Sound>> = {
   ...PLAIN,
   c: ['k'],
   h: ['hh'],
+  j: ['jh'],
   q: ['k', 'w'],
   w: ['w'],
   x: ['z'],
@@ -87,17 +88,17 @@ export function syllabled(syllable: string): Sound {
     if (alone !== undefined) return [...alone, ...ALONE];
   }
   const [onset = '', vowel = '', coda = ''] = syllable.padStart(3);
-  const rhyme = RHYMES[vowel + coda] ?? [
-    ...(SHORT_VOWELS[vowel] ?? []),
-    ...(CODAS[coda] ?? []),
-  ];
+  const short = SHORT_VOWELS[vowel];
+  const closed = CODAS[coda];
+  const rhyme =
+    RHYMES[vowel + coda] ?? (short && closed && [...short, ...closed]);
   const before =
     onset === 'c' && SOFTENS.test(vowel)
       ? ['s' as const]
       : onset === ' '
         ? []
         : ONSETS[onset];
-  if (before === undefined || rhyme.length === 0) {
+  if (before === undefined || rhyme === undefined) {
     throw new Error(`Not a syllable of a name: ${syllable}`);
   }
   return [...before, ...rhyme];

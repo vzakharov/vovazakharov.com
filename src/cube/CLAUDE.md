@@ -8,7 +8,7 @@ catches a breach of any of them:
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
   that procedure's working, and allowed. The one thing drawn elsewhere is the
   lettering of signs, posters and badges, which a canvas draws because WebGPU
-  draws no text.
+  draws no text, and with it the ID photo on a badge.
 
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the

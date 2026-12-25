@@ -34,10 +34,19 @@ describe('syllabled', () => {
 
   it('reads the letters as English would', () => {
     assert.deepEqual(
-      ['mey', 'buz', 'bof', 'cel', 'coc', 'xix', 'guy'].map((each) =>
+      ['mey', 'buz', 'bof', 'cel', 'coc', 'xix', 'guy', 'jig'].map((each) =>
         syllabled(each).join(' '),
       ),
-      ['m ey', 'b ah z', 'b aa f', 's eh l', 'k aa k', 'z ih k s', 'g ay'],
+      [
+        'm ey',
+        'b ah z',
+        'b aa f',
+        's eh l',
+        'k aa k',
+        'z ih k s',
+        'g ay',
+        'jh ih g',
+      ],
     );
     assert.deepEqual(
       ['eb', 'c'].map((each) => syllabled(each).join(' ')),
@@ -47,7 +56,7 @@ describe('syllabled', () => {
 
   it('takes nothing that is no syllable', () => {
     assert.throws(() => syllabled('aba'));
-    assert.throws(() => syllabled('jab'));
+    assert.throws(() => syllabled('baj'));
   });
 });
 
@@ -63,7 +72,17 @@ describe('named', () => {
 
   it('lasts as long whichever syllables it is of', () => {
     const voice = callerOf(1, 1);
-    const short = ['b', 'eb', 'cab', 'cbab', 'zebcab', 'cbabbab', 'eb-babbab'];
+    const short = [
+      'b',
+      'eb',
+      'cab',
+      'cbab',
+      'zebcab',
+      'cbabbab',
+      'eb-babbab',
+      'jag',
+      'jig-jinjeg',
+    ];
     const whole = EVERY.map((each) => `${each}-${each}${each}`);
     for (const name of [...short, ...whole]) {
       const { sounds } = named(name);
