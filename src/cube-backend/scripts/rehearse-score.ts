@@ -3,6 +3,8 @@
  * Worker on this machine, and put the score on it: the glass asks, one answer
  * has the cubles go, and the machine's table has it under their name. What the
  * ledger then says is held against the page's own presses, played over here.
+ * They do it in the cube and then on `/arcade`, at the same game, whose table
+ * there is another, and find the score on it when they open the page anew.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -19,10 +21,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { finished } from '@/arcade/shared/steps';
 import { type Log, outcomeOf } from '@/arcade/entities/game';
 
+import { ARCADE_KEY, type Entry } from '@/cube/shared/backend-protocol';
+import { shownId } from '@/cube/entities/player';
 import { SCORE_PRICE } from '@/cube/entities/world';
 
-import { framesIn, FROM, once, SLOWED } from './lib/rehearsal-cues';
-import { entered, entriesOf } from './lib/rehearsal-heard';
+import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
+import { entriesOf } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
@@ -34,6 +38,13 @@ const FRAMES = framesIn('score');
 
 /** A machine whose shooter is lost in seconds by whoever only holds the button, mostly with something to show for it. */
 const CABINET = cabinetOf(10, 1);
+
+type Scores = Extract<Entry, { about: 'scores' }>;
+
+/** Page source: whether one button says all of `said`. */
+const onButton = (...said: string[]): string =>
+  `[...document.querySelectorAll('button')].some(({ textContent }) =>
+    ${JSON.stringify(said)}.every((what) => textContent.includes(what)))`;
 
 /** The play `page` has told the world of last; null before the first. */
 async function lastPlay(page: PlayerPage): Promise<Log | null> {
@@ -60,17 +71,20 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const page = await player();
   await page.standAt(standing(CABINET, 0.34));
 
+  /** How fast the world goes for the page that is open. */
+  let pace = SLOWED;
+  // Long enough for a game to have a tick with the key down, and one with it up.
   const tap = async (key: string): Promise<void> => {
     await page.hold(key);
-    await page.drawn(2);
+    await page.drawn(5);
     await page.release(key);
-    await page.drawn(2);
+    await page.drawn(5);
   };
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
     await page.drawn(3);
     await page.shoot(path.join(FRAMES, `score-${what}.jpg`));
-    await hurry(worldNow(), SLOWED);
+    await hurry(worldNow(), pace);
   };
   const pocket = async () => {
     const own = (await entriesOf(page)).findLast(
@@ -105,33 +119,70 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     return play.score > 0 ? play : listed();
   };
 
+  /** Plays at the machine they are at, and puts the score on it; answers with what the table then says. */
+  const recorded = async (where: string): Promise<Scores> => {
+    const { seed, score } = await listed();
+    await hurry(worldNow(), pace);
+    // The play runs on for as long as its end is on the glass, and no longer.
+    await once(async () => {
+      const ran = (await lastPlay(page))?.ticks;
+      await page.drawn(8);
+      return (await lastPlay(page))?.ticks === ran;
+    }, 'The end of the play stays on the glass');
+    await shoot(`${where}-asks`);
+
+    const { player: id, balance } = await pocket();
+    const ofTheirs = async () =>
+      (await entriesOf(page)).findLast(
+        (entry) =>
+          entry.about === 'scores' &&
+          entry.best.some((best) => best.seed === seed),
+      );
+    await inTurn(['KeyD', 'Space'], tap);
+    await once(
+      async () => (await ofTheirs()) !== undefined,
+      'The score was never recorded',
+    );
+    await page.drawn(3);
+    await shoot(`${where}-table`);
+
+    const entry = await ofTheirs();
+    assert.ok(entry?.about === 'scores');
+    assert.deepEqual(entry.best, [{ player: id, score, seed }]);
+    assert.equal((await pocket()).balance, balance - SCORE_PRICE);
+    say(
+      `They have ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
+    );
+    return entry;
+  };
+
   await page.press('KeyE');
   await once(async () => (await lastPlay(page)) !== null, 'No play ever began');
-  const { seed, score } = await listed();
-  await hurry(worldNow(), SLOWED);
-  // The play runs on for as long as its end is on the glass, and no longer.
+  const { text } = await recorded('cube');
+
+  // A page of flat machines is drawn as fast as anywhere.
+  pace = 1;
+  await hurry(worldNow(), pace);
+  const address = `/arcade#${encodeURIComponent(text)}`;
+  await page.open(address);
   await once(async () => {
-    const ran = (await lastPlay(page))?.ticks;
-    await page.drawn(8);
-    return (await lastPlay(page))?.ticks === ran;
-  }, 'The end of the play stays on the glass');
-  await shoot('asks');
+    await tap('Space');
+    return (await lastPlay(page)) !== null;
+  }, 'No play ever began on /arcade');
+  const there = await recorded('arcade');
+  assert.deepEqual(pick(there, 'machine', 'text'), {
+    machine: ARCADE_KEY,
+    text,
+  });
 
-  const { player: id, balance } = await pocket();
-  await inTurn(['KeyD', 'Space'], tap);
-  await entered(
-    page,
-    ({ about }) => about === 'scores',
-    'The score was never recorded',
+  await page.open(address);
+  const found = (await entriesOf(page)).filter(
+    (entry) => entry.about === 'scores' && entry.machine === ARCADE_KEY,
   );
-  await page.drawn(3);
-  await shoot('table');
-
-  const entry = (await entriesOf(page)).find(({ about }) => about === 'scores');
-  assert.ok(entry?.about === 'scores');
-  assert.deepEqual(entry.best, [{ player: id, score, seed }]);
-  assert.equal((await pocket()).balance, balance - SCORE_PRICE);
-  say(
-    `They have ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
-  );
+  assert.deepEqual(found, [there]);
+  const { balance } = await pocket();
+  const corner = onButton(shownId(page.id), String(balance));
+  assert.ok(await isSo(page, corner), 'The corner does not say who they are');
+  await shoot('arcade-anew');
+  say('They find it there when they open the page anew');
 });
