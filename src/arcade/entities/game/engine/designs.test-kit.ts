@@ -7,6 +7,7 @@ import {
   stockOf,
   tileOf,
 } from '../design';
+import { RACE, SCRAMBLE } from './races.test-kit';
 
 const WALL = tileOf({ role: 'ground', solid: true, stock: stockOf(0) });
 
@@ -330,4 +331,13 @@ export const WELLS = {
   out: wellTo('out', 16, 16),
 };
 
-export const DESIGNS = { LAMPS, ROCKS, LEDGES, CORRIDORS, WELL, ...WELLS };
+export const DESIGNS = {
+  LAMPS,
+  ROCKS,
+  LEDGES,
+  CORRIDORS,
+  RACE,
+  SCRAMBLE,
+  WELL,
+  ...WELLS,
+};

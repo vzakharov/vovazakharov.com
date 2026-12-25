@@ -1,3 +1,5 @@
+import { isVast } from '@/arcade/entities/game';
+
 import {
   type Box,
   type Canvas,
@@ -31,12 +33,14 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   const isSide = design.laws.pull === 'down';
   const isDay = palette.hour === 'day';
   const isPlain = monitor !== 'raster' || chip === 'home' || chip === 'office';
+  // Where the player stays in the middle, only a ground that goes by tells of moving.
+  const isPast = isVast(design.board);
   const kind = rolls.weighed<(typeof GROUNDS)[number]>('ground', [
-    ['none', 2],
+    ['none', isPast ? 0 : 2],
     ['stars', monitor === 'led' ? 0 : isSide || isDay ? 0.5 : 2],
-    ['points', monitor === 'led' ? 0 : 1],
+    ['points', monitor === 'led' && !isPast ? 0 : 1],
     ['squares', isPlain ? 0 : 2],
-    ['scenery', isPlain ? 0 : isSide ? 6 : 2],
+    ['scenery', isPlain || isPast ? 0 : isSide ? 6 : 2],
   ]);
   const seed = rolls.whole('ground/seed', 0, 9999);
   if (kind === 'stars') {

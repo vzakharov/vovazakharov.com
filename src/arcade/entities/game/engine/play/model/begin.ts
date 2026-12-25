@@ -22,7 +22,9 @@ import {
   type Game,
   METER,
   OFF,
+  PLAYER,
   rowOf,
+  send,
   type Tell,
   TELL_NOBODY,
   TRACE,
@@ -54,14 +56,17 @@ export function comeIn(
   world.whole[AT.down] = firstTurn(laws.pull);
   const cell = cellFor(game, world, YOU, 0);
   if (cell === OFF) return;
+  const heading = standOnRoad(game, world, YOU, 0)?.heading ?? 0;
   bring(
     game,
     world,
     YOU,
     columnOf(game, cell) + 0.5,
     rowOf(game, cell) + 0.5,
-    standOnRoad(game, world, YOU, 0)?.heading ?? 0,
+    heading,
   );
+  // A car stands until it is given gas.
+  if (control === 'car') send(world, PLAYER, heading, 0);
 }
 
 /** What a round takes over from the one before it. */

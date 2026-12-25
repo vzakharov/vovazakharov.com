@@ -125,7 +125,7 @@ describe('createMachines', () => {
   });
 
   it('plays whatever is pressed, and has the expert play', () => {
-    const machine = machineAt('1');
+    const machine = machineAt('2');
     const glass = blankGlass();
     const [play, demo] = [machine.play(null), machine.demo(null)];
     assert.ok(play !== null && demo !== null);

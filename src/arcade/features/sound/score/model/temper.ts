@@ -9,7 +9,13 @@ const HUNTS: ReadonlySet<string> = new Set([
   'echo',
   'march',
 ]);
-const HURRIED: ReadonlySet<Control> = new Set(['glide', 'ship', 'rail', 'run']);
+const HURRIED: ReadonlySet<Control> = new Set([
+  'glide',
+  'ship',
+  'car',
+  'rail',
+  'run',
+]);
 const PATIENT: ReadonlySet<Control> = new Set(['hand', 'tilt', 'walk']);
 const THOUGHTFUL: ReadonlySet<Aim['want']> = new Set([
   'joined',

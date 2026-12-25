@@ -108,17 +108,6 @@ const vyingIn = (
     .filter((body) => isVying(game, kindOf(world, body)))
     .map((body) => ({ body, got: mark(world, body, GOT) }));
 
-/** Whether one of `kind` has come to the player's aim. */
-export function isBeaten(game: Game, world: World, kind: KindId): boolean {
-  const goal = goalOf(game, world);
-  for (let body = 0; body < whole(world, AT.bodies); body += 1) {
-    if (kindOf(world, body) === kind && mark(world, body, GOT) >= goal) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /** The body of `kind` that `body` is after: the next of an order, or the nearest of all. */
 function wantedBy(
   game: Game,
@@ -166,6 +155,22 @@ function gotByPlayer(game: Game, world: World): number {
     if (isVying(game, kindOf(world, body))) got -= mark(world, body, GOT);
   }
   return got;
+}
+
+/**
+ * Whether one of `kind` has come to the player's aim; or has no less than the
+ * player of what there was, and nothing is left to get.
+ */
+export function isBeaten(game: Game, world: World, kind: KindId): boolean {
+  const { aim } = game.design;
+  const isAllGone = aim.want === 'none' && countOf(world, aim.of) === 0;
+  const goal = goalOf(game, world);
+  const enough = isAllGone ? Math.min(goal, gotByPlayer(game, world)) : goal;
+  for (let body = 0; body < whole(world, AT.bodies); body += 1) {
+    if (kindOf(world, body) !== kind) continue;
+    if (mark(world, body, GOT) >= enough) return true;
+  }
+  return false;
 }
 
 /** One among so many, 1 being the first. */
@@ -234,8 +239,15 @@ function caughtBy(
 }
 
 /**
- * How far across and down `body`, who vies, should go now for what it is
- * after, looking `far` steps ahead; null where there is nothing to get to.
+ * Where one who vies should go now, across and down from where it is; and
+ * whether a corner has caught it, which it gets off by going just that way,
+ * however it points.
+ */
+type Going = { way: readonly [number, number]; isCaught: boolean };
+
+/**
+ * How `body`, who vies, should go now for what it is after, looking `far`
+ * steps ahead; null where there is nothing to get to.
  */
 export function vie(
   game: Game,
@@ -243,7 +255,7 @@ export function vie(
   body: number,
   { after }: Extract<Drive, { do: 'vie' }>,
   far: number,
-): readonly [number, number] | null {
+): Going | null {
   const here = cellOf(game, world, body);
   if (here === OFF) return null;
   const isTile = game.bodies[after] === null;
@@ -253,7 +265,9 @@ export function vie(
     ? tileFor(game, world, body, after)
     : cellOf(game, world, wanted);
   if (to === OFF) return null;
-  if (here === to && !isTile) return towards(game, world, body, wanted);
+  if (here === to && !isTile) {
+    return { way: towards(game, world, body, wanted), isCaught: false };
+  }
   const steps = stepsTo(game, world, to);
   if ((steps[here] ?? NO_WAY) >= NO_WAY) return null;
   const gapTo = (cell: number): readonly [number, number] => [
@@ -262,5 +276,8 @@ export function vie(
   ];
   const next = onward(game, world, steps, here, 1);
   const caught = caughtBy(game, world, body, gapTo(here), gapTo(next));
-  return caught ?? gapTo(onward(game, world, steps, here, far));
+  return {
+    way: caught ?? gapTo(onward(game, world, steps, here, far)),
+    isCaught: caught !== null,
+  };
 }
