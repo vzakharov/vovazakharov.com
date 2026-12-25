@@ -151,6 +151,16 @@ pocket, the tag, the copy. It is `magical` until the operator picks another word
 from those offered: "restless" is the lead's own pick, since it says what one
 sees, paper that moves in a room with no wind, and promises the rest.
 
+Then, having seen the first frames of a restroom:
+
+> some notes from looking at screenshots: 1- you must be able to draw whenever
+> -- not just when you're in the restroom 2- restrooms should be marked, but
+> inconspicuously 3- restrooms should be colored differently, not all-purple
+
+So a key and a button of its own bring the sheet out anywhere (§ "Paper and
+pens"); a restroom is marked by the small plate on its door and nothing else;
+and each one rolls its colours.
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
@@ -172,8 +182,12 @@ sees, paper that moves in a room with no wind, and promises the rest.
 - **Sold before it was a restroom**: the door is the law's, the restroom is not
   — the owner keeps the room, and neither fixtures nor pins come into it.
   Nothing in the walls reads the ledger.
-- **One look on every floor**: the room's own surfaces are tiled by a stuff
-  drawn alike everywhere, and its fixtures replace the floor's furniture.
+- **One look on every floor, in colours of each restroom's own**: the room's
+  surfaces are tiled by a stuff drawn alike everywhere, its fixtures replace the
+  floor's furniture, and the stalls, the tiles, their band and the counter take
+  one scheme rolled by place from a table of a dozen that go together.
+- **Marked by a small plate on the door**, readable to whoever stands at it and
+  no more than a plate from across the room. No sign on the wall.
 - **The sheet**: a press on the paper within reach takes it, `about: 'sheet'` by
   room and beat in the ledger as a mannequin is, so it is gone for everyone. The
   paper plays longer than its gusts, so it can be caught. One sheet at a time.
@@ -233,8 +247,11 @@ sees, paper that moves in a room with no wind, and promises the rest.
 - **Pens never run out, a sheet does**: the cap on strokes is what a sheet has
   room for, and the dialog says so.
 - **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
-  then says what is still missing, or that the inventory is where to draw. By
-  the place for a drawing, the press opens the sheet with the pin's button.
+  then says what is still missing, or how to draw. By the place for a drawing,
+  the press opens the sheet with the pin's button.
+- **{F} brings the sheet out wherever the player stands**, and on a phone a
+  button beside the matches' does, for as long as they hold one; the inventory's
+  own button stays. Beats the inventory alone, which nothing on screen leads to.
 
 ## Part II, for the shelf
 
