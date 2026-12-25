@@ -14,7 +14,7 @@ file counts as recorded only where its own full path stands in backticks: a
 directory's entry says nothing of an edit made under it later.
 
 Exits 0 when every difference is on record, 1 with the paths on stdout when
-some are not, 2 when there is nothing to compare.
+some are not, 2 when the two could not be compared.
 """
 
 from __future__ import annotations
@@ -27,10 +27,12 @@ from typing import Dict, List, Mapping
 
 SKILL = ".claude/skills/update-muthur"
 WATERMARK = f"{SKILL}/watermark.json"
+# `.md` beside it is the record, and the files under it its parts.
+RECORD = f"{SKILL}/divergence"
 
 # Different by design, and the skill says how each is handled: the first two are
 # never synced, the third is merged by lesson.
-SETTLED = (WATERMARK, f"{SKILL}/divergence.md", ".claude/model-capabilities.md")
+SETTLED = (WATERMARK, f"{RECORD}.md", ".claude/model-capabilities.md")
 
 
 class CannotCompare(Exception):
@@ -51,7 +53,7 @@ def blobs(repo: Path, commit: str) -> Dict[str, str]:
 
 
 def record_of(root: Path) -> str:
-    parts = [root / SKILL / "divergence.md", *sorted((root / SKILL / "divergence").glob("**/*.md"))]
+    parts = [root / f"{RECORD}.md", *sorted((root / RECORD).glob("**/*.md"))]
     return "\n".join(part.read_text(encoding="utf-8") for part in parts)
 
 
@@ -61,7 +63,7 @@ def unrecorded(source: Mapping[str, str], here: Mapping[str, str], record: str) 
         for path, blob in source.items()
         if here.get(path, blob) != blob
         and path not in SETTLED
-        and not path.startswith(f"{SKILL}/divergence/")
+        and not path.startswith(f"{RECORD}/")
         and f"`{path}`" not in record
     )
 
