@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 
-from .band import SR, db, hip
+from .band import SR, contour, db, hip
 
 
 def reduction(x, threshold, ratio, attack, release, knee=4):
@@ -28,7 +28,7 @@ def reduction(x, threshold, ratio, attack, release, knee=4):
 def fader(x, points):
     """Apply a piecewise-linear gain curve in dB. Times are in seconds."""
     t = np.arange(len(x)) / SR
-    x *= db(np.interp(t, *zip(*points)))[:, None]
+    x *= db(contour(t, points))[:, None]
 
 
 def linked(tracks, windows, attack, release, fade_in, fade_out):

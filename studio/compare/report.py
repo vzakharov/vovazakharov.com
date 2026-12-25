@@ -252,27 +252,20 @@ def main():
     }
     template = (HERE / "view.html").read_text()
     template = template.replace("<!-- bitrate -->", str(bitrate))
-    if args.reference_note:
-        template = template.replace(
-            "<!-- reference -->", html.escape(args.reference_note)
-        )
-    elif args.band:
-        template = template.replace(
-            "<!-- reference -->",
-            (
-                "A and B use the same earlier performance with two mastering chains. "
-                "C uses the 2.6.1 chain with the quieter intro pad, new bass, revised drums, "
-                "low guitar doubles and wide pull-off lead. All three use the same separated guide vocal."
-            ),
+    if args.band:
+        caption = (
+            "A and B use the same earlier performance with two mastering chains. "
+            "C uses the 2.6.1 chain with the quieter intro pad, new bass, revised drums, "
+            "low guitar doubles and wide pull-off lead. All three use the same separated guide vocal."
         )
     else:
-        template = template.replace(
-            "<!-- reference -->",
-            (
-                "A uses the album introduction and a vocal-reduced estimate from 0:56 onward. "
-                "Separation can suppress instruments or leave vocal traces."
-            ),
+        caption = (
+            "A uses the album introduction and a vocal-reduced estimate from 0:56 onward. "
+            "Separation can suppress instruments or leave vocal traces."
         )
+    template = template.replace(
+        "<!-- reference -->", html.escape(args.reference_note or caption)
+    )
     css = "\n".join((HERE / f"{part}.css").read_text() for part in ["style", "charts"])
     template = template.replace("/* style */", css)
     for part in ["transport", "plots", "controls"]:

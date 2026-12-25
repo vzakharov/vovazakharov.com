@@ -22,7 +22,7 @@ The `--band` option supplies passage buttons, 320 kbps audio and a description
 of the three versions. Each input must span 168 seconds.
 
 ```sh
-python studio/compare/report.py A-261.wav B-27.wav Horizons-Full.wav Horizons-ABC.html \
+python studio/compare/report.py A-261.wav B-27.wav Horizons-Full.wav tmp/Horizons-ABC.html \
   --band --title "Horizons · With vocals"
 ```
 
@@ -30,7 +30,7 @@ For a balance check, keep the same passage buttons and provide a new caption.
 The following example embeds the full album. Keep that page private.
 
 ```sh
-python studio/compare/report.py Album.flac Horizons-Full.wav Horizons-Balanced.wav Balance.html \
+python studio/compare/report.py Album.flac Horizons-Full.wav Horizons-Balanced.wav tmp/Balance.html \
   --band --title "Horizons · Balance" --labels Album "Band mix" Rebalanced \
   --reference-note "A is the album. B and C use the same performance and guide vocal."
 ```

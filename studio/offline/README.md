@@ -160,17 +160,21 @@ open hat strokes.
 
 ### Balanced mix
 
-Run the first command once after building `Alternate.RPP`. A downloaded
-four-project session already includes the result.
+After building `Alternate.RPP`, run this once. Skip this step if you downloaded
+the four-project session.
 
 ```sh
 python -m offline.rebalance ../Band
+```
+
+Open `Balanced.RPP` next to `Media`, `Alternates` and `Balanced`. Mute the guide
+for an instrumental. Render the whole timeline to a fresh `Tracking.wav` at 44.1
+kHz stereo with normalization off. Then master that render.
+
+```sh
 python -m offline.rebalance ../Tracking.wav --master ../Balanced.wav
 ```
 
-Open `Balanced.RPP` next to `Media`, `Alternates` and `Balanced`. Render the
-whole timeline to Tracking.wav at 44.1 kHz stereo with normalization off, then
-run the second command. Mute the guide before rendering to get the instrumental.
 The last stage rides the mix, compresses the loud sections and applies the 2.6.1
 chain. Output targets −11.65 LUFS with a −1 dB sample peak ceiling. Check true
 peaks separately.
@@ -181,10 +185,10 @@ doubles ease back after the first attack at 2:05. The timing and EQ curves in
 `band_eq.py` and `rebalance.py` belong to this arrangement. `dynamics.py`
 supplies the linked detector and gain automation.
 
-For a new guitar performance, reamp it as above. In a fresh copy of the
-alternate session replace the stereo print in `Media` (or `Alternates` for the
-lead), then rebuild the balanced mix. Both rhythm prints depend on both takes.
-Keep the existing session as a reference.
+To replace a guitar, copy only `Alternate.RPP`, `Media` and `Alternates` into a
+new folder. Reamp the performance as above. Replace the stereo print in `Media`
+(or `Alternates` for the lead) in your copy. Run the first command on this
+folder to rebuild the mix. Both rhythm prints depend on both takes.
 
 ## Changes in 2.7
 
