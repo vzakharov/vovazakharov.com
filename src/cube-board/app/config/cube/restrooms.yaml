@@ -7,10 +7,10 @@ items:
     text: 'Being built: restrooms, and drawings that come alive on their walls'
   - id: restroom-img-first-pen
     type: image
-    updated: [2026-12-25T08:00:01.000Z, agent:cube]
+    updated: [2026-12-25T10:00:00.000Z, agent:cube]
     box: [10478, 14220, 626]
     src: images/restroom-first-pen.webp
-    text: 'Everyone’s first pen waits on floor 2, beside everyone’s first matchbox. It’s free, and it’s blue'
+    text: 'Everyone’s first pen waits on floor 2, one desk on from everyone’s first matchbox: “let’s make them lie on two different desks,” said Vova. It’s free, and it’s blue'
     fresh: true
   - id: restroom-img-metro-bench
     type: image
