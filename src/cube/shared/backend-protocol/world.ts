@@ -95,6 +95,8 @@ export type WithDeath = { death: Death | null };
 /** What a player pays for with no press of theirs: turning up by an address, and coming back from a death. */
 const TAXES = ['teleportation', 'resurrection'] as const;
 
+export type Tax = (typeof TAXES)[number];
+
 const PRICED = z.object({ price: CUBLES.positive() });
 
 /** What something costs, in cubles. */

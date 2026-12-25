@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ENTRY } from '@/cube/shared/backend-protocol';
+import { ENTRY, type Tax } from '@/cube/shared/backend-protocol';
 
-import { appreciated, HOME_TAX, priceOf, teleportTaxAfter } from './price';
+import { appreciated, priceOf, taxOf } from './price';
 
 describe('appreciated', () => {
   it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
@@ -56,11 +56,19 @@ describe('priceOf', () => {
   }
 });
 
-describe('teleportTaxAfter', () => {
-  it('climbs from what a trip home costs to the most there is, and stays', () => {
-    assert.deepEqual(
-      [0, 1, 2, 3, 4, 5, 60].map((paid) => teleportTaxAfter(paid)),
-      [HOME_TAX, 20, 30, 40, 50, 50, 50],
-    );
+const taxes = (on: Tax): number[] =>
+  [0, 1, 2, 3, 4, 5, 60].map((lately) => taxOf({ on, lately }));
+
+describe('taxOf', () => {
+  it('climbs for teleporting again and again, up to a most', () => {
+    assert.deepEqual(taxes('teleportation'), [10, 20, 30, 40, 50, 50, 50]);
+  });
+
+  it('is the same however often one has died', () => {
+    assert.deepEqual(new Set(taxes('resurrection')), new Set([50]));
+  });
+
+  it('has dying cost more than a trip home', () => {
+    assert.ok(taxOf({ on: 'resurrection' }) > taxOf({ on: 'teleportation' }));
   });
 });

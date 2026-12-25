@@ -1,5 +1,5 @@
 import { TAX_WAITS } from '@/cube/shared/backend-protocol';
-import { type Room, roomKey, teleportTaxAfter } from '@/cube/entities/world';
+import { type Room, roomKey, taxOf } from '@/cube/entities/world';
 
 import { idOf, type Page, type standing, within } from './world.test-kit';
 
@@ -9,8 +9,8 @@ export const LEFT: Room = { n: 20, x: 300n, y: 300n };
 export const FAR: Room = { n: 20, x: 340n, y: 300n };
 /** The room of floor 1, which the island is about. */
 export const FIRST: Room = { n: 1, x: 0n, y: 0n };
-/** What the first one of an hour costs. */
-export const TAX = teleportTaxAfter(0);
+/** What the first one of an hour costs, and every trip to a room of one's own. */
+export const TAX = taxOf({ on: 'teleportation' });
 
 type World = ReturnType<typeof standing>;
 

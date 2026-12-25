@@ -1,4 +1,4 @@
-import type { Payable } from '@/cube/shared/backend-protocol';
+import type { Payable, Tax } from '@/cube/shared/backend-protocol';
 
 /** How many times its base price a thing costs on floor 2. */
 const FLOOR_TWO_TIMES = 10_000_000;
@@ -56,23 +56,27 @@ export const priceOf = (...[of, n, count = 1]: Purchase): number =>
  */
 export const BOX_IN_MATCHES = 6;
 
-/** The teleportation tax on coming to a room of one's own, in whole cubles, the same on every floor. */
-export const HOME_TAX = 10;
-
-const MOST_TAX = 50;
+/**
+ * What each tax takes the `first` time, in whole cubles, and the `most` it
+ * climbs to by as much with every time after it lately. A tax is on what a
+ * player does rather than on a thing, so it is the same on every floor.
+ */
+const RATES: Record<Tax, { first: number; most: number }> = {
+  // On coming where no walk, hole or portal could have brought one.
+  teleportation: { first: 10, most: 50 },
+  // With a match and a mannequin set alight on the deep floors it makes a day's
+  // gift, and it is over a trip home, or dying would be the cheapest way there.
+  resurrection: { first: 50, most: 50 },
+};
 
 /**
- * The teleportation tax on coming anywhere else that no walk, hole or portal
- * could have brought one, in whole cubles, the same on every floor: higher by
- * a trip home for each of the `paid` paid lately.
+ * A tax to be taken from somebody, who has paid it so many times `lately`: none
+ * where it does not say, as on a trip to a room of one's own.
  */
-export const teleportTaxAfter = (paid: number): number =>
-  Math.min(HOME_TAX * (paid + 1), MOST_TAX);
+export type Levy = { on: Tax; lately?: number };
 
-/**
- * What coming back from a death costs, in whole cubles, the same on every
- * floor. With a match and a mannequin set alight on the deep floors it makes a
- * day's gift, and it is over `HOME_TAX`, or dying would be the cheapest way
- * home.
- */
-export const RESURRECTION_TAX = 50;
+/** What a tax costs, in whole cubles: whatever is taken for no thing is priced here. */
+export function taxOf({ on, lately = 0 }: Levy): number {
+  const { first, most } = RATES[on];
+  return Math.min(first * (lately + 1), most);
+}

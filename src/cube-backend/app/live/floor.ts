@@ -1,7 +1,8 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type {
   Denial,
   News,
-  Priced,
   Receipt,
   Taxed,
 } from '@/cube/shared/backend-protocol';
@@ -9,6 +10,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Find,
   holesOf,
+  type Levy,
   type LyingPen,
   maze,
   mazeDoored,
@@ -20,6 +22,7 @@ import {
   type Setting,
   settingOf,
   straightSteps,
+  taxOf,
   traits,
 } from '@/cube/entities/world';
 
@@ -30,7 +33,7 @@ import type { Chronicle } from './chronicle';
 import type { Carry, WithLedger } from './players';
 
 /** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
-export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
+export type Due = AtEpoch & { levy: Levy; climbs: boolean; back: Place };
 
 /** What holds in this world whatever players do. */
 export type Rules = {
@@ -79,15 +82,16 @@ export const settingAt = async (room: Room): Promise<Setting> =>
 
 /**
  * Takes from `account` what a purchase or a tax costs, or says that they are
- * short of it and takes none. Nothing else is ever charged for: what is no tax
- * is a `Payable`, and dearer the higher the floor.
+ * short of it and takes none. Nothing else is ever charged for, and neither
+ * says its own sum: what is no tax is a `Payable`, and dearer the higher the
+ * floor.
  */
 export function charged(
   { ledger, write }: Floor,
   account: string,
-  due: Purchase | Taxed,
+  due: Purchase | Levy,
 ): Denial | null {
-  const cubles = 'price' in due ? due.price : priceOf(...due);
+  const cubles = 'on' in due ? taxOf(due) : priceOf(...due);
   const pocket = ledger.pocketOf(account);
   if (pocket.balance < cubles) return 'short';
   write({ ...pocket, balance: pocket.balance - cubles });
@@ -107,13 +111,19 @@ export function bought(
   return denied ?? { by: account, paid: priceOf(...purchase), at: epochMs };
 }
 
+/** What a page is told of `levy`. */
+export const taxedBy = (levy: Levy): Taxed => ({
+  ...pick(levy, 'on'),
+  price: taxOf(levy),
+});
+
 /**
  * Has `account` pay a tax, and be told so; one who is short of it pays none of
  * it, and nothing is held up. The answer is whether it was paid.
  */
-export function levied(floor: Floor, account: string, tax: Taxed): boolean {
-  if (charged(floor, account, tax) !== null) return false;
-  floor.tell(account, { news: 'taxed', ...tax });
+export function levied(floor: Floor, account: string, levy: Levy): boolean {
+  if (charged(floor, account, levy) !== null) return false;
+  floor.tell(account, { news: 'taxed', ...taxedBy(levy) });
   return true;
 }
 

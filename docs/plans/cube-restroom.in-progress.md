@@ -126,6 +126,12 @@ work is quoted there before any code changes.
   tax, never for a number. So a new thing to sell does not compile without its
   base, and rises with the floors by itself. A test has every entry but a pocket
   and an undoing carry a receipt. Beats a checklist, which one may not read.
+- **The taxes have a table of their own beside it**: what each takes the first
+  time and the most it climbs to. The server names the tax and how many times it
+  was paid lately, and the table alone makes a sum of that, so a new tax does
+  not compile without its rate either. A trip home is the teleportation tax's
+  first step, always, and no third tax: a row of its own would have to be kept
+  equal to that step, and be shown under the same name.
 - **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
   staying the word for any of them, each with a build, a size, a line and an
   icon of its own; the gift stays the blue ballpoint. Every ink is as light as
@@ -266,6 +272,9 @@ work is quoted there before any code changes.
   him, "Pens on every floor", beside each deeper floor's odds. None lies on
   floor 2 but the free one; floor 3 has one, a crayon at 6,299,999 cubles, and
   would have one whatever its kinds, so it stays with crayons alone.
+- **"Restrooms on every floor" is a third such page**: 14 floors have one to 512
+  rooms, the nearest usually 21 rooms' walk away, and whoever wanders goes
+  through about 440 before they come across one.
 - **Asked and not answered**: whether to fix, in a PR of its own, that the tag
   of the teleport tax hides the price of what is in reach while E still buys it.
 

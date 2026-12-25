@@ -84,6 +84,7 @@ export {
   type Owed,
   type Priced,
   RESET_PATH,
+  type Tax,
   TAX_WAITS,
   type Taxed,
   type WithDeath,

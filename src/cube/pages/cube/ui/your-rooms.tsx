@@ -9,13 +9,13 @@ import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 import {
   calledAs,
   type Holdings,
-  HOME_TAX,
   type InRoomOf,
   type Lots,
   roomAt,
   roomKey,
   type Suite,
   suitesOf,
+  taxOf,
 } from '@/cube/entities/world';
 import { RoomMap } from '@/cube/features/atlas';
 
@@ -246,7 +246,12 @@ export function YourRooms({
                     }}
                   >
                     {fillSlots(copy.go, {
-                      tax: <Cubles sum={HOME_TAX} label={offer.cubles} />,
+                      tax: (
+                        <Cubles
+                          sum={taxOf({ on: 'teleportation' })}
+                          label={offer.cubles}
+                        />
+                      ),
                     })}
                   </button>
                 )}

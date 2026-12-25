@@ -29,7 +29,7 @@ catches a breach of any of them:
   it was for whoever comes next. Whatever is sold is a `Payable` with its base
   price in `entities/world/model/price.ts`, dearer the higher the floor; what
   costs the same on every floor is a tax, on getting somewhere, never on a
-  thing.
+  thing, with its rate in the same file.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the

@@ -10,14 +10,12 @@ import {
   arrivedHome,
   endsOf,
   holesOf,
-  HOME_TAX,
   lotSign,
   parent,
   planted,
   pocketed,
   portalNear,
   purchaseOf,
-  RESURRECTION_TAX,
   type Room,
   roomAt,
   roomKey,
@@ -172,10 +170,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, {
-      on: 'teleportation',
-      price: HOME_TAX,
-    });
+    const denied = charged(floor, account, { on: 'teleportation' });
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
@@ -219,7 +214,7 @@ export async function readied(
         // Said by every page it was watched on, and paid for once.
         if (floor.ledger.deathOf(account) === null) return null;
         floor.ledger.rise(account);
-        levied(floor, account, { on: 'resurrection', price: RESURRECTION_TAX });
+        levied(floor, account, { on: 'resurrection' });
         return null;
       };
     }

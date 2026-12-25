@@ -132,11 +132,10 @@ export type {
 } from './model/pose';
 export {
   BOX_IN_MATCHES,
-  HOME_TAX,
+  type Levy,
   priceOf,
   type Purchase,
-  RESURRECTION_TAX,
-  teleportTaxAfter,
+  taxOf,
 } from './model/price';
 export {
   blended,
