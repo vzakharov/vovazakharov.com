@@ -6,12 +6,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import mido
 import numpy as np
 
-from prints import check, stem_project
+from prints import check, confirmed, stem_project
 from session import Session
 
 SONG = Path(__file__).resolve().parents[1] / "songs" / "horizons"
@@ -117,6 +118,25 @@ class TestSession(unittest.TestCase):
         for value in (0.0, 1.0, np.nan):
             with self.assertRaises(ValueError):
                 check(np.full((441, 2), value), 44100, 0.01)
+
+    def test_compare_samples_and_keep_only_a_matching_bounce(self):
+        wav = self.out / "print.wav"
+
+        def passes(values):
+            for value in values:
+                self.assertFalse(wav.exists())
+                wav.write_bytes(bytes([value]))
+                yield np.full((2, 2), value, dtype="float32")
+
+        with (
+            patch("prints.invoke", side_effect=passes([1, 2, 3])),
+            self.assertRaisesRegex(ValueError, "No two"),
+        ):
+            confirmed("host", self.out, self.session, attempts=3)
+        with patch("prints.invoke", side_effect=passes([2, 3, 2])):
+            result = confirmed("host", self.out, self.session)
+        self.assertTrue(np.all(result == 2))
+        self.assertEqual(wav.read_bytes(), bytes([2]))
 
     def test_score(self):
         subprocess.run([sys.executable, SONG / "scorexml.py"], cwd=self.out, check=True)

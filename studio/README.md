@@ -100,7 +100,10 @@ The VST3 class order in `plugins/catalog.py` is persistent across sessions.
 With the bundles installed and scanned, pass the path to the REAPER executable.
 Use a fresh destination. The print script renders the tracking mix and each
 source in isolation. It checks the dry and processed projects against the
-tracking print. Silence, clipping or a failed null check stops the export.
+tracking print. Some offline bounces briefly change one channel on panned
+tracks. The exporter requires two sample-identical passes of the tracking mix,
+panned stems and reamped project. Silence, clipping, inconsistent renders or a
+failed null check stop the export.
 
 ```sh
 python prints.py songs/horizons build/prints --reaper /path/to/reaper
