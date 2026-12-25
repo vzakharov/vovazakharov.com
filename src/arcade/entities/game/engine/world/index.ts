@@ -17,6 +17,7 @@ export {
   bring,
   cellOf,
   chance,
+  isVying,
   letGo,
   nearest,
   NOBODY,

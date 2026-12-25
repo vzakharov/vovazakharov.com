@@ -20,6 +20,7 @@ import {
   HUE,
   HUSH,
   isOpen,
+  isVying,
   kindOf,
   lay,
   LEFT,
@@ -52,7 +53,7 @@ import {
 import { ridersOf } from './carrying';
 import { bringIn } from './places';
 import { struckFrom } from './rally';
-import { credit, isNextFor, isVying } from './vying';
+import { credit, isNextFor } from './vying';
 
 /** How many ticks two that met and both live leave each other alone. */
 export const HUSHED = 10;

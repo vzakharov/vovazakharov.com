@@ -5,6 +5,7 @@ export {
   type WithMonitor,
 } from './config/chips';
 export { type Beam, beamOf } from './lib/beam';
+export { acrossFor } from './lib/dots';
 export {
   clash,
   type Copper,

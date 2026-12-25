@@ -1,4 +1,4 @@
-import { type Drive, type KindId, lapsOf } from '../../../design';
+import { type Drive, type KindId, lapsOf, orderedIn } from '../../../design';
 import {
   AT,
   cellBeside,
@@ -11,6 +11,7 @@ import {
   GOT,
   HUE,
   isShut,
+  isVying,
   kindOf,
   mark,
   nearest,
@@ -33,10 +34,6 @@ import {
   Y,
 } from '../../world';
 
-/** Whether bodies of `kind` go for what the player goes for. */
-export const isVying = ({ bodies }: Game, kind: KindId): boolean =>
-  bodies[kind]?.drive.do === 'vie';
-
 /** Whether `body` is one of the order that the aim is. */
 const isOrdered = (
   { design: { aim } }: Game,
@@ -46,9 +43,8 @@ const isOrdered = (
   aim.want === 'order' && body !== NOBODY && kindOf(world, body) === aim.of;
 
 /** Which of an order's bodies is next for whoever has come to `got` of them. */
-export function turnOf({ design: { aim, kinds } }: Game, got: number): number {
-  const many = aim.want === 'order' ? (kinds[aim.of]?.stock.count ?? 1) : 1;
-  return got % many;
+export function turnOf({ design }: Game, got: number): number {
+  return got % orderedIn(design);
 }
 
 /** Whether `other`, one of an order, is the one that is next for `body`. */

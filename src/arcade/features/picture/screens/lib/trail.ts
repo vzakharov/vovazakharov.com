@@ -2,6 +2,7 @@ import type { WithWide } from '@/kernel/shared/typings';
 
 import type { Canvas, Span, Spot } from '../../canvas';
 import { INK } from '../../colour';
+import { acrossFor } from '../../hardware';
 import type { Kit } from '../../kit';
 import { drawMember } from './member';
 
@@ -29,7 +30,7 @@ export function trailOf(
 }
 
 /** How large a picture that stands in a line of a machine's letters is. */
-export const iconOf = ({ font }: Kit, { wide, tall }: Span): Span => {
+export const iconOf = ({ font }: Kit, canvas: Span): Span => {
   const side = font.leading - 2;
-  return { wide: Math.round((side * wide * 3) / tall / 4), tall: side };
+  return { wide: Math.round(acrossFor(side, canvas)), tall: side };
 };

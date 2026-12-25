@@ -50,10 +50,14 @@ const SHOWN_WHOLE = 32 * 32;
 export const isVast = ({ wide, tall }: Span): boolean =>
   wide * tall > SHOWN_WHOLE;
 
+/** How many bodies there are in the order that the aim is; 1 where it is none. */
+export const orderedIn = ({ aim, kinds }: Design): number =>
+  aim.want === 'order' ? Math.max(1, kinds[aim.of]?.stock.count ?? 1) : 1;
+
 /** How many times round the bodies of an order the player goes. */
-export const lapsOf = ({ aim, kinds }: Design): number =>
-  aim.want === 'order'
-    ? Math.ceil(aim.count / Math.max(1, kinds[aim.of]?.stock.count ?? 1))
+export const lapsOf = (design: Design): number =>
+  design.aim.want === 'order'
+    ? Math.ceil(design.aim.count / orderedIn(design))
     : 1;
 
 /** Whether the stick turns whoever is steered to their own left and right. */

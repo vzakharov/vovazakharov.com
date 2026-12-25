@@ -1,6 +1,6 @@
 import { headingOf } from '@/arcade/shared/headings';
 
-import { FOUR_WAYS } from '../../../design';
+import { FOUR_WAYS, orderedIn } from '../../../design';
 import { cellBeside, columnOf, OFF, rowOf } from './board';
 import { pick } from './bodies';
 import type { Game } from './game';
@@ -213,13 +213,13 @@ export function startOfRoad(
   world: World,
   nth: number,
 ): OnRoad | null {
-  const { aim, kinds } = game.design;
+  const { design } = game;
   const lap = circuitOf(game, world);
-  if (nth > 0 || aim.want !== 'order') {
+  if (nth > 0 || design.aim.want !== 'order') {
     const aside = nth === 0 ? 0 : 1 - (nth % 2) * 2;
     return onRoad(game, lap, -Math.ceil(nth / 2), aside);
   }
-  const many = Math.max(1, kinds[aim.of]?.stock.count ?? 1);
+  const many = orderedIn(design);
   const last = (whole(world, AT.next) + many - 1) % many;
   return onRoad(game, lap, stretchOf(lap, last, many), 0);
 }

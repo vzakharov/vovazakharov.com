@@ -2,7 +2,7 @@ import type { WithTall } from '@/kernel/shared/typings';
 
 import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
-import { CHIPS } from '../../hardware';
+import { acrossFor, CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import type { Among } from '../../scene';
 import type { Font } from '../../type';
@@ -123,7 +123,7 @@ export function cardOf(kit: Kit): Card {
   const pages = pagesOf(kit, {
     wide: wide - edge * 2,
     tall: foot - top,
-    aspect: (wide * 3) / (tall * 4),
+    aspect: acrossFor(1, { wide, tall }),
     between: isFine ? 5 : 2,
     largest: isFine ? 30 : 16,
     smallest: isFine ? 17 : 9,

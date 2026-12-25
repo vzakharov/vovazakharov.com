@@ -1,6 +1,6 @@
 import { type Canvas, clamp, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
-import { CHIPS } from '../../hardware';
+import { acrossFor, CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import { drawMember } from './member';
 import { isLitAt, whereabouts } from './page';
@@ -33,7 +33,7 @@ export function drawReminder(canvas: Canvas, kit: Kit, seconds: number): void {
 
   const side = isFine ? 18 : 0;
   const size = {
-    wide: Math.round((side * wide * 3) / tall / 4),
+    wide: Math.round(acrossFor(side, { wide, tall })),
     tall: side,
     between: 4,
   };

@@ -87,6 +87,13 @@ function countIn({ world }: Playing, kind: KindId): number {
 export const placed = (nth: number): string =>
   `${String(nth)}${['ST', 'ND', 'RD'][nth - 1] ?? 'TH'}`;
 
+/** Which time round an order it is, as it is told. */
+export const lapped = ({
+  which,
+  among,
+}: NonNullable<Shown['tally']['lap']>): string =>
+  `LAP ${String(which)}/${String(among)}`;
+
 const NAMES = [
   /** What the game is inside of. */
   'inside',
@@ -197,7 +204,7 @@ function figuresOf(
         ? left !== null && rolls.happens('counted', 0.6)
           ? written(aimed, String(left), INK.accent)
           : gauged(aimed, progress, INK.accent)
-        : bare(`LAP ${String(lap.which)}/${String(lap.among)}`, INK.accent),
+        : bare(lapped(lap), INK.accent),
     meter:
       meter === null
         ? null

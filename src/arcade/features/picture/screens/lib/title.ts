@@ -3,7 +3,7 @@ import { YOU } from '@/arcade/entities/game';
 import { type Box, type Canvas, fill, lay, type Spot } from '../../canvas';
 import type { Member } from '../../cast';
 import { INK } from '../../colour';
-import { CHIPS } from '../../hardware';
+import { acrossFor, CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 import { type Font, logoOf } from '../../type';
@@ -106,7 +106,7 @@ export function titleOf(kit: Kit): Title {
     heading: number,
   ): void => {
     const size = {
-      wide: Math.max(4, Math.round((side * wide * 3) / (tall * 4))),
+      wide: Math.max(4, Math.round(acrossFor(side, { wide, tall }))),
       tall: Math.max(4, Math.round(side)),
     };
     const step = Math.floor(seconds * 6) + member.id;

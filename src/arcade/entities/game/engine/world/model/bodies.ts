@@ -72,6 +72,10 @@ export function chance(world: World): number {
 export const pick = (world: World, below: number): number =>
   Math.floor(chance(world) * below);
 
+/** Whether bodies of `kind` go for what the player goes for. */
+export const isVying = ({ bodies }: Game, kind: KindId): boolean =>
+  bodies[kind]?.drive.do === 'vie';
+
 /** The most who vie with the player at once. */
 const MOST_VYING = 7;
 
@@ -82,27 +86,24 @@ const VYING_GAIN = 0.3;
  * How far one of `kind` goes in a tick of this round; what the player does not
  * set the pace of goes faster in each.
  */
-export function paceOf(
-  { bodies, design }: Game,
-  world: World,
-  kind: KindId,
-): number {
+export function paceOf(game: Game, world: World, kind: KindId): number {
+  const { bodies, design } = game;
   const speed = (bodies[kind]?.speed ?? 0) / TICKS;
   const role = bodies[kind]?.role;
   const isOwn = role === 'you' && design.control !== 'drop';
   if (isOwn || role === 'shot') return speed;
-  const gain = bodies[kind]?.drive.do === 'vie' ? VYING_GAIN : 1;
+  const gain = isVying(game, kind) ? VYING_GAIN : 1;
   const rounds = (whole(world, AT.round) - 1) * gain;
   return speed * Math.min(2, 1 + design.quickens * rounds);
 }
 
 /** How many hues bodies of `kind` come in by turns. */
-function huesOf({ bodies, design }: Game, kind: KindId): number {
-  const { aim } = design;
+function huesOf(game: Game, kind: KindId): number {
+  const { aim } = game.design;
   // Of an aim that is an order, a body's hue is its place in it.
   if (aim.want === 'order' && aim.of === kind) return aim.count;
   // Of those who vie, no two are alike.
-  return bodies[kind]?.drive.do === 'vie' ? MOST_VYING : 2;
+  return isVying(game, kind) ? MOST_VYING : 2;
 }
 
 /**

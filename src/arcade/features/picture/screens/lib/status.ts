@@ -2,7 +2,7 @@ import { type Canvas, clamp } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Shown } from '../../staging';
-import { placed } from './figures';
+import { lapped, placed } from './figures';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
@@ -40,9 +40,7 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
     line(`TIME ${String(Math.ceil(time * 99))}`, INK.text);
   }
   if (rank !== null) line(`PLACE ${placed(rank.which)}`, INK.text);
-  if (lap !== null) {
-    line(`LAP ${String(lap.which)}/${String(lap.among)}`, INK.text);
-  }
+  if (lap !== null) line(lapped(lap), INK.text);
   line('AIM', INK.dim);
   line(barOf(progress), INK.text);
   if (meter !== null) line(barOf(meter), INK.accent);
