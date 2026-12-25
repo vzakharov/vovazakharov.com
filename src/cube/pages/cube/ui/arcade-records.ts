@@ -1,4 +1,5 @@
 import type { Row } from '@/arcade/shared/scores';
+import { LANGUAGE_VERSION } from '@/arcade/entities/game';
 import {
   type Held,
   isListed,
@@ -46,8 +47,9 @@ export function recordsOf(world: WorldLink & WithTold): Records {
   /** The letters the last score was signed with. */
   let signed = 'AAA';
 
-  const at: Records['at'] = (id, { text }) => {
-    const entry = world.told().ledger.get(scoresAt(id, text));
+  const at: Records['at'] = (machine, { text }) => {
+    const thing = scoresAt({ machine, text, version: LANGUAGE_VERSION });
+    const entry = world.told().ledger.get(thing);
     return entry?.about === 'scores' ? entry.best : [];
   };
   const offerAt = (id: string, held: Held): Offer => {

@@ -1,5 +1,6 @@
 import { ranked } from '@/arcade/shared/scores';
 import {
+  LANGUAGE_VERSION,
   type Log,
   type Outcome,
   outcomeOf,
@@ -66,10 +67,11 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
     if (atPlay === null) return () => 'nothing-there';
     const { machine, play } = atPlay;
     const { seed, text, presses, until: ticks } = play;
+    const at = { machine, text, version: LANGUAGE_VERSION };
     const isRecorded = (best: readonly Recorded[]): boolean =>
       best.some((row) => row.seed === seed);
     // One whose answer was lost on the way is asked for again, and paid for once.
-    if (isRecorded(ledger.bestAt(machine, text))) return () => null;
+    if (isRecorded(ledger.bestAt(at))) return () => null;
     if (ledger.pocketOf(asker).balance < SCORE_PRICE) return () => 'short';
     const outcome = isDue(asker, ticks)
       ? await judged({ seed, text, presses, ticks })
@@ -77,14 +79,14 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
     return ({ account }) => {
       if (outcome?.isLost !== true || outcome.score === 0) return 'no-score';
       const { score } = outcome;
-      const before = ledger.bestAt(machine, text);
+      const before = ledger.bestAt(at);
       if (isRecorded(before)) return null;
       const mine = { who, score, seed };
       const best = ranked([...before, mine]);
       if (!best.includes(mine)) return 'no-place';
       const denied = charged(floor, account, SCORE_PRICE);
       if (denied !== null) return denied;
-      write({ about: 'scores', machine, text, best });
+      write({ about: 'scores', ...at, best });
       return null;
     };
   };

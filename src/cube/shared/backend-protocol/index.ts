@@ -9,6 +9,7 @@ export {
   MATCHBOX_HOLDS,
   overlaid,
   type Recorded,
+  type ScoredAt,
   scoresAt,
   thingOf,
   type Writing,

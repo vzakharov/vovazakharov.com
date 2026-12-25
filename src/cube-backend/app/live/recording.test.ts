@@ -5,6 +5,7 @@ import { chanceAt } from '@/arcade/shared/chance';
 import { LISTED } from '@/arcade/shared/scores';
 import {
   completeScript,
+  LANGUAGE_VERSION,
   type Log,
   outcomeOf,
   readScript,
@@ -120,6 +121,7 @@ describe('recording a score', () => {
       about: 'scores',
       machine: MACHINE,
       text: TEXT,
+      version: LANGUAGE_VERSION,
       best: [{ who: 'VOV', score, seed }],
     });
     assert.deepEqual(other.news('entries').at(-1)?.entries, [entry]);

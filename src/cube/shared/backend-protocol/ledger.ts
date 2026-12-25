@@ -52,6 +52,20 @@ const RECORDED = z.object({
 
 export type Recorded = z.infer<typeof RECORDED>;
 
+const COUNTED = z.number().int().nonnegative();
+
+/**
+ * What a table of scores is of: a machine, and the game it held when they were
+ * recorded, which is what `text` says in that `version` of the language.
+ */
+const SCORED = z.object({
+  machine: MACHINE,
+  text: SENTENCE,
+  version: z.object({ major: COUNTED, minor: COUNTED }),
+});
+
+export type ScoredAt = z.infer<typeof SCORED>;
+
 /** Grows with every entry written, so that the later of two can be told. */
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
@@ -61,9 +75,8 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
  * out, or back for good, posed as in the lingering act of that `beat`; a
  * `player`'s balance and their matchboxes, in the order they found or refilled
- * them; the best `scores` recorded at an arcade machine in the game that `text`
- * says, which is all a page needs to know them from those of another game the
- * machine held before.
+ * them; the best `scores` recorded at an arcade machine in one game, for another
+ * the machine comes to hold has its own.
  *
  * Every entry is published in the repository.
  */
@@ -85,9 +98,8 @@ export const ENTRY = z.discriminatedUnion('about', [
     matchboxes: z.array(CARRIED_BOX),
   }),
   WRITTEN.extend({
+    ...SCORED.shape,
     about: z.literal('scores'),
-    machine: MACHINE,
-    text: SENTENCE,
     best: z.array(RECORDED).max(LISTED),
   }),
 ]);
@@ -106,13 +118,13 @@ export const ENTRIES = z.array(ENTRY);
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;
 
-/** What `thingOf` answers for the scores recorded at `machine` in the game `text` says. */
-export const scoresAt = (machine: string, text: string): string =>
-  `scores/${machine}/${text}`;
+/** What `thingOf` answers for a table of scores: the same in every minor part of the version, by which a sentence says one game. */
+export const scoresAt = ({ machine, text, version }: ScoredAt): string =>
+  `scores/${machine}/${String(version.major)}/${text}`;
 
 /** The one thing `entry` is about: two entries with one answer replace each other. */
 export function thingOf(entry: Writing): string {
-  if (entry.about === 'scores') return scoresAt(entry.machine, entry.text);
+  if (entry.about === 'scores') return scoresAt(entry);
   return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
 }
 

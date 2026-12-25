@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ENTRY, type Entry, type Ledger, overlaid, thingOf } from './ledger';
+import {
+  ENTRY,
+  type Entry,
+  type Ledger,
+  overlaid,
+  type ScoredAt,
+  thingOf,
+} from './ledger';
 
 const PLAYER = 'p'.repeat(43);
 
@@ -21,6 +28,13 @@ const SERVER: readonly Entry[] = [
   },
 ];
 const NONE: Ledger = new Map();
+
+/** A machine, and a game it holds. */
+const PLAYED: ScoredAt = {
+  machine: '10/1/2/0',
+  text: 'hunt #1',
+  version: { major: 0, minor: 0 },
+};
 
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {
@@ -44,16 +58,28 @@ describe('overlaid', () => {
   });
 });
 
+/** The things that the scores of `PLAYED` are, each of `others` saying what of it is otherwise. */
+const thingsOf = (
+  others: ReadonlyArray<Partial<ScoredAt>>,
+): ReadonlySet<string> =>
+  new Set(
+    others.map((other) =>
+      thingOf({ about: 'scores', ...PLAYED, ...other, best: [] }),
+    ),
+  );
+
 describe('thingOf', () => {
   it('tells the things of one room apart', () => {
     assert.equal(new Set(REPO.map((entry) => thingOf(entry))).size, 3);
   });
 
   it('tells a machine’s scores in one game from those in another', () => {
-    const things = ['hunt #1', 'hunt #2'].map((text) =>
-      thingOf({ about: 'scores', machine: '10/1/2/0', best: [], text }),
-    );
-    assert.equal(new Set(things).size, 2);
+    const later = { version: { major: 1, minor: 0 } };
+    const games = [{}, { text: 'hunt #2' }, { machine: '10/1/2/1' }, later];
+    assert.equal(thingsOf(games).size, games.length);
+    // Under one major part of the language's version a sentence says one game.
+    const wider = { version: { major: 0, minor: 7 } };
+    assert.equal(thingsOf([{}, wider]).size, 1);
   });
 });
 
@@ -62,8 +88,7 @@ const signed = (who: string): boolean =>
   ENTRY.safeParse({
     seq: 1,
     about: 'scores',
-    machine: '10/1/2/0',
-    text: 'hunt #1',
+    ...PLAYED,
     best: [{ who, score: 10, seed: 1 }],
   }).success;
 

@@ -11,6 +11,7 @@ import {
   type Gift,
   LOCATION,
   type Recorded,
+  type ScoredAt,
   scoresAt,
   thingOf,
   type Writing,
@@ -114,9 +115,9 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     write,
     pocketOf,
 
-    /** The best scores recorded at `machine` in the game `text` says, best first. */
-    bestAt: (machine: string, text: string): readonly Recorded[] => {
-      const held = standing(scoresAt(machine, text));
+    /** The best scores recorded in the game a machine holds, best first. */
+    bestAt: (at: ScoredAt): readonly Recorded[] => {
+      const held = standing(scoresAt(at));
       return held?.about === 'scores' ? held.best : [];
     },
 

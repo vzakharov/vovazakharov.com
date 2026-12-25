@@ -5,12 +5,13 @@ import { setImmediate } from 'node:timers/promises';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { PAD } from '@/arcade/entities/game';
+import { LANGUAGE_VERSION, PAD } from '@/arcade/entities/game';
 import { type Held, holdingOf, type Play } from '@/arcade/widgets/machine';
 
 import {
   type Asked,
   type Denial,
+  type Entry,
   LONGEST_PLAY,
   overlaid,
 } from '@/cube/shared/backend-protocol';
@@ -72,9 +73,9 @@ function lost({
       if (answer === 'lost') throw new Error('Out of reach');
       if (answer !== null || command.do !== 'record') return answer;
       const row = { ...pick(command, 'who'), score: SCORE, seed: 7 };
-      const entry = { about: 'scores', machine: MACHINE, text } as const;
-      const ledger = overlaid(told.ledger, [{ ...entry, seq: 1, best: [row] }]);
-      told = toldFrom(ledger);
+      const of = { machine: MACHINE, text, version: LANGUAGE_VERSION };
+      const entry: Entry = { about: 'scores', ...of, seq: 1, best: [row] };
+      told = toldFrom(overlaid(told.ledger, [entry]));
       return null;
     },
   });

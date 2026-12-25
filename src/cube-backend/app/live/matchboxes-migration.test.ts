@@ -1,41 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { z } from 'zod';
 
-import { ENTRY, thingOf } from '@/cube/shared/backend-protocol';
+import type { Entry } from '@/cube/shared/backend-protocol';
 
-import { migrated } from '@/cube-backend/shared/sql/index.test-only';
-
-const ROW = z.object({ thing: z.string(), seq: z.number(), entry: z.string() });
+import { entriesMigrated } from './migrated-entries.test-kit';
 
 const ANNA = 'A'.repeat(43);
 const BORIS = 'B'.repeat(43);
 
 /** `entries` as the ledger holds them once the matchboxes' migration has run over them. */
-function migratedOver(entries: Array<Record<string, unknown>>) {
-  const database = migrated(new URL('migrations/', import.meta.url), {
-    before: '0003_matchboxes',
-    fill: (old) => {
-      const insert = old.prepare('INSERT INTO entry VALUES (?, ?, ?)');
-      for (const [i, entry] of entries.entries()) {
-        const about = String(entry['about']);
-        const whose = String(entry['player'] ?? entry['room']);
-        const seq = i + 1;
-        insert.run(`${about}/${whose}`, seq, JSON.stringify({ ...entry, seq }));
-      }
-    },
-  });
-  return database
-    .prepare('SELECT * FROM entry ORDER BY seq')
-    .all()
-    .map((raw) => {
-      const { thing, seq, entry } = ROW.parse(raw);
-      const parsed = ENTRY.parse(JSON.parse(entry));
-      assert.equal(thing, thingOf(parsed));
-      assert.equal(seq, parsed.seq);
-      return parsed;
-    });
-}
+const migratedOver = (
+  entries: ReadonlyArray<Record<string, unknown>>,
+): Entry[] =>
+  entriesMigrated(
+    '0003_matchboxes',
+    entries.map((entry) => {
+      const whose = String(entry['player'] ?? entry['room']);
+      return [`${String(entry['about'])}/${whose}`, entry];
+    }),
+  );
 
 const taken = (room: string) => ({ about: 'matchbox', room });
 const player = (who: string, carries: Record<string, number>) => ({
@@ -46,7 +29,7 @@ const player = (who: string, carries: Record<string, number>) => ({
 });
 
 /** The matchboxes of each player among `entries`. */
-const boxesOf = (entries: ReturnType<typeof migratedOver>) =>
+const boxesOf = (entries: readonly Entry[]) =>
   entries.flatMap((entry) =>
     entry.about === 'player' ? [entry.matchboxes] : [],
   );

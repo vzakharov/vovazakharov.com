@@ -43,6 +43,13 @@
       "when": 1798120816957,
       "tag": "0005_taxed",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798201811660,
+      "tag": "0006_versioned-scores",
+      "breakpoints": true
     }
   ]
 }
