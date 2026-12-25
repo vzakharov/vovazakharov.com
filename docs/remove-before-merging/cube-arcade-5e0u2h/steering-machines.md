@@ -77,6 +77,19 @@ How it is built (`claude/arcade-together`):
 - **Two players** are for later. Pong and volleyball come first: the other side
   of those is already a body with moves of its own.
 
+## What a room on floor 10 costs
+
+> I'm guessing (hoping) floor 10 would be quite popular, so let's recalibrate
+> room prices so that new arrivees can't buy a floor there at just 99. we had an
+> artifact for it but for some reason I can't seem to be able to open it rn
+
+The artifact is [Cube price dials](https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN).
+A newcomer is given 400 cubles, and no gift takes a balance past 400, so a room
+over 400 is out of a newcomer's reach for good; there is no way to pay for
+cubles yet. The lead's pick: rooms rise 5.6 times a floor instead of 8, floor 2
+staying at a billion, which makes 999 of floor 10, 179 of floor 11 and 99 from
+floor 12 down. Matches, matchboxes and fines stay as they are.
+
 ## Floor 10 and what it looks like
 
 > which one is the arcades floor btw, how many arcades will we have across it?
