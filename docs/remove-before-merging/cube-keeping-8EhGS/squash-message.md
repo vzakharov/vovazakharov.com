@@ -3,30 +3,34 @@ Proposed squash body:
 ```
 The cube kept one map per browser, whoever had walked it: the next
 player to sign in there saw the last one's, and the same player
-elsewhere saw none. What the cube remembers of a player, the map and
-two switches, is now filed under their public ID, or under nobody's
-while signed out, in a database that takes the old map in once. A walk
-taken signed out joins the next account to sign in.
+elsewhere saw none. The map and two switches are now filed under the
+player's public ID, or under nobody's while signed out, in a database
+that takes the old map in once. A walk taken signed out joins the next
+account to sign in.
 
-A signed-in player's things are also kept in their own Drive folder, as
-kept.json beside the key, written half a minute after a change and as
-the page is hidden, each write merging what another device wrote first.
-Signing out clears the browser once Drive has the copy, and leaves it
-filed under the player where Drive failed. Deleting removes both files,
-ends the cube's access at Google and clears the browser.
-
-Google gives an app one folder and one grant, so a page built for any
-Worker but the live one names its files after its own world, deletes no
-others and leaves the grant alone. The live deploy fails if CUBE_BACKEND_URL is not
-the address the code calls live, since players would lose their keys.
+A signed-in player's copy is also kept in their own Drive folder, beside
+the key, written half a minute after a change and as the page is hidden,
+each write merging what another device wrote first. Signing out clears
+the browser once Drive has the copy. Deleting removes both files, ends
+the cube's access at Google and clears the browser. A browser still
+signed in as a deleted player leaves a Drive holding another key alone,
+and a click beside the account window no longer drops a deletion or a
+sign-in under way.
 
 Writing to Drive days after a sign-in takes a refresh token, so Google's
-window now answers with a code, and the Worker's POST /google trades it,
-adding GOOGLE_CLIENT_SECRET, which both deploys now require. The Worker
+window now answers with a code, and the Worker's POST /google trades it
+with GOOGLE_CLIENT_SECRET, which both deploys now require. The Worker
 stores and logs no token, and the refresh token stays in the player's
 browser: a server holding it would hold the link from a Google account
 to a public ID that the design avoids. The code comes back in the
 address's query, so /cube/signed-in carries no visit statistics.
+
+There are three preview slots now, each with a Worker and a world of its
+own. Google gives an app one folder and one grant, so a page built for
+any Worker but the live one names its Drive files after its own world,
+deletes no others and leaves the grant alone. The live deploy fails if
+CUBE_BACKEND_URL is not the address the code calls live, since players
+would lose their keys.
 
 Closes #325
 
