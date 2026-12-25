@@ -207,10 +207,9 @@ One engine runs any design.
   decides which game a machine holds, and a copy for the planner is one memcpy.
 - **30 ticks a second**, drawn at any rate by interpolating the last step: the
   critic pays for ticks, the eye for frames.
-- **Every machine's game is found on the player's machine, in a worker**, and
-  kept in IndexedDB. A shipped list of good seeds would be finite, so two
-  machines would hold one game. While the search runs the machine shows its boot
-  screen.
+- **Every machine's game is found on the player's machine, in a worker**. A
+  shipped list of good seeds would be finite, so two machines would hold one
+  game. While the search runs the machine shows its boot screen.
 - **Playing happens on the machine in the room**: the eye comes up to the glass,
   the room stays around it.
 
@@ -219,29 +218,45 @@ One engine runs any design.
 Each works in a worktree of its own from this branch, on a branch of its own,
 and the lead merges `origin/<branch>`:
 
-- **Lead** — the language, the engine, the grammar, the critic, the `machine`
-  widget that puts the parts together.
+- **Lead** — the language, the engine, the grammar, the critic, the scale of
+  strangeness (`kin/`, `slot/`), the `machine` widget that puts the parts
+  together.
+- **Page** — `claude/arcade-page`: `src/arcade/pages/arcade` and its route, the
+  endless row at `/arcade`, in place of `scripts/bench`.
+- **Laws** — `claude/arcade-laws`: `row`, `drop`, `outplay` and its rival,
+  `bags`, and why the expert stands still in Digger.
 - **Picture** — `claude/arcade-picture`: `src/arcade/features/picture`, painting
   a `Scene` onto a `Glass` in a look of the machine's own, and a contact sheet
-  to judge it by.
+  to judge it by. Merged up to larger bodies and cards read to their end; pages
+  of a card, tests and gates to come.
 - **Sound** — `claude/arcade-sound`: `src/arcade/features/sound`, a chip, its
-  effects and a tune per machine, behind `Sound`.
+  effects and a tune per machine, behind `Sound`. Merged; loudness and gates to
+  come.
 - **Words** — `claude/arcade-words`: `src/arcade/entities/game/words`, naming a
-  design's kinds by what they do, its title, maker and instruction card.
-- **Cube** — `claude/arcade-cube`: cabinets, the live glass, walking up and
-  playing, on `Machines` from `src/arcade/widgets/machine`, whose stand-in rolls
-  coloured bars until real games are behind it.
+  design's kinds by what they do, its title, maker and instruction card. Merged;
+  finishing.
+- **Cube** — `claude/arcade-cube`, a session of its own
+  (`session_016Z4TKn9Uu7h9dLPXQ4rS76`): cabinets, the live glass, walking up and
+  playing. Merged at its first milestone, before it knew real machines.
 
 ## State
 
 - [x] foundation: design language, world, engine
-- [ ] genes, compile, critic, kin
-- [ ] picture: raster, sprites, type, views, cards
-- [ ] sound
-- [ ] fiction: names, words, makers
-- [ ] cube: cabinets, live glass, playing
+- [x] genes, compile, critic, kin, what a slot holds
+- [x] picture, sound, words: first rounds in, second rounds under way
+- [x] machines: found in workers, shown by the clock, played, called
+- [ ] cube on real machines, with sound and its floors' lettering
 - [ ] `/arcade`
-- [ ] census: how many games, how far apart
+- [ ] new laws
+- [ ] a preview of both; lint, `type-overlap`, `knip`, `/dry`, `/tend-prose`,
+      vet
+
+**Census**, before the new laws (`Chao1` over 15,000 throws at strangeness 1, no
+critic): at least 200,000 different sentences, 2,400 different trios of aim,
+chain and control, 600 different ways to an aim. Over the whole scale, 45% of
+machines are at least 0.65 like a known game and 22% less than 0.2. Of 16
+machines each at strangeness 0, 0.3, 0.6 and 1, 14, 11, 12 and 6 can be won, and
+one is found in about 1.3 s.
 
 ## DRY notes
 
