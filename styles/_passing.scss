@@ -1,0 +1,12 @@
+// The keyframes of what shows for as long as it takes to read, and goes by itself.
+@mixin keyframes {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  8%,
+  85% {
+    opacity: 1;
+  }
+}

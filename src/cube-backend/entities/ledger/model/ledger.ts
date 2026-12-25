@@ -1,4 +1,15 @@
-import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  like,
+  lte,
+  max,
+  notLike,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -14,6 +25,7 @@ import {
   type ScoredAt,
   scoresAt,
   thingOf,
+  type ToldGame,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
@@ -120,6 +132,16 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       const held = standing(scoresAt(at));
       return held?.about === 'scores' ? held.best : [];
     },
+
+    /** The scores recorded in one game, on every machine that has held it. */
+    wonIn: ({ text, version }: ToldGame): Recorded[] =>
+      entries(like(entry.thing, 'scores/%')).flatMap((held) =>
+        held.about === 'scores' &&
+        held.text === text &&
+        held.version.major === version.major
+          ? held.best
+          : [],
+      ),
 
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),

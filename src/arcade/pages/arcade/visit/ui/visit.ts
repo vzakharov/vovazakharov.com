@@ -1,8 +1,8 @@
 import { PAD } from '@/arcade/entities/game';
-import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
+import { bestIn, shelf } from '@/arcade/features/shelf';
 import {
   createMachines,
-  type Playing,
+  type Keeper,
   type Trouble,
 } from '@/arcade/widgets/machine';
 
@@ -22,6 +22,7 @@ import {
 import type { SightStore } from '../model/sight';
 import type { Visit } from '../model/visit';
 import { isAnewFor } from './anew';
+import { type Player, playsIn } from './plays';
 import { speakerFor } from './speaker';
 
 /** How many machines down the row the doorway is out of sight. */
@@ -46,30 +47,36 @@ const CARRIES = 0.18;
 /** The share of a step a swipe may go and still come back. */
 const UNMEANT = 0.2;
 
-type OnNow = { play: Playing; by: 'you' | 'expert'; taken: Standing };
-
 const thrown = (): number => {
   const [least, most] = FAR;
   const [dice = 0] = crypto.getRandomValues(new Uint32Array(1));
   return least + (dice % (most - least + 1));
 };
 
-/** Somebody comes into `hall`, and it goes on from there until they are gone. */
-export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
+/**
+ * Somebody comes into `hall`, where `keeper` keeps the scores, and it goes on
+ * from there until they are gone.
+ */
+export function visitTo(
+  hall: HTMLElement,
+  sights: SightStore,
+  keeper: Keeper | null,
+): Visit {
   const { tell, now: sight } = sights;
   const listening = new AbortController();
   const { signal } = listening;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const backdrop = hall.querySelector<HTMLElement>('[data-slides]');
   const speaker = speakerFor(shelf.isMuted());
+  const keptOf = (text: string) => keeper?.kept({ text }) ?? null;
   const machines = createMachines({
-    bestOf: (text) => bestIn(sight().games, text),
+    bestOf: (text) =>
+      keptOf(text) === null ? bestIn(sight().games, text) : null,
   });
   /** What somebody said to machines, by their numbers: sentences that make games. */
   const saidTo = new Map<number, string>();
   let walk: Walk = standingAt(1);
   let drag: Walk | null = null;
-  let onNow: OnNow | null = null;
   let calling: { standing: Standing; stop: () => void } | null = null;
   let [was, wasKeys, walkedAt, fittedAt] = [0, 0, 0, 0];
 
@@ -88,7 +95,15 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     onFound: ({ nth }) => {
       if (nth === walk.standsAt) tellFront();
     },
+    keptIn: ({ text }) => keptOf(text) ?? [],
   });
+  const plays = playsIn({
+    sights,
+    keeper,
+    isRewired: (nth) => saidTo.has(nth),
+    onLeft: row.rewind,
+  });
+  const { leave } = plays;
 
   function tellFront(): void {
     const { standsAt } = walk;
@@ -119,48 +134,13 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     tell({ nearest: Math.max(1, Math.round(position)), isDark: isDark(walk) });
   };
 
-  const keep = ({ play, by, taken }: OnNow): void => {
-    const { game, nth } = taken;
-    if (by !== 'you' || game === null) return;
-    const {
-      text,
-      words: { title },
-    } = game;
-    const games = shelved(sight().games, {
-      text,
-      title,
-      nth: saidTo.has(nth) ? null : nth,
-      best: play.standing().score,
-      isFeat: play.isFeat(),
-    });
-    shelf.keepGames(games);
-    tell({ games });
-  };
-  const leave = (): void => {
-    if (onNow === null) return;
-    keep(onNow);
-    onNow.play.dispose();
-    row.rewind(onNow.taken);
-    onNow = null;
-    tell({ playing: 'nobody' });
-  };
-  const begin = (by: OnNow['by']): void => {
+  const begin = (by: Player): void => {
     const standing = row.at(walk.standsAt);
     const isElsewhere = !isStanding(walk) || drag !== null;
-    const machine = standing?.machine ?? null;
-    if (standing === undefined || machine === null || isElsewhere) return;
-    leave();
+    if (!standing?.machine || isElsewhere) return;
     quiet();
     if (by === 'you') tell({ unread: null });
-    const { stand } = standing;
-    const play = machine[by === 'you' ? 'play' : 'demo'](speaker.heard());
-    if (play === null) return;
-    onNow = { play, by, taken: standing };
-    if (by === 'you') {
-      keep(onNow);
-      stand.focus();
-    }
-    tell({ playing: by });
+    plays.begin(by, standing, speaker.heard());
   };
   const goTo = (nth: number): void => {
     const standsAt = Math.min(FARTHEST, Math.max(1, Math.round(nth)));
@@ -221,9 +201,9 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   };
 
   const hands = handsOn(hall, {
-    isPlaying: () => onNow?.by === 'you',
+    isPlaying: () => plays.by() === 'you',
     onEscape: () => {
-      if (onNow === null) tell({ beside: 'nothing' });
+      if (plays.by() === null) tell({ beside: 'nothing' });
       else leave();
     },
   });
@@ -233,7 +213,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   swipesOn(
     hall,
     {
-      isFree: () => onNow === null && walk.run === null,
+      isFree: () => plays.by() === null && walk.run === null,
       onDrag: (across) => {
         quiet();
         const { position: from, standsAt } = walk;
@@ -270,18 +250,6 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     walkedAt = now;
     goTo(walk.standsAt + way);
   };
-  /** One frame of the play that is on. */
-  const goOn = (now: OnNow, seconds: number, held: number): void => {
-    const { play, by, taken } = now;
-    const wasFeat = play.isFeat();
-    taken.stand.show((glass) => {
-      play.frame(seconds, held, glass);
-      return true;
-    });
-    if (!wasFeat && play.isFeat()) keep(now);
-    if (play.isOver()) leave();
-    else if (by === 'expert' && (held & ~was & PAD.button) !== 0) begin('you');
-  };
   const callOut = (standing: Standing | undefined): void => {
     const heard = speaker.heard();
     const isCalling = calling !== null && calling.standing === standing;
@@ -309,24 +277,23 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     }
     const standing = row.at(walk.standsAt);
     if (held !== was) standing?.stand.press(held);
-    if (onNow === null) {
-      if ((held & ~was & PAD.button) === 0) {
-        roam(time, keys);
-      } else {
-        begin('you');
-      }
+    const isPressed = (held & ~was & PAD.button) !== 0;
+    if (plays.by() === null) {
+      if (isPressed) begin('you');
+      else roam(time, keys);
     }
     if (isStill) {
       row.seek(walk.standsAt);
-      if (onNow === null) callOut(standing);
+      if (plays.by() === null) callOut(standing);
     }
-    if (onNow !== null) goOn(onNow, seconds, held);
+    plays.goOn(seconds, held);
+    if (plays.by() === 'expert' && isPressed) begin('you');
     const { standsAt } = walk;
     row.show({
       standsAt,
       clockNow: now,
       sinceLast: gone,
-      isInPlay: onNow !== null,
+      isInPlay: plays.by() !== null,
       isStill,
     });
     // Measured while the row moves, a cabinet has the browser lay out the whole page anew.
@@ -343,7 +310,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (document.hidden && onNow !== null) keep(onNow);
+      if (document.hidden) plays.shelve();
     },
     { signal },
   );
@@ -365,7 +332,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
       goTo(thrown());
     },
     play: () => {
-      if (onNow?.by !== 'you') begin('you');
+      if (plays.by() !== 'you') begin('you');
     },
     watch: () => {
       begin('expert');
@@ -374,7 +341,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     say,
     putBack,
     lay: (beside) => {
-      if (onNow?.by === 'you') return;
+      if (plays.by() === 'you') return;
       tell({ beside, trouble: null });
     },
     mute: (isMuted) => {

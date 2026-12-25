@@ -5,15 +5,6 @@ export {
   type Hatched,
 } from './model/address';
 export {
-  type Altered,
-  alteredBy,
-  type Held,
-  type Purse,
-  purseOf,
-  UNALTERED,
-  type WithAltered,
-} from './model/altered';
-export {
   arrivedHome,
   arrivedOn,
   lookingOut,
@@ -128,7 +119,6 @@ export {
   matchboxPriceOf,
   matchesPriceOf,
   RESURRECTION_TAX,
-  SCORE_PRICE,
   teleportTaxAfter,
 } from './model/price';
 export {
@@ -170,7 +160,6 @@ export {
 } from './model/rooms';
 export {
   endsOf,
-  type Holdings,
   isSold,
   isViewers,
   type Lots,

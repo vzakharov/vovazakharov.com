@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { z } from 'zod';
 
-import type { PlayerPage } from './rehearsal-rig';
+import type { PlayerPage } from './rehearsal-page';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';

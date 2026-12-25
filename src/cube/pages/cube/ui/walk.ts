@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { shownId } from '@/cube/entities/player';
 import {
   type Facing,
   farSideOf,
@@ -7,6 +8,7 @@ import {
   type Room,
   type Sign,
 } from '@/cube/entities/world';
+import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   type Aim,
   aimFor,
@@ -32,8 +34,7 @@ import {
 
 import { halfAcrossOf } from '../lib/camera';
 import type { Follow } from '../lib/fragment';
-import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
-import { shownId } from '../lib/public-id';
+import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import {
   followPlanted,
   pushCheat,
@@ -54,7 +55,6 @@ import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
 import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
-import type { World } from './world';
 import { worldHand } from './world-hand';
 
 /**

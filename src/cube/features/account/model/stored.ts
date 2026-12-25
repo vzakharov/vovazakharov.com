@@ -1,4 +1,4 @@
-import { IDENTITY, type Identity } from './identity';
+import { IDENTITY, type Identity } from '@/cube/entities/player';
 
 const IDENTITY_KEY = 'cube.player';
 

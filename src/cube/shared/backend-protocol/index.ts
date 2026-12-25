@@ -9,9 +9,13 @@ export {
   MATCHBOX_HOLDS,
   overlaid,
   type Recorded,
+  SCORE_PRICE,
   type ScoredAt,
   scoresAt,
+  type Sold,
   thingOf,
+  type ToldGame,
+  type WithSold,
   type Writing,
 } from './ledger';
 export {
@@ -37,6 +41,7 @@ export {
   WAY_THROUGH,
 } from './presence';
 export {
+  ARCADE_KEY,
   type AtMachine,
   type Coin,
   LONGEST_PLAY,

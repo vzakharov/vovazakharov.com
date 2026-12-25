@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { Held } from '@/cube/entities/world';
-
-import { useTold } from './use-world';
+import type { Held } from '@/cube/entities/ledger';
+import { useTold } from '@/cube/widgets/session';
 
 /** The key that opens what the player carries, by position as the walk's are. */
 const KEY = 'KeyI';

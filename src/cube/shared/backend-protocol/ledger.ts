@@ -30,6 +30,14 @@ export const MOUNT = z.object({
   onPost: z.boolean(),
 });
 
+/** What a room's sale leaves of it: whose it is, by public ID, and its sign. */
+const LOT = z.object({ owner: BYTES_32, mount: MOUNT });
+
+/** The rooms anybody has bought, by `roomKey`. */
+export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
+
+export type WithSold = { sold: Sold };
+
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
 
@@ -42,17 +50,21 @@ const RECORDED = z.object({
 
 export type Recorded = z.infer<typeof RECORDED>;
 
+/** What putting a score on an arcade machine costs, in whole cubles, the same on every floor. */
+export const SCORE_PRICE = 9;
+
 const COUNTED = z.number().int().nonnegative();
 
-/**
- * What a table of scores is of: a machine, and the game it held when they were
- * recorded, which is what `text` says in that `version` of the language.
- */
-const SCORED = z.object({
-  machine: MACHINE,
+/** A game: what `text` says in that `version` of the language. */
+const TOLD_GAME = z.object({
   text: SENTENCE,
   version: z.object({ major: COUNTED, minor: COUNTED }),
 });
+
+export type ToldGame = z.infer<typeof TOLD_GAME>;
+
+/** What a table of scores is of: a machine, and the game it held when they were recorded. */
+const SCORED = TOLD_GAME.extend({ machine: MACHINE });
 
 export type ScoredAt = z.infer<typeof SCORED>;
 
@@ -73,11 +85,7 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  */
 export const ENTRY = z.discriminatedUnion('about', [
   OF_ROOM.extend({ about: z.literal('find') }),
-  OF_ROOM.extend({
-    about: z.literal('room'),
-    owner: BYTES_32,
-    mount: MOUNT,
-  }),
+  OF_ROOM.extend({ ...LOT.shape, about: z.literal('room') }),
   OF_ROOM.extend({
     about: z.literal('mannequin'),
     beat: z.number().int().nullable(),

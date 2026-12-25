@@ -1,12 +1,8 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import type { Counted } from '@/cube/shared/lib/clock';
-import {
-  type Altered,
-  hasPortals,
-  roomKey,
-  type Setting,
-} from '@/cube/entities/world';
+import type { Altered } from '@/cube/entities/ledger';
+import { hasPortals, roomKey, type Setting } from '@/cube/entities/world';
 
 import { SIDES } from '../../solid';
 import { type HappeningKind, kindAt, lastsOf, type Pace, PACES } from './kinds';

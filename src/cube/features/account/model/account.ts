@@ -1,11 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Refusal } from '@/cube/shared/backend-protocol';
+import type { Identity } from '@/cube/entities/player';
 
 import { forgotten, opened } from './backend';
 import { dropKey, freshKey, keepKey, keptKey } from './drive';
 import { askGoogle } from './google';
-import type { Identity } from './identity';
 import { dropWallets, remember, rememberedIdentity, storage } from './stored';
 
 /** What Google's answer is for: signing in, or deleting the player's data. */

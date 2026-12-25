@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  use,
+  useCallback,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+
+import { KeeperContext } from '@/arcade/widgets/machine';
 
 import { Cabinet, type Look } from '../../cabinet';
 import { Insides } from '../../insides';
@@ -24,27 +32,33 @@ const EACH_SIDE = 2;
 /** The light of a machine that is still starting up. */
 const UNLIT = [90, 90, 130];
 
-type HallProps = {
+export type WithCorner = {
+  /** What hangs in the corner of the hall, for whoever put the page together. */
+  corner?: ReactNode;
+};
+
+type HallProps = WithCorner & {
   /** The address of the picture the carpet repeats. */
   carpet: string;
 };
 
 /** The hall, with the part of the row that can be seen from where somebody stands. */
-export function Hall({ carpet }: HallProps) {
+export function Hall({ carpet, corner }: HallProps) {
+  const keeper = use(KeeperContext);
   const [sights] = useState(sightStore);
   const [visit, setVisit] = useState<Visit | null>(null);
   const sight = useSyncExternalStore(sights.subscribe, sights.now, sights.now);
   const enter = useCallback(
     (hall: HTMLDivElement | null) => {
       if (hall === null) return;
-      const entered = visitTo(hall, sights);
+      const entered = visitTo(hall, sights, keeper);
       setVisit(entered);
       return () => {
         entered.dispose();
         setVisit(null);
       };
     },
-    [sights],
+    [sights, keeper],
   );
   const { standsAt, nearest, game, playing, beside, isDark, games } = sight;
   const { isRewired, unread } = sight;
@@ -92,6 +106,9 @@ export function Hall({ carpet }: HallProps) {
       </div>
       <div className={classes['lights']} data-out={isDark || undefined} />
       {playing !== 'you' && <Sign {...{ standsAt, visit }} />}
+      <div className={classes['corner']} data-own>
+        {corner}
+      </div>
       {unread !== null && beside === 'nothing' && (
         <Slip {...{ unread, standsAt, visit }} />
       )}

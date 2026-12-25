@@ -1,6 +1,7 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
-import type { Altered, Setting } from '@/cube/entities/world';
+import type { Altered } from '@/cube/entities/ledger';
+import type { Setting } from '@/cube/entities/world';
 
 import {
   type Act,

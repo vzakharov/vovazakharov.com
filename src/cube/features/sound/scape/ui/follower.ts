@@ -8,7 +8,7 @@ import { bufferOf } from './buffer';
 export type WithContext = { context: AudioContext };
 
 /** Where what makes its own sound plays it. */
-export type Speaker = WithContext & { out: AudioNode };
+type Speaker = WithContext & { out: AudioNode };
 
 /** A place in the room that something else plays into, on the one strand it has. */
 export type Outlet = Movable<'heard'> & Speaker;

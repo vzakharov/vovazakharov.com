@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Sold } from '@/cube/shared/backend-protocol';
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
@@ -15,7 +16,7 @@ import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
 import { type Room, roomKey } from './room';
 import { parent, stepped, STEPS, type View } from './rooms';
-import { lotSign, type Sold } from './sale';
+import { lotSign } from './sale';
 import type { DoorWall } from './wall-frame';
 
 const rolled = maze('8675309');

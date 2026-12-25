@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { ARCADE_KEY } from '@/cube/shared/backend-protocol';
 import { roomKey } from '@/cube/entities/world';
 
-import { deathIn, DEEP, idOf, standing } from './world.test-kit';
+import { deathIn, DEEP, IDLE, idOf, LOT, standing } from './world.test-kit';
 
 const MACHINE = `${roomKey(DEEP)}/0`;
 const TAKE = { seat: 'take', machine: MACHINE } as const;
@@ -39,5 +40,66 @@ describe('a seat at an arcade machine', () => {
       seat: 'free',
       machine: MACHINE,
     });
+  });
+});
+
+/** A world, and all its beings are told of where players are: a room, or null for out of them all. */
+function minded() {
+  const heard: Array<string | null> = [];
+  const world = standing({
+    inhabited: () => ({
+      ...IDLE,
+      whereabouts: (_, { room }) => {
+        heard.push(room);
+      },
+      parted: () => {
+        heard.push(null);
+      },
+    }),
+  });
+  return { ...world, heard: () => heard.splice(0) };
+}
+
+describe('a page at the arcade', () => {
+  const ANNA = idOf(1);
+
+  it('has its player nowhere in the rooms, coming or going', async () => {
+    const { page, signedIn, heard } = minded();
+    const watching = page();
+    await watching.watch(DEEP);
+    const before = watching.told.length;
+    const anna = await signedIn(ANNA);
+    await anna.sit({ seat: 'take', machine: ARCADE_KEY });
+    await anna.sit({ seat: 'coin', text: 'hunt by shoot #7', seed: 7 });
+    anna.close();
+    assert.equal(watching.told.length, before);
+    assert.deepEqual(heard(), []);
+  });
+
+  it('does not keep them in the rooms once the page that walks there is closed', async () => {
+    const { signedIn, heard } = minded();
+    const arcade = await signedIn(ANNA);
+    const cube = await signedIn(ANNA);
+    await cube.stand(DEEP);
+    heard();
+    cube.close();
+    assert.deepEqual(heard(), [roomKey(DEEP), null]);
+    arcade.close();
+    assert.deepEqual(heard(), []);
+  });
+
+  it('is not taken home with them', async () => {
+    const world = minded();
+    const arcade = await world.signedIn(ANNA);
+    const cube = await world.signedIn(ANNA);
+    await cube.stand(DEEP);
+    // Turned up elsewhere by its address, and back.
+    await cube.arrive(LOT);
+    assert.equal(await cube.ask({ do: 'back' }), null);
+    world.heard();
+    cube.close();
+    assert.deepEqual(world.heard(), [roomKey(DEEP), null]);
+    arcade.close();
+    assert.deepEqual(world.heard(), []);
   });
 });

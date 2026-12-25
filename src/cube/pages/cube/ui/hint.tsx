@@ -2,16 +2,16 @@ import type { ReactNode } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
+import type { WithCubles } from '@/cube/entities/cuble';
 import type { Said } from '@/cube/features/player';
+import { useTold, world } from '@/cube/widgets/session';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import classes from './cube.module.scss';
-import type { WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine, PriceTag } from './matches-line';
 import { OwedTag, type WithWayBack } from './owed-tag';
 import type { PillCopy, PillPrompt } from './pill-prompt';
-import { useTold, world } from './use-world';
 
 type HintProps = WithCubles &
   WithWayBack & {

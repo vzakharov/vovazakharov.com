@@ -1,7 +1,7 @@
 import { dot3 } from '@/gpu/shared/view';
 
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   blended,
   type InRoom,
   minus,

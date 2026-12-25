@@ -7,9 +7,13 @@ import {
   TICKS,
 } from '@/arcade/entities/game';
 
-import { LONGEST_PLAY, type Recorded } from '@/cube/shared/backend-protocol';
+import {
+  ARCADE_KEY,
+  LONGEST_PLAY,
+  type Recorded,
+  SCORE_PRICE,
+} from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import { SCORE_PRICE } from '@/cube/entities/world';
 
 import type { Playing } from '@/cube-backend/entities/presence';
 
@@ -64,11 +68,16 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
     if (atPlay === null) return () => 'nothing-there';
     const { machine, play } = atPlay;
     const { seed, text, presses, until: ticks } = play;
-    const at = { machine, text, version: LANGUAGE_VERSION };
+    const game = { text, version: LANGUAGE_VERSION };
+    const at = { machine, ...game };
     const isRecorded = (best: readonly Recorded[]): boolean =>
       best.some((row) => row.seed === seed);
     // One whose answer was lost on the way is asked for again, and paid for once.
     if (isRecorded(ledger.bestAt(at))) return () => null;
+    /** Whether it is of a room: whoever watched it there has all its presses, and gets nothing by them at the arcade. */
+    const isOfRoom = (): boolean =>
+      machine === ARCADE_KEY && isRecorded(ledger.wonIn(game));
+    if (isOfRoom()) return () => 'no-score';
     if (ledger.pocketOf(asker).balance < SCORE_PRICE) return () => 'short';
     const outcome = isDue(asker, ticks)
       ? await judged({ seed, text, presses, ticks })
@@ -78,6 +87,7 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       const { score } = outcome;
       const before = ledger.bestAt(at);
       if (isRecorded(before)) return null;
+      if (isOfRoom()) return 'no-score';
       if (!isListed(before, score)) return 'no-place';
       const denied = charged(floor, account, SCORE_PRICE);
       if (denied !== null) return denied;

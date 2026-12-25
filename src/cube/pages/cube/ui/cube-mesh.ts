@@ -1,9 +1,9 @@
 import type { WithOnError } from '@/kernel/shared/typings';
 
+import type { Altered } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
-  type Altered,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,

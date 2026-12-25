@@ -1,6 +1,6 @@
 'use client';
 
-import './mantine-sheets';
+import '@/cube/shared/dialog-sheets';
 
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
@@ -9,11 +9,11 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Matchbox } from '@/cube/shared/backend-protocol';
+import { Cubles, type CublesDialog } from '@/cube/entities/cuble';
 import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
-import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import { Sins, type WithSins } from './sins';

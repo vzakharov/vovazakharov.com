@@ -1,17 +1,17 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import type { Altered, Purse } from '@/cube/entities/ledger';
 import {
-  type Altered,
   chargeFor,
   fineOf,
   pocketed,
-  type Purse,
   type Room,
   roomKey,
   type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet } from '@/cube/features/happenings';
+import type { WorldLink } from '@/cube/features/link';
 import {
   type Aim,
   type Answered,
@@ -34,7 +34,6 @@ import type {
   Tagged,
 } from '../lib/matches-prompt';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
-import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
 /** Seconds a refusal stays told. */

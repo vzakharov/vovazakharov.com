@@ -55,9 +55,6 @@ export const teleportTaxAfter = (paid: number): number =>
  */
 export const RESURRECTION_TAX = 50;
 
-/** What putting a score on an arcade machine costs, in whole cubles, the same on every floor. */
-export const SCORE_PRICE = 9;
-
 /** What taking `count` loose matches on floor `n` costs, in whole cubles. */
 export const matchesPriceOf = (n: number, count: number): number =>
   count * appreciated(MATCH_PRICE, n);

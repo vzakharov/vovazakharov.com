@@ -1,4 +1,5 @@
 import type { Laddered } from '@/cube/entities/island';
+import type { WithAltered } from '@/cube/entities/ledger';
 import type {
   Ajar,
   InRoomOf,
@@ -8,7 +9,6 @@ import type {
   Quad,
   Room,
   Whereabouts,
-  WithAltered,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 

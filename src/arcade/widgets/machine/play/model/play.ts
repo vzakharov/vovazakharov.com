@@ -22,5 +22,7 @@ export type Playing = Running &
 /** Somebody's play, which can be had again from what is kept of it. */
 export type Play = Playing & Replayable;
 
+export type WithPlay = { play: Play };
+
 /** What a play is heard through; null for one in silence. */
 export type Heard = { context: AudioContext; out: AudioNode } | null;

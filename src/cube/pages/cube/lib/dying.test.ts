@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { RUN_SPEED } from '@/cube/shared/lib/body';
-import { offTo, type Pose, UNALTERED } from '@/cube/entities/world';
+import { UNALTERED } from '@/cube/entities/ledger';
+import { offTo, type Pose } from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
 
 import {

@@ -1,4 +1,5 @@
 import {
+  BOARD_NIB,
   type Glyph,
   measure,
   paintStrokes,
@@ -14,8 +15,6 @@ import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
 const WIDTH = 512;
 const HEIGHT = 256;
 const BORDER = 14;
-/** The nib's width, as a share of the capitals' height. */
-export const BOARD_NIB = 0.15;
 
 /** A board being lettered: its canvas, and the two ways ink goes on it. */
 type Lettered = {

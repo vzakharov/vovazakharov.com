@@ -11,6 +11,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { WithAltered } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   chargeFor,
@@ -35,7 +36,6 @@ import {
   settingOf,
   straightSteps,
   traits,
-  type WithAltered,
 } from '@/cube/entities/world';
 import {
   lightableIn,
