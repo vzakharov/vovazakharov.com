@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 699,
+    "inputTokens": 703,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1637524,
-    "cacheReadTokens": 82790897,
-    "outputTokens": 205277,
+    "cacheWrite1hTokens": 1638176,
+    "cacheReadTokens": 83100310,
+    "outputTokens": 205319,
     "thinkingTokens": 53002,
-    "responses": 351,
-    "costUsd": 33.7667074
+    "responses": 352,
+    "costUsd": 33.834662
   },
   "estimate": {
     "at": "2026-12-25T12:44:11.658Z",
@@ -79,18 +79,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpuQe9L6Hs2uB8EhGS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:46:47.560Z",
-  "lastResponseAt": "2026-12-25T15:39:23.701Z",
+  "lastResponseAt": "2026-12-25T15:39:32.168Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 35.101662400000016,
   "ownTurns": {
-    "inputTokens": 699,
+    "inputTokens": 703,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1637524,
-    "cacheReadTokens": 82790897,
-    "outputTokens": 205277,
+    "cacheWrite1hTokens": 1638176,
+    "cacheReadTokens": 83100310,
+    "outputTokens": 205319,
     "thinkingTokens": 53002,
-    "responses": 351,
-    "costUsd": 33.7667074
+    "responses": 352,
+    "costUsd": 33.834662
   },
   "subagents": {
     "inputTokens": 0,
@@ -104,14 +104,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 699,
+      "inputTokens": 703,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1637524,
-      "cacheReadTokens": 82790897,
-      "outputTokens": 205277,
+      "cacheWrite1hTokens": 1638176,
+      "cacheReadTokens": 83100310,
+      "outputTokens": 205319,
       "thinkingTokens": 53002,
-      "responses": 351,
-      "costUsd": 33.7667074
+      "responses": 352,
+      "costUsd": 33.834662
     }
   },
   "warnings": [],
@@ -267,7 +267,7 @@
           "Bash": 1
         },
         "estimatedTokens": 358,
-        "estimatedUsd": 0.005656400000000001
+        "estimatedUsd": 0.005728
       },
       "billedUsd": null
     }
