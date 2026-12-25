@@ -1,0 +1,32 @@
+// The lines over the view, clear of the hands: one column, each under whatever
+// is up above it, so that none is ever over another.
+.hung {
+  // Not fixed, which would keep the balance's `z-index` to this column: a
+  // room's price is told of over the dialog it was paid in.
+  position: absolute;
+  top: 9%;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+
+  // Below the buttons a touch screen has up there.
+  @media (hover: none) {
+    top: 88px;
+  }
+}
+
+// A tax's comes first, to stay put whatever comes under it: its way back is
+// pressed against the clock. There is always room for two, one with a way back
+// a finger tall, so that nothing below moves as the hand passes things by.
+.tags {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  min-height: 84px;
+}

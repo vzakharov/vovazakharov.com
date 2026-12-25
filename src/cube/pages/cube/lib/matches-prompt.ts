@@ -4,11 +4,15 @@ import type { Denial, Priced, Taxed } from '@/cube/shared/backend-protocol';
 export type Refusal = Denial | 'away';
 
 /**
- * A price tag: what a press would charge for, and how much, or a tax just paid.
- * The `welcome`'s says it is a gift.
+ * A price tag: what a press would charge for, how much, and the `tax` it would
+ * take as well, if any; or a tax just paid. The `welcome`'s says it is a gift,
+ * and to `strike` a match costs nothing either, but for that tax.
  */
 export type Tag =
-  | (Priced & { on: 'matchbox' | 'match' | 'welcome' | 'arson' })
+  | (Priced & {
+      on: 'matchbox' | 'match' | 'welcome' | 'arson' | 'strike';
+      tax: number | null;
+    })
   | Taxed;
 
 export type Tagged = { tag: Tag };
@@ -28,5 +32,8 @@ export type Line =
   | { says: PuttingAway; key: string | null }
   | { says: 'refused'; why: Refusal };
 
+/** What there is to say of matches, null where there is nothing. */
+export type WithLine = { line: Line | null };
+
 /** What the page shows about matches: a line, and a tag on what a press would be charged for. */
-export type MatchesPrompt = { line: Line | null; tag: Tag | null };
+export type MatchesPrompt = WithLine & { tag: Tag | null };

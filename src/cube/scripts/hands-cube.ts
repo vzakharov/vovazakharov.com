@@ -92,13 +92,17 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     );
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'matchbox', price: matchboxPriceOf(n, box.matches) },
+      tag: {
+        on: 'matchbox',
+        price: matchboxPriceOf(n, box.matches),
+        tax: null,
+      },
     });
     await shoot(frame(`lying-${what}.jpg`), eyeOn(box.room, box.at, 0.15, 0.2));
     const { room, at } = findOn('matches', n, up);
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'match', price: matchesPriceOf(n, 1) },
+      tag: { on: 'match', price: matchesPriceOf(n, 1), tax: null },
     });
     await shoot(frame(`lying-${what}-matches.jpg`), eyeOn(room, at, 0.15, 0.2));
     await prompt(null);
@@ -230,7 +234,7 @@ async function strike(page: CubePage): Promise<void> {
       const found = frameAt(played, when, phase);
       await prompt({
         line: says === null ? null : { says },
-        tag: { on: 'arson', price: fineOf(n) },
+        tag: { on: 'arson', price: fineOf(n), tax: null },
       });
       await shoot(frame(`strike-${what}-${phase}.jpg`), ...stagedHands(found));
     });
@@ -340,7 +344,10 @@ async function welcome(page: CubePage): Promise<void> {
   const find = await welcomed();
   const { room, at } = find;
   await shoot(frame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
-  await prompt({ line: { says: 'take' }, tag: { on: 'welcome', price: 0 } });
+  await prompt({
+    line: { says: 'take' },
+    tag: { on: 'welcome', price: 0, tax: null },
+  });
   await shoot(frame('welcome-near.jpg'), eyeOn(room, at, 0.14));
   await prompt(null);
   await taking(page, 'welcome', find);

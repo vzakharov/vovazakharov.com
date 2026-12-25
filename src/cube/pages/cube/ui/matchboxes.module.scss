@@ -1,5 +1,3 @@
-@use './lines';
-
 // A matchbox from above: its label, and the striker down its near side.
 .label {
   display: block;
@@ -10,14 +8,12 @@
 }
 
 // The boxes the number keys take out, told at a press of one and gone by
-// themselves: under the tags, clear of the hands and the line below them.
+// themselves.
 .row {
-  @include lines.across(24px);
-  @include lines.hung(lines.$tags);
-
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;

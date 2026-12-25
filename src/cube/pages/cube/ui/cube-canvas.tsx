@@ -18,14 +18,13 @@ import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { HungLines } from './hung-lines';
 import { Inventory } from './inventory';
 import { MatchCount } from './match-count';
-import { MatchboxRow } from './matchbox-row';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
-import { SpentLine, type WithTold } from './spent-line';
-import { ToldLine } from './told-line';
+import type { WithTold } from './spent-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -138,7 +137,7 @@ export function CubeCanvas({
   }, [hold]);
   const held = useAccount(openAccount);
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift } = useTold();
+  const { altered, purse } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
   const lots = useCallback(() => lotsRef.current, []);
@@ -269,6 +268,8 @@ export function CubeCanvas({
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
+  /** Whether nothing the player opened is over it. */
+  const isUncovered = offer === null && !inventoryOpen;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -311,13 +312,6 @@ export function CubeCanvas({
         </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <ToldLine
-        {...{ gift }}
-        isHome={visit.start?.ashore === null}
-        copy={toldCopy}
-        onThanked={world.thanked}
-      />
-      {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
         {isPlaying && (
           <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
@@ -331,10 +325,19 @@ export function CubeCanvas({
           />
         )}
       </Atlas>
-      <Hint
-        prompt={offer === null && !inventoryOpen ? matches : null}
-        isTaxRead={isRead && offer === null && !inventoryOpen}
+      <HungLines
+        {...{ isRead }}
+        prompt={isUncovered ? matches : null}
+        isTaxRead={isRead && isUncovered}
         onBack={goOn}
+        isHome={visit.start?.ashore === null}
+        copy={hints.matches}
+        {...pick(offerCopy, 'cubles', 'andTax')}
+        told={toldCopy}
+        {...{ boxes, presses, out }}
+      />
+      <Hint
+        line={(isUncovered ? matches?.line : null) ?? null}
         {...{ pill, isHandsUp }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}
@@ -348,7 +351,6 @@ export function CubeCanvas({
       >
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
-      <MatchboxRow {...{ boxes, presses, out }} />
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}

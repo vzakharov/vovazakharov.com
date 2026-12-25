@@ -3,9 +3,10 @@
  * Worker on this machine: by an address far from where they were, which is
  * taxed once it has waited, by loading the page again, which is not, and by an
  * address put into the open page, from which they go back by the tag, then by
- * the browser, neither of them taxed, and where they then stay; then on a
- * phone, where the tag is tapped. Both places are by a matchbox, whose price
- * is to be on the screen with the tax's.
+ * the browser, neither of them taxed, and where they then stay; by taking a
+ * matchbox before the tax is, which has them pay for both at once; and on a
+ * phone, where the tag is tapped. Every place is by a matchbox, whose price is
+ * to be on the screen with the tax's, and with the tax in it while that is owed.
  *
  *   pnpm rehearse:tax                 # frames to tmp/cube/tax/
  *   pnpm rehearse:tax --out <dir>     # frames there instead
@@ -26,7 +27,12 @@ import {
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-import { eyeByBox, settingsOf } from './lib/rehearsal-places';
+import {
+  eyeByBox,
+  eyeBySign,
+  forSaleOn,
+  settingsOf,
+} from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
 
@@ -39,7 +45,12 @@ const FRAMES = framesIn('tax');
 const placeOn = async (n: number): Promise<Pose> =>
   eyeByBox(await settingsOf(n, 40), 0);
 
-const [HOME, FAR] = [await placeOn(20), await placeOn(30)];
+const [HOME, FAR, SHOP] = [
+  await placeOn(20),
+  await placeOn(30),
+  await placeOn(25),
+];
+const LOT = eyeBySign(await forSaleOn(22, 40));
 
 /** What `page` has been told it paid for turning up, since it was last loaded. */
 const taxes = async (page: PlayerPage): Promise<number[]> =>
@@ -52,10 +63,10 @@ const saying = (element: 'p' | 'button', what: string): string =>
 /** Page source for whether the tag of a tax that has been taken is up. */
 const TAGGED = `(${saying('p', 'Teleportation tax')} !== undefined)`;
 
-/** Page source for whether the price of the matchbox in reach is up, with no line told over it. */
-const PRICED = `(() => {
+/** Page source for whether the price of the matchbox in reach is up, `hasTax` or not, with no line told over it. */
+const priced = (hasTax: boolean): string => `(() => {
   const tag = ${saying('p', 'Matchbox')};
-  if (tag === undefined) return false;
+  if (tag?.textContent.includes('+ tax') !== ${String(hasTax)}) return false;
   const { top, bottom } = tag.getBoundingClientRect();
   return [...document.querySelectorAll('output')].every((line) => {
     const { y, height } = line.getBoundingClientRect();
@@ -79,21 +90,30 @@ const NOTES_TAG = `(() => {
   new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
 })()`;
 
-/** Stops the tag of a tax and what falls under it when both are up: a slow machine takes its picture long after. */
-const HOLDS_TAG = `new Promise((done) => {
-  const look = () => {
-    const moving = document.getAnimations();
-    const isUp = moving.some(({ effect }) =>
-      effect.target.textContent.startsWith('Teleportation tax'));
-    if (!isUp) return requestAnimationFrame(look);
-    for (const each of moving) {
-      each.pause();
-      each.currentTime = 700;
-    }
-    done();
-  };
-  look();
-})`;
+/** Page source for the row of matchboxes and the line of the balance, each undefined where it is not up. */
+const ROW = `document.querySelector('ol')?.getBoundingClientRect()`;
+const BALANCE = `[...document.querySelectorAll('output')].find(({ textContent }) => textContent.startsWith('Cubles spent') || textContent.includes('−'))?.getBoundingClientRect()`;
+
+/**
+ * Stops whatever comes and goes by itself on `page` once `isUp`, page source:
+ * a slow machine takes its picture long after.
+ */
+const held = async (page: PlayerPage, isUp: string): Promise<unknown> =>
+  page.evaluate(
+    `new Promise((done) => {
+      const look = () => {
+        if (!(${isUp})) return requestAnimationFrame(look);
+        for (const each of document.getAnimations()) {
+          each.pause();
+          each.currentTime = 700;
+        }
+        done();
+      };
+      look();
+    })`,
+    z.unknown(),
+    { awaitPromise: true },
+  );
 
 /**
  * Resolves once `page` has been told of `count` taxes, the last for coming to
@@ -164,17 +184,24 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     page.shoot(path.join(FRAMES, `${what}.jpg`));
   /** Shoots the tag of a tax owed and the price under it, the clock stopped at them. */
   const shootOwed = async (what: string): Promise<void> => {
-    await once(async () => isSo(page, PRICED), 'No price was shown by the tax');
+    await once(
+      async () => isSo(page, priced(true)),
+      'No price was shown with the tax in it',
+    );
     await hurry(worldNow(), 0);
     await page.drawn(3);
-    assert.ok(await isSo(page, `${OWED} && ${PRICED}`));
+    assert.ok(await isSo(page, `${OWED} && ${priced(true)}`));
     await shoot(what);
     await hurry(worldNow(), SLOWLY);
   };
   /** Shoots the tag of a tax taken, held as it comes up, and the price under it. */
   const shootTaken = async (what: string): Promise<void> => {
-    await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
-    assert.ok(await isSo(page, `${TAGGED} && ${PRICED}`));
+    await held(page, TAGGED);
+    // The hand words its tag anew on the next frame.
+    await once(
+      async () => isSo(page, `${TAGGED} && ${priced(false)}`),
+      'No price was shown by the tax, or one with a tax still in it',
+    );
     await shoot(what);
   };
   /** Resolves once `page` has said where it is, and been answered if that is taxed. */
@@ -245,6 +272,64 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await taxedFor(page, HOME, 1, 1);
   await shootTaken('tag');
 
+  // A matchbox and the tax by one press, then the row of what there is to strike.
+  await hurry(worldNow(), SLOWLY);
+  await page.standAt(SHOP);
+  await owedOn(page, 1);
+  await once(async () => isSo(page, priced(true)), 'No price in the shop');
+  await page.press('KeyE');
+  await held(page, `${TAGGED} && ${BALANCE} !== undefined`);
+  await taxedFor(page, SHOP, 1, 2);
+  await page.press('Digit1');
+  await held(page, `${ROW} !== undefined`);
+  assert.ok(await isSo(page, `${BALANCE}.bottom <= ${ROW}.top`));
+  await shoot('taken-with-the-tax');
+
+  // A match struck pays the tax too, so it has a tag of its own till then.
+  await page.standAt({ ...HOME, yaw: HOME.yaw + Math.PI });
+  await owedOn(page, 1);
+  await page.press('Digit1');
+  await once(
+    async () => isSo(page, `${saying('p', 'Lighting a match')} !== undefined`),
+    'No tax was shown on a match',
+  );
+  await shoot('owed-with-a-match');
+  await page.press('KeyB');
+  await forgiven(page, 'the tag, a match in hand');
+
+  // The dialogs whose buttons take it: the offer of a room, and the way to it from the menu.
+  const isIn = async (within: string): Promise<void> =>
+    once(
+      async () =>
+        isSo(
+          page,
+          `document.querySelector('${within}')?.textContent.includes('+ tax') === true`,
+        ),
+      `No tax was shown in ${within}`,
+    );
+  await page.standAt(LOT);
+  await owedOn(page, 1);
+  await page.press('KeyE');
+  await isIn('[role=dialog]');
+  await sleep(500);
+  await shoot('owed-in-an-offer');
+  await page.click('Buy');
+  await held(page, `${BALANCE} !== undefined`);
+  await shoot('bought-with-the-tax');
+  await taxedFor(page, LOT, 1, 3);
+
+  await page.standAt(HOME);
+  await owedOn(page, 1);
+  await page.press('Escape');
+  await page.click('Your rooms');
+  await isIn('dialog section button');
+  await shoot('owed-in-the-menu');
+  await page.evaluate(
+    `document.querySelector('dialog section button').click()`,
+    z.unknown(),
+  );
+  await taxedFor(page, HOME, 1, 4);
+
   await phoned(page.send);
   await hurry(worldNow(), SLOWLY);
   await page.standAt(FAR);
@@ -256,6 +341,6 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.standAt(FAR);
   await owedOn(page, 1);
   await hurry(worldNow(), 1);
-  await taxedFor(page, FAR, 1, 2);
+  await taxedFor(page, FAR, 1, 5);
   await shootTaken('tag-on-a-phone');
 });

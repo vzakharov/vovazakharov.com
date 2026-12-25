@@ -158,6 +158,13 @@ export function eyeBy(room: Room, target: Vec3, away: number): Pose {
   );
 }
 
+/** How high a sign's middle hangs, in room sides. */
+const SIGN_AT = 0.3;
+
+/** An eye by the sign of a room for sale, near enough to press it. */
+export const eyeBySign = ({ room, sign: { at } }: Signed): Pose =>
+  eyeBy(room, [at.u, SIGN_AT, at.v], 0.3);
+
 /** An eye by the `turn`th matchbox of `matches` at least among `settings`. */
 export function eyeByBox(
   settings: readonly Setting[],

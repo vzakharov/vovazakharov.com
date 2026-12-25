@@ -92,8 +92,15 @@
 .hint {
   @include lines.line;
 
+  position: fixed;
   bottom: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
   font-size: 15px;
+  pointer-events: none;
+  user-select: none;
 }
 
 // With a matchbox in the hands, under them.
@@ -134,7 +141,6 @@
 // A line gone by itself: the day's cubles, or where a death has left the player.
 .told {
   @include lines.line;
-  @include lines.hung(lines.$tags);
 
   animation: told 7s ease-in-out forwards;
 }
@@ -200,10 +206,10 @@
   box-shadow: 0 0 0 6px rgb(0 0 0 / 20%);
 }
 
-// Clear of the tags over it, and of two lines told under them.
+// Over the hint that says what a tap does here, and two lines of it.
 .controlsUse {
   position: absolute;
-  top: max(26%, 228px);
+  bottom: calc(18% + 52px);
   left: 50%;
   margin: 0;
   transform: translateX(-50%);

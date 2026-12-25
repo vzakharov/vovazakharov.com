@@ -1,17 +1,5 @@
 @use './lines';
 
-// The tags over the view, clear of the hands. A tax's comes first, to stay put
-// whatever comes under it: its way back is pressed against the clock.
-.tags {
-  @include lines.across(24px);
-  @include lines.hung;
-
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-}
-
 // What a press would charge for, on a paper tag.
 .tag {
   @include lines.paper;

@@ -102,7 +102,11 @@ describe('worldHand by a matchbox', () => {
       loose,
     );
     assert.deepEqual(fits.line(), { says: 'take' });
-    assert.deepEqual(fits.tag(), { on: 'match', price: matchesPriceOf(1, 1) });
+    assert.deepEqual(fits.tag(), {
+      on: 'match',
+      price: matchesPriceOf(1, 1),
+      tax: null,
+    });
     for (const [held, why] of [
       [[], 'no-box'],
       [[MATCHBOX_HOLDS, MATCHBOX_HOLDS], 'full'],
@@ -223,7 +227,7 @@ describe('worldHand by the welcome matchbox', () => {
   it('is a gift, to a player with no cubles too', () => {
     const { line, tag, press } = atMatches(holding(0), welcome);
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'welcome', price: 0 });
+    assert.deepEqual(tag(), { on: 'welcome', price: 0, tax: null });
     assert.equal(press(), true);
   });
 
@@ -289,7 +293,7 @@ describe('worldHand with a match in the hands', () => {
     hand.follow(player, { aim: null, target: chest });
     assert.deepEqual(prompts.at(-1), {
       line: { says: 'light' },
-      tag: { on: 'arson', price: fineOf(1) },
+      tag: { on: 'arson', price: fineOf(1), tax: null },
     });
     const poor = handOf(holding(fineOf(1) - 1, 3)).hand;
     assert.equal(poor.fire(chest, player), false);
@@ -330,5 +334,56 @@ describe('worldHand with a match in the hands', () => {
       door: { ...ROOM, isEast: true, toward: 1, openFor: 0, shutAt: null },
     };
     assert.equal(lineWith({ state: 'lit' }, door), null);
+  });
+});
+
+describe('worldHand of a player who owes a tax', () => {
+  const TAX = 20;
+  const chest: Vec3 = [0.5, 0.2, 0.5];
+  const owing = (balance: number, ...counts: number[]) => ({
+    ...holding(balance, ...counts),
+    owed: () => ({ price: TAX }),
+  });
+  /** What a hand with a fresh match shows at `target`, over what `link` says. */
+  const shownWith = (link: Partial<WorldLink>, target: Vec3 | null) => {
+    const { hand, prompts } = handOf(link);
+    hand.follow({ ...PLAYER, match: FRESH }, { aim: null, target });
+    return prompts.at(-1);
+  };
+
+  it('says it with the price of what is in reach, unless the purse runs to the price alone', () => {
+    const price = matchboxPriceOf(1, 2);
+    const taxOf = (balance: number) => {
+      const { line, tag, press } = atMatches(owing(balance));
+      assert.deepEqual(line(), { says: 'take' });
+      assert.equal(press(), true);
+      return tag();
+    };
+    const on = 'matchbox';
+    assert.deepEqual(taxOf(price + TAX), { on, price, tax: TAX });
+    assert.deepEqual(taxOf(price + TAX - 1), { on, price, tax: null });
+  });
+
+  it('says it of a match to strike, which is otherwise free', () => {
+    const says = 'strike';
+    assert.deepEqual(shownWith(owing(TAX, 0, 3), null), {
+      line: { says, key: '1' },
+      tag: { on: says, price: 0, tax: TAX },
+    });
+    for (const free of [owing(TAX - 1, 0, 3), holding(TAX, 0, 3)]) {
+      assert.equal(shownWith(free, null)?.tag, null);
+    }
+  });
+
+  it('has it paid before the fine, by the match struck for it', () => {
+    const fine = { on: 'arson', price: fineOf(1), tax: TAX };
+    assert.deepEqual(shownWith(owing(fineOf(1) + TAX, 3), chest), {
+      line: { says: 'light' },
+      tag: fine,
+    });
+    assert.deepEqual(shownWith(owing(fineOf(1) + TAX - 1, 3), chest), {
+      line: { says: 'short' },
+      tag: fine,
+    });
   });
 });
