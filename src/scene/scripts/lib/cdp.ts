@@ -8,14 +8,6 @@ import { z } from 'zod';
 
 import { type Browser, start } from './chromium-process';
 import {
-<<<<<<< HEAD
-  type Candidate,
-  type Launched,
-  launchesOf,
-  noneSurvived,
-  passedOver,
-  PROBED_CORNER,
-=======
   type Attempt,
   attemptsOf,
   type Candidate,
@@ -24,12 +16,10 @@ import {
   noneSurvived,
   passedOver,
   PROBE_TIMEOUT_MS,
->>>>>>> origin/main
   rememberedVerdict,
   rememberVerdict,
   RGB,
   serveBlank,
-  shownIn,
   SURVIVED,
   type Tried,
   verdictKey,
@@ -158,7 +148,6 @@ export async function openTab(
   };
 }
 
-<<<<<<< HEAD
 const Captured = z.object({ data: z.string() });
 
 /** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
@@ -168,34 +157,10 @@ export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
     'base64',
   );
 
-/** The DevTools endpoint Chromium prints to stderr once it listens. */
-async function endpoint(chrome: ChildProcess): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let seen = '';
-    chrome.stderr?.on('data', (chunk: Buffer) => {
-      seen += chunk.toString();
-      const url = /DevTools listening on (ws:\/\/\S+)/.exec(seen)?.[1];
-      if (url !== undefined) resolve(url);
-    });
-    chrome.once('exit', (code) => {
-      reject(
-        new Error(
-          `Chromium exited (${String(code)}) before listening:\n${seen}`,
-        ),
-      );
-    });
-  });
-}
-
-/**
- * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
- * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them.
-=======
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
  * a container without a GPU has. The ANGLE backend is `launch`'s to add, since
  * which one shows a WebGPU canvas differs between machines.
->>>>>>> origin/main
  */
 export const WEBGPU_FLAGS: readonly string[] = [
   '--enable-unsafe-webgpu',
@@ -207,28 +172,21 @@ export const WEBGPU_FLAGS: readonly string[] = [
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
-<<<<<<< HEAD
- * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`,
- * on the first of `ANGLES`, that shows what is presented to a WebGPU canvas, a
- * passed-over `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict
- * cached under `tmp/`.
-=======
  * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
  * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
  * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
  * stderr and the verdict cached under `tmp/` for as long as the winner's version
  * stands, since a browser updates in place.
->>>>>>> origin/main
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
     ? launchWebGpu(flags)
-    : start({ binary: findChromium(), angle: 'swiftshader' }, flags);
+    : start(findChromium(), flags);
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
-  const candidates = launchesOf(chromiumCandidates());
+  const candidates = chromiumCandidates();
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
   if (remembered !== undefined) {
@@ -253,13 +211,8 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
     if (found === undefined) throw new Error(noneSurvived(tried, given));
     const notice = passedOver(given, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
-<<<<<<< HEAD
-    const { binary, angle, browser } = found;
-    rememberVerdict(key, { winner: { binary, angle }, notice });
-=======
     const { binary, angle, version, browser } = found;
     rememberVerdict(key, { winner: { binary, angle }, version, notice });
->>>>>>> origin/main
     return browser;
   } finally {
     page.close();
@@ -279,29 +232,6 @@ async function versionOf(browser: Browser): Promise<string> {
  * closing every other and adding it to `tried` with what it failed with.
  */
 async function firstSurviving(
-<<<<<<< HEAD
-  candidates: readonly Launched[],
-  flags: readonly string[],
-  origin: string,
-  tried: Tried[],
-): Promise<(Candidate & { browser: Browser }) | undefined> {
-  const [candidate, ...rest] = candidates;
-  if (candidate === undefined) return undefined;
-  let browser: Browser | undefined;
-  let version: string | undefined;
-  try {
-    browser = await start(candidate, flags);
-    const { product } = z
-      .object({ product: z.string() })
-      .parse(await browser.send('Browser.getVersion'));
-    version = product;
-    const failure = await probe(browser, origin);
-    if (failure === undefined) return { ...candidate, version, browser };
-    tried.push({ ...candidate, version, failure });
-  } catch (error) {
-    tried.push({
-      ...candidate,
-=======
   attempts: readonly Attempt[],
   flags: readonly string[],
   origin: string,
@@ -320,7 +250,6 @@ async function firstSurviving(
   } catch (error) {
     tried.push({
       ...attempt,
->>>>>>> origin/main
       version,
       failure: error instanceof Error ? error.message : String(error),
     });
@@ -343,43 +272,6 @@ async function probe(
   });
   await tab.send('Page.navigate', { url: origin });
   await loaded;
-<<<<<<< HEAD
-  const asked = async (source: string): Promise<string> =>
-    tab.evaluate(source, z.string(), { awaitPromise: true });
-  const survived = await asked(WEBGPU_PROBE);
-  const said =
-    survived === SURVIVED
-      ? await asked(
-          shownIn(await shotOf(tab, { format: 'png', clip: PROBED_CORNER })),
-        )
-      : survived;
-  await browser.send('Target.disposeBrowserContext', {
-    browserContextId: tab.contextId,
-  });
-  if (said === SURVIVED && errors.length === 0) return undefined;
-  return [said, ...errors].filter((line) => line !== SURVIVED).join('; ');
-}
-
-async function start(
-  { binary, angle }: Launched,
-  flags: readonly string[],
-): Promise<Browser> {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
-  const chrome = spawn(
-    binary,
-    [
-      '--headless=new',
-      '--no-sandbox',
-      '--remote-debugging-port=0',
-      `--use-angle=${angle}`,
-      '--enable-unsafe-swiftshader',
-      '--hide-scrollbars',
-      `--user-data-dir=${profile}`,
-      ...flags,
-      'about:blank',
-    ],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-=======
   const said = await tab.evaluate(WEBGPU_PROBE, z.string(), {
     awaitPromise: true,
   });
@@ -400,11 +292,10 @@ async function start(
 
 /** What a screenshot of the probe `tab` has just run shows amiss, if anything. */
 async function shownWrong(tab: Tab): Promise<string | undefined> {
-  const { data } = z
-    .object({ data: z.string() })
-    .parse(await tab.send('Page.captureScreenshot', { format: 'png' }));
+  const shot = await shotOf(tab, { format: 'png' });
   return misshown(
-    await tab.evaluate(middlePixel(data), RGB, { awaitPromise: true }),
->>>>>>> origin/main
+    await tab.evaluate(middlePixel(shot.toString('base64')), RGB, {
+      awaitPromise: true,
+    }),
   );
 }
