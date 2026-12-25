@@ -7,14 +7,15 @@ import type { Machine, Play } from '@/arcade/widgets/machine';
 import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
 
+import type { Heed } from '../lib/absorption';
 import { glidedTo, looksRather, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Holding, type Pad } from './arcade-pad';
 
-/** The machine somebody plays, as its cabinet is drawn for them. */
 /** What is held on a machine's panel, as `PAD`'s bits. */
 type Pressing = { bitsHeld: number };
 
+/** The machine somebody plays, as its cabinet is drawn for them. */
 type Played = Pressing &
   WithId & {
     /** Paints its glass as the play has it; false where there is none, and it is anybody's. */
@@ -48,6 +49,8 @@ export type Seat = Sitter & {
   /** Sits a body at `pose` down to the machine it could, if one is there. */
   take: (pose: Pose, machines: readonly StandingMachine[]) => boolean;
   played: () => Played | null;
+  /** What whoever sits attends to; null for nobody, or somebody getting up. */
+  heed: () => Heed | null;
 };
 
 /** Seconds the eye takes to a glass, and back. */
@@ -66,6 +69,8 @@ type Sitting = Pressing & {
   play: Play | null;
   /** Whether a play is wanted as soon as the machine can begin one. */
   isWanted: boolean;
+  /** Whether the play has had anything of their hands. */
+  isTaken: boolean;
   /** Seconds the play has yet to run on. */
   unspent: number;
   /** Seconds since the play was over. */
@@ -98,6 +103,7 @@ export function seatFor(
       now.play = machineAt(now.at).play(speaker());
       now.isWanted = now.play === null;
       now.sinceOver = 0;
+      now.isTaken = false;
     }
     return now.play;
   };
@@ -131,6 +137,7 @@ export function seatFor(
         bitsHeld: 0,
         play: null,
         isWanted: true,
+        isTaken: false,
         unspent: 0,
         sinceOver: 0,
       };
@@ -149,6 +156,7 @@ export function seatFor(
       // A press on a machine nobody plays is a coin in it.
       if (now.play === null && held > now.bitsHeld) now.isWanted = true;
       now.bitsHeld = held;
+      now.isTaken ||= now.play !== null && held !== 0;
       if (!isHeld) now.unspent += seconds;
       if (now.play?.isOver() === true) now.sinceOver += seconds;
       const seated = seatAt(now.at.built, now.stoodAt, aspect);
@@ -159,6 +167,12 @@ export function seatFor(
       if (sitting === null) return null;
       const { at, bitsHeld } = sitting;
       return { ...pick(at, 'id'), bitsHeld, paint };
+    },
+    heed: () => {
+      if (sitting === null || sitting.isLeaving) return null;
+      const { play, isTaken } = sitting;
+      const isPlaying = play !== null && isTaken && !play.isOver();
+      return { lives: isPlaying ? play.standing().lives : null };
     },
     hold: (bits) => {
       sitting?.pad.hold(bits);
