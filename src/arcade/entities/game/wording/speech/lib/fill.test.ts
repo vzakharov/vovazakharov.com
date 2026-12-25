@@ -41,7 +41,9 @@ describe('fill', () => {
       'TOUCH A LAMP TO PUT IT OUT.',
     );
     assert.equal(said('{do} {L.it}.'), 'PUT THEM OUT.');
+    assert.equal(said('{do} YOU.'), 'PUT YOU OUT.');
     assert.equal(said('FOLLOW {W.it}.'), 'FOLLOW HER.');
+    assert.equal(said('{L.a} HAS OIL IN IT.'), 'A LAMP HAS OIL IN IT.');
   });
 
   it('counts a stuff in squares', () => {
