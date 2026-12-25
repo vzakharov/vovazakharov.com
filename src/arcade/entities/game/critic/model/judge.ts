@@ -44,6 +44,17 @@ export type Verdict = {
   novices: number;
 };
 
+/** What it comes to for a game of several acts: the first fault in any, and as few beginners as win the hardest. */
+export function verdictOn(verdicts: readonly Verdict[]): Verdict {
+  const [first] = verdicts;
+  if (first === undefined) throw new Error('A verdict on nothing');
+  return {
+    ...first,
+    fault: verdicts.find(({ fault }) => fault !== null)?.fault ?? null,
+    novices: Math.min(...verdicts.map(({ novices }) => novices)),
+  };
+}
+
 /** The seed the critic plays from, which its best play is shown again from. */
 export const CRITIC_SEED = 11;
 

@@ -49,6 +49,9 @@ export const HUSHED = 10;
 /** How many ticks what is flung goes where it was flung. */
 const REELS = 9;
 
+/** How many ticks nothing harms whoever comes out of a game within the game. */
+const DAZZLED = TICKS * 1.5;
+
 /** One meeting: `a` a body, and `b` a body, or, that being `NOBODY`, the tile in `cell`. */
 export type Meeting = { a: number; b: number; cell: number };
 
@@ -307,6 +310,12 @@ export function apply(
         x,
         y,
       );
+      return;
+    }
+    case 'enter': {
+      // Coming out again, they have not seen what goes on out here for a while.
+      world.whole[AT.safe] = Math.max(whole(world, AT.safe), DAZZLED);
+      tell('enter', YOU, x, y);
       return;
     }
     default: {
