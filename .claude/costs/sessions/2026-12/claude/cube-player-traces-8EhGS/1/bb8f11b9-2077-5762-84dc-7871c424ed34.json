@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 765,
+    "inputTokens": 769,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1786071,
-    "cacheReadTokens": 91617808,
-    "outputTokens": 215664,
-    "thinkingTokens": 55133,
-    "responses": 385,
-    "costUsd": 36.9284696
+    "cacheWrite1hTokens": 1788996,
+    "cacheReadTokens": 91970415,
+    "outputTokens": 216834,
+    "thinkingTokens": 55492,
+    "responses": 387,
+    "costUsd": 37.045806999999996
   },
   "estimate": {
     "at": "2026-12-25T12:44:11.658Z",
@@ -79,18 +79,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpuQe9L6Hs2uB8EhGS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:46:47.560Z",
-  "lastResponseAt": "2026-12-25T18:22:21.049Z",
+  "lastResponseAt": "2026-12-25T18:23:32.719Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 35.101662400000016,
   "ownTurns": {
-    "inputTokens": 765,
+    "inputTokens": 769,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1786071,
-    "cacheReadTokens": 91617808,
-    "outputTokens": 215664,
-    "thinkingTokens": 55133,
-    "responses": 385,
-    "costUsd": 36.9284696
+    "cacheWrite1hTokens": 1788996,
+    "cacheReadTokens": 91970415,
+    "outputTokens": 216834,
+    "thinkingTokens": 55492,
+    "responses": 387,
+    "costUsd": 37.045806999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -104,14 +104,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 765,
+      "inputTokens": 769,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1786071,
-      "cacheReadTokens": 91617808,
-      "outputTokens": 215664,
-      "thinkingTokens": 55133,
-      "responses": 385,
-      "costUsd": 36.9284696
+      "cacheWrite1hTokens": 1788996,
+      "cacheReadTokens": 91970415,
+      "outputTokens": 216834,
+      "thinkingTokens": 55492,
+      "responses": 387,
+      "costUsd": 37.045806999999996
     }
   },
   "warnings": [],
@@ -303,7 +303,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1581,
+    "chat": 1584,
     "review": 0,
     "threads": 0
   },
