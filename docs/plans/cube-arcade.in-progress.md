@@ -143,7 +143,10 @@ Each works on a branch of its own from this one, and the lead merges
       `0a88e53dd7`; the PR is #331, a draft
 - [ ] a version for the language, `0.0`, kept beside every recorded score, and a
       test that tells whether old sentences still play as they did
-- [ ] no invented names on the score tables
+- [ ] no invented names on the score tables; a row is its player's public ID,
+      said by `shownId`, and nobody signs with letters
+- [ ] the search starts for every machine of the rooms around the player, and
+      what it finds is kept in the browser under the language's version
 - **For later, his idea**: a computer in one's own room that loads any game with
   a recorded score, by its sentence and its version
 - [ ] racing, asked about and offered: a `track` longer than the screen, a
