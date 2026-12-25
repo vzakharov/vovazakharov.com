@@ -15,6 +15,7 @@ import {
   drawnIn,
   forgetsIn,
   ledgerOf,
+  pardonsIn,
   PREVIEW,
   resetsIn,
   worldOf,
@@ -29,6 +30,9 @@ type Env = {
   GOOGLE_CLIENT_SECRET?: string;
   WORLD?: string;
 };
+
+/** The one player let back in with a retired key, by their public ID on the first preview. */
+const RESCUED = 'F5cIPghYHHsqFcSAhU6kP6vLpTx0X7kLk_ZdGH-ZZ0Y';
 
 export const worker = {
   fetch: async (
@@ -53,6 +57,10 @@ export const worker = {
       drawn: drawnIn(env.LIVE, ray),
       forget: forgetsIn(env.LIVE, ray),
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
+      rescue:
+        env.WORLD === PREVIEW
+          ? { publicId: RESCUED, pardon: pardonsIn(env.LIVE, ray) }
+          : null,
       now: new Date(),
       log: logger(console, { ray }),
     });

@@ -4,7 +4,7 @@ import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 
 import { forgotten, opened } from './backend';
-import { keepKey, keptKey, markOf } from './cube-key';
+import { keepKey, keptKey, markOf, olderKey } from './cube-key';
 import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
@@ -280,7 +280,12 @@ function viaGoogle(intent: Intent): void {
     const { bearer: token } = grant.pass;
     await (intent === 'erase'
       ? erase(grant, player)
-      : admit(grant, (await keptKey(token)) ?? (await newKey(token))));
+      : admit(
+          grant,
+          (await rescuedKey(token)) ??
+            (await keptKey(token)) ??
+            (await newKey(token)),
+        ));
   });
 }
 
@@ -293,6 +298,19 @@ export const confirmErase = (): void => {
   turnedAway ??= false;
   viaGoogle('erase');
 };
+
+/**
+ * The key a preview kept under the live world's name, if the Worker admits it:
+ * from then on it is this world's own, under this world's name. Null where
+ * there is none, or it is this world's already, or the Worker refuses it.
+ */
+async function rescuedKey(token: string): Promise<string | null> {
+  const key = await olderKey(token);
+  if (key === null || key === (await keptKey(token))) return null;
+  if (typeof (await opened({ token, key })) === 'string') return null;
+  await keepKey(token, key);
+  return key;
+}
 
 /** A fresh cube key, kept in the player's Drive. */
 async function newKey(drive: string): Promise<string> {

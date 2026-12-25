@@ -49,3 +49,13 @@ export const retiring = (record: AccountRecord): AccountRecord =>
         current: null,
         retired: [...record.retired, record.current],
       };
+
+/** `record` holding the retired key of `hash` again, the one it held meanwhile retired in its place. */
+export function restoring(record: AccountRecord, hash: string): AccountRecord {
+  const { retired } = retiring(record);
+  return {
+    ...record,
+    current: hash,
+    retired: retired.filter((old) => old !== hash),
+  };
+}

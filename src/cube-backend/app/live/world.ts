@@ -187,6 +187,13 @@ export class World {
     this.tick();
   }
 
+  /** Lets sessions opened with the cube key of `mark` in again, once retired. */
+  pardon(mark: string): void {
+    this.#commit(() => {
+      this.#ledger.pardon(mark);
+    });
+  }
+
   /** Closes every socket. */
   disperse(): void {
     for (const guest of this.#guests) this.#dismiss(guest);

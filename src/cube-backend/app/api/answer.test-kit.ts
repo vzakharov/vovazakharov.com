@@ -29,15 +29,24 @@ const drawn = async (room: string): Promise<string> =>
 export const keyOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
 
+type WorkerOptions = { isPreview?: boolean; rescued?: string | null };
+
 /**
  * A Worker over accounts kept in a map, answering through JSON as the
  * Durable Objects do, a way to call it from `origin`, and what it logged.
  */
-export function worker({ isPreview = false } = {}) {
+export function worker({
+  isPreview = false,
+  rescued = null,
+}: WorkerOptions = {}) {
   const records = new Map<string, AccountRecord>();
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
   const forgotten: Forgotten[] = [];
+  const pardoned: string[] = [];
+  const pardon = async (mark: string): Promise<void> => {
+    await Promise.resolve(pardoned.push(mark));
+  };
   const resets = { times: 0 };
   const reset = async (): Promise<void> => {
     await Promise.resolve((resets.times += 1));
@@ -77,9 +86,10 @@ export function worker({ isPreview = false } = {}) {
         now: NOW,
         log,
         reset: isPreview ? reset : null,
+        rescue: rescued === null ? null : { publicId: rescued, pardon },
       },
     );
   const signIn = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, signIn, lines, forgotten, away, resets };
+  return { records, call, signIn, lines, forgotten, pardoned, away, resets };
 }

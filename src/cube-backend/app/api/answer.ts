@@ -51,6 +51,11 @@ export type Answering = Serving & {
   forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
   reset: (() => Promise<void>) | null;
+  /** The one player whose retired key opens again, and how the world is told; null where nobody's does. */
+  rescue: {
+    publicId: string;
+    pardon: (mark: string) => Promise<void>;
+  } | null;
   now: Date;
 };
 
@@ -87,25 +92,27 @@ async function session(
   request: Request,
   context: Answering,
 ): Promise<Response> {
+  const { secret, ask, rescue, log, now } = context;
   const { token, key } = SESSION_REQUEST.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
   const hash = await digest(bytes);
-  const { refusal } = await context.ask(
-    await addressOf(context.secret, googleId),
-    {
-      command: 'admit',
-      hash,
-    },
-  );
-  if (refusal !== null) return refused(refusal, context);
-  const publicId = await keyed(context.secret, 'id', googleId, bytes);
+  const address = await addressOf(secret, googleId);
+  const { refusal } = await ask(address, { command: 'admit', hash });
+  const publicId = await keyed(secret, 'id', googleId, bytes);
+  if (refusal === 'retired' && publicId === rescue?.publicId) {
+    // The world first: should the account then fail, the key is still refused
+    // as retired, and signing in again does both.
+    await rescue.pardon(await markOf(secret, hash));
+    await ask(address, { command: 'restore', hash });
+    log.info('rescued');
+  } else if (refusal !== null) return refused(refusal, context);
   return Response.json({
     publicId,
     session: await sealed(
-      context.secret,
-      { publicId, mark: await markOf(context.secret, hash) },
-      context.now,
+      secret,
+      { publicId, mark: await markOf(secret, hash) },
+      now,
     ),
   });
 }

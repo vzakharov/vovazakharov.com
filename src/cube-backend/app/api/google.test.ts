@@ -43,6 +43,7 @@ async function posted(
       drawn: untouched,
       forget: untouched,
       reset: null,
+      rescue: null,
       now: new Date(),
       log: logger(sink, { ray: 'r1' }),
     },

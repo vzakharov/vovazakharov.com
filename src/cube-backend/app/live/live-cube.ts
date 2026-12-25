@@ -25,7 +25,13 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW } from './asked';
+import {
+  FORGOTTEN,
+  FORGOTTEN_PATH,
+  PARDONED,
+  PARDONED_PATH,
+  PREVIEW,
+} from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -127,6 +133,10 @@ export class LiveCube {
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = FORGOTTEN.parse(await request.json());
       world.forget(marks, account);
+      return new Response(null, { status: 204 });
+    }
+    if (pathname === PARDONED_PATH && this.#isPreview) {
+      world.pardon(PARDONED.parse(await request.json()).mark);
       return new Response(null, { status: 204 });
     }
     if (pathname === RESET_PATH && this.#isPreview) {

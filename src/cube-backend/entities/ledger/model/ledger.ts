@@ -252,6 +252,11 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .run();
     },
 
+    /** Takes back that the cube key of `mark` is retired. */
+    pardon: (mark: string): void => {
+      db.delete(retired).where(eq(retired.mark, mark)).run();
+    },
+
     /** The death `account` has yet to watch through. */
     deathOf: (account: string): Death | null => {
       const row = db

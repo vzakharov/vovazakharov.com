@@ -293,6 +293,10 @@ export function standing({
         null,
       );
     },
+    /** Takes that back of whoever `id` is. */
+    pardon: (id: string) => {
+      world.pardon(bearerOf(id).mark);
+    },
     /** Has the world forget the player of public ID `id`, as deleting their data does. */
     forget: (id: string) => {
       world.forget([bearerOf(id).mark], id);

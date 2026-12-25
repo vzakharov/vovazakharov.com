@@ -29,6 +29,11 @@ export const FORGOTTEN = z.object({
 
 export type Forgotten = z.infer<typeof FORGOTTEN>;
 
+/** Where a preview's object is told of a key that is retired no more. */
+export const PARDONED_PATH = '/pardoned';
+
+export const PARDONED = z.object({ mark: BYTES_32 });
+
 /** The one world of `namespace`. */
 export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>
   namespace.getByName('cube');
@@ -73,6 +78,16 @@ export const forgetsIn =
     await asked(namespace, ray, FORGOTTEN_PATH, {
       method: 'POST',
       body: JSON.stringify(forgotten),
+    });
+  };
+
+/** Has the world of `namespace`, a preview's, let a retired key's sessions in again. */
+export const pardonsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (mark: string): Promise<void> => {
+    await asked(namespace, ray, PARDONED_PATH, {
+      method: 'POST',
+      body: JSON.stringify({ mark }),
     });
   };
 

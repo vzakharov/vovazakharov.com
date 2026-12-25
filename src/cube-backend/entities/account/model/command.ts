@@ -2,11 +2,11 @@ import { z } from 'zod';
 
 import { BYTES_32, REFUSALS } from '@/cube/shared/backend-protocol';
 
-import { type AccountRecord, admitting, retiring } from './record';
+import { type AccountRecord, admitting, restoring, retiring } from './record';
 
 /** What the Worker tells one account's object to do. */
 export const ACCOUNT_COMMAND = z.discriminatedUnion('command', [
-  z.object({ command: z.literal('admit'), hash: BYTES_32 }),
+  z.object({ command: z.enum(['admit', 'restore']), hash: BYTES_32 }),
   z.object({ command: z.enum(['keys', 'retire']) }),
 ]);
 
@@ -35,6 +35,11 @@ export function answered(
   record: AccountRecord,
   command: AccountCommand,
 ): { record: AccountRecord; answer: AccountAnswer } {
+  if (command.command === 'restore')
+    return {
+      record: restoring(record, command.hash),
+      answer: { refusal: null, keys: [] },
+    };
   if (command.command !== 'admit') {
     const after = retiring(record);
     return {

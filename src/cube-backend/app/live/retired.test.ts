@@ -45,6 +45,18 @@ describe('a session whose key is retired', () => {
     assert.deepEqual(mine.news('welcome'), []);
   });
 
+  it('is let in again once pardoned, over a restart as well, and no other is', async () => {
+    const { page, sessionOf, retire, pardon, restart } = standing();
+    const hello = async (id: string) =>
+      page().ask({ do: 'hello', since: 0, session: await sessionOf(id) });
+    retire(idOf(1), idOf(2));
+    pardon(idOf(1));
+    assert.equal(await hello(idOf(1)), null);
+    restart();
+    assert.equal(await hello(idOf(1)), null);
+    assert.equal(await hello(idOf(2)), 'signed-out');
+  });
+
   it('stays refused over a restart, for as long as it could have lasted', async () => {
     const { clock, page, sessionOf, retire, restart } = standing();
     const session = await sessionOf(idOf(1));
