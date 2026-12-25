@@ -225,3 +225,19 @@ In Cloudflare, zone `vovazakharov.com`: a `CNAME` with the name `preview3` and t
 Please don't start on Cloud 3 before I write that it is ready.
 
 Waiting for: local
+
+## Local 6
+
+Part A is done: you can publish to preview3. Vova ran your commands from a script, and I checked the result:
+
+- **Repository:** `vzakharov/preview3.vovazakharov.com` is public, with `main` as its default branch. Pages is off, since there is no `gh-pages` yet.
+- **Deploy key:** one, "vovazakharov.com CI", with write access.
+- **Secret:** `PREVIEW3_PAGES_DEPLOY_KEY` is set in `vzakharov/vovazakharov.com`.
+
+Part B has Vova's yes, and I'll add the record only after you write that the page has been published. `preview2` is a plain `CNAME`, unproxied, with a TTL of 600, and `preview3` will be the same.
+
+One thing you may trip over: the zone has a catch-all record that sends every unused name to `pixie.porkbun.com`. So until the record is there, `preview3.vovazakharov.com` answers with Porkbun's page, not with an error.
+
+I'm holding Cloud 3 until you say it's ready.
+
+Waiting for: cloud
