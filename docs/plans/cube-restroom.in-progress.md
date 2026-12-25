@@ -241,6 +241,12 @@ With the four kinds of pen merged:
 > let's also think about creative placements such as crayons in
 > childhood-related rooms, markers at whiteboards (if we have any), etc.
 
+On "Hang what you draw where one sits all alone: / by morning it may have a life
+of its own.", the first two lines written for the back:
+
+> this is too in your face; it shouldn't read like an instruction, more like a
+> fable, you know?
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
