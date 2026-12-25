@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { rollsOf } from '@/arcade/shared/rolls';
+
+import { compile } from './compile';
+import { complete, invent } from './invent';
+import { readSentence, spell } from './sentence';
+
+describe('a sentence', () => {
+  it('reads back as the genome it was spelled from', () => {
+    for (let n = 1; n <= 200; n += 1) {
+      const number = String(n);
+      const genome = invent(rollsOf(number));
+      if (genome === null) continue;
+      const text = spell(genome, { number, heat: 0.6 });
+      const reading = readSentence(text);
+      assert.deepEqual(reading, {
+        said: genome,
+        unknown: [],
+        number,
+        heat: 0.6,
+      });
+      assert.deepEqual(complete(reading.said, rollsOf(number)), genome);
+    }
+  });
+
+  it('is read whatever is between its words', () => {
+    const { said, number } = readSentence(
+      'Gather, by TOUCH; against the hunters with power, as glide in a maze. #42',
+    );
+    assert.deepEqual(said, {
+      aim: 'gather',
+      chain: ['touch'],
+      perils: ['hunters'],
+      twists: ['power'],
+      control: 'glide',
+      plan: 'maze',
+    });
+    assert.equal(number, '42');
+  });
+
+  it('tells a word of two parts by where it stands', () => {
+    const { said } = readSentence('deliver by tilt against holes as tilt');
+    assert.deepEqual(said.chain, ['tilt']);
+    assert.equal(said.control, 'tilt');
+  });
+
+  it('leaves to the dice what it does not say, and nothing against or odd that it does not', () => {
+    const { said } = readSentence('hunt');
+    const { aim, chain, perils, twists, control } = said;
+    assert.deepEqual(
+      [aim, chain, perils, twists, control],
+      ['hunt', null, [], [], null],
+    );
+    const genome = complete(said, rollsOf('5'));
+    assert.ok('aim' in genome && compile(genome, rollsOf('5')) !== null);
+  });
+
+  it('is a whole game of the dice where it is a number alone', () => {
+    assert.deepEqual(
+      complete(readSentence('#17').said, rollsOf('17')),
+      invent(rollsOf('17')),
+    );
+  });
+
+  it('says which word cannot stand where it is, and which could', () => {
+    const misfit = complete(readSentence('hunt by carry').said, rollsOf('1'));
+    assert.ok('gene' in misfit);
+    assert.equal(misfit.gene, 'carry');
+    assert.ok(misfit.fits.includes('shoot'));
+  });
+
+  it('keeps the words it does not know', () => {
+    assert.deepEqual(readSentence('gather by sneezing').unknown, ['sneezing']);
+  });
+});

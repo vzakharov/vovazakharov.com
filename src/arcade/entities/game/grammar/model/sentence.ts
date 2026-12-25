@@ -1,0 +1,141 @@
+import { type Control, CONTROLS, type Plan, PLANS } from '../../design';
+import {
+  type AimGene,
+  AIMS,
+  CHANGES,
+  type Genome,
+  LAYS,
+  type LinkGene,
+  MOVES,
+  type PerilGene,
+  PERILS,
+  type TwistGene,
+  TWISTS,
+} from '../config/genes';
+import type { Said } from './invent';
+
+/**
+ * A game as a person writes it down:
+ *
+ *     hunt by shoot against marchers and shooters as rail in open #7
+ *
+ * The aim, `by` what it comes about link by link, `against` what, `with` what
+ * is odd about the place, `as` what the player steers, `in` what it is laid
+ * out as; `#7` is the number its dice are thrown from, `heat 0.6` how hard it
+ * is, 1 being as the dice have it.
+ */
+type Numbers = { number: string; heat: number };
+
+/** What a sentence says, the words in it nobody knows apart. */
+export type Reading = { said: Said; unknown: readonly string[] } & Numbers;
+
+const LINKS: readonly LinkGene[] = [...CHANGES, ...MOVES, ...LAYS];
+
+/** The genes by the word that comes before them, in the order a sentence has them. */
+const PARTS = {
+  aim: AIMS,
+  by: LINKS,
+  against: PERILS,
+  with: TWISTS,
+  as: CONTROLS,
+  in: PLANS,
+} as const;
+type Part = keyof typeof PARTS;
+
+const PART_NAMES = Object.keys(PARTS).filter((name): name is Part =>
+  Object.hasOwn(PARTS, name),
+);
+
+/** Leaves a part to the dice, said in place of a gene. */
+export const ANYTHING = 'anything';
+
+/** What a sentence may have between its words for the look of it. */
+const FILLERS = new Set(['a', 'an', 'and', 'the', 'on', 'then']);
+
+/** A blank that a sentence fills as it is read. */
+type Notes = Record<Part, string[]> & { open: Set<Part> };
+
+const isOf = <T extends string>(genes: readonly T[], word: string): word is T =>
+  (genes as readonly string[]).includes(word);
+
+/** The part `word` belongs to: the one it stands in, or else the first that has such a gene. */
+const partOf = (word: string, here: Part): Part | undefined =>
+  isOf<string>(PARTS[here], word)
+    ? here
+    : PART_NAMES.find((part) => isOf<string>(PARTS[part], word));
+
+/** What the notes say of one part: null where it is the dice's. */
+function many<T extends string>(
+  genes: readonly T[],
+  { open, ...notes }: Notes,
+  part: Part,
+): T[] | null {
+  const words = notes[part].filter((word) => isOf(genes, word));
+  return words.length === 0 && open.has(part) ? null : words;
+}
+
+/** Reads `text`, in any order and with any commas: a word says by itself which part it is of. */
+export function readSentence(text: string): Reading {
+  const notes: Notes = {
+    aim: [],
+    by: [],
+    against: [],
+    with: [],
+    as: [],
+    in: [],
+    open: new Set(['aim', 'by', 'as', 'in']),
+  };
+  const unknown: string[] = [];
+  let [number, heat, here, isHeat] = ['1', 1, 'aim' as Part, false];
+  const words = text.toLowerCase().match(/[a-z]+|#?\d+(?:\.\d+)?/g) ?? [];
+  for (const word of words) {
+    if (/^#?\d+$/.test(word) && !isHeat) {
+      number = word.replace('#', '');
+    } else if (isHeat && Number(word) > 0) {
+      heat = Number(word);
+      isHeat = false;
+    } else if (word === 'heat') {
+      isHeat = true;
+    } else if (word === ANYTHING) {
+      notes.open.add(here);
+    } else if (isOf(PART_NAMES, word)) {
+      here = word;
+    } else if (!FILLERS.has(word)) {
+      const part = partOf(word, here);
+      if (part === undefined) unknown.push(word);
+      else notes[part].push(word);
+    }
+  }
+  const isBare = PART_NAMES.every((part) => notes[part].length === 0);
+  if (isBare) for (const part of PART_NAMES) notes.open.add(part);
+  return {
+    said: {
+      aim: many<AimGene>(AIMS, notes, 'aim')?.[0] ?? null,
+      chain: many<LinkGene>(LINKS, notes, 'by'),
+      perils: many<PerilGene>(PERILS, notes, 'against'),
+      twists: many<TwistGene>(TWISTS, notes, 'with'),
+      control: many<Control>(CONTROLS, notes, 'as')?.[0] ?? null,
+      plan: many<Plan>(PLANS, notes, 'in')?.[0] ?? null,
+    },
+    unknown,
+    number,
+    heat,
+  };
+}
+
+/** `genome` written down, the way `readSentence` reads it. */
+export function spell(
+  { aim, chain, perils, twists, control, plan }: Genome,
+  { number, heat }: Numbers,
+): string {
+  return [
+    aim,
+    ...chain.map((gene) => `by ${gene}`),
+    ...(perils.length === 0 ? [] : [`against ${perils.join(' and ')}`]),
+    ...(twists.length === 0 ? [] : [`with ${twists.join(' and ')}`]),
+    `as ${control}`,
+    `in ${plan}`,
+    `#${number}`,
+    ...(heat === 1 ? [] : [`heat ${String(heat)}`]),
+  ].join(' ');
+}

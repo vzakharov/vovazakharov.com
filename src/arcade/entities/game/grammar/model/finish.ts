@@ -39,10 +39,11 @@ function isUsable({ controls, deed }: Draft, control: Control): boolean {
   return control !== 'hand' || (deed !== null && REACHING.has(deed.do));
 }
 
+/** What the stick is, and what the place is laid out as. */
+type Setting = readonly [Control, Plan];
+
 /** Every pair the draft still allows. */
-export const settingsOf = (
-  draft: Draft,
-): ReadonlyArray<readonly [Control, Plan]> =>
+export const settingsOf = (draft: Draft): readonly Setting[] =>
   draft.controls
     .filter((control) => isUsable(draft, control))
     .flatMap((control) =>
@@ -52,10 +53,9 @@ export const settingsOf = (
     );
 
 export function chooseSetting(
-  draft: Draft,
+  settings: readonly Setting[],
   rolls: Rolls,
-): readonly [Control, Plan] | null {
-  const settings = settingsOf(draft);
+): Setting | null {
   if (settings.length === 0) return null;
   const control = rolls.weighed(
     'control',
