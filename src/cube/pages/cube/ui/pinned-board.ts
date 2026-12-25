@@ -2,15 +2,13 @@ import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
 import {
   type Altered,
-  boardFacets,
   type Facet,
   type InRoomOf,
   placed,
   type Pose,
   roomKey,
-  WALL_HALF,
 } from '@/cube/entities/world';
-import type { PinSpot } from '@/cube/features/decor';
+import { pinnedFacets, type PinSpot } from '@/cube/features/decor';
 import { SHEET_SIDES } from '@/cube/features/happenings';
 
 import type { DrawingOf } from '../lib/drawings';
@@ -27,7 +25,7 @@ const NONE_PINNED: HungBoards = { key: '', boards: [] };
  */
 const WIDTH = 420;
 const HEIGHT = (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide;
-/** The smallest the sheet is drawn anew, which is as it is seen from across the restroom. */
+/** The last level the sheet is drawn anew at: its size as seen from across the restroom. */
 const DRAWN_TO = 4;
 
 /** The drawing pin: how far from the sheet's top its middle is, and its radius, in the sheet's widths. */
@@ -38,7 +36,7 @@ const BRASS = {
   under: 'rgb(0 0 0 / 28%)',
 };
 
-/** `drawing` on the sheet hung in the restroom of key `room`, a pin through it, as a canvas to upload to a `level` of its texture. */
+/** The sheet hung in the restroom of key `room`, with `drawing` on it and a pin through it, for a `level` of its texture. */
 function drawPinned(
   room: string,
   drawing: Drawing,
@@ -80,15 +78,8 @@ export function pinnedAt(
     const key = roomKey(room);
     const spot = pins.get(key);
     if (spot === undefined) return [];
-    const { at, facing, hungAt } = spot;
-    // The spot is on the face of what it hangs on, and a board stands off a wall's middle.
-    const mount = {
-      at: { u: at.u - facing.u * WALL_HALF, v: at.v - facing.v * WALL_HALF },
-      facing,
-      onPost: false,
-    };
-    const shape = { width, height, hungAt };
-    const facets = boardFacets(mount, shape, room, placed(pose, room));
+    const place = placed(pose, room);
+    const facets = pinnedFacets(spot, { width, height }, room, place);
     return [{ room: key, scenery: paper(facets) }];
   });
   return ({ drawings }, drawingOf) => {

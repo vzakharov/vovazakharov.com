@@ -6,6 +6,7 @@ import {
   type Inked,
   JOTTED_ON,
   MOST_JOTTED,
+  pointsIn,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
 
@@ -142,8 +143,7 @@ export function leaving(on: Spot, off: Spot): Spot {
 export const roomLeft = (drawing: Drawing): number =>
   drawing.length >= MOST_JOTTED.strokes
     ? 0
-    : MOST_JOTTED.points -
-      drawing.reduce((sum, { points }) => sum + points.length / 2, 0);
+    : MOST_JOTTED.points - pointsIn(drawing);
 
 /** `drawing` with `stroke` drawn last, as much of it as there is room for. */
 export function added(drawing: Drawing, stroke: Stroke): Drawing {

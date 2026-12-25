@@ -3,9 +3,11 @@ export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
+  drawingRoomOf,
   type Inked,
   JOTTED_ON,
   MOST_JOTTED,
+  pointsIn,
   type Stroke,
   STROKES,
 } from './drawing';

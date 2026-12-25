@@ -8,7 +8,9 @@ import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
   fromHole,
+  type Heading,
   HOLE_SIDE,
+  type Located,
   MATCHBOX,
   type Quad,
   type Setting,
@@ -164,13 +166,13 @@ function underside(
   });
 }
 
-/** How high a thing of `size` at `at` on `top` lies, or null where it would overhang or stand in something. */
-export function restsAt(
+/** A thing of `size` laid on `top` at `at`, clear of it, or null where it would overhang or stand in something. */
+export function laidOn(
   { quad, thing }: Top,
   size: Footprint,
   at: Vec3,
   yaw: number,
-): number | null {
+): (Located & Heading) | null {
   const feet = underside(size, at, yaw);
   if (!feet.every((foot) => isOver(quad, foot))) return null;
   const [xs, zs] = [feet.map((foot) => foot[0]), feet.map((foot) => foot[2])];
@@ -184,7 +186,9 @@ export function restsAt(
     .filter((bounds) => overlap(bounds, over, 1e-9))
     .map(({ most }) => most[1]);
   const highest = Math.max(at[1], ...above);
-  return highest - at[1] > STUCK_ON ? null : highest + LIFT;
+  return highest - at[1] > STUCK_ON
+    ? null
+    : { at: [at[0], highest + LIFT, at[2]], yaw };
 }
 
 /** The tops of `things` that a find may be left on, and a standing eye looks down on. */
@@ -233,13 +237,12 @@ export function findIn(
       : floor;
     const at = pointOn(top.quad, spot.across, spot.along);
     if (!isOnThing && !isOffHole(setting, at)) continue;
-    const y = restsAt(top, MATCHBOX, at, spot.yaw);
-    if (y === null) continue;
+    const place = laidOn(top, MATCHBOX, at, spot.yaw);
+    if (place === null) continue;
     const isBox = isOnThing && matchbox.kind < BOXES;
     return {
       ...pick(setting, 'room'),
-      ...pick(spot, 'yaw'),
-      at: [at[0], y, at[2]],
+      ...place,
       as: isBox ? 'matchbox' : 'matches',
       // Squared, so that few matches are likelier than many.
       matches: isBox ? 1 + Math.floor(MATCHBOX_HOLDS * matchbox.count ** 2) : 1,

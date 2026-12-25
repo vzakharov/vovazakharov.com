@@ -35,7 +35,7 @@ export const NOTHING_NEAR = {
   signOf: () => null,
 };
 
-/** A hand over what `link` says, of a page that is to be shown nothing and do nothing but what `handing` hears. */
+/** A hand over what `link` says, which fails the test by asking the page for anything `handing` does not take. */
 export const handOver = (
   link: Partial<WorldLink>,
   handing: Partial<Parameters<typeof worldHand>[1]>,

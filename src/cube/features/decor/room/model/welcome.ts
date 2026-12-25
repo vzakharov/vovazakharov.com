@@ -32,8 +32,8 @@ import {
   findIn,
   type Footprint,
   isOver,
+  laidOn,
   pointOn,
-  restsAt,
   type Top,
   topsOf,
 } from './find';
@@ -91,9 +91,8 @@ function placeOn(
     .flatMap((s) => shares.map((t) => pointOn(top.quad, s, t)))
     .toSorted((a, b) => acrossFloor(a, near) - acrossFloor(b, near));
   for (const at of places) {
-    const yaw = readable(at) + askew;
-    const y = restsAt(top, size, at, yaw);
-    if (y !== null) return { at: [at[0], y, at[2]], yaw };
+    const place = laidOn(top, size, at, readable(at) + askew);
+    if (place !== null) return place;
   }
   return null;
 }

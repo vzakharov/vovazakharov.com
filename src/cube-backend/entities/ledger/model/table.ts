@@ -24,7 +24,7 @@ export const entry = sqliteTable('entry', {
 });
 
 /**
- * What is drawn on each drawing the ledger has: beside it, since the ledger is
+ * The strokes of each drawing the ledger has: beside it, since the ledger is
  * copied to the repository for good and loaded whole by every page.
  */
 export const drawn = sqliteTable('drawn', {

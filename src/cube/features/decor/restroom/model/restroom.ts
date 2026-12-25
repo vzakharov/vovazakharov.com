@@ -1,9 +1,15 @@
+import type { Sized } from '@/kernel/shared/typings';
+
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { restroomScheme } from '@/cube/entities/theme';
 import {
+  boardFacets,
+  type Facet,
   type HungFlat,
   type InRoom,
+  type Placed,
   type Quad,
+  type Room,
   type Setting,
   WALL_HALF,
   type WallMounted,
@@ -147,6 +153,28 @@ export function pinSpotIn(setting: Setting): PinSpot | null {
     stall: footprint(stall, bank.deep),
   };
 }
+
+/**
+ * A sheet of `sized` room sides hung at `spot` of `room`, which is placed at
+ * `place` in the eye's frame.
+ */
+export const pinnedFacets = (
+  { at, facing, hungAt }: PinSpot,
+  sized: Sized,
+  room: Room,
+  place: Placed,
+): Facet[] =>
+  boardFacets(
+    {
+      // The spot is on the wall's face, and a board stands off its middle.
+      at: { u: at.u - facing.u * WALL_HALF, v: at.v - facing.v * WALL_HALF },
+      facing,
+      onPost: false,
+    },
+    { ...sized, hungAt },
+    room,
+    place,
+  );
 
 /** Whether a body whose foot is at `[u, v]` of the restroom `spot` is in stands in its stall. */
 export const isInStall = (

@@ -13,9 +13,9 @@ export type RestroomScheme = {
 };
 
 /**
- * The schemes a restroom comes in, each put together whole, so that no two
- * colours meet that do not go together, and each muted, as what an institution
- * buys by the pallet.
+ * The schemes a restroom comes in, each put together whole, so that whatever
+ * colours meet go together, and each muted, as what an institution buys by the
+ * pallet.
  */
 export const RESTROOM_SCHEMES: readonly [RestroomScheme, ...RestroomScheme[]] =
   [

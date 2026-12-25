@@ -6,9 +6,9 @@ import {
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
-import { hex, linear, type Rgb } from '@/cube/shared/lib/colour';
+import { hex, luminance } from '@/cube/shared/lib/colour';
 
-import { drawInk, drawPart, type Inking, LOOKS_AHEAD } from './ink';
+import { drawInk, drawPart, type Inking, lastPoint, LOOKS_AHEAD } from './ink';
 import { SHEET_TONE } from './sheet-paper';
 
 const BLUE = { ink: 0x1f_29_6f };
@@ -100,14 +100,9 @@ const straight = (apart: number): Stroke => ({
   points: Array.from({ length: 6 }, (_, i) => [50 + i * apart, 200]).flat(),
 });
 
-const light = (colour: Rgb): number => {
-  const [r, g, b] = linear(colour);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
-};
-
 /** How `colour` stands against the sheet, as WCAG counts contrast. */
 const contrast = (colour: number): number =>
-  light(SHEET_TONE) / light(hex(colour));
+  (luminance(SHEET_TONE) + 0.05) / (luminance(hex(colour)) + 0.05);
 
 describe('drawInk', () => {
   it('draws one drawing the same way every time', () => {
@@ -174,7 +169,7 @@ describe('drawInk', () => {
 describe('drawPart', () => {
   it('draws a stroke as it grows just as the whole of it is drawn', () => {
     const { context, marks } = noted();
-    const last = wave.points.length / 2 - 1;
+    const last = lastPoint(wave);
     let from = 0;
     for (let reached = 1; reached <= last; reached += 1) {
       const to = reached === last ? last : reached - LOOKS_AHEAD;

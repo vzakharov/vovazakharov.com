@@ -5,11 +5,11 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 import {
   base64urlBytes,
   DRAWING_PATH,
+  drawingRoomOf,
   FORGET_REQUEST,
   LEDGER_PATH,
   type Refusal,
   RESET_PATH,
-  ROOM_KEY,
   SESSION_REQUEST,
 } from '@/cube/shared/backend-protocol';
 
@@ -38,7 +38,7 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The whole ledger, as the JSON of `ENTRIES`. */
   ledger: () => Promise<string>;
-  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where nothing is. */
+  /** The drawing in the restroom of a room key, as the JSON of `STROKES`, `null` where none hangs. */
   drawn: (room: string) => Promise<string>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
@@ -146,14 +146,11 @@ const asJson = (text: string): Response =>
 const ledger = async (_: Request, context: Answering): Promise<Response> =>
   asJson(await context.ledger());
 
-/** `GET /drawing`: what is drawn on the drawing in a restroom, for whoever comes near. */
+/** `GET /drawing`: the drawing in a restroom, for whoever comes near. */
 const drawing = async (
   { url }: Request,
   context: Answering,
-): Promise<Response> =>
-  asJson(
-    await context.drawn(ROOM_KEY.parse(new URL(url).searchParams.get('room'))),
-  );
+): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>

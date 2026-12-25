@@ -84,7 +84,7 @@ function widthsIn({ stretch, most }: Fit, { count, roomy }: Draws['bank']) {
   const isRoomy = roomy < 0.4 && spare > STALL.roomy - STALL.least + 0.1;
   const plain = stalls - (isRoomy ? 1 : 0);
   const left = longOf(stretch) - (isRoomy ? STALL.roomy : 0);
-  // What would be left of the wall is no gap too narrow to walk into.
+  // The stalls take the whole wall where the rest of it is too narrow to walk into.
   const isWhole = left - plain * STALL.most < 0.8;
   const wide = isWhole ? left / plain : STALL.most;
   return [

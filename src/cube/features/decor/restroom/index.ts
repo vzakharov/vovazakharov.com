@@ -1,5 +1,6 @@
 export {
   isInStall,
+  pinnedFacets,
   type PinSpot,
   pinSpotIn,
   type RestroomThing,

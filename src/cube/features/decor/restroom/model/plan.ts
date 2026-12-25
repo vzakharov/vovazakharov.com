@@ -99,6 +99,9 @@ function rowIn(
   };
 }
 
+const longestFirst = (runs: readonly Run[]): Run[] =>
+  runs.toSorted((a, b) => longOf(b) - longOf(a));
+
 /** The stretches `wide` metres long at either end of each of `runs`, nearest to `beside` first. */
 const endsNear = (runs: readonly Run[], wide: number, beside: Run): Run[] =>
   runs
@@ -156,9 +159,7 @@ export function restroomPlan(setting: Setting): RestroomPlan {
   ]);
   taken.push(footprint(bank, bank.deep + BEFORE.stalls));
 
-  const byLength = hangingRuns(DEEP.sinks, taken, 0.8).toSorted(
-    (a, b) => longOf(b) - longOf(a),
-  );
+  const byLength = longestFirst(hangingRuns(DEEP.sinks, taken, 0.8));
   const forSinks =
     chosen(
       byLength.filter((run) => longOf(run) >= 2.2),
@@ -172,9 +173,7 @@ export function restroomPlan(setting: Setting): RestroomPlan {
   );
   taken.push(footprint(sinks, DEEP.sinks + BEFORE.sinks));
 
-  const [forUrinals] = hangingRuns(DEEP.urinals, taken, 1.5).toSorted(
-    (a, b) => longOf(b) - longOf(a),
-  );
+  const [forUrinals] = longestFirst(hangingRuns(DEEP.urinals, taken, 1.5));
   const urinals =
     forUrinals === undefined || draws.urinals.here > 0.6
       ? null

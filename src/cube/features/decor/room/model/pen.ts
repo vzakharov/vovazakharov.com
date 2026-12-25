@@ -15,9 +15,9 @@ import {
 
 import {
   BOXES,
+  laidOn,
   ONE_ROOM_IN,
   pointOn,
-  restsAt,
   SPOTS,
   SPOTS_TRIED,
   type Top,
@@ -68,10 +68,10 @@ export const desksIn = (
     .map((desk) => topsOf([desk]).map((top) => occupied(find, top)));
 
 /**
- * The pen rolled for `setting`'s room, stood with `decor`, beside `find`: about
- * as often as a matchbox is, where the room has a desk or a lab bench for it to
- * lie on; null in nearly every room. Its ink is the room's own. Whether it has
- * been taken is the world's to know.
+ * The pen rolled for `setting`'s room, stood with `decor`, beside `find`, what
+ * else lies there for the taking; null in nearly every room. A room with
+ * something to write at has one about as often as any room has a matchbox.
+ * Whether it has been taken is the world's to know.
  */
 export function penIn(
   setting: Setting,
@@ -86,12 +86,11 @@ export function penIn(
     const top = tops[Math.floor(spot.top * tops.length)];
     if (top === undefined) return null;
     const at = pointOn(top.quad, spot.across, spot.along);
-    const y = restsAt(top, PEN_SIZE, at, spot.yaw);
-    if (y === null) continue;
+    const place = laidOn(top, PEN_SIZE, at, spot.yaw);
+    if (place === null) continue;
     return {
       ...pick(setting, 'room'),
-      ...pick(spot, 'yaw'),
-      at: [at[0], y, at[2]],
+      ...place,
       ink: inkOf(pen.hue, pen.depth),
     };
   }
