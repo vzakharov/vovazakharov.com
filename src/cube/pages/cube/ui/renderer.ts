@@ -8,6 +8,7 @@ import { createBloom } from '@/gpu/shared/bloom';
 import {
   cover,
   createDepthTarget,
+  createHalver,
   createPassTimer,
   encodeRepeats,
   type Timed,
@@ -26,7 +27,7 @@ import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
-import { createBoardTextures } from './board-textures';
+import { BOARD_FORMAT, createBoardTextures } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
@@ -134,14 +135,13 @@ export async function createRenderer(
   const sampler = device.createSampler({
     magFilter: 'linear',
     minFilter: 'linear',
+    mipmapFilter: 'linear',
   });
+  const halver = createHalver(device, BOARD_FORMAT);
+  const texturing = () =>
+    createBoardTextures(device, layouts.board, sampler, halver);
 
-  const stage = (): Stage =>
-    createStage(
-      device,
-      programOf,
-      createBoardTextures(device, layouts.board, sampler),
-    );
+  const stage = (): Stage => createStage(device, programOf, texturing);
   const own = stage();
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */
@@ -150,7 +150,12 @@ export async function createRenderer(
   const depth = createDepthTarget(device);
   const sharpDepth = createDepthTarget(device);
   const underlay = createUnderlay(device);
-  const portal = createPortalPass(device, layouts.uniform, programOf);
+  const portal = createPortalPass(
+    device,
+    layouts.uniform,
+    programOf,
+    texturing,
+  );
   const drowsy = createTemporalResolve<Drowsing>(device, {
     unitMetres: ROOM_METRES,
     skyMetres: SKY_METRES,

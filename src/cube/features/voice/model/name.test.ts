@@ -1,15 +1,17 @@
+import { encode } from 'dahnencode';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-
-import { sayable, SYLLABLES } from '@/cube/shared/sayable';
 
 import { named, syllabled } from './name';
 import { isVowel } from './phone';
 import { FRAME_SECONDS, trackOf } from './track';
 import { callerOf } from './voice';
 
-/** Every syllable a player's name is made of. */
-const EVERY = Array.from({ length: SYLLABLES }, (_, i) => sayable(BigInt(i)));
+/** Every syllable a player's name may start with, the short ones among them. */
+const FIRST = Array.from({ length: 2000 }, (_, i) => encode(i));
+
+/** Every whole one, as the rest of a name is made of. */
+const EVERY = Array.from({ length: 2000 }, (_, i) => encode(2000 + i).slice(1));
 
 /** Seconds of a name at an unhurried pace, and of the hush around a line. */
 const LASTS = 1.15;
@@ -17,7 +19,7 @@ const EDGES = 0.08;
 
 describe('syllabled', () => {
   it('says every syllable there is around one vowel', () => {
-    for (const syllable of EVERY) {
+    for (const syllable of [...FIRST, ...EVERY]) {
       const vowels = syllabled(syllable).filter((phone) => isVowel(phone));
       assert.equal(vowels.length, 1, syllable);
     }
@@ -36,6 +38,10 @@ describe('syllabled', () => {
         syllabled(each).join(' '),
       ),
       ['m ey', 'b ah z', 'b aa f', 's eh l', 'k aa k', 'z ih k s', 'g ay'],
+    );
+    assert.deepEqual(
+      ['eb', 'c'].map((each) => syllabled(each).join(' ')),
+      ['eh b', 'k ah'],
     );
   });
 
@@ -57,8 +63,9 @@ describe('named', () => {
 
   it('lasts as long whichever syllables it is of', () => {
     const voice = callerOf(1, 1);
-    for (const syllable of EVERY) {
-      const name = `${syllable}-${syllable}${syllable}`;
+    const short = ['b', 'eb', 'cab', 'cbab', 'zebcab', 'cbabbab', 'eb-babbab'];
+    const whole = EVERY.map((each) => `${each}-${each}${each}`);
+    for (const name of [...short, ...whole]) {
       const { sounds } = named(name);
       const line = { text: name, phones: sounds, tune: 'fall' } as const;
       const seconds = trackOf(line, voice).ticks * FRAME_SECONDS;

@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 319,
-    "cacheWrite5mTokens": 493080,
-    "cacheWrite1hTokens": 1102703,
-    "cacheReadTokens": 36519597,
-    "outputTokens": 203591,
-    "thinkingTokens": 49343,
-    "responses": 163,
-    "costUsd": 22.6640394
+    "inputTokens": 495,
+    "cacheWrite5mTokens": 740825,
+    "cacheWrite1hTokens": 1886727,
+    "cacheReadTokens": 56879528,
+    "outputTokens": 309879,
+    "thinkingTokens": 74719,
+    "responses": 255,
+    "costUsd": 36.37340659999996
   },
   "estimate": {
-    "at": "2026-12-25T06:45:44.015Z",
-    "subjectLine": "feat: figures of the away, clean deletions and public receipts",
+    "at": "2026-12-25T11:41:12.327Z",
+    "subjectLine": "feat: figures of the away, badges, clean deletions, public receipts",
     "parts": [
       {
-        "hours": 17.0,
+        "hours": 19.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "a live world's ledger gains receipts and loses entries across Worker, two object kinds and page, where a slip loses players' property or privacy"
+        "comment": "a live world's ledger gains receipts and loses entries across Worker, two object kinds and page, where a slip loses players' property or privacy; names go on the wire without reaching beings or listeners"
       },
       {
         "hours": 4.0,
@@ -26,10 +26,16 @@
         "comment": "every state of a being needs its own way home once its player is gone"
       },
       {
-        "hours": 1.5,
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a lettered badge on a moving chest in the mirror-only body pass and through portals, one texture per name with mips and a far plate that matches"
+      },
+      {
+        "hours": 2.0,
         "grade": "middle",
         "role": "copywriter",
-        "comment": "privacy page, window lines and the public list restate a settled behaviour"
+        "comment": "privacy page, window lines, board cards and the public list restate a settled behaviour"
       }
     ],
     "comment": null
@@ -60,39 +66,39 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T08:08:18.725Z",
+  "lastResponseAt": "2026-12-25T11:48:04.002Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 24.089277599999996,
   "ownTurns": {
-    "inputTokens": 259,
+    "inputTokens": 403,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1102703,
-    "cacheReadTokens": 30945635,
-    "outputTokens": 165944,
-    "thinkingTokens": 36372,
-    "responses": 132,
-    "costUsd": 18.330666999999995
+    "cacheWrite1hTokens": 1886727,
+    "cacheReadTokens": 48412190,
+    "outputTokens": 252415,
+    "thinkingTokens": 56063,
+    "responses": 207,
+    "costUsd": 29.826165999999986
   },
   "subagents": {
-    "inputTokens": 60,
-    "cacheWrite5mTokens": 493080,
+    "inputTokens": 92,
+    "cacheWrite5mTokens": 740825,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 5573962,
-    "outputTokens": 37647,
-    "thinkingTokens": 12971,
-    "responses": 31,
-    "costUsd": 4.3333724
+    "cacheReadTokens": 8467338,
+    "outputTokens": 57464,
+    "thinkingTokens": 18656,
+    "responses": 48,
+    "costUsd": 6.5472406
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 319,
-      "cacheWrite5mTokens": 493080,
-      "cacheWrite1hTokens": 1102703,
-      "cacheReadTokens": 36519597,
-      "outputTokens": 203591,
-      "thinkingTokens": 49343,
-      "responses": 163,
-      "costUsd": 22.6640394
+      "inputTokens": 495,
+      "cacheWrite5mTokens": 740825,
+      "cacheWrite1hTokens": 1886727,
+      "cacheReadTokens": 56879528,
+      "outputTokens": 309879,
+      "thinkingTokens": 74719,
+      "responses": 255,
+      "costUsd": 36.37340659999996
     }
   },
   "warnings": [],
@@ -186,7 +192,67 @@
           "Bash": 1
         },
         "estimatedTokens": 370,
-        "estimatedUsd": 0.004958
+        "estimatedUsd": 0.0054020000000000006
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T10:34:08.318Z",
+      "trigger": "auto",
+      "compactedFrom": 347563,
+      "summaryChars": 21706,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 43,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 281552,
+          "cacheReadTokens": 6303550,
+          "outputTokens": 44525,
+          "thinkingTokens": 12732,
+          "responses": 23,
+          "costUsd": 4.403798000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T10:45:10.560Z",
+      "trigger": "auto",
+      "compactedFrom": 350116,
+      "summaryChars": 23687,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/gpu/shared/frame/mips.ts",
+        "endedAt": "2026-12-25T11:28:52.570Z",
+        "contextTokens": 216157,
+        "spend": {
+          "inputTokens": 66,
+          "cacheWrite5mTokens": 210157,
+          "cacheWrite1hTokens": 150231,
+          "cacheReadTokens": 5383732,
+          "outputTokens": 24905,
+          "thinkingTokens": 6649,
+          "responses": 34,
+          "costUsd": 3.8277434
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 3961,
+        "estimatedUsd": 0.0665448
       },
       "billedUsd": null
     }
@@ -200,9 +266,11 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 312,
-    ".ts": 1242,
-    ".json": 1,
+    ".md": 326,
+    ".json": 2,
+    ".yaml": 105,
+    ".ts": 1852,
+    ".wgsl": 16,
     ".tsx": 5
   }
 }

@@ -109,6 +109,7 @@
     "@shikijs/rehype": "^4.4.3",
     "@unified-latex/unified-latex-util-parse": "1.8.4",
     "@unified-latex/unified-latex-util-print-raw": "1.8.4",
+    "dahnencode": "1.1.0",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "gray-matter": "^4.0.3",

@@ -1,5 +1,8 @@
 export { happening, phoneIn } from './act';
 export {
+  type Badge,
+  BADGE_SHAPE,
+  badgeOf,
   type Firelight,
   firelightOf,
   type Individual,

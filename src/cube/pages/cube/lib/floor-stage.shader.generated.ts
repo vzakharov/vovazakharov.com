@@ -115,16 +115,32 @@ fn fragmentMain(in: Varying) -> Scene {
 @fragment
 fn walkerFragment(in: Varying) -> @location(1) vec4f {
   let s = surfOf(in);
-  let m = themeMaterial(s);
+  return walkerOf(in, s, themeMaterial(s));
+}
+
+/// What a walker made of \`m\` leaves at \`s\`.
+fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
   let light = themeLight(s, m) + firelight(in, s.normal, m.albedo);
   return vec4f(light, -s.far);
 }
 
+/// What is drawn on a board, as the paper it is drawn on.
+fn drawnOn(in: Varying) -> Material {
+  let drawn = textureSample(board, boardSampler, in.tex).rgb;
+  return matte(pow(drawn, vec3f(2.2)));
+}
+
+/// The lettered face of a badge, on the walker who wears it.
+@fragment
+fn badgeFragment(in: Varying) -> @location(1) vec4f {
+  let m = drawnOn(in);
+  return walkerOf(in, surfOf(in), m);
+}
+
 @fragment
 fn boardFragment(in: Varying) -> Scene {
-  let drawn = textureSample(board, boardSampler, in.tex).rgb;
+  let m = drawnOn(in);
   let s = surfOf(in);
-  let m = matte(pow(drawn, vec3f(2.2)));
   return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }
 `,

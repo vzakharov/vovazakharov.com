@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  cross,
+  dot,
+  minus,
+  type Quad,
+  unit,
+  type Vec3,
+} from '@/cube/entities/world';
+
+import { badgeOf, playerAt, type SomePlayer } from './player';
+
+const player: SomePlayer = {
+  room: { n: 7, x: 5n, y: 5n },
+  feet: [0.5, 0, 0.5],
+  yaw: 0,
+  scale: 1,
+  going: { footfalls: 3.3, swiftness: 0.3 },
+  badge: 'mey-buzbof',
+};
+
+/** The badge worn by `player` with `others` changed. */
+const worn = (others: Partial<SomePlayer> = {}, seconds = 0) => {
+  const badge = badgeOf({ ...player, ...others }, seconds);
+  assert.ok(badge);
+  return badge;
+};
+
+const middle = ([a, , c]: Quad['corners']): Vec3 => [
+  (a[0] + c[0]) / 2,
+  (a[1] + c[1]) / 2,
+  (a[2] + c[2]) / 2,
+];
+
+describe('a badge', () => {
+  it('is on no body without a name', () => {
+    const { badge: _, ...nobody } = player;
+    assert.equal(badgeOf(nobody, 0), null);
+    assert.equal(playerAt(player, 0).length - playerAt(nobody, 0).length, 6);
+  });
+
+  it('faces the way the body does, read left to right from in front', () => {
+    const { says, face } = worn();
+    assert.equal(says, 'mey-buzbof');
+    assert.ok(face.normal[0] > 0.99);
+    // Who looks at a body facing east has the south on their left.
+    const [left, right, top] = face.corners;
+    assert.ok(left[2] > right[2]);
+    assert.ok(top[1] > right[1]);
+    const turned = cross(minus(right, left), minus(top, right));
+    assert.ok(dot(unit(turned), face.normal) > 0.99);
+  });
+
+  it('is on the left breast, clear of the plate behind it', () => {
+    const { face } = worn();
+    const [x, up, z] = middle(face.corners);
+    assert.ok(up > 0.22 && up < 0.3, `${up} up`);
+    assert.ok(z < 0.5, 'to the body’s left');
+    const skin = playerAt(player, 0).flatMap(({ corners }) =>
+      corners.filter(
+        ([, y, south]) => Math.abs(y - up) < 0.02 && Math.abs(south - z) < 0.03,
+      ),
+    );
+    assert.ok(skin.length > 0);
+    assert.ok(skin.every(([ahead]) => ahead < x));
+  });
+
+  it('goes with the chest, up and down with a run', () => {
+    const running = { swiftness: 0.8 };
+    const heights = Array.from({ length: 10 }, (_, at) => {
+      const going = { ...running, footfalls: at / 10 };
+      return middle(worn({ going }).face.corners)[1];
+    });
+    assert.ok(Math.max(...heights) - Math.min(...heights) > 0.005);
+    const shrunk = middle(worn({ scale: 0.5 }).face.corners)[1];
+    assert.ok(Math.abs(shrunk / middle(worn().face.corners)[1] - 0.5) < 0.01);
+  });
+});

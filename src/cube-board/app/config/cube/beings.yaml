@@ -115,10 +115,11 @@ items:
     text: 'It has no face at all until the last room. Vova: “no smiling, it makes it look cheap”, then “the opened mouth is good”. The faces that lost hang below'
   - id: being-rooms
     type: sticky
-    updated: [2026-12-24T05:24:14.000Z, agent:cube]
+    updated: [2026-12-25T11:45:02.000Z, agent:cube]
     box: [12938, 8690, 380, purple]
     icon: 🔢
-    text: 'Rooms are numbered along one line that winds through the whole floor, so rooms with close numbers are close. Two neighbours with very different numbers stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
+    text: 'Rooms get their letters along one line that winds through the whole floor, B, C, D and so on, so DEX and DEZ are close. Two neighbours with very different letters stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
+    fresh: true
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]
