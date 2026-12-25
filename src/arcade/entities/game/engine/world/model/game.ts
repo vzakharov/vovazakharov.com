@@ -76,7 +76,10 @@ export type Game = WithDesign &
     forms: ReadonlyArray<readonly Shape[]>;
     /** How far each of those goes from the corner of its box, across and down. */
     boxes: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
-    /** What is of one height, and what is one above another, at each quarter turn of the pull; none where nothing asks. */
+    /**
+     * What is of one height, and what is one above another, at each quarter
+     * turn of the pull; none where nothing asks.
+     */
     levels: readonly Levels[];
     flanks: ReadonlyArray<readonly Flank[]>;
   };

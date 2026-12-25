@@ -6,7 +6,10 @@ import type { Carried } from './begin';
 /** How a player comes out of a game within the game, `lives` what they have left. */
 type Outcome = Carried & Decided;
 
-/** Has the player back from a game within `world`'s: what they made in there is theirs, and losing it has them begin anew out here as well. */
+/**
+ * Has the player back from a game within `world`'s: what they made in there is
+ * theirs, and losing it has them begin anew out here as well.
+ */
 export function comeOut(
   game: Game,
   world: World,

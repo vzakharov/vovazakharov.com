@@ -17,7 +17,10 @@ const WEIGHS = {
   /** A row that is full, beside one that is empty, and what is wanted in it. */
   row: 40,
   wanted: 90,
-  /** Of a heap that comes from above: a cell of it, a gap under one, a step from column to column, and a cell too near the top. */
+  /**
+   * Of a heap that comes from above: a cell of it, a gap under one, a step from
+   * column to column, and a cell too near the top.
+   */
   high: 5,
   gap: 16,
   step: 2,

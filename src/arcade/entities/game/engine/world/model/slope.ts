@@ -42,7 +42,10 @@ function downAt(game: Game, world: World, x: number, y: number): number | null {
   return quarterTo(dx, dy, isAway(world));
 }
 
-/** The way down for what is at `(x, y)` and has been going `quarter`: the same for as long as that leads down. */
+/**
+ * The way down for what is at `(x, y)` and has been going `quarter`: the same
+ * for as long as that leads down.
+ */
 export function keptDown(
   game: Game,
   world: World,

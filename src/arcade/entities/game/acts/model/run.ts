@@ -18,7 +18,10 @@ import {
 /** An act made ready to be played, with whatever else its player keeps by it. */
 export type Staged<Act> = WithGame & { inside: Act | null };
 
-/** An act under way: its `lives` are what the player came into it with, by its beginning or back out of a door, and `out` is the one it is behind a door of. */
+/**
+ * An act under way: its `lives` are what the player came into it with, by its
+ * beginning or back out of a door, and `out` is the one it is behind a door of.
+ */
 type Scene<Act> = WithLives & {
   act: Act;
   state: World;
@@ -45,7 +48,10 @@ export type Ticking<Act> = Going & {
   tick: (input: number, tell: Tell) => void;
 };
 
-/** A whole game under way, act after act and behind its doors; once an act is over, no tick runs until `goOn`. */
+/**
+ * A whole game under way, act after act and behind its doors; once an act is
+ * over, no tick runs until `goOn`.
+ */
 export type Run<Act> = Ticking<Act> & {
   /** Goes on to what follows an act that is over; false where nothing does, the last life being spent. */
   goOn: (tell: Tell) => boolean;

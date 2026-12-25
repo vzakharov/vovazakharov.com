@@ -26,8 +26,8 @@ const LEAST_RUN = 4;
 
 /**
  * Cells of one height side by side, from `from` up to and without `to` of
- * `cells`: a row, or a column where it is sideways down, or a ring round the
- * middle, which walls cut and so does its upper left corner.
+ * `cells`. Where those are a ring, a run ends at its upper left corner as at a
+ * wall.
  */
 export type Run = Ranged & WithHeight & { cells: readonly number[] };
 

@@ -116,7 +116,10 @@ function looseIn(game: Game, world: World): readonly number[] {
   return found.toSorted(([, one], [, other]) => one - other).map(([at]) => at);
 }
 
-/** Has every tile that does something by itself do it, once every `LOOK` ticks; the lowest falls first, so that none falls twice in one look. */
+/**
+ * Has every tile that does something by itself do it, once every `LOOK` ticks;
+ * the lowest falls first, so that none falls twice in one look.
+ */
 export function stir(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.tick) % LOOK !== 0) return;
   const { cells, restless, design, tiles } = game;

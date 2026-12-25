@@ -36,7 +36,10 @@ function folded(at: number, least: number, most: number): number {
   return least + (gone > span ? 2 * span - gone : gone);
 }
 
-/** The ticks until something at `from` going `speed`, and gaining `gain` a tick, is at `to`; null where it never is. */
+/**
+ * The ticks until something at `from` going `speed`, and gaining `gain` a tick,
+ * is at `to`; null where it never is.
+ */
 function ticksTo(
   from: number,
   to: number,

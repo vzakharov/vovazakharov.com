@@ -13,7 +13,10 @@ const FIRST_TURNS: Record<Pull, number> = {
 
 export const firstTurn = (pull: Pull): number => FIRST_TURNS[pull];
 
-/** The way down, in quarter turns, where the point it goes to is `(dx, dy)` off: along the longer of the two; null where that is less than a cell. */
+/**
+ * The way down, in quarter turns, where the point it goes to is `(dx, dy)` off:
+ * along the longer of the two; null where that is less than a cell.
+ */
 export function quarterTo(
   dx: number,
   dy: number,
@@ -46,7 +49,10 @@ export function heightIn(
   return turn === 1 ? x : wide - 1 - x;
 }
 
-/** The cells of the square ring `ring` round the middle, from its upper left corner round; `-1` for those that are off the board. */
+/**
+ * The cells of the square ring `ring` round the middle, from its upper left
+ * corner round; `-1` for those that are off the board.
+ */
 function ringOf({ wide, tall }: Board, ring: number): number[] {
   const [left, top] = [wide, tall].map(
     (span) => Math.ceil(span / 2) - 1 - ring,
@@ -85,10 +91,16 @@ export function levelsOf(board: Board, pull: Pull): readonly Levels[] {
   return [rows.toReversed(), columns, rows, columns.toReversed()];
 }
 
-/** Lines of cells one above another, each from the highest to the lowest, side by side as far as they go down the same way. */
+/**
+ * Lines of cells one above another, each from the highest to the lowest, side
+ * by side as far as they go down the same way.
+ */
 export type Flank = ReadonlyArray<readonly number[]>;
 
-/** At each quarter turn of the pull, what a heap may be laid in inside the board's edge, as lines that go down. */
+/**
+ * At each quarter turn of the pull, what a heap may be laid in inside the
+ * board's edge, as lines that go down.
+ */
 export function flanksOf(
   board: Board,
   pull: Pull,

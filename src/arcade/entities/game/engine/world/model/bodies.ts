@@ -72,7 +72,10 @@ export function chance(world: World): number {
 export const pick = (world: World, below: number): number =>
   Math.floor(chance(world) * below);
 
-/** How far one of `kind` goes in a tick of this round; what the player does not set the pace of goes faster in each. */
+/**
+ * How far one of `kind` goes in a tick of this round; what the player does not
+ * set the pace of goes faster in each.
+ */
 export function paceOf(
   { bodies, design }: Game,
   world: World,

@@ -11,9 +11,9 @@ import { twistsTold } from './twists';
 const MOST_LINES = 5;
 
 /**
- * How a design is played: from the hand, and the way things fall about it, to
- * what wins the round, then what to fear, then what is odd. Where there is more to say than room, what the player
- * would find out soonest without being told is left out.
+ * How a design is played: what the hand does, which way things fall, what wins
+ * the round, what to fear, what is odd. Past `MOST_LINES`, what a player would
+ * soonest find out untold is left out.
  */
 export function cardOf(
   design: Design,

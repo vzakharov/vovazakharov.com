@@ -157,7 +157,6 @@ export function driven(
   if (gait !== undefined) draft.loose.delete(kind);
 }
 
-/** Changes what the body `kind` is, as far as `rest` says. */
 export function amendBody(
   draft: Draft,
   kind: KindId,
@@ -175,7 +174,6 @@ export function comesBack(draft: Draft, kind: KindId): void {
   amendBody(draft, kind, { stock: { ...stock, again } });
 }
 
-/** Changes what the tile `kind` is, as far as `rest` says. */
 export function amendTile(
   draft: Draft,
   kind: KindId,

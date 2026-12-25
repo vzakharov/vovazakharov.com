@@ -93,7 +93,10 @@ function idleAbout(
 /** The plans with room for something to roll. */
 const WIDE = ['open', 'pillars', 'blocks', 'halves', 'rooms'] as const;
 
-/** Has the ball turned back by the player, one that nobody has told what to do going on by itself from now on. */
+/**
+ * Has the ball turned back by the player, one that nobody has told what to do
+ * going on by itself from now on.
+ */
 function bats(draft: Draft, ball: KindId): void {
   if (draft.idle.has(ball)) {
     driven(draft, ball, { do: 'drift' }, 'free');

@@ -48,7 +48,10 @@ import { isOffBeat } from './drives';
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
 
-/** How fast the player goes up from the ground, in cells a second: a little over three cells high, which is how far apart ledges are. */
+/**
+ * How fast the player goes up from the ground, in cells a second: a little over
+ * three cells high, which is how far apart ledges are.
+ */
 const LEAP = 16;
 
 /** How much of its way a skidding body keeps each tick, and a ship. */
