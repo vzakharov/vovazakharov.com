@@ -1,4 +1,4 @@
-name: Build Horizons 2.5 release files
+name: Build Horizons 2.6 release files
 on:
   push:
     branches: [codex/build-horizons-studio-2-1]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 17248e689daee8e17a00a3ee6f8a698c0f4341e6
+          ref: a100e744fb431829205a3792983bbfb5697802e3
           persist-credentials: false
           sparse-checkout: studio
       - name: Prepare the offline renderer
@@ -34,7 +34,7 @@ jobs:
           cp offline/README.md '../Horizons/Read me.md'
           cd ..
           mv Horizons/*.wav assets/
-          ffmpeg -loglevel error -i assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.5 instrumental)" -b:a 320k assets/Horizons.mp3
+          ffmpeg -loglevel error -i assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.6 instrumental)" -b:a 320k assets/Horizons.mp3
           zip -qr assets/Horizons-Offline.zip Horizons -x '*.pyc' '*__pycache__*'
       - name: Include the matching published score
         working-directory: assets
@@ -67,6 +67,6 @@ jobs:
         run: |
           set -eu
           repo=vzakharov/vovazakharov.com
-          gh api "repos/$repo/releases/497218362" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.5" and .target_commitish=="17248e689daee8e17a00a3ee6f8a698c0f4341e6" and (.assets | length)==0'
+          gh api "repos/$repo/releases/497296566" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.6" and .target_commitish=="a100e744fb431829205a3792983bbfb5697802e3" and (.assets | length)==0'
           sha256sum -c SHA256SUMS.txt
-          gh release upload horizons-studio-v2.5 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
+          gh release upload horizons-studio-v2.6 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
