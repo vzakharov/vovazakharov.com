@@ -7,7 +7,7 @@ import type { Drawing } from '@/cube/shared/backend-protocol';
 import { ASKED_AGAIN_AFTER, openDrawings } from './drawings';
 
 const ROOM = '20/3/4';
-const DRAWN: Drawing = [[1, 2, 3, 4]];
+const DRAWN: Drawing = [{ ink: 0x10_20_30, points: [1, 2, 3, 4] }];
 
 /** The drawings of a world whose answers are `answers`, one after another, and what it was asked. */
 function drawingsFrom(...answers: Array<Drawing | null | Error>) {

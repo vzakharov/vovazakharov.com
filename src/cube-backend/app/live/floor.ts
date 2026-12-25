@@ -9,6 +9,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Find,
   holesOf,
+  type LyingPen,
   maze,
   mazeDoored,
   planted,
@@ -33,6 +34,8 @@ export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
 export type Rules = {
   /** What lay in `setting`'s room for the taking when the world was made. */
   lyingIn: (setting: Setting) => Find | null;
+  /** What pen did. */
+  penIn: (setting: Setting) => LyingPen | null;
   /** Whether cubles are given here for the asking. */
   givesFreely: boolean;
 };

@@ -5,14 +5,18 @@ import { matchboxPriceOf, matchesPriceOf } from './price';
 import { type InRoomOf, roomKey } from './room';
 
 /**
- * What lies there for the taking: a `matchbox` with `matches` in it, or as many
- * loose ones. One that `isWelcome` is a gift to each player, there for them
- * until they have it, whoever else does.
+ * What may be a gift: one that `isWelcome` is free to each player, and there
+ * for them until they have it, whoever else does.
  */
-export type Left = {
+export type Gifted = { isWelcome?: true };
+
+/**
+ * What lies there for the taking: a `matchbox` with `matches` in it, or as many
+ * loose ones.
+ */
+export type Left = Gifted & {
   as: 'matchbox' | 'matches';
   matches: number;
-  isWelcome?: true;
 };
 
 /** What was `Left` for the taking, where it lies. */

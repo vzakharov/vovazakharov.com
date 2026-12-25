@@ -40,11 +40,10 @@ export type Handed = {
   /** Hears a press that takes an account, by a player without one. */
   signIn: () => void;
   /**
-   * Has the player's sheet of paper put before them, to jot on: one just picked
-   * up, or, by the place for a drawing in the restroom `pinIn`, one to be
-   * pinned there.
+   * Has the player's sheet of paper put before them, by the place for a drawing
+   * in the restroom `pinIn`, to jot on and to pin there.
    */
-  jot: (pinIn: Room | null) => void;
+  jot: (pinIn: Room) => void;
 };
 
 /**

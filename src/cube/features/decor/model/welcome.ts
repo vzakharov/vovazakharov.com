@@ -4,6 +4,7 @@ import {
   type Heading,
   holesOf,
   type Located,
+  MATCHBOX,
   maze,
   mazeDoored,
   type Quad,
@@ -19,7 +20,14 @@ import {
 } from '@/cube/entities/world';
 
 import { boundsOf } from './clear';
-import { findIn, pointOn, restsAt, type Top, topsOf } from './find';
+import {
+  findIn,
+  type Footprint,
+  pointOn,
+  restsAt,
+  type Top,
+  topsOf,
+} from './find';
 import { stoodIn } from './furnish';
 
 /** How many places are tried along a top, and as many across it. */
@@ -31,24 +39,35 @@ function areaOf(quad: Quad): number {
   return (most[0] - least[0]) * (most[2] - least[2]);
 }
 
-/** How far `at` is from the middle of its room, along the floor. */
-const offMiddle = ([x, , z]: Vec3): number => Math.hypot(x - 0.5, z - 0.5);
+const MIDDLE: Vec3 = [0.5, 0, 0.5];
+
+/** How far `a` is from `b`, along the floor. */
+export const acrossFloor = (a: Vec3, b: Vec3): number =>
+  Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 /** The way a box at `at` lies for its label to be read from the middle of the room. */
 const readable = ([x, , z]: Vec3): number => Math.atan2(x - 0.5, 0.5 - z);
 
-/** The place on `top` nearest to the middle of the room where a box lies clear, if any. */
-function placeOn(top: Top): (Located & Heading) | null {
+/**
+ * The place on `top` nearest `near` where a thing of `size` lies clear, turned
+ * `askew` of the way a label is read from the middle of the room, if any.
+ */
+export function placeOn(
+  top: Top,
+  size: Footprint,
+  near: Vec3,
+  askew = 0,
+): (Located & Heading) | null {
   const shares = Array.from(
     { length: PLACES },
     (_, i) => (i + 1) / (PLACES + 1),
   );
   const places = shares
     .flatMap((s) => shares.map((t) => pointOn(top.quad, s, t)))
-    .toSorted((a, b) => offMiddle(a) - offMiddle(b));
+    .toSorted((a, b) => acrossFloor(a, near) - acrossFloor(b, near));
   for (const at of places) {
-    const yaw = readable(at);
-    const y = restsAt(top, at, yaw);
+    const yaw = readable(at) + askew;
+    const y = restsAt(top, size, at, yaw);
     if (y !== null) return { at: [at[0], y, at[2]], yaw };
   }
   return null;
@@ -61,7 +80,7 @@ function welcomeOn(setting: Setting): Find | null {
     (a, b) => areaOf(b.quad) - areaOf(a.quad),
   );
   for (const top of tops) {
-    const place = placeOn(top);
+    const place = placeOn(top, MATCHBOX, MIDDLE);
     if (place !== null) {
       const { room } = setting;
       return { room, ...place, as: 'matchbox', matches: 1, isWelcome: true };

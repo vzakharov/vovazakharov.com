@@ -10,10 +10,12 @@ import {
   base64url,
   type Death,
   type Denial,
+  type Inked,
   type News,
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import {
+  type Gifted,
   holesOf,
   type Left,
   maze,
@@ -152,9 +154,10 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
-    /** The cubles it was last told it has, its matchboxes, and the sheet in its hand. */
+    /** The cubles it was last told it has, and all it carries. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
+    pens: () => purse()?.pens,
     sheet: () => purse()?.sheet,
   };
 }
@@ -196,6 +199,8 @@ type Standing = {
   inhabited?: (reach: Reach) => Beings;
   /** What lies in each room, in place of a matchbox with two matches. */
   finds?: (room: Room) => Left;
+  /** What pen lies in each room, in place of none. */
+  pens?: (room: Room) => (Inked & Gifted) | null;
   /** What its SQL held before a migration of it. */
   old?: Old;
 };
@@ -208,6 +213,7 @@ export function standing({
   isLive = false,
   inhabited,
   finds = () => BOX_OF_TWO,
+  pens = () => null,
   old,
 }: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url), old);
@@ -239,6 +245,10 @@ export function standing({
         at: [0.5, 0, 0.5],
         yaw: 0,
       }),
+      penIn: ({ room }) => {
+        const pen = pens(room);
+        return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0 };
+      },
       givesFreely: !isLive,
       log: logger(sink, {}),
       clock: () => clock.now,

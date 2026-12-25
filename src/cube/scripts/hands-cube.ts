@@ -306,6 +306,7 @@ const HAVING = {
   balance: 1840,
   reserved: 0,
   matchboxes: collection(20),
+  pens: [],
   sheet: null,
 };
 

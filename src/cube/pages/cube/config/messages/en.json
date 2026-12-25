@@ -25,6 +25,9 @@
     "burn": "Press {away} to throw it away",
     "light": "Press {Space} to set on fire",
     "pin": "Press {E} to pin your drawing here",
+    "draw": "Press {I} to open the inventory and draw",
+    "needs-pen": "Now for something to draw with. Pens lie about on desks and boxes.",
+    "needs-sheet": "Now for something to draw on. Paper blows about in the rooms.",
     "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
     "tags": {
@@ -33,6 +36,8 @@
       "match": "1 match",
       "arson": "Arson",
       "sheet": "Sheet of paper",
+      "pen": "Pen",
+      "first-pen": "Pen, a gift",
       "pin": "A drawing, pinned for good",
       "teleportation": "Teleportation tax",
       "resurrection": "Resurrection tax"
@@ -81,6 +86,7 @@
       "take": "Tap to take it",
       "light": "Tap the flame to set on fire",
       "pin": "Tap to pin your drawing here",
+      "draw": "Open the inventory to draw",
       "strike": "Tap the flame to light a match {away}",
       "burn": "{away}",
       "owed": {

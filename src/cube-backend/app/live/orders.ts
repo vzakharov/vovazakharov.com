@@ -200,7 +200,7 @@ export async function readied(
       return going(roomAt(order.room), floor);
     }
     case 'pick': {
-      return picking(roomAt(order.room), floor);
+      return picking(order, floor);
     }
     case 'pin': {
       return pinning(order, floor);

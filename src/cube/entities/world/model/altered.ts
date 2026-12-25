@@ -19,16 +19,21 @@ export type Meddled = {
   sheets: ReadonlyMap<string, number>;
 };
 
+/** The rooms a thing that lay in them is gone from, each by `roomKey`. */
+export type Emptied = {
+  /** Those whose find somebody has taken. */
+  taken: ReadonlySet<string>;
+  /** Those whose pen somebody has taken. */
+  pens: ReadonlySet<string>;
+};
+
 /**
  * What players have changed in the world for good, each by `roomKey`. The
  * world anyone sees is a function of place, clock and this.
  */
 export type Altered = WithSold &
-  Meddled & {
-    /** The rooms whose find somebody has taken. */
-    taken: ReadonlySet<string>;
-    /** The rooms whose pen somebody has taken. */
-    pens: ReadonlySet<string>;
+  Meddled &
+  Emptied & {
     /** The restrooms with a drawing on the wall. */
     drawings: ReadonlySet<string>;
   };

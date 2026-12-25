@@ -18,13 +18,16 @@ import {
 import { type Bounds, boundsOf, INSIDE, overlap } from './clear';
 import { stoodIn } from './furnish';
 
+/** What kind of thing may stand in a room. */
+export type Stood = ReturnType<typeof stoodIn>[number]['thing'];
+
 /**
  * What a find is left on: where goods are stored, where somebody worked, sat
  * or slept, and what stands by a wall with a top to put things on. A locker, a
  * wardrobe and a bookshelf are out because their tops are above the eye and
  * their insides are painted on.
  */
-const LEFT_ON: ReturnType<typeof stoodIn>[number]['thing'][] = [
+const LEFT_ON = new Set<Stood>([
   'crate',
   'cardboard-box',
   'barrel',
@@ -44,7 +47,7 @@ const LEFT_ON: ReturnType<typeof stoodIn>[number]['thing'][] = [
   'cable-reel',
   'staircase',
   'sinks',
-];
+]);
 
 /**
  * How many rooms there are to one with a find in it, on every floor. A find is
@@ -57,10 +60,10 @@ export const ONE_ROOM_IN = 16;
  * matchbox is never left on the floor: a find that comes to lie there is a
  * match by itself.
  */
-const BOXES = 0.35;
+export const BOXES = 0.35;
 
 /** How many spots are tried on a room's things, and then on its floor. */
-const TRIES = 8;
+export const SPOTS_TRIED = 8;
 
 /** The highest top a standing eye looks down on. */
 const HIGHEST = 1.4 / ROOM_METRES;
@@ -68,7 +71,7 @@ const HIGHEST = 1.4 / ROOM_METRES;
 /** How far what is stuck flat on a top stands proud of it. */
 const STUCK_ON = 0.004 / ROOM_METRES;
 
-/** How far over what it lies on a matchbox is drawn, clear of depth fighting. */
+/** How far over what it lies on a thing is drawn, clear of depth fighting. */
 const LIFT = 0.0005 / ROOM_METRES;
 
 /** How far off the walls the floor for one ends: its striking sides stand proud of it. */
@@ -76,24 +79,27 @@ const OFF_WALLS = 0.001 / ROOM_METRES;
 
 const unitRoll = roll.uniform(0, 1);
 
+/** A room's spots for a thing, in the order they are tried: which of its tops, where on it, and which way. */
+export const SPOTS = roll.over(
+  roll.key({ t: roll.int }),
+  roll.struct({
+    top: unitRoll,
+    across: unitRoll,
+    along: unitRoll,
+    yaw: roll.uniform(0, 2 * Math.PI),
+  }),
+);
+
 const Rolls = roll.struct({
   matchbox: roll.struct({
     here: unitRoll,
     kind: unitRoll,
     count: unitRoll,
-    spot: roll.over(
-      roll.key({ t: roll.int }),
-      roll.struct({
-        top: unitRoll,
-        across: unitRoll,
-        along: unitRoll,
-        yaw: roll.uniform(0, 2 * Math.PI),
-      }),
-    ),
+    spot: SPOTS,
   }),
 });
 
-/** What a matchbox may lie on, and all that may stand over it there. */
+/** What a small thing may lie on, and all that may stand over it there. */
 export type Top = { quad: Quad; thing: readonly Quad[] };
 
 /** A room's floor, all but wall face to wall face, under `over`. */
@@ -140,8 +146,15 @@ export function pointOn({ corners }: Quad, s: number, t: number): Vec3 {
   return [at(0), at(1), at(2)];
 }
 
-/** The corners of a matchbox's underside, its middle at `at`. */
-function underside([x, y, z]: Vec3, yaw: number): Vec3[] {
+/** How long and how wide a thing that lies on a top is. */
+export type Footprint = { long: number; wide: number };
+
+/** The corners of the underside of a thing of `size`, its middle at `at`. */
+function underside(
+  { long, wide }: Footprint,
+  [x, y, z]: Vec3,
+  yaw: number,
+): Vec3[] {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
   return [
     [1, 1],
@@ -149,21 +162,22 @@ function underside([x, y, z]: Vec3, yaw: number): Vec3[] {
     [-1, -1],
     [-1, 1],
   ].map(([along = 0, across = 0]) => {
-    const [l, w] = [(along * MATCHBOX.long) / 2, (across * MATCHBOX.wide) / 2];
+    const [l, w] = [(along * long) / 2, (across * wide) / 2];
     return [x + l * cos - w * sin, y, z + l * sin + w * cos];
   });
 }
 
-/** How high a matchbox at `at` on `top` lies, or null where it would overhang or stand in something. */
+/** How high a thing of `size` at `at` on `top` lies, or null where it would overhang or stand in something. */
 export function restsAt(
   { quad, thing }: Top,
+  size: Footprint,
   at: Vec3,
   yaw: number,
 ): number | null {
-  const feet = underside(at, yaw);
+  const feet = underside(size, at, yaw);
   if (!feet.every((foot) => isOver(quad, foot))) return null;
   const [xs, zs] = [feet.map((foot) => foot[0]), feet.map((foot) => foot[2])];
-  // Everything over the box too, so that it lies in plain sight from above.
+  // Everything over the thing too, so that it lies in plain sight from above.
   const over: Bounds = {
     least: [Math.min(...xs), at[1] + 1e-9, Math.min(...zs)],
     most: [Math.max(...xs), Infinity, Math.max(...zs)],
@@ -179,7 +193,7 @@ export function restsAt(
 /** The tops of `things` that a find may be left on, and a standing eye looks down on. */
 export const topsOf = (things: ReturnType<typeof stoodIn>): Top[] =>
   things
-    .filter(({ thing }) => LEFT_ON.includes(thing))
+    .filter(({ thing }) => LEFT_ON.has(thing))
     .flatMap(({ quads }) =>
       quads
         .filter(
@@ -214,15 +228,15 @@ export function findIn(
     setting,
     things.flatMap(({ quads }) => quads),
   );
-  for (let t = 0; t < 2 * TRIES; t += 1) {
+  for (let t = 0; t < 2 * SPOTS_TRIED; t += 1) {
     const spot = matchbox.spot.at({ t });
-    const isOnThing = t < TRIES && tops.length > 0;
+    const isOnThing = t < SPOTS_TRIED && tops.length > 0;
     const top = isOnThing
       ? (tops[Math.floor(spot.top * tops.length)] ?? floor)
       : floor;
     const at = pointOn(top.quad, spot.across, spot.along);
     if (!isOnThing && !isOffHole(setting, at)) continue;
-    const y = restsAt(top, at, spot.yaw);
+    const y = restsAt(top, MATCHBOX, at, spot.yaw);
     if (y === null) continue;
     const isBox = isOnThing && matchbox.kind < BOXES;
     return {

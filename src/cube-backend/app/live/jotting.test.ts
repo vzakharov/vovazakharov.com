@@ -5,6 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
+  penPriceOf,
   pinPriceOf,
   restroomBy,
   type Room,
@@ -20,9 +21,10 @@ const ANNA = idOf(1);
 const BORIS = idOf(2);
 
 const NOBODYS = new Map<string, number>();
+const INK = 0x10_40_80;
 const DRAWING: Drawing = [
-  [10, 10, 60, 80, 120, 40],
-  [300, 300],
+  { ink: INK, points: [10, 10, 60, 80, 120, 40] },
+  { ink: INK, points: [300, 300] },
 ];
 
 /** When, past `from`, a sheet of paper comes into `DEEP`, and the beat it is. */
@@ -46,7 +48,8 @@ async function goneAfter({ at, beat }: Blown) {
 }
 
 const LOOSE = await sheetAfter(NOON);
-const pickUp = { do: 'pick', room: roomKey(DEEP) } as const;
+const pickUp = { do: 'pick', what: 'sheet', room: roomKey(DEEP) } as const;
+const pickPen = { ...pickUp, what: 'pen' } as const;
 
 /** The restroom nearest `DEEP` by its block, and a pin in it. */
 const restroom = (() => {
@@ -57,14 +60,17 @@ const restroom = (() => {
 const HERE = roomKey(restroom);
 const pin = { do: 'pin', room: HERE, strokes: DRAWING } as const;
 
-/** A world a sheet of paper has just come into `DEEP` of. */
+/** A world a sheet of paper has just come into `DEEP` of, where a pen of `INK` lies for each player. */
 function littered() {
-  const world = standing();
+  const world = standing({
+    pens: (room) =>
+      roomKey(room) === roomKey(DEEP) ? { ink: INK, isWelcome: true } : null,
+  });
   world.clock.now = LOOSE.at;
   return world;
 }
 
-/** A page of the player of public ID `id`, a sheet in their hand, in the restroom with `left` cubles. */
+/** A page of the player of public ID `id`, a sheet and a pen on them, in the restroom with `left` cubles. */
 async function holder(
   world: ReturnType<typeof standing>,
   id: string,
@@ -77,6 +83,7 @@ async function holder(
   assert.ok(spare > 0);
   await page.ask({ do: 'free', count: spare });
   assert.equal(await page.ask(pickUp), null);
+  assert.equal(await page.ask(pickPen), null);
   assert.equal(page.balance(), left);
   await page.stand(restroom);
   return page;
@@ -133,6 +140,52 @@ describe('picking a sheet up', () => {
   });
 });
 
+describe('picking a pen up', () => {
+  const pen = { room: roomKey(DEEP), ink: INK };
+
+  it('takes it from the room for everybody, and keeps its ink with whoever paid', async () => {
+    const world = standing({ pens: () => ({ ink: INK }) });
+    const anna = await world.signedIn(ANNA);
+    const boris = await world.signedIn(BORIS);
+    assert.equal(await anna.ask(pickPen), 'too-far');
+    await anna.stand(DEEP);
+    await boris.stand(DEEP);
+    assert.equal(await anna.ask(pickPen), null);
+    const paid = penPriceOf(DEEP.n);
+    assert.equal(anna.balance(), FIRST_GIFT - paid);
+    assert.deepEqual(anna.pens(), [pen]);
+    const taken = world.entries().find(({ about }) => about === 'pen');
+    const receipt = { by: ANNA, paid };
+    assert.partialDeepStrictEqual(taken, { ...pick(pen, 'room'), receipt });
+    assert.equal(await boris.ask(pickPen), 'nothing-there');
+    // Another room's joins it.
+    const next: Room = { ...DEEP, x: DEEP.x + 1n };
+    assert.equal(await anna.ask({ ...pickPen, room: roomKey(next) }), null);
+    assert.deepEqual(anna.pens(), [pen, { room: roomKey(next), ink: INK }]);
+  });
+
+  it('gives each player their first, once, and tells nobody', async () => {
+    const world = littered();
+    const given = async (id: string) => {
+      const page = await world.signedIn(id);
+      await page.stand(DEEP);
+      assert.equal(await page.ask(pickPen), null);
+      assert.deepEqual(page.pens(), [pen]);
+      assert.equal(page.balance(), FIRST_GIFT);
+      assert.equal(await page.ask(pickPen), 'nothing-there');
+    };
+    await given(ANNA);
+    await given(BORIS);
+    assert.ok(world.entries().every(({ about }) => about !== 'pen'));
+  });
+
+  it('finds nothing where no pen lies', async () => {
+    const anna = await standing().signedIn(ANNA);
+    await anna.stand(DEEP);
+    assert.equal(await anna.ask(pickPen), 'nothing-there');
+  });
+});
+
 describe('pinning a drawing', () => {
   it('hangs it for good, its price held for the day it comes alive', async () => {
     const world = littered();
@@ -162,10 +215,20 @@ describe('pinning a drawing', () => {
     const next = await sheetAfter(await goneAfter(LOOSE));
     world.clock.now = next.at;
     const boris = await holder(world, BORIS);
-    assert.equal(await boris.ask({ ...pin, strokes: [[1, 1]] }), 'hung');
+    const strokes = [{ ink: INK, points: [1, 1] }];
+    assert.equal(await boris.ask({ ...pin, strokes }), 'hung');
     assert.equal(boris.balance(), pinPriceOf(restroom.n));
     assert.notEqual(boris.sheet(), undefined);
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
+  });
+
+  it('is in the inks of the player’s own pens alone', async () => {
+    const world = littered();
+    const anna = await holder(world, ANNA);
+    const strokes = [...DRAWING, { ink: INK + 1, points: [1, 1] }];
+    assert.equal(await anna.ask({ ...pin, strokes }), 'no-pen');
+    assert.equal(anna.balance(), pinPriceOf(restroom.n));
+    assert.equal(world.drawnIn(HERE), null);
   });
 
   it('takes a sheet, its price in full, and a restroom around', async () => {

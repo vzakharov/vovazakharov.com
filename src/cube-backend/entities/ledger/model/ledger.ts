@@ -32,7 +32,7 @@ const GIFT_DAYS = 30;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** What a player has to themselves: their cubles, and their matchboxes. */
+/** What a player has to themselves: their cubles, and all they carry. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
 
 const emptyPocket = (player: string): Pocket => ({

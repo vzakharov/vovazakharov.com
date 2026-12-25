@@ -113,7 +113,7 @@ export function CubeCanvas({
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
   const { hold, isHeld } = useHold({ paused, onMenu }, isVeiledRef);
-  const { out: sheetOut, jot, putAway: putSheetAway } = useSheet(hold, isHeld);
+  const { out: sheetOut, jot, putAway: putSheetAway } = useSheet(hold);
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,

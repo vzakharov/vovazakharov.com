@@ -7,6 +7,7 @@ export {
 export {
   type Altered,
   alteredBy,
+  type Emptied,
   type Held,
   type Meddled,
   type Purse,
@@ -42,7 +43,13 @@ export {
   wallsAround,
   withOpen,
 } from './model/doorway';
-export { chargeFor, type Find, type Left, pocketed } from './model/find';
+export {
+  chargeFor,
+  type Find,
+  type Gifted,
+  type Left,
+  pocketed,
+} from './model/find';
 export {
   descend,
   DROP,
@@ -90,6 +97,14 @@ export {
   type Hung,
   type SignMount,
 } from './model/mount';
+export {
+  BALLPOINT_BLUE,
+  chargeForPen,
+  inkOf,
+  type LyingPen,
+  PEN_SIZE,
+  penQuads,
+} from './model/pen';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
@@ -128,6 +143,7 @@ export {
   HOME_TAX,
   matchboxPriceOf,
   matchesPriceOf,
+  penPriceOf,
   pinPriceOf,
   RESURRECTION_TAX,
   sheetPriceOf,

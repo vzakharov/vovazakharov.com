@@ -18,8 +18,8 @@ import {
   RESET_PATH,
   ROOM_KEY,
 } from '@/cube/shared/backend-protocol';
-import { planted } from '@/cube/entities/world';
-import { lyingIn, welcomeIn } from '@/cube/features/decor';
+import { planted, type Setting } from '@/cube/entities/world';
+import { lyingIn, penIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { sensed } from '@/cube-backend/features/beings';
@@ -79,11 +79,13 @@ export class LiveCube {
     await migrate(db, migrations);
     const waking = waker(storage, await storage.getAlarm(), failed);
     const welcome = await welcomeIn(planted);
+    const findIn = (setting: Setting) => lyingIn(setting, welcome);
     const world = new World({
       db,
       secret: this.#secret,
       beings: beingsIn(sensed(showerIn, SHOWER_FLOOR)),
-      lyingIn: (setting) => lyingIn(setting, welcome),
+      lyingIn: findIn,
+      penIn: (setting) => penIn(setting, findIn(setting)),
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),

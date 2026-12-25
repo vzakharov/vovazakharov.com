@@ -43,6 +43,12 @@ export const linear = ([r, g, b]: Rgb): Rgb => [
   linearChannel(b),
 ];
 
+/** How light a colour as a screen shows it looks, black 0 and white 1: WCAG's relative luminance. */
+export function luminance(rgb: Rgb): number {
+  const [r, g, b] = linear(rgb);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 /** `rgb` as a CSS colour, for a canvas drawn into a texture. */
 export const cssRgb = (rgb: Rgb): string =>
   `#${toHex(rgb).toString(16).padStart(6, '0')}`;

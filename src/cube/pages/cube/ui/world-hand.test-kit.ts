@@ -28,6 +28,7 @@ export const lies = (as: Find['as'], matches: number): Aim => ({
 /** What a frame knows of rooms with nothing in them. */
 export const NOTHING_NEAR = {
   lyingIn: () => null,
+  penIn: () => null,
   settingOf: () => null,
   pinIn: () => null,
   portalNear: () => null,
@@ -59,7 +60,7 @@ export const handOver = (
 export function handAt(link: Partial<WorldLink>, aim: Aim) {
   const shown: Array<MatchesPrompt | null> = [];
   let asked = 0;
-  const jotted: Array<Room | null> = [];
+  const jotted: Room[] = [];
   const hand = handOver(link, {
     show: (prompt) => {
       shown.push(prompt);
@@ -97,6 +98,7 @@ export const holding = (
       room: `9/0/${String(i)}`,
       matches,
     })),
+    pens: [],
     sheet: null,
     holdings: new Map(),
   }),

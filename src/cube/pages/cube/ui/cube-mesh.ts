@@ -3,10 +3,10 @@ import type { WithOnError } from '@/kernel/shared/typings';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
-  type Altered,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
+  type Emptied,
   faces,
   type Facet,
   type Facing,
@@ -23,12 +23,14 @@ import {
   looseAt,
   type Lots,
   lyingAt,
+  type LyingPen,
   matchboxQuads,
   matchQuads,
   maze,
   mazeDoored,
   parent,
   pastDoorway,
+  penQuads,
   placed,
   planted,
   plaquesSeen,
@@ -54,6 +56,7 @@ import {
   cctvsIn,
   furnish,
   lyingIn,
+  penIn,
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
@@ -85,12 +88,14 @@ export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
- * the scene has not resolved it yet: its sign, the find lying in it, taken or
- * not, the place for a drawing in it, taken or not, and its setting.
+ * the scene has not resolved it yet: its sign, the find and the pen lying in
+ * it, taken or not, the place for a drawing in it, taken or not, and its
+ * setting.
  */
 type KnownOfRooms = Settings & {
   signOf: SignOf;
   lyingIn: (room: Room) => Find | null;
+  penIn: (room: Room) => LyingPen | null;
   pinIn: (room: Room) => PinSpot | null;
 };
 
@@ -100,18 +105,16 @@ export type Known = KnownOfRooms & NearPortals;
 export const NOTHING_KNOWN: KnownOfRooms = {
   signOf: () => null,
   lyingIn: () => null,
+  penIn: () => null,
   pinIn: () => null,
   settingOf: () => null,
 };
 
-/** The rooms whose find is gone. A new set whenever one more is. */
-export type Emptied = Altered['taken'];
-
 export type RoomsInView = { rooms: Rooms };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf and the finds
- * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
+ * One room's view: its faces, the pill taken left off its shelf and what lies
+ * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, `leaf`, the leaf of the door it was built
  * open as a frame's `door` swings it, `plaques` and `pinned`, those and the
  * drawings hanging at an instant, the settings of the rooms whose happenings it
@@ -197,6 +200,18 @@ const lyingQuads = (find: Find): Quad[] =>
     ? matchboxQuads(lyingAt(find), 1, find.room, labelOf(roomKey(find.room)))
     : matchQuads(looseAt(find), 1, find.room);
 
+/** What each room of `settings` holds by `held`, by `roomKey`, those that hold nothing left out. */
+const byRoom = <T>(
+  settings: readonly Setting[],
+  held: (setting: Setting) => T | null,
+): Map<string, T> =>
+  new Map(
+    settings.flatMap((setting) => {
+      const thing = held(setting);
+      return thing === null ? [] : [[roomKey(setting.room), thing]];
+    }),
+  );
+
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
  * opener alone does, into the room behind it unless it leads `elsewhere`;
@@ -247,21 +262,21 @@ export async function build(
     ),
   );
   const welcome = await plantedWelcome();
-  const finds = new Map(
-    settings.flatMap((setting) => {
-      const find = lyingIn(setting, welcome);
-      return find === null ? [] : [[roomKey(setting.room), find]];
-    }),
+  const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
+  const pens = byRoom(settings, (setting) =>
+    penIn(setting, finds.get(roomKey(setting.room)) ?? null),
   );
-  const known = new Map(
-    settings.map((setting) => [roomKey(setting.room), setting]),
-  );
-  const pins = new Map(
-    settings.flatMap((setting) => {
-      const spot = pinSpotIn(setting);
-      return spot === null ? [] : [[roomKey(setting.room), spot]];
-    }),
-  );
+  const known = byRoom(settings, (setting) => setting);
+  const pins = byRoom(settings, pinSpotIn);
+  /** The quads of `things`, by the room each lies in, but in the rooms it is `gone` from. */
+  const left = <T extends InRoomOf>(
+    lying: ReadonlyMap<string, T>,
+    gone: ReadonlySet<string>,
+    quadsOf: (thing: T) => Quad[],
+  ): Quad[] =>
+    [...lying].flatMap(([key, thing]) =>
+      gone.has(key) ? [] : inPlace(quadsOf(thing), placed(pose, thing.room)),
+    );
   return {
     faces: (taken, emptied) =>
       pack(
@@ -269,11 +284,8 @@ export async function build(
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
-          ...[...finds].flatMap(([key, find]) =>
-            emptied.has(key)
-              ? []
-              : inPlace(lyingQuads(find), placed(pose, find.room)),
-          ),
+          ...left(finds, emptied.taken, lyingQuads),
+          ...left(pens, emptied.pens, penQuads),
         ]),
         lookOf,
       ),
@@ -306,6 +318,7 @@ export async function build(
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
+    penIn: (room) => pens.get(roomKey(room)) ?? null,
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,

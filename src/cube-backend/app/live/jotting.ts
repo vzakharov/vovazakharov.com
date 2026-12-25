@@ -1,7 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Command } from '@/cube/shared/backend-protocol';
+import type {
+  CarriedPen,
+  Command,
+  Drawing,
+} from '@/cube/shared/backend-protocol';
 import {
+  chargeForPen,
   pinPriceOf,
   type Room,
   roomAt,
@@ -20,7 +25,7 @@ import {
 } from './floor';
 
 /** Has the sheet of paper loose in `room` be in the hand of whoever holds none. */
-export async function picking(room: Room, floor: Floor): Promise<Ready> {
+async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
   const { ledger, altered, write } = floor;
   const setting = await settingAt(room);
   return (orderer) => {
@@ -43,9 +48,52 @@ export async function picking(room: Room, floor: Floor): Promise<Ready> {
 }
 
 /**
- * Has the sheet a player holds hang in a restroom, with what they drew on it:
- * for good, one to a restroom. What they pay for it is only reserved, until
- * the drawing comes alive.
+ * Has the pen of `room` join a player's others. Each player takes their first
+ * for themselves, as they do the matchbox beside it, and nothing but the pen
+ * they then have says that they did.
+ */
+async function pickingPen(room: Room, floor: Floor): Promise<Ready> {
+  const { ledger, altered, write, penIn } = floor;
+  const pen = penIn(await settingAt(room));
+  const key = roomKey(room);
+  return (orderer) => {
+    const { account, at } = orderer;
+    if (!isBy(at, room)) return 'too-far';
+    if (pen === null) return 'nothing-there';
+    const { pens = [] } = ledger.pocketOf(account);
+    const isWelcome = pen.isWelcome === true;
+    const isTaken = isWelcome
+      ? pens.some((own) => own.room === key)
+      : altered().pens.has(key);
+    if (isTaken) return 'nothing-there';
+    const receipt = bought(floor, orderer, chargeForPen(pen));
+    if (typeof receipt === 'string') return receipt;
+    const found = { room: key, ...pick(pen, 'ink') };
+    write({ ...ledger.pocketOf(account), pens: [...pens, found] });
+    if (!isWelcome) write({ about: 'pen', room: key, receipt });
+    return null;
+  };
+}
+
+/** Has what a room holds to draw on or with be a player's. */
+export async function picking(
+  { what, room: key }: Extract<Command, { do: 'pick' }>,
+  floor: Floor,
+): Promise<Ready> {
+  const room = roomAt(key);
+  return what === 'sheet' ? pickingSheet(room, floor) : pickingPen(room, floor);
+}
+
+/** Whether all of `strokes` can have been drawn with `pens`. */
+function isDrawnWith(pens: readonly CarriedPen[], strokes: Drawing): boolean {
+  const inks = new Set(pens.map(({ ink }) => ink));
+  return strokes.every(({ ink }) => inks.has(ink));
+}
+
+/**
+ * Has the sheet a player holds hang in a restroom, with what they drew on it
+ * with the pens they have: for good, one to a restroom. What they pay for it is
+ * only reserved, until the drawing comes alive.
  */
 export async function pinning(
   { room: key, strokes }: Extract<Command, { do: 'pin' }>,
@@ -60,7 +108,9 @@ export async function pinning(
     const { sold, drawings } = altered();
     if (!isRestroom || sold.has(key)) return 'nothing-there';
     if (drawings.has(key)) return 'hung';
-    if (ledger.pocketOf(account).sheet === undefined) return 'no-sheet';
+    const { sheet, pens = [] } = ledger.pocketOf(account);
+    if (sheet === undefined) return 'no-sheet';
+    if (!isDrawnWith(pens, strokes)) return 'no-pen';
     const receipt = bought(floor, orderer, pinPriceOf(room.n));
     if (typeof receipt === 'string') return receipt;
     write({ ...ledger.pocketOf(account), sheet: undefined });

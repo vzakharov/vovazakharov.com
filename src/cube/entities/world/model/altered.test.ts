@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { type Entry, overlaid } from '@/cube/shared/backend-protocol';
 
 import { alteredBy, purseOf, UNALTERED } from './altered';
@@ -13,6 +15,7 @@ const MOUNT = {
   onPost: false,
 };
 const SHEET = { room: '20/9/9', beat: 77 };
+const PEN = { room: '20/5/5', ink: 0x80_10_20 };
 
 const ENTRIES: readonly Entry[] = [
   { seq: 1, about: 'find', room: '9/1/2' },
@@ -26,6 +29,7 @@ const ENTRIES: readonly Entry[] = [
     player: ME,
     balance: 40,
     matchboxes: [{ room: '9/1/2', matches: 3 }],
+    pens: [PEN],
     sheet: SHEET,
   },
   { seq: 7, about: 'sheet', ...SHEET, receipt: { by: ME, paid: 14, at: 5 } },
@@ -57,6 +61,12 @@ const ENTRIES: readonly Entry[] = [
     receipt: { by: ME, paid: 9, at: 9 },
     reserved: 0,
   },
+  {
+    seq: 12,
+    about: 'pen',
+    ...pick(PEN, 'room'),
+    receipt: { by: ME, paid: 19, at: 10 },
+  },
 ];
 const LEDGER = overlaid(new Map(), ENTRIES);
 
@@ -73,6 +83,7 @@ describe('alteredBy', () => {
         ['20/8/7', null],
       ]),
       sheets: new Map([['20/9/9', 77]]),
+      pens: new Set([PEN.room]),
       drawings: new Set(['3/0/1', '3/1/1', '4/1/1', '4/2/1']),
     });
   });
@@ -88,6 +99,7 @@ describe('purseOf', () => {
       balance: 40,
       reserved: 100,
       matchboxes: [{ room: '9/1/2', matches: 3 }],
+      pens: [PEN],
       sheet: SHEET,
       holdings: new Map([['9/1/2', MOUNT]]),
     });
@@ -98,6 +110,7 @@ describe('purseOf', () => {
       balance: 0,
       reserved: 0,
       matchboxes: [],
+      pens: [],
       sheet: null,
       holdings: new Map(),
     });

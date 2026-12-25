@@ -6,6 +6,7 @@ import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import {
   type Ajar,
+  type Emptied,
   eyeInFrame,
   farSideOf,
   type InRoomOf,
@@ -33,7 +34,7 @@ import { widerOf } from '../lib/pushed-doors';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
 import { isCovered } from './covered';
-import { build, type Emptied, NOTHING_KNOWN } from './cube-mesh';
+import { build, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
@@ -85,7 +86,7 @@ export function mountCube(
   /** The flame in the hand: the play hook's last call's, and this frame's. */
   let stagedLight: HandLit['handLight'] = null;
   let handLight: HandLit['handLight'] = null;
-  /** The rooms the play hook's last call wants no finds in. */
+  /** The rooms the play hook's last call wants nothing left lying in. */
   let stagedEmptied: Emptied | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
   let hooked: OutsideEye | null = null;
@@ -117,7 +118,7 @@ export function mountCube(
   let built: (Played & { key: string; pose: Pose }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
-  /** The rooms with no find in it. */
+  /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
   let frame = 0;
@@ -130,7 +131,7 @@ export function mountCube(
   const outdoorsNext = (): boolean =>
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
 
-  const emptiedNow = (): Emptied => stagedEmptied ?? altered().taken;
+  const emptiedNow = (): Emptied => stagedEmptied ?? altered();
 
   const portals = createPortalView({
     copy,
@@ -340,7 +341,10 @@ export function mountCube(
       staged = among;
       stagedFires = fires;
       stagedTaken = off;
-      stagedEmptied = emptied === null ? null : new Set(emptied);
+      stagedEmptied = emptied && {
+        taken: new Set(emptied),
+        pens: new Set(emptied),
+      };
       taken = off;
       stagedEye = null;
       stagedThrough = lens;

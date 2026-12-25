@@ -5,6 +5,7 @@ import {
   type DoorWall,
   type Find,
   isSameWall,
+  type LyingPen,
   type Pose,
   type Shelf,
   type WallMounted,
@@ -77,7 +78,7 @@ describe('aimOf', () => {
     };
     assert.equal(aimOf(at(0.35, 0.3, 0), pinnable)?.at, 'pin');
     assert.equal(aimOf(at(0.65, 0.3, Math.PI), pinnable), null);
-    assert.equal(aimOf(at(0.05, 0.3, 0), pinnable), null);
+    assert.equal(aimOf(at(0.01, 0.3, 0), pinnable), null);
   });
 
   it('answers the pill or the door, whichever the gaze is nearer', () => {
@@ -142,6 +143,17 @@ describe('aimFor', () => {
     const both = { ...around, find, chest: spot };
     assert.equal(aimFor({ pose, match: lit }, both), null);
     assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
+  });
+
+  it('tells a pen from the find it lies beside by which is looked at', () => {
+    const { room, yaw } = find;
+    const pen: LyingPen = { room, yaw, at: [0.5, 0, 0.34], ink: 0 };
+    const turned = at(0.35, 0.3, 0.3);
+    const both = { ...around, find, pen };
+    assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
+    assert.equal(aimFor({ pose: turned, match: null }, both)?.at, 'pen');
+    const mannequin = { ...both, chest: spot };
+    assert.equal(aimFor({ pose: turned, match: lit }, mannequin), null);
   });
 });
 

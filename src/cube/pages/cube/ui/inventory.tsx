@@ -101,7 +101,9 @@ export function Inventory({
 }: InventoryProps) {
   const { matchbox, sheet, close, nobody, empty, balance, reserved } = copy;
   const isBare =
-    held !== null && held.matchboxes.length === 0 && held.sheet === null;
+    held !== null &&
+    held.matchboxes.length + held.pens.length === 0 &&
+    held.sheet === null;
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
