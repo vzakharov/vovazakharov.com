@@ -8,16 +8,21 @@ for something whose price is not on the screen, so the two tags now hang
 one under the other. The tax's comes first: "Go back" has a deadline,
 and it stays where it is whatever comes into reach.
 
-What else comes up near the top had room for one tag only, and on a
-short screen the balance after a payment covered the price. The balance,
-the day's cubles and the row of matchboxes now hang below the tags, at a
-height all of them share, with room for two.
+While the tax counts down, any press that does something there takes it
+at once, after its own price. So the price says both: "Matchbox 7 + tax
+20", and likewise for lighting a match, buying a room and going to one
+from the menu. The tax is left off where the purse covers the price
+alone, since the server then forgives it.
 
-The tax rehearsal stands by a matchbox in both its places and fails when
-the price is hidden or covered, then does the same on a phone, tapping
-"Go back". The cube scripts' desktop pages are told there is a mouse;
-headless Chromium leaves it out, which had them laid out as a touch
-screen's.
+What else comes up near the top hung at a height of its own, and covered
+the price or was covered. The tags, the balance, the day's cubles and
+the row of matchboxes now stack in one column.
+
+The tax rehearsal plays each of these presses against the local Worker,
+on desktop and on a phone, and fails when a price is hidden, covered or
+short of the tax. The cube scripts' desktop pages are told there is a
+mouse; headless Chromium leaves it out, which had them laid out as a
+touch screen's.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
