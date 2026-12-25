@@ -1,18 +1,12 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 
-import { type KindId, NOTHING, type Place, YOU } from '../../design';
-import {
-  cellAt,
-  cellBeside,
-  columnOf,
-  isSolid,
-  lay,
-  OFF,
-  rowOf,
-} from './board';
+import { isFaller, type KindId, NOTHING, type Place, YOU } from '../../design';
+import { cellAt, columnOf, isSolid, lay, OFF, rowOf } from './board';
 import { bring, chance, NOBODY, pick } from './bodies';
 import type { Game } from './game';
+import { heightIn } from './levels';
 import { isGroundOf, standIn } from './sides';
+import { lowerOf } from './slope';
 import {
   AT,
   PLAYER,
@@ -35,6 +29,35 @@ const FAR = 6;
 
 const between = (world: World, from: number, to: number): number =>
   from + pick(world, Math.max(1, to - from));
+
+/** A cell for the `nth` of a heap: six in ten of each level above the lowest, and five levels at the most. */
+function inHeap(game: Game, world: World, nth: number): number {
+  const { levels, wide, tall, design } = game;
+  const inside = (levels[whole(world, AT.down)] ?? [])
+    .slice(1, 6)
+    .map((level) =>
+      level.filter((cell) => {
+        const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
+        return (
+          x > 0 &&
+          y > 0 &&
+          x < wide - 1 &&
+          y < tall - 1 &&
+          tileAt(world, cell) !== design.board.wall
+        );
+      }),
+    );
+  const rooms = inside.map(({ length }) =>
+    Math.max(1, Math.floor(length * 0.6)),
+  );
+  let rest = nth % rooms.reduce((sum, room) => sum + room, 0);
+  const at = rooms.findIndex((room) => {
+    rest -= room;
+    return rest < 0;
+  });
+  const level = inside[at] ?? [];
+  return level[pick(world, level.length)] ?? OFF;
+}
 
 /** A cell where `place` would have the `nth` of a kind, whatever lies there. */
 function proposed(
@@ -90,13 +113,8 @@ function proposed(
       return [cx + between(world, -3, 4), cy + between(world, -2, 3)];
     }
     case 'heap': {
-      // Six cells in ten of each row, and five rows at the most.
-      const inside = wide - 2;
-      const each = Math.max(1, Math.floor(inside * 0.6));
-      return [
-        1 + pick(world, inside),
-        tall - 2 - Math.floor((nth % (each * 5)) / each),
-      ];
+      const cell = inHeap(game, world, nth);
+      return [columnOf(game, cell), rowOf(game, cell)];
     }
     case 'lanes': {
       const lanes = Math.max(1, tall - 5);
@@ -114,6 +132,7 @@ function proposed(
     case 'far':
     case 'floor':
     case 'lattice':
+    case 'core':
     case 'everywhere': {
       return anywhere;
     }
@@ -140,7 +159,7 @@ function isFree(
 
 /** Whether something heavy stood in `cell` has ground under it. */
 const hasFooting = (game: Game, world: World, cell: number): boolean => {
-  const below = cellBeside(game, cell, 0, 1);
+  const below = lowerOf(game, world, cell);
   return below === OFF || isSolid(game, world, tileAt(world, below));
 };
 
@@ -155,7 +174,8 @@ export function cellFor(
   if (shape === undefined) return OFF;
   const { place } = shape.stock;
   const bodily = shape.form === 'body';
-  const falls = game.design.laws.pull === 'down';
+  const { control, laws } = game.design;
+  const falls = isFaller(control);
   const stands =
     falls &&
     place !== 'heap' &&
@@ -177,6 +197,14 @@ export function cellFor(
       continue;
     spare = cell;
     if (!stands || hasFooting(game, world, cell)) return cell;
+  }
+  // Ground that is not below is little enough to be missed.
+  if (stands && laws.pull !== 'down') {
+    const footed = Array.from({ length: game.cells }, (_, cell) => cell).filter(
+      (cell) =>
+        isFree(game, world, cell, bodily) && hasFooting(game, world, cell),
+    );
+    return footed[pick(world, Math.max(1, footed.length))] ?? spare;
   }
   if (spare !== OFF || kind !== YOU) return spare;
   // Whatever else finds no room is left out; without the player there is no game.
@@ -216,9 +244,10 @@ export function strew(
   game: Game,
   world: World,
   kind: KindId,
-  place: 'lattice' | 'everywhere' | 'floor' | 'ours' | 'theirs',
+  place: 'lattice' | 'everywhere' | 'floor' | 'core' | 'ours' | 'theirs',
 ): void {
   const shape = game.design.kinds[kind];
+  const count = shape?.stock.count ?? 0;
   for (let cell = 0; cell < game.cells; cell += 1) {
     if (place === 'ours' || place === 'theirs') {
       // A side's ground is in place of the wall there.
@@ -228,6 +257,8 @@ export function strew(
     const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
     if (place === 'lattice' && (x % 3 !== 1 || y % 3 !== 1)) continue;
     if (place === 'floor' && y !== game.tall - 1) continue;
+    const isCore = heightIn(game.design.board, 'centre', 0, cell) < count;
+    if (place === 'core' && !isCore) continue;
     if (!isFree(game, world, cell, shape?.form === 'body')) continue;
     if (
       place !== 'floor' &&

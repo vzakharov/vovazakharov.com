@@ -46,7 +46,7 @@ function sentencesOf(asked: string): string[] {
 }
 
 function machineOf(sentence: string): SoundOf {
-  const holding = holdingOf(sentence, null);
+  const holding = holdingOf(sentence);
   if (!('game' in holding)) {
     throw new Error(`No game: ${sentence}, ${JSON.stringify(holding)}`);
   }

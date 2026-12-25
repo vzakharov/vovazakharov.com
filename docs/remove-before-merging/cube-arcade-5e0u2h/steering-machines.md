@@ -125,9 +125,15 @@ the lead nor a child publishes or republishes a board artifact.
 > man that's so awesome. I feel like I'm getting short lags every time an arcade
 > is loaded -- are they not doing it in a worker?
 
-Half of it: the search for a game is in a worker, and all that follows was on
-the page. Over 25 machines here, in milliseconds, median and worst: making the
-machine ready 34 and 100, its marquee 42 and 174, its first picture 48 and 547.
-So **what an idle machine shows is painted in a worker as well**, and the page
-only puts up the last picture that came. The page keeps the machine somebody
-plays, and makes that one ready as they sit down.
+Half of it: the search for a game was in a worker, and all that followed was on
+the page. Two things, measured in the cube's own profile:
+
+- **The tune**, 200 to 500 ms at a time for each machine that came into earshot:
+  by far the most of it. A composer in a worker makes the calls and the scores
+  now (`compositions.ts`).
+- **Making ready, the marquee and the first picture**, some 125 ms a machine. A
+  painter in a worker does it, and the page puts up the last picture that came
+  (`pictures.ts`), about 2 ms a machine.
+
+The page still runs, paints and sounds the game somebody plays. Its first board
+takes some 60 ms, once, at the press that puts the card away.

@@ -1,8 +1,9 @@
 import { NOTHING, YOU } from '../../design';
-import { cellAt } from './board';
+import { cellAt, OFF } from './board';
 import type { Game } from './game';
 import { restingCells } from './piece';
 import { eachRun, filledIn, type Run } from './rows';
+import { heightOf } from './slope';
 import { AT, kindOf, real, tileAt, whole, type World, X, Y } from './world';
 
 /** What there is to be said for a heap and against it, as one who fills rows weighs it. */
@@ -17,37 +18,37 @@ const WEIGHS = {
   brink: 12,
 };
 
-/** How many things in a run are wanted out of it: tiles, or bodies standing there. */
-function wantedIn({ rowed }: Game, world: World, { from, to }: Run) {
+/** How many tiles in a run are wanted out of it. */
+function wantedIn({ rowed }: Game, world: World, { cells, from, to }: Run) {
   let wanted = 0;
-  for (let cell = from; cell < to; cell += 1) {
-    const tile = tileAt(world, cell);
+  for (let at = from; at < to; at += 1) {
+    const tile = tileAt(world, cells[at] ?? OFF);
     if (rowed.some(({ b }) => b === tile)) wanted += 1;
   }
   return wanted;
 }
 
-/** Which rows have a body in them that is wanted out of it. */
+/** At which heights there is a body that is wanted out of its row. */
 function haunted(game: Game, world: World): ReadonlySet<number> {
-  const rows = new Set<number>();
+  const heights = new Set<number>();
   const kinds = game.rowed.map(({ b }) => b).filter((b) => b !== YOU);
-  if (kinds.every((kind) => game.bodies[kind] === null)) return rows;
+  if (kinds.every((kind) => game.bodies[kind] === null)) return heights;
   for (let body = 1; body < whole(world, AT.bodies); body += 1) {
     if (!kinds.includes(kindOf(world, body))) continue;
     const cell = cellAt(game, real(world, body, X), real(world, body, Y));
-    rows.add(Math.floor(cell / game.wide));
+    heights.add(heightOf(game, world, cell));
   }
-  return rows;
+  return heights;
 }
 
 /** How nearly full the rows are, those most of all that something wanted is in. */
 function filling(game: Game, world: World): number {
-  const rows = haunted(game, world);
+  const heights = haunted(game, world);
   let worth = 0;
   eachRun(game, world, (run) => {
     const long = run.to - run.from;
     const share = filledIn(game, world, run) / long;
-    const isHaunted = rows.has(Math.floor(run.from / game.wide));
+    const isHaunted = heights.has(run.height);
     const wanted = wantedIn(game, world, run) / long + Number(isHaunted);
     // Nearly full is worth far more than twice half full.
     const nearly = share * share * share;
@@ -58,27 +59,31 @@ function filling(game: Game, world: World): number {
 
 /** What is wrong with a heap that more comes down on: its height, and the gaps in it. */
 function burden(game: Game, world: World): number {
-  const { wide, tall, rowed, design } = game;
+  const { rowed, design, levels, flanks } = game;
   const { wall } = design.board;
-  const brink = Math.floor(tall / 3);
+  const turn = whole(world, AT.down);
+  const most = levels[turn]?.length ?? 0;
+  const brink = most - 1 - Math.floor(most / 3);
   let worth = 0;
-  let last = 0;
-  for (let column = 1; column < wide - 1; column += 1) {
-    let top = tall;
-    let gaps = 0;
-    for (let row = 1; row < tall - 1; row += 1) {
-      const tile = tileAt(world, row * wide + column);
-      if (tile !== NOTHING && tile !== wall) top = Math.min(top, row);
-      if (tile === NOTHING && top < row) gaps += 1;
+  for (const flank of flanks[turn] ?? []) {
+    let last: number | null = null;
+    for (const line of flank) {
+      let top = OFF;
+      let gaps = 0;
+      for (const cell of line) {
+        const tile = tileAt(world, cell);
+        if (tile === NOTHING) gaps += Number(top !== OFF);
+        else if (top === OFF && tile !== wall) top = cell;
+      }
+      const high = top === OFF ? 0 : heightOf(game, world, top);
+      const over = Math.max(0, high - brink);
+      worth += over * over * WEIGHS.brink;
+      if (rowed.length > 0) {
+        const step = last === null ? 0 : Math.abs(high - last);
+        worth += high * WEIGHS.high + gaps * WEIGHS.gap + step * WEIGHS.step;
+      }
+      last = high;
     }
-    const high = top === tall ? 0 : tall - 1 - top;
-    const over = Math.max(0, brink - top);
-    worth += over * over * WEIGHS.brink;
-    if (rowed.length > 0) {
-      const step = column === 1 ? 0 : Math.abs(high - last);
-      worth += high * WEIGHS.high + gaps * WEIGHS.gap + step * WEIGHS.step;
-    }
-    last = high;
   }
   return worth;
 }

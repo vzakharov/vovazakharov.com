@@ -78,6 +78,23 @@ function easel(width: number, height: number): CanvasRenderingContext2D {
   return brushOf(canvas);
 }
 
+const linesBySharpness = new Map<number, CanvasPattern | null>();
+
+/**
+ * The gaps between the lines of a tube whose dots are `sharp` screen dots
+ * across. Every cabinet has the same: the browser stops the page to make one.
+ */
+function linesAt(sharp: number): CanvasPattern | null {
+  const known = linesBySharpness.get(sharp);
+  if (known !== undefined) return known;
+  const line = easel(1, sharp);
+  line.fillStyle = GAP;
+  line.fillRect(0, sharp - 1, 1, 1);
+  const lines = sharp === 1 ? null : line.createPattern(line.canvas, 'repeat');
+  linesBySharpness.set(sharp, lines);
+  return lines;
+}
+
 /** A canvas of a few dots, stretched over the part of a cabinet it hangs in. */
 function hungIn(
   part: HTMLElement,
@@ -131,10 +148,7 @@ export function standIn(root: HTMLElement): Stand {
     sharp = next;
     [tube.width, tube.height] = [GLASS.wide * next, GLASS.tall * next];
     screen.imageSmoothingEnabled = false;
-    const line = easel(1, next);
-    line.fillStyle = GAP;
-    line.fillRect(0, next - 1, 1, 1);
-    lines = next === 1 ? null : screen.createPattern(line.canvas, 'repeat');
+    lines = linesAt(next);
   };
   sharpen(2);
 

@@ -173,6 +173,12 @@ export const TWISTS = [
   'flip',
   /** Heavy things about the place, which come down on whoever is below. */
   'bags',
+  /** What falls falls to one side. */
+  'sideways',
+  /** It falls away from the middle, to every edge. */
+  'outward',
+  /** It falls to wherever the player is. */
+  'homing',
 ] as const;
 export type TwistGene = (typeof TWISTS)[number];
 

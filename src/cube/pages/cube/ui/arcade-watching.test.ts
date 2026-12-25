@@ -10,7 +10,7 @@ import { watchingOf } from './arcade-watching';
 const TEXT = 'gather by touch against hunters as walk in open #3';
 
 function held(): Held {
-  const holding = holdingOf(TEXT, null);
+  const holding = holdingOf(TEXT);
   assert.ok('game' in holding);
   return { ...holding, verdict: null, verdicts: new Map() };
 }

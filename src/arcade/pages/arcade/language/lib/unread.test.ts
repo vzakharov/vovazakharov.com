@@ -10,7 +10,7 @@ import { unreadOf } from './unread';
 function whyAt(hash: string): Trouble {
   const place = placeAt(hash);
   assert.ok(place !== null && 'text' in place, hash);
-  const holding = holdingOf(place.text, null);
+  const holding = holdingOf(place.text);
   assert.ok(!('game' in holding), hash);
   return holding;
 }

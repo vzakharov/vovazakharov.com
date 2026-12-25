@@ -1,11 +1,12 @@
 import { chanceAt } from '@/arcade/shared/chance';
 
-import type { Control, Design } from '../../design';
+import { type Control, type Design, isFaller } from '../../design';
 import {
   blankWorld,
   copyWorld,
   foresee,
   type Game,
+  holdsOf,
   isUnderWay,
   PAD,
   STICKS,
@@ -59,24 +60,32 @@ const HELD: Record<Control, readonly number[]> = {
 };
 
 /** A move out of all there are: a way to hold the stick, and now and then the button. */
-function anyMove({ control, deed }: Design, chance: () => number): number {
-  const sticks = HELD[control];
+function anyMove(design: Design, chance: () => number): number {
+  const { control, deed, laws } = design;
+  // Where the ground is not always below, along it is not always across.
+  const isAslant = isFaller(control) && laws.pull !== 'down';
+  const sticks = isAslant && control !== 'drop' ? STICKS : HELD[control];
   const stick = sticks[Math.floor(chance() * sticks.length)] ?? 0;
   const isUseful = deed !== null || control === 'swing';
   return isUseful && chance() < 0.4 ? stick | PAD.button : stick;
 }
 
 /** Moves that turn a falling piece so far, take it so far across, and let it fall. */
-function steeredFall(sight: number, chance: () => number): number[] {
+function steeredFall(
+  world: World,
+  sight: number,
+  chance: () => number,
+): number[] {
+  const { on, turn, across } = holdsOf(world);
   const turns = Math.floor(chance() * 4);
   const steps = Math.floor(chance() * sight);
-  const side = chance() < 0.5 ? PAD.left : PAD.right;
+  const side = chance() < 0.5 ? across[0] : across[1];
   const isHurried = chance() < 0.3;
   return Array.from({ length: sight }, (_, at) => {
     // A turn is a push, and the next one has to be a push of its own.
-    if (at < turns * 2) return at % 2 === 0 ? PAD.up : 0;
+    if (at < turns * 2) return at % 2 === 0 ? turn : 0;
     if (at < turns * 2 + steps) return side;
-    return isHurried ? PAD.down : 0;
+    return isHurried ? on : 0;
   });
 }
 
@@ -129,7 +138,7 @@ export function planning(game: Game, hand: Hand, seed: number): Player {
   const altered = (kind: number): number[] => {
     if (kind === 0) return plan;
     if (design.control === 'drop' && kind % 2 === 1) {
-      return steeredFall(sight, chance);
+      return steeredFall(start, sight, chance);
     }
     const next = [...plan];
     // Now a change from some move on, now of a single one, now all of it.
