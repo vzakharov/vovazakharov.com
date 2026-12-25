@@ -124,7 +124,8 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
     },
   },
   dark: {
-    fits: isThere,
+    // Whoever has the other side to watch, and a ball, has to see them.
+    fits: (draft) => isThere(draft) && draft.rival === null,
     write: (draft, rolls) => {
       draft.laws = { ...draft.laws, dark: rolls.whole('dark', 4, 6) };
     },

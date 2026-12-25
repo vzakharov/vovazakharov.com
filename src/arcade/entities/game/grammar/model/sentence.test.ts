@@ -85,4 +85,24 @@ describe('a sentence', () => {
   it('keeps the words it does not know', () => {
     assert.deepEqual(readSentence('gather by sneezing').unknown, ['sneezing']);
   });
+
+  it('knows no word of another script, and says so of signs alone', () => {
+    for (const [text, unknown] of [
+      ['#привет', ['привет']],
+      ['gather, 你好!', ['你好']],
+      ['🎲 #7', ['🎲']],
+      ['?!', ['?!']],
+      [' ', []],
+      ['#7', []],
+    ] as const) {
+      assert.deepEqual(readSentence(text).unknown, unknown, text);
+    }
+  });
+
+  it('keeps the lights on for whoever has a rival', () => {
+    const { said } = readSentence('outplay by serve with dark as rail in open');
+    const misfit = complete(said, rollsOf('1'));
+    assert.ok('gene' in misfit);
+    assert.equal(misfit.gene, 'dark');
+  });
 });

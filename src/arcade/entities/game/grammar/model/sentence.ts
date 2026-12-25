@@ -54,6 +54,9 @@ const FILLERS = new Set(['a', 'an', 'and', 'the', 'on', 'then']);
 /** A blank that a sentence fills as it is read. */
 type Notes = Record<Part, string[]> & { open: Set<Part> };
 
+/** A word in any script, or a number. */
+const WORDS = /[\p{L}\p{M}\p{Extended_Pictographic}]+|#?\d+(?:\.\d+)?/gu;
+
 const isOf = <T extends string>(genes: readonly T[], word: string): word is T =>
   (genes as readonly string[]).includes(word);
 
@@ -84,9 +87,10 @@ export function readSentence(text: string): Reading {
     in: [],
     open: new Set(['aim', 'as', 'in']),
   };
-  const unknown: string[] = [];
+  const words = text.toLowerCase().match(WORDS) ?? [];
+  // Signs alone say something, though nobody knows what.
+  const unknown = words.length === 0 && text.trim() !== '' ? [text.trim()] : [];
   let [number, heat, here, isHeat] = ['1', 1, 'aim' as Part, false];
-  const words = text.toLowerCase().match(/[a-z]+|#?\d+(?:\.\d+)?/g) ?? [];
   for (const word of words) {
     if (/^#?\d+$/.test(word) && !isHeat) {
       number = word.replace('#', '');
