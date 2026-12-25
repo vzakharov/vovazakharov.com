@@ -211,3 +211,21 @@ crash in isolation. They could barely distinguish the first crash versions under
 the guitars. The two lighter strumming variants tied. The final mix uses the one
 with a little more pick definition and a further bass adjustment on the floor
 tom. These tests cover a few passages with one model family.
+
+## Optional softer verse take
+
+The 2.7 release keeps the brighter clean chords. The branch also offers a
+rounder version with gentler attacks at 1:13–1:17. From the branch's `studio/`
+directory, point the command at the unpacked offline project or a fresh 2.7
+build. Choose a separate folder for the result.
+
+```sh
+python -m offline.soft_chords ../Horizons ../Soft
+```
+
+Open `Soft/Horizons.RPP` to play the new tracking mix. The command keeps all
+other tracks intact, changes the clean guitar DI and amp voicing, and writes the
+listening master alongside the project. It uses the project audio and standard
+Horizons routing. It does not import custom edits from a DAW mixer. For a
+replacement live DI, use `soft_chords.shade` on the clean reamp output to keep
+the tone and your own picking dynamics.
