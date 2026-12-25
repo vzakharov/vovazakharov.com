@@ -34,7 +34,7 @@ const BOX_IN_MATCHES = 6;
 
 const LIGHTING_FINE = 50;
 
-const SHEET_PRICE = 20;
+const SHEET_PRICE = 50;
 
 const PEN_PRICE = 5;
 

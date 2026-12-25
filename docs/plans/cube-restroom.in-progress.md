@@ -283,9 +283,13 @@ And on the sheet's price again:
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
-- **Prices**: the pin is 999, the sheet 20 and a pen 5, all on the usual curve,
-  which puts 20 up as 19. The sheet was 9 when he asked for 20 as less, so what
-  he had seen was a shallow floor's price; the figures are his, taken as said.
+- **Prices**: the pin is 999, the sheet 50 and a pen 5, all on the usual curve,
+  which puts 50 up as 49. He asked for 20, then whether a thing this rare may be
+  that cheap. A sheet blows into sight every 11 minutes of walking on floor 10
+  and every 20 on the deepest, and lies there for half a minute, so 50 is half a
+  day's gift: a thing to want, and one a player still has on them when it turns
+  up. Beats 99, which whoever has gone home twice that day has not got, and 20,
+  under which it costs what two trips home do.
 - **"Nothing authored" gains its one exception**: a pinned drawing is what a
   player drew, kept as strokes and drawn by a procedure, never as an image.
 
