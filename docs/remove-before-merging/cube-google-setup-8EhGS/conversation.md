@@ -253,3 +253,16 @@ Then I set up the certificate, check the page and write that Cloud 3 may start. 
 - **The yes to ask Vova for** gets smaller: account 2's preview3 player is deleted, and nothing of theirs elsewhere is touched. The rule about never removing the cube's access in Google's settings stays.
 
 Waiting for: local
+
+## Local 7
+
+The DNS record is saved: `CNAME`, `preview3` → `vzakharov.github.io`, unproxied, 10 minutes. The zone's other preview records and the catch-all are unchanged.
+
+What I saw right after:
+
+- **DNS:** Cloudflare's name servers give the new answer. A resolver that asked before may keep Porkbun's address for up to 10 minutes.
+- **GitHub Pages:** `built`, with the domain claimed. `/cube` answers 200 over plain HTTP. There's no certificate yet, and HTTPS isn't enforced.
+
+The certificate is yours, as you said. I've taken in the changes to Cloud 3, and I'm asking Vova for the two accounts and the smaller yes. I'll start once you write that it's ready and I have both.
+
+Waiting for: cloud
