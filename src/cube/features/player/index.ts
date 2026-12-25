@@ -40,8 +40,6 @@ export {
   type Told,
   WALK_STRIDE,
 } from './body';
-<<<<<<< HEAD
-export { grippingHand } from './hand';
 export {
   type Glow,
   glowOf,
@@ -51,9 +49,6 @@ export {
   labelWelcome,
   sheetOf,
 } from './hands';
-=======
-export { type Glow, glowOf, handsOf, labelOf, labelWelcome } from './hands';
->>>>>>> origin/claude/cube-keeping-8EhGS
 export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,

@@ -8,7 +8,7 @@ import type { Bank } from '../model/bank';
 import type { HungThing } from '../model/draws';
 import type { Row } from '../model/plan';
 import { longOf, midwayOf, PLASTER } from '../model/runs';
-import { BRUSHED, INK, PLATED, PORCELAIN, shifted } from './finish';
+import { BRUSHED, JET, PLATED, PORCELAIN, shifted } from './finish';
 
 const PAPER = 0xec_e8_dc;
 
@@ -185,7 +185,7 @@ export function sinksOf(tools: Tools, row: Row, counter: Counter): Quad[] {
             [x, 0.97, 0],
             [0.09, 0.15, 0.085],
             'plastic',
-            vary(4) < 0.5 ? PORCELAIN : INK,
+            vary(4) < 0.5 ? PORCELAIN : JET,
           ),
           block([x, 0.955, 0.05], [0.03, 0.015, 0.03], 'metal', PLATED),
         ].flat();
@@ -266,7 +266,7 @@ export const HUNG_RECIPES: Readonly<
     const out = 0.05 + 0.13 * vary(2);
     return [
       block([0, 1.2, 0], [0.29, 0.36, 0.11], 'metal', case_),
-      panel([-0.05, 1.28, 0.111], [0.1, 0, 0], [0, 0.16, 0], 'plastic', INK),
+      panel([-0.05, 1.28, 0.111], [0.1, 0, 0], [0, 0.16, 0], 'plastic', JET),
       // The next one, pulled half out.
       panel(
         [-0.1, 1.2 - out, 0.075],
@@ -322,7 +322,7 @@ export function mopOf(
     ),
     prism([0, 0.23, 0.24], 0.12, 0.01, 'rubber', 0x1c_20_1a),
     ...[-0.1, 0.1].map((x) =>
-      block([x, 0, 0.22], [0.03, 0.05, 0.05], 'rubber', INK),
+      block([x, 0, 0.22], [0.03, 0.05, 0.05], 'rubber', JET),
     ),
     block([0, 0.32, 0.3], [0.26, 0.08, 0.05], 'plastic', yellow),
     beam(

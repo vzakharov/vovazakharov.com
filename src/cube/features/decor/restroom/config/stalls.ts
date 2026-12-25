@@ -4,7 +4,7 @@ import type { Quad, Vec3 } from '@/cube/entities/world';
 import { oneOf, type Tools, type Vary } from '../../tools';
 import type { Bank, Stall } from '../model/bank';
 import { longOf, midwayOf, PLASTER } from '../model/runs';
-import { BRUSHED, INK, PLATED, PORCELAIN, shifted } from './finish';
+import { BRUSHED, JET, PLATED, PORCELAIN, shifted } from './finish';
 
 /** A stall's way in, in metres, and the leaf that hangs in it with light on every side. */
 const WAY_IN = { wide: 0.62, gap: 0.014, foot: 0.2, head: 1.9 } as const;
@@ -76,7 +76,7 @@ function toilet(
   vary: Vary,
   isLow: boolean,
 ): Quad[] {
-  const seat = oneOf([INK, PORCELAIN, null], vary(1) ** 1.6);
+  const seat = oneOf([JET, PORCELAIN, null], vary(1) ** 1.6);
   const [foot, tall] = isLow ? [0.4, 0.36] : [1.5, 0.32];
   return [
     vessel(
@@ -122,7 +122,7 @@ function toilet(
       : [
           block([0, 0.42, 0.05], [0.035, foot - 0.42, 0.035], 'metal', PLATED),
           block([0.17, 1.05, 0.12], [0.006, 0.5, 0.006], 'metal', PLATED),
-          block([0.17, 0.98, 0.108], [0.03, 0.08, 0.03], 'plastic', INK),
+          block([0.17, 0.98, 0.108], [0.03, 0.08, 0.03], 'plastic', JET),
         ].flat(),
   ].flat();
 }

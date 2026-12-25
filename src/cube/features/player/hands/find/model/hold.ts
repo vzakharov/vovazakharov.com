@@ -1,7 +1,6 @@
-import type { Quad, Room, ThingAt, Vec3 } from '@/cube/entities/world';
+import type { Axes, Quad, Room, ThingAt, Vec3 } from '@/cube/entities/world';
 
 import type { foundOf } from '../../../body';
-import type { Axes } from '../../../hand';
 import { RAISED_ELBOW } from '../../hold';
 
 /** Where the hands are with a find, as `foundOf` has them. */

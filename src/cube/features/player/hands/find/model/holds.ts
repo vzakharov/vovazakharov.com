@@ -1,5 +1,6 @@
 import {
   capAt,
+  CM,
   type Find,
   type LyingPen,
   MATCH,
@@ -14,11 +15,11 @@ import {
   roomKey,
   squared,
   times,
+  turnedAbout,
   type Vec3,
 } from '@/cube/entities/world';
 
 import type { Found, View } from '../../../body';
-import { CM, turnedAbout } from '../../../hand';
 import {
   acrossPinch,
   BOX_OUT,

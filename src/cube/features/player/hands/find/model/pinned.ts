@@ -8,6 +8,7 @@ import {
   unit,
   UP,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
 import { type Acting, outOf, rise, type View } from '../../../body';
@@ -51,7 +52,7 @@ export function pinningHands(
   const out = outOf(act);
   const onWall: ThingAt = { centred, lengthwise: UP, faceward };
   const carried = thingBetween(before, onWall, out);
-  const handAt = (side: 'left' | 'right'): Quad[] => {
+  const handAt = (side: WhichHand): Quad[] => {
     const own = (at: Vec3): Vec3 => from(side === 'right' ? at : mirrored(at));
     const edge = edgeOf(carried, side, 0, scale);
     const hold =

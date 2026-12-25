@@ -1,10 +1,6 @@
 import {
-<<<<<<< HEAD
-=======
   type Axes,
-  blended,
   CM,
->>>>>>> origin/claude/cube-keeping-8EhGS
   dot,
   inAxes,
   MATCHBOX,

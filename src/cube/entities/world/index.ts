@@ -96,15 +96,11 @@ export {
   type HungFlat,
   type SignMount,
 } from './model/mount';
-<<<<<<< HEAD
 export { ownPen, ownSheet } from './model/own';
 export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
 export { PEN_SHAPES } from './model/pen-build';
 export { FIRST_PEN, inkOf } from './model/pen-ink';
-export { PILL_RADIUS, pillQuads } from './model/pill';
-=======
 export { pillQuads } from './model/pill';
->>>>>>> origin/claude/cube-keeping-8EhGS
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';

@@ -54,7 +54,6 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
 import {
   type Cctv,
   cctvsIn,
@@ -64,11 +63,7 @@ import {
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
-import type { Badge, NearPortals } from '@/cube/features/happenings';
-=======
-import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
->>>>>>> origin/claude/cube-keeping-8EhGS
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -136,14 +131,9 @@ export type Viewed = RoomsInView & Afar;
  * settings of the rooms whose happenings it shows, and the cameras hung in
  * them.
  */
-<<<<<<< HEAD
-export type Mesh = RoomsInView &
+export type Mesh = Viewed &
   KnownOfRooms &
   WithBoards & {
-=======
-export type Mesh = Viewed &
-  KnownOfRooms & {
->>>>>>> origin/claude/cube-keeping-8EhGS
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     badges: (worn: readonly Badge[]) => Boards[];

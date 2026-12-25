@@ -7,12 +7,13 @@ import {
   SHEET_TACK,
   type ThingAt,
   times,
+  turnedAbout,
   UP,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
 import type { View } from '../../../body';
-import { turnedAbout } from '../../../hand';
 import { palmFor } from '../../hold';
 import { type Hold, LEFT_ELBOW, type Looked } from './hold';
 
@@ -38,7 +39,7 @@ const heldUp = (turned: number): number =>
 /** Where a hand at a sheet's right edge, or its left, has a sheet that is `shown`, `turned` so far over. */
 export function edgeOf(
   { centred, lengthwise, faceward }: ThingAt,
-  side: 'left' | 'right',
+  side: WhichHand,
   turned: number,
   scale: number,
 ): Vec3 {

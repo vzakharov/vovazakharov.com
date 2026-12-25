@@ -112,11 +112,7 @@ export const acrossPinch = (axes: Axes): Vec3 =>
  * thumb to be on the `thumbward` face of what it pinches, as nearly as `along`
  * lets it.
  */
-export function palmFor(
-  along: Vec3,
-  thumbward: Vec3,
-  side: 'left' | 'right',
-): Vec3 {
+export function palmFor(along: Vec3, thumbward: Vec3, side: WhichHand): Vec3 {
   const [, across, through] = minus(SHUT.thumb, SHUT.forefinger);
   const to = squared(thumbward, along);
   const aside = times(cross(along, to), side === 'right' ? -across : across);

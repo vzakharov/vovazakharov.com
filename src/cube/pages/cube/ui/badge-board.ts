@@ -69,13 +69,6 @@ export const badgeBoards = (
   badges: readonly Badge[],
   paper: (facets: readonly Facet[]) => Scenery,
 ): Boards[] =>
-<<<<<<< HEAD
-  [...Map.groupBy(badges, ({ says }) => says)].map(([says, worn]) => ({
-    id: `badge/${says}`,
-    image: () => drawBadge(says),
-    scenery: paper(worn.map(({ face }) => face)),
-  }));
-=======
   [
     ...Map.groupBy(
       badges,
@@ -88,7 +81,5 @@ export const badgeBoards = (
       id,
       image: () => drawBadge(first.says, first.face.room.n),
       scenery: paper(worn.map(({ face }) => face)),
-      fades: true,
     };
   });
->>>>>>> origin/claude/cube-keeping-8EhGS

@@ -1,16 +1,17 @@
 import {
+  type Axes,
   blended,
   cross,
   dot,
+  inAxes,
   minus,
   plus,
   type ThingAt,
   times,
+  turnedAbout,
   unit,
   type Vec3,
 } from '@/cube/entities/world';
-
-import { type Axes, inAxes, turnedAbout } from '../../../hand';
 
 /** A thing, and the point a hand has hold of it by. */
 type InHold = { thing: ThingAt; by: Vec3 };

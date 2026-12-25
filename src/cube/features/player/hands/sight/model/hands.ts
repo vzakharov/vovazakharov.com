@@ -14,11 +14,7 @@ import {
 } from '@/cube/entities/world';
 
 import { glimpse, type Look, type Player, viewOf } from '../../../body';
-<<<<<<< HEAD
-import { hand, inAxes, LOOSE } from '../../../hand';
 import { type HeldSheet, type InHands, pocketingHand } from '../../find';
-=======
->>>>>>> origin/claude/cube-keeping-8EhGS
 import { matchHands, thrownQuads } from '../../match';
 import { takingHand } from './held';
 
