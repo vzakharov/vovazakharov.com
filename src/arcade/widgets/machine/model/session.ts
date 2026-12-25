@@ -19,16 +19,18 @@ export type Seat = {
   /** Null for a play in silence. */
   voice: Voice | null;
   seed: number;
-  /** What the glass says over the board when a round is won, and when the game is lost. */
-  says: { won: string; lost: string };
+  /** What the glass says over the board when `round` is won, and when the game is lost. */
+  says: { won: (round: number) => string; lost: string };
 };
 
 /** What the hands do: one input for as long as the frame lasts, or one for each tick of a round. */
 export type Hands = number | ((tick: number) => number);
 
 export type Session = {
-  /** Runs on by `seconds` and paints what comes of it. */
-  frame: (seconds: number, hands: Hands, glass: Glass) => void;
+  /** Runs on by `seconds`. */
+  run: (seconds: number, hands: Hands) => void;
+  /** Paints it as it stands. */
+  paint: (glass: Glass) => void;
   standing: () => Standing;
   isOver: () => boolean;
   dispose: () => void;
@@ -39,9 +41,6 @@ const HELD = 2.4;
 
 /** Seconds the last glass stays before the machine is anybody's again. */
 const PARTING = 4;
-
-/** The most seconds one frame makes up for: a page that slept does not play on without its player. */
-const LONGEST_FRAME = 0.2;
 
 /** Seconds a flash is remembered. */
 const FLASH = 1;
@@ -59,20 +58,21 @@ function nextOf(game: Game, world: World, seed: number): World | null {
 export function sessionOf(seat: Seat): Session {
   const { game, picture, voice, seed, says } = seat;
   let world = begin(game, seed);
-  let marks: Mark[] = [];
+  /** What has happened, by the clock. */
+  let marks: Array<Omit<Mark, 'ago'> & { at: number }> = [];
   let clock = 0;
   /** Ticks gone by that have not been run. */
   let owed = 0;
   /** Seconds since the round ended. */
   let over = 0;
 
-  const run = (hands: Hands): void => {
+  const ticked = (hands: Hands): void => {
     while (owed >= 1 && isUnderWay(world)) {
       owed -= 1;
       const input =
         typeof hands === 'number' ? hands : hands(standingOf(game, world).tick);
       tick(game, world, input, (what, kind, x, y) => {
-        marks.push({ what, kind, x, y, ago: 0 });
+        marks.push({ what, kind, x, y, at: clock - owed / TICKS });
         voice?.hear(what, kind);
       });
     }
@@ -85,28 +85,27 @@ export function sessionOf(seat: Seat): Session {
     [over, owed, marks] = [0, 0, []];
   };
   /** What is written over the board. */
-  const lineOver = ({ status, lives }: Standing): string | null => {
+  const lineOver = ({ status, lives, round }: Standing): string | null => {
     if (status === 'playing') return null;
-    if (status === 'won') return says.won;
+    if (status === 'won') return says.won(round);
     return lives > 1 ? null : says.lost;
   };
 
   return {
-    frame: (gone, hands, glass) => {
-      const seconds = Math.min(gone, LONGEST_FRAME);
+    run: (seconds, hands) => {
       clock += seconds;
-      marks = marks
-        .map((mark) => ({ ...mark, ago: mark.ago + seconds }))
-        .filter(({ ago }) => ago < FLASH);
       if (isUnderWay(world)) {
         owed += seconds * TICKS;
-        run(hands);
+        ticked(hands);
+        if (!isUnderWay(world)) over = owed / TICKS;
       } else {
         over += seconds;
         goOn();
       }
-      const standing = standingOf(game, world);
-      voice?.follow(standing);
+      voice?.follow(standingOf(game, world));
+    },
+    paint: (glass) => {
+      marks = marks.filter(({ at }) => clock - at < FLASH);
       picture.paint(
         {
           show: 'game',
@@ -114,8 +113,8 @@ export function sessionOf(seat: Seat): Session {
           game,
           world,
           since: isUnderWay(world) ? Math.min(1, owed) : 1,
-          marks,
-          over: lineOver(standing),
+          marks: marks.map(({ at, ...mark }) => ({ ...mark, ago: clock - at })),
+          over: lineOver(standingOf(game, world)),
         },
         glass,
       );
