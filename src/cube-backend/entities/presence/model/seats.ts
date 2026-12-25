@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type AtMachine,
   type Coin,
   FIRST_SHARED_FLOOR,
   LONGEST_PLAY,
@@ -21,7 +22,7 @@ export type Kept = Coin & Pressed;
 export const MOST_KEPT = 1 << 15;
 
 /** Somebody at a machine, and what they play there. */
-type Seat = { machine: string; sitter: string; play: Kept | null };
+type Seat = AtMachine & { sitter: string; play: Kept | null };
 
 /** What tells of `play` on `machine` from its beginning, however long it is. */
 function* retold(machine: string, play: Kept): Generator<Seated> {

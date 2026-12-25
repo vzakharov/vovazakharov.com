@@ -3,7 +3,11 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Play } from '@/arcade/widgets/machine';
 
-import { LONGEST_PLAY, MOST_AT_ONCE } from '@/cube/shared/backend-protocol';
+import {
+  type AtMachine,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+} from '@/cube/shared/backend-protocol';
 
 import type { Seats } from './world';
 
@@ -16,13 +20,13 @@ export type Wire = CanDispose & {
   /** They sit down to `machine`; `refused` hears that somebody else sits there. */
   take: (machine: string, refused: () => void) => void;
   /**
-   * Tells of `play`, of the game `text` says, as far as it has come; both null
-   * while there is none. Called every frame, the body's own move told of
-   * before it, for the world lets nobody sit in a room they are not in.
+   * Tells of `play` as far as it has come, null while there is none. Called
+   * every frame, the body's own move told of before it, for the world lets
+   * nobody sit in a room they are not in.
    */
-  tell: (play: Play | null, text: string | null) => void;
+  tell: (play: Play | null) => void;
   /** They get up. */
-  leave: () => void;
+  letGo: () => void;
 };
 
 /** Milliseconds between two words of a play: five a second, of the thirty a socket takes, poses counted. */
@@ -32,15 +36,20 @@ const EVERY = 200;
 const FRESH = 1500;
 
 /** What the world has been told of a play. */
-type Told = { play: Play; presses: number; until: number; at: number };
+type Said = {
+  of: Play;
+  /** How many of its presses, up to which of its ticks, and when that was. */
+  sent: number;
+  upTo: number;
+  saidAt: number;
+};
 
-type Sitting = {
-  machine: string;
+type Sitting = AtMachine & {
   refused: () => void;
   satAt: number;
   /** Whether the world has yet to hear of it, has, or has said no. */
   claim: 'unsaid' | 'said' | 'refused';
-  told: Told | null;
+  said: Said | null;
 };
 
 export function wireTo({ sit, onSeated, epoch }: Seats): Wire {
@@ -58,59 +67,56 @@ export function wireTo({ sit, onSeated, epoch }: Seats): Wire {
     // may be this very page, by the connection it lost.
     if (performance.now() - sitting.satAt < FRESH) sitting.refused();
   });
-  const leave = (): void => {
+  const letGo = (): void => {
     if (sitting?.claim === 'said') sit({ seat: 'leave' });
     sitting = null;
   };
 
-  /** Tells of what has come of `told` since, however much that is. */
-  const goOn = (told: Told): void => {
-    const { play } = told;
-    const until = Math.min(LONGEST_PLAY, play.ticks());
-    while (told.until < until) {
-      const presses = play.presses.slice(
-        told.presses,
-        told.presses + MOST_AT_ONCE,
-      );
-      const isAll = told.presses + presses.length === play.presses.length;
-      const upTo = isAll ? until : told.until;
-      if (!sit({ seat: 'press', presses, until: upTo })) return;
-      told.presses += presses.length;
-      told.until = upTo;
+  /** Tells of what has come of the play since what was `said`, however much that is. */
+  const goOn = (said: Said): void => {
+    const play = said.of;
+    const ran = Math.min(LONGEST_PLAY, play.ticks());
+    while (said.upTo < ran) {
+      const presses = play.presses.slice(said.sent, said.sent + MOST_AT_ONCE);
+      const isAll = said.sent + presses.length === play.presses.length;
+      const until = isAll ? ran : said.upTo;
+      if (!sit({ seat: 'press', presses, until })) return;
+      said.sent += presses.length;
+      said.upTo = until;
     }
   };
 
   return {
     take: (machine, refused) => {
-      leave();
+      letGo();
       const satAt = performance.now();
-      sitting = { machine, refused, satAt, claim: 'unsaid', told: null };
+      sitting = { machine, refused, satAt, claim: 'unsaid', said: null };
     },
-    tell: (play, text) => {
+    tell: (play) => {
       if (sitting === null) return;
       if (era !== epoch()) {
         era = epoch();
-        [sitting.claim, sitting.told] = ['unsaid', null];
+        [sitting.claim, sitting.said] = ['unsaid', null];
       }
       if (sitting.claim === 'unsaid') {
         const { machine } = sitting;
         if (!sit({ seat: 'take', machine })) return;
-        [sitting.claim, sitting.told] = ['said', null];
+        [sitting.claim, sitting.said] = ['said', null];
       }
-      if (sitting.claim === 'refused' || play === null || text === null) return;
-      if (sitting.told?.play !== play) {
-        if (!sit({ seat: 'coin', ...pick(play, 'seed'), text })) return;
-        sitting.told = { play, presses: 0, until: 0, at: -Infinity };
+      if (sitting.claim === 'refused' || play === null) return;
+      if (sitting.said?.of !== play) {
+        if (!sit({ seat: 'coin', ...pick(play, 'seed', 'text') })) return;
+        sitting.said = { of: play, sent: 0, upTo: 0, saidAt: -Infinity };
       }
-      const { told } = sitting;
+      const { said } = sitting;
       const now = performance.now();
-      if (now - told.at < EVERY) return;
-      told.at = now;
-      goOn(told);
+      if (now - said.saidAt < EVERY) return;
+      said.saidAt = now;
+      goOn(said);
     },
-    leave,
+    letGo,
     dispose: () => {
-      leave();
+      letGo();
       stop();
     },
   };

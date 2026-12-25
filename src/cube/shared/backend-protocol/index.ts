@@ -34,6 +34,7 @@ export {
   WAY_THROUGH,
 } from './presence';
 export {
+  type AtMachine,
   type Coin,
   LONGEST_PLAY,
   MOST_AT_ONCE,

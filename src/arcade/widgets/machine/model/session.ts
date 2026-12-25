@@ -29,22 +29,27 @@ export type Seat<Act> = Coin<Act> & {
 /** What the hands do at each tick, given which of the act's it is. */
 export type Hands<Act> = (tick: number, act: Act) => number;
 
-export type Session<Act> = Lasting & {
-  /**
-   * Runs on to `seconds` after the coin, in silence where that is far ahead;
-   * then it may take no more than `atMost` milliseconds of its page's time, and
-   * goes on from there at the next call.
-   */
-  reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
-  /** Runs on by `seconds`. */
-  run: (seconds: number, hands: Hands<Act>) => void;
+/** A play that can be looked at. */
+export type Painting = {
   /** Paints it as it stands. */
   paint: (glass: Glass) => void;
-  /** The act on the glass. */
-  act: () => Act;
-  /** Ends its sound; it begins again, by `voiceOf`, as it next runs on. */
-  hush: () => void;
 };
+
+export type Session<Act> = Lasting &
+  Painting & {
+    /**
+     * Runs on to `seconds` after the coin, in silence where that is far ahead;
+     * then it may take no more than `atMost` milliseconds of its page's time, and
+     * goes on from there at the next call.
+     */
+    reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
+    /** Runs on by `seconds`. */
+    run: (seconds: number, hands: Hands<Act>) => void;
+    /** The act on the glass. */
+    act: () => Act;
+    /** Ends its sound; it begins again, by `voiceOf`, as it next runs on. */
+    hush: () => void;
+  };
 
 /** Seconds a flash is remembered. */
 const FLASH = 1;

@@ -1,4 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Seeded } from '@/kernel/shared/typings';
 
 import { CRITIC_SEED, PAD, pressing } from '@/arcade/entities/game';
 import type { Voice } from '@/arcade/features/sound';
@@ -15,9 +16,8 @@ const LONGEST_FRAME = 0.2;
 /** What the glass says when a round is won that the critic's best could not win. */
 const FEAT = 'THE EXPERT NEVER DID THAT';
 
-type PlayOf = {
+type PlayOf = Seeded & {
   heard: Heard;
-  seed: number;
   /** What plays instead of whoever holds the panel; null for them. */
   hands: Hands<Cast> | null;
 };
@@ -96,6 +96,7 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
     },
     ...pick(session, 'standing', 'ticks', 'isLost'),
     ...pick(panel, 'presses'),
+    ...pick(held, 'text'),
     seed,
     isFeat: () => isFeat,
     isOver: hands === null ? session.isOver : isShown,

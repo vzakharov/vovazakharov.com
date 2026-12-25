@@ -14,6 +14,8 @@ const MACHINE = z
 
 const AT_MACHINE = z.object({ machine: MACHINE });
 
+export type AtMachine = z.infer<typeof AT_MACHINE>;
+
 /** What a play is thrown from: the seed of its luck, and the sentence of its game. */
 const COIN = z.object({
   seed: z.number().int().nonnegative(),

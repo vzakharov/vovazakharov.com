@@ -1,19 +1,18 @@
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
 import { type Fed, fedTo, type Held } from '@/arcade/widgets/machine';
 
 import type { Coin, Pressed, Seated } from '@/cube/shared/backend-protocol';
 
-import type { StandingMachine } from '../lib/standing-machines';
 import type { Seats } from './world';
 
 /** What other players do at the machines in sight, and their plays run here. */
-export type Watching = CanDispose & {
+export type Watching<At extends WithId> = CanDispose & {
   /** Whether somebody else sits at machine `id`. */
   isTaken: (id: string) => boolean;
   /** Runs on what is played at `machines`; a frame calls this. */
-  frame: (machines: readonly StandingMachine[]) => void;
+  frame: (machines: readonly At[]) => void;
   /** Paints the glass of machine `id` as the play there has it; false where there is none to see. */
   paint: (id: string, glass: Glass) => boolean;
   /** The play at machine `id`, to be heard; null for none. */
@@ -44,10 +43,10 @@ const sat = (coin: Coin | null): Theirs => ({
 });
 
 /** `heldAt` tells what a machine holds, null until that has been found. */
-export function watchingOf(
+export function watchingOf<At extends WithId>(
   { onSeated, epoch }: Seats,
-  heldAt: (standing: StandingMachine) => Held | null,
-): Watching {
+  heldAt: (standing: At) => Held | null,
+): Watching<At> {
   const taken = new Map<string, Theirs>();
   let era = epoch();
 
@@ -86,10 +85,7 @@ export function watchingOf(
   });
 
   /** The play of `theirs`, begun once the machine's game is found: null where that is another game than theirs. */
-  const begun = (
-    { coin, early }: Theirs,
-    standing: StandingMachine,
-  ): Fed | null => {
+  const begun = ({ coin, early }: Theirs, standing: At): Fed | null => {
     if (coin === null) return null;
     const held = heldAt(standing);
     if (held?.text !== coin.text) return null;

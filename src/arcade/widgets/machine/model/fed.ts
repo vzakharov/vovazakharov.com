@@ -1,18 +1,16 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { Glass } from '@/arcade/shared/glass';
-import { type Lasting, pressesRead, TICKS } from '@/arcade/entities/game';
+import { pressesRead, TICKS } from '@/arcade/entities/game';
 
 import { followed } from './following';
 import type { Held } from './held';
-import type { Heard } from './machine';
+import type { Heard, Running } from './machine';
 import { seatAt, voiceIn } from './plays';
-import { sessionOf } from './session';
+import { type Painting, sessionOf } from './session';
 
 /** Somebody else's play, run here a moment behind them by what they press. */
-export type Fed = Lasting &
-  CanDispose & {
+export type Fed = Running &
+  Painting & {
     /** Takes in the `presses` that follow those it has, the play having run `until` so many ticks by them all. */
     feed: (presses: readonly number[], until: number) => void;
     /**
@@ -24,7 +22,6 @@ export type Fed = Lasting &
     isCaughtUp: () => boolean;
     /** Has it sound through `heard` from now on; what comes back stops that. */
     hear: (heard: NonNullable<Heard>) => () => void;
-    paint: (glass: Glass) => void;
   };
 
 /** A play at a machine that has what is `held`, its luck thrown from `seed`. */
