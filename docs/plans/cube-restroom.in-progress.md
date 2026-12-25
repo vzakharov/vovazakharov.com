@@ -334,6 +334,11 @@ rarest and at 15 cubles where the rest are at 5:
 
 > ideally I'd like a configuration that makes all of them similarly valuable
 
+On prices that rise with the floor:
+
+> btw, is placing drawings appreciated too? we need some machinery to not forget
+> do this for every new payable we add
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
