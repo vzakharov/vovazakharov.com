@@ -95,7 +95,7 @@ Each works on a branch of its own from this one, and the lead merges
   `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
   `ui/arcade.ts` and the backend.
 - **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
-  cabinets, glass, seat, floor 10. Next is the tube that fades as one plays.
+  cabinets, glass, seat, floor 10. Next are the player's own bests.
 - **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
   Sound (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
 
@@ -109,7 +109,11 @@ Each works on a branch of its own from this one, and the lead merges
 - [x] the slope: pieces, bags and bodies fall whichever way is down
 - [x] a machine coming into sight costs the page nothing: its game, its pictures
       and its sounds are each made in a worker
-- [ ] the fading tube; a seat, watching, recorded scores
+- [x] the fading tube: the room's lens goes in some 4 s of play and is back 6 s
+      after getting up; a lost life brings back a quarter of it
+- [x] a machine somebody plays is taken, and shows their game to whoever is near
+- [x] a room on floor 10 costs 999, past what gifts ever leave a player with
+- [ ] recorded scores: 9 cubles, three letters
 - [ ] the player's own best on a machine of the cube, with the place it was won
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
 - [ ] shared bases for `design` + `rolls` (`SoundOf`, `WordsOfParams`),
