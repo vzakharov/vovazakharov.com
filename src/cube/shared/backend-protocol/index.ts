@@ -8,6 +8,8 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Recorded,
+  scoresAt,
   thingOf,
   type Writing,
 } from './ledger';

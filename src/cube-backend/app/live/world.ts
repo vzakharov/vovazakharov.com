@@ -30,6 +30,7 @@ import { gifted } from './gift';
 import type { Floor, Order } from './orders';
 import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
+import { recordingOn } from './recording';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -45,6 +46,7 @@ export class World {
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
+  readonly #record: ReturnType<typeof recordingOn>;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
   /** Every entry but players'. */
@@ -108,6 +110,7 @@ export class World {
         players: this.#players,
       }),
     };
+    this.#record = recordingOn(this.#floor, parts);
   }
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
@@ -355,12 +358,14 @@ export class World {
   }
 
   async #order(guest: Guest, order: Order): Promise<void> {
-    const { account: orderer } = guest;
+    const { account: orderer, body } = guest;
     if (orderer === null) {
       this.#answer(guest, order.ask, 'signed-out');
       return;
     }
-    const ready = await readiedWhere(order, this.#floor);
+    const ready = await (order.do === 'record'
+      ? this.#record(order, { by: orderer, playing: body.playing() })
+      : readiedWhere(order, this.#floor));
     const { account, at, closed } = guest;
     if (closed || account === null) return;
     const denied = this.#commit(() =>

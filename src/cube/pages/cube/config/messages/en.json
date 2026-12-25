@@ -228,6 +228,8 @@
     "not-yours": "That room is not yours.",
     "stood-by": "Going is a step. It is waiting for one.",
     "not-here": "Not in this world.",
+    "no-score": "That score cannot be kept.",
+    "no-place": "The machine has better scores by now.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }

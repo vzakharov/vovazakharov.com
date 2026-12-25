@@ -4,24 +4,17 @@ import { describe, it } from 'node:test';
 
 import { chanceAt } from '@/arcade/shared/chance';
 
-import { type Game, gameOf, TELL_NOBODY } from '../../engine';
-import { type Designed, designsOf } from './designs';
+import { TELL_NOBODY } from '../../engine';
+import { designsOf } from './designs';
+import { type Bare, bareOf } from './outcome';
 import { type Playthrough, playthroughOf } from './playthrough';
 import { type Presses, pressesRead, pressing } from './presses';
 import { completeScript, readScript } from './script';
 
-/** An act nobody looks at. */
-type Bare = { game: Game; inside: Bare | null };
-
-const bare = ({ design, inside }: Designed): Bare => ({
-  game: gameOf(design),
-  inside: inside && bare(inside),
-});
-
 const begun = (text: string, seed: number): Playthrough<Bare> => {
   const script = completeScript(readScript(text));
   assert.ok('acts' in script);
-  const acts = (designsOf(script) ?? []).map((one) => bare(one));
+  const acts = bareOf(designsOf(script) ?? []);
   return playthroughOf({ acts, seed, hasCards: true });
 };
 

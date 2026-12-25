@@ -128,6 +128,7 @@ export {
   matchboxPriceOf,
   matchesPriceOf,
   RESURRECTION_TAX,
+  SCORE_PRICE,
   teleportTaxAfter,
 } from './model/price';
 export {

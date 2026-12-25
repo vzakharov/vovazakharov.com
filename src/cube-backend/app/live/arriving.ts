@@ -19,9 +19,9 @@ import type { Place } from '@/cube-backend/entities/ledger';
 
 import {
   type Due,
+  type Errand,
   type Floor,
   levied,
-  type Order,
   readied,
   type Ready,
 } from './orders';
@@ -165,7 +165,10 @@ const goingBack =
  * What `readied` has of `order`, and the way back. Whoever has done anything
  * else where they turned up has come to stay, and pays for it at once.
  */
-export async function readiedWhere(order: Order, floor: Floor): Promise<Ready> {
+export async function readiedWhere(
+  order: Errand,
+  floor: Floor,
+): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
   const ready = await readied(order, floor);
   return (orderer) => {

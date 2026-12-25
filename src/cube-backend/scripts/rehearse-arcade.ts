@@ -8,6 +8,7 @@
  *
  *   pnpm rehearse:arcade                 # frames to tmp/cube/together/
  *   pnpm rehearse:arcade --out <dir>     # frames there instead
+ *   pnpm rehearse:arcade --gl            # where every frame comes out black
  *
  * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
  */

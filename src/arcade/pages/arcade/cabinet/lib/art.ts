@@ -3,7 +3,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Paints } from '../config/paints';
 
 /** The box a side of a cabinet is printed on, in its units. */
-export const SIDE = { wide: 96, tall: 150 } as const;
+const SIDE = { wide: 96, tall: 150 } as const;
 
 const { wide: WIDE, tall: TALL } = SIDE;
 

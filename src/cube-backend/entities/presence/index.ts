@@ -1,2 +1,2 @@
 export { Rooms } from './model/rooms';
-export { type Kept, Seats } from './model/seats';
+export { type Playing, Seats } from './model/seats';

@@ -95,7 +95,8 @@ Each works on a branch of its own from this one, and the lead merges
   `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
   `ui/arcade.ts` and the backend.
 - **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
-  cabinets, glass, seat, floor 10. Next are the player's own bests.
+  cabinets, glass, seat, floor 10, the player's own bests. Next are the player's
+  hands on the panel.
 - **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
   Sound (`claude/arcade-sound`), Words (`claude/arcade-words`), all merged.
 
@@ -115,13 +116,15 @@ Each works on a branch of its own from this one, and the lead merges
 - [ ] what a room on floor 10 costs: Vova is trying curves on the price dials,
       and nothing changes until one is named
 - [ ] recorded scores: 9 cubles, three letters
-- [ ] the player's own best on a machine of the cube, with the place it was won
+- [x] the player's own best on a machine of the cube, with the place it was won
+- [ ] the player's hands on the stick and the button as they play
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
-- [ ] shared bases for `design` + `rolls` (`SoundOf`, `WordsOfParams`),
-      `design` + `words`, `wide` + `tall`, `glyphs`, `kind`, `marquee`, `ink`
-- [ ] tests for `kin`, `slot`, `mend`; eslint, `type-overlap`, `knip`,
-      `masd:clusters` (engine, grammar, `widgets/machine`), `/dry`,
+- [ ] shared bases, in one sweep once laws and scores are in:
+      `pnpm type-overlap` lists some 90 in `src/arcade`, most a single member
+      another app has too
+- [ ] tests for `kin`, `slot`, `mend`; eslint, `type-overlap`, `knip`, `/dry`,
       `/tend-prose`, vet; the PR through `/pr`
+- **Not now, on Vova's word**: games for two (`steering-machines.md`)
 - [ ] nobody has judged the sound by ear but the operator
 
 **Previews go to slot 2, whose Worker and world are its own**, since
