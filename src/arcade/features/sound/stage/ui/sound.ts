@@ -1,5 +1,5 @@
-import { conduct, type Voice } from '../model/conduct';
-import { type Made, makingOf, type SoundOf } from '../model/making';
+import type { Voice } from '../model/conduct';
+import { makingOf, type SoundOf } from '../model/making';
 import { calling } from './calling';
 import { liveDeck } from './live';
 
@@ -18,15 +18,13 @@ export type Sound = {
   ) => () => void;
 };
 
-/** The sound of a machine that holds `design`, by its dice; nothing is made until it is first asked for. */
+/** The sound of a machine that holds a design, by its dice; nothing is made until it is first asked for. */
 export function soundOf(of: SoundOf): Sound {
-  const made: () => Made = makingOf(of);
+  const madeAt = makingOf(of);
   return {
-    play: (context, out) => {
-      const { rig, isBeaten } = made();
-      return conduct(rig, liveDeck(context, out), isBeaten);
-    },
+    play: (context, out) =>
+      madeAt(context.sampleRate).playOn(liveDeck(context, out)),
     call: (context, out, seconds) =>
-      calling(made().calls, context, out, seconds),
+      calling(madeAt(context.sampleRate).calls, context, out, seconds),
   };
 }

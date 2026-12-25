@@ -10,6 +10,12 @@ const AHEAD = 0.22;
 /** Seconds from being asked for to the first note, so that none begins late. */
 const SOON = 0.03;
 
+/** Steps ahead of what is due that notes are made, one step's a frame, so that no frame has many to make. */
+const READY = 24;
+
+/** How many paces there are from easy to pressed, so that the same notes come back. */
+const PACES = 8;
+
 /** The share of its length a note is held for. */
 const HELD = 0.94;
 
@@ -49,7 +55,15 @@ const byStep = (passage: Passage): ReadonlyArray<readonly Note[]> => {
   return steps;
 };
 
-export function musicOn({ chip, score, note, hit }: Rig, deck: Deck): Music {
+/** Seconds a step takes. */
+const eachOf = ({ pace }: Passage, pressed: number): number =>
+  pace.easy +
+  ((pace.pressed - pace.easy) * Math.round(PACES * pressed)) / PACES;
+
+export function musicOn(
+  { rate, chip, score, note, hit }: Rig,
+  deck: Deck,
+): Music {
   const { loop, jingles, scared, swing } = score;
   const laid = new Map<Passage, ReturnType<typeof byStep>>();
   const lines = new Map<number, Sounding>();
@@ -63,6 +77,10 @@ export function musicOn({ chip, score, note, hit }: Rig, deck: Deck): Music {
   let step = 0;
   /** When that step is due. */
   let due = deck.now() + SOON;
+  /** The step up to which all of what is on is made. */
+  let ready = 0;
+  /** Semitones that the part which is on is up: it changes key only where it begins. */
+  let key = 0;
 
   const nowOn = (): Passage | null => {
     if (program === 'jingle') return queue[0] ?? null;
@@ -81,32 +99,38 @@ export function musicOn({ chip, score, note, hit }: Rig, deck: Deck): Music {
     const at = deck.now() + SOON;
     cut(at);
     program = to;
-    step = 0;
+    [step, ready] = [0, 0];
     due = at + after;
   };
 
-  const samplesOf = (it: Note, each: number, up: number): Samples => {
-    if (it.part === 'drums') return hit(it.hit, it.loud, deck.rate);
+  const samplesOf = (it: Note, each: number): Samples => {
+    if (it.part === 'drums') return hit(it.hit, it.loud);
     const { part: by, long, pitch, ...how } = it;
     const frames = Math.max(1, Math.round(long * each * chip.fps * HELD));
-    return note(
-      by,
-      { ...pick(how, 'also', 'wail', 'loud'), pitch: pitch + up, frames },
-      deck.rate,
-    );
+    return note(by, {
+      ...pick(how, 'also', 'wail', 'loud'),
+      pitch: pitch + key,
+      frames,
+    });
   };
 
-  const sound = (it: Note, at: number, each: number, up: number): void => {
-    const samples = samplesOf(it, each, up);
+  const sound = (it: Note, at: number, each: number): void => {
+    const samples = samplesOf(it, each);
     const channel = chip.channels[it.part];
     lines.get(channel)?.cut(at);
     const sounding = deck.tune(channel, samples, at);
     lines.set(channel, sounding);
-    live.push({ ...sounding, until: at + samples.length / deck.rate });
+    live.push({ ...sounding, until: at + samples.length / rate });
+  };
+
+  const notesAt = (passage: Passage, at: number): readonly Note[] => {
+    const notes = laid.get(passage) ?? byStep(passage);
+    laid.set(passage, notes);
+    return notes[at] ?? [];
   };
 
   const pass = (): void => {
-    step = 0;
+    [step, ready] = [0, 0];
     if (program === 'jingle') {
       queue = queue.slice(1);
       if (queue.length === 0) program = goesOn ? 'loop' : 'none';
@@ -123,13 +147,11 @@ export function musicOn({ chip, score, note, hit }: Rig, deck: Deck): Music {
       while (due < now + AHEAD) {
         const passage = nowOn();
         if (passage === null) return;
-        const { easy, pressed: fast } = passage.pace;
-        const each = easy + (fast - easy) * pressed;
-        const notes = laid.get(passage) ?? byStep(passage);
-        laid.set(passage, notes);
+        if (step === 0) key = up;
+        const each = eachOf(passage, pressed);
         const late = step % 2 === 1 ? swing * each : 0;
-        for (const it of notes[step] ?? []) {
-          if (it.since <= stirred) sound(it, due + late, each, up);
+        for (const it of notesAt(passage, step)) {
+          if (it.since <= stirred) sound(it, due + late, each);
         }
         due += each;
         if (beat !== null && program === 'loop' && step % 2 === 1) {
@@ -140,6 +162,14 @@ export function musicOn({ chip, score, note, hit }: Rig, deck: Deck): Music {
         step += 1;
         if (step >= passage.steps) pass();
       }
+      const passage = nowOn();
+      if (passage === null) return;
+      ready = Math.max(ready, step);
+      if (ready >= Math.min(passage.steps, step + READY)) return;
+      for (const it of notesAt(passage, ready)) {
+        if (it.since <= stirred) samplesOf(it, eachOf(passage, pressed));
+      }
+      ready += 1;
     },
     jingle: (these, how) => {
       queue = these.map((jingle) => jingles[jingle]);

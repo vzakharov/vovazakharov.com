@@ -1,5 +1,5 @@
 import type { Rolls } from '@/arcade/shared/rolls';
-import type { Design } from '@/arcade/entities/game';
+import { type Design, TICKS } from '@/arcade/entities/game';
 
 import {
   type Asked,
@@ -16,71 +16,59 @@ import {
   type Track,
   voiced,
 } from '../../chip';
-import { type Effects, effectsOf } from '../../effects';
+import { type Effect, type Effects, effectsOf } from '../../effects';
 import { type Score, scoreOf, temperOf } from '../../score';
+import { LEVELS, TRIMS } from '../config/levels';
 import type { Samples } from './deck';
 
-/** How loud each part is, and the most it may peak at: all that can sound at once stays under a half. */
-const LEVELS: Record<Part, { loud: number; most: number }> = {
-  lead: { loud: 0.05, most: 0.13 },
-  chord: { loud: 0.026, most: 0.08 },
-  bass: { loud: 0.034, most: 0.11 },
-  drums: { loud: 0.032, most: 0.1 },
-  tone: { loud: 0.075, most: 0.14 },
-  burst: { loud: 0.062, most: 0.12 },
-};
-
-/** Kept samples; past so many, all are made again as they are asked for. */
-const KEPT = 600;
+type Singing = 'lead' | 'chord' | 'bass';
 
 /** Everything of a machine's sound but the playing of it. */
 export type Rig = {
+  /** Samples a second of all it makes. */
+  rate: number;
   chip: Chip;
   score: Score;
   effects: Effects;
-  /** What a part of the tune sounds like at `rate`. */
-  note: (
-    part: 'lead' | 'chord' | 'bass',
-    asked: Asked,
-    rate: number,
-  ) => Samples;
-  hit: (hit: Hit, loud: number, rate: number) => Samples;
-  cry: (
-    part: 'tone' | 'burst',
-    track: Track,
-    loud: number,
-    rate: number,
-  ) => Samples;
+  /** What a part of the tune sounds like. */
+  note: (part: Singing, asked: Asked) => Samples;
+  hit: (hit: Hit, loud: number) => Samples;
+  /** What an effect has of a tone or a noise; null where it has none. */
+  cry: (part: 'tone' | 'burst', effect: Effect) => Samples | null;
   /** Something said, brought to the level of an effect. */
-  said: (samples: Samples, rate: number) => Samples;
+  said: (samples: Samples) => Samples;
 };
 
-/** Ticks between two beats of a game that goes in beats: a quarter of its music's bar, or an eighth. */
+/** Ticks between two beats of a game that goes in beats: an eighth of its music. */
 export const BEAT_TICKS = 9;
-const BEAT_STEP = BEAT_TICKS / 30 / 2;
+const BEAT_STEP = BEAT_TICKS / TICKS / 2;
 
-/** The note an instrument's loudness is taken at. */
-const TAKEN_AT = { lead: 72, chord: 64, bass: 45 } as const;
+/** Seconds of sound kept to be played again; past them, all is made anew as it is asked for. */
+const KEPT = 45;
 
-/** `samples` as loud as `part` is by `loud`: each by its own measure, so that no machine shouts louder than another. */
-function broughtTo(
-  part: Part,
-  loud: number,
-  samples: Samples,
-  rate: number,
-): Samples {
-  const level = LEVELS[part];
-  const gain = (level.loud * loud) / Math.max(1e-6, loudnessOf(samples, rate));
-  return levelled(samples, gain, level.most);
+/** The note an instrument's loudness is taken at, and over how many seconds: what dies sooner is struck harder. */
+const TAKEN_AT: Record<Singing, number> = { lead: 72, chord: 64, bass: 45 };
+const TAKEN_OVER = 0.25;
+
+function keeper(most: number): (name: string, make: () => Samples) => Samples {
+  const kept = new Map<string, Samples>();
+  let length = 0;
+  return (name, make) => {
+    const had = kept.get(name);
+    if (had !== undefined) return had;
+    const made = make();
+    length += made.length;
+    if (length > most) {
+      kept.clear();
+      ({ length } = made);
+    }
+    kept.set(name, made);
+    return made;
+  };
 }
 
-type RigOfParams = {
-  design: Design;
-  rolls: Rolls;
-};
-
-/** One machine's sound by dice, made when it is first asked for. */
-export function rigOf({ design, rolls }: RigOfParams): Rig {
+/** The rig of a machine that holds `design`, by its dice. */
+export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
   const chip = chipOf(rolls.under('chip'));
   const score = scoreOf(
     temperOf(design),
@@ -88,68 +76,65 @@ export function rigOf({ design, rolls }: RigOfParams): Rig {
     design.laws.time === 'beat' ? BEAT_STEP : null,
     rolls.under('score'),
   );
-  const instrument = (part: 'lead' | 'chord' | 'bass'): Instrument =>
-    instrumentOf(chip, part, rolls.under(`instrument/${part}`));
+  const trim = TRIMS[chip.board];
+  const sounded = (track: Track): Samples => voiced(chip, track, rate);
+  /** What brings `samples` to the level of `part`. */
+  const gainOf = (part: Part, samples: Samples, over?: number): number =>
+    (trim.loud * LEVELS[part].loud) /
+    Math.max(1e-6, loudnessOf(samples, rate, over));
+  const under = (part: Part, samples: Samples, gain: number): Samples =>
+    levelled(samples, gain, trim.most * LEVELS[part].most);
+
+  const player = (part: Singing) => {
+    const instrument: Instrument = instrumentOf(
+      chip,
+      part,
+      rolls.under(`instrument/${part}`),
+    );
+    const taken = sounded(
+      played(instrument, {
+        pitch: TAKEN_AT[part],
+        frames: Math.round(TAKEN_OVER * chip.fps),
+        also: [],
+        loud: 1,
+      }),
+    );
+    const gain = gainOf(part, taken, TAKEN_OVER);
+    return (asked: Asked): Samples =>
+      under(
+        part,
+        sounded(played(instrument, { ...asked, loud: 1 })),
+        gain * asked.loud,
+      );
+  };
   const band = {
-    lead: instrument('lead'),
-    chord: instrument('chord'),
-    bass: instrument('bass'),
+    lead: player('lead'),
+    chord: player('chord'),
+    bass: player('bass'),
   };
   const kit = kitOf(chip, rolls.under('kit'));
-  const kept = new Map<string, Samples>();
-
-  const keep = (key: string, make: () => Samples): Samples => {
-    const had = kept.get(key);
-    if (had !== undefined) return had;
-    if (kept.size >= KEPT) kept.clear();
-    const made = make();
-    kept.set(key, made);
-    return made;
-  };
-  const gains = new Map<string, number>();
-  /** What brings a part to its level, taken once off the track that stands for it. */
-  const gainOf = (part: Part, rate: number, track: () => Track): number => {
-    const key = `${part}/${String(rate)}`;
-    const gain =
-      gains.get(key) ??
-      LEVELS[part].loud /
-        Math.max(1e-6, loudnessOf(voiced(chip, track(), rate), rate));
-    gains.set(key, gain);
-    return gain;
-  };
+  const drumsGain = gainOf('drums', sounded(kit.snare));
+  const keep = keeper(KEPT * rate);
 
   return {
+    rate,
     chip,
     score,
     effects: effectsOf(design, chip, score.scale, rolls.under('effects')),
-    note: (part, asked, rate) =>
-      keep(`${part}/${String(rate)}/${JSON.stringify(asked)}`, () => {
-        const gain = gainOf(part, rate, () =>
-          played(band[part], {
-            pitch: TAKEN_AT[part],
-            frames: 12,
-            also: [],
-            loud: 1,
-          }),
-        );
-        const track = played(band[part], { ...asked, loud: 1 });
-        return levelled(
-          voiced(chip, track, rate),
-          gain * asked.loud,
-          LEVELS[part].most,
-        );
-      }),
-    hit: (hit, loud, rate) =>
-      keep(`${hit}/${String(rate)}/${String(loud)}`, () => {
-        const gain = gainOf('drums', rate, () => kit.snare);
-        return levelled(
-          voiced(chip, kit[hit], rate),
-          gain * loud,
-          LEVELS.drums.most,
-        );
-      }),
-    cry: (part, track, loud, rate) =>
-      broughtTo(part, loud, voiced(chip, track, rate), rate),
-    said: (samples, rate) => broughtTo('tone', 1, samples, rate),
+    note: (part, asked) =>
+      keep(`${part}/${JSON.stringify(asked)}`, () => band[part](asked)),
+    hit: (hit, loud) =>
+      keep(`${hit}/${String(loud)}`, () =>
+        under('drums', sounded(kit[hit]), drumsGain * loud),
+      ),
+    cry: (part, effect) => {
+      const track = effect[part];
+      if (track === undefined) return null;
+      return keep(`${part}/${effect.name}`, () => {
+        const samples = sounded(track);
+        return under(part, samples, gainOf(part, samples) * effect.loud);
+      });
+    },
+    said: (samples) => under('tone', samples, gainOf('tone', samples)),
   };
 }

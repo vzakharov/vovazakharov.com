@@ -8,6 +8,7 @@ import {
   type Note,
   type Pace,
   type Passage,
+  struck,
   sung,
 } from './note';
 import { stepsOf } from './rhythm';
@@ -26,6 +27,7 @@ const BEATS = [
 export function heartOf(scale: Scale, rolls: Rolls, since = 0): Passage[] {
   const beats = rolls.among('beats', BEATS);
   const low = foldedInto(scale.tonic, 43);
+  const thumps = rolls.happens('thumps', 0.5);
   return [
     {
       steps: beats.length,
@@ -33,14 +35,16 @@ export function heartOf(scale: Scale, rolls: Rolls, since = 0): Passage[] {
         easy: 0.55 + 0.25 * rolls.share('easy'),
         pressed: 0.13 + 0.05 * rolls.share('pressed'),
       },
-      notes: beats.map((degree, at) =>
-        sung(
-          'bass',
-          { at, long: 0.3 },
-          low + pitchAt(scale, degree) - scale.tonic,
-          { since },
-        ),
-      ),
+      notes: beats.flatMap((degree, at) => {
+        const pitch = low + pitchAt(scale, degree) - scale.tonic;
+        const span = { at, long: 0.3 };
+        return [
+          sung('bass', span, pitch, { since }),
+          // Its octave, for a loudspeaker with nothing to say to the first.
+          sung('chord', span, pitch + 12, { since, loud: 0.8 }),
+          ...(thumps ? [struck(at, 'kick', 0.8, since)] : []),
+        ];
+      }),
     },
   ];
 }
@@ -85,7 +89,7 @@ export function phasesOf(
   const [over, under] = rolls.among('lengths', LENGTHS);
   const every = rolls.among('every', [1, 2, 2]);
   const figure = (name: string, length: number) =>
-    Array.from({ length }, (_, n) => rolls.whole(`${name}/${String(n)}`, 0, 4));
+    Array.from({ length }, (_, n) => rolls.whole(`${name}/${String(n)}`, 0, 3));
   const high = figure('high', over);
   const low = figure('low', under);
   const passage = (name: string, rest: 'home' | 'open'): Passage => {

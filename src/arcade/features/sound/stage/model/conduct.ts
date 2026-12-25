@@ -1,6 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Happening, KindId, Standing } from '@/arcade/entities/game';
+import {
+  type Happening,
+  type KindId,
+  type Standing,
+  TICKS,
+} from '@/arcade/entities/game';
 
 import type { Score } from '../../score';
 import type { Deck } from './deck';
@@ -46,8 +51,8 @@ function followed(
     up: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
-          next: (BEAT_TICKS - (tick % BEAT_TICKS)) / 30,
-          every: BEAT_TICKS / 30,
+          next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,
+          every: BEAT_TICKS / TICKS,
         }
       : null,
   };
@@ -92,9 +97,10 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
       heard.set(`${what}/${String(kind)}`, [what, kind]);
     },
     follow: (standing) => {
-      const died = [...heard.values()].some(([what]) => what === 'die');
+      const happened = [...heard.values()];
+      const died = happened.some(([what]) => what === 'die');
       if (last !== null) turn(music, standing, last, died);
-      sound(heard, standing.progress);
+      sound(happened, standing.progress);
       heard.clear();
       music.goOn(followed(rig.score, standing, isBeaten));
       last = standing;

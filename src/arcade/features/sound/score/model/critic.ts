@@ -1,5 +1,5 @@
 import { pitchAt, roundTo, type Scale } from '../lib/scale';
-import type { Line } from './motif';
+import type { Line, Tone } from './motif';
 
 const mean = (values: readonly number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
@@ -7,6 +7,23 @@ const mean = (values: readonly number[]): number =>
 /** How far `value` is outside `[least, most]`. */
 const outside = (value: number, least: number, most: number): number =>
   Math.max(0, least - value, value - most);
+
+/** The notes of each bar, in order. */
+function barsOf(line: Line, bar: number): Tone[][] {
+  const bars = new Map<number, Tone[]>();
+  for (const tone of line) {
+    const nth = Math.floor(tone.at / bar);
+    bars.set(nth, [...(bars.get(nth) ?? []), tone]);
+  }
+  return [...bars.values()];
+}
+
+/** The share of `bars` that `holds`. */
+const shareOf = (
+  bars: readonly Tone[][],
+  holds: (tones: readonly Tone[]) => boolean,
+): number =>
+  bars.filter((tones) => holds(tones)).length / Math.max(1, bars.length);
 
 /**
  * How hard `line` is to sing back, 0 for not at all: it goes mostly by step,
@@ -24,16 +41,23 @@ export function hardship(line: Line, scale: Scale, bar: number): number {
   });
   const tops = pitches.filter((pitch) => pitch === high).length;
   const heard = new Set(line.map(({ degree }) => roundTo(degree, 7)));
-  const bars = new Map<number, string>();
-  for (const [n, { at, long }] of line.entries()) {
-    const nth = Math.floor(at / bar);
-    bars.set(
-      nth,
-      `${bars.get(nth) ?? ''}${String(at % bar)}:${String(long)}:${String(pitches[n])} `,
-    );
-  }
-  const distinct = new Set(bars.values()).size / Math.max(1, bars.size);
   const still = sizes.filter((size) => size === 0).length / sizes.length;
+
+  const bars = barsOf(line, bar);
+  const said = new Set(
+    bars.map((tones) =>
+      tones.map(({ at, degree }) => [at % bar, degree].join(':')).join(' '),
+    ),
+  );
+  const flat = shareOf(
+    bars,
+    (tones) =>
+      tones.length > 3 && new Set(tones.map(({ degree }) => degree)).size < 3,
+  );
+  const even = shareOf(
+    bars,
+    (tones) => new Set(tones.map(({ long }) => long)).size < 2,
+  );
   return (
     2 * outside(mean(sizes), 1.6, 3.2) +
     0.5 * outside(Math.max(...sizes), 3, 9) +
@@ -41,8 +65,10 @@ export function hardship(line: Line, scale: Scale, bar: number): number {
     0.35 * outside(high - low, 8, 15) +
     0.25 * outside(tops, 1, 3) +
     0.8 * outside(heard.size, 4, 7) +
-    4 * outside(distinct, 0.45, 0.8) +
-    5 * outside(still, 0, 0.3) +
-    0.4 * outside(line.length / Math.max(1, bars.size), 2.5, 7)
+    4 * outside(said.size / Math.max(1, bars.length), 0.45, 0.8) +
+    5 * outside(still, 0, 0.25) +
+    6 * flat +
+    1.5 * outside(even, 0, 0.4) +
+    0.4 * outside(line.length / Math.max(1, bars.length), 2.5, 7)
   );
 }

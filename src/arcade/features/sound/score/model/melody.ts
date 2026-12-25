@@ -64,8 +64,12 @@ function fitted(
       smooth.reduce((sum, { degree }) => sum + degree, 0) / smooth.length;
     cost += leapOf(last, smooth[0]?.degree ?? last);
     cost += 0.8 * Math.abs(mean - about);
-    for (const { degree } of smooth) {
+    for (const [n, { degree }] of smooth.entries()) {
       cost += 2 * Math.max(0, Math.abs(degree - about) - 5);
+      const before = n === 0 ? undefined : smooth[n - 1];
+      // Where the line moves, so does what is made of it.
+      const moves = line[n]?.degree !== line[n - 1]?.degree;
+      if (moves && before?.degree === degree) cost += 0.9;
     }
     if (cost < least) [best, least] = [smooth, cost];
   }
