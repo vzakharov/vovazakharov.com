@@ -56,15 +56,14 @@ function layPipe(
 
 /** The board in letters, one to a cell, on a machine that has nothing else. */
 export function glyphsOf(kit: Kit): Painter {
-  const { cast, design, font, goes, layout, rolls } = kit;
+  const { cast, design, font, goes, isBare, layout, rolls } = kit;
   const { cell } = layout;
   const { laws, control } = design;
-  const { wide, tall, wall } = design.board;
+  const { wide, tall } = design.board;
   const board = boardIn(layout, design.board);
   const masonry = rolls.among('masonry', MASONRY);
   const ground = rolls.among('glyph/ground', GROUNDS);
   const isAimed = control === 'ship' || control === 'turret';
-  const isBare = laws.edges !== 'wall' || wall === 0;
 
   const boxOf = (column: number, row: number): Box => ({
     x: board.x + column * cell.wide,

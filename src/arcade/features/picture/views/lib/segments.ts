@@ -78,7 +78,7 @@ function wipe(canvas: Canvas, { layout, design }: Kit): void {
 
 /** A game of segments: each thing is at one place or at the next and never between, over a printed place whose every other segment can be made out unlit. */
 export function segmentsOf(kit: Kit): Painter {
-  const { cast, design, goes, layout, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, layout, palette, rolls, sheet } = kit;
   const { cell, field } = layout;
   const board = boardIn(layout, design.board);
   const isSide = design.laws.pull === 'down';
@@ -92,7 +92,6 @@ export function segmentsOf(kit: Kit): Painter {
     scenery === 'none'
       ? null
       : sceneryOf(scenery, rolls.under('print/of'), field, 0.4);
-  const isOpen = design.laws.edges !== 'wall' || design.board.wall === 0;
   const rim = {
     x: board.x - 2,
     y: board.y - 2,
@@ -142,7 +141,7 @@ export function segmentsOf(kit: Kit): Painter {
     if (print !== null) lay(canvas, print, field);
     ghosts ??= ghostsOf(world.tiles.subarray(0, game.cells));
     lay(canvas, ghosts, { x: 0, y: 0 });
-    if (isOpen) frame(canvas, rim, INK.sky + 8);
+    if (isBare) frame(canvas, rim, INK.sky + 8);
     for (const [at, kind] of world.tiles.subarray(0, game.cells).entries()) {
       const [x, y] = [at % game.wide, Math.floor(at / game.wide)];
       const tile = tileAt(kit, scene, x, y, cell);

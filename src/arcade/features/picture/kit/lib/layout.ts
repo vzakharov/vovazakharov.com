@@ -1,4 +1,4 @@
-import { type Box, clamp,type Span } from '../../canvas';
+import { type Box, clamp, type Span } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import type { Machine } from '../../machine';
 import { breakable, type Font } from '../../type';

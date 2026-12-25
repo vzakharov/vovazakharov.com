@@ -1,7 +1,7 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { cycled,speckle, type Spot, TURN } from '../../canvas';
+import { cycled, speckle, type Spot, TURN } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
 import type { Beam } from '../../hardware';
 import type { Kit } from '../../kit';
@@ -66,9 +66,9 @@ export function wiresOf(
   { gaze, before }: Looked,
   beam: Beam,
 ): Painter {
-  const { cast, design, goes, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, palette, rolls, sheet } = kit;
   const { board, laws } = design;
-  const { wide, tall, wall } = board;
+  const { wide, tall } = board;
   const { field, holds, wallsTall, swell, isBent, isOnce, leaves, horizonOf } =
     gaze;
   const isDeep = wallsTall > 0;
@@ -136,7 +136,7 @@ export function wiresOf(
         run(sight, { x: left, y }, { x: right, y }, 0, ink, 0.4);
       }
     }
-    if (wall !== 0 && laws.edges === 'wall') return;
+    if (!isBare) return;
     // A board that goes on for ever has no edge to be drawn.
     if (horizonOf !== null && goes.along) return;
     const [nw, se] = [

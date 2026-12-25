@@ -2,7 +2,7 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Figure } from '@/arcade/entities/game';
 
-import { type Canvas, cycled,type Span, TURN, type Wiry } from '../../canvas';
+import { type Canvas, cycled, type Span, TURN, type Wiry } from '../../canvas';
 import { INK, SLOT, type Slot } from '../../colour';
 import { FIGURE_PLANS } from '../config/plans';
 import type { Changed, Eyed, Facing, Growth, Pose } from '../model/growth';
