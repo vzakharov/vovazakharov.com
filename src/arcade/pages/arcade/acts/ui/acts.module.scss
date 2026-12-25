@@ -1,3 +1,5 @@
+@use '../../parts/ui/shapes';
+
 // Acts are boards screwed onto the board, and what is behind a door is one more on theirs.
 .one,
 .behind {
@@ -19,7 +21,7 @@
 
   b {
     margin-right: 6px;
-    color: #ffe27a;
+    color: var(--lit);
   }
 }
 
@@ -59,11 +61,11 @@
   margin-top: 18px;
 
   b {
-    color: #ffe27a;
+    color: var(--lit);
   }
 }
 
-@media (width <= 700px) and (orientation: portrait) {
+@include shapes.upright {
   // Boards on boards keep the width of the first, their left edge telling how deep they are.
   .one,
   .behind {

@@ -1,3 +1,5 @@
+@use '../../parts/ui/shapes';
+
 // A lit box on two rods from the ceiling.
 .sign {
   position: absolute;
@@ -92,7 +94,7 @@
 }
 
 // A phone on its side has room beside the machine, and none over it.
-@media (height <= 520px) and (orientation: landscape) {
+@include shapes.sideways {
   .sign {
     left: 12px;
     transform: none;
