@@ -195,6 +195,15 @@
     "here": "You are here",
     "close": "Close"
   },
+  "jotter": {
+    "title": "A sheet of paper",
+    "sheet": "What is on the sheet",
+    "pen": "Where the pen goes",
+    "undo": "Undo",
+    "clear": "Clear",
+    "done": "Done",
+    "dry": "The pen has run dry."
+  },
   "veil": {
     "loading": "Loading"
   },

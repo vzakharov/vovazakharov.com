@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  type Drawing,
+  JOTTED_ON,
+  type Stroke,
+} from '@/cube/shared/backend-protocol';
+
+import { drawInk, drawPart, type Inking, LOOKS_AHEAD } from './ink';
+
+const FULL = { width: JOTTED_ON.wide, height: JOTTED_ON.tall };
+
+/** A context that keeps what it is told to draw: each path with the ink and the width it is drawn in. */
+function noted() {
+  const marks: string[] = [];
+  const widths: number[] = [];
+  const scales: number[][] = [];
+  let path: string[] = [];
+  const context: Inking = {
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    strokeStyle: '',
+    fillStyle: '',
+    globalCompositeOperation: 'source-over',
+    save: () => {
+      path = [];
+    },
+    restore: () => {
+      path = [];
+    },
+    scale: (x, y) => {
+      scales.push([x, y]);
+    },
+    beginPath: () => {
+      path = [];
+    },
+    moveTo: (x, y) => {
+      path.push(`M${x},${y}`);
+    },
+    lineTo: (x, y) => {
+      path.push(`L${x},${y}`);
+    },
+    arc: (x, y, radius) => {
+      path.push(`O${x},${y},${radius}`);
+    },
+    stroke: () => {
+      widths.push(context.lineWidth);
+      marks.push(
+        `${JSON.stringify(context.strokeStyle)} ${context.lineWidth} ${path.join(' ')}`,
+      );
+    },
+    fill: () => {
+      marks.push(`${JSON.stringify(context.fillStyle)} ${path.join(' ')}`);
+    },
+  };
+  return { context, marks, widths, scales };
+}
+
+const marksOf = (drawing: Drawing, sized = FULL): string[] => {
+  const { context, marks } = noted();
+  drawInk(context, drawing, sized);
+  return marks;
+};
+
+/** The mean width `stroke`'s lines are drawn in. */
+const widthOf = (stroke: Stroke): number => {
+  const { context, widths } = noted();
+  drawInk(context, [stroke], FULL);
+  return widths.reduce((sum, width) => sum + width, 0) / widths.length;
+};
+
+const wave: Stroke = Array.from({ length: 24 }, (_, i) => [
+  60 + i * 22,
+  Math.round(400 + 60 * Math.sin(i / 2)),
+]).flat();
+
+/** A straight stroke whose points are `apart`. */
+const straight = (apart: number): Stroke =>
+  Array.from({ length: 6 }, (_, i) => [50 + i * apart, 200]).flat();
+
+describe('drawInk', () => {
+  it('draws one drawing the same way every time', () => {
+    assert.deepEqual(marksOf([wave]), marksOf([wave]));
+  });
+
+  it('draws a stroke of one point as one dot', () => {
+    const marks = marksOf([[100, 200]]);
+    assert.equal(marks.length, 1);
+    assert.match(marks[0] ?? '', /O100,200,/);
+  });
+
+  it('draws a point told twice as if it were told once', () => {
+    assert.deepEqual(marksOf([[100, 200, 100, 200]]), marksOf([[100, 200]]));
+  });
+
+  it('draws a fast stroke thinner than a slow one', () => {
+    assert.ok(widthOf(straight(100)) < widthOf(straight(6)) * 0.8);
+  });
+
+  it('fits the sheet to the canvas', () => {
+    const { context, scales } = noted();
+    drawInk(context, [wave], { width: 350, height: 250 });
+    assert.deepEqual(scales, [[0.5, 0.25]]);
+  });
+});
+
+describe('drawPart', () => {
+  it('draws a stroke as it grows just as the whole of it is drawn', () => {
+    const { context, marks } = noted();
+    const last = wave.length / 2 - 1;
+    let from = 0;
+    for (let reached = 1; reached <= last; reached += 1) {
+      const to = reached === last ? last : reached - LOOKS_AHEAD;
+      if (to <= from) continue;
+      drawPart(context, wave.slice(0, (reached + 1) * 2), { from, to }, FULL);
+      from = to;
+    }
+    assert.deepEqual(marks, marksOf([wave]));
+  });
+});
