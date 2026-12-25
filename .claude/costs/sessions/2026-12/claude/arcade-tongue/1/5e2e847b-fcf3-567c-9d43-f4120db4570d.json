@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 729,
-    "cacheWrite5mTokens": 2652060,
-    "cacheWrite1hTokens": 1088508,
-    "cacheReadTokens": 78921337,
-    "outputTokens": 1339783,
-    "thinkingTokens": 473370,
-    "responses": 358,
-    "costUsd": 64.55120740000001
+    "inputTokens": 853,
+    "cacheWrite5mTokens": 2856274,
+    "cacheWrite1hTokens": 1251399,
+    "cacheReadTokens": 94488096,
+    "outputTokens": 1468507,
+    "thinkingTokens": 510021,
+    "responses": 422,
+    "costUsd": 72.56373320000003
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,46 +69,46 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-sound",
+  "branch": "claude/arcade-tongue",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T06:39:41.745Z",
+  "lastResponseAt": "2026-12-25T06:45:58.955Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 211,
+    "inputTokens": 243,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1088508,
-    "cacheReadTokens": 26772089,
-    "outputTokens": 380383,
-    "thinkingTokens": 124053,
-    "responses": 112,
-    "costUsd": 21.67098579999999
+    "cacheWrite1hTokens": 1251399,
+    "cacheReadTokens": 30361423,
+    "outputTokens": 397549,
+    "thinkingTokens": 130347,
+    "responses": 130,
+    "costUsd": 24.03542859999999
   },
   "subagents": {
-    "inputTokens": 518,
-    "cacheWrite5mTokens": 2652060,
+    "inputTokens": 610,
+    "cacheWrite5mTokens": 2856274,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 52149248,
-    "outputTokens": 959400,
-    "thinkingTokens": 349317,
-    "responses": 246,
-    "costUsd": 42.88022159999999
+    "cacheReadTokens": 64126673,
+    "outputTokens": 1070958,
+    "thinkingTokens": 379674,
+    "responses": 292,
+    "costUsd": 48.528304600000006
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 729,
-      "cacheWrite5mTokens": 2652060,
-      "cacheWrite1hTokens": 1088508,
-      "cacheReadTokens": 78921337,
-      "outputTokens": 1339783,
-      "thinkingTokens": 473370,
-      "responses": 358,
-      "costUsd": 64.55120740000001
+      "inputTokens": 853,
+      "cacheWrite5mTokens": 2856274,
+      "cacheWrite1hTokens": 1251399,
+      "cacheReadTokens": 94488096,
+      "outputTokens": 1468507,
+      "thinkingTokens": 510021,
+      "responses": 422,
+      "costUsd": 72.56373320000003
     }
   },
   "warnings": [],
@@ -202,7 +202,38 @@
           "Read": 2
         },
         "estimatedTokens": 8942,
-        "estimatedUsd": 0.11665039999999999
+        "estimatedUsd": 0.1220156
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:42:49.216Z",
+      "trigger": "auto",
+      "compactedFrom": 342188,
+      "summaryChars": 19069,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a958324a9c1b42c83/src/arcade/shared/tongue/config/syllabaries.ts",
+        "endedAt": "2026-12-25T06:45:31.195Z",
+        "contextTokens": 294141,
+        "spend": {
+          "inputTokens": 52,
+          "cacheWrite5mTokens": 63909,
+          "cacheWrite1hTokens": 144102,
+          "cacheReadTokens": 6011399,
+          "outputTokens": 38002,
+          "thinkingTokens": 11169,
+          "responses": 27,
+          "costUsd": 3.4348887999999995
+        }
+      },
+      "rereads": {
+        "calls": 9,
+        "byTool": {
+          "Read": 9
+        },
+        "estimatedTokens": 31907,
+        "estimatedUsd": 0.2998198
       },
       "billedUsd": null
     }
@@ -216,8 +247,9 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 218,
-    ".ts": 20354,
+    ".md": 223,
+    ".ts": 21710,
+    ".html": 460,
     ".json": 1
   }
 }
