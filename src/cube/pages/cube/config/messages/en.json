@@ -50,7 +50,7 @@
   "inventory": {
     "title": "Inventory",
     "nobody": "Sign in to carry things.",
-    "empty": "You carry nothing.",
+    "none": "None yet.",
     "matchbox": {
       "title": "Matchboxes",
       "one": "1 match",

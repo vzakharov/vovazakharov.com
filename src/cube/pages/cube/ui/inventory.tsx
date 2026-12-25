@@ -14,7 +14,7 @@ import { matchesIn } from '../lib/slots';
 import { Biro } from './biro';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import classes from './inventory.module.scss';
-import { InventoryGroup, type InventoryGroupProps } from './inventory-group';
+import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';
 import { Sins, type WithSins } from './sins';
 import type { WithBoxOut } from './use-matchboxes';
@@ -26,58 +26,57 @@ type Showing = WithBoxOut &
   Ordering &
   Jotting & { copy: (typeof COPY)['inventory'] };
 
-/**
- * `held` by type of thing, a type there is none of left out. The matchboxes are
- * last: there is no end to them, and what came after would be out of sight.
- */
-const groupsOf = (
-  { sheet, pens, matchboxes }: Held,
+/** `held` by kind of thing. */
+const ownedKinds = (
+  { matchboxes, sheet, pens }: Held,
   { out, copy, onOrder, onJot }: Showing,
-): InventoryGroupProps[] =>
-  [
-    {
-      ...pick(copy.sheet, 'title'),
-      owned: sheet === null ? 0 : 1,
-      children: (
-        <div className={classes['things']}>
-          <span className={classes['sheet']} />
-          <kbd className={classes['key']}>{SHEET_KEY}</kbd>
-          <Button size="xs" variant="default" onClick={onJot}>
-            {copy.sheet.takeOut}
-          </Button>
-        </div>
-      ),
-    },
-    {
-      ...pick(copy.pens, 'title'),
-      owned: pens.length,
-      children: (
-        <div className={classes['things']}>
-          {pens.map(({ room, ...inked }) => (
-            <Biro key={room} {...inked} />
-          ))}
-        </div>
-      ),
-    },
-    {
-      ...pick(copy.matchbox, 'title'),
-      owned: matchboxes.length,
-      note: matchesWorded(matchesIn(matchboxes), copy.matchbox),
-      children: (
-        <MatchboxAlbum
-          boxes={matchboxes}
-          {...{ out, onOrder }}
-          copy={copy.matchbox}
-        />
-      ),
-    },
-  ].filter(({ owned }) => owned > 0);
+): OwnedKind[] => [
+  {
+    key: 'matchboxes',
+    ...pick(copy.matchbox, 'title'),
+    owned: matchboxes.length,
+    note: matchesWorded(matchesIn(matchboxes), copy.matchbox),
+    children: (
+      <MatchboxAlbum
+        boxes={matchboxes}
+        {...{ out, onOrder }}
+        copy={copy.matchbox}
+      />
+    ),
+  },
+  {
+    key: 'sheet',
+    ...pick(copy.sheet, 'title'),
+    owned: sheet === null ? 0 : 1,
+    children: (
+      <div className={classes['things']}>
+        <span className={classes['sheet']} />
+        <kbd className={classes['key']}>{SHEET_KEY}</kbd>
+        <Button size="xs" variant="default" onClick={onJot}>
+          {copy.sheet.takeOut}
+        </Button>
+      </div>
+    ),
+  },
+  {
+    key: 'pens',
+    ...pick(copy.pens, 'title'),
+    owned: pens.length,
+    children: (
+      <div className={classes['things']}>
+        {pens.map(({ room, ...inked }) => (
+          <Biro key={room} {...inked} />
+        ))}
+      </div>
+    ),
+  },
+];
 
 type InventoryProps = CublesDialog & Carried & WithSins & Showing;
 
 /**
  * What the player carries: their cubles, those held back for their drawings
- * apart, and everything else by type of thing.
+ * apart, and everything else on a tab for each kind of thing.
  */
 export function Inventory({
   opened,
@@ -88,7 +87,6 @@ export function Inventory({
   ...showing
 }: InventoryProps) {
   const { copy } = showing;
-  const groups = held === null ? [] : groupsOf(held, showing);
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
@@ -116,10 +114,10 @@ export function Inventory({
               </Text>
             )}
             <Sins {...{ sins }} />
-            {groups.length === 0 && <Text>{copy.empty}</Text>}
-            {groups.map((group) => (
-              <InventoryGroup key={group.title} {...group} />
-            ))}
+            <InventoryTabs
+              kinds={ownedKinds(held, showing)}
+              {...pick(copy, 'none')}
+            />
           </Stack>
         )}
       </Modal>

@@ -3,41 +3,40 @@
   --mantine-color-dimmed: rgb(255 255 255 / 70%);
 }
 
-// A group's heading, held under the dialog's own while the group scrolls by: as
-// wide as the dialog and opaque, so that nothing shows past it.
-.head {
+// The kinds of things, held under the dialog's heading while those of one scroll
+// by: as wide as the dialog and opaque, so that nothing shows past them.
+.inventory .tabs {
   position: sticky;
   z-index: 1;
 
   // How tall Mantine makes a modal's header.
   top: max(60px, 3.75rem);
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0 calc(-1 * var(--mantine-spacing-md)) 12px;
-  padding: 8px var(--mantine-spacing-md);
-  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  margin: 0 calc(-1 * var(--mantine-spacing-md));
   background: var(--mantine-color-body);
+}
+
+.inventory .tab {
+  padding: 12px 8px;
+  color: var(--mantine-color-dimmed);
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 
-  h3 {
-    margin: 0;
+  &[data-active] {
+    color: inherit;
     font-weight: 600;
-    font-size: 16px;
   }
 
-  span,
-  p {
-    margin: 0;
-    color: var(--mantine-color-dimmed);
-    font-weight: 400;
-    font-size: 14px;
-  }
-
-  span {
+  span span {
     margin-left: 4px;
+    opacity: 0.7;
+    font-weight: 400;
   }
+}
+
+// Tall enough that the dialog keeps its place from one kind to another.
+.kind {
+  min-height: min(320px, 40dvh);
+  padding-top: 16px;
 }
 
 // Things that need no more said of them than what they look like.
