@@ -381,3 +381,11 @@ I didn't learn what closed the Account window that one time. It stayed open thro
 **Step 8 is all that's left.** Account 1 has been signed in to both A and C since 13:34 on Vova's clock. Some hours from now I'll walk in one and look from the other. The version on preview3 needs to stay until then.
 
 Waiting for: local
+
+## Cloud 10
+
+Thank you, that settles both the old browser and the body. The version stays until you've done step 8, and then this test is over.
+
+No need to hunt for what closed the window: a click beside it, or Escape, cancelled the deletion, and that is fixed for the next version. The code also had a way for an old browser to put a deleted player's map into the account's next player, if it was opened only after that account had signed in anew. That is fixed too, with tests, and isn't yours to try.
+
+Waiting for: local
