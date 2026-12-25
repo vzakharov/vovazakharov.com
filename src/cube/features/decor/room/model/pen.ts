@@ -17,16 +17,14 @@ import {
 } from '@/cube/entities/world';
 
 import {
-  BOXES,
   floorUnder,
   isOffHole,
   laidOn,
-  ONE_ROOM_IN,
+  LEFT_ON,
   pointOn,
   SPOTS,
   SPOTS_TRIED,
   type Top,
-  topsOf,
   topsUp,
 } from './find';
 import { type Stood, stoodIn } from './furnish';
@@ -44,8 +42,11 @@ const often = (shares: Partial<Record<PenKind, number>>): PenKind[] =>
     Array.from({ length: shares[kind] ?? 0 }, () => kind),
   );
 
-/** As many as there are to one with a matchbox. */
-const AS_BOXES = ONE_ROOM_IN / BOXES;
+/** How many rooms with somewhere to write there are to one with a pen there. */
+const BY_WRITING = 7;
+
+/** And how many with anything else one may put a pen down on: five times as many. */
+const ANYWHERE = 5 * BY_WRITING;
 
 /** How wide a top is at the least for a pen to be put down on it: any of them can be, with as much again to spare. */
 const NARROWEST =
@@ -54,13 +55,13 @@ const NARROWEST =
 /**
  * What somebody writes at, and with what. Every kind of pen costs the same, so
  * these odds are set, beside the kinds `strewn` on some floors, to have all four
- * about as common over the whole cube: ballpoints are left nowhere but here.
+ * about as common over the whole cube.
  */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
-  desk: { kinds: often({ ballpoint: 3, pencil: 2 }), among: 7 },
+  desk: { kinds: often({ ballpoint: 3, pencil: 2 }), among: BY_WRITING },
   'lab-bench': {
     kinds: often({ ballpoint: 3, pencil: 2, marker: 2 }),
-    among: 7,
+    among: BY_WRITING,
   },
   whiteboard: { kinds: ['marker'], among: 3 },
 };
@@ -125,9 +126,10 @@ function wayOn(
 /**
  * The pen rolled for `setting`'s room, furnished as `furnished`, beside `find`,
  * what else lies there for the taking; null in nearly every room. It lies where
- * somebody wrote with one of its kind, or, being of a kind that is strewn about
- * the floor, on anything a find is left on and under one's feet. Whether it has
- * been taken is the world's to know.
+ * somebody wrote with one of its kind or, far more rarely, on anything a find
+ * is left on: there it is of any kind, or of those `strewn` about the floor,
+ * which lie under one's feet as well. Whether it has been taken is the world's
+ * to know.
  */
 export function penIn(
   setting: Setting,
@@ -135,14 +137,18 @@ export function penIn(
   { decor, strewn = [] }: Furnished,
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
+  const lost = strewn.length === 0 ? PEN_KINDS : strewn;
   const leftAt = (thing: Stood['thing']): readonly PenKind[] => {
-    const { kinds, among } = WRITTEN_AT[thing] ?? { kinds: [], among: 1 };
+    const { kinds, among } = WRITTEN_AT[thing] ?? {
+      kinds: LEFT_ON.has(thing) ? lost : [],
+      among: ANYWHERE,
+    };
     return pen.here * among < 1 ? kinds : [];
   };
-  const about = pen.here * AS_BOXES < 1 ? strewn : [];
+  const isLost = pen.here * ANYWHERE < 1;
   // Standing a room's things is most of the work, and few rooms have any need of it.
-  const isAnywhere = decor.some(({ thing }) => leftAt(thing).length > 0);
-  if (about.length === 0 && !isAnywhere) return null;
+  if (!isLost && !decor.some(({ thing }) => leftAt(thing).length > 0))
+    return null;
   const things = stoodIn(setting, decor);
   const all = things.flatMap(({ quads }) => quads);
   const places = [
@@ -152,10 +158,7 @@ export function penIn(
         kinds: leftAt(thing.thing),
       })),
     ),
-    ...[...topsOf(things), floorUnder(setting, all)].map((top) => ({
-      top,
-      kinds: about,
-    })),
+    { top: floorUnder(setting, all), kinds: isLost ? strewn : [] },
   ].filter(({ kinds }) => kinds.length > 0);
   for (let t = 0; t < SPOTS_TRIED; t += 1) {
     const spot = pen.spot.at({ t });

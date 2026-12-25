@@ -27,7 +27,7 @@ import { type Stood, stoodIn } from './furnish';
  * wardrobe and a bookshelf are out because their tops are above the eye and
  * their insides are painted on.
  */
-const LEFT_ON = new Set<Stood['thing']>([
+export const LEFT_ON = new Set<Stood['thing']>([
   'crate',
   'cardboard-box',
   'barrel',
@@ -60,7 +60,7 @@ export const ONE_ROOM_IN = 16;
  * matchbox is never left on the floor: a find that comes to lie there is a
  * match by itself.
  */
-export const BOXES = 0.35;
+const BOXES = 0.35;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 export const SPOTS_TRIED = 8;

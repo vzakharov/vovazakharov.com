@@ -12,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 
 import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
-import { BOXES, findIn, ONE_ROOM_IN } from './find';
+import { findIn } from './find';
 import { stoodIn } from './furnish';
 import { penIn } from './pen';
 import { boxOf } from './planted.test-kit';
@@ -39,15 +39,8 @@ const STORE: Furnished = {
     { thing: 'cardboard-box', perRoom: 1 },
   ],
 };
-const OFFICE: Furnished = {
-  decor: [{ thing: 'desk', perRoom: 0.7 }, ...STORE.decor],
-};
-const LECTURES: Furnished = {
-  decor: [
-    { thing: 'whiteboard', perRoom: 0.4 },
-    { thing: 'chair-stack', perRoom: 0.8 },
-  ],
-};
+const OFFICE: Furnished = { decor: [{ thing: 'desk', perRoom: 0.7 }] };
+const LECTURES: Furnished = { decor: [{ thing: 'whiteboard', perRoom: 0.4 }] };
 const NURSERY: Furnished = {
   strewn: ['crayon'],
   decor: [
@@ -75,8 +68,9 @@ const search = (furnished: Furnished, grains = GRAINS): Found[] =>
 const office = search(OFFICE);
 const lab = search(LAB, GRAINS / 2);
 const lectures = search(LECTURES, GRAINS / 2);
+const store = search(STORE, MORE_GRAINS);
 const nursery = search(NURSERY, MORE_GRAINS);
-const everywhere = [office, lab, lectures, nursery].flat();
+const everywhere = [office, lab, lectures, store, nursery].flat();
 
 /** What `pen` takes up where it lies. */
 const spaceOf = (pen: LyingPen): Bounds =>
@@ -125,12 +119,18 @@ describe('penIn', () => {
     assert.ok(share > 0.8 && share < 1.1, String(share));
   });
 
-  it('is what one writes with at a desk or a lab bench, and lies on nothing else there', () => {
+  it('is what one writes with at a desk or a lab bench', () => {
     for (const each of office) assert.ok(thingsUnder(each).includes('desk'));
     for (const each of lab) assert.ok(thingsUnder(each).includes('lab-bench'));
     areShared(office, { ballpoint: 3, pencil: 2 });
     areShared(lab, { ballpoint: 3, pencil: 2, marker: 2 });
-    assert.deepEqual(search(STORE), []);
+  });
+
+  it('is of any kind on anything else, five times as rarely', () => {
+    const share = (35 * store.length) / MORE_GRAINS;
+    assert.ok(share > 0.7 && share < 1.1, String(share));
+    areShared(store, { ballpoint: 1, marker: 1, pencil: 1, crayon: 1 });
+    for (const each of store) assert.ok(thingsUnder(each).length > 0);
   });
 
   it('is a marker in the tray of every third whiteboard', () => {
@@ -145,7 +145,7 @@ describe('penIn', () => {
 
   it('lies on the floor and on things alike where its kind is strewn about', () => {
     areShared(nursery, { crayon: 1 });
-    const share = (nursery.length / MORE_GRAINS) * (ONE_ROOM_IN / BOXES);
+    const share = (35 * nursery.length) / MORE_GRAINS;
     assert.ok(share > 0.8 && share < 1.1, String(share));
     const onBed = nursery.filter((each) => thingsUnder(each).includes('bed'));
     const onFloor = nursery.filter(({ pen }) => pen.at[1] < 0.001);

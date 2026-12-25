@@ -41,7 +41,7 @@ it('leaves the four kinds of pen about as common over all floors', () => {
   );
   const said = PEN_KINDS.map((kind, i) => `${kind} ${String(counts[i])}`);
   assert.ok(
-    Math.max(...counts) < 1.35 * Math.min(...counts),
+    Math.max(...counts) < 1.3 * Math.min(...counts),
     `Of ${String(kinds.length)} rooms: ${said.join(', ')}`,
   );
 });

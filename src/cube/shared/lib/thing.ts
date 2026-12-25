@@ -76,6 +76,6 @@ export type Furnishing = {
 /** What there is in a floor's rooms. */
 export type Furnished = {
   decor: readonly Furnishing[];
-  /** The kinds of pen left about in them, on the floor too, and not only where one writes. */
+  /** The kinds of pen lost about them, on the floor too: any kind, and on things alone, where it does not say. */
   strewn?: readonly PenKind[];
 };
