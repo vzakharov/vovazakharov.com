@@ -21,15 +21,17 @@ import { fitOf, type Part } from './parts';
 
 /** An entry in a part; one made of another, as a LIT LAMP is, keeps what it was made of. */
 type Choice = {
-  entry: Entry;
+  noun: Entry;
   root: Entry;
   fit: number;
   turned: Turned | null;
 };
 
+/** The world a design's kinds are cast from. */
+export type Themed = { theme: Theme };
+
 /** The parts given out so far in one theme, and what has been thought of it. */
-export type Casting = {
-  theme: Theme;
+export type Casting = Themed & {
   picks: ReadonlyMap<KindId, Choice>;
   worth: number;
 };
@@ -39,7 +41,7 @@ export type Plot = {
   parts: readonly Part[];
   acts: readonly Act[];
   turns: readonly Turn[];
-  pieces: readonly Piece[];
+  splits: readonly Piece[];
 };
 
 /** How many castings are kept from step to step. */
@@ -56,31 +58,31 @@ const NATURAL = 3;
 const fitting = (
   part: Part,
   entries: ReadonlyMap<Entry, number>,
-  most: number,
+  tried: number,
 ): Choice[] =>
   [...entries]
     .map(([entry, luck]) => ({
-      entry,
+      noun: entry,
       root: entry,
       fit: fitOf(part, entry) + luck,
       turned: null,
     }))
     .toSorted((one, other) => other.fit - one.fit)
-    .slice(0, most);
+    .slice(0, tried);
 
 /** What can become of `was`: what its theme knows of, and failing that what can become of anything. */
 function turnedFrom(
-  { changes }: Theme,
+  { turnings }: Theme,
   { root, turned }: Choice,
   { isRipening }: Turn,
   isNuisance: boolean,
 ): readonly Choice[] {
   const { one, traits, figure } = root;
   const isNew = ({ does }: Turned): boolean => does !== turned?.does;
-  const known = [...changes, ...(isRipening ? RIPENED : [])]
+  const known = [...turnings, ...(isRipening ? RIPENED : [])]
     .filter((change) => change.was === one && isNew(change))
     .map(({ now, does, undoes }) => ({
-      entry: { ...now, traits },
+      noun: { ...now, traits },
       root,
       fit: isRipening && !traits.has('ripens') ? 0 : NATURAL,
       turned: { does, undoes },
@@ -91,7 +93,7 @@ function turnedFrom(
     .map(([does, undoes]) => ({ does, undoes }))
     .filter((change) => isNew(change))
     .map((change) => ({
-      entry: doneTo(root, change.does),
+      noun: doneTo(root, change.does),
       root,
       fit: 0,
       turned: change,
@@ -100,7 +102,7 @@ function turnedFrom(
 
 const piecesFrom = ({ root }: Choice): readonly Choice[] =>
   PIECES.map((piece) => ({
-    entry: {
+    noun: {
       ...root,
       one: `${piece} ${root.one}`,
       many: `${piece} ${root.many}`,
@@ -113,7 +115,7 @@ const piecesFrom = ({ root }: Choice): readonly Choice[] =>
 type Cast = (kind: KindId) => Choice | undefined;
 
 /** Whether the theme has heard of such a thing happening between those cast for it. */
-function isHeardOf({ changes, feuds }: Theme, act: Act, cast: Cast): boolean {
+function isHeardOf({ turnings, feuds }: Theme, act: Act, cast: Cast): boolean {
   const who = cast(act.who)?.root.one;
   const whom = cast(act.whom);
   if (who === undefined || whom === undefined) return false;
@@ -123,7 +125,7 @@ function isHeardOf({ changes, feuds }: Theme, act: Act, cast: Cast): boolean {
     );
   }
   const into = cast(act.into);
-  return changes.some(({ was, does, by, against }) => {
+  return turnings.some(({ was, does, by, against }) => {
     if (was !== whom.root.one) return false;
     return into?.turned?.does === does
       ? by.includes(who)
@@ -134,24 +136,24 @@ function isHeardOf({ changes, feuds }: Theme, act: Act, cast: Cast): boolean {
 /** What two nouns lose by being too alike to tell apart in a picture or a sentence. */
 function likeness(one: Choice, other: Choice): number {
   if (one.root === other.root) return 0;
-  const words = new Set(other.entry.one.split(' '));
-  const shares = one.entry.one.split(' ').some((word) => words.has(word));
-  return (one.entry.figure === other.entry.figure ? 1.5 : 0) + (shares ? 3 : 0);
+  const words = new Set(other.noun.one.split(' '));
+  const shares = one.noun.one.split(' ').some((word) => words.has(word));
+  return (one.noun.figure === other.noun.figure ? 1.5 : 0) + (shares ? 3 : 0);
 }
 
 /** Who might play `part`, those already cast for `picks` being who they are. */
 function choicesFor(
   { theme, picks }: Casting,
-  { turns, pieces }: Plot,
-  { kind, isNuisance }: Part,
+  { turns, splits }: Plot,
+  { of, isNuisance }: Part,
   usual: readonly Choice[],
 ): readonly Choice[] {
-  const turn = turns.find(({ into }) => into === kind);
+  const turn = turns.find(({ into }) => into === of);
   const was = turn === undefined ? undefined : picks.get(turn.from);
   if (turn !== undefined && was !== undefined) {
     return turnedFrom(theme, was, turn, isNuisance);
   }
-  const piece = pieces.find(({ into }) => into === kind);
+  const piece = splits.find(({ into }) => into === of);
   const whole = piece === undefined ? undefined : picks.get(piece.from);
   return whole === undefined ? usual : piecesFrom(whole);
 }
@@ -165,24 +167,24 @@ export function castIn(
 ): Casting | undefined {
   let castings: readonly Casting[] = [{ theme, picks: new Map(), worth: 0 }];
   for (const part of plot.parts) {
-    const { kind } = part;
+    const { of } = part;
     const usual = [
       ...fitting(part, own, TRIED),
       ...fitting(part, strangers, STRANGERS),
     ];
     const concerned = plot.acts.filter(({ who, whom, into }) =>
-      [who, whom, into].includes(kind),
+      [who, whom, into].includes(of),
     );
     const next = castings.flatMap((casting) => {
       const cast = [...casting.picks.values()];
       return choicesFor(casting, plot, part, usual)
-        .filter(({ entry }) => cast.every((one) => one.entry.one !== entry.one))
+        .filter(({ noun }) => cast.every((one) => one.noun.one !== noun.one))
         .map((choice) => {
           let worth = casting.worth + choice.fit;
           for (const one of cast) worth -= likeness(choice, one);
           for (const act of concerned) {
             const isHeard = isHeardOf(theme, act, (one) =>
-              one === kind ? choice : casting.picks.get(one),
+              one === of ? choice : casting.picks.get(one),
             );
             if (isHeard) worth += HEARD;
           }
@@ -194,7 +196,7 @@ export function castIn(
       .slice(0, WIDTH)
       .map(({ casting: { picks }, choice, worth }) => ({
         theme,
-        picks: new Map([...picks, [kind, choice]]),
+        picks: new Map([...picks, [of, choice]]),
         worth,
       }));
   }
@@ -204,8 +206,8 @@ export function castIn(
 /** What the search asks of a design, whatever is made of another coming after it. */
 export function plotOf(design: Design, parts: readonly Part[]): Plot {
   const turns = turnsOf(design);
-  const pieces = piecesOf(design);
-  const made = [...turns, ...pieces];
+  const splits = piecesOf(design);
+  const made = [...turns, ...splits];
   const depthOf = (kind: KindId, seen: readonly KindId[]): number => {
     const from = made.find(({ into }) => into === kind)?.from;
     if (from === undefined || seen.includes(from)) return 0;
@@ -216,9 +218,9 @@ export function plotOf(design: Design, parts: readonly Part[]): Plot {
   return {
     acts: actsOf(design).filter(({ isCost }) => !isCost),
     turns,
-    pieces,
+    splits,
     parts: parts.toSorted(
-      ({ kind: one }, { kind: other }) =>
+      ({ of: one }, { of: other }) =>
         isMade(other) - isMade(one) ||
         depthOf(one, [one]) - depthOf(other, [other]) ||
         one - other,

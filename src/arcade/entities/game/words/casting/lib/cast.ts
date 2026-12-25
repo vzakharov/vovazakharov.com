@@ -11,11 +11,10 @@ import {
 import { isSole } from '../../reading';
 import type { Pronoun, Subject } from '../../speech';
 import { fitOf, type Part, partOf } from './parts';
-import { castIn, type Casting, plotOf } from './search';
+import { castIn, type Casting, plotOf, type Themed } from './search';
 
 /** Who plays what in a design, and what the world they come from knows of them. */
-export type Cast = {
-  theme: Theme;
+export type Cast = Themed & {
   /** By kind. */
   subjects: readonly Subject[];
   /** The verbs for `from`'s becoming `into`; null where neither is made of the other. */
@@ -95,8 +94,8 @@ export function castOf(design: Design, rolls: Rolls): Cast {
   return {
     theme,
     subjects: design.kinds.map((_, kind) => {
-      const { entry } = pick(kind);
-      const { one, many, figure, mass, pronoun } = entry;
+      const { noun } = pick(kind);
+      const { one, many, figure, mass, pronoun } = noun;
       const isPerson = figure === 'person' && pronoun === 'IT';
       return {
         one,

@@ -117,7 +117,7 @@ const NAMED_SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
 type Asked = { form: string; tense?: string; verb?: string };
 
 /** What is said as it is, which with a verb after it is the player: YOU ARE. */
-function wordsOf(slot: string, { form, tense, verb }: Asked): string {
+function asItIs(slot: string, { form, tense, verb }: Asked): string {
   if (tense === 'ed') return doneOf(slot);
   if (tense === 'ing') return doingOf(slot);
   if (form === 'their') return `${slot}R`;
@@ -149,7 +149,7 @@ export function fill(pattern: string, slots: Slots, voice: Voice): string {
       if (verb !== undefined && typeof verb !== 'string') {
         throw new TypeError(`Not a verb: ${pattern}`);
       }
-      if (typeof slot === 'string') return wordsOf(slot, { form, tense, verb });
+      if (typeof slot === 'string') return asItIs(slot, { form, tense, verb });
       const subject = pronounOf(slot, form) ?? listed(slot, form, voice);
       if (verb === undefined) return subject;
       const isSingle = SINGLE.has(form) || isOne(slot);

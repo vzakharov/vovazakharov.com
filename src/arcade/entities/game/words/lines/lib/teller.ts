@@ -85,7 +85,7 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
         say(speaker, {
           patterns,
           slots: slotsOf(named, said),
-          most: LONGEST_LINE,
+          room: LONGEST_LINE,
           of: kindsIn(named),
         }),
       ),
@@ -93,13 +93,13 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
       const VP = say(speaker, {
         patterns,
         slots: slotsOf(named, said),
-        most: LONGEST_LINE - FRAME,
+        room: LONGEST_LINE - FRAME,
       });
       const slots = { VP };
       const says = say(speaker, {
         patterns: WAYS_TO_ASK[speaker.voice],
         slots,
-        most: LONGEST_LINE,
+        room: LONGEST_LINE,
       });
       return lineOf(WANTED, figures, says);
     },

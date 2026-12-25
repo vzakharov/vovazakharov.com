@@ -96,6 +96,24 @@ describe('wordsOf', () => {
     }
   });
 
+  it('tells how a thing is made that has to be made before the aim can want it', () => {
+    let made = 0;
+    for (const { design, words } of MACHINES) {
+      for (const { b, why } of design.rules) {
+        if (why !== 'aim' || design.kinds[b]?.role !== 'changed') continue;
+        made += 1;
+        assert.ok(
+          words.card.some(({ shows: shown }) => {
+            const last = shown.at(-1);
+            return last !== undefined && 'kind' in last && last.kind === b;
+          }),
+          words.title,
+        );
+      }
+    }
+    assert.ok(made > 5, String(made));
+  });
+
   it('hardly ever has two machines of one name', () => {
     const titles = new Set(MACHINES.map(({ words }) => words.title));
     assert.ok(titles.size > MACHINES.length * 0.97, String(titles.size));

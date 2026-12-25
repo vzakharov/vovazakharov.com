@@ -10,8 +10,11 @@ import { type Placed, type Told, type Trait, TRAITS } from '../model/theme';
 
 export type Entry = Noun & { traits: ReadonlySet<Trait> };
 
+/** The verb for what one does to another. */
+type WithVerb = { does: string };
+
 /** The verbs for a thing's becoming another, there and back. */
-export type Turned = { does: string; undoes: string };
+export type Turned = WithVerb & { undoes: string };
 
 /** What `was` can become, at whose hands, and who would have it back. */
 export type Change = Turned & {
@@ -22,12 +25,12 @@ export type Change = Turned & {
 };
 
 /** Who does what to whom, and that is the end of whom. */
-type Feud = { who: string; does: string; whom: readonly string[] };
+type Feud = WithVerb & { who: string; whom: readonly string[] };
 
 /** A small world: where it is, what runs low there, who is in it, and what they do to each other. */
 export type Theme = Placed & {
   nouns: readonly Entry[];
-  changes: readonly Change[];
+  turnings: readonly Change[];
   feuds: readonly Feud[];
 };
 
@@ -108,7 +111,7 @@ const themeOf = ({ nouns, changes, feuds, ...placed }: Told): Theme => {
   return {
     ...placed,
     nouns: entries,
-    changes: changes.map((line) => changeOf(line, entries)),
+    turnings: changes.map((line) => changeOf(line, entries)),
     feuds: feuds.map((line) => feudOf(line)),
   };
 };
