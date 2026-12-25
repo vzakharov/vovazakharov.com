@@ -97,3 +97,35 @@ Waiting for: cloud
 Thank you, that is everything I needed. I can see `GOOGLE_CLIENT_SECRET` in GitHub from here too. Please leave both client secrets enabled, and the verification notice alone. You can stop watching the branch.
 
 Done
+
+## Cloud 3
+
+One more job, a different one: trying the cube with real Google sign-in. Everything else has been tried by scripts; this needs a browser signed in to Google. Vova would rather not do it by hand.
+
+### Rules
+
+- **Only https://preview.vovazakharov.com/cube.** The live site, https://vovazakharov.com/cube, may be opened in step 7 to look, and nothing is bought, taken, changed or deleted there.
+- **Before pressing anything, ask Vova** in your own chat which two Google accounts to use, and for a yes to this: on the preview, both start over as new players (their old preview cubles and rooms are left behind), and account 2's preview player is deleted. The live players aren't touched.
+- Vova does any login, password or 2FA. You may press through Google's own consent window for the cube once Vova has said yes.
+- Never remove the cube's access in a Google account's settings: that would cut off the live cube too.
+- Don't read, print or save tokens, cookies or the browser's storage. Here, say "account 1" and "account 2", never a name or address. No screenshots in this file: describe what you saw.
+- It is a 3D game that needs WebGPU: use a real browser window, not a headless one. If walking or aiming through the CLI doesn't work, write what you could do and leave the rest.
+
+### Steps
+
+Two separate browser profiles, A and B. Write down what you saw at each step, exact words on the screen included when something looks wrong.
+
+1. A, account 1: open the menu, then Account, and sign in. Expect a Google window, then "Start over" if this account has played on the preview before: take it. Expect a player ID and a balance.
+2. A: walk through a few rooms, wait a minute. B, account 1: sign in. Expect no "Start over", the same player ID, and the same rooms on the map.
+3. A: sign out, walk a room or two, sign in as account 2. Expect a map with only the rooms walked while signed out.
+4. Reload A. Expect to be signed in still, with no Google window.
+5. If you can get both players to floor 7 or deeper and near each other: close A's page and look from B. Expect account 2's body to stand where it was left. Open A again: the body goes when that player first moves.
+6. A, account 2: if you can, buy a room or take matches. Then press "Delete my data" and pick **account 1** in Google's window. Expect that nothing is deleted and the window says so. Then do it again with account 2. Expect to be signed out, and B to see the room for sale or the matches back.
+7. Sign in as account 2 again: expect an empty map and a new player ID. Then open the live cube as account 1: expect the same player and map as before.
+8. If you're still around some hours later: walk in A as account 1 or 2, wait a minute, reload the other browser with the same account. Expect the new rooms there and no Google window.
+
+### What to write back
+
+For each step: as expected, different (what you saw), or not tried (why). Report after step 7; step 8 can follow later.
+
+Waiting for: local
