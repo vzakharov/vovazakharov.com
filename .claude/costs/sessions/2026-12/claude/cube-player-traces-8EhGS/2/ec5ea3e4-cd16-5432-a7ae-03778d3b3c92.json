@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 526,
+    "inputTokens": 598,
     "cacheWrite5mTokens": 740825,
-    "cacheWrite1hTokens": 1955879,
-    "cacheReadTokens": 61804365,
-    "outputTokens": 328660,
-    "thinkingTokens": 78863,
-    "responses": 271,
-    "costUsd": 38.28733399999995
+    "cacheWrite1hTokens": 2229001,
+    "cacheReadTokens": 70590142,
+    "outputTokens": 374655,
+    "thinkingTokens": 91413,
+    "responses": 308,
+    "costUsd": 43.149653399999956
   },
   "estimate": {
-    "at": "2026-12-25T11:41:12.327Z",
+    "at": "2026-12-25T12:52:53.649Z",
     "subjectLine": "feat: figures of the away, badges, clean deletions, public receipts",
     "parts": [
       {
@@ -26,10 +26,10 @@
         "comment": "every state of a being needs its own way home once its player is gone"
       },
       {
-        "hours": 5.0,
+        "hours": 7.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "a lettered badge on a moving chest in the mirror-only body pass and through portals, one texture per name with mips and a far plate that matches"
+        "comment": "a lettered card hanging plumb from a clip on a moving chest in the mirror-only body pass and through portals, one texture per name with mips, a blank far card that matches; its look judged at three distances on dark and bright floors"
       },
       {
         "hours": 2.0,
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T12:52:29.039Z",
+  "lastResponseAt": "2026-12-25T14:01:16.616Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 24.089277599999996,
   "ownTurns": {
-    "inputTokens": 434,
+    "inputTokens": 506,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1955879,
-    "cacheReadTokens": 53337027,
-    "outputTokens": 271196,
-    "thinkingTokens": 60207,
-    "responses": 223,
-    "costUsd": 31.74009339999999
+    "cacheWrite1hTokens": 2229001,
+    "cacheReadTokens": 62122804,
+    "outputTokens": 317191,
+    "thinkingTokens": 72757,
+    "responses": 260,
+    "costUsd": 36.60241279999999
   },
   "subagents": {
     "inputTokens": 92,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 526,
+      "inputTokens": 598,
       "cacheWrite5mTokens": 740825,
-      "cacheWrite1hTokens": 1955879,
-      "cacheReadTokens": 61804365,
-      "outputTokens": 328660,
-      "thinkingTokens": 78863,
-      "responses": 271,
-      "costUsd": 38.28733399999995
+      "cacheWrite1hTokens": 2229001,
+      "cacheReadTokens": 70590142,
+      "outputTokens": 374655,
+      "thinkingTokens": 91413,
+      "responses": 308,
+      "costUsd": 43.149653399999956
     }
   },
   "warnings": [],
@@ -256,6 +256,37 @@
         "estimatedUsd": 0.09461
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T12:52:47.014Z",
+      "trigger": "auto",
+      "compactedFrom": 350617,
+      "summaryChars": 17765,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T12:53:25.446Z",
+        "contextTokens": 152016,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 86802,
+          "cacheReadTokens": 488551,
+          "outputTokens": 2993,
+          "thinkingTokens": 486,
+          "responses": 4,
+          "costUsd": 0.8520182
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 7920,
+        "estimatedUsd": 0.10235440000000001
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
@@ -267,10 +298,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 326,
+    ".md": 327,
     ".json": 2,
     ".yaml": 105,
-    ".ts": 1875,
+    ".ts": 1942,
     ".wgsl": 16,
     ".tsx": 5
   }
