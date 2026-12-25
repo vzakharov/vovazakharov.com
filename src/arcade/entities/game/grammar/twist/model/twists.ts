@@ -89,8 +89,11 @@ function crushes(draft: Draft, bag: KindId, kind: KindId): void {
       (a === kind ? b !== kind && kinds[b]?.role !== 'place' : b === kind),
   );
   if (wanted === undefined) {
-    if (quarry.includes(kind)) comesBack(draft, kind);
-    when(draft, kind, bag, 'means', [{ do: 'end', to: 'a' }]);
+    // The aim has other plans for its quarry than to have it crushed.
+    const isMissed = quarry.includes(kind);
+    if (isMissed) comesBack(draft, kind);
+    const why = isMissed ? 'peril' : 'means';
+    when(draft, kind, bag, why, [{ do: 'end', to: 'a' }]);
     return;
   }
   const its = wanted.a === kind ? 'a' : 'b';
