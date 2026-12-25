@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import type { Furnishing } from '@/cube/shared/lib/thing';
+import {
+  type Find,
+  lyingAt,
+  type LyingPen,
+  penQuads,
+  type Setting,
+} from '@/cube/entities/world';
+
+import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
+import { BOXES, findIn, ONE_ROOM_IN } from './find';
+import { stoodIn } from './furnish';
+import { penIn } from './pen';
+import { boxOf } from './planted.test-kit';
+import { acrossFloor } from './welcome';
+
+const GRAINS = 40_000;
+
+const shut = (grain: number): Setting => ({
+  room: { n: 4, x: 3n, y: 5n },
+  closed: [true, true, true, true],
+  doors: [false, false, false, false],
+  hole: null,
+  grain,
+  isRestroom: false,
+});
+
+const OFFICE: readonly Furnishing[] = [
+  { thing: 'desk', perRoom: 0.7 },
+  { thing: 'crate', perRoom: 2 },
+  { thing: 'cardboard-box', perRoom: 1 },
+];
+
+type Found = { setting: Setting; find: Find | null; pen: LyingPen };
+
+const search = (decor: readonly Furnishing[]): Found[] =>
+  Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
+    (setting) => {
+      const find = findIn(setting, decor);
+      const pen = penIn(setting, find, decor);
+      return pen === null ? [] : [{ setting, find, pen }];
+    },
+  );
+
+const office = search(OFFICE);
+
+/** What `pen` takes up where it lies. */
+const spaceOf = (pen: LyingPen): Bounds =>
+  boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen));
+
+/** The things of `setting`'s room whose top `pen` lies on. */
+const thingsUnder = (
+  { setting, pen }: Found,
+  decor: readonly Furnishing[],
+): string[] =>
+  stoodIn(setting, decor)
+    .filter(({ quads }) =>
+      quads.some((quad) => {
+        const { least, most } = boundsOf([quad]);
+        const [x, y, z] = pen.at;
+        const isFlat = quad.normal[1] > 0.999;
+        const isUnder = Math.abs(most[1] - y) < 0.001;
+        const isOver =
+          least[0] <= x && x <= most[0] && least[2] <= z && z <= most[2];
+        return isFlat && isUnder && isOver;
+      }),
+    )
+    .map(({ thing }) => thing);
+
+describe('penIn', () => {
+  it('lies in about as many of the rooms with a desk as a matchbox does of any', () => {
+    const desks = Array.from({ length: GRAINS }, (_, grain) =>
+      stoodIn(shut(grain), OFFICE),
+    ).filter((things) => things.some(({ thing }) => thing === 'desk'));
+    const share = (office.length / desks.length) * (ONE_ROOM_IN / BOXES);
+    assert.ok(share > 0.8 && share < 1.1, String(share));
+  });
+
+  it('lies on a desk or a lab bench and on nothing else', () => {
+    assert.ok(office.length > 100);
+    for (const each of office) {
+      assert.ok(thingsUnder(each, OFFICE).includes('desk'));
+    }
+    const lab: readonly Furnishing[] = [{ thing: 'lab-bench', perRoom: 0.7 }];
+    assert.ok(search(lab).length > 100);
+    assert.deepEqual(search(OFFICE.slice(1)), []);
+  });
+
+  it('lies inside the room, in nothing, the room’s find included', () => {
+    let beside = 0;
+    for (const { setting, find, pen } of office) {
+      const space = spaceOf(pen);
+      assert.ok(within(space, INSIDE));
+      for (const { quads } of stoodIn(setting, OFFICE)) {
+        for (const quad of quads) {
+          assert.ok(!overlap(boundsOf([quad]), space, -1e-6));
+        }
+      }
+      if (find === null) continue;
+      beside += 1;
+      // Turned, two boxes may touch where the things in them do not.
+      if (overlap(boxOf(find), space, -1e-6)) {
+        assert.ok(acrossFloor(find.at, pen.at) > 0.005);
+      }
+    }
+    assert.ok(beside > 20);
+  });
+
+  it('is the same for the same setting, and of its own ink in each', () => {
+    for (const { setting, find, pen } of office) {
+      assert.deepEqual(penIn(setting, find, OFFICE), pen);
+    }
+    const inks = new Set(office.map(({ pen }) => pen.ink));
+    assert.ok(inks.size > 0.98 * office.length);
+  });
+});

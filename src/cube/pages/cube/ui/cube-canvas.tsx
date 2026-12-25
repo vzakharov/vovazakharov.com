@@ -13,7 +13,6 @@ import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
-import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
@@ -24,14 +23,17 @@ import { MatchboxRow } from './matchbox-row';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { SheetInHand } from './sheet-in-hand';
 import { SpentLine, type WithTold } from './spent-line';
 import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
+import { useHold, type WithMenu } from './use-hold';
 import { useInventory } from './use-inventory';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
+import { useSheet } from './use-sheet';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
 import { useTold, world } from './use-world';
@@ -47,6 +49,7 @@ const NOTHING_OPEN = (): void => undefined;
 
 type CubeCanvasProps = AccountWorded &
   Gone &
+  WithMenu &
   WithTold &
   HintsCopy & {
     /** The canvas's accessible name. */
@@ -63,13 +66,8 @@ type CubeCanvasProps = AccountWorded &
     veil: (typeof COPY)['veil'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
-    /** Whether the menu is over the walk, which holds the body still. */
-    paused: boolean;
-    /**
-     * Asks for the menu: Escape pressed with the pointer free and no dialog
-     * open, or, on a touch screen, which has no Escape, its menu button.
-     */
-    onMenu: () => void;
+    /** The words round the sheet of paper a player jots on. */
+    jotter: (typeof COPY)['jotter'];
   };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -82,6 +80,7 @@ export function CubeCanvas({
   account: accountCopy,
   told: toldCopy,
   controls,
+  jotter: jotterCopy,
   paused,
   onMenu,
   gone,
@@ -113,16 +112,13 @@ export function CubeCanvas({
   const putAwayRef = useRef(NOTHING_OPEN);
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
-  /** Whether a dialog is open, read by every frame. */
-  const offeringRef = useRef(false);
-  const pausedRef = useRef(paused);
-  const hold = useCallback((still: boolean) => {
-    offeringRef.current = still;
-  }, []);
-  const isHeld = useCallback(
-    () => offeringRef.current || pausedRef.current || isVeiledRef.current,
-    [isVeiledRef],
-  );
+  const { hold, isHeld } = useHold({ paused, onMenu }, isVeiledRef);
+  const {
+    hasSheet,
+    out: sheetOut,
+    jot,
+    putAway: putSheetAway,
+  } = useSheet(hold, isHeld);
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
@@ -159,32 +155,18 @@ export function CubeCanvas({
   if (failure !== null) throw failure;
 
   const closeAccount = () => {
-    offeringRef.current = false;
+    hold(false);
     setAccountOpen(false);
   };
 
-  const onMenuRef = useRef(onMenu);
   useEffect(() => {
-    pausedRef.current = paused;
-    onMenuRef.current = onMenu;
     putAwayRef.current = () => {
       closeOffer();
       closeAccount();
       closeInventory();
+      putSheetAway();
     };
   });
-
-  // While the pointer is held, the browser takes Escape to free it, so the
-  // menu takes a second one.
-  useEffect(
-    () =>
-      onEscape(() => {
-        if (document.pointerLockElement !== null) return;
-        if (isHeld()) return;
-        onMenuRef.current();
-      }),
-    [isHeld],
-  );
 
   // A login, a logout or anything anybody changed redraws the rooms.
   useEffect(() => {
@@ -229,6 +211,7 @@ export function CubeCanvas({
             setFree,
             open: openOffer,
             signIn: openAccount,
+            jot,
             offering: isHeld,
             setDying,
             rise: goOn,
@@ -254,6 +237,7 @@ export function CubeCanvas({
     openInventory,
     carry,
     openAccount,
+    jot,
     isHeld,
     setDying,
     cover,
@@ -322,11 +306,16 @@ export function CubeCanvas({
         {isPlaying && (
           <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
         )}
-        {touch && isPlaying && out !== null && (
+        {touch && isPlaying && (
           <HandButtons
+            hasBox={out !== null}
+            {...{ hasSheet }}
             copy={tapped.hands}
             onPress={(what) => {
               sceneRef.current?.press(what);
+            }}
+            onJot={() => {
+              jot(null);
             }}
           />
         )}
@@ -381,6 +370,17 @@ export function CubeCanvas({
           // A click on the canvas is what takes the pointer back.
           canvasRef.current?.click();
         }}
+        onJot={() => {
+          closeInventory();
+          jot(null);
+        }}
+      />
+      <SheetInHand
+        out={sheetOut}
+        {...{ denials }}
+        copy={jotterCopy}
+        {...pick(offerCopy, 'cubles')}
+        onClose={putSheetAway}
       />
       <AccountDialog
         opened={accountOpen}

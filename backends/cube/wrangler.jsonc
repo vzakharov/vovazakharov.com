@@ -1,5 +1,6 @@
-// The cube's Worker. `deploy.yml` puts CUBE_SECRET in with each deploy;
-// `preview.yml` deploys the `preview` environment.
+// The cube's Worker. `deploy.yml` puts its secrets, CUBE_SECRET and
+// GOOGLE_CLIENT_SECRET, in with each deploy;
+// `preview.yml` deploys an environment per preview slot.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "cube-backend",
@@ -24,9 +25,31 @@
     { "tag": "presence", "new_sqlite_classes": ["LiveCube"] },
   ],
   "env": {
+    // Each slot's is a Worker, and so a world, of its own, where cubles are
+    // given for the asking. An environment inherits no bindings, so each
+    // repeats them.
     "preview": {
       "name": "cube-backend-preview",
-      // A world where cubles are given for the asking.
+      "vars": { "WORLD": "preview" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
+      },
+    },
+    "preview2": {
+      "name": "cube-backend-preview2",
+      "vars": { "WORLD": "preview" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
+      },
+    },
+    "preview3": {
+      "name": "cube-backend-preview3",
       "vars": { "WORLD": "preview" },
       "durable_objects": {
         "bindings": [

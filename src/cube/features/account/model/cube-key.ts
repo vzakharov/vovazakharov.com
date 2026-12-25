@@ -1,0 +1,18 @@
+import { z } from 'zod';
+
+import { BYTES_32 } from '@/cube/shared/backend-protocol';
+
+import { folder } from './drive';
+
+const FILE = 'cube.json';
+
+/** What `cube.json` holds: the player's cube key. */
+const HELD = z.object({ key: BYTES_32 }).nullable();
+
+/** The cube key the player's Drive keeps, or null where it keeps none. */
+export const keptKey = async (token: string): Promise<string | null> =>
+  HELD.parse(await folder.read(token, FILE))?.key ?? null;
+
+/** Keeps `key` in the player's Drive, over any key it kept before. */
+export const keepKey = async (token: string, key: string): Promise<void> =>
+  folder.write(token, FILE, { key });

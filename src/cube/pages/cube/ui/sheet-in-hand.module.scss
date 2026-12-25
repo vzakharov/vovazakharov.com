@@ -1,0 +1,32 @@
+.pin {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 8%);
+  color: rgb(255 255 255 / 95%);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover:enabled,
+  &:focus-visible {
+    border-color: rgb(255 255 255 / 90%);
+    outline: none;
+    background: rgb(255 255 255 / 16%);
+  }
+
+  &:disabled {
+    border-color: rgb(255 255 255 / 20%);
+    color: rgb(255 255 255 / 40%);
+    cursor: default;
+  }
+}
+
+.why {
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: 13px;
+  text-align: center;
+}

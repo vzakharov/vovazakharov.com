@@ -1,5 +1,3 @@
-import type { WithKey } from '@/kernel/shared/typings';
-
 import { hsl } from '@/cube/shared/lib/colour';
 import {
   type Facet,
@@ -16,7 +14,7 @@ import {
 import { formatWait } from '../lib/figures';
 import type { Scenery } from '../lib/mesh';
 import { letteredBoard } from './board-canvas';
-import type { Boards } from './board-textures';
+import type { HungBoards } from './board-textures';
 
 const SAYS = 'CLOSED FOR MAINTENANCE';
 
@@ -36,11 +34,10 @@ function drawPlaque(n: number, hand: number, when: string): OffscreenCanvas {
 }
 
 /**
- * The plaques shut at one second: their boards, and `key`, which differs
- * whenever the boards do, so a frame re-uploads them only then. `cords` are in
- * their rooms' own frames, as a frame's moving quads are.
+ * The plaques shut at one second. `cords` are in their rooms' own frames, as a
+ * frame's moving quads are.
  */
-export type Plaques = WithKey & { boards: Boards[]; cords: Quad[] };
+export type Plaques = HungBoards & { cords: Quad[] };
 
 const SECOND = 1000;
 

@@ -2,7 +2,14 @@
 
 import './mantine-sheets';
 
-import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
+import {
+  Button,
+  Group,
+  MantineProvider,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
@@ -13,10 +20,12 @@ import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
+import { Biro } from './biro';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import { Sins, type WithSins } from './sins';
+import { type Jotting, SHEET_KEY } from './use-sheet';
 import type { Carried } from './walk-contract';
 
 /** Hears what is to become of a matchbox. */
@@ -70,11 +79,14 @@ function Kept({
 type InventoryProps = CublesDialog &
   Carried &
   WithSins &
-  Ordering & {
-    copy: (typeof COPY)['inventory'];
-  };
+  Ordering &
+  Jotting & { copy: (typeof COPY)['inventory'] };
 
-/** What the player carries: every matchbox they found, with how many matches are in it, the empty ones last, and their cubles. */
+/**
+ * What the player carries: every matchbox they found, with how many matches are
+ * in it, the empty ones last, the sheet of paper they picked up, their pens, and
+ * their cubles, those held back for their drawings apart.
+ */
 export function Inventory({
   opened,
   held,
@@ -84,8 +96,14 @@ export function Inventory({
   sins,
   onClose,
   onOrder,
+  onJot,
 }: InventoryProps) {
-  const { matchbox, close, nobody, empty, balance } = copy;
+  const { matchbox, sheet, pens, close, nobody, empty, balance, reserved } =
+    copy;
+  const isBare =
+    held !== null &&
+    held.matchboxes.length + held.pens.length === 0 &&
+    held.sheet === null;
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
@@ -100,9 +118,8 @@ export function Inventory({
             <Text>{nobody}</Text>
           ) : (
             <>
-              {held.matchboxes.length === 0 ? (
-                <Text>{empty}</Text>
-              ) : (
+              {isBare && <Text>{empty}</Text>}
+              {held.matchboxes.length > 0 && (
                 <ol className={classes['album']}>
                   {laidOut(held.matchboxes, out).map((box) => (
                     <Kept
@@ -115,11 +132,43 @@ export function Inventory({
                   ))}
                 </ol>
               )}
+              {held.sheet !== null && (
+                <Group justify="space-between">
+                  <Text>{sheet.title}</Text>
+                  <Group gap="sm">
+                    <kbd className={classes['keptKey']}>{SHEET_KEY}</kbd>
+                    <Button size="xs" variant="default" onClick={onJot}>
+                      {sheet.takeOut}
+                    </Button>
+                  </Group>
+                </Group>
+              )}
+              {held.pens.length > 0 && (
+                <Group justify="space-between" wrap="nowrap">
+                  <Text className={classes['pensTitle']}>
+                    {held.pens.length === 1
+                      ? pens.one
+                      : fillSlots(pens.many, { count: held.pens.length })}
+                  </Text>
+                  <div className={classes['pens']}>
+                    {held.pens.map(({ room, ...inked }) => (
+                      <Biro key={room} {...inked} />
+                    ))}
+                  </div>
+                </Group>
+              )}
               <Text size="sm" c="dimmed">
                 {fillSlots(balance, {
                   balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>
+              {held.reserved > 0 && (
+                <Text size="sm" c="dimmed">
+                  {fillSlots(reserved, {
+                    reserved: <Cubles sum={held.reserved} label={cubles} />,
+                  })}
+                </Text>
+              )}
               <Sins {...{ sins }} />
             </>
           )}

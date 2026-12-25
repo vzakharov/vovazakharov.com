@@ -1,0 +1,31 @@
+import { scaled } from '@/gpu/shared/view';
+
+import type { Find } from './find';
+import { MATCH } from './match';
+import { MATCHBOX } from './matchbox';
+import { type LyingPen, PEN_SHAPES } from './pen';
+import type { ThingAt } from './pose';
+import { forward, plus, UP } from './quad';
+import { type LooseSheet, SHEET_SIZE } from './sheet';
+
+/** Whatever lies in a room for the taking, `as` what it is. */
+export type Takeable = Find | LyingPen | LooseSheet;
+
+const THICK = {
+  matchbox: MATCHBOX.tall,
+  matches: MATCH.head,
+  sheet: SHEET_SIZE.thick,
+} as const;
+
+/** `thing` where it lies, face up. */
+export const lyingAt = (thing: Takeable): ThingAt => ({
+  centred: plus(
+    thing.at,
+    scaled(
+      UP,
+      (thing.as === 'pen' ? PEN_SHAPES[thing.kind].wide : THICK[thing.as]) / 2,
+    ),
+  ),
+  lengthwise: forward(thing.yaw),
+  faceward: UP,
+});

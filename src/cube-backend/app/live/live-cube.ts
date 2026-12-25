@@ -12,15 +12,20 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { SECRET } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
-import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
-import { planted } from '@/cube/entities/world';
-import { lyingIn, welcomeIn } from '@/cube/features/decor';
+import {
+  DRAWING_PATH,
+  drawingRoomOf,
+  LEDGER_PATH,
+  RESET_PATH,
+} from '@/cube/shared/backend-protocol';
+import { planted, type Setting } from '@/cube/entities/world';
+import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
+import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -74,11 +79,13 @@ export class LiveCube {
     await migrate(db, migrations);
     const waking = waker(storage, await storage.getAlarm(), failed);
     const welcome = await welcomeIn(planted);
+    const findIn = (setting: Setting) => lyingIn(setting, welcome);
     const world = new World({
       db,
       secret: this.#secret,
       beings: beingsIn(sensed(showerIn, SHOWER_FLOOR)),
-      lyingIn: (setting) => lyingIn(setting, welcome),
+      lyingIn: findIn,
+      penIn: (setting) => penLyingIn(setting, findIn(setting), welcome),
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),
@@ -115,8 +122,11 @@ export class LiveCube {
     const { world } = await this.#awake;
     const { pathname } = new URL(request.url);
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
-    if (pathname === RETIRED_PATH) {
-      world.retire(RETIRED_MARKS.parse(await request.json()));
+    if (pathname === DRAWING_PATH)
+      return Response.json(world.drawnIn(drawingRoomOf(request.url)));
+    if (pathname === FORGOTTEN_PATH) {
+      const { marks, account } = FORGOTTEN.parse(await request.json());
+      world.forget(marks, account);
       return new Response(null, { status: 204 });
     }
     if (pathname === RESET_PATH && this.#isPreview) {

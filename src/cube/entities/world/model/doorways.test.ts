@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { barredOf, DOORWAYS, eastKind, southKind } from './doorways';
+import { barredOf, DOORWAYS } from './doorways';
 import {
   adjacency,
   type Kinded,
@@ -12,6 +12,7 @@ import {
   wallsOf,
 } from './doorways.test-kit';
 import { halfOf, maze, type Partition, partitionKey, spotOf } from './maze';
+import { eastKind, southKind } from './wall-kinds';
 
 const SEEDS = ['1', '8675309', '42'];
 

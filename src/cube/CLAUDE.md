@@ -8,8 +8,9 @@ catches a breach of any of them:
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
   that procedure's working, and allowed. The one thing drawn elsewhere is the
   lettering of signs and posters, which a canvas draws because WebGPU draws no
-  text.
-
+  text. **A player's own drawing is theirs, not ours**: it is kept as the
+  strokes their pens made, never as an image, and drawn anew from them on every
+  page.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
@@ -22,13 +23,18 @@ catches a breach of any of them:
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.
 - **Interactions come at a price.** Nothing one player does changes the state of
   the world — a footprint, a moved object, a ball kicked across a floor — except
-  by purchase: a room, matches taken, a mannequin set alight for the fine. What
-  a player's body does is theirs alone (their pose, their hands, what they
-  swallowed); the world is as it was for whoever comes next.
+  by purchase: a room, matches, a pen or a sheet of paper taken, a drawing
+  pinned, a mannequin set alight for the fine. What a player's body does is
+  theirs alone (their pose, their hands, what they swallowed); the world is as
+  it was for whoever comes next.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the
 repo; a page is built with the copy, and `overlaid` alone lays over it what the
-server tells. **The ledger is public**, so what would tell on a player — where
-they stand, a death that waits for them, whom a being hunts — stays in the
-server's own tables and never becomes an entry.
+server tells. A deletion never takes an entry out: it writes `undone` over it,
+that the thing is as it was before anybody changed it. A mannequin still out has
+only its receipt taken off, its stand being empty until it is back. **The ledger
+is public**, and a purchase's receipt says who paid, how much and when. What
+else would tell on a player — where they stand, a death that waits for them,
+what a being is up to — stays in the server's own tables and never becomes an
+entry.

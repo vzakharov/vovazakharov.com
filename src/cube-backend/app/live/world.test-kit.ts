@@ -10,21 +10,17 @@ import {
   base64url,
   type Death,
   type Denial,
+  type Inked,
   type News,
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import {
-  holesOf,
+  type Gifted,
   type Left,
-  maze,
-  mazeDoored,
-  planted,
   priceOf,
   type Room,
   roomKey,
-  settingOf,
   type SignMount,
-  traits,
 } from '@/cube/entities/world';
 import {
   mannequinIn,
@@ -43,6 +39,7 @@ import {
   type Reach,
 } from '@/cube-backend/features/beings/index.no-browser';
 
+import { settingAt } from './floor';
 import { World } from './world';
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
@@ -58,13 +55,10 @@ const bearerOf = (publicId: string): Bearer => ({
   mark: base64url(new TextEncoder().encode(publicId.slice(0, 32))),
 });
 
-const walls = mazeDoored(maze(planted.seed));
-
 /** A room of floor `n`, and a mannequin that stands in it at some time past noon. */
 export async function mannequinOn(n: number) {
   const room: Room = { n, x: 3n, y: 3n };
-  const holeOf = await holesOf(planted, [room]);
-  const setting = settingOf(walls, traits(planted.seed), room, holeOf(room));
+  const setting = await settingAt(room);
   for (let at = NOON; ; at += 60_000) {
     const plan = mannequinIn(setting, n, at / 1000, new Map());
     if (plan !== null) return { room, at, ...pick(plan, 'beat') };
@@ -152,9 +146,11 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
-    /** The cubles it was last told it has, and its matchboxes. */
+    /** The cubles it was last told it has, and all it carries. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
+    pens: () => purse()?.pens,
+    sheet: () => purse()?.sheet,
   };
 }
 
@@ -185,6 +181,7 @@ export const IDLE: Beings = {
   isStoodBy: () => false,
   sins: () => 0,
   ignite: nothing,
+  release: nothing,
   tick: () => null,
 };
 
@@ -195,6 +192,8 @@ type Standing = {
   inhabited?: (reach: Reach) => Beings;
   /** What lies in each room, in place of a matchbox with two matches. */
   finds?: (room: Room) => Left;
+  /** What pen lies in each room, in place of none. */
+  pens?: (room: Room) => (Inked & Gifted) | null;
   /** What its SQL held before a migration of it. */
   old?: Old;
 };
@@ -207,6 +206,7 @@ export function standing({
   isLive = false,
   inhabited,
   finds = () => BOX_OF_TWO,
+  pens = () => null,
   old,
 }: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url), old);
@@ -238,6 +238,10 @@ export function standing({
         at: [0.5, 0, 0.5],
         yaw: 0,
       }),
+      penIn: ({ room }) => {
+        const pen = pens(room);
+        return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0, as: 'pen' };
+      },
       givesFreely: !isLive,
       log: logger(sink, {}),
       clock: () => clock.now,
@@ -269,9 +273,18 @@ export function standing({
     },
     /** All `GET /ledger` answers with. */
     entries: () => world.entries(),
-    /** Ends the sessions of whoever `ids` are, as deleting their data does. */
+    /** All `GET /drawing` answers with for the restroom of key `room`. */
+    drawnIn: (room: string) => world.drawnIn(room),
+    /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
     retire: (...ids: string[]) => {
-      world.retire(ids.map((id) => bearerOf(id).mark));
+      world.forget(
+        ids.map((id) => bearerOf(id).mark),
+        null,
+      );
+    },
+    /** Has the world forget the player of public ID `id`, as deleting their data does. */
+    forget: (id: string) => {
+      world.forget([bearerOf(id).mark], id);
     },
     restart: () => {
       world = stood();
@@ -287,6 +300,17 @@ export function standing({
       clock.now = until;
     },
   };
+}
+
+/** A world where the player of public ID `id`, new here, has just set the mannequin of `DEEP` alight, and stands there yet. */
+export async function burning(id: string, parts?: Standing) {
+  const world = standing(parts);
+  const { room, at, beat } = await mannequinOn(DEEP.n);
+  world.clock.now = at;
+  const page = await world.signedIn(id);
+  await page.stand(room);
+  await burns(page);
+  return { world, page, room, beat };
 }
 
 /** The planted world's one room for sale on floor 2, and the board it is sold by. */

@@ -9,6 +9,10 @@ export function base64url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
+/** 32 random bytes in base64url, as `BYTES_32` reads them. */
+export const random32 = (): string =>
+  base64url(crypto.getRandomValues(new Uint8Array(32)));
+
 /** The bytes unpadded base64url `text` spells; throws on anything else. */
 export function base64urlBytes(text: string): Uint8Array<ArrayBuffer> {
   if (!/^[\w-]*$/.test(text)) throw new Error('Not base64url');

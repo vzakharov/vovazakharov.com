@@ -7,7 +7,6 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 
 import type { Facing } from './door';
 import { mazeDoored } from './doorway';
-import { eastKind, southKind } from './doorways';
 import { firstPortal } from './hint';
 import { maze } from './maze';
 import { planted } from './planted';
@@ -23,6 +22,7 @@ import {
   wayThrough,
 } from './portal';
 import type { Pose, Standing } from './pose';
+import { eastKind, southKind } from './wall-kinds';
 
 const MINUTE = 60_000;
 const { middle } = DOORWAY_CUT;

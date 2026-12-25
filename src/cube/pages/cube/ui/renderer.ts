@@ -26,7 +26,7 @@ import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
-import { createBoardTextures } from './board-textures';
+import { boardTexturesOn } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
@@ -136,12 +136,8 @@ export async function createRenderer(
     minFilter: 'linear',
   });
 
-  const stage = (): Stage =>
-    createStage(
-      device,
-      programOf,
-      createBoardTextures(device, layouts.board, sampler),
-    );
+  const boardTextures = boardTexturesOn(device, layouts.board);
+  const stage = (): Stage => createStage(device, programOf, boardTextures());
   const own = stage();
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */

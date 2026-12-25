@@ -111,6 +111,17 @@
   gap: 8px;
 }
 
+.pensTitle {
+  flex: none;
+}
+
+.pens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  justify-content: flex-end;
+}
+
 // An empty box, among those with matches in them.
 .keptEmpty .label {
   opacity: 0.45;
@@ -133,7 +144,7 @@
     600 12px / 20px system-ui,
     sans-serif;
 
-  // A phone has no number keys to press.
+  // A phone has no keys to press.
   @media (hover: none) {
     display: none;
   }

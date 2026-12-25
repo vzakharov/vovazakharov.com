@@ -15,8 +15,8 @@ import {
 } from './mount';
 import { appreciated } from './price';
 import type { Facet, Quad } from './quad';
-import { type InRoomOf, type Room, roomKey } from './room';
-import { stepped, type View } from './rooms';
+import { type InRoomOf, type Room, roomKey, stepped } from './room';
+import type { View } from './rooms';
 
 /**
  * What a sign says: a room for sale, one for sale that adjoins a room the

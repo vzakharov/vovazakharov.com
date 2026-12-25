@@ -2,6 +2,9 @@ import { IDENTITY, type Identity } from './identity';
 
 const IDENTITY_KEY = 'cube.player';
 
+/** Where this browser, and nothing else, keeps what opens the player's Drive anew. */
+const REFRESH_KEY = 'cube.refresh';
+
 /**
  * This browser's storage, or null where it refuses it (a private window,
  * blocked site data) — which the account dialog tells the player, since
@@ -43,4 +46,14 @@ export function rememberedIdentity(store: Storage): Identity | null {
 export function remember(store: Storage, identity: Identity | null): void {
   if (identity === null) store.removeItem(IDENTITY_KEY);
   else store.setItem(IDENTITY_KEY, JSON.stringify(identity));
+}
+
+/** The refresh token this browser keeps for whoever is signed in, if any. */
+export const rememberedRefresh = (store: Storage): string | null =>
+  store.getItem(REFRESH_KEY);
+
+/** Keeps `refresh` on this browser, or drops the one it kept given null. */
+export function rememberRefresh(store: Storage, refresh: string | null): void {
+  if (refresh === null) store.removeItem(REFRESH_KEY);
+  else store.setItem(REFRESH_KEY, refresh);
 }

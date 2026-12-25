@@ -304,7 +304,10 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
 
 const HAVING = {
   balance: 1840,
+  reserved: 0,
   matchboxes: collection(20),
+  pens: [],
+  sheet: null,
 };
 
 /** The row a number key brings up with a box in the hands, and on a phone the buttons by them. */

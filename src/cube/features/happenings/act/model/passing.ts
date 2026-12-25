@@ -4,10 +4,12 @@ import {
   blended,
   cross,
   forward,
+  type Heading,
   type Located,
   plus,
   type Quad,
   type Room,
+  SHEET_SIZE,
   times,
   UP,
   type Vec3,
@@ -33,7 +35,14 @@ import {
   turned,
   yawTo,
 } from '../../solid';
-import { type Act, pick, shown, sounding, type Staging } from '../../staging';
+import {
+  type Act,
+  type Chanced,
+  pick,
+  shown,
+  sounding,
+  type Staging,
+} from '../../staging';
 
 const BALL_PAINTS = [0xc0_28_1e, 0xd9_a4_1c, 0x1e_5a_b4, 0xe8_e4_d8] as const;
 
@@ -102,25 +111,35 @@ export const ball: Act = (staging) => {
   );
 };
 
-/** A sheet's sides in room sides: A4 on its own floor. */
-const SHEET: Vec3 = [0.042, 0.0004, 0.06];
 const GUSTS = 3;
+/** How long a gust and the lull after it take, in seconds. */
+const GUST = 4;
 
-/** A sheet of paper sliding over the floor, a gust at a time. */
-export const paper: Act = (staging) => {
-  const { setting, age, lastsFor, chance } = staging;
-  const gust = (age / lastsFor) * GUSTS;
+/** Where a sheet of paper is `age` seconds after the first gust took it, and the way its length runs. */
+export function sheetAt({ chance }: Chanced, age: number): Located & Heading {
+  const gust = Math.min(age / GUST, GUSTS);
   const blown = smooth((gust % 1) * 2.2);
   const slid = (Math.floor(gust) + blown) / GUSTS;
   const from: Vec3 = [inLane(chance('u')), 0, 0.2 + 0.6 * chance('v')];
   const to: Vec3 = [inLane(chance('spot')), 0, 0.2 + 0.6 * chance('way')];
   const lift = 0.002 + 0.008 * Math.sin(Math.PI * blown);
-  const at = plus(blended(from, to, slid), times(UP, lift));
-  const yaw = 2 * Math.PI * chance('yaw') + 2.5 * slid;
+  return {
+    at: plus(blended(from, to, slid), times(UP, lift)),
+    yaw: 2 * Math.PI * chance('yaw') + 2.5 * slid,
+  };
+}
+
+/** A sheet of paper sliding over the floor, a gust at a time, and then lying there. */
+export const paper: Act = (staging) => {
+  const { setting, age } = staging;
+  const { at, yaw } = sheetAt(staging, age);
+  const { long, thick, wide } = SHEET_SIZE;
   return shown(
-    block(setting.room, at, SHEET, heading(yaw), { stuff: 'paper' }),
+    block(setting.room, at, [long, thick, wide], heading(yaw), {
+      stuff: 'paper',
+    }),
     Array.from({ length: GUSTS }, (_, index) =>
-      sounding(staging, 'rustle', at, 0.2, [(index * lastsFor) / GUSTS, 1.2]),
+      sounding(staging, 'rustle', at, 0.2, [index * GUST, 1.2]),
     ).flat(),
   );
 };

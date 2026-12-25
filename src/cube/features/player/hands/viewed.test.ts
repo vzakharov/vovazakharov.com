@@ -64,7 +64,7 @@ describe('looking at the box in the hands', () => {
     const { eye, ahead, right, up } = viewOf(pose);
     const box = matchPlaced(pose, act, match).box?.at;
     assert.ok(box !== undefined);
-    assert.ok(dot(box.labelward, ahead) < -0.9);
+    assert.ok(dot(box.faceward, ahead) < -0.9);
     assert.ok(dot(box.lengthwise, right) > 0.9);
     // Its own match waits out of sight meanwhile.
     const wood = handsOf(seen).filter(({ surface }) => surface === 'wood');
@@ -97,9 +97,9 @@ describe('looking at the box in the hands', () => {
         const { right, up } = viewOf(pose);
         const box = matchPlaced(pose, act, match).box?.at;
         assert.ok(box !== undefined);
-        assert.ok(Math.abs(dot(box.labelward, right)) < 0.01);
+        assert.ok(Math.abs(dot(box.faceward, right)) < 0.01);
         assert.ok(dot(box.lengthwise, right) > 0.999);
-        return dot(box.labelward, up);
+        return dot(box.faceward, up);
       });
     assert.ok(Math.max(...leans) > 0.2);
     assert.ok(Math.min(...leans) < -0.2);

@@ -1,18 +1,40 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { noneSurvived, passedOver, verdictKey } from './webgpu-verdict.ts';
+import {
+  ANGLES,
+  launchesOf,
+  noneSurvived,
+  passedOver,
+  type Tried,
+  verdictKey,
+} from './webgpu-verdict.ts';
 
-const failures = [
-  { binary: '/a/chrome', version: 'Chrome/158', failure: 'device lost' },
-  { binary: '/b/shell', failure: 'exited before listening' },
+const failures: Tried[] = [
+  {
+    binary: '/a/chrome',
+    angle: 'vulkan',
+    version: 'Chrome/158',
+    failure: 'device lost',
+  },
+  {
+    binary: '/b/shell',
+    angle: 'swiftshader',
+    failure: 'exited before listening',
+  },
 ];
 
 describe('noneSurvived', () => {
-  it('names every candidate, its version and its failure, then the way out', () => {
+  it('names every candidate, its version, its backend and its failure, then the way out', () => {
     const message = noneSurvived(failures, undefined);
-    assert.match(message, /\/a\/chrome \(Chrome\/158\): device lost/);
-    assert.match(message, /\/b\/shell \(version unknown\): exited/);
+    assert.match(
+      message,
+      /\/a\/chrome \(Chrome\/158, ANGLE on vulkan\): device lost/,
+    );
+    assert.match(
+      message,
+      /\/b\/shell \(version unknown, ANGLE on swiftshader\): exited/,
+    );
     assert.match(message, /PUPPETEER_EXECUTABLE_PATH/);
   });
 
@@ -29,13 +51,18 @@ describe('noneSurvived', () => {
 });
 
 describe('passedOver', () => {
-  const winner = { binary: '/c/shell', version: 'HeadlessChrome/151' };
+  const winner = {
+    binary: '/c/shell',
+    angle: 'vulkan',
+    version: 'HeadlessChrome/151',
+  } as const;
 
   it('names the given browser, why it failed, and the one used instead', () => {
     assert.equal(
       passedOver('/a/chrome', failures, winner),
-      'PUPPETEER_EXECUTABLE_PATH=/a/chrome (Chrome/158) cannot draw WebGPU ' +
-        '(device lost); using /c/shell (HeadlessChrome/151) instead.',
+      'PUPPETEER_EXECUTABLE_PATH=/a/chrome (Chrome/158, ANGLE on vulkan) ' +
+        'cannot draw WebGPU (device lost); using /c/shell ' +
+        '(HeadlessChrome/151, ANGLE on vulkan) instead.',
     );
   });
 
@@ -43,13 +70,34 @@ describe('passedOver', () => {
     assert.equal(passedOver(undefined, failures, winner), undefined);
     assert.equal(passedOver('/c/shell', [], winner), undefined);
   });
+
+  it('is silent when the given browser won on its second backend', () => {
+    assert.equal(
+      passedOver('/a/chrome', failures, {
+        ...winner,
+        binary: '/a/chrome',
+        angle: 'swiftshader',
+      }),
+      undefined,
+    );
+  });
+});
+
+describe('launchesOf', () => {
+  it('tries a browser on every backend before the next browser', () => {
+    assert.deepEqual(
+      launchesOf(['/a', '/b']).map(({ binary }) => binary),
+      [...ANGLES.map(() => '/a'), ...ANGLES.map(() => '/b')],
+    );
+  });
 });
 
 describe('verdictKey', () => {
   it('tells apart different candidates and different flags', () => {
-    const base = verdictKey(['/a', '/b'], ['--x']);
-    assert.equal(base, verdictKey(['/a', '/b'], ['--x']));
-    assert.notEqual(base, verdictKey(['/b', '/a'], ['--x']));
-    assert.notEqual(base, verdictKey(['/a', '/b'], ['--y']));
+    const [ab, ba] = [launchesOf(['/a', '/b']), launchesOf(['/b', '/a'])];
+    const base = verdictKey(ab, ['--x']);
+    assert.equal(base, verdictKey(launchesOf(['/a', '/b']), ['--x']));
+    assert.notEqual(base, verdictKey(ba, ['--x']));
+    assert.notEqual(base, verdictKey(ab, ['--y']));
   });
 });

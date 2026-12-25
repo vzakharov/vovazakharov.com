@@ -1,7 +1,6 @@
 import type { Sides } from '@/cube/shared/lib/sides';
 
-import { type Room, roomKey } from './room';
-import { type Step, stepped, STEPS } from './rooms';
+import { type Room, roomKey, type Step, stepped, STEPS } from './room';
 
 /**
  * Rooms of one floor that share sides, whatever stands between them, and whose

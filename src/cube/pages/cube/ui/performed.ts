@@ -3,6 +3,7 @@ import type { Clock } from '@/nature/shared/lib/seen';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Pose, Quad } from '@/cube/entities/world';
 
+import type { DrawingOf } from '../lib/drawings';
 import { floorsIn, type Scenery } from '../lib/mesh';
 import type { Mesh, Meshed } from './cube-mesh';
 import { type Bearing, goingOn, type Heard } from './going-on';
@@ -31,10 +32,11 @@ export const floorsFor = (
 
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
- * call puts there one instant's movers and boards, and answers with its sounds.
+ * call puts there one instant's movers and boards, the drawings pinned up being
+ * those `drawingOf` gives, and answers with its sounds.
  */
-export function performedOn(stage: Stage) {
-  /** The plaques hung there, by their key, and the mesh they are of. */
+export function performedOn(stage: Stage, drawingOf: DrawingOf) {
+  /** The plaques and drawings hung there, by their key, and the mesh they are of. */
   let hung: { mesh: Mesh; key: string } | null = null;
   /** Whether it holds moving quads, to drop once an instant has none. */
   let isMoving = false;
@@ -42,9 +44,11 @@ export function performedOn(stage: Stage) {
     { mesh, lenses }: Played,
     { clock, epochMs, among, walkers, ...bearing }: Instant,
   ): Heard[] => {
-    const { boards, key, cords } = mesh.plaques(epochMs);
+    const { cords, ...plaques } = mesh.plaques(epochMs);
+    const pinned = mesh.pinned(bearing.world, drawingOf);
+    const key = `${plaques.key}#${pinned.key}`;
     if (hung?.mesh !== mesh || hung.key !== key) {
-      stage.uploadBoards([...mesh.boards, ...boards]);
+      stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
       hung = { mesh, key };
     }
     const { quads, heard } = goingOn(mesh, clock, bearing);

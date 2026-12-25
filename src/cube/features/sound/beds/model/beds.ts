@@ -82,8 +82,8 @@ const ASKED = 60;
  * `seconds` of the outside from `from` into the hour, at `rate`, as the left
  * and the right ear hear it: every loop of `beds` (rendered whole) at the
  * level `mixAt` gives it moment by moment, eased as the mixer eases it, the
- * sea and the wind cut off above the mix's `muffle`. The same sum the browser
- * makes, for a script to measure.
+ * sea, the wind and the hum cut off above the mix's `muffle`. The same sum the
+ * browser makes, for a script to measure.
  */
 export function rendered(
   beds: Beds,
@@ -110,12 +110,11 @@ export function rendered(
     SOUND_LAYERS.map((layer) => mix.layers[layer][sides[ear]]),
   );
   let muffle = mix.muffle;
-  let humMuffle = mix.humMuffle;
   for (let i = 0; i < length; i += 1) {
     const t = from + i / rate;
     if (i % every === 0) mix = mixAt(t);
     muffle += sweeping * (mix.muffle - muffle);
-    humMuffle += sweeping * (mix.humMuffle - humMuffle);
+    const cut = Math.min(muffle, ceiling);
     for (const ear of ears) {
       const level = levels[ear] ?? [];
       let open = 0;
@@ -131,10 +130,8 @@ export function rendered(
         else if (layer === 'hum') humming += sample;
         else open += sample;
       }
-      const hummed =
-        humWall[ear]?.(humming, Math.min(humMuffle, ceiling), HUM_Q) ?? 0;
-      const through =
-        dull[ear]?.(walled, Math.min(muffle, ceiling), WALL_Q) ?? 0;
+      const hummed = humWall[ear]?.(humming, cut, HUM_Q) ?? 0;
+      const through = dull[ear]?.(walled, cut, WALL_Q) ?? 0;
       const samples = out[ear];
       if (samples !== undefined) samples[i] = open + hummed + through;
     }

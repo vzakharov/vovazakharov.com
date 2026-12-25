@@ -24,6 +24,10 @@
     "strikeOnly": "Press {Space} to light a match, {V} to look at the box",
     "burn": "Press {away} to throw it away",
     "light": "Press {Space} to set on fire",
+    "pin": "Press {E} to pin your drawing here",
+    "draw": "Press {J} to draw, here or anywhere",
+    "needs-pen": "Now for something to draw with. Pens lie about on desks and lab tables.",
+    "needs-sheet": "Now for something to draw on. Paper blows about in the rooms.",
     "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
     "tags": {
@@ -31,6 +35,10 @@
       "welcome": "Matchbox, a gift",
       "match": "1 match",
       "arson": "Arson",
+      "sheet": "Sheet of paper",
+      "pen": "Pen",
+      "first-pen": "Pen, a gift",
+      "pin": "A drawing, pinned for good",
       "teleportation": "Teleportation tax",
       "resurrection": "Resurrection tax"
     },
@@ -52,7 +60,16 @@
       "view": "View",
       "putBack": "Put away"
     },
+    "sheet": {
+      "title": "Sheet of paper",
+      "takeOut": "Draw on it"
+    },
+    "pens": {
+      "one": "A pen",
+      "many": "{count} pens"
+    },
     "balance": "You have {balance}",
+    "reserved": "Held back for what you pinned: {reserved}",
     "close": "Close"
   },
   "door": {
@@ -72,6 +89,8 @@
     "matches": {
       "take": "Tap to take it",
       "light": "Tap the flame to set on fire",
+      "pin": "Tap to pin your drawing here",
+      "draw": "Tap the pencil to draw, here or anywhere",
       "strike": "Tap the flame to light a match {away}",
       "burn": "{away}",
       "owed": {
@@ -100,7 +119,8 @@
     },
     "hands": {
       "fire": "Light a match",
-      "view": "Look at the box"
+      "view": "Look at the box",
+      "jot": "Draw on your sheet of paper"
     },
     "menu": "Menu"
   },
@@ -150,7 +170,9 @@
     "sins": "Sins to atone for: {sins}",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
-    "why": "Sign in to keep what you change in the world.",
+    "why": "Sign in to change things in the world, and to have your map on every device.",
+    "driveLate": "Your Google Drive is behind with your map and settings. The cube tries again every few minutes.",
+    "driveShut": "Your map and settings are kept in this browser only. Sign in with Google again to keep them in your Google Drive too.",
     "unstorable": "This browser keeps nothing: sign in again when you come back.",
     "giftsFrom": "You have had all the daily cubles there are in 30 days. The next come from {date} on.",
     "id": "Account {id}",
@@ -158,13 +180,14 @@
     "close": "Close",
     "cancel": "Cancel",
     "google": "Sign in with Google",
-    "waiting": "Google’s window asks you to choose your account and allow the cube a hidden folder in your Google Drive that only the cube can open: the cube keeps your key there.",
+    "waiting": "Google’s window asks you to choose your account and allow the cube a hidden folder in your Google Drive that only the cube can open: the cube keeps your key, your map and your settings there.",
     "busy": "One moment…",
     "refused": "This Google account’s cube key is gone from your Drive. Start over with a new one? What the old one holds stays in the world, under an ID nobody can trace back to you.",
     "startOver": "Start over",
     "banned": "This Google account may not enter the cube.",
     "erase": "Delete my data",
-    "eraseWhy": "This deletes your cube key from your Google Drive and retires it. Your cubles and rooms stay in the world under an ID nobody can trace back to you, so you can’t have them back. Sign in with Google to go on.",
+    "eraseWhy": "This deletes your cube key and everything you have in the cube. Your cubles are gone, your rooms go back on sale, and what you took is back where it lay. It can’t be undone. Sign in with Google to go on.",
+    "mismatched": "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with.",
     "erased": "Your data is deleted.",
     "failed": "That didn’t work: {message}"
   },
@@ -176,7 +199,7 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get 400 to start with, and 100 more on every day you come by with 300 or less.",
+      "Signing in with Google gives you an account, and with it you can change the game’s world for good: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get 400 to start with, and 100 more on every day you come by with 300 or less.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",
@@ -194,6 +217,19 @@
     "map": "Your map around the room",
     "here": "You are here",
     "close": "Close"
+  },
+  "jotter": {
+    "title": "A sheet of paper",
+    "sheet": "What is on the sheet",
+    "nib": "Where the pen goes",
+    "pens": "Your pens",
+    "pen": "Pen {nth} of {all}",
+    "penless": "You have nothing to draw with. Pens lie about on desks and lab tables.",
+    "undo": "Undo",
+    "clear": "Clear",
+    "done": "Done",
+    "pin": "Pin it here for good: {price}",
+    "full": "The sheet is full."
   },
   "veil": {
     "loading": "Loading"
@@ -213,6 +249,10 @@
     "no-box": "You need a matchbox to put them in.",
     "full": "Your matchboxes are full.",
     "empty": "This matchbox is empty.",
+    "has-sheet": "You hold a sheet already.",
+    "no-sheet": "You have nothing to pin. Paper blows about in the rooms.",
+    "no-pen": "You have no pen of this colour.",
+    "hung": "Something hangs here already.",
     "too-far": "That is too far away.",
     "dead": "You are dead.",
     "not-yours": "That room is not yours.",

@@ -1,4 +1,9 @@
-import { ENTRIES, type Entry, thingOf } from '@/cube/shared/backend-protocol';
+import {
+  ENTRIES,
+  type Entry,
+  pocketOwnerOf,
+  thingOf,
+} from '@/cube/shared/backend-protocol';
 
 /** The entries in `text`, which throws where it is no ledger. */
 export const entriesIn = (text: string): Entry[] =>
@@ -38,4 +43,4 @@ export function keeping(
  * but its player's, whom the server tells of theirs at every hello.
  */
 export const bakedFrom = (entries: readonly Entry[]): Entry[] =>
-  entries.filter(({ about }) => about !== 'player');
+  entries.filter((entry) => pocketOwnerOf(entry) === null);

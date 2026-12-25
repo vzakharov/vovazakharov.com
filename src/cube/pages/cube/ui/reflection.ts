@@ -5,6 +5,7 @@ import type { CanDispose, Sized } from '@/kernel/shared/typings';
 import {
   cover,
   createHalver,
+  levelsOf,
   type MipChain,
   type Repeat,
   SCENE_FORMAT,
@@ -114,10 +115,7 @@ export function createReflection(device: GPUDevice): Reflection {
   const fit = (width: number, height: number): Frame => {
     if (frame?.width === width && frame.height === height) return frame;
     for (const texture of frame?.textures ?? []) texture.destroy();
-    const count = Math.min(
-      BLUR_LEVELS,
-      Math.floor(Math.log2(Math.max(width, height))) + 1,
-    );
+    const count = Math.min(BLUR_LEVELS, levelsOf(width, height));
     const scene = target(width, height, SCENE_FORMAT, count);
     const [mirrorFormat, planeFormat] = MIRROR_FORMATS;
     const mirror = target(width, height, mirrorFormat);

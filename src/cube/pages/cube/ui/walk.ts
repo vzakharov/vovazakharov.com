@@ -85,6 +85,7 @@ export function walk(
     setFree,
     open,
     signIn,
+    jot,
     offering,
     ...deathly
   }: Hooks,
@@ -104,9 +105,13 @@ export function walk(
   const freePointer = (): void => {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
   };
-  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches, () => {
-    signIn();
-    freePointer();
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, {
+    show: setMatches,
+    signIn: () => {
+      signIn();
+      freePointer();
+    },
+    jot,
   });
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
