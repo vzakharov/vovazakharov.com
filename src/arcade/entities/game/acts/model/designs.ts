@@ -14,6 +14,15 @@ export type Designed = {
 /** `design` as it is played behind a door: whoever loses their one life is put back out. */
 export const behindDoor = (design: Design): Design => ({ ...design, lives: 1 });
 
+/** How many doors `design` has to be gone through to win it. */
+export function doorsOf({ kinds, rules, aim }: Design): number {
+  if (aim.want === 'tally') return aim.count;
+  const doors = rules.filter(({ does }) =>
+    does.some((effect) => effect.do === 'enter'),
+  );
+  return doors.reduce((sum, { b }) => sum + (kinds[b]?.stock.count ?? 0), 0);
+}
+
 function designed({ genome, heat, inside }: Act, dice: Rolls): Designed | null {
   const design = compile(genome, dice, heat);
   if (design === null) return null;
