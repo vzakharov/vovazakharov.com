@@ -36,6 +36,13 @@ function goneHome(stage: Stage, from: number): Array<Being['state']> {
   return states;
 }
 
+/** One mannequin, just set alight. */
+function alight(): Stage {
+  const stage = staged();
+  stage.beings.ignite({ room: ROOM, beat: 0, feet: HERE, by: 'who' }, NOW);
+  return stage;
+}
+
 /** `life` once whoever lit it is gone, all that is kept of them checked to be gone with them. */
 function releasedFrom(life: Life): Stage {
   const stage = staged([life]);
@@ -67,17 +74,13 @@ describe('a being whose player is gone for good', () => {
   });
 
   it('runs to its water while it burns, and walks home from there', () => {
-    const stage = staged();
-    const lit = { room: ROOM, beat: 0, feet: HERE, by: 'who' };
-    stage.beings.ignite(lit, NOW);
+    const stage = alight();
     stage.beings.release('who', NOW + 1);
     assert.deepEqual(goneHome(stage, NOW + 1), ['lit', 'doused', 'homing']);
   });
 
   it('walks home from under the water', () => {
-    const stage = staged();
-    const lit = { room: ROOM, beat: 0, feet: HERE, by: 'who' };
-    stage.beings.ignite(lit, NOW);
+    const stage = alight();
     const isDoused = () =>
       [...stage.rows.values()].some(({ being }) => being.state === 'doused');
     const { now } = ticked(stage, NOW, NOW + DAY, isDoused);

@@ -5,8 +5,7 @@ import type { Floor } from './orders';
 /**
  * Has nothing be left of `account` at `now`: every thing that stands as it does
  * by their doing is as it was before, and the beings they set alight go home.
- * Runs inside one transaction, after which the account is one the world never
- * heard of; copies published earlier keep what they say.
+ * Runs inside one transaction.
  */
 export function forgets(
   { ledger, write, struck, owed }: Floor,

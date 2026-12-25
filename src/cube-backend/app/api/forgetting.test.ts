@@ -11,6 +11,10 @@ import { opened, sealed } from '@/cube-backend/shared/session';
 
 import { keyOf, NOW, SECRET, worker } from './answer.test-kit';
 
+/** The mark of the key that `session` was opened with. */
+const markIn = async (session: string) =>
+  (await opened(SECRET, session, NOW))?.mark;
+
 describe('POST /forget', () => {
   fakeGoogle();
 
@@ -26,17 +30,17 @@ describe('POST /forget', () => {
   it('has the world forget the session’s player, and end that key’s sessions', async () => {
     const { call, signIn, forgotten } = worker();
     const { publicId, session } = await signIn(keyOf(1));
-    const mark = (await opened(SECRET, session, NOW))?.mark;
+    const mark = await markIn(session);
     await call('/forget', { token, session });
     assert.deepEqual(forgotten, [{ marks: [mark], account: publicId }]);
     const next = await signIn(keyOf(2));
-    assert.notEqual((await opened(SECRET, next.session, NOW))?.mark, mark);
+    assert.notEqual(await markIn(next.session), mark);
   });
 
   it('retires the key with no session, whose player nobody can name', async () => {
     const { call, signIn, forgotten } = worker();
     const { session } = await signIn(keyOf(1));
-    const mark = (await opened(SECRET, session, NOW))?.mark;
+    const mark = await markIn(session);
     assert.equal((await call('/forget', { token })).status, 204);
     assert.deepEqual(forgotten, [{ marks: [mark], account: null }]);
     const old = await call('/session', { token, key: keyOf(1) });

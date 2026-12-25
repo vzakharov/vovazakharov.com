@@ -10,6 +10,7 @@ import {
   type Entry,
   type Gift,
   LOCATION,
+  POCKET_PREFIX,
   thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
@@ -137,7 +138,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     toldTo: (account: string | null, seq: number): Entry[] =>
       entries(
         or(
-          and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
+          and(gt(entry.seq, seq), notLike(entry.thing, `${POCKET_PREFIX}%`)),
           account === null
             ? undefined
             : eq(entry.thing, thingOf(emptyPocket(account))),

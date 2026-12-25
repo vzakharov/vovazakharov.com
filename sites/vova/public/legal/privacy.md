@@ -43,7 +43,7 @@ The cube is one world for everybody, so what lasts in it is public: your player 
 
 So somebody who sees you buy a room, take matches or set a mannequin alight can look up whose cubles have just gone down, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
 
-The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
+The server keeps a few more things about your ID and publishes none of them: which matches you took and where, the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
 
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
@@ -67,7 +67,7 @@ The public list then says of each of those things only that it is as it was befo
 
 Matches taken before the end of December 2026 are an exception, unless you still carry the matchbox they were found in: the server did not yet note who took them, so they stay taken.
 
-You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data, but use the button instead if you can. With the key gone, neither you nor the server can tell which player ID was yours, so your cubles, your rooms and your body stay in the world under it for good.
+You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data, but use the button instead if you can. If you have already deleted the key, the button still works in any browser where you are signed in to the cube. Once you are signed in nowhere, neither you nor the server can tell which player ID was yours, so your cubles, your rooms and your body stay in the world under it for good.
 
 The account record outlives a deletion, because it is what stops a retired key from being used again and keeps a ban in place; it holds nothing more than the fingerprints and that ban. Clearing the site’s data in your browser deletes what the cube keeps there. You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
 

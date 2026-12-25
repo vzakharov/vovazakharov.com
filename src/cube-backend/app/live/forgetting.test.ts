@@ -128,7 +128,7 @@ describe('a player who deletes their data', () => {
     });
     world.forget(ANNA);
     world.restart();
-    // The same ID, which no key makes again, stands for one with nothing.
+    // Sealed anew, a session of their key still opens to nobody.
     const page = world.page();
     world.clock.now += 1;
     const session = await world.sessionOf(ANNA);

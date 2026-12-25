@@ -8,6 +8,7 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  POCKET_PREFIX,
   pocketOwnerOf,
   thingOf,
   type Writing,

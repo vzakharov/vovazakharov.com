@@ -93,8 +93,9 @@ alts with no quota to tune).
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
     `{ publicId, session }` or 403 `{ reason }`; `POST /forget`
     `{ token, session? }` → 204, or 403 where the session is of another Google
-    account. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),
-    good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
+    account. The session is `{ publicId, mark, exp }` sealed with
+    HMAC(S, "session"), good for 30 days, `mark` telling which P it was opened
+    with; the world reads it at every hello, and `/forget` with it. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
   and `base64url`, read by both sides.

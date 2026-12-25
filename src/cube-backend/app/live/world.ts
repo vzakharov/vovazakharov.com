@@ -167,7 +167,7 @@ export class World {
     this.#commit(() => {
       for (const mark of marks) this.#ledger.retire(mark, now);
     });
-    // Nobody's before their sockets close, so that these leave no figure behind.
+    // Before their sockets close, or closing them would leave a figure.
     if (account !== null) this.#players.delete(account);
     // Told so when it says hello again, its page signs out.
     for (const guest of this.#guests) {
