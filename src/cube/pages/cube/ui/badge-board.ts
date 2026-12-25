@@ -6,9 +6,6 @@ import type { Scenery } from '../lib/mesh';
 import { BOARD_WIDE, letteredBoard } from './board-canvas';
 import type { Boards } from './board-textures';
 
-/** The floor a badge is lettered as on: the first, so that it says the same wherever it is worn. */
-const LETTERED_ON = 1;
-
 const LAMINATE = hsl(48, 0.12, 0.93);
 const RIM = hsl(210, 0.05, 0.72);
 const STRIP = hsl(205, 0.22, 0.48);
@@ -22,13 +19,13 @@ const CAP = 0.22;
 const LINES = { 1: [0.6], 2: [0.45, 0.75] } as const;
 
 /**
- * A badge's card as a canvas to upload: a strip of colour, and `says` under it,
- * broken after its hyphen, as a card so small has no room for letters that can
- * be read otherwise.
+ * A badge's card as a canvas to upload: a strip of colour, and `says` under it
+ * in the script of floor `n`, broken after its hyphen, as a card so small has
+ * no room for letters that can be read otherwise.
  */
-function drawBadge(says: string): OffscreenCanvas {
+function drawBadge(says: string, n: number): OffscreenCanvas {
   const { canvas, fill, write } = letteredBoard(
-    LETTERED_ON,
+    n,
     LAMINATE,
     RIM,
     Math.round(BOARD_WIDE / BADGE_SHAPE),
@@ -44,16 +41,25 @@ function drawBadge(says: string): OffscreenCanvas {
 }
 
 /**
- * The faces of `badges`, one texture for each name, their facets packed by
- * `paper`.
+ * The faces of `badges`, one texture for each name on each floor, which a
+ * portal can show two of, their facets packed by `paper`.
  */
 export const badgeBoards = (
   badges: readonly Badge[],
   paper: (facets: readonly Facet[]) => Scenery,
 ): Boards[] =>
-  [...Map.groupBy(badges, ({ says }) => says)].map(([says, worn]) => ({
-    id: `badge/${says}`,
-    image: () => drawBadge(says),
-    scenery: paper(worn.map(({ face }) => face)),
-    fades: true,
-  }));
+  [
+    ...Map.groupBy(
+      badges,
+      ({ says, face }) => `badge/${String(face.room.n)}/${says}`,
+    ),
+  ].flatMap(([id, worn]) => {
+    const [first] = worn;
+    if (first === undefined) return [];
+    return {
+      id,
+      image: () => drawBadge(first.says, first.face.room.n),
+      scenery: paper(worn.map(({ face }) => face)),
+      fades: true,
+    };
+  });
