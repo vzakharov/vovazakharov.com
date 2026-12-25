@@ -7,6 +7,10 @@ import { compile } from '../../compile';
 import { complete, invent } from './invent';
 import { readSentence, spell } from './sentence';
 
+/** What comes of `aim` where burning pieces fall for it. */
+const fallen = (aim: string) =>
+  complete(readSentence(`${aim} by kindle by drop as drop`).said, rollsOf('1'));
+
 describe('a sentence', () => {
   it('reads back as the genome it was spelled from', () => {
     for (let n = 1; n <= 200; n += 1) {
@@ -104,6 +108,15 @@ describe('a sentence', () => {
     const misfit = complete(said, rollsOf('1'));
     assert.ok('gene' in misfit);
     assert.equal(misfit.gene, 'dark');
+  });
+
+  it('has burning pieces fall only on what they leave nothing of', () => {
+    assert.ok('aim' in fallen('gather'));
+    for (const aim of ['turn', 'paint', 'trim']) {
+      const misfit = fallen(aim);
+      assert.ok('gene' in misfit, aim);
+      assert.equal(misfit.gene, 'drop');
+    }
   });
 
   it('has things come to the player only where some are loose, and no row to fill', () => {

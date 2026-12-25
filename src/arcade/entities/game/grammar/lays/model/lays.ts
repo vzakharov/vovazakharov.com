@@ -34,6 +34,16 @@ const isPaved = (draft: Draft): boolean =>
       does.some((effect) => effect.do === 'turn'),
   );
 
+/**
+ * Whether what is laid would fill a well up for good, or win by falling: a
+ * fire that leaves something behind, or one in a heap that only has to be
+ * kept down.
+ */
+const isClogging = (draft: Draft, asked: Asked): boolean =>
+  isFire(draft, asked) &&
+  (draft.aim.want === 'band' ||
+    tileIn(draft, asked.of)?.fades?.into !== NOTHING);
+
 export const LAY_LINKS: Record<LayGene, Link<Asked>> = {
   trail: {
     fits: (draft, asked) =>
@@ -80,12 +90,13 @@ export const LAY_LINKS: Record<LayGene, Link<Asked>> = {
     },
   },
   drop: {
-    fits: (draft) =>
+    fits: (draft, asked) =>
       draft.deed === null &&
       steersBy(draft, ['drop']) &&
       // What only has to be laid is laid by whoever cannot help falling.
       !['many', 'joined'].includes(draft.aim.want) &&
       !isPaved(draft) &&
+      !isClogging(draft, asked) &&
       layable(draft, PLANS_FOR.drop),
     write: (draft, asked, rolls) => {
       const { of } = asked;
