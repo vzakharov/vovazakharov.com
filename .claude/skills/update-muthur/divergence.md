@@ -23,8 +23,18 @@ record" holds the three rules this file keeps.
   as `{chat, review, threads}` with `reviewPosts` and `threadPosts`,
   `branchLines`, `estimate.subjectLine`, `.claude/costs/contribution.py`,
   `.claude/costs/post_words.py`, and `scripts/gh_export/review_words.py`
-  recording review words at PR export. A resumed session's `earlier` carries its
-  `chat` words for the same reason (`.claude/costs/lib/earlier.py`,
+  recording review words at PR export, called from
+  `scripts/export-github-item.py` with the session id
+  `.claude/hooks/prompt-handle-pr-export.sh` passes it.
+  `.claude/costs/session_cost.py` folds the posts and lines into the row,
+  `.claude/costs/lib/identity.py` tells the words a person typed, and
+  `.claude/costs/estimate.py`, `.claude/costs/lib/estimate_model.py` and
+  `.claude/costs/hooks/estimate-notice.sh` carry `--subject`;
+  `.claude/costs/check_estimates.py` also fails a row left short of these
+  fields. Their tests differ with them: `.claude/costs/test_estimate.py`,
+  `.claude/costs/test_estimate_notice.py` and
+  `.claude/costs/test_check_estimates.py`. A resumed session's `earlier` carries
+  its `chat` words for the same reason (`.claude/costs/lib/earlier.py`,
   `.claude/costs/lib/resumed.py`, and `.claude/costs/lib/pricing.py`, which
   counts only the prompts inside its `span`). Built for the island case study's
   comparison; a source edit to these files is merged around them, and the lot is
@@ -40,16 +50,23 @@ record" holds the three rules this file keeps.
   loading on the files it governs (6181be01). A source edit to the costs
   `CLAUDE.md` lands in whichever of the seven holds its topic now, and the split
   is a candidate to carry upstream — the operator asked that it reach muthur.
+  The files citing a section that moved name its rule instead, and differ in
+  nothing else: `.claude/costs/lib/transcript.py`,
+  `.claude/costs/lib/orientation.py`, `.claude/costs/oriented.py`,
+  `.claude/costs/hooks/stage-cost-row.sh`,
+  `.claude/costs/hooks/start-telemetry-receiver.sh`,
+  `.claude/costs/hooks/stop-session-cost.sh` and `.claude/cold-cache/CLAUDE.md`.
 - **The ledger also prices hand-fed Codex usage, ahead of the source**:
   `.claude/costs/import_codex.py` with `.claude/costs/test_import_codex.py` and
   `.claude/rules/costs-codex-import.md`; OpenAI rates in
   `.claude/costs/prices.json`; the 30-minute and 12-hour cache-write rates and
   token counts in `.claude/costs/lib/tally.py`, read per provider by
   `.claude/costs/lib/prices.py`; `append_row`'s `reconcile` hook in
-  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/report.py` skipping
-  `codex-` rows in its Claude Code total check. Claude rows stay byte-identical,
-  so a source edit to these files is merged around the additions rather than
-  ported over them.
+  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/lib/checks.py`, with
+  `.claude/costs/test_checks.py`, skipping `codex-` rows in the Claude Code
+  total check. `.claude/costs/report.py` says "the models'" rates for it. Claude
+  rows stay byte-identical, so a source edit to these files is merged around the
+  additions rather than ported over them.
 - **Issues are filed by hand here**, `/propose-issue` being declined below, so
   every source passage that hands filing to it says the mechanics instead:
   `.claude/skills/go/SKILL.md` (the parent first where it does not exist),
@@ -137,6 +154,24 @@ record" holds the three rules this file keeps.
   reason.
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
+- **`.claude/model-capabilities.md`** — both copies record what each model did
+  well, and each grows and is trimmed on its own; a source edit is merged by
+  entry.
+- **`.claude/keepalive/test_keepalive.py`** — one test more: a response written
+  after the watcher starts replaces its deadline.
+- **`.claude/skills/polish/SKILL.md` and `.claude/skills/polish/passes.md`** — a
+  third pass, `/five-percent`, which the source does not have, and the brief
+  naming what the conversation ruled out.
+- **`.claude/skills/review-board/SKILL.md`** — the board's images are published
+  as files beside the page, in batches, rather than held in it.
+- **`.claude/skills/from-branch/SKILL.md`** — fast-forwards with `git merge`
+  from the ref it has just fetched, where the source pulls.
+- **`.claude/skills/finalize/attest.md`** — points at `CLAUDE.md` § "GitHub
+  comments" for the footer, whose rule here is that it signs alone.
+- **`scripts/staged.sh` and `scripts/check-skill-catalog.sh`** — `resolve` takes
+  many paths at once, so the check scans every staged file through its copy.
+- **`scripts/session-qa.py`** — a dump's part also stays under this repo's
+  400-line limit, with `--spare-lines` for what the caller adds to it.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
   here by them and possibly ahead of the source's. Another operator's file is
   their own, never a port.

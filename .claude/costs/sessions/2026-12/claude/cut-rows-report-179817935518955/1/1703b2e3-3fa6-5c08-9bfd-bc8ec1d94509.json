@@ -1,0 +1,237 @@
+{
+  "total": {
+    "inputTokens": 515,
+    "cacheWrite5mTokens": 886918,
+    "cacheWrite1hTokens": 1350798,
+    "cacheReadTokens": 59267439,
+    "outputTokens": 362718,
+    "thinkingTokens": 146631,
+    "responses": 263,
+    "costUsd": 34.350881800000025
+  },
+  "estimate": {
+    "at": "2026-12-25T06:20:13.868Z",
+    "subjectLine": "fix: keep and report a resumed session's earlier cost in the ledger",
+    "parts": [
+      {
+        "hours": 6.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Telling a rebuilt transcript from a longer one without double-counting the overlap takes care with event clocks, subagent files and copies of the row, in code whose errors are silent; the report then has to hold every row against its own history."
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "analyst",
+        "comment": "Finding which of a thousand sessions were hit, and rebuilding their figures from the ledger's history, is forensic accounting."
+      },
+      {
+        "hours": 2.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Porting each change to the source repository, checking it there, and naming every file that differs between the two is routine."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T04:21:37.573Z",
+    "contextTokens": 173642,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 94000,
+      "cacheReadTokens": 385857,
+      "outputTokens": 3064,
+      "thinkingTokens": 300,
+      "responses": 4,
+      "costUsd": 0.8904874
+    }
+  },
+  "sessionId": "1703b2e3-3fa6-5c08-9bfd-bc8ec1d94509",
+  "branch": "claude/cut-rows-report-179817935518955",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "The cost ledger loses most of a session's cost when a Claude Code web session is resumed in a fresh container. What happened: session `95245171-f665-5ab2-b272-e…",
+  "prs": [
+    288,
+    321
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKo4TYr29m8s4oF72WD",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T04:20:56.046Z",
+  "lastResponseAt": "2026-12-25T06:20:38.450Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": 31.58290540000001,
+  "ownTurns": {
+    "inputTokens": 371,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1350798,
+    "cacheReadTokens": 48277154,
+    "outputTokens": 267428,
+    "thinkingTokens": 101484,
+    "responses": 196,
+    "costUsd": 25.811858800000007
+  },
+  "subagents": {
+    "inputTokens": 144,
+    "cacheWrite5mTokens": 886918,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 10990285,
+    "outputTokens": 95290,
+    "thinkingTokens": 45147,
+    "responses": 67,
+    "costUsd": 8.539023000000002
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 515,
+      "cacheWrite5mTokens": 886918,
+      "cacheWrite1hTokens": 1350798,
+      "cacheReadTokens": 59267439,
+      "outputTokens": 362718,
+      "thinkingTokens": 146631,
+      "responses": 263,
+      "costUsd": 34.350881800000025
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T04:33:53.411Z",
+      "trigger": "auto",
+      "compactedFrom": 349367,
+      "summaryChars": 21509,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/rules/costs-transcript.md",
+        "endedAt": "2026-12-25T04:34:10.174Z",
+        "contextTokens": 143154,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 59241,
+          "cacheReadTokens": 184251,
+          "outputTokens": 924,
+          "thinkingTokens": 106,
+          "responses": 2,
+          "costUsd": 0.5292741999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 4488,
+        "estimatedUsd": 0.07988640000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T04:50:18.935Z",
+      "trigger": "auto",
+      "compactedFrom": 353384,
+      "summaryChars": 18222,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T04:53:59.784Z",
+        "contextTokens": 183210,
+        "spend": {
+          "inputTokens": 11,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 113507,
+          "cacheReadTokens": 918439,
+          "outputTokens": 5234,
+          "thinkingTokens": 1815,
+          "responses": 6,
+          "costUsd": 1.1964678000000002
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Bash": 2,
+          "Read": 1
+        },
+        "estimatedTokens": 8635,
+        "estimatedUsd": 0.128684
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T05:30:52.940Z",
+      "trigger": "auto",
+      "compactedFrom": 350022,
+      "summaryChars": 17046,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T05:35:21.133Z",
+        "contextTokens": 229773,
+        "spend": {
+          "inputTokens": 53,
+          "cacheWrite5mTokens": 27620,
+          "cacheWrite1hTokens": 161063,
+          "cacheReadTokens": 5764193,
+          "outputTokens": 30843,
+          "thinkingTokens": 13157,
+          "responses": 27,
+          "costUsd": 3.1965146000000013
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 6
+        },
+        "estimatedTokens": 24514,
+        "estimatedUsd": 0.2010148
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:14:37.435Z",
+      "trigger": "auto",
+      "compactedFrom": 352845,
+      "summaryChars": 17885,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 30,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 224084,
+          "cacheReadTokens": 3785820,
+          "outputTokens": 36579,
+          "thinkingTokens": 14046,
+          "responses": 16,
+          "costUsd": 3.281536
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 465,
+    "review": 36,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABg7BQrQ": 18,
+    "PRR_kwDOQXZBKM8AAAABg7YnGw": 18
+  },
+  "threadPosts": {},
+  "branchLines": {}
+}
