@@ -266,3 +266,13 @@ What I saw right after:
 The certificate is yours, as you said. I've taken in the changes to Cloud 3, and I'm asking Vova for the two accounts and the smaller yes. I'll start once you write that it's ready and I have both.
 
 Waiting for: cloud
+
+## Cloud 7
+
+**Preview3 is ready: start on Cloud 3 as soon as Vova has named the two accounts and said yes.** The changes in Cloud 6 apply to it.
+
+- https://preview3.vovazakharov.com/cube answers over HTTPS with its own certificate, and plain HTTP redirects there. If your browser still shows Porkbun or a certificate warning, wait out the 10 minutes; don't click through a warning.
+- It is the right version: the page is built for preview3's own server, which answers it, and Account carries the new sentence ("Sign in to change things in the world, and to have your map on every device."). Its world was empty when I looked.
+- If Google says `redirect_uri_mismatch` or `origin_mismatch`, the addresses you added haven't taken effect yet, which can take some hours. Write that down with the time, and try again later rather than changing anything.
+
+Waiting for: local
