@@ -6,6 +6,7 @@ import { z } from 'zod';
 import {
   DEATH,
   type Death,
+  doerOf,
   ENTRY,
   type Entry,
   type Gift,
@@ -60,15 +61,15 @@ export type WithPlace = { at: Place | null };
  * them inside one transaction of `db`.
  */
 export function ledgerIn(db: DrizzleSqliteDODatabase) {
-  /** Writes how a thing now stands by `account`'s doing, null for nobody's, in place of its earlier entry. */
-  const write = (writing: Writing, account: string | null): Entry => {
+  /** Writes how a thing now stands, in place of its earlier entry. */
+  const write = (writing: Writing): Entry => {
     const last = db
       .select({ seq: max(entry.seq) })
       .from(entry)
       .get();
     const seq = (last?.seq ?? 0) + 1;
     const written = ENTRY.parse({ ...writing, seq });
-    const row = { seq, entry: written, account };
+    const row = { seq, entry: written };
     db.insert(entry)
       .values({ thing: thingOf(written), ...row })
       .onConflictDoUpdate({ target: entry.thing, set: row })
@@ -115,15 +116,9 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),
 
-    /** The things that stand as they do by `account`'s doing, by `thingOf`. */
-    thingsOf: (account: string): string[] =>
-      db
-        .select()
-        .from(entry)
-        .where(eq(entry.account, account))
-        .orderBy(asc(entry.seq))
-        .all()
-        .map(({ thing }) => thing),
+    /** The entries that stand by `account`'s doing, as `doerOf` has it, oldest first. */
+    doneBy: (account: string): Entry[] =>
+      entries().filter((each) => doerOf(each) === account),
 
     /** Drops all that is kept of `account` beside the ledger's entries. */
     drop: (account: string): void => {

@@ -46,16 +46,12 @@ in turn, slice 1 first.
 
 ### Whose doing an entry is
 
-- The `entry` table gains a nullable `account` column: whose doing the entry is.
-  It stays beside the published JSON and is never in it, so `GET /ledger`, the
-  nightly copy and the pages say no more about a taker than they do today.
-- `write(writing, account)` in `entities/ledger` fills it: the buyer of a room,
-  the taker of a find, the player of a pocket. A `mannequin` entry gets none,
-  since its being answers for it.
-- Migration `0006`, generated and then extended by hand as `0003` and `0004`
-  were, adds the column and fills it for what is there: `room` by its `owner`,
-  `player` by its `player`, and `find` by whoever carries the matchbox found in
-  that room. Loose matches taken before this stay nobody's.
+- **Receipts, public**, on the operator's word: "any cuble spend should be
+  logged in the ledger very precisely, to be able to know what to revert
+  whenever it becomes a thing". A `find`, `room` or `mannequin` entry carries
+  `{ by, paid, at }`, and a find its `matches` too. No screen shows them.
+- An entry without one, written before, is nobody's, except a room, which names
+  its owner. So the server keeps no column of its own and no migration.
 
 ### An entry that says "as it was before"
 
@@ -85,9 +81,10 @@ in turn, slice 1 first.
   of today, so a failure halfway can be tried again.
 - `World.retire(marks)` becomes `World.forget(marks, account | null)`. In order:
   retire the marks, dismiss the sockets, then in one transaction write `undone`
-  over every entry with that `account`, let their beings go, and delete their
-  rows in `gift`, `taxed`, `place` and `waiting`. What the object holds in
-  memory (`struck`, `owed`, the figure) goes too.
+  over every entry of that `account`'s doing (a mannequin still out only loses
+  its receipt), let their beings go, and delete their rows in `gift`, `taxed`,
+  `place` and `waiting`. What the object holds in memory (`struck`, `owed`, the
+  figure) goes too.
 - **Not covered, on purpose**: a key deleted by hand in Drive, then "start
   over". The server cannot tell which ID that was without a link from the Google
   account to the ID, which the privacy page promises nobody has. The policy will
@@ -144,11 +141,11 @@ theirs about it.
 
 ### Tests
 
-- Migration: rooms, pockets and finds get their accounts; loose finds do not.
+- Receipts: on each kind of purchase, and kept by a mannequin that comes back.
 - `overlaid`, `alteredBy`, `keeping` and `bakedFrom` over an undone entry.
 - World: after `forget`, the room is for sale and the find can be taken again;
-  another player's are untouched; the public ledger names no taker; an order in
-  flight changes nothing.
+  another player's are untouched; the public ledger names the player by their
+  pocket alone; an order in flight changes nothing.
 - `/forget`: a session of another account deletes nothing; one with no session
   still retires.
 - Beings, one for each state above, the lit one through its shower and home.
@@ -265,9 +262,7 @@ Given in the "Cube beings" session, which relayed them here.
 
 - **One form for "as before"**, `undone`, for rooms, finds and pockets, rather
   than a nullable field on each kind.
-- **One column says whose an entry is**, so a deletion is one query rather than
-  a search by owner, by player and by taker. For rooms and pockets it repeats
-  what their JSON says; `write` is the only place that sets it.
+- **`doerOf` alone says whose an entry is**, by owner, player or receipt.
 - **Going home is reused whole** (`sated`, `homing`, `settle`). `by: null` is at
   once the erased name and the reason not to hunt, so no flag is added.
 - **A figure is an occupant of `Rooms`** by the paths players' bodies take, with
@@ -277,8 +272,7 @@ Given in the "Cube beings" session, which relayed them here.
 
 ## Decided against
 
-- **The taker in the public entry**: it would publish where each player has
-  been, for no reader.
+- **A private column for the taker**: a receipt says it, and more.
 - **The key's mark kept beside the public ID on the server**: it would cover
   every deletion, and let whoever holds the secret get from a Google account to
   an ID.

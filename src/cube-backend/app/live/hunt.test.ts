@@ -3,17 +3,17 @@ import { it } from 'node:test';
 
 import { roomKey } from '@/cube/entities/world';
 
-import { burns, idOf, living, mannequinOn, standing } from './world.test-kit';
+import { burning, idOf, living } from './world.test-kit';
 
 const ANNA = idOf(1);
 
 it('has a mannequin set alight run, wait by whoever lit it while they are away, and kill them at a step of theirs, over restarts', async () => {
-  const world = standing({ inhabited: living });
-  const { room, at, beat } = await mannequinOn(20);
-  world.clock.now = at;
-  const anna = await world.signedIn(ANNA);
-  await anna.stand(room);
-  await burns(anna);
+  const {
+    world,
+    page: anna,
+    room,
+    beat,
+  } = await burning(ANNA, { inhabited: living });
   const states = () =>
     new Set(
       anna.told.flatMap((event) =>

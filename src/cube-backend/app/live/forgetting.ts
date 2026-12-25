@@ -1,11 +1,15 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { thingOf } from '@/cube/shared/backend-protocol';
+
 import type { Beings } from '@/cube-backend/features/beings';
 
-import type { Floor } from './orders';
+import type { Floor } from './floor';
 
 /**
- * Has nothing be left of `account` at `now`: every thing that stands as it does
- * by their doing is as it was before, and the beings they set alight go home.
- * Runs inside one transaction.
+ * Has nothing be left of `account` at `now`: every thing they changed is as it
+ * was before, and the beings they set alight go home. Runs inside one
+ * transaction.
  */
 export function forgets(
   { ledger, write, struck, owed }: Floor,
@@ -13,8 +17,11 @@ export function forgets(
   account: string,
   now: number,
 ): void {
-  for (const thing of ledger.thingsOf(account)) {
-    write({ about: 'undone', thing }, null);
+  for (const entry of ledger.doneBy(account)) {
+    if (entry.about === 'mannequin' && entry.beat === null) {
+      // Still out, so its stand stays empty; it settles under no receipt.
+      write(pick(entry, 'about', 'room', 'beat'));
+    } else write({ about: 'undone', thing: thingOf(entry) });
   }
   beings.release(account, now);
   ledger.drop(account);

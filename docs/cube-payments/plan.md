@@ -46,8 +46,9 @@ and the elephant below implements it.
   is one for all (`IS_LIVE` in `cube/shared/backend-protocol`).
 - **A Durable Object per world** — balances and rooms under public IDs,
   purchases atomic; the R table.
-- **The public `ledger` branch** — a nightly snapshot of balances and rooms by
-  public ID, history kept. The nightly site build bakes the rooms into the page;
+- **The public `ledger` branch** — a nightly snapshot of balances, rooms, finds
+  and mannequins by public ID, with who paid for each change of the world, how
+  much and when, so that any can be undone; history kept. The nightly site build bakes the rooms into the page;
   the open connection to the world's Durable Object carries what changed since.
   `GET /ledger` answers anyone with it as it stands. That everything in it is
   public is a feature, on the operator's word: whoever sees a player pay can

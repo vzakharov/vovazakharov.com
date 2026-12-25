@@ -3,56 +3,59 @@ import {
   type News,
   overlaid,
   pocketOwnerOf,
+  thingOf,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   alteredBy,
+  roomKey,
   type WithAltered,
 } from '@/cube/entities/world';
+
+import type { WithSettle } from '@/cube-backend/features/beings';
 
 import type { WithAfter } from './commits';
 import type { WithLedger } from './players';
 
-/** Where word of what is written goes: to one player's pages, or to everybody's. */
-type Telling = {
-  tellPlayer: (account: string, news: News) => void;
-  tellAll: (news: News) => void;
-};
+/** Tells every page of `account`'s, or everybody's where that is null. */
+export type Tell = (account: string | null, news: News) => void;
 
 /** The world as the ledger has it, and the one way to write more of it. */
-export type Chronicle = WithAltered & {
-  /**
-   * Writes an entry that is `account`'s doing, null for nobody's. Once it has
-   * held, whoever it concerns is told of it, but never whose doing it is.
-   */
-  write: (writing: Writing, account: string | null) => void;
-};
+export type Chronicle = WithAltered &
+  WithSettle & {
+    /** Writes an entry, and has whoever it concerns told of it once it has held. */
+    write: (writing: Writing) => void;
+  };
 
 export function chronicleIn({
   ledger,
   after,
-  tellPlayer,
-  tellAll,
-}: WithLedger & WithAfter & Telling): Chronicle {
+  tell,
+}: WithLedger & WithAfter & { tell: Tell }): Chronicle {
   /** Every entry but players' pockets. */
   let lasting: Ledger = overlaid(new Map(), ledger.toldTo(null, 0));
   let altered: Altered = alteredBy(lasting);
-  return {
-    altered: () => altered,
-    write: (writing, account) => {
-      const entry = ledger.write(writing, account);
-      const news: News = { news: 'entries', entries: [entry] };
-      after(() => {
-        const owner = pocketOwnerOf(entry);
-        if (owner !== null) {
-          tellPlayer(owner, news);
-          return;
-        }
+  const write: Chronicle['write'] = (writing) => {
+    const entry = ledger.write(writing);
+    const news: News = { news: 'entries', entries: [entry] };
+    after(() => {
+      const owner = pocketOwnerOf(entry);
+      if (owner === null) {
         lasting = overlaid(lasting, [entry]);
         altered = alteredBy(lasting);
-        tellAll(news);
-      });
+      }
+      tell(owner, news);
+    });
+  };
+  return {
+    altered: () => altered,
+    write,
+    settle: (room, beat) => {
+      const back = { about: 'mannequin', room: roomKey(room), beat } as const;
+      // Its receipt outlives its being out.
+      const lit = lasting.get(thingOf(back));
+      write(lit?.about === 'mannequin' ? { ...lit, beat } : back);
     },
   };
 }

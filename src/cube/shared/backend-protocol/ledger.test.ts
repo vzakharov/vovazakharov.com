@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  doerOf,
   type Entry,
   type Ledger,
   overlaid,
@@ -76,6 +77,25 @@ describe('pocketOwnerOf', () => {
         undone(thingOf(find)),
       ].map((entry) => pocketOwnerOf(entry)),
       [PLAYER, PLAYER, null, null, null],
+    );
+  });
+});
+
+describe('doerOf', () => {
+  it('names the owner of a room and of a pocket, and whoever paid for the rest', () => {
+    const [find, pocket] = REPO;
+    assert.ok(find?.about === 'find' && pocket !== undefined);
+    const receipt = { by: PLAYER, paid: 7, at: 1 };
+    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
+    assert.deepEqual(
+      [
+        pocket,
+        { about: 'room', room: '9/1/2', owner: PLAYER, mount } as const,
+        { ...find, receipt },
+        find,
+        undone(thingOf(pocket)),
+      ].map((entry) => doerOf(entry)),
+      [PLAYER, PLAYER, PLAYER, null, null],
     );
   });
 });

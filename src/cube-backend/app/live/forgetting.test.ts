@@ -6,14 +6,13 @@ import { roomKey } from '@/cube/entities/world';
 
 import {
   BOX,
-  burns,
+  burning,
   deathIn,
   DEEP,
   FIRST_GIFT,
   idOf,
   living,
   LOT,
-  mannequinOn,
   ownerOf,
   standing,
   strike,
@@ -23,14 +22,24 @@ import {
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
+type World = ReturnType<typeof standing>;
+
 /** What the public ledger of `world` says each thing is. */
-const saidOf = ({ entries }: ReturnType<typeof standing>) =>
+const saidOf = ({ entries }: World) =>
   Object.fromEntries(
     entries().map((entry) => [
       entry.about === 'undone' ? entry.thing : `${entry.about}, as changed`,
       entry.about,
     ]),
   );
+
+/** The entries of the public ledger of `world` with `id` anywhere in them. */
+const naming = ({ entries }: World, id: string) =>
+  entries().filter((entry) => JSON.stringify(entry).includes(id));
+
+/** What the public ledger of `world` says of the mannequins ever lit. */
+const mannequinsOf = ({ entries }: World) =>
+  entries().flatMap((entry) => (entry.about === 'mannequin' ? [entry] : []));
 
 describe('a player who deletes their data', () => {
   it('leaves their room for sale and what they took where it lay', async () => {
@@ -71,22 +80,19 @@ describe('a player who deletes their data', () => {
     assert.ok(told.every((entry) => pocketOwnerOf(entry) !== ANNA));
   });
 
-  it('is in the public ledger by ID alone, and nobody is named as a taker', async () => {
+  it('is named in the public ledger by nothing but the pocket that was theirs', async () => {
     const world = standing();
-    const anna = await world.signedIn(ANNA);
+    const anna = await ownerOf(world, ANNA, FIRST_GIFT);
     await anna.stand(DEEP);
     await anna.ask(take);
-    const taken = world.entries().find(({ about }) => about === 'find');
-    assert.deepEqual(Object.keys(taken ?? {}).toSorted(), [
-      'about',
-      'room',
-      'seq',
-    ]);
+    assert.equal(naming(world, ANNA).length, 3);
     world.forget(ANNA);
     assert.deepEqual(saidOf(world), {
+      [`room/${roomKey(LOT)}`]: 'undone',
       [`find/${BOX}`]: 'undone',
       [`player/${ANNA}`]: 'undone',
     });
+    assert.equal(naming(world, ANNA).length, 1);
   });
 
   it('takes nothing of anybody else’s along', async () => {
@@ -142,22 +148,31 @@ describe('a player who deletes their data', () => {
     });
   });
 
-  it('has the mannequin they lit put itself out and go back to its stand', async () => {
-    const world = standing({ inhabited: living });
-    world.clock.now = (await mannequinOn(DEEP.n)).at;
-    const anna = await world.signedIn(ANNA);
-    await anna.ask({ do: 'free', count: 10_000 });
-    await anna.stand(DEEP);
-    await burns(anna);
-    const beats = () =>
-      world
-        .entries()
-        .flatMap((entry) => (entry.about === 'mannequin' ? [entry.beat] : []));
-    assert.deepEqual(beats(), [null]);
+  it('has the mannequin they lit put itself out and go back to its stand, naming nobody', async () => {
+    const { world } = await burning(ANNA, { inhabited: living });
+    assert.equal(naming(world, ANNA).length, 3);
     world.forget(ANNA);
+    const [out] = mannequinsOf(world);
+    assert.partialDeepStrictEqual(out, { room: BOX, beat: null });
+    assert.equal(naming(world, ANNA).length, 1);
     world.restart();
     world.elapse(48);
-    assert.equal(beats().length, 1);
-    assert.notEqual(beats()[0], null);
+    const [back, ...others] = mannequinsOf(world);
+    assert.equal(others.length, 0);
+    assert.notEqual(back?.beat, null);
+    assert.equal(back?.receipt, undefined);
+    assert.equal(naming(world, ANNA).length, 1);
+  });
+
+  it('has a mannequin that came back before then be as it was at first', async () => {
+    const { world, room, beat } = await burning(ANNA);
+    world.being(({ settle }) => {
+      settle(room, beat);
+    });
+    assert.equal(mannequinsOf(world)[0]?.receipt?.by, ANNA);
+    world.forget(ANNA);
+    assert.deepEqual(mannequinsOf(world), []);
+    assert.equal(saidOf(world)[`mannequin/${BOX}`], 'undone');
+    assert.equal(naming(world, ANNA).length, 1);
   });
 });
