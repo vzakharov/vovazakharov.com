@@ -116,7 +116,7 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),
 
-    /** The entries that name `account`, oldest first. */
+    /** The entries that stand by `account`'s doing, as `doerOf` has it, oldest first. */
     doneBy: (account: string): Entry[] =>
       entries().filter((each) => doerOf(each) === account),
 

@@ -32,7 +32,7 @@ repo; a page is built with the copy, and `overlaid` alone lays over it what the
 server tells. A deletion never takes an entry out: it writes `undone` over it,
 that the thing is as it was before anybody changed it. A mannequin still out has
 only its receipt taken off, its stand being empty until it is back. **The ledger
-is public**, and a purchase's receipt says who paid, how much and when, which no
-screen of the game shows. What else would tell on a player — where they stand, a
-death that waits for them, what a being is up to — stays in the server's own
-tables and never becomes an entry.
+is public**, and a purchase's receipt says who paid, how much and when. What
+else would tell on a player — where they stand, a death that waits for them,
+what a being is up to — stays in the server's own tables and never becomes an
+entry.

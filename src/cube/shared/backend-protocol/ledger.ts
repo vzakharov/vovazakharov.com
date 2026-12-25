@@ -61,9 +61,7 @@ const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
  * anybody changed it, `thing` being what `thingOf` answers for the entry it
  * replaces.
  *
- * Every entry is published in the repository, so there is one for each thing
- * players change and none for what leaves the world as it was: a trip, a
- * rising, a gift.
+ * Every entry is published in the repository.
  */
 export const ENTRY = z.discriminatedUnion('about', [
   BOUGHT.extend({
@@ -119,13 +117,13 @@ export function pocketOwnerOf(entry: Writing): string | null {
     : null;
 }
 
-/** The player who made a thing what `entry` says it is; null for nobody it names. */
+/** The player who made a thing what `entry` says it is; null where it does not say. */
 export function doerOf(entry: Writing): string | null {
   switch (entry.about) {
     case 'player': {
       return entry.player;
     }
-    // Which a room says without a receipt as well.
+    // Named even where there is no receipt.
     case 'room': {
       return entry.owner;
     }

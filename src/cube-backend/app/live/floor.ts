@@ -52,7 +52,7 @@ export type Floor = Rules &
     owed: Map<string, Due>;
   };
 
-/** How much later than it is over a thing may still be done something with, in seconds, for the wire's sake. */
+/** How long past its end a thing still counts, in seconds, to allow for the wire. */
 export const WIRE_S = 5;
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
@@ -85,8 +85,8 @@ export function charged(
 }
 
 /**
- * Has `orderer` pay `cubles` for what is to be changed in the world, whose entry
- * keeps the receipt; or says why they do not, and takes none.
+ * Has `orderer` pay `cubles` for a change of the world, and answers with the
+ * receipt for its entry; or says why they cannot, and takes none.
  */
 export function bought(
   floor: Floor,
