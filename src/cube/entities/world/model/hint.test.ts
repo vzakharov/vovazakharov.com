@@ -13,8 +13,8 @@ import { type Hung, wallMount } from './mount';
 import { planted } from './planted';
 import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
-import { type Room, roomKey } from './room';
-import { parent, stepped, STEPS, type View } from './rooms';
+import { type Room, roomKey, stepped, STEPS } from './room';
+import { parent, type View } from './rooms';
 import { lotSign, type Sold } from './sale';
 import type { DoorWall } from './wall-frame';
 

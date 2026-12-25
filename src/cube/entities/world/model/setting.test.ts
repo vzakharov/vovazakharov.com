@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { doorSides, mazeDoored } from './doorway';
 import { maze } from './maze';
 import { face } from './quad';
-import type { Room } from './room';
-import { opens, STEPS } from './rooms';
+import { type Room, STEPS } from './room';
+import { opens } from './rooms';
 import { closedSides, inPlace, settingOf } from './setting';
 import { traits } from './traits';
 

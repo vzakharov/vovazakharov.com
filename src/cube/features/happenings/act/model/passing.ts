@@ -4,6 +4,7 @@ import {
   blended,
   cross,
   forward,
+  type Heading,
   type Located,
   plus,
   type Quad,
@@ -116,10 +117,7 @@ const GUSTS = 3;
 const GUST = 4;
 
 /** Where a sheet of paper is `age` seconds after the first gust took it, and how it is turned. */
-export function sheetAt(
-  { chance }: Chanced,
-  age: number,
-): Located & { yaw: number } {
+export function sheetAt({ chance }: Chanced, age: number): Located & Heading {
   const gust = Math.min(age / GUST, GUSTS);
   const blown = smooth((gust % 1) * 2.2);
   const slid = (Math.floor(gust) + blown) / GUSTS;

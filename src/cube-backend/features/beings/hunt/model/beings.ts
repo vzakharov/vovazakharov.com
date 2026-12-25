@@ -28,29 +28,33 @@ import {
   wardedOff,
 } from './chase';
 
+export type WithSettle = {
+  /** Called when a being is a mannequin again, in its own `room`, for good, posed as in the act of `beat`. */
+  settle: (room: Room, beat: number) => void;
+};
+
 /**
  * What the world does for its beings, whatever keeps their rows; players are
  * told of it once the transaction it is done in has held. No revenant's door
  * opens before whoever has its room `seen`.
  */
-export type Doing = WithSeen & {
-  /** Puts a being before whoever watches its room, or takes it away by a null pose. */
-  show: (presence: Presence) => void;
-  /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
-  watched: (room: string) => boolean;
-  /** The presence id of the body of a player who is about, else null. */
-  bodyOf: (account: string) => string | null;
-  /** Whether `room` is one that `account` bought. */
-  isOwn: (account: string, room: string) => boolean;
-  /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
-  burnsUntil: (account: string) => number;
-  /** Called with the death of a being's quarry, once. */
-  kill: (account: string, death: Death) => void;
-  /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
-  owes: (account: string, sins: number) => void;
-  /** Called when a being is a mannequin again, in its own room, for good. */
-  settle: (room: Room, beat: number) => void;
-};
+export type Doing = WithSeen &
+  WithSettle & {
+    /** Puts a being before whoever watches its room, or takes it away by a null pose. */
+    show: (presence: Presence) => void;
+    /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
+    watched: (room: string) => boolean;
+    /** The presence id of the body of a player who is about, else null. */
+    bodyOf: (account: string) => string | null;
+    /** Whether `room` is one that `account` bought. */
+    isOwn: (account: string, room: string) => boolean;
+    /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
+    burnsUntil: (account: string) => number;
+    /** Called with the death of a being's quarry, once. */
+    kill: (account: string, death: Death) => void;
+    /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
+    owes: (account: string, sins: number) => void;
+  };
 
 /** Every call runs inside one transaction of the object that `rows` are in. */
 export type Beings = {

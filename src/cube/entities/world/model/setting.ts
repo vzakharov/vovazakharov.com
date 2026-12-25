@@ -6,8 +6,8 @@ import { doorSides, type Laid } from './doorway';
 import type { Placed } from './frame';
 import type { Quarter } from './hole';
 import type { Quad } from './quad';
-import type { InRoomOf, Room } from './room';
-import { opens, STEPS } from './rooms';
+import { type InRoomOf, type Room, STEPS } from './room';
+import { opens } from './rooms';
 import type { RolledTraits } from './traits';
 import type { Walls } from './walls';
 

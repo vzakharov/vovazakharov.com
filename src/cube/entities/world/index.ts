@@ -159,6 +159,9 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type Step,
+  stepped,
+  STEPS,
 } from './model/room';
 export { calledAs } from './model/room-number';
 export {
@@ -169,9 +172,6 @@ export {
   type Sight,
   sight,
   slabRooms,
-  type Step,
-  stepped,
-  STEPS,
   straightSteps,
   type View,
   withBelow,

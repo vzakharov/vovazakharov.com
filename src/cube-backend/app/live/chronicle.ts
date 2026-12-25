@@ -8,10 +8,11 @@ import {
 import {
   type Altered,
   alteredBy,
-  type Room,
   roomKey,
   type WithAltered,
 } from '@/cube/entities/world';
+
+import type { WithSettle } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Commits } from './commits';
 import type { WithLedger } from './players';
@@ -25,15 +26,8 @@ export type Chronicle = WithAltered & {
   write: (writing: Writing) => void;
 };
 
-/** The world as the ledger has it. */
-export type Kept = {
-  chronicle: Chronicle;
-  /**
-   * Has `room`'s mannequin be back for good, posed as in the act of `beat`, its
-   * entry keeping the receipt of whoever lit it.
-   */
-  settle: (room: Room, beat: number) => void;
-};
+/** The chronicle; a mannequin it has `settle` keeps the receipt of whoever lit it. */
+export type Kept = WithSettle & { chronicle: Chronicle };
 
 /** The world as `ledger` has it, `tell` hearing `after` it has held of whatever is written. */
 export function keptIn(

@@ -4,6 +4,7 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { Counted } from '@/cube/shared/lib/clock';
 import {
+  type Heading,
   type Located,
   type Meddled,
   roomKey,
@@ -133,7 +134,7 @@ export function phoneIn(
 }
 
 /** A sheet of paper loose in a room: the beat it is, where it is and how it is turned. */
-export type Sheeted = Counted & Located & { yaw: number };
+export type Sheeted = Counted & Located & Heading;
 
 /**
  * The sheet of paper in `setting`'s room on floor `n` at `now`, seconds since

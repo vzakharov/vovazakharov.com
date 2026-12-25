@@ -18,6 +18,24 @@ export const isRoom = (n: number, x: bigint, y: bigint): boolean => {
   return x >= 0n && y >= 0n && x < rooms && y < rooms;
 };
 
+/** The four steps to a neighbour, clockwise seen from above: east first. */
+export const STEPS = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+] as const;
+export type Step = (typeof STEPS)[number];
+/** Something on one side of a room. */
+export type Sided = { step: Step };
+
+/** The room one step from `room` towards `[dx, dy]`. */
+export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({
+  n,
+  x: x + BigInt(dx),
+  y: y + BigInt(dy),
+});
+
 /** A key naming one room, for sets and maps of rooms. */
 export const roomKey = ({ n, x, y }: Room): string => `${n}/${x}/${y}`;
 
