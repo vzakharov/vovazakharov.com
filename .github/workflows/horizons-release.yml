@@ -1,4 +1,4 @@
-name: Build Horizons 2.6.1 release files
+name: Build Horizons 2.7 release files
 on:
   push:
     branches: [codex/build-horizons-studio-2-1]
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 87349e4ef45735175d357444c43f908b894c3a2d
+          ref: 452a73d26fde60949f0e26689563c2c0855ce873
           persist-credentials: false
           sparse-checkout: studio
       - name: Prepare the offline renderer
@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg
           python3 -m venv env
-          env/bin/python -m pip install -r studio/requirements.txt
+          env/bin/python -m pip install -r studio/requirements.txt ziglang==0.14.1
       - name: Synthesize the eleven parts and export the REAPER session
         working-directory: studio
         env:
@@ -28,14 +28,32 @@ jobs:
         run: |
           source ../env/bin/activate
           python -m unittest discover -s tests
+          python -m unittest discover -s compare
           python -m offline.horizons build ../Horizons
           mkdir -p ../assets ../Horizons/Rebuild
-          cp -r *.py plugins songs offline tests README.md requirements.txt ../Horizons/Rebuild/
+          cp -r *.py plugins songs offline compare tests README.md requirements.txt ../Horizons/Rebuild/
           cp offline/README.md '../Horizons/Read me.md'
           cd ..
           mv Horizons/*.wav assets/
-          ffmpeg -loglevel error -i assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.6.1 instrumental)" -b:a 320k assets/Horizons.mp3
+          ffmpeg -loglevel error -i assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.7 instrumental)" -b:a 320k assets/Horizons.mp3
           zip -qr assets/Horizons-Offline.zip Horizons -x '*.pyc' '*__pycache__*'
+      - name: Compile the real-time VST3s and export the MIDI project
+        working-directory: studio
+        run: |
+          source ../env/bin/activate
+          for arch in x86_64-linux x86_64-macos aarch64-macos x86_64-windows-gnu; do
+            python plugins/build.py "$arch"
+          done
+          python session.py songs/horizons build/Studio --alternates
+          mkdir -p build/Studio/Rebuild/build/sdk build/Studio/Plug-ins
+          cp -r ../Horizons/Rebuild/. build/Studio/Rebuild/
+          cp build/sdk/vst3_c_api.h build/Studio/Rebuild/build/sdk/
+          cp -r build/{x86_64-*,aarch64-macos} build/Studio/Plug-ins/
+          cp plugins/Steinberg-LICENSE.txt build/Studio/Plug-ins/
+          cp README.md 'build/Studio/Read me.md'
+          cp songs/horizons/README.md 'build/Studio/Song notes.md'
+          cd build
+          zip -qr ../../assets/Horizons-Live.zip Studio -x '*.pyc' '*__pycache__*' '*.lib' '*.pdb'
       - name: Include the matching published score
         working-directory: assets
         env:
@@ -67,6 +85,6 @@ jobs:
         run: |
           set -eu
           repo=vzakharov/vovazakharov.com
-          gh api "repos/$repo/releases/497306210" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.6.1" and .target_commitish=="87349e4ef45735175d357444c43f908b894c3a2d" and (.assets | length)==0'
+          gh api "repos/$repo/releases/497336264" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.7" and .target_commitish=="452a73d26fde60949f0e26689563c2c0855ce873" and (.assets | length)==0'
           sha256sum -c SHA256SUMS.txt
-          gh release upload horizons-studio-v2.6.1 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
+          gh release upload horizons-studio-v2.7 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
