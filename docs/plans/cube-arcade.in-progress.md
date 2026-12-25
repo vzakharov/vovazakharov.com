@@ -294,6 +294,27 @@ machines than dice to tell them apart**: a machine's number comes of its room's
 `grain`, one 32-bit word, so a floor holds at most about 4 billion rooms' worth
 of different machines and then repeats.
 
+On which, and on my having said I leave it so:
+
+> but what about "nestings"? first, they can be virtually unlimited (we can have
+> nestings within nestings), second even with a fixed number I guess we can
+> quickly reach a 10e37 (or more)?
+
+> on the other hand -- "finding an exact twin" could be an achievement in itself
+
+Right about the language: 565,000 of the one-act sentences have doors, so each
+door deeper multiplies by that, and five deep passes 10^37; so do three acts
+with a door each. The machines had doors one deep and never in a game of several
+acts, for no reason but that nobody had written it: now any act may have them,
+and what is behind one may too.
+
+The dice stay narrow, because of his second thought. Two rooms of a floor with
+one `grain` hold the same machines, and floor 10 has exactly one such pair with
+machines in both: rooms (48, 403) and (212, 200), five machines each, 261 rooms
+apart. **A twin is found by one's own score**: bests are kept by sentence in the
+player's browser, so a machine never touched already has their name on its
+table. Sitting down at it says so.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
