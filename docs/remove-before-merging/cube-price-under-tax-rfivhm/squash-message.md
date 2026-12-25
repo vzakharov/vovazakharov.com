@@ -12,11 +12,14 @@ While the tax counts down, any press that does something there takes it
 at once, after its own price. So the price says both: "Matchbox 7 + tax
 20", and likewise for lighting a match, buying a room and going to one
 from the menu. The tax is left off where the purse covers the price
-alone, since the server then forgives it.
+alone, since the server then forgives it. A tax already taken says
+"paid", or it would read as one more price.
 
 What else comes up near the top hung at a height of its own, and covered
 the price or was covered. The tags, the balance, the day's cubles and
-the row of matchboxes now stack in one column.
+the row of matchboxes now stack in one column. A phone's "Tap to use
+what is in reach" is gone from there: each thing's own hint says it. And
+the row no longer comes back by itself whenever a walk begins anew.
 
 The tax rehearsal plays each of these presses against the local Worker,
 on desktop and on a phone, and fails when a price is hidden, covered or
