@@ -45,7 +45,7 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       # vova's cube talks to a Worker of its slot's own, with a world of its
-      # own: a page and the server of another branch may not read one ledger.
+      # own: a page fails on a ledger entry of a kind only another branch knows.
       - name: Deploy the preview Worker
         if: env.SITE == 'vova'
         env:

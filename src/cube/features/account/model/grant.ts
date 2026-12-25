@@ -23,7 +23,10 @@ export type Pass = { bearer: string; endsAt: number };
  */
 export type Grant = { pass: Pass; refresh: string | null };
 
-/** Google honours a refresh token no more: the player took access back, or it lay unused for months. */
+/**
+ * The cube has no way into the player's Drive until they sign in anew: Google
+ * honours the refresh token no more, or the folder has gone to a new account.
+ */
 export class WithdrawnError extends Error {
   constructor() {
     super('Google no longer opens your Drive to the cube');

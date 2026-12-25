@@ -103,10 +103,11 @@ items:
     text: 'The revenant’s door. Floor 30 would take it fifty years to cross on foot. So a revenant nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
   - id: being-names
     type: sticky
-    updated: [2026-12-23T15:25:18.000Z, agent:cube]
+    updated: [2026-12-25T18:20:01.000Z, agent:cube]
     box: [12528, 8690, 380, yellow]
     icon: 🗣️
-    text: 'A player’s ID can be said out loud: mey-buzbof. It is spelled in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”'
+    text: 'Every player has a name to say out loud, first name and surname: Mey Buzbof. It is their ID in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”. Then rooms got names made the same way, in capitals, on signs. Six syllables now borrow a J'
+    fresh: true
   - id: being-face
     type: sticky
     updated: [2026-12-23T15:25:19.000Z, agent:cube]
@@ -182,10 +183,11 @@ items:
     text: 'Your inventory is an album of matchboxes. Keys 1 to 9 take them out, and 8 matches fit in each'
   - id: being-img-sold
     type: image
-    updated: [2026-12-23T15:25:31.000Z, agent:cube]
+    updated: [2026-12-25T18:20:03.000Z, agent:cube]
     box: [13102, 9320, 626]
     src: images/beings-sold.webp
     text: 'A sold room says whose it is'
+    fresh: true
   - id: being-img-portal
     type: image
     updated: [2026-12-23T17:35:07.000Z, agent:cube]

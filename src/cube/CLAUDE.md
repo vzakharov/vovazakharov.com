@@ -8,9 +8,14 @@ catches a breach of any of them:
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
   that procedure's working, and allowed. The one thing drawn elsewhere is the
   lettering of signs, posters and badges, which a canvas draws because WebGPU
+<<<<<<< HEAD
   draws no text. **A player's own drawing is theirs, not ours**: it is kept as
   the strokes their pens made, never as an image, and drawn anew from them on
   every page.
+=======
+  draws no text, and with it the ID photo on a badge.
+
+>>>>>>> origin/claude/cube-keeping-8EhGS
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what

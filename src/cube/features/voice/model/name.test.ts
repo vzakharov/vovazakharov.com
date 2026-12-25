@@ -34,10 +34,19 @@ describe('syllabled', () => {
 
   it('reads the letters as English would', () => {
     assert.deepEqual(
-      ['mey', 'buz', 'bof', 'cel', 'coc', 'xix', 'guy'].map((each) =>
+      ['mey', 'buz', 'bof', 'cel', 'coc', 'xix', 'guy', 'jig'].map((each) =>
         syllabled(each).join(' '),
       ),
-      ['m ey', 'b ah z', 'b aa f', 's eh l', 'k aa k', 'z ih k s', 'g ay'],
+      [
+        'm ey',
+        'b ah z',
+        'b aa f',
+        's eh l',
+        'k aa k',
+        'z ih k s',
+        'g ay',
+        'jh ih g',
+      ],
     );
     assert.deepEqual(
       ['eb', 'c'].map((each) => syllabled(each).join(' ')),
@@ -47,13 +56,13 @@ describe('syllabled', () => {
 
   it('takes nothing that is no syllable', () => {
     assert.throws(() => syllabled('aba'));
-    assert.throws(() => syllabled('jab'));
+    assert.throws(() => syllabled('baj'));
   });
 });
 
 describe('named', () => {
-  it('leans on the first syllable and on the one after the hyphen', () => {
-    const { sounds } = named('mey-buzbof');
+  it('leans on the first name and on the surname', () => {
+    const { sounds } = named('Mey Buzbof');
     const leant = sounds.filter(({ stress }) => stress === true);
     assert.deepEqual(
       leant.map(({ phone }) => phone),
@@ -61,10 +70,30 @@ describe('named', () => {
     );
   });
 
+  it('breaks between a first name and a surname, and nowhere in one name', () => {
+    const [two, one] = ['Mey Buzbof', 'Cbabbab'].map((name) =>
+      named(name)
+        .sounds.map(({ phone }) => phone)
+        .join(' '),
+    );
+    assert.equal(two, 'm ey pau b ah z b aa f');
+    assert.equal(one, 'k ah b ae b b ae b');
+  });
+
   it('lasts as long whichever syllables it is of', () => {
     const voice = callerOf(1, 1);
-    const short = ['b', 'eb', 'cab', 'cbab', 'zebcab', 'cbabbab', 'eb-babbab'];
-    const whole = EVERY.map((each) => `${each}-${each}${each}`);
+    const short = [
+      'B',
+      'Eb',
+      'Cab',
+      'Cbab',
+      'Zebcab',
+      'Cbabbab',
+      'Eb Babbab',
+      'Jag',
+      'Jig Jinjeg',
+    ];
+    const whole = EVERY.map((each) => `${each} ${each}${each}`);
     for (const name of [...short, ...whole]) {
       const { sounds } = named(name);
       const line = { text: name, phones: sounds, tune: 'fall' } as const;

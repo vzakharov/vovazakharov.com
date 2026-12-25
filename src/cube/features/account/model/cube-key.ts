@@ -21,6 +21,6 @@ export const keptKey = async (token: string): Promise<string | null> =>
 export const keepKey = async (token: string, key: string): Promise<void> =>
   folder.write(token, FILE, { key });
 
-/** What `key` is told from any other by, and not to be had back from. */
+/** A fingerprint of `key`, from which nobody can work the key out. */
 export const markOf = async (key: string): Promise<string> =>
   digest(base64urlBytes(key));

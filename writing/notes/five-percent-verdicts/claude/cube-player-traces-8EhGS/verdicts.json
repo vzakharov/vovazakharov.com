@@ -1,0 +1,11 @@
+{
+  "pr": 322,
+  "verdicts": [
+    {
+      "comment": 5055611112,
+      "about": "Leave slurs and swear words out of the count that names rooms",
+      "verdict": 0.5,
+      "why": "Took the problem, not the remedy: nothing is skipped, and the naming package itself respells six syllables with a j, so no other name or number moves. The swear words that are not slurs stay on purpose."
+    }
+  ]
+}

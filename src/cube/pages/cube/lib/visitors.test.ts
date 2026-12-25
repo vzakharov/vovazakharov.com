@@ -136,7 +136,7 @@ describe('nearby walkers', () => {
     assert.deepEqual(positions(), []);
   });
   it('keeps the badge a body was last told of with, as it walks and as it snaps', () => {
-    const badge = 'mey-buzbof';
+    const badge = 'Mey Buzbof';
     const named = moved(undefined, source, 0, { badge });
     const on = moved(named, { ...source, u: 0.6 }, MOVE_MS, { badge });
     assert.equal(bodyOn(on, MOVE_MS).badge, badge);

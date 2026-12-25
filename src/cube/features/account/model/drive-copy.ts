@@ -103,10 +103,14 @@ export function driveCopy(
     timer ??= setTimeout(write, wait);
   };
 
-  /** Merges the copies once the write before is through, telling how it went. */
-  const carried = async (to: Link): Promise<Kept | null> => {
+  const unschedule = (): void => {
     clearTimeout(timer);
     timer = undefined;
+  };
+
+  /** Merges the copies once the write before is through, telling how it went. */
+  const carried = async (to: Link): Promise<Kept | null> => {
+    unschedule();
     const before = last;
     const working = (async () => {
       await before;
@@ -134,7 +138,7 @@ export function driveCopy(
 
   /** Writes with nobody waiting for it: how it goes, `told` hears. */
   function write(): void {
-    timer = undefined;
+    unschedule();
     if (link === null) return;
     carried(link).catch((error: unknown) => {
       if (!(error instanceof WithdrawnError)) reportError(error);
@@ -173,8 +177,7 @@ export function driveCopy(
     },
     shut: async () => {
       link = null;
-      clearTimeout(timer);
-      timer = undefined;
+      unschedule();
       await last;
     },
   };
