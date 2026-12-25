@@ -64,6 +64,18 @@ describe('the address of a game', () => {
     }
   });
 
+  it('carries every digit of a number as long as the cube has', () => {
+    const number = '907199254740993'.repeat(4).slice(0, 48);
+    for (const text of [
+      `gather by touch as walk in maze #${number}`,
+      `gather by touch as walk in maze #${number} heat 0.6`,
+      `gather by enter (hunt by shoot as float in open) as walk in maze heat 1.2 #${number}`,
+    ]) {
+      readsBack(text);
+      assert.ok(addressOf({ text }).includes(number));
+    }
+  });
+
   it('carries whatever the dice write', () => {
     for (let n = 1; n <= 20; n += 1) {
       const thrown = `anything heat 1.35 then hunt by shoot heat 2 #${String(n)}`;
