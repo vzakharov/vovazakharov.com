@@ -3,15 +3,22 @@ import { describe, it } from 'node:test';
 
 import {
   type DoorWall,
+  type Find,
   isSameWall,
   type Pose,
   type Shelf,
   type WallMounted,
 } from '@/cube/entities/world';
 
-import { EYE_HEIGHT, standingAt, type Ways } from '../../body/index.test-only';
+import type { InHand } from '../../body';
+import {
+  EYE_HEIGHT,
+  standingAt,
+  takenOut,
+  type Ways,
+} from '../../body/index.test-only';
 import { FRAME, use } from '../../play.test-kit';
-import { aimOf, type Pressable } from './aim';
+import { aimFor, aimOf, NONE_AROUND, type Pressable, targetOf } from './aim';
 import { play } from './play';
 
 /** The east wall of floor 3's room (1, 2), a door. */
@@ -40,9 +47,16 @@ const at = (u: number, v: number, yaw: number): Pose => ({
   elevation: 0,
 });
 
-const all: Pressable = { shelf: null, sign: SIGN, isDoor };
+const all: Pressable = { ...NONE_AROUND, shelf: null, sign: SIGN, isDoor };
 
 describe('aimOf', () => {
+  it('answers a phone within reach and looked at', () => {
+    const rung = { ...all, sign: null, phone: [0.5, 0, 0.3] as const };
+    assert.equal(aimOf(at(0.35, 0.3, 0), rung)?.at, 'phone');
+    assert.equal(aimOf(at(0.35, 0.3, Math.PI), rung), null);
+    assert.equal(aimOf(at(0.25, 0.3, 0), rung), null);
+  });
+
   it('answers the door or the sign, whichever the gaze is nearer', () => {
     assert.equal(aimOf(at(0.7, 0.75, 0), all)?.at, 'door');
     assert.equal(aimOf(at(0.7, 0.75, -0.35), all)?.at, 'sign');
@@ -64,8 +78,8 @@ describe('aimOf', () => {
   it('opens the door looked at, not the nearer one beside it', () => {
     const south: DoorWall = { ...DOOR, isEast: false };
     const cornered: Pressable = {
+      ...NONE_AROUND,
       shelf: null,
-      sign: null,
       isDoor: (wall) => isDoor(wall) || isSameWall(wall, south),
     };
     const ten = (10 * Math.PI) / 180;
@@ -77,7 +91,58 @@ describe('aimOf', () => {
 
   it('answers nothing out of reach, or with nothing there', () => {
     assert.equal(aimOf(at(0.2, 0.75, 0), all), null);
-    assert.equal(aimOf(at(0.7, 0.75, 0), { shelf: null, sign: null }), null);
+    assert.equal(
+      aimOf(at(0.7, 0.75, 0), { ...NONE_AROUND, shelf: null }),
+      null,
+    );
+  });
+});
+
+describe('aimFor', () => {
+  const pose = at(0.35, 0.3, 0);
+  const spot = [0.5, 0, 0.3] as const;
+  const find: Find = {
+    room: { n: 3, x: 1n, y: 2n },
+    at: spot,
+    yaw: 0,
+    as: 'matches',
+    matches: 1,
+  };
+  const held: InHand = { ...takenOut('9/0/1'), handsUp: 1 };
+  const lit: InHand = { ...held, state: 'lit' };
+  const around: Pressable = { ...NONE_AROUND, shelf: null };
+
+  it('takes a find and answers a phone whatever is in the hands, a lit match too', () => {
+    for (const match of [null, held, lit]) {
+      const body = { pose, match };
+      assert.equal(aimFor(body, { ...around, find })?.at, 'find');
+      assert.equal(aimFor(body, { ...around, phone: spot })?.at, 'phone');
+    }
+  });
+
+  it('leaves a find by a mannequin alone while a match is to be put to them', () => {
+    const both = { ...around, find, chest: spot };
+    assert.equal(aimFor({ pose, match: lit }, both), null);
+    assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
+  });
+});
+
+describe('targetOf', () => {
+  const pose = at(0.35, 0.3, 0);
+  const chest = [0.5, 0.2, 0.3] as const;
+  const held: InHand = { ...takenOut('9/0/1'), handsUp: 1 };
+
+  it('is a mannequin within reach, for a match lit or ready to be', () => {
+    assert.equal(targetOf({ pose, match: held }, { chest }), chest);
+    const match = { ...held, state: 'lit' } as const;
+    assert.equal(targetOf({ pose, match }, { chest }), chest);
+    assert.equal(targetOf({ pose: at(0.2, 0.3, 0), match }, { chest }), null);
+  });
+
+  it('is nothing with no match, or one not held up yet', () => {
+    assert.equal(targetOf({ pose, match: null }, { chest }), null);
+    const match = { ...held, handsUp: 0.5 };
+    assert.equal(targetOf({ pose, match }, { chest }), null);
   });
 });
 
@@ -95,7 +160,7 @@ describe('play, pressed by a sign and a door', () => {
       FRAME,
       doored,
       null,
-      SIGN,
+      { ...NONE_AROUND, sign: SIGN },
     );
     assert.ok(toDoor.door !== null);
     const toSign = play(
@@ -104,7 +169,7 @@ describe('play, pressed by a sign and a door', () => {
       FRAME,
       doored,
       null,
-      SIGN,
+      { ...NONE_AROUND, sign: SIGN },
     );
     assert.equal(toSign.door, null);
   });

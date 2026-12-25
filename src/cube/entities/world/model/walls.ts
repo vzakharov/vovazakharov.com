@@ -1,6 +1,7 @@
+import { memo } from '@/dice/shared/lib/memo';
+
 import { isPassableEast, isPassableSouth } from './doorways';
 import type { RolledMaze } from './maze';
-import { memo } from './memo';
 import { isRoom, roomKey } from './room';
 
 /**

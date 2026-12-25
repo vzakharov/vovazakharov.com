@@ -1,4 +1,4 @@
-import type { Labeled } from '@/kernel/shared/typings';
+import type { Labeled, Openable } from '@/kernel/shared/typings';
 
 import { bounds } from '@/cube/shared/lettering';
 
@@ -28,7 +28,7 @@ type CublesProps = Labeled & { sum: number };
  * The cubles mark in text, a cap height tall, inked in the text's colour: the
  * strokes the sign boards letter, as an SVG.
  */
-function CublesMark({ label }: Labeled) {
+export function CublesMark({ label }: Labeled) {
   return (
     <>
       <svg className={classes['cublesMark']} {...{ viewBox }} aria-hidden>
@@ -58,3 +58,9 @@ export function Cubles({ sum, label }: CublesProps) {
     </>
   );
 }
+
+/** What a component that shows a sum calls cubles. */
+export type WithCubles = { cubles: string };
+
+/** A dialog that shows sums. */
+export type CublesDialog = Openable & WithCubles;

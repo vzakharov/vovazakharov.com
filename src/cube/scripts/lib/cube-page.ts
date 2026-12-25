@@ -24,9 +24,10 @@ import {
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
-/** The page's viewport, which every frame is the size of. */
+/** The page's viewport, and so a frame's size, where a script names no other. */
 export const VIEWPORT = { width: 1280, height: 800 };
-const { width: WIDTH, height: HEIGHT } = VIEWPORT;
+/** The viewport of a phone held upright. */
+export const PHONE = { width: 390, height: 780 };
 /** How long the page gets to compile, load and install its hook. */
 const HOOK_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
@@ -58,11 +59,12 @@ async function until(tab: Tab, expression: string) {
   });
 }
 
+/** What a frame shows, as its file is named, and its instant. */
+export type Timed = { what: string; instant: number };
+
 /** What a script does with `/cube` once its hook is up. */
 export type CubePage = {
-  /**
-   * Stages a frame and saves it as `file`.
-   */
+  /** Stages a frame and saves it as `file`, a JPEG by its name or a PNG. */
   shoot: (file: string, ...staged: Staged) => Promise<void>;
   /**
    * Puts the eye outside the cube at `eye`, seeing through `lens` — the
@@ -75,6 +77,16 @@ export type CubePage = {
     lens?: OutsideLens,
     among?: OutsideSet,
   ) => Promise<void>;
+  /** Shows the matches' line `prompt`, or none, until the next call. */
+  prompt: (prompt: Parameters<CubePlayHook['setMatches']>[0]) => Promise<void>;
+  /** Opens the inventory of a player who has `held`. */
+  openInventory: (
+    held: Parameters<CubePlayHook['openInventory']>[0],
+  ) => Promise<void>;
+  /** Shows the row of matchboxes of a player who has `held`, and is held still there, one of them `out`. */
+  carry: (carried: Parameters<CubePlayHook['carry']>[0]) => Promise<void>;
+  /** Makes the page a phone's from here on: a small upright touch screen. */
+  asPhone: () => Promise<void>;
   /** Stops the page's clock at `ms` since the epoch. */
   setClock: (ms: number) => Promise<void>;
   /**
@@ -127,10 +139,12 @@ const tiled = (images: readonly string[], columns: number): string => `
 /**
  * Runs `script` against `/cube?play` on the dev server, in a Chromium that
  * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
- * how fast. Prints the adapter, and fails on any error the page reported.
+ * how fast. Prints the adapter, and fails on any error the page reported. A
+ * `viewport` smaller than the usual one draws the faster for it.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
+  viewport = VIEWPORT,
 ): Promise<void> {
   const browser = await launch(WEBGPU_FLAGS);
   // A page that reported an error may never draw the frame the script waits
@@ -162,7 +176,12 @@ export async function withCubePage(
     const shot = async (file: string, set: string): Promise<void> => {
       await run(set);
       const { data } = captured.parse(
-        await tab.send('Page.captureScreenshot', { format: 'png' }),
+        await tab.send(
+          'Page.captureScreenshot',
+          file.endsWith('.jpg')
+            ? { format: 'jpeg', quality: 85 }
+            : { format: 'png' },
+        ),
       );
       save(file, data);
     };
@@ -190,8 +209,7 @@ export async function withCubePage(
               clip: {
                 x: 0,
                 y: 0,
-                width: WIDTH,
-                height: HEIGHT,
+                ...viewport,
                 scale: SHEET_SCALE,
               },
             }),
@@ -206,6 +224,23 @@ export async function withCubePage(
           }),
         );
       },
+      prompt: async (prompt) => run(call('setMatches', source(prompt))),
+      openInventory: async (held) => run(call('openInventory', source(held))),
+      carry: async (carried) => {
+        await run(call('carry', source(carried)));
+        // The row fades on the page's clock, which a slow frame outlasts.
+        await run(
+          "for (const told of document.getAnimations()) if (told.animationName?.includes('row-told')) { told.pause(); told.currentTime = 500; }",
+        );
+      },
+      asPhone: async () => {
+        await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+        await tab.send('Emulation.setDeviceMetricsOverride', {
+          ...PHONE,
+          deviceScaleFactor: 2,
+          mobile: true,
+        });
+      },
       setClock: async (ms) => {
         await tab.evaluate(call('setClock', String(ms)), z.unknown());
       },
@@ -216,8 +251,7 @@ export async function withCubePage(
       const tab = await openTab(browser, report);
       await watchPageErrors(tab, report);
       await tab.send('Emulation.setDeviceMetricsOverride', {
-        width: WIDTH,
-        height: HEIGHT,
+        ...viewport,
         deviceScaleFactor: 1,
         mobile: false,
       });

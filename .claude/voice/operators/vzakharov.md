@@ -36,3 +36,7 @@ matters to him, not that it needs a full stop.
 Stop-words, in anything written for me to read — chat, plans, boards, PRs —
 because each marks slop, text produced rather than meant: "load-bearing" (say
 what the thing holds up), "quietly" (say what happened and who did not notice).
+
+When I suggest copy for a game or a site, say whether it can be better, and how,
+in the reply that reports it built: "going forward, tell me if the copy I
+suggest in the game has to be improved, i'm not a native English speaker".

@@ -1,7 +1,7 @@
 /**
- * Writes what the cube's voices say as WAV files to listen to, with a
- * `manifest.json` beside them naming each file's set, floor, speaker and line
- * as written.
+ * Writes what the cube's voices say, and the screams of three mannequins, as
+ * WAV files to listen to, with a `manifest.json` beside them naming each file's
+ * set, floor, speaker and line as written.
  *
  *   pnpm voice:cube                  # into tmp/cube-voice/
  *   pnpm voice:cube --out some/dir
@@ -12,6 +12,7 @@ import path from 'node:path';
 
 import {
   lineFor,
+  mannequinCries,
   type Moment,
   type Speaker,
   utter,
@@ -50,12 +51,15 @@ const SETS = {
   somewhere: takes('somewhere', ['hello', 'numbers', 'laugh', 'lullaby'], DOWN),
 };
 
+/** The mannequins on fire, by their seeds, each in a voice of its own. */
+const MANNEQUINS = [11, 12, 14] as const;
+
 const padded = (n: number) => String(n).padStart(2, '0');
 
 function main(): void {
   const out = flag('out') ?? 'tmp/cube-voice';
   mkdirSync(out, { recursive: true });
-  const manifest = Object.entries(SETS).flatMap(([set, said]) =>
+  const manifest: object[] = Object.entries(SETS).flatMap(([set, said]) =>
     said.map(({ speaker, moment, floor, grain }, n) => {
       const line = lineFor(moment, floor, grain);
       const file = `${set}-${padded(n + 1)}-floor-${padded(floor)}-${moment}.wav`;
@@ -66,6 +70,22 @@ function main(): void {
       return { file, set, floor, speaker, moment, line: line.text };
     }),
   );
+  const cries = mannequinCries(RATE);
+  for (const seed of MANNEQUINS) {
+    const said = Array.from({ length: 8 }, (_, turn) => ({
+      name: `scream-${padded(turn + 1)}`,
+      cry: cries.scream(seed, turn),
+    }));
+    for (const { name, cry } of [
+      ...said,
+      { name: 'relief', cry: cries.relief(seed) },
+    ]) {
+      cry.render(Infinity);
+      const file = `mannequin-${padded(seed)}-${name}.wav`;
+      writeFileSync(path.join(out, file), wavOf(cry.samples, RATE));
+      manifest.push({ file, set: 'mannequin', seed, line: name });
+    }
+  }
   writeFileSync(
     path.join(out, 'manifest.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,

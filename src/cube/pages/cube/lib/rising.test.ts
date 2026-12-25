@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  arrivedHome,
+  arrivedOn,
+  decodeAddress,
+  encodeAddress,
+  planted,
+  type Purse,
+  roomAt,
+  roomKey,
+} from '@/cube/entities/world';
+import { EYE_HEIGHT } from '@/cube/features/player';
+
+import {
+  backFrom,
+  backWhere,
+  carriedTo,
+  nearestRoom,
+  risenFrom,
+} from './rising';
+
+const nearest = (from: string, ...rooms: string[]) =>
+  nearestRoom(
+    rooms.map((key) => roomAt(key)),
+    roomAt(from),
+  );
+
+describe('nearestRoom', () => {
+  it('takes the nearest floor before the nearest room of it', () => {
+    assert.deepEqual(nearest('9/200/200', '7/50/50', '8/0/0'), roomAt('8/0/0'));
+  });
+
+  it('measures across a floor from under or over where they died', () => {
+    assert.deepEqual(
+      nearest('9/200/200', '8/0/0', '8/101/100', '8/40/90'),
+      roomAt('8/101/100'),
+    );
+    assert.deepEqual(
+      nearest('8/100/100', '9/10/10', '9/203/201', '9/240/200'),
+      roomAt('9/203/201'),
+    );
+  });
+
+  it('finds none among none', () => {
+    assert.equal(nearest('9/1/1'), null);
+  });
+});
+
+const MOUNT = { at: { u: 0, v: 0.5 }, facing: { u: 1, v: 0 }, onPost: false };
+
+const purse = (...rooms: string[]): Purse => ({
+  balance: 0,
+  matchboxes: [],
+  holdings: new Map(rooms.map((key) => [key, MOUNT])),
+});
+
+describe('risenFrom', () => {
+  it('is asleep on the shore for who owns no room, or is not known', () => {
+    assert.equal(risenFrom(roomAt('9/1/1'), purse()).ashore, 'asleep');
+    assert.equal(risenFrom(roomAt('9/1/1'), null).ashore, 'asleep');
+  });
+
+  it('stands in the room bought', () => {
+    const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const { ashore, pose } = risen;
+    assert.deepEqual(pose, arrivedHome(roomAt('8/3/4'), MOUNT));
+    assert.equal(ashore, null);
+    assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
+  });
+
+  it('faces the board that says the room is theirs', () => {
+    const { pose } = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const { at } = MOUNT;
+    const way = Math.atan2(at.v - pose.v, at.u - pose.u);
+    assert.ok(Math.abs(Math.sin((pose.yaw - way) / 2)) < 1e-9);
+    assert.equal(pose.elevation, 0);
+  });
+
+  it('stands in the same room of a suite whichever of it is nearest', () => {
+    const own = purse('9/40/40', '9/41/40', '9/42/40', '9/200/200');
+    const near = (room: string) => risenFrom(roomAt(room), own).pose;
+    const { n, y } = near('9/0/40');
+    assert.deepEqual([n, y], [9, 40n]);
+    assert.deepEqual(near('9/0/40'), near('9/80/40'));
+    assert.equal(near('9/210/200').x, 200n);
+  });
+
+  it('has an address a page can start from', async () => {
+    const { pose, hatch, fell } = carriedTo(roomAt('8/3/4'));
+    const at = { ...pose };
+    const fragment = await encodeAddress(planted, {
+      hatch,
+      at,
+      ...(fell !== undefined && { fell }),
+    });
+    const address = await decodeAddress(planted, fragment);
+    assert.deepEqual([address?.at.x, address?.at.y], [3n, 4n]);
+  });
+});
+
+const left = {
+  room: '20/300/400',
+  u: 0.31,
+  v: 0.72,
+  yaw: 2,
+  eyeAbove: 0.2,
+  scale: 0.5,
+};
+
+describe('backWhere', () => {
+  it('goes on from the very spot, on their feet and indoors', () => {
+    const { pose, ashore } = backWhere(left);
+    assert.equal(roomKey(pose), left.room);
+    assert.deepEqual(
+      [pose.u, pose.v, pose.yaw, pose.eyeAbove, pose.scale],
+      [0.31, 0.72, 2, EYE_HEIGHT, 1],
+    );
+    assert.equal(ashore, null);
+  });
+
+  it('goes on from the island, awake, for whoever was there', () => {
+    const { pose, ashore } = backWhere(null);
+    assert.equal(pose.n, 1);
+    assert.equal(ashore, 'awake');
+  });
+});
+
+describe('backFrom', () => {
+  const spot = { u: 0.31, v: 0.72, yaw: 2, eyeAbove: EYE_HEIGHT, scale: 1 };
+
+  it('starts whoever has no address on the spot they left, awake and on their feet', () => {
+    const shore = { ...carriedTo(arrivedOn(1)), ashore: 'awake' as const };
+    const start = backFrom(shore, left);
+    assert.equal(start.ashore, null);
+    assert.deepEqual(start.pose, {
+      n: 20,
+      x: 300n,
+      y: 400n,
+      elevation: 0,
+      ...spot,
+    });
+  });
+
+  it('puts an address that lags a stride behind on the very spot, keeping its hatch', () => {
+    const start = carriedTo({ n: 20, x: 301n, y: 400n });
+    const hatch = { x: 1n, y: 2n };
+    const back = backFrom({ ...start, hatch }, left);
+    assert.equal(back.pose.x, 300n);
+    assert.equal(back.pose.u, 0.31);
+    assert.deepEqual(back.hatch, hatch);
+  });
+
+  it('goes back to the spot of a floor cheated to, and to no other floor of its own accord', () => {
+    const cheated = { hatch: null, resumable: false, ashore: null };
+    const back = backFrom({ ...cheated, pose: arrivedOn(20) }, left);
+    assert.equal(back.pose.x, 300n);
+    assert.equal(back.resumable, false);
+    const other = { ...cheated, pose: arrivedOn(13) };
+    assert.equal(backFrom(other, left), other);
+  });
+
+  it('follows an address that leads elsewhere', () => {
+    for (const room of [
+      { n: 20, x: 320n, y: 400n },
+      { n: 13, x: 300n, y: 400n },
+    ]) {
+      const start = carriedTo(room);
+      assert.equal(backFrom(start, left), start);
+    }
+  });
+});

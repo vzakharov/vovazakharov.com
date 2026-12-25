@@ -1,6 +1,8 @@
 import type { Placed, Scaling } from '@/scene/shared/lib/plane';
 
-import type { Room } from './room';
+import type { Vec3 } from '@/gpu/shared/view';
+
+import type { InRoomOf, Room } from './room';
 
 /** A point in some room's frame, in room sides: `u` east, `v` south. */
 export type InRoom = { u: number; v: number };
@@ -11,10 +13,23 @@ export type WallMounted = Placed<InRoom> & {
   facing: InRoom;
 };
 
-type Heading = {
+/** The way a thing faces on the floor. */
+export type Heading = {
   /** Radians; 0 looks east (+u), π/2 looks south (+v). */
   yaw: number;
 };
+
+/** Where a thing is, in its room's frame. */
+export type Located = { at: Vec3 };
+
+/** A thing at a point of some room. */
+export type Stationed = InRoomOf & Located;
+
+/**
+ * A small thing left lying in its room: the middle of its underside, and
+ * which way its length points.
+ */
+export type Lying = Stationed & Heading;
 
 /** Where an eye looks. */
 export type Gazing = Heading & {
@@ -22,8 +37,14 @@ export type Gazing = Heading & {
   elevation: number;
 };
 
+/** Which room a thing is in, and where in it. */
+export type Spotted = Room & InRoom;
+
+/** Eye height over the slab, in room sides; under 0 while falling. */
+export type EyeRaised = { eyeAbove: number };
+
 /** A player's location and facing on a floor plan. */
-export type GroundPose = Room & InRoom & Heading;
+export type GroundPose = Spotted & Heading;
 
 /** An eye's room, its spot in the room and its gaze, whatever its height. */
 export type Standing = GroundPose & Gazing;
@@ -35,11 +56,7 @@ export type Standing = GroundPose & Gazing;
  * size in those units: 1 a person of this floor, ½ after a fall through its
  * hole, a person of the next.
  */
-export type Pose = Standing &
-  Scaling & {
-    /** Eye height over the slab, in room sides; under 0 while falling. */
-    eyeAbove: number;
-  };
+export type Pose = Standing & Scaling & EyeRaised;
 
 /** Something carrying an eye's pose. */
 export type Posed = { pose: Pose };

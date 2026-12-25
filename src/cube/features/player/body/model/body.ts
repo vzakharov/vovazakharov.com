@@ -1,4 +1,5 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { BODY_RADIUS } from '@/cube/shared/lib/body';
 import {
   type Ajar,
   type DoorWall,
@@ -11,14 +12,11 @@ import {
 
 import { onWall, type Ways } from './door';
 
-/**
- * The radius of a whole body's collision circle, in room sides: 0.6 m across
- * on floor 1. A body's own is this times its `scale`.
- */
-export const BODY_RADIUS = 0.06;
-
 /** Push-out passes per sub-step; a corner needs two, a wall end three. */
 const PASSES = 4;
+
+/** The radius of a body at `scale`. */
+export const radiusAt = (scale: number): number => BODY_RADIUS * scale;
 
 type Segment = { a: InRoom; b: InRoom };
 
@@ -132,7 +130,7 @@ export function walk<P extends Pose>(
   dv: number,
   walls: Ways,
 ): P {
-  const radius = BODY_RADIUS * pose.scale;
+  const radius = radiusAt(pose.scale);
   const steps = Math.max(1, Math.ceil(Math.hypot(du, dv) / (radius / 2)));
   let { x, y, u, v } = pose;
   let segments = closedWalls(pose, walls);

@@ -1,0 +1,24 @@
+\begin{tikzpicture}
+  \begin{axis}[
+    width=10.6cm, height=6.4cm,
+    xlabel={Words raced}, ylabel={Bits per character},
+    xmin=0, xmax=160, ymin=1, ymax=2, clip=false,
+    every axis plot/.append style={line width=1pt, no marks},
+    /tikz/line name/.style={font=\footnotesize, anchor=west, inner sep=4pt},
+  ]
+    \addplot[first, dashed] table[x=lap, y=everyoneevenly] {generated/wear.dat};
+    \addplot[first] table[x=lap, y=everyone] {generated/wear.dat};
+    \addplot[second] table[x=lap, y=strangers] {generated/wear.dat};
+    \addplot[second, dashed] table[x=lap, y=friends] {generated/wear.dat};
+    \addplot[third, dashed] table[x=lap, y=podiumevenly] {generated/wear.dat};
+    \addplot[third] table[x=lap, y=podium] {generated/wear.dat};
+    \addplot[ink, dashed] table[x=lap, y=winnerevenly] {generated/wear.dat};
+    \addplot[ink, densely dotted] table[x=lap, y=winner] {generated/wear.dat};
+    \node[line name, text=first] at (axis cs:160,1.781) {Everyone, evenly from four};
+    \node[line name, text=second] at (axis cs:160,1.455) {One team, a new word every time};
+    \node[line name, text=third] at (axis cs:160,1.54) {First thirty, evenly from four};
+    \node[line name, text=first] at (axis cs:160,1.215) {Everyone who finishes};
+    \node[line name, text=second] at (axis cs:160,1.13) {One team, favorite words};
+    \node[line name, text=ink] at (axis cs:160,1.045) {First thirty; winner, either way};
+  \end{axis}
+\end{tikzpicture}

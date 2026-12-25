@@ -7,22 +7,30 @@ import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
+import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { priceOf, type Signed } from '@/cube/entities/world';
+import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
 import { Cubles } from './cubles-mark';
+import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
 const FLOOR_ONE_SIDE = 5;
 
 /** What the player can pay with, and how they pay. */
-type Paying = {
-  /** The cubles the player holds; null while nobody is logged in. */
+type Paying = Asking & {
+  /** Whether anybody is signed in. */
+  known: boolean;
+  /** The cubles the player holds; null until the world has said. */
   balance: number | null;
   /** Buys the room on offer. */
   onBuy: () => void;
+  /** Leaves the offer for the way to sign in. */
+  onSignIn: () => void;
+  /** What to say while the world is out of reach. */
+  away: string;
   copy: (typeof COPY)['offer'];
 };
 
@@ -32,11 +40,32 @@ type SaleOfferProps = WithOnClose &
     offer: Signed | null;
   };
 
-type PurseProps = Paying & { price: number };
+type PurseProps = Paying & Priced;
 
-/** What the player holds against `price`, and the Buy button it allows. */
-function Purse({ balance, price, onBuy, copy }: PurseProps) {
+/** What the player holds against `price`, and the button it allows. */
+function Purse({
+  known,
+  balance,
+  price,
+  onBuy,
+  onSignIn,
+  asking,
+  refusal,
+  away,
+  copy,
+}: PurseProps) {
+  if (!known) {
+    return (
+      <>
+        <Text size="sm" c="dimmed">
+          {copy.nobody}
+        </Text>
+        <Button onClick={onSignIn}>{copy.signIn}</Button>
+      </>
+    );
+  }
   const enough = balance !== null && balance >= price;
+  const why = refusal ?? (balance === null ? away : copy.short);
   return (
     <>
       {balance !== null && (
@@ -46,12 +75,12 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
           })}
         </Text>
       )}
-      {!enough && (
-        <Text size="sm" c="dimmed">
-          {balance === null ? copy.nobody : copy.short}
+      {(refusal !== null || !enough) && (
+        <Text size="sm" c="dimmed" aria-live="polite">
+          {why}
         </Text>
       )}
-      <Button onClick={onBuy} disabled={!enough}>
+      <Button onClick={onBuy} disabled={!enough} loading={asking}>
         {copy.buy}
       </Button>
     </>
@@ -61,31 +90,31 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
 /**
  * The offer a room's sign opens: its floor, size and price in cubles, and a
  * Buy button the player's balance allows. A room already bought shows the
- * same facts as the viewer's own.
+ * same facts, whoever it went to.
  */
-export function SaleOffer({
-  offer,
-  balance,
-  onBuy,
-  onClose,
-  copy,
-}: SaleOfferProps) {
+export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
   const floor = offer?.room.n ?? null;
-  const yours = offer?.sign.kind === 'yours';
+  const kind = offer?.sign.kind ?? 'for-sale';
   const side = floor === null ? 0 : FLOOR_ONE_SIDE / 2 ** (floor - 1);
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
         opened={floor !== null}
         {...{ onClose }}
-        title={fillSlots(yours ? copy.titleYours : copy.title, { floor })}
+        title={
+          offer !== null &&
+          fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
+            floor,
+            room: calledAs(offer.room),
+          })
+        }
         closeButtonProps={{ 'aria-label': copy.close }}
         centered
       >
         {floor !== null && (
           <Stack gap="sm">
             <Text size="xl" fw={700}>
-              {fillSlots(yours ? copy.paid : copy.price, {
+              {fillSlots(isSold(kind) ? copy.paid : copy.price, {
                 price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
               })}
             </Text>
@@ -95,12 +124,9 @@ export function SaleOffer({
                 height: formatLength(side * ROOM_HEIGHT),
               })}
             </Text>
-            {!yours && (
-              <Purse price={priceOf(floor)} {...{ balance, onBuy, copy }} />
+            {!isSold(kind) && (
+              <Purse price={priceOf(floor)} {...{ copy }} {...paying} />
             )}
-            <Text size="sm" c="dimmed">
-              {copy.demo}
-            </Text>
           </Stack>
         )}
       </Modal>

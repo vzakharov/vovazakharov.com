@@ -1,0 +1,141 @@
+\section{The game}
+
+\begin{figure}[t]
+  \centering
+  \plot{track}
+  \alttext{A stretch of the track from layer 2 to layer 5, drawn as thin wires
+    between ring-shaped neurons. White and black pill-shaped spikes ride the
+    wires from left to right. A solid orange spark, labeled you, is in the air
+    over a black spike with a purple outline, and a thick orange line runs on
+    from it. An open blue spark, labeled another racer, rides more than a layer
+    ahead. A few strands are dashed green lines, and a few are dotted pink ones.}
+  \caption{The track, as the demo draws it. Everything moves from left to right.
+    Circles are neurons: a ring shows how close one is to firing, and the dot
+    inside which kind of spike it will send, white (plus) or black (minus).
+    Neurons that send many spikes are drawn larger, and their wires bolder. The
+    dashed green strands are there only because of the words taught since the race
+    began, and the dotted pink ones are gone because of them. You are the solid
+    orange spark, and the other racer is the open blue one. The thick orange line
+    is the way you have picked, and the black spikes with a purple outline are
+    about to hit you.}
+  \label{fig:track}
+\end{figure}
+
+A demo runs in the browser at \url{https://vovazakharov.com/tsim-demo}. This
+section describes the rules as the demo plays them, and then says which of them
+come from the model.
+
+\paragraph{A race is a sentence.}
+It opens with ``There's something inside me''. Each \emph{run}, a crossing of
+the network from the first layer to the last (Figure~\ref{fig:track}), adds one
+word to it. The first racer across picks that word by arriving at it, and starts
+the next run, on the longer sentence. Whoever is still on the way finishes the
+run they are on, and joins the newest one at its start. The race is over when
+the word added is a full stop, and goes to whoever has added the most words.
+
+\begin{figure}[t]
+  \centering
+  \plot{riding}
+  \alttext{Two close-ups. On the left, the orange spark sits inside a neuron whose
+    ring is about half full, with a short dotted arc reaching back from the top
+    of the ring and thick orange wires leading on ahead. On the right, the
+    orange spark is in the air, trailing an orange-filled spike.}
+  \caption{Left: waiting at a neuron. The solid arc is its charge, the dotted one
+    the time you have waited, and the thick wire is the one you have picked to
+    leave by. Right: a white spike you have jumped over is caught in your wake.
+    It lands when you do and helps to fill the next ring.}
+  \label{fig:riding}
+\end{figure}
+
+\paragraph{A neuron is a ferry.}
+Like a ferry that leaves only once it is full, a neuron holds you until enough
+has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left).
+White ones fill its ring and black ones empty it. When the ring is full, the
+neuron fires, sending a train of spikes down every wire at once, and you leave
+right behind them, on the wire of your choice. The busier the neuron and the
+wider the wire, the longer the train. No neuron will keep you for long: the time
+you wait counts towards the ring too, for you alone, and at the demo's normal
+speed you never wait more than five and a half seconds. That time adds no charge
+to the neuron, so it does not fire because of it.
+
+\paragraph{Spikes are in your way and on your side.}
+You ride about twice as fast as they do. Running into one slows you down, and you
+can jump over it. A white spike you jump over is caught in your wake: it arrives
+with you and helps to fill the next ring (Figure~\ref{fig:riding}, right), so
+overtaking pays. The neuron gets the same spikes it would have got anyway, only
+sooner. A black spike you jump over is not carried along: it comes on at its own
+pace and empties the ring when it arrives. So does the train of the neuron you
+have just left, if that neuron sends black.
+
+\begin{figure}[t]
+  \centering
+  \plot{words}
+  \alttext{The last two layers of a run. Wires lead from the neurons of layer 18
+    to four open circles, labeled with a full stop, a comma, and the words when
+    and that. The last one named is the largest and has the most wires running
+    into it.}
+  \caption{The end of a run. The words are the ones the converted model finds
+    likeliest at this point of the sentence, and the likelier a word is, the
+    more wires lead to it.}
+  \label{fig:words}
+\end{figure}
+
+\paragraph{Racers write, and racers teach.}
+At the far end of a run are the words to choose from, the few the model finds
+likeliest at this point, and you see them only as you get near
+(Figure~\ref{fig:words}). A likely one is easy to reach, and a full stop is often
+out of the way, which matters to a racer who is ahead and wants the race to end.
+Each finished run, whoever finishes it and however late, teaches the model the
+word it arrived at. The model takes one step of its ordinary training, after
+which that word is likelier to follow the same text. We call such a step a
+\emph{lesson}. It moves nearly every connection in the model a little, not just
+those the racer came by. A racer twice as fast teaches twice as often.
+
+\paragraph{The network resists.}
+The traffic is the model's; what it does to a racer is the game's rule. Running
+into a spike slows you down, and black spikes keep emptying the rings you wait on.
+A busy neuron fires more often, which shortens your wait, but also in longer
+trains, so there is more to run into. Every word brings new traffic: a neuron that
+was busy for the last one may be silent for the next.
+
+\paragraph{What is real.}
+The demo shows a small part of the model, worked out in advance. The words and
+their chances are the model's own. In each layer the demo has six of its 3,072
+neurons, those that send each other the most, and each sends as many spikes for a
+word, and of the same kind, as it does in the model. A wire is as wide as the
+effect that one spike sent down it has on the neuron it reaches. The lessons are
+real too. For every sentence that can come out of a race, we taught the model its
+words one at a time and recorded these neurons after each. That can only be done
+if a race has one lesson per word, so in the demo only the word that wins is
+taught. At 40 places picked at random, the lessons so far had added 6\% of the
+strands and removed 7\%. Most of that has nothing to do with the words, though.
+Lessons a hundred times weaker, too weak to teach anything, added and removed
+5\% each: a neuron sends whole spikes, so the slightest push tips some of them
+over. Two more things are simpler there than in the design: the single opponent
+is played by the computer, and every race starts from the untaught model, where
+the design's model keeps what it learns.
+
+Of the rules, these follow the model: there are two kinds of spike that cancel
+each other, spikes move one step at a time, a neuron fires once enough have
+arrived, and busy neurons fire several times in a row. These are the game's
+inventions, which the model does not share:
+\begin{itemize}
+  \item A racer. In the model no spike survives a neuron, chooses its way out or
+    overtakes other spikes: a spike ends at the neuron it reaches, and that
+    neuron sends new ones down every wire.
+  \item Patience. In the model a neuron fires on what has arrived, and nothing
+    there moves on because it has waited.
+  \item A finish line. That the winner picks the next word is the game's rule, and
+    the wires that lead to the words are drawn to fit it. On its own the model
+    takes its likeliest word.
+  \item Collisions. In the model, spikes pass each other without noticing.
+  \item White always fills and black always empties. In the model each connection
+    has a sign of its own, which can turn a plus spike into a minus one, so enough
+    minus spikes can also make a neuron fire.
+  \item Traffic that never stops. The model sends a certain number of spikes for a
+    word and is done. A neuron of the demo goes on firing for as long as the run
+    lasts, the more often the larger its number, and even one that sends nothing
+    in the model fires now and then.
+  \item A neuron that has long been silent fills more easily and shrugs off black.
+    Without that, parts of so small a network go silent for good.
+\end{itemize}

@@ -191,7 +191,7 @@ source_checks=(
   board-language='pnpm check:board-language'
   drawings-maya='pnpm content:drawings maya --check'
   tex-vova='pnpm content:tex vova --check'
-  swarm-data='python3 research/spiking-swarm/code/report.py --check'
+  papers-data='for report in research/*/code/report.py; do python3 "$report" --check || exit 1; done'
   music-masters='pnpm music:masters check'
   worker-cube='pnpm worker:cube --env="" --dry-run'
   test='scripts/vet-test.sh'

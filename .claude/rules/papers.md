@@ -25,10 +25,14 @@ research/<slug>/          # what a paper is made from, edited here
   sections/               # <number>-<name>.tex, the number the PDF prints
   refs.bib
   plots/<name>.tex        # what \plot{<name>} draws
-  plot-style.tex          # the plots' packages and colours, both schemes
+  shots/                  # screenshots a plot sets, <name>.{light,dark}.png
   code/                   # what produced the numbers, and its raw results
   generated/              # table rows and plot data, written by code/
   transcripts/            # the conversations it came out of
+research/shared/          # what every paper is made with
+  preamble.tex            # its packages and macros, input by each paper.tex
+  plot-style.tex          # the plots' packages and colours, both schemes
+  tables.py               # what each code/report.py is written with
 public/papers/            # what the site serves, written by `pnpm content:tex`
   <slug>.tex              # the paper as one file, which its page is built from
   <slug>.pdf

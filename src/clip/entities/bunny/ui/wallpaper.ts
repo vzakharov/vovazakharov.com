@@ -1,3 +1,5 @@
+import type { WithColumn } from '@/kernel/shared/typings';
+
 import {
   at,
   ellipse,
@@ -14,7 +16,7 @@ import { bunny } from './bunny';
 import { WALLPAPER_PALETTE } from './palette-bunny';
 
 /** A wallpaper cell, counted from the one whose bunny stands at the origin. */
-export type Cell = { column: number; row: number };
+export type Cell = WithColumn & { row: number };
 
 export type Wallpaper = Covering & {
   /** One cell's width and height in stage units; 110 by default. */

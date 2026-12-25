@@ -22,11 +22,11 @@ import { STORY_QUERY } from '@/clip/shared/film';
 import { INK_PALETTE } from '@/clip/shared/ink';
 import { IDENT_STILL } from '@/clip/pages/horowo-clip/index.node-safe';
 
-import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { bundleEntry, inline } from '@/scene/scripts/lib/bundle';
 
 const STORY = given('story');
 const OUT = path.resolve(

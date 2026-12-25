@@ -4,6 +4,7 @@ export {
   type GroundAt,
   headingOf,
   heightOverGround,
+  type Intent,
   ISLAND_OPENING,
   MAX_HEIGHT,
   MIN_HEIGHT,
@@ -25,4 +26,4 @@ export {
   NO_HINT,
 } from './model/look-hint-latch';
 export { poseOf } from './model/pose';
-export { bindEyeControls } from './ui/eye-controls';
+export { bindEyeControls, type EyeControls } from './ui/eye-controls';

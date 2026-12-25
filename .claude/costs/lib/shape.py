@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import fields, is_dataclass
-from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple, TypeVar
+from typing import Any, Callable, Collection, Dict, Iterator, List, Mapping, Optional, Tuple, TypeVar
 
 
 class ShapeError(ValueError):
@@ -73,6 +73,18 @@ def read_object(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[s
     return value
 
 
+def read_list(obj: Mapping[str, Any], key: str, where: str, kind: type) -> List[Any]:
+    """Empty where the field is absent."""
+    value = obj.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(
+        isinstance(item, kind) and not isinstance(item, bool) for item in value
+    ):
+        raise ShapeError(f"{where}: `{key}` is not a list of {kind.__name__}")
+    return value
+
+
 def required(
     read: Callable[[Mapping[str, Any], str, str], Optional[T]],
     obj: Mapping[str, Any],
@@ -100,6 +112,13 @@ def to_json(value: Any) -> Any:
     if isinstance(value, list):
         return [to_json(item) for item in value]
     return value
+
+
+def names_but_empty(value: Any, omitted: Collection[str]) -> Tuple[str, ...]:
+    """A `KEY_ORDER` that leaves out those of `omitted` holding nothing, so a
+    field few rows have changes no other row's text, and `unwritten` does not
+    report it missing from them."""
+    return tuple(f.name for f in fields(value) if f.name not in omitted or getattr(value, f.name))
 
 
 def _names(value: Any) -> Tuple[str, ...]:

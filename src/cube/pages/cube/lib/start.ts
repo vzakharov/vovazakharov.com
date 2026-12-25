@@ -1,4 +1,5 @@
 import {
+  arrivedOn,
   decodeAddress,
   encodeAddress,
   floorsOf,
@@ -6,7 +7,7 @@ import {
   planted,
   type Posed,
 } from '@/cube/entities/world';
-import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
@@ -29,13 +30,19 @@ const AWAKE = 'awake';
  * that hatch was earned, so that the walk's address may be written back.
  * `ashore` starts it on the island's shore instead, `'asleep'` with the
  * waking ahead of it or `'awake'` on its feet past it, `pose` being where it
- * first stands once it has climbed in.
+ * first stands once it has climbed in. `isArrival` says that an address led
+ * there, no walk or trip before it, which the world may tax.
  */
 export type Start = Posed &
   Hatched & {
     resumable: boolean;
     ashore: 'asleep' | 'awake' | null;
+    isArrival?: true;
   };
+
+/** Whether a script opened the page, by the URL. */
+export const isScripted = (): boolean =>
+  new URLSearchParams(globalThis.location.search).has(PLAY_QUERY);
 
 /**
  * Whether the URL already says where the walk starts — a script's `?play`, a
@@ -118,6 +125,11 @@ export const followPlanted = (
     writeFragment,
     onError,
   );
+
+/** Makes the URL say nothing of where a walk starts, as when the page is first opened. */
+export const writeNowhere = (): void => {
+  globalThis.history.replaceState(null, '', globalThis.location.pathname);
+};
 
 /** Makes the URL say the walk has woken on the island. */
 export const writeAwake = (): void => {

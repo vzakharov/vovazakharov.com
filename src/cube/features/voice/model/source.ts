@@ -1,4 +1,4 @@
-import type { Source, Voice } from './voice';
+import type { Source, Voiced } from './voice';
 
 /**
  * What goes into the throat's resonances each sample: the voiced sound at
@@ -33,6 +33,16 @@ function glottal(phase: number): number {
 const JITTER = 0.012;
 const SHIMMER = 0.06;
 
+/** Hertz a torn voice's loudness shakes at, and how much of it goes. */
+const TEARS_AT = 73;
+const TEARS = 0.45;
+
+/** How far every second cycle of a torn voice falls short. */
+const FAILS = 0.7;
+
+/** How hard a torn voice is pressed: what leans on its high harmonics. */
+const PRESSED = 6;
+
 /** How loud let-out air is against the voice. */
 const AIR = 0.18;
 
@@ -40,8 +50,7 @@ const AIR = 0.18;
 const BRIGHT = 5000;
 
 /** Whose sound is made, at how many samples a second, from which noise. */
-export type Setting = {
-  voice: Voice;
+export type Setting = Voiced & {
   sampling: number;
   random: () => number;
 };
@@ -68,19 +77,30 @@ function cycle(sampling: number, turned: () => number) {
 }
 
 function throat({ voice, sampling, random, hush }: Making): Exciter {
+  const { rough = 0, unsteady, airy } = voice;
   let loud = 1;
   let dulled = 0;
+  let failing = false;
+  let torn = 0;
   const turn = cycle(sampling, () => {
-    loud = 1 + SHIMMER * voice.unsteady * random();
-    return 1 + JITTER * voice.unsteady * random();
+    failing = !failing;
+    loud =
+      (1 + SHIMMER * unsteady * random()) * (failing ? 1 - FAILS * rough : 1);
+    return 1 + JITTER * (unsteady + 2 * rough) * random();
   });
   const dull =
-    1 - Math.exp((-2 * Math.PI * BRIGHT * (1 - 0.7 * voice.airy)) / sampling);
+    1 - Math.exp((-2 * Math.PI * BRIGHT * (1 - 0.7 * airy)) / sampling);
   return (hertz, voicing, breath) => {
     const phase = turn(hertz);
-    dulled += dull * (glottal(phase) * loud - dulled);
-    const leak = phase < OPENING + CLOSING ? voice.airy : 0.3 * voice.airy;
-    return dulled * voicing + random() * hush * AIR * (breath + leak * voicing);
+    torn += (2 * Math.PI * TEARS_AT) / sampling;
+    const held = 1 - TEARS * rough * (1 + Math.sin(torn));
+    const before = dulled;
+    dulled += dull * (glottal(phase) * loud * held - dulled);
+    const pressed = dulled + PRESSED * rough * (dulled - before);
+    const leak = phase < OPENING + CLOSING ? airy : 0.3 * airy;
+    return (
+      pressed * voicing + random() * hush * AIR * (breath + leak * voicing)
+    );
   };
 }
 

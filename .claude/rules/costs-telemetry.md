@@ -16,7 +16,8 @@ Part of the cost ledger, `.claude/costs/CLAUDE.md`; paths below are relative to
 `hooks/start-telemetry-receiver.sh` starts a receiver on `127.0.0.1:4318` at
 `SessionStart`, and each `api_request` event Claude Code exports to it lands in
 `tmp/telemetry/<session-id>.jsonl`, stripped to its numbers and a few named
-fields. `lib/billed.py` joins them to the priced responses by request id.
+fields. `lib/billed.py` joins them to the priced responses by request id, or by
+usage where a rebuilt transcript names none.
 
 **The events' worth is the calls the transcript never records.** Where a
 response and its event are both there, the table and the event price it alike

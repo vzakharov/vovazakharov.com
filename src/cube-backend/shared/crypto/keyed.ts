@@ -1,4 +1,4 @@
-import { base64url } from '@/cube/shared/backend-protocol';
+import { base64url, base64urlBytes } from '@/cube/shared/backend-protocol';
 
 const encoder = new TextEncoder();
 
@@ -25,6 +25,18 @@ function framed(
   return out;
 }
 
+const keyFor = async (
+  use: 'sign' | 'verify',
+  secret: string,
+): Promise<CryptoKey> =>
+  crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    [use],
+  );
+
 /**
  * HMAC-SHA-256 under `secret` of `label` and `parts`, in base64url: every ID
  * and token the Worker makes, told apart by its label.
@@ -34,15 +46,29 @@ export async function keyed(
   label: string,
   ...parts: Array<string | Uint8Array>
 ): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  );
+  const key = await keyFor('sign', secret);
   const mac = await crypto.subtle.sign('HMAC', key, framed([label, ...parts]));
   return base64url(new Uint8Array(mac));
+}
+
+/**
+ * Whether `mac` is what `keyed` makes of the rest, compared in constant time,
+ * so that how long a refusal takes says nothing of the right one. Throws where
+ * `mac` is not base64url.
+ */
+export async function isKeyed(
+  mac: string,
+  secret: string,
+  label: string,
+  ...parts: Array<string | Uint8Array>
+): Promise<boolean> {
+  const key = await keyFor('verify', secret);
+  return crypto.subtle.verify(
+    'HMAC',
+    key,
+    base64urlBytes(mac),
+    framed([label, ...parts]),
+  );
 }
 
 /** SHA-256 of `bytes`, in base64url. */

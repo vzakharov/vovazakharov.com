@@ -17,6 +17,8 @@
  * gives, eased like the turn (`./look`).
  */
 
+import { clamp } from '@/scene/shared/lib/ease';
+
 import {
   cross,
   type Elevated,
@@ -29,7 +31,6 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import { clamp } from './clamp';
 import {
   type Looked,
   lookWithin,
