@@ -182,14 +182,13 @@ planner that plays each candidate; **heat** how much harder than thrown.
 - Branch `claude/cube-arcade-5e0u2h`; no PR; plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- Merged: page, picture, sound, words, laws up to `d58e660a6a`, cube up to
-  `b36615edf`, which is finished, together up to `d1c03e6492`, which is finished. Running: laws
-  (sub-slice names `pnpm lint:fsd` refuses).
+- Merged: page, picture, sound, words, laws up to `81bfcbd4f0`, cube up to
+  `b36615edf` and together up to `d1c03e6492`, the last two finished. Running:
+  laws, on its closing pass.
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
-  of its own; run 51770160865 of `bca95343e6` was opened there at 10:33 UTC,
-  and 51775237270 of `af7cd15ed8` was sent off at 11:07:
-  recorded scores, the mended music, a screen that says a machine is out of
-  order.
+  of its own. Run 51776497285 of `1fd366e439` was opened there at 11:25 UTC and a
+  machine played through: recorded scores, the hands on the panel. What is newer
+  than that commit is not published yet.
 - The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his
   hands: nobody publishes over them.
 - Artifact "Say a game", private to him:
@@ -206,8 +205,8 @@ planner that plays each candidate; **heat** how much harder than thrown.
 ## Next step
 
 Go on with the plan's State from the top: merge what the children push, look at
-it, publish, tell him. First among them his own latest asks: scores for 9
-cubles, hands on the panel, and the price curve when he names one.
+it, publish, tell him. Left of his own asks: the price curve, when he names one.
+Then the closing passes, vet and the PR.
 
 ## Last agent turn
 
