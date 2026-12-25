@@ -14,9 +14,8 @@ type TouchControlsProps = {
 /**
  * What a drag on each half of a touch screen does, laid over the canvas until a
  * finger first drags — however long the waking takes before the body can move —
- * and then fading: the left half walks, the right half looks. What a tap does
- * is the hint's to say, of whatever is in reach. It lets every touch through to
- * the canvas under it.
+ * and then fading: the left half walks, the right half looks. It lets every
+ * touch through to the canvas under it.
  */
 export function TouchControls({ copy, onShown }: TouchControlsProps) {
   const [dragged, setDragged] = useState(false);

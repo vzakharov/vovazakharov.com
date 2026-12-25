@@ -85,7 +85,7 @@ const WAY_BACK = saying('button', 'Go back');
 const OWED = `(${WAY_BACK} !== undefined)`;
 
 /**
- * Has `page` note by itself, as `window[as]`, that `isUp`, page source, held:
+ * Has `page` note by itself, as `window[as]`, once `isUp`, page source, holds:
  * what comes and goes stays for seconds, which a slow machine takes between two
  * questions.
  */

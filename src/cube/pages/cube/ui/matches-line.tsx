@@ -53,9 +53,9 @@ type PriceTagProps = TagProps &
   };
 
 /**
- * `tag` on paper: what it is for, its price, and the tax that goes with it. A
- * tax just paid is said to be, or it would read as a price. Fire's is charred,
- * a sin being part of what it costs.
+ * `tag` on paper: what it is for, its price, and the tax that goes with it.
+ * Fire's is charred, a sin being part of what it costs. A tax just paid says
+ * so, or it would read as one more price.
  */
 export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
   const isSin = tag.on === 'arson';
