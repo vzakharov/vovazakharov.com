@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 691,
+    "inputTokens": 719,
     "cacheWrite5mTokens": 1540611,
-    "cacheWrite1hTokens": 1577972,
-    "cacheReadTokens": 78818385,
-    "outputTokens": 473160,
-    "thinkingTokens": 192066,
-    "responses": 357,
-    "costUsd": 45.55647199999998
+    "cacheWrite1hTokens": 1836451,
+    "cacheReadTokens": 82686524,
+    "outputTokens": 497047,
+    "thinkingTokens": 198936,
+    "responses": 371,
+    "costUsd": 48.87578379999997
   },
   "estimate": {
-    "at": "2026-12-25T06:20:13.868Z",
+    "at": "2026-12-25T12:24:07.623Z",
     "subjectLine": "fix: keep and report a resumed session's earlier cost in the ledger",
     "parts": [
       {
@@ -26,10 +26,10 @@
         "comment": "Finding which of a thousand sessions were hit, and rebuilding their figures from the ledger's history, is forensic accounting."
       },
       {
-        "hours": 2.5,
+        "hours": 4.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "Porting each change to the source repository, checking it there, and naming every file that differs between the two is routine."
+        "comment": "Porting each change to the source repository, naming every file that differs between the two with its reason, and a small script that lists the ones left out, is routine work over many files."
       }
     ],
     "comment": null
@@ -63,18 +63,18 @@
   "url": "https://claude.ai/code/session_016Z4TKo4TYr29m8s4oF72WD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:20:56.046Z",
-  "lastResponseAt": "2026-12-25T08:18:46.062Z",
+  "lastResponseAt": "2026-12-25T12:25:21.782Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": 31.58290540000001,
+  "claudeCodeTotalUsd": 48.24210819999998,
   "ownTurns": {
-    "inputTokens": 452,
+    "inputTokens": 480,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1577972,
-    "cacheReadTokens": 59513138,
-    "outputTokens": 306202,
-    "thinkingTokens": 110046,
-    "responses": 240,
-    "costUsd": 30.652251599999992
+    "cacheWrite1hTokens": 1836451,
+    "cacheReadTokens": 63381277,
+    "outputTokens": 330089,
+    "thinkingTokens": 116916,
+    "responses": 254,
+    "costUsd": 33.97156340000001
   },
   "subagents": {
     "inputTokens": 239,
@@ -88,14 +88,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 691,
+      "inputTokens": 719,
       "cacheWrite5mTokens": 1540611,
-      "cacheWrite1hTokens": 1577972,
-      "cacheReadTokens": 78818385,
-      "outputTokens": 473160,
-      "thinkingTokens": 192066,
-      "responses": 357,
-      "costUsd": 45.55647199999998
+      "cacheWrite1hTokens": 1836451,
+      "cacheReadTokens": 82686524,
+      "outputTokens": 497047,
+      "thinkingTokens": 198936,
+      "responses": 371,
+      "costUsd": 48.87578379999997
     }
   },
   "warnings": [],
@@ -247,12 +247,13 @@
         }
       },
       "rereads": {
-        "calls": 1,
+        "calls": 3,
         "byTool": {
-          "Bash": 1
+          "Bash": 2,
+          "Read": 1
         },
-        "estimatedTokens": 108,
-        "estimatedUsd": 0.000972
+        "estimatedTokens": 10532,
+        "estimatedUsd": 0.10968400000000002
       },
       "billedUsd": null
     }
@@ -269,9 +270,9 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 71,
-    ".sh": -2,
-    ".py": 155,
-    ".json": 5
+    ".md": 122,
+    ".sh": -1,
+    ".py": 338,
+    ".json": 15
   }
 }
