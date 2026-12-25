@@ -13,7 +13,9 @@ import { expertsHands } from './experts-hands';
 import type { Held } from './held';
 import type { Cast } from './holding';
 import { type Moment, msOf } from './moment';
+import type { Scored } from './paint-asks';
 import { type Session, sessionOf } from './session';
+import { scoresOf } from './table';
 
 /** Seconds each part of what a machine shows by itself lasts. */
 const TITLE = 8;
@@ -28,32 +30,9 @@ const DEMO = 24;
 /** How long the glass is held once the expert's round is over: less than a session waits to go on. */
 const PARTING = 2;
 
-/** How many scores the table has. */
-const LISTED = 8;
-
-const INITIALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ.!';
-
-/** The best a machine has seen, by people nobody has met, and `best`, whoever is asking's own. */
-function tableOf({ text }: Held, best: number | null) {
-  const rolls = rollsOf(readScript(text).number).under('scores');
-  let score = rolls.whole('top', 40, 990) * 100;
-  const theirs = Array.from({ length: LISTED }, (_, nth) => {
-    const own = rolls.under(String(nth));
-    const who = ['a', 'b', 'c']
-      .map((at) => INITIALS[own.whole(at, 0, INITIALS.length - 1)])
-      .join('');
-    const row = { who, score };
-    score = Math.floor((score * (0.62 + 0.3 * own.share('less'))) / 10) * 10;
-    return row;
-  });
-  const all = best === null ? theirs : [...theirs, { who: 'YOU', score: best }];
-  return all.toSorted((one, other) => other.score - one.score).slice(0, LISTED);
-}
-
 /** What a machine shows while nobody plays, over and over. */
 export type Attract = {
-  /** `best` is the best score of whoever looks; null for none. */
-  paint: (moment: Moment, best: number | null, glass: Glass) => void;
+  paint: (moment: Moment, scored: Scored, glass: Glass) => void;
 };
 
 /** One time round, about one act: how long each part of it lasts, and all of it. */
@@ -115,7 +94,7 @@ export function attracting(held: Held): Attract {
     return { turn: turns.at(-1), seconds: 0 };
   };
 
-  const paint: Attract['paint'] = (moment, best, glass) => {
+  const paint: Attract['paint'] = (moment, { recorded, best }, glass) => {
     const { turn, seconds } = turnAt(moment);
     if (turn === undefined) return;
     const { act, card, demo } = turn;
@@ -133,7 +112,7 @@ export function attracting(held: Held): Attract {
       paintDemo(act, later - card, glass);
       return;
     }
-    const scores = tableOf(held, best);
+    const scores = scoresOf(held, recorded, best);
     picture.paint({ show: 'scores', scores, seconds: later }, glass);
   };
 

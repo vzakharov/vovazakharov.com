@@ -40,8 +40,8 @@ export function painterOf(): (ask: PaintAsk) => Painted {
         break;
       }
       case 'idle': {
-        const { moment, best } = ask;
-        keeping(ask).attract.paint(moment, best, onto);
+        const { moment } = ask;
+        keeping(ask).attract.paint(moment, ask, onto);
         break;
       }
       case 'boot': {

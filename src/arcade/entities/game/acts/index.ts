@@ -5,6 +5,7 @@ export {
   doorsOf,
   everyAct,
 } from './model/designs';
+export { type Log, type Outcome, outcomeOf } from './model/outcome';
 export {
   type Coin,
   type Lasting,

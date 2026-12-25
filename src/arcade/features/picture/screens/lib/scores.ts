@@ -1,3 +1,5 @@
+import type { Row } from '@/arcade/shared/table';
+
 import { type Canvas, frame } from '../../canvas';
 import { INK, WRITTEN } from '../../colour';
 import type { Kit } from '../../kit';
@@ -7,7 +9,7 @@ import { headOf } from './page';
 export function drawScores(
   canvas: Canvas,
   kit: Kit,
-  scores: ReadonlyArray<{ who: string; score: number }>,
+  scores: readonly Row[],
   seconds: number,
 ): void {
   const { font, rolls } = kit;

@@ -1,6 +1,7 @@
 import type { CanDispose, Seeded, WithText } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
+import type { Row } from '@/arcade/shared/table';
 import type { Lasting, Pressed, Slot } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 
@@ -33,8 +34,9 @@ export type Machine = {
    * Shows on the glass what it shows by itself about `moment`, which at one
    * epoch is the same for everybody. A worker paints that, so the glass is left
    * as it was, and the answer false, until the picture has come: ask again.
+   * `recorded` are the scores players have put on it.
    */
-  show: (moment: Moment, glass: Glass) => boolean;
+  show: (moment: Moment, glass: Glass, recorded?: readonly Row[]) => boolean;
   /** Shows the game's name on the lit panel over the glass; false, as with `show`, until that has come. */
   marquee: (glass: Glass) => boolean;
   /** Has it call out to whoever passes; what comes back stops it. Silent until its game has been found. */
