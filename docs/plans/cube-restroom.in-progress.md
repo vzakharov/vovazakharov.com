@@ -236,6 +236,11 @@ And, with the inventory grouped under headings:
 > let's have different kidns (matchboxes / paper / pens) as separate tabs in
 > inventory
 
+With the four kinds of pen merged:
+
+> let's also think about creative placements such as crayons in
+> childhood-related rooms, markers at whiteboards (if we have any), etc.
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
