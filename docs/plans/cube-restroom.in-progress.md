@@ -417,19 +417,30 @@ rarest and at 15 cubles where the rest are at 5:
   pen, and a new kind would change what lies in rooms today.
 - **A pen lies where its kind is used**: ballpoints and pencils on desks,
   markers with them on lab benches and alone in the trays of whiteboards,
-  crayons strewn where children play. About one in 46 of the rooms with a desk
-  or a bench has one, as often as a matchbox lies in any, and one in three of
-  those with a whiteboard, which are few. Desks and benches stand on 2, 5, 11,
-  17, 23, 29, 34, 53 and 63, whiteboards on 26 and 63; crayons lie on 3, 9, 15,
-  21, 33 and 57, pencils on 7 and 22 as well. Only 3, 22, 26 and 33 have
-  restrooms too, so a pen is mostly carried to where it is used.
+  crayons strewn where children play. One in seven of the rooms with a desk or a
+  bench has one, one in 46 of those on a floor where a kind is strewn about, as
+  often as a matchbox lies in any, and one in three of those with a whiteboard.
+  Desks and benches stand on 2, 5, 11, 17, 23, 29, 34, 53 and 63, whiteboards on
+  26 and 63; crayons lie on 3, 9, 15, 21, 33 and 57, pencils on 7 and 22 as
+  well. Only 3, 22, 26 and 33 have restrooms too, so a pen is mostly carried to
+  where it is used.
 - **The first pen is a gift like the first matchbox**: each player's own, gone
   from the room for whoever has it, written in no public entry. It lies on the
   desk nearest to where a body falls onto floor 2 that the matchbox is not on,
   and across the desk from it where the floor has no other. Rooms for sale are
   passed over, so nobody buys the room with everybody's gift in it: on today's
   floor 2 that puts the pen in the room between the landing and the hole.
-- **A pen is 5 cubles on the usual curve**, whatever its kind.
+- **A pen is 5 cubles on the usual curve, and all four kinds are about as
+  common**: over all 66 floors one pencil in 550 rooms, one crayon in 560, one
+  ballpoint in 590 and one marker in 610. A desk leaves three ballpoints to two
+  pencils, a bench three to two and two markers, since ballpoints lie nowhere
+  else. `pen-worth.test` holds the balance, which a floor's furniture can upset
+  as well as the odds. Beats a price for each kind, by how rare it happens to
+  be.
+- **Floor 63 has whiteboards in 6% of its rooms and floor 26 in 9%**, where it
+  was 24% and 1.5%: the first asked for too many, and on the second the chairs
+  stood first and took the walls. Both floors are live, and some of their rooms
+  change.
 - **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
   staying the word for any of them, each with a build, a size, a line and an
   icon of its own; the gift stays the blue ballpoint. Every ink is as light as
@@ -557,18 +568,12 @@ rarest and at 15 cubles where the rest are at 5:
   tests and `restroom-cube.ts` each walk a floor's blocks by; one home for
   `wallAcross` and `wallsAround`; the vet; `/finalize` on his word.
 - **The pens of the top floors, counted room by room**: none on floor 2 but the
-  free one, 1 crayon on 3, 2 markers on 5, 84 pencils on 7, 1,458 crayons on 9,
-  and on 11 902 ballpoints, 966 pencils and 882 markers; none on 4, 6, 8 and 10.
-  The school holds one pen whatever its kinds, so it stays with crayons alone. A
-  pen follows the usual price curve, so that crayon costs 6,299,999 cubles.
-- **Asked and not answered**: whether pens on desks and lab benches are to be
-  one in 15 instead of one in 46, three ballpoints to a pencil at desks and 3 :
-  2 : 1 with markers at benches, whiteboards at one in six instead of one in
-  three, a marker at 15 cubles and the rest at 5; whether floor 63 is to have
-  whiteboards in 6% of its rooms instead of 24%, and floor 26 in 9% instead of
-  1.5%, stood before its chairs, which would make one marker to three
-  whiteboards rare enough; whether to fix, in a PR of its own, that the tag of
-  the teleport tax hides the price of what is in reach while E still buys it.
+  free one, 1 crayon on 3; 1 ballpoint, 3 pencils and 3 markers on 5; 84 pencils
+  on 7, 1,458 crayons on 9; 7,489 ballpoints, 5,241 pencils and 4,944 markers on
+  11; none on 4, 6, 8 and 10. The school holds one pen whatever its kinds, so it
+  stays with crayons alone. That crayon costs 6,299,999 cubles.
+- **Asked and not answered**: whether to fix, in a PR of its own, that the tag
+  of the teleport tax hides the price of what is in reach while E still buys it.
 - **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
   the player's Drive. It is minutes of work between finding a sheet and pinning
   it, and the file it would go into is another branch's, still unmerged.
