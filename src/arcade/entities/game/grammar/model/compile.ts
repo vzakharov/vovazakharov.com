@@ -63,6 +63,11 @@ export type Writing = {
   link: (gene: LinkGene) => boolean;
   peril: (gene: PerilGene) => boolean;
   twist: (gene: TwistGene) => boolean;
+  /** Whether a gene could be written next. */
+  isFitting: {
+    peril: (gene: PerilGene) => boolean;
+    twist: (gene: TwistGene) => boolean;
+  };
 };
 
 export function startOn(aim: AimGene, rolls: Rolls, heat: number): Writing {
@@ -106,6 +111,10 @@ export function startOn(aim: AimGene, rolls: Rolls, heat: number): Writing {
       if (!fits(draft)) return false;
       write(draft, rolls.under(`twist/${gene}`));
       return true;
+    },
+    isFitting: {
+      peril: (gene) => PERIL_WRITERS[gene].fits(draft),
+      twist: (gene) => TWIST_WRITERS[gene].fits(draft),
     },
   };
 }

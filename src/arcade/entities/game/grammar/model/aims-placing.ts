@@ -88,6 +88,7 @@ export const PLACING_AIMS = {
   pen: (draft, rolls) => {
     const of = quarryBodies(draft, rolls, rolls.whole('n', 2, 4));
     driven(draft, of, { do: 'patrol' }, 'cells');
+    plot(draft, ['maze', 'caves', 'rooms', 'rings', 'pillars']);
     draft.aim = { want: 'penned', of, cells: rolls.whole('cells', 6, 12) };
     const fence = add(
       draft,

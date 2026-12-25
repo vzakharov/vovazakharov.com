@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Say a game</title>
+    <meta
+      name="claude:search"
+      content="A playable arcade cabinet whose game is written as one sentence, such as hunt by shoot against marchers as rail in open. Type or paste a sentence, pick words that fit, or roll a new number, and play what comes out with arrow keys or touch. Known 80s games are presets; a critic says whether each game is worth playing. Also called a procedural game generator or game language playground."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+2:wght@400;600;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --glow: 120 200 255;
+        --lit: rgb(var(--glow));
+        --ground: color-mix(in oklab, var(--lit) 30%, #0d080c);
+        --side: color-mix(in oklab, var(--lit) 72%, #1a0f16);
+        --ink: #fff6ea;
+        --dim: color-mix(in oklab, var(--ink) 72%, var(--ground));
+        --body: #17131a;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font:
+          16px/1.5 'M PLUS 2',
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        transition: background 0.6s;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        gap: clamp(20px, 3vw, 48px);
+        max-width: 1360px;
+        margin: auto;
+        padding: clamp(12px, 2vw, 28px) max(16px, 3vw) 56px;
+      }
+      .cab {
+        align-self: start;
+        position: sticky;
+        top: 12px;
+        background: linear-gradient(
+          90deg,
+          var(--side) 0 22px,
+          var(--body) 22px calc(100% - 22px),
+          var(--side) calc(100% - 22px)
+        );
+        border-radius: 18px 18px 10px 10px;
+        padding: 14px 34px 20px;
+        box-shadow: 0 26px 60px #0008;
+      }
+      .cab canvas {
+        display: block;
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      #marquee {
+        border-radius: 6px;
+        filter: brightness(1.12);
+        box-shadow: 0 0 34px rgb(var(--glow) / 0.45);
+        margin-bottom: 12px;
+      }
+      .bezel {
+        position: relative;
+        background: #050407;
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow:
+          inset 0 6px 18px #000,
+          inset 0 -2px 0 #ffffff14;
+      }
+      .tube {
+        position: relative;
+        border-radius: 9px;
+        overflow: hidden;
+        box-shadow: 0 0 44px rgb(var(--glow) / 0.28);
+      }
+      .tube::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(#0000 0 1.5px, #0003 1.5px 3px),
+          radial-gradient(120% 90% at 50% 45%, #0000 62%, #0007);
+      }
+      #glass:focus-visible,
+      button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 14px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: linear-gradient(#2c2531, #1d1822);
+      }
+      #stick {
+        position: relative;
+        width: 104px;
+        height: 104px;
+        flex: none;
+        border-radius: 50%;
+        background: radial-gradient(#0c0a0e 34%, #3a3140 36% 60%, #2a2330 62%);
+        touch-action: none;
+        cursor: grab;
+      }
+      #stick i {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 50px;
+        height: 50px;
+        margin: -25px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 34% 30%,
+          #ff9d8c,
+          #e02d22 46%,
+          #8c120d
+        );
+        box-shadow: 0 7px 9px #0009;
+        transition: transform 0.06s;
+      }
+      #press {
+        width: 84px;
+        height: 84px;
+        flex: none;
+        border: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 36% 30%,
+          #fff3a8,
+          #f7c414 48%,
+          #a87900
+        );
+        box-shadow:
+          0 7px 0 #6d4d00,
+          0 12px 14px #0008;
+        touch-action: none;
+        cursor: pointer;
+      }
+      #press.down {
+        transform: translateY(5px);
+        box-shadow: 0 2px 0 #6d4d00;
+      }
+      #now {
+        flex: 1;
+        text-align: center;
+        font-size: 14px;
+        color: #d9cfdd;
+        line-height: 1.4;
+      }
+      #now b {
+        display: block;
+        font:
+          400 18px/1.2 'Dela Gothic One',
+          sans-serif;
+        color: var(--ink);
+      }
+      h1 {
+        font:
+          400 clamp(30px, 4vw, 48px) / 1.05 'Dela Gothic One',
+          sans-serif;
+        margin: 6px 0 10px;
+      }
+      h2 {
+        font:
+          400 20px/1.2 'Dela Gothic One',
+          sans-serif;
+        margin: 30px 0 10px;
+      }
+      p {
+        margin: 0 0 10px;
+        max-width: 66ch;
+      }
+      textarea {
+        width: 100%;
+        min-height: 128px;
+        resize: vertical;
+        border: 0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        background: var(--ink);
+        color: #1c1218;
+        font:
+          800 clamp(19px, 1.9vw, 25px) / 1.35 'M PLUS 2',
+          sans-serif;
+      }
+      button,
+      .chip {
+        font:
+          600 15px/1 'M PLUS 2',
+          sans-serif;
+        color: inherit;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+      }
+      .act {
+        min-height: 46px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        background: color-mix(in oklab, var(--ink) 16%, var(--ground));
+        cursor: pointer;
+      }
+      .act:hover {
+        background: color-mix(in oklab, var(--ink) 26%, var(--ground));
+      }
+      .act.main {
+        background: #ffd21f;
+        color: #201500;
+        font-weight: 800;
+      }
+      .act.main:hover {
+        background: #ffe063;
+      }
+      .act:disabled {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      #trouble {
+        background: #fff;
+        color: #8c0f1b;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-weight: 600;
+      }
+      #trouble:empty {
+        display: none;
+      }
+      #plain {
+        font-size: 17px;
+      }
+      .words {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 12px;
+        align-items: baseline;
+      }
+      .words > b {
+        font-weight: 800;
+        padding-top: 8px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        min-height: 36px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: 8px;
+        background: color-mix(in oklab, var(--ink) 11%, var(--ground));
+        cursor: pointer;
+      }
+      .chip:hover {
+        background: color-mix(in oklab, var(--ink) 24%, var(--ground));
+      }
+      .chip[aria-pressed='true'] {
+        background: var(--ink);
+        color: #1c1218;
+      }
+      #gloss {
+        min-height: 1.5em;
+        color: var(--dim);
+      }
+      .dials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        margin: 14px 0;
+      }
+      .dials label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .dials input[type='text'] {
+        width: 150px;
+        height: 44px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 12px;
+        font:
+          800 17px 'M PLUS 2',
+          sans-serif;
+        background: var(--ink);
+        color: #1c1218;
+      }
+      .dials input[type='range'] {
+        width: 150px;
+        height: 44px;
+        accent-color: #ffd21f;
+      }
+      #critic {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+      #critic div {
+        background: color-mix(in oklab, var(--ink) 10%, var(--ground));
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      #critic b {
+        display: block;
+        font-size: 14px;
+        color: var(--dim);
+        font-weight: 600;
+      }
+      #critic span {
+        font-weight: 800;
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      #verdict {
+        font-weight: 600;
+      }
+      @media (max-width: 860px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .cab {
+          position: static;
+          padding: 10px 20px 16px;
+          background: linear-gradient(
+            90deg,
+            var(--side) 0 12px,
+            var(--body) 12px calc(100% - 12px),
+            var(--side) calc(100% - 12px)
+          );
+        }
+        .bezel {
+          padding: 8px;
+        }
+        .panel {
+          flex-wrap: wrap;
+          padding: 12px 14px;
+        }
+        #now {
+          order: -1;
+          flex: 1 0 100%;
+        }
+        #critic {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="cab" aria-label="Arcade machine">
+        <canvas id="marquee" width="320" height="80"></canvas>
+        <div class="bezel">
+          <div class="tube">
+            <canvas
+              id="glass"
+              width="320"
+              height="240"
+              tabindex="0"
+              aria-label="The machine's screen. Arrow keys move, Space is the button."
+            ></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="stick" role="presentation"><i></i></div>
+          <div id="now"><b></b><span></span></div>
+          <button id="press" aria-label="The machine's button"></button>
+        </div>
+      </section>
+      <section>
+        <h1>Say a game</h1>
+        <p>
+          Every game here is one sentence. Change a word and it is another game:
+          paste one, pick from the words below, or let the dice talk. Arrows or
+          WASD steer, Space is the button.
+        </p>
+        <textarea
+          id="sentence"
+          spellcheck="false"
+          autocapitalize="off"
+          aria-label="The sentence"
+        ></textarea>
+        <div id="trouble" role="status"></div>
+        <div class="row">
+          <button class="act main" id="play">Play it</button
+          ><button class="act" id="roll">Roll a new one</button
+          ><button class="act" id="demo">Watch the expert</button
+          ><button class="act" id="copy">Copy</button
+          ><button class="act" id="mute">Sound on</button>
+        </div>
+        <p id="plain"></p>
+        <div class="dials">
+          <label for="number"
+            >Dice number
+            <input
+              id="number"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off" /></label
+          ><button class="act" id="again">Same words, other dice</button
+          ><label for="heat"
+            >Heat
+            <input
+              id="heat"
+              type="range"
+              min="0.35"
+              max="2.2"
+              step="0.05" /><span id="heated"></span
+          ></label>
+        </div>
+        <h2>What the critic makes of it</h2>
+        <div id="critic"></div>
+        <p id="verdict"></p>
+        <h2>Words that fit</h2>
+        <div class="words" id="words"></div>
+        <p id="gloss"></p>
+        <h2>The classics, as this language says them</h2>
+        <div class="chips" id="classics"></div>
+        <h2>Nobody has played these before</h2>
+        <div class="chips" id="fresh"></div>
+        <h2 id="shelfhead">Played here</h2>
+        <div class="chips" id="shelf"></div>
+      </section>
+    </main>
+    <script>
+      /*PAGE*/
+    </script>
+  </body>
+</html>

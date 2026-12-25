@@ -1,4 +1,11 @@
-import { bodyOf, stockOf, tileOf, YOU } from '../../design';
+import {
+  bodyOf,
+  type KindId,
+  NOTHING,
+  stockOf,
+  tileOf,
+  YOU,
+} from '../../design';
 import {
   add,
   addBody,
@@ -6,6 +13,7 @@ import {
   amendTile,
   type Change,
   crowd,
+  type Draft,
   driven,
   hasButton,
   hurts,
@@ -30,6 +38,14 @@ import {
   setGoing,
   setHunting,
 } from '../lib/moving';
+
+/** Whether the tile `kind` lies thick enough for something thrown at random to find it. */
+function isMany(draft: Draft, kind: KindId): boolean {
+  const stock = tileIn(draft, kind)?.stock;
+  return (
+    stock !== undefined && (stock.count > 6 || stock.place === 'everywhere')
+  );
+}
 
 /** Changes the player can only arrange for. */
 export const ARRANGED_CHANGES = {
@@ -71,7 +87,7 @@ export const ARRANGED_CHANGES = {
     fits: (draft, change) =>
       roomIn(draft) > 1 &&
       draft.board.wide > 18 &&
-      (tileIn(draft, change.of) !== null || isIdle(draft, change)),
+      (isIdle(draft, change) || isMany(draft, change.of)),
     write: (draft, change, rolls) => {
       const isTile = tileIn(draft, change.of) !== null;
       if (isTile) amendTile(draft, change.of, { solid: true });
@@ -83,7 +99,7 @@ export const ARRANGED_CHANGES = {
           speed: rolls.whole('speed', 8, 11),
           size: 0.3,
           stock: stockOf(rolls.happens('two', 0.25) ? 2 : 1, {
-            place: 'near',
+            place: 'centre',
             again: 45,
           }),
         }),
@@ -133,12 +149,12 @@ export const ARRANGED_CHANGES = {
           stock: stockOf(rolls.whole('n', 14, 24)),
         }),
       );
-      driven(
-        draft,
-        change.of,
-        { do: rolls.happens('hunts', 0.6) ? 'patrol' : 'wander' },
-        'cells',
-      );
+      // They come through the ground, slowly, and so can be led under a rock.
+      driven(draft, change.of, { do: 'chase', whom: YOU }, 'cells');
+      amendBody(draft, change.of, {
+        ghostly: true,
+        speed: 2 + rolls.share('speed'),
+      });
       strike(draft, rock, change);
       hurts(draft, change.of);
       hurts(draft, rock);
@@ -207,15 +223,18 @@ export const ARRANGED_CHANGES = {
         tileOf({
           role: 'hazard',
           stock: stockOf(0),
-          fades: { after: rolls.whole('after', 50, 110), into: 0 },
+          fades: {
+            after: 72,
+            into: typeof change.into === 'number' ? change.into : NOTHING,
+          },
         }),
       );
-      const burnt = change.into === 'end' ? fire : change.into;
+      // Near the chance at which a fire neither dies at once nor takes it all.
       draft.reactions.push({
         a: fire,
         b: change.of,
-        into: [fire, burnt === 'same' ? change.of : burnt],
-        chance: 0.12 + 0.2 * rolls.share('chance'),
+        into: [fire, fire],
+        chance: 0.045 + 0.035 * rolls.share('chance'),
         why: 'means',
       });
       if (rolls.happens('burns', 0.7)) hurts(draft, fire);
