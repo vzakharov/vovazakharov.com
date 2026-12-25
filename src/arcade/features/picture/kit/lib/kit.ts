@@ -53,6 +53,8 @@ export type Kit = Machine & {
   phrase: (name: string, ways: readonly [string, ...string[]]) => string;
   /** Whether its lines run from right to left. */
   isBack: boolean;
+  /** Whether its tube draws lines, not dots. */
+  isWire: boolean;
 };
 
 const goesOf = ({ laws: { edges } }: Design): Goes => {
@@ -74,10 +76,9 @@ const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
 function faceOf(
   tongue: Tongue | null,
   rolls: Rolls,
-  isSmall: boolean,
-  isWide: boolean,
+  { isSmall, isWide, isWire }: Record<'isSmall' | 'isWide' | 'isWire', boolean>,
 ): Font {
-  const isBold = !isSmall && rolls.happens('bold', 0.6);
+  const isBold = !isSmall && !isWire && rolls.happens('bold', 0.6);
   return fontOf({
     tongue,
     // Of dots twice as wide as tall, a letter has fewer.
@@ -95,7 +96,7 @@ const letteringOf = (
   tongue: Tongue | null,
   rolls: Rolls,
   isSmall: boolean,
-): Lettering => ({
+): Omit<Lettering, 'isWire'> => ({
   tongue,
   pen: rolls.among('pen', PENS),
   square: rolls.happens('square', 0.5),
@@ -126,6 +127,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     vivid: rolls.among('vivid', [0.75, 1, 1.15, 1.3]),
     rolls: rolls.under('colour'),
   });
+  const isWire = CHIPS[chip].monitor === 'vector';
   const sheet = sheetOf(
     {
       eyes: rolls.among('eyes', EYES),
@@ -137,18 +139,18 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
             ? rolls.among('outline', OUTLINES)
             : 6,
       slack: rolls.among('slack', [0.9, 1.3, 1.9]),
+      isWire,
     },
     rolls.under('sheet'),
   );
   const isSmall = tall < 240;
   const say = (english: string): string =>
     tongue === null ? english.toUpperCase() : tongue.say(english);
-  const font = faceOf(
-    tongue,
-    rolls.under('font'),
+  const font = faceOf(tongue, rolls.under('font'), {
     isSmall,
-    wide < 320 && !isSmall,
-  );
+    isWide: wide < 320 && !isSmall,
+    isWire,
+  });
   return {
     ...machine,
     chip,
@@ -156,14 +158,18 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     palette,
     sheet,
     tiling: tilingOf(rolls.among('round', isSmall ? [0, 1] : [0, 2, 3, 4])),
-    cast: castOf(machine),
+    cast: castOf(machine, isWire),
     font,
-    lettering: letteringOf(tongue, rolls.under('logo'), isSmall),
+    lettering: {
+      ...letteringOf(tongue, rolls.under('logo'), isSmall),
+      isWire,
+    },
     goes: goesOf(design),
     say,
     phrase: (name, ways) =>
       tongue === null ? rolls.among(name, ways) : say(ways[0]),
     isBack: tongue?.runs === 'left',
+    isWire,
     layout: layoutOf({ design, chip, view, font, rolls }),
   };
 }

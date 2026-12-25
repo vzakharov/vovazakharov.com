@@ -3,13 +3,15 @@ import type { Glass } from '@/arcade/shared/glass';
 import { canvasOf, fill, lay } from '../../canvas';
 import { GUNS, INK, paletteOf } from '../../colour';
 import { plain } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit, kitOf } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
 import { broken, stars } from '../../screens';
 import { logoOf } from '../../type';
 
 /** The sign over a machine: printed, so in better colours than its glass has. */
-export function marqueeOf(kit: Kit): (glass: Glass) => void {
+export function marqueeOf(own: Kit): (glass: Glass) => void {
+  // Whatever the glass is, the sign over it is printed.
+  const kit = kitOf(own, { chip: 'board', view: own.view });
   const { design, words, sheet, lettering, say } = kit;
   const rolls = kit.rolls.under('marquee');
   const palette = paletteOf({

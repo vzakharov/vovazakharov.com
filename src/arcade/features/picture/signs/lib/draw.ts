@@ -1,24 +1,11 @@
-import type { Box, Canvas } from '../../canvas';
-import { INK } from '../../colour';
+import { type Box, type Canvas, canvasOf, edgesOf, lay } from '../../canvas';
+import { INK, isGround } from '../../colour';
 import type { Sign } from '../model/sign';
-import { type Slate, slateOn } from '../model/slate';
-
-/** How the signs of one machine are drawn. */
-export type Drawn = {
-  /** Which ways a stick can be pushed there, each a step across and down. */
-  ways: ReadonlyArray<readonly [number, number]>;
-  /** Whether what is read first is on the right. */
-  isBack: boolean;
-};
-
-/** Goes from 0 to 1 and again, `every` seconds. */
-const lap = (seconds: number, every: number): number => (seconds / every) % 1;
-
-const TURN = 2 * Math.PI;
-
-type Drawer = (slate: Slate, drawn: Drawn) => void;
+import { type Drawer, type Drawn, lap, slateOn, TURN } from '../model/slate';
+import { BETWEEN } from './between';
 
 const DRAWERS: Record<Sign, Drawer> = {
+  ...BETWEEN,
   stick: ({ disc, bar, shape, line, seconds }, { ways }) => {
     const beat = Math.floor(seconds * 2.4);
     const isPushed = beat % 2 === 0;
@@ -66,33 +53,6 @@ const DRAWERS: Record<Sign, Drawer> = {
     line([0.02, 0.74], [0.14, 0.76], INK.accent);
     line([0.98, 0.74], [0.86, 0.76], INK.accent);
   },
-  meets: ({ shape, bar, disc, seconds }) => {
-    const share = lap(seconds, 1);
-    const isMet = share > 0.6;
-    const gap = isMet ? 0.03 : 0.2 - share * 0.28;
-    for (const side of [-1, 1]) {
-      const tip = 0.5 + side * gap;
-      shape(
-        [tip, 0.5, tip + side * 0.2, 0.28, tip + side * 0.2, 0.72],
-        INK.text,
-      );
-      bar(tip + side * 0.26, 0.5, 0.16, 0.14, INK.text);
-    }
-    if (!isMet) return;
-    for (let n = 0; n < 6; n += 1) {
-      const [dx, dy] = [Math.sin((n * TURN) / 6), Math.cos((n * TURN) / 6)];
-      disc(0.5 + dx * 0.16, 0.5 + dy * 0.38, 0.05, INK.accent);
-    }
-  },
-  gives: ({ shape, bar, seconds }, { isBack }) => {
-    const way = isBack ? -1 : 1;
-    const on = 0.5 + way * (lap(seconds, 0.9) < 0.5 ? 0.06 : 0);
-    bar(on - way * 0.16, 0.5, 0.46, 0.2, INK.accent);
-    shape(
-      [on + way * 0.4, 0.5, on + way * 0.04, 0.16, on + way * 0.04, 0.84],
-      INK.accent,
-    );
-  },
   gone: ({ disc, seconds }) => {
     const share = lap(seconds, 1.1);
     const far = 0.14 + 0.3 * Math.sqrt(share);
@@ -112,6 +72,55 @@ const DRAWERS: Record<Sign, Drawer> = {
     for (let n = 0; n < 9; n += 1) {
       const [x, y] = [0.2 + (n % 3) * 0.3, 0.2 + Math.floor(n / 3) * 0.3];
       disc(x, y, 0.1, n === lit ? INK.accent : INK.text);
+    }
+  },
+  many: ({ disc, seconds }) => {
+    const lit = Math.floor(seconds * 5) % 3;
+    for (const [n, [x, y]] of (
+      [
+        [0.5, 0.24],
+        [0.24, 0.7],
+        [0.76, 0.7],
+      ] as const
+    ).entries()) {
+      disc(x, y, 0.2, n === lit ? INK.accent : INK.text);
+    }
+  },
+  shut: ({ bar, disc, seconds }) => {
+    const near = lap(seconds, 1.2) < 0.5 ? 0.42 : 0.36;
+    disc(0.5, 0.5, 0.14, INK.accent);
+    for (const way of [-1, 1]) {
+      bar(0.5 + way * near, 0.5, 0.1, near * 2 + 0.1, INK.text);
+      bar(0.5, 0.5 + way * near, near * 2 + 0.1, 0.1, INK.text);
+    }
+  },
+  order: ({ bar, seconds }) => {
+    const lit = Math.floor(seconds * 3) % 3;
+    for (let n = 0; n < 3; n += 1) {
+      const tall = 0.3 + n * 0.28;
+      const ink = n === lit ? INK.accent : INK.dim;
+      bar(0.18 + n * 0.32, 0.94 - tall / 2, 0.24, tall, ink);
+    }
+  },
+  edge: ({ bar, shape, seconds }) => {
+    const on = lap(seconds, 0.9) * 0.2;
+    for (let n = 0; n < 4; n += 1) {
+      bar(0.88, 0.14 + n * 0.24, 0.16, 0.14, INK.text);
+    }
+    bar(0.2 + on, 0.5, 0.26, 0.14, INK.accent);
+    shape([0.62 + on, 0.5, 0.32 + on, 0.24, 0.32 + on, 0.76], INK.accent);
+  },
+  falls: ({ bar, shape, seconds }) => {
+    const on = lap(seconds, 0.8) * 0.2;
+    for (const x of [0.16, 0.84]) bar(x, 0.24 + on, 0.07, 0.3, INK.dim);
+    bar(0.5, 0.18 + on, 0.2, 0.3, INK.text);
+    shape([0.5, 0.78 + on, 0.18, 0.36 + on, 0.82, 0.36 + on], INK.text);
+  },
+  warp: ({ disc, seconds }) => {
+    const beat = Math.floor(seconds * 8);
+    for (let ring = 0; ring < 4; ring += 1) {
+      const isLit = (ring + beat) % 2 === 0;
+      disc(0.5, 0.5, 0.48 - ring * 0.12, isLit ? INK.other : INK.text);
     }
   },
   death: ({ disc, bar, seconds }) => {
@@ -176,5 +185,16 @@ export function drawSign(
   seconds: number,
   drawn: Drawn,
 ): void {
-  DRAWERS[sign](slateOn(canvas, box, seconds), drawn);
+  if (!drawn.isWire) {
+    DRAWERS[sign](slateOn(canvas, box, seconds), drawn);
+    return;
+  }
+  const { wide, tall } = box;
+  const own = canvasOf(wide, tall);
+  DRAWERS[sign](slateOn(own, { x: 0, y: 0, wide, tall }, seconds), drawn);
+  lay(
+    canvas,
+    edgesOf(own, (ink) => (isGround(ink) ? 0 : ink)),
+    box,
+  );
 }

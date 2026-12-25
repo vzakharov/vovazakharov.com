@@ -1,7 +1,7 @@
 import { type Box, canvasOf, fill, lay, modulo, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
-import type { Sight } from '../model/sight';
+import type { Gaze } from '../model/sight';
 import { type Painter, playerSpot } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
@@ -66,13 +66,47 @@ function wallOf(
   return { rounds, downs };
 }
 
+const gazeBy = ({ design, layout }: Kit, well: Well): Gaze => ({
+  field: layout.field,
+  walls: 1,
+  holds: 'upright',
+  swell: 1.5,
+  isOnce: true,
+  isBent: true,
+  leaves: null,
+  horizonOf: null,
+  sightOf: ({ scene, actors }) => {
+    const { mouth, end, near, far, stretch, bend, tall } = well;
+    const { wide } = design.board;
+    const you = playerSpot(scene, actors);
+    return (x, y, high) => {
+      const share = Math.max(0, Math.min(1, y / tall));
+      const wall = end + (mouth - end) * share ** bend;
+      const slope = ((mouth - end) * bend * share ** (bend - 1)) / tall;
+      const reach = wall * (1 - high * 0.12);
+      const angle = ((x - you.x) / wide) * TURN;
+      const middle = far.y + ((near.y - far.y) * (wall - end)) / (mouth - end);
+      return {
+        x: near.x + Math.sin(angle) * reach * stretch,
+        y: middle + Math.cos(angle) * reach,
+        size: Math.max(4, Math.sqrt(((TURN * wall) / wide) * slope)),
+        far: tall - y,
+        turn: -angle,
+      };
+    };
+  },
+});
+
+export const tunnelGazeOf = (kit: Kit): Gaze =>
+  gazeBy(kit, wellIn(kit.layout.field, kit.design.board.tall));
+
 /** Round the inside of a well, whose far end is the top of the board; it turns so that the player is always at its foot. */
 export function tunnelOf(kit: Kit): Painter {
   const { design, layout, rolls } = kit;
   const { field } = layout;
   const { wide, tall } = design.board;
   const well = wellIn(field, tall);
-  const { mouth, end, near, far, stretch, bend } = well;
+  const gaze = gazeBy(kit, well);
   const { rounds, downs } = wallOf(field, well);
   const floor = floorOf(rolls);
   const backdrop = backdropOf(kit, false);
@@ -106,29 +140,8 @@ export function tunnelOf(kit: Kit): Painter {
         if (ink !== 0) own.dots[start + column] = ink;
       }
     }
-    const sight: Sight = (x, y, high) => {
-      const share = Math.max(0, Math.min(1, y / tall));
-      const wall = end + (mouth - end) * share ** bend;
-      const slope = ((mouth - end) * bend * share ** (bend - 1)) / tall;
-      const reach = wall * (1 - high * 0.12);
-      const angle = ((x - you.x) / wide) * TURN;
-      const middle = far.y + ((near.y - far.y) * (wall - end)) / (mouth - end);
-      return {
-        x: near.x + Math.sin(angle) * reach * stretch,
-        y: middle + Math.cos(angle) * reach,
-        size: Math.max(6, Math.sqrt(((TURN * wall) / wide) * slope) * 1.5),
-        far: tall - y,
-        turn: -angle,
-      };
-    };
-    layStanding(own, kit, shown, {
-      sight,
-      surface,
-      depths: null,
-      isSquat: false,
-      swell: 1,
-      isOnce: true,
-    });
+    const sight = gaze.sightOf(shown);
+    layStanding(own, kit, shown, gaze, { sight, surface, depths: null });
     lay(canvas, own, { x: shake.x * 8, y: shake.y * 8 });
   };
 }

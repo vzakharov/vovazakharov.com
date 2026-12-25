@@ -1,7 +1,7 @@
 import { type Canvas, canvasOf, fill, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
-import type { Sight } from '../model/sight';
+import type { Gaze } from '../model/sight';
 import { type Painter, playerSpot, type Shown } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
@@ -139,13 +139,38 @@ const cellAside = (
 ): boolean =>
   Math.floor(x + stepX) !== cellX && Math.floor(y + stepY) === cellY;
 
+/** The board as `slant` has it, as a gaze. */
+const gazeBy = ({ layout }: Kit, slant: Slant): Gaze => ({
+  field: layout.field,
+  walls: 1,
+  holds: 'squat',
+  swell: 1.45,
+  isOnce: false,
+  isBent: false,
+  leaves: null,
+  horizonOf: null,
+  sightOf: ({ scene }) => {
+    const { across, down, origin, up } = slant;
+    const shake = shakeOf(scene.marks);
+    const lean = across.y / down.y;
+    return (x, y, high) => ({
+      x: origin.x + across.x * x + down.x * y + shake.x * 6,
+      y: origin.y + across.y * x + down.y * y - high * up + shake.y * 6,
+      size: Math.max(across.x, down.y),
+      far: -(y + x * lean),
+    });
+  },
+});
+
+export const raisedGazeOf = (kit: Kit): Gaze => gazeBy(kit, slantOf(kit));
+
 /** The board set aslant, what is solid standing up from it. */
 export function raisedOf(kit: Kit): Painter {
   const { design, rolls, layout } = kit;
   const { field } = layout;
   const slant = slantOf(kit);
-  const { across, down, origin, up } = slant;
-  const lean = across.y / down.y;
+  const { across, down, origin } = slant;
+  const gaze = gazeBy(kit, slant);
   const floor = floorOf(rolls);
   const backdrop = backdropOf(kit, false);
   let known: { surface: Surface; board: Canvas; depths: Depths } | null = null;
@@ -175,24 +200,12 @@ export function raisedOf(kit: Kit): Painter {
   return (canvas: Canvas, shown: Shown) => {
     const { scene, actors } = shown;
     const surface = surfaceOf(kit, shown, floor);
-    const shake = shakeOf(scene.marks);
     const isDark = design.laws.dark > 0;
     if (!isDark) backdrop(canvas, field, scene.seconds, 0);
     const { board, depths } = boardOf(surface, canvas.wide, canvas.tall);
     lay(canvas, board, { x: 0, y: 0 });
-    const sight: Sight = (x, y, high) => ({
-      x: origin.x + across.x * x + down.x * y + shake.x * 6,
-      y: origin.y + across.y * x + down.y * y - high * up + shake.y * 6,
-      size: Math.max(across.x, down.y),
-      far: -(y + x * lean),
-    });
-    layStanding(canvas, kit, shown, {
-      sight,
-      surface,
-      depths,
-      isSquat: true,
-      swell: 1.12,
-    });
+    const sight = gaze.sightOf(shown);
+    layStanding(canvas, kit, shown, gaze, { sight, surface, depths });
     if (isDark) hide(canvas, surface);
     // A mark under the player, to be found by among many.
     const you = playerSpot(scene, actors);

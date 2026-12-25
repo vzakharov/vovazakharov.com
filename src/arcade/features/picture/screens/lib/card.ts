@@ -126,9 +126,9 @@ function drawRebus(
   size: { wide: number; tall: number; gap: number },
   seconds: number,
 ): void {
-  const { design, isBack } = kit;
+  const { design, isBack, isWire } = kit;
   const { wide, tall, gap } = size;
-  const drawn = { ways: WAYS_OF[design.control], isBack };
+  const drawn = { ways: WAYS_OF[design.control], isBack, isWire };
   const order = isBack ? pictures.toReversed() : pictures;
   for (const [n, { shown, isCrowd }] of order.entries()) {
     const box = { x: Math.round(at.x + n * (wide + gap)), y: at.y, wide, tall };
@@ -168,8 +168,10 @@ export function drawCard(
   const longest = Math.max(1, ...rows.map(({ pictures }) => pictures.length));
   // As wide as tall to the eye, whatever a dot's shape is.
   const stretch = (wide * 3) / (tall * 4);
-  const isUnder = isFine && deep >= 20 + font.leading;
-  const room = isUnder ? deep - font.leading - 4 : deep - 3;
+  const isUnder = isFine && deep >= 24 + font.leading;
+  const isBoxed = isFine && rolls.happens('page/boxed', 0.4);
+  const spare = isBoxed ? 5 : 0;
+  const room = isUnder ? deep - font.leading - 4 - spare : deep - 3 - spare;
   const gap = isFine ? 5 : 2;
   const side = Math.floor(
     Math.max(
@@ -186,7 +188,6 @@ export function drawCard(
     tall: side,
     gap,
   };
-  const isBoxed = isFine && rolls.happens('page/boxed', 0.4);
   const isMiddle = isUnder && rolls.happens('page/middle', 0.4);
   for (const [n, row] of rows.entries()) {
     const long = row.pictures.length * (size.wide + gap) - gap;

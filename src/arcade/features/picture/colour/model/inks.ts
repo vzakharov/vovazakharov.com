@@ -63,12 +63,12 @@ export const WRITTEN: readonly number[] = [
   INK.other,
 ];
 
+/** Whether an ink is of what words are written on. */
+export const isGround = (ink: number): boolean =>
+  ink === INK.back || ink === INK.panel || ink === INK.black || ink === INK.box;
+
 /** Whether an ink is of what lies behind things rather than of a thing. */
 export const isBehind = (ink: number): boolean =>
-  ink === INK.back ||
-  ink === INK.panel ||
-  ink === INK.black ||
-  ink === INK.box ||
-  (ink >= INK.sky && ink < INK.logo);
+  isGround(ink) || (ink >= INK.sky && ink < INK.logo);
 
 export const inkOf = (row: number, slot: Slot): number => row * 8 + slot;

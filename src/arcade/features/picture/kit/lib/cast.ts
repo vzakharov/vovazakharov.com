@@ -44,6 +44,9 @@ const STUFFS: Partial<Record<Figure, Floor>> = {
   cloud: 'screen',
 };
 
+/** What a wall drawn by itself is in on a tube of lines. */
+const WIRES: readonly Wall[] = ['neon', 'double', 'frame'];
+
 const ofNames = <T extends string>(table: Record<T, unknown>): T[] =>
   // `Object.keys` forgets whose keys they are.
   Object.keys(table).filter((name): name is T => name in table);
@@ -93,16 +96,14 @@ const bodyReach = (size: number): number =>
   size < 0.25 ? 0.42 : Math.max(0.7, Math.min(4, size * 2 * 1.2));
 
 /** Every kind of `design` as this machine shows it. */
-export function castOf({
-  design,
-  words,
-  tongue,
-  rolls: all,
-}: Machine): Member[] {
+export function castOf(
+  { design, words, tongue, rolls: all }: Machine,
+  isWire: boolean,
+): Member[] {
   const rolls = all.under('cast');
   const { kinds, laws } = design;
   const letters = lettersOf(design, words, tongue);
-  const walls = rolls.shuffled('walls', ofNames<Wall>(WALLS));
+  const walls = rolls.shuffled('walls', isWire ? WIRES : ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
   let nthWall = 0;
   let nthFloor = 0;

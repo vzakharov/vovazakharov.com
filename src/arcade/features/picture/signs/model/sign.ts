@@ -8,12 +8,41 @@ export const SIGNS = [
   'button',
   /** The two on either side come together. */
   'meets',
+  /** The first comes down on the second. */
+  'above',
+  /** The first comes at the back of the second. */
+  'behind',
+  /** The first runs into the second in a dash; by itself, the dash. */
+  'dash',
+  /** The two meet, being of one colour; by itself, a change of colour. */
+  'colour',
   /** What is after comes of what is before. */
   'gives',
   /** What is before is no more. */
   'gone',
   /** Every one of what is after. */
   'all',
+  /** Several of what is after; twice over, too many. */
+  'many',
+  /** The first goes after the second. */
+  'after',
+  /** The first goes away from the second. */
+  'away',
+  /** What is before it goes, or is, on that side. */
+  'left',
+  'right',
+  'together',
+  /** Walled in. */
+  'shut',
+  /** One after another, as they light up. */
+  'order',
+  /** The end of the board. */
+  'edge',
+  'falls',
+  /** Somewhere else at once. */
+  'warp',
+  /** Held where it is. */
+  'still',
   /** A life is lost. */
   'death',
   'points',

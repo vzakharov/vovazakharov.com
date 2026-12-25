@@ -1,3 +1,5 @@
+import { YOU } from '@/arcade/entities/game';
+
 import { type Canvas, fill, frame, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
@@ -11,7 +13,7 @@ export function layRadar(
   at: Spot,
   side: number,
 ): void {
-  const { palette, cast, design } = kit;
+  const { palette, cast, design, isWire } = kit;
   const { wide, tall } = design.board;
   const map = {
     x: Math.round(at.x),
@@ -31,16 +33,16 @@ export function layRadar(
       {
         x: left + (cell % wide) * side,
         y: top + Math.floor(cell / wide) * side,
-        wide: side,
-        tall: side,
+        wide: isWire ? 1 : side,
+        tall: isWire ? 1 : side,
       },
       palette.rowOf(kind) * 8 + (isLaid ? 2 : 1),
     );
   }
   for (const { x, y, row, member } of actors) {
-    const isYou = member.id === 0;
+    const isYou = member.id === YOU;
     if (isDark && !isYou) continue;
-    const size = Math.max(2, side);
+    const size = isWire && !isYou ? 1 : Math.max(2, side);
     fill(
       canvas,
       {

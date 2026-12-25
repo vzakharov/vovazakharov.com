@@ -10,7 +10,7 @@ import {
 } from '../../canvas';
 import { INK, SLOT } from '../../colour';
 import type { Kit } from '../../kit';
-import type { Sight } from '../model/sight';
+import type { Gaze, Seen, Sight } from '../model/sight';
 import { type Shown, tailOf } from './actors';
 import { eachPlace } from './flat';
 import { popsOf, sparksOf } from './sparks';
@@ -153,54 +153,35 @@ function standersOf(
   return standers;
 }
 
-type Stood = {
-  sight: Sight;
-  surface: Surface;
-  depths: Depths | null;
-  /** Whether the board is seen aslant, so that what lies on it looks squat. */
-  isSquat: boolean;
-  /** How much larger than it is a figure is drawn. */
-  swell: number;
-  /** Whether each thing is seen in one place, however round the board goes. */
-  isOnce?: boolean;
-  /** The kind not to be drawn, for being who looks. */
-  leaves?: number;
-};
+type Stood = { surface: Surface; depths: Depths | null; sight: Sight };
 
-/** Stands everything on a board seen by `sight`, the farthest first. */
+/** Stands everything on a board seen by `gaze`, the farthest first. */
 export function layStanding(
   canvas: Canvas,
   kit: Kit,
   shown: Shown,
-  { sight, surface, depths, isSquat, swell, leaves, isOnce = false }: Stood,
+  { holds, swell, leaves, isOnce }: Gaze,
+  { sight, surface, depths }: Stood,
 ): void {
   const { scene } = shown;
-  const own =
-    leaves === undefined
-      ? shown.actors
-      : shown.actors.filter(({ member }) => member.id !== leaves);
-  const placed = standersOf(kit, { ...shown, actors: own }, isSquat).flatMap(
+  const isSquat = holds === 'squat';
+  const actors = shown.actors.filter(({ member }) => member.id !== leaves);
+  const placed = standersOf(kit, { ...shown, actors }, isSquat).flatMap(
     (one) => {
       if (surface.isDark(one.x, one.y)) return [];
-      const found: Array<{
-        one: Stander;
-        x: number;
-        y: number;
-        size: number;
-        far: number;
-        turn?: number;
-      }> = [];
+      const found: Array<{ one: Stander; seen: Seen }> = [];
       const put = ({ x, y }: Spot): void => {
         const seen = sight(x, y, one.high);
-        if (seen !== null) found.push({ one, ...seen });
+        if (seen !== null) found.push({ one, seen });
       };
       if (isOnce) put(one);
       else eachPlace(kit, scene, one, put);
       return found;
     },
   );
-  placed.sort((a, b) => b.far - a.far);
-  for (const { one, x, y, size, far, turn = 0 } of placed) {
+  placed.sort((a, b) => b.seen.far - a.seen.far);
+  for (const { one, seen } of placed) {
+    const { x, y, size, far, turn = 0 } = seen;
     const { reach, squat, row, flip } = one;
     const side = Math.max(3, reach * size * swell);
     const picture = one.picture(Math.min(LARGEST, Math.round(side)), turn);

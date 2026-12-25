@@ -1,14 +1,15 @@
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
-import { type Painter, playerSpot } from './actors';
+import type { Gaze } from '../model/sight';
+import { type Painter, playerSpot, type Shown } from './actors';
 import { darken, type Flat, layBodies, layTiles } from './flat';
 import { groundOf } from './ground';
 import { layRadar } from './radar';
 import { shakeOf } from './sparks';
 
 /** Where a board larger than the field is, so that the player is in the middle of it as far as its edges let. */
-export function following(
+function following(
   { design }: Kit,
   field: Box,
   cell: Span,
@@ -37,11 +38,69 @@ export function following(
   };
 }
 
+/** Where a flat board is on the canvas as a scene now is. */
+type FlatOf = (shown: Shown) => Flat;
+
+/** The whole board in the middle of its field. */
+function wholeOf({ layout, design }: Kit): FlatOf {
+  const { cell } = layout;
+  const field = boardIn(layout, design.board);
+  return ({ scene }) => {
+    const shake = shakeOf(scene.marks);
+    const origin = {
+      x: field.x + Math.round(shake.x * cell.wide),
+      y: field.y + Math.round(shake.y * cell.tall),
+    };
+    return { origin, cell, field };
+  };
+}
+
+/** Part of the board from near by, the player in the middle. */
+function partOf(kit: Kit): FlatOf {
+  const { field, cell: whole } = kit.layout;
+  const larger = kit.rolls.among('larger', [1.5, 1.75, 2]);
+  const cell = {
+    wide: Math.round(whole.wide * larger),
+    tall: Math.round(whole.tall * larger),
+  };
+  return ({ scene, actors }) => ({
+    origin: following(kit, field, cell, playerSpot(scene, actors)),
+    cell,
+    field,
+  });
+}
+
+/** A flat board as a gaze sees it. */
+export function flatGazeOf(kit: Kit): Gaze {
+  const isNear = kit.view === 'near';
+  const flatOf = isNear ? partOf(kit) : wholeOf(kit);
+  return {
+    field: isNear ? kit.layout.field : boardIn(kit.layout, kit.design.board),
+    sightOf: (shown) => {
+      const { origin, cell } = flatOf(shown);
+      return (x, y) => ({
+        x: origin.x + x * cell.wide,
+        y: origin.y + y * cell.tall,
+        size: cell.tall,
+        far: 0,
+      });
+    },
+    walls: 0,
+    holds: 'flat',
+    swell: 1,
+    isOnce: false,
+    isBent: false,
+    leaves: null,
+    horizonOf: null,
+  };
+}
+
 /** The whole board from above, or from the side. */
 export function aboveOf(kit: Kit): Painter {
   const { layout, design } = kit;
   const { field, cell } = layout;
   const own = boardIn(layout, design.board);
+  const flatOf = wholeOf(kit);
   const ground = groundOf(kit, cell);
   const isOpen = design.laws.edges !== 'wall' || design.board.wall === 0;
   const spare = {
@@ -51,17 +110,8 @@ export function aboveOf(kit: Kit): Painter {
     tall: own.tall + 2,
   };
   return (canvas, shown) => {
-    const { seconds, marks } = shown.scene;
-    const shake = shakeOf(marks);
-    const flat: Flat = {
-      origin: {
-        x: own.x + Math.round(shake.x * cell.wide),
-        y: own.y + Math.round(shake.y * cell.tall),
-      },
-      cell,
-      field: own,
-    };
-    ground(canvas, own, seconds, { x: 0, y: 0 });
+    const flat = flatOf(shown);
+    ground(canvas, own, shown.scene.seconds, { x: 0, y: 0 });
     if (isOpen && (own.wide < field.wide || own.tall < field.tall)) {
       frame(canvas, spare, INK.dim);
     }
@@ -73,30 +123,26 @@ export function aboveOf(kit: Kit): Painter {
 
 /** Part of the board from near by, and all of it, small, in a corner. */
 export function nearOf(kit: Kit): Painter {
-  const { layout, design, rolls } = kit;
+  const { layout, design } = kit;
   const { field, cell: whole } = layout;
-  const larger = rolls.among('larger', [1.5, 1.75, 2]);
-  const cell = {
-    wide: Math.round(whole.wide * larger),
-    tall: Math.round(whole.tall * larger),
-  };
-  const ground = groundOf(kit, cell);
+  const flatOf = partOf(kit);
+  let ground: ReturnType<typeof groundOf> | null = null;
   const side = whole.wide > 6 ? 2 : 1;
   const map = {
     x: field.x + field.wide - design.board.wide * side - 5,
     y: field.y + 4,
   };
   return (canvas, shown) => {
-    const { scene, actors } = shown;
-    const spot = playerSpot(scene, actors);
-    const origin = following(kit, field, cell, spot);
-    const flat: Flat = { origin, cell, field };
+    const flat = flatOf(shown);
+    const { origin, cell } = flat;
+    ground ??= groundOf(kit, cell);
+    // Half as fast as the board, and never below zero for what counts cells of it.
     const by = {
-      x: ((field.x - origin.x) * 1) / 2 + 9999 * cell.wide,
-      y: ((field.y - origin.y) * 1) / 2 + 9999 * cell.tall,
+      x: (field.x - origin.x) / 2 + 9999 * cell.wide,
+      y: (field.y - origin.y) / 2 + 9999 * cell.tall,
     };
-    ground(canvas, field, scene.seconds, by);
-    layTiles(canvas, kit, scene, flat);
+    ground(canvas, field, shown.scene.seconds, by);
+    layTiles(canvas, kit, shown.scene, flat);
     layBodies(canvas, kit, shown, flat);
     darken(canvas, kit, shown, flat);
     layRadar(canvas, kit, shown, map, side);

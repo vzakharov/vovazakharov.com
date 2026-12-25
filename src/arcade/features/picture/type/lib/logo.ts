@@ -1,4 +1,11 @@
-import { type Canvas, canvasOf, clamp, inkAt, type Span } from '../../canvas';
+import {
+  type Canvas,
+  canvasOf,
+  clamp,
+  edgesOf,
+  inkAt,
+  type Span,
+} from '../../canvas';
 import { FACE, INK } from '../../colour';
 import { standing } from '../model/tongue';
 import { type Node, type Script, strokesOf } from './strokes';
@@ -44,6 +51,8 @@ export type Lettering = Script & {
   depth: number;
   across: number;
   down: number;
+  /** Whether no more than the edges of it all are drawn. */
+  isWire: boolean;
 };
 
 type Placed = { strokes: readonly Node[][]; from: number; wide: number };
@@ -179,6 +188,10 @@ function faceInk(
   }
 }
 
+/** Which part of a sign a dot is of: nothing, a face, or a side. */
+const partOf = (ink: number): number =>
+  ink === 0 || ink === INK.black ? 0 : ink === INK.side ? 1 : 2;
+
 /** How much wider than tall, at most, a square of the net is stretched to fill a sign. */
 const WIDEST = 1.7;
 
@@ -191,7 +204,8 @@ export function logoOf(
   { wide, tall }: Span,
   lettering: Lettering,
 ): Canvas {
-  const { rim, depth, across, down, lean, stance, fill, stem, bar } = lettering;
+  const { rim, depth, across, down, lean, stance, fill, stem, bar, isWire } =
+    lettering;
   const [backX, backY] = [Math.abs(across) * depth, Math.abs(down) * depth];
   const canvas = canvasOf(wide, tall);
   const faces = canvasOf(wide, tall);
@@ -239,7 +253,14 @@ export function logoOf(
           if (next < far) [far, isLit] = [next, lit];
         }
         if (far <= 1) {
-          faces.dots[y * wide + x] = faceInk(fill, far, isLit, v, x, y);
+          faces.dots[y * wide + x] = faceInk(
+            isWire ? 'fade' : fill,
+            far,
+            isLit,
+            v,
+            x,
+            y,
+          );
         } else if (far <= edge) faces.dots[y * wide + x] = INK.rim;
       }
     }
@@ -254,5 +275,5 @@ export function logoOf(
       canvas.dots[y * wide + x] = ink;
     }
   }
-  return canvas;
+  return isWire ? edgesOf(canvas, partOf) : canvas;
 }

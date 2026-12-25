@@ -12,7 +12,7 @@ import {
   titleOf,
 } from '../../screens';
 import { painterOf, shownOf } from '../../views';
-import { developOf } from './develop';
+import { tubeOf } from './develop';
 import { marqueeOf } from './marquee';
 
 /** All a machine shows, whatever it is asked to. */
@@ -37,9 +37,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
   const kit = kitOf(machine, fixed);
   const { wide, tall } = CHIPS[kit.chip];
   const canvas = canvasOf(wide, tall);
-  const develop = developOf(kit);
+  const { develop, beam } = tubeOf(kit);
   const title = once(() => titleOf(kit));
-  const painter = once(() => painterOf(kit));
+  const painter = once(() => painterOf(kit, beam));
   const marquee = once(() => marqueeOf(kit));
   return {
     paint: (scene, glass) => {

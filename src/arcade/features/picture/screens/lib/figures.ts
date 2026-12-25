@@ -99,7 +99,7 @@ function figuresOf(
   const before = icon.wide + 2;
   const picture = (of: Sign | KindId, { x, y }: Spot): void => {
     if (typeof of === 'string') {
-      const drawn = { ways: [], isBack };
+      const drawn = { ways: [], isBack, isWire: false };
       drawSign(canvas, of, { x, y, ...icon }, 0.3, drawn);
       return;
     }

@@ -64,10 +64,26 @@ export type Surface = {
   inks: ReadonlyArray<Uint8Array | null>;
 };
 
+/** Whether a place is too far from the player to be seen, in a game played in the dark. */
+export function darkOf(
+  { goes, design }: Kit,
+  { scene, actors }: Shown,
+): (x: number, y: number) => boolean {
+  const { laws, board } = design;
+  if (laws.dark === 0) return () => false;
+  const you = playerSpot(scene, actors);
+  return (x, y) => {
+    let [dx, dy] = [Math.abs(x - you.x), Math.abs(y - you.y)];
+    if (goes.across) dx = Math.min(dx, board.wide - dx);
+    if (goes.along) dy = Math.min(dy, board.tall - dy);
+    return dx * dx + dy * dy > laws.dark * laws.dark;
+  };
+}
+
 export const floorOf = (rolls: Rolls): Floor => rolls.among('floor', FLOORS);
 
 export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
-  const { scene, actors } = shown;
+  const { scene } = shown;
   const { wide, tall } = scene.game;
   const talls = new Uint8Array(wide * tall);
   const inks: Array<Uint8Array | null> = [];
@@ -85,9 +101,6 @@ export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
       talls[cell] = Number(isLaid && kind.isTall);
     }
   }
-  const { dark } = kit.design.laws;
-  const you = playerSpot(scene, actors);
-  const reach = dark * dark;
   return {
     wide,
     tall,
@@ -105,12 +118,6 @@ export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
       }
       return floorInk(floor, column, row, x, y);
     },
-    isDark: (x, y) => {
-      if (dark === 0) return false;
-      let [dx, dy] = [Math.abs(x - you.x), Math.abs(y - you.y)];
-      if (kit.goes.across) dx = Math.min(dx, wide - dx);
-      if (kit.goes.along) dy = Math.min(dy, tall - dy);
-      return dx * dx + dy * dy > reach;
-    },
+    isDark: darkOf(kit, shown),
   };
 }

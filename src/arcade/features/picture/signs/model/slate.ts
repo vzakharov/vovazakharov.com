@@ -75,3 +75,21 @@ export function slateOn(canvas: Canvas, box: Box, seconds: number): Slate {
     },
   };
 }
+
+/** How the signs of one machine are drawn. */
+export type Drawn = {
+  /** Which ways a stick can be pushed there, each a step across and down. */
+  ways: ReadonlyArray<readonly [number, number]>;
+  /** Whether what is read first is on the right. */
+  isBack: boolean;
+  /** Whether no more than their edges are drawn. */
+  isWire: boolean;
+};
+
+export type Drawer = (slate: Slate, drawn: Drawn) => void;
+
+/** Goes from 0 to 1 and again, `every` seconds. */
+export const lap = (seconds: number, every: number): number =>
+  (seconds / every) % 1;
+
+export const TURN = 2 * Math.PI;

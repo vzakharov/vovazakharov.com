@@ -5,6 +5,7 @@ export {
   INK,
   inkOf,
   isBehind,
+  isGround,
   ROW,
   ROWS,
   SKY,
