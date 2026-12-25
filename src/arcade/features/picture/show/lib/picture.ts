@@ -7,6 +7,7 @@ import type { Machine } from '../../machine';
 import type { Scene } from '../../scene';
 import {
   cardOf,
+  drawAsks,
   drawFigures,
   drawOver,
   drawScores,
@@ -66,6 +67,10 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
         }
         case 'scores': {
           drawScores(canvas, kit, scene.scores, scene.seconds);
+          break;
+        }
+        case 'asks': {
+          drawAsks(canvas, kit, scene, scene.seconds);
           break;
         }
         case 'game': {

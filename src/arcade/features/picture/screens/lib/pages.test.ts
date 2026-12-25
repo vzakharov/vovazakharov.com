@@ -5,6 +5,7 @@ import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Kit, kitOf } from '../../kit';
 import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
+import { drawAsks } from './asks';
 import { type Card, cardOf, PAGE_STANDS } from './card';
 import { titleOf } from './title';
 
@@ -93,6 +94,43 @@ describe('a title', () => {
         from,
       );
       assert.equal(lost, 0, `${kit.words.title} on ${kit.chip}`);
+    }
+  });
+});
+
+describe('a question', () => {
+  const asked = [
+    { says: ['123456', 'KEEP IT FOR 9 CUBLES?'], choices: ['NO', 'YES'] },
+    {
+      says: ['123456', 'STICK SETS A LETTER, BUTTON THE NEXT'],
+      choices: ['W', 'W', 'W'],
+    },
+    { says: ['123456', 'BETTER SCORES ARE ON IT BY NOW'], choices: [] },
+  ].map((asking) => ({ heading: 'HIGH SCORE', chosen: 0, ...asking }));
+
+  it('is whole on every glass, its answers with it', () => {
+    for (const kit of kits) {
+      for (const asking of asked) {
+        const lost = spilt(kit, (canvas) => {
+          drawAsks(canvas, kit, asking, 0);
+        });
+        assert.equal(lost, 0, `${kit.words.title} on ${kit.chip}`);
+      }
+    }
+  });
+
+  it('shows which of its answers is chosen', () => {
+    const [asking] = asked;
+    assert.ok(asking !== undefined);
+    for (const kit of kits) {
+      const [no, yes] = [0, 1].map((chosen) => {
+        const { wide, tall } = CHIPS[kit.chip];
+        const canvas = canvasOf(wide, tall);
+        drawAsks(canvas, kit, { ...asking, chosen }, 0);
+        return canvas.dots.map((ink) => Number(ink !== 0)).join('');
+      });
+      // By where its line is, for a glass of one colour.
+      assert.notEqual(no, yes, `${kit.words.title} on ${kit.chip}`);
     }
   });
 });

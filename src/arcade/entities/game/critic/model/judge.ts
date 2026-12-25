@@ -32,7 +32,12 @@ export const FAULTS = [
 export type Fault = (typeof FAULTS)[number];
 
 /** A round as somebody played it. */
-export type Showing = { isWon: boolean; ticks: number; lives: number };
+export type Showing = {
+  isWon: boolean;
+  ticks: number;
+  lives: number;
+  score: number;
+};
 
 export type Verdict = {
   /** Null where the game holds. */
@@ -70,8 +75,8 @@ export const NOVICES = 4;
 const FLAILS = 3;
 
 const shown = (game: Game, world: World): Showing => {
-  const { status, tick, lives } = standingOf(game, world);
-  return { isWon: status === 'won', ticks: tick, lives };
+  const { status, tick, lives, score } = standingOf(game, world);
+  return { isWon: status === 'won', ticks: tick, lives, score };
 };
 
 function show(game: Game, seed: number, player: Player): Showing {
@@ -103,7 +108,7 @@ function dullness(game: Game, seed: number): Fault | null {
 /** Plays `design` as an idler, a masher, a beginner and a master, and says whether it is a game. */
 export function judge(design: Design, seed: number): Verdict {
   const game = gameOf(design);
-  const none: Showing = { isWon: false, ticks: 0, lives: 0 };
+  const none: Showing = { isWon: false, ticks: 0, lives: 0, score: 0 };
   const dull = dullness(game, seed);
   if (dull !== null) return { fault: dull, moves: [], best: none, novices: 0 };
   const world = begin(game, seed);
