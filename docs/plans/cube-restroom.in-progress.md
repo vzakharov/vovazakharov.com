@@ -62,7 +62,16 @@ word; Part II is shelved in `docs/cube-pinned/`.
 2. _One drawing per restroom until it is removed, any number of restrooms per
    player._ — unanswered; the default stands.
 3. _A drawing is seen by everyone the moment it is pinned, and a take-down with
-   a refund ships in Part I._ — unanswered; the default stands.
+   a refund ships in Part I._ —
+
+   > nope; all changes are permanent unless there's an additional mechanic
+   > making them not so. the question of refunds is from another layer, because
+   > people don't buy (for real money) "pinning a drawing", they buy cubles. How
+   > we will handle cuble refunds, and what happens to stuff they were used for
+   > is a different story.
+
+   So a drawing hangs for good, one to a restroom. No take-down, no refund and
+   no `refused` verdict in this branch.
 
 ## Design
 
@@ -96,14 +105,12 @@ word; Part II is shelved in `docs/cube-pinned/`.
   restroom nobody owns, that nothing hangs there, that the player holds a sheet
   and can pay.
 - **Reserved cubles** leave the balance and stay on the drawing's own row until
-  a verdict: `made` writes them off, `refused` gives them back. What a player
-  has reserved is the sum over their undecided drawings, so there is no second
-  number to drift.
-- **The strokes are never in the public ledger**, which is copied into git: a
-  take-down there would leave the drawing in the history. The ledger says that a
-  restroom has a drawing; the strokes are asked of the Worker.
-- **The take-down** is a signed route of the Worker's called by a dispatched
-  workflow, so no admin page exists to break into.
+  its happening is made, which writes them off. What a player has reserved is
+  the sum over their drawings with nothing made of them yet, so there is no
+  second number to drift. Nothing in Part I writes them off: Part II's run does.
+- **The strokes stay out of the public ledger**, which every page load and every
+  build carries whole and git keeps for good. The ledger says that a restroom
+  has a drawing; its strokes are asked of the Worker by whoever comes near.
 - **Prices**: the pin is 999 and the sheet 9, both on the usual curve.
 - **"Nothing authored" gains its one exception**: a pinned drawing is what a
   player drew, kept as strokes and drawn by a procedure, never as an image.
@@ -123,8 +130,7 @@ word; Part II is shelved in `docs/cube-pinned/`.
 - **Built**: nothing.
 - **In flight**: the restroom's law in the world.
 - **Left**: the interior and its tiles; the sheet; the dialog; the pin and its
-  reservation; the take-down; privacy and About copy; the board; the preview;
-  the shelf doc.
+  reservation; privacy and About copy; the board; the preview; the shelf doc.
 
 ## DRY notes
 
