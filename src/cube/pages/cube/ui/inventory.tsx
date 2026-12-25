@@ -20,6 +20,7 @@ import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
+import { Biro } from './biro';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
@@ -85,8 +86,8 @@ type InventoryProps = CublesDialog &
 
 /**
  * What the player carries: every matchbox they found, with how many matches are
- * in it, the empty ones last, the sheet of paper they picked up, and their
- * cubles, those held back for their drawings apart.
+ * in it, the empty ones last, the sheet of paper they picked up, their pens, and
+ * their cubles, those held back for their drawings apart.
  */
 export function Inventory({
   opened,
@@ -99,7 +100,8 @@ export function Inventory({
   onOrder,
   onJot,
 }: InventoryProps) {
-  const { matchbox, sheet, close, nobody, empty, balance, reserved } = copy;
+  const { matchbox, sheet, pens, close, nobody, empty, balance, reserved } =
+    copy;
   const isBare =
     held !== null &&
     held.matchboxes.length + held.pens.length === 0 &&
@@ -138,6 +140,20 @@ export function Inventory({
                   <Button size="xs" variant="default" onClick={onJot}>
                     {sheet.takeOut}
                   </Button>
+                </Group>
+              )}
+              {held.pens.length > 0 && (
+                <Group justify="space-between" wrap="nowrap">
+                  <Text className={classes['pensTitle']}>
+                    {held.pens.length === 1
+                      ? pens.one
+                      : fillSlots(pens.many, { count: held.pens.length })}
+                  </Text>
+                  <div className={classes['pens']}>
+                    {held.pens.map(({ room, ink }) => (
+                      <Biro key={room} {...{ ink }} />
+                    ))}
+                  </div>
                 </Group>
               )}
               <Text size="sm" c="dimmed">

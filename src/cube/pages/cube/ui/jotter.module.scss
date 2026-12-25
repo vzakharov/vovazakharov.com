@@ -199,13 +199,8 @@ $raised: 10px;
   }
 }
 
-// Edged with light, since the darkest inks are as dark as the desk.
-.biro {
-  width: 21px;
-  height: 56px;
+.standing {
   transition: transform 120ms ease-out;
-  stroke: rgb(255 255 255 / 45%);
-  stroke-width: 0.7px;
 
   .inUse & {
     transform: translateY(-$raised);
@@ -214,15 +209,6 @@ $raised: 10px;
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
-
-// As light as the paper, so an ink that reads on the one shows on the other.
-.barrel {
-  fill: rgb(244 241 232 / 100%);
-}
-
-.tip {
-  fill: rgb(200 204 212 / 100%);
 }
 
 .unseen {

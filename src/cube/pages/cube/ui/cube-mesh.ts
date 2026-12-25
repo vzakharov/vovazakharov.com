@@ -68,7 +68,7 @@ import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
-import type { Boards } from './board-textures';
+import type { Boards, WithBoards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { pinnedAt } from './pinned-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -121,11 +121,11 @@ export type RoomsInView = { rooms: Rooms };
  * shows, and the cameras hung in them.
  */
 export type Mesh = RoomsInView &
-  KnownOfRooms & {
+  KnownOfRooms &
+  WithBoards & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     leaf: (door: Ajar | null) => Quad[];
-    boards: readonly Boards[];
     plaques: (epochMs: number) => Plaques;
     pinned: ReturnType<typeof pinnedAt>;
     settings: readonly Setting[];

@@ -1,5 +1,3 @@
-import type { WithKey } from '@/kernel/shared/typings';
-
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
 import {
@@ -19,12 +17,9 @@ import type { DrawingOf } from '../lib/drawings';
 import { drawInk } from '../lib/ink';
 import type { Scenery } from '../lib/mesh';
 import { drawSheet } from '../lib/sheet-paper';
-import type { Boards } from './board-textures';
+import type { Boards, HungBoards } from './board-textures';
 
-/** The drawings hung at one instant; `key` differs whenever they do. */
-export type Pinned = WithKey & { boards: readonly Boards[] };
-
-const NONE_PINNED: Pinned = { key: '', boards: [] };
+const NONE_PINNED: HungBoards = { key: '', boards: [] };
 
 /**
  * The texture's width in pixels: about what the sheet takes up of a large
@@ -73,7 +68,7 @@ export function pinnedAt(
   rooms: readonly InRoomOf[],
   pins: ReadonlyMap<string, PinSpot>,
   paper: (facets: readonly Facet[]) => Scenery,
-): (world: Altered, drawingOf: DrawingOf) => Pinned {
+): (world: Altered, drawingOf: DrawingOf) => HungBoards {
   const [width, , height] = SHEET_SIDES;
   const hangers = rooms.flatMap(({ room }) => {
     const key = roomKey(room);

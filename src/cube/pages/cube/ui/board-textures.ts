@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose, WithId } from '@/kernel/shared/typings';
+import type { CanDispose, WithId, WithKey } from '@/kernel/shared/typings';
 
 import type { Scenery } from '../lib/mesh';
 
@@ -13,6 +13,11 @@ export type Boards = WithId & {
   image: () => GPUCopyExternalImageSource & { width: number; height: number };
   scenery: Scenery;
 };
+
+export type WithBoards = { boards: readonly Boards[] };
+
+/** The boards that hang at one instant; `key` differs whenever they do, so a frame re-uploads them only then. */
+export type HungBoards = WithKey & WithBoards;
 
 /** The boards' textures, each painted once and kept while it is shown. */
 export type BoardTextures = CanDispose & {

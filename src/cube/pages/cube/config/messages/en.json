@@ -64,6 +64,10 @@
       "title": "Sheet of paper",
       "takeOut": "Draw on it"
     },
+    "pens": {
+      "one": "A pen",
+      "many": "{count} pens"
+    },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",
     "close": "Close"

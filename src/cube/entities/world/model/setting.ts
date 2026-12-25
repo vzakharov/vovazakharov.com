@@ -1,6 +1,6 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
-import type { Sides, Walled } from '@/cube/shared/lib/sides';
+import type { RoomBuild, Sides } from '@/cube/shared/lib/sides';
 
 import { doorSides, type Laid } from './doorway';
 import type { Placed } from './frame';
@@ -21,7 +21,7 @@ import type { Walls } from './walls';
  * `inPlace` stands them in the eye's.
  */
 export type Setting = InRoomOf &
-  Walled & {
+  RoomBuild & {
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
@@ -31,8 +31,6 @@ export type Setting = InRoomOf &
     hole: Quarter | null;
     /** The word to roll what stands in the room from. */
     grain: number;
-    /** Whether it is a restroom, fitted as one whatever its floor is. */
-    isRestroom: boolean;
   };
 
 /** Which of `room`'s sides are closed walls. */

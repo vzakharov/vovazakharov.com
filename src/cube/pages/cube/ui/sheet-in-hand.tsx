@@ -6,21 +6,21 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { pinPriceOf, roomKey } from '@/cube/entities/world';
 
-import type COPY from '../config/messages/en.json';
 import { Cubles, type WithCubles } from './cubles-mark';
 import { Jotter } from './jotter';
+import type { WithJotterCopy } from './jotter-pens';
 import classes from './sheet-in-hand.module.scss';
-import { type Denials, useAsked } from './use-asked';
+import { useAsked, type WithDenials } from './use-asked';
 import { useJotted } from './use-jotted';
 import type { SheetOut } from './use-sheet';
 import { useTold } from './use-world';
 
 type SheetInHandProps = WithOnClose &
-  WithCubles & {
+  WithCubles &
+  WithDenials &
+  WithJotterCopy & {
     /** What is to be done with the sheet; null while it is in the pocket. */
     out: SheetOut | null;
-    denials: Denials;
-    copy: (typeof COPY)['jotter'];
   };
 
 /**

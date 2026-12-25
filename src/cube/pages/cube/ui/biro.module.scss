@@ -1,0 +1,16 @@
+// Edged with light, since the darkest inks are as dark as what is behind them.
+.biro {
+  width: 21px;
+  height: 56px;
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 0.7px;
+}
+
+// As light as the paper, so an ink that reads on the one shows on the other.
+.barrel {
+  fill: rgb(244 241 232 / 100%);
+}
+
+.tip {
+  fill: rgb(200 204 212 / 100%);
+}

@@ -12,3 +12,6 @@ export const bitsOf = (sides: Sides): number =>
 
 /** A room that knows which of its sides are closed walls. */
 export type Walled = { closed: Sides };
+
+/** What a room is built as: a restroom is fitted, tiled and lit as one whatever its floor is. */
+export type RoomBuild = Walled & { isRestroom: boolean };

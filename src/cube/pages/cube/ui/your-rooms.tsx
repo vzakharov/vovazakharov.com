@@ -28,7 +28,7 @@ import { Cubles } from './cubles-mark';
 import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
-import { type Denials, useAsked } from './use-asked';
+import { useAsked, type WithDenials } from './use-asked';
 import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
@@ -36,9 +36,9 @@ type WithOffer = { offer: (typeof COPY)['offer'] };
 
 /** What a menu's way to one's rooms is worded by, and where a trip to one of them leads. */
 export type WithTrips = WithTold &
-  WithOffer & {
+  WithOffer &
+  WithDenials & {
     rooms: (typeof COPY)['rooms'];
-    denials: Denials;
     /** The world has taken the player to a room of theirs, for a walk to start there. */
     onGone: (start: Start) => void;
   };

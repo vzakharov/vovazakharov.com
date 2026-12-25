@@ -1,4 +1,4 @@
-import { bitsOf, type Sides, type Walled } from '@/cube/shared/lib/sides';
+import { bitsOf, type RoomBuild, type Sides } from '@/cube/shared/lib/sides';
 
 /**
  * What a room tells the faces in it, packed into one word, so a point is lit
@@ -6,7 +6,7 @@ import { bitsOf, type Sides, type Walled } from '@/cube/shared/lib/sides';
  * side of an open edge. Sides go east, south, west, north; corner `c` lies
  * between side `c` and side `c + 1`, so south-east comes first.
  */
-export type RoomState = Walled & {
+export type RoomState = RoomBuild & {
   lampsOn: boolean;
   /** Which sides open onto a room whose lamps work. */
   litBeside: Sides;
@@ -22,8 +22,6 @@ export type RoomState = Walled & {
    * `s + 1` has its own side `s` closed, then the room through side `s + 3`.
    */
   wallsBeside: readonly [Sides, Sides];
-  /** Whether it is a restroom, tiled and lit as one whatever its floor is. */
-  isRestroom: boolean;
 };
 
 const LIT_BIT = 4;
