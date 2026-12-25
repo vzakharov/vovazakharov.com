@@ -36,7 +36,8 @@ fn seenOn(drawn: texture_2d<f32>, uv: vec2f, across: vec2f) -> vec3f {
   let edge = floor(dots - 0.5) + 0.5;
   let between = dots - edge;
   let width = clamp(across, vec2f(0.55), vec2f(1.0));
-  let snapped = edge + clamp((between - 0.5) / width + 0.5, vec2f(0.0), vec2f(1.0));
+  let snapped =
+    edge + clamp((between - 0.5) / width + 0.5, vec2f(0.0), vec2f(1.0));
   // A tap already takes in two dots a side.
   let taps = clamp(ceil(across * 0.5), vec2f(1.0), vec2f(MOST_TAPS));
   var sum = vec3f(0.0);
@@ -84,10 +85,7 @@ fn tubeLight(tex: vec2f, footprint: vec2f) -> vec3f {
   let lines = 1.0 - smoothstep(0.2, 0.5, across.y);
   let scan = 1.0 - 0.34 * lines * cos(TURN * dots.y);
   let stripes = 0.3 * (1.0 - smoothstep(0.1, 0.3, across.x));
-  let mask =
-    1.0
-      + stripes
-        * cos(TURN * (dots.x - vec3f(0.17, 0.5, 0.83)));
+  let mask = 1.0 + stripes * cos(TURN * (dots.x - vec3f(0.17, 0.5, 0.83)));
   let shade = 1.0 - 0.22 * dot(off * off, off * off) * 0.5;
   // What the glass itself scatters, so that black is not quite black.
   let haze = thrown.rgb * 0.05 + vec3f(0.0025, 0.003, 0.004);
@@ -130,7 +128,10 @@ fn glassFragment(in: Varying) -> Tube {
 fn thrownFragment(in: Varying) -> @location(0) vec4f {
   let away = in.tex.y;
   let across = 1.0 - smoothstep(0.1, 1.0, abs(in.tex.x * 2.0 - 1.0));
-  let pool = across * (1.0 - away) * (1.0 - away) * smoothstep(-0.05, 0.1, away);
+  let pool =
+    across * (1.0 - away) * (1.0 - away) * smoothstep(-0.05, 0.1, away);
   let share = select(0.17 - 0.11 * away, 0.16 * pool, in.paint == POOL_PART);
-  return vec4f(thrown.rgb * share, 0.0);
+  // Eyes used to the dark find a dim glass's light sooner than a bright one's.
+  let found = 0.5 / (0.12 + max(thrown.r, max(thrown.g, thrown.b)));
+  return vec4f(thrown.rgb * share * found, 0.0);
 }

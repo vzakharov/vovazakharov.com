@@ -1,4 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, Seeded, WithId } from '@/kernel/shared/typings';
 
 import type { Being } from '@/cube/shared/backend-protocol';
@@ -10,13 +9,12 @@ import { beginsAt, cryAt, turnAt } from './cries';
 import type { Follower, Following, LetGo } from './follower';
 import { matchHeard } from './match';
 import {
-  cutoffAt,
   hushAt,
   type Law,
   LAWS,
   levelAt,
+  placedFrom,
   type Reach,
-  reverbAt,
 } from './reach';
 
 /** Where a body is, for the ear. */
@@ -88,12 +86,6 @@ type KeptShower = {
   source: Follower<(typeof SHOWER_STRANDS)[number]>;
   poured: boolean;
 };
-
-const placed = (from: Reach) => ({
-  ...pick(from, 'position'),
-  dulledAt: cutoffAt(from),
-  reverb: reverbAt(from),
-});
 
 /** How loud each strand of a being in its state is where the ear is. */
 function levelsOf(
@@ -299,7 +291,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       }
     }
     kept.source.place({
-      ...placed(from),
+      ...placedFrom(from),
       levels: levelsOf(body, share),
     });
     act(kept, body, nowMs);
@@ -319,7 +311,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
     }
     const level = levelAt(LAWS.water, from);
     kept.source.place({
-      ...placed(from),
+      ...placedFrom(from),
       levels: { tile: taken ? 0.4 * level : level, body: taken ? level : 0 },
     });
     if (kept.poured) return;

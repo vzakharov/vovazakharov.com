@@ -1,0 +1,209 @@
+{
+  "total": {
+    "inputTokens": 147,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1002273,
+    "cacheReadTokens": 18525266,
+    "outputTokens": 176227,
+    "thinkingTokens": 57448,
+    "responses": 78,
+    "costUsd": 15.248365199999999
+  },
+  "estimate": {
+    "at": "2026-12-25T06:03:06.810Z",
+    "subjectLine": "feat: live arcade cabinets one can walk up to and play in the cube",
+    "parts": [
+      {
+        "hours": 26.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "A live glass material, a pool of textures rewritten within a frame budget, lit marquees and panels inside an existing WebGPU renderer need someone fluent in render passes and shader cost."
+      },
+      {
+        "hours": 22.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Seating the eye, held input on keys and touch, hand-over with walking, death and phones, and placed sound all touch the walk loop, where a careless change breaks the whole game."
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "A family of cabinets rolled from dice within sixty quads, from familiar to never seen, placed so no room already furnished moves, is procedural modelling with an eye for silhouette."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:58:27.522Z",
+    "contextTokens": 120555,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57775,
+      "cacheReadTokens": 277506,
+      "outputTokens": 1116,
+      "thinkingTokens": 137,
+      "responses": 3,
+      "costUsd": 0.5400532
+    }
+  },
+  "sessionId": "13a16fd0-4a1b-5617-a171-973f023787e4",
+  "branch": "claude/arcade-cube",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the gameplay and graphics programmer on a small team building **fully procedurally generated 1980s arcade games** that stand as playable cabinets in `/c…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKn9Uu7h9dLPXQ4rS76",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:58:10.280Z",
+  "lastResponseAt": "2026-12-25T07:07:34.928Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 147,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1002273,
+    "cacheReadTokens": 18525266,
+    "outputTokens": 176227,
+    "thinkingTokens": 57448,
+    "responses": 78,
+    "costUsd": 15.248365199999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 147,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 1002273,
+      "cacheReadTokens": 18525266,
+      "outputTokens": 176227,
+      "thinkingTokens": 57448,
+      "responses": 78,
+      "costUsd": 15.248365199999999
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T06:02:52.641Z",
+      "trigger": "auto",
+      "compactedFrom": 368174,
+      "summaryChars": 21738,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/features/decor/config/cabinets.ts",
+        "endedAt": "2026-12-25T06:07:20.046Z",
+        "contextTokens": 264874,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 190789,
+          "cacheReadTokens": 882234,
+          "outputTokens": 31270,
+          "thinkingTokens": 16682,
+          "responses": 5,
+          "costUsd": 2.3281908
+        }
+      },
+      "rereads": {
+        "calls": 33,
+        "byTool": {
+          "Read": 33
+        },
+        "estimatedTokens": 119324,
+        "estimatedUsd": 1.1617966000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T06:15:03.587Z",
+      "trigger": "auto",
+      "compactedFrom": 349797,
+      "summaryChars": 21015,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/pages/cube/lib/seat.ts",
+        "endedAt": "2026-12-25T06:17:11.054Z",
+        "contextTokens": 226991,
+        "spend": {
+          "inputTokens": 9,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 150155,
+          "cacheReadTokens": 763380,
+          "outputTokens": 9491,
+          "thinkingTokens": 6225,
+          "responses": 5,
+          "costUsd": 1.543772
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 8167,
+        "estimatedUsd": 0.13230540000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T07:02:12.278Z",
+      "trigger": "auto",
+      "compactedFrom": 350367,
+      "summaryChars": 17838,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 23,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 165223,
+          "cacheReadTokens": 2137646,
+          "outputTokens": 19785,
+          "thinkingTokens": 4373,
+          "responses": 12,
+          "costUsd": 2.1451051999999997
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 17787,
+        "estimatedUsd": 0.17787
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 260,
+    ".json": 11,
+    ".ts": 36124,
+    ".html": 460,
+    ".wgsl": 136,
+    ".scss": 66,
+    ".tsx": 142
+  }
+}

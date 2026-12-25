@@ -8,8 +8,11 @@ export {
   type HeardBeing,
   type HeardBodies,
   type HeardShower,
+  LAWS,
   type LetGo,
+  levelAt,
   type Living,
+  placedFrom,
   type Reach,
 } from './bodies';
 export { bearingOf, samplesOf, type SoundCue, voicedOf } from './cues';
@@ -29,4 +32,12 @@ export {
   SOUNDING_ISLAND,
   surfAt,
 } from './outdoors';
-export { air, createSoundscape, hum, impulse, ROOM_LEVELS } from './scape';
+export {
+  air,
+  createSoundscape,
+  hum,
+  impulse,
+  type Outlet,
+  ROOM_LEVELS,
+  type Speaker,
+} from './scape';
