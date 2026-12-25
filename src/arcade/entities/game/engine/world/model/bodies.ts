@@ -1,4 +1,5 @@
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
+
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 
 import { type KindId, TICKS, YOU } from '../../../design';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
 
 import { LISTED } from '@/arcade/shared/scores';
 import { finished } from '@/arcade/shared/steps';

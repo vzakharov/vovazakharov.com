@@ -1,4 +1,4 @@
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
 
 import { type Game, STICKS, TELL_NOBODY, tick, type World } from '.';
 

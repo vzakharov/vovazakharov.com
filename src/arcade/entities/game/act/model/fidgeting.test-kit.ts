@@ -1,4 +1,4 @@
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
 
 /** Somebody who presses whatever comes to hand, a new thing about four times a second: what they hold at each tick. */
 export const fidgeting =

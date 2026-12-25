@@ -15,9 +15,9 @@ follows holds for all of it, and no checker catches a breach:
   `exp`, `pow` or `hypot`, whose last digit is the browser's own — headings come
   from `shared/headings`. Drawing and sound may use anything.
 - **A design is rolled through `@/dice/shared/roll`**, under named paths, so a
-  new gene moves no other. A running game throws the same dice by number
-  (`shared/chance`), and keeps the count in its own state, so a copied world
-  plays on alike.
+  new gene moves no other. A running game throws the same dice by number (its
+  `chanceAt`), and keeps the count in its own state, so a copied world plays on
+  alike.
 - **A machine's boards are its own; only the luck in motion is a play's.**
   Everything `begin` lays is thrown from the design's `seed`, whatever number
   the play has. A board dealt by the play is one the critic never tried, so its

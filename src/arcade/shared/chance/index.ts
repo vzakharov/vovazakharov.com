@@ -1,1 +1,0 @@
-export { chanceAt } from './chance';

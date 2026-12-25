@@ -1,4 +1,5 @@
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
+
 import type { Stepped } from '@/arcade/shared/steps';
 
 import { type Control, type Design, isFaller } from '../../design';

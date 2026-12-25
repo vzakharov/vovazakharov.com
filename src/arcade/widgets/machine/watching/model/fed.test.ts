@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chanceAt } from '@/arcade/shared/chance';
+import { chanceAt } from '@/dice/shared/roll';
+
 import { blankGlass } from '@/arcade/shared/glass';
 
 import { type Held, holdingOf } from '../../holding';
