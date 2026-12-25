@@ -74,9 +74,10 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       best.some((row) => row.seed === seed);
     // One whose answer was lost on the way is asked for again, and paid for once.
     if (isRecorded(ledger.bestAt(at))) return () => null;
-    // Whoever watched a play in a room has all its presses, and gets nothing by them here.
-    if (machine === ARCADE_KEY && isRecorded(ledger.wonIn(game)))
-      return () => 'no-score';
+    /** Whether it is of a room: whoever watched it there has all its presses, and gets nothing by them at the arcade. */
+    const isOfRoom = (): boolean =>
+      machine === ARCADE_KEY && isRecorded(ledger.wonIn(game));
+    if (isOfRoom()) return () => 'no-score';
     if (ledger.pocketOf(asker).balance < SCORE_PRICE) return () => 'short';
     const outcome = isDue(asker, ticks)
       ? await judged({ seed, text, presses, ticks })
@@ -86,6 +87,7 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       const { score } = outcome;
       const before = ledger.bestAt(at);
       if (isRecorded(before)) return null;
+      if (isOfRoom()) return 'no-score';
       if (!isListed(before, score)) return 'no-place';
       const denied = charged(floor, account, SCORE_PRICE);
       if (denied !== null) return denied;

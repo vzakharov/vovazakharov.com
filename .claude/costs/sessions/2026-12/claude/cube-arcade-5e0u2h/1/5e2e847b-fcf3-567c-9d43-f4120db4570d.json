@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5165,
-    "cacheWrite5mTokens": 14786586,
-    "cacheWrite1hTokens": 5771442,
-    "cacheReadTokens": 589252470,
-    "outputTokens": 4688629,
-    "thinkingTokens": 1662167,
-    "responses": 2539,
-    "costUsd": 331.1919513999998
+    "inputTokens": 5267,
+    "cacheWrite5mTokens": 15332080,
+    "cacheWrite1hTokens": 5995744,
+    "cacheReadTokens": 601929284,
+    "outputTokens": 4740228,
+    "thinkingTokens": 1674930,
+    "responses": 2591,
+    "costUsd": 339.28158819999976
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,7 +69,7 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-accounts",
+  "branch": "claude/cube-arcade-5e0u2h",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T13:37:08.223Z",
+  "lastResponseAt": "2026-12-25T14:02:34.961Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1601,
+    "inputTokens": 1671,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 5771442,
-    "cacheReadTokens": 207443488,
-    "outputTokens": 1358394,
-    "thinkingTokens": 428789,
-    "responses": 848,
-    "costUsd": 114.83451759999988
+    "cacheWrite1hTokens": 5995744,
+    "cacheReadTokens": 217239436,
+    "outputTokens": 1395675,
+    "thinkingTokens": 436568,
+    "responses": 885,
+    "costUsd": 119.33402319999988
   },
   "subagents": {
-    "inputTokens": 3564,
-    "cacheWrite5mTokens": 14786586,
+    "inputTokens": 3596,
+    "cacheWrite5mTokens": 15332080,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 381808982,
-    "outputTokens": 3330235,
-    "thinkingTokens": 1233378,
-    "responses": 1691,
-    "costUsd": 216.35743379999946
+    "cacheReadTokens": 384689848,
+    "outputTokens": 3344553,
+    "thinkingTokens": 1238362,
+    "responses": 1706,
+    "costUsd": 219.94756499999943
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5137,
-      "cacheWrite5mTokens": 14642145,
-      "cacheWrite1hTokens": 5771442,
-      "cacheReadTokens": 588257669,
-      "outputTokens": 4679068,
-      "thinkingTokens": 1660887,
-      "responses": 2528,
-      "costUsd": 330.63570279999976
+      "inputTokens": 5239,
+      "cacheWrite5mTokens": 15187639,
+      "cacheWrite1hTokens": 5995744,
+      "cacheReadTokens": 600934483,
+      "outputTokens": 4730667,
+      "thinkingTokens": 1673650,
+      "responses": 2580,
+      "costUsd": 338.7253395999997
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -728,6 +728,37 @@
         }
       },
       "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 65813,
+        "estimatedUsd": 0.526504
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-25T13:59:46.870Z",
+      "trigger": "auto",
+      "compactedFrom": 353756,
+      "summaryChars": 34440,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 28,
+          "cacheWrite5mTokens": 255433,
+          "cacheWrite1hTokens": 145540,
+          "cacheReadTokens": 2096470,
+          "outputTokens": 11096,
+          "thinkingTokens": 1988,
+          "responses": 13,
+          "costUsd": 3.0828110000000004
+        }
+      },
+      "rereads": {
         "calls": 0,
         "byTool": {},
         "estimatedTokens": 0,
@@ -748,10 +779,10 @@
     ".md": 1100,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 53741,
-    ".json": 637,
-    ".tsx": 1433,
-    ".scss": 1931,
+    ".ts": 54024,
+    ".json": 644,
+    ".tsx": 1598,
+    ".scss": 1985,
     ".sql": 3,
     ".js": 2,
     ".wgsl": 144

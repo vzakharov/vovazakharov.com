@@ -259,6 +259,17 @@ describe('a score of the arcade, and one of a machine in a room', () => {
     );
   });
 
+  it('are never of one play, though both be asked for at once', async () => {
+    const { player: page, signedIn, recorded } = await seated(atMachine);
+    const other = await atArcade(await signedIn(idOf(2)));
+    const denied = await Promise.all(
+      [page, other].map(async (of) => recordedBy(of, logOf(seed))),
+    );
+    assert.deepEqual(denied, [null, 'no-score']);
+    assert.equal(other.balance(), FIRST_GIFT);
+    assert.equal(recorded().length, 1);
+  });
+
   it('are asked for where the play was had, and nowhere else', async () => {
     const { player: page, recorded } = await seated(atMachine);
     await page.sit({ seat: 'coin', text: TEXT, seed });
