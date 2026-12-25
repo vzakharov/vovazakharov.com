@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 460,
-    "cacheWrite5mTokens": 719996,
-    "cacheWrite1hTokens": 1850766,
-    "cacheReadTokens": 52293624,
-    "outputTokens": 287641,
-    "thinkingTokens": 70697,
-    "responses": 237,
-    "costUsd": 34.61949279999998
+    "inputTokens": 488,
+    "cacheWrite5mTokens": 740825,
+    "cacheWrite1hTokens": 1877083,
+    "cacheReadTokens": 55790800,
+    "outputTokens": 307786,
+    "thinkingTokens": 74254,
+    "responses": 251,
+    "costUsd": 36.03662099999997
   },
   "estimate": {
-    "at": "2026-12-25T06:45:44.015Z",
-    "subjectLine": "feat: figures of the away, clean deletions and public receipts",
+    "at": "2026-12-25T11:41:12.327Z",
+    "subjectLine": "feat: figures of the away, badges, clean deletions, public receipts",
     "parts": [
       {
-        "hours": 17.0,
+        "hours": 19.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "a live world's ledger gains receipts and loses entries across Worker, two object kinds and page, where a slip loses players' property or privacy"
+        "comment": "a live world's ledger gains receipts and loses entries across Worker, two object kinds and page, where a slip loses players' property or privacy; names go on the wire without reaching beings or listeners"
       },
       {
         "hours": 4.0,
@@ -26,10 +26,16 @@
         "comment": "every state of a being needs its own way home once its player is gone"
       },
       {
-        "hours": 1.5,
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a lettered badge on a moving chest in the mirror-only body pass and through portals, one texture per name with mips and a far plate that matches"
+      },
+      {
+        "hours": 2.0,
         "grade": "middle",
         "role": "copywriter",
-        "comment": "privacy page, window lines and the public list restate a settled behaviour"
+        "comment": "privacy page, window lines, board cards and the public list restate a settled behaviour"
       }
     ],
     "comment": null
@@ -60,39 +66,39 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T11:30:20.733Z",
+  "lastResponseAt": "2026-12-25T11:44:45.982Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 24.089277599999996,
   "ownTurns": {
-    "inputTokens": 379,
+    "inputTokens": 396,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1850766,
-    "cacheReadTokens": 45010514,
-    "outputTokens": 235592,
-    "thinkingTokens": 53796,
-    "responses": 194,
-    "costUsd": 28.521586799999984
+    "cacheWrite1hTokens": 1877083,
+    "cacheReadTokens": 47323462,
+    "outputTokens": 250322,
+    "thinkingTokens": 55598,
+    "responses": 203,
+    "costUsd": 29.489380399999984
   },
   "subagents": {
-    "inputTokens": 81,
-    "cacheWrite5mTokens": 719996,
+    "inputTokens": 92,
+    "cacheWrite5mTokens": 740825,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 7283110,
-    "outputTokens": 52049,
-    "thinkingTokens": 16901,
-    "responses": 43,
-    "costUsd": 6.097906
+    "cacheReadTokens": 8467338,
+    "outputTokens": 57464,
+    "thinkingTokens": 18656,
+    "responses": 48,
+    "costUsd": 6.5472406
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 460,
-      "cacheWrite5mTokens": 719996,
-      "cacheWrite1hTokens": 1850766,
-      "cacheReadTokens": 52293624,
-      "outputTokens": 287641,
-      "thinkingTokens": 70697,
-      "responses": 237,
-      "costUsd": 34.61949279999998
+      "inputTokens": 488,
+      "cacheWrite5mTokens": 740825,
+      "cacheWrite1hTokens": 1877083,
+      "cacheReadTokens": 55790800,
+      "outputTokens": 307786,
+      "thinkingTokens": 74254,
+      "responses": 251,
+      "costUsd": 36.03662099999997
     }
   },
   "warnings": [],
@@ -246,7 +252,7 @@
           "Read": 2
         },
         "estimatedTokens": 3961,
-        "estimatedUsd": 0.056246199999999996
+        "estimatedUsd": 0.063376
       },
       "billedUsd": null
     }
@@ -260,10 +266,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 376,
-    ".ts": 1849,
-    ".yaml": 95,
-    ".json": 1,
+    ".md": 326,
+    ".json": 2,
+    ".yaml": 105,
+    ".ts": 1852,
     ".wgsl": 16,
     ".tsx": 5
   }
