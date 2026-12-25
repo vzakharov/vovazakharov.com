@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 48,
-    "cacheWrite5mTokens": 91608,
-    "cacheWrite1hTokens": 158788,
-    "cacheReadTokens": 3565026,
-    "outputTokens": 31314,
-    "thinkingTokens": 7400,
-    "responses": 25,
-    "costUsd": 3.0678212
+    "inputTokens": 58,
+    "cacheWrite5mTokens": 93360,
+    "cacheWrite1hTokens": 183096,
+    "cacheReadTokens": 4841088,
+    "outputTokens": 36051,
+    "thinkingTokens": 7701,
+    "responses": 31,
+    "costUsd": 3.6210375999999997
   },
   "estimate": {
     "at": "2026-12-25T08:32:37.963Z",
@@ -42,43 +42,45 @@
   "branch": "claude/webgpu-screenshot-probe-hxx47x",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "In the repository vzakharov/vovazakharov.com, the scripts that photograph WebGPU scenes (`src/cube/scripts/*-cube.ts` and others that use `src/scene/scripts/lib…",
-  "prs": [],
+  "prs": [
+    330
+  ],
   "url": "https://claude.ai/code/session_016Z4TKowpDqCwSvaczBxAi9",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T08:24:03.200Z",
-  "lastResponseAt": "2026-12-25T08:34:05.047Z",
+  "lastResponseAt": "2026-12-25T08:35:30.199Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 31,
+    "inputTokens": 39,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 158788,
-    "cacheReadTokens": 2621679,
-    "outputTokens": 25204,
-    "thinkingTokens": 5678,
-    "responses": 16,
-    "costUsd": 2.2988438
+    "cacheWrite1hTokens": 183096,
+    "cacheReadTokens": 3752598,
+    "outputTokens": 28956,
+    "thinkingTokens": 5802,
+    "responses": 21,
+    "costUsd": 2.7945636
   },
   "subagents": {
-    "inputTokens": 17,
-    "cacheWrite5mTokens": 91608,
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 93360,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 943347,
-    "outputTokens": 6110,
-    "thinkingTokens": 1722,
-    "responses": 9,
-    "costUsd": 0.7689773999999999
+    "cacheReadTokens": 1088490,
+    "outputTokens": 7095,
+    "thinkingTokens": 1899,
+    "responses": 10,
+    "costUsd": 0.8264739999999999
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 48,
-      "cacheWrite5mTokens": 91608,
-      "cacheWrite1hTokens": 158788,
-      "cacheReadTokens": 3565026,
-      "outputTokens": 31314,
-      "thinkingTokens": 7400,
-      "responses": 25,
-      "costUsd": 3.0678212
+      "inputTokens": 58,
+      "cacheWrite5mTokens": 93360,
+      "cacheWrite1hTokens": 183096,
+      "cacheReadTokens": 4841088,
+      "outputTokens": 36051,
+      "thinkingTokens": 7701,
+      "responses": 31,
+      "costUsd": 3.6210375999999997
     }
   },
   "warnings": [],
@@ -92,6 +94,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 160
+    ".ts": 158
   }
 }
