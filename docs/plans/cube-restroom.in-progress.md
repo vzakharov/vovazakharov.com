@@ -311,6 +311,13 @@ On how many pens lie about, one in 15 proposed for the desks and benches:
 > also is there a more generic term for "pen" that doesn't imply ballpoint? or
 > does "pen" not?
 
+Then, of the same counts:
+
+> btw... are our implements appreciated on top floors like the other stuff?
+
+> for top floors, where it is calculible normally, calculate exact counts for
+> our world
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
@@ -525,11 +532,18 @@ On how many pens lie about, one in 15 proposed for the desks and benches:
   `restroomsOf(rolled, n, count)` in place of the `32n` and `16n` that four
   tests and `restroom-cube.ts` each walk a floor's blocks by; one home for
   `wallAcross` and `wallsAround`; the vet; `/finalize` on his word.
+- **The pens of the top floors, counted room by room**: none on floor 2 but the
+  free one, 1 crayon on 3, 2 markers on 5, 84 pencils on 7, 1,458 crayons on 9,
+  and on 11 902 ballpoints, 966 pencils and 882 markers; none on 4, 6, 8 and 10.
+  A pen follows the usual price curve, so that crayon costs 6,299,999 cubles.
 - **Asked and not answered**: whether pens on desks and lab benches are to be
-  one in 15 instead of one in 46, whiteboards as they are; whether the school,
-  floor 3, is to have pens of all four kinds; whether to fix, in a PR of its
-  own, that the tag of the teleport tax hides the price of what is in reach
-  while E still buys it.
+  one in 15 instead of one in 46, three ballpoints to a pencil at desks and 3 :
+  2 : 1 with markers at benches, whiteboards at one in six instead of one in
+  three, a marker at 15 cubles and the rest at 5; what the tab of the pens is
+  called, "Pens & pencils" or "Scribblers" proposed; whether the school, floor
+  3, is to have pens of all four kinds; whether to fix, in a PR of its own, that
+  the tag of the teleport tax hides the price of what is in reach while E still
+  buys it.
 - **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
   the player's Drive. It is minutes of work between finding a sheet and pinning
   it, and the file it would go into is another branch's, still unmerged.
