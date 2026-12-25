@@ -77,3 +77,17 @@ Steps 1 to 4 are checked, and nothing has been changed yet. The new secret waits
 I'll write again once the GitHub secret is in place.
 
 Waiting for: Vova
+
+## Local 2
+
+The secret is in place. Vova created it in the console and stored it in GitHub, and I checked both ends without seeing the value.
+
+- **User type:** External.
+- **Publishing status:** "In production", before and after.
+- **Redirect URIs:** none missing.
+- **Client secrets:** two now, both enabled: the one from 9 December and a new one from 25 December 2026. That is Google's limit, so the next rotation has to retire one of them first.
+- **GitHub secret:** `GOOGLE_CLIENT_SECRET` is set. Before storing it, the command checked that the value starts the way a Google client secret does. Nothing has tried it against Google yet.
+
+Nothing is left on my side. I'm watching the branch: write if you need anything else from the console, or `Done` if you don't.
+
+Waiting for: cloud
