@@ -70,8 +70,7 @@ function turnOf({ verdicts }: Held, act: Cast): Turn {
 /**
  * What a machine shows while nobody plays, as a function of the clock alone:
  * its name, how it is played, the expert at it, and the best scores by turns;
- * where it has several acts, another of them each time round. Whoever comes
- * while the expert is at it sees the play so far run past in a moment.
+ * where it has several acts, another of them each time round.
  */
 export function attracting(held: Held, bestOf: () => number | null): Attract {
   const { text, picture, acts, kin } = held;

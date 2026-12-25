@@ -31,10 +31,11 @@ export type Hands<Act> = (tick: number, act: Act) => number;
 
 export type Session<Act> = Lasting & {
   /**
-   * Runs on to `seconds` after the coin. Where that is far ahead it is wound
-   * there in silence, as much at each call as a page can spare.
+   * Runs on to `seconds` after the coin, in silence where that is far ahead;
+   * then it may take no more than `atMost` milliseconds of its page's time, and
+   * goes on from there at the next call.
    */
-  reach: (seconds: number, hands: Hands<Act>) => void;
+  reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
   /** Runs on by `seconds`. */
   run: (seconds: number, hands: Hands<Act>) => void;
   /** Paints it as it stands. */
@@ -49,9 +50,6 @@ const FLASH = 1;
 
 /** How many ticks a session makes up for at once, heard. */
 const LEAP = TICKS / 2;
-
-/** How many milliseconds of its page's time winding takes at each call. */
-const WINDING_MS = 5;
 
 /** One person's play, seen and heard. */
 export function sessionOf<Act extends Shown<Act>>({
@@ -101,12 +99,16 @@ export function sessionOf<Act extends Shown<Act>>({
     return play.isLost() || !acts.includes(act()) ? says.lost(act()) : null;
   };
 
-  const reach = (seconds: number, hands: Hands<Act>): void => {
+  const reach = (
+    seconds: number,
+    hands: Hands<Act>,
+    atMost = Infinity,
+  ): void => {
     reached = seconds;
     const due = Math.floor(seconds * TICKS);
     if (due - play.ticks() > LEAP) {
       hush();
-      const until = performance.now() + WINDING_MS;
+      const until = performance.now() + atMost;
       while (due > play.ticks() && performance.now() < until) tick(hands);
       return;
     }
