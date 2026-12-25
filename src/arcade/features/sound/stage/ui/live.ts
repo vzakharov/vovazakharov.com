@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Deck, Samples, Sounding } from '../model/deck';
+import type { Samples } from '../../chip';
+import type { Deck, Sounding } from '../model/deck';
 
 /** How quickly a gain gets where it is sent, in seconds, for a cut nobody hears as a click. */
 const QUICK = 0.0015;

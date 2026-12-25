@@ -1,16 +1,28 @@
+import type { Aimed } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Metre } from '../config/metres';
 import type { Bar } from '../config/plans';
-import { isTone, nearest, roundTo, type Scale } from '../lib/scale';
+import {
+  isTone,
+  nearest,
+  roundTo,
+  type Scale,
+  type WithDegree,
+} from '../lib/scale';
 import { type Line, type Motif, type Tone, turnedBy } from './motif';
+import type { Bars } from './note';
 import { inRow, stepsOf, stressOf } from './rhythm';
 
-/** Where a bar of a tune is: over which chord, coming from which degree, about which one. */
-type Place = { chordRoot: number; last: number; nearTo: number };
+/** From the degree that was sung last. */
+type Coming = { last: number };
+
+/** Where a bar of a tune is: over which chord, about which degree. */
+type Place = Coming & { chordRoot: number; nearTo: number };
 
 /** A degree that a tone may be sung on, and the cheapest way of coming to it. */
-type Way = { scaleDegree: number; price: number; before: Way | null };
+type Way = WithDegree & { price: number; before: Way | null };
 
 const cheapest = (ways: readonly Way[]): Way | undefined =>
   ways.toSorted((one, other) => one.price - other.price)[0];
@@ -118,7 +130,7 @@ function fitted(
   }));
 }
 
-type RestingParams = { to: number; last: number };
+type RestingParams = Coming & Aimed;
 
 /** A bar that comes to rest on `to`, by step, in the rhythm `says` begins with, and breathes. */
 function resting(
@@ -144,13 +156,11 @@ function resting(
   return spans.map((span, n) => ({ ...span, scaleDegree: down[n] ?? to }));
 }
 
-type MelodyOfParams = { scale: Scale; metre: Metre; chords: readonly number[] };
-
-/** Eight bars of `motif`, by `plan`, over `chords`. */
+/** Eight bars of `motif`, by `plan`, over the chords there are. */
 export function melodyOf(
   motif: Motif,
   plan: readonly Bar[],
-  { scale, metre, chords }: MelodyOfParams,
+  { scale, metre, chords }: Bars,
   from: number,
 ): Tone[] {
   const steps = stepsOf(metre);

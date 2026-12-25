@@ -1,18 +1,16 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, KindId } from '@/arcade/entities/game';
 
-import { type Chip, DUTIES, type Row } from '../../chip';
-import { pitchAt, type Scale } from '../../score';
+import { type Chip, DUTIES, type Row, type Timbred } from '../../chip';
+import { pitchAt, type Scale, type WithDegree } from '../../score';
 import type { Meaning } from './meaning';
 
 /** What a kind sounds like whatever befalls it, which no other kind in its game does. */
-export type Mark = {
-  /** Its own degree of the scale. */
-  scaleDegree: number;
-  /** The colour of its tone, and the interval it speaks in, in degrees. */
-  timbre: number;
-  leaps: number;
-};
+export type Mark = WithDegree &
+  Timbred & {
+    /** The interval it speaks in, in degrees. */
+    leaps: number;
+  };
 
 /** What has come about, and when. */
 type Occasion = {

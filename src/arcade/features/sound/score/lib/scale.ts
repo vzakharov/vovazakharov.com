@@ -6,6 +6,9 @@ import type { Mode } from '../config/modes';
  */
 export type Scale = { tonic: number; mode: Mode };
 
+export type Scaled = { scale: Scale };
+export type WithDegree = { scaleDegree: number };
+
 export const roundTo = (value: number, by: number): number =>
   ((value % by) + by) % by;
 

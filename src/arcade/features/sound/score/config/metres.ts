@@ -1,10 +1,11 @@
+import type { Likely } from './modes';
+
 /** A bar, in steps a sixteenth note long. */
-export type Metre = {
+export type Metre = Likely & {
   /** How many steps each of its beats has: what is stressed is where one begins. */
   beats: readonly number[];
   /** The beats a snare answers on. */
   answers: readonly number[];
-  odds: number;
 };
 
 export const METRE_NAMES = [

@@ -2,8 +2,11 @@
 export const TEMPERS = ['threat', 'haste', 'calm', 'puzzle'] as const;
 export type Temper = Record<(typeof TEMPERS)[number], number>;
 
-/** How likely something is, and what each temper adds to that. */
-export type Suited = { odds: number; suits: Partial<Temper> };
+/** So much likelier than what has less. */
+export type Likely = { odds: number };
+
+/** That, and what each temper adds to it. */
+export type Suited = Likely & { suits: Partial<Temper> };
 
 export type Mode = Suited & {
   /** Its seven degrees, in semitones over the first. */

@@ -1,24 +1,28 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
-import type { Chip, Row, Track, Wave } from '../../chip';
+import type { Chip, Loud, Row, Track, Wave } from '../../chip';
 import type { Scale } from '../../score';
 import { type Manner, mannered } from '../lib/strokes';
 import { askOf, isCommonIn, marksOf } from './ask';
 import { cryOf } from './cries';
 import { meaningOf } from './meaning';
 
-/** What is sounded when something happens. */
-export type Effect = {
-  /** What no other effect of the machine is called, unless it sounds the same. */
-  name: string;
-  /** Which of two at once is heard, and which a channel is taken from. */
-  matters: number;
-  /** From 0 to 1: how loud it is among the machine's effects. */
-  loudShare: number;
-  tone?: Track;
-  burst?: Track;
-};
+/** Which of two at once is heard, and which a channel is taken from. */
+export type Weighty = { matters: number };
+
+/**
+ * What is sounded when something happens, as loud as it is among the machine's
+ * effects. Two of one name sound the same.
+ */
+export type Effect = Named &
+  Loud &
+  Weighty & {
+    tone?: Track;
+    burst?: Track;
+  };
 
 /** How much what happened matters, whatever it happened to. */
 const WEIGHTS: Record<Happening, number> = {

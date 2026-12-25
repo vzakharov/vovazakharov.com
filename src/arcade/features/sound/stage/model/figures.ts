@@ -2,9 +2,9 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
 import { babble, speakerOf, spoken } from '../../chip';
+import type { Rig } from '../../rig';
 import { conductEffects } from './effects';
 import { musicOn } from './music';
-import type { Rig } from './rig';
 import { type Put, tapeOf } from './tape';
 
 /** What a machine calls out with. */

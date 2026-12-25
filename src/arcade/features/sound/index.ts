@@ -1,1 +1,1 @@
-export { onTape, type Sound, soundOf, type Voice } from './stage';
+export { onTape, type Sound, type SoundOf, soundOf, type Voice } from './stage';

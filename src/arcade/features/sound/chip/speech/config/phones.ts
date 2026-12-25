@@ -5,8 +5,8 @@ export type Phone = {
   /** From 0 to 1: how much of a voice is in it, and how much breath. */
   voice: number;
   hissing: number;
-  /** In frames of a hundredth of a second. */
-  chipFrames: number;
+  /** How many hundredths of a second it takes. */
+  hundredths: number;
 };
 
 const vowel = (
@@ -18,14 +18,14 @@ const vowel = (
   rings: [one, two, three],
   voice: 1,
   hissing: 0,
-  chipFrames: frames,
+  hundredths: frames,
 });
 
 const hiss = (hz: number, frames: number, voice = 0): Phone => ({
   rings: [hz * 0.6, hz, hz * 1.2],
   voice,
   hissing: 0.5,
-  chipFrames: frames,
+  hundredths: frames,
 });
 
 const murmur = (
@@ -33,7 +33,7 @@ const murmur = (
   two: number,
   three: number,
   voice = 0.45,
-): Phone => ({ rings: [one, two, three], voice, hissing: 0, chipFrames: 6 });
+): Phone => ({ rings: [one, two, three], voice, hissing: 0, hundredths: 6 });
 
 export const PHONES = {
   a: vowel(730, 1090, 2440),
@@ -47,7 +47,7 @@ export const PHONES = {
   s: hiss(3600, 9),
   sh: hiss(2300, 10),
   f: hiss(3000, 7),
-  h: { rings: [600, 1300, 2400], voice: 0, hissing: 0.3, chipFrames: 5 },
+  h: { rings: [600, 1300, 2400], voice: 0, hissing: 0.3, hundredths: 5 },
   z: hiss(3500, 7, 0.5),
   t: hiss(3400, 3),
   k: hiss(1900, 3),
@@ -61,7 +61,7 @@ export const PHONES = {
   r: murmur(420, 1200, 1600, 0.7),
   w: murmur(290, 700, 2300, 0.6),
   y: murmur(280, 2200, 2950, 0.6),
-  '.': { rings: [500, 1500, 2500], voice: 0, hissing: 0, chipFrames: 4 },
+  '.': { rings: [500, 1500, 2500], voice: 0, hissing: 0, hundredths: 4 },
 } as const satisfies Record<string, Phone>;
 export type PhoneName = keyof typeof PHONES;
 

@@ -2,10 +2,11 @@ import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Metre } from '../config/metres';
 import { CONTOURS, type Turn } from '../config/plans';
+import type { WithDegree } from '../lib/scale';
 import { type Span, startsOf, stepsOf } from './rhythm';
 
 /** A note of a tune, its pitch a degree of the scale. */
-export type Tone = Span & { scaleDegree: number };
+export type Tone = Span & WithDegree;
 export type Line = readonly Tone[];
 
 /** What a tune is made out of: a bar, and the bar that goes with it. */

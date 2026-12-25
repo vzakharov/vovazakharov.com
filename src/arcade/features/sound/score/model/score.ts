@@ -9,7 +9,7 @@ import {
 } from '../config/kinds';
 import { METRE_NAMES, type MetreName, METRES } from '../config/metres';
 import { MODE_NAMES, type ModeName, MODES, type Temper } from '../config/modes';
-import type { Scale } from '../lib/scale';
+import type { Scaled } from '../lib/scale';
 import { type Jingle, jinglesOf } from './jingles';
 import { drawn, type Motif } from './motif';
 import type { Ground, Pace, Passage } from './note';
@@ -20,11 +20,10 @@ import { suited } from './temper';
 import { tuneOf } from './tune';
 
 /** All the music one machine has. */
-export type Score = {
+export type Score = Scaled & {
   kind: ScoreKind;
   mode: ModeName;
   metre: MetreName;
-  scale: Scale;
   /** How late every other step comes, as a share of one. */
   swung: number;
   /** Its parts, played round. */

@@ -11,22 +11,16 @@ import { parseArgs } from 'node:util';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 import { readSentence } from '@/arcade/entities/game';
-import { onTape } from '@/arcade/features/sound';
+import { onTape, type SoundOf } from '@/arcade/features/sound';
 
 import { cabinetOf } from './bench/cabinet';
 import { measured } from './lib/measures';
-import {
-  callsTaped,
-  type Machine,
-  playTaped,
-  type Reel,
-  tuneTaped,
-} from './lib/taping';
+import { callsTaped, playTaped, type Reel, tuneTaped } from './lib/taping';
 import { wavOf } from './lib/wav';
 
 const OUT = 'tmp/listen';
 
-const TAPINGS: Record<string, (machine: Machine, reel: Reel) => Float32Array> =
+const TAPINGS: Record<string, (machine: SoundOf, reel: Reel) => Float32Array> =
   {
     play: (machine, reel) => playTaped(machine, reel).samples,
     tune: tuneTaped,
@@ -51,7 +45,7 @@ function sentencesOf(asked: string): string[] {
   return Array.from({ length: count }, (_, n) => `#${String(first + n)}`);
 }
 
-function machineOf(sentence: string): Machine {
+function machineOf(sentence: string): SoundOf {
   const cabinet = cabinetOf(sentence);
   if (!('game' in cabinet)) {
     throw new Error(`No game: ${sentence}, ${JSON.stringify(cabinet)}`);

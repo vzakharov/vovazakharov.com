@@ -1,21 +1,16 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import type { Chip } from './chip';
-import type { Row, Track } from './track';
+import type { Chip, Row, Track } from '../../board';
+import type { Framed } from './instrument';
 
 export const HITS = ['kick', 'snare', 'hat', 'tom'] as const;
 export type Hit = (typeof HITS)[number];
 
 /** A machine's drums: one track for each hit. */
-export type Kit = Record<Hit, Track>;
+type Kit = Record<Hit, Track>;
 
 /** What a hit is made of: where its pitch begins, where it goes by a frame, and how long it dies. */
-type Struck = {
-  strikesAt: number;
-  sinks: number;
-  chipFrames: number;
-  punch: number;
-};
+type Struck = Framed & { strikesAt: number; sinks: number; punch: number };
 
 /** The clock of a noise, which is heard as how bright it is. */
 const SHAKEN: Record<Hit, Struck> = {

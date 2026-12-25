@@ -1,13 +1,14 @@
-import type { Deck, Samples, Sounding } from './deck';
+import type { Samples } from '../../chip';
+import type { Deck, Sounding } from './deck';
 
 /** Seconds something cut takes to fall silent. */
 const CUT = 0.004;
 
-/** What was put on a tape: when, and until when at the latest. */
-export type Put = { samples: Samples; startsAt: number; endsAt: number };
+/** A stretch of a deck's time. */
+export type Stretch = { startsAt: number; endsAt: number };
 
-/** A stretch of time. */
-type Stretch = { startsAt: number; endsAt: number };
+/** What was put on a tape, over by its end at the latest. */
+export type Put = Stretch & { samples: Samples };
 
 /** A deck that is wound on by hand and kept: for a figure that is played again, and for whoever measures. */
 export type Tape = Deck & {

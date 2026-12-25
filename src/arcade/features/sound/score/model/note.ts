@@ -1,10 +1,7 @@
-import type { Hit, Loud, Voicing } from '../../chip';
+import type { Hit, Loud, Singing, Voicing } from '../../chip';
 import type { Metre } from '../config/metres';
-import type { Scale } from '../lib/scale';
+import type { Scaled } from '../lib/scale';
 import type { Span } from './rhythm';
-
-/** A part of a tune with a pitch. */
-export type Singing = 'lead' | 'chord' | 'bass';
 
 /** How a note is sounded, whatever sounds it. */
 type Way = Loud & {
@@ -27,7 +24,7 @@ export type Passage = {
 };
 
 /** What a machine's music is on: its scale and its bar. */
-export type Ground = { scale: Scale; metre: Metre };
+export type Ground = Scaled & { metre: Metre };
 
 /** That, under so many bars, a chord each, by its root's degree. */
 export type Bars = Ground & { chords: readonly number[] };

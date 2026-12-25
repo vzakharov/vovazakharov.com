@@ -1,9 +1,9 @@
 /** A machine's sound put on a tape: nothing here is heard, and all of it can be measured. */
+import type { SampleRated, Timed } from '@/kernel/shared/typings';
+
 import { blankGlass } from '@/arcade/shared/glass';
-import type { Rolls } from '@/arcade/shared/rolls';
 import {
   begin,
-  type Design,
   gameOf,
   moveOf,
   NOVICE,
@@ -13,13 +13,11 @@ import {
   TICKS,
 } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
-import { onTape } from '@/arcade/features/sound';
+import { onTape, type SoundOf } from '@/arcade/features/sound';
 import { sessionOf } from '@/arcade/widgets/machine';
 
-export type Machine = { design: Design; rolls: Rolls; name?: string };
-
 /** How long is taped, and at how many samples a second. */
-export type Reel = { seconds: number; sampleRate: number };
+export type Reel = Timed & SampleRated;
 
 const FRAME = 1 / 60;
 
@@ -37,7 +35,7 @@ const UNSEEN: Picture = {
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
 export function playTaped(
-  machine: Machine,
+  machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): { samples: Float32Array; told: number; coins: number } {
   const { tape, playOn: seated } = onTape(machine, rate);
@@ -93,7 +91,7 @@ export function playTaped(
 
 /** The tune by itself, from the coin on: a game in which nothing ever happens. */
 export function tuneTaped(
-  machine: Machine,
+  machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, voice } = onTape(machine, rate);
@@ -109,7 +107,7 @@ export function tuneTaped(
 
 /** A machine's calls to whoever passes, a second apart rather than as far as they are in a room. */
 export function callsTaped(
-  machine: Machine,
+  machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
   const { tape, calls } = onTape(machine, rate);

@@ -1,7 +1,7 @@
-import type { BoardName, Part } from '../../chip';
+import type { BoardName, Loud, Part } from '../../chip';
 
 /** How loud a part is, and the most it may peak at. */
-type Level = { loudShare: number; most: number };
+type Level = Loud & { most: number };
 
 /** The levels of a board whose parts have a channel each: all of them at once stay under a half. */
 export const LEVELS: Record<Part, Level> = {

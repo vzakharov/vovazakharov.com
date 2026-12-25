@@ -1,7 +1,9 @@
 import type { Happening, KindId } from '@/arcade/entities/game';
 
+import type { Weighty } from '../../effects';
+import type { Rig } from '../../rig';
 import type { Deck, Sounding } from './deck';
-import type { Rig } from './rig';
+import type { Stretch } from './tape';
 
 /** What has happened since the last frame, each thing once. */
 export type Heard = ReadonlyArray<readonly [Happening, KindId]>;
@@ -12,8 +14,8 @@ const TOGETHER = 2;
 /** The share of an effect that is left when any other may cut it short. */
 const NEARLY_OVER = 0.35;
 
-/** An effect on a channel: how much it matters, and until when. */
-type Held = Sounding & { matters: number; startsAt: number; endsAt: number };
+/** An effect that is on a channel. */
+type Held = Sounding & Stretch & Weighty;
 
 /** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter. */
 export function conductEffects(

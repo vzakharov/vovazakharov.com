@@ -1,5 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
+import { boxed, type Chip, type Samples } from '../../board';
 import {
   ONSETS,
   type Phone,
@@ -9,8 +10,6 @@ import {
   SPELLINGS,
 } from '../config/phones';
 import { throat } from '../lib/throat';
-import type { Chip } from './chip';
-import { boxed } from './render';
 
 /** Samples a second a speaking chip makes, and how many levels one can have. */
 const CRUDE = 8000;
@@ -67,7 +66,7 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
   const all = phones.map((name) => PHONES[name]);
   return all.flatMap((phone, n) => {
     const next: Phone = all[n + 1] ?? { ...phone, voice: 0, hissing: 0 };
-    const count = Math.max(2, Math.round(phone.chipFrames * slow));
+    const count = Math.max(2, Math.round(phone.hundredths * slow));
     return Array.from({ length: count }, (_, frame): Phone => {
       // The mouth is on its way for the last third of a sound.
       const share = Math.max(0, (3 * frame) / count - 2);
@@ -81,7 +80,7 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
         ],
         voice: over(phone.voice, next.voice),
         hissing: over(phone.hissing, next.hissing),
-        chipFrames: 1,
+        hundredths: 1,
       };
     });
   });
@@ -93,7 +92,7 @@ export function spoken(
   { voicedAt, drawl }: Speaker,
   text: string,
   rate: number,
-): Float32Array<ArrayBuffer> {
+): Samples {
   const frames = framesOf(phonesOf(text), drawl);
   const each = CRUDE / FRAMES;
   const crude = new Float32Array(frames.length * each);

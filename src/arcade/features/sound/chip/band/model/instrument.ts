@@ -2,13 +2,19 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import { DUTIES, type Part } from '../config/boards';
-import type { Chip } from './chip';
-import type { Row, Track, Wave } from './track';
+import {
+  type Chip,
+  DUTIES,
+  type Pitched,
+  type Row,
+  type Singing,
+  type Track,
+  type Wave,
+  type Waved,
+} from '../../board';
 
 /** How a part's notes begin, hold and end. Times are in frames, volumes from 0 to 15. */
-export type Instrument = {
-  wave: Wave;
+export type Instrument = Waved & {
   attackFrames: number;
   peakVolume: number;
   /** What it falls to while it is held, and by how much a frame. */
@@ -29,15 +35,17 @@ export type Instrument = {
 export type Loud = { loudShare: number };
 
 /** What an instrument sounds for as long as it is asked to. */
-export type Voicing = {
-  semitone: number;
+export type Voicing = Pitched & {
   /** Semitones over it that it goes round, as a chord. */
   also: readonly number[];
   /** Goes `depth` semitones up and down so many times, in place of the instrument's own vibrato. */
   wail?: { depth: number; rounds: number };
 };
 
-export type Asked = Loud & Voicing & { chipFrames: number };
+/** For so many of the chip's frames. */
+export type Framed = { chipFrames: number };
+
+export type Asked = Loud & Voicing & Framed;
 
 function coloursOf(wave: Wave, rolls: Rolls): number[] {
   if (wave.shape === 'bell') {
@@ -60,7 +68,7 @@ function coloursOf(wave: Wave, rolls: Rolls): number[] {
 /** An instrument for a tune's `part`, by dice. */
 export function instrumentOf(
   chip: Chip,
-  part: Exclude<Part, 'drums' | 'burst'>,
+  part: Singing,
   rolls: Rolls,
 ): Instrument {
   const plucked = rolls.happens(

@@ -1,3 +1,5 @@
+import type { SampleRated } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 import { type Design, TICKS } from '@/arcade/entities/game';
 
@@ -13,20 +15,17 @@ import {
   loudnessOf,
   type Part,
   played,
+  type Samples,
+  type Singing,
   type Track,
   voiced,
 } from '../../chip';
 import { type Effect, type Effects, effectsOf } from '../../effects';
 import { type Score, scoreOf, temperOf } from '../../score';
 import { LEVELS, TRIMS } from '../config/levels';
-import type { Samples } from './deck';
-
-type Singing = 'lead' | 'chord' | 'bass';
 
 /** Everything of a machine's sound but the playing of it. */
-export type Rig = {
-  /** Samples a second of all it makes. */
-  sampleRate: number;
+export type Rig = SampleRated & {
   chip: Chip;
   score: Score;
   effects: Effects;

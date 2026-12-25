@@ -1,8 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import type { Samples } from '../../chip';
+import type { Rig } from '../../rig';
 import type { Jingle, Note, Passage } from '../../score';
-import type { Deck, Samples, Sounding } from './deck';
-import type { Rig } from './rig';
+import type { Deck, Sounding } from './deck';
 
 /** Seconds ahead of its clock a deck is told what to sound, which a slow frame does not outlast. */
 const AHEAD = 0.22;

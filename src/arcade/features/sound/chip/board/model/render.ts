@@ -4,6 +4,9 @@ import { oscillatorOf } from '../lib/oscillator';
 import type { Cabinet, Chip } from './chip';
 import { hzOf, type Row, type Track } from './track';
 
+/** Sound as numbers: what a browser's buffer can be filled with. */
+export type Samples = Float32Array<ArrayBuffer>;
+
 /** Seconds a cabinet goes on after what shook it, the last few of them faded. */
 const TAIL = 0.03;
 const FADE = 0.006;
@@ -44,7 +47,7 @@ export function voiced(
   { law, frameRate, cabinet }: Chip,
   { wave, rows }: Track,
   rate: number,
-): Float32Array<ArrayBuffer> {
+): Samples {
   const samples = new Float32Array(
     Math.round((rows.length / frameRate + TAIL) * rate),
   );
