@@ -5,6 +5,7 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import {
   type Drawing,
+  type Inked,
   JOTTED_ON,
   MOST_JOTTED,
   STROKES,
@@ -22,7 +23,7 @@ import {
   touched,
 } from './pen';
 
-const RED = { ink: 0xb0_28_30 };
+const RED: Inked = { kind: 'ballpoint', ink: 0xb0_28_30 };
 
 /** How often a hand's place is told, in ms. */
 const EVERY = 8;

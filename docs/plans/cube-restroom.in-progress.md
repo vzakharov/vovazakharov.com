@@ -278,7 +278,9 @@ in the pocket:
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
-- **Prices**: the pin is 999 and the sheet 9, both on the usual curve.
+- **Prices**: the pin is 999, the sheet 20 and a pen 5, all on the usual curve,
+  which puts 20 up as 19. The sheet was 9 when he asked for 20 as less, so what
+  he had seen was a shallow floor's price; the figures are his, taken as said.
 - **"Nothing authored" gains its one exception**: a pinned drawing is what a
   player drew, kept as strokes and drawn by a procedure, never as an image.
 
@@ -299,17 +301,21 @@ in the pocket:
   and across the desk from it where the floor has no other. Rooms for sale are
   passed over, so nobody buys the room with everybody's gift in it: on today's
   floor 2 that puts the pen in the room between the landing and the hole.
-- **A pen is 19 cubles on the usual curve**, about twice a sheet, since it never
-  runs out. All pens are one build, and only the ink differs, every ink as light
-  as any other of its depth, so none is illegible on paper.
+- **A pen is 5 cubles on the usual curve**, whatever its kind.
+- **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
+  staying the word for any of them. The kind is rolled by place beside the ink,
+  each with a build, a size, a line and an icon of its own; the gift stays the
+  blue ballpoint. Every ink is as light as any other of its depth, so none is
+  illegible on paper.
 - **Where two inks cross, each channel keeps the darker**, so a drawing looks
   the same whatever order its strokes are drawn in.
 - **A pen's ink is rolled from the room it was found in**; the gift's is
   ballpoint blue. A player picks among the pens they carry, so one drawing can
   have several inks.
-- **Each stroke keeps its ink's colour, not its pen's name**: a drawing hangs
-  for good, and must not change with the law that colours pens. The server lets
-  only the inks of the player's own pens through.
+- **Each stroke keeps its pen's kind and its ink's colour, not its pen's name**:
+  a drawing hangs for good, and must not change with the law that makes pens.
+  The server lets only what the player's own pens draw through. A stroke that
+  names no kind is a ballpoint's, as those kept before there were kinds are.
 - **Pens never run out, a sheet does**: the cap on strokes is what a sheet has
   room for, and the dialog says so.
 - **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
@@ -318,6 +324,33 @@ in the pocket:
 - **{J} brings the sheet out wherever the player stands**, and on a phone a
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
+
+### In the hands
+
+- **One act takes everything.** What lies for the taking is one union told apart
+  by `as` (`matchbox`, `matches`, `pen`, `sheet`); the aim, the hand, the
+  question to the world, the look before the eyes and the pocket are one path,
+  and only the table of how long a thing is looked at, how it is held and what
+  it sounds like goes by `as`. Beats an act for each, of which there would be
+  four.
+- **A pen is looked at as a matchbox is**: brought before the eyes, its cap
+  pulled off by the left hand, its tip seen and the cap put back. A pencil and a
+  crayon have none, and are turned over.
+- **A sheet is brought up in both hands**, blank and with its own creases, bent
+  while it moves.
+- **Drawing is that same act held open.** The sheet comes out of the pocket, or
+  stays up if it has just been taken, and is held square to the eye for as long
+  as it is drawn on, the room around it still going on. The dialog has no
+  backdrop: its canvases lie exactly over the sheet in the hands, which the walk
+  puts where the page says its own is. The ink stays the page's own canvas, so a
+  line keeps up with the pointer whatever the scene's frame rate, and one can
+  draw where no hands are drawn, outdoors, or with no WebGPU. Beats drawing into
+  the scene's texture with a pen in the hand after the pointer, which would lag
+  by a frame and blur at the scene's resolution.
+- **Pinning is how that act ends in a stall**: the gaze turns to the place, the
+  hands carry the sheet to the wall, the thumb goes on the tack while the world
+  is asked, and the world's own board takes over from the sheet in the frame it
+  answers. Refused, the sheet comes back before the eyes with the reason.
 
 ## Part II, for the shelf
 
@@ -333,6 +366,14 @@ in the pocket:
   the pin spot, the tiles, the plate by the door, `pnpm restroom:cube`.
 - Jotter (subagent, local branch `claude/cube-restroom-jotter`): done and
   merged: the ink, the pens, the dialog, keeping the drawing in the browser.
+- Inventory (subagent, own worktree): what a player has grouped by type, one
+  component for each group. Its files: `inventory.tsx` and its styles,
+  `lib/slots.ts`, the inventory's frames in `hands:cube`.
+- Pens (subagent, own worktree): the marker, the pencil and the crayon, on the
+  seam the lead landed (`kind` on `Inked`, `PEN_SHAPES`). Its files:
+  `entities/world/model/pen*`, `features/decor/room/model/pen*`,
+  `pages/cube/lib/ink*`, `biro.tsx`, the pens' copy.
+- The hands (the lead): the one act, the sheet held and drawn on, the pinning.
 
 ## State
 

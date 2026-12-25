@@ -34,10 +34,9 @@ const BOX_IN_MATCHES = 6;
 
 const LIGHTING_FINE = 50;
 
-const SHEET_PRICE = 9;
+const SHEET_PRICE = 20;
 
-/** Over a sheet's, since a pen outlasts any number of them. */
-const PEN_PRICE = 19;
+const PEN_PRICE = 5;
 
 const PIN_PRICE = 999;
 

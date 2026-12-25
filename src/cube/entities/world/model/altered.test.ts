@@ -3,7 +3,11 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { type Entry, overlaid } from '@/cube/shared/backend-protocol';
+import {
+  type CarriedPen,
+  type Entry,
+  overlaid,
+} from '@/cube/shared/backend-protocol';
 
 import { alteredBy, purseOf, UNALTERED } from './altered';
 
@@ -15,7 +19,7 @@ const MOUNT = {
   onPost: false,
 };
 const SHEET = { room: '20/9/9', beat: 77 };
-const PEN = { room: '20/5/5', ink: 0x80_10_20 };
+const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
 
 const ENTRIES: readonly Entry[] = [
   { seq: 1, about: 'find', room: '9/1/2' },

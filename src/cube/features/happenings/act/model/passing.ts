@@ -9,6 +9,7 @@ import {
   plus,
   type Quad,
   type Room,
+  SHEET_SIZE,
   times,
   UP,
   type Vec3,
@@ -110,13 +111,11 @@ export const ball: Act = (staging) => {
   );
 };
 
-/** A sheet's sides in room sides, lying: across, thick and long. A4 on its own floor. */
-export const SHEET_SIDES = [0.042, 0.0004, 0.06] as const satisfies Vec3;
 const GUSTS = 3;
 /** How long a gust and the lull after it take, in seconds. */
 const GUST = 4;
 
-/** Where a sheet of paper is `age` seconds after the first gust took it, and how it is turned. */
+/** Where a sheet of paper is `age` seconds after the first gust took it, and the way its length runs. */
 export function sheetAt({ chance }: Chanced, age: number): Located & Heading {
   const gust = Math.min(age / GUST, GUSTS);
   const blown = smooth((gust % 1) * 2.2);
@@ -134,8 +133,11 @@ export function sheetAt({ chance }: Chanced, age: number): Located & Heading {
 export const paper: Act = (staging) => {
   const { setting, age } = staging;
   const { at, yaw } = sheetAt(staging, age);
+  const { long, thick, wide } = SHEET_SIZE;
   return shown(
-    block(setting.room, at, SHEET_SIDES, heading(yaw), { stuff: 'paper' }),
+    block(setting.room, at, [long, thick, wide], heading(yaw), {
+      stuff: 'paper',
+    }),
     Array.from({ length: GUSTS }, (_, index) =>
       sounding(staging, 'rustle', at, 0.2, [index * GUST, 1.2]),
     ).flat(),

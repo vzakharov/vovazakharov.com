@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 import type { Point } from '@/scene/shared/lib/plane';
 
@@ -84,9 +86,9 @@ function laid(points: readonly number[], spots: readonly Spot[]): number[] {
   return all;
 }
 
-/** A pen of `ink` put to the sheet at `spot`. */
-export const touched = ({ ink }: Inked, spot: Spot): Pass => ({
-  ink,
+/** `pen` put to the sheet at `spot`. */
+export const touched = (pen: Inked, spot: Spot): Pass => ({
+  ...pick(pen, 'kind', 'ink'),
   points: laid([], [spot]),
   since: [spot],
 });
@@ -113,8 +115,8 @@ export function moved(pass: Pass, to: Spot): Pass {
 }
 
 /** The stroke `pass` makes with the pen lifted where it is. */
-export const lifted = ({ ink, points, since }: Pass): Stroke => ({
-  ink,
+export const lifted = ({ points, since, ...pen }: Pass): Stroke => ({
+  ...pen,
   points: laid(points, [...bends(since), ...since.slice(-1)]),
 });
 
@@ -149,9 +151,11 @@ export const roomLeft = (drawing: Drawing): number =>
 export function added(drawing: Drawing, stroke: Stroke): Drawing {
   const most = roomLeft(drawing) * 2;
   if (most === 0) return drawing;
-  const { ink, points } = stroke;
+  const { points } = stroke;
   return [
     ...drawing,
-    points.length > most ? { ink, points: points.slice(0, most) } : stroke,
+    points.length > most
+      ? { ...stroke, points: points.slice(0, most) }
+      : stroke,
   ];
 }

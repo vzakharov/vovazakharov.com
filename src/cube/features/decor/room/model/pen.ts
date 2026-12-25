@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import type { PenKind } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
@@ -9,7 +10,7 @@ import {
   lyingAt,
   type LyingPen,
   matchboxQuads,
-  PEN_SIZE,
+  PEN_SHAPES,
   type Setting,
 } from '@/cube/entities/world';
 
@@ -46,7 +47,7 @@ const occupied = (find: Find | null, top: Top): Top =>
         thing: [
           ...top.thing,
           // As a matchbox even where it is a match, which takes up less.
-          ...matchboxQuads(lyingAt(find), 1, find.room, {
+          ...matchboxQuads(lyingAt({ ...find, as: 'matchbox' }), 1, find.room, {
             paper: 0,
             prints: [],
           }),
@@ -80,17 +81,20 @@ export function penIn(
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
   if (pen.here * ONE_ROOM_IN >= BOXES) return null;
+  const kind: PenKind = 'ballpoint';
   const tops = desksIn(setting, find, decor).flat();
   for (let t = 0; t < SPOTS_TRIED; t += 1) {
     const spot = pen.spot.at({ t });
     const top = tops[Math.floor(spot.top * tops.length)];
     if (top === undefined) return null;
     const at = pointOn(top.quad, spot.across, spot.along);
-    const place = laidOn(top, PEN_SIZE, at, spot.yaw);
+    const place = laidOn(top, PEN_SHAPES[kind], at, spot.yaw);
     if (place === null) continue;
     return {
       ...pick(setting, 'room'),
       ...place,
+      as: 'pen',
+      kind,
       ink: inkOf(pen.hue, pen.depth),
     };
   }

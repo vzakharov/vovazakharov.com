@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   type Drawing,
+  type Inked,
   JOTTED_ON,
   type Stroke,
 } from '@/cube/shared/backend-protocol';
@@ -11,9 +12,9 @@ import { hex, luminance } from '@/cube/shared/lib/colour';
 import { drawInk, drawPart, type Inking, lastPoint, LOOKS_AHEAD } from './ink';
 import { SHEET_TONE } from './sheet-paper';
 
-const BLUE = { ink: 0x1f_29_6f };
-const RED = { ink: 0xb0_28_30 };
-const OLIVE = { ink: 0x6f_6f_00 };
+const BLUE: Inked = { kind: 'ballpoint', ink: 0x1f_29_6f };
+const RED: Inked = { kind: 'ballpoint', ink: 0xb0_28_30 };
+const OLIVE: Inked = { kind: 'ballpoint', ink: 0x6f_6f_00 };
 
 /** A canvas `share` of a pixel to the sheet's unit. */
 const sheetOf = (share: number) => ({

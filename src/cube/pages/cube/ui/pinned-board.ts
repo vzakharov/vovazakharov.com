@@ -7,9 +7,9 @@ import {
   placed,
   type Pose,
   roomKey,
+  SHEET_SIZE,
 } from '@/cube/entities/world';
 import { pinnedFacets, type PinSpot } from '@/cube/features/decor';
-import { SHEET_SIDES } from '@/cube/features/happenings';
 
 import type { DrawingOf } from '../lib/drawings';
 import { drawInk } from '../lib/ink';
@@ -73,7 +73,7 @@ export function pinnedAt(
   pins: ReadonlyMap<string, PinSpot>,
   paper: (facets: readonly Facet[]) => Scenery,
 ): (world: Altered, drawingOf: DrawingOf) => HungBoards {
-  const [width, , height] = SHEET_SIDES;
+  const { wide: width, long: height } = SHEET_SIZE;
   const hangers = rooms.flatMap(({ room }) => {
     const key = roomKey(room);
     const spot = pins.get(key);

@@ -2,9 +2,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
-  BALLPOINT_BLUE,
   endsOf,
   type Find,
+  FIRST_PEN,
   type Heading,
   holesOf,
   type Located,
@@ -13,7 +13,7 @@ import {
   MATCHBOX,
   maze,
   mazeDoored,
-  PEN_SIZE,
+  PEN_SHAPES,
   type Quad,
   ringsFrom,
   type Room,
@@ -149,9 +149,10 @@ export function firstPen(
   for (const { room, tops, isUnderBox } of desks) {
     for (const top of tops) {
       const near = isUnderBox ? acrossTop(top, box.at) : MIDDLE;
-      const place = placeOn(top, PEN_SIZE, near, ASKEW);
+      const shape = PEN_SHAPES[FIRST_PEN.kind];
+      const place = placeOn(top, shape, near, ASKEW);
       if (place !== null)
-        return { room, ...place, ink: BALLPOINT_BLUE, isWelcome: true };
+        return { room, ...place, as: 'pen', ...FIRST_PEN, isWelcome: true };
     }
   }
   return null;

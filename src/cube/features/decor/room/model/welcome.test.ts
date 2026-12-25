@@ -5,11 +5,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
-  BALLPOINT_BLUE,
   endsOf,
   type Find,
+  FIRST_PEN,
   holesOf,
   lotSign,
+  lyingAt,
   type LyingPen,
   maze,
   mazeDoored,
@@ -74,7 +75,7 @@ describe('welcomeIn', () => {
   it('is one match in a box and a ballpoint pen, the same whoever works it out', async () => {
     const { as, matches, isWelcome } = box;
     assert.deepEqual([as, matches, isWelcome], ['matchbox', 1, true]);
-    assert.deepEqual([pen.ink, pen.isWelcome], [BALLPOINT_BLUE, true]);
+    assert.partialDeepStrictEqual(pen, { ...FIRST_PEN, isWelcome: true });
     assert.deepEqual(await welcomeIn(planted), { box, pen });
   });
 
@@ -86,7 +87,7 @@ describe('welcomeIn', () => {
 
   it('has both on things under a standing eye, in nothing', async () => {
     await liesWell(box, boxOf(box));
-    await liesWell(pen, boundsOf(penQuads(pen)));
+    await liesWell(pen, boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen)));
   });
 
   it('has the pen on a desk of its own, a step from the matchbox’s room', async () => {
@@ -114,7 +115,10 @@ describe('firstPen', () => {
     assert.deepEqual(await thingUnder(alone), await thingUnder(box));
     // Most of a desk's length, of 1.4 m.
     assert.ok(acrossFloor(alone.at, box.at) > 0.15);
-    await liesWell(alone, boundsOf(penQuads(alone)));
+    await liesWell(
+      alone,
+      boundsOf(penQuads(lyingAt(alone), 1, alone.room, alone)),
+    );
   });
 
   it('is nowhere without a desk', () => {

@@ -11,8 +11,14 @@ export const JOTTED_ON = { wide: 700, tall: 1000 } as const;
 /** The most strokes a sheet has room for, and the most points all of them together. */
 export const MOST_JOTTED = { strokes: 400, points: 4000 } as const;
 
-/** Drawn, or drawing, in one colour, `0xRRGGBB`. */
+/** What there is to draw with, a pen being any of them. */
+export const PEN_KINDS = ['ballpoint', 'marker', 'pencil', 'crayon'] as const;
+
+export type PenKind = (typeof PEN_KINDS)[number];
+
+/** Drawn, or drawing, with one kind of pen, a ballpoint where none is named, in one colour, `0xRRGGBB`. */
 export const WITH_INK = z.object({
+  kind: z.enum(PEN_KINDS).default('ballpoint'),
   ink: z.number().int().min(0).max(0xff_ff_ff),
 });
 
@@ -20,8 +26,8 @@ export type Inked = z.infer<typeof WITH_INK>;
 
 /**
  * One pass of a pen: the points it went through, `x0, y0, x1, y1, …`; a dot is
- * one point. It keeps its own `ink`, which no later change to how pens are
- * coloured may touch.
+ * one point. It keeps its own `kind` and `ink`, which no later change to what
+ * pens a room holds may touch.
  */
 const STROKE = WITH_INK.extend({
   points: z

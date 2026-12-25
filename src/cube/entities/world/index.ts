@@ -78,18 +78,12 @@ export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
 export {
   burningAt,
-  looseAt,
   MATCH,
   type MatchAt,
+  matchAt,
   matchQuads,
 } from './model/match';
-export {
-  type Drawn,
-  lyingAt,
-  MATCHBOX,
-  type MatchboxAt,
-  matchboxQuads,
-} from './model/matchbox';
+export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
 export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,
@@ -99,11 +93,11 @@ export {
   type SignMount,
 } from './model/mount';
 export {
-  BALLPOINT_BLUE,
   chargeForPen,
+  FIRST_PEN,
   inkOf,
   type LyingPen,
-  PEN_SIZE,
+  PEN_SHAPES,
   penQuads,
 } from './model/pen';
 export { PILL_RADIUS, pillQuads } from './model/pill';
@@ -137,6 +131,7 @@ export type {
   Spotted,
   Standing,
   Stationed,
+  ThingAt,
   WallMounted,
 } from './model/pose';
 export {
@@ -205,6 +200,12 @@ export {
   type WithLots,
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
+export {
+  type LooseSheet,
+  SHEET_SIZE,
+  sheetBack,
+  sheetFacets,
+} from './model/sheet';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export {
   type Joined,
@@ -213,6 +214,7 @@ export {
   suiteOf,
   suitesOf,
 } from './model/suite';
+export { lyingAt, type Takeable } from './model/takeable';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { eastKind, type Opened, openingsOf } from './model/wall-kinds';

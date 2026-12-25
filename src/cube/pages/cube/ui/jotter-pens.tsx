@@ -26,7 +26,7 @@ export function JotterPens({ pens, inUse, copy, onTake }: JotterPensProps) {
   return (
     <fieldset className={classes['pens']} aria-label={copy.pens}>
       {pens.map((pen, i) => {
-        const { room, ink } = pen;
+        const { room, ...inked } = pen;
         const isInUse = room === inUse.room;
         return (
           <label
@@ -48,7 +48,7 @@ export function JotterPens({ pens, inUse, copy, onTake }: JotterPensProps) {
               }}
             />
             <Biro
-              {...{ ink }}
+              {...inked}
               className={cx(classes['standing'])}
               isUncapped={isInUse}
             />

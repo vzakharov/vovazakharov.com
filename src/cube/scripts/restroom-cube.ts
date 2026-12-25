@@ -31,11 +31,11 @@ import {
   type Room,
   roomKey,
   settingOf,
+  SHEET_SIZE,
   traits,
   type WallMounted,
 } from '@/cube/entities/world';
 import { pinnedFacets, type PinSpot, pinSpotIn } from '@/cube/features/decor';
-import { SHEET_SIDES } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
@@ -124,7 +124,7 @@ function looking(
 
 /** A blank sheet hung at `spot` of `room`, in the room's own frame. */
 function sheetAt(room: Room, spot: PinSpot) {
-  const [width, , height] = SHEET_SIDES;
+  const { wide: width, long: height } = SHEET_SIZE;
   const place = placed(room, room);
   return pinnedFacets(spot, { width, height }, room, place).map(
     (facet) => ({ ...facet, surface: 'paper', paint: 0xf4_f2_ea }) as const,

@@ -8,7 +8,9 @@ import { ASKED_AGAIN_AFTER, openDrawings } from './drawings';
 
 const ROOM = '20/3/4';
 const PINNED = 5000;
-const DRAWN: Drawing = [{ ink: 0x10_20_30, points: [1, 2, 3, 4] }];
+const DRAWN: Drawing = [
+  { kind: 'ballpoint', ink: 0x10_20_30, points: [1, 2, 3, 4] },
+];
 
 /** The drawings of a world whose answers are `answers`, one after another, and what it was asked. */
 function drawingsFrom(...answers: Array<Drawing | null | Error>) {
@@ -52,7 +54,7 @@ describe('openDrawings', () => {
   });
 
   it('asks for the one that hangs in its place, and shows no more of the first', async () => {
-    const next: Drawing = [{ ink: 0, points: [9, 9] }];
+    const next: Drawing = [{ kind: 'ballpoint', ink: 0, points: [9, 9] }];
     const { asked, seen } = drawingsFrom(DRAWN, next);
     seen();
     await setImmediate();

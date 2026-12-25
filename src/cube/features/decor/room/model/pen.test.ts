@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
+  lyingAt,
   type LyingPen,
   penQuads,
   type Setting,
@@ -47,7 +48,8 @@ const search = (decor: readonly Furnishing[]): Found[] =>
 const office = search(OFFICE);
 
 /** What `pen` takes up where it lies. */
-const spaceOf = (pen: LyingPen): Bounds => boundsOf(penQuads(pen));
+const spaceOf = (pen: LyingPen): Bounds =>
+  boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen));
 
 /** The things of `setting`'s room whose top `pen` lies on. */
 const thingsUnder = (

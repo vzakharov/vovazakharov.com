@@ -1,27 +1,42 @@
-import { scaled } from '@/gpu/shared/view';
+import { cross3, scaled } from '@/gpu/shared/view';
 
-import type { Inked } from '@/cube/shared/backend-protocol';
+import type { Inked, PenKind } from '@/cube/shared/backend-protocol';
 import { hsl, luminance, toHex } from '@/cube/shared/lib/colour';
 
 import type { Gifted } from './find';
 import { loft, type Ring } from './loft';
-import type { Lying } from './pose';
+import type { Drawn } from './matchbox';
+import type { Lying, ThingAt } from './pose';
 import { penPriceOf } from './price';
-import { box, forward, plus, type Quad, UP } from './quad';
+import { box, plus, type Quad } from './quad';
+import type { Room } from './room';
 
-/** A pen left lying for the taking, and what it draws in. */
-export type LyingPen = Lying & Inked & Gifted;
+/** A pen left lying for the taking. */
+export type LyingPen = Lying & Inked & Gifted & { as: 'pen' };
+
+/** 15 cm by 12 mm on floor 1, as stout beside a real one as a matchbox is there. */
+const BALLPOINT = { long: 0.03, wide: 0.0024, capFrom: 0.62 };
 
 /**
- * A capped ballpoint, in room sides of the floor it lies on: 15 cm by 12 mm on
- * floor 1, as stout beside a real one as a matchbox is there.
+ * What each kind of pen is held by: its `long` and its `wide`, in room sides of
+ * the floor it lies on, and how far along it, 0 to 1 from its tail, its cap
+ * begins, null where it has none and draws as it is.
  */
-export const PEN_SIZE = { long: 0.03, wide: 0.0024 } as const;
+export const PEN_SHAPES: Record<
+  PenKind,
+  { long: number; wide: number; capFrom: number | null }
+> = {
+  ballpoint: BALLPOINT,
+  marker: BALLPOINT,
+  pencil: BALLPOINT,
+  crayon: BALLPOINT,
+};
 
-/** The blue of the ballpoint anyone has had, which each player's first pen draws in. */
-export const BALLPOINT_BLUE = 0x1c_2f_8f;
+/** The blue ballpoint anyone has had, which is each player's first pen. */
+export const FIRST_PEN: Inked = { kind: 'ballpoint', ink: 0x1c_2f_8f };
 
 const BARREL = 0xec_e8_dc;
+const STEEL = 0xb8_ae_90;
 
 const FACETS = 8;
 
@@ -71,36 +86,67 @@ const CAP: readonly Cut[] = [
   [1, 0.6],
   [1, 0.02],
 ];
+const TIP: readonly Cut[] = [
+  [0.62, 0.62],
+  [0.7, 0.56],
+  [0.84, 0.16],
+];
+const BALL: readonly Cut[] = [
+  [0.84, 0.16],
+  [0.86, 0.1],
+  [0.86, 0.02],
+];
 
-/** A pen's quads where it lies: a pale barrel, and in the ink's colour its cap, the clip on it and the plug at its tail. */
-export function penQuads({ room, at, yaw, ink }: LyingPen): Quad[] {
-  const [along, across] = [forward(yaw), forward(yaw + Math.PI / 2)];
-  const half = PEN_SIZE.wide / 2;
-  const middle = plus(at, scaled(UP, half));
+/** How far the cap comes off, of the pen's length: clear of the tip. */
+const CAP_COMES = 0.62;
+
+const CAPPED: Drawn = { drawn: 0 };
+
+/**
+ * A pen's quads in a frame where a room side is `side` long: a pale barrel, and
+ * in its ink's colour its cap, the clip on it and the plug at its tail. The cap
+ * comes off on along the pen, off the tip it covers.
+ */
+export function penQuads(
+  { centred, lengthwise: along, faceward: up }: ThingAt,
+  side: number,
+  room: Room,
+  { kind, ink }: Inked,
+  { drawn }: Drawn = CAPPED,
+): Quad[] {
+  const across = cross3(along, up);
+  const shape = PEN_SHAPES[kind];
+  const [long, wide] = [shape.long * side, shape.wide * side];
+  const half = wide / 2;
   const upTo = (share: number) =>
-    plus(middle, scaled(along, (share - 0.5) * PEN_SIZE.long));
-  const part = (cuts: readonly Cut[], paint: number): Quad[] =>
+    plus(centred, scaled(along, (share - 0.5) * long));
+  const part = (cuts: readonly Cut[], paint: number, on = 0): Quad[] =>
     loft(
       cuts.map(
         ([share, stout]): Ring => ({
-          centre: upTo(share),
+          centre: upTo(share + on),
           wide: scaled(across, stout * half),
-          thick: scaled(UP, stout * half),
+          thick: scaled(up, stout * half),
         }),
       ),
       room,
       { surface: 'plastic', paint, sides: FACETS },
     );
-  const clipped = 0.3 * PEN_SIZE.wide;
+  const clipped = 0.3 * wide;
+  const off = drawn * CAP_COMES;
   return [
     ...part(PLUG, ink),
     ...part(BODY, BARREL),
-    ...part(CAP, ink),
+    ...(off === 0 ? [] : [...part(TIP, STEEL), ...part(BALL, ink)]),
+    ...part(CAP, ink, off),
     ...box(
-      plus(plus(upTo(0.68), scaled(UP, half)), scaled(across, -clipped / 2)),
+      plus(
+        plus(upTo(0.68 + off), scaled(up, half)),
+        scaled(across, -clipped / 2),
+      ),
       [
-        scaled(along, 0.28 * PEN_SIZE.long),
-        scaled(UP, 0.14 * PEN_SIZE.wide),
+        scaled(along, 0.28 * long),
+        scaled(up, 0.14 * wide),
         scaled(across, clipped),
       ],
       room,

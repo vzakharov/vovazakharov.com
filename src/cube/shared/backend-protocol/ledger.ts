@@ -61,7 +61,7 @@ const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 
 export type Sheet = z.infer<typeof SHEET>;
 
-/** A pen a player carries, known by the room it was found in, and what it draws in. */
+/** A pen a player carries, known by the room it was found in. */
 const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
 
 export type CarriedPen = z.infer<typeof CARRIED_PEN>;

@@ -1,4 +1,4 @@
-export { happening, phoneIn, SHEET_SIDES, sheetIn } from './act';
+export { happening, phoneIn, sheetIn } from './act';
 export {
   type Firelight,
   firelightOf,

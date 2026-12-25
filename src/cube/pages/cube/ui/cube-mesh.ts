@@ -20,10 +20,10 @@ import {
   isSameWall,
   isViewers,
   landingsSeen,
-  looseAt,
   type Lots,
   lyingAt,
   type LyingPen,
+  matchAt,
   matchboxQuads,
   matchQuads,
   maze,
@@ -194,11 +194,14 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
     ),
   );
 
-/** `find` where it lies. */
-const lyingQuads = (find: Find): Quad[] =>
-  find.as === 'matchbox'
-    ? matchboxQuads(lyingAt(find), 1, find.room, labelOf(roomKey(find.room)))
-    : matchQuads(looseAt(find), 1, find.room);
+/** What lies for the taking, where it lies. */
+const lyingQuads = (thing: Find | LyingPen): Quad[] => {
+  const [at, { room }] = [lyingAt(thing), thing];
+  if (thing.as === 'pen') return penQuads(at, 1, room, thing);
+  return thing.as === 'matchbox'
+    ? matchboxQuads(at, 1, room, labelOf(roomKey(room)))
+    : matchQuads(matchAt(at, 1), 1, room);
+};
 
 /** What each room of `settings` holds by `held`, by `roomKey`, those that hold nothing left out. */
 const byRoom = <T>(
@@ -268,14 +271,13 @@ export async function build(
   );
   const known = byRoom(settings, (setting) => setting);
   const pins = byRoom(settings, pinSpotIn);
-  /** The quads of `things`, by the room each lies in, but in the rooms it is `gone` from. */
-  const left = <T extends InRoomOf>(
-    lying: ReadonlyMap<string, T>,
+  /** The quads of what is `lying` in each room, but in those it is `gone` from. */
+  const left = (
+    lying: ReadonlyMap<string, Find | LyingPen>,
     gone: ReadonlySet<string>,
-    quadsOf: (thing: T) => Quad[],
   ): Quad[] =>
     [...lying].flatMap(([key, thing]) =>
-      gone.has(key) ? [] : inPlace(quadsOf(thing), placed(pose, thing.room)),
+      gone.has(key) ? [] : inPlace(lyingQuads(thing), placed(pose, thing.room)),
     );
   return {
     faces: (taken, emptied) =>
@@ -284,8 +286,8 @@ export async function build(
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
-          ...left(finds, emptied.taken, lyingQuads),
-          ...left(pens, emptied.pens, penQuads),
+          ...left(finds, emptied.taken),
+          ...left(pens, emptied.pens),
         ]),
         lookOf,
       ),

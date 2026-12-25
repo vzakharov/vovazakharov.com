@@ -2,10 +2,10 @@ import {
   blended,
   cross,
   MATCHBOX,
-  type MatchboxAt,
   minus,
   plus,
   squared,
+  type ThingAt,
   times,
   unit,
   type Vec3,
@@ -37,7 +37,7 @@ const HOLD = { left: 0.42 * MATCHBOX.long, down: 0.3 * MATCHBOX.wide } as const;
 const ROCKED = 0.28;
 
 /** A matchbox, and the hand that has hold of it. */
-type BoxHeld = { coming: Coming; at: MatchboxAt };
+type BoxHeld = { coming: Coming; at: ThingAt };
 
 /**
  * The box that rests in the left hand as `rest`, of a body at `scale` that sees
@@ -58,11 +58,11 @@ export function lookedOver(
   const centred = from([Math.max(ahead, ASIDE / halfAcross), right, over]);
   const lean =
     ROCKED * Math.sin((2 * Math.PI * viewing.viewedFor) / LOOKED_OVER_BY);
-  const labelward = unit(
+  const faceward = unit(
     plus(unit(minus(view.eye, centred)), times(view.up, lean)),
   );
-  const lengthwise = squared(view.right, labelward);
-  const upward = cross(labelward, lengthwise);
+  const lengthwise = squared(view.right, faceward);
+  const upward = cross(faceward, lengthwise);
   const hold = plus(
     centred,
     times(plus(times(lengthwise, HOLD.left), times(upward, HOLD.down)), -scale),
@@ -73,6 +73,6 @@ export function lookedOver(
       at: blended(coming.at, hold, up),
       arm: blended(coming.arm, from(ELBOW), up),
     },
-    at: boxBetween(at, { centred, lengthwise, labelward }, up),
+    at: boxBetween(at, { centred, lengthwise, faceward }, up),
   };
 }

@@ -151,8 +151,8 @@ export function Inventory({
                       : fillSlots(pens.many, { count: held.pens.length })}
                   </Text>
                   <div className={classes['pens']}>
-                    {held.pens.map(({ room, ink }) => (
-                      <Biro key={room} {...{ ink }} />
+                    {held.pens.map(({ room, ...inked }) => (
+                      <Biro key={room} {...inked} />
                     ))}
                   </div>
                 </Group>

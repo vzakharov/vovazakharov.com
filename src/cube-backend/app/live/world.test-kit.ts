@@ -240,7 +240,7 @@ export function standing({
       }),
       penIn: ({ room }) => {
         const pen = pens(room);
-        return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0 };
+        return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0, as: 'pen' };
       },
       givesFreely: !isLive,
       log: logger(sink, {}),

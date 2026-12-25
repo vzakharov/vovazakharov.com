@@ -4,6 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   type Held,
@@ -29,7 +30,7 @@ import {
 } from './world-hand.test-kit';
 
 const SHEET = { room: '20/3/4', beat: 5 };
-const PEN = { room: '20/5/5', ink: 0x10_40_80 };
+const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x10_40_80 };
 
 /** What the world answers: that a thing is the player's, and that it is gone. */
 const GRANTED = Promise.resolve(null);
@@ -129,7 +130,8 @@ describe('worldHand by a pen', () => {
     room: ROOM,
     at: [0.5, 0.1, 0.5],
     yaw: 0,
-    ...pick(PEN, 'ink'),
+    as: 'pen',
+    ...pick(PEN, 'kind', 'ink'),
   };
   const first: LyingPen = { ...lying, isWelcome: true };
   const price = penPriceOf(1);

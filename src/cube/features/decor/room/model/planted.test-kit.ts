@@ -28,5 +28,8 @@ export async function plantedSetting(room: Room): Promise<Setting> {
 /** What `find` takes up where it lies, as a matchbox. */
 export const boxOf = (find: Find): Bounds =>
   boundsOf(
-    matchboxQuads(lyingAt(find), 1, find.room, { paper: 0, prints: [] }),
+    matchboxQuads(lyingAt({ ...find, as: 'matchbox' }), 1, find.room, {
+      paper: 0,
+      prints: [],
+    }),
   );

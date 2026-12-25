@@ -1,11 +1,10 @@
 import {
   blended,
   type Find,
-  looseAt,
   lyingAt,
   type MatchAt,
+  matchAt,
   MATCHBOX,
-  type MatchboxAt,
   matchboxQuads,
   matchQuads,
   minus,
@@ -14,6 +13,7 @@ import {
   type Quad,
   roomKey,
   squared,
+  type ThingAt,
   times,
   unit,
   type Vec3,
@@ -65,7 +65,7 @@ const HELPER_ARM: Vec3 = [0.05, -0.1, -0.05];
 
 /** The left hand of a body at `pose` helping with the drawer of `box`. */
 function drawerHand(
-  { centred, lengthwise }: MatchboxAt,
+  { centred, lengthwise }: ThingAt,
   { helping, drawn }: Helped,
   pose: Pose,
 ): Quad[] {
@@ -118,11 +118,11 @@ export function pocketingHand(pose: Pose, found: Found): Quad[] {
   /** Where the hand takes hold: a box's near edge, a match's stick by its tail. */
   const holdOf = (lies: NonNullable<typeof lying>): Vec3 => {
     if (!isBox) {
-      const { tail, pointing } = looseAt(lies.find);
+      const { tail, pointing } = matchAt(lies.box, 1);
       return plus(tail, times(pointing, MATCH_GRIP));
     }
-    const { centred, labelward } = lies.box;
-    const near = squared(minus(shoulder, centred), labelward);
+    const { centred, faceward } = lies.box;
+    const near = squared(minus(shoulder, centred), faceward);
     return plus(centred, times(near, BOX_OUT * CM * 0.8));
   };
   /** How far the hand is still able to stay by where the find lay. */
@@ -149,7 +149,7 @@ export function pocketingHand(pose: Pose, found: Found): Quad[] {
   if (!isBox) {
     const inPinch = pinched(at, axes, view.up, scale);
     if (lying === null) return [...quads, ...matchQuads(inPinch, 1, room)];
-    const { tail, pointing } = looseAt(lying.find);
+    const { tail, pointing } = matchAt(lying.box, 1);
     const match: MatchAt = {
       tail: carried(tail, inPinch.tail),
       pointing: unit(blended(pointing, inPinch.pointing, come)),

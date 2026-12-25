@@ -4,8 +4,7 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { Counted } from '@/cube/shared/lib/clock';
 import {
-  type Heading,
-  type Located,
+  type LooseSheet,
   type Meddled,
   roomKey,
   type Setting,
@@ -133,9 +132,6 @@ export function phoneIn(
   return plan?.kind === 'phone' ? ringOf(plan, now) : null;
 }
 
-/** A sheet of paper loose in a room: the beat it is, where it is and how it is turned. */
-export type Sheeted = Counted & Located & Heading;
-
 /**
  * The sheet of paper in `setting`'s room on floor `n` at `now`, seconds since
  * the epoch, if one is there that nobody has picked up, as `sheets` has it.
@@ -145,8 +141,13 @@ export function sheetIn(
   n: number,
   now: number,
   sheets: Meddled['sheets'],
-): Sheeted | null {
+): LooseSheet | null {
   const plan = playing(setting, n, 'brief', now);
   if (plan?.kind !== 'paper' || isPicked(setting, plan, sheets)) return null;
-  return { ...pick(plan, 'beat'), ...sheetAt(plan, now - plan.sinceEpoch) };
+  return {
+    as: 'sheet',
+    ...pick(setting, 'room'),
+    ...pick(plan, 'beat'),
+    ...sheetAt(plan, now - plan.sinceEpoch),
+  };
 }

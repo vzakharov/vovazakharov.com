@@ -147,7 +147,14 @@ describe('aimFor', () => {
 
   it('tells a pen from the find it lies beside by which is looked at', () => {
     const { room, yaw } = find;
-    const pen: LyingPen = { room, yaw, at: [0.5, 0, 0.34], ink: 0 };
+    const pen: LyingPen = {
+      room,
+      yaw,
+      at: [0.5, 0, 0.34],
+      as: 'pen',
+      kind: 'ballpoint',
+      ink: 0,
+    };
     const turned = at(0.35, 0.3, 0.3);
     const both = { ...around, find, pen };
     assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');

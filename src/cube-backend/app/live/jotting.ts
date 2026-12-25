@@ -4,6 +4,7 @@ import type {
   CarriedPen,
   Command,
   Drawing,
+  Inked,
 } from '@/cube/shared/backend-protocol';
 import {
   chargeForPen,
@@ -68,7 +69,7 @@ async function pickingPen(room: Room, floor: Floor): Promise<Ready> {
     if (isTaken) return 'nothing-there';
     const receipt = bought(floor, orderer, chargeForPen(pen));
     if (typeof receipt === 'string') return receipt;
-    const found = { room: key, ...pick(pen, 'ink') };
+    const found = { room: key, ...pick(pen, 'kind', 'ink') };
     write({ ...ledger.pocketOf(account), pens: [...pens, found] });
     if (!isWelcome) write({ about: 'pen', room: key, receipt });
     return null;
@@ -84,10 +85,13 @@ export async function picking(
   return what === 'sheet' ? pickingSheet(room, floor) : pickingPen(room, floor);
 }
 
+/** What tells one pen's line from another's. */
+const lineOf = ({ kind, ink }: Inked): string => `${kind}/${String(ink)}`;
+
 /** Whether all of `strokes` can have been drawn with `pens`. */
 function isDrawnWith(pens: readonly CarriedPen[], strokes: Drawing): boolean {
-  const inks = new Set(pens.map(({ ink }) => ink));
-  return strokes.every(({ ink }) => inks.has(ink));
+  const lines = new Set(pens.map((pen) => lineOf(pen)));
+  return strokes.every((stroke) => lines.has(lineOf(stroke)));
 }
 
 /**

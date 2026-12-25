@@ -7,6 +7,8 @@ export {
   type Inked,
   JOTTED_ON,
   MOST_JOTTED,
+  PEN_KINDS,
+  type PenKind,
   pointsIn,
   type Stroke,
   STROKES,
