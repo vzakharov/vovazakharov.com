@@ -19,8 +19,8 @@ export const bareOf = (designs: readonly Designed[]): Bare[] =>
     inside: inside === null ? null : (bareOf([inside])[0] ?? null),
   }));
 
-/** A play as far as it was told of. */
-export type Log = Replayable & Ticked;
+/** What a play is run over again from, and for how long. */
+export type Replay = Replayable & Ticked;
 
 /** What came of a play: its score, and whether it was played to its last life. */
 export type Outcome = WithScore & { isLost: boolean };
@@ -29,12 +29,12 @@ export type Outcome = WithScore & { isLost: boolean };
 const SLICE = 1000;
 
 /**
- * Plays `log` over again to learn what came of it, stopping every so often for
+ * Runs `replay` to learn what came of the play, stopping every so often for
  * whoever has others to attend to. Null where its sentence says no game, or
  * says it in other words than the grammar's own, which a machine never does.
  */
-export function* outcomeOf(log: Log): Generator<void, Outcome | null> {
-  const { text, seed, presses, ticks } = log;
+export function* outcomeOf(replay: Replay): Generator<void, Outcome | null> {
+  const { text, seed, presses, ticks } = replay;
   const reading = readScript(text);
   if (reading.unknown.length > 0) return null;
   const script = completeScript(reading);

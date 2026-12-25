@@ -1,9 +1,9 @@
 import { isListed, ranked } from '@/arcade/shared/scores';
 import {
   LANGUAGE_VERSION,
-  type Log,
   type Outcome,
   outcomeOf,
+  type Replay,
   TICKS,
 } from '@/arcade/entities/game';
 
@@ -30,7 +30,7 @@ const turnOver = async (): Promise<void> =>
   });
 
 /** Has `play` over again, turning the world over to others every so often. */
-async function judged(play: Log): Promise<Outcome | null> {
+async function judged(play: Replay): Promise<Outcome | null> {
   const going = outcomeOf(play);
   const goOn = async (): Promise<Outcome | null> => {
     const { done, value } = going.next();

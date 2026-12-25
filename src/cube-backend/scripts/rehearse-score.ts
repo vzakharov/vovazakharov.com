@@ -19,7 +19,7 @@ import path from 'node:path';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { finished } from '@/arcade/shared/steps';
-import { type Log, type Outcome, outcomeOf } from '@/arcade/entities/game';
+import { type Outcome, outcomeOf,type Replay } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,
@@ -56,7 +56,7 @@ const onButton = (...said: string[]): string =>
     ${JSON.stringify(said)}.every((what) => textContent.includes(what)))`;
 
 /** The play `page` has told the world of last; null before the first. */
-async function lastPlay(page: PlayerPage): Promise<Log | null> {
+async function lastPlay(page: PlayerPage): Promise<Replay | null> {
   const sat = await page.sat();
   const from = sat.findLastIndex(({ seat }) => seat === 'coin');
   const coin = sat[from];
@@ -71,8 +71,8 @@ async function lastPlay(page: PlayerPage): Promise<Log | null> {
 
 /** What the play `page` has told the world of last has come to. */
 async function lastOutcome(page: PlayerPage): Promise<Outcome | null> {
-  const log = await lastPlay(page);
-  return log && finished(outcomeOf(log));
+  const replay = await lastPlay(page);
+  return replay && finished(outcomeOf(replay));
 }
 
 /** How the player is done with a play that has come to something, `ends` ending one that goes on. */
