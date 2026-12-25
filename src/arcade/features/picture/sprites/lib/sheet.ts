@@ -2,7 +2,7 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Figure } from '@/arcade/entities/game';
 
-import { type Canvas, type Span, TURN, type Wiry } from '../../canvas';
+import { type Canvas, cycled,type Span, TURN, type Wiry } from '../../canvas';
 import { INK, SLOT, type Slot } from '../../colour';
 import { FIGURE_PLANS } from '../config/plans';
 import type { Changed, Eyed, Facing, Growth, Pose } from '../model/growth';
@@ -74,7 +74,7 @@ const settled = ({ plan }: Subject, { strides, faces }: Pose): Pose => {
     side: 0,
     front: (Math.round(faces / EIGHTH) * EIGHTH) % HEADINGS,
   };
-  return { strides: ((strides % 4) + 4) % 4, faces: ways[facing] };
+  return { strides: cycled(strides, 4), faces: ways[facing] };
 };
 const keyOf = (
   { key, isChanged, bearing }: Subject,

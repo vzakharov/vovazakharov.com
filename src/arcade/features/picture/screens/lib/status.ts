@@ -1,4 +1,4 @@
-import type { Canvas } from '../../canvas';
+import { type Canvas, clamp } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Shown } from '../../staging';
@@ -24,7 +24,7 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   /** So many letters of ten, for how much there is of something. */
   const barOf = (share: number): string => {
     const many = 10;
-    const lit = Math.round(Math.max(0, Math.min(1, share)) * many);
+    const lit = Math.round(clamp(share) * many);
     return `(${'='.repeat(lit)}${'.'.repeat(many - lit)})`;
   };
   line(words.title, INK.accent);

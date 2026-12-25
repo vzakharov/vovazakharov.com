@@ -4,13 +4,9 @@ import { describe, it } from 'node:test';
 import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Kit, kitOf } from '../../kit';
-import { designOf, machineOf } from '../../machines.test-kit';
+import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
 import { cardOf, PAGE_STANDS } from './card';
 import { titleOf } from './title';
-
-const CHIP_NAMES = Object.keys(CHIPS).filter(
-  (name): name is Kit['chip'] => name in CHIPS,
-);
 
 const kits = Array.from({ length: 12 }, (_, nth) => {
   const design = designOf(nth + 1);

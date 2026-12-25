@@ -9,6 +9,7 @@ import {
 import {
   type Box,
   type Canvas,
+  clamp,
   fill,
   frame,
   lay,
@@ -32,7 +33,7 @@ function gauge(
   kind: Gauge,
 ): void {
   const { x, y, wide, tall } = box;
-  const lit = Math.round((wide - 2) * Math.max(0, Math.min(1, share)));
+  const lit = Math.round((wide - 2) * clamp(share));
   if (kind === 'line') {
     fill(canvas, { x, y: y + (tall >> 1), wide, tall: 1 }, INK.dim);
     fill(canvas, { x, y: y + 1, wide: lit, tall: tall - 2 }, ink);

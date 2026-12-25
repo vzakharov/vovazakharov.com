@@ -1,7 +1,7 @@
 import { HEADINGS } from '@/arcade/shared/headings';
 import { YOU } from '@/arcade/entities/game';
 
-import { speckle, type Spot, TURN } from '../../canvas';
+import { cycled,speckle, type Spot, TURN } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
 import type { Beam } from '../../hardware';
 import type { Kit } from '../../kit';
@@ -168,7 +168,7 @@ export function wiresOf(
     const many = 24;
     const wideOf = (field.wide * 2) / many;
     const heightAt = (n: number): number =>
-      Math.max(0, speckle(((n % many) + many) % many, 5, seed) * 34 - 9);
+      Math.max(0, speckle(cycled(n, many), 5, seed) * 34 - 9);
     const gone = turn * many;
     const first = Math.floor(gone);
     for (let n = first; n <= first + many / 2 + 1; n += 1) {
