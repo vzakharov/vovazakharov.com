@@ -48,6 +48,57 @@ a leaf at a time. A game under way had a generator of its own, until:
 It now throws the same dice by number, `worldHash(seed)(nth)`, with only the
 count in its state.
 
+> btw you never stopped to tell me your idea on how you went with it, and what
+> "how far you can take" entailed in that case.
+>
+> in parallel, I started wondering if every 80s game (ok maybe the top N ones)
+> can be represented via a single procedural language, so basically that _some_
+> combination gives you said game (not pixel-perfect of course, but the overall
+> look, feel and idea)
+
+Answered in chat with the idea, and with a first try at the second: 26 known
+games are written in the language (`kin/config/ancestors.ts`), and all 26
+compile. They take 56 of its 115 words, 3 to 6 a game, and later ones cost fewer
+new words than early ones. Whether each _feels_ like its original is unjudged
+until somebody plays them. What the language has no words for: a world that
+scrolls, a piece of several cells (Tetris), move sets (fighting games), a view
+from behind (racing), levels written by an author. A page of the classics as the
+language says them would be the answer he can play; the lead picks the moment.
+
+> if you can share these "games" as an artifact where I can paste the "sentence"
+> to play, that'd be rad
+
+**Now**, before the critic: it is the answer he can play, and the bench the
+generator is judged on by hand. A sentence gets a spelling a person can write
+(`gather by touch against hunters with power as glide in maze #3`), read and
+spelled by the grammar itself, so the bench, the trial's output and a machine's
+card all say a game the same way. The bench is built from `src/arcade/scripts/`
+into one HTML file: the box, the words that could come next, the classics, a die
+that throws a new number, and what the critic makes of the game. It is
+republished as each package lands.
+
+> btw; assuming language is a large part of what those games were, to avoid the
+> need to implement an llm lol, we can go for some made-up script/languge -- so
+> that while it all _looks_ true, there's really no meaning to whatever's
+> written (think playing a game in an unknown script/language)
+
+**Taken, for every machine.** A machine comes from a country that does not
+exist: `src/arcade/shared/tongue` rolls a script (its letters' strokes on the
+same net the picture's Latin is written on), a sound system and a word for every
+word. What follows from it:
+
+- **The same word is always the same word** in a language, and a handful of
+  languages come up again and again across the cube, so what means nothing at
+  first can be deciphered by somebody who plays enough: `GAME OVER` is learnt by
+  dying. It costs nothing over random letters, which is what it beat.
+- **The English stays underneath** as what is being said, so `words` keeps its
+  work: names still choose what a kind is drawn as, and the bench can lay the
+  translation under the glass.
+- **How to play is told in pictures.** A card's line is a rebus — the stick, the
+  button, this and that, what comes of it — beside words nobody can read, as on
+  a cabinet shipped abroad.
+- Digits stay ours: a score has to be read.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

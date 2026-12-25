@@ -85,6 +85,12 @@ function idleAbout(
   }
 }
 
+/** Has the ball turned back by the player. */
+function bats(draft: Draft, ball: KindId): void {
+  when(draft, YOU, ball, 'means', [{ do: 'bounce', to: 'b' }]);
+  leads(draft, YOU, ball, 0.5);
+}
+
 export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
   herd: {
     fits: (draft, asked) => areIdle(draft, asked) && roams(draft),
@@ -243,24 +249,31 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
     },
   },
   serve: {
-    fits: (draft, asked) => isBall(draft, asked) && roomIn(draft) > 1,
-    write: (draft, asked, rolls) => {
+    fits: (draft, asked) =>
+      isBall(draft, asked) && roomIn(draft) > 1 && steersBy(draft, ['rail']),
+    write: (draft, asked) => {
       const [ball = YOU] = asked.of;
-      const isBatted = rolls.happens('rail', 0.55) && steersBy(draft, ['rail']);
-      steer(draft, isBatted ? ['rail'] : ['rim', 'walk', ...FLOATING]);
-      when(draft, YOU, ball, 'means', [{ do: 'bounce', to: 'b' }]);
-      leads(draft, YOU, ball, 0.5);
-      if (isBatted) {
-        amendBody(draft, YOU, { size: 0.9 });
-        const gutter = add(
-          draft,
-          tileOf({ role: 'hazard', stock: stockOf(1, { place: 'floor' }) }),
-        );
-        when(draft, ball, gutter, 'peril', [
-          { do: 'end', to: 'a' },
-          { do: 'cost' },
-        ]);
-      }
+      steer(draft, ['rail']);
+      bats(draft, ball);
+      amendBody(draft, YOU, { size: 0.9 });
+      const gutter = add(
+        draft,
+        tileOf({ role: 'hazard', stock: stockOf(1, { place: 'floor' }) }),
+      );
+      when(draft, ball, gutter, 'peril', [
+        { do: 'end', to: 'a' },
+        { do: 'cost' },
+      ]);
+      nothingMore(draft);
+    },
+  },
+  parry: {
+    fits: (draft, asked) =>
+      isBall(draft, asked) && steersBy(draft, ['rim', 'walk', ...FLOATING]),
+    write: (draft, asked) => {
+      const [ball = YOU] = asked.of;
+      steer(draft, ['rim', 'walk', ...FLOATING]);
+      bats(draft, ball);
       nothingMore(draft);
     },
   },

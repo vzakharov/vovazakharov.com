@@ -1,4 +1,4 @@
-import type { Subject, Voice } from '../model/noun';
+import type { Subject } from '../model/noun';
 import { withArticle } from './nouns';
 import { agreed, doingOf, doneOf } from './verbs';
 
@@ -39,27 +39,16 @@ const FORMS: Record<string, (subject: Subject) => string> = {
   many: ({ many }) => many,
 };
 
-/** The same things in the mouth of somebody whose language has neither articles nor plurals. */
-const EAGER: Partial<typeof FORMS> = {
-  '': ({ one }) => one,
-  the: ({ one }) => one,
-  all: ({ one, sole, mass }) => (sole && !mass ? one : `ALL ${one}`),
-  every: ({ one }) => `EVERY ${one}`,
-  a: ({ one }) => one,
-  no: ({ one }) => `NO ${one}`,
-  many: ({ one }) => one,
-};
-
-const formOf = (form: string, voice: Voice): ((of: Subject) => string) => {
-  const said = (voice === 'eager' ? EAGER[form] : undefined) ?? FORMS[form];
+const formOf = (form: string): ((of: Subject) => string) => {
+  const said = FORMS[form];
   if (said === undefined) throw new Error(`Not a form of a noun: ${form}`);
   return said;
 };
 
 /** What the first of the two or more stand as in a sentence of them all. */
-function listed(subjects: readonly Subject[], form: string, voice: Voice) {
-  const say = formOf(form, voice);
-  const rest = formOf(form === 'all' || form === 'the' ? 'many' : form, voice);
+function listed(subjects: readonly Subject[], form: string): string {
+  const say = formOf(form);
+  const rest = formOf(form === 'all' || form === 'the' ? 'many' : form);
   const said = subjects.map((subject, nth) =>
     nth === 0 ? say(subject) : rest(subject),
   );
@@ -84,23 +73,19 @@ function pronounOf(
 /** The forms that speak of one, however many there are. */
 const SINGLE = new Set(['a', 'another', 'every', 'one']);
 
-/** A verb after its subject; somebody eager minds no agreement but IS. */
-const verbOf = (verb: string, isOneOnly: boolean, voice: Voice): string =>
-  voice === 'eager' ? verb.replace(/^BE\b/, 'IS') : agreed(verb, isOneOnly);
-
 /** PUT OUT IT, which is PUT IT OUT. */
 const PARTED = /\b([A-Z]+) (OUT|UP|IN|AWAY|DOWN|OFF|OVER) (IT|HER|HIM|THEM)\b/g;
 
 const SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
 
 /**
- * `pattern` with every `{…}` said by `slots` in `voice`'s English. A slot that
+ * `pattern` with every `{…}` said by what `slots` holds for it. A slot that
  * is a thing takes a form after a dot (`{A.all}`, `{A.it}`), and after a colon
  * a verb to go with it: `{A:CHASE}`, `{A.they:CHASE}`, or `{A:=does}` for the
  * verb another slot holds. A slot that is a verb is said as an order, and
  * takes `~ing` and `~ed`.
  */
-export function fill(pattern: string, slots: Slots, voice: Voice): string {
+export function fill(pattern: string, slots: Slots): string {
   const slotOf = (name: string) => {
     const slot = slots[name];
     if (slot === undefined) {
@@ -124,12 +109,12 @@ export function fill(pattern: string, slots: Slots, voice: Voice): string {
         if (tense === undefined) return slot;
         return tense === 'ed' ? doneOf(slot) : doingOf(slot);
       }
-      const subject = pronounOf(slot, form) ?? listed(slot, form, voice);
+      const subject = pronounOf(slot, form) ?? listed(slot, form);
       if (verb === undefined) return subject;
       const does = held === '=' ? slotOf(verb) : verb;
       if (typeof does !== 'string') throw new Error(`Not a verb: ${pattern}`);
       const isSingle = SINGLE.has(form) || isOne(slot);
-      return `${subject} ${verbOf(does, isSingle, voice)}`;
+      return `${subject} ${agreed(does, isSingle)}`;
     },
   );
   return said.replaceAll(PARTED, '$1 $3 $2');
