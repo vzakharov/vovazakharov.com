@@ -67,11 +67,10 @@ describe('wordsOf', () => {
     for (const { design, words } of MACHINES) {
       const { title, card } = words;
       assert.ok(card.length > 1 && card.length <= 5, title);
-      assert.equal(
-        card.filter((line) => shows(line, 'gives', 'round')).length,
-        1,
-        title,
+      const won = card.filter(
+        (line) => shows(line, 'gives', 'round') && !shows(line, 'death'),
       );
+      assert.equal(won.length, 1, title);
       const isDeadly = design.rules.some(({ a, b, does }) =>
         does.some(
           (effect) =>

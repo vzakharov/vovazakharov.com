@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 5272,
-    "cacheWrite5mTokens": 15333730,
-    "cacheWrite1hTokens": 6000087,
-    "cacheReadTokens": 602609937,
-    "outputTokens": 4742007,
-    "thinkingTokens": 1675096,
-    "responses": 2594,
-    "costUsd": 339.49631279999977
+    "inputTokens": 5243,
+    "cacheWrite5mTokens": 15076647,
+    "cacheWrite1hTokens": 5953029,
+    "cacheReadTokens": 600053744,
+    "outputTokens": 4732636,
+    "thinkingTokens": 1673026,
+    "responses": 2580,
+    "costUsd": 337.1356591999998
   },
   "estimate": {
-    "at": "2026-12-25T14:02:19.022Z",
+    "at": "2026-12-25T05:38:46.969Z",
     "subjectLine": "feat: arcade machines in the cube, each with a game generated from laws",
     "parts": [
       {
-        "hours": 66.0,
+        "hours": 60.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "a language of game laws and the synthesis that makes new playable games from it is design with no reference to copy; races had to come out of general laws, not as a genre"
+        "comment": "a language of game laws and the synthesis that makes new playable games from it is design with no reference to copy"
       },
       {
-        "hours": 88.0,
+        "hours": 70.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "a deterministic engine for any design, boards larger than the glass, grip, rivals who find their way, play in the cube, controls and critic players"
+        "comment": "a deterministic engine for any design, play in the cube, controls and critic players"
       },
       {
-        "hours": 32.0,
+        "hours": 30.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "procedural sprites, screens of ten kinds of hardware, cabinets and roads seen from every view"
+        "comment": "procedural sprites, screens of ten kinds of hardware, cabinets"
       },
       {
         "hours": 20.0,
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T14:04:16.399Z",
+  "lastResponseAt": "2026-12-25T14:00:12.665Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1674,
+    "inputTokens": 1651,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6000087,
-    "cacheReadTokens": 217664656,
-    "outputTokens": 1397039,
-    "thinkingTokens": 436734,
-    "responses": 887,
-    "costUsd": 119.48110319999988
+    "cacheWrite1hTokens": 5953029,
+    "cacheReadTokens": 215363896,
+    "outputTokens": 1388968,
+    "thinkingTokens": 434880,
+    "responses": 875,
+    "costUsd": 118.48297519999988
   },
   "subagents": {
-    "inputTokens": 3598,
-    "cacheWrite5mTokens": 15333730,
+    "inputTokens": 3592,
+    "cacheWrite5mTokens": 15076647,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 384945281,
-    "outputTokens": 3344968,
-    "thinkingTokens": 1238362,
-    "responses": 1707,
-    "costUsd": 220.01520959999942
+    "cacheReadTokens": 384689848,
+    "outputTokens": 3343668,
+    "thinkingTokens": 1238146,
+    "responses": 1705,
+    "costUsd": 218.65268399999945
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5244,
-      "cacheWrite5mTokens": 15189289,
-      "cacheWrite1hTokens": 6000087,
-      "cacheReadTokens": 601615136,
-      "outputTokens": 4732446,
-      "thinkingTokens": 1673816,
-      "responses": 2583,
-      "costUsd": 338.9400641999997
+      "inputTokens": 5215,
+      "cacheWrite5mTokens": 14932206,
+      "cacheWrite1hTokens": 5953029,
+      "cacheReadTokens": 599058943,
+      "outputTokens": 4723075,
+      "thinkingTokens": 1671746,
+      "responses": 2569,
+      "costUsd": 336.57941059999973
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -743,19 +743,19 @@
       "compactedFrom": 353756,
       "summaryChars": 34440,
       "reorientation": {
-        "endedBy": "end_turn",
+        "endedBy": null,
         "endedOn": null,
-        "endedAt": "2026-12-25T14:03:42.156Z",
-        "contextTokens": 216302,
+        "endedAt": null,
+        "contextTokens": null,
         "spend": {
-          "inputTokens": 30,
-          "cacheWrite5mTokens": 255433,
-          "cacheWrite1hTokens": 146844,
-          "cacheReadTokens": 2308428,
-          "outputTokens": 12231,
-          "thinkingTokens": 1988,
-          "responses": 14,
-          "costUsd": 3.1583426000000006
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 102825,
+          "cacheReadTokens": 220930,
+          "outputTokens": 3504,
+          "thinkingTokens": 84,
+          "responses": 2,
+          "costUsd": 0.936882
         }
       },
       "rereads": {
@@ -779,10 +779,10 @@
     ".md": 1100,
     ".yml": 1,
     ".jsonc": 22,
-    ".ts": 54037,
-    ".json": 644,
-    ".tsx": 1598,
-    ".scss": 1985,
+    ".ts": 54040,
+    ".json": 675,
+    ".tsx": 1413,
+    ".scss": 1925,
     ".sql": 3,
     ".js": 2,
     ".wgsl": 144

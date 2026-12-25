@@ -10,9 +10,9 @@ import { findFor, type Slot } from './find';
 
 const SHORT: Slot = { number: '3', strangeness: 0 };
 /** One whose first game is turned down, and whose next has another inside. */
-const LONG: Slot = { number: '418000000000000008', strangeness: 0.6 };
+const LONG: Slot = { number: '418000000000000065', strangeness: 0.6 };
 
-/** What a few machines hold, found within the second each, and the fingerprints of what the critic made of it. */
+/** What a few machines hold, found within seconds each, and the fingerprints of what the critic made of it. */
 const HELD = [
   {
     number: '85',
@@ -23,20 +23,26 @@ const HELD = [
   {
     number: '50',
     strangeness: 0.25,
-    text: 'order by match with wrap as ship in open #377522 heat 1.12',
-    verdicts: 1_648_156_560,
+    text: 'order by match with vast as ship in open #377522 heat 1.12',
+    verdicts: 3_221_117_072,
   },
   {
     number: '900001',
     strangeness: 0.25,
-    text: 'fetch by touch against tail as glide in open #380144396592 heat 1.11',
-    verdicts: 2_154_983_109,
+    text: 'settle by shove as walk in blocks #380144396592 heat 1.11',
+    verdicts: 3_001_674_417,
   },
   {
     number: '1737833',
     strangeness: 0.5,
     text: 'gather by ball by serve with yours as rail in open #372003175086 heat 1.37',
     verdicts: 1_723_741_832,
+  },
+  {
+    number: '1036',
+    strangeness: 0.25,
+    text: 'hunt by touch as car in loop #998724938816 heat 1.18',
+    verdicts: 1_128_142_638,
   },
   {
     number: '57',

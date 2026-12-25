@@ -1,7 +1,7 @@
 {
   "version": {
     "major": 0,
-    "minor": 0
+    "minor": 1
   },
   "sentences": {
     "balance by agent by armed by bait against closing and traps with dark as hand in blocks #1512": {
@@ -391,6 +391,46 @@
     "turn by twice by agent by kick against rivals with wrap as float in rooms #2810 heat 0.6": {
       "design": 2301958147,
       "play": 3330404523
+    },
+    "order by touch against rivals as car in loop #7": {
+      "design": 3517050338,
+      "play": 2147464061
+    },
+    "order by touch against rivals with long as ship in loop #12 heat 1.3": {
+      "design": 802501007,
+      "play": 4027502832
+    },
+    "gather by touch against hunters with vast as glide in maze #21": {
+      "design": 3445715345,
+      "play": 3461186413
+    },
+    "hunt by shoot against shooters with vast as ship in open #33 heat 0.8": {
+      "design": 1871088178,
+      "play": 3634384078
+    },
+    "hunt by touch against rivals as walk in rooms #41": {
+      "design": 645301106,
+      "play": 1730374479
+    },
+    "gather by touch against patrols with long as run in ledges #52": {
+      "design": 3926524480,
+      "play": 3857485943
+    },
+    "hunt by touch against drifters as car in pillars #63": {
+      "design": 1788651706,
+      "play": 2649320405
+    },
+    "order by touch against rivals with vast as skid in loop #74": {
+      "design": 835625869,
+      "play": 792845619
+    },
+    "fetch by touch against rivals as float in loop #85": {
+      "design": 1469124909,
+      "play": 3507114501
+    },
+    "order by touch as car in loop then hunt by touch against shooters as car in open #96": {
+      "design": 2375307432,
+      "play": 324145834
     }
   }
 }

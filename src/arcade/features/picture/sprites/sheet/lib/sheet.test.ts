@@ -92,4 +92,17 @@ describe('a sheet of pictures', () => {
     );
     assert.ok(new Set(looks).size > 3);
   });
+
+  it('seats a figure in what it drives, which points where it goes', () => {
+    const sheet = sheetBy();
+    const afoot = inksOf(sheet, subjectOf('robot', 9), 24).join('');
+    for (const [key, mount] of (['kart', 'craft', 'gun'] as const).entries()) {
+      const seated = { ...subjectOf('robot', key), mount };
+      const looks = [0, 8, 16, 24].map((faces) =>
+        inksOf(sheet, seated, 24, { strides: 0, faces }).join(''),
+      );
+      assert.equal(new Set(looks).size, 4, mount);
+      assert.ok(!looks.includes(afoot), mount);
+    }
+  });
 });

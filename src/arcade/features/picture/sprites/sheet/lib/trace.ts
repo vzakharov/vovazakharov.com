@@ -1,6 +1,6 @@
-import { type Canvas, canvasOf, line, type Span } from '../../canvas';
-import { SLOT, type Slot } from '../../colour';
-import type { Point } from '../model/parts';
+import { type Canvas, canvasOf, line, type Span } from '../../../canvas';
+import { SLOT, type Slot } from '../../../colour';
+import type { Point } from '../../../growth';
 
 /** A line round something, closed, in the square from -1 to 1. */
 export type Stroke = { path: readonly Point[]; ink: Slot };

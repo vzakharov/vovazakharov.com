@@ -2,8 +2,11 @@ import type { Point as Spot } from '@/scene/shared/lib/plane';
 
 import type { Box, Canvas } from '../model/canvas';
 
-/** What row of inks a picture is laid in, and whether it is turned about. */
-export type Laid = { inkRow: number; flip: boolean };
+/** What row of inks a picture is laid in. */
+export type WithInkRow = { inkRow: number };
+
+/** That, and whether it is turned about. */
+export type Laid = WithInkRow & { flip: boolean };
 
 /** An ink of a picture as it is where that is laid in a row: one of a row's own eight becomes this row's, any other stays what it is. */
 export const inkInRow = (ink: number, row: number): number =>

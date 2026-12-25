@@ -132,9 +132,10 @@ function wayInCells(
     if (drive.do === 'drift') return isFree(back) ? back : null;
   }
   if (drive.do === 'vie') {
-    const way = vie(game, world, body, drive, 1);
-    if (way !== null) {
-      return way[0] === 0 && way[1] === 0 ? null : headingOf(...way);
+    const going = vie(game, world, body, drive, 1);
+    if (going !== null) {
+      const [dx, dy] = going.way;
+      return dx === 0 && dy === 0 ? null : headingOf(dx, dy);
     }
   }
   const { whom, isAway } = bentOf(game, world, body, drive);
@@ -234,12 +235,17 @@ function driveFree(
     return;
   }
   if (drive.do === 'vie') {
-    const way = vie(game, world, body, drive, FORESIGHT);
-    if (way !== null) {
-      go(
-        turnedTowards(now, headingOf(...way), VEERS),
-        zealOf(game, world, body),
-      );
+    const going = vie(game, world, body, drive, FORESIGHT);
+    if (going !== null) {
+      const [dx, dy] = going.way;
+      const share = zealOf(game, world, body);
+      if (going.isWedged) {
+        const slide = Math.min(1, (pace * share) / lengthOf(dx, dy));
+        setReal(world, body, VX, dx * slide);
+        setReal(world, body, VY, dy * slide);
+        return;
+      }
+      go(turnedTowards(now, headingOf(dx, dy), VEERS), share);
       return;
     }
   }

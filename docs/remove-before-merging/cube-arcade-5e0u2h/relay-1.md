@@ -149,6 +149,29 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
     explained; then nearly one machine in four was found to have no tune and one
     in five its chords over it, and both were mended. He may name machines that
     sound bad.
+29. "does our "language" support racing-like games?", "how big is it to fit
+    here?", "this sounds as if we're hardcoding it instead of generalizing
+    (remember "falling" as something that "falling" is a subset of)?", "isn't
+    this how we came up with pong-like games already?", "and yes let's build
+    racing" — built as five general laws: boards larger than the glass, grip,
+    rivals who play the player's own aim, an order gone round again, and a road.
+    A race is one sentence of them.
+30. On recorded scores that vanish: "old games become new games -- this isn't a
+    problem per se […]; old games become unplayable due to language changes --
+    this needs to be solved by versioning" — every score keeps the language's
+    version, `0.1` now. A computer in one's room that loads any game with a
+    recorded score is his idea for later.
+31. On invented names: "no; there should be no highscores in the beginning at
+    all" and "the name is always the actual (dahnencoded) name of the player" —
+    done.
+32. "the time itself is not a problem", "oh wow. is the critic deterministic? how
+    does it even manage to tell whether the game is "broken"?", "what we might
+    want to do is start calculating whenever the browser finds an arcade in the
+    player's vicinity", "nearest first and no two at the same time -- we don't
+    want to overload the CPU that much" — done; found games are kept in the
+    browser.
+33. "can we use the same cloudflare machinery on arcade/ as we do in the game, in
+    a DRY way?" — being built on `claude/arcade-accounts`.
 
 ## Intent
 
@@ -160,7 +183,7 @@ twins, a play that costs money.
 ## Decisions
 
 In the plan and the two steering files beside this one. Terms: a **sentence** is
-a game's genome as text; **strangeness** its distance from the 26 known games,
+a game's genome as text; **strangeness** its distance from the known games,
 0 to 1; an **act** one game of several in a row (`then`); a **door** a thing
 wanted that has a game behind it (`enter`); the **critic** or **expert** the
 planner that plays each candidate; **heat** how much harder than thrown.
@@ -179,15 +202,16 @@ planner that plays each candidate; **heat** how much harder than thrown.
 
 ## State
 
-- Branch `claude/cube-arcade-5e0u2h`; no PR; plan
+- Branch `claude/cube-arcade-5e0u2h`; draft PR
+  [#331](https://github.com/vzakharov/vovazakharov.com/pull/331); plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- Merged: page, picture, sound, words, laws up to `81bfcbd4f0`, cube up to
-  `b36615edf` and together up to `d1c03e6492`. All finished; no child runs.
+- One child runs: `claude/arcade-accounts`, whose branch holds the page's end of
+  the world moved out of the cube's page and `/arcade` keeping scores for
+  whoever is signed in. Everything else is merged.
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
-  of its own. Run 51776497285 of `1fd366e439` was opened there at 11:25 UTC and a
-  machine played through: recorded scores, the hands on the panel. What is newer
-  than that commit is not published yet.
+  of its own, last published from `80ccc00340`: races, versions and empty tables
+  are newer.
 - The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his
   hands: nobody publishes over them.
 - Artifact "Say a game", private to him:
@@ -203,9 +227,10 @@ planner that plays each candidate; **heat** how much harder than thrown.
 
 ## Next step
 
-Go on with the plan's State from the top: merge what the children push, look at
-it, publish, tell him. Left of his own asks: the price curve, when he names one.
-Then the closing passes, vet and the PR.
+Merge `claude/arcade-accounts` once it says it is done, look at its frames, run
+the gates, the tests and vet, publish to slot 2, open the deployed page, and tell
+him with links to a race. Then refresh the PR body and the squash comment. Left
+of his own asks: the price curve, when he names one.
 
 ## Last agent turn
 

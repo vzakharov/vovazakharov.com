@@ -1,18 +1,20 @@
-import { SLOT } from '../../colour';
-import { eyesAt, type Growth, type Plan } from '../model/growth';
+import { SLOT } from '../../../colour';
 import {
   area,
   bead,
   box,
+  eyesAt,
+  type Growth,
   limb,
   mottle,
   oval,
   type Part,
+  type Plan,
   type Point,
   poly,
   twin,
   within,
-} from '../model/parts';
+} from '../../../growth';
 
 const { main, shade, light, second, deep, dark, white } = SLOT;
 

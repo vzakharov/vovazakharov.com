@@ -55,6 +55,8 @@ describe('a machine’s picture', () => {
       [12, 10],
       [32, 14],
       [9, 20],
+      [48, 36],
+      [96, 18],
     ] as const) {
       const design = crowdedOn(wide, tall);
       const shown = sceneOf(design);

@@ -94,7 +94,7 @@ export const PLAYERS: Record<Control, Player> = {
   float: { speed: 7, gait: 'free', place: 'centre' },
   skid: { speed: 9, gait: 'free', place: 'centre', keeps: 0.75 },
   ship: { speed: 9, gait: 'free', place: 'centre', keeps: 0.6 },
-  car: { speed: 11, gait: 'free', place: 'centre', keeps: 0.5 },
+  car: { speed: 11, gait: 'free', place: 'centre', keeps: 0.44 },
   run: { speed: 7.5, gait: 'free', place: 'bottom' },
   flap: { speed: 7.5, gait: 'free', place: 'bottom' },
   rail: { speed: 11, gait: 'free', place: 'bottom' },

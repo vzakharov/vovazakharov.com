@@ -36,9 +36,9 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   if (time !== null) {
     line(`TIME ${String(Math.ceil(time * 99))}`, INK.text);
   }
-  if (rank !== null) line(`PLACE ${placed(rank.nth)}`, INK.text);
+  if (rank !== null) line(`PLACE ${placed(rank.which)}`, INK.text);
   if (lap !== null) {
-    line(`LAP ${String(lap.nth)}/${String(lap.among)}`, INK.text);
+    line(`LAP ${String(lap.which)}/${String(lap.among)}`, INK.text);
   }
   line('AIM', INK.dim);
   line(barOf(progress), INK.text);

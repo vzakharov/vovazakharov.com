@@ -1,9 +1,17 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { SLOT } from '../../colour';
-import type { Growth, Plan } from '../model/growth';
-import { area, box, keeled, limb, oval, type Part } from '../model/parts';
-import { THINGS } from './things';
+import { SLOT } from '../../../colour';
+import {
+  area,
+  box,
+  type Growth,
+  keeled,
+  limb,
+  oval,
+  type Part,
+  type Plan,
+  THINGS,
+} from '../../../growth';
 
 const { shade, light, second, deep } = SLOT;
 

@@ -170,7 +170,7 @@ const stretchOf = (lap: readonly number[], nth: number, many: number): number =>
   Math.round(((nth + 1) * lap.length) / many) % lap.length;
 
 /** A cell on the road, and the heading of whoever goes round there. */
-export type OnRoad = { cell: number; heading: number };
+export type OnRoad = { onCell: number; headed: number };
 
 /** The stretch `at` of the way round, `aside` a cell to one side of its middle or none. */
 function onRoad(
@@ -184,8 +184,8 @@ function onRoad(
   if (cell === undefined || next === undefined) return null;
   const isAcross = rowOf(game, cell) === rowOf(game, next);
   return {
-    cell: cell + aside * (isAcross ? game.wide : 1),
-    heading: headingOf(
+    onCell: cell + aside * (isAcross ? game.wide : 1),
+    headed: headingOf(
       columnOf(game, next) - columnOf(game, cell),
       rowOf(game, next) - rowOf(game, cell),
     ),

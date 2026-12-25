@@ -1,6 +1,15 @@
-import { SLOT } from '../../colour';
-import type { Growth, Plan } from '../model/growth';
-import { area, box, limb, oval, type Part, twin, within } from '../model/parts';
+import { SLOT } from '../../../colour';
+import {
+  area,
+  box,
+  type Growth,
+  limb,
+  oval,
+  type Part,
+  type Plan,
+  twin,
+  within,
+} from '../../../growth';
 
 const { shade, light, second, deep, dark, white } = SLOT;
 

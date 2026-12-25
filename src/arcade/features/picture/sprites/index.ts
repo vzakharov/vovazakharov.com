@@ -1,10 +1,9 @@
-export type { Mount } from './config/mounts';
-export { SHADINGS } from './lib/raster';
 export {
   type Bearing,
+  type Mount,
   OUTLINES,
+  SHADINGS,
   type Sheet,
   sheetOf,
   type Subject,
-} from './lib/sheet';
-export { EYES, type Pose } from './model/growth';
+} from './sheet';

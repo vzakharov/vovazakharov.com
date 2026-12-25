@@ -88,7 +88,7 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Rally-X',
-    text: 'gather by touch against hunters with dark as glide in maze #1',
+    text: 'gather by touch against hunters with vast as glide in maze #1',
   },
   {
     name: 'Defender',
@@ -105,5 +105,45 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   {
     name: 'Pengo',
     text: 'hunt by boulder against hunters as walk in solid #1',
+  },
+  {
+    name: 'Digger',
+    text: 'gather by touch against hunters with power and bags as walk in solid #2',
+  },
+  {
+    name: 'Boulder Dash',
+    text: 'gather by touch against patrols with bags as walk in solid #2',
+  },
+  {
+    name: 'Tetris',
+    text: 'gather by row by drop as drop in open #3',
+  },
+  {
+    name: 'Pong',
+    text: 'outplay by serve as rail in open #1',
+  },
+  {
+    name: 'Arcade Volleyball',
+    text: 'outplay by parry as run in halves #1',
+  },
+  {
+    name: 'Super Sprint',
+    text: 'order by touch against rivals as car in loop #1',
+  },
+  {
+    name: 'Pole Position',
+    text: 'order by touch against rivals with long as car in loop #1',
+  },
+  {
+    name: 'Head On',
+    text: 'gather by touch against hunters as glide in rings #1',
+  },
+  {
+    name: 'Death Race',
+    text: 'hunt by touch as car in open #8',
+  },
+  {
+    name: 'Bosconian',
+    text: 'hunt by shoot against shooters with vast as ship in open #2',
   },
 ];

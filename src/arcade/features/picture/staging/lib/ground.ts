@@ -1,3 +1,5 @@
+import { isVast } from '@/arcade/entities/game';
+
 import {
   type Box,
   type Canvas,
@@ -31,12 +33,19 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   const isSide = design.laws.pull === 'down';
   const isDay = palette.hour === 'day';
   const isPlain = monitor !== 'raster' || chip === 'home' || chip === 'office';
+  // Where the player stays in the middle, only a ground that goes by tells of moving.
+  const isPast = isVast(design.board);
+  const [dark, light] = [INK.sky + 2, INK.sky + (isPast ? 8 : 4)];
+  // The oldest hardware has one black for both.
+  const isChequered = [0, 1, 2].some(
+    (gun) => palette.colours[dark]?.[gun] !== palette.colours[light]?.[gun],
+  );
   const kind = rolls.weighed<(typeof GROUNDS)[number]>('ground', [
-    ['none', 2],
-    ['stars', monitor === 'led' ? 0 : isSide || isDay ? 0.5 : 2],
-    ['points', monitor === 'led' ? 0 : 1],
-    ['squares', isPlain ? 0 : 2],
-    ['scenery', isPlain ? 0 : isSide ? 6 : 2],
+    ['none', isPast ? 0 : 2],
+    ['stars', monitor === 'led' ? 0 : isSide || isDay ? 0.5 : isPast ? 4 : 2],
+    ['points', monitor === 'led' && !isPast ? 0 : 1],
+    ['squares', isPlain || (isPast && !isChequered) ? 0 : 2],
+    ['scenery', isPlain || isPast ? 0 : isSide ? 6 : 2],
   ]);
   const seed = rolls.whole('ground/seed', 0, 9999);
   if (kind === 'stars') {
@@ -47,8 +56,8 @@ export function groundOf(kit: Kit, cell: Span): Ground {
     };
   }
   if (kind === 'points') {
+    const ink = isPast ? INK.dim : INK.sky + 9;
     return (canvas, field, _, by) => {
-      const ink = INK.sky + 9;
       for (let y = 0; y < field.tall + cell.tall; y += cell.tall) {
         for (let x = 0; x < field.wide + cell.wide; x += cell.wide) {
           const across = field.x + x - (Math.round(by.x) % cell.wide);
@@ -68,7 +77,7 @@ export function groundOf(kit: Kit, cell: Span): Ground {
           const isOdd = (row + fromY + column + fromX) % 2 !== 0;
           const x = field.x + (fromX + column) * wide - left;
           const y = field.y + (fromY + row) * tall - top;
-          fill(canvas, { x, y, wide, tall }, INK.sky + (isOdd ? 4 : 2));
+          fill(canvas, { x, y, wide, tall }, isOdd ? light : dark);
         }
       }
     };
