@@ -20,7 +20,7 @@ const NONE: Kept = { seen: [], switches: [] };
 
 /** The rooms the Drive copy has, by how far along they are. */
 async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
-  const text = folder.get('preview-kept.json');
+  const text = folder.get('local-kept.json');
   if (text === undefined) return [];
   const { kept } = z.object({ kept: z.string() }).parse(JSON.parse(text));
   const { seen } = KEPT_COPY.parse(await unpack(kept));
@@ -61,10 +61,7 @@ beforeEach(() => {
   mock.timers.enable({ apis: ['setTimeout'] });
   freshBrowser();
   google = fakeGoogle();
-  google.folder.set(
-    'preview-cube.json',
-    JSON.stringify({ key: 'k'.repeat(43) }),
-  );
+  google.folder.set('local-cube.json', JSON.stringify({ key: 'k'.repeat(43) }));
   reported = [];
   Object.assign(globalThis, {
     reportError: (error: unknown) => reported.push(error),
@@ -79,7 +76,7 @@ afterEach(() => {
 describe('opening a player’s Drive', () => {
   it('makes one of the two copies', async () => {
     google.folder.set(
-      'preview-kept.json',
+      'local-kept.json',
       await inDrive({ ...NONE, seen: [room(1), room(2)] }),
     );
     const { keeping, copy, states } = await annasPage([2, 3]);
@@ -93,7 +90,7 @@ describe('opening a player’s Drive', () => {
 
   it('writes nothing where Drive has it all', async () => {
     google.folder.set(
-      'preview-kept.json',
+      'local-kept.json',
       await inDrive({ ...NONE, seen: [room(1)] }),
     );
     const { copy } = await annasPage([1]);
@@ -104,7 +101,7 @@ describe('opening a player’s Drive', () => {
 
   it('leaves a copy it cannot read as it is, saying Drive is behind', async () => {
     const newer = await pack({ ...NONE, rooms: [] });
-    google.folder.set('preview-kept.json', JSON.stringify({ kept: newer }));
+    google.folder.set('local-kept.json', JSON.stringify({ kept: newer }));
     const { keeping, copy, states } = await annasPage([1]);
     copy.open(ANNA, REFRESH);
     await assert.rejects(copy.leave());
@@ -166,7 +163,7 @@ describe('writing what changes', () => {
     copy.open(ANNA, REFRESH);
     await copy.shut();
     google.folder.set(
-      'preview-kept.json',
+      'local-kept.json',
       await inDrive({ ...NONE, seen: [room(1), room(7)] }),
     );
     await keeping.see([room(2)]);

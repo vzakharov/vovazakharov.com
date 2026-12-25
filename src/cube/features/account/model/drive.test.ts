@@ -18,10 +18,10 @@ describe('the cube key in Drive', () => {
     assert.equal(await keptKey(TOKEN), null);
   });
 
-  it('is kept in preview-cube.json in the app folder and read back', async () => {
+  it('is kept in local-cube.json in the app folder and read back', async () => {
     const { folder } = fakeGoogle();
     await keepKey(TOKEN, KEY);
-    assert.deepEqual([...folder.keys()], ['preview-cube.json']);
+    assert.deepEqual([...folder.keys()], ['local-cube.json']);
     assert.equal(await keptKey(TOKEN), KEY);
   });
 
@@ -30,8 +30,8 @@ describe('the cube key in Drive', () => {
     await keepKey(TOKEN, KEY);
     await keepKey(TOKEN, OTHER_KEY);
     assert.deepEqual(changes, [
-      'POST preview-cube.json',
-      'PATCH preview-cube.json',
+      'POST local-cube.json',
+      'PATCH local-cube.json',
     ]);
     assert.equal(await keptKey(TOKEN), OTHER_KEY);
   });
@@ -45,10 +45,15 @@ describe('the cube key in Drive', () => {
 describe('the app folder', () => {
   const LIVE = ['cube.json', 'kept.json'];
   const PREVIEW = ['preview-cube.json', 'preview-kept.json'];
+  const SECOND = ['preview2-cube.json', 'preview2-kept.json'];
 
   it('keeps each world’s files apart', async () => {
     const google = fakeGoogle();
-    const [live, preview] = [folderOf(true), folderOf(false)];
+    const [live, preview, second] = [
+      folderOf('live'),
+      folderOf('preview'),
+      folderOf('preview2'),
+    ];
     await live.write(TOKEN, 'cube.json', { key: KEY });
     await live.write(TOKEN, 'kept.json', { kept: 'live' });
     assert.deepEqual([...google.folder.keys()], LIVE);
@@ -56,25 +61,37 @@ describe('the app folder', () => {
     await preview.write(TOKEN, 'cube.json', { key: OTHER_KEY });
     await preview.write(TOKEN, 'kept.json', { kept: 'preview' });
     assert.deepEqual([...google.folder.keys()], [...LIVE, ...PREVIEW]);
+    assert.equal(await second.read(TOKEN, 'cube.json'), null);
     assert.deepEqual(await live.read(TOKEN, 'cube.json'), { key: KEY });
     assert.deepEqual(await live.read(TOKEN, 'kept.json'), { kept: 'live' });
   });
 
-  for (const { isLive, own, others, after } of [
-    { isLive: true, own: LIVE, others: PREVIEW, after: ['REVOKE'] },
-    { isLive: false, own: PREVIEW, others: LIVE, after: [] },
+  for (const { world, own, others, after } of [
+    {
+      world: 'live',
+      own: LIVE,
+      others: [...PREVIEW, ...SECOND],
+      after: ['REVOKE'],
+    },
+    { world: 'preview', own: PREVIEW, others: [...LIVE, ...SECOND], after: [] },
+    {
+      world: 'preview2',
+      own: SECOND,
+      others: [...LIVE, ...PREVIEW],
+      after: [],
+    },
   ]) {
-    it(`${isLive ? 'the live' : 'a preview’s'} deletion takes its own files alone, the key first`, async () => {
+    it(`the deletion in ${world} takes its own files alone, the key first`, async () => {
       const google = fakeGoogle();
       for (const name of [...others, ...own].toReversed())
         google.folder.set(name, '{}');
-      await folderOf(isLive).erase(TOKEN);
+      await folderOf(world).erase(TOKEN);
       assert.deepEqual([...google.folder.keys()].toSorted(), others);
       assert.deepEqual(google.changes, [
         ...own.map((name) => `DELETE ${name}`),
         ...after,
       ]);
-      await folderOf(isLive).erase(TOKEN);
+      await folderOf(world).erase(TOKEN);
     });
   }
 });

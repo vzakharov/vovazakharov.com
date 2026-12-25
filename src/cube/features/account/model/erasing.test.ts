@@ -74,7 +74,7 @@ for (const [name, value] of Object.entries(BROWSER))
 /** Google with the player's folder full, and before it the Worker, answering `/forget` with `status`. */
 function services() {
   const google = fakeGoogle();
-  google.folder.set('preview-kept.json', '{}').set('preview-cube.json', '{}');
+  google.folder.set('local-kept.json', '{}').set('local-cube.json', '{}');
   const behind = globalThis.fetch;
   const told: unknown[] = [];
   /** `meanwhile` is called as the Worker answers, which has by then turned the session away. */
@@ -155,8 +155,8 @@ describe('deleting the player’s data', () => {
     assert.deepEqual(google.changes, [
       'forget',
       'forget',
-      'DELETE preview-cube.json',
-      'DELETE preview-kept.json',
+      'DELETE local-cube.json',
+      'DELETE local-kept.json',
     ]);
     const forget = { token: TOKEN, ...pick(ME, 'session') };
     assert.deepEqual(told, [forget, forget]);

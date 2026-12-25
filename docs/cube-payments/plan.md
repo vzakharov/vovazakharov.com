@@ -42,8 +42,10 @@ and the elephant below implements it.
 - **Drive app folder** — P in `cube.json`, and in `kept.json` what may be edited
   without harm: the walked map and the settings, each device merging its own in
   (`cube/shared/keeping`, `features/account/model/drive-copy.ts`). A page built
-  for any Worker but the live one names its files `preview-…`, since the folder
-  is one for all (`IS_LIVE` in `cube/shared/backend-protocol`).
+  for any Worker but the live one opens its files' names with its world's: `preview-`,
+  `preview2-` or `preview3-` for a preview slot, `local-` on a developer's
+  machine, since the folder is one for all (`worldOf` in
+  `cube/shared/backend-protocol`).
 - **A Durable Object per world** — balances and rooms under public IDs,
   purchases atomic; the R table.
 - **The public `ledger` branch** — a nightly snapshot of balances, rooms, finds
@@ -75,8 +77,8 @@ alts with no quota to tune).
 ### Accounts on a Worker
 
 - **`backends/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
-  the handler and the `Account` Durable Object, beside `wrangler.jsonc` (a
-  `preview` environment of its own). `pnpm worker:cube` deploys it; vet runs it
+  the handler and the `Account` Durable Object, beside `wrangler.jsonc` (an
+  environment for each preview slot). `pnpm worker:cube` deploys it; vet runs it
   with `--dry-run`. The checkers read `backends/*/` as a router.
 - **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
@@ -112,11 +114,11 @@ alts with no quota to tune).
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with its secrets through
   `--secrets-file`, unless the hash of its bundle and secrets matches the live
-  one's, kept in the Actions cache; `preview.yml` deploys the `preview`
+  one's, kept in the Actions cache; `preview.yml` deploys the slot's own
   environment with `CUBE_PREVIEW_SECRET` in place of `CUBE_SECRET` for a vova
-  preview. Both builds refuse to run without
-  the Worker's address (repo variables `CUBE_BACKEND_URL`,
-  `CUBE_BACKEND_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script
+  preview. The live build refuses to run without the Worker's address (repo
+  variable `CUBE_BACKEND_URL`); a preview's follows from its slot, and
+  `CUBE_BACKEND_PREVIEW_URL`, slot 1's, is what `cube-ledger.yml` copies. Wrangler comes through pnpm, so no setup script
   or toolchain action changed.
 - **The privacy policy** describes the Drive key, the player ID, the account
   record, Cloudflare, and deletion.
@@ -202,7 +204,7 @@ built. What is left, each a PR of its own:
    Workers' `workers.dev` addresses once first deployed.
 4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled,
    `drive.appdata` on the consent screen, and `/cube/signed-in` on every host
-   serving the cube (production, both preview slots, `localhost:3000`) among the
+   serving the cube (production, every preview slot, `localhost:3000`) among the
    web client's redirect URIs.
 5. That client's secret as the GitHub secret `GOOGLE_CLIENT_SECRET`, and the
    consent screen published.

@@ -16,8 +16,8 @@ filed under the player where Drive failed. Deleting removes both files,
 ends the cube's access at Google and clears the browser.
 
 Google gives an app one folder and one grant, so a page built for any
-Worker but the live one names its files preview-*, deletes no others and
-leaves the grant alone. The live deploy fails if CUBE_BACKEND_URL is not
+Worker but the live one names its files after its own world, deletes no
+others and leaves the grant alone. The live deploy fails if CUBE_BACKEND_URL is not
 the address the code calls live, since players would lose their keys.
 
 Writing to Drive days after a sign-in takes a refresh token, so Google's
