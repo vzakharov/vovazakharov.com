@@ -7,7 +7,7 @@ items:
     text: 'Built: what you leave behind, and how to take it back'
   - id: trace-img-left
     type: image
-    updated: [2026-12-25T14:40:01.000Z, agent:cube]
+    updated: [2026-12-25T18:40:01.000Z, agent:cube]
     box: [10478, 14220, 790]
     src: images/traces-left.webp
     text: 'Somebody has closed the tab. The body stays where they left it, badge and all, lettered as the signs of its floor are. When they come back it waits for them to take a step, and then it’s simply them again'
