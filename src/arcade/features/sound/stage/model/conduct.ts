@@ -1,6 +1,7 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
 import {
+  BEAT,
   type Design,
   type Happening,
   type KindId,
@@ -9,7 +10,7 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import { BEAT_TICKS, type Rig } from '../../rig';
+import type { Rig } from '../../rig';
 import type { Score } from '../../score';
 import type { Stepped } from '../../steps';
 import type { Deck } from './deck';
@@ -63,8 +64,8 @@ function followed(
     keyLift: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
-          next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,
-          every: BEAT_TICKS / TICKS,
+          next: (BEAT - (tick % BEAT)) / TICKS,
+          every: BEAT / TICKS,
         }
       : null,
   };
