@@ -30,7 +30,7 @@ export const boom = (clock: number, frames: number, volume = 14): Row[] =>
   slide(clock, clock - 26, frames, { volume, colour: 0 });
 
 /** Pitches one after another, `each` frames long, every one struck anew. */
-export const stepped = (
+export const inTurn = (
   pitches: readonly number[],
   each: number,
   { volume = 14, colour = 0.5, dies = 0.5, fades = 0 } = {},

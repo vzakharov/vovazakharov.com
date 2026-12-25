@@ -1,6 +1,6 @@
 import type { Deed } from '@/arcade/entities/game';
 
-import { boom, drawnOut, shaking, slide, stepped } from '../lib/strokes';
+import { boom, drawnOut, inTurn,shaking, slide } from '../lib/strokes';
 import { type Ask, clockOf, type Cry, ways } from './ask';
 
 /**
@@ -36,7 +36,7 @@ export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
   }),
   dash: () => ({ burst: slide(104, 126, 9, { volume: 10, colour: 0 }) }),
   blink: ({ own, colour }) => ({
-    tone: stepped([own, own + 7, own + 14, own + 19], 2, {
+    tone: inTurn([own, own + 7, own + 14, own + 19], 2, {
       volume: 10,
       colour,
     }),
@@ -55,10 +55,10 @@ export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
     ],
   }),
   swap: ({ own, colour }) => ({
-    tone: stepped([own, own + 7, own], 3, { volume: 10, colour }),
+    tone: inTurn([own, own + 7, own], 3, { volume: 10, colour }),
   }),
   hue: ({ own, colour, nth }) => ({
-    tone: stepped(nth % 2 === 0 ? [own, own + 4] : [own + 4, own], 3, {
+    tone: inTurn(nth % 2 === 0 ? [own, own + 4] : [own + 4, own], 3, {
       volume: 10,
       colour,
     }),
@@ -71,6 +71,6 @@ export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
     tone: slide(own - 12, own - 14, 4, { volume: 10, colour }),
   }),
   drop: ({ own, colour }) => ({
-    tone: stepped([own + 7, own], 3, { volume: 10, colour }),
+    tone: inTurn([own + 7, own], 3, { volume: 10, colour }),
   }),
 };

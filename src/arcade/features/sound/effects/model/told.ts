@@ -1,4 +1,4 @@
-import { echoed, shaking, slide, stepped } from '../lib/strokes';
+import { echoed, inTurn,shaking, slide } from '../lib/strokes';
 import { type Ask, type Cry, ways } from './ask';
 import type { Meaning } from './meaning';
 
@@ -11,14 +11,14 @@ function blip({ at, reached, colour, nth }: Ask): Cry {
 const chime = ways('chime', [
   ({ own, at, reached, leap, colour }) => ({
     tone: [
-      ...stepped([own], 3, { colour }),
-      ...stepped([at(reached)], 4, { colour, dies: 0.3 }),
+      ...inTurn([own], 3, { colour }),
+      ...inTurn([at(reached)], 4, { colour, dies: 0.3 }),
       ...slide(at(reached + leap), at(reached + leap), 13, { colour }),
     ],
   }),
   ({ own, at, reached, leap, colour }) => ({
     tone: [
-      ...stepped([own, at(reached), at(reached + 2), at(reached + leap)], 2, {
+      ...inTurn([own, at(reached), at(reached + 2), at(reached + leap)], 2, {
         colour,
         dies: 0.2,
       }),
@@ -28,7 +28,7 @@ const chime = ways('chime', [
   ({ own, at, reached, leap, colour }) => ({
     tone: [
       ...slide(own, at(reached), 5, { colour }),
-      ...echoed(stepped([at(reached + leap)], 6, { colour }), 2),
+      ...echoed(inTurn([at(reached + leap)], 6, { colour }), 2),
     ],
   }),
 ]);
@@ -42,29 +42,29 @@ export const TOLD: Record<Meaning, (ask: Ask) => Cry> = {
   near: (ask) => (ask.isCommon ? blip : chime)(ask),
   far: ways('far', [
     ({ own, colour }) => ({
-      tone: stepped([own + 1, own, own - 5], 5, { colour, dies: 0.4 }),
+      tone: inTurn([own + 1, own, own - 5], 5, { colour, dies: 0.4 }),
     }),
     ({ own, colour }) => ({
-      tone: stepped([own - 8, own - 9], 7, { colour, dies: 0.2 }),
+      tone: inTurn([own - 8, own - 9], 7, { colour, dies: 0.2 }),
     }),
     ({ own, at, reached, colour }) => ({
-      tone: stepped([own, at(reached - 1), at(reached - 3)], 5, { colour }),
+      tone: inTurn([own, at(reached - 1), at(reached - 3)], 5, { colour }),
     }),
   ]),
   good: ({ own, at, degree, leap, colour, isCommon }) => ({
     tone: isCommon
       ? slide(own, own + 5, 4, { volume: 10, colour })
-      : stepped([own, at(degree + leap)], 3, { colour }),
+      : inTurn([own, at(degree + leap)], 3, { colour }),
   }),
   bad: ways('bad', [
     ({ own, colour }) => ({
       tone: shaking(slide(own - 3, own - 16, 20, { colour }), 1.5, 5),
     }),
     ({ own, colour }) => ({
-      tone: stepped([own - 6, own - 12, own - 18], 6, { colour, dies: 0.3 }),
+      tone: inTurn([own - 6, own - 12, own - 18], 6, { colour, dies: 0.3 }),
     }),
     ({ own, colour }) => ({
-      tone: stepped([own - 17, own - 16, own - 17, own - 16, own - 19], 4, {
+      tone: inTurn([own - 17, own - 16, own - 17, own - 16, own - 19], 4, {
         colour,
         dies: 0.1,
       }),
@@ -72,7 +72,7 @@ export const TOLD: Record<Meaning, (ask: Ask) => Cry> = {
   ]),
   warns: ways('warns', [
     ({ own, colour }) => ({
-      tone: stepped([own - 12, own - 6, own - 12, own - 6], 4, {
+      tone: inTurn([own - 12, own - 6, own - 12, own - 6], 4, {
         volume: 11,
         colour,
         dies: 0.2,

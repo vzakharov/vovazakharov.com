@@ -1,5 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   type Happening,
   type KindId,
@@ -90,6 +88,7 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
   /** What has happened since the last frame. */
   const heard = new Map<string, readonly [Happening, KindId]>();
   let last: Standing | null = null;
+  let isStopped = false;
   music.jingle(['coin', 'start'], { goesOn: true });
 
   return {
@@ -97,6 +96,7 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
       heard.set(`${what}/${String(kind)}`, [what, kind]);
     },
     follow: (standing) => {
+      if (isStopped) return;
       const happened = [...heard.values()];
       const died = happened.some(([what]) => what === 'die');
       if (last !== null) turn(music, standing, last, died);
@@ -105,6 +105,9 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
       music.goOn(followed(rig.score, standing, isBeaten));
       last = standing;
     },
-    ...pick(deck, 'stop'),
+    stop: () => {
+      isStopped = true;
+      deck.stop();
+    },
   };
 }

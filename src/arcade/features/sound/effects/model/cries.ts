@@ -1,13 +1,6 @@
 import type { Deed, Happening } from '@/arcade/entities/game';
 
-import {
-  boom,
-  drawnOut,
-  echoed,
-  shaking,
-  slide,
-  stepped,
-} from '../lib/strokes';
+import { boom, drawnOut, echoed, inTurn,shaking, slide } from '../lib/strokes';
 import { type Ask, clockOf, type Cry, ways } from './ask';
 import { DEATHS } from './deaths';
 import { DEEDS } from './deeds';
@@ -23,9 +16,14 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     return { ...told, burst: boom(clockOf(own), frames) };
   },
   turn: (ask) => TOLD[ask.meaning](ask),
-  bring: (ask) => TOLD[ask.meaning](ask),
+  bring: (ask) => {
+    const { meaning, own, colour } = ask;
+    return meaning === 'plain'
+      ? { tone: slide(own - 9, own - 4, 4, { volume: 8, colour }) }
+      : TOLD[meaning](ask);
+  },
   close: ({ at, colour, reached }) => ({
-    tone: stepped(
+    tone: inTurn(
       [0, 2, 4, 7].map((step) => at(reached + step)),
       4,
       { colour },
@@ -33,14 +31,14 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     burst: boom(88, 6),
   }),
   tally: ({ at, leap, colour, reached }) => ({
-    tone: echoed(stepped([at(reached), at(reached + leap)], 4, { colour }), 1),
+    tone: echoed(inTurn([at(reached), at(reached + leap)], 4, { colour }), 1),
   }),
   score: ways('score', [
     ({ own, colour }) => ({
-      tone: stepped([own + 12, own + 17], 2, { volume: 9, colour }),
+      tone: inTurn([own + 12, own + 17], 2, { volume: 9, colour }),
     }),
     ({ own, colour }) => ({
-      tone: stepped([own + 19], 3, { volume: 9, colour }),
+      tone: inTurn([own + 19], 3, { volume: 9, colour }),
     }),
     ({ own, colour }) => ({
       tone: slide(own + 9, own + 16, 4, { volume: 9, colour }),
@@ -55,7 +53,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       })),
     }),
     ({ at, degree, colour }) => ({
-      tone: stepped(
+      tone: inTurn(
         [0, 1, 2, 3, 4, 5, 6, 7].map((step) => at(degree + step)),
         2,
         { volume: 12, colour, dies: 0.2 },
@@ -78,7 +76,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     }),
   ]),
   bounce: ({ own, colour, nth }) => ({
-    tone: stepped([own + (nth % 2) * 5], 4, { volume: 11, colour, dies: 0.8 }),
+    tone: inTurn([own + (nth % 2) * 5], 4, { volume: 11, colour, dies: 0.8 }),
   }),
   warp: ways('warp', [
     ({ own, colour }) => ({
@@ -99,18 +97,18 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
   take: ({ meaning, own, at, degree, leap, colour }) => ({
     tone:
       meaning === 'bad'
-        ? stepped([own, own - 6], 4, { colour })
-        : stepped([at(degree), at(degree + 2), at(degree + leap)], 3, {
+        ? inTurn([own, own - 6], 4, { colour })
+        : inTurn([at(degree), at(degree + 2), at(degree + leap)], 3, {
             colour,
           }),
   }),
   drop: ({ own, at, degree, colour }) => ({
-    tone: stepped([own, at(degree - 2)], 4, { volume: 11, colour }),
+    tone: inTurn([own, at(degree - 2)], 4, { volume: 11, colour }),
   }),
   scare: ways('scare', [
     ({ at, colour }) => ({
       tone: [0, 1, 2].flatMap((nth) =>
-        stepped(
+        inTurn(
           [0, 2, 4, 7, 9].map((step) => at(step + 2 * nth)),
           2,
           { colour },
@@ -121,7 +119,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       tone: shaking(slide(own - 12, own + 19, 34, { colour }), 4, 3),
     }),
     ({ at, colour }) => ({
-      tone: stepped([at(0), at(7), at(4), at(11), at(7), at(14)], 5, {
+      tone: inTurn([at(0), at(7), at(4), at(11), at(7), at(14)], 5, {
         colour,
         dies: 0.3,
       }),
@@ -136,7 +134,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       })),
     }),
     ({ own, colour }) => ({
-      tone: stepped([own + 12, own, own + 12, own], 4, { volume: 11, colour }),
+      tone: inTurn([own + 12, own, own + 12, own], 4, { volume: 11, colour }),
     }),
   ]),
   stun: (ask) => {
@@ -170,7 +168,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
     }),
     ({ own, colour }) => ({
       tone: [
-        ...stepped([own - 5], 3, { volume: 10, colour }),
+        ...inTurn([own - 5], 3, { volume: 10, colour }),
         ...slide(own, own + 9, 6, { volume: 10, colour }),
       ],
     }),

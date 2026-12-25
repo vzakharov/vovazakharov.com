@@ -2,10 +2,10 @@ import type { Row } from '../../chip';
 import {
   boom,
   drawnOut,
+  inTurn,
   shaking,
   SILENCE,
   slide,
-  stepped,
 } from '../lib/strokes';
 import type { Ask, Cry } from './ask';
 
@@ -24,7 +24,7 @@ export const DEATHS: ReadonlyArray<(ask: Ask) => Cry> = [
   // Down the scale in threes, each lower than the last.
   ({ at, colour }) => ({
     tone: Array.from({ length: 7 }, (_, n) =>
-      stepped([at(11 - 2 * n), at(9 - 2 * n), at(7 - 2 * n)], 3, {
+      inTurn([at(11 - 2 * n), at(9 - 2 * n), at(7 - 2 * n)], 3, {
         volume: 14 - n,
         colour,
         dies: 0.3,
@@ -59,7 +59,7 @@ export const DEATHS: ReadonlyArray<(ask: Ask) => Cry> = [
   // Struck, silent, and then all the way down.
   ({ own, colour }) => ({
     tone: [
-      ...stepped([own + 6, own + 5], 4, { colour }),
+      ...inTurn([own + 6, own + 5], 4, { colour }),
       ...drawnOut(9, () => SILENCE),
       ...slide(own + 12, own - 28, 48, { colour, bend: 0.8 }),
     ],
