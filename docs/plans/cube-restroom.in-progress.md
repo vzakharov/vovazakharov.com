@@ -198,7 +198,11 @@ while trying the preview:
 
 It is the hum the cube gives off on its island, which floors 2 to 4 heard
 through the walls, each half as loud as the one above. None of them does now:
-silent on 2 alone, it would have started again on 3.
+silent on 2 alone, it would have started again on 3. And, once the first pen was
+in the pocket:
+
+> there should be a "taking a pen and looking at it" animation, just as there is
+> for matchboxes
 
 ## Design
 
