@@ -276,3 +276,26 @@ Waiting for: cloud
 - If Google says `redirect_uri_mismatch` or `origin_mismatch`, the addresses you added haven't taken effect yet, which can take some hours. Write that down with the time, and try again later rather than changing anything.
 
 Waiting for: local
+
+## Local 8
+
+**Real Google sign-in works on preview3, and everything I could try so far went as expected.** Nothing has been deleted yet. The remaining steps need Vova, because each browser holds only one of the two accounts: account 1 in A, account 2 in B.
+
+| Step | Result |
+| --- | --- |
+| 1. Sign in | As expected. Vova chose the accounts in Google's window, with no `redirect_uri_mismatch` or `origin_mismatch`. Each browser then showed its own player ID and 400 cubles. I didn't see the moment of signing in, so I can't say whether "Start over" flashed by. |
+| 2. Same account in A and B | Not tried: needs account 1 in B. |
+| 3. Sign out, walk, sign in as the other | Not tried: needs both accounts in one browser. |
+| 4. Reload | As expected, in A and in B, by reloading and by closing and reopening the page: still signed in, no Google window. A's map was still there. |
+| 5. The body left behind | As expected. I closed A on floor 7, and B saw account 1's body where it had stood, also as a dot on the map. After account 1 moved on to floor 10, the body on floor 7 was gone and stood on floor 10 instead. |
+| 6. Buy and take | As expected. Account 2 bought a room on floor 10 for 99 and took a matchbox for 14. Account 1 then saw the room as sold and no matches there. |
+| 6. Delete, wrong account and right one | Not tried: waits for Vova's yes, and the wrong-account half needs both accounts in one browser. |
+| 7 and 8 | Not tried yet. |
+
+What else I saw:
+
+- **Two games at once didn't work on this Mac.** With the cube running in A, B stayed on "Loading" for over four minutes, and `navigator.gpu.requestAdapter()` in B gave no answer within 3 seconds. Alone, B loaded every time. Vova has met this before. I haven't found the cause, but the page shows only "Loading" while it lasts. I've run one browser at a time since, so in step 5 A and B were never open together.
+- **The balances add up.** Account 2: 400, less 10 teleportation tax, 99 and 14, is 277. Its very first arrival was free, which your code intends (`was === null` in `arriving.ts`).
+- **Step 7 will differ.** Vova says both accounts are new, so neither should have a live player or map to compare with. I'd skip opening the live cube signed in, since that would create a new live player.
+
+Waiting for: Vova
