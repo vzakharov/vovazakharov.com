@@ -158,13 +158,22 @@ Then, having seen the first frames of a restroom:
 > inconspicuously 3- restrooms should be colored differently, not all-purple
 
 So a key and a button of its own bring the sheet out anywhere (§ "Paper and
-pens"); a restroom is marked by the small plate on its door and nothing else;
-and each one rolls its colours. Then, at a frame of a pen on a metro bench:
+pens"), and each restroom rolls its colours. Then, at a frame of a pen on a
+metro bench:
 
 > let's make it desks (and desk-like things like lab tables) only
 
 So a pen lies nowhere else, and § "Paper and pens" says which floors that
-leaves.
+leaves. And two notes typed to the interior's own agent:
+
+> not "restroom" literally, some glyph, and not on the door but beside it, and
+> smaller (so you don't see it clearly from faraway)
+
+> pinning must happen inside a stall, not just on the wall of the outer restroom
+
+So a restroom is told by a small enamel plate with a toilet drawn on it, on the
+wall by the door's jamb; and the place for a drawing is the tiled wall inside
+one stall, whose door always stands open, offered only to whoever is in there.
 
 ## Design
 
@@ -191,8 +200,13 @@ leaves.
   surfaces are tiled by a stuff drawn alike everywhere, its fixtures replace the
   floor's furniture, and the stalls, the tiles, their band and the counter take
   one scheme rolled by place from a table of a dozen that go together.
-- **Marked by a small plate on the door**, readable to whoever stands at it and
-  no more than a plate from across the room. No sign on the wall.
+- **Marked by a plate of 6 × 7 cm on the wall by the door**, a toilet in profile
+  and no word, on the outside only: clear to whoever stands at the door and only
+  a plate from farther off.
+- **A drawing hangs inside a stall**, straight across from its way in. The pin
+  reaches 2.4 m and through partitions, so it is offered only to a body standing
+  between that stall's own. Its door is always wide open, so the paper is seen
+  from the room as well.
 - **The sheet**: a press on the paper within reach takes it, `about: 'sheet'` by
   room and beat in the ledger as a mannequin is, so it is gone for everyone. The
   paper plays longer than its gusts, so it can be caught. One sheet at a time.
