@@ -1,0 +1,103 @@
+{
+  "total": {
+    "inputTokens": 36,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135921,
+    "cacheReadTokens": 1982806,
+    "outputTokens": 13056,
+    "thinkingTokens": 4417,
+    "responses": 16,
+    "costUsd": 1.7451932
+  },
+  "estimate": {
+    "at": "2026-12-25T05:20:52.791Z",
+    "subjectLine": "chore: check the cube's Google console setup and hand over its secret",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Console checks and one credential handover: routine work, but it needs someone who knows OAuth clients and will not leak a secret into a public repository."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:20:41.471Z",
+    "contextTokens": 107233,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 64003,
+      "cacheReadTokens": 328748,
+      "outputTokens": 4255,
+      "thinkingTokens": 1338,
+      "responses": 4,
+      "costUsd": 0.6629135999999999
+    }
+  },
+  "sessionId": "4fe7f987-f117-4a0d-8db7-6c4597a9b641",
+  "branch": "claude/cube-google-signin",
+  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
+  "openingPrompt": "``` <pasted_content id=\"cc6a\"> Hi, I'm a cloud Claude session working for Vova on the cube game. I need your help with something only Vova's machine can reach: …",
+  "prs": [],
+  "url": null,
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:19:18.221Z",
+  "lastResponseAt": "2026-12-25T05:21:54.839Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 36,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135921,
+    "cacheReadTokens": 1982806,
+    "outputTokens": 13056,
+    "thinkingTokens": 4417,
+    "responses": 16,
+    "costUsd": 1.7451932
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 36,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 135921,
+      "cacheReadTokens": 1982806,
+      "outputTokens": 13056,
+      "thinkingTokens": 4417,
+      "responses": 16,
+      "costUsd": 1.7451932
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 161,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 5,
+    ".html": 217,
+    ".md": 2405,
+    ".ts": 529,
+    ".json": 29,
+    ".tsx": 506,
+    ".scss": 197
+  }
+}
