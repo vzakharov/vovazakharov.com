@@ -112,10 +112,7 @@ type PaintBootParts = { rolls: Rolls; seconds: number; done: number };
  * A machine starting up, `done` of the way from 0 to 1, before any game is
  * known: garbage first, the net for a moment, and then its parts by turns.
  */
-export function paintBoot(
-  parts: PaintBootParts,
-  glass: Glass,
-): void {
+export function paintBoot(parts: PaintBootParts, glass: Glass): void {
   const { seconds, done } = parts;
   const rolls = parts.rolls.under('boot');
   const canvas = canvasOf(320, 240);

@@ -2,7 +2,7 @@ import type { Glass } from '@/arcade/shared/glass';
 
 import { canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
-import { type Fixed,type Kit, kitOf, type Machine } from '../../kit';
+import { type Fixed, type Kit, kitOf, type Machine } from '../../kit';
 import type { Scene } from '../../scene';
 import {
   drawCard,
@@ -35,8 +35,8 @@ function once<T>(value: () => T): () => T {
   };
 }
 
-/** `machine`'s picture, its hardware and view as `fixed` where that is said. */
-export function pictureWith(machine: Machine, fixed: Fixed): Picture {
+/** A machine's picture: `rolls` are its dice for its look alone, and `fixed` is what they do not decide. */
+export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
   const kit = kitOf(machine, fixed);
   const { wide, tall } = CHIPS[kit.chip];
   const canvas = canvasOf(wide, tall);
@@ -77,7 +77,3 @@ export function pictureWith(machine: Machine, fixed: Fixed): Picture {
     },
   };
 }
-
-/** `rolls` are the machine's dice for its look alone. */
-export const pictureOf = (machine: Machine): Picture =>
-  pictureWith(machine, {});

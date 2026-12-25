@@ -23,7 +23,7 @@ import { compile, invent } from '@/arcade/entities/game/grammar';
 import type { Mark, Scene } from '@/arcade/features/picture';
 import { CHIPS } from '@/arcade/features/picture/hardware';
 import { VIEWS } from '@/arcade/features/picture/kit';
-import { pictureWith } from '@/arcade/features/picture/show';
+import { pictureOf } from '@/arcade/features/picture/show';
 
 import { writeSheet } from './lib/sheet';
 import { wordsFor } from './lib/stand-ins';
@@ -116,7 +116,7 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
   const design =
     sample === undefined ? invented(rolls.under('game')) : DESIGNS[sample];
   const words = wordsFor(design, rolls.under('words'));
-  const picture = pictureWith(
+  const picture = pictureOf(
     { design, words, rolls: rolls.under('look') },
     fixed,
   );

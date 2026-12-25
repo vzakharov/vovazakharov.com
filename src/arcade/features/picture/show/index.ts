@@ -1,2 +1,3 @@
 export { paintBoot } from './lib/boot';
-export { type Picture, pictureOf, pictureWith } from './lib/picture';
+export { type Look, lookOf } from './lib/look';
+export { type Picture, pictureOf } from './lib/picture';

@@ -7,7 +7,7 @@ import { SLOT, type Slot } from '../../colour';
 import { PLANS } from '../config/plans';
 import type { Eyes, Facing, Growth } from '../model/growth';
 import type { Part } from '../model/parts';
-import { outlined, rastered, shaded,type Shading } from './raster';
+import { outlined, rastered, shaded, type Shading } from './raster';
 import { type Stroke, traced } from './trace';
 
 /** A thing there are pictures of: `key` is its own among a machine's things, its dice and its place on the sheet. */
