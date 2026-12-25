@@ -23,6 +23,7 @@ import {
   WEBGPU_PROBE,
 } from './webgpu-verdict';
 
+import { given } from '@/kernel/scripts/lib/argv';
 import {
   chromiumCandidates,
   findChromium,
@@ -206,9 +207,13 @@ export const WEBGPU_FLAGS: readonly string[] = [
  * Chromium presents nothing on ANGLE's Vulkan: there every screenshot of a
  * WebGPU canvas is black, with no error. `launch` takes these on trust, unprobed.
  */
-export const WEBGPU_GL_FLAGS: readonly string[] = WEBGPU_FLAGS.filter(
+const WEBGPU_GL_FLAGS: readonly string[] = WEBGPU_FLAGS.filter(
   (flag) => !flag.startsWith('--use-angle='),
 );
+
+/** `WEBGPU_FLAGS`, or, for a script given `--gl`, those that draw where they shoot black. */
+export const webGpuFlagsAsked = (): readonly string[] =>
+  given('gl') ? WEBGPU_GL_FLAGS : WEBGPU_FLAGS;
 
 /** The ANGLE backend `launch` picks when its `flags` name none. */
 const SOFTWARE_ANGLE = '--use-angle=swiftshader';

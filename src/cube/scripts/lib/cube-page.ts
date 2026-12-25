@@ -141,7 +141,7 @@ const tiled = (images: readonly string[], columns: number): string => `
  * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
  * how fast. Prints the adapter, and fails on any error the page reported. A
  * `viewport` smaller than the usual one draws the faster for it; `flags` are
- * Chromium's, `WEBGPU_GL_FLAGS` where the usual ones shoot black.
+ * Chromium's.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
