@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # What the cube keeps of a player: in the world, and with them
 
 ## Context
@@ -261,12 +255,11 @@ Given in the "Cube beings" session, which relayed them here.
   Drive has them. If the last write failed, they stay filed under the player,
   unseen by others, until they are back.
 
-## Still open
+## Assumed
 
-- **The refresh token in the browser** (slice 2). (a) As above. (b) No refresh
-  token: Drive is written at sign-in and for about an hour after, and what is
-  walked later waits for the next sign-in. **Assumed: a.** Slice 2 is built this
-  way unless the operator says otherwise.
+- **The refresh token is kept in the browser** (slice 2). The operator was told
+  the price and gave the go-ahead without objecting. Without it, Drive would be
+  written only at sign-in and for about an hour after.
 
 ## DRY notes
 
