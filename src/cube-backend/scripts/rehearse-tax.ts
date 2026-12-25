@@ -52,7 +52,7 @@ const saying = (element: 'p' | 'button', what: string): string =>
 /** Page source for whether the tag of a tax that has been taken is up. */
 const TAGGED = `(${saying('p', 'Teleportation tax')} !== undefined)`;
 
-/** Page source for whether the price of the matchbox in reach is, no line told over the view covering it. */
+/** Page source for whether the price of the matchbox in reach is up, with no line told over it. */
 const PRICED = `(() => {
   const tag = ${saying('p', 'Matchbox')};
   if (tag === undefined) return false;
@@ -162,7 +162,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const page = await player();
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
-  /** Shoots the tag of a tax owed, the clock stopped at it, and the price that is up with it. */
+  /** Shoots the tag of a tax owed and the price under it, the clock stopped at them. */
   const shootOwed = async (what: string): Promise<void> => {
     await once(async () => isSo(page, PRICED), 'No price was shown by the tax');
     await hurry(worldNow(), 0);
@@ -171,7 +171,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await shoot(what);
     await hurry(worldNow(), SLOWLY);
   };
-  /** Shoots the tag of a tax taken, held as it comes up, and the price that is up with it. */
+  /** Shoots the tag of a tax taken, held as it comes up, and the price under it. */
   const shootTaken = async (what: string): Promise<void> => {
     await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
     assert.ok(await isSo(page, `${TAGGED} && ${PRICED}`));

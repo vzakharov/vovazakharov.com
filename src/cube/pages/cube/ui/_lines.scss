@@ -34,7 +34,6 @@ $tags: 90px;
   user-select: none;
 }
 
-// A line `across` the view.
 @mixin line {
   @include across(32px);
 

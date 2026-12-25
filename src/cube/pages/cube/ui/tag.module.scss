@@ -1,7 +1,7 @@
 @use './lines';
 
-// The tags over the view, clear of the hands, each under the one before it: the
-// first stays put, whatever comes under it.
+// The tags over the view, clear of the hands. A tax's comes first, to stay put
+// whatever comes under it: its way back is pressed against the clock.
 .tags {
   @include lines.across(24px);
   @include lines.hung;

@@ -34,8 +34,8 @@ type HintProps = WithCubles &
 
 /**
  * The line under the view that says what a press does, and the tags over it: a
- * tax's, and under it the price of that press, since none may charge what is
- * not on the screen; `children` is the line where neither a pill nor a match
+ * tax's, and under it the price of that press, since no press may charge what
+ * is not on the screen; `children` is the line where neither a pill nor a match
  * has a say.
  */
 export function Hint({
