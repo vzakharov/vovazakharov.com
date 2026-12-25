@@ -430,12 +430,14 @@ On where else pens lie:
 - **A pen lies where its kind is used**: ballpoints and pencils on desks,
   markers with them on lab benches and alone in the trays of whiteboards,
   crayons strewn where children play. One in seven of the rooms with a desk or a
-  bench has one, one in 46 of those on a floor where a kind is strewn about, as
-  often as a matchbox lies in any, and one in three of those with a whiteboard.
-  Desks and benches stand on 2, 5, 11, 17, 23, 29, 34, 53 and 63, whiteboards on
-  26 and 63; crayons lie on 3, 9, 15, 21, 33 and 57, pencils on 7 and 22 as
-  well. Only 3, 22, 26 and 33 have restrooms too, so a pen is mostly carried to
-  where it is used.
+  bench has one, and one in three of those with a whiteboard. Desks and benches
+  stand on 2, 5, 11, 17, 23, 29, 34, 53 and 63, whiteboards on 26 and 63.
+- **And, five times as rarely, on anything else a find is left on**, a sofa, a
+  crate, a restroom's sinks: one in 35 of the rooms with such a thing, of any of
+  the four kinds. A floor with a kind strewn about has that kind alone there,
+  and on its bare floor too: crayons on 3, 9, 15, 21, 33 and 57, pencils on 7
+  and 22. Elsewhere none lies on the bare floor, or every room of the cube would
+  have the odds of a furnished one.
 - **The first pen is a gift like the first matchbox**: each player's own, gone
   from the room for whoever has it, written in no public entry. It lies on the
   desk nearest to where a body falls onto floor 2 that the matchbox is not on,
@@ -443,12 +445,11 @@ On where else pens lie:
   passed over, so nobody buys the room with everybody's gift in it: on today's
   floor 2 that puts the pen in the room between the landing and the hole.
 - **A pen is 5 cubles on the usual curve, and all four kinds are about as
-  common**: over all 66 floors one pencil in 550 rooms, one crayon in 560, one
-  ballpoint in 590 and one marker in 610. A desk leaves three ballpoints to two
-  pencils, a bench three to two and two markers, since ballpoints lie nowhere
-  else. `pen-worth.test` holds the balance, which a floor's furniture can upset
-  as well as the odds. Beats a price for each kind, by how rare it happens to
-  be.
+  common**: over all 66 floors one pencil in 229 rooms, one crayon in 212, one
+  ballpoint in 244 and one marker in 247, and one of any kind in 58. Most lie on
+  things nobody writes at, where all four are as likely, so a floor's furniture
+  hardly tips the balance; `pen-worth.test` holds it. Beats a price for each
+  kind, by how rare it happens to be.
 - **Floor 63 has whiteboards in 6% of its rooms and floor 26 in 9%**, where it
   was 24% and 1.5%: the first asked for too many, and on the second the chairs
   stood first and took the walls. Both floors are live, and some of their rooms
