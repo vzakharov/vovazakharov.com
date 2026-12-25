@@ -15,6 +15,10 @@ their short name, so it can be told from a mannequin. The name leads to
 the player's public entries, which the privacy policy now says. Signed
 out, a player wears none and leaves no figure.
 
+Every room is now called by letters, B for a floor's first and DEX for
+its 238th. The dahnencode package says them, and players' names too,
+some of which get shorter.
+
 The public ledger now says of every change cubles paid for who paid, how
 much and when, so that any of it can be undone. No screen of the game
 shows that. What leaves the world as it was, a trip or a gift, is not
