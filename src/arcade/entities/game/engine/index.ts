@@ -1,26 +1,30 @@
-export { begin, type Carried } from './model/begin';
-export { isSolid } from './model/board';
-export { comeOut } from './model/come-out';
-export { BEAT } from './model/drives';
+export { holdsOf } from './laws';
 export {
-  type Game,
-  gameOf,
-  type Happening,
-  HAPPENINGS,
-  type Tell,
-  TELL_NOBODY,
-} from './model/game';
-export { PAD, STICKS } from './model/input';
-export { holdsOf } from './model/piece';
-export {
+  BEAT,
+  begin,
   bodiesSeen,
   type BodySeen,
+  type Carried,
+  comeOut,
   foresee,
   isUnderWay,
   type Standing,
   standingOf,
   tailSeen,
-} from './model/seen';
-export { tick } from './model/tick';
-export { blankWorld, copyWorld, type World } from './model/world';
-export { worthOf } from './model/worth';
+  tick,
+} from './play';
+export {
+  blankWorld,
+  copyWorld,
+  type Game,
+  gameOf,
+  type Happening,
+  HAPPENINGS,
+  isSolid,
+  PAD,
+  STICKS,
+  type Tell,
+  TELL_NOBODY,
+  type World,
+} from './world';
+export { worthOf } from './worth';

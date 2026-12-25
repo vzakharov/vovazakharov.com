@@ -1,7 +1,7 @@
 /** How many times its base price a thing costs on floor 2. */
 const FLOOR_TWO_TIMES = 10_000_000;
 
-/** How many times less each floor charges than the one above, unless a thing has a rate of its own: the ratio of their rooms' volumes. */
+/** How many times less each floor charges than the one above: the ratio of their rooms' volumes. */
 const PER_FLOOR = 8;
 
 /**
@@ -17,17 +17,12 @@ function charming(price: number): number {
 
 /**
  * What a thing of `base` cubles costs on floor `n`, in whole cubles: `base`
- * on the deep floors, and `perFloor` times more for each floor up from where
+ * on the deep floors, and `PER_FLOOR` times more for each floor up from where
  * the curve through floor 2 passes it, each `charming`. Every price in the
- * world meets on floor 2 at the same multiple of its base; the gentler its
- * rate, the deeper it levels out.
+ * world follows this one curve, so all of them level out on the same floor.
  */
-export const appreciated = (
-  base: number,
-  n: number,
-  perFloor = PER_FLOOR,
-): number =>
-  charming(Math.max(base, (base * FLOOR_TWO_TIMES) / perFloor ** (n - 2)));
+export const appreciated = (base: number, n: number): number =>
+  charming(Math.max(base, (base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
 const MATCH_PRICE = 1;
 

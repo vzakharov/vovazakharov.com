@@ -1,6 +1,13 @@
-import { type Deed, type KindId, NOTHING, YOU } from '../../../design';
+import {
+  type Deed,
+  isFaller,
+  type KindId,
+  NOTHING,
+  type Pull,
+  YOU,
+} from '../../../design';
 import { effectOf } from '../../reading';
-import { PRESSED, PUSHED } from '../config/hands';
+import { PRESSED, PUSHED, PUSHED_ASLOPE } from '../config/hands';
 import { GOES, SAYS } from '../config/sayings';
 import {
   type Figures,
@@ -10,6 +17,26 @@ import {
   type Teller,
   type Told,
 } from './teller';
+
+/** Which way whatever is loose falls, in a figure and in words. */
+type WayDown = { sign: Figures[number]; way: string };
+
+/** Which way down is by each pull; null for one that nobody has to be told of. */
+export const WAYS_DOWN: Record<Pull, WayDown | null> = {
+  none: null,
+  down: null,
+  left: { sign: 'left', way: 'TO THE LEFT' },
+  right: { sign: 'right', way: 'TO THE RIGHT' },
+  centre: { sign: 'together', way: 'TO THE MIDDLE' },
+  out: { sign: 'edge', way: 'TO THE EDGES' },
+  player: { sign: 'after', way: 'TOWARDS YOU, WHEREVER YOU ARE' },
+};
+
+/** The same where it is another every so often. */
+const ANOTHER_WAY: WayDown = {
+  sign: 'time',
+  way: 'THIS WAY, THEN THAT',
+};
 
 function pressed(deed: Deed): Figures {
   switch (deed.do) {
@@ -60,9 +87,17 @@ export function buttonTold({ design: { deed }, tell }: Teller): Told[] {
   return [tell(8.7, pressed(deed), PRESSED[deed.do], named, said)];
 }
 
-export function stickTold({ design: { control, kinds }, tell }: Teller): Told {
+export function stickTold({ design, tell }: Teller): Told {
+  const { control, kinds, laws } = design;
   const isPlain = control === 'walk' || control === 'float';
   const need = control === 'drop' ? 8.6 : isPlain ? 1 : 2.2;
+  const aslope = WAYS_DOWN[laws.pull] ?? (laws.turns > 0 ? ANOTHER_WAY : null);
+  if (isFaller(control) && aslope !== null) {
+    const { sign, way } = aslope;
+    const figures = ['stick', 'gives', YOU, 'falls', sign] as const;
+    const patterns = PUSHED_ASLOPE[control];
+    return tell(Math.max(6, need), figures, patterns, {}, { way });
+  }
   if (control !== 'swing') {
     return tell(need, ['stick', 'gives', YOU], PUSHED[control]);
   }

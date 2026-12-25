@@ -146,16 +146,14 @@ export function actTold(teller: Teller, need: number, act: Act): Told {
   const { who, whom, into, terms, why, isFatal } = act;
   const { tell, design } = teller;
   if (terms === 'row') {
-    const figures = [
-      'edge',
-      who,
-      whom,
-      'edge',
-      'gives',
-      into ?? 'gone',
-    ] as const;
+    const isRound = design.laws.pull === 'centre';
+    const end = isRound ? 'together' : 'edge';
+    const figures = [end, who, whom, end, 'gives', into ?? 'gone'] as const;
     const isPart = into === null && design.kinds[whom]?.form === 'tile';
-    const patterns = isPart ? SAYS.clears : SAYS.fills;
+    const [gone, done] = isRound
+      ? [SAYS.ringsGone, SAYS.rings]
+      : [SAYS.clears, SAYS.fills];
+    const patterns = isPart ? gone : done;
     const said = { do: verbOf(teller, act) };
     return tell(need, figures, patterns, { W: who, K: whom }, said);
   }

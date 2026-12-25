@@ -21,7 +21,7 @@ import { entry, gift, place, retired, taxed, waiting } from './table';
 /** What a player is given on the first day ever, and on a later one. */
 const FIRST_GIFT = 400;
 const DAILY_GIFT = 100;
-/** The most a gift may leave a player with: short of any room above floor 11. */
+/** The most a gift may leave a player with: short of any room above floor 10. */
 const GIFTED_TO = 400;
 /** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
 const GIFTS = 15;
