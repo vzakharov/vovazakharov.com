@@ -21,7 +21,7 @@ const HeadlessTimeoutError = errorClass('HeadlessTimeoutError');
  * Chromium's output is buffered rather than inherited, because several runs
  * share this stdout and interleaved chatter names no page. A failed exit's
  * message carries its stderr, under the command line with the page's URL; a
- * timeout's is its cause.
+ * timeout carries it as its cause.
  */
 async function attempt({
   chromium,
