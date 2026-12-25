@@ -10,6 +10,7 @@ import {
   type Deed,
   type Drive,
   type Effect,
+  type Falling,
   type Gait,
   type Kind,
   type KindId,
@@ -78,6 +79,8 @@ export type Draft = {
   /** The bodies whose gait goes by the control and the plan, and those nobody has told what to do. */
   loose: Set<KindId>;
   idle: Set<KindId>;
+  /** What the player falls as, where they do. */
+  falling: Falling | null;
 };
 
 /** The tile every arena is built of; a plan that has none leaves it unused. */
@@ -111,6 +114,7 @@ export const blankDraft = (rolls: Rolls, heat: number): Draft => ({
   plans: PLANS,
   loose: new Set(),
   idle: new Set(),
+  falling: null,
 });
 
 /** How many kinds a gene may still count on having room for. */
@@ -262,7 +266,8 @@ export function strike(
   change: Change,
   { terms = 'any', cost = () => [] }: StrikeOptions = {},
 ): void {
-  const agentIsTile = tileIn(draft, agent) !== null;
+  // In a row it is the tile that does it, and no body has to meet it.
+  const agentIsTile = terms !== 'row' && tileIn(draft, agent) !== null;
   const [a, b] = agentIsTile ? [change.of, agent] : [agent, change.of];
   const [who, whom]: [Which, Which] = agentIsTile ? ['b', 'a'] : ['a', 'b'];
   when(
@@ -285,6 +290,14 @@ export function hurts(draft: Draft, foe: KindId): void {
   draft.leads.push({ a: YOU, b: foe, weight: -0.6 });
 }
 
+/** Takes back that the player ends on `kind`. */
+export function spare(draft: Draft, kind: KindId): void {
+  draft.rules = draft.rules.filter(
+    ({ a, b, why }) => a !== YOU || b !== kind || why !== 'peril',
+  );
+  draft.leads = draft.leads.filter(({ a, b }) => a !== YOU || b !== kind);
+}
+
 export const leads = (
   draft: Draft,
   a: KindId,
@@ -299,7 +312,3 @@ export const isMet = ({ rules }: Draft, kind: KindId): boolean =>
   rules.some(({ a, b }) => a === YOU && b === kind);
 
 export const score = (points: number): Effect => ({ do: 'score', points });
-
-/** Whether the ground is the kind that is dug, and so everything is buried in it. */
-export const isBuried = (draft: Draft): boolean =>
-  tileIn(draft, WALL)?.dug === true;

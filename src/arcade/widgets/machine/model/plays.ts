@@ -2,7 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { CRITIC_SEED } from '@/arcade/entities/game';
 
-import { expertsHands } from './attract';
+import { expertsHands } from './experts-hands';
+import type { Cast } from './holding';
 import type { Heard, Held, Play } from './machine';
 import { type Hands, sessionOf } from './session';
 
@@ -16,38 +17,43 @@ type PlayOf = {
   heard: Heard;
   seed: number;
   /** What plays instead of whoever holds the panel; null for them. */
-  hands: Hands | null;
+  hands: Hands<Cast> | null;
 };
 
 function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
-  const { game, picture, sound, words, verdict } = held;
-  // The critic was shown the first round alone.
-  const isUnbeaten = hands === null && verdict?.fault === 'hopeless';
+  const { acts, verdicts } = held;
+  /** Whether winning `act` is more than the critic's best could do: it was shown the first time round alone. */
+  const isUnbeaten = (act: Cast, round: number): boolean =>
+    hands === null &&
+    round <= acts.length &&
+    verdicts.get(act)?.fault === 'hopeless';
   const session = sessionOf({
-    game,
-    picture,
-    voice: heard && sound.play(heard.context, heard.out),
+    acts,
+    voiceOf: ({ sound }) => heard && sound.play(heard.context, heard.out),
     seed,
+    areDoorsAlike: hands !== null,
     says: {
-      ...words,
-      won: (round) => (isUnbeaten && round === 1 ? FEAT : words.won),
+      won: (act, round) => (isUnbeaten(act, round) ? FEAT : act.words.won),
+      lost: ({ words }) => words.lost,
     },
   });
-  const isWon = (): boolean => {
-    const { round, status } = session.standing();
-    return round > 1 || status === 'won';
+  let isFeat = false;
+  /** Whether the expert, whose moves are for one time round, has none left. */
+  const isShown = (): boolean => {
+    const { status, round } = session.standing();
+    if (status === 'playing' || !acts.includes(session.act())) return false;
+    return status === 'lost' || round >= acts.length;
   };
   return {
     frame: (seconds, input, glass) => {
       session.run(Math.min(seconds, LONGEST_FRAME), hands ?? input);
+      const { status, round } = session.standing();
+      isFeat ||= status === 'won' && isUnbeaten(session.act(), round);
       session.paint(glass);
     },
     ...pick(session, 'standing', 'dispose'),
-    isFeat: () => isUnbeaten && isWon(),
-    isOver:
-      hands === null
-        ? session.isOver
-        : () => session.standing().status !== 'playing',
+    isFeat: () => isFeat,
+    isOver: hands === null ? session.isOver : isShown,
   };
 }
 

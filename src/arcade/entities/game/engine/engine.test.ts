@@ -1,45 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { chanceAt } from '@/arcade/shared/chance';
-
 import { DESIGNS } from './designs.test-kit';
-import {
-  begin,
-  bodiesSeen,
-  copyWorld,
-  gameOf,
-  STICKS,
-  TELL_NOBODY,
-  tick,
-  type World,
-} from './index';
+import { fumble } from './fumble.test-kit';
+import { begin, bodiesSeen, copyWorld, gameOf, type World } from './index';
 
 const bytesOf = ({ buffer }: World): string =>
   Buffer.from(buffer).toString('base64');
-
-/** Plays `ticks` ticks of `world` by a hand that `seed` moves. */
-function fumble(
-  game: ReturnType<typeof gameOf>,
-  world: World,
-  ticks: number,
-  seed: number,
-): void {
-  let throws = 0;
-  const chance = (): number => {
-    throws += 1;
-    return chanceAt(seed, throws);
-  };
-  let held = 0;
-  for (let n = 0; n < ticks; n += 1) {
-    if (n % 8 === 0) {
-      held =
-        (STICKS[Math.floor(chance() * STICKS.length)] ?? 0) |
-        (chance() < 0.3 ? 16 : 0);
-    }
-    tick(game, world, held, TELL_NOBODY);
-  }
-}
 
 for (const [name, design] of Object.entries(DESIGNS)) {
   describe(name, () => {

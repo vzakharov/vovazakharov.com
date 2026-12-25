@@ -2,12 +2,17 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { type Gamepadded, heldOf, PAD_KEYS, padOf } from '../lib/pad';
 
-export type Pad = CanDispose & {
-  /** What is held on the stick and the button now, as `PAD`'s bits. */
-  read: () => number;
-  /** Holds `bits` as well, for a stick and a button on screen, until told others. */
+/** What a stick and a button on screen are told to. */
+export type Holding = {
+  /** Holds `bits`, `PAD`'s, for them, until told others. */
   hold: (bits: number) => void;
 };
+
+export type Pad = CanDispose &
+  Holding & {
+    /** What is held on the stick and the button now, as `PAD`'s bits. */
+    read: () => number;
+  };
 
 /** The gamepads there are, none in a browser that knows of none. */
 const gamepads = (): ReadonlyArray<Gamepadded | null> =>

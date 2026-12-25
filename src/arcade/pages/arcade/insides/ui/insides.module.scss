@@ -1,0 +1,265 @@
+// The board behind the door: green lacquer, copper under it, white print on it.
+.insides {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--aside);
+  padding: 24px 28px 90px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(
+        circle,
+        #d9b45a 0 1.6px,
+        #08331f 1.7px 3px,
+        transparent 3.2px
+      )
+      0 0 / 36px 36px,
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 33px,
+      rgb(94 190 110 / 13%) 33px 36px
+    ),
+    linear-gradient(200deg, #0f5a36, #07351f 70%);
+  box-shadow: -14px 0 40px rgb(0 0 0 / 60%);
+  color: #ecfbe9;
+  touch-action: pan-y;
+  animation: swing 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 100% 50%;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    margin: 0;
+    font: 700 clamp(24px, 2.3vw, 34px) / 1 var(--font-label);
+  }
+
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: perspective(1400px) rotateY(-70deg);
+    opacity: 0;
+  }
+}
+
+.act {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 5px;
+  background: #ecfbe9;
+  color: #07351f;
+  font: 600 17px/1 var(--font-label);
+  cursor: pointer;
+
+  &:hover {
+    background: #ffe27a;
+  }
+}
+
+.paper {
+  padding: 16px 18px 12px;
+  background: linear-gradient(96deg, #f8efd8, #efe2c2);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 40%);
+  color: #23180c;
+
+  textarea {
+    field-sizing: content;
+    display: block;
+    width: 100%;
+    min-height: 3.9em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 clamp(18px, 1.55vw, 22px) / 1.3 var(--font-typed);
+    resize: none;
+    user-select: text;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &:has(textarea:focus-visible) {
+    outline: 3px solid #fff;
+  }
+
+  button {
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #7c2b12;
+    font: 600 16px/1 var(--font-label);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}
+
+.trouble {
+  margin: 8px 0 0;
+  color: #b0121f;
+  font-weight: 600;
+}
+
+.plain {
+  max-width: 60ch;
+  margin: 16px 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.gloss {
+  position: sticky;
+  z-index: 2;
+  top: -24px;
+  min-height: 2.9em;
+  margin: 0 -28px 8px;
+  padding: 10px 28px;
+  background: #062a19;
+  color: #cdebcb;
+
+  b {
+    color: #ffe27a;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: 6px 0;
+
+  h3 {
+    margin: 0;
+    font: 600 18px/44px var(--font-label);
+  }
+}
+
+.chips {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  margin: 18px 0;
+
+  label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  input {
+    height: 44px;
+    accent-color: #ffe27a;
+    user-select: text;
+  }
+
+  input:not([type='range']) {
+    width: 8.5em;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #04190f;
+    color: #ff5b3d;
+    font: 700 20px/1 var(--font-typed);
+    text-shadow: 0 0 8px #ff3b1f;
+  }
+
+  output {
+    min-width: 2.4em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.fold {
+  margin-top: 14px;
+  padding: 0 16px;
+  background: rgb(3 24 14 / 66%);
+
+  summary {
+    padding: 13px 0;
+    font-size: 19px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  dl {
+    margin: 0 0 14px;
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    border-top: 1px solid rgb(236 251 233 / 18%);
+  }
+
+  dd {
+    margin: 0;
+    color: #ffe27a;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .act,
+  .chips {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .insides {
+    top: 44dvh;
+    width: 100%;
+    padding: 16px 16px 84px;
+    box-shadow: 0 -14px 40px rgb(0 0 0 / 60%);
+  }
+
+  .gloss {
+    top: -16px;
+    margin: 0 -16px 8px;
+    padding: 8px 16px;
+  }
+
+  .row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insides {
+    animation: none;
+  }
+}

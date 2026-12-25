@@ -13,7 +13,7 @@ import {
 } from '../lib/scale';
 import { type Line, type Motif, type Tone, turnedBy } from './motif';
 import type { Bars } from './note';
-import { inRow, stepsOf, stressOf } from './rhythm';
+import { endToEnd, stepsOf, stressOf } from './rhythm';
 
 /** From the degree that was sung last. */
 type Coming = { last: number };
@@ -148,7 +148,7 @@ function resting(
   // A breath: the last beat is left to whoever goes on.
   const held = steps - beat - (metre.beats.at(-1) ?? 0);
   const way = last >= to ? 1 : -1;
-  const spans = inRow([...lengths, Math.max(4, held)]);
+  const spans = endToEnd([...lengths, Math.max(4, held)]);
   const down = [to];
   for (let at = to + way; down.length < spans.length; at += way) {
     if (!mode.skips.includes(roundTo(at, 7))) down.unshift(at);

@@ -156,6 +156,7 @@ export const MANNERS: Record<Control, readonly string[]> = {
   turret: ['SPINNING', 'SITTING', 'REVOLVING'],
   tilt: ['TILTED', 'ROLLING', 'TUMBLING'],
   hand: ['INVISIBLE', 'HOVERING', 'GHOSTLY'],
+  drop: ['FALLING', 'PLUMMETING', 'STACKING'],
 };
 
 /** And what sort it is besides. */

@@ -1,7 +1,7 @@
 import type { Law } from '../config/boards';
 import { highpass, lowpass, peaking } from '../lib/filters';
 import { oscillatorOf } from '../lib/oscillator';
-import type { Cabinet, Chip } from './chip';
+import type { Chip, Housing } from './chip';
 import { hzOf, type Row, type Track } from './track';
 
 /** Sound as numbers: what a browser's buffer can be filled with. */
@@ -25,7 +25,7 @@ function forceOf(law: Law, volume: number): number {
 /** `samples` as they come out of the cabinet, in place. */
 export function boxed<T extends Float32Array>(
   samples: T,
-  { lowCut, highCut, ring }: Cabinet,
+  { lowCut, highCut, ring }: Housing,
   rate: number,
 ): T {
   const deep = highpass(lowCut, 0.75, rate);
@@ -42,12 +42,20 @@ export function boxed<T extends Float32Array>(
   return samples;
 }
 
+/** `rows` as far as anything is heard of them, and one more to die away in. */
+const heardOf = (law: Law, rows: readonly Row[]): readonly Row[] =>
+  rows.slice(
+    0,
+    rows.findLastIndex(({ volumeStep }) => forceOf(law, volumeStep) > 0) + 2,
+  );
+
 /** What `track` sounds like from the chip's own cabinet at `rate`, about full scale at volume 15. */
 export function voiced(
-  { law, frameRate, cabinet }: Chip,
-  { wave, rows }: Track,
+  { law, frameRate, housing }: Chip,
+  { wave, rows: all }: Track,
   rate: number,
 ): Samples {
+  const rows = heardOf(law, all);
   const samples = new Float32Array(
     Math.round((rows.length / frameRate + TAIL) * rate),
   );
@@ -74,5 +82,5 @@ export function voiced(
       samples[i] = next(step + steeper * gone, colour) * (force + slope * gone);
     }
   }
-  return boxed(samples, cabinet, rate);
+  return boxed(samples, housing, rate);
 }

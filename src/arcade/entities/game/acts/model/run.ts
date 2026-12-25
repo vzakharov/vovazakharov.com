@@ -1,0 +1,151 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  begin,
+  blankWorld,
+  comeOut,
+  copyWorld,
+  type Game,
+  type Happening,
+  isUnderWay,
+  type Standing,
+  standingOf,
+  type Tell,
+  tick,
+  type World,
+} from '../../engine';
+
+/** An act made ready to be played, with whatever else its player keeps by it. */
+export type Staged<Act> = { game: Game; inside: Act | null };
+
+/** An act under way: `out` is the one it is behind a door of. */
+type Scene<Act> = {
+  act: Act;
+  world: World;
+  /** The lives it was begun with. */
+  lives: number;
+  /** How many of its doors have been gone through. */
+  entered: number;
+  /** How it was before its last tick, for one with doors: where a player who loses in there comes out. */
+  before: World | null;
+  out: Scene<Act> | null;
+};
+
+/** A whole game under way, act after act and behind its doors. */
+export type Run<Act> = {
+  /** The act that is on, and how it stands. */
+  now: () => { act: Act; world: World };
+  /** Runs the act that is on by one tick; nothing once it is over. */
+  tick: (input: number, tell: Tell) => void;
+  /** How the whole game stands: the lives and the round are the game's, the rest the act's. */
+  standing: () => Standing;
+  /** Goes on to what follows an act that is over; false where nothing does, the last life being spent. */
+  goOn: (tell: Tell) => boolean;
+  /** Whether nothing follows. */
+  isOver: () => boolean;
+};
+
+/** Seeds between two games behind doors of one act: another lie of the same land behind each. */
+const NEXT_DOOR = 101;
+
+/**
+ * A game of `acts` from its beginning, all its luck drawn from `seed`. The acts
+ * come round again once the last is won, each time harder. A life lost behind
+ * a door is lost out here as well, and puts the player back out. `apart` 0 has
+ * every door open on the very same game, for moves that know no other.
+ */
+export function runOf<Act extends Staged<Act>>(
+  acts: readonly Act[],
+  seed: number,
+  apart = NEXT_DOOR,
+): Run<Act> {
+  const actOf = (round: number): Act => {
+    const act = acts[(round - 1) % acts.length];
+    if (act === undefined) throw new Error('A game of no acts');
+    return act;
+  };
+  /** How many times the acts have come round. */
+  const turnOf = (round: number): number =>
+    1 + Math.floor((round - 1) / acts.length);
+
+  let round = 1;
+  const sceneOf = (
+    act: Act,
+    own: number,
+    carried: { score: number; lives: number } | null,
+    out: Scene<Act> | null,
+  ): Scene<Act> => {
+    const world = begin(act.game, own, turnOf(round), carried);
+    const { lives } = standingOf(act.game, world);
+    const before = act.inside === null ? null : blankWorld();
+    return { act, world, lives, entered: 0, before, out };
+  };
+  let now = sceneOf(actOf(round), seed, null, null);
+
+  /** How the act that is on stands; one behind a door is lost with the first life. */
+  const standing = (): Standing => {
+    const { act, world, lives, out } = now;
+    const stands = standingOf(act.game, world);
+    const isThrownOut = out !== null && stands.lives < lives;
+    return {
+      ...stands,
+      round,
+      status: isThrownOut ? 'lost' : stands.status,
+    };
+  };
+
+  const enter = (scene: Scene<Act>): void => {
+    const { act, world, entered } = scene;
+    if (act.inside === null) return;
+    const { score, lives } = standingOf(act.game, world);
+    scene.entered += 1;
+    const own = seed + entered * apart;
+    now = sceneOf(act.inside, own, { score, lives }, scene);
+  };
+
+  /** Puts the player back out of what is behind a door. */
+  const leave = (out: Scene<Act>, tell: Tell): void => {
+    const { score, status } = standing();
+    const isWon = status === 'won';
+    if (!isWon && out.before !== null) copyWorld(out.before, out.world);
+    comeOut(out.act.game, out.world, { score, isWon }, tell);
+    now = out;
+  };
+
+  const next = (): { round: number; lives: number } | null => {
+    const { status, lives } = standing();
+    if (status === 'won') return { round: round + 1, lives };
+    return lives > 1 ? { round, lives: lives - 1 } : null;
+  };
+
+  return {
+    now: () => pick(now, 'act', 'world'),
+    standing,
+    tick: (input, tell) => {
+      const scene = now;
+      if (standing().status !== 'playing') return;
+      const { act, world, before } = scene;
+      if (before !== null) copyWorld(world, before);
+      const heard = new Set<Happening>();
+      tick(act.game, world, input, (what, ...where) => {
+        heard.add(what);
+        tell(what, ...where);
+      });
+      if (heard.has('enter')) enter(scene);
+    },
+    goOn: (tell) => {
+      if (now.out !== null) {
+        leave(now.out, tell);
+        return true;
+      }
+      const after = next();
+      if (after === null) return false;
+      const { score } = standing();
+      const { lives } = after;
+      ({ round } = after);
+      now = sceneOf(actOf(round), seed, { score, lives }, null);
+      return true;
+    },
+    isOver: () => now.out === null && !isUnderWay(now.world) && next() === null,
+  };
+}

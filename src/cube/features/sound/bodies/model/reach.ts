@@ -74,7 +74,7 @@ export const cutoffAt = ({ sidesOff, walls }: Reach): number =>
   (1 + sidesOff / AIR);
 
 /** The share of it that is the rooms between answering, 0 to 1. */
-export const reverbAt = ({ sidesOff }: Reach): number =>
+const reverbAt = ({ sidesOff }: Reach): number =>
   clamp01(0.3 + 0.35 * sidesOff);
 
 /** How a source at `from` is placed for the ear, whatever its level. */

@@ -15,7 +15,7 @@ import {
   YOU,
 } from '../../design';
 import { cellAt, gapAcross, gapAlong, isOpen, lay, OFF, rowOf } from './board';
-import { bring, NOBODY, pick, remove } from './bodies';
+import { bring, NOBODY, pick, remove, removeAll } from './bodies';
 import { ridersOf } from './carrying';
 import type { Game, Tell } from './game';
 import { bringIn } from './places';
@@ -49,6 +49,9 @@ export const HUSHED = 10;
 /** How many ticks what is flung goes where it was flung. */
 const REELS = 9;
 
+/** How many ticks nothing harms whoever comes out of a game within the game. */
+const DAZZLED = TICKS * 1.5;
+
 /** One meeting: `a` a body, and `b` a body, or, that being `NOBODY`, the tile in `cell`. */
 export type Meeting = { a: number; b: number; cell: number };
 
@@ -73,7 +76,7 @@ export const spot = (
 export function die(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.safe) > 0 || kindOf(world, PLAYER) !== YOU) return;
   tell('die', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
-  remove(game, world, PLAYER);
+  removeAll(game, world, YOU);
   world.whole[AT.lives] = whole(world, AT.lives) - 1;
   world.whole[AT.away] = TICKS;
   world.whole[AT.peg] = 0;
@@ -95,7 +98,7 @@ export function end(
     return;
   }
   const body = to === 'a' ? a : b;
-  if (body === PLAYER) {
+  if (kindOf(world, body) === YOU) {
     die(game, world, tell);
     return;
   }
@@ -307,6 +310,12 @@ export function apply(
         x,
         y,
       );
+      return;
+    }
+    case 'enter': {
+      // Coming out again, they have not seen what goes on out here for a while.
+      world.whole[AT.safe] = Math.max(whole(world, AT.safe), DAZZLED);
+      tell('enter', YOU, x, y);
       return;
     }
     default: {

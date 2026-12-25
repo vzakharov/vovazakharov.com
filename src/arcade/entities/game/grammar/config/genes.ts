@@ -51,6 +51,8 @@ export type AimGene = (typeof AIMS)[number];
 /** What makes something of a thing, and whoever it leaves needing to be moved. */
 export const CHANGES = [
   'touch',
+  /** By going into it, and winning the game that is in there. */
+  'enter',
   /** From above. */
   'stomp',
   /** In a dash. */
@@ -77,6 +79,8 @@ export const CHANGES = [
   'pit',
   /** By fire, which goes from one to the next. */
   'kindle',
+  /** With the whole row it is in, once that is full. */
+  'row',
 ] as const;
 export type ChangeGene = (typeof CHANGES)[number];
 
@@ -109,7 +113,7 @@ export const MOVES = [
 export type MoveGene = (typeof MOVES)[number];
 
 /** What lays a tile where there was none. */
-export const LAYS = ['trail', 'lay', 'build'] as const;
+export const LAYS = ['trail', 'lay', 'build', 'drop'] as const;
 export type LayGene = (typeof LAYS)[number];
 
 /**

@@ -338,8 +338,7 @@ export function CubeCanvas({
         prompt={offer === null && !inventoryOpen ? matches : null}
         isTaxRead={isRead && offer === null && !inventoryOpen}
         onBack={goOn}
-        {...{ pill }}
-        isHandsUp={isHandsUp || isSeated}
+        {...{ pill, isHandsUp, isSeated }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}
         answers={touch ? tapped.answers : KEYS}

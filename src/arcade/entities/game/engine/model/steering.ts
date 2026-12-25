@@ -13,6 +13,7 @@ import { BEAT } from './drives';
 import type { Game, Tell } from './game';
 import { isPressed, stickOf } from './input';
 import { type Bump, PULL, pullAt, setOff } from './motion';
+import { guidePiece } from './piece';
 import {
   AT,
   GROUNDED,
@@ -302,6 +303,10 @@ export function steerPlayer(
       const turned = (heading + sx + HEADINGS) % HEADINGS;
       setMark(world, PLAYER, HEADING, turned);
       setVelocity(world, 0, 0);
+      return;
+    }
+    case 'drop': {
+      guidePiece(game, world, tell);
       return;
     }
     case 'tilt': {

@@ -10,7 +10,7 @@ import { SCENE_TARGETS } from './programs';
 /** What draws machines' glasses, and the light they throw. */
 export type GlassProgram = {
   /** Group 1 of both: a machine's picture and marquee, their sampler, and its light. */
-  layout: GPUBindGroupLayout;
+  bindings: GPUBindGroupLayout;
   glass: GPURenderPipeline;
   thrown: GPURenderPipeline;
 };
@@ -72,5 +72,5 @@ export async function compileGlass(
       false,
     ),
   ]);
-  return { layout, glass, thrown };
+  return { bindings: layout, glass, thrown };
 }

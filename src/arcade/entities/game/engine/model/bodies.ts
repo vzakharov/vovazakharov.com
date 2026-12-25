@@ -41,7 +41,7 @@ export function chance(world: World): number {
 export const pick = (world: World, below: number): number =>
   Math.floor(chance(world) * below);
 
-/** How far one of `kind` goes in a tick of this round. */
+/** How far one of `kind` goes in a tick of this round; what the player does not set the pace of goes faster in each. */
 export function paceOf(
   { bodies, design }: Game,
   world: World,
@@ -49,7 +49,8 @@ export function paceOf(
 ): number {
   const speed = (bodies[kind]?.speed ?? 0) / TICKS;
   const role = bodies[kind]?.role;
-  if (role === 'you' || role === 'shot') return speed;
+  const isOwn = role === 'you' && design.control !== 'drop';
+  if (isOwn || role === 'shot') return speed;
   const rounds = whole(world, AT.round) - 1;
   return speed * Math.min(2, 1 + design.quickens * rounds);
 }
@@ -120,6 +121,13 @@ export function remove(game: Game, world: World, body: number): void {
   const again = game.bodies[kind]?.stock.again ?? 0;
   if (again > 0 && whole(world, AT.due + kind) === 0) {
     world.whole[AT.due + kind] = whole(world, AT.tick) + again;
+  }
+}
+
+/** Takes every body of `kind` out of the world. */
+export function removeAll(game: Game, world: World, kind: KindId): void {
+  for (let body = 0; body < whole(world, AT.bodies); body += 1) {
+    if (kindOf(world, body) === kind) remove(game, world, body);
   }
 }
 

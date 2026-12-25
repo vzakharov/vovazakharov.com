@@ -23,7 +23,7 @@ const side: Facet = {
 /** A cabinet against the room's west wall, its glass facing east. */
 const standing: Cabinet = {
   room,
-  nth: 0,
+  ordinal: 0,
   glass: {
     room,
     normal: [1, 0, 0],
@@ -58,7 +58,7 @@ const body: Pose = {
   eyeAbove: 0.32,
   scale: 1,
 };
-const machines = [{ cabinet: standing }];
+const machines = [{ built: standing }];
 
 describe('sitting down to a machine', () => {
   it('is offered to a body near its front that looks at it', () => {
@@ -89,8 +89,8 @@ describe('sitting down to a machine', () => {
         ],
       },
     };
-    const taken = takenFrom(body, [{ cabinet: farther }, ...machines]);
-    assert.equal(taken?.cabinet, standing);
+    const taken = takenFrom(body, [{ built: farther }, ...machines]);
+    assert.equal(taken?.built, standing);
   });
 });
 

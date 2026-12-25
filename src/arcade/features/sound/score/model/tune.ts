@@ -13,10 +13,11 @@ import { hardship } from './critic';
 import { dressed } from './dress';
 import { chordsOf } from './harmony';
 import { graced, melodyOf } from './melody';
-import { drawn, type Line, type Motif } from './motif';
+import { drawn, type Line, type WithMotif } from './motif';
 import {
   type Bars,
   type Ground,
+  type Looping,
   type Note,
   type Pace,
   type Passage,
@@ -28,9 +29,7 @@ import { barOf, paletteOf, stepsOf } from './rhythm';
 export type TuneKind = 'tune' | 'groove' | 'round' | 'drift';
 
 /** A tune's two halves, before anything is set under them. */
-type Theme = Record<'tells' | 'leaves', Bars & { line: Line }> & {
-  motif: Motif;
-};
+type Theme = WithMotif & Record<'tells' | 'leaves', Bars & { line: Line }>;
 
 /** How many themes are tried for each that is kept. */
 const TRIES = 16;
@@ -111,7 +110,7 @@ function* bestTheme(
     const theme = tried(n);
     const hard = hardOf(theme);
     if (hard < least) [best, least] = [theme, hard];
-    if (n % 2 === 1) yield;
+    yield;
   }
   return best;
 }
@@ -172,7 +171,7 @@ const busyOf = (kind: TuneKind, { haste, calm }: Temper, rolls: Rolls) =>
     : 0.25 + 0.4 * haste - 0.15 * calm + 0.25 * rolls.share('busy');
 
 /** What a score is made out of, and its parts in the order they go round. */
-export type Material = { motif: Motif; loop: readonly Passage[] };
+export type Material = WithMotif & Looping;
 
 /** A tune by dice. */
 export function* tuneOf(

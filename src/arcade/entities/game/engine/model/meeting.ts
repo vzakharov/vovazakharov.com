@@ -1,6 +1,6 @@
 import { downOf, eastOf } from '@/arcade/shared/headings';
 
-import { NOTHING, type Rule } from '../../design';
+import { NOTHING, type Rule, YOU } from '../../design';
 import { cellAt, gapAcross, gapAlong, OFF } from './board';
 import { apart, NOBODY } from './bodies';
 import { apply, end, HUSHED, type Meeting, other, spot } from './effects';
@@ -16,7 +16,6 @@ import {
   MOST_KINDS,
   MX,
   MY,
-  PLAYER,
   real,
   setMark,
   tileAt,
@@ -52,10 +51,10 @@ function meets(
   return dx * eastOf(facing) + dy * downOf(facing) > 0.2;
 }
 
-/** Whether a rule would end the player as `to` of the meeting. */
-const endsPlayer = ({ does }: Rule, { a, b }: Meeting): boolean =>
+/** Whether a rule between `kind` and what it met would end the player. */
+const endsPlayer = ({ a, b, does }: Rule): boolean =>
   does.some(
-    (effect) => effect.do === 'end' && (effect.to === 'a' ? a : b) === PLAYER,
+    (effect) => effect.do === 'end' && (effect.to === 'a' ? a : b) === YOU,
   );
 
 /** Does what the design says comes of a meeting, if anything: whether it did. */
@@ -73,18 +72,18 @@ export function meet(
   if (rules === null || rules === undefined) return false;
   const rule = rules.find((one) => meets(game, world, one, meeting));
   if (rule === undefined) return false;
-  if (endsPlayer(rule, meeting)) {
+  if (endsPlayer(rule)) {
     if (whole(world, AT.safe) > 0) return false;
     // While what hunts is scared, it is the one that ends.
     if (whole(world, AT.scared) > 0 && b !== NOBODY) {
-      end(game, world, meeting, a === PLAYER ? 'b' : 'a', tell);
+      end(game, world, meeting, kind === YOU ? 'b' : 'a', tell);
       apply(game, world, { do: 'score', points: 50 }, meeting, tell);
       return true;
     }
   }
   for (const effect of rule.does) apply(game, world, effect, meeting, tell);
   if (kindOf(world, a) === kind && b !== NOBODY) {
-    setMark(world, a, HUSH, a === PLAYER ? 0 : HUSHED);
+    setMark(world, a, HUSH, kind === YOU ? 0 : HUSHED);
     setMark(world, b, HUSH, HUSHED);
   }
   return true;

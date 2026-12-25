@@ -56,7 +56,7 @@ import { labelOf } from '@/cube/features/player';
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
-import { standingIn, type StandingMachine } from '../lib/standing-machines';
+import { standingIn, type WithMachines } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
 import type { Boards } from './board-textures';
@@ -109,6 +109,7 @@ export type RoomsInView = { rooms: Rooms };
  * the arcade machines standing in them.
  */
 export type Mesh = RoomsInView &
+  WithMachines &
   KnownOfRooms & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
@@ -117,7 +118,6 @@ export type Mesh = RoomsInView &
     plaques: (epochMs: number) => Plaques;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
-    machines: readonly StandingMachine[];
   };
 
 /** Drawn from a mesh. */

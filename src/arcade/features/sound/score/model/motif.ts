@@ -11,6 +11,7 @@ export type Line = readonly Tone[];
 
 /** What a tune is made out of: a bar, and the bar that goes with it. */
 export type Motif = { says: Line; answers: Line };
+export type WithMotif = { motif: Motif };
 
 const lifted = (line: Line, by: number): Tone[] =>
   line.map((tone) => ({ ...tone, scaleDegree: tone.scaleDegree + by }));
