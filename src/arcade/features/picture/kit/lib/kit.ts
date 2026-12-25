@@ -42,6 +42,8 @@ export type Kit = Equipped &
     fine: Font;
     lettering: Lettering;
     layout: Layout;
+    /** Whether no wall of the board's own shows where it ends. */
+    isBare: boolean;
     /** One of several ways of saying a thing, thrown under `name`. */
     phrase: (name: string, ways: readonly [string, ...string[]]) => string;
   };
@@ -181,6 +183,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
       ...PLAINER[CHIPS[chip].develops],
     },
     goes: goesOf(design),
+    isBare: design.laws.edges !== 'wall' || design.board.wall === 0,
     phrase: (name, ways) => rolls.among(name, ways),
     isWire,
     layout: layoutOf({ ...machine, chip, view, font }),

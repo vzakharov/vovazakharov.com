@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
-import { CHIPS } from './hardware';
 import { VIEWS } from './kit';
 import {
+  CHIP_NAMES,
   crowdedOn,
   designOf,
   machineOf,
@@ -14,9 +14,6 @@ import {
 } from './machines.test-kit';
 import type { Scene } from './scene';
 import { paintBoot, pictureOf } from './show';
-
-const namesOf = <T extends string>(table: Record<T, unknown>): T[] =>
-  Object.keys(table).filter((name): name is T => name in table);
 
 const coloursOn = (glass: Uint32Array): number => new Set(glass).size;
 
@@ -31,7 +28,7 @@ describe('a machine’s picture', () => {
   const machine = machineOf(crowd);
   const scene = sceneOf(crowd);
 
-  for (const chip of namesOf(CHIPS)) {
+  for (const chip of CHIP_NAMES) {
     it(`shows a game on ${chip} however it is looked at`, () => {
       for (const view of VIEWS) {
         const picture = pictureOf(machine, { chip, view });

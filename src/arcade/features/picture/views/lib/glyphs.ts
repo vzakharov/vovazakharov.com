@@ -56,15 +56,14 @@ function layPipe(
 
 /** The board in letters, one to a cell, on a machine that has nothing else. */
 export function glyphsOf(kit: Kit): Painter {
-  const { cast, design, font, goes, layout, rolls } = kit;
+  const { cast, design, font, goes, isBare, layout, rolls } = kit;
   const { cell } = layout;
   const { laws, control } = design;
-  const { wide, tall, wall } = design.board;
+  const { wide, tall } = design.board;
   const board = boardIn(layout, design.board);
   const masonry = rolls.among('masonry', MASONRY);
   const ground = rolls.among('glyph/ground', GROUNDS);
   const isAimed = control === 'ship' || control === 'turret';
-  const isBare = laws.edges !== 'wall' || wall === 0;
 
   const boxOf = (column: number, row: number): Box => ({
     x: board.x + column * cell.wide,
@@ -171,8 +170,8 @@ export function glyphsOf(kit: Kit): Painter {
   };
 
   /** Which way the player is turned, as a line in the next cell that way. */
-  const layAim = (canvas: Canvas, { x, y, faces: heading }: Actor): void => {
-    const [dx, dy] = [eastOf(heading), downOf(heading)];
+  const layAim = (canvas: Canvas, { x, y, faces }: Actor): void => {
+    const [dx, dy] = [eastOf(faces), downOf(faces)];
     const next = cellOf({ x: x + dx * 1.2, y: y + dy * 1.2 });
     if (next === null) return;
     const steep = Math.abs(dy) / Math.max(0.01, Math.abs(dx));

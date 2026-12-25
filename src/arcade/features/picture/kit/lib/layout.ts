@@ -1,4 +1,4 @@
-import type { Box, Span } from '../../canvas';
+import { type Box, clamp, type Span } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import type { Machine } from '../../machine';
 import { breakable, type Font } from '../../type';
@@ -65,7 +65,7 @@ export function layoutOf({
   // The fewest lamps there are cannot spare one more between a letter and the board.
   const line = tall < 100 ? font.tall + 1 : font.leading + Number(tall === 240);
   const long = Math.max(...breakable(words.title).map((part) => part.length));
-  const letters = Math.max(NARROW, Math.min(BROAD, long));
+  const letters = clamp(long, NARROW, BROAD);
   const column = letters * font.perLetter + 6;
   const shares: ReadonlyArray<readonly [Arrangement, Box, readonly Box[]]> = [
     [

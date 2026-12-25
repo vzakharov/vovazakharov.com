@@ -1,6 +1,7 @@
 import {
   type Box,
   canvasOf,
+  clamp,
   cycled,
   fill,
   lay,
@@ -103,7 +104,7 @@ const gazeBy = ({ design, layout: { field } }: Kit, well: Well): Gaze => ({
     const { wide } = design.board;
     const you = playerSpot(scene, actors);
     return (x, y, over) => {
-      const share = Math.max(0, Math.min(1, y / tall));
+      const share = clamp(y / tall);
       const wall = pit + (mouth - pit) * share ** bend;
       const slope = ((mouth - pit) * bend * share ** (bend - 1)) / tall;
       const reach = wall * (1 - over * 0.12);

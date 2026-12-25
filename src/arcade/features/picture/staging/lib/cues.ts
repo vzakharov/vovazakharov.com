@@ -13,11 +13,11 @@ const POINTED = 70;
 /** A word over the player, all the bodies they are of, and an arrow down to them, while a round is new or they are new in it. */
 function pointersOf(
   { font, layout, sheet, view }: Kit,
-  { scene, tally: standing, actors }: Shown,
+  { scene, tally, actors }: Shown,
 ): Pop[] {
   // Out of the player's own eyes there is nobody to point at.
   if (view === 'cockpit') return [];
-  const { tick, safe } = standing;
+  const { tick, safe } = tally;
   const isNew = tick <= POINTED || safe;
   // Where nothing else of the player's own is seen, the arrow stays.
   const isKept = sheet.tells === 'hollow' || view === 'raised';

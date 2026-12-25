@@ -108,8 +108,8 @@ export function playerSpot(
 export type Shown = { scene: Playing; tally: Standing; actors: Actor[] };
 
 export function shownOf(kit: Kit, scene: Playing): Shown {
-  const standing = standingOf(scene.game, scene.world);
-  return { scene, tally: standing, actors: actorsOf(kit, scene, standing) };
+  const tally = standingOf(scene.game, scene.world);
+  return { scene, tally, actors: actorsOf(kit, scene, tally) };
 }
 
 /** Paints a game on the part of the canvas that is its own. */
