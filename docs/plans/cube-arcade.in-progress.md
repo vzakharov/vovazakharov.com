@@ -151,6 +151,25 @@ expert never beat and a player does is worth a mark of its own.
 Floor 10: 512 rooms a side, 262,144 rooms, and about one dead cabinet a room
 today (sampled over 576 rooms). Aimed at: four a room, about a million.
 
+> btw, among the known games, is there the following (fond memories, not sure
+> they were from arcades actually, I know them from DOS): digger, alley cat,
+> arcade volleyball, livingstone
+>
+> and.. there's no tetris among them :)
+
+None of the five is among the 26. What each lacks, and so what the language gets
+next:
+
+- **Tetris**: two laws. A thing made of several cells that falls and is turned
+  (a control, `drop`), and a row that goes when it is full (a link, `row`).
+- **Arcade Volleyball**, and Pong with it: somebody who wants the opposite of
+  what you want and bats the ball back (`rival`).
+- **Digger**: sayable,
+  `gather by touch against hunters with power as walk in solid`, but no number
+  tried holds yet; the bags that fall are missing.
+- **Alley Cat, Livingstone**: one room of each is sayable. Several screens with
+  a door between them are not, nor a pole to vault with.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
