@@ -295,3 +295,25 @@ second copy of any of them:
   the row holds it or whoever types it in. A place on `/arcade` is nobody
   else's, as on the floors where players do not meet.
 - `YOU` stays for whoever is not signed in.
+
+## Going into a game inside a game
+
+After playing one:
+
+> hm, the transition from game to inner game is not superb; it shows
+> instructions for the new game, which makes it feel as if you're lost; and
+> there's no animation to show "going inside a new game"
+
+Taken. Touching a door used to cut, within a frame, from the board to a whole
+page of rules for a board nobody had seen yet, and cut the sound of going in off
+as well. Now:
+
+- **The glass goes into the very thing that was touched.** Time stops, the
+  picture grows about that thing until it fills the glass, and the new board is
+  what was seen in it, growing. Winning or losing in there is the same the other
+  way about, back to the place it was entered from.
+- **No page of rules.** The new board stands still and is seen, with a small
+  window over it: what one is inside of, by picture and name, how to move where
+  that is new, what to do. It comes up once for each game.
+- **What one is inside of stays on the glass** as small pictures, one for each
+  game further in.
