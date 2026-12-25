@@ -111,7 +111,7 @@ function* bestTheme(
     const theme = tried(n);
     const hard = hardOf(theme);
     if (hard < least) [best, least] = [theme, hard];
-    if (n % 2 === 1) yield;
+    yield;
   }
   return best;
 }
