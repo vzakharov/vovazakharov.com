@@ -1,5 +1,3 @@
-import type { PenKind } from '../backend-protocol';
-
 /**
  * Everything a room can be furnished with. A floor's theme names the things
  * it holds and how many; the decor builds each from a few boxes.
@@ -71,11 +69,4 @@ export type Furnishing = {
   thing: Thing;
   /** How many of it a room holds on average: 0.2 is one room in five. */
   perRoom: number;
-};
-
-/** What there is in a floor's rooms. */
-export type Furnished = {
-  decor: readonly Furnishing[];
-  /** The kinds of pen lost about them, on the floor too: any kind, and on things alone, where it does not say. */
-  strewn?: readonly PenKind[];
 };

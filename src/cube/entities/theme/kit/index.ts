@@ -18,5 +18,10 @@ export {
   restroomScheme,
   schemeNumber,
 } from './model/schemes';
-export { type Floors, floorSource, type FloorTheme } from './model/theme';
+export {
+  type Floors,
+  floorSource,
+  type FloorTheme,
+  type Furnished,
+} from './model/theme';
 export { type Wgsl, wgsl } from '@/gpu/shared/shader';

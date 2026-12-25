@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
-import type { Furnished } from '@/cube/shared/lib/thing';
+import type { Furnished } from '@/cube/entities/theme';
 import {
   type Find,
   type LyingPen,

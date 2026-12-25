@@ -4,6 +4,7 @@ export {
   type Counter,
   type Exposed,
   floorSource,
+  type Furnished,
   GRADE,
   RESTROOM,
   type RestroomScheme,

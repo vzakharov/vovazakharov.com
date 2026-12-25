@@ -3,7 +3,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
-import type { Furnished, Furnishing } from '@/cube/shared/lib/thing';
+import type { Furnishing } from '@/cube/shared/lib/thing';
+import type { Furnished } from '@/cube/entities/theme';
 import {
   type Find,
   inkOf,

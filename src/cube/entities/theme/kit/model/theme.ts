@@ -2,12 +2,20 @@ import type { Named } from '@/kernel/shared/typings';
 
 import { assemble, vec3f, type Wgsl, wgsl } from '@/gpu/shared/shader';
 
+import type { PenKind } from '@/cube/shared/backend-protocol';
 import type { Sound } from '@/cube/shared/lib/acoustics';
 import type { Rgb } from '@/cube/shared/lib/colour';
-import type { Furnished } from '@/cube/shared/lib/thing';
+import type { Furnishing } from '@/cube/shared/lib/thing';
 
 import { CORE } from '../lib/core';
 import { STUFF } from '../lib/stuff.shader.generated';
+
+/** What there is in a floor's rooms. */
+export type Furnished = {
+  decor: readonly Furnishing[];
+  /** The kinds of pen lost about them, on the floor too: any kind, and on things alone, where it does not say. */
+  strewn?: readonly PenKind[];
+};
 
 /**
  * One floor's look and sound, `name` the place in a word or three, as a
