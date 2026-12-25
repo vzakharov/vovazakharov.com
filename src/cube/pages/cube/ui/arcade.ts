@@ -17,11 +17,13 @@ import {
 } from '@/cube/entities/world';
 import type { Ears } from '@/cube/features/sound';
 
+import { absorbedNow, absorbedOn, UNABSORBED } from '../lib/absorption';
 import { type Awake, awakeFor, dueAt } from '../lib/awake';
 import { forward } from '../lib/camera';
 import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf } from '../lib/panel-controls';
 import type { StandingMachine, WithMachines } from '../lib/standing-machines';
+import { stillAsked } from '../lib/still-asked';
 import { seatFor, type Sitter } from './arcade-seat';
 import { callersOf } from './arcade-sound';
 import { watchingOf } from './arcade-watching';
@@ -39,6 +41,9 @@ type Sight = AtEpoch &
 
 /** How long a frame may spend on painting glasses, in milliseconds, past the first. */
 const PAINTING = 3;
+
+/** The most seconds one frame moves the player's absorption by. */
+const LONGEST = 0.1;
 
 /** How far off a stick and a button are still drawn, in room sides. */
 const TOLD_WITHIN = 1.6;
@@ -59,6 +64,10 @@ export type Arcade = Sitter & {
   offers: (pose: Pose, rather?: InRoom | null) => 'play' | 'taken' | null;
   /** Sits a body at `pose` down to the machine it could, if one is there and free. */
   take: (pose: Pose) => boolean;
+  /** How absorbed the player is by what they play, 0 to 1. */
+  absorbed: () => number;
+  /** Takes the player for `absorbed` whatever they do, until called with null. */
+  absorb: (absorbed: number | null) => void;
   /** Ends whatever is being played, the eye let go where it is. */
   quit: () => void;
 };
@@ -91,6 +100,17 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
   const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire);
   const callers =
     ears && callersOf(ears, machineAt, (id) => watching?.playAt(id) ?? null);
+  let absorption = UNABSORBED;
+  const still = stillAsked();
+  let staged: number | null = null;
+  /** When the player's absorption was last brought up to date. */
+  let attended = performance.now();
+  const attend = (): void => {
+    const at = performance.now();
+    const seconds = Math.min((at - attended) / 1000, LONGEST);
+    attended = at;
+    absorption = absorbedOn(absorption, seat.heed(), seconds, still.matches);
+  };
   const picture = blankGlass();
   const name = blankGlass(MARQUEE.wide, MARQUEE.tall);
   /** When each machine awake was last painted, on this page's own clock. */
@@ -166,6 +186,7 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
     frame: (sight) => {
       const { frame, seenFrom: pose, glasses, epochMs } = sight;
       standing = sight.machines;
+      attend();
       watching?.frame(standing);
       callers?.hear(standing, pose, epochMs, seat.played()?.id ?? null);
       if (standing.length === 0 && uploaded === null) return [];
@@ -194,6 +215,10 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
     offers,
     take: (pose) => offers(pose) === 'play' && seat.take(pose, standing),
     ...pick(seat, 'eye', 'getUp', 'hold'),
+    absorbed: () => staged ?? absorbedNow(absorption),
+    absorb: (absorbed) => {
+      staged = absorbed;
+    },
     quit: seat.dispose,
     dispose: () => {
       seat.dispose();

@@ -1,4 +1,4 @@
-import type { Control, Deed, Terms } from '../../../design';
+import type { Control, Deed, Faller, Terms } from '../../../design';
 
 /** What the stick does. */
 export const PUSHED: Record<Control, readonly string[]> = {
@@ -40,6 +40,13 @@ export const PUSHED: Record<Control, readonly string[]> = {
     'STEER AS YOU FALL. UP TURNS YOU. DOWN IS FASTER.',
     'YOU FALL. UP TURNS YOU ROUND. DOWN GETS IT OVER WITH.',
   ],
+};
+
+/** What the stick does for whoever falls some other way than straight down. */
+export const PUSHED_ASLOPE: Record<Faller, readonly string[]> = {
+  run: ['YOU FALL {way}. PUSH AWAY FROM THE GROUND TO JUMP.'],
+  flap: ['YOU FALL {way}. PUSH AWAY FROM THE GROUND TO FLAP.'],
+  drop: ['YOU FALL {way}. PUSH BACK TO TURN, ON TO GO FASTER.'],
 };
 
 /** What the button does. */

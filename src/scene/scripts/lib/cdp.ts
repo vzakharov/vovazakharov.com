@@ -201,6 +201,15 @@ export const WEBGPU_FLAGS: readonly string[] = [
   '--use-angle=vulkan',
 ];
 
+/**
+ * `WEBGPU_FLAGS` with ANGLE left on SwiftShader's GL, for a container whose
+ * Chromium presents nothing on ANGLE's Vulkan: there every screenshot of a
+ * WebGPU canvas is black, with no error. `launch` takes these on trust, unprobed.
+ */
+export const WEBGPU_GL_FLAGS: readonly string[] = WEBGPU_FLAGS.filter(
+  (flag) => !flag.startsWith('--use-angle='),
+);
+
 /** The ANGLE backend `launch` picks when its `flags` name none. */
 const SOFTWARE_ANGLE = '--use-angle=swiftshader';
 

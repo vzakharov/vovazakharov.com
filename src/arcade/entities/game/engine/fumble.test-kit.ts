@@ -1,6 +1,6 @@
 import { chanceAt } from '@/arcade/shared/chance';
 
-import { type Game, STICKS, TELL_NOBODY, tick, type World } from './index';
+import { type Game, STICKS, TELL_NOBODY, tick, type World } from '.';
 
 /** Plays `ticks` ticks of `world` by a hand that `seed` moves. */
 export function fumble(

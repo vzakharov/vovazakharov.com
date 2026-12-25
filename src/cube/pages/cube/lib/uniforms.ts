@@ -17,12 +17,16 @@ export type HandLit = { handLight: Glow | null };
 /** Both flames a frame is seen by: the nearest burning body's and the hand's. */
 export type FlameLit = Firelit & HandLit;
 
+/** How far the player has stopped noticing what they look through, 0 to 1, as `lib/absorption.ts` has it. */
+export type Absorbed = { absorbed: number };
+
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
  * vignette is the drowsy eye's.
  */
 type Framing = SeenOnScreen &
   FlameLit &
+  Absorbed &
   Vignetted & {
     /** The outside's lens as set for the frame; null for a floor's. */
     outside: OutsideLens | null;
@@ -38,6 +42,7 @@ export function uniformsOf({
   height,
   outside,
   vignette,
+  absorbed,
   fire,
   handLight,
 }: Framing): Float32Array<ArrayBuffer> {
@@ -48,7 +53,7 @@ export function uniformsOf({
   if (outside !== null) {
     data.set([outside.exposure, outside.eyelids, outside.indoors ?? 0], 24);
   }
-  data.set([vignette], 28);
+  data.set([vignette, absorbed], 28);
   data.set(fire, 32);
   if (handLight !== null) data.set([...handLight.off, handLight.bright], 36);
   return data;

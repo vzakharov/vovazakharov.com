@@ -1,3 +1,4 @@
+export { absorbedAfter } from './lib/absorption';
 export { adapted, lensAdapted } from './lib/adaptation';
 export { halfAcrossOf } from './lib/camera';
 export { dyingAt, eyeOf, stagedDeath } from './lib/dying';

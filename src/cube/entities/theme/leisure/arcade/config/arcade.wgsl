@@ -132,23 +132,25 @@ fn themeLight(s: Surf, m: Material) -> vec3f {
 }
 
 /// The frame on a picture tube: its glass bowed, its lines and its triads
-/// of phosphor showing, a brighter bar rolling down it. All of it faint: the
-/// machines' glasses are tubes themselves, and are read through this one.
+/// of phosphor showing, a brighter bar rolling down it. The machines' glasses
+/// are tubes themselves, so this one all but goes for whoever is absorbed in
+/// one: a trace of it stays, of its bow and its dark corners above all.
 fn themeLens(l: Lens) -> vec3f {
+  let shows = 1.0 - 0.92 * l.absorbed;
+  let frames = 1.0 - 0.55 * l.absorbed;
   let off = l.uv - 0.5;
-  let bowed = l.uv + off * dot(off, off) * 0.07;
-  let tube = Lens(bowed, l.pixel, l.size, l.time, l.hour);
-  let seen = through(tube, 0.35, 0.003) * 1.8;
-  let line = 0.94 + 0.06 * cos(l.pixel.y * 2.0944);
-  let triad = u32(l.pixel.x) % 3u;
-  let mask =
-    vec3f(
-      select(0.94, 1.06, triad == 0u),
-      select(0.94, 1.06, triad == 1u),
-      select(0.94, 1.06, triad == 2u),
-    );
+  let bowed = l.uv + off * dot(off, off) * 0.13 * frames;
+  var tube = l;
+  tube.uv = bowed;
+  let seen = through(tube, 0.45, 0.010 * shows) * 2.2;
+  // Both ripple about 1, so the frame keeps its mean light as they go; the
+  // eye sums light, not its display values, hence the rest of `mean`.
+  let mean = 0.76 - 0.02 * shows;
+  let line = 1.0 + 0.22 * shows * cos(l.pixel.y * 2.0944);
+  let triad = vec3u(u32(l.pixel.x) % 3u) == vec3u(0u, 1u, 2u);
+  let mask = 1.0 + shows * select(vec3f(-0.11), vec3f(0.22), triad);
   let roll =
-    1.0 + 0.04 * smoothstep(
+    1.0 + 0.06 * shows * smoothstep(
       0.08,
       0.0,
       abs(fract(l.uv.y - l.time * 0.11) - 0.5),
@@ -156,7 +158,8 @@ fn themeLens(l: Lens) -> vec3f {
   let edge = roundBox(bowed - 0.5, vec2f(0.5), 0.03);
   let glass = 1.0 - smoothstep(-0.012, 0.0, edge);
   return
-    (tonemap(seen) * line * mask * roll * vignette(l, 0.35) + grain(
+    (tonemap(seen) * mean * line * mask * roll * vignette(
       l,
-    ) * 0.015) * glass;
+      0.4 * frames,
+    ) + grain(l) * 0.025 * shows) * glass;
 }

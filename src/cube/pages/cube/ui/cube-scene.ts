@@ -142,7 +142,6 @@ export function mountCube(
   });
 
   const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
-
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (
@@ -244,6 +243,7 @@ export function mountCube(
     renderer.draw({
       ...seen,
       handLight,
+      absorbed: arcade.absorbed(),
       through: portal,
       fire: litFrom(built.pose, [...stagedFires, ...(walkers?.fires ?? [])]),
       clear: airAt(depth),
@@ -336,9 +336,11 @@ export function mountCube(
         emptied = null,
         door: held = null,
         handLight: lit = null,
+        absorbed = null,
       } = {},
     ) => {
       await firstFrame.promise;
+      arcade.absorb(absorbed);
       pose = next;
       stagedDoor = held;
       ownDoor = held;
