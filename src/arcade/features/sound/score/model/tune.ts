@@ -86,24 +86,8 @@ function themeOf(
   };
   return {
     motif,
-    tells: sungOver(
-      tells,
-      TELLINGS[
-        rolls.among('telling', [
-          'period',
-          'sentence',
-          'riddle',
-          'chant',
-          'ladder',
-        ] as const)
-      ],
-    ),
-    leaves: sungOver(
-      leaves,
-      LEAVINGS[
-        rolls.among('leaving', ['bridge', 'broad', 'chase', 'below'] as const)
-      ],
-    ),
+    tells: sungOver(tells, rolls.among('telling', Object.values(TELLINGS))),
+    leaves: sungOver(leaves, rolls.among('leaving', Object.values(LEAVINGS))),
   };
 }
 

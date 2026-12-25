@@ -12,10 +12,14 @@ const RANKS: Record<Note['part'], number> = {
 /** Steps a note is left to sound before a lesser one may take its channel. */
 const HEARD = 2;
 
+/** Steps a note of the tune lasts to be broken into a chord with what would sound beside it. */
+const BROKEN = 4;
+
 /**
  * `notes` in order and one at a time on each of the chip's channels, as few as
- * it has: a lesser part speaks only where a greater one has been heard, and
- * every note stops where the next on its channel begins.
+ * it has: a lesser part speaks only where a greater one has been heard, a
+ * chord that begins with a long note of the tune is broken into it, and every
+ * note stops where the next on its channel begins.
  */
 export function shared(
   notes: readonly Note[],
@@ -32,7 +36,17 @@ export function shared(
     if (before !== undefined) {
       const isUnder = RANKS[note.part] < RANKS[before.part];
       const since = note.at - before.at;
-      if (since === 0) continue;
+      if (since === 0) {
+        if (
+          before.part === 'lead' &&
+          note.part === 'chord' &&
+          before.long >= BROKEN
+        ) {
+          const apart = note.pitch - before.pitch;
+          before.also = [apart, ...note.also.map((more) => apart + more)];
+        }
+        continue;
+      }
       if (isUnder && since < Math.min(HEARD, before.long)) continue;
       before.long = Math.min(before.long, since);
     }
