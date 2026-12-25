@@ -82,10 +82,10 @@ republished as each package lands.
 > that while it all _looks_ true, there's really no meaning to whatever's
 > written (think playing a game in an unknown script/language)
 
-**Taken, for every machine.** A machine comes from a country that does not
-exist: `src/arcade/shared/tongue` rolls a script (its letters' strokes on the
-same net the picture's Latin is written on), a sound system and a word for every
-word. What follows from it:
+**Taken, for every machine** at first (below, for some). A machine comes from a
+country that does not exist: `src/arcade/shared/tongue` rolls a script (its
+letters' strokes on the same net the picture's Latin is written on), a sound
+system and a word for every word. What follows from it:
 
 - **The same word is always the same word** in a language, and a handful of
   languages come up again and again across the cube, so what means nothing at
@@ -98,6 +98,16 @@ word. What follows from it:
   button, this and that, what comes of it — beside words nobody can read, as on
   a cabinet shipped abroad.
 - Digits stay ours: a score has to be read.
+
+> ngl I like the english being there
+>
+> how did you come up with them
+
+Said over the first frames, whose words were placeholders. **So English is what
+most machines speak, and the scripts are for the strangest**: a language nobody
+knows becomes one more thing that goes with depth, which keeps both of his ideas
+and gives each its place. A machine's `tongue` is null for English. The rebus
+stays for all, since a card read at a glance is worth having in any language.
 
 ## The idea
 
