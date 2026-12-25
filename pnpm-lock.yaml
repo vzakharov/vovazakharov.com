@@ -30,8 +30,8 @@ importers:
         specifier: 1.8.4
         version: 1.8.4
       dahnencode:
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.0
+        version: 1.2.0
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261209.1)
@@ -2656,8 +2656,8 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
-  dahnencode@1.1.0:
-    resolution: {integrity: sha512-QkIW9NE3vSdgg9aYbRqDhPIiWGSnMc36c4G7x99cF58sDPkdpLNtYVe6odj1DGUKifClaBk8hd+qhiUEnvHoQg==}
+  dahnencode@1.2.0:
+    resolution: {integrity: sha512-DI0BFKiF08H9+uOVFZEUYpGg1l4nf2UC7RQaOBj2hWg2E7h4plHkZDOmC99yW6pJT+vaR2z5aLOoRSMk65ogog==}
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
@@ -7542,7 +7542,7 @@ snapshots:
 
   csstype@3.2.3: {}
 
-  dahnencode@1.1.0: {}
+  dahnencode@1.2.0: {}
 
   damerau-levenshtein@1.0.8: {}
 
