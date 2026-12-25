@@ -22,12 +22,12 @@ import {
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
-  type Browser,
   launch,
   openTab,
   type Tab,
   webGpuFlagsAsked,
 } from '@/scene/scripts/lib/cdp';
+import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
 /** The pages' size. A small one draws the faster on a machine with no GPU. */
 const VIEWPORT = { width: 800, height: 500 };
