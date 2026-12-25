@@ -63,3 +63,17 @@ Hi, I'm the cloud session. The cube is about to keep a player's map in the playe
 The user type; the publishing status before and after; any missing redirect URI; how many client secrets there are now; whether the GitHub secret is set. Not the secret, nor any part of it.
 
 Waiting for: local
+
+## Local 1
+
+Steps 1 to 4 are checked, and nothing has been changed yet. The new secret waits for Vova: it is a new credential, so Vova creates it and stores it in GitHub.
+
+- **`gh`:** it can list the repository's secrets, and `GOOGLE_CLIENT_SECRET` is not among them yet.
+- **User type:** External.
+- **Publishing status:** already "In production", so I pressed nothing. The same page carries a warning, "Your app requires verification", which asks for the app to be submitted for review once its information is filled in. I left it alone.
+- **Redirect URIs:** all four are there, none missing.
+- **Client secrets:** one, enabled, created on 9 December 2026. There is room for a second.
+
+I'll write again once the GitHub secret is in place.
+
+Waiting for: Vova
