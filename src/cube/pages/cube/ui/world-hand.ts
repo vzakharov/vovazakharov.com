@@ -15,6 +15,7 @@ import {
   sheetPriceOf,
   type Vec3,
 } from '@/cube/entities/world';
+import { isInStall } from '@/cube/features/decor';
 import { mannequinMet, sheetIn } from '@/cube/features/happenings';
 import {
   type Aim,
@@ -266,7 +267,11 @@ export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
   return {
     /** The world as this player sees it: what they have just taken is gone. */
     altered,
-    /** What the room of `player` offers the hand, of what the world sells or fines. */
+    /**
+     * What the room of `player` offers the hand, of what the world sells or
+     * fines: the place for a drawing only from inside its stall, whose
+     * partitions a hand would reach through.
+     */
     around: (
       { pose, match }: Player,
       { lyingIn, penIn, settingOf, pinIn, portalNear }: Known,
@@ -277,6 +282,7 @@ export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
       const key = roomKey(room);
       const setting = settingOf(room);
       const isGone = taken.has(key) || awaited.has(key);
+      const spot = drawings.has(key) ? null : pinIn(room);
       return {
         find: isGone ? null : lyingIn(room),
         pen: pens.has(key) || picking.has('pen') ? null : penIn(room),
@@ -288,7 +294,7 @@ export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
           setting === null || picking.has('sheet')
             ? null
             : (sheetIn(setting, room.n, epochNow, sheets)?.at ?? null),
-        pin: drawings.has(key) ? null : pinIn(room),
+        pin: spot !== null && isInStall(spot, pose) ? spot : null,
       };
     },
     /**

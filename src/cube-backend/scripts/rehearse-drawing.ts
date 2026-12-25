@@ -3,8 +3,8 @@
  * cube's Worker on this machine: a player takes the pen they are given on floor
  * 2, another off a deep floor and the sheet of paper that blows about there,
  * draws on it where they stand with both inks, looks at what they carry, on a
- * phone as well, carries it to a restroom and pins it; then another player
- * comes in and sees it hang.
+ * phone as well, carries it to a restroom and pins it in a stall; then another
+ * player comes in and sees it hang.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
  *   pnpm rehearse:drawing --out <dir>     # frames there instead
@@ -299,8 +299,8 @@ await rehearsed(async ({ hurry, player }) => {
   await shoot('phone-sheet');
   await sized(false);
 
-  // The restroom: by the place for it, a press brings out the sheet with the price under it.
-  await page.standAt(eyeAtSpot(0.3));
+  // In the stall, by the place for it, a press brings out the sheet with the price under it.
+  await page.standAt(eyeAtSpot(0.2));
   await reads('to pin');
   await page.drawn(2);
   await shoot('the-place');
@@ -335,6 +335,8 @@ await rehearsed(async ({ hurry, player }) => {
   await reads('Held back');
   await shoot('held-back');
 
+  // Out of the stall, so as not to stand before it.
+  await page.standAt(eyeBy(sheet.room, sheet.found.at, AT_HAND));
   const other = await player();
   await other.standAt(eyeAtSpot(0.42));
   await other.drawn(8);

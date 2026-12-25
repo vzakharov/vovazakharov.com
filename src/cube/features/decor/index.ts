@@ -1,4 +1,4 @@
-export { type PinSpot, pinSpotIn } from './restroom';
+export { isInStall, type PinSpot, pinSpotIn } from './restroom';
 export {
   type Cctv,
   cctvEye,

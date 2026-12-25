@@ -5,7 +5,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import classes from './cube.module.scss';
 
 /** A key in a line: in braces, by what is printed on it, whose capital tells it from any other place. */
-const KEY = /(?<=\{)[A-Z][a-z]*(?=\})/g;
+const KEY = /(?<={)[A-Z][a-z]*(?=})/g;
 
 /** `message` with every key it names drawn as one, and its other places filled by `slots`. */
 export function keyed(

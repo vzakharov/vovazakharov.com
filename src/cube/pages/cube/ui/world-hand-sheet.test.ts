@@ -5,6 +5,7 @@ import { setImmediate } from 'node:timers/promises';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type Altered,
   type Held,
   type LyingPen,
   penPriceOf,
@@ -13,6 +14,7 @@ import {
   sheetPriceOf,
   UNALTERED,
 } from '@/cube/entities/world';
+import type { PinSpot } from '@/cube/features/decor';
 import type { Aim } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -194,19 +196,24 @@ describe('worldHand by the place for a drawing', () => {
     assert.equal(press(), false);
   });
 
-  it('is there until a drawing hangs in it', () => {
-    const spot = {
-      at: { u: 0.5, v: 0.3 },
+  it('is there in its own stall, until a drawing hangs in it', () => {
+    const { u, v } = PLAYER.pose;
+    const spot: PinSpot = {
+      at: { u, v: v - 0.2 },
       facing: { u: 0, v: 1 },
       hungAt: 0.29,
+      stall: { least: [u - 0.1, 0, v - 0.2], most: [u + 0.1, 0.46, v + 0.1] },
     };
     const known = { ...NOTHING_NEAR, pinIn: () => spot };
-    const pinSeen = (drawings: ReadonlyMap<string, number>) => {
+    const pinSeen = (drawings: Altered['drawings'], aside = 0) => {
       const altered = { ...UNALTERED, drawings };
       const hand = handOver({ altered: () => altered }, {});
-      return hand.around(PLAYER, known, 0).pin;
+      const pose = { ...PLAYER.pose, u: u + aside };
+      return hand.around({ ...PLAYER, pose }, known, 0).pin;
     };
     assert.equal(pinSeen(new Map()), spot);
+    // In the next stall it is as near, and out of reach.
+    assert.equal(pinSeen(new Map(), 0.15), null);
     assert.equal(pinSeen(new Map([[roomKey(PLAYER.pose), 1]])), null);
   });
 });
