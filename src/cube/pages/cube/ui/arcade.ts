@@ -1,10 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { blankGlass } from '@/arcade/shared/glass';
+import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
 import {
   createMachines,
   type Machine,
   type Machines,
+  type Play,
 } from '@/arcade/widgets/machine';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -80,14 +82,32 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
  */
 export function openArcade(ears: Ears | null): Arcade {
   let made: Machines | null = null;
-  const machinesMade = (): Machines => (made ??= createMachines());
+  /** What the player has played, here and on the arcade's own page. */
+  let games = shelf.games();
+  const machinesMade = (): Machines =>
+    (made ??= createMachines({ bestOf: (text) => bestIn(games, text) }));
   /** What each floor writes its machines' letters as. */
   const glyphs = new Map<number, ReturnType<typeof floorGlyphs>>();
   const machineAt = ({ slot, built: { room } }: StandingMachine): Machine => {
     if (!glyphs.has(room.n)) glyphs.set(room.n, floorGlyphs(room.n));
     return machinesMade().at(slot, glyphs.get(room.n));
   };
-  const seat = seatFor(machineAt, () => ears?.speaker() ?? null);
+  /** Shelves a play for its player alone, by the game and the cabinet it was played at. */
+  const keep = (at: StandingMachine, play: Play): void => {
+    const held = machineAt(at).held();
+    if (held === null) return;
+    // What another page has kept since is on the shelf too.
+    games = shelved(shelf.games(), {
+      ...pick(held, 'text'),
+      ...pick(held.words, 'title'),
+      nth: null,
+      best: play.standing().score,
+      isFeat: play.isFeat(),
+      places: [at.id],
+    });
+    shelf.keepGames(games);
+  };
+  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, keep);
   const callers = ears === null ? null : callersOf(ears, machineAt);
   let absorption = UNABSORBED;
   const still = stillAsked();

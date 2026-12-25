@@ -5,6 +5,7 @@ import type { SeenOnScreen } from '@/nature/shared/lib/seen';
 import type { Vignetted } from '@/cube/entities/theme';
 import type { Glow } from '@/cube/features/player';
 
+import type { Absorbed } from './absorption';
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
 
@@ -17,16 +18,15 @@ export type HandLit = { handLight: Glow | null };
 /** Both flames a frame is seen by: the nearest burning body's and the hand's. */
 export type FlameLit = Firelit & HandLit;
 
-/** How far the player has stopped noticing what they look through, 0 to 1, as `lib/absorption.ts` has it. */
-export type Absorbed = { absorbed: number };
+/** What the viewer brings to a frame: the light of its flames, and how much of it they notice. */
+export type SeenBy = FlameLit & Absorbed;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
  * vignette is the drowsy eye's.
  */
 type Framing = SeenOnScreen &
-  FlameLit &
-  Absorbed &
+  SeenBy &
   Vignetted & {
     /** The outside's lens as set for the frame; null for a floor's. */
     outside: OutsideLens | null;

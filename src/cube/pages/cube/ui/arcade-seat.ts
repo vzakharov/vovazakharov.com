@@ -77,16 +77,23 @@ type Sitting = Pressing & {
   sinceOver: number;
 };
 
-/** The one player's place before a machine; `machineAt` is where its games are, `speaker` where they are heard. */
+/** The one player's place before a machine; `machineAt` is where its games are, `speaker` where they are heard; `keep` hears of each play that had anything of their hands, as it ends. */
 export function seatFor(
   machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
+  keep: (at: StandingMachine, play: Play) => void,
 ): Seat {
   let sitting: Sitting | null = null;
 
+  const stop = (now: Sitting): void => {
+    if (now.play === null) return;
+    if (now.isTaken) keep(now.at, now.play);
+    now.play.dispose();
+    now.play = null;
+  };
   const end = (): void => {
     sitting?.pad.dispose();
-    sitting?.play?.dispose();
+    if (sitting !== null) stop(sitting);
     sitting = null;
   };
   const getUp = (): void => {
@@ -95,10 +102,7 @@ export function seatFor(
 
   /** Ends a play whose end has been read, and begins one that is wanted. */
   const settle = (now: Sitting): Play | null => {
-    if (now.play !== null && now.sinceOver > OVER_STAYS) {
-      now.play.dispose();
-      now.play = null;
-    }
+    if (now.sinceOver > OVER_STAYS) stop(now);
     if (now.play === null && now.isWanted && !now.isLeaving) {
       now.play = machineAt(now.at).play(speaker());
       now.isWanted = now.play === null;
