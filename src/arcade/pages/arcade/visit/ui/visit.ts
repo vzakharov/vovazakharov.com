@@ -2,7 +2,7 @@ import { PAD } from '@/arcade/entities/game';
 import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
 import {
   createMachines,
-  type Play,
+  type Playing,
   type Trouble,
 } from '@/arcade/widgets/machine';
 
@@ -46,7 +46,7 @@ const CARRIES = 0.18;
 /** The share of a step a swipe may go and still come back. */
 const UNMEANT = 0.2;
 
-type OnNow = { play: Play; by: 'you' | 'expert'; taken: Standing };
+type OnNow = { play: Playing; by: 'you' | 'expert'; taken: Standing };
 
 const thrown = (): number => {
   const [least, most] = FAR;

@@ -61,6 +61,7 @@ export const crowdedOn = (wide: number, tall: number): Design => ({
   meter: { full: 10, drains: 0 },
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [],
 });
 

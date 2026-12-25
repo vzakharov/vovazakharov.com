@@ -39,6 +39,7 @@ export const EVERYTHING: Design = {
   meter: null,
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [],
 };
 

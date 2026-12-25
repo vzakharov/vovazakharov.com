@@ -67,6 +67,7 @@ export const LAMPS: Design = {
   meter: null,
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [
     { a: 4, b: 2, bond: 1 },
     { a: 0, b: 5, bond: -1 },
@@ -140,6 +141,7 @@ const ROCKS: Design = {
   meter: null,
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [
     { a: 3, b: 1, bond: 1 },
     { a: 3, b: 2, bond: 1 },
@@ -207,6 +209,7 @@ const LEDGES: Design = {
   meter: null,
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [
     { a: 0, b: 2, bond: 1 },
     { a: 0, b: 3, bond: -1 },
@@ -267,6 +270,7 @@ const CORRIDORS: Design = {
   meter: { full: 60, drains: 1 },
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [
     { a: 0, b: 2, bond: 1 },
     { a: 0, b: 3, bond: -1 },
@@ -312,6 +316,7 @@ export const WELL: Design = {
   meter: null,
   lives: 3,
   quickens: 0.1,
+  seed: 11,
   leads: [],
   falling: { of: 3, shapes: everyShape(4) },
 };

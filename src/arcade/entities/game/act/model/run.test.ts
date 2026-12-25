@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { finished } from '@/arcade/shared/steps';
 
-import { CRITIC_SEED, judge, moveOf } from '../../critic';
+import { judge, moveOf } from '../../critic';
 import {
   type Game,
   gameOf,
@@ -23,7 +23,7 @@ type Practised = {
 };
 
 const practised = ({ design, inside }: Designed): Practised => {
-  const { fault, moves } = finished(judge(design, CRITIC_SEED));
+  const { fault, moves } = finished(judge(design));
   assert.equal(fault, null);
   return {
     game: gameOf(design),
@@ -72,7 +72,7 @@ function twoDoorsIn(begunWith?: number) {
   const { design } = street.game;
   const lives = begunWith ?? design.lives;
   const begun = { ...street, game: gameOf({ ...design, lives }) };
-  const run = runOf([begun], CRITIC_SEED);
+  const run = runOf([begun], null);
   for (let nth = 0; nth < 2; nth += 1) playTo(run, expert, 'enter');
   assert.equal(run.now().act, street.inside.inside);
   return { run, street: begun, middle: street.inside, lives };
@@ -82,7 +82,7 @@ describe('runOf', () => {
   it('goes behind a door, and comes out by winning with the door done', () => {
     const [street] = actsOf(DOORS);
     assert.ok(street !== undefined && street.inside !== null);
-    const run = runOf([street], CRITIC_SEED);
+    const run = runOf([street], null);
     const before = run.standing().progress;
     playTo(run, expert, 'enter');
     assert.equal(run.now().act, street.inside);
@@ -99,7 +99,7 @@ describe('runOf', () => {
   it('lets the expert win every door where they all open on the one it knows', () => {
     const [street] = actsOf(DOORS);
     assert.ok(street !== undefined);
-    const run = runOf([street], CRITIC_SEED, 0);
+    const run = runOf([street], null);
     do {
       playTo(run, expert);
       assert.equal(run.standing().status, 'won');
@@ -110,7 +110,7 @@ describe('runOf', () => {
   it('puts whoever loses in there back out with a life less and the door shut', () => {
     const [street] = actsOf(DOORS);
     assert.ok(street !== undefined);
-    const run = runOf([street], CRITIC_SEED);
+    const run = runOf([street], null);
     playTo(run, expert, 'enter');
     const { lives } = run.standing();
     playTo(run, nobody);
@@ -146,9 +146,9 @@ describe('runOf', () => {
 
   it('goes from act to act and round again, the score kept', () => {
     const acts = actsOf(
-      'gather by touch against hunters as walk in open then hunt by shoot as rail in open #3',
+      'gather by touch against hunters as walk in open then hunt by shoot as rail in open #4',
     );
-    const run = runOf(acts, CRITIC_SEED);
+    const run = runOf(acts, null);
     for (const act of [...acts, acts[0]]) {
       assert.equal(run.now().act, act);
       const { score } = run.standing();

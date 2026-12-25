@@ -6,6 +6,8 @@
  * Lengths are in cells, speeds in cells a second, times in ticks.
  */
 
+import type { Seeded } from '@/kernel/shared/typings';
+
 import type { Span } from '@/arcade/shared/glass';
 import type { WithRolls } from '@/arcade/shared/rolls';
 
@@ -298,17 +300,22 @@ export type Setting = WithLives &
     meter: Meter | null;
   };
 
-export type Design = Setting & {
-  kinds: readonly Kind[];
-  rules: readonly Rule[];
-  reactions: readonly Reaction[];
-  losses: readonly Loss[];
-  /** How much faster everything but the player is each round, as a share. */
-  quickens: number;
-  leads: readonly Lead[];
-  /** Only where the control is `drop`. */
-  falling?: Falling;
-};
+/**
+ * A game said whole. Its `seed` is a number of its own: its boards are laid by
+ * it, the same in every play, and the critic's luck is thrown from it.
+ */
+export type Design = Setting &
+  Seeded & {
+    kinds: readonly Kind[];
+    rules: readonly Rule[];
+    reactions: readonly Reaction[];
+    losses: readonly Loss[];
+    /** How much faster everything but the player is each round, as a share. */
+    quickens: number;
+    leads: readonly Lead[];
+    /** Only where the control is `drop`. */
+    falling?: Falling;
+  };
 
 export type WithDesign = { design: Design };
 

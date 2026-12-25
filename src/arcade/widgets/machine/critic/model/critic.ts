@@ -3,7 +3,6 @@ import { asError } from '@/kernel/shared/lib/error-class';
 import type { Stepped } from '@/arcade/shared/steps';
 import {
   completeScript,
-  CRITIC_SEED,
   type Designed,
   designsOf,
   everyAct,
@@ -27,7 +26,7 @@ function designsIn(text: string): readonly Designed[] {
 function* judged(text: string): Stepped<Found> {
   const verdicts: Verdict[] = [];
   for (const { design } of everyAct(designsIn(text))) {
-    verdicts.push(yield* judge(design, CRITIC_SEED));
+    verdicts.push(yield* judge(design));
   }
   return { text, verdicts };
 }

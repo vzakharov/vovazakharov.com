@@ -26,12 +26,13 @@ const freeIn = ({ cells }: Game, world: World): number[] =>
 describe('ledges', () => {
   it('shut nobody in, whichever way is down', () => {
     for (const pull of ['down', 'left', 'right', 'centre', 'out'] as const) {
-      const game = gameOf({
-        ...ledgesTo(pull),
-        kinds: LEDGES.kinds.slice(0, 4),
-      });
       for (let seed = 1; seed <= 20; seed += 1) {
-        const world = begin(game, seed);
+        const game = gameOf({
+          ...ledgesTo(pull),
+          kinds: LEDGES.kinds.slice(0, 4),
+          seed,
+        });
+        const world = begin(game, 1);
         const free = freeIn(game, world);
         const seen = new Uint8Array(game.cells);
         const reached = flood(game, free[0] ?? 0, seen, isFreeIn(world));

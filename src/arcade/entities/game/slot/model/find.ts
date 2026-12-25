@@ -17,7 +17,7 @@ import {
   doorsOf,
   spellScript,
 } from '../../act';
-import { CRITIC_SEED, judge, SHORTEST, tune, type Verdict } from '../../critic';
+import { judge, SHORTEST, tune, type Verdict } from '../../critic';
 import { TICKS } from '../../design';
 import { compile, type Genome, mended } from '../../grammar';
 import { bred } from '../../kin';
@@ -107,7 +107,7 @@ function* settledAlone(
 ): Stepped<Settled | null> {
   const playedAs = isInside ? behindDoor : undefined;
   if (isCaredFor) {
-    const tuned = yield* tune(genome, own, CRITIC_SEED, playedAs);
+    const tuned = yield* tune(genome, own, playedAs);
     if (tuned === null) return null;
     const { heat, verdict } = tuned;
     return verdict.fault === null ? alone(genome, heat, verdict) : null;
@@ -117,7 +117,7 @@ function* settledAlone(
   const design = compile(genome, own, heat);
   if (design === null) return null;
   const played = playedAs?.(design) ?? design;
-  const verdict = yield* judge(played, CRITIC_SEED);
+  const verdict = yield* judge(played);
   return isWorthACoin(verdict) ? alone(genome, heat, verdict) : null;
 }
 

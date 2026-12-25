@@ -16,7 +16,7 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Asteroids',
-    text: 'hunt by shoot against splitters with wrap as ship in open #5 heat 1.8',
+    text: 'hunt by shoot against splitters with wrap as ship in open #8 heat 1.8',
   },
   {
     name: 'Frogger',
@@ -28,11 +28,11 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Sokoban',
-    text: 'settle by shove as walk in blocks #1',
+    text: 'settle by shove as walk in blocks #50',
   },
   {
     name: 'Qix',
-    text: 'enclose as walk in open #1',
+    text: 'enclose as walk in open #8',
   },
   {
     name: 'Robotron',
@@ -52,11 +52,11 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Bomberman',
-    text: 'hunt by mine as walk in pillars #2 heat 1.48',
+    text: 'hunt by mine as walk in pillars #11 heat 1.48',
   },
   {
     name: 'Tempest',
-    text: 'hunt by shoot against shooters as rim in open #1',
+    text: 'hunt by shoot against shooters as rim in open #7',
   },
   {
     name: 'Tron',
@@ -80,7 +80,7 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Pipe Mania',
-    text: 'join by lay as walk in blocks #1',
+    text: 'join by lay as walk in blocks #2',
   },
   {
     name: 'Berzerk',
@@ -112,7 +112,7 @@ export const CLASSICS: ReadonlyArray<Named & WithText> = [
   },
   {
     name: 'Boulder Dash',
-    text: 'gather by touch against patrols with bags as walk in solid #2',
+    text: 'gather by touch against patrols with bags as walk in solid #13',
   },
   {
     name: 'Tetris',

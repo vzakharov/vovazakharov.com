@@ -32,7 +32,6 @@ const isMild = ({ fault, novices }: Verdict): boolean =>
 export function* tune(
   genome: Genome,
   rolls: Rolls,
-  seed: number,
   playedAs: (design: Design) => Design = (design) => design,
 ): Stepped<Tuned | null> {
   let best: Tuned | null = null;
@@ -41,7 +40,7 @@ export function* tune(
   for (let nth = 0; nth <= TRIES; nth += 1) {
     const design = compile(genome, rolls, heat);
     if (design === null) return best;
-    const verdict = yield* judge(playedAs(design), seed);
+    const verdict = yield* judge(playedAs(design));
     if (best === null || missOf(verdict) < missOf(best.verdict)) {
       best = { heat, verdict };
     }

@@ -7,7 +7,7 @@ import type { Glyphs } from '@/arcade/features/picture';
 
 import type { Moment } from '../../asks';
 import type { Held, Trouble } from '../../holding';
-import type { Heard, Play } from '../../play';
+import type { Heard, Play, Playing } from '../../play';
 
 /** A machine, as whoever stands it somewhere has it. */
 export type Machine = {
@@ -29,7 +29,7 @@ export type Machine = {
   /** Begins a play; null until the game has been found. */
   play: (heard: Heard) => Play | null;
   /** The expert's play, which no input reaches; null until the critic has seen the game. */
-  demo: (heard: Heard) => Play | null;
+  demo: (heard: Heard) => Playing | null;
 };
 
 /** Where machines come from: one search for games behind them all. */

@@ -8,6 +8,10 @@ import { fumble } from './fumble.test-kit';
 const bytesOf = ({ buffer }: World): string =>
   Buffer.from(buffer).toString('base64');
 
+/** Everything in `world` and where it is. */
+const liesIn = (world: World): string =>
+  JSON.stringify([[...world.tiles], bodiesSeen(world)]);
+
 for (const [name, design] of Object.entries(DESIGNS)) {
   describe(name, () => {
     const game = gameOf(design);
@@ -18,6 +22,16 @@ for (const [name, design] of Object.entries(DESIGNS)) {
       fumble(game, other, 600, 3);
       assert.equal(bytesOf(one), bytesOf(other));
       assert.notEqual(bytesOf(one), bytesOf(begin(game, 7)));
+    });
+
+    it('lies the same for whoever plays it, and otherwise in another game, round or room behind a door', () => {
+      const own = liesIn(begin(game, 7));
+      assert.equal(liesIn(begin(game, 8)), own);
+      const other = gameOf({ ...design, seed: design.seed + 1 });
+      const [again, beyond] = [begin(game, 7, 2), begin(game, 7, 1, null, 1)];
+      for (const world of [begin(other, 7), again, beyond]) {
+        assert.notEqual(liesIn(world), own);
+      }
     });
 
     it('a copy plays on as the world it was copied from', () => {

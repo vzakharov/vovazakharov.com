@@ -47,6 +47,7 @@ export const RACE: Design = {
   meter: null,
   lives: 3,
   quickens: 0,
+  seed: 11,
   leads: [{ a: YOU, b: GATE, bond: 1 }],
 };
 

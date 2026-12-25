@@ -12,13 +12,15 @@ export type Handled = {
   frame: (seconds: number, input: number, glass: Glass) => void;
 };
 
-/** One play at a machine. */
-export type Play = Running &
-  Handled &
-  Replayable & {
+/** One play at a machine, somebody's or the expert's. */
+export type Playing = Running &
+  Handled & {
     /** Whether a round has been won that the expert never got through. */
     isFeat: () => boolean;
   };
+
+/** Somebody's play, which can be had again from what is kept of it. */
+export type Play = Playing & Replayable;
 
 /** What a play is heard through; null for one in silence. */
 export type Heard = { context: AudioContext; out: AudioNode } | null;

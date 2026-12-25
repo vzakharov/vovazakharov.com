@@ -56,19 +56,20 @@ export type Run<Act> = Ticking<Act> & {
   goOn: (tell: Tell) => boolean;
 };
 
-/** Seeds between two games behind doors of one act: another lie of the same land behind each. */
-const NEXT_DOOR = 101;
+/** What a play's luck is thrown from. */
+export type WithLuck = {
+  /** Null for the critic's own luck, and the board it knows behind every door, for its moves to fit. */
+  seed: number | null;
+};
 
 /**
- * A game of `acts` from its beginning, all its luck drawn from `seed`. The acts
+ * A game of `acts` from its beginning, all the luck in it drawn from `seed`. The acts
  * come round again once the last is won, each time harder. A life lost behind
- * a door puts the player back out of that door and of no other. `apart` 0 has
- * every door open on the very same game, for moves that know no other.
+ * a door puts the player back out of that door and of no other.
  */
 export function runOf<Act extends Staged<Act>>(
   acts: readonly Act[],
-  seed: number,
-  apart = NEXT_DOOR,
+  seed: WithLuck['seed'],
 ): Run<Act> {
   const actOf = (round: number): Act => {
     const act = acts[(round - 1) % acts.length];
@@ -82,16 +83,18 @@ export function runOf<Act extends Staged<Act>>(
   let round = 1;
   const sceneOf = (
     act: Act,
-    own: number,
     carried: Carried | null,
     out: Scene<Act> | null,
   ): Scene<Act> => {
-    const world = begin(act.game, own, turnOf(round), carried);
-    const { lives } = standingOf(act.game, world);
-    const before = act.inside === null ? null : blankWorld();
+    const { game, inside } = act;
+    const luck = seed ?? game.design.seed;
+    const doors = seed === null ? 0 : (out?.entered ?? 0);
+    const world = begin(game, luck, turnOf(round), carried, doors);
+    const { lives } = standingOf(game, world);
+    const before = inside === null ? null : blankWorld();
     return { act, state: world, lives, entered: 0, before, out };
   };
-  let now = sceneOf(actOf(round), seed, null, null);
+  let now = sceneOf(actOf(round), null, null);
 
   /** How the act that is on stands; one behind a door is lost with the first life. */
   const standing = (): Standing => {
@@ -106,12 +109,11 @@ export function runOf<Act extends Staged<Act>>(
   };
 
   const enter = (scene: Scene<Act>): void => {
-    const { act, state: world, entered } = scene;
+    const { act, state: world } = scene;
     if (act.inside === null) return;
     const { score, lives } = standingOf(act.game, world);
+    now = sceneOf(act.inside, { score, lives }, scene);
     scene.entered += 1;
-    const own = seed + entered * apart;
-    now = sceneOf(act.inside, own, { score, lives }, scene);
   };
 
   /** Puts the player back out of what is behind a door. */
@@ -161,7 +163,7 @@ export function runOf<Act extends Staged<Act>>(
       const { score } = standing();
       const { lives } = after;
       ({ round } = after);
-      now = sceneOf(actOf(round), seed, { score, lives }, null);
+      now = sceneOf(actOf(round), { score, lives }, null);
       return true;
     },
     isLost: () => now.out === null && !isUnderWay(now.state) && next() === null,
