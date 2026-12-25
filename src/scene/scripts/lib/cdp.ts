@@ -143,12 +143,8 @@ export async function openTab(
 
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
- * a container without a GPU has. They name no ANGLE backend, since which one
- * gets a WebGPU canvas onto the page differs between machines, and
- * `launch(WEBGPU_FLAGS)` finds it by trying `ANGLES`: on some, Chrome 158 loses
- * the device under `swiftshader` and needs `vulkan`; in a cloud container,
- * Chrome 159 keeps the device under `vulkan` but the canvas stays blank, and
- * `swiftshader` shows it.
+ * a container without a GPU has. The ANGLE backend is `launch`'s to add, since
+ * which one shows a WebGPU canvas differs between machines.
  */
 export const WEBGPU_FLAGS: readonly string[] = [
   '--enable-unsafe-webgpu',
@@ -160,11 +156,10 @@ export const WEBGPU_FLAGS: readonly string[] = [
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
- * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`,
- * each on every one of `ANGLES`, whose screenshot shows what a WebGPU canvas
- * was painted; it throws when none does. A passed-over
- * `PUPPETEER_EXECUTABLE_PATH` is named on stderr and the verdict cached under
- * `tmp/`.
+ * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
+ * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
+ * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
+ * stderr and the verdict cached under `tmp/`.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))

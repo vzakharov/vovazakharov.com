@@ -110,7 +110,11 @@ export function misshown(seen: Rgb): string | undefined {
         `is rgb(${seen.join(', ')}) in a screenshot`;
 }
 
-/** The ANGLE switches a candidate is tried with, in the order it is. */
+/**
+ * The ANGLE switches a candidate is tried with, in this order. Neither works
+ * everywhere: on some machines Chrome 158 loses the device under `swiftshader`,
+ * while in a cloud container Chrome 159 leaves the canvas blank under `vulkan`.
+ */
 export const ANGLES = [
   '--use-angle=vulkan',
   '--use-angle=swiftshader',
