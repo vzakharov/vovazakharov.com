@@ -26,13 +26,12 @@ language has a version, which a recorded score keeps.
 Floor 10 is the arcade, with strays on other floors. A player sits down,
 their hands take the panel, and the room fades from their eye as they
 play. One player has a machine at a time, and whoever stands near sees
-and hears their game. Playing is free; signing a score onto the table
+and hears their game. Playing is free; keeping a score on the table
 everybody shares costs 9 cubles, and the server replays the presses
-before it believes one. Getting up in the middle of a game asks about
-its score too. Tables start empty, with players' names only. `/arcade`,
-unlisted, is an endless row of the same machines and a board to write
-one's own sentence on, with the cube's own account, purse and recorded
-scores.
+before it believes one. Tables start empty and hold players' public IDs
+only, which the privacy page now says. `/arcade`, unlisted, is an
+endless row of the same machines and a board to write one's own
+sentence on, with the cube's own account, purse and recorded scores.
 
 Each preview slot has a cube backend and a world of its own, a third
 slot included, so two branches no longer share one ledger.
