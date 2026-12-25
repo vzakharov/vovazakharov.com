@@ -4,7 +4,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
+import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
   fromHole,
@@ -24,7 +24,7 @@ import { stoodIn } from './furnish';
  * wardrobe and a bookshelf are out because their tops are above the eye and
  * their insides are painted on.
  */
-const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
+const LEFT_ON: ReturnType<typeof stoodIn>[number]['thing'][] = [
   'crate',
   'cardboard-box',
   'barrel',
@@ -43,7 +43,8 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
   'radiator',
   'cable-reel',
   'staircase',
-]);
+  'sinks',
+];
 
 /**
  * How many rooms there are to one with a find in it, on every floor. A find is
@@ -178,7 +179,7 @@ export function restsAt(
 /** The tops of `things` that a find may be left on, and a standing eye looks down on. */
 export const topsOf = (things: ReturnType<typeof stoodIn>): Top[] =>
   things
-    .filter(({ thing }) => LEFT_ON.has(thing))
+    .filter(({ thing }) => LEFT_ON.includes(thing))
     .flatMap(({ quads }) =>
       quads
         .filter(

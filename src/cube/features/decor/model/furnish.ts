@@ -8,8 +8,7 @@ import { type Furnishing, type Thing, THINGS } from '@/cube/shared/lib/thing';
 import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 
 import { RECIPES } from '../config/recipes';
-import { carriedQuads, yawed } from '../lib/carry';
-import { spun } from '../lib/spin';
+import { against, carriedQuads, seen, yawed } from '../lib/carry';
 import { type Recipe, toolsFor } from '../lib/tools';
 import {
   type Bounds,
@@ -25,9 +24,13 @@ import {
   within,
 } from './clear';
 import { partsOf } from './parts';
+import { restroomThings, type RestroomThing } from './restroom';
 
-/** The most quads one thing is made of, and one room's things together. */
-export const MOST_QUADS = { thing: 60, room: 250 };
+/** The most quads one thing is made of, and the things of one room together, and of one restroom. */
+export const MOST_QUADS = { thing: 60, room: 250, restroom: 1500 };
+
+/** One thing of a room, in the room's frame. */
+type Stood = { thing: Thing | RestroomThing; quads: Quad[] };
 
 /** How far off a wall's face what backs onto it sits. */
 const OFF_WALL = 0.002;
@@ -68,17 +71,6 @@ const Decor = roll.struct({
     }),
   ),
 });
-
-/**
- * `quads` without the faces nobody can see: those lying on the floor, and,
- * of a thing `flush` to its wall, those of its back.
- */
-const seen = (quads: readonly Quad[], flush: boolean): Quad[] =>
-  quads.filter(({ corners, normal }) => {
-    const lies = (axis: 1 | 2) =>
-      normal[axis] < -0.99 && corners.every((corner) => corner[axis] < 1e-9);
-    return !(lies(1) || (flush && lies(2)));
-  });
 
 /** One thing made in its own frame, and how far off its wall it stands. */
 type Made = { quads: Quad[]; off: number };
@@ -162,23 +154,19 @@ function stood(
       ? corner
       : along(runs, spot.along);
   if (start === null) return null;
-  const about = spun(side, 0.5);
-  return carriedQuads(
-    quads,
-    ([x, y, z]) =>
-      about([
-        1 - WALL_HALF - off - (z - own.least[2]),
-        y,
-        start + (x - own.least[0]),
-      ]),
-    ([x, y, z]) => spun(side, 0)([-z, y, x]),
+  const { point, direction } = against(
+    side,
+    start - own.least[0],
+    WALL_HALF + off - own.least[2],
   );
+  return carriedQuads(quads, point, direction);
 }
 
 /**
  * What stands in `setting`'s room, in the room's frame: `perRoom` of each of
  * `decor` on average, against its closed walls and in its corners, clear of
- * each other and of `clearZones`, nothing hung where something stands. The same setting gives the same room.
+ * each other and of `clearZones`, nothing hung where something stands; of a
+ * restroom, `restroomThings` instead. The same setting gives the same room.
  */
 export const furnish = (
   setting: Setting,
@@ -201,7 +189,7 @@ export function furnished(
 export const standingParts = (
   setting: Setting,
   decor: readonly Furnishing[],
-): Array<{ thing: Thing; parts: Box[] }> =>
+): Array<Pick<Stood, 'thing'> & { parts: Box[] }> =>
   stoodIn(setting, decor)
     .filter(({ quads }) => !hangs(boundsOf(quads)))
     .map(({ thing, quads }) => ({
@@ -212,15 +200,16 @@ export const standingParts = (
       })),
     }));
 
-/** `furnish`'s room as each thing was stood, by name. */
+/** `furnish`'s room as each thing was stood, by name: a restroom's own, whatever `decor` is. */
 export function stoodIn(
   setting: Setting,
   decor: readonly Furnishing[],
-): Array<{ thing: Thing; quads: Quad[] }> {
+): Stood[] {
+  if (setting.isRestroom) return restroomThings(setting);
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
   const zones = clearZones(setting);
   const taken: Bounds[] = [];
-  const room: Array<{ thing: Thing; quads: Quad[] }> = [];
+  const room: Stood[] = [];
   let quads = 0;
   for (const { thing, perRoom } of decor) {
     const recipe = RECIPES[thing];

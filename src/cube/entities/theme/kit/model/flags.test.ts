@@ -17,6 +17,7 @@ const DARK_AND_OPEN: RoomState = {
   litAcross: NONE,
   waysAcross: [NONE, NONE],
   wallsBeside: [NONE, NONE],
+  isRestroom: false,
 };
 
 /** The flags of a room that differs from a dark, open one by `over`. */
@@ -52,7 +53,11 @@ describe('roomFlags', () => {
     );
   });
 
-  it('packs a room with everything set into 29 bits, unsigned', () => {
+  it('keeps a restroom clear of all of them', () => {
+    assert.equal(flagsOf({ isRestroom: true }), 2 ** 29);
+  });
+
+  it('packs a room with everything set into 30 bits, unsigned', () => {
     assert.equal(
       roomFlags({
         closed: ALL,
@@ -61,8 +66,9 @@ describe('roomFlags', () => {
         litAcross: ALL,
         waysAcross: [ALL, ALL],
         wallsBeside: [ALL, ALL],
+        isRestroom: true,
       }),
-      2 ** 29 - 1,
+      2 ** 30 - 1,
     );
   });
 });

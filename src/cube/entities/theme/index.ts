@@ -4,6 +4,7 @@ export {
   type Exposed,
   floorSource,
   GRADE,
+  RESTROOM,
   roomFlags,
   type RoomState,
   STUFF,

@@ -4,11 +4,11 @@ import {
   closedSides,
   type Joined,
   joinedTo,
+  type Laid,
   placed,
   type RolledTraits,
   type Room,
   roomKey,
-  type Walls,
 } from '@/cube/entities/world';
 
 import type { RoomLook } from './mesh';
@@ -33,18 +33,18 @@ const joinedBits = ({ beside, across }: Joined): number =>
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
  * stands, its own word, its flags — what `roomStateOf` says of it, its lamps
- * working unless they are among its floor's failed ones — and how a suite of
- * the rooms whose keys `has` goes on around it.
+ * working unless they are among its floor's failed ones, a restroom's always —
+ * and how a suite of the rooms whose keys `has` goes on around it.
  */
 export function roomLooks(
   eye: Room,
-  walls: Walls,
+  walls: Laid,
   rolled: RolledTraits,
   has: (key: string) => boolean,
 ): (room: Room) => RoomLook {
   const known = new Map<string, RoomLook>();
   const lit = (room: Room): boolean =>
-    rolled.room.at(room).lamp >= themeOf(room.n).dark;
+    walls.isRestroom(room) || rolled.room.at(room).lamp >= themeOf(room.n).dark;
   const closures = new Map<string, Sides>();
   const closedOf = (room: Room): Sides => {
     const key = roomKey(room);
@@ -55,7 +55,7 @@ export function roomLooks(
   const look = (room: Room): RoomLook => ({
     ...placed(eye, room),
     seed: rolled.room.at(room).grain,
-    flags: roomFlags(roomStateOf(room, closedOf, lit)),
+    flags: roomFlags(roomStateOf(room, closedOf, lit, walls.isRestroom)),
     cell: cellOf(room) | (joinedBits(joinedTo(room, has)) << 16),
   });
   return (room) => {
