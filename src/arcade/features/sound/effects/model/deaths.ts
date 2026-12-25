@@ -1,4 +1,4 @@
-import type { Row } from '../../chip';
+import type { Row } from '../../board';
 import {
   boom,
   drawnOut,

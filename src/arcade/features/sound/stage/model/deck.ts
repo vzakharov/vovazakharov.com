@@ -1,4 +1,4 @@
-import type { Samples } from '../../chip';
+import type { Samples } from '@/sound/shared/signal';
 
 /** Something that sounds, until `at` at the latest once it is cut. */
 export type Sounding = { cut: (at: number) => void };

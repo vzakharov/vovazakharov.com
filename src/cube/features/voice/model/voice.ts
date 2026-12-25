@@ -1,4 +1,4 @@
-import type { Seeded } from '@/kernel/shared/typings';
+import type { Source, Timbre, Voice as Heard } from '@/sound/shared/speech';
 
 import {
   among,
@@ -10,14 +10,6 @@ import {
 } from './chance';
 
 /**
- * What the sound starts as: a throat's pulses; breath alone; a buzzer's
- * pulses; or no source at all, three pure tones riding the resonances.
- */
-export const SOURCES = ['throat', 'whisper', 'buzz', 'whistle'] as const;
-
-export type Source = (typeof SOURCES)[number];
-
-/**
  * Who is heard: the visitor, who makes sounds and says no words; the
  * building, over its speakers; someone unseen, somewhere in it.
  */
@@ -25,37 +17,11 @@ export const SPEAKERS = ['visitor', 'building', 'somewhere'] as const;
 
 export type Speaker = (typeof SPEAKERS)[number];
 
-/** How a voice sounds, whoever's it is and wherever it comes out. */
-type Timbre = {
-  source: Source;
-  /** The pitch it speaks around, in hertz. */
-  hertz: number;
-  /** The throat's size as a scale on every resonance: 1 is a grown man's. */
-  tract: number;
-  /** How fast it speaks: 1 is unhurried, less is slower. */
-  tempo: number;
-  /** How much air leaks through the voice, 0 to 1. */
-  airy: number;
-  /** How far the pitch follows the line's tune, 0 to 1: 0 is a monotone. */
-  lilt: number;
-  /** How unsteady the pitch and loudness are, 0 to 1: 1 is a living throat. */
-  unsteady: number;
-  /**
-   * How torn it is, 0 to 1: every second cycle of the folds failing and the
-   * loudness shaking faster than an ear can follow, which is what tells a
-   * scream from a loud note. A voice that says nothing of it is whole.
-   */
-  rough?: number;
+/** Somebody's in the cube. */
+export type Voice = Heard & {
+  /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
+  piped: boolean;
 };
-
-export type Voice = Timbre &
-  Seeded & {
-    /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
-    piped: boolean;
-  };
-
-/** Something said in a voice. */
-export type Voiced = { voice: Voice };
 
 /** The deepest floor on which the voices are human. */
 export const HUMAN_TO = 49;

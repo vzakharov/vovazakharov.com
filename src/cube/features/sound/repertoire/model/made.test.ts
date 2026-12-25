@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { peakOf } from '@/sound/shared/signal';
+
 import { type Loop, whole } from '../../dsp';
 import {
   assertAllDiffer,
   assertAudible,
   brightness,
-  peak,
 } from '../../dsp/index.test-only';
 import { matchFlame, paperFire, waterOnBody, waterOnTile } from './loops';
 import { burntDown, hiss, ignition, stinger } from './shots';
@@ -54,6 +55,6 @@ describe('a body’s sounds', () => {
 
   it('strike with the face within a few thousandths of a second', () => {
     const struck = whole(stinger(3, RATE)).samples;
-    assert.ok(peak(struck.subarray(0, 0.02 * RATE)) > 0.7 * peak(struck));
+    assert.ok(peakOf(struck.subarray(0, 0.02 * RATE)) > 0.7 * peakOf(struck));
   });
 });

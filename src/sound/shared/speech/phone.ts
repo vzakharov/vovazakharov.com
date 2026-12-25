@@ -1,6 +1,6 @@
 import type { WithWidth } from '@/kernel/shared/typings';
 
-import type { Loud } from '@/cube/shared/lib/acoustics';
+import type { Loud } from '@/sound/shared/signal';
 
 /** The sounds the voice is made of, named as ARPAbet names them. */
 export const PHONES = [

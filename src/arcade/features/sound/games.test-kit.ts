@@ -1,3 +1,4 @@
+import { rollsOf } from '@/arcade/shared/rolls';
 import {
   bodyOf,
   type Design,
@@ -11,7 +12,7 @@ import {
   tileOf,
 } from '@/arcade/entities/game';
 
-import { onTape } from './stage';
+import { onTape, type SoundOf } from './stage';
 
 const TILES: ReadonlySet<GameRole> = new Set([
   'ground',
@@ -61,6 +62,13 @@ export const FRESH: Standing = {
   lap: null,
 };
 
+/** Machine `number`, with that game in it. */
+export const machineOf = (number: string): SoundOf => ({
+  design: EVERYTHING,
+  name: 'Zorbax',
+  rolls: rollsOf(number),
+});
+
 /** What happens in a play that is only told: in which second, what, to which kind. */
 type Script = {
   told?: ReadonlyArray<readonly [at: number, what: Happening, kind: KindId]>;
@@ -69,7 +77,7 @@ type Script = {
 
 /** `seconds` of what `machine` sounds like through a play by `script`, stopped half a second before their end. */
 export function tapedPlay(
-  machine: Parameters<typeof onTape>[0],
+  machine: SoundOf,
   seconds: number,
   { told = [], stands = () => ({}) }: Script = {},
   rate = 22_050,

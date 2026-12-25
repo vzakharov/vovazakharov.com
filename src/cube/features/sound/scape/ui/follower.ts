@@ -1,6 +1,6 @@
 import { keptIn } from '@/kernel/shared/cache';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
 
 import type { Follower, LetGo, Movable } from '../../bodies';
 import { bufferOf } from './buffer';

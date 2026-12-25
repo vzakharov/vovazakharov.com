@@ -5,7 +5,7 @@ import { rollsOf } from '@/arcade/shared/rolls';
 import { finished } from '@/arcade/shared/steps';
 import { type Design, HAPPENINGS } from '@/arcade/entities/game';
 
-import { chipOf, type Row } from '../../chip';
+import { chipOf, type Row } from '../../board';
 import { EVERYTHING } from '../../games.test-kit';
 import { scoreOf } from '../../score';
 import { type Effect, type Effects, effectsOf } from './effects';

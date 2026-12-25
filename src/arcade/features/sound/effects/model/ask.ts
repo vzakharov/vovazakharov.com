@@ -1,7 +1,7 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, KindId } from '@/arcade/entities/game';
 
-import { type Chip, DUTIES, type Row, type Timbred } from '../../chip';
+import { type Chip, DUTIES, type Row, type Timbred } from '../../board';
 import { pitchAt, type Scale, type WithDegree } from '../../score';
 import type { Meaning } from './meaning';
 

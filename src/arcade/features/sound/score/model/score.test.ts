@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { rollsOf } from '@/arcade/shared/rolls';
 import { finished } from '@/arcade/shared/steps';
 
-import { chipOf } from '../../chip';
+import { chipOf } from '../../board';
 import type { Note, Passage } from './note';
 import { type Score, scoreOf } from './score';
 

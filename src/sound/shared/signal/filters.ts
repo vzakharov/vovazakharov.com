@@ -1,5 +1,5 @@
 /** A filter with memory: tuned now and then, run once a sample. */
-export type Filter = {
+export type Tuned = {
   tune: (hertz: number, width: number) => void;
   run: (sample: number) => number;
 };
@@ -12,7 +12,7 @@ const REACH = 0.47;
  * `hertz` as it came and ringing at `hertz`, the more the narrower `width`.
  * Tuned out of the sample rate's reach, it passes everything as it came.
  */
-export function resonator(sampleRate: number): Filter {
+export function resonator(sampleRate: number): Tuned {
   let a = 1;
   let b = 0;
   let c = 0;
@@ -39,7 +39,7 @@ export function resonator(sampleRate: number): Filter {
 }
 
 /** A band of whatever is put in, `width` hertz around `hertz`, as loud as it came. */
-export function bandpass(sampleRate: number): Filter {
+export function bandpass(sampleRate: number): Tuned {
   let gain = 0;
   let b = 0;
   let c = 0;
@@ -70,13 +70,33 @@ export function bandpass(sampleRate: number): Filter {
 export const share = (hertz: number, sampleRate: number): number =>
   1 - Math.exp((-2 * Math.PI * hertz) / sampleRate);
 
-/** White noise on `[-1, 1)` grown from `seed`, the same for the same seed. */
-export function noise(seed: number): () => number {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 2 ** 31 - 1;
+/** One sample through a filter tuned to `hz` with resonance `q`. */
+type Swept = (sample: number, hz: number, q: number) => number;
+
+/**
+ * A two-pole filter at `rate` (a state-variable one, stable while its tuning
+ * moves every sample); a band's force is 1 whatever its `q`.
+ */
+export function filterOf(pass: 'low' | 'band' | 'high', rate: number): Swept {
+  let ic1 = 0;
+  let ic2 = 0;
+  let [tuned, narrow] = [-1, -1];
+  let [k, a1, a2, a3] = [0, 0, 0, 0];
+  return (sample, hz, q) => {
+    if (hz !== tuned || q !== narrow) {
+      [tuned, narrow] = [hz, q];
+      const g = Math.tan((Math.PI * Math.min(hz, rate * 0.45)) / rate);
+      k = 1 / q;
+      a1 = 1 / (1 + g * (g + k));
+      a2 = g * a1;
+      a3 = g * a2;
+    }
+    const v3 = sample - ic2;
+    const v1 = a1 * ic1 + a2 * v3;
+    const v2 = ic2 + a2 * ic1 + a3 * v3;
+    ic1 = 2 * v1 - ic1;
+    ic2 = 2 * v2 - ic2;
+    if (pass === 'low') return v2;
+    return pass === 'band' ? k * v1 : sample - k * v1 - v2;
   };
 }

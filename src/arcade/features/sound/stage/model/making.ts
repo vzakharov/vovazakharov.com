@@ -1,3 +1,5 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import { finished, once, type Stepped } from '@/arcade/shared/steps';
 import type { RolledDesign } from '@/arcade/entities/game';
 
@@ -16,10 +18,7 @@ export type Composer = {
 };
 
 /** What a machine's sound is made from: its game, its dice, the name it says where it can speak, and who composes it if not whoever asks. */
-export type SoundOf = RolledDesign & {
-  name?: string;
-  by?: Composer;
-};
+export type SoundOf = RolledDesign & Named & { by?: Composer };
 
 /** A machine's sound at one rate, to be put on any deck; nothing is made until it is asked to sound. */
 export type Made = {

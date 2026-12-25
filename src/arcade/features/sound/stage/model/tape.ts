@@ -1,4 +1,5 @@
-import type { Samples } from '../../chip';
+import type { Sampled, Samples } from '@/sound/shared/signal';
+
 import type { Deck, Sounding } from './deck';
 
 /** Seconds something cut takes to fall silent. */
@@ -8,7 +9,7 @@ const CUT = 0.004;
 export type Stretch = { startsAt: number; endsAt: number };
 
 /** What was put on a tape, over by its end at the latest. */
-export type Put = Stretch & { samples: Samples };
+export type Put = Stretch & Sampled;
 
 /** A deck that is wound on by hand and kept: for a figure that is played again, and for whoever measures. */
 export type Tape = Deck & {

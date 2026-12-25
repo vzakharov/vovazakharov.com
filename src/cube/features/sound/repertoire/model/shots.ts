@@ -1,6 +1,6 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
 
 import {
   chance,

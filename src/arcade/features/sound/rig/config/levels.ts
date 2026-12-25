@@ -1,4 +1,5 @@
-import type { BoardName, Loud, Part } from '../../chip';
+import type { Loud } from '../../band';
+import type { BoardName, Part } from '../../board';
 
 /** How loud a part is, and the most it may peak at. */
 type Level = Loud & { peakCap: number };

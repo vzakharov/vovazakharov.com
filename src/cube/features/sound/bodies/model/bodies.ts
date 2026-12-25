@@ -1,8 +1,9 @@
 import type { CanDispose, Seeded, WithId } from '@/kernel/shared/typings';
 
+import type { Rendering } from '@/sound/shared/signal';
+
 import type { Being } from '@/cube/shared/backend-protocol';
 import type { WithFooting } from '@/cube/shared/lib/acoustics';
-import type { Rendering } from '@/cube/shared/lib/rendering';
 
 import { type Cries, repertoire } from '../../repertoire';
 import { beginsAt, cryAt, turnAt } from './cries';

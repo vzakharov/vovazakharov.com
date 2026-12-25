@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rollsOf } from '@/arcade/shared/rolls';
+import { peakOf } from '@/sound/shared/signal';
 
-import { EVERYTHING, tapedPlay } from '../../games.test-kit';
+import { machineOf, tapedPlay } from '../../games.test-kit';
 import type { Put } from './tape';
 
 const RATE = 22_050;
@@ -12,17 +12,11 @@ const RATE = 22_050;
 const MACHINES = ((): Map<string, string> => {
   const found = new Map<string, string>();
   for (let n = 0; n < 60; n += 1) {
-    const rolls = rollsOf(String(n));
-    const { rig } = tapedPlay({ design: EVERYTHING, rolls }, 0.6, {}, RATE);
+    const { rig } = tapedPlay(machineOf(String(n)), 0.6, {}, RATE);
     if (!found.has(rig.chip.board)) found.set(rig.chip.board, String(n));
   }
   return found;
 })();
-
-const machineOf = (number: string) => ({
-  design: EVERYTHING,
-  rolls: rollsOf(number),
-});
 
 /** A play in which everything there is happens, over and over. */
 const BUSY = {
@@ -52,12 +46,6 @@ const BUSY = {
     status: at > 14 ? ('won' as const) : ('playing' as const),
   }),
 };
-
-function peakOf(samples: Float32Array): number {
-  let peak = 0;
-  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-  return peak;
-}
 
 const powerOf = (samples: Float32Array): number =>
   samples.reduce((sum, sample) => sum + sample ** 2, 0) / samples.length;

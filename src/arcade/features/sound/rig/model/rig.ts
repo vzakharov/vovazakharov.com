@@ -1,25 +1,21 @@
 import type { SampleRated } from '@/kernel/shared/typings';
 
+import { levelled, type Samples } from '@/sound/shared/signal';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Stepped } from '@/arcade/shared/steps';
 import { BEAT, type Design, TICKS } from '@/arcade/entities/game';
 
+import { type Asked, type Hit, instrumentOf, kitOf, played } from '../../band';
 import {
-  type Asked,
   type Chip,
   chipOf,
-  type Hit,
-  instrumentOf,
-  kitOf,
-  levelled,
   loudnessOf,
   type Part,
-  played,
-  type Samples,
   type Singing,
   type Track,
   voiced,
-} from '../../chip';
+} from '../../board';
 import { type Effect, type Effects, effectsOf } from '../../effects';
 import { gistOf, type Score, scoreOf, temperOf } from '../../score';
 import { LEVELS, TRIMS } from '../config/levels';

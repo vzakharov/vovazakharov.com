@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rollsOf } from '@/arcade/shared/rolls';
 import { once } from '@/arcade/shared/steps';
 import { type Standing, YOU } from '@/arcade/entities/game';
 
-import { EVERYTHING, FRESH } from '../../games.test-kit';
+import { EVERYTHING, FRESH, machineOf } from '../../games.test-kit';
 import { awaited } from './conduct';
 import { onTape } from './making';
 
@@ -14,12 +13,11 @@ const FRAME = 1 / 60;
 
 const MACHINES = ['1', '2', '3', '4', '5', '6'];
 
-const machineOf = (number: string) =>
-  onTape({ design: EVERYTHING, rolls: rollsOf(number) }, RATE);
+const tapeOf = (number: string) => onTape(machineOf(number), RATE);
 
 /** The first sound of a voice that hears of a game only as it is in `stands`. */
 function beginsWith(number: string, stands: Partial<Standing>) {
-  const { tape, playOn } = machineOf(number);
+  const { tape, playOn } = tapeOf(number);
   const voice = playOn(tape);
   for (let at = 0; at < 4; at += FRAME) {
     tape.wind(at);
@@ -38,7 +36,7 @@ describe('a game that goes on elsewhere', () => {
     it(`is heard to: machine ${number}`, () => {
       const [cut, entered, left] = ([null, 'enter', 'leave'] as const).map(
         (what) => {
-          const { tape, playOn } = machineOf(number);
+          const { tape, playOn } = tapeOf(number);
           const voice = playOn(tape);
           for (let at = 0; at < 3; at += FRAME) {
             tape.wind(at);
@@ -77,7 +75,7 @@ describe('a game that goes on elsewhere', () => {
   });
 
   it('ends once for whoever had no life left to lose in there', () => {
-    const { tape, playOn } = machineOf('3');
+    const { tape, playOn } = tapeOf('3');
     const voice = playOn(tape);
     const out = { ...FRESH, ticks: 300, lives: 0 };
     voice.follow(out);
@@ -90,7 +88,7 @@ describe('a game that goes on elsewhere', () => {
 
 describe('a voice whose rig is not made', () => {
   it('is silent until it is, and then begins as its game did', () => {
-    const { rig, tape } = machineOf('3');
+    const { rig, tape } = tapeOf('3');
     const making = once(
       (function* () {
         for (let n = 0; n < 3; n += 1) {
@@ -115,7 +113,7 @@ describe('a voice whose rig is not made', () => {
   });
 
   it('never sounds when it is stopped before that', () => {
-    const { rig, tape } = machineOf('3');
+    const { rig, tape } = tapeOf('3');
     const making = once(
       (function* () {
         yield;

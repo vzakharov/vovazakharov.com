@@ -1,6 +1,7 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type { Loud } from '@/cube/shared/lib/acoustics';
+import type { Loud } from '@/sound/shared/signal';
+
 import { LAWS, levelAt, type Reach } from '@/cube/features/sound';
 
 /** A machine's glass, as an ear has it. */

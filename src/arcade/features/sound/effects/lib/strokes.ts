@@ -1,4 +1,4 @@
-import type { Row } from '../../chip';
+import type { Row } from '../../board';
 
 /** Nothing, for a frame. */
 export const SILENCE: Row = { semitone: 60, volumeStep: 0, timbre: 0 };

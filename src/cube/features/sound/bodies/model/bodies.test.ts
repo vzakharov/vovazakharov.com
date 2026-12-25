@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { setImmediate as turn } from 'node:timers/promises';
 
+import type { Rendering } from '@/sound/shared/signal';
+
 import { type Being, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import type { Rendering } from '@/cube/shared/lib/rendering';
 
 import { atOnce } from '../../dsp';
 import {

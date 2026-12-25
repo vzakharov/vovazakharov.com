@@ -2,8 +2,8 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Stepped } from '@/arcade/shared/steps';
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
-import { babble, speakerOf, spoken } from '../../chip';
 import type { Rig } from '../../rig';
+import { speakerOf, spoken } from '../../speech';
 import { conductEffects } from './effects';
 import { musicOn } from './music';
 import { type Put, tapeOf } from './tape';
@@ -79,7 +79,7 @@ function* overheard(rig: Rig, design: Design, rolls: Rolls): Making {
 export function callsOf(
   rigged: () => Stepped<Rig>,
   design: Design,
-  name: string | undefined,
+  name: string,
   rolls: Rolls,
 ): Calls {
   const own = rolls
@@ -94,7 +94,6 @@ export function callsOf(
     ])
     .slice(0, 3);
   const speaker = speakerOf(rolls.under('speaker'));
-  const says = name ?? babble(rolls.under('babble'));
 
   function* made(nth: number): Making {
     const rig = yield* rigged();
@@ -104,7 +103,7 @@ export function callsOf(
       : own;
     const figure = rolls.among(`figure/${String(nth)}`, figures);
     if (figure === 'says') {
-      const spelt = yield* spoken(chip, speaker, says, rate);
+      const spelt = yield* spoken(chip, speaker, name, rate);
       yield;
       const samples = said(spelt);
       return [{ samples, startsAt: 0, endsAt: Number.POSITIVE_INFINITY }];

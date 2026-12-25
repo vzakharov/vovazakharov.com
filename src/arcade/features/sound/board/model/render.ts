@@ -1,11 +1,9 @@
+import { filterOf, type Samples } from '@/sound/shared/signal';
+
 import type { Law } from '../config/boards';
-import { highpass, lowpass, peaking } from '../lib/filters';
 import { oscillatorOf } from '../lib/oscillator';
 import type { Chip, Housing } from './chip';
 import { hzOf, type Row, type Track } from './track';
-
-/** Sound as numbers: what a browser's buffer can be filled with. */
-export type Samples = Float32Array<ArrayBuffer>;
 
 /** Seconds a cabinet goes on after what shook it, the last few of them faded. */
 const TAIL = 0.03;
@@ -28,11 +26,15 @@ export function boxed<T extends Float32Array>(
   { lowCut, highCut, ring }: Housing,
   rate: number,
 ): T {
-  const deep = highpass(lowCut, 0.75, rate);
-  const rings = peaking(ring.hz, ring.q, ring.gain, rate);
-  const shut = lowpass(highCut, 0.7, rate);
+  const deep = filterOf('high', rate);
+  const rings = filterOf('band', rate);
+  const shut = filterOf('low', rate);
+  const lift = 10 ** (ring.gain / 40);
   for (let i = 0; i < samples.length; i += 1) {
-    samples[i] = shut(rings(deep(samples[i] ?? 0)));
+    const thin = deep(samples[i] ?? 0, lowCut, 0.75);
+    // `ring.gain` decibels more of what is about its pitch, and all the rest as it was.
+    const hum = (lift * lift - 1) * rings(thin, ring.hz, ring.q * lift);
+    samples[i] = shut(thin + hum, highCut, 0.7);
   }
   const fade = Math.round(FADE * rate);
   for (let i = 0; i < fade; i += 1) {

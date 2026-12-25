@@ -1,4 +1,5 @@
-import type { Hit, Loud, Singing, Voicing } from '../../chip';
+import type { Hit, Loud, Voicing } from '../../band';
+import type { Singing } from '../../board';
 import type { Metre } from '../config/metres';
 import type { Scaled } from '../lib/scale';
 import type { Span } from './rhythm';

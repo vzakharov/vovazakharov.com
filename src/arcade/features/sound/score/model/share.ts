@@ -1,4 +1,4 @@
-import type { Chip } from '../../chip';
+import type { Chip } from '../../board';
 import type { Note } from './note';
 
 /** Which of two notes on one channel has it. */

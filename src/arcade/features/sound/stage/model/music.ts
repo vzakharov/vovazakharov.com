@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Samples } from '../../chip';
+import type { Samples } from '@/sound/shared/signal';
+
 import type { Rig } from '../../rig';
 import type { Jingle, Note, Passage } from '../../score';
 import type { Deck, Sounding } from './deck';
