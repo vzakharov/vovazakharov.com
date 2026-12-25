@@ -1,3 +1,4 @@
+export { drawCard } from './lib/card';
 export { drawFigures, drawOver } from './lib/figures';
-export { drawCard, drawScores } from './lib/pages';
+export { drawScores } from './lib/scores';
 export { broken, stars, titleOf } from './lib/title';

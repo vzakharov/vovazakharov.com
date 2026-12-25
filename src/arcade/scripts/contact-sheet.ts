@@ -20,13 +20,13 @@ import {
 import { moveOf, NOVICE, planning } from '@/arcade/entities/game/critic';
 import { DESIGNS } from '@/arcade/entities/game/engine/designs.test-kit';
 import { compile, invent } from '@/arcade/entities/game/grammar';
+import { wordsOf } from '@/arcade/entities/game/words';
 import type { Mark, Scene } from '@/arcade/features/picture';
 import { CHIPS } from '@/arcade/features/picture/hardware';
 import { VIEWS } from '@/arcade/features/picture/kit';
 import { pictureOf } from '@/arcade/features/picture/show';
 
 import { writeSheet } from './lib/sheet';
-import { wordsFor } from './lib/stand-ins';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -115,9 +115,14 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
   const rolls = rollsOf(number);
   const design =
     sample === undefined ? invented(rolls.under('game')) : DESIGNS[sample];
-  const words = wordsFor(design, rolls.under('words'));
+  const words = wordsOf({ design, rolls: rolls.under('words') });
   const picture = pictureOf(
-    { design, words, rolls: rolls.under('look') },
+    {
+      design,
+      words,
+      glyphs: null,
+      rolls: rolls.under('look'),
+    },
     fixed,
   );
   const scenes: Scene[] = [

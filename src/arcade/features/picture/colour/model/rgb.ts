@@ -35,6 +35,21 @@ export const blend = (from: Rgb, to: Rgb, share: number): Rgb => [
 export const lightOf = ([red, green, blue]: Rgb): number =>
   (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
 
+/** How far two colours stand apart for whoever reads one on the other: from 1, not at all, to 21. */
+export function contrast(one: Rgb, other: Rgb): number {
+  const glow = (colour: Rgb): number => {
+    const [red, green, blue] = colour.map((gun) => {
+      const share = gun / 255;
+      return share <= 0.040_45
+        ? share / 12.92
+        : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);
+  };
+  const [a, b] = [glow(one), glow(other)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
 /** `colour` as a chip that has only `levels` strengths of each gun shows it. */
 export const steppedTo = (levels: number, colour: Rgb): Rgb => {
   const step = 255 / (levels - 1);

@@ -51,6 +51,24 @@ export const INK = {
   rim: ROW.logo * 8 + FACE,
   side: ROW.logo * 8 + FACE + 1,
   gleam: ROW.logo * 8 + FACE + 2,
+  /** What a box of words is on, and what a letter's shadow is: every ink words are written in stands out on it. */
+  box: ROW.logo * 8 + FACE + 3,
 } as const;
+
+/** What words are written in. */
+export const WRITTEN: readonly number[] = [
+  INK.text,
+  INK.dim,
+  INK.accent,
+  INK.other,
+];
+
+/** Whether an ink is of what words are written on. */
+export const isGround = (ink: number): boolean =>
+  ink === INK.back || ink === INK.panel || ink === INK.black || ink === INK.box;
+
+/** Whether an ink is of what lies behind things rather than of a thing. */
+export const isBehind = (ink: number): boolean =>
+  isGround(ink) || (ink >= INK.sky && ink < INK.logo);
 
 export const inkOf = (row: number, slot: Slot): number => row * 8 + slot;

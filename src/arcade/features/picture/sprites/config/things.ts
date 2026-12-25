@@ -233,55 +233,6 @@ const heart = ({ sway }: Growth): Part[] => {
   ];
 };
 
-const book = ({ happens, step }: Growth): Part[] =>
-  happens('open', 0.5)
-    ? [
-        area([0, -0.5, -0.92, -0.7, -0.92, 0.6, 0, 0.8]),
-        area([0, -0.5, 0.92, -0.7, 0.92, 0.6, 0, 0.8], shade),
-        area([-0.06, -0.44, -0.76, -0.58, -0.76, 0.42, -0.06, 0.6], white),
-        area([0.06, -0.44, 0.76, -0.58, 0.76, 0.42, 0.06, 0.6], white),
-        ...[-0.2, 0.06, 0.32].map((y) =>
-          limb(
-            [-0.62, y - 0.06],
-            [-0.2, y + 0.02],
-            0.04,
-            step === 1 ? second : deep,
-          ),
-        ),
-        ...[-0.2, 0.06, 0.32].map((y) =>
-          limb([0.2, y + 0.02], [0.62, y - 0.06], 0.04, deep),
-        ),
-      ]
-    : [
-        box(0.06, 0.06, 0.62, 0.84, white),
-        box(-0.04, -0.02, 0.62, 0.84),
-        box(-0.54, -0.02, 0.12, 0.84, shade),
-        poly(
-          about(0.08, -0.12, 4, () => 0.32, 0),
-          second,
-        ),
-        box(0.08, 0.5, 0.3, 0.06, light),
-      ];
-
-const cup = ({ happens, among }: Growth): Part[] => {
-  const lip = among('lip', [0.5, 0.62]);
-  return [
-    ...(happens('ears', 0.6)
-      ? [
-          oval(-lip, -0.3, 0.3, 0.32),
-          oval(lip, -0.3, 0.3, 0.32),
-          oval(-lip, -0.3, 0.15, 0.17, 0),
-          oval(lip, -0.3, 0.15, 0.17, 0),
-        ]
-      : []),
-    area([-lip, -0.76, lip, -0.76, 0.34, 0.12, 0, 0.3, -0.34, 0.12]),
-    box(0, 0.44, 0.1, 0.26, shade),
-    box(0, 0.8, 0.44, 0.12),
-    box(0, -0.7, lip, 0.1, second),
-    ...within(limb([-0.28, -0.5], [-0.2, 0], 0.06, light)),
-  ];
-};
-
 const egg = ({ among, share, step }: Growth): Part[] => {
   const x = step === 1 ? 0.06 : step === 3 ? -0.06 : 0;
   return [
@@ -320,16 +271,6 @@ const crown = ({ among, step }: Growth): Part[] => {
     ),
   ];
 };
-
-const letter = ({ step }: Growth): Part[] => [
-  box(0, 0.06, 0.92, 0.62),
-  limb([-0.88, 0.62], [-0.2, 0.06], 0.04, shade),
-  limb([0.88, 0.62], [0.2, 0.06], 0.04, shade),
-  area([-0.92, -0.56, 0.92, -0.56, 0, 0.24], light),
-  limb([-0.92, -0.54], [0, 0.24], 0.04, dark),
-  limb([0.92, -0.54], [0, 0.24], 0.04, dark),
-  oval(0, 0.2, 0.17, 0.17, step % 2 === 0 ? second : deep),
-];
 
 /** A sign of no known tongue. */
 const mark = ({ among, step }: Growth): Part[] => {
@@ -409,11 +350,8 @@ export const THINGS = {
   lamp: { facing: 'front', grow: lamp },
   bell: { facing: 'front', grow: bell },
   heart: { facing: 'front', grow: heart },
-  book: { facing: 'front', grow: book },
-  cup: { facing: 'front', grow: cup },
   egg: { facing: 'front', grow: egg },
   crown: { facing: 'front', grow: crown },
-  letter: { facing: 'front', grow: letter },
   mark: { facing: 'front', grow: mark },
   bone: { facing: 'front', grow: bone },
 } satisfies Record<string, Plan>;

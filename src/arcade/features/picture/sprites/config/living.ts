@@ -328,6 +328,33 @@ const hand = ({ step, among }: Growth): Part[] => {
   ];
 };
 
+/** All in one line, and drawn up in the middle as it goes. */
+const worm = ({ share, among, step, eyes }: Growth): Part[] => {
+  const fat = 0.17 + share('fat') * 0.07;
+  const rise = [0.16, 0.44, 0.3, 0.02][step] ?? 0;
+  const drawn = 1 - rise * 0.24;
+  const joints = Array.from({ length: 7 }, (_, n): Point => {
+    const along = n / 6;
+    const x = (-0.76 + along * 1.24) * drawn;
+    return [x, 0.6 - Math.sin(along * Math.PI) * rise * 1.4 - along * 0.2];
+  });
+  const [headX, headY] = [0.6 * drawn, 0.2];
+  const ringed = among('ringed', [second, shade, light]);
+  return [
+    limb([-0.94 * drawn, 0.68], joints[0] ?? [0, 0], fat * 0.5),
+    ...joints.map(([x, y], n) =>
+      oval(x, y, fat * 1.12, fat * 1.12, n % 2 === 0 ? main : ringed),
+    ),
+    oval(headX, headY, 0.3, 0.27),
+    limb([headX, headY - 0.2], [headX - 0.06, headY - 0.5], 0.04, second),
+    limb([headX + 0.14, headY - 0.2], [headX + 0.2, headY - 0.5], 0.04, second),
+    ...(eyes === 'dots'
+      ? []
+      : [oval(headX + 0.1, headY - 0.04, 0.13, 0.13, white)]),
+    bead(headX + 0.14, headY - 0.04, 1, 1),
+  ];
+};
+
 export const LIVING = {
   person: { facing: 'front', grow: person },
   beast: { facing: 'side', grow: beast },
@@ -340,4 +367,5 @@ export const LIVING = {
   robot: { facing: 'front', grow: robot },
   eye: { facing: 'front', grow: eye },
   hand: { facing: 'front', grow: hand },
+  worm: { facing: 'side', grow: worm },
 } satisfies Record<string, Plan>;

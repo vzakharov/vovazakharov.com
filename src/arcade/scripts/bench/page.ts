@@ -189,16 +189,27 @@ function list(box: HTMLElement, games: readonly Listed[]): void {
   );
 }
 
+/**
+ * The page's one audio context, let sound. A browser may allow it only from
+ * within a press itself, so every press asks.
+ */
+function audible(): AudioContext {
+  if (sound === null) {
+    // A phone's silent switch is for its ringing, not for a game somebody plays.
+    const { audioSession } = navigator as { audioSession?: { type: string } };
+    if (audioSession !== undefined) audioSession.type = 'playback';
+    sound = new AudioContext();
+  }
+  if (sound.state !== 'running') void sound.resume();
+  return sound;
+}
+
 function start(asDemo: boolean): void {
   if (cabinet === null) return;
   silence();
   const { game, picture, words, text } = cabinet;
-  let voice = null;
-  if (!isMute && !asDemo) {
-    sound ??= new AudioContext();
-    void sound.resume();
-    voice = cabinet.sound.play(sound, sound.destination);
-  }
+  const context = isMute ? null : audible();
+  const voice = context && cabinet.sound.play(context, context.destination);
   isDemo = asDemo;
   session = sessionOf({
     game,
@@ -339,7 +350,7 @@ at('copy').addEventListener('click', () => {
   );
 });
 const showMute = (): void => {
-  at('mute').textContent = isMute ? 'Sound off' : 'Sound on';
+  at('mute').textContent = isMute ? 'Sound: off' : 'Sound: on';
 };
 at('mute').addEventListener('click', () => {
   isMute = !isMute;
@@ -362,6 +373,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) void sound?.suspend();
   else if (!isMute) void sound?.resume();
 });
+
+for (const press of ['pointerdown', 'pointerup', 'keydown'] as const) {
+  document.addEventListener(press, () => {
+    if (!isMute) audible();
+  });
+}
 
 showMute();
 list(at('classics'), CLASSICS);

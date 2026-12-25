@@ -173,7 +173,12 @@ export const ARRANGED_CHANGES = {
       driven(draft, change.of, { do: 'chase', whom: YOU });
       const wreck = add(
         draft,
-        tileOf({ role: 'hazard', stock: stockOf(0), solid: false }),
+        // It burns out, or whoever stood still would be walled in by wrecks.
+        tileOf({
+          role: 'hazard',
+          stock: stockOf(0),
+          fades: { after: rolls.whole('burns', 90, 180), into: NOTHING },
+        }),
       );
       when(draft, change.of, change.of, change.why, [
         { do: 'end', to: 'a' },
@@ -184,11 +189,14 @@ export const ARRANGED_CHANGES = {
       hurts(draft, change.of);
       hurts(draft, wreck);
       amendBody(draft, change.of, {
+        size: 0.3,
         stock: stockOf(crowd(draft, rolls.whole('n', 7, 12)), {
           place: 'edges',
           more: 2,
         }),
       });
+      // With lives to spare, standing still until they have met would do.
+      draft.lives = 1;
       leads(draft, change.of, change.of, 0.8);
       leads(draft, change.of, wreck, 0.8);
       draft.need = NOTHING_MORE;

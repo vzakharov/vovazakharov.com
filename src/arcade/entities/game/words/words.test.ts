@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { rollsOf } from '@/arcade/shared/rolls';
+
+import { type Design, YOU } from '../design';
+import { compile, invent } from '../grammar';
+import { type CardLine, type Words, wordsOf } from '.';
+
+const DRAWABLE = /^[\d !%&',./:?A-Z\-]+$/;
+
+type Told = { design: Design; words: Words };
+
+function toldAt(n: number): Told[] {
+  const rolls = rollsOf(String(n));
+  const genome = invent(rolls);
+  const design = genome === null ? null : compile(genome, rolls);
+  if (design === null) return [];
+  return [{ design, words: wordsOf({ design, rolls: rolls.under('words') }) }];
+}
+
+const MACHINES = Array.from({ length: 500 }, (_, n) => toldAt(n)).flat();
+
+const shows = ({ shows: shown }: CardLine, ...signs: readonly string[]) =>
+  signs.every((sign) =>
+    shown.some((one) => 'sign' in one && one.sign === sign),
+  );
+
+describe('wordsOf', () => {
+  it('has the same machine say the same', () => {
+    assert.deepEqual(
+      toldAt(7).map(({ words }) => words),
+      toldAt(7).map(({ words }) => words),
+    );
+  });
+
+  it('keeps to what there is room for, in letters there are', () => {
+    for (const { words } of MACHINES) {
+      const { title, maker, story, card, won, lost, names } = words;
+      const lines = card.map(({ says }) => says);
+      const all = [title, maker, ...story, ...lines, won, lost];
+      const called = names.flatMap(({ one, many }) => [one, many]);
+      for (const line of [...all, ...called]) assert.match(line, DRAWABLE);
+      assert.ok(title.length <= 26, title);
+      for (const line of [won, lost]) assert.ok(line.length <= 30, line);
+      for (const line of story) assert.ok(line.length <= 60, line);
+      for (const line of lines) assert.ok(line.length <= 68, line);
+    }
+  });
+
+  it('gives every kind a name of its own, and only those a picture', () => {
+    for (const { design, words } of MACHINES) {
+      const { names, card } = words;
+      assert.equal(names.length, design.kinds.length);
+      assert.equal(new Set(names.map(({ one }) => one)).size, names.length);
+      for (const { shows: shown } of card) {
+        assert.ok(shown.length > 1 && shown.length <= 6);
+        for (const one of shown) {
+          assert.ok(!('kind' in one) || one.kind in names);
+        }
+      }
+    }
+  });
+
+  it('tells in five lines what wins, and what kills where anything does', () => {
+    for (const { design, words } of MACHINES) {
+      const { title, card } = words;
+      assert.ok(card.length > 1 && card.length <= 5, title);
+      assert.equal(
+        card.filter((line) => shows(line, 'gives', 'round')).length,
+        1,
+        title,
+      );
+      const isDeadly = design.rules.some(({ a, b, does }) =>
+        does.some(
+          (effect) =>
+            effect.do === 'end' && (effect.to === 'a' ? a : b) === YOU,
+        ),
+      );
+      if (isDeadly) {
+        assert.ok(
+          card.some((line) => shows(line, 'gives', 'death')),
+          title,
+        );
+      }
+    }
+  });
+
+  it('tells what the button does wherever there is one', () => {
+    for (const { design, words } of MACHINES) {
+      if (design.deed === null) continue;
+      assert.ok(
+        words.card.some((line) => shows(line, 'button')),
+        words.title,
+      );
+    }
+  });
+
+  it('hardly ever has two machines of one name', () => {
+    const titles = new Set(MACHINES.map(({ words }) => words.title));
+    assert.ok(titles.size > MACHINES.length * 0.97, String(titles.size));
+  });
+});
