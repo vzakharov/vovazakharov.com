@@ -11,14 +11,8 @@ export {
   withoutAct,
   withoutDoor,
 } from './lib/acts';
-export {
-  addressOf,
-  FARTHEST,
-  nthFrom,
-  type Place,
-  placeAt,
-} from './lib/address';
-export { choicesOf, type Glossed, hasDoor } from './lib/choices';
+export { addressOf, FARTHEST, nthFrom, placeAt } from './lib/address';
+export { choicesOf, type Glossed } from './lib/choices';
 export {
   aimOf,
   plainly,
