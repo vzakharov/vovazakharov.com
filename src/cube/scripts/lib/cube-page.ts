@@ -18,6 +18,7 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
   launch,
   openTab,
+  shotOf,
   type Tab,
   WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
@@ -166,24 +167,23 @@ export async function withCubePage(
     /** The hook call that stages a frame, as page source. */
     const stage = (...[pose, among = {}]: Staged): string =>
       call('setPose', source(pose), source(among));
-    const save = (file: string, data: string): void => {
+    const save = (file: string, image: Buffer): void => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, Buffer.from(data, 'base64'));
+      fs.writeFileSync(file, image);
       process.stdout.write(`shot ${path.relative(REPO_ROOT, file)}\n`);
     };
-    const captured = z.object({ data: z.string() });
     /** Saves what `set` puts on screen as `file`. */
     const shot = async (file: string, set: string): Promise<void> => {
       await run(set);
-      const { data } = captured.parse(
-        await tab.send(
-          'Page.captureScreenshot',
+      save(
+        file,
+        await shotOf(
+          tab,
           file.endsWith('.jpg')
             ? { format: 'jpeg', quality: 85 }
             : { format: 'png' },
         ),
       );
-      save(file, data);
     };
     await script({
       shoot: async (file, ...staged) => shot(file, stage(...staged)),
@@ -202,27 +202,18 @@ export async function withCubePage(
         await inTurn(frames, async ({ staged, prompt }) => {
           await run(stage(...staged));
           await run(call('setPill', source(prompt)));
-          const { data } = captured.parse(
-            await tab.send('Page.captureScreenshot', {
-              format: 'webp',
-              quality: 90,
-              clip: {
-                x: 0,
-                y: 0,
-                ...viewport,
-                scale: SHEET_SCALE,
-              },
-            }),
-          );
-          images.push(data);
+          const image = await shotOf(tab, {
+            format: 'webp',
+            quality: 90,
+            clip: { x: 0, y: 0, ...viewport, scale: SHEET_SCALE },
+          });
+          images.push(image.toString('base64'));
         });
         await run(call('setPill', 'null'));
-        save(
-          file,
-          await tab.evaluate(tiled(images, columns), z.string(), {
-            awaitPromise: true,
-          }),
-        );
+        const whole = await tab.evaluate(tiled(images, columns), z.string(), {
+          awaitPromise: true,
+        });
+        save(file, Buffer.from(whole, 'base64'));
       },
       prompt: async (prompt) => run(call('setMatches', source(prompt))),
       openInventory: async (held) => run(call('openInventory', source(held))),

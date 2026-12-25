@@ -12,11 +12,16 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import {
+  type Candidate,
+  type Launched,
+  launchesOf,
   noneSurvived,
   passedOver,
+  PROBED_CORNER,
   rememberedVerdict,
   rememberVerdict,
   serveBlank,
+  shownIn,
   SURVIVED,
   type Tried,
   verdictKey,
@@ -167,6 +172,15 @@ export async function openTab(
   };
 }
 
+const Captured = z.object({ data: z.string() });
+
+/** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
+export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
+  Buffer.from(
+    Captured.parse(await send('Page.captureScreenshot', how)).data,
+    'base64',
+  );
+
 /** The DevTools endpoint Chromium prints to stderr once it listens. */
 async function endpoint(chrome: ChildProcess): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -188,39 +202,32 @@ async function endpoint(chrome: ChildProcess): Promise<string> {
 
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
- * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them. ANGLE
- * runs on that same Vulkan: from Chrome 158 a WebGPU canvas finds no shared
- * image to present into with ANGLE on SwiftShader's GL, and its device drops
- * at the first shader.
+ * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them.
  */
 export const WEBGPU_FLAGS: readonly string[] = [
   '--enable-unsafe-webgpu',
   '--enable-features=Vulkan',
   '--use-vulkan=swiftshader',
   '--use-webgpu-adapter=swiftshader',
-  '--use-angle=vulkan',
 ];
-
-/** The ANGLE backend `launch` picks when its `flags` name none. */
-const SOFTWARE_ANGLE = '--use-angle=swiftshader';
 
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
- * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`
- * whose WebGPU device survives presenting to a canvas, a passed-over
- * `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict cached under
- * `tmp/`.
+ * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`,
+ * on the first of `ANGLES`, that shows what is presented to a WebGPU canvas, a
+ * passed-over `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict
+ * cached under `tmp/`.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
     ? launchWebGpu(flags)
-    : start(findChromium(), flags);
+    : start({ binary: findChromium(), angle: 'swiftshader' }, flags);
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
-  const candidates = chromiumCandidates();
+  const candidates = launchesOf(chromiumCandidates());
   const key = verdictKey(candidates, flags);
   const remembered = rememberedVerdict(key);
   if (remembered !== undefined) {
@@ -237,8 +244,9 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
     if (found === undefined) throw new Error(noneSurvived(tried, given));
     const notice = passedOver(given, tried, found);
     if (notice !== undefined) process.stderr.write(`${notice}\n`);
-    rememberVerdict(key, { winner: found.binary, notice });
-    return found.browser;
+    const { binary, angle, browser } = found;
+    rememberVerdict(key, { winner: { binary, angle }, notice });
+    return browser;
   } finally {
     page.close();
   }
@@ -249,27 +257,27 @@ async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
  * closing every other and adding it to `tried` with what it failed with.
  */
 async function firstSurviving(
-  candidates: readonly string[],
+  candidates: readonly Launched[],
   flags: readonly string[],
   origin: string,
   tried: Tried[],
-): Promise<{ binary: string; version: string; browser: Browser } | undefined> {
-  const [binary, ...rest] = candidates;
-  if (binary === undefined) return undefined;
+): Promise<(Candidate & { browser: Browser }) | undefined> {
+  const [candidate, ...rest] = candidates;
+  if (candidate === undefined) return undefined;
   let browser: Browser | undefined;
   let version: string | undefined;
   try {
-    browser = await start(binary, flags);
+    browser = await start(candidate, flags);
     const { product } = z
       .object({ product: z.string() })
       .parse(await browser.send('Browser.getVersion'));
     version = product;
     const failure = await probe(browser, origin);
-    if (failure === undefined) return { binary, version: product, browser };
-    tried.push({ binary, version, failure });
+    if (failure === undefined) return { ...candidate, version, browser };
+    tried.push({ ...candidate, version, failure });
   } catch (error) {
     tried.push({
-      binary,
+      ...candidate,
       version,
       failure: error instanceof Error ? error.message : String(error),
     });
@@ -292,9 +300,15 @@ async function probe(
   });
   await tab.send('Page.navigate', { url: origin });
   await loaded;
-  const said = await tab.evaluate(WEBGPU_PROBE, z.string(), {
-    awaitPromise: true,
-  });
+  const asked = async (source: string): Promise<string> =>
+    tab.evaluate(source, z.string(), { awaitPromise: true });
+  const survived = await asked(WEBGPU_PROBE);
+  const said =
+    survived === SURVIVED
+      ? await asked(
+          shownIn(await shotOf(tab, { format: 'png', clip: PROBED_CORNER })),
+        )
+      : survived;
   await browser.send('Target.disposeBrowserContext', {
     browserContextId: tab.contextId,
   });
@@ -303,20 +317,17 @@ async function probe(
 }
 
 async function start(
-  binary: string,
+  { binary, angle }: Launched,
   flags: readonly string[],
 ): Promise<Browser> {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
-  const angle = flags.some((flag) => flag.startsWith('--use-angle='))
-    ? []
-    : [SOFTWARE_ANGLE];
   const chrome = spawn(
     binary,
     [
       '--headless=new',
       '--no-sandbox',
       '--remote-debugging-port=0',
-      ...angle,
+      `--use-angle=${angle}`,
       '--enable-unsafe-swiftshader',
       '--hide-scrollbars',
       `--user-data-dir=${profile}`,

@@ -20,10 +20,21 @@ const PROBE_FRAMES = 10;
 const PROBE_LINGER_MS = 1000;
 
 /**
- * Presents one cleared frame to a WebGPU canvas and resolves to `SURVIVED`, or
- * to why not — a throw included, so it never rejects.A build can hand out an adapter and a device and still lose the
- * device the moment a canvas is configured and presented to, so nothing short
- * of a present tells a working build from a broken one.
+ * The ANGLE backends a browser is tried on, in turn, for no one of them shows
+ * a WebGPU canvas in every build: some Chrome 158s find no shared image to
+ * present into with ANGLE on SwiftShader's GL, and lose the device at the
+ * first shader; some Chrome 159s on its Vulkan present every frame and leave
+ * the canvas blank.
+ */
+export const ANGLES = ['vulkan', 'swiftshader'] as const;
+
+/**
+ * Presents green frames to a WebGPU canvas over the page's corner and resolves
+ * to `SURVIVED`, or to why not — a throw included, so it never rejects. A build
+ * can hand out an adapter and a device and still lose the device the moment a
+ * canvas is configured and presented to, so nothing short of a present tells a
+ * working build from a broken one; whether the frames came out is
+ * `shownIn`'s to tell.
  */
 export const WEBGPU_PROBE = `Promise.race([
   (async () => {
@@ -36,6 +47,7 @@ export const WEBGPU_PROBE = `Promise.race([
       lost = 'device lost (' + info.reason + '): ' + info.message;
     });
     const canvas = document.createElement('canvas');
+    canvas.style = 'position: fixed; inset: 0 auto auto 0';
     document.body.append(canvas);
     const context = canvas.getContext('webgpu');
     context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat() });
@@ -62,9 +74,32 @@ export const WEBGPU_PROBE = `Promise.race([
   )),
 ])`;
 
-/** A candidate browser, as far as it got to say which it is. */
-export type Candidate = {
-  readonly binary: string;
+/** The corner of the page `shownIn` is asked about, in pixels, all of it canvas. */
+export const PROBED_CORNER = { x: 0, y: 0, width: 16, height: 16, scale: 1 };
+
+/**
+ * Page source resolving to `SURVIVED` where `png`, a screenshot of
+ * `PROBED_CORNER`, is as green as `WEBGPU_PROBE` cleared it, or to what it is
+ * instead.
+ */
+export const shownIn = (png: Buffer): string => `(async () => {
+  const image = new Image();
+  image.src = 'data:image/png;base64,${png.toString('base64')}';
+  await image.decode();
+  const context = document.createElement('canvas').getContext('2d');
+  context.drawImage(image, 0, 0);
+  const [red, green, blue] = context.getImageData(8, 8, 1, 1).data;
+  return green > 200 && red < 60 && blue < 60
+    ? ${JSON.stringify(SURVIVED)}
+    : 'the canvas shows rgb(' + [red, green, blue] + ') for green';
+})()`;
+
+const Launched = z.object({ binary: z.string(), angle: z.enum(ANGLES) });
+/** A browser, and the ANGLE backend it is started on. */
+export type Launched = z.infer<typeof Launched>;
+
+/** A candidate, as far as it got to say which it is. */
+export type Candidate = Launched & {
   /** `Browser.getVersion`'s product, absent when the browser never answered. */
   readonly version?: string;
 };
@@ -72,8 +107,12 @@ export type Candidate = {
 /** A candidate that failed the probe, and what it said. */
 export type Tried = Candidate & { readonly failure: string };
 
-function named({ binary, version }: Candidate): string {
-  return `${binary} (${version ?? 'version unknown'})`;
+/** Every browser of `binaries` on every backend, a browser's own together. */
+export const launchesOf = (binaries: readonly string[]): Launched[] =>
+  binaries.flatMap((binary) => ANGLES.map((angle) => ({ binary, angle })));
+
+function named({ binary, angle, version }: Candidate): string {
+  return `${binary} (${version ?? 'version unknown'}, ANGLE on ${angle})`;
 }
 
 /**
@@ -87,7 +126,7 @@ export function noneSurvived(
 ): string {
   const lines = tried.map((one) => `  ${named(one)}: ${one.failure}`);
   return [
-    'No installed Chromium keeps a WebGPU device alive through a canvas present.',
+    'No installed Chromium shows what is presented to a WebGPU canvas.',
     ...(lines.length === 0 ? ['  (no candidate found on disk)'] : lines),
     ...(given === undefined
       ? ['Point PUPPETEER_EXECUTABLE_PATH at a build that works to use it.']
@@ -115,15 +154,15 @@ export function passedOver(
 
 /** What a verdict holds for: the same candidates, launched with the same flags. */
 export function verdictKey(
-  candidates: readonly string[],
+  candidates: readonly Launched[],
   flags: readonly string[],
 ): string {
   return JSON.stringify({ candidates, flags });
 }
 
-const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-chromium.json');
+const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-verdicts.json');
 const Verdict = z.object({
-  winner: z.string(),
+  winner: Launched,
   /** `passedOver`'s line, repeated on every launch the verdict serves. */
   notice: z.string().optional(),
 });
@@ -138,7 +177,7 @@ function readVerdicts(): Record<string, Verdict> {
 /** The verdict remembered for `key`, while its winner is still on disk. */
 export function rememberedVerdict(key: string): Verdict | undefined {
   const verdict = readVerdicts()[key];
-  return verdict !== undefined && fs.existsSync(verdict.winner)
+  return verdict !== undefined && fs.existsSync(verdict.winner.binary)
     ? verdict
     : undefined;
 }
