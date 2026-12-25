@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import type { Sides } from '@/cube/shared/lib/sides';
+import { themeOf } from '@/cube/entities/theme';
+import type { Facet, Setting, Vec3 } from '@/cube/entities/world';
+
+import { equipped } from './cabinets';
+import {
+  boundsOf,
+  clearZones,
+  INSIDE,
+  isClear,
+  overlap,
+  within,
+} from './clear';
+import { findIn } from './find';
+import { furnish, furnished, MOST_QUADS } from './furnish';
+
+const ARCADE = 10;
+const OFFICE = 7;
+
+const SHUT: Sides = [true, true, true, true];
+const NO_DOORS: Sides = [false, false, false, false];
+
+const shut = (n: number, grain: number): Setting => ({
+  room: { n, x: 3n, y: 5n },
+  closed: SHUT,
+  doors: NO_DOORS,
+  hole: null,
+  grain,
+});
+
+const GRAINS = Array.from({ length: 400 }, (_, i) => 7919 * i + 3);
+
+const inRoom = (n: number, grain: number) =>
+  equipped(shut(n, grain), themeOf(n).decor);
+
+const edge = (from: Vec3, to: Vec3): number =>
+  Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+
+const shapeOf = ({ corners: [a, b, , d] }: Facet): number =>
+  edge(a, b) / edge(a, d);
+
+const near = (is: number, want: number): void => {
+  assert.ok(
+    Math.abs(is - want) < want * 0.03,
+    `${String(is)} for ${String(want)}`,
+  );
+};
+
+describe('the cabinets of an arcade', () => {
+  const rooms = GRAINS.slice(0, 60).map((grain) => inRoom(ARCADE, grain));
+
+  it('stand several to a room', () => {
+    const held = rooms.reduce((sum, { cabinets }) => sum + cabinets.length, 0);
+    assert.ok(held / rooms.length > 2.5, String(held / rooms.length));
+  });
+
+  it('keep within a room’s share of quads', () => {
+    for (const { quads } of rooms) assert.ok(quads.length <= MOST_QUADS.room);
+  });
+
+  it('show their games on a glass four by three under a marquee four by one', () => {
+    for (const { glass, marquee } of rooms.flatMap(
+      ({ cabinets }) => cabinets,
+    )) {
+      near(shapeOf(glass), 4 / 3);
+      near(shapeOf(marquee), 4);
+    }
+  });
+
+  it('are numbered in their room', () => {
+    for (const { cabinets } of rooms) {
+      assert.deepEqual(
+        cabinets.map(({ nth }) => nth),
+        cabinets.map((_, i) => i),
+      );
+    }
+  });
+});
+
+describe('a stray cabinet', () => {
+  const settings = GRAINS.map((grain) => shut(OFFICE, grain));
+  const { decor } = themeOf(OFFICE);
+  const found = settings
+    .map((setting) => ({ setting, ...equipped(setting, decor) }))
+    .filter(({ cabinets }) => cabinets.length > 0);
+
+  it('stands by itself in a few rooms of a floor with no others', () => {
+    assert.ok(found.length > 0 && found.length < GRAINS.length / 20);
+    for (const { cabinets } of found) assert.equal(cabinets.length, 1);
+  });
+
+  it('moves nothing that stood there without it', () => {
+    for (const { setting, quads } of found) {
+      const before = furnish(setting, decor);
+      assert.deepEqual(quads.slice(0, before.length), before);
+    }
+  });
+
+  it('is clear of the room’s things, its ways and its find', () => {
+    for (const { setting, quads } of found) {
+      const before = furnish(setting, decor);
+      const own = quads.slice(before.length);
+      const bounds = boundsOf(own);
+      assert.ok(within(bounds, INSIDE));
+      assert.ok(
+        own.every((quad) => isClear(boundsOf([quad]), clearZones(setting))),
+      );
+      for (const thing of furnished(setting, decor)) {
+        assert.ok(!overlap(bounds, boundsOf(thing)));
+      }
+      const find = findIn(setting, decor);
+      if (find === null) continue;
+      const [x, , z] = find.at;
+      assert.ok(!overlap(bounds, { least: [x, 0, z], most: [x, 1, z] }));
+    }
+  });
+
+  it('is never in the front hall', () => {
+    for (const grain of GRAINS) {
+      assert.deepEqual(inRoom(1, grain).cabinets, []);
+    }
+  });
+});

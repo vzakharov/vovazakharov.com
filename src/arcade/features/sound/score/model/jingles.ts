@@ -6,8 +6,7 @@ import { foldedInto, type Ground, type Note, type Passage, sung } from './note';
 import { stepsOf } from './rhythm';
 
 /** What a machine plays once: a coin, a round's start, a win, the end, and time running out. */
-export const JINGLES = ['coin', 'start', 'won', 'lost', 'hurry'] as const;
-export type Jingle = (typeof JINGLES)[number];
+export type Jingle = 'coin' | 'start' | 'won' | 'lost' | 'hurry';
 
 /** The longest a round's start may take, in seconds: the game is already on. */
 const START = 2.1;
@@ -63,11 +62,13 @@ export function jinglesOf(
   const top = 3 * beat;
   const falls = Array.from({ length: 5 }, (_, n) => 7 - n);
   return {
-    coin: steady(coin.length + 6, 0.06, [
-      ...coin.map((degree, n) =>
+    coin: steady(
+      coin.length + 6,
+      0.06,
+      coin.map((degree, n) =>
         lead(n, n === coin.length - 1 ? 6 : 1, degree + 7),
       ),
-    ]),
+    ),
     start: steady(
       steps + beat * 2,
       Math.min(each, START / (steps + beat * 2)),

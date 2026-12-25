@@ -6,10 +6,10 @@ import {
   type Rule,
   YOU,
 } from '../../../design';
+import { actTold, SAYS, type Teller, type Told } from '../../lines';
 import { actsOf } from '../../reading';
-import { PAST_EDGE, SAYS } from '../config/sayings';
+import { PAST_EDGE } from '../config/warnings';
 import { killersOf } from './perils';
-import { actTold, type Teller, type Told } from './teller';
 
 /** Which of the two a rule's effect came from, where one of them is the player. */
 const giverOf = ({ a, b }: Rule): KindId => (a === YOU ? b : a);

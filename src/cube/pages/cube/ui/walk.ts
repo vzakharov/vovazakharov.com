@@ -41,6 +41,7 @@ import {
   writeAwake,
   writeCheat,
 } from '../lib/start';
+import { openArcade } from './arcade';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import { hear } from './hearing';
@@ -203,6 +204,15 @@ export function walk(
     contact: () => hearing?.footfall({ kind: 'kill' }),
   });
 
+  const aspect = (): number => canvas.clientWidth / canvas.clientHeight;
+  /** Whether `whose` hands could take a machine's stick: empty, and at nothing else. */
+  const isFree = (whose: Player, aim: Aim | null): boolean =>
+    aim === null &&
+    phone.offHook() === null &&
+    isStanding(whose) &&
+    whose.match === null &&
+    whose.found === null;
+
   /** A frame of the body indoors, `dt` seconds on. */
   const indoorsAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
@@ -212,10 +222,7 @@ export function walk(
       pose,
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
-      moving: handsOf(
-        inside,
-        halfAcrossOf(canvas.clientWidth / canvas.clientHeight),
-      ),
+      moving: handsOf(inside, halfAcrossOf(aspect())),
       door: swingingOf(door),
       pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
@@ -223,7 +230,9 @@ export function walk(
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
 
+  const arcade = openArcade(hearing?.arcade ?? null);
   const scene = mountCube(canvas, {
+    arcade,
     others,
     start,
     copy,
@@ -235,7 +244,10 @@ export function walk(
         ? script.onFrame
         : (pose, seconds, known) => {
             const dying = death.frame(pose, seconds, known);
-            if (dying !== null) return { ...dying, taken: null };
+            if (dying !== null) {
+              arcade.quit();
+              return { ...dying, taken: null };
+            }
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
@@ -253,6 +265,15 @@ export function walk(
               hand.slot(controls.slot, player.match);
               showBoxes();
             }
+            const seated = arcade.eye(seconds, aspect(), offering());
+            if (seated !== null) {
+              setWay('leave');
+              return {
+                ...indoorsAt(player, seconds),
+                pose: seated,
+                moving: [],
+              };
+            }
             const here = holedHere(pose);
             const was = { ...player, pose };
             const around = aroundAt(was, known);
@@ -261,6 +282,12 @@ export function walk(
             const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
               pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+            if (pressed && isFree(was, faced) && arcade.take(pose)) {
+              unreach();
+              setFloor(pose.n);
+              setFree(false);
+              return indoorsAt(player, seconds);
+            }
             const use =
               pressed && (!isStanding(player) || hand.press(faced, was));
             const fire =
@@ -305,7 +332,14 @@ export function walk(
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(phone.way(aim) ?? (tellsRun ? 'run' : null));
+            setWay(
+              phone.way(aim) ??
+                (isFree(player, aim) && arcade.isOffered(moved)
+                  ? 'play'
+                  : tellsRun
+                    ? 'run'
+                    : null),
+            );
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },
@@ -345,10 +379,12 @@ export function walk(
       input?.press(what);
     },
     ...pick(hand, 'order'),
+    ...pick(arcade, 'leave', 'hold'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);
       canvas.removeEventListener('pointerdown', wake);
+      arcade.dispose();
       others?.dispose();
       hearing?.dispose();
       scene.dispose();

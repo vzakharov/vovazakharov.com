@@ -1,14 +1,13 @@
 import type { Design } from '../../../design';
 import type { Cast } from '../../casting';
+import { chainTold } from '../../chain';
+import { type CardLine, tellerOf, type Told } from '../../lines';
 import type { Speaker } from '../../speech';
-import type { CardLine } from '../model/line';
-import { chainTold } from './chain';
 import { perilsTold } from './perils';
-import { tellerOf, type Told } from './teller';
 import { twistsTold } from './twists';
 
 /** How many lines there is room for beside the screen. */
-export const MOST_LINES = 5;
+const MOST_LINES = 5;
 
 /**
  * How a design is played: from the hand to what wins the round, then what to

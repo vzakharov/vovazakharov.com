@@ -7,7 +7,7 @@ import { type Design, YOU } from '../design';
 import { compile, invent } from '../grammar';
 import { type CardLine, type Words, wordsOf } from '.';
 
-const DRAWABLE = /^[\d !%&',./:?A-Z\-]+$/;
+const DRAWABLE = /^(?:[\d !%&',./:?A-Z]|-)+$/;
 
 type Told = { design: Design; words: Words };
 
@@ -62,7 +62,7 @@ describe('wordsOf', () => {
     }
   });
 
-  it('tells in five lines what wins, and what kills where anything does', () => {
+  it('tells what wins, and what kills unless the way to win takes all the room', () => {
     for (const { design, words } of MACHINES) {
       const { title, card } = words;
       assert.ok(card.length > 1 && card.length <= 5, title);
@@ -77,7 +77,7 @@ describe('wordsOf', () => {
             effect.do === 'end' && (effect.to === 'a' ? a : b) === YOU,
         ),
       );
-      if (isDeadly) {
+      if (isDeadly && card.length < 5) {
         assert.ok(
           card.some((line) => shows(line, 'gives', 'death')),
           title,
@@ -94,6 +94,24 @@ describe('wordsOf', () => {
         words.title,
       );
     }
+  });
+
+  it('tells how a thing is made that has to be made before the aim can want it', () => {
+    let made = 0;
+    for (const { design, words } of MACHINES) {
+      for (const { b, why } of design.rules) {
+        if (why !== 'aim' || design.kinds[b]?.role !== 'changed') continue;
+        made += 1;
+        assert.ok(
+          words.card.some(({ shows: shown }) => {
+            const last = shown.at(-1);
+            return last !== undefined && 'kind' in last && last.kind === b;
+          }),
+          words.title,
+        );
+      }
+    }
+    assert.ok(made > 5, String(made));
   });
 
   it('hardly ever has two machines of one name', () => {

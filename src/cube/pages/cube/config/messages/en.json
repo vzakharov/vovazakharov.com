@@ -10,6 +10,8 @@
     "run": "Hold {Shift} to run, double-tap to keep running",
     "answer": "Press {E} to pick up the phone",
     "hang-up": "Press {E} to hang up",
+    "play": "Press {E} to play",
+    "leave": "{WASD} and {Space} to play, {E} to step away",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -63,7 +65,9 @@
       "wake": "Tap anywhere",
       "climb": "Tap to climb the ladder",
       "answer": "Tap to pick up the phone",
-      "hang-up": "Tap to hang up"
+      "hang-up": "Tap to hang up",
+      "play": "Tap to play",
+      "leave": ""
     },
     "pill": {
       "take": "Tap to take the pill",
@@ -101,6 +105,11 @@
     "hands": {
       "fire": "Light a match",
       "view": "Look at the box"
+    },
+    "arcade": {
+      "stick": "Stick",
+      "button": "Button",
+      "leave": "Step away"
     },
     "menu": "Menu"
   },

@@ -125,7 +125,7 @@ export const TITLES_BY_AIM: Record<Aim['want'], readonly string[]> = {
   joined: [
     '{K.one} TO {Q.one}',
     'THE LONG WAY TO THE {Q.one}',
-    'MEET ME AT THE {Q.one}',
+    'MEET ME AT {at}',
   ],
   penned: [
     'STAY, {K.one}!',

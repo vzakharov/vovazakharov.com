@@ -15,4 +15,5 @@ export {
   PLAY_HOOK,
   PLAY_QUERY,
 } from './lib/play';
+export { centreOf, seatAt } from './lib/seat';
 export { shaderOf } from './lib/shader';
