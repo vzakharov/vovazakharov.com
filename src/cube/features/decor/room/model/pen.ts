@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { PenKind } from '@/cube/shared/backend-protocol';
+import { PEN_KINDS, type PenKind } from '@/cube/shared/backend-protocol';
 import type { Furnished, Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
@@ -31,8 +31,18 @@ import {
 } from './find';
 import { type Stood, stoodIn } from './furnish';
 
-/** The pens left in a kind of place, and how many rooms with such a place there are to one with a pen there. */
+/**
+ * The pens left in a kind of place, a kind as many times as it is likelier than
+ * one named once, and how many rooms with such a place there are to one with a
+ * pen there.
+ */
 type Leaving = { kinds: readonly PenKind[]; among: number };
+
+/** Each kind of pen as many times over as `shares` has it. */
+const often = (shares: Partial<Record<PenKind, number>>): PenKind[] =>
+  PEN_KINDS.flatMap((kind) =>
+    Array.from({ length: shares[kind] ?? 0 }, () => kind),
+  );
 
 /** As many as there are to one with a matchbox. */
 const AS_BOXES = ONE_ROOM_IN / BOXES;
@@ -41,11 +51,17 @@ const AS_BOXES = ONE_ROOM_IN / BOXES;
 const NARROWEST =
   2 * Math.max(...Object.values(PEN_SHAPES).map(({ wide }) => wide));
 
-/** What somebody writes at, and with what. */
+/**
+ * What somebody writes at, and with what. Every kind of pen costs the same, so
+ * these odds are set, beside the kinds `strewn` on some floors, to have all four
+ * about as common over the whole cube: ballpoints are left nowhere but here.
+ */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
-  desk: { kinds: ['ballpoint', 'pencil'], among: AS_BOXES },
-  'lab-bench': { kinds: ['ballpoint', 'pencil', 'marker'], among: AS_BOXES },
-  // Few rooms have one, and its tray is where a marker is looked for.
+  desk: { kinds: often({ ballpoint: 3, pencil: 2 }), among: 7 },
+  'lab-bench': {
+    kinds: often({ ballpoint: 3, pencil: 2, marker: 2 }),
+    among: 7,
+  },
   whiteboard: { kinds: ['marker'], among: 3 },
 };
 
