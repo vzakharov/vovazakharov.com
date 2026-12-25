@@ -10,6 +10,7 @@ from session import Session
 from . import (
     accompaniment,
     band,
+    bronze,
     double,
     engine,
     hands,
@@ -17,8 +18,10 @@ from . import (
     legato,
     mix,
     pick,
+    pocket,
     ring,
     roll,
+    shells,
     verse_bass,
 )
 from .band import SR
@@ -67,21 +70,25 @@ def pickup(song, key, frames):
     original = engine.instrument(song, key, frames)
     if key in ("Rhythm", "Rhythm II"):
         part = int(key == "Rhythm II")
-        return DI_SCALE * legato.shape_rhythm(mix.rhythm_pickup(original, part, notes), part, notes)
+        dry = legato.shape_rhythm(mix.rhythm_pickup(original, part, notes), part, notes)
+        return DI_SCALE * pocket.rhythm(dry)
     if key == "Bass":
-        return verse_bass.pickup(original, notes)
+        return pocket.bass(verse_bass.pickup(original, notes), notes)
     return original
 
 
 def backing(song, key, frames):
     notes = np.asarray(song.parts[key])
-    wet = engine.insert(song, key, engine.instrument(song, key, frames))
+    exclude = bronze.PLATES if key == "Drums" else ()
+    wet = engine.insert(song, key, engine.instrument(song, key, frames, exclude))
     if key == "Drums":
         kit = band.kit(wet, notes)
         wet = mix.kitmix(kit, np.arange(frames) / SR)
         wet = verse_bass.drum_body(wet, notes)
         wet = hands.build(wet, notes)
         wet = roll.build(wet, notes)
+        wet = accompaniment.balance(key, apply_break(key, wet, notes), notes)
+        return shells.heads(wet, notes) + bronze.overheads(notes, frames)
     elif key == "Strings":
         wet = band.eq(wet, (90, 0.4), (400, 0.4), (760, -0.4), (1530, -2.6), (3200, -5.7), (6200, -5.8))
         wet *= band.contour(

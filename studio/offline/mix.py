@@ -92,6 +92,8 @@ def clean_chords(wet):
     )
     soft = eq(wet, (70, -1), (260, 0), (545, 3.8), (670, 0), (1300, -4), (2500, -11), (6200, -14))
     amount = contour(t, [(78, 0), (80, 1), (81.9, 1), (83.9, 0.51), (86.12, 0.51), (87, 0)])
+    # Let the high C answer the first downstroke over the toms.
+    gain *= contour(t, [(85.38, 1), (85.526, 4.35), (85.95, 4.03), (86.115, 2.14), (86.19, 1)])
     return (wet + amount[:, None] * (soft - wet)) * gain[:, None]
 
 
