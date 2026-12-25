@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Horizons · Solo room</title>
+    <style>
+      /* css */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Horizons</b><span>Vova Zakharov · Ghosts of Flesh</span
+        ><small>Solo room</small>
+      </header>
+      <section>
+        <aside id="parts" aria-label="Instrument"></aside>
+        <article>
+          <div class="kicker" id="index"></div>
+          <h1 id="title"></h1>
+          <nav id="cues" aria-label="Passage"></nav>
+          <div id="chart">
+            <div class="foot">
+              <span id="from"></span><strong id="now"></strong
+              ><span id="to"></span>
+            </div>
+            <canvas
+              id="wave"
+              role="slider"
+              aria-label="Song position in seconds"
+              tabindex="0"
+            ></canvas>
+            <div class="foot">
+              <span id="layer"></span><span id="length"></span>
+            </div>
+          </div>
+          <div class="row">
+            <button id="play" disabled>Play</button>
+            <div id="modes"></div>
+            <button id="loop" aria-pressed="true">Loop</button>
+          </div>
+          <nav id="versions" aria-label="Performance" hidden></nav>
+          <p id="status" role="status"></p>
+          <hr />
+          <p>
+            Pick a part and press play. Switch during a note to hear its attack
+            and release. Drag along the waveform to replay a detail.
+          </p>
+          <p>
+            Dry plays the pickup before the amp. Solo includes the effects. Band
+            plays the full instrumental. Each excerpt gets one level adjustment
+            for listening.
+          </p>
+          <p>
+            Space plays or pauses. D, S and B switch sources. The arrow keys
+            move ¼ second.
+          </p>
+        </article>
+      </section>
+    </main>
+    <script type="application/json" id="data">
+      /* recordings */
+    </script>
+    <!-- player -->
+  </body>
+</html>
