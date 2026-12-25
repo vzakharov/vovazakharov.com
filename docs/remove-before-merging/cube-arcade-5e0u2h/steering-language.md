@@ -103,7 +103,7 @@ its floor's script, and `/arcade` and the Arcade floor in plain Latin.
 **The critic no longer turns a game down; it sees to the ratio.** A machine's
 dice say first whether it is to be one that holds, and only then does the search
 throw until the critic agrees; the rest hold whatever their first throw was.
-About two in three hold on the Arcade floor and early in the row, fewer the
+About three in five hold on the Arcade floor and early in the row, fewer the
 deeper. The machine does not say which it is. As rolled, 45 of 86 held in the
 first trial, so the ratio is also cheap: most machines need no search. What the
 expert never beat and a player does is worth a mark of its own.

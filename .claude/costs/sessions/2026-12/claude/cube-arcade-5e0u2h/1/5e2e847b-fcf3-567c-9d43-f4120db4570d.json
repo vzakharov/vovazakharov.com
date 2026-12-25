@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5395,
-    "cacheWrite5mTokens": 16490459,
-    "cacheWrite1hTokens": 6243473,
-    "cacheReadTokens": 617802741,
-    "outputTokens": 4812342,
-    "thinkingTokens": 1696869,
-    "responses": 2656,
-    "costUsd": 351.67279859999985
+    "inputTokens": 5424,
+    "cacheWrite5mTokens": 16809235,
+    "cacheWrite1hTokens": 6260328,
+    "cacheReadTokens": 621218908,
+    "outputTokens": 4825533,
+    "thinkingTokens": 1701058,
+    "responses": 2671,
+    "costUsd": 354.3486879999999
   },
   "estimate": {
     "at": "2026-12-25T14:02:19.022Z",
@@ -78,39 +78,39 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T14:53:00.585Z",
+  "lastResponseAt": "2026-12-25T15:08:40.340Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1755,
+    "inputTokens": 1768,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6243473,
-    "cacheReadTokens": 228449983,
-    "outputTokens": 1449564,
-    "thinkingTokens": 454159,
-    "responses": 929,
-    "costUsd": 124.63608059999991
+    "cacheWrite1hTokens": 6260328,
+    "cacheReadTokens": 229739901,
+    "outputTokens": 1455387,
+    "thinkingTokens": 455591,
+    "responses": 936,
+    "costUsd": 125.14541619999991
   },
   "subagents": {
-    "inputTokens": 3640,
-    "cacheWrite5mTokens": 16490459,
+    "inputTokens": 3656,
+    "cacheWrite5mTokens": 16809235,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 389352758,
-    "outputTokens": 3362778,
-    "thinkingTokens": 1242710,
-    "responses": 1727,
-    "costUsd": 227.03671799999938
+    "cacheReadTokens": 391479007,
+    "outputTokens": 3370146,
+    "thinkingTokens": 1245467,
+    "responses": 1735,
+    "costUsd": 229.2032717999994
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5367,
-      "cacheWrite5mTokens": 16346018,
-      "cacheWrite1hTokens": 6243473,
-      "cacheReadTokens": 616807940,
-      "outputTokens": 4802781,
-      "thinkingTokens": 1695589,
-      "responses": 2645,
-      "costUsd": 351.1165499999998
+      "inputTokens": 5396,
+      "cacheWrite5mTokens": 16664794,
+      "cacheWrite1hTokens": 6260328,
+      "cacheReadTokens": 620224107,
+      "outputTokens": 4815972,
+      "thinkingTokens": 1699778,
+      "responses": 2660,
+      "costUsd": 353.79243939999986
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -779,14 +779,14 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 37,
-          "cacheWrite5mTokens": 297433,
-          "cacheWrite1hTokens": 111589,
-          "cacheReadTokens": 3422488,
-          "outputTokens": 13447,
-          "thinkingTokens": 2822,
-          "responses": 17,
-          "costUsd": 3.3334626000000003
+          "inputTokens": 66,
+          "cacheWrite5mTokens": 616209,
+          "cacheWrite1hTokens": 128444,
+          "cacheReadTokens": 6838655,
+          "outputTokens": 26638,
+          "thinkingTokens": 7011,
+          "responses": 32,
+          "costUsd": 6.009352
         }
       },
       "rereads": {
@@ -807,7 +807,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1145,
+    ".md": 1150,
     ".yml": 1,
     ".jsonc": 22,
     ".ts": 54082,
