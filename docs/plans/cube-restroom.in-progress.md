@@ -264,8 +264,9 @@ work is quoted there before any code changes.
 - **A page that leads to the next sheet by a restroom**, private to him, reckons
   the sheets in the browser from this branch's own code: a change to when or
   where they blow, or to what stands in the rooms, has it built anew.
-- **Left**: frames of all of it for the board, unpublished from here; the vet;
-  `/finalize` on his word.
+- **The board's group** has frames of all of it, below the groups that #327
+  brought, and is unpublished from here.
+- **Left**: the vet; `/finalize` on his word.
 - **The pens of floors 2 to 11 are counted room by room** on a page private to
   him, "Pens on every floor", beside each deeper floor's odds. None lies on
   floor 2 but the free one; floor 3 has one, a crayon at 6,299,999 cubles, and
