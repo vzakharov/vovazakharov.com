@@ -72,6 +72,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
           }
           break;
         }
+        default: {
+          throw new TypeError(`Not a scene: ${String(scene satisfies never)}`);
+        }
       }
       develop(canvas, glass, scene.seconds);
     },

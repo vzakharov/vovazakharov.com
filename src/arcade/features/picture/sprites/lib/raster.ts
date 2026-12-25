@@ -71,8 +71,12 @@ function cornersOf(part: Part, thinnest: number): Point[] | null {
     case 'poly': {
       return round(part.points, 0);
     }
-    default: {
+    case 'mottle':
+    case 'bead': {
       return null;
+    }
+    default: {
+      throw new TypeError(`Not a part: ${String(part satisfies never)}`);
     }
   }
 }
@@ -119,13 +123,17 @@ export function rastered(
     Math.min(span, Math.ceil(Math.max(...points) + 1)),
   ];
   for (const part of parts) {
-    const { ink, within: isWithin = false } = part;
     if (part.form === 'bead') {
-      const [x, y] = part.middle;
+      const {
+        ink,
+        middle,
+        dots: [broad, high],
+      } = part;
+      const [x, y] = middle;
       const middleX = wide / 2 + (x * cos - y * sin) * across;
       const middleY = tall / 2 + (x * sin + y * cos) * down;
-      const sizeX = beadSpan(part.dots[0], middleX, wide);
-      const sizeY = beadSpan(part.dots[1], middleY, tall);
+      const sizeX = beadSpan(broad, middleX, wide);
+      const sizeY = beadSpan(high, middleY, tall);
       const left = beginning(middleX, sizeX, wide);
       const top = Math.floor(middleY - sizeY / 2 + 0.5);
       for (let row = Math.max(0, top); row < top + sizeY; row += 1) {
@@ -139,6 +147,7 @@ export function rastered(
       }
       continue;
     }
+    const { ink, within: isWithin = false } = part;
     const corners = cornersOf(part, thinnest);
     const [left, right] =
       corners === null

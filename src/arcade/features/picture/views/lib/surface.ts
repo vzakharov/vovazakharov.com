@@ -8,8 +8,8 @@ import { tileAt } from './flat';
 /** How many dots each way a cell's picture has where it is not seen straight on. */
 export const GRAIN = 16;
 
-const FLOORS = ['checks', 'net', 'plates', 'rows', 'glass'] as const;
-type Floor = (typeof FLOORS)[number];
+const FLOOR_WAYS = ['checks', 'net', 'plates', 'rows', 'glass'] as const;
+type Floor = (typeof FLOOR_WAYS)[number];
 
 /** What an empty cell is: `x` and `y` from 0 to 1 within it. 0 where what is behind the board shows. */
 function floorInk(
@@ -85,7 +85,7 @@ export function darkOf(
 const floorOf = ({ rolls, chip }: Kit): Floor =>
   rolls.among(
     'floor',
-    CHIPS[chip].monitor === 'mono' ? (['net', 'glass'] as const) : FLOORS,
+    CHIPS[chip].monitor === 'mono' ? (['net', 'glass'] as const) : FLOOR_WAYS,
   );
 
 /** What gives a machine's board as a scene has it: the one surface each time, only what is another in it painted anew. */
@@ -110,11 +110,11 @@ export function surfacesOf(kit: Kit): (shown: Shown) => Surface {
       const x = ((at % GRAIN) + 0.5) / GRAIN;
       const y = (Math.floor(at / GRAIN) + 0.5) / GRAIN;
       inks[cell * GRAIN * GRAIN + at] =
-        slot !== 0
-          ? own + slot
-          : talls[cell] === 1
+        slot === 0
+          ? talls[cell] === 1
             ? own + SLOT.dark
-            : floorInk(floor, column, row, x, y);
+            : floorInk(floor, column, row, x, y)
+          : own + slot;
     }
   };
   const inkAt: Surface['inkAt'] = (column, row, x, y) =>

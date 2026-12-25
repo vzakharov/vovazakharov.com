@@ -13,13 +13,14 @@ export function drawStatus(
   const [strip] = layout.strips;
   if (strip === undefined) return;
   const { score, lives, round, progress, meter, time } = standing;
-  let y = strip.y + 6;
+  const { x: left, y: top, wide, tall } = strip;
+  let y = top + 6;
   /** Writes `text` to its end, on as many lines as that takes, beside `mark` where it has one. */
   const line = (text: string, ink: number, mark = ''): void => {
-    const x = strip.x + (mark === '' ? 0 : font.pitch * 2);
-    font.write(canvas, mark, { x: strip.x, y }, { ink });
-    for (const part of font.wrapped(text, strip.x + strip.wide - x)) {
-      if (y + font.leading > strip.y + strip.tall) return;
+    const x = left + (mark === '' ? 0 : font.pitch * 2);
+    font.write(canvas, mark, { x: left, y }, { ink });
+    for (const part of font.wrapped(text, left + wide - x)) {
+      if (y + font.leading > top + tall) return;
       font.write(canvas, part, { x, y }, { ink });
       y += font.leading;
     }

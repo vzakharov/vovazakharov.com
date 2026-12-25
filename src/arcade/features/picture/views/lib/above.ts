@@ -8,6 +8,20 @@ import { groundOf } from './ground';
 import { layRadar } from './radar';
 import { shakeOf } from './sparks';
 
+/** Where along a field `room` dots long a board of `many` cells begins, for its place `at` to be in the middle. */
+const along = (
+  at: number,
+  side: number,
+  room: number,
+  many: number,
+  isRound: boolean,
+): number => {
+  const wanted = room / 2 - at * side;
+  const least = room - many * side;
+  if (isRound) return wanted;
+  return least > 0 ? least / 2 : clamp(wanted, least, 0);
+};
+
 /** Where a board larger than the field is, so that the player is in the middle of it as far as its edges let. */
 function following(
   { design }: Kit,
@@ -17,18 +31,6 @@ function following(
 ): Spot {
   const { board, laws } = design;
   const both = laws.edges === 'wrap' || laws.edges === 'twist';
-  const along = (
-    at: number,
-    side: number,
-    room: number,
-    many: number,
-    isRound: boolean,
-  ): number => {
-    const wanted = room / 2 - at * side;
-    const least = room - many * side;
-    if (isRound) return wanted;
-    return least > 0 ? least / 2 : clamp(wanted, least, 0);
-  };
   const isRoundAcross = both || laws.edges === 'tube';
   return {
     x: Math.round(

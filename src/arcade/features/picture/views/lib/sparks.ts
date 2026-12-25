@@ -1,6 +1,6 @@
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
-import { speckle, type Spot } from '../../canvas';
+import { speckle, type Spot, TURN } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Mark } from '../../scene';
@@ -49,7 +49,7 @@ export function sparksOf({ palette }: Kit, marks: readonly Mark[]): Spark[] {
     const seed = Math.floor(x * 31 + y * 17);
     const row = palette.rowOf(kind);
     return Array.from({ length: count }, (_, n): Spark => {
-      const angle = ((n + speckle(n, 1, seed) * 0.7) / count) * 2 * Math.PI;
+      const angle = ((n + speckle(n, 1, seed) * 0.7) / count) * TURN;
       const reach = far * gone * (0.45 + 0.55 * speckle(n, 2, seed));
       const slot = [SLOT.light, SLOT.main, SLOT.second][n % 3] ?? SLOT.main;
       return {

@@ -1,4 +1,12 @@
-import { type Box, canvasOf, fill, lay, modulo, type Spot } from '../../canvas';
+import {
+  type Box,
+  canvasOf,
+  cycled,
+  fill,
+  lay,
+  type Spot,
+  TURN,
+} from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
@@ -8,8 +16,6 @@ import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
 import { layStanding } from './stand';
 import { GRAIN, surfacesOf } from './surface';
-
-const TURN = 2 * Math.PI;
 
 /** A well looked down into: how large its mouth and its far end are, in dots, and where. */
 type Well = {
@@ -79,8 +85,8 @@ function wallOf(box: Box, well: Well, across: number): Wall {
   };
 }
 
-const gazeBy = ({ design, layout }: Kit, well: Well): Gaze => ({
-  field: layout.field,
+const gazeBy = ({ design, layout: { field } }: Kit, well: Well): Gaze => ({
+  field,
   walls: 1,
   holds: 'upright',
   swell: 1.5,
@@ -115,12 +121,13 @@ export const tunnelGazeOf = (kit: Kit): Gaze =>
 
 /** Round the inside of a well, whose far end is the top of the board; it turns so that the player is always at its foot. */
 export function tunnelOf(kit: Kit): Painter {
-  const { design, layout } = kit;
+  const { chip, design, layout } = kit;
   const { field } = layout;
   const { wide, tall } = design.board;
   const well = wellIn(field, tall);
   const gaze = gazeBy(kit, well);
-  const { dots, rounds, downs } = wallOf(field, well, CHIPS[kit.chip].wide);
+  const { dots, rounds, downs } = wallOf(field, well, CHIPS[chip].wide);
+  const many = dots.length;
   // Which of the surface's inks the first of each dot's row of the board is.
   const starts = Int32Array.from(downs, (down) => {
     const row = Math.floor(down * GRAIN);
@@ -137,8 +144,8 @@ export function tunnelOf(kit: Kit): Painter {
     const own = canvasOf(canvas.wide, canvas.tall);
     fill(own, field, INK.black);
     backdrop(own, field, scene.seconds, 0);
-    for (let n = 0; n < dots.length; n += 1) {
-      const x = modulo((rounds[n] ?? 0) * wide + you.x, wide);
+    for (let n = 0; n < many; n += 1) {
+      const x = cycled((rounds[n] ?? 0) * wide + you.x, wide);
       const round = Math.floor(x * GRAIN);
       const at =
         (starts[n] ?? 0) +

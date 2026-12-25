@@ -8,6 +8,7 @@ import {
   screenAt,
   type Span,
   speckle,
+  TURN,
 } from '../../canvas';
 import { INK, SKY } from '../../colour';
 
@@ -120,7 +121,7 @@ const SCENERIES = {
     const middle = rolls.among('middle', [0.32, 0.5, 1.1]);
     return (x, y) => {
       const [dx, dy] = [(x - 0.5) * 1.33, y - middle];
-      const angle = Math.atan2(dy, dx) / (2 * Math.PI) + 1 + turn;
+      const angle = Math.atan2(dy, dx) / TURN + 1 + turn;
       const far = Math.hypot(dx, dy);
       return (angle * count) % 1 < 0.5 ? 0.5 - far * 0.42 : 0.12;
     };
@@ -144,9 +145,8 @@ const SCENERIES = {
     return (x, y) => {
       const [dx, dy] = [(x - 0.5) * 1.33, y - 0.5];
       const angle = Math.atan2(dy, dx);
-      const part = sides === 0 ? 0 : ((angle * sides) / (2 * Math.PI) + 40) % 1;
-      const flat =
-        sides === 0 ? 1 : Math.cos(((part - 0.5) * 2 * Math.PI) / sides);
+      const part = sides === 0 ? 0 : ((angle * sides) / TURN + 40) % 1;
+      const flat = sides === 0 ? 1 : Math.cos(((part - 0.5) * TURN) / sides);
       const far = Math.max(0.03, Math.hypot(dx, dy) * flat);
       return Math.floor(1.4 / far) % 2 === 0 ? far * 0.8 : 0.05;
     };

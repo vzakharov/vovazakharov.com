@@ -1,8 +1,8 @@
 import {
   type Box,
   type Canvas,
+  cycled,
   dot,
-  modulo,
   speckle,
   type Spot,
 } from '../../canvas';
@@ -24,11 +24,11 @@ export function sprinkle(
 ): void {
   for (let n = 0; n < count; n += 1) {
     const depth = 1 + (n % 3);
-    const x = modulo(
+    const x = cycled(
       speckle(n, 1, seed) * box.wide + drift.x / depth,
       box.wide,
     );
-    const y = modulo(
+    const y = cycled(
       speckle(n, 2, seed) * box.tall + drift.y / depth,
       box.tall,
     );

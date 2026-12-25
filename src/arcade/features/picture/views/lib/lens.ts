@@ -1,14 +1,13 @@
 import {
   type Box,
   type Canvas,
-  modulo,
+  cycled,
   screenAt,
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Goes } from '../../kit';
 import type { Sight } from '../model/sight';
-import type { Depths } from './stand';
 import { FACES, type Surface } from './surface';
 
 /** An eye over the board. */
@@ -66,12 +65,12 @@ type Cast = {
  */
 export function castBoard(
   canvas: Canvas,
-  depths: Depths,
+  depths: Float32Array,
   surface: Surface,
   camera: Camera,
   { field, goes, walls, farthest, isHazy }: Cast,
 ): void {
-  const { ahead, high, lens, middle, horizon } = camera;
+  const { x: eyeX, y: eyeY, ahead, high, lens, middle, horizon } = camera;
   const { wide, tall, talls } = surface;
   const { dots, wide: across } = canvas;
   const foot = field.y + field.tall;
@@ -83,8 +82,8 @@ export function castBoard(
     let [far, end] = [0.02, farthest];
     let isAcross = false;
     for (const [from, dir, most, isRound, isX] of [
-      [camera.x, dirX, wide, goes.across, true],
-      [camera.y, dirY, tall, goes.along, false],
+      [eyeX, dirX, wide, goes.across, true],
+      [eyeY, dirY, tall, goes.along, false],
     ] as const) {
       if (isRound) continue;
       if (dir === 0) {
@@ -98,25 +97,21 @@ export function castBoard(
     }
     if (far >= end) continue;
     const nudge = far + 1e-4;
-    let cellX = Math.floor(camera.x + dirX * nudge);
-    let cellY = Math.floor(camera.y + dirY * nudge);
+    let cellX = Math.floor(eyeX + dirX * nudge);
+    let cellY = Math.floor(eyeY + dirY * nudge);
     const [stepX, stepY] = [dirX > 0 ? 1 : -1, dirY > 0 ? 1 : -1];
     const gapX = Math.abs(1 / dirX);
     const gapY = Math.abs(1 / dirY);
     let nextX =
-      dirX === 0
-        ? far + farthest
-        : (cellX + Number(dirX > 0) - camera.x) / dirX;
+      dirX === 0 ? far + farthest : (cellX + Number(dirX > 0) - eyeX) / dirX;
     let nextY =
-      dirY === 0
-        ? far + farthest
-        : (cellY + Number(dirY > 0) - camera.y) / dirY;
+      dirY === 0 ? far + farthest : (cellY + Number(dirY > 0) - eyeY) / dirY;
     let before = far > 0.1 ? -SLAB : 0;
     let last = foot;
     while (far < end && last > field.y) {
       const leaves = Math.min(nextX, nextY, end);
-      const boardX = modulo(cellX, wide);
-      const boardY = modulo(cellY, tall);
+      const boardX = cycled(cellX, wide);
+      const boardY = cycled(cellY, tall);
       const isTall = talls[boardY * wide + boardX] === 1;
       const top = isTall ? walls : 0;
       const size = lens / far;
@@ -126,8 +121,8 @@ export function castBoard(
           Math.round(horizon + (high - top) * size),
         );
         const to = Math.min(last, Math.round(horizon + (high - before) * size));
-        const hitX = camera.x + dirX * far;
-        const hitY = camera.y + dirY * far;
+        const hitX = eyeX + dirX * far;
+        const hitY = eyeY + dirY * far;
         const along = isAcross
           ? hitY - Math.floor(hitY)
           : hitX - Math.floor(hitX);
@@ -153,8 +148,8 @@ export function castBoard(
         const to = Math.min(last, Math.round(horizon + reach / far));
         for (let y = to - 1; y >= from; y -= 1) {
           const off = reach / (y + 0.5 - horizon);
-          const x = camera.x + dirX * off;
-          const down = camera.y + dirY * off;
+          const x = eyeX + dirX * off;
+          const down = eyeY + dirY * off;
           const at = y * across + column;
           depths[at] = off;
           if (surface.isDark(x, down)) {

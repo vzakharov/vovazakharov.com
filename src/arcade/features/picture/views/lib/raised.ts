@@ -5,7 +5,7 @@ import type { Gaze } from '../model/sight';
 import type { Painter, Shown } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
-import { type Depths, layStanding } from './stand';
+import { layStanding } from './stand';
 import { FACES, type Surface, surfacesOf } from './surface';
 
 /** A board set aslant: where a step across and a step down it go on the canvas, in dots, and where its corner is. */
@@ -80,10 +80,21 @@ function slantOf({ design, layout, rolls }: Kit): Slant {
 /** How many dots deep the board itself is, where its near edges are seen. */
 const SLAB = 5;
 
+/** Whether a face met at a place is one that looks east or west: the dot before was past the cell's side, not its foot. */
+const cellAside = (
+  x: number,
+  y: number,
+  cellX: number,
+  cellY: number,
+  stepX: number,
+  stepY: number,
+): boolean =>
+  Math.floor(x + stepX) !== cellX && Math.floor(y + stepY) === cellY;
+
 /** Paints the board, and into `depths` how near what stands on it is. */
 function layBoard(
   canvas: Canvas,
-  depths: Depths,
+  depths: Float32Array,
   { design, layout: { field } }: Kit,
   surface: Surface,
   { across, down, origin, up }: Slant,
@@ -128,20 +139,9 @@ function layBoard(
   }
 }
 
-/** Whether a face met at a place is one that looks east or west: the dot before was past the cell's side, not its foot. */
-const cellAside = (
-  x: number,
-  y: number,
-  cellX: number,
-  cellY: number,
-  stepX: number,
-  stepY: number,
-): boolean =>
-  Math.floor(x + stepX) !== cellX && Math.floor(y + stepY) === cellY;
-
 /** The board as `slant` has it, as a gaze. */
-const gazeBy = ({ layout }: Kit, slant: Slant): Gaze => ({
-  field: layout.field,
+const gazeBy = ({ layout: { field } }: Kit, slant: Slant): Gaze => ({
+  field,
   walls: 1,
   holds: 'squat',
   swell: 1.6,
@@ -173,17 +173,19 @@ export function raisedOf(kit: Kit): Painter {
   const gaze = gazeBy(kit, slant);
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
-  let known: { edition: number; board: Canvas; depths: Depths } | null = null;
+  let known: { edition: number; board: Canvas; depths: Float32Array } | null =
+    null;
   const boardOf = (
     surface: Surface,
     wide: number,
     tall: number,
-  ): { board: Canvas; depths: Depths } => {
-    if (known?.edition === surface.edition) return known;
+  ): { board: Canvas; depths: Float32Array } => {
+    const { edition } = surface;
+    if (known?.edition === edition) return known;
     const board = canvasOf(wide, tall);
     const depths = new Float32Array(wide * tall).fill(Number.POSITIVE_INFINITY);
     layBoard(board, depths, kit, surface, slant);
-    known = { edition: surface.edition, board, depths };
+    known = { edition, board, depths };
     return known;
   };
   const hide = (canvas: Canvas, { isDark }: Surface): void => {

@@ -89,7 +89,7 @@ const lightsIn = (colour: Rgb): Uint32Array =>
     return packed([red ?? 0, green ?? 0, blue ?? 0]);
   });
 
-const GUNS: readonly Rgb[] = [
+const PRIMARIES_OF_LIGHT: readonly Rgb[] = [
   [255, 0, 0],
   [0, 255, 0],
   [0, 0, 255],
@@ -99,7 +99,7 @@ export function beamOf({ wide, tall, colours, phosphor }: Tube): Beam {
   const [halfWide, halfTall] = [wide >> 1, tall >> 1];
   const cells = wide * tall;
   const halves = halfWide * halfTall;
-  const guns = (phosphor === null ? GUNS : [phosphor]).map(
+  const guns = (phosphor === null ? PRIMARIES_OF_LIGHT : [phosphor]).map(
     (own, nth): Gun => ({
       sharp: new Float32Array(cells),
       soft: new Float32Array(halves),

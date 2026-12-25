@@ -1,4 +1,12 @@
-import { FACE, INK, type Palette, ROW, ROWS, SKY, SLOT } from '../../colour';
+import {
+  FACE,
+  INK,
+  INK_ROWS,
+  type Palette,
+  ROW,
+  SKY,
+  SLOT,
+} from '../../colour';
 
 /** How light each slot of a thing is where there is but one colour. */
 const SLOTS = {
@@ -13,12 +21,12 @@ const SLOTS = {
 
 /** How light every ink is, from 0 to 1, for glass that has light and no colour: what words are written in is lit whole, a screen of dots being no letter. */
 export function lightsOf({ quiet }: Palette): Float32Array {
-  const lights = new Float32Array(ROWS * 8);
-  for (let row = ROW.scared; row < ROWS; row += 1) {
-    const share = quiet.includes(row) ? 0.5 : 1;
+  const lights = new Float32Array(INK_ROWS * 8);
+  for (const row of Array.from({ length: INK_ROWS }, (_, n) => n)) {
+    if (row < ROW.scared) continue;
+    const share = row === ROW.scared ? 0.55 : quiet.includes(row) ? 0.5 : 1;
     for (const [slot, light] of Object.entries(SLOTS)) {
-      lights[row * 8 + Number(slot)] =
-        row === ROW.scared ? light * 0.55 : light * share;
+      lights[row * 8 + Number(slot)] = light * share;
     }
   }
   for (let n = 0; n < SKY; n += 1) lights[INK.sky + n] = (0.4 * n) / SKY;

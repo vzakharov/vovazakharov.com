@@ -15,10 +15,10 @@ import {
   FILLS,
   type Font,
   fontOf,
+  type Glyphs,
   type Lettering,
   PENS,
   STANCES,
-  type Glyphs,
 } from '../../type';
 import type { Machine } from '../model/machine';
 import { castOf, type Member } from './cast';
@@ -100,7 +100,7 @@ const letteringOf = (
   glyphs: Glyphs | null,
   rolls: Rolls,
   isCoarse: boolean,
-): Omit<Lettering, 'isWire'> => ({
+): Lettering => ({
   glyphs,
   pen: rolls.among('pen', PENS),
   square: rolls.happens('square', 0.5),
@@ -183,7 +183,6 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     lettering: {
       ...letteringOf(glyphs, rolls.under('logo'), wide < 320),
       ...PLAINER[CHIPS[chip].develops],
-      isWire,
     },
     goes: goesOf(design),
     phrase: (name, ways) => rolls.among(name, ways),

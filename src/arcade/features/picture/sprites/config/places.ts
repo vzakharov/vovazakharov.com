@@ -315,7 +315,7 @@ const brick = (): Part[] => {
   ];
 };
 
-export const PLACES = {
+export const PLACE_PLANS = {
   flame: { facing: 'front', grow: flame },
   drop: { facing: 'front', grow: drop },
   flower: { facing: 'front', grow: flower },

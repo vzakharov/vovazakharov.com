@@ -6,12 +6,12 @@ import {
   contrast,
   FACE,
   INK,
+  INK_ROWS,
   isBehind,
   lightOf,
   type Palette,
   type Rgb,
   ROW,
-  ROWS,
   SKY,
   SLOT,
   WRITTEN,
@@ -28,12 +28,12 @@ export const packed = ([red, green, blue]: Rgb): number =>
 export const wordsOf = ({ pixels }: Glass): Uint32Array =>
   new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.length / 4);
 
+const INKS = INK_ROWS * 8;
+
 /** Which colour each ink is at each dot of a four by four screen, ink after ink for one dot after another. */
-type Table = Uint32Array;
-
-const INKS = ROWS * 8;
-
-const tableOf = (word: (ink: number, x: number, y: number) => number): Table =>
+const tableOf = (
+  word: (ink: number, x: number, y: number) => number,
+): Uint32Array =>
   Uint32Array.from({ length: INKS * 16 }, (_, at) => {
     const place = Math.floor(at / INKS);
     return word(at % INKS, place % 4, place >> 2);
@@ -43,7 +43,7 @@ const tableOf = (word: (ink: number, x: number, y: number) => number): Table =>
 function spread(
   { wide, tall, dots }: Canvas,
   glass: Glass,
-  tableAt: (y: number) => Table,
+  tableAt: (y: number) => Uint32Array,
 ): void {
   const words = wordsOf(glass);
   const across = Math.floor(glass.wide / wide);
@@ -193,10 +193,11 @@ export function clash({ colours, quiet }: Palette): Develop {
   };
 }
 
-/** One colour of light on a tube, or two or three where strips of cellophane lie over it. */
-export type Tint = {
-  lit: Rgb;
-  unlit: Rgb;
+/** The one colour of light a tube has, and what it is where there is none. */
+export type Phosphor = { lit: Rgb; unlit: Rgb };
+
+/** A phosphor, of two or three colours where strips of cellophane lie over it. */
+export type Tint = Phosphor & {
   /** What the strips are, and how far down, as a share, each ends. */
   strips: ReadonlyArray<readonly [number, Rgb]>;
 };
@@ -220,7 +221,7 @@ export function screened(palette: Palette, tint: Tint): Develop {
   const half = packed(blend(tint.unlit, tint.lit, 0.62));
   // Where there is no other colour, the player is the light at its strongest.
   const hot = packed(blend(tint.lit, [255, 255, 255], 0.6));
-  const tableIn = (lit: number, isTinted: boolean): Table =>
+  const tableIn = (lit: number, isTinted: boolean): Uint32Array =>
     tableOf((ink, x, y) => {
       // Letters that matter less are less bright: a screen of dots is no letter.
       if (ink === INK.dim && !isTinted) return half;
@@ -289,9 +290,12 @@ const LAMP = [
   0.2,
 ];
 
-const RED: Rgb = [255, 44, 24];
-const AMBER: Rgb = [255, 170, 30];
-const GREEN: Rgb = [80, 255, 90];
+/** What a lamp may be. */
+const LIT = {
+  red: [255, 44, 24],
+  amber: [255, 170, 30],
+  green: [80, 255, 90],
+} as const satisfies Record<string, Rgb>;
 
 /** Round lamps with the dark between them, red, amber and green. */
 export function lamps({ colours, quiet }: Palette): Develop {
@@ -303,15 +307,15 @@ export function lamps({ colours, quiet }: Palette): Develop {
     const cool = Math.max(green, blue);
     const lit: Rgb =
       isYou || (green > 90 && red <= 90)
-        ? GREEN
+        ? LIT.green
         : red >= cool && green <= 90
-          ? RED
-          : AMBER;
+          ? LIT.red
+          : LIT.amber;
     const base = isOff
       ? unlit
       : blend(
           unlit,
-          quiet.includes(ink >> 3) ? AMBER : lit,
+          quiet.includes(ink >> 3) ? LIT.amber : lit,
           // What the place is made of glows no more than it has to.
           quiet.includes(ink >> 3) ? 0.42 : clamp(0.55 + lightOf(colour)),
         );

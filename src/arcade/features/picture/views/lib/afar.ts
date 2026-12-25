@@ -1,5 +1,4 @@
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
-
 import { YOU } from '@/arcade/entities/game';
 
 import {
@@ -10,6 +9,7 @@ import {
   fill,
   type Span,
   type Spot,
+  TURN,
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
@@ -18,8 +18,8 @@ import { type Painter, playerSpot, type Shown } from './actors';
 import { backdropOf } from './ground';
 import { type Camera, castBoard, sightBy } from './lens';
 import { layRadar } from './radar';
-import { layStanding } from './stand';
 import { shakeOf } from './sparks';
+import { layStanding } from './stand';
 import { surfacesOf } from './surface';
 
 /** One way of standing an eye over a board. */
@@ -51,7 +51,7 @@ function shakenBy({ camera }: Stand, shown: Shown): Camera {
 }
 
 const turnOf = ({ ahead }: Camera): number =>
-  Math.atan2(ahead.x, -ahead.y) / (2 * Math.PI);
+  Math.atan2(ahead.x, -ahead.y) / TURN;
 
 const gazeBy = (stand: Stand): Gaze => {
   const { field, walls, swell, leaves, farthest, hasHorizon } = stand;
@@ -282,5 +282,6 @@ export function afarGazeOf(
   view: Afar,
 ): { gaze: Gaze; before: Stand['before'] } {
   const stand = STANDS[view](kit);
-  return { gaze: gazeBy(stand), before: stand.before };
+  const { before } = stand;
+  return { gaze: gazeBy(stand), before };
 }

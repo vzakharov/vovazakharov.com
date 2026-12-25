@@ -1,4 +1,4 @@
-import { ALWAYS_CUT, EVEN, LETTERS, STAND_INS } from '../config/letters';
+import { ALWAYS_CUT, LATIN, LATIN_EVEN, STAND_INS } from '../config/letters';
 import type { Glyphs } from '../model/glyphs';
 
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
@@ -38,7 +38,7 @@ export function strokesOf(
   const { glyphs, square, waist } = script;
   const known = STAND_INS[letter] ?? letter.toUpperCase();
   const own = glyphs?.[known];
-  const latin = (isEven ? EVEN[known] : undefined) ?? LETTERS[known];
+  const latin = (isEven ? LATIN_EVEN[known] : undefined) ?? LATIN[known];
   const written = own ?? latin ?? '00 40 46 06 00';
   const isSquare = square && own === undefined && !ALWAYS_CUT.has(known);
   const sunk = (y: number): number =>

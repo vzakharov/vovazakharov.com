@@ -12,6 +12,7 @@ import {
   type Develops,
   four,
   lamps,
+  type Phosphor,
   plain,
   screened,
   segments,
@@ -22,7 +23,7 @@ import type { Kit } from '../../kit';
 const BLACK: Rgb = [0, 0, 0];
 
 /** What a glass of one colour is lit in, and what it is when it is not. */
-const PHOSPHORS: ReadonlyArray<Omit<Tint, 'strips'>> = [
+const PHOSPHORS: readonly Phosphor[] = [
   { lit: [70, 255, 110], unlit: [2, 16, 6] },
   { lit: [255, 178, 40], unlit: [20, 9, 0] },
   { lit: [214, 232, 255], unlit: [6, 8, 14] },
@@ -104,7 +105,8 @@ export function tubeOf(kit: Kit): { develop: Develop; beam: Beam | null } {
   }
   const { colours } = palette;
   const beam = beamOf({ wide, tall, colours, phosphor: beamColour(rolls) });
-  return { develop: beam.develop, beam };
+  const { develop } = beam;
+  return { develop, beam };
 }
 
 function developOf(
@@ -145,7 +147,7 @@ function developOf(
 
 /** The colour a machine's glass throws on what is near it. */
 export function glowOf(kit: Kit): Rgb {
-  const { chip, palette, rolls } = kit;
+  const { cast, chip, palette, rolls } = kit;
   const own: Partial<Record<ChipName, Rgb>> = {
     green: phosphorOf(rolls).lit,
     terminal: phosphorOf(rolls).lit,
@@ -154,7 +156,7 @@ export function glowOf(kit: Kit): Rgb {
     vector: beamColour(rolls) ?? [150, 200, 255],
     office: ofFour(rolls)[1] ?? BLACK,
   };
-  const ground = kit.cast.find(({ kind }) => kind.role === 'ground');
+  const ground = cast.find(({ kind }) => kind.role === 'ground');
   const row = palette.rowOf(ground?.id ?? 0);
   return own[chip] ?? palette.colours[row * 8 + 1] ?? BLACK;
 }
