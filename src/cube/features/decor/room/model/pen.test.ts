@@ -73,27 +73,22 @@ const thingsUnder = (
     .map(({ thing }) => thing);
 
 describe('penIn', () => {
-  it('lies in about as many rooms as a matchbox does', () => {
-    const share = (office.length / GRAINS) * (ONE_ROOM_IN / BOXES);
+  it('lies in about as many of the rooms with a desk as a matchbox does of any', () => {
+    const desks = Array.from({ length: GRAINS }, (_, grain) =>
+      stoodIn(shut(grain), OFFICE),
+    ).filter((things) => things.some(({ thing }) => thing === 'desk'));
+    const share = (office.length / desks.length) * (ONE_ROOM_IN / BOXES);
     assert.ok(share > 0.8 && share < 1.1, String(share));
   });
 
-  it('is never on the floor', () => {
-    assert.deepEqual(search([{ thing: 'locker', perRoom: 2 }]), []);
-    assert.ok(office.every(({ pen }) => pen.at[1] > 0.05));
-  });
-
-  it('lies on a desk wherever the room has one', () => {
-    let desks = 0;
+  it('lies on a desk or a lab bench and on nothing else', () => {
+    assert.ok(office.length > 100);
     for (const each of office) {
-      const things = stoodIn(each.setting, OFFICE).map(({ thing }) => thing);
-      const under = thingsUnder(each, OFFICE);
-      assert.ok(under.length > 0);
-      if (!things.includes('desk')) continue;
-      desks += 1;
-      assert.ok(under.includes('desk'), under.join(' '));
+      assert.ok(thingsUnder(each, OFFICE).includes('desk'));
     }
-    assert.ok(desks > 100 && desks < office.length);
+    const lab: readonly Furnishing[] = [{ thing: 'lab-bench', perRoom: 0.7 }];
+    assert.ok(search(lab).length > 100);
+    assert.deepEqual(search(OFFICE.slice(1)), []);
   });
 
   it('lies inside the room, in nothing, the room’s find included', () => {

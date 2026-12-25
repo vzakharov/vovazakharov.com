@@ -23,8 +23,7 @@ const NONE_PINNED: HungBoards = { key: '', boards: [] };
 
 /**
  * The texture's width in pixels: about what the sheet takes up of a large
- * screen at arm's length. Nothing filters it farther off, where a finer line
- * would only flicker.
+ * screen at arm's length.
  */
 const WIDTH = 420;
 const HEIGHT = (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide;

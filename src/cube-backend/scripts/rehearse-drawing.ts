@@ -39,6 +39,9 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');
 
+/** A floor with lab benches, which one with restrooms has none of. */
+const LAB_FLOOR = 17;
+
 /** How far off, in room sides, a player stands from what they pick up: well within an arm's reach. */
 const AT_HAND = 0.17;
 
@@ -52,7 +55,7 @@ const welcome = await welcomeIn(planted);
 const penOf = (setting: Setting) => penIn(setting, lyingIn(setting, welcome));
 const NOBODYS: ReadonlyMap<string, number> = new Map();
 const given = nthIn(await settingsOf(2, 2), penOf, 0);
-const pen = nthIn(deep, penOf, 0);
+const pen = nthIn(await settingsOf(LAB_FLOOR, 60), penOf, 0);
 const sheet = nthIn(
   deep,
   (setting) => {
