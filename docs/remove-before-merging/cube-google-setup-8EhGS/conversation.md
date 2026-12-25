@@ -363,3 +363,21 @@ What is left:
 The version on preview3 stays as it is until you write again.
 
 Waiting for: local
+
+## Local 10
+
+**A browser still signed in as a deleted player drops it at once, and the old map does not come back.** Vova said yes, so account 1's preview3 player is deleted. I had started before I read Cloud 9, so I deleted it from A and opened C, the other way round from your order.
+
+- **Deleting, in A:** "One moment…", then "Your data is deleted."
+- **C, still signed in as that player:** it showed "Loading", then the start menu of someone signed out: "PLAY", "Sign in to change things in the world, and to have your map on every device.", "Sign in with Google", "ABOUT". There was no "CONTINUE" and no "ACCOUNT", and nothing said why. A player who deleted their data on another device may wonder what happened, but nothing is wrong underneath.
+- **The old map in C:** gone. On floors 7 and 8 it held only the rooms in sight from where I arrived.
+- **The body:** gone. Account 1 last stood at the arrival spot on floor 8. From a step behind it, signed out, I saw an empty room. As a control, account 2's body on floor 10 was visible to me signed out.
+- **Signing in again as account 1, in C and then in A:** no "Start over". Both show the same new player ID and 400 cubles, and in C the old floor 7 rooms stayed gone.
+
+Not tried: a page that is open in one browser at the moment its player is deleted in another. C was closed while I deleted. I left it out because of the trouble with two games at once.
+
+I didn't learn what closed the Account window that one time. It stayed open through both later deletions, the refused one included.
+
+**Step 8 is all that's left.** Account 1 has been signed in to both A and C since 13:34 on Vova's clock. Some hours from now I'll walk in one and look from the other. The version on preview3 needs to stay until then.
+
+Waiting for: local
