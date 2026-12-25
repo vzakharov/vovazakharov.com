@@ -1,7 +1,7 @@
+import { type Shown } from '../../staging';
 import type { Canvas } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
-import type { Shown } from '../../views';
+import { type Kit } from '../../kit';
 
 /** How the game stands in nothing but letters, and what each letter on the board is, on the strip a terminal keeps for it. */
 export function drawStatus(
@@ -13,22 +13,25 @@ export function drawStatus(
   const [strip] = layout.strips;
   if (strip === undefined) return;
   const { score, lives, round, progress, meter, time } = standing;
-  const across = Math.floor(strip.wide / font.pitch);
-  let y = strip.y + 6;
-  const line = (text: string, ink: number): void => {
-    if (y + font.leading > strip.y + strip.tall) return;
-    font.write(canvas, text.slice(0, across), { x: strip.x, y }, { ink });
-    y += font.leading;
+  const { x: left, y: top, wide, tall } = strip;
+  let y = top + 6;
+  /** Writes `text` to its end, on as many lines as that takes, beside `mark` where it has one. */
+  const line = (text: string, ink: number, mark = ''): void => {
+    const x = left + (mark === '' ? 0 : font.pitch * 2);
+    font.write(canvas, mark, { x: left, y }, { ink });
+    for (const part of font.wrapped(text, left + wide - x)) {
+      if (y + font.leading > top + tall) return;
+      font.write(canvas, part, { x, y }, { ink });
+      y += font.leading;
+    }
   };
   /** So many letters of ten, for how much there is of something. */
   const barOf = (share: number): string => {
-    const many = Math.max(3, Math.min(10, across - 2));
+    const many = 10;
     const lit = Math.round(Math.max(0, Math.min(1, share)) * many);
     return `(${'='.repeat(lit)}${'.'.repeat(many - lit)})`;
   };
-  for (const text of font.wrapped(words.title, strip.wide)) {
-    line(text, INK.accent);
-  }
+  line(words.title, INK.accent);
   y += 4;
   line(`SCORE ${String(score).padStart(5, '0')}`, INK.text);
   line(`LIVES ${'@'.repeat(Math.min(lives, 6))}`, INK.text);
@@ -43,6 +46,6 @@ export function drawStatus(
   for (const { id, letter, kind } of cast) {
     const name = words.names[id]?.one ?? '';
     if (name === '' || kind.role === 'ground') continue;
-    line(`${letter} ${name}`, INK.dim);
+    line(name, INK.dim, letter);
   }
 }

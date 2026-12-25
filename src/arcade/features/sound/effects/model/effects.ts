@@ -27,6 +27,7 @@ export type Effect = Named &
 /** How much what happened matters, whatever it happened to. */
 const WEIGHTS: Record<Happening, number> = {
   die: 20,
+  enter: 14,
   scare: 12,
   close: 9,
   tally: 8,
@@ -112,7 +113,7 @@ export function effectsOf(
         meaning,
         isCommon,
         climbed,
-        nth,
+        repeats: nth,
         dice: rolls,
       }),
     );

@@ -1,8 +1,8 @@
 import type { Glass } from '@/arcade/shared/glass';
-import type { Found, Slot, Standing } from '@/arcade/entities/game';
+import type { Slot, Standing, Verdict } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 
-import type { Holding, Trouble } from './holding';
+import type { Cast, Holding, Trouble } from './holding';
 
 /** One play at a machine, seen and heard by whoever began it alone. */
 export type Play = {
@@ -19,7 +19,9 @@ export type Play = {
 /** What a machine was found to hold, and all that shows it and sounds it. */
 export type Held = Holding & {
   /** What the critic made of it; null until it has played it. */
-  verdict: Found['verdict'] | null;
+  verdict: Verdict | null;
+  /** What it made of each act and of what is behind its doors; none until then. */
+  verdicts: ReadonlyMap<Cast, Verdict>;
 };
 
 /** What a play is heard through; null for one in silence. */

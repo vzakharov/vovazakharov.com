@@ -1,6 +1,7 @@
+import { type Machine } from '../../machine';
 import type { Rgb } from '../../colour';
 import { CHIPS, type Monitor } from '../../hardware';
-import { kitOf, type Machine } from '../../kit';
+import { kitOf } from '../../kit';
 import { glowOf } from './develop';
 
 /** What of a machine's look its cabinet, its shader and its sound may go by. */

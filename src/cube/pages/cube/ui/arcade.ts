@@ -1,0 +1,181 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { blankGlass } from '@/arcade/shared/glass';
+import {
+  createMachines,
+  type Machine,
+  type Machines,
+} from '@/arcade/widgets/machine';
+
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+import {
+  eyeInFrame,
+  type Pose,
+  type Quad,
+  type Room,
+} from '@/cube/entities/world';
+import type { Ears } from '@/cube/features/sound';
+
+import { type Awake, awakeFor, dueAt } from '../lib/awake';
+import { forward } from '../lib/camera';
+import { floorGlyphs } from '../lib/floor-glyphs';
+import { controlsOf } from '../lib/panel-controls';
+import type { StandingMachine, WithMachines } from '../lib/standing-machines';
+import { seatFor, type Sitter } from './arcade-seat';
+import { callersOf } from './arcade-sound';
+import { type Glasses, MARQUEE, type WithGlasses } from './glasses';
+
+/** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
+type Sight = AtEpoch &
+  WithGlasses &
+  WithMachines & {
+    frame: Room;
+    seenFrom: Pose;
+  };
+
+/** How long a frame may spend on painting glasses, in milliseconds, past the first. */
+const PAINTING = 3;
+
+/** How far off a stick and a button are still drawn, in room sides. */
+const TOLD_WITHIN = 1.6;
+
+/** Milliseconds a machine still starting up is left before it is looked at again. */
+const STARTING = 120;
+
+export type Arcade = Sitter & {
+  /**
+   * Keeps the glasses of the nearest machines alive; answers with their sticks
+   * and buttons, each in its room's frame.
+   */
+  frame: (sight: Sight) => Quad[];
+  /** Whether a body at `pose` could sit down to a machine. */
+  isOffered: (pose: Pose) => boolean;
+  /** Sits a body at `pose` down to the machine it could, if one is there. */
+  take: (pose: Pose) => boolean;
+  /** Ends whatever is being played, the eye let go where it is. */
+  quit: () => void;
+};
+
+/** `awake` with those yet to find their game looked at again soon, however far off. */
+const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
+  awake.map(({ id, stays }) => ({
+    id,
+    stays: glasses.isTitled(id) ? stays : Math.min(stays, STARTING),
+  }));
+
+/**
+ * The arcade machines in the rooms drawn, and the player's place before the one
+ * they play, heard through `ears`, null for a page in silence. Nothing is made until the first of them is in
+ * sight.
+ */
+export function openArcade(ears: Ears | null): Arcade {
+  let made: Machines | null = null;
+  const machinesMade = (): Machines => (made ??= createMachines());
+  /** What each floor writes its machines' letters as. */
+  const glyphs = new Map<number, ReturnType<typeof floorGlyphs>>();
+  const machineAt = ({ slot, built: { room } }: StandingMachine): Machine => {
+    if (!glyphs.has(room.n)) glyphs.set(room.n, floorGlyphs(room.n));
+    return machinesMade().at(slot, glyphs.get(room.n));
+  };
+  const seat = seatFor(machineAt, () => ears?.speaker() ?? null);
+  const callers = ears === null ? null : callersOf(ears, machineAt);
+  const picture = blankGlass();
+  const name = blankGlass(MARQUEE.wide, MARQUEE.tall);
+  /** When each machine awake was last painted, on this page's own clock. */
+  const painted = new Map<string, number>();
+  /** The machines of the rooms drawn last. */
+  let standing: readonly StandingMachine[] = [];
+  /** The machines uploaded, and the rooms they were read off. */
+  let uploaded: { key: string; from: readonly StandingMachine[] } | null = null;
+
+  const upload = (
+    awake: readonly Awake[],
+    machines: readonly StandingMachine[],
+    glasses: Glasses,
+  ): void => {
+    const key = awake
+      .map(({ id }) => id)
+      .toSorted((a, b) => a.localeCompare(b))
+      .join(' ');
+    if (uploaded?.key === key && uploaded.from === standing) return;
+    uploaded = awake.length === 0 ? null : { key, from: standing };
+    glasses.upload(
+      machines.map((machine) => ({
+        ...pick(machine, 'id'),
+        ...machine.glazing(),
+      })),
+    );
+    for (const id of painted.keys()) {
+      if (!machines.some((machine) => machine.id === id)) painted.delete(id);
+    }
+    if (machines.length > 0) {
+      machinesMade().prefer(machines.map(({ slot }) => slot));
+    }
+  };
+
+  const paint = (
+    awake: readonly Awake[],
+    machines: ReadonlyMap<string, StandingMachine>,
+    { epochMs, glasses }: Sight,
+  ): void => {
+    const begun = performance.now();
+    const played = seat.played();
+    if (played !== null && machines.has(played.id) && played.paint(picture)) {
+      glasses.paint(played.id, picture);
+      painted.set(played.id, begun);
+    }
+    for (const id of dueAt(awake, painted, begun)) {
+      const standingThere = machines.get(id);
+      if (standingThere === undefined) continue;
+      const machine = machineAt(standingThere);
+      machine.show(epochMs, picture);
+      glasses.paint(id, picture);
+      const isReady = machine.held() !== null;
+      if (isReady && !glasses.isTitled(id)) {
+        machine.marquee(name);
+        glasses.title(id, name);
+      }
+      painted.set(id, begun);
+      if (performance.now() - begun > PAINTING) return;
+    }
+  };
+
+  return {
+    frame: (sight) => {
+      const { frame, seenFrom: pose, glasses, epochMs } = sight;
+      standing = sight.machines;
+      callers?.hear(standing, pose, epochMs, seat.played()?.id ?? null);
+      if (standing.length === 0 && uploaded === null) return [];
+      const { eye } = eyeInFrame(frame, pose);
+      const looking = { eye, looks: forward(pose) };
+      const awake = awakeFor(standing, looking, new Set(painted.keys()));
+      const machines = awake.flatMap(({ id }) =>
+        standing.filter((machine) => machine.id === id),
+      );
+      upload(awake, machines, glasses);
+      if (glasses.isReady()) {
+        paint(
+          eager(awake, glasses),
+          new Map(machines.map((machine) => [machine.id, machine])),
+          sight,
+        );
+      }
+      const played = seat.played();
+      return machines.flatMap(({ id, centredAt: [x, y, z], built }) =>
+        Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
+          ? []
+          : controlsOf(built.panel, played?.id === id ? played.bitsHeld : 0),
+      );
+    },
+    isOffered: (pose) => seat.isOffered(pose, standing),
+    take: (pose) => seat.take(pose, standing),
+    ...pick(seat, 'eye', 'getUp', 'hold'),
+    quit: seat.dispose,
+    dispose: () => {
+      seat.dispose();
+      callers?.dispose();
+      made?.dispose();
+      made = null;
+    },
+  };
+}

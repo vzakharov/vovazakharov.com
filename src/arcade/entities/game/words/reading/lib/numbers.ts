@@ -51,6 +51,5 @@ export function isSole(design: Design, kind: KindId): boolean {
   );
 }
 
-/** So many ticks as whole seconds, and at least one. */
 export const secondsOf = (ticks: number): number =>
   Math.max(1, Math.round(ticks / TICKS));

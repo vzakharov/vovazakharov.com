@@ -151,6 +151,105 @@ expert never beat and a player does is worth a mark of its own.
 Floor 10: 512 rooms a side, 262,144 rooms, and about one dead cabinet a room
 today (sampled over 576 rooms). Aimed at: four a room, about a million.
 
+> btw, among the known games, is there the following (fond memories, not sure
+> they were from arcades actually, I know them from DOS): digger, alley cat,
+> arcade volleyball, livingstone
+>
+> and.. there's no tetris among them :)
+
+None of the five is among the 26. What each lacks, and so what the language gets
+next:
+
+- **Tetris**: two laws. A thing made of several cells that falls and is turned
+  (a control, `drop`), and a row that goes when it is full (a link, `row`).
+- **Arcade Volleyball**, and Pong with it: somebody who wants the opposite of
+  what you want and bats the ball back (`rival`).
+- **Digger**: sayable,
+  `gather by touch against hunters with power as walk in solid`, but no number
+  tried holds yet; the bags that fall are missing.
+- **Alley Cat, Livingstone**: one room of each is sayable. Several screens with
+  a door between them are not, nor a pole to vault with.
+
+On my having said that joining several rooms into one game is a bigger job:
+
+> you sure? can't it be expressed idiomatically as smth like if you do this
+> stuff rebuilds like this (i'm thinking out loud, but you might find an
+> idiomatic way better)
+
+He is right: a room is a sentence, so a game of several rooms is a sentence with
+sentences in it, and needs no map. Two words:
+
+- **`then`**: winning rebuilds the place as the next sentence, score and lives
+  carried over. Donkey Kong's screens; Livingstone.
+- **`enter`**, a change link whose cause is a whole sentence in brackets: a
+  thing wanted is a door, touching it sets the place aside and builds the one
+  inside, winning there does to the door what the link was to do, losing costs a
+  life and puts the player back out. Alley Cat's windows:
+  `gather by enter (gather by touch against hunters as run in rooms) against hunters and drifters as run in ledges`.
+
+The world becomes a stack of worlds in the one buffer, so the planner's copy
+stays a copy; every room is a whole game, so the critic can judge each by itself
+before the lot. Not said by it: a chase that goes on through a door. The lead
+builds it, beside the laws agent.
+
+> btw, how much is the variety (or whatever the right term is) of the games?
+> like we can have a million games (I don't think you answered how many there
+> will be in total btw?), but will these be actually different, or like those
+> "1000 in 1" cartridges?
+
+Measured as somebody walking from machine to machine, over 20,000 throws before
+the critic and before the new laws; "the same job" is aim, way to it and body
+alike, "the same sentence" is all but the numbers, which is what a "1000 in 1"
+cartridge sells:
+
+| machines tried | same job as an earlier one, whole scale | at strangeness 1 | same sentence, whole scale | at strangeness 1 |
+| -------------- | --------------------------------------- | ---------------- | -------------------------- | ---------------- |
+| 30             | 14%                                     | 8%               | 3%                         | 0%               |
+| 100            | 32%                                     | 15%              | 8%                         | 0.1%             |
+| 1000           | 64%                                     | 48%              | 27%                        | 0.6%             |
+
+In the cube as it stands there are about 4.5 × 10^37 machines, one in forty of
+1.8 × 10^39 rooms. What the count does not see is how alike all of them feel for
+being one engine: one screen, things that meet. So a new law counts for more
+than any number of new games, and the repeats at the known end are the 26 known
+games being few.
+
+On the falling pieces Tetris needs:
+
+> Falling pieces
+>
+> might also make sense to generalize "falling", as in introduce something that
+> "falling" is a subset off
+
+He is right, and the engine had three fallings that knew nothing of each other:
+a heavy body's, a loose tile's, a piece's, two of them with a "down" of their
+own. The law above them is a **slope**: every cell has a height, and whatever is
+loose goes to the lower cell beside it. Falling is the slope whose height is the
+row. The others:
+
+- **to a side, or up**: wind, a river, a place lying on its side;
+- **to the middle**: pieces come in from all four edges and pile up round a
+  core;
+- **out from the middle**: everything slides to the walls;
+- **to the player**: rocks that come after whoever dug them loose.
+
+And a full `row` is all the cells of one height, so round a core it is a ring.
+The slope is one function that bodies, tiles and pieces read, and a twist says
+which it is (`inward`, `turning` and `flip` already do for bodies alone). The
+laws agent builds it, after Tetris holds with the plain fall.
+
+On how floor 10 looks:
+
+> let's make floor 10 slightly less artifact-y as it'll be the key place where
+> people play games. not remove the glitchiness completely, but scale it down a
+> bit
+
+The floor keeps its tube — lines, a bent edge, colours a hair apart — at a part
+of the strength, and what a machine's own glass shows has to be read from where
+its player stands: the lettering first, since a card of rules nobody can read is
+a wall. The floor's look is the cube's, so the lead turns it down and the cube
+session looks at it seated and from across the room.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The
@@ -188,10 +287,9 @@ One engine runs any design.
   decides which game a machine holds, and a copy for the planner is one memcpy.
 - **30 ticks a second**, drawn at any rate by interpolating the last step: the
   critic pays for ticks, the eye for frames.
-- **Every machine's game is found on the player's machine, in a worker**, and
-  kept in IndexedDB. A shipped list of good seeds would be finite, so two
-  machines would hold one game. While the search runs the machine shows its boot
-  screen.
+- **Every machine's game is found on the player's machine, in a worker**. A
+  shipped list of good seeds would be finite, so two machines would hold one
+  game. While the search runs the machine shows its boot screen.
 - **Playing happens on the machine in the room**: the eye comes up to the glass,
   the room stays around it.
 
@@ -200,29 +298,45 @@ One engine runs any design.
 Each works in a worktree of its own from this branch, on a branch of its own,
 and the lead merges `origin/<branch>`:
 
-- **Lead** — the language, the engine, the grammar, the critic, the `machine`
-  widget that puts the parts together.
+- **Lead** — the language, the engine, the grammar, the critic, the scale of
+  strangeness (`kin/`, `slot/`), the `machine` widget that puts the parts
+  together.
+- **Page** — `claude/arcade-page`: `src/arcade/pages/arcade` and its route, the
+  endless row at `/arcade`, in place of `scripts/bench`.
+- **Laws** — `claude/arcade-laws`: `row`, `drop`, `outplay` and its rival,
+  `bags`, and why the expert stands still in Digger.
 - **Picture** — `claude/arcade-picture`: `src/arcade/features/picture`, painting
   a `Scene` onto a `Glass` in a look of the machine's own, and a contact sheet
-  to judge it by.
+  to judge it by. Merged up to larger bodies and cards read to their end; pages
+  of a card, tests and gates to come.
 - **Sound** — `claude/arcade-sound`: `src/arcade/features/sound`, a chip, its
-  effects and a tune per machine, behind `Sound`.
+  effects and a tune per machine, behind `Sound`. Merged; loudness and gates to
+  come.
 - **Words** — `claude/arcade-words`: `src/arcade/entities/game/words`, naming a
-  design's kinds by what they do, its title, maker and instruction card.
-- **Cube** — `claude/arcade-cube`: cabinets, the live glass, walking up and
-  playing, on `Machines` from `src/arcade/widgets/machine`, whose stand-in rolls
-  coloured bars until real games are behind it.
+  design's kinds by what they do, its title, maker and instruction card. Merged;
+  finishing.
+- **Cube** — `claude/arcade-cube`, a session of its own
+  (`session_016Z4TKn9Uu7h9dLPXQ4rS76`): cabinets, the live glass, walking up and
+  playing. Merged at its first milestone, before it knew real machines.
 
 ## State
 
 - [x] foundation: design language, world, engine
-- [ ] genes, compile, critic, kin
-- [ ] picture: raster, sprites, type, views, cards
-- [ ] sound
-- [ ] fiction: names, words, makers
-- [ ] cube: cabinets, live glass, playing
+- [x] genes, compile, critic, kin, what a slot holds
+- [x] picture, sound, words: first rounds in, second rounds under way
+- [x] machines: found in workers, shown by the clock, played, called
+- [ ] cube on real machines, with sound and its floors' lettering
 - [ ] `/arcade`
-- [ ] census: how many games, how far apart
+- [ ] new laws
+- [ ] a preview of both; lint, `type-overlap`, `knip`, `/dry`, `/tend-prose`,
+      vet
+
+**Census**, before the new laws (`Chao1` over 15,000 throws at strangeness 1, no
+critic): at least 200,000 different sentences, 2,400 different trios of aim,
+chain and control, 600 different ways to an aim. Over the whole scale, 45% of
+machines are at least 0.65 like a known game and 22% less than 0.2. Of 16
+machines each at strangeness 0, 0.3, 0.6 and 1, 14, 11, 12 and 6 can be won, and
+one is found in about 1.3 s.
 
 ## DRY notes
 

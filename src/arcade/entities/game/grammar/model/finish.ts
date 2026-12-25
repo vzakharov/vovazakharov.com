@@ -21,7 +21,15 @@ import {
   PLANS_FOR,
   PLAYERS,
 } from '../config/pairs';
-import { add, amendBody, bodyIn, type Draft, tileIn } from '../lib/draft';
+import {
+  add,
+  amendBody,
+  amendTile,
+  bodyIn,
+  type Draft,
+  tileIn,
+  WALL,
+} from '../lib/draft';
 import { setHunting } from '../lib/moving';
 
 /** The plans too narrow for anything but going from cell to cell. */
@@ -151,6 +159,8 @@ export function finish(
   const falls = control === 'run' || control === 'flap';
   if (falls) draft.laws = { ...draft.laws, pull: 'down' };
   draft.board = sized(draft, plan, rolls);
+  // Whoever comes in is in a hollow of it, with everything else beyond.
+  if (plan === 'solid') amendTile(draft, WALL, { dug: true });
   if (control === 'swing') hangPegs(draft);
   amendBody(draft, YOU, {
     speed,

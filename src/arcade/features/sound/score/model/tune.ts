@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rolls } from '@/arcade/shared/rolls';
 
+import type { Stepped } from '../../steps';
 import { type BassName, type Dress, DRESSES } from '../config/kinds';
 import type { Temper } from '../config/modes';
 import { FORMS, LEAVINGS, TELLINGS } from '../config/plans';
@@ -12,10 +13,11 @@ import { hardship } from './critic';
 import { dressed } from './dress';
 import { chordsOf } from './harmony';
 import { graced, melodyOf } from './melody';
-import { drawn, type Line, type Motif } from './motif';
+import { drawn, type Line, type WithMotif } from './motif';
 import {
   type Bars,
   type Ground,
+  type Looping,
   type Note,
   type Pace,
   type Passage,
@@ -27,9 +29,7 @@ import { barOf, paletteOf, stepsOf } from './rhythm';
 export type TuneKind = 'tune' | 'groove' | 'round' | 'drift';
 
 /** A tune's two halves, before anything is set under them. */
-type Theme = Record<'tells' | 'leaves', Bars & { line: Line }> & {
-  motif: Motif;
-};
+type Theme = WithMotif & Record<'tells' | 'leaves', Bars & { line: Line }>;
 
 /** How many themes are tried for each that is kept. */
 const TRIES = 16;
@@ -92,12 +92,12 @@ function themeOf(
 }
 
 /** The theme easiest to sing back of a few by dice. */
-function bestTheme(
+function* bestTheme(
   ground: Ground,
   kind: TuneKind,
   busy: number,
   rolls: Rolls,
-): Theme {
+): Stepped<Theme> {
   const bar = stepsOf(ground.metre);
   const tried = (n: number) =>
     themeOf(ground, kind, busy, rolls.under(`try/${String(n)}`));
@@ -110,6 +110,7 @@ function bestTheme(
     const theme = tried(n);
     const hard = hardOf(theme);
     if (hard < least) [best, least] = [theme, hard];
+    yield;
   }
   return best;
 }
@@ -169,15 +170,19 @@ const busyOf = (kind: TuneKind, { haste, calm }: Temper, rolls: Rolls) =>
     ? 0.05
     : 0.25 + 0.4 * haste - 0.15 * calm + 0.25 * rolls.share('busy');
 
-/** A tune by dice: what it is made out of, and its parts in the order they go round. */
-export function tuneOf(
+/** What a score is made out of, and its parts in the order they go round. */
+export type Material = WithMotif & Looping;
+
+/** A tune by dice. */
+export function* tuneOf(
   kind: TuneKind,
   ground: Ground & { pace: Pace },
   temper: Temper,
   rolls: Rolls,
-): { motif: Motif; loop: Passage[] } {
+): Stepped<Material> {
   const { scale, metre, pace } = ground;
-  const theme = bestTheme(ground, kind, busyOf(kind, temper, rolls), rolls);
+  const busy = busyOf(kind, temper, rolls);
+  const theme = yield* bestTheme(ground, kind, busy, rolls);
   const setting = settingOf(kind, ground, temper, rolls.under('setting'));
   const steps = 8 * stepsOf(metre);
 

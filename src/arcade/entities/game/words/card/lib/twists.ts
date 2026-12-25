@@ -6,10 +6,10 @@ import {
   type Rule,
   YOU,
 } from '../../../design';
+import { actTold, SAYS, type Teller, type Told } from '../../lines';
 import { actsOf } from '../../reading';
-import { PAST_EDGE, SAYS } from '../config/sayings';
+import { PAST_EDGE } from '../config/warnings';
 import { killersOf } from './perils';
-import { actTold, type Teller, type Told } from './teller';
 
 /** Which of the two a rule's effect came from, where one of them is the player. */
 const giverOf = ({ a, b }: Rule): KindId => (a === YOU ? b : a);
@@ -51,6 +51,11 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
       if (rule[effect.to] !== YOU) return null;
       const figures = [YOU, 'meets', giver, 'gives', 'warp'] as const;
       return tell(4.4, figures, SAYS.warps, { K: giver });
+    }
+    case 'enter': {
+      const door = endedIn(rule) ?? giver;
+      const figures = [YOU, 'meets', door, 'gives', 'warp'] as const;
+      return tell(8.6, figures, SAYS.enters, { K: door });
     }
     case 'flip': {
       const figures = [a, 'meets', b, 'gives', 'falls'] as const;

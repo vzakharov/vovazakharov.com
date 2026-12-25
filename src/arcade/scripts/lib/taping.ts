@@ -3,6 +3,7 @@ import type { SampleRated, Timed } from '@/kernel/shared/typings';
 
 import {
   begin,
+  type Game,
   gameOf,
   moveOf,
   NOVICE,
@@ -14,6 +15,9 @@ import {
 import type { Picture } from '@/arcade/features/picture';
 import { onTape, type SoundOf } from '@/arcade/features/sound';
 import { sessionOf } from '@/arcade/widgets/machine';
+
+/** What is taped has one act, and no doors in it. */
+type Act = { game: Game; picture: Picture; inside: null };
 
 /** How long is taped, and at how many samples a second. */
 export type Reel = Timed & SampleRated;
@@ -30,6 +34,7 @@ const UNSEEN: Picture = {
   marquee: () => {
     // Nor from the street.
   },
+  cardPages: 1,
 };
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
@@ -53,18 +58,18 @@ export function playTaped(
       seconds * TICKS,
     );
     const voice = seated(tape);
+    const act: Act = { game, picture: UNSEEN, inside: null };
     const session = sessionOf({
-      game,
-      picture: UNSEEN,
-      voice: {
+      acts: [act],
+      voiceOf: () => ({
         ...voice,
         hear: (what, kind) => {
           told += 1;
           voice.hear(what, kind);
         },
-      },
+      }),
       seed,
-      says: { won: () => '', lost: '' },
+      says: { won: () => '', lost: () => '' },
     });
     return { moves, session };
   };
@@ -91,7 +96,8 @@ export function tuneTaped(
   machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
-  const { tape, voice } = onTape(machine, rate);
+  const { tape, playOn: seated } = onTape(machine, rate);
+  const voice = seated(tape);
   const game = gameOf(machine.design);
   const standing = standingOf(game, begin(game, 1));
   for (let at = 0; at < seconds - TAIL; at += FRAME) {
@@ -107,13 +113,10 @@ export function callsTaped(
   machine: SoundOf,
   { seconds, sampleRate: rate }: Reel,
 ): Float32Array {
-  const { tape, calls } = onTape(machine, rate);
+  const { tape, called } = onTape(machine, rate);
   for (let [nth, from] = [0, 0.2]; from < seconds; nth += 1) {
-    const making = calls.figure(nth);
-    let step = making.next();
-    while (step.done !== true) step = making.next();
     let gone = 0;
-    for (const { samples, startsAt: at, endsAt: until } of step.value) {
+    for (const { samples, startsAt: at, endsAt: until } of called(nth)) {
       const end = Math.min(until, at + samples.length / rate);
       tape.over(samples, from + at).cut(from + end);
       gone = Math.max(gone, end);

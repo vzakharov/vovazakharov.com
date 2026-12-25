@@ -1,4 +1,4 @@
-import { ALWAYS_CUT, LETTERS, STAND_INS } from '../config/letters';
+import { ALWAYS_CUT, LATIN, LATIN_EVEN, STAND_INS } from '../config/letters';
 import type { Glyphs } from '../model/glyphs';
 
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
@@ -28,13 +28,18 @@ function squared(way: readonly Node[]): Node[] {
   });
 }
 
-/** The strokes of `letter`; none for a space, a box for what no ROM has. */
-export function strokesOf(letter: string, script: Script): Node[][] {
+/** The strokes of `letter`; none for a space, a box for what no ROM has. `isEven` is whether it has no dot in its middle, but two. */
+export function strokesOf(
+  letter: string,
+  script: Script,
+  isEven = false,
+): Node[][] {
   if (letter === ' ') return [];
   const { glyphs, square, waist } = script;
   const known = STAND_INS[letter] ?? letter.toUpperCase();
   const own = glyphs?.[known];
-  const written = own ?? LETTERS[known] ?? '00 40 46 06 00';
+  const latin = (isEven ? LATIN_EVEN[known] : undefined) ?? LATIN[known];
+  const written = own ?? latin ?? '00 40 46 06 00';
   const isSquare = square && own === undefined && !ALWAYS_CUT.has(known);
   const sunk = (y: number): number =>
     y <= 3 ? (y * waist) / 3 : waist + ((y - 3) * (6 - waist)) / 3;

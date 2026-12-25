@@ -89,5 +89,3 @@ export type Drawer = (slate: Slate, drawn: Drawn) => void;
 /** Goes from 0 to 1 and again, `every` seconds. */
 export const lap = (seconds: number, every: number): number =>
   (seconds / every) % 1;
-
-export const TURN = 2 * Math.PI;

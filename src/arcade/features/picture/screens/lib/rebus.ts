@@ -1,7 +1,7 @@
 import type { Control, KindId, Shown } from '@/arcade/entities/game';
 
 import { type Box, type Canvas, lay, type Span, type Spot } from '../../canvas';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { drawSign } from '../../signs';
 
 type Way = readonly [number, number];
@@ -114,7 +114,7 @@ export function drawRebus(
   canvas: Canvas,
   kit: Kit,
   pictures: ReturnType<typeof picturesIn>,
-  at: Spot,
+  { x, y }: Spot,
   size: Pitch,
   seconds: number,
 ): void {
@@ -122,7 +122,7 @@ export function drawRebus(
   const { wide, tall, gap } = size;
   const drawn = { ways: WAYS_OF[design.control], isWire };
   for (const [n, { shown, isCrowd }] of pictures.entries()) {
-    const box = { x: Math.round(at.x + n * (wide + gap)), y: at.y, wide, tall };
+    const box = { x: Math.round(x + n * (wide + gap)), y, wide, tall };
     if ('sign' in shown) drawSign(canvas, shown.sign, box, seconds, drawn);
     else if (isCrowd) drawCrowd(canvas, kit, shown.kind, box, seconds);
     else drawKind(canvas, kit, shown.kind, box, seconds);

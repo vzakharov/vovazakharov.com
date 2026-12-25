@@ -1,4 +1,14 @@
 import {
+  type Painter,
+  tailOf,
+  writeOver,
+  darken,
+  eachPlace,
+  pictureOfActor,
+  tileAt,
+  sparksOf,
+} from '../../staging';
+import {
   type Canvas,
   canvasOf,
   fill,
@@ -10,10 +20,6 @@ import {
 import { INK, SLOT } from '../../colour';
 import { boardIn, type Kit } from '../../kit';
 import { type Scenery, sceneryOf } from '../../scenery';
-import { type Painter, tailOf } from './actors';
-import { darken, eachPlace, pictureOfActor, tileAt } from './flat';
-import { writtenOver } from './cues';
-import { sparksOf } from './sparks';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
 const PRINTS: Partial<Record<number, number>> = {
@@ -141,10 +147,11 @@ export function segmentsOf(kit: Kit): Painter {
       const tile = tileAt(kit, scene, x, y, cell);
       if (tile === null) continue;
       const corner = placeOf({ x, y });
-      const spot = { x: corner.x + tile.at.x, y: corner.y + tile.at.y };
+      const { picture, row, at: aside } = tile;
+      const spot = { x: corner.x + aside.x, y: corner.y + aside.y };
       const isPrinted = cast[kind]?.kind.role === 'ground';
-      if (isPrinted) lay(canvas, printOf(tile.picture), spot);
-      else lay(canvas, tile.picture, spot, { row: tile.row });
+      if (isPrinted) lay(canvas, printOf(picture), spot);
+      else lay(canvas, picture, spot, { row });
     }
     const bead = { wide: cell.wide * 0.6, tall: cell.tall * 0.6 };
     const inTail = palette.rowOf(0) * 8 + SLOT.main;
@@ -169,9 +176,6 @@ export function segmentsOf(kit: Kit): Painter {
     }
     darken(canvas, kit, shown, { origin: board, cell, field: board });
     if (goes.across || goes.along) wipe(canvas, kit);
-    for (const { x, y, text } of writtenOver(kit, shown)) {
-      const set = { ink: INK.text, align: 'middle' } as const;
-      kit.font.write(canvas, text, placeOf({ x, y }), set);
-    }
+    writeOver(canvas, kit, shown, placeOf);
   };
 }

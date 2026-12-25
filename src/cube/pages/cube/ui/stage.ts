@@ -1,34 +1,33 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import type { Scenery } from '../lib/mesh';
 import type { Boards, BoardTextures } from './board-textures';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
+import type { Drawable, Glasses, WithGlasses } from './glasses';
 import type { Programs } from './programs';
 
 /**
  * The rooms of one place on the GPU: what they are made of, what moves in them
  * and their boards. Every floor uploaded must be prepared.
  */
-export type Stage = CanDispose & {
-  /** Replaces the rooms drawn. */
-  upload: (scenery: Scenery) => void;
-  /** Replaces what moves among the rooms, drawn with them. */
-  uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
-  /** Replaces the boards, drawn after the rooms. */
-  uploadBoards: (boards: readonly Boards[]) => void;
-  /** Whether anybody walks among the rooms. */
-  isWalked: () => boolean;
-  /** Draws all of it, seen through `group`. */
-  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
-};
+export type Stage = Drawable &
+  WithGlasses & {
+    /** Replaces the rooms drawn. */
+    upload: (scenery: Scenery) => void;
+    /** Replaces what moves among the rooms, drawn with them. */
+    uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
+    /** Replaces the boards, drawn after the rooms. */
+    uploadBoards: (boards: readonly Boards[]) => void;
+    /** Whether anybody walks among the rooms. */
+    isWalked: () => boolean;
+  };
 
-/** An empty stage on `device`, which disposes of `textures` with itself. */
+/** An empty stage on `device`, which disposes of `textures` and `glasses` with itself. */
 export function createStage(
   device: GPUDevice,
   programOf: Programs['of'],
   textures: BoardTextures,
+  glasses: Glasses,
 ): Stage {
   const drawn = (
     scenery: Scenery,
@@ -64,6 +63,7 @@ export function createStage(
       boards = made;
       textures.keepOnly(new Set(next.map(({ id }) => id)));
     },
+    glasses,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
@@ -73,6 +73,7 @@ export function createStage(
         pass.setBindGroup(1, board.group);
         drawRuns(pass, board);
       }
+      glasses.draw(pass, group);
       if (walkers !== null) drawRuns(pass, walkers);
     },
     dispose: () => {
@@ -81,6 +82,7 @@ export function createStage(
       walkers?.buffer.destroy();
       for (const { buffer } of boards) buffer.destroy();
       textures.dispose();
+      glasses.dispose();
     },
   };
 }

@@ -1,6 +1,11 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { rollsOf } from '@/arcade/shared/rolls';
-import type { Found, Slot } from '@/arcade/entities/game';
+import {
+  everyAct,
+  type Found,
+  type Slot,
+  verdictOn,
+} from '@/arcade/entities/game';
 import { type Glyphs, paintBoot } from '@/arcade/features/picture';
 
 import { type Attract, attracting } from './attract';
@@ -28,6 +33,9 @@ type Tag = {
   glyphs: Glyphs | null;
 };
 
+/** What has been found out of a machine: its sentence, and once there are any the verdicts on it. */
+type Known = { text: string; verdicts: Found['verdicts'] | null };
+
 type CreateMachines = {
   /** How many critics look for games at a time. */
   crew?: number;
@@ -48,8 +56,7 @@ export function createMachines({
   bestOf = () => null,
 }: CreateMachines = {}): Machines {
   const machines = new Map<string, Machine>();
-  /** What has been found out of each: its sentence, and the verdict once there is one. */
-  const known = new Map<string, { text: string; verdict: Held['verdict'] }>();
+  const known = new Map<string, Known>();
   type Kept = { held: Held; attract: Attract };
   const kept = new Map<string, Kept>();
   let plays = 0;
@@ -60,6 +67,21 @@ export function createMachines({
   };
   const search = searchOn({ summon, crew, found: learn });
 
+  const made = ({ text, verdicts }: Known, glyphs: Glyphs | null): Kept => {
+    const holding = holdingOf(text, glyphs);
+    if (!('game' in holding)) throw new Error(`Says no game: ${text}`);
+    const seen = verdicts ?? [];
+    const all = everyAct(holding.acts).flatMap((act, nth) => {
+      const verdict = seen[nth];
+      return verdict === undefined ? [] : [[act, verdict] as const];
+    });
+    const held = {
+      ...holding,
+      verdict: seen.length === 0 ? null : verdictOn(seen),
+      verdicts: new Map(all),
+    };
+    return { held, attract: attracting(held, () => bestOf(text)) };
+  };
   /** What `key` holds, made again where it was let go. */
   const keeping = ({ key, glyphs }: Tag): Kept | null => {
     const found = known.get(key);
@@ -72,16 +94,6 @@ export function createMachines({
     if (kept.size > KEPT && oldest !== undefined) kept.delete(oldest);
     return mine;
   };
-  const made = (
-    { text, verdict }: { text: string; verdict: Held['verdict'] },
-    glyphs: Glyphs | null,
-  ): Kept => {
-    const holding = holdingOf(text, glyphs);
-    if (!('game' in holding)) throw new Error(`Says no game: ${text}`);
-    const held = { ...holding, verdict };
-    return { held, attract: attracting(held, () => bestOf(text)) };
-  };
-
   const machineOf = (tag: Tag): Machine => {
     const since = performance.now();
     const boot = (seconds: number, glass: Glass): void => {
@@ -119,9 +131,8 @@ export function createMachines({
       },
       demo: (heard) => {
         const mine = held();
-        return mine === null || mine.verdict === null
-          ? null
-          : playedByExpert(mine, heard);
+        if (mine === null) return null;
+        return mine.verdict && playedByExpert(mine, heard);
       },
     };
   };
@@ -135,13 +146,14 @@ export function createMachines({
     at: (slot, glyphs = null) => {
       const key = keyOf(slot);
       search.ask({ key, ask: 'find', slot });
-      return standing({ key, number: slot.number, glyphs });
+      const { number } = slot;
+      return standing({ key, number, glyphs });
     },
     saying: (text) => {
       const holding = holdingOf(text, null);
       if (!('game' in holding)) return holding;
       const key = holding.text;
-      if (!known.has(key)) known.set(key, { text: key, verdict: null });
+      if (!known.has(key)) known.set(key, { text: key, verdicts: null });
       search.ask({ key, ask: 'judge', text: key });
       return standing({ key, number: '0', glyphs: null });
     },

@@ -1,5 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
+import type { Stepped } from '../../../steps';
 import { boxed, type Chip, type Samples } from '../../board';
 import {
   ONSETS,
@@ -15,8 +16,9 @@ import { throat } from '../lib/throat';
 const CRUDE = 8000;
 const CRUDE_LEVELS = 24;
 
-/** Frames of speech a second. */
+/** Frames of speech a second, and how many of them are made at a time. */
 const FRAMES = 100;
+const AT_ONCE = 16;
 
 /** How a machine talks. */
 export type Speaker = {
@@ -32,7 +34,7 @@ export const speakerOf = (rolls: Rolls): Speaker => ({
 });
 
 /** `text` read letter by letter, as a machine reads. */
-export function phonesOf(text: string): PhoneName[] {
+function phonesOf(text: string): PhoneName[] {
   const letters = text
     .toLowerCase()
     .replaceAll(/[^a-z ]/gu, ' ')
@@ -87,12 +89,12 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
 }
 
 /** `text` said by `speaker` out of `chip`'s cabinet at `rate`, about full scale. */
-export function spoken(
-  { cabinet }: Chip,
+export function* spoken(
+  { housing }: Chip,
   { voicedAt, drawl }: Speaker,
   text: string,
   rate: number,
-): Samples {
+): Stepped<Samples> {
   const frames = framesOf(phonesOf(text), drawl);
   const each = CRUDE / FRAMES;
   const crude = new Float32Array(frames.length * each);
@@ -116,6 +118,7 @@ export function spoken(
       }
       crude[n * each + i] = Math.max(-1, Math.min(1, sample));
     }
+    if (n % AT_ONCE === AT_ONCE - 1) yield;
   }
   const samples = new Float32Array(
     Math.ceil(((crude.length + CRUDE * 0.05) * rate) / CRUDE),
@@ -124,5 +127,6 @@ export function spoken(
     const sample = crude[Math.floor((i * CRUDE) / rate)] ?? 0;
     samples[i] = Math.round(sample * CRUDE_LEVELS) / CRUDE_LEVELS;
   }
-  return boxed(samples, cabinet, rate);
+  yield;
+  return boxed(samples, housing, rate);
 }

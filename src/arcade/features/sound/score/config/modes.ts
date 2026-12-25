@@ -1,6 +1,5 @@
 /** What a game is like to be in, each from 0 to 1, which its music is chosen by. */
-export const TEMPERS = ['threat', 'haste', 'calm', 'puzzle'] as const;
-export type Temper = Record<(typeof TEMPERS)[number], number>;
+export type Temper = Record<'threat' | 'haste' | 'calm' | 'puzzle', number>;
 
 /** So much likelier than what has less. */
 export type Likely = { odds: number };

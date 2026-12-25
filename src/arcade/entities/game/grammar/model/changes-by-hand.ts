@@ -1,4 +1,11 @@
-import { bodyOf, stockOf, tileOf, YOU } from '../../design';
+import {
+  bodyOf,
+  type KindId,
+  type Stock,
+  stockOf,
+  tileOf,
+  YOU,
+} from '../../design';
 import {
   add,
   addBody,
@@ -31,6 +38,20 @@ import {
   setHunting,
 } from '../lib/moving';
 
+/** Whether what is to be changed is something there are so many of, each good for one time. */
+const isDoor = ({ aim, kinds }: Draft, { of, why, into }: Change): boolean =>
+  why === 'aim' &&
+  into !== 'same' &&
+  (aim.want === 'none' || aim.want === 'tally') &&
+  kinds[of]?.stock.place !== 'everywhere' &&
+  kinds[of]?.role === 'quarry';
+
+/** Has there be as many of `kind` as `stock` says, and stood where it says. */
+function stand(draft: Draft, kind: KindId, stock: Stock): void {
+  const now = draft.kinds[kind];
+  if (now !== undefined) draft.kinds[kind] = { ...now, stock };
+}
+
 /** Changes the player makes with their own body and button. */
 export const HANDMADE_CHANGES = {
   touch: {
@@ -39,6 +60,23 @@ export const HANDMADE_CHANGES = {
       steer(draft, ROAMING);
       setGoing(draft, change.of, rolls);
       strike(draft, YOU, change);
+      leads(draft, YOU, change.of, 1);
+      draft.need = NOTHING_MORE;
+    },
+  },
+  enter: {
+    fits: (draft, change) => roams(draft) && isDoor(draft, change),
+    write: (draft, change, rolls) => {
+      steer(draft, ROAMING);
+      // Each is a game: a few are plenty.
+      stand(
+        draft,
+        change.of,
+        stockOf(rolls.whole('doors', 2, 4), { place: 'far' }),
+      );
+      if (draft.aim.want === 'tally') draft.aim = { ...draft.aim, count: 3 };
+      setGoing(draft, change.of, rolls);
+      strike(draft, YOU, change, { cost: () => [{ do: 'enter' }] });
       leads(draft, YOU, change.of, 1);
       draft.need = NOTHING_MORE;
     },

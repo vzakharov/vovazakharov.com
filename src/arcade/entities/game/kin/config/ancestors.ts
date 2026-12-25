@@ -101,6 +101,14 @@ export const ANCESTORS = {
     control: 'walk',
     plan: 'solid',
   },
+  Digger: {
+    aim: 'gather',
+    chain: ['touch'],
+    perils: ['hunters'],
+    twists: ['power'],
+    control: 'walk',
+    plan: 'solid',
+  },
   Bomberman: {
     aim: 'hunt',
     chain: ['mine'],

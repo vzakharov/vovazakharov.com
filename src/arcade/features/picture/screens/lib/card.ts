@@ -1,8 +1,9 @@
 import { type Canvas, fill, frame } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
+import { CHIPS } from '../../hardware';
+import { type Kit } from '../../kit';
 import type { Font } from '../../type';
-import { drawHead } from './page';
+import { headOf } from './page';
 import { drawRebus, picturesIn, type Pitch } from './rebus';
 
 /** One thing to know: its rebus, and the same in words, line by line. */
@@ -32,6 +33,9 @@ type Room = {
   least: number;
 };
 
+/** How many dots there are between a row's words and the next one's pictures, at least. */
+const APART = 4;
+
 /** The setting with the fewest pages, and of those the largest letters and the largest pictures there is room for. */
 function settingOf({ words, font, fine }: Kit, room: Room): Setting {
   const { wide, tall, stretch, gap, most, least } = room;
@@ -42,7 +46,7 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
   const longest = Math.max(1, ...all.map(({ pictures }) => pictures.length));
   const broadest = Math.floor((wide + gap) / longest / stretch - gap);
   const setIn = (letters: Font, side: number, perPage: number): Setting => {
-    const leading = letters.tall + 2;
+    const leading = letters.tall + 3;
     const rows = all.map(({ pictures, says }): Row => {
       const lines = letters.wrapped(says, wide);
       return { pictures, lines, tall: side + 3 + lines.length * leading };
@@ -74,30 +78,29 @@ function settingOf({ words, font, fine }: Kit, room: Room): Setting {
   return setIn(fine, Math.min(from, least), 1);
 }
 
-/** How many dots there are between a row's words and the next one's pictures, at least. */
-const APART = 4;
-
 /** For how many seconds each page of a card with several stands. */
-const STANDS = 4;
+export const PAGE_STANDS = 4.5;
+
+/** A machine's card: how many pages it has, and what paints the one whose turn it is. */
+export type Card = {
+  pages: number;
+  draw: (canvas: Canvas, kin: string, seconds: number) => void;
+};
 
 /**
  * How it is played, told in pictures: a line of them for each thing to know,
  * so that whoever reads no word of it can play.
  */
-export function drawCard(
-  canvas: Canvas,
-  kit: Kit,
-  kin: string,
-  seconds: number,
-): void {
-  const { font, fine, rolls } = kit;
-  const { wide, tall } = canvas;
+export function cardOf(kit: Kit): Card {
+  const { chip, font, fine, rolls } = kit;
+  const { wide, tall } = CHIPS[chip];
   const isFine = tall >= 240;
-  const top = drawHead(
-    canvas,
-    kit,
-    kit.phrase('page/head', ['HOW TO PLAY', 'INSTRUCTIONS', 'MISSION']),
-  );
+  const heading = kit.phrase('page/head', [
+    'HOW TO PLAY',
+    'INSTRUCTIONS',
+    'MISSION',
+  ]);
+  const top = headOf(kit, heading).foot;
   const foot = tall - (isFine ? font.leading + 3 : 0);
   const edge = isFine ? Math.round(wide / 26) : 2;
   const setting = settingOf(kit, {
@@ -109,28 +112,14 @@ export function drawCard(
     least: isFine ? 17 : 9,
   });
   const { pages, size, leading, font: letters } = setting;
-  const page = Math.floor(seconds / STANDS) % pages.length;
-  const rows = pages[page] ?? [];
-  let deep = 0;
-  for (const row of rows) deep += row.tall;
-  const spare = Math.min(
-    14,
-    Math.floor((foot - top - deep) / Math.max(1, rows.length)),
-  );
-  const isBoxed = isFine && spare >= 5 && rolls.happens('page/boxed', 0.5);
   const isMiddle = rolls.happens('page/middle', 0.4);
-  let y = top + (isBoxed ? 2 : 0);
-  for (const [n, row] of rows.entries()) {
-    if (isBoxed) {
-      const box = {
-        x: edge - 5,
-        y: y - 2,
-        wide: wide - edge * 2 + 10,
-        tall: row.tall + spare - 2,
-      };
-      if (n % 2 === 0) fill(canvas, box, INK.panel);
-      frame(canvas, box, INK.dim);
-    }
+
+  const drawRow = (
+    canvas: Canvas,
+    row: Row,
+    y: number,
+    seconds: number,
+  ): void => {
     const long = row.pictures.length * (size.wide + size.gap) - size.gap;
     const x = isMiddle ? (wide - long) / 2 : edge;
     drawRebus(canvas, kit, row.pictures, { x, y: y + 1 }, size, seconds);
@@ -139,29 +128,50 @@ export function drawCard(
         x: isMiddle ? wide / 2 : edge,
         y: y + size.tall + 4 + nth * leading,
       };
-      letters.write(canvas, line, at, {
-        ink: INK.text,
-        align: isMiddle ? 'middle' : 'left',
-      });
+      const align = isMiddle ? 'middle' : 'left';
+      letters.write(canvas, line, at, { ink: INK.text, align });
     }
-    y += row.tall + spare;
-  }
-  // Which page it is, as a mark for each in the lowest corner.
-  const mark = isFine ? 4 : 2;
-  for (const n of pages.length > 1 ? pages.keys() : []) {
-    const box = {
-      x: wide - (pages.length - n) * (mark + 1),
-      y: tall - mark,
-      wide: mark,
-      tall: mark,
-    };
-    fill(canvas, box, n === page ? INK.text : INK.sky + 12);
-  }
-  if (!isFine) return;
-  fine.write(
-    canvas,
-    fine.wrapped(kin, wide - 8)[0] ?? '',
-    { x: wide / 2, y: tall - fine.leading },
-    { ink: INK.other, align: 'middle' },
-  );
+  };
+  /** Which page it is, as a mark for each in the lowest corner. */
+  const drawMarks = (canvas: Canvas, page: number): void => {
+    const mark = isFine ? 4 : 2;
+    for (const n of pages.keys()) {
+      const x = wide - (pages.length - n) * (mark + 1);
+      const box = { x, y: tall - mark, wide: mark, tall: mark };
+      fill(canvas, box, n === page ? INK.text : INK.sky + 12);
+    }
+  };
+
+  return {
+    pages: pages.length,
+    draw: (canvas, kin, seconds) => {
+      headOf(kit, heading).draw(canvas);
+      const page = Math.floor(seconds / PAGE_STANDS) % pages.length;
+      const rows = pages[page] ?? [];
+      let deep = 0;
+      for (const row of rows) deep += row.tall;
+      const spare = Math.min(14, Math.floor((foot - top - deep) / rows.length));
+      const isBoxed = isFine && spare >= 5 && rolls.happens('page/boxed', 0.5);
+      let y = top + (isBoxed ? 2 : 0);
+      for (const [n, row] of rows.entries()) {
+        if (isBoxed) {
+          const box = {
+            x: edge - 5,
+            y: y - 2,
+            wide: wide - edge * 2 + 10,
+            tall: row.tall + spare - 2,
+          };
+          if (n % 2 === 0) fill(canvas, box, INK.panel);
+          frame(canvas, box, INK.dim);
+        }
+        drawRow(canvas, row, y, seconds);
+        y += row.tall + spare;
+      }
+      if (pages.length > 1) drawMarks(canvas, page);
+      if (!isFine) return;
+      const said = fine.wrapped(kin, wide - 8)[0] ?? '';
+      const at = { x: wide / 2, y: tall - fine.leading };
+      fine.write(canvas, said, at, { ink: INK.other, align: 'middle' });
+    },
+  };
 }

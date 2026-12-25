@@ -1,7 +1,7 @@
 import { type Canvas, frame } from '../../canvas';
 import { INK, WRITTEN } from '../../colour';
-import type { Kit } from '../../kit';
-import { drawHead } from './page';
+import { type Kit } from '../../kit';
+import { headOf } from './page';
 
 /** The table of the best. */
 export function drawScores(
@@ -13,17 +13,15 @@ export function drawScores(
   const { font, rolls } = kit;
   const { wide, tall } = canvas;
   const isFine = tall >= 240;
-  const top =
-    drawHead(
-      canvas,
-      kit,
-      kit.phrase('page/best', [
-        'HIGH SCORES',
-        'BEST PLAYERS',
-        'HALL OF FAME',
-        'TOP TEN',
-      ]),
-    ) + (isFine ? 6 : 0);
+  const heading = kit.phrase('page/best', [
+    'HIGH SCORES',
+    'BEST PLAYERS',
+    'HALL OF FAME',
+    'TOP TEN',
+  ]);
+  const head = headOf(kit, heading);
+  head.draw(canvas);
+  const top = head.foot + (isFine ? 6 : 0);
   const shown = scores.slice(0, 10);
   const line = Math.min(
     font.leading * 2,

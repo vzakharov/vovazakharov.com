@@ -23,7 +23,7 @@ export function stressOf(metre: Metre, at: number): number {
 }
 
 /** Spans end to end, as long as `lengths`. */
-export const inRow = (lengths: readonly number[], from = 0): Span[] =>
+export const endToEnd = (lengths: readonly number[], from = 0): Span[] =>
   lengths.map((stepsLong, n) => ({
     onset: from + lengths.slice(0, n).reduce((sum, length) => sum + length, 0),
     stepsLong,
@@ -86,5 +86,5 @@ export function barOf(
     if (isHeld) lengths.splice(-1, 1, last + first, ...rest);
     else lengths.push(...cut);
   }
-  return inRow(lengths);
+  return endToEnd(lengths);
 }

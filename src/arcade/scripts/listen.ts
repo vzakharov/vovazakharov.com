@@ -4,7 +4,7 @@
  * itself, or what a machine calls out.
  *
  *     npx tsx src/arcade/scripts/listen.ts 1..12 [--what play|tune|calls] [--seconds 40]
- *     npx tsx src/arcade/scripts/listen.ts "lamps none by herding #7"
+ *     npx tsx src/arcade/scripts/listen.ts "outlast against traps in caves #7"
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';

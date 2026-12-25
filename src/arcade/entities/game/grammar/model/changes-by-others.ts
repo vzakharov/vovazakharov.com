@@ -27,7 +27,6 @@ import {
   steersBy,
   strike,
   tileIn,
-  WALL,
   when,
 } from '../lib/draft';
 import type { Link } from '../lib/gene';
@@ -138,7 +137,6 @@ export const ARRANGED_CHANGES = {
     write: (draft, change, rolls) => {
       steer(draft, ['walk']);
       plot(draft, ['solid']);
-      amendTile(draft, WALL, { dug: true });
       const rock = add(
         draft,
         tileOf({
@@ -224,6 +222,8 @@ export const ARRANGED_CHANGES = {
       draft.aim.want !== 'tally' &&
       change.into !== 'same' &&
       change.why === 'aim' &&
+      // Two tiles that meet have no effects, so what burns feeds no meter.
+      !change.also.some((effect) => effect.do === 'meter') &&
       roomIn(draft) > 1,
     write: (draft, change, rolls) => {
       const fire = add(

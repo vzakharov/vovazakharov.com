@@ -25,7 +25,7 @@ const numberFrom = (rolls: Rolls): string =>
   String(rolls.whole('number', 1, LARGEST));
 
 /** What changes in a game when one thing does, each by how often. */
-const CHANGES = [
+const CHANGED = [
   ['perils', 3],
   ['twists', 3],
   ['control', 2],
@@ -50,7 +50,8 @@ function changed<T extends string>(
 
 /** `genome` with one thing in it another. */
 function mutated(genome: Genome, rolls: Rolls, own: Rolls): Said {
-  const part = rolls.weighed('part', CHANGES);
+  const { aim, chain, perils, twists, control, plan } = genome;
+  const part = rolls.weighed('part', CHANGED);
   const options = optionsFor(genome, own);
   const other = <T extends string>(all: readonly T[], now: T): T => {
     const others = all.filter((one) => one !== now);
@@ -58,26 +59,28 @@ function mutated(genome: Genome, rolls: Rolls, own: Rolls): Said {
   };
   switch (part) {
     case 'aim': {
-      return { ...genome, aim: other(options.aim, genome.aim), chain: null };
+      return { ...genome, aim: other(options.aim, aim), chain: null };
     }
     case 'chain': {
-      const { by } = optionsFor({ ...genome, chain: [] }, own);
-      const [first] = genome.chain;
+      const { by: all } = optionsFor({ ...genome, chain: [] }, own);
+      // A door is not one gene for another: it needs a game behind it.
+      const by = all.filter((gene) => gene !== 'enter');
+      const [first] = chain;
       return first === undefined
         ? { ...genome, chain: null }
         : { ...genome, chain: [other(by, first)] };
     }
     case 'perils': {
-      return { ...genome, perils: changed(genome.perils, PERILS, rolls) };
+      return { ...genome, perils: changed(perils, PERILS, rolls) };
     }
     case 'twists': {
-      return { ...genome, twists: changed(genome.twists, TWISTS, rolls) };
+      return { ...genome, twists: changed(twists, TWISTS, rolls) };
     }
     case 'control': {
-      return { ...genome, control: other(options.as, genome.control) };
+      return { ...genome, control: other(options.as, control) };
     }
     case 'plan': {
-      return { ...genome, plan: other(options.in, genome.plan) };
+      return { ...genome, plan: other(options.in, plan) };
     }
     default: {
       throw new TypeError(`Not a part: ${String(part satisfies never)}`);
@@ -105,14 +108,14 @@ function crossed(rolls: Rolls): Bred | null {
   const [one, other] = rolls.shuffled('parents', KNOWN);
   if (one === undefined || other === undefined) return null;
   const isPlaceTheirs = rolls.happens('place', 0.6);
-  const { perils, twists, control } = other;
+  const { perils, twists, control, plan } = other;
   const genome = mended(
     {
       ...one,
       perils,
       twists,
       control: rolls.happens('control', 0.6) ? control : one.control,
-      plan: isPlaceTheirs ? other.plan : one.plan,
+      plan: isPlaceTheirs ? plan : one.plan,
     },
     rollsOf(number),
   );
@@ -124,18 +127,20 @@ const LOOKED = 12;
 
 /** A game made from nothing, no more like any known one than `most`; the strangest found where none is. */
 function stranger(most: number, rolls: Rolls): Bred | null {
-  let strangest: (Bred & { likeness: number }) | null = null;
+  let strangest: Bred | null = null;
+  let least = Number.POSITIVE_INFINITY;
   for (let nth = 0; nth < LOOKED; nth += 1) {
     const number = numberFrom(rolls.under(`look/${String(nth)}`));
     const genome = invent(rollsOf(number));
     if (genome === null) continue;
     const { likeness } = nearestTo(genome);
-    if (strangest === null || likeness < strangest.likeness) {
-      strangest = { genome, number, likeness };
+    if (likeness < least) {
+      strangest = { genome, number };
+      least = likeness;
     }
     if (likeness <= most) break;
   }
-  return strangest && { genome: strangest.genome, number: strangest.number };
+  return strangest;
 }
 
 /**

@@ -1,11 +1,12 @@
 import { YOU } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import { type Box, type Canvas, fill, lay, type Spot } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
-import { logoOf } from '../../type';
+import { type Font, logoOf } from '../../type';
 
 /** `title` in as many lines as sit well on a sign, no more than three. */
 export function broken(title: string, most: number): string[] {
@@ -49,23 +50,41 @@ const SCENES: ReadonlyArray<readonly [Scenery | 'none', number]> = [
   ['quilt', 1],
 ];
 
+/** Who made it and when, in letters and lines that `room` dots hold. */
+function makerOf(
+  { font, fine, words: { maker, year } }: Kit,
+  room: number,
+): { font: Font; lines: string[] } {
+  const signed = `© ${maker} ${String(year)}`;
+  const plain = signed.slice(2);
+  for (const letters of [font, fine]) {
+    for (const line of [signed, plain]) {
+      const isHeld = letters.widthOf(line) <= room;
+      if (isHeld) return { font: letters, lines: [line] };
+    }
+  }
+  return { font: fine, lines: fine.wrapped(plain, room) };
+}
+
 type Title = (canvas: Canvas, prompt: string, seconds: number) => void;
 
 /** The machine's name, its cast, who made it and when, and a line that blinks. */
 export function titleOf(kit: Kit): Title {
-  const { chip, words, font, sheet, palette, lettering } = kit;
+  const { chip, words, font, sheet, palette, lettering, isWire } = kit;
   const name = words.title;
   const rolls = kit.rolls.under('title');
   const { wide, tall, monitor } = CHIPS[chip];
   const isFine = tall >= 240;
   const isRaster = monitor === 'raster' && chip !== 'home';
   const scene = isRaster ? rolls.weighed('scene', SCENES) : 'none';
-  const isLow = rolls.happens('low', 0.25);
+  const troupe = rolls.among('troupe', ['parade', 'row', 'giant'] as const);
+  // A giant stands where a low name would.
+  const isLow = troupe !== 'giant' && rolls.happens('low', 0.25);
   const span = {
     wide: wide - (wide >> 4),
     tall: Math.round(tall * rolls.among('tall', [0.32, 0.38, 0.44])),
   };
-  const logo = logoOf(broken(name, isFine ? 3 : 2), span, lettering);
+  const logo = logoOf(broken(name, isFine ? 3 : 2), span, lettering, isWire);
   const logoAt = {
     x: (wide - span.wide) >> 1,
     y: Math.round(tall * (isLow ? 0.36 : 0.09)),
@@ -73,8 +92,9 @@ export function titleOf(kit: Kit): Title {
   let backdrop: Canvas | null = null;
   const members = stars(kit);
   const cell = Math.round(tall / rolls.among('cast', [9, 11, 8]));
-  const troupe = rolls.among('troupe', ['parade', 'row', 'giant'] as const);
   const paradeY = isLow ? tall * 0.18 : tall * 0.66;
+
+  const by = makerOf(kit, wide - 6);
 
   const show = (
     canvas: Canvas,
@@ -105,12 +125,12 @@ export function titleOf(kit: Kit): Title {
   const drawTroupe = (canvas: Canvas, seconds: number): void => {
     if (troupe === 'giant') {
       const [hero, rival] = [members[1] ?? members[0], members[0]];
-      const side = tall * 0.42;
+      const side = tall * 0.4;
       if (hero !== undefined) {
         show(
           canvas,
           hero,
-          { x: wide * 0.76, y: tall * 0.68 },
+          { x: wide * 0.76, y: tall * 0.72 },
           side,
           seconds / 3,
           16,
@@ -120,7 +140,7 @@ export function titleOf(kit: Kit): Title {
         show(
           canvas,
           rival,
-          { x: wide * 0.26, y: tall * 0.7 },
+          { x: wide * 0.26, y: tall * 0.72 },
           side * 0.5,
           seconds,
           0,
@@ -169,19 +189,15 @@ export function titleOf(kit: Kit): Title {
     lay(canvas, logo, logoAt);
     const middle = wide / 2;
     const shadow = INK.box;
-    const foot = tall - font.leading * 2 - (isFine ? 6 : 0);
-    const by = `${words.maker} ${String(words.year)}`;
-    const line = font.widthOf(`© ${by}`) < wide - 4 ? `© ${by}` : by;
-    font.write(
-      canvas,
-      line,
-      { x: middle, y: foot + font.leading },
-      {
+    const foot = tall - font.leading * (by.lines.length + 1) - (isFine ? 6 : 0);
+    for (const [n, text] of by.lines.entries()) {
+      const at = { x: middle, y: foot + font.leading * (n + 1) };
+      by.font.write(canvas, text, at, {
         ink: INK.text,
         align: 'middle',
         shadow,
-      },
-    );
+      });
+    }
     if (seconds % 1 < 0.62) {
       const scale =
         isFine &&
@@ -191,7 +207,7 @@ export function titleOf(kit: Kit): Title {
           : 1;
       const y = foot - (isFine ? 8 : 1) - (scale - 1) * 7;
       const long = font.widthOf(prompt, scale);
-      if (scene !== 'none') {
+      if (scene !== 'none' || troupe === 'giant') {
         fill(
           canvas,
           {

@@ -1,1 +1,1 @@
-export { type Found, findFor, type Slot } from './model/find';
+export { findFor, type Found, type Slot } from './model/find';

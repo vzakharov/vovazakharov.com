@@ -19,23 +19,18 @@ const TEST: readonly Rgb[] = [
   [40, 40, 50],
 ];
 
-const GARBAGE = [...'0#8%3/&7=1?9*AZK'];
+const GARBAGE = '0#8%3/&7=1?9*AZK';
 
 /** Memory never written to: whatever letters lie in it. */
-function garbage(
-  canvas: Canvas,
-  font: Font,
-  letters: readonly string[],
-  seed: number,
-  beat: number,
-): void {
+function garbage(canvas: Canvas, font: Font, seed: number, beat: number): void {
   for (let row = 0; row < 24; row += 1) {
     for (let column = 0; column < 40; column += 1) {
       const block = speckle(column >> 2, row >> 1, seed + (beat >> 3));
-      const at = Math.floor(speckle(column, row, seed) * letters.length);
+      const at = Math.floor(speckle(column, row, seed) * GARBAGE.length);
       if (block < 0.25) continue;
-      const letter =
-        letters[(at + Math.floor(block * 9)) % letters.length] ?? '0';
+      const letter = GARBAGE.charAt(
+        (at + Math.floor(block * 9)) % GARBAGE.length,
+      );
       const ink = 1 + Math.floor(block * 7.99);
       const [x, y] = [column * 8, row * 10];
       if (block > 0.8) fill(canvas, { x, y, wide: 8, tall: 10 }, ink);
@@ -141,7 +136,7 @@ export function paintBoot(parts: PaintBootParts, glass: Glass): void {
   // However long the search takes, a flicker of garbage comes back now and then.
   const isGarbled = done < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
   if (isGarbled) {
-    garbage(canvas, font, GARBAGE, rolls.whole('seed', 0, 9999), beat);
+    garbage(canvas, font, rolls.whole('seed', 0, 9999), beat);
   } else if (done < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
   else report(canvas, font, rolls, seconds, (done - 0.2) / 0.8);
   const roll = done < 0.12 ? Math.floor(seconds * 90) % 240 : 0;

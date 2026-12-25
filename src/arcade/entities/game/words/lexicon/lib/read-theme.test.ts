@@ -14,7 +14,7 @@ for (const theme of THEMES) {
 
     it('names no one twice, and nobody at too great a length', () => {
       assert.equal(names.size, theme.nouns.length);
-      const all = [...theme.nouns, ...theme.changes.map(({ now }) => now)];
+      const all = [...theme.nouns, ...theme.turnings.map(({ now }) => now)];
       for (const { one, many } of all) {
         assert.match(one, DRAWABLE);
         assert.ok(one.length <= LONGEST, one);
@@ -24,7 +24,7 @@ for (const theme of THEMES) {
 
     it('has only its own people in its quarrels', () => {
       const party = [
-        ...theme.changes.flatMap(({ by, against }) => [...by, ...against]),
+        ...theme.turnings.flatMap(({ by, against }) => [...by, ...against]),
         ...theme.feuds.flatMap(({ who, whom }) => [who, ...whom]),
       ];
       for (const one of party) assert.ok(names.has(one), one);

@@ -299,7 +299,3 @@ export const isMet = ({ rules }: Draft, kind: KindId): boolean =>
   rules.some(({ a, b }) => a === YOU && b === kind);
 
 export const score = (points: number): Effect => ({ do: 'score', points });
-
-/** Whether the ground is the kind that is dug, and so everything is buried in it. */
-export const isBuried = (draft: Draft): boolean =>
-  tileIn(draft, WALL)?.dug === true;

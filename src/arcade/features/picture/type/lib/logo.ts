@@ -5,6 +5,7 @@ import {
   edgesOf,
   inkAt,
   type Span,
+  TURN,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
 import { type Node, type Script, strokesOf } from './strokes';
@@ -50,8 +51,6 @@ export type Lettering = Script & {
   depth: number;
   across: number;
   down: number;
-  /** Whether no more than the edges of it all are drawn. */
-  isWire: boolean;
 };
 
 type Placed = { strokes: readonly Node[][]; from: number; wide: number };
@@ -106,7 +105,7 @@ function envelope(stance: Stance, share: number): readonly [number, number] {
       return [0.3 * (1 - aside * aside), 1];
     }
     case 'wave': {
-      const sway = 0.09 * Math.sin(share * 2 * Math.PI);
+      const sway = 0.09 * Math.sin(share * TURN);
       return [0.09 + sway, 0.91 + sway];
     }
     default: {
@@ -196,15 +195,16 @@ const WIDEST = 1.7;
 
 /**
  * `lines` as a sign that fills `span`, or as much of its width as letters of
- * that height want: the letters' inks, their rim's and their side's.
+ * that height want: the letters' inks, their rim's and their side's; where
+ * `isWire`, no more than the edges of it all.
  */
 export function logoOf(
   lines: readonly string[],
   { wide, tall }: Span,
   lettering: Lettering,
+  isWire = false,
 ): Canvas {
-  const { rim, depth, across, down, lean, stance, fill, stem, bar, isWire } =
-    lettering;
+  const { rim, depth, across, down, lean, stance, fill, stem, bar } = lettering;
   const [backX, backY] = [Math.abs(across) * depth, Math.abs(down) * depth];
   const canvas = canvasOf(wide, tall);
   const faces = canvasOf(wide, tall);
@@ -234,7 +234,7 @@ export function logoOf(
         const from = top + head * lineTall;
         const v = (y + 0.5 - from) / ((foot - head) * lineTall);
         const middle = originX + room.wide / 2;
-        const narrow = stance === 'crawl' ? 0.62 + 0.38 * v : 1;
+        const narrow = stance === 'crawl' ? 0.7 + 0.3 * v : 1;
         const flat = middle + (x + 0.5 - middle) / Math.max(0.3, narrow);
         const u =
           (flat - left) / scale - (lean > 0 ? (1 - v) * slant : -v * slant);
