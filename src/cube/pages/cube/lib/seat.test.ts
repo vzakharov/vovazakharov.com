@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { Facet, Pose, Vec3 } from '@/cube/entities/world';
 import type { Cabinet } from '@/cube/features/decor';
 
-import { centreOf, glidedTo, seatAt, takenFrom } from './seat';
+import { centreOf, glidedTo, looksRather, seatAt, takenFrom } from './seat';
 
 const room = { n: 10, x: 3n, y: 4n };
 
@@ -91,6 +91,12 @@ describe('sitting down to a machine', () => {
     };
     const taken = takenFrom(body, [{ built: farther }, ...machines]);
     assert.equal(taken?.built, standing);
+  });
+
+  it('gives way to what the body looks at more nearly', () => {
+    const sign = { u: 0.1, v: 0.75 };
+    assert.ok(looksRather(body, standing, sign));
+    assert.ok(!looksRather({ ...body, yaw: Math.PI - 0.7 }, standing, sign));
   });
 });
 

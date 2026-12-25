@@ -4,10 +4,10 @@ import type { CanDispose, WithId } from '@/kernel/shared/typings';
 import type { Glass } from '@/arcade/shared/glass';
 import type { Machine, Play } from '@/arcade/widgets/machine';
 
-import type { Pose } from '@/cube/entities/world';
+import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
 
-import { glidedTo, seatAt, takenFrom } from '../lib/seat';
+import { glidedTo, looksRather, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Holding, type Pad } from './arcade-pad';
 
@@ -39,8 +39,12 @@ export type Sitter = CanDispose &
   };
 
 export type Seat = Sitter & {
-  /** Whether a body at `pose` could sit down to one of `machines`. */
-  isOffered: (pose: Pose, machines: readonly StandingMachine[]) => boolean;
+  /** Whether a body at `pose` could sit down to one of `machines`, and looks at it `rather` than there. */
+  isOffered: (
+    pose: Pose,
+    machines: readonly StandingMachine[],
+    rather?: InRoom | null,
+  ) => boolean;
   /** Sits a body at `pose` down to the machine it could, if one is there. */
   take: (pose: Pose, machines: readonly StandingMachine[]) => boolean;
   played: () => Played | null;
@@ -106,11 +110,17 @@ export function seatFor(
     return true;
   };
 
+  const offered = (pose: Pose, machines: readonly StandingMachine[]) =>
+    sitting === null ? takenFrom(pose, machines) : null;
+
   return {
-    isOffered: (pose, machines) =>
-      sitting === null && takenFrom(pose, machines) !== null,
+    isOffered: (pose, machines, rather = null) => {
+      const at = offered(pose, machines);
+      if (at === null) return false;
+      return rather === null || looksRather(pose, at.built, rather);
+    },
     take: (pose, machines) => {
-      const at = sitting === null ? takenFrom(pose, machines) : null;
+      const at = offered(pose, machines);
       if (at === null) return false;
       sitting = {
         stoodAt: pose,
