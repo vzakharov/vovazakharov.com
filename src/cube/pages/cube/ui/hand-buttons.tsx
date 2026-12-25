@@ -1,4 +1,4 @@
-import { Eye, Flame } from 'lucide-react';
+import { Eye, Flame, Pencil } from 'lucide-react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
@@ -6,41 +6,67 @@ import type { Press } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import classes from './hand-buttons.module.scss';
+import type { Jotting } from './use-sheet';
 
-type HandButtonsProps = {
+type HandButtonsProps = Jotting & {
+  /** Whether a matchbox is in the hands. */
+  hasBox: boolean;
+  /** Whether a sheet of paper is in the pocket. */
+  hasSheet: boolean;
   copy: (typeof COPY)['tapped']['hands'];
   onPress: (what: Press) => void;
 };
 
 /**
- * A touch screen's buttons for what is in the hands, by the right thumb, clear
- * of the map and the line under the view. They answer a finger landing on them,
- * whatever another does meanwhile: a click comes of the first finger down
- * alone.
+ * A touch screen's buttons for what is in the hands and for the sheet in the
+ * pocket, by the right thumb, clear of the map and the line under the view.
+ * The hands' answer a finger landing on them, whatever another does meanwhile:
+ * a click comes of the first finger down alone. The sheet's takes a click,
+ * whose end would otherwise fall on the sheet.
  */
-export function HandButtons({ copy, onPress }: HandButtonsProps) {
+export function HandButtons({
+  hasBox,
+  hasSheet,
+  copy,
+  onPress,
+  onJot,
+}: HandButtonsProps) {
   return (
     <div className={classes['hands']}>
-      <button
-        type="button"
-        className={cx(classes['button'], classes['view'])}
-        aria-label={copy.view}
-        onPointerDown={() => {
-          onPress('view');
-        }}
-      >
-        <Eye aria-hidden />
-      </button>
-      <button
-        type="button"
-        className={cx(classes['button'], classes['fire'])}
-        aria-label={copy.fire}
-        onPointerDown={() => {
-          onPress('fire');
-        }}
-      >
-        <Flame aria-hidden />
-      </button>
+      {hasSheet && (
+        <button
+          type="button"
+          className={cx(classes['button'], classes['small'])}
+          aria-label={copy.jot}
+          onClick={onJot}
+        >
+          <Pencil aria-hidden />
+        </button>
+      )}
+      {hasBox && (
+        <>
+          <button
+            type="button"
+            className={cx(classes['button'], classes['small'])}
+            aria-label={copy.view}
+            onPointerDown={() => {
+              onPress('view');
+            }}
+          >
+            <Eye aria-hidden />
+          </button>
+          <button
+            type="button"
+            className={cx(classes['button'], classes['fire'])}
+            aria-label={copy.fire}
+            onPointerDown={() => {
+              onPress('fire');
+            }}
+          >
+            <Flame aria-hidden />
+          </button>
+        </>
+      )}
     </div>
   );
 }

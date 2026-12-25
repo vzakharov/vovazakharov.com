@@ -113,7 +113,12 @@ export function CubeCanvas({
   const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
     useVeil(putAwayRef);
   const { hold, isHeld } = useHold({ paused, onMenu }, isVeiledRef);
-  const { out: sheetOut, jot, putAway: putSheetAway } = useSheet(hold);
+  const {
+    hasSheet,
+    out: sheetOut,
+    jot,
+    putAway: putSheetAway,
+  } = useSheet(hold, isHeld);
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
@@ -301,11 +306,16 @@ export function CubeCanvas({
         {isPlaying && (
           <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
         )}
-        {touch && isPlaying && out !== null && (
+        {touch && isPlaying && (
           <HandButtons
+            hasBox={out !== null}
+            {...{ hasSheet }}
             copy={tapped.hands}
             onPress={(what) => {
               sceneRef.current?.press(what);
+            }}
+            onJot={() => {
+              jot(null);
             }}
           />
         )}

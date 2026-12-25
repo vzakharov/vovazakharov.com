@@ -28,7 +28,7 @@ import {
 import { type Stood, stoodIn } from './furnish';
 import { acrossFloor, placeOn } from './welcome';
 
-/** What somebody sat at to write: where a room has one, its pen lies on that. */
+/** What somebody works at with a pen in hand, and so the only things one is left on. */
 const WRITTEN_AT = new Set<Stood['thing']>(['desk', 'lab-bench']);
 
 const Rolls = roll.struct({
@@ -60,11 +60,8 @@ const occupied = (find: Find | null, top: Top): Top =>
       };
 
 /** The tops a pen may lie on in `setting`'s room. */
-function penTops(setting: Setting, decor: readonly Furnishing[]): Top[] {
-  const things = stoodIn(setting, decor);
-  const written = topsOf(things.filter(({ thing }) => WRITTEN_AT.has(thing)));
-  return written.length > 0 ? written : topsOf(things);
-}
+const penTops = (setting: Setting, decor: readonly Furnishing[]): Top[] =>
+  topsOf(stoodIn(setting, decor).filter(({ thing }) => WRITTEN_AT.has(thing)));
 
 /** Each player's first pen, as near `welcome`, the matchbox they are given, as it lies clear of it. */
 function firstPen(welcome: Find, tops: readonly Top[]): LyingPen | null {
@@ -81,9 +78,9 @@ function firstPen(welcome: Find, tops: readonly Top[]): LyingPen | null {
  * The pen lying in `setting`'s room, stood with `decor`, its floor's own unless
  * given, beside `find`, what else lies there for the taking: the first of each
  * player where that is their welcome, and elsewhere one rolled for the room,
- * about as often as a matchbox is; null in nearly every room. A pen is never on
- * the floor, and its ink is the room's own. Whether it has been taken is the
- * world's to know.
+ * about as often as a matchbox is, where the room has a desk or a lab bench for
+ * it to lie on; null in nearly every room. Its ink is the room's own. Whether it
+ * has been taken is the world's to know.
  */
 export function penIn(
   setting: Setting,

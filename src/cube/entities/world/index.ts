@@ -162,12 +162,7 @@ export {
   squared,
   UP,
 } from './model/quad';
-export {
-  type Restroom,
-  RESTROOM_FLOORS,
-  restroomBy,
-  restroomIn,
-} from './model/restroom';
+export { type Restroom, restroomBy } from './model/restroom';
 export {
   type Cell,
   type Floored,
@@ -221,7 +216,7 @@ export {
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { eastKind, type Opened, openingsOf } from './model/wall-kinds';
-export { mazeWalls, type Walls } from './model/walls';
+export type { Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';
 export type { Vec3 } from '@/gpu/shared/view';

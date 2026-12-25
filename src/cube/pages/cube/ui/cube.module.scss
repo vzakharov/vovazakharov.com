@@ -75,6 +75,11 @@
   touch-action: manipulation;
 }
 
+// A sum of cubles, whose mark never ends a line its number is not on.
+.cubles {
+  white-space: nowrap;
+}
+
 // The cubles mark in a line of text, a cap height tall on its baseline.
 .cublesMark {
   display: inline-block;

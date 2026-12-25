@@ -10,8 +10,8 @@ export type Sides = readonly [
 export const bitsOf = (sides: Sides): number =>
   sides.reduce((bits, holds, side) => bits | (holds ? 1 << side : 0), 0);
 
-/** A room that knows which of its sides are closed walls. */
-export type Walled = { closed: Sides };
-
-/** What a room is built as: a restroom is fitted, tiled and lit as one whatever its floor is. */
-export type RoomBuild = Walled & { isRestroom: boolean };
+/**
+ * What a room is built as: which of its sides are closed walls, and whether it
+ * is a restroom, fitted, tiled and lit as one whatever its floor is.
+ */
+export type RoomBuild = { closed: Sides; isRestroom: boolean };

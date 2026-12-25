@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { INKED } from './drawing';
+import { WITH_INK } from './drawing';
 import { ROOM_KEY } from './presence';
 import { BYTES_32, type Unnumbered } from './wire';
 
@@ -59,7 +59,7 @@ const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 export type Sheet = z.infer<typeof SHEET>;
 
 /** A pen a player carries, known by the room it was found in, and what it draws in: it never runs out. */
-const CARRIED_PEN = INKED.extend({ room: ROOM_KEY });
+const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
 
 export type CarriedPen = z.infer<typeof CARRIED_PEN>;
 

@@ -158,8 +158,22 @@ Then, having seen the first frames of a restroom:
 > inconspicuously 3- restrooms should be colored differently, not all-purple
 
 So a key and a button of its own bring the sheet out anywhere (§ "Paper and
-pens"); a restroom is marked by the small plate on its door and nothing else;
-and each one rolls its colours.
+pens"), and each restroom rolls its colours. Then, at a frame of a pen on a
+metro bench:
+
+> let's make it desks (and desk-like things like lab tables) only
+
+So a pen lies nowhere else, and § "Paper and pens" says which floors that
+leaves. And two notes typed to the interior's own agent:
+
+> not "restroom" literally, some glyph, and not on the door but beside it, and
+> smaller (so you don't see it clearly from faraway)
+
+> pinning must happen inside a stall, not just on the wall of the outer restroom
+
+So a restroom is told by a small enamel plate with a toilet drawn on it, on the
+wall by the door's jamb; and the place for a drawing is the tiled wall inside
+one stall, whose door always stands open, offered only to whoever is in there.
 
 ## Design
 
@@ -186,8 +200,13 @@ and each one rolls its colours.
   surfaces are tiled by a stuff drawn alike everywhere, its fixtures replace the
   floor's furniture, and the stalls, the tiles, their band and the counter take
   one scheme rolled by place from a table of a dozen that go together.
-- **Marked by a small plate on the door**, readable to whoever stands at it and
-  no more than a plate from across the room. No sign on the wall.
+- **Marked by a plate of 6 × 7 cm on the wall by the door**, a toilet in profile
+  and no word, on the outside only: clear to whoever stands at the door and only
+  a plate from farther off.
+- **A drawing hangs inside a stall**, straight across from its way in. The pin
+  reaches 2.4 m and through partitions, so it is offered only to a body standing
+  between that stall's own. Its door is always wide open, so the paper is seen
+  from the room as well.
 - **The sheet**: a press on the paper within reach takes it, `about: 'sheet'` by
   room and beat in the ledger as a mannequin is, so it is gone for everyone. The
   paper plays longer than its gusts, so it can be caught. One sheet at a time.
@@ -228,11 +247,13 @@ and each one rolls its colours.
   own `about: 'pen'` entry and its own list in the pocket. Beats a third kind of
   `find`: a room has one find, the welcome's room must hold a matchbox and a
   pen, and a new kind would change what lies in rooms today.
-- **Pens lie on desks first, and on whatever else a matchbox may lie on where a
-  room has no desk**, about as often as matchboxes do and never on the floor.
-  Desks alone would leave them on floor 2 only: no other of the first sixty
-  floors has one. The first is a gift like the matchbox beside it: each player's
-  own, gone from the room for whoever has it, written in no public entry.
+- **Pens lie on desks and lab benches and nowhere else**, in about one in 46 of
+  the rooms that have one, as often as a matchbox lies in any. Nine floors stand
+  either: 2 open plan, 5 clean room, 11 wafer, 17 wet lab, 23 agar plate, 29
+  gel, 34 darkroom, 53 stained section and 63 figure 49; none of them has
+  restrooms, so a pen is always carried to where it is used. The first is a gift
+  like the matchbox beside it: each player's own, gone from the room for whoever
+  has it, written in no public entry.
 - **A pen is 19 cubles on the usual curve**, about twice a sheet, since it never
   runs out. All pens are one build, and only the ink differs, every ink as light
   as any other of its depth, so none is illegible on paper.
@@ -249,7 +270,7 @@ and each one rolls its colours.
 - **Taking a sheet or a pen puts it in the pocket and opens nothing.** A line
   then says what is still missing, or how to draw. By the place for a drawing,
   the press opens the sheet with the pin's button.
-- **{F} brings the sheet out wherever the player stands**, and on a phone a
+- **{J} brings the sheet out wherever the player stands**, and on a phone a
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
 
