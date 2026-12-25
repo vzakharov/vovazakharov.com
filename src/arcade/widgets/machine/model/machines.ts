@@ -3,6 +3,8 @@ import { rollsOf } from '@/arcade/shared/rolls';
 
 import type { Machine, Machines, Slot } from './machine';
 
+const nothing = (): void => undefined;
+
 /** Bars that roll by the clock in a machine's own colours. */
 function bars({ number }: Slot, seconds: number, glass: Glass): void {
   const rolls = rollsOf(number);
@@ -31,7 +33,7 @@ function machineOf(slot: Slot): Machine {
     marquee: (glass) => {
       bars(slot, 0, glass);
     },
-    call: () => () => {},
+    call: () => nothing,
     play: () => {
       let ran = 0;
       return {
@@ -40,7 +42,7 @@ function machineOf(slot: Slot): Machine {
           bars(slot, ran, glass);
         },
         isOver: () => false,
-        dispose: () => {},
+        dispose: nothing,
       };
     },
   };
@@ -56,7 +58,7 @@ export function createMachines(): Machines {
       machines.set(key, machine);
       return machine;
     },
-    prefer: () => {},
+    prefer: nothing,
     dispose: () => {
       machines.clear();
     },

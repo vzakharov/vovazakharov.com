@@ -17,7 +17,10 @@ describe('rollsOf', () => {
 
   it('throws whole numbers from the least to the most, both among them', () => {
     const thrown = new Set(NAMES.map((name) => rolls.whole(name, 3, 6)));
-    assert.deepEqual([...thrown].toSorted(), [3, 4, 5, 6]);
+    assert.deepEqual(
+      [...thrown].toSorted((one, other) => one - other),
+      [3, 4, 5, 6],
+    );
   });
 
   it('weighs what it is asked to weigh', () => {
