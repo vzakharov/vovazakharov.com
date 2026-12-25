@@ -1,4 +1,4 @@
-# Horizons · Studio 2.4
+# Horizons · Studio 2.5
 
 Open `Horizons.RPP` next to its `Media` folder. No plug-ins or downloads are
 needed to play it. The eleven folders each play a processed stereo print at
@@ -10,7 +10,7 @@ also have muted audio from before the amp. The lead is a stereo pair. The other
 five are mono. Solo one dry track and unmute it to hear the pickup directly.
 Leave the corresponding print muted while auditioning a replacement.
 
-**Edits require a new render.** The 2.4 sounds run offline. The
+**Edits require a new render.** The 2.5 sounds run offline. The
 [2.2 session](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
 has the real-time VST3 instruments, inserts and alternative performances. The
 written notes are identical in both editions. Use the same score and parts. The
@@ -67,7 +67,10 @@ Import the resulting stereo print at zero in the corresponding folder with its
 fader centered at unity. Mute the old print and the dry recording. The new print
 includes the amp, panning, ambience and fader moves. The lead chain processes
 only the break. For real-time tracking with headphones, use the 2.2 inserts.
-Reamp the dry performance here for the 2.4 mix.
+Reamp the dry performance here for the 2.5 mix. To match the break on guitar,
+play the lead with its lower octave or record the lower line separately and
+combine the takes before reamping. The octave is part of the synthesized dry
+performance. The amp will leave the choice to you.
 
 ## How it works
 
@@ -81,7 +84,10 @@ extraction or time-varying mask from a recording enter the render.
   adjacent pitches. Oscillators, a pick scrape and string contact produce the
   mono signal. The stereo amp, delay and room are separate. At the band entrance
   `double.py` adds two slightly detuned amp feeds while keeping the clean line
-  in the center. All three use the same replaceable DI.
+  in the center. All three use the same replaceable DI. `touch.py` varies the
+  pressure and angle of successive picks. `ring.py` adds a second plane of
+  string vibration on high notes before the amp. Its `swell` function lifts the
+  sustain after the amp from 0:39 to 1:03, particularly after 0:47.
 - `songs/horizons/pick.npz` holds nine key numbers and 27,936 network
   parameters. Training used the first 11.75 seconds, 36 attacks. The next four
   seconds were withheld from fitting and used for listening. The model learned
@@ -98,14 +104,18 @@ extraction or time-varying mask from a recording enter the render.
   change in groups of three against two ringing kick heads. Edit the note in the
   MIDI or change the accents in `verse_bass.py`. The claps, beater, tom roll and
   cymbal releases follow the drum events in `hands.py` and `roll.py`.
-- At 1:25 the rhythm pair brushes the upper strings, digs in as the fill ends,
-  then stops for the vocal pickup. `entrance.py` creates the gestures on the dry
-  side. The two amp paths and their levels remain usable on a live take.
-  `mix.py` holds the section levels. Timing in these modules assumes the
-  Horizons arrangement.
-- The break uses two lead voices, four string players, separate room reflections
-  and a ride on the final drum fill. The exact division of the upper notes and
-  the articulation of the rhythm part remain estimates.
+- At 1:25 two rhythm guitars strum the same chords with different emphasis on D4
+  and E4. In `entrance.py` a waveguide models each plucked string. Shared notes
+  can ring through a change in picking direction. The close microphones and
+  early reflections are part of the amp path. `mix.py` holds the section levels.
+  Timing in these modules assumes the Horizons arrangement.
+- In the 2:05–2:24 break, `strokes.py` connects neighboring notes, doubles the
+  lead an octave below and brings the falling notes forward by up to 162 ms near
+  2:08. These are performance choices in the renderer. The score and MIDI retain
+  the written melody. `legato.py` and `octave.py` process the two takes through
+  parallel cabinets. `accompaniment.py` shapes the bass, strings and drum fill
+  around them. The division between the rhythm guitars, lead and strings remains
+  an estimate.
 - `engine.c` drives the same C instrument and insert cores as the live project.
   No VST SDK, previous renders, external samples, model service or DAW is needed
   to build. The compiler runs in a temporary directory.
@@ -151,10 +161,8 @@ candidate. The script checks loudness after writing the WAV files to within 0.05
 LU. Compare the answers with the private key after the reviewer commits to a
 ranking. Keep private recordings and test excerpts out of git.
 
-In a six-passage comparison with Studio 2.3, both AI reviewers identified the
-hidden reference and matched the two pairs of duplicates. Both preferred the new
-bass passage at 1:18. They split on the first half of the heavy riff, preferred
-the previous chord attack after 0:39 and heard the guitar recede too far at
-1:25. The final mix brings back the close microphone and more of the full strum.
-These short tests with one model family guided the edits. They cannot establish
-how real the instruments sound to a listener.
+Two AI listeners compared short, level-matched excerpts with Studio 2.4. Both
+preferred the new pre-chorus in two excerpts. They split on the first run at
+2:08 and both chose the octave-doubled take at 2:16. Earlier tests were mixed on
+the pick attack and clean melody. These comparisons guided the arrangement. They
+cover only a few passages and one model family.
