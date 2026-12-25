@@ -291,6 +291,12 @@ On which sheet has which:
 > no, lines should be pinned to specific sheets as all things in the cube world
 > do
 
+On the page that leads to the next sheet by a restroom, which carried a list for
+three days:
+
+> for the artefact, it calculates on its own (like the fire finder) -- not via
+> predefined set right?
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
