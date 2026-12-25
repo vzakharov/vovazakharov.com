@@ -1,20 +1,21 @@
+import type { CanDispose, Seeded } from '@/kernel/shared/typings';
+
 import type { Glass } from '@/arcade/shared/glass';
-import type { Slot, Standing, Verdict } from '@/arcade/entities/game';
+import type { Lasting, Pressed, Slot, Verdict } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 
 import type { Cast, Holding, Trouble } from './holding';
 
-/** One play at a machine, seen and heard by whoever began it alone. */
-export type Play = {
-  /** Runs on by `seconds` with `input`, `PAD`'s bits, held on the panel, and paints what comes of it. */
-  frame: (seconds: number, input: number, glass: Glass) => void;
-  standing: () => Standing;
-  /** Whether a round has been won that the expert never got through. */
-  isFeat: () => boolean;
-  /** Whether it has ended, and the machine is anybody's again. */
-  isOver: () => boolean;
-  dispose: () => void;
-};
+/** One play at a machine: its seed and its presses are the play itself, to have over again to the bit. */
+export type Play = Lasting &
+  Seeded &
+  Pressed &
+  CanDispose & {
+    /** Runs on by `seconds` with `input`, `PAD`'s bits, held on the panel, and paints what comes of it. */
+    frame: (seconds: number, input: number, glass: Glass) => void;
+    /** Whether a round has been won that the expert never got through. */
+    isFeat: () => boolean;
+  };
 
 /** What a machine was found to hold, and all that shows it and sounds it. */
 export type Held = Holding & {
