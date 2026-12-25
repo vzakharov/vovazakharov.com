@@ -24,7 +24,11 @@ export type VariedRun = Run & Varied;
 /** A stall's door: the middle of the way in, along the wall, and how far in it has swung. */
 type StallDoor = Midway & Angled & { hinge: 'left' | 'right' };
 
-export type Stall = VariedRun & { door: StallDoor };
+export type Stall = VariedRun & {
+  door: StallDoor;
+  /** Whether it is the one of its bank a drawing hangs in, whose door always stands wide. */
+  isForDrawing: boolean;
+};
 
 /** A row of stalls along a wall, `deep` metres out from it. */
 export type Bank = VariedRun & { deep: number; stalls: readonly Stall[] };
@@ -32,10 +36,13 @@ export type Bank = VariedRun & { deep: number; stalls: readonly Stall[] };
 /** Where a bank goes, and the most stalls there is room for. */
 type Fit = { stretch: Run; most: number };
 
+/** The wall that meets each at the end every doorway is cut near. */
+const BY_DOORWAY = [1, 0, 1, 0] as const;
+
 /**
  * One of the stretches clear of `taken` for a bank `deep` metres deep: three
- * stalls long where any is, and on the wall with the door only where no other
- * has room.
+ * stalls long where any is, and beside the door only where no other wall has
+ * room, since there the bank's end is all that one coming in sees.
  */
 function fitFor(
   { doors }: Setting,
@@ -51,7 +58,12 @@ function fitFor(
       }),
     )
     .filter(({ most }) => most >= STALL.fewest);
-  const facing = fits.filter(({ stretch }) => !doors[stretch.wall]);
+  const facing = fits.filter(
+    ({ stretch: { wall } }) =>
+      !doors.some(
+        (isDoor, i) => isDoor && (i === wall || BY_DOORWAY[i] === wall),
+      ),
+  );
   const pool = facing.length > 0 ? facing : fits;
   const roomiest = Math.max(...pool.map(({ most }) => most));
   const long = pool.filter(({ most }) => most >= Math.min(roomiest, 3));
@@ -72,8 +84,11 @@ function widthsIn({ stretch, most }: Fit, { count, roomy }: Draws['bank']) {
   const isRoomy = roomy < 0.4 && spare > STALL.roomy - STALL.least + 0.1;
   const plain = stalls - (isRoomy ? 1 : 0);
   const left = longOf(stretch) - (isRoomy ? STALL.roomy : 0);
+  // What would be left of the wall is no gap too narrow to walk into.
+  const isWhole = left - plain * STALL.most < 0.8;
+  const wide = isWhole ? left / plain : STALL.most;
   return [
-    ...Array.from({ length: plain }, () => Math.min(left / plain, STALL.most)),
+    ...Array.from({ length: plain }, () => wide),
     ...(isRoomy ? [STALL.roomy] : []),
   ];
 }
@@ -111,9 +126,10 @@ export function bankOf(
             : hinge === 'left'
               ? span.from + near
               : span.to - near,
-        angle: i === wideAt ? lerp(1.25, 1.5, angle) : swung,
+        angle: i === wideAt ? lerp(1.38, 1.5, angle) : swung,
         hinge,
       },
+      isForDrawing: i === wideAt,
     };
   });
   return {

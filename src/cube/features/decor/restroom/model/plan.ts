@@ -27,26 +27,25 @@ import {
   type OnWall,
   PLASTER,
   type Run,
-  spotOf,
 } from './runs';
 
-/** The floor in metres kept bare before a bank of stalls, sinks and a drawing, and in from the door. */
-const BEFORE = { stalls: 0.75, sinks: 0.6, drawing: 0.6, door: 2 };
+/** The floor in metres kept bare before a bank of stalls and sinks, and in from the door. */
+const BEFORE = { stalls: 0.75, sinks: 0.6, door: 2 };
 
-/** How far out sinks and urinals reach, what hangs on a wall, and a mop in its bucket. */
-const DEEP = { sinks: 0.56, urinals: 0.4, hung: 0.24, mop: 0.45 };
-
-/** How much of a wall in metres a drawing takes, bare tiles round it and all. */
-const SHEET = 0.44;
+/** How far out sinks and urinals reach, and a mop in its bucket. */
+const DEEP = { sinks: 0.56, urinals: 0.4, mop: 0.45 };
 
 /** How far to every side of the room's middle, in room sides, nothing stands: a body may land there. */
 const MIDDLE = 0.1;
 
-/** How often a thing hangs in a restroom, and how much of a wall in metres it takes. */
-const HUNG_AS: Readonly<Record<HungThing, { share: number; wide: number }>> = {
-  dryer: { share: 0.65, wide: 0.45 },
-  towels: { share: 0.6, wide: 0.5 },
-  'changing-table': { share: 0.3, wide: 1 },
+/** How often a thing hangs in a restroom, and how much of a wall and how far out of it it takes, in metres. */
+const HUNG_AS: Readonly<
+  Record<HungThing, { share: number; size: readonly [number, number] }>
+> = {
+  dryer: { share: 0.65, size: [0.45, 0.24] },
+  // With its bin under it.
+  towels: { share: 0.6, size: [0.5, 0.46] },
+  'changing-table': { share: 0.3, size: [1, 0.24] },
 };
 
 /** Fixtures of a kind along a wall, each as wide as the next. */
@@ -67,8 +66,6 @@ type Loose = Varied & Turned & { at: readonly [number, number] };
 export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
-  /** The bare stretch of tiles a drawing hangs in the middle of. */
-  drawing: Run;
   urinals: Row | null;
   hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
@@ -141,28 +138,9 @@ function looseIn(
   return null;
 }
 
-/** Whether one a step in from a door of `setting`'s room sees `run`, past the bank `stood` in it. */
-function isSeenFromDoor(setting: Setting, run: Run, stood: Bounds): boolean {
-  const [x, z] = spotOf(run);
-  return waysIn(setting, 0.4 / ROOM_METRES).some(({ least, most }) => {
-    const [from, to] = [
-      ((least[0] + most[0]) / 2) * ROOM_METRES,
-      ((least[2] + most[2]) / 2) * ROOM_METRES,
-    ];
-    const [dx, dz] = [x - from, z - to];
-    // Faced no flatter than a third of a right angle off the wall's own line.
-    const across = run.wall % 2 === 0 ? dx : dz;
-    if (Math.abs(across) < 0.5 * Math.hypot(dx, dz)) return false;
-    return Array.from({ length: 24 }, (_, i) => i / 24).every((share) =>
-      isClear(squareAt(from + dx * share, to + dz * share, 0.05), [stood]),
-    );
-  });
-}
-
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
- * bare floor from it, a stretch of bare tiles for a drawing by them, urinals
- * now and then, and what hangs and stands about them, all clear of
+ * bare floor from it, urinals now and then, and what hangs and stands about them, all clear of
  * `clearZones` and of the room's middle. The same setting gives the same
  * plan.
  */
@@ -176,7 +154,6 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     ...taken,
     ...waysIn(setting, BEFORE.door / ROOM_METRES),
   ]);
-  const stood = footprint(bank, bank.deep);
   taken.push(footprint(bank, bank.deep + BEFORE.stalls));
 
   const byLength = hangingRuns(DEEP.sinks, taken, 0.8).toSorted(
@@ -194,18 +171,6 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     { here: 0, ...draws.sinks },
   );
   taken.push(footprint(sinks, DEEP.sinks + BEFORE.sinks));
-
-  const bare = endsNear(
-    hangingRuns(BEFORE.drawing, taken, SHEET),
-    SHEET,
-    sinks,
-  );
-  const drawing =
-    bare.find((run) => isSeenFromDoor(setting, run, stood)) ?? bare[0];
-  if (drawing === undefined) {
-    throw new Error('No bare tiles in a restroom for a drawing');
-  }
-  taken.push(footprint(drawing, BEFORE.drawing));
 
   const [forUrinals] = hangingRuns(DEEP.urinals, taken, 1.5).toSorted(
     (a, b) => longOf(b) - longOf(a),
@@ -226,8 +191,8 @@ export function restroomPlan(setting: Setting): RestroomPlan {
 
   const hung = HUNG_THINGS.flatMap((as) => {
     const { here, look } = draws.hung.at(as);
-    const { share, wide } = HUNG_AS[as];
-    const about = here < share ? taking(sinks, wide, DEEP.hung) : null;
+    const { share, size } = HUNG_AS[as];
+    const about = here < share ? taking(sinks, ...size) : null;
     return about === null ? [] : [{ as, ...about, vary: varying(look) }];
   });
 
@@ -238,7 +203,6 @@ export function restroomPlan(setting: Setting): RestroomPlan {
   return {
     bank,
     sinks,
-    drawing,
     urinals,
     hung,
     pipes: piped.here < 0.6 ? { vary: varying(piped.look) } : null,

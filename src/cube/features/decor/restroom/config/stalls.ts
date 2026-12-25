@@ -1,22 +1,10 @@
+import type { RestroomScheme } from '@/cube/entities/theme';
 import type { Quad, Vec3 } from '@/cube/entities/world';
 
 import { oneOf, type Tools, type Vary } from '../../tools';
 import type { Bank, Stall } from '../model/bank';
 import { longOf, midwayOf, PLASTER } from '../model/runs';
 import { BRUSHED, INK, PLATED, PORCELAIN, shifted } from './finish';
-
-type Facing = Record<'board' | 'door', number>;
-
-/** What a bank is faced in: its boards, and its doors a shade lighter. */
-const FACINGS: readonly [Facing, ...Facing[]] = [
-  { board: 0x3c_6a_66, door: 0x8c_b4_aa },
-  { board: 0x7c_36_30, door: 0xc4_8c_78 },
-  { board: 0x62_6e_72, door: 0xb0_ba_ba },
-  { board: 0x34_50_78, door: 0x86_a2_c2 },
-  { board: 0x64_6e_3a, door: 0xb0_b6_80 },
-  { board: 0x96_64_34, door: 0xd2_ae_78 },
-  { board: 0x5e_4a_66, door: 0xa8_96_b0 },
-];
 
 /** A stall's way in, in metres, and the leaf that hangs in it with light on every side. */
 const WAY_IN = { wide: 0.62, gap: 0.014, foot: 0.2, head: 1.9 } as const;
@@ -78,10 +66,13 @@ function postsOf({ from, to, stalls }: Bank): Array<[number, number]> {
   return starts.map((start, i) => [start, ends[i] ?? to]);
 }
 
-/** A pan with its cistern, its back on the wall and its middle at x 0. */
-function toilet({ vessel, block, disc, panel }: Tools, vary: Vary): Quad[] {
+/** A pan with its cistern, `isLow` or high up the wall, its back on the wall and its middle at x 0. */
+function toilet(
+  { vessel, block, disc, panel }: Tools,
+  vary: Vary,
+  isLow: boolean,
+): Quad[] {
   const seat = oneOf([INK, PORCELAIN, null], vary(1) ** 1.6);
-  const isLow = vary(2) < 0.6;
   const [foot, tall] = isLow ? [0.4, 0.36] : [1.5, 0.32];
   return [
     vessel(
@@ -166,13 +157,13 @@ const besidePan = ({ block, prism }: Tools, vary: Vary, x: number): Quad[] =>
 
 /** What stands in one stall: a pan, paper and what is by them, and rails in a roomy one. */
 function stallInside(tools: Tools, stall: Stall): Quad[] {
-  const { from, to, vary, door } = stall;
+  const { from, to, vary, door, isForDrawing } = stall;
   // The pan is off the way in where the stall is wide.
   const isRoomy = longOf(stall) > 1.2;
   const at = isRoomy ? from + to - door.midway : midwayOf(stall);
   const bar = (a: Vec3, b: Vec3) => tools.beam(a, b, 0.032, 'metal', PLATED);
   return [
-    shifted(toilet(tools, vary), [at, 0, 0]),
+    shifted(toilet(tools, vary, isForDrawing || vary(2) < 0.6), [at, 0, 0]),
     shifted(paperRoll(tools, vary), [
       Math.max(from, at - 0.52) + 0.012,
       0,
@@ -189,10 +180,13 @@ function stallInside(tools: Tools, stall: Stall): Quad[] {
 }
 
 /** A bank of stalls in its wall's frame, in metres from the wall's left end. */
-export function stallsOf(tools: Tools, bank: Bank): Quad[] {
+export function stallsOf(
+  tools: Tools,
+  bank: Bank,
+  [board, door]: RestroomScheme['stalls'],
+): Quad[] {
   const { block } = tools;
-  const { from, to, deep, stalls, vary } = bank;
-  const { board, door } = oneOf(FACINGS, vary(0));
+  const { from, to, deep, stalls } = bank;
   const { foot, head, thick } = BOARDS;
   const tall = head - foot;
   const freeEnds = [

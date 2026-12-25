@@ -130,14 +130,27 @@ export function restroomIn(rolled: RolledMaze, room: Room): Restroom | null {
   return near !== null && roomKey(near.room) === roomKey(room) ? near : null;
 }
 
-/** Whether the door of a restroom is in `wall`, on either side of it. */
-export function isRestroomDoor(rolled: RolledMaze, wall: DoorWall): boolean {
-  if (!RESTROOM_FLOORS.has(wall.n)) return false;
+/**
+ * The side of `wall` the restroom whose door is in it is on: 1 for its east or
+ * south room, -1 for its west or north one, null where the wall has no such
+ * door.
+ */
+export function restroomBehind(
+  rolled: RolledMaze,
+  wall: DoorWall,
+): 1 | -1 | null {
+  if (!RESTROOM_FLOORS.has(wall.n)) return null;
   const { n, x, y, isEast } = wall;
   const [east, south] = STEPS;
   const near = { n, x, y };
-  return [near, stepped(near, isEast ? east : south)].some((side) => {
-    const restroom = restroomIn(rolled, side);
+  const isOf = (room: Room): boolean => {
+    const restroom = restroomIn(rolled, room);
     return restroom !== null && isSameWall(restroom.door, wall);
-  });
+  };
+  if (isOf(near)) return -1;
+  return isOf(stepped(near, isEast ? east : south)) ? 1 : null;
 }
+
+/** Whether the door of a restroom is in `wall`, on either side of it. */
+export const isRestroomDoor = (rolled: RolledMaze, wall: DoorWall): boolean =>
+  restroomBehind(rolled, wall) !== null;

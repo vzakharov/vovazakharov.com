@@ -1,6 +1,8 @@
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { restroomScheme } from '@/cube/entities/theme';
 import {
   type HungFlat,
+  type InRoom,
   type Quad,
   type Setting,
   WALL_HALF,
@@ -9,6 +11,7 @@ import {
 
 import {
   againstWall,
+  type Bounds,
   carriedQuads,
   unhidden,
   type WithQuads,
@@ -26,7 +29,7 @@ import {
 import { stallsOf } from '../config/stalls';
 import type { HungThing } from './draws';
 import { restroomPlan } from './plan';
-import { midwayOf, type RoomSide } from './runs';
+import { footprint, midwayOf, type RoomSide } from './runs';
 
 /** What a restroom is fitted with, by name. */
 export type RestroomThing =
@@ -47,6 +50,7 @@ type Fitting = WithQuads & { thing: RestroomThing };
 /** `setting`'s restroom as it is fitted, whatever its floor: the same for the same setting. */
 export function restroomThings(setting: Setting): Fitting[] {
   const tools = toolsFor(setting.room);
+  const { stalls, counter } = restroomScheme(setting.grain);
   const { bank, sinks, urinals, hung, pipes, mop, sign } =
     restroomPlan(setting);
   /** `quads` in the room's frame from `wall`'s, `along` it in metres from its left end. */
@@ -68,8 +72,8 @@ export function restroomThings(setting: Setting): Fitting[] {
   };
   const drain = RECIPES.drain.build(tools, sinks.vary);
   return [
-    onWall('stalls', bank.wall, stallsOf(tools, bank)),
-    onWall('sinks', sinks.wall, sinksOf(tools, sinks)),
+    onWall('stalls', bank.wall, stallsOf(tools, bank, stalls)),
+    onWall('sinks', sinks.wall, sinksOf(tools, sinks, counter)),
     onWall(
       'drain',
       sinks.wall,
@@ -78,7 +82,9 @@ export function restroomThings(setting: Setting): Fitting[] {
     ),
     ...(urinals === null
       ? []
-      : [onWall('urinals', urinals.wall, urinalsOf(tools, urinals))]),
+      : [
+          onWall('urinals', urinals.wall, urinalsOf(tools, urinals, stalls[0])),
+        ]),
     ...hung.map(({ as, wall, midway, vary }) =>
       onWall(as, wall, HUNG_RECIPES[as](tools, vary), midway),
     ),
@@ -112,25 +118,38 @@ export function restroomThings(setting: Setting): Fitting[] {
 /** How high the middle of a sheet hangs, in room sides: 1.45 m. */
 const EYE_LEVEL = 0.29;
 
-/** Where a drawing hangs, and how high its middle is, in room sides. */
-export type PinSpot = WallMounted & HungFlat;
+/** Where a drawing hangs, how high its middle is, in room sides, and the `stall` that is in. */
+export type PinSpot = WallMounted & HungFlat & { stall: Bounds };
 
 /**
- * Where a drawing hangs in `setting`'s restroom, on a stretch of tiled wall
- * kept bare for it; null in any other room. `at` is on the tiles, the wall's
- * half-thickness included, `facing` straight out of the wall into the room,
- * and `hungAt` is the height of the sheet's middle, in room sides. Round it
- * an A4 sheet's worth of wall is bare, and the floor before it is clear.
+ * Where a drawing hangs in `setting`'s restroom: in a stall whose door always
+ * stands wide, on the tiles straight across from its way in, so that it is
+ * seen from the room too; null in any other room. `at` is on the tiles, the
+ * wall's half-thickness included, and `facing` straight out of the wall
+ * towards the stall's door.
  */
 export function pinSpotIn(setting: Setting): PinSpot | null {
   if (!setting.isRestroom) return null;
-  const { drawing } = restroomPlan(setting);
+  const { bank } = restroomPlan(setting);
+  const stall = bank.stalls.find(({ isForDrawing }) => isForDrawing);
+  if (stall === undefined) throw new Error('No stall for a drawing');
   const { point, direction } = againstWall(
-    drawing.wall,
-    midwayOf(drawing) / ROOM_METRES,
+    bank.wall,
+    stall.door.midway / ROOM_METRES,
     WALL_HALF,
   );
   const [u, , v] = point([0, 0, 0]);
   const [east, , south] = direction([0, 0, 1]);
-  return { at: { u, v }, facing: { u: east, v: south }, hungAt: EYE_LEVEL };
+  return {
+    at: { u, v },
+    facing: { u: east, v: south },
+    hungAt: EYE_LEVEL,
+    stall: footprint(stall, bank.deep),
+  };
 }
+
+/** Whether a body whose foot is at `[u, v]` of the restroom `spot` is in stands in its stall. */
+export const isInStall = (
+  { stall: { least, most } }: PinSpot,
+  { u, v }: InRoom,
+): boolean => u >= least[0] && u <= most[0] && v >= least[2] && v <= most[2];
