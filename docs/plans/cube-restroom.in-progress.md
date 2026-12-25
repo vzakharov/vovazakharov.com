@@ -116,10 +116,19 @@ Later, of the session leading `claude/cube-player-traces-8EhGS`
 > belong there too as a groundwork for any further cuble-spending activities
 
 So receipts are a commit of their own here, which that branch can take without
-the restrooms, and its session is written to. Its answer: its pull request lands
-as it is, receipts come on top as a change of their own, and it has asked the
-operator about both that and whether a find should say publicly who took it.
-Nothing here is built on either answer until it writes again.
+the restrooms, and its session is written to. It put two things to the operator
+and passed on what he said:
+
+> depends on what you mean by "publicly". it shouldn't be advertised, but it's
+> available on a public ledger, so?..
+
+> I don't think it makes sense to postpone receipts
+
+So a find's `receipt.by` stays in the ledger and the game shows it nowhere, and
+receipts go into that pull request, ported from `ef9b553c5` under the same
+names. Its session sends the commit once it is in: this branch then merges it
+and drops its own copy. Forgetting a deleted player's sheets, pens, drawings and
+strokes stays this branch's, on top of what that one forgets.
 
 Then, once the sheet, the jotter and the pin were wired together:
 
