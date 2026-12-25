@@ -11,7 +11,6 @@ items:
     box: [10478, 7210, 380, green]
     icon: 🚶
     text: 'Other players look like the shop mannequins, minus the stand and with the hands you see as your own. If they’re signed in, they wear a name badge. Their arms and legs swing as they walk. Watch someone take a pill and you’ll see them shrink. You can walk through each other.'
-    fresh: true
   - id: presence-sound
     type: sticky
     updated: [2026-12-17T13:10:50.000Z, agent:cube]
@@ -30,7 +29,6 @@ items:
     box: [11708, 7210, 380, purple]
     icon: 🫥
     text: 'Each visit has a temporary ID. Step outside and your figure disappears. Hide the tab and it does too, unless you’re signed in: then it stays where you left it. A lost connection expires after 30 seconds. You can keep walking offline and reappear when you reconnect. The server keeps your last spot and no trail.'
-    fresh: true
   - id: presence-floor-three
     type: image
     updated: [2026-12-17T13:08:56.000Z, agent:cube]

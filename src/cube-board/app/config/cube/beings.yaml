@@ -107,7 +107,6 @@ items:
     box: [12528, 8690, 380, yellow]
     icon: 🗣️
     text: 'Every player has a name to say out loud, first name and surname: Mey Buzbof. It is their ID in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”. Then rooms got names made the same way, in capitals, on signs. Six syllables now borrow a J'
-    fresh: true
   - id: being-face
     type: sticky
     updated: [2026-12-23T15:25:19.000Z, agent:cube]
@@ -120,7 +119,6 @@ items:
     box: [12938, 8690, 380, purple]
     icon: 🔢
     text: 'Rooms get their letters along one line that winds through the whole floor, B, C, D and so on, so DEX and DEZ are close. Two neighbours with very different letters stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
-    fresh: true
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]
@@ -187,7 +185,6 @@ items:
     box: [13102, 9320, 626]
     src: images/beings-sold.webp
     text: 'A sold room says whose it is'
-    fresh: true
   - id: being-img-portal
     type: image
     updated: [2026-12-23T17:35:07.000Z, agent:cube]
