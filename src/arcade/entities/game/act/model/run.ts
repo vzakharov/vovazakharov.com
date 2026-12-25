@@ -63,9 +63,9 @@ export type WithLuck = {
 };
 
 /**
- * A game of `acts` from its beginning, all the luck in it drawn from `seed`. The acts
- * come round again once the last is won, each time harder. A life lost behind
- * a door puts the player back out of that door and of no other.
+ * A game of `acts` from its beginning, all the luck in it drawn from `seed`. The
+ * acts come round again once the last is won, each time harder. A life lost
+ * behind a door puts the player back out of that door and of no other.
  */
 export function runOf<Act extends Staged<Act>>(
   acts: readonly Act[],
