@@ -230,7 +230,7 @@ export function walk(
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
 
-  const arcade = openArcade(() => null);
+  const arcade = openArcade(hearing?.arcade ?? null);
   const scene = mountCube(canvas, {
     arcade,
     others,
