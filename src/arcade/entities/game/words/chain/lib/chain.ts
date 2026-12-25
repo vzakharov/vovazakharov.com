@@ -5,11 +5,18 @@ import {
   NOTHING,
   YOU,
 } from '../../../design';
+import {
+  actTold,
+  buttonTold,
+  isOfButton,
+  SAYS,
+  stickTold,
+  type Teller,
+  type Told,
+  wayTold,
+} from '../../lines';
 import { type Act, actsOf, secondsOf, turnsOf } from '../../reading';
-import { SAYS } from '../config/sayings';
 import { aimActs, aimTold, orderedBy } from './aim';
-import { buttonTold, stickTold, wayTold } from './hand';
-import { actTold, isOfButton, type Teller, type Told } from './teller';
 
 /** What becomes of a thing that is only left alone. */
 function ripeningTold({ design, tell }: Teller): Told[] {

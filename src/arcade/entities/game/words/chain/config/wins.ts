@@ -1,4 +1,5 @@
 import type { Aim } from '../../../design';
+import type { Figure } from '../../speech';
 
 // What wins the round, as an order. In every pattern of the card `K` is what it
 // is about, `W` who does it, `Q` where, `do` the verb for it, `n` a number.
@@ -57,3 +58,18 @@ export const WINS_BY = {
     'GET {W} TO {K.the} AS THEY LIGHT UP',
   ],
 } as const satisfies Record<string, readonly string[]>;
+
+/** What is done with a thing that is touched and stays. */
+export const TOUCHES: Partial<Record<Figure, readonly string[]>> = {
+  person: ['GREET', 'TAP'],
+  beast: ['PAT'],
+  bell: ['RING'],
+  lamp: ['TAP'],
+  key: ['PLAY', 'TAP'],
+  letter: ['TAP'],
+  hand: ['SHAKE'],
+  door: ['KNOCK ON'],
+  house: ['VISIT'],
+};
+
+export const TOUCHES_ANYTHING = ['TOUCH', 'TAP', 'VISIT'] as const;

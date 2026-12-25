@@ -4,6 +4,7 @@ import { type Aim, type Design, type KindId, YOU } from '../../../design';
 import type { Cast } from '../../casting';
 import { secondsOf } from '../../reading';
 import { say, type Slots, type Speaker } from '../../speech';
+import { titleOf } from '../../title';
 import { LOST, WON } from '../config/calls';
 import {
   FIRST_HALVES,
@@ -13,7 +14,6 @@ import {
   YEARS,
 } from '../config/makers';
 import { WHO, WHOSE_FAULT, WHY, WHY_BY_AIM } from '../config/stories';
-import { titleOf } from './title';
 
 /** What a machine says of itself, besides how it is played. */
 export type Glass = {

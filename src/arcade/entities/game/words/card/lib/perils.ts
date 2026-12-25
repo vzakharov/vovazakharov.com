@@ -1,10 +1,15 @@
 import { type KindId, type Loss, NOTHING, YOU } from '../../../design';
+import {
+  actTold,
+  goingTold,
+  type Said,
+  SAYS,
+  type Teller,
+  type Told,
+  verbOf,
+} from '../../lines';
 import { actsOf, effectOf, isDeath, secondsOf } from '../../reading';
-import { LOSES, SAYS } from '../config/sayings';
-import { HARMS } from '../config/verbs';
-import { SHUNS } from '../config/voices';
-import { goingTold } from './hand';
-import { actTold, type Said, type Teller, type Told } from './teller';
+import { LOSES, SHUNS } from '../config/warnings';
 
 /** The most kinds one line can warn of, and the most letters it can do it in. */
 const MOST = 4;
@@ -21,20 +26,22 @@ export const killersOf = ({ design: { rules } }: Teller): readonly KindId[] => [
 
 /** What is said of `kinds`, all of them deadly, by whether the player has other business with them. */
 function warningOf(
-  { cast, design: { rules }, speaker: { voice, rolls } }: Teller,
+  teller: Teller,
   kinds: readonly KindId[],
 ): { patterns: readonly string[]; said?: Said } {
+  const { voice, rolls } = teller.speaker;
   const isMet = (kind: KindId): boolean =>
-    rules.some((rule) => rule.a === YOU && rule.b === kind && !isDeath(rule));
+    teller.design.rules.some(
+      (rule) => rule.a === YOU && rule.b === kind && !isDeath(rule),
+    );
   if (kinds.every((kind) => isMet(kind))) return { patterns: SAYS.kills };
   if (kinds.some((kind) => isMet(kind))) return { patterns: SAYS.killsAll };
-  const [only = YOU, ...others] = kinds;
+  const [who = YOU, ...others] = kinds;
   if (others.length > 0 || rolls.happens('shunned', 0.5)) {
     return { patterns: SHUNS[voice] };
   }
-  const { figure = 'person' } = cast.subjects[only] ?? {};
-  const does = cast.feud(only, YOU) ?? rolls.among('harm', HARMS[figure]);
-  return { patterns: SAYS.harms, said: { do: does } };
+  const harm = { who, whom: YOU, into: null, terms: 'any' } as const;
+  return { patterns: SAYS.harms, said: { do: verbOf(teller, harm) } };
 }
 
 /** All that is deadly, as many to a line as go in it. */

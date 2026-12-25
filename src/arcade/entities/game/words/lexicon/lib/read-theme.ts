@@ -1,4 +1,5 @@
-import { doneOf, FIGURES, type Noun, pluralOf } from '../../speech';
+import { FIGURES, type Noun, pluralOf } from '../../speech';
+import { doneOf } from '../../verbs';
 import { RIPENINGS, STRANGERS_TOLD } from '../config/common';
 import { HALLS } from '../config/halls';
 import { NIGHTS } from '../config/nights';

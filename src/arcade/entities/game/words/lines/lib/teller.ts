@@ -1,6 +1,6 @@
 import { type Design, type KindId, type Rule, YOU } from '../../../design';
 import type { Cast } from '../../casting';
-import type { Act } from '../../reading';
+import type { Act, Doing } from '../../reading';
 import { say, type Slots, type Speaker } from '../../speech';
 import { YOU_DO } from '../config/hands';
 import { SAYS } from '../config/sayings';
@@ -124,7 +124,7 @@ const MET: Record<Rule['terms'], Sign> = {
 /** The verb for one's doing that to another. */
 export function verbOf(
   { cast, speaker: { rolls } }: Teller,
-  { who, whom, into, terms }: Act,
+  { who, whom, into, terms }: Doing,
 ): string {
   if (into !== null) return cast.turned(whom, into) ?? 'CHANGE';
   const known = cast.feud(who, whom);

@@ -1,2 +1,1 @@
-export { cardOf, MOST_LINES } from './lib/card';
-export * from './model/line';
+export { cardOf } from './lib/card';

@@ -1,7 +1,7 @@
+import { agreed, doingOf, doneOf } from '../../verbs';
 import type { Voice } from '../config/voices';
 import type { Subject } from '../model/noun';
 import { withArticle } from './nouns';
-import { agreed, doingOf, doneOf } from './verbs';
 
 /** What a pattern's names stand for: things, verbs, or what is said as it is, which is what the player goes by. */
 export type Slots = Readonly<

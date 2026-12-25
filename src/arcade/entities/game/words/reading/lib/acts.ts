@@ -11,12 +11,15 @@ import {
 } from '../../../design';
 
 /** One thing's doing another in, or making something else of it. */
-export type Act = {
+export type Doing = {
   who: KindId;
   whom: KindId;
   /** What becomes of it; null where that is its end. */
   into: KindId | null;
   terms: Terms;
+};
+
+export type Act = Doing & {
   why: Why;
   /** Whether it is only what doing the real work costs: the shot that is gone when it has hit. */
   isCost: boolean;
