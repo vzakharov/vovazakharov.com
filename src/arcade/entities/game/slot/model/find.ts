@@ -157,13 +157,21 @@ function shapeOf(rolls: Rolls, how: Throwing): Shape {
   };
 }
 
+/**
+ * How many sixes of digits the game of a machine with `number` has in its own:
+ * as many as leave a thousand of them for every machine, so that no two are
+ * alike in every word by chance.
+ */
+const sixesFor = (number: string): number => Math.ceil((number.length + 3) / 6);
+
 /** One throw of a machine's dice; null where nothing that may stay came of it. */
 function thrown(
   how: Throwing,
   { more, hasDoors }: Shape,
   rolls: Rolls,
+  sixes: number,
 ): Found | null {
-  const made = bred(how.strangeness, rolls);
+  const made = bred(how.strangeness, rolls, sixes);
   if (made === null) return null;
   const { number } = made;
   const own = rollsOf(number);
@@ -196,9 +204,10 @@ export function findFor(
   const isCaredFor = rolls.happens('care', caredFor(strangeness));
   const how = { strangeness, isCaredFor };
   const shape = shapeOf(rolls, how);
+  const sixes = sixesFor(number);
   for (let nth = 0; ; nth += 1) {
     const dice = rolls.under(`throw/${String(nth)}`);
-    const found = thrown(how, shape, dice);
+    const found = thrown(how, shape, dice, sixes);
     if (found !== null) return found;
     turnedDown?.();
   }

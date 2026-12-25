@@ -1,18 +1,14 @@
-import type { Played } from '@/arcade/features/shelf';
-
-import type { Visit } from '../../visit';
+import type { WithGames, WithVisit } from '../../visit';
 import classes from './tickets.module.scss';
 
-type TicketsProps = { games: readonly Played[]; visit: Visit | null };
+const PLAYED = 'The games you played';
+
+type TicketsProps = WithGames & WithVisit;
 
 /** A ticket for every game played here, which takes whoever holds it back to its machine. */
 export function Tickets({ games, visit }: TicketsProps) {
   return (
-    <aside
-      className={classes['tickets']}
-      aria-label="The games you played"
-      data-own
-    >
+    <aside className={classes['tickets']} aria-label={PLAYED} data-own>
       <header>
         <h2>Your tickets</h2>
         <button type="button" onClick={() => visit?.lay('nothing')}>

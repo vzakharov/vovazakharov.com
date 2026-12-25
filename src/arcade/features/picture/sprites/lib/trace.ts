@@ -114,9 +114,9 @@ export function wired(
     y: ((x * sine + y * cosine + 1) / 2) * (tall - 1),
   });
   // The outline last, for it is what a thing is known by.
-  for (const { path: points, ink } of strokes.toReversed()) {
-    for (const [n, to] of points.entries()) {
-      const from = points[n - 1];
+  for (const { path, ink } of strokes.toReversed()) {
+    for (const [n, to] of path.entries()) {
+      const from = path[n - 1];
       if (from === undefined) continue;
       line(
         canvas,

@@ -98,7 +98,7 @@
   }
 }
 
-@media (max-width: 700px) and (orientation: portrait) {
+@media (width <= 700px) and (orientation: portrait) {
   .tickets {
     top: 40dvh;
     width: 100%;

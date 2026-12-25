@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../../../../../../styles/unseen';
 
 // How far the eye is from the glass of the machines, and how far behind it the
 // wall stands, in hundredths of a machine's width.
@@ -33,10 +34,15 @@ $wall-back: 80;
   --press: calc(var(--u) * 26);
   --press-left: calc(var(--u) * 75);
   --cap-wide: calc(var(--u) * 12);
-  --closer: 1.46;
-  --lower: calc(var(--u) * 5);
+  --closer: 1.36;
+  --lower: calc(var(--u) * 6.4);
   --aside: min(46vw, 640px);
   --middle: 50%;
+
+  // The tubes on the wall go from the pinks by the door to other colours.
+  --tube: oklch(82% 0.13 calc(345 - var(--far) * 250));
+  --tube-other: oklch(91% 0.08 calc(210 - var(--far) * 190));
+  --wash: oklch(66% 0.26 calc(345 - var(--far) * 250));
 
   position: fixed;
   inset: 0;
@@ -105,15 +111,14 @@ $wall-back: 80;
   --wide: calc(
     100vw * #{math.div($eye-far + $wall-back, $eye-far)} + var(--step)
   );
-
-  position: absolute;
-  left: calc(var(--wide) / -2);
   --sliding: translate3d(
     calc(var(--step) * var(--slid, 0)),
     0,
     calc(var(--u) * #{-$wall-back})
   );
 
+  position: absolute;
+  left: calc(var(--wide) / -2);
   width: var(--wide);
 }
 
@@ -142,18 +147,18 @@ $wall-back: 80;
   background:
     linear-gradient(
       transparent calc(100% - var(--u) * 176),
-      #ff9be2 calc(100% - var(--u) * 176) calc(100% - var(--u) * 174.6),
+      var(--tube) calc(100% - var(--u) * 176) calc(100% - var(--u) * 174.6),
       transparent calc(100% - var(--u) * 174.6)
     ),
     linear-gradient(
       transparent calc(100% - var(--u) * 170),
-      #a8f3ff calc(100% - var(--u) * 170) calc(100% - var(--u) * 169),
+      var(--tube-other) calc(100% - var(--u) * 170) calc(100% - var(--u) * 169),
       transparent calc(100% - var(--u) * 169)
     ),
     radial-gradient(
       100% calc(var(--u) * 46) at 50% calc(100% - var(--u) * 173),
-      rgb(255 60 190 / 50%),
-      rgb(120 40 200 / 22%) 45%,
+      color-mix(in oklab, var(--wash) 50%, transparent),
+      color-mix(in oklab, var(--wash) 17%, transparent) 45%,
       transparent
     ),
     linear-gradient(
@@ -195,7 +200,7 @@ $wall-back: 80;
 }
 
 // Held upright, the machine takes the width, and its panel grows for thumbs.
-@media (max-width: 700px) and (orientation: portrait) {
+@media (width <= 700px) and (orientation: portrait) {
   .hall {
     @include cabinet(32, 26);
 
@@ -218,17 +223,23 @@ $wall-back: 80;
     --lower: calc(var(--u) * 7);
   }
 
-  .hall:is([data-view='insides'], [data-view='tickets']) .world {
-    transform: translate3d(
-      0,
-      calc(58px - (100dvh - var(--floor) - var(--u) * var(--tall))),
-      0
-    );
+  .hall:is([data-view='insides'], [data-view='tickets']) {
+    --middle: 50%;
+
+    .world {
+      transform: translateY(
+        calc(12px - (100dvh - var(--floor) - var(--u) * var(--tall)))
+      );
+    }
+
+    nav {
+      visibility: hidden;
+    }
   }
 }
 
 // A phone on its side has room for the glass and the panel alone.
-@media (max-height: 520px) and (orientation: landscape) {
+@media (height <= 520px) and (orientation: landscape) {
   .hall {
     --top: 6px;
     --w: min(60vw, calc((100dvh - 12px) / 115 * 100));
@@ -243,4 +254,8 @@ $wall-back: 80;
   .lights {
     transition: none;
   }
+}
+
+.told {
+  @include unseen.text;
 }

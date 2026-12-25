@@ -1,7 +1,7 @@
 import type { SampleRated } from '@/kernel/shared/typings';
 
 import type { Rolls } from '@/arcade/shared/rolls';
-import { type Design, TICKS } from '@/arcade/entities/game';
+import { BEAT, type Design, TICKS } from '@/arcade/entities/game';
 
 import {
   type Asked,
@@ -20,7 +20,7 @@ import {
   voiced,
 } from '../../chip';
 import { type Effect, type Effects, effectsOf } from '../../effects';
-import { type Score, scoreOf, temperOf } from '../../score';
+import { gistOf, type Score, scoreOf, temperOf } from '../../score';
 import type { Stepped } from '../../steps';
 import { LEVELS, TRIMS } from '../config/levels';
 
@@ -38,9 +38,8 @@ export type Rig = SampleRated & {
   said: (samples: Samples) => Samples;
 };
 
-/** Ticks between two beats of a game that goes in beats: an eighth of its music. */
-export const BEAT_TICKS = 9;
-const BEAT_STEP = BEAT_TICKS / TICKS / 2;
+/** Seconds of a step of the music where the game goes in beats, two of them to a beat. */
+const BEAT_STEP = BEAT / TICKS / 2;
 
 /** Seconds of sound kept to be played again; past them, all is made anew as it is asked for. */
 const KEPT = 45;
@@ -74,9 +73,12 @@ export function* rigOf(
 ): Stepped<Rig> {
   const chip = chipOf(rolls.under('chip'));
   const score = yield* scoreOf(
-    temperOf(design),
+    {
+      temper: temperOf(design),
+      gist: gistOf(design),
+      beat: design.laws.time === 'beat' ? BEAT_STEP : null,
+    },
     chip,
-    design.laws.time === 'beat' ? BEAT_STEP : null,
     rolls.under('score'),
   );
   const trim = TRIMS[chip.board];

@@ -7,6 +7,13 @@ import type {
   TwistGene,
 } from '@/arcade/entities/game';
 
+/** What it means for one game to follow another, and for one to be inside another. */
+export const JOINTS = {
+  following:
+    'win one, and the board becomes the next; your score and your lives come along',
+  door: 'a whole game behind each thing you go into: win it and that thing is done, lose it and you are back outside',
+};
+
 /** What each word of the language means, for whoever writes a sentence in it. */
 export const GLOSSES: {
   aim: Record<AimGene, string>;

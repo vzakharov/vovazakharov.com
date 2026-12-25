@@ -1,6 +1,13 @@
 import type { Turned } from '@/kernel/shared/typings';
 
-import { type Canvas, canvasOf, inkAt, type Span, speckle } from '../../canvas';
+import {
+  type Canvas,
+  canvasOf,
+  clamp,
+  inkAt,
+  type Span,
+  speckle,
+} from '../../canvas';
 import { SLOT } from '../../colour';
 import type { Part, Point } from '../model/parts';
 
@@ -17,9 +24,7 @@ function covers(part: Part, x: number, y: number, thinnest: number): boolean {
       const [dx, dy] = [part.to[0] - fx, part.to[1] - fy];
       const long = dx * dx + dy * dy;
       const along =
-        long === 0
-          ? 0
-          : Math.max(0, Math.min(1, ((x - fx) * dx + (y - fy) * dy) / long));
+        long === 0 ? 0 : clamp(((x - fx) * dx + (y - fy) * dy) / long);
       const [gx, gy] = [x - fx - dx * along, y - fy - dy * along];
       const thick = Math.max(part.thick, thinnest);
       return gx * gx + gy * gy <= thick * thick;

@@ -201,24 +201,15 @@ export function logoOf(
   lettering: Lettering,
   isWire = false,
 ): Canvas {
-  const {
-    edging,
-    back,
-    sideways: aside,
-    slant,
-    stance,
-    fill,
-    stem,
-    bar,
-  } = lettering;
-  const backX = Math.abs(aside) * back;
+  const { edging, back, sideways, slant, stance, fill, stem, bar } = lettering;
+  const backX = Math.abs(sideways) * back;
   const canvas = canvasOf(wide, tall);
   const faces = canvasOf(wide, tall);
   const room = {
     wide: wide - edging * 2 - backX - 2,
     tall: tall - edging * 2 - back - 2,
   };
-  const originX = 1 + edging + (aside < 0 ? backX : 0);
+  const originX = 1 + edging + (sideways < 0 ? backX : 0);
   const originY = 1 + edging;
   const gap = lines.length > 1 ? Math.max(3, edging + 2) : 0;
   const lineTall = (room.tall - gap * (lines.length - 1)) / lines.length;
@@ -282,7 +273,7 @@ export function logoOf(
     for (let x = 0; x < wide; x += 1) {
       let ink = faces.dots[y * wide + x] ?? 0;
       for (let step = 1; step <= back && ink === 0; step += 1) {
-        const before = inkAt(faces, x - aside * step, y - step);
+        const before = inkAt(faces, x - sideways * step, y - step);
         if (before !== 0) ink = step === back ? INK.black : INK.side;
       }
       canvas.dots[y * wide + x] = ink;

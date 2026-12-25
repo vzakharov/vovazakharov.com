@@ -2,7 +2,7 @@
 export type Paints = readonly [string, string, string, string, string];
 
 /** What the sides of a cabinet are printed in. */
-export const PRINTS: readonly Paints[] = [
+export const PAINTINGS: readonly Paints[] = [
   ['#ffc21a', '#fb7a00', '#e4243b', '#8a1f7a', '#1c0d38'],
   ['#fff36b', '#00d8ff', '#0089c4', '#034d86', '#071b3a'],
   ['#f7e2b0', '#f29c11', '#d2540f', '#8a2c10', '#2d140b'],
@@ -16,7 +16,7 @@ export const PRINTS: readonly Paints[] = [
 ];
 
 /** The strip along a cabinet's edges. */
-export const STRIPS = ['#e9ecef', '#ffcf33', '#e8263a', '#15151a'] as const;
+export const EDGINGS = ['#e9ecef', '#ffcf33', '#e8263a', '#15151a'] as const;
 
 /** Balls of sticks, and caps of buttons. */
 export const PLASTICS = [
@@ -30,11 +30,11 @@ export const PLASTICS = [
 ] as const;
 
 /** The board a cabinet is made of, where it shows. */
-export const BOARDS = {
+export const CLADDING = {
   black: '#17151c',
   navy: '#121a33',
   oxblood: '#2b0f16',
   bottle: '#0f2622',
   wood: '#3b2214',
 } as const;
-export type Board = keyof typeof BOARDS;
+export type Board = keyof typeof CLADDING;

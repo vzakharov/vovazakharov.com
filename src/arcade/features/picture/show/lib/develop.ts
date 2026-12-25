@@ -33,7 +33,7 @@ const PHOSPHORS: readonly Phosphor[] = [
 ];
 
 /** Strips of cellophane, as shares of the glass down to which each goes. */
-const STRIPS: ReadonlyArray<Tint['strips']> = [
+const CELLOPHANES: ReadonlyArray<Tint['strips']> = [
   [
     [0.16, [255, 90, 80]],
     [0.72, [235, 240, 255]],
@@ -77,7 +77,7 @@ const phosphorOf = (rolls: Rolls): Tint => {
     ...phosphor,
     strips:
       isWhite && rolls.happens('strips', 0.7)
-        ? rolls.among('strips/of', STRIPS)
+        ? rolls.among('strips/of', CELLOPHANES)
         : [],
   };
 };

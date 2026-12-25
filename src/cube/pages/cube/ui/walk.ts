@@ -169,11 +169,6 @@ export function walk(
     phone: phone.ringing(whose.pose, now()),
     ...hand.around(whose, known, now() / 1000),
   });
-  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone. */
-  const aimAt = (whose: Player, here: Holed | null, around: Around) =>
-    phone.offHook() === null
-      ? aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor })
-      : null;
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => woken,
@@ -231,6 +226,17 @@ export function walk(
   };
 
   const arcade = openArcade(hearing?.arcade ?? null);
+  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone, no sign where it would rather play. */
+  const aimAt = (whose: Player, here: Holed | null, around: Around) => {
+    if (phone.offHook() !== null) return null;
+    const shelf = here?.shelf ?? null;
+    const aim = aimFor(whose, { ...around, shelf, isDoor });
+    const isPlay =
+      aim?.at === 'sign' &&
+      isFree(whose, null) &&
+      arcade.isOffered(whose.pose, around.sign?.at);
+    return isPlay ? null : aim;
+  };
   const scene = mountCube(canvas, {
     arcade,
     others,

@@ -9,21 +9,21 @@ import { type Ask, clockOf, type Cry, ways } from './ask';
  */
 export const DEEDS: Record<Deed['do'], (ask: Ask) => Cry> = {
   shoot: ways('shoot', [
-    ({ own, timbre, dice: rolls }) => ({
+    ({ own, timbre, luck: rolls }) => ({
       tone: slide(own + rolls.whole('from', 14, 28), own - 4, 8, {
         volume: 10,
         timbre,
         bend: 0.6,
       }),
     }),
-    ({ own, timbre, dice: rolls }) => ({
+    ({ own, timbre, luck: rolls }) => ({
       tone: slide(own + rolls.whole('from', 7, 14), own + 2, 5, {
         volume: 10,
         timbre,
       }),
     }),
     () => ({ burst: slide(128, 104, 6, { volume: 10, timbre: 0 }) }),
-    ({ own, timbre, dice: rolls }) => ({
+    ({ own, timbre, luck: rolls }) => ({
       tone: drawnOut(8, (share, n) => ({
         semitone: own + rolls.whole('from', 10, 22) - 20 * share - (n % 2) * 7,
         volumeStep: 10 * (1 - 0.7 * share),
