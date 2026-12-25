@@ -1,4 +1,4 @@
-# Horizons · Studio 2.3
+# Horizons · Studio 2.4
 
 Open `Horizons.RPP` next to its `Media` folder. No plug-ins or downloads are
 needed to play it. The eleven folders each play a processed stereo print at
@@ -10,11 +10,11 @@ also have muted audio from before the amp. The lead is a stereo pair. The other
 five are mono. Solo one dry track and unmute it to hear the pickup directly.
 Leave the corresponding print muted while auditioning a replacement.
 
-**Edits require a new render.** The 2.3 sounds run offline. The
+**Edits require a new render.** The 2.4 sounds run offline. The
 [2.2 session](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
 has the real-time VST3 instruments, inserts and alternative performances. The
-main performance is identical in both editions. Use the same score and parts.
-The C5–B4 turn is at 0:13.78 and bar 49 lets A ring into B–C.
+written notes are identical in both editions. Use the same score and parts. The
+C5–B4 turn is at 0:13.78 and bar 49 lets A ring into B–C.
 
 ## Rebuild or change the notes
 
@@ -45,7 +45,7 @@ specific to this arrangement. The score exporter reads the source in
 For a new song, try the clean instrument on a named part of a standard MIDI
 file. This writes a mono pickup. Adjust the duration to allow the last note to
 decay. For a different performance, use `offline.pick.room` or
-`offline.band.amp` directly to avoid Horizons-specific fader moves.
+`offline.drive.amp` directly to avoid Horizons-specific fader moves.
 
 ```sh
 python -m offline.horizons pick ../Take1/Horizons.mid ../Clean.wav --track Arpeggio --seconds 64
@@ -67,7 +67,7 @@ Import the resulting stereo print at zero in the corresponding folder with its
 fader centered at unity. Mute the old print and the dry recording. The new print
 includes the amp, panning, ambience and fader moves. The lead chain processes
 only the break. For real-time tracking with headphones, use the 2.2 inserts.
-Reamp the dry performance here for the 2.3 mix.
+Reamp the dry performance here for the 2.4 mix.
 
 ## How it works
 
@@ -79,7 +79,9 @@ extraction or time-varying mask from a recording enter the render.
 - The clean instrument estimates the amplitude and tuning of 20 partials at
   eleven points in each note. A small network uses pitch, velocity, spacing and
   adjacent pitches. Oscillators, a pick scrape and string contact produce the
-  mono signal. The stereo amp, delay and room are separate.
+  mono signal. The stereo amp, delay and room are separate. At the band entrance
+  `double.py` adds two slightly detuned amp feeds while keeping the clean line
+  in the center. All three use the same replaceable DI.
 - `songs/horizons/pick.npz` holds nine key numbers and 27,936 network
   parameters. Training used the first 11.75 seconds, 36 attacks. The next four
   seconds were withheld from fitting and used for listening. The model learned
@@ -87,11 +89,21 @@ extraction or time-varying mask from a recording enter the render.
   works best on short, exposed notes near the training range B3–C5. Long
   sustains, polyphonic gestures and remote registers are outside that small
   example.
-- The rhythm pair combines the VST instruments' waveguides and independently
-  plucked modes. Two oversampled gain stages feed different cabinet responses.
-  For four bars at 0:31 the earlier waveguides and HzIron take over.
-- The drum MIDI triggers a synthesized kit with added kick and snare excitation.
-  The break uses two lead voices, four string players, separate room reflections
+- The two rhythm pickups combine waveguides, plucked string modes, contact with
+  the frets and the sound of the pick sliding across the windings. `drive.py`
+  separates pickup generation from an oversampled amplifier, speaker response,
+  close microphones and early reflections. Both halves of the riff at 0:31 and
+  0:39 now use the same instruments and amps.
+- From 1:18 the bass plays one long A. The pick pressure, pitch and partials
+  change in groups of three against two ringing kick heads. Edit the note in the
+  MIDI or change the accents in `verse_bass.py`. The claps, beater, tom roll and
+  cymbal releases follow the drum events in `hands.py` and `roll.py`.
+- At 1:25 the rhythm pair brushes the upper strings, digs in as the fill ends,
+  then stops for the vocal pickup. `entrance.py` creates the gestures on the dry
+  side. The two amp paths and their levels remain usable on a live take.
+  `mix.py` holds the section levels. Timing in these modules assumes the
+  Horizons arrangement.
+- The break uses two lead voices, four string players, separate room reflections
   and a ride on the final drum fill. The exact division of the upper notes and
   the articulation of the rhythm part remain estimates.
 - `engine.c` drives the same C instrument and insert cores as the live project.
@@ -139,10 +151,10 @@ candidate. The script checks loudness after writing the WAV files to within 0.05
 LU. Compare the answers with the private key after the reviewer commits to a
 ranking. Keep private recordings and test excerpts out of git.
 
-Two fresh AI reviewers compared a candidate build with 2.2 at 0:00, 0:15.65,
-0:31.32, 0:42.82, 1:33.86 and 2:10.72. Both ranked the candidate closer on five
-excerpts. At 0:31 one preferred 2.2 and one heard a tie. Both located the hidden
-reference and grouped the duplicates together. A subsequent pair preferred the
-revised reflections and drum fill on three break excerpts. These comparisons
-guided mix choices. They cover short excerpts with one model family. The
-repeated strokes and the high line in the break remain audible giveaways.
+In a six-passage comparison with Studio 2.3, both AI reviewers identified the
+hidden reference and matched the two pairs of duplicates. Both preferred the new
+bass passage at 1:18. They split on the first half of the heavy riff, preferred
+the previous chord attack after 0:39 and heard the guitar recede too far at
+1:25. The final mix brings back the close microphone and more of the full strum.
+These short tests with one model family guided the edits. They cannot establish
+how real the instruments sound to a listener.

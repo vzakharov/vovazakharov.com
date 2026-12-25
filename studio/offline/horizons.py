@@ -7,7 +7,7 @@ import numpy as np
 
 from session import Session
 
-from . import band, engine, interlude, pick
+from . import band, double, engine, hands, interlude, mix, pick, roll, verse_bass
 from .band import SR
 from .interlude import apply_break
 from .session import import_midi, midi_events, source_file, write24, write_project
@@ -17,35 +17,21 @@ DIRECT = ("Arpeggio", "Clean chords", "Rhythm", "Rhythm II", "Lead", "Bass")
 DI_SCALE = 0.75
 
 
-def riff(seconds, pickup=False):
-    """Use the leaner 2.2 voicing for four bars. Change playing style before switching amps."""
-    times = (30.90, 31.25, 39.35, 39.55) if pickup else (31.25, 31.385, 39.16, 39.35)
-    return np.interp(seconds, times, [0, 1, 1, 0])
-
-
 def reamp(key, dry, song):
     """Return one post-fader stereo print from an aligned recording."""
     if key == "Arpeggio":
-        t = np.arange(len(dry)) / SR
-        level = band.contour(
-            t, [(0, 1), (15.71, 1), (16, 0.94), (38, 0.93), (40, 0.60), (62.2, 0.6), (62.8, 1)]
-        )
-        return pick.room(dry) * (0.55 * level * (1 - 0.42 * riff(t)))[:, None]
+        return double.reamp(dry)
     if key in ("Rhythm", "Rhythm II"):
-        raw = dry / DI_SCALE
-        wet = band.amp(raw, int(key == "Rhythm II"))
-        n = min(len(raw), 40 * SR)
-        classic = engine.insert(song, key, raw[:n])
-        wet[:n] += (1.02 * classic - wet[:n]) * riff(np.arange(n) / SR)[:, None]
+        wet = mix.rhythm_print(dry / DI_SCALE, int(key == "Rhythm II"))
         return apply_break(key, wet, None)
     if key == "Lead":
         return apply_break(key, np.zeros((len(dry), 2)), None, live=dry)
     if key == "Bass":
         wet = engine.insert(song, key, dry)
         wet = band.eq(wet, (30, -1), (55, 0.7), (80, -0.5), (125, 1), (230, 1.5), (490, 2))
-        return apply_break(key, wet, None)
+        return apply_break(key, mix.bassmix(wet, np.arange(len(dry)) / SR), None)
     if key == "Clean chords":
-        return engine.insert(song, key, dry)
+        return mix.clean_chords(engine.insert(song, key, dry))
     raise ValueError(key)
 
 
@@ -65,9 +51,9 @@ def pickup(song, key, frames):
         return dry
     original = engine.instrument(song, key, frames)
     if key in ("Rhythm", "Rhythm II"):
-        # Keep each player's own MIDI for both the waveguide and the additional modal layer.
-        layer = band.guitar_di(original, int(key == "Rhythm II"), notes)
-        return DI_SCALE * (layer + (original - layer) * riff(np.arange(frames) / SR, pickup=True))
+        return DI_SCALE * mix.rhythm_pickup(original, int(key == "Rhythm II"), notes)
+    if key == "Bass":
+        return verse_bass.pickup(original, notes)
     return original
 
 
@@ -76,7 +62,10 @@ def backing(song, key, frames):
     wet = engine.insert(song, key, engine.instrument(song, key, frames))
     if key == "Drums":
         kit = band.kit(wet, notes)
-        wet = kit + (wet - kit) * riff(np.arange(frames) / SR)[:, None]
+        wet = mix.kitmix(kit, np.arange(frames) / SR)
+        wet = verse_bass.drum_body(wet, notes)
+        wet = hands.build(wet, notes)
+        wet = roll.build(wet, notes)
     elif key == "Strings":
         wet = band.eq(wet, (90, 0.4), (400, 0.4), (760, -0.4), (1530, -2.6), (3200, -5.7), (6200, -5.8))
         wet *= band.contour(
@@ -91,7 +80,7 @@ def build(destination, midi=None):
     if midi:
         import_midi(song, midi)
     frames = round(SR * song.duration)
-    mix = np.zeros((frames, 2))
+    total = np.zeros((frames, 2))
     media = destination / "Media"
     destination.mkdir(parents=True, exist_ok=False)
     for key in song.tracks:
@@ -101,9 +90,9 @@ def build(destination, midi=None):
             wet = reamp(key, dry, song)
         else:
             wet = backing(song, key, frames)
-        mix += write24(media / (key + ".flac"), wet)
-    write24(destination / "Horizons-Tracking.wav", mix)
-    write24(destination / "Horizons.wav", band.master(mix))
+        total += write24(media / (key + ".flac"), wet)
+    write24(destination / "Horizons-Tracking.wav", total)
+    write24(destination / "Horizons.wav", band.master(total))
     write_project(song, destination, DIRECT)
 
 

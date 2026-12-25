@@ -1,10 +1,10 @@
 # Studio
 
-[Horizons · Studio 2.3](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.3)
-plays in REAPER without plug-ins. It includes a new offline guitar model, two
-rhythm performances, the revised break, six dry tracks and eleven editable MIDI
-parts. See the [offline guide](offline/README.md) to rebuild the mix, edit notes
-or reamp live recordings. The score still applies.
+[Horizons · Studio 2.4](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.4)
+plays in REAPER without plug-ins. This edition revises the guitar playing, clean
+line, bass and drums. It includes eleven editable MIDI parts and six dry tracks.
+See the [offline guide](offline/README.md) to rebuild the mix, edit notes or
+reamp live recordings. The score still applies.
 
 ## Real-time edition
 
