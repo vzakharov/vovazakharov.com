@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 510,
+    "inputTokens": 512,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1234290,
-    "cacheReadTokens": 59422897,
-    "outputTokens": 151570,
-    "thinkingTokens": 38464,
-    "responses": 254,
-    "costUsd": 24.792339400000007
+    "cacheWrite1hTokens": 1236073,
+    "cacheReadTokens": 59609511,
+    "outputTokens": 152015,
+    "thinkingTokens": 38694,
+    "responses": 255,
+    "costUsd": 24.852834200000007
   },
   "estimate": {
     "at": "2026-12-25T10:32:54.769Z",
@@ -78,18 +78,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpuQe9L6Hs2uB8EhGS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T04:46:47.560Z",
-  "lastResponseAt": "2026-12-25T12:14:06.445Z",
+  "lastResponseAt": "2026-12-25T12:14:23.189Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 510,
+    "inputTokens": 512,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1234290,
-    "cacheReadTokens": 59422897,
-    "outputTokens": 151570,
-    "thinkingTokens": 38464,
-    "responses": 254,
-    "costUsd": 24.792339400000007
+    "cacheWrite1hTokens": 1236073,
+    "cacheReadTokens": 59609511,
+    "outputTokens": 152015,
+    "thinkingTokens": 38694,
+    "responses": 255,
+    "costUsd": 24.852834200000007
   },
   "subagents": {
     "inputTokens": 0,
@@ -103,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 510,
+      "inputTokens": 512,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1234290,
-      "cacheReadTokens": 59422897,
-      "outputTokens": 151570,
-      "thinkingTokens": 38464,
-      "responses": 254,
-      "costUsd": 24.792339400000007
+      "cacheWrite1hTokens": 1236073,
+      "cacheReadTokens": 59609511,
+      "outputTokens": 152015,
+      "thinkingTokens": 38694,
+      "responses": 255,
+      "costUsd": 24.852834200000007
     }
   },
   "warnings": [],
@@ -240,7 +240,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 811,
+    "chat": 819,
     "review": 0,
     "threads": 0
   },
