@@ -34,6 +34,7 @@ import {
   when,
 } from '../lib/draft';
 import { setHunting } from '../lib/moving';
+import { courtOf, courtsFor, setCourt } from './court';
 
 /** The plans too narrow for anything but going from cell to cell. */
 const NARROW = new Set<Plan>(['maze', 'caves', 'solid', 'rings', 'lanes']);
@@ -62,7 +63,7 @@ export const settingsOf = (draft: Draft): readonly Setting[] =>
   draft.controls
     .filter((control) => isUsable(draft, control))
     .flatMap((control) =>
-      PLANS_FOR[control]
+      (draft.rival === null ? PLANS_FOR[control] : courtsFor(draft, control))
         .filter((plan) => draft.plans.includes(plan))
         .map((plan) => [control, plan] as const),
     );
@@ -89,8 +90,9 @@ export function chooseSetting(
 
 /** The board's size, its lanes a cell wide where it is a maze, which takes odd ones. */
 function sized(draft: Draft, plan: Plan, rolls: Rolls): Board {
-  const { board, control } = draft;
+  const { board, control, rival } = draft;
   const wall = EDGED.has(control) ? NOTHING : board.wall;
+  if (rival !== null) return { ...courtOf(control), plan, wall };
   if (plan !== 'maze') return { ...board, plan, wall };
   const tall = 13 + 2 * rolls.whole('tall', 0, 2);
   return { wide: Math.round((tall * 4) / 3 / 2) * 2 + 1, tall, plan, wall };
@@ -196,6 +198,7 @@ export function finish(
       place: encloses ? 'edges' : plan === 'lanes' ? 'bottom' : place,
     }),
   });
+  if (draft.rival !== null) setCourt(draft, draft.rival);
   for (const kind of draft.idle) {
     const isShotAt = draft.deed?.do === 'shoot' && draft.quarry.includes(kind);
     if (isShotAt && rolls.happens(`hunts/${String(kind)}`, 0.5)) {

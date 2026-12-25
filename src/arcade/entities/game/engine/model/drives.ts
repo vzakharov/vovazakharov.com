@@ -13,6 +13,7 @@ import { chance, nearest, NOBODY, paceOf, pick } from './bodies';
 import type { Game, Tell } from './game';
 import { stickOf } from './input';
 import { type Bump, pullAt, setOff, tracedAt } from './motion';
+import { rally } from './rally';
 import {
   AT,
   HEADING,
@@ -250,6 +251,10 @@ export function driveOn(
   const pace = isHeldBy(game, world, body, shape.drive)
     ? 0
     : paceOf(game, world, kind);
+  if (shape.drive.do === 'rally') {
+    rally(game, world, body, shape.drive, pace);
+    return;
+  }
   if (shape.gait === 'free') {
     driveFree(game, world, body, shape, pace);
     return;

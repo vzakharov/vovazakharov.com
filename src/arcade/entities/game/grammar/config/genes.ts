@@ -45,6 +45,8 @@ export const AIMS = [
   'grow',
   /** The fire kept in for so long. */
   'stoke',
+  /** So many past a rival, before so many get past the player. */
+  'outplay',
 ] as const;
 export type AimGene = (typeof AIMS)[number];
 
@@ -137,6 +139,8 @@ export const PERILS = [
   'traffic',
   'undoers',
   'thieves',
+  /** Somebody after the same things, who must not get more than half of them. */
+  'rivals',
   'weeds',
   'wake',
   'tail',

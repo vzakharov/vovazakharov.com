@@ -229,4 +229,20 @@ export const ANCESTORS = {
     control: 'walk',
     plan: 'solid',
   },
+  Pong: {
+    aim: 'outplay',
+    chain: ['serve'],
+    perils: [],
+    twists: [],
+    control: 'rail',
+    plan: 'open',
+  },
+  'Arcade Volleyball': {
+    aim: 'outplay',
+    chain: ['parry'],
+    perils: [],
+    twists: [],
+    control: 'run',
+    plan: 'halves',
+  },
 } as const satisfies Record<string, Genome>;
