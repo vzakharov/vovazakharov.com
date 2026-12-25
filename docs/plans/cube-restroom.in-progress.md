@@ -446,6 +446,12 @@ On prices that rise with the floor:
   was 24% and 1.5%: the first asked for too many, and on the second the chairs
   stood first and took the walls. Both floors are live, and some of their rooms
   change.
+- **Nothing can be sold at a price of its own making**: `Payable` is every kind
+  of ledger entry with a receipt, one table gives each its base price, and the
+  server charges for a `Purchase` — what, on which floor, how many — or a named
+  tax, never for a number. So a new thing to sell does not compile without its
+  base, and rises with the floors by itself. A test has every entry but a pocket
+  and an undoing carry a receipt. Beats a checklist, which one may not read.
 - **There are four kinds of pen**: ballpoint, marker, pencil, crayon, "pen"
   staying the word for any of them, each with a build, a size, a line and an
   icon of its own; the gift stays the blue ballpoint. Every ink is as light as
