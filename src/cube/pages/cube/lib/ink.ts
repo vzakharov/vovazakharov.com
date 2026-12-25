@@ -188,14 +188,14 @@ function heldTo(heading: Point, chord: Point): Point {
   };
 }
 
-/** How a line is laid: how far apart its places are at the most, and how many times its own width it is. */
-type Laid = { step: number; bold: number };
+/** How a line is laid: the longest way between two of its places, and how many times its own width it is. */
+type Laid = { longest: number; bold: number };
 
 /** The places of the line from point `i` of `points` to the next. */
 function placesFrom(
   points: readonly Point[],
   i: number,
-  { step, bold }: Laid,
+  { longest, bold }: Laid,
 ): Place[] {
   const [a, b] = [points[i], points[i + 1]];
   if (a === undefined || b === undefined) return [];
@@ -205,7 +205,7 @@ function placesFrom(
   const haste = [hasteAt(points, i), hasteAt(points, i + 1)] as const;
   const flow = [rolled.at.at(a).flow, rolled.at.at(b).flow] as const;
   const lifts = i + 2 === points.length ? haste[1] : 0;
-  const steps = Math.min(MOST_PLACES, Math.ceil(length(chord) / step));
+  const steps = Math.min(MOST_PLACES, Math.ceil(length(chord) / longest));
   return Array.from({ length: steps + 1 }, (_, k): Place => {
     const t = k / steps;
     const s = 1 - t;
@@ -340,7 +340,7 @@ function inUnits(
   // One ink twice is no darker, so a line's parts show no joins; where two
   // cross, each takes out the light the other let by, whichever is on top.
   context.globalCompositeOperation = 'darken';
-  ink({ step: Math.max(2, 1.25 / unit), bold });
+  ink({ longest: Math.max(2, 1.25 / unit), bold });
   context.restore();
 }
 
