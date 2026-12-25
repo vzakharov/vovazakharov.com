@@ -17,12 +17,13 @@ export const CONFERENCE_HOTEL: FloorTheme = {
   dark: 0.3,
   sound: { footing: 'carpet', hum: 60, air: 0.25, echo: 0.4 },
   decor: [
+    // First, while a wall is free: it finds none past the chairs and the plants.
+    { thing: 'whiteboard', perRoom: 0.15 },
     { thing: 'chair-stack', perRoom: 0.8 },
     { thing: 'potted-plant', perRoom: 0.6 },
     { thing: 'armchair', perRoom: 0.4 },
     { thing: 'mirror', perRoom: 0.3 },
     { thing: 'water-cooler', perRoom: 0.15 },
-    { thing: 'whiteboard', perRoom: 0.15 },
     { thing: 'curtain', perRoom: 0.3 },
     { thing: 'payphone', perRoom: 0.1 },
     { thing: 'exit-sign', perRoom: 0.2 },
