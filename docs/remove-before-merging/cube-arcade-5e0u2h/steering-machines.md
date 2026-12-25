@@ -171,3 +171,10 @@ On "bystanders will see and hear your actual game, a moment behind":
 The hands are an order, with the cube's session. Two players is a question first:
 of 3,968 machines drawn, 43 have a rival, about one in ninety, so a second seat
 alone would mostly stand empty.
+
+> let's not do multiplayer for now
+
+So nothing is built towards a second seat. If he comes back to it: the presses
+already carry a game between browsers, so the work is in the laws (more duels,
+and games for two side by side), a second stick and seat, and the computer
+taking over from whoever walks off.
