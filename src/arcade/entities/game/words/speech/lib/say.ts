@@ -7,7 +7,6 @@ import { fill, type Slots } from './fill';
 export type Speaker = { voice: Voice; rolls: Rolls };
 
 type SayParams = {
-  /** All the ways there are to say it. */
   patterns: readonly string[];
   slots: Slots;
   /** The most letters there is room for; the shortest way is taken where all are longer. */
@@ -16,7 +15,6 @@ type SayParams = {
   of?: string;
 };
 
-/** Says a thing in one of the ways there are to say it. */
 export function say(
   { voice, rolls }: Speaker,
   { patterns, slots, room, of = '' }: SayParams,

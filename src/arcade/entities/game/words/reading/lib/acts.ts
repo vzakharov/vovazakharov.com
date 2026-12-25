@@ -23,7 +23,6 @@ export type Act = Doing & {
   why: Why;
   /** Whether it is only what doing the real work costs: the shot that is gone when it has hit. */
   isCost: boolean;
-  /** Whether the aim counts it. */
   isCounted: boolean;
   /** Whether it costs the player a life, wherever they are. */
   isFatal: boolean;
@@ -81,7 +80,6 @@ export function actsOf(design: Design): readonly Act[] {
   ];
 }
 
-/** The first effect of a kind that a rule has, if it has one. */
 export const effectOf = <Do extends Effect['do']>(
   { does }: Rule,
   what: Do,

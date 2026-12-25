@@ -114,7 +114,6 @@ const piecesFrom = ({ root }: Choice): readonly Choice[] =>
 
 type Cast = (kind: KindId) => Choice | undefined;
 
-/** Whether the theme has heard of such a thing happening between those cast for it. */
 function isHeardOf({ turnings, feuds }: Theme, act: Act, cast: Cast): boolean {
   const who = cast(act.who)?.root.one;
   const whom = cast(act.whom);
