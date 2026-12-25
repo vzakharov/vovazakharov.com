@@ -19,6 +19,25 @@ outside services; a remark is not an order; MASD, the linters and the 400-line
 cap hold; each wave ends merged, wired and published; archive sessions that are
 done; chat in English.
 
+On `/arcade` ("looking majestic btw"):
+
+> does the one at /arcade (looking majestic btw) have in-game instruction
+> sections?
+
+> also: how various game titles are, and how are they constructed?
+
+The card of instructions is in what a machine shows by itself, between its title
+and its demo, and nowhere once somebody plays: who presses the button during the
+demo never sees it, and a door or the next act is another game with no word of
+its rules. So **a game's card stands before it the first time it comes up in a
+play**, at the start, behind a door and at each act; the game waits, and the
+button puts the card away. The session does it (`widgets/machine`), so the cube
+has it as well.
+
+Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
+drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
+43,000 in all by Chao1. Rules, not titles, are what no two machines share.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
