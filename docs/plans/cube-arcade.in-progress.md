@@ -87,6 +87,24 @@ machine for everybody costs 9 cubles, which keeps the rule that nothing changes
 the world but a purchase. One player to a machine. No design has a second
 player. Whoever walks up to a machine being played is to see that game.
 
+How it is built (`claude/arcade-together`):
+
+- **A seat is the server's to give**: first come, held in the live world and not
+  in the ledger, let go on getting up, on leaving the room and when the socket
+  closes. Whoever comes second is told that the machine is taken.
+- **What crosses the wire is the player's hands, not the picture**: the game is
+  the same to the bit in every browser, so a watcher runs it from the seed and
+  the presses, a moment behind. Somebody who walks up later is given all the
+  presses so far and catches up. So everything a play does goes by ticks, the
+  card and the pauses between games too.
+- **A recorded score is an entry of the ledger**: three letters, set with the
+  stick and the button, for 9 cubles. It carries the sentence of its game, so a
+  score made on some other game is dropped by every browser that knows what the
+  machine holds. The server has the presses, and plays them through before it
+  takes the money, if that turns out cheap enough to do there.
+- **Two players** are for later. Pong and volleyball come first: the other side
+  of those is already a body with moves of its own.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
