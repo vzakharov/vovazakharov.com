@@ -41,7 +41,7 @@ export type Row = CanStand & {
   at: (nth: number) => Standing | undefined;
   /** Puts every cabinet where it is seen from `position`. */
   place: (position: number) => void;
-  /** Has the machines about `front` looked for, that one first. */
+  /** Has the machines about `standsAt` looked for, that one first. */
   seek: (standsAt: number) => void;
   /** Has the machine at `nth` looked for anew. */
   forget: (nth: number) => void;
@@ -62,7 +62,6 @@ type Frame = Placed & {
 };
 
 type RowOf = {
-  /** The machine at `nth`. */
   machineAt: (nth: number) => Machine;
   /** Says which machines are wanted first, the nearest first. */
   prefer: (nths: readonly number[]) => void;

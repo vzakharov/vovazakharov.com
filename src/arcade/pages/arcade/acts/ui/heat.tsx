@@ -10,7 +10,6 @@ const NAME = 'Heat';
 
 const RANGE = { min: 0.35, max: 2.2, step: 0.05 };
 
-/** How hard an act is. */
 export function Heat({ setTo, onTurn }: HeatProps) {
   const id = useId();
   return (

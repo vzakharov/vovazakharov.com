@@ -299,7 +299,7 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
     last = time;
     const now = Date.now();
     const seconds = Math.min(LONGEST_FRAME, gone / 1000);
-    const { held, keys } = hands.look();
+    const { all: held, keys } = hands.look();
     const isStill = drag === null && isStanding(walk);
     if (!isStill && drag === null) {
       walk = walked(walk, seconds);

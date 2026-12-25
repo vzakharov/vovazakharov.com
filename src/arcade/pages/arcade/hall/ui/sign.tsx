@@ -3,11 +3,8 @@
 import { useId, useState } from 'react';
 
 import { nthFrom } from '../../language';
-import type { Placed } from '../../row';
-import type { WithVisit } from '../../visit';
+import type { Visiting } from '../../visit';
 import classes from './sign.module.scss';
-
-type SignProps = Placed & WithVisit;
 
 const NAMES = {
   row: 'The row',
@@ -17,7 +14,7 @@ const NAMES = {
 };
 
 /** The sign that hangs over the machine in front: its number, which can be typed over, and the ways on. */
-export function Sign({ standsAt, visit }: SignProps) {
+export function Sign({ standsAt, visit }: Visiting) {
   const id = useId();
   const [typed, setTyped] = useState<string | null>(null);
   const go = (): void => {

@@ -1,14 +1,11 @@
+@use '../../parts/ui/shapes';
+@use '../../parts/ui/sheets';
+
 .tickets {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--aside);
+  @include sheets.beside(40dvh);
+
   padding: 28px 28px 90px;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
   background: rgb(12 6 26 / 90%);
-  touch-action: pan-y;
 
   header {
     display: flex;
@@ -98,10 +95,8 @@
   }
 }
 
-@media (width <= 700px) and (orientation: portrait) {
+@include shapes.upright {
   .tickets {
-    top: 40dvh;
-    width: 100%;
     padding: 18px 16px 84px;
   }
 }
