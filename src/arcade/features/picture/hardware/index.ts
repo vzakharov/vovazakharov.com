@@ -1,4 +1,10 @@
-export { type Chip, type ChipName, CHIPS, type Monitor } from './config/chips';
+export {
+  type Chip,
+  type ChipName,
+  CHIPS,
+  type Develops,
+  type Monitor,
+} from './config/chips';
 export { type Beam, beamOf } from './lib/beam';
 export {
   clash,

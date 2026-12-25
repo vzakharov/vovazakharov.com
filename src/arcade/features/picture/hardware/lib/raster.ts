@@ -3,13 +3,16 @@ import type { Glass } from '@/arcade/shared/glass';
 import { type Canvas, clamp, screenAt } from '../../canvas';
 import {
   blend,
+  contrast,
   INK,
+  isBehind,
   lightOf,
   type Palette,
   type Rgb,
   ROW,
   SKY,
   SLOT,
+  WRITTEN,
 } from '../../colour';
 import { lightsOf } from './light';
 
@@ -81,7 +84,9 @@ export function plain({ colours }: Palette, copper: Copper): Develop {
   };
 }
 
-const apart = (one: Rgb, other: Rgb): number => {
+const BLACK: Rgb = [0, 0, 0];
+
+const gapOf = (one: Rgb, other: Rgb): number => {
   const [red, green, blue] = [
     one[0] - other[0],
     one[1] - other[1],
@@ -95,13 +100,23 @@ export function four({ colours }: Palette, own: readonly Rgb[]): Develop {
   const pairs = own.flatMap((one, n) =>
     own.slice(n).map((other) => [one, other] as const),
   );
+  // What words are in, and what they are on, is never a screen of two.
+  const [ground = BLACK] = own;
+  const inks = own
+    .slice(1)
+    .toSorted((a, b) => contrast(b, ground) - contrast(a, ground))
+    .filter((one, n) => n === 0 || contrast(one, ground) >= 3);
   const mixes = colours.map((colour, ink) => {
-    if (ink === INK.back) return [own[0], own[0]] as const;
+    if (ink < INK.sky || ink === INK.box) {
+      const nth = Math.max(0, WRITTEN.indexOf(ink));
+      const one = isBehind(ink) ? ground : (inks[nth % inks.length] ?? colour);
+      return [one, one] as const;
+    }
     let best = pairs[0];
     let least = Number.POSITIVE_INFINITY;
     for (const pair of pairs) {
-      const rough = pair[0] === pair[1] ? 0 : 900 + apart(...pair) * 0.05;
-      const cost = apart(colour, blend(pair[0], pair[1], 0.5)) + rough;
+      const rough = pair[0] === pair[1] ? 0 : 900 + gapOf(...pair) * 0.05;
+      const cost = gapOf(colour, blend(pair[0], pair[1], 0.5)) + rough;
       if (cost < least) [best, least] = [pair, cost];
     }
     return best ?? [colour, colour];
@@ -118,15 +133,12 @@ export function four({ colours }: Palette, own: readonly Rgb[]): Develop {
 /** Two colours to a square of eight dots: what is behind, and what matters most in it. */
 export function clash({ colours, quiet }: Palette): Develop {
   const table = Uint32Array.from(colours, (colour) => packed(colour));
-  const weights = colours.map((colour, ink) => {
-    const row = ink >> 3;
-    if (row >= ROW.sky && row < ROW.logo) return 0;
-    if (ink === INK.back || ink === INK.black || lightOf(colour) < 0.12) {
-      return 0;
-    }
+  const weights = colours.map((_, ink) => {
     const slot = ink & 7;
-    if (row >= ROW.scared && slot === SLOT.white) return 0.6;
-    return quiet.includes(row) ? 1 : 3;
+    const isThing = ink >= ROW.scared * 8;
+    if (isBehind(ink) || (isThing && slot === SLOT.dark)) return 0;
+    if (isThing && slot === SLOT.white) return 0.6;
+    return quiet.includes(ink >> 3) ? 1 : 3;
   });
   const back = table[INK.back] ?? 0;
   const counts = new Float32Array(colours.length);
@@ -197,12 +209,7 @@ export function segments(palette: Palette, paper: Rgb, dark: Rgb): Develop {
     const slot = ink & 7;
     if (ink >= ROW.scared * 8) return slot !== SLOT.dark && slot !== SLOT.white;
     if (ink >= INK.logo) return ink === INK.rim || ink < INK.logo + 12;
-    return (
-      ink !== INK.back &&
-      ink < INK.sky &&
-      ink !== INK.panel &&
-      ink !== INK.black
-    );
+    return ink < INK.sky && !isBehind(ink);
   });
   const prints = colours.map((colour, ink) => {
     if (ink === INK.panel) return blend(paper, dark, 0.09);

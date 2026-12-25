@@ -7,7 +7,7 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import type { Spot } from '../../canvas';
+import type { Canvas, Spot } from '../../canvas';
 import { ROW } from '../../colour';
 import type { Kit, Member } from '../../kit';
 import type { Scene } from '../../scene';
@@ -106,3 +106,6 @@ export function shownOf(kit: Kit, scene: Playing): Shown {
   const standing = standingOf(scene.game, scene.world);
   return { scene, standing, actors: actorsOf(kit, scene, standing) };
 }
+
+/** Paints a game on the part of the canvas that is its own. */
+export type Painter = (canvas: Canvas, shown: Shown) => void;

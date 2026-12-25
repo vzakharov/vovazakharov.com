@@ -2,7 +2,7 @@ import type { Glass } from '@/arcade/shared/glass';
 
 import { canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
-import { type Fixed, type Kit, kitOf, type Machine } from '../../kit';
+import { type Fixed, kitOf, type Machine } from '../../kit';
 import type { Scene } from '../../scene';
 import {
   drawCard,
@@ -11,8 +11,8 @@ import {
   drawScores,
   titleOf,
 } from '../../screens';
-import { aboveOf, nearOf, type Painter, shownOf } from '../../views';
-import { developOf } from './develop';
+import { painterOf, shownOf } from '../../views';
+import { tubeOf } from './develop';
 import { marqueeOf } from './marquee';
 
 /** All a machine shows, whatever it is asked to. */
@@ -22,9 +22,6 @@ export type Picture = {
   /** Paints the lit panel over the machine: its name as a sign. Its glass is wide and low, e.g. 320×80. */
   marquee: (glass: Glass) => void;
 };
-
-const painterOf = (kit: Kit): Painter =>
-  kit.view === 'near' ? nearOf(kit) : aboveOf(kit);
 
 /** `value` once it is first wanted, and the same from then on. */
 function once<T>(value: () => T): () => T {
@@ -40,9 +37,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
   const kit = kitOf(machine, fixed);
   const { wide, tall } = CHIPS[kit.chip];
   const canvas = canvasOf(wide, tall);
-  const develop = developOf(kit);
+  const { develop, beam } = tubeOf(kit);
   const title = once(() => titleOf(kit));
-  const painter = once(() => painterOf(kit));
+  const painter = once(() => painterOf(kit, beam));
   const marquee = once(() => marqueeOf(kit));
   return {
     paint: (scene, glass) => {
@@ -63,7 +60,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
         case 'game': {
           const shown = shownOf(kit, scene);
           painter()(canvas, shown);
-          drawFigures(canvas, kit, shown.standing);
+          drawFigures(canvas, kit, shown);
           if (scene.over !== null) {
             drawOver(canvas, kit, scene.over, scene.seconds);
           }

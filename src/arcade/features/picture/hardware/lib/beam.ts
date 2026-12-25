@@ -1,7 +1,7 @@
 import type { Glass } from '@/arcade/shared/glass';
 
-import type { Canvas, Spot } from '../../canvas';
-import type { Palette, Rgb } from '../../colour';
+import type { Box, Canvas, Spot } from '../../canvas';
+import { isGround, type Palette, type Rgb } from '../../colour';
 
 /** A tube whose beam draws lines, and glows where it has been. */
 export type Beam = {
@@ -9,7 +9,9 @@ export type Beam = {
   line: (from: Spot, to: Spot, ink: number, power?: number) => void;
   /** A bright point, as at the ends of lines. */
   point: (at: Spot, ink: number, power?: number) => void;
-  /** Puts all that was drawn, and `canvas` under it, on the glass, and darkens the tube. */
+  /** Keeps what is drawn from now on within `box`. */
+  within: (box: Box) => void;
+  /** Puts all that was drawn on the glass, `canvas` over it where it has a dot, and darkens the tube. */
   develop: (canvas: Canvas, glass: Glass) => void;
 };
 
@@ -55,15 +57,17 @@ export function beamOf({ wide, tall, colours, phosphor }: Tube): Beam {
     sharp: new Float32Array(cells),
     soft: new Float32Array(halves),
     spare: new Float32Array(halves),
-    light: Float32Array.from(colours, (colour) => {
+    light: Float32Array.from(colours, (colour, ink) => {
+      if (isGround(ink)) return 0;
       if (phosphor === null) return colour[gun] ?? 0;
       const strength = Math.max(...colour) / 255;
       return (phosphor[gun] ?? 0) * (0.35 + 0.65 * strength);
     }),
   }));
 
+  let [left, top, right, foot] = [0, 0, wide, tall];
   const lay = (x: number, y: number, ink: number, power: number): void => {
-    if (x < 0 || y < 0 || x >= wide || y >= tall) return;
+    if (x < left || y < top || x >= right || y >= foot) return;
     const at = y * wide + x;
     for (const { sharp, light } of guns) {
       sharp[at] = (sharp[at] ?? 0) + (light[ink] ?? 0) * power;
@@ -75,40 +79,47 @@ export function beamOf({ wide, tall, colours, phosphor }: Tube): Beam {
     const isFlat = Math.abs(dx) >= Math.abs(dy);
     const steps = Math.ceil(isFlat ? Math.abs(dx) : Math.abs(dy));
     if (steps > 2048) return;
-    for (let step = 0; step <= steps; step += 1) {
-      const share = steps === 0 ? 0 : step / steps;
+    // Without its last dot, which is the first of the line that goes on from it.
+    for (let step = 0; step < steps; step += 1) {
+      const share = step / steps;
       const [x, y] = [from.x + dx * share, from.y + dy * share];
       if (isFlat) {
-        const top = Math.floor(y);
-        lay(Math.round(x), top, ink, power * (1 - y + top));
-        lay(Math.round(x), top + 1, ink, power * (y - top));
+        const row = Math.floor(y);
+        lay(Math.round(x), row, ink, power * (1 - y + row));
+        lay(Math.round(x), row + 1, ink, power * (y - row));
       } else {
-        const left = Math.floor(x);
-        lay(left, Math.round(y), ink, power * (1 - x + left));
-        lay(left + 1, Math.round(y), ink, power * (x - left));
+        const column = Math.floor(x);
+        lay(column, Math.round(y), ink, power * (1 - x + column));
+        lay(column + 1, Math.round(y), ink, power * (x - column));
       }
     }
   };
 
   return {
     line,
+    within: (box) => {
+      left = Math.max(0, Math.round(box.x));
+      top = Math.max(0, Math.round(box.y));
+      right = Math.min(wide, Math.round(box.x + box.wide));
+      foot = Math.min(tall, Math.round(box.y + box.tall));
+    },
     point: ({ x, y }, ink, power = 1) => {
-      const [left, top] = [Math.round(x), Math.round(y)];
-      lay(left, top, ink, power * 1.6);
+      const [atX, atY] = [Math.round(x), Math.round(y)];
+      lay(atX, atY, ink, power * 1.6);
       for (const [dx, dy] of [
         [1, 0],
         [0, 1],
         [-1, 0],
         [0, -1],
       ] as const) {
-        lay(left + dx, top + dy, ink, power * 0.45);
+        lay(atX + dx, atY + dy, ink, power * 0.45);
       }
     },
     develop: (canvas, { pixels }) => {
       for (const [gun, { sharp, soft, spare, light }] of guns.entries()) {
         for (let at = 0; at < cells; at += 1) {
           const ink = canvas.dots[at] ?? 0;
-          if (ink !== 0) sharp[at] = (sharp[at] ?? 0) + (light[ink] ?? 0) * 0.9;
+          if (ink !== 0) sharp[at] = (light[ink] ?? 0) * 0.9;
         }
         for (let y = 0; y < halfTall; y += 1) {
           for (let x = 0; x < halfWide; x += 1) {
