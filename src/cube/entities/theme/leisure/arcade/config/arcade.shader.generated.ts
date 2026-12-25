@@ -135,22 +135,23 @@ fn themeLight(s: Surf, m: Material) -> vec3f {
 }
 
 /// The frame on a picture tube: its glass bowed, its lines and its triads
-/// of phosphor showing, a brighter bar rolling down it.
+/// of phosphor showing, a brighter bar rolling down it. All of it faint: the
+/// machines' glasses are tubes themselves, and are read through this one.
 fn themeLens(l: Lens) -> vec3f {
   let off = l.uv - 0.5;
-  let bowed = l.uv + off * dot(off, off) * 0.14;
+  let bowed = l.uv + off * dot(off, off) * 0.07;
   let tube = Lens(bowed, l.pixel, l.size, l.time, l.hour);
-  let seen = through(tube, 0.5, 0.012) * 2.2;
-  let line = 0.78 + 0.22 * cos(l.pixel.y * 2.0944);
+  let seen = through(tube, 0.35, 0.003) * 1.8;
+  let line = 0.94 + 0.06 * cos(l.pixel.y * 2.0944);
   let triad = u32(l.pixel.x) % 3u;
   let mask =
     vec3f(
-      select(0.78, 1.12, triad == 0u),
-      select(0.78, 1.12, triad == 1u),
-      select(0.78, 1.12, triad == 2u),
+      select(0.94, 1.06, triad == 0u),
+      select(0.94, 1.06, triad == 1u),
+      select(0.94, 1.06, triad == 2u),
     );
   let roll =
-    1.0 + 0.07 * smoothstep(
+    1.0 + 0.04 * smoothstep(
       0.08,
       0.0,
       abs(fract(l.uv.y - l.time * 0.11) - 0.5),
@@ -158,9 +159,9 @@ fn themeLens(l: Lens) -> vec3f {
   let edge = roundBox(bowed - 0.5, vec2f(0.5), 0.03);
   let glass = 1.0 - smoothstep(-0.012, 0.0, edge);
   return
-    (tonemap(seen) * line * mask * roll * vignette(l, 0.45) + grain(
+    (tonemap(seen) * line * mask * roll * vignette(l, 0.35) + grain(
       l,
-    ) * 0.03) * glass;
+    ) * 0.015) * glass;
 }
 `,
   CORE,
