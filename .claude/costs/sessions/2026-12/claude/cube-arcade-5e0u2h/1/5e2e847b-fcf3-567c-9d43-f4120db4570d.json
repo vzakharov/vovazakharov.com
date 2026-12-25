@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2799,
-    "cacheWrite5mTokens": 8549678,
-    "cacheWrite1hTokens": 2628145,
-    "cacheReadTokens": 310529870,
-    "outputTokens": 3064884,
-    "thinkingTokens": 1093766,
-    "responses": 1368,
-    "costUsd": 186.63215139999954
+    "inputTokens": 2760,
+    "cacheWrite5mTokens": 8388800,
+    "cacheWrite1hTokens": 2612323,
+    "cacheReadTokens": 307600239,
+    "outputTokens": 3049700,
+    "thinkingTokens": 1091709,
+    "responses": 1352,
+    "costUsd": 184.81142319999955
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,46 +69,46 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
-  "branch": "claude/arcade-together",
+  "branch": "claude/cube-arcade-5e0u2h",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T08:34:04.750Z",
+  "lastResponseAt": "2026-12-25T08:32:41.967Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 643,
+    "inputTokens": 632,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2628145,
-    "cacheReadTokens": 81027407,
-    "outputTokens": 721987,
-    "thinkingTokens": 237816,
-    "responses": 339,
-    "costUsd": 51.672953399999976
+    "cacheWrite1hTokens": 2612323,
+    "cacheReadTokens": 80053736,
+    "outputTokens": 716030,
+    "thinkingTokens": 236789,
+    "responses": 334,
+    "costUsd": 51.23245919999998
   },
   "subagents": {
-    "inputTokens": 2156,
-    "cacheWrite5mTokens": 8549678,
+    "inputTokens": 2128,
+    "cacheWrite5mTokens": 8388800,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 229502463,
-    "outputTokens": 2342897,
-    "thinkingTokens": 855950,
-    "responses": 1029,
-    "costUsd": 134.95919800000007
+    "cacheReadTokens": 227546503,
+    "outputTokens": 2333670,
+    "thinkingTokens": 854920,
+    "responses": 1018,
+    "costUsd": 133.57896400000016
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2771,
-      "cacheWrite5mTokens": 8405237,
-      "cacheWrite1hTokens": 2628145,
-      "cacheReadTokens": 309535069,
-      "outputTokens": 3055323,
-      "thinkingTokens": 1092486,
-      "responses": 1357,
-      "costUsd": 186.0759027999996
+      "inputTokens": 2732,
+      "cacheWrite5mTokens": 8244359,
+      "cacheWrite1hTokens": 2612323,
+      "cacheReadTokens": 306605438,
+      "outputTokens": 3040139,
+      "thinkingTokens": 1090429,
+      "responses": 1341,
+      "costUsd": 184.25517459999966
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -376,19 +376,19 @@
       "compactedFrom": 349806,
       "summaryChars": 26028,
       "reorientation": {
-        "endedBy": "end_turn",
+        "endedBy": null,
         "endedOn": null,
-        "endedAt": "2026-12-25T08:33:50.376Z",
-        "contextTokens": 198293,
+        "endedAt": null,
+        "contextTokens": null,
         "spend": {
-          "inputTokens": 124,
-          "cacheWrite5mTokens": 427910,
-          "cacheWrite1hTokens": 131538,
-          "cacheReadTokens": 9827760,
-          "outputTokens": 105195,
-          "thinkingTokens": 41483,
-          "responses": 56,
-          "costUsd": 6.705553400000002
+          "inputTokens": 99,
+          "cacheWrite5mTokens": 337580,
+          "cacheWrite1hTokens": 120962,
+          "cacheReadTokens": 8145917,
+          "outputTokens": 94029,
+          "thinkingTokens": 40504,
+          "responses": 46,
+          "costUsd": 5.609506800000002
         }
       },
       "rereads": {
@@ -411,9 +411,9 @@
   "branchLines": {
     ".md": 532,
     ".json": 11,
-    ".tsx": 1417,
-    ".ts": 43576,
-    ".scss": 1892,
+    ".tsx": 1361,
+    ".ts": 43293,
+    ".scss": 1758,
     ".wgsl": 138
   }
 }

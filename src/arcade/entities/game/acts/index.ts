@@ -2,6 +2,7 @@ export {
   behindDoor,
   type Designed,
   designsOf,
+  doorsOf,
   everyAct,
 } from './model/designs';
 export { type Run, runOf, type Staged } from './model/run';

@@ -60,6 +60,22 @@ const nobody = () => still;
 const DOORS =
   'gather by enter (gather by touch against drifters as walk in open) against patrols as walk in maze #1';
 
+const DEEPER =
+  'gather by enter (gather by enter (gather by touch against drifters as walk in open) against patrols as walk in maze) against patrols as walk in maze #1';
+
+/** A game its player has gone through a door of, and through one behind that. */
+function twoDoorsIn(begunWith?: number) {
+  const [street] = actsOf(DEEPER);
+  assert.ok(street !== undefined && street.inside !== null);
+  const { design } = street.game;
+  const lives = begunWith ?? design.lives;
+  const begun = { ...street, game: gameOf({ ...design, lives }) };
+  const run = runOf([begun], CRITIC_SEED);
+  for (let nth = 0; nth < 2; nth += 1) playTo(run, expert, 'enter');
+  assert.equal(run.now().act, street.inside.inside);
+  return { run, street: begun, middle: street.inside, lives };
+}
+
 describe('runOf', () => {
   it('goes behind a door, and comes out by winning with the door done', () => {
     const [street] = actsOf(DOORS);
@@ -102,6 +118,28 @@ describe('runOf', () => {
     assert.equal(run.now().act, street);
     assert.equal(run.standing().lives, lives - 1);
     assert.equal(run.standing().progress, 0);
+  });
+
+  it('puts them out of that door and of no other', () => {
+    const { run, middle, lives } = twoDoorsIn();
+    playTo(run, nobody);
+    assert.ok(run.goOn(TELL_NOBODY));
+    assert.equal(run.now().act, middle);
+    assert.equal(run.standing().status, 'playing');
+    assert.equal(run.standing().lives, lives - 1);
+  });
+
+  it('is over once the last life is lost, however many doors in that is', () => {
+    const { run, street } = twoDoorsIn(1);
+    playTo(run, nobody);
+    while (run.now().act !== street) {
+      assert.equal(run.standing().status, 'lost');
+      assert.ok(run.goOn(TELL_NOBODY));
+      assert.equal(run.standing().lives, 0);
+    }
+    playTo(run, nobody);
+    assert.ok(run.isOver());
+    assert.ok(!run.goOn(TELL_NOBODY));
   });
 
   it('goes from act to act and round again, the score kept', () => {
