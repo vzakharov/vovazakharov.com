@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 import { siteNextConfig } from '../site-next-config';
 
@@ -14,7 +15,18 @@ const commit = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], {
   encoding: 'utf8',
 }).trim();
 
+// The file `scripts/cube-ledger.sh bake` wrote, which /cube starts from. A
+// build given none, as one on a developer's machine is, starts from the world
+// as it was built; a file that cannot be read fails the build.
+const { CUBE_LEDGER } = process.env;
+const ledger =
+  CUBE_LEDGER === undefined ? '[]' : readFileSync(CUBE_LEDGER, 'utf8');
+
 export default {
   ...site,
-  env: { ...site.env, NEXT_PUBLIC_COMMIT: commit },
+  env: {
+    ...site.env,
+    NEXT_PUBLIC_COMMIT: commit,
+    NEXT_PUBLIC_CUBE_LEDGER: ledger,
+  },
 } satisfies NextConfig;

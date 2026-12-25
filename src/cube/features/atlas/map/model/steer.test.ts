@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { centredOn, panned, wholeFloor } from '../../chart';
 import { steered, zoomedSide } from './steer';
-import { centredOn, panned, wholeFloor } from './view';
 
 const SIZE = { width: 200, height: 100 };
 const EYE = { n: 6, x: 5n, y: 7n, u: 0.5, v: 0.25 };

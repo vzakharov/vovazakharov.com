@@ -1,9 +1,33 @@
+export { happening, phoneIn } from './act';
 export {
+  type Firelight,
+  firelightOf,
+  type Individual,
+  type Someone,
+  someoneAt,
+  type WithBeing,
+} from './being';
+export {
+  type Afoot,
+  type Gait,
+  IDLING,
+  type StoodIn,
+  type Swift,
+} from './figure';
+export {
+  lightableIn,
   mannequinFeet,
+  mannequinIn,
+  mannequinMet,
+  mannequinYaw,
+  type NearPortals,
+  playing,
   POINTS_WITHIN,
+  type PortalsNear,
   POSE_HELD,
-  walker,
-} from './model/figures';
-export { happening } from './model/happening';
-export { playing } from './model/schedule';
-export type { PortalsNear, RoomSound } from './model/staging';
+  type Ringing,
+  type RoomSound,
+  SHOWER_FLOOR,
+  showerIn,
+  standingOf,
+} from './staging';

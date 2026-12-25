@@ -5,9 +5,12 @@ import type { Line, Uttered } from './line';
  * The visitor's own sounds: no words, only what a throat does on its own — a
  * breath, a hum, a vowel with the pitch going where a phrase's would.
  */
-type Vocal = (dice: Dice) => { text: string; phones: readonly Uttered[] };
+export type Vocal = (dice: Dice) => {
+  text: string;
+  phones: readonly Uttered[];
+};
 
-const breath = (beats: number, loud: number, ease = 0.08): Uttered => ({
+export const breath = (beats: number, loud: number, ease = 0.08): Uttered => ({
   phone: 'hh',
   beats,
   loud,
@@ -15,7 +18,7 @@ const breath = (beats: number, loud: number, ease = 0.08): Uttered => ({
 });
 
 /** A voiced sound whose pitch goes from `note` to `slide` over `beats`. */
-const voiced = (
+export const voiced = (
   phone: Uttered['phone'],
   [note, slide]: readonly [number, number],
   beats: number,
@@ -184,24 +187,25 @@ const LANDINGS: Some<Vocal> = [oof, hup, mf, ah, exhale];
 
 const MUTTERS: Some<Vocal> = [hummed, hummed, hummed, hm, asked, sigh];
 
-const line = ({ text, phones }: ReturnType<Vocal>): Line => ({
+/** A wordless sound as a line, its pitch its own and no tune over it. */
+export const flat = ({ text, phones }: ReturnType<Vocal>): Line => ({
   text,
   phones,
   tune: 'flat',
 });
 
-export const waking = (dice: Dice): Line => line(stirring(dice));
+export const waking = (dice: Dice): Line => flat(stirring(dice));
 
-export const wonder = (dice: Dice): Line => line(asked(dice));
+export const wonder = (dice: Dice): Line => flat(asked(dice));
 
-export const firstShrink = (dice: Dice): Line => line(huh(dice));
+export const firstShrink = (dice: Dice): Line => flat(huh(dice));
 
-export const secondShrink = (dice: Dice): Line => line(groan(dice));
+export const secondShrink = (dice: Dice): Line => flat(groan(dice));
 
 export const landing = (dice: Dice): Line =>
-  line(among(LANDINGS, dice('which'))(dice));
+  flat(among(LANDINGS, dice('which'))(dice));
 
 export const mutter = (dice: Dice): Line =>
-  line(among(MUTTERS, dice('which'))(dice));
+  flat(among(MUTTERS, dice('which'))(dice));
 
-export const vocal = (sound: Vocal, dice: Dice): Line => line(sound(dice));
+export const vocal = (sound: Vocal, dice: Dice): Line => flat(sound(dice));

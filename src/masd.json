@@ -22,7 +22,17 @@
   "unsquatted": ["shell"],
   "cube": ["scene", "gpu", "dice", "nature"],
   "cube-backend": ["cube", "backend"],
+  "hide-and-seek": ["cube-backend"],
   "clip": ["scene", "music"],
   "tsim-demo": ["scene", "dice"],
-  "vova": ["blog", "music", "mushrooms", "island", "cube", "clip", "tsim-demo"]
+  "vova": [
+    "blog",
+    "music",
+    "mushrooms",
+    "island",
+    "cube",
+    "hide-and-seek",
+    "clip",
+    "tsim-demo"
+  ]
 }

@@ -1,0 +1,87 @@
+@use '../../../../../styles/unseen';
+@use './lines';
+
+// What was just paid and what is left, where the eye read the price a moment
+// ago: a room's is paid with the offer's dialog still open, which this shows
+// over. Clear of a line told meanwhile.
+.spent {
+  @include lines.told;
+
+  top: calc(18% + 28px);
+  z-index: calc(var(--mantine-z-index-modal) + 1);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Under the balance of what it is in.
+.beside {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1;
+  width: max-content;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.up {
+  display: block;
+  animation: up 0.2s ease-out;
+}
+
+// The balance over the payment, and both gone at the end.
+.held {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  animation: gone 0.4s ease-in 2s forwards;
+}
+
+// Backed, so that white on a white wall still reads.
+.has {
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+}
+
+// The payment, on the price tag's paper, dropping off the balance.
+.paid {
+  @include lines.paper;
+
+  padding: 1px 12px 1px 16px;
+  background: lines.$paper;
+  font-size: 16px;
+  text-shadow: none;
+  animation: fall 1.7s ease-in forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes up {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes gone {
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fall {
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(2em);
+    opacity: 0;
+  }
+}
+
+.unseen {
+  @include unseen.text;
+}

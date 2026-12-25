@@ -1,22 +1,5 @@
 @use '../../../../../../styles/unseen';
 
-// The map's colours, read by its painter off whichever canvas it draws.
-.canvas {
-  --atlas-fog: rgb(0 0 0 / 55%);
-  --atlas-floor: rgb(235 228 210 / 85%);
-  --atlas-seen: rgb(150 144 128 / 85%);
-  --atlas-wall: rgb(40 36 30 / 95%);
-  --atlas-door: rgb(196 120 52 / 95%);
-  --atlas-door-seen: rgb(140 70 25 / 95%);
-  --atlas-portal: rgb(52 118 214 / 95%);
-  --atlas-me: rgb(181 63 50);
-  --atlas-walker: rgb(47 108 105);
-
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 // The corner map, bottom right, out of the way of the floor's line and the
 // hint: a press on it opens the floor.
 .corner {
@@ -85,24 +68,46 @@
   touch-action: manipulation;
 }
 
-.close {
+// A button that is its glyph alone.
+%glyph {
   @extend %button;
+
+  padding: 8px;
 }
 
-// The whole floor's zoom and centre.
-.steers {
+.close {
+  @extend %glyph;
+}
+
+// What is said of the map, and under it the whole floor's scale and controls, a
+// corner each. A pan goes through between them.
+.bar {
   position: fixed;
   right: 12px;
   bottom: 12px;
+  left: 12px;
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
 }
 
+.foot {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.scale {
+  margin-right: auto;
+}
+
+// The whole floor's zoom and centre.
 .steer {
-  @extend %button;
+  @extend %glyph;
 
   position: static;
-  min-width: 36px;
+  pointer-events: auto;
 
   // A switch that is on: centre while the view follows the player.
   &[aria-pressed='true'] {
@@ -134,10 +139,7 @@
   text-align: left;
 
   .whole & {
-    position: fixed;
-    right: auto;
-    bottom: 12px;
-    left: 12px;
+    position: static;
     border-radius: 4px;
     font-size: 13px;
   }

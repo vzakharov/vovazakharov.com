@@ -120,6 +120,9 @@ export type Openable = WithOnClose & { opened: boolean };
 /** A scene a script waits on: resolves once its first frame is drawn. */
 export type Readying = { ready: () => Promise<void> };
 
+/** What is drawn on a canvas of its own. */
+export type WithCanvas = { canvas: HTMLCanvasElement };
+
 /** What can be stopped — a voice, a player's decks, a download. */
 export type Hushing = { stop: () => void };
 

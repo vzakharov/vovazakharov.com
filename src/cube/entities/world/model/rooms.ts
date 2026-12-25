@@ -32,6 +32,12 @@ export const parent = ({ n, x, y }: Room): Room => ({
   y: y >> 1n,
 });
 
+const across = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+
+/** How many rooms on from `a` its floor's room `b` is, going straight whatever stands between. */
+export const straightSteps = (a: Room, b: Room): bigint =>
+  across(a.x, b.x) + across(a.y, b.y);
+
 const children = ({ n, x, y }: Room): Room[] =>
   [0n, 1n].flatMap((j) =>
     [0n, 1n].map((i) => ({ n: n + 1, x: 2n * x + i, y: 2n * y + j })),
@@ -62,6 +68,8 @@ export const STEPS = [
   [0, -1],
 ] as const;
 export type Step = (typeof STEPS)[number];
+/** Something on one side of a room. */
+export type Sided = { step: Step };
 
 /**
  * The arc whose normals `n` keep `n · w ≥ 0`, within `arc`; null once none do.
@@ -196,10 +204,30 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
 }
 
 /** The rooms `room` opens into on its floor. */
-export const openNeighbours = (walls: Walls, room: Room): Room[] =>
+const openNeighbours = (walls: Walls, room: Room): Room[] =>
   STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),
   );
+
+/**
+ * The rooms of `from`'s floor by how few steps through open walls lead there:
+ * itself, then ring by ring.
+ */
+export function* ringsFrom(walls: Walls, from: Room): Generator<Room[]> {
+  const seen = new Set([roomKey(from)]);
+  let ring = [from];
+  while (ring.length > 0) {
+    yield ring;
+    ring = ring.flatMap((room) =>
+      openNeighbours(walls, room).filter((next) => {
+        const key = roomKey(next);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+    );
+  }
+}
 
 /**
  * What an eye at `pose` sees on its floor and up: floor `n`'s rooms some line

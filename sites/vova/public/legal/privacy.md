@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-12
+date: 2026-12-25
 author: vova
 ---
 
@@ -26,17 +26,25 @@ The cube’s use and transfer of information received from Google APIs adheres t
 
 ## Your player ID
 
-The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Cubles are the cube’s own money: they buy rooms in it, and they can be neither cashed out nor handed to another player. Nothing in the ID leads back to your Google account, and without your key nobody, me included, can make it again.
+The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Cubles are the cube’s own money: they buy rooms in it, and they can be neither cashed out nor handed to another player. Nothing in the ID leads back to your Google account, and without your key nobody, me included, can make it again. It is pseudonymous: it stands for you without naming you, and what you do in the cube gathers under it.
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. Your cubles and rooms are still kept in your browser for now, under that ID.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
+
+## What is public
+
+The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, and the rooms you bought, with your ID on their signs. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
+
+So somebody who sees you buy a room, take matches or set a mannequin alight can look up whose cubles have just gone down, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
+
+The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
 
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
 ## In your browser
 
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID, your cubles and your rooms there too. It all stays on your device until you clear the site’s data in your browser.
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID there too, and a session that signs you in again for up to 30 days after your last visit. It all stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -44,7 +52,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window deletes your key from your Drive and retires its fingerprint on the server. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. Your next sign-in starts you over with a new key and a new ID.
+“Delete my data” in the cube’s account window deletes your key from your Drive, retires its fingerprint on the server and signs you out everywhere. From then on nobody can make your player ID again, so whatever stays in the world under it belongs to no one anybody can name, you included: there is no getting it back. That goes for the public copies too: your old ID stays in them, with its balance and rooms. Your next sign-in starts you over with a new key and a new ID.
 
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data. That has the same effect on your player ID, though the server only learns the key is gone when you next sign in.
 

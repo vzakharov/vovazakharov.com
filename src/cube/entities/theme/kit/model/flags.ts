@@ -1,4 +1,4 @@
-import type { Sides, Walled } from '@/cube/shared/lib/sides';
+import { bitsOf, type Sides, type Walled } from '@/cube/shared/lib/sides';
 
 /**
  * What a room tells the faces in it, packed into one word, so a point is lit
@@ -29,9 +29,6 @@ const BESIDE_SHIFT = 5;
 const ACROSS_SHIFT = 9;
 const WAYS_SHIFT = 13;
 const WALLS_SHIFT = 21;
-
-const bitsOf = (sides: Sides): number =>
-  sides.reduce((bits, holds, side) => bits | (holds ? 1 << side : 0), 0);
 
 export function roomFlags({
   closed,

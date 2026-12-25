@@ -5,28 +5,83 @@
   "nowhere": "This address leads nowhere in the cube.",
   "ways": {
     "wake": "Press any key",
-    "climb": "Press E to climb the ladder",
+    "climb": "Press {E} to climb the ladder",
     "gone": "The ladder is gone",
-    "run": "Hold Shift to run, double-tap to keep running",
+    "run": "Hold {Shift} to run, double-tap to keep running",
+    "answer": "Press {E} to pick up the phone",
+    "hang-up": "Press {E} to hang up",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
   },
   "pill": {
-    "take": "Press E to take the pill",
+    "take": "Press {E} to take the pill",
     "ask": "Press {yes} to swallow, {no} to put down"
   },
+  "matches": {
+    "take": "Press {E} to take it",
+    "strike": "Press {Space} to light a match, {V} to look at the box, {away} to put it away",
+    "strikeOnly": "Press {Space} to light a match, {V} to look at the box",
+    "burn": "Press {away} to throw it away",
+    "light": "Press {Space} to set on fire",
+    "short": "Not enough {cubles}",
+    "sin": "+ 1 sin",
+    "tags": {
+      "matchbox": "Matchbox",
+      "welcome": "Matchbox, a gift",
+      "match": "1 match",
+      "arson": "Arson",
+      "teleportation": "Teleportation tax",
+      "resurrection": "Resurrection tax"
+    },
+    "owed": {
+      "in": "in {seconds} s",
+      "back": "Go back {B}"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "nobody": "Sign in to carry things.",
+    "empty": "You carry nothing.",
+    "matchbox": {
+      "one": "1 match",
+      "left": "{left} matches",
+      "none": "Empty",
+      "counted": "Matches: {left} in this box, {total} in all",
+      "takeOut": "Take out",
+      "view": "View",
+      "putBack": "Put away"
+    },
+    "balance": "You have {balance}",
+    "close": "Close"
+  },
   "door": {
-    "open": "Press E to open the door"
+    "open": "Press {E} to open the door"
   },
   "tapped": {
     "ways": {
       "wake": "Tap anywhere",
-      "climb": "Tap to climb the ladder"
+      "climb": "Tap to climb the ladder",
+      "answer": "Tap to pick up the phone",
+      "hang-up": "Tap to hang up"
     },
     "pill": {
       "take": "Tap to take the pill",
       "ask": "{yes} {no}"
+    },
+    "matches": {
+      "take": "Tap to take it",
+      "light": "Tap the flame to set on fire",
+      "strike": "Tap the flame to light a match {away}",
+      "burn": "{away}",
+      "owed": {
+        "in": "in {seconds} s",
+        "back": "Go back"
+      },
+      "away": {
+        "strike": "Put the box away",
+        "burn": "Throw it away"
+      }
     },
     "door": {
       "open": "Tap to open the door"
@@ -37,10 +92,15 @@
     },
     "offer": {
       "hint": "Tap to see the offer",
-      "hintYours": "Tap to see your room"
+      "hintYours": "Tap to see your room",
+      "hintTheirs": "Tap to read the sign"
     },
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
+    },
+    "hands": {
+      "fire": "Light a match",
+      "view": "Look at the box"
     },
     "menu": "Menu"
   },
@@ -55,7 +115,8 @@
       "out": "Zoom out",
       "in": "Zoom in",
       "centre": "Centre"
-    }
+    },
+    "scale": "How long you would walk this far in a straight line"
   },
   "controls": {
     "walk": "Drag here to walk, further to run",
@@ -65,31 +126,33 @@
   "offer": {
     "signs": {
       "for-sale": "For sale",
-      "buy-more": "Buy more",
-      "yours": "Sold"
+      "buy-more": "Buy more"
     },
-    "sold": "Yours",
+    "called": "Room {room}",
+    "owned": "Property of",
     "cubles": "cubles",
-    "hint": "Press E to see the offer",
-    "hintYours": "Press E to see your room",
-    "title": "A room on floor {floor}",
-    "titleYours": "Your room on floor {floor}",
+    "hint": "Press {E} to see the offer",
+    "hintYours": "Press {E} to see your room",
+    "hintTheirs": "Press {E} to read the sign",
+    "title": "Room {room} on floor {floor}",
+    "titleYours": "Your room {room} on floor {floor}",
     "price": "Price: {price}",
     "paid": "Bought for {price}",
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
-    "short": "Not enough cubles. Type cube.giveCubles() in the browser’s console for more.",
-    "nobody": "Buying takes cubles. Type cube.giveCubles() in the browser’s console to get some.",
-    "demo": "A demo: cubles are free for now, and they and your rooms live only in this browser.",
-    "close": "Close"
+    "short": "Not enough cubles. You get 100 on every day you come by with 300 or less.",
+    "nobody": "Buying takes cubles. Sign in, and you get 400 to start with.",
+    "close": "Close",
+    "signIn": "Sign in"
   },
   "account": {
+    "sins": "Sins to atone for: {sins}",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
-    "pending": "{count} cubles are waiting for you.",
     "why": "Sign in to keep what you change in the world.",
     "unstorable": "This browser keeps nothing: sign in again when you come back.",
+    "giftsFrom": "You have had all the daily cubles there are in 30 days. The next come from {date} on.",
     "id": "Account {id}",
     "logOut": "Sign out",
     "close": "Close",
@@ -113,11 +176,48 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world. For now it keeps them in this browser alone.",
+      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get 400 to start with, and 100 more on every day you come by with 300 or less.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",
     "privacy": "Privacy policy",
     "credit": "© Vova Zakharov, {years}"
+  },
+  "rooms": {
+    "title": "Your rooms",
+    "floor": "Floor {floor}",
+    "suite": "{rooms} rooms",
+    "go": "Go there for {tax}",
+    "picture": "The room now",
+    "still": "The room",
+    "rec": "REC",
+    "map": "Your map around the room",
+    "here": "You are here",
+    "close": "Close"
+  },
+  "veil": {
+    "loading": "Loading"
+  },
+  "told": {
+    "firstGift": "{count} cubles to start you off",
+    "gift": "{count} cubles for coming by today",
+    "home": "You are back in your own room",
+    "spent": "Cubles spent: {spent}. Left: {left}."
+  },
+  "denials": {
+    "signed-out": "Sign in first.",
+    "short": "Not enough cubles.",
+    "sold": "Somebody has just bought this room.",
+    "nothing-there": "There is nothing here to take.",
+    "no-match": "Your match has gone out.",
+    "no-box": "You need a matchbox to put them in.",
+    "full": "Your matchboxes are full.",
+    "empty": "This matchbox is empty.",
+    "too-far": "That is too far away.",
+    "dead": "You are dead.",
+    "not-yours": "That room is not yours.",
+    "stood-by": "Going is a step. It is waiting for one.",
+    "not-here": "Not in this world.",
+    "away": "The world is out of reach. Try again in a moment."
   }
 }

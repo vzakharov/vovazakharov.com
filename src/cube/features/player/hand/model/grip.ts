@@ -1,9 +1,9 @@
 import {
   cross,
-  dot,
   minus,
   type Quad,
   type Room,
+  squared,
   times,
   unit,
   type Vec3,
@@ -27,7 +27,7 @@ export function grippingHand(
   room: Room,
 ): Quad[] {
   const along = unit(minus(at, arm));
-  const through = unit(minus(palm, times(along, dot(palm, along))));
+  const through = squared(palm, along);
   const across =
     side === 'right' ? cross(along, through) : cross(through, along);
   const axes: Axes = [along, across, through];

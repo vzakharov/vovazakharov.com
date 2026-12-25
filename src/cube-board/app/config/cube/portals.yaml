@@ -221,7 +221,6 @@ items:
     box: [7798, 3355, 380, green]
     icon: 👥
     text: 'You can spot another player through a portal when both floors are 7 or deeper. To follow them, open the door before its destination changes. Sound follows the rooms above and below you, even when a door leads elsewhere.'
-    fresh: true
   - id: p-lift-q
     type: sticky
     updated: [2026-11-15T14:05:58.000Z, agent:cube]
@@ -254,10 +253,10 @@ items:
     text: 'Decided, 16 Nov: jumps by 7. Up and down alike, a jump peaks at every multiple of 7, each further multiple 4× rarer, each floor off one 2.25× rarer (“Vova’s 2”). A floor’s spokes split into bands by how far up they lead, so a spoke climbs by the law; a hub lands only where a band holds a spoke for it. The hub share is the fair one: a portal opened at random moves you down as far as up'
   - id: p-go-magnets
     type: sticky
-    updated: [2026-11-16T16:00:00.000Z, agent:cube]
+    updated: [2026-12-23T13:30:00.000Z, agent:cube]
     box: [6158, 4200, 380, green]
     icon: 🧲
-    text: 'Magnets: where a player opening portals at random ends up, whatever floor they started on. 6, the service corridor, 7%; 66, the hallway, 4%; 13, the attic, and 7, the garage, 3% each. Two combs, 6 + 7k from the top wall and 66 − 7k from the bottom'
+    text: 'Magnets: where a player opening portals at random ends up, whatever floor they started on. 6, the service corridor, 7%; 66, the hallway, 4%; 13, the bathroom, and 7, the garage, 3% each. Two combs, 6 + 7k from the top wall and 66 − 7k from the bottom'
   - id: p-go-trampoline
     type: sticky
     updated: [2026-11-16T16:15:28.000Z, agent:cube]

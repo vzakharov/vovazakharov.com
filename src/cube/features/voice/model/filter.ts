@@ -66,6 +66,10 @@ export function bandpass(sampleRate: number): Filter {
   };
 }
 
+/** A one-pole filter's share of the way to its input each sample. */
+export const share = (hertz: number, sampleRate: number): number =>
+  1 - Math.exp((-2 * Math.PI * hertz) / sampleRate);
+
 /** White noise on `[-1, 1)` grown from `seed`, the same for the same seed. */
 export function noise(seed: number): () => number {
   let state = seed >>> 0 || 1;

@@ -1,4 +1,6 @@
-export { BODY_RADIUS } from './model/body';
+export { ARM_REACH, bearing, canTouch, footAt } from './model/arm';
+export { radiusAt } from './model/body';
+export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
   carriedThrough,
@@ -11,16 +13,30 @@ export {
   swingingOf,
   type Ways,
 } from './model/door';
+export { type Helped, LOOKED_OVER_BY } from './model/drawer';
 export { rise } from './model/ease';
+export { type Found, foundAfter, foundOf, reachedFor } from './model/found';
 export { plantedHoled, plantedHoledOf } from './model/holed';
+export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
+  boxOut,
+  type Burnt,
+  canLight,
+  flickOf,
+  type InHand,
+  isBurning,
+  isReady,
+  isUnstruck,
+  matchAfter,
+  strokeOf,
+  type WithMatch,
+} from './model/match';
+export {
   type Acting,
-  type Cue,
-  type Cued,
+  askedOf,
   type Holed,
   isStanding,
-  NO_CUES,
   noWalk,
   type Player,
   standingAt,
@@ -31,21 +47,20 @@ export {
 } from './model/player';
 export { canPress } from './model/press';
 export {
-  EYE_HEIGHT,
+  type Answered,
   type Input,
-  RUN_SPEED,
+  type MatchOrder,
   type Said,
   step,
   STILL,
   strideOf,
   stridesIn,
+  type Told,
   type Touched,
   turned,
-  WALK_SPEED,
   WALK_STRIDE,
 } from './model/step';
 export {
-  bearing,
   canTake,
   graspOf,
   isAsking,
@@ -53,5 +68,16 @@ export {
   reachFor,
   taking,
 } from './model/take';
+export {
+  type Flight,
+  flightOf,
+  letGoOf,
+  SMOKE_HANGS,
+  type Thrown,
+  thrownAfter,
+  type WithThrown,
+} from './model/thrown';
 export { type View, viewOf } from './model/view';
+export { upToView, type Viewing } from './model/viewing';
 export { plantedWalls } from './model/walls';
+export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

@@ -9,7 +9,7 @@ import type { Placed } from './frame';
 import type { InRoom, WallMounted } from './pose';
 import { box, type Facet, facet, type Quad } from './quad';
 import type { InRoomOf, Room } from './room';
-import { opens, type Step, STEPS } from './rooms';
+import { opens, type Sided, type Step, STEPS } from './rooms';
 
 /**
  * Where a board hangs: on a wall, or, `onPost`, on a post standing at `at`,
@@ -17,8 +17,11 @@ import { opens, type Step, STEPS } from './rooms';
  */
 export type SignMount = WallMounted & { onPost: boolean };
 
+/** Whatever has a board, by where the board hangs. */
+export type Mounted = { mount: SignMount };
+
 /** A room with a board, and where in it the board hangs. */
-export type Hung = InRoomOf & { mount: SignMount };
+export type Hung = InRoomOf & Mounted;
 
 /**
  * A board's size and height, in room sides: its middle `hungAt` over the
@@ -27,7 +30,7 @@ export type Hung = InRoomOf & { mount: SignMount };
 export type BoardShape = Sized & { hungAt: number };
 
 /** One side of a room: a wall, a wall with a door, an opening onto a bought room, or open. */
-export type Side = { step: Step; is: 'wall' | 'door' | 'bought' | 'open' };
+export type Side = Sided & { is: 'wall' | 'door' | 'bought' | 'open' };
 
 /** `room`'s sides in the order of `STEPS`, each a wall, a door or open. */
 export function sidesOf(walls: Doored, room: Room): Side[] {

@@ -1,0 +1,94 @@
+{
+  "name": "Hide and seek",
+  "about": "Charred revenants hunt you across a floor of the cube. They come one at a time, and the rest hide. Do not get caught.",
+  "map": "The floor from above, with you in the middle",
+  "start": {
+    "touch": "Hold a finger on the map where you want to go.",
+    "keys": "Hold the mouse where you want to go, or use WASD or the arrow keys. Space strikes a match.",
+    "match": "A burning match keeps them away.",
+    "home": "Nobody comes into the room you start in. Strike a match before you leave it: they keep away while it burns.",
+    "start": "Start"
+  },
+  "coming": "They are finding their way to you",
+  "settings": "Settings",
+  "close": "Back to the game",
+  "sight": {
+    "inSight": "in your sight",
+    "hunting": "{count} hunting",
+    "hiding": "{count} hiding",
+    "elsewhere": "{count} on another floor",
+    "room": "Room {room}, floor {floor}"
+  },
+  "hands": {
+    "strike": "Strike a match ({count} left)",
+    "burns": "Burns {count} s",
+    "none": "No matches left"
+  },
+  "over": {
+    "caught": "Caught after {time}",
+    "again": "Play again",
+    "watch": "Watch the replay"
+  },
+  "playback": {
+    "play": "Play",
+    "pause": "Pause",
+    "at": "Where in the round",
+    "passed": "{passed} of {whole}",
+    "reading": "Loading, {read} of {whole}",
+    "leave": "Play yourself",
+    "untrue": "The game has changed since this round was played, so it ends differently."
+  },
+  "rules": {
+    "title": "Time with two or more in sight",
+    "hides": "They come one at a time",
+    "comes": "They all come at once",
+    "share": "{share}% of {time}",
+    "unplayed": "Not played yet",
+    "apart": "Nobody crosses another’s way"
+  },
+  "dials": {
+    "pack": "Revenants: {count}",
+    "matchbox": "Matches: {count}",
+    "from": "You started in room {room}, floor {floor}",
+    "floor": "Floor {floor}",
+    "floors": "Floor",
+    "another": "Another room"
+  },
+  "switches": {
+    "isOwned": "I start in a room of my own, where nobody comes in",
+    "showsAll": "Show me those I can’t see, and where they are going",
+    "playsItself": "Run for me, with a match whenever one comes near",
+    "looksAtMouse": "I look where the mouse is"
+  },
+  "text": {
+    "title": "A round as text",
+    "about": "Copy the round you have just played, to keep it or to send it to somebody. Paste one here to watch it.",
+    "copy": "Copy this round",
+    "watch": "Watch this one",
+    "copied": "Copied",
+    "refused": "Copy it from the box",
+    "broken": "That is not a whole round"
+  },
+  "legend": {
+    "you": { "name": "You" },
+    "comes": { "name": "The one that hunts you" },
+    "hides": {
+      "name": "One that hides",
+      "more": "going to the free room nearest to you where you won’t see it together with another of them; you may see it on its way there"
+    },
+    "seen": {
+      "name": "What you see",
+      "more": "reddish where you would see if you turned, or stepped about your room"
+    },
+    "own": { "name": "The room you started in" },
+    "door": { "name": "A door", "more": "opens as you run into it" },
+    "portal": {
+      "name": "A portal",
+      "more": "leads to a new place every minute, as it does in the game"
+    },
+    "shut": {
+      "name": "A portal shut this minute",
+      "more": "no more than a door into the next room"
+    }
+  }
+}
