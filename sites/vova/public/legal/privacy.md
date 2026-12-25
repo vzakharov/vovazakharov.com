@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-23
+date: 2026-12-25
 author: vova
 ---
 
@@ -30,11 +30,13 @@ The cube’s server mixes your Google account ID, your key and a secret only the
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes, but not which player ID it is.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. The cube doesn’t tell them which player ID is yours, but they can work it out, as the next part says.
 
 ## What is public
 
-The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, and the rooms you bought, with your ID on their signs. The server tells it to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions. So somebody comparing two nights could see that a balance changed between them. If you tell people which player ID is yours, they can look all of this up.
+The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, and the rooms you bought, with your ID on their signs. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
+
+So somebody who sees you buy a room, take matches or set a mannequin alight can look up whose cubles have just gone down, and learn which player ID is yours. From then on they can look up all of the above about it, night by night, and so can anyone you tell your ID to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account.
 
 The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
 

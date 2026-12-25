@@ -44,6 +44,10 @@ and the elephant below implements it.
 - **The public `ledger` branch** — a nightly snapshot of balances and rooms by
   public ID, history kept. The nightly site build bakes the rooms into the page;
   the open connection to the world's Durable Object carries what changed since.
+  `GET /ledger` answers anyone with it as it stands. That everything in it is
+  public is a feature, on the operator's word: whoever sees a player pay can
+  find their public ID, and it is the way from that ID to a person that stays
+  shut.
 
 ### Money
 
@@ -171,6 +175,15 @@ built. What is left, each a PR of its own:
   figures of signed out players at the spot where they signed out". The server
   already knows where each stands and hunts them there; what a passer-by may
   learn of who it is, and whether a page merely shut counts, is still to settle.
+- **A deleted player leaves nothing behind** — on the operator's word: their
+  revenants stop hunting whoever is gone, and the finds they took, the rooms
+  they bought and the mannequins they lit are as they were before them. Until
+  then all of it stays under the old public ID for good, so rooms bought before
+  a deletion are lost to everyone. `/forget` brings only Google's token, which
+  does not say which public ID to clear, so the page sends its session too; a
+  key deleted by hand in Drive leaves an ID the server cannot name. The privacy
+  policy and the account window (`eraseWhy`) promise today's way, and change
+  with it.
 
 ### Resuming
 
