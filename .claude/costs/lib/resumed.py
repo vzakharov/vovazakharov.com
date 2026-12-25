@@ -20,7 +20,7 @@ from lib.billed import Event, Telemetry
 from lib.earlier import Earlier
 from lib.prices import PriceTable
 from lib.pricing import summarise_transcript
-from lib.rows import SessionCost, recency
+from lib.rows import SessionCost, chat_words_of, recency
 from lib.tally import added
 from lib.transcript import Span, TranscriptSources
 from lib.words import OperatorWords
@@ -39,10 +39,6 @@ def _events_in(
     return {key: event for key, event in events.items() if span.holds(event.at)}
 
 
-def _chat(row: SessionCost) -> int:
-    return row.operator_words.chat if row.operator_words is not None else 0
-
-
 def _whole(row: SessionCost, through: str) -> Earlier:
     """All of `row`'s figures, the ones it carried itself included."""
     return Earlier(
@@ -52,7 +48,7 @@ def _whole(row: SessionCost, through: str) -> Earlier:
         subagents=row.subagents,
         by_rate=row.by_rate,
         warnings=row.warnings,
-        chat=_chat(row),
+        chat=chat_words_of(row),
         telemetry=row.telemetry,
     )
 
@@ -105,7 +101,7 @@ def _joined(earlier: Earlier, row: SessionCost, now: SessionCost) -> SessionCost
         prs=sorted({*row.prs, *now.prs}),
         url=row.url or now.url,
         operator=row.operator or now.operator,
-        operator_words=OperatorWords(chat=earlier.chat + _chat(now), review=0),
+        operator_words=OperatorWords(chat=earlier.chat + chat_words_of(now), review=0),
         first_response_at=row.first_response_at,
         last_response_at=now.last_response_at or earlier.through,
         claude_code_total_usd=max(floors, default=None),

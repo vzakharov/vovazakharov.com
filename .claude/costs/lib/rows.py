@@ -263,6 +263,10 @@ def add_pending_words(kind: PostKind, session_id: str, posts: Mapping[str, int])
     )
 
 
+def chat_words_of(row: SessionCost) -> int:
+    return row.operator_words.chat if row.operator_words is not None else 0
+
+
 def fold_posts(cost: SessionCost, kind: PostKind, *sources: Mapping[str, int]) -> None:
     """Sets the row's posts of `kind` to `sources` merged, the later winning
     per post, and `operatorWords` to the sums of both kinds."""
@@ -273,9 +277,8 @@ def fold_posts(cost: SessionCost, kind: PostKind, *sources: Mapping[str, int]) -
         cost.review_posts = posts
     else:
         cost.thread_posts = posts
-    chat = cost.operator_words.chat if cost.operator_words is not None else 0
     cost.operator_words = OperatorWords(
-        chat=chat, review=sum(cost.review_posts.values()), threads=sum(cost.thread_posts.values())
+        chat=chat_words_of(cost), review=sum(cost.review_posts.values()), threads=sum(cost.thread_posts.values())
     )
 
 
