@@ -3,7 +3,8 @@ import type { Design } from '@/arcade/entities/game';
 
 import { type Rig, rigOf } from '../../rig';
 import { finished, once, type Stepped } from '../../steps';
-import { conduct, type Voice } from './conduct';
+import { awaited } from './awaiting';
+import type { Voice } from './conduct';
 import type { Deck } from './deck';
 import { type Calls, callsOf } from './figures';
 import { type Put, type Tape, tapeOf } from './tape';
@@ -20,11 +21,10 @@ export type Made = {
 
 function madeOf({ design, rolls, name }: SoundOf, rate: number): Made {
   const rigged = once(rigOf(design, rolls, rate));
-  const isBeaten = design.laws.time === 'beat';
   return {
     rigged,
     calls: callsOf(rigged, design, name, rolls.under('calls')),
-    playOn: (deck) => conduct(finished(rigged()), deck, isBeaten),
+    playOn: (deck) => awaited(rigged(), deck, design),
   };
 }
 
