@@ -20,7 +20,6 @@ import path from 'node:path';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
-  boardFacets,
   type InRoom,
   maze,
   mazeDoored,
@@ -33,10 +32,9 @@ import {
   roomKey,
   settingOf,
   traits,
-  WALL_HALF,
   type WallMounted,
 } from '@/cube/entities/world';
-import { type PinSpot, pinSpotIn } from '@/cube/features/decor';
+import { pinnedFacets, type PinSpot, pinSpotIn } from '@/cube/features/decor';
 import { SHEET_SIDES } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
@@ -125,15 +123,10 @@ function looking(
 }
 
 /** A blank sheet hung at `spot` of `room`, in the room's own frame. */
-function sheetAt(room: Room, { at, facing, hungAt }: PinSpot) {
+function sheetAt(room: Room, spot: PinSpot) {
   const [width, , height] = SHEET_SIDES;
-  const mount = {
-    at: { u: at.u - facing.u * WALL_HALF, v: at.v - facing.v * WALL_HALF },
-    facing,
-    onPost: false,
-  };
   const place = placed(room, room);
-  return boardFacets(mount, { width, height, hungAt }, room, place).map(
+  return pinnedFacets(spot, { width, height }, room, place).map(
     (facet) => ({ ...facet, surface: 'paper', paint: 0xf4_f2_ea }) as const,
   );
 }

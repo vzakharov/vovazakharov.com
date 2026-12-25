@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ROOM_KEY } from './presence';
+
 /**
  * The sheet a player jots on, in the whole units a drawing's points are counted
  * in: 0 to `wide` from its left edge, 0 to `tall` down from its top.
@@ -35,6 +37,10 @@ const STROKE = WITH_INK.extend({
 
 export type Stroke = z.infer<typeof STROKE>;
 
+/** How many points `strokes` go through, all of them together. */
+export const pointsIn = (strokes: readonly Stroke[]): number =>
+  strokes.reduce((sum, { points }) => sum + points.length / 2, 0);
+
 /**
  * What a player drew, as their pens went and never as an image, in the order it
  * was drawn.
@@ -44,9 +50,7 @@ export const STROKES = z
   .min(1)
   .max(MOST_JOTTED.strokes)
   .refine(
-    (strokes) =>
-      strokes.reduce((sum, { points }) => sum + points.length / 2, 0) <=
-      MOST_JOTTED.points,
+    (strokes) => pointsIn(strokes) <= MOST_JOTTED.points,
     'Too many points',
   );
 
@@ -58,3 +62,7 @@ export const DRAWING_PATH = '/drawing';
 /** `DRAWING_PATH`, asked about the restroom of key `room`. */
 export const drawingPathOf = (room: string): string =>
   `${DRAWING_PATH}?${new URLSearchParams({ room }).toString()}`;
+
+/** The key of the restroom that `url`, a `drawingPathOf`, asks about. */
+export const drawingRoomOf = (url: string): string =>
+  ROOM_KEY.parse(new URL(url).searchParams.get('room'));

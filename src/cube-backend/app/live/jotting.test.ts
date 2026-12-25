@@ -26,6 +26,7 @@ const DRAWING: Drawing = [
   { ink: INK, points: [10, 10, 60, 80, 120, 40] },
   { ink: INK, points: [300, 300] },
 ];
+const DOT: Drawing = [{ ink: INK, points: [1, 1] }];
 
 /** When, past `from`, a sheet of paper comes into `DEEP`, and the beat it is. */
 async function sheetAfter(from: number) {
@@ -48,6 +49,14 @@ async function goneAfter({ at, beat }: Blown) {
 }
 
 const LOOSE = await sheetAfter(NOON);
+
+/** Has `world` go on to when the sheet after `LOOSE` comes into `DEEP`, and answers with that sheet. */
+async function awaitNext({ clock }: ReturnType<typeof standing>) {
+  const next = await sheetAfter(await goneAfter(LOOSE));
+  clock.now = next.at;
+  return next;
+}
+
 const pickUp = { do: 'pick', what: 'sheet', room: roomKey(DEEP) } as const;
 const pickPen = { ...pickUp, what: 'pen' } as const;
 
@@ -111,17 +120,15 @@ describe('picking a sheet up', () => {
 
   it('is of one sheet at a time', async () => {
     const world = littered();
-    const { clock, signedIn } = world;
-    const anna = await signedIn(ANNA);
+    const anna = await world.signedIn(ANNA);
     await anna.stand(DEEP);
     await anna.ask(pickUp);
-    const next = await sheetAfter(await goneAfter(LOOSE));
-    clock.now = next.at;
+    const next = await awaitNext(world);
     const balance = anna.balance();
     assert.equal(await anna.ask(pickUp), 'has-sheet');
     assert.equal(anna.balance(), balance);
     // The room's next sheet is another, and nobody's yet.
-    const boris = await signedIn(BORIS);
+    const boris = await world.signedIn(BORIS);
     await boris.stand(DEEP);
     assert.equal(await boris.ask(pickUp), null);
     assert.equal(boris.sheet()?.beat, next.beat);
@@ -212,11 +219,9 @@ describe('pinning a drawing', () => {
     const world = littered();
     const anna = await holder(world, ANNA);
     await anna.ask(pin);
-    const next = await sheetAfter(await goneAfter(LOOSE));
-    world.clock.now = next.at;
+    await awaitNext(world);
     const boris = await holder(world, BORIS);
-    const strokes = [{ ink: INK, points: [1, 1] }];
-    assert.equal(await boris.ask({ ...pin, strokes }), 'hung');
+    assert.equal(await boris.ask({ ...pin, strokes: DOT }), 'hung');
     assert.equal(boris.balance(), pinPriceOf(restroom.n));
     assert.notEqual(boris.sheet(), undefined);
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
@@ -232,12 +237,10 @@ describe('pinning a drawing', () => {
       world.entries().map(({ about }) => about),
       ['undone', 'undone', 'undone'],
     );
-    const next = await sheetAfter(await goneAfter(LOOSE));
-    world.clock.now = next.at;
+    await awaitNext(world);
     const boris = await holder(world, BORIS);
-    const strokes = [{ ink: INK, points: [1, 1] }];
-    assert.equal(await boris.ask({ ...pin, strokes }), null);
-    assert.deepEqual(world.drawnIn(HERE), strokes);
+    assert.equal(await boris.ask({ ...pin, strokes: DOT }), null);
+    assert.deepEqual(world.drawnIn(HERE), DOT);
   });
 
   it('is in the inks of the player’s own pens alone', async () => {

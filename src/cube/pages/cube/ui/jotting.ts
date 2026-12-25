@@ -7,7 +7,7 @@ import {
   type Stroke,
 } from '@/cube/shared/backend-protocol';
 
-import { drawInk, drawPart, LOOKS_AHEAD } from '../lib/ink';
+import { drawInk, drawPart, lastPoint, LOOKS_AHEAD } from '../lib/ink';
 import {
   added,
   isOnSheet,
@@ -58,8 +58,6 @@ function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   if (context === null) throw new Error('No 2D canvas to draw a sheet on');
   return context;
 }
-
-const lastPoint = ({ points }: Stroke): number => points.length / 2 - 1;
 
 /** Inks `stroke` from its point `from` on. */
 function inkFrom(

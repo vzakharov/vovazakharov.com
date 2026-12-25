@@ -278,8 +278,11 @@ export const HUNG_RECIPES: Readonly<
     ].flat();
   },
 
-  'changing-table': ({ block, panel }) =>
-    [
+  'changing-table': ({ block, panel }) => {
+    /** A bar of the label, `wide` by `tall`, its bottom left at `[x, y]`. */
+    const printed = (x: number, y: number, wide: number, tall: number) =>
+      panel([x, y, 0.101], [wide, 0, 0], [0, tall, 0], 'plastic', 0x2a_4a_7a);
+    return [
       block([0, 0.88, 0], [0.86, 0.5, 0.1], 'plastic', 0xb4_b2_a6),
       block([0, 1.32, 0.1], [0.3, 0.03, 0.02], 'plastic', 0x8c_8a_80),
       panel(
@@ -290,28 +293,11 @@ export const HUNG_RECIPES: Readonly<
         0xa6_a4_98,
       ),
       // A small one lying on it, as its label shows it.
-      panel(
-        [-0.09, 1.08, 0.101],
-        [0.13, 0, 0],
-        [0, 0.05, 0],
-        'plastic',
-        0x2a_4a_7a,
-      ),
-      panel(
-        [0.055, 1.08, 0.101],
-        [0.05, 0, 0],
-        [0, 0.05, 0],
-        'plastic',
-        0x2a_4a_7a,
-      ),
-      panel(
-        [-0.12, 1.055, 0.101],
-        [0.24, 0, 0],
-        [0, 0.012, 0],
-        'plastic',
-        0x2a_4a_7a,
-      ),
-    ].flat(),
+      printed(-0.09, 1.08, 0.13, 0.05),
+      printed(0.055, 1.08, 0.05, 0.05),
+      printed(-0.12, 1.055, 0.24, 0.012),
+    ].flat();
+  },
 };
 
 /** A bucket on castors with a mop left standing in it, against the wall. */

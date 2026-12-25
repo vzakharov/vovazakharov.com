@@ -17,9 +17,9 @@ import {
 
 import {
   BOXES,
+  laidOn,
   ONE_ROOM_IN,
   pointOn,
-  restsAt,
   SPOTS,
   SPOTS_TRIED,
   type Top,
@@ -97,12 +97,11 @@ export function penIn(
     const top = tops[Math.floor(spot.top * tops.length)];
     if (top === undefined) return null;
     const at = pointOn(top.quad, spot.across, spot.along);
-    const y = restsAt(top, PEN_SIZE, at, spot.yaw);
-    if (y === null) continue;
+    const place = laidOn(top, PEN_SIZE, at, spot.yaw);
+    if (place === null) continue;
     return {
       ...pick(setting, 'room'),
-      ...pick(spot, 'yaw'),
-      at: [at[0], y, at[2]],
+      ...place,
       ink: inkOf(pen.hue, pen.depth),
     };
   }

@@ -12,13 +12,17 @@ const WAY_IN = { wide: 0.62, gap: 0.014, foot: 0.2, head: 1.9 } as const;
 /** How high the partitions stand, in metres, off their legs and to their rail. */
 const BOARDS = { foot: 0.16, head: 1.98, thick: 0.024 } as const;
 
-/** The leaf of a door hung on its hinge at 0, reaching right of it for one on the left, its outer face at z 0. */
+/** Which way along the wall a leaf reaches from its hinge: right of one on the left. */
+const leafWay = ({ hinge }: Stall['door']): 1 | -1 =>
+  hinge === 'left' ? 1 : -1;
+
+/** The leaf of `door`, its hinge at 0 and its outer face at z 0. */
 function leaf(
   { block, disc, panel }: Tools,
-  { angle, hinge }: Stall['door'],
+  door: Stall['door'],
   paint: number,
 ): Quad[] {
-  const way = hinge === 'left' ? 1 : -1;
+  const way = leafWay(door);
   const { thick } = BOARDS;
   const { gap, foot, head } = WAY_IN;
   const wide = WAY_IN.wide - 2 * gap;
@@ -42,7 +46,7 @@ function leaf(
       [0.038, 0, 0],
       [0, 0.015, 0],
       'plastic',
-      angle === 0 ? 0xc0_18_14 : 0x20_8a_40,
+      door.angle === 0 ? 0xc0_18_14 : 0x20_8a_40,
     ),
     block([free, latch - 0.17, 0], [0.018, 0.11, 0.032], 'metal', PLATED),
     block(
@@ -189,6 +193,10 @@ export function stallsOf(
   const { from, to, deep, stalls } = bank;
   const { foot, head, thick } = BOARDS;
   const tall = head - foot;
+  /** How far out the partitions end, at the boards between the doors. */
+  const front = deep - 0.03;
+  /** How far out the rail along the front is, for those over the free ends to meet. */
+  const railed = deep - 0.038;
   const freeEnds = [
     ...(from > PLASTER.from + 0.01 ? [from + thick / 2] : []),
     ...(to < PLASTER.to - 0.01 ? [to - thick / 2] : []),
@@ -201,17 +209,11 @@ export function stallsOf(
   return [
     // Partitions, each in a steel channel along its foot.
     [...between, ...freeEnds].flatMap((x) => [
-      ...block([x, foot, 0], [thick, tall, deep - 0.03], 'plastic', board),
-      ...block(
-        [x, foot, 0],
-        [thick + 0.006, 0.02, deep - 0.03],
-        'metal',
-        BRUSHED,
-      ),
+      ...block([x, foot, 0], [thick, tall, front], 'plastic', board),
+      ...block([x, foot, 0], [thick + 0.006, 0.02, front], 'metal', BRUSHED),
     ]),
     postsOf(bank).flatMap(([a, b]) => {
       const middle = (a + b) / 2;
-      const front = deep - 0.03;
       return [
         block([middle, foot, front], [b - a, tall, 0.03], 'plastic', board),
         // Steel edges either side of each way in, and a leg.
@@ -231,11 +233,11 @@ export function stallsOf(
         ),
       ].flat();
     }),
-    rail(midwayOf(bank), longOf(bank), deep - 0.038, 0.046),
-    freeEnds.flatMap((x) => rail(x, 0.034, 0, deep - 0.038)),
+    rail(midwayOf(bank), longOf(bank), railed, 0.046),
+    freeEnds.flatMap((x) => rail(x, 0.034, 0, railed)),
     stalls.flatMap((stall) => {
-      const { midway, angle, hinge } = stall.door;
-      const way = hinge === 'left' ? 1 : -1;
+      const { midway, angle } = stall.door;
+      const way = leafWay(stall.door);
       return [
         ...shifted(
           leaf(tools, stall.door, door),

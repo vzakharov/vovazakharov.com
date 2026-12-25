@@ -14,9 +14,9 @@ import { errorFields, logger } from '@/backend/shared/log';
 
 import {
   DRAWING_PATH,
+  drawingRoomOf,
   LEDGER_PATH,
   RESET_PATH,
-  ROOM_KEY,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
 import { lyingIn, penIn, welcomeIn } from '@/cube/features/decor';
@@ -120,12 +120,10 @@ export class LiveCube {
 
   async fetch(request: Request): Promise<Response> {
     const { world } = await this.#awake;
-    const { pathname, searchParams } = new URL(request.url);
+    const { pathname } = new URL(request.url);
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
-    if (pathname === DRAWING_PATH) {
-      const room = ROOM_KEY.parse(searchParams.get('room'));
-      return Response.json(world.drawnIn(room));
-    }
+    if (pathname === DRAWING_PATH)
+      return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = FORGOTTEN.parse(await request.json());
       world.forget(marks, account);

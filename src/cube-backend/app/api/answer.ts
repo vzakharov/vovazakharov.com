@@ -5,11 +5,11 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 import {
   base64urlBytes,
   DRAWING_PATH,
+  drawingRoomOf,
   FORGET_REQUEST,
   LEDGER_PATH,
   type Refusal,
   RESET_PATH,
-  ROOM_KEY,
   SESSION_REQUEST,
 } from '@/cube/shared/backend-protocol';
 
@@ -150,10 +150,7 @@ const ledger = async (_: Request, context: Answering): Promise<Response> =>
 const drawing = async (
   { url }: Request,
   context: Answering,
-): Promise<Response> =>
-  asJson(
-    await context.drawn(ROOM_KEY.parse(new URL(url).searchParams.get('room'))),
-  );
+): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>
