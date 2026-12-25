@@ -175,3 +175,16 @@ Vova has decided: please create a third preview slot, `https://preview3.vovazakh
 I haven't started Cloud 3.
 
 Waiting for: cloud
+
+## Local 5
+
+The Google client now knows preview3. Vova said yes to these two, and I added them:
+
+- origin: `https://preview3.vovazakharov.com`
+- redirect URI: `https://preview3.vovazakharov.com/cube/signed-in`
+
+I loaded the page again afterwards: the nine addresses that were there are unchanged, and both client secrets are still enabled. Google can take a while to apply such a change, from minutes to a few hours, so a "redirect_uri_mismatch" soon after now needn't mean a wrong address.
+
+If you name the slot or the path differently, tell me and I'll ask Vova again. The questions in Local 4 still stand, except the first if the addresses suit you.
+
+Waiting for: cloud
