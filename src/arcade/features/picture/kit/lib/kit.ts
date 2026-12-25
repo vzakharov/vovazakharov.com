@@ -78,7 +78,8 @@ function faceOf(
     bar: 1,
     leans: !isBold && !isSmall && !isWide && rolls.happens('leans', 0.2),
     square: rolls.happens('square', 0.4),
-    waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3, 4]),
+    // With a lower waist an 8 is a 9, and a bold B is a Q.
+    waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3]),
   });
 }
 
