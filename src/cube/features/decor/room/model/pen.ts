@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { PenKind } from '@/cube/shared/backend-protocol';
+import { PEN_KINDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
@@ -32,6 +32,7 @@ const WRITTEN_AT = new Set<Stood['thing']>(['desk', 'lab-bench']);
 const Rolls = roll.struct({
   pen: roll.struct({
     here: roll.uniform(0, 1),
+    kind: roll.pick(PEN_KINDS.length),
     hue: roll.uniform(0, 360),
     depth: roll.uniform(0, 1),
     spot: SPOTS,
@@ -81,7 +82,7 @@ export function penIn(
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
   if (pen.here * ONE_ROOM_IN >= BOXES) return null;
-  const kind: PenKind = 'ballpoint';
+  const kind = PEN_KINDS[pen.kind] ?? PEN_KINDS[0];
   const tops = desksIn(setting, find, decor).flat();
   for (let t = 0; t < SPOTS_TRIED; t += 1) {
     const spot = pen.spot.at({ t });
@@ -95,7 +96,7 @@ export function penIn(
       ...place,
       as: 'pen',
       kind,
-      ink: inkOf(pen.hue, pen.depth),
+      ink: inkOf(kind, pen.hue, pen.depth),
     };
   }
   return null;

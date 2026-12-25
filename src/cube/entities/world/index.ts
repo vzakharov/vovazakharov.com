@@ -92,14 +92,9 @@ export {
   type HungFlat,
   type SignMount,
 } from './model/mount';
-export {
-  chargeForPen,
-  FIRST_PEN,
-  inkOf,
-  type LyingPen,
-  PEN_SHAPES,
-  penQuads,
-} from './model/pen';
+export { capAt, chargeForPen, type LyingPen, penQuads } from './model/pen';
+export { PEN_SHAPES } from './model/pen-build';
+export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
