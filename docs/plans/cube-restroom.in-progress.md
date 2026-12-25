@@ -73,6 +73,12 @@ word; Part II is shelved in `docs/cube-pinned/`.
    So a drawing hangs for good, one to a restroom. No take-down, no refund and
    no `refused` verdict in this branch.
 
+   And then:
+
+   > but it brings an important detail: any cuble spend should be logged in the
+   > ledger very precisely, to be able to know what to revert whenever it
+   > becomes a thing.
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
@@ -108,6 +114,14 @@ word; Part II is shelved in `docs/cube-pinned/`.
   its happening is made, which writes them off. What a player has reserved is
   the sum over their drawings with nothing made of them yet, so there is no
   second number to drift. Nothing in Part I writes them off: Part II's run does.
+- **The journal**: an append-only table of every movement of cubles, spends and
+  gains alike — whose, when, how many, on exactly what (the thing, and what of
+  it: a mannequin's beat, how many matches, which tax), and the balance after.
+  Gains are in it because which spend used up which bought cubles takes both
+  sides. Until now a charge left only the new balance. It is the server's own
+  table, never the published ledger: a tax tells where a player went and when
+  they died. `charged` and its counterpart for gains are the only two ways a
+  balance moves, so nothing can move one unlogged.
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
@@ -129,8 +143,9 @@ word; Part II is shelved in `docs/cube-pinned/`.
 
 - **Built**: nothing.
 - **In flight**: the restroom's law in the world.
-- **Left**: the interior and its tiles; the sheet; the dialog; the pin and its
-  reservation; privacy and About copy; the board; the preview; the shelf doc.
+- **Left**: the journal; the interior and its tiles; the sheet; the dialog; the
+  pin and its reservation; privacy and About copy; the board; the preview; the
+  shelf doc.
 
 ## DRY notes
 
