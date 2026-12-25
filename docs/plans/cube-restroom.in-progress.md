@@ -262,9 +262,13 @@ pens"), and the desk's other side is what a floor with one desk gets.
   the rooms that have one, as often as a matchbox lies in any. Nine floors stand
   either: 2 open plan, 5 clean room, 11 wafer, 17 wet lab, 23 agar plate, 29
   gel, 34 darkroom, 53 stained section and 63 figure 49; none of them has
-  restrooms, so a pen is always carried to where it is used. The first is a gift
-  like the matchbox beside it: each player's own, gone from the room for whoever
-  has it, written in no public entry.
+  restrooms, so a pen is always carried to where it is used.
+- **The first pen is a gift like the first matchbox**: each player's own, gone
+  from the room for whoever has it, written in no public entry. It lies on the
+  desk nearest to where a body falls onto floor 2 that the matchbox is not on,
+  and across the desk from it where the floor has no other. Rooms for sale are
+  passed over, so nobody buys the room with everybody's gift in it: on today's
+  floor 2 that puts the pen in the room between the landing and the hole.
 - **A pen is 19 cubles on the usual curve**, about twice a sheet, since it never
   runs out. All pens are one build, and only the ink differs, every ink as light
   as any other of its depth, so none is illegible on paper.

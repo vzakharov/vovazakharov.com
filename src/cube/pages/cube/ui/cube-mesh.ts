@@ -56,7 +56,7 @@ import {
   cctvsIn,
   furnish,
   lyingIn,
-  penIn,
+  penLyingIn,
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
@@ -264,7 +264,7 @@ export async function build(
   const welcome = await plantedWelcome();
   const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
   const pens = byRoom(settings, (setting) =>
-    penIn(setting, finds.get(roomKey(setting.room)) ?? null),
+    penLyingIn(setting, finds.get(roomKey(setting.room)) ?? null, welcome),
   );
   const known = byRoom(settings, (setting) => setting);
   const pins = byRoom(settings, pinSpotIn);

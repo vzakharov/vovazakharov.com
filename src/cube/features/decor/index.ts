@@ -8,7 +8,8 @@ export {
   findIn,
   furnish,
   lyingIn,
-  penIn,
+  penLyingIn,
   sunBlockers,
+  type Welcome,
   welcomeIn,
 } from './room';

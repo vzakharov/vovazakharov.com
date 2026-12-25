@@ -49,7 +49,7 @@ async function pickingSheet(room: Room, floor: Floor): Promise<Ready> {
 
 /**
  * Has the pen of `room` join a player's others. Each player takes their first
- * for themselves, as they do the matchbox beside it, and nothing but the pen
+ * for themselves, as they do their first matchbox, and nothing but the pen
  * they then have says that they did.
  */
 async function pickingPen(room: Room, floor: Floor): Promise<Ready> {

@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { pick } from '@/kernel/shared/lib/collections';
-
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
-  BALLPOINT_BLUE,
   type Find,
   type LyingPen,
   penQuads,
-  planted,
   type Setting,
 } from '@/cube/entities/world';
 
@@ -17,8 +13,8 @@ import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
 import { BOXES, findIn, ONE_ROOM_IN } from './find';
 import { stoodIn } from './furnish';
 import { penIn } from './pen';
-import { boxOf, plantedSetting } from './planted.test-kit';
-import { acrossFloor, welcomeIn } from './welcome';
+import { boxOf } from './planted.test-kit';
+import { acrossFloor } from './welcome';
 
 const GRAINS = 40_000;
 
@@ -117,24 +113,5 @@ describe('penIn', () => {
     }
     const inks = new Set(office.map(({ pen }) => pen.ink));
     assert.ok(inks.size > 0.98 * office.length);
-  });
-});
-
-describe('penIn by the welcome matchbox', async () => {
-  const welcome = await welcomeIn(planted);
-  const setting = await plantedSetting(welcome.room);
-  const pen = penIn(setting, welcome);
-
-  it('is each player’s first, ballpoint blue', () => {
-    const first = { ink: BALLPOINT_BLUE, isWelcome: true };
-    assert.partialDeepStrictEqual(pen, { ...pick(welcome, 'room'), ...first });
-  });
-
-  it('lies on the same desk, within a hand of it and clear of it', () => {
-    assert.ok(pen !== null);
-    assert.ok(Math.abs(pen.at[1] - welcome.at[1]) < 1e-9);
-    const off = acrossFloor(pen.at, welcome.at);
-    assert.ok(off > 0.01 && off < 0.06, String(off));
-    assert.ok(!overlap(boxOf(welcome), spaceOf(pen), -1e-6));
   });
 });

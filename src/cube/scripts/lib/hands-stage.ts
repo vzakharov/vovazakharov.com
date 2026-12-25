@@ -32,9 +32,9 @@ export function findOn(as: Find['as'], n: number, metres: number): Find {
 
 /** The matchbox each player is welcomed with, its label known to the hands from here on. */
 export async function welcomed(): Promise<Find> {
-  const welcome = await welcomeIn(planted);
-  labelWelcome(roomKey(welcome.room));
-  return welcome;
+  const { box } = await welcomeIn(planted);
+  labelWelcome(roomKey(box.room));
+  return box;
 }
 
 /** `count` matchboxes, some full and some empty, as if found on floor 9. */

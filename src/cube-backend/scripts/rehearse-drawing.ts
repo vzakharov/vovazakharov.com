@@ -24,7 +24,12 @@ import {
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
-import { lyingIn, penIn, pinSpotIn, welcomeIn } from '@/cube/features/decor';
+import {
+  lyingIn,
+  penLyingIn,
+  pinSpotIn,
+  welcomeIn,
+} from '@/cube/features/decor';
 import { sheetIn } from '@/cube/features/happenings';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
@@ -52,9 +57,10 @@ const STILL = 10;
 const deep = await settingsOf(DEEP_FLOOR, 60);
 
 const welcome = await welcomeIn(planted);
-const penOf = (setting: Setting) => penIn(setting, lyingIn(setting, welcome));
+const penOf = (setting: Setting) =>
+  penLyingIn(setting, lyingIn(setting, welcome), welcome);
 const NOBODYS: ReadonlyMap<string, number> = new Map();
-const given = nthIn(await settingsOf(2, 2), penOf, 0);
+const given = welcome.pen;
 const pen = nthIn(await settingsOf(LAB_FLOOR, 60), penOf, 0);
 const sheet = nthIn(
   deep,
@@ -242,9 +248,12 @@ await rehearsed(async ({ hurry, player }) => {
       `Nothing says “${line}”`,
     );
 
-  // The gift, by the matchbox on the first desk.
+  // The gift, seen on its desk from the middle of the room, then taken.
   say(`the first pen: ${roomKey(given.room)}`);
-  await page.standAt(eyeBy(given.room, given.found.at, AT_HAND));
+  await page.standAt(eyeOn(given.room, 0.5, 0.5, given.at));
+  await page.drawn(2);
+  await shoot('the-first-pens-desk');
+  await page.standAt(eyeBy(given.room, given.at, AT_HAND));
   await page.drawn(2);
   await shoot('the-first-pen');
   await page.press('KeyE');

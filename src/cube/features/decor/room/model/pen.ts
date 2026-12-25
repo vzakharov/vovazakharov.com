@@ -3,9 +3,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import { themeOf } from '@/cube/entities/theme';
 import {
-  BALLPOINT_BLUE,
   type Find,
   inkOf,
   lyingAt,
@@ -26,7 +24,6 @@ import {
   topsOf,
 } from './find';
 import { type Stood, stoodIn } from './furnish';
-import { acrossFloor, placeOn } from './welcome';
 
 /** What somebody works at with a pen in hand, and so the only things one is left on. */
 const WRITTEN_AT = new Set<Stood['thing']>(['desk', 'lab-bench']);
@@ -39,9 +36,6 @@ const Rolls = roll.struct({
     spot: SPOTS,
   }),
 });
-
-/** How far the first pen lies from square to the matchbox beside it, in radians: put down, not laid out. */
-const ASKEW = 0.5;
 
 /** `top` with `find` on it, which nothing else may lie on or under. */
 const occupied = (find: Find | null, top: Top): Top =>
@@ -59,39 +53,34 @@ const occupied = (find: Find | null, top: Top): Top =>
         ],
       };
 
-/** The tops a pen may lie on in `setting`'s room. */
-const penTops = (setting: Setting, decor: readonly Furnishing[]): Top[] =>
-  topsOf(stoodIn(setting, decor).filter(({ thing }) => WRITTEN_AT.has(thing)));
-
-/** Each player's first pen, as near `welcome`, the matchbox they are given, as it lies clear of it. */
-function firstPen(welcome: Find, tops: readonly Top[]): LyingPen | null {
-  const { room, at: near } = welcome;
-  const [place] = tops
-    .flatMap((top) => placeOn(top, PEN_SIZE, near, ASKEW) ?? [])
-    .toSorted((a, b) => acrossFloor(a.at, near) - acrossFloor(b.at, near));
-  return place === undefined
-    ? null
-    : { room, ...place, ink: BALLPOINT_BLUE, isWelcome: true };
-}
+/**
+ * The desks and lab benches of `setting`'s room, stood with `decor`, each as
+ * the tops of it a pen may lie on beside `find`, what else lies in the room for
+ * the taking.
+ */
+export const desksIn = (
+  setting: Setting,
+  find: Find | null,
+  decor: readonly Furnishing[],
+): Top[][] =>
+  stoodIn(setting, decor)
+    .filter(({ thing }) => WRITTEN_AT.has(thing))
+    .map((desk) => topsOf([desk]).map((top) => occupied(find, top)));
 
 /**
- * The pen lying in `setting`'s room, stood with `decor`, its floor's own unless
- * given, beside `find`, what else lies there for the taking: the first of each
- * player where that is their welcome, and elsewhere one rolled for the room,
- * about as often as a matchbox is, where the room has a desk or a lab bench for
- * it to lie on; null in nearly every room. Its ink is the room's own. Whether it
- * has been taken is the world's to know.
+ * The pen rolled for `setting`'s room, stood with `decor`, beside `find`: about
+ * as often as a matchbox is, where the room has a desk or a lab bench for it to
+ * lie on; null in nearly every room. Its ink is the room's own. Whether it has
+ * been taken is the world's to know.
  */
 export function penIn(
   setting: Setting,
   find: Find | null,
-  decor: readonly Furnishing[] = themeOf(setting.room.n).decor,
+  decor: readonly Furnishing[],
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
-  const isFirst = find?.isWelcome === true;
-  if (!isFirst && pen.here * ONE_ROOM_IN >= BOXES) return null;
-  const tops = penTops(setting, decor).map((top) => occupied(find, top));
-  if (isFirst) return firstPen(find, tops);
+  if (pen.here * ONE_ROOM_IN >= BOXES) return null;
+  const tops = desksIn(setting, find, decor).flat();
   for (let t = 0; t < SPOTS_TRIED; t += 1) {
     const spot = pen.spot.at({ t });
     const top = tops[Math.floor(spot.top * tops.length)];

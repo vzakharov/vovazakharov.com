@@ -19,7 +19,7 @@ import {
   ROOM_KEY,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
-import { lyingIn, penIn, welcomeIn } from '@/cube/features/decor';
+import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { sensed } from '@/cube-backend/features/beings';
@@ -85,7 +85,7 @@ export class LiveCube {
       secret: this.#secret,
       beings: beingsIn(sensed(showerIn, SHOWER_FLOOR)),
       lyingIn: findIn,
-      penIn: (setting) => penIn(setting, findIn(setting)),
+      penIn: (setting) => penLyingIn(setting, findIn(setting), welcome),
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),

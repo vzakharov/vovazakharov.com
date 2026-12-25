@@ -124,7 +124,7 @@ const isOffHole = ({ hole }: Setting, [u, , v]: Vec3): boolean =>
   hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + 0.06;
 
 /** Whether `[x, z]` is over the flat, convex `quad`. */
-function isOver({ corners }: Quad, [x, , z]: Vec3): boolean {
+export function isOver({ corners }: Quad, [x, , z]: Vec3): boolean {
   const turns = corners.map((from, i) => {
     const to = corners[(i + 1) % 4] ?? from;
     return (
