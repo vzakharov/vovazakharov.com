@@ -77,6 +77,11 @@ into one HTML file: the box, the words that could come next, the classics, a die
 that throws a new number, and what the critic makes of the game. It is
 republished as each package lands.
 
+Built: `npx tsx src/arcade/scripts/bench/build.ts`, published as the artifact
+"Say a game", slug `1faa85d3-4ab8-4428-9e7a-5c3c18b393f3`,
+https://claude.ai/artifact/4uo8jrTn1f3k2HVSCLYahQ. Its words are stand-ins until
+`words` lands.
+
 > btw; assuming language is a large part of what those games were, to avoid the
 > need to implement an llm lol, we can go for some made-up script/languge -- so
 > that while it all _looks_ true, there's really no meaning to whatever's

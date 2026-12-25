@@ -15,3 +15,4 @@ export {
   type Player,
   playOn,
 } from './model/planner';
+export { tune, type Tuned } from './model/tune';
