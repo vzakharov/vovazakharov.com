@@ -103,11 +103,11 @@ const sunset: Print = (rolls, [a, b, c, d, ground]) => {
     shape([[0, TALL], ...ridge, [WIDE, TALL]], d),
     ...lines,
     shape(
-      [...ridge
-        .map(([hx, hy], nth): Point => [hx, hy + (nth % 2) * 3]), 
-          [WIDE, y + r + 12],
-          [0, y + r + 12],
-        ],
+      [
+        ...ridge.map(([hx, hy], nth): Point => [hx, hy + (nth % 2) * 3]),
+        [WIDE, y + r + 12],
+        [0, y + r + 12],
+      ],
       c,
     ),
   ].join('');
