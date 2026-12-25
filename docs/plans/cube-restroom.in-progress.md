@@ -247,6 +247,17 @@ of its own.", the first two lines written for the back:
 > this is too in your face; it shouldn't read like an instruction, more like a
 > fable, you know?
 
+On what to call this paper, so that it stays apart from ordinary sheets, "I'd go
+with restless; magical, stray, uneasy and hungry also work":
+
+> from its moving when lying on the floor, to the very act of something becoming
+> alive-ish out of it, it looks like a paper that has something inside it
+> craving to get out. how'd you call that?
+
+And on each player's first sheet being free, as their first pen is:
+
+> nah, it'll devaluate it
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
