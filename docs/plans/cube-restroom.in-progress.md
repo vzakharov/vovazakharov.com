@@ -107,6 +107,18 @@ purchase changed says who paid, how much and when; teleports, trips home,
 risings and gifts are written nowhere. The name was picked, as the first message
 asked, and told rather than discussed: he may still change it.
 
+Later, of the session leading `claude/cube-player-traces-8EhGS`
+([vzakharov/vovazakharov.com#322](https://github.com/vzakharov/vovazakharov.com/pull/322)):
+
+> btw wrt reversible-ledger thing, you might want to share the idea with this
+> session: "Cube: own map per player, figures of those away, clean deletion",
+> who's doing some other infrastructural changes rn. Such kind of changes might
+> belong there too as a groundwork for any further cuble-spending activities
+
+So receipts are a commit of their own here, which that branch can take without
+the restrooms, and its session is written to. Until it answers, this branch
+carries them.
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
@@ -154,6 +166,9 @@ asked, and told rather than discussed: he may still change it.
   entry does. The operator's "all public" is the later word; whichever branch
   lands second takes it in, and the receipt's `by` stands in for that branch's
   `account` column.
+- **A deletion meets receipts and drawings**, which that branch's `undone` does
+  not know yet: a mannequin's receipt names whoever lit it, a deleted player's
+  drawing goes from the wall with its strokes, and its reserved cubles with it.
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
