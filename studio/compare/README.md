@@ -50,3 +50,22 @@ to compare loudness and width or a spectrogram to compare frequency bands.
 - The lower plots use 400 ms windows at 100 ms intervals. Stereo width is the
   RMS ratio of side to mid, in dB. Strongly out-of-phase material can read very
   wide. Silence leaves gaps.
+
+## Quantify a change
+
+From the repository root, run the following command to reproduce the tonal
+comparison. Substitute any aligned stereo files. The optional time range in
+seconds adds a separate 5–8 kHz level and stereo width check for a passage.
+
+```sh
+python studio/compare/distance.py bed.wav studio-261.wav studio-27.wav --passage 94 125
+```
+
+The script matches each whole file to −16 LUFS in floating point. For each
+complete two-second interval it averages the stereo power spectrum using
+8,192-sample Hann windows with 75% overlap. It sums power in third-octave bands
+centered from 31.25 Hz through 16 kHz. A cell counts if the reference exceeds
+−55 dBFS there. The result is the mean absolute difference in dB over those
+cells, each weighted equally. It measures tonal balance, with limited
+sensitivity to attack timing and no direct measure of realism. Inspect the
+waveforms and listen as well.
