@@ -140,9 +140,9 @@ function looseIn(
 
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
- * bare floor from it, urinals now and then, and what hangs and stands about them, all clear of
- * `clearZones` and of the room's middle. The same setting gives the same
- * plan.
+ * bare floor from it, urinals now and then, and what hangs and stands about
+ * them, all clear of `clearZones` and of the room's middle. The same setting
+ * gives the same plan.
  */
 export function restroomPlan(setting: Setting): RestroomPlan {
   const draws = drawsOf(setting.grain);
