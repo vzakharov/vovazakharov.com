@@ -90,7 +90,7 @@ function framesOf(phones: readonly PhoneName[], slow: number): Phone[] {
 
 /** `text` said by `speaker` out of `chip`'s cabinet at `rate`, about full scale. */
 export function* spoken(
-  { cabinet }: Chip,
+  { housing }: Chip,
   { voicedAt, drawl }: Speaker,
   text: string,
   rate: number,
@@ -128,5 +128,5 @@ export function* spoken(
     samples[i] = Math.round(sample * CRUDE_LEVELS) / CRUDE_LEVELS;
   }
   yield;
-  return boxed(samples, cabinet, rate);
+  return boxed(samples, housing, rate);
 }

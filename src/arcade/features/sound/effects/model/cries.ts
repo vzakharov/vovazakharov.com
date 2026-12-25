@@ -75,7 +75,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       tone: slide(own - 4, own + 21, 11, { volume: 12, timbre, bend: 1.8 }),
     }),
   ]),
-  bounce: ({ own, timbre, nth }) => ({
+  bounce: ({ own, timbre, repeats: nth }) => ({
     tone: inTurn([own + (nth % 2) * 5], 4, { volume: 11, timbre, dies: 0.8 }),
   }),
   warp: ways('warp', [
@@ -154,7 +154,7 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
       })),
     };
   },
-  dig: ({ own, nth }) => ({
+  dig: ({ own, repeats: nth }) => ({
     burst: boom(clockOf(own) - 4 + 3 * (nth % 3), 3, 8),
   }),
   shove: ({ own }) => ({

@@ -65,15 +65,15 @@ export type Dress = (typeof DRESSES)[number];
 type Figure = { cuts: Record<4 | 6, readonly number[]>; tones: string };
 
 const WHOLE = { 4: [4], 6: [6] } as const;
-const EVEN = { 4: [2, 2], 6: [2, 2, 2] } as const;
+const BY_TWOS = { 4: [2, 2], 6: [2, 2, 2] } as const;
 
 export const BASSES = {
-  pulse: { cuts: EVEN, tones: 'RRRRRRRR' },
-  octaves: { cuts: EVEN, tones: 'RORORORO' },
+  pulse: { cuts: BY_TWOS, tones: 'RRRRRRRR' },
+  octaves: { cuts: BY_TWOS, tones: 'RORORORO' },
   fifths: { cuts: WHOLE, tones: 'R5R5' },
   gallop: { cuts: { 4: [2, 1, 1], 6: [2, 1, 1, 2] }, tones: 'RRRRRR555RRA' },
   walk: { cuts: WHOLE, tones: 'R35A' },
-  broken: { cuts: EVEN, tones: 'R5O5R5O5' },
+  broken: { cuts: BY_TWOS, tones: 'R5O5R5O5' },
   bounce: { cuts: { 4: [3, 1], 6: [4, 2] }, tones: 'ROROR5OA' },
   held: { cuts: WHOLE, tones: 'R...' },
   halves: { cuts: WHOLE, tones: 'R.5.' },

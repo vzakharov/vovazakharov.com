@@ -112,7 +112,7 @@ export function effectsOf(
         meaning,
         isCommon,
         climbed,
-        nth,
+        repeats: nth,
         dice: rolls,
       }),
     );

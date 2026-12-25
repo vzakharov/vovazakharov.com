@@ -23,6 +23,9 @@ export type Passage = {
   notes: readonly Note[];
 };
 
+/** Passages played round. */
+export type Looping = { loop: readonly Passage[] };
+
 /** What a machine's music is on: its scale and its bar. */
 export type Ground = Scaled & { metre: Metre };
 

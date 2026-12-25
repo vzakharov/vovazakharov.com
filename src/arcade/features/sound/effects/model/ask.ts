@@ -20,7 +20,7 @@ type Occasion = {
   /** The degree that the round's nearness to its aim has climbed to. */
   climbed: number;
   /** How many times it has been asked for before, of a few that are told apart. */
-  nth: number;
+  repeats: number;
   /** The machine's own dice, the same whatever happens. */
   dice: Rolls;
 };
