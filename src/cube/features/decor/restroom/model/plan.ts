@@ -5,8 +5,8 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Setting } from '@/cube/entities/world';
 
-import type { Vary } from '../lib/tools';
-import { type Bounds, clearZones, column, isClear } from './clear';
+import { type Bounds, clearZones, column, isClear } from '../../place';
+import type { Vary } from '../../tools';
 import {
   ENDS,
   footprint,
@@ -15,7 +15,7 @@ import {
   type OnSide,
   type Run,
   SIDES,
-} from './restroom-runs';
+} from './runs';
 
 /** A stall's sizes in metres, and how many stand in one bank. */
 const STALL = {
@@ -126,8 +126,10 @@ export type RestroomPlan = {
 const chosen = <T>(options: readonly T[], at: number): T | undefined =>
   options[Math.floor(at * options.length)];
 
+type VaryingLook = { at: (key: { k: number }) => number };
+
 const varying =
-  (look: { at: (key: { k: number }) => number }): Vary =>
+  (look: VaryingLook): Vary =>
   (k) =>
     look.at({ k });
 

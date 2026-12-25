@@ -15,7 +15,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf, INSIDE, overlap } from './clear';
+import { type Bounds, boundsOf, INSIDE, overlap } from '../../place';
 import { stoodIn } from './furnish';
 
 /**
@@ -24,7 +24,7 @@ import { stoodIn } from './furnish';
  * wardrobe and a bookshelf are out because their tops are above the eye and
  * their insides are painted on.
  */
-const LEFT_ON: ReturnType<typeof stoodIn>[number]['thing'][] = [
+const LEFT_ON: Array<ReturnType<typeof stoodIn>[number]['thing']> = [
   'crate',
   'cardboard-box',
   'barrel',

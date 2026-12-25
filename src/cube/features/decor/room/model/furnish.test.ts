@@ -6,8 +6,6 @@ import type { Sides } from '@/cube/shared/lib/sides';
 import { type Thing, THINGS } from '@/cube/shared/lib/thing';
 import type { Quarter, Room, Setting } from '@/cube/entities/world';
 
-import { RECIPES } from '../config/recipes';
-import { toolsFor } from '../lib/tools';
 import {
   boundsOf,
   clearZones,
@@ -16,7 +14,9 @@ import {
   isClear,
   overlap,
   within,
-} from './clear';
+} from '../../place';
+import { RECIPES } from '../../things';
+import { toolsFor } from '../../tools';
 import { furnish, furnished, MOST_QUADS } from './furnish';
 
 const room: Room = { n: 4, x: 3n, y: 5n };

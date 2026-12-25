@@ -1,10 +1,10 @@
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Quad, times, type Vec3 } from '@/cube/entities/world';
 
-import { moved } from '../lib/carry';
-import { oneOf, type Tools, type Vary } from '../lib/tools';
-import type { Bank, Stall } from '../model/restroom-plan';
-import { ENDS } from '../model/restroom-runs';
+import { moved } from '../../place';
+import { oneOf, type Tools, type Vary } from '../../tools';
+import type { Bank, Stall } from '../model/plan';
+import { ENDS } from '../model/runs';
 
 export const PORCELAIN = 0xf4_f3_ec;
 export const CHROME = 0xc4_c8_cc;

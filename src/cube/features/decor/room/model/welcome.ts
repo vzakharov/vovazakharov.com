@@ -18,7 +18,7 @@ import {
   type World,
 } from '@/cube/entities/world';
 
-import { boundsOf } from './clear';
+import { boundsOf } from '../../place';
 import { findIn, pointOn, restsAt, type Top, topsOf } from './find';
 import { stoodIn } from './furnish';
 

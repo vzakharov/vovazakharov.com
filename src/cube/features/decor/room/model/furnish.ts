@@ -7,9 +7,7 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Furnishing, type Thing, THINGS } from '@/cube/shared/lib/thing';
 import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 
-import { RECIPES } from '../config/recipes';
-import { against, carriedQuads, seen, yawed } from '../lib/carry';
-import { type Recipe, toolsFor } from '../lib/tools';
+import { against, carriedQuads, seen, yawed } from '../../place';
 import {
   type Bounds,
   boundsOf,
@@ -22,9 +20,11 @@ import {
   overlap,
   WALKWAY,
   within,
-} from './clear';
+} from '../../place';
+import { type RestroomThing, restroomThings } from '../../restroom';
+import { RECIPES } from '../../things';
+import { type Recipe, toolsFor } from '../../tools';
 import { partsOf } from './parts';
-import { restroomThings, type RestroomThing } from './restroom';
 
 /** The most quads one thing is made of, and the things of one room together, and of one restroom. */
 export const MOST_QUADS = { thing: 60, room: 250, restroom: 1500 };

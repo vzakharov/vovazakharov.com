@@ -12,7 +12,7 @@ import {
   traits,
 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf } from './clear';
+import { type Bounds, boundsOf } from '../../place';
 
 /** The planted world's setting of `room`. */
 export async function plantedSetting(room: Room): Promise<Setting> {

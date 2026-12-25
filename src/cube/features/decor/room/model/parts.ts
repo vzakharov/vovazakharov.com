@@ -2,7 +2,7 @@ import { dot3 } from '@/gpu/shared/view';
 
 import { minus, type Quad, type Vec3 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf } from './clear';
+import { type Bounds, boundsOf } from '../../place';
 
 /** How near two corners lie to be one, in the room's frame. */
 const SAME = 1e-6;

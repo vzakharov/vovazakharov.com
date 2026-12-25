@@ -11,7 +11,7 @@ import {
   under,
 } from '@/cube/entities/world';
 
-import { boundsOf, INSIDE, overlap, within } from './clear';
+import { boundsOf, INSIDE, overlap, within } from '../../place';
 import { furnish } from './furnish';
 import { boxOf, plantedSetting } from './planted.test-kit';
 import { lyingIn, welcomeIn } from './welcome';

@@ -1,6 +1,6 @@
 import type { Thing } from '@/cube/shared/lib/thing';
 
-import type { Recipe } from '../lib/tools';
+import type { Recipe } from '../../tools';
 import { CLUTTER } from './clutter';
 import { FITTINGS } from './fittings';
 import { DOMESTIC } from './home';

@@ -1,10 +1,10 @@
 import type { Quad } from '@/cube/entities/world';
 
-import { oneOf, type Tools, type Vary } from '../lib/tools';
-import type { Bank, Fitted, Row } from '../model/restroom-plan';
-import { ENDS, lengthOf } from '../model/restroom-runs';
-import { RECIPES } from './recipes';
-import { CHROME, PORCELAIN, shifted } from './restroom-stalls';
+import { RECIPES } from '../../things';
+import { oneOf, type Tools, type Vary } from '../../tools';
+import type { Bank, Fitted, Row } from '../model/plan';
+import { ENDS, lengthOf } from '../model/runs';
+import { CHROME, PORCELAIN, shifted } from './stalls';
 
 const DARK = 0x14_15_17;
 const STEEL = 0x8c_90_92;

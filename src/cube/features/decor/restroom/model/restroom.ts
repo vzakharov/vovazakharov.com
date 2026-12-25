@@ -6,19 +6,19 @@ import {
   type WallMounted,
 } from '@/cube/entities/world';
 
-import { RECIPES } from '../config/recipes';
+import { against, carriedQuads, seen } from '../../place';
+import { RECIPES } from '../../things';
+import { toolsFor } from '../../tools';
 import {
   HUNG_THINGS,
   mopOf,
   pipesOf,
   sinksOf,
   urinalsOf,
-} from '../config/restroom-fixtures';
-import { shifted, stallsOf } from '../config/restroom-stalls';
-import { against, carriedQuads, seen } from '../lib/carry';
-import { toolsFor } from '../lib/tools';
-import { type Fitted, restroomPlan } from './restroom-plan';
-import type { Side } from './restroom-runs';
+} from '../config/fixtures';
+import { shifted, stallsOf } from '../config/stalls';
+import { type Fitted, restroomPlan } from './plan';
+import type { Side } from './runs';
 
 /** What a restroom is fitted with, by name. */
 export type RestroomThing =
