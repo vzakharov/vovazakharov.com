@@ -44,6 +44,16 @@ export const SAYS = {
     'A ROW OF {W} AND {K} WITH NO GAP IS GONE.',
     'FILL A ROW FROM WALL TO WALL AND IT IS GONE.',
   ],
+  /** The same where a row goes round the middle. */
+  rings: [
+    'A FULL RING OF {W} WILL {do} {K} IN IT.',
+    'RING THE MIDDLE WITH {W} TO {do} {K} THERE.',
+    'RING THE MIDDLE, WITH NO GAP, TO {do} {K} THERE.',
+  ],
+  ringsGone: [
+    'A RING OF {W} AND {K} WITH NO GAP IS GONE.',
+    'FILL A RING RIGHT ROUND THE MIDDLE AND IT IS GONE.',
+  ],
   lands: [
     'WHERE YOU LAND, YOU LEAVE {K}.',
     'WHERE YOU COME TO REST THERE WILL BE {K}.',
@@ -51,6 +61,11 @@ export const SAYS = {
   heaps: [
     'PILE {K} UP TO THE TOP AND YOU LOSE A LIFE.',
     'NO ROOM AT THE TOP COSTS A LIFE.',
+  ],
+  /** The same where one comes in elsewhere than at the top. */
+  blocks: [
+    'PILE {K} UP TO WHERE YOU COME IN AND YOU LOSE A LIFE.',
+    'NO ROOM TO COME IN COSTS A LIFE.',
   ],
   pushes: [
     'WALK INTO {K.a} TO PUSH {K.same}.',
@@ -70,6 +85,12 @@ export const SAYS = {
     '{K:FALL} WHEN YOU DIG UNDER {K.it}.',
     'DIG UNDER {K.a} AND STAND WELL BACK.',
   ],
+  falls: ['{K:FALL} {way}.'],
+  turns: [
+    'EVERY {n} SECONDS THE ROOM TURNS ON ITS SIDE.',
+    'EVERY {n} SECONDS ANOTHER WALL IS THE FLOOR.',
+  ],
+  turnsOver: ['EVERY {n} SECONDS UP AND DOWN CHANGE PLACES.'],
   topples: [
     'PUSH {K.a} OFF AN EDGE TO BRING IT DOWN.',
     '{K:FALL} WHEN YOU PUSH {K.it} OFF.',

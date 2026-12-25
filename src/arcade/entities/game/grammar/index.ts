@@ -1,3 +1,4 @@
+export { compile } from './compile';
 export {
   type AimGene,
   type Genome,
@@ -6,16 +7,19 @@ export {
   PERILS,
   type TwistGene,
   TWISTS,
-} from './config/genes';
-export { compile } from './model/compile';
-export { complete, invent, type Misfit, type Said } from './model/invent';
-export { mended } from './model/mend';
-export { type Options, optionsFor } from './model/options';
+} from './genes';
 export {
   ANYTHING,
+  complete,
+  invent,
+  mended,
+  type Misfit,
+  type Options,
+  optionsFor,
   type Part,
   PARTS,
   type Reading,
   readSentence,
+  type Said,
   spell,
-} from './model/sentence';
+} from './sentence';

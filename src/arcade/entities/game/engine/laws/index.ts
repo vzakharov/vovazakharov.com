@@ -1,0 +1,17 @@
+export { hasPlayer, isLost, isWon, measureOf, progressOf } from './model/aims';
+export { carry, dropAll } from './model/carrying';
+export { die } from './model/effects';
+export { closeTrail, flood, LOOK, stir } from './model/matter';
+export { meet, meetAll } from './model/meeting';
+export {
+  type Bump,
+  goOn,
+  keepTrace,
+  PULL,
+  setOff,
+  tracedAt,
+} from './model/motion';
+export { enterPiece, guidePiece, holdsOf, restingCells } from './model/piece';
+export { bringIn, cellFor, happens, renew, strew } from './model/places';
+export { rally } from './model/rally';
+export { clearRows, eachRun, filledIn, type Run } from './model/rows';
