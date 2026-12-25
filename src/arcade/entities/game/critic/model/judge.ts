@@ -1,4 +1,4 @@
-import type { WithScore } from '@/arcade/shared/table';
+import type { WithScore } from '@/arcade/shared/scores';
 
 import { type Design, TICKS } from '../../design';
 import {

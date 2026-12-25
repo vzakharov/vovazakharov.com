@@ -5,4 +5,4 @@ export {
   type Row,
   SIGNED_WITH,
   type WithScore,
-} from './table';
+} from './scores';

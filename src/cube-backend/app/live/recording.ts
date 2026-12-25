@@ -1,4 +1,4 @@
-import { ranked } from '@/arcade/shared/table';
+import { ranked } from '@/arcade/shared/scores';
 import {
   type Log,
   type Outcome,

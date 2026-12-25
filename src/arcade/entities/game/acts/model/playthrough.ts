@@ -2,8 +2,16 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Seeded } from '@/kernel/shared/typings';
 
 import { TICKS } from '../../design';
+import { gameOf } from '../../engine';
 import { type Briefing, briefingOf } from './briefing';
-import { type Going, runOf, type Staged, type Ticking } from './run';
+import type { Designed } from './designs';
+import {
+  type Going,
+  runOf,
+  type Staged,
+  type Ticking,
+  type WithGame,
+} from './run';
 import type { WithActs } from './script';
 
 /** Ticks a board is held between an act's end and what follows it. */
@@ -11,6 +19,16 @@ const HELD = 2.4 * TICKS;
 
 /** Ticks the last board stays before the machine is anybody's again. */
 const PARTING = 4 * TICKS;
+
+/** An act nobody looks at. */
+export type Bare = WithGame & { inside: Bare | null };
+
+/** The acts of `designs`, to be played and not seen. */
+export const bareOf = (designs: readonly Designed[]): Bare[] =>
+  designs.map(({ design, inside }) => ({
+    game: gameOf(design),
+    inside: inside === null ? null : (bareOf([inside])[0] ?? null),
+  }));
 
 /** What a play is made of: the game's acts, and the seed its luck is thrown from. */
 export type Coin<Act> = Seeded &

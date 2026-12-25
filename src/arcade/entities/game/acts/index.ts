@@ -13,10 +13,10 @@ export {
   playthroughOf,
 } from './model/playthrough';
 export {
-  type Pressed,
   type Presses,
   pressesRead,
   pressing,
+  type Replayable,
 } from './model/presses';
 export { type Run, runOf, type Staged } from './model/run';
 export {

@@ -5,7 +5,7 @@ import {
   ranked,
   type Row,
   SIGNED_WITH,
-} from '@/arcade/shared/table';
+} from '@/arcade/shared/scores';
 import { doorsOf, readScript } from '@/arcade/entities/game';
 
 import type { Cast, Held } from '../../holding';

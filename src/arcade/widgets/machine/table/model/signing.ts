@@ -1,5 +1,5 @@
 import type { Glass } from '@/arcade/shared/glass';
-import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/table';
+import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/scores';
 import { PAD } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
 
@@ -173,7 +173,10 @@ export function signingOf(
           break;
         }
         const says = [worth, told];
-        picture.paint({ ...scene, heading: OVER_SCORE, says, choices: [] }, glass);
+        picture.paint(
+          { ...scene, heading: OVER_SCORE, says, choices: [] },
+          glass,
+        );
         break;
       }
       default: {

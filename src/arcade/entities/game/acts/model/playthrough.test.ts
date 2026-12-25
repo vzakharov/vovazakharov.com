@@ -6,8 +6,12 @@ import { chanceAt } from '@/arcade/shared/chance';
 
 import { TELL_NOBODY } from '../../engine';
 import { designsOf } from './designs';
-import { type Bare, bareOf } from './outcome';
-import { type Playthrough, playthroughOf } from './playthrough';
+import {
+  type Bare,
+  bareOf,
+  type Playthrough,
+  playthroughOf,
+} from './playthrough';
 import { type Presses, pressesRead, pressing } from './presses';
 import { completeScript, readScript } from './script';
 

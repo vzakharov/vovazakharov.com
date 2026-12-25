@@ -1,4 +1,4 @@
-import type { Row } from '@/arcade/shared/table';
+import type { Row } from '@/arcade/shared/scores';
 
 import { type Canvas, frame } from '../../canvas';
 import { INK, WRITTEN } from '../../colour';

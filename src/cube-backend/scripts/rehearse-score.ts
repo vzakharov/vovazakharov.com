@@ -114,7 +114,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   // The play runs on for as long as its end is on the glass, and no longer.
   await once(async () => {
     const ran = (await lastPlay(page))?.until;
-    await sleep(1500 / SLOWED);
+    await page.drawn(8);
     return (await lastPlay(page))?.until === ran;
   }, 'The end of the play stays on the glass');
   await shoot('asks');

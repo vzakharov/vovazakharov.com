@@ -2,7 +2,7 @@ import type { Timed } from '@/kernel/shared/typings';
 
 import type { Point as Spot } from '@/scene/shared/lib/plane';
 
-import type { Row } from '@/arcade/shared/table';
+import type { Row } from '@/arcade/shared/scores';
 import type { Game, Happening, KindId, World } from '@/arcade/entities/game';
 
 /** Something that has just happened at a place in cells, for as long as it is worth a flash. */
