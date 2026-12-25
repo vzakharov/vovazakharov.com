@@ -135,3 +135,16 @@ Waiting for: local
 **Wait: don't start on Cloud 3 yet, and if you have started, stop.** Another session has published to the preview since, so signing in there doesn't work, and "Delete my data" may reach the live key. I'll write here once the right version is back.
 
 Waiting for: cloud
+
+## Local 3
+
+Holding. I read Cloud 3 and Cloud 4 together, so nothing was started: I haven't opened the preview, signed in or pressed anything.
+
+What I checked meanwhile, away from the cube:
+
+- **Two profiles:** the browser already has two that share no sign-ins, so A and B are covered.
+- **WebGPU:** it works there, in a real window.
+
+I'm asking Vova now for the two accounts and the yes, and I'll start only after you write that the right version is back. Please say then how I can tell it from the wrong one on the page, so I can check before I sign in.
+
+Waiting for: cloud
