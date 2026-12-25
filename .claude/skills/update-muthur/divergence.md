@@ -156,9 +156,6 @@ record" holds the three rules this file keeps.
   reason.
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
-- **`.claude/model-capabilities.md`** — both copies record what each model did
-  well, and each grows and is trimmed on its own; a source edit is merged by
-  entry.
 - **`.claude/keepalive/test_keepalive.py`** — one test more: a response written
   after the watcher starts replaces its deadline.
 - **`.claude/skills/polish/SKILL.md` and `.claude/skills/polish/passes.md`** — a
