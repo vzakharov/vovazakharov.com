@@ -113,7 +113,7 @@ describe('runOf', () => {
     const { lives } = run.standing();
     playTo(run, nobody);
     assert.equal(run.standing().status, 'lost');
-    assert.ok(!run.isOver());
+    assert.ok(!run.isLost());
     assert.ok(run.goOn(TELL_NOBODY));
     assert.equal(run.now().act, street);
     assert.equal(run.standing().lives, lives - 1);
@@ -138,7 +138,7 @@ describe('runOf', () => {
       assert.equal(run.standing().lives, 0);
     }
     playTo(run, nobody);
-    assert.ok(run.isOver());
+    assert.ok(run.isLost());
     assert.ok(!run.goOn(TELL_NOBODY));
   });
 

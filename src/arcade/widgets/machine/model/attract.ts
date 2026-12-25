@@ -27,9 +27,6 @@ const DEMO = 24;
 /** How long the glass is held once the expert's round is over: less than a session waits to go on. */
 const PARTING = 2;
 
-/** How far a clock may leap, in seconds, before the play is wound there from its beginning. */
-const LEAP = 1;
-
 /** How many scores the table has. */
 const LISTED = 8;
 
@@ -73,7 +70,8 @@ function turnOf({ verdicts }: Held, act: Cast): Turn {
 /**
  * What a machine shows while nobody plays, as a function of the clock alone:
  * its name, how it is played, the expert at it, and the best scores by turns;
- * where it has several acts, another of them each time round.
+ * where it has several acts, another of them each time round. Whoever comes
+ * while the expert is at it sees the play so far run past in a moment.
  */
 export function attracting(held: Held, bestOf: () => number | null): Attract {
   const { text, picture, acts, kin } = held;
@@ -83,30 +81,25 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
   const { number } = readScript(text);
   const ahead = rollsOf(number).share('ahead') * cycle;
   const hands = expertsHands(held);
-  let playing: { act: Cast; session: Session<Cast>; ran: number } | null = null;
+  const demoOf = (act: Cast): Session<Cast> =>
+    sessionOf({
+      acts: [act],
+      voiceOf: () => null,
+      seed: CRITIC_SEED,
+      areDoorsAlike: true,
+      says: {
+        won: ({ words }) => words.won,
+        lost: ({ words }) => words.lost,
+      },
+    });
+  let playing: { act: Cast; session: Session<Cast> } | null = null;
 
   const paintDemo = (act: Cast, at: number, glass: Glass): void => {
-    const isOn = playing?.act === act;
-    if (
-      playing === null ||
-      !isOn ||
-      at < playing.ran ||
-      at > playing.ran + LEAP
-    ) {
-      const session = sessionOf({
-        acts: [act],
-        voiceOf: () => null,
-        seed: CRITIC_SEED,
-        areDoorsAlike: true,
-        says: {
-          won: ({ words }) => words.won,
-          lost: ({ words }) => words.lost,
-        },
-      });
-      playing = { act, session, ran: 0 };
+    // The expert plays every time alike, so an earlier time round goes on as well.
+    if (playing?.act !== act || playing.session.ticks() > at * TICKS) {
+      playing = { act, session: demoOf(act) };
     }
-    playing.session.run(at - playing.ran, hands);
-    playing.ran = at;
+    playing.session.reach(at, hands);
     playing.session.paint(glass);
   };
 

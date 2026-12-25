@@ -31,18 +31,26 @@ type Scene<Act> = {
   out: Scene<Act> | null;
 };
 
-/** A whole game under way, act after act and behind its doors. */
-export type Run<Act> = {
+/** How a whole game goes. */
+export type Going = {
+  /** The lives and the round are the game's, the rest is the act's. */
+  standing: () => Standing;
+  /** Whether the last life is spent, and nothing follows. */
+  isLost: () => boolean;
+};
+
+/** A game that goes on by ticks. */
+export type Ticking<Act> = Going & {
   /** The act that is on, and how it stands. */
   now: () => { act: Act; world: World };
-  /** Runs the act that is on by one tick; nothing once it is over. */
+  /** Runs one tick on, with `input`, `PAD`'s bits, held on the panel. */
   tick: (input: number, tell: Tell) => void;
-  /** How the whole game stands: the lives and the round are the game's, the rest the act's. */
-  standing: () => Standing;
+};
+
+/** A whole game under way, act after act and behind its doors; once an act is over, no tick runs until `goOn`. */
+export type Run<Act> = Ticking<Act> & {
   /** Goes on to what follows an act that is over; false where nothing does, the last life being spent. */
   goOn: (tell: Tell) => boolean;
-  /** Whether nothing follows. */
-  isOver: () => boolean;
 };
 
 /** Seeds between two games behind doors of one act: another lie of the same land behind each. */
@@ -150,6 +158,6 @@ export function runOf<Act extends Staged<Act>>(
       now = sceneOf(actOf(round), seed, { score, lives }, null);
       return true;
     },
-    isOver: () => now.out === null && !isUnderWay(now.world) && next() === null,
+    isLost: () => now.out === null && !isUnderWay(now.world) && next() === null,
   };
 }

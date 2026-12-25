@@ -40,12 +40,21 @@ function seen(machine: Machine, clocks: readonly number[]): Uint8ClampedArray {
   return glass.pixels;
 }
 
+/** More looks than any play so far takes to run past somebody who has just come. */
+const LOOKS = 100;
+
 describe('createMachines', () => {
   it('shows whoever passes the same glass, whenever they came', () => {
     const [stood, came] = [machineAt('3'), machineAt('3')];
     for (let now = 5000; now < 5048; now += 6) {
       const before = Array.from({ length: 30 }, (_, nth) => now - 6 + nth / 5);
-      assert.deepEqual(seen(came, [now]), seen(stood, [...before, now]));
+      assert.deepEqual(
+        seen(
+          came,
+          Array.from({ length: LOOKS }, () => now),
+        ),
+        seen(stood, [...before, now]),
+      );
     }
   });
 
