@@ -103,8 +103,8 @@ export function withoutAct({ number, acts }: Script, nth: number): Script {
 
 /** `script` with the next number after its own whose dice let all of its words stand. */
 export function withOtherDice(script: Script): Script {
-  const own = Number(script.number);
-  for (let nth = 1; nth <= NUMBERS; nth += 1) {
+  const own = BigInt(script.number);
+  for (let nth = 1n; nth <= NUMBERS; nth += 1n) {
     const other = { ...script, number: String(own + nth) };
     if (scriptOf(spellScript(other)) !== null) return other;
   }
