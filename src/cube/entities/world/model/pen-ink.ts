@@ -85,6 +85,19 @@ const SETS: Record<PenKind, readonly Come[]> = {
     0x80_85_8c,
     0x26_26_2a,
   ),
+  // Reds first, by how many wear them, the pinks and a nude; and one black.
+  lipstick: [
+    [0xb8_10_1e, 6],
+    [0x8c_14_2a, 5],
+    [0xe2_52_40, 4],
+    [0x5c_10_22, 4],
+    [0xc6_1c_6a, 3],
+    [0x5a_20_4c, 3],
+    [0xc9_5f_72, 3],
+    [0x9a_4a_30, 3],
+    [0xb4_74_5c, 3],
+    [0x1e_14_18, 1],
+  ],
 };
 
 /**

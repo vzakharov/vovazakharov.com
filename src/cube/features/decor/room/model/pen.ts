@@ -53,9 +53,10 @@ const NARROWEST =
   2 * Math.max(...Object.values(PEN_SHAPES).map(({ wide }) => wide));
 
 /**
- * What somebody writes at, and with what. Every kind of pen costs the same, so
- * these odds are set, beside the kinds `strewn` on some floors, to have all four
- * about as common over the whole cube.
+ * What somebody writes at, or makes their face up at, and with what. Every kind
+ * of pen costs the same, so these odds are set, beside those of what is `LOST`
+ * and the kinds `strewn` on some floors, to have all of them about as common
+ * over the whole cube.
  */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
   desk: { kinds: often({ ballpoint: 3, pencil: 2 }), among: BY_WRITING },
@@ -64,7 +65,18 @@ const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
     among: BY_WRITING,
   },
   whiteboard: { kinds: ['marker'], among: 3 },
+  mirror: { kinds: ['lipstick'], among: BY_WRITING },
+  sinks: { kinds: ['lipstick'], among: BY_WRITING },
 };
+
+/** What pens are lost anywhere else: there are so many mirrors that few lipsticks are. */
+const LOST = often({
+  ballpoint: 6,
+  marker: 6,
+  pencil: 6,
+  crayon: 5,
+  lipstick: 1,
+});
 
 const Rolls = roll.struct({
   pen: roll.struct({
@@ -106,9 +118,13 @@ export const writtenAt = (
     .filter(({ thing }) => WRITTEN_AT[thing]?.kinds.includes(kind) ?? false)
     .map((desk) => topsUp(desk, NARROWEST).map((top) => occupied(find, top)));
 
+/** How many of its lengths deep a top is where a pen may lie any way on it. */
+const ROOMY = 1.5;
+
 /**
  * Which way a pen as `long` as that lies on `quad`: any, as `yaw` has it, or
- * one of the two along it where it is too narrow for the rest, as a tray is.
+ * one of the two along it where it is too narrow for the rest, as a tray is and
+ * the shelf under a mirror.
  */
 function wayOn(
   { corners: [a, b, c] }: Quad,
@@ -118,7 +134,7 @@ function wayOn(
   const [across, along] = [minus(b, a), minus(c, b)];
   const isAcross = Math.hypot(...across) > Math.hypot(...along);
   const [longer, shorter] = isAcross ? [across, along] : [along, across];
-  if (Math.hypot(...shorter) > long) return yaw;
+  if (Math.hypot(...shorter) > ROOMY * long) return yaw;
   return Math.atan2(longer[2], longer[0]) + (yaw < Math.PI ? 0 : Math.PI);
 }
 
@@ -136,7 +152,7 @@ export function penIn(
   { decor, strewn = [] }: Furnished,
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
-  const lost = strewn.length === 0 ? PEN_KINDS : strewn;
+  const lost = strewn.length === 0 ? LOST : strewn;
   const leftAt = (thing: Stood['thing']): readonly PenKind[] => {
     const { kinds, among } = WRITTEN_AT[thing] ?? {
       kinds: LEFT_ON.has(thing) ? lost : [],
@@ -146,8 +162,10 @@ export function penIn(
   };
   const isLost = pen.here * ANYWHERE < 1;
   // Standing a room's things is most of the work, and few rooms have any need of it.
-  if (!isLost && !decor.some(({ thing }) => leftAt(thing).length > 0))
-    return null;
+  const named: ReadonlyArray<Stood['thing']> = setting.isRestroom
+    ? ['sinks']
+    : decor.map(({ thing }) => thing);
+  if (!isLost && !named.some((thing) => leftAt(thing).length > 0)) return null;
   const things = stoodIn(setting, decor);
   const all = things.flatMap(({ quads }) => quads);
   const places = [

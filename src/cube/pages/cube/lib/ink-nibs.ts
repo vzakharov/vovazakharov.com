@@ -109,4 +109,27 @@ export const NIBS: Record<PenKind, Nib> = {
       bite: 1 + 0.4 * place ** 4,
     })),
   },
+  // Grease laid on over the tooth, not into it: a smear with soft sides, and
+  // on that the stick's own streaks, breaking off where it goes too fast to
+  // leave enough of itself.
+  lipstick: {
+    wide: { slow: 26, fast: 21 },
+    varies: 0.08,
+    tapers: 0.3,
+    gains: { flow: 0.07, slow: 0.2 },
+    skips: { slow: 0.2, more: 0.75 },
+    grain: 4,
+    hop: 2,
+    shows: 0.5,
+    keeps: 0.74,
+    threads: [
+      { covers: 1, beside: 0, inks: 0.45, bite: 0.5 },
+      { covers: 0.88, beside: 0.01, inks: 0.7, bite: 0.35 },
+      { covers: 0.1, beside: -0.34, inks: 0.94, bite: 0.6 },
+      { covers: 0.2, beside: -0.18, inks: 1, bite: 0.6 },
+      { covers: 0.07, beside: -0.01, inks: 0.9, bite: 0.9 },
+      { covers: 0.22, beside: 0.16, inks: 0.86, bite: 0.7 },
+      { covers: 0.1, beside: 0.33, inks: 1.02, bite: 0.6 },
+    ],
+  },
 };

@@ -7,8 +7,14 @@ import {
   type Find,
   lyingAt,
   type LyingPen,
+  maze,
+  mazeDoored,
   penQuads,
+  planted,
+  restroomBy,
   type Setting,
+  settingOf,
+  traits,
 } from '@/cube/entities/world';
 
 import { type Bounds, boundsOf, INSIDE, overlap, within } from '../../place';
@@ -41,6 +47,7 @@ const STORE: Furnished = {
 };
 const OFFICE: Furnished = { decor: [{ thing: 'desk', perRoom: 0.7 }] };
 const LECTURES: Furnished = { decor: [{ thing: 'whiteboard', perRoom: 0.4 }] };
+const BATHROOM: Furnished = { decor: [{ thing: 'mirror', perRoom: 0.7 }] };
 const NURSERY: Furnished = {
   strewn: ['crayon'],
   decor: [
@@ -56,8 +63,12 @@ type Found = {
   pen: LyingPen;
 };
 
-const search = (furnished: Furnished, grains = GRAINS): Found[] =>
-  Array.from({ length: grains }, (_, grain) => shut(grain)).flatMap(
+const search = (
+  furnished: Furnished,
+  grains = GRAINS,
+  set: (grain: number) => Setting = shut,
+): Found[] =>
+  Array.from({ length: grains }, (_, grain) => set(grain)).flatMap(
     (setting) => {
       const find = findIn(setting, furnished.decor);
       const pen = penIn(setting, find, furnished);
@@ -65,12 +76,33 @@ const search = (furnished: Furnished, grains = GRAINS): Found[] =>
     },
   );
 
+/** The first restroom of floor 10, laid out as `grain` has it. */
+function restroom(grain: number): Setting {
+  const rolled = maze(planted.seed);
+  const found = restroomBy(rolled, { n: 10, x: 0n, y: 0n });
+  if (found === null) throw new Error('No restroom where one was');
+  return {
+    ...settingOf(mazeDoored(rolled), traits(planted.seed), found.room, null),
+    grain,
+  };
+}
+
 const office = search(OFFICE);
 const lab = search(LAB, GRAINS / 2);
 const lectures = search(LECTURES, GRAINS / 2);
+const bathroom = search(BATHROOM, GRAINS / 2);
+const restrooms = search(OFFICE, GRAINS / 10, restroom);
 const store = search(STORE, MORE_GRAINS);
 const nursery = search(NURSERY, MORE_GRAINS);
-const everywhere = [office, lab, lectures, store, nursery].flat();
+const everywhere = [
+  office,
+  lab,
+  lectures,
+  bathroom,
+  restrooms,
+  store,
+  nursery,
+].flat();
 
 /** What `pen` takes up where it lies. */
 const spaceOf = (pen: LyingPen): Bounds =>
@@ -126,10 +158,32 @@ describe('penIn', () => {
     areShared(lab, { ballpoint: 3, pencil: 2, marker: 2 });
   });
 
+  it('is a lipstick under every seventh mirror, and by the sinks of every seventh restroom', () => {
+    const mirrored = having(BATHROOM, 'mirror', GRAINS / 2);
+    const shares = [
+      bathroom.length / mirrored,
+      restrooms.length / (GRAINS / 10),
+    ];
+    for (const share of shares) {
+      assert.ok(7 * share > 0.8 && 7 * share < 1.1, shares.join(', '));
+    }
+    for (const each of [...bathroom, ...restrooms]) {
+      assert.equal(each.pen.kind, 'lipstick');
+      const under = thingsUnder(each);
+      assert.ok(under.includes('mirror') || under.includes('sinks'));
+    }
+  });
+
   it('is of any kind on anything else, five times as rarely', () => {
     const share = (35 * store.length) / MORE_GRAINS;
     assert.ok(share > 0.7 && share < 1.1, String(share));
-    areShared(store, { ballpoint: 1, marker: 1, pencil: 1, crayon: 1 });
+    areShared(store, {
+      ballpoint: 6,
+      marker: 6,
+      pencil: 6,
+      crayon: 5,
+      lipstick: 1,
+    });
     for (const each of store) assert.ok(thingsUnder(each).length > 0);
   });
 

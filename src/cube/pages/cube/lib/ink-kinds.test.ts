@@ -66,7 +66,8 @@ describe('the line of each kind', () => {
     });
   }
 
-  it('is wide in a marker and a crayon and thin in a pencil, beside a ballpoint’s', () => {
+  it('is widest in a lipstick, wide in a marker and a crayon and thin in a pencil, beside a ballpoint’s', () => {
+    assert.ok(across('lipstick') > 1.2 * across('marker'));
     assert.ok(across('marker') > 2.5 * across('ballpoint'));
     assert.ok(across('crayon') > 2.5 * across('ballpoint'));
     assert.ok(across('pencil') < across('ballpoint'));
@@ -84,6 +85,14 @@ describe('the line of each kind', () => {
     assert.ok(thin !== undefined && thick !== undefined && thin > 0.9 * thick);
   });
 
+  it('is of more and less grease across a lipstick’s, and hardly broken up', () => {
+    for (const apart of [SLOW, FAST]) {
+      const { covers } = lookOf('lipstick', apart);
+      assert.ok(covers > 0.8, String(covers));
+      assert.ok(inked([straightIn('lipstick', apart)]).tones.size > 3);
+    }
+  });
+
   it('is darker in a pencil where that goes slowly', () => {
     const [slow, fast] = [lookOf('pencil', SLOW), lookOf('pencil', FAST)];
     assert.ok(slow.stands > 1.3 * fast.stands);
@@ -97,7 +106,7 @@ describe('the line of each kind', () => {
   });
 
   it('ends round in every kind but a ballpoint, half its width past its last point', () => {
-    for (const kind of ['marker', 'pencil', 'crayon'] as const) {
+    for (const kind of ['marker', 'pencil', 'crayon', 'lipstick'] as const) {
       const { points } = waveIn(kind);
       const end = points.at(-2) ?? 0;
       const xs = inked([waveIn(kind)])
