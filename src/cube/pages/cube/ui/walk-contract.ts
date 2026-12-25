@@ -7,6 +7,7 @@ import type { PillPrompt } from './pill-prompt';
 import type { WithHeld } from './use-inventory';
 import type { BoxHooks, WithBoxOut } from './use-matchboxes';
 import type { Deathly } from './walk-death';
+import type { SheetHooks } from './walk-sheet';
 
 /**
  * What a press of the hand does where the body stands, a sign aside, what
@@ -16,12 +17,14 @@ export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
 /**
  * The scene walked, which a button on screen can answer a question and
- * do as a key does in, and the page order a matchbox in.
+ * do as a key does in, and the page order a matchbox in, or have the sheet that
+ * is out pinned up where the player stands.
  */
 export type Walk = CubeScene &
   Pressing & {
     answer: (said: Said) => void;
     order: (order: MatchOrder) => void;
+    pin: () => void;
   };
 
 /** What a player has, and which matchbox of it is in their hands. */
@@ -54,6 +57,7 @@ export type Handed = {
 export type Hooks = Scripted &
   Deathly &
   BoxHooks &
+  SheetHooks &
   Handed & {
     setFloor: (n: number | null) => void;
     setFailure: (error: Error) => void;

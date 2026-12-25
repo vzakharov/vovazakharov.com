@@ -69,6 +69,10 @@ export const handOver = (
       jot: () => {
         assert.fail('had a sheet out');
       },
+      drawn: () => assert.fail('looked at a sheet'),
+      hang: () => {
+        assert.fail('hung a drawing');
+      },
       ...handing,
     },
   );

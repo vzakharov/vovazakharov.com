@@ -12,6 +12,7 @@ import type {
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 
+import type { WithHung } from '../lib/drawings';
 import type { OutsideLens } from '../lib/outside-lens';
 import type { AtHand, ScenePlay } from '../lib/play';
 import type { Building, Known } from './cube-mesh';
@@ -66,6 +67,7 @@ export type CubeOptions = Building &
   WithAltered &
   WithOffHook &
   WithVisitors &
+  WithHung &
   Clocked & {
     start: Pose;
     onFrame: FrameHook;

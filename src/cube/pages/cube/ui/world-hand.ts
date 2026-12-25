@@ -29,12 +29,18 @@ import { keyed, slotKeyOf, successorOf } from '../lib/slots';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 import type { Handed } from './walk-contract';
+import type { Hanging } from './walk-sheet';
 
 /** Seconds what came of an act stays told. */
 const SAID_FOR = 4;
 
 /** What the hand has the page do; `show` hears of a prompt at the first frame, and then only when it changes. */
-type Handing = Handed & { show: (prompt: MatchesPrompt | null) => void };
+type Handing = Handed &
+  Hanging & { show: (prompt: MatchesPrompt | null) => void };
+
+/** Leaves the lines of a drawing out of what is written down of a question, which its room tells from others. */
+const unlessDrawn = (key: string, value: unknown): unknown =>
+  key === 'strokes' ? undefined : value;
 
 const roomOf = ({ n, x, y }: Room): Room => ({ n, x, y });
 
@@ -44,7 +50,10 @@ const roomOf = ({ n, x, y }: Room): Room => ({ n, x, y });
  * act asks, its answer, what it has taken, the matchbox that is out, the match
  * that is struck, and what to show.
  */
-export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
+export function worldHand(
+  link: WorldLink,
+  { show, signIn, jot, drawn, hang }: Handing,
+) {
   const { altered, took } = ownWorld(link);
   /** What it has asked for and not been told of, by `thingKey`. */
   const awaited = new Set<string>();
@@ -102,22 +111,24 @@ export function worldHand(link: WorldLink, { show, signIn, jot }: Handing) {
 
   /** Asks what `player` waits to be told of, once. */
   const askFor = (player: Player): void => {
-    const put = askedBy(player);
+    const put = askedBy(player, drawn);
     if (put === null) {
       question = null;
       return;
     }
-    const about = JSON.stringify(put);
+    const about = JSON.stringify(put, unlessDrawn);
     if (question?.about === about) return;
     const asked: typeof question = { about, told: null };
     question = asked;
-    const find = put.do === 'light' ? null : (player.found?.find ?? null);
+    const isTaking = put.do === 'take' || put.do === 'pick';
+    const find = isTaking ? (player.found?.find ?? null) : null;
     if (find !== null) awaited.add(thingKey(find));
     ask(put, (why) => {
       if (find !== null) {
         awaited.delete(thingKey(find));
         if (why === null) take(find);
       }
+      if (put.do === 'pin' && why === null) hang(put.room, put.strokes);
       asked.told = why === null ? 'done' : 'refused';
     });
   };

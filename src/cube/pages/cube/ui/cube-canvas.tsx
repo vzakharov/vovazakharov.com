@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Lots, SignKind } from '@/cube/entities/world';
@@ -12,6 +13,7 @@ import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { AccountDialog, type AccountWorded } from './account-dialog';
+import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
@@ -33,6 +35,7 @@ import { useHold, type WithMenu } from './use-hold';
 import { useInventory } from './use-inventory';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
+import { useSceneReads } from './use-scene-reads';
 import { useSheet } from './use-sheet';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
@@ -116,8 +119,9 @@ export function CubeCanvas({
   const {
     hasSheet,
     out: sheetOut,
+    shown: sheetShown,
+    hooks: sheetHooks,
     jot,
-    putAway: putSheetAway,
   } = useSheet(hold, isHeld);
   const inventory = useInventory(hold, isHeld);
   const {
@@ -142,15 +146,7 @@ export function CubeCanvas({
   const { offer, onClose: closeOffer } = sale;
   const sceneRef = useRef<Walk | null>(null);
   const { visit, goOn } = useVisit({ gone });
-  // Stable, so the meter's window does not restart on every render here.
-  const passTimes = useCallback(
-    () => sceneRef.current?.passTimes() ?? null,
-    [],
-  );
-  const timing = useCallback((on: boolean) => {
-    sceneRef.current?.timing(on);
-  }, []);
-  const here = useCallback(() => sceneRef.current?.here() ?? null, []);
+  const { here, ...timed } = useSceneReads(sceneRef);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
@@ -164,7 +160,7 @@ export function CubeCanvas({
       closeOffer();
       closeAccount();
       closeInventory();
-      putSheetAway();
+      sheetShown.onClose();
     };
   });
 
@@ -206,6 +202,7 @@ export function CubeCanvas({
             setPill,
             setMatches,
             ...boxHooks,
+            ...sheetHooks,
             openInventory,
             carry,
             setFree,
@@ -243,6 +240,7 @@ export function CubeCanvas({
     cover,
     lift,
     boxHooks,
+    sheetHooks,
   ]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
@@ -275,77 +273,80 @@ export function CubeCanvas({
     <>
       {drawn}
       {veil}
-      {floor !== null && (
-        <p className={classes['floor']} aria-live="polite">
-          {fillSlots(floorLine, { floor })}
-        </p>
-      )}
-      {touch && free && !paused && (
-        <div className={classes['corner']}>
-          <button type="button" className={classes['menu']} onClick={onMenu}>
-            {tapped.menu}
-          </button>
-          <button
-            type="button"
-            className={classes['menu']}
-            onClick={openOwnInventory}
-          >
-            {inventoryCopy.title}
-          </button>
-        </div>
-      )}
-      <FrameRate {...{ passTimes, timing }} />
-      <ToldLine
-        {...{ gift }}
-        isHome={visit.start?.ashore === null}
-        copy={toldCopy}
-        onThanked={world.thanked}
-      />
-      {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
-      <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
-        {isPlaying && (
-          <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+      {/* What is told over the walk gives way to the sheet, which is seen over it too. */}
+      <div
+        className={cx(classes['over'], sheetOut !== null && classes['hush'])}
+      >
+        {floor !== null && (
+          <p className={classes['floor']} aria-live="polite">
+            {fillSlots(floorLine, { floor })}
+          </p>
         )}
-        {touch && isPlaying && (
-          <HandButtons
-            hasBox={out !== null}
-            {...{ hasSheet }}
-            copy={tapped.hands}
-            onPress={(what) => {
-              sceneRef.current?.press(what);
+        {touch && free && !paused && (
+          <CornerButtons
+            copy={{
+              ...pick(tapped, 'menu'),
+              inventory: inventoryCopy.title,
             }}
-            onJot={() => {
-              jot(null);
+            {...{ onMenu }}
+            onInventory={openOwnInventory}
+          />
+        )}
+        <FrameRate {...timed} />
+        <ToldLine
+          {...{ gift }}
+          isHome={visit.start?.ashore === null}
+          copy={toldCopy}
+          onThanked={world.thanked}
+        />
+        {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
+        <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+          {isPlaying && (
+            <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+          )}
+          {touch && isPlaying && (
+            <HandButtons
+              hasBox={out !== null}
+              {...{ hasSheet }}
+              copy={tapped.hands}
+              onPress={(what) => {
+                sceneRef.current?.press(what);
+              }}
+              onJot={() => {
+                jot(null);
+              }}
+            />
+          )}
+        </Atlas>
+        <Hint
+          prompt={offer === null && !inventoryOpen ? matches : null}
+          isTaxRead={isRead && offer === null && !inventoryOpen}
+          onBack={goOn}
+          {...{ pill, isHandsUp }}
+          copy={hints}
+          {...pick(offerCopy, 'cubles')}
+          answers={touch ? tapped.answers : KEYS}
+          onAnswer={(said) => {
+            sceneRef.current?.answer(said);
+          }}
+          onAway={() => {
+            if (!isHeld()) sceneRef.current?.order('away');
+          }}
+        >
+          {offer === null
+            ? pressHint(hints, { inReach, atDoor: door, way })
+            : ''}
+        </Hint>
+        <MatchboxRow {...{ boxes, presses, out }} />
+        {touch && !toldControls && free && (
+          <TouchControls
+            copy={controls}
+            onShown={() => {
+              setToldControls(true);
             }}
           />
         )}
-      </Atlas>
-      <Hint
-        prompt={offer === null && !inventoryOpen ? matches : null}
-        isTaxRead={isRead && offer === null && !inventoryOpen}
-        onBack={goOn}
-        {...{ pill, isHandsUp }}
-        copy={hints}
-        {...pick(offerCopy, 'cubles')}
-        answers={touch ? tapped.answers : KEYS}
-        onAnswer={(said) => {
-          sceneRef.current?.answer(said);
-        }}
-        onAway={() => {
-          if (!isHeld()) sceneRef.current?.order('away');
-        }}
-      >
-        {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
-      </Hint>
-      <MatchboxRow {...{ boxes, presses, out }} />
-      {touch && !toldControls && free && (
-        <TouchControls
-          copy={controls}
-          onShown={() => {
-            setToldControls(true);
-          }}
-        />
-      )}
+      </div>
       <SaleOffer
         {...sale}
         {...pick(denials, 'away')}
@@ -377,10 +378,13 @@ export function CubeCanvas({
       />
       <SheetInHand
         out={sheetOut}
+        {...sheetShown}
         {...{ denials }}
         copy={jotterCopy}
         {...pick(offerCopy, 'cubles')}
-        onClose={putSheetAway}
+        onPin={() => {
+          sceneRef.current?.pin();
+        }}
       />
       <AccountDialog
         opened={accountOpen}

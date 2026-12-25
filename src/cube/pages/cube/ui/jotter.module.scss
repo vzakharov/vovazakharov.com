@@ -3,8 +3,15 @@
 // How far the pen in use stands out of its row.
 $raised: 10px;
 
-// The sheet on a dark desk: opaque, since the walk behind it is not drawn
-// meanwhile.
+// A phone laid on its side, where height is what there is least of.
+@mixin on-its-side {
+  @media (height <= 520px) and (orientation: landscape) {
+    @content;
+  }
+}
+
+// Over the walk, where the hands hold the sheet: a shade behind what can be
+// done with it, and nothing else of its own.
 .jotter {
   width: 100%;
   max-width: none;
@@ -12,27 +19,64 @@ $raised: 10px;
   max-height: none;
   padding: 0;
   overflow: hidden;
+  isolation: isolate;
   border: 0;
+  background: none;
+  color: rgb(255 255 255 / 92%);
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+
+  &::backdrop {
+    background: none;
+  }
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(0 0 0 / 78%) 0,
+      rgb(0 0 0 / 55%) 110px,
+      transparent 260px
+    );
+    pointer-events: none;
+    content: '';
+    animation: jotter-in 400ms ease-out;
+
+    @include on-its-side {
+      background: linear-gradient(
+        to right,
+        rgb(0 0 0 / 70%) 0,
+        transparent 34%,
+        transparent 66%,
+        rgb(0 0 0 / 70%) 100%
+      );
+    }
+  }
+}
+
+// The sheet on a dark desk: opaque, since the walk behind it is not drawn
+// meanwhile.
+.flat {
   background: radial-gradient(
     ellipse at 50% 38%,
     rgb(44 46 52 / 100%) 0%,
     rgb(18 19 23 / 100%) 62%,
     rgb(6 6 9 / 100%) 100%
   );
-  color: rgb(255 255 255 / 92%);
-  font:
-    15px / 1.5 system-ui,
-    sans-serif;
+  text-shadow: none;
 
-  &::backdrop {
-    background: none;
+  &::before {
+    content: none;
   }
 }
 
-// A phone laid on its side, where height is what there is least of.
-@mixin on-its-side {
-  @media (height <= 520px) and (orientation: landscape) {
-    @content;
+@keyframes jotter-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -84,9 +128,17 @@ $raised: 10px;
 
 .sheet {
   position: relative;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 60%),
-    0 14px 50px rgb(0 0 0 / 55%);
+
+  .flat & {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 60%),
+      0 14px 50px rgb(0 0 0 / 55%);
+  }
+}
+
+// What is drawn is on the sheet in the hands while that is on its way.
+.away {
+  visibility: hidden;
 }
 
 .layer {
@@ -122,6 +174,25 @@ $raised: 10px;
   display: flex;
   gap: 4px 8px;
   align-items: center;
+}
+
+.pens,
+.penless,
+.tools,
+.more,
+.way {
+  animation: jotter-in 400ms ease-out;
+}
+
+// Each keeps its place, so that the sheet keeps its own: nothing draws on the
+// back of it, and nothing more is done with one put away.
+.turned :is(.pens, .penless, .tools),
+.going :is(.pens, .penless, .tools, .more, .way) {
+  visibility: hidden;
+}
+
+.going::before {
+  content: none;
 }
 
 .penless {
@@ -259,6 +330,10 @@ $raised: 10px;
   text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
+
+  @media (width <= 560px) {
+    padding-inline: 10px;
+  }
 
   &:hover:enabled,
   &:focus-visible {

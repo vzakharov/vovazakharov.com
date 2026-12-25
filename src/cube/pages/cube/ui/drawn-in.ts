@@ -7,7 +7,7 @@ import {
   STROKES,
 } from '@/cube/shared/backend-protocol';
 
-import { type DrawingOf, openDrawings } from '../lib/drawings';
+import { type DrawingOf, openDrawings, type WithHung } from '../lib/drawings';
 
 /** The drawing the world has in the restroom of key `room`; null where it is out of reach, or has none. */
 async function drawnIn(room: string): Promise<Drawing | null> {
@@ -19,6 +19,8 @@ async function drawnIn(room: string): Promise<Drawing | null> {
   return STROKES.nullable().parse(await answer.json());
 }
 
-/** The drawings on the restrooms' walls as the server has them. */
-export const worldDrawings = ({ onError }: WithOnError): DrawingOf =>
-  openDrawings(drawnIn, onError, () => performance.now());
+/** The drawings on the restrooms' walls as the server has them, but for the player's own of `hung`. */
+export const worldDrawings = (
+  { onError }: WithOnError,
+  hung?: WithHung,
+): DrawingOf => openDrawings(drawnIn, onError, () => performance.now(), hung);

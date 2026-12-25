@@ -20,7 +20,7 @@ import {
   touched,
 } from '../lib/pen';
 import { drawSheet } from '../lib/sheet-paper';
-import { fitCanvas } from './fit-canvas';
+import { contextOf, fitCanvas } from './fit-canvas';
 
 /** A touch wider than this many CSS pixels is a palm. */
 const PALM_WIDE = 80;
@@ -30,7 +30,7 @@ const PINCH_MS = 150;
 
 /** The sheet's two canvases, one over the other. */
 type Layers = {
-  /** The paper, and the ink that stays as it is. */
+  /** The ink that stays as it is, and the paper, where the canvas has it. */
   dry: HTMLCanvasElement;
   /** The end of the stroke being drawn, still to change; the pointer lands on it. */
   wet: HTMLCanvasElement;
@@ -53,12 +53,6 @@ export type Jotting = CanDispose & {
   take: (pen: Inked | null) => void;
 };
 
-function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-  const context = canvas.getContext('2d');
-  if (context === null) throw new Error('No 2D canvas to draw a sheet on');
-  return context;
-}
-
 /** Inks `stroke` from its point `from` on. */
 function inkFrom(
   context: CanvasRenderingContext2D,
@@ -78,18 +72,19 @@ const isSame = (a: Drawing, b: Drawing): boolean =>
   a.length === b.length && a.every((stroke, i) => stroke === b[i]);
 
 /**
- * A pen over `sheet`, once one is taken: what a mouse, a finger or a stylus
+ * A pen over a sheet, once one is taken: what a mouse, a finger or a stylus
  * draws is on the canvases at once, and as the pen lifts `onDrawn` hears what
  * is on the sheet. A second finger draws nothing, nor does a palm, nor any
- * touch once a stylus has drawn.
+ * touch once a stylus has drawn. The canvases have the sheet `paper` names
+ * under the ink, or, for null, nothing: the paper is behind them.
  */
 export function openJotting(
   layers: Layers,
-  sheet: string,
+  paper: string | null,
   onDrawn: (drawing: Drawing) => void,
 ): Jotting {
   const { dry, wet } = layers;
-  const [paper, over] = [contextOf(dry), contextOf(wet)];
+  const [under, over] = [contextOf(dry), contextOf(wet)];
   let onSheet: Drawing = [];
   let taken: Inked | null = null;
   let hand: Hand | null = null;
@@ -102,7 +97,7 @@ export function openJotting(
     if (hand === null || pass === null) return;
     const settled = lastPoint(pass) - LOOKS_AHEAD;
     if (settled > hand.inkedTo) {
-      inkFrom(paper, pass, hand.inkedTo, settled);
+      inkFrom(under, pass, hand.inkedTo, settled);
       hand.inkedTo = settled;
     }
     inkFrom(over, lifted(pass), hand.inkedTo);
@@ -111,8 +106,9 @@ export function openJotting(
   const redraw = (): void => {
     fitCanvas(dry);
     fitCanvas(wet);
-    drawSheet(paper, dry, sheet);
-    drawInk(paper, onSheet, dry);
+    if (paper === null) under.clearRect(0, 0, dry.width, dry.height);
+    else drawSheet(under, dry, paper);
+    drawInk(under, onSheet, dry);
     if (hand !== null) hand.inkedTo = 0;
     ink();
   };
@@ -122,7 +118,7 @@ export function openJotting(
     onSheet = added(onSheet, lifted(drawing.pass));
     // As much of the stroke as there was room for.
     const stroke = onSheet.at(-1);
-    if (stroke !== undefined) inkFrom(paper, stroke, drawing.inkedTo);
+    if (stroke !== undefined) inkFrom(under, stroke, drawing.inkedTo);
     drawing.pass = null;
     drawing.inkedTo = 0;
     onDrawn(onSheet);

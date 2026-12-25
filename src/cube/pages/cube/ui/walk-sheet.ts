@@ -18,7 +18,7 @@ import {
   sheetOf,
 } from '@/cube/features/player';
 
-import type { WithDrawing } from '../lib/drawings';
+import type { WithDrawing, WithHung } from '../lib/drawings';
 import type { SheetInHands } from '../lib/play';
 import { looseName } from '../lib/sheet-paper';
 import type { WorldLink } from '../lib/world-link';
@@ -43,6 +43,14 @@ export type SheetHooks = {
   laid: () => SheetLaid | null;
   /** Hears what becomes of it, every frame. */
   setSheetHeld: (how: SheetHeld) => void;
+};
+
+/** What a hand that pins the sheet asks of it. */
+export type Hanging = {
+  /** What is drawn on the sheet that was out last. */
+  drawn: () => Drawing;
+  /** Hears that `drawing` hangs in the restroom of key `room`, by the world's word. */
+  hang: (room: string, drawing: Drawing) => void;
 };
 
 const BLANK: Drawing = [];
@@ -76,6 +84,14 @@ export function walkSheet(
   /** The sheet as this frame has it out. */
   let out: SheetLaid | null = null;
   let isDue = false;
+  /** What of the player's own the walls are yet to show. */
+  const hung: WithHung['hung'] = new Map();
+  const hanging: Hanging = {
+    drawn: () => last?.drawing ?? BLANK,
+    hang: (room, drawing) => {
+      hung.set(room, drawing);
+    },
+  };
 
   /** Whether the sheet that `player` has just put on the wall hangs there by the world's word. */
   const isHung = ({ act, pose }: Player): boolean =>
@@ -84,8 +100,8 @@ export function walkSheet(
     altered().drawings.has(roomKey(pose));
 
   return {
-    /** What is drawn on the sheet that was out last. */
-    drawn: (): Drawing => last?.drawing ?? BLANK,
+    hanging,
+    hung,
     /** Has the sheet that is out pinned up where the player stands. */
     pin: (): void => {
       isDue = true;

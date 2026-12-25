@@ -237,6 +237,7 @@
     "undo": "Undo",
     "clear": "Clear",
     "done": "Done",
+    "turn": "Flip",
     "pin": "Pin it here for good: {price}",
     "full": "The sheet is full."
   },

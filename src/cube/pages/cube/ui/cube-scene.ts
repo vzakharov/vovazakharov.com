@@ -64,6 +64,7 @@ export function mountCube(
     copy,
     lots,
     altered,
+    hung,
     onFrame,
     onHeard,
     offHook,
@@ -297,7 +298,7 @@ export function mountCube(
       return;
     }
     renderer = created;
-    perform = performedOn(created.own, worldDrawings({ onError }));
+    perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
     hold = heldOn(created.own);
     timing.settle(renderer);
     frame = requestAnimationFrame(tick);

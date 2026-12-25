@@ -2,14 +2,17 @@ import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
 import { onEscape } from './escape';
 
-export type WithMenu = {
-  /** Whether the menu is over the walk, which holds the body still. */
-  paused: boolean;
+export type WithOnMenu = {
   /**
    * Asks for the menu: Escape pressed with the pointer free and no dialog
    * open, or, on a touch screen, which has no Escape, its menu button.
    */
   onMenu: () => void;
+};
+
+export type WithMenu = WithOnMenu & {
+  /** Whether the menu is over the walk, which holds the body still. */
+  paused: boolean;
 };
 
 /**

@@ -12,9 +12,10 @@ const DRAWN: Drawing = [
   { kind: 'ballpoint', ink: 0x10_20_30, points: [1, 2, 3, 4] },
 ];
 
-/** The drawings of a world whose answers are `answers`, one after another, and what it was asked. */
+/** The drawings of a world whose answers are `answers`, one after another, what it was asked, and what the player has `hung`. */
 function drawingsFrom(...answers: Array<Drawing | null | Error>) {
   let at = 0;
+  const hung = new Map<string, Drawing>();
   const asked: string[] = [];
   const failed: Error[] = [];
   const drawingOf = openDrawings(
@@ -29,10 +30,12 @@ function drawingsFrom(...answers: Array<Drawing | null | Error>) {
       failed.push(error);
     },
     () => at,
+    { hung },
   );
   return {
     asked,
     failed,
+    hung,
     /** The drawing of `ROOM`, pinned when it says. */
     seen: (pinned = PINNED) => drawingOf(ROOM, pinned),
     wait: (ms: number) => {
@@ -62,6 +65,18 @@ describe('openDrawings', () => {
     await setImmediate();
     assert.equal(seen(PINNED + 1), next);
     assert.equal(asked.length, 2);
+  });
+
+  it("has the player's own at once, and never asks for it", async () => {
+    const { asked, hung, seen } = drawingsFrom();
+    hung.set(ROOM, DRAWN);
+    assert.equal(seen(), DRAWN);
+    await setImmediate();
+    assert.equal(seen(), DRAWN);
+    assert.deepEqual(asked, []);
+    // It is that pinning's: another in its place is asked for.
+    assert.equal(seen(PINNED + 1), null);
+    assert.deepEqual(asked, [ROOM]);
   });
 
   it('asks again a while after the world could not say', async () => {

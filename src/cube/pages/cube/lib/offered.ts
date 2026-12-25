@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import type { Asked, Denial, Drawing } from '@/cube/shared/backend-protocol';
 import {
   chargeFor,
   chargeForPen,
@@ -80,12 +80,18 @@ const takingOf = ({ as, room }: Takeable): Asked =>
     ? { do: 'pick', what: as, room: roomKey(room) }
     : { do: 'take', room: roomKey(room) };
 
-/** What `player` waits to be told of, as it is asked of the world; null where it waits for nothing. */
-export function askedBy(player: Player): Asked | null {
+/**
+ * What `player` waits to be told of, as it is asked of the world, `drawn` being
+ * what is on their sheet; null where it waits for nothing.
+ */
+export function askedBy(player: Player, drawn: () => Drawing): Asked | null {
   const { pose, match, found } = player;
   const does = askedOf(player);
   if (does === null) return null;
   if (does === 'take' && found !== null) return takingOf(found.find);
+  if (does === 'pin') {
+    return { do: 'pin', room: roomKey(pose), strokes: drawn() };
+  }
   if (match === null) {
     throw new Error('A mannequin is lit with no match in the hand');
   }

@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
-import type {
-  WithOnClose,
-  WithOptionalChildren,
-} from '@/kernel/shared/typings';
+import type { WithOptionalChildren } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 
@@ -14,8 +11,11 @@ import type { WithDrawing } from '../lib/drawings';
 import { roomLeft } from '../lib/pen';
 import { cover } from './covered';
 import classes from './jotter.module.scss';
+import { JotterBack, type OfSheet } from './jotter-back';
 import { JotterPens, type WithNamedPens } from './jotter-pens';
 import { type Jotting, openJotting } from './jotting';
+import { useHeldPlace } from './use-held-place';
+import type { Going, SheetShown } from './use-sheet';
 
 const { wide, tall } = JOTTED_ON;
 /** As large as its desk has room for, at the sheet's own proportions. */
@@ -24,20 +24,22 @@ const LAID_OUT = {
   aspectRatio: wide / tall,
 };
 
-type JotterProps = WithOnClose &
-  WithOptionalChildren &
+type JotterProps = WithOptionalChildren &
   WithNamedPens &
-  WithDrawing & {
-    /** Which sheet it is: it is creased its own way. */
-    sheet: string;
+  WithDrawing &
+  SheetShown &
+  Going &
+  OfSheet & {
     /** Hears what the sheet has on it after a stroke, an undo or a clearing. */
     onDraw: (drawing: Drawing) => void;
   };
 
 /**
- * The sheet in the player's hands, over the whole screen, with `pens` to draw on
- * it, the first of them until another is taken, or a line that there are none.
- * Under it, the ways to undo, to clear it and to be done, and among them
+ * The player's sheet over the walk, with `pens` to draw on it, the first of
+ * them until another is taken, or a line that there are none. The hands hold it
+ * where it is laid out here, and it is drawn on once it is up; where there are
+ * no hands to, it lies here `flat`, on a desk that hides the walk. Under it, the
+ * ways to undo, to clear it, to turn it over and to be done, and among them
  * `children`, for what else can be done with the sheet.
  */
 export function Jotter({
@@ -46,10 +48,13 @@ export function Jotter({
   pens,
   copy,
   children,
+  how,
+  lay,
+  isLeaving,
   onDraw,
   onClose,
 }: JotterProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { screenRef, deskRef, sheetRef, held } = useHeldPlace();
   const dryRef = useRef<HTMLCanvasElement>(null);
   const wetRef = useRef<HTMLCanvasElement>(null);
   const jottingRef = useRef<Jotting | null>(null);
@@ -57,9 +62,13 @@ export function Jotter({
   const [cleared, setCleared] = useState<Drawing>([]);
   /** The room the pen taken last was found in. */
   const [taken, setTaken] = useState<string | null>(null);
+  const [isTurned, setIsTurned] = useState(false);
   const pen = pens.find(({ room }) => room === taken) ?? pens[0] ?? null;
+  const isFlat = how === 'flat';
+  const paper = isFlat ? sheet : null;
 
   const undo = (): void => {
+    if (isTurned) return;
     if (drawing.length > 0) {
       onDraw(drawing.slice(0, -1));
     } else if (cleared.length > 0) {
@@ -78,14 +87,24 @@ export function Jotter({
   useEffect(() => {
     // The pointer goes free, so the mouse can reach the sheet.
     if (document.pointerLockElement !== null) document.exitPointerLock();
-    dialogRef.current?.showModal();
-    return cover();
-  }, []);
+    screenRef.current?.showModal();
+  }, [screenRef]);
+
+  useEffect(() => (isFlat ? cover() : undefined), [isFlat]);
+
+  // Before the frame after this render is drawn, so that the ink is never on neither.
+  useLayoutEffect(() => {
+    if (isLeaving || held === null) return;
+    lay({ held, isTurned, drawing, isInked: how === 'up' && !isTurned });
+    return () => {
+      lay(null);
+    };
+  }, [lay, isLeaving, held, isTurned, drawing, how]);
 
   useEffect(() => {
     const [dry, wet] = [dryRef.current, wetRef.current];
     if (dry === null || wet === null) return;
-    const jotting = openJotting({ dry, wet }, sheet, (drawn) => {
+    const jotting = openJotting({ dry, wet }, paper, (drawn) => {
       onDrawRef.current(drawn);
     });
     jottingRef.current = jotting;
@@ -93,15 +112,15 @@ export function Jotter({
       jottingRef.current = null;
       jotting.dispose();
     };
-  }, [sheet]);
+  }, [sheet, paper]);
 
   useEffect(() => {
     jottingRef.current?.show(drawing);
-  }, [drawing, sheet]);
+  }, [drawing, sheet, paper]);
 
   useEffect(() => {
     jottingRef.current?.take(pen);
-  }, [pen, sheet]);
+  }, [pen, sheet, paper]);
 
   useEffect(() => {
     const press = (event: KeyboardEvent): void => {
@@ -120,15 +139,32 @@ export function Jotter({
   const isBlank = drawing.length === 0;
   return (
     <dialog
-      ref={dialogRef}
-      className={classes['jotter']}
+      ref={screenRef}
+      className={cx(
+        classes['jotter'],
+        isFlat && classes['flat'],
+        isLeaving && classes['going'],
+        isTurned && classes['turned'],
+      )}
       aria-label={copy.title}
+      // It goes once the hands have the sheet to take down, not at once.
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       {...{ onClose }}
     >
       {/* Focusable, so that a key pressed after a click on it is the dialog's. */}
       <div className={classes['body']} tabIndex={-1}>
-        <div className={classes['desk']}>
-          <div className={classes['sheet']} style={LAID_OUT}>
+        <div ref={deskRef} className={classes['desk']}>
+          <div
+            ref={sheetRef}
+            className={cx(
+              classes['sheet'],
+              how === 'coming' && classes['away'],
+            )}
+            style={LAID_OUT}
+          >
             <canvas
               ref={dryRef}
               className={classes['layer']}
@@ -142,7 +178,10 @@ export function Jotter({
               )}
               aria-label={copy.nib}
             />
-            {roomLeft(drawing) === 0 && (
+            {isFlat && isTurned && (
+              <JotterBack {...{ sheet }} className={cx(classes['layer'])} />
+            )}
+            {roomLeft(drawing) === 0 && !isTurned && (
               <output className={classes['full']}>{copy.full}</output>
             )}
           </div>
@@ -180,11 +219,20 @@ export function Jotter({
           </button>
         </div>
         <div className={classes['more']}>{children}</div>
-        <form method="dialog" className={classes['way']}>
-          <button type="submit" className={classes['quiet']}>
+        <div className={classes['way']}>
+          <button
+            type="button"
+            className={classes['quiet']}
+            onClick={() => {
+              setIsTurned(!isTurned);
+            }}
+          >
+            {copy.turn}
+          </button>
+          <button type="button" className={classes['quiet']} onClick={onClose}>
             {copy.done}
           </button>
-        </form>
+        </div>
       </div>
     </dialog>
   );

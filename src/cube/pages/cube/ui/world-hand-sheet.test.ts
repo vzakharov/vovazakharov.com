@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { CarriedPen } from '@/cube/shared/backend-protocol';
+import type { CarriedPen, Drawing } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   type Held,
@@ -18,7 +18,7 @@ import {
   UNALTERED,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
-import type { Aim } from '@/cube/features/player';
+import type { Aim, Player } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { WorldLink } from '../lib/world-link';
@@ -35,6 +35,24 @@ import {
 
 const SHEET = { room: '20/3/4', beat: 5 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x10_40_80 };
+
+const DRAWN: Drawing = [{ ...pick(PEN, 'kind', 'ink'), points: [1, 2, 3, 4] }];
+
+/** The player holding its sheet to a wall. */
+const PINNING: Player = {
+  ...PLAYER,
+  act: {
+    act: 'pinning',
+    stage: 'touching',
+    actFor: 0,
+    yaw: 0,
+    elevation: 0,
+    aim: { yaw: 0, elevation: 0 },
+    to: [0.5, 0.29, 0],
+    faceward: [0, 0, 1],
+    isDone: false,
+  },
+};
 
 /** What the world answers: that a thing is the player's, and that it is gone. */
 const GRANTED = Promise.resolve(null);
@@ -210,6 +228,50 @@ describe('worldHand by the place for a drawing', () => {
     assert.deepEqual(line(), { says: 'refused', why: 'no-sheet' });
     assert.deepEqual(tag(), { on: 'pin', price });
     assert.equal(press(), false);
+  });
+
+  it('asks once for what is drawn to be pinned, and hangs it when it is', async () => {
+    const asked: unknown[] = [];
+    const hung: unknown[] = [];
+    const answers = [GRANTED, GONE];
+    const said: Array<MatchesPrompt | null> = [];
+    const hand = handOver(
+      {
+        ...withSheet(price),
+        ask: async (what) => {
+          asked.push(what);
+          return answers.shift() ?? null;
+        },
+      },
+      {
+        show: (prompt) => {
+          said.push(prompt);
+        },
+        drawn: () => DRAWN,
+        hang: (room, drawing) => {
+          hung.push([room, drawing]);
+        },
+      },
+    );
+    const nothing = { aim: null, target: null };
+    const room = roomKey(ROOM);
+    const press = async () => {
+      hand.follow(PINNING, nothing);
+      hand.follow(PINNING, nothing);
+      await setImmediate();
+      const { told } = hand.heard(PINNING);
+      hand.follow(PLAYER, nothing);
+      return told;
+    };
+    assert.equal(await press(), 'done');
+    assert.deepEqual(asked, [{ do: 'pin', room, strokes: DRAWN }]);
+    assert.deepEqual(hung, [[room, DRAWN]]);
+    assert.equal(await press(), 'refused');
+    assert.equal(hung.length, 1);
+    assert.deepEqual(said.at(-1)?.line, {
+      says: 'refused',
+      why: 'nothing-there',
+    });
   });
 
   it('is there in its own stall, until a drawing hangs in it', () => {

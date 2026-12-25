@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { LATIN, strokes } from '@/cube/shared/lettering';
 
-import { rhymeOn,SHEET_RHYMES } from './sheet-back';
+import { rhymeOn, SHEET_RHYMES } from './sheet-back';
 import { sheetName } from './sheet-paper';
 
 const SHEETS = Array.from({ length: 300 }, (_, beat) =>

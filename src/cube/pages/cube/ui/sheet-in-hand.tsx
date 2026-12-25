@@ -2,43 +2,47 @@ import { useEffect } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
-import type { WithOnClose } from '@/kernel/shared/typings';
 
-import { pinPriceOf, roomKey } from '@/cube/entities/world';
+import { pinPriceOf } from '@/cube/entities/world';
 
+import { sheetName } from '../lib/sheet-paper';
 import { Cubles, type WithCubles } from './cubles-mark';
 import { Jotter } from './jotter';
 import type { WithJotterCopy } from './jotter-pens';
 import classes from './sheet-in-hand.module.scss';
-import { useAsked, type WithDenials } from './use-asked';
+import type { WithDenials } from './use-asked';
 import { useJotted } from './use-jotted';
-import type { SheetOut } from './use-sheet';
+import type { SheetOut, SheetShown } from './use-sheet';
 import { useTold } from './use-world';
 
-type SheetInHandProps = WithOnClose &
-  WithCubles &
+type SheetInHandProps = WithCubles &
   WithDenials &
-  WithJotterCopy & {
+  WithJotterCopy &
+  SheetShown & {
     /** What is to be done with the sheet; null while it is in the pocket. */
     out: SheetOut | null;
+    /** Has it pinned up where the player stands. */
+    onPin: () => void;
   };
 
 /**
  * The player's sheet of paper before them, to jot on, and, by the place for a
- * drawing, the button that pins it there for good.
+ * drawing, the button that has them pin it there for good.
  */
 export function SheetInHand({
   out,
+  how,
+  lay,
   denials,
   cubles,
   copy,
+  onPin,
   onClose,
 }: SheetInHandProps) {
   const { purse } = useTold();
   const held = purse?.sheet ?? null;
-  const sheet = held === null ? null : `${held.room}/${String(held.beat)}`;
-  const { drawing, draw, clear } = useJotted(sheet);
-  const { ask, forget, asking, refusal } = useAsked(denials);
+  const sheet = held === null ? null : sheetName(held);
+  const { drawing, draw } = useJotted(sheet);
 
   // Pinned from another page, or its player signed out: there is no sheet to hold.
   const isGone = out !== null && sheet === null;
@@ -47,28 +51,25 @@ export function SheetInHand({
   }, [isGone, onClose]);
 
   if (out === null || purse === null || sheet === null) return null;
-  const { pinIn } = out;
+  const { pinIn, isLeaving } = out;
   const pinnable = () => {
     if (pinIn === null) return null;
     const price = pinPriceOf(pinIn.n);
     const isShort = purse.balance < price;
-    const why = refusal ?? (isShort ? denials.short : null);
     return (
       <>
-        {why !== null && (
+        {isShort && (
           <p className={classes['why']} aria-live="polite">
-            {why}
+            {denials.short}
           </p>
         )}
         <button
           type="button"
           className={classes['pin']}
-          disabled={isShort || asking || drawing.length === 0}
+          disabled={isShort || drawing.length === 0}
           onClick={() => {
-            ask({ do: 'pin', room: roomKey(pinIn), strokes: drawing }, () => {
-              clear();
-              onClose();
-            });
+            onPin();
+            onClose();
           }}
         >
           {fillSlots(copy.pin, {
@@ -80,13 +81,9 @@ export function SheetInHand({
   };
   return (
     <Jotter
-      {...{ sheet, drawing, copy }}
+      {...{ sheet, drawing, copy, how, lay, isLeaving, onClose }}
       {...pick(purse, 'pens')}
       onDraw={draw}
-      onClose={() => {
-        forget();
-        onClose();
-      }}
     >
       {pinnable()}
     </Jotter>

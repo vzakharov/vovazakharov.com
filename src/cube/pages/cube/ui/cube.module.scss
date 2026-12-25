@@ -19,6 +19,16 @@
   }
 }
 
+// What is told and pressed over the walk, each part of it in a place of its own;
+// hushed, none of it is there, though it all goes on.
+.over {
+  display: contents;
+}
+
+.hush {
+  visibility: hidden;
+}
+
 // A quiet corner over the canvas, letting every pointer through to it.
 %corner {
   position: fixed;

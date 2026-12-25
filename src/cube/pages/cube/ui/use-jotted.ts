@@ -29,8 +29,7 @@ function keep(sheet: string, drawing: Drawing): void {
 
 /**
  * What is drawn on `sheet`, the one the player holds, null for none: kept in
- * this browser until `clear`, or until something is drawn on another sheet,
- * which begins blank.
+ * this browser until something is drawn on another sheet, which begins blank.
  */
 export function useJotted(sheet: string | null) {
   const [jotted, setJotted] = useState(() => ({ sheet, drawing: kept(sheet) }));
@@ -44,8 +43,5 @@ export function useJotted(sheet: string | null) {
     },
     [sheet],
   );
-  const clear = useCallback(() => {
-    draw([]);
-  }, [draw]);
-  return { ...pick(jotted, 'drawing'), draw, clear };
+  return { ...pick(jotted, 'drawing'), draw };
 }
