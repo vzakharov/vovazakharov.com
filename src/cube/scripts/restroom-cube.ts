@@ -1,9 +1,9 @@
 /**
- * Shoots restrooms of `/cube` at eye level, on the dev server: the door and
- * its sign from the corridor, shut and open; then inside, from the doorway,
- * from the middle of the room towards where a drawing hangs and away from it,
- * and close up to that spot; and the whole room from under its ceiling. Each
- * floor's are those of its first blocks. Chromium runs WebGPU on SwiftShader,
+ * Shoots restrooms of `/cube` at eye level, on the dev server: the door from
+ * across the room before it, from a step away, where the plate beside it
+ * reads, and open; then inside, from the doorway, from before the stall a
+ * drawing hangs in and from within it, away from that stall, and the whole
+ * room from under its ceiling. Each floor's are those of its first blocks. Chromium runs WebGPU on SwiftShader,
  * so the frames say what the scene draws, not how fast.
  *
  *   pnpm restroom:cube                      # frames to tmp/cube/restroom/
@@ -130,20 +130,28 @@ function viewsOf(
   const toward = roomKey(door) === roomKey(room) ? -1 : 1;
   const open = { door: { ...door, toward, angle: Math.PI / 2 } } as const;
   const middle = { u: 0.5, v: 0.5 };
-  const corridor = looking(room, before(entrance, -0.42, 0.12), entrance.at);
+  const corridor = looking(room, before(entrance, -0.75, 0.12), entrance.at);
+  // Facing the plate, which is to one side of the doorway outside.
+  const plate = {
+    ...entrance,
+    at: door.isEast
+      ? { ...entrance.at, v: DOORWAY_CUT.from - 0.015 }
+      : { ...entrance.at, u: DOORWAY_CUT.from - 0.015 },
+  };
+  const step = looking(room, before(plate, -0.18), plate.at, 0.3);
   // The corner across the room from the door, from which all of it is in view.
   const corner = {
     u: Math.min(0.95, Math.max(0.05, 1 - entrance.at.u)),
     v: Math.min(0.95, Math.max(0.05, 1 - entrance.at.v)),
   };
-  const facingPin = before(pin, 0.12);
   return {
     corridor: [corridor],
+    plate: [step],
     open: [corridor, open],
     doorway: [looking(room, before(entrance, 0.06), middle)],
-    towards: [looking(room, middle, pin.at)],
-    away: [looking(room, facingPin, before(pin, 0.4))],
-    pin: [looking(room, facingPin, pin.at, pin.hungAt)],
+    towards: [looking(room, before(pin, 0.6), pin.at)],
+    away: [looking(room, before(pin, 0.4), before(pin, 0.7))],
+    pin: [looking(room, before(pin, 0.24), pin.at, 0.28)],
     above: [looking(room, corner, middle, 0.12, 0.42)],
   };
 }

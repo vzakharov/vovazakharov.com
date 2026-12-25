@@ -1,4 +1,5 @@
 export {
+  isInStall,
   type PinSpot,
   pinSpotIn,
   type RestroomThing,

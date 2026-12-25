@@ -1,5 +1,5 @@
 import { bitsOf, type Sides } from '@/cube/shared/lib/sides';
-import { roomFlags, themeOf } from '@/cube/entities/theme';
+import { roomFlags, schemeNumber, themeOf } from '@/cube/entities/theme';
 import {
   closedSides,
   type Joined,
@@ -52,12 +52,18 @@ export function roomLooks(
     closures.set(key, found);
     return found;
   };
-  const look = (room: Room): RoomLook => ({
-    ...placed(eye, room),
-    seed: rolled.room.at(room).grain,
-    flags: roomFlags(roomStateOf(room, closedOf, lit, walls.isRestroom)),
-    cell: cellOf(room) | (joinedBits(joinedTo(room, has)) << 16),
-  });
+  const look = (room: Room): RoomLook => {
+    const { grain } = rolled.room.at(room);
+    return {
+      ...placed(eye, room),
+      seed: grain,
+      flags: roomFlags(
+        roomStateOf(room, closedOf, lit, walls.isRestroom),
+        schemeNumber(grain),
+      ),
+      cell: cellOf(room) | (joinedBits(joinedTo(room, has)) << 16),
+    };
+  };
   return (room) => {
     const key = roomKey(room);
     const found = known.get(key) ?? look(room);

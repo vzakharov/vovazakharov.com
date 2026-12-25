@@ -14,6 +14,7 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  type Bounds,
   boundsOf,
   clearZones,
   column,
@@ -23,7 +24,7 @@ import {
   within,
 } from '../../place';
 import { restroomPlan } from './plan';
-import { pinSpotIn, restroomThings } from './restroom';
+import { isInStall, pinSpotIn, restroomThings } from './restroom';
 
 const FLOORS = [3, 4, 10, 20, 27, 58];
 
@@ -115,41 +116,65 @@ describe('restroomThings', () => {
   });
 });
 
+/** `setting`'s restroom's spot, and the point `out` metres before it, `[east, south]` in room sides. */
+function spotOf(setting: Setting) {
+  const spot = pinSpotIn(setting);
+  assert.ok(spot !== null);
+  const { at, facing } = spot;
+  const before = (out: number) => ({
+    u: at.u + (facing.u * out) / ROOM_METRES,
+    v: at.v + (facing.v * out) / ROOM_METRES,
+  });
+  return { ...spot, before };
+}
+
 describe('pinSpotIn', () => {
-  it('is on a wall of every restroom, facing into the room', () => {
+  it('is on the tiles of every restroom, facing into it', () => {
     for (const setting of restrooms) {
-      const spot = pinSpotIn(setting);
-      assert.ok(spot !== null);
-      const { at, facing } = spot;
-      const ahead = [at.u + facing.u * 0.1, at.v + facing.v * 0.1];
-      assert.ok(ahead.every((along) => along > 0 && along < 1));
+      const { at, facing, before } = spotOf(setting);
+      const { u, v } = before(0.5);
+      assert.ok([u, v].every((along) => along > 0 && along < 1));
       const off = facing.u === 0 ? at.v : at.u;
       const offWall = Math.min(off, 1 - off);
       assert.ok(Math.abs(offWall - WALL_HALF) < 1e-9, String(off));
     }
   });
 
-  it('has bare tiles round it and a floor to stand on before it', () => {
+  it('is in plain sight from inside its stall and from before its open door', () => {
+    const half = [0.105, 0.149];
     for (const setting of restrooms) {
-      const spot = pinSpotIn(setting);
-      assert.ok(spot !== null);
-      const { at, facing } = spot;
-      const reach = 0.55 / ROOM_METRES;
-      const half = 0.2 / ROOM_METRES;
-      const [u, v] = [at.u + facing.u * reach, at.v + facing.v * reach];
-      const before = column(
-        Math.min(at.u, u) - Math.abs(facing.v) * half,
-        Math.min(at.v, v) - Math.abs(facing.u) * half,
-        Math.max(at.u, u) + Math.abs(facing.v) * half,
-        Math.max(at.v, v) + Math.abs(facing.u) * half,
-      );
+      const { facing, hungAt, before } = spotOf(setting);
+      const [near, far] = [before(0.002), before(2)];
+      const [wide, tall] = half.map((each) => each / ROOM_METRES);
+      assert.ok(wide !== undefined && tall !== undefined);
+      const [du, dv] = [Math.abs(facing.v) * wide, Math.abs(facing.u) * wide];
+      const seen: Bounds = {
+        least: [
+          Math.min(near.u, far.u) - du,
+          hungAt - tall,
+          Math.min(near.v, far.v) - dv,
+        ],
+        most: [
+          Math.max(near.u, far.u) + du,
+          hungAt + tall,
+          Math.max(near.v, far.v) + dv,
+        ],
+      };
       for (const { thing, quads } of restroomThings(setting)) {
-        // Pipes run under the ceiling, a drain in the floor.
-        if (thing === 'pipes' || thing === 'drain') continue;
         for (const quad of quads) {
-          assert.ok(!overlap(boundsOf([quad]), before, -1e-6), thing);
+          assert.ok(!overlap(boundsOf([quad]), seen, -1e-6), thing);
         }
       }
+    }
+  });
+
+  it('is reached from inside its stall alone', () => {
+    for (const setting of restrooms) {
+      const { before, ...spot } = spotOf(setting);
+      assert.ok(isInStall(spot, before(0.5)));
+      assert.ok(isInStall(spot, before(1.4)));
+      assert.ok(!isInStall(spot, before(1.7)));
+      assert.ok(!isInStall(spot, { u: 0.5, v: 0.5 }));
     }
   });
 

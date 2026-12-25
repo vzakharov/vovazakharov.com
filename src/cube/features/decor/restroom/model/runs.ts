@@ -83,7 +83,7 @@ export const hangingRuns = (
     .filter((run) => longOf(run) >= least);
 
 /** Where in the room, `[east, south]` in metres, the middle of `run` is. */
-export function spotOf(run: Run): readonly [number, number] {
+function spotOf(run: Run): readonly [number, number] {
   const { least, most } = footprint(run, 0.1);
   return [
     ((least[0] + most[0]) / 2) * ROOM_METRES,

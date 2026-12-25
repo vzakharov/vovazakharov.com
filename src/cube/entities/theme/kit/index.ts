@@ -12,5 +12,11 @@ export { SCENE } from './lib/scene.shader.generated';
 export { STUFF } from './lib/stuff.shader.generated';
 export { type Shrub, sunlit } from './lib/sun';
 export { roomFlags, type RoomState } from './model/flags';
+export {
+  type Counter,
+  type RestroomScheme,
+  restroomScheme,
+  schemeNumber,
+} from './model/schemes';
 export { type Floors, floorSource, type FloorTheme } from './model/theme';
 export { type Wgsl, wgsl } from '@/gpu/shared/shader';

@@ -31,20 +31,28 @@ const WAYS_SHIFT = 13;
 const WALLS_SHIFT = 21;
 const RESTROOM_BIT = 29;
 
-export function roomFlags({
-  closed,
-  lampsOn,
-  litBeside,
-  litAcross,
-  waysAcross: [wayFirst, waySecond],
-  wallsBeside: [wallsNext, wallsBefore],
-  isRestroom,
-}: RoomState): number {
+/**
+ * `RoomState` as the shader reads it. `scheme` is which of its schemes a
+ * restroom is in: closed all round, it has no use for the bits that say what
+ * light comes across its corners, and they hold that number instead.
+ */
+export function roomFlags(
+  {
+    closed,
+    lampsOn,
+    litBeside,
+    litAcross,
+    waysAcross: [wayFirst, waySecond],
+    wallsBeside: [wallsNext, wallsBefore],
+    isRestroom,
+  }: RoomState,
+  scheme = 0,
+): number {
   return (
     (bitsOf(closed) |
       (lampsOn ? 1 << LIT_BIT : 0) |
       (bitsOf(litBeside) << BESIDE_SHIFT) |
-      (bitsOf(litAcross) << ACROSS_SHIFT) |
+      ((isRestroom ? scheme : bitsOf(litAcross)) << ACROSS_SHIFT) |
       (bitsOf(wayFirst) << WAYS_SHIFT) |
       (bitsOf(waySecond) << (WAYS_SHIFT + 4)) |
       (bitsOf(wallsNext) << WALLS_SHIFT) |
@@ -97,5 +105,10 @@ fn wallBeside(s: Surf, side: u32, next: bool) -> bool {
 /// Whether the room is a restroom.
 fn inRestroom(s: Surf) -> bool {
   return flagAt(s, ${String(RESTROOM_BIT)}u);
+}
+
+/// Which of its schemes a restroom is in.
+fn schemeOf(s: Surf) -> u32 {
+  return (s.flags >> ${String(ACROSS_SHIFT)}u) & 15u;
 }
 `;

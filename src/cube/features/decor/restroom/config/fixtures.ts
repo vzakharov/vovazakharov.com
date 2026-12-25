@@ -1,3 +1,5 @@
+import type { Surface } from '@/cube/shared/lib/surface';
+import type { Counter } from '@/cube/entities/theme';
 import type { Quad } from '@/cube/entities/world';
 
 import { RECIPES } from '../../things';
@@ -82,13 +84,16 @@ const hungBasin = (tools: Tools, vary: Vary): Quad[] =>
     trap(tools, 0.68, 0.16),
   ].flat();
 
+/** What something is made of, and its paint. */
+type Finish = readonly [Surface, number];
+
 /** One basin let into its `wide` metres of a counter `deep` metres deep. */
 const inCounter = (
   tools: Tools,
   vary: Vary,
   wide: number,
   deep: number,
-  stone: number,
+  finish: Finish,
 ): Quad[] =>
   [
     tools.vessel(
@@ -97,8 +102,7 @@ const inCounter = (
         { y: RIM, forth: 0.3, half: [0.21, 0.15] },
       ],
       16,
-      'plastic',
-      stone,
+      ...finish,
     ),
     tools.vessel(
       [
@@ -116,24 +120,29 @@ const inCounter = (
     trap(tools, RIM - 0.14, 0.29),
   ].flat();
 
-const STONE = [0x2a_2c_2e, 0x8a_82_74, 0xc8_c4_b8, 0x4a_2c_22] as const;
+/** What each counter is made of: a cast slab is painted trim. */
+const COUNTERS: Readonly<Record<Counter, Finish>> = {
+  dark: ['trim', 0x34_34_36],
+  speckled: ['trim', 0xb0_ac_a0],
+  steel: ['metal', BRUSHED],
+};
 
 /** A row of basins with mirrors over them, in its wall's frame. */
-export function sinksOf(tools: Tools, row: Row): Quad[] {
+export function sinksOf(tools: Tools, row: Row, counter: Counter): Quad[] {
   const { block, panel } = tools;
   const { from, to, middles, vary } = row;
   const [middle, whole] = [midwayOf(row), longOf(row)];
   const wide = whole / middles.length;
   const deep = 0.54;
-  const stone = oneOf(STONE, vary(1));
+  const finish = COUNTERS[counter];
   const isCounter = vary(2) < 0.55;
   const mirror = (at: number, w: number, y: number, tall: number) =>
     [
       block([at, y, 0], [w, tall, 0.018], 'metal', BRUSHED),
       panel(
-        [at - w / 2 + 0.012, y + 0.012, 0.0185],
-        [w - 0.024, 0, 0],
-        [0, tall - 0.024, 0],
+        [at - w / 2 + 0.022, y + 0.022, 0.0185],
+        [w - 0.044, 0, 0],
+        [0, tall - 0.044, 0],
         'glass',
         0xaa_b8_b8,
       ),
@@ -143,7 +152,7 @@ export function sinksOf(tools: Tools, row: Row): Quad[] {
     middles.flatMap((at) =>
       shifted(
         isCounter
-          ? inCounter(tools, taps, wide, deep, stone)
+          ? inCounter(tools, taps, wide, deep, finish)
           : hungBasin(tools, taps),
         [at, 0, 0],
       ),
@@ -153,18 +162,12 @@ export function sinksOf(tools: Tools, row: Row): Quad[] {
           block(
             [middle, RIM - 0.17, deep - 0.02],
             [whole, 0.17, 0.02],
-            'plastic',
-            stone,
+            ...finish,
           ),
           ...[from + 0.01, to - 0.01].map((x) =>
-            block(
-              [x, RIM - 0.17, 0],
-              [0.02, 0.17, deep - 0.02],
-              'plastic',
-              stone,
-            ),
+            block([x, RIM - 0.17, 0], [0.02, 0.17, deep - 0.02], ...finish),
           ),
-          block([middle, RIM, 0], [whole, 0.09, 0.012], 'plastic', stone),
+          block([middle, RIM, 0], [whole, 0.09, 0.012], ...finish),
         ].flat()
       : [],
     vary(3) < 0.5
@@ -226,8 +229,8 @@ const urinal = ({ vessel, block, disc, beam }: Tools): Quad[] =>
     beam([0, 0.41, 0.08], [0, 0.41, 0], 0.04, 'metal', PLATED),
   ].flat();
 
-/** A row of urinals, now and then a screen between each two. */
-export const urinalsOf = (tools: Tools, row: Row): Quad[] =>
+/** A row of urinals, now and then a screen painted as the stalls' `board` between each two. */
+export const urinalsOf = (tools: Tools, row: Row, board: number): Quad[] =>
   row.middles.flatMap((at, i) => [
     ...shifted(urinal(tools), [at, 0, 0]),
     ...(i === 0 || row.vary(0) < 0.4
@@ -236,7 +239,7 @@ export const urinalsOf = (tools: Tools, row: Row): Quad[] =>
           [at - longOf(row) / row.middles.length / 2, 0.55, 0],
           [0.02, 0.85, 0.4],
           'plastic',
-          oneOf([0x5c_66_6a, 0x2c_56_54, 0x8a_8a_82], row.vary(1)),
+          board,
         )),
   ]);
 
@@ -262,7 +265,7 @@ export const HUNG_RECIPES: Readonly<
     const out = 0.05 + 0.13 * vary(2);
     return [
       block([0, 1.2, 0], [0.29, 0.36, 0.11], 'metal', case_),
-      panel([-0.05, 1.28, 0.111], [0.1, 0, 0], [0, 0.16, 0], 'glass', INK),
+      panel([-0.05, 1.28, 0.111], [0.1, 0, 0], [0, 0.16, 0], 'plastic', INK),
       // The next one, pulled half out.
       panel(
         [-0.1, 1.2 - out, 0.075],

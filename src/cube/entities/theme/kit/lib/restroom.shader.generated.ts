@@ -6,6 +6,7 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 import { CORE } from './core';
 import { FINISH } from './finish.shader.generated';
 import { LIGHT } from './light.shader.generated';
+import { RESTROOM_TILES } from './restroom-tiles';
 import { STUFF } from './stuff.shader.generated';
 
 export const RESTROOM = wgsl(
@@ -16,8 +17,9 @@ const COURSES = 15.0;
 const TILES_LONG = 32.0;
 const COURSE = ROOM.y / COURSES;
 
-/// The one course laid in the room's second colour, counted from the floor.
-const BELT = 8.0;
+/// The one course laid in the room's second colour, counted from the floor:
+/// under whatever hangs at eye level.
+const BAND = 7.0;
 
 /// A square of the ceiling: a lamp panel is two of them.
 const CEILING_SQUARE = 0.625;
@@ -33,60 +35,6 @@ fn restroomLamps() -> Lamps {
     );
 }
 
-/// What a restroom is tiled in: its walls, the belt and skirting round them,
-/// and its floor.
-struct Tiled {
-  wall: vec3f,
-  belt: vec3f,
-  floor: vec3f,
-}
-
-/// The room's own of the colours a restroom comes in.
-fn tiledIn(seed: u32) -> Tiled {
-  switch u32(unitOf(hashOf(seed, 0x700u)) * 5.0) {
-    case 0u: {
-      return
-        Tiled(
-          vec3f(0.6, 0.61, 0.57),
-          vec3f(0.03, 0.13, 0.08),
-          vec3f(0.2, 0.21, 0.2),
-        );
-    }
-    case 1u: {
-      return
-        Tiled(
-          vec3f(0.6, 0.55, 0.42),
-          vec3f(0.16, 0.025, 0.02),
-          vec3f(0.26, 0.16, 0.1),
-        );
-    }
-    case 2u: {
-      return
-        Tiled(
-          vec3f(0.5, 0.57, 0.6),
-          vec3f(0.02, 0.05, 0.17),
-          vec3f(0.17, 0.2, 0.23),
-        );
-    }
-    case 3u: {
-      return
-        Tiled(
-          vec3f(0.42, 0.58, 0.48),
-          vec3f(0.015, 0.02, 0.02),
-          vec3f(0.28, 0.27, 0.23),
-        );
-    }
-    default: {
-      return
-        Tiled(
-          vec3f(0.62, 0.47, 0.4),
-          vec3f(0.12, 0.06, 0.03),
-          vec3f(0.22, 0.2, 0.18),
-        );
-    }
-  }
-}
-
 /// Square glazed tiles in grimy grout, one course a belt and the lowest a
 /// skirting, each set a hair off true so the lamps catch it its own way.
 fn restroomWall(s: Surf) -> Material {
@@ -95,10 +43,10 @@ fn restroomWall(s: Surf) -> Material {
   let q = repeated(at, vec2f(COURSE));
   let course = floor(s.p.y / COURSE);
   let word = cellHash(vec2i(floor(at / COURSE)), s.seed ^ 0x702u);
-  let colours = tiledIn(s.seed);
-  let belted = course == BELT || course == 0.0;
+  let colours = tiledIn(schemeOf(s));
+  let banded = course == BAND || course == 0.0;
   let glaze =
-    select(colours.wall, colours.belt, belted)
+    select(colours.wall, colours.band, banded)
       * (0.9 + 0.13 * tile.y)
       * (0.95 + 0.07 * valueNoise(at * 21.0, 0x703u));
 
@@ -143,7 +91,7 @@ fn restroomFloor(s: Surf) -> Material {
   let shade = 0.55 + 0.3 * floor(tile.y * 3.0) + 0.1 * fract(tile.y * 17.0);
   let grain = valueNoise(s.p.xz * 260.0, 0x711u);
   let dirt = fbm(s.p.xz * 1.4, s.seed ^ 0x712u, 4);
-  let china = tiledIn(s.seed).floor * shade * (0.85 + 0.25 * grain);
+  let china = tiledIn(schemeOf(s)).floor * shade * (0.85 + 0.25 * grain);
   let grout = vec3f(0.1, 0.095, 0.08) * (0.4 + 0.9 * dirt);
   let wet = smoothstep(0.56, 0.7, fbm(s.p.xz * 0.9, s.seed ^ 0x713u, 3));
   let edge =
@@ -189,10 +137,70 @@ fn restroomCeiling(s: Surf) -> Material {
     );
 }
 
+/// A counter cast in the face's paint, chips of other stones ground flat in it.
+fn restroomSlab(s: Surf) -> Material {
+  let chip = worley(s.uv * 95.0, 0x730u);
+  let small = worley(s.uv * 240.0, 0x731u);
+  let pale = dot(s.paint, vec3f(0.33));
+  let stones =
+    mix(
+      vec3f(0.6, 0.56, 0.48),
+      vec3f(0.07, 0.065, 0.06),
+      smoothstep(0.02, 0.2, pale),
+    );
+  let chips =
+    (1.0 - smoothstep(0.24, 0.34, chip.x)) * step(0.45, chip.y) + 0.6
+      * (1.0 - smoothstep(0.2, 0.36, small.x))
+      * step(0.6, small.y);
+  let stone = mix(stones, s.paint, 0.6 * chip.y);
+  return polished(mix(s.paint, stone, 0.55 * clamp(chips, 0.0, 1.0)), 0.75);
+}
+
+/// Polished steel in place of glass, too worn to show more than which way is
+/// up: the lamps, then the tiles across the room with their band, then the
+/// floor, each running into the next and all of it sliding as the eye moves.
+fn restroomMirror(s: Surf) -> Material {
+  let lamps = restroomLamps();
+  let ray = reflect(s.view, s.normal);
+  let across =
+    dot(abs(s.normal), select(s.p, ROOM - s.p, s.normal > vec3f(0.0)));
+  let up = s.p.y + ray.y * across / max(abs(dot(ray, s.normal)), 0.2);
+  let colours = tiledIn(schemeOf(s));
+  let band = 1.0 - smoothstep(0.05, 0.24, abs(up - (BAND + 0.5) * COURSE));
+  var shown = mix(colours.wall, colours.band, 0.8 * band);
+  shown = mix(0.45 * colours.floor, shown, smoothstep(-0.25, 0.3, up));
+  shown = mix(shown, vec3f(0.5, 0.51, 0.48), smoothstep(2.05, 2.55, up));
+  let worn = fbm(s.uv * 3.1, s.seed ^ 0x740u, 4);
+  let brushed = valueNoise(vec2f(s.uv.x * 5.0, s.uv.y * 420.0), 0x741u);
+  let steel =
+    vec3f(0.8, 0.84, 0.84)
+      * (0.92 + 0.1 * brushed)
+      * (1.0 - 0.5 * smoothstep(0.55, 0.75, worn));
+  let level = lampsBeside(s, vec2i(0), lamps.stutter);
+  let glare = 0.12 * panelsMirrored(s, s.normal, 0.22, lamps);
+  return
+    Material(
+      0.12 * steel,
+      steel * (shown * lamps.colour * (0.5 * level) + glare),
+      0.4,
+      vec3f(0.0),
+    );
+}
+
 fn restroomMaterial(s: Surf) -> Material {
   switch s.kind {
-    case WALL, TRIM: {
+    case WALL: {
       return restroomWall(s);
+    }
+    case TRIM: {
+      // The pillars are tiled with the walls; what is painted is a counter.
+      if (any(s.paint > vec3f(0.0))) {
+        return restroomSlab(s);
+      }
+      return restroomWall(s);
+    }
+    case GLASS: {
+      return restroomMirror(s);
     }
     case FLOOR, OWNED: {
       return restroomFloor(s);
@@ -213,6 +221,7 @@ fn restroomLight(s: Surf, m: Material) -> vec3f {
   CORE,
   FINISH,
   LIGHT,
+  RESTROOM_TILES,
   STUFF,
   HASH,
 );
