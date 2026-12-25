@@ -211,6 +211,8 @@ in the pocket:
 
 > everything that can be DRY should be DRY ofc
 
+> and now there are so many matchboxes I have, I suggest grouping items by type
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
