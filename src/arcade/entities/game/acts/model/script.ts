@@ -1,5 +1,8 @@
+import type { WithNumber } from '@/kernel/shared/typings';
+
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
+import type { WithHeat } from '../../design';
 import {
   complete,
   type Genome,
@@ -7,13 +10,17 @@ import {
   readSentence,
   type Said,
   spell,
+  type Unread,
 } from '../../grammar';
 
 /** What is played act by act. */
 export type WithActs<One> = { acts: readonly One[] };
 
 /** One act: a game, how hard it is, and the game behind each of its doors, null where it has none. */
-type ActOf<Told> = { genome: Told; heat: number; inside: ActOf<Told> | null };
+type ActOf<Told> = WithHeat & {
+  genome: Told;
+  inside: ActOf<Told> | null;
+};
 export type Act = ActOf<Genome>;
 type SaidAct = ActOf<Said>;
 
@@ -27,14 +34,10 @@ type SaidAct = ActOf<Said>;
  * brackets is behind every door of the act it stands in. One number throws
  * the dice of them all, each act's under a name of its own.
  */
-export type Script = WithActs<Act> & { number: string };
+export type Script = WithActs<Act> & WithNumber;
 
 /** What a text says, before the dice have filled in what it leaves open. */
-export type ScriptReading = WithActs<SaidAct> & {
-  number: string;
-  /** The words nobody knows. */
-  unknown: readonly string[];
-};
+export type ScriptReading = WithActs<SaidAct> & WithNumber & Unread;
 
 const NOTHING_SAID: Said = {
   aim: null,

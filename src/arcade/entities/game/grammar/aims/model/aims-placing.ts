@@ -35,7 +35,7 @@ export const PLACING_AIMS = {
     const to = addBody(draft, {
       role: 'place',
       drive: { do: 'still' },
-      size: 0.6,
+      halfWidth: 0.6,
       hued: true,
       stock: stockOf(2, { place: 'corners' }),
     });
@@ -114,7 +114,7 @@ export const PLACING_AIMS = {
     const foe = addBody(draft, {
       role: 'foe',
       speed: pace(draft, 5),
-      size: 0.5,
+      halfWidth: 0.5,
       drive: { do: 'drift' },
       gait: 'free',
       stock: stockOf(rolls.whole('foes', 1, 2), { place: 'centre', more: 1 }),

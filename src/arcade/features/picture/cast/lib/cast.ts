@@ -3,9 +3,9 @@ import type { Reach } from '@/scene/shared/lib/plane';
 import type {
   Design,
   Figure,
+  GameRole,
   Kind,
   KindId,
-  Role,
   Words,
 } from '@/arcade/entities/game';
 
@@ -62,7 +62,7 @@ const SPARE = '&$!0123456789';
 /** Each its own letter, its name's own where that is free. */
 function lettersOf(design: Design, words: Words): string[] {
   const taken = new Set<string>();
-  const signs: Partial<Record<Role, string>> = {
+  const signs: Partial<Record<GameRole, string>> = {
     quarry: '*',
     supply: '+',
     shot: "'",
@@ -131,8 +131,8 @@ export function castOf(
     if (kind.form === 'body') {
       return {
         ...own,
-        reach: bodyReach(kind.size, isOpen),
-        sole: kind.size,
+        reach: bodyReach(kind.halfWidth, isOpen),
+        sole: kind.halfWidth,
         texture: null,
         isTall: true,
       };

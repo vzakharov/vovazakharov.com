@@ -197,7 +197,7 @@ export function glyphsOf(kit: Kit): Painter {
         write(canvas, [column, row], member.sign, ink);
       }
     }
-    for (const spot of laws.tail > 0 ? tailOf(scene) : []) {
+    for (const spot of laws.tailLength > 0 ? tailOf(scene) : []) {
       const at = cellOf(spot);
       if (at !== null) write(canvas, at, 'O', INK.text);
     }

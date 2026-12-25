@@ -1,4 +1,6 @@
-import type { Body, Control, Place, Plan } from '../../../design';
+import type { WithSpeed } from '@/kernel/shared/typings';
+
+import type { Body, Control, Plan, WithPlace } from '../../../design';
 
 const OPEN: readonly Plan[] = ['open'];
 const LOOSELY: readonly Plan[] = [
@@ -74,7 +76,7 @@ export const PLAN_WEIGHTS: Record<Plan, number> = {
 };
 
 /** What the player is, under each way of steering. */
-type Player = { speed: number; gait: Body['gait']; place: Place };
+type Player = WithSpeed & WithPlace & { gait: Body['gait'] };
 
 export const PLAYERS: Record<Control, Player> = {
   walk: { speed: 7, gait: 'cells', place: 'centre' },

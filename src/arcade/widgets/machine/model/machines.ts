@@ -1,4 +1,4 @@
-import type { WithKey } from '@/kernel/shared/typings';
+import type { WithKey, WithNumber } from '@/kernel/shared/typings';
 
 import { everyAct, type Slot } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
@@ -32,11 +32,10 @@ const summonComposer = (): Worker =>
 const nothing = (): void => undefined;
 
 /** What a machine is known by. */
-type Tag = WithKey & {
-  /** The number its boot is rolled from. */
-  number: string;
-  glyphs: Glyphs | null;
-};
+type Tag = WithKey &
+  WithNumber & {
+    glyphs: Glyphs | null;
+  };
 
 type CreateMachines = {
   /** How many critics look for games at a time. */

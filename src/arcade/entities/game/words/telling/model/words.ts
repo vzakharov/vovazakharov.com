@@ -9,3 +9,5 @@ export type Words = Glass & {
   /** How it is played: from the hand to the aim, then what to fear. */
   card: readonly CardLine[];
 };
+
+export type WithWords = { words: Words };

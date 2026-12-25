@@ -100,7 +100,7 @@ const WIDE = ['open', 'pillars', 'blocks', 'halves', 'rooms'] as const;
 function bats(draft: Draft, ball: KindId): void {
   if (draft.idle.has(ball)) {
     driven(draft, ball, { do: 'drift' }, 'free');
-    amendBody(draft, ball, { speed: pace(draft, 9), size: 0.35 });
+    amendBody(draft, ball, { speed: pace(draft, 9), halfWidth: 0.35 });
   }
   when(draft, YOU, ball, 'means', [{ do: 'bounce', to: 'b' }]);
   leads(draft, YOU, ball, 0.5);
@@ -148,7 +148,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
         when(draft, YOU, kind, 'means', [{ do: 'take', most }]);
         leads(draft, YOU, kind, 0.4);
       }
-      if (asked.to === null) draft.deed = { do: 'drop', every: 10, cost: 0 };
+      if (asked.to === null) draft.deed = { do: 'drop', lull: 10, spends: 0 };
       nothingMore(draft);
     },
   },
@@ -196,7 +196,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
       steer(draft, [...ROAMING, 'hand']);
       idleAbout(draft, asked, rolls, ['wander', 'patrol']);
       const reach = rolls.whole('reach', 7, 12);
-      draft.deed = { do: 'call', kind, reach, every: 10, cost: 0 };
+      draft.deed = { do: 'call', kind, reach, lull: 10, spends: 0 };
       leads(draft, YOU, kind, 0.1);
       nothingMore(draft);
     },
@@ -208,7 +208,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
       steer(draft, [...ROAMING, 'hand']);
       idleAbout(draft, asked, rolls, ['wander', 'patrol']);
       const reach = rolls.whole('reach', 3, 6);
-      draft.deed = { do: 'blast', reach, every: 24, cost: 0 };
+      draft.deed = { do: 'blast', reach, lull: 24, spends: 0 };
       for (const kind of asked.of) leads(draft, YOU, kind, 0.25);
       nothingMore(draft);
     },
@@ -225,7 +225,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
         draft,
         bodyOf({
           role: 'tool',
-          size: 0.3,
+          halfWidth: 0.3,
           fuse: rolls.whole('fuse', 90, 200),
           stock: stockOf(0),
         }),
@@ -233,9 +233,9 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
       draft.deed = {
         do: 'lay',
         kind: bait,
-        every: 25,
+        lull: 25,
         most: rolls.whole('most', 1, 2),
-        cost: 0,
+        spends: 0,
       };
       for (const kind of asked.of) {
         driven(draft, kind, { do: 'chase', whom: bait });
@@ -256,7 +256,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
       const [kind = YOU] = asked.of;
       steer(draft, ['walk', ...FLOATING]);
       idleAbout(draft, asked, rolls, ['still', 'wander']);
-      draft.deed = { do: 'swap', kind, every: 15, cost: 0 };
+      draft.deed = { do: 'swap', kind, lull: 15, spends: 0 };
       nothingMore(draft);
     },
   },
@@ -282,7 +282,7 @@ export const MOVE_LINKS: Record<MoveGene, Link<Asked>> = {
       const [ball = YOU] = asked.of;
       steer(draft, ['rail']);
       bats(draft, ball);
-      amendBody(draft, YOU, { size: 0.9 });
+      amendBody(draft, YOU, { halfWidth: 0.9 });
       nothingMore(draft);
       // Against a rival it has a place already that it must not get to.
       if (draft.rival !== null) return;

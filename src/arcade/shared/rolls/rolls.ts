@@ -22,6 +22,8 @@ export type Rolls = {
   under: (name: string) => Rolls;
 };
 
+export type WithRolls = { rolls: Rolls };
+
 function rollsAt(source: (path: string) => number, at: string): Rolls {
   const share = (name: string): number =>
     rollWith(roll.uniform(0, 1), () => source(at + name));

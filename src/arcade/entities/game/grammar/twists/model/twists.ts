@@ -127,7 +127,7 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
     // Whoever has the other side to watch, and a ball, has to see them.
     fits: (draft) => isThere(draft) && draft.rival === null,
     write: (draft, rolls) => {
-      draft.laws = { ...draft.laws, dark: rolls.whole('dark', 4, 6) };
+      draft.laws = { ...draft.laws, litWithin: rolls.whole('dark', 4, 6) };
     },
   },
   yours: {
@@ -222,13 +222,13 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
     fits: (draft) => hasButton(draft) && steersBy(draft, FLOATING),
     write: (draft) => {
       steer(draft, FLOATING);
-      draft.deed = { do: 'dash', every: 20, cost: 0 };
+      draft.deed = { do: 'dash', lull: 20, spends: 0 };
     },
   },
   hush: {
     fits: (draft) => hasButton(draft) && draft.meter === null && isThere(draft),
     write: (draft) => {
-      draft.deed = { do: 'hush', every: 1, cost: 1 };
+      draft.deed = { do: 'hush', lull: 1, spends: 1 };
       // It fills again by itself, a third as fast as it is spent.
       draft.meter = { full: 90, drains: -10 };
     },
@@ -238,7 +238,7 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
     write: (draft, rolls) => {
       steer(draft, ['walk', ...FLOATING]);
       const reach = rolls.whole('reach', 3, 5);
-      draft.deed = { do: 'blink', reach, every: 25, cost: 0 };
+      draft.deed = { do: 'blink', reach, lull: 25, spends: 0 };
     },
   },
   bags: {

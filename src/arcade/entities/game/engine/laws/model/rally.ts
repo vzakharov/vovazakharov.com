@@ -57,8 +57,8 @@ const reachOf = (
   body: number,
   ball: number,
 ): number =>
-  (bodies[kindOf(world, body)]?.size ?? 0) +
-  (bodies[kindOf(world, ball)]?.size ?? 0);
+  (bodies[kindOf(world, body)]?.halfWidth ?? 0) +
+  (bodies[kindOf(world, ball)]?.halfWidth ?? 0);
 
 /**
  * Where along the line that `body` keeps to `ball` will come to it, turned
@@ -73,22 +73,22 @@ function comingAt(
   const split = splitOf(game);
   const [along, over] = split === 'edges' ? [Y, X] : [X, Y];
   const [vAlong, vOver] = split === 'edges' ? [VY, VX] : [VX, VY];
-  const { size = 0, weight, heavy } = game.bodies[kindOf(world, ball)] ?? {};
+  const { halfWidth = 0, heft, heavy } = game.bodies[kindOf(world, ball)] ?? {};
   const isFalling = split === 'floor' && heavy === true;
   const ticks = ticksTo(
     real(world, ball, over),
     real(world, body, over) -
       (split === 'floor' ? reachOf(game, world, body, ball) * 0.8 : 0),
     real(world, ball, vOver),
-    isFalling ? gainOf(game, weight) : 0,
+    isFalling ? gainOf(game, heft) : 0,
   );
   if (ticks === null) return null;
   const wall = split === 'ends' ? 0 : 1;
   const span = split === 'edges' ? game.tall : game.wide;
   const at = folded(
     real(world, ball, along) + real(world, ball, vAlong) * ticks,
-    wall + size,
-    span - wall - size,
+    wall + halfWidth,
+    span - wall - halfWidth,
   );
   return split === 'floor' && at < game.wide / 2 ? null : at;
 }
@@ -111,7 +111,7 @@ export function struckFrom(
   const [from, high] = [real(world, ball, X), real(world, ball, Y)];
   const to = 2 + pick(world, Math.floor(game.wide / 2) - 4);
   // What goes up at `speed` is down again after twice the ticks it slows for.
-  const gain = gainOf(game, game.bodies[kind]?.weight);
+  const gain = gainOf(game, game.bodies[kind]?.heft);
   const across = Math.min(0.7, ((from - to) * gain) / (2 * speed * speed));
   return [from + across, high + Math.sqrt(1 - across * across)];
 }

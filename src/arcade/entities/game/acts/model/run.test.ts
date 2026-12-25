@@ -48,7 +48,7 @@ function playTo(
   };
   while (run.standing().status === 'playing') {
     const { act } = run.now();
-    run.tick(handsOf(act)(run.standing().tick), tell);
+    run.tick(handsOf(act)(run.standing().ticks), tell);
     if (what !== undefined && heard.has(what)) return;
   }
 }
@@ -151,11 +151,11 @@ describe('runOf', () => {
       assert.equal(run.now().act, act);
       const { score } = run.standing();
       playTo(run, expert);
-      if (run.standing().round > acts.length) break;
+      if (run.standing().nthRound > acts.length) break;
       assert.equal(run.standing().status, 'won');
       assert.ok(run.standing().score > score);
       assert.ok(run.goOn(TELL_NOBODY));
     }
-    assert.equal(run.standing().round, 3);
+    assert.equal(run.standing().nthRound, 3);
   });
 });

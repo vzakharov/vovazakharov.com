@@ -17,7 +17,7 @@ export {
   pressesRead,
   pressing,
 } from './model/presses';
-export { type Run, runOf, type Staged } from './model/run';
+export { type Run, type Staged } from './model/run';
 export {
   type Act,
   completeScript,
@@ -25,6 +25,5 @@ export {
   diceOfAct,
   readScript,
   type Script,
-  type ScriptReading,
   spellScript,
 } from './model/script';

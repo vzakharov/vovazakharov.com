@@ -66,13 +66,13 @@ export const LAMPS: Design = {
   lives: 3,
   quickens: 0.1,
   leads: [
-    { a: 4, b: 2, weight: 1 },
-    { a: 0, b: 5, weight: -1 },
+    { a: 4, b: 2, bond: 1 },
+    { a: 0, b: 5, bond: -1 },
   ],
 };
 
 /** A turning ship among drifting rocks, which it shoots into smaller ones. */
-export const ROCKS: Design = {
+const ROCKS: Design = {
   board: { wide: 24, tall: 18, plan: 'open', wall: 0 },
   laws: { ...PLAIN_LAWS, edges: 'wrap' },
   kinds: [
@@ -81,7 +81,7 @@ export const ROCKS: Design = {
       role: 'quarry',
       drive: { do: 'drift' },
       speed: 2,
-      size: 1,
+      halfWidth: 1,
       ghostly: true,
       stock: stockOf(4, { more: 1, place: 'far' }),
     }),
@@ -89,7 +89,7 @@ export const ROCKS: Design = {
       role: 'quarry',
       drive: { do: 'drift' },
       speed: 3.5,
-      size: 0.5,
+      halfWidth: 0.5,
       ghostly: true,
       stock: stockOf(0),
     }),
@@ -97,7 +97,7 @@ export const ROCKS: Design = {
       role: 'shot',
       drive: { do: 'drift' },
       speed: 15,
-      size: 0.15,
+      halfWidth: 0.15,
       fuse: 34,
       stock: stockOf(0),
     }),
@@ -134,22 +134,22 @@ export const ROCKS: Design = {
   aim: { want: 'tally', count: 8 },
   losses: [],
   control: 'ship',
-  deed: { do: 'shoot', kind: 3, most: 4, every: 6, cost: 0 },
+  deed: { do: 'shoot', kind: 3, most: 4, lull: 6, spends: 0 },
   meter: null,
   lives: 3,
   quickens: 0.1,
   leads: [
-    { a: 3, b: 1, weight: 1 },
-    { a: 3, b: 2, weight: 1 },
-    { a: 0, b: 1, weight: -1 },
-    { a: 0, b: 2, weight: -1 },
+    { a: 3, b: 1, bond: 1 },
+    { a: 3, b: 2, bond: 1 },
+    { a: 0, b: 1, bond: -1 },
+    { a: 0, b: 2, bond: -1 },
   ],
 };
 
 /** A runner under a pull that turns over, gathering in a dark place of ledges. */
-export const LEDGES: Design = {
+const LEDGES: Design = {
   board: { wide: 24, tall: 18, plan: 'ledges', wall: 1 },
-  laws: { ...PLAIN_LAWS, pull: 'down', dark: 6 },
+  laws: { ...PLAIN_LAWS, pull: 'down', litWithin: 6 },
   kinds: [
     bodyOf({
       role: 'you',
@@ -201,20 +201,20 @@ export const LEDGES: Design = {
   aim: { want: 'none', of: 2 },
   losses: [{ when: 'late', ticks: 1800 }],
   control: 'run',
-  deed: { do: 'flip', every: 20, cost: 0 },
+  deed: { do: 'flip', lull: 20, spends: 0 },
   meter: null,
   lives: 3,
   quickens: 0.1,
   leads: [
-    { a: 0, b: 2, weight: 1 },
-    { a: 0, b: 3, weight: -1 },
+    { a: 0, b: 2, bond: 1 },
+    { a: 0, b: 3, bond: -1 },
   ],
 };
 
 /** A maze to eat bare, from cell to cell, with a tail that grows and a meter running down. */
-export const CORRIDORS: Design = {
+const CORRIDORS: Design = {
   board: { wide: 25, tall: 19, plan: 'maze', wall: 1 },
-  laws: { ...PLAIN_LAWS, tail: 4 },
+  laws: { ...PLAIN_LAWS, tailLength: 4 },
   kinds: [
     bodyOf({
       role: 'you',
@@ -266,8 +266,8 @@ export const CORRIDORS: Design = {
   lives: 3,
   quickens: 0.1,
   leads: [
-    { a: 0, b: 2, weight: 1 },
-    { a: 0, b: 3, weight: -1 },
+    { a: 0, b: 2, bond: 1 },
+    { a: 0, b: 3, bond: -1 },
   ],
 };
 

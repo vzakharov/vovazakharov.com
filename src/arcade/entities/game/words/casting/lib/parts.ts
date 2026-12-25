@@ -3,6 +3,7 @@ import {
   type Kind,
   type KindId,
   NOTHING,
+  type OfKind,
   YOU,
 } from '../../../design';
 import { type Entry, type Trait, TRAITS } from '../../lexicon';
@@ -18,8 +19,7 @@ import {
 } from '../config/calls';
 
 /** A kind as a part to be played: what is asked for it, and what would not do. */
-export type Part = {
-  of: KindId;
+export type Part = OfKind & {
   calls: ReadonlyArray<readonly [Trait, number]>;
   /** What it had best look like; none for what may look like anything. */
   figures: readonly Figure[];

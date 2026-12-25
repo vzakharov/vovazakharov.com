@@ -8,7 +8,7 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   const { cast, font, layout, words } = kit;
   const [strip] = layout.strips;
   if (strip === undefined) return;
-  const { score, lives, round, progress, meter, time } = tally;
+  const { score, lives, nthRound, progress, meter, time } = tally;
   const { x: left, y: top, wide, tall } = strip;
   let y = top + 6;
   /** Writes `text` to its end, on as many lines as that takes, beside `mark` where it has one. */
@@ -31,7 +31,7 @@ export function drawStatus(canvas: Canvas, kit: Kit, { tally }: Shown): void {
   y += 4;
   line(`SCORE ${String(score).padStart(5, '0')}`, INK.text);
   line(`LIVES ${'@'.repeat(Math.min(lives, 6))}`, INK.text);
-  line(`ROUND ${String(round)}`, INK.text);
+  line(`ROUND ${String(nthRound)}`, INK.text);
   if (time !== null) {
     line(`TIME ${String(Math.ceil(time * 99))}`, INK.text);
   }

@@ -39,7 +39,7 @@ export type Casting = Themed & {
 /** What of a design the search asks after at every step, found once. */
 export type Plot = {
   parts: readonly Part[];
-  acts: readonly Act[];
+  doings: readonly Act[];
   turns: readonly Turn[];
   splits: readonly Piece[];
 };
@@ -171,7 +171,7 @@ export function castIn(
       ...fitting(part, own, TRIED),
       ...fitting(part, strangers, STRANGERS),
     ];
-    const concerned = plot.acts.filter(({ who, whom, into }) =>
+    const concerned = plot.doings.filter(({ who, whom, into }) =>
       [who, whom, into].includes(of),
     );
     const next = castings.flatMap((casting) => {
@@ -215,7 +215,7 @@ export function plotOf(design: Design, parts: readonly Part[]): Plot {
   const isMade = (kind: KindId): number =>
     Number(made.some(({ from, into }) => from === kind || into === kind));
   return {
-    acts: actsOf(design).filter(({ isCost }) => !isCost),
+    doings: actsOf(design).filter(({ isCost }) => !isCost),
     turns,
     splits,
     parts: parts.toSorted(

@@ -1,3 +1,5 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Control, Plan } from '../../../design';
@@ -34,8 +36,7 @@ const NOTHING_SAID: Said = {
 export type Misfit = { gene: string; fits: readonly string[] };
 
 /** The genes a part of the genome holds, how likely each number of them is, and how one is written. */
-type Lot<T extends string> = {
-  name: string;
+type Lot<T extends string> = Named & {
   genes: readonly T[];
   counts: ReadonlyArray<readonly [number, number]>;
   write: (gene: T) => boolean;

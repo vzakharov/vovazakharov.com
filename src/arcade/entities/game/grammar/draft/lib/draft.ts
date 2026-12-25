@@ -1,46 +1,45 @@
-import type { Rolls } from '@/arcade/shared/rolls';
+import type { Rolls, WithRolls } from '@/arcade/shared/rolls';
 
 import {
   type Aim,
-  type Board,
+  type BoardGait,
   type Body,
   bodyOf,
   type Control,
   CONTROLS,
-  type Deed,
   type Drive,
   type Effect,
   type Falling,
-  type Gait,
   type Kind,
   type KindId,
-  type Laws,
   type Lead,
   type Loss,
-  type Meter,
+  type OfKind,
   PLAIN_LAWS,
   type Plan,
   PLANS,
   type Reaction,
   type Rule,
+  type Setting,
   stockOf,
   type Terms,
   type Tile,
   tileOf,
   type Which,
   type Why,
+  type WithHeat,
+  type WithWhy,
   YOU,
 } from '../../../design';
 
 /** What is to become of a thing: it ends, stays as it is, or becomes another. */
-export type Outcome = {
-  of: KindId;
+export type Outcome = OfKind & {
   into: KindId | 'end' | 'same';
   /** What else comes of it, whoever does it. */
   also: readonly Effect[];
 };
 
-export type Change = Outcome & { why: Why };
+export type Change = Outcome & WithWhy;
 
 /** What a draft still lacks for its aim to come about. */
 export type Need =
@@ -52,40 +51,32 @@ export type Need =
   | { need: 'lay'; of: KindId };
 
 /** A design being written, gene by gene. */
-export type Draft = {
-  rolls: Rolls;
-  /** How hard it is made, 1 being as rolled. */
-  heat: number;
-  kinds: Kind[];
-  rules: Rule[];
-  reactions: Reaction[];
-  losses: Loss[];
-  leads: Lead[];
-  aim: Aim;
-  laws: Laws;
-  board: Board;
-  control: Control;
-  deed: Deed | null;
-  meter: Meter | null;
-  lives: number;
-  need: Need;
-  /** What the aim is about, and what it becomes. */
-  quarry: KindId[];
-  changed: KindId | null;
-  foes: KindId[];
-  /** The controls and plans that what is written so far still allows. */
-  controls: readonly Control[];
-  plans: readonly Plan[];
-  /** The bodies whose gait goes by the control and the plan, and those nobody has told what to do. */
-  loose: Set<KindId>;
-  idle: Set<KindId>;
-  /** What the player falls as, where they do. */
-  falling: Falling | null;
-  /** Who keeps the other side of the board, where it is played across. */
-  rival: KindId | null;
-  /** What everything falls to in the middle: a sun, or ground where the player stands on it. */
-  sun: KindId | null;
-};
+export type Draft = Setting &
+  WithRolls &
+  WithHeat & {
+    kinds: Kind[];
+    rules: Rule[];
+    reactions: Reaction[];
+    losses: Loss[];
+    leads: Lead[];
+    need: Need;
+    /** What the aim is about, and what it becomes. */
+    quarry: KindId[];
+    changed: KindId | null;
+    foes: KindId[];
+    /** The controls and plans that what is written so far still allows. */
+    controls: readonly Control[];
+    plans: readonly Plan[];
+    /** The bodies whose gait goes by the control and the plan, and those nobody has told what to do. */
+    loose: Set<KindId>;
+    idle: Set<KindId>;
+    /** What the player falls as, where they do. */
+    falling: Falling | null;
+    /** Who keeps the other side of the board, where it is played across. */
+    rival: KindId | null;
+    /** What everything falls to in the middle: a sun, or ground where the player stands on it. */
+    sun: KindId | null;
+  };
 
 /** The tile every arena is built of; a plan that has none leaves it unused. */
 export const WALL: KindId = 1;
@@ -157,7 +148,7 @@ export function driven(
   draft: Draft,
   kind: KindId,
   drive: Drive,
-  gait?: Gait,
+  gait?: BoardGait,
 ): void {
   const body = bodyIn(draft, kind);
   if (body === null) return;
@@ -293,7 +284,7 @@ export function hurts(draft: Draft, foe: KindId): void {
   );
   if (isSaid) return;
   when(draft, YOU, foe, 'peril', [END('a')]);
-  draft.leads.push({ a: YOU, b: foe, weight: -0.6 });
+  draft.leads.push({ a: YOU, b: foe, bond: -0.6 });
 }
 
 /** Takes back that the player ends on `kind`. */
@@ -310,7 +301,7 @@ export const leads = (
   b: KindId,
   weight: number,
 ): void => {
-  draft.leads.push({ a, b, weight });
+  draft.leads.push({ a, b, bond: weight });
 };
 
 /** Whether the draft already says what comes of the player and `kind` meeting. */

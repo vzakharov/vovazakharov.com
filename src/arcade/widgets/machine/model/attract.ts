@@ -87,8 +87,8 @@ export function attracting(held: Held): Attract {
       seed: CRITIC_SEED,
       areDoorsAlike: true,
       says: {
-        won: ({ words }) => words.won,
-        lost: ({ words }) => words.lost,
+        won: ({ words }) => words.victory,
+        lost: ({ words }) => words.defeat,
       },
     });
   let playing: { act: Cast; session: Session<Cast> } | null = null;

@@ -90,7 +90,7 @@ function figuresOf(
   kit: Kit,
   { scene, tally }: Shown,
 ): Record<(typeof NAMES)[number], Figure | null> {
-  const { score, lives, round, progress, meter, time } = tally;
+  const { score, lives, nthRound, progress, meter, time } = tally;
   const { font, sheet, cast, palette, design, rolls } = kit;
   const kind = rolls.among('gauge', GAUGES);
   const isFine = canvas.tall >= 240;
@@ -155,7 +155,7 @@ function figuresOf(
   const shown = Math.min(lives, isFine ? 6 : 3);
   return {
     score: written('points', digits, INK.text),
-    round: written('round', String(round), INK.text),
+    round: written('round', String(nthRound), INK.text),
     lives: {
       wide: () => shown * (icon.wide + 1),
       draw: ({ x, y }) => {

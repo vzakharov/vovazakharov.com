@@ -98,12 +98,12 @@ const square = (side: number) => ({ wide: side, tall: side });
 /** How big the well is that a player falls in: on its side where they do so sideways, and square where they may go to any. */
 function wellOf({ laws, board }: Draft): { wide: number; tall: number } {
   const { wide, tall } = board;
-  const { pull, turns } = laws;
+  const { pull, turnsEvery } = laws;
   // Four wells, each as long as a third of the board and as wide.
   if (pull === 'out') return square(wide + 6);
   // Odd, for the core to be in the very middle.
   if (pull === 'centre') return square(Math.floor(tall / 2) * 2 + 3);
-  if (turns > 0) return square(Math.round((wide + tall) / 2));
+  if (turnsEvery > 0) return square(Math.round((wide + tall) / 2));
   return pull === 'left' || pull === 'right'
     ? { wide: tall, tall: wide }
     : { wide, tall };
@@ -169,7 +169,7 @@ const hangPegs = (draft: Draft): KindId =>
     bodyOf({
       role: 'ground',
       ghostly: true,
-      size: 0.3,
+      halfWidth: 0.3,
       stock: stockOf(11),
     }),
   );
@@ -291,7 +291,7 @@ export function finish(
   raise(draft);
   if (control === 'drop') {
     crush(draft);
-    if (draft.laws.turns > 0 || draft.deed?.do === 'flip') loosen(draft);
+    if (draft.laws.turnsEvery > 0 || draft.deed?.do === 'flip') loosen(draft);
   }
   // Where the player falls, the heap is what there is no time for.
   if (!isWaitedFor(draft) && control !== 'drop') {

@@ -1,15 +1,11 @@
 import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
 
 import type { Design } from '../../design';
-import { compile, type Genome } from '../../grammar';
+import { compile, type Compiled } from '../../grammar';
 import { type Act, diceInside, diceOfAct, type Script } from './script';
 
 /** An act's design, and that of what is behind its doors. */
-export type Designed = {
-  genome: Genome;
-  design: Design;
-  inside: Designed | null;
-};
+export type Designed = Compiled & { inside: Designed | null };
 
 /** `design` as it is played behind a door: whoever loses their one life is put back out. */
 export const behindDoor = (design: Design): Design => ({ ...design, lives: 1 });

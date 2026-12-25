@@ -56,7 +56,7 @@ export const LAY_LINKS: Record<LayGene, Link<Asked>> = {
       const { of } = asked;
       steer(draft, ['walk', 'float', 'skid', 'run']);
       const every = isFire(draft, asked) ? rolls.whole('every', 45, 90) : 8;
-      draft.deed = { do: 'lay', kind: of, every, most: 200, cost: 0 };
+      draft.deed = { do: 'lay', kind: of, lull: every, most: 200, spends: 0 };
       if (isFire(draft, asked)) {
         for (const { b } of draft.reactions) leads(draft, 0, b, 0.3);
       }
@@ -69,7 +69,7 @@ export const LAY_LINKS: Record<LayGene, Link<Asked>> = {
     write: (draft, asked, rolls) => {
       const { of } = asked;
       steer(draft, ['walk']);
-      draft.deed = { do: 'build', kind: of, every: 6, cost: 0 };
+      draft.deed = { do: 'build', kind: of, lull: 6, spends: 0 };
       // What is penned bites back now and then.
       for (const kind of draft.quarry) {
         const isBiting = isSolid(draft, asked) && rolls.happens('bites', 0.5);

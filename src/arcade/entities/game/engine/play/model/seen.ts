@@ -1,4 +1,8 @@
-import { type KindId, TICKS, YOU } from '../../../design';
+import type { Ticked, WithProgress } from '@/kernel/shared/typings';
+
+import type { Point } from '@/scene/shared/lib/plane';
+
+import { TICKS, type WithKind, YOU } from '../../../design';
 import { progressOf, tracedAt } from '../../laws';
 import {
   AT,
@@ -19,24 +23,23 @@ import {
   X,
   Y,
 } from '../../world';
+import type { Carried } from './begin';
 
 /** A body as whoever draws it sees it. */
-export type BodySeen = {
-  /** Its place in the world, the same for as long as it lives. */
-  id: number;
-  kind: KindId;
-  x: number;
-  y: number;
-  /** How it moved in the last tick: between two ticks it is drawn that much short of where it is. */
-  dx: number;
-  dy: number;
-  /** Which way it points, one of `HEADINGS`. */
-  heading: number;
-  hue: number;
-  stunned: boolean;
-  /** Whether something takes it along. */
-  carried: boolean;
-};
+type BodySeen = Point &
+  WithKind & {
+    /** Its place in the world, the same for as long as it lives. */
+    slot: number;
+    /** How it moved in the last tick: between two ticks it is drawn that much short of where it is. */
+    movedX: number;
+    movedY: number;
+    /** Which way it points, one of `HEADINGS`. */
+    pointing: number;
+    hue: number;
+    stunned: boolean;
+    /** Whether something takes it along. */
+    carried: boolean;
+  };
 
 /** Every body in the world, the player's first where it is in. */
 export function bodiesSeen(world: World): BodySeen[] {
@@ -45,13 +48,13 @@ export function bodiesSeen(world: World): BodySeen[] {
     const kind = kindOf(world, id);
     if (kind < 0) continue;
     seen.push({
-      id,
+      slot: id,
       kind,
       x: real(world, id, X),
       y: real(world, id, Y),
-      dx: real(world, id, MX),
-      dy: real(world, id, MY),
-      heading: mark(world, id, HEADING),
+      movedX: real(world, id, MX),
+      movedY: real(world, id, MY),
+      pointing: mark(world, id, HEADING),
       hue: mark(world, id, HUE),
       stunned: mark(world, id, STUN) > 0,
       carried: mark(world, id, HOST) > 0,
@@ -73,27 +76,24 @@ export function tailSeen(
 }
 
 /** What a machine shows of a game besides its board. */
-export type Standing = {
-  tick: number;
-  score: number;
-  lives: number;
-  round: number;
-  status: keyof typeof STATUS;
-  /** How near the aim is, from 0 to 1. */
-  progress: number;
-  /** What is left of the meter, from 0 to 1; null where there is none. */
-  meter: number | null;
-  /** What is left of the time a round may take, from 0 to 1; null where it may take any. */
-  time: number | null;
-  /** Whether nothing harms the player for now, which is shown by blinking. */
-  safe: boolean;
-  /** Whether what hunts is scared. */
-  scared: boolean;
-  /** Which way things fall, in quarter turns from down. */
-  down: number;
-  /** Which of an order's bodies is next. */
-  next: number;
-};
+export type Standing = Carried &
+  Ticked &
+  WithProgress & {
+    nthRound: number;
+    status: keyof typeof STATUS;
+    /** What is left of the meter, from 0 to 1; null where there is none. */
+    meter: number | null;
+    /** What is left of the time a round may take, from 0 to 1; null where it may take any. */
+    time: number | null;
+    /** Whether nothing harms the player for now, which is shown by blinking. */
+    safe: boolean;
+    /** Whether what hunts is scared. */
+    scared: boolean;
+    /** Which way things fall, in quarter turns from down. */
+    fallsTo: number;
+    /** Which of an order's bodies is next. */
+    next: number;
+  };
 
 const STATUSES = ['playing', 'won', 'lost'] as const;
 
@@ -102,17 +102,17 @@ export function standingOf(game: Game, world: World): Standing {
   const late = losses.find((loss) => loss.when === 'late');
   const tick = whole(world, AT.tick);
   return {
-    tick,
+    ticks: tick,
     score: whole(world, AT.score),
     lives: whole(world, AT.lives),
-    round: whole(world, AT.round),
+    nthRound: whole(world, AT.round),
     status: STATUSES[whole(world, AT.status)] ?? 'lost',
     progress: progressOf(game, world),
     meter: meter === null ? null : (world.fraction[METER] ?? 0) / meter.full,
     time: late === undefined ? null : Math.max(0, 1 - tick / late.ticks),
     safe: whole(world, AT.safe) > 0,
     scared: whole(world, AT.scared) > 0,
-    down: whole(world, AT.down),
+    fallsTo: whole(world, AT.down),
     next: whole(world, AT.next),
   };
 }

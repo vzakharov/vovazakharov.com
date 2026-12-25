@@ -44,7 +44,7 @@ export function quarryBodies(
   const quarry = addBody(draft, {
     role: 'quarry',
     speed: pace(draft, 2.5 + 2.5 * rolls.share('speed')),
-    size: 0.4,
+    halfWidth: 0.4,
     stock: stockOf(count, { place: 'far', ...rest }),
   });
   draft.quarry.push(quarry);

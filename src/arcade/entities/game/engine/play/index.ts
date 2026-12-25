@@ -3,7 +3,6 @@ export { comeOut } from './model/come-out';
 export { BEAT } from './model/drives';
 export {
   bodiesSeen,
-  type BodySeen,
   foresee,
   isUnderWay,
   type Standing,

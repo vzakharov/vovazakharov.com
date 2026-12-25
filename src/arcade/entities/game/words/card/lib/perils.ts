@@ -29,7 +29,7 @@ function warningOf(
   teller: Teller,
   kinds: readonly KindId[],
 ): { patterns: readonly string[]; said?: Said } {
-  const { voice, rolls } = teller.speaker;
+  const { english, rolls } = teller.speaker;
   const isMet = (kind: KindId): boolean =>
     teller.design.rules.some(
       (rule) => rule.a === YOU && rule.b === kind && !isDeath(rule),
@@ -38,7 +38,7 @@ function warningOf(
   if (kinds.some((kind) => isMet(kind))) return { patterns: SAYS.killsAll };
   const [who = YOU, ...others] = kinds;
   if (others.length > 0 || rolls.happens('shunned', 0.5)) {
-    return { patterns: SHUNS[voice] };
+    return { patterns: SHUNS[english] };
   }
   const harm = { who, whom: YOU, into: null, terms: 'any' } as const;
   return { patterns: SAYS.harms, said: { do: verbOf(teller, harm) } };
@@ -110,7 +110,7 @@ function wakeTold(teller: Teller): Told[] {
   const lines: Told[] = [];
   if (falling !== undefined) {
     const figures = ['many', falling.of, 'gives', 'death'] as const;
-    const isAtTop = isPlumb(laws.pull) && laws.turns === 0;
+    const isAtTop = isPlumb(laws.pull) && laws.turnsEvery === 0;
     const patterns = isAtTop ? SAYS.heaps : SAYS.blocks;
     lines.push(tell(7, figures, patterns, { K: falling.of }));
   }
@@ -118,7 +118,7 @@ function wakeTold(teller: Teller): Told[] {
     const figures = [YOU, 'gives', laws.trail] as const;
     lines.push(tell(5.6, figures, SAYS.leaves, { K: laws.trail }));
   }
-  if (laws.tail > 0) {
+  if (laws.tailLength > 0) {
     const figures = [YOU, 'meets', YOU, 'gives', 'death'] as const;
     lines.push(tell(6.8, figures, SAYS.bitesTail));
   }

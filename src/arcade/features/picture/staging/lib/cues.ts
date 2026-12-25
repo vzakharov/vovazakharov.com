@@ -17,8 +17,8 @@ function pointersOf(
 ): Pop[] {
   // Out of the player's own eyes there is nobody to point at.
   if (view === 'cockpit') return [];
-  const { tick, safe } = tally;
-  const isNew = tick <= POINTED || safe;
+  const { ticks, safe } = tally;
+  const isNew = ticks <= POINTED || safe;
   // Where nothing else of the player's own is seen, the arrow stays.
   const isKept = sheet.tells === 'hollow' || view === 'raised';
   if ((!isNew && !isKept) || scene.over !== null) return [];

@@ -1,4 +1,10 @@
-import { type Design, type KindId, type Rule, YOU } from '../../../design';
+import {
+  type Design,
+  type KindId,
+  type Rule,
+  type WithDesign,
+  YOU,
+} from '../../../design';
 import type { Cast } from '../../casting';
 import type { Act, Doing } from '../../reading';
 import { say, type Slots, type Speaker } from '../../speech';
@@ -26,8 +32,7 @@ const FRAME = 16;
 const WANTED = 10;
 
 /** Whoever is telling a design's rules: what they are, and who is who in it. */
-export type Teller = {
-  design: Design;
+export type Teller = WithDesign & {
   cast: Cast;
   speaker: Speaker;
   tell: (
@@ -96,7 +101,7 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
       });
       const slots = { VP };
       const says = say(speaker, {
-        patterns: WAYS_TO_ASK[speaker.voice],
+        patterns: WAYS_TO_ASK[speaker.english],
         slots,
         room: LONGEST_LINE,
       });

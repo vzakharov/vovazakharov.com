@@ -1,4 +1,4 @@
-import type { WithKey } from '@/kernel/shared/typings';
+import type { WithKey, WithNumber } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
 import type { Glyphs } from '@/arcade/features/picture';
@@ -7,8 +7,7 @@ import type { Known } from './held';
 import type { Moment } from './moment';
 
 /** What a machine shows while its game is looked for: `number` is what it is rolled from. */
-export type Booting = {
-  number: string;
+export type Booting = WithNumber & {
   /** How much of the search is over as far as the glass lets on, from 0 to 1. */
   done: number;
 };

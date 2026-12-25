@@ -1,4 +1,6 @@
-import { type Design, TICKS } from '../../design';
+import type { Ticked } from '@/kernel/shared/typings';
+
+import { type Decided, type Design, TICKS, type WithLives } from '../../design';
 import {
   begin,
   type Game,
@@ -17,22 +19,20 @@ import {
 } from './planner';
 
 /** What a game is turned down for. */
-export const FAULTS = [
+export type Fault =
   /** Won with the hands in the lap. */
-  'idle',
+  | 'idle'
   /** Won by holding one thing down. */
-  'stuck',
+  | 'stuck'
   /** Won by anybody who shakes the stick. */
-  'luck',
+  | 'luck'
   /** Not to be won even by one who sees what is coming. */
-  'hopeless',
+  | 'hopeless'
   /** Over before anybody knows what it was. */
-  'short',
-] as const;
-export type Fault = (typeof FAULTS)[number];
+  | 'short';
 
 /** A round as somebody played it. */
-export type Showing = { isWon: boolean; ticks: number; lives: number };
+type Showing = WithLives & Ticked & Decided;
 
 export type Verdict = {
   /** Null where the game holds. */
@@ -70,8 +70,8 @@ export const NOVICES = 4;
 const FLAILS = 3;
 
 const shown = (game: Game, world: World): Showing => {
-  const { status, tick, lives } = standingOf(game, world);
-  return { isWon: status === 'won', ticks: tick, lives };
+  const { status, ticks, lives } = standingOf(game, world);
+  return { isWon: status === 'won', ticks, lives };
 };
 
 function show(game: Game, seed: number, player: Player): Showing {
