@@ -1,16 +1,9 @@
-import { type KindId, NOTHING, type Plan } from '../../design';
+import { FOUR_WAYS, type KindId, NOTHING, type Plan } from '../../design';
 import { cellBeside, columnOf, lay, OFF, rowOf } from './board';
 import { pick } from './bodies';
 import type { Game } from './game';
 import { happens } from './places';
 import { AT, tileAt, whole, type World } from './world';
-
-const STEPS = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
 
 /** Lays `kind` wherever `isWall` says of a column and a row. */
 function lie(
@@ -41,7 +34,7 @@ function maze(game: Game, world: World, wall: KindId): void {
   while (path.length > 0) {
     const cell = path.at(-1) ?? 0;
     const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
-    const ways = STEPS.filter(
+    const ways = FOUR_WAYS.filter(
       ([dx, dy]) =>
         inside(x + dx * 2, y + dy * 2) &&
         tileAt(world, at(x + dx * 2, y + dy * 2)) === wall,
@@ -49,7 +42,7 @@ function maze(game: Game, world: World, wall: KindId): void {
     const way = ways[pick(world, Math.max(1, ways.length))];
     if (way === undefined) {
       // Coming back from a dead end is when a way through it may be broken.
-      const [dx, dy] = STEPS[pick(world, 4)] ?? STEPS[0];
+      const [dx, dy] = FOUR_WAYS[pick(world, 4)] ?? FOUR_WAYS[0];
       if (inside(x + dx * 2, y + dy * 2) && happens(world, 0.3)) {
         lay(game, world, at(x + dx, y + dy), NOTHING);
       }

@@ -24,6 +24,7 @@ import {
   shakeOf,
   type Shown,
   surfacesOf,
+  swollen,
 } from '../../staging';
 import { type Camera, castBoard, type Lensed, sightBy } from './lens';
 
@@ -120,14 +121,22 @@ function seenBy(kit: Kit, stand: Stand): Painter {
 
 /** The whole board going off from whoever looks, who stands at its foot. */
 function floorStand(kit: Kit): Stand {
-  const { design, layout, rolls } = kit;
+  const { cast, design, layout, rolls } = kit;
   const { field } = layout;
   const { wide, tall } = design.board;
+  const swell = 1.55;
   // How much smaller the far edge is than the near one.
   const share = rolls.among('floor/share', [0.52, 0.6, 0.66]);
   const nearest = field.wide / (wide + 1.2);
   const least = (tall * share) / (1 - share);
-  const deep = Math.min(field.tall * 0.86, nearest * tall * 0.95);
+  const reach = Math.max(...cast.map((member) => member.reach));
+  // Over the far edge there is room for the largest there is to stand at it.
+  const head = (swollen(reach, swell) - 0.5) * nearest * share;
+  const deep = Math.min(
+    field.tall * 0.86,
+    field.tall - 10 - head,
+    nearest * tall * 0.95,
+  );
   const high = deep / (nearest * (1 - share));
   const foot = field.y + field.tall - Math.max(10, (field.tall - deep) * 0.4);
   const camera = (): Camera => ({
@@ -144,7 +153,7 @@ function floorStand(kit: Kit): Stand {
     hasHorizon: false,
     wallsTall: rolls.among('floor/walls', [0.5, 0.7]),
     farthest: least + tall + 2,
-    swell: 1.55,
+    swell,
     before: null,
     leaves: null,
   };

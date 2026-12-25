@@ -95,6 +95,7 @@ export function titleOf(kit: Kit): Title {
   const paradeY = isLow ? tall * 0.18 : tall * 0.66;
 
   const by = makerOf(kit, wide - 6);
+  const foot = tall - font.leading * (by.lines.length + 1) - (isFine ? 6 : 0);
 
   const show = (
     canvas: Canvas,
@@ -129,12 +130,14 @@ export function titleOf(kit: Kit): Title {
   const drawTroupe = (canvas: Canvas, seconds: number): void => {
     if (troupe === 'giant') {
       const [hero, rival] = [members[1] ?? members[0], members[0]];
-      const side = tall * 0.4;
+      // They stand on the line that blinks, under the name.
+      const floor = foot - (isFine ? 18 : 3);
+      const side = Math.min(tall * 0.4, floor - logoAt.y - span.tall * 0.95);
       if (hero !== undefined) {
         show(
           canvas,
           hero,
-          { x: wide * 0.76, y: tall * 0.72 },
+          { x: wide * 0.76, y: floor - side / 2 },
           side,
           seconds / 3,
           16,
@@ -144,7 +147,7 @@ export function titleOf(kit: Kit): Title {
         show(
           canvas,
           rival,
-          { x: wide * 0.26, y: tall * 0.72 },
+          { x: wide * 0.26, y: floor - side / 4 },
           side * 0.5,
           seconds,
           0,
@@ -193,7 +196,6 @@ export function titleOf(kit: Kit): Title {
     lay(canvas, logo, logoAt);
     const middle = wide / 2;
     const shadow = INK.box;
-    const foot = tall - font.leading * (by.lines.length + 1) - (isFine ? 6 : 0);
     for (const [n, text] of by.lines.entries()) {
       const at = { x: middle, y: foot + font.leading * (n + 1) };
       by.font.write(canvas, text, at, {
@@ -211,7 +213,7 @@ export function titleOf(kit: Kit): Title {
           : 1;
       const y = foot - (isFine ? 8 : 1) - (scale - 1) * 7;
       const long = font.widthOf(prompt, scale);
-      if (scene !== 'none' || troupe === 'giant') {
+      if (scene !== 'none') {
         fill(
           canvas,
           {

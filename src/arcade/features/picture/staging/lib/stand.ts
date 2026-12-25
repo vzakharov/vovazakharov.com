@@ -16,7 +16,13 @@ import {
 import type { Member } from '../../cast';
 import { SLOT } from '../../colour';
 import type { Kit } from '../../kit';
-import type { Gaze, Lofty, Seen, Sighting } from '../model/sight';
+import {
+  type Gaze,
+  type Lofty,
+  type Seen,
+  type Sighting,
+  swollen,
+} from '../model/sight';
 import { type Shown, tailOf } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';
 import { eachPlace } from './flat';
@@ -168,7 +174,7 @@ export function layStanding(
   canvas: Canvas,
   kit: Kit,
   shown: Shown,
-  { holds, swell, leaves, isOnce }: Gaze,
+  { field, holds, swell, leaves, isOnce }: Gaze,
   { sight, surface, depths }: Stood,
 ): void {
   const { scene } = shown;
@@ -191,11 +197,13 @@ export function layStanding(
   for (const { one, seen } of placed) {
     const { x, y, across, distance, turn = 0 } = seen;
     const { reach, squat, inkRow, flip, member } = one;
-    const side = Math.max(3, reach * across * swell);
+    const side = Math.max(3, swollen(reach, swell) * across);
     const picture = one.picture(Math.min(LARGEST, Math.round(side)), turn);
     const tall = side * squat;
     // It stands with its foot a little before the middle of where it is.
-    const foot = isSquat ? y + across * 0.12 * reach : y + tall / 2;
+    const stood = isSquat ? y + across * 0.12 * reach : y + tall / 2;
+    // A board that is all in sight has nobody on it half out of it.
+    const foot = isOnce ? Math.min(stood, field.y + field.tall) : stood;
     layDeep(
       canvas,
       picture,

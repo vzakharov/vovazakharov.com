@@ -1,5 +1,7 @@
 import {
   type Control,
+  type Effect,
+  type KindId,
   NOTHING,
   type Plan,
   stockOf,
@@ -69,6 +71,46 @@ const rounded = (edges: 'wrap' | 'twist'): Extra => ({
     draft.laws = { ...draft.laws, edges };
   },
 });
+
+/** The plans that hold heavy things up, until they are dug out or pushed off. */
+const LADEN = [
+  'solid',
+  'caves',
+  'blocks',
+  'ledges',
+] as const satisfies readonly Plan[];
+
+/** The kinds of bodies there are for something heavy to come down on. */
+const underfoot = ({ kinds }: Draft): KindId[] =>
+  kinds.flatMap((kind, id) =>
+    kind.form === 'body' && id !== YOU && !kind.brittle ? [id] : [],
+  );
+
+/** Has `bag` do to `kind` what the aim wants done to it, or, where that is no harm, end it for now. */
+function crushes(draft: Draft, bag: KindId, kind: KindId): void {
+  const { rules, kinds, quarry } = draft;
+  const wanted = rules.find(
+    ({ a, b, why, terms }) =>
+      why === 'aim' &&
+      terms !== 'row' &&
+      (a === kind ? b !== kind && kinds[b]?.role !== 'place' : b === kind),
+  );
+  if (wanted === undefined) {
+    const stock = bodyIn(draft, kind)?.stock;
+    if (stock !== undefined && quarry.includes(kind)) {
+      const again = Math.max(stock.again, 40);
+      amendBody(draft, kind, { stock: { ...stock, again } });
+    }
+    when(draft, kind, bag, 'means', [{ do: 'end', to: 'a' }]);
+    return;
+  }
+  const its = wanted.a === kind ? 'a' : 'b';
+  const does = wanted.does.flatMap((effect): Effect[] => {
+    if (!('to' in effect)) return [effect];
+    return effect.to === its ? [{ ...effect, to: 'a' }] : [];
+  });
+  when(draft, kind, bag, 'means', does);
+}
 
 export const TWIST_WRITERS: Record<TwistGene, Extra> = {
   wrap: rounded('wrap'),
@@ -242,6 +284,31 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
       steer(draft, ['run']);
       plot(draft, ['blocks', 'ledges', 'open']);
       draft.deed = { do: 'flip', every: 20, cost: 0 };
+    },
+  },
+  bags: {
+    fits: (draft) =>
+      roomIn(draft) > 1 &&
+      steersBy(draft, ['walk', 'run', 'flap']) &&
+      layable(draft, LADEN) &&
+      draft.kinds.every((kind) => kind.form === 'body' || !kind.falls),
+    write: (draft, rolls) => {
+      steer(draft, ['walk', 'run', 'flap']);
+      plot(draft, LADEN);
+      const bodies = underfoot(draft);
+      const bag = add(
+        draft,
+        tileOf({
+          role: 'hazard',
+          solid: true,
+          falls: true,
+          hangs: rolls.whole('hangs', 12, 30),
+          shoved: true,
+          stock: stockOf(rolls.whole('n', 7, 14), { more: 1 }),
+        }),
+      );
+      for (const kind of bodies) crushes(draft, bag, kind);
+      hurts(draft, bag);
     },
   },
 };

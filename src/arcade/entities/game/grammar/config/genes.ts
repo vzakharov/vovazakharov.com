@@ -171,6 +171,8 @@ export const TWISTS = [
   'hush',
   'blink',
   'flip',
+  /** Heavy things about the place, which come down on whoever is below. */
+  'bags',
 ] as const;
 export type TwistGene = (typeof TWISTS)[number];
 

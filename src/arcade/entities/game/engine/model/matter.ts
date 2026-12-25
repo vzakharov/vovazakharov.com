@@ -1,8 +1,9 @@
-import { type KindId, NOTHING, type Tile } from '../../design';
+import { FOUR_WAYS, type KindId, NOTHING, type Tile } from '../../design';
 import { cellAt, cellBeside, columnOf, lay, OFF, rowOf } from './board';
 import { bring, NOBODY, pick } from './bodies';
 import type { Game, Tell } from './game';
 import { happens } from './places';
+import { lowerOf } from './slope';
 import {
   AT,
   kindOf,
@@ -18,26 +19,26 @@ import {
 /** How many ticks lie between two looks at the board, and so what an age counts in. */
 export const LOOK = 6;
 
-const BESIDE = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
-
-/** A cell down from `cell`, the way things fall. */
-function below(game: Game, world: World, cell: number): number {
-  const down = whole(world, AT.down);
-  const [dx, dy] = BESIDE[(down + 1) % 4] ?? BESIDE[1];
-  return cellBeside(game, cell, dx, dy);
-}
-
 /** The tile of `cell` a cell down, where that is free; a body it comes down on meets it there. */
-function drop(game: Game, world: World, cell: number, tile: KindId): void {
-  const next = below(game, world, cell);
-  if (next === OFF || tileAt(world, next) !== NOTHING) return;
+function drop(
+  game: Game,
+  world: World,
+  cell: number,
+  tile: KindId,
+  hangs = 0,
+): void {
+  const next = lowerOf(game, world, cell);
+  if (next === OFF || tileAt(world, next) !== NOTHING) {
+    world.ages[cell] = 0;
+    return;
+  }
+  // Its age is how long it has had nothing below it, on the way down too.
+  const hung = Math.min(255, (world.ages[cell] ?? 0) + 1);
+  world.ages[cell] = hung;
+  if (hung * LOOK < hangs) return;
   lay(game, world, cell, NOTHING);
   lay(game, world, next, tile);
+  world.ages[next] = hung;
 }
 
 function age(
@@ -53,7 +54,7 @@ function age(
   const x = columnOf(game, cell) + 0.5;
   const y = rowOf(game, cell) + 0.5;
   if (spreads !== undefined && lain % Math.ceil(spreads.every / LOOK) === 0) {
-    const [dx, dy] = BESIDE[pick(world, 4)] ?? BESIDE[0];
+    const [dx, dy] = FOUR_WAYS[pick(world, 4)] ?? FOUR_WAYS[0];
     const next = cellBeside(game, cell, dx, dy);
     const isOver = next !== OFF && tileAt(world, next) === spreads.over;
     if (isOver && happens(world, spreads.chance)) {
@@ -76,7 +77,7 @@ function react(game: Game, world: World, tell: Tell): void {
     if (whole(world, AT.counts + b) === 0) continue;
     for (let cell = 0; cell < game.cells; cell += 1) {
       if (tileAt(world, cell) !== a) continue;
-      for (const [dx, dy] of BESIDE) {
+      for (const [dx, dy] of FOUR_WAYS) {
         const next = cellBeside(game, cell, dx, dy);
         if (next === OFF || tileAt(world, next) !== b) continue;
         if (!happens(world, chance)) continue;
@@ -101,7 +102,7 @@ export function stir(game: Game, world: World, tell: Tell): void {
       const kind = tileAt(world, cell);
       const tile = kind === NOTHING ? null : tiles[kind];
       if (tile === null || tile === undefined) continue;
-      if (tile.falls) drop(game, world, cell, kind);
+      if (tile.falls) drop(game, world, cell, kind, tile.hangs);
       else if (tile.spreads !== undefined || tile.fades !== undefined) {
         age(game, world, cell, kind, tile, tell);
       }
@@ -124,7 +125,7 @@ export function flood(
   let count = 1;
   for (let head = 0; head < queue.length && count < most; head += 1) {
     const cell = queue[head] ?? OFF;
-    for (const [dx, dy] of BESIDE) {
+    for (const [dx, dy] of FOUR_WAYS) {
       const next = cellBeside(game, cell, dx, dy);
       if (next === OFF || seen[next] === 1 || !isOver(next)) continue;
       seen[next] = 1;
