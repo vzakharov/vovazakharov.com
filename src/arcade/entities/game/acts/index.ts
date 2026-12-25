@@ -5,6 +5,18 @@ export {
   doorsOf,
   everyAct,
 } from './model/designs';
+export {
+  type Coin,
+  type Lasting,
+  type Playthrough,
+  playthroughOf,
+} from './model/playthrough';
+export {
+  type Pressed,
+  type Presses,
+  pressesRead,
+  pressing,
+} from './model/presses';
 export { type Run, runOf, type Staged } from './model/run';
 export {
   type Act,

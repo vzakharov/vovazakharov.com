@@ -1,6 +1,6 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { CanStand } from '../../row';
+import type { CanStand, Placed } from '../../row';
 import type { Beside, Sight } from './sight';
 
 /** What sounds until it is put away, and can be hushed. */
@@ -17,7 +17,6 @@ export type Visit = CanMute &
     play: () => void;
     /** Has the expert play the machine in front. */
     watch: () => void;
-    /** Walks away from a play. */
     walkAway: () => void;
     /** Has the machine in front hold what `text` says; false where that is no game. */
     say: (text: string) => boolean;
@@ -28,6 +27,9 @@ export type Visit = CanMute &
 
 /** Null until the page is awake. */
 export type WithVisit = { visit: Visit | null };
+
+/** A visit, and which machine it has come to. */
+export type Visiting = Placed & WithVisit;
 
 /** A visit, and what is to be seen of it. */
 export type Visited = WithVisit & { seen: Sight };

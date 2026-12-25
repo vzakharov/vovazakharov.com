@@ -20,6 +20,7 @@ import { ridersOf } from './carrying';
 import type { Game, Tell } from './game';
 import { bringIn } from './places';
 import { struckFrom } from './rally';
+import { turnSlope } from './slope';
 import {
   AT,
   HEADING,
@@ -303,7 +304,7 @@ export function apply(
       return;
     }
     case 'flip': {
-      world.whole[AT.down] = (whole(world, AT.down) + 2) % 4;
+      turnSlope(game, world, 2);
       tell('flip', YOU, x, y);
       return;
     }

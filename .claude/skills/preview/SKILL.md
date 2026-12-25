@@ -220,6 +220,10 @@ gh run watch "$(gh run list --workflow=preview.yml --branch=<branch> \
   --limit 1 --json databaseId --jq '.[0].databaseId')"
 ```
 
+**A vova preview replaces the Worker both slots talk to**, so publishing a
+branch whose `src/cube-backend` is `main`'s undoes another session's that is up.
+Such a branch adds `-f worker=keep`, which leaves it alone.
+
 It dispatches from any branch, unmerged ones included. It never touches
 production — `.claude/rules/deployment.md` has where it sits beside the other
 doors. What the operator should be told with the link:

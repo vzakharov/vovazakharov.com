@@ -1,9 +1,15 @@
-import { FOUR_WAYS, type KindId, NOTHING, type Tile } from '../../design';
+import {
+  FOUR_WAYS,
+  isToPoint,
+  type KindId,
+  NOTHING,
+  type Tile,
+} from '../../design';
 import { cellAt, cellBeside, columnOf, lay, OFF, rowOf } from './board';
 import { bring, NOBODY, pick } from './bodies';
 import type { Game, Tell } from './game';
 import { happens } from './places';
-import { lowerOf } from './slope';
+import { heightOf, lowerOf } from './slope';
 import {
   AT,
   kindOf,
@@ -90,20 +96,40 @@ function react(game: Game, world: World, tell: Tell): void {
   }
 }
 
-/** Has every tile that does something by itself do it, once every `LOOK` ticks. */
+/** The cells that something falling lies in, the lowest first. */
+function looseIn(game: Game, world: World): readonly number[] {
+  const { cells, restless, tiles } = game;
+  if (restless.every((kind) => tiles[kind]?.falls !== true)) return [];
+  const found: Array<readonly [cell: number, height: number]> = [];
+  for (let cell = 0; cell < cells; cell += 1) {
+    const kind = tileAt(world, cell);
+    if (kind === NOTHING || tiles[kind]?.falls !== true) continue;
+    found.push([cell, heightOf(game, world, cell)]);
+  }
+  return found.toSorted(([, one], [, other]) => one - other).map(([at]) => at);
+}
+
+/** Has every tile that does something by itself do it, once every `LOOK` ticks; the lowest falls first, so that none falls twice in one look. */
 export function stir(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.tick) % LOOK !== 0) return;
-  const { cells, restless, reactions, tiles } = game;
+  const { cells, restless, reactions, design, tiles } = game;
+  const isFlat = !isToPoint(design.laws.pull);
+  if (!isFlat) {
+    for (const cell of looseIn(game, world)) {
+      const kind = tileAt(world, cell);
+      drop(game, world, cell, kind, tiles[kind]?.hangs);
+    }
+  }
   if (restless.length > 0) {
-    // From the far end back, so that nothing falls twice in one look.
     const up = whole(world, AT.down) % 4 < 2;
     for (let n = 0; n < cells; n += 1) {
       const cell = up ? cells - 1 - n : n;
       const kind = tileAt(world, cell);
       const tile = kind === NOTHING ? null : tiles[kind];
       if (tile === null || tile === undefined) continue;
-      if (tile.falls) drop(game, world, cell, kind, tile.hangs);
-      else if (tile.spreads !== undefined || tile.fades !== undefined) {
+      if (tile.falls) {
+        if (isFlat) drop(game, world, cell, kind, tile.hangs);
+      } else if (tile.spreads !== undefined || tile.fades !== undefined) {
         age(game, world, cell, kind, tile, tell);
       }
     }

@@ -11,6 +11,7 @@ export {
   TELL_NOBODY,
 } from './model/game';
 export { PAD, STICKS } from './model/input';
+export { holdsOf } from './model/piece';
 export {
   bodiesSeen,
   type BodySeen,

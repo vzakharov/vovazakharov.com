@@ -1,6 +1,6 @@
-import { downOf, eastOf, HEADINGS, lengthOf } from '@/arcade/shared/headings';
+import { downOf, eastOf } from '@/arcade/shared/headings';
 
-import { type KindId, NOTHING, TICKS, YOU } from '../../design';
+import { isFaller, type KindId, NOTHING, TICKS, YOU } from '../../design';
 import {
   cellAt,
   cellBeside,
@@ -12,7 +12,7 @@ import {
 } from './board';
 import { paceOf } from './bodies';
 import type { Game, Tell } from './game';
-import { lowerOf } from './slope';
+import { lowerOf, pullAt } from './slope';
 import {
   AT,
   GROUNDED,
@@ -37,34 +37,14 @@ import {
   Y,
 } from './world';
 
-const QUARTER = HEADINGS / 4;
-
 /** How hard things fall, in cells a second a second. */
 export const PULL = 38;
 
-/** How hard they are drawn to the middle: little enough for a ship to climb out. */
+/** How hard whoever does not fall is drawn: little enough for a ship to climb out. */
 const DRAW = 4;
 
 /** Hears of `body` having run into the solid tile of `cell`. */
 export type Bump = (body: number, cell: number) => void;
-
-/** The way things fall at `body`, as a unit vector; nowhere where nothing pulls. */
-export function pullAt(
-  { design, wide, tall }: Game,
-  world: World,
-  body: number,
-): readonly [number, number] {
-  const { pull } = design.laws;
-  if (pull === 'none') return [0, 0];
-  if (pull === 'down') {
-    const way = QUARTER + whole(world, AT.down) * QUARTER;
-    return [Math.round(eastOf(way)), Math.round(downOf(way))];
-  }
-  const dx = wide / 2 - real(world, body, X);
-  const dy = tall / 2 - real(world, body, Y);
-  const far = lengthOf(dx, dy);
-  return far < 0.5 ? [0, 0] : [dx / far, dy / far];
-}
 
 /** Puts `body` at `(x, y)` once the edges have had their say: false where that ends it. */
 function put(
@@ -249,7 +229,7 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
 
 /** What a tick's worth of the pull adds to the speed of what feels `weight` of it. */
 export const gainOf = ({ design }: Game, weight = 1): number =>
-  ((design.laws.pull === 'centre' ? DRAW : PULL) * weight) / TICKS / TICKS;
+  ((isFaller(design.control) ? PULL : DRAW) * weight) / TICKS / TICKS;
 
 /** Draws a heavy free body down by a tick's worth of the pull. */
 function fall(game: Game, world: World, body: number, weight?: number): void {

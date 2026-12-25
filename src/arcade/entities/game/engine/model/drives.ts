@@ -12,8 +12,9 @@ import { cellAt, cellBeside, gapAcross, gapAlong, isOpen, OFF } from './board';
 import { chance, nearest, NOBODY, paceOf, pick } from './bodies';
 import type { Game, Tell } from './game';
 import { stickOf } from './input';
-import { type Bump, pullAt, setOff, tracedAt } from './motion';
+import { type Bump, setOff, tracedAt } from './motion';
 import { rally } from './rally';
+import { pullAt } from './slope';
 import {
   AT,
   HEADING,

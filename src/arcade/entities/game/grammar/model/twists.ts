@@ -2,7 +2,6 @@ import {
   type Control,
   type Effect,
   type KindId,
-  NOTHING,
   type Plan,
   stockOf,
   tileOf,
@@ -29,6 +28,7 @@ import {
   when,
 } from '../lib/draft';
 import type { Extra } from '../lib/gene';
+import { hasLoose, isPlain, SLOPE_WRITERS } from './slopes';
 
 /** The plans that go on past the edges of the board as if there were none. */
 const BORDERLESS = [
@@ -46,13 +46,6 @@ const LOOSE = [
   'tilt',
   'hand',
 ] as const satisfies readonly Control[];
-
-/** Whether the edges are still the plain walls they begin as, and nothing counts on them. */
-const isPlain = ({ laws, rival }: Draft): boolean =>
-  laws.edges === 'wall' &&
-  laws.closing === 0 &&
-  laws.fills === NOTHING &&
-  rival === null;
 
 const isUntimed = ({ aim }: Draft): boolean =>
   aim.want !== 'last' && aim.want !== 'band';
@@ -113,6 +106,7 @@ function crushes(draft: Draft, bag: KindId, kind: KindId): void {
 }
 
 export const TWIST_WRITERS: Record<TwistGene, Extra> = {
+  ...SLOPE_WRITERS,
   wrap: rounded('wrap'),
   twist: rounded('twist'),
   void: {
@@ -156,35 +150,6 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
     write: (draft) => {
       steer(draft, ['walk', 'glide']);
       draft.laws = { ...draft.laws, time: 'beat' };
-    },
-  },
-  turning: {
-    fits: (draft) =>
-      steersBy(draft, ['run', 'flap']) &&
-      layable(draft, ['blocks', 'open', 'pillars']) &&
-      isPlain(draft),
-    write: (draft, rolls) => {
-      steer(draft, ['run', 'flap']);
-      plot(draft, ['blocks', 'open', 'pillars']);
-      const turns = rolls.whole('turns', 220, 400);
-      draft.laws = { ...draft.laws, turns };
-    },
-  },
-  inward: {
-    fits: (draft) =>
-      roomIn(draft) > 1 &&
-      steersBy(draft, ['ship', 'skid']) &&
-      layable(draft, ['open']),
-    write: (draft) => {
-      steer(draft, ['ship', 'skid']);
-      plot(draft, ['open']);
-      draft.laws = { ...draft.laws, pull: 'centre' };
-      amendBody(draft, YOU, { heavy: true });
-      const sun = add(
-        draft,
-        tileOf({ role: 'hazard', stock: stockOf(5, { place: 'centre' }) }),
-      );
-      hurts(draft, sun);
     },
   },
   power: {
@@ -275,23 +240,12 @@ export const TWIST_WRITERS: Record<TwistGene, Extra> = {
       draft.deed = { do: 'blink', reach, every: 25, cost: 0 };
     },
   },
-  flip: {
-    fits: (draft) =>
-      hasButton(draft) &&
-      steersBy(draft, ['run']) &&
-      layable(draft, ['blocks', 'ledges', 'open']),
-    write: (draft) => {
-      steer(draft, ['run']);
-      plot(draft, ['blocks', 'ledges', 'open']);
-      draft.deed = { do: 'flip', every: 20, cost: 0 };
-    },
-  },
   bags: {
     fits: (draft) =>
       roomIn(draft) > 1 &&
       steersBy(draft, ['walk', 'run', 'flap']) &&
       layable(draft, LADEN) &&
-      draft.kinds.every((kind) => kind.form === 'body' || !kind.falls),
+      !hasLoose(draft),
     write: (draft, rolls) => {
       steer(draft, ['walk', 'run', 'flap']);
       plot(draft, LADEN);

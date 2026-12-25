@@ -1,5 +1,9 @@
+@use '../../parts/ui/sheets';
+
 // Taped over the middle of the glass, a little askew.
 .slip {
+  @include sheets.paper;
+
   position: absolute;
   bottom: calc(var(--floor) + var(--u) * var(--eye));
   left: var(--middle);
@@ -7,9 +11,7 @@
   max-height: calc(100dvh - 24px);
   padding: 26px 22px 18px;
   overflow: hidden auto;
-  background: linear-gradient(96deg, #f8efd8, #efe2c2);
   box-shadow: 0 10px 34px rgb(0 0 0 / 70%);
-  color: #23180c;
   font: 700 17px/1.3 var(--font-typed);
   overflow-wrap: anywhere;
   transform: translate(-50%, 50%) rotate(-1.2deg);

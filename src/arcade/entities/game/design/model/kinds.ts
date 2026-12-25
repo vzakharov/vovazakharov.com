@@ -59,13 +59,15 @@ export const PLACES = [
   'lattice',
   /** On every free cell. */
   'everywhere',
-  /** In the lowest rows, none of them full. */
+  /** In the lowest rows, or whatever is of one height there, none of them full. */
   'heap',
   /** On the player's side of a board that is played across, and on the other: all along its ground, or, a body, standing there. */
   'ours',
   'theirs',
   /** High over the player, let fall for them to meet. */
   'toss',
+  /** All of a square in the middle, `count` cells from its middle to its edge. */
+  'core',
 ] as const;
 export type Place = (typeof PLACES)[number];
 

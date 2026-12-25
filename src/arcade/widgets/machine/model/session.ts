@@ -2,30 +2,23 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Glass } from '@/arcade/shared/glass';
 import {
-  runOf,
+  type Coin,
+  type Lasting,
+  playthroughOf,
   type Staged,
-  type Standing,
   type Tell,
   TICKS,
 } from '@/arcade/entities/game';
 import type { Mark, Picture } from '@/arcade/features/picture';
 import type { Voice } from '@/arcade/features/sound';
 
-import { briefingOf } from './briefing';
-
 /** An act as a session shows it. */
 export type Shown<Act> = Staged<Act> & { picture: Picture };
 
-/** What a play is made of: the game's acts, how each is heard and what it says, and the seed its luck is thrown from. */
-export type Seat<Act> = {
-  acts: readonly Act[];
+/** A play, and how it is heard and what it says. */
+export type Seat<Act> = Coin<Act> & {
   /** Begins an act's sound; null for a play in silence. */
   voiceOf: (act: Act) => Voice | null;
-  seed: number;
-  /** Has every door open on the game the critic played, for its moves to fit. */
-  areDoorsAlike?: boolean;
-  /** Has each game's card stand before it, for somebody who presses buttons. */
-  hasCards?: boolean;
   /** What the glass says over the board when `round` is won, and when the game is lost. */
   says: {
     won: (act: Act, round: number) => string;
@@ -33,136 +26,130 @@ export type Seat<Act> = {
   };
 };
 
-/** What the hands do: one input for as long as the frame lasts, or one for each tick of an act. */
-export type Hands<Act> = number | ((tick: number, act: Act) => number);
+/** What the hands do at each tick, given which of the act's it is. */
+export type Hands<Act> = (tick: number, act: Act) => number;
 
-export type Session<Act> = {
+export type Session<Act> = Lasting & {
+  /**
+   * Runs on to `seconds` after the coin, in silence where that is far ahead;
+   * then it may take no more than `atMost` milliseconds of its page's time, and
+   * goes on from there at the next call.
+   */
+  reach: (seconds: number, hands: Hands<Act>, atMost?: number) => void;
   /** Runs on by `seconds`. */
   run: (seconds: number, hands: Hands<Act>) => void;
   /** Paints it as it stands. */
   paint: (glass: Glass) => void;
-  standing: () => Standing;
   /** The act on the glass. */
   act: () => Act;
-  isOver: () => boolean;
   dispose: () => void;
 };
-
-/** Seconds the glass is held between an act's end and what follows it. */
-const HELD = 2.4;
-
-/** Seconds the last glass stays before the machine is anybody's again. */
-const PARTING = 4;
 
 /** Seconds a flash is remembered. */
 const FLASH = 1;
 
-/** One person's play, from the coin to the last life. */
-export function sessionOf<Act extends Shown<Act>>({
-  acts,
-  voiceOf,
-  seed,
-  areDoorsAlike = false,
-  hasCards = false,
-  says,
-}: Seat<Act>): Session<Act> {
-  const game = runOf(acts, seed, areDoorsAlike ? 0 : undefined);
-  /** The act on the glass, and its sound. */
-  let { act } = game.now();
-  let voice = voiceOf(act);
-  /** What has happened, by the clock. */
-  let marks: Array<{ of: Mark; at: number }> = [];
-  let clock = 0;
-  /** Ticks gone by that have not been run. */
-  let owed = 0;
-  /** Seconds since the act ended. */
-  let over = 0;
-  const briefing = hasCards ? briefingOf<Act>() : null;
-  briefing?.turnTo(act);
+/** How many ticks a session makes up for at once, heard. */
+const LEAP = TICKS / 2;
 
-  const isPlaying = (): boolean => game.standing().status === 'playing';
-  /** How long a card has been up; null for none. */
-  const cardFor = (): number | null => briefing?.upFor() ?? null;
+/** One person's play, seen and heard. */
+export function sessionOf<Act extends Shown<Act>>({
+  voiceOf,
+  says,
+  ...coin
+}: Seat<Act>): Session<Act> {
+  const { acts } = coin;
+  const play = playthroughOf(coin);
+  const act = (): Act => play.now().act;
+  let { world } = play.now();
+  let sounding: { act: Act; voice: Voice | null } | null = null;
+  /** What has happened in the act that is on, by the seconds of the play. */
+  let marks: Array<{ of: Mark; at: number }> = [];
+  /** The seconds after the coin it was last run on to. */
+  let reached = 0;
+  /** How far on that is from the last tick to the next, from 0 to 1. */
+  const since = (): number =>
+    Math.min(1, Math.max(0, reached * TICKS - play.ticks()));
+
   const tell: Tell = (what, kind, x, y) => {
-    marks.push({ of: { what, kind, x, y, ago: 0 }, at: clock - owed / TICKS });
-    voice?.hear(what, kind);
+    marks.push({ of: { what, kind, x, y, ago: 0 }, at: play.ticks() / TICKS });
+    sounding?.voice?.hear(what, kind);
   };
-  /** Shows and sounds the act that is on by now. */
-  const turnTo = (): void => {
-    const { act: now } = game.now();
-    if (now === act) return;
-    act = now;
-    marks = [];
-    voice?.stop();
-    voice = voiceOf(act);
-    briefing?.turnTo(act);
+  const hush = (): void => {
+    sounding?.voice?.stop();
+    sounding = null;
   };
-  const ticked = (hands: Hands<Act>): void => {
-    while (owed >= 1 && isPlaying() && cardFor() === null) {
-      owed -= 1;
-      const input =
-        typeof hands === 'number' ? hands : hands(game.standing().tick, act);
-      game.tick(input, tell);
-      turnTo();
-    }
+  /** Sounds the act that is on by now. */
+  const sound = (): void => {
+    const now = act();
+    if (sounding?.act === now) return;
+    hush();
+    sounding = { act: now, voice: voiceOf(now) };
   };
-  const goOn = (): void => {
-    if (over < HELD || !game.goOn(tell)) return;
-    turnTo();
-    [over, owed, marks] = [0, 0, []];
+  const tick = (hands: Hands<Act>): void => {
+    play.tick(hands(play.standing().tick, act()), tell);
+    const now = play.now();
+    if (now.world !== world) marks = [];
+    ({ world } = now);
   };
   /** What is written over the board. */
   const lineOver = (): string | null => {
-    const { status, round } = game.standing();
+    const { status, round } = play.standing();
     if (status === 'playing') return null;
-    if (status === 'won') return says.won(act, round);
-    return game.isOver() || !acts.includes(act) ? says.lost(act) : null;
+    if (status === 'won') return says.won(act(), round);
+    return play.isLost() || !acts.includes(act()) ? says.lost(act()) : null;
+  };
+
+  const reach = (
+    seconds: number,
+    hands: Hands<Act>,
+    atMost = Infinity,
+  ): void => {
+    reached = seconds;
+    const due = Math.floor(seconds * TICKS);
+    if (due - play.ticks() > LEAP) {
+      hush();
+      const until = performance.now() + atMost;
+      while (due > play.ticks() && performance.now() < until) tick(hands);
+      return;
+    }
+    sound();
+    while (due > play.ticks()) {
+      tick(hands);
+      sound();
+    }
+    if (play.cardFor() === null) sounding?.voice?.follow(play.standing());
   };
 
   return {
+    reach,
     run: (seconds, hands) => {
-      clock += seconds;
-      const given =
-        briefing !== null && typeof hands === 'number'
-          ? briefing.pass(hands, seconds)
-          : hands;
-      if (given === null) return;
-      if (isPlaying()) {
-        owed += seconds * TICKS;
-        ticked(given);
-        if (!isPlaying()) over = owed / TICKS;
-      } else {
-        over += seconds;
-        goOn();
-      }
-      voice?.follow(game.standing());
+      reach(reached + seconds, hands);
     },
     paint: (glass) => {
-      const seconds = cardFor();
-      if (seconds !== null) {
+      const cardFor = play.cardFor();
+      if (cardFor !== null) {
+        const seconds = (cardFor + since()) / TICKS;
         const foot = 'PRESS BUTTON';
-        act.picture.paint({ show: 'card', foot, seconds }, glass);
+        act().picture.paint({ show: 'card', foot, seconds }, glass);
         return;
       }
-      marks = marks.filter(({ at }) => clock - at < FLASH);
-      act.picture.paint(
+      const seconds = (play.ticks() + since()) / TICKS;
+      marks = marks.filter(({ at }) => seconds - at < FLASH);
+      act().picture.paint(
         {
           show: 'game',
-          seconds: clock,
-          ...pick(act, 'game'),
-          ...pick(game.now(), 'world'),
-          since: isPlaying() ? Math.min(1, owed) : 1,
-          marks: marks.map(({ of, at }) => ({ ...of, ago: clock - at })),
+          seconds,
+          ...pick(act(), 'game'),
+          world,
+          since: play.standing().status === 'playing' ? since() : 1,
+          marks: marks.map(({ of, at }) => ({ ...of, ago: seconds - at })),
           over: lineOver(),
         },
         glass,
       );
     },
-    ...pick(game, 'standing'),
-    act: () => act,
-    isOver: () => over > PARTING && game.isOver(),
-    dispose: () => {
-      voice?.stop();
-    },
+    ...pick(play, 'standing', 'ticks', 'isLost', 'isOver'),
+    act,
+    dispose: hush,
   };
 }

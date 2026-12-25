@@ -17,6 +17,7 @@ import { apart, bring, nearest, NOBODY, paceOf } from './bodies';
 import { dropAll } from './carrying';
 import type { Game, Tell } from './game';
 import { isPressed, stickOf } from './input';
+import { turnSlope } from './slope';
 import {
   AT,
   countOf,
@@ -188,7 +189,7 @@ function done(game: Game, world: World, deed: Deed, tell: Tell): boolean {
       return true;
     }
     case 'flip': {
-      world.whole[AT.down] = (whole(world, AT.down) + 2) % 4;
+      turnSlope(game, world, 2);
       return true;
     }
     case 'swap': {

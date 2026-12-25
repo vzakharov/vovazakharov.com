@@ -65,22 +65,24 @@ function keeper(most: number): (name: string, make: () => Samples) => Samples {
   };
 }
 
-/** The rig of a machine that holds `design`, by its dice. */
+/** The rig of a machine that holds `design`, by its dice; `composed` is its score, for whoever has it made elsewhere. */
 export function* rigOf(
   design: Design,
   rolls: Rolls,
   rate: number,
+  composed?: Stepped<Score>,
 ): Stepped<Rig> {
   const chip = chipOf(rolls.under('chip'));
-  const score = yield* scoreOf(
-    {
-      temper: temperOf(design),
-      gist: gistOf(design),
-      beat: design.laws.time === 'beat' ? BEAT_STEP : null,
-    },
-    chip,
-    rolls.under('score'),
-  );
+  const score = yield* composed ??
+    scoreOf(
+      {
+        temper: temperOf(design),
+        gist: gistOf(design),
+        beat: design.laws.time === 'beat' ? BEAT_STEP : null,
+      },
+      chip,
+      rolls.under('score'),
+    );
   const trim = TRIMS[chip.board];
   const sounded = (track: Track): Samples => voiced(chip, track, rate);
   /** What brings `samples` to the level of `part`. */

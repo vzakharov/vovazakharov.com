@@ -16,7 +16,7 @@ export type Standing = WithNullableGame & {
   machine: Machine | null;
   /** Whether the sign over its glass says what it holds. */
   isSigned: boolean;
-  /** What its clock says, which goes only while it shows itself, so that nothing on its glass leaps. */
+  /** Milliseconds since its title came up, of which only those count that it shows itself in, so that nothing on its glass leaps. */
   clock: number;
   /** When it is next to be painted, by the page's clock. */
   dueAt: number;
@@ -41,12 +41,12 @@ export type Row = CanStand & {
   at: (nth: number) => Standing | undefined;
   /** Puts every cabinet where it is seen from `position`. */
   place: (position: number) => void;
-  /** Has the machines about `front` looked for, that one first. */
+  /** Has the machines about `standsAt` looked for, that one first. */
   seek: (standsAt: number) => void;
   /** Has the machine at `nth` looked for anew. */
   forget: (nth: number) => void;
   /** Shows `standing` as it is when nobody plays it, its title first. */
-  rewind: (standing: Standing, now: number) => void;
+  rewind: (standing: Standing) => void;
   /** Paints one frame: the front one, unless `isInPlay`, and at most one more. */
   show: (frame: Frame) => void;
 };
@@ -62,7 +62,6 @@ type Frame = Placed & {
 };
 
 type RowOf = {
-  /** The machine at `nth`. */
   machineAt: (nth: number) => Machine;
   /** Says which machines are wanted first, the nearest first. */
   prefer: (nths: readonly number[]) => void;
@@ -73,39 +72,37 @@ type RowOf = {
 export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
   const row = new Map<number, Standing>();
 
-  const rewind = (standing: Standing, now: number): void => {
-    standing.clock = standing.machine?.turnedAt(now) ?? now;
+  const rewind = (standing: Standing): void => {
+    standing.clock = 0;
   };
   /** Sees whether what `standing` holds has been found: making it takes a while the first time. */
-  const look = (standing: Standing, now: number): void => {
+  const look = (standing: Standing): void => {
     const game = standing.machine?.held() ?? null;
     if (game === null || game === standing.game) return;
     const isNew = game.text !== standing.game?.text;
     standing.game = game;
     if (isNew) {
-      rewind(standing, now);
+      rewind(standing);
       standing.isSigned = false;
       standing.stand.wear(game.look);
     }
     onFound(standing);
   };
-  const paint = (standing: Standing, now: number, gone: number): void => {
+  const paint = (standing: Standing, gone: number): void => {
     const { machine, stand } = standing;
     if (machine === null) return;
-    look(standing, now);
+    look(standing);
     const clock = standing.clock + Math.min(LONGEST, gone);
     standing.clock = clock;
-    stand.show((glass) => {
-      machine.show(clock, glass);
-    });
+    stand.show((glass) => machine.show({ sinceTitleMs: clock }, glass));
   };
   /** Lights the sign of a machine that has a name by now; whether there was one to light. */
   const sign = (standing: Standing): boolean => {
     const { game, machine, isSigned, stand } = standing;
     if (isSigned || game === null || machine === null) return false;
-    stand.sign(machine.marquee);
-    standing.isSigned = true;
-    return true;
+    const isLit = stand.sign(machine.marquee);
+    standing.isSigned = isLit;
+    return isLit;
   };
 
   return {
@@ -145,7 +142,7 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
       const first = row.get(standsAt);
       const isMade = first?.game !== null;
       if (first !== undefined && !isInPlay && (isStill || isMade)) {
-        paint(first, now, sinceLast);
+        paint(first, sinceLast);
       }
       // What takes long is done one to a frame.
       if (isStill && !isInPlay && first !== undefined && sign(first)) return;
@@ -156,7 +153,7 @@ export function rowOf({ machineAt, prefer, onFound }: RowOf): Row {
         .toSorted((one, other) => one.dueAt - other.dueAt)[0];
       if (due === undefined) return;
       const each = isInPlay ? EACH_ASIDE : EACH;
-      paint(due, now, due.dueAt === 0 ? 0 : now - due.dueAt + each);
+      paint(due, due.dueAt === 0 ? 0 : now - due.dueAt + each);
       due.dueAt = now + each;
     },
   };
