@@ -19,7 +19,7 @@ import path from 'node:path';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { finished } from '@/arcade/shared/steps';
-import { type Outcome, outcomeOf,type Replay } from '@/arcade/entities/game';
+import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,

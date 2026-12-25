@@ -44,6 +44,9 @@ const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 /** More bytes than a PNG of `MIDDLE` takes while the canvas is one flat colour. */
 const DRAWN_BYTES = 8000;
 
+/** Where a browser keeps who is signed in, as the cube's account feature names it. */
+const IDENTITY_KEY = 'cube.player';
+
 const CAPTURED = z.object({ data: z.string() });
 
 const HEARD = z.array(z.union([NEWS, SEATED, PRESENCE]));
@@ -98,13 +101,13 @@ export function playerPage(
   const signedInAt = async (now: number): Promise<string> => {
     const session = await sealed(SECRET, { publicId: id, mark }, new Date(now));
     const identity = JSON.stringify({ id, session });
-    return `localStorage.setItem('cube.player', ${JSON.stringify(identity)})`;
+    return `localStorage.setItem('${IDENTITY_KEY}', ${JSON.stringify(identity)})`;
   };
   /** Opens `address` of the site anew, with the player signed in or out, and waits for the world to let them in. */
   const open = async (address: string, isGuest = false): Promise<void> => {
     const clock = clockNow();
     const account = isGuest
-      ? `localStorage.removeItem('cube.player')`
+      ? `localStorage.removeItem('${IDENTITY_KEY}')`
       : await signedInAt(readAt(clock, Date.now()));
     const last = scripts.pop();
     if (last !== undefined) {
