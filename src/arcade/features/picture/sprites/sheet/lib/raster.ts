@@ -7,9 +7,9 @@ import {
   inkAt,
   type Span,
   speckle,
-} from '../../canvas';
-import { SLOT } from '../../colour';
-import type { Part, Point } from '../model/parts';
+} from '../../../canvas';
+import { SLOT } from '../../../colour';
+import type { Part, Point } from '../../../growth';
 
 /** Whether a point is in a part that is a shape. */
 function covers(part: Part, x: number, y: number, thinnest: number): boolean {

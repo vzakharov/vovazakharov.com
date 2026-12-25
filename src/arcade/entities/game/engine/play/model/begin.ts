@@ -56,7 +56,7 @@ export function comeIn(
   world.whole[AT.down] = firstTurn(laws.pull);
   const cell = cellFor(game, world, YOU, 0);
   if (cell === OFF) return;
-  const heading = standOnRoad(game, world, YOU, 0)?.heading ?? 0;
+  const heading = standOnRoad(game, world, YOU, 0)?.headed ?? 0;
   bring(
     game,
     world,

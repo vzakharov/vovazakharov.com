@@ -210,7 +210,7 @@ export function cellFor(
   const shape = game.design.kinds[kind];
   if (shape === undefined) return OFF;
   const road = standOnRoad(game, world, kind, nth);
-  if (road !== null) return road.cell;
+  if (road !== null) return road.onCell;
   const { place } = shape.stock;
   const bodily = shape.form === 'body';
   const { control, laws } = game.design;
@@ -273,7 +273,7 @@ export function bringIn(
   const heading =
     place === 'lanes'
       ? (row % 2) * (HEADINGS / 2)
-      : standOnRoad(game, world, kind, nth)?.heading;
+      : standOnRoad(game, world, kind, nth)?.headed;
   const column = columnOf(game, cell);
   const body = bring(game, world, kind, column + 0.5, row + 0.5, heading);
   if (place !== 'toss' || body === NOBODY) return;

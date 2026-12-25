@@ -176,7 +176,7 @@ function figuresOf(
     place:
       rank === null
         ? null
-        : bare(placed(rank.nth), rank.nth === 1 ? INK.accent : INK.other),
+        : bare(placed(rank.which), rank.which === 1 ? INK.accent : INK.other),
     round: written('round', String(nthRound), INK.text),
     lives: {
       wide: () => shown * (icon.wide + 1),
@@ -191,7 +191,7 @@ function figuresOf(
         ? left !== null && rolls.happens('counted', 0.6)
           ? written(aimed, String(left), INK.accent)
           : gauged(aimed, progress, INK.accent)
-        : bare(`LAP ${String(lap.nth)}/${String(lap.among)}`, INK.accent),
+        : bare(`LAP ${String(lap.which)}/${String(lap.among)}`, INK.accent),
     meter:
       meter === null
         ? null

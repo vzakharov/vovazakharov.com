@@ -4,8 +4,9 @@ import { type Canvas, cycled, dot, fill, type Spot } from '../../canvas';
 import type { Member } from '../../cast';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
+import type { Lofty } from '../model/sight';
 import type { Shown } from './actors';
-import { type Pop, popsOf, type Written } from './sparks';
+import { type Pop, popsOf } from './sparks';
 
 /** For how many ticks of a round the player is pointed out. */
 const POINTED = 70;
@@ -39,8 +40,8 @@ function pointersOf(
     : [top, near + line, near + line * 2];
   const isLit = !isNew || Math.floor(scene.seconds * 6) % 2 === 0;
   const ink = isLit ? INK.text : INK.accent;
-  const pointer = { x, y, up: arrow, text: isBelow ? '▲' : '▼', ink };
-  return isNew ? [pointer, { x, y, up: word, text: 'YOU', ink }] : [pointer];
+  const pointer = { x, y, loft: arrow, text: isBelow ? '▲' : '▼', ink };
+  return isNew ? [pointer, { x, y, loft: word, text: 'YOU', ink }] : [pointer];
 }
 
 /** Writes over a board what points the player out, and scores as they rise, each where `placeOf` has its place. */
@@ -48,7 +49,7 @@ export function writeOver(
   canvas: Canvas,
   kit: Kit,
   shown: Shown,
-  placeOf: (at: Written) => Spot | null,
+  placeOf: (at: Lofty) => Spot | null,
 ): void {
   const { font, isWire } = kit;
   for (const { text, ink, ...written } of popsOf(kit, shown.scene.marks)) {

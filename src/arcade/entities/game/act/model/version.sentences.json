@@ -394,11 +394,11 @@
     },
     "order by touch against rivals as car in loop #7": {
       "design": 3517050338,
-      "play": 469261490
+      "play": 2147464061
     },
     "order by touch against rivals with long as ship in loop #12 heat 1.3": {
       "design": 802501007,
-      "play": 1296446663
+      "play": 4027502832
     },
     "gather by touch against hunters with vast as glide in maze #21": {
       "design": 3445715345,
@@ -410,7 +410,7 @@
     },
     "hunt by touch against rivals as walk in rooms #41": {
       "design": 645301106,
-      "play": 3516723856
+      "play": 1730374479
     },
     "gather by touch against patrols with long as run in ledges #52": {
       "design": 3926524480,
@@ -422,15 +422,15 @@
     },
     "order by touch against rivals with vast as skid in loop #74": {
       "design": 835625869,
-      "play": 3177792357
+      "play": 792845619
     },
     "fetch by touch against rivals as float in loop #85": {
       "design": 1469124909,
-      "play": 1854288247
+      "play": 3507114501
     },
     "order by touch as car in loop then hunt by touch against shooters as car in open #96": {
       "design": 2375307432,
-      "play": 376497020
+      "play": 324145834
     }
   }
 }

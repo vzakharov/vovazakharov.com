@@ -9,19 +9,19 @@ import {
   type Span,
   TURN,
   type Wiry,
-} from '../../canvas';
-import { INK, SLOT, type Slot } from '../../colour';
-import { type Mount, MOUNTS } from '../config/mounts';
-import { FIGURE_PLANS } from '../config/plans';
+} from '../../../canvas';
+import { INK, SLOT, type Slot } from '../../../colour';
 import type {
   Changed,
   Eyed,
   Facing,
   Growth,
+  Part,
   Plan,
   Pose,
-} from '../model/growth';
-import type { Part } from '../model/parts';
+} from '../../../growth';
+import { FIGURE_PLANS } from '../../plans';
+import { type Mount, MOUNTS } from '../config/mounts';
 import { hollowed, outlined, rastered, shaded, type Shading } from './raster';
 import { type Stroke, traced, wired } from './trace';
 

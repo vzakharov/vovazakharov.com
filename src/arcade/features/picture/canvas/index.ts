@@ -1,5 +1,11 @@
 export { edgesOf } from './lib/edges';
-export { inkInRow, type Laid, lay, layStretched } from './lib/lay';
+export {
+  inkInRow,
+  type Laid,
+  lay,
+  layStretched,
+  type WithInkRow,
+} from './lib/lay';
 export {
   cheapest,
   clamp,

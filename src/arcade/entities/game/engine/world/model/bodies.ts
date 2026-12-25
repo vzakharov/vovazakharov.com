@@ -73,7 +73,7 @@ export const pick = (world: World, below: number): number =>
   Math.floor(chance(world) * below);
 
 /** The most who vie with the player at once. */
-export const MOST_VYING = 7;
+const MOST_VYING = 7;
 
 /** How much slower than all the rest those who vie grow faster: they are to be beaten in every round. */
 const VYING_GAIN = 0.3;

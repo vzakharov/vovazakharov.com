@@ -174,7 +174,7 @@ export function isBeaten(game: Game, world: World, kind: KindId): boolean {
 }
 
 /** One among so many, 1 being the first. */
-export type Nth = { nth: number; among: number };
+export type Nth = { which: number; among: number };
 
 /** The player's place among those who vie for the aim; null where nobody does. */
 export function rankOf(game: Game, world: World): Nth | null {
@@ -186,7 +186,7 @@ export function rankOf(game: Game, world: World): Nth | null {
       ? stepsLeft(game, world, body) < stepsLeft(game, world, PLAYER)
       : got > mine,
   );
-  return { nth: ahead.length + 1, among: others.length + 1 };
+  return { which: ahead.length + 1, among: others.length + 1 };
 }
 
 /**
@@ -206,7 +206,7 @@ export function lapOf({ design }: Game, world: World): Nth | null {
   const { aim } = design;
   if (aim.want !== 'order' || among < 2) return null;
   const nth = Math.floor((whole(world, AT.next) * among) / aim.count) + 1;
-  return { nth: Math.min(among, nth), among };
+  return { which: Math.min(among, nth), among };
 }
 
 /**
@@ -240,10 +240,10 @@ function caughtBy(
 
 /**
  * Where one who vies should go now, across and down from where it is; and
- * whether a corner has caught it, which it gets off by going just that way,
+ * whether it is wedged against a corner, which it gets off by going just that way,
  * however it points.
  */
-type Going = { way: readonly [number, number]; isCaught: boolean };
+type Going = { way: readonly [number, number]; isWedged: boolean };
 
 /**
  * How `body`, who vies, should go now for what it is after, looking `far`
@@ -266,7 +266,7 @@ export function vie(
     : cellOf(game, world, wanted);
   if (to === OFF) return null;
   if (here === to && !isTile) {
-    return { way: towards(game, world, body, wanted), isCaught: false };
+    return { way: towards(game, world, body, wanted), isWedged: false };
   }
   const steps = stepsTo(game, world, to);
   if ((steps[here] ?? NO_WAY) >= NO_WAY) return null;
@@ -278,6 +278,6 @@ export function vie(
   const caught = caughtBy(game, world, body, gapTo(here), gapTo(next));
   return {
     way: caught ?? gapTo(onward(game, world, steps, here, far)),
-    isCaught: caught !== null,
+    isWedged: caught !== null,
   };
 }

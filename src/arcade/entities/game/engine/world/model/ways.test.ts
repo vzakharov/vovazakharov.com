@@ -34,15 +34,10 @@ describe('onward', () => {
     for (let gone = 0; gone < game.cells && at !== near; gone += 1) {
       const next = onward(game, world, steps, at, 3);
       assert.ok((steps[next] ?? NO_WAY) < (steps[at] ?? NO_WAY));
-      const [across, down] = [
-        [columnOf(game, at), columnOf(game, next)],
-        [rowOf(game, at), rowOf(game, next)],
-      ].map((ends) => [Math.min(...ends), Math.max(...ends)] as const) as [
-        readonly [number, number],
-        readonly [number, number],
-      ];
-      for (let y = down[0]; y <= down[1]; y += 1) {
-        for (let x = across[0]; x <= across[1]; x += 1) {
+      const columns = [at, next].map((cell) => columnOf(game, cell));
+      const rows = [at, next].map((cell) => rowOf(game, cell));
+      for (let y = Math.min(...rows); y <= Math.max(...rows); y += 1) {
+        for (let x = Math.min(...columns); x <= Math.max(...columns); x += 1) {
           assert.ok(isFree(y * game.wide + x));
         }
       }

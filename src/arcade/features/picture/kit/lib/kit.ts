@@ -10,9 +10,10 @@ import {
   type Inks,
   paletteOf,
 } from '../../colour';
+import { EYES } from '../../growth';
 import { type ChipName, CHIPS, type Develops } from '../../hardware';
 import type { Machine } from '../../machine';
-import { EYES, OUTLINES, SHADINGS, type Sheet, sheetOf } from '../../sprites';
+import { OUTLINES, SHADINGS, type Sheet, sheetOf } from '../../sprites';
 import { type Tiling, tilingOf } from '../../tiles';
 import {
   FILLS,

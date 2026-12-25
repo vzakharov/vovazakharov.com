@@ -6,9 +6,9 @@ import { flood } from '../../law';
 import { begin, bodiesSeen } from '../../play';
 import { RACE } from '../../races.test-kit';
 import { cellAt, isShut } from './board';
-import { gameOf } from './game';
+import { type Game, gameOf } from './game';
 import { roadCells, startOfRoad } from './loop';
-import { tileAt } from './world';
+import { tileAt, type World } from './world';
 
 const SEEDS = Array.from({ length: 40 }, (_, n) => n + 1);
 const BOARDS = [
@@ -18,6 +18,27 @@ const BOARDS = [
   { wide: 17, tall: 17 },
 ];
 
+const freeIn = ({ cells }: Game, world: World): number[] =>
+  Array.from({ length: cells }, (_, cell) => cell).filter(
+    (cell) => tileAt(world, cell) === NOTHING,
+  );
+
+/** Whether `cells` can all be got to from any one of them. */
+function areJoined(game: Game, cells: readonly number[]): boolean {
+  const among = new Set(cells);
+  const seen = new Uint8Array(game.cells);
+  const reached = flood(game, cells[0] ?? 0, seen, (cell) => among.has(cell));
+  return reached === cells.length;
+}
+
+/** `road` shut from side to side at the cell in the middle of it. */
+function shutAt({ wide }: Game, road: readonly number[], middle: number) {
+  const across = [middle - 1, middle, middle + 1];
+  const isAcross = across.every((cell) => road.includes(cell));
+  const shut = isAcross ? across : [middle - wide, middle, middle + wide];
+  return road.filter((cell) => !shut.includes(cell));
+}
+
 describe('a road', () => {
   for (const board of BOARDS) {
     const game = gameOf({ ...RACE, board: { ...RACE.board, ...board } });
@@ -26,24 +47,14 @@ describe('a road', () => {
     it(`comes round to where it began on ${board.wide} by ${board.tall}`, () => {
       for (const seed of SEEDS) {
         const world = begin(game, seed);
-        const isRoad = (cell: number) => tileAt(world, cell) === NOTHING;
-        const road = Array.from(
-          { length: game.cells },
-          (_, cell) => cell,
-        ).filter((cell) => isRoad(cell));
+        const road = freeIn(game, world);
         const middles = bodiesSeen(world)
           .filter(({ kind }) => kind === 2)
           .map(({ x, y }) => cellAt(game, x, y));
         assert.equal(new Set(middles).size, gates, String(seed));
         // Shut at any one place, it can still be gone the other way round.
         for (const middle of middles) {
-          const across = [middle - 1, middle, middle + 1];
-          const along = [middle - game.wide, middle, middle + game.wide];
-          const shut = across.every((cell) => isRoad(cell)) ? across : along;
-          const isOpen = (cell: number) => isRoad(cell) && !shut.includes(cell);
-          const left = road.filter((cell) => isOpen(cell));
-          const seen = new Uint8Array(game.cells);
-          assert.equal(flood(game, left[0] ?? 0, seen, isOpen), left.length);
+          assert.ok(areJoined(game, shutAt(game, road, middle)), String(seed));
         }
       }
     });
@@ -52,10 +63,12 @@ describe('a road', () => {
       for (const seed of SEEDS) {
         const world = begin(game, seed);
         const starts = [0, 1, 2, 3].map((nth) => startOfRoad(game, world, nth));
-        assert.equal(new Set(starts.map((one) => one?.cell)).size, 4);
+        assert.equal(new Set(starts.map((one) => one?.onCell)).size, 4);
         for (const start of starts) {
-          assert.ok(start !== null && !isShut(game, tileAt(world, start.cell)));
-          assert.equal(start.heading, starts[0]?.heading);
+          assert.ok(
+            start !== null && !isShut(game, tileAt(world, start.onCell)),
+          );
+          assert.equal(start.headed, starts[0]?.headed);
         }
       }
     });
@@ -66,7 +79,7 @@ describe('a road', () => {
     const roads = SEEDS.map((seed) =>
       roadCells(game, begin(game, seed))
         .toSorted((a, b) => a - b)
-        .join(),
+        .join(','),
     );
     assert.ok(new Set(roads).size > 8);
   });

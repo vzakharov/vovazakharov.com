@@ -9,12 +9,12 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import type { Canvas, Laid, Spot } from '../../canvas';
+import type { Canvas, Laid, Spot, WithInkRow } from '../../canvas';
 import type { Member } from '../../cast';
 import { ROW } from '../../colour';
+import type { Pose } from '../../growth';
 import type { Kit } from '../../kit';
 import type { Scene } from '../../scene';
-import type { Pose } from '../../sprites';
 
 /** A game as its glass shows it. */
 export type Playing = Extract<Scene, { show: 'game' }>;
@@ -33,7 +33,7 @@ export type Actor = Acting & {
 };
 
 /** One of the small round things a line on the board is made of, in the inks of its row. */
-export type Bead = Spot & { inkRow: number };
+type Bead = Spot & WithInkRow;
 
 /** `member` as it is while it harms nobody. */
 const tamed = (member: Member): Member => ({

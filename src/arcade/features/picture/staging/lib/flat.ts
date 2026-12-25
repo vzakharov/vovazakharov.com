@@ -307,5 +307,5 @@ export function layBodies(
     const tall = Math.max(1, Math.round(spark.across * cell.tall));
     fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
   }
-  writeOver(canvas, kit, shown, ({ x, y, up }) => place({ x, y: y - up }));
+  writeOver(canvas, kit, shown, ({ x, y, loft }) => place({ x, y: y - loft }));
 }

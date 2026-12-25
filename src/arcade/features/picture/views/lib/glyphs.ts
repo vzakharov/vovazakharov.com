@@ -214,9 +214,9 @@ export function glyphsOf(kit: Kit): Painter {
       const at = cellOf(spark);
       if (at !== null) write(canvas, at, '*', INK.accent);
     }
-    writeOver(canvas, kit, shown, ({ x, y, up }) => ({
+    writeOver(canvas, kit, shown, ({ x, y, loft }) => ({
       x: board.x + x * cell.wide,
-      y: board.y + (y - up) * cell.tall,
+      y: board.y + (y - loft) * cell.tall,
     }));
   };
 }

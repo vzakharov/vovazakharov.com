@@ -239,7 +239,7 @@ function driveFree(
     if (going !== null) {
       const [dx, dy] = going.way;
       const share = zealOf(game, world, body);
-      if (going.isCaught) {
+      if (going.isWedged) {
         const slide = Math.min(1, (pace * share) / lengthOf(dx, dy));
         setReal(world, body, VX, dx * slide);
         setReal(world, body, VY, dy * slide);

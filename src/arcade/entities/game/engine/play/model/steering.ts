@@ -58,13 +58,13 @@ const LEAP = 16;
  * How much of its velocity a body keeps each tick: of what goes along the way
  * it points, and of what goes across it.
  */
-type Grip = { along: number; across: number };
+type Grip = { rolling: number; sliding: number };
 
 const GRIPS = {
-  skid: { along: 0.955, across: 0.955 },
-  ship: { along: 0.992, across: 0.992 },
+  skid: { rolling: 0.955, sliding: 0.955 },
+  ship: { rolling: 0.992, sliding: 0.992 },
   // It rolls on the way it points, and hardly slides.
-  car: { along: 0.975, across: 0.8 },
+  car: { rolling: 0.975, sliding: 0.8 },
 } satisfies Partial<Record<Control, Grip>>;
 
 /** The speed, in cells a tick, from which a car turns every tick; below it, every third. */
@@ -81,13 +81,13 @@ function thrust(
   heading: number,
   gain: number,
   most: number,
-  { along, across }: Grip,
+  { rolling, sliding }: Grip,
 ): void {
   const [east, down] = [eastOf(heading), downOf(heading)];
   const [wasX, wasY] = [real(world, PLAYER, VX), real(world, PLAYER, VY)];
-  const kept = gain + (wasX * east + wasY * down) * (along - across);
-  const vx = wasX * across + east * kept;
-  const vy = wasY * across + down * kept;
+  const kept = gain + (wasX * east + wasY * down) * (rolling - sliding);
+  const vx = wasX * sliding + east * kept;
+  const vy = wasY * sliding + down * kept;
   const speed = lengthOf(vx, vy);
   const share = speed > most ? most / speed : 1;
   setVelocity(world, vx * share, vy * share);
