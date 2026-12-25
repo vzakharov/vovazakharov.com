@@ -19,12 +19,12 @@ items:
     src: images/restroom-metro-bench.webp
     text: 'All the other pens are up to chance. This one lay on a metro bench, until Vova saw it: “let’s make it desks (and desk-like things like lab tables) only”'
     fresh: true
-  - id: restroom-img-queen
+  - id: restroom-img-paper
     type: image
-    updated: [2026-12-25T08:00:03.000Z, agent:cube]
+    updated: [2026-12-25T22:25:00.000Z, agent:cube]
     box: [11790, 15910, 626]
-    src: images/restroom-queen.webp
-    text: 'The paper that blows about the rooms can be caught now, and drawn on wherever you stand. This is a queen of spades, drawn by a script on a metro platform'
+    src: images/restroom-paper.webp
+    text: 'The paper that blows about the rooms can be caught now, and drawn on wherever you stand. The queen of spades in these pictures was drawn by a script, hence the smile'
     fresh: true
   - id: restroom-img-pinned
     type: image
