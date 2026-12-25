@@ -34,6 +34,17 @@ export {
   WAY_THROUGH,
 } from './presence';
 export {
+  type Coin,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+  type Pressed,
+  roomOfMachine,
+  SEATED,
+  type Seated,
+  SEATING,
+  type Seating,
+} from './seat';
+export {
   BYTES_32,
   GOOGLE_CLIENT_ID,
   REFUSAL,
