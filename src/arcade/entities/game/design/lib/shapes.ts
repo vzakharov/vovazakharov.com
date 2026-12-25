@@ -41,7 +41,7 @@ export function formsOf(shape: Shape): readonly Shape[] {
 
 const keyOf = (shape: Shape): string =>
   settledShape(shape)
-    .map((cell) => cell.join())
+    .map((cell) => cell.join(','))
     .join('/');
 
 /** Every shape of `count` cells side by side, each once, whichever way it is turned. */
@@ -57,7 +57,9 @@ export function everyShape(count: number): readonly Shape[] {
           );
           if (isTaken) continue;
           const next = settledShape([...shape, [x + dx, y + dy]]);
-          const [name = ''] = formsOf(next).map(keyOf).toSorted();
+          const [name = ''] = formsOf(next)
+            .map((form) => keyOf(form))
+            .toSorted();
           if (!grown.has(name)) grown.set(name, next);
         }
       }

@@ -12,7 +12,7 @@ describe('the shapes of so many cells', () => {
   it('turn in a box of their own and come round to where they were', () => {
     for (const shape of everyShape(4)) {
       const forms = formsOf(shape);
-      const side = Math.max(...forms.flat(2)) + 1;
+      const side = Math.max(...forms.flatMap((form) => form.flat())) + 1;
       const [first = []] = forms;
       let form = first;
       for (const next of [...forms.slice(1), first]) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Design, NOTHING } from '../../design';
+import { type Design, NOTHING, stockOf, tileOf } from '../../design';
 import { WELL } from '../designs.test-kit';
 import { begin } from './begin';
 import { lay } from './board';
@@ -15,14 +15,14 @@ const [QUARRY, LAID] = [2, 3];
 function heaped(design: Design, rows: readonly string[]): [Game, World] {
   const game = gameOf(design);
   const world = begin(game, 1);
-  const { wide, tall } = game;
-  for (let cell = 0; cell < game.cells; cell += 1) {
+  const { cells, wide, tall } = game;
+  for (let cell = 0; cell < cells; cell += 1) {
     if (tileAt(world, cell) !== 1) lay(game, world, cell, NOTHING);
   }
   for (const [nth, row] of rows.entries()) {
     const from = (tall - 1 - rows.length + nth) * wide + 1;
-    for (const [column, sign] of [...row].entries()) {
-      const kind = { q: QUARRY, x: LAID }[sign] ?? NOTHING;
+    for (let column = 0; column < row.length; column += 1) {
+      const kind = { q: QUARRY, x: LAID }[row.charAt(column)] ?? NOTHING;
       lay(game, world, from + column, kind);
     }
   }
@@ -76,7 +76,10 @@ describe('a row that is full', () => {
   it('is all of what the wanted becomes, where that is a tile, and stays', () => {
     const turning: Design = {
       ...WELL,
-      kinds: [...WELL.kinds, { ...WELL.kinds[2]!, role: 'changed' }],
+      kinds: [
+        ...WELL.kinds,
+        tileOf({ role: 'changed', solid: true, stock: stockOf(0) }),
+      ],
       rules: [
         {
           a: LAID,

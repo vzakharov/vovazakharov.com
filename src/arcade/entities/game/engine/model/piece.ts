@@ -48,14 +48,14 @@ const NUDGES = [
 ] as const;
 
 /** A piece as it is turned, by where the corner of its box is. */
-type Spot = { x: number; y: number; form: number };
+type Spot = { left: number; top: number; form: number };
 
 const shapeOf = ({ forms }: Game, form: number): Shape =>
   forms[Math.floor(form / 4)]?.[form % 4] ?? [];
 
-const cellsOf = (game: Game, { x, y, form }: Spot): readonly number[] =>
+const cellsOf = (game: Game, { left, top, form }: Spot): readonly number[] =>
   shapeOf(game, form).map(([dx, dy]) =>
-    cellAt(game, x + dx + 0.5, y + dy + 0.5),
+    cellAt(game, left + dx + 0.5, top + dy + 0.5),
   );
 
 /** The bodies the piece is of, each a cell of it, in the order of its shape's. */
@@ -71,8 +71,8 @@ function spotOf(game: Game, world: World): Spot {
   const form = whole(world, AT.form);
   const [[dx, dy] = [0, 0]] = shapeOf(game, form);
   return {
-    x: Math.floor(real(world, PLAYER, X)) - dx,
-    y: Math.floor(real(world, PLAYER, Y)) - dy,
+    left: Math.floor(real(world, PLAYER, X)) - dx,
+    top: Math.floor(real(world, PLAYER, Y)) - dy,
     form,
   };
 }
@@ -114,14 +114,14 @@ function entryOf(game: Game, world: World, form: number): Spot {
   const { wall } = design.board;
   const isWalled = (cell: number): boolean =>
     cell === OFF || (wall !== NOTHING && tileAt(world, cell) === wall);
-  for (let y = -1; y < tall / 2; y += 1) {
+  for (let top = -1; top < tall / 2; top += 1) {
     for (let far = 0; far < wide; far += 1) {
       const step = Math.ceil(far / 2) * (far % 2 === 0 ? -side : side);
-      const spot = { x: middle + step, y, form };
+      const spot = { left: middle + step, top, form };
       if (!cellsOf(game, spot).some((cell) => isWalled(cell))) return spot;
     }
   }
-  return { x: middle, y: 0, form };
+  return { left: middle, top: 0, form };
 }
 
 /** Takes what was laid in the upper part of the board off it. */
@@ -158,8 +158,8 @@ export function enterPiece(game: Game, world: World, tell: Tell): void {
 /** The spot below `spot`, as far down as there is room. */
 function restOf(game: Game, world: World, spot: Spot): Spot {
   let rest = spot;
-  for (let y = spot.y + 1; y < game.tall; y += 1) {
-    const next = { ...spot, y };
+  for (let top = spot.top + 1; top < game.tall; top += 1) {
+    const next = { ...spot, top };
     if (!isRoom(game, world, next)) break;
     rest = next;
   }
@@ -191,7 +191,7 @@ function comeOn(game: Game, world: World, tell: Tell): void {
 /** The piece a row further down, or, where it cannot go, at rest, and the next one in. */
 function sink(game: Game, world: World, tell: Tell): void {
   const spot = spotOf(game, world);
-  const down = { ...spot, y: spot.y + 1 };
+  const down = { ...spot, top: spot.top + 1 };
   world.whole[AT.fell] = whole(world, AT.tick);
   if (isRoom(game, world, down)) {
     comeOn(game, world, tell);
@@ -222,11 +222,11 @@ export function guidePiece(game: Game, world: World, tell: Tell): void {
     isNew(PAD.up) ||
     (game.design.deed === null && isPressed(world) && isNew(PAD.button));
   if (isTurned) {
-    const { x, y, form } = spotOf(game, world);
+    const { left, top, form } = spotOf(game, world);
     const turned = form - (form % 4) + ((form + 1) % 4);
     const spot = NUDGES.map(([dx, dy]) => ({
-      x: x + dx,
-      y: y + dy,
+      left: left + dx,
+      top: top + dy,
       form: turned,
     })).find((one) => isRoom(game, world, one));
     if (spot !== undefined) put(game, world, spot);
@@ -234,7 +234,7 @@ export function guidePiece(game: Game, world: World, tell: Tell): void {
   if (isNew(PAD.left) || isNew(PAD.right)) world.whole[AT.pushed] = tick;
   if (sx !== 0 && (tick - whole(world, AT.pushed)) % ACROSS === 0) {
     const spot = spotOf(game, world);
-    const beside = { ...spot, x: spot.x + sx };
+    const beside = { ...spot, left: spot.left + sx };
     if (isRoom(game, world, beside)) put(game, world, beside);
   }
   const slow = Math.max(HURRIED, Math.round(1 / paceOf(game, world, YOU)));

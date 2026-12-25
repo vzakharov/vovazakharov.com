@@ -1,6 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import { everyShape, type Falling } from '../../design';
+import { everyShape, type Shape } from '../../design';
 
 /** How many cells a game's pieces have, one number or several: all that there are of four are the best known. */
 const SIZES: ReadonlyArray<readonly [readonly number[], number]> = [
@@ -15,9 +15,10 @@ const SIZES: ReadonlyArray<readonly [readonly number[], number]> = [
 const MOST = 7;
 
 /** The shapes a game drops, and how many cells the largest has. */
-export function shapesOf(
-  rolls: Rolls,
-): Pick<Falling, 'shapes'> & { cells: number } {
+export function shapesOf(rolls: Rolls): {
+  shapes: readonly Shape[];
+  cells: number;
+} {
   const sizes = rolls.weighed('cells', SIZES);
   const all = sizes.flatMap((cells) => everyShape(cells));
   const shapes = rolls.shuffled('shapes', all).slice(0, MOST);

@@ -16,7 +16,7 @@ import {
 } from './world';
 
 /** The fewest cells between two walls that are a row at all. */
-const SHORTEST = 4;
+const LEAST_RUN = 4;
 
 /** Cells of one row side by side, from `from` up to and without `to`. */
 export type Run = { from: number; to: number };
@@ -34,7 +34,7 @@ export function eachRun(
       const isEnd =
         to === row + wide || (wall !== NOTHING && tileAt(world, to) === wall);
       if (!isEnd) continue;
-      if (to - from >= SHORTEST) see({ from, to });
+      if (to - from >= LEAST_RUN) see({ from, to });
       from = to + 1;
     }
   }
