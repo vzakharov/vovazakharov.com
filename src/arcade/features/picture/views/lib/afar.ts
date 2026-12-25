@@ -20,7 +20,7 @@ import { type Camera, castBoard, sightBy } from './lens';
 import { layRadar } from './radar';
 import { layStanding } from './stand';
 import { shakeOf } from './sparks';
-import { floorOf, surfaceOf } from './surface';
+import { surfacesOf } from './surface';
 
 /** One way of standing an eye over a board. */
 type Stand = {
@@ -79,7 +79,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
   const { goes } = kit;
   const { field, hasHorizon, walls, farthest, before } = stand;
   const gaze = gazeBy(stand);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, hasHorizon);
   let depths = new Float32Array(0);
   return (canvas, shown) => {
@@ -101,7 +101,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
       depths = new Float32Array(canvas.dots.length);
     }
     depths.fill(Number.POSITIVE_INFINITY);
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     castBoard(canvas, depths, surface, eye, {
       field,
       goes,

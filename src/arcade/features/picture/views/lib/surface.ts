@@ -1,4 +1,5 @@
-import { INK } from '../../colour';
+import type { Canvas } from '../../canvas';
+import { INK, SLOT } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import { playerSpot, type Shown } from './actors';
@@ -54,13 +55,14 @@ export type Surface = {
   tall: number;
   /** Whether each cell stands up from the floor. */
   talls: Uint8Array;
-  /** The ink at a place within a cell; 0 where there is none. */
+  /** Every cell's inks one cell after another, `GRAIN` rows of `GRAIN` each; 0 where there is none. */
+  inks: Uint8Array;
+  /** The ink at a place within a cell. */
   inkAt: (column: number, row: number, x: number, y: number) => number;
   /** Whether a place is too far from the player to be seen in the dark. */
   isDark: (x: number, y: number) => boolean;
-  /** Whether another is the same to look at, but for the dark. */
-  looksLike: (other: Surface) => boolean;
-  inks: ReadonlyArray<Uint8Array | null>;
+  /** One more whenever any of its inks is another. */
+  edition: number;
 };
 
 /** Whether a place is too far from the player to be seen, in a game played in the dark. */
@@ -80,48 +82,74 @@ export function darkOf(
 }
 
 /** What the floor is: no more than lines where a screen of dots is all there is between light and dark. */
-export const floorOf = ({ rolls, chip }: Kit): Floor =>
+const floorOf = ({ rolls, chip }: Kit): Floor =>
   rolls.among(
     'floor',
     CHIPS[chip].monitor === 'mono' ? (['net', 'glass'] as const) : FLOORS,
   );
 
-export function surfaceOf(kit: Kit, shown: Shown, floor: Floor): Surface {
-  const { scene } = shown;
-  const { wide, tall } = scene.game;
-  const talls = new Uint8Array(wide * tall);
-  const inks: Array<Uint8Array | null> = [];
-  const rows = new Uint8Array(wide * tall);
+/** What gives a machine's board as a scene has it: the one surface each time, only what is another in it painted anew. */
+export function surfacesOf(kit: Kit): (shown: Shown) => Surface {
+  const { wide, tall } = kit.design.board;
+  const floor = floorOf(kit);
+  const cells = wide * tall;
+  const talls = new Uint8Array(cells);
+  const inks = new Uint8Array(cells * GRAIN * GRAIN);
+  const laid: Array<string | undefined> = [];
+  const pictures: Array<Canvas | null> = [];
   const span = { wide: GRAIN, tall: GRAIN };
-  for (let row = 0; row < tall; row += 1) {
-    for (let column = 0; column < wide; column += 1) {
-      const cell = row * wide + column;
+
+  const paint = (
+    cell: number,
+    tile: ReturnType<typeof tileAt> | null,
+  ): void => {
+    const [column, row] = [cell % wide, Math.floor(cell / wide)];
+    const own = (tile?.row ?? 0) * 8;
+    for (let at = 0; at < GRAIN * GRAIN; at += 1) {
+      const slot = tile?.picture.dots[at] ?? 0;
+      const x = ((at % GRAIN) + 0.5) / GRAIN;
+      const y = (Math.floor(at / GRAIN) + 0.5) / GRAIN;
+      inks[cell * GRAIN * GRAIN + at] =
+        slot !== 0
+          ? own + slot
+          : talls[cell] === 1
+            ? own + SLOT.dark
+            : floorInk(floor, column, row, x, y);
+    }
+  };
+  const inkAt: Surface['inkAt'] = (column, row, x, y) =>
+    inks[
+      (row * wide + column) * GRAIN * GRAIN +
+        Math.floor(y * GRAIN) * GRAIN +
+        Math.floor(x * GRAIN)
+    ] ?? 0;
+
+  let edition = 0;
+  return (shown) => {
+    const { scene } = shown;
+    let isSame = true;
+    for (let cell = 0; cell < cells; cell += 1) {
       const kind = kit.cast[scene.world.tiles[cell] ?? 0];
       const isLaid =
         kind !== undefined && kind.id !== 0 && kind.texture !== null;
+      const [column, row] = [cell % wide, Math.floor(cell / wide)];
       const tile = isLaid ? tileAt(kit, scene, column, row, span) : null;
-      inks.push(tile?.picture.dots ?? null);
-      rows[cell] = tile?.row ?? 0;
+      const picture = tile?.picture ?? null;
+      const key = tile === null ? '' : String(tile.row);
+      if (laid[cell] === key && pictures[cell] === picture) continue;
+      [laid[cell], pictures[cell], isSame] = [key, picture, false];
       talls[cell] = Number(isLaid && kind.isTall);
+      paint(cell, tile);
     }
-  }
-  return {
-    wide,
-    tall,
-    talls,
-    inks,
-    looksLike: (other) => inks.every((own, n) => own === other.inks[n]),
-    inkAt: (column, row, x, y) => {
-      const cell = row * wide + column;
-      const own = inks[cell];
-      if (own !== null && own !== undefined) {
-        const at = Math.floor(y * GRAIN) * GRAIN + Math.floor(x * GRAIN);
-        const slot = own[at] ?? 0;
-        if (slot !== 0) return (rows[cell] ?? 0) * 8 + slot;
-        if (talls[cell] === 1) return (rows[cell] ?? 0) * 8 + 6;
-      }
-      return floorInk(floor, column, row, x, y);
-    },
-    isDark: darkOf(kit, shown),
+    if (!isSame) edition += 1;
+    return {
+      wide,
+      tall,
+      talls,
+      inks,
+      inkAt,
+      isDark: darkOf(kit, shown),
+      edition,
+    };
   };
 }

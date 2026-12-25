@@ -7,7 +7,7 @@ import { backdropOf } from './ground';
 import { layRadar } from './radar';
 import { shakeOf } from './sparks';
 import { layStanding } from './stand';
-import { floorOf, surfaceOf } from './surface';
+import { surfacesOf } from './surface';
 
 const TURN = 2 * Math.PI;
 /** How far what stands on a tower stands out from it, as a share of its girth. */
@@ -78,11 +78,11 @@ export function towerOf(kit: Kit): Painter {
   const tower = towerIn(kit);
   const { side, reach, middle, sag, topOf } = tower;
   const gaze = gazeBy(kit, tower);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, true);
   return (canvas, shown) => {
     const { scene, actors } = shown;
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     const you = playerSpot(scene, actors);
     const top = topOf(shown);
     backdrop(canvas, field, scene.seconds, you.x / wide);

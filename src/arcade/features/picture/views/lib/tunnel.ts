@@ -1,12 +1,13 @@
 import { type Box, canvasOf, fill, lay, modulo, type Spot } from '../../canvas';
 import { INK } from '../../colour';
+import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import type { Gaze } from '../model/sight';
 import { type Painter, playerSpot } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
 import { layStanding } from './stand';
-import { floorOf, surfaceOf } from './surface';
+import { GRAIN, surfacesOf } from './surface';
 
 const TURN = 2 * Math.PI;
 
@@ -38,14 +39,21 @@ const wellIn = ({ x, y, wide, tall }: Box, rows: number): Well => {
   };
 };
 
-/** Where on the wall every dot of `box` looks: how far round, and how far down the board; below zero off the wall. */
-function wallOf(
-  box: Box,
-  well: Well,
-): { rounds: Float32Array; downs: Float32Array } {
+/** The dots that look at the wall: which of the canvas's each is, and where it looks. */
+type Wall = {
+  dots: Int32Array;
+  /** How far round, as a share of a whole turn. */
+  rounds: Float32Array;
+  /** How far down the board, in cells. */
+  downs: Float32Array;
+};
+
+/** The wall as it is seen in `box` of a canvas so many dots `across`. */
+function wallOf(box: Box, well: Well, across: number): Wall {
   const { mouth, end, near, far, stretch, bend, tall } = well;
-  const rounds = new Float32Array(box.wide * box.tall);
-  const downs = new Float32Array(box.wide * box.tall).fill(-1);
+  const dots: number[] = [];
+  const rounds: number[] = [];
+  const downs: number[] = [];
   // The ring of each size has its middle on the way from the far end's to the mouth's.
   const lean = (near.y - far.y) / (mouth - end);
   const base = far.y - lean * end;
@@ -58,12 +66,17 @@ function wallOf(
       );
       const reach = (root - dy * lean) / (1 - lean * lean);
       if (reach < end || reach > mouth) continue;
-      const at = row * box.wide + column;
-      rounds[at] = Math.atan2(dx, dy - lean * reach) / TURN;
-      downs[at] = tall * ((reach - end) / (mouth - end)) ** (1 / bend);
+      dots.push((box.y + row) * across + box.x + column);
+      rounds.push(Math.atan2(dx, dy - lean * reach) / TURN);
+      const down = tall * ((reach - end) / (mouth - end)) ** (1 / bend);
+      downs.push(Math.min(tall - 0.001, down));
     }
   }
-  return { rounds, downs };
+  return {
+    dots: Int32Array.from(dots),
+    rounds: Float32Array.from(rounds),
+    downs: Float32Array.from(downs),
+  };
 }
 
 const gazeBy = ({ design, layout }: Kit, well: Well): Gaze => ({
@@ -107,38 +120,35 @@ export function tunnelOf(kit: Kit): Painter {
   const { wide, tall } = design.board;
   const well = wellIn(field, tall);
   const gaze = gazeBy(kit, well);
-  const { rounds, downs } = wallOf(field, well);
-  const floor = floorOf(kit);
+  const { dots, rounds, downs } = wallOf(field, well, CHIPS[kit.chip].wide);
+  // Which of the surface's inks the first of each dot's row of the board is.
+  const starts = Int32Array.from(downs, (down) => {
+    const row = Math.floor(down * GRAIN);
+    return (Math.floor(row / GRAIN) * wide * GRAIN + (row % GRAIN)) * GRAIN;
+  });
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
+  const isDark = design.laws.dark > 0;
   return (canvas, shown) => {
     const { scene, actors } = shown;
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     const shake = shakeOf(scene.marks);
     const you = playerSpot(scene, actors);
     const own = canvasOf(canvas.wide, canvas.tall);
     fill(own, field, INK.black);
     backdrop(own, field, scene.seconds, 0);
-    for (let row = 0; row < field.tall; row += 1) {
-      const start = (field.y + row) * own.wide + field.x;
-      for (let column = 0; column < field.wide; column += 1) {
-        const at = row * field.wide + column;
-        const down = downs[at] ?? -1;
-        if (down < 0) continue;
-        const x = modulo((rounds[at] ?? 0) * wide + you.x, wide);
-        const [cellX, cellY] = [
-          Math.floor(x),
-          Math.min(tall - 1, Math.floor(down)),
-        ];
-        const ink = surface.isDark(x, down)
+    for (let n = 0; n < dots.length; n += 1) {
+      const x = modulo((rounds[n] ?? 0) * wide + you.x, wide);
+      const round = Math.floor(x * GRAIN);
+      const at =
+        (starts[n] ?? 0) +
+        Math.floor(round / GRAIN) * GRAIN * GRAIN +
+        (round % GRAIN);
+      const ink =
+        isDark && surface.isDark(x, downs[n] ?? 0)
           ? INK.black
-          : surface.inkAt(
-              cellX,
-              cellY,
-              x - cellX,
-              Math.min(0.999, down - cellY),
-            );
-        if (ink !== 0) own.dots[start + column] = ink;
-      }
+          : (surface.inks[at] ?? 0);
+      if (ink !== 0) own.dots[dots[n] ?? 0] = ink;
     }
     const sight = gaze.sightOf(shown);
     layStanding(own, kit, shown, gaze, { sight, surface, depths: null });

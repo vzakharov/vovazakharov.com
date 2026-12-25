@@ -6,7 +6,7 @@ import type { Painter, Shown } from './actors';
 import { backdropOf } from './ground';
 import { shakeOf } from './sparks';
 import { type Depths, layStanding } from './stand';
-import { FACES, floorOf, type Surface, surfaceOf } from './surface';
+import { FACES, type Surface, surfacesOf } from './surface';
 
 /** A board set aslant: where a step across and a step down it go on the canvas, in dots, and where its corner is. */
 type Slant = {
@@ -171,19 +171,19 @@ export function raisedOf(kit: Kit): Painter {
   const slant = slantOf(kit);
   const { across, down, origin } = slant;
   const gaze = gazeBy(kit, slant);
-  const floor = floorOf(kit);
+  const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
-  let known: { surface: Surface; board: Canvas; depths: Depths } | null = null;
+  let known: { edition: number; board: Canvas; depths: Depths } | null = null;
   const boardOf = (
     surface: Surface,
     wide: number,
     tall: number,
   ): { board: Canvas; depths: Depths } => {
-    if (known?.surface.looksLike(surface) === true) return known;
+    if (known?.edition === surface.edition) return known;
     const board = canvasOf(wide, tall);
     const depths = new Float32Array(wide * tall).fill(Number.POSITIVE_INFINITY);
     layBoard(board, depths, kit, surface, slant);
-    known = { surface, board, depths };
+    known = { edition: surface.edition, board, depths };
     return known;
   };
   const hide = (canvas: Canvas, { isDark }: Surface): void => {
@@ -199,7 +199,7 @@ export function raisedOf(kit: Kit): Painter {
   };
   return (canvas: Canvas, shown: Shown) => {
     const { scene } = shown;
-    const surface = surfaceOf(kit, shown, floor);
+    const surface = surfaceOf(shown);
     const isDark = design.laws.dark > 0;
     if (!isDark) backdrop(canvas, field, scene.seconds, 0);
     const { board, depths } = boardOf(surface, canvas.wide, canvas.tall);

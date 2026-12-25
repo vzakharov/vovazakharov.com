@@ -47,6 +47,36 @@ function covers(part: Part, x: number, y: number, thinnest: number): boolean {
   }
 }
 
+/** The corners of the least box round a part that is a shape, on the drawing; null where it may be anywhere. */
+function cornersOf(part: Part, thinnest: number): Point[] | null {
+  const round = (points: readonly Point[], x: number, y = x): Point[] => {
+    const xs = points.map(([across]) => across);
+    const ys = points.map(([, down]) => down);
+    const [left, right] = [Math.min(...xs) - x, Math.max(...xs) + x];
+    const [top, foot] = [Math.min(...ys) - y, Math.max(...ys) + y];
+    return [
+      [left, top],
+      [right, top],
+      [right, foot],
+      [left, foot],
+    ];
+  };
+  switch (part.form) {
+    case 'oval': {
+      return round([part.middle], ...part.reach);
+    }
+    case 'limb': {
+      return round([part.from, part.to], Math.max(part.thick, thinnest));
+    }
+    case 'poly': {
+      return round(part.points, 0);
+    }
+    default: {
+      return null;
+    }
+  }
+}
+
 /** Where `size` dots begin about `middle` of `span`: as far from the left on the left as from the right on the right. */
 function beginning(middle: number, size: number, span: number): number {
   const right = middle >= span / 2;
@@ -80,17 +110,16 @@ export function rastered(
   const across = (wide - margin * 2) / 2;
   const down = (tall - margin * 2) / 2;
   const thinnest = 0.52 / Math.min(across, down);
-  // Every dot's place on the drawing, worked out once for all the parts.
-  const places: Point[] = [];
-  for (let row = 0; row < tall; row += 1) {
-    for (let column = 0; column < wide; column += 1) {
-      const x = (column + 0.5 - wide / 2) / across;
-      const y = (row + 0.5 - tall / 2) / down;
-      places.push([x * cos + y * sin, y * cos - x * sin]);
-    }
-  }
+  /** The first of the dots and the last along `span` that `points`, their middle's places, may be over. */
+  const within = (
+    points: readonly number[],
+    span: number,
+  ): [number, number] => [
+    Math.max(0, Math.floor(Math.min(...points) - 1)),
+    Math.min(span, Math.ceil(Math.max(...points) + 1)),
+  ];
   for (const part of parts) {
-    const { ink, within = false } = part;
+    const { ink, within: isWithin = false } = part;
     if (part.form === 'bead') {
       const [x, y] = part.middle;
       const middleX = wide / 2 + (x * cos - y * sin) * across;
@@ -110,9 +139,31 @@ export function rastered(
       }
       continue;
     }
-    for (const [at, [x, y]] of places.entries()) {
-      if (within && dots[at] === 0) continue;
-      if (covers(part, x, y, thinnest)) dots[at] = ink;
+    const corners = cornersOf(part, thinnest);
+    const [left, right] =
+      corners === null
+        ? [0, wide]
+        : within(
+            corners.map(([x, y]) => wide / 2 + (x * cos - y * sin) * across),
+            wide,
+          );
+    const [top, foot] =
+      corners === null
+        ? [0, tall]
+        : within(
+            corners.map(([x, y]) => tall / 2 + (x * sin + y * cos) * down),
+            tall,
+          );
+    for (let row = top; row < foot; row += 1) {
+      const y = (row + 0.5 - tall / 2) / down;
+      for (let column = left; column < right; column += 1) {
+        const at = row * wide + column;
+        if (isWithin && dots[at] === 0) continue;
+        const x = (column + 0.5 - wide / 2) / across;
+        if (covers(part, x * cos + y * sin, y * cos - x * sin, thinnest)) {
+          dots[at] = ink;
+        }
+      }
     }
   }
   return canvas;
