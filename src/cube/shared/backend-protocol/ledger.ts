@@ -70,13 +70,13 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
- * lingering act of that `beat`; the last `haunted-sheet` picked up in a room, and the
- * beat it lay there in; a room's `pen`, once taken; the `drawing` pinned in a
- * restroom, and how many of the cubles paid for it are only `reserved`, until it
- * comes alive; a `player`'s balance, their matchboxes, in the order they found
- * or refilled them, their pens and their haunted sheets, in the order they found
- * them; or a thing `undone`, as it was before anybody changed it, `thing` being
- * what `thingOf` answers for the entry it replaces.
+ * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
+ * and the beat it lay there in; a room's `pen`, once taken; the `drawing` pinned
+ * in a restroom, and how many of the cubles paid for it are only `reserved`,
+ * until it comes alive; a `player`'s balance, their matchboxes, in the order
+ * they found or refilled them, their pens and their haunted sheets, in the order
+ * they found them; or a thing `undone`, as it was before anybody changed it,
+ * `thing` being what `thingOf` answers for the entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a

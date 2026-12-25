@@ -198,7 +198,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.drawn(7);
   await shoot('the-sheet-coming');
   await sheetIsUp();
-  /** Takes the \`nth\` of what the dialog's row \`of\` holds. */
+  /** Takes the `nth` of what the dialog's row `of` holds. */
   const choose = async (of: string, nth: number): Promise<void> => {
     await page.evaluate(
       `document.querySelectorAll('dialog[open] fieldset[aria-label="${of}"] input')[${String(nth)}].click()`,

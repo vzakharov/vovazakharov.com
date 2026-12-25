@@ -99,7 +99,7 @@ export function Jotter({
 
   useEffect(() => (isFlat ? cover() : undefined), [isFlat]);
 
-  // Before the frame after this render is drawn, so that the ink is never on neither.
+  // Ahead of the next frame, so that the ink is always here or in the scene.
   useLayoutEffect(() => {
     if (isLeaving || held === null) return;
     lay({ sheet, held, isTurned, isInked: how === 'up' && !isTurned });

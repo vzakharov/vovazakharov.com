@@ -27,8 +27,7 @@ export const appreciated = (base: number, n: number): number =>
 
 /**
  * What one of each thing cubles can buy costs on the deep floors, before its
- * price is rounded: a `find` is priced by the match, and jotting on a sheet and
- * drawing with a pen are free.
+ * price is rounded: a `find` is priced by the match.
  */
 const BASES: Record<Payable, number> = {
   room: 100,
@@ -75,7 +74,7 @@ const RATES: Record<Tax, { first: number; most: number }> = {
  */
 export type Levy = { on: Tax; lately?: number };
 
-/** What a tax costs, in whole cubles: whatever is taken for no thing is priced here. */
+/** What a tax costs, in whole cubles. */
 export function taxOf({ on, lately = 0 }: Levy): number {
   const { first, most } = RATES[on];
   return Math.min(first * (lately + 1), most);

@@ -83,11 +83,10 @@ export type WithTold = { told: Told | null };
 export type HandsTold = WithTold & { penSeen: LyingPen | null };
 
 /**
- * What the page has for a frame: `told`, the world's answer to what the hands
- * ask of it, and `match`, what becomes of the matchbox in them, each null while
- * nothing is said; how many matches are `left` in that box, null where nobody
- * says; its `successor`, the box to come up in its place once it is empty, null
- * where there is none; and the `penSeen` for a while.
+ * What the page has for a frame: what it tells the hands; `match`, what becomes
+ * of the matchbox in them, null while nothing is said; how many matches are
+ * `left` in that box, null where nobody says; and its `successor`, the box to
+ * come up in its place once it is empty, null where there is none.
  */
 export type Answered = HandsTold & {
   match: MatchOrder | null;

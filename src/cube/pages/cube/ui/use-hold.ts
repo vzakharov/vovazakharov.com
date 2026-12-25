@@ -19,8 +19,8 @@ export type WithMenu = WithOnMenu & {
 
 /**
  * What holds the body still: the menu, the veil, a step of the account's under
- * way, or a dialog, which says so by `hold`. `isHeld` is read by every frame. Escape asks for the menu while
- * nothing does.
+ * way, or a dialog, which says so by `hold`. `isHeld` is read by every frame.
+ * Escape asks for the menu while nothing does.
  */
 export function useHold(
   { paused, onMenu }: WithMenu,

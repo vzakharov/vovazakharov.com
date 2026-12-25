@@ -205,9 +205,9 @@ export function outsideMix(
 }
 
 /**
- * What an ear over the sill hears of the outside: nothing, the hum included.
- * The filters are shut rather than left open on silence, so the mixer's easing
- * closes every layer as a falling sweep.
+ * What an ear over the sill hears of the outside: nothing. The filters are shut
+ * rather than left open on silence, so the mixer's easing closes every layer as
+ * a falling sweep.
  */
 export const INDOORS: OutsideMix = {
   layers: perLayer(() => both(0)),

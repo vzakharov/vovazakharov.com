@@ -151,7 +151,7 @@ describe('worldHand by a sheet of paper', () => {
     assert.equal(altered.sheets.size, 0);
   });
 
-  it('is out of reach to whoever is short of its price, and to no one for what they hold', () => {
+  it('is for whoever has its price, however many they hold, and out of reach to one short of it', () => {
     const poor = handAt(holding(price - 1), sheet);
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);

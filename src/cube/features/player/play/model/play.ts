@@ -207,7 +207,8 @@ const isCalledAway = (
  * What the hands have by the end of a frame `dt` seconds long that made of
  * `player` one that has `acted`: a find they have just set out for, `aim`'s, or
  * what they had, unless they are called away from it. A sheet or a pen of the
- * player's own comes out only of a body that stands, and a sheet stays with one that is pinning it up.
+ * player's own comes out only while the body stands, and a sheet stays out while
+ * it is being pinned up.
  */
 function findingAfter(
   player: Player,

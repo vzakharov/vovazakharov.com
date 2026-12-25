@@ -78,7 +78,7 @@ describe('heardFrom', () => {
     assert.ok(both(mix.layers.hum) < 0.2);
   });
 
-  it('is silent in the entrance hall, the hum with it, and kept ready', () => {
+  it('is silent in the entrance hall, and kept ready', () => {
     const mix = heardFrom(SOUNDING_ISLAND, inside(1), 100);
     assert.ok(mix);
     for (const layer of SOUND_LAYERS) {

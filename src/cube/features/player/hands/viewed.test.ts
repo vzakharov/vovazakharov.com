@@ -190,9 +190,11 @@ describe('looking at an empty box from the inventory', () => {
   });
 });
 
-/** A pen found on another floor, and what has it looked at. */ const penOf = (
-  kind: LyingPen['kind'],
-): LyingPen => ownPen({ room: '9/40/40', kind, ink: 0x10_40_80 });
+/** A pen found on another floor. */
+const penOf = (kind: LyingPen['kind']): LyingPen =>
+  ownPen({ room: '9/40/40', kind, ink: 0x10_40_80 });
+
+/** What has that pen looked at. */
 const seeing = (kind: LyingPen['kind']) => ({
   ...order(null),
   penSeen: penOf(kind),
