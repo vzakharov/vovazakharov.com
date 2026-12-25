@@ -10,10 +10,20 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Literal, Mapping, Optional, Tuple, TypeVar
 
 from lib.billed import Telemetry, parse_telemetry
+from lib.earlier import Earlier, parse_earlier
 from lib.estimate_model import Estimate, parse_estimate, split_comment
 from lib.orientation import Compaction, Phase, parse_compaction, parse_phase
-from lib.shape import ShapeError, read_number, read_object, read_string, required, to_json
-from lib.tally import Tally, parse_tally
+from lib.shape import (
+    ShapeError,
+    names_but_empty,
+    read_list,
+    read_number,
+    read_object,
+    read_string,
+    required,
+    to_json,
+)
+from lib.tally import Tally, parse_tallies, parse_tally
 from lib.words import OperatorWords, parse_operator_words, parse_post_words
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -74,17 +84,13 @@ class SessionCost:
     # row is their curve over time. Null where there was no base to measure
     # from, and on a row written before they were counted.
     branch_lines: Optional[Dict[str, int]] = None
+    # The part of the figures above counted from a transcript since cut, as a
+    # container the session outlived leaves it; null on every other row.
+    earlier: Optional[Earlier] = None
 
-
-def _list_of(obj: Mapping[str, Any], key: str, where: str, kind: type) -> List[Any]:
-    value = obj.get(key)
-    if value is None:
-        return []
-    if not isinstance(value, list) or not all(
-        isinstance(item, kind) and not isinstance(item, bool) for item in value
-    ):
-        raise ShapeError(f"{where}: `{key}` is not a list of {kind.__name__}")
-    return value
+    @property
+    def KEY_ORDER(self) -> Tuple[str, ...]:
+        return names_but_empty(self, ("earlier",))
 
 
 def _int_map(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[str, int]]:
@@ -110,7 +116,7 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         branch=read_string(row, "branch", where),
         cwd=read_string(row, "cwd", where),
         opening_prompt=read_string(row, "openingPrompt", where),
-        prs=_list_of(row, "prs", where, int),
+        prs=read_list(row, "prs", where, int),
         url=read_string(row, "url", where),
         operator=read_string(row, "operator", where),
         operator_words=parse_operator_words(row.get("operatorWords"), where),
@@ -123,11 +129,8 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         total=parse_tally(row.get("total"), f"{where} total"),
         own_turns=parse_tally(row.get("ownTurns"), f"{where} ownTurns"),
         subagents=parse_tally(row.get("subagents"), f"{where} subagents"),
-        by_rate={
-            key: parse_tally(tally, f"{where} byRate[{key!r}]")
-            for key, tally in required(read_object, row, "byRate", where).items()
-        },
-        warnings=_list_of(row, "warnings", where, str),
+        by_rate=parse_tallies(required(read_object, row, "byRate", where), f"{where} byRate"),
+        warnings=read_list(row, "warnings", where, str),
         orientation=(
             None
             if row.get("orientation") is None
@@ -135,15 +138,12 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         ),
         compactions=[
             parse_compaction(item, f"{where} compactions[{index}]")
-            for index, item in enumerate(_list_of(row, "compactions", where, dict))
+            for index, item in enumerate(read_list(row, "compactions", where, dict))
         ],
-        telemetry=(
-            None
-            if row.get("telemetry") is None
-            else parse_telemetry(row["telemetry"], f"{where} telemetry")
-        ),
+        telemetry=parse_telemetry(row.get("telemetry"), f"{where} telemetry"),
         estimate=parse_estimate(row.get("estimate"), f"{where} estimate"),
         branch_lines=_int_map(row, "branchLines", where),
+        earlier=parse_earlier(row.get("earlier"), f"{where} earlier"),
     )
 
 

@@ -36,11 +36,13 @@ from lib.words import OperatorWords
 from lib.transcript import (
     SYNTHETIC_MODEL,
     Response,
+    Span,
     TranscriptSources,
     is_foreign,
     is_response_record,
     merged,
     parse_response,
+    stamp_of,
 )
 
 
@@ -63,6 +65,7 @@ def summarise_transcript(
     fallback_session_id: str,
     at_stop: bool = False,
     events: Optional[Mapping[str, Event]] = None,
+    span: Span = Span(),
 ) -> SessionCost:
     """Raises `UnpricedError` when a transcript names a `(model, speed)` pair the
     table cannot price, and `ShapeError` when a response record does not parse:
@@ -76,7 +79,11 @@ def summarise_transcript(
     `events` are the session's telemetry by request id. A response they cover
     keeps its table price, the event's checking it; an event no response
     matches is a call the transcript never recorded, and is added to the
-    totals at the event's own price."""
+    totals at the event's own price.
+
+    `span` leaves out of every count the responses, compactions and prompts
+    outside it, a response placed by its first record; what names the session
+    and `at_stop` read the whole file. The caller cuts `events` to match."""
     warnings: List[str] = []
     last_own: Optional[Response] = None
     # Each response as merged from its records so far, by message id.
@@ -97,6 +104,9 @@ def summarise_transcript(
     trail = Trail()
     # The priced responses by id, which a later record of one adds its calls to.
     held: Dict[str, Priced] = {}
+    # The requests behind the responses `span` leaves out, whose events are no
+    # unseen calls.
+    outside: Set[str] = set()
     matched: Set[str] = set()
     matched_event_usd = 0.0
     matched_table_usd = 0.0
@@ -115,14 +125,17 @@ def summarise_transcript(
             kind = kind_of(record)
             # The session's own identity, which only its own file describes.
             if not delegated:
-                operator_words += operator_words_of(record)
+                within = span.holds(stamp_of(record))
+                if within:
+                    operator_words += operator_words_of(record)
                 if kind == "pr-link":
                     pr = pr_number_of(record)
                     if pr is not None:
                         prs.add(pr)
                     continue
                 if is_boundary(record):
-                    trail.boundaries.append(boundary_of(record, where))
+                    if within:
+                        trail.boundaries.append(boundary_of(record, where))
                     continue
                 if kind == "user":
                     note_results(record, trail.result_chars)
@@ -149,7 +162,8 @@ def summarise_transcript(
 
             if not is_response_record(record):
                 continue
-            response = parse_response(record, where, warnings)
+            noted: List[str] = []
+            response = parse_response(record, where, noted)
             if not (delegated or response.is_sidechain or response.model == SYNTHETIC_MODEL):
                 last_own = response
             earlier = seen.get(response.message_id)
@@ -159,8 +173,17 @@ def summarise_transcript(
                 if priced is not None:
                     priced.calls = list(whole.calls)
                     priced.ended_turn = whole.stop_reason == "end_turn"
+                # The last response is dated by its last record, so a rebuilt
+                # transcript that starts partway through it is not past it.
+                if span.holds(whole.timestamp) and response.timestamp is not None:
+                    timestamps.append(response.timestamp)
                 continue
             seen[response.message_id] = response
+            if not span.holds(response.timestamp):
+                if response.request_id is not None:
+                    outside.add(response.request_id)
+                continue
+            warnings.extend(noted)
 
             if not delegated:
                 if session_id is None:
@@ -252,13 +275,15 @@ def summarise_transcript(
     telemetry: Optional[Telemetry] = None
     unseen: List[Event] = []
     if events is not None:
+        ours = {key: event for key, event in events.items() if key not in outside}
         telemetry = Telemetry(
-            events=len(events),
+            events=len(ours),
             matched=len(matched),
             matched_table_usd=matched_table_usd,
             matched_event_usd=matched_event_usd,
+            last_at=max((event.at for event in ours.values()), default=None),
         )
-        unseen = [event for key, event in events.items() if key not in matched]
+        unseen = [event for key, event in ours.items() if key not in matched]
         for event in unseen:
             total.add(event.tokens)
             by_rate.setdefault(rate_key(event.model, event.speed), Tally()).add(event.tokens)

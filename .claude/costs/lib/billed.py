@@ -12,10 +12,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from lib.shape import ShapeError, json_lines, read_count, read_number, read_string, required
-from lib.tally import Tally, parse_tally
+from lib.shape import (
+    ShapeError,
+    json_lines,
+    names_but_empty,
+    read_count,
+    read_number,
+    read_object,
+    read_string,
+    required,
+)
+from lib.tally import Tally, added, parse_tallies
 
 # The compaction's own request, as Claude Code tags it.
 COMPACT = "compact"
@@ -87,23 +96,38 @@ class Telemetry:
     matched_table_usd: float
     matched_event_usd: float
     unseen: Dict[str, Tally] = field(default_factory=dict)
+    # The latest event counted. An event is stamped when its call ends, later
+    # than its response's first record, so the row's `lastResponseAt` does not
+    # say which events the row has. Null on a row written before it was kept.
+    last_at: Optional[str] = None
+
+    @property
+    def KEY_ORDER(self) -> Tuple[str, ...]:
+        return names_but_empty(self, ("last_at",))
+
+    def __add__(self, other: Telemetry) -> Telemetry:
+        return Telemetry(
+            events=self.events + other.events,
+            matched=self.matched + other.matched,
+            matched_table_usd=self.matched_table_usd + other.matched_table_usd,
+            matched_event_usd=self.matched_event_usd + other.matched_event_usd,
+            unseen=added(self.unseen, other.unseen),
+            last_at=max(self.last_at or "", other.last_at or "") or None,
+        )
 
 
-def parse_telemetry(obj: Any, where: str) -> Telemetry:
+def parse_telemetry(obj: Any, where: str) -> Optional[Telemetry]:
+    if obj is None:
+        return None
     if not isinstance(obj, dict):
         raise ShapeError(f"{where}: not an object")
-    unseen = obj.get("unseen")
-    if not isinstance(unseen, dict):
-        raise ShapeError(f"{where}: `unseen` is not an object")
     return Telemetry(
         events=required(read_count, obj, "events", where),
         matched=required(read_count, obj, "matched", where),
         matched_table_usd=required(read_number, obj, "matchedTableUsd", where),
         matched_event_usd=required(read_number, obj, "matchedEventUsd", where),
-        unseen={
-            source: parse_tally(tally, f"{where} unseen[{source!r}]")
-            for source, tally in unseen.items()
-        },
+        unseen=parse_tallies(required(read_object, obj, "unseen", where), f"{where} unseen"),
+        last_at=read_string(obj, "lastAt", where),
     )
 
 

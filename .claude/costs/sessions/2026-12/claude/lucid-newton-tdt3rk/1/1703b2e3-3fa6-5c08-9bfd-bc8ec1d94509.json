@@ -1,0 +1,139 @@
+{
+  "total": {
+    "inputTokens": 64,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 382101,
+    "cacheReadTokens": 6986296,
+    "outputTokens": 82285,
+    "thinkingTokens": 39889,
+    "responses": 32,
+    "costUsd": 6.100023200000002
+  },
+  "estimate": {
+    "at": "2026-12-25T04:27:40.862Z",
+    "subjectLine": "fix: keep a resumed session's earlier cost in the ledger",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Telling a rebuilt transcript from a longer one without double-counting the overlap takes care with event clocks, subagent files and copies of the row, in code whose errors are silent."
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "analyst",
+        "comment": "Finding which of a thousand sessions were hit, and rebuilding their figures from the ledger's history, is forensic accounting."
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Porting the same change to the source repository and checking it there is routine."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T04:21:37.573Z",
+    "contextTokens": 173642,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 94000,
+      "cacheReadTokens": 385857,
+      "outputTokens": 3064,
+      "thinkingTokens": 300,
+      "responses": 4,
+      "costUsd": 0.8904874
+    }
+  },
+  "sessionId": "1703b2e3-3fa6-5c08-9bfd-bc8ec1d94509",
+  "branch": "claude/lucid-newton-tdt3rk",
+  "cwd": "/home/user/vovazakharov.com/.claude/costs",
+  "openingPrompt": "The cost ledger loses most of a session's cost when a Claude Code web session is resumed in a fresh container. What happened: session `95245171-f665-5ab2-b272-e…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKo4TYr29m8s4oF72WD",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T04:20:56.046Z",
+  "lastResponseAt": "2026-12-25T04:35:29.419Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 64,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 382101,
+    "cacheReadTokens": 6986296,
+    "outputTokens": 82285,
+    "thinkingTokens": 39889,
+    "responses": 32,
+    "costUsd": 6.100023200000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 64,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 382101,
+      "cacheReadTokens": 6986296,
+      "outputTokens": 82285,
+      "thinkingTokens": 39889,
+      "responses": 32,
+      "costUsd": 6.100023200000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T04:33:53.411Z",
+      "trigger": "auto",
+      "compactedFrom": 349367,
+      "summaryChars": 21509,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": ".claude/rules/costs-transcript.md",
+        "endedAt": "2026-12-25T04:34:10.174Z",
+        "contextTokens": 143154,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 59241,
+          "cacheReadTokens": 184251,
+          "outputTokens": 924,
+          "thinkingTokens": 106,
+          "responses": 2,
+          "costUsd": 0.5292741999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 4488,
+        "estimatedUsd": 0.041289599999999996
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 349,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
