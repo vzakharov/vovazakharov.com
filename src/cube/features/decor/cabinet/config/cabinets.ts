@@ -31,7 +31,7 @@ const coloursOf = (vary: Vary): Colours => {
 /**
  * The cabinets games stand in. Each builds the faces a machine is known by
  * first — the glass, the marquee, the panel, then the band on its right side
- * and on its left — and `cabinetsIn` reads them by that order.
+ * and on its left — and `equipped` reads them by that order.
  */
 export const CABINETS = {
   'arcade-cabinet': {

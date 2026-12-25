@@ -36,6 +36,9 @@ const LOWERED = 0.07;
 export const centreOf = ({ corners: [a, , c] }: Facet): Vec3 =>
   blended(a, c, 0.5);
 
+/** Whether a glass lies flat, to be looked down into. */
+export const liesFlat = ({ normal }: Facet): boolean => normal[1] > 0.7;
+
 const turnBetween = (from: number, to: number): number =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
@@ -53,7 +56,7 @@ export function takenFrom<At extends { built: Cabinet }>(
       const off = Math.hypot(du, dv);
       const isBefore = glass.normal[0] * du + glass.normal[2] * dv < 0;
       const askew = Math.abs(turnBetween(pose.yaw, Math.atan2(dv, du)));
-      const isFlat = glass.normal[1] > 0.7;
+      const isFlat = liesFlat(glass);
       return off < TAKEN_WITHIN && askew < LOOKED_AT && (isBefore || isFlat)
         ? [{ at, off }]
         : [];
@@ -75,7 +78,7 @@ export function seatAt(
   const { n, x, y }: Room = glass.room;
   const [a, b, , d] = glass.corners;
   const middle = centreOf(glass);
-  const isFlat = glass.normal[1] > 0.7;
+  const isFlat = liesFlat(glass);
   const [ox, , oz] = minus(centreOf(panel), middle);
   const back = isFlat
     ? unit3(
