@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 26,
+    "inputTokens": 37,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 134240,
-    "cacheReadTokens": 1593466,
-    "outputTokens": 20637,
-    "thinkingTokens": 7941,
-    "responses": 11,
-    "costUsd": 1.8054572000000002
+    "cacheWrite1hTokens": 170139,
+    "cacheReadTokens": 2828576,
+    "outputTokens": 34802,
+    "thinkingTokens": 14774,
+    "responses": 17,
+    "costUsd": 2.6230152
   },
   "estimate": null,
   "orientation": {
@@ -34,18 +34,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoEa26kZzLd1rBQXXD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T23:22:01.389Z",
-  "lastResponseAt": "2026-12-25T23:26:50.962Z",
+  "lastResponseAt": "2026-12-25T23:30:06.705Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 26,
+    "inputTokens": 37,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 134240,
-    "cacheReadTokens": 1593466,
-    "outputTokens": 20637,
-    "thinkingTokens": 7941,
-    "responses": 11,
-    "costUsd": 1.8054572000000002
+    "cacheWrite1hTokens": 170139,
+    "cacheReadTokens": 2828576,
+    "outputTokens": 34802,
+    "thinkingTokens": 14774,
+    "responses": 17,
+    "costUsd": 2.6230152
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +59,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 26,
+      "inputTokens": 37,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 134240,
-      "cacheReadTokens": 1593466,
-      "outputTokens": 20637,
-      "thinkingTokens": 7941,
-      "responses": 11,
-      "costUsd": 1.8054572000000002
+      "cacheWrite1hTokens": 170139,
+      "cacheReadTokens": 2828576,
+      "outputTokens": 34802,
+      "thinkingTokens": 14774,
+      "responses": 17,
+      "costUsd": 2.6230152
     }
   },
   "warnings": [],
@@ -79,5 +79,8 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 12,
+    ".ts": 51
+  }
 }
