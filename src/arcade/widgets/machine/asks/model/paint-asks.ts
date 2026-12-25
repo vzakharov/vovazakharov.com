@@ -18,7 +18,7 @@ import type { Moment } from './moment';
  */
 type Booting = WithNumber & WithProgress;
 
-/** What has been scored at a machine, its own rolled names aside. */
+/** What has been scored at a machine. */
 export type Scored = {
   /** What players put on it. */
   recorded: readonly Row[];

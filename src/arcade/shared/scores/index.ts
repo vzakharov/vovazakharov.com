@@ -1,8 +1,1 @@
-export {
-  INITIALS,
-  LISTED,
-  ranked,
-  type Row,
-  SIGNED_WITH,
-  type WithScore,
-} from './scores';
+export { isListed, LISTED, ranked, type Row, type WithScore } from './scores';

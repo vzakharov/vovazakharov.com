@@ -3,7 +3,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { smoothstep } from '@/scene/shared/lib/ease';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { bestIn, shelf, shelved } from '@/arcade/features/shelf';
+import { shelf, shelved } from '@/arcade/features/shelf';
 import {
   createMachines,
   type Machine,
@@ -96,10 +96,7 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
  */
 export function openArcade(ears: Ears | null, world: World | null): Arcade {
   let made: Machines | null = null;
-  /** What the player has played, here and on the arcade's own page. */
-  let games = shelf.games();
-  const machinesMade = (): Machines =>
-    (made ??= createMachines({ bestOf: (text) => bestIn(games, text) }));
+  const machinesMade = (): Machines => (made ??= createMachines());
   /** What each floor writes its machines' letters as. */
   const glyphs = new Map<number, ReturnType<typeof floorGlyphs>>();
   const machineAt = ({ slot, built: { room } }: StandingMachine): Machine => {
@@ -110,8 +107,7 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
   const keep = (at: StandingMachine, play: Play): void => {
     const held = machineAt(at).held();
     if (held === null) return;
-    // What another page has kept since is on the shelf too.
-    games = shelved(shelf.games(), {
+    const games = shelved(shelf.games(), {
       ...pick(held, 'text'),
       ...pick(held.words, 'title'),
       nth: null,
@@ -127,9 +123,9 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
     world && watchingOf(world, (at: StandingMachine) => machineAt(at).held());
   const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire, {
     keep,
-    signing: (at, play) => {
+    recording: (at, play) => {
       const held = machineAt(at).held();
-      return held && (records?.signing(at.id, held, play) ?? null);
+      return held && (records?.recording(at.id, held, play) ?? null);
     },
   });
   const callers =

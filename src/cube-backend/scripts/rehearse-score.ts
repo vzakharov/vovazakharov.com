@@ -1,8 +1,8 @@
 /**
  * Has a player lose at an arcade machine in the browser, against the cube's
- * Worker on this machine, and put the score on it: the glass asks, the stick and
- * button sign, the cubles go, and the machine's table has it. What the ledger
- * then says is held against the page's own presses, played over here.
+ * Worker on this machine, and put the score on it: the glass asks, one answer
+ * has the cubles go, and the machine's table has it under their name. What the
+ * ledger then says is held against the page's own presses, played over here.
  *
  *   pnpm rehearse:score                 # frames to tmp/cube/score/
  *   pnpm rehearse:score --out <dir>     # frames there instead
@@ -32,9 +32,6 @@ const FRAMES = framesIn('score');
 
 /** A machine whose shooter is lost in seconds by whoever only holds the button, mostly with something to show for it. */
 const CABINET = cabinetOf(10, 1);
-
-/** What its own table asks for a place, and a little more. */
-const WORTH = 100;
 
 /** The play `page` has told the world of last; null before the first. */
 async function lastPlay(page: PlayerPage): Promise<Log | null> {
@@ -75,11 +72,12 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await page.shoot(path.join(FRAMES, `score-${what}.jpg`));
     await hurry(worldNow(), SLOWED);
   };
-  const balance = async (): Promise<number> => {
-    const pockets = (await entriesOf(page)).filter(
+  const pocket = async () => {
+    const own = (await entriesOf(page)).findLast(
       (entry) => entry.about === 'player',
     );
-    return pockets.at(-1)?.balance ?? 0;
+    assert.ok(own !== undefined);
+    return own;
   };
 
   /** Resolves once the play that is on is lost, with its seed and its score. */
@@ -104,7 +102,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await page.hold('Space');
     const play = await lost();
     await page.release('Space');
-    return play.score >= WORTH ? play : listed();
+    return play.score > 0 ? play : listed();
   };
 
   await page.press('KeyE');
@@ -119,10 +117,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   }, 'The end of the play stays on the glass');
   await shoot('asks');
 
-  const had = await balance();
-  await inTurn(['KeyD', 'Space', 'KeyW', 'Space', 'Space', 'KeyS'], tap);
-  await shoot('signs');
-  await tap('Space');
+  const { player: id, balance } = await pocket();
+  await inTurn(['KeyD', 'Space'], tap);
   await entered(
     page,
     ({ about }) => about === 'scores',
@@ -133,9 +129,9 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
 
   const entry = (await entriesOf(page)).find(({ about }) => about === 'scores');
   assert.ok(entry?.about === 'scores');
-  assert.deepEqual(entry.best, [{ who: 'BA!', score, seed }]);
-  assert.equal(await balance(), had - SCORE_PRICE);
+  assert.deepEqual(entry.best, [{ player: id, score, seed }]);
+  assert.equal((await pocket()).balance, balance - SCORE_PRICE);
   say(
-    `BA! has ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
+    `They have ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
   );
 });

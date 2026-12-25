@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LISTED } from '@/arcade/shared/scores';
+import { LISTED, type Row } from '@/arcade/shared/scores';
 
 import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
@@ -9,7 +9,7 @@ import { type Kit, kitOf } from '../../kit';
 import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
 import { drawAsks } from './asks';
 import { type Card, cardOf, PAGE_STANDS } from './card';
-import { drawScores } from './scores';
+import { drawScores, TABLE_TURNS } from './scores';
 import { titleOf } from './title';
 
 const kits = Array.from({ length: 12 }, (_, nth) => {
@@ -104,10 +104,6 @@ describe('a title', () => {
 describe('a question', () => {
   const asked = [
     { says: ['123456', 'KEEP IT FOR 9 CUBLES?'], choices: ['NO', 'YES'] },
-    {
-      says: ['123456', 'STICK SETS A LETTER, BUTTON THE NEXT'],
-      choices: ['W', 'W', 'W'],
-    },
     { says: ['123456', 'BETTER SCORES ARE ON IT BY NOW'], choices: [] },
   ].map((asking) => ({ title: 'HIGH SCORE', chosen: 0, ...asking }));
 
@@ -138,29 +134,78 @@ describe('a question', () => {
   });
 });
 
-describe('a table of the best', () => {
-  const scores = Array.from({ length: LISTED }, (_, nth) => ({
-    who: 'WWW',
-    score: 90 - nth,
-  }));
-  /** Where there is ink on the glass of `kit` at `seconds`, whatever its colour. */
-  const inked = (kit: Kit, seconds: number, own?: number): string => {
-    const { wide, tall } = CHIPS[kit.chip];
-    const canvas = canvasOf(wide, tall);
-    drawScores(canvas, kit, { show: 'scores', scores, own, seconds });
-    return canvas.dots.map((ink) => Number(ink !== 0)).join('');
+const NAME = 'mew-qomwam';
+
+/** A full table of long scores, all of them won by `who`. */
+const tableOf = (who: string): Row[] =>
+  Array.from({ length: LISTED }, (_, nth) => ({ who, score: 1_284_350 - nth }));
+
+const listing =
+  (kit: Kit, scores: readonly Row[], seconds: number, own?: number) =>
+  (canvas: Canvas): void => {
+    drawScores(canvas, kit, { scores, own }, seconds);
   };
 
-  it('has the row just signed blink in any place, on a glass of one colour too', () => {
+/** The dots of the empty glass of `kit` once `paint` has been on it: 1 for any ink, 0 for none. */
+function inked({ chip }: Kit, paint: (canvas: Canvas) => void): Canvas['dots'] {
+  const canvas = canvasOf(CHIPS[chip].wide, CHIPS[chip].tall);
+  paint(canvas);
+  return canvas.dots.map((ink) => Number(ink !== 0));
+}
+
+const countOf = (dots: Canvas['dots']): number =>
+  dots.reduce((all, dot) => all + dot, 0);
+
+describe('a table of the best', () => {
+  it('has every row on one of its pages, the whole name clear of all else', () => {
     for (const kit of kits) {
-      const plain = inked(kit, 0);
-      const seen = scores.map((_, own) => inked(kit, 0, own));
+      const where = `${kit.words.title} on ${kit.chip}`;
+      const name = inked(kit, (canvas) => {
+        kit.font.write(canvas, NAME, { x: 0, y: 0 }, { ink: 1 });
+      });
+      /** How many names there are on the page up at `seconds`, by their ink. */
+      const namesAt = (seconds: number): number => {
+        const [named, nameless] = [NAME, ' '.repeat(NAME.length)].map((who) => {
+          const paint = listing(kit, tableOf(who), seconds);
+          assert.equal(spilt(kit, paint), 0, where);
+          return countOf(inked(kit, paint));
+        });
+        assert.ok(named !== undefined && nameless !== undefined);
+        return (named - nameless) / countOf(name);
+      };
+      let names = 0;
+      for (let page = 0; names < LISTED; page += 1) {
+        const more = namesAt(page * TABLE_TURNS);
+        assert.ok(Number.isInteger(more) && more > 0, where);
+        names += more;
+      }
+      assert.equal(names, LISTED, where);
+    }
+  });
+
+  it('has the row just come by blink in any place, on a glass of one colour too', () => {
+    const scores = tableOf(NAME);
+    for (const kit of kits) {
+      const seenAt = (seconds: number, own?: number): string =>
+        inked(kit, listing(kit, scores, seconds, own)).join('');
+      const plain = seenAt(0);
+      const seen = scores.map((_, own) => seenAt(0, own));
       assert.equal(
         new Set([plain, ...seen]).size,
         LISTED + 1,
         `${kit.words.title} on ${kit.chip}`,
       );
-      assert.equal(inked(kit, 0.5, 0), plain);
+      assert.equal(seenAt(0.5, 0), plain);
+    }
+  });
+
+  it('says something under its heading while nobody has a score', () => {
+    for (const kit of kits) {
+      const where = `${kit.words.title} on ${kit.chip}`;
+      const paint = listing(kit, [], 0);
+      assert.equal(spilt(kit, paint), 0, where);
+      const dots = inked(kit, paint);
+      assert.ok(dots.subarray(dots.length / 3).includes(1), where);
     }
   });
 });

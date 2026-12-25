@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Machine, Play, Signing } from '@/arcade/widgets/machine';
+import type { Machine, Play, Recording } from '@/arcade/widgets/machine';
 
 import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
@@ -65,7 +65,7 @@ export type Aftermath = {
   /** Hears of it once, as it ends or is left. */
   keep: (at: StandingMachine, play: Play) => void;
   /** What the machine then asks about its score; null for nothing. */
-  signing: (at: StandingMachine, play: Play) => Signing | null;
+  recording: (at: StandingMachine, play: Play) => Recording | null;
 };
 
 /** Seconds the eye takes to a glass, and back. */
@@ -86,7 +86,7 @@ type Sitting = Pressing & {
   /** Whether the play has had anything of their hands. */
   isTaken: boolean;
   /** What is asked about the play's score, once it is over; null for nothing. */
-  signing: Signing | null;
+  recording: Recording | null;
   /** Seconds the play has yet to run on. */
   unspent: number;
   /** Seconds since the play was over. */
@@ -102,16 +102,16 @@ export function seatFor(
   machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
   wire: Wire | null,
-  { keep, signing }: Aftermath,
+  { keep, recording }: Aftermath,
 ): Seat {
   let sitting: Sitting | null = null;
 
   const stop = (now: Sitting): void => {
     if (now.play === null) return;
-    // One that is signed was kept as that began.
-    if (now.isTaken && now.signing === null) keep(now.at, now.play);
+    // One asked about was kept as that began.
+    if (now.isTaken && now.recording === null) keep(now.at, now.play);
     now.play.dispose();
-    [now.play, now.signing] = [null, null];
+    [now.play, now.recording] = [null, null];
   };
   const end = (): void => {
     if (sitting !== null) wire?.letGo();
@@ -125,10 +125,10 @@ export function seatFor(
 
   /** Has the score of a play whose end has been read asked about, where it is to be; false for nothing asked. */
   const isAsking = (now: Sitting): boolean => {
-    if (now.signing !== null) return !now.signing.isOver();
+    if (now.recording !== null) return !now.recording.isOver();
     if (now.play === null || !now.isTaken) return false;
-    now.signing = signing(now.at, now.play);
-    if (now.signing === null) return false;
+    now.recording = recording(now.at, now.play);
+    if (now.recording === null) return false;
     keep(now.at, now.play);
     // Its tune with it; what was played is still there to be told of.
     now.play.dispose();
@@ -150,7 +150,7 @@ export function seatFor(
   const paint = (glass: Glass): boolean => {
     const play = sitting === null ? null : settle(sitting);
     if (sitting === null || play === null) return false;
-    const shown = sitting.signing ?? play;
+    const shown = sitting.recording ?? play;
     shown.frame(sitting.unspent, sitting.bitsHeld, glass);
     sitting.unspent = 0;
     return true;
@@ -179,7 +179,7 @@ export function seatFor(
         play: null,
         isWanted: true,
         isTaken: false,
-        signing: null,
+        recording: null,
         unspent: 0,
         sinceOver: 0,
       };

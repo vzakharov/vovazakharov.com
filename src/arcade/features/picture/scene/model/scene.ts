@@ -22,6 +22,9 @@ export type Asking = Titled & {
   chosen: number;
 };
 
+/** The table of the best, the row at `own` standing out: whoever looks has just come by it. */
+export type Listing = { scores: readonly Row[]; own?: number };
+
 /**
  * What a machine's glass is showing, whole: the same scene painted by the same
  * picture is the same glass, so whatever blinks, rolls or shimmers in one goes
@@ -44,7 +47,6 @@ export type Scene = Timed &
     | { show: 'title'; prompt: string }
     /** How it is played, and a line at its foot. */
     | { show: 'card'; foot: string }
-    /** The table of the best, the row at `own` standing out: whoever looks has just signed it. */
-    | { show: 'scores'; scores: readonly Row[]; own?: number }
+    | (Listing & { show: 'scores' })
     | (Asking & { show: 'asks' })
   );

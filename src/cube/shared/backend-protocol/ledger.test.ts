@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  ENTRY,
   type Entry,
   type Ledger,
   overlaid,
@@ -80,23 +79,5 @@ describe('thingOf', () => {
     // Under one major part of the language's version a sentence says one game.
     const wider = { version: { major: 0, minor: 7 } };
     assert.equal(thingsOf([{}, wider]).size, 1);
-  });
-});
-
-/** Whether a score may be signed `who`. */
-const signed = (who: string): boolean =>
-  ENTRY.safeParse({
-    seq: 1,
-    about: 'scores',
-    ...PLAYED,
-    best: [{ who, score: 10, seed: 1 }],
-  }).success;
-
-describe('a score’s signature', () => {
-  it('is three of a machine’s letters and nothing else', () => {
-    for (const who of ['VOV', 'A.!']) assert.ok(signed(who), who);
-    for (const who of ['', 'AB', 'ABCD', 'abc', 'A B', '<b>']) {
-      assert.ok(!signed(who), who);
-    }
   });
 });

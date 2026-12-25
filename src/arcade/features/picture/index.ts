@@ -1,6 +1,6 @@
 export { CHIPS } from './hardware';
 export { VIEWS } from './kit';
-export type { Mark, Scene } from './scene';
+export type { Listing, Mark, Scene } from './scene';
 export { PAGE_STANDS } from './screens';
 export {
   type Guise,

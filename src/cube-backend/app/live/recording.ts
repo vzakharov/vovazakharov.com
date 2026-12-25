@@ -1,4 +1,4 @@
-import { ranked } from '@/arcade/shared/scores';
+import { isListed, ranked } from '@/arcade/shared/scores';
 import {
   LANGUAGE_VERSION,
   type Log,
@@ -13,7 +13,7 @@ import { SCORE_PRICE } from '@/cube/entities/world';
 
 import type { Playing } from '@/cube-backend/entities/presence';
 
-import { charged, type Floor, type Order, type Ready } from './orders';
+import { charged, type Floor, type Ready } from './orders';
 import type { WithClock } from './players';
 
 /** Who asks for a score to be recorded, and what they play as they do; null for nothing. */
@@ -60,10 +60,7 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
     return true;
   };
 
-  return async (
-    { who }: Extract<Order, { do: 'record' }>,
-    { asker, atPlay }: Asking,
-  ): Promise<Ready> => {
+  return async ({ asker, atPlay }: Asking): Promise<Ready> => {
     if (atPlay === null) return () => 'nothing-there';
     const { machine, play } = atPlay;
     const { seed, text, presses, until: ticks } = play;
@@ -81,11 +78,10 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       const { score } = outcome;
       const before = ledger.bestAt(at);
       if (isRecorded(before)) return null;
-      const mine = { who, score, seed };
-      const best = ranked([...before, mine]);
-      if (!best.includes(mine)) return 'no-place';
+      if (!isListed(before, score)) return 'no-place';
       const denied = charged(floor, account, SCORE_PRICE);
       if (denied !== null) return denied;
+      const best = ranked([...before, { player: account, score, seed }]);
       write({ about: 'scores', ...at, best });
       return null;
     };

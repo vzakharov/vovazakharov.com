@@ -174,7 +174,7 @@
     "startOver": "Start over",
     "banned": "This Google account may not enter the cube.",
     "erase": "Delete my data",
-    "eraseWhy": "This deletes your cube key from your Google Drive and retires it. Your cubles and rooms stay in the world under an ID nobody can trace back to you, so you can’t have them back. Sign in with Google to go on.",
+    "eraseWhy": "This deletes your cube key from your Google Drive and retires it. Your cubles, rooms and scores stay in the world under an ID nobody can trace back to you, so you can’t have them back. Sign in with Google to go on.",
     "erased": "Your data is deleted.",
     "failed": "That didn’t work: {message}"
   },

@@ -5,25 +5,29 @@ import { setImmediate } from 'node:timers/promises';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { blankGlass } from '@/arcade/shared/glass';
+import { LISTED, ranked } from '@/arcade/shared/scores';
 import { LANGUAGE_VERSION, PAD } from '@/arcade/entities/game';
 import { type Held, holdingOf, type Play } from '@/arcade/widgets/machine';
 
 import {
   type Asked,
   type Denial,
-  type Entry,
   LONGEST_PLAY,
   overlaid,
+  type Recorded,
 } from '@/cube/shared/backend-protocol';
 import { SCORE_PRICE } from '@/cube/entities/world';
 
 import { NOBODY_SIGNED_IN } from '../lib/nobody';
+import { shownId } from '../lib/public-id';
 import { toldFrom } from '../lib/told';
 import { recordsOf } from './arcade-records';
 import { MACHINE, playSaid } from './arcade-seats.test-kit';
 
-/** Better than any name a machine comes with. */
-const SCORE = 90_000;
+const ANNA = 'A'.repeat(43);
+const BORIS = 'B'.repeat(43);
+
+const SCORE = 1240;
 
 /** A game nobody has yet judged, and what its glass was last given to show. */
 function heldShown() {
@@ -50,18 +54,34 @@ type Player = {
   isNobody?: boolean;
   /** What the world answers; `lost` for nothing. */
   answer?: Denial | null | 'lost';
+  /** The scores on the machine before, by Boris. */
+  before?: readonly number[];
 };
 
-/** A player with `balance` who has just lost a play worth `SCORE`. */
+/** Anna, with `balance`, who has just lost a play worth `SCORE`. */
 function lost({
   balance = SCORE_PRICE,
   isNobody = false,
   answer = null,
+  before = [],
 }: Player = {}) {
   const { held, shown } = heldShown();
   const { text } = held;
   const asked: Asked[] = [];
-  let told = toldFrom(new Map());
+  const { play } = playSaid();
+  const theirs = before.map((score, nth) => ({
+    player: BORIS,
+    score,
+    seed: play.seed + nth + 1,
+  }));
+  /** What the world tells once the machine has `best` on it. */
+  const tellingOf = (best: Recorded[], seq: number) => {
+    const of = { machine: MACHINE, text, version: LANGUAGE_VERSION };
+    return toldFrom(
+      overlaid(new Map(), [{ about: 'scores', ...of, seq, best }]),
+    );
+  };
+  let told = tellingOf(theirs, 1);
   const records = recordsOf({
     ...NOBODY_SIGNED_IN,
     told: () => told,
@@ -72,14 +92,11 @@ function lost({
       await setImmediate();
       if (answer === 'lost') throw new Error('Out of reach');
       if (answer !== null || command.do !== 'record') return answer;
-      const row = { ...pick(command, 'who'), score: SCORE, seed: 7 };
-      const of = { machine: MACHINE, text, version: LANGUAGE_VERSION };
-      const entry: Entry = { about: 'scores', ...of, seq: 1, best: [row] };
-      told = toldFrom(overlaid(told.ledger, [entry]));
+      const mine = { ...pick(play, 'seed'), player: ANNA, score: SCORE };
+      told = tellingOf(ranked([...theirs, mine]), 2);
       return null;
     },
   });
-  const { play } = playSaid();
   const over: Play = {
     ...play,
     text,
@@ -99,11 +116,11 @@ function lost({
       next: 0,
     }),
   };
-  const signing = records.signing(MACHINE, held, over);
+  const recording = records.recording(MACHINE, held, over);
   const glass = blankGlass();
   const hold = (input: number, seconds: number): void => {
     for (let past = 0; past < seconds; past += 0.05) {
-      signing?.frame(0.05, input, glass);
+      recording?.frame(0.05, input, glass);
     }
   };
   return {
@@ -112,23 +129,17 @@ function lost({
     over,
     asked,
     shown,
-    signing,
+    recording,
     /** What the glass says under the score. */
     says: () => {
       hold(0, 0.6);
       const scene = shown();
       return scene?.show === 'asks' ? scene.says.at(-1) : null;
     },
-    /** Answers yes, and signs with the letters as they stand. */
-    sign: async (): Promise<void> => {
+    /** Answers yes. */
+    keep: async (): Promise<void> => {
       hold(0, 0.6);
-      for (const input of [
-        PAD.right,
-        PAD.button,
-        PAD.button,
-        PAD.button,
-        PAD.button,
-      ]) {
+      for (const input of [PAD.right, PAD.button]) {
         hold(input, 0.05);
         hold(0, 0.05);
       }
@@ -139,17 +150,25 @@ function lost({
 }
 
 describe('the score of a play', () => {
-  it('is asked about with its price, and then on the table', async () => {
-    const { asked, says, shown, sign, records, held } = lost();
-    assert.deepEqual(records.at(MACHINE, held), []);
+  it('is asked about with its price, and then on the table under its player’s name', async () => {
+    const { asked, says, shown, keep, records, held } = lost({
+      before: [2000, SCORE],
+    });
     assert.equal(says(), `KEEP IT FOR ${String(SCORE_PRICE)} CUBLES?`);
-    await sign();
-    assert.deepEqual(asked, [{ do: 'record', who: 'AAA' }]);
+    await keep();
+    assert.deepEqual(asked, [{ do: 'record' }]);
     assert.equal(says(), null);
     const scene = shown();
     assert.ok(scene?.show === 'scores');
-    assert.deepEqual(scene.scores[0], { who: 'AAA', score: SCORE, seed: 7 });
-    assert.equal(records.at(MACHINE, held).length, 1);
+    const [anna, boris] = [ANNA, BORIS].map((id) => shownId(id));
+    assert.deepEqual(scene.scores, [
+      { who: boris, score: 2000 },
+      { who: boris, score: SCORE },
+      { who: anna, score: SCORE },
+    ]);
+    // Their own row, and not another's worth as much.
+    assert.equal(scene.own, 2);
+    assert.deepEqual(records.at(MACHINE, held), scene.scores);
     assert.deepEqual(records.at('10/4.5/1', held), []);
     assert.deepEqual(records.at(MACHINE, { ...held, text: 'another' }), []);
   });
@@ -159,11 +178,13 @@ describe('the score of a play', () => {
     assert.equal(poor.says(), 'IT TAKES 9 CUBLES TO KEEP IT');
     const guest = lost({ isNobody: true });
     assert.equal(guest.says(), 'SIGN IN TO KEEP A SCORE');
-    await Promise.all([poor.sign(), guest.sign()]);
+    await Promise.all([poor.keep(), guest.keep()]);
     assert.deepEqual([poor.asked, guest.asked], [[], []]);
   });
 
   it('is not asked about where it has no place, or no server can judge it', () => {
+    const better = Array.from({ length: LISTED }, () => SCORE);
+    assert.equal(lost({ before: better }).recording, null);
     const { records, held, over } = lost();
     const none = { ...over.standing(), score: 0 };
     const unasked: Play[] = [
@@ -172,19 +193,19 @@ describe('the score of a play', () => {
       { ...over, ticks: () => LONGEST_PLAY + 1 },
     ];
     for (const play of unasked) {
-      assert.equal(records.signing(MACHINE, held, play), null);
+      assert.equal(records.recording(MACHINE, held, play), null);
     }
   });
 
   it('says why the world would not have it', async () => {
-    const { says, sign } = lost({ answer: 'no-place' });
-    await sign();
+    const { says, keep } = lost({ answer: 'no-place' });
+    await keep();
     assert.equal(says(), 'BETTER SCORES CAME FIRST');
   });
 
   it('may be tried again where the world was not there, or has lost the play', async () => {
     const tries = [lost({ answer: 'lost' }), lost({ answer: 'nothing-there' })];
-    await Promise.all(tries.map(async ({ sign }) => sign()));
+    await Promise.all(tries.map(async ({ keep }) => keep()));
     for (const { says } of tries) assert.equal(says(), 'NO ANSWER: TRY AGAIN');
   });
 });

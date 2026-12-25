@@ -1,5 +1,6 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { rollsOf } from '@/arcade/shared/rolls';
+import { ranked, type Row } from '@/arcade/shared/scores';
 import {
   CRITIC_SEED,
   everyAct,
@@ -11,7 +12,6 @@ import { PAGE_STANDS } from '@/arcade/features/picture';
 import { type Moment, msOf, type Scored } from '../../asks';
 import type { Cast, Held } from '../../holding';
 import { expertsHands, type Session, sessionOf } from '../../play';
-import { scoresOf } from '../../table';
 import { kinLine } from '../lib/kin-line';
 
 /** Seconds each part of what a machine shows by itself lasts. */
@@ -31,6 +31,13 @@ const PARTING = 2;
 export type Attract = {
   paint: (moment: Moment, scored: Scored, glass: Glass) => void;
 };
+
+/** The table of a machine: nothing until somebody has scored there. */
+const tableOf = ({ recorded, best }: Scored): Row[] =>
+  ranked([
+    ...recorded,
+    ...(best === null || best === 0 ? [] : [{ who: 'YOU', score: best }]),
+  ]);
 
 /** One time round, about one act: how long those parts of it last that no other's do alike. */
 type Turn = { act: Cast; card: number; demo: number };
@@ -94,7 +101,7 @@ export function attracting(held: Held): Attract {
     return { turn: turns.at(-1), seconds: 0 };
   };
 
-  const paint: Attract['paint'] = (moment, { recorded, best }, glass) => {
+  const paint: Attract['paint'] = (moment, scored, glass) => {
     const { turn, seconds } = turnAt(moment);
     if (turn === undefined) return;
     const { act, card, demo } = turn;
@@ -112,8 +119,10 @@ export function attracting(held: Held): Attract {
       paintDemo(act, later - card, glass);
       return;
     }
-    const scores = scoresOf(held, recorded, best);
-    picture.paint({ show: 'scores', scores, seconds: later }, glass);
+    const scores = tableOf(scored);
+    // On its own clock, for a table of several pages to begin with the first.
+    const since = later - card - demo;
+    picture.paint({ show: 'scores', scores, seconds: since }, glass);
   };
 
   return { paint };

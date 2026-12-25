@@ -69,20 +69,19 @@ const PLAYS = Array.from({ length: 24 }, (_, seed) => ({
   .filter(({ score }) => score > 0)
   .toSorted((one, other) => other.score - one.score);
 
-const record = { do: 'record', who: 'VOV' } as const;
+const record = { do: 'record' } as const;
 
 /** Has the player of `page` play `log` at the machine they sit at, and ask for its score to be recorded. */
 async function recordedBy(
   page: Page,
   { text, seed, presses, ticks }: Log,
-  who: string = record.who,
 ): Promise<Denial | null> {
   // Said in one breath, so that another's play may be asked about before this is answered.
   const said = [
     page.sit({ seat: 'coin', text, seed }),
     page.sit({ seat: 'press', presses: [...presses], until: ticks }),
   ];
-  const denied = page.ask({ ...record, who });
+  const denied = page.ask(record);
   await Promise.all(said);
   return denied;
 }
@@ -115,14 +114,13 @@ describe('recording a score', () => {
     assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
     const [entry, ...more] = recorded();
     assert.deepEqual(more, []);
-    // Nothing in it says whose it is but the letters.
     assert.deepEqual(entry, {
       seq: entry?.seq,
       about: 'scores',
       machine: MACHINE,
       text: TEXT,
       version: LANGUAGE_VERSION,
-      best: [{ who: 'VOV', score, seed }],
+      best: [{ player: idOf(1), score, seed }],
     });
     assert.deepEqual(other.news('entries').at(-1)?.entries, [entry]);
   });
@@ -131,16 +129,16 @@ describe('recording a score', () => {
     const { player: page, signedIn, recorded } = await seated();
     await recordedBy(page, logOf(seed));
     // As a page does whose connection was lost before it heard.
-    assert.equal(await recordedBy(page, logOf(seed), 'ABC'), null);
+    assert.equal(await recordedBy(page, logOf(seed)), null);
     assert.equal(page.balance(), FIRST_GIFT - SCORE_PRICE);
     await page.sit({ seat: 'leave' });
     // Whoever watched has all the presses, and gets nothing by them.
     const other = await atMachine(await signedIn(idOf(2)));
-    assert.equal(await recordedBy(other, logOf(seed), 'ABC'), null);
+    assert.equal(await recordedBy(other, logOf(seed)), null);
     assert.equal(other.balance(), FIRST_GIFT);
     assert.deepEqual(
-      recorded().map(({ best }) => best.map(({ who }) => who)),
-      [['VOV']],
+      recorded().map(({ best }) => best.map(({ player }) => player)),
+      [[idOf(1)]],
     );
   });
 
@@ -181,7 +179,7 @@ describe('recording a score', () => {
     assert.deepEqual(recorded(), []);
   });
 
-  it('has a place for the best alone', async () => {
+  it('has a place for as many as a table has, and then for the best alone', async () => {
     const { player: page, recorded } = await seated();
     const best = PLAYS.slice(0, LISTED);
     const last = PLAYS.at(-1);

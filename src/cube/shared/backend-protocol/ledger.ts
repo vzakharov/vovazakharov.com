@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import {
-  INITIALS,
-  LISTED,
-  type Row,
-  SIGNED_WITH,
-} from '@/arcade/shared/scores';
+import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { ROOM_KEY } from './presence';
 import { MACHINE, SEED, SENTENCE } from './seat';
@@ -38,17 +33,12 @@ export const MOUNT = z.object({
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
 
-/** What a score is signed with: a machine's own letters. */
-export const INITIALLED = z
-  .string()
-  .regex(new RegExp(`^[${INITIALS}]{${String(SIGNED_WITH)}}$`));
-
-/** A score somebody has put on a machine, and the seed of the play it was made in. */
+/** A score a player has put on a machine, and the seed of the play it was made in. */
 const RECORDED = z.object({
-  who: INITIALLED,
+  player: BYTES_32,
   score: z.number().int().positive(),
   seed: SEED,
-}) satisfies z.ZodType<Row>;
+}) satisfies z.ZodType<WithScore>;
 
 export type Recorded = z.infer<typeof RECORDED>;
 
@@ -76,7 +66,8 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  * out, or back for good, posed as in the lingering act of that `beat`; a
  * `player`'s balance and their matchboxes, in the order they found or refilled
  * them; the best `scores` recorded at an arcade machine in one game, for another
- * the machine comes to hold has its own.
+ * the machine comes to hold has its own, each under the public ID of the player
+ * who won it, which it keeps, as a room does, once nobody goes by that any more.
  *
  * Every entry is published in the repository.
  */
