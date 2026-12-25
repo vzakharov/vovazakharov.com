@@ -2,7 +2,7 @@ import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Figure } from '@/arcade/entities/game';
 
-import { type Canvas, type Span, TURN, type Wiry } from '../../canvas';
+import { type Canvas, cycled, type Span, TURN, type Wiry } from '../../canvas';
 import { INK, SLOT, type Slot } from '../../colour';
 import { FIGURE_PLANS } from '../config/plans';
 import type { Changed, Eyed, Facing, Growth, Pose } from '../model/growth';
@@ -67,40 +67,34 @@ const WIRED = 11;
 const EIGHTH = HEADINGS / 8;
 
 /** The same pose for all that would look alike. */
-const settled = (
-  { plan }: Subject,
-  { strides: step, faces: heading }: Pose,
-): Pose => {
+const settled = ({ plan }: Subject, { strides, faces }: Pose): Pose => {
   const { facing } = FIGURE_PLANS[plan];
   const ways = {
-    round: Math.round(heading) % HEADINGS,
+    round: Math.round(faces) % HEADINGS,
     side: 0,
-    front: (Math.round(heading / EIGHTH) * EIGHTH) % HEADINGS,
+    front: (Math.round(faces / EIGHTH) * EIGHTH) % HEADINGS,
   };
-  return { strides: ((step % 4) + 4) % 4, faces: ways[facing] };
+  return { strides: cycled(strides, 4), faces: ways[facing] };
 };
 const keyOf = (
   { key, isChanged, bearing }: Subject,
-  { strides: step, faces: heading }: Pose,
+  { strides, faces }: Pose,
 ): string =>
-  `${String(key)}/${bearing}/${String(isChanged)}/${String(step)}/${String(heading)}`;
+  `${String(key)}/${bearing}/${String(isChanged)}/${String(strides)}/${String(faces)}`;
 
 export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
   const { eyes, tells, shading, outline, stray, isWire } = manner;
   const pictures = new Map<string, Canvas>();
   const drawings = new Map<string, readonly Stroke[]>();
 
-  const grown = (
-    thing: Subject,
-    { strides: step, faces: heading }: Pose,
-  ): Part[] => {
+  const grown = (thing: Subject, { strides, faces }: Pose): Part[] => {
     const { key, plan, isChanged } = thing;
     const growth: Growth = {
       ...rolls.under(String(key)),
-      strides: step,
-      faces: heading,
-      swaying: [0, 1, 0, -1][step] ?? 0,
-      look: [eastOf(heading), downOf(heading)],
+      strides,
+      faces,
+      swaying: [0, 1, 0, -1][strides] ?? 0,
+      look: [eastOf(faces), downOf(faces)],
       eyes,
       isChanged,
     };

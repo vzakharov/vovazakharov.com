@@ -1,6 +1,6 @@
 import { type Aim, type KindId, YOU } from '../../../design';
 import { isOfButton, type Teller, type Told, verbOf } from '../../lines';
-import { type Act, actsOf, effectOf, secondsOf } from '../../reading';
+import { type Act, actsOf, effectOf, rivalOf, secondsOf } from '../../reading';
 import { TOUCHES, TOUCHES_ANYTHING, WINS, WINS_BY } from '../config/wins';
 
 const isPlace = ({ design: { kinds } }: Teller, kind: KindId): boolean =>
@@ -51,7 +51,7 @@ function noneTold(teller: Teller, { of }: AimOf<'none'>): Told {
 }
 
 function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
-  const { want } = teller;
+  const { want, design } = teller;
   const [act] = aimActs(teller);
   if (act === undefined) {
     return want(
@@ -70,7 +70,8 @@ function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
     const isSorted = terms === 'same-hue';
     const met = isSorted ? 'colour' : 'meets';
     const figures = ['many', whom, met, who, 'gives', 'round'] as const;
-    const patterns = isSorted ? WINS_BY.sorted : WINS_BY.there;
+    const plain = rivalOf(design) === undefined ? 'there' : 'scored';
+    const patterns = WINS_BY[isSorted ? 'sorted' : plain];
     return want(figures, patterns, { K: whom, Q: who }, { n });
   }
   const figures =

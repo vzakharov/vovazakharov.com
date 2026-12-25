@@ -3,7 +3,6 @@ import type { SampleRated, Timed } from '@/kernel/shared/typings';
 
 import {
   begin,
-  type Game,
   gameOf,
   moveOf,
   NOVICE,
@@ -15,9 +14,6 @@ import {
 import type { Picture } from '@/arcade/features/picture';
 import { onTape, type SoundOf } from '@/arcade/features/sound';
 import { sessionOf } from '@/arcade/widgets/machine';
-
-/** What is taped has one act, and no doors in it. */
-type Act = { game: Game; picture: Picture; inside: null };
 
 /** How long is taped, and at how many samples a second. */
 export type Reel = Timed & SampleRated;
@@ -58,9 +54,9 @@ export function playTaped(
       seconds * TICKS,
     );
     const voice = seated(tape);
-    const act: Act = { game, picture: UNSEEN, inside: null };
     const session = sessionOf({
-      acts: [act],
+      // What is taped has one act, and no doors in it.
+      acts: [{ game, picture: UNSEEN, inside: null }],
       voiceOf: () => ({
         ...voice,
         hear: (what, kind) => {

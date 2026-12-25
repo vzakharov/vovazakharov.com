@@ -6,6 +6,7 @@ import { FOV_Y } from '@/cube/shared/lib/body';
 import {
   blended,
   type Facet,
+  type InRoom,
   minus,
   plus,
   type Pose,
@@ -42,6 +43,20 @@ export const liesFlat = ({ normal }: Facet): boolean => normal[1] > 0.7;
 const turnBetween = (from: number, to: number): number =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
+/** How far off the gaze of `pose` a spot of its room is, in radians. */
+const askewTo = ({ u, v, yaw }: Pose, x: number, z: number): number =>
+  Math.abs(turnBetween(yaw, Math.atan2(z - v, x - u)));
+
+/** Whether a body at `pose` looks nearer to `cabinet`'s glass than to `spot`. */
+export function looksRather(
+  pose: Pose,
+  { glass }: Cabinet,
+  spot: InRoom,
+): boolean {
+  const [x, , z] = centreOf(glass);
+  return askewTo(pose, x, z) < askewTo(pose, spot.u, spot.v);
+}
+
 /** Which of `cabinets` a body at `pose` could play at: the nearest in its room, looked at from its front. */
 export function takenFrom<At extends { built: Cabinet }>(
   pose: Pose,
@@ -55,7 +70,7 @@ export function takenFrom<At extends { built: Cabinet }>(
       const [du, dv] = [x - pose.u, z - pose.v];
       const off = Math.hypot(du, dv);
       const isBefore = glass.normal[0] * du + glass.normal[2] * dv < 0;
-      const askew = Math.abs(turnBetween(pose.yaw, Math.atan2(dv, du)));
+      const askew = askewTo(pose, x, z);
       const isFlat = liesFlat(glass);
       return off < TAKEN_WITHIN && askew < LOOKED_AT && (isBefore || isFlat)
         ? [{ at, off }]

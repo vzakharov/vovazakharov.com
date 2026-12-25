@@ -69,6 +69,16 @@ export function temperOf(design: Design): Temper {
   return { threat, haste, calm, puzzle };
 }
 
+/** What sets a game apart from the others of its machine, which each have music of their own. */
+export const gistOf = ({ aim, control, board, deed, kinds }: Design): string =>
+  [
+    aim.want,
+    control,
+    board.plan,
+    deed?.do ?? 'no deed',
+    ...kinds.map((kind) => (kind.form === 'tile' ? kind.role : kind.drive.do)),
+  ].join(' ');
+
 /** `weight` and what `temper` adds to it. */
 export function suited({ odds, suits }: Suited, temper: Temper): number {
   const { threat = 0, haste = 0, calm = 0, puzzle = 0 } = suits;

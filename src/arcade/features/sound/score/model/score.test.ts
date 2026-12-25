@@ -8,13 +8,23 @@ import { finished } from '../../steps';
 import type { Note, Passage } from './note';
 import { type Score, scoreOf } from './score';
 
-const TEMPER = { threat: 0.4, haste: 0.4, calm: 0.4, puzzle: 0.4 };
+type Scored = Parameters<typeof scoreOf>[0];
+
+const GAME: Scored = {
+  temper: { threat: 0.4, haste: 0.4, calm: 0.4, puzzle: 0.4 },
+  gist: 'none walk open',
+  beat: null,
+};
 const MACHINES = Array.from({ length: 80 }, (_, n) => String(n));
 
 const chipFor = (machine: string) => chipOf(rollsOf(machine).under('chip'));
-const scoreFor = (machine: string, beat: number | null = null): Score =>
+const scoreFor = (machine: string, game: Partial<Scored> = {}): Score =>
   finished(
-    scoreOf(TEMPER, chipFor(machine), beat, rollsOf(machine).under('score')),
+    scoreOf(
+      { ...GAME, ...game },
+      chipFor(machine),
+      rollsOf(machine).under('score'),
+    ),
   );
 
 const passagesOf = ({ loop, scared, jingles }: Score): Passage[] => [
@@ -44,6 +54,16 @@ describe('scoreOf', () => {
   it('gives no two machines one tune', () => {
     const told = tunes.map((score) => tuneIn(score).join(' '));
     assert.equal(new Set(told).size, told.length);
+  });
+
+  it('gives two games of one machine one keynote and a tune each', () => {
+    for (const machine of MACHINES.slice(0, 20)) {
+      const [one, other] = ['none walk open', 'last ship caves'].map((gist) =>
+        scoreFor(machine, { gist }),
+      );
+      assert.equal(one?.scale.tonic, other?.scale.tonic);
+      assert.notDeepEqual(one?.loop, other?.loop);
+    }
   });
 
   it('keeps every note on a step of its passage, and within it', () => {
@@ -97,7 +117,7 @@ describe('scoreOf', () => {
 
   it('takes the beat of a game that goes in beats', () => {
     for (const machine of MACHINES.slice(0, 40)) {
-      const { kind, loop } = scoreFor(machine, 0.15);
+      const { kind, loop } = scoreFor(machine, { beat: 0.15 });
       if (!TUNES.has(kind)) continue;
       for (const { tempo: pace } of loop) {
         assert.deepEqual(pace, { easy: 0.15, pressed: 0.15 });

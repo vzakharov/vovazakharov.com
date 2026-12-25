@@ -1,6 +1,7 @@
 export { begin, type Carried } from './model/begin';
 export { isSolid } from './model/board';
 export { comeOut } from './model/come-out';
+export { BEAT } from './model/drives';
 export {
   type Game,
   gameOf,

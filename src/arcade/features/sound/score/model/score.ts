@@ -93,17 +93,24 @@ function* materialOf(
   }
 }
 
+/** A game as its music has it. */
+type Scored = {
+  temper: Temper;
+  gist: string;
+  /** Seconds a step takes in a game that goes in beats; null in any other. */
+  beat: number | null;
+};
+
 /**
- * The music of a machine with `chip` for a game of such a temper, by dice.
- * `beat` is how many seconds a step takes in a game that goes in beats, null
- * in any other.
+ * The music of a machine with `chip` for one of its games, by the machine's
+ * dice: all of them are on one note, and in nothing else alike.
  */
 export function* scoreOf(
-  temper: Temper,
+  { temper, gist, beat }: Scored,
   chip: Chip,
-  beat: number | null,
-  rolls: Rolls,
+  machine: Rolls,
 ): Stepped<Score> {
+  const rolls = machine.under(gist);
   const kind = rolls.weighed(
     'kind',
     SCORE_KINDS.filter(
@@ -118,7 +125,7 @@ export function* scoreOf(
     'metre',
     METRE_NAMES.map((name) => [name, METRES[name].odds] as const),
   );
-  const scale = { tonic: rolls.whole('tonic', 57, 68), mode: MODES[mode] };
+  const scale = { tonic: machine.whole('tonic', 57, 68), mode: MODES[mode] };
   const ground = { scale, metre: METRES[metre] };
   const free = paceOf(temper, rolls);
   const pace =

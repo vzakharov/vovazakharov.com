@@ -42,6 +42,8 @@ export type Kit = Equipped &
     fine: Font;
     lettering: Lettering;
     layout: Layout;
+    /** Whether no wall of the board's own shows where it ends. */
+    isBare: boolean;
     /** One of several ways of saying a thing, thrown under `name`. */
     phrase: (name: string, ways: readonly [string, ...string[]]) => string;
   };
@@ -78,7 +80,8 @@ function faceOf(
     bar: 1,
     leans: !isBold && !isSmall && !isWide && rolls.happens('leans', 0.2),
     square: rolls.happens('square', 0.4),
-    waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3, 4]),
+    // With a lower waist an 8 is a 9, and a bold B is a Q.
+    waist: isSmall ? 3 : rolls.among('waist', [2, 3, 3, 3]),
   });
 }
 
@@ -180,6 +183,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
       ...PLAINER[CHIPS[chip].develops],
     },
     goes: goesOf(design),
+    isBare: design.laws.edges !== 'wall' || design.board.wall === 0,
     phrase: (name, ways) => rolls.among(name, ways),
     isWire,
     layout: layoutOf({ ...machine, chip, view, font }),

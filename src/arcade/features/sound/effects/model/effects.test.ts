@@ -10,7 +10,11 @@ import { scoreOf } from '../../score';
 import { finished } from '../../steps';
 import { type Effect, type Effects, effectsOf } from './effects';
 
-const TEMPER = { threat: 0.4, haste: 0.4, calm: 0.4, puzzle: 0.4 };
+const GAME = {
+  temper: { threat: 0.4, haste: 0.4, calm: 0.4, puzzle: 0.4 },
+  gist: 'none walk open',
+  beat: null,
+};
 const MACHINES = Array.from({ length: 24 }, (_, n) => String(n));
 const KINDS = EVERYTHING.kinds.map((_, kind) => kind);
 const [YOURS, FOE] = [0, 5];
@@ -18,7 +22,7 @@ const [YOURS, FOE] = [0, 5];
 function effectsFor(machine: string, design: Design = EVERYTHING): Effects {
   const rolls = rollsOf(machine);
   const chip = chipOf(rolls.under('chip'));
-  const { scale } = finished(scoreOf(TEMPER, chip, null, rolls.under('score')));
+  const { scale } = finished(scoreOf(GAME, chip, rolls.under('score')));
   return effectsOf(design, chip, scale, rolls.under('effects'));
 }
 

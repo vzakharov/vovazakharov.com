@@ -140,12 +140,12 @@ export function layTiles(
 /** The picture of a body as it is now, `cell` large to a cell. */
 export function pictureOfActor(
   { sheet }: Kit,
-  { member, strides: step, faces: heading }: Actor,
+  { member, strides, faces }: Actor,
   { wide, tall }: Span,
 ): Canvas {
   return sheet.drawn(
     member.thing,
-    { strides: step, faces: heading },
+    { strides, faces },
     {
       wide: Math.max(3, Math.round(wide * member.reach)),
       tall: Math.max(3, Math.round(tall * member.reach)),
@@ -237,7 +237,7 @@ export function layBodies(
   const isSide = laws.pull === 'down' && laws.turns === 0;
   if (laws.tail > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
-    const { inkRow: row, flip, nth, member, isHidden } = actor;
+    const { inkRow, flip, nth, member, isHidden } = actor;
     if (isHidden) continue;
     const picture = pictureOfActor(kit, actor, cell);
     const gleam = gleamOf(member, actor, scene.seconds);
@@ -250,7 +250,7 @@ export function layBodies(
           ? y + member.sole * cell.tall - picture.tall
           : y - picture.tall / 2,
       };
-      lay(canvas, picture, corner, { inkRow: row, flip });
+      lay(canvas, picture, corner, { inkRow, flip });
       if (gleam !== null) {
         const at = { x: x + picture.wide / 4, y: corner.y + picture.tall / 4 };
         layGleam(canvas, at, picture.wide * 0.3, gleam);

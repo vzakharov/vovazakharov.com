@@ -19,6 +19,25 @@ outside services; a remark is not an order; MASD, the linters and the 400-line
 cap hold; each wave ends merged, wired and published; archive sessions that are
 done; chat in English.
 
+On `/arcade` ("looking majestic btw"):
+
+> does the one at /arcade (looking majestic btw) have in-game instruction
+> sections?
+
+> also: how various game titles are, and how are they constructed?
+
+The card of instructions is in what a machine shows by itself, between its title
+and its demo, and nowhere once somebody plays: who presses the button during the
+demo never sees it, and a door or the next act is another game with no word of
+its rules. So **a game's card stands before it the first time it comes up in a
+play**, at the start, behind a door and at each act; the game waits, and the
+button puts the card away. The session does it (`widgets/machine`), so the cube
+has it as well.
+
+Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
+drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
+43,000 in all by Chao1. Rules, not titles, are what no two machines share.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
@@ -308,15 +327,37 @@ a door each. The machines had doors one deep and never in a game of several
 acts, for no reason but that nobody had written it: now any act may have them,
 and what is behind one may too.
 
-The dice stay narrow, because of his second thought. Two rooms of a floor with
-one `grain` hold the same machines, and at four machines a room floor 10 has
-seven such pairs, each room with four or five: (48, 403) and (212, 200);
-(69, 391) and (288, 362); (116, 200) and (457, 40); (131, 242) and (483, 323);
-(131, 323) and (483, 242); (198, 311) and (350, 412); (198, 412) and (350, 311).
+On which, and on my having said that the dice are the limit that is left:
+
+> how so? can't we rollWith for each subsequent word/token (parentheses
+> included), thus resulting in mathematically unlimited number of possibilities?
+
+Each word is rolled for itself already, but all of a machine's rolls are read
+off its room's `grain`, one 32-bit word, and `pathHash` keeps 32 bits of
+whatever number it is given: four billion rows of words, however long each row.
+From floor 17 down there are more rooms than rows, so every game there would
+have copies, some 3 × 10^29 of each on the lowest floor: against "no game like
+another". So:
+
+- **A machine is numbered by its place**, floor, room and which cabinet, no two
+  alike, and its dice keep the whole of a long number (`rollsOf`, a lane of 32
+  bits for each nine digits). A number of up to nine digits rolls as it did.
+- **A game's own number is as long as its machine's**, by sixes of digits: with
+  six for all, a floor of millions has games alike in every word by chance.
+- **Twins stand by a rule instead of by accident**: of the machines on a floor,
+  one in 24 shares its dice with the same cabinet of the room across the
+  diagonal, `(x, y)` and `(y, x)`. It can be worked out from one pair, and near
+  where bodies arrive it is a short walk.
 
 **A twin is found by one's own score**: bests are kept by sentence in the
 player's browser, so a machine never touched already has their name on its
-table. Sitting down at it says so.
+table. On that:
+
+> that's cool; later on we will have an actual "achievements" mechanism that
+> will detect such things on its own
+
+So the arcade builds no achievement and no line that points a twin out. It keeps
+what such a mechanism reads: of each game played, where in the cube it was.
 
 ## The idea
 

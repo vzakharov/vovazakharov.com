@@ -40,7 +40,7 @@ export function layRadar(
       palette.rowOf(kind) * 8 + (isLaid ? 2 : 1),
     );
   }
-  for (const { x, y, inkRow: row, member } of actors) {
+  for (const { x, y, inkRow, member } of actors) {
     const isYou = member.id === YOU;
     if (isDark && !isYou) continue;
     const size = isWire && !isYou ? 1 : Math.max(2, side);
@@ -52,7 +52,7 @@ export function layRadar(
         wide: size,
         tall: size,
       },
-      isYou ? INK.white : row * 8 + 1,
+      isYou ? INK.white : inkRow * 8 + 1,
     );
   }
 }

@@ -22,7 +22,7 @@ import {
 } from '../../staging';
 
 /** What each slot of a wall is printed in: a level of the sky's inks, which are the print's. */
-const PRINTS: Partial<Record<number, number>> = {
+const PRINTED_IN: Partial<Record<number, number>> = {
   [SLOT.main]: 19,
   [SLOT.shade]: 13,
   [SLOT.light]: 23,
@@ -36,7 +36,7 @@ const PRINTS: Partial<Record<number, number>> = {
 function printed({ wide, tall, dots }: Canvas): Canvas {
   const canvas = canvasOf(wide, tall);
   for (const [at, slot] of dots.entries()) {
-    const level = PRINTS[slot];
+    const level = PRINTED_IN[slot];
     if (level !== undefined) canvas.dots[at] = INK.sky + level;
   }
   return canvas;
@@ -78,7 +78,7 @@ function wipe(canvas: Canvas, { layout, design }: Kit): void {
 
 /** A game of segments: each thing is at one place or at the next and never between, over a printed place whose every other segment can be made out unlit. */
 export function segmentsOf(kit: Kit): Painter {
-  const { cast, design, goes, layout, palette, rolls, sheet } = kit;
+  const { cast, design, goes, isBare, layout, palette, rolls, sheet } = kit;
   const { cell, field } = layout;
   const board = boardIn(layout, design.board);
   const isSide = design.laws.pull === 'down';
@@ -92,7 +92,6 @@ export function segmentsOf(kit: Kit): Painter {
     scenery === 'none'
       ? null
       : sceneryOf(scenery, rolls.under('print/of'), field, 0.4);
-  const isOpen = design.laws.edges !== 'wall' || design.board.wall === 0;
   const rim = {
     x: board.x - 2,
     y: board.y - 2,
@@ -142,7 +141,7 @@ export function segmentsOf(kit: Kit): Painter {
     if (print !== null) lay(canvas, print, field);
     ghosts ??= ghostsOf(world.tiles.subarray(0, game.cells));
     lay(canvas, ghosts, { x: 0, y: 0 });
-    if (isOpen) frame(canvas, rim, INK.sky + 8);
+    if (isBare) frame(canvas, rim, INK.sky + 8);
     for (const [at, kind] of world.tiles.subarray(0, game.cells).entries()) {
       const [x, y] = [at % game.wide, Math.floor(at / game.wide)];
       const tile = tileAt(kit, scene, x, y, cell);
@@ -162,13 +161,13 @@ export function segmentsOf(kit: Kit): Painter {
       fill(canvas, box, inTail);
     }
     for (const actor of actors) {
-      const { inkRow: row, flip, member, isHidden } = actor;
+      const { inkRow, flip, member, isHidden } = actor;
       if (isHidden) continue;
       const picture = pictureOfActor(kit, actor, cell);
       eachPlace(kit, scene, settled(actor, member.reach), (spot) => {
         const { x, y } = placeOf(spot);
         const at = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
-        lay(canvas, picture, at, { inkRow: row, flip });
+        lay(canvas, picture, at, { inkRow, flip });
       });
     }
     for (const spark of sparksOf(kit, marks)) {

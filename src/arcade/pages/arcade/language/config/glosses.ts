@@ -46,6 +46,7 @@ export const GLOSSES: {
     join: 'lay a way from one side to the other',
     grow: 'have so many of them at once',
     stoke: 'keep the fire in',
+    outplay: 'get it past a rival before they get it past you',
   },
   by: {
     touch: 'touching them',
@@ -98,6 +99,7 @@ export const GLOSSES: {
     traffic: 'lanes of traffic',
     undoers: 'those that undo what you did',
     thieves: 'those that steal',
+    rivals: 'one who is after the same things',
     weeds: 'what grows over everything',
     wake: 'a wall left behind you',
     tail: 'your own tail',

@@ -59,5 +59,32 @@ function rollsAt(source: (path: string) => number, at: string): Rolls {
   };
 }
 
-/** The dice of the machine whose number is `number`, a whole number's decimal digits. */
-export const rollsOf = (number: string): Rolls => rollsAt(pathHash(number), '');
+/** How many digits of a number go into one source of words, which keeps 32 bits of whatever it is given. */
+const LANE = 9;
+
+/** `number` in lanes of nine digits, the first of them of what is left over. */
+function lanesOf(number: string): string[] {
+  const lanes: string[] = [];
+  for (let end = number.length; end > 0; end -= LANE) {
+    lanes.unshift(number.slice(Math.max(0, end - LANE), end));
+  }
+  return lanes;
+}
+
+/**
+ * The words of `number`'s dice. A long number has a source for each lane, their
+ * words folded into one, so two numbers that differ anywhere have dice of
+ * their own however many numbers there are.
+ */
+function wordsOf(number: string): (path: string) => number {
+  if (number.length <= LANE) return pathHash(number);
+  const sources = lanesOf(number).map((lane) => pathHash(String(Number(lane))));
+  return (path) =>
+    sources.reduce(
+      (word, source, nth) => (word ^ source(`${String(nth)}/${path}`)) >>> 0,
+      0,
+    );
+}
+
+/** The dice of the machine whose number is `number`, a whole number's decimal digits, as many as it takes. */
+export const rollsOf = (number: string): Rolls => rollsAt(wordsOf(number), '');

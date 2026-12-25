@@ -1,10 +1,10 @@
-import { ALWAYS_CUT, LATIN, LATIN_EVEN, STAND_INS } from '../config/letters';
+import { ALWAYS_CUT, LATIN, STAND_INS } from '../config/letters';
 import type { Glyphs } from '../model/glyphs';
 
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
 export type Node = readonly [number, number];
 
-/** The letters a machine writes in; null where all is Latin. */
+/** The letters a machine writes in, and in Latin those it lacks; null where all is Latin. */
 export type WithGlyphs = { glyphs: Glyphs | null };
 
 /** How a machine's letters are written, small or large. */
@@ -32,18 +32,18 @@ function squared(way: readonly Node[]): Node[] {
   });
 }
 
-/** The strokes of `letter`; none for a space, a box for what no ROM has. `isEven` is whether it has no dot in its middle, but two. */
+/** The strokes of `letter`; none for a space, a box for what no ROM has. The first of `rather` that has it is written by, before `LATIN`. */
 export function strokesOf(
   letter: string,
   script: Script,
-  isEven = false,
+  rather: readonly Glyphs[] = [],
 ): Node[][] {
   if (letter === ' ') return [];
   const { glyphs, square, waist } = script;
   const known = STAND_INS[letter] ?? letter.toUpperCase();
   const own = glyphs?.[known];
-  const latin = (isEven ? LATIN_EVEN[known] : undefined) ?? LATIN[known];
-  const written = own ?? latin ?? '00 40 46 06 00';
+  const by = [...rather, LATIN].find((strokes) => known in strokes);
+  const written = own ?? by?.[known] ?? '00 40 46 06 00';
   const isSquare = square && own === undefined && !ALWAYS_CUT.has(known);
   const sunk = (y: number): number =>
     y <= 3 ? (y * waist) / 3 : waist + ((y - 3) * (6 - waist)) / 3;

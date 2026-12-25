@@ -126,6 +126,7 @@ export const DANGERS = {
       isHaunt(draft) &&
       draft.laws.fills === NOTHING &&
       draft.laws.edges === 'wall' &&
+      draft.rival === null &&
       draft.board.wide > 18,
     write: (draft, rolls) => {
       const closing = Math.round(rolls.whole('every', 200, 360) / draft.heat);
