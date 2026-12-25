@@ -218,3 +218,47 @@ What follows from it:
   the loading screen.
 - **A machine's table holds only scores somebody won there**, and nothing until
   then. This takes the place of the third suggestion.
+
+## A score carries its player's name
+
+On "After that it only shows scores people really made":
+
+> and the name is always the actual (dahnencoded) name of the player
+
+The cube has one already: `shownId` says a player's public ID in three syllables
+of [dahnencode](https://github.com/vzakharov/dahnencode), `mey-buzbof`, on the
+board of a room they bought and in their account window. So:
+
+- **A row keeps the player's public ID**, as a sold room does, and each page says
+  it by `shownId`. The server writes it from who asks; a page sends no name.
+- **Nobody signs with letters any more**: the machine asks whether to keep the
+  score for its price, and one press answers.
+- **In the cube the table is what is recorded and nothing else**, the same for
+  everybody who looks. `/arcade` knows no player, so its one row is `YOU`.
+- No score had been recorded on the preview when this was decided, so none is
+  carried over.
+
+## The search starts sooner, and is remembered
+
+On "since you're fine with the wait, I'm leaving it as it is":
+
+> I am; what we might want to do is start calculating whenever the browser finds
+> an arcade in the player's vicinity
+>
+> btw is this cached?
+
+It was kept for the length of one visit alone. So:
+
+- **A search starts for every machine of the rooms around the player**, the
+  nearest first, whichever way its glass faces. One whose room is left behind
+  before its turn waits until somebody comes near again.
+- **What was found is kept in the browser**, by the machine's number and the
+  version of the language, so a machine once seen is on at once ever after.
+
+## Racing, asked about again
+
+> how big is it to fit here?
+
+A question. The answer given: about as much as falling pieces and rivals
+together, and better before the merge than after, since any new word deals the
+machines' games anew. Not begun before his word.
