@@ -6,7 +6,7 @@ import {
   maze,
   mazeDoored,
   planted,
-  restroomBy,
+  restroomsOf,
   type Setting,
   settingOf,
   traits,
@@ -39,14 +39,8 @@ const walls = mazeDoored(rolled);
 const found = traits(planted.seed);
 
 const restrooms: Setting[] = FLOORS.flatMap((n) =>
-  Array.from({ length: BLOCKS }, (_, i) => {
-    const block = {
-      x: 32n * BigInt(i % 10),
-      y: 16n * BigInt(Math.floor(i / 10)),
-    };
-    return restroomBy(rolled, { n, ...block });
-  }).flatMap((restroom) =>
-    restroom === null ? [] : [settingOf(walls, found, restroom.room, null)],
+  restroomsOf(rolled, n, BLOCKS).map(({ room }) =>
+    settingOf(walls, found, room, null),
   ),
 );
 

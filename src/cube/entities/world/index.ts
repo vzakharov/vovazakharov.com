@@ -151,7 +151,7 @@ export {
   UP,
   type WithQuads,
 } from './model/quad';
-export { type Restroom, restroomBy } from './model/restroom';
+export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
   type Cell,
   type Floored,

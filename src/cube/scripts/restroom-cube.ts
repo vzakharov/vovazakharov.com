@@ -27,7 +27,7 @@ import {
   planted,
   type Pose,
   type Restroom,
-  restroomBy,
+  restroomsOf,
   type Room,
   roomKey,
   settingOf,
@@ -57,23 +57,9 @@ const ROOMS = Number(flag('rooms') ?? '1');
 
 const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 
-/** How far apart the points a restroom is asked for are, a block's sides. */
-const BLOCK = { x: 32n, y: 16n };
-
 const rolled = maze(planted.seed);
 const walls = mazeDoored(rolled);
 const traitsHere = traits(planted.seed);
-
-/** The restrooms of floor `n`'s first blocks, west to east. */
-function restroomsOf(n: number): Restroom[] {
-  const found = new Set<Restroom>();
-  for (let block = 0n; found.size < ROOMS && block < 64n; block += 1n) {
-    const at = { n, x: (block % 8n) * BLOCK.x, y: (block / 8n) * BLOCK.y };
-    const restroom = restroomBy(rolled, at);
-    if (restroom !== null) found.add(restroom);
-  }
-  return [...found];
-}
 
 /**
  * The middle of `restroom`'s doorway in its room's frame and the way in from
@@ -178,7 +164,7 @@ const VIEWS = flag('views')?.split(',');
 await withCubePage(
   async ({ shoot }) =>
     inTurn(FLOORS, async (n) =>
-      inTurn(restroomsOf(n), async (restroom) => {
+      inTurn(restroomsOf(rolled, n, ROOMS), async (restroom) => {
         const { x, y } = restroom.room;
         const views = Object.entries(viewsOf(restroom)).filter(
           ([view]) => VIEWS?.includes(view) ?? true,

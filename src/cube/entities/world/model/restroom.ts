@@ -15,7 +15,7 @@ import {
   stepped,
   STEPS,
 } from './room';
-import { type DoorWall, isSameWall } from './wall-frame';
+import { type DoorWall, isSameWall, wallAcross } from './wall-frame';
 
 /**
  * The floors with restrooms: those whose theme is a public place people spend
@@ -41,14 +41,6 @@ const lesser = (a: bigint, b: bigint): bigint => (a < b ? a : b);
 const blockSpan = (n: number): Cell => ({
   x: lesser(BLOCK.x, roomsAcross(n)),
   y: lesser(BLOCK.y, roomsAcross(n)),
-});
-
-/** The wall of `room` across `step`. */
-const wallAcross = ({ n, x, y }: Room, [dx, dy]: Step): DoorWall => ({
-  n,
-  x: dx < 0 ? x - 1n : x,
-  y: dy < 0 ? y - 1n : y,
-  isEast: dx !== 0,
 });
 
 /**
@@ -122,6 +114,22 @@ export function restroomBy(rolled: RolledMaze, room: Room): Restroom | null {
   const span = blockSpan(n);
   const block = { n, x: x / span.x, y: y / span.y };
   return kept(roomKey(block), () => foundIn(rolled, block));
+}
+
+/** The restrooms of the first `count` blocks of floor `n`, or of all it has: eight blocks to a row, the rows from the north. */
+export function restroomsOf(
+  rolled: RolledMaze,
+  n: number,
+  count: number,
+): Restroom[] {
+  const { x: wide, y: tall } = blockSpan(n);
+  const perRow = lesser(8n, roomsAcross(n) / wide);
+  const blocks = lesser(BigInt(count), (perRow * roomsAcross(n)) / tall);
+  return Array.from({ length: Number(blocks) }, (_, i) => {
+    const block = BigInt(i);
+    const [x, y] = [(block % perRow) * wide, (block / perRow) * tall];
+    return restroomBy(rolled, { n, x, y });
+  }).flatMap((restroom) => restroom ?? []);
 }
 
 /** The restroom the law stands in `room` itself, null where it is another kind of room. */

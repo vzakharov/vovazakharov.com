@@ -6,7 +6,7 @@ import {
   maze,
   mazeDoored,
   opens,
-  restroomBy,
+  restroomsOf,
   type Room,
   STEPS,
   traits,
@@ -81,9 +81,7 @@ describe('roomLooks', () => {
 
   it('lights every restroom, on the floor where most rooms’ lamps fail', () => {
     const n = 26;
-    const restrooms = Array.from({ length: 40 }, (_, block) =>
-      restroomBy(maze(SEED), { n, x: 32n * BigInt(block), y: 0n }),
-    ).flatMap((found) => (found === null ? [] : [found.room]));
+    const restrooms = restroomsOf(maze(SEED), n, 40).map(({ room }) => room);
     assert.ok(
       restrooms.some((room) => rolled.room.at(room).lamp < themeOf(n).dark),
     );
