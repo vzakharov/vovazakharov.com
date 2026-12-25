@@ -1,6 +1,6 @@
 # Studio
 
-[Horizons · Studio 2.1 downloads](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.1)
+[Horizons · Studio 2.2 downloads](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
 include a REAPER session, plug-ins, a tracking mix, a listening master, dry
 recordings, printed stems and sheet music. The
 [song notes](songs/horizons/README.md) document the transcription choices and
@@ -36,6 +36,10 @@ the folder fader for balance. The same setup works for arpeggio, clean chords,
 lead and bass. The empty vocal track sits outside all folders. The FX chains
 directory contains one reusable parent preset per part.
 
+Rhythm and Rhythm II are separate performances panned left and right. You can
+replace one at a time. Record two different takes for the wide sound. If you
+only want one guitar, mute the other folder and centre the one you keep.
+
 | Source   | Dry signal                            | Suggested insert                    |
 | -------- | ------------------------------------- | ----------------------------------- |
 | HzPick   | Plucked guitar pickup                 | HzGlass clean amp and modulation    |
@@ -47,10 +51,34 @@ directory contains one reusable parent preset per part.
 | HzAir    | Sustained oscillator pairs            | HzSpace                             |
 
 All controls use REAPER's own UI. Output is unity at 50%. Tone, touch and
-sustain shape new strikes. The effect controls set gain or decay and room send.
-The pickups produce dual mono. All amp, cabinet and room processing is
-downstream. The instruments accept MIDI note events and velocity. There is no
-album audio, sample library, vocal mask or backing track in the project.
+sustain shape new strikes. On HzAir, turn Tone above 50% to bring in a second
+bowed voice. HzGlass has a Compression control. The other processors offer gain
+or decay. Each has a room send. The pickups produce dual mono. All amp, cabinet
+and room processing is downstream. The instruments accept MIDI note events and
+velocity. There is no album audio, sample library, vocal mask or backing track
+in the project.
+
+## How the sound was built
+
+HzBridge and HzNeck model a string vibrating in two planes. Pick position and
+the distance to the pickup change which harmonics survive as you move up the
+neck. Lower velocities damp the rhythm strings. The drive stages run at four
+times the host rate. HzPick uses decaying partials shaped by the exposed intro.
+The kit synthesizes the drum heads and the snare wires separately.
+
+Useful references include Julius Smith on
+[string motion](https://www.dsprelated.com/freebooks/pasp/Coupled_Horizontal_Vertical_Waves.html)
+and
+[nonlinear processing](https://www.dsprelated.com/freebooks/pasp/Memoryless_Nonlinearities.html),
+J. Donald Tillman on
+[pickup position](https://www.till.com/articles/PickupResponse/) and Gordon Reid
+on
+[snare](https://www.soundonsound.com/techniques/synthesizing-drums-snare-drum)
+and [kick](https://www.soundonsound.com/techniques/synthesizing-drums-bass-drum)
+synthesis. We compared [STK Twang](https://github.com/thestk/stk) on the same
+intro notes and [Guitarix](https://guitarix.org/) on the same dry guitar. We
+kept HzPick and HzIron for this song. Both comparisons are independent of the
+build.
 
 ## Build and test
 
@@ -90,7 +118,11 @@ The VST3 class order in `plugins/catalog.py` is persistent across sessions.
 3. Put the existing performance for each lane in `notes/<track name>.jsonl`.
    Each line is a JSON array of start seconds, end seconds, MIDI key and
    velocity. Times include the lead-in. End a note by the next attack of the
-   same key. Alternate files replace onsets in half-open time ranges.
+   same key. Alternate files replace onsets in half-open time ranges. To double
+   a part, give the second track `"double_of": "Rhythm"` and an integer
+   `"seed": 1703` in place of its own note file. The exporter applies alternate
+   edits first, then varies attack timing, accents and releases for the double.
+   Both MIDI tracks can be edited independently in REAPER.
 4. Run `python session.py songs/<folder> build/<session> --alternates`. The
    1,920 PPQ MIDI and REAPER exports use the same event list. The session
    exporter writes no recorded audio. Keep generated files under `build/`.

@@ -25,47 +25,61 @@
     "Arpeggio": {
       "instrument": "HzPick",
       "effect": "HzGlass",
-      "db": -1,
+      "db": -2.01,
       "pan": 0,
       "color": "459eac",
       "channel": 0,
       "live": true,
-      "insert": [0.5, 0.6, 0.56, 0.51]
+      "insert": [0.5, 0.63, 0.55, 0.49]
     },
     "Clean chords": {
       "instrument": "HzPick",
       "effect": "HzGlass",
-      "db": -6,
+      "db": -11.9,
       "pan": -0.08,
       "color": "5396bc",
       "channel": 1,
       "live": true,
-      "insert": [0.5, 0.5, 0.35, 0.57]
+      "insert": [0.5, 0.6, 0.47, 0.78]
     },
     "Rhythm": {
       "instrument": "HzBridge",
       "effect": "HzIron",
-      "db": -2.9,
-      "pan": 0,
+      "db": -3.7,
+      "pan": -0.84,
       "color": "CB7040",
       "channel": 2,
       "live": true,
-      "insert": [0.5, 0.55, 0.68, 0.43]
+      "controls": [0.5, 0.55, 0.38, 0.5],
+      "insert": [0.5, 0.55, 0.66, 0.52]
+    },
+    "Rhythm II": {
+      "double_of": "Rhythm",
+      "seed": 1703,
+      "instrument": "HzBridge",
+      "effect": "HzIron",
+      "db": -3.7,
+      "pan": 0.84,
+      "color": "DF8650",
+      "channel": 10,
+      "live": true,
+      "controls": [0.5, 0.46, 0.67, 0.5],
+      "insert": [0.5, 0.41, 0.65, 0.49]
     },
     "Lead": {
       "instrument": "HzNeck",
       "effect": "HzSolo",
-      "db": -12,
+      "db": -12.8,
       "pan": 0.05,
       "color": "dc9a4f",
       "channel": 3,
       "live": true,
-      "insert": [0.5, 0.26, 0.45, 0.69]
+      "insert": [0.5, 0.32, 0.64, 0.79]
     },
     "Bass": {
       "instrument": "HzBass",
       "effect": "HzBassAmp",
-      "db": 3.05,
+      "db": 3.25,
       "pan": 0,
       "color": "9D74BE",
       "channel": 4,
@@ -74,54 +88,55 @@
     "Drums": {
       "instrument": "HzKit",
       "effect": "HzSpace",
-      "db": 2.05,
+      "db": 3.65,
       "pan": 0,
       "color": "C94B64",
       "channel": 9,
       "live": false,
-      "insert": [0.5, 0.57, 0.53, 0.31],
-      "controls": [0.4, 0.5, 0.5, 0.5]
+      "insert": [0.5, 0.5, 0.63, 0.385],
+      "controls": [0.34, 0.5, 0.5, 0.5]
     },
     "Chimes": {
       "instrument": "HzKeys",
       "effect": "HzSpace",
-      "db": -5,
+      "db": -9,
       "pan": 0.15,
       "color": "6D97BD",
       "channel": 5,
       "live": false,
-      "insert": [0.5, 0.68, 0.86, 0.72]
+      "insert": [0.5, 0.6, 0.91, 0.82]
     },
     "Strings": {
       "instrument": "HzAir",
       "effect": "HzSpace",
-      "db": -2.85,
+      "db": 1.35,
       "pan": 0,
       "color": "5A9B79",
       "channel": 6,
       "live": false,
-      "controls": [0.5, 0.75, 0.49, 0.5]
+      "insert": [0.5, 0.52, 0.76, 0.66],
+      "controls": [0.5, 0.81, 0.58, 0.5]
     },
     "Low keys": {
       "instrument": "HzAir",
       "effect": "HzSpace",
-      "db": -5,
-      "pan": 0.04,
+      "db": 4.3,
+      "pan": 0,
       "color": "60a69d",
       "channel": 7,
       "live": false,
-      "controls": [0.5, 0.12, 0.6, 0.54]
+      "controls": [0.5, 0.05, 0.81, 0.79]
     },
     "Coda": {
       "instrument": "HzAir",
       "effect": "HzSpace",
-      "db": -6.3,
+      "db": -10.6,
       "pan": 0,
       "color": "547e70",
       "channel": 8,
       "live": false,
-      "controls": [0.5, 0.08, 0.42, 0.52],
-      "insert": [0.5, 0.63, 0.89, 0.76]
+      "controls": [0.5, 0.17, 0.23, 0.47],
+      "insert": [0.5, 0.51, 0.9, 0.62]
     }
   }
 }

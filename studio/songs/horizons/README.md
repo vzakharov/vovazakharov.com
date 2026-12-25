@@ -2,10 +2,12 @@
 
 Vova Zakharov · Ghosts of Flesh · 10
 
-The main take follows the 2:48 album clock. Its ten parts contain 1,384 attacks.
-The project starts with 98 ms of lead-in. The session then runs at about 122.727
-BPM in 4/4. The score prints that pulse as four dotted quarters in 12/8. The
-guitar and bass staves sound an octave below the written pitches.
+The main take follows the 2:48 album clock. The ten source parts contain 1,420
+attacks. Rhythm II plays the 507 rhythm notes again with independent timing,
+velocity and release. This gives 1,927 attacks across eleven MIDI tracks. The
+project starts with 98 ms of lead-in. The session then runs at about 122.727 BPM
+in 4/4. The score prints that pulse as four dotted quarters in 12/8. The guitar
+and bass staves sound an octave below the written pitches.
 
 ## Performance choices
 
@@ -19,10 +21,11 @@ guitar and bass staves sound an octave below the written pitches.
   is the other plausible reading. `One chord` retains the rejected full-bar hold
   for comparison. `Earlier reading` restores the previous C–D–C turn. None of
   these alternatives changes another bar.
-- The high guitar break, quiet overlaps, drum articulations and exact chord
-  voicings are estimates. The bass reaches sounding A0.
-- The playing models still give away their synthetic origin, particularly on
-  repeated attacks and sustained lead notes. This is a working transcription.
+- At J, bars 65–72, this edition assigns 36 additional upper notes to strings.
+  The split between sustained strings and lead guitar is an interpretation.
+  Quiet overlaps, drum articulations and exact chord voicings are estimates. The
+  bass reaches sounding A0.
+- The clean intro, high lead and tom roll still sound synthesized in places.
 
 ## Engraving
 

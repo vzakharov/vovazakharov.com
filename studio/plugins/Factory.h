@@ -36,7 +36,7 @@ static Result typeInfo2(void *p, int index, struct S(PClassInfo2) * info) {
   strcpy(info->category, old.category);
   strcpy(info->subCategories, !FX ? "Instrument|Synth" : VOICE == Space ? "Fx|Reverb" : "Fx|Distortion");
   strcpy(info->vendor, "Horizons");
-  strcpy(info->version, "1.1.0");
+  strcpy(info->version, "1.2.0");
   strcpy(info->sdkVersion, "VST 3.8.1");
   return 0;
 }

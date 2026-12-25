@@ -36,8 +36,9 @@ attacks are available in the Studio session.
 The first guitar part collects arpeggio, clean chords and lead. Strings
 and coda each have upper and lower staves. The notation rounds onsets and
 simplifies ringing releases. REAPER preserves the finer onset timing.
-All 1,384 attacks are accounted for. Where the original layers overlap,
-the extracted voicings and instrument assignments are estimates.
+The score covers all 1,420 source attacks. Both rhythm takes read the same
+part. At J the upper strings overlap the lead guitar. Their exact voicings
+and the division between the two instruments are estimates.
 
 The bass reaches sounding A0. Check the lowest pitch before choosing a live
 setup. The drums use kick, rim, snare, clap, five toms, two hats and two

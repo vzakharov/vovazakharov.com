@@ -3,7 +3,9 @@
 import json
 import math
 import re
+from itertools import groupby
 from pathlib import Path
+from random import Random
 
 import mido
 
@@ -17,9 +19,40 @@ def label(text):
     return text
 
 
+def double_take(notes, seed, pickup, end):
+    """Move the pick as a unit across a chord, preserving repeated note boundaries."""
+    # Give each stroke its own random stream. Editing a single bar should
+    # leave subsequent MIDI events exactly where the player put them.
+    if type(seed) is not int:
+        raise ValueError("A double needs an integer seed")
+    result = []
+    last = {}
+    groups = [(a, list(group)) for a, group in groupby(sorted(notes), key=lambda n: n[0])]
+    for i, (a, chord) in enumerate(groups):
+        rng = Random(f"{seed}/{float(a).hex()}")
+        before = a - groups[i - 1][0] if i else a - pickup
+        after = groups[i + 1][0] - a if i + 1 < len(groups) else end - a
+        slack = min(after, min(b - a for _, b, _, _ in chord)) / 3
+        delay = max(-before / 3, min(slack, rng.uniform(-0.006, 0.013)))
+        accent = rng.randint(-7, 5)
+        for _, b, key, v in chord:
+            onset = a + delay
+            lift = max(-slack, rng.uniform(-0.009, 0.009))
+            release = min(end, b + delay + lift)
+            if key in last:
+                previous = last[key]
+                previous[1] = min(previous[1], onset)
+            note = [onset, release, key, max(1, min(127, v + accent))]
+            result.append(note)
+            last[key] = note
+    return result
+
+
 def load_notes(folder, config, alternate=None):
     parts = {}
-    for key in config["tracks"]:
+    for key, track in config["tracks"].items():
+        if "double_of" in track:
+            continue
         lines = (folder / "notes" / (label(key) + ".jsonl")).read_text(encoding="utf-8").splitlines()
         parts[key] = [json.loads(row) for row in lines if row.strip()]
     if alternate:
@@ -35,6 +68,14 @@ def load_notes(folder, config, alternate=None):
             if not all(map(inside, edit["notes"])):
                 raise ValueError(f"Out-of-range edit in {alternate}")
             parts[key] = sorted([n for n in parts[key] if not inside(n)] + edit["notes"])
+    for key, track in config["tracks"].items():
+        if "double_of" in track:
+            source = track["double_of"]
+            if source not in parts or "double_of" in config["tracks"][source]:
+                raise ValueError(f"Unknown or nested source {source}")
+            parts[label(key)] = double_take(
+                parts[source], track.get("seed"), config["pickup"], config["duration"]
+            )
     return parts
 
 

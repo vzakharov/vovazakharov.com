@@ -40,8 +40,8 @@ def build(index):
             "CFBundleName": name,
             "CFBundlePackageType": "BNDL",
             "CFBundleIdentifier": "music.horizons." + name.lower(),
-            "CFBundleVersion": "1.1.0",
-            "CFBundleShortVersionString": "1.1.0",
+            "CFBundleVersion": "1.2.0",
+            "CFBundleShortVersionString": "1.2.0",
             "CFBundleInfoDictionaryVersion": "6.0",
         }
         (dest / "Info.plist").write_bytes(plistlib.dumps(meta))
