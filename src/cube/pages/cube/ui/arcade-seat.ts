@@ -69,7 +69,7 @@ type Sitting = Posture & {
   at: StandingMachine;
   /** What is held, as `PAD`'s bits. */
   bitsHeld: number;
-  isLeaving: boolean;
+  isRising: boolean;
   /** Whether they get up as soon as the turn is over. */
   wantsUp: boolean;
   pad: Pad;
@@ -103,7 +103,7 @@ export function seatFor(
     sitting = null;
   };
   const rise = (): void => {
-    if (sitting !== null) sitting.isLeaving = true;
+    if (sitting !== null) sitting.isRising = true;
   };
   const getUp = (): void => {
     if (sitting === null) return;
@@ -117,7 +117,7 @@ export function seatFor(
       stop(now);
       if (now.wantsUp) rise();
     }
-    if (now.turn === null && now.isWanted && !now.isLeaving) {
+    if (now.turn === null && now.isWanted && !now.isRising) {
       now.turn = begin(now.at);
       now.isWanted = now.turn === null;
     }
@@ -148,7 +148,7 @@ export function seatFor(
         stoodAt: pose,
         at,
         glided: 0,
-        isLeaving: false,
+        isRising: false,
         wantsUp: false,
         pad: bindPad(getUp),
         bitsHeld: 0,
@@ -163,13 +163,13 @@ export function seatFor(
     eye: (seconds, aspect, isHeld) => {
       if (sitting === null) return null;
       const now = sitting;
-      if (now.isLeaving && now.glided === 0) {
+      if (now.isRising && now.glided === 0) {
         end();
         return null;
       }
-      const step = (now.isLeaving ? -seconds : seconds) / GLIDE;
+      const step = (now.isRising ? -seconds : seconds) / GLIDE;
       now.glided = Math.min(1, Math.max(0, now.glided + step));
-      const held = isHeld || now.isLeaving ? 0 : now.pad.read();
+      const held = isHeld || now.isRising ? 0 : now.pad.read();
       // A press on a machine nobody plays is a coin in it.
       if (now.turn === null && held > now.bitsHeld) now.isWanted = true;
       now.bitsHeld = held;
@@ -190,7 +190,7 @@ export function seatFor(
       };
     },
     heed: () => {
-      if (sitting === null || sitting.isLeaving) return null;
+      if (sitting === null || sitting.isRising) return null;
       const { turn } = sitting;
       return {
         lives: turn?.isInHand() === true ? turn.play.standing().lives : null,

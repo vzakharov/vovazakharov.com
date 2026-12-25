@@ -3,32 +3,13 @@ import { describe, it } from 'node:test';
 
 import type { Entry } from '@/cube/shared/backend-protocol';
 
-<<<<<<< HEAD
-import { entriesMigrated } from './migrated-entries.test-kit';
-=======
 import { migratedOver } from './migration.test-kit';
 
 const BEFORE = '0003_matchboxes';
->>>>>>> origin/main
 
 const ANNA = 'A'.repeat(43);
 const BORIS = 'B'.repeat(43);
 
-<<<<<<< HEAD
-/** `entries` as the ledger holds them once the matchboxes' migration has run over them. */
-const migratedOver = (
-  entries: ReadonlyArray<Record<string, unknown>>,
-): Entry[] =>
-  entriesMigrated(
-    '0003_matchboxes',
-    entries.map((entry) => {
-      const whose = String(entry['player'] ?? entry['room']);
-      return [`${String(entry['about'])}/${whose}`, entry];
-    }),
-  );
-
-=======
->>>>>>> origin/main
 const taken = (room: string) => ({ about: 'matchbox', room });
 const player = (who: string, carries: Record<string, number>) => ({
   about: 'player',

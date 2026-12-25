@@ -5,7 +5,6 @@ import type { Sides } from '@/cube/shared/lib/sides';
 import { themeOf } from '@/cube/entities/theme';
 import type { Facet, Setting, Vec3 } from '@/cube/entities/world';
 
-import { equipped } from './cabinets';
 import {
   boundsOf,
   clearZones,
@@ -13,9 +12,11 @@ import {
   isClear,
   overlap,
   within,
-} from './clear';
+} from '../../place';
+import { equipped } from './cabinets';
 import { findIn } from './find';
 import { furnish, furnished, MOST_QUADS } from './furnish';
+import { penIn } from './pen';
 
 const ARCADE = 10;
 const OFFICE = 7;
@@ -29,12 +30,13 @@ const shut = (n: number, grain: number): Setting => ({
   doors: OPEN,
   hole: null,
   grain,
+  isRestroom: false,
 });
 
 const GRAINS = Array.from({ length: 400 }, (_, i) => 7919 * i + 3);
 
 const inRoom = (n: number, grain: number) =>
-  equipped(shut(n, grain), themeOf(n).decor);
+  equipped(shut(n, grain), themeOf(n));
 
 const edge = (from: Vec3, to: Vec3): number =>
   Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
@@ -82,7 +84,7 @@ describe('the cabinets of an arcade', () => {
 
 describe('the cabinets of an arcade’s room with no walls', () => {
   const rooms = GRAINS.slice(0, 60).map((grain) =>
-    equipped({ ...shut(ARCADE, grain), closed: OPEN }, themeOf(ARCADE).decor),
+    equipped({ ...shut(ARCADE, grain), closed: OPEN }, themeOf(ARCADE)),
   );
 
   it('stand in the middle of its floor', () => {
@@ -102,7 +104,7 @@ describe('a stray cabinet', () => {
   const settings = GRAINS.map((grain) => shut(OFFICE, grain));
   const { decor } = themeOf(OFFICE);
   const found = settings
-    .map((setting) => ({ setting, ...equipped(setting, decor) }))
+    .map((setting) => ({ setting, ...equipped(setting, themeOf(OFFICE)) }))
     .filter(({ cabinets }) => cabinets.length > 0);
 
   it('stands by itself in a few rooms of a floor with no others', () => {
@@ -117,7 +119,7 @@ describe('a stray cabinet', () => {
     }
   });
 
-  it('is clear of the room’s things, its ways and its find', () => {
+  it('is clear of the room’s things, its ways and what lies for the taking', () => {
     for (const { setting, quads } of found) {
       const before = furnish(setting, decor);
       const own = quads.slice(before.length);
@@ -130,9 +132,21 @@ describe('a stray cabinet', () => {
         assert.ok(!overlap(bounds, boundsOf(thing)));
       }
       const find = findIn(setting, decor);
-      if (find === null) continue;
-      const [x, , z] = find.at;
-      assert.ok(!overlap(bounds, { least: [x, 0, z], most: [x, 1, z] }));
+      for (const lying of [find, penIn(setting, find, themeOf(OFFICE))]) {
+        if (lying === null) continue;
+        const [x, , z] = lying.at;
+        assert.ok(!overlap(bounds, { least: [x, 0, z], most: [x, 1, z] }));
+      }
+    }
+  });
+
+  it('is never in a restroom', () => {
+    for (const { setting } of found) {
+      const { cabinets } = equipped(
+        { ...setting, isRestroom: true },
+        themeOf(OFFICE),
+      );
+      assert.deepEqual(cabinets, []);
     }
   });
 

@@ -14,6 +14,7 @@ import {
   SCORE_PRICE,
   shownId,
 } from '@/cube/shared/backend-protocol';
+import { purseOf } from '@/cube/entities/ledger';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
 
 import { playSaid, SAT_AT } from './fake-seats';
@@ -66,7 +67,7 @@ function lost({
     ...NOBODY_SIGNED_IN,
     told: () => told,
     isSignedIn: () => !isNobody,
-    purse: () => ({ balance, matchboxes: [], holdings: new Map() }),
+    purse: () => ({ ...purseOf(new Map(), ANNA), balance }),
     death: () => (isDead ? { pose: HERE, by: HERE, at: 5 } : null),
     ask: async (command) => {
       asked.push(command);

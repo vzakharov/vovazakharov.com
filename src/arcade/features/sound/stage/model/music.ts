@@ -26,7 +26,7 @@ export type Following = {
   /** How stirred up it is, from 0 to 1: how many of the parts sound. */
   stirred: number;
   /** How much it presses, from 0 to 1: how fast they go. */
-  haste: number;
+  hurried: number;
   /** Semitones the tune is up. */
   keyLift: number;
   /** The seconds until the game's next beat, and between two; null where it has none. */
@@ -144,7 +144,7 @@ export function musicOn(
   };
 
   return {
-    goOn: ({ stirred, haste, keyLift, beat }) => {
+    goOn: ({ stirred, hurried, keyLift, beat }) => {
       const now = deck.playhead();
       live = live.filter(({ until }) => until > now);
       // The page stood still: what was due is let go.
@@ -153,7 +153,7 @@ export function musicOn(
         const passage = nowOn();
         if (passage === null) return;
         if (step === 0) key = keyLift;
-        const each = eachOf(passage, haste);
+        const each = eachOf(passage, hurried);
         const late = step % 2 === 1 ? swung * each : 0;
         for (const it of notesAt(passage, step)) {
           if (it.stirredBy <= stirred) sound(it, due + late, each);
@@ -172,7 +172,7 @@ export function musicOn(
       ready = Math.max(ready, step);
       if (ready >= Math.min(passage.stepCount, step + READY)) return;
       for (const it of notesAt(passage, ready)) {
-        if (it.stirredBy <= stirred) samplesOf(it, eachOf(passage, haste));
+        if (it.stirredBy <= stirred) samplesOf(it, eachOf(passage, hurried));
       }
       ready += 1;
     },

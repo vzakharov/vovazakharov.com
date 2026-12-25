@@ -41,7 +41,7 @@ export function Acts({ written, holds, onLook, onRewrite }: ActsProps) {
         {...{ isAlone, onLook }}
         verdictOn={(one) => holds.verdicts.get(one) ?? null}
         thrown={diceOfAct(dice, nth)}
-        deep={0}
+        doorsIn={0}
         onRewrite={(next) => {
           onRewrite(withAct(written, nth, next));
         }}

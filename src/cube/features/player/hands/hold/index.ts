@@ -10,10 +10,7 @@ export {
   pinchingHand,
   RAISED_ELBOW,
   SHOULDER,
-<<<<<<< HEAD
-  touchingHand,
-=======
   shutAround,
->>>>>>> origin/main
+  touchingHand,
 } from './model/pinch';
 export { lookedOver } from './model/viewed';

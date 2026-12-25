@@ -15,13 +15,8 @@ import {
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-<<<<<<< HEAD
-import { type Due, type Floor, levied, type Ready } from './floor';
-import { type Errand, readied } from './orders';
-=======
 import { type Due, type Floor, levied, type Ready, taxedBy } from './floor';
-import { type Order, readied } from './orders';
->>>>>>> origin/main
+import { type Errand, readied } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
 const KEPT_MS = 10_000;

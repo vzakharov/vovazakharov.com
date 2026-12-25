@@ -27,12 +27,12 @@ type ActBoardProps = Deep &
   };
 
 /** One act: what it says, the words that could be in it, how hard it is, and what is behind its door. */
-export function ActBoard({ isAlone, deep, ...board }: ActBoardProps) {
+export function ActBoard({ isAlone, doorsIn, ...board }: ActBoardProps) {
   const { written, holds, thrown, verdictOn, onLook, onRewrite } = board;
   const { genome, heat, inside } = written;
   const doored = inside === null ? withDoor(written, thrown) : null;
   const doorless = inside === null ? null : withoutDoor(written, thrown);
-  const isWhole = isAlone && deep === 0 && inside === null;
+  const isWhole = isAlone && doorsIn === 0 && inside === null;
   const here = isAlone ? 'this part' : 'this act';
   return (
     <>
@@ -65,13 +65,13 @@ export function ActBoard({ isAlone, deep, ...board }: ActBoardProps) {
       {!isWhole && (
         <Testers
           found={verdictOn(holds)}
-          asked={deep === 0 ? here : 'the game in here'}
+          asked={doorsIn === 0 ? here : 'the game in here'}
         />
       )}
       {inside !== null && holds.inside !== null && (
         <Door
           aim={aimOf(inside.genome)}
-          deep={deep + 1}
+          doorsIn={doorsIn + 1}
           onTakeOut={
             doorless &&
             (() => {
@@ -84,7 +84,7 @@ export function ActBoard({ isAlone, deep, ...board }: ActBoardProps) {
             written={inside}
             holds={holds.inside}
             thrown={diceInside(thrown)}
-            deep={deep + 1}
+            doorsIn={doorsIn + 1}
             onRewrite={(next) => {
               onRewrite({ ...written, inside: next });
             }}

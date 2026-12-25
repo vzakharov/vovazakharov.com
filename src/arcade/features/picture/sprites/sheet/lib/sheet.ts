@@ -59,7 +59,7 @@ type Manner = Eyed &
   };
 
 /** A machine's pictures of things, each drawn once. */
-export type Sheet = Telling & {
+export type SpriteSheet = Telling & {
   facing: (thing: Subject) => Facing;
   /** In dots, `span` large. */
   drawn: (thing: Subject, pose: Pose, span: Span) => Canvas;
@@ -107,7 +107,7 @@ const keyOf = (
 ): string =>
   `${String(key)}/${bearing}/${String(isChanged)}/${String(strides)}/${String(faces)}`;
 
-export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
+export function sheetOf(manner: Manner, rolls: Rolls): SpriteSheet {
   const { eyes, tells, shading, outline, stray, isWire } = manner;
   const pictures = new Map<string, Canvas>();
   const drawings = new Map<string, readonly Stroke[]>();
@@ -142,7 +142,7 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
       y: (canvas.tall - tall) >> 1,
     });
   };
-  const lined: Sheet['lined'] = (thing, asked) => {
+  const lined: SpriteSheet['lined'] = (thing, asked) => {
     const pose = settled(thing, asked);
     const key = keyOf(thing, pose);
     const known = drawings.get(key);

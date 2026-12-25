@@ -7,28 +7,18 @@ import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import type { Matchbox } from '@/cube/shared/backend-protocol';
 import { Cubles, type CublesDialog } from '@/cube/entities/cuble';
-import type { MatchOrder } from '@/cube/features/player';
-
-import type COPY from '../config/messages/en.json';
-import { laidOut, slotKeyOf } from '../lib/slots';
-import { MatchboxLabel } from './matchbox-label';
-import classes from './matchboxes.module.scss';
-=======
-import { type Held, sheetKey } from '@/cube/entities/world';
+import type { Held } from '@/cube/entities/ledger';
+import { sheetKey } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { type Pile, pilesOf, sheetOnTop, type WithPiles } from '../lib/piles';
 import { matchesIn } from '../lib/slots';
-import { Cubles, type CublesDialog } from './cubles-mark';
 import classes from './inventory.module.scss';
 import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';
 import { PenIcon } from './pen-icon';
 import { SheetPile } from './sheet-pile';
->>>>>>> origin/main
 import { Sins, type WithSins } from './sins';
 import { useJotted } from './use-jotted';
 import type { WithBoxOut } from './use-matchboxes';

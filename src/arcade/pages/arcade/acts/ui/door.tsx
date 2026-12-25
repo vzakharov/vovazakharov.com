@@ -9,7 +9,7 @@ import { Press } from '../../parts';
 import classes from './acts.module.scss';
 
 /** How many doors have to be gone through to somewhere. */
-export type Deep = { deep: number };
+export type Deep = { doorsIn: number };
 
 type DoorProps = Deep &
   WithChildren & {
@@ -20,8 +20,9 @@ type DoorProps = Deep &
   };
 
 /** A door of an act, `children` being the board of the game behind it; the first one in stands open to begin with. */
-export function Door({ aim, deep, onTakeOut, children }: DoorProps) {
-  const [isOpen, setIsOpen] = useState(deep === 1);
+export function Door({ aim, doorsIn, onTakeOut, children }: DoorProps) {
+  const isFirst = doorsIn === 1;
+  const [isOpen, setIsOpen] = useState(isFirst);
   return (
     <details
       className={classes['behind']}
@@ -31,12 +32,12 @@ export function Door({ aim, deep, onTakeOut, children }: DoorProps) {
       }}
     >
       <summary>
-        <b>{deep === 1 ? 'Behind the door' : `${String(deep)} doors in`}</b>{' '}
+        <b>{isFirst ? 'Behind the door' : `${String(doorsIn)} doors in`}</b>{' '}
         {aim}
       </summary>
       {isOpen && (
         <>
-          {deep === 1 && (
+          {isFirst && (
             <p className={classes['note']}>There is {JOINTS.door}.</p>
           )}
           {children}

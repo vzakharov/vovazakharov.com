@@ -148,16 +148,12 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
-<<<<<<< HEAD
     /** Has its player do something at an arcade machine. */
     sit: async (said: Seating): Promise<void> =>
       guest.hear(JSON.stringify(said)),
     /** All it was told of machines. */
     machines: () => told.filter((event) => 'seat' in event),
-    /** The cubles it was last told it has, and its matchboxes. */
-=======
     /** The cubles it was last told it has, and all it carries. */
->>>>>>> origin/main
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
     pens: () => purse()?.pens,

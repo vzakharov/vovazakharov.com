@@ -30,7 +30,7 @@ export const VARIANTS = 8;
 type Asked = Animated & {
   texture: TextureName;
   /** `NEIGHBOURS`'s bits. */
-  beside: number;
+  joined: number;
   /** Below `VARIANTS`. */
   variant: number;
 };
@@ -59,12 +59,12 @@ function cornered(
 /** Tiles whose outer corners are cut to a round of `round` dots. */
 export function tilingOf(round: number): Tiling {
   const pictures = new Map<string, Canvas>();
-  return ({ texture, beside, variant, pictured }, { wide, tall }) => {
-    const key = `${texture}/${String((beside * VARIANTS + variant) * 4 + pictured)}/${String(wide)}/${String(tall)}`;
+  return ({ texture, joined, variant, pictured }, { wide, tall }) => {
+    const key = `${texture}/${String((joined * VARIANTS + variant) * 4 + pictured)}/${String(wide)}/${String(tall)}`;
     const known = pictures.get(key);
     if (known !== undefined) return known;
     const canvas = canvasOf(wide, tall);
-    const isOpen = (bit: number): boolean => (beside & bit) === 0;
+    const isOpen = (bit: number): boolean => (joined & bit) === 0;
     const { north, east, south, west } = NEIGHBOURS;
     const { northEast, southEast, southWest, northWest } = NEIGHBOURS;
     for (let y = 0; y < tall; y += 1) {

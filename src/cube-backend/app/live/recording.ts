@@ -89,7 +89,7 @@ export function recordingOn(floor: Floor, { clock }: WithClock) {
       if (isRecorded(before)) return null;
       if (isOfRoom()) return 'no-score';
       if (!isListed(before, score)) return 'no-place';
-      const denied = charged(floor, account, SCORE_PRICE);
+      const denied = charged(floor, account, 'score');
       if (denied !== null) return denied;
       const best = ranked([...before, { player: account, score, seed }]);
       write({ about: 'scores', ...at, best });

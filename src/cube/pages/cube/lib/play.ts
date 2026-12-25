@@ -39,15 +39,9 @@ type Among = {
  * What a script sets beside a pose: an eye on floor 1 given a `lens` sees
  * through it in its floor's place, which is how a frame is shot as an eye
  * still used to daylight sees the room; the room whose pill is `taken` off its
-<<<<<<< HEAD
- * shelf; the rooms, by `roomKey`, `emptied` of their finds; the `door` the body
- * holds open, its leaf as it stands; the `handLight` of the flame in its hand;
- * and how `absorbed` by a machine's game it is.
-=======
  * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
  * body holds open, its leaf as it stands; the `handLight` of the flame in its
- * hand; and the `sheet` in its hands.
->>>>>>> origin/main
+ * hand; the `sheet` in its hands; and how `absorbed` by a machine's game it is.
  */
 export type InsideSet = Among &
   AtHand & {

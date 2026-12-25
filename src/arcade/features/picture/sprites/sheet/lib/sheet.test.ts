@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { rollsOf } from '@/arcade/shared/rolls';
 import { type Figure, FIGURES } from '@/arcade/entities/game';
 
-import { type Sheet, sheetOf, type Subject } from './sheet';
+import { sheetOf, type SpriteSheet, type Subject } from './sheet';
 
 const subjectOf = (plan: Figure, key = FIGURES.indexOf(plan)): Subject => ({
   key,
@@ -14,7 +14,9 @@ const subjectOf = (plan: Figure, key = FIGURES.indexOf(plan)): Subject => ({
   mount: null,
 });
 
-const sheetBy = (rest: Partial<Parameters<typeof sheetOf>[0]> = {}): Sheet =>
+const sheetBy = (
+  rest: Partial<Parameters<typeof sheetOf>[0]> = {},
+): SpriteSheet =>
   sheetOf(
     {
       eyes: 'big',
@@ -31,7 +33,7 @@ const sheetBy = (rest: Partial<Parameters<typeof sheetOf>[0]> = {}): Sheet =>
 const STILL = { strides: 0, faces: 0 };
 
 const inksOf = (
-  sheet: Sheet,
+  sheet: SpriteSheet,
   subject: Subject,
   side: number,
   pose = STILL,

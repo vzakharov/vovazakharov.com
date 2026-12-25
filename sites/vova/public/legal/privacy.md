@@ -39,13 +39,9 @@ The cube’s account window shows you your cube name, a first name and a surname
 
 ## What is public
 
-<<<<<<< HEAD
-The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, the rooms you bought, with your cube name on their signs, the scores you recorded on arcade machines, with your cube name beside them, the matches you took and the mannequins you set alight. For each room, match and mannequin the list says which player ID paid, how much and when, so that a purchase could be undone if it ever had to be. It therefore also tells where in the cube that player was at that moment, and, while a mannequin of theirs is out, that it may be after them. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
-=======
-The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, the rooms you bought, with your cube name on their signs, the matches, pens and paper you took, the mannequins you set alight, and which restrooms you pinned a drawing in. For each of these things the list says which player ID paid, how much and when, so that a purchase could be undone if it ever had to be. It therefore also tells where in the cube that player was at that moment, and, while a mannequin of theirs is out, that it may be after them. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
+The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, the rooms you bought, with your cube name on their signs, the scores you recorded on arcade machines, with your cube name beside them, the matches, pens and paper you took, the mannequins you set alight, and which restrooms you pinned a drawing in. For each of these things but the scores the list says which player ID paid, how much and when, so that a purchase could be undone if it ever had to be. It therefore also tells where in the cube that player was at that moment, and, while a mannequin of theirs is out, that it may be after them. The server tells it to anyone who asks, as it stands at that moment, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions.
 
 A drawing you pin hangs there for everybody, so don’t put on it what you wouldn’t want seen. The server gives its lines to anyone who asks, and the nightly copy leaves them out: it says that you pinned a drawing in that room, and not what is on it.
->>>>>>> origin/main
 
 Where your body stands is public too, while you are in the cube and after you leave it: on the floors where players meet, the server tells anyone who asks about a room who stands in it and what their badge says, even if they are nowhere near it themselves. It goes into no list and no copy.
 
@@ -65,11 +61,7 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 ## In your browser
 
-<<<<<<< HEAD
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not. The arcade keeps in local storage the games you played and your best score in each, the machine you last stood at, whether the sound is on, and the games it has already worked out, so as not to do it again.
-=======
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not. What you draw in the cube stays in local storage too, and goes nowhere else until you pin it.
->>>>>>> origin/main
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not. What you draw in the cube stays in local storage too, and goes nowhere else until you pin it. The arcade keeps in local storage the games you played and your best score in each, the machine you last stood at, whether the sound is on, and the games it has already worked out, so as not to do it again.
 
 Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above, with a fingerprint of your key that tells the cube the Drive is still yours to write to. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
 
@@ -81,11 +73,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-<<<<<<< HEAD
-“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, deletes both of the cube’s files from your Drive, tells Google to cancel the cube’s access to it, removes your map and settings from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map until you clear the site’s data there. It also takes you out of the world: your cubles and matches are gone, your rooms go back on sale, your scores come off the arcade machines, what you took lies where it lay, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
-=======
 “Delete my data” in the cube’s account window retires your key’s fingerprint on the server, deletes both of the cube’s files from your Drive, tells Google to cancel the cube’s access to it, removes your map, your settings and the drawings you haven’t pinned from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map, and what you drew there, until you clear the site’s data there. It also takes you out of the world: your cubles and all you carry are gone, your rooms go back on sale, what you took lies where it lay, the drawings you pinned come off the walls and are deleted, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
->>>>>>> origin/main
 
 The public list then says of each of those things only that it is as it was before anybody changed it, or, of a mannequin still on its way home, that it is out, but no longer who lit it. Of a machine where others recorded scores too, it keeps theirs. Your old ID stays on the list for your cubles and what you carried, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance, its rooms, its scores and what it paid for included. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
 

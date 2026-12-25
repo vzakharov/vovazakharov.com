@@ -24,7 +24,7 @@ import { pageOnClock, readAt, type RehearsalClock } from './rehearsal-clock';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import type { Tab } from '@/scene/scripts/lib/cdp';
+import { shotOf, type Tab } from '@/scene/scripts/lib/cdp';
 
 /** The one origin of this machine the Worker lets a page of in from. */
 export const SITE = 'http://localhost:3000';
@@ -46,8 +46,6 @@ const DRAWN_BYTES = 8000;
 
 /** Where a browser keeps who is signed in, as the cube's account feature names it. */
 const IDENTITY_KEY = 'cube.player';
-
-const CAPTURED = z.object({ data: z.string() });
 
 const HEARD = z.array(z.union([NEWS, SEATED, PRESENCE]));
 const SAT = z.array(SEATING);
@@ -86,13 +84,8 @@ export function playerPage(
   const shown = async (): Promise<void> => {
     await poll(
       async () => {
-        const { data } = CAPTURED.parse(
-          await tab.send('Page.captureScreenshot', {
-            format: 'png',
-            clip: MIDDLE,
-          }),
-        );
-        return Buffer.from(data, 'base64').length > DRAWN_BYTES;
+        const shot = await shotOf(tab, { format: 'png', clip: MIDDLE });
+        return shot.length > DRAWN_BYTES;
       },
       { timeoutMs: STARTS_IN_MS, everyMs: 200, missing: 'No room was drawn' },
     );
@@ -179,6 +172,7 @@ export function playerPage(
               return button !== undefined;
             })()`,
             z.boolean(),
+            { userGesture: true },
           ),
         { timeoutMs: 20_000, everyMs: 200, missing: `No button says ${label}` },
       );
@@ -189,14 +183,11 @@ export function playerPage(
     /** All the page has said of what its player does at arcade machines since it opened. */
     sat: async (): Promise<Seating[]> => tab.evaluate('window.sat', SAT),
     shoot: async (file: string): Promise<void> => {
-      const { data } = CAPTURED.parse(
-        await tab.send('Page.captureScreenshot', {
-          format: 'jpeg',
-          quality: 82,
-        }),
-      );
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, Buffer.from(data, 'base64'));
+      fs.writeFileSync(
+        file,
+        await shotOf(tab, { format: 'jpeg', quality: 82 }),
+      );
       process.stdout.write(`shot ${path.relative(REPO_ROOT, file)}\n`);
     },
   };

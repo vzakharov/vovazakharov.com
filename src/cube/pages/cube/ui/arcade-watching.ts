@@ -30,7 +30,7 @@ type Theirs = {
   /** When it last ran on, on this page's own clock. */
   ranAt: number;
   /** Whether it has been seen to its end, and the machine shows itself again. */
-  isDone: boolean;
+  isSeenOut: boolean;
 };
 
 const sat = (coin: Coin | null): Theirs => ({
@@ -38,7 +38,7 @@ const sat = (coin: Coin | null): Theirs => ({
   early: { presses: [], until: 0 },
   fed: null,
   ranAt: performance.now(),
-  isDone: false,
+  isSeenOut: false,
 });
 
 /** `heldAt` tells what a machine holds, null until that has been found. */
@@ -94,7 +94,7 @@ export function watchingOf<At extends WithId>(
   };
   const playAt = (id: string): Fed | null => {
     const theirs = taken.get(id);
-    return theirs === undefined || theirs.isDone ? null : theirs.fed;
+    return theirs === undefined || theirs.isSeenOut ? null : theirs.fed;
   };
 
   return {
@@ -121,7 +121,7 @@ export function watchingOf<At extends WithId>(
         if (fed === null) continue;
         fed.run((now - ranAt) / 1000, left);
         theirs.ranAt = now;
-        theirs.isDone = fed.isOver() && fed.isCaughtUp();
+        theirs.isSeenOut = fed.isOver() && fed.isCaughtUp();
       }
     },
     paint: (id, glass) => {

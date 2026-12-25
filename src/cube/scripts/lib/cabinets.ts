@@ -24,7 +24,7 @@ function* cabinetsOf(n: number): Generator<Cabinet> {
     const [x, y] = [(side - across) / 2n + (at % across), at / across];
     const room: Room = { n, x, y: (side - across) / 2n + y };
     const setting = settingOf(walls, rolled, room, null);
-    yield* equipped(setting, themeOf(n).decor).cabinets;
+    yield* equipped(setting, themeOf(n)).cabinets;
   }
 }
 

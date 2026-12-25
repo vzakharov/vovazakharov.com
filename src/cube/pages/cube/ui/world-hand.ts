@@ -1,30 +1,17 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import type { Asked, Denial } from '@/cube/shared/backend-protocol';
-import type { Altered, Purse } from '@/cube/entities/ledger';
-import {
-  chargeFor,
-  fineOf,
-  pocketed,
-=======
 import type { Asked } from '@/cube/shared/backend-protocol';
 import {
   type LyingPen,
   ownPen,
->>>>>>> origin/main
   type Room,
   roomKey,
   type Takeable,
   type Vec3,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
-import { mannequinMet } from '@/cube/features/happenings';
-import type { WorldLink } from '@/cube/features/link';
-=======
 import { isInStall } from '@/cube/features/decor';
 import { mannequinMet, sheetIn } from '@/cube/features/happenings';
->>>>>>> origin/main
+import type { WorldLink } from '@/cube/features/link';
 import {
   type Aim,
   type Answered,

@@ -11,7 +11,6 @@ import type { Programs } from './programs';
  * The rooms of one place on the GPU: what they are made of, what moves in them
  * and their boards. Every floor uploaded must be prepared.
  */
-<<<<<<< HEAD
 export type Stage = Drawable &
   WithGlasses & {
     /** Replaces the rooms drawn. */
@@ -24,37 +23,16 @@ export type Stage = Drawable &
     ) => void;
     /** Replaces the boards, drawn after the rooms. */
     uploadBoards: (boards: readonly Boards[]) => void;
+    /** Replaces the boards in the player's own hands, drawn after those. */
+    uploadHeld: (boards: readonly Boards[]) => void;
     /** Whether anybody walks among the rooms. */
     isWalked: () => boolean;
   };
 
 /**
- * An empty stage on `device`, its boards' and badges' textures each in a store
- * `texturing` makes; it disposes of `glasses` with itself.
-=======
-export type Stage = CanDispose & {
-  /** Replaces the rooms drawn. */
-  upload: (scenery: Scenery) => void;
-  /** Replaces what moves among the rooms, drawn with them, and the badges on who walks there. */
-  uploadMoving: (
-    scenery: Scenery,
-    walkers: Scenery,
-    badges: readonly Boards[],
-  ) => void;
-  /** Replaces the boards, drawn after the rooms. */
-  uploadBoards: (boards: readonly Boards[]) => void;
-  /** Replaces the boards in the player's own hands, drawn after those. */
-  uploadHeld: (boards: readonly Boards[]) => void;
-  /** Whether anybody walks among the rooms. */
-  isWalked: () => boolean;
-  /** Draws all of it, seen through `group`. */
-  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
-};
-
-/**
  * An empty stage on `device`, the textures of its boards, of those in the
- * player's hands and of its badges each in a store `texturing` makes.
->>>>>>> origin/main
+ * player's hands and of its badges each in a store `texturing` makes; it
+ * disposes of `glasses` with itself.
  */
 export function createStage(
   device: GPUDevice,
@@ -89,22 +67,16 @@ export function createStage(
       badges.upload(worn);
     },
     uploadBoards: boards.upload,
-<<<<<<< HEAD
-    glasses,
-=======
     uploadHeld: held.upload,
->>>>>>> origin/main
+    glasses,
     isWalked: () => walkers !== null,
     draw: (pass, group) => {
       pass.setBindGroup(0, group);
       if (rooms !== null) drawRuns(pass, rooms);
       if (moving !== null) drawRuns(pass, moving);
       boards.draw(pass);
-<<<<<<< HEAD
       glasses.draw(pass, group);
-=======
       held.draw(pass);
->>>>>>> origin/main
       if (walkers !== null) drawRuns(pass, walkers);
       badges.draw(pass);
     },

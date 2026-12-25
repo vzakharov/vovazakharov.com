@@ -34,7 +34,7 @@ function* performed(
 ): Making {
   const tape = tapeOf(rig.sampleRate);
   const music = musicOn(rig, tape);
-  const still = { stirred: 0.3, haste: 0, keyLift: 0, beat: null };
+  const still = { stirred: 0.3, hurried: 0, keyLift: 0, beat: null };
   if (figure === 'tune') music.rest(0);
   else music.jingle([figure], { goesOn: false });
   for (let at = 0; at < TUNED; at += EACH) {

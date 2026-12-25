@@ -1,7 +1,7 @@
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   type Facet,
   type InRoomOf,
   placed,

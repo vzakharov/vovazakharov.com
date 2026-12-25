@@ -29,16 +29,13 @@ export {
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
-<<<<<<< HEAD
   type Recorded,
   SCORE_PRICE,
   type ScoredAt,
   SCORES_PREFIX,
   scoresAt,
-  type Sold,
-=======
   type Sheet,
->>>>>>> origin/main
+  type Sold,
   thingOf,
   type ToldGame,
   type WithSold,

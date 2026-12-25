@@ -1,8 +1,10 @@
 export {
   type Altered,
   alteredBy,
+  type Emptied,
   type Held,
   type Holdings,
+  type Meddled,
   type Purse,
   purseOf,
   UNALTERED,

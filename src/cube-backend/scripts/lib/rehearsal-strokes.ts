@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 
-import type { PlayerPage } from './rehearsal-rig';
+import type { PlayerPage } from './rehearsal-page';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 

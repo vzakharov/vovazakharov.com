@@ -43,11 +43,12 @@ const PLAYED: ScoredAt = {
 const undone = (thing: string) => ({ about: 'undone', thing }) as const;
 
 describe('an entry', () => {
-  it('has a receipt wherever a player changed the world', () => {
+  it('has a receipt wherever one player changed the world', () => {
     const without = ENTRY.options.flatMap(({ shape }) =>
       'receipt' in shape ? [] : [shape.about.value],
     );
-    assert.deepEqual(without, ['player', 'undone']);
+    // A table of scores is several players’, each named beside their own.
+    assert.deepEqual(without, ['player', 'scores', 'undone']);
   });
 });
 

@@ -3,8 +3,8 @@ import type { Quad, Vec3 } from '@/cube/entities/world';
 
 import type { Sheet, Tools } from '../../tools';
 import {
-  between,
   glassWide,
+  innerWide,
   INSET,
   marqueeWide,
   type Outline,
@@ -83,7 +83,7 @@ export function cabinet(
   { body, art, edge, panel, black, steel }: Colours,
 ): Quad[] {
   const half = across / 2;
-  const inner = between(across);
+  const inner = innerWide(across);
   const [foot, chin, lip, sill, brow, visor, crown] = front;
   const leant = ([x, y, z]: Vec3): Vec3 => [x + rake * (y - foot[1]), y, z];
   const made = ([a, b, c, d]: Sheet, surface: Surface, paint: number): Quad[] =>

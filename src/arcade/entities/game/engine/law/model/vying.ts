@@ -170,7 +170,7 @@ export function isBeaten(game: Game, world: World, kind: KindId): boolean {
 }
 
 /** One among so many, 1 being the first. */
-export type Nth = { which: number; among: number };
+export type Nth = { which: number; outOf: number };
 
 /** The player's place among those who vie for the aim; null where nobody does. */
 export function rankOf(game: Game, world: World): Nth | null {
@@ -182,7 +182,7 @@ export function rankOf(game: Game, world: World): Nth | null {
       ? stepsLeft(game, world, body) < stepsLeft(game, world, PLAYER)
       : got > mine,
   );
-  return { which: ahead.length + 1, among: others.length + 1 };
+  return { which: ahead.length + 1, outOf: others.length + 1 };
 }
 
 /**
@@ -198,11 +198,11 @@ export function zealOf(game: Game, world: World, body: number): number {
 
 /** Which time round the order the player is on; null where once is all. */
 export function lapOf({ design }: Game, world: World): Nth | null {
-  const among = lapsOf(design);
+  const outOf = lapsOf(design);
   const { aim } = design;
-  if (aim.want !== 'order' || among < 2) return null;
-  const nth = Math.floor((whole(world, AT.next) * among) / aim.count) + 1;
-  return { which: Math.min(among, nth), among };
+  if (aim.want !== 'order' || outOf < 2) return null;
+  const nth = Math.floor((whole(world, AT.next) * outOf) / aim.count) + 1;
+  return { which: Math.min(outOf, nth), outOf };
 }
 
 /**

@@ -3,7 +3,7 @@ export {
   type Mount,
   OUTLINES,
   SHADINGS,
-  type Sheet,
   sheetOf,
+  type SpriteSheet,
   type Subject,
 } from './sheet';

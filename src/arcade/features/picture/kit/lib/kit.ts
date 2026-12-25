@@ -7,7 +7,7 @@ import { type GunName, GUNS, type Hour, lent, paletteOf } from '../../colour';
 import { EYES } from '../../growth';
 import { type ChipName, CHIPS, type Develops } from '../../hardware';
 import type { Machine } from '../../machine';
-import { OUTLINES, SHADINGS, type Sheet, sheetOf } from '../../sprites';
+import { OUTLINES, SHADINGS, sheetOf, type SpriteSheet } from '../../sprites';
 import { type Tiling, tilingOf } from '../../tiles';
 import {
   FILLS,
@@ -31,7 +31,7 @@ export type Kit = Equipped &
   Looping &
   Troupe &
   Wiry & {
-    sheet: Sheet;
+    sheet: SpriteSheet;
     tiling: Tiling;
     /** Its letters at their narrowest, for what is long. */
     fine: Font;

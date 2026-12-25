@@ -20,7 +20,7 @@ export function drawMember(
     texture === null
       ? sheet.drawn(thing, pose, span)
       : tiling(
-          { texture, beside: 0, variant: id % 8, pictured: pose.strides % 4 },
+          { texture, joined: 0, variant: id % 8, pictured: pose.strides % 4 },
           span,
         );
   lay(canvas, picture, { x, y }, { inkRow });

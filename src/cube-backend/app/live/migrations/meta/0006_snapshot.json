@@ -1,11 +1,4 @@
 {
-<<<<<<< HEAD
-  "id": "8951b551-0ecf-489b-af46-0133c5d0fbc3",
-  "prevId": "e5f4e9db-5a1d-4d84-a658-9538776bce25",
-  "version": "6",
-  "dialect": "sqlite",
-  "tables": {
-=======
   "version": "6",
   "dialect": "sqlite",
   "id": "240e622d-c0e1-4a56-a948-7917093d0be4",
@@ -35,7 +28,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
->>>>>>> origin/main
     "entry": {
       "name": "entry",
       "columns": {
@@ -238,15 +230,9 @@
   "views": {},
   "enums": {},
   "_meta": {
-<<<<<<< HEAD
-    "columns": {},
-    "schemas": {},
-    "tables": {}
-=======
     "schemas": {},
     "tables": {},
     "columns": {}
->>>>>>> origin/main
   },
   "internal": {
     "indexes": {}

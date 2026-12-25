@@ -89,7 +89,7 @@ export function tileAt(
     const picture = kit.tiling(
       {
         texture: isShut ? texture : 'dots',
-        beside: besideOf(kit, scene, column, row),
+        joined: besideOf(kit, scene, column, row),
         variant: (column * 7 + row * 13) % VARIANTS,
         pictured: Math.floor(seconds * 4) % 4,
       },

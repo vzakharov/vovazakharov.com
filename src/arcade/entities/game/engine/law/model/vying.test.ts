@@ -90,14 +90,14 @@ describe('a course', () => {
 describe('the places of a race', () => {
   it('are by gates, and between two by the way that is left', () => {
     const world = begin(race, 1);
-    assert.deepEqual(rankOf(race, world), { which: 1, among: 3 });
+    assert.deepEqual(rankOf(race, world), { which: 1, outOf: 3 });
     const [one = 0, other = 0] = bodiesOf(world, RIVAL);
     setMark(world, one, GOT, 1);
-    assert.deepEqual(rankOf(race, world), { which: 2, among: 3 });
+    assert.deepEqual(rankOf(race, world), { which: 2, outOf: 3 });
     setMark(world, other, GOT, 2);
-    assert.deepEqual(rankOf(race, world), { which: 3, among: 3 });
+    assert.deepEqual(rankOf(race, world), { which: 3, outOf: 3 });
     world.whole[AT.next] = 3;
-    assert.deepEqual(rankOf(race, world), { which: 1, among: 3 });
+    assert.deepEqual(rankOf(race, world), { which: 1, outOf: 3 });
   });
 
   it('are none where nobody vies', () => {
@@ -118,10 +118,10 @@ describe('lapOf', () => {
       world.whole[AT.next] = next;
       return lapOf(race, world);
     };
-    assert.deepEqual(at(0), { which: 1, among: 5 });
-    assert.deepEqual(at(5), { which: 1, among: 5 });
-    assert.deepEqual(at(6), { which: 2, among: 5 });
-    assert.deepEqual(at(30), { which: 5, among: 5 });
+    assert.deepEqual(at(0), { which: 1, outOf: 5 });
+    assert.deepEqual(at(5), { which: 1, outOf: 5 });
+    assert.deepEqual(at(6), { which: 2, outOf: 5 });
+    assert.deepEqual(at(30), { which: 5, outOf: 5 });
   });
 
   it('is none where once is all', () => {

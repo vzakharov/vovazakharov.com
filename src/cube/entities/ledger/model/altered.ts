@@ -1,20 +1,11 @@
 import type {
-<<<<<<< HEAD:src/cube/entities/ledger/model/altered.ts
-  Entry,
-  Ledger,
-  Matchbox,
-  WithSold,
-} from '@/cube/shared/backend-protocol';
-=======
   CarriedPen,
   Entry,
   Ledger,
   Matchbox,
   Sheet,
+  WithSold,
 } from '@/cube/shared/backend-protocol';
-
-import type { Holdings, WithSold } from './sale';
->>>>>>> origin/main:src/cube/entities/world/model/altered.ts
 
 /** What players have changed of what goes on in rooms by itself, each by `roomKey`. */
 export type Meddled = {

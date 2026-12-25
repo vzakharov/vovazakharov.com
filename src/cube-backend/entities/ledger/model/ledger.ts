@@ -24,14 +24,11 @@ import {
   type Gift,
   LOCATION,
   POCKET_PREFIX,
-<<<<<<< HEAD
   type Recorded,
   type ScoredAt,
   SCORES_PREFIX,
   scoresAt,
-=======
   STROKES,
->>>>>>> origin/main
   thingOf,
   type ToldGame,
   type Writing,

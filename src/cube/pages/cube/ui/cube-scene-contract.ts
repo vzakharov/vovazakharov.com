@@ -82,13 +82,11 @@ export type CubeOptions = Building &
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
   };
 
+/** Rebuilds the mesh once the world has changed what it draws. */
+export type Refreshing = { refresh: () => void };
+
 /**
- * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once the world has changed what it draws; the GPU's time
- * per stage, as the renderer gives it; where the eye is, for its map; and its
- * end.
+ * The play hook's calls, which the page also drives itself; the GPU's time per
+ * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
-export type CubeScene = ScenePlay &
-  Drawing &
-  Hinting &
-  Charting & { refresh: () => void };
+export type CubeScene = ScenePlay & Drawing & Hinting & Charting & Refreshing;

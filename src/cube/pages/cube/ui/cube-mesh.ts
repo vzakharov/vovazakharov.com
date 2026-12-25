@@ -1,13 +1,12 @@
 import type { WithOnError } from '@/kernel/shared/typings';
 
-import type { Altered } from '@/cube/entities/ledger';
+import type { Emptied } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
-  type Emptied,
   faces,
   type Facet,
   type Facing,
@@ -55,19 +54,15 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
-import { type Cctv, cctvsIn, equipped, lyingIn } from '@/cube/features/decor';
-=======
 import {
   type Cctv,
   cctvsIn,
-  furnish,
+  equipped,
   lyingIn,
   penLyingIn,
   type PinSpot,
   pinSpotIn,
 } from '@/cube/features/decor';
->>>>>>> origin/main
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
@@ -133,23 +128,14 @@ export type Viewed = RoomsInView & Afar;
  * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
-<<<<<<< HEAD
- * `plaques`, those hanging at an instant, the settings of the rooms whose
- * happenings it shows, and the cameras hung and the arcade machines standing in
- * them.
+ * `plaques` and `pinned`, those and the drawings hanging at an instant, the
+ * settings of the rooms whose happenings it shows, and the cameras hung and the
+ * arcade machines standing in them.
  */
 export type Mesh = Viewed &
   WithMachines &
-  KnownOfRooms & {
-=======
- * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
- */
-export type Mesh = Viewed &
   KnownOfRooms &
   WithBoards & {
->>>>>>> origin/main
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     badges: (worn: readonly Badge[]) => Boards[];
@@ -307,7 +293,7 @@ export async function build(
   );
   const stands = settings.map((setting) => ({
     setting,
-    ...equipped(setting, themeOf(setting.room.n).decor),
+    ...equipped(setting, themeOf(setting.room.n)),
   }));
   const things = stands.flatMap(({ setting, quads }) =>
     inPlace(quads, placed(pose, setting.room)),

@@ -1,11 +1,15 @@
-import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
-
-import type { Recipe } from '../../tools';
-import { carriedQuads } from '../lib/carry';
-import { spun } from '../lib/spin';
 import {
+  type Quad,
+  type Setting,
+  WALL_HALF,
+  type WithQuads,
+} from '@/cube/entities/world';
+
+import {
+  againstWall,
   type Bounds,
   boundsOf,
+  carriedQuads,
   crowds,
   HUNG,
   INSIDE,
@@ -13,7 +17,8 @@ import {
   overlap,
   WALKWAY,
   within,
-} from './clear';
+} from '../../place';
+import type { Recipe } from '../../tools';
 
 /** How far from a closed side's edge a thing keeps, clear of the corner's pillar. */
 const CORNER = 0.045;
@@ -24,14 +29,11 @@ const APART = 0.004;
 /** How many places a thing is tried in before the room goes without it. */
 const TRIES = 6;
 
-/** What a thing, or a room of them, is built of. */
-export type Built = { quads: Quad[] };
-
 /** How far off its wall a thing stands. */
 type OffWall = { off: number };
 
 /** One thing made in its own frame: as a wall behind it leaves it seen, and from all round. */
-export type Made = Built & OffWall & { round: readonly Quad[] };
+export type Made = WithQuads & OffWall & { round: readonly Quad[] };
 
 /** A thing's draws of the places it is tried in. */
 type Spots = {
@@ -76,7 +78,7 @@ const TO_MIDDLE = 0.5 - WALL_HALF + ROW_GAP / 2;
 const AISLE = 0.065;
 
 /** One thing where it was stood. */
-export type Berthed = Berth & Built;
+export type Berthed = Berth & WithQuads;
 
 /** Which place a thing is tried in: the last of its row's other side, or the draw's own. */
 type Try = { attempt: number; beside: { of: Berth; isAfter: boolean } | null };
@@ -94,20 +96,15 @@ type At = Backed & OffWall;
 function berthed(quads: readonly Quad[], { off, ...at }: At): Berthed {
   const own = boundsOf(quads);
   const { wall, firstAt } = at;
-  const about = spun(wall, 0.5);
+  const { point, direction } = againstWall(
+    wall,
+    firstAt - own.least[0],
+    WALL_HALF + off - own.least[2],
+  );
   return {
     ...at,
     lastAt: firstAt + own.most[0] - own.least[0],
-    quads: carriedQuads(
-      quads,
-      ([x, y, z]) =>
-        about([
-          1 - WALL_HALF - off - (z - own.least[2]),
-          y,
-          firstAt + (x - own.least[0]),
-        ]),
-      ([x, y, z]) => spun(wall, 0)([-z, y, x]),
-    ),
+    quads: carriedQuads(quads, point, direction),
   };
 }
 

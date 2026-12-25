@@ -4,20 +4,6 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-<<<<<<< HEAD
-=======
-export {
-  type Altered,
-  alteredBy,
-  type Emptied,
-  type Held,
-  type Meddled,
-  type Purse,
-  purseOf,
-  UNALTERED,
-  type WithAltered,
-} from './model/altered';
->>>>>>> origin/main
 export { armsHand } from './model/arms-hand';
 export {
   arrivedHome,

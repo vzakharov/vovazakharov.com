@@ -3,7 +3,7 @@ export { SHADINGS } from './lib/raster';
 export {
   type Bearing,
   OUTLINES,
-  type Sheet,
   sheetOf,
+  type SpriteSheet,
   type Subject,
 } from './lib/sheet';

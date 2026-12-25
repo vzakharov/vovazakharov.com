@@ -90,9 +90,9 @@ export const placed = (nth: number): string =>
 /** Which time round an order it is, as it is told. */
 export const lapped = ({
   which,
-  among,
+  outOf,
 }: NonNullable<Shown['tally']['lap']>): string =>
-  `LAP ${String(which)}/${String(among)}`;
+  `LAP ${String(which)}/${String(outOf)}`;
 
 const NAMES = [
   /** What the game is inside of. */

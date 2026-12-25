@@ -10,11 +10,6 @@ import { Cubles } from '@/cube/entities/cuble';
 import type { Holdings } from '@/cube/entities/ledger';
 import {
   calledAs,
-<<<<<<< HEAD
-  HOME_TAX,
-=======
-  type Holdings,
->>>>>>> origin/main
   type InRoomOf,
   type Lots,
   roomAt,
@@ -34,12 +29,7 @@ import { cover } from './covered';
 import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
-<<<<<<< HEAD
-import { type Denials, useAsked } from './use-asked';
-=======
 import { useAsked, type WithDenials } from './use-asked';
-import { useTold, world } from './use-world';
->>>>>>> origin/main
 import classes from './your-rooms.module.scss';
 
 type WithOffer = { offer: (typeof COPY)['offer'] };

@@ -8,13 +8,9 @@ import type { Floor } from './floor';
 
 /**
  * Has nothing be left of `account` at `now`: every thing they changed is as it
-<<<<<<< HEAD
- * was before, their scores are off the machines, everybody else's staying, and
- * the beings they set alight go home. Runs inside one transaction.
-=======
- * was before, what they drew comes off the walls, and the beings they set
- * alight go home. Runs inside one transaction.
->>>>>>> origin/main
+ * was before, what they drew comes off the walls and their scores off the
+ * machines, everybody else's staying, and the beings they set alight go home.
+ * Runs inside one transaction.
  */
 export function forgets(
   { ledger, write, struck, owed }: Floor,

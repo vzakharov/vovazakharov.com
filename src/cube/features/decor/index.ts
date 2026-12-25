@@ -1,13 +1,12 @@
-<<<<<<< HEAD
-export * from './furnishing';
-=======
 export { isInStall, pinnedFacets, type PinSpot, pinSpotIn } from './restroom';
 export {
+  type Cabinet,
   type Cctv,
   cctvEye,
   cctvOver,
   cctvQuads,
   cctvsIn,
+  equipped,
   findIn,
   furnish,
   lyingIn,
@@ -16,4 +15,3 @@ export {
   type Welcome,
   welcomeIn,
 } from './room';
->>>>>>> origin/main

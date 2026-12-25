@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   endsOf,
@@ -21,7 +22,6 @@ import {
   type Setting,
   settingOf,
   traits,
-  UNALTERED,
   under,
   type Vec3,
   type World,

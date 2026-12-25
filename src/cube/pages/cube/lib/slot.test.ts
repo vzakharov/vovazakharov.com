@@ -10,6 +10,7 @@ const SETTING = {
   doors: [false, false, false, false],
   hole: null,
   grain: 5,
+  isRestroom: false,
 } as const;
 
 const at = (room: Room, nth = 0) => slotOf({ ...SETTING, room }, nth);

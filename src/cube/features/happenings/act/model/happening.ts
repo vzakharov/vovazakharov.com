@@ -2,18 +2,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Clock } from '@/nature/shared/lib/seen';
 
-<<<<<<< HEAD
-import type { Altered } from '@/cube/entities/ledger';
-import type { Setting } from '@/cube/entities/world';
-=======
 import type { Counted } from '@/cube/shared/lib/clock';
-import {
-  type LooseSheet,
-  type Meddled,
-  roomKey,
-  type Setting,
-} from '@/cube/entities/world';
->>>>>>> origin/main
+import type { Meddled } from '@/cube/entities/ledger';
+import { type LooseSheet, roomKey, type Setting } from '@/cube/entities/world';
 
 import {
   type Act,

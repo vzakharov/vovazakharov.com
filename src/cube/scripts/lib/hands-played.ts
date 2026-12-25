@@ -1,18 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import { UNALTERED } from '@/cube/entities/ledger';
-=======
 import type { Drawing } from '@/cube/shared/backend-protocol';
->>>>>>> origin/main
+import { UNALTERED } from '@/cube/entities/ledger';
 import {
   portalNear,
   type Pose,
-<<<<<<< HEAD
-=======
   type Takeable,
-  UNALTERED,
->>>>>>> origin/main
   type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet, POINTS_WITHIN } from '@/cube/features/happenings';

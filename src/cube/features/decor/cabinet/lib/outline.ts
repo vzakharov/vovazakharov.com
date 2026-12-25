@@ -31,7 +31,7 @@ const upFrom = ([z, y]: Point, angle: number, length: number): Point => [
 ];
 
 /** How wide what lies between the sides of a cabinet `wide` across is. */
-export const between = (wide: number): number => wide - 2 * SIDE;
+export const innerWide = (wide: number): number => wide - 2 * SIDE;
 
 /** The glass's width between sides `inner` apart. */
 export const glassWide = (inner: number): number => inner - 2 * INSET.glass;
@@ -50,7 +50,7 @@ export function outlineOf(
 ): Outline {
   const small = Math.min(1, across / 0.66);
   const warp = (k: number): number => (vary(k) - 0.5) * 2 * warped;
-  const inner = between(across);
+  const inner = innerWide(across);
   const foot: Point = [deep * (0.84 + 0.12 * vary(4)), base];
   const lip: Point = [
     deep + small * (0.05 + 0.07 * vary(5)),
