@@ -8,29 +8,15 @@ $paper: #e8d6a4;
   color: #2c1612;
 }
 
-// A line across the middle, at a height for whatever includes it to say.
+// A line of text, to be read against whatever is behind it.
 @mixin line {
-  position: fixed;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
   margin: 0;
-  transform: translateX(-50%);
   color: rgb(255 255 255 / 92%);
   text-align: center;
   font:
     600 17px / 1.4 system-ui,
     sans-serif;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  pointer-events: none;
-  user-select: none;
-}
-
-// A line told near the top.
-@mixin told {
-  @include line;
-
-  top: 18%;
 }
 
 // The keyframes of what shows for as long as it takes to read.

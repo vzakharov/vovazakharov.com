@@ -1,5 +1,6 @@
 /** Where in the cube a rehearsal's scenes are set, and where its players stand. */
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { themeOf } from '@/cube/entities/theme';
 import {
   DOORWAY_CLEAR,
   endsOf,
@@ -26,6 +27,7 @@ import {
   type Vec3,
   wallsAround,
 } from '@/cube/entities/world';
+import { findIn } from '@/cube/features/decor';
 
 const walls = mazeDoored(maze(planted.seed));
 const roomTraits = traits(planted.seed);
@@ -154,6 +156,30 @@ export function eyeBy(room: Room, target: Vec3, away: number): Pose {
     target[2] + (away * dv) / far,
     target,
   );
+}
+
+/** How high a sign's middle hangs, in room sides. */
+const SIGN_AT = 0.3;
+
+/** An eye by the sign of a room for sale, near enough to press it. */
+export const eyeBySign = ({ room, sign: { at } }: Signed): Pose =>
+  eyeBy(room, [at.u, SIGN_AT, at.v], 0.3);
+
+/** An eye by the `turn`th matchbox of `matches` at least among `settings`. */
+export function eyeByBox(
+  settings: readonly Setting[],
+  turn: number,
+  matches = 1,
+): Pose {
+  const { room, found } = nthIn(
+    settings,
+    (setting) => {
+      const find = findIn(setting, themeOf(setting.room.n).decor);
+      return find?.as === 'matchbox' && find.matches >= matches ? find : null;
+    },
+    turn,
+  );
+  return eyeBy(room, found.at, 0.17);
 }
 
 /** How far along its wall the middle of a doorway is. */

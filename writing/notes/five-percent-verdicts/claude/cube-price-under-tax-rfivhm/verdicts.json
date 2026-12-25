@@ -1,0 +1,29 @@
+{
+  "pr": 332,
+  "verdicts": [
+    {
+      "comment": 5056041279,
+      "about": "The price tag says all a press takes: the thing's price and the tax with it",
+      "verdict": 0.9,
+      "why": "Taken without a change: “let's fix”, said in the session to a relay that recommended this one and the column. No reason of the operator's own was given."
+    },
+    {
+      "comment": 5056041283,
+      "about": "The balance, told lines and row of matchboxes stack in one column with the tags",
+      "verdict": 0.9,
+      "why": "Taken without a change by the same “let's fix” in the session, as one of the two the relay recommended. No reason of the operator's own was given."
+    },
+    {
+      "comment": 5056041287,
+      "about": "A paid tax is told on the slip that falls off the balance, not by a tag",
+      "verdict": 0.4,
+      "why": "Asked “do you think it's needed?”, then left to the session: “pls use your own judgment”. The confusion it named was taken, its fix was not: the tag stays and says “paid”, which costs one word instead of a longer slip of several lines."
+    },
+    {
+      "comment": 5056570857,
+      "about": "Drop “Tap to use what is in reach” rather than move it down",
+      "verdict": 0.9,
+      "why": "Taken whole, by the session the operator left it to: “pls use your own judgment”, said to a report that recommended it. No reason of the operator's own was given."
+    }
+  ]
+}

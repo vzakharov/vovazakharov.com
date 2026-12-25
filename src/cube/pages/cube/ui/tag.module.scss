@@ -1,15 +1,10 @@
 @use './lines';
 
-// What a press would charge for, on a paper tag clear of the hands.
+// What a press would charge for, on a paper tag.
 .tag {
   @include lines.paper;
 
-  position: fixed;
-  top: 9%;
-  left: 50%;
-  width: max-content;
   margin: 0;
-  transform: translateX(-50%);
   padding: 5px 14px 5px 26px;
   background: radial-gradient(
     circle at 13px 50%,
@@ -19,13 +14,6 @@
   font:
     600 15px / 1.4 system-ui,
     sans-serif;
-  pointer-events: none;
-  user-select: none;
-
-  // Under the buttons a touch screen has up there.
-  @media (hover: none) {
-    top: 88px;
-  }
 }
 
 // The tag of what has been charged already, up for as long as it takes to read.
@@ -39,7 +27,6 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  max-width: calc(100vw - 24px);
   padding-right: 0;
 
   button {

@@ -20,7 +20,7 @@ import {
 
 import { type Spent, spentAfter } from './spent';
 
-export type WithGift = {
+type WithGift = {
   /** What was just given for showing up, until the page has said so; else null. */
   gift: Gift | null;
 };

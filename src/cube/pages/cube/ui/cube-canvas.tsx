@@ -19,14 +19,13 @@ import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { HungLines } from './hung-lines';
 import { Inventory } from './inventory';
 import { MatchCount } from './match-count';
-import { MatchboxRow } from './matchbox-row';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
-import { SpentLine, type WithTold } from './spent-line';
-import { ToldLine } from './told-line';
+import type { WithTold } from './spent-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -136,14 +135,14 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = useCallback(() => {
-    hold(true);
-    setAccountOpen(true);
-  }, [hold]);
-  const held = useAccount(openAccount);
+  const {
+    held,
+    open: openAccount,
+    close: closeAccount,
+    opened: accountOpen,
+  } = useAccount(hold);
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift } = useTold();
+  const { altered, purse } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
   const lots = useCallback(() => lotsRef.current, []);
@@ -162,11 +161,6 @@ export function CubeCanvas({
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
-
-  const closeAccount = () => {
-    offeringRef.current = false;
-    setAccountOpen(false);
-  };
 
   const onMenuRef = useRef(onMenu);
   useEffect(() => {
@@ -274,6 +268,9 @@ export function CubeCanvas({
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
+  /** Whether nothing the player opened is over the walk. */
+  const isUncovered = offer === null && !inventoryOpen;
+  const prompt = isUncovered ? matches : null;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -316,13 +313,6 @@ export function CubeCanvas({
         </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <ToldLine
-        {...{ gift }}
-        isHome={visit.start?.ashore === null}
-        copy={toldCopy}
-        onThanked={world.thanked}
-      />
-      {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
         {isPlaying && (
           <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
@@ -336,10 +326,18 @@ export function CubeCanvas({
           />
         )}
       </Atlas>
-      <Hint
-        prompt={offer === null && !inventoryOpen ? matches : null}
-        isTaxRead={isRead && offer === null && !inventoryOpen}
+      <HungLines
+        {...{ prompt, isRead }}
+        isTaxRead={isRead && isUncovered}
         onBack={goOn}
+        isHome={visit.start?.ashore === null}
+        copy={hints.matches}
+        {...pick(offerCopy, 'cubles', 'andTax')}
+        told={toldCopy}
+        {...{ boxes, presses, out }}
+      />
+      <Hint
+        line={prompt?.line ?? null}
         {...{ pill, isHandsUp }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}
@@ -353,7 +351,6 @@ export function CubeCanvas({
       >
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
-      <MatchboxRow {...{ boxes, presses, out }} />
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}
@@ -388,7 +385,7 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-        opened={!paused && (accountOpen || held.step.at !== 'idle')}
+        opened={!paused && accountOpen}
         account={held}
         copy={accountCopy}
         {...pick(offerCopy, 'cubles')}

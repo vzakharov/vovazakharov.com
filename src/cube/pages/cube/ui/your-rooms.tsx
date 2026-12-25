@@ -28,6 +28,7 @@ import { Cubles } from './cubles-mark';
 import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
+import { TaxToo } from './tax-too';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
@@ -248,6 +249,10 @@ export function YourRooms({
                     {fillSlots(copy.go, {
                       tax: <Cubles sum={HOME_TAX} label={offer.cubles} />,
                     })}
+                    <TaxToo
+                      price={HOME_TAX}
+                      {...pick(offer, 'cubles', 'andTax')}
+                    />
                   </button>
                 )}
                 {refusal !== null && (

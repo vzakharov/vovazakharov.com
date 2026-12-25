@@ -3,7 +3,11 @@
  * Worker on this machine: by an address far from where they were, which is
  * taxed once it has waited, by loading the page again, which is not, and by an
  * address put into the open page, from which they go back by the tag, then by
- * the browser, neither of them taxed, and where they then stay.
+ * the browser, neither of them taxed, and where they then stay. Then come the
+ * presses that take the tax before its time: for a matchbox, a match to strike,
+ * a room and a trip to it; and a phone, where the tag is tapped. What a press
+ * takes is to be on the screen before it: its price, and the tax while one is
+ * owed.
  *
  *   pnpm rehearse:tax                 # frames to tmp/cube/tax/
  *   pnpm rehearse:tax --out <dir>     # frames there instead
@@ -16,7 +20,6 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import {
-  arrivedOn,
   encodeAddress,
   planted,
   type Pose,
@@ -25,52 +28,108 @@ import {
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
+import {
+  eyeByBox,
+  eyeBySign,
+  forSaleOn,
+  settingsOf,
+} from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { SLOWLY } from './lib/rehearsal-stage';
 
+import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
 
 const FRAMES = framesIn('tax');
 
-/** A place on floor `n`, far from any other floor's. */
-const placeOn = (n: number): Pose => ({ ...arrivedOn(n), x: 40n, y: 40n });
+/** A place by a matchbox on floor `n`. */
+const placeOn = async (n: number): Promise<Pose> =>
+  eyeByBox(await settingsOf(n, 40), 0);
 
-const [HOME, FAR] = [placeOn(20), placeOn(30)];
+const [HOME, FAR, SHOP] = [
+  await placeOn(20),
+  await placeOn(30),
+  await placeOn(25),
+];
+const LOT = eyeBySign(await forSaleOn(22, 40));
 
 /** What `page` has been told it paid for turning up, since it was last loaded. */
 const taxes = async (page: PlayerPage): Promise<number[]> =>
   (await newsOf(page, 'taxed')).map(({ price }) => price);
 
+/** Page source for the first `element` that opens with `what`, undefined where none does. */
+const saying = (element: 'p' | 'button', what: string): string =>
+  `[...document.querySelectorAll('${element}')].find(({ textContent }) => textContent.startsWith('${what}'))`;
+
 /** Page source for whether the tag of a tax that has been taken is up. */
-const TAGGED = `[...document.querySelectorAll('p')].some(({ textContent }) => textContent.startsWith('Teleportation tax'))`;
+const TAGGED = `(${saying('p', 'Teleportation tax paid')} !== undefined)`;
 
-/** Page source for whether the tag of one yet to be taken is. */
-const OWED = `[...document.querySelectorAll('button')].some(({ textContent }) => textContent.startsWith('Go back'))`;
+/** Page source for whether the element it is asked of says a tax with its price. */
+const WITH_TAX = `textContent.includes('+ tax')`;
 
-/**
- * Has the page note by itself that the tag of a tax came up, as `window.tagged`:
- * it stays for seconds, which a slow machine takes between two questions.
- */
-const NOTES_TAG = `(() => {
-  const note = () => { window.tagged ||= ${TAGGED}; };
-  note();
-  new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
+/** Page source for whether the price of the matchbox in reach is up, a tax said with it only if `hasTax`, and no line told over it. */
+const priced = (hasTax: boolean): string => `(() => {
+  const tag = ${saying('p', 'Matchbox')};
+  if (tag?.${WITH_TAX} !== ${String(hasTax)}) return false;
+  const { top, bottom } = tag.getBoundingClientRect();
+  return [...document.querySelectorAll('output')].every((line) => {
+    const { y, height } = line.getBoundingClientRect();
+    return height === 0 || y >= bottom || y + height <= top;
+  });
 })()`;
 
-/** Stops the tag of a tax and what falls under it when both are up: a slow machine takes its picture long after. */
-const HOLDS_TAG = `new Promise((done) => {
-  const look = () => {
-    const moving = document.getAnimations();
-    const isUp = moving.some(({ effect }) =>
-      effect.target.textContent.startsWith('Teleportation tax'));
-    if (!isUp) return requestAnimationFrame(look);
-    for (const each of moving) {
-      each.pause();
-      each.currentTime = 700;
-    }
-    done();
-  };
-  look();
-})`;
+/** Page source for the way back on the tag of a tax yet to be taken, undefined where none is. */
+const WAY_BACK = saying('button', 'Go back');
+
+/** Page source for whether that tag is up. */
+const OWED = `(${WAY_BACK} !== undefined)`;
+
+/**
+ * Has `page` note by itself, as `window[as]`, once `isUp`, page source, holds:
+ * what comes and goes stays for seconds, which a slow machine takes between two
+ * questions.
+ */
+const noting = async (
+  page: PlayerPage,
+  as: string,
+  isUp: string,
+): Promise<unknown> =>
+  page.evaluate(
+    `(() => {
+      const note = () => { window.${as} ||= ${isUp}; };
+      note();
+      new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
+    })()`,
+    z.unknown(),
+  );
+
+/** Page source for the row of matchboxes and the line of the balance, each undefined where it is not up. */
+const ROW = `document.querySelector('ol')?.getBoundingClientRect()`;
+const BALANCE = `[...document.querySelectorAll('output')].find(({ textContent }) => textContent.startsWith('Cubles spent') || textContent.includes('−'))?.getBoundingClientRect()`;
+
+/** Where the button that goes to a room is, in the list of them. */
+const GO_THERE = 'dialog section button';
+
+/**
+ * Stops whatever comes and goes by itself on `page` once `isUp`, page source,
+ * holds: a slow machine takes its picture long after.
+ */
+const held = async (page: PlayerPage, isUp: string): Promise<unknown> =>
+  page.evaluate(
+    `new Promise((done) => {
+      const look = () => {
+        if (!(${isUp})) return requestAnimationFrame(look);
+        for (const each of document.getAnimations()) {
+          each.pause();
+          each.currentTime = 700;
+        }
+        done();
+      };
+      look();
+    })`,
+    z.unknown(),
+    { awaitPromise: true },
+  );
 
 /**
  * Resolves once `page` has been told of `count` taxes, the last for coming to
@@ -115,15 +174,61 @@ async function forgiven(page: PlayerPage, by: string): Promise<void> {
   say(`back by ${by}, for nothing`);
 }
 
-await rehearsed(async ({ hurry, player }) => {
+/** Puts a finger on the way back where `page` shows it, and lifts it. */
+async function tappedBack(page: PlayerPage): Promise<void> {
+  const at = await page.evaluate(
+    `(() => {
+      const { x, y, width, height } = ${WAY_BACK}.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    })()`,
+    z.object({ x: z.number(), y: z.number() }),
+  );
+  await page.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [at],
+  });
+  await page.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+}
+
+await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);
   const page = await player();
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
+  /** Shoots the tag of a tax owed and the price under it, the clock stopped at them. */
+  const shootOwed = async (what: string): Promise<void> => {
+    await once(
+      async () => isSo(page, priced(true)),
+      'No price was shown with the tax in it',
+    );
+    await hurry(worldNow(), 0);
+    await page.drawn(3);
+    assert.ok(await isSo(page, `${OWED} && ${priced(true)}`));
+    await shoot(what);
+    await hurry(worldNow(), SLOWLY);
+  };
+  /** Shoots the tag of a tax taken, held as it comes up, and the price under it. */
+  const shootTaken = async (what: string): Promise<void> => {
+    await held(page, TAGGED);
+    // The hand words its tag anew on the next frame.
+    await once(
+      async () => isSo(page, `${TAGGED} && ${priced(false)}`),
+      'No price was shown by the tax, or one with a tax still in it',
+    );
+    await shoot(what);
+  };
   /** Resolves once `page` has said where it is, and been answered if that is taxed. */
   const settled = async (): Promise<void> => {
     await page.drawn(5);
     await sleep(500);
+  };
+  /** Opens the page anew at `pose`, and resolves once a tax is owed for that. */
+  const turnedUp = async (pose: Pose): Promise<void> => {
+    await page.standAt(pose);
+    await owedOn(page, 1);
   };
 
   await page.standAt(HOME);
@@ -131,7 +236,7 @@ await rehearsed(async ({ hurry, player }) => {
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
   await page.standAt(FAR);
-  await page.evaluate(NOTES_TAG, z.unknown());
+  await noting(page, 'tagged', TAGGED);
   await taxedFor(page, FAR, 1, 0);
   await once(
     async () => isSo(page, 'window.tagged'),
@@ -168,8 +273,11 @@ await rehearsed(async ({ hurry, player }) => {
       `[...document.querySelectorAll('p[aria-live]')].some(({ textContent }) => textContent.includes('${String(n)}'))`,
     );
 
+  // Slowly, so that no slow machine takes all the time there is to go back.
+  await hurry(worldNow(), SLOWLY);
   await goHome();
   await owedOn(page, 1);
+  await shootOwed('owed');
   await page.press('KeyB');
   await forgiven(page, 'the tag');
   await once(async () => isOn(FAR), 'The walk never went on where it was');
@@ -180,16 +288,77 @@ await rehearsed(async ({ hurry, player }) => {
   await forgiven(page, 'the browser');
   assert.deepEqual(await taxes(page), [], 'going back is free');
 
+  await hurry(worldNow(), 1);
   await goHome();
   await taxedFor(page, HOME, 1, 1);
-  await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
-  await shoot('tag');
+  await shootTaken('tag');
 
-  // Last, since a slow machine may take all the time there is to go back for it.
+  // A matchbox and the tax by one press, then the row of what there is to strike.
+  await hurry(worldNow(), SLOWLY);
+  await turnedUp(SHOP);
+  await once(async () => isSo(page, priced(true)), 'No price in the shop');
+  await page.press('KeyE');
+  await held(page, `${TAGGED} && ${BALANCE} !== undefined`);
+  await taxedFor(page, SHOP, 1, 2);
+  await page.press('Digit1');
+  const isRowUp = `(${ROW} !== undefined)`;
+  await held(page, isRowUp);
+  assert.ok(await isSo(page, `${BALANCE}.bottom <= ${ROW}.top`));
+  await shoot('taken-with-the-tax');
+
+  // A match struck pays the tax too, so it has a tag of its own till then.
+  await turnedUp({ ...HOME, yaw: HOME.yaw + Math.PI });
+  await page.press('Digit1');
+  await once(
+    async () => isSo(page, `${saying('p', 'Lighting a match')} !== undefined`),
+    'No tax was shown on a match',
+  );
+  await shoot('owed-with-a-match');
+  await once(async () => isSo(page, `!${isRowUp}`), 'The row never went');
+  await noting(page, 'rowed', isRowUp);
+  await page.press('KeyB');
+  await forgiven(page, 'the tag, a match in hand');
+  await once(async () => isOn(SHOP), 'The walk never went on in the shop');
+  await page.drawn(3);
+  assert.ok(await isSo(page, '!window.rowed'), 'the row came back by itself');
+
+  // The dialogs whose buttons take it: a room's offer, and the list of rooms in the menu.
+  const isIn = async (within: string): Promise<void> =>
+    once(
+      async () =>
+        isSo(page, `document.querySelector('${within}')?.${WITH_TAX} === true`),
+      `No tax was shown in ${within}`,
+    );
+  await turnedUp(LOT);
+  await page.press('KeyE');
+  await isIn('[role=dialog]');
+  await sleep(500);
+  await shoot('owed-in-an-offer');
+  await page.click('Buy');
+  await held(page, `${BALANCE} !== undefined`);
+  await shoot('bought-with-the-tax');
+  await taxedFor(page, LOT, 1, 3);
+
+  await turnedUp(HOME);
+  await page.press('Escape');
+  await page.click('Your rooms');
+  await isIn(GO_THERE);
+  await shoot('owed-in-the-menu');
   await page.evaluate(
-    `document.getAnimations().forEach((each) => each.play()); history.back()`,
+    `document.querySelector('${GO_THERE}').click()`,
     z.unknown(),
   );
-  await owedOn(page, 4);
-  await shoot('owed');
+  await taxedFor(page, HOME, 1, 4);
+
+  await phoned(page.send);
+  await hurry(worldNow(), SLOWLY);
+  await turnedUp(FAR);
+  await shootOwed('owed-on-a-phone');
+  await tappedBack(page);
+  await forgiven(page, 'a tap');
+
+  await turnedUp(FAR);
+  await hurry(worldNow(), 1);
+  await taxedFor(page, FAR, 1, 5);
+  await shootTaken('tag-on-a-phone');
 });

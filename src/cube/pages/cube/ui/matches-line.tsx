@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 
+import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
+import { pick } from '@/kernel/shared/lib/collections';
 
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
 import { Cubles, CublesMark, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import classes from './tag.module.scss';
+import { AndTax, type WithAndTax } from './tax-too';
 
 /** The lines about matches, and why the world refuses. */
 export type MatchesCopy = (typeof COPY)['matches'] & {
@@ -15,13 +18,18 @@ export type MatchesCopy = (typeof COPY)['matches'] & {
   away: Record<PuttingAway, string> | null;
 };
 
-/** What a tag and a line are worded by. */
-export type TagProps = WithCubles & { copy: MatchesCopy };
+type WithMatchesCopy = { copy: MatchesCopy };
+
+/** What a line is worded by. */
+type LineProps = WithCubles & WithMatchesCopy;
+
+/** What a tag is worded by. */
+export type TagProps = WithAndTax & WithMatchesCopy;
 
 /** What `line` says, `away` making a button of what being done with the matchbox goes by. */
 export function matchesLine(
   line: Line,
-  { copy, cubles }: TagProps,
+  { copy, cubles }: LineProps,
   away: (name: string) => ReactNode,
 ): ReactNode {
   if (
@@ -45,10 +53,11 @@ type PriceTagProps = TagProps &
   };
 
 /**
- * `tag` on paper: what it is for, and its price. Fire's is charred, a sin being
- * part of what it costs.
+ * `tag` on paper: what it is for, its price, and the tax that goes with it.
+ * Fire's is charred, a sin being part of what it costs. A tax just paid says
+ * so, or it would read as one more price.
  */
-export function PriceTag({ tag, copy, cubles, onShown }: PriceTagProps) {
+export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
   const isSin = tag.on === 'arson';
   return (
     <p
@@ -60,13 +69,16 @@ export function PriceTag({ tag, copy, cubles, onShown }: PriceTagProps) {
       onAnimationEnd={onShown}
       aria-live="polite"
     >
-      {copy.tags[tag.on]}
-      {tag.on !== 'welcome' && (
+      {'tax' in tag
+        ? copy.tags[tag.on]
+        : fillSlots(copy.paid, { tax: copy.tags[tag.on] })}
+      {tag.price > 0 && (
         <>
           {' '}
-          <Cubles sum={tag.price} label={cubles} />
+          <Cubles sum={tag.price} label={worded.cubles} />
         </>
       )}
+      {'tax' in tag && <AndTax {...pick(tag, 'tax')} {...worded} />}
       {isSin && <span className={classes['sin']}> {copy.sin}</span>}
     </p>
   );

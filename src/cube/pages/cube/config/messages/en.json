@@ -26,10 +26,12 @@
     "light": "Press {Space} to set on fire",
     "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
+    "paid": "{tax} paid",
     "tags": {
       "matchbox": "Matchbox",
       "welcome": "Matchbox, a gift",
       "match": "1 match",
+      "strike": "Lighting a match",
       "arson": "Arson",
       "teleportation": "Teleportation tax",
       "resurrection": "Resurrection tax"
@@ -120,8 +122,7 @@
   },
   "controls": {
     "walk": "Drag here to walk, further to run",
-    "look": "Drag here to look around",
-    "use": "Tap to use what is in reach"
+    "look": "Drag here to look around"
   },
   "offer": {
     "signs": {
@@ -131,6 +132,7 @@
     "called": "Room {room}",
     "owned": "Property of",
     "cubles": "cubles",
+    "andTax": "+ tax {tax}",
     "hint": "Press {E} to see the offer",
     "hintYours": "Press {E} to see your room",
     "hintTheirs": "Press {E} to read the sign",

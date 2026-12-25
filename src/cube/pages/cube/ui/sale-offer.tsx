@@ -5,6 +5,7 @@ import './mantine-sheets';
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
@@ -14,6 +15,7 @@ import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
 import { Cubles } from './cubles-mark';
+import { TaxToo } from './tax-too';
 import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
@@ -117,6 +119,12 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
               {fillSlots(isSold(kind) ? copy.paid : copy.price, {
                 price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
               })}
+              {!isSold(kind) && (
+                <TaxToo
+                  price={priceOf(floor)}
+                  {...pick(copy, 'cubles', 'andTax')}
+                />
+              )}
             </Text>
             <Text c="dimmed">
               {fillSlots(copy.size, {

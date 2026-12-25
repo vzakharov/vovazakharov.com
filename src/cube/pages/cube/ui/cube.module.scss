@@ -92,8 +92,15 @@
 .hint {
   @include lines.line;
 
+  position: fixed;
   bottom: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
   font-size: 15px;
+  pointer-events: none;
+  user-select: none;
 }
 
 // With a matchbox in the hands, under them.
@@ -133,7 +140,7 @@
 
 // A line gone by itself: the day's cubles, or where a death has left the player.
 .told {
-  @include lines.told;
+  @include lines.line;
 
   animation: told 7s ease-in-out forwards;
 }
@@ -197,16 +204,6 @@
   border-radius: 2px;
   background: rgb(255 255 255 / 60%);
   box-shadow: 0 0 0 6px rgb(0 0 0 / 20%);
-}
-
-// Clear of the row of matchboxes over it.
-.controlsUse {
-  position: absolute;
-  top: max(26%, 216px);
-  left: 50%;
-  margin: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
 }
 
 @keyframes controls-fade {

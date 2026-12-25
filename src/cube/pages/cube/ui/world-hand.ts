@@ -1,12 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import type { Asked, Denial, Taxed } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   chargeFor,
   fineOf,
   pocketed,
-  type Purse,
   type Room,
   roomKey,
   type Vec3,
@@ -34,6 +33,7 @@ import type {
   Tagged,
 } from '../lib/matches-prompt';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
+import { taxToo } from '../lib/tax-too';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
@@ -45,32 +45,48 @@ type Offered = Tagged & {
   why: Extract<Denial, 'short' | 'no-box' | 'full'> | null;
 };
 
-/** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
+/** `taxToo` of a press costing `price`, for the player `link` tells of. */
+const taxWith = ({ owed, purse }: WorldLink, price: number): number | null =>
+  taxToo(owed(), purse()?.balance ?? null, price);
+
+/** What the world of `link` offers `player`'s hands, `at` what they are, null where they ask nothing of it. */
 function offeredTo(
+  link: WorldLink,
   { pose: { n } }: Player,
   { aim, target }: Pressed,
-  purse: Purse | null,
 ): Offered | null {
-  const priced = (tag: Tag): Offered => {
-    const isShort = purse !== null && purse.balance < tag.price;
+  const purse = link.purse();
+  const priced = (tag: Exclude<Tag, Taxed>): Offered => {
+    const isShort =
+      purse !== null && purse.balance < tag.price + (tag.tax ?? 0);
     return { tag, why: isShort ? 'short' : null };
   };
-  if (target !== null) return priced({ on: 'arson', price: fineOf(n) });
+  if (target !== null) {
+    // To strike the match takes the tax, so it goes before the fine.
+    return priced({ on: 'arson', price: fineOf(n), tax: taxWith(link, 0) });
+  }
   if (aim?.at !== 'find') return null;
   const { find } = aim;
-  const tagged = (count: number): Tag => ({
-    on:
-      find.isWelcome === true
-        ? 'welcome'
-        : find.as === 'matchbox'
-          ? 'matchbox'
-          : 'match',
-    price: chargeFor(find, count),
-  });
+  const on =
+    find.isWelcome === true
+      ? 'welcome'
+      : find.as === 'matchbox'
+        ? 'matchbox'
+        : 'match';
   const got = purse === null ? null : pocketed(purse.matchboxes, find);
-  return typeof got === 'string'
-    ? { tag: tagged(find.matches), why: got }
-    : priced(tagged(got?.gained ?? find.matches));
+  if (typeof got === 'string') {
+    const price = chargeFor(find, find.matches);
+    return { tag: { on, price, tax: null }, why: got };
+  }
+  const price = chargeFor(find, got?.gained ?? find.matches);
+  return priced({ on, price, tax: taxWith(link, price) });
+}
+
+/** The tag of a match `player` would strike, which there is only where that has them pay a tax. */
+function strikingTag(link: WorldLink, { act, match }: Player): Tag | null {
+  if (act !== null || match === null || !isReady(match)) return null;
+  const tax = taxWith(link, 0);
+  return tax === null ? null : { on: 'strike', price: 0, tax };
 }
 
 /** What `player` waits to be told of, as it is asked of the world; null where it waits for nothing. */
@@ -186,10 +202,9 @@ export function worldHand(
    * and one with it is told that the world is out of reach.
    */
   const goesAhead = (at: Pressed, player: Player): boolean => {
-    const purse = link.purse();
-    const asked = offeredTo(player, at, purse);
+    const asked = offeredTo(link, player, at);
     if (asked === null) return true;
-    if (purse !== null) return asked.why === null;
+    if (link.purse() !== null) return asked.why === null;
     if (link.isSignedIn()) refuse('away');
     else signIn();
     return false;
@@ -276,10 +291,10 @@ export function worldHand(
       if (refused !== null && performance.now() > refused.until) refused = null;
       // The arson's stays up until its act is over.
       if (act?.act !== 'lighting') {
-        offered = act === null ? offeredTo(player, at, link.purse()) : null;
+        offered = act === null ? offeredTo(link, player, at) : null;
       }
       const line = lineOf(player, at.aim !== null);
-      const tag = offered?.tag ?? null;
+      const tag = offered?.tag ?? strikingTag(link, player);
       tell(line === null && tag === null ? null : { line, tag });
     },
     /** Shows nothing, for a body with no hands before it: one outdoors. */

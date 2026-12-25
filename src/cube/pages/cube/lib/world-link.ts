@@ -1,4 +1,9 @@
-import type { Asked, Death, Denial } from '@/cube/shared/backend-protocol';
+import type {
+  Asked,
+  Death,
+  Denial,
+  Priced,
+} from '@/cube/shared/backend-protocol';
 import type { Purse, WithAltered } from '@/cube/entities/world';
 
 /**
@@ -10,6 +15,8 @@ export type WorldLink = WithAltered & {
   isSignedIn: () => boolean;
   /** What the signed-in player holds; null until the world has said. */
   purse: () => Purse | null;
+  /** The tax this player owes, which waits only until they do something. */
+  owed: () => Priced | null;
   /** The death this player has yet to watch through. */
   death: () => Death | null;
   /** Null once done, else why not; rejects where the world is out of reach. */
