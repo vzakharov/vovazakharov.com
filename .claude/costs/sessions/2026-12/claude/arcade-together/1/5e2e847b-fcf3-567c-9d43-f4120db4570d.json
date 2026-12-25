@@ -1,5 +1,6 @@
 {
   "total": {
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     "inputTokens": 2989,
     "cacheWrite5mTokens": 9021443,
     "cacheWrite1hTokens": 2763808,
@@ -8,6 +9,16 @@
     "thinkingTokens": 1155246,
     "responses": 1460,
     "costUsd": 197.61075099999948
+========
+    "inputTokens": 2974,
+    "cacheWrite5mTokens": 8924249,
+    "cacheWrite1hTokens": 2741036,
+    "cacheReadTokens": 332134301,
+    "outputTokens": 3189144,
+    "thinkingTokens": 1149826,
+    "responses": 1452,
+    "costUsd": 196.21492059999946
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
   },
   "estimate": {
     "at": "2026-12-25T05:38:46.969Z",
@@ -69,13 +80,18 @@
     }
   },
   "sessionId": "5e2e847b-fcf3-567c-9d43-f4120db4570d",
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
   "branch": "claude/arcade-laws",
+========
+  "branch": "claude/arcade-together",
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another. I want to test the limits of …",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
   "lastResponseAt": "2026-12-25T08:49:56.383Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
@@ -109,6 +125,41 @@
       "thinkingTokens": 1153966,
       "responses": 1449,
       "costUsd": 197.05450239999954
+========
+  "lastResponseAt": "2026-12-25T08:47:11.113Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 704,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 2741036,
+    "cacheReadTokens": 88796766,
+    "outputTokens": 748277,
+    "thinkingTokens": 245276,
+    "responses": 370,
+    "costUsd": 54.65599719999997
+  },
+  "subagents": {
+    "inputTokens": 2270,
+    "cacheWrite5mTokens": 8924249,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 243337535,
+    "outputTokens": 2440867,
+    "thinkingTokens": 904550,
+    "responses": 1082,
+    "costUsd": 141.55892340000003
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 2946,
+      "cacheWrite5mTokens": 8779808,
+      "cacheWrite1hTokens": 2741036,
+      "cacheReadTokens": 331139500,
+      "outputTokens": 3179583,
+      "thinkingTokens": 1148546,
+      "responses": 1441,
+      "costUsd": 195.65867199999957
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -397,24 +448,40 @@
           "Read": 3
         },
         "estimatedTokens": 14141,
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
         "estimatedUsd": 0.1216126
+========
+        "estimatedUsd": 0.113128
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     "chat": 1278,
+========
+    "chat": 1251,
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+<<<<<<<< HEAD:.claude/costs/sessions/2026-12/claude/arcade-laws/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     ".md": 550,
     ".json": 11,
     ".tsx": 1417,
     ".ts": 44055,
+========
+    ".md": 554,
+    ".yml": 7,
+    ".json": 11,
+    ".tsx": 1417,
+    ".ts": 44065,
+>>>>>>>> origin/claude/cube-arcade-5e0u2h:.claude/costs/sessions/2026-12/claude/arcade-together/1/5e2e847b-fcf3-567c-9d43-f4120db4570d.json
     ".scss": 1892,
     ".wgsl": 138
   }

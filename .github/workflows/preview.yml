@@ -18,6 +18,12 @@ on:
         default: '1'
         type: choice
         options: ['1', '2']
+      worker:
+        description: Whether vova also deploys the preview Worker, which both slots share
+        required: false
+        default: deploy
+        type: choice
+        options: [deploy, keep]
 
 permissions:
   contents: read
@@ -43,9 +49,10 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       # vova's cube talks to a Worker of its own on a preview, which both
-      # slots share: the last vova preview published sets its version.
+      # slots share: the last vova preview published sets its version, unless it
+      # says to keep the one that is up.
       - name: Deploy the preview Worker
-        if: env.SITE == 'vova'
+        if: env.SITE == 'vova' && inputs.worker != 'keep'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

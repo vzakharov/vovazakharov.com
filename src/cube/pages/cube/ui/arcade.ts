@@ -120,6 +120,7 @@ export function openArcade(ears: Ears | null): Arcade {
     { epochMs, glasses }: Sight,
   ): void => {
     const begun = performance.now();
+    const isSpent = (): boolean => performance.now() - begun > PAINTING;
     const played = seat.played();
     if (played !== null && machines.has(played.id) && played.paint(picture)) {
       glasses.paint(played.id, picture);
@@ -129,15 +130,19 @@ export function openArcade(ears: Ears | null): Arcade {
       const standingThere = machines.get(id);
       if (standingThere === undefined) continue;
       const machine = machineAt(standingThere);
-      machine.show(epochMs, picture);
-      glasses.paint(id, picture);
+      // A machine new here is slow to make, to title and to show, so each may
+      // have a frame of its own; it stays due until it is shown.
       const isReady = machine.held() !== null;
+      if (isSpent()) return;
       if (isReady && !glasses.isTitled(id)) {
         machine.marquee(name);
         glasses.title(id, name);
+        if (isSpent()) return;
       }
+      machine.show(epochMs, picture);
+      glasses.paint(id, picture);
       painted.set(id, begun);
-      if (performance.now() - begun > PAINTING) return;
+      if (isSpent()) return;
     }
   };
 
