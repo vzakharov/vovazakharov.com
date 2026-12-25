@@ -18,8 +18,8 @@ request finds its telemetry event by its token usage.
 
 The commit hook now fetches the ledger where the clone has none, since a
 fresh container's first commit would otherwise price the row without it.
-The three damaged rows are put back on `cost-ledger` from its own
-history.
+A session on a branch without this change still cuts its row the old
+way, and that row has to be rebuilt from the ledger's history.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
