@@ -1,4 +1,4 @@
-name: Build Horizons 2.2 release files
+name: Build Horizons 2.3 release files
 on:
   push:
     branches: [codex/build-horizons-studio-2-1]
@@ -12,66 +12,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b87818153716047fbb010658904cfdeb9d5f977e
+          ref: 658495f3bedc2b5ca35d43c51089fef295a63c2c
           persist-credentials: false
           sparse-checkout: studio
-      - name: Fetch and verify the rendering tools
+      - name: Prepare the offline renderer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libgtk-3-0t64 libasound2t64 libjack-jackd2-0 libsndfile1 xvfb xauth ffmpeg poppler-utils
-          curl -fsSL --retry 2 -o host.tar.xz https://www.reaper.fm/files/7.x/reaper786_linux_x86_64.tar.xz
-          curl -fsSL --retry 2 -o lily.tgz https://gitlab.com/lilypond/lilypond/-/releases/v2.24.4/downloads/lilypond-2.24.4-linux-x86_64.tar.gz
-          echo "c2f9d8616bd1dc6175993b82451e1c6e352c6761e7ae6d72400a3f3dfb03bedb  host.tar.xz" | sha256sum -c
-          echo "53bc1df875ee56dabe56ae1f0b4550237e0c9acc837b60f0ef8c42fc35a68641  lily.tgz" | sha256sum -c
-          tar xf host.tar.xz
-          tar xf lily.tgz
+          sudo apt-get install -y --no-install-recommends ffmpeg
           python3 -m venv env
-          env/bin/python -m pip install -r studio/requirements.txt ziglang==0.14.1
-      - name: Compile the four plug-in sets and export the session
+          env/bin/python -m pip install -r studio/requirements.txt
+      - name: Synthesize the eleven parts and export the REAPER session
         working-directory: studio
+        env:
+          OPENBLAS_NUM_THREADS: "1"
         run: |
           source ../env/bin/activate
           python -m unittest discover -s tests
-          for arch in x86_64-linux x86_64-macos aarch64-macos x86_64-windows-gnu; do
-            python plugins/build.py "$arch"
-          done
-          python session.py songs/horizons build/Studio --alternates
-          mkdir -p build/Studio/Rebuild/build/sdk build/Studio/Plug-ins
-          cp -r *.py plugins songs tests README.md requirements.txt build/Studio/Rebuild/
-          cp build/sdk/vst3_c_api.h build/Studio/Rebuild/build/sdk/
-          cp -r build/{x86_64-*,aarch64-macos} build/Studio/Plug-ins/
-          cp plugins/Steinberg-LICENSE.txt build/Studio/Plug-ins/
-          cp README.md 'build/Studio/Read me.md'
-          cp songs/horizons/README.md 'build/Studio/Song notes.md'
-          mkdir ../assets
-          cd build
-          python ../songs/horizons/scorexml.py
-          python ../songs/horizons/engrave.py
-          for part in paper/sources/*.ly; do
-            ../../lilypond-2.24.4/bin/lilypond -dno-point-and-click -o "paper/$(basename "$part" .ly)" "$part"
-          done
-          pdfunite paper/0[1-8]-*.pdf paper/Horizons-Parts.pdf
-          cp paper/00-Score.pdf Studio/Horizons.pdf
-          cp paper/Horizons.musicxml Studio/
-          mv paper/sources paper/LilyPond
-          cp ../songs/horizons/Reading.md "paper/Reading guide.md"
-          mv paper 'Sheet music'
-          zip -qr ../../assets/Horizons-Scores.zip 'Sheet music'
-          zip -qr ../../assets/Horizons-Studio.zip Studio -x '*.pyc' '*.lib' '*.pdb'
-      - name: Render and null-test all eleven tracks
-        working-directory: studio
+          python -m offline.horizons build ../Horizons
+          mkdir -p ../assets ../Horizons/Rebuild
+          cp -r *.py plugins songs offline tests README.md requirements.txt ../Horizons/Rebuild/
+          cp offline/README.md '../Horizons/Read me.md'
+          cd ..
+          mv Horizons/*.wav assets/
+          ffmpeg -loglevel error -i assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.3 instrumental)" -b:a 320k assets/Horizons.mp3
+          zip -qr assets/Horizons-Offline.zip Horizons -x '*.pyc' '*__pycache__*'
+      - name: Include the matching published score
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          source ../env/bin/activate
-          host="$PWD/../reaper_linux_x86_64/REAPER"
-          printf '[reaper]\nrenderclosewhendone=4\nvstpath=%s\n' "$PWD/build/x86_64-linux" > "$host/reaper.ini"
-          xvfb-run -a python prints.py songs/horizons build/prints --reaper "$host/reaper"
-          cp build/prints/Horizons-Tracking.wav ../assets/
-          python master.py ../assets/Horizons-Tracking.wav ../assets/Horizons.wav
-          ffmpeg -loglevel error -i ../assets/Horizons.wav -metadata artist="Vova Zakharov" -metadata title="Horizons (Studio 2.2 instrumental)" -b:a 320k ../assets/Horizons.mp3
-          cd build/prints
-          zip -qr ../../../assets/Horizons-Prints.zip 'Printed mix' -x '*.reapeaks' '*.RPP-bak'
-          zip -qr ../../../assets/Horizons-Dry.zip 'Dry recordings' -x '*.reapeaks' '*.RPP-bak'
-          cd ../../../assets
+          gh release download horizons-studio-v2.2 -R vzakharov/vovazakharov.com -p Horizons-Scores.zip
+          echo "5eb69f99535637eb35a078843b7af6a242362a992463c67cdabd2d635aa917a9  Horizons-Scores.zip" | sha256sum -c
           sha256sum Horizons*.zip Horizons*.wav Horizons.mp3 > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -96,6 +67,6 @@ jobs:
         run: |
           set -eu
           repo=vzakharov/vovazakharov.com
-          gh api "repos/$repo/releases/497013223" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.2" and .target_commitish=="b87818153716047fbb010658904cfdeb9d5f977e" and (.assets | length)==0'
+          gh api "repos/$repo/releases/497133491" | jq -e '.draft and .prerelease and .tag_name=="horizons-studio-v2.3" and .target_commitish=="658495f3bedc2b5ca35d43c51089fef295a63c2c" and (.assets | length)==0'
           sha256sum -c SHA256SUMS.txt
-          gh release upload horizons-studio-v2.2 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
+          gh release upload horizons-studio-v2.3 Horizons*.zip Horizons*.wav Horizons.mp3 SHA256SUMS.txt -R "$repo"
