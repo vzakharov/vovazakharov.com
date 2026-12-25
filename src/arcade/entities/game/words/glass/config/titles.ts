@@ -75,7 +75,7 @@ export const TITLES_BY_AIM: Record<Aim['want'], readonly string[]> = {
     'NO MORE {K.many}',
     'NOT ONE {K.one}',
     'EVERY LAST {K.one}',
-    'SO MANY {K.many}',
+    'A LOT OF {K.many}',
     '{K.one} CLEARANCE',
   ],
   many: [
@@ -159,7 +159,7 @@ export const MANNERS: Record<Control, readonly string[]> = {
 };
 
 /** And what sort it is besides. */
-export const TEMPERS: readonly string[] = [
+export const SORTS: readonly string[] = [
   'ABSOLUTE',
   'AMAZING',
   'AMPHIBIOUS',

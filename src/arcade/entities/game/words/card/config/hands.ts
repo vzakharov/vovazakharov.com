@@ -82,6 +82,7 @@ export const PRESSED: Record<Deed['do'], readonly string[]> = {
   build: [
     'THE BUTTON PUTS UP {K.a}, OR TAKES {K.same} DOWN.',
     'PRESS TO PUT UP {K.a}. PRESS AGAIN TO REGRET IT.',
+    'PRESS THE BUTTON TO PUT UP {K.a}, OR TO THINK AGAIN.',
   ],
   drop: [
     'THE BUTTON PUTS DOWN ALL YOU CARRY.',

@@ -1,4 +1,5 @@
 import {
+  type Design,
   type Effect,
   type KindId,
   NOTHING,
@@ -12,6 +13,12 @@ import { actTold, type Teller, type Told } from './teller';
 
 /** Which of the two a rule's effect came from, where one of them is the player. */
 const giverOf = ({ a, b }: Rule): KindId => (a === YOU ? b : a);
+
+/** Whether `kind` is somebody, and goes about: whoever has a mind to change. */
+function isHunter({ kinds }: Design, kind: KindId): boolean {
+  const shape = kinds[kind];
+  return shape?.form === 'body' && shape.drive.do !== 'still';
+}
 
 /** What besides the player is gone when a rule has been through it. */
 const endedIn = (rule: Rule): KindId | undefined =>
@@ -35,9 +42,7 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
         : tell(need, figures, SAYS.earns, { K: spent });
     }
     case 'scare': {
-      const foe = killersOf(teller).find(
-        (kind) => design.kinds[kind]?.form === 'body',
-      );
+      const foe = killersOf(teller).find((kind) => isHunter(design, kind));
       if (foe === undefined) return null;
       const figures = [YOU, 'meets', giver, 'gives', foe, 'away'] as const;
       return tell(5.4, figures, SAYS.scares, { W: giver, K: foe });

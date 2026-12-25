@@ -5,7 +5,7 @@ import { say, type Slots, type Speaker } from '../../speech';
 import { YOU_DO } from '../config/hands';
 import { SAYS } from '../config/sayings';
 import { GATHERS, HARMS } from '../config/verbs';
-import { FRAMES } from '../config/voices';
+import { WAYS_TO_ASK } from '../config/voices';
 import type { CardLine, Sign } from '../model/line';
 
 /** A line, and how badly the player needs it. */
@@ -97,7 +97,7 @@ export function tellerOf(design: Design, cast: Cast, speaker: Speaker): Teller {
       });
       const slots = { VP };
       const says = say(speaker, {
-        patterns: FRAMES[speaker.voice],
+        patterns: WAYS_TO_ASK[speaker.voice],
         slots,
         most: LONGEST_LINE,
       });

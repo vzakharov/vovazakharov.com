@@ -95,8 +95,8 @@ export const SAYS = {
   wrecks: ['WHERE TWO {K.many} MEET, THEY LEAVE {Q.a}.'],
   ousts: ['KNOCK {K} OFF THE EDGE.', 'OVER THE EDGE WITH {K.the}.'],
   ripens: [
-    '{K.a:NEED} {n} SECONDS TO {do}.',
-    'LEAVE {K.a} ALONE FOR {n} SECONDS TO {do}.',
+    'GIVE {K.a} {n} SECONDS AND IT IS {Q.a}.',
+    'IN {n} SECONDS {K.a:BE} {Q.a}.',
   ],
   lapses: [
     '{n} SECONDS LATER {K.a:BE} {Q.a} AGAIN.',

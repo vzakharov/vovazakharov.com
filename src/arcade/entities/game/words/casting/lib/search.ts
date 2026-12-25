@@ -1,6 +1,6 @@
 import type { Design, KindId } from '../../../design';
 import {
-  DEEDS,
+  DONE_TO_ANY,
   doneTo,
   type Entry,
   PIECES,
@@ -87,7 +87,7 @@ function turnedFrom(
     }));
   if (known.length > 0 && !isNuisance) return known;
   const kind = ALIVE.has(figure) ? 'somebody' : 'something';
-  return DEEDS[isNuisance ? 'nuisance' : kind]
+  return DONE_TO_ANY[isNuisance ? 'nuisance' : kind]
     .map(([does, undoes]) => ({ does, undoes }))
     .filter((change) => isNew(change))
     .map((change) => ({

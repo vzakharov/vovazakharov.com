@@ -1,5 +1,5 @@
 import { doneOf, FIGURES, type Noun, pluralOf } from '../../speech';
-import { COMMON, RIPENINGS } from '../config/common';
+import { RIPENINGS, STRANGERS_TOLD } from '../config/common';
 import { HALLS } from '../config/halls';
 import { NIGHTS } from '../config/nights';
 import { STREETS } from '../config/streets';
@@ -121,7 +121,9 @@ export const THEMES: readonly Theme[] = [
 ].map((told) => themeOf(told));
 
 /** Who and what turns up in any theme. */
-export const ANYWHERE: readonly Entry[] = COMMON.map((line) => entryOf(line));
+export const ANYWHERE: readonly Entry[] = STRANGERS_TOLD.map((line) =>
+  entryOf(line),
+);
 
 /** What becomes of some of them in time. */
 export const RIPENED: readonly Change[] = RIPENINGS.map((line) =>

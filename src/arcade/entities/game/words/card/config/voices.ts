@@ -1,7 +1,7 @@
 import type { Voice } from '../../speech';
 
 /** How each voice puts to the player what is wanted; `{VP}` is that, as an order. */
-export const FRAMES: Record<Voice, readonly string[]> = {
+export const WAYS_TO_ASK: Record<Voice, readonly string[]> = {
   plain: ['{VP}.', '{VP}.', '{VP}. THAT IS ALL.', 'YOUR JOB: {VP}.'],
   eager: [
     'PLEASE {VP}.',

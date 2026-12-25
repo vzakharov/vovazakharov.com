@@ -18,7 +18,7 @@ const OWNERS = { IT: 'ITS', SHE: 'HER', HE: 'HIS' } as const;
 const THE = (word: string): string => `THE ${word}`;
 
 /** How a thing is spoken of, by what follows the dot in a pattern. */
-const FORMS: Record<string, (subject: Subject) => string> = {
+const NOUN_FORMS: Record<string, (subject: Subject) => string> = {
   /** MOTHS, THE MOTH, RUST. */
   '': ({ one, many, sole, mass }) => (sole && !mass ? THE(one) : many),
   the: ({ one, many, sole }) => THE(sole ? one : many),
@@ -48,7 +48,7 @@ const FORMS: Record<string, (subject: Subject) => string> = {
 const sameOne = ({ one }: Subject): string => one;
 
 /** The same things in the mouth of somebody whose language has neither articles nor plurals. */
-const EAGER: Partial<typeof FORMS> = {
+const EAGER: Partial<typeof NOUN_FORMS> = {
   '': sameOne,
   the: sameOne,
   all: ({ one, sole, mass }) => (sole && !mass ? one : `ALL ${one}`),
@@ -65,7 +65,8 @@ const EAGER: Partial<typeof FORMS> = {
 const ARTICLES = /\b(?:THE|AN?) (?=[A-Z{])/g;
 
 const formOf = (form: string, voice: Voice): ((of: Subject) => string) => {
-  const said = (voice === 'eager' ? EAGER[form] : undefined) ?? FORMS[form];
+  const said =
+    (voice === 'eager' ? EAGER[form] : undefined) ?? NOUN_FORMS[form];
   if (said === undefined) throw new Error(`Not a form of a noun: ${form}`);
   return said;
 };
@@ -111,7 +112,7 @@ const verbOf = (verb: string, isSingle: boolean, voice: Voice): string =>
 const PARTED =
   /\b([A-Z]+) (OUT|UP|IN|AWAY|DOWN|OFF|OVER) (IT|HER|HIM|THEM|YOU)\b/g;
 
-const SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
+const NAMED_SLOT = /{(\w+)(?:~(ing|ed)|(?:\.([a-z]+))?(?::(=?)([^}]+))?)?}/g;
 
 type Asked = { form: string; tense?: string; verb?: string };
 
@@ -140,7 +141,7 @@ export function fill(pattern: string, slots: Slots, voice: Voice): string {
   };
   const spoken = voice === 'eager' ? pattern.replaceAll(ARTICLES, '') : pattern;
   return spoken
-    .replaceAll(SLOT, (...found: ReadonlyArray<string | undefined>) => {
+    .replaceAll(NAMED_SLOT, (...found: ReadonlyArray<string | undefined>) => {
       const [, name = '', tense, form = '', held, after] = found;
       const slot = slotOf(name);
       if (typeof slot === 'number') return String(slot);

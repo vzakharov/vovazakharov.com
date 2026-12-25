@@ -12,21 +12,20 @@ import { buttonTold, stickTold, wayTold } from './hand';
 import { actTold, isOfButton, type Teller, type Told } from './teller';
 
 /** What becomes of a thing that is only left alone. */
-function ripeningTold({ design, cast, tell }: Teller): Told[] {
+function ripeningTold({ design, tell }: Teller): Told[] {
   return design.kinds.flatMap((kind, from) => {
     if (kind.form === 'body' || kind.fades === undefined) return [];
     const { into, after } = kind.fades;
-    const verb = into === NOTHING ? null : cast.turned(from, into);
-    if (verb === null) return [];
+    if (into === NOTHING) return [];
     const isWanted = 'of' in design.aim && design.aim.of === into;
     const isRipening = turnsOf(design).some(
       (turn) => turn.isRipening && turn.from === from && turn.into === into,
     );
-    const said = { do: verb, n: secondsOf(after) };
     const figures = [from, 'time', 'gives', into] as const;
     const patterns = isRipening ? SAYS.ripens : SAYS.lapses;
     const named = { K: from, Q: into };
-    return [tell(isWanted ? 9 : 4, figures, patterns, named, said)];
+    const n = secondsOf(after);
+    return [tell(isWanted ? 9 : 4, figures, patterns, named, { n })];
   });
 }
 
@@ -128,7 +127,13 @@ export function chainTold(teller: Teller): Told[] {
     ...buttonTold(teller),
     ...ways,
     ...enclosingTold(teller),
-    ...steps.map((act, nth) => actTold(teller, nth < 2 ? 9 : 7.2, act)),
+    ...steps.map((act, nth) => {
+      // What two of them leave when they meet does as they did.
+      const isWreck = steps.some(
+        ({ who, whom, into }) => who === whom && into === act.who,
+      );
+      return actTold(teller, isWreck || nth > 1 ? 6.8 : 9, act);
+    }),
     ...oustingTold(teller, acts),
     ...ripeningTold(teller),
     aimTold(teller),

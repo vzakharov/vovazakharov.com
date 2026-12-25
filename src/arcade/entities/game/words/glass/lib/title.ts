@@ -7,7 +7,7 @@ import {
   KNOWN_TITLES,
   LONGEST_TITLE,
   MANNERS,
-  TEMPERS,
+  SORTS,
   TITLES,
   TITLES_BY_AIM,
   TRIMMED,
@@ -36,7 +36,7 @@ function thoughtOf({ aim, control }: Design, slots: Slots, rolls: Rolls) {
   const A =
     isDescribed && rolls.happens('manner', 0.5)
       ? rolls.among('how', MANNERS[control])
-      : rolls.among('temper', TEMPERS);
+      : rolls.among('temper', SORTS);
   const isMore = !isDescribed && rolls.happens('more', 0.7);
   const title = fill(
     isMore ? pattern.replace(NAMED, '{A} $&') : pattern,
