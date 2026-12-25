@@ -5,15 +5,17 @@ import {
   type Canvas,
   canvasOf,
   dot,
+  inRow,
   modulo,
   type Spot,
 } from '../../canvas';
 import { INK, SLOT } from '../../colour';
-import type { Kit } from '../../kit';
+import type { Kit, Member } from '../../kit';
 import type { Gaze, Seen, Sight } from '../model/sight';
 import { type Shown, tailOf } from './actors';
+import { gleamOf, layGleam, writtenOver } from './cues';
 import { eachPlace } from './flat';
-import { popsOf, sparksOf } from './sparks';
+import { sparksOf } from './sparks';
 import type { Surface } from './surface';
 
 /** How far off what is on each dot of a canvas is, for what is laid on it next. */
@@ -28,6 +30,8 @@ type Stander = Spot & {
   squat: number;
   row: number;
   flip: boolean;
+  /** Whose it is; null for a part of the player's tail. */
+  member: Member | null;
   /** Its picture, as many dots each way as asked, `turn` being how far round a view turns it there. */
   picture: (side: number, turn: number) => Canvas;
 };
@@ -55,7 +59,7 @@ function layDeep(
       if (slot === undefined || slot === 0) continue;
       const at = (top + y) * wide + left + x;
       if (depths !== null && (depths[at] ?? 0) < far) continue;
-      dots[at] = slot + row * 8;
+      dots[at] = inRow(slot, row);
     }
   }
 }
@@ -101,6 +105,7 @@ function standersOf(
       squat: 1,
       row: palette.rowOf(kind),
       flip: false,
+      member,
       picture: (side) =>
         sheet.drawn(
           member.thing,
@@ -118,6 +123,7 @@ function standersOf(
       squat: 1,
       row: palette.rowOf(0),
       flip: false,
+      member: null,
       picture: beadOf,
     });
   }
@@ -134,6 +140,7 @@ function standersOf(
       squat: isRound && isSquat ? 0.7 : 1,
       row,
       flip,
+      member,
       picture: (side, turn) =>
         sheet.drawn(
           member.thing,
@@ -196,6 +203,11 @@ export function layStanding(
       far - 0.45,
       depths,
     );
+    const gleam =
+      one.member === null ? null : gleamOf(one.member, one, scene.seconds);
+    if (gleam === null || side < 7) continue;
+    const at = { x: x + side * 0.25, y: foot - tall * 0.75 };
+    layGleam(canvas, at, Math.min(5, side * 0.3), gleam);
   }
   for (const spark of sparksOf(kit, scene.marks)) {
     const seen = sight(spark.x, spark.y, 0.4);
@@ -210,7 +222,7 @@ export function layStanding(
       );
     }
   }
-  for (const pop of popsOf(kit, scene.marks)) {
+  for (const pop of writtenOver(kit, shown)) {
     const seen = sight(pop.x, pop.y, 1);
     if (seen === null) continue;
     kit.font.write(canvas, pop.text, seen, {

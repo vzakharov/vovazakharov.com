@@ -4,7 +4,9 @@ import type { Gaze } from '../model/sight';
 import { aboveOf, flatGazeOf, nearOf } from './above';
 import type { Painter } from './actors';
 import { afarGazeOf, afarOf } from './afar';
+import { glyphsOf } from './glyphs';
 import { raisedGazeOf, raisedOf } from './raised';
+import { segmentsOf } from './segments';
 import { towerGazeOf, towerOf } from './tower';
 import { tunnelGazeOf, tunnelOf } from './tunnel';
 import { wiresOf } from './wires';
@@ -43,8 +45,11 @@ const PAINTERS: Record<Kit['view'], Way> = {
   },
 };
 
-/** What paints the games of `kit`'s machine: with `beam` where its tube has one, in dots where it has not. */
+/** What paints the games of `kit`'s machine: with `beam` where its tube has one, else in letters, segments or dots. */
 export function painterOf(kit: Kit, beam: Beam | null): Painter {
   const { painter, gaze } = PAINTERS[kit.view];
-  return beam === null ? painter(kit) : wiresOf(kit, gaze(kit), beam);
+  if (beam !== null) return wiresOf(kit, gaze(kit), beam);
+  if (kit.view === 'above' && kit.chip === 'terminal') return glyphsOf(kit);
+  if (kit.view === 'above' && kit.chip === 'lcd') return segmentsOf(kit);
+  return painter(kit);
 }

@@ -26,8 +26,21 @@ export type View = (typeof VIEWS)[number];
 
 type Weighed<T> = Array<readonly [T, number]>;
 
+/** How much there is to be said for looking from near by: the emptier the board, the more, for all that is on it is a long way from anything. */
+function nearness({ kinds, control, board: { plan } }: Design): number {
+  if (control === 'rail' || control === 'rim' || control === 'hand') return 0;
+  const isOpen = plan === 'open' || plan === 'pillars' || plan === 'caves';
+  let many = 0;
+  for (const { stock } of kinds) {
+    const isAll = stock.place === 'everywhere' || stock.place === 'lattice';
+    many += isAll ? 99 : stock.count;
+  }
+  return many > 16 ? 0.5 : isOpen ? 5 : 2.5;
+}
+
 /** What suits `design`: a view must leave the stick meaning what it says. */
-function viewsOf({ laws, control, board }: Design): Weighed<View> {
+function viewsOf(design: Design): Weighed<View> {
+  const { laws, control, board } = design;
   const isFlat = laws.pull === 'none' && laws.turns === 0;
   const isRound = laws.edges === 'tube' || laws.edges === 'wrap';
   const turnsBody = control === 'ship' || control === 'turret';
@@ -39,7 +52,7 @@ function viewsOf({ laws, control, board }: Design): Weighed<View> {
     control === 'skid';
   return [
     ['above', 5],
-    ['near', follows && isBig && laws.edges !== 'twist' ? 2 : 0],
+    ['near', isBig && laws.edges !== 'twist' ? nearness(design) : 0],
     ['raised', isFlat ? 3.5 : 0],
     ['floor', isFlat ? (control === 'rail' ? 6 : 2.5) : 0],
     ['chase', isFlat && !turnsBody && follows && isBig ? 2 : 0],
@@ -61,11 +74,13 @@ function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
   const isNear = view === 'near';
   const isWarped = !isPlain && !isNear && view !== 'raised';
   const fits = board.wide <= 26 && board.tall <= 19;
+  // Of large dots there are enough for a small board only, or for a part of one.
+  const isSmall = board.wide <= 17 && board.tall <= 13;
   return [
     ['board', 5],
     ['early', 3.5],
-    ['blocks', (isPlain && fits) || isNear ? 2 : 0],
-    ['bricks', (isPlain && fits) || isNear ? 2.5 : 0],
+    ['blocks', (isPlain && isSmall) || isNear ? 3 : 0],
+    ['bricks', (isPlain && isSmall) || isNear ? 3 : 0],
     ['home', isWarped ? 0 : 3],
     ['office', 1.5],
     ['green', isWarped ? 1.5 : 3],
@@ -76,11 +91,18 @@ function chipsOf({ board, kinds }: Design, view: View): Weighed<ChipName> {
   ];
 }
 
-/** The hardware a machine has and the way it shows its board. */
+/** What is not left to the dice: hardware or a view asked for by name. */
+export type Fixed = { chip?: ChipName; view?: View };
+
+/** The hardware a machine has and the way it shows its board: from above where hardware asked for by name could not show it the way the dice say. */
 export function chosen(
   design: Design,
   rolls: Rolls,
-): { chip: ChipName; view: View } {
-  const view = rolls.weighed('view', viewsOf(design));
-  return { view, chip: rolls.weighed('chip', chipsOf(design, view)) };
+  fixed: Fixed,
+): Required<Fixed> {
+  const thrown = fixed.view ?? rolls.weighed('view', viewsOf(design));
+  const chips = chipsOf(design, thrown);
+  const chip = fixed.chip ?? rolls.weighed('chip', chips);
+  const isAble = chips.some(([one, weight]) => one === chip && weight > 0);
+  return { chip, view: isAble ? thrown : (fixed.view ?? 'above') };
 }

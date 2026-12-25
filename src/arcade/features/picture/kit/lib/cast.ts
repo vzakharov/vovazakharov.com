@@ -8,6 +8,7 @@ import type {
 } from '@/arcade/entities/game';
 
 import type { Thing } from '../../sprites';
+import { bearingOf } from './bearing';
 import {
   type Floor,
   FLOORS,
@@ -24,6 +25,8 @@ export type Member = {
   thing: Thing;
   /** How many cells its picture is across. */
   reach: number;
+  /** How far its foot is below its middle, in cells. */
+  foot: number;
   /** What its cell is filled with; null for one that stands in its cell. */
   texture: TextureName | null;
   /** Whether it stands up from the floor. */
@@ -83,9 +86,15 @@ function lettersOf(design: Design, words: Words): string[] {
   });
 }
 
-/** How many cells across a body's picture is: a little more than what it hits with. */
-const bodyReach = (size: number): number =>
-  size < 0.25 ? 0.42 : Math.max(0.7, Math.min(4, size * 2 * 1.2));
+/**
+ * How many cells across a body's picture is: a good deal more than what it hits
+ * with, and as large as what goes between two walls can be, or larger in the
+ * open, so as to be told what it is.
+ */
+const bodyReach = (size: number, isOpen: boolean): number =>
+  size < 0.25
+    ? 0.55
+    : Math.max(0.9, Math.min(4, size * 2 * (isOpen ? 2 : 1.6)));
 
 /** Every kind of `design` as this machine shows it. */
 export function castOf(
@@ -97,16 +106,24 @@ export function castOf(
   const letters = lettersOf(design, words);
   const walls = rolls.shuffled('walls', isWire ? WIRES : ofNames<Wall>(WALLS));
   const floors = rolls.shuffled('floors', ofNames<Floor>(FLOORS));
+  const { plan } = design.board;
+  const isOpen = plan === 'open' || plan === 'pillars' || plan === 'halves';
   let nthWall = 0;
   let nthFloor = 0;
   return kinds.map((kind, id): Member => {
     const figure = words.names[id]?.figure ?? 'mark';
-    const thing = { key: id, figure, lit: kind.role === 'changed' };
-    const own = { id, kind, thing, letter: letters[id] ?? 'X' };
+    const thing = {
+      key: id,
+      figure,
+      lit: kind.role === 'changed',
+      bearing: bearingOf(design, id),
+    };
+    const own = { id, kind, thing, foot: 0.5, letter: letters[id] ?? 'X' };
     if (kind.form === 'body') {
       return {
         ...own,
-        reach: bodyReach(kind.size),
+        reach: bodyReach(kind.size, isOpen),
+        foot: kind.size,
         texture: null,
         isTall: true,
       };

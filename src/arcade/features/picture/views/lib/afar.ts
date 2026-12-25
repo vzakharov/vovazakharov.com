@@ -79,7 +79,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
   const { goes } = kit;
   const { field, hasHorizon, walls, farthest, before } = stand;
   const gaze = gazeBy(stand);
-  const floor = floorOf(kit.rolls);
+  const floor = floorOf(kit);
   const backdrop = backdropOf(kit, hasHorizon);
   let depths = new Float32Array(0);
   return (canvas, shown) => {
