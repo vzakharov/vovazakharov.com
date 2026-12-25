@@ -1,5 +1,6 @@
+import type { Tongue } from '@/arcade/shared/tongue';
+
 import { ALWAYS_CUT, LETTERS, STAND_INS } from '../config/letters';
-import type { Tongue } from '../model/tongue';
 
 /** A place on the letters' net: from 0 to 4 across, 0 to 6 down. */
 export type Node = readonly [number, number];

@@ -1,15 +1,14 @@
+import type { Tongue } from '@/arcade/shared/tongue';
 import type {
   Design,
   Figure,
   Kind,
   KindId,
   Role,
+  Words,
 } from '@/arcade/entities/game';
 
-import type { Told } from '../../signs';
 import type { Thing } from '../../sprites';
-import type { Tongue } from '../../type';
-import type { Machine } from '../model/machine';
 import {
   type Floor,
   FLOORS,
@@ -17,6 +16,7 @@ import {
   type Wall,
   WALLS,
 } from '../../tiles';
+import type { Machine } from '../model/machine';
 
 /** How one kind of a design is shown on its machine. */
 export type Member = {
@@ -62,7 +62,7 @@ const SPARE = [
 /** Each its own letter, its name's own where that is free. */
 function lettersOf(
   design: Design,
-  words: Told,
+  words: Words,
   tongue: Tongue | null,
 ): string[] {
   const taken = new Set<string>();
@@ -82,8 +82,8 @@ function lettersOf(
     const sign = signs[role] ?? '?';
     const wished =
       form === 'tile'
-        ? [sign, ...Array.from(name)]
-        : [...Array.from(name), sign];
+        ? [sign, ...name]
+        : [...name, sign];
     const spare = [...wished, ...SPARE];
     const letter = spare.find((one) => one !== ' ' && !taken.has(one)) ?? 'X';
     taken.add(letter);

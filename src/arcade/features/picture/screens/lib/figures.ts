@@ -2,6 +2,7 @@ import {
   bodiesSeen,
   type Design,
   type KindId,
+  type Sign,
   YOU,
 } from '@/arcade/entities/game';
 
@@ -15,7 +16,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
-import { drawSign, type Sign } from '../../signs';
+import { drawSign } from '../../signs';
 import type { Playing, Shown } from '../../views';
 
 /** How a machine shows how much there is of something. */

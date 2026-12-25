@@ -7,7 +7,7 @@ import {
   type Span,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
-import { standing } from '../model/tongue';
+import { standing } from './standing';
 import { type Node, type Script, strokesOf } from './strokes';
 
 export const PENS = ['round', 'square', 'diamond'] as const;

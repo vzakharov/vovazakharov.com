@@ -1,6 +1,7 @@
+import type { Sign } from '@/arcade/entities/game';
+
 import { type Box, type Canvas, canvasOf, edgesOf, lay } from '../../canvas';
 import { INK, isGround } from '../../colour';
-import type { Sign } from '../model/sign';
 import { type Drawer, type Drawn, lap, slateOn, TURN } from '../model/slate';
 import { BETWEEN } from './between';
 

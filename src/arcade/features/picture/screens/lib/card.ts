@@ -1,4 +1,4 @@
-import type { Control, KindId } from '@/arcade/entities/game';
+import type { Control, KindId, Shown } from '@/arcade/entities/game';
 
 import {
   type Box,
@@ -10,7 +10,7 @@ import {
 } from '../../canvas';
 import { INK } from '../../colour';
 import type { Kit } from '../../kit';
-import { drawSign, type Shown, shownIn } from '../../signs';
+import { drawSign } from '../../signs';
 import { drawHead } from './page';
 
 type Way = readonly [number, number];
@@ -117,13 +117,15 @@ const picturesIn = (
 
 type Row = { pictures: ReturnType<typeof picturesIn>; says: string };
 
+type DrawRebusSize = { wide: number; tall: number; gap: number };
+
 /** The rebus of one line, begun at the side its script begins at. */
 function drawRebus(
   canvas: Canvas,
   kit: Kit,
   { pictures }: Row,
   at: Spot,
-  size: { wide: number; tall: number; gap: number },
+  size: DrawRebusSize,
   seconds: number,
 ): void {
   const { design, isBack, isWire } = kit;
@@ -160,7 +162,7 @@ export function drawCard(
   const edge = isFine ? Math.round(wide / 26) : 2;
   const rows = words.card.map(
     (line): Row => ({
-      pictures: picturesIn(shownIn(line)),
+      pictures: picturesIn(line.shows),
       says: say(line.says),
     }),
   );

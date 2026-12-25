@@ -1,9 +1,10 @@
 import type { Glass } from '@/arcade/shared/glass';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Tongue } from '@/arcade/shared/tongue';
 
 import { type Canvas, canvasOf, fill, frame, lay, speckle } from '../../canvas';
 import type { Rgb } from '../../colour';
-import { type Font, fontOf, type Tongue } from '../../type';
+import { type Font, fontOf } from '../../type';
 
 /** The inks of a board that knows of no game yet: black, white, the six the guns make, and two greys. */
 const TEST: readonly Rgb[] = [
@@ -20,7 +21,7 @@ const TEST: readonly Rgb[] = [
 ];
 
 /** What lies in it besides the letters of the machine's own tongue. */
-const GARBAGE = Array.from('0#8%3/&7=1?9*');
+const GARBAGE = [...'0#8%3/&7=1?9*'];
 
 /** Memory never written to: whatever letters lie in it. */
 function garbage(

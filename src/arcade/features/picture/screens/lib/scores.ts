@@ -44,7 +44,7 @@ export function drawScores(
     font.write(canvas, String(n + 1), { x: begin, y }, { ink, align: near });
     font.write(
       canvas,
-      Array.from(say(who)).slice(0, 8).join(''),
+      [...say(who)].slice(0, 8).join(''),
       { x: middle, y },
       { ink, align: near },
     );

@@ -1,5 +1,6 @@
+import type { Sign } from '@/arcade/entities/game';
+
 import { INK } from '../../colour';
-import type { Sign } from '../model/sign';
 import { type Drawer, lap, type Slate, TURN } from '../model/slate';
 
 /** An arrow head at `x`, `y` that points `way` across, `reach` from its foot to its tip. */

@@ -1,5 +1,6 @@
-import type { Design } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Tongue } from '@/arcade/shared/tongue';
+import type { Design } from '@/arcade/entities/game';
 
 import {
   type GunName,
@@ -18,12 +19,11 @@ import {
   type Lettering,
   PENS,
   STANCES,
-  type Tongue,
 } from '../../type';
+import type { Machine } from '../model/machine';
 import { castOf, type Member } from './cast';
 import { chosen, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
-import type { Machine } from '../model/machine';
 
 /** What is not left to the dice: hardware or a view asked for by name. */
 export type Fixed = { chip?: ChipName; view?: View };
