@@ -19,7 +19,7 @@ const coloursOn = (glass: Uint32Array): number => new Set(glass).size;
 
 const PAGES: readonly Scene[] = [
   { show: 'title', prompt: 'PRESS BUTTON', seconds: 5.2 },
-  { show: 'card', kin: 'HALF WAY TO NOWHERE', seconds: 1 },
+  { show: 'card', foot: 'HALF WAY TO NOWHERE', seconds: 1 },
   { show: 'scores', scores: [{ who: 'ABC', score: 120 }], seconds: 1 },
 ];
 

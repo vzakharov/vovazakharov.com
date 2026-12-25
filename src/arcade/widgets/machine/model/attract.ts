@@ -132,8 +132,8 @@ export function attracting(held: Held, bestOf: () => number | null): Attract {
     }
     const later = seconds - TITLE;
     if (later < card) {
-      const line = kinLine(kin);
-      act.picture.paint({ show: 'card', kin: line, seconds: later }, glass);
+      const foot = kinLine(kin);
+      act.picture.paint({ show: 'card', foot, seconds: later }, glass);
       return;
     }
     if (later < card + demo) {

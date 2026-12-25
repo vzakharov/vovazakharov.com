@@ -19,6 +19,74 @@ outside services; a remark is not an order; MASD, the linters and the 400-line
 cap hold; each wave ends merged, wired and published; archive sessions that are
 done; chat in English.
 
+On `/arcade` ("looking majestic btw"):
+
+> does the one at /arcade (looking majestic btw) have in-game instruction
+> sections?
+
+> also: how various game titles are, and how are they constructed?
+
+The card of instructions is in what a machine shows by itself, between its title
+and its demo, and nowhere once somebody plays: who presses the button during the
+demo never sees it, and a door or the next act is another game with no word of
+its rules. So **a game's card stands before it the first time it comes up in a
+play**, at the start, behind a door and at each act; the game waits, and the
+button puts the card away. The session does it (`widgets/machine`), so the cube
+has it as well.
+
+Titles: 107 patterns, 60 settings of 1,200 nouns, 97 describing words. 4,536
+drawn were 4,260 different ones, two alike once in 33,000 pairs, and at least
+43,000 in all by Chao1. Rules, not titles, are what no two machines share.
+
+On the link to volleyball, with a picture of machine No. 1 as it ever was:
+
+> hm, not sure it worked?
+
+His browser had the build before, whose page knew no `outplay`: a page may be
+kept for ten minutes, and it passed over a sentence it could not read without a
+word. So **a link the page cannot read says so**: which word it does not know,
+and a button that loads the page anew.
+
+On nesting, after a round of Pong #7, which has the court round the inside of a
+tube ("definitely feels like a different game than other "dice" so there' sit"):
+
+> where are we with the nestings discussion now?
+
+> i don't want to overdo or underdo, ykwim?
+
+What makes nesting too much is not depth but what a win takes: an act has two to
+four doors, each a whole game to win, so three games at one deep are nine at two
+and twenty-seven at three. Measured on 16 games with doors: at one deep the
+expert takes from 23 to 237 seconds in all, mostly about 50. So:
+
+- **How often stays**: one game in 20 has doors near the known ones, one in six
+  at the strangest; two deep is one machine in 80 on floor 10, a find.
+- **The whole of an act with doors takes the expert four minutes at most**, all
+  it leads to counted, so the deeper a game goes the shorter each part of it is,
+  and the machines stop by themselves at about three deep. A sentence somebody
+  writes may go as deep as they like.
+- **A life lost puts the player outside the door they were behind, and no
+  further.** It put them out of all of them, with all of it to do again.
+- **All the doors of an act open on one game**, laid out anew behind each. A
+  game of its own behind every door would be more to learn than a sitting has
+  room for; not built.
+
+On scores and on who plays, for after the first preview:
+
+> re. high scores (implement after the first preview is live): playing is free,
+> but recording your score costs say 9 cubles
+>
+> also: only one person can play at the same time (until we implement 2-player
+> games -- we have none now do we?)
+>
+> also: when one person plays, will another player see their actual game being
+> played?
+
+So the shared table is on: a play stays free, and putting its score on the
+machine for everybody costs 9 cubles, which keeps the rule that nothing changes
+the world but a purchase. One player to a machine. No design has a second
+player. Whoever walks up to a machine being played is to see that game.
+
 ## Questions put to the operator, and what is built if no answer comes
 
 1. Does a play cost cubles? — **Free.** What a player does at a machine is seen
