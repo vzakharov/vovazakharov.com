@@ -14,7 +14,7 @@ items:
     fresh: true
   - id: trace-img-beside
     type: image
-    updated: [2026-12-25T14:40:02.000Z, agent:cube]
+    updated: [2026-12-25T18:20:02.000Z, agent:cube]
     box: [11298, 14220, 790]
     src: images/traces-beside.webp
     text: 'A player and a mannequin. Vova: “let’s have ‘dahnencode names’ of signed-in players as badges on them”, and then “think office badges with a clip”. The ID photo fits everybody, as nobody has a face. Read one, and you can look up what they’ve bought. The hands are the ones you see as your own'

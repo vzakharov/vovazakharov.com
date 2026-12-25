@@ -10,7 +10,7 @@ import { callerOf, HUMAN_TO } from './voice';
 const RATE = 8000;
 const SEEDS = Array.from({ length: 300 }, (_, seed) => seed * 7919 + 13);
 
-const NAME = 'mey-buzbof';
+const NAME = 'Mey Buzbof';
 
 /** The longest call a phone stands there for, once its last ring is answered. */
 const LONGEST = 17;
@@ -90,7 +90,7 @@ const crackles = (name: string | null) => {
 };
 
 describe('callFor, to somebody with a name', () => {
-  const NAMES = [NAME, 'xix-xixxix', 'bib-bibbib', 'quq-weycoh', null];
+  const NAMES = [NAME, 'Xix Xixxix', 'Bib Bibbib', 'Quq Weycoh', null];
   const naming = SEEDS.filter((seed) => textOf(1, seed).includes(NAME));
 
   it('says it on about one call in five', () => {

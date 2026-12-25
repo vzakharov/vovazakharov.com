@@ -12,18 +12,18 @@ const of = (...bytes: number[]): string => {
 };
 
 describe('shownId', () => {
-  it('is up to three syllables for any public ID', () => {
+  it('is a first name and a surname, or one name, for any public ID', () => {
     for (let fill = 0; fill < 256; fill += 5) {
       const name = shownId(base64url(new Uint8Array(32).fill(fill)));
-      assert.match(name, /^(?:[a-z]{1,3}-[a-z]{6}|[a-z]{1,7})$/);
+      assert.match(name, /^(?:[A-Z][a-z]{1,2} [A-Z][a-z]{5}|[A-Z][a-z]{0,6})$/);
     }
   });
 
-  it('starts short where the number does', () => {
-    assert.equal(of(0, 0, 0, 0, 0, 0), 'b');
+  it('is one short name where the number is small', () => {
+    assert.equal(of(0, 0, 0, 0, 0, 0), 'B');
     // 1,234,567,890, its README's own example.
-    assert.equal(of(0, 0, 0x49, 0x96, 0x02, 0xd2), 'fam-rufyup');
-    assert.equal(of(0, 0, 0, 0, 0x07, 0xd0), 'cbab');
+    assert.equal(of(0, 0, 0x49, 0x96, 0x02, 0xd2), 'Fam Rufyup');
+    assert.equal(of(0, 0, 0, 0, 0x07, 0xd0), 'Cbab');
   });
 
   it('tells IDs apart that differ in case alone', () => {

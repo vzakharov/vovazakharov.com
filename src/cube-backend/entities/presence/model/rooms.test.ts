@@ -255,12 +255,12 @@ describe('live rooms', () => {
     const above = { ...west, room: '6/0/0' };
     hears.move({ pose: above, watch: [], listen: [west.room] });
     body.move({ pose: west });
-    body.wear('mey-buzbof');
-    body.wear('mey-buzbof');
+    body.wear('Mey Buzbof');
+    body.wear('Mey Buzbof');
     const step = { strength: 1, count: 1 };
     body.move({ pose: west, step: 1 });
     body.wear(null);
-    const worn = { id: 'body', pose: west, badge: 'mey-buzbof' };
+    const worn = { id: 'body', pose: west, badge: 'Mey Buzbof' };
     assert.deepEqual(sees.events, [
       { id: 'body', pose: west },
       worn,
@@ -270,7 +270,7 @@ describe('live rooms', () => {
     assert.deepEqual(hears.events, [{ id: 'body', pose: west, step }]);
     // Put on out of sight, it is there with the body.
     body.leave();
-    body.wear('mey-buzbof');
+    body.wear('Mey Buzbof');
     body.move({ pose: west });
     assert.deepEqual(sees.events.slice(4), [{ id: 'body', pose: null }, worn]);
   });

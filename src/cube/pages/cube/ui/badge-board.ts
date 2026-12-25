@@ -40,8 +40,8 @@ function drawPhoto(block: ReturnType<typeof letteredBoard>['block']) {
 
 /**
  * A badge's card as a canvas to upload: a strip of colour, and under it the
- * wearer's photo and `says` in the script of floor `n`, broken after its
- * hyphen to keep the letters large enough to read.
+ * wearer's photo and `says` in the script of floor `n`, the surname under
+ * the first name to keep the letters large enough to read.
  */
 function drawBadge(says: string, n: number): OffscreenCanvas {
   const { canvas, fill, block, write } = letteredBoard(
@@ -52,9 +52,8 @@ function drawBadge(says: string, n: number): OffscreenCanvas {
   );
   fill(STRIP, STRIPED);
   drawPhoto(block);
-  const [first = '', rest] = says.split('-');
-  const lines = rest === undefined ? [first] : [`${first}-`, rest];
-  const heights = rest === undefined ? LINES[1] : LINES[2];
+  const lines = says.split(' ');
+  const heights = lines.length === 1 ? LINES[1] : LINES[2];
   for (const [at, height] of heights.entries()) {
     write(lines[at] ?? '', canvas.height * CAP, INK, height, {
       span: NAMED,

@@ -18,7 +18,7 @@ const player: SomePlayer = {
   yaw: 0,
   scale: 1,
   going: { footfalls: 3.3, swiftness: 0.3 },
-  badge: 'mey-buzbof',
+  badge: 'Mey Buzbof',
 };
 
 /** The badge worn by `player` with `others` changed. */
@@ -65,7 +65,7 @@ describe('a badge', () => {
 
   it('faces the way the body does, read left to right from in front', () => {
     const { says, face } = worn();
-    assert.equal(says, 'mey-buzbof');
+    assert.equal(says, 'Mey Buzbof');
     assert.ok(face.normal[0] > 0.99);
     // Who looks at a body facing east has the south on their left.
     const [left, right, top] = face.corners;
