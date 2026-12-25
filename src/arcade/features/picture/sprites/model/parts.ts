@@ -1,3 +1,4 @@
+import { TURN } from '../../canvas';
 import { SLOT, type Slot } from '../../colour';
 
 /**
@@ -124,6 +125,6 @@ export const about = (
   turn = 0,
 ): Point[] =>
   Array.from({ length: count }, (_, n): Point => {
-    const angle = (turn + n / count) * 2 * Math.PI;
+    const angle = (turn + n / count) * TURN;
     return [x + Math.cos(angle) * far(n), y + Math.sin(angle) * far(n)];
   });

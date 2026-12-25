@@ -27,12 +27,11 @@ function loopsOf(
   const loops: Point[][] = [];
   for (const start of next.keys()) {
     const loop: Point[] = [];
-    let at: number | undefined = start;
-    while (at !== undefined) {
-      const to: number | undefined = next.get(at)?.pop();
-      if (to === undefined) break;
+    let at = start;
+    for (let to = next.get(at)?.pop(); to !== undefined; ) {
       loop.push([at % (wide + 1), Math.floor(at / (wide + 1))]);
       at = to;
+      to = next.get(at)?.pop();
     }
     if (loop.length > 0) loops.push(loop);
   }

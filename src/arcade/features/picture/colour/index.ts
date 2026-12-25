@@ -3,11 +3,11 @@ export { type Hour, type Palette, paletteOf } from './lib/palette';
 export {
   FACE,
   INK,
+  INK_ROWS,
   inkOf,
   isBehind,
   isGround,
   ROW,
-  ROWS,
   SKY,
   SLOT,
   type Slot,

@@ -101,6 +101,11 @@
   bottom: 5%;
 }
 
+// Before a machine, gone by itself.
+.hintBrief {
+  animation: told 7s ease-in-out forwards;
+}
+
 // A key the hint names, drawn as one.
 %keycap {
   margin: 0 4px;

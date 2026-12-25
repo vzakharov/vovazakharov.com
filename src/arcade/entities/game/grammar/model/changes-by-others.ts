@@ -27,7 +27,6 @@ import {
   steersBy,
   strike,
   tileIn,
-  WALL,
   when,
 } from '../lib/draft';
 import type { Link } from '../lib/gene';
@@ -138,7 +137,6 @@ export const ARRANGED_CHANGES = {
     write: (draft, change, rolls) => {
       steer(draft, ['walk']);
       plot(draft, ['solid']);
-      amendTile(draft, WALL, { dug: true });
       const rock = add(
         draft,
         tileOf({

@@ -3,6 +3,8 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
+import type { Grouped } from '@/gpu/shared/shader';
+
 import { GLASS, type Glass } from '@/arcade/shared/glass';
 
 import { meanLight } from '../lib/screen-light';
@@ -15,7 +17,15 @@ import type { Programs } from './programs';
 type Glazed = WithId & Glazing;
 
 /** The machines' live glasses on a stage. */
-export type Glasses = CanDispose & {
+/** What holds things on the GPU and draws them in a pass that is under way. */
+export type Drawable = CanDispose & {
+  /** Draws all there is of it, seen through `group`. */
+  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
+};
+
+export type WithGlasses = { glasses: Glasses };
+
+export type Glasses = Drawable & {
   /** Replaces the machines that have a picture: `paint` gives each its own. */
   upload: (machines: readonly Glazed[]) => void;
   /** Puts `picture` on the glass of machine `id`, one of those uploaded. */
@@ -26,16 +36,13 @@ export type Glasses = CanDispose & {
   isReady: () => boolean;
   /** Whether machine `id` has had its marquee painted since it was first uploaded. */
   isTitled: (id: string) => boolean;
-  /** Draws every machine painted, seen through `group`. */
-  draw: (pass: GPURenderPassEncoder, group: GPUBindGroup) => void;
 };
 
 /** One machine on the GPU: its two textures and its light, with what binds them. */
-type Held = {
+type Held = Grouped & {
   picture: GPUTexture;
   marquee: GPUTexture;
   light: GPUBuffer;
-  group: GPUBindGroup;
   printed: GPUBindGroup;
   isPainted: boolean;
   isTitled: boolean;
@@ -71,7 +78,7 @@ export function createGlasses(
   const held = new Map<string, Held>();
   let shown: Array<WithId & Record<keyof Glazing, Drawn | null>> = [];
 
-  const heldFor = (id: string, { layout }: GlassProgram): Held => {
+  const heldFor = (id: string, { bindings: layout }: GlassProgram): Held => {
     const known = held.get(id);
     if (known !== undefined) return known;
     const picture = textureOf(device, GLASS);

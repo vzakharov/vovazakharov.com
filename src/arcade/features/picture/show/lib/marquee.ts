@@ -11,7 +11,8 @@ import { logoOf } from '../../type';
 /** The sign over a machine: printed, so in better colours than its glass has. */
 export function marqueeOf(own: Kit): (glass: Glass) => void {
   // Whatever the glass is, the sign over it is printed.
-  const kit = kitOf(own, { chip: 'board', view: own.view });
+  const { view } = own;
+  const kit = kitOf(own, { chip: 'board', view });
   const { design, words, sheet, lettering } = kit;
   const rolls = kit.rolls.under('marquee');
   const palette = paletteOf({

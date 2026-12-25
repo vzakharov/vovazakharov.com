@@ -15,8 +15,8 @@ const NONE: ReadonlySet<string> = new Set();
 /** A machine `off` ahead of the eye, facing it. */
 const ahead = (id: string, off: number): Placing => ({
   id,
-  middle: [off, 0, 0],
-  facing: [-1, 0, 0],
+  centredAt: [off, 0, 0],
+  faces: [-1, 0, 0],
 });
 
 const idsOf = (all: ReadonlyArray<{ id: string }>) => all.map(({ id }) => id);
@@ -32,22 +32,22 @@ describe('awakeFor', () => {
   });
 
   it('leaves out a glass that faces away or is out of sight', () => {
-    const away: Placing = { ...ahead('away', 1), facing: [1, 0, 0] };
+    const away: Placing = { ...ahead('away', 1), faces: [1, 0, 0] };
     assert.deepEqual(awakeFor([away, ahead('far', 9)], LOOKING, NONE), []);
   });
 
   it('repaints a near one oftener than a far one, and one behind the eye never', () => {
     const behind: Placing = {
       id: 'behind',
-      middle: [-0.5, 0, 0],
-      facing: [1, 0, 0],
+      centredAt: [-0.5, 0, 0],
+      faces: [1, 0, 0],
     };
     const rates = new Map(
       awakeFor(
         [ahead('near', 0.5), ahead('mid', 1.8), ahead('far', 3), behind],
         LOOKING,
         NONE,
-      ).map(({ id, every }) => [id, every]),
+      ).map(({ id, stays }) => [id, stays]),
     );
     assert.ok((rates.get('near') ?? 0) < (rates.get('mid') ?? 0));
     assert.equal(rates.get('far'), Infinity);
@@ -66,9 +66,9 @@ describe('awakeFor', () => {
 
 describe('dueAt', () => {
   const awake = [
-    { id: 'near', every: 25 },
-    { id: 'mid', every: 100 },
-    { id: 'still', every: Infinity },
+    { id: 'near', stays: 25 },
+    { id: 'mid', stays: 100 },
+    { id: 'still', stays: Infinity },
   ];
 
   it('has one never painted first, whatever its rate', () => {

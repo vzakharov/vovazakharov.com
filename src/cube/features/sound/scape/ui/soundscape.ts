@@ -12,13 +12,7 @@ import { piecework } from '../../dsp';
 import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
 import { air, hum, impulse, ROOM_LEVELS } from '../model/tone';
 import { bufferOf } from './buffer';
-import {
-  followerOf,
-  type Outlet,
-  outletOf,
-  type Speaker,
-  type WithContext,
-} from './follower';
+import { type Ears, followerOf, outletOf, type WithContext } from './follower';
 import { type Outdoors, outdoorsOf } from './outdoors';
 
 /** How `play` places its samples; what is left out is full, centred and dry. */
@@ -26,7 +20,8 @@ type Played = Partial<Mix>;
 
 /** Everything heard in the cube but speech. */
 type Soundscape = CanDispose &
-  Following & {
+  Following &
+  Ears & {
     /** From a user gesture: makes the audio context, or resumes it. */
     unlock: () => void;
     /**
@@ -49,10 +44,6 @@ type Soundscape = CanDispose &
      * making the outside's loops, a little a frame, sounding or not.
      */
     setOutside: (mix: OutsideMix | null, seconds: number) => void;
-    /** What a sound straight in the ear is played into, null while nothing can be heard. */
-    speaker: () => Speaker | null;
-    /** A place in the room for what makes its own sound; null while nothing can be heard. */
-    outlet: () => Outlet | null;
     /** Samples made elsewhere — the voice's — through this room. */
     play: (samples: Float32Array, sampleRate: number, how?: Played) => void;
   };

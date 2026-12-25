@@ -1,15 +1,14 @@
+import { type Gaze, type Painter } from '../../staging';
+import { afarGazeOf, afarOf } from '../../afar';
+import { wiresOf } from '../../wires';
 import type { Beam } from '../../hardware';
-import type { Kit } from '../../kit';
-import type { Gaze } from '../model/sight';
+import { type Kit } from '../../kit';
 import { aboveOf, flatGazeOf, nearOf } from './above';
-import type { Painter } from './actors';
-import { afarGazeOf, afarOf } from './afar';
 import { glyphsOf } from './glyphs';
 import { raisedGazeOf, raisedOf } from './raised';
 import { segmentsOf } from './segments';
 import { towerGazeOf, towerOf } from './tower';
 import { tunnelGazeOf, tunnelOf } from './tunnel';
-import { wiresOf } from './wires';
 
 type Way = {
   /** Paints in dots. */

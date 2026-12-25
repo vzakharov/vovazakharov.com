@@ -2,7 +2,7 @@ import { scaled, unit3 } from '@/gpu/shared/view';
 
 import type { Slot } from '@/arcade/entities/game';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { METRE } from '@/cube/shared/lib/room-shape';
 import {
   blended,
   type Facet,
@@ -21,7 +21,7 @@ import type { Cabinet } from '@/cube/features/decor';
 import type { Placing } from './awake';
 import { GLASS_PARTS } from './glass-parts';
 import { pack, type RoomLook, type Scenery } from './mesh';
-import { centreOf } from './seat';
+import { centreOf, liesFlat } from './seat';
 import { slotOf } from './slot';
 
 /** One machine's faces that its own pictures are on, in the eye's frame. */
@@ -37,18 +37,16 @@ export type Glazing = {
 /** A machine where it stands in the rooms drawn: which game it holds, and its glass in the eye's frame. */
 export type StandingMachine = Placing & {
   slot: Slot;
-  cabinet: Cabinet;
+  built: Cabinet;
   glazing: () => Glazing;
 };
 
-const metres = (m: number): number => m / ROOM_METRES;
-
 /** How far a live face is drawn before the cabinet's own, and the light before what it falls on. */
-const LIVE_BEFORE = metres(0.003);
-const LIGHT_BEFORE = metres(0.002);
+const LIVE_BEFORE = 0.003 * METRE;
+const LIGHT_BEFORE = 0.002 * METRE;
 
 /** The floor's pool of light: how wide, how far out, and how far over the floor. */
-const POOL = { wide: metres(1.3), long: metres(0.85), over: metres(0.003) };
+const POOL = { wide: 1.3 * METRE, long: 0.85 * METRE, over: 0.003 * METRE };
 
 const partOf = (
   { corners, normal, room }: Facet,
@@ -70,7 +68,7 @@ const level = ([x, , z]: Vec3, y: number): Vec3 => [x, y, z];
 
 /** The floor before a cabinet whose glass stands up, lit by it; none under one that lies flat. */
 function poolOf({ room, glass, panel }: Cabinet): Facet[] {
-  if (glass.normal[1] > 0.7) return [];
+  if (liesFlat(glass)) return [];
   const [left, right] = panel.corners;
   const out = unit3(level(glass.normal, 0));
   const across = unit3(level(minus(right, left), 0));
@@ -102,14 +100,14 @@ export function standingIn(
   const stood = (quads: readonly Quad[]): Scenery =>
     pack(inPlace(quads, place), lookOf);
   return cabinets.map((cabinet) => {
-    const { nth, glass, marquee, panel, bands } = cabinet;
+    const { ordinal, glass, marquee, panel, bands } = cabinet;
     const { origin, roomSide } = place;
     return {
-      id: `${roomKey(setting.room)}/${String(nth)}`,
-      slot: slotOf(setting, nth),
-      cabinet,
-      middle: plus(origin, scaled(centreOf(glass), roomSide)),
-      facing: glass.normal,
+      id: `${roomKey(setting.room)}/${String(ordinal)}`,
+      slot: slotOf(setting, ordinal),
+      built: cabinet,
+      centredAt: plus(origin, scaled(centreOf(glass), roomSide)),
+      faces: glass.normal,
       glazing: () => ({
         lit: stood([
           partOf(glass, 'tube', LIVE_BEFORE),
@@ -129,3 +127,6 @@ export function standingIn(
     };
   });
 }
+
+/** Whatever has machines in sight. */
+export type WithMachines = { machines: readonly StandingMachine[] };

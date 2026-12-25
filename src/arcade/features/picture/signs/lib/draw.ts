@@ -1,8 +1,15 @@
 import type { Sign } from '@/arcade/entities/game';
 
-import { type Box, type Canvas, canvasOf, edgesOf, lay } from '../../canvas';
+import {
+  type Box,
+  type Canvas,
+  canvasOf,
+  edgesOf,
+  lay,
+  TURN,
+} from '../../canvas';
 import { INK, isGround } from '../../colour';
-import { type Drawer, type Drawn, lap, slateOn, TURN } from '../model/slate';
+import { type Drawer, type Drawn, lap, slateOn } from '../model/slate';
 import { BETWEEN } from './between';
 
 const DRAWERS: Record<Sign, Drawer> = {

@@ -71,6 +71,17 @@ describe('a sentence', () => {
     assert.ok(misfit.fits.includes('shoot'));
   });
 
+  it('has solid ground dug, whatever is done in it', () => {
+    for (const text of ['gather by touch', 'hunt by shoot', 'grow by trail']) {
+      const { said } = readSentence(`${text} as walk in solid`);
+      const genome = complete(said, rollsOf('1'));
+      assert.ok('aim' in genome);
+      const { board, kinds } = compile(genome, rollsOf('1')) ?? {};
+      const ground = kinds?.[board?.wall ?? 0];
+      assert.ok(ground?.form === 'tile' && ground.dug, text);
+    }
+  });
+
   it('keeps the words it does not know', () => {
     assert.deepEqual(readSentence('gather by sneezing').unknown, ['sneezing']);
   });
