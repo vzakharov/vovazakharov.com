@@ -11,9 +11,6 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 /** When the world's clock starts in every rehearsal. */
 export const FROM = Date.UTC(2026, 11, 23, 12);
 
-/** How fast the clock goes in a scene, against the machine's. */
-export const SLOWLY = 0.1;
-
 /** How long a scene is given to come to what it is about, on the machine's clock. */
 const SCENE_MS = 600_000;
 

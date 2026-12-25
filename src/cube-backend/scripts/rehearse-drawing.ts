@@ -27,7 +27,7 @@ import {
 import { lyingIn, penIn, pinSpotIn, welcomeIn } from '@/cube/features/decor';
 import { sheetIn } from '@/cube/features/happenings';
 
-import { framesIn, FROM, isSo, once, SLOWLY } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { entered, entriesOf } from './lib/rehearsal-heard';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
@@ -41,7 +41,7 @@ const DEEP_FLOOR = Number(flag('floor') ?? '20');
 
 /** The world's seconds at which the paper is looked for, and how long it is to lie still. */
 const LOOKED = (FROM + 600_000) / 1000;
-const STILL = 15;
+const STILL = 10;
 
 const deep = await settingsOf(DEEP_FLOOR, 60);
 
@@ -182,7 +182,7 @@ async function drawnOn(
   });
 }
 
-await rehearsed(async ({ hurry, worldNow, player }) => {
+await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
   const shoot = async (what: string, by = page): Promise<void> =>
@@ -239,14 +239,13 @@ await rehearsed(async ({ hurry, worldNow, player }) => {
   await carrying(({ pens }) => pens === 2, 'The other pen was never taken');
 
   say(`the paper: ${roomKey(sheet.room)}`);
-  // Slowly, for the paper to lie there as long as this machine takes to reach for it.
-  await hurry(LOOKED * 1000, SLOWLY);
+  await hurry(LOOKED * 1000, 0);
   await page.standAt(eyeBy(sheet.room, sheet.found.at, 0.2));
   await page.drawn(2);
   await shoot('the-paper');
   await page.press('KeyE');
   await carrying(({ hasSheet }) => hasSheet, 'The paper was never taken');
-  await hurry(worldNow(), 1);
+  // Off the floor, so that the line is of what is next.
   await reads('to draw');
   await page.drawn(2);
   await shoot('the-paper-taken');

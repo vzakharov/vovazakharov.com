@@ -10,7 +10,7 @@ import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { endOf, type Life } from '@/cube-backend/features/beings';
 
-import { framesIn, isSo, once, SLOWLY } from './rehearsal-cues';
+import { framesIn, isSo, once } from './rehearsal-cues';
 import { beingSeenBy, entered, isOfBeing, newsOf } from './rehearsal-heard';
 import { eyeBy, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, PlayerPage, Rig } from './rehearsal-rig';
@@ -21,6 +21,9 @@ import { say } from '@/kernel/scripts/lib/say';
 
 export const STAGE_FRAMES = framesIn('rehearsal');
 export const FLOOR = Number(flag('floor') ?? '20');
+
+/** How fast the clock goes in a scene, against the machine's. */
+export const SLOWLY = 0.1;
 
 const settings = await settingsOf(FLOOR, 40);
 

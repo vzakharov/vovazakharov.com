@@ -17,7 +17,7 @@ import { decodeAddress, planted, roomAt } from '@/cube/entities/world';
 
 import { type Life, sampled } from '@/cube-backend/features/beings';
 
-import { FROM, once, SLOWLY } from './lib/rehearsal-cues';
+import { FROM, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
 import { eyeOn, inSightOf, openestOn } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
@@ -28,6 +28,7 @@ import {
   lit,
   minuteOn,
   onToAll,
+  SLOWLY,
   stageOf,
 } from './lib/rehearsal-stage';
 
