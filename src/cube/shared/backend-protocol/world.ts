@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { CUBLES, ENTRIES, MOUNT } from './ledger';
+import { STROKES } from './drawing';
+import { CUBLES, ENTRIES, MOUNT, SHEET } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
 import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
 
@@ -9,11 +10,20 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * whoever is signed in, and the last `seq` of the ledger the page starts
  * from. `take` has a room's find. `strike` spends a match of `box`, wherever
  * the player is, and `light` puts the one still burning to the room's
+<<<<<<< HEAD
  * mannequin. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player
  * has watched their death through; `free` gives cubles, where the server's
  * world is a preview. `record` puts the score of the play they were last at on
  * the machine they sit at, whether it was lost or got up from.
+=======
+ * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
+ * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
+ * one of theirs, in a restroom with `strokes` on it. `go` takes the player to
+ * a room of theirs, wherever they are, and `back` to where they were before a
+ * tax still `owed`. `risen` says the player has watched their death through;
+ * `free` gives cubles, where the server's world is a preview.
+>>>>>>> origin/main
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({
@@ -25,6 +35,17 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
+  NUMBERED.extend({
+    do: z.literal('pick'),
+    what: z.enum(['haunted-sheet', 'pen']),
+    room: ROOM_KEY,
+  }),
+  NUMBERED.extend({
+    do: z.literal('pin'),
+    room: ROOM_KEY,
+    sheet: SHEET,
+    strokes: STROKES,
+  }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
@@ -53,6 +74,9 @@ const DENIALS = [
   'no-box',
   'full',
   'empty',
+  'no-sheet',
+  'no-pen',
+  'hung',
   'too-far',
   'dead',
   'not-yours',
@@ -83,6 +107,8 @@ export type WithDeath = { death: Death | null };
 
 /** What a player pays for with no press of theirs: turning up by an address, and coming back from a death. */
 const TAXES = ['teleportation', 'resurrection'] as const;
+
+export type Tax = (typeof TAXES)[number];
 
 const PRICED = z.object({ price: CUBLES.positive() });
 

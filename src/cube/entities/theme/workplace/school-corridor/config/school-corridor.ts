@@ -15,6 +15,7 @@ export const SCHOOL_CORRIDOR: FloorTheme = {
   pillar: 0.025,
   dark: 0.12,
   sound: { footing: 'tile', hum: 100, air: 0.1, echo: 2.2 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'locker', perRoom: 1.5 },
     { thing: 'bench', perRoom: 0.4 },

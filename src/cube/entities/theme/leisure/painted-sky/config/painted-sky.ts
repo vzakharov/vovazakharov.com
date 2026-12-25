@@ -16,6 +16,7 @@ export const PAINTED_SKY: FloorTheme = {
   pillar: 0.02,
   dark: 0.03,
   sound: { footing: 'soft', hum: 0, air: 0.1, echo: 0.9 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'slide', perRoom: 0.7 },
     { thing: 'balloon', perRoom: 0.6 },

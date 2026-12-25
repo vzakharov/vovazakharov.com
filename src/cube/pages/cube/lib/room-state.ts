@@ -1,6 +1,12 @@
 import type { Sides } from '@/cube/shared/lib/sides';
 import type { RoomState } from '@/cube/entities/theme';
-import { isRoom, type Room, stepped, STEPS } from '@/cube/entities/world';
+import {
+  isRoom,
+  type Laid,
+  type Room,
+  stepped,
+  STEPS,
+} from '@/cube/entities/world';
 
 type Side = 0 | 1 | 2 | 3;
 
@@ -17,7 +23,8 @@ const sides = (holds: (side: Side) => boolean): Sides => [
 
 /**
  * What `room` tells its faces about itself and the eight rooms around it,
- * `closedOf` naming a room's closed sides and `lit` whether its lamps work.
+ * `closedOf` naming a room's closed sides, `lit` whether its lamps work and
+ * `isRestroom` whether it is one.
  * Light crosses a corner by way of either room beside it, through two open
  * sides; a room past a closed side is never asked about, so the floor's edge
  * needs no care but for the walls that end on a corner.
@@ -26,6 +33,7 @@ export function roomStateOf(
   room: Room,
   closedOf: (room: Room) => Sides,
   lit: (room: Room) => boolean,
+  isRestroom: Laid['isRestroom'],
 ): RoomState {
   const closed = closedOf(room);
   const through = (side: Side): Room => stepped(room, STEPS[side]);
@@ -51,5 +59,6 @@ export function roomStateOf(
       sides((side) => wallIn(NEXT[side], side)),
       sides((side) => wallIn(BEFORE[side], side)),
     ],
+    isRestroom: isRestroom(room),
   };
 }

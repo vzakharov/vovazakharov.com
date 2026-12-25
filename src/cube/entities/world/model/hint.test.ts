@@ -14,9 +14,15 @@ import { type Hung, wallMount } from './mount';
 import { planted } from './planted';
 import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
+<<<<<<< HEAD
 import { type Room, roomKey } from './room';
 import { parent, stepped, STEPS, type View } from './rooms';
 import { lotSign } from './sale';
+=======
+import { type Room, roomKey, stepped, STEPS } from './room';
+import { parent, type View } from './rooms';
+import { lotSign, type Sold } from './sale';
+>>>>>>> origin/main
 import type { DoorWall } from './wall-frame';
 
 const rolled = maze('8675309');

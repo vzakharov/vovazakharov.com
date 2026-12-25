@@ -47,8 +47,27 @@
     {
       "idx": 6,
       "version": "6",
+<<<<<<< HEAD
       "when": 1798201811660,
       "tag": "0006_versioned-scores",
+=======
+      "when": 1798179203950,
+      "tag": "0006_drawn",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798196173008,
+      "tag": "0007_haunted",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798205741280,
+      "tag": "0008_many-sheets",
+>>>>>>> origin/main
       "breakpoints": true
     }
   ]

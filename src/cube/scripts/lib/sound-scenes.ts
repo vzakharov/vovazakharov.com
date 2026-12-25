@@ -5,7 +5,7 @@ import type { Vec2 } from '@/scene/shared/lib/vec2';
 
 import {
   gustAt,
-  indoors,
+  INDOORS,
   type Listener,
   type OutsideMix,
   outsideMix,
@@ -91,25 +91,15 @@ export function scenesOf(scene: Scene, places: Places): Scenes {
       told: 'under the middle of the cube',
       ...heard(() => ({ at: cube, gaze: 0 })),
     },
-    inside: {
-      begins: 200,
-      seconds: 30,
-      told: 'in the hall for 22 s, then on floor 2',
-      earAt: () => doorway,
-      mixAt: (t) =>
-        indoors(outsideMix(scene, { at: doorway, gaze: Math.PI }, t), {
-          floorsBelow: t < 222 ? 0 : 1,
-        }),
-    },
     entering: {
       begins: 230,
       seconds: 10,
       told: 'in the doorway for 3 s, then over the sill and in',
       earAt: () => doorway,
-      mixAt: (t) => {
-        const outside = outsideMix(scene, { at: doorway, gaze: Math.PI }, t);
-        return t < 233 ? outside : indoors(outside, { floorsBelow: 0 });
-      },
+      mixAt: (t) =>
+        t < 233
+          ? outsideMix(scene, { at: doorway, gaze: Math.PI }, t)
+          : INDOORS,
     },
     gust: {
       begins: gust - 20,

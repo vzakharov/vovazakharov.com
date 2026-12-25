@@ -18,6 +18,8 @@ const NONE: Asking = { asking: false, refusal: null };
 /** What a refusal is worded by, and the world's being out of reach. */
 export type Denials = (typeof COPY)['denials'] & Record<Denial, string>;
 
+export type WithDenials = { denials: Denials };
+
 /** Asks things of the world, one at a time, and holds what came of the last until `forget`. */
 export function useAsked(denials: Denials) {
   const [asked, setAsked] = useState(NONE);

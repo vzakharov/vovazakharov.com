@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   doerOf,
+  ENTRY,
   type Entry,
   isOfScores,
   type Ledger,
@@ -40,6 +41,15 @@ const PLAYED: ScoredAt = {
 };
 
 const undone = (thing: string) => ({ about: 'undone', thing }) as const;
+
+describe('an entry', () => {
+  it('has a receipt wherever a player changed the world', () => {
+    const without = ENTRY.options.flatMap(({ shape }) =>
+      'receipt' in shape ? [] : [shape.about.value],
+    );
+    assert.deepEqual(without, ['player', 'undone']);
+  });
+});
 
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {

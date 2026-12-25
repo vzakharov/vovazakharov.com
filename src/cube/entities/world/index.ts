@@ -4,6 +4,20 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+<<<<<<< HEAD
+=======
+export {
+  type Altered,
+  alteredBy,
+  type Emptied,
+  type Held,
+  type Meddled,
+  type Purse,
+  purseOf,
+  UNALTERED,
+  type WithAltered,
+} from './model/altered';
+>>>>>>> origin/main
 export { armsHand } from './model/arms-hand';
 export {
   arrivedHome,
@@ -28,12 +42,18 @@ export {
   type Doors,
   doorSides,
   EXIT,
+  type Laid,
   mazeDoored,
   wallsAround,
   withOpen,
 } from './model/doorway';
-export { eastKind, type Opened, openingsOf } from './model/doorways';
-export { chargeFor, type Find, type Left, pocketed } from './model/find';
+export {
+  type Find,
+  type Gifted,
+  type Left,
+  pocketed,
+  purchaseOf,
+} from './model/find';
 export {
   descend,
   DROP,
@@ -73,25 +93,24 @@ export { landingsSeen } from './model/landing';
 export { loft } from './model/loft';
 export {
   burningAt,
-  looseAt,
   MATCH,
   type MatchAt,
+  matchAt,
   matchQuads,
 } from './model/match';
-export {
-  type Drawn,
-  lyingAt,
-  MATCHBOX,
-  type MatchboxAt,
-  matchboxQuads,
-} from './model/matchbox';
+export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
 export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,
   type BoardShape,
   type Hung,
+  type HungFlat,
   type SignMount,
 } from './model/mount';
+export { ownPen, ownSheet } from './model/own';
+export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
+export { PEN_SHAPES } from './model/pen-build';
+export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
@@ -123,15 +142,15 @@ export type {
   Spotted,
   Standing,
   Stationed,
+  ThingAt,
   WallMounted,
 } from './model/pose';
 export {
-  fineOf,
-  HOME_TAX,
-  matchboxPriceOf,
-  matchesPriceOf,
-  RESURRECTION_TAX,
-  teleportTaxAfter,
+  BOX_IN_MATCHES,
+  type Levy,
+  priceOf,
+  type Purchase,
+  taxOf,
 } from './model/price';
 export {
   blended,
@@ -145,7 +164,9 @@ export {
   type Quad,
   squared,
   UP,
+  type WithQuads,
 } from './model/quad';
+export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
   type Cell,
   type Floored,
@@ -154,6 +175,9 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type Step,
+  stepped,
+  STEPS,
 } from './model/room';
 export { calledAs, roomNumber } from './model/room-number';
 export {
@@ -164,9 +188,6 @@ export {
   type Sight,
   sight,
   slabRooms,
-  type Step,
-  stepped,
-  STEPS,
   straightSteps,
   type View,
   withBelow,
@@ -177,7 +198,6 @@ export {
   isViewers,
   type Lots,
   lotSign,
-  priceOf,
   type Sign,
   type Signed,
   signFacets,
@@ -187,6 +207,15 @@ export {
   type WithLots,
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
+export {
+  looseKey,
+  type LooseSheet,
+  SHEET_SIZE,
+  SHEET_TACK,
+  sheetBack,
+  sheetFacets,
+  sheetKey,
+} from './model/sheet';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export {
   type Joined,
@@ -195,9 +224,11 @@ export {
   suiteOf,
   suitesOf,
 } from './model/suite';
+export { isOpenable, lyingAt, type Takeable } from './model/takeable';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
-export { mazeWalls, type Walls } from './model/walls';
+export { eastKind, type Opened, openingsOf } from './model/wall-kinds';
+export type { Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';
 export type { Vec3 } from '@/gpu/shared/view';

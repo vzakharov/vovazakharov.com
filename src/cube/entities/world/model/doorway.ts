@@ -3,35 +3,41 @@ import { CEILING_HEIGHT, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Sides as RoomSides } from '@/cube/shared/lib/sides';
 
 import { doorFrame, type Facing } from './door';
-import { eastKind, southKind } from './doorways';
 import type { RolledMaze } from './maze';
 import { isPortal } from './portal';
 import type { Quad } from './quad';
-import type { Room } from './room';
+import { restroomIn } from './restroom';
+import { type Room, STEPS } from './room';
 import {
   type DoorWall,
   isInnerWall,
   isSameWall,
   leaning,
+  wallAcross,
   wallFrame,
 } from './wall-frame';
+import { eastKind, southKind } from './wall-kinds';
 import { mazeWalls, type Walls } from './walls';
 
 export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
+/** A floor's walls and doors, and which of its rooms are restrooms. */
+export type Laid = Doored & { isRestroom: (room: Room) => boolean };
+
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
-export const wallsAround = ({
-  n,
-  x,
-  y,
-}: Room): readonly [Facing, Facing, Facing, Facing] => [
-  { n, x, y, isEast: true, toward: 1 },
-  { n, x, y, isEast: false, toward: 1 },
-  { n, x: x - 1n, y, isEast: true, toward: -1 },
-  { n, x, y: y - 1n, isEast: false, toward: -1 },
-];
+export function wallsAround(
+  room: Room,
+): readonly [Facing, Facing, Facing, Facing] {
+  const [east, south, west, north] = STEPS;
+  return [
+    { ...wallAcross(room, east), toward: 1 },
+    { ...wallAcross(room, south), toward: 1 },
+    { ...wallAcross(room, west), toward: -1 },
+    { ...wallAcross(room, north), toward: -1 },
+  ];
+}
 
 export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
   const [east, south, west, north] = wallsAround(room);
@@ -42,7 +48,8 @@ export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
  * `rolled`'s walls and doors, a portal's among them: a wall touching a room
  * outside its floor is no door.
  */
-export const mazeDoored = (rolled: RolledMaze): Doored => ({
+export const mazeDoored = (rolled: RolledMaze): Laid => ({
+  isRestroom: (room) => restroomIn(rolled, room) !== null,
   ...mazeWalls(rolled),
   isDoor: (wall) => {
     const { n, x, y, isEast } = wall;

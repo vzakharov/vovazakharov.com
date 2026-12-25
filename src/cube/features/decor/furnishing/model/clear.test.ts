@@ -34,6 +34,9 @@ const HOLED: Room = { n: 4, x: 0n, y: 0n };
 
 const NO_DOORS = [false, false, false, false] as const;
 
+/** The rest of a setting, which no clear zone depends on. */
+const PLAIN = { grain: 0, isRestroom: false };
+
 describe('shelfSpot', () => {
   it('is where the world mounts the shelf', () => {
     for (const room of ROOMS) {
@@ -41,7 +44,7 @@ describe('shelfSpot', () => {
         const closed = closedSides(walls, room);
         const doors = doorSides(walls, room);
         const { at, mount } = shelfOf(rolled, room, hole);
-        const spot = shelfSpot({ room, closed, doors, hole, grain: 0 });
+        const spot = shelfSpot({ room, closed, doors, hole, ...PLAIN });
         assert.ok(spot);
         const [u, v] = spot;
         // A post stands a little in from the corner its shelf is filed under.
@@ -54,7 +57,7 @@ describe('shelfSpot', () => {
   it('is nowhere in a room with no hole', () => {
     const closed = [true, true, true, true] as const;
     assert.equal(
-      shelfSpot({ room: HOLED, closed, doors: NO_DOORS, hole: null, grain: 0 }),
+      shelfSpot({ room: HOLED, closed, doors: NO_DOORS, hole: null, ...PLAIN }),
       null,
     );
   });
@@ -71,7 +74,7 @@ describe('clearZones', () => {
     closed: [true, false, true, true],
     doors: NO_DOORS,
     hole: { qx: 1, qy: 0 },
-    grain: 0,
+    ...PLAIN,
   });
   const taken = (x: number, y: number, z: number) =>
     zones.some((zone) => overlap(point(x, y, z), zone));
@@ -105,7 +108,7 @@ describe('the way in', () => {
       closed: shut,
       doors: NO_DOORS,
       hole: null,
-      grain: 0,
+      ...PLAIN,
     });
   /** A point just inside the doorway's middle, a hand above the floor. */
   const sill = (() => {
@@ -130,7 +133,7 @@ describe('the way in', () => {
 describe('a door', () => {
   const shut = [true, true, true, true] as const;
   const zonesOf = (doors: typeof shut | typeof NO_DOORS) =>
-    clearZones({ room: HOLED, closed: shut, doors, hole: null, grain: 0 });
+    clearZones({ room: HOLED, closed: shut, doors, hole: null, ...PLAIN });
   const taken = (
     doors: typeof shut | typeof NO_DOORS,
     x: number,

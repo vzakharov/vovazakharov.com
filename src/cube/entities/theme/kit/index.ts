@@ -7,9 +7,21 @@ export { LIGHT } from './lib/light.shader.generated';
 export { LUMA } from './lib/luma.shader.generated';
 export { MATH } from './lib/math.shader.generated';
 export { ordinary } from './lib/ordinary';
+export { RESTROOM } from './lib/restroom.shader.generated';
 export { SCENE } from './lib/scene.shader.generated';
 export { STUFF } from './lib/stuff.shader.generated';
 export { type Shrub, sunlit } from './lib/sun';
 export { roomFlags, type RoomState } from './model/flags';
-export { type Floors, floorSource, type FloorTheme } from './model/theme';
+export {
+  type Counter,
+  type RestroomScheme,
+  restroomScheme,
+  schemeNumber,
+} from './model/schemes';
+export {
+  type Floors,
+  floorSource,
+  type FloorTheme,
+  type Furnished,
+} from './model/theme';
 export { type Wgsl, wgsl } from '@/gpu/shared/shader';

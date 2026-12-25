@@ -13,11 +13,18 @@ export {
   swingingOf,
   type Ways,
 } from './model/door';
-export { type Helped, LOOKED_OVER_BY } from './model/drawer';
+export { LOOKED_OVER_BY } from './model/drawer';
 export { rise } from './model/ease';
-export { type Found, foundAfter, foundOf, reachedFor } from './model/found';
+export {
+  type Found,
+  foundAfter,
+  foundOf,
+  isSpread,
+  reachedFor,
+  type WithFound,
+} from './model/found';
 export { plantedHoled, plantedHoledOf } from './model/holed';
-export { lighting, outOf, putTo } from './model/lighting';
+export { lighting, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
   boxOut,
@@ -32,6 +39,7 @@ export {
   strokeOf,
   type WithMatch,
 } from './model/match';
+export { pinning, pinTo } from './model/pinning';
 export {
   type Acting,
   askedOf,
@@ -46,11 +54,15 @@ export {
   type Taking,
 } from './model/player';
 export { canPress } from './model/press';
+export { outOf } from './model/putting';
 export {
   type Answered,
+  type Holding,
   type Input,
   type MatchOrder,
+  type Papered,
   type Said,
+  type Spread,
   step,
   STILL,
   strideOf,
@@ -59,6 +71,7 @@ export {
   type Touched,
   turned,
   WALK_STRIDE,
+  type WithSheet,
 } from './model/step';
 export {
   canTake,

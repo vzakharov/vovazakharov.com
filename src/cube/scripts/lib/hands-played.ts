@@ -1,10 +1,18 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+<<<<<<< HEAD
 import { UNALTERED } from '@/cube/entities/ledger';
+=======
+import type { Drawing } from '@/cube/shared/backend-protocol';
+>>>>>>> origin/main
 import {
-  type Find,
   portalNear,
   type Pose,
+<<<<<<< HEAD
+=======
+  type Takeable,
+  UNALTERED,
+>>>>>>> origin/main
   type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet, POINTS_WITHIN } from '@/cube/features/happenings';
@@ -17,6 +25,7 @@ import {
   plantedWalls,
   play,
   type Player,
+  sheetOf,
   standingAt,
   STILL,
 } from '@/cube/features/player';
@@ -45,7 +54,7 @@ export function frameAt(
  */
 export function takenFind(
   pose: Pose,
-  find: Find,
+  find: Takeable,
   moving: Partial<Input> = {},
 ): Player[] {
   const ANSWERED_AFTER = 0.3;
@@ -63,7 +72,7 @@ export function takenFind(
       use: played.length === 1,
       told: waited > ANSWERED_AFTER ? 'done' : null,
     };
-    const around = { ...NONE_AROUND, find };
+    const around = { ...NONE_AROUND, finds: [find] };
     played.push(play(was, input, PLAYED_FRAME, plantedWalls, null, around));
   } while (played.at(-1)?.found !== null);
   return played;
@@ -73,15 +82,19 @@ export const stagedHands = (
   player: Player,
   taken: readonly string[] = [],
   halfAcross?: number,
-) =>
-  [
+  drawing: Drawing = [],
+) => {
+  const held = sheetOf(player, halfAcross);
+  return [
     player.pose,
     {
       moving: handsOf(player, halfAcross),
+      sheet: held && { ...held, drawing },
       emptied: taken,
       handLight: glowOf(player),
     },
   ] as const;
+};
 
 /** The matchbox in the hands of the scenes a match is struck in. */
 const BOX = '9/1/3';

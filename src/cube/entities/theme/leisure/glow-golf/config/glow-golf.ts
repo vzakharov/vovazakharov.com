@@ -16,6 +16,7 @@ export const GLOW_GOLF: FloorTheme = {
   pillar: 0.02,
   dark: 0,
   sound: { footing: 'carpet', hum: 60, air: 0.15, echo: 0.5 },
+  strewn: ['pencil'],
   decor: [
     { thing: 'traffic-cone', perRoom: 0.6 },
     { thing: 'barrel', perRoom: 0.5 },

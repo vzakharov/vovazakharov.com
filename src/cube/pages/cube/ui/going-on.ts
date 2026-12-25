@@ -52,7 +52,7 @@ export function goingOn(
       room.n,
       clock,
       portalNear,
-      world.mannequins,
+      world,
       held !== null && roomKey(room) === held,
     );
     quads.push(...now.quads);

@@ -21,8 +21,13 @@ import {
   wayOut,
 } from '@/cube/entities/world';
 
+<<<<<<<< HEAD:src/cube/features/decor/furnishing/model/cctv.ts
 import { toolsFor } from '../../tools';
 import { carriedQuads, type Mapping, yawed } from '../lib/carry';
+========
+import { carriedQuads, type Mapping, yawed } from '../../place';
+import { toolsFor } from '../../tools';
+>>>>>>>> origin/main:src/cube/features/decor/room/model/cctv.ts
 
 /** A camera over somebody's suite: the room it hangs in, the point it turns about there, and its gaze at rest. */
 export type Cctv = Stationed & Gazing;

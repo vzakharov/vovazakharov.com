@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Find } from '@/cube/entities/world';
+import {
+  dot,
+  type Facet,
+  minus,
+  plus,
+  type Takeable,
+  times,
+  type Vec3,
+} from '@/cube/entities/world';
 
-import { askedOf, type Input, type Player, standingAt } from '../body';
+import { askedOf, foundOf, type Input, type Player, standingAt } from '../body';
 import { type Around, NONE_AROUND, play } from '../play';
 import { allOpen, fire, FRAME, room, use } from '../play.test-kit';
 import {
@@ -21,20 +29,34 @@ import {
   stagesOf,
   through,
 } from './matches.test-kit';
-import { handsOf } from './sight';
+import { handsOf, sheetOf } from './sight';
 
-const matchbox: Find = {
-  room,
-  at: [0.4, 0.16, 0.5],
-  yaw: 0.4,
-  as: 'matchbox',
-  matches: 2,
-};
-const withBox: Around = { ...NONE_AROUND, find: matchbox };
-const withMatch: Around = {
-  ...NONE_AROUND,
-  find: { ...matchbox, as: 'matches', matches: 1 },
-};
+const lying = { room, at: [0.4, 0.16, 0.5], yaw: 0.4 } as const;
+const having = (find: Takeable): Around => ({ ...NONE_AROUND, finds: [find] });
+
+const withBox = having({ ...lying, as: 'matchbox', matches: 2 });
+const withMatch = having({ ...lying, as: 'matches', matches: 1 });
+const withPen = having({ ...lying, as: 'pen', kind: 'ballpoint', ink: 0 });
+const withSheet = having({
+  ...lying,
+  at: [0.4, 0, 0.5],
+  as: 'haunted-sheet',
+  beat: 0,
+});
+
+/** How far `at` is from the nearest point of a rectangle. */
+function apartFrom({ corners: [a, b, , d] }: Facet, at: Vec3): number {
+  const out = minus(at, a);
+  let nearest = a;
+  for (const side of [minus(b, a), minus(d, a)]) {
+    const share = dot(out, side) / dot(side, side);
+    nearest = plus(nearest, times(side, Math.min(1, Math.max(0, share))));
+  }
+  return Math.hypot(...minus(at, nearest));
+}
+
+const skinOf = (player: Player): number =>
+  cornersOf(handsOf(player), 'skin').length;
 
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
@@ -71,6 +93,23 @@ describe('taking a find', () => {
     assert.ok(played.every((player) => !holds(handsOf(player), 'paper')));
     assert.ok(played.some((player) => holds(handsOf(player), 'wood')));
     assert.deepEqual(cuesOf(played), [{ cue: 'match', does: 'comes up' }]);
+  });
+
+  it('has a pen’s cap off and on again, held all the while', () => {
+    const played = acted(withPen, () => ({ told: 'done' }));
+    assert.deepEqual(cuesOf(played), [{ cue: 'cap' }]);
+    const off = played
+      .flatMap(({ found }) => (found === null ? [] : [foundOf(found)]))
+      .filter(({ drawn }) => drawn > 0);
+    assert.ok(off.some(({ drawn }) => drawn === 1));
+    assert.ok(off.every(({ helping }) => helping === 1));
+  });
+
+  it('has a sheet up in both hands', () => {
+    const played = acted(withSheet, () => ({ told: 'done' }));
+    const alone = skinOf(played[5] ?? beside);
+    assert.ok(alone > 0);
+    assert.ok(played.some((player) => skinOf(player) === 2 * alone));
   });
 
   it('comes away empty when refused', () => {
@@ -137,19 +176,21 @@ describe('taking a find on the move', () => {
   });
 
   it('has it in the hand from when the world gives it, however far the body runs meanwhile', () => {
-    const played = acted(withBox, () => ({ ...told, ...run }));
-    for (const player of played.filter((_, frame) => frame % 6 === 0)) {
-      const quads = handsOf(player);
-      const [box, skin] = [cornersOf(quads, 'paper'), cornersOf(quads, 'skin')];
-      if (box.length === 0) continue;
-      let apart = Infinity;
-      for (const a of box) {
-        for (const b of skin) {
-          const [east, up, south] = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-          apart = Math.min(apart, Math.hypot(east, up, south));
-        }
+    for (const around of [withBox, withSheet]) {
+      const played = acted(around, () => ({ ...told, ...run }));
+      for (const player of played.filter((_, frame) => frame % 12 === 0)) {
+        const quads = handsOf(player);
+        const paper =
+          sheetOf(player)?.facets ??
+          quads.filter(({ surface }) => surface === 'paper');
+        if (paper.length === 0) continue;
+        const apart = Math.min(
+          ...cornersOf(quads, 'skin').map((at) =>
+            Math.min(...paper.map((quad) => apartFrom(quad, at))),
+          ),
+        );
+        assert.ok(apart < 0.002, `apart by ${String(apart)}`);
       }
-      assert.ok(apart < 0.002, `apart by ${String(apart)}`);
     }
   });
 

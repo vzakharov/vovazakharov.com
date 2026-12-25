@@ -8,18 +8,14 @@ import {
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   arrivedHome,
-  chargeFor,
   endsOf,
-  fineOf,
   holesOf,
-  HOME_TAX,
   lotSign,
   parent,
   planted,
   pocketed,
   portalNear,
-  priceOf,
-  RESURRECTION_TAX,
+  purchaseOf,
   type Room,
   roomAt,
   roomKey,
@@ -43,6 +39,7 @@ import {
   settingAt,
   WIRE_S,
 } from './floor';
+import { picking, pinning } from './jotting';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -69,7 +66,7 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
       endsOf(known),
     );
     if (sign === null) return 'nothing-there';
-    const receipt = bought(floor, orderer, priceOf(room.n));
+    const receipt = bought(floor, orderer, ['room', room.n]);
     if (typeof receipt === 'string') return receipt;
     // The world's own mount, whatever the page's was worked out from.
     const mount = pick(sign, 'at', 'facing', 'onPost');
@@ -103,7 +100,7 @@ async function taking(
     const got = pocketed(had, find);
     if (typeof got === 'string') return got;
     const { gained, matchboxes } = got;
-    const receipt = bought(floor, orderer, chargeFor(find, gained));
+    const receipt = bought(floor, orderer, purchaseOf(find, gained));
     if (typeof receipt === 'string') return receipt;
     write({ ...ledger.pocketOf(account), matchboxes });
     if (!isWelcome)
@@ -150,7 +147,7 @@ async function lighting(
     const burntFor = (epochMs - (match?.epochMs ?? -Infinity)) / 1000;
     if (match?.box !== box || burntFor > MATCH_BURNS_FOR + WIRE_S)
       return 'no-match';
-    const receipt = bought(floor, orderer, fineOf(room.n));
+    const receipt = bought(floor, orderer, ['mannequin', room.n]);
     if (typeof receipt === 'string') return receipt;
     write({ about: 'mannequin', room: key, beat: null, receipt });
     const { beat, chance } = standing;
@@ -176,7 +173,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, HOME_TAX);
+    const denied = charged(floor, account, { on: 'teleportation' });
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
@@ -201,6 +198,12 @@ export async function readied(
     case 'go': {
       return going(roomAt(order.room), floor);
     }
+    case 'pick': {
+      return picking(order, floor);
+    }
+    case 'pin': {
+      return pinning(order, floor);
+    }
     case 'strike': {
       const { box } = order;
       return ({ account, epochMs }) => {
@@ -214,7 +217,7 @@ export async function readied(
         // Said by every page it was watched on, and paid for once.
         if (floor.ledger.deathOf(account) === null) return null;
         floor.ledger.rise(account);
-        levied(floor, account, { on: 'resurrection', price: RESURRECTION_TAX });
+        levied(floor, account, { on: 'resurrection' });
         return null;
       };
     }

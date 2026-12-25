@@ -21,7 +21,7 @@ export {
   BEACH,
   gustAt,
   heardFrom,
-  indoors,
+  INDOORS,
   type Layer,
   type Listener,
   type OutsideMix,

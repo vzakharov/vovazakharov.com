@@ -4,8 +4,13 @@ import { describe, it } from 'node:test';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Room } from '@/cube/entities/world';
 
+<<<<<<<< HEAD:src/cube/features/decor/furnishing/model/parts.test.ts
 import { toolsFor } from '../../tools';
 import { type Bounds, boundsOf } from './clear';
+========
+import { type Bounds, boundsOf } from '../../place';
+import { toolsFor } from '../../tools';
+>>>>>>>> origin/main:src/cube/features/decor/room/model/parts.test.ts
 import { partsOf } from './parts';
 
 const ROOM: Room = { n: 1, x: 0n, y: 0n };

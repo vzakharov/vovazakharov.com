@@ -28,8 +28,9 @@ export const floorsIn = (sceneries: readonly Scenery[]): number[] => [
 ];
 
 /**
- * Each corner's place across its face: a facet's corners start at the bottom
- * left of what is drawn on it, and a texture's rows run top down.
+ * Each corner's place across the picture its face shows the whole of: a facet's
+ * corners start at the bottom left of what is drawn on it, and a texture's rows
+ * run top down.
  */
 const TEX = [
   [0, 1],
@@ -68,7 +69,8 @@ export function pack(
   const words = new Uint32Array(data);
   const ranges: FloorRange[] = [];
   let at = 0;
-  for (const { corners, normal, normals, room, surface, paint } of sorted) {
+  for (const quad of sorted) {
+    const { corners, normal, normals, printed, room, surface, paint } = quad;
     const { origin, roomSide: side, seed, flags, cell } = lookOf(room);
     const kind = SURFACES.indexOf(surface);
     const range = ranges.at(-1);
@@ -78,7 +80,7 @@ export function pack(
     for (const corner of FAN) {
       const [x, y, z] = corners[corner];
       const [nx, ny, nz] = normals?.[corner] ?? normal;
-      const [u, v] = TEX[corner];
+      const [u, v] = printed?.[corner] ?? TEX[corner];
       // Word by word: a list made for each field costs more than all the rest,
       // on every frame something moves.
       floats[at + AT.position] = x;

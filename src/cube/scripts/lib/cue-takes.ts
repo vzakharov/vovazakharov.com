@@ -26,6 +26,8 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
   ),
   ['matchbox', { kind: 'matchbox' }],
   ['match-found', { kind: 'match-found' }],
+  ['cap', { kind: 'cap' }],
+  ['sheet', { kind: 'sheet' }],
   ['strike-fails', { kind: 'strike', catches: false }],
   ['strike-catches', { kind: 'strike', catches: true }],
   ['blow-out', { kind: 'blow-out' }],

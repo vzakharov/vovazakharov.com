@@ -34,4 +34,10 @@ describe('canPress', () => {
     assert.equal(canPress(pose(0.7, 0.5, Math.PI), SIGN), false);
     assert.equal(canPress(pose(0.7, 0.5, Math.PI / 2), SIGN), false);
   });
+
+  it('does not press what is mounted on the far side of a partition', () => {
+    const across = { ...SIGN, at: { u: 0.5, v: 0.5 } };
+    assert.equal(canPress(pose(0.3, 0.5, 0), across), true);
+    assert.equal(canPress(pose(0.7, 0.5, Math.PI), across), false);
+  });
 });

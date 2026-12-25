@@ -10,12 +10,14 @@ import {
   base64url,
   type Death,
   type Denial,
+  type Inked,
   type News,
   type Presence,
   type Seated,
   type Seating,
 } from '@/cube/shared/backend-protocol';
 import {
+  type Gifted,
   type Left,
   priceOf,
   type Room,
@@ -146,14 +148,20 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
+<<<<<<< HEAD
     /** Has its player do something at an arcade machine. */
     sit: async (said: Seating): Promise<void> =>
       guest.hear(JSON.stringify(said)),
     /** All it was told of machines. */
     machines: () => told.filter((event) => 'seat' in event),
     /** The cubles it was last told it has, and its matchboxes. */
+=======
+    /** The cubles it was last told it has, and all it carries. */
+>>>>>>> origin/main
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
+    pens: () => purse()?.pens,
+    sheets: () => purse()?.hauntedSheets,
   };
 }
 
@@ -209,6 +217,8 @@ type Standing = {
   inhabited?: (reach: Reach) => Beings;
   /** What lies in each room, in place of a matchbox with two matches. */
   finds?: (room: Room) => Left;
+  /** What pen lies in each room, in place of none. */
+  pens?: (room: Room) => (Inked & Gifted) | null;
   /** What its SQL held before a migration of it. */
   old?: Old;
 };
@@ -221,6 +231,7 @@ export function standing({
   isLive = false,
   inhabited,
   finds = () => BOX_OF_TWO,
+  pens = () => null,
   old,
 }: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url), old);
@@ -252,6 +263,10 @@ export function standing({
         at: [0.5, 0, 0.5],
         yaw: 0,
       }),
+      penIn: ({ room }) => {
+        const pen = pens(room);
+        return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0, as: 'pen' };
+      },
       givesFreely: !isLive,
       log: logger(sink, {}),
       clock: () => clock.now,
@@ -283,6 +298,8 @@ export function standing({
     },
     /** All `GET /ledger` answers with. */
     entries: () => world.entries(),
+    /** All `GET /drawing` answers with for the restroom of key `room`. */
+    drawnIn: (room: string) => world.drawnIn(room),
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
     retire: (...ids: string[]) => {
       world.forget(
@@ -337,7 +354,10 @@ export async function ownerOf(
 ) {
   const page = await signedIn(id);
   await page.stand(LOT);
-  await page.ask({ do: 'free', count: priceOf(LOT.n) - FIRST_GIFT + left });
+  await page.ask({
+    do: 'free',
+    count: priceOf('room', LOT.n) - FIRST_GIFT + left,
+  });
   const room = roomKey(LOT);
   assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
   assert.equal(page.balance(), left);

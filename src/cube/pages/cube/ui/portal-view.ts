@@ -5,6 +5,7 @@ import {
   type Ajar,
   beyondOf,
   doorFrame,
+  type Emptied,
   type Facing,
   farSideOf,
   type Pose,
@@ -22,7 +23,6 @@ import { doorwayOpening, seenBeyond } from '../lib/portal-frame';
 import {
   build,
   type Building,
-  type Emptied,
   type Mesh,
   type Meshed,
   type RoomsInView,

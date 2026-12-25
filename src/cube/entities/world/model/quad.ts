@@ -17,12 +17,16 @@ type Four<T> = readonly [T, T, T, T];
  * One flat face, its corners counter-clockwise seen from the side `normal`
  * points to, and the room it faces into, whose light falls on it. A face that
  * is a patch of a curved surface carries that surface's normal at each corner
- * in `normals`, and is lit as the curve.
+ * in `normals`, and is lit as the curve. One that shows a part of a picture has
+ * in `printed` where on it each corner is, 0 to 1 from its left edge and down
+ * from its top; the whole of it lies across any other, the first corner at the
+ * bottom left.
  */
 export type Facet = InRoomOf & {
   corners: Four<Vec3>;
   normal: Vec3;
   normals?: Four<Vec3>;
+  printed?: Four<readonly [across: number, down: number]>;
 };
 
 /** What a face is made of: `surface`, tinted `paint` (`0xRRGGBB`) where that takes a tint. */
@@ -30,6 +34,9 @@ export type Stuff = { surface: Surface; paint?: number };
 
 /** A facet and what it is made of. */
 export type Quad = Facet & Stuff;
+
+/** Something made of quads. */
+export type WithQuads = { quads: Quad[] };
 
 export const UP: Vec3 = [0, 1, 0];
 

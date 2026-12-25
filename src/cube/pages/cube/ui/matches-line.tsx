@@ -62,7 +62,7 @@ export function PriceTag({ tag, copy, cubles, onShown }: PriceTagProps) {
       aria-live="polite"
     >
       {copy.tags[tag.on]}
-      {tag.on !== 'welcome' && (
+      {tag.price > 0 && (
         <>
           {' '}
           <Cubles sum={tag.price} label={cubles} />

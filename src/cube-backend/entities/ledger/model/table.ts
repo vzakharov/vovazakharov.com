@@ -5,7 +5,12 @@ import {
   text,
 } from 'drizzle-orm/sqlite-core';
 
-import type { Death, Entry, Location } from '@/cube/shared/backend-protocol';
+import type {
+  Death,
+  Drawing,
+  Entry,
+  Location,
+} from '@/cube/shared/backend-protocol';
 
 // The tables of the world every player shares, each account named by its
 // public ID. `pnpm db:cube:codegen` writes their migrations from here.
@@ -16,6 +21,16 @@ export const entry = sqliteTable('entry', {
   thing: text().primaryKey(),
   seq: integer().notNull().unique(),
   entry: text({ mode: 'json' }).$type<Entry>().notNull(),
+});
+
+/**
+ * The strokes of each drawing the ledger has: beside it, since the ledger is
+ * copied to the repository for good and loaded whole by every page.
+ */
+export const drawn = sqliteTable('drawn', {
+  /** The restroom it hangs in, by its key. */
+  room: text().primaryKey(),
+  strokes: text({ mode: 'json' }).$type<Drawing>().notNull(),
 });
 
 // What only the server knows of a player.

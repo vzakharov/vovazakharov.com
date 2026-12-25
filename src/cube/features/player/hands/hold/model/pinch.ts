@@ -123,3 +123,15 @@ export const pinchingHand = (
 /** The way from the forefinger's pad to the thumb's in a hand of `axes`, unit. */
 export const acrossPinch = (axes: Axes): Vec3 =>
   unit(inAxes(axes, minus(SHUT.thumb, SHUT.forefinger)));
+
+/**
+ * The way the palm of a `side` hand whose fingers run `along` faces for its
+ * thumb to be on the `thumbward` face of what it pinches, as nearly as `along`
+ * lets it.
+ */
+export function palmFor(along: Vec3, thumbward: Vec3, side: WhichHand): Vec3 {
+  const [, across, through] = minus(SHUT.thumb, SHUT.forefinger);
+  const to = squared(thumbward, along);
+  const aside = times(cross(along, to), side === 'right' ? -across : across);
+  return unit(plus(times(to, through), aside));
+}

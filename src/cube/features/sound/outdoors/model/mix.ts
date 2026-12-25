@@ -43,15 +43,11 @@ export type Ears = { leftEar: number; rightEar: number };
 
 /**
  * The outside at one moment, for one ear: every layer's level, and the pitch
- * in hertz above which the sea and the wind are cut off — everything, in the
- * open; little, through a wall. The hum goes through the wall, and has a
- * pitch of its own above which it is cut: all of it outside, closing to
- * nothing in the first steps past the doorway.
+ * in hertz above which it is cut off — nothing is, in the open.
  */
 export type OutsideMix = {
   layers: Record<Layer, Ears>;
   muffle: number;
-  humMuffle: number;
 };
 
 /** `muffle` in the open: nothing is cut. */
@@ -205,42 +201,15 @@ export function outsideMix(
       under: both(LEVELS.under * beneath),
     },
     muffle: OPEN_AIR,
-    humMuffle: OPEN_AIR,
   };
 }
-
-/** Where an ear is inside the cube: the floors between it and floor 1. */
-export type Indoors = { floorsBelow: number };
-
-/** The hum below the entrance hall, against the hum at the wall outside. */
-const HUM_BELOW = 0.25;
-
-/** The pitch the filters are shut to once an ear is over the sill. */
-const SHUT = 50;
 
 /**
- * `mix` — what an ear standing at the doorway would hear — as an ear inside
- * hears it. Over the sill the sea and the wind are gone at once, their filter
- * shut so the mixer's easing closes them as a falling sweep that ends in
- * silence; the entrance hall has no hum either, and the floors below have
- * their own, from nowhere, being in the walls.
+ * What an ear over the sill hears of the outside: nothing. The filters are shut
+ * rather than left open on silence, so the mixer's easing closes every layer as
+ * a falling sweep.
  */
-export function indoors(
-  { layers }: OutsideMix,
-  { floorsBelow }: Indoors,
-): OutsideMix {
-  const within =
-    floorsBelow > 0
-      ? HUM_BELOW *
-        0.5 ** (floorsBelow - 1) *
-        Math.hypot(layers.hum.leftEar, layers.hum.rightEar)
-      : 0;
-  return {
-    layers: {
-      ...perLayer(() => both(0)),
-      hum: both(within / Math.SQRT2),
-    },
-    muffle: SHUT,
-    humMuffle: floorsBelow > 0 ? OPEN_AIR : SHUT,
-  };
-}
+export const INDOORS: OutsideMix = {
+  layers: perLayer(() => both(0)),
+  muffle: 50,
+};

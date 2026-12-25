@@ -15,6 +15,8 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
+import { type Turn, vesselFaces } from './vessel';
+
 /** A flat four-cornered piece, counter-clockwise seen from its face, in metres. */
 export type Sheet = readonly [Vec3, Vec3, Vec3, Vec3];
 
@@ -186,6 +188,24 @@ export function toolsFor(room: Room) {
         paint,
       );
     },
+
+    /** The skin through `turns`, `sides` faces round: `vesselFaces`'s. */
+    vessel: (
+      turns: readonly Turn[],
+      sides: number,
+      surface: Surface,
+      paint?: number,
+    ): Quad[] =>
+      vesselFaces(turns, sides).map(
+        ({ corners: [a, b, c, d], normal, normals }) => ({
+          corners: [inRoom(a), inRoom(b), inRoom(c), inRoom(d)],
+          normal,
+          normals,
+          room,
+          surface,
+          ...(paint === undefined ? {} : { paint }),
+        }),
+      ),
 
     /** An upright prism rising `height` from `base`, the middle of its foot. */
     prism: (

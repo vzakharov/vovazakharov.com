@@ -48,13 +48,13 @@ export function CublesMark({ label }: Labeled) {
   );
 }
 
-/** `sum` cubles as text: the mark, then the number. */
+/** `sum` cubles as text: the mark, then the number, on one line. */
 export function Cubles({ sum, label }: CublesProps) {
   return (
-    <>
+    <span className={classes['cubles']}>
       <CublesMark {...{ label }} />
       {formatCubles(sum)}
-    </>
+    </span>
   );
 }
 

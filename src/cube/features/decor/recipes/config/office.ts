@@ -128,9 +128,8 @@ export const OFFICE = {
           'plastic',
           0xf2_f2_ee,
         ),
+        // The tray, for a marker to lie in.
         block([0, 0.98, 0], [0.8, 0.02, 0.06], 'metal', 0xb8_b8_b0),
-        block([-0.2, 1, 0.02], [0.12, 0.02, 0.02], 'plastic', 0xc0_20_20),
-        block([0.05, 1, 0.02], [0.12, 0.02, 0.02], 'plastic', 0x20_40_a0),
         // What was being explained when everyone left.
         ...[0, 1, 2, 3].map((line) =>
           panel(

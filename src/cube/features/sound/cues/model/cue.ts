@@ -21,9 +21,10 @@ import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
 import { kill } from './kill';
 import { rung } from './ladder';
 import { blowOut, matchbox, matchFound, strike } from './match';
+import { cap } from './pen';
 import { gift } from './reward';
 import { splash } from './splash';
-import { creak, mew, pop, rustle, scrape } from './stirs';
+import { creak, mew, pop, rustle, scrape, sheet } from './stirs';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -92,6 +93,8 @@ export type SoundCue =
   | { kind: 'shrink' }
   | { kind: 'matchbox' }
   | { kind: 'match-found' }
+  | { kind: 'cap' }
+  | { kind: 'sheet' }
   | { kind: 'strike'; catches: boolean }
   | { kind: 'blow-out' }
   | { kind: 'gift' }
@@ -149,6 +152,12 @@ export function samplesOf(
     }
     case 'match-found': {
       return matchFound(seed, rate);
+    }
+    case 'cap': {
+      return cap(seed, rate);
+    }
+    case 'sheet': {
+      return sheet(seed, rate);
     }
     case 'strike': {
       return strike(cue.catches, seed, rate);
@@ -232,6 +241,8 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   shrink: 0.6,
   matchbox: 0.3,
   'match-found': 0.25,
+  cap: 0.35,
+  sheet: 0.4,
   strike: 0.5,
   'blow-out': 0.35,
   gift: 0.22,

@@ -47,6 +47,8 @@ const Evaluated = z.object({
 type EvaluateOptions = {
   /** Waits for the promise the expression returns and parses what it resolves to. */
   readonly awaitPromise?: boolean;
+  /** Counts as the visitor's own press, for what a page may do on nothing else, as taking the pointer. */
+  readonly userGesture?: boolean;
 };
 
 /** A page a script can read values out of. */
@@ -123,12 +125,17 @@ export async function openTab(
     contextId,
     send,
     on,
-    evaluate: async (expression, schema, { awaitPromise = false } = {}) => {
+    evaluate: async (
+      expression,
+      schema,
+      { awaitPromise = false, userGesture = false } = {},
+    ) => {
       const reply = Evaluated.parse(
         await send('Runtime.evaluate', {
           expression,
           returnByValue: true,
           awaitPromise,
+          userGesture,
         }),
       );
       if (reply.exceptionDetails) {
@@ -140,6 +147,15 @@ export async function openTab(
     },
   };
 }
+
+const Captured = z.object({ data: z.string() });
+
+/** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
+export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
+  Buffer.from(
+    Captured.parse(await send('Page.captureScreenshot', how)).data,
+    'base64',
+  );
 
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
@@ -276,10 +292,10 @@ async function probe(
 
 /** What a screenshot of the probe `tab` has just run shows amiss, if anything. */
 async function shownWrong(tab: Tab): Promise<string | undefined> {
-  const { data } = z
-    .object({ data: z.string() })
-    .parse(await tab.send('Page.captureScreenshot', { format: 'png' }));
+  const shot = await shotOf(tab, { format: 'png' });
   return misshown(
-    await tab.evaluate(middlePixel(data), RGB, { awaitPromise: true }),
+    await tab.evaluate(middlePixel(shot.toString('base64')), RGB, {
+      awaitPromise: true,
+    }),
   );
 }

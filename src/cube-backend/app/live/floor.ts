@@ -1,7 +1,8 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type {
   Denial,
   News,
-  Priced,
   Receipt,
   Taxed,
 } from '@/cube/shared/backend-protocol';
@@ -9,14 +10,19 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Find,
   holesOf,
+  type Levy,
+  type LyingPen,
   maze,
   mazeDoored,
   planted,
+  priceOf,
+  type Purchase,
   type Room,
   roomAt,
   type Setting,
   settingOf,
   straightSteps,
+  taxOf,
   traits,
 } from '@/cube/entities/world';
 
@@ -27,12 +33,14 @@ import type { Chronicle } from './chronicle';
 import type { Carry, WithLedger } from './players';
 
 /** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
-export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
+export type Due = AtEpoch & { levy: Levy; climbs: boolean; back: Place };
 
 /** What holds in this world whatever players do. */
 export type Rules = {
   /** What lay in `setting`'s room for the taking when the world was made. */
   lyingIn: (setting: Setting) => Find | null;
+  /** What pen did. */
+  penIn: (setting: Setting) => LyingPen | null;
   /** Whether cubles are given here for the asking. */
   givesFreely: boolean;
 };
@@ -72,12 +80,18 @@ const rolledTraits = traits(planted.seed);
 export const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(doored, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
-/** Takes `cubles` from `account`, or says that they are short of them and takes none. */
+/**
+ * Takes from `account` what a purchase or a tax costs, or says that they are
+ * short of it and takes none. Nothing else is ever charged for, and neither
+ * says its own sum: what is no tax is a `Payable`, and dearer the higher the
+ * floor.
+ */
 export function charged(
   { ledger, write }: Floor,
   account: string,
-  cubles: number,
+  due: Purchase | Levy,
 ): Denial | null {
+  const cubles = 'on' in due ? taxOf(due) : priceOf(...due);
   const pocket = ledger.pocketOf(account);
   if (pocket.balance < cubles) return 'short';
   write({ ...pocket, balance: pocket.balance - cubles });
@@ -85,25 +99,31 @@ export function charged(
 }
 
 /**
- * Has `orderer` pay `cubles` for a change of the world, and answers with the
- * receipt for its entry; or says why they cannot, and takes none.
+ * Has `orderer` pay for a change of the world, and answers with the receipt for
+ * its entry; or says why they cannot, and takes nothing.
  */
 export function bought(
   floor: Floor,
   { account, epochMs }: Orderer,
-  cubles: number,
+  purchase: Purchase,
 ): Receipt | Denial {
-  const denied = charged(floor, account, cubles);
-  return denied ?? { by: account, paid: cubles, at: epochMs };
+  const denied = charged(floor, account, purchase);
+  return denied ?? { by: account, paid: priceOf(...purchase), at: epochMs };
 }
+
+/** What a page is told of `levy`. */
+export const taxedBy = (levy: Levy): Taxed => ({
+  ...pick(levy, 'on'),
+  price: taxOf(levy),
+});
 
 /**
  * Has `account` pay a tax, and be told so; one who is short of it pays none of
  * it, and nothing is held up. The answer is whether it was paid.
  */
-export function levied(floor: Floor, account: string, tax: Taxed): boolean {
-  if (charged(floor, account, tax.price) !== null) return false;
-  floor.tell(account, { news: 'taxed', ...tax });
+export function levied(floor: Floor, account: string, levy: Levy): boolean {
+  if (charged(floor, account, levy) !== null) return false;
+  floor.tell(account, { news: 'taxed', ...taxedBy(levy) });
   return true;
 }
 

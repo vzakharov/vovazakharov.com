@@ -48,28 +48,31 @@ export type Taking = Holed &
   };
 
 /**
- * A body lighting a mannequin at `to`: `striking` the match where it is not
- * yet lit, `reaching` the mannequin with the flame, `touching` it until the
- * world answers, and `withdrawing`, the mannequin `caught` or not.
+ * A body putting what is in its hands to something at `to`: `readying` it where
+ * it is not ready yet, a match not lit or a sheet not up, `reaching` the thing
+ * with it, `touching` it until the world answers, and `withdrawing`, what it
+ * came for `isDone` or not.
  */
-type Lighting = Handling<
-  'lighting',
-  'striking' | 'reaching' | 'touching' | 'withdrawing'
+type Putting<A extends string> = Handling<
+  A,
+  'readying' | 'reaching' | 'touching' | 'withdrawing'
 > & {
   to: Vec3;
-  caught: boolean;
+  isDone: boolean;
 };
 
 /**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
- * room's pill; `lighting` a mannequin; `shrinking` where it stood when it
- * swallowed, its gaze resting at `yaw` and `elevation` under whatever the look
- * does with it; `falling` from `from` into the shaft at `to`; or `landing`,
- * its knees giving, on the floor below.
+ * room's pill; `lighting` a mannequin; `pinning` its sheet up on a wall that
+ * faces `faceward`; `shrinking` where it stood when it swallowed, its gaze
+ * resting at `yaw` and `elevation` under whatever the look does with it;
+ * `falling` from `from` into the shaft at `to`; or `landing`, its knees giving,
+ * on the floor below.
  */
 type Act = { actFor: number } & (
   | Taking
-  | Lighting
+  | Putting<'lighting'>
+  | (Putting<'pinning'> & { faceward: Vec3 })
   | (Looking & Gazing & { act: 'shrinking' })
   | { act: 'falling'; from: InRoom; to: InRoom }
   | { act: 'landing' }
@@ -119,11 +122,16 @@ export const isStanding = ({ act }: Player): boolean => act === null;
 
 /**
  * What `player` waits to be told of: the find it reaches for, from the moment
- * it does, or the mannequin its hand is on.
+ * it does, or the mannequin its hand is on, or the wall its sheet is.
  */
-export function askedOf({ act, found }: Player): 'take' | 'light' | null {
+export function askedOf({
+  act,
+  found,
+}: Player): 'take' | 'light' | 'pin' | null {
   if (found?.told === null) return 'take';
-  return act?.act === 'lighting' && act.stage === 'touching' ? 'light' : null;
+  if (act?.act !== 'lighting' && act?.act !== 'pinning') return null;
+  if (act.stage !== 'touching') return null;
+  return act.act === 'lighting' ? 'light' : 'pin';
 }
 
 /** The pill `player` sees gone from its shelf, if any. */

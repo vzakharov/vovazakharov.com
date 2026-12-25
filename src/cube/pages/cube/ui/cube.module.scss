@@ -19,6 +19,16 @@
   }
 }
 
+// What is told and pressed over the walk, each part of it in a place of its own;
+// hushed, none of it is there, though it all goes on.
+.over {
+  display: contents;
+}
+
+.hush {
+  visibility: hidden;
+}
+
 // A quiet corner over the canvas, letting every pointer through to it.
 %corner {
   position: fixed;
@@ -75,6 +85,27 @@
   touch-action: manipulation;
 }
 
+<<<<<<< HEAD
+=======
+// A sum of cubles, whose mark never ends a line its number is not on.
+.cubles {
+  white-space: nowrap;
+}
+
+// The cubles mark in a line of text, a cap height tall on its baseline.
+.cublesMark {
+  display: inline-block;
+  height: 0.75em;
+  margin-right: 0.25em;
+  vertical-align: baseline;
+}
+
+// The mark's name, said by a screen reader in its place.
+.unseen {
+  @include unseen.text;
+}
+
+>>>>>>> origin/main
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
   @include lines.line;

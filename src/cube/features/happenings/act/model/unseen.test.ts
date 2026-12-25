@@ -29,7 +29,7 @@ describe('phoneIn', () => {
       FLOOR,
       { hour: 0, seconds: from + after },
       NONE_NEAR,
-      UNALTERED.mannequins,
+      UNALTERED,
       offHook,
     );
 

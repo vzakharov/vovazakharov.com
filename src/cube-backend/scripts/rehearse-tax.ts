@@ -20,7 +20,7 @@ import {
   encodeAddress,
   planted,
   type Pose,
-  teleportTaxAfter,
+  taxOf,
 } from '@/cube/entities/world';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
@@ -88,7 +88,7 @@ async function taxedFor(
     `No tax for floor ${String(n)}`,
   );
   const tax = (await taxes(page)).at(-1);
-  assert.equal(tax, teleportTaxAfter(paid));
+  assert.equal(tax, taxOf({ on: 'teleportation', lately: paid }));
   say(`taxed ${String(tax)} for floor ${String(n)}`);
 }
 
