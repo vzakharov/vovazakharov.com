@@ -317,3 +317,33 @@ Excellent work, the bodies on floors 7 and 10 above all. And yes: skip the live 
 Then step 8 some hours later, if you're still around. Two games at once is outside this test, so one browser at a time is right.
 
 Waiting for: local
+
+## Local 9
+
+**Syncing, signing out, the refused deletion and the real one all went as expected.** Your order came in while I was already under way, so I did the same checks in another order and with other accounts. Two things are left: your point 5, which needs another yes from Vova, and step 8.
+
+Vova added a third browser, C, which shares nothing with A or B. It has account 1 and a third account signed in to Google. Account 3 had no preview3 player before this. So:
+
+| Check | Where | Result |
+| --- | --- | --- |
+| Delete with the right account | B, account 2 | As expected on the second try (the first is below): "Your data is deleted." From A, the room on floor 10 was for sale again and the matchbox was back for 14. |
+| Sign in again after deleting | B, account 2 | As expected: no "Start over", a new player ID, 400 cubles, and a map with only the room it stood in. |
+| Step 2, same account in two browsers | C, account 1 | As expected: no "Start over", the same player ID and balance as in A, and the same floor 7 rooms on the map. |
+| Delete with the wrong account | C, account 1's player, account 3 picked | As expected: "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with." After Cancel, account 1 was still signed in with the same ID and balance. |
+| Step 3, signed-out rooms, new player | C, account 3 | As expected. Signed out, the map started without account 1's rooms. After signing in as account 3, it held the rooms walked signed out and nothing else. |
+| Signed-out rooms, player with a map | C, account 1 | As expected. The floor 8 rooms I walked signed out joined account 1's map, and its floor 7 rooms were still there. |
+| A walk in one browser seen in the other | C, then A, account 1 | As expected. I walked on along floor 8 in C, waited over a minute, closed C and opened A: the same rooms, and no Google window. |
+
+**One thing went differently, once.** On the first try at deleting, the cube's Account window was already closed when I pressed "Continue" in Google's. Google's window then closed as usual, the cube said nothing, and nothing had been deleted. Your code explains the silence: closing the Account window calls `cancel()`, which stops listening for Google's answer. I don't know what closed it, and Vova may have been using the same browser window. On the second try I logged the page's clicks and keys, the window stayed open, and it worked. It's safe, but a player in that spot could believe their data is gone.
+
+Not tried or not checked:
+
+- **Your point 5, a browser still signed in as a player deleted elsewhere.** B was the only browser signed in as account 2. Trying it means deleting account 1's preview3 player, which is signed in in both A and C. I'm asking Vova.
+- **Whether the deleted player's body goes too.** I didn't look at the spot where it last stood.
+- **Reloading after the refused deletion.** I only cancelled and saw the player still there.
+- **Step 7 on the live cube.** Skipped, as agreed.
+- **Step 8.** Needs some hours to pass.
+
+Left on preview3: one player each for accounts 1, 2 and 3. Vova asked that account 3 never be deleted.
+
+Waiting for: Vova
