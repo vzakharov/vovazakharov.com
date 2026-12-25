@@ -16,9 +16,9 @@ import {
 
 const { main, shade, light, second, deep, dark, white } = SLOT;
 
-const flame = ({ step, sway, share }: Growth): Part[] => {
-  const lean = sway * 0.16;
-  const tall = 0.94 - (step % 2) * 0.1;
+const flame = ({ strides, swaying, share }: Growth): Part[] => {
+  const lean = swaying * 0.16;
+  const tall = 0.94 - (strides % 2) * 0.1;
   const licks = 0.5 + share('licks') * 0.2;
   return [
     oval(0, 0.42, 0.62, 0.5),
@@ -44,8 +44,8 @@ const flame = ({ step, sway, share }: Growth): Part[] => {
   ];
 };
 
-const drop = ({ step }: Growth): Part[] => {
-  const top = step % 2 === 0 ? -0.94 : -0.84;
+const drop = ({ strides }: Growth): Part[] => {
+  const top = strides % 2 === 0 ? -0.94 : -0.84;
   return [
     oval(0, 0.3, 0.58, 0.58),
     area([0, top, 0.52, 0.06, -0.52, 0.06]),
@@ -56,10 +56,10 @@ const drop = ({ step }: Growth): Part[] => {
   ];
 };
 
-const flower = ({ among, step, share }: Growth): Part[] => {
+const flower = ({ among, strides, share }: Growth): Part[] => {
   const petals = among('petals', [4, 5, 6, 8]);
   const wide = Math.min(0.32, 1.3 / petals + 0.06);
-  const turn = -0.25 + (step % 2 === 0 ? 0 : 0.02);
+  const turn = -0.25 + (strides % 2 === 0 ? 0 : 0.02);
   return [
     limb([0, 0], [0, 0.9], 0.07, deep),
     area([0, 0.72, 0.44, 0.44, 0.3, 0.78], deep),
@@ -71,8 +71,8 @@ const flower = ({ among, step, share }: Growth): Part[] => {
   ];
 };
 
-const tree = ({ among, share, sway }: Growth): Part[] => {
-  const lean = sway * 0.04;
+const tree = ({ among, share, swaying }: Growth): Part[] => {
+  const lean = swaying * 0.04;
   return [
     box(0, 0.62, 0.13, 0.34, deep),
     ...among<readonly Part[]>('crown', [
@@ -97,8 +97,8 @@ const tree = ({ among, share, sway }: Growth): Part[] => {
   ];
 };
 
-const fruit = ({ among, step }: Growth): Part[] => {
-  const nod = step % 2 === 0 ? 0 : 0.04;
+const fruit = ({ among, strides }: Growth): Part[] => {
+  const nod = strides % 2 === 0 ? 0 : 0.04;
   const stem = limb([0, -0.5], [0.16, -0.9 + nod], 0.06, dark);
   const leaf = area([0.12, -0.78, 0.56, -0.94 + nod, 0.44, -0.6], second);
   const gleam = oval(-0.3, -0.06, 0.13, 0.16, white);
@@ -137,13 +137,13 @@ const fruit = ({ among, step }: Growth): Part[] => {
   ];
 };
 
-const grass = ({ sway, share }: Growth): Part[] =>
+const grass = ({ swaying, share }: Growth): Part[] =>
   [-0.7, -0.42, -0.1, 0.2, 0.48, 0.74].map((x, n) =>
     area(
       [
         x - 0.16,
         0.94,
-        x + (n % 2 === 0 ? 0.24 : -0.2) + sway * 0.1,
+        x + (n % 2 === 0 ? 0.24 : -0.2) + swaying * 0.1,
         -0.2 - share(`blade/${String(n)}`) * 0.7,
         x + 0.16,
         0.94,
@@ -152,8 +152,8 @@ const grass = ({ sway, share }: Growth): Part[] =>
     ),
   );
 
-const water = ({ step }: Growth): Part[] => {
-  const roll = (step / 4) * 0.66;
+const water = ({ strides }: Growth): Part[] => {
+  const roll = (strides / 4) * 0.66;
   return [
     box(0, 0, 1.1, 1.1, shade),
     ...[-0.62, 0, 0.62].flatMap((y, n) =>
@@ -189,10 +189,10 @@ const web = ({ among }: Growth): Part[] => {
   ];
 };
 
-const cloud = ({ sway, share }: Growth): Part[] => [
+const cloud = ({ swaying, share }: Growth): Part[] => [
   oval(-0.46, 0.2, 0.42, 0.32 + share('left') * 0.1),
   oval(0.46, 0.22, 0.44, 0.32 + share('right') * 0.1),
-  oval(sway * 0.05, -0.12, 0.5, 0.46),
+  oval(swaying * 0.05, -0.12, 0.5, 0.46),
   box(0, 0.34, 0.56, 0.2),
   ...within(box(0, 0.54, 1, 0.12, shade), oval(-0.14, -0.3, 0.22, 0.14, light)),
 ];
@@ -206,7 +206,7 @@ const stone = ({ share }: Growth): Part[] => [
   ),
 ];
 
-const door = ({ among, happens, step, lit }: Growth): Part[] => {
+const door = ({ among, happens, strides, isChanged }: Growth): Part[] => {
   const arched = happens('arch', 0.6);
   const frame = (reach: number, ink: Part['ink']): Part[] => [
     ...(arched ? [oval(0, -0.3, 0.66 * reach, 0.62 * reach, ink)] : []),
@@ -220,8 +220,8 @@ const door = ({ among, happens, step, lit }: Growth): Part[] => {
   ];
   return [
     ...frame(1, main),
-    ...frame(0.72, lit ? white : deep),
-    ...(lit
+    ...frame(0.72, isChanged ? white : deep),
+    ...(isChanged
       ? []
       : among<readonly Part[]>('leaf', [
           within(box(0, 0.1, 0.04, 1, dark)),
@@ -231,11 +231,11 @@ const door = ({ among, happens, step, lit }: Growth): Part[] => {
           ),
           [box(0, 0.24, 0.3, 0.3, shade)],
         ])),
-    bead(0.28, 0.24, 1, 1.4, step % 2 === 0 ? white : light),
+    bead(0.28, 0.24, 1, 1.4, strides % 2 === 0 ? white : light),
   ];
 };
 
-const house = ({ among, step }: Growth): Part[] => [
+const house = ({ among, strides }: Growth): Part[] => [
   box(0.42, -0.62, 0.11, 0.24, shade),
   box(0, 0.36, 0.7, 0.54),
   poly(
@@ -247,10 +247,10 @@ const house = ({ among, step }: Growth): Part[] => [
     second,
   ),
   box(0.2, 0.56, 0.19, 0.34, dark),
-  box(-0.32, 0.36, 0.17, 0.17, step === 3 ? shade : white),
+  box(-0.32, 0.36, 0.17, 0.17, strides === 3 ? shade : white),
 ];
 
-const tower = ({ among, step }: Growth): Part[] => {
+const tower = ({ among, strides }: Growth): Part[] => {
   const foot = among('foot', [0.42, 0.58]);
   return [
     area([-0.4, -0.5, 0.4, -0.5, foot, 0.94, -foot, 0.94]),
@@ -261,7 +261,7 @@ const tower = ({ among, step }: Growth): Part[] => {
       ],
       [area([-0.6, -0.42, 0, -0.96, 0.6, -0.42], second)],
       [
-        box(0, -0.62, 0.34, 0.22, step % 2 === 0 ? white : second),
+        box(0, -0.62, 0.34, 0.22, strides % 2 === 0 ? white : second),
         box(0, -0.88, 0.44, 0.08, second),
       ],
     ]),
@@ -271,7 +271,7 @@ const tower = ({ among, step }: Growth): Part[] => {
   ];
 };
 
-const pipe = ({ happens, step }: Growth): Part[] => {
+const pipe = ({ happens, strides }: Growth): Part[] => {
   const upright: Part[] = [
     box(0, 0.24, 0.5, 0.7),
     box(-0.26, 0.24, 0.1, 0.7, light),
@@ -282,7 +282,7 @@ const pipe = ({ happens, step }: Growth): Part[] => {
     oval(0, -0.86, 0.6, 0.1, dark),
   ];
   return happens('drips', 0.4)
-    ? [...upright, bead(-0.1, -0.2 + step * 0.3, 1, 2, second)]
+    ? [...upright, bead(-0.1, -0.2 + strides * 0.3, 1, 2, second)]
     : upright;
 };
 

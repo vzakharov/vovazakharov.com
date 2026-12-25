@@ -1,1 +1,1 @@
-export type { Machine } from './model/machine';
+export type { Dealt, Machine } from './model/machine';

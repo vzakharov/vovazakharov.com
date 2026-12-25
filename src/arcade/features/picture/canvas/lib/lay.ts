@@ -1,7 +1,9 @@
-import type { Box, Canvas, Spot } from '../model/canvas';
+import type { Point as Spot } from '@/scene/shared/lib/plane';
+
+import type { Box, Canvas } from '../model/canvas';
 
 /** What row of inks a picture is laid in, and whether it is turned about. */
-export type Laid = { row?: number; flip?: boolean };
+export type Laid = { inkRow: number; flip: boolean };
 
 /** An ink of a picture as it is where that is laid in a row: one of a row's own eight becomes this row's, any other stays what it is. */
 export const inkInRow = (ink: number, row: number): number =>
@@ -12,7 +14,7 @@ export function layStretched(
   canvas: Canvas,
   picture: Canvas,
   box: Box,
-  { row = 0, flip = false } = {},
+  { inkRow = 0, flip = false } = {},
 ): void {
   const [left, top] = [Math.round(box.x), Math.round(box.y)];
   const wide = Math.round(box.x + box.wide) - left;
@@ -31,7 +33,7 @@ export function layStretched(
         : Math.floor(((x + 0.5) * picture.wide) / wide);
       const ink =
         picture.dots[taken + (flip ? picture.wide - 1 - across : across)] ?? 0;
-      if (ink !== 0) canvas.dots[into + x] = inkInRow(ink, row);
+      if (ink !== 0) canvas.dots[into + x] = inkInRow(ink, inkRow);
     }
   }
 }
@@ -41,7 +43,7 @@ export function lay(
   canvas: Canvas,
   picture: Canvas,
   { x, y }: Spot,
-  laid?: Laid,
+  laid?: Partial<Laid>,
 ): void {
   const { wide, tall } = picture;
   layStretched(

@@ -1,16 +1,17 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design } from '@/arcade/entities/game';
 
-import { type Machine } from '../../machine';
+import type { Wiry } from '../../canvas';
 import { castOf, type Member } from '../../cast';
 import {
   type GunName,
   GUNS,
   type Hour,
-  type Palette,
+  type Inks,
   paletteOf,
 } from '../../colour';
 import { type ChipName, CHIPS, type Develops } from '../../hardware';
+import type { Machine } from '../../machine';
 import { EYES, OUTLINES, SHADINGS, type Sheet, sheetOf } from '../../sprites';
 import { type Tiling, tilingOf } from '../../tiles';
 import {
@@ -22,38 +23,35 @@ import {
   PENS,
   STANCES,
 } from '../../type';
-import { chosen, type Fixed, type View } from './choose';
-import { type Layout, layoutOf } from './layout';
+import { chosen, type Fixed, type Vantage } from './choose';
+import { type Equipped, type Layout, layoutOf } from './layout';
 
 /** Which way a board goes on past its edges, in again at the far side. */
-export type Goes = { across: boolean; along: boolean };
+type Goes = { across: boolean; along: boolean };
+export type Looping = { goes: Goes };
 
 /** All that is a machine's own in how it looks. */
-export type Kit = Machine & {
-  chip: ChipName;
-  view: View;
-  palette: Palette;
-  sheet: Sheet;
-  tiling: Tiling;
-  cast: readonly Member[];
-  font: Font;
-  /** Its letters at their narrowest, for what is long. */
-  fine: Font;
-  lettering: Lettering;
-  layout: Layout;
-  goes: Goes;
-  /** One of several ways of saying a thing, thrown under `name`. */
-  phrase: (name: string, ways: readonly [string, ...string[]]) => string;
-  /** Whether its tube draws lines, not dots. */
-  isWire: boolean;
-};
+export type Kit = Equipped &
+  Looping &
+  Wiry & {
+    palette: Inks;
+    sheet: Sheet;
+    tiling: Tiling;
+    cast: readonly Member[];
+    /** Its letters at their narrowest, for what is long. */
+    fine: Font;
+    lettering: Lettering;
+    layout: Layout;
+    /** One of several ways of saying a thing, thrown under `name`. */
+    phrase: (name: string, ways: readonly [string, ...string[]]) => string;
+  };
 
 const goesOf = ({ laws: { edges } }: Design): Goes => {
   const both = edges === 'wrap' || edges === 'twist';
   return { across: both || edges === 'tube', along: both };
 };
 
-const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
+const hourOf = (chip: ChipName, view: Vantage, rolls: Rolls): Hour => {
   if (CHIPS[chip].monitor !== 'raster' || chip === 'office') return 'night';
   const isIndoors = view === 'tunnel' || view === 'cockpit';
   return rolls.weighed<Hour>('hour', [
@@ -107,21 +105,20 @@ const letteringOf = (
   waist: rolls.among('waist', [2, 3, 3, 4]),
   stem: rolls.among('stem', [0.55, 0.75, 0.95]),
   bar: rolls.among('bar', [0.5, 0.7, 0.85]),
-  lean: rolls.among('lean', [0, 0, 0.18, -0.1]),
+  slant: rolls.among('lean', [0, 0, 0.18, -0.1]),
   stance: rolls.among('stance', STANCES),
   // A pattern takes more dots than a letter has where they are few.
   fill: rolls.among('fill', isCoarse ? ['fade', 'split'] : FILLS),
-  rim: isCoarse ? 0 : rolls.among('rim', [0, 1, 1, 2]),
-  depth: isCoarse ? 1 : rolls.among('depth', [0, 2, 4, 6]),
-  across: rolls.among('across', [1, -1, 0]),
-  down: 1,
+  edging: isCoarse ? 0 : rolls.among('rim', [0, 1, 1, 2]),
+  back: isCoarse ? 1 : rolls.among('depth', [0, 2, 4, 6]),
+  sideways: rolls.among('across', [1, -1, 0]),
 });
 
 /** What a sign does without where the hardware would make holes in its letters of it. */
 const PLAINER: Partial<Record<Develops, Partial<Lettering>>> = {
   screened: { fill: 'fade' },
-  clash: { fill: 'split', rim: 0, depth: 2 },
-  beam: { stance: 'flat', rim: 0, depth: 2 },
+  clash: { fill: 'split', edging: 0, back: 2 },
+  beam: { stance: 'flat', edging: 0, back: 2 },
 };
 
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
@@ -131,12 +128,10 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
   const { gun, wide, tall } = CHIPS[chip];
   const guns: readonly GunName[] =
     chip === 'board' ? ['steps', 'steps', 'four', 'free'] : [gun];
-  const palette = paletteOf({
-    design,
+  const palette = paletteOf(design, rolls.under('colour'), {
     gun: GUNS[rolls.among('gun', guns)],
     hour: hourOf(chip, view, rolls),
     vivid: rolls.among('vivid', [0.75, 1, 1.15, 1.3]),
-    rolls: rolls.under('colour'),
   });
   const isWire = CHIPS[chip].monitor === 'vector';
   const sheet = sheetOf(
@@ -155,7 +150,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
           : CHIPS[chip].monitor === 'raster'
             ? 'rims'
             : 'hollow',
-      slack: rolls.among('slack', [0.9, 1.3, 1.9]),
+      stray: rolls.among('slack', [0.9, 1.3, 1.9]),
       isWire,
     },
     rolls.under('sheet'),
@@ -187,6 +182,6 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     goes: goesOf(design),
     phrase: (name, ways) => rolls.among(name, ways),
     isWire,
-    layout: layoutOf({ design, chip, view, font, rolls }),
+    layout: layoutOf({ ...machine, chip, view, font }),
   };
 }

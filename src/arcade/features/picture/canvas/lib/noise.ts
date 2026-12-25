@@ -4,7 +4,7 @@ export const TURN = 2 * Math.PI;
 export const clamp = (value: number, least = 0, most = 1): number =>
   Math.max(least, Math.min(most, value));
 
-export const mix = (from: number, to: number, share: number): number =>
+const mix = (from: number, to: number, share: number): number =>
   from + (to - from) * share;
 
 /** What is left of `value` going round every `by`, never below zero. */

@@ -1,12 +1,9 @@
 export { SHADINGS } from './lib/raster';
 export {
   type Bearing,
-  type Manner,
   OUTLINES,
-  type Pose,
   type Sheet,
   sheetOf,
-  type Thing,
+  type Subject,
 } from './lib/sheet';
-export type { Stroke } from './lib/trace';
-export { EYES } from './model/growth';
+export { EYES, type Pose } from './model/growth';

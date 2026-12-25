@@ -1,7 +1,7 @@
 import type { Glass } from '@/arcade/shared/glass';
 
-import type { Box, Canvas, Spot } from '../../canvas';
-import { isGround, type Palette, type Rgb } from '../../colour';
+import type { Box, Canvas, Span, Spot } from '../../canvas';
+import { type Inks, isGround, type Rgb } from '../../colour';
 import { packed, wordsOf } from './raster';
 
 /** A tube whose beam draws lines, and glows where it has been. */
@@ -43,10 +43,8 @@ function smear(
   }
 }
 
-type Tube = {
-  wide: number;
-  tall: number;
-  colours: Palette['colours'];
+type Tube = Span & {
+  colours: Inks['colours'];
   /** The one colour its phosphor has; null for a tube of three guns. */
   phosphor: Rgb | null;
 };
