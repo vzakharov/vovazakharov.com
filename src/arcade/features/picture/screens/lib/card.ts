@@ -156,7 +156,10 @@ export function cardOf(kit: Kit): Card {
   return {
     pages: pages.length,
     draw: (canvas, closing, seconds) => {
-      headOf(kit, heading).draw(canvas);
+      // Few dots have no line to spare at the foot: the one over the page says both by turns.
+      const isHeld = !isFine && font.widthOf(closing) <= wide;
+      const isLate = seconds % PAGE_STANDS > PAGE_STANDS / 2;
+      headOf(kit, isHeld && isLate ? closing : heading).draw(canvas);
       const nth = Math.floor(seconds / PAGE_STANDS) % pages.length;
       const page = pages[nth];
       if (page === undefined) return;
