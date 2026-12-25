@@ -15,11 +15,11 @@ type Way = { degree: number; cost: number; before: Way | null };
 const cheapest = (ways: readonly Way[]): Way | undefined =>
   ways.toSorted((one, other) => one.cost - other.cost)[0];
 
-/**
- * How far a bar may be moved from where it lies nearest to its place, and a
- * tone within it: a week of degrees, so that one of any chord is among them.
- */
-const SHIFTS = [0, 1, -1, 2, -2, 3, -3] as const;
+/** How far a bar may be moved from where it lies nearest to its place. */
+const SHIFTS = [0, 1, -1, 2, -2] as const;
+
+/** How far a tone may be bent within its bar: a week of degrees, so that one of any chord is among them. */
+const BENDS = [...SHIFTS, 3, -3] as const;
 
 /** What it costs to go from one degree to the next: a step is best. */
 const leapOf = (from: number, to: number): number =>
@@ -36,10 +36,16 @@ function fitted(
   { mode }: Scale,
   metre: Metre,
 ): Tone[] {
-  const isKept = (degree: number): boolean =>
-    !mode.skips.includes(roundTo(degree, 7));
-  const rests = (degree: number): boolean =>
-    isKept(degree) && isTone(degree, root);
+  const week = [0, 1, 2, 3, 4, 5, 6];
+  const kept = week.map((degree) => !mode.skips.includes(degree));
+  const tones = week.map(
+    (degree) => (kept[degree] ?? false) && isTone(degree, root),
+  );
+  const isKept = (degree: number): boolean => kept[roundTo(degree, 7)] ?? false;
+  const rests = (degree: number): boolean => tones[roundTo(degree, 7)] ?? false;
+  const firm = line.map(
+    ({ at, long }) => stressOf(metre, at) >= 2 || long >= 4,
+  );
   /** Whether nothing of the mode lies between two degrees. */
   const isStep = (one: number, other: number): boolean => {
     const way = Math.sign(other - one);
@@ -69,13 +75,13 @@ function fitted(
   /** The cheapest way through the whole line, moved by `shift`. */
   const wayAt = (shift: number, cost: number): Way[] => {
     let ways: Way[] = [{ degree: last, cost, before: null }];
-    for (const [n, { at, long, degree }] of line.entries()) {
+    for (const [n, { degree }] of line.entries()) {
       const wanted = degree + shift;
-      const fits = stressOf(metre, at) >= 2 || long >= 4 ? rests : isKept;
+      const fits = firm[n] ? rests : isKept;
       const moves =
         wanted - (n === 0 ? last : (line[n - 1]?.degree ?? 0) + shift);
       const before = ways;
-      ways = SHIFTS.map((bend) => wanted + bend)
+      ways = BENDS.map((bend) => wanted + bend)
         .filter((to) => fits(to))
         .map((to) => {
           const way = goneOn(before, to, moves);

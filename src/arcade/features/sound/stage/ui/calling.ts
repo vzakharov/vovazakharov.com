@@ -2,9 +2,10 @@ import type { Calls, Making } from '../model/figures';
 import type { Put } from '../model/tape';
 import { liveDeck } from './live';
 
-/** Seconds before a call is due that its making begins, and between two steps of it. */
+/** Seconds before a call is due that its making begins, and between two steps of it: in good time, and once it is due. */
 const BEFORE = 5;
 const EACH = 0.08;
+const LATE = 0.01;
 
 /** Runs `then` once `context`'s clock has got to `until`, which it never does while it stands still; the answer calls it off. */
 function waitOn(
@@ -58,12 +59,14 @@ export function calling(
   };
   const makeOn = (making: Making, nth: number): void => {
     const step = making.next();
+    const due = zero + first + nth * every;
     if (step.done === true) {
-      sound(step.value, zero + first + nth * every);
+      sound(step.value, due);
       waitFor(nth + 1);
       return;
     }
-    callOff = waitOn(context, out, deck.now() + EACH, () => {
+    const now = deck.now();
+    callOff = waitOn(context, out, now + (now < due ? EACH : LATE), () => {
       makeOn(making, nth);
     });
   };

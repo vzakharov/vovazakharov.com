@@ -32,7 +32,7 @@ type Theme = Record<'tells' | 'leaves', Bars & { line: Line }> & {
 };
 
 /** How many themes are tried for each that is kept. */
-const TRIES = 24;
+const TRIES = 16;
 
 /** The degree a tune keeps about. */
 const ABOUT = 3;
