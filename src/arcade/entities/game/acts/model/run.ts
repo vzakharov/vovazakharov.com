@@ -40,7 +40,6 @@ export type Going = {
   isLost: () => boolean;
 };
 
-/** A game that goes on by ticks. */
 export type Ticking<Act> = Going & {
   /** The act that is on, and how it stands. */
   now: () => { act: Act; world: World };

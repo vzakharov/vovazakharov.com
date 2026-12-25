@@ -16,7 +16,7 @@ import {
 import { floorOf, type Rooms, type Send } from './rooms';
 
 /** A play so far, whole: enough to have it over again. */
-export type Kept = Coin & Pressed;
+type Kept = Coin & Pressed;
 
 /** The most presses kept of one play: an hour's, at nine a second. */
 export const MOST_KEPT = 1 << 15;

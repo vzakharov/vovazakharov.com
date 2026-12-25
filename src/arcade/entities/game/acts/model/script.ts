@@ -14,7 +14,6 @@ import {
   type Unread,
 } from '../../grammar';
 
-/** What is played act by act. */
 export type WithActs<One> = { acts: readonly One[] };
 
 /** One act: a game, how hard it is, and the game behind each of its doors, null where it has none. */

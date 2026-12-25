@@ -182,11 +182,12 @@ planner that plays each candidate; **heat** how much harder than thrown.
 - Branch `claude/cube-arcade-5e0u2h`; no PR; plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- Merged: page, picture, sound, words, laws up to `04f350f82e`, cube up to
-  `7cd1f73447`, together up to `37e7da8cad`. Running: together (which row of a
-  table is one's own), laws (its last report), cube (hands on the panel).
+- Merged: page, picture, sound, words, laws up to `d58e660a6a`, cube up to
+  `7cd1f73447`, together up to `d1c03e6492`, which is finished. Running: laws
+  (sub-slice names `pnpm lint:fsd` refuses), cube (hands on the panel).
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
-  of its own; run 51770160865 of `bca95343e6` was opened there at 10:33 UTC:
+  of its own; run 51770160865 of `bca95343e6` was opened there at 10:33 UTC,
+  and 51775237270 of `af7cd15ed8` was sent off at 11:07:
   recorded scores, the mended music, a screen that says a machine is out of
   order.
 - The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his

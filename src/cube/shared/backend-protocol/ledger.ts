@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { INITIALS, LISTED, type Row, SIGNED_WITH } from '@/arcade/shared/table';
+import {
+  INITIALS,
+  LISTED,
+  type Row,
+  SIGNED_WITH,
+} from '@/arcade/shared/scores';
 
 import { ROOM_KEY } from './presence';
 import { MACHINE, SEED, SENTENCE } from './seat';

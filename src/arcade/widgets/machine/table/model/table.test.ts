@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LISTED } from '@/arcade/shared/table';
+import { LISTED } from '@/arcade/shared/scores';
 import type { Verdict } from '@/arcade/entities/game';
 
 import { type Held, holdingOf } from '../../holding';

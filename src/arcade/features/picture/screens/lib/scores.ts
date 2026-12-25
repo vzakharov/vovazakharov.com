@@ -1,16 +1,14 @@
-import type { Row } from '@/arcade/shared/table';
-
-import { type Canvas, frame } from '../../canvas';
+import { type Canvas, fill, frame } from '../../canvas';
 import { INK, WRITTEN } from '../../colour';
 import type { Kit } from '../../kit';
-import { headOf } from './page';
+import type { Scene } from '../../scene';
+import { headOf, isLitAt } from './page';
 
-/** The table of the best. */
+/** The table of the best: a light runs down it, or blinks on its `own` row, with a line under it for a glass of one colour. */
 export function drawScores(
   canvas: Canvas,
   kit: Kit,
-  scores: readonly Row[],
-  seconds: number,
+  { scores, own, seconds }: Extract<Scene, { show: 'scores' }>,
 ): void {
   const { font, rolls } = kit;
   const { wide, tall } = canvas;
@@ -19,7 +17,7 @@ export function drawScores(
     'HIGH SCORES',
     'BEST PLAYERS',
     'HALL OF FAME',
-    'TOP TEN',
+    'TOP SCORES',
   ]);
   const head = headOf(kit, heading);
   head.draw(canvas);
@@ -31,7 +29,9 @@ export function drawScores(
   );
   const edge = isFine ? wide * 0.16 : 3;
   const end = wide - edge;
-  const lit = Math.floor(seconds * 6) % Math.max(1, shown.length);
+  const isLit = isLitAt(seconds);
+  const running = Math.floor(seconds * 6) % Math.max(1, shown.length);
+  const lit = own === undefined ? running : isLit ? own : null;
   for (const [n, { who, score }] of shown.entries()) {
     const y = top + n * line;
     if (y + font.leading > tall) break;
@@ -40,6 +40,9 @@ export function drawScores(
     font.write(canvas, String(n + 1), { x: edge, y }, { ink });
     font.write(canvas, who.slice(0, 8), { x: middle, y }, { ink });
     font.write(canvas, String(score), { x: end, y }, { ink, align: 'right' });
+    if (n !== own || !isLit) continue;
+    const under = y + font.tall + 1;
+    fill(canvas, { x: edge, y: under, wide: end - edge, tall: 1 }, ink);
   }
   if (rolls.happens('page/frame', 0.5) && isFine) {
     const box = {

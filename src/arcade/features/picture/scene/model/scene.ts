@@ -2,7 +2,7 @@ import type { Timed, Titled } from '@/kernel/shared/typings';
 
 import type { Point as Spot } from '@/scene/shared/lib/plane';
 
-import type { Row } from '@/arcade/shared/table';
+import type { Row } from '@/arcade/shared/scores';
 import type { Game, Happening, WithKind, World } from '@/arcade/entities/game';
 
 /** Something that has just happened at a place in cells, for as long as it is worth a flash. */
@@ -44,6 +44,7 @@ export type Scene = Timed &
     | { show: 'title'; prompt: string }
     /** How it is played, and a line at its foot. */
     | { show: 'card'; foot: string }
-    | { show: 'scores'; scores: readonly Row[] }
+    /** The table of the best, the row at `own` standing out: whoever looks has just signed it. */
+    | { show: 'scores'; scores: readonly Row[]; own?: number }
     | (Asking & { show: 'asks' })
   );

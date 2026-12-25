@@ -1,5 +1,5 @@
 import type { Glass } from '@/arcade/shared/glass';
-import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/table';
+import { INITIALS, type Row, SIGNED_WITH } from '@/arcade/shared/scores';
 import { type CanEnd, PAD } from '@/arcade/entities/game';
 import type { Picture } from '@/arcade/features/picture';
 
@@ -166,8 +166,14 @@ export function signingOf(
       case 'tells':
       case 'over': {
         if (typeof told !== 'string') {
-          const table = { show: 'scores', scores: told } as const;
-          picture.paint({ ...table, seconds: shownFor }, glass);
+          // Of two rows alike the later is the one just signed.
+          const own = told.findLastIndex(
+            (row) => row.who === signed && row.score === score,
+          );
+          picture.paint(
+            { show: 'scores', scores: told, own, seconds: shownFor },
+            glass,
+          );
           break;
         }
         const says = [worth, told];

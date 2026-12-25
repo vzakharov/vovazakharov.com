@@ -116,13 +116,20 @@ Each works on a branch of its own from this one, and the lead merges
 - [ ] what a room on floor 10 costs: Vova is trying curves on the price dials,
       and nothing changes until one is named
 - [x] recorded scores: 9 cubles, three letters
-- [ ] the row one has just signed stands out on the table
+- [x] the row one has just signed stands out on the table
+- [ ] for Vova: whether "Delete my data" takes a player's recorded scores with
+      it; a row holds letters, score and seed, and no account, so today it stays
+- [ ] merging with `claude/cube-keeping-8EhGS` and
+      `claude/cube-restroom-tomj6q`: they move `charged`, `Floor` and `Ready`
+      from `app/live/orders.ts` to a `floor.ts`, which `recording.ts` imports,
+      and a `scores` entry needs its case in their `thingOf` and `doerOf`
 - [x] chords stay under the tune, and fewer machines go without one
 - [x] a machine whose worker did not load says it is out of order
 - [x] the player's own best on a machine of the cube, with the place it was won
 - [ ] the player's hands on the stick and the button as they play
 - [ ] darkness beside a rival hides ball and opponent both: forbid the pair
-- [x] shared bases, but for four findings in the scoring agent's files
+- [x] shared bases
+- [ ] names of sub-slices in `entities/game`: five findings of `lint:fsd`
 - [x] tests for `kin`, `slot`, `mend`
 - [ ] eslint, `type-overlap`, `knip`, `/dry`, `/tend-prose`, vet; the PR through
       `/pr`

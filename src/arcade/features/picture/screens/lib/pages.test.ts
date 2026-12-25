@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { LISTED } from '@/arcade/shared/scores';
+
 import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Kit, kitOf } from '../../kit';
 import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
 import { drawAsks } from './asks';
 import { type Card, cardOf, PAGE_STANDS } from './card';
+import { drawScores } from './scores';
 import { titleOf } from './title';
 
 const kits = Array.from({ length: 12 }, (_, nth) => {
@@ -131,6 +134,33 @@ describe('a question', () => {
       });
       // By where its line is, for a glass of one colour.
       assert.notEqual(no, yes, `${kit.words.title} on ${kit.chip}`);
+    }
+  });
+});
+
+describe('a table of the best', () => {
+  const scores = Array.from({ length: LISTED }, (_, nth) => ({
+    who: 'WWW',
+    score: 90 - nth,
+  }));
+  /** Where there is ink on the glass of `kit` at `seconds`, whatever its colour. */
+  const inked = (kit: Kit, seconds: number, own?: number): string => {
+    const { wide, tall } = CHIPS[kit.chip];
+    const canvas = canvasOf(wide, tall);
+    drawScores(canvas, kit, { show: 'scores', scores, own, seconds });
+    return canvas.dots.map((ink) => Number(ink !== 0)).join('');
+  };
+
+  it('has the row just signed blink in any place, on a glass of one colour too', () => {
+    for (const kit of kits) {
+      const plain = inked(kit, 0);
+      const seen = scores.map((_, own) => inked(kit, 0, own));
+      assert.equal(
+        new Set([plain, ...seen]).size,
+        LISTED + 1,
+        `${kit.words.title} on ${kit.chip}`,
+      );
+      assert.equal(inked(kit, 0.5, 0), plain);
     }
   });
 });

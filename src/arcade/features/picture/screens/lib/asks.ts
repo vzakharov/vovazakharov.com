@@ -3,7 +3,7 @@ import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
 import type { Kit } from '../../kit';
 import type { Asking } from '../../scene';
-import { headOf } from './page';
+import { headOf, isLitAt } from './page';
 
 /** How many times as large as its letters an answer is at most. */
 const LARGEST = 4;
@@ -46,7 +46,7 @@ export function drawAsks(
   const times = Math.max(1, Math.min(LARGEST, fits));
   let x = middle - font.widthOf(row, times) / 2;
   const top = y + Math.max(0, (room - font.leading * times) >> 1);
-  const isLit = seconds % 0.6 < 0.42;
+  const isLit = isLitAt(seconds);
   for (const [nth, choice] of choices.entries()) {
     const long = font.widthOf(choice, times);
     const isChosen = nth === chosen;

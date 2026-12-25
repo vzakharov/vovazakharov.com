@@ -1,7 +1,7 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Row } from '@/arcade/shared/table';
+import type { Row } from '@/arcade/shared/scores';
 import type { Slot } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { chanceAt } from '@/arcade/shared/chance';
-import { LISTED } from '@/arcade/shared/table';
+import { LISTED } from '@/arcade/shared/scores';
 import {
   completeScript,
   type Log,
@@ -41,12 +41,12 @@ const PRESSES = Array.from(
   (_, nth) => (nth === 0 ? 0 : 7 * 32) + Math.floor(chanceAt(11, nth) * 31) + 1,
 );
 
-/** The play from `seed` by those presses, which is lost long before `until`. */
-const logOf = (seed: number, until = 1800): Log => ({
+/** The play from `seed` by those presses, which is lost long before so many `ticks`. */
+const logOf = (seed: number, ticks = 1800): Log => ({
   text: TEXT,
   seed,
   presses: PRESSES,
-  until,
+  ticks,
 });
 
 /** What the play from `seed` comes to, for whoever has not taken the server's word. */
@@ -73,13 +73,13 @@ const record = { do: 'record', who: 'VOV' } as const;
 /** Has the player of `page` play `log` at the machine they sit at, and ask for its score to be recorded. */
 async function recordedBy(
   page: Page,
-  { text, seed, presses, until }: Log,
+  { text, seed, presses, ticks }: Log,
   who: string = record.who,
 ): Promise<Denial | null> {
   // Said in one breath, so that another's play may be asked about before this is answered.
   const said = [
     page.sit({ seat: 'coin', text, seed }),
-    page.sit({ seat: 'press', presses: [...presses], until }),
+    page.sit({ seat: 'press', presses: [...presses], until: ticks }),
   ];
   const denied = page.ask({ ...record, who });
   await Promise.all(said);

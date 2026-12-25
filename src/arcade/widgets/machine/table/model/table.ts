@@ -5,7 +5,7 @@ import {
   ranked,
   type Row,
   SIGNED_WITH,
-} from '@/arcade/shared/table';
+} from '@/arcade/shared/scores';
 import { doorsOf, readScript } from '@/arcade/entities/game';
 
 import type { Cast, Held } from '../../holding';
@@ -18,7 +18,7 @@ const inTens = (score: number): number =>
   Math.max(1, Math.floor(score / 10)) * 10;
 
 /** What the expert scores in one time round the game. */
-export function expertsScore({ acts, verdicts }: Held): number {
+function expertsScore({ acts, verdicts }: Held): number {
   const inAct = (act: Cast): number => {
     const own = verdicts.get(act)?.best.score ?? 0;
     const { inside, design } = act;

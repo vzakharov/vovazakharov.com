@@ -1,3 +1,5 @@
+import type { Seeded, WithText } from '@/kernel/shared/typings';
+
 import { PAD } from '../../engine';
 
 /** One past every bit of `PAD` together. */
@@ -10,7 +12,10 @@ const PANEL = 2 * PAD.button;
  */
 export type Presses = readonly number[];
 
-export type Pressed = { presses: Presses };
+type Pressed = { presses: Presses };
+
+/** A play, to have over again to the bit: its game's sentence, its seed and its presses. */
+export type Replayable = WithText & Seeded & Pressed;
 
 /** Presses as a play makes them. */
 export type Pressing = Pressed & {
