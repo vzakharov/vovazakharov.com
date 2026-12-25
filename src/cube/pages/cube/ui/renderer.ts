@@ -25,12 +25,7 @@ import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
-import {
-  type Absorbed,
-  createUniforms,
-  type FlameLit,
-  uniformsOf,
-} from '../lib/uniforms';
+import { createUniforms, type SeenBy, uniformsOf } from '../lib/uniforms';
 import { createBoardTextures } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
@@ -45,8 +40,7 @@ import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
 type Shot = SeenAt &
-  FlameLit &
-  Absorbed &
+  SeenBy &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
