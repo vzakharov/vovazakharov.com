@@ -41,6 +41,9 @@ const QUARTER = HEADINGS / 4;
 /** How hard things fall, in cells a second a second. */
 export const PULL = 38;
 
+/** How hard they are drawn to the middle: little enough for a ship to climb out. */
+const DRAW = 4;
+
 /** Hears of `body` having run into the solid tile of `cell`. */
 export type Bump = (body: number, cell: number) => void;
 
@@ -191,6 +194,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
   const shape = game.bodies[kind];
   if (shape === null || shape === undefined) return true;
   const half = shape.size * 0.86;
+  // One wider than a cell is held up only by what is in its own row or column.
+  const flank = Math.min(half * 0.7, 0.45);
   const rebounds = shape.drive.do === 'drift' && kind !== YOU;
   const [px, py] = pullAt(game, world, body);
   const x = real(world, body, X);
@@ -205,9 +210,10 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
     vx === 0
       ? null
       : shutAt(game, world, kind, [
-          [edgeX, y - half * 0.7],
-          [edgeX, y + half * 0.7],
+          [edgeX, y - flank],
+          [edgeX, y + flank],
         ]);
+  if (onX === OFF && shape.brittle) return false;
   if (onX !== null) {
     if (px * vx > 0) setMark(world, body, GROUNDED, 1);
     vx = rebounds ? -vx : 0;
@@ -219,9 +225,10 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
     vy === 0
       ? null
       : shutAt(game, world, kind, [
-          [x + mx - half * 0.7, edgeY],
-          [x + mx + half * 0.7, edgeY],
+          [x + mx - flank, edgeY],
+          [x + mx + flank, edgeY],
         ]);
+  if (onY === OFF && shape.brittle) return false;
   if (onY !== null) {
     if (py * vy > 0) setMark(world, body, GROUNDED, 1);
     vy = rebounds ? -vy : 0;
@@ -239,7 +246,8 @@ function goOnFree(game: Game, world: World, body: number, bump: Bump): boolean {
 /** Draws every heavy free body down by a tick's worth of the pull. */
 function fall(game: Game, world: World, body: number): void {
   const [px, py] = pullAt(game, world, body);
-  const gained = PULL / TICKS / TICKS;
+  const { pull } = game.design.laws;
+  const gained = (pull === 'centre' ? DRAW : PULL) / TICKS / TICKS;
   // Never so fast that a cell goes by unseen.
   const most = 0.7;
   const clamped = (v: number) => Math.max(-most, Math.min(most, v));

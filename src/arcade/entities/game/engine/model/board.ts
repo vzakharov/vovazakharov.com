@@ -101,7 +101,10 @@ export function isOpen(
   if (cell === OFF) return game.design.laws.edges === 'void';
   const tile = tileAt(world, cell);
   if (tile === NOTHING || !isSolid(game, world, tile)) return true;
-  if (game.bodies[kind]?.ghostly === true) return true;
+  if (game.bodies[kind]?.ghostly === true) {
+    // What falls is in the way of a ghost too, or it would die of walking by.
+    return game.tiles[tile]?.falls !== true;
+  }
   if (kind !== YOU) return false;
   return game.tiles[tile]?.dug === true || tile === game.design.laws.fills;
 }

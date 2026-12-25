@@ -28,6 +28,128 @@ done; chat in English.
 3. A page outside the cube, `/arcade`, a wall of machines to browse and play? —
    **Yes, and not indexed.** It is also how the generator is judged.
 4. May a machine name its nearest real relative ("61% Qix")? — **Yes.**
+5. Where on the scale do most machines stand? — **It goes with depth**: cousins
+   of known games near the top, the never seen far down.
+
+Steering since, verbatim:
+
+> as your turn never ended, the harness is only giving me summaries, and it
+> never reported the questions verbatim. perhaps makes sense to also make that
+> clarification in the carte-blanche skill itself
+
+> (side question, we're using rolledWith for any randomized stuff throughout,
+> right?)
+
+Designs, looks, tunes and words roll through `shared/rolls`, which is `rollWith`
+a leaf at a time. A game under way had a generator of its own, until:
+
+> why? can't we have the primitives it uses use our deterministic mechanics?
+
+It now throws the same dice by number, `worldHash(seed)(nth)`, with only the
+count in its state.
+
+> btw you never stopped to tell me your idea on how you went with it, and what
+> "how far you can take" entailed in that case.
+>
+> in parallel, I started wondering if every 80s game (ok maybe the top N ones)
+> can be represented via a single procedural language, so basically that _some_
+> combination gives you said game (not pixel-perfect of course, but the overall
+> look, feel and idea)
+
+Answered in chat with the idea, and with a first try at the second: 26 known
+games are written in the language (`kin/config/ancestors.ts`), and all 26
+compile. They take 56 of its 115 words, 3 to 6 a game, and later ones cost fewer
+new words than early ones. Whether each _feels_ like its original is unjudged
+until somebody plays them. What the language has no words for: a world that
+scrolls, a piece of several cells (Tetris), move sets (fighting games), a view
+from behind (racing), levels written by an author. A page of the classics as the
+language says them would be the answer he can play; the lead picks the moment.
+
+> if you can share these "games" as an artifact where I can paste the "sentence"
+> to play, that'd be rad
+
+**Now**, before the critic: it is the answer he can play, and the bench the
+generator is judged on by hand. A sentence gets a spelling a person can write
+(`gather by touch against hunters with power as glide in maze #3`), read and
+spelled by the grammar itself, so the bench, the trial's output and a machine's
+card all say a game the same way. The bench is built from `src/arcade/scripts/`
+into one HTML file: the box, the words that could come next, the classics, a die
+that throws a new number, and what the critic makes of the game. It is
+republished as each package lands.
+
+Built: `npx tsx src/arcade/scripts/bench/build.ts`, published as the artifact
+"Say a game", slug `1faa85d3-4ab8-4428-9e7a-5c3c18b393f3`,
+https://claude.ai/artifact/4uo8jrTn1f3k2HVSCLYahQ. Its words are stand-ins until
+`words` lands.
+
+> btw; assuming language is a large part of what those games were, to avoid the
+> need to implement an llm lol, we can go for some made-up script/languge -- so
+> that while it all _looks_ true, there's really no meaning to whatever's
+> written (think playing a game in an unknown script/language)
+
+**Taken, for every machine** at first (below, for some). A machine comes from a
+country that does not exist: `src/arcade/shared/tongue` rolls a script (its
+letters' strokes on the same net the picture's Latin is written on), a sound
+system and a word for every word. What follows from it:
+
+- **The same word is always the same word** in a language, and a handful of
+  languages come up again and again across the cube, so what means nothing at
+  first can be deciphered by somebody who plays enough: `GAME OVER` is learnt by
+  dying. It costs nothing over random letters, which is what it beat.
+- **The English stays underneath** as what is being said, so `words` keeps its
+  work: names still choose what a kind is drawn as, and the bench can lay the
+  translation under the glass.
+- **How to play is told in pictures.** A card's line is a rebus — the stick, the
+  button, this and that, what comes of it — beside words nobody can read, as on
+  a cabinet shipped abroad.
+- Digits stay ours: a score has to be read.
+
+> ngl I like the english being there
+>
+> how did you come up with them
+
+Said over the first frames, whose words were placeholders. **So English is what
+most machines speak, and the scripts are for the strangest**: a language nobody
+knows becomes one more thing that goes with depth, which keeps both of his ideas
+and gives each its place. A machine's `tongue` is null for English. The rebus
+stays for all, since a card read at a glance is worth having in any language.
+
+> man that's so awesome. can you make it into its own minigame that can be
+> played regardless of the cube?
+
+Said of the page where a sentence is played. **Yes, and it goes before the
+cube's machines**: `/arcade` stops being a wall to judge the generator by and
+becomes a game to open and play, holding nothing of the cube. The bench becomes
+that page, and the artifact is built from the same parts.
+
+> the english works perfectly, I don't think we need my "non-existing language"
+> idea, apart from mangling the script on lower levels (provided there are
+> arcades there at all, we're _not_ talking about the arcades floor itself)
+
+**The made-up languages go** (`shared/tongue`, its script and its sheets, and
+the `tongue` of a picture). Every machine speaks English. What stays is the
+script, and it is the building's own: the cube already writes its signs so
+(`cube/shared/lettering/script.ts` — Latin to floor 8, each letter an invented
+glyph of that floor's with a chance that rises to certainty at floor 40, strokes
+coming loose from 53), so a machine on a lower floor has its glass lettered in
+its floor's script, and `/arcade` and the Arcade floor in plain Latin.
+
+> also, unwinnable games are part of the story. ideally of course we want a
+> healthy ratio of them to be playable, but "finding a game that's actually
+> playable" would be a dopamine kick in itself, I imagine.
+
+**The critic no longer turns a game down; it sees to the ratio.** A machine's
+dice say first whether it is to be one that holds, and only then does the search
+throw until the critic agrees; the rest hold whatever their first throw was.
+About two in three hold on the Arcade floor and early in the row, fewer the
+deeper. The machine does not say which it is. As rolled, 45 of 86 held in the
+first trial, so the ratio is also cheap: most machines need no search. What the
+expert never beat and a player does is worth a mark of its own.
+
+> which one is the arcades floor btw, how many arcades will we have across it?
+
+Floor 10: 512 rooms a side, 262,144 rooms, and about one dead cabinet a room
+today (sampled over 576 rooms). Aimed at: four a room, about a million.
 
 ## The idea
 

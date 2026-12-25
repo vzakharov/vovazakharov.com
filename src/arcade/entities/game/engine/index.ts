@@ -12,9 +12,12 @@ export { PAD, STICKS } from './model/input';
 export {
   bodiesSeen,
   type BodySeen,
+  foresee,
+  isUnderWay,
   type Standing,
   standingOf,
   tailSeen,
 } from './model/seen';
 export { tick } from './model/tick';
 export { blankWorld, copyWorld, type World } from './model/world';
+export { worthOf } from './model/worth';

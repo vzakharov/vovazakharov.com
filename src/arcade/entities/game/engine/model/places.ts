@@ -68,6 +68,10 @@ function proposed(
       const across = Math.max(3, Math.floor((wide - 4) / 2));
       return [2 + (nth % across) * 2, 1 + Math.floor(nth / across) * 2];
     }
+    case 'across': {
+      const isLow = real(world, PLAYER, Y) > tall / 2;
+      return [anywhere[0], isLow ? 0 : tall - 1];
+    }
     case 'clump': {
       const [cx, cy] = [Math.floor(wide * 0.5), Math.floor(tall * 0.35)];
       return [cx + between(world, -3, 4), cy + between(world, -2, 3)];
@@ -78,6 +82,7 @@ function proposed(
     }
     case 'scattered':
     case 'far':
+    case 'floor':
     case 'lattice':
     case 'everywhere': {
       return anywhere;
@@ -97,7 +102,10 @@ function isFree(
 ): boolean {
   if (cell === OFF) return false;
   const tile = tileAt(world, cell);
-  return bodily ? !isSolid(game, world, tile) : tile === NOTHING;
+  // Ground that is dug holds whatever is buried in it.
+  return bodily
+    ? !isSolid(game, world, tile)
+    : tile === NOTHING || game.tiles[tile]?.dug === true;
 }
 
 /** Whether something heavy stood in `cell` has ground under it. */
@@ -132,11 +140,17 @@ export function cellFor(
     const dx = x + 0.5 - real(world, PLAYER, X);
     const dy = y + 0.5 - real(world, PLAYER, Y);
     const far = place === 'far' ? FAR : 3;
-    if (isKeptOff && dx * dx + dy * dy < far * far) continue;
+    if ((isKeptOff || place === 'far') && dx * dx + dy * dy < far * far)
+      continue;
     spare = cell;
     if (!stands || hasFooting(game, world, cell)) return cell;
   }
-  return spare;
+  if (spare !== OFF || kind !== YOU) return spare;
+  // Whatever else finds no room is left out; without the player there is no game.
+  for (let cell = 0; cell < game.cells; cell += 1) {
+    if (isFree(game, world, cell, bodily)) return cell;
+  }
+  return OFF;
 }
 
 /** Puts one more of `kind` in, where its kind comes in; nothing where there is no room. */
@@ -165,14 +179,18 @@ export function strew(
   game: Game,
   world: World,
   kind: KindId,
-  place: 'lattice' | 'everywhere',
+  place: 'lattice' | 'everywhere' | 'floor',
 ): void {
   const shape = game.design.kinds[kind];
   for (let cell = 0; cell < game.cells; cell += 1) {
     const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
     if (place === 'lattice' && (x % 3 !== 1 || y % 3 !== 1)) continue;
+    if (place === 'floor' && y !== game.tall - 1) continue;
     if (!isFree(game, world, cell, shape?.form === 'body')) continue;
-    if (cell === cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y))) {
+    if (
+      place !== 'floor' &&
+      cell === cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y))
+    ) {
       continue;
     }
     if (shape?.form === 'tile') lay(game, world, cell, kind);

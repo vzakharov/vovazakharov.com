@@ -1,0 +1,260 @@
+import { isSolid } from '@/arcade/entities/game';
+
+import {
+  type Box,
+  type Canvas,
+  canvasOf,
+  dot,
+  fill,
+  lay,
+  modulo,
+  type Span,
+  type Spot,
+} from '../../canvas';
+import { INK, SLOT } from '../../colour';
+import type { Kit, Member } from '../../kit';
+import { GRAINS, WAYS } from '../../tiles';
+import {
+  type Actor,
+  playerSpot,
+  type Playing,
+  type Shown,
+  tailOf,
+} from './actors';
+import { popsOf, sparksOf } from './sparks';
+
+/** A board laid flat on a canvas: where its first cell is, how large each is, and what may be drawn on. */
+export type Flat = { origin: Spot; cell: Span; field: Box };
+
+/** The cells of the board that `flat` shows, as they are painted: those past an edge that goes round are the ones there. */
+function eachCell(
+  kit: Kit,
+  { game }: Playing,
+  { origin, cell, field }: Flat,
+  visit: (column: number, row: number, at: Spot) => void,
+): void {
+  const { across, along } = kit.goes;
+  const { wide, tall } = game;
+  const from = Math.floor((field.x - origin.x) / cell.wide);
+  const to = Math.ceil((field.x + field.wide - origin.x) / cell.wide);
+  const top = Math.floor((field.y - origin.y) / cell.tall);
+  const foot = Math.ceil((field.y + field.tall - origin.y) / cell.tall);
+  for (let row = top; row < foot; row += 1) {
+    if (!along && (row < 0 || row >= tall)) continue;
+    for (let column = from; column < to; column += 1) {
+      if (!across && (column < 0 || column >= wide)) continue;
+      visit(modulo(column, wide), modulo(row, tall), {
+        x: origin.x + column * cell.wide,
+        y: origin.y + row * cell.tall,
+      });
+    }
+  }
+}
+
+/** Which of the cells about a cell hold the same as it, in `BESIDE`'s bits. */
+function besideOf(
+  kit: Kit,
+  { game, world }: Playing,
+  column: number,
+  row: number,
+): number {
+  const { across, along } = kit.goes;
+  const { wide, tall } = game;
+  const own = world.tiles[row * wide + column];
+  let bits = 0;
+  for (const [n, [dx, dy]] of WAYS.entries()) {
+    const x = across ? modulo(column + dx, wide) : column + dx;
+    const y = along ? modulo(row + dy, tall) : row + dy;
+    if (x < 0 || y < 0 || x >= wide || y >= tall) continue;
+    if (world.tiles[y * wide + x] === own) bits |= 1 << n;
+  }
+  return bits;
+}
+
+/** The picture of what lies in a cell, and where in it. */
+export function tileAt(
+  kit: Kit,
+  scene: Playing,
+  column: number,
+  row: number,
+  cell: Span,
+): { picture: Canvas; member: Member; at: Spot; row: number } | null {
+  const { game, world, seconds } = scene;
+  const kind = world.tiles[row * game.wide + column] ?? 0;
+  const member = kit.cast[kind];
+  if (kind === 0 || member === undefined) return null;
+  const own = kit.palette.rowOf(kind);
+  const step = Math.floor(seconds * 5 + column + row * 2) % 4;
+  const { texture, reach, thing } = member;
+  if (texture !== null) {
+    const isShut =
+      member.kind.form !== 'tile' ||
+      !member.kind.solid ||
+      isSolid(game, world, kind);
+    const picture = kit.tiling(
+      {
+        texture: isShut ? texture : 'dots',
+        beside: besideOf(kit, scene, column, row),
+        grain: (column * 7 + row * 13) % GRAINS,
+        step: Math.floor(seconds * 4) % 4,
+      },
+      cell,
+    );
+    return { picture, member, at: { x: 0, y: 0 }, row: own };
+  }
+  const wide = Math.max(3, Math.round(cell.wide * reach));
+  const tall = Math.max(3, Math.round(cell.tall * reach));
+  return {
+    picture: kit.sheet.drawn(thing, { step, heading: 8 }, { wide, tall }),
+    member,
+    at: {
+      x: Math.floor((cell.wide - wide) / 2),
+      y: Math.floor((cell.tall - tall) / 2),
+    },
+    row: own,
+  };
+}
+
+/** Paints what lies in the cells. */
+export function layTiles(
+  canvas: Canvas,
+  kit: Kit,
+  scene: Playing,
+  flat: Flat,
+): void {
+  eachCell(kit, scene, flat, (column, row, { x, y }) => {
+    const tile = tileAt(kit, scene, column, row, flat.cell);
+    if (tile === null) return;
+    const { picture, at, row: inks } = tile;
+    lay(canvas, picture, { x: x + at.x, y: y + at.y }, { row: inks });
+  });
+}
+
+/** The picture of a body as it is now, `cell` large to a cell. */
+export function pictureOfActor(
+  { sheet }: Kit,
+  { member, step, heading }: Actor,
+  { wide, tall }: Span,
+): Canvas {
+  return sheet.drawn(
+    member.thing,
+    { step, heading },
+    {
+      wide: Math.max(3, Math.round(wide * member.reach)),
+      tall: Math.max(3, Math.round(tall * member.reach)),
+    },
+  );
+}
+
+/** Runs `put` for a body's place, and for each place beyond an edge it is also seen at. */
+export function eachPlace(
+  kit: Kit,
+  { game }: Playing,
+  { x, y }: Spot,
+  put: (at: Spot) => void,
+): void {
+  const { across, along } = kit.goes;
+  for (const dy of along ? [0, -game.tall, game.tall] : [0]) {
+    for (const dx of across ? [0, -game.wide, game.wide] : [0]) {
+      put({ x: x + dx, y: y + dy });
+    }
+  }
+}
+
+function layTail(
+  canvas: Canvas,
+  kit: Kit,
+  scene: Playing,
+  { origin, cell }: Flat,
+): void {
+  const tail = tailOf(scene);
+  const row = kit.palette.rowOf(0);
+  const bead = canvasOf(cell.wide, cell.tall);
+  for (let y = 0; y < bead.tall; y += 1) {
+    for (let x = 0; x < bead.wide; x += 1) {
+      const across = (x + 0.5) / bead.wide - 0.5;
+      const down = (y + 0.5) / bead.tall - 0.5;
+      const far = across * across + down * down;
+      if (far < 0.17) dot(bead, x, y, far < 0.06 ? SLOT.main : SLOT.shade);
+    }
+  }
+  for (const { x, y } of tail) {
+    const at = {
+      x: origin.x + (x - 0.5) * cell.wide,
+      y: origin.y + (y - 0.5) * cell.tall,
+    };
+    lay(canvas, bead, at, { row });
+  }
+}
+
+/** Takes away all that is farther from the player than a dark place lets them see. */
+export function darken(
+  canvas: Canvas,
+  kit: Kit,
+  shown: Shown,
+  { origin, cell, field }: Flat,
+): void {
+  const { dark } = kit.design.laws;
+  if (dark === 0) return;
+  const { x, y } = playerSpot(shown.scene, shown.actors);
+  const [px, py] = [origin.x + x * cell.wide, origin.y + y * cell.tall];
+  const flicker = Math.sin(shown.scene.seconds * 9) * 0.12;
+  const reach = dark + flicker;
+  const { wide } = canvas;
+  for (let row = field.y; row < field.y + field.tall; row += 1) {
+    const down = (row - py) / cell.tall;
+    for (let column = field.x; column < field.x + field.wide; column += 1) {
+      const across = (column - px) / cell.wide;
+      const far = across * across + down * down;
+      if (far < (reach - 1) ** 2) continue;
+      const isEdge = far < reach * reach && (row + column) % 2 === 0;
+      if (!isEdge) canvas.dots[row * wide + column] = INK.black;
+    }
+  }
+}
+
+/** Paints bodies, tail, what flies and what rises over a flat board. */
+export function layBodies(
+  canvas: Canvas,
+  kit: Kit,
+  { scene, actors }: Shown,
+  flat: Flat,
+): void {
+  const { origin, cell } = flat;
+  const place = ({ x, y }: Spot): Spot => ({
+    x: origin.x + x * cell.wide,
+    y: origin.y + y * cell.tall,
+  });
+  if (kit.design.laws.tail > 0) layTail(canvas, kit, scene, flat);
+  for (const actor of actors) {
+    if (actor.isHidden) continue;
+    const picture = pictureOfActor(kit, actor, cell);
+    const { row, flip, nth } = actor;
+    eachPlace(kit, scene, actor, (spot) => {
+      const { x, y } = place(spot);
+      const corner = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
+      lay(canvas, picture, corner, { row, flip });
+      if (nth !== null) {
+        kit.font.write(
+          canvas,
+          String(nth),
+          { x: x + 1, y: y - 3 },
+          { ink: INK.text, align: 'middle', shadow: INK.box },
+        );
+      }
+    });
+  }
+  for (const spark of sparksOf(kit, scene.marks)) {
+    const { x, y } = place(spark);
+    const wide = Math.max(1, Math.round(spark.size * cell.wide));
+    const tall = Math.max(1, Math.round(spark.size * cell.tall));
+    fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
+  }
+  for (const pop of popsOf(kit, scene.marks)) {
+    kit.font.write(canvas, pop.text, place(pop), {
+      ink: pop.ink,
+      align: 'middle',
+      shadow: INK.box,
+    });
+  }
+}

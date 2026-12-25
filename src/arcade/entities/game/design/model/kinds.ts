@@ -51,6 +51,10 @@ export const PLACES = [
   'clump',
   /** One to a row, going along it. */
   'lanes',
+  /** The whole of the bottom row. */
+  'floor',
+  /** In the row at the other end from the player, top or bottom. */
+  'across',
   /** On every free cell of a sparse lattice. */
   'lattice',
   /** On every free cell. */
@@ -95,8 +99,8 @@ export type Drive =
   | { do: 'circle'; whom: KindId; reach: number }
   /** All of the kind as one: across, and down a row at the edge. */
   | { do: 'march' }
-  /** Along its row, in at the far edge when out at the near one. */
-  | { do: 'stream' }
+  /** Straight along its row, or straight down. */
+  | { do: 'stream'; way: 'across' | 'down' }
   /** Chases the player while unseen: not in the half the player faces. */
   | { do: 'stalk' }
   /** Chases the player in the ticks the player moves, and in no other. */

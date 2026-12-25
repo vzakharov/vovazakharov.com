@@ -15,8 +15,9 @@ follows holds for all of it, and no checker catches a breach:
   `exp`, `pow` or `hypot`, whose last digit is the browser's own — headings come
   from `shared/headings`. Drawing and sound may use anything.
 - **A design is rolled through `@/dice/shared/roll`**, under named paths, so a
-  new gene moves no other. A running game draws from the generator in its own
-  state (`shared/chance`), so a copied world plays on alike.
+  new gene moves no other. A running game throws the same dice by number
+  (`shared/chance`), and keeps the count in its own state, so a copied world
+  plays on alike.
 - **All of a running world is in its one buffer.** The critic copies it
   thousands of times a second; anything kept beside it is a bug that shows as a
   planner that cheats or a demo that drifts.

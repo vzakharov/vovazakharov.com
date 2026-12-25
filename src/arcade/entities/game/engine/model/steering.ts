@@ -25,6 +25,7 @@ import {
   real,
   setMark,
   setReal,
+  STUN,
   VX,
   VY,
   whole,
@@ -36,8 +37,8 @@ import {
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
 
-/** How fast the player goes up from the ground, in cells a second: a little over two cells high. */
-const LEAP = 13.5;
+/** How fast the player goes up from the ground, in cells a second: a little over three cells high, which is how far apart ledges are. */
+const LEAP = 16;
 
 /** How much of its way a skidding body keeps each tick, and a ship. */
 const SLIDES = { skid: 0.955, ship: 0.992 };
@@ -249,6 +250,12 @@ export function steerPlayer(
   if (whole(world, AT.dash) > 0) {
     world.whole[AT.dash] = whole(world, AT.dash) - 1;
     if (game.bodies[YOU]?.gait === 'free') return;
+  }
+  const stun = mark(world, PLAYER, STUN);
+  if (stun !== 0) {
+    setMark(world, PLAYER, STUN, stun - Math.sign(stun));
+    if (stun > 0) setVelocity(world, 0, 0);
+    return;
   }
   const heading = mark(world, PLAYER, HEADING);
   switch (control) {

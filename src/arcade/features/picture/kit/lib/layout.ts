@@ -1,0 +1,106 @@
+import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design } from '@/arcade/entities/game';
+
+import type { Box, Span } from '../../canvas';
+import { type ChipName, CHIPS } from '../../hardware';
+import type { Font } from '../../type';
+import type { View } from './choose';
+
+/** Where the figures stand about the board: above and below, all above, or beside it. */
+type Arrangement = 'bars' | 'top' | 'left' | 'right';
+
+/** How a glass is shared out between a board and its figures. */
+export type Layout = {
+  arrangement: Arrangement;
+  /** The part that is the game's. */
+  field: Box;
+  /** How large a cell is where the whole board is on the field. */
+  cell: Span;
+  /** The strips the figures are on. */
+  strips: readonly Box[];
+};
+
+/** How many dots wide a column of figures is, in letters. */
+const COLUMN = 9;
+
+type Parts = {
+  design: Design;
+  chip: ChipName;
+  view: View;
+  font: Font;
+  rolls: Rolls;
+};
+
+/** The parts of a machine's glass, the board on it whole and as large as there is room for where the view shows it so. */
+export function layoutOf({ design, chip, view, font, rolls }: Parts): Layout {
+  const { wide, tall } = CHIPS[chip];
+  const { board } = design;
+  const fits = view === 'above';
+  // How many times as wide as tall a dot is.
+  const stretch = (320 / wide) * (tall / 240);
+  const line = font.leading + (tall < 240 ? 0 : 1);
+  const column = COLUMN * font.pitch + 6;
+  const shares: ReadonlyArray<readonly [Arrangement, Box, readonly Box[]]> = [
+    [
+      'bars',
+      { x: 0, y: line, wide, tall: tall - line * 2 },
+      [
+        { x: 0, y: 0, wide, tall: line },
+        { x: 0, y: tall - line, wide, tall: line },
+      ],
+    ],
+    [
+      'top',
+      { x: 0, y: line, wide, tall: tall - line },
+      [{ x: 0, y: 0, wide, tall: line }],
+    ],
+    [
+      'left',
+      { x: column, y: 0, wide: wide - column, tall },
+      [{ x: 0, y: 0, wide: column, tall }],
+    ],
+    [
+      'right',
+      { x: 0, y: 0, wide: wide - column, tall },
+      [{ x: wide - column, y: 0, wide: column, tall }],
+    ],
+  ];
+  const cellIn = (field: Box): number =>
+    Math.floor(
+      Math.min((field.wide * stretch) / board.wide, field.tall / board.tall),
+    );
+  const isTiny = tall < 240;
+  const most = Math.max(...shares.map(([, field]) => cellIn(field)));
+  const near = shares.filter(([arrangement, field]) => {
+    const isAside = arrangement === 'left' || arrangement === 'right';
+    if (isAside && (isTiny || !fits)) return false;
+    if (isTiny && arrangement === 'bars') return false;
+    return !fits || cellIn(field) >= most * (isAside ? 0.82 : 0.99);
+  });
+  const [arrangement, field, strips] = rolls.weighed(
+    'layout',
+    (near.length > 0 ? near : shares.slice(1, 2)).map((one) => [
+      one,
+      one[0] === 'left' || one[0] === 'right' ? 0.5 : 1,
+    ]),
+  );
+  const side = Math.max(2, cellIn(field));
+  return {
+    arrangement,
+    field,
+    cell: { wide: Math.max(2, Math.round(side / stretch)), tall: side },
+    strips,
+  };
+}
+
+/** The board's own box in the middle of the field. */
+export function boardIn({ field, cell }: Layout, board: Span): Box {
+  const wide = board.wide * cell.wide;
+  const tall = board.tall * cell.tall;
+  return {
+    x: field.x + Math.floor((field.wide - wide) / 2),
+    y: field.y + Math.floor((field.tall - tall) / 2),
+    wide,
+    tall,
+  };
+}
