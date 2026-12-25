@@ -174,6 +174,13 @@ leaves. And two notes typed to the interior's own agent:
 So a restroom is told by a small enamel plate with a toilet drawn on it, on the
 wall by the door's jamb; and the place for a drawing is the tiled wall inside
 one stall, whose door always stands open, offered only to whoever is in there.
+Then, as the first cards of all this were about to go up:
+
+> when building the board don't generate the artifact itself, as two sessions
+> are working in parallel, you'll be stepping on each other's toes
+
+So this branch adds cards to `src/cube-board/` and publishes no page: whoever
+publishes the board next takes them along.
 
 ## Design
 
@@ -284,7 +291,7 @@ one stall, whose door always stands open, offered only to whoever is in there.
 
 - Lead: this session. World law, protocol, sheet, pin, server, wiring, board.
 - Interior (subagent, local branch `claude/cube-restroom-interior`): the layout,
-  the pin spot, the tiles, the RESTROOM sign, `pnpm restroom:cube`.
+  the pin spot, the tiles, the plate by the door, `pnpm restroom:cube`.
 - Jotter (subagent, local branch `claude/cube-restroom-jotter`): done and
   merged: the ink, the pens, the dialog, keeping the drawing in the browser.
 
@@ -292,12 +299,16 @@ one stall, whose door always stands open, offered only to whoever is in there.
 
 - **Built and wired**: the restroom's law and its door; receipts; the sheet and
   the pens, picked up, in the pocket and in the inventory; the jotter; the pin,
-  its reservation and the drawing on the wall; `features/decor` cut in five.
-- **In flight**: the interior's look, its sign and its first frames.
-- **Left**: walking the whole flow in a browser against a server of its own;
-  reconciling receipts with the pull request above; forgetting a deleted
-  player's things; privacy and About copy, and `src/cube/CLAUDE.md`; the word
-  for the sheet; the board; the preview; the pull request; the shelf doc.
+  its reservation and the drawing on the wall; `features/decor` cut in five; the
+  board's first cards, in `restrooms.yaml`.
+- **Walked in a browser** by `pnpm rehearse:drawing`, from the first pen to a
+  second player looking at the drawing, against a server of its own.
+- **In flight**: pinning inside a stall, each restroom's colours and the plate.
+- **Left**: walking it again once the stall is in; reconciling receipts with the
+  pull request above; forgetting a deleted player's things; privacy and About
+  copy, and the ledger's paragraph in `src/cube/CLAUDE.md`; the word for the
+  sheet; the board's frames of a restroom; the preview; the pull request; the
+  shelf doc.
 
 ## DRY notes
 
