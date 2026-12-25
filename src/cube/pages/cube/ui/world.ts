@@ -14,6 +14,9 @@ import {
   type News,
   PRESENCE,
   type Presence,
+  SEATED,
+  type Seated,
+  type Seating,
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/features/account';
 
@@ -22,7 +25,7 @@ import type { WorldLink } from '../lib/world-link';
 import { worldSocket } from './world-socket';
 
 /** What the server says over the socket. */
-const HEARD = z.union([NEWS, PRESENCE]);
+const HEARD = z.union([NEWS, SEATED, PRESENCE]);
 
 /** Whoever is signed in on this page, and what becomes of their session. */
 type Account = {
@@ -36,39 +39,56 @@ type Account = {
 
 type Settling = PromiseWithResolvers<Denial | null>;
 
-/** The page's one world: its link, and what carries bodies over it. */
-export type World = WorldLink & {
-  /** All the world has told, the same object until it tells more. */
-  told: () => Told;
-  /** Keeps the connection up; called every frame of a walk. */
-  tend: () => void;
+/** What a page says and hears of the arcade machines. */
+export type Seats = {
+  /** Whether word went out of what the player does at a machine. */
+  sit: (said: Seating) => boolean;
+  /** Calls `seen` with all that is told of machines; answers with the way to stop. */
+  onSeated: (seen: (seated: Seated) => void) => () => void;
   /**
-   * Whether `movement` went out; `onMet` is called once the world has told of
-   * everybody in the rooms it watches, unless the connection is lost first.
-   */
-  move: (movement: Movement, onMet?: () => void) => boolean;
-  /** Whether word went out of the rooms the page's pictures show: the world tells of the beings there. */
-  film: (rooms: Filming['film']) => boolean;
-  /** Where this page's body last said it is; null before it has, and out on the island. */
-  standsAt: () => Location | null;
-  /**
-   * Counts the times the server forgot what this page watches and films, to be
-   * told it afresh.
+   * Counts the times the server forgot what this page watches and films, and
+   * where its player sits, to be told it afresh.
    */
   epoch: () => number;
-  /** Calls `seen` with every body told of; answers with the way to stop. */
-  onPresence: (seen: (presence: Presence) => void) => () => void;
-  /** The player has watched their death through: it is told of no more, here or there. */
-  rise: () => void;
-  /** The page has said the day's gift is in. */
-  thanked: () => void;
-  /** The page has shown what was spent. */
-  counted: () => void;
-  /** The page has shown what turning up here cost, or never heard whether it did. */
-  taxShown: () => void;
-  /** Follows the page's account and hides with its tab, until called to stop. */
-  attend: () => () => void;
 };
+
+/** The page's one world: its link, and what carries bodies over it. */
+export type World = WorldLink &
+  Seats & {
+    /** All the world has told, the same object until it tells more. */
+    told: () => Told;
+    /** Keeps the connection up; called every frame of a walk. */
+    tend: () => void;
+    /**
+     * Whether `movement` went out; `onMet` is called once the world has told of
+     * everybody in the rooms it watches, unless the connection is lost first.
+     */
+    move: (movement: Movement, onMet?: () => void) => boolean;
+    /** Whether word went out of the rooms the page's pictures show: the world tells of the beings there. */
+    film: (rooms: Filming['film']) => boolean;
+    /** Where this page's body last said it is; null before it has, and out on the island. */
+    standsAt: () => Location | null;
+    /** Calls `seen` with every body told of; answers with the way to stop. */
+    onPresence: (seen: (presence: Presence) => void) => () => void;
+    /** The player has watched their death through: it is told of no more, here or there. */
+    rise: () => void;
+    /** The page has said the day's gift is in. */
+    thanked: () => void;
+    /** The page has shown what was spent. */
+    counted: () => void;
+    /** The page has shown what turning up here cost, or never heard whether it did. */
+    taxShown: () => void;
+    /** Follows the page's account and hides with its tab, until called to stop. */
+    attend: () => () => void;
+  };
+
+/** Has `one` be among `all` who are told; answers with the way to stop. */
+function heardBy<Hears>(all: Set<Hears>, one: Hears): () => void {
+  all.add(one);
+  return () => {
+    all.delete(one);
+  };
+}
 
 /** Opens the world for `account`, from what `baked` already says of it. */
 export function openWorld(account: Account, baked: Ledger): World {
@@ -86,6 +106,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   const asked = new Map<number, Settling>();
   const listeners = new Set<() => void>();
   const watchers = new Set<(presence: Presence) => void>();
+  const seats = new Set<(seated: Seated) => void>();
 
   const socket = worldSocket({
     opened: () => {
@@ -95,6 +116,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     heard: (text) => {
       const said = HEARD.parse(JSON.parse(text));
       if ('news' in said) learn(said);
+      else if ('seat' in said) for (const seen of seats) seen(said);
       else for (const seen of watchers) seen(said);
     },
     closed: () => {
@@ -194,12 +216,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     purse: () => told.purse,
     death: () => told.death,
     ask,
-    onChange: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    onChange: (listener) => heardBy(listeners, listener),
     tend: () => {
       if (!away) socket.tend();
     },
@@ -219,12 +236,9 @@ export function openWorld(account: Account, baked: Ledger): World {
     film: (film) => socket.send({ film }),
     standsAt: () => standsAt,
     epoch: () => epoch,
-    onPresence: (seen) => {
-      watchers.add(seen);
-      return () => {
-        watchers.delete(seen);
-      };
-    },
+    onPresence: (seen) => heardBy(watchers, seen),
+    sit: (said) => socket.send(said),
+    onSeated: (seen) => heardBy(seats, seen),
     rise: () => {
       if (told.death === null) return;
       watched = told.death.at;

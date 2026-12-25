@@ -1,9 +1,14 @@
 import type { WithId } from '@/kernel/shared/typings';
 
-import type { Location, News, Presence } from '@/cube/shared/backend-protocol';
+import type {
+  Location,
+  News,
+  Presence,
+  Seated,
+} from '@/cube/shared/backend-protocol';
 
 import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
-import type { Rooms } from '@/cube-backend/entities/presence';
+import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 
 import type { Commits } from './commits';
@@ -11,11 +16,11 @@ import type { Commits } from './commits';
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 export type Guest = WithPlace &
   WithId & {
-    send: (event: News | Presence) => void;
+    send: (event: News | Presence | Seated) => void;
     /** Closes its socket, once the world is done with it. */
     leave: () => void;
-    /** Its body, told of by its `id`. */
-    body: ReturnType<Rooms['join']>;
+    /** Its body, told of by its `id`, and what that does at an arcade machine. */
+    body: ReturnType<Seats['join']>;
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;
     account: string | null;
@@ -41,13 +46,24 @@ export type WithLedger = { ledger: ServerLedger };
 /** The world's time, in milliseconds since the epoch. */
 export type WithClock = { clock: () => number };
 
+/** What knows where players are, and what hunts them. */
+type Finding = WithLedger & {
+  beings: Beings;
+  players: ReadonlyMap<string, Player>;
+};
+
+/** Where `account` left, where a being hunts it and no other page of its has it walking. */
+export function leftBy(
+  account: string,
+  { ledger, beings, players }: Finding,
+): { left?: Location } {
+  if (players.get(account)?.at || !beings.isHunted(account)) return {};
+  const place = ledger.placeOf(account);
+  return place === null || place.ashore ? {} : { left: place.pose };
+}
+
 /** What of the world has to know where a player is. */
-type Knowing = WithLedger &
-  WithClock & {
-    beings: Beings;
-    players: ReadonlyMap<string, Player>;
-    after: Commits['after'];
-  };
+type Knowing = Finding & WithClock & { after: Commits['after'] };
 
 /** Has a player be at a pose they came to by no way that could be followed there. */
 export type Carry = (account: string, pose: Location) => void;

@@ -74,7 +74,7 @@ export function playTaped(
   for (let at = 0; at < seconds - TAIL; at += FRAME) {
     tape.wind(at);
     if (session.isOver()) {
-      session.dispose();
+      session.hush();
       ({ moves, session } = begun());
     }
     const played = moves;
@@ -83,7 +83,7 @@ export function playTaped(
       (tick) => played[Math.floor(tick / every) % played.length] ?? 0,
     );
   }
-  session.dispose();
+  session.hush();
   return { samples: tape.mixed(seconds), told, coins };
 }
 

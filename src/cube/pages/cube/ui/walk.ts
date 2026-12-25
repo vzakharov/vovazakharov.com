@@ -225,7 +225,7 @@ export function walk(
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
 
-  const arcade = openArcade(hearing?.arcade ?? null);
+  const arcade = openArcade(hearing?.arcade ?? null, hearing && world);
   /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone, no sign where it would rather play. */
   const aimAt = (whose: Player, here: Holed | null, around: Around) => {
     if (phone.offHook() !== null) return null;
@@ -234,7 +234,7 @@ export function walk(
     const isPlay =
       aim?.at === 'sign' &&
       isFree(whose, null) &&
-      arcade.isOffered(whose.pose, around.sign?.at);
+      arcade.offers(whose.pose, around.sign?.at) !== null;
     return isPlay ? null : aim;
   };
   const scene = mountCube(canvas, {
@@ -340,11 +340,8 @@ export function walk(
             // The canvas lets a sign's and a pill's hints take the place first.
             setWay(
               phone.way(aim) ??
-                (isFree(player, aim) && arcade.isOffered(moved)
-                  ? 'play'
-                  : tellsRun
-                    ? 'run'
-                    : null),
+                (isFree(player, aim) ? arcade.offers(moved) : null) ??
+                (tellsRun ? 'run' : null),
             );
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);

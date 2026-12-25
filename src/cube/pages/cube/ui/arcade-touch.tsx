@@ -5,9 +5,9 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { PAD } from '@/arcade/entities/game';
+import { pushedTo } from '@/arcade/features/panel';
 
 import type COPY from '../config/messages/en.json';
-import { pushedTo } from '../lib/pad';
 import type { Leaving } from './arcade-seat';
 import classes from './arcade-touch.module.scss';
 

@@ -13,24 +13,18 @@ on:
         type: choice
         options: [vova, lsa, bible, basilisk, maya, unsquatted]
       slot:
-        description: Which slot — 1 is preview.vovazakharov.com, 2 preview2.vovazakharov.com
+        description: Which slot — 1 is preview.vovazakharov.com, 2 preview2.vovazakharov.com, 3 preview3.vovazakharov.com
         required: false
         default: '1'
         type: choice
-        options: ['1', '2']
-      worker:
-        description: Whether vova also deploys the preview Worker, which both slots share
-        required: false
-        default: deploy
-        type: choice
-        options: [deploy, keep]
+        options: ['1', '2', '3']
 
 permissions:
   contents: read
 
 # A group per slot, so a preview never waits on or cancels a production
-# deploy, two previews to one slot queue rather than interleave, and the two
-# slots never wait on each other.
+# deploy, two previews to one slot queue rather than interleave, and no slot
+# waits on another.
 concurrency:
   group: preview-${{ inputs.slot || '1' }}
   cancel-in-progress: false
@@ -40,7 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE: ${{ inputs.site }}
-      PREVIEW_HOST: ${{ inputs.slot == '2' && 'preview2.vovazakharov.com' || 'preview.vovazakharov.com' }}
+      # What every name of the slot ends in, its host, its Worker and its key
+      # alike: nothing for slot 1, the number for any other.
+      NTH: ${{ inputs.slot != '1' && inputs.slot || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,11 +44,10 @@ jobs:
       - name: Set up the toolchain
         uses: ./.github/actions/setup-toolchain
 
-      # vova's cube talks to a Worker of its own on a preview, which both
-      # slots share: the last vova preview published sets its version, unless it
-      # says to keep the one that is up.
+      # vova's cube talks to a Worker of its slot's own, with a world of its
+      # own: a page and the server of another branch may not read one ledger.
       - name: Deploy the preview Worker
-        if: env.SITE == 'vova' && inputs.worker != 'keep'
+        if: env.SITE == 'vova'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -61,16 +56,14 @@ jobs:
           set -euo pipefail
           secrets="$RUNNER_TEMP/cube-secrets.json"
           jq -n '{CUBE_SECRET: env.CUBE_SECRET}' > "$secrets"
-          pnpm worker:cube --env=preview --secrets-file "$secrets"
+          pnpm worker:cube --env="preview$NTH" --secrets-file "$secrets"
 
       # The cube's ledger is not baked: the preview's world can be reset, and a
       # page that started from a copy made before would show sold what no longer is.
       - name: Build
         env:
-          NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_PREVIEW_URL }}
-        run: |
-          [ "$SITE" != vova ] || : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_PREVIEW_URL to the address of the preview Worker}"
-          pnpm build "$SITE"
+          NEXT_PUBLIC_CUBE_BACKEND: https://cube-backend-preview${{ env.NTH }}.vzakharov-c7b.workers.dev
+        run: pnpm build "$SITE"
 
       - name: Render page PDFs
         uses: ./.github/actions/render-pdfs
@@ -79,5 +72,6 @@ jobs:
 
       - name: Publish to the preview slot
         env:
-          PAGES_DEPLOY_KEY: ${{ inputs.slot == '2' && secrets.PREVIEW2_PAGES_DEPLOY_KEY || secrets.PREVIEW_PAGES_DEPLOY_KEY }}
+          PREVIEW_HOST: preview${{ env.NTH }}.vovazakharov.com
+          PAGES_DEPLOY_KEY: ${{ secrets[format('PREVIEW{0}_PAGES_DEPLOY_KEY', env.NTH)] }}
         run: ./scripts/publish-site.sh "$SITE" --preview

@@ -93,8 +93,7 @@ Each works on a branch of its own from this one, and the lead merges
 - **Together** — `claude/arcade-together`, agent `a136187dff1c114b0`: plays by
   the tick, one player to a machine, watching, recorded scores. It holds
   `session.ts`, `plays.ts`, `attract.ts`, `machine.ts`, the cube's
-  `ui/arcade.ts` and the backend. **Not to be merged halfway**: its page asks
-  for routes that only its own Worker has.
+  `ui/arcade.ts` and the backend.
 - **Cube** — `claude/arcade-cube`, session `session_016Z4TKn9Uu7h9dLPXQ4rS76`:
   cabinets, glass, seat, floor 10. Next is the tube that fades as one plays.
 - **Finished**: Page (`claude/arcade-page`), Picture (`claude/arcade-picture`),
@@ -120,14 +119,9 @@ Each works on a branch of its own from this one, and the lead merges
       `/tend-prose`, vet; the PR through `/pr`
 - [ ] nobody has judged the sound by ear but the operator
 
-**Previews go to slot 2 with `worker=keep`**: both slots share one Worker with
-other sessions' branches. The session of
-[#327](https://github.com/vzakharov/vovazakharov.com/pull/327) is making each
-slot a Worker and a world of its own, one commit on `claude/cube-keeping-8EhGS`
-to cherry-pick when it names it; recorded scores can be published only after
-that. Until then the restrooms session
-([#329](https://github.com/vzakharov/vovazakharov.com/pull/329)) holds its own
-publish back, since its ledger entries would stop a page of this branch.
+**Previews go to slot 2, whose Worker and world are its own**, since
+`a0291a43e2` of `claude/cube-keeping-8EhGS` was brought in alone: other
+sessions' ledgers and this branch's never meet.
 
 **Census**, before the new laws (`Chao1` over 15,000 throws at strangeness 1, no
 critic): at least 200,000 different sentences, 2,400 different trios of aim,

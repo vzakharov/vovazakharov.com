@@ -11,6 +11,7 @@
     "answer": "Press {E} to pick up the phone",
     "hang-up": "Press {E} to hang up",
     "play": "Press {E} to play",
+    "taken": "Somebody is playing this one",
     "leave": "{WASD} and {Space} to play, {E} to step away",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",

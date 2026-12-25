@@ -3,18 +3,17 @@ import { describe, it } from 'node:test';
 
 import { PAD } from '@/arcade/entities/game';
 
-import { heldOf, padOf, pushedTo } from './pad';
+import { padOf, pushedTo } from './gamepad';
+import { keyed } from './keys';
 
 const buttons = (...held: number[]) =>
   Array.from({ length: 17 }, (_, at) => ({ pressed: held.includes(at) }));
 
 describe('what is held on a machine’s panel', () => {
   it('is the same by the arrows and by the letters', () => {
-    assert.equal(
-      heldOf(['ArrowLeft', 'ArrowUp']),
-      heldOf(['KeyA', 'KeyW', 'KeyQ']),
-    );
-    assert.equal(heldOf(['Space', 'KeyD']), PAD.button | PAD.right);
+    assert.equal(keyed('ArrowLeft'), keyed('KeyA'));
+    assert.equal(keyed('Space'), PAD.button);
+    assert.equal(keyed('KeyQ'), undefined);
   });
 
   it('takes a stick pushed well over, and slantwise as two ways', () => {
