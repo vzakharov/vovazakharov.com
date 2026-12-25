@@ -82,11 +82,16 @@ describe('the page’s end of the world', () => {
     assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
   });
 
-  it('keeps the altered world as it was when only a purse changes', async () => {
+  it('keeps the altered world as it was when only a purse or scores change', async () => {
     const { world, server } = await welcomed();
     const before = world.altered();
-    server.tell({ news: 'entries', entries: [purse(6, 40)] });
+    const thing = 'scores/3/1/1/0/1/hunt #1';
+    server.tell({
+      news: 'entries',
+      entries: [purse(6, 40), { about: 'undone', seq: 7, thing }],
+    });
     assert.equal(world.purse()?.balance, 40);
+    assert.ok(world.told().ledger.has(thing));
     assert.equal(world.altered(), before);
   });
 

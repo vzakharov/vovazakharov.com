@@ -20,6 +20,7 @@ import {
   type Denial,
   LONGEST_PLAY,
   SCORE_PRICE,
+  thingOf,
 } from '@/cube/shared/backend-protocol';
 import { roomKey } from '@/cube/entities/world';
 
@@ -301,5 +302,43 @@ describe('a score of the arcade, and one of a machine in a room', () => {
     assert.equal(await page.ask(record), 'nothing-there');
     assert.equal(await recordedBy(page, replayOf(seed)), 'nothing-there');
     assert.deepEqual(recorded(), []);
+  });
+});
+
+describe('the scores of a player who deletes their data', () => {
+  it('come off the table, everybody else’s staying on it', async () => {
+    const { player: page, ...world } = await seated(atArcade);
+    const other = await atArcade(await world.signedIn(idOf(2)));
+    const [, second] = PLAYS;
+    assert.ok(second !== undefined);
+    assert.equal(await recordedBy(page, replayOf(seed)), null);
+    assert.equal(await recordedBy(other, replayOf(second.seed)), null);
+    world.forget(idOf(1));
+    const [entry, ...more] = world.recorded();
+    assert.deepEqual(more, []);
+    assert.deepEqual(entry?.best, [{ player: idOf(2), ...second }]);
+    assert.deepEqual(other.news('entries').at(-1)?.entries, [entry]);
+  });
+
+  it('leave a table that had nobody else’s as if nobody had ever played there', async () => {
+    const { player: page, ...world } = await seated(atMachine);
+    const other = await world.signedIn(idOf(2));
+    assert.equal(await recordedBy(page, replayOf(seed)), null);
+    const table = world.recorded().map((entry) => thingOf(entry));
+    world.forget(idOf(1));
+    assert.deepEqual(world.recorded(), []);
+    const heard = other.news('entries').at(-1)?.entries;
+    assert.deepEqual(
+      heard?.map((entry) => entry.about === 'undone' && entry.thing),
+      table,
+    );
+    const [, second] = PLAYS;
+    assert.ok(second !== undefined);
+    await atMachine(other);
+    assert.equal(await recordedBy(other, replayOf(second.seed)), null);
+    assert.deepEqual(
+      world.recorded().map(({ best }) => best),
+      [[{ player: idOf(2), ...second }]],
+    );
   });
 });
