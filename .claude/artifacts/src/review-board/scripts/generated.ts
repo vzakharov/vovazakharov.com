@@ -1,9 +1,9 @@
 /**
  * The `git check-attr` arguments that read, from the `.gitattributes` committed
  * at HEAD, which of the NUL-separated paths on stdin are `linguist-generated`:
- * files a script writes from another file in the tree, which GitHub collapses
- * in a pull request and the board leaves off, their source and the script
- * being what a reviewer reads.
+ * what GitHub collapses in a pull request, and the board leaves off, because a
+ * reviewer reads something else first — the source of a file a script writes,
+ * the code a test holds to its word.
  */
 export const CHECK_GENERATED = [
   "check-attr",
