@@ -1,6 +1,6 @@
 import type { Gift } from '@/cube/shared/backend-protocol';
 
-import type { Floor } from './orders';
+import type { Floor } from './floor';
 
 /** What a day's gift has a player told: itself, where one was given, and when more may come. */
 type Gifted = { gift?: Gift; giftsFrom?: number };

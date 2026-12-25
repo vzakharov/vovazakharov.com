@@ -15,6 +15,7 @@ export {
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Receipt,
   thingOf,
   type Writing,
 } from './ledger';
