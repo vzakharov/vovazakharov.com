@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CUBLES, ENTRIES, MOUNT } from './ledger';
+import { CUBLES, ENTRIES, INITIALLED, MOUNT } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
 import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
 
@@ -12,7 +12,8 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * mannequin. `go` takes the player to a room of theirs, wherever they are, and
  * `back` to where they were before a tax still `owed`. `risen` says the player
  * has watched their death through; `free` gives cubles, where the server's
- * world is a preview.
+ * world is a preview. `record` puts the score of the play just lost on the
+ * machine the player sits at, signed `who`.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({
@@ -28,6 +29,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
   NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
+  NUMBERED.extend({ do: z.literal('record'), who: INITIALLED }),
 ]);
 
 export type Command = z.infer<typeof COMMAND>;
@@ -56,6 +58,10 @@ const DENIALS = [
   'not-yours',
   'stood-by',
   'not-here',
+  /** What was played came to no score: it goes on, or was no such game. */
+  'no-score',
+  /** The machine has as many better scores as it holds. */
+  'no-place',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];

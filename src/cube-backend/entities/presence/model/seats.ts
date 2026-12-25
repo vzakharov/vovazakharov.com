@@ -21,6 +21,9 @@ export type Kept = Coin & Pressed;
 /** The most presses kept of one play: an hour's, at nine a second. */
 export const MOST_KEPT = 1 << 15;
 
+/** A play, and the machine it is on. */
+export type Playing = AtMachine & { play: Kept };
+
 /** Somebody at a machine, and what they play there. */
 type Seat = AtMachine & { sitter: string; play: Kept | null };
 
@@ -145,7 +148,11 @@ export class Seats {
         }
       },
       /** What its player plays; null for nothing. */
-      play: (): Kept | null => seat?.play ?? null,
+      playing: (): Playing | null => {
+        if (!seat?.play) return null;
+        const { machine, play } = seat;
+        return { machine, play };
+      },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave: (): void => {
         leave();

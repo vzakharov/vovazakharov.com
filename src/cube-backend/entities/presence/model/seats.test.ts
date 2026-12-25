@@ -58,7 +58,7 @@ describe('Seats', () => {
     assert.deepEqual(second.told(), [{ seat: 'refused', machine: MACHINE }]);
     assert.deepEqual([first.told(), third.told()], [[], []]);
     second.sit({ seat: 'coin', ...COIN });
-    assert.equal(second.play(), null);
+    assert.equal(second.playing(), null);
     second.sit({ seat: 'take', machine: `${ROOM}/3` });
     assert.deepEqual(second.told(), []);
   });
@@ -125,8 +125,8 @@ describe('Seats', () => {
     second.sit({ seat: 'take', machine });
     second.sit({ seat: 'coin', ...COIN });
     assert.deepEqual([first.told(), second.told(), below.told()], [[], [], []]);
-    assert.equal(first.play(), null);
-    assert.equal(second.play()?.seed, COIN.seed);
+    assert.equal(first.playing(), null);
+    assert.equal(second.playing()?.play.seed, COIN.seed);
   });
 
   it('relays the presses to whoever watches, and the whole play to who comes later', () => {
@@ -192,10 +192,10 @@ describe('Seats', () => {
       first.sit({ seat: 'take', machine: MACHINE });
       first.sit({ seat: 'coin', ...COIN });
       for (const some of full) first.sit({ seat: 'press', ...some });
-      assert.equal(first.play()?.presses.length, MOST_KEPT);
+      assert.equal(first.playing()?.play.presses.length, MOST_KEPT);
       second.told();
       first.sit({ seat: 'press', ...last });
-      assert.equal(first.play(), null);
+      assert.equal(first.playing(), null);
       assert.deepEqual(second.told(), [{ seat: 'taken', machine: MACHINE }]);
       first.sit({ seat: 'press', presses: [], until: 95 });
       assert.deepEqual(second.told(), []);

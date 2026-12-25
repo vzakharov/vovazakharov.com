@@ -1,1 +1,1 @@
-export type { Mark, Scene } from './model/scene';
+export type { Asking, Mark, Scene } from './model/scene';

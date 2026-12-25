@@ -20,9 +20,9 @@ import { absorbedAfter, seatAt } from '@/cube/pages/cube/index.node-safe';
 import { cabinetOf, standing } from './lib/cabinets';
 import { PHONE, VIEWPORT, withCubePage } from './lib/cube-page';
 
-import { flag, given } from '@/kernel/scripts/lib/argv';
+import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { WEBGPU_FLAGS, WEBGPU_GL_FLAGS } from '@/scene/scripts/lib/cdp';
+import { webGpuFlagsAsked } from '@/scene/scripts/lib/cdp';
 import { inTurn, timesInTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = path.resolve(
@@ -51,7 +51,6 @@ const SHOTS = {
 /** Seconds of play the fading lens is shot after. */
 const FADING = [0, 1, 2.5, 5];
 
-const flags = given('gl') ? WEBGPU_GL_FLAGS : WEBGPU_FLAGS;
 const asked = flag('only')?.split(',');
 const isAsked = (what: string): boolean => asked?.includes(what) ?? true;
 const file = (what: string): string => path.join(FRAMES, `cube-${what}.jpg`);
@@ -79,5 +78,5 @@ await withCubePage(
     await settled(file('phone'), seatAt(one, upright, onPhone));
   },
   VIEW,
-  flags,
+  webGpuFlagsAsked(),
 );

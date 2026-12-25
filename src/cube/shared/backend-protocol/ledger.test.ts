@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Entry, type Ledger, overlaid, thingOf } from './ledger';
+import { ENTRY, type Entry, type Ledger, overlaid, thingOf } from './ledger';
 
 const PLAYER = 'p'.repeat(43);
 
@@ -47,5 +47,31 @@ describe('overlaid', () => {
 describe('thingOf', () => {
   it('tells the things of one room apart', () => {
     assert.equal(new Set(REPO.map((entry) => thingOf(entry))).size, 3);
+  });
+
+  it('tells a machine’s scores in one game from those in another', () => {
+    const things = ['hunt #1', 'hunt #2'].map((text) =>
+      thingOf({ about: 'scores', machine: '10/1/2/0', best: [], text }),
+    );
+    assert.equal(new Set(things).size, 2);
+  });
+});
+
+/** Whether a score may be signed `who`. */
+const signed = (who: string): boolean =>
+  ENTRY.safeParse({
+    seq: 1,
+    about: 'scores',
+    machine: '10/1/2/0',
+    text: 'hunt #1',
+    best: [{ who, score: 10, seed: 1 }],
+  }).success;
+
+describe('a score’s signature', () => {
+  it('is three of a machine’s letters and nothing else', () => {
+    for (const who of ['VOV', 'A.!']) assert.ok(signed(who), who);
+    for (const who of ['', 'AB', 'ABCD', 'abc', 'A B', '<b>']) {
+      assert.ok(!signed(who), who);
+    }
   });
 });

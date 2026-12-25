@@ -36,7 +36,7 @@ import {
   launch,
   openTab,
   type Tab,
-  WEBGPU_FLAGS,
+  webGpuFlagsAsked,
 } from '@/scene/scripts/lib/cdp';
 
 /** The one origin of this machine the Worker lets a page of in from. */
@@ -333,7 +333,7 @@ export async function rehearsed(
       upBy(CUBE_BACKEND, worker, workerLog),
       upBy(`${SITE}/cube`, site, siteLog),
     ]);
-    const chromium = await launch(WEBGPU_FLAGS);
+    const chromium = await launch(webGpuFlagsAsked());
     browser = chromium;
     let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
     const tabs: Tab[] = [];
