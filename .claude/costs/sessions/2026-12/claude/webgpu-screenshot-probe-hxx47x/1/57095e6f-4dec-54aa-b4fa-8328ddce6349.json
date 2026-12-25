@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 110,
+    "inputTokens": 116,
     "cacheWrite5mTokens": 178726,
-    "cacheWrite1hTokens": 214707,
-    "cacheReadTokens": 9763348,
-    "outputTokens": 49814,
-    "thinkingTokens": 9972,
-    "responses": 55,
-    "costUsd": 5.5606756
+    "cacheWrite1hTokens": 222270,
+    "cacheReadTokens": 10601138,
+    "outputTokens": 52128,
+    "thinkingTokens": 10409,
+    "responses": 58,
+    "costUsd": 5.8350416
   },
   "estimate": {
     "at": "2026-12-25T08:32:37.963Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_016Z4TKowpDqCwSvaczBxAi9",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T08:24:03.200Z",
-  "lastResponseAt": "2026-12-25T10:03:40.216Z",
+  "lastResponseAt": "2026-12-25T10:04:47.363Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 71,
+    "inputTokens": 77,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 214707,
-    "cacheReadTokens": 7869693,
-    "outputTokens": 36697,
-    "thinkingTokens": 7013,
-    "responses": 37,
-    "costUsd": 4.0258186
+    "cacheWrite1hTokens": 222270,
+    "cacheReadTokens": 8707483,
+    "outputTokens": 39011,
+    "thinkingTokens": 7450,
+    "responses": 40,
+    "costUsd": 4.3001846
   },
   "subagents": {
     "inputTokens": 39,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 110,
+      "inputTokens": 116,
       "cacheWrite5mTokens": 178726,
-      "cacheWrite1hTokens": 214707,
-      "cacheReadTokens": 9763348,
-      "outputTokens": 49814,
-      "thinkingTokens": 9972,
-      "responses": 55,
-      "costUsd": 5.5606756
+      "cacheWrite1hTokens": 222270,
+      "cacheReadTokens": 10601138,
+      "outputTokens": 52128,
+      "thinkingTokens": 10409,
+      "responses": 58,
+      "costUsd": 5.8350416
     }
   },
   "warnings": [],
@@ -94,7 +94,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 23,
-    ".ts": 158
+    ".md": 24,
+    ".ts": 169
   }
 }
