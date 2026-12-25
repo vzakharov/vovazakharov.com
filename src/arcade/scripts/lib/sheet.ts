@@ -1,39 +1,22 @@
 /** Glasses side by side in one PNG, for an eye to judge. */
 import { writeFileSync } from 'node:fs';
-import { crc32, deflateSync } from 'node:zlib';
 
 import type { Glass } from '@/arcade/shared/glass';
 
-function chunk(type: string, data: Uint8Array): Buffer {
-  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
-  const framed = Buffer.alloc(body.length + 8);
-  framed.writeUInt32BE(data.length, 0);
-  body.copy(framed, 4);
-  framed.writeUInt32BE(crc32(body), body.length + 4);
-  return framed;
-}
+import { type Picture, pngOf } from '@/kernel/scripts/lib/png';
 
-/** `glass` as a PNG file's bytes, every dot `scale` pixels wide. */
-function pngOf({ wide, tall, pixels }: Glass, scale = 1): Buffer {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(wide * scale, 0);
-  header.writeUInt32BE(tall * scale, 4);
-  header.set([8, 2, 0, 0, 0], 8);
-  const long = wide * scale * 3 + 1;
-  const rows = Buffer.alloc(long * tall * scale);
-  for (let y = 0; y < tall * scale; y += 1) {
+/** `glass` with every dot of it `scale` pixels wide. */
+function enlarged({ wide, tall, pixels }: Glass, scale: number): Picture {
+  const [width, height] = [wide * scale, tall * scale];
+  const rgb = new Uint8Array(width * height * 3);
+  for (let y = 0; y < height; y += 1) {
     const from = Math.floor(y / scale) * wide;
-    for (let x = 0; x < wide * scale; x += 1) {
+    for (let x = 0; x < width; x += 1) {
       const at = (from + Math.floor(x / scale)) * 4;
-      rows.set(pixels.subarray(at, at + 3), y * long + 1 + x * 3);
+      rgb.set(pixels.subarray(at, at + 3), (y * width + x) * 3);
     }
   }
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(rows, { level: 6 })),
-    chunk('IEND', new Uint8Array(0)),
-  ]);
+  return { width, height, rgb };
 }
 
 /** The gap between two glasses, in dots. */
@@ -66,5 +49,5 @@ export function writeSheet(
     }
     top += (talls[n] ?? 0) + GAP;
   }
-  writeFileSync(path, pngOf({ wide, tall, pixels }, scale));
+  writeFileSync(path, pngOf(enlarged({ wide, tall, pixels }, scale)));
 }

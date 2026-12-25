@@ -1,4 +1,9 @@
-import type { Control, KindId, Shown } from '@/arcade/entities/game';
+import {
+  type Control,
+  FOUR_WAYS,
+  type KindId,
+  type Shown,
+} from '@/arcade/entities/game';
 
 import { type Box, type Canvas, lay, type Span, type Spot } from '../../canvas';
 import type { Kit } from '../../kit';
@@ -6,12 +11,6 @@ import { drawSign } from '../../signs';
 
 type Way = readonly [number, number];
 
-const ALL: readonly Way[] = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-];
 const SIDEWAYS: readonly Way[] = [
   [1, 0],
   [-1, 0],
@@ -20,20 +19,20 @@ const TURNING: readonly Way[] = [...SIDEWAYS, [0, -1]];
 
 /** The ways a stick means something, which a card shows it pushed. */
 const WAYS_OF: Record<Control, readonly Way[]> = {
-  walk: ALL,
-  glide: ALL,
-  float: ALL,
-  skid: ALL,
+  walk: FOUR_WAYS,
+  glide: FOUR_WAYS,
+  float: FOUR_WAYS,
+  skid: FOUR_WAYS,
   ship: TURNING,
   run: TURNING,
   flap: TURNING,
   rail: SIDEWAYS,
-  rim: ALL,
+  rim: FOUR_WAYS,
   swing: SIDEWAYS,
   turret: SIDEWAYS,
-  tilt: ALL,
-  hand: ALL,
-  drop: ALL,
+  tilt: FOUR_WAYS,
+  hand: FOUR_WAYS,
+  drop: FOUR_WAYS,
 };
 
 /** Draws one of a kind, `side` dots tall: walls and floors as a square of them. */

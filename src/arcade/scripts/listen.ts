@@ -16,7 +16,8 @@ import { holdingOf } from '@/arcade/widgets/machine';
 
 import { measured } from './lib/measures';
 import { callsTaped, playTaped, type Reel, tuneTaped } from './lib/taping';
-import { wavOf } from './lib/wav';
+
+import { wavOf } from '@/kernel/scripts/lib/wav';
 
 const OUT = 'tmp/listen';
 
@@ -71,7 +72,7 @@ for (const sentence of asked.flatMap((one) => sentencesOf(one))) {
   const { score, chip } = onTape(machine, reel.sampleRate).rig;
   const name = sentence.replaceAll(/\W+/gu, '-').replace(/^-/u, '');
   const file = `${OUT}/${name}-${values.what}.wav`;
-  writeFileSync(file, wavOf(samples, reel.sampleRate));
+  writeFileSync(file, wavOf([samples], reel.sampleRate));
   const { peakLevel, rms, loudest, silence, brightness, bias } = measured(
     samples,
     reel.sampleRate,

@@ -1,4 +1,5 @@
 import type { Glass } from '@/arcade/shared/glass';
+import { FOUR_WAYS } from '@/arcade/entities/game';
 
 import type { Box, Canvas, Span, Spot } from '../../canvas';
 import { type Inks, isGround, type Rgb } from '../../colour';
@@ -195,12 +196,7 @@ export function beamOf({ wide, tall, colours, phosphor }: Tube): Beam {
     point: ({ x, y }, ink, power = 1) => {
       const [atX, atY] = [Math.round(x), Math.round(y)];
       lay(atX, atY, ink, power * 1.6);
-      for (const [dx, dy] of [
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-        [0, -1],
-      ] as const) {
+      for (const [dx, dy] of FOUR_WAYS) {
         lay(atX + dx, atY + dy, ink, power * 0.45);
       }
     },

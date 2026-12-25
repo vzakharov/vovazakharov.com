@@ -1,5 +1,5 @@
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
-import { YOU } from '@/arcade/entities/game';
+import { FOUR_WAYS, YOU } from '@/arcade/entities/game';
 
 import {
   type Box,
@@ -267,12 +267,7 @@ function cockpitStand(kit: Kit): Stand {
     leaves: YOU,
     before: (canvas, shown) => {
       const [x, y] = [field.x + field.wide / 2, field.y + field.tall * 0.52];
-      for (const [dx, dy] of [
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-        [0, -1],
-      ] as const) {
+      for (const [dx, dy] of FOUR_WAYS) {
         for (let n = 4; n < 9; n += 1)
           dot(canvas, x + dx * n, Math.round(y) + dy * n, INK.accent);
       }
