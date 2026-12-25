@@ -98,8 +98,14 @@ export function openJottings(
     }
   };
 
+  /** What a page that opens now has. */
+  const opened = (): Jotted => ({
+    drawn: stored(keptIn, new Map()),
+    raised: null,
+  });
+
   const jotted = (): Jotted => {
-    all ??= { drawn: stored(keptIn, new Map()), raised: null };
+    all ??= opened();
     return all;
   };
 
@@ -133,7 +139,7 @@ export function openJottings(
         for (const key of keysUnder(storage, keptOf(player)))
           storage.removeItem(key);
       }, undefined);
-      change({ drawn: stored(keptIn, new Map()), raised: null });
+      change(opened());
     },
     onChange: (hear) => {
       listeners.add(hear);
