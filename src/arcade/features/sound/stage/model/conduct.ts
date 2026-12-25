@@ -11,6 +11,7 @@ import {
 
 import { BEAT_TICKS, type Rig } from '../../rig';
 import type { Score } from '../../score';
+import type { Stepped } from '../../steps';
 import type { Deck } from './deck';
 import { conductEffects } from './effects';
 import { type Following, type Music, musicOn } from './music';
@@ -35,6 +36,9 @@ const MOURNED = 1.15;
 
 /** Seconds before the tune of a game that another led to: the other's last effect is heard out. */
 const ENTERED = 0.45;
+
+/** Milliseconds of a frame that go into a rig somebody waits for. */
+const SPENT = 5;
 
 /** The share of a round's time, or of its meter, below which it presses. */
 const LOW = 0.3;
@@ -109,7 +113,7 @@ function turn(
 }
 
 /** The sound of a machine that holds `design` on `deck`. */
-export function conduct(rig: Rig, deck: Deck, design: Design): Voice {
+function conduct(rig: Rig, deck: Deck, design: Design): Voice {
   const music = musicOn(rig, deck);
   const sound = conductEffects(rig, deck);
   /** What has happened since the last frame. */
@@ -141,6 +145,47 @@ export function conduct(rig: Rig, deck: Deck, design: Design): Voice {
       }
       music.jingle([], { goesOn: false });
       deck.stop(sound([...heard.values()], last?.progress ?? 0));
+    },
+  };
+}
+
+/**
+ * The voice on `deck` of a machine that holds `design`, whose rig may still be
+ * in the `making`: what is left of it is made a little at every `follow`, and
+ * nothing sounds before it is.
+ */
+export function awaited(
+  making: Stepped<Rig>,
+  deck: Deck,
+  design: Design,
+): Voice {
+  const madeOn = (): Voice | null => {
+    const step = making.next();
+    return step.done === true ? conduct(step.value, deck, design) : null;
+  };
+  let voice = madeOn();
+  let first: Standing | null = null;
+  let isStopped = false;
+
+  return {
+    hear: (what, kind) => {
+      voice?.hear(what, kind);
+    },
+    follow: (standing) => {
+      if (isStopped) return;
+      if (voice === null) {
+        first ??= standing;
+        const until = performance.now() + SPENT;
+        while (voice === null && performance.now() < until) voice = madeOn();
+        // It begins as the game did, however far that has got by now.
+        voice?.follow(first);
+      }
+      voice?.follow(standing);
+    },
+    stop: () => {
+      if (isStopped) return;
+      isStopped = true;
+      (voice ?? deck).stop();
     },
   };
 }

@@ -22,7 +22,7 @@ type Occasion = {
   /** How many times it has been asked for before, of a few that are told apart. */
   repeats: number;
   /** The machine's own dice, the same whatever happens. */
-  dice: Rolls;
+  luck: Rolls;
 };
 
 /** Where and how a machine is asked for one cry. */
@@ -40,7 +40,7 @@ export type Cry = { tone?: readonly Row[]; burst?: readonly Row[] };
 export const ways =
   (name: string, all: ReadonlyArray<(ask: Ask) => Cry>) =>
   (ask: Ask): Cry =>
-    ask.dice.among(name, all)(ask);
+    ask.luck.among(name, all)(ask);
 
 /** The clock of a noise for what has a pitch of its own. */
 export const clockOf = (own: number): number => 104 + (own - 69) * 0.9;

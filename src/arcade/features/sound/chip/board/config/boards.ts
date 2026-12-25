@@ -44,7 +44,7 @@ export type Board = Wiring & {
 };
 
 /** The kinds of sound board there were. */
-export const BOARDS = {
+export const SOUND_BOARDS = {
   /** Three square waves and a noise. */
   squares: {
     law: 'log',
@@ -144,7 +144,7 @@ export const BOARDS = {
     talks: 0.25,
   },
 } as const satisfies Record<string, Board>;
-export type BoardName = keyof typeof BOARDS;
+export type BoardName = keyof typeof SOUND_BOARDS;
 
 /** How many of each stand in a room. */
 export const BOARD_WEIGHTS: ReadonlyArray<readonly [BoardName, number]> = [

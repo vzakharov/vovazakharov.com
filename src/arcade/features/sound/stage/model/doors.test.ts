@@ -6,7 +6,7 @@ import { type Standing, YOU } from '@/arcade/entities/game';
 
 import { EVERYTHING, FRESH } from '../../games.test-kit';
 import { once } from '../../steps';
-import { awaited } from './awaiting';
+import { awaited } from './conduct';
 import { onTape } from './making';
 
 const RATE = 22_050;

@@ -3,8 +3,7 @@ import type { Design } from '@/arcade/entities/game';
 
 import { type Rig, rigOf } from '../../rig';
 import { finished, once, type Stepped } from '../../steps';
-import { awaited } from './awaiting';
-import type { Voice } from './conduct';
+import { awaited, type Voice } from './conduct';
 import type { Deck } from './deck';
 import { type Calls, callsOf } from './figures';
 import { type Put, type Tape, tapeOf } from './tape';

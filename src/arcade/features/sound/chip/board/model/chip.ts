@@ -3,9 +3,9 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import {
   BOARD_WEIGHTS,
   type BoardName,
-  BOARDS,
   type Part,
   type Shape,
+  SOUND_BOARDS,
   type Wiring,
 } from '../config/boards';
 import type { Wave } from './track';
@@ -114,7 +114,7 @@ function housingOf(rolls: Rolls): Housing {
 /** A sound board by dice. */
 export function chipOf(rolls: Rolls): Chip {
   const board = rolls.weighed('board', BOARD_WEIGHTS);
-  const { law, channels, shapes, talks } = BOARDS[board];
+  const { law, channels, shapes, talks } = SOUND_BOARDS[board];
   const wave = (part: Part): Wave => waveOf(shapes[part], rolls.under(part));
   return {
     board,
