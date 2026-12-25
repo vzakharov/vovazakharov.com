@@ -1,8 +1,10 @@
+import type { Decided } from '../../../design';
 import { die } from '../../laws';
 import { AT, type Game, type Tell, type World } from '../../world';
+import type { Carried } from './begin';
 
 /** How a player comes out of a game within the game, `lives` what they have left. */
-type Outcome = { score: number; lives: number; isWon: boolean };
+type Outcome = Carried & Decided;
 
 /** Has the player back from a game within `world`'s: what they made in there is theirs, and losing it has them begin anew out here as well. */
 export function comeOut(

@@ -106,7 +106,7 @@ describe('a question', () => {
       choices: ['W', 'W', 'W'],
     },
     { says: ['123456', 'BETTER SCORES ARE ON IT BY NOW'], choices: [] },
-  ].map((asking) => ({ heading: 'HIGH SCORE', chosen: 0, ...asking }));
+  ].map((asking) => ({ title: 'HIGH SCORE', chosen: 0, ...asking }));
 
   it('is whole on every glass, its answers with it', () => {
     for (const kit of kits) {

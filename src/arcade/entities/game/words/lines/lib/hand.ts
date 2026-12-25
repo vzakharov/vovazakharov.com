@@ -91,12 +91,13 @@ export function stickTold({ design, tell }: Teller): Told {
   const { control, kinds, laws } = design;
   const isPlain = control === 'walk' || control === 'float';
   const need = control === 'drop' ? 8.6 : isPlain ? 1 : 2.2;
-  const aslope = WAYS_DOWN[laws.pull] ?? (laws.turns > 0 ? ANOTHER_WAY : null);
+  const aslope =
+    WAYS_DOWN[laws.pull] ?? (laws.turnsEvery > 0 ? ANOTHER_WAY : null);
   if (isFaller(control) && aslope !== null) {
     const { sign, way } = aslope;
     const figures = ['stick', 'gives', YOU, 'falls', sign] as const;
-    const patterns = PUSHED_ASLOPE[control];
-    return tell(Math.max(6, need), figures, patterns, {}, { way });
+    // Nobody can try which way down is without falling.
+    return tell(8.65, figures, PUSHED_ASLOPE[control], {}, { way });
   }
   if (control !== 'swing') {
     return tell(need, ['stick', 'gives', YOU], PUSHED[control]);

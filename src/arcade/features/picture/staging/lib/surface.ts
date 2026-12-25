@@ -69,13 +69,13 @@ export function darkOf(
   { scene, actors }: Shown,
 ): (x: number, y: number) => boolean {
   const { laws, board } = design;
-  if (laws.dark === 0) return () => false;
+  if (laws.litWithin === 0) return () => false;
   const you = playerSpot(scene, actors);
   return (x, y) => {
     let [dx, dy] = [Math.abs(x - you.x), Math.abs(y - you.y)];
     if (goes.across) dx = Math.min(dx, board.wide - dx);
     if (goes.along) dy = Math.min(dy, board.tall - dy);
-    return dx * dx + dy * dy > laws.dark * laws.dark;
+    return dx * dx + dy * dy > laws.litWithin * laws.litWithin;
   };
 }
 

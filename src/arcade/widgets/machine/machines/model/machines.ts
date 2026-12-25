@@ -1,8 +1,10 @@
-import type { WithKey } from '@/kernel/shared/typings';
+import type { WithNumber } from '@/kernel/shared/typings';
 
+import { rollsOf } from '@/arcade/shared/rolls';
 import { everyAct, type Slot } from '@/arcade/entities/game';
-import type { Glyphs } from '@/arcade/features/picture';
+import { paintFault } from '@/arcade/features/picture';
 
+import { msOf, type Tagged } from '../../asks';
 import { summonComposer } from '../../composer';
 import { summonCritic } from '../../critic';
 import { type Held, heldOf, holdingOf, type Known } from '../../holding';
@@ -23,11 +25,7 @@ const SEARCHED_IN = 2.5;
 const nothing = (): void => undefined;
 
 /** What a machine is known by. */
-type Tag = WithKey & {
-  /** The number its boot is rolled from. */
-  number: string;
-  glyphs: Glyphs | null;
-};
+type Tag = Tagged & WithNumber;
 
 type CreateMachines = {
   /** How many critics look for games at a time. */
@@ -57,15 +55,24 @@ export function createMachines({
   const machines = new Map<string, Machine>();
   const known = new Map<string, Known>();
   const kept = stashOf<Held>(KEPT);
-  const pictures = picturesBy(engage);
-  const { composerOf, dispose: silence } = compositionsBy(commission);
+  /** Whether a worker has failed to come, or fallen over. */
+  let isOutOfOrder = false;
+  const hired = (from: () => Worker) => (): Worker => {
+    const worker = from();
+    worker.addEventListener('error', () => {
+      isOutOfOrder = true;
+    });
+    return worker;
+  };
+  const pictures = picturesBy(hired(engage));
+  const { composerOf, dispose: silence } = compositionsBy(hired(commission));
   let plays = 0;
 
   const learn = (key: string, found: Known): void => {
     known.set(key, found);
     kept.drop(key);
   };
-  const search = searchOn({ summon, crew, found: learn });
+  const search = searchOn({ summon: hired(summon), crew, found: learn });
 
   /** What `key` holds, made again where it was let go; null until it has been found. */
   const keeping = ({ key, glyphs }: Tag): Held | null => {
@@ -82,6 +89,11 @@ export function createMachines({
     return {
       held,
       show: (moment, glass, recorded = []) => {
+        if (isOutOfOrder) {
+          const seconds = msOf(moment) / 1000;
+          paintFault({ rolls: rollsOf(number), seconds }, glass);
+          return true;
+        }
         const found = known.get(key) ?? null;
         const ask = { key, known: found, glyphs, moment };
         if (found !== null) {
@@ -90,8 +102,8 @@ export function createMachines({
           return pictures.show(idle, glass);
         }
         const waited = (performance.now() - since) / 1000;
-        const done = 1 - Math.exp(-waited / SEARCHED_IN);
-        const booting = { number, done };
+        const progress = 1 - Math.exp(-waited / SEARCHED_IN);
+        const booting = { number, progress };
         return pictures.show({ ...ask, paint: 'boot', booting }, glass);
       },
       marquee: (glass) => {
@@ -148,7 +160,7 @@ export function createMachines({
       pictures.dispose();
       silence();
       machines.clear();
-      kept.clear();
+      kept.empty();
     },
   };
 }

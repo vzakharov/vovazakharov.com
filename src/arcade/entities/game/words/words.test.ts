@@ -3,9 +3,10 @@ import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
-import { type Design, YOU } from '../design';
+import { type Design, isFaller, YOU } from '../design';
 import { compile, invent } from '../grammar';
 import { type CardLine, type Words, wordsOf } from '.';
+import { WAYS_DOWN } from './lines';
 
 const DRAWABLE = /^(?:[\d !%&',./:?A-Z]|-)+$/;
 
@@ -36,13 +37,13 @@ describe('wordsOf', () => {
 
   it('keeps to what there is room for, in letters there are', () => {
     for (const { words } of MACHINES) {
-      const { title, maker, story, card, won, lost, names } = words;
+      const { title, maker, story, card, victory, defeat, names } = words;
       const lines = card.map(({ says }) => says);
-      const all = [title, maker, ...story, ...lines, won, lost];
+      const all = [title, maker, ...story, ...lines, victory, defeat];
       const called = names.flatMap(({ one, many }) => [one, many]);
       for (const line of [...all, ...called]) assert.match(line, DRAWABLE);
       assert.ok(title.length <= 26, title);
-      for (const line of [won, lost]) assert.ok(line.length <= 30, line);
+      for (const line of [victory, defeat]) assert.ok(line.length <= 30, line);
       for (const line of story) assert.ok(line.length <= 60, line);
       for (const line of lines) assert.ok(line.length <= 68, line);
     }
@@ -112,6 +113,23 @@ describe('wordsOf', () => {
       }
     }
     assert.ok(made > 5, String(made));
+  });
+
+  it('tells on its first page which way one falls, wherever that is not down', () => {
+    let told = 0;
+    for (const { design, words } of MACHINES) {
+      const { laws, control } = design;
+      const down = WAYS_DOWN[laws.pull];
+      const isFalling = isFaller(control);
+      if (down === null || !isFalling) continue;
+      told += 1;
+      const first = words.card.slice(0, 2).map(({ says }) => says);
+      assert.ok(
+        first.some((says) => says.includes(down.way)),
+        first.join(' / '),
+      );
+    }
+    assert.ok(told > 5, String(told));
   });
 
   it('hardly ever has two machines of one name', () => {

@@ -74,7 +74,7 @@ export const ARRANGED_CHANGES = {
         draft,
         bodyOf({
           role: 'tool',
-          size: 0.4,
+          halfWidth: 0.4,
           fuse: rolls.whole('fuse', 90, 240),
           stock: stockOf(0),
         }),
@@ -82,9 +82,9 @@ export const ARRANGED_CHANGES = {
       draft.deed = {
         do: 'lay',
         kind: mine,
-        every: 20,
+        lull: 20,
         most: rolls.whole('most', 1, 4),
-        cost: 0,
+        spends: 0,
       };
       if (rolls.happens('hunts', 0.7)) setHunting(draft, change.of);
       else setGoing(draft, change.of, rolls);
@@ -110,7 +110,7 @@ export const ARRANGED_CHANGES = {
           role: 'tool',
           drive: { do: 'drift' },
           speed: rolls.whole('speed', 8, 11),
-          size: 0.3,
+          halfWidth: 0.3,
           stock: stockOf(rolls.happens('two', 0.25) ? 2 : 1, {
             place: 'centre',
             again: 45,
@@ -201,7 +201,7 @@ export const ARRANGED_CHANGES = {
       hurts(draft, change.of);
       hurts(draft, wreck);
       amendBody(draft, change.of, {
-        size: 0.3,
+        halfWidth: 0.3,
         stock: stockOf(crowd(draft, rolls.whole('n', 7, 12)), {
           place: 'edges',
           more: 2,
@@ -256,7 +256,7 @@ export const ARRANGED_CHANGES = {
         a: fire,
         b: change.of,
         into: [fire, fire],
-        chance: 0.045 + 0.035 * rolls.share('chance'),
+        likelihood: 0.045 + 0.035 * rolls.share('chance'),
         why: 'means',
       });
       if (rolls.happens('burns', 0.7)) hurts(draft, fire);

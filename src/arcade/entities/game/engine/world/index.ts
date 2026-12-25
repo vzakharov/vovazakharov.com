@@ -30,6 +30,7 @@ export {
   HAPPENINGS,
   type Tell,
   TELL_NOBODY,
+  type WithGame,
 } from './model/game';
 export { isPressed, PAD, stickOf, STICKS } from './model/input';
 export { firstTurn, heightIn, levelsOf } from './model/levels';

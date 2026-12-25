@@ -236,8 +236,8 @@ export function worthOf(game: Game, world: World, from = world): number {
   for (const lead of game.design.leads) {
     const gap = gapOf(game, world, lead);
     if (gap >= FAR) continue;
-    const near = lead.weight > 0 ? 4 / (4 + gap) : Math.max(0, 1 - gap / DREAD);
-    worth += lead.weight * WORTH.lead * near;
+    const near = lead.bond > 0 ? 4 / (4 + gap) : Math.max(0, 1 - gap / DREAD);
+    worth += lead.bond * WORTH.lead * near;
   }
   return worth;
 }

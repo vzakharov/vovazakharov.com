@@ -58,7 +58,7 @@ describe('a game that goes on elsewhere', () => {
       const coin = beginsAt(number, {});
       assert.ok(coin < 0.1, String(coin));
       // Come to with a score, a life fewer, or in a later round, it waits for the last to be over.
-      for (const stands of [{ score: 10 }, { lives: 2 }, { round: 2 }]) {
+      for (const stands of [{ score: 10 }, { lives: 2 }, { nthRound: 2 }]) {
         const entered = beginsAt(number, stands);
         assert.ok(entered > 0.4 && entered < 1, String(entered));
       }
@@ -68,7 +68,7 @@ describe('a game that goes on elsewhere', () => {
   it('comes back out later for whoever has lost in there', () => {
     for (const number of MACHINES) {
       const [won, lost] = [true, false].map((safe) =>
-        beginsAt(number, { tick: 300, safe }),
+        beginsAt(number, { ticks: 300, safe }),
       );
       assert.ok((won ?? 9) < (lost ?? 0), `${String(won)} ${String(lost)}`);
     }
@@ -77,7 +77,7 @@ describe('a game that goes on elsewhere', () => {
   it('ends once for whoever had no life left to lose in there', () => {
     const { tape, playOn } = machineOf('3');
     const voice = playOn(tape);
-    const out = { ...FRESH, tick: 300, lives: 0 };
+    const out = { ...FRESH, ticks: 300, lives: 0 };
     voice.follow(out);
     tape.wind(FRAME);
     voice.follow({ ...out, status: 'lost' });
@@ -105,7 +105,7 @@ describe('a voice whose rig is not made', () => {
       tape.wind(frames * FRAME);
       voice.hear('die', YOU);
       // It scores before it is heard, and is a new game's all the same.
-      voice.follow({ ...FRESH, tick: frames, score: frames });
+      voice.follow({ ...FRESH, ticks: frames, score: frames });
     }
     assert.ok(frames > 1 && frames < 20, String(frames));
     const began = (frames - 1) * FRAME;

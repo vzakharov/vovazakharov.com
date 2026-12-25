@@ -4,29 +4,28 @@ import {
   type KindId,
   NOTHING,
   type Rule,
-  type Terms,
   type Which,
-  type Why,
+  type WithTerms,
+  type WithWhy,
   YOU,
 } from '../../../design';
 
 /** One thing's doing another in, or making something else of it. */
-export type Doing = {
+export type Doing = WithTerms & {
   who: KindId;
   whom: KindId;
   /** What becomes of it; null where that is its end. */
   into: KindId | null;
-  terms: Terms;
 };
 
-export type Act = Doing & {
-  why: Why;
-  /** Whether it is only what doing the real work costs: the shot that is gone when it has hit. */
-  isCost: boolean;
-  isCounted: boolean;
-  /** Whether it costs the player a life, wherever they are. */
-  isFatal: boolean;
-};
+export type Act = Doing &
+  WithWhy & {
+    /** Whether it is only what doing the real work costs: the shot that is gone when it has hit. */
+    isCost: boolean;
+    isCounted: boolean;
+    /** Whether it costs the player a life, wherever they are. */
+    isFatal: boolean;
+  };
 
 const otherOf = (which: Which): Which => (which === 'a' ? 'b' : 'a');
 

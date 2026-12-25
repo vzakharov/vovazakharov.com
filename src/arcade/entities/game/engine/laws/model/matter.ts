@@ -87,7 +87,7 @@ function age(
 
 /** Lets tiles that lie side by side do what the design says comes of it. */
 function react(game: Game, world: World, tell: Tell): void {
-  for (const { a, b, into, chance } of game.reactions) {
+  for (const { a, b, into, likelihood } of game.design.reactions) {
     if (whole(world, AT.counts + a) === 0) continue;
     if (whole(world, AT.counts + b) === 0) continue;
     for (let cell = 0; cell < game.cells; cell += 1) {
@@ -95,7 +95,7 @@ function react(game: Game, world: World, tell: Tell): void {
       for (const [dx, dy] of FOUR_WAYS) {
         const next = cellBeside(game, cell, dx, dy);
         if (next === OFF || tileAt(world, next) !== b) continue;
-        if (!happens(world, chance)) continue;
+        if (!happens(world, likelihood)) continue;
         lay(game, world, cell, into[0]);
         lay(game, world, next, into[1]);
         tell('turn', into[0], columnOf(game, cell), rowOf(game, cell));
@@ -121,8 +121,9 @@ function looseIn(game: Game, world: World): readonly number[] {
 /** Has every tile that does something by itself do it, once every `LOOK` ticks; the lowest falls first, so that none falls twice in one look. */
 export function stir(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.tick) % LOOK !== 0) return;
-  const { cells, restless, reactions, design, tiles } = game;
-  const isFlat = !isToPoint(design.laws.pull);
+  const { cells, restless, design, tiles } = game;
+  const { reactions, laws } = design;
+  const isFlat = !isToPoint(laws.pull);
   if (!isFlat) {
     for (const cell of looseIn(game, world)) {
       const kind = tileAt(world, cell);

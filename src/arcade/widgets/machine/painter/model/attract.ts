@@ -32,15 +32,17 @@ export type Attract = {
   paint: (moment: Moment, scored: Scored, glass: Glass) => void;
 };
 
-/** One time round, about one act: how long each part of it lasts, and all of it. */
-type Turn = { act: Cast; card: number; demo: number; lasts: number };
+/** One time round, about one act: how long those parts of it last that no other's do alike. */
+type Turn = { act: Cast; card: number; demo: number };
+
+const lengthOf = ({ card, demo }: Turn): number => TITLE + card + demo + SCORES;
 
 function turnOf({ verdicts }: Held, act: Cast): Turn {
   const verdict = verdicts.get(act);
   const round = (verdict?.best.ticks ?? 0) / TICKS + PARTING;
   const demo = verdict === undefined ? 0 : Math.min(DEMO, round);
   const card = Math.max(READING, act.picture.cardPages * PAGE_STANDS);
-  return { act, card, demo, lasts: TITLE + card + demo + SCORES };
+  return { act, card, demo };
 }
 
 /**
@@ -51,7 +53,7 @@ function turnOf({ verdicts }: Held, act: Cast): Turn {
 export function attracting(held: Held): Attract {
   const { text, picture, acts, kin } = held;
   const turns = everyAct(acts).map((act) => turnOf(held, act));
-  const cycle = turns.reduce((sum, { lasts }) => sum + lasts, 0);
+  const cycle = turns.reduce((sum, turn) => sum + lengthOf(turn), 0);
   // Machines in a row do not all say the same at once.
   const { number } = readScript(text);
   const ahead = rollsOf(number).share('ahead') * cycle;
@@ -63,8 +65,8 @@ export function attracting(held: Held): Attract {
       seed: CRITIC_SEED,
       areDoorsAlike: true,
       says: {
-        won: ({ words }) => words.won,
-        lost: ({ words }) => words.lost,
+        won: ({ words }) => words.victory,
+        lost: ({ words }) => words.defeat,
       },
     });
   let playing: { act: Cast; session: Session<Cast> } | null = null;
@@ -85,8 +87,9 @@ export function attracting(held: Held): Attract {
     const begun = 'epochMs' in moment ? ahead : 0;
     let seconds = (msOf(moment) / 1000 + begun) % cycle;
     for (const turn of turns) {
-      if (seconds < turn.lasts) return { turn, seconds };
-      seconds -= turn.lasts;
+      const length = lengthOf(turn);
+      if (seconds < length) return { turn, seconds };
+      seconds -= length;
     }
     return { turn: turns.at(-1), seconds: 0 };
   };

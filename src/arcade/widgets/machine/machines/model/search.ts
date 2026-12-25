@@ -1,13 +1,14 @@
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import type { Answer, Ask } from '../../asks';
 import type { Known } from '../../holding';
 
 /** The critics who look for games, and what is waiting for them. */
-export type Search = {
+export type Search = CanDispose & {
   /** Asks, unless it has been already. */
   ask: (ask: Ask) => void;
   /** Says which asks go first; the rest wait until none of them is left. */
   prefer: (keys: readonly string[]) => void;
-  dispose: () => void;
 };
 
 type SearchOn = {

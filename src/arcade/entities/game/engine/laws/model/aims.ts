@@ -105,13 +105,6 @@ function penned(
   return count === 0 ? 0 : shut / count;
 }
 
-/** How many of `kind` a round begins with. */
-export const startOf = (game: Game, world: World, kind: KindId): number => {
-  const stock = game.design.kinds[kind]?.stock;
-  const rounds = whole(world, AT.round) - 1;
-  return Math.max(1, (stock?.count ?? 1) + (stock?.more ?? 0) * rounds);
-};
-
 /** How near the aim is, from 0 to 1; the round is won at 1. */
 export function progressOf(game: Game, world: World): number {
   const { aim } = game.design;

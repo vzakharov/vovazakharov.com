@@ -1,12 +1,12 @@
-import type { Timed } from '@/kernel/shared/typings';
+import type { Timed, WithProgress } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Rolls } from '@/arcade/shared/rolls';
+import type { Rolls, WithRolls } from '@/arcade/shared/rolls';
 
 import { type Canvas, canvasOf, fill, frame, lay, speckle } from '../../canvas';
 import type { Rgb } from '../../colour';
 import type { Dealt } from '../../machine';
-import { type Font, fontOf } from '../../type';
+import { type Font, fontOf, type WithGlyphs } from '../../type';
 
 /** The inks of a board that knows of no game yet: black, white, the six the guns make, and two greys. */
 const TEST: readonly Rgb[] = [
@@ -53,13 +53,15 @@ function crosshatch(canvas: Canvas, ink: number): void {
   frame(canvas, { x: 0, y: 0, wide: 320, tall: 240 }, 5);
 }
 
+/** How far along its parts a machine has got, from 0 to 1, and which it found bad, if any. */
+type Report = Timed & WithProgress & { bad?: number };
+
 /** The machine testing its own parts, one after another. */
 function report(
   canvas: Canvas,
   font: Font,
   rolls: Rolls,
-  seconds: number,
-  done: number,
+  { seconds, progress, bad }: Report,
 ): void {
   const parts = rolls.shuffled('parts', [
     'WORK RAM',
@@ -77,7 +79,7 @@ function report(
       .toString(16)
       .toUpperCase(),
   );
-  const at = done * parts.length;
+  const at = progress * parts.length;
   font.write(
     canvas,
     'SELF TEST',
@@ -91,37 +93,26 @@ function report(
     font.write(canvas, part, { x: 40, y }, { ink: 1 });
     font.write(canvas, chips[n] ?? '', { x: 160, y }, { ink: 8 });
     const isLit = isDone || Math.floor(seconds * 8) % 2 === 0;
-    if (isLit) {
-      font.write(
-        canvas,
-        isDone ? 'OK' : '...',
-        { x: 264, y },
-        { ink: isDone ? 3 : 5 },
-      );
-    }
+    const [word, ink] =
+      n === bad ? ['BAD', 2] : isDone ? ['OK', 3] : ['...', 5];
+    if (isLit) font.write(canvas, word, { x: 264, y }, { ink });
   }
   for (let n = 0; n < 8; n += 1) {
     fill(canvas, { x: 40 + n * 30, y: 172, wide: 30, tall: 20 }, n);
   }
+}
+
+/** How much of the test is over. */
+function bar(canvas: Canvas, progress: number): void {
   const box = { x: 40, y: 206, wide: 240, tall: 10 };
   frame(canvas, box, 1);
-  for (let x = 2; x < 238 * done; x += 6) {
+  for (let x = 2; x < 238 * progress; x += 6) {
     fill(canvas, { x: 40 + x, y: 208, wide: 4, tall: 6 }, 6);
   }
 }
 
-/**
- * A machine starting up, `done` of the way from 0 to 1, before any game is
- * known: garbage first, the net for a moment, and then its parts by turns.
- */
-export function paintBoot(
-  parts: Dealt & Timed & { done: number },
-  glass: Glass,
-): void {
-  const { seconds, done, glyphs } = parts;
-  const rolls = parts.rolls.under('boot');
-  const canvas = canvasOf(320, 240);
-  const font = fontOf({
+const fontBy = (rolls: Rolls, { glyphs }: WithGlyphs): Font =>
+  fontOf({
     glyphs,
     wide: 6,
     tall: 7,
@@ -131,22 +122,13 @@ export function paintBoot(
     square: rolls.happens('square', 0.4),
     waist: 3,
   });
-  const beat = Math.floor(seconds * 12);
-  // However long the search takes, a flicker of garbage comes back now and then.
-  const isGarbled = done < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
-  if (isGarbled) {
-    garbage(canvas, font, rolls.whole('seed', 0, 9999), beat);
-  } else if (done < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
-  else report(canvas, font, rolls, seconds, (done - 0.2) / 0.8);
-  const roll = done < 0.12 ? Math.floor(seconds * 90) % 240 : 0;
-  const rolled = canvasOf(320, 240);
-  lay(rolled, canvas, { x: 0, y: roll });
-  lay(rolled, canvas, { x: 0, y: roll - 240 });
-  const { wide, tall, pixels } = glass;
+
+/** Puts `canvas` on a glass of any size, in the inks of the test. */
+function shown(canvas: Canvas, { wide, tall, pixels }: Glass): void {
   for (let y = 0; y < tall; y += 1) {
     const row = Math.floor((y * 240) / tall) * 320;
     for (let x = 0; x < wide; x += 1) {
-      const ink = rolled.dots[row + Math.floor((x * 320) / wide)] ?? 0;
+      const ink = canvas.dots[row + Math.floor((x * 320) / wide)] ?? 0;
       const [red, green, blue] = TEST[ink] ?? [0, 0, 0];
       const at = (y * wide + x) * 4;
       pixels[at] = red;
@@ -155,4 +137,68 @@ export function paintBoot(
       pixels[at + 3] = 255;
     }
   }
+}
+
+/**
+ * A machine starting up, `progress` of the way from 0 to 1, before any game is
+ * known: garbage first, the net for a moment, and then its parts by turns.
+ */
+export function paintBoot(
+  parts: Dealt & Timed & WithProgress,
+  glass: Glass,
+): void {
+  const { seconds, progress } = parts;
+  const rolls = parts.rolls.under('boot');
+  const canvas = canvasOf(320, 240);
+  const font = fontBy(rolls, parts);
+  const beat = Math.floor(seconds * 12);
+  // However long the search takes, a flicker of garbage comes back now and then.
+  const isGarbled =
+    progress < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
+  if (isGarbled) {
+    garbage(canvas, font, rolls.whole('seed', 0, 9999), beat);
+  } else if (progress < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
+  else {
+    const tested = (progress - 0.2) / 0.8;
+    report(canvas, font, rolls, { seconds, progress: tested });
+    bar(canvas, tested);
+  }
+  const roll = progress < 0.12 ? Math.floor(seconds * 90) % 240 : 0;
+  const rolled = canvasOf(320, 240);
+  lay(rolled, canvas, { x: 0, y: roll });
+  lay(rolled, canvas, { x: 0, y: roll - 240 });
+  shown(rolled, glass);
+}
+
+/**
+ * A machine that will not start, and what mends it. That is said to whoever
+ * reads the page, so it is in Latin letters whatever the machine is lettered in.
+ */
+export function paintFault(
+  { seconds, ...parts }: Timed & WithRolls,
+  glass: Glass,
+): void {
+  const rolls = parts.rolls.under('boot');
+  const canvas = canvasOf(320, 240);
+  const font = fontBy(rolls, { glyphs: null });
+  report(canvas, font, rolls, {
+    seconds,
+    progress: 1,
+    bad: rolls.whole('bad', 0, 7),
+  });
+  if (seconds % 1 < 0.7) {
+    font.write(
+      canvas,
+      'OUT OF ORDER',
+      { x: 160, y: 200 },
+      { ink: 2, align: 'middle', times: 2 },
+    );
+  }
+  font.write(
+    canvas,
+    'RELOAD THE PAGE TO MEND IT',
+    { x: 160, y: 222 },
+    { ink: 1, align: 'middle' },
+  );
+  shown(canvas, glass);
 }

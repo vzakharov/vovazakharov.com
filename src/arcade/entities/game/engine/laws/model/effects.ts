@@ -66,21 +66,21 @@ const REELS = 9;
 /** How many ticks nothing harms whoever comes out of a game within the game. */
 const DAZZLED = TICKS * 1.5;
 
-/** One meeting: `a` a body, and `b` a body, or, that being `NOBODY`, the tile in `cell`. */
-export type Meeting = { a: number; b: number; cell: number };
+/** One meeting: `a` a body, and `b` a body, or, that being `NOBODY`, the tile in the cell `where`. */
+export type Meeting = { a: number; b: number; where: number };
 
 /** The kind of what `b` is, as the meeting finds it. */
-export const other = (world: World, { b, cell }: Meeting): KindId =>
-  b === NOBODY ? tileAt(world, cell) : kindOf(world, b);
+export const other = (world: World, { b, where }: Meeting): KindId =>
+  b === NOBODY ? tileAt(world, where) : kindOf(world, b);
 
 export const spot = (
   game: Game,
   world: World,
-  { a, b, cell }: Meeting,
+  { a, b, where }: Meeting,
   which: Which,
 ): readonly [number, number] =>
   which === 'b' && b === NOBODY
-    ? [(cell % game.wide) + 0.5, rowOf(game, cell) + 0.5]
+    ? [(where % game.wide) + 0.5, rowOf(game, where) + 0.5]
     : [
         real(world, which === 'a' ? a : b, X),
         real(world, which === 'a' ? a : b, Y),
@@ -104,11 +104,11 @@ export function end(
   to: Which,
   tell: Tell,
 ): void {
-  const { a, b, cell } = meeting;
+  const { a, b, where } = meeting;
   const [x, y] = spot(game, world, meeting, to);
   if (to === 'b' && b === NOBODY) {
-    tell('end', tileAt(world, cell), x, y);
-    lay(game, world, cell, NOTHING);
+    tell('end', tileAt(world, where), x, y);
+    lay(game, world, where, NOTHING);
     return;
   }
   const body = to === 'a' ? a : b;
@@ -127,10 +127,10 @@ function turn(
   { to, into }: Extract<Effect, { do: 'turn' }>,
   tell: Tell,
 ): void {
-  const { a, b, cell } = meeting;
+  const { a, b, where } = meeting;
   const [x, y] = spot(game, world, meeting, to);
   tell('turn', into, x, y);
-  const at = to === 'b' && b === NOBODY ? cell : cellAt(game, x, y);
+  const at = to === 'b' && b === NOBODY ? where : cellAt(game, x, y);
   if (to === 'a' || b !== NOBODY) {
     const body = to === 'a' ? a : b;
     const heading = mark(world, body, HEADING);
@@ -204,7 +204,7 @@ export function apply(
   meeting: Meeting,
   tell: Tell,
 ): void {
-  const { a, b, cell } = meeting;
+  const { a, b, where } = meeting;
   const [x, y] = spot(game, world, meeting, 'b');
   switch (effect.do) {
     case 'end': {
@@ -285,7 +285,7 @@ export function apply(
         // What the pull slows and quickens would else go off as it happened to come.
         const kind = kindOf(world, struck);
         const speed =
-          game.bodies[kind]?.weight === undefined
+          game.bodies[kind]?.heft === undefined
             ? speedOf(world, struck)
             : paceOf(game, world, kind);
         fling(game, world, struck, fx, fy, speed);
@@ -325,7 +325,7 @@ export function apply(
       if (body !== NOBODY) setMark(world, body, STUN, effect.ticks);
       tell(
         'stun',
-        body === NOBODY ? tileAt(world, cell) : kindOf(world, body),
+        body === NOBODY ? tileAt(world, where) : kindOf(world, body),
         x,
         y,
       );

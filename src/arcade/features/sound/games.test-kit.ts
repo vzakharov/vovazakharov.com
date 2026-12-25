@@ -1,10 +1,10 @@
 import {
   bodyOf,
   type Design,
+  type GameRole,
   type Happening,
   type KindId,
   PLAIN_LAWS,
-  type Role,
   ROLES,
   type Standing,
   stockOf,
@@ -13,7 +13,7 @@ import {
 
 import { onTape } from './stage';
 
-const TILES: ReadonlySet<Role> = new Set([
+const TILES: ReadonlySet<GameRole> = new Set([
   'ground',
   'changed',
   'place',
@@ -44,17 +44,17 @@ export const EVERYTHING: Design = {
 
 /** How that game stands as it begins. */
 export const FRESH: Standing = {
-  tick: 0,
+  ticks: 0,
   score: 0,
   lives: 3,
-  round: 1,
+  nthRound: 1,
   status: 'playing',
   progress: 0,
   meter: null,
   time: null,
   safe: false,
   scared: false,
-  down: 0,
+  fallsTo: 0,
   next: 0,
 };
 
@@ -83,7 +83,7 @@ export function tapedPlay(
       const [, what, kind] = told[next] ?? [0, 'score', 0];
       voice.hear(what, kind);
     }
-    voice.follow({ ...FRESH, tick: Math.floor(at * 30), ...stands(at) });
+    voice.follow({ ...FRESH, ticks: Math.floor(at * 30), ...stands(at) });
   }
   tape.wind(seconds - 0.5);
   voice.stop();

@@ -58,8 +58,8 @@ export function seatAt({ acts, verdicts }: Held, isExpert: boolean) {
       hasCards: !isExpert,
       says: {
         won: (act: Cast, round: number): string =>
-          isUnbeaten(act, round) ? FEAT : act.words.won,
-        lost: ({ words }: Cast): string => words.lost,
+          isUnbeaten(act, round) ? FEAT : act.words.victory,
+        lost: ({ words }: Cast): string => words.defeat,
       },
     },
   };
@@ -81,16 +81,16 @@ function playOf(held: Held, { heard, seed, hands }: PlayOf): Play {
   let isFeat = false;
   /** Whether the expert, whose moves are for one time round, has none left. */
   const isShown = (): boolean => {
-    const { status, round } = session.standing();
+    const { status, nthRound } = session.standing();
     if (status === 'playing' || !acts.includes(session.act())) return false;
-    return status === 'lost' || round >= acts.length;
+    return status === 'lost' || nthRound >= acts.length;
   };
   return {
     frame: (seconds, input, glass) => {
       panel.hold(input);
       session.run(Math.min(seconds, LONGEST_FRAME), hands ?? panel.hands);
-      const { status, round } = session.standing();
-      isFeat ||= status === 'won' && isUnbeaten(session.act(), round);
+      const { status, nthRound } = session.standing();
+      isFeat ||= status === 'won' && isUnbeaten(session.act(), nthRound);
       session.paint(glass);
     },
     ...pick(session, 'standing', 'ticks', 'isLost'),

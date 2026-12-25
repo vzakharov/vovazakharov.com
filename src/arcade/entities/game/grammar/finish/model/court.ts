@@ -34,14 +34,14 @@ export function setCourt(draft: Draft, rival: KindId): void {
   const isNetted = isLobbed(control);
   amendBody(draft, YOU, {
     stock: stockOf(1, { place: 'ours' }),
-    ...(isNetted ? { size: 0.8 } : {}),
+    ...(isNetted ? { halfWidth: 0.8 } : {}),
   });
-  if (isNetted) amendBody(draft, rival, { size: 0.8, heavy: true });
-  if (control === 'rail') amendBody(draft, rival, { size: 0.9 });
+  if (isNetted) amendBody(draft, rival, { halfWidth: 0.8, heavy: true });
+  if (control === 'rail') amendBody(draft, rival, { halfWidth: 0.9 });
   if (isNetted) {
     for (const kind of quarry) {
       const stock = stockOf(1, { place: 'toss', again: 45 });
-      amendBody(draft, kind, { heavy: true, weight: 0.3, speed: 14, stock });
+      amendBody(draft, kind, { heavy: true, heft: 0.3, speed: 14, stock });
     }
   }
   // Only a floor has to be stood on.

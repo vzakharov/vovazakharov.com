@@ -3,8 +3,8 @@ export {
   composedOf,
   type Composer,
   onTape,
-  type Sound,
   type SoundOf,
   soundOf,
+  type Soundtrack,
   type Voice,
 } from './stage';

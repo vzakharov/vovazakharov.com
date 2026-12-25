@@ -18,7 +18,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Seated } from '@/cube/shared/backend-protocol';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
 import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
@@ -30,9 +30,6 @@ const FRAMES = framesIn('together');
 
 /** The machine played, on the arcade floor. */
 const CABINET = cabinetOf(10, Number(flag('nth') ?? 0));
-
-/** How fast the world goes while a game is on: a frame takes a machine with no GPU so long. */
-const SLOWED = 0.15;
 
 /** What the stick and button do, by the key held and for how many of the world's milliseconds. */
 const MOVES = [
@@ -63,7 +60,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   });
   await plays.standAt(standing(CABINET, 0.34));
-  const beside = standing(CABINET, 0.45, 0.75);
+  // Near enough to be offered this machine, not the one next to it.
+  const beside = standing(CABINET, 0.34, 0.75);
   await watches.standAt(beside);
   await reads(watches, 'to play');
 

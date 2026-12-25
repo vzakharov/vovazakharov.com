@@ -4,7 +4,7 @@ import { calling } from './calling';
 import { liveDeck } from './live';
 
 /** One machine's sound, made once and played as often as asked. */
-export type Sound = {
+export type Soundtrack = {
   /** From the coin on, through `out`. */
   play: (context: BaseAudioContext, out: AudioNode) => Voice;
   /**
@@ -19,7 +19,7 @@ export type Sound = {
 };
 
 /** The sound of a machine that holds a design, by its dice; nothing is made until it is first asked for. */
-export function soundOf(of: SoundOf): Sound {
+export function soundOf(of: SoundOf): Soundtrack {
   const madeAt = makingOf(of);
   return {
     play: (context, out) =>

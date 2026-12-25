@@ -43,8 +43,8 @@ export function temperOf(design: Design): Temper {
   const shoots = deed?.do === 'shoot';
   const threat = asShare(
     menace +
-      0.25 * Number(laws.dark > 0) +
-      0.25 * Number(laws.closing > 0) +
+      0.25 * Number(laws.litWithin > 0) +
+      0.25 * Number(laws.closesEvery > 0) +
       0.15 * Number(lives === 1),
   );
   const haste = asShare(

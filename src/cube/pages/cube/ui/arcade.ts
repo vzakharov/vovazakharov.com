@@ -29,12 +29,13 @@ import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf, touchedOn, UPRIGHT } from '../lib/panel-controls';
 import type { StandingMachine, WithMachines } from '../lib/standing-machines';
 import { stillAsked } from '../lib/still-asked';
+import { recordsOf } from './arcade-records';
 import { seatFor, type Sitter } from './arcade-seat';
 import { callersOf } from './arcade-sound';
 import { watchingOf } from './arcade-watching';
 import { wireTo } from './arcade-wire';
 import { type Glasses, MARQUEE, type WithGlasses } from './glasses';
-import type { Seats } from './world';
+import type { World } from './world';
 
 /** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
 type Sight = AtEpoch &
@@ -90,10 +91,10 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
 /**
  * The arcade machines in the rooms drawn, and the player's place before the one
  * they play, heard through `ears`, null for a page in silence, and shared with
- * other players by `seats`, null for a page that knows of none. Nothing is made
+ * other players by `world`, null for a page that knows of none. Nothing is made
  * until the first of them is in sight.
  */
-export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
+export function openArcade(ears: Ears | null, world: World | null): Arcade {
   let made: Machines | null = null;
   /** What the player has played, here and on the arcade's own page. */
   let games = shelf.games();
@@ -120,10 +121,17 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
     });
     shelf.keepGames(games);
   };
-  const wire = seats && wireTo(seats);
+  const records = world && recordsOf(world);
+  const wire = world && wireTo(world);
   const watching =
-    seats && watchingOf(seats, (at: StandingMachine) => machineAt(at).held());
-  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire, keep);
+    world && watchingOf(world, (at: StandingMachine) => machineAt(at).held());
+  const seat = seatFor(machineAt, () => ears?.speaker() ?? null, wire, {
+    keep,
+    signing: (at, play) => {
+      const held = machineAt(at).held();
+      return held && (records?.signing(at.id, held, play) ?? null);
+    },
+  });
   const callers =
     ears && callersOf(ears, machineAt, (id) => watching?.playAt(id) ?? null);
   let absorption = UNABSORBED;
@@ -190,10 +198,12 @@ export function openArcade(ears: Ears | null, seats: Seats | null): Arcade {
       if (!glasses.isTitled(id) && machine.marquee(name)) {
         glasses.title(id, name);
       }
+      const held = machine.held();
+      const recorded = held === null ? [] : records?.at(id, held);
       // One whose picture has yet to come stays due.
       if (
         watching?.paint(id, picture) !== true &&
-        !machine.show({ epochMs }, picture)
+        !machine.show({ epochMs }, picture, recorded)
       )
         continue;
       glasses.paint(id, picture);

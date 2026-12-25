@@ -35,7 +35,7 @@ export const RIVAL_AIMS = {
           errs: (1.1 + 0.7 * rolls.share('errs')) / draft.heat,
         },
         speed: pace(draft, 5 + 2 * rolls.share('rival')),
-        size: 0.5,
+        halfWidth: 0.5,
         stock: stockOf(1, { place: 'theirs' }),
       }),
     );

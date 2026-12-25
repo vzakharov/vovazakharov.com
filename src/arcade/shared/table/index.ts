@@ -1,1 +1,8 @@
-export { INITIALS, LISTED, ranked, type Row, SIGNED_WITH } from './table';
+export {
+  INITIALS,
+  LISTED,
+  ranked,
+  type Row,
+  SIGNED_WITH,
+  type WithScore,
+} from './table';

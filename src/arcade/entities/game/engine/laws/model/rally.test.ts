@@ -36,7 +36,7 @@ const bat = (a: number): Rule => ({
 /** A ball between two, who go about as `control` has them; over a net where they `fall`. */
 function courtOf(control: Control, falls: boolean): Design {
   const size = 0.8;
-  const tossed = { heavy: true, weight: 0.3, speed: 14 };
+  const tossed = { heavy: true, heft: 0.3, speed: 14 };
   return {
     ...LAMPS,
     board: { wide: 24, tall: 15, plan: falls ? 'halves' : 'open', wall: 1 },
@@ -46,7 +46,7 @@ function courtOf(control: Control, falls: boolean): Design {
       bodyOf({
         role: 'you',
         speed: 8,
-        size,
+        halfWidth: size,
         heavy: falls,
         stock: stockOf(1, { place: 'ours' }),
       }),
@@ -66,7 +66,7 @@ function courtOf(control: Control, falls: boolean): Design {
         drive: { do: 'drift' },
         gait: 'free',
         speed: 9,
-        size: 0.35,
+        halfWidth: 0.35,
         stock: stockOf(1, { place: falls ? 'toss' : 'centre', again: 5 }),
         ...(falls ? tossed : {}),
       }),
@@ -74,7 +74,7 @@ function courtOf(control: Control, falls: boolean): Design {
         role: 'foe',
         drive: { do: 'rally', whom: BALL, errs: 1.5 },
         speed: 6,
-        size,
+        halfWidth: size,
         heavy: falls,
         stock: stockOf(1, { place: 'theirs' }),
       }),

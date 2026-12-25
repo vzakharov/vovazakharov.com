@@ -1,3 +1,5 @@
+import type { WithTall } from '@/kernel/shared/typings';
+
 import {
   type Box,
   canvasOf,
@@ -7,7 +9,6 @@ import {
   lay,
   type Spot,
   TURN,
-  type WithTall,
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
@@ -140,7 +141,7 @@ export function tunnelOf(kit: Kit): Painter {
   });
   const surfaceOf = surfacesOf(kit);
   const backdrop = backdropOf(kit, false);
-  const isDark = design.laws.dark > 0;
+  const isDark = design.laws.litWithin > 0;
   return (canvas, shown) => {
     const { scene, actors } = shown;
     const surface = surfaceOf(shown);

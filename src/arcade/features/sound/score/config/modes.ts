@@ -94,8 +94,8 @@ export const MODES: Record<ModeName, Mode> = {
     semis: [0, 2, 3, 6, 7, 8, 11],
     skips: [],
     leads: 4,
-    odds: 0.3,
-    suits: { threat: 3, puzzle: 1 },
+    odds: 0.2,
+    suits: { threat: 1.5, puzzle: 0.5 },
   },
   'five of major': {
     semis: [0, 2, 4, 5, 7, 9, 11],

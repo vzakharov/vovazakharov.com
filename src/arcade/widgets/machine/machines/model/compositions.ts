@@ -46,15 +46,15 @@ export function compositionsBy(summon: () => Worker): Compositions {
   }
 
   return {
-    composerOf: (text, nth, name) => {
-      const of = { text, nth, name };
+    composerOf: (text, act, title) => {
+      const of = { text, act, title };
       return {
-        score: (rate) =>
-          asked({ of, rate, wants: 'score' }, (composition) =>
+        score: (sampleRate) =>
+          asked({ of, sampleRate, wants: 'score' }, (composition) =>
             'score' in composition ? composition.score : null,
           ),
-        call: (wants, rate) =>
-          asked({ of, rate, wants }, (composition) =>
+        call: (wants, sampleRate) =>
+          asked({ of, sampleRate, wants }, (composition) =>
             'call' in composition ? composition.call : null,
           ),
       };

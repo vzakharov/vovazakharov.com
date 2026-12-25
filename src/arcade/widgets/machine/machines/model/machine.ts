@@ -1,3 +1,5 @@
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import type { Glass } from '@/arcade/shared/glass';
 import type { Row } from '@/arcade/shared/table';
 import type { Slot } from '@/arcade/entities/game';
@@ -15,7 +17,9 @@ export type Machine = {
    * Shows on the glass what it shows by itself about `moment`, which at one
    * epoch is the same for everybody. A worker paints that, so the glass is left
    * as it was, and the answer false, until the picture has come: ask again.
-   * `recorded` are the scores players have put on it.
+   * `recorded` are the scores players have put on it. Where a worker never
+   * came, as when a deploy takes its script from under an open page, every
+   * machine shows that it is out of order.
    */
   show: (moment: Moment, glass: Glass, recorded?: readonly Row[]) => boolean;
   /** Shows the game's name on the lit panel over the glass; false, as with `show`, until that has come. */
@@ -29,12 +33,11 @@ export type Machine = {
 };
 
 /** Where machines come from: one search for games behind them all. */
-export type Machines = {
+export type Machines = CanDispose & {
   /** The machine of `slot`, the same one each time it is asked for; `glyphs` is what it is lettered in, null for Latin. */
   at: (slot: Slot, glyphs?: Glyphs | null) => Machine;
   /** A machine that holds what `text` says. */
   saying: (text: string) => Machine | Trouble;
   /** Says which machines are wanted first, the nearest first; any other's search waits. */
   prefer: (slots: readonly Slot[]) => void;
-  dispose: () => void;
 };

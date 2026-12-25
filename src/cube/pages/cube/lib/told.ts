@@ -99,8 +99,10 @@ export function telling(told: Told, news: News): Told {
       return {
         ...told,
         ledger,
-        // The mesh is rebuilt when this changes, which no player's entry asks for.
-        altered: news.entries.some(({ about }) => about !== 'player')
+        // The mesh is rebuilt when this changes, and shows neither what players hold nor what they scored.
+        altered: news.entries.some(
+          ({ about }) => about !== 'player' && about !== 'scores',
+        )
           ? alteredBy(ledger)
           : altered,
         purse,

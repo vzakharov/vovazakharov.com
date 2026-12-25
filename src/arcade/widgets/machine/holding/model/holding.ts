@@ -1,53 +1,58 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithText } from '@/kernel/shared/typings';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 import {
+  type Compiled,
   completeScript,
-  type Design,
   type Designed,
   designsOf,
   everyAct,
-  type Game,
   gameOf,
-  type Genome,
   type Kin,
   nearestTo,
   readScript,
   spellScript,
+  type WithGame,
+  type WithWords,
   type Words,
 } from '@/arcade/entities/game';
 import {
   type Glyphs,
-  type Look,
-  lookOf,
-  type Picture,
+  type Guise,
+  guiseOf,
   pictureOf,
+  type WithPicture,
 } from '@/arcade/features/picture';
-import { type Composer, type Sound, soundOf } from '@/arcade/features/sound';
+import {
+  type Composer,
+  soundOf,
+  type Soundtrack,
+} from '@/arcade/features/sound';
 
 import { sayingsOf } from './sayings';
 
 /** One act of a game, and all that shows it and sounds it. */
-export type Cast = {
-  game: Game;
-  picture: Picture;
-  /** What is behind its doors; null where it has none. */
-  inside: Cast | null;
-  genome: Genome;
-  design: Design;
-  words: Words;
-  sound: Sound;
-};
+export type Cast = Compiled &
+  WithGame &
+  WithWords &
+  WithPicture & {
+    /** What is behind its doors; null where it has none. */
+    inside: Cast | null;
+    sound: Soundtrack;
+  };
 
-/** A sentence's game: its first act, and what is the whole game's. */
-export type Holding = Cast & {
-  /** The sentence as the grammar spells it, what it left open filled in. */
-  text: string;
-  look: Look;
-  /** The known game nearest to it. */
-  kin: Kin;
-  acts: readonly Cast[];
-};
+/**
+ * A sentence's game: its first act, and what is the whole game's, `text` being
+ * the sentence as the grammar spells it, what it left open filled in.
+ */
+export type Holding = Cast &
+  WithText & {
+    look: Guise;
+    /** The known game nearest to it. */
+    kin: Kin;
+    acts: readonly Cast[];
+  };
 
 /** Why a sentence says no game: words nobody knows, or a gene where it does not fit. */
 export type Trouble =
@@ -110,7 +115,7 @@ export function holdingOf(
   return {
     ...first,
     text: spelled,
-    look: lookOf({ design, words, glyphs, rolls: dice.under('look') }),
+    look: guiseOf({ design, words, glyphs, rolls: dice.under('look') }),
     kin: nearestTo(genome),
     acts,
   };

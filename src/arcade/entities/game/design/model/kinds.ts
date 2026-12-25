@@ -1,8 +1,16 @@
+import type { Counted, WithSpeed } from '@/kernel/shared/typings';
+
 /** How many ticks a second a game runs at. */
 export const TICKS = 30;
 
 /** A kind's place in `Design.kinds`. */
 export type KindId = number;
+
+/** What a thing is one of. */
+export type WithKind = { kind: KindId };
+
+/** What a thing is about. */
+export type OfKind = { of: KindId };
 
 /** The player's own kind. In a cell, where no body can be, the same 0 is nothing. */
 export const YOU: KindId = 0;
@@ -33,57 +41,56 @@ export const ROLES = [
   /** What fills the meter. */
   'supply',
 ] as const;
-export type Role = (typeof ROLES)[number];
+export type GameRole = (typeof ROLES)[number];
 
 /** Where a kind stands when a round begins, or comes in when one is replaced. */
-export const PLACES = [
-  'scattered',
+export type Place =
+  | 'scattered'
   /** Scattered, but not near the player. */
-  'far',
-  'near',
-  'centre',
-  'edges',
-  'corners',
-  'top',
-  'bottom',
+  | 'far'
+  | 'near'
+  | 'centre'
+  | 'edges'
+  | 'corners'
+  | 'top'
+  | 'bottom'
   /** In ranks across the upper half. */
-  'ranks',
-  'clump',
+  | 'ranks'
+  | 'clump'
   /** One to a row, going along it. */
-  'lanes',
+  | 'lanes'
   /** The whole of the bottom row. */
-  'floor',
+  | 'floor'
   /** In the row at the other end from the player, top or bottom. */
-  'across',
+  | 'across'
   /** On every free cell of a sparse lattice. */
-  'lattice',
+  | 'lattice'
   /** On every free cell. */
-  'everywhere',
+  | 'everywhere'
   /** In the lowest rows, or whatever is of one height there, none of them full. */
-  'heap',
+  | 'heap'
   /** On the player's side of a board that is played across, and on the other: all along its ground, or, a body, standing there. */
-  'ours',
-  'theirs',
+  | 'ours'
+  | 'theirs'
   /** High over the player, let fall for them to meet. */
-  'toss',
+  | 'toss'
   /** All of a square in the middle, `count` cells from its middle to its edge. */
-  'core',
-] as const;
-export type Place = (typeof PLACES)[number];
+  | 'core';
+
+export type WithPlace = { place: Place };
 
 /** How many of a kind there are, and what becomes of their number. */
-export type Stock = {
-  count: number;
-  /** How many more each round begins with. */
-  more: number;
-  place: Place;
-  /** Ticks from one's vanishing until another comes in; 0 where none does. */
-  again: number;
-};
+export type Stock = Counted &
+  WithPlace & {
+    /** How many more each round begins with. */
+    more: number;
+    /** Ticks from one's vanishing until another comes in; 0 where none does. */
+    again: number;
+  };
 
 /** What every kind has, a body or a tile. */
 export type Being = {
-  role: Role;
+  role: GameRole;
   stock: Stock;
   /** What it sends out of itself, and every how many ticks. */
   emits?: { kind: KindId; every: number; aimed: boolean };
@@ -119,32 +126,34 @@ export type Drive =
   /** Keeps to its own side and is where `whom` will come to it, out by up to `errs` times its reach. */
   | { do: 'rally'; whom: KindId; errs: number };
 
+/** How a thing goes about, and how fast. */
+export type Driven = WithSpeed & { drive: Drive };
+
 /**
  * A body's way over the board: from cell to cell, or anywhere. A body between
  * two cells is on its way to the second and turns only once there.
  */
-export type Gait = 'cells' | 'free';
+export type BoardGait = 'cells' | 'free';
 
-export type Body = Being & {
-  form: 'body';
-  drive: Drive;
-  gait: Gait;
-  speed: number;
-  /** Half its width. */
-  size: number;
-  /** Whether the place's pull acts on it. */
-  heavy: boolean;
-  /** How much of the pull a heavy one feels, where that is not all of it; one that is batted goes off at its own speed. */
-  weight?: number;
-  /** Whether solid tiles stop it. */
-  ghostly: boolean;
-  /** Ticks it lasts; 0 for ever. */
-  fuse: number;
-  /** Whether each is of one of two hues, which a rule may ask about. */
-  hued: boolean;
-  /** Whether hitting a solid ends it, as a shot, rather than turning it back. */
-  brittle: boolean;
-};
+export type Body = Being &
+  Driven & {
+    form: 'body';
+    gait: BoardGait;
+    /** Half its width. */
+    halfWidth: number;
+    /** Whether the place's pull acts on it. */
+    heavy: boolean;
+    /** How much of the pull a heavy one feels, where that is not all of it; one that is batted goes off at its own speed. */
+    heft?: number;
+    /** Whether solid tiles stop it. */
+    ghostly: boolean;
+    /** Ticks it lasts; 0 for ever. */
+    fuse: number;
+    /** Whether each is of one of two hues, which a rule may ask about. */
+    hued: boolean;
+    /** Whether hitting a solid ends it, as a shot, rather than turning it back. */
+    brittle: boolean;
+  };
 
 /** What a tile does by itself. */
 export type Tile = Being & {

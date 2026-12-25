@@ -1,4 +1,4 @@
-export { compile } from './compile';
+export { compile, type Compiled } from './compile';
 export {
   type AimGene,
   type Genome,
@@ -7,19 +7,17 @@ export {
   PERILS,
   type TwistGene,
   TWISTS,
+  type WithGenome,
 } from './genes';
 export {
-  ANYTHING,
   complete,
   invent,
   mended,
   type Misfit,
-  type Options,
   optionsFor,
   type Part,
-  PARTS,
-  type Reading,
   readSentence,
   type Said,
   spell,
+  type Unread,
 } from './sentence';

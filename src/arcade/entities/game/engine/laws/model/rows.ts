@@ -1,3 +1,5 @@
+import type { Ranged, WithHeight } from '@/kernel/shared/typings';
+
 import { FOUR_WAYS, NOTHING, YOU } from '../../../design';
 import {
   AT,
@@ -30,12 +32,7 @@ const LEAST_RUN = 4;
  * `cells`: a row, or a column where it is sideways down, or a ring round the
  * middle, which walls cut and so does its upper left corner.
  */
-export type Run = {
-  cells: readonly number[];
-  height: number;
-  from: number;
-  to: number;
-};
+export type Run = Ranged & WithHeight & { cells: readonly number[] };
 
 /** Calls `see` with every run there is from wall to wall, the lowest first. */
 export function eachRun(
@@ -118,7 +115,7 @@ function clear(game: Game, world: World, run: Run, tell: Tell): void {
     for (const cell of cells) {
       const tile = tileAt(world, cell);
       if (tile === b) {
-        const meeting = { a: PLAYER, b: NOBODY, cell };
+        const meeting = { a: PLAYER, b: NOBODY, where: cell };
         for (const effect of does) apply(game, world, effect, meeting, tell);
       } else if (tile === a) {
         lay(game, world, cell, isKept ? turned : NOTHING);
@@ -130,7 +127,7 @@ function clear(game: Game, world: World, run: Run, tell: Tell): void {
       if (b === YOU || kindOf(world, body) !== b) continue;
       const cell = cellAt(game, real(world, body, X), real(world, body, Y));
       if (!cells.includes(cell)) continue;
-      const meeting = { a: PLAYER, b: body, cell };
+      const meeting = { a: PLAYER, b: body, where: cell };
       for (const effect of does) apply(game, world, effect, meeting, tell);
     }
   }

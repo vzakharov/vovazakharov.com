@@ -111,7 +111,7 @@ export const DANGERS = {
       draft.quarry.some((kind) => isMet(draft, kind)),
     write: (draft, rolls) => {
       steer(draft, ['glide']);
-      draft.laws = { ...draft.laws, tail: rolls.whole('tail', 2, 4) };
+      draft.laws = { ...draft.laws, tailLength: rolls.whole('tail', 2, 4) };
       for (const rule of draft.rules) {
         const isMeal = rule.a === YOU && draft.quarry.includes(rule.b);
         const isEnd = rule.does.some(
@@ -130,7 +130,7 @@ export const DANGERS = {
       draft.board.wide > 18,
     write: (draft, rolls) => {
       const closing = Math.round(rolls.whole('every', 200, 360) / draft.heat);
-      draft.laws = { ...draft.laws, closing };
+      draft.laws = { ...draft.laws, closesEvery: closing };
       plot(draft, ['open', 'pillars', 'blocks', 'caves', 'rings']);
     },
   },
@@ -143,7 +143,7 @@ export const DANGERS = {
           role: 'hazard',
           drive: { do: 'stream', way: 'down' },
           speed: pace(draft, rolls.whole('speed', 4, 7)),
-          size: 0.3,
+          halfWidth: 0.3,
           brittle: true,
           stock: stockOf(crowd(draft, rolls.whole('n', 3, 7)), {
             place: 'top',
@@ -174,9 +174,9 @@ export const DANGERS = {
         { do: 'end', to: 'b' },
         { do: 'meter', by: 35 },
       ]);
-      draft.leads.push({ a: YOU, b: supply, weight: 0.3 });
+      draft.leads.push({ a: YOU, b: supply, bond: 0.3 });
       if (draft.deed !== null && rolls.happens('fuels', 0.5)) {
-        draft.deed = { ...draft.deed, cost: draft.deed.every > 14 ? 4 : 2 };
+        draft.deed = { ...draft.deed, spends: draft.deed.lull > 14 ? 4 : 2 };
       }
     },
   },

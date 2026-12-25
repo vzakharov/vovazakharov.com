@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Machine, Play } from '@/arcade/widgets/machine';
+import type { Machine, Play, Signing } from '@/arcade/widgets/machine';
 
 import type { InRoom, Pose } from '@/cube/entities/world';
 import type { Speaker } from '@/cube/features/sound';
@@ -60,10 +60,18 @@ export type Seat = Sitter & {
   heed: () => Heed | null;
 };
 
+/** What comes of a play at a machine that had anything of the player's hands. */
+export type Aftermath = {
+  /** Hears of it once, as it ends or is left. */
+  keep: (at: StandingMachine, play: Play) => void;
+  /** What the machine then asks about its score; null for nothing. */
+  signing: (at: StandingMachine, play: Play) => Signing | null;
+};
+
 /** Seconds the eye takes to a glass, and back. */
 const GLIDE = 0.6;
 
-/** Seconds a game over is left on the glass before the machine is anybody's again. */
+/** Seconds a game over is left on the glass before the machine asks about its score, or is anybody's again. */
 const OVER_STAYS = 3;
 
 type Sitting = Pressing & {
@@ -77,6 +85,8 @@ type Sitting = Pressing & {
   isWanted: boolean;
   /** Whether the play has had anything of their hands. */
   isTaken: boolean;
+  /** What is asked about the play's score, once it is over; null for nothing. */
+  signing: Signing | null;
   /** Seconds the play has yet to run on. */
   unspent: number;
   /** Seconds since the play was over. */
@@ -86,22 +96,22 @@ type Sitting = Pressing & {
 /**
  * The one player's place before a machine; `machineAt` is where its games are,
  * `speaker` where they are heard, `wire` tells the world of it, null where there
- * is nobody to tell, and `keep` hears of each play that had anything of their
- * hands, as it ends.
+ * is nobody to tell.
  */
 export function seatFor(
   machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
   wire: Wire | null,
-  keep: (at: StandingMachine, play: Play) => void,
+  { keep, signing }: Aftermath,
 ): Seat {
   let sitting: Sitting | null = null;
 
   const stop = (now: Sitting): void => {
     if (now.play === null) return;
-    if (now.isTaken) keep(now.at, now.play);
+    // One that is signed was kept as that began.
+    if (now.isTaken && now.signing === null) keep(now.at, now.play);
     now.play.dispose();
-    now.play = null;
+    [now.play, now.signing] = [null, null];
   };
   const end = (): void => {
     if (sitting !== null) wire?.letGo();
@@ -113,9 +123,21 @@ export function seatFor(
     if (sitting !== null) sitting.isLeaving = true;
   };
 
-  /** Ends a play whose end has been read, and begins one that is wanted. */
+  /** Has the score of a play whose end has been read asked about, where it is to be; false for nothing asked. */
+  const isAsking = (now: Sitting): boolean => {
+    if (now.signing !== null) return !now.signing.isOver();
+    if (now.play === null || !now.isTaken) return false;
+    now.signing = signing(now.at, now.play);
+    if (now.signing === null) return false;
+    keep(now.at, now.play);
+    // Its tune with it; what was played is still there to be told of.
+    now.play.dispose();
+    return true;
+  };
+
+  /** Ends a play that is done with, and begins one that is wanted. */
   const settle = (now: Sitting): Play | null => {
-    if (now.sinceOver > OVER_STAYS) stop(now);
+    if (now.sinceOver > OVER_STAYS && !isAsking(now)) stop(now);
     if (now.play === null && now.isWanted && !now.isLeaving) {
       now.play = machineAt(now.at).play(speaker());
       now.isWanted = now.play === null;
@@ -128,7 +150,8 @@ export function seatFor(
   const paint = (glass: Glass): boolean => {
     const play = sitting === null ? null : settle(sitting);
     if (sitting === null || play === null) return false;
-    play.frame(sitting.unspent, sitting.bitsHeld, glass);
+    const shown = sitting.signing ?? play;
+    shown.frame(sitting.unspent, sitting.bitsHeld, glass);
     sitting.unspent = 0;
     return true;
   };
@@ -156,6 +179,7 @@ export function seatFor(
         play: null,
         isWanted: true,
         isTaken: false,
+        signing: null,
         unspent: 0,
         sinceOver: 0,
       };

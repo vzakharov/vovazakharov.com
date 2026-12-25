@@ -33,6 +33,10 @@ const clocks = (from: number): Moment[] =>
     epochMs: (from + nth / 5) * 1000,
   }));
 
+const at = (seconds: number): Moment => ({
+  epochMs: 5_000_000 + seconds * 1000,
+});
+
 describe('createMachines', () => {
   for (const [half, from] of [
     ['first', 5000],
@@ -56,6 +60,44 @@ describe('createMachines', () => {
     assert.deepEqual(glass, blankGlass());
     assert.ok(machine.show({ sinceTitleMs: 0 }, glass));
     assert.notDeepEqual(glass, blankGlass());
+  });
+
+  it('shows whoever stood there all along a picture that was long in coming', () => {
+    const painter = promptWorker(null);
+    const paint = painterOf();
+    const asks: Array<Parameters<typeof paint>[0]> = [];
+    painter.postMessage = (ask: Parameters<typeof paint>[0]) => {
+      asks.push(ask);
+    };
+    const machine = createMachines({ summon, engage: () => painter }).at({
+      number: '3',
+      strangeness: 0,
+    });
+    const glass = blankGlass();
+    for (const seconds of [0, 1.5, 3, 4.5]) {
+      assert.ok(!machine.show(at(seconds), glass));
+    }
+    for (const ask of asks) {
+      const data = paint(ask);
+      painter.dispatchEvent(Object.assign(new Event('message'), { data }));
+    }
+    assert.ok(machine.show(at(6), glass));
+    assert.notDeepEqual(glass, blankGlass());
+  });
+
+  it('says it is out of order once a worker has failed to come', () => {
+    const critic = promptWorker(null);
+    const machine = createMachines({ summon: () => critic, engage }).at({
+      number: '3',
+      strangeness: 0,
+    });
+    const [starting, broken] = [blankGlass(), blankGlass()];
+    const moment = { epochMs: 5_000_000 };
+    machine.show(moment, starting);
+    assert.ok(machine.show(moment, starting));
+    critic.dispatchEvent(new Event('error'));
+    assert.ok(machine.show(moment, broken));
+    assert.notDeepEqual(broken, starting);
   });
 
   it('is lettered with its name once its game has been found', () => {
@@ -83,7 +125,7 @@ describe('createMachines', () => {
       play.frame(0.1, PAD.left, glass);
       demo.frame(0.1, 0, glass);
     }
-    assert.ok(play.standing().tick > 0);
+    assert.ok(play.standing().ticks > 0);
     assert.ok(demo.standing().progress > 0);
   });
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Design, NOTHING, stockOf, tileOf } from '../../../design';
-import { WELL } from '../../designs.test-kit';
+import { WELL, WELLS } from '../../designs.test-kit';
 import { begin } from '../../play';
 import {
   AT,
@@ -101,5 +101,58 @@ describe('a row that is full', () => {
     clearRows(game, world, TELL_NOBODY);
     clearRows(game, world, TELL_NOBODY);
     assert.deepEqual(lowest(game, world, 2), ['x.......', 'cccccccc']);
+  });
+});
+
+/** `design` with nothing in it but its walls, and `LAID` on every cell that `isLaid` says of. */
+function strewn(
+  design: Design,
+  isLaid: (x: number, y: number) => boolean,
+): [Game, World] {
+  const game = gameOf(design);
+  const world = begin(game, 1);
+  for (let cell = 0; cell < game.cells; cell += 1) {
+    const [x, y] = [cell % game.wide, Math.floor(cell / game.wide)];
+    lay(game, world, cell, isLaid(x, y) ? LAID : NOTHING);
+  }
+  return [game, world];
+}
+
+const laidIn = ({ cells, wide }: Game, world: World): string[] =>
+  Array.from({ length: cells }, (_, cell) => cell)
+    .filter((cell) => tileAt(world, cell) === LAID)
+    .map((cell) => `${String(cell % wide)},${String(Math.floor(cell / wide))}`);
+
+/** How far a cell of the well to the middle is from there. */
+const ring = (x: number, y: number): number =>
+  Math.max(Math.abs(x - 8), Math.abs(y - 8));
+
+describe('a row where down is another way', () => {
+  it('is a column where that is sideways, and what is above comes along', () => {
+    const [game, world] = strewn(
+      WELLS.left,
+      (x, y) => x === 2 || (x === 5 && y === 4),
+    );
+    clearRows(game, world, TELL_NOBODY);
+    assert.deepEqual(laidIn(game, world), ['4,4']);
+  });
+
+  it('is a ring where that is to the middle, and what is outside it comes in', () => {
+    const [game, world] = strewn(
+      WELLS.centre,
+      (x, y) =>
+        ring(x, y) === 3 || (x === 8 && y === 3) || (x === 2 && y === 9),
+    );
+    clearRows(game, world, TELL_NOBODY);
+    assert.deepEqual(laidIn(game, world), ['8,4', '3,9']);
+  });
+
+  it('stays where there is a gap in the ring', () => {
+    const [game, world] = strewn(WELLS.centre, (x, y) => {
+      const isGap = x === 11 && y === 9;
+      return ring(x, y) === 3 && !isGap;
+    });
+    clearRows(game, world, TELL_NOBODY);
+    assert.equal(laidIn(game, world).length, 23);
   });
 });

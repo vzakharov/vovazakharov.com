@@ -1,3 +1,5 @@
+import type { Cornered } from '@/scene/shared/lib/plane';
+
 import {
   isToPoint,
   type KindId,
@@ -79,7 +81,7 @@ const NUDGES = [
 ] as const;
 
 /** A piece as it is turned, by where the corner of its box is, and the way it goes down, in quarter turns from down. */
-type Spot = { left: number; top: number; form: number; way: number };
+type Spot = Cornered & { form: number; quarter: number };
 
 const shapeOf = ({ forms }: Game, form: number): Shape =>
   forms[Math.floor(form / 4)]?.[form % 4] ?? [];
@@ -98,10 +100,10 @@ const middleOf = (game: Game, { left, top, form }: Spot): Step => {
 };
 
 const moved = (
-  { left, top, form, way }: Spot,
+  { left, top, form, quarter }: Spot,
   [dx, dy]: Step,
-  on = way,
-): Spot => ({ left: left + dx, top: top + dy, form, way: on });
+  on = quarter,
+): Spot => ({ left: left + dx, top: top + dy, form, quarter: on });
 
 /** `across` cells to the right and `on` cells down, for whatever goes down `way`. */
 function stepFor(way: number, across: number, on: number): Step {
@@ -125,7 +127,7 @@ function spotOf(game: Game, world: World): Spot {
     left: Math.floor(real(world, PLAYER, X)) - dx,
     top: Math.floor(real(world, PLAYER, Y)) - dy,
     form,
-    way: whole(world, AT.way),
+    quarter: whole(world, AT.way),
   };
 }
 
@@ -154,7 +156,7 @@ function put(game: Game, world: World, spot: Spot): void {
     setReal(world, body, Y, y);
   }
   world.whole[AT.form] = spot.form;
-  world.whole[AT.way] = spot.way;
+  world.whole[AT.way] = spot.quarter;
 }
 
 /** Where a piece that goes down `way` comes in: as high up and as near the middle as the walls alone let it. */
@@ -175,7 +177,7 @@ function entryOf(game: Game, world: World, form: number, way: number): Spot {
   const at = (gone: number, across: number): Spot => {
     const along = dx + dy > 0 ? gone : long - length - gone;
     const [left, top] = dx === 0 ? [across, along] : [along, across];
-    return { left, top, form, way };
+    return { left, top, form, quarter: way };
   };
   for (let gone = first; gone < first + 1 + long / 2; gone += 1) {
     for (let far = 0; far < broad; far += 1) {
@@ -230,7 +232,7 @@ export function enterPiece(game: Game, world: World, tell: Tell): void {
     bring(game, world, YOU, (cell % game.wide) + 0.5, y, 0);
   }
   world.whole[AT.form] = spot.form;
-  world.whole[AT.way] = spot.way;
+  world.whole[AT.way] = spot.quarter;
   world.whole[AT.came] = whole(world, AT.tick);
   world.whole[AT.fell] = whole(world, AT.tick) + GRACE;
 }
@@ -238,7 +240,7 @@ export function enterPiece(game: Game, world: World, tell: Tell): void {
 /** The spot a cell further down from `spot`; null where nowhere is lower. */
 function below(game: Game, world: World, spot: Spot): Spot | null {
   const [x, y] = middleOf(game, spot);
-  const way = keptDown(game, world, x, y, spot.way);
+  const way = keptDown(game, world, x, y, spot.quarter);
   return way === null ? null : moved(spot, stepOf(way), way);
 }
 
@@ -283,7 +285,7 @@ function sink(game: Game, world: World, tell: Tell): void {
   const down = below(game, world, spot);
   world.whole[AT.fell] = whole(world, AT.tick);
   if (down !== null && isRoom(game, world, down)) {
-    comeOn(game, world, down.way, tell);
+    comeOn(game, world, down.quarter, tell);
     if (kindOf(world, PLAYER) === YOU) put(game, world, down);
     return;
   }

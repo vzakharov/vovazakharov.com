@@ -105,4 +105,17 @@ describe('a sentence', () => {
     assert.ok('gene' in misfit);
     assert.equal(misfit.gene, 'dark');
   });
+
+  it('has things come to the player only where some are loose, and no row to fill', () => {
+    for (const [text, gene] of [
+      ['gather by touch with homing as walk in open', 'homing'],
+      ['hunt by row by drop with homing', 'homing'],
+    ] as const) {
+      const misfit = complete(readSentence(text).said, rollsOf('1'));
+      assert.ok('gene' in misfit, text);
+      assert.equal(misfit.gene, gene);
+    }
+    const { said } = readSentence('gather by touch with bags and homing');
+    assert.ok('aim' in complete(said, rollsOf('1')));
+  });
 });

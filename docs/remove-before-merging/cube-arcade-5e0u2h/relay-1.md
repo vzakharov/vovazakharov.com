@@ -15,8 +15,8 @@ restart the run. The lead has not stopped.
 - His email address and name go into no request to an outside service.
 - Never a lint suppression without his word; never a test skipped to get green;
   stop only programs that this session started.
-- Previews go to slot 2 with `worker=keep`: both slots share one Worker, and a
-  publish without it undoes the backend of his other sessions (PR 327, PR 329).
+- Previews go to slot 2, whose Worker and world are its own; slot 1 is other
+  sessions'.
 - On a preview built from `main`'s account code, "Delete my data" deletes the
   player's real key from Drive, since previews and production share one app
   folder (`src/cube/features/account/model/drive.ts`, `dropKey`).
@@ -145,6 +145,10 @@ Vova Zakharov, @vzakharov; chat in English, greeted already, irony welcome.
     can postpone this post-merge-to-main / also: the player's "hands" should be
     on the buttons as we play", then "let's not do multiplayer for now" — the
     hands are with the cube's session; nothing is built for two.
+28. "side question: how is music generated? sounds nice (sometimes lol)" —
+    explained; then nearly one machine in four was found to have no tune and one
+    in five its chords over it, and both were mended. He may name machines that
+    sound bad.
 
 ## Intent
 
@@ -178,11 +182,13 @@ planner that plays each candidate; **heat** how much harder than thrown.
 - Branch `claude/cube-arcade-5e0u2h`; no PR; plan
   `docs/plans/cube-arcade.in-progress.md`, whose Team and State sections name the
   children by branch.
-- Merged: page, picture, sound, words, laws up to `37c359f769`, cube up to
-  `7cd1f73447`, together up to `ea4d5f6531`. Running: together (recorded
-  scores), laws (finishing `entities/game`), cube (hands on the panel).
+- Merged: page, picture, sound, words, laws up to `04f350f82e`, cube up to
+  `7cd1f73447`, together up to `37e7da8cad`. Running: together (which row of a
+  table is one's own), laws (its last report), cube (hands on the panel).
 - Preview: slot 2, https://preview2.vovazakharov.com, with a Worker and a world
-  of its own; run 51765688352 of `76672a39ec` was sent off at 09:50 UTC.
+  of its own; run 51770160865 of `bca95343e6` was opened there at 10:33 UTC:
+  recorded scores, the mended music, a screen that says a machine is out of
+  order.
 - The price dials https://claude.ai/artifact/7Z3vAsVTvU6YP7L8MAEFFd are in his
   hands: nobody publishes over them.
 - Artifact "Say a game", private to him:

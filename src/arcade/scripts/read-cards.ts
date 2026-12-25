@@ -45,15 +45,15 @@ const rebusOf = ({ shows }: CardLine, { names }: Words): string =>
     .join(' ');
 
 function printed(n: number, words: Words): string {
-  const { title, maker, year, story, card, won, lost } = words;
+  const { title, maker, vintage, story, card, victory, defeat } = words;
   return [
-    `#${String(n)}  ${title}   (${maker}, ${String(year)})`,
+    `#${String(n)}  ${title}   (${maker}, ${String(vintage)})`,
     ...story.map((line) => `    ${line}`),
     ...card.flatMap((line) => [
       `  * ${line.says}`,
       `      ${rebusOf(line, words)}`,
     ]),
-    `    ${won} / ${lost}`,
+    `    ${victory} / ${defeat}`,
     '',
   ].join('\n');
 }
