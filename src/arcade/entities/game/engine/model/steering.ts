@@ -12,8 +12,9 @@ import { NOBODY, paceOf } from './bodies';
 import { BEAT } from './drives';
 import type { Game, Tell } from './game';
 import { isPressed, stickOf } from './input';
-import { type Bump, PULL, pullAt, setOff } from './motion';
+import { type Bump, PULL, setOff } from './motion';
 import { guidePiece } from './piece';
+import { pullAt } from './slope';
 import {
   AT,
   GROUNDED,

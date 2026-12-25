@@ -1,7 +1,14 @@
-import { FOUR_WAYS, type KindId, NOTHING, type Plan } from '../../design';
+import {
+  FOUR_WAYS,
+  isToPoint,
+  type KindId,
+  NOTHING,
+  type Plan,
+} from '../../design';
 import { cellBeside, columnOf, lay, OFF, rowOf } from './board';
 import { pick } from './bodies';
 import type { Game } from './game';
+import { levelsOf } from './levels';
 import { happens } from './places';
 import { AT, tileAt, whole, type World } from './world';
 
@@ -91,6 +98,36 @@ function ledges(game: Game, world: World, wall: KindId): void {
   }
 }
 
+/** Ledges where the ground is not simply below: along every third level above it, each with two gaps. */
+function terraces(game: Game, world: World, wall: KindId): void {
+  const { design, wide, tall } = game;
+  const { board, laws, kinds } = design;
+  const core = kinds.find(({ stock }) => stock.place === 'core');
+  const ground = (core?.stock.count ?? 1) - 1;
+  const levels = levelsOf(board, laws.pull)[whole(world, AT.down)] ?? [];
+  const isInside = (cell: number): boolean => {
+    const [x, y] = [columnOf(game, cell), rowOf(game, cell)];
+    return x > 0 && y > 0 && x < wide - 1 && y < tall - 1;
+  };
+  for (let height = ground + 3; height < levels.length - 2; height += 3) {
+    const level = levels[height] ?? [];
+    // A ring that the edge cuts through would shut in what is beyond it.
+    if (isToPoint(laws.pull) && !level.every((cell) => isInside(cell))) {
+      continue;
+    }
+    const gaps = [0, 1].map(() => level[pick(world, level.length)] ?? OFF);
+    const width = 1 + pick(world, 2);
+    for (const cell of level) {
+      const isGap = gaps.some(
+        (gap) =>
+          Math.abs(columnOf(game, cell) - columnOf(game, gap)) <= width &&
+          Math.abs(rowOf(game, cell) - rowOf(game, gap)) <= width,
+      );
+      if (!isGap) lay(game, world, cell, wall);
+    }
+  }
+}
+
 /** Rooms two by two or three by two, a door in every wall between. */
 function rooms(game: Game, world: World, wall: KindId): void {
   const { wide, tall } = game;
@@ -120,7 +157,11 @@ const LAYERS: Record<Plan, Layer | null> = {
   open: null,
   maze,
   caves,
-  ledges,
+  ledges: (game, world, wall) => {
+    const { pull } = game.design.laws;
+    const isPlain = pull === 'none' || pull === 'down';
+    (isPlain ? ledges : terraces)(game, world, wall);
+  },
   rooms,
   pillars: (game, world, wall) => {
     const every = 3 + pick(world, 2);
@@ -190,12 +231,28 @@ const LAYERS: Record<Plan, Layer | null> = {
   },
 };
 
+/** Fills a third of each side in at every corner, so that pieces that fall to all four have a well to each. */
+function fourWells(game: Game, world: World, wall: KindId): void {
+  const { wide, tall } = game;
+  const [across, along] = [Math.round(wide / 3), Math.round(tall / 3)];
+  lie(
+    game,
+    world,
+    wall,
+    (x, y) =>
+      Math.min(x, wide - 1 - x) < across && Math.min(y, tall - 1 - y) < along,
+  );
+}
+
 /** Lays the arena out: its plan, and where its edges are walls, a wall all round. */
 export function layOut(game: Game, world: World): void {
-  const { board, laws } = game.design;
+  const { board, laws, control } = game.design;
   const { plan, wall } = board;
   if (wall === NOTHING) return;
   LAYERS[plan]?.(game, world, wall);
+  if (laws.pull === 'out' && control === 'drop') {
+    fourWells(game, world, wall);
+  }
   const { wide, tall } = game;
   const isShut = laws.edges === 'wall';
   const isTube = laws.edges === 'tube';

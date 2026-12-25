@@ -8,6 +8,7 @@ import {
   type Shape,
   type Tile,
 } from '../../design';
+import { type Flank, flanksOf, type Levels, levelsOf } from './levels';
 import { MOST_CELLS, MOST_KINDS } from './world';
 
 /** What a game tells of what happens in it, for whoever draws, sounds or judges it. */
@@ -74,6 +75,11 @@ export type Game = {
   fills: Uint8Array;
   /** Each shape the player falls as, in its four turns. */
   forms: ReadonlyArray<readonly Shape[]>;
+  /** How far each of those goes from the corner of its box, across and down. */
+  boxes: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
+  /** What is of one height, and what is one above another, at each quarter turn of the pull; none where nothing asks. */
+  levels: readonly Levels[];
+  flanks: ReadonlyArray<readonly Flank[]>;
 };
 
 /** By kind, whether a tile fills a row: what is laid in one, what goes with it, and what that becomes. */
@@ -86,12 +92,17 @@ function fillingOf(rowed: readonly Rule[]): Uint8Array {
   return fills;
 }
 
+const boxOf = (shape: Shape): readonly [number, number] => [
+  Math.max(...shape.map(([x]) => x)) + 1,
+  Math.max(...shape.map(([, y]) => y)) + 1,
+];
+
 const isRestless = (tile: Tile): boolean =>
   tile.falls || tile.spreads !== undefined || tile.fades !== undefined;
 
 /** `design` made ready to run; throws where it is more than a world holds. */
 export function gameOf(design: Design): Game {
-  const { kinds, rules, board, reactions, falling } = design;
+  const { kinds, rules, board, laws, reactions, falling } = design;
   const { wide, tall } = board;
   if (kinds.length > MOST_KINDS || wide * tall > MOST_CELLS) {
     throw new Error('A design too big for the world');
@@ -106,6 +117,7 @@ export function gameOf(design: Design): Game {
     const at = rule.a * MOST_KINDS + rule.b;
     meets[at] = [...(meets[at] ?? []), rule];
   }
+  const forms = (falling?.shapes ?? []).map((shape) => formsOf(shape));
   const rowed = rules.filter(({ terms }) => terms === 'row');
   const kindsWhere = (holds: (kind: (typeof kinds)[number]) => boolean) =>
     kinds.flatMap((kind, id) => (holds(kind) ? [id] : []));
@@ -126,6 +138,12 @@ export function gameOf(design: Design): Game {
     emitting: kindsWhere(({ emits }) => emits !== undefined),
     rowed,
     fills: fillingOf(rowed),
-    forms: (falling?.shapes ?? []).map((shape) => formsOf(shape)),
+    forms,
+    boxes: forms.map((turns) => turns.map((shape) => boxOf(shape))),
+    levels:
+      falling === undefined && rowed.length === 0
+        ? []
+        : levelsOf(board, laws.pull),
+    flanks: falling === undefined ? [] : flanksOf(board, laws.pull),
   };
 }
