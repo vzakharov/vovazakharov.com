@@ -11,22 +11,16 @@ import { parseArgs } from 'node:util';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 import { readSentence } from '@/arcade/entities/game';
-import { onTape } from '@/arcade/features/sound';
+import { onTape, type SoundOf } from '@/arcade/features/sound';
 
 import { cabinetOf } from './bench/cabinet';
 import { measured } from './lib/measures';
-import {
-  callsTaped,
-  type Machine,
-  playTaped,
-  type Reel,
-  tuneTaped,
-} from './lib/taping';
+import { callsTaped, playTaped, type Reel, tuneTaped } from './lib/taping';
 import { wavOf } from './lib/wav';
 
 const OUT = 'tmp/listen';
 
-const TAPINGS: Record<string, (machine: Machine, reel: Reel) => Float32Array> =
+const TAPINGS: Record<string, (machine: SoundOf, reel: Reel) => Float32Array> =
   {
     play: (machine, reel) => playTaped(machine, reel).samples,
     tune: tuneTaped,
@@ -51,7 +45,7 @@ function sentencesOf(asked: string): string[] {
   return Array.from({ length: count }, (_, n) => `#${String(first + n)}`);
 }
 
-function machineOf(sentence: string): Machine {
+function machineOf(sentence: string): SoundOf {
   const cabinet = cabinetOf(sentence);
   if (!('game' in cabinet)) {
     throw new Error(`No game: ${sentence}, ${JSON.stringify(cabinet)}`);
@@ -65,28 +59,31 @@ const way = TAPINGS[values.what];
 if (way === undefined) {
   throw new Error(`None of ${Object.keys(TAPINGS).join(', ')}: ${values.what}`);
 }
-const reel = { seconds: Number(values.seconds), rate: Number(values.rate) };
+const reel = {
+  seconds: Number(values.seconds),
+  sampleRate: Number(values.rate),
+};
 mkdirSync(OUT, { recursive: true });
 const asked = positionals.length === 0 ? ['1..6'] : positionals;
 for (const sentence of asked.flatMap((one) => sentencesOf(one))) {
   const machine = machineOf(sentence);
   const samples = way(machine, reel);
-  const { score, chip } = onTape(machine, reel.rate).rig;
+  const { score, chip } = onTape(machine, reel.sampleRate).rig;
   const name = sentence.replaceAll(/\W+/gu, '-').replace(/^-/u, '');
   const file = `${OUT}/${name}-${values.what}.wav`;
-  writeFileSync(file, wavOf(samples, reel.rate));
-  const { peak, rms, loudest, silent, centre, lean } = measured(
+  writeFileSync(file, wavOf(samples, reel.sampleRate));
+  const { peakLevel, rms, loudest, silence, brightness, bias } = measured(
     samples,
-    reel.rate,
+    reel.sampleRate,
   );
   const said = [
     file,
     [chip.board, score.kind, score.mode, score.metre].join(' '),
-    `peak ${peak.toFixed(1)} dB`,
+    `peak ${peakLevel.toFixed(1)} dB`,
     `rms ${rms.toFixed(1)} dB, ${loudest.toFixed(1)} at its loudest`,
-    `silent ${(100 * silent).toFixed(0)}%`,
-    `about ${centre.toFixed(0)} Hz`,
-    `off its rest by ${lean.toFixed(4)}`,
+    `silent ${(100 * silence).toFixed(0)}%`,
+    `about ${brightness.toFixed(0)} Hz`,
+    `off its rest by ${bias.toFixed(4)}`,
   ];
   process.stdout.write(`${said.join('; ')}\n`);
 }

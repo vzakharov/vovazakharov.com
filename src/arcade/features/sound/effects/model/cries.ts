@@ -17,135 +17,140 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
   },
   turn: (ask) => TOLD[ask.meaning](ask),
   bring: (ask) => {
-    const { meaning, own, colour } = ask;
+    const { meaning, own, timbre } = ask;
     return meaning === 'plain'
-      ? { tone: slide(own - 9, own - 4, 4, { volume: 8, colour }) }
+      ? { tone: slide(own - 9, own - 4, 4, { volume: 8, timbre }) }
       : TOLD[meaning](ask);
   },
-  close: ({ at, colour, reached }) => ({
+  close: ({ at, timbre, climbed }) => ({
     tone: inTurn(
-      [0, 2, 4, 7].map((step) => at(reached + step)),
+      [0, 2, 4, 7].map((step) => at(climbed + step)),
       4,
-      { colour },
+      { timbre },
     ),
     burst: boom(88, 6),
   }),
-  tally: ({ at, leap, colour, reached }) => ({
-    tone: echoed(inTurn([at(reached), at(reached + leap)], 4, { colour }), 1),
+  tally: ({ at, leaps, timbre, climbed }) => ({
+    tone: echoed(inTurn([at(climbed), at(climbed + leaps)], 4, { timbre }), 1),
   }),
   score: ways('score', [
-    ({ own, colour }) => ({
-      tone: inTurn([own + 12, own + 17], 2, { volume: 9, colour }),
+    ({ own, timbre }) => ({
+      tone: inTurn([own + 12, own + 17], 2, { volume: 9, timbre }),
     }),
-    ({ own, colour }) => ({
-      tone: inTurn([own + 19], 3, { volume: 9, colour }),
+    ({ own, timbre }) => ({
+      tone: inTurn([own + 19], 3, { volume: 9, timbre }),
     }),
-    ({ own, colour }) => ({
-      tone: slide(own + 9, own + 16, 4, { volume: 9, colour }),
+    ({ own, timbre }) => ({
+      tone: slide(own + 9, own + 16, 4, { volume: 9, timbre }),
     }),
   ]),
   fill: ways('fill', [
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: drawnOut(20, (share, n) => ({
-        pitch: own - 7 + 19 * share + (n % 4 < 2 ? 0 : 7),
-        volume: 12 - 4 * share,
-        colour,
+        semitone: own - 7 + 19 * share + (n % 4 < 2 ? 0 : 7),
+        volumeStep: 12 - 4 * share,
+        timbre,
       })),
     }),
-    ({ at, degree, colour }) => ({
+    ({ at, scaleDegree, timbre }) => ({
       tone: inTurn(
-        [0, 1, 2, 3, 4, 5, 6, 7].map((step) => at(degree + step)),
+        [0, 1, 2, 3, 4, 5, 6, 7].map((step) => at(scaleDegree + step)),
         2,
-        { volume: 12, colour, dies: 0.2 },
+        { volume: 12, timbre, dies: 0.2 },
       ),
     }),
-    ({ own, colour }) => ({
-      tone: shaking(slide(own - 5, own + 14, 22, { colour }), 3, 4),
+    ({ own, timbre }) => ({
+      tone: shaking(slide(own - 5, own + 14, 22, { timbre }), 3, 4),
     }),
   ]),
   fling: ways('fling', [
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: drawnOut(14, (share, n) => ({
-        pitch: own + 9 * share + 7 * (1 - share) * Math.sin(n * 1.3),
-        volume: 12 * (1 - 0.8 * share),
-        colour,
+        semitone: own + 9 * share + 7 * (1 - share) * Math.sin(n * 1.3),
+        volumeStep: 12 * (1 - 0.8 * share),
+        timbre,
       })),
     }),
-    ({ own, colour }) => ({
-      tone: slide(own - 4, own + 21, 11, { volume: 12, colour, bend: 1.8 }),
+    ({ own, timbre }) => ({
+      tone: slide(own - 4, own + 21, 11, { volume: 12, timbre, bend: 1.8 }),
     }),
   ]),
-  bounce: ({ own, colour, nth }) => ({
-    tone: inTurn([own + (nth % 2) * 5], 4, { volume: 11, colour, dies: 0.8 }),
+  bounce: ({ own, timbre, nth }) => ({
+    tone: inTurn([own + (nth % 2) * 5], 4, { volume: 11, timbre, dies: 0.8 }),
   }),
   warp: ways('warp', [
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: drawnOut(24, (share, n) => ({
-        pitch: own + 24 * Math.sin(Math.PI * share) + ([0, 7, 12][n % 3] ?? 0),
-        volume: 11 - 5 * share,
-        colour,
+        semitone:
+          own + 24 * Math.sin(Math.PI * share) + ([0, 7, 12][n % 3] ?? 0),
+        volumeStep: 11 - 5 * share,
+        timbre,
       })),
     }),
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: drawnOut(22, (share, n) => ({
-        pitch: own + (n % 2 === 0 ? 24 * share : 24 - 24 * share),
-        volume: 11 - 5 * share,
-        colour,
+        semitone: own + (n % 2 === 0 ? 24 * share : 24 - 24 * share),
+        volumeStep: 11 - 5 * share,
+        timbre,
       })),
     }),
   ]),
-  take: ({ meaning, own, at, degree, leap, colour }) => ({
+  take: ({ meaning, own, at, scaleDegree, leaps, timbre }) => ({
     tone:
       meaning === 'bad'
-        ? inTurn([own, own - 6], 4, { colour })
-        : inTurn([at(degree), at(degree + 2), at(degree + leap)], 3, {
-            colour,
-          }),
+        ? inTurn([own, own - 6], 4, { timbre })
+        : inTurn(
+            [at(scaleDegree), at(scaleDegree + 2), at(scaleDegree + leaps)],
+            3,
+            {
+              timbre,
+            },
+          ),
   }),
-  drop: ({ own, at, degree, colour }) => ({
-    tone: inTurn([own, at(degree - 2)], 4, { volume: 11, colour }),
+  drop: ({ own, at, scaleDegree, timbre }) => ({
+    tone: inTurn([own, at(scaleDegree - 2)], 4, { volume: 11, timbre }),
   }),
   scare: ways('scare', [
-    ({ at, colour }) => ({
+    ({ at, timbre }) => ({
       tone: [0, 1, 2].flatMap((nth) =>
         inTurn(
           [0, 2, 4, 7, 9].map((step) => at(step + 2 * nth)),
           2,
-          { colour },
+          { timbre },
         ),
       ),
     }),
-    ({ own, colour }) => ({
-      tone: shaking(slide(own - 12, own + 19, 34, { colour }), 4, 3),
+    ({ own, timbre }) => ({
+      tone: shaking(slide(own - 12, own + 19, 34, { timbre }), 4, 3),
     }),
-    ({ at, colour }) => ({
+    ({ at, timbre }) => ({
       tone: inTurn([at(0), at(7), at(4), at(11), at(7), at(14)], 5, {
-        colour,
+        timbre,
         dies: 0.3,
       }),
     }),
   ]),
   flip: ways('flip', [
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: drawnOut(18, (share) => ({
-        pitch: own + 10 * Math.sin(2 * Math.PI * share),
-        volume: 12 - 6 * share,
-        colour,
+        semitone: own + 10 * Math.sin(2 * Math.PI * share),
+        volumeStep: 12 - 6 * share,
+        timbre,
       })),
     }),
-    ({ own, colour }) => ({
-      tone: inTurn([own + 12, own, own + 12, own], 4, { volume: 11, colour }),
+    ({ own, timbre }) => ({
+      tone: inTurn([own + 12, own, own + 12, own], 4, { volume: 11, timbre }),
     }),
   ]),
   stun: (ask) => {
     if (ask.meaning === 'far') return TOLD.far(ask);
-    const { own, colour, meaning } = ask;
+    const { own, timbre, meaning } = ask;
     const from = own + (meaning === 'bad' ? -12 : 12);
     return {
       tone: drawnOut(18, (share, n) => ({
-        pitch: from + (n % 4 < 2 ? 0 : 1),
-        volume: 11 * (1 - 0.8 * share),
-        colour,
+        semitone: from + (n % 4 < 2 ? 0 : 1),
+        volumeStep: 11 * (1 - 0.8 * share),
+        timbre,
       })),
     };
   },
@@ -154,22 +159,22 @@ const CRIES: Record<Exclude<Happening, 'deed'>, (ask: Ask) => Cry> = {
   }),
   shove: ({ own }) => ({
     burst: drawnOut(8, (share, n) => ({
-      pitch: clockOf(own) - 22 + (n % 2) * 5,
-      volume: 9 * (1 - 0.6 * share),
-      colour: 1,
+      semitone: clockOf(own) - 22 + (n % 2) * 5,
+      volumeStep: 9 * (1 - 0.6 * share),
+      timbre: 1,
     })),
   }),
   jump: ways('jump', [
-    ({ own, colour }) => ({
-      tone: slide(own - 7, own + 12, 10, { volume: 10, colour, bend: 0.7 }),
+    ({ own, timbre }) => ({
+      tone: slide(own - 7, own + 12, 10, { volume: 10, timbre, bend: 0.7 }),
     }),
-    ({ own, colour }) => ({
-      tone: shaking(slide(own - 5, own + 7, 11, { volume: 10, colour }), 3, 3),
+    ({ own, timbre }) => ({
+      tone: shaking(slide(own - 5, own + 7, 11, { volume: 10, timbre }), 3, 3),
     }),
-    ({ own, colour }) => ({
+    ({ own, timbre }) => ({
       tone: [
-        ...inTurn([own - 5], 3, { volume: 10, colour }),
-        ...slide(own, own + 9, 6, { volume: 10, colour }),
+        ...inTurn([own - 5], 3, { volume: 10, timbre }),
+        ...slide(own, own + 9, 6, { volume: 10, timbre }),
       ],
     }),
   ]),

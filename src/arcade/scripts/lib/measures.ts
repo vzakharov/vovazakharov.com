@@ -1,17 +1,17 @@
 /** What can be said of a sound without hearing it. Levels are in decibels under full scale. */
 export type Measures = {
-  peak: number;
+  peakLevel: number;
   /** How loud it is on the whole, and in its loudest three seconds. */
   rms: number;
   loudest: number;
   /** The mean of its samples: anything but 0 is a loudspeaker held off its rest. */
-  lean: number;
+  bias: number;
   /** The share of it that is silent. */
-  silent: number;
+  silence: number;
   /** The most two samples next to each other are apart. */
   jump: number;
   /** Hertz that its power balances about. */
-  centre: number;
+  brightness: number;
 };
 
 export const decibels = (force: number): number =>
@@ -67,12 +67,12 @@ export function measured(samples: Float32Array, rate: number): Measures {
   }
   const still = powers.filter((power) => Math.sqrt(power) < SILENT).length;
   return {
-    peak: decibels(peak),
+    peakLevel: decibels(peak),
     rms: decibels(Math.sqrt(powerOf(samples) / samples.length)),
     loudest: decibels(Math.sqrt(most)),
-    lean: sum / samples.length,
-    silent: still / powers.length,
+    bias: sum / samples.length,
+    silence: still / powers.length,
     jump,
-    centre: centreOf(samples, rate),
+    brightness: centreOf(samples, rate),
   };
 }

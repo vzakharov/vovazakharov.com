@@ -9,7 +9,7 @@ import {
 } from '../config/kinds';
 import { METRE_NAMES, type MetreName, METRES } from '../config/metres';
 import { MODE_NAMES, type ModeName, MODES, type Temper } from '../config/modes';
-import type { Scale } from '../lib/scale';
+import type { Scaled } from '../lib/scale';
 import { type Jingle, jinglesOf } from './jingles';
 import { drawn, type Motif } from './motif';
 import type { Ground, Pace, Passage } from './note';
@@ -20,13 +20,12 @@ import { suited } from './temper';
 import { tuneOf } from './tune';
 
 /** All the music one machine has. */
-export type Score = {
+export type Score = Scaled & {
   kind: ScoreKind;
   mode: ModeName;
   metre: MetreName;
-  scale: Scale;
   /** How late every other step comes, as a share of one. */
-  swing: number;
+  swung: number;
   /** Its parts, played round. */
   loop: readonly Passage[];
   /** What goes round instead while what hunts is scared. */
@@ -80,7 +79,7 @@ export function scoreOf(
   );
   const metre = rolls.weighed(
     'metre',
-    METRE_NAMES.map((name) => [name, METRES[name].weight] as const),
+    METRE_NAMES.map((name) => [name, METRES[name].odds] as const),
   );
   const scale = { tonic: rolls.whole('tonic', 57, 68), mode: MODES[mode] };
   const ground = { scale, metre: METRES[metre] };
@@ -120,13 +119,13 @@ export function scoreOf(
     }
   })();
 
-  const one = ({ steps, pace: its, notes }: Passage): Passage => ({
-    steps,
-    pace: its,
+  const one = ({ stepCount: steps, tempo: its, notes }: Passage): Passage => ({
+    stepCount: steps,
+    tempo: its,
     notes: shared(
       notes.map((note) => ({
         ...note,
-        long: Math.min(note.long, steps - note.at),
+        stepsLong: Math.min(note.stepsLong, steps - note.onset),
       })),
       chip.channels,
     ),
@@ -143,7 +142,7 @@ export function scoreOf(
     mode,
     metre,
     scale,
-    swing:
+    swung:
       !isPulse && beat === null && rolls.happens('swings', 0.22)
         ? 0.2 + 0.15 * rolls.share('swing')
         : 0,

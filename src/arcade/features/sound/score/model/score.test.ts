@@ -23,7 +23,7 @@ const passagesOf = ({ loop, scared, jingles }: Score): Passage[] => [
 /** The pitches of a loop's tune, in order. */
 const tuneIn = ({ loop }: Score): number[] =>
   loop.flatMap(({ notes }) =>
-    notes.flatMap((note) => (note.part === 'lead' ? [note.pitch] : [])),
+    notes.flatMap((note) => (note.part === 'lead' ? [note.semitone] : [])),
   );
 
 const TUNES = new Set<Score['kind']>(['tune', 'groove', 'round', 'drift']);
@@ -45,11 +45,11 @@ describe('scoreOf', () => {
 
   it('keeps every note on a step of its passage, and within it', () => {
     for (const machine of MACHINES) {
-      for (const { steps, notes } of passagesOf(scoreFor(machine))) {
+      for (const { stepCount: steps, notes } of passagesOf(scoreFor(machine))) {
         assert.ok(notes.length > 0);
-        for (const { at, long } of notes) {
+        for (const { onset: at, stepsLong } of notes) {
           assert.ok(Number.isInteger(at) && at >= 0 && at < steps);
-          assert.ok(long > 0 && at + long <= steps + 1e-9);
+          assert.ok(stepsLong > 0 && at + stepsLong <= steps + 1e-9);
         }
       }
     }
@@ -62,7 +62,9 @@ describe('scoreOf', () => {
         const last = new Map<number, Note>();
         for (const note of notes) {
           const before = last.get(channels[note.part]);
-          assert.ok(!before || before.at + before.long <= note.at + 1e-9);
+          assert.ok(
+            !before || before.onset + before.stepsLong <= note.onset + 1e-9,
+          );
           last.set(channels[note.part], note);
         }
       }
@@ -72,7 +74,8 @@ describe('scoreOf', () => {
   it('goes round in no less than a verse and no more than a minute and a half', () => {
     for (const { loop } of tunes) {
       let seconds = 0;
-      for (const { steps, pace } of loop) seconds += steps * pace.easy;
+      for (const { stepCount: steps, tempo: pace } of loop)
+        seconds += steps * pace.easy;
       assert.ok(seconds > 15 && seconds < 90, String(seconds));
     }
   });
@@ -93,7 +96,7 @@ describe('scoreOf', () => {
     for (const machine of MACHINES.slice(0, 40)) {
       const { kind, loop } = scoreFor(machine, 0.15);
       if (!TUNES.has(kind)) continue;
-      for (const { pace } of loop) {
+      for (const { tempo: pace } of loop) {
         assert.deepEqual(pace, { easy: 0.15, pressed: 0.15 });
       }
     }

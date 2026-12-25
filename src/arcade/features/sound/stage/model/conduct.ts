@@ -1,3 +1,5 @@
+import type { Hushing } from '@/kernel/shared/typings';
+
 import {
   type Happening,
   type KindId,
@@ -6,14 +8,14 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
+import { BEAT_TICKS, type Rig } from '../../rig';
 import type { Score } from '../../score';
 import type { Deck } from './deck';
 import { conductEffects } from './effects';
 import { type Following, type Music, musicOn } from './music';
-import { BEAT_TICKS, type Rig } from './rig';
 
 /** What a machine sounds like while somebody plays it. */
-export type Voice = {
+export type Voice = Hushing & {
   /** Something happened to one of `kind`; the weightiest of a frame are sounded at its `follow`. */
   hear: (what: Happening, kind: KindId) => void;
   /**
@@ -21,7 +23,6 @@ export type Voice = {
    * pace and temper follow. The tune plays only as long as this is called.
    */
   follow: (standing: Standing) => void;
-  stop: () => void;
 };
 
 /** Seconds the tune is silent when the player ends. */
@@ -46,8 +47,8 @@ function followed(
   const danger = dangerOf(standing);
   return {
     stirred: Math.max(progress, danger, round > 1 ? 0.2 : 0),
-    pressed: Math.min(1, leans * progress + (1 - leans / 2) * danger),
-    up: ((round - 1) % 5) + Math.floor(climbs * progress),
+    haste: Math.min(1, leans * progress + (1 - leans / 2) * danger),
+    keyLift: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
           next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,

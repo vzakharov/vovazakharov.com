@@ -1,15 +1,28 @@
-export { type BoardName, DUTIES, type Part } from './config/boards';
-export { levelled, loudnessOf } from './lib/loudness';
-export { type Chip, chipOf } from './model/chip';
-export { type Hit, HITS, type Kit, kitOf } from './model/drums';
 export {
   type Asked,
+  type Hit,
+  HITS,
   type Instrument,
   instrumentOf,
+  kitOf,
   type Loud,
   played,
   type Voicing,
-} from './model/instrument';
-export { voiced } from './model/render';
-export { babble, speakerOf, spoken } from './model/speech';
-export type { Row, Track, Wave } from './model/track';
+} from './band';
+export {
+  type BoardName,
+  type Chip,
+  chipOf,
+  DUTIES,
+  levelled,
+  loudnessOf,
+  type Part,
+  type Row,
+  type Samples,
+  type Singing,
+  type Timbred,
+  type Track,
+  voiced,
+  type Wave,
+} from './board';
+export { babble, speakerOf, spoken } from './speech';
