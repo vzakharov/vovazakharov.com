@@ -157,11 +157,15 @@ function stepsLeft(game: Game, world: World, body: number): number {
 }
 
 /** What the player has come to of what others vie for. */
-function gotByPlayer(game: Game, world: World, theirs: number): number {
+function gotByPlayer(game: Game, world: World): number {
   const { aim } = game.design;
   if (aim.want === 'order') return whole(world, AT.next);
   if (aim.want !== 'none') return whole(world, AT.tally);
-  return whole(world, AT.free) - countOf(world, aim.of) - theirs;
+  let got = whole(world, AT.free) - countOf(world, aim.of);
+  for (let body = 0; body < whole(world, AT.bodies); body += 1) {
+    if (isVying(game, kindOf(world, body))) got -= mark(world, body, GOT);
+  }
+  return got;
 }
 
 /** One among so many, 1 being the first. */
@@ -171,8 +175,7 @@ export type Nth = { nth: number; among: number };
 export function rankOf(game: Game, world: World): Nth | null {
   const others = vyingIn(game, world);
   if (others.length === 0) return null;
-  const theirs = others.reduce((sum, { got }) => sum + got, 0);
-  const mine = gotByPlayer(game, world, theirs);
+  const mine = gotByPlayer(game, world);
   const ahead = others.filter(({ body, got }) =>
     got === mine
       ? stepsLeft(game, world, body) < stepsLeft(game, world, PLAYER)
@@ -187,8 +190,7 @@ export function rankOf(game: Game, world: World): Nth | null {
  * slower the farther behind, so that whoever plays has company.
  */
 export function zealOf(game: Game, world: World, body: number): number {
-  const theirs = vyingIn(game, world).reduce((sum, { got }) => sum + got, 0);
-  const behind = gotByPlayer(game, world, theirs) - mark(world, body, GOT);
+  const behind = gotByPlayer(game, world) - mark(world, body, GOT);
   const own = 1 - 0.04 * mark(world, body, HUE);
   return own * Math.min(1.4, Math.max(0.8, 1 + 0.12 * behind));
 }

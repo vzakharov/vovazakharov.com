@@ -9,8 +9,8 @@ export const NO_WAY = 9999;
 /** How many cells' steps are kept for a game before all are counted anew. */
 const KEPT = 400;
 
-/** The steps from everywhere to a cell, by the walls and the cell, for each game somebody asks of. */
-const kept = new WeakMap<Game, Map<string, Int16Array>>();
+/** The steps from everywhere to a cell, by the walls and the cell as one number, for each game somebody asks of. */
+const kept = new WeakMap<Game, Map<number, Int16Array>>();
 
 function counted(game: Game, world: World, to: number): Int16Array {
   const steps = new Int16Array(game.cells).fill(NO_WAY);
@@ -31,11 +31,16 @@ function counted(game: Game, world: World, to: number): Int16Array {
 
 /** How many steps every cell is from `to` as the walls are, `NO_WAY` for one there is no way from. */
 export function stepsTo(game: Game, world: World, to: number): Int16Array {
-  const known = kept.get(game) ?? new Map<string, Int16Array>();
+  let known = kept.get(game);
+  if (known === undefined) {
+    known = new Map();
+    kept.set(game, known);
+  }
+  const key = whole(world, AT.walls) * game.cells + to;
+  const found = known.get(key);
+  if (found !== undefined) return found;
   if (known.size >= KEPT) known.clear();
-  kept.set(game, known);
-  const key = `${String(whole(world, AT.walls))}/${String(to)}`;
-  const steps = known.get(key) ?? counted(game, world, to);
+  const steps = counted(game, world, to);
   known.set(key, steps);
   return steps;
 }
