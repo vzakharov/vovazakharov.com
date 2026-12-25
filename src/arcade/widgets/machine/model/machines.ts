@@ -90,12 +90,13 @@ export function createMachines({
     const held = (): Held | null => keeping(tag);
     return {
       held,
-      show: (moment, glass) => {
+      show: (moment, glass, recorded = []) => {
         const found = known.get(key) ?? null;
         const ask = { key, known: found, glyphs, moment };
         if (found !== null) {
           const best = bestOf(found.text);
-          return pictures.show({ ...ask, paint: 'idle', best }, glass);
+          const idle = { ...ask, paint: 'idle', recorded, best } as const;
+          return pictures.show(idle, glass);
         }
         const waited = (performance.now() - since) / 1000;
         const done = 1 - Math.exp(-waited / SEARCHED_IN);

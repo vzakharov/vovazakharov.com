@@ -1,6 +1,7 @@
 import type { WithKey } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
+import type { Row } from '@/arcade/shared/table';
 import type { Glyphs } from '@/arcade/features/picture';
 
 import type { Known } from './held';
@@ -13,12 +14,19 @@ export type Booting = {
   done: number;
 };
 
+/** What has been scored at a machine, its own rolled names aside. */
+export type Scored = {
+  /** What players put on it. */
+  recorded: readonly Row[];
+  /** The best score of whoever asks; null for none. */
+  best: number | null;
+};
+
 /** What there is to paint of a machine. */
 type Paint =
   | { paint: 'marquee' }
   | { paint: 'boot'; moment: Moment; booting: Booting }
-  /** `best` is the best score of whoever asks; null for none. */
-  | { paint: 'idle'; moment: Moment; best: number | null };
+  | (Scored & { paint: 'idle'; moment: Moment });
 
 /** A picture somebody wants of a machine; `glyphs` is what it is lettered in, null for Latin. */
 export type Wanted = WithKey & { glyphs: Glyphs | null } & Paint;
