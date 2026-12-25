@@ -1,4 +1,4 @@
-export { holdsOf } from './laws';
+export { holdsOf } from './law';
 export {
   BEAT,
   begin,

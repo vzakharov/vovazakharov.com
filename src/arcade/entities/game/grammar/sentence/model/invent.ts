@@ -14,7 +14,7 @@ import {
   PERILS,
   type TwistGene,
   TWISTS,
-} from '../../genes';
+} from '../../gene';
 import { AIM_WEIGHTS, LINK_WEIGHTS } from '../config/weights';
 
 /** The most links a game's chain has: past it nobody could tell what does what. */

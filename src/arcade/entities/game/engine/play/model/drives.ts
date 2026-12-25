@@ -8,7 +8,7 @@ import {
 } from '@/arcade/shared/headings';
 
 import { type Body, type Drive, type KindId, YOU } from '../../../design';
-import { type Bump, rally, setOff, tracedAt } from '../../laws';
+import { type Bump, rally, setOff, tracedAt } from '../../law';
 import {
   AT,
   cellBeside,

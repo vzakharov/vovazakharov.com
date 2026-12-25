@@ -1,4 +1,4 @@
-import type { AimGene, LinkGene } from '../../genes';
+import type { AimGene, LinkGene } from '../../gene';
 
 /**
  * How likely a gene is where it fits, in a game made from nothing. What the

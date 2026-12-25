@@ -6,7 +6,7 @@ import {
   NOTHING,
   YOU,
 } from '../../../design';
-import { flood, progressOf } from '../../laws';
+import { flood, progressOf } from '../../law';
 import {
   AT,
   cellAt,

@@ -7,7 +7,7 @@ import {
 } from '@/arcade/shared/headings';
 
 import { type Control, TICKS, YOU } from '../../../design';
-import { type Bump, guidePiece, PULL, setOff } from '../../laws';
+import { type Bump, guidePiece, PULL, setOff } from '../../law';
 import {
   AT,
   cellBeside,

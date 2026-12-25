@@ -15,7 +15,7 @@ import {
   diceOfAct,
   doorsOf,
   spellScript,
-} from '../../acts';
+} from '../../act';
 import { CRITIC_SEED, judge, SHORTEST, tune, type Verdict } from '../../critic';
 import { TICKS } from '../../design';
 import { compile, type Genome, mended } from '../../grammar';

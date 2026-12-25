@@ -1,6 +1,6 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
-import type { Genome } from '../../genes';
+import type { Genome } from '../../gene';
 import { complete, type Said } from './invent';
 
 /** How many genes are taken out of a sentence at most, past which it says too little to be the same one. */

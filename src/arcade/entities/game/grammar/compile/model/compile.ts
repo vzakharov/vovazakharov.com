@@ -1,8 +1,8 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Design, WithDesign } from '../../../design';
-import { AIM_WRITERS } from '../../aims';
-import { CHANGE_LINKS } from '../../changes';
+import { AIM_WRITERS } from '../../aim';
+import { CHANGE_LINKS } from '../../change';
 import { blankDraft, type Draft, type Link } from '../../draft';
 import { finish, settingsOf } from '../../finish';
 import {
@@ -18,10 +18,10 @@ import {
   type PerilGene,
   type TwistGene,
   type WithGenome,
-} from '../../genes';
-import { LAY_LINKS } from '../../lays';
-import { PERIL_WRITERS } from '../../perils';
-import { TWIST_WRITERS } from '../../twists';
+} from '../../gene';
+import { LAY_LINKS } from '../../lay';
+import { PERIL_WRITERS } from '../../peril';
+import { TWIST_WRITERS } from '../../twist';
 import { MOVE_LINKS } from './moves';
 
 function isOf<T extends string>(genes: readonly T[], gene: string): gene is T {

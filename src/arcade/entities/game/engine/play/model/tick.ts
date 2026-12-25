@@ -16,7 +16,7 @@ import {
   renew,
   stir,
   tracedAt,
-} from '../../laws';
+} from '../../law';
 import {
   AT,
   bring,

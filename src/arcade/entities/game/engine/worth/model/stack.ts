@@ -1,5 +1,5 @@
 import { NOTHING, YOU } from '../../../design';
-import { eachRun, filledIn, restingCells, type Run } from '../../laws';
+import { eachRun, filledIn, restingCells, type Run } from '../../law';
 import {
   AT,
   cellOf,

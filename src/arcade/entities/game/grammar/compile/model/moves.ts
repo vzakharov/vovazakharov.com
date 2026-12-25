@@ -34,7 +34,7 @@ import {
   tileIn,
   when,
 } from '../../draft';
-import type { MoveGene } from '../../genes';
+import type { MoveGene } from '../../gene';
 
 type Asked = Extract<Need, { need: 'move' }>;
 
