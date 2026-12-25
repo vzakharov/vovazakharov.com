@@ -25,7 +25,7 @@ import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import { Sins, type WithSins } from './sins';
-import { SHEET_KEY } from './use-sheet';
+import { type Jotting, SHEET_KEY } from './use-sheet';
 import type { Carried } from './walk-contract';
 
 /** Hears what is to become of a matchbox. */
@@ -79,11 +79,8 @@ function Kept({
 type InventoryProps = CublesDialog &
   Carried &
   WithSins &
-  Ordering & {
-    /** Has the sheet of paper out, to jot on. */
-    onJot: () => void;
-    copy: (typeof COPY)['inventory'];
-  };
+  Ordering &
+  Jotting & { copy: (typeof COPY)['inventory'] };
 
 /**
  * What the player carries: every matchbox they found, with how many matches are

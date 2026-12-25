@@ -59,7 +59,7 @@ export type Row = VariedRun & {
 type About = OnWall & Midway;
 
 /** One thing on a wall or against it. */
-export type Fitted = About & Varied;
+type Fitted = About & Varied;
 
 /** One thing stood on the open floor at `[east, south]`, in metres. */
 type Loose = Varied & Turned & { at: readonly [number, number] };

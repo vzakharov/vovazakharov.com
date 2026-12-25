@@ -6,16 +6,15 @@ import type { Press } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import classes from './hand-buttons.module.scss';
+import type { Jotting } from './use-sheet';
 
-type HandButtonsProps = {
+type HandButtonsProps = Jotting & {
   /** Whether a matchbox is in the hands. */
   hasBox: boolean;
   /** Whether a sheet of paper is in the pocket. */
   hasSheet: boolean;
   copy: (typeof COPY)['tapped']['hands'];
   onPress: (what: Press) => void;
-  /** Has the sheet out, to jot on. */
-  onJot: () => void;
 };
 
 /**

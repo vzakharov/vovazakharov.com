@@ -12,6 +12,9 @@ const KEY = `Key${SHEET_KEY}`;
 /** The player's sheet of paper before them; it can be pinned in the restroom `pinIn` where that is not null. */
 export type SheetOut = { pinIn: Room | null };
 
+/** Has the sheet out, to jot on. */
+export type Jotting = { onJot: () => void };
+
 /**
  * Whether the player's sheet of paper is before them, the body held still by
  * `hold` while it is. Its key brings it out wherever they stand, unless
