@@ -78,6 +78,17 @@ describe('runOf', () => {
     assert.equal(run.standing().lives, lives);
   });
 
+  it('lets the expert win every door where they all open on the one it knows', () => {
+    const [street] = actsOf(DOORS);
+    assert.ok(street !== undefined);
+    const run = runOf([street], CRITIC_SEED, 0);
+    do {
+      playTo(run, expert);
+      assert.equal(run.standing().status, 'won');
+    } while (run.now().act !== street && run.goOn(TELL_NOBODY));
+    assert.equal(run.standing().progress, 1);
+  });
+
   it('puts whoever loses in there back out with a life less and the door shut', () => {
     const [street] = actsOf(DOORS);
     assert.ok(street !== undefined);

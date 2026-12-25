@@ -81,4 +81,5 @@ export const BY_CONTROL: Record<Control, readonly Figure[]> = {
   turret: ['person', 'beast'],
   tilt: ['person'],
   hand: ['person'],
+  drop: ['person', 'beast', 'robot', 'blob'],
 };

@@ -238,6 +238,62 @@ The slope is one function that bodies, tiles and pieces read, and a twist says
 which it is (`inward`, `turning` and `flip` already do for bodies alone). The
 laws agent builds it, after Tetris holds with the plain fall.
 
+On how floor 10 looks:
+
+> let's make floor 10 slightly less artifact-y as it'll be the key place where
+> people play games. not remove the glitchiness completely, but scale it down a
+> bit
+
+The floor keeps its tube — lines, a bent edge, colours a hair apart — at a part
+of the strength, and what a machine's own glass shows has to be read from where
+its player stands: the lettering first, since a card of rules nobody can read is
+a wall. The floor's look is the cube's, so the lead turns it down and the cube
+session looks at it seated and from across the room.
+
+And on my having cut that tube to a third all over:
+
+> I think we can try this mechanics: the outer view stays more or less the same
+> (maybe just a tad subtler), but as you start playing the outer layer all but
+> fades (not on-off though, there should be a transition) immersion and stuff,
+> as if you "stop noticing" it
+
+So the floor's tube is as it was, a tad subtler, and how much of it an eye sees
+is the eye's own state: it goes to next to nothing over the first seconds of
+play and comes back, slower, once the player has got up. It is attention rather
+than the glide into the seat, so it goes on fading after the eye has arrived,
+and dying brings a little of it back. Only the lens reads it, which is how one
+player's eye presents the world, so two players still stand in the same room.
+The cube session builds it.
+
+On the review board:
+
+> when building the board don't generate the artifact itself, as two sessions
+> are working in parallel, you'll be stepping on each other's toes
+
+So this branch only commits what a board is made of — frames under
+`docs/remove-before-merging/frames/`, with what was said of each — and neither
+the lead nor a child publishes or republishes a board artifact.
+
+> so roughly 4.5 × 10³⁷ machines.
+>
+> what about the overall possible (combinatorial) quantity given the language?
+
+Counted by writing sentences at random into the grammar and keeping those it
+holds to be games (200,000 samples):
+
+| what is counted                                             | how many   |
+| ----------------------------------------------------------- | ---------- |
+| aims with a whole way to them                               | 911        |
+| sentences of one act, up to two perils and two twists       | 5.8 × 10^7 |
+| the same with as many perils and twists as fit              | ~10^10     |
+| three acts steered alike, as the machines have them at most | 7 × 10^21  |
+| by hand, `then` and doors without end                       | no limit   |
+
+Each has 999,999 numbers, a layout and a cast each. **The cube has far more
+machines than dice to tell them apart**: a machine's number comes of its room's
+`grain`, one 32-bit word, so a floor holds at most about 4 billion rooms' worth
+of different machines and then repeats.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

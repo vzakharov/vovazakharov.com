@@ -12,6 +12,7 @@ import {
 } from './board';
 import type { Game } from './game';
 import { flood } from './matter';
+import { heapWorth } from './stack';
 import {
   AT,
   countOf,
@@ -219,9 +220,10 @@ const DREAD = 4;
 
 /**
  * How well the round is going for the player: what one who looks ahead looks
- * for. It knows of the game only what the design says of it.
+ * for, `from` being the world they look ahead from. It knows of the game only
+ * what the design says of it.
  */
-export function worthOf(game: Game, world: World): number {
+export function worthOf(game: Game, world: World, from = world): number {
   const status = whole(world, AT.status);
   const tick = whole(world, AT.tick);
   const lives = whole(world, AT.lives) * WORTH.life;
@@ -232,7 +234,8 @@ export function worthOf(game: Game, world: World): number {
     lives +
     progress +
     promise(game, world) * WORTH.promise +
-    whole(world, AT.score) * WORTH.score;
+    whole(world, AT.score) * WORTH.score +
+    heapWorth(game, world, whole(from, AT.tick));
   for (const lead of game.design.leads) {
     const gap = gapOf(game, world, lead);
     if (gap >= FAR) continue;

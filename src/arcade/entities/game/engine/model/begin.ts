@@ -3,16 +3,25 @@ import { hasPlayer, measureOf } from './aims';
 import { layOut } from './arena';
 import { columnOf, OFF, rowOf } from './board';
 import { bring } from './bodies';
-import type { Game } from './game';
+import { type Game, type Tell, TELL_NOBODY } from './game';
 import { keepTrace } from './motion';
+import { enterPiece } from './piece';
 import { bringIn, cellFor, strew } from './places';
 import { AT, blankWorld, METER, TRACE, type World } from './world';
 
-/** Where the player comes in: the bottom for one bound to it, the middle of an edge or of the board. */
-export function comeIn(game: Game, world: World): void {
+/** Where the player comes in: the bottom for one bound to it, the middle of an edge or of the board, the top for one that falls. */
+export function comeIn(
+  game: Game,
+  world: World,
+  tell: Tell = TELL_NOBODY,
+): void {
   const { control, laws } = game.design;
   const { wide, tall } = game;
   if (!hasPlayer(game)) return;
+  if (control === 'drop') {
+    enterPiece(game, world, tell);
+    return;
+  }
   if (control === 'rail' || control === 'rim') {
     bring(game, world, YOU, wide / 2, tall - 0.5, 24);
     return;

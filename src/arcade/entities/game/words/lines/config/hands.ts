@@ -36,6 +36,10 @@ export const PUSHED: Record<Control, readonly string[]> = {
     'YOU MOVE THE FLOOR. THE FLOOR MOVES YOU.',
   ],
   hand: ['YOU FLOAT ABOVE IT ALL.', 'THE STICK MOVES YOU OVER EVERYTHING.'],
+  drop: [
+    'STEER AS YOU FALL. UP TURNS YOU. DOWN IS FASTER.',
+    'YOU FALL. UP TURNS YOU ROUND. DOWN GETS IT OVER WITH.',
+  ],
 };
 
 /** What the button does. */
@@ -91,7 +95,7 @@ export const PRESSED: Record<Deed['do'], readonly string[]> = {
 };
 
 /** What the player does to a thing, by the terms it has to be done on. */
-export const YOU_DO: Record<Terms, readonly string[]> = {
+export const YOU_DO: Record<Exclude<Terms, 'row'>, readonly string[]> = {
   any: ['TOUCH {K.a} TO {do} {K.same}.', 'RUN INTO {K.a} TO {do} {K.same}.'],
   above: [
     'LAND ON {K.a} TO {do} {K.same}.',

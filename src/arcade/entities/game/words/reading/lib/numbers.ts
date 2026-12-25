@@ -15,7 +15,7 @@ const originsOf = (design: Design, kind: KindId): readonly KindId[] =>
 
 /** Whether more of `kind` come in than it begins with. */
 function isBrought(design: Design, kind: KindId): boolean {
-  const { rules, kinds, deed, laws, reactions } = design;
+  const { rules, kinds, deed, laws, reactions, falling } = design;
   return (
     rules.some(({ does }) =>
       does.some((effect) => effect.do === 'bring' && effect.kind === kind),
@@ -24,7 +24,8 @@ function isBrought(design: Design, kind: KindId): boolean {
     reactions.some(({ into }) => into.includes(kind)) ||
     (deed !== null && 'kind' in deed && deed.kind === kind) ||
     laws.trail === kind ||
-    laws.fills === kind
+    laws.fills === kind ||
+    falling?.of === kind
   );
 }
 

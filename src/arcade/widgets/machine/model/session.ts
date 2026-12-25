@@ -20,6 +20,8 @@ export type Seat<Act> = {
   /** Begins an act's sound; null for a play in silence. */
   voiceOf: (act: Act) => Voice | null;
   seed: number;
+  /** Has every door open on the game the critic played, for its moves to fit. */
+  areDoorsAlike?: boolean;
   /** What the glass says over the board when `round` is won, and when the game is lost. */
   says: {
     won: (act: Act, round: number) => string;
@@ -56,9 +58,10 @@ export function sessionOf<Act extends Shown<Act>>({
   acts,
   voiceOf,
   seed,
+  areDoorsAlike = false,
   says,
 }: Seat<Act>): Session<Act> {
-  const game = runOf(acts, seed);
+  const game = runOf(acts, seed, areDoorsAlike ? 0 : undefined);
   /** The act on the glass, and its sound. */
   let { act } = game.now();
   let voice = voiceOf(act);

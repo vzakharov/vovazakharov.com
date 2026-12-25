@@ -45,17 +45,19 @@ export type Run<Act> = {
   isOver: () => boolean;
 };
 
-/** Seeds between two games behind doors of one act. */
+/** Seeds between two games behind doors of one act: another lie of the same land behind each. */
 const NEXT_DOOR = 101;
 
 /**
  * A game of `acts` from its beginning, all its luck drawn from `seed`. The acts
  * come round again once the last is won, each time harder. A life lost behind
- * a door is lost out here as well, and puts the player back out.
+ * a door is lost out here as well, and puts the player back out. `apart` 0 has
+ * every door open on the very same game, for moves that know no other.
  */
 export function runOf<Act extends Staged<Act>>(
   acts: readonly Act[],
   seed: number,
+  apart = NEXT_DOOR,
 ): Run<Act> {
   const actOf = (round: number): Act => {
     const act = acts[(round - 1) % acts.length];
@@ -97,7 +99,7 @@ export function runOf<Act extends Staged<Act>>(
     if (act.inside === null) return;
     const { score, lives } = standingOf(act.game, world);
     scene.entered += 1;
-    const own = seed + entered * NEXT_DOOR;
+    const own = seed + entered * apart;
     now = sceneOf(act.inside, own, { score, lives }, scene);
   };
 

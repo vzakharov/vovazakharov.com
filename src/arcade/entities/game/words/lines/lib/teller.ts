@@ -111,7 +111,7 @@ export const isOfButton = (
   kind: KindId,
 ): boolean => deed !== null && 'kind' in deed && deed.kind === kind;
 
-const MET: Record<Rule['terms'], Sign> = {
+const MET: Record<Exclude<Rule['terms'], 'row'>, Sign> = {
   any: 'meets',
   above: 'above',
   dashing: 'dash',
@@ -138,7 +138,21 @@ export function verbOf(
 
 export function actTold(teller: Teller, need: number, act: Act): Told {
   const { who, whom, into, terms, why, isFatal } = act;
-  const { tell } = teller;
+  const { tell, design } = teller;
+  if (terms === 'row') {
+    const figures = [
+      'edge',
+      who,
+      whom,
+      'edge',
+      'gives',
+      into ?? 'gone',
+    ] as const;
+    const isPart = into === null && design.kinds[whom]?.form === 'tile';
+    const patterns = isPart ? SAYS.clears : SAYS.fills;
+    const said = { do: verbOf(teller, act) };
+    return tell(need, figures, patterns, { W: who, K: whom }, said);
+  }
   const met = [who, MET[terms], whom, 'gives'] as const;
   if (isFatal) {
     return tell(need, [...met, 'death'], SAYS.costs, { W: who, K: whom });

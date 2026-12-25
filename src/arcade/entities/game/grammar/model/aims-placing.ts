@@ -12,7 +12,7 @@ import {
   when,
 } from '../lib/draft';
 import type { Write } from '../lib/gene';
-import { placeTiles, quarryBodies, wantsThem } from '../lib/quarry';
+import { laidTile, placeTiles, quarryBodies, wantsThem } from '../lib/quarry';
 
 /** Aims that are met by where things are. */
 export const PLACING_AIMS = {
@@ -90,11 +90,7 @@ export const PLACING_AIMS = {
     driven(draft, of, { do: 'patrol' }, 'cells');
     plot(draft, ['maze', 'caves', 'rooms', 'rings', 'pillars']);
     draft.aim = { want: 'penned', of, cells: rolls.whole('cells', 6, 12) };
-    const fence = add(
-      draft,
-      tileOf({ role: 'tool', solid: true, stock: stockOf(0) }),
-    );
-    draft.need = { need: 'lay', of: fence };
+    draft.need = { need: 'lay', of: laidTile(draft, { solid: true }) };
   },
   enclose: (draft, rolls) => {
     const fills = add(
