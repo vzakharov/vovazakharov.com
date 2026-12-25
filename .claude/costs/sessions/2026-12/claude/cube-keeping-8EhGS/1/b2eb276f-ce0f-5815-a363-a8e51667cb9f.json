@@ -1,0 +1,151 @@
+{
+  "total": {
+    "inputTokens": 159,
+    "cacheWrite5mTokens": 410194,
+    "cacheWrite1hTokens": 532885,
+    "cacheReadTokens": 16704951,
+    "outputTokens": 156764,
+    "thinkingTokens": 46120,
+    "responses": 81,
+    "costUsd": 12.790956200000002
+  },
+  "estimate": {
+    "at": "2026-12-25T05:18:48.895Z",
+    "subjectLine": "feat: keep a player's map and settings in Drive or in the browser",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "OAuth code flow with refresh tokens, a Worker endpoint holding a client secret, and a per-player IndexedDB store with merge and migration of live players' maps"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "Account switching, sign-out, deletion and lost-write cases need a fake Google and Drive and a real-browser pass"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "The privacy policy and account window must state exactly what is kept where"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T05:16:13.867Z",
+    "contextTokens": 238654,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 152806,
+      "cacheReadTokens": 596715,
+      "outputTokens": 4654,
+      "thinkingTokens": 512,
+      "responses": 5,
+      "costUsd": 1.434907
+    }
+  },
+  "sessionId": "b2eb276f-ce0f-5815-a363-a8e51667cb9f",
+  "branch": "claude/cube-keeping-8EhGS",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You build slice 2 of a two-part job on the cube game (issue #325). I am the session leading it; I write no code. The operator, Vova Zakharov (@vzakharov), gave …",
+  "prs": [
+    327
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKpCjuwPnNW21TMBtQo",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T05:15:22.086Z",
+  "lastResponseAt": "2026-12-25T06:03:37.624Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 121,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 532885,
+    "cacheReadTokens": 13659962,
+    "outputTokens": 123370,
+    "thinkingTokens": 32633,
+    "responses": 61,
+    "costUsd": 9.462956400000001
+  },
+  "subagents": {
+    "inputTokens": 38,
+    "cacheWrite5mTokens": 410194,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 3044989,
+    "outputTokens": 33394,
+    "thinkingTokens": 13487,
+    "responses": 20,
+    "costUsd": 3.3279997999999997
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 159,
+      "cacheWrite5mTokens": 410194,
+      "cacheWrite1hTokens": 532885,
+      "cacheReadTokens": 16704951,
+      "outputTokens": 156764,
+      "thinkingTokens": 46120,
+      "responses": 81,
+      "costUsd": 12.790956200000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-25T05:28:58.748Z",
+      "trigger": "auto",
+      "compactedFrom": 353544,
+      "summaryChars": 16917,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-25T06:03:37.624Z",
+        "contextTokens": 308082,
+        "spend": {
+          "inputTokens": 121,
+          "cacheWrite5mTokens": 410194,
+          "cacheWrite1hTokens": 242331,
+          "cacheReadTokens": 11835683,
+          "outputTokens": 76769,
+          "thinkingTokens": 20916,
+          "responses": 61,
+          "costUsd": 7.892618600000002
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 9594,
+        "estimatedUsd": 0.153504
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 15,
+    ".md": 362,
+    ".jsonc": 1,
+    ".json": 234,
+    ".yaml": 9,
+    ".tsx": 51,
+    ".ts": 2787,
+    ".sql": 19,
+    ".js": 2
+  }
+}
