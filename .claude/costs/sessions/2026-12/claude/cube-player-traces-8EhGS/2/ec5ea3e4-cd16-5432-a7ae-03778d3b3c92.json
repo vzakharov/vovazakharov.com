@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 99,
-    "cacheWrite5mTokens": 255967,
+    "inputTokens": 108,
+    "cacheWrite5mTokens": 270655,
     "cacheWrite1hTokens": 574628,
-    "cacheReadTokens": 11146355,
-    "outputTokens": 92396,
-    "thinkingTokens": 24784,
-    "responses": 51,
-    "costUsd": 9.954446000000006
+    "cacheReadTokens": 12195725,
+    "outputTokens": 98117,
+    "thinkingTokens": 26525,
+    "responses": 55,
+    "costUsd": 10.352216000000006
   },
   "estimate": {
     "at": "2026-12-25T05:18:49.164Z",
@@ -60,7 +60,7 @@
   "url": "https://claude.ai/code/session_016Z4TKoMVjmstELojDfKbHu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:15:16.122Z",
-  "lastResponseAt": "2026-12-25T05:36:42.734Z",
+  "lastResponseAt": "2026-12-25T05:37:37.521Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -74,25 +74,25 @@
     "costUsd": 8.037696200000003
   },
   "subagents": {
-    "inputTokens": 20,
-    "cacheWrite5mTokens": 255967,
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 270655,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1815474,
-    "outputTokens": 13687,
-    "thinkingTokens": 5212,
-    "responses": 11,
-    "costUsd": 1.9167498
+    "cacheReadTokens": 2864844,
+    "outputTokens": 19408,
+    "thinkingTokens": 6953,
+    "responses": 15,
+    "costUsd": 2.3145198
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 99,
-      "cacheWrite5mTokens": 255967,
+      "inputTokens": 108,
+      "cacheWrite5mTokens": 270655,
       "cacheWrite1hTokens": 574628,
-      "cacheReadTokens": 11146355,
-      "outputTokens": 92396,
-      "thinkingTokens": 24784,
-      "responses": 51,
-      "costUsd": 9.954446000000006
+      "cacheReadTokens": 12195725,
+      "outputTokens": 98117,
+      "thinkingTokens": 26525,
+      "responses": 55,
+      "costUsd": 10.352216000000006
     }
   },
   "warnings": [],
@@ -139,7 +139,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 312,
-    ".ts": 1129,
+    ".ts": 1140,
     ".sql": 19,
     ".json": 231,
     ".js": 2,

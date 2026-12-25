@@ -41,8 +41,9 @@ export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
 export const SESSION = z.object({ publicId: BYTES_32, session: z.string() });
 
 /**
- * Why a cube key is turned away: the account holds another, this one was
- * retired by "Delete my data", or the account is banned.
+ * Why a cube key, or a session opened with it, is turned away: the account
+ * holds another, this one was retired by "Delete my data", or the account is
+ * banned.
  */
 export const REFUSALS = ['other', 'retired', 'banned'] as const;
 

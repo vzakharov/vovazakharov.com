@@ -171,7 +171,7 @@ export class Rooms {
     this.#appear({ id, pose }, pose);
   }
 
-  /** Takes the body `id` that was had to `stand` away. */
+  /** Takes away the body `id` that `stand` put there. */
   unstand(id: string): void {
     this.#leave(id);
   }

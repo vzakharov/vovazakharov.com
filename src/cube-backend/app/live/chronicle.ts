@@ -23,8 +23,8 @@ type Telling = {
 /** The world as the ledger has it, and the one way to write more of it. */
 export type Chronicle = WithAltered & {
   /**
-   * Writes an entry that is `account`'s doing, null for nobody's, and has
-   * whoever it concerns told of it, whose doing it is aside, once it has held.
+   * Writes an entry that is `account`'s doing, null for nobody's. Once it has
+   * held, whoever it concerns is told of it, but never whose doing it is.
    */
   write: (writing: Writing, account: string | null) => void;
 };

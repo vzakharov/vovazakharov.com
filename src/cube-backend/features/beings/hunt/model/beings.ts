@@ -39,7 +39,7 @@ export type Doing = WithSeen & {
   show: (presence: Presence) => void;
   /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
   watched: (room: string) => boolean;
-  /** The presence id of the body of a player who is about, else null. */
+  /** The presence id of a player's body, or of the one left standing while they are away; null for neither. */
   bodyOf: (account: string) => string | null;
   /** Whether `room` is one that `account` bought. */
   isOwn: (account: string, room: string) => boolean;

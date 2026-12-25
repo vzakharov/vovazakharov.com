@@ -10,7 +10,7 @@ import type { WithLedger } from './players';
  * under an id that names nobody.
  */
 export type Figures = {
-  /** Has `account`, who has no page open, stand where they left: nowhere, where players do not meet, or with a death waiting. */
+  /** Has `account`, who has no page open, stand where they left, unless players do not meet there or a death waits for them. */
   stand: (account: string) => void;
   /** Takes the figure of `account` away, if there is one. */
   drop: (account: string) => void;
