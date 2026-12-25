@@ -19,7 +19,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { Seated } from '@/cube/shared/backend-protocol';
 
 import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import type { PlayerPage } from './lib/rehearsal-page';
+import { rehearsed } from './lib/rehearsal-rig';
 
 import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
 import { flag } from '@/kernel/scripts/lib/argv';

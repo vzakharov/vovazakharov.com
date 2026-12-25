@@ -23,7 +23,8 @@ import { SCORE_PRICE } from '@/cube/entities/world';
 
 import { framesIn, FROM, once, SLOWED } from './lib/rehearsal-cues';
 import { entered, entriesOf } from './lib/rehearsal-heard';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import type { PlayerPage } from './lib/rehearsal-page';
+import { rehearsed } from './lib/rehearsal-rig';
 
 import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
 import { say } from '@/kernel/scripts/lib/say';
