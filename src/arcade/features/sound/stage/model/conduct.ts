@@ -1,5 +1,6 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
+import type { Stepped } from '@/arcade/shared/steps';
 import {
   BEAT,
   type Design,
@@ -12,7 +13,6 @@ import {
 
 import type { Rig } from '../../rig';
 import type { Score } from '../../score';
-import type { Stepped } from '../../steps';
 import type { Deck } from './deck';
 import { conductEffects } from './effects';
 import { type Following, type Music, musicOn } from './music';

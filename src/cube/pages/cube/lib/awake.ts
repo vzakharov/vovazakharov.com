@@ -60,6 +60,34 @@ export function awakeFor(
 }
 
 /**
+ * How many machines about an eye have their games looked for: a minute's walk
+ * of them, where an arcade has some two hundred in sight.
+ */
+export const MOST_SOUGHT = 48;
+
+/**
+ * The machines whose games are looked for about an eye, in the order they are:
+ * those `awake`, whose glasses say that they start up, and then the rest, the
+ * nearest first, whichever way they face.
+ */
+export function soughtFrom<At extends Placing>(
+  machines: readonly At[],
+  { eye }: WithEye,
+  awake: readonly WithId[],
+): At[] {
+  const waits = new Map(awake.map(({ id }, nth) => [id, nth - awake.length]));
+  return machines
+    .map((machine) => {
+      const { id, centredAt } = machine;
+      const off = Math.hypot(...minus(centredAt, eye));
+      return { machine, turn: waits.get(id) ?? off };
+    })
+    .toSorted((a, b) => a.turn - b.turn)
+    .slice(0, MOST_SOUGHT)
+    .map(({ machine }) => machine);
+}
+
+/**
  * The machines of `awake` due a new picture at `now`, the longest overdue for
  * its rate first; `painted` says when each was last given one.
  */

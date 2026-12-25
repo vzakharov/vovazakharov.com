@@ -1,4 +1,5 @@
 import { chanceAt } from '@/arcade/shared/chance';
+import type { Stepped } from '@/arcade/shared/steps';
 
 import { type Control, type Design, isFaller } from '../../design';
 import {
@@ -187,21 +188,23 @@ export function planning(game: Game, hand: Hand, seed: number): Player {
 
 /**
  * Has `player` play `world` on for up to `limit` ticks, or until the round is
- * over; the moves it made, each as long as `moveOf` has it.
+ * over, a move to a step; comes to the moves it made, each as long as `moveOf`
+ * has it.
  */
-export function playOn(
+export function* playOn(
   game: Game,
   world: World,
   player: Player,
   limit: number,
   tell: Tell = TELL_NOBODY,
-): number[] {
+): Stepped<number[]> {
   const move = moveOf(game.design);
   const moves: number[] = [];
   for (let gone = 0; gone < limit && isUnderWay(world); gone += move) {
     const input = player(world);
     moves.push(input);
     for (let t = 0; t < move; t += 1) tick(game, world, input, tell);
+    yield;
   }
   return moves;
 }

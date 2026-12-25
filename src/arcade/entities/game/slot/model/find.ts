@@ -7,6 +7,7 @@ import type {
 } from '@/kernel/shared/typings';
 
 import { type Rolls, rollsOf, type WithRolls } from '@/arcade/shared/rolls';
+import type { Stepped } from '@/arcade/shared/steps';
 
 import {
   type Act,
@@ -100,13 +101,13 @@ function alone(genome: Genome, heat: number, verdict: Verdict): Settled {
 }
 
 /** `genome` with its difficulty set, and nothing behind its doors yet; null where it may not stay. */
-function settledAlone(
+function* settledAlone(
   genome: Genome,
   { strangeness, isCaredFor, own, rolls, isInside = false }: SettleParams,
-): Settled | null {
+): Stepped<Settled | null> {
   const playedAs = isInside ? behindDoor : undefined;
   if (isCaredFor) {
-    const tuned = tune(genome, own, CRITIC_SEED, playedAs);
+    const tuned = yield* tune(genome, own, CRITIC_SEED, playedAs);
     if (tuned === null) return null;
     const { heat, verdict } = tuned;
     return verdict.fault === null ? alone(genome, heat, verdict) : null;
@@ -115,7 +116,8 @@ function settledAlone(
   const heat = Math.round(harsh * 100) / 100;
   const design = compile(genome, own, heat);
   if (design === null) return null;
-  const verdict = judge(playedAs?.(design) ?? design, CRITIC_SEED);
+  const played = playedAs?.(design) ?? design;
+  const verdict = yield* judge(played, CRITIC_SEED);
   return isWorthACoin(verdict) ? alone(genome, heat, verdict) : null;
 }
 
@@ -126,10 +128,10 @@ function doored(genome: Genome, own: Rolls): Genome | null {
 }
 
 /** `genome` as an act, with a game behind its doors where it is to have them; null where it may not stay. */
-function settled(genome: Genome, how: SettleParams): Settled | null {
+function* settled(genome: Genome, how: SettleParams): Stepped<Settled | null> {
   const { own, rolls, hasDoors = false, within = LONGEST_ACT } = how;
   const said = hasDoors ? doored(genome, own) : genome;
-  const street = said && settledAlone(said, how);
+  const street = said && (yield* settledAlone(said, how));
   if (street === null || street.ticks > within) return null;
   if (!hasDoors) return street;
   const { kept, verdicts, ticks } = street;
@@ -138,7 +140,8 @@ function settled(genome: Genome, how: SettleParams): Settled | null {
   const doors = doorsOf(design);
   const each = (within - ticks) / doors;
   if (each < LEAST_BEHIND) return null;
-  const inside = behind({ ...how, within: each }, own, rolls.under('inside'));
+  const beyond = { ...how, within: each };
+  const inside = yield* behind(beyond, own, rolls.under('inside'));
   return {
     kept: { ...kept, inside: inside.kept },
     verdicts: [...verdicts, ...inside.verdicts],
@@ -147,11 +150,11 @@ function settled(genome: Genome, how: SettleParams): Settled | null {
 }
 
 /** The game behind the doors of one whose dice are `own`. */
-function behind(
+function* behind(
   how: Throwing & { within: number },
   own: Rolls,
   rolls: Rolls,
-): Settled {
+): Stepped<Settled> {
   const inside = diceInside(own);
   for (let nth = 0; ; nth += 1) {
     const dice = rolls.under(`throw/${String(nth)}`);
@@ -159,24 +162,24 @@ function behind(
     const genome = made && mended(made.genome, inside);
     const found =
       genome &&
-      settled(genome, {
+      (yield* settled(genome, {
         ...pick(how, 'strangeness', 'isCaredFor', 'within'),
         own: inside,
         rolls: dice,
         isInside: true,
         hasDoors: hasDoorsBy(dice, how),
-      });
+      }));
     if (found !== null) return found;
   }
 }
 
 /** The act that is `nth` of a game begun with `first`, steered as that one is; null where none turns up. */
-function following(
+function* following(
   how: Throwing,
   first: Genome,
   own: Rolls,
   rolls: Rolls,
-): Settled | null {
+): Stepped<Settled | null> {
   const { control } = first;
   for (let nth = 0; nth < PATIENCE; nth += 1) {
     const dice = rolls.under(`throw/${String(nth)}`);
@@ -184,7 +187,8 @@ function following(
     const genome = made && mended({ ...made.genome, control }, own);
     if (genome?.control !== control) continue;
     const hasDoors = hasDoorsBy(dice, how);
-    const found = settled(genome, { ...how, own, rolls: dice, hasDoors });
+    const by = { ...how, own, rolls: dice, hasDoors };
+    const found = yield* settled(genome, by);
     if (found !== null) return found;
   }
   return null;
@@ -212,26 +216,26 @@ function shapeOf(rolls: Rolls, how: Throwing): Shape {
 const sixesFor = (number: string): number => Math.ceil((number.length + 3) / 6);
 
 /** One throw of a machine's dice; null where nothing that may stay came of it. */
-function thrown(
+function* thrown(
   how: Throwing,
   { further, hasDoors }: Shape,
   rolls: Rolls,
   sixes: number,
-): Found | null {
+): Stepped<Found | null> {
   const made = bred(how.strangeness, rolls, sixes);
   if (made === null) return null;
   const { number } = made;
   const own = rollsOf(number);
-  const first = settled(made.genome, { ...how, own, rolls, hasDoors });
+  const by = { ...how, own, rolls, hasDoors };
+  const first = yield* settled(made.genome, by);
   if (first === null) return null;
   const { genome } = first.kept;
-  const rest = Array.from({ length: further }, (_, nth) => nth + 1).flatMap(
-    (nth) => {
-      const dice = rolls.under(`then/${String(nth)}`);
-      return following(how, genome, diceOfAct(own, nth), dice) ?? [];
-    },
-  );
-  const all = [first, ...rest];
+  const all = [first];
+  for (let nth = 1; nth <= further; nth += 1) {
+    const dice = rolls.under(`then/${String(nth)}`);
+    const next = yield* following(how, genome, diceOfAct(own, nth), dice);
+    if (next !== null) all.push(next);
+  }
   return {
     text: spellScript({ number, acts: all.map(({ kept }) => kept) }),
     verdicts: all.flatMap(({ verdicts }) => verdicts),
@@ -239,14 +243,14 @@ function thrown(
 }
 
 /**
- * What the machine of `slot` holds. About two in three can be won where the
- * games are like the known ones, and fewer the stranger they are; `turnedDown`
- * hears of each that may not stay.
+ * What the machine of `slot` holds, looked for a move of a round to a step. About
+ * two in three can be won where the games are like the known ones, and fewer the
+ * stranger they are; `turnedDown` hears of each that may not stay.
  */
-export function findFor(
+export function* findFor(
   { number, strangeness }: Slot,
   turnedDown?: () => void,
-): Found {
+): Stepped<Found> {
   const rolls = rollsOf(number).under('slot');
   const isCaredFor = rolls.happens('care', caredFor(strangeness));
   const how = { strangeness, isCaredFor };
@@ -254,7 +258,7 @@ export function findFor(
   const sixes = sixesFor(number);
   for (let nth = 0; ; nth += 1) {
     const dice = rolls.under(`throw/${String(nth)}`);
-    const found = thrown(how, shape, dice, sixes);
+    const found = yield* thrown(how, shape, dice, sixes);
     if (found !== null) return found;
     turnedDown?.();
   }

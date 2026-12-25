@@ -38,6 +38,10 @@ export type Machines = CanDispose & {
   at: (slot: Slot, glyphs?: Glyphs | null) => Machine;
   /** A machine that holds what `text` says. */
   saying: (text: string) => Machine | Trouble;
-  /** Says which machines are wanted first, the nearest first; any other's search waits. */
-  prefer: (slots: readonly Slot[]) => void;
+  /**
+   * Says whose games are wanted, the nearest first, whether or not anybody has
+   * asked for them yet: they are looked for one at a time, in that order, and
+   * before any other. A page may call this whenever the order changes.
+   */
+  seek: (slots: readonly Slot[]) => void;
 };

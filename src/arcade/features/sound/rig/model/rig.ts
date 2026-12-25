@@ -1,6 +1,7 @@
 import type { SampleRated } from '@/kernel/shared/typings';
 
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Stepped } from '@/arcade/shared/steps';
 import { BEAT, type Design, TICKS } from '@/arcade/entities/game';
 
 import {
@@ -21,7 +22,6 @@ import {
 } from '../../chip';
 import { type Effect, type Effects, effectsOf } from '../../effects';
 import { gistOf, type Score, scoreOf, temperOf } from '../../score';
-import type { Stepped } from '../../steps';
 import { LEVELS, TRIMS } from '../config/levels';
 
 /** Everything of a machine's sound but the playing of it. */

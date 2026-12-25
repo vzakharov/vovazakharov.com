@@ -81,8 +81,9 @@ export function visitTo(hall: HTMLElement, sights: SightStore): Visit {
         ? machine
         : machines.at(slotAt(nth));
     },
-    prefer: (nths) => {
-      machines.prefer(nths.map((nth) => slotAt(nth)));
+    lookFor: (nths) => {
+      const own = nths.filter((nth) => nth <= FARTHEST && !saidTo.has(nth));
+      machines.seek(own.map((nth) => slotAt(nth)));
     },
     onFound: ({ nth }) => {
       if (nth === walk.standsAt) tellFront();

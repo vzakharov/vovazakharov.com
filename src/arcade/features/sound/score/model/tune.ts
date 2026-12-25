@@ -1,8 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Stepped } from '@/arcade/shared/steps';
 
-import type { Stepped } from '../../steps';
 import { type BassName, type Dress, DRESSES } from '../config/kinds';
 import type { Temper } from '../config/modes';
 import { FORMS, LEAVINGS, TELLINGS } from '../config/plans';

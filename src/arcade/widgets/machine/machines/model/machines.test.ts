@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { blankGlass } from '@/arcade/shared/glass';
+import { finished } from '@/arcade/shared/steps';
 import { PAD } from '@/arcade/entities/game';
 
-import type { Moment } from '../../asks';
+import type { Answer, Ask, Moment, Order } from '../../asks';
 import { answered } from '../../critic/index.test-only';
 import { painterOf } from '../../painter/index.test-only';
 import { promptWorker } from '../../workers.test-kit';
@@ -12,7 +15,13 @@ import type { Machine } from './machine';
 import { createMachines } from './machines';
 
 const engage = (): Worker => promptWorker(painterOf());
-const summon = (): Worker => promptWorker(answered);
+/** A critic that keeps nothing of earlier visits. */
+const summon = (): Worker =>
+  promptWorker((told: Ask | Order): Answer | undefined => {
+    if ('order' in told) return undefined;
+    if (told.ask === 'recall') return { ...pick(told, 'key'), found: null };
+    return finished(answered(told));
+  });
 
 const machineAt = (number: string): Machine =>
   createMachines({ summon, engage }).at({ number, strangeness: 0 });

@@ -1,4 +1,5 @@
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Stepped } from '@/arcade/shared/steps';
 
 import type { Design, WithHeat } from '../../design';
 import { compile, type Genome } from '../../grammar';
@@ -28,19 +29,19 @@ const isMild = ({ fault, novices }: Verdict): boolean =>
  * won. Null where its genes make no game together. `playedAs` is what it is
  * played as, where that is not as it was compiled.
  */
-export function tune(
+export function* tune(
   genome: Genome,
   rolls: Rolls,
   seed: number,
   playedAs: (design: Design) => Design = (design) => design,
-): Tuned | null {
+): Stepped<Tuned | null> {
   let best: Tuned | null = null;
   let [cool, hot] = [COOLEST, HOTTEST];
   let heat = 1;
   for (let nth = 0; nth <= TRIES; nth += 1) {
     const design = compile(genome, rolls, heat);
     if (design === null) return best;
-    const verdict = judge(playedAs(design), seed);
+    const verdict = yield* judge(playedAs(design), seed);
     if (best === null || missOf(verdict) < missOf(best.verdict)) {
       best = { heat, verdict };
     }

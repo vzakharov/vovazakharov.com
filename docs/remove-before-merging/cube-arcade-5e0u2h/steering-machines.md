@@ -262,3 +262,36 @@ It was kept for the length of one visit alone. So:
 A question. The answer given: about as much as falling pieces and rivals
 together, and better before the merge than after, since any new word deals the
 machines' games anew. Not begun before his word.
+
+### One at a time, from the nearest on
+
+On "I'll start it for every machine in the rooms around you, nearest first":
+
+> nearest first and no two at the same time -- we don't want to overload the CPU
+> that much. so basically we go in order from the closest to the farthest, right?
+
+So one critic searches, where there were two. A long search must not keep
+whoever walks up to another machine waiting, so it is put aside where it stands
+and goes on once nothing nearer is wanted. What was found on an earlier visit is
+read by a worker of its own, which never searches.
+
+## Accounts on /arcade
+
+On "nobody is signed in there, so your best stays as YOU":
+
+> can we use the same cloudflare machinery on arcade/ as we do in the game, in a
+> DRY way?
+
+Taken. `/arcade` gets the cube's account, purse and recorded scores, and no
+second copy of any of them:
+
+- **The page's end of the world is taken out of the cube's page** into slices
+  below it: the link to the world, what tells it of a play, the recorded scores,
+  the account window. Both pages stand on them.
+- **`/arcade` becomes a page of the cube's app**, which inherits the arcade's:
+  the arcade itself still knows no player and no server, and is handed whoever
+  keeps its scores.
+- **A game's table there is known by its sentence alone**, whichever machine of
+  the row holds it or whoever types it in. A place on `/arcade` is nobody
+  else's, as on the floors where players do not meet.
+- `YOU` stays for whoever is not signed in.
