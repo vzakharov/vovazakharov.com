@@ -1,7 +1,7 @@
 import type { Glass } from '@/arcade/shared/glass';
 
 import type { Canvas, Spot } from '../../canvas';
-import { type Palette, type Rgb } from '../../colour';
+import type { Palette, Rgb } from '../../colour';
 
 /** A tube whose beam draws lines, and glows where it has been. */
 export type Beam = {

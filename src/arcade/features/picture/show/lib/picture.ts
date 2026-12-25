@@ -1,8 +1,8 @@
 import type { Glass } from '@/arcade/shared/glass';
 
 import { canvasOf } from '../../canvas';
-import { type ChipName, CHIPS } from '../../hardware';
-import { type Kit, kitOf, type Machine, type View } from '../../kit';
+import { CHIPS } from '../../hardware';
+import { type Fixed,type Kit, kitOf, type Machine } from '../../kit';
 import type { Scene } from '../../scene';
 import {
   drawCard,
@@ -36,10 +36,7 @@ function once<T>(value: () => T): () => T {
 }
 
 /** `machine`'s picture, its hardware and view as `fixed` where that is said. */
-export function pictureWith(
-  machine: Machine,
-  fixed: { chip?: ChipName; view?: View },
-): Picture {
+export function pictureWith(machine: Machine, fixed: Fixed): Picture {
   const kit = kitOf(machine, fixed);
   const { wide, tall } = CHIPS[kit.chip];
   const canvas = canvasOf(wide, tall);

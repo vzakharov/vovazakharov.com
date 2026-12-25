@@ -1,3 +1,4 @@
+import { eastOf } from '@/arcade/shared/headings';
 import {
   bodiesSeen,
   type Standing,
@@ -5,7 +6,6 @@ import {
   tailSeen,
   YOU,
 } from '@/arcade/entities/game';
-import { eastOf } from '@/arcade/shared/headings';
 
 import type { Spot } from '../../canvas';
 import { ROW } from '../../colour';

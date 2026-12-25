@@ -73,7 +73,7 @@ export function groundOf(kit: Kit, cell: Span): Ground {
       }
     };
   }
-  if (kind === 'none') return () => undefined;
+  if (kind === 'none') return () => {};
   const scenery = rolls.weighed<Scenery>(
     'ground/scenery',
     isSide

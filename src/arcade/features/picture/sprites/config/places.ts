@@ -102,7 +102,7 @@ const fruit = ({ among, step }: Growth): Part[] => {
   const stem = limb([0, -0.5], [0.16, -0.9 + nod], 0.06, dark);
   const leaf = area([0.12, -0.78, 0.56, -0.94 + nod, 0.44, -0.6], second);
   const gleam = oval(-0.3, -0.06, 0.13, 0.16, white);
-  return among<readonly Part[]>('kind', [
+  return [...among<readonly Part[]>('kind', [
     [
       stem,
       leaf,
@@ -132,7 +132,7 @@ const fruit = ({ among, step }: Growth): Part[] => {
         ),
       ),
     ],
-  ]).slice();
+  ])];
 };
 
 const grass = ({ sway, share }: Growth): Part[] =>

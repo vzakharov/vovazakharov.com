@@ -16,8 +16,8 @@ import type { Kit, Member } from '../../kit';
 import { GRAINS, WAYS } from '../../tiles';
 import {
   type Actor,
-  type Playing,
   playerSpot,
+  type Playing,
   type Shown,
   tailOf,
 } from './actors';

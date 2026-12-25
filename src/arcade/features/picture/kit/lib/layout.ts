@@ -1,6 +1,7 @@
-import type { Box, Span } from '../../canvas';
-import type { Design } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design } from '@/arcade/entities/game';
+
+import type { Box, Span } from '../../canvas';
 import { type ChipName, CHIPS } from '../../hardware';
 import type { Font } from '../../type';
 import type { View } from './choose';

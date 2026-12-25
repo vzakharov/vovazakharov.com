@@ -2,7 +2,7 @@ import type { Glass } from '@/arcade/shared/glass';
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import { type Canvas, canvasOf, fill, frame, lay, speckle } from '../../canvas';
-import { type Rgb } from '../../colour';
+import type { Rgb } from '../../colour';
 import { type Font, fontOf } from '../../type';
 
 /** The inks of a board that knows of no game yet: black, white, the six the guns make, and two greys. */
@@ -106,12 +106,14 @@ function report(
   }
 }
 
+type PaintBootParts = { rolls: Rolls; seconds: number; done: number };
+
 /**
  * A machine starting up, `done` of the way from 0 to 1, before any game is
  * known: garbage first, the net for a moment, and then its parts by turns.
  */
 export function paintBoot(
-  parts: { rolls: Rolls; seconds: number; done: number },
+  parts: PaintBootParts,
   glass: Glass,
 ): void {
   const { seconds, done } = parts;

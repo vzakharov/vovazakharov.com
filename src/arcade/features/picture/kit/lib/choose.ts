@@ -1,5 +1,5 @@
-import type { Design } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design } from '@/arcade/entities/game';
 
 import type { ChipName } from '../../hardware';
 

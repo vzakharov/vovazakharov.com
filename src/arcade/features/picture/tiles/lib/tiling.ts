@@ -50,11 +50,11 @@ function cornered(
   if (isOpenAcross && isOpenAlong) {
     if (x >= round || y >= round) return Math.min(x, y);
     const [dx, dy] = [round - x - 0.5, round - y - 0.5];
-    return round - Math.sqrt(dx * dx + dy * dy);
+    return round - Math.hypot(dx, dy);
   }
   if (isOpenAcross) return x;
   if (isOpenAlong) return y;
-  return isOpenAslant ? Math.sqrt(x * x + y * y) : Number.POSITIVE_INFINITY;
+  return isOpenAslant ? Math.hypot(x, y) : Number.POSITIVE_INFINITY;
 }
 
 /** Tiles whose outer corners are cut to a round of `round` dots. */

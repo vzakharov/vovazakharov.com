@@ -1,6 +1,6 @@
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
-import { type Spot, speckle } from '../../canvas';
+import { speckle,type Spot } from '../../canvas';
 import { INK, inkOf, SLOT } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Mark } from '../../scene';

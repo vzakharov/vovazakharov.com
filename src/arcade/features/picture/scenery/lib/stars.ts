@@ -3,8 +3,8 @@ import {
   type Canvas,
   dot,
   modulo,
-  type Spot,
   speckle,
+  type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
 

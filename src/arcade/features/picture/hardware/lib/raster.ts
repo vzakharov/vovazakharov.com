@@ -143,11 +143,9 @@ export function clash({ colours, quiet }: Palette): Develop {
           const count = (counts[ink] ?? 0) + Math.max(weight, 1);
           counts[ink] = count;
           if (weight > 0 && count > most) [best, most] = [ink, count];
-          if (weight === 0 && ink !== INK.black && count > behinds) {
-            if ((ink & 7) !== SLOT.dark || ink < ROW.scared * 8) {
+          if (weight === 0 && ink !== INK.black && count > behinds && ((ink & 7) !== SLOT.dark || ink < ROW.scared * 8)) {
               [behind, behinds] = [ink, count];
             }
-          }
         }
         const paper = behinds === 0 ? back : (table[behind] ?? back);
         const lit = table[best] ?? 0;

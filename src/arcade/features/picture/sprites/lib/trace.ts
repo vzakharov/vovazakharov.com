@@ -42,8 +42,8 @@ function loopsOf(
 /** How far `point` is from the line through `from` and `to`. */
 function astray([x, y]: Point, [fx, fy]: Point, [tx, ty]: Point): number {
   const [dx, dy] = [tx - fx, ty - fy];
-  const long = Math.sqrt(dx * dx + dy * dy);
-  if (long === 0) return Math.sqrt((x - fx) ** 2 + (y - fy) ** 2);
+  const long = Math.hypot(dx, dy);
+  if (long === 0) return Math.hypot((x - fx), (y - fy));
   return Math.abs(dx * (y - fy) - dy * (x - fx)) / long;
 }
 

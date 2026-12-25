@@ -1,5 +1,5 @@
-import type { Design, Words } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design, Words } from '@/arcade/entities/game';
 
 import {
   type GunName,
@@ -25,6 +25,9 @@ import { type Layout, layoutOf } from './layout';
 
 /** What a picture of a machine is made for: its game, what is said of it, and its dice. */
 export type Machine = { design: Design; words: Words; rolls: Rolls };
+
+/** What is not left to the dice: hardware or a view asked for by name. */
+export type Fixed = { chip?: ChipName; view?: View };
 
 /** All that is a machine's own in how it looks. */
 export type Kit = Machine & {
@@ -80,12 +83,10 @@ const letteringOf = (rolls: Rolls, isSmall: boolean): Lettering => ({
 });
 
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
-export function kitOf(
-  machine: Machine,
-  fixed: { chip?: ChipName; view?: View } = {},
-): Kit {
+export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
   const { design, words, rolls } = machine;
-  const { chip, view } = { ...chosen(design, rolls), ...fixed };
+  const own = chosen(design, rolls);
+  const [chip, view] = [fixed.chip ?? own.chip, fixed.view ?? own.view];
   const { gun, wide, tall } = CHIPS[chip];
   const guns: readonly GunName[] =
     chip === 'board' ? ['steps', 'steps', 'four', 'free'] : [gun];

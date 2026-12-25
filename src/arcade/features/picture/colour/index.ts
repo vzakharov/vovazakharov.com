@@ -1,4 +1,4 @@
-export { GUNS, type GunName } from './lib/guns';
+export { type GunName,GUNS } from './lib/guns';
 export { type Hour, type Palette, paletteOf } from './lib/palette';
 export {
   FACE,

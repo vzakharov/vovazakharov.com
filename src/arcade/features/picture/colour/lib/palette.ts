@@ -1,5 +1,5 @@
-import type { Design, Kind, KindId } from '@/arcade/entities/game';
 import type { Rolls } from '@/arcade/shared/rolls';
+import type { Design, Kind, KindId } from '@/arcade/entities/game';
 
 import { FIRST, WISHES } from '../config/wishes';
 import { FACE, INK, ROW, ROWS, SKY, SLOT, type Slot } from '../model/inks';

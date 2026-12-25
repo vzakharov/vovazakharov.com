@@ -127,7 +127,7 @@ function reach(
       const [gx, gy] = [px - dx * along, py - dy * along];
       const [ax, ay] = [Math.abs(gx), Math.abs(gy)];
       const far = {
-        round: Math.sqrt(gx * gx + gy * gy),
+        round: Math.hypot(gx, gy),
         square: Math.max(ax, ay),
         diamond: Math.max(ax, ay, (ax + ay) * 0.72),
       }[pen];

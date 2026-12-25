@@ -334,7 +334,7 @@ const letter = ({ step }: Growth): Part[] => [
 /** A sign of no known tongue. */
 const mark = ({ among, step }: Growth): Part[] => {
   const pulse = step % 2 === 0 ? second : light;
-  return among<readonly Part[]>('sign', [
+  return [...among<readonly Part[]>('sign', [
     [
       oval(0, 0, 0.88),
       oval(0, 0, 0.62, 0.62, 0),
@@ -379,7 +379,7 @@ const mark = ({ among, step }: Growth): Part[] => {
       box(0, 0, 0.6, 0.6, 0),
       limb([-0.3, 0.3], [0.3, -0.3], 0.14, pulse),
     ],
-  ]).slice();
+  ])];
 };
 
 const tooth = (x: number, y: number): Part => oval(x, y, 0.25, 0.22);
