@@ -8,7 +8,7 @@ import { sheetKey } from '@/cube/entities/world';
 /** What every drawing is kept under, before whose it is and the key of its sheet. */
 const KEPT_UNDER = 'cube.jotted/';
 
-/** What the drawings of public ID `player` are kept under, before the key of each one's sheet. */
+/** What the drawings of public ID `player` are kept under. */
 const keptOf = (player: string): string => `${KEPT_UNDER}${player}/`;
 
 /** What is on a blank sheet, one value for all of them. */
@@ -75,9 +75,9 @@ function keptIn(storage: Storing): Drawn {
 /**
  * What the player has drawn on their own sheets and which of those was out
  * last. The drawings stay in the browser's storage, which `storageOf` answers
- * with, filed under whoever `playerOf` says is playing, until they are pinned;
- * a browser that refuses it, by throwing or by being full, has them until the
- * page closes, and so it is with nobody signed in.
+ * with, filed under the public ID that `playerOf` does, until they are pinned.
+ * With nobody signed in, or a storage that throws or is full, they last until
+ * the page closes.
  */
 export function openJottings(
   storageOf: () => Storing,

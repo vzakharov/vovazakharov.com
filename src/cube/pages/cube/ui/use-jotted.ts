@@ -10,7 +10,7 @@ export const jottings = openJottings(
   () => heldNow().identity?.id ?? null,
 );
 
-// Deleting a player's data takes what they drew and never pinned with it.
+// The privacy page promises that deleting a player's data takes their unpinned drawings too.
 subscribe(() => {
   const { step } = heldNow();
   if (step.at === 'erased' && step.player !== null)
