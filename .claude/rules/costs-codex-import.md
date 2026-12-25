@@ -44,3 +44,7 @@ EOF
 price entry needs only its own provider's write rates (`lib/prices.py`), so the
 `Stop` hook's rows stay byte-identical to the source's. `append_row`'s
 `reconcile` is this script's alone; every other writer passes none.
+
+For a read-only tree total or a visible-history estimate, follow the
+[Codex usage and replay guide](../costs/replay/README.md). Only measured exports
+are eligible for this import path.
