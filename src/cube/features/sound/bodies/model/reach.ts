@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clamp01 } from '@/scene/shared/lib/ease';
 
 import { SCREAM_CARRIES } from '@/cube/shared/backend-protocol';
@@ -32,7 +34,7 @@ export type Law = {
 const EDGE = 0.3;
 
 /**
- * How each thing about a body or a shower carries. The scream crosses a dozen
+ * How each thing about a body, a shower or an arcade machine carries. The scream crosses a dozen
  * rooms, so it is followed by ear; a revenant's step not quite three, and it
  * clears a room's hum some five seconds before the revenant reaches whoever
  * stands still.
@@ -47,6 +49,7 @@ export const LAWS = {
   hunting: { close: 0.9, halfAt: 1.2, carries: 2.9, through: 0.6 },
   stinger: { close: 0.75, halfAt: 1.6, carries: 5, through: 0.5 },
   water: { close: 0.4, halfAt: 1, carries: 5, through: 0.6 },
+  machine: { close: 0.4, halfAt: 0.45, carries: 2.6, through: 0.35 },
 } as const satisfies Record<string, Law>;
 
 /** How loud what carries by `law` is at `from`. */
@@ -73,6 +76,13 @@ export const cutoffAt = ({ sidesOff, walls }: Reach): number =>
 /** The share of it that is the rooms between answering, 0 to 1. */
 export const reverbAt = ({ sidesOff }: Reach): number =>
   clamp01(0.3 + 0.35 * sidesOff);
+
+/** How a source at `from` is placed for the ear, whatever its level. */
+export const placedFrom = (from: Reach) => ({
+  ...pick(from, 'position'),
+  dulledAt: cutoffAt(from),
+  reverb: reverbAt(from),
+});
 
 /** From how far off a revenant hushes the room, in room sides, and how far down. */
 const HUSHED_FROM = 2.2;

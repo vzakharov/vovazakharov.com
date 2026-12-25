@@ -170,6 +170,50 @@ next:
 - **Alley Cat, Livingstone**: one room of each is sayable. Several screens with
   a door between them are not, nor a pole to vault with.
 
+On my having said that joining several rooms into one game is a bigger job:
+
+> you sure? can't it be expressed idiomatically as smth like if you do this
+> stuff rebuilds like this (i'm thinking out loud, but you might find an
+> idiomatic way better)
+
+He is right: a room is a sentence, so a game of several rooms is a sentence with
+sentences in it, and needs no map. Two words:
+
+- **`then`**: winning rebuilds the place as the next sentence, score and lives
+  carried over. Donkey Kong's screens; Livingstone.
+- **`enter`**, a change link whose cause is a whole sentence in brackets: a
+  thing wanted is a door, touching it sets the place aside and builds the one
+  inside, winning there does to the door what the link was to do, losing costs a
+  life and puts the player back out. Alley Cat's windows:
+  `gather by enter (gather by touch against hunters as run in rooms) against hunters and drifters as run in ledges`.
+
+The world becomes a stack of worlds in the one buffer, so the planner's copy
+stays a copy; every room is a whole game, so the critic can judge each by itself
+before the lot. Not said by it: a chase that goes on through a door. The lead
+builds it, beside the laws agent.
+
+> btw, how much is the variety (or whatever the right term is) of the games?
+> like we can have a million games (I don't think you answered how many there
+> will be in total btw?), but will these be actually different, or like those
+> "1000 in 1" cartridges?
+
+Measured as somebody walking from machine to machine, over 20,000 throws before
+the critic and before the new laws; "the same job" is aim, way to it and body
+alike, "the same sentence" is all but the numbers, which is what a "1000 in 1"
+cartridge sells:
+
+| machines tried | same job as an earlier one, whole scale | at strangeness 1 | same sentence, whole scale | at strangeness 1 |
+| -------------- | --------------------------------------- | ---------------- | -------------------------- | ---------------- |
+| 30             | 14%                                     | 8%               | 3%                         | 0%               |
+| 100            | 32%                                     | 15%              | 8%                         | 0.1%             |
+| 1000           | 64%                                     | 48%              | 27%                        | 0.6%             |
+
+In the cube as it stands there are about 4.5 × 10^37 machines, one in forty of
+1.8 × 10^39 rooms. What the count does not see is how alike all of them feel for
+being one engine: one screen, things that meet. So a new law counts for more
+than any number of new games, and the repeats at the known end are the 26 known
+games being few.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

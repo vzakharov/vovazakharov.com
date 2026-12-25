@@ -2,7 +2,7 @@ import { YOU } from '@/arcade/entities/game';
 
 import { type Canvas, fill, frame, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
+import { CRUMB, type Kit } from '../../kit';
 import type { Shown } from './actors';
 
 /** Paints all of the board, `side` dots to a cell, its corner at `at`; in the dark no more than the player. */
@@ -26,7 +26,7 @@ export function layRadar(
   const isDark = design.laws.dark > 0;
   const [left, top] = [map.x + 1, map.y + 1];
   for (const [cell, kind] of scene.world.tiles.entries()) {
-    if (kind === 0 || isDark || cast[kind]?.reach === 0.55) continue;
+    if (kind === 0 || isDark || cast[kind]?.reach === CRUMB) continue;
     const isLaid = cast[kind]?.texture !== null;
     fill(
       canvas,

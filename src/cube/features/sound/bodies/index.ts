@@ -6,5 +6,11 @@ export {
   type HeardShower,
   type Living,
 } from './model/bodies';
-export type { Follower, Following, LetGo } from './model/follower';
-export type { Bearings, Reach } from './model/reach';
+export type { Follower, Following, LetGo, Movable } from './model/follower';
+export {
+  type Bearings,
+  LAWS,
+  levelAt,
+  placedFrom,
+  type Reach,
+} from './model/reach';

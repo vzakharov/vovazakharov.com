@@ -1,6 +1,7 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Chip } from '../../chip';
+import type { Stepped } from '../../steps';
 import {
   CIRCUIT_KINDS,
   KIND_WEIGHTS,
@@ -11,13 +12,13 @@ import { METRE_NAMES, type MetreName, METRES } from '../config/metres';
 import { MODE_NAMES, type ModeName, MODES, type Temper } from '../config/modes';
 import type { Scaled } from '../lib/scale';
 import { type Jingle, jinglesOf } from './jingles';
-import { drawn, type Motif } from './motif';
+import { drawn } from './motif';
 import type { Ground, Pace, Passage } from './note';
 import { heartOf, phasesOf, scareOf, sirenOf } from './pulses';
 import { barOf, paletteOf } from './rhythm';
 import { shared } from './share';
 import { suited } from './temper';
-import { tuneOf } from './tune';
+import { type Material, tuneOf } from './tune';
 
 /** All the music one machine has. */
 export type Score = Scaled & {
@@ -49,11 +50,48 @@ function paceOf({ haste, threat, calm }: Temper, rolls: Rolls): Pace {
   return { easy, pressed: easy * (0.72 + 0.08 * rolls.share('pressed')) };
 }
 
-/** What a machine without a tune makes its jingles of. */
-function bareMotif({ metre }: Ground, rolls: Rolls): Motif {
+/** `loop` of a machine without a tune, and what its jingles are made of. */
+function bare(
+  loop: readonly Passage[],
+  { metre }: Ground,
+  rolls: Rolls,
+): Material {
   const bar = barOf(metre, paletteOf(rolls, 0.45), rolls, 0);
   const says = drawn(bar, rolls);
-  return { says, answers: says };
+  return { motif: { says, answers: says }, loop };
+}
+
+function* materialOf(
+  kind: ScoreKind,
+  ground: Ground & { pace: Pace },
+  temper: Temper,
+  rolls: Rolls,
+): Stepped<Material> {
+  const { scale } = ground;
+  const own = rolls.under('bare');
+  switch (kind) {
+    case 'tune':
+    case 'groove':
+    case 'round':
+    case 'drift': {
+      return yield* tuneOf(kind, ground, temper, rolls);
+    }
+    case 'phases': {
+      return bare(phasesOf(ground, rolls), ground, own);
+    }
+    case 'heart': {
+      return bare(heartOf(scale, rolls), ground, own);
+    }
+    case 'hush': {
+      return bare(heartOf(scale, rolls, 0.3), ground, own);
+    }
+    case 'siren': {
+      return bare(sirenOf(scale, rolls), ground, own);
+    }
+    default: {
+      throw new TypeError(`Not a score: ${String(kind satisfies never)}`);
+    }
+  }
 }
 
 /**
@@ -61,12 +99,12 @@ function bareMotif({ metre }: Ground, rolls: Rolls): Motif {
  * `beat` is how many seconds a step takes in a game that goes in beats, null
  * in any other.
  */
-export function scoreOf(
+export function* scoreOf(
   temper: Temper,
   chip: Chip,
   beat: number | null,
   rolls: Rolls,
-): Score {
+): Stepped<Score> {
   const kind = rolls.weighed(
     'kind',
     SCORE_KINDS.filter(
@@ -91,33 +129,12 @@ export function scoreOf(
         : free
       : { easy: beat, pressed: beat };
 
-  const made = ((): { motif: Motif; loop: Passage[] } => {
-    const own = rolls.under(kind);
-    const motif = () => bareMotif(ground, rolls.under('bare'));
-    switch (kind) {
-      case 'tune':
-      case 'groove':
-      case 'round':
-      case 'drift': {
-        return tuneOf(kind, { ...ground, pace }, temper, own);
-      }
-      case 'phases': {
-        return { motif: motif(), loop: phasesOf({ ...ground, pace }, own) };
-      }
-      case 'heart': {
-        return { motif: motif(), loop: heartOf(scale, own) };
-      }
-      case 'hush': {
-        return { motif: motif(), loop: heartOf(scale, own, 0.3) };
-      }
-      case 'siren': {
-        return { motif: motif(), loop: sirenOf(scale, own) };
-      }
-      default: {
-        throw new TypeError(`Not a score: ${String(kind satisfies never)}`);
-      }
-    }
-  })();
+  const { motif, loop } = yield* materialOf(
+    kind,
+    { ...ground, pace },
+    temper,
+    rolls.under(kind),
+  );
 
   const one = ({ stepCount: steps, tempo: its, notes }: Passage): Passage => ({
     stepCount: steps,
@@ -131,7 +148,7 @@ export function scoreOf(
     ),
   });
   const { coin, start, won, lost, hurry } = jinglesOf(
-    made.motif,
+    motif,
     ground,
     pace.easy,
     rolls.under('jingles'),
@@ -146,7 +163,7 @@ export function scoreOf(
       !isPulse && beat === null && rolls.happens('swings', 0.22)
         ? 0.2 + 0.15 * rolls.share('swing')
         : 0,
-    loop: made.loop.map((passage) => one(passage)),
+    loop: loop.map((passage) => one(passage)),
     scared: one(scareOf(scale, rolls.under('scared'))),
     jingles: {
       coin: one(coin),

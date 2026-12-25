@@ -2,16 +2,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithId } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Machine, Play, Slot } from '@/arcade/widgets/machine';
+import type { Machine, Play } from '@/arcade/widgets/machine';
 
 import type { Pose } from '@/cube/entities/world';
+import type { Speaker } from '@/cube/features/sound';
 
 import { glidedTo, seatAt, takenFrom } from '../lib/seat';
 import type { StandingMachine } from '../lib/standing-machines';
 import { bindPad, type Pad } from './arcade-pad';
-
-/** Where a play is heard, null until the page may sound. */
-export type Speaker = { context: AudioContext; out: AudioNode };
 
 /** The machine somebody plays, as its cabinet is drawn for them. */
 export type Played = WithId & {
@@ -72,7 +70,7 @@ type Sitting = {
 
 /** The one player's place before a machine; `machineAt` is where its games are, `speaker` where they are heard. */
 export function seatFor(
-  machineAt: (slot: Slot) => Machine,
+  machineAt: (standing: StandingMachine) => Machine,
   speaker: () => Speaker | null,
 ): Seat {
   let sitting: Sitting | null = null;
@@ -93,8 +91,7 @@ export function seatFor(
       now.play = null;
     }
     if (now.play === null && now.isWanted && !now.isLeaving) {
-      const { context = null, out = null } = speaker() ?? {};
-      now.play = machineAt(now.at.slot).play(context, out);
+      now.play = machineAt(now.at).play(speaker());
       now.isWanted = now.play === null;
       now.over = 0;
     }

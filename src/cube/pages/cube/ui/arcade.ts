@@ -1,7 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { blankGlass } from '@/arcade/shared/glass';
-import { createMachines, type Machines } from '@/arcade/widgets/machine';
+import {
+  createMachines,
+  type Machine,
+  type Machines,
+} from '@/arcade/widgets/machine';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
@@ -13,9 +17,11 @@ import {
 
 import { type Awake, awakeFor, dueAt } from '../lib/awake';
 import { forward } from '../lib/camera';
+import { floorGlyphs } from '../lib/floor-glyphs';
 import { controlsOf } from '../lib/panel-controls';
 import type { StandingMachine } from '../lib/standing-machines';
-import { seatFor, type Sitter, type Speaker } from './arcade-seat';
+import { seatFor, type Sitter } from './arcade-seat';
+import { callersOf, type Ears } from './arcade-sound';
 import { type Glasses, MARQUEE } from './glasses';
 
 /** The machines of the rooms drawn from room `frame`, for an eye `at` one instant. */
@@ -58,13 +64,20 @@ const eager = (awake: readonly Awake[], glasses: Glasses): readonly Awake[] =>
 
 /**
  * The arcade machines in the rooms drawn, and the player's place before the one
- * they play, heard at `speaker`. Nothing is made until the first of them is in
+ * they play, heard through `ears`, null for a page in silence. Nothing is made until the first of them is in
  * sight.
  */
-export function openArcade(speaker: () => Speaker | null): Arcade {
+export function openArcade(ears: Ears | null): Arcade {
   let made: Machines | null = null;
   const machinesMade = (): Machines => (made ??= createMachines());
-  const seat = seatFor((slot) => machinesMade().at(slot), speaker);
+  /** What each floor writes its machines' letters as. */
+  const glyphs = new Map<number, ReturnType<typeof floorGlyphs>>();
+  const machineAt = ({ slot, cabinet: { room } }: StandingMachine): Machine => {
+    if (!glyphs.has(room.n)) glyphs.set(room.n, floorGlyphs(room.n));
+    return machinesMade().at(slot, glyphs.get(room.n));
+  };
+  const seat = seatFor(machineAt, () => ears?.speaker() ?? null);
+  const callers = ears === null ? null : callersOf(ears, machineAt);
   const picture = blankGlass();
   const name = blankGlass(MARQUEE.wide, MARQUEE.tall);
   /** When each machine awake was last painted, on this page's own clock. */
@@ -113,10 +126,10 @@ export function openArcade(speaker: () => Speaker | null): Arcade {
     for (const id of dueAt(awake, painted, begun)) {
       const standingThere = machines.get(id);
       if (standingThere === undefined) continue;
-      const machine = machinesMade().at(standingThere.slot);
+      const machine = machineAt(standingThere);
       machine.show(epochMs, picture);
       glasses.paint(id, picture);
-      const isReady = machine.isReady();
+      const isReady = machine.held() !== null;
       if (isReady && !glasses.isTitled(id)) {
         machine.marquee(name);
         glasses.title(id, name);
@@ -128,8 +141,9 @@ export function openArcade(speaker: () => Speaker | null): Arcade {
 
   return {
     frame: (sight) => {
-      const { frame, at: pose, glasses } = sight;
+      const { frame, at: pose, glasses, epochMs } = sight;
       standing = sight.machines;
+      callers?.hear(standing, pose, epochMs, seat.played()?.id ?? null);
       if (standing.length === 0 && uploaded === null) return [];
       const { eye } = eyeInFrame(frame, pose);
       const looking = { eye, looks: forward(pose) };
@@ -158,6 +172,7 @@ export function openArcade(speaker: () => Speaker | null): Arcade {
     quit: seat.dispose,
     dispose: () => {
       seat.dispose();
+      callers?.dispose();
       made?.dispose();
       made = null;
     },

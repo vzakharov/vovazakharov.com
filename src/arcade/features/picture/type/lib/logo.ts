@@ -234,7 +234,7 @@ export function logoOf(
         const from = top + head * lineTall;
         const v = (y + 0.5 - from) / ((foot - head) * lineTall);
         const middle = originX + room.wide / 2;
-        const narrow = stance === 'crawl' ? 0.62 + 0.38 * v : 1;
+        const narrow = stance === 'crawl' ? 0.7 + 0.3 * v : 1;
         const flat = middle + (x + 0.5 - middle) / Math.max(0.3, narrow);
         const u =
           (flat - left) / scale - (lean > 0 ? (1 - v) * slant : -v * slant);

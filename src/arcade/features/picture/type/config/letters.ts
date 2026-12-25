@@ -68,6 +68,13 @@ export const LETTERS: Readonly<Record<string, string>> = {
   '…': '06 06|36 36',
 };
 
+/** Letters whose strokes meet in the middle, where there are two dots for them to meet at. */
+export const EVEN: Readonly<Record<string, string>> = {
+  I: '10 40|20 26|16 46',
+  M: '06 00 12 32 40 46',
+  W: '00 06 14 34 46 40',
+};
+
 /** What stands for a letter the ROM has none of its own for. */
 export const STAND_INS: Readonly<Record<string, string>> = {
   '—': '-',

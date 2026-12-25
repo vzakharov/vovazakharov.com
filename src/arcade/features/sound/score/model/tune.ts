@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rolls } from '@/arcade/shared/rolls';
 
+import type { Stepped } from '../../steps';
 import { type BassName, type Dress, DRESSES } from '../config/kinds';
 import type { Temper } from '../config/modes';
 import { FORMS, LEAVINGS, TELLINGS } from '../config/plans';
@@ -92,12 +93,12 @@ function themeOf(
 }
 
 /** The theme easiest to sing back of a few by dice. */
-function bestTheme(
+function* bestTheme(
   ground: Ground,
   kind: TuneKind,
   busy: number,
   rolls: Rolls,
-): Theme {
+): Stepped<Theme> {
   const bar = stepsOf(ground.metre);
   const tried = (n: number) =>
     themeOf(ground, kind, busy, rolls.under(`try/${String(n)}`));
@@ -110,6 +111,7 @@ function bestTheme(
     const theme = tried(n);
     const hard = hardOf(theme);
     if (hard < least) [best, least] = [theme, hard];
+    if (n % 2 === 1) yield;
   }
   return best;
 }
@@ -169,15 +171,19 @@ const busyOf = (kind: TuneKind, { haste, calm }: Temper, rolls: Rolls) =>
     ? 0.05
     : 0.25 + 0.4 * haste - 0.15 * calm + 0.25 * rolls.share('busy');
 
-/** A tune by dice: what it is made out of, and its parts in the order they go round. */
-export function tuneOf(
+/** What a score is made out of, and its parts in the order they go round. */
+export type Material = { motif: Motif; loop: readonly Passage[] };
+
+/** A tune by dice. */
+export function* tuneOf(
   kind: TuneKind,
   ground: Ground & { pace: Pace },
   temper: Temper,
   rolls: Rolls,
-): { motif: Motif; loop: Passage[] } {
+): Stepped<Material> {
   const { scale, metre, pace } = ground;
-  const theme = bestTheme(ground, kind, busyOf(kind, temper, rolls), rolls);
+  const busy = busyOf(kind, temper, rolls);
+  const theme = yield* bestTheme(ground, kind, busy, rolls);
   const setting = settingOf(kind, ground, temper, rolls.under('setting'));
   const steps = 8 * stepsOf(metre);
 

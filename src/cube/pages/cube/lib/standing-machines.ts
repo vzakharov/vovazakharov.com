@@ -1,6 +1,6 @@
 import { scaled, unit3 } from '@/gpu/shared/view';
 
-import type { Slot } from '@/arcade/widgets/machine';
+import type { Slot } from '@/arcade/entities/game';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import {
