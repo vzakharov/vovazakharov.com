@@ -183,6 +183,9 @@ const FRESH: InHand = {
   guest: null,
 };
 
+/** Where a mannequin's chest is in its room. */
+const CHEST: Vec3 = [0.5, 0.2, 0.5];
+
 /** A hand over what `link` says, and all it shows. */
 function handOf(link: Partial<WorldLink>) {
   const prompts: Array<MatchesPrompt | null> = [];
@@ -197,6 +200,13 @@ function handOf(link: Partial<WorldLink>) {
   );
   return { hand, prompts };
 }
+
+/** What a hand with a fresh match shows at `target`, over what `link` says. */
+const shownWith = (link: Partial<WorldLink>, target: Vec3 | null) => {
+  const { hand, prompts } = handOf(link);
+  hand.follow({ ...PLAYER, match: FRESH }, { aim: null, target });
+  return prompts.at(-1);
+};
 
 /** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
 const lineWith = (
@@ -281,22 +291,21 @@ describe('worldHand with a match in the hands', () => {
   });
 
   it('says how to set a mannequin alight, or that it costs more than there is', () => {
-    const chest: Vec3 = [0.5, 0.2, 0.5];
-    assert.deepEqual(lineWith({}, null, chest), { says: 'short' });
-    assert.deepEqual(lineWith({ state: 'lit' }, null, chest), {
+    assert.deepEqual(lineWith({}, null, CHEST), { says: 'short' });
+    assert.deepEqual(lineWith({ state: 'lit' }, null, CHEST), {
       says: 'short',
     });
     const { hand, prompts } = handOf(holding(fineOf(1), 3));
     const player = { ...PLAYER, match: FRESH };
-    assert.equal(hand.fire(chest, player), true);
+    assert.equal(hand.fire(CHEST, player), true);
     assert.equal(hand.fire(null, player), true);
-    hand.follow(player, { aim: null, target: chest });
+    hand.follow(player, { aim: null, target: CHEST });
     assert.deepEqual(prompts.at(-1), {
       line: { says: 'light' },
       tag: { on: 'arson', price: fineOf(1), tax: null },
     });
     const poor = handOf(holding(fineOf(1) - 1, 3)).hand;
-    assert.equal(poor.fire(chest, player), false);
+    assert.equal(poor.fire(CHEST, player), false);
   });
 
   it('takes out the box of a key, passing the empties by', () => {
@@ -339,17 +348,10 @@ describe('worldHand with a match in the hands', () => {
 
 describe('worldHand of a player who owes a tax', () => {
   const TAX = 20;
-  const chest: Vec3 = [0.5, 0.2, 0.5];
   const owing = (balance: number, ...counts: number[]) => ({
     ...holding(balance, ...counts),
     owed: () => ({ price: TAX }),
   });
-  /** What a hand with a fresh match shows at `target`, over what `link` says. */
-  const shownWith = (link: Partial<WorldLink>, target: Vec3 | null) => {
-    const { hand, prompts } = handOf(link);
-    hand.follow({ ...PLAYER, match: FRESH }, { aim: null, target });
-    return prompts.at(-1);
-  };
 
   it('says it with the price of what is in reach, unless the purse runs to the price alone', () => {
     const price = matchboxPriceOf(1, 2);
@@ -377,11 +379,11 @@ describe('worldHand of a player who owes a tax', () => {
 
   it('has it paid before the fine, by the match struck for it', () => {
     const fine = { on: 'arson', price: fineOf(1), tax: TAX };
-    assert.deepEqual(shownWith(owing(fineOf(1) + TAX, 3), chest), {
+    assert.deepEqual(shownWith(owing(fineOf(1) + TAX, 3), CHEST), {
       line: { says: 'light' },
       tag: fine,
     });
-    assert.deepEqual(shownWith(owing(fineOf(1) + TAX - 1, 3), chest), {
+    assert.deepEqual(shownWith(owing(fineOf(1) + TAX - 1, 3), CHEST), {
       line: { says: 'short' },
       tag: fine,
     });

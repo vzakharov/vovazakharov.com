@@ -270,6 +270,7 @@ export function CubeCanvas({
   const isRead = floor !== null && !paused;
   /** Whether nothing the player opened is over it. */
   const isUncovered = offer === null && !inventoryOpen;
+  const prompt = isUncovered ? matches : null;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -326,8 +327,7 @@ export function CubeCanvas({
         )}
       </Atlas>
       <HungLines
-        {...{ isRead }}
-        prompt={isUncovered ? matches : null}
+        {...{ prompt, isRead }}
         isTaxRead={isRead && isUncovered}
         onBack={goOn}
         isHome={visit.start?.ashore === null}
@@ -337,7 +337,7 @@ export function CubeCanvas({
         {...{ boxes, presses, out }}
       />
       <Hint
-        line={(isUncovered ? matches?.line : null) ?? null}
+        line={prompt?.line ?? null}
         {...{ pill, isHandsUp }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}
