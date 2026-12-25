@@ -22,6 +22,7 @@ import {
 } from '../../chip';
 import { type Effect, type Effects, effectsOf } from '../../effects';
 import { type Score, scoreOf, temperOf } from '../../score';
+import type { Stepped } from '../../steps';
 import { LEVELS, TRIMS } from '../config/levels';
 
 /** Everything of a machine's sound but the playing of it. */
@@ -67,9 +68,13 @@ function keeper(most: number): (name: string, make: () => Samples) => Samples {
 }
 
 /** The rig of a machine that holds `design`, by its dice. */
-export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
+export function* rigOf(
+  design: Design,
+  rolls: Rolls,
+  rate: number,
+): Stepped<Rig> {
   const chip = chipOf(rolls.under('chip'));
-  const score = scoreOf(
+  const score = yield* scoreOf(
     temperOf(design),
     chip,
     design.laws.time === 'beat' ? BEAT_STEP : null,
@@ -106,11 +111,13 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
         gain * asked.loudShare,
       );
   };
-  const band = {
-    lead: player('lead'),
-    chord: player('chord'),
-    bass: player('bass'),
-  };
+  const lead = player('lead');
+  yield;
+  const chord = player('chord');
+  yield;
+  const bass = player('bass');
+  yield;
+  const band = { lead, chord, bass };
   const kit = kitOf(chip, rolls.under('kit'));
   const drumsGain = gainOf('drums', sounded(kit.snare));
   const keep = keeper(KEPT * rate);

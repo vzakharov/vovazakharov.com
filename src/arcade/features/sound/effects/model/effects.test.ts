@@ -7,6 +7,7 @@ import { type Design, HAPPENINGS } from '@/arcade/entities/game';
 import { chipOf, type Row } from '../../chip';
 import { EVERYTHING } from '../../games.test-kit';
 import { scoreOf } from '../../score';
+import { finished } from '../../steps';
 import { type Effect, type Effects, effectsOf } from './effects';
 
 const TEMPER = { threat: 0.4, haste: 0.4, calm: 0.4, puzzle: 0.4 };
@@ -17,7 +18,7 @@ const [YOURS, FOE] = [0, 5];
 function effectsFor(machine: string, design: Design = EVERYTHING): Effects {
   const rolls = rollsOf(machine);
   const chip = chipOf(rolls.under('chip'));
-  const { scale } = scoreOf(TEMPER, chip, null, rolls.under('score'));
+  const { scale } = finished(scoreOf(TEMPER, chip, null, rolls.under('score')));
   return effectsOf(design, chip, scale, rolls.under('effects'));
 }
 

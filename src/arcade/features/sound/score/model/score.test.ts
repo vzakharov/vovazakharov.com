@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { rollsOf } from '@/arcade/shared/rolls';
 
 import { chipOf } from '../../chip';
+import { finished } from '../../steps';
 import type { Note, Passage } from './note';
 import { type Score, scoreOf } from './score';
 
@@ -12,7 +13,9 @@ const MACHINES = Array.from({ length: 80 }, (_, n) => String(n));
 
 const chipFor = (machine: string) => chipOf(rollsOf(machine).under('chip'));
 const scoreFor = (machine: string, beat: number | null = null): Score =>
-  scoreOf(TEMPER, chipFor(machine), beat, rollsOf(machine).under('score'));
+  finished(
+    scoreOf(TEMPER, chipFor(machine), beat, rollsOf(machine).under('score')),
+  );
 
 const passagesOf = ({ loop, scared, jingles }: Score): Passage[] => [
   ...loop,

@@ -62,11 +62,13 @@ export function jinglesOf(
   const top = 3 * beat;
   const falls = Array.from({ length: 5 }, (_, n) => 7 - n);
   return {
-    coin: steady(coin.length + 6, 0.06, [
-      ...coin.map((degree, n) =>
+    coin: steady(
+      coin.length + 6,
+      0.06,
+      coin.map((degree, n) =>
         lead(n, n === coin.length - 1 ? 6 : 1, degree + 7),
       ),
-    ]),
+    ),
     start: steady(
       steps + beat * 2,
       Math.min(each, START / (steps + beat * 2)),

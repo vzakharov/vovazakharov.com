@@ -3,6 +3,7 @@ import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
 import { babble, speakerOf, spoken } from '../../chip';
 import type { Rig } from '../../rig';
+import type { Stepped } from '../../steps';
 import { conductEffects } from './effects';
 import { musicOn } from './music';
 import { type Put, tapeOf } from './tape';
@@ -14,8 +15,8 @@ type Figure = 'coin' | 'start' | 'won' | 'tune' | 'play' | 'says';
 const TUNED = 4.2;
 const EACH = 0.15;
 
-/** What a call sounds like, made a little at a time so that no frame has much to do. */
-export type Making = Generator<undefined, readonly Put[]>;
+/** What a call sounds like. */
+export type Making = Stepped<readonly Put[]>;
 
 /** How a machine calls to whoever passes, as a function of the shared clock. */
 export type Calls = {
@@ -74,14 +75,13 @@ function* overheard(rig: Rig, design: Design, rolls: Rolls): Making {
   return tape.puts;
 }
 
-/** The calls of `rig`'s machine by dice, `name` being what it says, where it speaks. */
+/** The calls of the machine that `rigged` makes the rig of, by dice, `name` being what it says, where it speaks. */
 export function callsOf(
-  rig: Rig,
+  rigged: () => Stepped<Rig>,
   design: Design,
   name: string | undefined,
   rolls: Rolls,
 ): Calls {
-  const { chip, sampleRate: rate, said } = rig;
   const own = rolls
     .shuffled<Figure>('figures', [
       'coin',
@@ -93,13 +93,15 @@ export function callsOf(
       'play',
     ])
     .slice(0, 3);
-  const figures: Figure[] = chip.talks
-    ? ['says', ...own.slice(1), 'says']
-    : own;
   const speaker = speakerOf(rolls.under('speaker'));
   const says = name ?? babble(rolls.under('babble'));
 
   function* made(nth: number): Making {
+    const rig = yield* rigged();
+    const { chip, sampleRate: rate, said } = rig;
+    const figures: Figure[] = chip.talks
+      ? ['says', ...own.slice(1), 'says']
+      : own;
     const figure = rolls.among(`figure/${String(nth)}`, figures);
     if (figure === 'says') {
       const samples = said(spoken(chip, speaker, says, rate));
