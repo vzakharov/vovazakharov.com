@@ -20,6 +20,10 @@ type HandsOn = {
   onEscape: () => void;
 };
 
+/** Whether a key is pressed in a window over the hall. */
+const isAbove = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('[role="dialog"]') !== null;
+
 /** What takes a key for itself: somebody typing, or a control the keyboard has walked to. */
 function isTaken(target: EventTarget | null, bit: number): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -49,6 +53,7 @@ export function handsOn(
     'keydown',
     (event) => {
       const { code, target, ctrlKey, metaKey, altKey } = event;
+      if (isAbove(target)) return;
       if (code === 'Escape') onEscape();
       const bit = keyed(code);
       if (bit === undefined || ctrlKey || metaKey || altKey) return;

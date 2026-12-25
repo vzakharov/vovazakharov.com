@@ -25,9 +25,13 @@ const BORIS = 'B'.repeat(43);
 
 const SCORE = 1240;
 
+const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
+
 type Player = {
   balance?: number;
   isNobody?: boolean;
+  /** Whether a death waits for them in the cube. */
+  isDead?: boolean;
   /** What the world answers; `lost` for nothing. */
   answer?: Denial | null | 'lost';
   /** The scores on the machine before, by Boris. */
@@ -38,6 +42,7 @@ type Player = {
 function lost({
   balance = SCORE_PRICE,
   isNobody = false,
+  isDead = false,
   answer = null,
   before = [],
 }: Player = {}) {
@@ -62,6 +67,7 @@ function lost({
     told: () => told,
     isSignedIn: () => !isNobody,
     purse: () => ({ balance, matchboxes: [], holdings: new Map() }),
+    death: () => (isDead ? { pose: HERE, by: HERE, at: 5 } : null),
     ask: async (command) => {
       asked.push(command);
       await setImmediate();
@@ -99,13 +105,17 @@ describe('the score of a play', () => {
     assert.deepEqual(records.at(SAT_AT, { text: 'another' }), []);
   });
 
-  it('is not charged for to whoever cannot pay, or is nobody', () => {
+  it('is not charged for to whoever cannot pay, is nobody or is dead', () => {
     assert.deepEqual(lost({ balance: SCORE_PRICE - 1 }).offered, {
       asks: 'IT TAKES 9 CUBLES TO KEEP IT',
       record: null,
     });
     assert.deepEqual(lost({ isNobody: true }).offered, {
       asks: 'SIGN IN TO KEEP A SCORE',
+      record: null,
+    });
+    assert.deepEqual(lost({ isDead: true }).offered, {
+      asks: 'YOU ARE DEAD IN THE CUBE',
       record: null,
     });
   });

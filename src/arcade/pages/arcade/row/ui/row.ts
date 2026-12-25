@@ -1,3 +1,4 @@
+import type { Row as Scored } from '@/arcade/shared/scores';
 import type { Held, Machine } from '@/arcade/widgets/machine';
 
 import { type Stand, standIn } from './stand';
@@ -70,9 +71,11 @@ type RowOf = {
   lookFor: (nths: readonly number[]) => void;
   /** What a machine holds has been found, or has changed. */
   onFound: (standing: Standing) => void;
+  /** The scores players have put on the table of a game. */
+  keptIn: (game: Held) => readonly Scored[];
 };
 
-export function rowOf({ machineAt, lookFor, onFound }: RowOf): Row {
+export function rowOf({ machineAt, lookFor, onFound, keptIn }: RowOf): Row {
   const row = new Map<number, Standing>();
 
   const rewind = (standing: Standing): void => {
@@ -97,7 +100,9 @@ export function rowOf({ machineAt, lookFor, onFound }: RowOf): Row {
     look(standing);
     const clock = standing.clock + Math.min(LONGEST, gone);
     standing.clock = clock;
-    stand.show((glass) => machine.show({ sinceTitleMs: clock }, glass));
+    const { game } = standing;
+    const kept = game === null ? [] : keptIn(game);
+    stand.show((glass) => machine.show({ sinceTitleMs: clock }, glass, kept));
   };
   /** Lights the sign of a machine that has a name by now; whether there was one to light. */
   const sign = (standing: Standing): boolean => {

@@ -20,11 +20,14 @@ const PRICE = `${String(SCORE_PRICE)} CUBLES`;
 /** What the glass says to whoever has less than that. */
 const SHORT = `IT TAKES ${PRICE} TO KEEP IT`;
 const SIGN_IN = 'SIGN IN TO KEEP A SCORE';
+/** What it says to whoever has a death waiting for them. */
+const DEAD = 'YOU ARE DEAD IN THE CUBE';
 
 /** What the glass says of a denial, any other but as the last of these. */
 const DENIED: Partial<Record<Denial, string>> = {
   short: SHORT,
   'signed-out': SIGN_IN,
+  dead: DEAD,
   'no-place': 'BETTER SCORES CAME FIRST',
 };
 const UNKEPT = 'THIS ONE CANNOT BE KEPT';
@@ -54,6 +57,7 @@ export function recordsOf(world: WorldLink & WithTold) {
     const isKnown = play.isLost() && play.ticks() <= LONGEST_PLAY;
     if (!isKnown || !isListed(recordedAt(id, play), score)) return null;
     if (!world.isSignedIn()) return { asks: SIGN_IN, record: null };
+    if (world.death() !== null) return { asks: DEAD, record: null };
     // Where the world has yet to say what they have, it says so when it is asked.
     const { balance } = world.purse() ?? { balance: SCORE_PRICE };
     if (balance < SCORE_PRICE) return { asks: SHORT, record: null };

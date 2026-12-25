@@ -1,5 +1,6 @@
 @use 'sass:math';
 @use '../../parts/ui/shapes';
+@use 'plates';
 
 // How far the eye is from the glass of the machines, and how far behind it the
 // wall stands, in hundredths of a machine's width.
@@ -89,6 +90,17 @@ $wall-back: 80;
 
   .world {
     transform: translateX(calc(var(--aside) / -2));
+  }
+}
+
+// Clear of the sign over the machine, and under what is laid out beside it.
+.corner {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+
+  button {
+    @include plates.plate;
   }
 }
 
