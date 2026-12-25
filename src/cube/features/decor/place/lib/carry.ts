@@ -2,8 +2,16 @@ import { plus, type Quad, type Vec3 } from '@/cube/entities/world';
 
 import { spun } from './spin';
 
+/** Something made of quads. */
+export type WithQuads = { quads: Quad[] };
+
 /** Where a point, or which way a direction, of one frame is in another. */
 export type Mapping = (at: Vec3) => Vec3;
+
+const ofFour = (
+  [a, b, c, d]: Quad['corners'],
+  mapping: Mapping,
+): Quad['corners'] => [mapping(a), mapping(b), mapping(c), mapping(d)];
 
 /** `quads` with their corners where `point` has them, facing as `direction` has it. */
 export const carriedQuads = (
@@ -12,15 +20,11 @@ export const carriedQuads = (
   direction: Mapping,
 ): Quad[] =>
   quads.map((quad) => {
-    const each = (
-      [a, b, c, d]: Quad['corners'],
-      mapping: Mapping,
-    ): Quad['corners'] => [mapping(a), mapping(b), mapping(c), mapping(d)];
     return {
       ...quad,
-      corners: each(quad.corners, point),
+      corners: ofFour(quad.corners, point),
       normal: direction(quad.normal),
-      ...(quad.normals && { normals: each(quad.normals, direction) }),
+      ...(quad.normals && { normals: ofFour(quad.normals, direction) }),
     };
   });
 
@@ -30,7 +34,7 @@ export const carriedQuads = (
  * room sides from the wall's left end as one facing it sees it, its back
  * `off` from the wall's line.
  */
-export const against = (
+export const againstWall = (
   side: number,
   start: number,
   off: number,
@@ -55,7 +59,7 @@ export function moved(quads: readonly Quad[], by: Vec3, angle = 0): Quad[] {
  * `quads` without the faces nobody can see: those lying on the floor, and,
  * of a thing `flush` to its wall, those of its back.
  */
-export const seen = (quads: readonly Quad[], flush: boolean): Quad[] =>
+export const unhidden = (quads: readonly Quad[], flush: boolean): Quad[] =>
   quads.filter(({ corners, normal }) => {
     const lies = (axis: 1 | 2) =>
       normal[axis] < -0.99 && corners.every((corner) => corner[axis] < 1e-9);

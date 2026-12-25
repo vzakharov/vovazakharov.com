@@ -23,11 +23,11 @@ export type Mounted = { mount: SignMount };
 /** A room with a board, and where in it the board hangs. */
 export type Hung = InRoomOf & Mounted;
 
-/**
- * A board's size and height, in room sides: its middle `hungAt` over the
- * slab, which is also how tall a post under it stands.
- */
-export type BoardShape = Sized & { hungAt: number };
+/** Hung flat, its middle `hungAt` room sides over the slab. */
+export type HungFlat = { hungAt: number };
+
+/** A board's size and height, in room sides: a post under it is as tall as it hangs high. */
+export type BoardShape = Sized & HungFlat;
 
 /** One side of a room: a wall, a wall with a door, an opening onto a bought room, or open. */
 export type Side = Sided & { is: 'wall' | 'door' | 'bought' | 'open' };

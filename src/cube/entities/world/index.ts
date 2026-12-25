@@ -95,6 +95,7 @@ export {
   boardFacets,
   type BoardShape,
   type Hung,
+  type HungFlat,
   type SignMount,
 } from './model/mount';
 export {
