@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { type Kept, SEEN, type SwitchName } from './sections';
+import { type Kept, SEEN, SWITCHES, type SwitchName } from './sections';
 
 /** Where a browser kept its one map, whoever walked it. */
 const OLD_DATABASE = 'cube-map';
@@ -50,7 +50,7 @@ async function switchesBefore(
   take: (kept: Kept) => Promise<void>,
 ): Promise<void> {
   const old = [];
-  for (const name of ['map', 'run'] as const) {
+  for (const name of SWITCHES) {
     const { key, on, off } = OLD_SWITCHES[name];
     const word = localStorage.getItem(key);
     if (word === on || word === off) old.push({ name, on: word === on, at: 0 });

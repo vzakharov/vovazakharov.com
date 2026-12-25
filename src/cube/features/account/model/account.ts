@@ -1,10 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Refusal } from '@/cube/shared/backend-protocol';
+import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 
 import { forgotten, opened } from './backend';
-import { freshKey, keepKey, keptKey } from './cube-key';
+import { keepKey, keptKey } from './cube-key';
 import { emptyFolder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
@@ -296,7 +296,7 @@ export const confirmErase = (): void => {
 
 /** A fresh cube key, kept in the player's Drive. */
 async function newKey(drive: string): Promise<string> {
-  const key = freshKey();
+  const key = random32();
   await keepKey(drive, key);
   return key;
 }

@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 
-import { BYTES_32 } from '@/cube/shared/backend-protocol';
-
-import { freshKey, keepKey, keptKey } from './cube-key';
+import { keepKey, keptKey } from './cube-key';
 import { emptyFolder, readFile, writeFile } from './drive';
 import { fakeGoogle, TOKEN } from './google.test-kit';
 
@@ -59,13 +57,5 @@ describe('the app folder', () => {
     assert.equal(folder.size, 0);
     assert.equal(changes[0], 'DELETE cube.json');
     await emptyFolder(TOKEN);
-  });
-});
-
-describe('freshKey', () => {
-  it('is 32 bytes in base64url, new each time', () => {
-    const key = freshKey();
-    assert.ok(BYTES_32.safeParse(key).success);
-    assert.notEqual(freshKey(), key);
   });
 });

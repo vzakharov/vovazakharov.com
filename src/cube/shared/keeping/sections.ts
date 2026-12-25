@@ -29,7 +29,7 @@ export const SEEN = z.strictObject({
 export type Seen = z.infer<typeof SEEN>;
 
 /** The switches kept: whether the map shows, and whether the body runs with no Shift held. */
-const SWITCHES = ['map', 'run'] as const;
+export const SWITCHES = ['map', 'run'] as const;
 
 export type SwitchName = (typeof SWITCHES)[number];
 

@@ -6,6 +6,7 @@ import {
   base64url,
   GOOGLE_CLIENT_ID,
   type GOOGLE_REQUEST,
+  random32,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -45,10 +46,6 @@ export function codeOf(answer: string, state: string): string | null {
     );
   return ALLOWED.parse(fields).code;
 }
-
-/** 32 random bytes in base64url. */
-const fresh = (): string =>
-  base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 /**
  * Google's address for one sign-in, `state` naming it and `verifier` making
@@ -91,8 +88,8 @@ export type Asking = { answered: Promise<Proof>; abandon: () => void };
  * cut. Throws when the browser blocks the window all the same.
  */
 export function askGoogle(): Asking {
-  const state = fresh();
-  const verifier = fresh();
+  const state = random32();
+  const verifier = random32();
   const channel = new BroadcastChannel(CHANNEL);
   const opened = window.open('', 'cube-google', 'popup,width=500,height=640');
   if (opened === null) {

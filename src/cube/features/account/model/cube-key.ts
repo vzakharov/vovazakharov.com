@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { base64url, BYTES_32 } from '@/cube/shared/backend-protocol';
+import { BYTES_32 } from '@/cube/shared/backend-protocol';
 
 import { readFile, writeFile } from './drive';
 
@@ -16,7 +16,3 @@ export const keptKey = async (token: string): Promise<string | null> =>
 /** Keeps `key` in the player's Drive, over any key it kept before. */
 export const keepKey = async (token: string, key: string): Promise<void> =>
   writeFile(token, FILE, { key });
-
-/** A new cube key: 32 random bytes. */
-export const freshKey = (): string =>
-  base64url(crypto.getRandomValues(new Uint8Array(32)));
