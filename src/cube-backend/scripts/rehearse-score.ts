@@ -21,9 +21,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { finished } from '@/arcade/shared/steps';
 import { type Log, outcomeOf } from '@/arcade/entities/game';
 
-import { ARCADE_KEY, type Entry } from '@/cube/shared/backend-protocol';
+import {
+  ARCADE_KEY,
+  type Entry,
+  SCORE_PRICE,
+} from '@/cube/shared/backend-protocol';
 import { shownId } from '@/cube/entities/player';
-import { SCORE_PRICE } from '@/cube/entities/world';
 
 import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';

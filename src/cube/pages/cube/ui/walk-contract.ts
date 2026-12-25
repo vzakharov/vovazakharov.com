@@ -1,4 +1,5 @@
-import type { Held, Signed, SignKind } from '@/cube/entities/world';
+import type { Held } from '@/cube/entities/ledger';
+import type { Signed, SignKind } from '@/cube/entities/world';
 import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';

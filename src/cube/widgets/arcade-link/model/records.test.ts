@@ -11,9 +11,9 @@ import {
   LONGEST_PLAY,
   overlaid,
   type Recorded,
+  SCORE_PRICE,
 } from '@/cube/shared/backend-protocol';
 import { shownId } from '@/cube/entities/player';
-import { SCORE_PRICE } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
 
 import { playSaid, SAT_AT } from './fake-seats';

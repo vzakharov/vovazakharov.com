@@ -7,10 +7,10 @@ import {
   type Denial,
   LONGEST_PLAY,
   type Recorded,
+  SCORE_PRICE,
   scoresAt,
 } from '@/cube/shared/backend-protocol';
 import { shownId } from '@/cube/entities/player';
-import { SCORE_PRICE } from '@/cube/entities/world';
 import type { WithTold, WorldLink } from '@/cube/features/link';
 
 import type { Playing } from './playing';

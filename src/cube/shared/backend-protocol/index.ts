@@ -9,10 +9,13 @@ export {
   MATCHBOX_HOLDS,
   overlaid,
   type Recorded,
+  SCORE_PRICE,
   type ScoredAt,
   scoresAt,
+  type Sold,
   thingOf,
   type ToldGame,
+  type WithSold,
   type Writing,
 } from './ledger';
 export {

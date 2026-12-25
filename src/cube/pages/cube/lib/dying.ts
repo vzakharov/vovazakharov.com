@@ -7,8 +7,8 @@ import type { Death, Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { shortTurn } from '@/cube/shared/lib/turn';
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   type InRoom,
   offTo,
   type Pose,

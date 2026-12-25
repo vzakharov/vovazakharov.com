@@ -11,9 +11,9 @@ import {
   ARCADE_KEY,
   LONGEST_PLAY,
   type Recorded,
+  SCORE_PRICE,
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import { SCORE_PRICE } from '@/cube/entities/world';
 
 import type { Playing } from '@/cube-backend/entities/presence';
 

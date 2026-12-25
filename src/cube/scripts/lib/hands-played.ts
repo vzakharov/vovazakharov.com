@@ -1,10 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import {
   type Find,
   portalNear,
   type Pose,
-  UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet, POINTS_WITHIN } from '@/cube/features/happenings';

@@ -7,9 +7,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
 import { Cubles } from '@/cube/entities/cubles';
+import type { Holdings } from '@/cube/entities/ledger';
 import {
   calledAs,
-  type Holdings,
   HOME_TAX,
   type InRoomOf,
   type Lots,

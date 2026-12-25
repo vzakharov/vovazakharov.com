@@ -15,7 +15,7 @@ import {
   alteredBy,
   type Purse,
   purseOf,
-} from '@/cube/entities/world';
+} from '@/cube/entities/ledger';
 
 import { type Spent, spentAfter } from './spent';
 

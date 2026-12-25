@@ -1,3 +1,5 @@
+import type { WithSold } from '@/cube/shared/backend-protocol';
+
 import type { Doored } from './doorway';
 import type { Placed } from './frame';
 import { walledRooms } from './geometry';
@@ -8,7 +10,6 @@ import {
   boardPost,
   type BoardShape,
   farSide,
-  type Mounted,
   type Side,
   sidesOf,
   type SignMount,
@@ -34,17 +35,6 @@ export type Signed = InRoomOf & { sign: Sign };
 /** Whether the room of a sign of `kind` is bought. */
 export const isSold = (kind: SignKind): kind is 'yours' | 'theirs' =>
   kind === 'yours' || kind === 'theirs';
-
-/** Rooms bought, by `roomKey`, each where its sign hung. */
-export type Holdings = ReadonlyMap<string, SignMount>;
-
-/**
- * The rooms anybody has bought, by `roomKey`, each with its sign and the
- * public ID it went to.
- */
-export type Sold = ReadonlyMap<string, Mounted & { owner: string }>;
-
-export type WithSold = { sold: Sold };
 
 /** The rooms bought, as the player of public ID `viewer` sees them; null for nobody. */
 export type Lots = WithSold & { viewer: string | null };

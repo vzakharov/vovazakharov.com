@@ -1,7 +1,7 @@
 import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   offTo,
   type Pose,
   type Posed,

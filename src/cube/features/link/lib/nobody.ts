@@ -1,5 +1,5 @@
 import type { Denial } from '@/cube/shared/backend-protocol';
-import { UNALTERED } from '@/cube/entities/world';
+import { UNALTERED } from '@/cube/entities/ledger';
 
 import type { WorldLink } from '../model/world-link';
 

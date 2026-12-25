@@ -1,9 +1,9 @@
 import type { Readying } from '@/kernel/shared/typings';
 
 import type { Laddered } from '@/cube/entities/island';
+import type { Held } from '@/cube/entities/ledger';
 import type {
   Ajar,
-  Held,
   InRoomOf,
   Outside,
   Pose,

@@ -3,7 +3,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Openable } from '@/kernel/shared/typings';
 
-import { SCORE_PRICE } from '@/cube/entities/world';
+import { SCORE_PRICE } from '@/cube/shared/backend-protocol';
 import { ACCOUNT_COPY, AccountDialog } from '@/cube/widgets/account-window';
 import { useHeld, useTold } from '@/cube/widgets/session';
 

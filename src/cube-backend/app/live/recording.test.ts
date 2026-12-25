@@ -16,8 +16,9 @@ import {
   ARCADE_KEY,
   type Denial,
   LONGEST_PLAY,
+  SCORE_PRICE,
 } from '@/cube/shared/backend-protocol';
-import { roomKey, SCORE_PRICE } from '@/cube/entities/world';
+import { roomKey } from '@/cube/entities/world';
 
 import {
   deathIn,

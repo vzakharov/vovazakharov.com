@@ -1,6 +1,9 @@
-import type { Entry, Ledger, Matchbox } from '@/cube/shared/backend-protocol';
-
-import type { Holdings, WithSold } from './sale';
+import type {
+  Entry,
+  Ledger,
+  Matchbox,
+  WithSold,
+} from '@/cube/shared/backend-protocol';
 
 /**
  * What players have changed in the world for good, each by `roomKey`. The
@@ -52,6 +55,9 @@ export function alteredBy(ledger: Ledger): Altered {
 
 /** What a player has about them: their cubles, and their matchboxes in the order they found or refilled them. */
 export type Held = { balance: number; matchboxes: readonly Matchbox[] };
+
+/** Rooms bought, by `roomKey`, each where its sign hung. */
+export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
 
 /** All a player has: what they have about them, and the rooms they bought. */
 export type Purse = Held & { holdings: Holdings };

@@ -12,7 +12,8 @@ import {
   overlaid,
   type Writing,
 } from '@/cube/shared/backend-protocol';
-import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
+import { type Altered, alteredBy } from '@/cube/entities/ledger';
+import { roomKey } from '@/cube/entities/world';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
 import {
