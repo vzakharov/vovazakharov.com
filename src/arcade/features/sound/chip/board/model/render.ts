@@ -42,12 +42,20 @@ export function boxed<T extends Float32Array>(
   return samples;
 }
 
+/** `rows` as far as anything is heard of them, and one more to die away in. */
+const heardOf = (law: Law, rows: readonly Row[]): readonly Row[] =>
+  rows.slice(
+    0,
+    rows.findLastIndex(({ volumeStep }) => forceOf(law, volumeStep) > 0) + 2,
+  );
+
 /** What `track` sounds like from the chip's own cabinet at `rate`, about full scale at volume 15. */
 export function voiced(
   { law, frameRate, housing }: Chip,
-  { wave, rows }: Track,
+  { wave, rows: all }: Track,
   rate: number,
 ): Samples {
+  const rows = heardOf(law, all);
   const samples = new Float32Array(
     Math.round((rows.length / frameRate + TAIL) * rate),
   );

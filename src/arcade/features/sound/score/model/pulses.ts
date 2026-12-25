@@ -128,11 +128,13 @@ export function phasesOf(
       return [
         ...voice('lead', high, 3),
         ...voice('chord', low, 0),
-        sung(
-          'bass',
-          { onset: from, stepsLong: 2 * steps },
-          foldedInto(pitchAt(scale, root), 40),
-          { stirredBy: 0.1 },
+        ...[from, from + steps].map((at) =>
+          sung(
+            'bass',
+            { onset: at, stepsLong: steps },
+            foldedInto(pitchAt(scale, root), 40),
+            { stirredBy: 0.1 },
+          ),
         ),
       ];
     });
