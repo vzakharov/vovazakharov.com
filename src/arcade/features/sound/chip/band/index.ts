@@ -1,4 +1,4 @@
-export { type Hit, HITS, kitOf } from './model/drums';
+export { type Hit, kitOf } from './model/drums';
 export {
   type Asked,
   type Instrument,

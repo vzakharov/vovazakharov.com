@@ -3,8 +3,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import type { Chip, Row, Track } from '../../board';
 import type { Framed } from './instrument';
 
-export const HITS = ['kick', 'snare', 'hat', 'tom'] as const;
-export type Hit = (typeof HITS)[number];
+export type Hit = 'kick' | 'snare' | 'hat' | 'tom';
 
 /** A machine's drums: one track for each hit. */
 type Kit = Record<Hit, Track>;

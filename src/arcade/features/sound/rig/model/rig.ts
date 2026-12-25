@@ -82,7 +82,7 @@ export function rigOf(design: Design, rolls: Rolls, rate: number): Rig {
     (trim.loudShare * LEVELS[part].loudShare) /
     Math.max(1e-6, loudnessOf(samples, rate, over));
   const under = (part: Part, samples: Samples, gain: number): Samples =>
-    levelled(samples, gain, trim.most * LEVELS[part].most);
+    levelled(samples, gain, trim.peakCap * LEVELS[part].peakCap);
 
   const player = (part: Singing) => {
     const instrument: Instrument = instrumentOf(
