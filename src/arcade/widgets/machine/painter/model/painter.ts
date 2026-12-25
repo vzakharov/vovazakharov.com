@@ -45,9 +45,12 @@ export function painterOf(): (ask: PaintAsk) => Painted {
       }
       case 'boot': {
         const { moment, booting } = ask;
-        const { number, done } = booting;
+        const { number, progress } = booting;
         const rolls = rollsOf(number);
-        paintBoot({ rolls, glyphs, seconds: msOf(moment) / 1000, done }, onto);
+        paintBoot(
+          { rolls, glyphs, seconds: msOf(moment) / 1000, progress },
+          onto,
+        );
         break;
       }
       default: {

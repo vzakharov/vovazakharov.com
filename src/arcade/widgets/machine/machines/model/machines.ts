@@ -1,10 +1,10 @@
-import type { WithKey, WithNumber } from '@/kernel/shared/typings';
+import type { WithNumber } from '@/kernel/shared/typings';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 import { everyAct, type Slot } from '@/arcade/entities/game';
-import { type Glyphs, paintFault } from '@/arcade/features/picture';
+import { paintFault } from '@/arcade/features/picture';
 
-import { msOf } from '../../asks';
+import { msOf, type Tagged } from '../../asks';
 import { summonComposer } from '../../composer';
 import { summonCritic } from '../../critic';
 import { type Held, heldOf, holdingOf, type Known } from '../../holding';
@@ -25,10 +25,7 @@ const SEARCHED_IN = 2.5;
 const nothing = (): void => undefined;
 
 /** What a machine is known by. */
-type Tag = WithKey &
-  WithNumber & {
-    glyphs: Glyphs | null;
-  };
+type Tag = Tagged & WithNumber;
 
 type CreateMachines = {
   /** How many critics look for games at a time. */
@@ -105,8 +102,8 @@ export function createMachines({
           return pictures.show(idle, glass);
         }
         const waited = (performance.now() - since) / 1000;
-        const done = 1 - Math.exp(-waited / SEARCHED_IN);
-        const booting = { number, done };
+        const progress = 1 - Math.exp(-waited / SEARCHED_IN);
+        const booting = { number, progress };
         return pictures.show({ ...ask, paint: 'boot', booting }, glass);
       },
       marquee: (glass) => {
@@ -163,7 +160,7 @@ export function createMachines({
       pictures.dispose();
       silence();
       machines.clear();
-      kept.clear();
+      kept.empty();
     },
   };
 }

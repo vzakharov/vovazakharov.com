@@ -1,4 +1,4 @@
-import type { Timed } from '@/kernel/shared/typings';
+import type { Timed, WithProgress } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
 import type { Rolls, WithRolls } from '@/arcade/shared/rolls';
@@ -54,14 +54,14 @@ function crosshatch(canvas: Canvas, ink: number): void {
 }
 
 /** How far along its parts a machine has got, from 0 to 1, and which it found bad, if any. */
-type Report = Timed & { done: number; bad?: number };
+type Report = Timed & WithProgress & { bad?: number };
 
 /** The machine testing its own parts, one after another. */
 function report(
   canvas: Canvas,
   font: Font,
   rolls: Rolls,
-  { seconds, done, bad }: Report,
+  { seconds, progress, bad }: Report,
 ): void {
   const parts = rolls.shuffled('parts', [
     'WORK RAM',
@@ -79,7 +79,7 @@ function report(
       .toString(16)
       .toUpperCase(),
   );
-  const at = done * parts.length;
+  const at = progress * parts.length;
   font.write(
     canvas,
     'SELF TEST',
@@ -103,10 +103,10 @@ function report(
 }
 
 /** How much of the test is over. */
-function bar(canvas: Canvas, done: number): void {
+function bar(canvas: Canvas, progress: number): void {
   const box = { x: 40, y: 206, wide: 240, tall: 10 };
   frame(canvas, box, 1);
-  for (let x = 2; x < 238 * done; x += 6) {
+  for (let x = 2; x < 238 * progress; x += 6) {
     fill(canvas, { x: 40 + x, y: 208, wide: 4, tall: 6 }, 6);
   }
 }
@@ -140,29 +140,30 @@ function shown(canvas: Canvas, { wide, tall, pixels }: Glass): void {
 }
 
 /**
- * A machine starting up, `done` of the way from 0 to 1, before any game is
+ * A machine starting up, `progress` of the way from 0 to 1, before any game is
  * known: garbage first, the net for a moment, and then its parts by turns.
  */
 export function paintBoot(
-  parts: Dealt & Timed & { done: number },
+  parts: Dealt & Timed & WithProgress,
   glass: Glass,
 ): void {
-  const { seconds, done } = parts;
+  const { seconds, progress } = parts;
   const rolls = parts.rolls.under('boot');
   const canvas = canvasOf(320, 240);
   const font = fontBy(rolls, parts);
   const beat = Math.floor(seconds * 12);
   // However long the search takes, a flicker of garbage comes back now and then.
-  const isGarbled = done < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
+  const isGarbled =
+    progress < 0.12 || (beat + rolls.whole('beat', 0, 90)) % 91 < 3;
   if (isGarbled) {
     garbage(canvas, font, rolls.whole('seed', 0, 9999), beat);
-  } else if (done < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
+  } else if (progress < 0.2) crosshatch(canvas, rolls.among('net', [1, 3, 6]));
   else {
-    const tested = (done - 0.2) / 0.8;
-    report(canvas, font, rolls, { seconds, done: tested });
+    const tested = (progress - 0.2) / 0.8;
+    report(canvas, font, rolls, { seconds, progress: tested });
     bar(canvas, tested);
   }
-  const roll = done < 0.12 ? Math.floor(seconds * 90) % 240 : 0;
+  const roll = progress < 0.12 ? Math.floor(seconds * 90) % 240 : 0;
   const rolled = canvasOf(320, 240);
   lay(rolled, canvas, { x: 0, y: roll });
   lay(rolled, canvas, { x: 0, y: roll - 240 });
@@ -182,7 +183,7 @@ export function paintFault(
   const font = fontBy(rolls, { glyphs: null });
   report(canvas, font, rolls, {
     seconds,
-    done: 1,
+    progress: 1,
     bad: rolls.whole('bad', 0, 7),
   });
   if (seconds % 1 < 0.7) {

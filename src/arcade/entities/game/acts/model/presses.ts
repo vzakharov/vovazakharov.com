@@ -12,7 +12,7 @@ const PANEL = 2 * PAD.button;
  */
 export type Presses = readonly number[];
 
-export type Pressed = { presses: Presses };
+type Pressed = { presses: Presses };
 
 /** A play, to have over again to the bit: its game's sentence, its seed and its presses. */
 export type Replayable = WithText & Seeded & Pressed;

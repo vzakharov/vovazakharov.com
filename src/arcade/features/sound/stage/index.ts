@@ -6,4 +6,4 @@ export {
   onTape,
   type SoundOf,
 } from './model/making';
-export { type Sound, soundOf } from './ui/sound';
+export { soundOf, type Soundtrack } from './ui/sound';

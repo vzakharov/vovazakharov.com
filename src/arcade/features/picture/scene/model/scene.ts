@@ -1,4 +1,4 @@
-import type { Timed } from '@/kernel/shared/typings';
+import type { Timed, Titled } from '@/kernel/shared/typings';
 
 import type { Point as Spot } from '@/scene/shared/lib/plane';
 
@@ -13,9 +13,8 @@ export type Mark = Spot &
     ago: number;
   };
 
-/** A question under a headline, and which of its answers is `chosen`. */
-export type Asking = {
-  headline: string;
+/** A question under a title, and which of its answers is `chosen`. */
+export type Asking = Titled & {
   /** The first of them is what it is about. */
   says: readonly string[];
   /** None where there is nothing to answer. */

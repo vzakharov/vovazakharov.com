@@ -11,7 +11,6 @@ export {
   SKY,
   SLOT,
   type Slot,
-  type WithInk,
   WRITTEN,
 } from './model/inks';
 export { blend, contrast, lightOf, type Rgb } from './model/rgb';

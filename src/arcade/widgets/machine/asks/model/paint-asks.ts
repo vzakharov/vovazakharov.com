@@ -1,17 +1,22 @@
-import type { WithKey, WithNumber } from '@/kernel/shared/typings';
+import type {
+  WithKey,
+  WithNumber,
+  WithProgress,
+} from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
 import type { Row } from '@/arcade/shared/scores';
-import type { Glyphs } from '@/arcade/features/picture';
+import type { WithGlyphs } from '@/arcade/features/picture';
 
 import type { Known } from '../../holding';
 import type { Moment } from './moment';
 
-/** What a machine shows while its game is looked for: `number` is what it is rolled from. */
-type Booting = WithNumber & {
-  /** How much of the search is over as far as the glass lets on, from 0 to 1. */
-  done: number;
-};
+/**
+ * What a machine shows while its game is looked for: `number` is what it is
+ * rolled from, `progress` how much of the search is over as far as the glass
+ * lets on.
+ */
+type Booting = WithNumber & WithProgress;
 
 /** What has been scored at a machine, its own rolled names aside. */
 export type Scored = {
@@ -27,8 +32,11 @@ type Paint =
   | { paint: 'boot'; moment: Moment; booting: Booting }
   | (Scored & { paint: 'idle'; moment: Moment });
 
-/** A picture somebody wants of a machine; `glyphs` is what it is lettered in, null for Latin. */
-export type Wanted = WithKey & { glyphs: Glyphs | null } & Paint;
+/** What a machine's pictures are known by; `glyphs` is what it is lettered in, null for Latin. */
+export type Tagged = WithKey & WithGlyphs;
+
+/** A picture somebody wants of a machine. */
+export type Wanted = Tagged & Paint;
 
 /** What the page asks the painter, who works beside it so that no frame waits for a picture. */
 export type PaintAsk = Wanted & {

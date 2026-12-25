@@ -10,16 +10,10 @@ export {
   type CanEnd,
   type Coin,
   type Lasting,
-  type Playthrough,
   playthroughOf,
 } from './model/playthrough';
-export {
-  type Presses,
-  pressesRead,
-  pressing,
-  type Replayable,
-} from './model/presses';
-export { type Run, type Staged } from './model/run';
+export { pressesRead, pressing, type Replayable } from './model/presses';
+export { type Staged } from './model/run';
 export {
   type Act,
   completeScript,

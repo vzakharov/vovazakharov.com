@@ -1,8 +1,1 @@
-export {
-  blankGlass,
-  GLASS,
-  type Glass,
-  type Span,
-  type WithTall,
-  type WithWide,
-} from './glass';
+export { blankGlass, GLASS, type Glass, type Span } from './glass';

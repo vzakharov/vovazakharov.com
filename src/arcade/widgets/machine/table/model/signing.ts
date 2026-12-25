@@ -144,23 +144,23 @@ export function signingOf(
       case 'asks': {
         const says = [worth, asks];
         picture.paint(
-          { ...scene, headline: OVER_SCORE, says, choices: ANSWERS },
+          { ...scene, title: OVER_SCORE, says, choices: ANSWERS },
           glass,
         );
         break;
       }
       case 'signs': {
         const says = [worth, 'STICK SETS A LETTER, BUTTON THE NEXT'];
-        const headline = 'SIGN IT';
+        const title = 'SIGN IT';
         const choices = Array.from({ length: SIGNED_WITH }, (_, at) =>
           signed.charAt(at),
         );
-        picture.paint({ ...scene, headline, says, choices }, glass);
+        picture.paint({ ...scene, title, says, choices }, glass);
         break;
       }
       case 'waits': {
         const says = [worth, 'ONE MOMENT'];
-        picture.paint({ ...scene, headline: signed, says, choices: [] }, glass);
+        picture.paint({ ...scene, title: signed, says, choices: [] }, glass);
         break;
       }
       case 'tells':
@@ -178,7 +178,7 @@ export function signingOf(
         }
         const says = [worth, told];
         picture.paint(
-          { ...scene, headline: OVER_SCORE, says, choices: [] },
+          { ...scene, title: OVER_SCORE, says, choices: [] },
           glass,
         );
         break;

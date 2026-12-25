@@ -18,7 +18,7 @@ const inTens = (score: number): number =>
   Math.max(1, Math.floor(score / 10)) * 10;
 
 /** What the expert scores in one time round the game. */
-export function expertsScore({ acts, verdicts }: Held): number {
+function expertsScore({ acts, verdicts }: Held): number {
   const inAct = (act: Cast): number => {
     const own = verdicts.get(act)?.best.score ?? 0;
     const { inside, design } = act;

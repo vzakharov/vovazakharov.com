@@ -1,11 +1,11 @@
-import type { Timed, WithText } from '@/kernel/shared/typings';
+import type { Timed, WithInk, WithText } from '@/kernel/shared/typings';
 
 import type { Reach } from '@/scene/shared/lib/plane';
 
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
 
 import { speckle, type Spot, TURN } from '../../canvas';
-import { INK, inkOf, SLOT, type WithInk } from '../../colour';
+import { INK, inkOf, SLOT } from '../../colour';
 import type { Kit } from '../../kit';
 import type { Mark } from '../../scene';
 import type { Patch } from '../model/sight';
