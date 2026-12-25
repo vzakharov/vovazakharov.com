@@ -1,5 +1,17 @@
 # Studio
 
+[Horizons · Band edition](https://github.com/vovas-music/horizons/releases/tag/studio-band-v1)
+includes three related REAPER projects, vocal and instrumental mixes, editable
+MIDI and separate staff and TAB books. Open `Alternate.RPP` for the featured
+take. The
+[song files](https://github.com/vovas-music/horizons/tree/studio-band-v1/Studio)
+belong to the original recording repository. The instruments, effect chains,
+[band renderer](offline/README.md#heavier-band-arrangement),
+[engraving tools](songs/horizons/README.md#separate-guitar-and-bass-parts) and
+[listening tools](compare/README.md) live here.
+
+## Earlier offline and live projects
+
 [Horizons · Studio 2.7](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.7)
 has two REAPER projects. Both include the same eleven MIDI parts and work with
 the same [sheet music](songs/horizons/README.md).

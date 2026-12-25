@@ -30,6 +30,24 @@ PRESETS = [
 ]
 
 
+BAND_PRESETS = [
+    ["Full song", 0, 168],
+    ["Intro pad", 0, 15.77],
+    ["Band in", 15, 23.5],
+    ["Riff drums", 31.12, 39.3],
+    ["Tom fill", 44.8, 48.55],
+    ["First line", 60, 68],
+    ["Verse bass", 70, 78.5],
+    ["Pre-chorus", 78.2, 94.25],
+    ["First chorus", 93.5, 109.7],
+    ["Last chorus", 109.3, 125.45],
+    ["First hit", 123.7, 128.84],
+    ["Pull-offs", 127.84, 132.4],
+    ["Full break", 123.8, 141.9],
+    ["Coda", 140.4, 166],
+]
+
+
 def encode(data):
     return base64.b64encode(data).decode("ascii")
 
@@ -125,7 +143,7 @@ def width(x, rate, count):
     ]
 
 
-def mp3(path, gain, folder):
+def mp3(path, gain, folder, bitrate):
     # A seekable output allows FFmpeg to write the gapless encoder delay and padding.
     with TemporaryDirectory(dir=folder) as temp:
         dest = Path(temp) / "audition.mp3"
@@ -144,7 +162,7 @@ def mp3(path, gain, folder):
                 "-c:a",
                 "libmp3lame",
                 "-b:a",
-                "192k",
+                f"{bitrate}k",
                 str(dest),
             ],
             check=True,
@@ -152,7 +170,7 @@ def mp3(path, gain, folder):
         return encode(dest.read_bytes())
 
 
-def analyse(path, name, info, target, folder):
+def analyse(path, name, info, target, folder, bitrate):
     x, rate = sf.read(path, dtype="float32")
     gain = target - info["lufs"]
     print(f"{name}   {info['lufs']:.1f} LUFS   {gain:+.1f} dB", flush=True)
@@ -167,7 +185,7 @@ def analyse(path, name, info, target, folder):
         "spectra": compact(db(spectrogram(x, rate, times))),
         "levels": momentary.round(1).tolist(),
         "width": width(x, rate, len(momentary)),
-        "audio": mp3(path, gain, folder),
+        "audio": mp3(path, gain, folder, bitrate),
     }
 
 
@@ -179,9 +197,15 @@ def main():
     parser.add_argument(
         "--labels",
         nargs=3,
-        default=["Album · vocals reduced", "Studio 2.6.1", "Studio 2.7"],
+        metavar=("A", "B", "C"),
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--band",
+        action="store_true",
+        help="Compare the two earlier vocal masters and the new band take",
+    )
+    mode.add_argument(
         "--generic",
         action="store_true",
         help="Omit the Horizons passage names and reference note",
@@ -200,6 +224,15 @@ def main():
     target = min(-16, *(i["lufs"] - i["peak"] - 3 for i in infos))
     args.output.parent.mkdir(exist_ok=True, parents=True)
     custom = args.generic or abs(duration - 168) > 0.001
+    if args.band and custom:
+        parser.error("The band preset requires the 168-second Horizons timeline")
+    labels = ["Album · vocals reduced", "Studio 2.6.1", "Studio 2.7"]
+    presets = [["Full song", 0, duration]] if custom else PRESETS
+    bitrate = 192
+    if args.band:
+        labels = ["2.6.1 master", "2.7 master", "New band"]
+        presets = BAND_PRESETS
+        bitrate = 320
     data = {
         "title": args.title,
         "target": round(target, 1),
@@ -207,13 +240,31 @@ def main():
         "rows": ROWS,
         "low": MIN_HZ,
         "high": MAX_HZ,
-        "presets": [["Full song", 0, duration]] if custom else PRESETS,
+        "presets": presets,
         "tracks": [
-            analyse(p, label, info, target, args.output.parent)
-            for p, label, info in zip(args.inputs, args.labels, infos)
+            analyse(p, label, info, target, args.output.parent, bitrate)
+            for p, label, info in zip(args.inputs, args.labels or labels, infos)
         ],
     }
     template = (HERE / "view.html").read_text()
+    template = template.replace("<!-- bitrate -->", str(bitrate))
+    if args.band:
+        template = template.replace(
+            "<!-- reference -->",
+            (
+                "A and B use the same earlier performance with two mastering chains. "
+                "C uses the 2.6.1 chain with the quieter intro pad, new bass, revised drums, "
+                "low guitar doubles and wide pull-off lead. All three use the same separated guide vocal."
+            ),
+        )
+    else:
+        template = template.replace(
+            "<!-- reference -->",
+            (
+                "A uses the album introduction and a vocal-reduced estimate from 0:56 onward. "
+                "Separation can suppress instruments or leave vocal traces."
+            ),
+        )
     css = "\n".join((HERE / f"{part}.css").read_text() for part in ["style", "charts"])
     template = template.replace("/* style */", css)
     for part in ["transport", "plots", "controls"]:

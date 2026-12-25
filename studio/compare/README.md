@@ -1,7 +1,8 @@
 # Three-way listening comparison
 
-Build one private HTML file from three aligned stereo mixes. It embeds all three
-recordings. Keep generated pages out of Git and public releases.
+Build one self-contained HTML file from three aligned stereo mixes. It embeds
+all three recordings. Only distribute pages containing recordings you can share.
+Keep generated pages out of Git.
 
 Use the studio Python environment with `pyloudnorm>=0.2,<1` and FFmpeg with
 `libmp3lame` on your path. From the repository root, run
@@ -15,6 +16,15 @@ use the same sample rate (44.1 or 48 kHz). The tool checks the file dimensions.
 It assumes you have aligned the performances. The default 168-second Horizons
 preset expects an album introduction with vocal reduction starting at 0:56 in
 input A. Separation can affect instruments, particularly during vocal phrases.
+
+For the band edition, use the two older vocal masters and the featured mix as C.
+The `--band` option supplies passage buttons, 320 kbps audio and a description
+of the three versions. Each input must span 168 seconds.
+
+```sh
+python studio/compare/report.py A-261.wav B-27.wav Horizons-Full.wav Horizons-ABC.html \
+  --band --title "Horizons · With vocals"
+```
 
 For a different song, supply your own title and source labels.
 
