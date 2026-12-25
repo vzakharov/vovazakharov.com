@@ -4,8 +4,9 @@ import { describe, it } from 'node:test';
 import { roomFlags, themeOf } from '@/cube/entities/theme';
 import {
   maze,
-  mazeWalls,
+  mazeDoored,
   opens,
+  restroomBy,
   type Room,
   STEPS,
   traits,
@@ -16,7 +17,7 @@ import { cellOf, roomLooks } from './room-look';
 const NONE = [false, false, false, false] as const;
 
 const SEED = '8675309';
-const walls = mazeWalls(maze(SEED));
+const walls = mazeDoored(maze(SEED));
 const rolled = traits(SEED);
 
 describe('cellOf', () => {
@@ -73,7 +74,23 @@ describe('roomLooks', () => {
         litAcross: NONE,
         waysAcross: [NONE, NONE],
         wallsBeside: [NONE, NONE],
+        isRestroom: false,
       }),
     );
+  });
+
+  it('lights every restroom, on the floor where most rooms’ lamps fail', () => {
+    const n = 26;
+    const restrooms = Array.from({ length: 40 }, (_, block) =>
+      restroomBy(maze(SEED), { n, x: 32n * BigInt(block), y: 0n }),
+    ).flatMap((found) => (found === null ? [] : [found.room]));
+    assert.ok(
+      restrooms.some((room) => rolled.room.at(room).lamp < themeOf(n).dark),
+    );
+    for (const room of restrooms) {
+      const flags = roomLooks(room, walls, rolled, () => false)(room).flags;
+      assert.equal(flags & (1 << 4), 1 << 4);
+      assert.equal(flags & (1 << 29), 1 << 29);
+    }
   });
 });

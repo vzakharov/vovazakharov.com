@@ -22,6 +22,8 @@ export type RoomState = Walled & {
    * `s + 1` has its own side `s` closed, then the room through side `s + 3`.
    */
   wallsBeside: readonly [Sides, Sides];
+  /** Whether it is a restroom, tiled and lit as one whatever its floor is. */
+  isRestroom: boolean;
 };
 
 const LIT_BIT = 4;
@@ -29,6 +31,7 @@ const BESIDE_SHIFT = 5;
 const ACROSS_SHIFT = 9;
 const WAYS_SHIFT = 13;
 const WALLS_SHIFT = 21;
+const RESTROOM_BIT = 29;
 
 export function roomFlags({
   closed,
@@ -37,6 +40,7 @@ export function roomFlags({
   litAcross,
   waysAcross: [wayFirst, waySecond],
   wallsBeside: [wallsNext, wallsBefore],
+  isRestroom,
 }: RoomState): number {
   return (
     (bitsOf(closed) |
@@ -46,7 +50,8 @@ export function roomFlags({
       (bitsOf(wayFirst) << WAYS_SHIFT) |
       (bitsOf(waySecond) << (WAYS_SHIFT + 4)) |
       (bitsOf(wallsNext) << WALLS_SHIFT) |
-      (bitsOf(wallsBefore) << (WALLS_SHIFT + 4))) >>>
+      (bitsOf(wallsBefore) << (WALLS_SHIFT + 4)) |
+      (isRestroom ? 1 << RESTROOM_BIT : 0)) >>>
     0
   );
 }
@@ -89,5 +94,10 @@ fn wayAcross(s: Surf, corner: u32, first: bool) -> bool {
 /// through the one before it, has its own side \`side\` closed.
 fn wallBeside(s: Surf, side: u32, next: bool) -> bool {
   return flagAt(s, ${String(WALLS_SHIFT)}u + side + select(4u, 0u, next));
+}
+
+/// Whether the room is a restroom.
+fn inRestroom(s: Surf) -> bool {
+  return flagAt(s, ${String(RESTROOM_BIT)}u);
 }
 `;

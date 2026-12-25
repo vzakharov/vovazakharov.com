@@ -5,13 +5,13 @@ import {
   toShell,
 } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
+import type { Furnishing } from '@/cube/shared/lib/thing';
 import type { Setting, Vec3 } from '@/cube/entities/world';
 
 import { standingParts } from './furnish';
 
 /** What the beam's shade draws finer than a box, so no box stands for it. */
-const FINER: ReadonlySet<Thing> = new Set(['potted-plant']);
+const FINER = 'potted-plant';
 
 /** `box` of the room's frame, in metres, as the shell's frame has it. */
 function inShell({ min, max }: Box): Box {
@@ -41,7 +41,7 @@ export function sunBlockers(
 ): Box[] {
   if (setting.room.n !== 1) return [];
   return standingParts(setting, decor)
-    .filter(({ thing }) => !FINER.has(thing))
+    .filter(({ thing }) => thing !== FINER)
     .flatMap(({ parts }) => parts.map((part) => inShell(part)))
     .filter((box) => crossesBeam(box, SUN_DIR))
     .toSorted(
