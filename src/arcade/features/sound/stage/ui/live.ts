@@ -68,14 +68,13 @@ export function liveDeck(context: BaseAudioContext, out: AudioNode): Deck {
       gain.setTargetAtTime(0, from, QUICK);
       gain.setTargetAtTime(1, until, QUICK);
     },
-    stop: () => {
+    stop: (at = context.currentTime) => {
       if (isStopped) return;
       isStopped = true;
-      const now = context.currentTime;
       // A clock that stands still never says that anything has ended.
       if (live.size === 0 || context.state !== 'running') master.disconnect();
-      master.gain.setTargetAtTime(0, now, QUICK * 2);
-      for (const source of live) source.stop(now + GONE * 2);
+      master.gain.setTargetAtTime(0, at, QUICK * 2);
+      for (const source of live) source.stop(at + GONE * 2);
     },
   };
 }

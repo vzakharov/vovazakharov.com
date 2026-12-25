@@ -20,7 +20,7 @@ import {
   voiced,
 } from '../../chip';
 import { type Effect, type Effects, effectsOf } from '../../effects';
-import { type Score, scoreOf, temperOf } from '../../score';
+import { gistOf, type Score, scoreOf, temperOf } from '../../score';
 import type { Stepped } from '../../steps';
 import { LEVELS, TRIMS } from '../config/levels';
 
@@ -74,9 +74,12 @@ export function* rigOf(
 ): Stepped<Rig> {
   const chip = chipOf(rolls.under('chip'));
   const score = yield* scoreOf(
-    temperOf(design),
+    {
+      temper: temperOf(design),
+      gist: gistOf(design),
+      beat: design.laws.time === 'beat' ? BEAT_STEP : null,
+    },
     chip,
-    design.laws.time === 'beat' ? BEAT_STEP : null,
     rolls.under('score'),
   );
   const trim = TRIMS[chip.board];

@@ -17,11 +17,11 @@ const NEARLY_OVER = 0.35;
 /** An effect that is on a channel. */
 type Held = Sounding & Stretch & Weighty;
 
-/** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter. */
+/** What sounds the effects of a rig on `deck`, a weightier one in place of a lighter, and says when the last of them is over. */
 export function conductEffects(
   { sampleRate: rate, chip, effects, cry }: Rig,
   deck: Deck,
-): (heard: Heard, progress: number) => void {
+): (heard: Heard, progress: number) => number {
   const held = new Map<number, Held>();
   const times = new Map<string, number>();
 
@@ -63,5 +63,6 @@ export function conductEffects(
         });
       }
     }
+    return Math.max(at, ...[...held.values()].map(({ endsAt }) => endsAt));
   };
 }

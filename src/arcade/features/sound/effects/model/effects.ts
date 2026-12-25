@@ -114,7 +114,7 @@ export function effectsOf(
         isCommon,
         climbed,
         repeats: nth,
-        dice: rolls,
+        luck: rolls,
       }),
     );
     const off = DETUNES[nth] ?? 0;
