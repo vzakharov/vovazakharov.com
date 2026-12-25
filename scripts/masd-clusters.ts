@@ -15,10 +15,13 @@
  *   entered by reaches no further in than the unit's own entry does;
  * - its root sits in the unit itself, not in one of its sub-slices, which are
  *   reported as units of their own;
- * - it holds at least two files, and what stays holds at least two that are no
- *   barrel and import each other into one piece: the cut's gain is the same
- *   for both sides, so a leftover too thin to be a unit means the cut went
- *   around the unit rather than through it;
+ * - it holds at least two files, and what it leaves is still a unit: the cut's
+ *   gain is the same for both sides, so a leftover too thin to be one means the
+ *   cut went around the unit rather than through it. Barrels aside, the unit's
+ *   files fall into pieces joined by imports, and the rest of the cluster's own
+ *   piece has to be at least two files still in one piece. Other pieces, down to
+ *   a file only the barrel imports, are read only where the cluster is the whole
+ *   of its piece: then one of them has to hold at least two files;
  * - it is not just whole segments or sub-slices, where the tree has already
  *   cut;
  * - its root carries no `// masd-disable cluster -- <why>`, which the operator
@@ -114,25 +117,24 @@ function dominators(
   return new Map([...idom].map(([file, dom]) => [file, dom ?? undefined]));
 }
 
-/** Whether `files` import each other into one piece, either direction counting. */
-function connected(
+/** `files` as the pieces their imports join them into, either direction counting. */
+function piecesOf(
   files: readonly string[],
   imports: ReadonlyMap<string, ReadonlySet<string>>,
-): boolean {
-  const [start] = files;
-  if (start === undefined) return false;
-  const edges = edgesWithin(files, imports);
-  const reached = new Set([start]);
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const [from, to] of edges) {
-      if (reached.has(from) !== reached.has(to)) {
-        reached.add(from).add(to);
-        grew = true;
-      }
+): Array<ReadonlySet<string>> {
+  const pieces = new Map(files.map((file) => [file, new Set([file])]));
+  for (const [from, to] of edgesWithin(files, imports)) {
+    const piece = pieces.get(from);
+    const joined = pieces.get(to);
+    if (piece === undefined || joined === undefined || piece === joined) {
+      continue;
+    }
+    for (const file of joined) {
+      piece.add(file);
+      pieces.set(file, piece);
     }
   }
-  return reached.size === files.length;
+  return [...new Set(pieces.values())];
 }
 
 /**
@@ -191,6 +193,18 @@ function unitClusters(
     return found;
   };
 
+  const pieces = piecesOf(
+    members.filter((file) => !isPublicApi(file)),
+    imports,
+  );
+  const leavesUnit = (cluster: ReadonlySet<string>, root: string): boolean => {
+    const own = pieces.find((piece) => piece.has(root)) ?? new Set<string>();
+    const rest = [...own].filter((file) => !cluster.has(file));
+    return rest.length === 0
+      ? pieces.some((piece) => piece !== own && piece.size > 1)
+      : rest.length > 1 && piecesOf(rest, imports).length === 1;
+  };
+
   const parts = Map.groupBy(members, (file) => partOf(file, unit));
   const candidates: Cluster[] = [];
   for (const root of roots) {
@@ -198,13 +212,9 @@ function unitClusters(
       continue;
     }
     const cluster = subtree(root);
-    const stays = members.filter(
-      (file) => !cluster.has(file) && !isPublicApi(file),
-    );
     if (
       cluster.size < 2 ||
-      stays.length < 2 ||
-      !connected(stays, imports) ||
+      !leavesUnit(cluster, root) ||
       [...cluster].every((file) =>
         (parts.get(partOf(file, unit)) ?? []).every((peer) =>
           cluster.has(peer),
