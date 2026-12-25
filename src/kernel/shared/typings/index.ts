@@ -72,6 +72,15 @@ export type Aimed = { to: number };
 /** Both ends of a ramp or a stretch: a halo's reach, a shot's time on screen. */
 export type Ranged = Ramped & Aimed;
 
+/** How far a thing reaches across, in its module's units. */
+export type WithWide = { wide: number };
+
+/** How tall a thing stands, in its module's units. */
+export type WithTall = { tall: number };
+
+/** What a thing is inked with, as its module numbers its inks or measures its lines. */
+export type WithInk = { ink: number };
+
 /** How many samples a second a sound holds: a FLAC's stream, a rendered pre-roll. */
 export type SampleRated = { sampleRate: number };
 

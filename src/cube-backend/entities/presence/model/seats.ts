@@ -1,16 +1,16 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-    type AtMachine,
-    type Coin,
-    FIRST_SHARED_FLOOR,
-    LONGEST_PLAY,
-    MOST_AT_ONCE,
-    type Movement,
-    type Pressed,
-    roomOfMachine,
-    type Seated,
-    type Seating,
+  type AtMachine,
+  type Coin,
+  FIRST_SHARED_FLOOR,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+  type Movement,
+  type Pressed,
+  roomOfMachine,
+  type Seated,
+  type Seating,
 } from '@/cube/shared/backend-protocol';
 
 import { floorOf, type Rooms, type Send } from './rooms';

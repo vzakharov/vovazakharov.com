@@ -12,21 +12,21 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import {
-    noneSurvived,
-    passedOver,
-    rememberedVerdict,
-    rememberVerdict,
-    serveBlank,
-    SURVIVED,
-    type Tried,
-    verdictKey,
-    WEBGPU_PROBE,
+  noneSurvived,
+  passedOver,
+  rememberedVerdict,
+  rememberVerdict,
+  serveBlank,
+  SURVIVED,
+  type Tried,
+  verdictKey,
+  WEBGPU_PROBE,
 } from './webgpu-verdict';
 
 import { given } from '@/kernel/scripts/lib/argv';
 import {
-    chromiumCandidates,
-    findChromium,
+  chromiumCandidates,
+  findChromium,
 } from '@/kernel/scripts/lib/chromium';
 
 /** A reply to a command when it carries an `id`, an event when a `method`. */

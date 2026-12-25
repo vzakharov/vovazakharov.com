@@ -9,11 +9,11 @@ import {
   type Tell,
   TICKS,
 } from '@/arcade/entities/game';
-import type { Mark, Picture } from '@/arcade/features/picture';
+import type { Mark, WithPicture } from '@/arcade/features/picture';
 import type { Voice } from '@/arcade/features/sound';
 
 /** An act as a session shows it. */
-export type Shown<Act> = Staged<Act> & { picture: Picture };
+export type Shown<Act> = Staged<Act> & WithPicture;
 
 /** A play, and how it is heard and what it says. */
 export type Seat<Act> = Coin<Act> & {

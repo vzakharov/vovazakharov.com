@@ -1,3 +1,5 @@
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import type { Glass } from '@/arcade/shared/glass';
 import type { Row } from '@/arcade/shared/table';
 import type { Slot } from '@/arcade/entities/game';
@@ -31,12 +33,11 @@ export type Machine = {
 };
 
 /** Where machines come from: one search for games behind them all. */
-export type Machines = {
+export type Machines = CanDispose & {
   /** The machine of `slot`, the same one each time it is asked for; `glyphs` is what it is lettered in, null for Latin. */
   at: (slot: Slot, glyphs?: Glyphs | null) => Machine;
   /** A machine that holds what `text` says. */
   saying: (text: string) => Machine | Trouble;
   /** Says which machines are wanted first, the nearest first; any other's search waits. */
   prefer: (slots: readonly Slot[]) => void;
-  dispose: () => void;
 };

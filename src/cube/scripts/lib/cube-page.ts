@@ -4,22 +4,22 @@ import { z } from 'zod';
 
 import type { Outside, Pose } from '@/cube/entities/world';
 import {
-    type CubePlayHook,
-    type InsideSet,
-    type OutsideLens,
-    type OutsideSet,
-    PLAY_HOOK,
-    PLAY_QUERY,
+  type CubePlayHook,
+  type InsideSet,
+  type OutsideLens,
+  type OutsideSet,
+  PLAY_HOOK,
+  PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
-    launch,
-    openTab,
-    type Tab,
-    WEBGPU_FLAGS,
+  launch,
+  openTab,
+  type Tab,
+  WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';

@@ -3,28 +3,28 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { heldTiming } from '@/gpu/shared/frame';
 
+import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import {
-    type Ajar,
-    eyeInFrame,
-    farSideOf,
-    type InRoomOf,
-    planted,
-    type Pose,
-    type Quad,
-    roomKey,
+  type Ajar,
+  eyeInFrame,
+  farSideOf,
+  type InRoomOf,
+  planted,
+  type Pose,
+  type Quad,
+  roomKey,
 } from '@/cube/entities/world';
 import { type Firelight, POINTS_WITHIN } from '@/cube/features/happenings';
-import { clockAt } from '@/cube/shared/lib/clock';
 
 import {
-    acrossOf,
-    FAR,
-    gazeInCube,
-    OUTSIDE_FAR,
-    seenInWorld,
-    seenOutside,
-    viewProjection,
+  acrossOf,
+  FAR,
+  gazeInCube,
+  OUTSIDE_FAR,
+  seenInWorld,
+  seenOutside,
+  viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
@@ -38,10 +38,10 @@ import { build, type Emptied, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { fitCanvas } from './fit-canvas';
 import {
-    floorsFor,
-    type Performed,
-    performedOn,
-    type Played,
+  floorsFor,
+  type Performed,
+  performedOn,
+  type Played,
 } from './performed';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';

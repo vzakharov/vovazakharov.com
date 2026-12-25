@@ -4,16 +4,16 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
-    DEATH,
-    type Death,
-    ENTRY,
-    type Entry,
-    type Gift,
-    LOCATION,
-    type Recorded,
-    scoresAt,
-    thingOf,
-    type Writing,
+  DEATH,
+  type Death,
+  ENTRY,
+  type Entry,
+  type Gift,
+  LOCATION,
+  type Recorded,
+  scoresAt,
+  thingOf,
+  type Writing,
 } from '@/cube/shared/backend-protocol';
 
 import { SESSION_MS } from '@/cube-backend/shared/session';

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    type Location,
-    LONGEST_PLAY,
-    MOST_AT_ONCE,
-    type Pressed,
-    SEATED,
-    type Seated,
+  type Location,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+  type Pressed,
+  SEATED,
+  type Seated,
 } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';

@@ -1,28 +1,28 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
 import {
-    type Command,
-    type Death,
-    type Denial,
-    type Entry,
-    type Ledger,
-    MATCH_BURNS_FOR,
-    type Movement,
-    type News,
-    overlaid,
-    type Writing,
+  type Command,
+  type Death,
+  type Denial,
+  type Entry,
+  type Ledger,
+  MATCH_BURNS_FOR,
+  type Movement,
+  type News,
+  overlaid,
+  type Writing,
 } from '@/cube/shared/backend-protocol';
+import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
 
+import { opened, sealed } from '@/cube-backend/shared/session';
 import {
-    ledgerIn,
-    type Place,
-    type ServerLedger,
+  ledgerIn,
+  type Place,
+  type ServerLedger,
 } from '@/cube-backend/entities/ledger';
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
-import { opened, sealed } from '@/cube-backend/shared/session';
 
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { type Commits, commitsIn } from './commits';
@@ -364,7 +364,7 @@ export class World {
       return;
     }
     const ready = await (order.do === 'record'
-      ? this.#record(order, { by: orderer, playing: body.playing() })
+      ? this.#record(order, { asker: orderer, playing: body.playing() })
       : readiedWhere(order, this.#floor));
     const { account, at, closed } = guest;
     if (closed || account === null) return;

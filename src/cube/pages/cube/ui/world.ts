@@ -52,11 +52,15 @@ export type Seats = {
   epoch: () => number;
 };
 
+export type WithTold = {
+  /** All the world has told, the same object until it tells more. */
+  told: () => Told;
+};
+
 /** The page's one world: its link, and what carries bodies over it. */
 export type World = WorldLink &
+  WithTold &
   Seats & {
-    /** All the world has told, the same object until it tells more. */
-    told: () => Told;
     /** Keeps the connection up; called every frame of a walk. */
     tend: () => void;
     /**

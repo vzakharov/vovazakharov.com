@@ -12,7 +12,12 @@ const glass = blankGlass();
 const FRAME = 1 / 60;
 
 /** A machine that asks about a score of 1240, and what its glass was last given to show. */
-function asked({ who = 'AAA', isUnkeepable = false, isUnheard = false } = {}) {
+function asked({
+  who = 'AAA',
+  isUnkeepable = false,
+  isUnheard = false,
+  isRefused = false,
+} = {}) {
   const signed: string[] = [];
   let scene: Parameters<Picture['paint']>[0] | null = null;
   const picture: Picture = {
@@ -28,11 +33,11 @@ function asked({ who = 'AAA', isUnkeepable = false, isUnheard = false } = {}) {
     signed.push(letters);
     await setImmediate();
     if (isUnheard) throw new Error('Nobody there');
-    return 'IT IS ON';
+    return isRefused ? 'NO ROOM' : [{ who: letters, score: 1240 }];
   };
   const signing = signingOf(picture, 1240, {
     asks: 'KEEP IT?',
-    who,
+    letters: who,
     record: isUnkeepable ? null : record,
   });
   const hold = (input: number, seconds: number): void => {
@@ -51,6 +56,9 @@ function asked({ who = 'AAA', isUnkeepable = false, isUnheard = false } = {}) {
         hold(0, 0.05);
       }
     },
+    /** Who is on the table the glass shows; null where it shows none. */
+    table: () =>
+      scene?.show === 'scores' ? scene.scores.map((row) => row.who) : null,
     /** The answers on the glass, and which is chosen. */
     shown: () => {
       assert.ok(scene?.show === 'asks');
@@ -64,7 +72,7 @@ const { left, right, up, down, button } = PAD;
 
 describe('signingOf', () => {
   it('has a score signed with stick and button, and put on the machine once', async () => {
-    const { hold, press, shown, signed, isOver } = asked();
+    const { hold, press, shown, table, signed, isOver } = asked();
     hold(0, 1);
     press(right, button);
     // Up from A is B; down from it is round to the last.
@@ -76,7 +84,7 @@ describe('signingOf', () => {
     await setImmediate();
     await setImmediate();
     hold(0, 0.6);
-    assert.equal(shown().says, 'IT IS ON');
+    assert.deepEqual(table(), ['BAB']);
     assert.ok(!isOver());
     press(button);
     assert.ok(isOver());
@@ -128,6 +136,18 @@ describe('signingOf', () => {
     assert.equal(shown().choices, 'VOV');
     press(button, button, button);
     assert.deepEqual(signed, ['VOV', 'VOV']);
+  });
+
+  it('says why it was refused', async () => {
+    const { hold, press, shown, isOver } = asked({ isRefused: true });
+    hold(0, 1);
+    press(right, button, button, button, button);
+    await setImmediate();
+    await setImmediate();
+    hold(0, 0.6);
+    assert.equal(shown().says, 'NO ROOM');
+    press(button);
+    assert.ok(isOver());
   });
 
   it('only says why where a score cannot be kept, for a while', () => {

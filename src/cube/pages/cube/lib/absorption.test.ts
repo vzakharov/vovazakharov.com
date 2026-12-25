@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    absorbedNow,
-    absorbedOn,
-    type Absorption,
-    type Heed,
-    UNABSORBED,
+  absorbedNow,
+  absorbedOn,
+  type Absorption,
+  type Heed,
+  UNABSORBED,
 } from './absorption';
 
 const PLAYING: Heed = { lives: 3 };

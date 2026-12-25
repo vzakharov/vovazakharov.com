@@ -1,27 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-    completeScript,
-    type Log,
-    outcomeOf,
-    readScript,
-    spellScript,
-} from '@/arcade/entities/game';
 import { chanceAt } from '@/arcade/shared/chance';
 import { LISTED } from '@/arcade/shared/table';
+import {
+  completeScript,
+  type Log,
+  outcomeOf,
+  readScript,
+  spellScript,
+} from '@/arcade/entities/game';
 
-import { roomKey, SCORE_PRICE } from '@/cube/entities/world';
 import { type Denial, LONGEST_PLAY } from '@/cube/shared/backend-protocol';
+import { roomKey, SCORE_PRICE } from '@/cube/entities/world';
 
 import {
-    deathIn,
-    DEEP,
-    FIRST_GIFT,
-    idOf,
-    ownerOf,
-    type Page,
-    standing,
+  deathIn,
+  DEEP,
+  FIRST_GIFT,
+  idOf,
+  ownerOf,
+  type Page,
+  standing,
 } from './world.test-kit';
 
 const MACHINE = `${roomKey(DEEP)}/0`;

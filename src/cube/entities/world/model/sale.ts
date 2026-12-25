@@ -4,14 +4,14 @@ import { walledRooms } from './geometry';
 import type { HoleOf } from './hole';
 import { isLanding } from './landing';
 import {
-    boardFacets,
-    boardPost,
-    type BoardShape,
-    farSide,
-    type Mounted,
-    type Side,
-    sidesOf,
-    type SignMount,
+  boardFacets,
+  boardPost,
+  type BoardShape,
+  farSide,
+  type Mounted,
+  type Side,
+  sidesOf,
+  type SignMount,
 } from './mount';
 import { appreciated } from './price';
 import type { Facet, Quad } from './quad';

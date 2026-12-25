@@ -1,3 +1,5 @@
+import type { WithTall } from '@/kernel/shared/typings';
+
 import {
   type Box,
   canvasOf,
@@ -7,7 +9,6 @@ import {
   lay,
   type Spot,
   TURN,
-  type WithTall,
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';

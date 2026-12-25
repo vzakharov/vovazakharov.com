@@ -6,22 +6,22 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { createBloom } from '@/gpu/shared/bloom';
 import {
-    cover,
-    createDepthTarget,
-    createPassTimer,
-    encodeRepeats,
-    type Timed,
-    timedOf,
+  cover,
+  createDepthTarget,
+  createPassTimer,
+  encodeRepeats,
+  type Timed,
+  timedOf,
 } from '@/gpu/shared/frame';
 import { createTemporalResolve } from '@/gpu/shared/temporal';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import type { SeenAt } from '@/nature/shared/lib/seen';
 
-import type { Laddered } from '@/cube/entities/island';
 import { CONSOLE_NAME, installConsole } from '@/cube/shared/console';
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';

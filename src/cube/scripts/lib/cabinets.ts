@@ -1,13 +1,13 @@
 /** Where the arcade machines stand, and a body before one, for the scripts that go up to them. */
 import { themeOf } from '@/cube/entities/theme';
 import {
-    maze,
-    mazeDoored,
-    planted,
-    type Pose,
-    type Room,
-    settingOf,
-    traits,
+  maze,
+  mazeDoored,
+  planted,
+  type Pose,
+  type Room,
+  settingOf,
+  traits,
 } from '@/cube/entities/world';
 import { type Cabinet, equipped } from '@/cube/features/decor';
 import { EYE_HEIGHT } from '@/cube/features/player';

@@ -11,12 +11,12 @@ import type { SignMount } from './mount';
 import { planted } from './planted';
 import { type Room, roomKey } from './room';
 import {
-    endsOf,
-    type Lots,
-    lotSign,
-    priceOf,
-    signFacets,
-    signPost,
+  endsOf,
+  type Lots,
+  lotSign,
+  priceOf,
+  signFacets,
+  signPost,
 } from './sale';
 
 /** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */

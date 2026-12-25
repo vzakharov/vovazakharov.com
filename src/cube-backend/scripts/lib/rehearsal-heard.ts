@@ -1,12 +1,12 @@
 /** What a page of the rehearsal has heard from the world. */
-import type { Living } from '@/cube/features/sound';
 import type {
-    Entry,
-    Location,
-    News,
-    Presence,
-    Seated,
+  Entry,
+  Location,
+  News,
+  Presence,
+  Seated,
 } from '@/cube/shared/backend-protocol';
+import type { Living } from '@/cube/features/sound';
 
 import { once } from './rehearsal-cues';
 import type { PlayerPage } from './rehearsal-rig';

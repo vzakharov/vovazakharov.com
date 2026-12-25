@@ -40,6 +40,8 @@ export type Kit = Equipped &
     cast: readonly Member[];
     /** Its letters at their narrowest, for what is long. */
     fine: Font;
+    /** `font` in Latin, whatever the machine is lettered in, for what has to be understood. */
+    plain: Font;
     lettering: Lettering;
     layout: Layout;
     /** Whether no wall of the board's own shows where it ends. */
@@ -160,14 +162,17 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
   );
   const isSmall = tall < 240;
   const dice = rolls.under('font');
-  const usual = faceOf(glyphs, dice, {
-    isSmall,
-    isWide: wide < 320 && !isSmall,
-    isWire,
-  });
-  const fine = wide < 320 ? usual : fineOf(glyphs, dice);
-  // On a glass of letters there is one to a cell, and never room enough beside them.
-  const font = chip === 'terminal' ? fine : usual;
+  const fontsIn = (own: Glyphs | null) => {
+    const usual = faceOf(own, dice, {
+      isSmall,
+      isWide: wide < 320 && !isSmall,
+      isWire,
+    });
+    const fine = wide < 320 ? usual : fineOf(own, dice);
+    // On a glass of letters there is one to a cell, and never room enough beside them.
+    return { font: chip === 'terminal' ? fine : usual, fine };
+  };
+  const { font, fine } = fontsIn(glyphs);
   return {
     ...machine,
     chip,
@@ -178,6 +183,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     cast: castOf(machine, isWire),
     font,
     fine,
+    plain: glyphs === null ? font : fontsIn(null).font,
     lettering: {
       ...letteringOf(glyphs, rolls.under('logo'), wide < 320),
       ...PLAINER[CHIPS[chip].develops],

@@ -2,12 +2,12 @@ import type { Readying } from '@/kernel/shared/typings';
 
 import type { Laddered } from '@/cube/entities/island';
 import type {
-    Ajar,
-    Held,
-    InRoomOf,
-    Outside,
-    Pose,
-    Quad,
+  Ajar,
+  Held,
+  InRoomOf,
+  Outside,
+  Pose,
+  Quad,
 } from '@/cube/entities/world';
 import type { Firelight } from '@/cube/features/happenings';
 

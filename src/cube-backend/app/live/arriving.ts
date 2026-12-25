@@ -1,29 +1,29 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-    HOME_TAX,
-    parent,
-    type Room,
-    roomAt,
-    straightSteps,
-    teleportTaxAfter,
-} from '@/cube/entities/world';
-import {
-    type Location,
-    type Owed,
-    TAX_WAITS,
+  type Location,
+  type Owed,
+  TAX_WAITS,
 } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
+import {
+  HOME_TAX,
+  parent,
+  type Room,
+  roomAt,
+  straightSteps,
+  teleportTaxAfter,
+} from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
 import {
-    type Due,
-    type Errand,
-    type Floor,
-    levied,
-    readied,
-    type Ready,
+  type Due,
+  type Errand,
+  type Floor,
+  levied,
+  readied,
+  type Ready,
 } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */

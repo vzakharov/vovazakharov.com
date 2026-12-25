@@ -1,48 +1,48 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-    arrivedHome,
-    chargeFor,
-    endsOf,
-    type Find,
-    fineOf,
-    holesOf,
-    HOME_TAX,
-    lotSign,
-    maze,
-    mazeDoored,
-    parent,
-    planted,
-    pocketed,
-    portalNear,
-    priceOf,
-    RESURRECTION_TAX,
-    type Room,
-    roomAt,
-    roomKey,
-    type Setting,
-    settingOf,
-    straightSteps,
-    traits,
-    type WithAltered,
-} from '@/cube/entities/world';
-import {
-    lightableIn,
-    mannequinFeet,
-    mannequinYaw,
-    POINTS_WITHIN,
-} from '@/cube/features/happenings';
-import {
-    type Command,
-    type Denial,
-    MATCH_BURNS_FOR,
-    type News,
-    type Priced,
-    type Taxed,
-    type Writing,
+  type Command,
+  type Denial,
+  MATCH_BURNS_FOR,
+  type News,
+  type Priced,
+  type Taxed,
+  type Writing,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import {
+  arrivedHome,
+  chargeFor,
+  endsOf,
+  type Find,
+  fineOf,
+  holesOf,
+  HOME_TAX,
+  lotSign,
+  maze,
+  mazeDoored,
+  parent,
+  planted,
+  pocketed,
+  portalNear,
+  priceOf,
+  RESURRECTION_TAX,
+  type Room,
+  roomAt,
+  roomKey,
+  type Setting,
+  settingOf,
+  straightSteps,
+  traits,
+  type WithAltered,
+} from '@/cube/entities/world';
+import {
+  lightableIn,
+  mannequinFeet,
+  mannequinYaw,
+  POINTS_WITHIN,
+} from '@/cube/features/happenings';
 
 import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';

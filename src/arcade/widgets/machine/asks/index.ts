@@ -1,6 +1,12 @@
 export type { Answer, Ask } from './model/find-asks';
 export { type Moment, msApart, msOf } from './model/moment';
-export type { PaintAsk, Painted, Scored, Wanted } from './model/paint-asks';
+export type {
+  PaintAsk,
+  Painted,
+  Scored,
+  Tagged,
+  Wanted,
+} from './model/paint-asks';
 export type {
   Commission,
   Composition,

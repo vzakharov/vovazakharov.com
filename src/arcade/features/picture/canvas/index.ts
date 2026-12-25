@@ -21,5 +21,5 @@ export {
   polygon,
   type Wiry,
 } from './model/canvas';
-export type { Span, WithTall, WithWide } from '@/arcade/shared/glass';
+export type { Span } from '@/arcade/shared/glass';
 export type { Point as Spot } from '@/scene/shared/lib/plane';

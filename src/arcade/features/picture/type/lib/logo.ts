@@ -1,3 +1,5 @@
+import type { WithWide } from '@/kernel/shared/typings';
+
 import {
   type Canvas,
   canvasOf,
@@ -6,7 +8,6 @@ import {
   inkAt,
   type Span,
   TURN,
-  type WithWide,
 } from '../../canvas';
 import { FACE, INK } from '../../colour';
 import { type Node, type Script, strokesOf } from './strokes';
