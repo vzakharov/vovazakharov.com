@@ -28,6 +28,14 @@ handoff to a new session runs only when he asks for it by name. Parking is not a
 handoff, so `/relay park` runs whenever the keepalive calls for it: «парковать
 можно, релеи и парковка -- разные вещи».
 
+Only a turn's last message reaches him as written; the harness boils everything
+before it down to one line: "I've seen none of them, the harness doesn't show
+anything verbatim except for your last message". So an answer, a list of options
+or a question of mine closes the turn, and the work goes on in the next one.
+
+A link he asks for is given at once, not photographed or tried out first: "just
+give me the link, why waste time on previews".
+
 A design discussion stays open for as long as he keeps it going: answer the
 point raised without summing up "the design" or closing on "should I write this
 up?" — «let's avoid jumping to conclusions». A long thread means the question
