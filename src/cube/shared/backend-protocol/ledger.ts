@@ -85,12 +85,14 @@ export function thingOf(entry: Writing): string {
 }
 
 /** What `thingOf` answers for a player's pocket begins so. */
-const POCKET = 'player/';
+export const POCKET_PREFIX = 'player/';
 
 /** The player whose pocket `entry` is about, whom alone the server tells of it; null for what everybody is told. */
 export function pocketOwnerOf(entry: Writing): string | null {
   const thing = thingOf(entry);
-  return thing.startsWith(POCKET) ? thing.slice(POCKET.length) : null;
+  return thing.startsWith(POCKET_PREFIX)
+    ? thing.slice(POCKET_PREFIX.length)
+    : null;
 }
 
 /**
