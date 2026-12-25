@@ -61,7 +61,8 @@ import { flag, given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { type Browser, launch, openTab } from '@/scene/scripts/lib/cdp';
+import { launch, openTab } from '@/scene/scripts/lib/cdp';
+import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
