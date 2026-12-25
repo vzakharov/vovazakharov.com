@@ -258,6 +258,19 @@ And on each player's first sheet being free, as their first pen is:
 
 > nah, it'll devaluate it
 
+On five tales for the back, each two lines of fourteen syllables:
+
+> the lines are too long, we're looking for
+>
+> TAda-tada-tada-da TAda-tada-tada-da
+>
+> like a nursery rhyme you know
+
+And on the name, out of occupied, unquiet, expectant, possessed, kicking and
+haunted:
+
+> "haunted" is fine I think
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
