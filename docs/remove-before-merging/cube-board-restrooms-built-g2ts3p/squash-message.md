@@ -5,12 +5,21 @@ Fifteen restroom cards on the cube board were still marked as new after
 the arcades landed on top of them, so the board's New button walked back
 through work already seen. The arcade branch had cleared the older
 marks, then took in the restrooms' merge and never cleared again. The
-marks come off here, which leaves the arcade cards, and the one account
-card that merge changed, as the board's news.
+marks come off, and vet now runs `pnpm check:board-marks`, which fails a
+branch that marks news on a board and leaves marks from before it.
 
-The restrooms zone also still announced itself as being built. Its title
-now says what is there, restrooms with drawings pinned in their stalls,
-and what is still to come, the drawings coming alive.
+An artifact opens only on the claude.ai account that made it, and the
+operator works from several. `copies.json` beside a board's file now
+maps each account to its copy, and `pnpm board build` prints this
+account's one or the key to add. The account is a hash of its
+organization's id, the repo being public. The hook that reminds a
+session of its board reads the same file: its list sat in the plan,
+which every merge sweeps. CLAUDE.md says the repo is the truth, so an
+old or missing artifact on one account is not a finding.
+
+Nine of the board's zones opened their titles with "Built: ", news of
+the work rather than a name. They now say what the zone holds, and the
+restrooms' what is still to come, the drawings coming alive.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
