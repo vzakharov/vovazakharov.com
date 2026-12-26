@@ -22,13 +22,10 @@ const PAGE = `<!DOCTYPE html><html lang="en" class="font_a"><head>
 <script>self.__next_f.push([1,"chunk-a"])</script>
 </body></html>`;
 
-/** Every file the page above has in its export, each holding its own path. */
-const FILES = [
-  '_next/static/chunks/a.js',
+const DRAWN_FILES = [
+  '_next/static/chunks/a.css',
   '_next/static/media/body.woff2',
   'docs/assets/photo.png',
-  'docs/page.pdf',
-  'icon.png',
   'imported.css',
   'inline.png',
   'large.png',
@@ -36,6 +33,8 @@ const FILES = [
   'mask.svg',
   'small.png',
 ];
+
+const UNDRAWN_FILES = ['_next/static/chunks/a.js', 'docs/page.pdf', 'icon.png'];
 
 describe('pageHash', () => {
   let dir: string;
@@ -48,11 +47,11 @@ describe('pageHash', () => {
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-hash-'));
     write('docs/page.html', PAGE);
+    for (const file of [...DRAWN_FILES, ...UNDRAWN_FILES]) write(file, file);
     write(
       '_next/static/chunks/a.css',
       '@import "/imported.css";@font-face{src:url(../media/body.woff2)format("woff2")}',
     );
-    for (const file of FILES) write(file, file);
   });
 
   afterEach(() => {
@@ -72,17 +71,7 @@ describe('pageHash', () => {
     write('docs/page.html', PAGE.replace(find, replacement));
   };
 
-  for (const file of [
-    '_next/static/chunks/a.css',
-    '_next/static/media/body.woff2',
-    'docs/assets/photo.png',
-    'imported.css',
-    'inline.png',
-    'large.png',
-    'lede.png',
-    'mask.svg',
-    'small.png',
-  ]) {
+  for (const file of DRAWN_FILES) {
     it(`moves with ${file}, which the page draws`, () => {
       assert.ok(
         moves(() => {
@@ -92,11 +81,7 @@ describe('pageHash', () => {
     });
   }
 
-  for (const file of [
-    '_next/static/chunks/a.js',
-    'docs/page.pdf',
-    'icon.png',
-  ]) {
+  for (const file of UNDRAWN_FILES) {
     it(`stays put when ${file} changes, which the page does not draw`, () => {
       assert.ok(
         !moves(() => {
