@@ -2,12 +2,13 @@
 """Remind a session to watch and open the board a plan on its branch names.
 
 A plan run as a board (`.claude/skills/mammoth/notes/`) opens with
-`**The plan is the board**` and a list of its copies, one line per claude.ai
-organization (`` - `<organization key>`: <artifact url> ``): an artifact is
-seen only by the account that published it, and the operator works the same
-branch from several. The key is `organization_key()` of the session's
-`CLAUDE_CODE_ORGANIZATION_UUID`, a hash, so a public plan does not say which
-organizations the operator works for. A plan with no line for the session's
+`**The plan is the board**` and names the board's `src/<x>-board/app/config/`,
+whose `copies.json` maps each claude.ai organization to its copy's url: an
+artifact is seen only by the account that published it, and the operator works
+the same branch from several. The key is `organization_key()` of the session's
+`CLAUDE_CODE_ORGANIZATION_UUID`, a hash, so a public repo does not say which
+organizations the operator works for; `src/board/scripts/lib/copies.ts` reads
+the same file by the same key. A board with no copy for the session's
 organization gets a notice asking for one.
 
 Every session that picks the plan up owes its copy two calls:
@@ -47,12 +48,11 @@ from session_state import project_root
 from transcript_marks import artifact_id
 
 HEADER = "**The plan is the board**"
-# Prettier wraps an item past 80 columns, so the url may sit on its continuation line.
-COPY = re.compile(r"- `([0-9a-f]+)`:\s+(https://claude\.ai/artifact/[A-Za-z0-9_-]+)\s*")
+CONFIG = re.compile(r"src/[a-z0-9-]+-board/app/config/")
 
 
 def organization_key(organization: str) -> str:
-    """The organization as a plan's copy list names it: the head of its uuid's SHA-256."""
+    """The organization as `copies.json` names it: the head of its uuid's SHA-256."""
     return hashlib.sha256(organization.encode()).hexdigest()[:12]
 
 
@@ -60,15 +60,14 @@ def say(message: str) -> None:
     print(f"board-notice: {message}", file=sys.stderr)
 
 
-def copies(text: str) -> Dict[str, str]:
-    """A plan's board copies by organization, read from the list after its header; none without the header."""
-    at = text.find(HEADER)
-    if at < 0:
+def read_copies(path: Path) -> Dict[str, str]:
+    """A board's copies by organization; none when the file is not there yet."""
+    if not path.exists():
         return {}
-    paragraphs = re.split(r"\n\s*\n", text[at:])
-    listed = next((block for block in paragraphs[1:] if block.lstrip().startswith("- ")), "")
-    items = re.split(r"\n(?=- )", listed.strip())
-    return {match.group(1): match.group(2) for match in map(COPY.fullmatch, items) if match}
+    copies = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(copies, dict):
+        raise ValueError("not a map of organizations to urls")
+    return copies
 
 
 Boards = Tuple[List[str], List[str]]
@@ -76,8 +75,8 @@ Boards = Tuple[List[str], List[str]]
 
 def boards(root: Path, key: str) -> Boards:
     """The urls of the copies the organization `key` names, of the boards the
-    branch's plans declare, one per plan in name order, and the plans declaring
-    a board with no copy for it."""
+    branch's plans declare, one per plan in name order, and the `copies.json`
+    of each board with no copy for it."""
     urls: List[str] = []
     uncopied: List[str] = []
     for plan in sorted((root / "docs" / "plans").glob("*.md")):
@@ -86,13 +85,22 @@ def boards(root: Path, key: str) -> Boards:
         except OSError as error:
             say(f"cannot read {plan} ({error}).")
             continue
-        if HEADER not in text:
+        at = text.find(HEADER)
+        if at < 0:
             continue
-        url = copies(text).get(key)
-        if url is None:
-            uncopied.append(str(plan.relative_to(root)))
-        elif url not in urls:
-            urls.append(url)
+        config = CONFIG.search(text, at)
+        if not config:
+            say(f"{plan} is run as a board and names no `src/<x>-board/app/config/`.")
+            continue
+        file = f"{config.group()}copies.json"
+        try:
+            url = read_copies(root / file).get(key)
+        except (OSError, ValueError) as error:
+            say(f"cannot read {file} ({error}).")
+            continue
+        found, value = (uncopied, file) if url is None else (urls, url)
+        if value not in found:
+            found.append(value)
     return urls, uncopied
 
 
@@ -206,15 +214,15 @@ def notice(urls: List[str], watched: Set[str], released: Set[str], opened: Set[s
     )
 
 
-def uncopied_notice(plans: List[str], key: str) -> str:
+def uncopied_notice(files: List[str], key: str) -> str:
     return (
-        f"{', '.join(plans)} {'is' if len(plans) == 1 else 'are'} run as a board, and its list of "
-        f"copies has no line for this session's claude.ai organization, keyed `{key}`: an "
-        "artifact is seen only by the account that published it. If `Artifact` `list` shows "
-        "this board already published here, add it to the list; otherwise build the board as "
-        "the plan says and publish it as a new artifact with the capabilities the page uses, "
-        f"then add it — as `` - `{key}`: <artifact url> ``, committed and pushed. Then "
-        "watch and open it."
+        "A plan on this branch is run as a board, and "
+        f"{', '.join(files)} {'has' if len(files) == 1 else 'have'} no copy for this session's "
+        f"claude.ai organization, keyed `{key}`: an artifact is seen only by the account that "
+        "published it. If `Artifact` `list` shows this board already published here, add it; "
+        "otherwise build the board as the plan says and publish it as a new artifact with the "
+        f'capabilities the page uses, then add it — as `"{key}": "<artifact url>"`, committed '
+        "and pushed. Then watch and open it."
     )
 
 
