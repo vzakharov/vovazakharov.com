@@ -10,6 +10,7 @@ import {
   UP,
 } from '@/cube/entities/world';
 import { pinnedFacets } from '@/cube/features/decor';
+import type { WorldLink } from '@/cube/features/link';
 import {
   type Holding,
   isSpread,
@@ -22,7 +23,6 @@ import type { WithHung } from '../lib/drawings';
 import { UNDRAWN } from '../lib/jottings';
 import type { OwnSheet, Put } from '../lib/piles';
 import type { SheetInHands } from '../lib/play';
-import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
 /**

@@ -1,56 +1,37 @@
-import { z } from 'zod';
-
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  COMMAND,
   type Command,
   type Death,
   type Denial,
   type Drawing,
   type Entry,
-  FILMING,
-  type Location,
-  MOVEMENT,
   type Movement,
   type News,
   shownId,
 } from '@/cube/shared/backend-protocol';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
-import type { WithDb } from '@/cube-backend/shared/sql';
 import {
   ledgerIn,
   type Place,
   type ServerLedger,
 } from '@/cube-backend/entities/ledger';
-import { Rooms } from '@/cube-backend/entities/presence';
+import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
-import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
-import type { Serving } from '../api/answer';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
 import { type Figures, figuresIn } from './figures';
-import type { Floor, Rules } from './floor';
+import type { Floor } from './floor';
 import { forgets } from './forgetting';
 import { gifted } from './gift';
 import type { Order } from './orders';
-import { carrying, type Guest, type Player, type WithClock } from './players';
+import { SAID, type WorldParts } from './parts';
+import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
-
-/** What a page says over its socket, pings aside. */
-const SAID = z.union([COMMAND, MOVEMENT, FILMING]);
-
-type WorldParts = Rules &
-  Serving &
-  WithDb &
-  WithClock & {
-    beings: (reach: Reach) => Beings;
-    /** Has `call` run at an instant, or never, in place of what was asked before. */
-    wake: (at: number | null, call: () => void) => void;
-  };
+import { recordingOn } from './recording';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -62,9 +43,11 @@ export class World {
   readonly #commit: Commits['commit'];
   readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
+  readonly #seats = new Seats(this.#rooms);
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
   readonly #floor: Floor;
+  readonly #record: ReturnType<typeof recordingOn>;
   readonly #guests = new Set<Guest>();
   readonly #players = new Map<string, Player>();
   readonly #figures: Figures;
@@ -116,6 +99,7 @@ export class World {
         players: this.#players,
       }),
     };
+    this.#record = recordingOn(this.#floor, parts);
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }
 
@@ -126,7 +110,7 @@ export class World {
       id,
       send,
       leave,
-      body: this.#rooms.join(id, send),
+      body: this.#seats.join(id, send),
       greeted: false,
       account: null,
       mark: null,
@@ -141,7 +125,8 @@ export class World {
         if ('film' in said) {
           guest.body.film(said);
           this.tick();
-        } else if (!('do' in said)) {
+        } else if ('seat' in said) guest.body.sit(said);
+        else if (!('do' in said)) {
           this.#move(guest, said);
           if (said.ask !== undefined) this.#answer(guest, said.ask, null);
         } else if (said.do === 'hello') await this.#hello(guest, said);
@@ -239,15 +224,6 @@ export class World {
     });
   }
 
-  /** Where `account` left, where a being hunts it and no other page of its has it walking. */
-  #left(account: string): { left?: Location } {
-    if (this.#players.get(account)?.at || !this.#beings.isHunted(account)) {
-      return {};
-    }
-    const place = this.#ledger.placeOf(account);
-    return place === null || place.ashore ? {} : { left: place.pose };
-  }
-
   async #hello(
     guest: Guest,
     { ask, session, since }: Extract<Command, { do: 'hello' }>,
@@ -281,7 +257,11 @@ export class World {
         session: renewed,
         sins: this.#beings.sins(account),
         ...this.#commit(() => gifted(this.#floor, account, at)),
-        ...this.#left(account),
+        ...leftBy(account, {
+          ledger: this.#ledger,
+          beings: this.#beings,
+          players: this.#players,
+        }),
       });
       const owed = owedBy(this.#floor, account, at);
       if (owed !== null) guest.send({ news: 'owed', owed });
@@ -317,7 +297,7 @@ export class World {
     return death;
   }
 
-  /** Has `guest` be nobody's, its player gone once it was their last, and a figure of them left there. */
+  /** Has `guest` be nobody's, and a figure of its player stand where they left once no other page of theirs walks there. */
   #part(guest: Guest): void {
     const { account } = guest;
     guest.account = null;
@@ -325,10 +305,11 @@ export class World {
     if (account === null || player === undefined) return;
     player.guests.delete(guest);
     if (player.mover === guest) player.mover = null;
-    if (player.guests.size > 0) return;
-    this.#players.delete(account);
+    if (player.guests.size === 0) this.#players.delete(account);
+    if ([...player.guests].some((other) => other.at !== null)) return;
     const { at, dead } = player;
     if (at !== null) {
+      player.at = null;
       this.#commit(() => {
         this.#ledger.keepPlace(account, at);
         // Where the dead lie is no news to what still hunts: they rise elsewhere.
@@ -377,12 +358,14 @@ export class World {
   }
 
   async #order(guest: Guest, order: Order): Promise<void> {
-    const { account: orderer } = guest;
+    const { account: orderer, body } = guest;
     if (orderer === null) {
       this.#answer(guest, order.ask, 'signed-out');
       return;
     }
-    const ready = await readiedWhere(order, this.#floor);
+    const ready = await (order.do === 'record'
+      ? this.#record({ asker: orderer, atPlay: body.playing() })
+      : readiedWhere(order, this.#floor));
     const { account, at, closed } = guest;
     if (closed || account === null) return;
     const denied = this.#commit(() =>

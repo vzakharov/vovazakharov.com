@@ -24,12 +24,14 @@ catches a breach of any of them:
 - **Interactions come at a price.** Nothing one player does changes the state of
   the world — a footprint, a moved object, a ball kicked across a floor — except
   by purchase: a room, matches, a pen or a sheet of paper taken, a drawing
-  pinned, a mannequin set alight for the fine. What a player's body does is
-  theirs alone (their pose, their hands, what they swallowed); the world is as
-  it was for whoever comes next. Whatever is sold is a `Payable` with its base
-  price in `entities/world/model/price.ts`, dearer the higher the floor; what
-  costs the same on every floor is a tax, on getting somewhere, never on a
-  thing, with its rate in the same file.
+  pinned, a mannequin set alight for the fine, a score kept on an arcade
+  machine. What a player's body does is theirs alone (their pose, their hands,
+  what they swallowed); the world is as it was for whoever comes next. Whatever
+  is sold is a `Payable` with its base price in `entities/world/model/price.ts`,
+  dearer the higher the floor; what costs the same on every floor is a tax, on
+  getting somewhere, never on a thing, with its rate in the same file. A score
+  is the one thing sold at one price everywhere, `SCORE_PRICE`, kept beside its
+  entry since `/arcade` sells it too and holds no floors.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { UNALTERED } from '@/cube/entities/world';
+import { UNALTERED } from '@/cube/entities/ledger';
 
 import { BEGAN, NONE_NEAR, settingOf } from '../../setting.test-kit';
 import { playing } from '../../staging/index.test-only';

@@ -3,7 +3,6 @@ export {
   CYCLE,
   dying,
   dyingEach,
-  filterOf,
   noiseOf,
   type Resonant,
   ringing,
@@ -16,3 +15,4 @@ export {
 } from './lib/dsp';
 export { folded, heardAt, type Loop, turning, whole } from './lib/loop';
 export { atOnce, deferred, isWhole, piecework } from './lib/piecework';
+export { filterOf } from '@/sound/shared/signal';

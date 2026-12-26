@@ -1,18 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Lots, SignKind } from '@/cube/entities/world';
+import type { SignKind } from '@/cube/entities/world';
 import { Atlas } from '@/cube/features/atlas';
+import {
+  AccountDialog,
+  type AccountWorded,
+} from '@/cube/widgets/account-window';
+import { useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { AccountDialog, type AccountWorded } from './account-dialog';
+import { backToMenu } from '../lib/start';
+import { ArcadeTouch } from './arcade-touch';
 import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { FrameRate } from './frame-rate';
@@ -33,19 +39,16 @@ import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
 import { useHold, type WithMenu } from './use-hold';
 import { useInventory } from './use-inventory';
+import { useLots } from './use-lots';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
 import { useSceneReads } from './use-scene-reads';
 import { useSheet } from './use-sheet';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
-import { useTold, world } from './use-world';
 import { Veil } from './veil';
 import { walk } from './walk';
 import type { Walk, Way } from './walk-contract';
-
-/** What a question's answers are pressed by, off a touch screen. */
-const KEYS = { yes: 'Y', no: 'N' };
 
 /** Puts away nothing, before the first render has something to. */
 const NOTHING_OPEN = (): void => undefined;
@@ -131,29 +134,24 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = useCallback(() => {
-    hold(true);
-    setAccountOpen(true);
-  }, [hold]);
-  const held = useAccount(openAccount);
+  const {
+    held,
+    opened: accountOpen,
+    open: openAccount,
+    close: closeAccount,
+  } = useAccount(hold);
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift } = useTold();
-  const { sold } = altered;
-  const lotsRef = useRef<Lots>({ sold, viewer });
-  const lots = useCallback(() => lotsRef.current, []);
-  const { open: openOffer, sale } = useOffer({ sold, viewer }, denials, hold);
-  const { offer, onClose: closeOffer } = sale;
+  const told = useTold();
+  const { altered, purse, gift } = told;
   const sceneRef = useRef<Walk | null>(null);
+  const lots = useLots(altered, viewer, sceneRef);
+  const whose = { ...pick(altered, 'sold'), viewer };
+  const { open: openOffer, sale } = useOffer(whose, denials, hold);
+  const { offer, onClose: closeOffer } = sale;
   const { visit, goOn } = useVisit({ gone });
   const { here, ...timed } = useSceneReads(sceneRef);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
-
-  const closeAccount = () => {
-    hold(false);
-    setAccountOpen(false);
-  };
 
   useEffect(() => {
     putAwayRef.current = () => {
@@ -163,12 +161,6 @@ export function CubeCanvas({
       sheetShown.onClose();
     };
   });
-
-  // A login, a logout or anything anybody changed redraws the rooms.
-  useEffect(() => {
-    lotsRef.current = { sold, viewer };
-    sceneRef.current?.refresh();
-  }, [altered, sold, viewer]);
 
   useEffect(() => world.attend(), []);
 
@@ -247,6 +239,8 @@ export function CubeCanvas({
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
+  /** Whether the player is at an arcade machine, which no map then covers. */
+  const isSeated = way === 'leave';
   const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
@@ -300,32 +294,36 @@ export function CubeCanvas({
           onThanked={world.thanked}
         />
         {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
-        <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
-          {isPlaying && (
-            <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
-          )}
-          {touch && isPlaying && (
-            <HandButtons
-              hasBox={out !== null}
-              {...{ hasSheet }}
-              copy={tapped.hands}
-              onPress={(what) => {
-                sceneRef.current?.press(what);
-              }}
-              onJot={(sheet) => {
-                jot(null, sheet);
-              }}
-            />
-          )}
-        </Atlas>
+        {isSeated ? (
+          touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
+        ) : (
+          <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+            {isPlaying && (
+              <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+            )}
+            {touch && isPlaying && (
+              <HandButtons
+                hasBox={out !== null}
+                {...{ hasSheet }}
+                copy={tapped.hands}
+                onPress={(what) => {
+                  sceneRef.current?.press(what);
+                }}
+                onJot={(sheet) => {
+                  jot(null, sheet);
+                }}
+              />
+            )}
+          </Atlas>
+        )}
         <Hint
           prompt={offer === null && !inventoryOpen ? matches : null}
           isTaxRead={isRead && offer === null && !inventoryOpen}
           onBack={goOn}
-          {...{ pill, isHandsUp }}
+          {...{ pill, isHandsUp, isSeated }}
           copy={hints}
           {...pick(offerCopy, 'cubles')}
-          answers={touch ? tapped.answers : KEYS}
+          {...pick(hints, 'answers')}
           onAnswer={(said) => {
             sceneRef.current?.answer(said);
           }}
@@ -389,7 +387,9 @@ export function CubeCanvas({
       <AccountDialog
         opened={!paused && (accountOpen || held.step.at !== 'idle')}
         account={held}
+        owned={told}
         copy={accountCopy}
+        onLoggedOut={backToMenu}
         {...pick(offerCopy, 'cubles')}
         onClose={closeAccount}
       />

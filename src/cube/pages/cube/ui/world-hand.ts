@@ -11,6 +11,7 @@ import {
 } from '@/cube/entities/world';
 import { isInStall } from '@/cube/features/decor';
 import { mannequinMet, sheetIn } from '@/cube/features/happenings';
+import type { WorldLink } from '@/cube/features/link';
 import {
   type Aim,
   type Answered,
@@ -28,7 +29,6 @@ import type { Line, MatchesPrompt, Refusal } from '../lib/matches-prompt';
 import { askedBy, nextOf, type Offered, offeredTo } from '../lib/offered';
 import { ownWorld, thingKey } from '../lib/own-world';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
-import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 import type { Handed, Ordered } from './walk-contract';
 import type { Hanging } from './walk-sheet';

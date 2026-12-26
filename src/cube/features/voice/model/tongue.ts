@@ -1,4 +1,13 @@
 import {
+  CONSONANTS,
+  isVowel,
+  type Phone,
+  spelt,
+  type Uttered,
+  VOWELS,
+} from '@/sound/shared/speech';
+
+import {
   among,
   type Dice,
   diceOf,
@@ -6,9 +15,7 @@ import {
   type Some,
   wholeBetween,
 } from './chance';
-import { spelt } from './letters';
-import type { Uttered, Word } from './line';
-import { CONSONANTS, isVowel, type Phone, VOWELS } from './phone';
+import type { Word } from './line';
 
 /** The deepest floor that speaks plain English. */
 export const PLAIN_TO = 8;

@@ -1,6 +1,6 @@
-import { sounded } from './letters';
-import type { Uttered, Word } from './line';
-import { isPhone } from './phone';
+import { isPhone, sounded, type Uttered } from '@/sound/shared/speech';
+
+import type { Word } from './line';
 import { LEXICON } from './pronunciations';
 
 function parsed(entry: string): Uttered[] {

@@ -1,5 +1,8 @@
 import type { Polyline } from './polyline';
 
+/** The width of the nib a board is lettered with, as a share of the capitals' height. */
+export const BOARD_NIB = 0.15;
+
 /** What a stroke painter asks of a 2D canvas context, on or off screen. */
 export type Pen = Pick<
   CanvasRenderingContext2D,

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { world } from '@/cube/widgets/session';
+
 import { backFrom, fallenAt } from '../lib/rising';
 import { type Start, startOf, writeNowhere } from '../lib/start';
-import { world } from './use-world';
 
 /** A walk: from `start`, or, given none, from its URL; `opens`, the page's first. */
 export type Visit = { start: Start | null; opens: boolean };

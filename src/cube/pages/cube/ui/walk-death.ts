@@ -1,7 +1,7 @@
 import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   offTo,
   type Pose,
   type Posed,
@@ -10,6 +10,7 @@ import {
   type Spotted,
 } from '@/cube/entities/world';
 import { someoneAt } from '@/cube/features/happenings';
+import type { World } from '@/cube/features/link';
 
 import {
   clearedFor,
@@ -26,7 +27,6 @@ import { stillAsked } from '../lib/still-asked';
 import type { Caught } from '../lib/visitors';
 import type { Known } from './cube-mesh';
 import type { Moving } from './cube-scene-contract';
-import type { World } from './world';
 
 /** Seconds a player first shown the room is left in it before anything turns them round. */
 const UNAWARES = 0.9;

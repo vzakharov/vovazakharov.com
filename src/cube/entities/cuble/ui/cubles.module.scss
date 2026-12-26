@@ -1,0 +1,19 @@
+@use '../../../../../styles/unseen';
+
+// A sum of cubles, whose mark never ends a line its number is not on.
+.cubles {
+  white-space: nowrap;
+}
+
+// The mark in a line of text, a cap height tall on its baseline.
+.mark {
+  display: inline-block;
+  height: 0.75em;
+  margin-right: 0.25em;
+  vertical-align: baseline;
+}
+
+// The mark's name, said by a screen reader in its place.
+.unseen {
+  @include unseen.text;
+}

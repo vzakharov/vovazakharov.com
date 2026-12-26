@@ -1,0 +1,1 @@
+export { powerIn } from './spectrum';

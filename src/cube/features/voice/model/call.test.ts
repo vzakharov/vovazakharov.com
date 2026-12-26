@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { trackOf } from '@/sound/shared/speech/index.test-only';
+
 import { callFor, calling, counted } from './call';
 import { CALLS } from './calls';
 import { spoken } from './line-for';
-import { trackOf } from './track';
 import { callerOf, HUMAN_TO } from './voice';
 
 const RATE = 8000;

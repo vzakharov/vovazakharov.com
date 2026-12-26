@@ -21,6 +21,12 @@ sites/*/public/papers/**              linguist-generated=true
 # off the review board as GitHub collapses it.
 *.generated.*                         linguist-generated=true
 
+# Tests, and the kits they share, written by hand: the mark is GitHub's one way
+# to collapse a file in a pull request, where a diff is read for what the code
+# does before how it is held to it. The review board leaves them off by it.
+*.test.*                              linguist-generated=true
+*.test-kit.*                          linguist-generated=true
+
 # drizzle-kit's snapshots of a schema, one whole copy per migration: each
 # diff only adds a file repeating the last, and the migration's `.sql` beside
 # it is what says what changed.

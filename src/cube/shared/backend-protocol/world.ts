@@ -15,7 +15,9 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * one of theirs, in a restroom with `strokes` on it. `go` takes the player to
  * a room of theirs, wherever they are, and `back` to where they were before a
  * tax still `owed`. `risen` says the player has watched their death through;
- * `free` gives cubles, where the server's world is a preview.
+ * `free` gives cubles, where the server's world is a preview. `record` puts the
+ * score of the play they were last at on the machine they sit at, whether it
+ * was lost or got up from.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({
@@ -42,6 +44,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
   NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
+  NUMBERED.extend({ do: z.literal('record') }),
 ]);
 
 export type Command = z.infer<typeof COMMAND>;
@@ -73,6 +76,10 @@ const DENIALS = [
   'not-yours',
   'stood-by',
   'not-here',
+  /** What was played came to no score: it goes on, or was no such game. */
+  'no-score',
+  /** The machine has as many better scores as it holds. */
+  'no-place',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];

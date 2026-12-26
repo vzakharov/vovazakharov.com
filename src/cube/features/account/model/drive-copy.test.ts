@@ -12,11 +12,11 @@ import {
   room,
   roomsOf,
 } from '@/cube/shared/keeping/index.test-only';
+import type { Opener } from '@/cube/entities/player';
 
 import { markOf } from './cube-key';
 import { driveCopy, type DriveState } from './drive-copy';
 import { type FakeGoogle, fakeGoogle, REFRESH } from './google.test-kit';
-import type { Opener } from './identity';
 
 const KEY = 'k'.repeat(43);
 const NEW_KEY = 'n'.repeat(43);

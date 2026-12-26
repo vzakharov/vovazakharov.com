@@ -1,13 +1,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
-import {
-  type Facing,
-  farSideOf,
-  type Pose,
-  type Room,
-  type Sign,
-} from '@/cube/entities/world';
+import { type Facing, farSideOf } from '@/cube/entities/world';
+import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   type Aim,
   aimFor,
@@ -33,7 +28,7 @@ import {
 
 import { halfAcrossOf } from '../lib/camera';
 import type { Follow } from '../lib/fragment';
-import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
+import { NOBODYS_LOTS } from '../lib/nobodys-lots';
 import {
   followPlanted,
   pushCheat,
@@ -41,11 +36,13 @@ import {
   writeAwake,
   writeCheat,
 } from '../lib/start';
+import { openArcade } from './arcade';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import { hear } from './hearing';
 import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
+import { reaching } from './reaching';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
 import { NO_PHONE } from './telephone';
@@ -54,7 +51,6 @@ import type { Hooks, Walk } from './walk-contract';
 import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
 import { walkSheet } from './walk-sheet';
-import type { World } from './world';
 import { worldHand } from './world-hand';
 
 /**
@@ -141,28 +137,10 @@ export function walk(
   let player: Player = standingAt(start);
   const tellRun = runTold();
 
-  /**
-   * Shows the hint for `aim`, what the hand at `pose` answers, where that is a
-   * door or the room's `sign`; the pill's is `setPill`'s.
-   */
-  const reach = (pose: Pose, sign: Sign | null, aim: Aim | null): void => {
-    setFloor(pose.n);
-    setInReach(aim?.at === 'sign' && sign !== null ? sign.kind : null);
-    setDoor(aim?.at === 'door');
-  };
-
-  /** Opens the offer of `sign`, the sign of the room at `pose`. */
-  const offer = (pose: Pose, sign: Sign): void => {
-    const { n, x, y } = pose;
-    const room: Room = { n, x, y };
-    open({ room, sign });
-    freePointer();
-  };
-  const unreach = (): void => {
-    setFloor(null);
-    setInReach(null);
-    setDoor(false);
-  };
+  const { reach, unreach, offer } = reaching(
+    { setFloor, setInReach, setDoor, open },
+    freePointer,
+  );
   const script = scripted({ reach, unreach, offer });
   /** The instant a frame is drawn at: a script's stopped clock, or the time. */
   const now = (): number => (input === null ? script.now() : Date.now());
@@ -181,11 +159,6 @@ export function walk(
     phone: phone.ringing(whose.pose, now()),
     ...hand.around(whose, known, now() / 1000),
   });
-  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone. */
-  const aimAt = (whose: Player, here: Holed | null, around: Around) =>
-    phone.offHook() === null
-      ? aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor })
-      : null;
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => woken,
@@ -217,26 +190,54 @@ export function walk(
     contact: () => hearing?.footfall({ kind: 'kill' }),
   });
 
-  /** A frame of the body indoors, `dt` seconds on. */
-  const indoorsAt = (inside: Player, dt: number) => {
+  const aspect = (): number => canvas.clientWidth / canvas.clientHeight;
+  /** Whether `whose` hands could take a machine's stick: empty, and at nothing else. */
+  const isFree = (whose: Player, aim: Aim | null): boolean =>
+    aim === null &&
+    phone.offHook() === null &&
+    isStanding(whose) &&
+    whose.match === null &&
+    whose.found === null;
+
+  /** A frame of the body indoors, `dt` seconds on, all but its hands. */
+  const bodyAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
     others?.move(inside);
     const lens = abroad.lensIn(pose, dt);
-    const across = halfAcrossOf(canvas.clientWidth / canvas.clientHeight);
     const shown = {
       pose,
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
-      moving: handsOf(inside, across),
-      sheet: sheet.inHands(inside, across),
       door: swingingOf(door),
       pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens } : shown;
   };
+  /** The same with its hands, and what is in them. */
+  const indoorsAt = (inside: Player, dt: number) => {
+    const across = halfAcrossOf(aspect());
+    return {
+      ...bodyAt(inside, dt),
+      moving: handsOf(inside, across),
+      sheet: sheet.inHands(inside, across),
+    };
+  };
 
+  const arcade = openArcade(hearing?.arcade ?? null, hearing && world);
+  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone, no sign where it would rather play. */
+  const aimAt = (whose: Player, here: Holed | null, around: Around) => {
+    if (phone.offHook() !== null) return null;
+    const shelf = here?.shelf ?? null;
+    const aim = aimFor(whose, { ...around, shelf, isDoor });
+    const isPlay =
+      aim?.at === 'sign' &&
+      isFree(whose, null) &&
+      arcade.offers(whose.pose, around.sign?.at) !== null;
+    return isPlay ? null : aim;
+  };
   const scene = mountCube(canvas, {
+    arcade,
     others,
     start,
     copy,
@@ -250,6 +251,7 @@ export function walk(
         : (pose, seconds, known) => {
             const dying = death.frame(pose, seconds, known);
             if (dying !== null) {
+              arcade.quit();
               sheet.rest();
               return { ...dying, taken: null };
             }
@@ -270,6 +272,14 @@ export function walk(
               hand.slot(controls.slot, player.match);
               showBoxes();
             }
+            const seated = arcade.eye(seconds, aspect(), offering());
+            if (seated !== null) {
+              setWay('leave');
+              // Both hands are at the machine, whatever the page lays out.
+              sheet.rest();
+              const body = bodyAt(player, seconds);
+              return { ...body, pose: seated, moving: [] };
+            }
             const here = holedHere(pose);
             const was = { ...player, pose };
             const around = aroundAt(was, known);
@@ -278,6 +288,12 @@ export function walk(
             const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
               pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+            if (pressed && isFree(was, faced) && arcade.take(pose)) {
+              unreach();
+              setFloor(pose.n);
+              setFree(false);
+              return indoorsAt(player, seconds);
+            }
             const use =
               pressed && (!isStanding(player) || hand.press(faced, was));
             const fire =
@@ -323,7 +339,11 @@ export function walk(
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(phone.way(aim) ?? (tellsRun ? 'run' : null));
+            setWay(
+              phone.way(aim) ??
+                (isFree(player, aim) ? arcade.offers(moved) : null) ??
+                (tellsRun ? 'run' : null),
+            );
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },
@@ -364,10 +384,12 @@ export function walk(
     },
     ...pick(hand, 'order'),
     ...pick(sheet, 'pin'),
+    ...pick(arcade, 'getUp', 'hold'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);
       canvas.removeEventListener('pointerdown', wake);
+      arcade.dispose();
       others?.dispose();
       hearing?.dispose();
       scene.dispose();

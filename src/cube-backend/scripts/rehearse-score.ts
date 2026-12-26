@@ -1,0 +1,243 @@
+/**
+ * Has a player lose at an arcade machine in the browser, against the cube's
+ * Worker on this machine, and put the score on it: the glass asks, one answer
+ * has the cubles go, and the machine's table has it under their name. What the
+ * ledger then says is held against the page's own presses, played over here.
+ * In the cube they then play once more and get up in the middle, which the
+ * glass has them wait with until it is answered. On `/arcade` they lose at the
+ * same game, whose table there is another, and find the score on it when they
+ * open the page anew, signed in or out.
+ *
+ *   pnpm rehearse:score                 # frames to tmp/cube/score/
+ *   pnpm rehearse:score --out <dir>     # frames there instead
+ *
+ * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
+ */
+import assert from 'node:assert/strict';
+import path from 'node:path';
+
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { finished } from '@/arcade/shared/steps';
+import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
+
+import {
+  ARCADE_KEY,
+  type Entry,
+  SCORE_PRICE,
+  shownId,
+} from '@/cube/shared/backend-protocol';
+
+import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
+import { entriesOf } from './lib/rehearsal-heard';
+import type { PlayerPage } from './lib/rehearsal-page';
+import { rehearsed } from './lib/rehearsal-rig';
+
+import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
+import { say } from '@/kernel/scripts/lib/say';
+import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+const FRAMES = framesIn('score');
+
+/** A machine whose shooter is lost in seconds by whoever only holds the button, mostly with something to show for it. */
+const CABINET = cabinetOf(10, 1);
+
+/** The most a slow frame moves a game by, in the world's milliseconds. */
+const FRAME_MS = 100;
+
+/** Seconds of a play in which whoever only holds the button has scored, and lost. */
+const DONE_WITHIN_S = 120;
+
+type Scores = Extract<Entry, { about: 'scores' }>;
+
+/** Page source: whether one button says all of `said`. */
+const onButton = (...said: string[]): string =>
+  `[...document.querySelectorAll('button')].some(({ textContent }) =>
+    ${JSON.stringify(said)}.every((what) => textContent.includes(what)))`;
+
+/** The play `page` has told the world of last; null before the first. */
+async function lastPlay(page: PlayerPage): Promise<Replay | null> {
+  const sat = await page.sat();
+  const from = sat.findLastIndex(({ seat }) => seat === 'coin');
+  const coin = sat[from];
+  if (coin?.seat !== 'coin') return null;
+  const words = sat.slice(from).filter((said) => said.seat === 'press');
+  return {
+    ...pick(coin, 'text', 'seed'),
+    presses: words.flatMap(({ presses }) => presses),
+    ticks: words.at(-1)?.until ?? 0,
+  };
+}
+
+/** What the play `page` has told the world of last has come to. */
+async function lastOutcome(page: PlayerPage): Promise<Outcome | null> {
+  const replay = await lastPlay(page);
+  return replay && finished(outcomeOf(replay));
+}
+
+/** How the player is done with a play that has come to something, `ends` ending one that goes on. */
+type Way = {
+  isDone: (outcome: Outcome) => boolean;
+  ends?: (page: PlayerPage) => Promise<void>;
+};
+
+const LOSING: Way = { isDone: ({ isLost }) => isLost };
+
+const GETTING_UP: Way = {
+  isDone: ({ score, isLost }) => score > 0 || isLost,
+  ends: async (page) => page.press('KeyE'),
+};
+
+await rehearsed(async ({ hurry, player, worldNow }) => {
+  await hurry(FROM, 1);
+  const page = await player();
+  await page.standAt(standing(CABINET, 0.34));
+
+  /** How fast the world goes for the page that is open. */
+  let pace = SLOWED;
+  // Long enough for a game to have a tick with the key down, and one with it up.
+  const tap = async (key: string): Promise<void> => {
+    await page.hold(key);
+    await page.drawn(5);
+    await page.release(key);
+    await page.drawn(5);
+  };
+  /** Resolves once a game has gone on by `ms`, of which no frame makes up for more than `FRAME_MS`. */
+  const passed = async (ms: number): Promise<void> => {
+    const from = worldNow();
+    await page.drawn(Math.ceil(ms / FRAME_MS));
+    await once(async () => {
+      await page.drawn(1);
+      return worldNow() >= from + ms;
+    }, 'The clock stands');
+  };
+  const shoot = async (what: string): Promise<void> => {
+    await hurry(worldNow(), 0);
+    await page.drawn(3);
+    await page.shoot(path.join(FRAMES, `score-${what}.jpg`));
+    await hurry(worldNow(), pace);
+  };
+  const pocket = async () => {
+    const own = (await entriesOf(page)).findLast(
+      (entry) => entry.about === 'player',
+    );
+    assert.ok(own !== undefined);
+    return own;
+  };
+
+  /** Resolves once the play that is on is done with, with what it has come to. */
+  const done = async (
+    isDone: Way['isDone'],
+    looks = DONE_WITHIN_S,
+  ): Promise<Outcome> => {
+    assert.ok(looks > 0, 'The play came to nothing');
+    await passed(1000);
+    const outcome = await lastOutcome(page);
+    return outcome !== null && isDone(outcome)
+      ? outcome
+      : done(isDone, looks - 1);
+  };
+  /** Plays until a play comes to a score with a place on the machine. */
+  const listed = async (isDone: Way['isDone']): Promise<void> => {
+    // A coin in it, the card put away, and the button held from there on.
+    await tap('Space');
+    await tap('Space');
+    await page.hold('Space');
+    const { score } = await done(isDone);
+    await page.release('Space');
+    if (score === 0) await listed(isDone);
+  };
+
+  /** Plays at the machine they are at until they are done with it, and puts the score on it; answers with what the table then says. */
+  const recorded = async (
+    where: string,
+    { isDone, ends }: Way,
+  ): Promise<Scores> => {
+    await listed(isDone);
+    await ends?.(page);
+    await hurry(worldNow(), pace);
+    // The play runs on for as long as its end is on the glass, and no longer.
+    await once(async () => {
+      const ran = (await lastPlay(page))?.ticks;
+      await passed(500);
+      return (await lastPlay(page))?.ticks === ran;
+    }, 'The end of the play stays on the glass');
+    const outcome = await lastOutcome(page);
+    const seed = (await lastPlay(page))?.seed;
+    assert.ok(outcome !== null && seed !== undefined);
+    const { score, isLost } = outcome;
+    say(`${isLost ? 'Lost' : 'Got up'} with ${String(score)}`);
+    await shoot(`${where}-asks`);
+
+    const { player: id, balance } = await pocket();
+    const ofTheirs = async () =>
+      (await entriesOf(page)).findLast(
+        (entry) =>
+          entry.about === 'scores' &&
+          entry.best.some((best) => best.seed === seed),
+      );
+    // It hears nothing at first of whoever still hammers the button.
+    await passed(1000);
+    await inTurn(['KeyD', 'Space'], tap);
+    await once(
+      async () => (await ofTheirs()) !== undefined,
+      'The score was never recorded',
+    );
+    await page.drawn(3);
+    await shoot(`${where}-table`);
+
+    const entry = await ofTheirs();
+    assert.ok(entry?.about === 'scores');
+    const theirOwn = entry.best.filter((best) => best.seed === seed);
+    assert.deepEqual(theirOwn, [{ player: id, score, seed }]);
+    assert.equal((await pocket()).balance, balance - SCORE_PRICE);
+    say(
+      `They have ${String(score)} on ${entry.machine}, for ${String(SCORE_PRICE)} cubles`,
+    );
+    return entry;
+  };
+
+  await page.press('KeyE');
+  await once(async () => (await lastPlay(page)) !== null, 'No play ever began');
+  const { text } = await recorded('cube', LOSING);
+  await tap('Space');
+  await recorded('cube-got-up', GETTING_UP);
+  await tap('Space');
+  await once(
+    async () => (await page.sat()).at(-1)?.seat === 'leave',
+    'They never get up',
+  );
+
+  // It asks nothing of a GPU, so its frames come as fast here as anywhere.
+  pace = 1;
+  await hurry(worldNow(), pace);
+  const address = `/arcade#${encodeURIComponent(text)}`;
+  await page.open(address);
+  await once(async () => {
+    await tap('Space');
+    return (await lastPlay(page)) !== null;
+  }, 'No play ever began on /arcade');
+  const there = await recorded('arcade', LOSING);
+  assert.deepEqual(pick(there, 'machine', 'text'), {
+    machine: ARCADE_KEY,
+    text,
+  });
+
+  /** Opens the page anew as `who`, and finds the score there. */
+  const foundAnew = async (who: 'player' | 'guest'): Promise<void> => {
+    await page.open(address, who === 'guest');
+    const found = (await entriesOf(page)).filter(
+      (entry) => entry.about === 'scores' && entry.machine === ARCADE_KEY,
+    );
+    assert.deepEqual(found, [there]);
+    await shoot(`arcade-anew-${who}`);
+    say(`The ${who} finds it there when they open the page anew`);
+  };
+  await foundAnew('player');
+  const { balance } = await pocket();
+  const corner = onButton(shownId(page.id), String(balance));
+  assert.ok(await isSo(page, corner), 'The corner does not say who they are');
+  await foundAnew('guest');
+  const out = onButton('Sign in');
+  assert.ok(await isSo(page, out), 'The guest is signed in');
+});

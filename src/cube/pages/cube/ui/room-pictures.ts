@@ -4,6 +4,7 @@ import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
+import type { World } from '@/cube/features/link';
 
 import { viewProjection } from '../lib/camera';
 import { litFrom } from '../lib/firelight';
@@ -25,7 +26,6 @@ import {
 import { openPortalsNear } from './portals-near';
 import { createRenderer } from './renderer';
 import type { Stage } from './stage';
-import type { World } from './world';
 
 /** One picture: where it is drawn, and how it is taken. */
 type Picture = Taken &
@@ -156,6 +156,7 @@ export async function openRoomPictures(
       eye,
       stage,
       handLight: null,
+      absorbed: 0,
       through: null,
       fire: litFrom(pose, fires),
       clear: airAt(pose.n),

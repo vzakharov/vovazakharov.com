@@ -10,6 +10,9 @@
     "run": "Hold {Shift} to run, double-tap to keep running",
     "answer": "Press {E} to pick up the phone",
     "hang-up": "Press {E} to hang up",
+    "play": "Press {E} to play",
+    "taken": "Somebody is playing this one",
+    "leave": "{WASD} and {Space} to play, {E} to step away",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -83,7 +86,9 @@
       "wake": "Tap anywhere",
       "climb": "Tap to climb the ladder",
       "answer": "Tap to pick up the phone",
-      "hang-up": "Tap to hang up"
+      "hang-up": "Tap to hang up",
+      "play": "Tap to play",
+      "leave": ""
     },
     "pill": {
       "take": "Tap to take the pill",
@@ -124,6 +129,11 @@
       "fire": "Light a match",
       "view": "Look at the box",
       "jot": "Draw on your sheet of paper"
+    },
+    "arcade": {
+      "stick": "Stick",
+      "button": "Button",
+      "leave": "Step away"
     },
     "menu": "Menu"
   },
@@ -168,31 +178,6 @@
     "nobody": "Buying takes cubles. Sign in, and you get 400 to start with.",
     "close": "Close",
     "signIn": "Sign in"
-  },
-  "account": {
-    "sins": "Sins to atone for: {sins}",
-    "titleIn": "Your account",
-    "titleOut": "Your account in the cube",
-    "why": "Sign in to change things in the world, and to have your map on every device.",
-    "driveLate": "Your Google Drive is behind with your map and settings. The cube tries again every few minutes.",
-    "driveShut": "Your map and settings are kept in this browser only. Sign in with Google again to keep them in your Google Drive too.",
-    "unstorable": "This browser keeps nothing: sign in again when you come back.",
-    "giftsFrom": "You have had all the daily cubles there are in 30 days. The next come from {date} on.",
-    "id": "Account {id}",
-    "logOut": "Sign out",
-    "close": "Close",
-    "cancel": "Cancel",
-    "google": "Sign in with Google",
-    "waiting": "Google’s window asks you to choose your account and allow the cube a hidden folder in your Google Drive that only the cube can open: the cube keeps your key, your map and your settings there.",
-    "busy": "One moment…",
-    "refused": "This Google account’s cube key is gone from your Drive. Start over with a new one? What the old one holds stays in the world, under an ID nobody can trace back to you.",
-    "startOver": "Start over",
-    "banned": "This Google account may not enter the cube.",
-    "erase": "Delete my data",
-    "eraseWhy": "This deletes your cube key and everything you own or have made in the cube. It can’t be undone. Sign in with Google to go on.",
-    "mismatched": "That isn’t the Google account you play the cube with, so nothing was deleted. Sign in with the one you play with.",
-    "erased": "Your data is deleted.",
-    "failed": "That didn’t work: {message}"
   },
   "menu": {
     "title": "The Cube",
@@ -248,8 +233,6 @@
     "loading": "Loading"
   },
   "told": {
-    "firstGift": "{count} cubles to start you off",
-    "gift": "{count} cubles for coming by today",
     "home": "You are back in your own room",
     "spent": "Cubles spent: {spent}. Left: {left}."
   },
@@ -270,6 +253,8 @@
     "not-yours": "That room is not yours.",
     "stood-by": "Going is a step. It is waiting for one.",
     "not-here": "Not in this world.",
+    "no-score": "That score cannot be kept.",
+    "no-place": "The machine has better scores by now.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }

@@ -1,0 +1,368 @@
+@use 'sass:math';
+@use './measures' as m;
+
+$glass-top: m.$marquee + m.$speaker;
+$panel-top: $glass-top + m.$bezel;
+
+.cabinet {
+  --glow: 90 90 130;
+  --shade: 0.5;
+  --across: 0;
+  --down: 0;
+  --panel-top: #{$panel-top};
+  --lip-top: calc(var(--panel-top) + var(--drop));
+  --belly-top: calc(var(--lip-top) + #{m.$lip});
+
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  height: calc(var(--u) * var(--tall));
+  pointer-events: none;
+}
+
+.front {
+  --shade: 0;
+}
+
+// Every face is put in its place by a transform of its own and painted in the
+// order of the page, back to front: browsers that sort planes by their depth
+// lose pieces of those that meet at an edge.
+%stage {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--u) * var(--eye-far));
+  perspective-origin: calc(50% - var(--step) * var(--offset))
+    calc(100% - var(--u) * var(--eye));
+  transform: translateX(calc(var(--step) * var(--offset)));
+}
+
+// What it throws on the room, under every cabinet.
+.cast {
+  @extend %stage;
+}
+
+.body {
+  @extend %stage;
+
+  z-index: var(--near);
+  pointer-events: auto;
+}
+
+%face {
+  position: absolute;
+  left: 0;
+  width: 100%;
+
+  @include m.shaded;
+}
+
+// The strip that runs along every edge, lit from the side the light is on.
+%edged {
+  border: solid var(--strip);
+  border-width: 0 m.u(1.5);
+  border-image: linear-gradient(
+      90deg,
+      var(--strip),
+      color-mix(in oklab, var(--strip) 55%, #000)
+    )
+    1;
+}
+
+// The light on the wall behind it, which a few stretched dots are enough for.
+.halo {
+  position: absolute;
+  top: m.u(-70);
+  left: m.u(-90);
+  width: m.u(280);
+  height: m.u(230);
+  transform: translateZ(m.u(-78));
+}
+
+.pool {
+  position: absolute;
+  top: 100%;
+  left: m.u(-45);
+  width: m.u(190);
+  height: m.u(106);
+  background-color: rgb(var(--glow));
+  background-image: var(--carpet-lit);
+  background-position: 50% m.u(-40);
+  background-size: m.u(125) m.u(62.5);
+  background-blend-mode: soft-light;
+  mask-image: radial-gradient(
+    50% 58% at 50% 42%,
+    #000,
+    rgb(0 0 0 / 50%) 42%,
+    transparent
+  );
+  transform: translate3d(0, -0.5px, m.u(-40)) rotateX(90deg);
+  transform-origin: 50% 0;
+}
+
+.shadow {
+  position: absolute;
+  top: 100%;
+  left: m.u(-6);
+  width: m.u(112);
+  height: m.u(98);
+  background: radial-gradient(closest-side, #000 72%, transparent);
+  transform: translate3d(0, -1px, m.u(-72)) rotateX(90deg);
+  transform-origin: 50% 0;
+}
+
+// The board on either side, cut to the machine's profile, its front to the left.
+%side {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: m.u(m.$deep);
+  height: 100%;
+
+  // What light there is comes from the front.
+  background:
+    linear-gradient(
+      90deg,
+      rgb(4 2 10 / 12%),
+      rgb(4 2 10 / 55%) 45%,
+      rgb(4 2 10 / 92%)
+    ),
+    var(--art) 0 0 / 100% 100% var(--ground);
+  clip-path: polygon(
+    m.u(m.$panel-out - m.$marquee-out) 0,
+    m.u(m.$panel-out - m.$marquee-out) m.u(m.$marquee),
+    m.u(m.$panel-out) m.u($glass-top),
+    m.u(m.$panel-out) m.u($panel-top),
+    0 calc(var(--u) * var(--lip-top)),
+    0 calc(var(--u) * var(--belly-top)),
+    m.u(m.$panel-out - m.$belly-out) calc(var(--u) * var(--belly-top)),
+    m.u(m.$panel-out - m.$belly-out) 100%,
+    100% 100%,
+    100% 0
+  );
+  transform-origin: 0 0;
+}
+
+.left {
+  @extend %side;
+
+  transform: translateZ(m.u(m.$panel-out)) rotateY(-90deg) scaleX(-1);
+}
+
+.right {
+  @extend %side;
+
+  transform: translate3d(var(--w), 0, m.u(m.$panel-out)) rotateY(90deg);
+}
+
+// Only the side toward the middle of the hall can be seen.
+.cabinet[data-side='left'] .right,
+.cabinet[data-side='right'] .left,
+.cabinet[data-side='none'] :is(.left, .right) {
+  visibility: hidden;
+}
+
+.marquee {
+  @extend %face;
+  @extend %edged;
+
+  top: 0;
+  height: m.u(m.$marquee);
+  padding: m.u(1.4) m.u(0.6);
+  background: #08070b;
+  box-shadow: 0 0 m.u(9) rgb(var(--glow) / 45%);
+  transform: translateZ(m.u(m.$marquee-out));
+
+  // The tube behind the sign, brighter in the middle.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: m.u(1.4) m.u(0.6);
+    background: radial-gradient(
+      60% 90% at 50% 40%,
+      rgb(255 255 255 / 20%),
+      transparent 70%,
+      rgb(0 0 0 / 30%)
+    );
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    filter: brightness(1.15);
+  }
+
+  &::after {
+    opacity: calc(var(--shade) * 0.45);
+  }
+}
+
+.speaker {
+  @extend %face;
+  @extend %edged;
+  @include m.slope(m.$speaker, -(m.$marquee-out));
+
+  top: m.u(m.$marquee);
+  background:
+    linear-gradient(rgb(var(--glow) / 40%), transparent 70%), var(--board);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 18% 24%;
+    background: repeating-linear-gradient(
+      90deg,
+      #000 0 m.u(1.1),
+      transparent m.u(1.1) m.u(2.4)
+    );
+    border-radius: m.u(1);
+  }
+
+  &[data-grille='holes']::before {
+    background: radial-gradient(circle, #000 42%, transparent 46%) 0 0 /
+      m.u(2.6) m.u(2.6);
+  }
+
+  &[data-grille='mesh']::before {
+    background:
+      repeating-linear-gradient(45deg, #000 0 1px, transparent 1px m.u(1)),
+      repeating-linear-gradient(-45deg, #000 0 1px, transparent 1px m.u(1)),
+      #1c1a20;
+  }
+}
+
+.bezel {
+  @extend %face;
+  @extend %edged;
+
+  display: grid;
+  place-items: center;
+  top: m.u($glass-top);
+  height: m.u(m.$bezel);
+  background:
+    linear-gradient(#000a, transparent 9%), linear-gradient(#0b0a0e, #121016);
+
+  // The printed line round the glass.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: m.u(1.6) m.u(5.2);
+    border: m.u(0.7) solid;
+    border-color: var(--a) var(--b) var(--c);
+    border-radius: m.u(3.4);
+    opacity: 0.75;
+  }
+
+  &::after {
+    opacity: calc(var(--shade) * 0.6);
+  }
+}
+
+:is(.halo, .reflection) canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reflection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+}
+
+.tube {
+  position: relative;
+  width: m.u(82);
+  height: m.u(61.5);
+  overflow: hidden;
+  border-radius: m.u(2.4);
+  background: #050507;
+  box-shadow:
+    0 0 0 m.u(0.8) #050407,
+    0 0 m.u(7) rgb(var(--glow) / 30%);
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #060608;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  // The curve of the glass: dark in the corners, the hall's lamps along the top.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      linear-gradient(172deg, rgb(255 255 255 / 9%), transparent 24%),
+      radial-gradient(115% 115% at 50% 50%, transparent 66%, rgb(0 0 0 / 55%));
+    box-shadow: inset 0 0 m.u(2.4) #000c;
+    pointer-events: none;
+  }
+}
+
+.bezel:has(canvas:focus-visible)::before {
+  border-color: #fff;
+  opacity: 1;
+}
+
+.lip {
+  @extend %face;
+  @extend %edged;
+
+  display: grid;
+  place-items: center;
+  top: calc(var(--u) * var(--lip-top));
+  height: m.u(m.$lip);
+  background: linear-gradient(
+    color-mix(in oklab, var(--board) 80%, #fff),
+    var(--board) 30%,
+    #000
+  );
+  transform: translateZ(m.u(m.$panel-out));
+
+  span {
+    padding: 0 m.u(2);
+    border-radius: m.u(0.7);
+    background: linear-gradient(#e9d28d, #a67c2c);
+    color: #2a1a05;
+    font: 700 m.u(3) / m.u(3.8) var(--font-label);
+    letter-spacing: 0.04em;
+  }
+}
+
+.belly {
+  @extend %face;
+  @extend %edged;
+
+  display: grid;
+  place-items: center;
+  top: calc(var(--u) * var(--belly-top));
+  bottom: 0;
+  background:
+    linear-gradient(#000c, transparent 60%),
+    linear-gradient(transparent 82%, rgb(var(--glow) / 22%)), var(--board);
+  transform: translateZ(m.u(m.$belly-out));
+}
+
+.cabinet[data-board='wood'] :is(.belly, .speaker) {
+  background:
+    linear-gradient(#000b, transparent 60%),
+    repeating-linear-gradient(
+      91deg,
+      #0003 0 m.u(0.5),
+      transparent m.u(0.9) m.u(2.2),
+      #0002 m.u(2.6) m.u(3.1)
+    ),
+    linear-gradient(90deg, #5a3418, #6d4422 40%, #4a2a13);
+}

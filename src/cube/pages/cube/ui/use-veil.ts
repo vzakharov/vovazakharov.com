@@ -2,8 +2,9 @@ import { type RefObject, useCallback, useRef, useState } from 'react';
 
 import type { Readying } from '@/kernel/shared/typings';
 
+import { world } from '@/cube/widgets/session';
+
 import { isScripted } from '../lib/start';
-import { world } from './use-world';
 import type { Dying } from './walk-death';
 
 /**

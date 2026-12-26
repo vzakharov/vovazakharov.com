@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { powerIn } from '@/sound/shared/signal/index.test-only';
+import { uttering } from '@/sound/shared/speech';
+
 import { screamOf } from './howl';
 import { reliefFor } from './relief';
-import { powerIn } from './spectrum.test-kit';
-import { utter, uttering } from './utter';
+import { utter } from './utter';
 import { mannequinVoice } from './voice';
 
 const RATE = 32_000;

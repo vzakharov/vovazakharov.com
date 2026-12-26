@@ -27,7 +27,8 @@ export const readAt = (
  * Page source that has a page's dates and what it times its frames by read
  * `clock`, till `window.hurry` gives it another: where that is behind what they
  * have read, they wait for it. The page counts its frames in `window.drawn`, and
- * keeps what it hears from the world in `window.told`.
+ * keeps what it hears from the world in `window.told` and what it says of
+ * arcade machines in `window.sat`.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
@@ -48,6 +49,7 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
     call(performance.now());
   });
   window.told = [];
+  window.sat = [];
   const Socket = WebSocket;
   globalThis.WebSocket = class extends Socket {
     constructor(...given) {
@@ -56,6 +58,12 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
         if (!this.url.endsWith('${PRESENCE_SOCKET.path}') || data === '${PRESENCE_SOCKET.pong}') return;
         window.told.push(JSON.parse(data));
       });
+    }
+    send(data) {
+      super.send(data);
+      if (!this.url.endsWith('${PRESENCE_SOCKET.path}') || data === '${PRESENCE_SOCKET.ping}') return;
+      const said = JSON.parse(data);
+      if ('seat' in said) window.sat.push(said);
     }
   };
 })()`;

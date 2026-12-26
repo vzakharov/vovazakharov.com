@@ -9,9 +9,9 @@ import {
 import {
   type Altered,
   alteredBy,
-  roomKey,
   type WithAltered,
-} from '@/cube/entities/world';
+} from '@/cube/entities/ledger';
+import { roomKey } from '@/cube/entities/world';
 
 import type { WithSettle } from '@/cube-backend/features/beings';
 

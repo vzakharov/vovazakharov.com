@@ -5,6 +5,7 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 import type { Sheet } from '@/cube/shared/backend-protocol';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import type { Room } from '@/cube/entities/world';
+import { useTold, world } from '@/cube/widgets/session';
 
 import {
   type OwnSheet,
@@ -13,7 +14,6 @@ import {
   type Swapping,
 } from '../lib/piles';
 import { jottedOn, jottings } from './use-jotted';
-import { useTold, world } from './use-world';
 import type { SheetHeld, SheetHooks, SheetLaid } from './walk-sheet';
 
 /** The key that brings the sheet on top out and puts it away, by the letter it types and by position. */

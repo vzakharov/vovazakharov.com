@@ -36,69 +36,6 @@ export const LEISURE = {
       ].flat(),
   },
 
-  'arcade-cabinet': {
-    build: ({ block, panel, beam }, vary) => {
-      const body = oneOf(
-        [0x14_1a_3a, 0x1a_1a_1c, 0x3a_14_3a, 0x14_3a_2a],
-        vary(0),
-      );
-      const art = oneOf(BRIGHT, vary(1));
-      return [
-        block([0, 0, 0], [0.66, 0.9, 0.75], 'wood', body),
-        block([0, 0.9, 0], [0.66, 0.75, 0.42], 'wood', body),
-        block([0, 0.9, 0.42], [0.66, 0.07, 0.4], 'wood', 0x2a_2a_2e),
-        block([0, 1.65, 0], [0.66, 0.2, 0.52], 'wood', body),
-        panel(
-          [-0.27, 1.02, 0.421],
-          [0.54, 0, 0],
-          [0, 0.48, 0],
-          'screen',
-          oneOf(BRIGHT, vary(2)),
-        ),
-        panel([-0.3, 1.68, 0.521], [0.6, 0, 0], [0, 0.14, 0], 'screen', art),
-        beam([-0.15, 0.97, 0.6], [-0.15, 1.05, 0.6], 0.02, 'metal', CHROME),
-        block(
-          [-0.15, 1.05, 0.58],
-          [0.045, 0.045, 0.045],
-          'plastic',
-          0xd0_20_20,
-        ),
-        ...[0.02, 0.1, 0.18].map((x, button) =>
-          panel(
-            [x, 0.971, 0.66],
-            [0.045, 0, 0],
-            [0, 0, -0.045],
-            'plastic',
-            oneOf(BRIGHT, (button + 1) / 5),
-          ),
-        ),
-        panel(
-          [-0.12, 0.3, 0.751],
-          [0.24, 0, 0],
-          [0, 0.3, 0],
-          'metal',
-          0x2a_2a_2e,
-        ),
-        panel(
-          [-0.06, 0.44, 0.752],
-          [0.04, 0, 0],
-          [0, 0.06, 0],
-          'screen',
-          0xff_70_20,
-        ),
-        panel(
-          [0.02, 0.44, 0.752],
-          [0.04, 0, 0],
-          [0, 0.06, 0],
-          'screen',
-          0xff_70_20,
-        ),
-        panel([0.331, 0.3, 0.7], [0, 0, -0.6], [0, 0.12, 0], 'plastic', art),
-        panel([-0.331, 0.3, 0.1], [0, 0, 0.6], [0, 0.12, 0], 'plastic', art),
-      ].flat();
-    },
-  },
-
   'chair-stack': {
     cornered: true,
     build: ({ block, beam, slab }, vary) => {

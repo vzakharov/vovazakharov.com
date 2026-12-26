@@ -5,21 +5,19 @@ import { setImmediate } from 'node:timers/promises';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { CarriedPen, Drawing } from '@/cube/shared/backend-protocol';
+import { type Altered, type Held, UNALTERED } from '@/cube/entities/ledger';
 import {
-  type Altered,
-  type Held,
   type LooseSheet,
   type LyingPen,
   priceOf,
   roomKey,
   type Takeable,
-  UNALTERED,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
+import type { WorldLink } from '@/cube/features/link';
 import type { Aim, Player } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
-import type { WorldLink } from '../lib/world-link';
 import {
   AT_NOTHING,
   handAt,

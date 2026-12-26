@@ -1,8 +1,8 @@
 import type { Death, Location } from '@/cube/shared/backend-protocol';
+import type { Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
-  type Purse,
   type Room,
   roomAt,
   roomKey,

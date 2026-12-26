@@ -1,6 +1,7 @@
+import { uttering } from '@/sound/shared/speech';
+
 import { screamOf } from './howl';
 import { reliefFor } from './relief';
-import { uttering } from './utter';
 import { mannequinVoice } from './voice';
 
 /** Everything a mannequin on fire has to say, in its own voice, made at `rate`. */

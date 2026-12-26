@@ -1,12 +1,12 @@
 import type { WithOnError } from '@/kernel/shared/typings';
 
+import type { Emptied } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
-  type Emptied,
   faces,
   type Facet,
   type Facing,
@@ -57,7 +57,7 @@ import {
 import {
   type Cctv,
   cctvsIn,
-  furnish,
+  equipped,
   lyingIn,
   penLyingIn,
   type PinSpot,
@@ -69,6 +69,7 @@ import { labelOf } from '@/cube/features/player';
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
+import { standingIn, type WithMachines } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
 import { badgeBoards } from './badge-board';
@@ -128,10 +129,11 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
+ * settings of the rooms whose happenings it shows, and the cameras hung and the
+ * arcade machines standing in them.
  */
 export type Mesh = Viewed &
+  WithMachines &
   KnownOfRooms &
   WithBoards & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
@@ -289,11 +291,12 @@ export async function build(
   const settings = [...full.near, ...full.below].map((room) =>
     settingOf(walls, rolledTraits, room, holeOf(room)),
   );
-  const things = settings.flatMap((setting) =>
-    inPlace(
-      furnish(setting, themeOf(setting.room.n).decor),
-      placed(pose, setting.room),
-    ),
+  const stands = settings.map((setting) => ({
+    setting,
+    ...equipped(setting, themeOf(setting.room.n)),
+  }));
+  const things = stands.flatMap(({ setting, quads }) =>
+    inPlace(quads, placed(pose, setting.room)),
   );
   const welcome = await plantedWelcome();
   const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
@@ -360,6 +363,9 @@ export async function build(
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    machines: stands.flatMap(({ setting, cabinets }) =>
+      standingIn(setting, cabinets, pose, lookOf),
+    ),
     cctvs: cctvsIn(walls, lots, full.near),
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [

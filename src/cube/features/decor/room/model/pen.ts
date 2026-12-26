@@ -35,7 +35,7 @@ import { type Stood, stoodIn } from './furnish';
  * one named once, and how many rooms with such a place there are to one with a
  * pen there.
  */
-type Leaving = { kinds: readonly PenKind[]; among: number };
+type Leaving = { kinds: readonly PenKind[]; oneIn: number };
 
 /** Each kind of pen as many times over as `shares` has it. */
 const often = (shares: Partial<Record<PenKind, number>>): PenKind[] =>
@@ -60,14 +60,14 @@ const NARROWEST =
  * over the whole cube.
  */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
-  desk: { kinds: often({ ballpoint: 3, pencil: 2 }), among: BY_WRITING },
+  desk: { kinds: often({ ballpoint: 3, pencil: 2 }), oneIn: BY_WRITING },
   'lab-bench': {
     kinds: often({ ballpoint: 3, pencil: 2, marker: 2 }),
-    among: BY_WRITING,
+    oneIn: BY_WRITING,
   },
-  whiteboard: { kinds: ['marker'], among: 3 },
-  mirror: { kinds: ['lipstick'], among: BY_WRITING },
-  sinks: { kinds: ['lipstick'], among: BY_WRITING },
+  whiteboard: { kinds: ['marker'], oneIn: 3 },
+  mirror: { kinds: ['lipstick'], oneIn: BY_WRITING },
+  sinks: { kinds: ['lipstick'], oneIn: BY_WRITING },
 };
 
 /** What pens are lost anywhere else: there are so many mirrors that few lipsticks are. */
@@ -155,11 +155,11 @@ export function penIn(
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
   const lost = strewn.length === 0 ? LOST : strewn;
   const leftAt = (thing: Stood['thing']): readonly PenKind[] => {
-    const { kinds, among } = WRITTEN_AT[thing] ?? {
+    const { kinds, oneIn } = WRITTEN_AT[thing] ?? {
       kinds: LEFT_ON.has(thing) ? lost : [],
-      among: ANYWHERE,
+      oneIn: ANYWHERE,
     };
-    return pen.here * among < 1 ? kinds : [];
+    return pen.here * oneIn < 1 ? kinds : [];
   };
   const isLost = pen.here * ANYWHERE < 1;
   // Standing a room's things is most of the work, and few rooms have any need of it.

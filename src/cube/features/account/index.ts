@@ -15,5 +15,4 @@ export {
   subscribe,
 } from './model/account';
 export { relayGoogle } from './model/google';
-export { type Identity } from './model/identity';
 export { storage } from './model/stored';

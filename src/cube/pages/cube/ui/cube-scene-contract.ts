@@ -1,4 +1,5 @@
 import type { Laddered } from '@/cube/entities/island';
+import type { WithAltered } from '@/cube/entities/ledger';
 import type {
   Ajar,
   InRoomOf,
@@ -8,13 +9,13 @@ import type {
   Quad,
   Room,
   Whereabouts,
-  WithAltered,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 
 import type { WithHung } from '../lib/drawings';
 import type { OutsideLens } from '../lib/outside-lens';
 import type { AtHand, ScenePlay } from '../lib/play';
+import type { Arcade } from './arcade';
 import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
@@ -69,6 +70,7 @@ export type CubeOptions = Building &
   WithVisitors &
   WithHung &
   Clocked & {
+    arcade: Arcade;
     start: Pose;
     onFrame: FrameHook;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */
@@ -80,13 +82,11 @@ export type CubeOptions = Building &
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
   };
 
+/** Rebuilds the mesh once the world has changed what it draws. */
+export type Refreshing = { refresh: () => void };
+
 /**
- * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once the world has changed what it draws; the GPU's time
- * per stage, as the renderer gives it; where the eye is, for its map; and its
- * end.
+ * The play hook's calls, which the page also drives itself; the GPU's time per
+ * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
-export type CubeScene = ScenePlay &
-  Drawing &
-  Hinting &
-  Charting & { refresh: () => void };
+export type CubeScene = ScenePlay & Drawing & Hinting & Charting & Refreshing;

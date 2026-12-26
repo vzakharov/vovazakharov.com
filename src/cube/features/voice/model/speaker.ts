@@ -1,6 +1,9 @@
-import type { Rated, Rendering } from '@/cube/shared/lib/rendering';
-
-import { share } from './filter';
+import {
+  peakOf,
+  type Rated,
+  type Rendering,
+  share,
+} from '@/sound/shared/signal';
 
 /** The hertz a loudspeaker in a ceiling lets through. */
 const LOW = 380;
@@ -46,8 +49,7 @@ export function piped(samples: Float32Array, sampleRate: number): Float32Array {
   const out = new Float32Array(samples.length + Math.round(RING * sampleRate));
   const band = banded(sampleRate);
   const narrowed = samples.map((sample) => band(sample));
-  let peak = 0;
-  for (const sample of narrowed) peak = Math.max(peak, Math.abs(sample));
+  const peak = peakOf(narrowed);
   if (peak === 0) return out;
   for (const [n, sample] of narrowed.entries()) {
     const driven = Math.tanh((DRIVE * sample) / peak);

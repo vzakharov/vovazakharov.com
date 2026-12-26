@@ -1,6 +1,8 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
+import { uttering, type Voiced } from '@/sound/shared/speech';
+
 import type { Floored } from '@/cube/entities/world';
 
 import { CALLS, NAMED_CALLS } from './calls';
@@ -16,8 +18,7 @@ import type { Line } from './line';
 import { lineFor, spoken } from './line-for';
 import { DIGITS, type Moment } from './script';
 import { earpiece, inTurn, type Paced } from './speaker';
-import { uttering } from './utter';
-import { callerOf, type Voiced, voiceOf } from './voice';
+import { callerOf, voiceOf } from './voice';
 
 /** What is said on a telephone, line by line, and by whom. */
 type Said = Voiced & { lines: Some<Line> };

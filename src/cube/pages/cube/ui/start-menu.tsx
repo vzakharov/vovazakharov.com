@@ -9,14 +9,18 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { signIn } from '@/cube/features/account';
+import {
+  AccountDialog,
+  type AccountWorded,
+  GoogleButton,
+} from '@/cube/widgets/account-window';
+import { useHeld, useTold } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import { AccountDialog, type AccountWorded } from './account-dialog';
+import { backToMenu } from '../lib/start';
 import { onEscape } from './escape';
-import { GoogleButton } from './google-button';
 import { Sins } from './sins';
 import classes from './start-menu.module.scss';
-import { useHeld } from './use-account';
 import { useOwnsRooms, type WithTrips, YourRooms } from './your-rooms';
 
 const PRIVACY_PATH = '/legal/privacy';
@@ -46,13 +50,14 @@ export function StartMenu({
   rooms,
   offer,
   denials,
-  told,
+  told: toldCopy,
   copyrightYears: years,
   onStart,
   onResume,
   onGone,
 }: StartMenuProps) {
   const held = useHeld();
+  const told = useTold();
   const { identity, step } = held;
   const [accountOpen, setAccountOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
@@ -111,6 +116,8 @@ export function StartMenu({
         opened={accountOpen || step.at !== 'idle'}
         account={held}
         copy={account}
+        owned={told}
+        onLoggedOut={backToMenu}
         {...pick(offer, 'cubles')}
         onClose={() => {
           setAccountOpen(false);
@@ -118,7 +125,8 @@ export function StartMenu({
       />
       {roomsOpen && (
         <YourRooms
-          {...{ rooms, offer, denials, told, onGone }}
+          {...{ rooms, offer, denials, onGone }}
+          told={toldCopy}
           onClose={() => {
             setRoomsOpen(false);
           }}

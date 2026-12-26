@@ -3,17 +3,17 @@ import { useEffect, useMemo } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { Cubles, type WithCubles } from '@/cube/entities/cuble';
 import { priceOf, sheetKey } from '@/cube/entities/world';
+import { useTold } from '@/cube/widgets/session';
 
 import { pilesOf } from '../lib/piles';
-import { Cubles, type WithCubles } from './cubles-mark';
 import { Jotter } from './jotter';
 import type { WithJotterCopy } from './jotter-pens';
 import classes from './sheet-in-hand.module.scss';
 import type { WithDenials } from './use-asked';
 import { jottedOn, jottings, useJotted } from './use-jotted';
 import type { SheetOut, SheetShown } from './use-sheet';
-import { useTold } from './use-world';
 
 type SheetInHandProps = WithCubles &
   WithDenials &

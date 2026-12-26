@@ -1,0 +1,13 @@
+// A phone held upright: the machine takes the width, and what is laid out beside it goes under it.
+@mixin upright {
+  @media (width <= 700px) and (orientation: portrait) {
+    @content;
+  }
+}
+
+// A phone on its side: there is room beside the machine, and none over or under it.
+@mixin sideways {
+  @media (height <= 520px) and (orientation: landscape) {
+    @content;
+  }
+}

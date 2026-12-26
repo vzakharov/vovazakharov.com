@@ -4,10 +4,11 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 
 import type { Vec3 } from '@/gpu/shared/view';
 
+import type { Loud } from '@/sound/shared/signal';
+
 import type {
   Ladder,
   Limb,
-  Loud,
   RoomCue,
   Underfoot,
   WithFooting,

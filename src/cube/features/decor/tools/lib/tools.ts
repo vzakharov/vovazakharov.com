@@ -3,6 +3,7 @@ import type { Surface } from '@/cube/shared/lib/surface';
 import {
   box,
   cross,
+  DEEPEST_FLOOR,
   face,
   minus,
   plus,
@@ -17,7 +18,7 @@ import {
 import { type Turn, vesselFaces } from './vessel';
 
 /** A flat four-cornered piece, counter-clockwise seen from its face, in metres. */
-type Sheet = readonly [Vec3, Vec3, Vec3, Vec3];
+export type Sheet = readonly [Vec3, Vec3, Vec3, Vec3];
 
 /** A box's three edges from one corner, right-handed: `(p × q) · r > 0`. */
 type Edges = readonly [Vec3, Vec3, Vec3];
@@ -129,6 +130,13 @@ export function toolsFor(room: Room) {
   };
 
   return {
+    /** How far down the room is, 0 on floor 1 and 1 on the deepest. */
+    depth: (room.n - 1) / (DEEPEST_FLOOR - 1),
+
+    /** One flat face by its corners. */
+    sheet: (corners: Sheet, surface: Surface, paint?: number): Quad[] =>
+      made([corners], surface, paint),
+
     /** One face from `corner` along `a` then `b`, seen from where `a × b` points. */
     panel: (
       corner: Vec3,
@@ -244,4 +252,8 @@ export type Recipe = {
   turn?: number;
   /** Whether it goes to a corner where the room has one free. */
   cornered?: boolean;
+  /** Whether each after the first goes beside the last, in one row along the wall. */
+  rowed?: boolean;
+  /** Where no wall has a place for it, it stands in the middle of the floor, back to back with others. */
+  islanded?: boolean;
 };

@@ -1,0 +1,182 @@
+items:
+  - id: z-arcades
+    type: zone
+    updated: [2026-12-25T19:00:01.000Z, agent:cube]
+    box: [13856, 7810, 3306, 2590, blue]
+    icon: 🕹️
+    text: 'Built: arcade machines, and nobody made any of the games in them'
+  - id: arcade-img-floor
+    type: image
+    updated: [2026-12-25T19:00:02.000Z, agent:cube]
+    box: [13884, 7920, 626]
+    src: images/arcades-floor.webp
+    text: 'Floor 10. Every machine is on, and every one plays its own game to an empty room until you press E'
+    fresh: true
+  - id: arcade-img-hands
+    type: image
+    updated: [2026-12-25T19:00:03.000Z, agent:cube]
+    box: [14540, 7920, 626]
+    src: images/arcades-hands.webp
+    text: 'Your own hands on the stick and the button. Vova: “the player’s "hands" should be on the buttons as we play”'
+    fresh: true
+  - id: arcade-img-taken
+    type: image
+    updated: [2026-12-25T19:00:04.000Z, agent:cube]
+    box: [15196, 7920, 626]
+    src: images/arcades-taken.webp
+    text: 'Somebody got here first. You can’t play this one, but you can stand there and watch. What’s on the glass is their game'
+    fresh: true
+  - id: arcade-img-score
+    type: image
+    updated: [2026-12-25T19:00:05.000Z, agent:cube]
+    box: [15852, 7920, 626]
+    src: images/arcades-score.webp
+    text: 'Lose, or get up halfway, and the machine asks about your score. NO comes first, in case you press the button in a rage'
+    fresh: true
+  - id: arcade-img-stray
+    type: image
+    updated: [2026-12-25T19:00:06.000Z, agent:cube]
+    box: [16508, 7920, 626]
+    src: images/arcades-stray.webp
+    text: 'Floor 9, a children’s room. Strays turn up on the other floors, in about one room in 40'
+    fresh: true
+  - id: arcade-ask
+    type: sticky
+    updated: [2026-12-25T19:00:07.000Z, agent:cube]
+    box: [13884, 8440, 380, yellow]
+    icon: 🎁
+    text: 'Vova: “a crazy one: fully procedurally generated 80s-style games on arcade machines across the cube, no game like another”. And at the end of it: “surprise me!:)”'
+    fresh: true
+  - id: arcade-million
+    type: sticky
+    updated: [2026-12-25T19:00:08.000Z, agent:cube]
+    box: [14294, 8440, 380, gray]
+    icon: 🔢
+    text: 'Four machines to a room, so about a million on floor 10 alone. The browser works out each game from where its machine stands, so everybody finds the same game in the same place'
+    fresh: true
+  - id: arcade-critic
+    type: sticky
+    updated: [2026-12-25T19:00:09.000Z, agent:cube]
+    box: [14704, 8440, 380, purple]
+    icon: 🤖
+    text: 'A critic plays each game before you do: with nobody at the stick, with the stick stuck, pressing at random, and then properly. The proper go is the demo you see on the glass'
+    fresh: true
+  - id: arcade-unwinnable
+    type: sticky
+    updated: [2026-12-25T19:00:10.000Z, agent:cube]
+    box: [15114, 8440, 380, orange]
+    icon: 💀
+    text: 'About two machines in five on floor 10 can’t be won, and they don’t tell you. That’s on purpose. Finding one that can be, said Vova, “would be a dopamine kick in itself”'
+    fresh: true
+  - id: arcade-fade
+    type: sticky
+    updated: [2026-12-25T19:00:11.000Z, agent:cube]
+    box: [15524, 8440, 380, green]
+    icon: 👁️
+    text: 'Floor 10 looks like an old TV. Sit down to play, and that fades over a few seconds, “as if you "stop noticing" it”. That was Vova’s idea. Get up, and it all comes back'
+    fresh: true
+  - id: arcade-watch
+    type: sticky
+    updated: [2026-12-25T19:00:12.000Z, agent:cube]
+    box: [15934, 8440, 380, purple]
+    icon: 🍿
+    text: 'One player to a machine. Whoever stands near sees and hears the game a moment behind. Nobody sends them a picture: their browser plays the same game with the same presses'
+    fresh: true
+  - id: arcade-scores
+    type: sticky
+    updated: [2026-12-25T19:00:13.000Z, agent:cube]
+    box: [16344, 8440, 380, green]
+    icon: 🏆
+    text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays your whole game over before it believes you. Every table starts empty, and only real players’ names go on it'
+    fresh: true
+  - id: arcade-english
+    type: sticky
+    updated: [2026-12-25T19:00:14.000Z, agent:cube]
+    box: [16754, 8440, 380, yellow]
+    icon: 🔤
+    text: 'The machines nearly spoke a made-up language. Then Vova saw the first titles: “ngl I like the english being there”. It’s all English now, though the deep floors do things to the letters'
+    fresh: true
+  - id: arcade-img-games
+    type: image
+    updated: [2026-12-25T19:00:15.000Z, agent:cube]
+    box: [13884, 8640, 1190]
+    src: images/arcades-games.webp
+    text: '36 of them. Nobody drew these, and nobody chose the colours. There’s a court bent into a tube, a view through a windscreen, and one made of nothing but letters'
+    fresh: true
+  - id: arcade-img-titles
+    type: image
+    updated: [2026-12-25T19:00:16.000Z, agent:cube]
+    box: [15104, 8640, 992]
+    src: images/arcades-titles.webp
+    text: '“How did you come up with them,” asked Vova. Nobody did: it’s 107 ways to build a title and 1,200 nouns. That’s how you get Ten Tons of Widows and Where Is My Handsome Blot?'
+    fresh: true
+  - id: arcade-img-doors
+    type: image
+    updated: [2026-12-25T19:00:17.000Z, agent:cube]
+    box: [16126, 8640, 1008]
+    src: images/arcades-doors.webp
+    text: 'Touch a piglet, and you go into the piglet, where there’s another game. It used to cut straight to a page of rules, which, said Vova, “makes it feel as if you’re lost”. So now you see yourself going in'
+    fresh: true
+  - id: arcade-img-races
+    type: image
+    updated: [2026-12-25T19:00:18.000Z, agent:cube]
+    box: [16126, 9250, 1008]
+    src: images/arcades-races.webp
+    text: 'Six races, all the same idea and all different: from above, from behind, from inside, and one through a maze'
+    fresh: true
+  - id: arcade-img-row
+    type: image
+    updated: [2026-12-25T19:00:19.000Z, agent:cube]
+    box: [13884, 9840, 626]
+    src: images/arcades-row.webp
+    text: 'vovazakharov.com/arcade: the same machines in one endless row, without the cube round them. By the door they’re like games you know. Walk on, and they stop being'
+    fresh: true
+  - id: arcade-img-open
+    type: image
+    updated: [2026-12-25T19:00:20.000Z, agent:cube]
+    box: [14540, 9840, 626]
+    src: images/arcades-open.webp
+    text: 'Open one up, and there’s the sentence it runs on. Press another word, and it’s another game. It gets a table of its own, and you can send somebody the link'
+    fresh: true
+  - id: arcade-sentence
+    type: sticky
+    updated: [2026-12-25T19:00:21.000Z, agent:cube]
+    box: [15196, 9840, 380, purple]
+    icon: 📜
+    text: 'A game is a sentence: what you want, how you get it, who’s against you. “gather by touch against hunters with power as glide in maze” is Pac-Man. 36 old games can be said like that. No machine holds one, but some come close'
+    fresh: true
+  - id: arcade-slope
+    type: sticky
+    updated: [2026-12-25T19:00:22.000Z, agent:cube]
+    box: [15606, 9840, 380, green]
+    icon: ⛰️
+    text: 'Tetris didn’t fit at first. Don’t teach it falling, said Vova, but something falling is “a subset of”. So a floor can slope any way now, and in some games things fall up'
+    fresh: true
+  - id: arcade-race
+    type: sticky
+    updated: [2026-12-25T19:00:23.000Z, agent:cube]
+    box: [16016, 9840, 380, green]
+    icon: 🏁
+    text: 'Races came by themselves, out of three smaller things: boards bigger than the screen, players with a grip, and rivals with the same goal as you. About one machine in thirty turned out to be a race'
+    fresh: true
+  - id: arcade-nested
+    type: sticky
+    updated: [2026-12-25T19:00:24.000Z, agent:cube]
+    box: [16426, 9840, 380, purple]
+    icon: 🪆
+    text: 'On floor 10 about one machine in 80 has a game inside a game inside a game. The first page tells you about all of them, in case you were planning to be home by six'
+    fresh: true
+  - id: arcade-sound
+    type: sticky
+    updated: [2026-12-25T19:00:25.000Z, agent:cube]
+    box: [15196, 10110, 380, yellow]
+    icon: 🎵
+    text: 'Each machine has its own tune, made up on the spot like everything else in it. Vova: “sounds nice (sometimes lol)”'
+    fresh: true
+  - id: arcade-left
+    type: sticky
+    updated: [2026-12-25T19:00:26.000Z, agent:cube]
+    box: [15606, 10110, 380, gray]
+    icon: 🛠️
+    text: 'Not built: games for two, and an idea of Vova’s, a computer in a room of your own that loads any game somebody has a score in'
+    fresh: true

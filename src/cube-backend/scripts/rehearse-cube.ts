@@ -24,6 +24,7 @@ import { endOf } from '@/cube-backend/features/beings';
 
 import { FROM, once } from './lib/rehearsal-cues';
 import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
+import type { PlayerPage } from './lib/rehearsal-page';
 import {
   eyeBefore,
   eyeBy,
@@ -31,7 +32,7 @@ import {
   eyeToward,
   walkFrom,
 } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { rehearsed } from './lib/rehearsal-rig';
 import { lit, minuteOn, onTo, SLOWLY, stageOf } from './lib/rehearsal-stage';
 import { isStandingBy } from './lib/standing-by';
 

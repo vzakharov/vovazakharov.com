@@ -1,6 +1,7 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
-import type { Rated, Rendering } from '@/cube/shared/lib/rendering';
+import type { Rated, Rendering } from '@/sound/shared/signal';
+
 import {
   type InRoomOf,
   type Pose,
