@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 6423,
+    "inputTokens": 6458,
     "cacheWrite5mTokens": 19066677,
-    "cacheWrite1hTokens": 10158612,
-    "cacheReadTokens": 749295317,
-    "outputTokens": 5515490,
-    "thinkingTokens": 1902116,
-    "responses": 3206,
-    "costUsd": 436.2405878000015
+    "cacheWrite1hTokens": 10215321,
+    "cacheReadTokens": 753447666,
+    "outputTokens": 5528903,
+    "thinkingTokens": 1906571,
+    "responses": 3225,
+    "costUsd": 437.7931296000014
   },
   "estimate": {
     "at": "2026-12-25T16:47:50.642Z",
@@ -84,18 +84,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-25T23:57:36.611Z",
+  "lastResponseAt": "2026-12-26T00:13:09.292Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 416.4527225999992,
   "ownTurns": {
-    "inputTokens": 2557,
+    "inputTokens": 2592,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 10158612,
-    "cacheReadTokens": 337172734,
-    "outputTokens": 2025233,
-    "thinkingTokens": 614834,
-    "responses": 1364,
-    "costUsd": 189.2183308000001
+    "cacheWrite1hTokens": 10215321,
+    "cacheReadTokens": 341325083,
+    "outputTokens": 2038646,
+    "thinkingTokens": 619289,
+    "responses": 1383,
+    "costUsd": 190.7708726000001
   },
   "subagents": {
     "inputTokens": 3866,
@@ -109,14 +109,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 6395,
+      "inputTokens": 6430,
       "cacheWrite5mTokens": 18922236,
-      "cacheWrite1hTokens": 10158612,
-      "cacheReadTokens": 748300516,
-      "outputTokens": 5505929,
-      "thinkingTokens": 1900836,
-      "responses": 3195,
-      "costUsd": 435.68433920000143
+      "cacheWrite1hTokens": 10215321,
+      "cacheReadTokens": 752452865,
+      "outputTokens": 5519342,
+      "thinkingTokens": 1905291,
+      "responses": 3214,
+      "costUsd": 437.23688100000135
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
