@@ -18,19 +18,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        arm: [base, no-budget]
+        load: [idle, busy]
+        copy: [1, 2, 3]
         include:
-          - { name: base-a, width: 4 }
-          - { name: base-b, width: 4 }
-          - { name: no-virtual-time-a, width: 4, no_vtb: 1 }
-          - { name: no-virtual-time-b, width: 4, no_vtb: 1 }
-          - { name: own-profile, width: 4, extra: '--user-data-dir=%ID%' }
-          - {
-              name: no-background,
-              width: 4,
-              extra: '--disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions',
-            }
-          - { name: one-at-a-time, width: 1 }
-    name: ${{ matrix.name }}
+          - { arm: load-timeout, load: busy, copy: 1 }
+          - { arm: load-timeout, load: busy, copy: 2 }
+          - { arm: load-timeout, load: busy, copy: 3 }
+    name: ${{ matrix.arm }} ${{ matrix.load }} ${{ matrix.copy }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-toolchain
@@ -44,8 +39,12 @@ jobs:
         env:
           NEXT_PUBLIC_SITE: vova
           COLD: page
-          NO_VTB: ${{ matrix.no_vtb }}
+          NO_VTB: ${{ matrix.arm == 'no-budget' && '1' || '' }}
+          EXTRA: ${{ matrix.arm == 'load-timeout' && '--timeout=10000' || '' }}
         run: |
-          batches=$((160 / ${{ matrix.width }}))
-          npx tsx docs/remove-before-merging/cv-print-leftovers-tshfse/print-hang.ts "$batches" ${{ matrix.width }} 12 ${{ matrix.extra }} 2>&1 |
-            grep -vE 'dbus|soda' | tail -60
+          if [ "${{ matrix.load }}" = busy ]; then
+            for _ in $(seq "$(nproc)"); do (while :; do :; done) & done
+          fi
+          npx tsx docs/remove-before-merging/cv-print-leftovers-tshfse/print-hang.ts 60 4 30 $EXTRA 2>&1 |
+            grep -vE 'dbus|soda' | tail -80
+          kill $(jobs -p) 2>/dev/null || true
