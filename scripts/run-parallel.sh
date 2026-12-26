@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run several checks concurrently and report only what failed.
+# Run several checks concurrently and report only what failed or warned.
 #
 # Each argument is one check, either `<label>=<command>` (split at the **first**
 # `=`) or a bare command that labels itself. Commands run via `sh -c`, so shell
@@ -17,6 +17,10 @@
 # check mark are dropped as noise; every failing block ends with the path to its
 # verbatim log, which is the way to see what the filter took out. While checks
 # are still running, a liveness line names the unfinished ones every 10s.
+#
+# A check that passed can still say something: a line it opens with `::warning`
+# is printed as it stands, without the prefix, so that on a GitHub runner it
+# becomes the job's annotation.
 #
 # The run also compares `git status --porcelain` before and after: an autofix
 # step (`prettier --write`, `eslint --fix`) rewrites files *and* exits 0, so a
@@ -169,7 +173,10 @@ failed=""
 sep=""
 for i in $INDICES; do
   code="$(cat "$RUN_DIR/$i.status")"
-  [ "$code" != "0" ] || continue
+  if [ "$code" = "0" ]; then
+    grep '^::warning' "$RUN_DIR/$i.log" || :
+    continue
+  fi
   label="$(cat "$RUN_DIR/$i.label")"
   failed="$failed$sep$label"
   sep=", "

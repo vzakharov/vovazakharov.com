@@ -100,12 +100,15 @@ Nineteen things about that list are deliberate:
   files that `lint:css`, `format:check` and `knip` glob. The rest touch nothing
   each other reads, so `scripts/run-parallel.sh` fans them out. A check added
   there has to be independent of whatever it runs beside.
-- **Only failures are printed.** `run-parallel.sh` buffers each check under
-  `tmp/run-parallel/` and replays just the ones that failed, prefixed by label
-  and ending in the path to the verbatim log; the build does the same through
-  `tmp/vet-build.log`. Every check still runs when an earlier one fails. The
-  runner also flags a tree that was clean before the run and is dirty after — an
-  autofix step that rewrote files and still exited 0.
+- **Only failures and warnings are printed.** `run-parallel.sh` buffers each
+  check under `tmp/run-parallel/` and replays just the ones that failed,
+  prefixed by label and ending in the path to the verbatim log; the build does
+  the same through `tmp/vet-build.log`. A check that passed is heard by opening
+  a line with `::warning title=…::`, which GitHub keeps as the run's annotation
+  and a bare `vet.sh` prints before its verdict; one without a title it takes
+  for GitHub's own and skips. Every check still runs when an earlier one fails.
+  The runner also flags a tree that was clean before the run and is dirty after
+  — an autofix step that rewrote files and still exited 0.
 - **`pnpm lint:css` is stylelint over `.css`/`.scss` only.** It is what holds
   the styling cascade to `.claude/rules/styling.md` — the layered-Mantine import
   means no rule in the tree needs `!important`, so `declaration-no-important`

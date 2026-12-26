@@ -288,8 +288,12 @@ async function printRoute(
     ],
     task: `Printing ${route}`,
     limitMs: PRINT_TIMEOUT_MS,
+    // GitHub's spelling of a warning, which outlives a green run's log: the
+    // run carries it, and `scripts/vet.sh` reads it back.
     onRetry: (timeout) => {
-      console.warn(`  ${timeout} Trying once more.`);
+      console.log(
+        `::warning title=A print hung once::${timeout} Trying once more.`,
+      );
     },
   });
 
