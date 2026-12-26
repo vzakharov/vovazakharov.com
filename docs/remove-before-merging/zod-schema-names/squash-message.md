@@ -19,6 +19,10 @@ keys and type names are left alone.
 Only names moved: object keys, strings and numbers are the same, so
 nothing sent, stored or served changes.
 
+The air and origami renders drop their own copies of the console-call
+schema and listener for scene's `watchPageErrors`, so an error the
+browser logs itself, such as a failed load, now fails them too.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
