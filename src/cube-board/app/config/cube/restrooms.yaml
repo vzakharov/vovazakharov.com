@@ -1,10 +1,10 @@
 items:
   - id: z-restrooms
     type: zone
-    updated: [2026-12-26T18:59:33.000Z, agent:cube]
+    updated: [2026-12-26T19:03:00.000Z, agent:cube]
     box: [10450, 15800, 3306, 1700, purple]
     icon: 🚽
-    text: 'Restrooms, and drawings pinned in their stalls. Still to come: the drawings waking up'
+    text: 'Restrooms, and drawings pinned in their stalls. Still to come: the drawings coming alive'
   - id: restroom-img-first-pen
     type: image
     updated: [2026-12-25T10:00:00.000Z, agent:cube]
