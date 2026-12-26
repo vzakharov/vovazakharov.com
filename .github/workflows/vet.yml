@@ -238,8 +238,8 @@ jobs:
       - name: Checks over the source
         run: ./scripts/vet.sh source
 
-      # vet.sh prints only what failed, and several checks pass quietly when
-      # they had nothing to read, so a green run is checked by its logs.
+      # vet.sh prints only what failed or warned, and several checks pass quietly
+      # when they had nothing to read, so a green run is checked by its logs.
       - name: Upload the logs
         if: always()
         uses: actions/upload-artifact@v4

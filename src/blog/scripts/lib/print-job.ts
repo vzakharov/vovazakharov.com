@@ -294,8 +294,8 @@ async function printRoute(
     ],
     task: `Printing ${route}`,
     limitMs: PRINT_TIMEOUT_MS,
-    // GitHub's spelling of a warning, which outlives a green run's log: the
-    // run carries it, and `scripts/vet.sh` reads it back.
+    // GitHub's spelling of a warning, so a hang shows on a run that passed;
+    // `scripts/vet.sh` prints it too.
     onRetry: (timeout) => {
       console.log(
         `::warning title=A print hung once::${timeout} Trying once more.`,
@@ -340,13 +340,13 @@ async function printAll(stale: Printable[]): Promise<void> {
   });
 }
 
-/** Pages to print, the roots their renders live under, and what runs once they are current. */
 export type PrintRun = ManifestRoots & {
   printables: Printable[];
+  /** Runs on every run but a `--check`, one that had nothing to print included. */
   onRendered?: () => void;
 };
 
-/** Prints whichever of `printables` drifted since its last render, and nothing else. */
+/** Prints whichever of `printables` drifted since its last render. */
 export async function renderPrintables({
   printables,
   manifestDirs,

@@ -50,7 +50,8 @@ usage() {
   cat >&2 <<EOF
 usage: scripts/run-parallel.sh <label=command> [<label=command> ...]
 
-  Runs each check concurrently and prints output only for the ones that fail.
+  Runs each check concurrently and prints only failed checks' output and
+  passed ones' ::warning lines.
   A label may contain [A-Za-z0-9_.:-]; an argument with no '=' is a bare
   command that labels itself.
 

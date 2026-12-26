@@ -9,9 +9,8 @@
  *
  * **The CV is held to `CV_PAGE_CEILING`** wherever it prints: a render that
  * leaves any edition past it fails. `--cv-pages` is that render for the CV
- * alone, which the vet run takes over the last deploy's PDFs, so a branch that
- * changes nothing the CV is printed from has its pages counted and starts no
- * browser.
+ * alone. An edition that has not drifted is counted without a print, and the
+ * vet run restores the last deploy's PDFs first, so it seldom starts a browser.
  */
 
 /* eslint-disable no-console -- stdout is this script's interface: the ceiling

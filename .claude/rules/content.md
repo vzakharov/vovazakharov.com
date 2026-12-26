@@ -243,8 +243,8 @@ collections' documents; the rest is held by reading.
   `src/<site>/scripts/render-pdf.ts --from-out`, where there is one, after that
   site's `next build`, over a cache of what it printed last, and reprints
   whatever the source hashes say drifted — so the hashes are the only judge
-  there is, and a vet run sees none of it. A PDF's sources are more than the
-  page's own text — the print stylesheet, the theme it is drawn with, the
+  there is, vet's CV page count going by them too. A PDF's sources are more than
+  the page's own text — the print stylesheet, the theme it is drawn with, the
   presentation components, and `shared/config`, whose name and URL the footer
   prints. `PRINT_SOURCES` in `src/blog/scripts/lib/print-job.ts` names what
   shapes any printed page; `DOCUMENT_SOURCES` there, a site entry's
