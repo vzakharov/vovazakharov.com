@@ -12,7 +12,8 @@ the rooms around until dawn, one body in one place for every player, a
 pure function of place, clock and ledger. A drawing nobody has made a
 being of yet twitches and cannot get out. A being kills only the one who
 drew it, and only where the paper asks for that in words: the only
-monsters are still the ones that you make.
+monsters are still the ones that you make. The game holds to whom and
+how often; how is written with each being, after what is on its paper.
 
 Beings are code, a folder each, written by /wake-drawings: one
 unattended call that looks at every drawing still waiting, makes a being

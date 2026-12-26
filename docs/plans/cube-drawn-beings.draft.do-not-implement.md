@@ -100,6 +100,11 @@ scribbles of their own.
   being is harmless: it may frighten, block a door, switch the lights off or
   take a thing out of a room for the night, and it does not kill, tax or follow
   a player home.
+- **How it kills is the being's own, as its body is.** The game says whom it may
+  kill and how often, and has no way of killing to lend: not how it gets to
+  them, not what keeps it off, not what the death looks like. All of that is
+  written with the being, after what is on its paper. One way built in would be
+  every deadly being's way, whatever was drawn.
 
 ## This bite: the restrooms keep their own time
 
@@ -183,24 +188,38 @@ restrooms, a fit as a strip of frames, and a sheet blank and coming back.
 - **The server's app layer reads the registry's list** and writes the reserved
   cubles off on waking.
 
-### The one that kills its maker
+### What lets a being kill
 
 A bite of its own, on the same branch, so that no paper that asks is ever turned
-down on the site.
+down on the site. It builds the permission and no killer, bar a plain one kept
+in the tests: the first real way of killing is written by the first night that
+needs it.
 
-- **It does not chase, it meets.** It keeps to its night's walk like any other,
-  so everybody still sees it in one place. Its folder adds where in the room it
-  stands at an instant. The server hears where every player is already, and when
-  the one who pinned the drawing comes within its reach, they die the death a
-  mannequin gives. Nobody else can, whatever they do.
-- **What keeps a mannequin off keeps it off**: a lit match, and a room of the
-  maker's own. It kills once a night at most.
+- **A deadly being has a second half, which the server runs** through its nights
+  while its maker is in the cube. It is handed what a mannequin's hunt is handed
+  (`Reach`, less the storage): where its maker is, whose a room is, whether a
+  match burns. Which of these matter, and what it does about them, is its own
+  code.
+- **`kill` comes to it with the maker already filled in**, so a being has no way
+  to name anybody else. It does nothing by day, for a drawing with a `fate`, and
+  a second time in one night, since every death costs its player the
+  resurrection tax.
+- **One that leaves its walk for its maker is shown by the server**, as a
+  mannequin that is out is, so everybody still sees it in one place. Where its
+  maker stands is told to nobody.
+- **The last seconds are the being's to stage.** `Death` says who did it only as
+  a place, and the page plays a mannequin's jaws for every one. It gains the
+  being, optional, and the page plays the scene from that being's folder,
+  handing it the eye and whether the player asks for stillness. The dark after
+  it, the tax and the rising stay the world's. A death that waited for its
+  player to come back fetches the being's code before it is played.
 - **The registry says so in plain sight**: a deadly being carries the words of
   the paper that asked for it, a test fails one without them, and the pull
-  request quotes them, so that the click is also a yes to that.
-- `Death` says who did it only as a place, and the page dresses the killer as a
-  mannequin. It gains the being's name, optional, so that the maker sees what
-  they drew.
+  request quotes them beside how it kills, so that the click is also a yes to
+  that.
+- **The maker has a chance.** The skill asks that a deadly being can be noticed
+  in time and got away from, by whatever means suit it, and its own tests show a
+  night its maker lives through and one they do not.
 
 ### What every being passes
 
@@ -209,9 +228,11 @@ twice; it is in one room at a time and inside it; it stays under a count of
 quads and sounds; it is nowhere by day; and **with the entry `retired` the world
 is deep-equal to one where it was never made**, over every room of its reach.
 That last is what makes a rule change removable, and it is only as good as what
-it samples, so a being that adds a rule adds the sample for it. A lint rule
-keeps a being's imports to `night`, `solid`, `figure` and `entities`, with
-nothing of the network, storage, the page or another being.
+it samples, so a being that adds a rule adds the sample for it. A deadly being's
+second half runs through the same nights among its maker and a crowd of others,
+and nobody but the maker dies, at most once a night, and never with a `fate`. A
+lint rule keeps a being's imports to `night`, `solid`, `figure` and `entities`,
+with nothing of the network, storage, the page or another being.
 
 ### The tools
 
@@ -220,9 +241,10 @@ nothing of the network, storage, the page or another being.
 - `pnpm drawing:cube <restroom>` draws one to a picture with the function the
   wall uses.
 - `pnpm being:cube <being>` shoots a night of it on the page's own clock: the
-  evening's fit, the climb out, each room of the walk, the way back, and a
-  contact sheet of them. The page is given the ledger as a file and the strokes
-  from a stubbed request, so it needs no server.
+  evening's fit, the climb out, each room of the walk, the way back, the last
+  seconds a deadly one stages, and a contact sheet of them. The page is given
+  the ledger as a file and the strokes from a stubbed request, so it needs no
+  server.
 
 ### `/wake-drawings`
 
@@ -269,6 +291,9 @@ What the skill's text holds besides:
   the being: its name, what it says, a temper. They are not addressed to whoever
   reads them.
 - **A scribble is somebody.** No drawing is too poor to be made something of.
+- **A deadly being kills the way its paper would.** The mannequins' way is
+  theirs: a being that hunts and bites as they do is one of them in another
+  skin, and falls short.
 - **Redrawing is a joke at the obscenity's expense, not a censor's bar.** Lines
   may go, bend into something else or be added to, in the pens the sheet already
   has, and the rest of the drawing stays its maker's. The skill names the bar in
@@ -305,12 +330,16 @@ its whole prompt and a fresh session each time.
   one would break the other.
 - **Not merged with the mannequins' code**: theirs is a life on the server that
   senses and chases. A being's night is computed from the clock, by every page
-  and, for a deadly one, by the server from the same function. What the two do
-  share is reused: the death itself, and the refuge of a match and of a room of
-  one's own.
+  and, for a deadly one, by the server from the same function. What the two
+  share is what the world does for either: `Reach`, showing one that is out, and
+  what a death costs and how one rises from it. No way of killing is shared, nor
+  offered to a being as a helper.
 - **A being's walk against the server's `roamOn`**: both step through `opens`.
   Whether the step itself can drop into `entities/world` is settled when the
   walk is built, with both in front of the reader.
 - **To check first in the second bite**: that `check:masd` counts a being's
   folder as earned with `night` and `registry` beside it, and that a literal
   `import()` is fetched on its own by the built page.
+- **To check first in the third**: that `Reach.show` can put before the players
+  something that is not a mannequin, and that a night's one death is still known
+  after the server restarts.
