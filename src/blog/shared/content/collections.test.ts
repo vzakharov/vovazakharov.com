@@ -7,6 +7,7 @@ import {
   collectionRoute,
   documentRoute,
   isDocumentFile,
+  namesHost,
   resolveAuthoredPath,
   resolveAuthoredUrl,
 } from './collections.ts';
@@ -89,6 +90,30 @@ describe('resolveAuthoredPath', () => {
       resolveAuthoredPath('case-studies', 'playgram.md', './playgram.mini.md'),
       '/case-studies/playgram.mini',
     );
+  });
+});
+
+describe('namesHost', () => {
+  it('is an address with a host in it, whatever the scheme', () => {
+    for (const url of [
+      'https://example.com/a.png',
+      'HTTP://example.com/a.png',
+      '//example.com/a.png',
+    ]) {
+      assert.equal(namesHost(url), true, url);
+    }
+  });
+
+  it('is no path, and no image carried in the address itself', () => {
+    for (const url of [
+      './assets/a.png',
+      'assets/a.png',
+      '/case-studies/assets/a.png',
+      '/case-studies//a.png',
+      'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+    ]) {
+      assert.equal(namesHost(url), false, url);
+    }
   });
 });
 

@@ -289,12 +289,10 @@ collections' documents; the rest is held by reading.
   it. Which means **a video URL is read off paper and typed** — an opaque CDN id
   is unusable there, so a video worth printing wants a URL a human can
   transcribe.
-- **Every asset a document points at lives under `assets/`, never off-site.** A
-  `github.com/user-attachments/…` URL is what a drag-and-drop into an issue
-  leaves behind, and it holds up in a browser — but the PDF run's Chromium
-  resolves no host but the one it prints from, so an image from anywhere else
-  becomes a broken-image icon in a PDF the run still exits 0 on. Self-hosting
-  also buys the typable URL the trap above wants.
+- **Every asset a document points at lives under `assets/`, never off-site.** An
+  image that names a host, as the `github.com/user-attachments/…` URL a
+  drag-and-drop into an issue leaves behind does, fails the build; a video does
+  not, and self-hosting one buys the typable URL the trap above wants.
   `scripts/export-github-item.py`'s fetch ladder downloads an attachment the
   agent proxy refuses, by falling back to a direct connection.
 - **A tall image is capped twice, and for the same reason each time.** Scaled to

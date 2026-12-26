@@ -292,6 +292,11 @@ export function isRelative(url: string): boolean {
   return !/^(?:[a-z][\d+.a-z-]*:|\/\/|\/|#)/i.test(url);
 }
 
+/** `https://…` or `//…` — an address that names a host, this site's own included. */
+export function namesHost(url: string): boolean {
+  return /^(?:[a-z][\d+.a-z-]*:)?\/\//i.test(url);
+}
+
 /**
  * A link or source written in `fileName`, as the page should carry it: a
  * relative one by `resolveAuthoredPath`, its fragment kept; anything absolute,
