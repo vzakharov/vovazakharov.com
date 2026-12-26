@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { peakOf } from '@/sound/shared/signal';
+import { powerIn } from '@/sound/shared/signal/index.test-only';
+import type { Phone } from '@/sound/shared/speech';
+import {
+  FRAME_SECONDS,
+  SOURCES,
+  trackOf,
+} from '@/sound/shared/speech/index.test-only';
+
 import type { Line } from './line';
 import { lineFor, spoken } from './line-for';
-import type { Phone } from './phone';
 import { MOMENTS } from './script';
 import { chime, piped } from './speaker';
-import { powerIn } from './spectrum.test-kit';
-import { FRAME_SECONDS, trackOf } from './track';
 import { utter } from './utter';
-import {
-  HUMAN_TO,
-  SOURCES,
-  SPEAKERS,
-  THROATS,
-  type Voice,
-  voiceOf,
-} from './voice';
+import { HUMAN_TO, SPEAKERS, THROATS, type Voice, voiceOf } from './voice';
 import { wavOf } from './wav';
 
 const RATE = 16_000;
@@ -37,12 +36,6 @@ const held = (phone: Phone): Line => ({
   tune: 'flat',
   phones: [{ phone, beats: 1 }],
 });
-
-const peakOf = (samples: Float32Array): number => {
-  let peak = 0;
-  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-  return peak;
-};
 
 /** How far the pitch has moved from a line's start to its end. */
 const moved = (text: string): number => {

@@ -1,4 +1,6 @@
-import type { Loud, RoomCue } from '@/cube/shared/lib/acoustics';
+import type { Loud } from '@/sound/shared/signal';
+
+import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type {
   DoorWall,
   Floored,

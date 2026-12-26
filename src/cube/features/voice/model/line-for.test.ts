@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { isVowel, type Uttered } from '@/sound/shared/speech';
+
 import { worded } from './lexicon';
-import type { Uttered } from './line';
 import { lineFor, spoken } from './line-for';
-import { isVowel } from './phone';
 import { type Moment, MOMENTS, SCRIPT } from './script';
 import { COINED_FROM, PLAIN_TO, tongueOf } from './tongue';
 

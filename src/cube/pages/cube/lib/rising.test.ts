@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
   decodeAddress,
   encodeAddress,
   planted,
-  type Purse,
   roomAt,
   roomKey,
 } from '@/cube/entities/world';

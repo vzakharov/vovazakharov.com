@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { peakOf } from '@/sound/shared/signal';
+
 import { FOOTINGS, GROUNDS, type Underfoot } from '@/cube/shared/lib/acoustics';
 
 import {
@@ -8,7 +10,6 @@ import {
   assertAudible,
   brightness,
   loudness,
-  peak,
   TEST_RATE,
 } from '../../dsp/index.test-only';
 import { footstep, stepSeconds } from './footstep';
@@ -64,7 +65,7 @@ describe('footstep', () => {
   it('starts and ends at nothing, so it cannot click', () => {
     for (const footing of UNDERFOOT) {
       const samples = footstep(footing, 1, 5, TEST_RATE);
-      assert.ok(Math.abs(samples[0] ?? 1) < 0.2 * peak(samples), footing);
+      assert.ok(Math.abs(samples[0] ?? 1) < 0.2 * peakOf(samples), footing);
       assert.equal(Math.abs(samples.at(-1) ?? 1), 0);
     }
   });

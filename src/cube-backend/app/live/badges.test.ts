@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  FIRST_SHARED_FLOOR,
-  type Presence,
-  shownId,
-} from '@/cube/shared/backend-protocol';
+import { FIRST_SHARED_FLOOR, shownId } from '@/cube/shared/backend-protocol';
 import type { Room } from '@/cube/entities/world';
 
 import {
@@ -15,14 +11,12 @@ import {
   idOf,
   inSight,
   type Page,
+  presences,
   standing,
 } from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
-
-const presences = ({ told }: Page): Presence[] =>
-  told.flatMap((event) => ('news' in event ? [] : [event]));
 
 /** The badges on the bodies `page` has in sight, null for one that wears none. */
 const badgesSeen = (page: Page): Array<string | null> =>

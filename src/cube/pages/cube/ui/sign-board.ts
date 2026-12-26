@@ -1,6 +1,10 @@
 import { shownId } from '@/cube/shared/backend-protocol';
 import type { Glyph } from '@/cube/shared/lettering';
 import {
+  CUBLES_MARK,
+  formatCubles,
+} from '@/cube/entities/cuble/index.node-safe';
+import {
   calledAs,
   type Facet,
   isSold,
@@ -15,8 +19,6 @@ import {
 } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { CUBLES_MARK } from '../lib/cubles-mark';
-import { formatCubles } from '../lib/figures';
 import type { Scenery } from '../lib/mesh';
 import { signOf } from '../lib/palette';
 import { rowsOf } from '../lib/rows-of';

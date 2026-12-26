@@ -1,13 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import type { Held, Purse } from '@/cube/entities/ledger';
 import {
-  type Held,
   pocketed,
   priceOf,
   purchaseOf,
   purchaseOfPen,
-  type Purse,
   roomKey,
   type Takeable,
 } from '@/cube/entities/world';

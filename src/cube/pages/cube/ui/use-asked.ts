@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import { world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import { world } from './use-world';
 
 /** How something asked of the world goes. */
 export type Asking = {

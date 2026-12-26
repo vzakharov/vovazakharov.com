@@ -1,0 +1,37 @@
+@use 'sass:math';
+
+// A cabinet's measures, in hundredths of its width, down from its top and out
+// from the plane of its glass.
+$marquee: 20;
+$marquee-out: 12;
+$speaker: 6;
+$bezel: 68;
+$panel-out: 26;
+$lip: 5;
+$belly-out: 10;
+$deep: 96;
+
+// `$n` hundredths of a cabinet's width.
+@function u($n) {
+  @return calc(var(--u) * #{$n});
+}
+
+// Tilts a plane hung by its top edge so that it goes `$down` and `$out`.
+@mixin slope($down, $out) {
+  height: u(math.hypot($down, $out));
+  transform-origin: 50% 0;
+  transform: translateZ(u(math.max(0, -$out))) rotateX(math.atan2($out, $down));
+}
+
+// The dark that lies on whatever stands beside the machine in front.
+@mixin shaded {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #04020a;
+    opacity: var(--shade);
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+}

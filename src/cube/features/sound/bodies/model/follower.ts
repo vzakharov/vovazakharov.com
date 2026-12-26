@@ -1,4 +1,4 @@
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
 
 import type { Positioned, Reverberant } from '../../cues';
 
@@ -22,18 +22,22 @@ export type Begins = {
 /** Lets a sound go over `tail` seconds. */
 export type LetGo = (tail: number) => void;
 
+/** What sounds from one place, which moves. */
+export type Movable<Strand extends string> = {
+  /** Eases toward `placing`; a frame may call this. */
+  place: (placing: Placing<Strand>) => void;
+  /** Fades everything on it out and is done with. */
+  letGo: LetGo;
+};
+
 /**
  * A source that follows a body: the sounds on each of its strands at that
  * strand's level, all of them from one place, which moves. Silent until it is
  * first placed.
  */
-export type Follower<Strand extends string> = {
-  /** Eases toward `placing`; a frame may call this. */
-  place: (placing: Placing<Strand>) => void;
+export type Follower<Strand extends string> = Movable<Strand> & {
   /** `sound` is whole. */
   play: (strand: Strand, sound: Rendering, begins?: Begins) => LetGo;
-  /** Fades everything on it out and is done with. */
-  letGo: LetGo;
 };
 
 /** What a body's sounds are played into. */

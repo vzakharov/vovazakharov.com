@@ -1,0 +1,436 @@
+{
+  "version": {
+    "major": 1,
+    "minor": 1
+  },
+  "sentences": {
+    "balance by agent by armed by bait against closing and traps with dark as hand in blocks #1512": {
+      "design": 3444945189,
+      "play": 3434010387
+    },
+    "balance by ball by parry against starving and drifters with wrap and brood as float in pillars #101 heat 0.6": {
+      "design": 1643597634,
+      "play": 3546003024
+    },
+    "balance by ball by parry against weeds with dark as rim in open #3504 heat 0.8": {
+      "design": 2420340314,
+      "play": 1574189331
+    },
+    "balance by collide against stalkers and shooters with outward and flip as skid in open #1216 heat 1.3": {
+      "design": 1877008199,
+      "play": 352901551
+    },
+    "balance by match against closing and weeds with bags and warps as walk in caves #1285 heat 0.8": {
+      "design": 107711610,
+      "play": 3468398775
+    },
+    "balance by pit by call against holes and traffic as glide in lanes #3778 heat 1.3": {
+      "design": 1399577627,
+      "play": 2884212602
+    },
+    "balance by shoot against hunters and splitters as ship in pillars #1364 heat 1.6": {
+      "design": 2618364179,
+      "play": 3425283989
+    },
+    "balance by stomp against rain and traps with turning as flap in blocks #3596 heat 1.3": {
+      "design": 1983419452,
+      "play": 3885332320
+    },
+    "balance by twice by ambush against hunters with dash and outward as skid in open #1394": {
+      "design": 1940631481,
+      "play": 3716324231
+    },
+    "convert by agent by call against weeds with bags and turning as flap in blocks #175": {
+      "design": 1674369997,
+      "play": 1863820723
+    },
+    "convert by ambush against tail with beat as glide in maze #1613 heat 0.6": {
+      "design": 2097231033,
+      "play": 2957701970
+    },
+    "convert by ball by serve against marchers with gates as rail in open #3885": {
+      "design": 528489187,
+      "play": 3580592204
+    },
+    "convert by boulder against stalkers and wake with homing as walk in solid #1513": {
+      "design": 319247292,
+      "play": 2134517374
+    },
+    "convert by enter (paint by agent by mirror against undoers and weeds with dash as skid in rings heat 1.11) against closing with warps and hush as run in pillars heat 1.76 #2": {
+      "design": 2794000785,
+      "play": 3949527575
+    },
+    "convert by mine against shooters and patrols with outward and bags as run in ledges #2314 heat 0.8": {
+      "design": 3944729021,
+      "play": 1083719869
+    },
+    "convert by pit by call against traffic and wake with dark and yours as walk in lanes #689 heat 0.6": {
+      "design": 31621410,
+      "play": 3299657064
+    },
+    "deliver by bait against traffic and holes with power as float in lanes #3135 heat 1.6": {
+      "design": 2555497775,
+      "play": 1605014251
+    },
+    "deliver by call against starving and drifters with yours and brood as glide in maze #124 heat 1.3": {
+      "design": 2011165938,
+      "play": 1220882886
+    },
+    "deliver by carry against holes and stalkers with hush and warps as walk in rooms #3167 heat 0.6": {
+      "design": 3993929347,
+      "play": 1007206142
+    },
+    "deliver by swap against wake with wrap and beat as walk in open #1000 heat 1.6": {
+      "design": 1253556777,
+      "play": 4025337020
+    },
+    "enclose against starving and shooters with warps and blink as walk in open #3398 heat 0.6": {
+      "design": 911113002,
+      "play": 645191151
+    },
+    "escort by agent by armed by herd against stalkers and haunting with wrap as skid in rooms #1554": {
+      "design": 56162429,
+      "play": 2493746301
+    },
+    "escort by agent by orbit against weeds and shooters with dark and dash as float in pillars #1642 heat 0.8": {
+      "design": 3199675623,
+      "play": 791440058
+    },
+    "escort by row by build against starving and statues with wrap and gates as walk in open #2065": {
+      "design": 4218153500,
+      "play": 2371616583
+    },
+    "escort by shoot against traffic with brood and beat as walk in lanes #2811 heat 0.8": {
+      "design": 410849206,
+      "play": 3792818237
+    },
+    "escort by twice by mine with bags and twist as flap in blocks #2770 heat 1.3": {
+      "design": 4237571628,
+      "play": 4077243203
+    },
+    "escort by twice by row by lay against haunting and patrols with yours and twist as run in blocks #79": {
+      "design": 1936086723,
+      "play": 3643093189
+    },
+    "fetch by agent by bait against starving and traps as swing in open #2400 heat 1.6": {
+      "design": 1313692457,
+      "play": 1502727632
+    },
+    "fetch by enter (outplay by parry as run in halves) with yours as run in ledges #50916360538": {
+      "design": 4233513101,
+      "play": 1182040428
+    },
+    "fetch by touch against rain as run in ledges then gather by touch against hunters with power and bags as run in ledges then gather by touch against hunters with power as run in ledges #675930894904": {
+      "design": 35745133,
+      "play": 1207550454
+    },
+    "fetch by touch as run in ledges heat 1.29 then fetch by touch as run in ledges heat 1.05 then paint by touch as run in blocks heat 1.18 #359755964923": {
+      "design": 4095481243,
+      "play": 1830956000
+    },
+    "gather by ball by serve against rivals and rain with yours and hush as rail in open #191": {
+      "design": 2603839467,
+      "play": 2915583631
+    },
+    "gather by enter (gather by touch against drifters as walk in open) against patrols as walk in maze #30": {
+      "design": 4197906878,
+      "play": 2348017759
+    },
+    "gather by kindle by drop against rain with hush and gates as drop in open #3208": {
+      "design": 3090920616,
+      "play": 2526696970
+    },
+    "gather by row by drop against haunting and statues with turning and outward as drop in open #3554 heat 1.3": {
+      "design": 790134501,
+      "play": 3500515640
+    },
+    "gather by touch against patrols with bags as walk in solid then gather by twice by agent by herd against hunters with power and bags as walk in blocks #402579": {
+      "design": 3694321249,
+      "play": 2448957518
+    },
+    "gather by twice by shoot against starving and closing with yours and sideways as ship in open #667": {
+      "design": 4225426770,
+      "play": 2035367895
+    },
+    "grow by build against traffic and weeds with power and beat as walk in lanes #1273 heat 1.6": {
+      "design": 2363506646,
+      "play": 3845830171
+    },
+    "grow by build against traps with bags and homing as walk in solid #115 heat 0.6": {
+      "design": 1420395866,
+      "play": 908309885
+    },
+    "guard by row by lay against stalkers and traps with dark and beat as walk in rings #2902 heat 0.8": {
+      "design": 3094227531,
+      "play": 737274436
+    },
+    "huddle by carry against traffic and shooters with warps and power as float in lanes #168": {
+      "design": 1938812250,
+      "play": 2796436899
+    },
+    "huddle by lure against patrols and traps with outward and blink as ship in open #2642 heat 0.6": {
+      "design": 1100826936,
+      "play": 3462729130
+    },
+    "huddle by mirror against traps and wake with gates and beat as walk in halves #100": {
+      "design": 3430772512,
+      "play": 467754261
+    },
+    "hunt by ball by serve against haunting and drifters with brood and yours as rail in open #2776 heat 0.8": {
+      "design": 3576277401,
+      "play": 3099251806
+    },
+    "hunt by boulder against starving and wake with flip as walk in solid #3192": {
+      "design": 866483002,
+      "play": 2177992188
+    },
+    "hunt by collide against traps and tail with wrap and gates as glide in open #2331": {
+      "design": 2186094813,
+      "play": 2481903847
+    },
+    "hunt by oust against traps and shooters with warps and sideways as ship in open #888 heat 1.6": {
+      "design": 286349755,
+      "play": 4192105171
+    },
+    "hunt by pit by carry against rain and hunters with wrap as swing in open #3590 heat 1.6": {
+      "design": 2879533797,
+      "play": 4191060039
+    },
+    "hunt by shoot against hunters as float in open heat 0.6 then hunt by shoot against patrols as float in rooms #321": {
+      "design": 45408497,
+      "play": 4140738088
+    },
+    "hunt by stomp against rain and weeds with warps and inward as run in ledges #2077 heat 1.3": {
+      "design": 1609013542,
+      "play": 3886343643
+    },
+    "join by trail against patrols and shooters with power and twist as walk in blocks #1390 heat 0.8": {
+      "design": 2460743140,
+      "play": 3893443165
+    },
+    "join by trail against statues and undoers with beat as glide in caves #2048 heat 0.8": {
+      "design": 356919878,
+      "play": 3345867087
+    },
+    "order by agent by armed by bait against patrols with wrap and bags as walk in caves #1201 heat 0.8": {
+      "design": 2928569843,
+      "play": 3153948297
+    },
+    "order by agent by herd against weeds and traps with blink and yours as ship in caves #658": {
+      "design": 2842499364,
+      "play": 3241214070
+    },
+    "order by agent by kick against drifters and statues with twist and inward as skid in blocks #465 heat 0.6": {
+      "design": 1770192653,
+      "play": 2003168037
+    },
+    "order by agent by lure with flip and outward as run in ledges #1497 heat 1.6": {
+      "design": 3258187700,
+      "play": 2093576315
+    },
+    "order by agent by tilt against holes with wrap as tilt in pillars #2399 heat 1.3": {
+      "design": 2128026975,
+      "play": 437186303
+    },
+    "order by match against rain and wake with bags and inward as walk in blocks #3357 heat 0.8": {
+      "design": 2096577439,
+      "play": 203515434
+    },
+    "order by ram against weeds and traffic with dark and brood as float in lanes #2561 heat 1.6": {
+      "design": 3469621463,
+      "play": 3215719263
+    },
+    "order by row by drop against shooters and rain with sideways and hush as drop in open #505": {
+      "design": 3292764339,
+      "play": 184028751
+    },
+    "order by shoot against splitters and shooters with outward as skid in pillars #3427 heat 0.8": {
+      "design": 3365033056,
+      "play": 3047821309
+    },
+    "order by shoot against wake and haunting with power as walk in maze #783 heat 1.6": {
+      "design": 2312631019,
+      "play": 2592321795
+    },
+    "outlast against statues and starving with sideways and turning as run in blocks #1398 heat 1.3": {
+      "design": 3619261,
+      "play": 1334914082
+    },
+    "outlast against traps and drifters with hush as rim in open #706 heat 1.6": {
+      "design": 70774404,
+      "play": 1254144106
+    },
+    "outplay by blast against haunting and traps with warps and yours as skid in pillars #1562": {
+      "design": 2437983809,
+      "play": 3907872846
+    },
+    "outplay by swap against patrols and thieves with power and yours as ship in open #326 heat 0.8": {
+      "design": 2715330762,
+      "play": 841761132
+    },
+    "paint by kindle by lay against starving as float in caves heat 1.01 then part by blast against hunters with power as float in open heat 1.1 then gather by touch against hunters as float in rooms heat 1.23 #539859088963": {
+      "design": 1805786139,
+      "play": 3476215543
+    },
+    "paint by shoot against hunters with twist as turret in open #1910 heat 1.6": {
+      "design": 1965954607,
+      "play": 2450898461
+    },
+    "paint by twice by agent by herd against traffic and patrols with hush and dark as walk in lanes #408": {
+      "design": 1154457624,
+      "play": 3303038018
+    },
+    "part by carry against wake and patrols with brood and gates as glide in pillars #2168 heat 1.3": {
+      "design": 1686106849,
+      "play": 68338839
+    },
+    "part by herd against shooters and closing with warps and outward as flap in open #2792 heat 1.6": {
+      "design": 1374117184,
+      "play": 3510703763
+    },
+    "part by kick against stalkers and starving with power as skid in pillars heat 1.43 then convert by ball by parry against shooters with sideways and warps as skid in blocks heat 1.26 then guard by twice by twice by ram against patrols with gates as skid in pillars heat 1.02 #4": {
+      "design": 1088193897,
+      "play": 1789361485
+    },
+    "pen by build against closing and holes with beat and bags as walk in caves #258 heat 1.6": {
+      "design": 1059012661,
+      "play": 3495192738
+    },
+    "pen by build against drifters with power as walk in maze heat 1.41 then guard by agent by armed by bait against closing and statues with dark as walk in blocks heat 1.29 then outplay by kick against statues with hush and brood as walk in open heat 1.15 #170426": {
+      "design": 902104091,
+      "play": 457180312
+    },
+    "settle by shove against drifters and shooters with yours and bags as walk in blocks #3793 heat 1.6": {
+      "design": 3969168081,
+      "play": 1574913779
+    },
+    "settle by shove against wake and rivals with warps and twist as walk in pillars #227 heat 0.6": {
+      "design": 1667774382,
+      "play": 2048378299
+    },
+    "sort by blast against weeds and haunting with dark and brood as hand in open #2208 heat 0.6": {
+      "design": 3873011104,
+      "play": 1862860031
+    },
+    "sort by carry against shooters and starving with turning and gates as run in pillars #349 heat 1.6": {
+      "design": 837722683,
+      "play": 3998875180
+    },
+    "sort by herd against wake and rain with hush as glide in pillars #859 heat 1.3": {
+      "design": 740971881,
+      "play": 2138623298
+    },
+    "sort by lure against thieves with yours and inward as flap in ledges #2755 heat 0.8": {
+      "design": 2644550811,
+      "play": 2110970614
+    },
+    "sort by mirror against patrols and shooters with wrap and dash as float in caves #1313 heat 0.8": {
+      "design": 786034622,
+      "play": 3420915014
+    },
+    "sort by orbit against shooters and haunting with brood and warps as float in rings #2319": {
+      "design": 57408981,
+      "play": 1616056312
+    },
+    "sort by tilt against holes and thieves with brood and twist as tilt in rooms #632": {
+      "design": 3695334867,
+      "play": 1476830076
+    },
+    "stoke by row by drop against haunting and drifters with dark and flip as drop in open #63": {
+      "design": 1131325209,
+      "play": 3151683274
+    },
+    "stoke by shoot against closing and rain with warps and bags as walk in blocks #2863": {
+      "design": 2783277527,
+      "play": 1557916384
+    },
+    "stoke by twice by agent by blast against haunting with inward and void as ship in open #3490 heat 0.8": {
+      "design": 153938728,
+      "play": 3585942210
+    },
+    "trim by kindle by lay against rain and starving with warps and outward as run in ledges #3984": {
+      "design": 2613451191,
+      "play": 1924841665
+    },
+    "trim by row by drop against patrols and haunting with inward and turning as drop in open #1300 heat 1.3": {
+      "design": 521555248,
+      "play": 3964120373
+    },
+    "trim by row by trail against starving and stalkers with twist and beat as walk in rooms #971 heat 1.3": {
+      "design": 758241206,
+      "play": 3187131866
+    },
+    "trim by shoot against weeds and statues with power and sideways as ship in open #347 heat 0.8": {
+      "design": 2466062162,
+      "play": 2964884777
+    },
+    "trim by twice by agent by carry against wake and traps as glide in caves #1859 heat 0.8": {
+      "design": 1865589984,
+      "play": 3961466271
+    },
+    "trim by twice by twice by agent by bait against starving and rain with outward and turning as skid in open #509 heat 1.3": {
+      "design": 4139817346,
+      "play": 717004891
+    },
+    "turn by agent by lure against traffic and haunting with dash and warps as float in lanes #1659": {
+      "design": 959543582,
+      "play": 190689082
+    },
+    "turn by kindle by lay against drifters and closing with power and inward as run in open #487 heat 0.8": {
+      "design": 901733304,
+      "play": 3488989074
+    },
+    "turn by kindle by lay against weeds and stalkers with void as skid in pillars #1356 heat 1.3": {
+      "design": 203379228,
+      "play": 1661998775
+    },
+    "turn by row by trail against haunting and rivals with power as glide in caves #3084 heat 0.8": {
+      "design": 1475706022,
+      "play": 1935689158
+    },
+    "turn by twice by agent by kick against rivals with wrap as float in rooms #2810 heat 0.6": {
+      "design": 2848931092,
+      "play": 3348817834
+    },
+    "order by touch against rivals as car in loop #7": {
+      "design": 3629819802,
+      "play": 1626958848
+    },
+    "order by touch against rivals with long as ship in loop #12 heat 1.3": {
+      "design": 1731972739,
+      "play": 3177932455
+    },
+    "gather by touch against hunters with vast as glide in maze #21": {
+      "design": 2915032256,
+      "play": 3472947546
+    },
+    "hunt by shoot against shooters with vast as ship in open #33 heat 0.8": {
+      "design": 522474645,
+      "play": 3159579659
+    },
+    "hunt by touch against rivals as walk in rooms #41": {
+      "design": 890183855,
+      "play": 2814001620
+    },
+    "gather by touch against patrols with long as run in ledges #52": {
+      "design": 3692221755,
+      "play": 551543217
+    },
+    "hunt by touch against drifters as car in pillars #63": {
+      "design": 2840281244,
+      "play": 763428632
+    },
+    "order by touch against rivals with vast as skid in loop #74": {
+      "design": 3123564334,
+      "play": 1331169274
+    },
+    "fetch by touch against rivals as float in loop #85": {
+      "design": 4291362381,
+      "play": 1469855191
+    },
+    "order by touch as car in loop then hunt by touch against shooters as car in open #96": {
+      "design": 1910254929,
+      "play": 2522968137
+    }
+  }
+}

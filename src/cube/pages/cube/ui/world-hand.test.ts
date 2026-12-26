@@ -11,10 +11,10 @@ import {
   roomKey,
   type Vec3,
 } from '@/cube/entities/world';
+import type { WorldLink } from '@/cube/features/link';
 import type { Aim, Player } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
-import type { WorldLink } from '../lib/world-link';
 import {
   AT_NOTHING,
   handAt,

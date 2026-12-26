@@ -1,6 +1,6 @@
 'use client';
 
-import './mantine-sheets';
+import '@/cube/shared/dialog-sheets';
 
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
@@ -9,11 +9,11 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { Cubles } from '@/cube/entities/cuble';
 import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
-import { Cubles } from './cubles-mark';
 import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
