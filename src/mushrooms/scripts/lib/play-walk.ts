@@ -31,8 +31,9 @@ import { cloudAt } from '@/mushrooms/entities/landscape/index.node-safe';
 
 import {
   cameraSchema,
-  type controlsSchema,
+  type Controls,
   eyeSchema,
+  type Point,
   pointSchema,
   sunSchema,
 } from './mushroom-probe-answers.ts';
@@ -107,9 +108,7 @@ const skySchema = z.object({
  * A point in the sky a drag can start from: nothing drawn over it and no
  * cloud, whose tap would start a shower; `undefined` where none is.
  */
-async function skyStart(
-  page: Page,
-): Promise<z.infer<typeof pointSchema> | undefined> {
+async function skyStart(page: Page): Promise<Point | undefined> {
   const { points, clouds } = await page.evaluate(SKY, skySchema);
   const placed = clouds.map((cloud) => cloud ?? undefined);
   return points.find((point) => cloudAt(point, placed) === undefined);
@@ -132,7 +131,7 @@ function moved(
 
 export async function playWalk(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

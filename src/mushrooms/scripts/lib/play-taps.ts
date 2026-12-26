@@ -8,7 +8,11 @@
 
 import { z } from 'zod';
 
-import { type controlsSchema, pointSchema } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  type Point,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import { type Expect, grow, type Page } from './mushroom-probe-drive.ts';
 import { nearestOpening, TUFTS } from './play-tufts.ts';
 import { SETTLE_FRAMES } from './play-walk-checks.ts';
@@ -82,7 +86,7 @@ const grownSchema = z.object({
  */
 export async function playHeldDrags(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -91,7 +95,7 @@ export async function playHeldDrags(
    * A drag from bare ground `by` the screen's width and height, `held` the
    * state it starts from.
    */
-  const dragFrom = async (held: string, by: z.infer<typeof pointSchema>) => {
+  const dragFrom = async (held: string, by: Point) => {
     const start = await page.evaluate(BARE_START, pointSchema.nullable());
     if (start === null) {
       note(`no bare ground to drag from with ${held}: that drag is not played`);

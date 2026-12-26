@@ -11,7 +11,7 @@
 import { z } from 'zod';
 
 import {
-  type controlsSchema,
+  type Controls,
   flowerSchema,
   pointSchema,
 } from './mushroom-probe-answers.ts';
@@ -58,7 +58,7 @@ const SIDEWAYS = 120;
 
 export async function playHold(
   page: Page,
-  _controls: z.infer<typeof controlsSchema>,
+  _controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

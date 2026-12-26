@@ -8,7 +8,7 @@
 import { z } from 'zod';
 
 import {
-  type controlsSchema,
+  type Controls,
   insectsSchema,
   shownInsectSchema,
   stateSchema,
@@ -35,7 +35,7 @@ type Insect = z.infer<typeof insectsSchema>[number];
 /** Releases a butterfly and lets it fly in; its id, or `undefined` where none came. */
 export async function releaseButterfly(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
 ): Promise<string | undefined> {
   await page.tap(controls.releases.butterfly);
   await page.step(FLY_IN);

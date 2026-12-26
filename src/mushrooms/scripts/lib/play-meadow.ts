@@ -12,7 +12,7 @@
 import { z } from 'zod';
 
 import {
-  type controlsSchema,
+  type Controls,
   flowerSchema,
   pointSchema,
   poseSchema,
@@ -25,7 +25,7 @@ import { playFollow, playInsects } from './play-insects.ts';
 
 export async function playMeadow(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

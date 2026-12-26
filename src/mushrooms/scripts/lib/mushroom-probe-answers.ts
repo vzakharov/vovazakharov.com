@@ -34,6 +34,7 @@ export const stateSchema = z.object({
   clock: z.number(),
 });
 export const pointSchema = z.object({ x: z.number(), y: z.number() });
+export type Point = z.infer<typeof pointSchema>;
 /** A flower by its id, at a point. */
 export const flowerAtSchema = pointSchema.extend({ id: z.string() });
 /** `__probe.map()`: as last drawn, the map's centre (plane, clump sizes), middle and scale (CSS px, a clump size), and where its flowers, the child and his heading show (CSS px). */
@@ -122,6 +123,7 @@ export const controlsSchema = z.object({
   housePicker: z.array(pointSchema),
   releases: z.record(z.enum(INSECT_KINDS), pointSchema),
 });
+export type Controls = z.infer<typeof controlsSchema>;
 /** `__probe.eye()`: the eye on the plane, in the clump's size, its heading in radians, and the screen in CSS px. */
 export const eyeSchema = z.object({
   x: z.number(),

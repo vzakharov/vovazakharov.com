@@ -21,7 +21,7 @@ import { LANDING } from '@/mushrooms/entities/insect/index.node-safe';
 
 import {
   cameraSchema,
-  type controlsSchema,
+  type Controls,
   pointSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, type Page } from './mushroom-probe-drive.ts';
@@ -131,7 +131,7 @@ const onSeatSchema = z
 
 export async function playOpening(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

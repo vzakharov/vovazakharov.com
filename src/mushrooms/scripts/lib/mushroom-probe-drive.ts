@@ -7,9 +7,9 @@ import { wrap } from '@/mushrooms/shared/lib/geometry';
 import {
   type boxSchema,
   cloudsSchema,
-  type controlsSchema,
+  type Controls,
   eyeSchema,
-  type pointSchema,
+  type Point,
   sunAtSchema,
 } from './mushroom-probe-answers.ts';
 
@@ -83,24 +83,20 @@ export type Page = Evaluating & {
   ) => Promise<Parsed[]>;
   /** The JS time of every frame `step` has drawn, in ms. */
   rendered: readonly number[];
-  tap: (point: z.infer<typeof pointSchema>) => Promise<void>;
+  tap: (point: Point) => Promise<void>;
   /**
    * One finger pressed at `from`, moved to `to` over `frames` frames, one
    * move a frame, and lifted: a pan, or a tap where it moves less than the
    * slop. Every touch carries the frames' clock, as a real finger's does.
    */
-  drag: (
-    from: z.infer<typeof pointSchema>,
-    to: z.infer<typeof pointSchema>,
-    frames: number,
-  ) => Promise<void>;
+  drag: (from: Point, to: Point, frames: number) => Promise<void>;
   /**
    * `drag`, with `expression` read after each move and parsed by `schema`:
    * what the finger moved, move by move, up to its lift.
    */
   dragTraced: <Parsed>(
-    from: z.infer<typeof pointSchema>,
-    to: z.infer<typeof pointSchema>,
+    from: Point,
+    to: Point,
     frames: number,
     expression: string,
     schema: z.ZodType<Parsed>,
@@ -155,8 +151,8 @@ export async function press(
 /** A mushroom grown as a child grows one: `+` tapped, then `cap` of the picker, each left to settle. */
 export async function grow(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
-  cap: z.infer<typeof pointSchema> | undefined,
+  controls: Controls,
+  cap: Point | undefined,
 ): Promise<void> {
   await page.tap(controls.plus);
   await page.step(30);
@@ -190,11 +186,7 @@ export async function backToFront(
 }
 
 /** Where `Page.drag`'s finger stands after each of its `frames` moves from `from` to `to`. */
-export function dragMoves(
-  from: z.infer<typeof pointSchema>,
-  to: z.infer<typeof pointSchema>,
-  frames: number,
-): Array<z.infer<typeof pointSchema>> {
+export function dragMoves(from: Point, to: Point, frames: number): Point[] {
   return Array.from({ length: frames }, (_, index) => {
     const along = (index + 1) / frames;
     return {
@@ -218,7 +210,7 @@ export async function timedSteps(
 export async function tapCloud(
   page: Page,
   expect: Expect,
-): Promise<z.infer<typeof pointSchema> | undefined> {
+): Promise<Point | undefined> {
   const cloud = (await page.evaluate('__probe.clouds()', cloudsSchema)).find(
     (point) => point !== null,
   );
@@ -231,7 +223,7 @@ export async function tapCloud(
 export async function tapSun(
   page: Page,
   expect: Expect,
-): Promise<z.infer<typeof pointSchema> | undefined> {
+): Promise<Point | undefined> {
   const sun = await page.evaluate('__probe.sunAt()', sunAtSchema);
   expect(sun !== null, 'no sun on the screen to tap');
   if (!sun) return undefined;

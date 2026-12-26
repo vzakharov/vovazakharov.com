@@ -17,9 +17,10 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 
 import {
-  type controlsSchema,
+  type Controls,
   duskShownSchema,
   firefliesSchema,
+  type Point,
   pointSchema,
   stateSchema,
   sunAtSchema,
@@ -70,8 +71,7 @@ async function shootFlare(
     '__probe.eye()',
     z.object({ width: z.number(), height: z.number() }),
   );
-  const off = ({ x, y }: z.infer<typeof pointSchema>) =>
-    Math.hypot(x - width / 2, y - height / 2);
+  const off = ({ x, y }: Point) => Math.hypot(x - width / 2, y - height / 2);
   const lit = await page.evaluate('__probe.fireflies()', firefliesSchema);
   const tapped = lit
     .filter(({ x, y }) => x > 0 && x < width && y > 0 && y < height)
@@ -104,10 +104,10 @@ async function shootFlare(
 /** Every piece the house picker offers put into each of the opening's mushrooms, the newest first, and the picker closed and the mushroom let go, so no glow of a selection lies over the windows. */
 async function furnish(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
 ): Promise<void> {
-  const pick = async (at: z.infer<typeof pointSchema>) => {
+  const pick = async (at: Point) => {
     await page.tap(at);
     await page.step(6);
   };
@@ -142,7 +142,7 @@ async function furnish(
 
 export async function playDusk(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -206,7 +206,7 @@ export async function playDusk(
 /** The meadow on a dark page: in full day all the same, dusk being the game's. */
 export async function playDark(
   page: Page,
-  _controls: z.infer<typeof controlsSchema>,
+  _controls: Controls,
   expect: Expect,
 ): Promise<void> {
   const opened = await page.evaluate('__probe.dusk()', duskShownSchema);

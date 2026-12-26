@@ -31,10 +31,7 @@ import { z } from 'zod';
 import { WATCH } from './lib/flier-watch.ts';
 import { budgetReport } from './lib/frame-budget.ts';
 import { PROBE, seededRandom, STEPPED_TWEENS } from './lib/mushroom-probe.ts';
-import {
-  controlsSchema,
-  type pointSchema,
-} from './lib/mushroom-probe-answers.ts';
+import { controlsSchema, type Point } from './lib/mushroom-probe-answers.ts';
 import {
   dragMoves,
   type Expect,
@@ -169,7 +166,7 @@ async function open(
   const rendered: number[] = [];
   const touch = async (
     type: 'touchStart' | 'touchMove' | 'touchEnd',
-    touchPoints: ReadonlyArray<z.infer<typeof pointSchema>>,
+    touchPoints: readonly Point[],
   ) =>
     send('Input.dispatchTouchEvent', {
       type,

@@ -11,8 +11,6 @@
  * the runners' widths.
  */
 
-import type { z } from 'zod';
-
 import { RUN_LEAST } from '@/mushrooms/entities/mouse/index.node-safe';
 import {
   FURNISHINGS,
@@ -20,7 +18,7 @@ import {
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
 import {
-  type controlsSchema,
+  type Controls,
   miceSchema,
   mouseSchema,
   pointSchema,
@@ -52,7 +50,7 @@ const TURNED_MID = 0.5;
 
 export async function playRuns(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

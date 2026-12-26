@@ -21,9 +21,10 @@ import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe'
 import { againstBudget, budgetReport } from './frame-budget.ts';
 import {
   cameraSchema,
-  type controlsSchema,
+  type Controls,
   eyeSchema,
   hitchesSchema,
+  type Point,
   pointSchema,
   stateSchema,
   tendFramesSchema,
@@ -109,7 +110,7 @@ const outsides = (id: string) => `(() => {
 
 export async function playApproach(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -167,7 +168,7 @@ export async function playApproach(
 
   // Its haziest mushroom on the screen, away from the controls and not the
   // one selected, is the back row the walk goes up to.
-  const onScreen = ({ x, y }: z.infer<typeof pointSchema>) =>
+  const onScreen = ({ x, y }: Point) =>
     x > 0.15 * screen.width && x < 0.85 * screen.width && y < screen.height;
   const [target] = (await stands())
     .filter((stand) => onScreen(stand) && stand.id !== grown.selected)
@@ -239,7 +240,7 @@ export async function playApproach(
   const outside = (
     await page.evaluate(outsides(target.id), z.array(pointSchema))
   ).find((point) => reachable(point, controls, screen));
-  const reachedThere = async (point: z.infer<typeof pointSchema>) =>
+  const reachedThere = async (point: Point) =>
     page.evaluate(
       `__probe.topAt(${JSON.stringify(point)})`,
       z.string().nullable(),
@@ -341,11 +342,7 @@ function noteHitches(
 }
 
 /** Whether a finger at `point` reaches the meadow: on the screen and off every control's tap reach. */
-function reachable(
-  point: z.infer<typeof pointSchema>,
-  controls: z.infer<typeof controlsSchema>,
-  screen: Sized,
-): boolean {
+function reachable(point: Point, controls: Controls, screen: Sized): boolean {
   const buttons = [
     controls.plus,
     controls.minus,

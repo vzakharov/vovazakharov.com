@@ -12,7 +12,7 @@ import {
 
 import {
   insectsSchema,
-  type pointSchema,
+  type Point,
   shownInsectSchema,
   stateSchema,
 } from './mushroom-probe-answers.ts';
@@ -84,7 +84,7 @@ export function fliersOn(page: Page, expect: Expect) {
    * and off every control, which stands over the meadow and takes a tap
    * within its reach first, as a child's finger on a button means the button.
    */
-  const tappable = async (point: z.infer<typeof pointSchema>) =>
+  const tappable = async (point: Point) =>
     page.evaluate(
       `(() => {
         const { map, plus, minus, house, releases } = __probe.scene.layout;
@@ -126,7 +126,7 @@ export function fliersOn(page: Page, expect: Expect) {
   };
 
   /** What a tap at each of `points` reaches first (`__probe.topAt`). */
-  const topsAt = async (points: ReadonlyArray<z.infer<typeof pointSchema>>) =>
+  const topsAt = async (points: readonly Point[]) =>
     Promise.all(
       points.map(async (point) =>
         page.evaluate(

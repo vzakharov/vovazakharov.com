@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { DUSK_MS } from '@/mushrooms/shared/world';
 
 import {
-  type controlsSchema,
+  type Controls,
   duskShownSchema,
   eyeSchema,
   insectsSchema,
@@ -91,7 +91,7 @@ function cameBackAtRest(
 
 export async function playKeep(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

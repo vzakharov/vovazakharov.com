@@ -17,7 +17,7 @@ import {
 } from '@/mushrooms/features/grow-mushroom/index.node-safe';
 
 import {
-  type controlsSchema,
+  type Controls,
   pointSchema,
   showerSchema,
   sproutsSchema,
@@ -52,7 +52,7 @@ const SLACK = 1.5;
 
 export async function playSprouts(
   page: Page,
-  _controls: z.infer<typeof controlsSchema>,
+  _controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

@@ -18,8 +18,9 @@ import {
 
 import {
   type cameraSchema,
-  type controlsSchema,
+  type Controls,
   eyeSchema,
+  type Point,
   pointSchema,
 } from './mushroom-probe-answers.ts';
 import {
@@ -45,8 +46,8 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
 function checkUnderFinger(
   camera: z.infer<typeof cameraSchema>,
   pressed: Seen,
-  start: z.infer<typeof pointSchema>,
-  fingers: ReadonlyArray<z.infer<typeof pointSchema>>,
+  start: Point,
+  fingers: readonly Point[],
   eyes: readonly Seen[],
   expect: Expect,
   note: (line: string) => void,
@@ -78,7 +79,7 @@ function checkUnderFinger(
 
 export async function playFlightDrag(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   camera: z.infer<typeof cameraSchema>,
   expect: Expect,
   note: (line: string) => void,

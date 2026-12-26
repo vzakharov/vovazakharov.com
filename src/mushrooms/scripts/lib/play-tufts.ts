@@ -10,7 +10,11 @@
 
 import { z } from 'zod';
 
-import { type controlsSchema, pointSchema } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  type Point,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import { type Expect, type Page, walkAndTurn } from './mushroom-probe-drive.ts';
 
 /** The meadow's planting as the page holds it. */
@@ -72,7 +76,7 @@ export const NEWEST = `(() => {
  * `tapMeadow` judges it, and whether that tuft takes a flower: a refused
  * tap's failure says which of the two turned it away.
  */
-const tuftAt = (at: z.infer<typeof pointSchema>) => `(() => {
+const tuftAt = (at: Point) => `(() => {
   const world = __probe.toWorld(${JSON.stringify(at)});
   const sprout = __probe.scene.grass.at(world);
   const refused = __probe.scene.grass.refused;
@@ -88,8 +92,8 @@ const tuftAt = (at: z.infer<typeof pointSchema>) => `(() => {
  */
 async function firstOpening(
   page: Page,
-  [tuft, ...rest]: ReadonlyArray<z.infer<typeof pointSchema>>,
-): Promise<z.infer<typeof pointSchema> | undefined> {
+  [tuft, ...rest]: readonly Point[],
+): Promise<Point | undefined> {
   if (!tuft) return undefined;
   await page.tap(tuft);
   await page.step(30);
@@ -104,19 +108,15 @@ async function firstOpening(
 const TRIES = 16;
 
 /** The `tries` nearest of `tufts`, nearest first, `TUFTS` listing them farthest first. */
-const nearestOf = (
-  tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
-  tries = TRIES,
-): ReadonlyArray<z.infer<typeof pointSchema>> =>
+const nearestOf = (tufts: readonly Point[], tries = TRIES): readonly Point[] =>
   tufts.toReversed().slice(0, tries);
 
 /** Of the `tries` nearest of `tufts`, the nearest that opens the flower picker. */
 export const nearestOpening = async (
   page: Page,
-  tufts: ReadonlyArray<z.infer<typeof pointSchema>>,
+  tufts: readonly Point[],
   tries = TRIES,
-): Promise<z.infer<typeof pointSchema> | undefined> =>
-  firstOpening(page, nearestOf(tufts, tries));
+): Promise<Point | undefined> => firstOpening(page, nearestOf(tufts, tries));
 
 /** A stage's buttons where they stand. */
 export const buttonsOf = (picker: 'colourPicker' | 'shapePicker') =>
@@ -149,7 +149,7 @@ const CLOSE = 200;
 
 export async function playTufts(
   page: Page,
-  _controls: z.infer<typeof controlsSchema>,
+  _controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

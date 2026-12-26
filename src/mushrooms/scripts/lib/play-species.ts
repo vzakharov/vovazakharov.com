@@ -16,7 +16,7 @@ import {
 
 import {
   boxSchema,
-  type controlsSchema,
+  type Controls,
   pointSchema,
   stateSchema,
 } from './mushroom-probe-answers.ts';
@@ -44,7 +44,7 @@ const PIECES = 5;
 
 export async function playSpecies(
   page: Page,
-  controls: z.infer<typeof controlsSchema>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
