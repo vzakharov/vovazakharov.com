@@ -14,6 +14,9 @@ outputs:
   paths:
     description: What the cache holds, for the step that saves the next one.
     value: ${{ steps.cached.outputs.paths }}
+  key:
+    description: What to save the next one under, for this restore's prefix to find it.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
 
 runs:
   using: composite
@@ -34,6 +37,7 @@ runs:
         } >> "$GITHUB_OUTPUT"
 
     - name: Restore the last render
+      id: restore
       uses: actions/cache/restore@v4
       with:
         path: ${{ steps.cached.outputs.paths }}

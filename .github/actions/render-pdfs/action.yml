@@ -60,7 +60,7 @@ runs:
       uses: actions/cache/save@v4
       with:
         path: ${{ steps.last.outputs.paths }}
-        key: pdf-${{ inputs.site }}-${{ github.sha }}
+        key: ${{ steps.last.outputs.key }}
 
     # A PDF is not readable off a pull request's diff, so the run that produced
     # it hands one over — which makes a `workflow_dispatch` naming one site how
