@@ -4,15 +4,17 @@ Proposed squash body:
 A slice's JSDocs describe its parts, and nothing said what the group was
 or where it ended: five segments of nature/shared draw the sea, and only
 their code told them apart. MASD had already cut src/ into groups worth
-naming, so the ones that gather most now say their name at the door.
+naming, so each barrel that groups functions now says its name at the
+door.
 
-Every barrel in src/ that re-exports from four modules or more opens
-with a docstring, a fifth of the barrels holding three fifths of what is
-behind them: what the group is, then whichever a reader would otherwise
-get wrong — the neighbour it is taken for, or a unit, frame or rule all
-its exports share. A suffixed barrel names its part of the slice and
-never what the suffix means. index.test-only.ts needs none, since what
-tests happened to need is not a group.
+Every barrel in src/ that re-exports two functions or more, classes and
+shaders among them, opens with a docstring: what the group is, then
+whichever a reader would otherwise get wrong — the neighbour it is taken
+for, or a unit, frame or rule all its exports share. One function has a
+JSDoc saying all there is to say; two have nothing that says what they
+are together. A suffixed barrel names its part of the slice and never
+what the suffix means. index.test-only.ts needs none, since what tests
+happened to need is not a group.
 
 The ESLint rule vova/barrel-docstring requires them, and holds every
 barrel's docstring to one paragraph of at most 320 characters. The
