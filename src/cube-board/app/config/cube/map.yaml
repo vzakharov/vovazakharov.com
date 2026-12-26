@@ -1,10 +1,10 @@
 items:
   - id: z-map
     type: zone
-    updated: [2026-12-07T15:00:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 5320, 1680, 720, blue]
     icon: 🗺️
-    text: 'Built: the map of what your eye has seen'
+    text: 'The map of what your eye has seen'
   - id: map-why
     type: sticky
     updated: [2026-12-25T08:12:09.000Z, agent:cube]

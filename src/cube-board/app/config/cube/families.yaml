@@ -1,10 +1,10 @@
 items:
   - id: z-families
     type: zone
-    updated: [2026-12-07T15:01:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [12450, 3880, 2230, 1340, blue]
     icon: 👪
-    text: 'Built: portal families, the maintenance minute, pointing mannequins'
+    text: 'Portal families, the maintenance minute, pointing mannequins'
   - id: f-family
     type: sticky
     updated: [2026-12-07T15:01:01.000Z, agent:cube]

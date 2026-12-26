@@ -1,10 +1,10 @@
 items:
   - id: z-beings
     type: zone
-    updated: [2026-12-23T19:08:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 7810, 3306, 3360, orange]
     icon: 🔥
-    text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
+    text: 'The main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
     type: image
     updated: [2026-12-24T15:30:01.000Z, agent:cube]

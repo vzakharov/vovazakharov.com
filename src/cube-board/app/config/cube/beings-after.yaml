@@ -1,10 +1,10 @@
 items:
   - id: z-beings-after
     type: zone
-    updated: [2026-12-24T05:24:30.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 11270, 3306, 2740, orange]
     icon: 🗡️
-    text: 'Built: life after the first fire. What it costs, and what keeps them off you'
+    text: 'Life after the first fire. What it costs, and what keeps them off you'
   - id: being-img-sin
     type: image
     updated: [2026-12-23T19:08:01.000Z, agent:cube]

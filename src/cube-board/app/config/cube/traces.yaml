@@ -1,10 +1,10 @@
 items:
   - id: z-traces
     type: zone
-    updated: [2026-12-25T08:10:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 14110, 1666, 1590, purple]
     icon: 👣
-    text: 'Built: what you leave behind, and how to take it back'
+    text: 'What you leave behind, and how to take it back'
   - id: trace-img-left
     type: image
     updated: [2026-12-25T18:40:01.000Z, agent:cube]

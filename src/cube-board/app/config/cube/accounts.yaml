@@ -1,10 +1,10 @@
 items:
   - id: z-accounts
     type: zone
-    updated: [2026-12-11T15:30:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 6140, 2660, 860, green]
     icon: 🔑
-    text: 'Built: cubles, the start menu, accounts on a server'
+    text: 'Cubles, the start menu, accounts on a server'
   - id: a-cubles
     type: sticky
     updated: [2026-12-11T15:30:01.000Z, agent:cube]
