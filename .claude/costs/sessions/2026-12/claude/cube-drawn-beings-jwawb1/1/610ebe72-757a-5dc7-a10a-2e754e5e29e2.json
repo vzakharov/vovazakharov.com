@@ -1,0 +1,141 @@
+{
+  "total": {
+    "inputTokens": 161,
+    "cacheWrite5mTokens": 633143,
+    "cacheWrite1hTokens": 439132,
+    "cacheReadTokens": 11865761,
+    "outputTokens": 122739,
+    "thinkingTokens": 58907,
+    "responses": 72,
+    "costUsd": 8.928384500000002
+  },
+  "estimate": {
+    "at": "2026-12-25T23:58:20.483Z",
+    "subjectLine": "docs: weigh how the cube's pinned drawings should come alive",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "choosing what a player's drawing may become, and how it is let out and put back, needs a feel for this world's rules"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "three ways to ship generated code have to be weighed against the ledger, the server and the deploy"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T23:55:41.803Z",
+    "contextTokens": 152117,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 70429,
+      "cacheReadTokens": 376158,
+      "outputTokens": 2346,
+      "thinkingTokens": 268,
+      "responses": 4,
+      "costUsd": 0.6856156
+    }
+  },
+  "sessionId": "610ebe72-757a-5dc7-a10a-2e754e5e29e2",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "so... part 2 of cube's restrooms? I have basically three ideas, from the most to the least ambitious: 1- every thing built from the drawing is proper code -- wh…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKqJWi4vz722nDdSqwR",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T23:55:15.162Z",
+  "lastResponseAt": "2026-12-26T00:36:28.454Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 71,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 439132,
+    "cacheReadTokens": 7107209,
+    "outputTokens": 70732,
+    "thinkingTokens": 43258,
+    "responses": 35,
+    "costUsd": 6.3494218
+  },
+  "subagents": {
+    "inputTokens": 90,
+    "cacheWrite5mTokens": 633143,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4758552,
+    "outputTokens": 52007,
+    "thinkingTokens": 15649,
+    "responses": 37,
+    "costUsd": 2.5789626999999995
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 71,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 439132,
+      "cacheReadTokens": 7107209,
+      "outputTokens": 70732,
+      "thinkingTokens": 43258,
+      "responses": 35,
+      "costUsd": 6.3494218
+    },
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 90,
+      "cacheWrite5mTokens": 633143,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 4758552,
+      "outputTokens": 52007,
+      "thinkingTokens": 15649,
+      "responses": 37,
+      "costUsd": 2.5789626999999995
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-26T00:32:49.505Z",
+      "trigger": "auto",
+      "compactedFrom": 351693,
+      "summaryChars": 20752,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/plans/cube-drawn-beings.draft.do-not-implement.md",
+        "endedAt": "2026-12-26T00:35:39.225Z",
+        "contextTokens": 224327,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 157489,
+          "cacheReadTokens": 766958,
+          "outputTokens": 18002,
+          "thinkingTokens": 15183,
+          "responses": 5,
+          "costUsd": 1.7733756
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 595,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
