@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 234,
+    "inputTokens": 243,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1224525,
-    "cacheReadTokens": 26387349,
-    "outputTokens": 309237,
-    "thinkingTokens": 119052,
-    "responses": 118,
-    "costUsd": 21.259345799999995
+    "cacheWrite1hTokens": 1234555,
+    "cacheReadTokens": 27841585,
+    "outputTokens": 311985,
+    "thinkingTokens": 119482,
+    "responses": 123,
+    "costUsd": 21.685428999999996
   },
   "estimate": {
     "at": "2026-12-26T16:53:19.435Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "6cd4697d-1abd-5c21-b7fd-3ee0752b535c",
   "branch": "claude/cube-maze-split-2p34i0",
-  "cwd": "/home/user/vovazakharov.com/tmp/maze-flip",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "in the cube, there's this thing with the mazes: they seem to be all built from squares of 2^n, so you can almost always see this pattern, especially starting wi…",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKm2r244mcLr1J3HNRP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T00:26:54.663Z",
-  "lastResponseAt": "2026-12-26T16:55:49.639Z",
+  "lastResponseAt": "2026-12-26T17:02:27.098Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 13.812113399999994,
   "ownTurns": {
-    "inputTokens": 234,
+    "inputTokens": 243,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1224525,
-    "cacheReadTokens": 26387349,
-    "outputTokens": 309237,
-    "thinkingTokens": 119052,
-    "responses": 118,
-    "costUsd": 21.259345799999995
+    "cacheWrite1hTokens": 1234555,
+    "cacheReadTokens": 27841585,
+    "outputTokens": 311985,
+    "thinkingTokens": 119482,
+    "responses": 123,
+    "costUsd": 21.685428999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 234,
+      "inputTokens": 243,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1224525,
-      "cacheReadTokens": 26387349,
-      "outputTokens": 309237,
-      "thinkingTokens": 119052,
-      "responses": 118,
-      "costUsd": 21.259345799999995
+      "cacheWrite1hTokens": 1234555,
+      "cacheReadTokens": 27841585,
+      "outputTokens": 311985,
+      "thinkingTokens": 119482,
+      "responses": 123,
+      "costUsd": 21.685428999999996
     }
   },
   "warnings": [],
@@ -186,7 +186,7 @@
           "Read": 2
         },
         "estimatedTokens": 29504,
-        "estimatedUsd": 0.35994879999999996
+        "estimatedUsd": 0.3894528
       },
       "billedUsd": null
     }
