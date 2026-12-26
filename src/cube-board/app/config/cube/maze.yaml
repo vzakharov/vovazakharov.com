@@ -1,0 +1,105 @@
+items:
+  - id: z-maze
+    type: zone
+    updated: [2026-12-26T19:40:01.000Z, agent:cube]
+    box: [13856, 10510, 3306, 1660, green]
+    icon: 🌀
+    text: 'Tried out, not in the game yet: a maze with no squares in it'
+  - id: maze-img-today
+    type: image
+    updated: [2026-12-26T19:40:02.000Z, agent:cube]
+    box: [13884, 10620, 790]
+    src: images/maze-today.webp
+    text: 'Floor 8 today. The teal squares are how the floor gets cut: into four, each of those into four, and so on. The red line is the way from the landing to the exit'
+    fresh: true
+  - id: maze-img-fractal
+    type: image
+    updated: [2026-12-26T19:40:03.000Z, agent:cube]
+    box: [14704, 10620, 790]
+    src: images/maze-fractal.webp
+    text: 'The same floor, fractal: crooked regions inside bigger crooked regions. The thicker a border, the bigger the two regions it keeps apart'
+    fresh: true
+  - id: maze-img-borders
+    type: image
+    updated: [2026-12-26T19:40:04.000Z, agent:cube]
+    box: [15524, 10620, 790]
+    src: images/maze-borders.webp
+    text: 'Floor 10, borders only, 512 rooms a side. Red cuts the floor into four, orange cuts each of those into four, and so on down to about 16 rooms across'
+    fresh: true
+  - id: maze-img-proof
+    type: image
+    updated: [2026-12-26T19:40:05.000Z, agent:cube]
+    box: [16344, 10620, 790]
+    src: images/maze-proof.webp
+    text: 'Floor 7, and why you can always get through. Each blue line joins the middles of two neighbours and never strays into a third region, so the two must share a wall. The red marks are where a wall was opened'
+    fresh: true
+  - id: maze-ask
+    type: sticky
+    updated: [2026-12-26T19:40:06.000Z, agent:cube]
+    box: [13884, 11560, 380, yellow]
+    icon: 🔲
+    text: 'Vova, on the maze: “they seem to be all built from squares of 2^n, so you can almost always see this pattern”. Draw the map as you walk, and the straight walls give it away'
+    fresh: true
+  - id: maze-dots
+    type: sticky
+    updated: [2026-12-26T19:40:07.000Z, agent:cube]
+    box: [14294, 11560, 380, gray]
+    icon: 🫧
+    text: 'The first try grew regions out of dots until they met. No straight walls, but it was too easy: every region had several ways out, so you could head more or less straight for the hatch'
+    fresh: true
+  - id: maze-tails
+    type: sticky
+    updated: [2026-12-26T19:40:08.000Z, agent:cube]
+    box: [14704, 11560, 380, purple]
+    icon: 🐍
+    text: 'Vova on good mazes: “you escape a local snake tail, only to find yourself in a bigger one”, and “until the very end you don’t know if it’s just a super huge tail”. So one region inside another stays, and only the borders go crooked'
+    fresh: true
+  - id: maze-bend
+    type: sticky
+    updated: [2026-12-26T19:40:09.000Z, agent:cube]
+    box: [15114, 11560, 380, blue]
+    icon: 🔍
+    text: 'It’s still today’s squares, with the floor bent under them. Nobody stores a map: your browser bends the one place you’re standing in and works out its walls. That goes for floor 66 too, 2^65 rooms a side'
+    fresh: true
+  - id: maze-sure
+    type: sticky
+    updated: [2026-12-26T19:40:10.000Z, agent:cube]
+    box: [13884, 11830, 380, green]
+    icon: ✅
+    text: 'Is there always a way through? Vova wanted a proof: “would be awkward pitching "the hardest ever passable maze" if it turns out to be, well, not”. So the bending has a limit, and within it no two neighbours can be pulled apart'
+    fresh: true
+  - id: maze-hard
+    type: sticky
+    updated: [2026-12-26T19:40:11.000Z, agent:cube]
+    box: [14294, 11830, 380, orange]
+    icon: 🥾
+    text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually need 426 steps today and 676 in the fractal. One in ten needs over 3,464 today, and over 4,844 in the fractal'
+    fresh: true
+  - id: maze-small
+    type: sticky
+    updated: [2026-12-26T19:40:12.000Z, agent:cube]
+    box: [14704, 11830, 380, gray]
+    icon: 🔬
+    text: 'Floors 1 to 5 have no borders to draw. A region is about 16 rooms a side, and so is the whole of floor 5. The borders start on floor 6, which is four regions'
+    fresh: true
+  - id: maze-new
+    type: sticky
+    updated: [2026-12-26T19:40:13.000Z, agent:cube]
+    box: [15114, 11830, 380, pink]
+    icon: 🧹
+    text: 'It’s a new maze from floor 1 down, so it goes in together with a world reset. Floor 3 keeps its joke: you land in one room, and the exit is right behind the wall'
+    fresh: true
+  - id: maze-img-corridor
+    type: image
+    updated: [2026-12-26T19:40:14.000Z, agent:cube]
+    box: [15524, 11560, 790]
+    src: images/maze-corridor.webp
+    text: 'Floor 6, seed 189219, in a trial build of the game. The corridor past the two portals, and the plaque is halfway along the wall'
+    fresh: true
+  - id: maze-img-orwell
+    type: image
+    updated: [2026-12-26T19:40:15.000Z, agent:cube]
+    box: [16344, 11560, 790]
+    src: images/maze-orwell.webp
+    text: 'Straight on: a portal, a blank wall, another portal. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS and doesn’t say which. About one seed in 38,000 has this and the joke on floor 3'
+    fresh: true
