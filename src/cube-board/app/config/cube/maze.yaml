@@ -10,7 +10,7 @@ items:
     updated: [2026-12-26T19:40:02.000Z, agent:cube]
     box: [13884, 10620, 790]
     src: images/maze-today.webp
-    text: 'Floor 8 today. The teal squares are how the floor gets cut: into four, each of those into four, and so on. The red line is the way from the landing to the exit'
+    text: 'Floor 8 today. The teal squares are how the floor gets cut: into four, each of those into four, and so on. The red line is the shortest way from the landing to the exit'
     fresh: true
   - id: maze-img-fractal
     type: image
@@ -94,7 +94,7 @@ items:
     updated: [2026-12-26T19:40:14.000Z, agent:cube]
     box: [15524, 11560, 790]
     src: images/maze-corridor.webp
-    text: 'Floor 6, seed 189219, in a trial build of the game. The corridor past the two portals, and the plaque is halfway along the wall'
+    text: 'Floor 6, seed 1457278, in a trial build of the game. One portal is the pale door, the other is just out of frame on the right, and the plaque hangs halfway between them'
     fresh: true
   - id: maze-img-orwell
     type: image
