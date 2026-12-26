@@ -281,8 +281,10 @@ async function printRoute(
       '--no-sandbox',
       '--hide-scrollbars',
       '--no-pdf-header-footer',
-      // Without it the print can fire before the page's images have painted.
-      '--virtual-time-budget=20000',
+      // Never add `--virtual-time-budget`: the print waits for the page's fonts
+      // and images without it, and from a cold disk cache about one print in a
+      // hundred hangs waiting for the budget to run out.
+      //
       // The print waits for every request the page makes, the analytics
       // tracker's included, so a host that never answers would hang it. Nothing
       // that prints comes from off-site.
