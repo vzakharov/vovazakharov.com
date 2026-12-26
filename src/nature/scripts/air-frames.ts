@@ -18,6 +18,7 @@ import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
+import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 const OUT = path.resolve(
   REPO_ROOT,
@@ -27,13 +28,6 @@ const PROBE_FILE = path.resolve(REPO_ROOT, 'tmp/air-probe.json');
 const READY_TIMEOUT_MS = 120_000;
 const POLL_MS = 100;
 const JPEG_QUALITY = 90;
-
-const consoleCallSchema = z.object({
-  type: z.string(),
-  args: z.array(
-    z.object({ value: z.unknown(), description: z.string().optional() }),
-  ),
-});
 
 /** The page as one document: `lib/air-page.ts` bundled into a module script. */
 async function page(): Promise<string> {
@@ -90,18 +84,8 @@ try {
   const tab = await openTab(browser, (message) => {
     errors.push(message);
   });
-  tab.on('Runtime.consoleAPICalled', (params) => {
-    const { type, args } = consoleCallSchema.parse(params);
-    if (type !== 'error') return;
-    errors.push(
-      args
-        .map(({ value, description }) =>
-          typeof value === 'string'
-            ? value
-            : (description ?? JSON.stringify(value)),
-        )
-        .join(' '),
-    );
+  await watchPageErrors(tab, (message) => {
+    errors.push(message);
   });
   const healthy = () => {
     if (errors.length > 0) {
