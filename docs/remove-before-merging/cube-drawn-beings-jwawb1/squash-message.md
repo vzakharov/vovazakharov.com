@@ -1,8 +1,4 @@
-Proposed squash title/body:
-
-```
-feat(vova): let what is drawn in the cube's restrooms crawl out (#<n>)
-```
+Proposed squash body:
 
 ```
 A drawing pinned in a restroom stall was the end of its story: the
