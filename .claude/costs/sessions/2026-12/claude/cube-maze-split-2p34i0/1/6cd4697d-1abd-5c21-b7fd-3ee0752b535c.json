@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 243,
+    "inputTokens": 333,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1234555,
-    "cacheReadTokens": 27841585,
-    "outputTokens": 311985,
-    "thinkingTokens": 119482,
-    "responses": 123,
-    "costUsd": 21.685428999999996
+    "cacheWrite1hTokens": 1542719,
+    "cacheReadTokens": 40196882,
+    "outputTokens": 406887,
+    "thinkingTokens": 149721,
+    "responses": 171,
+    "costUsd": 28.52020039999999
   },
   "estimate": {
-    "at": "2026-12-26T16:53:19.435Z",
+    "at": "2026-12-26T17:44:28.960Z",
     "subjectLine": "docs: compare maze layouts for the cube, then today against D by seed",
     "parts": [
       {
-        "hours": 26.0,
+        "hours": 29.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "five replacement laws decided wall by wall 2^65 rooms wide, then D rebuilt with nothing of today's maze: retuned doors, its own portal rule, seed search, checks against the game's sale and restroom rules, and D switched into the real game"
+        "comment": "five replacement laws decided wall by wall 2^65 rooms wide, then D rebuilt with nothing of today's maze: retuned doors, its own portal rule, a seed search fast enough to run live in a browser, checks against the game's sale, restroom and gift rules, D switched into the real game"
       },
       {
-        "hours": 9.0,
+        "hours": 10.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "door odds, how stuck a player gets, whether doors look planted, the planted logic of floors 1 to 6 for each layout, where the signed portal should stand and how far from the landing, which seeds keep the joke and the sales"
+        "comment": "door odds, how stuck a player gets, whether doors look planted, the planted logic of floors 1 to 6 for each layout, where the Orwell should hang between the two portals, which seeds keep the joke, the sales and the two gift desks"
       },
       {
-        "hours": 14.0,
+        "hours": 18.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "two interactive pages: six layouts with building pictures and charts, then a live today/D switch laid in the browser with a seed knob, a sortable seed finder and bought rooms, in wide, phone and dark forms"
+        "comment": "two interactive pages: six layouts with building pictures and charts, then a live today/D switch with a roulette that rolls seeds on every core until one fits, stars, a sortable history and purchased rooms, in wide, phone and dark forms"
       }
     ],
     "comment": null
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKm2r244mcLr1J3HNRP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T00:26:54.663Z",
-  "lastResponseAt": "2026-12-26T17:02:27.098Z",
+  "lastResponseAt": "2026-12-26T17:45:52.232Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 13.812113399999994,
   "ownTurns": {
-    "inputTokens": 243,
+    "inputTokens": 333,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1234555,
-    "cacheReadTokens": 27841585,
-    "outputTokens": 311985,
-    "thinkingTokens": 119482,
-    "responses": 123,
-    "costUsd": 21.685428999999996
+    "cacheWrite1hTokens": 1542719,
+    "cacheReadTokens": 40196882,
+    "outputTokens": 406887,
+    "thinkingTokens": 149721,
+    "responses": 171,
+    "costUsd": 28.52020039999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 243,
+      "inputTokens": 333,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1234555,
-      "cacheReadTokens": 27841585,
-      "outputTokens": 311985,
-      "thinkingTokens": 119482,
-      "responses": 123,
-      "costUsd": 21.685428999999996
+      "cacheWrite1hTokens": 1542719,
+      "cacheReadTokens": 40196882,
+      "outputTokens": 406887,
+      "thinkingTokens": 149721,
+      "responses": 171,
+      "costUsd": 28.52020039999999
     }
   },
   "warnings": [],
@@ -186,14 +186,45 @@
           "Read": 2
         },
         "estimatedTokens": 29504,
-        "estimatedUsd": 0.3894528
+        "estimatedUsd": 0.4661632
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-26T17:27:58.612Z",
+      "trigger": "auto",
+      "compactedFrom": 349723,
+      "summaryChars": 20908,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-26T17:45:52.232Z",
+        "contextTokens": 323681,
+        "spend": {
+          "inputTokens": 64,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 256205,
+          "cacheReadTokens": 7831578,
+          "outputTokens": 63534,
+          "thinkingTokens": 18343,
+          "responses": 34,
+          "costUsd": 4.886891599999999
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 469,
+    "chat": 889,
     "review": 0,
     "threads": 0
   },
