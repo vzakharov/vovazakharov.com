@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 34,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 157428,
+    "cacheReadTokens": 2673161,
+    "outputTokens": 16660,
+    "thinkingTokens": 5543,
+    "responses": 17,
+    "costUsd": 2.1273922
+  },
+  "estimate": {
+    "at": "2026-12-26T07:44:39.782Z",
+    "subjectLine": "docs: leave how a being kills to the being in the plan",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "whom a being may kill, how often and what stays its own is a rule of the world, and needs judgement of what is fair and what is fun"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "the seam has to let any way of killing in and still hold it to one player, across the server, the page and the shared test"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-26T07:42:39.629Z",
+    "contextTokens": 128615,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 53804,
+      "cacheReadTokens": 389643,
+      "outputTokens": 2442,
+      "thinkingTokens": 589,
+      "responses": 4,
+      "costUsd": 0.5572326000000001
+    }
+  },
+  "sessionId": "c7976aab-da18-5635-bac6-25d39c1cf3a5",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/cube-drawn-beings-jwawb1",
+  "prs": [
+    335
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKpbyQZY22unciGSmgT",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T07:42:03.511Z",
+  "lastResponseAt": "2026-12-26T07:44:49.031Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 34,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 157428,
+    "cacheReadTokens": 2673161,
+    "outputTokens": 16660,
+    "thinkingTokens": 5543,
+    "responses": 17,
+    "costUsd": 2.1273922
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 34,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 157428,
+      "cacheReadTokens": 2673161,
+      "outputTokens": 16660,
+      "thinkingTokens": 5543,
+      "responses": 17,
+      "costUsd": 2.1273922
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 33,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 243
+  }
+}
