@@ -1,0 +1,189 @@
+{
+  "total": {
+    "inputTokens": 2711,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 348194,
+    "cacheReadTokens": 6775412,
+    "outputTokens": 60844,
+    "thinkingTokens": 20453,
+    "responses": 36,
+    "costUsd": 5.35637598
+  },
+  "estimate": {
+    "at": "2026-12-26T19:14:46.072Z",
+    "subjectLine": "chore: tell a stale PDF by its built page, not a list of source files",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Rework of a build cache's staleness rule: finding every input a printed page loads, proving the hash steady across real deploys, retiring three sites' source lists"
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Hash compared over a dozen real exports, plus font, image and stylesheet changes checked end to end through the CV page ceiling"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Pull timings of sixty deploys and four vet runs to answer whether a print matrix would speed vet up"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-26T19:10:40.571Z",
+    "contextTokens": 166429,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 77165,
+      "cacheReadTokens": 530254,
+      "outputTokens": 2499,
+      "thinkingTokens": 112,
+      "responses": 5,
+      "costUsd": 0.7733947999999999
+    }
+  },
+  "sessionId": "25dcb8bc-7444-5958-928d-caf9e0d95a3c",
+  "branch": "claude/cv-print-leftovers-tshfse",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle claude/cv-print-leftovers-tshfse",
+  "prs": [
+    337
+  ],
+  "url": "https://claude.ai/code/session_01DaohkD5TQuFKf18ijpjYzg",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T19:10:06.480Z",
+  "lastResponseAt": "2026-12-26T19:21:56.511Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 67,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 348194,
+    "cacheReadTokens": 6464752,
+    "outputTokens": 54101,
+    "thinkingTokens": 20453,
+    "responses": 33,
+    "costUsd": 5.1607904
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 2206,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 348194,
+      "cacheReadTokens": 6762944,
+      "outputTokens": 60452,
+      "thinkingTokens": 20453,
+      "responses": 34,
+      "costUsd": 5.3560048
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 505,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 12468,
+      "outputTokens": 392,
+      "thinkingTokens": 0,
+      "responses": 2,
+      "costUsd": 0.00037118000000000003
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-26T19:19:53.626Z",
+      "trigger": "auto",
+      "compactedFrom": 305041,
+      "summaryChars": 16358,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 17,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 109946,
+          "cacheReadTokens": 1121925,
+          "outputTokens": 9422,
+          "thinkingTokens": 2704,
+          "responses": 8,
+          "costUsd": 1.2924610000000003
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 8067,
+        "estimatedUsd": 0.07098960000000001
+      },
+      "billedUsd": 0.1952144
+    }
+  ],
+  "telemetry": {
+    "events": 36,
+    "matched": 33,
+    "matchedTableUsd": 5.1607904,
+    "matchedEventUsd": 5.1607904,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 505,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 12468,
+        "outputTokens": 392,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00037118000000000003
+      },
+      "compact": {
+        "inputTokens": 2139,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 298192,
+        "outputTokens": 6351,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1952144
+      }
+    },
+    "lastAt": "2026-12-26T19:21:56.526Z"
+  },
+  "operatorWords": {
+    "chat": 19,
+    "review": 35,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhDpYlw": 9,
+    "PRRC_kwDOQXZBKM8AAAABLbzSIA": 4,
+    "PRRC_kwDOQXZBKM8AAAABLbz29Q": 22
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 468,
+    ".yml": 32,
+    ".json": 23,
+    ".sh": 18,
+    ".ts": 24
+  }
+}

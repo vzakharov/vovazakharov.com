@@ -3,5 +3,5 @@
  * reaches no CSS, JSX or `server-only`.
  */
 
-export { caseSealSources, caseSealSvg } from './lib/case-seal.ts';
+export { caseSealSvg } from './lib/case-seal.ts';
 export { gradeLabel } from './lib/grade-label.ts';

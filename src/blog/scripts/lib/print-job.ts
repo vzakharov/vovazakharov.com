@@ -17,10 +17,14 @@
  * A render that says the same thing as the file already there keeps that file's
  * bytes, which is what lets a restored cache stay a cache rather than churn.
  *
- *   pnpm content:pdf <site>                 # spawn a dev server and print from it
- *   pnpm content:pdf <site> --origin <url>  # print from a server already up
- *   pnpm content:pdf <site> --from-out      # print from `out/`, as the deploy does
- *   pnpm content:pdf <site> --check         # report staleness, write nothing
+ *   pnpm content:pdf <site>                     # spawn a dev server and print from it
+ *   pnpm content:pdf <site> --origin <url>      # print from a server already up
+ *   pnpm content:pdf <site> --from-out          # print from `out/`, as the deploy does
+ *   pnpm content:pdf <site> --from-out --check  # report staleness, write nothing
+ *
+ * **Only `--from-out` can tell what drifted**, since it goes by the exported
+ * page itself (`page-hash.ts`). A run off a server prints every page, and
+ * leaves each to be printed again off the export.
  *
  * One run serves one site, because it is entered in that site's directory —
  * which is what `public/`, `out/` and the dev server it spawns all resolve
@@ -35,7 +39,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { siteConfig } from '@/kernel/shared/config';
 import { PUBLIC_DIR } from '@/kernel/shared/config/index.node-safe';
 import { contentHash } from '@/kernel/shared/lib/content-hash';
 import type { Routed } from '@/kernel/shared/typings';
@@ -48,6 +51,7 @@ import {
   PRINTABLE_CONTENT_DIRS,
 } from './content-tree.ts';
 import { runHeadless } from './headless-run.ts';
+import { pageHash } from './page-hash.ts';
 import { sameRender } from './same-render.ts';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
@@ -62,63 +66,24 @@ import {
   runRenderJob,
 } from '@/kernel/scripts/lib/render-manifest';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { filesUnder, RENDERED_SITE } from '@/kernel/scripts/lib/site-tree';
+import { RENDERED_SITE } from '@/kernel/scripts/lib/site-tree';
 
-/** A document's PDF, and the route the dev server renders it from. */
+/** A page's PDF, and the route it is printed from. */
 export type Printable = Renderable & Routed;
 
-/** Records each render's source-set hash, beside the render it describes. */
+/** Records what each PDF was printed from, beside the PDF it describes. */
 const MANIFEST_NAME = 'pdf-renders.json';
 
 /**
- * What shapes any printed page: the print sheet, the theme it is drawn with,
- * the presentation components and the helpers they are built from, the site
- * identity the footer prints, and how Chromium is run to print it.
- * Anything omitted here can ship behind a PDF the check calls fresh; the price
- * of casting it wide is that a tweak to any of it re-flags every PDF on every
- * site, and that costs one run each.
+ * How a page is printed, which the page cannot say of itself. A change to any
+ * of these reprints every PDF on every site.
  */
-export const PRINT_SOURCES = [
-  'src/shell/app/styles/print.scss',
-  'src/shell/app/styles/theme.ts',
-  'src/shell/app/styles/theme.module.scss',
-  // Names Mantine's sheets and their order, which decide what a rule on the
-  // page resolves to.
-  'src/shell/app/ui/theme-provider.tsx',
-  'src/kernel/shared/config',
-  'src/kernel/shared/lib',
-  'src/shell/shared/ui',
+const PRINTER_SOURCES = [
   'src/blog/scripts/lib/print-job.ts',
   'src/blog/scripts/lib/headless-run.ts',
   'src/kernel/scripts/lib/chromium.ts',
   'src/kernel/scripts/lib/print-origin.ts',
 ];
-
-/**
- * What shapes a document's printed page on top of that: its prose and its
- * pipeline. A site whose documents print more adds it as `documentSources`.
- */
-const DOCUMENT_SOURCES = [
-  'src/shell/app/styles/prose.scss',
-  'src/shell/app/styles/prose-figures.scss',
-  'src/blog/entities/document',
-  'src/blog/pages/article',
-  'src/blog/shared/ui',
-  'src/blog/shared/content',
-];
-
-/**
- * The mark the pipeline closes an article with, where the site has one. It
- * prints, so it shapes the page as surely as the stylesheet does — and it sits
- * under `public/`, which nothing else in these lists reaches.
- */
-const SEAL_SOURCES = (() => {
-  const { seal } = siteConfig(RENDERED_SITE);
-
-  return seal === undefined
-    ? []
-    : [path.relative(REPO_ROOT, path.join(PUBLIC_DIR, seal.path))];
-})();
 
 /** How long one try at a print gets, the route's first compile included. */
 const PRINT_TIMEOUT_MS = 60_000;
@@ -130,90 +95,18 @@ const PRINT_TIMEOUT_MS = 60_000;
 const PRINT_WORKERS = Math.min(4, os.availableParallelism());
 
 /**
- * Hashes a file set by path and content, so a rename counts as a change. The
- * separators are safe because base64 spells nothing but `A-Za-z0-9+/=`.
- */
-export function hashFiles(files: string[]): string {
-  return contentHash(
-    files
-      .toSorted()
-      .map(
-        (file) =>
-          `${path.relative(REPO_ROOT, file)}:${fs.readFileSync(file, 'base64')}`,
-      )
-      .join('\n'),
-  );
-}
-
-/**
- * The assets a document points at, resolved against it. Matched with a pattern
- * because this runs outside the bundler, where `shared/content` is unavailable
- * — the same reason the mermaid and Open Graph scripts read their sources so.
- *
- * A sibling `.md` is a document of its own, with a PDF of its own, so counting
- * it here would make each cut stale on the others' edits.
- */
-function referencedAssets(documentPath: string): string[] {
-  const references = /(?:!?\[[^\]]*]\(|(?:src|href)=")([^\s")]+)/g;
-  const markdown = fs.readFileSync(documentPath, 'utf8');
-
-  return [
-    ...new Set(
-      [...markdown.matchAll(references)].flatMap((match) => {
-        const target = (match[1] ?? '').replace(/#.*$/, '');
-
-        if (
-          target === '' ||
-          target.endsWith('.md') ||
-          /^(?:[a-z][\d+.a-z-]*:|\/\/|\/|#)/i.test(target)
-        ) {
-          return [];
-        }
-
-        const assetPath = path.resolve(path.dirname(documentPath), target);
-
-        return fs.existsSync(assetPath) ? [assetPath] : [];
-      }),
-    ),
-  ];
-}
-
-export function sourceFiles(...sources: string[][]): string[] {
-  return sources
-    .flat()
-    .flatMap((source) => filesUnder(path.join(REPO_ROOT, source)));
-}
-
-/**
  * Each printable collection's PDFs. The route is the output path's own place
  * under `public/`, minus the extension — which is the whole of the rule this
  * pipeline rests on.
  */
-function documentPrintables(
-  documentSources: string[],
-  documentFiles: (route: string) => string[],
-): Printable[] {
-  const shared = sourceFiles(
-    PRINT_SOURCES,
-    DOCUMENT_SOURCES,
-    documentSources,
-    SEAL_SOURCES,
-  );
-
+function documentPrintables(): Printable[] {
   return contentFiles(isDocumentFile, PRINTABLE_CONTENT_DIRS).map(
     (documentPath) => {
       const stem = documentPath.replace(/\.md$/, '');
-      const route = `/${path.relative(PUBLIC_DIR, stem)}`;
 
       return {
-        route,
+        route: `/${path.relative(PUBLIC_DIR, stem)}`,
         outputPath: `${stem}.pdf`,
-        sourceHash: hashFiles([
-          documentPath,
-          ...referencedAssets(documentPath),
-          ...documentFiles(route),
-          ...shared,
-        ]),
       };
     },
   );
@@ -236,6 +129,25 @@ function printOrigin(): PrintOrigin {
   return given('from-out')
     ? { serve: 'export', dir: path.join(process.cwd(), 'out') }
     : { serve: 'dev', site: RENDERED_SITE };
+}
+
+/** Gives each page the hash that says whether its PDF drifted, where there is an export to read it off. */
+function withSourceHashes(
+  printables: Printable[],
+  origin: PrintOrigin,
+): Printable[] {
+  if (origin.serve !== 'export') return printables;
+
+  const printer = PRINTER_SOURCES.map((source) =>
+    fs.readFileSync(path.join(REPO_ROOT, source), 'utf8'),
+  );
+
+  return printables.map((printable) => ({
+    ...printable,
+    sourceHash: contentHash(
+      [pageHash(origin.dir, printable.route), ...printer].join('\n'),
+    ),
+  }));
 }
 
 /**
@@ -325,11 +237,14 @@ async function printRoute(
   console.log(`  rendered ${relative} from ${route}`);
 }
 
-async function printAll(stale: Printable[]): Promise<void> {
+async function printAll(
+  stale: Printable[],
+  choice: PrintOrigin,
+): Promise<void> {
   const chromium = findChromium();
   const queue = [...stale];
 
-  await withPrintOrigin(printOrigin(), async (origin) => {
+  await withPrintOrigin(choice, async (origin) => {
     await Promise.all(
       Array.from({ length: Math.min(PRINT_WORKERS, queue.length) }, async () =>
         drain(queue, async (printable) =>
@@ -353,6 +268,13 @@ export async function renderPrintables({
   onRendered,
 }: PrintRun): Promise<void> {
   const check = given('check');
+  const origin = printOrigin();
+
+  if (check && origin.serve !== 'export') {
+    throw new Error(
+      '`--check` compares each PDF with the exported page, so it needs `--from-out`.',
+    );
+  }
 
   await runRenderJob(
     {
@@ -360,8 +282,8 @@ export async function renderPrintables({
       manifestName: MANIFEST_NAME,
       isOutput: (name) => name.endsWith('.pdf'),
       manifestDirs,
-      entries: printables,
-      render: printAll,
+      entries: withSourceHashes(printables, origin),
+      render: async (stale) => printAll(stale, origin),
     },
     check,
   );
@@ -370,28 +292,16 @@ export async function renderPrintables({
 }
 
 /**
- * What a site adds to the core: `documentSources` shape its documents' print
- * on top of the core's, and `documentFiles` names the files that shape one
- * document's alone, by its route; `printables` are pages of its own, outside
- * the content tree, under `manifestDirs`.
+ * Prints the site's documents, and the pages of its own it passes: `printables`
+ * outside the content tree, under `manifestDirs`.
  */
-export type PdfOptions = Partial<PrintRun> & {
-  documentSources?: string[];
-  documentFiles?: (route: string) => string[];
-};
-
 export async function renderPdfs({
-  documentSources = [],
-  documentFiles = () => [],
   printables = [],
   manifestDirs = [],
   onRendered,
-}: PdfOptions = {}): Promise<void> {
+}: Partial<PrintRun> = {}): Promise<void> {
   await renderPrintables({
-    printables: [
-      ...documentPrintables(documentSources, documentFiles),
-      ...printables,
-    ],
+    printables: [...documentPrintables(), ...printables],
     manifestDirs: [...CONTENT_DIRS, ...manifestDirs],
     onRendered,
   });

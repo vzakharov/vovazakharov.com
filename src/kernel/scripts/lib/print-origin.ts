@@ -187,7 +187,7 @@ async function existingServer(origin: string): Promise<Running> {
  * — the extension-less request is the ordinary one, and the literal file and
  * the directory index are the other two shapes a host tries.
  */
-function resolveFile(root: string, url: string): string | undefined {
+export function exportedFile(root: string, url: string): string | undefined {
   const requested = decodeURIComponent(
     new URL(url, 'http://localhost').pathname,
   );
@@ -214,7 +214,7 @@ async function exportServer(dir: string): Promise<Running> {
   }
 
   const server = http.createServer((request, response) => {
-    const file = resolveFile(dir, request.url ?? '/');
+    const file = exportedFile(dir, request.url ?? '/');
 
     if (file === undefined) {
       response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });

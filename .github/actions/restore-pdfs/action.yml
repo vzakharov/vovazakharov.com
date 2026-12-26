@@ -44,8 +44,6 @@ runs:
         # The key is a miss by construction. What does the work is the prefix
         # fallback, which restores whatever this site printed last together
         # with the manifests describing it — and those are what render-pdf.ts
-        # reads to reprint only what drifted. A key naming the print sources
-        # instead would be a second copy of PRINT_SOURCES, written in YAML and
-        # free to disagree with the one that decides.
+        # reads to reprint only what drifted.
         key: pdf-${{ inputs.site }}-${{ github.sha }}
         restore-keys: pdf-${{ inputs.site }}-

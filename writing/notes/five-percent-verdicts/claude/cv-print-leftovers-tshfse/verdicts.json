@@ -18,6 +18,12 @@
       "about": "Fail the build on an off-site image, as it fails on a missing local one",
       "verdict": 1,
       "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed."
+    },
+    {
+      "comment": 5059642042,
+      "about": "Tell a stale PDF by hashing the built page, not a hand-kept source list",
+      "verdict": 1,
+      "why": "On #337, this branch's own PR: \"yeah that makes sense\", with no change asked for, so taken as proposed though it was graded optional."
     }
   ]
 }
