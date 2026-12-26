@@ -1,18 +1,11 @@
-import * as parser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import rule from './error-class-name';
+import { ruleConfig } from './rule-reports.test-kit';
 
-const CONFIG: Linter.Config[] = [
-  {
-    files: ['**/*.ts'],
-    languageOptions: { parser },
-    plugins: { vova: { rules: { 'error-class-name': rule } } },
-    rules: { 'vova/error-class-name': 'error' },
-  },
-];
+const CONFIG = ruleConfig('error-class-name', rule);
 
 const linter = new Linter({ configType: 'flat' });
 

@@ -1,10 +1,9 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
 
+import { reporter } from './rule-reports.test-kit';
 import rule from './schema-name';
 
 const IMPORTS = [
@@ -87,25 +86,9 @@ const program = ts.createProgram([...files.keys()], options, {
   },
 });
 
-function reports(file: string): string[] {
-  return new Linter({ configType: 'flat' })
-    .verify(
-      files.get(file) ?? '',
-      [
-        {
-          files: ['**/*.ts'],
-          languageOptions: { parser, parserOptions: { programs: [program] } },
-          plugins: { vova: { rules: { 'schema-name': rule } } },
-          rules: { 'vova/schema-name': 'error' },
-        },
-      ],
-      file,
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/schema-name', message);
-      return message;
-    });
-}
+const lint = reporter('schema-name', rule, { programs: [program] });
+
+const reports = (file: string) => lint(files.get(file) ?? '', file);
 
 describe('schema-name', () => {
   for (const [index, [name, , proposed]] of FLAGGED.entries()) {
