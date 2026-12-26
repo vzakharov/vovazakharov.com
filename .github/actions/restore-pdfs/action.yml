@@ -1,0 +1,47 @@
+name: Restore page PDFs
+description: >-
+  Puts back the PDFs a site printed last, with the manifests saying what each
+  was made from, so a run prints only what drifted since. Shared by the lanes
+  that publish and by vet, since a cache is found only by the exact paths it was
+  saved with.
+
+inputs:
+  site:
+    description: The site id — its directory under sites/.
+    required: true
+
+outputs:
+  paths:
+    description: What the cache holds, for the step that saves the next one.
+    value: ${{ steps.cached.outputs.paths }}
+
+runs:
+  using: composite
+  steps:
+    # A paper's PDF is committed, so the cache leaves it out: restored, last
+    # deploy's copy would land over the one checked out.
+    - name: Name what the cache holds
+      id: cached
+      shell: bash
+      run: |
+        public='sites/${{ inputs.site }}/public'
+        {
+          echo 'paths<<END'
+          echo "$public/**/*.pdf"
+          echo "!$public/papers/*.pdf"
+          echo "$public/**/pdf-renders.json"
+          echo 'END'
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the last render
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.cached.outputs.paths }}
+        # The key is a miss by construction. What does the work is the prefix
+        # fallback, which restores whatever this site printed last together
+        # with the manifests describing it — and those are what render-pdf.ts
+        # reads to reprint only what drifted. A key naming the print sources
+        # instead would be a second copy of PRINT_SOURCES, written in YAML and
+        # free to disagree with the one that decides.
+        key: pdf-${{ inputs.site }}-${{ github.sha }}
+        restore-keys: pdf-${{ inputs.site }}-

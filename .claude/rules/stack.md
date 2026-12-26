@@ -193,11 +193,13 @@ Nineteen things about that list are deliberate:
   fresh after its own build, so the manifest a check would hash against lives in
   that lane's cache rather than in the tree.
 - **`content:pdf vova --cv-pages` is the one check that runs a browser**, and
-  only when the CV changed. It prints every CV edition from the export the build
-  just wrote into the OS temp directory and fails one past `CV_PAGE_CEILING`,
-  because a CV that grows a page shows nowhere else before the deploy prints it.
-  `src/vova/scripts/render-pdf.ts`'s header says how an unchanged CV skips the
-  print.
+  only when the CV changed. It fails an edition past `CV_PAGE_CEILING`, because
+  a CV that grows a page shows nowhere else before the deploy prints it. The
+  `built` job first restores the PDFs the last vova deploy printed
+  (`.github/actions/restore-pdfs`), and an edition whose source hash still
+  matches is counted as it stands; the rest print from the export the build just
+  wrote. A `chore:` merge deploys nothing, so one that touches what the CV
+  prints from has every branch print it again until the next vova deploy.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in
   the tree, no framework installed and none needed. It covers the scripts' own
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
