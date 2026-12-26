@@ -1,0 +1,51 @@
+name: Print hang experiment
+
+# Throwaway: prints the CV from a cold disk cache many times over, one suspect
+# per runner, to find what makes headless Chromium hang.
+on:
+  push:
+    branches: [claude/cv-print-leftovers-tshfse]
+    paths: [.github/workflows/tmp-print-hang.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: base-a, width: 4 }
+          - { name: base-b, width: 4 }
+          - { name: no-virtual-time-a, width: 4, no_vtb: 1 }
+          - { name: no-virtual-time-b, width: 4, no_vtb: 1 }
+          - { name: own-profile, width: 4, extra: '--user-data-dir=%ID%' }
+          - {
+              name: no-background,
+              width: 4,
+              extra: '--disable-background-networking --disable-component-update --disable-sync --no-first-run --disable-extensions',
+            }
+          - { name: one-at-a-time, width: 1 }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-toolchain
+      - uses: actions/download-artifact@v4
+        with:
+          name: out-vova
+          path: tmp/hang/out
+          run-id: 51869053949
+          github-token: ${{ github.token }}
+      - name: Print
+        env:
+          NEXT_PUBLIC_SITE: vova
+          COLD: page
+          NO_VTB: ${{ matrix.no_vtb }}
+        run: |
+          batches=$((160 / ${{ matrix.width }}))
+          npx tsx docs/remove-before-merging/cv-print-leftovers-tshfse/print-hang.ts "$batches" ${{ matrix.width }} 12 ${{ matrix.extra }} 2>&1 |
+            grep -vE 'dbus|soda' | tail -60
