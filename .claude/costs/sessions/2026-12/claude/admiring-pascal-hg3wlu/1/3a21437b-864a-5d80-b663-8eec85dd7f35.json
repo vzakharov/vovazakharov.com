@@ -1,0 +1,98 @@
+{
+  "total": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56591,
+    "cacheReadTokens": 280368,
+    "outputTokens": 1269,
+    "thinkingTokens": 80,
+    "responses": 3,
+    "costUsd": 0.5342216
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56591,
+      "cacheReadTokens": 280368,
+      "outputTokens": 1269,
+      "thinkingTokens": 80,
+      "responses": 3,
+      "costUsd": 0.5342216
+    }
+  },
+  "sessionId": "3a21437b-864a-5d80-b663-8eec85dd7f35",
+  "branch": "claude/admiring-pascal-hg3wlu",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle claude/barrel-docstrings-mkll8e",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkFc5ikdPJGvKu4Kjft",
+  "operator": null,
+  "firstResponseAt": "2026-12-26T06:12:59.267Z",
+  "lastResponseAt": "2026-12-26T06:13:16.065Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56591,
+    "cacheReadTokens": 280368,
+    "outputTokens": 1269,
+    "thinkingTokens": 80,
+    "responses": 3,
+    "costUsd": 0.5342216
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56591,
+      "cacheReadTokens": 280368,
+      "outputTokens": 1269,
+      "thinkingTokens": 80,
+      "responses": 3,
+      "costUsd": 0.5342216
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 3,
+    "matched": 3,
+    "matchedTableUsd": 0.5342216,
+    "matchedEventUsd": 0.5342216,
+    "unseen": {},
+    "lastAt": "2026-12-26T06:13:16.081Z"
+  },
+  "operatorWords": {
+    "chat": 18,
+    "review": 144,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRRC_kwDOQXZBKM8AAAABLYwiUA": 8,
+    "PRRC_kwDOQXZBKM8AAAABLYw0SQ": 52,
+    "PRRC_kwDOQXZBKM8AAAABLYxqgQ": 26,
+    "PRRC_kwDOQXZBKM8AAAABLYxwig": 6,
+    "PRRC_kwDOQXZBKM8AAAABLYyBWA": 52
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 254
+  }
+}
