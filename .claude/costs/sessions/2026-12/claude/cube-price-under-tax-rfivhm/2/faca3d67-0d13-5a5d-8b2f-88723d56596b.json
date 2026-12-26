@@ -1,0 +1,128 @@
+{
+  "total": {
+    "inputTokens": 801,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 115030,
+    "cacheReadTokens": 1318852,
+    "outputTokens": 6960,
+    "thinkingTokens": 1804,
+    "responses": 11,
+    "costUsd": 1.3146460999999998
+  },
+  "estimate": {
+    "at": "2026-12-26T19:17:06.132Z",
+    "subjectLine": "chore: check whether main moved under the cube tax-price PR",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "telling a harmless base advance from one that breaks the PR's promise takes someone who knows the cube's client and server"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-26T19:16:35.466Z",
+    "contextTokens": 136087,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 74269,
+      "cacheReadTokens": 400058,
+      "outputTokens": 1835,
+      "thinkingTokens": 157,
+      "responses": 4,
+      "costUsd": 0.7109036
+    }
+  },
+  "sessionId": "faca3d67-0d13-5a5d-8b2f-88723d56596b",
+  "branch": "claude/cube-price-under-tax-rfivhm",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/check-merge claude/cube-price-under-tax-rfivhm",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkC9C7JQeqBdL6TM2ap",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T19:16:05.642Z",
+  "lastResponseAt": "2026-12-26T19:17:14.044Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 115030,
+    "cacheReadTokens": 1311842,
+    "outputTokens": 6581,
+    "thinkingTokens": 1804,
+    "responses": 10,
+    "costUsd": 1.3143083999999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 115030,
+      "cacheReadTokens": 1311842,
+      "outputTokens": 6581,
+      "thinkingTokens": 1804,
+      "responses": 10,
+      "costUsd": 1.3143083999999998
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 781,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 7010,
+      "outputTokens": 379,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.0003377
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 11,
+    "matched": 10,
+    "matchedTableUsd": 1.3143083999999998,
+    "matchedEventUsd": 1.3143083999999998,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 781,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 7010,
+        "outputTokens": 379,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0003377
+      }
+    },
+    "lastAt": "2026-12-26T19:17:16.046Z"
+  },
+  "operatorWords": {
+    "chat": 22,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 355,
+    ".json": 31,
+    ".scss": -2,
+    ".tsx": 112
+  }
+}
