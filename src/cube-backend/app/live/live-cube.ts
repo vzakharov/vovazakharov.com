@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { SECRET } from '@/backend/shared/auth';
+import { secretSchema } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
 import {
@@ -25,7 +25,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW } from './asked';
+import { FORGOTTEN_PATH, forgottenSchema, PREVIEW } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -34,8 +34,8 @@ import { World } from './world';
 declare const WebSocketPair: typeof Pair;
 
 /** The Worker's bindings the object reads. */
-const ENV = z.object({
-  CUBE_SECRET: SECRET,
+const envSchema = z.object({
+  CUBE_SECRET: secretSchema,
   WORLD: z.string().optional(),
 });
 
@@ -66,7 +66,7 @@ export class LiveCube {
   #awake: Promise<Awake>;
 
   constructor(state: DurableObjectState, env: unknown) {
-    const { CUBE_SECRET: secret, WORLD: kind } = ENV.parse(env);
+    const { CUBE_SECRET: secret, WORLD: kind } = envSchema.parse(env);
     this.#state = state;
     this.#secret = secret;
     this.#isPreview = kind === PREVIEW;
@@ -125,7 +125,7 @@ export class LiveCube {
     if (pathname === DRAWING_PATH)
       return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === FORGOTTEN_PATH) {
-      const { marks, account } = FORGOTTEN.parse(await request.json());
+      const { marks, account } = forgottenSchema.parse(await request.json());
       world.forget(marks, account);
       return new Response(null, { status: 204 });
     }

@@ -7,13 +7,13 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
-  FORGET_REQUEST,
+  forgetRequestSchema,
   GOOGLE_PATH,
-  GOOGLE_REQUEST,
+  googleRequestSchema,
   LEDGER_PATH,
   type Refusal,
   RESET_PATH,
-  SESSION_REQUEST,
+  sessionRequestSchema,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -43,9 +43,9 @@ export type Answering = Serving & {
   ask: AskAccount;
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
-  /** The whole ledger, as the JSON of `ENTRIES`. */
+  /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-  /** The drawing in the restroom of a room key, as the JSON of `STROKES`, `null` where none hangs. */
+  /** The drawing in the restroom of a room key, as the JSON of a `Drawing`, `null` where none hangs. */
   drawn: (room: string) => Promise<string>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
@@ -87,7 +87,7 @@ async function session(
   request: Request,
   context: Answering,
 ): Promise<Response> {
-  const { token, key } = SESSION_REQUEST.parse(await request.json());
+  const { token, key } = sessionRequestSchema.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
   const hash = await digest(bytes);
@@ -125,7 +125,7 @@ function refused(reason: Refusal, { log }: Answering): Response {
  * authorises it, and nobody can say what in the world was theirs.
  */
 async function forget(request: Request, context: Answering): Promise<Response> {
-  const body = FORGET_REQUEST.parse(await request.json());
+  const body = forgetRequestSchema.parse(await request.json());
   const { secret, now } = context;
   const googleId = await verifiedGoogleId(body.token);
   const bearer =
@@ -164,7 +164,7 @@ async function google(request: Request, context: Answering): Promise<Response> {
       { status: 503 },
     );
   }
-  const asked = GOOGLE_REQUEST.parse(await request.json());
+  const asked = googleRequestSchema.parse(await request.json());
   return Response.json(
     await granted(asked, googleSecret, `${origin}${SIGNED_IN_PATH}`),
     { headers: { 'Cache-Control': 'no-store' } },

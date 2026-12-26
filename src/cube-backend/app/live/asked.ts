@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { rayHeaders } from '@/backend/shared/log';
 
 import {
-  BYTES_32,
+  bytes32Schema,
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
@@ -22,12 +22,12 @@ export const PREVIEW = 'preview';
 export const FORGOTTEN_PATH = '/forgotten';
 
 /** The marks of the cube keys retired, and whose they were, null where nobody can say. */
-export const FORGOTTEN = z.object({
-  marks: z.array(BYTES_32),
-  account: BYTES_32.nullable(),
+export const forgottenSchema = z.object({
+  marks: z.array(bytes32Schema),
+  account: bytes32Schema.nullable(),
 });
 
-export type Forgotten = z.infer<typeof FORGOTTEN>;
+export type Forgotten = z.infer<typeof forgottenSchema>;
 
 /** The one world of `namespace`. */
 export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>
@@ -51,7 +51,7 @@ async function asked(
   return response;
 }
 
-/** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
+/** The whole ledger of the world of `namespace`, as the JSON `entriesSchema` reads. */
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
@@ -59,7 +59,7 @@ export const ledgerOf =
 
 /**
  * The drawing in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of `STROKES`, `null` where none hangs.
+ * the JSON of a `Drawing`, `null` where none hangs.
  */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>

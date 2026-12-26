@@ -11,7 +11,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 /** A reply to a command when it carries an `id`, an event when a `method`. */
-const Message = z.object({
+const messageSchema = z.object({
   id: z.number().optional(),
   method: z.string().optional(),
   params: z.unknown().optional(),
@@ -95,7 +95,7 @@ export async function start(
   const pending = new Map<number, Pending>();
   const listeners = new Map<string, Listener[]>();
   socket.addEventListener('message', (event) => {
-    const message = Message.parse(JSON.parse(String(event.data)));
+    const message = messageSchema.parse(JSON.parse(String(event.data)));
     if (message.id !== undefined) {
       const waiting = pending.get(message.id);
       pending.delete(message.id);

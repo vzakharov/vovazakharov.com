@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { type Kept, SEEN, SWITCHES, type SwitchName } from './sections';
+import { type Kept, seenSchema, SWITCHES, type SwitchName } from './sections';
 
 /** Where a browser kept its one map, whoever walked it. */
 const OLD_DATABASE = 'cube-map';
@@ -32,7 +32,7 @@ async function mapBefore(take: (kept: Kept) => Promise<void>): Promise<void> {
   if (database === undefined) return;
   const reading = database.transaction(OLD_STORE, 'readonly');
   const rows = z
-    .array(SEEN)
+    .array(seenSchema)
     .parse(await answer(reading.objectStore(OLD_STORE).getAll()));
   await take({ seen: rows, switches: [] });
   const emptying = database.transaction(OLD_STORE, 'readwrite');

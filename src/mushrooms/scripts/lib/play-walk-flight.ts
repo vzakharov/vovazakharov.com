@@ -17,10 +17,11 @@ import {
 } from '@/mushrooms/shared/world';
 
 import {
-  type Camera,
+  type cameraSchema,
   type Controls,
-  Eye,
-  Point,
+  eyeSchema,
+  type Point,
+  pointSchema,
 } from './mushroom-probe-answers.ts';
 import {
   dragMoves,
@@ -29,12 +30,10 @@ import {
   type Page,
 } from './mushroom-probe-drive.ts';
 import { BARE_START } from './play-taps.ts';
-import type { Seen } from './play-walk-checks.ts';
+import { DRAG_MOVES, type Seen } from './play-walk-checks.ts';
 
 /** How far off the finger, as a share of its swipe, the ground under it may stand while it is down. */
 const UNDER_SHARE = 0.03;
-/** Moves the drag takes, one a frame. */
-const DRAG_MOVES = 12;
 /** Frames past the rise's ease for the far things' repaints to settle. */
 const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
 
@@ -45,10 +44,10 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
  * stands at the finger's row within `UNDER_SHARE` of the swipe.
  */
 function checkUnderFinger(
-  camera: z.infer<typeof Camera>,
+  camera: z.infer<typeof cameraSchema>,
   pressed: Seen,
-  start: z.infer<typeof Point>,
-  fingers: ReadonlyArray<z.infer<typeof Point>>,
+  start: Point,
+  fingers: readonly Point[],
   eyes: readonly Seen[],
   expect: Expect,
   note: (line: string) => void,
@@ -80,12 +79,12 @@ function checkUnderFinger(
 
 export async function playFlightDrag(
   page: Page,
-  controls: z.infer<typeof Controls>,
-  camera: z.infer<typeof Camera>,
+  controls: Controls,
+  camera: z.infer<typeof cameraSchema>,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   const flip = async (gait: Seen['gait']) => {
     await page.tap(controls.gait);
     await page.step(RISEN);
@@ -93,7 +92,7 @@ export async function playFlightDrag(
     expect(now === gait, `the gait button left the gait ${now}, not ${gait}`);
   };
   await flip('flight');
-  const from = await page.evaluate(BARE_START, Point.nullable());
+  const from = await page.evaluate(BARE_START, pointSchema.nullable());
   if (from === null) {
     note('no bare ground to drag from: the flight drag is not played');
   } else {
@@ -107,7 +106,7 @@ export async function playFlightDrag(
       down,
       DRAG_MOVES,
       '__probe.eye()',
-      Eye,
+      eyeSchema,
     );
     checkUnderFinger(
       camera,

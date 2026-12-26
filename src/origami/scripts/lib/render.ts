@@ -17,6 +17,7 @@ import type { Framing, RenderInput } from './render-page.ts';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
+import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** One frame's size, not the page's. */
 const WIDTH = 900;
@@ -31,13 +32,6 @@ export type Shot = {
   readonly file: string;
   readonly frames: readonly Framing[];
 };
-
-const ConsoleCall = z.object({
-  type: z.string(),
-  args: z.array(
-    z.object({ value: z.unknown(), description: z.string().optional() }),
-  ),
-});
 
 async function page(): Promise<string> {
   const bundle = await build({
@@ -86,19 +80,8 @@ export async function render(
     const tab = await openTab(browser, (message) => {
       errors.push(message);
     });
-    tab.on('Runtime.consoleAPICalled', (params) => {
-      const { type, args } = ConsoleCall.parse(params);
-      if (type === 'error') {
-        errors.push(
-          args
-            .map(({ value, description }) =>
-              typeof value === 'string'
-                ? value
-                : (description ?? JSON.stringify(value)),
-            )
-            .join(' '),
-        );
-      }
+    await watchPageErrors(tab, (message) => {
+      errors.push(message);
     });
     const healthy = () => {
       if (errors.length > 0) {

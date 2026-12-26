@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { base64url, base64urlBytes, digest, random32 } from './base64url';
-import { BYTES_32 } from './wire';
+import { bytes32Schema } from './wire';
 
 describe('base64url', () => {
   it('round-trips through base64urlBytes', () => {
@@ -18,7 +18,7 @@ describe('base64url', () => {
 describe('random32', () => {
   it('is 32 bytes in base64url, new each time', () => {
     const made = random32();
-    assert.ok(BYTES_32.safeParse(made).success);
+    assert.ok(bytes32Schema.safeParse(made).success);
     assert.notEqual(random32(), made);
   });
 });

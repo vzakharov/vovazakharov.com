@@ -2,8 +2,8 @@ export { type Keeping, keeping } from './keeping';
 export {
   isEmpty,
   type Kept,
-  KEPT_COPY,
+  keptCopySchema,
   newTo,
-  SEEN,
   type Seen,
+  seenSchema,
 } from './sections';

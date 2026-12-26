@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import {
   doerOf,
-  ENTRY,
   type Entry,
+  entrySchema,
   type Ledger,
   overlaid,
   pocketOwnerOf,
@@ -34,7 +34,7 @@ const undone = (thing: string) => ({ about: 'undone', thing }) as const;
 
 describe('an entry', () => {
   it('has a receipt wherever a player changed the world', () => {
-    const without = ENTRY.options.flatMap(({ shape }) =>
+    const without = entrySchema.options.flatMap(({ shape }) =>
       'receipt' in shape ? [] : [shape.about.value],
     );
     assert.deepEqual(without, ['player', 'undone']);

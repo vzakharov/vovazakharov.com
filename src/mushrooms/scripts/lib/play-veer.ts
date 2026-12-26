@@ -25,11 +25,11 @@ import {
 } from '@/mushrooms/entities/insect/index.node-safe';
 
 import {
-  Camera,
+  cameraSchema,
   type Controls,
-  Eye,
-  Insects,
-  Point,
+  eyeSchema,
+  insectsSchema,
+  pointSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, grow, type Page } from './mushroom-probe-drive.ts';
 import { buttonsOf, nearestOpening, TUFTS } from './play-tufts.ts';
@@ -45,7 +45,7 @@ import {
   walkedIn,
   zooms,
 } from './veer-report.ts';
-import { most, type Sample, Samples, VEER } from './veer-watch.ts';
+import { most, type Sample, samplesSchema, VEER } from './veer-watch.ts';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -66,7 +66,7 @@ const BACK_TRIES = 6;
  */
 async function perchesBack(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: Note,
 ): Promise<number> {
@@ -84,7 +84,7 @@ async function perchesBack(
       z.number(),
     );
   const sownFrom = await planted();
-  const tufts = await page.evaluate(TUFTS, z.array(Point));
+  const tufts = await page.evaluate(TUFTS, z.array(pointSchema));
   if (!(await nearestOpening(page, tufts))) {
     expect(
       false,
@@ -93,7 +93,10 @@ async function perchesBack(
     return mushroom;
   }
   const pickFirst = async (picker: 'colourPicker' | 'shapePicker') => {
-    const [button] = await page.evaluate(buttonsOf(picker), z.array(Point));
+    const [button] = await page.evaluate(
+      buttonsOf(picker),
+      z.array(pointSchema),
+    );
     if (button) await page.tap(button);
     await page.step(30);
   };
@@ -110,13 +113,16 @@ async function perchesBack(
 
 export async function playVeer(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: Note,
 ): Promise<void> {
-  const camera = await page.evaluate('__probe.scene.layout.camera', Camera);
+  const camera = await page.evaluate(
+    '__probe.scene.layout.camera',
+    cameraSchema,
+  );
   const lens = pinholeOf(camera);
-  const { width, height } = await page.evaluate('__probe.eye()', Eye);
+  const { width, height } = await page.evaluate('__probe.eye()', eyeSchema);
   const butterfly = await page.evaluate(
     '__probe.scene.layout.insectSizes.butterfly',
     z.number(),
@@ -124,11 +130,11 @@ export async function playVeer(
   await page.evaluate(`${VEER}; true`, z.boolean());
   const seen: Sample[] = [];
   const keep = async () => {
-    const taken = await page.evaluate('__veer.take()', Samples);
+    const taken = await page.evaluate('__veer.take()', samplesSchema);
     seen.push(...taken);
     return taken;
   };
-  const insects = async () => page.evaluate('__probe.insects()', Insects);
+  const insects = async () => page.evaluate('__probe.insects()', insectsSchema);
   const clock = async () =>
     (await page.evaluate('__probe.scene.clock', z.number())) * 1000;
   /** The eye turned to `heading` and at rest there, as a settled turn leaves it. */
@@ -335,7 +341,7 @@ export async function playVeer(
   } else {
     const where = await page.evaluate(
       `(() => { const { drawn } = __probe.scene.insects.shown.get(${JSON.stringify(target)}); const { eye } = __probe.scene.insects.view(); return { drawn: { x: drawn.x, y: drawn.y }, eye: { x: eye.x, y: eye.y } }; })()`,
-      z.object({ drawn: Point, eye: Point }),
+      z.object({ drawn: pointSchema, eye: pointSchema }),
     );
     await face(azimuthOf(where.eye, where.drawn));
     await page.step(2);

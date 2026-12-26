@@ -6,11 +6,11 @@ import type { Coast } from '@/island/shared/globe';
 
 import traced from './coast.json';
 
-const Point = z.tuple([z.number(), z.number()]);
+const pointSchema = z.tuple([z.number(), z.number()]);
 
-const CoastSchema = z.object({
+const coastSchema = z.object({
   kmPerPixel: z.number().positive(),
-  rings: z.array(z.array(Point).min(3)).min(1),
+  rings: z.array(z.array(pointSchema).min(3)).min(1),
 }) satisfies z.ZodType<Coast>;
 
 /**
@@ -19,7 +19,7 @@ const CoastSchema = z.object({
  * island plane of `azimuthal.ts`, the main body first, read even-odd — land
  * counter-clockwise, a drawn lake a clockwise ring inside it.
  */
-export const coast: Coast = CoastSchema.parse(traced);
+export const coast: Coast = coastSchema.parse(traced);
 
 /** A closed ring of plane points in kilometres. */
 export type Ringed = { ring: Array<[number, number]> };

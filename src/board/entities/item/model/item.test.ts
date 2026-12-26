@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { Item, mergeItems, newerThan, parseDbRow } from './item.ts';
+import {
+  type Item,
+  itemSchema,
+  mergeItems,
+  newerThan,
+  parseDbRow,
+} from './item.ts';
 
 const sticky = (id: string, updated: string, text = id): Item => ({
   kind: 'sticky',
@@ -63,12 +69,12 @@ describe('Item', () => {
         dashed: true,
       },
     ];
-    for (const item of items) Item.parse(item);
+    for (const item of items) itemSchema.parse(item);
   });
 
   it('refuses an image from anywhere but its two homes', () => {
     assert.throws(() =>
-      Item.parse({
+      itemSchema.parse({
         kind: 'image',
         id: 'i',
         updated: T1,
@@ -82,7 +88,7 @@ describe('Item', () => {
   });
 
   it('refuses an id the db path grammar would not take', () => {
-    assert.throws(() => Item.parse(sticky('a/b', T1)));
+    assert.throws(() => itemSchema.parse(sticky('a/b', T1)));
   });
 });
 

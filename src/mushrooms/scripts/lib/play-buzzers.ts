@@ -14,7 +14,12 @@ import {
 import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe';
 
 import { checkWatch } from './flier-bounds.ts';
-import { type Controls, Point, Top } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  type Point,
+  pointSchema,
+  topSchema,
+} from './mushroom-probe-answers.ts';
 import type { Expect, Page } from './mushroom-probe-drive.ts';
 import { fliersOn, type Insect, landed } from './play-fliers.ts';
 
@@ -49,7 +54,7 @@ const SIGHT_LOOKS =
 const PLANT_LOOK = 30;
 const PLANT_LOOKS = 180;
 
-const Planted = z.object({
+const plantedSchema = z.object({
   count: z.number(),
   last: z
     .object({
@@ -115,13 +120,11 @@ async function tapAtRest(
   await page.shoot(`f2-${resting.kind}-resting`);
   // Another insect flying over it takes the tap first, as it should, so the
   // tap waits for a moment when this one is on top where it is drawn.
-  const onTop = async (
-    looks: number,
-  ): Promise<z.infer<typeof Point> | undefined> => {
+  const onTop = async (looks: number): Promise<Point | undefined> => {
     const drawn = await shown(resting.id);
     const still = (await insects()).find((each) => each.id === resting.id);
     if (!drawn || still?.legs !== resting.legs) return undefined;
-    const point = Point.parse(drawn);
+    const point = pointSchema.parse(drawn);
     const [top] = await topsAt([point]);
     if (top === `insect:${resting.id}`) return point;
     if (looks === 0) return undefined;
@@ -166,7 +169,7 @@ async function tapFlying(
   /** Steps until a fly is mid-flight and drawn on the screen, where a child could tap it; `undefined` if none ever is. */
   const flyingInSight = async (
     looks: number,
-  ): Promise<{ fly: Insect; point: z.infer<typeof Point> } | undefined> => {
+  ): Promise<{ fly: Insect; point: Point } | undefined> => {
     const fly = await waitFor((all, at) =>
       all.find(
         (insect) =>
@@ -178,7 +181,7 @@ async function tapFlying(
     );
     const drawn = fly && (await shown(fly.id));
     if (!fly || !drawn) return undefined;
-    const point = Point.parse(drawn);
+    const point = pointSchema.parse(drawn);
     if (await tappable(point)) return { fly, point };
     if (looks <= 1) return undefined;
     await page.step(SIGHT_LOOK);
@@ -190,11 +193,11 @@ async function tapFlying(
     const { fly, point } = found;
     const top = await page.evaluate(
       `__probe.topAt(${JSON.stringify({ ...point, drawn: true })})`,
-      Top,
+      topSchema,
     );
     const reaches = await page.evaluate(
       `__probe.topAt(${JSON.stringify(point)})`,
-      Top,
+      topSchema,
     );
     const before = await now();
     await page.tap(point);
@@ -235,7 +238,7 @@ async function flowerSight(page: Page) {
  */
 export async function playBuzzers(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -294,7 +297,7 @@ export async function playBuzzers(
  */
 export async function playPlanting(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -311,14 +314,14 @@ export async function playPlanting(
   const bee = await restingOf(fliers, 'bee');
   if (bee) await tapAtRest(page, fliers, expect, bee);
   else expect(false, 'no bee ever sat still to be tapped, alone on the meadow');
-  const before = await page.evaluate(plantedAs(), Planted);
+  const before = await page.evaluate(plantedAs(), plantedSchema);
   /** Steps until a flower is planted, `looks` looks at the most, a frame shot of the bees in the air on the way. */
   const untilPlanted = async (
     looks: number,
     shotAloft: boolean,
-  ): Promise<z.infer<typeof Planted>> => {
+  ): Promise<z.infer<typeof plantedSchema>> => {
     await page.step(PLANT_LOOK);
-    const seen = await page.evaluate(plantedAs(), Planted);
+    const seen = await page.evaluate(plantedAs(), plantedSchema);
     if (seen.count > before.count || looks <= 1) return seen;
     const at = await now();
     const flying = (await insects()).some(
@@ -333,7 +336,10 @@ export async function playPlanting(
     await page.shoot('p1-planted-growing');
     await page.step(90);
     // The one seen planted, which the bees may since have planted beside.
-    const grown = await page.evaluate(plantedAs(planted.last?.id), Planted);
+    const grown = await page.evaluate(
+      plantedAs(planted.last?.id),
+      plantedSchema,
+    );
     expect(
       grown.last?.visible === true && Math.abs(grown.last.scale - 1) < 0.02,
       `the planted flower is not drawn full grown: ${JSON.stringify(grown.last)}`,

@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { MUSIC_ORGANIZATION } from '@/music/shared/catalogue/index.node-safe';
 
-export const shaReply = z.object({ sha: z.string() });
+export const shaReplySchema = z.object({ sha: z.string() });
 
 /** Tries per call while GitHub answers 5xx — a large blob's upload meets the odd 502. */
 const API_ATTEMPTS = 3;
@@ -74,7 +74,7 @@ export const repoEndpoint = (repo: string, rest: string): string =>
 
 /** Uploads `content` as a blob, refusing a reply that names other bytes than `sha`. */
 export function uploadBlob(repo: string, content: Buffer, sha: string): void {
-  const reply = shaReply.parse(
+  const reply = shaReplySchema.parse(
     githubApi('POST', repoEndpoint(repo, 'git/blobs'), {
       content: content.toString('base64'),
       encoding: 'base64',

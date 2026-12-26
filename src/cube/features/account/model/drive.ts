@@ -14,7 +14,7 @@ const FILE_NAMES = ['cube.json', 'kept.json'] as const;
 
 type FileName = (typeof FILE_NAMES)[number];
 
-const LISTED = z.object({
+const listedSchema = z.object({
   files: z.array(z.object({ id: z.string(), name: z.string() })),
 });
 
@@ -32,14 +32,16 @@ async function drive(
 }
 
 /** The files in the player's app folder. */
-async function listed(token: string): Promise<z.infer<typeof LISTED>['files']> {
+async function listed(
+  token: string,
+): Promise<z.infer<typeof listedSchema>['files']> {
   const query = new URLSearchParams({
     spaces: APP_FOLDER,
     fields: 'files(id,name)',
     pageSize: '1000',
   });
   const answer = await drive(token, `${FILES}?${query}`);
-  return LISTED.parse(await answer.json()).files;
+  return listedSchema.parse(await answer.json()).files;
 }
 
 const jsonBlob = (value: unknown): Blob =>

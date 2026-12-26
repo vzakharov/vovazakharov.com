@@ -3,7 +3,7 @@ import type {
   Response as WorkerResponse,
 } from '@cloudflare/workers-types/index.ts';
 
-import { SECRET } from '@/backend/shared/auth';
+import { secretSchema } from '@/backend/shared/auth';
 import { socketRefusal } from '@/backend/shared/http';
 import { logger, rayOf } from '@/backend/shared/log';
 
@@ -46,7 +46,7 @@ export const worker = {
     return answer(request, {
       // Checked, because an absent secret would key every ID with the text
       // "undefined", which anyone can guess.
-      secret: SECRET.parse(env.CUBE_SECRET),
+      secret: secretSchema.parse(env.CUBE_SECRET),
       googleSecret: env.GOOGLE_CLIENT_SECRET ?? null,
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),

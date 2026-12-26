@@ -4,7 +4,7 @@ import { setImmediate } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { pack, unpack } from '@/cube/shared/console';
-import { type Kept, KEPT_COPY } from '@/cube/shared/keeping';
+import { type Kept, keptCopySchema } from '@/cube/shared/keeping';
 import {
   ANNA,
   freshBrowser,
@@ -28,7 +28,7 @@ async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
   const text = folder.get('local-kept.json');
   if (text === undefined) return [];
   const { kept } = z.object({ kept: z.string() }).parse(JSON.parse(text));
-  const { seen } = KEPT_COPY.parse(await unpack(kept));
+  const { seen } = keptCopySchema.parse(await unpack(kept));
   return seen.map(({ x }) => Number(x)).toSorted((a, b) => a - b);
 }
 

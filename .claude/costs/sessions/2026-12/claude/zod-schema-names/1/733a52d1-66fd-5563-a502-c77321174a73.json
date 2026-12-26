@@ -1,0 +1,114 @@
+{
+  "total": {
+    "inputTokens": 111,
+    "cacheWrite5mTokens": 208282,
+    "cacheWrite1hTokens": 282185,
+    "cacheReadTokens": 12101834,
+    "outputTokens": 72518,
+    "thinkingTokens": 13715,
+    "responses": 55,
+    "costUsd": 7.170060799999997
+  },
+  "estimate": {
+    "at": "2026-12-26T00:32:23.846Z",
+    "subjectLine": "refactor: one name shape for zod schemas, with a lint rule to hold it",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "weighing naming conventions against 318 schemas, type derivation and two house checkers needs someone who knows how a repo-wide rename goes wrong"
+      },
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a symbol-aware rename across 157 files with proof that no wire or stored value moved, plus a type-aware lint rule and its tests, is compiler-API work"
+      },
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "sharing a test harness across seven suites, naming two inferred types and reusing a page-error watcher is routine deduplication with known targets"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T23:28:57.992Z",
+    "contextTokens": 109520,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 41839,
+      "cacheReadTokens": 58617,
+      "outputTokens": 819,
+      "thinkingTokens": 53,
+      "responses": 1,
+      "costUsd": 0.3628234
+    }
+  },
+  "sessionId": "733a52d1-66fd-5563-a502-c77321174a73",
+  "branch": "claude/zod-schema-names",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Please run the repo's task skill (`.claude/skills/task/SKILL.md`) on this: bring every zod schema in the repo to one naming convention, and add a linter check t…",
+  "prs": [
+    334
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKmryxUjt5s6sRV4SCi",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T23:28:50.830Z",
+  "lastResponseAt": "2026-12-26T00:32:36.286Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 88,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 282185,
+    "cacheReadTokens": 10495394,
+    "outputTokens": 56996,
+    "thinkingTokens": 9338,
+    "responses": 43,
+    "costUsd": 5.496830799999999
+  },
+  "subagents": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 208282,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1606440,
+    "outputTokens": 15522,
+    "thinkingTokens": 4377,
+    "responses": 12,
+    "costUsd": 1.6732300000000002
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 111,
+      "cacheWrite5mTokens": 208282,
+      "cacheWrite1hTokens": 282185,
+      "cacheReadTokens": 12101834,
+      "outputTokens": 72518,
+      "thinkingTokens": 13715,
+      "responses": 55,
+      "costUsd": 7.170060799999997
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 7,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 149,
+    ".ts": 381,
+    ".json": -1,
+    ".tsx": 0
+  }
+}

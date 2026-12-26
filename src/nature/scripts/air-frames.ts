@@ -18,6 +18,7 @@ import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
+import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 const OUT = path.resolve(
   REPO_ROOT,
@@ -27,13 +28,6 @@ const PROBE_FILE = path.resolve(REPO_ROOT, 'tmp/air-probe.json');
 const READY_TIMEOUT_MS = 120_000;
 const POLL_MS = 100;
 const JPEG_QUALITY = 90;
-
-const ConsoleCall = z.object({
-  type: z.string(),
-  args: z.array(
-    z.object({ value: z.unknown(), description: z.string().optional() }),
-  ),
-});
 
 /** The page as one document: `lib/air-page.ts` bundled into a module script. */
 async function page(): Promise<string> {
@@ -90,18 +84,8 @@ try {
   const tab = await openTab(browser, (message) => {
     errors.push(message);
   });
-  tab.on('Runtime.consoleAPICalled', (params) => {
-    const { type, args } = ConsoleCall.parse(params);
-    if (type !== 'error') return;
-    errors.push(
-      args
-        .map(({ value, description }) =>
-          typeof value === 'string'
-            ? value
-            : (description ?? JSON.stringify(value)),
-        )
-        .join(' '),
-    );
+  await watchPageErrors(tab, (message) => {
+    errors.push(message);
   });
   const healthy = () => {
     if (errors.length > 0) {
@@ -159,10 +143,10 @@ try {
   await shoot(frames);
 
   if (only === undefined) {
-    const numbers = z.array(z.number());
-    const sky = await call('probe', PROBE, numbers);
+    const numbersSchema = z.array(z.number());
+    const sky = await call('probe', PROBE, numbersSchema);
     const planet = await call('build', GROUND, z.number());
-    const redraws = await call('cost', TIMED, numbers);
+    const redraws = await call('cost', TIMED, numbersSchema);
     await mkdir(path.dirname(PROBE_FILE), { recursive: true });
     await writeFile(
       PROBE_FILE,

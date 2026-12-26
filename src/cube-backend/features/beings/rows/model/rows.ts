@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 
-import { LIFE, type Life } from '../../course';
+import { type Life, lifeSchema } from '../../course';
 import { being } from './table';
 
 /** Where beings are kept while the object sleeps, a row each. */
@@ -18,7 +18,7 @@ export const rowsIn = (db: DrizzleSqliteDODatabase): Rows => ({
       .select()
       .from(being)
       .all()
-      .map(({ life }) => LIFE.parse(life)),
+      .map(({ life }) => lifeSchema.parse(life)),
   put: (life) => {
     const { id } = life;
     db.insert(being)

@@ -20,7 +20,11 @@ import {
   soundOf,
 } from '@/mushrooms/entities/flower/index.node-safe';
 
-import { type Controls, Flower, Point } from './mushroom-probe-answers.ts';
+import {
+  type Controls,
+  flowerSchema,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import {
   type Expect,
   type Letter,
@@ -33,14 +37,14 @@ import {
   buttonsOf,
   nearestOpening,
   NEWEST,
-  Newest,
+  newestSchema,
   TUFTS,
 } from './play-tufts.ts';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 /** The flower picker and the newest planting, as the page holds them. */
-const Keyed = z.object({
+const keyedSchema = z.object({
   open: z.boolean(),
   flower: z.string().nullable(),
   /** The seeds the shape row shows; empty before a colour. */
@@ -85,7 +89,7 @@ const SOWN = `__probe.scene.meadow.planted
     onTuft: 'foot' in each,
     shown: __probe.scene.flowers.shown.get(each.id)?.container.visible ?? false,
   }))`;
-const Sown = z.array(
+const sownSchema = z.array(
   z.object({
     id: z.string(),
     seed: z.number(),
@@ -115,7 +119,7 @@ async function playMelody(
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const before = await page.evaluate(SOWN, Sown);
+  const before = await page.evaluate(SOWN, sownSchema);
   await page.shoot('keys-melody-before');
   const [first] = MELODY;
   await press(page, first);
@@ -124,7 +128,7 @@ async function playMelody(
     await page.step(BEAT);
   });
   await page.step(SETTLE);
-  const grown = (await page.evaluate(SOWN, Sown)).slice(before.length);
+  const grown = (await page.evaluate(SOWN, sownSchema)).slice(before.length);
   await page.shoot('keys-melody-meadow');
   expect(
     grown.length === MELODY.length,
@@ -143,7 +147,7 @@ async function playMelody(
   );
   await press(page, first);
   await page.step(SETTLE);
-  const again = await page.evaluate(SOWN, Sown);
+  const again = await page.evaluate(SOWN, sownSchema);
   expect(
     again.length === before.length + grown.length,
     'a note struck again over the flower it grew grew another',
@@ -155,15 +159,15 @@ async function playMelody(
 
 export async function playKeys(
   page: Page,
-  _controls: z.infer<typeof Controls>,
+  _controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const read = async () => page.evaluate(KEYED, Keyed);
+  const read = async () => page.evaluate(KEYED, keyedSchema);
   await playMelody(page, expect, note);
 
   // Open on a tuft, at its colours: `l` plants G there.
-  const tufts = await page.evaluate(TUFTS, z.array(Point));
+  const tufts = await page.evaluate(TUFTS, z.array(pointSchema));
   if (!(await nearestOpening(page, tufts))) {
     expect(false, 'no tuft opened the picker for a key to plant through');
     return;
@@ -175,7 +179,7 @@ export async function playKeys(
   await page.shoot('keys-tuft-planting');
   await page.step(SETTLE);
   const sown = await read();
-  const newest = await page.evaluate(NEWEST, Newest);
+  const newest = await page.evaluate(NEWEST, newestSchema);
   expect(!sown.open, 'a note key left the picker on a tuft open');
   expect(
     sown.planted === before.planted + 1 && newest?.onTuft === true,
@@ -200,7 +204,7 @@ export async function playKeys(
   );
   const [colour] = await page.evaluate(
     buttonsOf('colourPicker'),
-    z.array(Point),
+    z.array(pointSchema),
   );
   if (colour) await page.tap(colour);
   await page.step(30);
@@ -229,7 +233,7 @@ export async function playKeys(
 
   // Turned and walked in, a tap on the nearest flower's head drawn sounds it.
   note(`keys: ${await walkAndTurn(page)}`);
-  const flower = await page.evaluate('__probe.flower()', Flower);
+  const flower = await page.evaluate('__probe.flower()', flowerSchema);
   if (!flower) {
     expect(false, 'no flower on screen to tap after turning and walking');
     return;

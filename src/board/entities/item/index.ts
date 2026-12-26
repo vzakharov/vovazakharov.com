@@ -1,5 +1,6 @@
 export {
-  Item,
+  type Item,
+  itemSchema,
   mergeItems,
   newerThan,
   parseDbRow,

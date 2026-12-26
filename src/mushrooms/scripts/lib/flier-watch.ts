@@ -281,11 +281,11 @@ export const WATCH = `(() => {
   window.__watch = watch;
 })()`;
 
-const Kind = z.enum(INSECT_KINDS);
-export const Watch = z.object({
+const kindSchema = z.enum(INSECT_KINDS);
+export const watchSchema = z.object({
   worstHeading: z.object({
     id: z.string().nullable(),
-    kind: Kind.nullable(),
+    kind: kindSchema.nullable(),
     /** How far its body pointed off the way it travelled, in radians. */
     off: z.number(),
     at: z.number(),
@@ -294,12 +294,12 @@ export const Watch = z.object({
   }),
   /** Per kind, frames a flier not shying was seen travelling, and in how many it faced more than `MOST_HEADING_OFF` off its way. */
   headings: z.partialRecord(
-    Kind,
+    kindSchema,
     z.object({ frames: z.number(), off: z.number() }),
   ),
   worstSpin: z.object({
     id: z.string().nullable(),
-    kind: Kind.nullable(),
+    kind: kindSchema.nullable(),
     /** How far round its body swung over one leg, between the furthest it turned either way, in radians. */
     spin: z.number(),
     legs: z.number(),
@@ -308,7 +308,7 @@ export const Watch = z.object({
   pollinating: z.number(),
   worstRest: z.object({
     id: z.string().nullable(),
-    kind: Kind.nullable(),
+    kind: kindSchema.nullable(),
     turn: z.number(),
     at: z.number(),
   }),
@@ -323,31 +323,31 @@ export const Watch = z.object({
   }),
   crossings: z.number(),
   /** Per kind, the narrowest wings drawn at rest, in px, a far perch's depth included. */
-  leastSpan: z.partialRecord(Kind, z.number()),
+  leastSpan: z.partialRecord(kindSchema, z.number()),
   /** Per kind, the narrowest wings at rest at the insect's own size, the depth it sits at aside, in px. */
-  leastOwnSpan: z.partialRecord(Kind, z.number()),
+  leastOwnSpan: z.partialRecord(kindSchema, z.number()),
   capRests: z.object({ spotted: z.number(), other: z.number() }),
   /** Per kind, frame-to-frame turns of its body while its middle is on screen, how many were over 0.2 rad, and the largest, in radians. */
   turnSteps: z.partialRecord(
-    Kind,
+    kindSchema,
     z.object({ steps: z.number(), over: z.number(), most: z.number() }),
   ),
   /** The fastest a body turned from one frame to the next, onto a frame with its middle on screen, against its kind's `MOST_TURN_RATE`, in radians a second. */
   worstTurn: z.object({
     id: z.string().nullable(),
-    kind: Kind.nullable(),
+    kind: kindSchema.nullable(),
     rate: z.number(),
     at: z.number(),
   }),
   /** Per kind, frames in flight, and in how many its light stood more than `MOST_LIGHT_OFF` off the sun. */
   light: z.partialRecord(
-    Kind,
+    kindSchema,
     z.object({ frames: z.number(), off: z.number() }),
   ),
   /** The furthest a body's light stood off the sun on any frame, in radians. */
   worstLight: z.object({
     id: z.string().nullable(),
-    kind: Kind.nullable(),
+    kind: kindSchema.nullable(),
     off: z.number(),
     at: z.number(),
   }),

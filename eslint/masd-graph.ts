@@ -72,11 +72,11 @@ const GRAPH_FILE = path.resolve(import.meta.dirname, '..', 'src', 'masd.json');
 
 // Kebab-case also keeps every key non-numeric, which is what makes JS hand the
 // keys back in the order they were written.
-const appName = z
+const appNameSchema = z
   .string()
   .regex(/^[a-z][\da-z-]*$/, 'an app name is kebab-case');
 
-const graphSchema = z.record(appName, z.array(appName));
+const graphSchema = z.record(appNameSchema, z.array(appNameSchema));
 
 /** App → its parents, in the order the file declares the apps. */
 export type MasdGraph = ReadonlyMap<string, readonly string[]>;

@@ -21,7 +21,7 @@ import {
   toCanvas,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
-import type { Camera, Point } from './mushroom-probe-answers.ts';
+import type { cameraSchema, Point } from './mushroom-probe-answers.ts';
 
 /**
  * What the painter draws `id`'s dome from, as the page holds it: the
@@ -46,7 +46,7 @@ export const painting = (id: string) => `(() => {
     matrix: { a, b, c, d, tx: tx - scrollX, ty: ty - scrollY },
   };
 })()`;
-export const Painting = z.object({
+export const paintingSchema = z.object({
   seed: z.number(),
   species: z.enum(MUSHROOM_SPECIES),
   foot: z.object({ x: z.number(), y: z.number() }),
@@ -74,9 +74,9 @@ const DOME_GRID = 16;
  * lands. Also the turn its genes stand at, to check against the bed's.
  */
 export function paintedCap(
-  painted: z.infer<typeof Painting>,
-  camera: z.infer<typeof Camera>,
-): { at: z.infer<typeof Point>; turn: number } {
+  painted: z.infer<typeof paintingSchema>,
+  camera: z.infer<typeof cameraSchema>,
+): { at: Point; turn: number } {
   const { splay } = placeOf(camera, painted);
   const { genes, turn } = splayed(mushroomGenes(painted), splay);
   const cap = capFrame(genes);

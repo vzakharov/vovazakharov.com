@@ -36,15 +36,15 @@ export type LayerName = keyof typeof LAYERS;
 const CACHE = path.join(REPO_ROOT, 'tmp', 'island', 'natural-earth', COMMIT);
 
 /** `[lon, lat]` in degrees; any further ordinate is ignored. */
-const Position = z
+const positionSchema = z
   .array(z.number())
   .min(2)
   .transform(([lon = 0, lat = 0]) => [lon, lat] as const)
   .refine(([lon, lat]) => Math.abs(lon) <= 180 && Math.abs(lat) <= 90);
 
 /** A closed ring: its last position repeats its first. */
-const LinearRing = z
-  .array(Position)
+const linearRingSchema = z
+  .array(positionSchema)
   .min(4)
   .refine((ring) => {
     const [x0, y0] = ring[0] ?? [];
@@ -53,40 +53,40 @@ const LinearRing = z
   }, 'ring not closed');
 
 /** An exterior ring, then its holes. */
-const PolygonRings = z.array(LinearRing).min(1);
+const polygonRingsSchema = z.array(linearRingSchema).min(1);
 
-const Geometry = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('Polygon'), coordinates: PolygonRings }),
+const geometrySchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('Polygon'), coordinates: polygonRingsSchema }),
   z.object({
     type: z.literal('MultiPolygon'),
-    coordinates: z.array(PolygonRings),
+    coordinates: z.array(polygonRingsSchema),
   }),
 ]);
 
-const FeatureCollection = z.object({
+const featureCollectionSchema = z.object({
   type: z.literal('FeatureCollection'),
   features: z.array(
     z.object({
       type: z.literal('Feature'),
       properties: z.record(z.string(), z.unknown()).nullable(),
-      geometry: Geometry,
+      geometry: geometrySchema,
     }),
   ),
 });
 
 /** One polygon: its exterior ring, then its holes, `[lon, lat]` in degrees. */
-export type GeoPolygon = z.infer<typeof PolygonRings>;
+export type GeoPolygon = z.infer<typeof polygonRingsSchema>;
 
-type Feature = z.infer<typeof FeatureCollection>['features'][number];
+type Feature = z.infer<typeof featureCollectionSchema>['features'][number];
 
 const featurePolygons = ({ geometry }: Feature): GeoPolygon[] =>
   geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
 
 /** A layer's polygons, each feature's MultiPolygon flattened. */
 export function layerPolygons(json: unknown): GeoPolygon[] {
-  return FeatureCollection.parse(json).features.flatMap((feature) =>
-    featurePolygons(feature),
-  );
+  return featureCollectionSchema
+    .parse(json)
+    .features.flatMap((feature) => featurePolygons(feature));
 }
 
 /** The polygons of each feature whose `name` property is one of `names`, by name. */
@@ -95,7 +95,7 @@ export function namedPolygons(
   names: readonly string[],
 ): Map<string, GeoPolygon[]> {
   const found = new Map<string, GeoPolygon[]>();
-  for (const feature of FeatureCollection.parse(json).features) {
+  for (const feature of featureCollectionSchema.parse(json).features) {
     const name = feature.properties?.['name'];
     if (typeof name !== 'string' || !names.includes(name)) continue;
     found.set(name, [...(found.get(name) ?? []), ...featurePolygons(feature)]);

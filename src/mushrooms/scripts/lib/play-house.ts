@@ -12,11 +12,11 @@ import { FURNISHINGS } from '@/mushrooms/entities/mushroom/index.node-safe';
 
 import {
   type Controls,
-  Mouse,
-  Point,
-  Runs,
-  State,
-  Top,
+  mouseSchema,
+  pointSchema,
+  runsSchema,
+  stateSchema,
+  topSchema,
 } from './mushroom-probe-answers.ts';
 import { backToFront, type Expect, type Page } from './mushroom-probe-drive.ts';
 import { playWorms } from './play-worms.ts';
@@ -31,11 +31,11 @@ const SETTLE = 45;
 
 export async function playHouse(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const state = async () => page.evaluate('__probe.state()', State);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
   const tapPiece = async (index: number) => {
     const at = controls.housePicker[index];
     if (at) await page.tap(at);
@@ -108,7 +108,7 @@ export async function playHouse(
   if (older !== undefined) {
     const at = await page.evaluate(
       `__probe.mushroom(${JSON.stringify(older)})`,
-      Point.nullable(),
+      pointSchema.nullable(),
     );
     if (at === null)
       expect(false, "no tap on the other mushroom's cap reaches it");
@@ -141,7 +141,7 @@ export async function playHouse(
     const { selected } = await state();
     const at = await page.evaluate(
       `__probe.door(${JSON.stringify(id)})`,
-      Point.nullable(),
+      pointSchema.nullable(),
     );
     if (at === null) {
       expect(false, `the ${side} door is not painted`);
@@ -149,7 +149,7 @@ export async function playHouse(
     }
     const top = await page.evaluate(
       `__probe.topAt(${JSON.stringify(at)})`,
-      Top,
+      topSchema,
     );
     expect(
       top === `door:${id}`,
@@ -161,13 +161,13 @@ export async function playHouse(
     // With the other door in reach the tap starts a run — its mouse out, or,
     // its house emptied by a run of its own, the other's called home — whose
     // peek leg brings a mouse out; where it goes next is `play-runs.ts`' to check.
-    const run = (await page.evaluate('__probe.runs()', Runs)).find(
+    const run = (await page.evaluate('__probe.runs()', runsSchema)).find(
       (each) => (each.from === id || each.to === id) && each.elapsed < 1,
     );
     const out = run?.from ?? id;
     const mouse = await page.evaluate(
       `__probe.mouse(${JSON.stringify(out)})`,
-      Mouse,
+      mouseSchema,
     );
     expect(
       run !== undefined ||

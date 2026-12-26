@@ -47,7 +47,7 @@ const CHECK = process.argv.includes('--check');
 /** The site's domain, signed on every drawing: its `CNAME`, run from the app directory. */
 const DOMAIN = fs.readFileSync(path.join('public', 'CNAME'), 'utf8').trim();
 
-const CAPTIONS = z.object({
+const captionsSchema = z.object({
   captions: z
     .record(
       z.string(),
@@ -58,7 +58,9 @@ const CAPTIONS = z.object({
 
 /** A post's `captions`: each template, relative to the post, and its wordings by key. */
 function captionsOf(file: string): Record<string, Captions> {
-  const parsed = CAPTIONS.safeParse(matter(fs.readFileSync(file, 'utf8')).data);
+  const parsed = captionsSchema.safeParse(
+    matter(fs.readFileSync(file, 'utf8')).data,
+  );
 
   if (!parsed.success) {
     throw new Error(

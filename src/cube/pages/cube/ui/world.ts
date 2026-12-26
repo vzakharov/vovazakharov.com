@@ -4,16 +4,16 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Asked,
-  COMMAND,
+  commandSchema,
   type Denial,
   type Filming,
   type Ledger,
   type Location,
   type Movement,
-  NEWS,
   type News,
-  PRESENCE,
+  newsSchema,
   type Presence,
+  presenceSchema,
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/features/account';
 
@@ -22,7 +22,7 @@ import type { WorldLink } from '../lib/world-link';
 import { worldSocket } from './world-socket';
 
 /** What the server says over the socket. */
-const HEARD = z.union([NEWS, PRESENCE]);
+const heardSchema = z.union([newsSchema, presenceSchema]);
 
 /** Whoever is signed in on this page, and what becomes of their session. */
 type Account = {
@@ -93,7 +93,7 @@ export function openWorld(account: Account, baked: Ledger): World {
       greet();
     },
     heard: (text) => {
-      const said = HEARD.parse(JSON.parse(text));
+      const said = heardSchema.parse(JSON.parse(text));
       if ('news' in said) learn(said);
       else for (const seen of watchers) seen(said);
     },
@@ -116,7 +116,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   const ask = async (command: Asked): Promise<Denial | null> => {
     asks += 1;
     const number = asks;
-    const said = COMMAND.parse({ ...command, ask: number });
+    const said = commandSchema.parse({ ...command, ask: number });
     const settling = Promise.withResolvers<Denial | null>();
     asked.set(number, settling);
     if (!socket.send(said)) {

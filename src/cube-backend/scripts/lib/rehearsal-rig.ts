@@ -10,15 +10,15 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   base64url,
   CUBE_BACKEND,
-  NEWS,
   type News,
-  PRESENCE,
+  newsSchema,
   type Presence,
+  presenceSchema,
 } from '@/cube/shared/backend-protocol';
 import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
 import { sealed } from '@/cube-backend/shared/session';
-import { LIFE, type Life } from '@/cube-backend/features/beings';
+import { type Life, lifeSchema } from '@/cube-backend/features/beings';
 
 import {
   pageOnClock,
@@ -59,7 +59,7 @@ const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 /** More bytes than a PNG of `MIDDLE` takes while the canvas is one flat colour. */
 const DRAWN_BYTES = 8000;
 
-const HEARD = z.array(z.union([NEWS, PRESENCE]));
+const heardSchema = z.array(z.union([newsSchema, presenceSchema]));
 
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
@@ -226,7 +226,7 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
     },
     /** All the page has heard since it opened. */
     heard: async (): Promise<Array<News | Presence>> =>
-      tab.evaluate('window.told', HEARD),
+      tab.evaluate('window.told', heardSchema),
     shoot: async (file: string): Promise<void> => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(
@@ -340,7 +340,7 @@ export async function rehearsed(
           tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
         ),
       );
-      return z.array(LIFE).parse(await answer.json());
+      return z.array(lifeSchema).parse(await answer.json());
     };
     await Promise.race([
       play({

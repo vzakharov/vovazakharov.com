@@ -9,7 +9,7 @@ import { grownOn } from '@/mushrooms/entities/mushroom/index.node-safe';
 import { ALL_TEN, opened, play } from '../ui/visit-play';
 import { type Action, type Meadow, reduce } from './game';
 import { settled } from './keeping';
-import { type Kept, KEPT_VERSION, KeptSchema, readKept } from './kept-record';
+import { type Kept, KEPT_VERSION, keptSchema, readKept } from './kept-record';
 
 const SEED = 5;
 /** Past the shower tapped at 6 s, so a spore sown then lies on. */
@@ -98,10 +98,10 @@ describe('readKept', () => {
   });
 });
 
-describe('KeptSchema', () => {
+describe('keptSchema', () => {
   it('keeps the shape pinned for its version', () => {
     // `undefined` is the schema's only type JSON Schema cannot express; it reads as `{}`.
-    const shape = z.toJSONSchema(KeptSchema, { unrepresentable: 'any' });
+    const shape = z.toJSONSchema(keptSchema, { unrepresentable: 'any' });
     const pinned: unknown = JSON.parse(
       readFileSync(new URL('kept-record.schema.json', import.meta.url), 'utf8'),
     );

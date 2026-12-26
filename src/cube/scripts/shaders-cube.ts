@@ -18,7 +18,7 @@ import { flag } from '@/kernel/scripts/lib/argv';
 import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 
 /** What the page answers for one shader: its errors, each on a line. */
-const Verdict = z.array(z.string());
+const verdictSchema = z.array(z.string());
 
 /**
  * Page source compiling `code` on the device `window.device` holds, resolving
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     );
     const verdicts = await Promise.all(
       shaders.map(async ({ name, source }) => {
-        const errors = await tab.evaluate(compiling(source), Verdict, {
+        const errors = await tab.evaluate(compiling(source), verdictSchema, {
           awaitPromise: true,
         });
         return { name, source, errors };

@@ -3,16 +3,16 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  COMMAND,
   type Command,
+  commandSchema,
   type Death,
   type Denial,
   type Drawing,
   type Entry,
-  FILMING,
+  filmingSchema,
   type Location,
-  MOVEMENT,
   type Movement,
+  movementSchema,
   type News,
   shownId,
 } from '@/cube/shared/backend-protocol';
@@ -41,7 +41,7 @@ import { carrying, type Guest, type Player, type WithClock } from './players';
 import { reachIn } from './reaching';
 
 /** What a page says over its socket, pings aside. */
-const SAID = z.union([COMMAND, MOVEMENT, FILMING]);
+const saidSchema = z.union([commandSchema, movementSchema, filmingSchema]);
 
 type WorldParts = Rules &
   Serving &
@@ -137,7 +137,7 @@ export class World {
     return {
       hear: async (text: string): Promise<void> => {
         if (guest.closed) return;
-        const said = SAID.parse(JSON.parse(text));
+        const said = saidSchema.parse(JSON.parse(text));
         if ('film' in said) {
           guest.body.film(said);
           this.tick();

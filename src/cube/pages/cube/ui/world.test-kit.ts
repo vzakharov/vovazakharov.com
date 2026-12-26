@@ -1,11 +1,15 @@
 import { z } from 'zod';
 
-import { type Entry, NEWS, overlaid } from '@/cube/shared/backend-protocol';
+import {
+  type Entry,
+  newsSchema,
+  overlaid,
+} from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/features/account';
 
 import { openWorld } from './world';
 
-const SAID = z.looseObject({ ask: z.number().optional() });
+const saidSchema = z.looseObject({ ask: z.number().optional() });
 
 /** The server's end of the socket the page last opened. */
 class FakeSocket extends EventTarget {
@@ -13,7 +17,7 @@ class FakeSocket extends EventTarget {
   static last: FakeSocket;
   static opened = 0;
   readyState = 0;
-  readonly said: Array<z.infer<typeof SAID>> = [];
+  readonly said: Array<z.infer<typeof saidSchema>> = [];
 
   constructor() {
     super();
@@ -23,7 +27,7 @@ class FakeSocket extends EventTarget {
 
   send(text: string): void {
     if (text !== 'ping') {
-      this.said.push(SAID.parse(JSON.parse(text)));
+      this.said.push(saidSchema.parse(JSON.parse(text)));
     }
   }
 
@@ -46,7 +50,7 @@ class FakeSocket extends EventTarget {
   /** Answers what the page said last. */
   answer(denied?: string): void {
     const { ask } = this.said.at(-1) ?? {};
-    this.tell(NEWS.parse({ news: 'answer', ask, denied }));
+    this.tell(newsSchema.parse({ news: 'answer', ask, denied }));
   }
 }
 

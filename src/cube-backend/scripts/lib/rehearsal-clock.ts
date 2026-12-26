@@ -7,13 +7,13 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
  * `real` it read `world`, and it goes `rate` times as fast since. Both are in
  * milliseconds since the epoch.
  */
-export const REHEARSAL_CLOCK = z.object({
+export const rehearsalClockSchema = z.object({
   real: z.number(),
   world: z.number(),
   rate: z.number(),
 });
 
-export type RehearsalClock = z.infer<typeof REHEARSAL_CLOCK>;
+export type RehearsalClock = z.infer<typeof rehearsalClockSchema>;
 
 /** Where the rehearsal's Worker is told the time, answering with its beings. */
 export const REHEARSAL_PATH = '/rehearsal';

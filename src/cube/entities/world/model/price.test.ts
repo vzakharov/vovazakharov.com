@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { ENTRY, type Tax } from '@/cube/shared/backend-protocol';
+import { entrySchema, type Tax } from '@/cube/shared/backend-protocol';
 
 import { appreciated, priceOf, taxOf } from './price';
 
@@ -43,7 +43,7 @@ describe('appreciated', () => {
 });
 
 describe('priceOf', () => {
-  for (const { shape } of ENTRY.options) {
+  for (const { shape } of entrySchema.options) {
     if (!('receipt' in shape)) continue;
     const of = shape.about.value;
     it(`has a ${of} cost more on each floor up from the tenth, and the same below`, () => {

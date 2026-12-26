@@ -19,7 +19,7 @@ declare namespace NodeJS {
     NEXT_PUBLIC_CUBE_BACKEND?: string;
     /**
      * What the repository's copy of the cube's ledger said when the build was
-     * made, the JSON of `ENTRIES`; set by vova's `next.config.ts`.
+     * made, the JSON `entriesSchema` reads; set by vova's `next.config.ts`.
      */
     NEXT_PUBLIC_CUBE_LEDGER?: string;
     /** `1` lists hidden documents under `next dev`; see `isListed`. */

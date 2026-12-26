@@ -1,9 +1,9 @@
 export { connect } from './api/link';
 export {
   type HostStats,
-  hostStats,
+  hostStatsSchema,
   playbackGap,
   videoRates,
 } from './model/stats';
-export { worldNumber } from './model/world-number';
+export { worldNumberSchema } from './model/world-number';
 export { element, takeKey } from './ui/invite';

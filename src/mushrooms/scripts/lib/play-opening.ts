@@ -19,7 +19,11 @@ import {
 } from '@/mushrooms/shared/world';
 import { LANDING } from '@/mushrooms/entities/insect/index.node-safe';
 
-import { Camera, type Controls, Point } from './mushroom-probe-answers.ts';
+import {
+  cameraSchema,
+  type Controls,
+  pointSchema,
+} from './mushroom-probe-answers.ts';
 import { type Expect, FPS, type Page } from './mushroom-probe-drive.ts';
 import { fliersOn } from './play-fliers.ts';
 
@@ -68,11 +72,11 @@ const OPENING = `(() => {
       }),
   ];
 })()`;
-const Opening = z.array(
+const openingSchema = z.array(
   z.object({
     id: z.string(),
-    drawn: Point,
-    laid: Point,
+    drawn: pointSchema,
+    laid: pointSchema,
     behind: z.boolean(),
     alpha: z.number(),
     height: z.number().nullable(),
@@ -113,13 +117,13 @@ const onSeat = (id: string) => `(() => {
     heading: scene.eye.eye().heading,
   };
 })()`;
-const OnSeat = z
+const onSeatSchema = z
   .object({
     clock: z.number(),
     arrives: z.number(),
     leaves: z.number(),
     perch: z.string(),
-    local: Point,
+    local: pointSchema,
     matrix: z.tuple([z.number(), z.number(), z.number(), z.number()]),
     heading: z.number(),
   })
@@ -127,13 +131,16 @@ const OnSeat = z
 
 export async function playOpening(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const camera = await page.evaluate('__probe.scene.layout.camera', Camera);
+  const camera = await page.evaluate(
+    '__probe.scene.layout.camera',
+    cameraSchema,
+  );
   await page.shoot('final-opening');
-  const things = (await page.evaluate(OPENING, Opening)).map((thing) => ({
+  const things = (await page.evaluate(OPENING, openingSchema)).map((thing) => ({
     ...thing,
     lensed: ofLayout(viewAt(camera, OPENING_EYE), thing.laid, thing.laid.y),
   }));
@@ -190,14 +197,18 @@ export async function playOpening(
   // A 180° turn on `→`, the perched one kept on its seat while it rests.
   const half = Math.round((Math.PI / TURN_CRUISE) * FPS);
   await page.key('ArrowRight', 'keyDown');
-  const turning = await page.trace(SEAT_SHOT, onSeat(resting.id), OnSeat);
+  const turning = await page.trace(SEAT_SHOT, onSeat(resting.id), onSeatSchema);
   await page.step(1);
   await page.shoot('final-seat-turning');
   turning.push(
-    ...(await page.trace(half - SEAT_SHOT - 1, onSeat(resting.id), OnSeat)),
+    ...(await page.trace(
+      half - SEAT_SHOT - 1,
+      onSeat(resting.id),
+      onSeatSchema,
+    )),
   );
   await page.key('ArrowRight', 'keyUp');
-  turning.push(...(await page.trace(150, onSeat(resting.id), OnSeat)));
+  turning.push(...(await page.trace(150, onSeat(resting.id), onSeatSchema)));
   await page.shoot('final-turned');
   const resting0 = turning.find((seat) => seat !== null);
   const kept = turning.filter(

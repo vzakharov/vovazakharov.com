@@ -1,5 +1,3 @@
-import * as parser from '@typescript-eslint/parser';
-import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,6 +6,7 @@ import { describe, it } from 'node:test';
 import ts from 'typescript';
 
 import rule from './no-export-namesake';
+import { reporter } from './rule-reports.test-kit';
 
 /** Fixture files, keyed by path relative to the tree's root. */
 type Tree = Record<string, string>;
@@ -23,23 +22,10 @@ function reports(tree: Tree, file: string): string[] {
     Object.keys(tree).map((name) => path.join(root, name)),
     { noEmit: true },
   );
-  return new Linter({ configType: 'flat', cwd: root })
-    .verify(
-      tree[file] ?? '',
-      [
-        {
-          files: ['**/*.ts'],
-          languageOptions: { parser, parserOptions: { programs: [program] } },
-          plugins: { vova: { rules: { 'no-export-namesake': rule } } },
-          rules: { 'vova/no-export-namesake': 'error' },
-        },
-      ],
-      path.join(root, file),
-    )
-    .map(({ message, ruleId }) => {
-      assert.equal(ruleId, 'vova/no-export-namesake', message);
-      return message;
-    });
+  return reporter('no-export-namesake', rule, {
+    cwd: root,
+    programs: [program],
+  })(tree[file] ?? '', path.join(root, file));
 }
 
 const LAWN = 'src/game/entities/landscape/lawn.ts';
