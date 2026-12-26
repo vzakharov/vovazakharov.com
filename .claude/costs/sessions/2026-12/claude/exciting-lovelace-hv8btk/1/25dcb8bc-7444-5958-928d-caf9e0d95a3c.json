@@ -1,0 +1,100 @@
+{
+  "total": {
+    "inputTokens": 9,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 71265,
+    "cacheReadTokens": 398638,
+    "outputTokens": 1631,
+    "thinkingTokens": 76,
+    "responses": 4,
+    "costUsd": 0.6825036
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 71265,
+      "cacheReadTokens": 398638,
+      "outputTokens": 1631,
+      "thinkingTokens": 76,
+      "responses": 4,
+      "costUsd": 0.6825036
+    }
+  },
+  "sessionId": "25dcb8bc-7444-5958-928d-caf9e0d95a3c",
+  "branch": "claude/exciting-lovelace-hv8btk",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle claude/cv-print-leftovers-tshfse",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkD5TQuFKf18ijpjYzg",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T19:10:06.480Z",
+  "lastResponseAt": "2026-12-26T19:10:20.357Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 9,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 71265,
+    "cacheReadTokens": 398638,
+    "outputTokens": 1631,
+    "thinkingTokens": 76,
+    "responses": 4,
+    "costUsd": 0.6825036
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 71265,
+      "cacheReadTokens": 398638,
+      "outputTokens": 1631,
+      "thinkingTokens": 76,
+      "responses": 4,
+      "costUsd": 0.6825036
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 4,
+    "matched": 4,
+    "matchedTableUsd": 0.6825036,
+    "matchedEventUsd": 0.6825036,
+    "unseen": {},
+    "lastAt": "2026-12-26T19:10:20.370Z"
+  },
+  "operatorWords": {
+    "chat": 19,
+    "review": 35,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhDpYlw": 9,
+    "PRRC_kwDOQXZBKM8AAAABLbzSIA": 4,
+    "PRRC_kwDOQXZBKM8AAAABLbz29Q": 22
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 281,
+    ".yml": 32,
+    ".json": 23,
+    ".sh": 18,
+    ".ts": 24
+  }
+}
