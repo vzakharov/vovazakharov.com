@@ -1,0 +1,145 @@
+{
+  "total": {
+    "inputTokens": 178,
+    "cacheWrite5mTokens": 633143,
+    "cacheWrite1hTokens": 491764,
+    "cacheReadTokens": 14378658,
+    "outputTokens": 141432,
+    "thinkingTokens": 64117,
+    "responses": 82,
+    "costUsd": 10.2259479
+  },
+  "estimate": {
+    "at": "2026-12-26T00:36:38.696Z",
+    "subjectLine": "docs: plan how drawings pinned in the cube's restrooms crawl out",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "The restroom's own day and night, what twitches, leaves and comes back, who may be harmed and how a skill is told to look at a drawing without being told what to see are all rules of this world, and have to fit the ones it has."
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "The off switch, the cubles written off, the being's folder and the unattended night each cross the page, the server, the ledger, the checkers and the deploy, and the choices bind every being made after them."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T23:55:41.803Z",
+    "contextTokens": 152117,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 70429,
+      "cacheReadTokens": 376158,
+      "outputTokens": 2346,
+      "thinkingTokens": 268,
+      "responses": 4,
+      "costUsd": 0.6856156
+    }
+  },
+  "sessionId": "610ebe72-757a-5dc7-a10a-2e754e5e29e2",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "so... part 2 of cube's restrooms? I have basically three ideas, from the most to the least ambitious: 1- every thing built from the drawing is proper code -- wh…",
+  "prs": [
+    335
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKqJWi4vz722nDdSqwR",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T23:55:15.162Z",
+  "lastResponseAt": "2026-12-26T00:45:17.239Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 88,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 491764,
+    "cacheReadTokens": 9620106,
+    "outputTokens": 89425,
+    "thinkingTokens": 48468,
+    "responses": 45,
+    "costUsd": 7.6469852000000005
+  },
+  "subagents": {
+    "inputTokens": 90,
+    "cacheWrite5mTokens": 633143,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4758552,
+    "outputTokens": 52007,
+    "thinkingTokens": 15649,
+    "responses": 37,
+    "costUsd": 2.5789626999999995
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 88,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 491764,
+      "cacheReadTokens": 9620106,
+      "outputTokens": 89425,
+      "thinkingTokens": 48468,
+      "responses": 45,
+      "costUsd": 7.6469852000000005
+    },
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 90,
+      "cacheWrite5mTokens": 633143,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 4758552,
+      "outputTokens": 52007,
+      "thinkingTokens": 15649,
+      "responses": 37,
+      "costUsd": 2.5789626999999995
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-26T00:32:49.505Z",
+      "trigger": "auto",
+      "compactedFrom": 351693,
+      "summaryChars": 20752,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/plans/cube-drawn-beings.draft.do-not-implement.md",
+        "endedAt": "2026-12-26T00:35:39.225Z",
+        "contextTokens": 224327,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 157489,
+          "cacheReadTokens": 766958,
+          "outputTokens": 18002,
+          "thinkingTokens": 15183,
+          "responses": 5,
+          "costUsd": 1.7733756
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 692,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 179
+  }
+}
