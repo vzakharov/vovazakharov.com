@@ -14,12 +14,16 @@ A print that does need its second try is now heard: vet repeats, before
 its verdict, any warning a passing check raises, and a deploy carries
 the same warning on its run.
 
-Vet also prints the CV only when the last vova deploy did not print the
-same one. It restores that deploy's PDFs and counts their pages, and
-what runs the print now counts among the sources that make a PDF stale,
-so each site reprints its PDFs once on its next deploy. An image from
-another host fails the build, naming the document, where it used to
-print as a broken icon in a PDF that shipped anyway.
+A PDF is reprinted when the built page it shows changes: its HTML, or a
+stylesheet, font or image it loads. It went by a hand-kept list of
+source files, which missed things: a new body font would have left the
+old PDFs up. Vet goes by the same rule, so it prints the CV only when
+the last vova deploy did not print the same one, and otherwise counts
+the pages of that deploy's PDFs. Each site reprints all its PDFs once,
+on its next deploy.
+
+An image from another host fails the build, naming the document, where
+it used to print as a broken icon in a PDF that shipped anyway.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
