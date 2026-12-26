@@ -1,0 +1,99 @@
+{
+  "total": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 220071,
+    "cacheReadTokens": 4830620,
+    "outputTokens": 36742,
+    "thinkingTokens": 14645,
+    "responses": 24,
+    "costUsd": 3.4617159999999996
+  },
+  "estimate": {
+    "at": "2026-12-26T00:44:14.266Z",
+    "subjectLine": "docs: plan a docstring on every barrel, held by a lint rule",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "deciding what a group's docstring says that its parts' do not, across 500 slices, takes someone who can judge the cuts themselves"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-26T00:40:32.976Z",
+    "contextTokens": 123948,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 45053,
+      "cacheReadTokens": 263326,
+      "outputTokens": 1698,
+      "thinkingTokens": 85,
+      "responses": 3,
+      "costUsd": 0.44707320000000006
+    }
+  },
+  "sessionId": "015142b5-e44e-59a8-bc9a-c8a60d19e77c",
+  "branch": "claude/barrel-docstrings-mkll8e",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "I want every barrel module (index[.<...>].ts) to have a module-level docstring, because individual jsdocs to functions etc. can only get you this far. MASD spli…",
+  "prs": [
+    336
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKo89JtZKRHPygsH5Ge",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T00:40:12.672Z",
+  "lastResponseAt": "2026-12-26T00:46:05.009Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 220071,
+    "cacheReadTokens": 4830620,
+    "outputTokens": 36742,
+    "thinkingTokens": 14645,
+    "responses": 24,
+    "costUsd": 3.4617159999999996
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 46,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 220071,
+      "cacheReadTokens": 4830620,
+      "outputTokens": 36742,
+      "thinkingTokens": 14645,
+      "responses": 24,
+      "costUsd": 3.4617159999999996
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 78,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 254
+  }
+}
