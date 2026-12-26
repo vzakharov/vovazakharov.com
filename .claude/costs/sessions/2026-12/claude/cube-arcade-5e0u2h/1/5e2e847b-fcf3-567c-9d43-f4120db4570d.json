@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 6466,
+    "inputTokens": 6468,
     "cacheWrite5mTokens": 19066677,
-    "cacheWrite1hTokens": 10220847,
-    "cacheReadTokens": 754441721,
-    "outputTokens": 5529945,
-    "thinkingTokens": 1906689,
-    "responses": 3229,
-    "costUsd": 438.0570206000014
+    "cacheWrite1hTokens": 10222859,
+    "cacheReadTokens": 754693495,
+    "outputTokens": 5530110,
+    "thinkingTokens": 1906825,
+    "responses": 3230,
+    "costUsd": 438.1267794000014
   },
   "estimate": {
     "at": "2026-12-25T16:47:50.642Z",
@@ -84,18 +84,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpR9mvcKPmmVM1zrPE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T05:32:50.816Z",
-  "lastResponseAt": "2026-12-26T00:40:44.114Z",
+  "lastResponseAt": "2026-12-26T01:35:50.640Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 416.4527225999992,
   "ownTurns": {
-    "inputTokens": 2600,
+    "inputTokens": 2602,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 10220847,
-    "cacheReadTokens": 342319138,
-    "outputTokens": 2039688,
-    "thinkingTokens": 619407,
-    "responses": 1387,
-    "costUsd": 191.03476360000008
+    "cacheWrite1hTokens": 10222859,
+    "cacheReadTokens": 342570912,
+    "outputTokens": 2039853,
+    "thinkingTokens": 619543,
+    "responses": 1388,
+    "costUsd": 191.10452240000006
   },
   "subagents": {
     "inputTokens": 3866,
@@ -109,14 +109,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 6438,
+      "inputTokens": 6440,
       "cacheWrite5mTokens": 18922236,
-      "cacheWrite1hTokens": 10220847,
-      "cacheReadTokens": 753446920,
-      "outputTokens": 5520384,
-      "thinkingTokens": 1905409,
-      "responses": 3218,
-      "costUsd": 437.50077200000135
+      "cacheWrite1hTokens": 10222859,
+      "cacheReadTokens": 753698694,
+      "outputTokens": 5520549,
+      "thinkingTokens": 1905545,
+      "responses": 3219,
+      "costUsd": 437.57053080000134
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 28,
@@ -1230,7 +1230,7 @@
           "Bash": 1
         },
         "estimatedTokens": 461,
-        "estimatedUsd": 0.003688
+        "estimatedUsd": 0.0037801999999999996
       },
       "billedUsd": null
     }
