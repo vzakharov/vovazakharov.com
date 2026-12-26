@@ -81,9 +81,12 @@ scribbles of their own.
 - **A being is keyed on its restroom and the moment its drawing was pinned**, so
   one whose player deleted their data stops at once, and a drawing pinned there
   later is a different one.
-- **One pull request at a time.** A night adds to the one still open rather than
-  opening a second, so there is one thing to click and nothing to conflict with.
-  Each being is a commit of its own, so that one can be dropped.
+- **One pull request at a time, never one per drawing.** Several open at once
+  would conflict as soon as the first was merged, and each would come back to
+  the operator for a second look. So a night adds to the one still open, and
+  whatever has piled up goes out in one click. Each being is a commit of its
+  own, so that one can be dropped, and what was looked at on an earlier night is
+  not touched again.
 - **Harmless, until question 1 is answered.** A being may frighten, block a
   door, switch the lights off or take a thing out of a room for the night. It
   does not kill, tax or follow a player home.
@@ -194,8 +197,8 @@ modest way and named in the report.
    `main` merged in; or a new branch off `main`. A night cut short by the quota
    is finished by the next one here, which is why there is no cap.
 2. **Clear**: delete the folders of beings whose drawing is `undone`.
-3. **Read what waits.** Nothing there and nothing to clear: say so in a line and
-   stop, with no commit and no pull request.
+3. **Read what waits.** Nothing there, nothing cleared and no night left
+   unfinished: say so in a line and stop, with no commit and no pull request.
 4. **For each drawing, one after another, a subagent of its own**, so that no
    drawing is read in the light of the one before:
    - **Look at the picture before anything else** — before the list of beings,
@@ -211,7 +214,9 @@ modest way and named in the report.
 6. **Dress the pull request**: per being, the drawing beside three frames, the
    line on what it is, where and when to meet it, whether it touches anything
    past its own folder, and the switch's address with its restroom filled in. A
-   card each in a zone of their own on the cube board.
+   card each in a zone of their own on the cube board. Tonight's come first,
+   under the date, and the earlier nights' below as they were, so that a pull
+   request left open for a few days is read from where the operator stopped.
 7. **`/polish`, `/pr`, `/finalize`**, under a `feat(vova):` subject. The run
    ends with the pull request ready, green and one click from the site.
 
