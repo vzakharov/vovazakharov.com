@@ -1,10 +1,7 @@
 /**
- * Where a board is published: one artifact per claude.ai account the operator
- * works from, since an artifact opens only on the account that published it.
- * `copies.json` beside the board's file maps an account's key to its copy's
- * address. The key is a hash of the organization's uuid, so a public repo does
- * not say which organizations those are; `.claude/hooks/board-notice.py`
- * computes the same key and reads the same file.
+ * `copies.json` beside a board's file: the artifact each claude.ai account has of
+ * the board (`.claude/rules/boards.md`). `.claude/hooks/board-notice.py` computes
+ * the same key and reads the same file.
  */
 import { createHash } from 'node:crypto';
 import path from 'node:path';

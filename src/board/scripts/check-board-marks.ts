@@ -1,9 +1,7 @@
 /**
  * Fails when a branch marks cards on a board as new and leaves older marks
- * beside them, which sends the operator's New button back to what they have
- * seen (`.claude/rules/boards.md`). The branch is read against its merge base
- * with the default branch, so taking the base in brings that base's marks under
- * the check too; with no base to read, it passes and says so.
+ * beside them (`.claude/rules/boards.md`). The branch is read against its merge
+ * base with the default branch; with no base to read, it passes and says so.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';

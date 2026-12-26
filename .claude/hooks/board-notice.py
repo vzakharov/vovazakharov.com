@@ -3,13 +3,11 @@
 
 A plan run as a board (`.claude/skills/mammoth/notes/`) opens with
 `**The plan is the board**` and names the board's `src/<x>-board/app/config/`,
-whose `copies.json` maps each claude.ai organization to its copy's url: an
-artifact is seen only by the account that published it, and the operator works
-the same branch from several. The key is `organization_key()` of the session's
-`CLAUDE_CODE_ORGANIZATION_UUID`, a hash, so a public repo does not say which
-organizations the operator works for; `src/board/scripts/lib/copies.ts` reads
-the same file by the same key. A board with no copy for the session's
-organization gets a notice asking for one.
+whose `copies.json` maps each claude.ai organization to its copy's url
+(`.claude/rules/boards.md`). The key is `organization_key()` of the session's
+`CLAUDE_CODE_ORGANIZATION_UUID`; `src/board/scripts/lib/copies.ts` reads the
+same file by the same key. A board with no copy for the session's organization
+gets a notice asking for one.
 
 Every session that picks the plan up owes its copy two calls:
 `ArtifactComments` `watch`, so a publish or a comment sent to Claude wakes it,
@@ -218,11 +216,10 @@ def uncopied_notice(files: List[str], key: str) -> str:
     return (
         "A plan on this branch is run as a board, and "
         f"{', '.join(files)} {'has' if len(files) == 1 else 'have'} no copy for this session's "
-        f"claude.ai organization, keyed `{key}`: an artifact is seen only by the account that "
-        "published it. If `Artifact` `list` shows this board already published here, add it; "
-        "otherwise build the board as the plan says and publish it as a new artifact with the "
-        f'capabilities the page uses, then add it — as `"{key}": "<artifact url>"`, committed '
-        "and pushed. Then watch and open it."
+        f"claude.ai organization, keyed `{key}`. If `Artifact` `list` shows this board already "
+        "published here, add it; otherwise build the board as the plan says and publish it as a "
+        "new artifact with the capabilities the page uses, then add it — as "
+        f'`"{key}": "<artifact url>"`, committed and pushed. Then watch and open it.'
     )
 
 
