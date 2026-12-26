@@ -1,0 +1,11 @@
+{
+  "pr": 338,
+  "verdicts": [
+    {
+      "comment": 5062325526,
+      "about": "Vet fails a branch that marks news and leaves older new-marks beside it",
+      "verdict": 0.9,
+      "why": "\"yeah ok\": taken whole and built as proposed, with no fault found in it. Not a 1 because the assent was brief and the operator went straight on to an improvement of their own."
+    }
+  ]
+}
