@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 77465,
+    "cacheReadTokens": 1036178,
+    "outputTokens": 7166,
+    "thinkingTokens": 2228,
+    "responses": 9,
+    "costUsd": 0.9703516
+  },
+  "estimate": {
+    "at": "2026-12-26T19:16:15.177Z",
+    "subjectLine": "chore: check if main moved under the branch and what merging takes",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Reading a 943-file advance against a repo-wide rename and sorting its conflicts into renames and real decisions needs someone who knows the cube protocol, but it changes no code"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-26T19:15:41.878Z",
+    "contextTokens": 125333,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56534,
+      "cacheReadTokens": 391672,
+      "outputTokens": 2133,
+      "thinkingTokens": 170,
+      "responses": 4,
+      "costUsd": 0.5733064
+    }
+  },
+  "sessionId": "05eae9ef-6af4-589b-9116-9fa1b89f9131",
+  "branch": "claude/zod-schema-names",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/check-merge claude/zod-schema-names",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkEJmPNAY9mHPeNs7TY",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-26T19:15:03.271Z",
+  "lastResponseAt": "2026-12-26T19:16:22.963Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 77465,
+    "cacheReadTokens": 1036178,
+    "outputTokens": 7166,
+    "thinkingTokens": 2228,
+    "responses": 9,
+    "costUsd": 0.9703516
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 77465,
+      "cacheReadTokens": 1036178,
+      "outputTokens": 7166,
+      "thinkingTokens": 2228,
+      "responses": 9,
+      "costUsd": 0.9703516
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 9,
+    "matched": 9,
+    "matchedTableUsd": 0.9703516,
+    "matchedEventUsd": 0.9703516000000001,
+    "unseen": {},
+    "lastAt": "2026-12-26T19:16:22.969Z"
+  },
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 153,
+    ".ts": 381,
+    ".json": -1,
+    ".tsx": 0
+  }
+}
