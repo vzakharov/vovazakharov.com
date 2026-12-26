@@ -1,8 +1,7 @@
 /**
  * What an exported page is drawn from, as one hash: the page's own HTML, and
  * every file it loads — its stylesheets, the fonts and images those name, and
- * the images it shows itself. It is read off the export rather than off a list
- * of source files, so nothing that shapes the page can be missing from it.
+ * the images it shows itself.
  *
  * **Scripts are left out**, since Next names chunks in them that change with
  * code this page never draws. That is safe while no script draws anything a

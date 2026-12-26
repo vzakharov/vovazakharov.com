@@ -35,7 +35,6 @@ import {
 } from '@/blog/scripts/lib/print-job';
 import { given } from '@/kernel/scripts/lib/argv';
 
-/** The CV's PDF per framing and language. */
 function cvPrintables(): Printable[] {
   return CV_VARIANTS.flatMap((variant) =>
     routing.locales.map((locale) => {
