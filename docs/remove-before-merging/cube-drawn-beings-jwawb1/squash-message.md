@@ -8,9 +8,11 @@ paper with something in it that wants out.
 Every restroom has a clock on its wall that runs 10 to 32 times too
 fast, at a rate of its own. As its evening nears, the lines of the
 drawing twitch; at nightfall they leave the sheet, and the being walks
-the rooms around until dawn, one body in one place for every player. It
-is a pure function of place, clock and ledger, and it is harmless. A
-drawing nobody has made a being of yet twitches and cannot get out.
+the rooms around until dawn, one body in one place for every player, a
+pure function of place, clock and ledger. A drawing nobody has made a
+being of yet twitches and cannot get out. A being kills only the one who
+drew it, and only where the paper asks for that in words: the only
+monsters are still the ones that you make.
 
 Beings are code, a folder each, written by /wake-drawings: one
 unattended call that looks at every drawing still waiting, makes a being
@@ -20,8 +22,10 @@ to merge, adding to the open one rather than opening a second.
 A being is switched off by a word in the ledger, with no deploy: retired
 leaves the drawing on the wall, hidden takes it down. A shared test
 holds a retired being's world equal to one where it was never made. The
-server writes the reserved cubles off once it carries the being's code,
-and the privacy page says what becomes of a drawing.
+same switch puts new strokes on the wall, which is how the skill redraws
+an obscene drawing. The server writes the reserved cubles off once it
+carries the being's code, and the privacy page says what becomes of a
+drawing.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

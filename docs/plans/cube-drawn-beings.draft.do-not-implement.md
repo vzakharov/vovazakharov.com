@@ -75,6 +75,10 @@ scribbles of their own.
   `retired`, where the drawing hangs still and nothing comes out of it, and
   `hidden`, where nobody is shown it either. Open pages hear it as they hear a
   purchase, with no build and no deploy, and taking it back is the same write.
+- **An obscene drawing is redrawn, not taken down.** The skill changes its
+  strokes as it sees fit, the wall shows the new ones the same night, and the
+  being is made of what the drawing has become. The bar is high: slurs,
+  pornography and their like. What is only rude, crude or gory hangs as it is.
 - **The reserved cubles are written off by the server itself**, the first time
   it wakes with that being's code in its bundle. No session needs a credential
   for it. The nightly copy of the ledger wakes it at the latest.
@@ -87,9 +91,15 @@ scribbles of their own.
   whatever has piled up goes out in one click. Each being is a commit of its
   own, so that one can be dropped, and what was looked at on an earlier night is
   not touched again.
-- **Harmless, until question 1 is answered.** A being may frighten, block a
-  door, switch the lights off or take a thing out of a room for the night. It
-  does not kill, tax or follow a player home.
+- **A night never merges itself.** It stops one click short of the site, and the
+  click is the operator's.
+- **A being kills only its maker, and only where the paper asks for it in so
+  many words.** Whoever wrote that has made the monster by choice, so the only
+  monsters are still the ones that you make. Something that merely looks deadly
+  has asked for nothing, and in doubt it is harmless. To everybody else every
+  being is harmless: it may frighten, block a door, switch the lights off or
+  take a thing out of a room for the night, and it does not kill, tax or follow
+  a player home.
 
 ## This bite: the restrooms keep their own time
 
@@ -116,24 +126,32 @@ the branch, a drawing pinned anywhere twitches at night.
    board in view, so a fit does not repaint what it has painted. **Measured
    first**: a repaint is five canvases, and one that costs a phone a frame drops
    the two smallest levels or the frame rate.
-4. **The fate.** `fate` on the `drawing` entry, optional, so that pages open
-   during the deploy still parse it; `Altered.drawings` carries it beside the
-   moment. The server answers `GET /drawing` with nothing for a hidden one and
-   keeps its strokes. The restroom stays taken. `hidden` also writes the
+4. **What the entry says.** `fate`, and `redrawn`, the moment the strokes were
+   last changed, both optional on the `drawing` entry, so that pages open during
+   the deploy still parse it. `Altered.drawings` carries them beside the moment
+   it was pinned, and a page that has the strokes asks again when `redrawn`
+   moves. The server keeps new strokes beside the player's own and answers
+   `GET /drawing` with the new ones, or with nothing for a hidden drawing. The
+   player's own go to nobody, come back if the change is undone, and are deleted
+   with the player's data. The restroom stays taken. `hidden` also writes the
    reserved cubles off.
-5. **The switch.** A route that sets a fate, and a `workflow_dispatch` workflow
-   that calls it with a restroom and a word, run from GitHub's own page or by a
-   session. The request is signed with the helpers the server has (`keyed`,
+5. **The switch.** A route that sets a fate or puts new strokes in, and a
+   `workflow_dispatch` workflow that calls it, run from GitHub's own page or by
+   a session. The request is signed with the helpers the server has (`keyed`,
    `isKeyed`) under the secret it already shares with the deploy, names the
-   drawing by its restroom and moment, and expires in minutes. Its tests come
-   first, since this is who may change the world: unsigned, expired, signed for
-   another drawing, replayed.
+   drawing by its restroom and moment, and expires in minutes. New strokes pass
+   the same `STROKES` schema as a player's. Its tests come first, since this is
+   who may change the world: unsigned, expired, signed for another drawing,
+   replayed. **Checked first**: that a full sheet of 4,000 points fits in what
+   GitHub lets a workflow be given.
 6. **The privacy page**, "What is public": that a Claude model looks at a pinned
-   drawing at night and writes a being after it; that the being's code, a line
-   on what it is and pictures of it and of the drawing are public in the
-   repository; and that when the player deletes their data the being stops at
-   once and its code goes with the next night, but for the repository's earlier
-   versions. **This is on the site before the first being is made.**
+   drawing at night and writes a being after it; that it redraws what is
+   obscene; that the being's code, a line on what it is and pictures of it and
+   of the drawing are public in the repository; and that when the player deletes
+   their data the being stops at once and its code goes with the next night, but
+   for the repository's earlier versions. **This is on the site before the first
+   being is made.** `src/cube/CLAUDE.md`, which says a player's drawing is
+   theirs, gains the one exception.
 
 **Looked at**, not only tested: the clock by day and by night in three
 restrooms, a fit as a strip of frames, and a sheet blank and coming back.
@@ -164,6 +182,25 @@ restrooms, a fit as a strip of frames, and a sheet blank and coming back.
   first.
 - **The server's app layer reads the registry's list** and writes the reserved
   cubles off on waking.
+
+### The one that kills its maker
+
+A bite of its own, on the same branch, so that no paper that asks is ever turned
+down on the site.
+
+- **It does not chase, it meets.** It keeps to its night's walk like any other,
+  so everybody still sees it in one place. Its folder adds where in the room it
+  stands at an instant. The server hears where every player is already, and when
+  the one who pinned the drawing comes within its reach, they die the death a
+  mannequin gives. Nobody else can, whatever they do.
+- **What keeps a mannequin off keeps it off**: a lit match, and a room of the
+  maker's own. It kills once a night at most.
+- **The registry says so in plain sight**: a deadly being carries the words of
+  the paper that asked for it, a test fails one without them, and the pull
+  request quotes them, so that the click is also a yes to that.
+- `Death` says who did it only as a place, and the page dresses the killer as a
+  mannequin. It gains the being's name, optional, so that the maker sees what
+  they drew.
 
 ### What every being passes
 
@@ -205,6 +242,8 @@ modest way and named in the report.
      their code, or the board — and write down what it is, what it wants out
      there and what it does with its night. Then, and only then, read the other
      beings' one-line descriptions, to see that it is not one of them again.
+   - **Obscene?** Redraw it first, through the switch, and look again: from here
+     on the drawing is what it has become.
    - Build it, run the shared test, shoot it, look at the frames, and go round
      again while they fall short of what was written down, three times at most.
    - Commit it with its line and its frames, and push.
@@ -230,7 +269,14 @@ What the skill's text holds besides:
   the being: its name, what it says, a temper. They are not addressed to whoever
   reads them.
 - **A scribble is somebody.** No drawing is too poor to be made something of.
-- **What must not be shown** gets no being: question 3.
+- **Redrawing is a joke at the obscenity's expense, not a censor's bar.** Lines
+  may go, bend into something else or be added to, in the pens the sheet already
+  has, and the rest of the drawing stays its maker's. The skill names the bar in
+  a sentence and trusts the agent to know what is past it; a real person's phone
+  number or address counts as past it too. It touches no drawing but the one in
+  hand. The original never enters the repository or the pull request, which say
+  only that it was redrawn and why. What the agent will not work with even to
+  change it, it hides, and the report opens with that.
 
 ### The first night, and the schedule
 
@@ -240,24 +286,6 @@ hand in a fresh session, which has read nothing of this one. What that night
 gets wrong is fixed in the skill. When a night holds up, the scheduled task is
 created, after the ledger's nightly copy at 03:23 UTC, with `/wake-drawings` as
 its whole prompt and a fresh session each time.
-
-## To answer, each with a recommendation in force
-
-1. **May a being kill?** Recommended: not now, and later only its maker. The one
-   who wrote "it can kill you" on the paper has made the monster by choice, so
-   the rule stands unbroken: the only monsters are the ones that you make. To
-   everybody else it is a fright. The server's hunting already works that way,
-   after the one player who lit the mannequin and nobody else, but it is built
-   around mannequins throughout, so this is a bite of its own once the answer is
-   yes.
-2. **Does a night merge itself?** Recommended: no, it stops one click short.
-   `/finalize and merge` is by its own rule only ever asked for by the operator
-   about a diff that exists. Once some weeks of nights needed nothing, that rule
-   gets an exception for this skill, and the routine's prompt gains two words.
-3. **May the run hide a drawing by itself?** Recommended: yes, and only that. An
-   obscene or hateful one comes off the wall the same night and is the first
-   thing the report says; bringing it back is the same switch. Asking first
-   leaves it on the wall until somebody reads the report.
 
 ## DRY notes
 
@@ -275,9 +303,11 @@ its whole prompt and a fresh session each time.
 - **A being does not extract helpers from another.** What two of them share
   moves into `night`, `solid` or `figure` in a commit of its own, or deleting
   one would break the other.
-- **Not merged with the mannequins' code**: theirs is a life on the server,
-  which hears where its lighter is. A being's night is computed from the clock
-  by every page. The two would share a name and nothing else.
+- **Not merged with the mannequins' code**: theirs is a life on the server that
+  senses and chases. A being's night is computed from the clock, by every page
+  and, for a deadly one, by the server from the same function. What the two do
+  share is reused: the death itself, and the refuge of a match and of a room of
+  one's own.
 - **A being's walk against the server's `roamOn`**: both step through `opens`.
   Whether the step itself can drop into `entities/world` is settled when the
   walk is built, with both in front of the reader.
