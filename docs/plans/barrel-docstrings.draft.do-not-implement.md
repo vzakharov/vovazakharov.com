@@ -4,7 +4,7 @@
 > and delete this banner (quoting the go-ahead in the commit) _before_ touching
 > code.
 
-# A docstring on every barrel
+# A docstring on the barrels that gather most
 
 The operator's ask: "I want every barrel module (index[.<...>].ts) to have a
 module-level docstring, because individual jsdocs to functions etc. can only get
@@ -14,28 +14,38 @@ all that's left is to describe them all".
 
 Added while this was being written: "also a linter rule ofc", and "each
 docstring can be really short, one paragraph (maybe also controlled by a rule to
-not be too long)".
+not be too long)". Added in review: `src/` alone, the barrels over a single
+module left out of round 1, and "let's histogram the number of reexports per
+barrel and handle the "obvious cohort" first […], then see about the others".
 
-## What there is
+This PR is round 1.
 
-`main` at f08e61f9c tracks 520 `index*.ts` files:
+## The histogram, and where round 1 stops
 
-- 500 under `src/`: 408 `index.ts`, 42 `index.node-safe.ts`, 38
-  `index.test-only.ts`, 8 `index.server-only.ts`, 4 `index.no-browser.ts`. 12
-  open with a docstring.
-- 2 under `backends/`, 1 in `eslint/rules/`, 1 in `scripts/lib/` (documented).
-- 16 under `.claude/artifacts/`, vendored from `vzakharov/muthur`. **Out of
-  scope** (question 1).
+`src/` at f08e61f9c holds 500 barrels, which re-export from 1,427 modules. By
+how many modules each gathers:
 
-So 491 docstrings to write, and 7 existing ones to bring into line:
+| Modules | Barrels | This many or more | Share of all barrels | Share of all re-exported modules |
+| ------- | ------- | ----------------- | -------------------- | -------------------------------- |
+| 0       | 6       | 500               | 100%                 | 100%                             |
+| 1       | 257     | 494               | 99%                  | 100%                             |
+| 2       | 97      | 237               | 47%                  | 82%                              |
+| 3       | 41      | 140               | 28%                  | 68%                              |
+| **4**   | **20**  | **99**            | **20%**              | **60%**                          |
+| 5       | 19      | 79                | 16%                  | 54%                              |
+| 6 to 54 | 60      | 60                | 12%                  | 48%                              |
 
-- **Five describe the suffix rather than the slice.** The same "For `scripts/`,
-  which run with no bundler…" stands on `basilisk/entities/case`,
-  `blog/shared/content`, `kernel/shared/config` and `kernel/shared/i18n`, and
-  `kernel/shared/config`'s `index.server-only.ts` explains why it has one
-  export. `.claude/rules/masd.md` § "Rules" already defines the suffixes.
-- **Two run past one paragraph**: `clip/entities/puppet`, whose list of calls
-  goes to the JSDoc of the functions it lists, and `kernel/shared/typings`.
+It is Pareto's shape, and the bend is at four: each step up to there more than
+halves the count, and from there on it barely falls (20, 19, 15). **Round 1 is
+the barrels over four modules or more**, a fifth of them holding three fifths of
+what is behind barrels (question 1).
+
+Of those 99, 77 are `index.ts`, 14 `index.node-safe.ts`, 1
+`index.server-only.ts` and 7 `index.test-only.ts`. The last 7 are left out
+(question 2), so **92 docstrings: 89 new, 3 rewritten**.
+
+The count is of modules, not of names: a barrel over one module of 40 names is
+still a single file that can describe itself.
 
 ## What a barrel's docstring says
 
@@ -49,21 +59,16 @@ want is behind it. So it answers, in this order, as many as have an answer:
 3. **What holds across every export** and no single JSDoc can say: a shared unit
    or frame, purity, whose left is left, what a caller must do first.
 
-**One paragraph, at most 240 characters** — about three lines — and one sentence
-is a complete docstring. So most have room for the first answer and one of the
-others, whichever a reader would otherwise get wrong. Never in it: an inventory
-of the exports, who imports it, how the insides work, or the suffix's
-definition.
+**One paragraph, at most 320 characters** — about four lines — and one sentence
+is a complete docstring. Never in it: an inventory of the exports, who imports
+it, or how the insides work.
 
-**A suffixed barrel describes its selection** — which part of the slice it is
-and what that part is for — since `index.ts` beside it has already said what the
-slice is.
-
-**The barrel speaks to someone choosing, the leaf to someone editing.** 259 of
-the 500 re-export a single module, whose own docstring often describes the whole
-slice. There the barrel gets one sentence and the leaf keeps its detail
-(question 2). A file header that says only what the slice is, and nothing about
-its own file, moves up instead of being said twice.
+**A suffixed barrel never says what its suffix means.** Scripts, bundlers,
+browsers and tests are what `masd.md` defines the suffixes by, so a docstring
+naming them says nothing about this slice. It says which part of the slice this
+is, in the slice's own nouns, `index.ts` beside it having said what the slice
+is. The test: **put it on another slice's barrel of the same suffix; if it could
+still be true there, it has only described the suffix**, and it is rewritten.
 
 **Layout**: the docstring is the first thing in the file, a blank line after it,
 above any `import 'server-only'` and any `// masd-disable` marker.
@@ -71,10 +76,9 @@ above any `import 'server-only'` and any `// masd-disable` marker.
 
 ### Worked examples
 
-Written against the code, so they can be judged as they would land.
+Written against the code, all of them barrels of round 1.
 
-Three of `nature/shared/`'s five kinds of sea, whose names alone do not separate
-them:
+Three neighbours in `nature/shared/`, whose names alone do not separate them:
 
 ```ts
 // sea
@@ -91,79 +95,95 @@ them:
  * the beach.
  */
 
-// water
+// shore
 /**
- * What water does to light, in whatever body: how much it reflects, keeps over
- * a depth and scatters back. It knows nothing of waves, so the sky and the sand
- * take it too.
+ * What the swell does where the water shallows: it slows, bends to the beach,
+ * breaks, and runs up the sand in tongues that leave it wet. The waves that
+ * arrive are `swell`'s, and how the water looks is `seaface`.
  */
 ```
 
-`unsquatted/pages/home/verdict` — a slice and its suffixed barrel:
+Two slices, each with its suffixed barrel, neither of which mentions a script:
 
 ```ts
-// index.ts
+// mushrooms/entities/insect/index.ts
 /**
- * Whether a domain can be registered: what a lookup can answer, and the hooks
- * that ask from a component. The words an answer is shown in are
- * `verdict-label`.
+ * The meadow's insects, butterfly, fly and bee: their genes, how each flies,
+ * sits and drinks, and the paint. Where one goes next, and when, is
+ * `insects-fly`.
  */
 
-// index.node-safe.ts
-/** The lookup without the hooks, for a script checking a list of names. */
-```
-
-`kernel/shared/config` — two of the five rewrites:
-
-```ts
-// index.node-safe.ts
+// mushrooms/entities/insect/index.node-safe.ts
 /**
- * The config a script can load: which site it runs for, that site's settings
- * and routes, and the paths and canvas sizes it writes files by.
+ * An insect worked out rather than painted: its genes, each leg of its flight,
+ * the perch it sits on, and where on the screen that puts it and a finger finds
+ * it.
  */
 
-// index.server-only.ts
-/** What is settled once per deploy, and hydration must not evaluate again. */
+// kernel/shared/config/index.ts
+/**
+ * The site being built: its id, its settings, and the absolute and printed
+ * addresses made from them.
+ */
+
+// kernel/shared/config/index.node-safe.ts
+/**
+ * Every site's settings, looked up by id, with none taken for the one being
+ * built until `resolveSiteId` is asked; and the folders and canvas that a
+ * site's rendered files are made with.
+ */
 ```
 
-One line each:
+A sentence or two where that is all there is to say:
 
 ```ts
-// cube/entities/theme/edge/one-bit
-/** A hall in one bit: ink or paper, every grey a pattern of the two. */
+// clip/shared/tape
+/**
+ * The clip's picture as a worn videotape: the 4:3 broadcast with its noise,
+ * tears and dot lettering, and the clean film it cuts away to.
+ */
 
-// music/app/ui
-/** What the router mounts at `/music`: the layout holding the player, and the page an address resolves to. */
-
-// mushrooms/features/insects-fly/flight/index.test-only.ts
-/** The flight as its tests question it: where a spot in the air stands, which perches a view shows, and the way off screen. */
-
-// backends/cube
-/** The cube's Worker as `wrangler.jsonc` loads it: the handler, and the Durable Object classes bound there. */
+// origami/shared/fold
+/**
+ * The folding engine: a sheet of paper taken through its steps, and what each
+ * step asks of real paper and real hands.
+ */
 ```
 
 ## Work
 
-1. **The convention.** A bullet in `.claude/rules/masd.md` § "Rules", under
-   "Public API per slice", carrying the section above in a few lines, one
-   example, and the clause that `/tend-prose` trims a barrel's docstring but
-   never deletes it: without that, its existence lens would delete most of them
-   at the first `/polish`. Edited in place, since that rule is path-scoped.
-   `CLAUDE.md` § "Docstrings" says to add one only where the contract is not
-   obvious, so it gets a one-clause exception pointing there, through
-   `scripts/staged.sh`.
+1. **The convention: `.claude/rules/barrels.md`**, a rule of its own scoped to
+   `src/**/index.ts` and `src/**/index.*.ts`, so it arrives when a barrel is
+   opened and in no other session. It carries:
+   - the section above, in a few lines and with one example;
+   - **the reminder**: whoever changes what a barrel re-exports rereads its
+     docstring in the same edit — does the noun still cover the group, and does
+     the neighbour it names still own what it says;
+   - that this is the exception to `CLAUDE.md` § "Docstrings", and that
+     `/tend-prose` trims a barrel's docstring but never deletes it, which its
+     existence lens would otherwise do at the first `/polish`.
+
+   `masd.md`'s "Public API per slice" gets one clause pointing there.
+   `CLAUDE.md` is not touched.
+
 2. **The lint rule**, `vova/barrel-docstring` in
-   `eslint/rules/barrel-docstring.ts`, with its test. On a file named by
-   `PUBLIC_API` or `TEST_API` it reports a docstring that is:
-   - **missing** — the first thing in the file is not a `/**` block with prose
+   `eslint/rules/barrel-docstring.ts`, with its test. It reads files under
+   `src/` alone, and reports:
+   - **missing** — a barrel named by `PUBLIC_API` that re-exports from four
+     modules or more, and whose first thing is not a `/**` block with prose
      outside its tags;
-   - **more than one paragraph** — a blank line or a list inside it;
-   - **too long** — over 240 characters, counted with the line breaks and the
+   - **more than one paragraph** — a blank line or a list inside the docstring;
+   - **too long** — over 320 characters, counted with the line breaks and the
      `*` gutter taken out, so rewrapping never changes the verdict.
 
-   Each message says what to do and points at `masd.md`. No autofix: a generated
-   docstring is what the rule exists to keep out. It is written first and
-   switched on in the last commit, so every commit before it lints clean.
+   The last two hold for any barrel in `src/` that has a docstring, required or
+   not. The four is one constant, so a later round lowers a number. A barrel
+   that grows to four modules is asked for its docstring in that same change.
+
+   Each message says what to do and points at `barrels.md`; none asks for a word
+   about the suffix. No autofix: a generated docstring is what the rule exists
+   to keep out. It is written first and switched on in the last commit, so every
+   commit before it lints clean.
 
 3. **The docstrings**, one commit per app, ancestors before descendants, since a
    descendant's docstring names the ancestor's noun — `src/masd.json`'s own
@@ -173,56 +193,83 @@ One line each:
      from the export list alone.
    - After each folder of siblings, their docstrings are read side by side,
      without the code: two that could be swapped unnoticed are both rewritten.
+     The 15 suffixed ones are also read together, against the test above.
    - A slice nobody can describe in one sentence is a finding about the cut. It
      gets the most honest docstring available and a line in the PR body; no code
-     moves in this PR. The same goes for a name exported by both a slice's
-     `index.ts` and its `index.test-only.ts`.
-4. **Switch the rule on**, and open
-   `eslint/rules/no-inline-object-param-type/index.ts` with a docstring drawn
-   from its `//` header, the autofix's details staying where they are.
+     moves in this PR.
+4. **The docstrings 12 barrels already have.** Three are in round 1 and only
+   describe their suffix, so they are rewritten: `blog/shared/content`,
+   `kernel/shared/config` and `music/shared/catalogue`, all `node-safe`. Of the
+   nine under four modules:
+   - four say nothing but the suffix and lose it: `basilisk/entities/case` and
+     `kernel/shared/i18n` (`node-safe`), `kernel/shared/config` (`server-only`),
+     `music/shared/catalogue` (`no-browser`);
+   - `maya/pages/whisper`'s `node-safe` keeps only the half that is its own,
+     that every import behind it spells its extension;
+   - `clip/entities/puppet` and `kernel/shared/typings` run past one paragraph
+     and are cut to one, puppet's list of calls going to the JSDoc of the
+     functions it lists;
+   - `clip/pages/horowo-clip` and `island/pages/island` stay as they are.
+5. **Switch the rule on.**
 
 It is taken whole, in one session and one PR: the slices share one voice, and
-the rule can only go on once the last barrel is done.
+the rule can only go on once the last of the 92 is done.
 
 **The check that no code changed**: with comments stripped, every barrel is
-byte-identical to `main`'s. A throwaway script in `tmp/` compares them, and also
-lists any two barrels carrying the same docstring.
+byte-identical to `main`'s. A throwaway script in `tmp/` compares them, lists
+any two barrels carrying the same docstring, and lists every suffixed barrel's
+docstring that says script, bundler, browser, server, client or test, for a
+second look.
 
 **Written in this session's own model, not handed to a cheaper one**:
 `.claude/skills/go/delegation.md` keeps a sub-task that needs judgement, and
 here the judgement is the whole of the work.
 
+## Left for a look after round 1
+
+The barrels over one, two and three modules (257, 97 and 41), and
+`index.test-only.ts`. Whether they get docstrings at all is the operator's call
+once round 1 can be read; nothing is filed for it. Until then a group can be
+described in part: `nature/shared/`'s `sea`, `seaface` and `shore` name `swell`
+and lean on it, and `swell`, over three modules, says nothing of itself.
+
 ## What it costs
 
-- **Open PRs that add a barrel fail lint after merging `main`**, until they
-  describe it. Eight touch barrels today: #334, #331, #306, #278, #249, #188,
-  #156, #132. One that also edits a barrel's first lines gets a small conflict
-  there.
-- **A docstring can go stale**, and no checker sees it. Keeping out inventories,
-  importers and mechanics is what limits that to a change of the noun itself.
+- **Open PRs that add a barrel of four modules or more fail lint after merging
+  `main`**, until they describe it: #331 adds 33, #249 three, #278 two. A PR
+  that edits a described barrel's first lines gets a small conflict there; #249,
+  #278, #306, #331 and #334 edit barrels of that size.
+- **A docstring can go stale**, and no checker sees it. Leaving out inventories,
+  importers and mechanics limits that to a change of the noun itself, and
+  `barrels.md` asks for the reread. The rule arrives once a session, at the
+  first barrel opened, not again at each edit.
 - Nothing ships: the squash is a `docs:`, which deploys no site.
 
 ## DRY notes
 
 - **The barrel names** come from `PUBLIC_API` and `TEST_API` in
-  `eslint/masd-graph.ts`; the rule keeps no list or pattern of its own.
+  `eslint/masd-graph.ts`; the rule keeps no list of its own. `barrels.md`'s
+  `paths:` are globs in a frontmatter that can import nothing, so they match any
+  `index.*.ts` rather than spell the four names again.
 - **The rule's test** has the same shape as `sub-slice-entry.test.ts`'s
   `reports` helper, a dozen lines each rule test in that folder writes for
   itself. It is copied once more here: extracting it means rewriting the other
   rule tests, which is a change of its own.
-- **The suffixes' definitions** stay in `masd.md` alone; the four copies of the
-  `node-safe` one are what the rewrites remove.
+- **The suffixes' definitions** stay in `masd.md` alone; the rewrites remove
+  every copy a barrel holds.
 - **Barrel against leaf**: a fact is said once. Identity and borders go in the
-  barrel, mechanism in the leaf, and a header with only identity in it moves up.
-- **The convention** lives in `masd.md`; `CLAUDE.md` and the lint message point
-  at it.
+  barrel, mechanism in the leaf. A leaf's header that says only what the slice
+  is moves up instead of being said twice.
+- **The convention** lives in `barrels.md`; `masd.md` and the lint messages
+  point at it.
 
 ## Questions, each with the recommendation already in force
 
-1. **The 16 barrels under `.claude/artifacts/`**: (a, recommended) leave them
-   and offer the convention and the rule to muthur, which owns that tree; or (b)
-   describe them here too, and carry the difference through every sync.
-2. **The 259 barrels over a single module**: (a, recommended) one sentence in
-   the barrel, the leaf's docstring left where it is; or (b) move the leaf's
-   docstring up, so the description exists once and whoever opens the leaf goes
-   to the barrel for it.
+1. **Where round 1 stops**: (a, recommended) four modules or more, 92
+   docstrings, at the bend of the histogram; or (b) three or more, 36 further,
+   which covers 68% of re-exported modules instead of 60% and brings in `swell`,
+   `sand`, `sky` and `outdoors` beside their described neighbours.
+2. **The 7 `index.test-only.ts` of that size**: (a, recommended) no docstring.
+   What such a barrel holds is whatever the tests happened to need, so there are
+   only two things to say of it, the suffix's meaning and a list of its exports,
+   and both are banned above. Or (b) describe them too, and accept lists.
