@@ -216,7 +216,7 @@ async function compile(
     // Before the image pass, so the diagrams it produces are sized like any
     // other image and do not collapse the page until their SVG loads.
     .use(rehypeMermaid, { sourceUrl: getAbsoluteUrl(authored.href) })
-    .use(rehypeImageDimensions)
+    .use(rehypeImageDimensions, fileName)
     .use(rehypeImageLayout)
     .use(rehypeTableScroll)
     .use(rehypeShiki, {

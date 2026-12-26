@@ -1,0 +1,23 @@
+{
+  "pr": 320,
+  "verdicts": [
+    {
+      "comment": 5043118934,
+      "about": "Skip vet's CV print when the last deploy already printed the same CV",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed."
+    },
+    {
+      "comment": 5043119076,
+      "about": "Have a green vet run say when a print needed its second try",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed. Its doubt about the tracker proved right: the hang had another cause."
+    },
+    {
+      "comment": 5043119204,
+      "about": "Fail the build on an off-site image, as it fails on a missing local one",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed."
+    }
+  ]
+}

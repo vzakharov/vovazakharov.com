@@ -57,10 +57,11 @@ logged() {
 
 # The bare run: dispatches `.github/workflows/vet.yml` on the current branch,
 # runs the `local` phase while it runs, and waits for it, printing a failed
-# run's job logs. The run vets the branch as GitHub has it, so a tree that
-# differs from the pushed head is refused rather than vetted by proxy.
+# run's job logs and any run's warnings. The run vets the branch as GitHub has
+# it, so a tree that differs from the pushed head is refused rather than vetted
+# by proxy.
 dispatched() {
-  local branch head pushed before run url status=0
+  local branch head pushed before run repo url job status=0
   branch=$(git branch --show-current)
   head=$(git rev-parse HEAD)
   pushed=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
@@ -89,13 +90,22 @@ dispatched() {
     exit 1
   fi
 
-  url="https://github.com/$(gh repo view --json nameWithOwner --jq .nameWithOwner)/actions/runs/$run"
+  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+  url="https://github.com/$repo/actions/runs/$run"
   printf 'vet: waiting on %s\n' "$url"
   if ! gh run watch "$run" --exit-status --interval 15 >/dev/null; then
     gh run view "$run" --log-failed
     printf 'vet: run failed — %s\n' "$url" >&2
     status=1
   fi
+
+  # What a check warned of without failing, which no failed job's log shows.
+  # Ours carry a title; GitHub's own, on every job alike, do not.
+  for job in $(gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].id'); do
+    gh api "repos/$repo/check-runs/$job/annotations" \
+      --jq '.[] | select(.annotation_level == "warning" and .title != "") | "vet: warning — \(.title): \(.message)"' ||
+      printf 'vet: could not read the warnings of job %s\n' "$job" >&2
+  done
 
   verdict "$status"
 }

@@ -72,8 +72,8 @@ const MANIFEST_NAME = 'pdf-renders.json';
 
 /**
  * What shapes any printed page: the print sheet, the theme it is drawn with,
- * the presentation components and the helpers they are built from, and the site
- * identity the footer prints.
+ * the presentation components and the helpers they are built from, the site
+ * identity the footer prints, and how Chromium is run to print it.
  * Anything omitted here can ship behind a PDF the check calls fresh; the price
  * of casting it wide is that a tweak to any of it re-flags every PDF on every
  * site, and that costs one run each.
@@ -88,6 +88,10 @@ export const PRINT_SOURCES = [
   'src/kernel/shared/config',
   'src/kernel/shared/lib',
   'src/shell/shared/ui',
+  'src/blog/scripts/lib/print-job.ts',
+  'src/blog/scripts/lib/headless-run.ts',
+  'src/kernel/scripts/lib/chromium.ts',
+  'src/kernel/scripts/lib/print-origin.ts',
 ];
 
 /**
@@ -277,8 +281,10 @@ async function printRoute(
       '--no-sandbox',
       '--hide-scrollbars',
       '--no-pdf-header-footer',
-      // Without it the print can fire before the page's images have painted.
-      '--virtual-time-budget=20000',
+      // Never add `--virtual-time-budget`: the print waits for the page's fonts
+      // and images without it, and from a cold disk cache about one print in a
+      // hundred hangs waiting for the budget to run out.
+      //
       // The print waits for every request the page makes, the analytics
       // tracker's included, so a host that never answers would hang it. Nothing
       // that prints comes from off-site.
@@ -288,8 +294,12 @@ async function printRoute(
     ],
     task: `Printing ${route}`,
     limitMs: PRINT_TIMEOUT_MS,
+    // GitHub's spelling of a warning, so a hang shows on a run that passed;
+    // `scripts/vet.sh` prints it too.
     onRetry: (timeout) => {
-      console.warn(`  ${timeout} Trying once more.`);
+      console.log(
+        `::warning title=A print hung once::${timeout} Trying once more.`,
+      );
     },
   });
 
@@ -315,7 +325,7 @@ async function printRoute(
   console.log(`  rendered ${relative} from ${route}`);
 }
 
-export async function printAll(stale: Printable[]): Promise<void> {
+async function printAll(stale: Printable[]): Promise<void> {
   const chromium = findChromium();
   const queue = [...stale];
 
@@ -330,18 +340,44 @@ export async function printAll(stale: Printable[]): Promise<void> {
   });
 }
 
+export type PrintRun = ManifestRoots & {
+  printables: Printable[];
+  /** Runs on every run but a `--check`, one that had nothing to print included. */
+  onRendered?: () => void;
+};
+
+/** Prints whichever of `printables` drifted since its last render. */
+export async function renderPrintables({
+  printables,
+  manifestDirs,
+  onRendered,
+}: PrintRun): Promise<void> {
+  const check = given('check');
+
+  await runRenderJob(
+    {
+      label: 'page PDF',
+      manifestName: MANIFEST_NAME,
+      isOutput: (name) => name.endsWith('.pdf'),
+      manifestDirs,
+      entries: printables,
+      render: printAll,
+    },
+    check,
+  );
+
+  if (!check) onRendered?.();
+}
+
 /**
  * What a site adds to the core: `documentSources` shape its documents' print
  * on top of the core's, and `documentFiles` names the files that shape one
  * document's alone, by its route; `printables` are pages of its own, outside
- * the content tree, under `manifestDirs`; `onRendered` runs after a render that
- * wrote.
+ * the content tree, under `manifestDirs`.
  */
-export type PdfOptions = Partial<ManifestRoots> & {
+export type PdfOptions = Partial<PrintRun> & {
   documentSources?: string[];
   documentFiles?: (route: string) => string[];
-  printables?: Printable[];
-  onRendered?: () => void;
 };
 
 export async function renderPdfs({
@@ -351,22 +387,12 @@ export async function renderPdfs({
   manifestDirs = [],
   onRendered,
 }: PdfOptions = {}): Promise<void> {
-  const check = process.argv.includes('--check');
-
-  await runRenderJob(
-    {
-      label: 'page PDF',
-      manifestName: MANIFEST_NAME,
-      isOutput: (name) => name.endsWith('.pdf'),
-      manifestDirs: [...CONTENT_DIRS, ...manifestDirs],
-      entries: [
-        ...documentPrintables(documentSources, documentFiles),
-        ...printables,
-      ],
-      render: printAll,
-    },
-    check,
-  );
-
-  if (!check) onRendered?.();
+  await renderPrintables({
+    printables: [
+      ...documentPrintables(documentSources, documentFiles),
+      ...printables,
+    ],
+    manifestDirs: [...CONTENT_DIRS, ...manifestDirs],
+    onRendered,
+  });
 }

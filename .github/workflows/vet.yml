@@ -106,6 +106,12 @@ jobs:
       - name: Place the exports
         run: ./.github/scripts/place-vet-artifacts.sh
 
+      # What lets the CV check print only an edition the last deploy did not.
+      - name: Restore the last deploy's PDFs
+        uses: ./.github/actions/restore-pdfs
+        with:
+          site: vova
+
       - name: Checks over the exports
         run: ./scripts/vet.sh built
 
@@ -232,8 +238,8 @@ jobs:
       - name: Checks over the source
         run: ./scripts/vet.sh source
 
-      # vet.sh prints only what failed, and several checks pass quietly when
-      # they had nothing to read, so a green run is checked by its logs.
+      # vet.sh prints only what failed or warned, and several checks pass quietly
+      # when they had nothing to read, so a green run is checked by its logs.
       - name: Upload the logs
         if: always()
         uses: actions/upload-artifact@v4

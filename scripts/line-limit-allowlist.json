@@ -2,7 +2,7 @@
   ".claude/costs/lib/orientation.py": 420,
   ".claude/costs/test_estimate.py": 526,
   ".claude/costs/test_pricing.py": 585,
-  ".claude/rules/content.md": 426,
+  ".claude/rules/content.md": 424,
   "CLAUDE.md": 434,
   "scripts/masd-check.test.ts": 470,
   "scripts/type-overlap-check.README.md": 403,

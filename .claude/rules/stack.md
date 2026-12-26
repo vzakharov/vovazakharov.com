@@ -100,12 +100,15 @@ Nineteen things about that list are deliberate:
   files that `lint:css`, `format:check` and `knip` glob. The rest touch nothing
   each other reads, so `scripts/run-parallel.sh` fans them out. A check added
   there has to be independent of whatever it runs beside.
-- **Only failures are printed.** `run-parallel.sh` buffers each check under
-  `tmp/run-parallel/` and replays just the ones that failed, prefixed by label
-  and ending in the path to the verbatim log; the build does the same through
-  `tmp/vet-build.log`. Every check still runs when an earlier one fails. The
-  runner also flags a tree that was clean before the run and is dirty after — an
-  autofix step that rewrote files and still exited 0.
+- **Only failures and warnings are printed.** `run-parallel.sh` buffers each
+  check under `tmp/run-parallel/` and replays just the ones that failed,
+  prefixed by label and ending in the path to the verbatim log; the build does
+  the same through `tmp/vet-build.log`. A check that passed is heard by opening
+  a line with `::warning title=…::`, which GitHub keeps as the run's annotation
+  and a bare `vet.sh` prints before its verdict; one without a title it takes
+  for GitHub's own and skips. Every check still runs when an earlier one fails.
+  The runner also flags a tree that was clean before the run and is dirty after
+  — an autofix step that rewrote files and still exited 0.
 - **`pnpm lint:css` is stylelint over `.css`/`.scss` only.** It is what holds
   the styling cascade to `.claude/rules/styling.md` — the layered-Mantine import
   means no rule in the tree needs `!important`, so `declaration-no-important`
@@ -186,15 +189,16 @@ Nineteen things about that list are deliberate:
   the song masters' names and tags, against
   `sites/vova/public/music/tag-renders.json`, and is what refuses a merge while
   a song's files are untagged or tagged from inputs that changed since.
-  **Publishing the PDFs stays out of vet**: each lane prints that site's PDFs
-  fresh after its own build, so the manifest a check would hash against lives in
-  that lane's cache rather than in the tree.
+  **Publishing the PDFs stays out of vet**: each lane prints that site's after
+  its own build, so the tree holds no copy a check could find stale.
 - **`content:pdf vova --cv-pages` is the one check that runs a browser**, and
-  only when the CV changed. It prints every CV edition from the export the build
-  just wrote into the OS temp directory and fails one past `CV_PAGE_CEILING`,
-  because a CV that grows a page shows nowhere else before the deploy prints it.
-  `src/vova/scripts/render-pdf.ts`'s header says how an unchanged CV skips the
-  print.
+  only for a CV edition that drifted since the last vova deploy. It fails an
+  edition past `CV_PAGE_CEILING`, because a CV that grows a page shows nowhere
+  else before the deploy prints it. The `built` job restores what that deploy
+  printed (`.github/actions/restore-pdfs`), and an edition whose source hash
+  still matches is counted as it stands. A `chore:` merge deploys nothing, so
+  one that touches what the CV prints from has every branch print it again until
+  the next vova deploy.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in
   the tree, no framework installed and none needed. It covers the scripts' own
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
