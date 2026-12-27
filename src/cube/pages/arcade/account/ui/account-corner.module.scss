@@ -1,0 +1,42 @@
+@use '../../../../../../styles/passing';
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.name {
+  color: #d9ccf5;
+  font-size: 15px;
+}
+
+.purse {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Said under the plate, over whatever of the hall is there.
+.line {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  color: #ffdf93;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 90%);
+  pointer-events: none;
+
+  &[data-passing] {
+    animation: pass 7s ease-in-out forwards;
+  }
+}
+
+@keyframes pass {
+  @include passing.keyframes;
+}

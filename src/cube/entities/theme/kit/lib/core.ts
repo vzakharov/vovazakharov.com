@@ -169,6 +169,9 @@ struct Lens {
   /// The shared clock, as a Surf has it.
   time: f32,
   hour: u32,
+  /// How absorbed the player is by a game before them, 0 to 1: a lens may
+  /// fade for an eye that has stopped noticing it.
+  absorbed: f32,
 };
 
 // The stage supplies what a lens looks at:

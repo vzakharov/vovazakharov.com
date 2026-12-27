@@ -1,9 +1,9 @@
 import type { Readying } from '@/kernel/shared/typings';
 
 import type { Laddered } from '@/cube/entities/island';
+import type { Held } from '@/cube/entities/ledger';
 import type {
   Ajar,
-  Held,
   InRoomOf,
   Outside,
   Pose,
@@ -41,7 +41,7 @@ type Among = {
  * still used to daylight sees the room; the room whose pill is `taken` off its
  * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
  * body holds open, its leaf as it stands; the `handLight` of the flame in its
- * hand; and the `sheet` in its hands.
+ * hand; the `sheet` in its hands; and how `absorbed` by a machine's game it is.
  */
 export type InsideSet = Among &
   AtHand & {
@@ -50,6 +50,8 @@ export type InsideSet = Among &
     fires?: readonly Firelight[];
     taken?: InRoomOf | null;
     emptied?: readonly string[];
+    /** How absorbed the player is; as they are, where none is given. */
+    absorbed?: number | null;
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */

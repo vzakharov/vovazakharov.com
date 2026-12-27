@@ -1,5 +1,11 @@
-import { PAUSE, type Uttered, type Word } from './line';
-import { isVowel, type Phone } from './phone';
+import {
+  isVowel,
+  PAUSE,
+  type Phone,
+  type Uttered,
+} from '@/sound/shared/speech';
+
+import type { Word } from './line';
 
 type Sound = readonly Phone[];
 

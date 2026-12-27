@@ -38,7 +38,7 @@ import {
 import { heardIn, MIX_RATE } from './lib/body-mix';
 import { BODY_SCENES } from './lib/body-scenes';
 import { cueTakes } from './lib/cue-takes';
-import { plotPicture, pngOf, spectrogramPicture } from './lib/picture';
+import { plotPicture, spectrogramPicture } from './lib/picture';
 import { type Scenes, scenesOf } from './lib/sound-scenes';
 import {
   bandOver,
@@ -50,9 +50,10 @@ import {
   spectrogramOf,
   standingOut,
 } from './lib/spectrum';
-import { stereoWavOf } from './lib/stereo-wav';
 
 import { flag } from '@/kernel/scripts/lib/argv';
+import { pngOf } from '@/kernel/scripts/lib/png';
+import { wavOf } from '@/kernel/scripts/lib/wav';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const RATE = 32_000;
@@ -104,7 +105,7 @@ function written(
   [left, right]: readonly [Float32Array, Float32Array],
   rate: number,
 ): Spectrogram {
-  writeFileSync(path.join(out, `${name}.wav`), stereoWavOf(left, right, rate));
+  writeFileSync(path.join(out, `${name}.wav`), wavOf([left, right], rate));
   const heard = spectrogramOf(mid(left, right), rate);
   writeFileSync(
     path.join(out, `${name}-spectrum.png`),
@@ -247,7 +248,7 @@ async function main(): Promise<void> {
     for (const { name, samples, takenAt: rate } of cueTakes()) {
       writeFileSync(
         path.join(out, `cue-${name}.wav`),
-        stereoWavOf(samples, samples, rate),
+        wavOf([samples, samples], rate),
       );
       writeFileSync(
         path.join(out, `cue-${name}-spectrum.png`),

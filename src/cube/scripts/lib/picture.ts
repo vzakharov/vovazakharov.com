@@ -1,12 +1,7 @@
-/** Pictures of sound a script draws for an eye to check: PNGs, made here. */
-import { crc32, deflateSync } from 'node:zlib';
-
-import type { Sized } from '@/kernel/shared/typings';
-
+/** Pictures of sound a script draws for an eye to check. */
 import { decibels, type Spectrogram } from './spectrum';
 
-/** An image as rows of RGB bytes. */
-type Picture = Sized & { rgb: Uint8Array };
+import type { Picture } from '@/kernel/scripts/lib/png';
 
 type Colour = readonly [number, number, number];
 
@@ -24,36 +19,6 @@ function dot(
 ): void {
   if (x < 0 || y < 0 || x >= width || y >= height) return;
   rgb.set(c, (Math.round(y) * width + Math.round(x)) * 3);
-}
-
-function chunk(type: string, data: Uint8Array): Buffer {
-  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
-  const framed = Buffer.alloc(body.length + 8);
-  framed.writeUInt32BE(data.length, 0);
-  body.copy(framed, 4);
-  framed.writeUInt32BE(crc32(body), body.length + 4);
-  return framed;
-}
-
-/** `picture` as a PNG file's bytes. */
-export function pngOf({ width, height, rgb }: Picture): Buffer {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 2, 0, 0, 0], 8);
-  const rows = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y += 1) {
-    rows.set(
-      rgb.subarray(y * width * 3, (y + 1) * width * 3),
-      y * (width * 3 + 1) + 1,
-    );
-  }
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(rows, { level: 9 })),
-    chunk('IEND', new Uint8Array(0)),
-  ]);
 }
 
 /** From silence (black) through violet and orange to full scale (white). */

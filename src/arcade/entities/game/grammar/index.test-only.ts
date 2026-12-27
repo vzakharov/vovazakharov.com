@@ -1,0 +1,1 @@
+export { PARTS } from './sentence';

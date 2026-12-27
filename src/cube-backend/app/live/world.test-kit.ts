@@ -13,6 +13,8 @@ import {
   type Inked,
   type News,
   type Presence,
+  type Seated,
+  type Seating,
 } from '@/cube/shared/backend-protocol';
 import {
   type Gifted,
@@ -94,7 +96,7 @@ export const light = { do: 'light', room: BOX, box: BOX } as const;
  * way to `ask` for something and hear what came of it.
  */
 function pageOn(join: World['join']) {
-  const told: Array<News | Presence> = [];
+  const told: Array<News | Presence | Seated> = [];
   let isOpen = true;
   const guest = join(
     (event) => {
@@ -146,6 +148,11 @@ function pageOn(join: World['join']) {
       guest.hear(
         JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
       ),
+    /** Has its player do something at an arcade machine. */
+    sit: async (said: Seating): Promise<void> =>
+      guest.hear(JSON.stringify(said)),
+    /** All it was told of machines. */
+    machines: () => told.filter((event) => 'seat' in event),
     /** The cubles it was last told it has, and all it carries. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
@@ -156,11 +163,14 @@ function pageOn(join: World['join']) {
 
 export type Page = ReturnType<typeof pageOn>;
 
+/** All `page` was told of bodies, in order. */
+export const presences = ({ told }: Page): Presence[] =>
+  told.flatMap((event) => ('news' in event || 'seat' in event ? [] : [event]));
+
 /** The bodies `page` has in sight, by id, as it was last told of each. */
-export function inSight({ told }: Page) {
+export function inSight(page: Page) {
   const seen = new Map<string, Presence>();
-  for (const event of told) {
-    if ('news' in event) continue;
+  for (const event of presences(page)) {
     if (event.pose === null) seen.delete(event.id);
     else seen.set(event.id, event);
   }

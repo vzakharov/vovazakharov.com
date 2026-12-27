@@ -61,6 +61,8 @@ export const THINGS = [
   'cable-reel',
   'monolith',
   'staircase',
+  // Arcades, beside the cabinets.
+  'cocktail-cabinet',
 ] as const;
 export type Thing = (typeof THINGS)[number];
 

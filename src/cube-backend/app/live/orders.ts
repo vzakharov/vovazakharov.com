@@ -44,6 +44,9 @@ import { picking, pinning } from './jotting';
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
 
+/** An order that is about something in the rooms: any but to record a score. */
+export type Errand = Exclude<Order, { do: 'record' }>;
+
 async function buying(room: Room, floor: Floor): Promise<Ready> {
   const { altered, write } = floor;
   const key = roomKey(room);
@@ -179,7 +182,7 @@ const going =
 
 /** Works out what `order` needs known before it can be carried out on `floor`. */
 export async function readied(
-  order: Exclude<Order, { do: 'back' }>,
+  order: Exclude<Errand, { do: 'back' }>,
   floor: Floor,
 ): Promise<Ready> {
   switch (order.do) {

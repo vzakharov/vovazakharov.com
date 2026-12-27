@@ -1,11 +1,11 @@
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
   beyondOf,
   doorFrame,
-  type Emptied,
   type Facing,
   farSideOf,
   type Pose,

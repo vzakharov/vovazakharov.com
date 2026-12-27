@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Sold } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { mazeDoored, wallsAround } from './doorway';
@@ -17,7 +18,7 @@ import {
 } from './restroom';
 import { type Room, roomKey, stepped, STEPS } from './room';
 import { opens, parent } from './rooms';
-import { endsOf, lotSign, type Sold } from './sale';
+import { endsOf, lotSign } from './sale';
 import { eastKind, openingsOf, southKind } from './wall-kinds';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];

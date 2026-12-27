@@ -1,6 +1,6 @@
-import { type Altered, roomKey, type Takeable } from '@/cube/entities/world';
-
-import type { WorldLink } from './world-link';
+import type { Altered } from '@/cube/entities/ledger';
+import { roomKey, type Takeable } from '@/cube/entities/world';
+import type { WorldLink } from '@/cube/features/link';
 
 /** What tells one thing lying in a room from another there. */
 export const thingKey = ({ as, room }: Takeable): string =>

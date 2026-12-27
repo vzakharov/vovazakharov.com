@@ -20,6 +20,7 @@ import {
   bearingOf,
   bodiesHeard,
   createSoundscape,
+  type Ears,
   heardFrom,
   type LetGo,
   type SoundCue,
@@ -43,6 +44,8 @@ import { type Telephone, telephone } from './telephone';
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
   phone: Telephone;
+  /** Where an arcade machine is heard. */
+  arcade: Ears;
   footfall: (cue: SoundCue) => void;
   /** Told every frame whether the page says a gift is in, which chimes once. */
   gift: (isSaid: boolean) => void;
@@ -181,6 +184,7 @@ export function hear(
 
   return {
     phone,
+    arcade: pick(scape, 'speaker', 'outlet'),
     footfall: (cue) => {
       scape.cue(cue);
     },
