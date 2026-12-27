@@ -41,6 +41,7 @@ import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
 import { heldOn } from './held-board';
+import { layAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -163,6 +164,7 @@ export function mountCube(
     uploadedTaken = off;
     uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
+    layAhead(mesh.rooms.values(), now()).catch(onError);
   };
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */
@@ -301,6 +303,7 @@ export function mountCube(
   };
 
   const begin = async (): Promise<void> => {
+    layAhead([inEyeRoom(start)], now()).catch(onError);
     const created = await createRenderer(canvas, shaderOf, onError);
     if (disposed) {
       created?.dispose();

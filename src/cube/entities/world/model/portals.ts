@@ -1,6 +1,7 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import type { RolledMaze } from './maze';
+import type { GridSquare } from './maze-bends';
 import {
   hasPortals,
   headCount,
@@ -12,8 +13,16 @@ import {
   portalCount,
   PORTALS,
 } from './portal-counts';
-import { numberOf, tileNumbered, tileOf, wallOfTile } from './portal-tiles';
+import {
+  numberOf,
+  squareOfTile,
+  tileNumbered,
+  tileOf,
+  tilesOf,
+  wallOfTile,
+} from './portal-tiles';
 import type { Cell, Floored, InRoomOf } from './room';
+import { squareKey } from './told-walls';
 import { type DoorWall, isInnerWall, isSameWall } from './wall-frame';
 
 /**
@@ -181,6 +190,27 @@ export function ledTo(
 ): Listed | null {
   const active = activeOf(rolled, familyAt(familyOf(portal)), epochOf(epochMs));
   return isSame(active, portal) ? null : active;
+}
+
+/**
+ * The squares of rooms the portals of `square` lead into at `epochMs`, each once.
+ * No wall is asked for, theirs or the far ones', so it tells what is worth
+ * laying before anything is.
+ */
+export function squaresLedTo(
+  rolled: RolledMaze,
+  square: GridSquare,
+  epochMs: number,
+): GridSquare[] {
+  const { n } = square;
+  if (!hasPortals(n)) return [];
+  const count = portalCount(n);
+  const found = tilesOf(square)
+    .map((tile) => numberOf(rolled, n, tile))
+    .filter((number) => number < count)
+    .flatMap((number) => ledTo(rolled, { n, number }, epochMs) ?? [])
+    .map((far) => squareOfTile(far.n, tileNumbered(rolled, far.n, far.number)));
+  return [...new Map(found.map((far) => [squareKey(far), far])).values()];
 }
 
 /**

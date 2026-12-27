@@ -1,9 +1,13 @@
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
 import type { RolledMaze } from './maze';
+import type { GridSquare } from './maze-bends';
 import { DEEPEST_FLOOR } from './maze-dice';
+import { CELL_SIDE } from './maze-lens';
+import { cornerOf } from './maze-owners';
 import { farRoom, type Wall } from './maze-regions';
 import { type Cell, isRoom } from './room';
+import { squareHolding } from './told-walls';
 
 /**
  * How many rooms across a tile of a floor is, as a power of two and as a number.
@@ -16,6 +20,22 @@ export const tileOf = ({ x, y }: Cell): Cell => ({
   x: x >> TILE_LEVEL,
   y: y >> TILE_LEVEL,
 });
+
+/** How many tiles across a square of rooms is. */
+const TILES_ACROSS = CELL_SIDE / Number(TILE);
+
+/** The tiles of `square`. */
+export const tilesOf = ({ at }: GridSquare): Cell[] => {
+  const first = tileOf(cornerOf(at));
+  return Array.from({ length: TILES_ACROSS * TILES_ACROSS }, (_, i) => ({
+    x: first.x + BigInt(i % TILES_ACROSS),
+    y: first.y + BigInt(Math.floor(i / TILES_ACROSS)),
+  }));
+};
+
+/** The square of rooms that `tile` of floor `n` is in. */
+export const squareOfTile = (n: number, { x, y }: Cell): GridSquare =>
+  squareHolding({ n, x: x << TILE_LEVEL, y: y << TILE_LEVEL });
 
 /** How many bits number a floor's tiles east, and south as many. */
 const tileBits = (n: number): bigint => BigInt(n - 1) - TILE_LEVEL;

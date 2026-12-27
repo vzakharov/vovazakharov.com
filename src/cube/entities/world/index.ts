@@ -87,6 +87,7 @@ export {
 export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
 export { maze, type RolledMaze } from './model/maze';
 export { type Arm, cellsAt, type Edge } from './model/maze-arms';
+export type { GridSquare } from './model/maze-bends';
 export { DEEPEST_FLOOR, type Sown } from './model/maze-dice';
 export { CELL_SIDE } from './model/maze-lens';
 export {
@@ -125,7 +126,7 @@ export {
 } from './model/portal';
 export { hasPortals, PORTALS } from './model/portal-counts';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { portalLaw, portalsOf } from './model/portals';
+export { portalLaw, portalsOf, squaresLedTo } from './model/portals';
 export type {
   EyeRaised,
   Gazing,
@@ -221,6 +222,7 @@ export {
   suitesOf,
 } from './model/suite';
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';
+export { squareHolding, squareKey, wallsToTell } from './model/told-walls';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { eastKind } from './model/wall-kinds';

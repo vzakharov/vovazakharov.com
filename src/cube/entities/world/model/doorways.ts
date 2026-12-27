@@ -39,7 +39,7 @@ import type { Cell } from './room';
  * `wall`, or a doorway cut into a wall — a `door`, closed until opened, or a
  * `gap`, a missing wall nobody can tell from a passage.
  */
-const WALL_KINDS = ['wall', 'passage', 'door', 'gap'] as const;
+export const WALL_KINDS = ['wall', 'passage', 'door', 'gap'] as const;
 export type WallKind = (typeof WALL_KINDS)[number];
 
 /** Whether a body walks and an eye sees through a wall of `kind` as it stands. */
@@ -108,15 +108,19 @@ function isNear(wall: number, isOpen: (wall: number) => boolean): boolean {
   return false;
 }
 
-export type Doorways = {
+/** What tells the kind of any wall of any floor. */
+export type Cutter = {
+  /** What the maze and its doorways alone cut `wall` as. */
+  cutKind: (n: number, wall: Wall) => WallKind;
+};
+
+export type Doorways = Cutter & {
   /** How far down an arm its doorway is, but where that place has no wall for it. */
   doorwayAlong: (arm: Arm) => bigint;
   /** The one doorway of an arm: null where none of the places tried has a wall far enough round. */
   doorwayOf: (arm: Arm) => ArmDoorway | null;
   /** The doorways inside the region of `cell`, by their walls' `wallSpot`. */
   doorwaysIn: (n: number, cell: Cell) => ReadonlyMap<number, Cut['kind']>;
-  /** What the maze and its doorways alone cut `wall` as. */
-  cutKind: (n: number, wall: Wall) => WallKind;
 };
 
 export function doorways(

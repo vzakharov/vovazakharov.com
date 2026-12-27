@@ -7,7 +7,6 @@ import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 import {
   type DoorWall,
   maze,
-  portalLaw,
   type Room,
   roomKey,
   type Sown,
@@ -83,12 +82,12 @@ export function openPortalsNear(
   reach: number,
   onError: (error: Error) => void,
 ): NearSearch {
-  let law: string | null = null;
-  /** What the answers hold for, told at the first question: the law reads a floor's walls. */
-  const lawful = (): string => {
-    const rolled = maze({ seed, maze: pick });
-    return (law ??= `${rolled.number} ${portalLaw(rolled)}`);
-  };
+  const world = { seed, maze: pick };
+  /** The maze's law, which the worker tells: reading it off takes longer than a frame. */
+  const law = Promise.withResolvers<string>();
+  /** What the answers hold for. */
+  const lawful = async (): Promise<string> =>
+    `${maze(world).number} ${await law.promise}`;
   const known = new Map<string, DoorWall | null>();
   const begun = new Set<string>();
   const worker = theSearcher();
@@ -113,30 +112,32 @@ export function openPortalsNear(
     keeps = false;
   };
 
-  const rowKey = (room: Room) => {
+  const rowKey = async (room: Room) => {
     const { x, y } = keptPlace(room);
-    return [lawful(), reach, room.n, x, y];
+    return [await lawful(), reach, room.n, x, y];
   };
 
   const recall = async (room: Room): Promise<unknown> => {
     const opened = await kept();
     if (opened === undefined) return undefined;
+    // Before the transaction, which closes at the first wait that is not its own.
+    const key = await rowKey(room);
     const store = opened.transaction(NEAR, 'readonly').objectStore(NEAR);
-    return answer<unknown>(store.get(rowKey(room)));
+    return answer<unknown>(store.get(key));
   };
 
   const keep = async (room: Room, wall: DoorWall | null): Promise<void> => {
     const opened = await kept();
     if (opened === undefined) return;
-    const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     const { n } = room;
     const row: Row = {
-      world: lawful(),
+      world: await lawful(),
       reach,
       n,
       ...keptPlace(room),
       wall: wall === null ? null : keptWall(wall),
     };
+    const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     store.put(row);
     await committed(store.transaction);
   };
@@ -152,14 +153,22 @@ export function openPortalsNear(
       onError(new Error(`portal search: ${found.failed}`));
       return;
     }
+    if ('law' in found) {
+      law.resolve(found.law);
+      return;
+    }
     known.set(roomKey(found.room), found.wall);
     keep(found.room, found.wall).catch(refused);
   });
   asking.start();
 
-  const search = (room: Room): void => {
-    const question: NearAsked = { room, seed, maze: pick, reach };
+  const ask = (question: NearAsked): void => {
     asking.postMessage(question, []);
+  };
+  ask({ ...world, room: null });
+
+  const search = (room: Room): void => {
+    ask({ ...world, room, reach });
   };
 
   const recalled = async (room: Room): Promise<void> => {

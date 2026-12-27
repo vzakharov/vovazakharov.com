@@ -19,7 +19,7 @@ import {
   plantedAtlas,
   sideWithin,
 } from '../../chart';
-import { drawingOf } from '../../drawing';
+import { drawingOf, type Laying } from '../../drawing';
 import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
@@ -63,6 +63,7 @@ export type AtlasCopy = {
 };
 
 type AtlasProps = Charting &
+  Laying &
   WithLots &
   WithChildren & {
     copy: AtlasCopy;
@@ -80,6 +81,7 @@ type AtlasProps = Charting &
 export function Atlas({
   here,
   lots,
+  isLaid,
   copy,
   touch,
   onWhole,
@@ -150,7 +152,7 @@ export function Atlas({
         return shows;
       },
     });
-    const draw = drawingOf(store, lots);
+    const draw = drawingOf(store, lots, isLaid);
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;
@@ -204,7 +206,7 @@ export function Atlas({
       cancelAnimationFrame(frame);
       installed.dispose();
     };
-  }, [here, lots]);
+  }, [here, lots, isLaid]);
 
   const handlers = useMemo(
     () =>

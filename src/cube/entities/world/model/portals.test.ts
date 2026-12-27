@@ -19,8 +19,10 @@ import {
   portalsOf,
   portalTarget,
   shutUntil,
+  squaresLedTo,
 } from './portals';
 import { isRoom } from './room';
+import { squareHolding, squareKey } from './told-walls';
 
 const SEEDS = ['1', '8675309', '42'];
 const { first, last, periodMs } = PORTALS;
@@ -281,5 +283,39 @@ describe('a deep floor’s portals', () => {
     }
     const ms = (performance.now() - start) / probes;
     assert.ok(ms < 600, `${ms} ms a portal and its target`);
+  });
+});
+
+describe('squaresLedTo', () => {
+  const rolled = maze({ seed: '42', maze: 0 });
+  const epochMs = during(77);
+
+  it('holds the room each portal of a square leads to, and nothing more', () => {
+    const n = 8;
+    const led = new Map<string, Set<string>>();
+    for (const portal of portalsOf(rolled, n)) {
+      const target = portalTarget(rolled, portal, -1, epochMs);
+      if (target === null) continue;
+      const from = squareKey(squareHolding(portal.wall));
+      const to = squareKey(squareHolding(target.portal.wall));
+      led.set(from, (led.get(from) ?? new Set()).add(to));
+    }
+    assert.ok(led.size > 0);
+    for (const x of [0n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]) {
+      for (const y of [0n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]) {
+        const square = { n, at: { x, y } };
+        assert.deepEqual(
+          squaresLedTo(rolled, square, epochMs)
+            .map((far) => squareKey(far))
+            .toSorted(),
+          [...(led.get(squareKey(square)) ?? [])].toSorted(),
+        );
+      }
+    }
+  });
+
+  it('is none on a floor without portals', () => {
+    const square = { n: 5, at: { x: 0n, y: 0n } };
+    assert.deepEqual(squaresLedTo(rolled, square, epochMs), []);
   });
 });

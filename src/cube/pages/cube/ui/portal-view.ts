@@ -28,6 +28,7 @@ import {
   type RoomsInView,
 } from './cube-mesh';
 import { cctvQuadsIn } from './going-on';
+import { layAhead } from './maze-ahead';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -87,8 +88,15 @@ export function createPortalView({
   let building: string | null = null;
   let pending = Promise.resolve();
 
-  const show = async (key: string, way: Facing, far: Facing): Promise<void> => {
+  const show = async (
+    key: string,
+    way: Facing,
+    far: Facing,
+    epochMs: number,
+  ): Promise<void> => {
     const frame = poseIn(roomBeyond(far));
+    await layAhead([frame], epochMs);
+    if (building !== key) return;
     const mesh = await build(frame, copy, lots(), null, far);
     const rooms = mesh.faces(null, emptied());
     // The far floor's own shader too, which the eye sees through on arrival.
@@ -112,7 +120,7 @@ export function createPortalView({
       const key = `${wayKey(way)}>${wayKey(far)}`;
       if (shown?.key !== key && building !== key) {
         building = key;
-        pending = show(key, way, far).catch(onError);
+        pending = show(key, way, far, epochMs).catch(onError);
       }
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);

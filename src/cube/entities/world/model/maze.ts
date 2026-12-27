@@ -15,6 +15,7 @@ import {
 import { lenses } from './maze-lens';
 import { owners } from './maze-owners';
 import { type Regions, regions } from './maze-regions';
+import { type Told, toldFirst } from './told-walls';
 
 /**
  * A world's floors as they are laid: regions, the arms they meet on, and the
@@ -27,6 +28,7 @@ export type RolledMaze = Dice &
   Regions &
   Arms &
   Doorways &
+  Told &
   WithNumber;
 
 /** A maze laid by `dice`, with `fixed` for what no pick of a maze changes. */
@@ -37,13 +39,15 @@ export function laidBy(
 ): RolledMaze {
   const land = regions(dice.bent, owners(lenses(dice.push)));
   const crosses = arms(dice.bent, land);
+  const cut = doorways(dice.bent, land, crosses);
   return {
     number,
     ...dice,
     ...fixed,
     ...land,
     ...crosses,
-    ...doorways(dice.bent, land, crosses),
+    ...cut,
+    ...toldFirst(cut),
   };
 }
 
