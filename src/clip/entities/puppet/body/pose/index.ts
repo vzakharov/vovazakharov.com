@@ -1,3 +1,10 @@
+/**
+ * How the puppet holds itself: a pose is where each joint is, a build the
+ * body's proportions. Joints are in the puppet's own units from the base of the
+ * neck, x right and y down; `L` and `R` are the viewer's. A named pose is for
+ * the standard build until `fitted` to another.
+ */
+
 export {
   armOf,
   type Build,

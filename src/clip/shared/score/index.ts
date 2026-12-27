@@ -1,3 +1,10 @@
+/**
+ * The song as the picture follows it: its sections, pulse, kicks and words, and
+ * how wide the singer's jaw hangs on a note. Times are seconds into the song,
+ * negative through the film's opening; `filmTime` turns one into the film's
+ * own.
+ */
+
 export { CHANT, VERSE_CALLS } from './calls';
 export { ENERGY_RATE } from './energy';
 export { punch } from './hits';
