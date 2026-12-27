@@ -41,8 +41,10 @@ barrel starts being a group. One function has a JSDoc of its own that says all
 there is to say; two have nothing that says what they are together. That is half
 the barrels and nearly every function behind one.
 
-**240 docstrings: 235 new, 5 rewritten.** 211 are on an `index.ts`, 27 on an
-`index.node-safe.ts`, 2 on an `index.server-only.ts`. 49 of the barrels stand
+**302 docstrings: 297 new, 5 rewritten**, counted again once #331 had landed
+with the arcade and `sound`: 570 barrels in all, the 302 holding 95% of the
+functions as the 240 above did. 273 are on an `index.ts`, 27 on an
+`index.node-safe.ts`, 2 on an `index.server-only.ts`. Many of the barrels stand
 over a single module, and are in like the others: such a module can be hundreds
 of lines behind two exports, and its own header speaks to whoever edits it, not
 to whoever is choosing a door.
@@ -229,39 +231,40 @@ A sentence or two where that is all there is to say:
    - `clip/pages/horowo-clip` and `island/pages/island` stay as they are.
 5. **Switch the rule on.**
 
-## Seven writers at once
+## Nine writers at once
 
-The apps holding round 1 run to some 250,000 lines, more than one session can
+The apps holding round 1 run to some 300,000 lines, more than one session can
 hold, so splitting them buys accuracy as well as time: each writer keeps its own
 part's code in view while it writes.
 
 **The shared ground goes first, in the main session**: `kernel`, `shell`,
-`backend`, `gpu`, `dice`, `nature` and `blog`, 31 barrels. Every other part
-imports from these and none of them imports back, and once committed they are
-the 31 examples the other writers take the voice from.
+`backend`, `gpu`, `dice`, `sound`, `nature` and `blog`, 33 barrels. Every other
+part imports from these and none of them imports back, and once committed they
+are the 33 examples the other writers take the voice from.
 
-**Then seven parts, all at the same time**, the apps being the first cut and the
-two largest split once more by layer:
+**Then nine parts, all at the same time**, the apps being the first cut and the
+three largest split once more by layer:
 
 | Part            | What is in it                                                     | Barrels |
 | --------------- | ----------------------------------------------------------------- | ------- |
-| Cube, below     | `cube`'s `shared` and `entities`, `cube-backend`, `hide-and-seek` | 30      |
-| Cube, above     | `cube`'s `features`, `widgets` and `pages`                        | 41      |
+| Arcade, below   | `arcade`'s `shared` and `entities`                                | 21      |
+| Arcade, above   | `arcade`'s `features`, `widgets` and `pages`                      | 30      |
+| Cube, below     | `cube`'s `shared` and `entities`, `cube-backend`, `hide-and-seek` | 33      |
+| Cube, above     | `cube`'s `features`, `widgets` and `pages`                        | 47      |
 | Meadow, below   | `mushrooms`' `shared` and `entities`                              | 22      |
 | Meadow, above   | `mushrooms`' `features`, `widgets` and `pages`                    | 25      |
 | Clip            | `clip`                                                            | 27      |
 | Sites           | `music`, `maya`, `basilisk`, `unsquatted`, `vova`                 | 39      |
 | Island and rest | `island`, `board`, `tsim-demo`, `origami`                         | 25      |
 
-Leaving the shared ground and `scene` aside, a single import crosses between two
-of these parts anywhere but inside the two split apps. There the upper half
-leans on the lower, 429 imports in cube and 364 in the meadow, against 54 and
-none the other way. That costs little: a docstring names its neighbour by the
+Leaving the shared ground and `scene` aside, almost no import crosses between
+two of these parts anywhere but inside the split apps. There the upper half
+leans on the lower. That costs little: a docstring names its neighbour by the
 folder's name, and that exists before anyone has described it.
 
 **Each writer** is a subagent on this session's own model, in a worktree of its
 own (`.claude/skills/go/delegation.md` § "Launching"). It starts from the commit
-holding `barrels.md`, the rule and the ground's 31, reads those, writes its
+holding `barrels.md`, the rule and the ground's 33, reads those, writes its
 part, runs the check below on it, and commits once. It hands back what the main
 session cannot see in the diff: the slices it could not put in a sentence, every
 border it drew with a slice outside its part, and any existing JSDoc it found to
@@ -269,19 +272,19 @@ be false, which it leaves alone.
 
 **The main session then does what no writer can:**
 
-- reads all 240 together, folder by folder, without the code — at 320 characters
-  each they come to some 20,000 tokens — for one voice, and for two that could
+- reads all 302 together, folder by folder, without the code — at 320 characters
+  each they come to some 25,000 tokens — for one voice, and for two that could
   be swapped;
 - puts each border beside what the other side says of it, and settles against
   the code any two that disagree;
 - checks against the code every unit, frame or rule a docstring states, since
   that is the kind of sentence a caller acts on;
 - reads the 29 suffixed ones together, against the test above;
-- runs the lint once over everything, since seven type-aware runs at once would
+- runs the lint once over everything, since nine type-aware runs at once would
   not fit this machine.
 
 Each part lands as one squashed commit, so the branch reads as a dozen commits
-rather than 240.
+rather than 302.
 
 **On the same model, not a cheaper one**: `delegation.md` keeps a sub-task that
 needs judgement in the session, and here the judgement is the whole of the work.
@@ -301,20 +304,17 @@ will have moved: `/go` counts again when it starts, and once more after
 `/finalize` merges `main`, and whatever is new is written by whoever has its
 part.
 
-**#331, the arcade, is finalized against today's `main` and should land first.**
-It adds 60 barrels of round 1's size and brings two more up to it, so the total
-goes to about 300 and the arcade becomes an eighth part. The other way round,
-#331 would owe those 62 before it could pass lint, in a PR that is otherwise
-done.
+**#331, the arcade, landed first**, so round 1 describes the arcade along with
+the rest.
 
 The rest are drafts, and each owes a few when it next merges `main`: #249 ten,
 #278 six, #287 five, #225 three. A PR that edits a described barrel's first
-lines gets a small conflict there; #249, #278, #287, #306, #331 and #334 edit
-barrels of round 1.
+lines gets a small conflict there; #249, #278, #287, #306 and #334 edit barrels
+of round 1.
 
 ## Left for a look after round 1
 
-The barrels over one function (122) and over none (100), and
+The barrels over one function (156) and over none (112), and
 `index.test-only.ts`. Whether they get docstrings at all is the operator's call
 once round 1 can be read; nothing is filed for it. Among those over none are the
 five cube theme families (`edge`, `leisure`, `laboratory`, `dwelling`,
@@ -326,8 +326,8 @@ five cube theme families (`edge`, `leisure`, `laboratory`, `dwelling`,
   importers and mechanics limits that to a change of the noun itself, and
   `barrels.md` asks for the reread. The rule arrives once a session, at the
   first barrel opened, not again at each edit.
-- **Seven writers cost more tokens than one would**, each reading the convention
-  and the 31 examples for itself. One writer would instead forget the first
+- **Nine writers cost more tokens than one would**, each reading the convention
+  and the 33 examples for itself. One writer would instead forget the first
   slices by the time it reached the last.
 - Nothing ships: the squash is a `docs:`, which deploys no site.
 
@@ -360,5 +360,6 @@ five cube theme families (`edge`, `leisure`, `laboratory`, `dwelling`,
    happened to need, so there are only two things to say of it, the suffix's
    meaning and a list of its exports, and both are banned above. Or (b) describe
    them too, and accept lists.
-2. **Which lands first**: (a, recommended) #331, and round 1 describes the
-   arcade along with the rest; or (b) this PR, and #331 describes its own 62.
+2. **Which lands first**: (a, recommended, and how it went) #331, and round 1
+   describes the arcade along with the rest; or (b) this PR, and #331 describes
+   its own 62.
