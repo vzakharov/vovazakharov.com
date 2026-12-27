@@ -10,7 +10,7 @@ Neither `and finalize` nor `and merge` was typed, so nothing here was vetted, ma
 
 1. **Vova:** `/handle claude/cv-print-leftovers-tshfse`
 
-   **Agent:** no plan on the branch, so the review lane ran over two unanswered comments on PR 337. Both were worked and answered on GitHub (§ 4). While the polish pass ran, an interim message said that splitting the CV print across runners would not help. The final report put two questions to him: whether PDFs should print with scripts blocked, and whether to speed vet up in a separate PR (verbatim in Last agent turn).
+   **Agent:** no plan on the branch, so the review lane ran over two unanswered comments on PR 337. Both were worked and answered on GitHub (§ 4). While the polish pass ran, an interim message said that splitting the CV print across runners would not help. The final report put two questions to him: whether PDFs should print with scripts blocked (recommended, before the merge), and whether to speed vet up in a separate PR.
 
 2. **Vova**, after the session was parked:
 
@@ -18,7 +18,7 @@ Neither `and finalize` nor `and merge` was typed, so nothing here was vetted, ma
    >
    > 2 yeah once we merge this for sure. The approach to vet should be the same as it is in vitest —changed
 
-   **Agent:** explained which scripts, blocked them (d83754b4dd), and left the vet change for after the merge.
+   **Agent:** explained which scripts, blocked them (d83754b4dd), and left the vet change for after the merge, naming one catch: tests that read files or run a command import nothing they check, so it would run those on every vet and pick the rest by imports (verbatim in Last agent turn).
 
 The rest of the turns were the polish subagent's report and the keepalive.
 
@@ -75,7 +75,7 @@ The estimate stands as set, since the work it covers was all done here: 5.5 h se
 
 Wait for the operator. Nothing on this branch is pending but `/finalize`, when he asks for it.
 
-**Once the PR has merged**, through `/task` on a new branch: "yeah once we merge this for sure. The approach to vet should be the same as it is in vitest —changed". That means vet runs only the tests whose imports reach a file the branch changed, starting from the timings in § 7. Some tests read files or run a script instead of importing what they cover (`scripts/line-limit.test.ts`, `scripts/type-overlap-check.test.ts`), so imports alone would skip them wrongly. How those are picked is still to be settled.
+**Once the PR has merged**, through `/task` on a new branch: "yeah once we merge this for sure. The approach to vet should be the same as it is in vitest —changed". That means vet runs only the tests whose imports reach a file the branch changed, starting from the timings in § 7. Some tests read files or run a script instead of importing what they cover (`scripts/line-limit.test.ts`, `scripts/type-overlap-check.test.ts`), so imports alone would skip them wrongly. The agent proposed running those on every vet and picking the rest by imports; Vova has not answered that yet.
 
 ## Last agent turn
 
@@ -84,16 +84,15 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Both your comments on [the PR](https://github.com/vzakharov/vovazakharov.com/pull/337) are dealt with, Vova, and everything is pushed. I haven't run the full vet, only the checks this change touches.
+Scripts are now blocked while a PDF prints, and it's pushed and answered on the PR. Last bit: updating the parked summary so it matches your answers.
 
-**Old PDFs:** a PDF is now reprinted when its built page changes, so nobody has to remember to list every source file. On a real build, swapping one font file marked all four CVs for reprinting. Enlarging the type failed the page limit, at 13 and 14 pages, which is less a CV than a saga.
+1. **The scripts** are the JavaScript every page loads: Next and React's own code, which makes the theme switch and the menus work, plus the visitor counter. None of it draws anything that lands on paper. The comparison skips it because Next renames those files whenever unrelated code changes, and every rename would reprint the lot.
 
-Now and then Google packs the same font differently for one build, and that site then reprints all its PDFs for nothing. It costs under a minute of the deploy and never leaves an old PDF up.
+   You left it to me, so I blocked them while a PDF prints, in d83754b4dd. All 8 of vova's PDFs come out the same as before. I also planted a script that scrawls a line across the top of a built CV: it prints without the block and vanishes with it.
 
-**Splitting the CVs across runners:** it wouldn't speed anything up. All four already print together in about 3 seconds, and each extra runner needs 17–28 seconds just to get dressed.
+2. **Vet like `vitest --changed`**: agreed, in its own PR after this one merges. The island's rivers would then hold up vet only when a change reaches the island's code, instead of delaying every CV like leaves on the line.
 
-Two things for you to decide, neither urgent:
+   There's one catch to settle there. `vitest --changed` follows imports, and some of our tests import nothing they check. The 400-line limit test reads every file in the repo, for example, and the type-overlap test runs a command. By imports alone they'd be skipped exactly when they matter. I'd run those on every vet, since the ones I know of are quick, and pick the rest by imports.
 
-1. **Should PDFs print with scripts blocked?** The page comparison ignores scripts, so if a script ever drew something that prints, a later change to it would leave the old PDF up. Blocking them is a one-header change, and all 41 printed pages come out the same with it. The catch is that anything a script did draw would then be missing from the PDF, with no warning. I'd do it, and before the merge, since it makes every PDF reprint once and this PR already does that. [The proposal is on the PR](https://github.com/vzakharov/vovazakharov.com/pull/337#discussion_r5062429274).
-2. **Should I speed vet up in a separate PR?** The test suite takes 10 to 12½ minutes, and about half of that is one test of the island's rivers. Every other check that runs beside the suite finishes in about 3 minutes. I'd first see whether that test can be made cheaper, and otherwise run it only on request, like the mushroom meadow's tests.
+[This PR](https://github.com/vzakharov/vovazakharov.com/pull/337) is pushed, with nothing left open on it. It still needs the full vet, which `/finalize and merge` runs before merging.
 ```
