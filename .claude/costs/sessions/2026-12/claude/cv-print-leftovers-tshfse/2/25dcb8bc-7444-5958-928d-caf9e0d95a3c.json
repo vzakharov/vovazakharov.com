@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 11878,
+    "inputTokens": 11882,
     "cacheWrite5mTokens": 204687,
-    "cacheWrite1hTokens": 669354,
-    "cacheReadTokens": 18421802,
-    "outputTokens": 127705,
-    "thinkingTokens": 41006,
-    "responses": 95,
-    "costUsd": 12.602609259999996
+    "cacheWrite1hTokens": 674983,
+    "cacheReadTokens": 19000173,
+    "outputTokens": 131299,
+    "thinkingTokens": 41685,
+    "responses": 97,
+    "costUsd": 12.835211459999995
   },
   "estimate": {
-    "at": "2026-12-26T19:14:46.072Z",
+    "at": "2026-12-27T16:42:12.654Z",
     "subjectLine": "chore: tell a stale PDF by its built page, not a list of source files",
     "parts": [
       {
-        "hours": 5.0,
+        "hours": 5.5,
         "grade": "senior",
         "role": "developer",
-        "comment": "Rework of a build cache's staleness rule: finding every input a printed page loads, proving the hash steady across real deploys, retiring three sites' source lists"
+        "comment": "Rework of a build cache's staleness rule: finding every input a printed page loads, proving the hash steady across real deploys, retiring three sites' source lists, and blocking page scripts while a page prints"
       },
       {
         "hours": 1.5,
         "grade": "middle",
         "role": "qa",
-        "comment": "Hash compared over a dozen real exports, plus font, image and stylesheet changes checked end to end through the CV page ceiling"
+        "comment": "Hash compared over a dozen real exports; font, image, stylesheet and script changes checked end to end through the CV page ceiling and a print-by-print comparison"
       },
       {
         "hours": 0.5,
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkD5TQuFKf18ijpjYzg",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T19:10:06.480Z",
-  "lastResponseAt": "2026-12-27T16:40:48.229Z",
+  "lastResponseAt": "2026-12-27T16:42:51.823Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 10.282942400000001,
   "ownTurns": {
-    "inputTokens": 113,
+    "inputTokens": 117,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 669354,
-    "cacheReadTokens": 11675868,
-    "outputTokens": 78656,
-    "thinkingTokens": 27549,
-    "responses": 56,
-    "costUsd": 9.263577599999996
+    "cacheWrite1hTokens": 674983,
+    "cacheReadTokens": 12254239,
+    "outputTokens": 82250,
+    "thinkingTokens": 28228,
+    "responses": 58,
+    "costUsd": 9.496179799999995
   },
   "subagents": {
     "inputTokens": 50,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 10039,
+      "inputTokens": 10043,
       "cacheWrite5mTokens": 204687,
-      "cacheWrite1hTokens": 669354,
-      "cacheReadTokens": 18375836,
-      "outputTokens": 125144,
-      "thinkingTokens": 41006,
-      "responses": 88,
-      "costUsd": 12.600685199999996
+      "cacheWrite1hTokens": 674983,
+      "cacheReadTokens": 18954207,
+      "outputTokens": 128738,
+      "thinkingTokens": 41685,
+      "responses": 90,
+      "costUsd": 12.833287399999994
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 1839,
@@ -135,16 +135,16 @@
           "Bash": 1
         },
         "estimatedTokens": 11766,
-        "estimatedUsd": 0.1506138
+        "estimatedUsd": 0.15532020000000002
       },
       "billedUsd": 0.504582
     }
   ],
   "telemetry": {
-    "events": 95,
-    "matched": 82,
-    "matchedTableUsd": 11.925832399999997,
-    "matchedEventUsd": 11.925832399999997,
+    "events": 96,
+    "matched": 83,
+    "matchedTableUsd": 12.044162799999997,
+    "matchedEventUsd": 12.044162799999997,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 1839,
@@ -177,7 +177,7 @@
         "costUsd": 0.1702708
       }
     },
-    "lastAt": "2026-12-27T16:40:52.689Z"
+    "lastAt": "2026-12-27T16:42:12.552Z"
   },
   "operatorWords": {
     "chat": 19,
@@ -191,11 +191,11 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 559,
+    ".md": 560,
     ".yml": 30,
-    ".json": 30,
+    ".json": 36,
     ".yaml": 28,
     ".sh": 18,
-    ".ts": 233
+    ".ts": 262
   }
 }
