@@ -12,7 +12,9 @@ None were stated in this session.
 
 2. **Operator:** "Frankly I don’t understand why you stopped to ask. Wasn’t the instruction in that case to /sync-branch?"
 
-   **Agent:** agreed that it was, and ran it: merged `main`, resolved the conflicts, renamed the schemas `main` brought, vetted, refreshed the squash proposal (its last interim message is in Last agent turn)
+   **Agent:** agreed that it was, and ran it: merged `main`, resolved the conflicts, renamed the schemas `main` brought, vetted green, refreshed the squash proposal, and reported it with a table of the call made per file (verbatim in Last agent turn)
+
+The operator has not replied since. The cache keepalive's last wake parked the session again.
 
 ## Intent
 
@@ -31,9 +33,9 @@ To have the branch current with `main` and verified, without being asked for a y
 
 ## State
 
-Checked at 2026-12-27T16:54Z.
+Checked at 2026-12-27T17:50Z.
 
-- **Branch** — `claude/zod-schema-names`, contains `origin/main` at 66c1e6c90, last commit before this summary 2c4416407, pushed, tree clean.
+- **Branch** — `claude/zod-schema-names`, contains `origin/main` at 66c1e6c90, last commit before this summary's latest edit a6bd8bd46, pushed, tree clean.
 - **PR** — 334, open, draft, based on `main`, mergeable. No reviews; `/finalize` has not run and there is no attestation.
 - **Vet** — green on f6fd64f52, https://github.com/vzakharov/vovazakharov.com/actions/runs/52138789439. The commits after it touch only `docs/remove-before-merging/` and the cost row.
 - **Plan** — `docs/plans/zod-schema-names.completed.md`.
@@ -58,39 +60,31 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-You're right, the instruction was `/sync-branch`. `/check-merge` run on its own hands an interacting advance to the base-advanced rules, and those say to sync, with vet. I put the "report a conflicting PR, don't fix it" line above that, but it only covers sessions that were invoked for something else. Doing the sync now.
+Green. Yesterday's parked summary still says the merge is waiting for an answer, which would mislead whoever picks it up next, so I'm rewriting it before I finish.
 
-Same picture as yesterday, so I'm merging and committing the conflicts exactly as git left them.
+`main` is merged into `claude/zod-schema-names`, vet is green ([run](https://github.com/vzakharov/vovazakharov.com/actions/runs/52138789439)), and [PR 334](https://github.com/vzakharov/vovazakharov.com/pull/334) is mergeable again. You shouldn't have had to ask twice, Vova.
 
-That's odd: no conflicts reported and only one commit ahead. I'm checking what actually happened before building on it.
+**What to review:** 8249eee28 holds only the conflict resolution; open it from the PR's Commits tab. In every file I kept `main`'s code and gave it this branch's names:
 
-The merge never took. That commit holds only this session's cost file, under a message that isn't true. It's local and mine, so I'll undo it once I know why git declined.
+| File | What I did |
+|---|---|
+| `backend-protocol/ledger.ts` | Took the new lot, score and game schemas; kept `undone` once, since both sides had it |
+| `backend-protocol/world.ts` | Added the `record` command; the four commands above it were duplicates |
+| `backend-protocol/index.ts`, `ledger.test.ts` | Kept both sides' imports, and `main`'s wording of one test |
+| `entities/ledger/model/ledger.ts` | `main`'s `standing` helper replaces the old lookup |
+| `app/live/world.ts` | Dropped what `main` moved to `parts.ts` |
+| `rehearsal-rig.ts` | Dropped what `main` moved to `rehearsal-page.ts` |
+| `link/model/world.ts`, `fake-world.ts` | Took the arcade seats and the new import path for `Identity` |
+| `account/model/stored.ts` | Took the new import path for the identity schemas |
 
-The cause is simple: the cost ledger had staged its own file, and git won't merge over staged changes. I'm checking how the ledger expects that file to be committed.
+**Other changes**
+- **New schemas:** the 19 that came with the arcade are now `fooSchema` too, in f6fd64f52.
+- **Nothing of `main`'s was lost:** of the 871 code files it changed, 843 are identical here and the other 28 differ only in schema names.
+- **Squash message:** I removed the schema count, because every merge from `main` would make it wrong.
 
-Now it's a real merge, with the ten expected conflicts. I'll commit them raw.
+**Still open**
+- Nobody has tried the cube in a browser since the merge, and that QA item was already unticked.
+- The PR description still says 261 schemas were renamed; it's now 280.
 
-Every decision holds up as "`main`'s code, this branch's names". I'm resolving the hunks one by one.
-
-Now the rig, where `main` only moved code out, and two imports in `live/world.ts` that left along with `SAID`.
-
-No markers left, and `live/world.ts` now differs from `main` only in names. Committing the resolution on its own, then checking what else broke.
-
-The hook objected to `tee` writing a log file, so I'm splitting this into a commit and a plain redirect to `tmp/`.
-
-The damage is confined to five files that still ask for old names. I'll fix those by hand, then let the rename script, which goes by type, find the newcomers nobody imports by a broken name.
-
-My pattern skipped the spreads, since `...COIN` looks like a property access to it. Fixing those two and the two tests, then running the type-aware script for the rest.
-
-Zero type errors, and the script finds just five more, all in the arcade's own code. Applying them, then linting and formatting what I touched.
-
-Clean: the remaining hits are arcade copy ("IT COSTS A LIFE") and unrelated constants, and no file passes 400 lines. Committing, pushing and starting vet, and reading the squash skill while it runs.
-
-Pushed. Starting the vet run, and raising the estimate now that the session includes the merge itself.
-
-While vet runs, I'm checking that the merge lost nothing of `main`'s: in the files I resolved, the only differences from `main` should be names.
-
-GitHub now calls the PR cleanly mergeable. Posting the refreshed squash body and committing its source.
-
-The merge is pushed and vet is running on GitHub: [run 52138789439](https://github.com/vzakharov/vovazakharov.com/actions/runs/52138789439). The checks that run on this machine have already passed. I'll report when the rest are done.
+To drop the sync, tell me and I'll reset the branch to 9e3641141. Otherwise `/finalize` is next.
 ```
