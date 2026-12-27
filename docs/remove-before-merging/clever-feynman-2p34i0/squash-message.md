@@ -1,29 +1,30 @@
 Proposed squash body:
 
 ```
-The cube's floors were cut into squares of 2^n rooms, and the straight
-borders between them showed on any map walked for long enough. The
-Bent maze keeps what made a floor hard, a region inside a bigger region
-with few ways out of each, and bends the borders at every size.
+Every floor of the cube was a maze cut into squares: into four, each
+quarter into four again, down to single rooms. The straight walls
+between those squares showed on any map walked for long enough. A floor
+is still regions inside bigger regions, with few ways out of each, since
+that is what makes it hard to leave; but the borders between regions now
+wander, as if the squares had been drawn on rubber and pulled about.
 
-Every wall is still told from its own place and two numbers alone,
-down to floor 66. A room is put on a grid of 16x16 cells through a run
-of shears whose stretch is bounded, so neighbouring cells always touch
-and every floor is one connected maze without a loop: proven, not
-sampled. Portals stand at most one to a 4x4 tile, and the beings find
-their way by cells first, then by rooms.
+Every wall is still worked out from its own place alone, with no map of
+the floor, down to floor 66. The pulling has a limit, and within it no
+two neighbouring regions can come apart, so every floor is one connected
+maze without a loop: proven, not sampled. Portals and the way beings
+find theirs are rebuilt on the new regions.
 
-The maze is one number beside the world's seed in world.json. 2568062
-was picked for floor 2 staying as it was, floor 3's hole just round the
-corner from the landing, floor 6's two portals sharing a corner, and
-floor 7 taking a detour to leave. Tests hold it to these. Drawing a new
+One number in world.json, beside the world's seed, picks the maze.
+2568062 was picked for floor 2 staying as it was, floor 3's hole just
+round the corner from the landing, floor 6's two portals sharing a room,
+and a long way out of floor 7. Tests hold it to these. Drawing a new
 world resets the number, since the pick means nothing there.
 
 A region takes tens of milliseconds to lay, so a worker lays the rooms
 ahead of the walker and past the portals near them. A player's map
 outlives the change: the path walked in the old maze runs through the
 walls of the new one, and only doors that still stand are drawn. Rooms
-bought before it are kept in the ledger at the places they were bought.
+bought before it stay bought, where they were.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
