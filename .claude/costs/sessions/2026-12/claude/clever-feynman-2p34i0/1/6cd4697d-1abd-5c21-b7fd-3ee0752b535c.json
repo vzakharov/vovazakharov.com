@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 774,
+    "inputTokens": 780,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3603164,
-    "cacheReadTokens": 94282347,
-    "outputTokens": 813628,
-    "thinkingTokens": 327028,
-    "responses": 399,
-    "costUsd": 63.95743740000003
+    "cacheWrite1hTokens": 3608217,
+    "cacheReadTokens": 95186294,
+    "outputTokens": 816458,
+    "thinkingTokens": 327104,
+    "responses": 402,
+    "costUsd": 64.23527480000004
   },
   "estimate": {
-    "at": "2026-12-26T19:22:11.647Z",
-    "subjectLine": "docs: make the cube's fractal maze provably passable",
+    "at": "2026-12-27T09:48:21.240Z",
+    "subjectLine": "feat: lay the cube's floors by the Bent maze, provably passable",
     "parts": [
       {
-        "hours": 50.0,
+        "hours": 84.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "Five replacement laws decided wall by wall 2^65 rooms wide, a fractal of regions inside regions with crooked borders, simulated walkers, then a guarantee it is always passable: a bound on every bend by interval arithmetic, and loaded-dice tests of it"
+        "comment": "Five replacement laws decided wall by wall 2^65 rooms wide, regions inside regions under a lens with a proven stretch bound, then the game's own maze, doors, portals and chasers' way-finding rebuilt on it, fast enough to walk through, checked wall for wall against the pick"
       },
       {
-        "hours": 13.0,
+        "hours": 14.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "Door odds, how stuck a player gets, whether doors look planted, planted logic of floors 1 to 6, where the Orwell hangs, which seeds keep the joke and the sales, what a chase feels like, and how hard a deep floor should be for typical and unlucky players"
+        "comment": "Door odds, how stuck a player gets, planted logic of floors 1 to 6, where the Orwell hangs, which seeds keep the joke and the sales, what a chase feels like, how hard a deep floor should be, and what to look for on a live walk"
       },
       {
-        "hours": 22.0,
+        "hours": 24.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "Two interactive pages: six layouts with pictures and charts, then a live switch between mazes with a roulette rolling seeds on every core, stars, seed tables, region borders and an illustrated proof, in wide, phone and dark forms"
+        "comment": "Two interactive pages: six layouts with pictures and charts, then a live switch between mazes with a roulette rolling seeds on every core, stars, seed tables, region borders and an illustrated proof, in wide, phone and dark forms; a preview build and retaken board pictures"
       }
     ],
     "comment": null
@@ -54,22 +54,24 @@
   "branch": "claude/clever-feynman-2p34i0",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "in the cube, there's this thing with the mazes: they seem to be all built from squares of 2^n, so you can almost always see this pattern, especially starting wi…",
-  "prs": [],
+  "prs": [
+    339
+  ],
   "url": "https://claude.ai/code/session_016Z4TKm2r244mcLr1J3HNRP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T00:26:54.663Z",
-  "lastResponseAt": "2026-12-27T09:48:05.897Z",
+  "lastResponseAt": "2026-12-27T09:48:37.992Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 63.64940580000001,
   "ownTurns": {
-    "inputTokens": 774,
+    "inputTokens": 780,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3603164,
-    "cacheReadTokens": 94282347,
-    "outputTokens": 813628,
-    "thinkingTokens": 327028,
-    "responses": 399,
-    "costUsd": 63.95743740000003
+    "cacheWrite1hTokens": 3608217,
+    "cacheReadTokens": 95186294,
+    "outputTokens": 816458,
+    "thinkingTokens": 327104,
+    "responses": 402,
+    "costUsd": 64.23527480000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 774,
+      "inputTokens": 780,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 3603164,
-      "cacheReadTokens": 94282347,
-      "outputTokens": 813628,
-      "thinkingTokens": 327028,
-      "responses": 399,
-      "costUsd": 63.95743740000003
+      "cacheWrite1hTokens": 3608217,
+      "cacheReadTokens": 95186294,
+      "outputTokens": 816458,
+      "thinkingTokens": 327104,
+      "responses": 402,
+      "costUsd": 64.23527480000004
     }
   },
   "warnings": [],
@@ -436,7 +438,7 @@
           "Read": 4
         },
         "estimatedTokens": 38341,
-        "estimatedUsd": 0.356507
+        "estimatedUsd": 0.37951159999999995
       },
       "billedUsd": null
     }
@@ -450,6 +452,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 116,
     ".yaml": 64
   }
 }
