@@ -1,0 +1,11 @@
+{
+  "pr": 339,
+  "verdicts": [
+    {
+      "comment": 5065886886,
+      "about": "Have the server tell each page its maze number, so that an outdated tab reloads",
+      "verdict": 0.1,
+      "why": "Turned down: a player strolling through others' walls from an old tab is \"the bugfeature\" to embrace. What was left was a question about the mannequin, whose sentence was unclear."
+    }
+  ]
+}

@@ -2,9 +2,9 @@ items:
   - id: z-maze
     type: zone
     updated: [2026-12-27T11:05:00.000Z, agent:cube]
-    box: [13856, 10510, 3306, 1660, green]
+    box: [13856, 10510, 3306, 2630, green]
     icon: 🌀
-    text: 'Bent: a maze with no squares in it'
+    text: 'A maze with no squares in it: same cuts, bent borders'
   - id: maze-img-today
     type: image
     updated: [2026-12-27T11:05:01.000Z, agent:cube]
@@ -42,10 +42,10 @@ items:
     fresh: true
   - id: maze-dots
     type: sticky
-    updated: [2026-12-26T19:40:07.000Z, agent:cube]
+    updated: [2026-12-27T13:15:55.000Z, agent:cube]
     box: [14294, 11560, 380, gray]
-    icon: 🫧
-    text: 'The first try grew regions out of dots until they met. No straight walls, but it was too easy: every region had several ways out, so you could head more or less straight for the hatch'
+    icon: 🗑️
+    text: 'Four other mazes were built and dropped, the bottom row. The first two still had straight walls, the third let you off too easily, and the fourth had a compass in it'
     fresh: true
   - id: maze-tails
     type: sticky
@@ -102,4 +102,32 @@ items:
     box: [16344, 11560, 790]
     src: images/maze-orwell.webp
     text: 'Up close. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS, and hangs beside the portal it means'
+    fresh: true
+  - id: maze-img-dropped-cuts
+    type: image
+    updated: [2026-12-27T13:15:56.000Z, agent:cube]
+    box: [13884, 12210, 790]
+    src: images/maze-dropped-cuts.webp
+    text: 'Dropped: cut anywhere but the middle. One cut at a random spot, then every piece again at a spot of its own. There’s no grid left to notice, but the walls still run dead straight, the first one right across the floor'
+    fresh: true
+  - id: maze-img-dropped-rooms
+    type: image
+    updated: [2026-12-27T13:15:57.000Z, agent:cube]
+    box: [14704, 12210, 790]
+    src: images/maze-dropped-rooms.webp
+    text: 'Dropped: cut the floor into a few big pieces, then grow a wandering maze inside each. The corridors stopped lining up, but the cuts between the pieces were still straight. More doors in them made them easier to pass, not harder to see'
+    fresh: true
+  - id: maze-img-dropped-dots
+    type: image
+    updated: [2026-12-27T13:15:58.000Z, agent:cube]
+    box: [15524, 12210, 790]
+    src: images/maze-dropped-dots.webp
+    text: 'Dropped: regions grown out of dots, like mould, until they meet. The blue lines are how they join up. No straight walls at last, but with doors added every region had several ways out, so you could head more or less straight for the hatch'
+    fresh: true
+  - id: maze-img-dropped-rivers
+    type: image
+    updated: [2026-12-27T13:15:59.000Z, agent:cube]
+    box: [16344, 12210, 790]
+    src: images/maze-dropped-rivers.webp
+    text: 'Dropped: every room opens one wall, north or sideways, and the rooms run together like rivers. The thicker the line, the more rooms drain through it. But there’s a compass in it: no dead end ever opens south, and the top row is one corridor across the whole floor'
     fresh: true
