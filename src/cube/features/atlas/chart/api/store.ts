@@ -6,18 +6,15 @@ import { pack, unpack } from '@/cube/shared/console';
 import { type Keeping, SEEN, type Seen } from '@/cube/shared/keeping';
 import {
   type Cell,
-  type Doors,
   type DoorWall,
   isSameCell,
   type Room,
   stepped,
   STEPS,
   wallAcross,
-  type Walls,
 } from '@/cube/entities/world';
 
 import type { Sighting } from '../../sight';
-import { carried, holdersAbout } from '../model/carried';
 import type { Laying } from '../model/floor-plan';
 import {
   eastOrSouth,
@@ -30,6 +27,7 @@ import {
   placeOf,
   wallKey,
 } from '../model/found';
+import { holdersAbout, type Plan, remade } from '../model/remade';
 
 /**
  * What a floor's map holds: the rooms crossed and the shut walls met, by key;
@@ -54,7 +52,7 @@ const wallOf = (door: DoorWall): DoorWall =>
  * What the page's player has seen, kept by `Keeping`: one record a room or a
  * shut wall, so a floor reads back alone and a re-planted world, its seed
  * another, starts blank. Another maze picked for the same world keeps the map as
- * `carried` has it. What a wall is — door or wall — is the maze's to say, so it
+ * `remade` has it. What a wall is — door or wall — is the maze's to say, so it
  * is never kept; that a portal was found is the player's, so it is, as a record
  * of its own. Sights are held in memory as they arrive and written behind; a
  * browser that keeps nothing leaves the map remembering for the page's life
@@ -108,8 +106,8 @@ type Floor = {
   walked: Set<string>;
 };
 
-/** A map made in a maze before, and the rooms it takes walls by that are not known to be laid. */
-type Outdated = { was: Found; toLay: DoorWall[] };
+/** A map made in a maze before, and the rooms whose walls it takes that are not known to be laid. */
+type Outdated = { was: Found; toLay: Room[] };
 
 /**
  * What the records of a world's map go by: in the maze as it stands, then in
@@ -120,7 +118,7 @@ export type MapNames = readonly [now: string, ...before: string[]];
 /** The map of a world whose maze is `plan`, as `keeping` keeps it. */
 export function openAtlas(
   names: MapNames,
-  plan: Walls & Doors,
+  plan: Plan,
   keeping: Keeping,
 ): Atlas {
   const [world] = names;
@@ -270,12 +268,12 @@ export function openAtlas(
       if (old === undefined) return true;
       const { was, toLay } = old;
       // One not laid is asked for, and only one at a time, ahead of whoever walks on.
-      for (let wall = toLay.at(-1); wall !== undefined; wall = toLay.at(-1)) {
-        if (!isLaid(wall)) return false;
+      for (let room = toLay.at(-1); room !== undefined; room = toLay.at(-1)) {
+        if (!isLaid(room)) return false;
         toLay.pop();
       }
       outdated.delete(n);
-      take(n, carried(plan, was));
+      take(n, remade(plan, was));
       return true;
     },
     remember: (n, sighting) => {

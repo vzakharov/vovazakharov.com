@@ -1,5 +1,5 @@
 import { keeping } from '@/cube/shared/keeping';
-import { planted } from '@/cube/entities/world';
+import { isPortal, planted } from '@/cube/entities/world';
 
 import { floorPlan } from '../model/floor-plan';
 import { type Atlas, type MapNames, openAtlas } from './store';
@@ -17,4 +17,8 @@ let opened: Atlas | null = null;
 
 /** The map of the planted world, one for the page: every drawing of it shows what any of them takes in. */
 export const plantedAtlas = (): Atlas =>
-  (opened ??= openAtlas(NAMES, floorPlan, keeping));
+  (opened ??= openAtlas(
+    NAMES,
+    { ...floorPlan, isPortal: (door) => isPortal(door) },
+    keeping,
+  ));

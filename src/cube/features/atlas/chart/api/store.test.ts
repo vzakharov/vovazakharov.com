@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
 import { freshBrowser, pageOf } from '@/cube/shared/keeping/index.test-only';
-import type { Doors, Walls } from '@/cube/entities/world';
 
 import { placeOf, wallKey } from '../model/found';
+import type { Plan } from '../model/remade';
 import { type Atlas, openAtlas } from './store';
 
 const WORLD = 'the-seed';
@@ -14,10 +14,11 @@ const room = (x: bigint, y = 0n, n = 5) => ({ n, x, y });
 const wall = (x: bigint) => ({ ...room(x), isEast: true });
 
 /** One corridor along each floor, a wall across it east of the third room and no door. */
-const CORRIDORS: Walls & Doors = {
+const CORRIDORS: Plan = {
   isOpenEast: (_, x) => x !== 2n,
   isOpenSouth: () => false,
   isDoor: () => false,
+  isPortal: () => false,
 };
 
 /** The map a page signed out has, of the maze as it stands or `inOld`, the one before. */

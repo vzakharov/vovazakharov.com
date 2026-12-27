@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Doors, Walls } from '@/cube/entities/world';
-
-import { carried } from './carried';
 import { FOUND_NONE, placeOf, wallKey } from './found';
+import { type Plan, remade } from './remade';
 
 /** Rooms on floor 5, `[x, y]`. */
 type At = readonly [x: number, y: number];
@@ -13,34 +11,41 @@ const keys = (rooms: readonly At[]) =>
   rooms.map((at) => placeOf(room(at))).toSorted();
 const east = (at: At) => wallKey({ ...room(at), isEast: true });
 
-/** Walls all over, but for the ways east out of `open`, and a door in the one out of `doors`. */
+/** Walls all over, but for the ways east out of `open`, a door in those out of `doors`, and a portal in those out of `portals`. */
 const plan = (
   open: readonly At[],
   doors: readonly At[] = [],
-): Walls & Doors => ({
+  portals: readonly At[] = [],
+): Plan => ({
   isOpenEast: (_, x, y) => keys(open).includes(placeOf({ x, y })),
   isOpenSouth: () => false,
-  isDoor: ({ isEast, ...at }) => isEast && keys(doors).includes(placeOf(at)),
+  isDoor: ({ isEast, ...at }) =>
+    isEast && keys([...doors, ...portals]).includes(placeOf(at)),
+  isPortal: (at) => keys(portals).includes(placeOf(at)),
 });
 
-/** The rooms a map has, stood in or only seen. */
-type Made = { walked: readonly At[]; seen?: readonly At[] };
+/** The rooms a map has, stood in or only seen, and those the door east out of was opened. */
+type Made = Partial<Record<'walked' | 'seen' | 'opened', readonly At[]>>;
 /** What the map `made` in another maze is in that of `walls`. */
-const now = (walls: Walls & Doors, { walked, seen = [] }: Made) => {
-  const { rooms, ...rest } = carried(walls, {
+const now = (walls: Plan, { walked = [], seen = [], opened = [] }: Made) => {
+  const made = remade(walls, {
     ...FOUND_NONE,
     rooms: [...walked, ...seen].map((at) => room(at)),
+    opened: opened.map((at) => ({ ...room(at), isEast: true })),
     walked: walked.map((at) => room(at)),
   });
+  const keysOf = (kind: 'walls' | 'opened' | 'portals' | 'crossed') =>
+    new Set(made[kind].map((wall) => wallKey(wall)));
   return {
-    ...rest,
-    rooms: rooms.map((at) => placeOf(at)).toSorted(),
-    walls: new Set(rest.walls.map((wall) => wallKey(wall))),
-    crossed: rest.crossed.map((wall) => wallKey(wall)),
+    rooms: made.rooms.map((at) => placeOf(at)).toSorted(),
+    walls: keysOf('walls'),
+    opened: keysOf('opened'),
+    portals: keysOf('portals'),
+    crossed: keysOf('crossed'),
   };
 };
 
-describe('a map carried into another maze', () => {
+describe('a map made in another maze', () => {
   it('has every room stood in, and the walls now across the walk', () => {
     const walked: At[] = [
       [0, 0],
@@ -49,7 +54,7 @@ describe('a map carried into another maze', () => {
     ];
     const { rooms, walls, crossed } = now(plan([[0, 0]]), { walked });
     assert.deepEqual(rooms, keys(walked));
-    assert.deepEqual(crossed, [east([0, 0])]);
+    assert.deepEqual(crossed, new Set([east([0, 0])]));
     assert.ok(walls.has(east([1, 0])));
     assert.ok(!walls.has(east([0, 0])));
   });
@@ -79,7 +84,32 @@ describe('a map carried into another maze', () => {
     assert.deepEqual(rooms, keys(joined));
   });
 
-  it('does not see through a door', () => {
+  it('has a door opened, opened while it is there, and what it lets through to', () => {
+    const made: Made = {
+      walked: [[0, 0]],
+      seen: [[1, 0]],
+      opened: [[0, 0]],
+    };
+    const { rooms, opened, portals } = now(plan([], [[0, 0]]), made);
+    assert.deepEqual(opened, new Set([east([0, 0])]));
+    assert.equal(portals.size, 0);
+    assert.equal(rooms.length, 2);
+    const gone = now(plan([]), made);
+    assert.equal(gone.opened.size, 0);
+    assert.ok(gone.walls.has(east([0, 0])));
+  });
+
+  it('has a door opened as a portal found where it is one now', () => {
+    const { rooms, portals } = now(plan([], [], [[0, 0]]), {
+      walked: [[0, 0]],
+      seen: [[1, 0]],
+      opened: [[0, 0]],
+    });
+    assert.deepEqual(portals, new Set([east([0, 0])]));
+    assert.deepEqual(rooms, keys([[0, 0]]), 'a portal leads elsewhere');
+  });
+
+  it('does not see through a door never opened', () => {
     const { rooms, walls } = now(plan([], [[0, 0]]), {
       walked: [[0, 0]],
       seen: [[1, 0]],
@@ -94,6 +124,6 @@ describe('a map carried into another maze', () => {
     });
     assert.deepEqual(rooms, keys([[0, 0]]));
     assert.ok(!walls.has(east([0, 0])));
-    assert.deepEqual(crossed, []);
+    assert.equal(crossed.size, 0);
   });
 });
