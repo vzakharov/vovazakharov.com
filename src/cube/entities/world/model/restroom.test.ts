@@ -5,6 +5,7 @@ import type { Sold } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { mazeDoored, wallsAround } from './doorway';
+import { roomsOn } from './doorways.test-kit';
 import { holesOf } from './hole';
 import { maze, type RolledMaze } from './maze';
 import { planted } from './planted';
@@ -16,23 +17,15 @@ import {
   restroomBy,
   restroomIn,
 } from './restroom';
-import { type Room, roomKey, stepped, STEPS } from './room';
+import { roomKey, stepped, STEPS } from './room';
 import { opens, parent } from './rooms';
 import { endsOf, lotSign } from './sale';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];
 
-/** Every room of floor `n`, row by row. */
-function* roomsOn(n: number): Generator<Room> {
-  const side = roomsAcross(n);
-  for (let y = 0n; y < side; y += 1n) {
-    for (let x = 0n; x < side; x += 1n) yield { n, x, y };
-  }
-}
-
 /** Every restroom of a floor shallow enough to walk. */
 const restroomsOn = (rolled: RolledMaze, n: number): Restroom[] =>
-  [...roomsOn(n)].flatMap((room) => restroomIn(rolled, room) ?? []);
+  roomsOn(n).flatMap((room) => restroomIn(rolled, room) ?? []);
 
 /** Floors with restrooms walked room by room, and one deep enough to have hundreds. */
 const SHALLOW = [3, 4];

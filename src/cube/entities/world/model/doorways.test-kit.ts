@@ -3,8 +3,13 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import type { WallKind } from './doorways';
 import type { RolledMaze } from './maze';
 import type { Wall } from './maze-regions';
+import { cellsFrom, type Room } from './room';
 
 export const sideOf = (n: number): number => Number(roomsAcross(n));
+
+/** Every room of floor `n`, row by row. */
+export const roomsOn = (n: number): Room[] =>
+  cellsFrom({ x: 0n, y: 0n }, sideOf(n)).map((cell) => ({ n, ...cell }));
 
 /** Every inner wall of floor `n`, row by row. */
 function everyWall(n: number): Wall[] {
