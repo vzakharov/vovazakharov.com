@@ -24,6 +24,12 @@
       "about": "Tell a stale PDF by hashing the built page, not a hand-kept source list",
       "verdict": 1,
       "why": "On #337, this branch's own PR: \"yeah that makes sense\", with no change asked for, so taken as proposed though it was graded optional."
+    },
+    {
+      "comment": 5062429274,
+      "about": "Print PDFs with scripts blocked, since the page hash leaves scripts out",
+      "verdict": 0.6,
+      "why": "On #337: \"what scripts are you referring to? But whatever the answer, it's your call\". Neither taken nor turned down, but left to the agent, who had recommended it and did it. The question says the proposal never made clear which scripts it meant."
     }
   ]
 }

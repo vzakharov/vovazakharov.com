@@ -4,8 +4,8 @@
  * the images it shows itself.
  *
  * **Scripts are left out**, since Next names chunks in them that change with
- * code this page never draws. That is safe while no script draws anything a
- * print shows, which `print-origin.ts` relies on too.
+ * code this page never draws. That is safe because the export is printed with
+ * scripts blocked (`print-origin.ts`).
  *
  * A moved hash can still print the same page: Google Fonts now and then packs
  * a face differently for one build, and that build reprints every page set in it.

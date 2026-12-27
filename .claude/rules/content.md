@@ -244,9 +244,9 @@ collections' documents; the rest is held by reading.
   site's `next build`, over a cache of what it printed last, and reprints only
   the pages whose hash moved; vet's CV page count goes by the same hash. It
   covers the page's HTML and every stylesheet, font and image it loads
-  (`src/blog/scripts/lib/page-hash.ts`). **It leaves scripts out, so nothing a
-  script draws may show in print**: a change to that would ship as a cached PDF
-  the deploy never reprints — which nothing anywhere reports.
+  (`src/blog/scripts/lib/page-hash.ts`). **It leaves scripts out, and the export
+  prints with them blocked**, so anything only a script draws is missing from
+  the PDF — which nothing anywhere reports.
 - **A `.pdf` link is unconditional, so in a working tree it usually
   answers 404.** `cvPdfFile()` and the article header both derive it from the
   route and never ask whether the file is there. Run `pnpm content:pdf <site>`

@@ -201,10 +201,12 @@ export function exportedFile(root: string, url: string): string | undefined {
 }
 
 /**
- * The export served the way its host serves it. Hand-written rather than taken
- * from a package: the whole of what a print needs is the path resolution above
- * and a content type, and a served file whose type is wrong is a page printed
- * without its stylesheet.
+ * The export served the way its host serves it, but with every script blocked:
+ * `page-hash.ts` leaves scripts out, so a line one drew would print and then
+ * outlive any change to that script. Hand-written rather than taken from a
+ * package: past the path resolution above, a print needs only that and a
+ * content type, and a served file whose type is wrong is a page printed without
+ * its stylesheet.
  */
 async function exportServer(dir: string): Promise<Running> {
   if (!fs.existsSync(dir)) {
@@ -226,6 +228,7 @@ async function exportServer(dir: string): Promise<Running> {
       'content-type':
         CONTENT_TYPES[path.extname(file).toLowerCase()] ??
         'application/octet-stream',
+      'content-security-policy': "script-src 'none'",
     });
 
     const body = fs.createReadStream(file);
