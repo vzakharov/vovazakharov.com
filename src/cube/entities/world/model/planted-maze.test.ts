@@ -21,7 +21,7 @@ import { endsOf, lotSign } from './sale';
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 
-/** The room of floor `n` with its hole, by a lookup of every room there. */
+/** The room of floor `n` with its hole; `holeOf` knows every room there. */
 const holedRoom = (n: number, holeOf: HoleOf): Room => {
   const found = roomsOn(n).find((room) => holeOf(room) !== null);
   assert.ok(found, `no hole on floor ${n}`);
@@ -61,7 +61,7 @@ describe('the planted maze', () => {
     assert.equal(straightSteps(landing, exit), 1n);
   });
 
-  it('takes more walking to leave each floor from there on, doors aside', async () => {
+  it('takes more steps to leave each floor from 4 to 7 than the one above, doors aside', async () => {
     const walks = await Promise.all(
       [3, 4, 5, 6, 7].map(async (n) => {
         const { landing, exit } = await endsOn(n);
@@ -78,7 +78,8 @@ describe('the planted maze', () => {
   it('has floor 6’s two portals on one room, in the bottom left quarter', () => {
     const portals = portalsOf(rolled, 6);
     assert.equal(portals.length, 2);
-    // A board hangs in each of the two rooms a portal is a wall of.
+    // A board hangs in each room beside a portal, two to a portal: three rooms
+    // for two portals is one room shared.
     const beside = portals.flatMap(({ wall }) =>
       hintsBeside(wall).map(({ room }) => room),
     );

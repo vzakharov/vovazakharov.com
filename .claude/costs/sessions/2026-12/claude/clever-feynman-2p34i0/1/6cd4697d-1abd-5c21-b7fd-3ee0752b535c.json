@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1201,
-    "cacheWrite5mTokens": 748027,
+    "inputTokens": 1208,
+    "cacheWrite5mTokens": 766816,
     "cacheWrite1hTokens": 4721255,
-    "cacheReadTokens": 147013261,
-    "outputTokens": 1190442,
-    "thinkingTokens": 450202,
-    "responses": 621,
-    "costUsd": 94.72647120000008
+    "cacheReadTokens": 147977804,
+    "outputTokens": 1195067,
+    "thinkingTokens": 451874,
+    "responses": 625,
+    "costUsd": 95.10585280000008
   },
   "estimate": {
     "at": "2026-12-27T09:48:21.240Z",
@@ -60,7 +60,7 @@
   "url": "https://claude.ai/code/session_016Z4TKm2r244mcLr1J3HNRP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T00:26:54.663Z",
-  "lastResponseAt": "2026-12-27T13:20:21.116Z",
+  "lastResponseAt": "2026-12-27T13:21:42.086Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 98.90026620000003,
   "ownTurns": {
@@ -74,25 +74,25 @@
     "costUsd": 87.23215740000009
   },
   "subagents": {
-    "inputTokens": 100,
-    "cacheWrite5mTokens": 748027,
+    "inputTokens": 107,
+    "cacheWrite5mTokens": 766816,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 10572094,
-    "outputTokens": 81968,
-    "thinkingTokens": 35811,
-    "responses": 54,
-    "costUsd": 7.494313799999999
+    "cacheReadTokens": 11536637,
+    "outputTokens": 86593,
+    "thinkingTokens": 37483,
+    "responses": 58,
+    "costUsd": 7.873695399999999
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1201,
-      "cacheWrite5mTokens": 748027,
+      "inputTokens": 1208,
+      "cacheWrite5mTokens": 766816,
       "cacheWrite1hTokens": 4721255,
-      "cacheReadTokens": 147013261,
-      "outputTokens": 1190442,
-      "thinkingTokens": 450202,
-      "responses": 621,
-      "costUsd": 94.72647120000008
+      "cacheReadTokens": 147977804,
+      "outputTokens": 1195067,
+      "thinkingTokens": 451874,
+      "responses": 625,
+      "costUsd": 95.10585280000008
     }
   },
   "warnings": [],
@@ -579,7 +579,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 355,
-    ".ts": 2209,
+    ".ts": 2197,
     ".yaml": 92,
     ".json": 12,
     ".tsx": 17
