@@ -79,10 +79,10 @@ items:
     text: 'Ruled out: doors two-way in the world (floor 2 would hold a door to 30 for everyone); portal odds per room on deep floors, which bury the one hatch under thousands of doors (odds per floor instead)'
   - id: deep-redraw
     type: sticky
-    updated: [2026-12-27T20:45:40.000Z, agent:cube]
+    updated: [2026-12-27T20:49:42.000Z, agent:cube]
     box: [7520, 1660, 540, yellow]
     icon: 🎛️
-    text: 'Vova’s idea, for one of the crazy floors: “a switch (or some other in-game mechanism) that actually redraws the maze”. Your map keeps where you walked, with the new walls around it. Open: is it redrawn for everyone, bought rooms and all, or only for whoever threw the switch?'
+    text: 'Vova’s idea, for one of the crazy floors: “a switch (or some other in-game mechanism) that actually redraws the maze”. It’s redrawn for everyone, so throwing the switch costs a lot. Or nobody throws it, and the floor gets “a new maze every minute”. Either way your map keeps where you walked, with the new walls around it'
     fresh: true
   - id: l-deep-stack-trophy
     type: line

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1712,
+    "inputTokens": 1716,
     "cacheWrite5mTokens": 789296,
-    "cacheWrite1hTokens": 6337808,
-    "cacheReadTokens": 213154864,
-    "outputTokens": 1561273,
-    "thinkingTokens": 580971,
-    "responses": 886,
-    "costUsd": 128.51222480000013
+    "cacheWrite1hTokens": 6345014,
+    "cacheReadTokens": 213597649,
+    "outputTokens": 1563701,
+    "thinkingTokens": 581254,
+    "responses": 888,
+    "costUsd": 128.70700580000016
   },
   "estimate": {
     "at": "2026-12-27T09:48:21.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKm2r244mcLr1J3HNRP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T00:26:54.663Z",
-  "lastResponseAt": "2026-12-27T20:49:12.815Z",
+  "lastResponseAt": "2026-12-27T20:50:00.477Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 118.49941360000008,
   "ownTurns": {
-    "inputTokens": 1588,
+    "inputTokens": 1592,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 6337808,
-    "cacheReadTokens": 199241156,
-    "outputTokens": 1466499,
-    "thinkingTokens": 541349,
-    "responses": 819,
-    "costUsd": 119.88702720000016
+    "cacheWrite1hTokens": 6345014,
+    "cacheReadTokens": 199683941,
+    "outputTokens": 1468927,
+    "thinkingTokens": 541632,
+    "responses": 821,
+    "costUsd": 120.08180820000017
   },
   "subagents": {
     "inputTokens": 124,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1712,
+      "inputTokens": 1716,
       "cacheWrite5mTokens": 789296,
-      "cacheWrite1hTokens": 6337808,
-      "cacheReadTokens": 213154864,
-      "outputTokens": 1561273,
-      "thinkingTokens": 580971,
-      "responses": 886,
-      "costUsd": 128.51222480000013
+      "cacheWrite1hTokens": 6345014,
+      "cacheReadTokens": 213597649,
+      "outputTokens": 1563701,
+      "thinkingTokens": 581254,
+      "responses": 888,
+      "costUsd": 128.70700580000016
     }
   },
   "warnings": [],
@@ -748,7 +748,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 3392,
+    "chat": 3424,
     "review": 72,
     "threads": 0
   },
@@ -761,7 +761,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 10,
-    ".ts": 3423,
+    ".ts": 3424,
     ".yaml": 99,
     ".scss": 2,
     ".tsx": 15
