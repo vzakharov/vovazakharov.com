@@ -1,4 +1,5 @@
 import { keptIn } from '@/kernel/shared/cache';
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import type { Bent, Circle, Leaning } from '@/mushrooms/shared/lib/geometry';
@@ -7,10 +8,8 @@ import {
   countFrom,
   geneFrom,
   type GeneRanges,
-  mulberry32,
   nextSeed,
   pick,
-  type Random,
   type Stalked,
 } from '@/mushrooms/shared/lib/random';
 

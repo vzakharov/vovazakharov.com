@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import { TAP_RADIUS } from '@/mushrooms/shared/lib/tap-reach';
 import {
   firstMushrooms,

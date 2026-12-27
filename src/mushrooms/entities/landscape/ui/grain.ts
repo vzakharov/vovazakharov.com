@@ -4,9 +4,10 @@
  * and leaves the fill's colour as it was on the whole.
  */
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import type { Topped } from '@/scene/shared/lib/plane';
 
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
 import type { GroundBand } from '@/mushrooms/shared/world';
 
 /** Each pixel's own share against its four neighbours' in the blur, which softens noise into tooth. */

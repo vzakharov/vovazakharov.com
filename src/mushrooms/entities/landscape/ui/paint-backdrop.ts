@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 
-import type { Random } from '@/mushrooms/shared/lib/random';
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import { onPixels, type Span, SUPERSAMPLE } from '@/mushrooms/shared/ui';
 import {
   DEPTHS,

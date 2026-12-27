@@ -8,6 +8,7 @@
 
 import type * as Phaser from 'phaser';
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
 import type { Angled } from '@/kernel/shared/typings';
 
 import type { Point, Wide } from '@/scene/shared/lib/plane';
@@ -18,7 +19,7 @@ import {
   type WithMiddle,
 } from '@/mushrooms/shared/lib/geometry';
 import { smooth } from '@/mushrooms/shared/lib/motion';
-import { between, type Random } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   PALETTE,
   type Translucent,
