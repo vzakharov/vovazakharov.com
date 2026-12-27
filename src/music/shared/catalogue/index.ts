@@ -1,3 +1,10 @@
+/**
+ * The songs, albums and artists of `/music`, read from their files: what each
+ * is called and how it is billed in the page's language, its words and story,
+ * its address, its picture and its downloads. Reading a document of any kind is
+ * blog's `shared/content`.
+ */
+
 export { wipApart } from './catalogue';
 export {
   albumInfo,
