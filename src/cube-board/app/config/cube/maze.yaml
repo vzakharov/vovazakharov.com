@@ -1,37 +1,37 @@
 items:
   - id: z-maze
     type: zone
-    updated: [2026-12-26T19:40:01.000Z, agent:cube]
+    updated: [2026-12-27T11:05:00.000Z, agent:cube]
     box: [13856, 10510, 3306, 1660, green]
     icon: 🌀
-    text: 'Tried out, not in the game yet: a maze with no squares in it'
+    text: 'Bent: a maze with no squares in it'
   - id: maze-img-today
     type: image
-    updated: [2026-12-26T19:40:02.000Z, agent:cube]
+    updated: [2026-12-27T11:05:01.000Z, agent:cube]
     box: [13884, 10620, 790]
     src: images/maze-today.webp
-    text: 'Floor 8 today. The teal squares are how the floor gets cut: into four, each of those into four, and so on. The red line is the shortest way from the landing to the exit'
+    text: 'Floor 8 as squares cut it. The teal squares are the cuts: into four, each of those into four, and so on. The red line is the shortest way from the landing to the exit'
     fresh: true
   - id: maze-img-bent
     type: image
-    updated: [2026-12-26T19:40:03.000Z, agent:cube]
+    updated: [2026-12-27T11:05:02.000Z, agent:cube]
     box: [14704, 10620, 790]
     src: images/maze-bent.webp
-    text: 'The same floor, bent: cut the same way, but no border runs straight. The thicker a border, the bigger the two regions it keeps apart'
+    text: 'The same floor, bent, in the maze Vova picked: cut the same way, but no border runs straight. The thicker a border, the bigger the two regions it keeps apart'
     fresh: true
   - id: maze-img-borders
     type: image
-    updated: [2026-12-26T19:40:04.000Z, agent:cube]
+    updated: [2026-12-27T11:05:03.000Z, agent:cube]
     box: [15524, 10620, 790]
     src: images/maze-borders.webp
-    text: 'Floor 10, borders only, 512 rooms a side. Red cuts the floor into four, orange cuts each of those into four, and so on down to about 16 rooms across'
+    text: 'Floor 10 of the picked maze, borders only, 512 rooms a side. Red cuts the floor into four, orange cuts each of those into four, and so on down to about 16 rooms across'
     fresh: true
   - id: maze-img-proof
     type: image
-    updated: [2026-12-26T19:40:05.000Z, agent:cube]
+    updated: [2026-12-27T11:05:04.000Z, agent:cube]
     box: [16344, 10620, 790]
     src: images/maze-proof.webp
-    text: 'Floor 7, and why you can always get through. Each blue line joins the middles of two neighbours and never strays into a third region, so the two must share a wall. The red marks are where a wall was opened'
+    text: 'Floor 7 of the picked maze, and why you can always get through. Each blue line joins the middles of two neighbours and never strays into a third region, so the two must share a wall. The red marks are where a wall was opened'
     fresh: true
   - id: maze-ask
     type: sticky
@@ -56,10 +56,10 @@ items:
     fresh: true
   - id: maze-bend
     type: sticky
-    updated: [2026-12-26T19:40:09.000Z, agent:cube]
+    updated: [2026-12-27T11:05:05.000Z, agent:cube]
     box: [15114, 11560, 380, blue]
     icon: 🔍
-    text: 'It’s still today’s squares, with the floor bent under them. Nobody stores a map: your browser bends the one place you’re standing in and works out its walls. That goes for floor 66 too, 2^65 rooms a side'
+    text: 'It’s still squares, with the floor bent under them. Nobody stores a map: your browser bends the place you’re standing in and works out its walls. That goes for floor 66 too, 2^65 rooms a side'
     fresh: true
   - id: maze-sure
     type: sticky
@@ -70,10 +70,10 @@ items:
     fresh: true
   - id: maze-hard
     type: sticky
-    updated: [2026-12-26T19:40:11.000Z, agent:cube]
+    updated: [2026-12-27T11:05:06.000Z, agent:cube]
     box: [14294, 11830, 380, orange]
     icon: 🥾
-    text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually need 426 steps today and 676 in the bent maze. One in ten needs over 3,464 today, and over 4,844 in the bent one'
+    text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually needed 426 steps among squares and need 676 in the bent maze. One in ten needed over 3,464 among squares, and over 4,844 in the bent one'
     fresh: true
   - id: maze-small
     type: sticky
@@ -84,22 +84,22 @@ items:
     fresh: true
   - id: maze-new
     type: sticky
-    updated: [2026-12-26T19:40:13.000Z, agent:cube]
+    updated: [2026-12-27T11:05:07.000Z, agent:cube]
     box: [15114, 11830, 380, pink]
-    icon: 🧹
-    text: 'It’s a new maze from floor 1 down, so it goes in together with a world reset. Floor 3 keeps its joke: the exit is just around the corner from where you land'
+    icon: 🎲
+    text: 'One number picks the maze, and Vova rolled them until he liked one: “I like how it makes floor 7 challenging; in most others the shortest route is more or less straight”. Floor 3 keeps its joke, the exit just around the corner from where you land'
     fresh: true
   - id: maze-img-corridor
     type: image
-    updated: [2026-12-26T19:40:14.000Z, agent:cube]
+    updated: [2026-12-27T11:05:20.000Z, agent:cube]
     box: [15524, 11560, 790]
     src: images/maze-corridor.webp
-    text: 'Floor 6, seed 1457278, in a trial build of the game. One portal is the pale door, the other is just out of frame on the right, and the plaque hangs halfway between them'
+    text: 'Floor 6 of the picked maze. Both of the floor’s portals are in this corner, one on each wall: the brown door and the green one, with the plaque between them'
     fresh: true
   - id: maze-img-orwell
     type: image
-    updated: [2026-12-26T19:40:15.000Z, agent:cube]
+    updated: [2026-12-27T11:05:21.000Z, agent:cube]
     box: [16344, 11560, 790]
     src: images/maze-orwell.webp
-    text: 'Straight on: a portal, a blank wall, another portal. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS and doesn’t say which'
+    text: 'Up close. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS, and hangs beside the portal it means'
     fresh: true
