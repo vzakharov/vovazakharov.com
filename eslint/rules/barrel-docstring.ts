@@ -16,7 +16,7 @@ export const MAX_DOCSTRING = 320;
 /** The shader type, whose values stand for functions though none can be called. */
 const SHADER = 'Wgsl';
 
-const LIST_ITEM = /^(?:[*+-]|\d+[.)])\s/;
+const LIST_ITEM = /^(?:[*+-]|\d+[).])\s/;
 
 /**
  * The lines of the docstring `source` opens with, their `*` gutter taken off, or
@@ -24,7 +24,7 @@ const LIST_ITEM = /^(?:[*+-]|\d+[.)])\s/;
  * outside its tags.
  */
 function docstringLines(source: string): string[] | undefined {
-  const block = /^\s*\/\*\*(?!\/)([\s\S]*?)\*\//.exec(source)?.[1];
+  const block = /^\s*\/\*\*(?!\/)([\S\s]*?)\*\//.exec(source)?.[1];
   if (block === undefined) return undefined;
   const lines = block
     .split('\n')
@@ -63,10 +63,10 @@ export function exportedFunctions(
   checker: ts.TypeChecker,
   file: ts.SourceFile,
 ): number {
-  const module = checker.getSymbolAtLocation(file);
-  if (module === undefined) return 0;
-  return checker.getExportsOfModule(module).filter((exported) => {
-    if (exported.declarations?.some(ts.isTypeOnlyExportDeclaration)) {
+  const barrel = checker.getSymbolAtLocation(file);
+  if (barrel === undefined) return 0;
+  return checker.getExportsOfModule(barrel).filter((exported) => {
+    if (exported.declarations?.some(ts.isTypeOnlyExportDeclaration) === true) {
       return false;
     }
     const target =
@@ -110,10 +110,10 @@ const rule: Rule.RuleModule = {
 
     return {
       Program() {
-        const { text, parserServices } = context.sourceCode;
+        const sourceCode = context.sourceCode;
         const loc = { line: 1, column: 0 };
-        const docstring = barrelDocstring(text);
-        const fault = docstringFault(text);
+        const docstring = barrelDocstring(sourceCode.text);
+        const fault = docstringFault(sourceCode.text);
         if (fault !== undefined) {
           context.report({
             loc,
@@ -124,7 +124,7 @@ const rule: Rule.RuleModule = {
             },
           });
         }
-        const services: unknown = parserServices;
+        const services: unknown = sourceCode.parserServices;
         if (docstring !== undefined || !hasTypeServices(services)) return;
         const file = services.program.getSourceFile(context.filename);
         if (file === undefined) return;
