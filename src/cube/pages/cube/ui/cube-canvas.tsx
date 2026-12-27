@@ -381,7 +381,7 @@ export function CubeCanvas({
         {...sheetShown}
         {...{ denials }}
         copy={jotterCopy}
-        {...pick(offerCopy, 'cubles')}
+        {...pick(offerCopy, 'cubles', 'andTax')}
         onPin={() => {
           sceneRef.current?.pin();
         }}
