@@ -190,7 +190,7 @@ function dots(
 /**
  * The rooms of `known`, each lit in its middle and on into those open to it, and
  * going dark towards every edge nobody has looked at. So a path shows by itself,
- * in whatever maze it was walked. Nothing may be drawn yet, for what goes dark
+ * in whatever maze it was walked, until a wall is met across it. Nothing may be drawn yet, for what goes dark
  * is cut out of the canvas.
  */
 function light(
@@ -199,13 +199,15 @@ function light(
   view: MapView,
   known: Known,
   palette: Palette,
+  isLaid: Laying['isLaid'],
 ): void {
-  const fades = [...fadesIn(known, view, size)];
+  const isSolid = (wall: DoorWall) => shutAt(wall, isLaid) === 'wall';
+  const fades = [...fadesIn(known, view, size, isSolid)];
   for (const trod of TROD) {
     // One shape, or the edges of a room and of the way out of it would show.
     context.beginPath();
     for (const { left, top, width, height } of [
-      ...litIn(known, trod, view, size),
+      ...litIn(known, trod, view, size, isSolid),
       ...fades.filter((fade) => fade.trod === trod).map(({ lit }) => lit),
     ])
       context.rect(left, top, width, height);
@@ -235,7 +237,7 @@ function plan(
   palette: Palette,
   isLaid: Laying['isLaid'],
 ): boolean {
-  light(context, size, view, known, palette);
+  light(context, size, view, known, palette, isLaid);
   context.lineWidth = Math.max(1, view.side / 10);
   context.lineCap = 'square';
   let isWhole = true;
