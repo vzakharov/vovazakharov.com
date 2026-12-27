@@ -1,0 +1,123 @@
+{
+  "total": {
+    "inputTokens": 169,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 150468,
+    "cacheReadTokens": 2042759,
+    "outputTokens": 10988,
+    "thinkingTokens": 2366,
+    "responses": 14,
+    "costUsd": 1.8283805400000004
+  },
+  "estimate": {
+    "at": "2026-12-27T10:16:30.702Z",
+    "subjectLine": "docs: find why Continue lands a cube player on the island",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "tracing a resume bug through the menu, the walk's start and the server's stored place takes someone who knows how the game keeps a player"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-27T10:15:10.199Z",
+    "contextTokens": 143310,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49529,
+      "cacheReadTokens": 267703,
+      "outputTokens": 1665,
+      "thinkingTokens": 64,
+      "responses": 3,
+      "costUsd": 0.4830966
+    }
+  },
+  "sessionId": "7be50c76-00d3-588a-a854-100ec3b75d7c",
+  "branch": "claude/upbeat-keller-h42zxd",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "can you check if there's any bug in the cube that causes you to appear on the island again when you continue the next day?",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkF4d79temWzKwz7DTn",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-27T10:14:52.321Z",
+  "lastResponseAt": "2026-12-27T10:16:42.667Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 22,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 150468,
+    "cacheReadTokens": 2036525,
+    "outputTokens": 10855,
+    "thinkingTokens": 2366,
+    "responses": 13,
+    "costUsd": 1.8282370000000003
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 22,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 150468,
+      "cacheReadTokens": 2036525,
+      "outputTokens": 10855,
+      "thinkingTokens": 2366,
+      "responses": 13,
+      "costUsd": 1.8282370000000003
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 147,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 6234,
+      "outputTokens": 133,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.00014354
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 14,
+    "matched": 13,
+    "matchedTableUsd": 1.8282370000000003,
+    "matchedEventUsd": 1.8282370000000003,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 147,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 6234,
+        "outputTokens": 133,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00014354
+      }
+    },
+    "lastAt": "2026-12-27T10:16:42.678Z"
+  },
+  "operatorWords": {
+    "chat": 26,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
