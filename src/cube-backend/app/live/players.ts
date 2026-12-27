@@ -60,17 +60,17 @@ type Finding = WithLedger & Present & { beings: Beings };
 type Knowing = Finding & WithClock & WithAfter;
 
 /**
- * Where in the cube `account` left, and whether a being hunts it: nothing for
- * one that was last on the island, or that another page of its has walking.
+ * Where `account` left, or stands now where another page of its has it
+ * walking, and whether a being hunts it.
  */
 export function leftBy(
   account: string,
   { ledger, beings, players }: Finding,
 ): Leaving {
-  if (players.get(account)?.at) return {};
-  const place = ledger.placeOf(account);
-  return place === null || place.ashore
-    ? {}
+  const place = players.get(account)?.at ?? ledger.placeOf(account);
+  if (place === null) return {};
+  return place.ashore
+    ? { isAshore: true }
     : { left: place.pose, isHunted: beings.isHunted(account) };
 }
 

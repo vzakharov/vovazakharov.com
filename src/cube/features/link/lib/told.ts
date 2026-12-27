@@ -3,8 +3,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Gift,
   isOfScores,
+  type LastPlace,
   type Ledger,
-  type Location,
   type News,
   overlaid,
   type Owed,
@@ -59,8 +59,8 @@ export type Told = WithGift &
     body: string | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
-    /** Where in the cube the player left, for a walk to go on from; null for nowhere in it. */
-    left: Location | null;
+    /** Where the player left, for a walk to go on from; null where they have never been here, as far as is told. */
+    left: LastPlace | null;
     isHunted: boolean;
     /** Whether `purse` is as the server has it: untrue from a sign-in until its hello is answered. */
     isCaughtUp: boolean;
@@ -92,7 +92,8 @@ export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
       const { player, gift = null, giftsFrom = null } = news;
-      const { left = null, isHunted = false } = news;
+      const { isAshore = false, isHunted = false } = news;
+      const { left = isAshore ? 'ashore' : null } = news;
       const purse = purseOf(told.ledger, player);
       const own = pick(news, 'player', 'body', 'sins');
       const given = { gift, giftsFrom, purse };

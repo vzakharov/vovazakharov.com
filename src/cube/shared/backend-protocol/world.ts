@@ -135,14 +135,21 @@ export type Gift = z.infer<typeof GIFT>;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
+/** Where somebody left: in the cube, or out on the island. */
+export const LAST_PLACE = z.union([LOCATION, z.literal('ashore')]);
+
+export type LastPlace = z.infer<typeof LAST_PLACE>;
+
 const LEAVING = z.object({
   /** Where in the cube the player left. */
   left: LOCATION.optional(),
   /** Whether a being hunts them, and so waits for a step off `left`. */
   isHunted: z.boolean().optional(),
+  /** Whether they left out on the island. */
+  isAshore: z.boolean().optional(),
 });
 
-/** How a player left the cube, as they are told on coming back: both, or neither where they did not leave from inside it. */
+/** How a player left, as they are told on coming back: nothing for one who has never been here. */
 export type Leaving = z.infer<typeof LEAVING>;
 
 /**

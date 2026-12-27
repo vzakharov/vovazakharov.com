@@ -179,7 +179,16 @@ describe('what is free of the tax', () => {
     assert.deepEqual(await comingTo(standing(), near), FREE);
   });
 
-  it('is an address a fall was too quick for, or that was quicker than word of one', async () => {
+  it('is a second page that begins where the first one has them walking', async () => {
+    const world = standing();
+    const { anna, had } = await known(world);
+    const second = await world.signedIn(ANNA);
+    await stays(world, second, LEFT);
+    assert.equal(anna.balance(), had);
+    assert.deepEqual(second.news('owed'), []);
+  });
+
+  it('is an address a fall was too quick for,or that was quicker than word of one', async () => {
     const over: Room = { n: 19, x: 150n, y: 150n };
     const under: Room = { n: 21, x: 601n, y: 600n };
     assert.deepEqual(await comingTo(standing(), over), FREE);

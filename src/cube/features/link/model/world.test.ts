@@ -79,6 +79,8 @@ describe('the page’s end of the world', () => {
     server.tell({ ...WELCOME, left: HERE, isHunted: true });
     assert.deepEqual(world.told().left, HERE);
     assert.equal(world.told().isHunted, true);
+    server.tell({ ...WELCOME, isAshore: true });
+    assert.equal(world.told().left, 'ashore');
     server.tell(WELCOME);
     assert.equal(world.told().left, null);
     assert.equal(world.told().isHunted, false);

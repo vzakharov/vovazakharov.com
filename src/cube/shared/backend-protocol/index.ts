@@ -100,6 +100,8 @@ export {
   type Death,
   type Denial,
   type Gift,
+  LAST_PLACE,
+  type LastPlace,
   type Leaving,
   MATCH_BURNS_FOR,
   NEWS,

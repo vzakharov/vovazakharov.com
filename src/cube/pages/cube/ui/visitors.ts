@@ -41,6 +41,7 @@ import {
   watchedFrom,
 } from '../lib/watching';
 import { bodiesDrawn, type InView } from './bodies-drawn';
+import { lastPlaces } from './use-last-place';
 
 const EMPTY: Rooms = new Map();
 
@@ -61,8 +62,9 @@ const isStill = (was: Location, now: Location): boolean =>
   was.scale === now.scale;
 
 /**
- * Tells `world` where this page's body is, and keeps the other bodies it hears
- * of in return, `hear` sounding their footsteps. The walk goes on without it.
+ * Tells `world` where this page's body is, and this browser, which keeps it for
+ * the next visit, and keeps the other bodies it hears of in return, `hear`
+ * sounding their footsteps. The walk goes on without it.
  */
 export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
@@ -84,6 +86,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let isMet = false;
   /** Where a being stands that something else draws. */
   let drawnElsewhere: Spotted | null = null;
+  const keep = lastPlaces.walked();
 
   /**
    * Whether an ear in `from` keeps track of a body in `room`: a player in a
@@ -186,11 +189,12 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       // The dead have no body until they rise.
       if (world.death() !== null) return;
       const { n } = pose;
+      const at = locationOf(pose);
+      keep(at, performance.now());
       const step =
         n < FIRST_AUDIBLE_FLOOR
           ? undefined
           : player.cues.find((cue) => cue.cue === 'step')?.strength;
-      const at = locationOf(pose);
       const watch =
         changed ||
         sent === null ||
@@ -222,7 +226,9 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     /** The body is out on the island, to come back in by the doorway at `sill`. */
     ashore: (sill: Pose) => {
       tend();
-      if (sent?.ashore === true || world.death() !== null) return;
+      if (world.death() !== null) return;
+      keep('ashore', performance.now());
+      if (sent?.ashore === true) return;
       tracks.clear();
       rooms = EMPTY;
       audible = EMPTY;

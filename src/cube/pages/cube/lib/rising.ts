@@ -1,4 +1,8 @@
-import type { Death, Location } from '@/cube/shared/backend-protocol';
+import type {
+  Death,
+  LastPlace,
+  Location,
+} from '@/cube/shared/backend-protocol';
 import type { Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
@@ -85,20 +89,22 @@ const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
 
 /**
  * Where whoever `left` starts, `start` being where their URL has them: there,
- * but a walk past its waking goes on from where they left. Whoever `isHunted`
- * starts on the very spot, on their feet, since a step off it is the step a
- * being waits for, unless their URL leads elsewhere; that of a cheated walk
- * names a floor and no place on it.
+ * but one that leads to no room goes on from where they left. Whoever
+ * `isHunted` starts on the very spot, on their feet, since a step off it is
+ * the step a being waits for, unless their URL leads elsewhere; that of a
+ * cheated walk names a floor and no place on it.
  */
 export function backFrom(
   start: Start,
-  left: Location,
+  left: LastPlace,
   isHunted: boolean,
 ): Start {
+  if (left === 'ashore') {
+    return start.ashore === null ? start : { ...start, ashore: 'awake' };
+  }
   const on = onFrom(left);
-  if (start.ashore === 'awake') return on;
-  if (!isHunted) return start;
   if (start.ashore !== null) return on;
+  if (!isHunted) return start;
   const { pose } = on;
   const { n, x, y } = start.pose;
   const isNear = apart(x, pose.x) <= LAGS && apart(y, pose.y) <= LAGS;

@@ -145,27 +145,30 @@ const cheatedTo = (n: number) => ({
 describe('backFrom', () => {
   const spot = { u: 0.31, v: 0.72, yaw: 2, eyeAbove: EYE_HEIGHT, scale: 1 };
 
-  it('has a walk past its waking go on from the spot they left, on their feet', () => {
-    for (const isHunted of [false, true]) {
-      const start = backFrom(shore('awake'), left, isHunted);
-      assert.equal(start.ashore, null);
-      assert.equal(start.resumable, true);
-      assert.deepEqual(start.pose, {
-        n: 20,
-        x: 300n,
-        y: 400n,
-        elevation: 0,
-        ...spot,
-      });
+  it('goes on from the spot they left, on their feet, where the URL leads to no room', () => {
+    for (const ashore of ['awake', 'asleep'] as const) {
+      for (const isHunted of [false, true]) {
+        const start = backFrom(shore(ashore), left, isHunted);
+        assert.equal(start.ashore, null);
+        assert.equal(start.resumable, true);
+        assert.deepEqual(start.pose, {
+          n: 20,
+          x: 300n,
+          y: 400n,
+          elevation: 0,
+          ...spot,
+        });
+      }
     }
   });
 
-  it('lets a walk begin with its waking on the shore, but for one hunted', () => {
-    const asleep = shore('asleep');
-    assert.equal(backFrom(asleep, left, false), asleep);
-    const start = backFrom(asleep, left, true);
-    assert.equal(start.ashore, null);
-    assert.equal(start.pose.x, 300n);
+  it('is past its waking on the island for one who left there, unless the URL leads to a room', () => {
+    for (const ashore of ['awake', 'asleep'] as const) {
+      const start = backFrom(shore(ashore), 'ashore', false);
+      assert.deepEqual(start, shore('awake'));
+    }
+    const elsewhere = carriedTo({ n: 20, x: 301n, y: 400n });
+    assert.equal(backFrom(elsewhere, 'ashore', false), elsewhere);
   });
 
   it('follows any address of whoever nothing hunts, to where on the floor it says', () => {

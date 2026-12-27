@@ -41,17 +41,28 @@ describe('where a player left, as they are told on coming back', () => {
     assert.equal(back.news('welcome')[0]?.isHunted, false);
   });
 
-  it('is nowhere for one new here, or last out on the island', async () => {
-    const { world, anna } = await watching();
-    assert.equal(leftOf(anna), undefined);
-    await anna.hear(JSON.stringify({ pose: within(DEEP), ashore: true }));
-    anna.close();
-    assert.equal(leftOf(await world.signedIn(ANNA)), undefined);
+  it('is nowhere for one new here', async () => {
+    const { anna } = await watching();
+    const [welcome] = anna.news('welcome');
+    assert.equal(welcome?.left, undefined);
+    assert.equal(welcome?.isAshore, undefined);
   });
 
-  it('is nowhere while another page of theirs has them walking', async () => {
+  it('is the island for one last out there, whether or not they still are', async () => {
+    const { world, anna } = await watching();
+    await anna.hear(JSON.stringify({ pose: within(DEEP), ashore: true }));
+    const beside = await world.signedIn(ANNA);
+    anna.close();
+    const after = await world.signedIn(ANNA);
+    for (const page of [beside, after]) {
+      assert.equal(leftOf(page), undefined);
+      assert.equal(page.news('welcome')[0]?.isAshore, true);
+    }
+  });
+
+  it('is where another page of theirs has them walking', async () => {
     const { world } = await watching();
-    assert.equal(leftOf(await world.signedIn(ANNA)), undefined);
+    assert.deepEqual(leftOf(await world.signedIn(ANNA)), within(DEEP));
   });
 });
 
