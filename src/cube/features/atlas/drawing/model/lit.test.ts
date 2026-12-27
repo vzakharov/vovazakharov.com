@@ -216,15 +216,15 @@ describe('the light of a room goes out', () => {
     [0, -1, 'south'],
   ];
 
-  it('past every edge nobody has looked at, and at no wall met', () => {
+  it('at every edge nobody has looked at, and at no wall met', () => {
     assert.deepEqual(ends({ walked: [[0, 0]] }), [
-      [0.65, 0],
-      [0, 0.65],
-      [-0.65, 0],
-      [0, -0.65],
+      [0.5, 0],
+      [0, 0.5],
+      [-0.5, 0],
+      [0, -0.5],
     ]);
     const met: Drawn = { walked: [[0, 0]], walls: ALL_BUT_EAST };
-    assert.deepEqual(ends(met), [[0.65, 0]]);
+    assert.deepEqual(ends(met), [[0.5, 0]]);
   });
 
   it('from both sides at the edge between two rooms, when nobody has looked there', () => {
@@ -241,13 +241,13 @@ describe('the light of a room goes out', () => {
     assert.ok(here !== undefined && there !== undefined);
     assert.equal(more.length, 0);
     assert.deepEqual([here.trod, there.trod].toSorted(), ['seen', 'walked']);
-    // From the middle of each to the edge they share.
+    // From the end of what is lit of each to the edge they share.
     const lines = [here, there].map(({ line: [from, , to] }) => [from, to]);
     assert.deepEqual(
       lines.toSorted(([a = 0], [b = 0]) => a - b),
       [
-        [200, 200 + SIDE / 2],
-        [200 + SIDE, 200 + SIDE / 2],
+        [200 + 0.35 * SIDE, 200 + SIDE / 2],
+        [200 + 0.65 * SIDE, 200 + SIDE / 2],
       ],
     );
   });

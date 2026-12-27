@@ -152,15 +152,8 @@ export function* litIn(
   }
 }
 
-/**
- * Where a room's light starts to go out and where it is gone, as shares of its
- * side from its middle: towards a room not known, a little way into it but clear
- * of the light that goes out into it from another side; and towards one known.
- */
-const GOES_OUT = {
-  onwards: [0.2, 1 - LIT / 2],
-  between: [0, 1 / 2],
-} as const;
+/** Where a room's light starts to go out and where it is gone, as shares of its side from its middle: all that is lit of it stays whole, and the light is gone at its edge. */
+const GOES_OUT = [LIT / 2, 1 / 2] as const;
 
 /** Light of a room that goes out towards an edge: all of it, `lit`; the part going out, `fading`; and the line from where it is whole to where it is gone. */
 export type Fade = {
@@ -172,9 +165,7 @@ export type Fade = {
 
 /**
  * The light that goes out towards the edges nobody has looked at, of the rooms
- * of `known`, on a canvas of `size`. Towards a room not known it goes on past
- * the edge. Between two known it is out at the edge, going out from the middle
- * of each: the dark there is far wider than a wall's.
+ * of `known`, on a canvas of `size`.
  */
 export function* fadesIn(
   known: Known,
@@ -182,21 +173,20 @@ export function* fadesIn(
   size: Sized,
   isSolid: Standing['isSolid'],
 ): Generator<Fade> {
-  const { rooms, walked } = known;
+  const [whole, gone] = GOES_OUT;
   for (const [key, room, at] of shownOf(known, view, size)) {
     for (const edge of edgesOf(view.n, room)) {
       if (passingOf(known, key, edge, isSolid) !== 'unlooked') continue;
-      const { step, next } = edge;
-      const span = GOES_OUT[rooms.has(next) ? 'between' : 'onwards'];
+      const { step } = edge;
       const [dx, dy] = step;
       const x = at.left + at.side / 2;
       const y = at.top + at.side / 2;
-      const [from, to] = [span[0] * at.side, span[1] * at.side];
+      const [from, to] = [whole * at.side, gone * at.side];
       yield {
-        trod: walked.has(key) ? 'walked' : 'seen',
-        lit: reach(at, step, [0, span[1]]),
+        trod: known.walked.has(key) ? 'walked' : 'seen',
+        lit: reach(at, step, [0, gone]),
         // A pixel more, or the smoothed rim of what is lit would be left.
-        fading: reach(at, step, span, 1),
+        fading: reach(at, step, GOES_OUT, 1),
         line: [x + dx * from, y + dy * from, x + dx * to, y + dy * to],
       };
     }
