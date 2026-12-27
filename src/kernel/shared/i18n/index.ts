@@ -1,3 +1,9 @@
+/**
+ * The languages the sites are written in: which there are, how an address names
+ * one by its last segment, and how a message is looked up and has its markup
+ * put in. The messages themselves sit beside what shows them.
+ */
+
 export { catalogue } from './catalogue';
 export { localeSegmentRoute } from './locale-segment-route';
 export {

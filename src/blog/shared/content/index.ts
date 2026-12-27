@@ -1,3 +1,10 @@
+/**
+ * The site's written collections: where each document lives, what its
+ * frontmatter may say, and the document itself read, compiled from Markdown or
+ * LaTeX, and put in a feed. A collection that says more than an article does,
+ * as songs and cases do, keeps its schema in the app that owns it.
+ */
+
 export { author } from './authors';
 export {
   type CollectionId,

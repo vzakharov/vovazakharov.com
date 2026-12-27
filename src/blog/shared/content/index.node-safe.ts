@@ -1,6 +1,7 @@
 /**
- * For `scripts/`, which run with no bundler: the graph behind this barrel
- * reaches no CSS, JSX or `server-only`.
+ * The collections as addresses and files: where a document and its translation
+ * sit, the route it is served at, and the names its drawings are rendered
+ * under. Reading a document and compiling it is `index.ts`'s.
  */
 
 export {
