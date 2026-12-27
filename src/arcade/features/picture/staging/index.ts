@@ -1,3 +1,9 @@
+/**
+ * What the views of a board have in common: where the bodies are between two
+ * ticks, the cells and what lies behind them, the sparks, the radar. Where the
+ * eye stands is up to `views` and `afar`.
+ */
+
 export {
   type Acting,
   type Actor,
