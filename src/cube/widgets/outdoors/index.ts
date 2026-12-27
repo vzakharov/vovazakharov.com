@@ -1,6 +1,6 @@
 /**
- * The island and the cube standing on it, drawn: sky, sand, the cube's outer
- * faces and the sea. What shape the island is and where the cube stands on it
+ * The island and the cube hanging over it, drawn: sky, sand, the cube's outer
+ * faces and the sea. What shape the island is and where over it the cube hangs
  * is `island`'s.
  */
 
