@@ -80,7 +80,7 @@ items:
   - id: deep-redraw
     type: sticky
     updated: [2026-12-27T20:45:40.000Z, agent:cube]
-    box: [7490, 1440, 244, yellow]
+    box: [7520, 1660, 540, yellow]
     icon: 🎛️
     text: 'Vova’s idea, for one of the crazy floors: “a switch (or some other in-game mechanism) that actually redraws the maze”. Your map keeps where you walked, with the new walls around it. Open: is it redrawn for everyone, bought rooms and all, or only for whoever threw the switch?'
     fresh: true
