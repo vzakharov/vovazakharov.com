@@ -173,6 +173,7 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type Sided,
   type Step,
   stepped,
   STEPS,

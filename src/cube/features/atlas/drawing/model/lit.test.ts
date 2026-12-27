@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { centredOn, type Known, placeOf, wallKey } from '../../chart';
-import { litIn, type Trod, untoldIn } from './lit';
+import { fadesIn, litIn, type Trod } from './lit';
 
 const SIZE = { width: 400, height: 400 };
 /** Halfway across the deepest floor. */
@@ -166,37 +166,84 @@ describe('what the map lights of a room', () => {
   });
 });
 
-/** Which walls cannot be told of, those met being in the maze no more where `isGone`. */
-const untold = (drawn: Drawn, isGone = false) =>
-  [...untoldIn(map(drawn), VIEW, SIZE, () => isGone)].map(({ isEast }) =>
-    isEast ? 'east' : 'south',
+/** Where the light goes out, by room and side, of the rooms of `drawn`. */
+const fades = (drawn: Drawn) => [...fadesIn(map(drawn), VIEW, SIZE)];
+/** How far each runs from the middle of the middle room, in rooms, `[across, down]`. */
+const ends = (drawn: Drawn) =>
+  fades(drawn).map(({ line }) =>
+    [line[2], line[3]].map((at) => Math.round(((at - 200) / SIDE) * 100) / 100),
   );
 
-describe('a wall the map cannot tell of', () => {
-  const TWO: Drawn = { seen: [[0, 0]], walked: [[1, 0]] };
-  const WALL = [[0, 0, 'east']] as const;
+describe('the light of a room goes out', () => {
+  const ALL_BUT_EAST: readonly Side[] = [
+    [0, 0, 'south'],
+    [-1, 0, 'east'],
+    [0, -1, 'south'],
+  ];
 
-  it('is one between two rooms known, neither met nor gone through, and keeps them apart', () => {
-    assert.deepEqual(untold(TWO), ['east']);
-    assert.deepEqual(lit(TWO, 'seen'), [ROOM]);
-    assert.deepEqual(untold({ ...TWO, walls: WALL }), []);
-    assert.deepEqual(untold({ ...TWO, crossed: WALL }), []);
+  it('past every edge nobody has looked at, and at no wall met', () => {
+    assert.deepEqual(ends({ walked: [[0, 0]] }), [
+      [0.65, 0],
+      [0, 0.65],
+      [-0.65, 0],
+      [0, -0.65],
+    ]);
+    const met: Drawn = { walked: [[0, 0]], walls: ALL_BUT_EAST };
+    assert.deepEqual(ends(met), [[0.65, 0]]);
   });
 
-  it('is none towards a room not known, nor between two stood in', () => {
-    assert.deepEqual(untold({ seen: [[0, 0]] }), []);
+  it('from both sides at the edge between two rooms, when nobody has looked there', () => {
+    const [here, there, ...more] = fades({
+      walked: [[0, 0]],
+      seen: [[1, 0]],
+      walls: [
+        ...ALL_BUT_EAST,
+        [1, 0, 'east'],
+        [1, 0, 'south'],
+        [1, -1, 'south'],
+      ],
+    });
+    assert.ok(here !== undefined && there !== undefined);
+    assert.equal(more.length, 0);
+    assert.deepEqual([here.trod, there.trod].toSorted(), ['seen', 'walked']);
+    // From the middle of each to the edge they share.
+    const lines = [here, there].map(({ line: [from, , to] }) => [from, to]);
+    assert.deepEqual(
+      lines.toSorted(([a = 0], [b = 0]) => a - b),
+      [
+        [200, 200 + SIDE / 2],
+        [200 + SIDE, 200 + SIDE / 2],
+      ],
+    );
+  });
+
+  it('nowhere a look or the player went through, nor between two rooms stood in', () => {
+    const crossed: Drawn = {
+      walked: [[0, 0]],
+      seen: [[1, 0]],
+      crossed: [[0, 0, 'east']],
+    };
+    assert.ok(!ends(crossed).some(([across]) => across === 0.5));
     const walked: Drawn = {
       walked: [
         [0, 0],
         [1, 0],
       ],
     };
-    assert.deepEqual(untold(walked), []);
+    assert.ok(!ends(walked).some(([across]) => across === 0.5));
     assert.deepEqual(lit(walked, 'walked'), [ROOM, EAST, ROOM]);
   });
 
-  it('is one the maze has no more, unless it was gone through since', () => {
-    assert.deepEqual(untold({ ...TWO, walls: WALL }, true), ['east']);
-    assert.deepEqual(untold({ ...TWO, walls: WALL, crossed: WALL }, true), []);
+  it('over all the light it cuts, and a little more', () => {
+    for (const { lit: whole, fading, line } of fades({ seen: [[0, 0]] })) {
+      const [x, y] = [line[2], line[3]];
+      assert.ok(fading.left < x && x < fading.left + fading.width);
+      assert.ok(fading.top < y && y < fading.top + fading.height);
+      const isAcross = line[1] === line[3];
+      const [cut, was] = isAcross
+        ? [fading.height, whole.height]
+        : [fading.width, whole.width];
+      assert.ok(cut > was);
+    }
   });
 });

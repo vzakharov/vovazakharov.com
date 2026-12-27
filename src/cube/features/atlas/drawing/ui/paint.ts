@@ -27,7 +27,7 @@ import {
 import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
-import { litIn, roomsOf, TROD, type Trod, untoldIn } from '../model/lit';
+import { fadesIn, litIn, roomsOf, TROD, type Trod } from '../model/lit';
 
 /** The colour a room takes, by whether it was stood in. */
 const ROOM_COLOURS = {
@@ -68,9 +68,6 @@ const DOORWAY_COLOURS: Record<
 /** A wall's two ends along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
-
-/** The dashes of a wall the map cannot tell of, and what is left between them, as shares of a room's side. */
-const DASHES = [1 / 7, 1 / 7] as const;
 
 /**
  * A wall along the square at `(left, top)`, the doorway where the cube cuts
@@ -128,11 +125,14 @@ function paint(
   palette: Palette,
   isLaid: Laying['isLaid'],
 ): boolean {
-  context.fillStyle = palette.fog;
   context.clearRect(0, 0, size.width, size.height);
-  context.fillRect(0, 0, size.width, size.height);
   const draw = view.side < DOTS_BELOW ? dots : plan;
   const isWhole = draw(context, size, view, known, palette, isLaid);
+  // Under it all, so that light going out leaves the fog as it is anywhere else.
+  context.globalCompositeOperation = 'destination-over';
+  context.fillStyle = palette.fog;
+  context.fillRect(0, 0, size.width, size.height);
+  context.globalCompositeOperation = 'source-over';
   const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
   borders(context, bordersOf(bought, view, size, isCharted), palette);
   if (players === null) return isWhole;
@@ -189,9 +189,43 @@ function dots(
 
 /**
  * The rooms of `known`, each lit in its middle and on into those open to it, and
- * the walls and doors met along them, dashed where the map cannot tell whether
- * there is one. So a path shows by itself, in whatever maze it was walked.
- * Whether every wall in view was laid.
+ * going dark towards every edge nobody has looked at. So a path shows by itself,
+ * in whatever maze it was walked. Nothing may be drawn yet, for what goes dark
+ * is cut out of the canvas.
+ */
+function light(
+  context: CanvasRenderingContext2D,
+  size: Sized,
+  view: MapView,
+  known: Known,
+  palette: Palette,
+): void {
+  const fades = [...fadesIn(known, view, size)];
+  for (const trod of TROD) {
+    // One shape, or the edges of a room and of the way out of it would show.
+    context.beginPath();
+    for (const { left, top, width, height } of [
+      ...litIn(known, trod, view, size),
+      ...fades.filter((fade) => fade.trod === trod).map(({ lit }) => lit),
+    ])
+      context.rect(left, top, width, height);
+    context.fillStyle = ROOM_COLOURS[trod](palette);
+    context.fill();
+  }
+  context.globalCompositeOperation = 'destination-out';
+  for (const { fading, line } of fades) {
+    const dark = context.createLinearGradient(...line);
+    dark.addColorStop(0, 'transparent');
+    dark.addColorStop(1, 'black');
+    context.fillStyle = dark;
+    context.fillRect(fading.left, fading.top, fading.width, fading.height);
+  }
+  context.globalCompositeOperation = 'source-over';
+}
+
+/**
+ * The rooms of `known`, lit as far as the player knows them, and the walls and
+ * doors met along them. Whether every wall in view was laid.
  */
 function plan(
   context: CanvasRenderingContext2D,
@@ -201,14 +235,7 @@ function plan(
   palette: Palette,
   isLaid: Laying['isLaid'],
 ): boolean {
-  for (const trod of TROD) {
-    // One shape, or the edges of a room and of the way out of it would show.
-    context.beginPath();
-    for (const { left, top, width, height } of litIn(known, trod, view, size))
-      context.rect(left, top, width, height);
-    context.fillStyle = ROOM_COLOURS[trod](palette);
-    context.fill();
-  }
+  light(context, size, view, known, palette);
   context.lineWidth = Math.max(1, view.side / 10);
   context.lineCap = 'square';
   let isWhole = true;
@@ -229,18 +256,6 @@ function plan(
       );
     }
   }
-  const isGone = (wall: DoorWall) => shutAt(wall, isLaid) === null;
-  context.beginPath();
-  for (const { isEast, left, top } of untoldIn(known, view, size, isGone)) {
-    const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
-    context.moveTo(left + u0 * view.side, top + v0 * view.side);
-    context.lineTo(left + u1 * view.side, top + v1 * view.side);
-  }
-  context.lineCap = 'butt';
-  context.setLineDash(DASHES.map((share) => share * view.side));
-  context.strokeStyle = palette.wall;
-  context.stroke();
-  context.setLineDash([]);
   return isWhole;
 }
 
