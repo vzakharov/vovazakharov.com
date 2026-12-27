@@ -79,9 +79,9 @@ forget the number; the type checker finds all of them.
 
 ## Tests
 
-- The pick, as numbers: floor 2's walls, the steps from landing to hole on
-  floors 3 to 7, doors and gaps a floor, floor 6's two portal walls, restrooms
-  on floors 3 and 4 not standing on a landing or a hole.
+- What the pick was made for (`planted-maze.test.ts`): floor 2's walls and its
+  room for sale, floor 3's hole round the corner, each floor from there to 7
+  longer to leave than the one before, floor 6's two portals on one room.
 - Every room of floors 1 to 8 reached, no loops, for several seeds; neighbouring
   cells touch on deep floors under fair dice and under dice that roll only
   extremes; the bound is never exceeded at random places.

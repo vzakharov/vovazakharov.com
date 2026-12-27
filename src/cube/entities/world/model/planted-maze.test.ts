@@ -48,6 +48,12 @@ const stepsBetween = (from: Room, to: Room): number =>
   );
 
 describe('the planted maze', () => {
+  it('shuts floor 2 between its two eastern rooms alone', () => {
+    const [northEast, southEast] = [0n, 1n].map((y) => ({ n: 2, x: 1n, y }));
+    assert.ok(northEast && southEast);
+    assert.equal(stepsBetween(northEast, southEast), 3);
+  });
+
   it('has a room to sell on floor 2, for a start in business', async () => {
     const isEnd = endsOf(
       await holesOf(planted, [...roomsOn(1), ...roomsOn(2)]),
