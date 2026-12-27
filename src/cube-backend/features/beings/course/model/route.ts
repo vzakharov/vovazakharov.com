@@ -1,3 +1,5 @@
+import { memo } from '@/dice/shared/lib/memo';
+
 import {
   alongOf,
   type Arm,
@@ -11,6 +13,7 @@ import {
   type RolledMaze,
   type Room,
   roomBeyond,
+  roomKey,
   type Way,
   wayAcross,
   wayWithin,
@@ -285,6 +288,9 @@ export function firstOf(steps: Iterable<Passing>, most: number): Stretch {
   return { steps: taken, whole: true };
 }
 
+/** Walks counted, by their maze, ends and `most`: whoever stands is asked about anew every look. */
+const counted = memo<number>();
+
 /**
  * How many rooms the walk from `from` to `to` takes; `Infinity` for more than
  * `most`, which is found out at the first cross too far from its openings.
@@ -295,12 +301,14 @@ export const roomsTo = (
   to: Cell,
   most: number,
 ): number =>
-  walkedTo(
-    rolled,
-    from.n,
-    placeIn(rolled, from.n, from),
-    placeIn(rolled, from.n, to),
-    most,
+  counted([rolled.number, roomKey(from), to.x, to.y, most].join('/'), () =>
+    walkedTo(
+      rolled,
+      from.n,
+      placeIn(rolled, from.n, from),
+      placeIn(rolled, from.n, to),
+      most,
+    ),
   );
 
 function walkedTo(

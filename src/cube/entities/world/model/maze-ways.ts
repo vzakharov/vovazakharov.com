@@ -77,7 +77,7 @@ type Opening = (typeof OPENINGS)[number];
 
 /**
  * How far down `arm` its opening is, null where it has none. A doorway's is
- * where it is cut as a rule: only `wayThrough` tells for certain, and it lays
+ * where it is cut as a rule: only `wayAcross` tells for certain, and it lays
  * the floor there.
  */
 export const alongOf = (
