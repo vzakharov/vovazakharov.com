@@ -105,7 +105,7 @@ async function hunted() {
   return { world, anna };
 }
 
-/** Has `anna` be away for a day, and back in `room`; the answer is where the world says they left. */
+/** Has `anna` be away for a day, and back in `room`; the answer is what the world welcomed them with. */
 async function backIn(
   { world, anna }: Awaited<ReturnType<typeof hunted>>,
   room: Room,
@@ -115,7 +115,7 @@ async function backIn(
   world.elapse(24);
   const back = await world.signedIn(ANNA);
   await back.stand(room);
-  return { back, left: back.news('welcome')[0]?.left };
+  return { back, welcome: back.news('welcome')[0] };
 }
 
 it('is shut while a revenant stands by, but for a match lit, and asking is no step', async () => {
@@ -135,8 +135,9 @@ it('is shut while a revenant stands by, but for a match lit, and asking is no st
 it('is open to one hunted from afar, and out of a room of their own', async () => {
   const { world, anna } = await hunted();
   assert.equal(await anna.ask(go), null);
-  const { back, left } = await backIn({ world, anna }, LOT);
-  assert.equal(left, undefined, 'after nobody on a floor without portals');
-  assert.equal(back.news('welcome')[0]?.sins, 1);
+  const { back, welcome } = await backIn({ world, anna }, LOT);
+  assert.equal(welcome?.left?.room, go.room);
+  assert.equal(welcome.isHunted, false, 'nobody on a floor without portals');
+  assert.equal(welcome.sins, 1);
   assert.equal(await back.ask(go), null, 'nothing comes in');
 });

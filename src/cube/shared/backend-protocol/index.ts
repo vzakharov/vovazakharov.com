@@ -100,6 +100,7 @@ export {
   type Death,
   type Denial,
   type Gift,
+  type Leaving,
   MATCH_BURNS_FOR,
   NEWS,
   type News,

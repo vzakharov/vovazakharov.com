@@ -1,6 +1,7 @@
 import type { WithId } from '@/kernel/shared/typings';
 
 import type {
+  Leaving,
   Location,
   News,
   Presence,
@@ -58,14 +59,19 @@ type Finding = WithLedger & Present & { beings: Beings };
 /** What of the world has to be told where one now is. */
 type Knowing = Finding & WithClock & WithAfter;
 
-/** Where `account` left, where a being hunts it and no other page of its has it walking. */
+/**
+ * Where in the cube `account` left, and whether a being hunts it: nothing for
+ * one that was last on the island, or that another page of its has walking.
+ */
 export function leftBy(
   account: string,
   { ledger, beings, players }: Finding,
-): { left?: Location } {
-  if (players.get(account)?.at || !beings.isHunted(account)) return {};
+): Leaving {
+  if (players.get(account)?.at) return {};
   const place = ledger.placeOf(account);
-  return place === null || place.ashore ? {} : { left: place.pose };
+  return place === null || place.ashore
+    ? {}
+    : { left: place.pose, isHunted: beings.isHunted(account) };
 }
 
 /** Has a player be at a pose they came to by no way that could be followed there. */

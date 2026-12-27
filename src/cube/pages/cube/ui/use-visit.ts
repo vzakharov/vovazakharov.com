@@ -26,11 +26,12 @@ export async function startOfVisit(
   query: URLSearchParams,
 ): Promise<Start | null> {
   if (given !== null) return given;
-  const { death, left } = world.told();
+  const { death, left, isHunted } = world.told();
   if (death !== null) return fallenAt(death);
   const start = await startOf(query, globalThis.location.hash.slice(1));
   if (start === null) return null;
-  const from = left === null || !opens ? start : backFrom(start, left);
+  const from =
+    left === null || !opens ? start : backFrom(start, left, isHunted);
   return opens && isReloaded() ? from : { ...from, isArrival: true };
 }
 

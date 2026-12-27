@@ -135,6 +135,16 @@ export type Gift = z.infer<typeof GIFT>;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
+const LEAVING = z.object({
+  /** Where in the cube the player left. */
+  left: LOCATION.optional(),
+  /** Whether a being hunts them, and so waits for a step off `left`. */
+  isHunted: z.boolean().optional(),
+});
+
+/** How a player left the cube, as they are told on coming back: nothing where they did not leave from inside it. */
+export type Leaving = z.infer<typeof LEAVING>;
+
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
@@ -161,8 +171,7 @@ export const NEWS = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-    /** Where the player left, where a being that hunts them stands by. */
-    left: LOCATION.optional(),
+    ...LEAVING.shape,
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),

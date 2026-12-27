@@ -35,6 +35,7 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   const [welcome] = back.news('welcome');
   assert.equal(welcome?.left?.room, roomKey(room), 'told where they left');
   assert.equal(welcome.left.u, 0.5);
+  assert.equal(welcome.isHunted, true);
   assert.equal(welcome.sins, 1);
   await back.watch(room);
   const last = back.told.at(-1);

@@ -73,6 +73,17 @@ describe('the page’s end of the world', () => {
     assert.equal(world.told().gift, null);
   });
 
+  it('knows where its player left, and nowhere once they come back from none', async () => {
+    const { world, server } = await welcomed();
+    assert.equal(world.told().left, null);
+    server.tell({ ...WELCOME, left: HERE, isHunted: true });
+    assert.deepEqual(world.told().left, HERE);
+    assert.equal(world.told().isHunted, true);
+    server.tell(WELCOME);
+    assert.equal(world.told().left, null);
+    assert.equal(world.told().isHunted, false);
+  });
+
   it('starts from what it was built with, and asks for what is later', () => {
     const { world, server } = stoodUp(null, [sold(3, '3/1/1', YOU)]);
     assert.deepEqual([...world.altered().sold.keys()], ['3/1/1']);

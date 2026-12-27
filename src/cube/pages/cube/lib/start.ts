@@ -19,8 +19,8 @@ import { PLAY_QUERY } from './play';
 const CHEAT_QUERY = 'cheated_to';
 
 /**
- * The fragment of a walk that has woken on the island and not yet been
- * inside. Its length is no base64url address's, so it never reaches
+ * The fragment of a walk past its waking that has no address yet: on the
+ * island, or going on from where its player left. Its length is no base64url address's, so it never reaches
  * `decodeAddress`.
  */
 const AWAKE = 'awake';
@@ -139,7 +139,7 @@ export const writeNowhere = (): void => {
   globalThis.history.replaceState(null, '', globalThis.location.pathname);
 };
 
-/** Makes the URL say the walk has woken on the island. */
+/** Makes the URL say the walk is past its waking. */
 export const writeAwake = (): void => {
   writeFragment(AWAKE);
 };

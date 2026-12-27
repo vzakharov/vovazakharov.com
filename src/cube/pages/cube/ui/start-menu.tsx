@@ -32,7 +32,7 @@ type StartMenuProps = WithCopyrightYears &
   AccountWorded &
   WithTrips & {
     menu: (typeof COPY)['menu'];
-    /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
+    /** Leaves the menu for the walk: from its waking, or, `awake`, on from where the player left. */
     onStart: (awake: boolean) => void;
     /** Given over a walk under way, whose one item goes back to it. */
     onResume?: () => void;

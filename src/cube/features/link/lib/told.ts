@@ -59,8 +59,10 @@ export type Told = WithGift &
     body: string | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
-    /** Where the player left with something hunting them, for a walk to start from; else null. */
+    /** Where in the cube the player left, for a walk to go on from; null for nowhere in it. */
     left: Location | null;
+    /** Whether something hunts them, and so waits for a step off `left`. */
+    isHunted: boolean;
     /** Whether `purse` is as the server has it: untrue from a sign-in until its hello is answered. */
     isCaughtUp: boolean;
     /** What the player has just paid, until the page has shown it; else null. */
@@ -83,17 +85,20 @@ export const toldFrom = (ledger: Ledger): Told => ({
   gift: null,
   giftsFrom: null,
   left: null,
+  isHunted: false,
 });
 
 /** `told` once `news` is in; an answer changes nothing by itself. */
 export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
-      const { player, gift = null, giftsFrom = null, left = null } = news;
+      const { player, gift = null, giftsFrom = null } = news;
+      const { left = null, isHunted = false } = news;
       const purse = purseOf(told.ledger, player);
       const own = pick(news, 'player', 'body', 'sins');
+      const given = { gift, giftsFrom, purse };
       // What is owed is told of next, where anything still is.
-      return { ...told, ...own, gift, giftsFrom, purse, left, owed: null };
+      return { ...told, ...own, ...given, left, isHunted, owed: null };
     }
     case 'entries': {
       const { ledger: before, altered, player, isCaughtUp, spent } = told;

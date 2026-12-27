@@ -9,6 +9,7 @@ import {
   DEEP,
   idOf,
   inSight,
+  type Page,
   standing,
   within,
 } from './world.test-kit';
@@ -25,6 +26,34 @@ async function watching(room: Room = DEEP) {
   await anna.stand(room);
   return { world, anna, boris };
 }
+
+/** Where `page` was told, as it was welcomed, that its player left. */
+const leftOf = (page: Page) => page.news('welcome')[0]?.left;
+
+describe('where a player left, as they are told on coming back', () => {
+  it('is where they last stood, a day and a restart later', async () => {
+    const { world, anna } = await watching();
+    anna.close();
+    world.restart();
+    world.elapse(24);
+    const back = await world.signedIn(ANNA);
+    assert.deepEqual(leftOf(back), within(DEEP));
+    assert.equal(back.news('welcome')[0]?.isHunted, false);
+  });
+
+  it('is nowhere for one new here, or last out on the island', async () => {
+    const { world, anna } = await watching();
+    assert.equal(leftOf(anna), undefined);
+    await anna.hear(JSON.stringify({ pose: within(DEEP), ashore: true }));
+    anna.close();
+    assert.equal(leftOf(await world.signedIn(ANNA)), undefined);
+  });
+
+  it('is nowhere while another page of theirs has them walking', async () => {
+    const { world } = await watching();
+    assert.equal(leftOf(await world.signedIn(ANNA)), undefined);
+  });
+});
 
 describe('the figure of a player who is away', () => {
   it('stands where they left, under an id that is nothing of theirs', async () => {
