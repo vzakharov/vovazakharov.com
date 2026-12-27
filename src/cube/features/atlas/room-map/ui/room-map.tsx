@@ -7,8 +7,8 @@ import type { Labeled } from '@/kernel/shared/typings';
 import type { InRoomOf, WithLots } from '@/cube/entities/world';
 
 import { MapCanvas } from '../../canvas';
-import { centredOn, plantedAtlas } from '../../chart';
-import { drawingOf, type Laying } from '../../drawing';
+import { centredOn, type Laying, plantedAtlas } from '../../chart';
+import { drawingOf } from '../../drawing';
 
 /** The pixels a room's side takes, on every floor: a third of the corner map's. */
 const SIDE = 6;

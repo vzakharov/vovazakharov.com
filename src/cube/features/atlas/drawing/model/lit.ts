@@ -5,7 +5,6 @@ import type { Cornered, Square } from '@/scene/shared/lib/plane';
 
 import {
   type Cell,
-  type DoorWall,
   type Sided,
   type Step,
   stepped,
@@ -62,31 +61,15 @@ function edgesOf(n: number, room: Cell): readonly Edge[] {
 /** What a map knows of an edge of a room: that one can pass there, that one cannot, or nothing yet. */
 type Passing = 'open' | 'shut' | 'unlooked';
 
-/**
- * Whether a wall the map holds is a solid one in the maze as it stands, no door
- * in it. A map may have been seen in another maze.
- */
-export type Standing = { isSolid: (wall: DoorWall) => boolean };
-
-/**
- * What `known` has of an edge of the room of `key`. A solid wall met there shuts
- * it, though the player went through before the maze had it; one not met yet is
- * not told of. Two rooms stood in with no wall met between them are open to each
- * other: a map kept without its ways still shows a walk.
- */
+/** What `known` has of an edge of a room. A wall met there and gone through since had its door held open. */
 function passingOf(
-  { walls, opened, portals, crossed, walked }: Known,
-  key: string,
-  { next, wall }: Edge,
-  isSolid: Standing['isSolid'],
+  { walls, opened, portals, crossed }: Known,
+  { wall }: Edge,
 ): Passing {
-  const met = walls.get(wall);
-  if (met !== undefined && isSolid(met)) return 'shut';
   if (crossed.has(wall)) return 'open';
+  if (!walls.has(wall)) return 'unlooked';
   // A portal leads elsewhere than to the room behind it.
-  if (met !== undefined)
-    return opened.has(wall) && !portals.has(wall) ? 'open' : 'shut';
-  return walked.has(key) && walked.has(next) ? 'open' : 'unlooked';
+  return opened.has(wall) && !portals.has(wall) ? 'open' : 'shut';
 }
 
 /** The rooms of `known` whose light may show on a canvas of `size`, and where the rooms are. */
@@ -134,7 +117,6 @@ export function* litIn(
   trod: Trod,
   view: MapView,
   size: Sized,
-  isSolid: Standing['isSolid'],
 ): Generator<Box> {
   const { rooms, walked } = known;
   const isWalked = trod === 'walked';
@@ -146,7 +128,7 @@ export function* litIn(
       // Each way once, from the room west or north of it.
       if (dx + dy < 0 || !rooms.has(edge.next)) continue;
       if ((isStood && walked.has(edge.next)) !== isWalked) continue;
-      if (passingOf(known, key, edge, isSolid) !== 'open') continue;
+      if (passingOf(known, edge) !== 'open') continue;
       yield reach(at, edge.step, [-LIT / 2, 1 + LIT / 2]);
     }
   }
@@ -171,12 +153,11 @@ export function* fadesIn(
   known: Known,
   view: MapView,
   size: Sized,
-  isSolid: Standing['isSolid'],
 ): Generator<Fade> {
   const [whole, gone] = GOES_OUT;
   for (const [key, room, at] of shownOf(known, view, size)) {
     for (const edge of edgesOf(view.n, room)) {
-      if (passingOf(known, key, edge, isSolid) !== 'unlooked') continue;
+      if (passingOf(known, edge) !== 'unlooked') continue;
       const { step } = edge;
       const [dx, dy] = step;
       const x = at.left + at.side / 2;

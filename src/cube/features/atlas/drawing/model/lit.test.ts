@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Sized } from '@/kernel/shared/typings';
-
 import { centredOn, type Known, placeOf, wallKey } from '../../chart';
-import { fadesIn, litIn, type Standing, type Trod } from './lit';
+import { fadesIn, litIn, type Trod } from './lit';
 
 const SIZE = { width: 400, height: 400 };
 /** Halfway across the deepest floor. */
@@ -61,21 +59,9 @@ const map = ({
 /** The middle room's square at the canvas's middle. */
 const VIEW = centredOn({ n: 66, ...cell([0, 0]) }, { u: 0.5, v: 0.5 }, SIDE);
 
-/** A maze with a door in every wall it has. */
-const NONE_SOLID: Standing['isSolid'] = () => false;
-/** One with none. */
-const ALL_SOLID: Standing['isSolid'] = () => true;
-
 /** What is lit, each by whether it is longer than a room, `[across, down]`. */
-const lit = (
-  drawn: Drawn,
-  trod: Trod,
-  {
-    size = SIZE,
-    isSolid = NONE_SOLID,
-  }: Partial<Standing & { size: Sized }> = {},
-) =>
-  [...litIn(map(drawn), trod, VIEW, size, isSolid)].map(({ width, height }) => [
+const lit = (drawn: Drawn, trod: Trod, size = SIZE) =>
+  [...litIn(map(drawn), trod, VIEW, size)].map(({ width, height }) => [
     width > SIDE,
     height > SIDE,
   ]);
@@ -91,7 +77,6 @@ describe('what the map lights of a room', () => {
       'walked',
       VIEW,
       SIZE,
-      NONE_SOLID,
     );
     assert.ok(box !== undefined);
     assert.equal(more.length, 0);
@@ -107,8 +92,9 @@ describe('what the map lights of a room', () => {
         [0, 0],
         [1, 0],
       ],
+      crossed: [[0, 0, 'east']],
     });
-    const boxes = [...litIn(known, 'walked', VIEW, SIZE, NONE_SOLID)];
+    const boxes = [...litIn(known, 'walked', VIEW, SIZE)];
     const rights = boxes.map(({ left, width }) => left + width);
     assert.equal(boxes.length, 3);
     // The second room's middle, and half of what is lit of it.
@@ -157,24 +143,6 @@ describe('what the map lights of a room', () => {
     assert.deepEqual(lit(drawn, 'seen'), [ROOM, EAST, ROOM]);
   });
 
-  it('stops at a solid wall met since the player went through', () => {
-    const wall = [[0, 0, 'east']] as const;
-    const walk: Drawn = {
-      walked: [
-        [0, 0],
-        [1, 0],
-      ],
-      crossed: wall,
-    };
-    assert.deepEqual(lit(walk, 'walked', { isSolid: ALL_SOLID }), [
-      ROOM,
-      EAST,
-      ROOM,
-    ]);
-    const met: Drawn = { ...walk, walls: wall };
-    assert.deepEqual(lit(met, 'walked', { isSolid: ALL_SOLID }), [ROOM, ROOM]);
-  });
-
   it('shows a way as only seen where either of its rooms is', () => {
     const drawn = {
       walked: [[0, 0]],
@@ -195,14 +163,12 @@ describe('what the map lights of a room', () => {
       ],
       crossed: [[-1, 0, 'east']],
     } as const;
-    assert.deepEqual(lit(drawn, 'seen', { size: narrow }), [ROOM, EAST]);
+    assert.deepEqual(lit(drawn, 'seen', narrow), [ROOM, EAST]);
   });
 });
 
 /** Where the light goes out, by room and side, of the rooms of `drawn`. */
-const fades = (drawn: Drawn) => [
-  ...fadesIn(map(drawn), VIEW, SIZE, NONE_SOLID),
-];
+const fades = (drawn: Drawn) => [...fadesIn(map(drawn), VIEW, SIZE)];
 /** How far each runs from the middle of the middle room, in rooms, `[across, down]`. */
 const ends = (drawn: Drawn) =>
   fades(drawn).map(({ line }) =>
@@ -252,21 +218,13 @@ describe('the light of a room goes out', () => {
     );
   });
 
-  it('nowhere a look or the player went through, nor between two rooms stood in', () => {
+  it('nowhere a look or the player went through', () => {
     const crossed: Drawn = {
       walked: [[0, 0]],
       seen: [[1, 0]],
       crossed: [[0, 0, 'east']],
     };
     assert.ok(!ends(crossed).some(([across]) => across === 0.5));
-    const walked: Drawn = {
-      walked: [
-        [0, 0],
-        [1, 0],
-      ],
-    };
-    assert.ok(!ends(walked).some(([across]) => across === 0.5));
-    assert.deepEqual(lit(walked, 'walked'), [ROOM, EAST, ROOM]);
   });
 
   it('over all the light it cuts, and a little more', () => {

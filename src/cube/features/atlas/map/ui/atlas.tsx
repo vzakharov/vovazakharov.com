@@ -15,11 +15,12 @@ import { MapCanvas, sizeOf } from '../../canvas';
 import {
   centredOn,
   floorPlan,
+  type Laying,
   mapEnabled,
   plantedAtlas,
   sideWithin,
 } from '../../chart';
-import { drawingOf, type Laying } from '../../drawing';
+import { drawingOf } from '../../drawing';
 import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
