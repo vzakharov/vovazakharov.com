@@ -1,3 +1,10 @@
+/**
+ * The player's eye over the planet: how it glides, climbs, turns and tilts, the
+ * keys and fingers that move it, and the hint that it can look up or down. It
+ * keeps from 2 metres to 20,000 km above the ground or the sea. Angles are in
+ * radians, headings clockwise from north.
+ */
+
 export {
   type Eye,
   eyeAt,

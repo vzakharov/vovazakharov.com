@@ -1,3 +1,8 @@
+/**
+ * A race through a net of neurons: you and a friend ride its wires and jump its
+ * spikes, and the first to reach a word says it.
+ */
+
 export {
   brushOf,
   fogBank,

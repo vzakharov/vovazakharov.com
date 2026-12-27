@@ -1,3 +1,10 @@
+/**
+ * The rules of a race: the net and its traffic, riding, steering and jumping,
+ * and a bot that plays for you. The same number and the same moves give the
+ * same race, moved on in whole ticks of 1/128 second. Every rule changes in
+ * place the race it is given.
+ */
+
 export { COLUMNS, PACE, TICK } from './config/settings';
 export { play, type WithTaste } from './model/bot';
 export { sure } from './model/chance';

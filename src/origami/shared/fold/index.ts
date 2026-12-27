@@ -1,3 +1,8 @@
+/**
+ * The folding engine: a sheet of paper taken through its steps, and what each
+ * step asks of real paper and real hands.
+ */
+
 export { creasePatternSvg } from './crease-pattern.ts';
 export { run, type Step, type StepSpec } from './fold.ts';
 export { add, normalize, rotate, side, sub, type Vec } from './geometry.ts';
