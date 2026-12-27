@@ -68,7 +68,7 @@ const UNDIVIDED = 5;
 export const isOneRegion = (n: number): boolean => n <= UNDIVIDED;
 
 /** A wall as one number: its room's spot, and which of the room's two it is. */
-export const wallSpot = (spot: number, across: Wall['across']): number =>
+const wallSpot = (spot: number, across: Wall['across']): number =>
   2 * spot + (across === 'south' ? 1 : 0);
 export const roomOfWall = (wall: number): number => Math.floor(wall / 2);
 export const sideOfWall = (wall: number): Wall['across'] =>

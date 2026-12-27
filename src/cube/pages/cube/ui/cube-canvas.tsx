@@ -279,10 +279,7 @@ export function CubeCanvas({
         )}
         {touch && free && !paused && (
           <CornerButtons
-            copy={{
-              ...pick(tapped, 'menu'),
-              inventory: inventoryCopy.title,
-            }}
+            copy={{ ...pick(tapped, 'menu'), inventory: inventoryCopy.title }}
             {...{ onMenu }}
             onInventory={openOwnInventory}
           />
