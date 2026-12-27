@@ -9,33 +9,25 @@ import type {
 export type Refusal = Denial | 'away';
 
 /**
-<<<<<<< HEAD
- * A price tag: what a press would charge for, how much, and the `tax` it would
- * take as well, if any; or a tax just paid. The `welcome`'s says it is a gift,
- * and to `strike` a match costs nothing either, but for that tax.
+ * What a press would charge for, and how much. The `welcome` and the
+ * `first-pen` are gifts, and to `strike` a match costs nothing either, but for
+ * the tax it may take.
  */
-export type Tag =
-  | (Priced & {
-      on: 'matchbox' | 'match' | 'welcome' | 'arson' | 'strike';
-      tax: number | null;
-=======
- * A price tag: what a press would charge for, and how much, or a tax just paid.
- * The `welcome`'s and the `first-pen`'s say they are gifts.
- */
-export type Tag =
-  | (Priced & {
-      on:
-        | 'matchbox'
-        | 'match'
-        | 'welcome'
-        | 'arson'
-        | 'haunted-sheet'
-        | PenKind
-        | 'first-pen'
-        | 'pin';
->>>>>>> origin/main
-    })
-  | Taxed;
+export type Charge = Priced & {
+  on:
+    | 'matchbox'
+    | 'match'
+    | 'welcome'
+    | 'arson'
+    | 'strike'
+    | 'haunted-sheet'
+    | PenKind
+    | 'first-pen'
+    | 'pin';
+};
+
+/** A price tag: a charge, with the `tax` the press would take as well, if any; or a tax just paid. */
+export type Tag = (Charge & { tax: number | null }) | Taxed;
 
 export type Tagged = { tag: Tag };
 

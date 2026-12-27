@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-=======
 import { useCallback, useEffect, useState } from 'react';
->>>>>>> origin/main
 
 import { CUBE_BACKEND, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { installConsole } from '@/cube/shared/console';
@@ -26,31 +22,6 @@ async function resetWorld(): Promise<void> {
  * `cube.giveCubles(n)` and `cube.resetWorld()`, which the preview's server
  * alone does.
  */
-<<<<<<< HEAD
-export function useHeld(): Held {
-  useEffect(boot, []);
-  return useSyncExternalStore(subscribe, heldNow, nobody);
-}
-
-/**
- * The player's account, and whether its dialog is up: opened, which holds the
- * body still by `hold`, or with a step of signing in under way. The console's
- * `cube.account()` opens it too; beside that go `cube.giveCubles(n)` and
- * `cube.resetWorld()`, which the preview's server alone does.
- */
-export function useAccount(hold: (still: boolean) => void) {
-  const held = useHeld();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const open = useCallback(() => {
-    hold(true);
-    setIsOpen(true);
-  }, [hold]);
-
-  const close = useCallback(() => {
-    hold(false);
-    setIsOpen(false);
-=======
 export function useAccount(hold: (still: boolean) => void) {
   const held = useHeld();
   const [opened, setOpened] = useState(false);
@@ -61,7 +32,6 @@ export function useAccount(hold: (still: boolean) => void) {
   const close = useCallback(() => {
     hold(false);
     setOpened(false);
->>>>>>> origin/main
   }, [hold]);
 
   useEffect(() => {
@@ -78,9 +48,5 @@ export function useAccount(hold: (still: boolean) => void) {
     };
   }, [open]);
 
-<<<<<<< HEAD
-  return { held, opened: isOpen || held.step.at !== 'idle', open, close };
-=======
   return { held, opened, open, close };
->>>>>>> origin/main
 }

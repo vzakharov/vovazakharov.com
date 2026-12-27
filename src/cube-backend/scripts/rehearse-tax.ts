@@ -28,19 +28,15 @@ import {
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-<<<<<<< HEAD
+import type { PlayerPage } from './lib/rehearsal-page';
 import {
   eyeByBox,
   eyeBySign,
   forSaleOn,
   settingsOf,
 } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
-import { SLOWLY } from './lib/rehearsal-stage';
-=======
-import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
->>>>>>> origin/main
+import { SLOWLY } from './lib/rehearsal-stage';
 
 import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';

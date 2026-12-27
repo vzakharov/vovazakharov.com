@@ -70,13 +70,9 @@ export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
       onAnimationEnd={onShown}
       aria-live="polite"
     >
-<<<<<<< HEAD
       {'tax' in tag
         ? copy.tags[tag.on]
         : fillSlots(copy.paid, { tax: copy.tags[tag.on] })}
-=======
-      {copy.tags[tag.on]}
->>>>>>> origin/main
       {tag.price > 0 && (
         <>
           {' '}

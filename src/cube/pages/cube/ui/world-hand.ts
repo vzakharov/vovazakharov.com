@@ -1,18 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import type { Asked, Denial, Taxed } from '@/cube/shared/backend-protocol';
-import {
-  type Altered,
-  chargeFor,
-  fineOf,
-  pocketed,
-=======
 import type { Asked } from '@/cube/shared/backend-protocol';
 import {
   type LyingPen,
   ownPen,
->>>>>>> origin/main
   type Room,
   roomKey,
   type Takeable,
@@ -35,14 +26,15 @@ import {
 } from '@/cube/features/player';
 
 import type { Line, MatchesPrompt, Refusal } from '../lib/matches-prompt';
-import { askedBy, nextOf, type Offered, offeredTo } from '../lib/offered';
+import {
+  askedBy,
+  nextOf,
+  type Offered,
+  offeredTo,
+  strikingTag,
+} from '../lib/offered';
 import { ownWorld, thingKey } from '../lib/own-world';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
-<<<<<<< HEAD
-import { taxToo } from '../lib/tax-too';
-import type { WorldLink } from '../lib/world-link';
-=======
->>>>>>> origin/main
 import type { Known } from './cube-mesh';
 import type { Handed, Ordered } from './walk-contract';
 import type { Hanging } from './walk-sheet';
@@ -54,55 +46,9 @@ const SAID_FOR = 4;
 type Handing = Handed &
   Hanging & { show: (prompt: MatchesPrompt | null) => void };
 
-<<<<<<< HEAD
-/** `taxToo` of a press costing `price`, for the player `link` tells of. */
-const taxWith = ({ owed, purse }: WorldLink, price: number): number | null =>
-  taxToo(owed(), purse()?.balance ?? null, price);
-
-/** What the world of `link` offers `player`'s hands, `at` what they are, null where they ask nothing of it. */
-function offeredTo(
-  link: WorldLink,
-  { pose: { n } }: Player,
-  { aim, target }: Pressed,
-): Offered | null {
-  const purse = link.purse();
-  const priced = (tag: Exclude<Tag, Taxed>): Offered => {
-    const isShort =
-      purse !== null && purse.balance < tag.price + (tag.tax ?? 0);
-    return { tag, why: isShort ? 'short' : null };
-  };
-  if (target !== null) {
-    // To strike the match takes the tax, so it goes before the fine.
-    return priced({ on: 'arson', price: fineOf(n), tax: taxWith(link, 0) });
-  }
-  if (aim?.at !== 'find') return null;
-  const { find } = aim;
-  const on =
-    find.isWelcome === true
-      ? 'welcome'
-      : find.as === 'matchbox'
-        ? 'matchbox'
-        : 'match';
-  const got = purse === null ? null : pocketed(purse.matchboxes, find);
-  if (typeof got === 'string') {
-    const price = chargeFor(find, find.matches);
-    return { tag: { on, price, tax: null }, why: got };
-  }
-  const price = chargeFor(find, got?.gained ?? find.matches);
-  return priced({ on, price, tax: taxWith(link, price) });
-}
-
-/** The tag of a match `player` would strike, which there is only where that has them pay a tax. */
-function strikingTag(link: WorldLink, { act, match }: Player): Tag | null {
-  if (act !== null || match === null || !isReady(match)) return null;
-  const tax = taxWith(link, 0);
-  return tax === null ? null : { on: 'strike', price: 0, tax };
-}
-=======
 /** Leaves the lines of a drawing out of what is written down of a question, which its room tells from others. */
 const unlessDrawn = (key: string, value: unknown): unknown =>
   key === 'strokes' ? undefined : value;
->>>>>>> origin/main
 
 const roomOf = ({ n, x, y }: Room): Room => ({ n, x, y });
 

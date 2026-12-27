@@ -15,11 +15,7 @@ import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
-<<<<<<< HEAD
-import { Cubles } from './cubles-mark';
 import { TaxToo } from './tax-too';
-=======
->>>>>>> origin/main
 import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
@@ -127,7 +123,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
               })}
               {!isSold(kind) && (
                 <TaxToo
-                  price={priceOf(floor)}
+                  price={priceOf('room', floor)}
                   {...pick(copy, 'cubles', 'andTax')}
                 />
               )}

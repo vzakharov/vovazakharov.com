@@ -1,15 +1,10 @@
-<<<<<<< HEAD:src/cube/pages/cube/lib/world-link.ts
 import type {
   Asked,
   Death,
   Denial,
   Priced,
 } from '@/cube/shared/backend-protocol';
-import type { Purse, WithAltered } from '@/cube/entities/world';
-=======
-import type { Asked, Death, Denial } from '@/cube/shared/backend-protocol';
 import type { Purse, WithAltered } from '@/cube/entities/ledger';
->>>>>>> origin/main:src/cube/features/link/model/world-link.ts
 
 /**
  * The page's end of the world players share: what it has heard of it, each

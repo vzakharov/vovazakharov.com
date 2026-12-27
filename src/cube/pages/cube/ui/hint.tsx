@@ -4,7 +4,6 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { WithCubles } from '@/cube/entities/cuble';
 import type { Said } from '@/cube/features/player';
-import { useTold, world } from '@/cube/widgets/session';
 
 import type { WithLine } from '../lib/matches-prompt';
 import classes from './cube.module.scss';
@@ -68,33 +67,12 @@ export function Hint({
     <p
       className={cx(
         classes['hint'],
-        (line !== null || isHandsUp) && classes['hintLow'],
+        (line !== null || isHandsUp || isSeated) && classes['hintLow'],
+        isSeated && classes['hintBrief'],
       )}
-<<<<<<< HEAD
       aria-live="polite"
     >
       {said()}
     </p>
-=======
-      {owed === null && tag !== null && (
-        <PriceTag
-          key={tax === null ? 'price' : tax.on}
-          {...{ tag, cubles }}
-          copy={copy.matches}
-          onShown={tax === null ? undefined : world.taxShown}
-        />
-      )}
-      <p
-        className={cx(
-          classes['hint'],
-          (line !== null || isHandsUp || isSeated) && classes['hintLow'],
-          isSeated && classes['hintBrief'],
-        )}
-        aria-live="polite"
-      >
-        {said()}
-      </p>
-    </>
->>>>>>> origin/main
   );
 }

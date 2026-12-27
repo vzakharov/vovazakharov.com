@@ -86,12 +86,8 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
       line: { says: 'take' },
       tag: {
         on: 'matchbox',
-<<<<<<< HEAD
-        price: matchboxPriceOf(n, box.matches),
-        tax: null,
-=======
         price: priceOf('find', n, BOX_IN_MATCHES + box.matches),
->>>>>>> origin/main
+        tax: null,
       },
     });
     await shoot(
@@ -101,11 +97,7 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     const { room, at } = findOn('matches', n, up);
     await prompt({
       line: { says: 'take' },
-<<<<<<< HEAD
-      tag: { on: 'match', price: matchesPriceOf(n, 1), tax: null },
-=======
-      tag: { on: 'match', price: priceOf('find', n, 1) },
->>>>>>> origin/main
+      tag: { on: 'match', price: priceOf('find', n, 1), tax: null },
     });
     await shoot(
       handsFrame(`lying-${what}-matches.jpg`),
@@ -196,11 +188,7 @@ async function strike(page: CubePage): Promise<void> {
       const found = frameAt(played, when, phase);
       await prompt({
         line: says === null ? null : { says },
-<<<<<<< HEAD
-        tag: { on: 'arson', price: fineOf(n), tax: null },
-=======
-        tag: { on: 'arson', price: priceOf('mannequin', n) },
->>>>>>> origin/main
+        tag: { on: 'arson', price: priceOf('mannequin', n), tax: null },
       });
       await shoot(
         handsFrame(`strike-${what}-${phase}.jpg`),
@@ -325,18 +313,12 @@ async function welcome(page: CubePage): Promise<void> {
   const { shoot, prompt, openInventory } = page;
   const find = await welcomed();
   const { room, at } = find;
-<<<<<<< HEAD
-  await shoot(frame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
+  await shoot(handsFrame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
   await prompt({
     line: { says: 'take' },
     tag: { on: 'welcome', price: 0, tax: null },
   });
-  await shoot(frame('welcome-near.jpg'), eyeOn(room, at, 0.14));
-=======
-  await shoot(handsFrame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
-  await prompt({ line: { says: 'take' }, tag: { on: 'welcome', price: 0 } });
   await shoot(handsFrame('welcome-near.jpg'), eyeOn(room, at, 0.14));
->>>>>>> origin/main
   await prompt(null);
   await takingShot(page, 'welcome', find);
   const first = { room: roomKey(room), matches: 1 };
