@@ -142,7 +142,7 @@ const LEAVING = z.object({
   isHunted: z.boolean().optional(),
 });
 
-/** How a player left the cube, as they are told on coming back: nothing where they did not leave from inside it. */
+/** How a player left the cube, as they are told on coming back: both, or neither where they did not leave from inside it. */
 export type Leaving = z.infer<typeof LEAVING>;
 
 /**

@@ -73,7 +73,7 @@ describe('the page’s end of the world', () => {
     assert.equal(world.told().gift, null);
   });
 
-  it('knows where its player left, and nowhere once they come back from none', async () => {
+  it('knows where its player left, until a later welcome names nowhere', async () => {
     const { world, server } = await welcomed();
     assert.equal(world.told().left, null);
     server.tell({ ...WELCOME, left: HERE, isHunted: true });

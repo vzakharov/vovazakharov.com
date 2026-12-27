@@ -61,7 +61,6 @@ export type Told = WithGift &
     sins: number;
     /** Where in the cube the player left, for a walk to go on from; null for nowhere in it. */
     left: Location | null;
-    /** Whether something hunts them, and so waits for a step off `left`. */
     isHunted: boolean;
     /** Whether `purse` is as the server has it: untrue from a sign-in until its hello is answered. */
     isCaughtUp: boolean;

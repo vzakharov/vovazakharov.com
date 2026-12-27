@@ -20,8 +20,8 @@ const CHEAT_QUERY = 'cheated_to';
 
 /**
  * The fragment of a walk past its waking that has no address yet: on the
- * island, or going on from where its player left. Its length is no base64url address's, so it never reaches
- * `decodeAddress`.
+ * island, or going on from where its player left. Its length is no base64url
+ * address's, so it never reaches `decodeAddress`.
  */
 const AWAKE = 'awake';
 
