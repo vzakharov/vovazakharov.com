@@ -1,7 +1,8 @@
 /**
  * The arcade's machines, for standing in a room or on a page: each finds its
  * game, shows itself while nobody plays, calls out to whoever passes, and is
- * played or watched. The cabinet round the glass is not here.
+ * played or watched. The cabinet round the glass is drawn by whatever room or
+ * page it stands in.
  */
 
 export { type Cast, type Held, holdingOf, type Trouble } from './holding';

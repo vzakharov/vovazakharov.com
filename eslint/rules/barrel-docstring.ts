@@ -5,9 +5,7 @@ import ts from 'typescript';
 import { isPublicApi } from '../masd-graph';
 import { hasTypeServices } from './type-services';
 
-// A function's JSDoc describes that function; what the functions behind one
-// barrel are together has no home but the barrel. The convention is
-// `.claude/rules/barrels.md`.
+// The convention this holds, and its reasons, are `.claude/rules/barrels.md`.
 
 /** How many functions a barrel re-exports before it is a group to describe. */
 const GROUP = 2;
