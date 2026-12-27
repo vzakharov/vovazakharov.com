@@ -19,14 +19,16 @@ import type { Sighting } from '../../sight';
 
 /**
  * What a floor's map holds: the rooms crossed and the shut walls met, by key;
- * the keys of the walls among them opened or walked through, and of those found
- * to be portals by it; and of the rooms among them stood in.
+ * the keys of the walls among them opened, and of those found to be portals by
+ * it; of the walls that a look or the player went through from room to room; and
+ * of the rooms among them stood in.
  */
 export type Known = {
   rooms: ReadonlyMap<string, Cell>;
   walls: ReadonlyMap<string, DoorWall>;
   opened: ReadonlySet<string>;
   portals: ReadonlySet<string>;
+  crossed: ReadonlySet<string>;
   walked: ReadonlySet<string>;
 };
 
@@ -42,6 +44,7 @@ const FOUND_NONE: Found = {
   walls: [],
   opened: [],
   portals: [],
+  crossed: [],
   walked: [],
 };
 
@@ -71,11 +74,7 @@ export type Atlas = {
   open: (door: DoorWall) => void;
   /** Takes in a door opened and found to be a portal. */
   discover: (portal: DoorWall) => void;
-  /**
-   * Takes in a room stood in, and the wall walked through into it from the one
-   * before, where the map has a wall there: somebody else opened its door, or
-   * it was seen in another maze.
-   */
+  /** Takes in a room stood in, and the way into it from the one before. */
   walk: (room: Room) => void;
   /** False once the browser has refused to keep the map, or never could. */
   remembers: () => boolean;
@@ -90,7 +89,7 @@ export type Atlas = {
 
 /** What an import held, every world's, by what its records are. */
 type Imported = Record<
-  'rooms' | 'walls' | 'opened' | 'portals' | 'walked',
+  'rooms' | 'walls' | 'opened' | 'portals' | 'crossed' | 'walked',
   number
 >;
 
@@ -102,6 +101,7 @@ type Floor = {
   walls: Map<string, DoorWall>;
   opened: Set<string>;
   portals: Set<string>;
+  crossed: Set<string>;
   walked: Set<string>;
 };
 
@@ -116,6 +116,7 @@ export const wallKey = (wall: WallHere): string =>
   `${placeOf(wall)}/${sideOf(wall)}`;
 const isPortalRow = (what: Seen['what']): boolean => what.endsWith('-portal');
 const isOpenedRow = (what: Seen['what']): boolean => what.endsWith('-opened');
+const isCrossedRow = (what: Seen['what']): boolean => what.endsWith('-crossed');
 
 /** Floor `n`'s part of `rows`, whatever their world. */
 function foundOf(n: number, rows: readonly Seen[]): Found {
@@ -124,6 +125,7 @@ function foundOf(n: number, rows: readonly Seen[]): Found {
   const walls: DoorWall[] = [];
   const opened: DoorWall[] = [];
   const portals: DoorWall[] = [];
+  const crossed: DoorWall[] = [];
   for (const { n: on, x, y, what } of rows) {
     if (on !== n) continue;
     const room = { n, x: BigInt(x), y: BigInt(y) };
@@ -132,9 +134,10 @@ function foundOf(n: number, rows: readonly Seen[]): Found {
     else if (what === 'walked') walked.push(room);
     else if (isPortalRow(what)) portals.push(wall);
     else if (isOpenedRow(what)) opened.push(wall);
+    else if (isCrossedRow(what)) crossed.push(wall);
     else walls.push(wall);
   }
-  return { rooms, walls, opened, portals, walked };
+  return { rooms, walls, opened, portals, crossed, walked };
 }
 
 /** The map of `world`, the planted seed it was seen under, as `keeping` keeps it. */
@@ -165,6 +168,7 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
       walls: new Map(),
       opened: new Set(),
       portals: new Set(),
+      crossed: new Set(),
       walked: new Set(),
     };
     floors.set(n, known);
@@ -177,7 +181,7 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
    */
   const known = (
     n: number,
-    { rooms, walls, opened, portals, walked }: Found,
+    { rooms, walls, opened, portals, crossed, walked }: Found,
   ): Seen[] => {
     const floor = floorOf(n);
     const fresh: Seen[] = [];
@@ -216,6 +220,9 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
     for (const portal of portals) {
       mark(floor.portals, wallKey(portal), portal, `${sideOf(portal)}-portal`);
     }
+    for (const way of crossed) {
+      mark(floor.crossed, wallKey(way), way, `${sideOf(way)}-crossed`);
+    }
     for (const room of walked) {
       mark(floor.walked, placeOf(room), room, 'walked');
     }
@@ -246,14 +253,14 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
     if (fresh.length > 0 && remembers) keeping.see(fresh).catch(refused);
   };
 
-  /** The wall the map has between the room stood in last and `room`, now the last, where one is beside the other. */
-  const walkedThrough = (room: Room): DoorWall[] => {
+  /** The way from the room stood in last into `room`, now the last, where one is beside the other. */
+  const wayInto = (room: Room): DoorWall[] => {
     const from = stoodIn;
     stoodIn = room;
     if (from?.n !== room.n || isSameCell(from, room)) return [];
-    return STEPS.filter((step) => isSameCell(stepped(from, step), room))
-      .map((step) => wallAcross(from, step))
-      .filter((wall) => floorOf(room.n).walls.has(wallKey(wall)));
+    return STEPS.filter((step) => isSameCell(stepped(from, step), room)).map(
+      (step) => wallAcross(from, step),
+    );
   };
 
   return {
@@ -273,8 +280,8 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
     },
     walk: (stood) => {
       const room = pick(stood, 'n', 'x', 'y');
-      const opened = walkedThrough(room);
-      take(room.n, { ...FOUND_NONE, opened, walked: [room] });
+      const crossed = wayInto(room);
+      take(room.n, { ...FOUND_NONE, crossed, walked: [room] });
     },
     remembers: () => remembers,
     export: async () => {
@@ -296,6 +303,7 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
         walls: count((what) => what === 'east' || what === 'south'),
         opened: count(isOpenedRow),
         portals: count(isPortalRow),
+        crossed: count(isCrossedRow),
         walked: count((what) => what === 'walked'),
       };
     },

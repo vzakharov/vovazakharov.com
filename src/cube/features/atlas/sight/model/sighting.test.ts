@@ -43,14 +43,16 @@ const eye = (x: bigint, y: bigint, yaw: number, v = 0.5): Pose => ({
   scale: 1,
 });
 
-const names = ({ rooms, walls }: ReturnType<typeof sighted>) => ({
-  rooms: rooms.map(({ x, y }) => `${String(x)}/${String(y)}`).toSorted(),
-  walls: walls
+const wallNames = (walls: readonly DoorWall[]): string[] =>
+  walls
     .map(
-      ({ x, y, isEast }: DoorWall) =>
-        `${String(x)}/${String(y)}/${isEast ? 'e' : 's'}`,
+      ({ x, y, isEast }) => `${String(x)}/${String(y)}/${isEast ? 'e' : 's'}`,
     )
-    .toSorted(),
+    .toSorted();
+const names = ({ rooms, walls, crossed }: ReturnType<typeof sighted>) => ({
+  rooms: rooms.map(({ x, y }) => `${String(x)}/${String(y)}`).toSorted(),
+  walls: wallNames(walls),
+  crossed: wallNames(crossed),
 });
 
 const NARROW = { across: 0.2, reach: 24 };
@@ -74,6 +76,7 @@ describe('what one look takes in of a floor', () => {
     const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0', '1/0']);
     assert.deepEqual(seen.walls, ['1/0/e']);
+    assert.deepEqual(seen.crossed, ['0/0/e']);
   });
 
   it('sees the wall it faces, and nothing of the room behind its back', () => {
@@ -131,6 +134,7 @@ describe('what one look takes in of a floor', () => {
     const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0']);
     assert.deepEqual(seen.walls, ['0/0/e']);
+    assert.deepEqual(seen.crossed, []);
   });
 
   it('reaches no further than its reach', () => {
@@ -156,6 +160,7 @@ describe('what one look takes in of a floor', () => {
     const through = names(sighted(walls, middle, RAY, OPEN));
     assert.deepEqual(through.rooms, ['0/0', '1/0']);
     assert.deepEqual(through.walls, ['0/0/e', '1/0/e']);
+    assert.deepEqual(through.crossed, ['0/0/e']);
     const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, OPEN));
     assert.deepEqual(beside.rooms, ['0/0']);
     assert.deepEqual(beside.walls, ['0/0/e']);

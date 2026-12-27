@@ -4,7 +4,8 @@ const WHOLE = z.string().regex(/^-?\d+$/u);
 
 /**
  * What a record of the map is of: a room, the east or south wall of it, that
- * wall opened or found to be a portal, or the room stood in.
+ * wall opened or found to be a portal, the way through where it would be, or the
+ * room stood in.
  */
 const WHATS = [
   'room',
@@ -14,6 +15,8 @@ const WHATS = [
   'south-opened',
   'east-portal',
   'south-portal',
+  'east-crossed',
+  'south-crossed',
   'walked',
 ] as const;
 

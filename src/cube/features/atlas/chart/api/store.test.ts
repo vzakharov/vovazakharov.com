@@ -14,42 +14,47 @@ const wall = (x: bigint) => ({ ...room(x), isEast: true });
 async function walledOff() {
   const atlas = openAtlas(WORLD, await pageOf(null));
   await atlas.read(5);
-  atlas.remember(5, { rooms: [room(0n), room(1n)], walls: [wall(0n)] });
+  atlas.remember(5, {
+    rooms: [room(0n), room(1n)],
+    walls: [wall(0n)],
+    crossed: [],
+  });
   return atlas;
 }
 
-describe('a wall the player walks through', () => {
+describe('the ways between rooms a map keeps', () => {
   beforeEach(() => {
     freshBrowser();
   });
 
-  it('is one gone through from then on, on the next visit too', async () => {
+  it('has those a look went through, on the next visit too', async () => {
     const atlas = await walledOff();
-    atlas.walk(room(0n));
-    assert.equal(atlas.floor(5).opened.size, 0);
-    atlas.walk(room(1n));
-    const through = new Set([wallKey(wall(0n))]);
-    assert.deepEqual(atlas.floor(5).opened, through);
+    atlas.remember(5, { rooms: [room(2n)], walls: [], crossed: [wall(1n)] });
+    const crossed = new Set([wallKey(wall(1n))]);
+    assert.deepEqual(atlas.floor(5).crossed, crossed);
     const next = openAtlas(WORLD, await pageOf(null));
     await next.read(5);
-    assert.deepEqual(next.floor(5).opened, through);
+    assert.deepEqual(next.floor(5).crossed, crossed);
+    assert.equal(next.floor(5).walls.size, 1, 'a way is no wall met');
   });
 
-  it('is found going west as well', async () => {
-    const atlas = await walledOff();
-    atlas.walk(room(1n));
-    atlas.walk(room(0n));
-    assert.equal(atlas.floor(5).opened.size, 1);
-  });
-
-  it('is none where the map has none, nor where the player came from elsewhere', async () => {
+  it('has those walked, whichever way and whatever wall was seen there', async () => {
     const atlas = await walledOff();
     atlas.walk(room(2n));
     atlas.walk(room(1n));
+    atlas.walk(room(0n));
+    assert.deepEqual(
+      atlas.floor(5).crossed,
+      new Set([wall(1n), wall(0n)].map((way) => wallKey(way))),
+    );
+  });
+
+  it('has none where the player came from another floor, or from afar', async () => {
+    const atlas = await walledOff();
     atlas.walk(room(0n, 0n, 6));
     atlas.walk(room(0n));
     atlas.walk(room(1n, 1n));
-    atlas.walk(room(1n));
-    assert.equal(atlas.floor(5).opened.size, 0);
+    atlas.walk(room(3n, 1n));
+    assert.equal(atlas.floor(5).crossed.size, 0);
   });
 });

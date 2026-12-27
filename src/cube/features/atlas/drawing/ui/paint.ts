@@ -27,7 +27,7 @@ import {
 import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
-import { litIn, roomsOf, TROD, type Trod } from '../model/lit';
+import { litIn, roomsOf, TROD, type Trod, untoldIn } from '../model/lit';
 
 /** The colour a room takes, by whether it was stood in. */
 const ROOM_COLOURS = {
@@ -68,6 +68,9 @@ const DOORWAY_COLOURS: Record<
 /** A wall's two ends along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
+
+/** The dashes of a wall the map cannot tell of, and what is left between them, as shares of a room's side. */
+const DASHES = [1 / 7, 1 / 7] as const;
 
 /**
  * A wall along the square at `(left, top)`, the doorway where the cube cuts
@@ -185,9 +188,10 @@ function dots(
 }
 
 /**
- * The rooms of `known`, each lit in its middle and on into those the map has no
- * wall towards, and the walls and doors met along them. So a path shows by
- * itself, in whatever maze it was walked. Whether every wall in view was laid.
+ * The rooms of `known`, each lit in its middle and on into those open to it, and
+ * the walls and doors met along them, dashed where the map cannot tell whether
+ * there is one. So a path shows by itself, in whatever maze it was walked.
+ * Whether every wall in view was laid.
  */
 function plan(
   context: CanvasRenderingContext2D,
@@ -225,6 +229,18 @@ function plan(
       );
     }
   }
+  const isGone = (wall: DoorWall) => shutAt(wall, isLaid) === null;
+  context.beginPath();
+  for (const { isEast, left, top } of untoldIn(known, view, size, isGone)) {
+    const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
+    context.moveTo(left + u0 * view.side, top + v0 * view.side);
+    context.lineTo(left + u1 * view.side, top + v1 * view.side);
+  }
+  context.lineCap = 'butt';
+  context.setLineDash(DASHES.map((share) => share * view.side));
+  context.strokeStyle = palette.wall;
+  context.stroke();
+  context.setLineDash([]);
   return isWhole;
 }
 

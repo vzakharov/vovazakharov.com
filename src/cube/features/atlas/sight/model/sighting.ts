@@ -20,10 +20,15 @@ export type Eyesight = Wide & Reach;
 
 export type LineOfSight = { sees: (player: GroundPose) => boolean };
 
-/** What one look takes in of a floor's plan: the rooms crossed and the shut walls met. */
+/**
+ * What one look takes in of a floor's plan: the rooms crossed, the shut walls
+ * met, and the walls crossed from room to room, being open or having a door held
+ * open.
+ */
 export type Sighting = {
   rooms: readonly Room[];
   walls: readonly DoorWall[];
+  crossed: readonly DoorWall[];
 };
 
 /** The widest angle between two rays, in radians, however near the reach. */
@@ -47,6 +52,7 @@ export function sighted(
   const { n, x, y, u, v, yaw } = pose;
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
+  const crossed = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
     rooms.set(`${String(dx)}/${String(dy)}`, {
       n,
@@ -72,26 +78,19 @@ export function sighted(
     for (;;) {
       const crossesX = nextX < nextY;
       if ((crossesX ? nextX : nextY) > limit) return true;
-      const wall: DoorWall = crossesX
-        ? {
-            n,
-            x: x + BigInt(stepX > 0 ? dx : dx - 1),
-            y: y + BigInt(dy),
-            isEast: true,
-          }
-        : {
-            n,
-            x: x + BigInt(dx),
-            y: y + BigInt(stepY > 0 ? dy : dy - 1),
-            isEast: false,
-          };
+      const [east, south] = crossesX
+        ? [stepX > 0 ? dx : dx - 1, dy]
+        : [dx, stepY > 0 ? dy : dy - 1];
+      const wall: DoorWall = {
+        n,
+        x: x + BigInt(east),
+        y: y + BigInt(south),
+        isEast: crossesX,
+      };
+      const key = `${String(east)}/${String(south)}/${String(crossesX)}`;
       let fate: ReturnType<typeof passage> = 'through';
       if (shutOf(walls, wall) !== null) {
-        if (target === undefined)
-          met.set(
-            `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
-            wall,
-          );
+        if (target === undefined) met.set(key, wall);
         fate =
           through !== null && isSameWall(wall, through)
             ? passage(
@@ -121,7 +120,10 @@ export function sighted(
         dy += stepY;
         nextY += perY;
       }
-      if (target === undefined) take(dx, dy);
+      if (target === undefined) {
+        crossed.set(key, wall);
+        take(dx, dy);
+      }
       if (fate === 'past') return false;
     }
   };
@@ -145,5 +147,10 @@ export function sighted(
     if (through !== null && behindLeaf(through, pose, dx, dy)) return false;
     return cast(angle, distance);
   };
-  return { rooms: [...rooms.values()], walls: [...met.values()], sees };
+  return {
+    rooms: [...rooms.values()],
+    walls: [...met.values()],
+    crossed: [...crossed.values()],
+    sees,
+  };
 }
