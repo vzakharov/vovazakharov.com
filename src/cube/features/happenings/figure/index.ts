@@ -1,3 +1,9 @@
+/**
+ * The one body every player and mannequin is seen in: its joints, and how it
+ * holds itself standing, walking or running. Lengths are in room sides, angles
+ * in radians.
+ */
+
 export {
   type Arm,
   ARM_DOWN,

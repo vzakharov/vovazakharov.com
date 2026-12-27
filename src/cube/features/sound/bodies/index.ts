@@ -1,3 +1,8 @@
+/**
+ * The sounds that go on, a body's, a shower's or an arcade machine's: what an
+ * ear hears of each, and how it fades with room sides and walls between.
+ */
+
 export {
   bodiesHeard,
   type Gaited,
