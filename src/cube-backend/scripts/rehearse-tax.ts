@@ -236,8 +236,11 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await settled();
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
+  // Slowly, so that the tax does not come and go while the page is still loading.
+  await hurry(worldNow(), SLOWLY);
   await page.standAt(FAR);
   await noting(page, 'tagged', TAGGED);
+  await hurry(worldNow(), 1);
   await taxedFor(page, FAR, 1, 0);
   await once(
     async () => isSo(page, 'window.tagged'),
