@@ -100,13 +100,14 @@ describe('a map made in another maze', () => {
   });
 
   it('has a door opened as a portal found where it is one now', () => {
-    const { rooms, portals } = now(plan([], [], [[0, 0]]), {
+    const { rooms, portals, crossed } = now(plan([], [], [[0, 0]]), {
       walked: [[0, 0]],
       seen: [[1, 0]],
       opened: [[0, 0]],
     });
     assert.deepEqual(portals, new Set([east([0, 0])]));
-    assert.deepEqual(rooms, keys([[0, 0]]), 'a portal leads elsewhere');
+    assert.equal(rooms.length, 2, 'it is a door too, while it leads nowhere');
+    assert.deepEqual(crossed, new Set([east([0, 0])]));
   });
 
   it('does not see through a door never opened', () => {

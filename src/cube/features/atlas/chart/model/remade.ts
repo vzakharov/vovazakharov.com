@@ -40,9 +40,9 @@ export function remade(
     walls.push(wall);
     if (kind === 'wall' || !wereOpened.has(wallKey(wall))) return false;
     opened.push(wall);
-    if (!plan.isPortal(wall)) return true;
-    portals.push(wall);
-    return false;
+    // One that leads nowhere for now is a door to the room behind it.
+    if (plan.isPortal(wall)) portals.push(wall);
+    return true;
   };
 
   // A room that joins on the way is gone through in its turn.
