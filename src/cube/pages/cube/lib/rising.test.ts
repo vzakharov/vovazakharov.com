@@ -135,6 +135,13 @@ const shore = (ashore: 'awake' | 'asleep') => ({
   ashore,
 });
 
+const cheatedTo = (n: number) => ({
+  pose: arrivedOn(n),
+  hatch: null,
+  resumable: false,
+  ashore: null,
+});
+
 describe('backFrom', () => {
   const spot = { u: 0.31, v: 0.72, yaw: 2, eyeAbove: EYE_HEIGHT, scale: 1 };
 
@@ -164,12 +171,7 @@ describe('backFrom', () => {
   it('follows any address of whoever nothing hunts, to where on the floor it says', () => {
     const near = carriedTo({ n: 20, x: 301n, y: 400n });
     assert.equal(backFrom(near, left, false), near);
-    const cheated = {
-      hatch: null,
-      resumable: false,
-      ashore: null,
-      pose: arrivedOn(20),
-    };
+    const cheated = cheatedTo(20);
     assert.equal(backFrom(cheated, left, false), cheated);
   });
 
@@ -183,11 +185,10 @@ describe('backFrom', () => {
   });
 
   it('has a hunted one back on the spot of a floor cheated to, and on no other floor of its own accord', () => {
-    const cheated = { hatch: null, resumable: false, ashore: null };
-    const back = backFrom({ ...cheated, pose: arrivedOn(20) }, left, true);
+    const back = backFrom(cheatedTo(20), left, true);
     assert.equal(back.pose.x, 300n);
     assert.equal(back.resumable, false);
-    const other = { ...cheated, pose: arrivedOn(13) };
+    const other = cheatedTo(13);
     assert.equal(backFrom(other, left, true), other);
   });
 
