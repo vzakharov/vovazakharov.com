@@ -59,23 +59,24 @@ export function scrape(seed: number, rate: number): Float32Array<ArrayBuffer> {
   });
 }
 
-/** Seconds paper is heard rustling, and crinkles in that time. */
-const RUSTLE_SECONDS = 1.2;
-const CRINKLES = 26;
-
 /** A draw in `[0, 1)` bunched toward the middle. */
 const swellPick = (draw: number): number =>
   0.5 + (Math.asin(2 * draw - 1) / Math.PI) * 0.9;
 
-/** Paper moving: a run of crinkles, bright and brief, thickest midway. */
-export function rustle(seed: number, rate: number): Float32Array<ArrayBuffer> {
+/** Paper moving for `seconds`: `count` crinkles, bright and brief, thickest midway. */
+function crinkling(
+  seconds: number,
+  count: number,
+  seed: number,
+  rate: number,
+): Float32Array<ArrayBuffer> {
   const noise = noiseOf(seed);
-  const crinkles = Array.from({ length: CRINKLES }, () => {
-    const at = RUSTLE_SECONDS * swellPick(chance(noise));
+  const crinkles = Array.from({ length: count }, () => {
+    const at = seconds * swellPick(chance(noise));
     return { at, force: 0.4 + 0.6 * chance(noise) };
   });
   const bright = filterOf('high', rate);
-  return sampled(RUSTLE_SECONDS + 0.05, rate, (t) => {
+  return sampled(seconds + 0.05, rate, (t) => {
     const crinkled = crinkles.reduce(
       (sum, { at, force }) => sum + force * dying(t - at, 0.025),
       0,
@@ -83,6 +84,14 @@ export function rustle(seed: number, rate: number): Float32Array<ArrayBuffer> {
     return 1.6 * bright(noise() * crinkled, 2800, 0.8);
   });
 }
+
+/** Paper blown about a room. */
+export const rustle = (seed: number, rate: number) =>
+  crinkling(1.2, 26, seed, rate);
+
+/** A sheet of paper picked up off a floor. */
+export const sheet = (seed: number, rate: number) =>
+  crinkling(0.5, 9, seed, rate);
 
 /** A balloon bursting: a crack of air over the thump of its skin letting go. */
 export function pop(seed: number, rate: number): Float32Array<ArrayBuffer> {

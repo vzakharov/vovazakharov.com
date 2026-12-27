@@ -1,7 +1,7 @@
 import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 
-import type { Lying } from './pose';
-import { box, forward, minus, plus, type Quad, squared } from './quad';
+import type { ThingAt } from './pose';
+import { box, minus, plus, type Quad, squared } from './quad';
 import type { Room } from './room';
 
 /**
@@ -34,12 +34,14 @@ export const burningAt = (
   burnt: number,
 ): Vec3 => plus(tail, scaled(pointing, wholeTo(burnt) * side));
 
-/** A loose match found at `lying`, where a matchbox would lie. */
-export function looseAt({ at: [x, y, z], yaw }: Lying): MatchAt {
-  const pointing = forward(yaw);
-  const middle: Vec3 = [x, y + MATCH.head / 2, z];
-  return { tail: minus(middle, scaled(pointing, MATCH.long / 2)), pointing };
-}
+/** A match that is `at` some place, a room side `side` long. */
+export const matchAt = (
+  { centred, lengthwise }: ThingAt,
+  side: number,
+): MatchAt => ({
+  tail: minus(centred, scaled(lengthwise, (MATCH.long / 2) * side)),
+  pointing: lengthwise,
+});
 
 /**
  * A match's quads in a frame where a room side is `side` long, `burnt` of the

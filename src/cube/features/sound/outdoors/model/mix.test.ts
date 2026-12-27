@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Ears, indoors, OPEN_AIR, outsideMix, SOUND_LAYERS } from './mix';
+import { type Ears, INDOORS, OPEN_AIR, outsideMix, SOUND_LAYERS } from './mix';
 import { FALLING, RADIUS, RISING, sceneOf } from './outdoors.test-kit';
 import { gustAt } from './weather';
 
@@ -98,33 +98,10 @@ describe('outsideMix', () => {
 });
 
 describe('indoors', () => {
-  const outside = outsideMix(scene, onShore(0), RISING);
-  const silent = { leftEar: 0, rightEar: 0 };
-
-  it('has none of the sea or the wind over the sill, their filter shut', () => {
-    const hall = indoors(outside, { floorsBelow: 0 });
+  it('has none of the outside, the filters shut below all of it', () => {
     for (const layer of SOUND_LAYERS) {
-      if (layer !== 'hum') assert.deepEqual(hall.layers[layer], silent, layer);
+      assert.equal(both(INDOORS.layers[layer]), 0, layer);
     }
-    assert.ok(hall.muffle < 100);
-    assert.equal(outside.muffle, OPEN_AIR);
-  });
-
-  it('has no hum in the entrance hall, its filter shut from the sill on', () => {
-    assert.ok(both(outside.layers.hum) > 0);
-    const hall = indoors(outside, { floorsBelow: 0 });
-    assert.deepEqual(hall.layers.hum, silent);
-    assert.ok(hall.humMuffle < 100);
-    assert.equal(outside.humMuffle, OPEN_AIR);
-  });
-
-  it('keeps a hum on the floors below, open and fainter the deeper', () => {
-    const first = indoors(outside, { floorsBelow: 1 });
-    const second = indoors(outside, { floorsBelow: 2 });
-    assert.ok(both(first.layers.hum) > 0);
-    assert.ok(both(second.layers.hum) < both(first.layers.hum));
-    assert.equal(first.humMuffle, OPEN_AIR);
-    assert.equal(first.layers.hum.leftEar, first.layers.hum.rightEar);
-    assert.deepEqual(first.layers.roar, silent);
+    assert.ok(INDOORS.muffle < 100);
   });
 });

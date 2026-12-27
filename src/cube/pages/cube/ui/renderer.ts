@@ -8,7 +8,6 @@ import { createBloom } from '@/gpu/shared/bloom';
 import {
   cover,
   createDepthTarget,
-  createHalver,
   createPassTimer,
   encodeRepeats,
   type Timed,
@@ -26,10 +25,11 @@ import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
-import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
-import { BOARD_FORMAT, createBoardTextures } from './board-textures';
+import { createUniforms, type SeenBy, uniformsOf } from '../lib/uniforms';
+import { boardTexturesOn } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
+import { createGlasses } from './glasses';
 import { outsideOnce } from './outside';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
@@ -40,7 +40,7 @@ import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
 type Shot = SeenAt &
-  FlameLit &
+  SeenBy &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
@@ -121,12 +121,8 @@ export async function createRenderer(
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
 
-  const {
-    layouts,
-    prepare,
-    outsideLens,
-    of: programOf,
-  } = createPrograms(device, format, sourceOf);
+  const programs = createPrograms(device, format, sourceOf);
+  const { layouts, prepare, outsideLens, of: programOf } = programs;
   const outside = outsideOnce(device, outsideLens);
 
   /** The frame's uniforms, as the lens reads them and as the low pass does. */
@@ -137,11 +133,14 @@ export async function createRenderer(
     minFilter: 'linear',
     mipmapFilter: 'linear',
   });
-  const halver = createHalver(device, BOARD_FORMAT);
-  const texturing = () =>
-    createBoardTextures(device, layouts.board, sampler, halver);
-
-  const stage = (): Stage => createStage(device, programOf, texturing);
+  const texturing = boardTexturesOn(device, layouts.board);
+  const stage = (): Stage =>
+    createStage(
+      device,
+      programOf,
+      texturing,
+      createGlasses(device, programs, sampler, onLost),
+    );
   const own = stage();
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */
@@ -187,6 +186,7 @@ export async function createRenderer(
       seconds,
       hour,
       handLight,
+      absorbed,
       stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');
@@ -201,7 +201,9 @@ export async function createRenderer(
       const shift = (m: Float32Array): Float32Array => low?.shift(m) ?? m;
       const throughFloor = typeof lens === 'number';
       const lensOutside = throughFloor ? null : lens;
-      const framing = { fire, handLight, seconds, hour, outside: lensOutside };
+      const clock = { seconds, hour };
+      const state = { fire, handLight, absorbed, outside: lensOutside };
+      const framing = { ...clock, ...state };
       device.queue.writeBuffer(
         wholeUniforms.buffer,
         0,

@@ -4,8 +4,9 @@ import { describe, it } from 'node:test';
 import type { Clock } from '@/nature/shared/lib/seen';
 
 import { clockAt } from '@/cube/shared/lib/clock';
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
-import { type Setting, UNALTERED } from '@/cube/entities/world';
+import type { Setting } from '@/cube/entities/world';
 
 import {
   BEGAN,
@@ -34,7 +35,7 @@ const ROOMS = 400;
 
 /** `happening` where no portal is near and no player has changed anything. */
 const asRolled = (setting: Setting, n: number, clock: Clock) =>
-  happening(setting, n, clock, NONE_NEAR, UNALTERED.mannequins);
+  happening(setting, n, clock, NONE_NEAR, UNALTERED);
 
 /**
  * Every act of `pace` that begins in `ROOMS` rooms of floor `n` over `beats`

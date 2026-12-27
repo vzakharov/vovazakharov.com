@@ -4,9 +4,10 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { Cubles, CublesMark, type WithCubles } from '@/cube/entities/cuble';
+
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
-import { Cubles, CublesMark, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import classes from './tag.module.scss';
 import { AndTax, type WithAndTax } from './tax-too';
@@ -69,9 +70,13 @@ export function PriceTag({ tag, copy, onShown, ...worded }: PriceTagProps) {
       onAnimationEnd={onShown}
       aria-live="polite"
     >
+<<<<<<< HEAD
       {'tax' in tag
         ? copy.tags[tag.on]
         : fillSlots(copy.paid, { tax: copy.tags[tag.on] })}
+=======
+      {copy.tags[tag.on]}
+>>>>>>> origin/main
       {tag.price > 0 && (
         <>
           {' '}

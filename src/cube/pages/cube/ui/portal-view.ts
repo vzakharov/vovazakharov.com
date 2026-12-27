@@ -1,6 +1,7 @@
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
   beyondOf,
@@ -22,7 +23,6 @@ import { doorwayOpening, seenBeyond } from '../lib/portal-frame';
 import {
   build,
   type Building,
-  type Emptied,
   type Mesh,
   type Meshed,
   type RoomsInView,

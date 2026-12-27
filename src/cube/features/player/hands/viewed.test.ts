@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { dot, minus } from '@/cube/entities/world';
+import { dot, type LyingPen, minus, ownPen } from '@/cube/entities/world';
 
 import { boxOut, type Input, type Player, viewOf } from '../body';
-import { play } from '../play';
-import { allOpen, fire, FRAME, use, view } from '../play.test-kit';
+import { NONE_AROUND, play } from '../play';
+import { allOpen, fire, FRAME, room, use, view } from '../play.test-kit';
 import { matchPlaced } from './match';
 import {
   allShut,
@@ -19,6 +19,7 @@ import {
   lit,
   order,
   OTHER_BOX,
+  stagesOf,
   through,
 } from './matches.test-kit';
 import { handsOf } from './sight';
@@ -64,7 +65,7 @@ describe('looking at the box in the hands', () => {
     const { eye, ahead, right, up } = viewOf(pose);
     const box = matchPlaced(pose, act, match).box?.at;
     assert.ok(box !== undefined);
-    assert.ok(dot(box.labelward, ahead) < -0.9);
+    assert.ok(dot(box.faceward, ahead) < -0.9);
     assert.ok(dot(box.lengthwise, right) > 0.9);
     // Its own match waits out of sight meanwhile.
     const wood = handsOf(seen).filter(({ surface }) => surface === 'wood');
@@ -97,9 +98,9 @@ describe('looking at the box in the hands', () => {
         const { right, up } = viewOf(pose);
         const box = matchPlaced(pose, act, match).box?.at;
         assert.ok(box !== undefined);
-        assert.ok(Math.abs(dot(box.labelward, right)) < 0.01);
+        assert.ok(Math.abs(dot(box.faceward, right)) < 0.01);
         assert.ok(dot(box.lengthwise, right) > 0.999);
-        return dot(box.labelward, up);
+        return dot(box.faceward, up);
       });
     assert.ok(Math.max(...leans) > 0.2);
     assert.ok(Math.min(...leans) < -0.2);
@@ -186,5 +187,66 @@ describe('looking at an empty box from the inventory', () => {
     const after = lastOf(looked(seen, fire, 1.8)).match;
     assert.equal(after?.box, BOX);
     assert.equal(after.state, 'lit');
+  });
+});
+
+/** A pen found on another floor. */
+const penOf = (kind: LyingPen['kind']): LyingPen =>
+  ownPen({ room: '9/40/40', kind, ink: 0x10_40_80 });
+
+/** What has that pen looked at. */
+const seeing = (kind: LyingPen['kind']) => ({
+  ...order(null),
+  penSeen: penOf(kind),
+});
+
+describe('looking at a pen from the inventory', () => {
+  /** Seconds a look at a pen with a cap takes, and a little over. */
+  const PEN_LOOK = 3.5;
+
+  it('has it out of the pocket in a hand, its cap off and on again, and back', () => {
+    const played = looked(beside, seeing('ballpoint'), PEN_LOOK);
+    assert.deepEqual(stagesOf(played), ['raising']);
+    assert.deepEqual(cuesOf(played), [{ cue: 'cap' }]);
+    assert.equal(lastOf(played).found, null);
+    for (const player of played.filter(({ found }) => found !== null)) {
+      const quads = handsOf(player);
+      const [pen, hand] = [
+        cornersOf(quads, 'plastic'),
+        cornersOf(quads, 'skin'),
+      ];
+      const apart = pen.map((at) =>
+        Math.min(...hand.map((by) => Math.hypot(...minus(at, by)))),
+      );
+      assert.ok(Math.min(...apart) < 0.004, 'held from the first frame on');
+    }
+  });
+
+  it('turns over one with no cap', () => {
+    const played = looked(beside, seeing('pencil'), 2.4);
+    assert.ok(played.some(({ found }) => found !== null));
+    assert.deepEqual(cuesOf(played), []);
+    assert.equal(lastOf(played).found, null);
+  });
+
+  it('has the matchbox out of the way for it, and leaves the feet to walk on', () => {
+    const input = { ...seeing('marker'), walk: 1 };
+    const played = through(pressed(held, input), PEN_LOOK + 1, (player) => ({
+      ...told(player),
+      walk: 1,
+    }));
+    assert.ok(played.some(({ match }) => match?.handsUp === 0));
+    assert.equal(lastOf(played).match?.handsUp, 1);
+    assert.ok(lastOf(played).pose.u !== held.pose.u);
+  });
+
+  it('gives way to a hand that takes a thing, and leaves one that has set out for it be', () => {
+    const find = { ...penOf('crayon'), room, at: [0.4, 0.16, 0.5] } as const;
+    const around = { ...NONE_AROUND, finds: [find] };
+    const seen = lastOf(looked(beside, seeing('ballpoint'), 1));
+    const taking = play(seen, use, FRAME, allOpen, null, around);
+    assert.equal(taking.found?.find, find);
+    const asked = play(taking, seeing('ballpoint'), FRAME, allOpen, null);
+    assert.equal(asked.found?.find, find);
   });
 });

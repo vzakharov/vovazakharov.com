@@ -36,6 +36,8 @@ const CUES: readonly SoundCue[] = [
   { kind: 'shrink' },
   { kind: 'matchbox' },
   { kind: 'match-found' },
+  { kind: 'cap' },
+  { kind: 'sheet' },
   { kind: 'strike', catches: false },
   { kind: 'strike', catches: true },
   { kind: 'blow-out' },

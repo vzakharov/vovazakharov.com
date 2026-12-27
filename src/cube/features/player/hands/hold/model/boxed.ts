@@ -1,15 +1,13 @@
 import {
   type Axes,
-  blended,
   CM,
   dot,
   inAxes,
   MATCHBOX,
-  type MatchboxAt,
   plus,
   squared,
+  type ThingAt,
   times,
-  unit,
   type Vec3,
 } from '@/cube/entities/world';
 
@@ -35,33 +33,14 @@ export function inHand(
   axes: Axes,
   scale: number,
   view: View,
-): MatchboxAt {
+): ThingAt {
   const across = acrossPinch(axes);
   const up = times(across, dot(across, view.ahead) > 0 ? -1 : 1);
   const along = squared(axes[0], up);
   return {
     centred: plus(at, times(along, BOX_OUT * scale * CM)),
     lengthwise: along,
-    labelward: up,
-  };
-}
-
-/** A box `share` of the way from lying as `a` to being held as `b`. */
-export function boxBetween(
-  a: MatchboxAt,
-  b: MatchboxAt,
-  share: number,
-): MatchboxAt {
-  const up = unit(blended(a.labelward, b.labelward, share));
-  // The nearer end leads, so the box never turns end over end.
-  const lead = times(
-    a.lengthwise,
-    dot(a.lengthwise, b.lengthwise) < 0 ? -1 : 1,
-  );
-  return {
-    centred: blended(a.centred, b.centred, share),
-    lengthwise: squared(blended(lead, b.lengthwise, share), up),
-    labelward: up,
+    faceward: up,
   };
 }
 

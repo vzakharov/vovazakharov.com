@@ -48,6 +48,15 @@ export type Dated = { date: string };
 /** How long a thing lasts, in seconds — a recording's, in whole ones. */
 export type Timed = { seconds: number };
 
+/** How long a thing lasts, or has gone on, in the ticks of its module's clock. */
+export type Ticked = { ticks: number };
+
+/** When a thing is over, on its module's clock: a sound on a tape, a token's leave. */
+export type Ending = { endsAt: number };
+
+/** How far along a thing is, from 0 to 1: a run to its door, a round to its aim. */
+export type WithProgress = { progress: number };
+
 /** How fast a thing goes, in its module's units a second. */
 export type WithSpeed = { speed: number };
 
@@ -65,6 +74,15 @@ export type Aimed = { to: number };
 
 /** Both ends of a ramp or a stretch: a halo's reach, a shot's time on screen. */
 export type Ranged = Ramped & Aimed;
+
+/** How far a thing reaches across, in its module's units. */
+export type WithWide = { wide: number };
+
+/** How tall a thing stands, in its module's units. */
+export type WithTall = { tall: number };
+
+/** What a thing is inked with, as its module numbers its inks or measures its lines. */
+export type WithInk = { ink: number };
 
 /** How many samples a second a sound holds: a FLAC's stream, a rendered pre-roll. */
 export type SampleRated = { sampleRate: number };
@@ -90,8 +108,20 @@ export type Strewn = Sized & Partial<Seeded>;
 /** A place in a counted series — a meadow, a plate. */
 export type Numbered = { number: number };
 
+/** The number a thing is rolled from, in as many digits as it takes: an arcade machine's game, a race. */
+export type WithNumber = { number: string };
+
+/** How many there are: of a kind in a game, of the vertices in a run. */
+export type Counted = { count: number };
+
+/** How far from what is known a thing is thrown, from 0 to 1: a machine's game, a floor's lettering. */
+export type Strange = { strangeness: number };
+
 /** The short name a thing is shown or logged under. */
 export type Labeled = { label: string };
+
+/** What a thing tells in words: a line of instructions, a badge. */
+export type Saying = { says: string };
 
 /** What a control does when pressed. */
 export type Clickable = { onClick: () => void };

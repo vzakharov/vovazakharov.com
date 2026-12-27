@@ -1,0 +1,80 @@
+@use '../../../../../styles/unseen';
+@use './on-its-side' as *;
+
+// How far the thing in use stands out of its row.
+$raised: 10px;
+
+// Its things closer together the more there are, and scrolled once they are too
+// many for the screen; its top leaves room for the one raised. `--wide` is what
+// one takes where there is room for it, and `--least` where there is not.
+.row {
+  display: flex;
+  justify-content: safe center;
+  min-width: 0;
+  margin: 0;
+  padding: $raised 0 0;
+  overflow: auto hidden;
+  border: 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+
+  @include on-its-side {
+    flex-wrap: wrap;
+    row-gap: $raised;
+    max-height: 100%;
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  flex: 0 1 var(--wide);
+  justify-content: center;
+  min-width: var(--least);
+  padding: 0 0 6px;
+  cursor: pointer;
+
+  // The line under the one in use, and a fainter one under the pointer's.
+  &::after {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 1px;
+    background: none;
+    content: '';
+  }
+
+  &:hover::after {
+    background: rgb(255 255 255 / 35%);
+  }
+
+  &.inUse::after {
+    background: rgb(255 255 255 / 90%);
+  }
+
+  &:has(:focus-visible) {
+    border-radius: 6px;
+    background: rgb(255 255 255 / 14%);
+  }
+}
+
+.standing {
+  transition: transform 120ms ease-out;
+
+  .inUse & {
+    transform: translateY(-$raised);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.unseen {
+  @include unseen.text;
+}

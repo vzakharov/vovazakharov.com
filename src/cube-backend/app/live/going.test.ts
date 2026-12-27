@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { HOME_TAX as TAX, type Room } from '@/cube/entities/world';
+import { type Room, taxOf } from '@/cube/entities/world';
 
 import type { Beings } from '@/cube-backend/features/beings';
 
@@ -22,6 +22,8 @@ import {
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
+/** What a trip to a room of one’s own costs. */
+const TAX = taxOf({ on: 'teleportation' });
 const go = { do: 'go', room: '2/1/1' } as const;
 
 /** A player who owns `LOT` and has walked off to `DEEP`, `left` cubles in hand. */

@@ -1,21 +1,15 @@
+<<<<<<< HEAD
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+=======
+import { useCallback, useEffect, useState } from 'react';
+>>>>>>> origin/main
 
 import { CUBE_BACKEND, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { installConsole } from '@/cube/shared/console';
-import {
-  boot,
-  type Held,
-  heldNow,
-  NOBODY,
-  subscribe,
-} from '@/cube/features/account';
-
-import { world } from './use-world';
+import { useHeld, world } from '@/cube/widgets/session';
 
 /** What `cube.giveCubles()` gives when asked for no count. */
 const GIFT = 1000;
-
-const nobody = (): Held => NOBODY;
 
 /** Has the server forget all that was done in its world, and starts the page over in it. */
 async function resetWorld(): Promise<void> {
@@ -27,9 +21,12 @@ async function resetWorld(): Promise<void> {
 }
 
 /**
- * The player's account on this page. The static HTML and hydration see
- * nobody; the account boots in this hook's effect.
+ * The player's account and its window, open for as long as it holds the body
+ * still, by `hold`; and the console's `cube.account()`, which opens it, with
+ * `cube.giveCubles(n)` and `cube.resetWorld()`, which the preview's server
+ * alone does.
  */
+<<<<<<< HEAD
 export function useHeld(): Held {
   useEffect(boot, []);
   return useSyncExternalStore(subscribe, heldNow, nobody);
@@ -53,6 +50,18 @@ export function useAccount(hold: (still: boolean) => void) {
   const close = useCallback(() => {
     hold(false);
     setIsOpen(false);
+=======
+export function useAccount(hold: (still: boolean) => void) {
+  const held = useHeld();
+  const [opened, setOpened] = useState(false);
+  const open = useCallback(() => {
+    hold(true);
+    setOpened(true);
+  }, [hold]);
+  const close = useCallback(() => {
+    hold(false);
+    setOpened(false);
+>>>>>>> origin/main
   }, [hold]);
 
   useEffect(() => {
@@ -69,5 +78,9 @@ export function useAccount(hold: (still: boolean) => void) {
     };
   }, [open]);
 
+<<<<<<< HEAD
   return { held, opened: isOpen || held.step.at !== 'idle', open, close };
+=======
+  return { held, opened, open, close };
+>>>>>>> origin/main
 }

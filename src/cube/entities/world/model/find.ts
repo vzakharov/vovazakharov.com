@@ -1,31 +1,34 @@
 import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 
 import type { Lying } from './pose';
-import { matchboxPriceOf, matchesPriceOf } from './price';
+import { BOX_IN_MATCHES, type Purchase } from './price';
 import { type InRoomOf, roomKey } from './room';
 
 /**
- * What lies there for the taking: a `matchbox` with `matches` in it, or as many
- * loose ones. One that `isWelcome` is a gift to each player, there for them
- * until they have it, whoever else does.
+ * What may be a gift: one that `isWelcome` is free to each player, and there
+ * for them until they have it, whoever else does.
  */
-export type Left = {
+export type Gifted = { isWelcome?: true };
+
+/**
+ * What lies there for the taking: a `matchbox` with `matches` in it, or as many
+ * loose ones.
+ */
+export type Left = Gifted & {
   as: 'matchbox' | 'matches';
   matches: number;
-  isWelcome?: true;
 };
 
 /** What was `Left` for the taking, where it lies. */
 export type Find = Lying & Left;
 
-/** What taking `count` matches of a find costs, with the matchbox they come in, in whole cubles. */
-export function chargeFor(
+/** What taking `count` matches of a find buys, with the matchbox they come in. */
+export function purchaseOf(
   { room, as, isWelcome }: InRoomOf & Left,
   count: number,
-): number {
-  if (isWelcome === true) return 0;
-  const priceOf = as === 'matchbox' ? matchboxPriceOf : matchesPriceOf;
-  return priceOf(room.n, count);
+): Purchase {
+  const matches = as === 'matchbox' ? BOX_IN_MATCHES + count : count;
+  return ['find', room.n, isWelcome === true ? 0 : matches];
 }
 
 /** A player's matchboxes once a find is in them, and the matches they `gained`. */

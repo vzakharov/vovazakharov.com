@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
+import { LISTED, type WithScore } from '@/arcade/shared/scores';
+
+import { WITH_INK } from './drawing';
 import { ROOM_KEY } from './presence';
+import { MACHINE, SEED, SENTENCE } from './seat';
 import { BYTES_32, type Unnumbered } from './wire';
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
@@ -27,12 +31,50 @@ export const MOUNT = z.object({
   onPost: z.boolean(),
 });
 
+/** What a room's sale leaves of it: whose it is, by public ID, and its sign. */
+const LOT = z.object({ owner: BYTES_32, mount: MOUNT });
+
+/** The rooms anybody has bought, by `roomKey`. */
+export type Sold = ReadonlyMap<string, z.infer<typeof LOT>>;
+
+export type WithSold = { sold: Sold };
+
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
+
+/** A score a player has put on a machine, and the seed of the play it was made in. */
+const RECORDED = z.object({
+  player: BYTES_32,
+  score: z.number().int().positive(),
+  seed: SEED,
+}) satisfies z.ZodType<WithScore>;
+
+export type Recorded = z.infer<typeof RECORDED>;
+
+/** What putting a score on an arcade machine costs, in whole cubles, the same on every floor. */
+export const SCORE_PRICE = 9;
+
+const COUNTED = z.number().int().nonnegative();
+
+/** A game: what `text` says in that `version` of the language. */
+const TOLD_GAME = z.object({
+  text: SENTENCE,
+  version: z.object({ major: COUNTED, minor: COUNTED }),
+});
+
+export type ToldGame = z.infer<typeof TOLD_GAME>;
+
+/** What a table of scores is of: a machine, and the game it held when they were recorded. */
+const SCORED = TOLD_GAME.extend({ machine: MACHINE });
+
+export type ScoredAt = z.infer<typeof SCORED>;
 
 /** Grows with every entry written, so that the later of two can be told. */
 const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
+
+/** One of the beats a room's happenings keep. */
+const BEAT = z.number().int();
 
 /**
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
@@ -52,41 +94,81 @@ export type Receipt = z.infer<typeof RECEIPT>;
  */
 const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
 
+/** A haunted sheet of paper, by the room it was blown through and the beat it was in. */
+export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
+
+export type Sheet = z.infer<typeof SHEET>;
+
+/** A pen a player carries, known by the room it was found in. */
+const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
+
+export type CarriedPen = z.infer<typeof CARRIED_PEN>;
+
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
- * lingering act of that `beat`; a `player`'s balance and their matchboxes, in
- * the order they found or refilled them; or a thing `undone`, as it was before
- * anybody changed it, `thing` being what `thingOf` answers for the entry it
- * replaces.
+ * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
+ * and the beat it lay there in; a room's `pen`, once taken; the `drawing` pinned
+ * in a restroom, and how many of the cubles paid for it are only `reserved`,
+ * until it comes alive; a `player`'s balance, their matchboxes, in the order
+ * they found or refilled them, their pens and their haunted sheets, in the order
+ * they found them; the best `scores` recorded at an arcade machine in one game,
+ * for another the machine comes to hold has its own, each under the public ID of
+ * the player who won it; or a thing `undone`, as it was before anybody changed
+ * it, `thing` being what `thingOf` answers for the entry it replaces.
  *
- * Every entry is published in the repository.
+ * Every entry is published in the repository, so there is one for each thing
+ * players change and none for what leaves the world as it was: a trip, a
+ * rising, a gift.
  */
 export const ENTRY = z.discriminatedUnion('about', [
   BOUGHT.extend({
     about: z.literal('find'),
     matches: z.number().int().positive().optional(),
   }),
-  BOUGHT.extend({
-    about: z.literal('room'),
-    owner: BYTES_32,
-    mount: MOUNT,
-  }),
+  BOUGHT.extend({ ...LOT.shape, about: z.literal('room') }),
   BOUGHT.extend({
     about: z.literal('mannequin'),
-    beat: z.number().int().nullable(),
+    beat: BEAT.nullable(),
+  }),
+  OF_ROOM.extend({
+    about: z.literal('haunted-sheet'),
+    beat: BEAT,
+    receipt: RECEIPT,
+  }),
+  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
+  OF_ROOM.extend({
+    about: z.literal('drawing'),
+    receipt: RECEIPT,
+    reserved: CUBLES,
   }),
   WRITTEN.extend({
     about: z.literal('player'),
     player: BYTES_32,
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
+    pens: z.array(CARRIED_PEN).optional(),
+    hauntedSheets: z.array(SHEET).optional(),
+  }),
+  WRITTEN.extend({
+    ...SCORED.shape,
+    about: z.literal('scores'),
+    best: z.array(RECORDED).max(LISTED),
   }),
   WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
+
+type AboutReceipted<Each extends Entry> = Each extends unknown
+  ? 'receipt' extends keyof Each
+    ? Each['about']
+    : never
+  : never;
+
+/** What cubles can make of the world, by what the entry with its receipt is about. */
+export type Payable = AboutReceipted<Entry>;
 
 /** An entry as it is written, before the ledger numbers it. */
 export type Writing = Unnumbered<Entry, 'seq'>;
@@ -100,9 +182,17 @@ export const ENTRIES = z.array(ENTRY);
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;
 
+/** What `thingOf` answers for a table of scores begins so. */
+export const SCORES_PREFIX = 'scores/';
+
+/** What `thingOf` answers for a table of scores: the same in every minor part of the version, by which a sentence says one game. */
+export const scoresAt = ({ machine, text, version }: ScoredAt): string =>
+  `${SCORES_PREFIX}${machine}/${String(version.major)}/${text}`;
+
 /** The one thing `entry` is about: two entries with one answer replace each other. */
 export function thingOf(entry: Writing): string {
   if (entry.about === 'undone') return entry.thing;
+  if (entry.about === 'scores') return scoresAt(entry);
   return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
 }
 
@@ -117,7 +207,11 @@ export function pocketOwnerOf(entry: Writing): string | null {
     : null;
 }
 
-/** The player who made a thing what `entry` says it is; null where it does not say. */
+/** Whether `entry` is about a table of scores, one undone included. */
+export const isOfScores = (entry: Writing): boolean =>
+  thingOf(entry).startsWith(SCORES_PREFIX);
+
+/** The one player who made a thing what `entry` says it is; null where it does not say, or says it of several. */
 export function doerOf(entry: Writing): string | null {
   switch (entry.about) {
     case 'player': {
@@ -128,9 +222,13 @@ export function doerOf(entry: Writing): string | null {
       return entry.owner;
     }
     case 'find':
-    case 'mannequin': {
+    case 'mannequin':
+    case 'haunted-sheet':
+    case 'pen':
+    case 'drawing': {
       return entry.receipt?.by ?? null;
     }
+    case 'scores':
     case 'undone': {
       return null;
     }

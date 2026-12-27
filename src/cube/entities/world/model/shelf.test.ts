@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { eastKind, southKind } from './doorways';
 import { holeQuarter, type Quarter } from './hole';
 import { maze, type RolledMaze } from './maze';
 import { PILL_LENGTH } from './pill';
@@ -11,6 +10,7 @@ import { plant } from './plant';
 import { counterRandom } from './plant.test-kit';
 import type { Room } from './room';
 import { pillOn, type Shelf, shelfFaces, shelfOf, takenIn } from './shelf';
+import { eastKind, southKind } from './wall-kinds';
 
 const FLOORS = 6;
 

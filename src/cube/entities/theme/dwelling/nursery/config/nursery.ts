@@ -17,6 +17,7 @@ export const NURSERY: FloorTheme = {
   pillar: 0.016,
   dark: 0.12,
   sound: { footing: 'carpet', hum: 0, air: 0.02, echo: 0.25 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'bed', perRoom: 0.8 },
     { thing: 'wardrobe', perRoom: 0.5 },

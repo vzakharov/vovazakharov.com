@@ -1,6 +1,6 @@
 import type { Angled } from '@/kernel/shared/typings';
 
-import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+import { cross3, scaled as times, type Vec3 } from '@/gpu/shared/view';
 
 import { roll, rollWith } from '@/dice/shared/roll';
 
@@ -12,6 +12,7 @@ import { maze } from './maze';
 import { planted, plantedWord } from './planted';
 import { familyOf, portalAt } from './portals';
 import { plus, type Quad } from './quad';
+import { restroomBehind } from './restroom';
 import { type DoorWall, leaning, solid, wallFrame } from './wall-frame';
 
 /** Into the east or south room of a wall (1), or the west or north one (-1). */
@@ -245,5 +246,103 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
     ),
     ...faced(-1),
     ...faced(1),
+  ]);
+}
+
+/**
+ * The plate beside a restroom's door, in metres: so small that only one near
+ * the door makes out what is on it.
+ */
+const PLATE = {
+  wide: 0.06,
+  tall: 0.07,
+  thick: 0.004,
+  /** How far its edge is from the doorway's cut. */
+  off: 0.045,
+  /** How high its middle is. */
+  height: 1.5,
+} as const;
+
+const ENAMEL = 0xe4_e2_d8;
+const GLYPH_INK = 0x22_24_28;
+
+type Corner = readonly [across: number, up: number];
+
+/**
+ * A toilet from its side, each piece by its corners, counter-clockwise from
+ * the lower left, in metres from the plate's middle.
+ */
+const GLYPH = {
+  cistern: [
+    [-0.02, -0.003],
+    [-0.01, -0.003],
+    [-0.01, 0.024],
+    [-0.02, 0.024],
+  ],
+  seat: [
+    [-0.0125, 0.0005],
+    [0.02, 0.0005],
+    [0.02, 0.005],
+    [-0.0125, 0.005],
+  ],
+  bowl: [
+    [-0.006, -0.0135],
+    [0.009, -0.0135],
+    [0.019, -0.002],
+    [-0.0125, -0.002],
+  ],
+  foot: [
+    [-0.01, -0.024],
+    [0.011, -0.024],
+    [0.007, -0.0135],
+    [-0.006, -0.0135],
+  ],
+} as const satisfies Readonly<
+  Record<string, readonly [Corner, Corner, Corner, Corner]>
+>;
+
+/**
+ * The plate on the wall outside the restroom whose door is in `wall`, by the
+ * jamb with more wall past it, each quad in the frame of the room outside;
+ * none by any other door.
+ */
+export function restroomPlate(wall: DoorWall): Quad[] {
+  const behind = restroomBehind(rolled, wall);
+  if (behind === null) return [];
+  const { run, at, own } = wallFrame(wall);
+  const { wide, tall, thick, off, height } = PLATE;
+  const edge = DOORWAY_CUT.from - off * METRE;
+  const out = run(0, -behind, 0);
+  // Right and up to one reading it, a metre each.
+  const right = times(cross3(run(0, 0, 1), out), METRE);
+  const up = run(0, 0, METRE);
+  const middle = at(
+    edge - (wide / 2) * METRE,
+    -behind * (WALL_HALF + (thick + 0.0006) * METRE),
+    height * METRE,
+  );
+  const corner = ([across, rise]: Corner): Vec3 =>
+    plus(middle, plus(times(right, across), times(up, rise)));
+  const { n, x, y } = wall;
+  return own([
+    ...solid(
+      at(edge, -behind * WALL_HALF, (height - tall / 2) * METRE),
+      [
+        run(-wide * METRE, 0, 0),
+        run(0, -behind * thick * METRE, 0),
+        run(0, 0, tall * METRE),
+      ],
+      'plastic',
+      ENAMEL,
+    ),
+    ...Object.values(GLYPH).map(
+      ([a, b, c, d]): Quad => ({
+        corners: [corner(a), corner(b), corner(c), corner(d)],
+        normal: out,
+        room: { n, x, y },
+        surface: 'paper',
+        paint: GLYPH_INK,
+      }),
+    ),
   ]);
 }

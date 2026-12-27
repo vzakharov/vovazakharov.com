@@ -1,9 +1,16 @@
+<<<<<<< HEAD
 import { useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type COPY from '../config/messages/en.json';
 import { formatCubles } from '../lib/figures';
+=======
+import type { WithGift } from '@/cube/features/link';
+import { giftSaid } from '@/cube/widgets/session';
+
+import type COPY from '../config/messages/en.json';
+>>>>>>> origin/main
 import classes from './cube.module.scss';
 import { useTold, world } from './use-world';
 
@@ -20,6 +27,7 @@ export function ToldLine({ isHome, copy }: ToldLineProps) {
   const [isHomeTold, setIsHomeTold] = useState(false);
   if (gift !== null) {
     return (
+<<<<<<< HEAD
       <output
         key="gift"
         className={classes['told']}
@@ -28,6 +36,10 @@ export function ToldLine({ isHome, copy }: ToldLineProps) {
         {fillSlots(gift.isFirst ? copy.firstGift : copy.gift, {
           count: formatCubles(gift.cubles),
         })}
+=======
+      <output key="gift" className={classes['told']} onAnimationEnd={onThanked}>
+        {giftSaid(gift)}
+>>>>>>> origin/main
       </output>
     );
   }

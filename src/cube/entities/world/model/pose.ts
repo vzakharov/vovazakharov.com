@@ -31,6 +31,13 @@ export type Stationed = InRoomOf & Located;
  */
 export type Lying = Stationed & Heading;
 
+/**
+ * Where a small thing is, lying or held: its middle, the way its length runs
+ * and the way its face looks, unit and square to each other. A matchbox's face
+ * is its label, a pen's the side its clip is on.
+ */
+export type ThingAt = { centred: Vec3; lengthwise: Vec3; faceward: Vec3 };
+
 /** Where an eye looks. */
 export type Gazing = Heading & {
   /** Radians above the horizon, clamped to ±89°. */

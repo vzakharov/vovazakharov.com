@@ -11,88 +11,75 @@ items:
     box: [10478, 14220, 790]
     src: images/traces-left.webp
     text: 'Somebody has closed the tab. The body stays where they left it, badge and all, lettered as the signs of its floor are. When they come back it waits for them to take a step, and then it’s simply them again'
-    fresh: true
   - id: trace-img-beside
     type: image
     updated: [2026-12-25T18:20:02.000Z, agent:cube]
     box: [11298, 14220, 790]
     src: images/traces-beside.webp
     text: 'A player and a mannequin. Vova: “let’s have ‘dahnencode names’ of signed-in players as badges on them”, and then “think office badges with a clip”. The ID photo fits everybody, as nobody has a face. Read one, and you can look up what they’ve bought. The hands are the ones you see as your own'
-    fresh: true
   - id: trace-forever
     type: sticky
     updated: [2026-12-25T08:10:03.000Z, agent:cube]
     box: [10478, 14850, 380, yellow]
     icon: 🧍
     text: 'They stay for good. Vova: “let it slowly fill with people -- that’s embracing our "bug-feature" philosophy”'
-    fresh: true
   - id: trace-who
     type: sticky
     updated: [2026-12-25T08:10:04.000Z, agent:cube]
     box: [10888, 14850, 380, green]
     icon: 🏝️
     text: 'You leave a body if you’re signed in, from floor 7 onward, where players meet. The dead leave none, and neither does anybody out on the island'
-    fresh: true
   - id: trace-undone
     type: sticky
     updated: [2026-12-25T08:10:05.000Z, agent:cube]
     box: [11298, 14850, 380, orange]
     icon: 🧹
     text: '“Delete my data” now takes you out of the world too. Your rooms go back on sale, the matches you took lie where they lay, and your body is gone'
-    fresh: true
   - id: trace-wrong-account
     type: sticky
     updated: [2026-12-25T08:10:06.000Z, agent:cube]
     box: [11708, 14850, 380, green]
     icon: 🪪
     text: 'Pick the wrong Google account while deleting, and nothing is deleted. It used to delete that one’s key'
-    fresh: true
   - id: trace-img-home
     type: image
     updated: [2026-12-25T08:10:07.000Z, agent:cube]
     box: [10478, 15080, 790]
     src: images/traces-home.webp
     text: 'You’re gone, so your revenants have nobody to come for. They walk home, and the soot wears off in 40 seconds'
-    fresh: true
   - id: trace-burning
     type: sticky
     updated: [2026-12-25T08:10:08.000Z, agent:cube]
     box: [11298, 15080, 380, orange]
     icon: 🚿
     text: 'One still on fire runs for its shower first, as it would have. Then it walks home too, and never hunts anybody'
-    fresh: true
   - id: trace-receipts
     type: sticky
     updated: [2026-12-25T08:10:09.000Z, agent:cube]
     box: [11708, 15080, 380, purple]
     icon: 🧾
     text: 'Buy a room, take matches or light a mannequin, and the public ledger keeps a receipt: who paid, how many cubles, when. Vova: “to be able to know what to revert whenever it becomes a thing”'
-    fresh: true
   - id: trace-not-logged
     type: sticky
     updated: [2026-12-25T08:10:10.000Z, agent:cube]
     box: [10478, 15520, 380, purple]
     icon: 🛗
     text: 'No receipts for taxes, trips home or gifts. Vova: “The ledger should be only for things that should be reversible”, and those leave the world as it was'
-    fresh: true
   - id: trace-balance
     type: sticky
     updated: [2026-12-25T08:10:11.000Z, agent:cube]
     box: [10888, 15520, 380, green]
     icon: 🧊
     text: 'So receipts alone don’t add up to what you have. The ledger keeps your balance as a number of its own, next to what you carry'
-    fresh: true
   - id: trace-relit
     type: sticky
     updated: [2026-12-25T08:10:12.000Z, agent:cube]
     box: [11298, 15520, 380, yellow]
     icon: ♻️
     text: 'One thing, one entry. Light a mannequin somebody lit before you, and your receipt takes the place of theirs'
-    fresh: true
   - id: trace-old-id
     type: sticky
     updated: [2026-12-25T08:10:13.000Z, agent:cube]
     box: [11708, 15520, 380, gray]
     icon: 🫙
     text: 'After a deletion the ledger has your old ID in one place: a pocket with nothing in it. The nightly copies made before then still say what they said'
-    fresh: true

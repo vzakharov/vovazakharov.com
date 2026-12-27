@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { laidOut, matchesLeft, slotKeyOf, successorOf } from './slots';
+import {
+  laidOut,
+  matchesIn,
+  matchesLeft,
+  slotKeyOf,
+  successorOf,
+} from './slots';
 
 /** Boxes with so many matches in each, found in rooms numbered from 0. */
 const found = (...counts: number[]) =>
@@ -9,6 +15,12 @@ const found = (...counts: number[]) =>
 
 const keysOf = (boxes: ReturnType<typeof found>, out: string | null = null) =>
   boxes.map(({ room }) => slotKeyOf(boxes, room, out));
+
+/** The rooms of the boxes laid out at hand, and of the empties apart from them. */
+const roomsOf = (counts: number[], out: string | null = null) => {
+  const { atHand, empties } = laidOut(found(...counts), out);
+  return [atHand, empties].map((lot) => lot.map(({ room }) => room));
+};
 
 describe('slotKeyOf', () => {
   it('is a number’s for each of the first nine with matches in them', () => {
@@ -30,9 +42,26 @@ describe('slotKeyOf', () => {
 });
 
 describe('laidOut', () => {
-  it('has the empties last, each lot in the order it was found', () => {
-    const counts = laidOut(found(0, 3, 0, 5), null).map(({ room }) => room);
-    assert.deepEqual(counts, ['9/0/1', '9/0/3', '9/0/0', '9/0/2']);
+  it('has the empties apart, each lot in the order it was found', () => {
+    assert.deepEqual(roomsOf([0, 3, 0, 5]), [
+      ['9/0/1', '9/0/3'],
+      ['9/0/0', '9/0/2'],
+    ]);
+    assert.deepEqual(roomsOf([]), [[], []]);
+  });
+
+  it('has an empty box in the hands among those with matches', () => {
+    assert.deepEqual(roomsOf([0, 3, 0], '9/0/2'), [
+      ['9/0/1', '9/0/2'],
+      ['9/0/0'],
+    ]);
+  });
+});
+
+describe('matchesIn', () => {
+  it('is what all the boxes hold together', () => {
+    assert.equal(matchesIn(found(4, 0, 2)), 6);
+    assert.equal(matchesIn([]), 0);
   });
 });
 

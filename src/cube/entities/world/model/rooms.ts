@@ -1,6 +1,6 @@
 import type { HoleOf } from './hole';
 import type { Pose } from './pose';
-import { isRoom, type Room, roomKey } from './room';
+import { isRoom, type Room, roomKey, type Step, stepped, STEPS } from './room';
 import type { Walls } from './walls';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
@@ -60,17 +60,6 @@ const GRAZE = 1e-9;
 
 const apart = ([ax, ay]: Point, [bx, by]: Point): Point => [ax - bx, ay - by];
 
-/** The four steps to a neighbour, clockwise seen from above: east first. */
-export const STEPS = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
-export type Step = (typeof STEPS)[number];
-/** Something on one side of a room. */
-export type Sided = { step: Step };
-
 /**
  * The arc whose normals `n` keep `n · w ≥ 0`, within `arc`; null once none do.
  * A half-turn arc meeting a half-plane is one arc, so `lo..hi` stays whole.
@@ -125,13 +114,6 @@ function opening(east: number, south: number, [dx, dy]: Step): [Point, Point] {
         [x, south + 1],
       ];
 }
-
-/** The room one step from `room` towards `[dx, dy]`. */
-export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({
-  n,
-  x: x + BigInt(dx),
-  y: y + BigInt(dy),
-});
 
 /** Whether the wall from `room` towards `[dx, dy]` is open. */
 export function opens(

@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { z } from 'zod';
 
-import { REFUSAL } from '@/cube/shared/backend-protocol';
+import {
+  DRAWING_PATH,
+  drawingPathOf,
+  REFUSAL,
+} from '@/cube/shared/backend-protocol';
 
 import {
   DRIVE_DOWN_TOKEN,
@@ -12,7 +16,7 @@ import {
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
 
-import { keyOf, SITE, worker } from './answer.test-kit';
+import { DOT, keyOf, SITE, worker } from './answer.test-kit';
 
 /** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
@@ -110,6 +114,16 @@ describe('answer', () => {
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), []);
     assert.equal((await call('/ledger', {})).status, 404);
+  });
+
+  it('shows anybody what is drawn in a restroom, and 400s what is no room', async () => {
+    const { call } = worker();
+    const asked = async (path: string) => call(path, null, { method: 'GET' });
+    const hung = await asked(drawingPathOf('20/3/3'));
+    assert.deepEqual(await hung.json(), DOT);
+    assert.equal(await (await asked(drawingPathOf('20/4/3'))).json(), null);
+    assert.equal((await asked(drawingPathOf('elsewhere'))).status, 400);
+    assert.equal((await asked(DRAWING_PATH)).status, 400);
   });
 
   it('empties a preview’s world for anybody who asks, and no other', async () => {

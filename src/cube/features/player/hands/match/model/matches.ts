@@ -110,7 +110,7 @@ export function matchPlaced(
     side: 'left',
   };
   const box = inHand(boxComing.at, comingAxes(boxComing), scale, view);
-  const beside = cross(box.lengthwise, box.labelward);
+  const beside = cross(box.lengthwise, box.faceward);
   const striker = times(beside, dot(beside, view.right) < 0 ? -1 : 1);
 
   // The match's head, and the hand that brings it there.

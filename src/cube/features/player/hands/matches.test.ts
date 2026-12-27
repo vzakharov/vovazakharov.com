@@ -205,7 +205,7 @@ describe('lighting a mannequin', () => {
       fire,
     );
     assert.deepEqual(stagesOf(played), [
-      'striking',
+      'readying',
       'reaching',
       'touching',
       'withdrawing',
@@ -233,7 +233,7 @@ describe('lighting a mannequin', () => {
       held,
       fire,
     );
-    assert.deepEqual(stagesOf(played), ['striking', 'reaching']);
+    assert.deepEqual(stagesOf(played), ['readying', 'reaching']);
   });
 
   it('puts the flame to it, asks, and takes it back still burning, to be thrown away', () => {

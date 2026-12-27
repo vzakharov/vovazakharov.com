@@ -10,6 +10,7 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   BYTES_32,
+  drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -55,6 +56,15 @@ export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
     (await asked(namespace, ray, LEDGER_PATH)).text();
+
+/**
+ * The drawing in a restroom of the world of `namespace`, by the room's key, as
+ * the JSON of `STROKES`, `null` where none hangs.
+ */
+export const drawnIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (room: string): Promise<string> =>
+    (await asked(namespace, ray, drawingPathOf(room))).text();
 
 /** Has the world of `namespace` forget a player, as `World.forget` does. */
 export const forgetsIn =

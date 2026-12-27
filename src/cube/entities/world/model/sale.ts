@@ -1,3 +1,5 @@
+import type { WithSold } from '@/cube/shared/backend-protocol';
+
 import type { Doored } from './doorway';
 import type { Placed } from './frame';
 import { walledRooms } from './geometry';
@@ -8,15 +10,13 @@ import {
   boardPost,
   type BoardShape,
   farSide,
-  type Mounted,
   type Side,
   sidesOf,
   type SignMount,
 } from './mount';
-import { appreciated } from './price';
 import type { Facet, Quad } from './quad';
-import { type InRoomOf, type Room, roomKey } from './room';
-import { stepped, type View } from './rooms';
+import { type InRoomOf, type Room, roomKey, stepped } from './room';
+import type { View } from './rooms';
 
 /**
  * What a sign says: a room for sale, one for sale that adjoins a room the
@@ -35,17 +35,6 @@ export type Signed = InRoomOf & { sign: Sign };
 export const isSold = (kind: SignKind): kind is 'yours' | 'theirs' =>
   kind === 'yours' || kind === 'theirs';
 
-/** Rooms bought, by `roomKey`, each where its sign hung. */
-export type Holdings = ReadonlyMap<string, SignMount>;
-
-/**
- * The rooms anybody has bought, by `roomKey`, each with its sign and the
- * public ID it went to.
- */
-export type Sold = ReadonlyMap<string, Mounted & { owner: string }>;
-
-export type WithSold = { sold: Sold };
-
 /** The rooms bought, as the player of public ID `viewer` sees them; null for nobody. */
 export type Lots = WithSold & { viewer: string | null };
 
@@ -55,16 +44,6 @@ export type WithLots = { lots: () => Lots };
 /** Whether the viewer bought the room of `key`. */
 export const isViewers = ({ sold, viewer }: Lots, key: string): boolean =>
   viewer !== null && sold.get(key)?.owner === viewer;
-
-/** What a room sells for on the deep floors, however small, before its price is rounded. */
-const LOWEST_PRICE = 100;
-
-/**
- * A room of floor `n`'s price, in whole cubles. Every floor's room is an
- * eighth of the volume of the floor above's, so down to the lowest price this
- * is one price per cubic metre, but for the figures a price is rounded to.
- */
-export const priceOf = (n: number): number => appreciated(LOWEST_PRICE, n);
 
 /**
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room

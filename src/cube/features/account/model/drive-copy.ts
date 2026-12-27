@@ -10,11 +10,11 @@ import {
   KEPT_COPY,
   newTo,
 } from '@/cube/shared/keeping';
+import type { Opener } from '@/cube/entities/player';
 
 import { keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { grantFor, type Pass, WithdrawnError } from './grant';
-import type { Opener } from './identity';
 
 const FILE = 'kept.json';
 

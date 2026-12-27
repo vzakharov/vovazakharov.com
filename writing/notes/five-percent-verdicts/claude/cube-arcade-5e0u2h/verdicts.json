@@ -1,0 +1,29 @@
+{
+  "pr": 331,
+  "verdicts": [
+    {
+      "comment": 5054797242,
+      "about": "the first score recorded on a machine fixes its game",
+      "verdict": 0.5,
+      "why": "Took the danger, that a change to the language costs players their scores, and turned down the remedy: a machine may come to hold another game, and what is needed is that an old one can still be read. Chose versions of the language, kept with each score."
+    },
+    {
+      "comment": 5054797247,
+      "about": "search once for the machines near arrival and ship what was found",
+      "verdict": 0.15,
+      "why": "\"The time itself is not a problem\": the loading screen makes sense of the wait. Later chose to start the search before a machine is in sight, nearest first and one at a time, and asked whether it is cached, which it was not."
+    },
+    {
+      "comment": 5054797252,
+      "about": "tell scores players paid for from the invented ones by their ink",
+      "verdict": 0.3,
+      "why": "Agreed that invented names beside real ones are wrong, and went a step further than the proposal: there should be none at all, and a name is always a player's own. The pass took the invented table as given."
+    },
+    {
+      "comment": 5056578495,
+      "about": "show every visitor of /arcade the recorded scores",
+      "verdict": 1,
+      "why": "\"Yes\", with nothing added or turned down, to having everybody on /arcade see the scores without signing in before the merge. The connection for every visitor and the sentence on the privacy page came with it."
+    }
+  ]
+}

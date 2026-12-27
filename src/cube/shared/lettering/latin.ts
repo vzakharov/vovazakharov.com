@@ -10,6 +10,9 @@ export type Glyph = { lines: readonly Polyline[]; advance: number };
 /** How many cells of the drawing grid make the cap height. */
 export const GRID = 12;
 
+/** How many cells the tail of a comma goes below the baseline. */
+const TAIL = 3;
+
 /** The gap after a glyph, in grid cells. */
 const GAP = 3;
 
@@ -19,8 +22,9 @@ const SPACE = 0.5;
 /**
  * Each glyph as strokes on a grid 12 cells tall, a point as two hex digits
  * `xy`. A stroke opening with `~` is the control polygon of a curve — a
- * rectangle's corners give a bowl — and one whose last point is its first is a
- * loop.
+ * rectangle's corners give a bowl — one whose last point is its first is a
+ * loop, and one opening with `_` hangs, its `y` counted from `TAIL` cells below
+ * the baseline.
  */
 const DRAWN: Readonly<Record<string, readonly string[]>> = {
   A: ['00 4c 80', '13 73'],
@@ -60,11 +64,11 @@ const DRAWN: Readonly<Record<string, readonly string[]>> = {
   '8': ['~16 56 5c 1c 16', '~00 60 66 06 00'],
   '9': ['~01 00 60 6c 0c 06 66'],
   '.': ['00 01'],
-  ',': ['11 00'],
+  ',': ['_14 11 00'],
   '!': ['0c 04', '01 00'],
   '?': ['~09 0c 6c 66 36 34', '31 30'],
   ':': ['07 08', '00 01'],
-  ';': ['07 08', '11 00'],
+  ';': ['07 08', '_14 11 00'],
   '-': ['06 46'],
   '–': ['06 86'],
   _: ['00 60'],
@@ -93,13 +97,16 @@ const DRAWN: Readonly<Record<string, readonly string[]>> = {
 /** The box drawn for a character the font has no glyph for. */
 const MISSING = ['00 60 6c 0c 00'] as const;
 
-const cell = (digit: string): number => Number.parseInt(digit, 16) / GRID;
+const cell = (digit: string, below = 0): number =>
+  (Number.parseInt(digit, 16) - below) / GRID;
 
 function stroke(drawn: string): Polyline {
   const curved = drawn.startsWith('~');
-  const points = (curved ? drawn.slice(1) : drawn)
+  const below = drawn.startsWith('_') ? TAIL : 0;
+  const points = drawn
+    .replace(/^[~_]/u, '')
     .split(' ')
-    .map((pair): Point => [cell(pair.charAt(0)), cell(pair.charAt(1))]);
+    .map((pair): Point => [cell(pair.charAt(0)), cell(pair.charAt(1), below)]);
   return curved ? smooth(points) : points;
 }
 

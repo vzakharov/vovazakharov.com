@@ -1,6 +1,6 @@
 'use client';
 
-import './mantine-sheets';
+import '@/cube/shared/dialog-sheets';
 
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
@@ -10,12 +10,16 @@ import type { WithOnClose } from '@/kernel/shared/typings';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
+import { Cubles } from '@/cube/entities/cuble';
 import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
+<<<<<<< HEAD
 import { Cubles } from './cubles-mark';
 import { TaxToo } from './tax-too';
+=======
+>>>>>>> origin/main
 import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
@@ -117,7 +121,9 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
           <Stack gap="sm">
             <Text size="xl" fw={700}>
               {fillSlots(isSold(kind) ? copy.paid : copy.price, {
-                price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
+                price: (
+                  <Cubles sum={priceOf('room', floor)} label={copy.cubles} />
+                ),
               })}
               {!isSold(kind) && (
                 <TaxToo
@@ -133,7 +139,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
               })}
             </Text>
             {!isSold(kind) && (
-              <Purse price={priceOf(floor)} {...{ copy }} {...paying} />
+              <Purse price={priceOf('room', floor)} {...{ copy }} {...paying} />
             )}
           </Stack>
         )}

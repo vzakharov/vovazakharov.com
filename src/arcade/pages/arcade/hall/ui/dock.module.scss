@@ -1,0 +1,67 @@
+@use '../../parts/ui/shapes';
+@use 'plates';
+
+.dock {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: var(--middle);
+  display: flex;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  transform: translateX(-50%);
+
+  button {
+    @include plates.plate;
+
+    &[aria-expanded='true'] {
+      background: #f3ecff;
+      color: #180f2c;
+    }
+  }
+}
+
+// While somebody plays, it keeps out of the panel's way.
+[data-view='play'] > .dock {
+  right: 16px;
+  left: auto;
+  transform: none;
+}
+
+// The door in the machine says so itself, wherever there is room for it.
+.dock .opener {
+  display: none;
+}
+
+@media (height <= 740px) and (width <= 940px) {
+  .dock .opener {
+    display: block;
+  }
+}
+
+@media (width <= 480px) {
+  [data-view='play'] > .dock {
+    right: 8px;
+  }
+
+  .dock {
+    gap: 6px;
+    width: calc(100% - 16px);
+
+    button {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 6px;
+      font-size: 16px;
+      white-space: normal;
+    }
+  }
+}
+
+@include shapes.sideways {
+  .dock {
+    right: 12px;
+    left: auto;
+    flex-direction: column;
+    transform: none;
+  }
+}

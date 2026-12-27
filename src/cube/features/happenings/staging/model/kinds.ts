@@ -47,7 +47,8 @@ export const SHOWER_FLOOR = 13;
 
 export const HAPPENING_KINDS = {
   ball: { pace: 'brief', scare: false, weight: [5, 2], lastsFor: [7, 7] },
-  paper: { pace: 'brief', scare: false, weight: [5, 3], lastsFor: [12, 12] },
+  // It lies there once the wind drops for as long as a walk across the room to it takes.
+  paper: { pace: 'brief', scare: false, weight: [5, 3], lastsFor: [36, 36] },
   cat: { pace: 'brief', scare: false, weight: [4, 1], lastsFor: [14, 14] },
   // It stands there after its last ring for as long as a call may take.
   phone: { pace: 'brief', scare: false, weight: [3, 3], lastsFor: [36, 36] },

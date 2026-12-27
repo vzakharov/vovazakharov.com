@@ -191,7 +191,7 @@ describe('deleting the player’s data', () => {
     assert.deepEqual(google.changes, ['forget']);
     assert.deepEqual(heldNow().identity, ME);
     google.isUp = true;
-    assert.deepEqual(await erased(), { at: 'erased' });
+    assert.deepEqual(await erased(), { at: 'erased', player: ME.id });
     assert.deepEqual(google.changes, [
       'forget',
       'forget',

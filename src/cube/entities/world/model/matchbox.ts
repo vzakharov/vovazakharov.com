@@ -10,8 +10,8 @@ import {
 } from '@/cube/shared/matchbox-label';
 
 import { MATCH, matchQuads } from './match';
-import type { Lying } from './pose';
-import { box, forward, plus, type Quad, UP } from './quad';
+import type { ThingAt } from './pose';
+import { box, plus, type Quad } from './quad';
 import type { Room } from './room';
 
 /**
@@ -32,7 +32,7 @@ const PAPER = {
 /** How much of its length the drawer comes out by, all the way out. */
 const DRAWN = 0.88;
 
-/** How far out a matchbox's drawer is, 0 to 1. */
+/** How far out what a thing opens by is, 0 to 1: a matchbox's drawer, a pen's cap. */
 export type Drawn = { drawn: number };
 
 /** A drawer, and how many matches the box it is of holds. */
@@ -51,15 +51,6 @@ function inFours(patch: Patch): Array<readonly [Spot, Spot, Spot, Spot]> {
   });
 }
 
-/** Where a matchbox is: its middle, the way its length runs and the way its label faces, unit and square. */
-export type MatchboxAt = { centred: Vec3; lengthwise: Vec3; labelward: Vec3 };
-
-export const lyingAt = ({ at, yaw }: Lying): MatchboxAt => ({
-  centred: plus(at, scaled(UP, MATCHBOX.tall / 2)),
-  lengthwise: forward(yaw),
-  labelward: UP,
-});
-
 /**
  * A matchbox's quads in a frame where a room side is `side` long: a card
  * sleeve with its `label` up, a striker down each long side, and the drawer's
@@ -67,7 +58,7 @@ export const lyingAt = ({ at, yaw }: Lying): MatchboxAt => ({
  * side.
  */
 export function matchboxQuads(
-  { centred: centre, lengthwise: along, labelward: up }: MatchboxAt,
+  { centred: centre, lengthwise: along, faceward: up }: ThingAt,
   side: number,
   room: Room,
   { paper, prints }: Label,

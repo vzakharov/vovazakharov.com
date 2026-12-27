@@ -1,5 +1,7 @@
+import type { Uttered } from '@/sound/shared/speech';
+
 import { among, type Dice, type Some, wholeBetween } from './chance';
-import type { Line, Uttered } from './line';
+import type { Line } from './line';
 
 /**
  * The visitor's own sounds: no words, only what a throat does on its own — a

@@ -2,12 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { TAX_WAITS } from '@/cube/shared/backend-protocol';
-import {
-  HOME_TAX,
-  RESURRECTION_TAX,
-  type Room,
-  roomKey,
-} from '@/cube/entities/world';
+import { type Room, roomKey, taxOf } from '@/cube/entities/world';
 
 import {
   ANNA,
@@ -95,12 +90,12 @@ describe('the tax on turning up somewhere', () => {
 
   it('is the least there is where the room is one’s own, as a trip there is', async () => {
     const world = standing();
-    const anna = await ownerOf(world, ANNA, 2 * HOME_TAX);
+    const anna = await ownerOf(world, ANNA, 2 * TAX);
     await anna.stand(LEFT);
     await stays(world, anna, LOT);
-    assert.equal(anna.balance(), HOME_TAX);
+    assert.equal(anna.balance(), TAX);
     assert.deepEqual(anna.news('taxed'), [
-      { news: 'taxed', on: 'teleportation', price: HOME_TAX },
+      { news: 'taxed', on: 'teleportation', price: TAX },
     ]);
     await anna.stand(LEFT);
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
@@ -158,9 +153,9 @@ describe('the tax on turning up again within the hour', () => {
     await stays(world, anna, LEFT);
     const had = anna.balance() ?? 0;
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
-    assert.equal(anna.balance(), had - HOME_TAX);
+    assert.equal(anna.balance(), had - TAX);
     await stays(world, anna, LEFT);
-    assert.deepEqual(paidBy(anna), [10, HOME_TAX, 20, 30]);
+    assert.deepEqual(paidBy(anna), [10, TAX, 20, 30]);
   });
 
   it('does not climb for one that nobody could pay', async () => {
@@ -255,7 +250,7 @@ describe('what is free of the tax', () => {
     await stays(world, anna, FAR);
     await anna.ask({ do: 'risen' });
     await anna.stand(FAR);
-    assert.equal(anna.balance(), had - RESURRECTION_TAX);
+    assert.equal(anna.balance(), had - taxOf({ on: 'resurrection' }));
   });
 });
 

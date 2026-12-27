@@ -9,23 +9,18 @@ import { holesOf } from './hole';
 import { maze } from './maze';
 import type { SignMount } from './mount';
 import { planted } from './planted';
+import { priceOf } from './price';
 import { type Room, roomKey } from './room';
-import {
-  endsOf,
-  type Lots,
-  lotSign,
-  priceOf,
-  signFacets,
-  signPost,
-} from './sale';
+import { endsOf, type Lots, lotSign, signFacets, signPost } from './sale';
 
 /** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */
-const perCube = (n: number): number => priceOf(n) / (5 / 2 ** (n - 1)) ** 3;
+const perCube = (n: number): number =>
+  priceOf('room', n) / (5 / 2 ** (n - 1)) ** 3;
 
 describe('priceOf', () => {
   it('prices floor 2 a cuble short of a billion and every floor at about the same rate per m³', () => {
     assert.deepEqual(
-      [2, 3, 4, 5, 6, 7, 8, 9].map((n) => priceOf(n)),
+      [2, 3, 4, 5, 6, 7, 8, 9].map((n) => priceOf('room', n)),
       [
         999_999_999, 129_999_999, 15_999_999, 1_999_999, 239_999, 30_999, 3799,
         479,
@@ -37,7 +32,7 @@ describe('priceOf', () => {
   });
 
   it('sells floor 10 and every floor below at 99 cubles', () => {
-    for (const n of [10, 11, 30]) assert.equal(priceOf(n), 99);
+    for (const n of [10, 11, 30]) assert.equal(priceOf('room', n), 99);
   });
 });
 

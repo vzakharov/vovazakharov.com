@@ -23,11 +23,12 @@ import {
   encodeAddress,
   planted,
   type Pose,
-  teleportTaxAfter,
+  taxOf,
 } from '@/cube/entities/world';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
+<<<<<<< HEAD
 import {
   eyeByBox,
   eyeBySign,
@@ -36,6 +37,10 @@ import {
 } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
+=======
+import type { PlayerPage } from './lib/rehearsal-page';
+import { rehearsed } from './lib/rehearsal-rig';
+>>>>>>> origin/main
 
 import { phoned } from '@/cube/scripts/lib/cube-page';
 import { say } from '@/kernel/scripts/lib/say';
@@ -146,7 +151,7 @@ async function taxedFor(
     `No tax for floor ${String(n)}`,
   );
   const tax = (await taxes(page)).at(-1);
-  assert.equal(tax, teleportTaxAfter(paid));
+  assert.equal(tax, taxOf({ on: 'teleportation', lately: paid }));
   say(`taxed ${String(tax)} for floor ${String(n)}`);
 }
 

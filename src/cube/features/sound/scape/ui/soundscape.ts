@@ -12,7 +12,7 @@ import { piecework } from '../../dsp';
 import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
 import { air, hum, impulse, ROOM_LEVELS } from '../model/tone';
 import { bufferOf } from './buffer';
-import { followerOf } from './follower';
+import { type Ears, followerOf, outletOf, type WithContext } from './follower';
 import { type Outdoors, outdoorsOf } from './outdoors';
 
 /** How `play` places its samples; what is left out is full, centred and dry. */
@@ -20,7 +20,8 @@ type Played = Partial<Mix>;
 
 /** Everything heard in the cube but speech. */
 type Soundscape = CanDispose &
-  Following & {
+  Following &
+  Ears & {
     /** From a user gesture: makes the audio context, or resumes it. */
     unlock: () => void;
     /**
@@ -63,8 +64,7 @@ type Place = {
   loops: AudioBufferSourceNode[];
 };
 
-type Rig = {
-  context: AudioContext;
+type Rig = WithContext & {
   master: GainNode;
   /** What goes from here goes through the reverb of whichever place is on. */
   sends: GainNode;
@@ -247,8 +247,25 @@ export function createSoundscape(): Soundscape {
   const isHeard = (): boolean =>
     rig?.context.state === 'running' && here !== undefined;
 
+  const follow: Following['follow'] = (strands) => {
+    if (rig?.context.state !== 'running') return null;
+    const { context, master, sends } = rig;
+    return followerOf(context, { out: master, sends }, strands);
+  };
+
   return {
     isHeard,
+    follow,
+    speaker() {
+      if (rig?.context.state !== 'running') return null;
+      const { context, master } = rig;
+      return { context, out: master };
+    },
+    outlet() {
+      if (rig?.context.state !== 'running') return null;
+      const { context, master, sends } = rig;
+      return outletOf(context, { out: master, sends });
+    },
     unlock() {
       if (rig === undefined) {
         if (typeof AudioContext === 'undefined') return;
@@ -316,11 +333,6 @@ export function createSoundscape(): Soundscape {
     },
     play(samples, sampleRate, how = {}) {
       emit(samples, sampleRate, how);
-    },
-    follow(strands) {
-      if (rig?.context.state !== 'running') return null;
-      const { context, master, sends } = rig;
-      return followerOf(context, { out: master, sends }, strands);
     },
     hush(left) {
       if (rig === undefined || rig.toneLeft === left) return;

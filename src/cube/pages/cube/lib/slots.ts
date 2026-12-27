@@ -17,13 +17,13 @@ export const keyed = (
 ): Matchbox[] =>
   boxes.filter(({ room, matches }) => matches > 0 || room === out);
 
-/** `boxes` as the inventory lays them out: the `keyed` ones, then the empties. */
+/** `boxes` as the inventory lays them out: the `keyed` ones, and apart from them the `empties`. */
 export function laidOut(
   boxes: readonly Matchbox[],
   out: string | null,
-): Matchbox[] {
-  const first = keyed(boxes, out);
-  return [...first, ...boxes.filter((box) => !first.includes(box))];
+): Record<'atHand' | 'empties', Matchbox[]> {
+  const atHand = keyed(boxes, out);
+  return { atHand, empties: boxes.filter((box) => !atHand.includes(box)) };
 }
 
 /** The key of the matchbox found in `room`, null where it has none. */
@@ -47,6 +47,10 @@ export function successorOf(
   return after.find(({ matches }) => matches > 0)?.room ?? null;
 }
 
+/** How many matches there are in all of `boxes`. */
+export const matchesIn = (boxes: readonly Matchbox[]): number =>
+  boxes.reduce((sum, { matches }) => sum + matches, 0);
+
 /**
  * How many matches are left in the box `out` in the hands, and how many in all
  * of `boxes`, that one included; null where the player has no such box.
@@ -57,8 +61,5 @@ export function matchesLeft(
 ): { left: number; total: number } | null {
   const inHand = boxes.find(({ room }) => room === out);
   if (inHand === undefined) return null;
-  return {
-    left: inHand.matches,
-    total: boxes.reduce((sum, { matches }) => sum + matches, 0),
-  };
+  return { left: inHand.matches, total: matchesIn(boxes) };
 }

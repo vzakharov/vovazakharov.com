@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { SignKind } from '@/cube/entities/world';
 import type { AtlasCopy } from '@/cube/features/atlas';
 
@@ -39,6 +41,8 @@ export function hintsWorded(
     door,
     offer,
     atlas,
+    /** What a question's answers are pressed by. */
+    answers: { yes: 'Y', no: 'N' },
   };
   if (!touch) return keyed;
   return {
@@ -49,6 +53,7 @@ export function hintsWorded(
     door: { ...door, ...tapped.door },
     offer: { ...offer, ...tapped.offer },
     atlas: { ...atlas, ...tapped.atlas },
+    ...pick(tapped, 'answers'),
   };
 }
 

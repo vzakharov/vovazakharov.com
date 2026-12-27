@@ -1,7 +1,7 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
+import type { Altered } from '@/cube/entities/ledger';
 import {
-  type Altered,
   type InRoomOf,
   type Quad,
   type Room,
@@ -52,7 +52,7 @@ export function goingOn(
       room.n,
       clock,
       portalNear,
-      world.mannequins,
+      world,
       held !== null && roomKey(room) === held,
     );
     quads.push(...now.quads);

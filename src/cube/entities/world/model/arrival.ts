@@ -3,8 +3,16 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Doored, doorSides } from './doorway';
 import type { SignMount } from './mount';
 import type { Pose } from './pose';
-import { type InRoomOf, type Room, roomKey } from './room';
-import { opens, type Sided, type Step, stepped, STEPS } from './rooms';
+import {
+  type InRoomOf,
+  type Room,
+  roomKey,
+  type Sided,
+  type Step,
+  stepped,
+  STEPS,
+} from './room';
+import { opens } from './rooms';
 import type { Suite } from './suite';
 
 /**
