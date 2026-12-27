@@ -1,0 +1,17 @@
+{
+  "pr": 340,
+  "verdicts": [
+    {
+      "comment": 5065870074,
+      "about": "The beach never overwrites the place kept in the cube",
+      "verdict": 0.1,
+      "why": "Turned down: the overwrite is intended, since you would otherwise be stranded on the island with no way back to the cube. The slow-server loss it also named was taken up, by a fix of the operator's own: the browser keeps the last place as a backup."
+    },
+    {
+      "comment": 5065870079,
+      "about": "Tell a second page where the first one's body stands",
+      "verdict": 1,
+      "why": "Taken whole, its one cost welcomed: two of the same player at one spot is \"a beautiful bugfeature\". The operator only asked whether it costs the teleportation tax."
+    }
+  ]
+}

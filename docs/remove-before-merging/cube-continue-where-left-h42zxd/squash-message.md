@@ -8,16 +8,22 @@ so the way back was lost and their waiting figure vanished from its
 floor. The server had been telling a page where its player left only
 while a being hunted them.
 
-The world's welcome now always says where in the cube the player left,
-and separately whether they are hunted. Continue goes on from that
-spot; whoever was last out on the island comes back to the island.
-Play still begins asleep on the beach and starts over, and an address
-in the URL is followed as it is. A hunted player is held to the exact
-spot, under Play too, since a step off it is what the being waits for.
+The menu now has one button, Play until the player has started and
+Continue from then on, and it goes on from where they left: a spot in
+the cube, or the island, awake. Starting over is gone from the menu. An
+address in the URL is followed as it is, and a hunted player is held to
+the exact spot, since a step off it is what the being waits for.
 
-The place is only known once the server has answered. A Continue
-pressed before that, which the menu allows after four seconds, still
-starts on the island and replaces the saved place.
+The world's welcome says where the player left, or where another page
+of theirs has them standing, so a second device begins there too, free
+of the teleportation tax since they turn up nowhere new. The browser
+keeps the last place as well, for guests and for when the server does
+not answer within four seconds. A guest's place becomes that of whoever
+signs in next; signing out or deleting one's data removes it, as the
+privacy policy now says.
+
+The island still counts as a place and replaces the one in the cube, on
+purpose: whoever is out there would otherwise have no way back in.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
