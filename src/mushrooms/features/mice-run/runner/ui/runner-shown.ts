@@ -1,8 +1,3 @@
-/**
- * A run's mouse on screen, for `MouseRuns`: where a run meets a shown door,
- * and the runner stood at its point and painted.
- */
-
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Scaled } from '@/mushrooms/shared/lib/geometry';

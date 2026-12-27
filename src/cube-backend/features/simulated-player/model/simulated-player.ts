@@ -1,4 +1,3 @@
-/** One who plays without a hand on the keys: where they begin, where they walk, and by what chance. */
 import type { Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {

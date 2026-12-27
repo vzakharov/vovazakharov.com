@@ -1,6 +1,6 @@
 /**
- * The puppet drawn on a pose, dressed and with its head on. `figure` and
- * `standing` take a pose already fitted to the build; `puppet` fits it itself.
+ * The puppet drawn on a pose, dressed and with its head on. The poses, and
+ * fitting one to a build, are `pose`'s.
  */
 
 export { figure, type Worn } from './ui/figure';
