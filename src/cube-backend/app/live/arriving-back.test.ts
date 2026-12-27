@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { HOME_TAX, type Room, roomKey } from '@/cube/entities/world';
+import { type Room, roomKey } from '@/cube/entities/world';
 
 import {
   ANNA,
@@ -116,8 +116,9 @@ describe('the time to go back before the tax is taken', () => {
       assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
       return anna.balance();
     };
-    assert.equal(await leftOf(HOME_TAX + TAX), 0);
-    assert.equal(await leftOf(HOME_TAX + TAX - 1), TAX - 1);
+    // The trip to a room of one's own costs what the tax does.
+    assert.equal(await leftOf(2 * TAX), 0);
+    assert.equal(await leftOf(2 * TAX - 1), TAX - 1);
   });
 
   it('goes on while the page is shut, and is told of to one opened meanwhile', async () => {

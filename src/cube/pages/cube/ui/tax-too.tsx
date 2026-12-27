@@ -1,10 +1,10 @@
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
+import { Cubles, type WithCubles } from '@/cube/entities/cuble';
+import { useTold } from '@/cube/widgets/session';
 
 import { taxToo } from '../lib/tax-too';
-import { Cubles, type WithCubles } from './cubles-mark';
-import { useTold } from './use-world';
 
 /** What a price is worded by, where a tax may be taken with it. */
 export type WithAndTax = WithCubles & {

@@ -1,3 +1,5 @@
+import { useTold, world } from '@/cube/widgets/session';
+
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import classes from './hung-lines.module.scss';
 import { MatchboxRow, type WithPresses } from './matchbox-row';
@@ -5,7 +7,6 @@ import { PriceTag } from './matches-line';
 import { OwedTag, type WithWayBack } from './owed-tag';
 import { SpentLine, type WithTold } from './spent-line';
 import { ToldLine, type WithHome } from './told-line';
-import { useTold, world } from './use-world';
 
 type HungLinesProps = WithWayBack &
   WithTold &
