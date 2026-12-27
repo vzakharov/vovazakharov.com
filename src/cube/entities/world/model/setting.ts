@@ -33,6 +33,9 @@ export type Setting = InRoomOf &
     grain: number;
   };
 
+/** What is somewhere in a room, or of one: with what the room offers. */
+export type InSetting = { setting: Setting };
+
 /** Which of `room`'s sides are closed walls. */
 export function closedSides(walls: Walls, room: Room): Sides {
   const [east, south, west, north] = STEPS;

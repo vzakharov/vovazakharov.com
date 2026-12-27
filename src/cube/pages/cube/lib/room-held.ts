@@ -2,11 +2,11 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type Find,
   type HoleOf,
+  type InSetting,
   type LyingPen,
   planted,
   type Room,
   roomKey,
-  type Setting,
   settingOf,
   traits,
 } from '@/cube/entities/world';
@@ -27,8 +27,7 @@ export const rolledTraits = traits(planted.seed);
  * room's own frame, whatever has been taken since. Plain data, so that one
  * thread can work it out for another.
  */
-export type RoomHeld = {
-  setting: Setting;
+export type RoomHeld = InSetting & {
   stood: ReturnType<typeof equipped>;
   find: Find | null;
   pen: LyingPen | null;

@@ -16,11 +16,11 @@ import {
   withBelow,
 } from '@/cube/entities/world';
 
-/** What an eye sees, and the hole of each room of it. */
-type Holed = { view: View; holeOf: HoleOf };
-
-/** `seen` of the planted world from floor `n` with what its holes show of the floor below. */
-export async function throughHoles(seen: Sight, n: number): Promise<Holed> {
+/** `seen` of the planted world from floor `n` with what its holes show of the floor below, and the hole of each room of it. */
+export async function throughHoles(
+  seen: Sight,
+  n: number,
+): Promise<{ view: View; holeOf: HoleOf }> {
   const holeAbove = await holesOf(planted, slabRooms(seen));
   const view = withBelow(seen, holeAbove);
   const holeBelow = await holesOf(planted, view.below);

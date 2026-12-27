@@ -204,7 +204,13 @@ export {
   signsSeen,
   type WithLots,
 } from './model/sale';
-export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
+export {
+  closedSides,
+  inPlace,
+  type InSetting,
+  type Setting,
+  settingOf,
+} from './model/setting';
 export {
   looseKey,
   type LooseSheet,
