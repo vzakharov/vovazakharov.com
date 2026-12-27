@@ -1,3 +1,9 @@
+/**
+ * A flower's genes and its sound, the bed a visit opens with, the slots round a
+ * flower where bees plant more, and whether a head can be seen past the
+ * mushrooms.
+ */
+
 export {
   type Flower,
   FLOWER_COLOURS,

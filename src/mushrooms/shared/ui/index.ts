@@ -1,3 +1,9 @@
+/**
+ * How the meadow is drawn: its colours by day and at dusk, an ink line that is
+ * thicker away from the light, shadows, the haze of distance, and the disc a
+ * button stands on.
+ */
+
 export {
   type AtRatio,
   faceFrame,

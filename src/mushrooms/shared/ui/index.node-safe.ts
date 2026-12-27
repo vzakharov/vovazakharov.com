@@ -1,3 +1,9 @@
+/**
+ * The meadow's colours, its ink lines and shadows as outlines still to be
+ * filled, and its synthesizer: the tones and noise its voices are made of, and
+ * how loud they come out together.
+ */
+
 export {
   bakeTiles,
   onPixels,

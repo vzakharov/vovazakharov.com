@@ -1,3 +1,9 @@
+/**
+ * The scenery's places, shapes and sounds: grass that is the same when the eye
+ * walks back to it, where the sun, moon and clouds stand, the line of the
+ * hills, and the voices of the rain and the crickets.
+ */
+
 export { groundAt, RANGES } from './ui/backdrop-tones';
 export type { Blade } from './ui/brow';
 export { PUFF_REACH } from './ui/cloud-puffs';

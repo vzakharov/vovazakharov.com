@@ -1,3 +1,10 @@
+/**
+ * The meadow as a place: its ground, the eye that walks it and what that eye
+ * sees, day and dusk, and the rain. Ground is measured in the clump's size,
+ * that of the front mushroom of the opening pair. The walk is timed in seconds,
+ * dusk and rain in milliseconds. The scenery is painted by `landscape`.
+ */
+
 export type { Dispatching, MeadowSeen, StandSeen } from './acting';
 export { anchorOf, sameAnchor } from './anchor';
 export {
