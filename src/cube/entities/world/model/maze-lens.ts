@@ -90,6 +90,13 @@ export type Lenses = {
   stretchOver: (lens: Lens, ground: Ground) => number;
 };
 
+/** Whether node `(i, j)` of a tile is past its sides, and so another tile's. */
+const isPast = (i: number, j: number): boolean =>
+  i < 0 || j < 0 || i >= TILE_SPAN || j >= TILE_SPAN;
+
+/** Where in its own tile the `i`th node of a row or a column of a tile's is. */
+const withinTile = (i: number): number => i & (TILE_SPAN - 1);
+
 /** How near `undone` comes to its place, in rooms. */
 const NEAR = 1e-3;
 
@@ -123,6 +130,10 @@ export function lenses(push: Push): Lenses {
     );
   }
 
+  /** The tile that holds node `(i, j)` of `tile`, a node past its sides. */
+  const holderOf = (tile: Tile, i: number, j: number): Tile =>
+    tileBy(tile, Math.floor(i / TILE_SPAN), Math.floor(j / TILE_SPAN));
+
   /**
    * A bend's push along `axis` at node `(i, j)` of `tile`, which may be one of a
    * tile by it: as rolled, but no more than any of the four squares about the
@@ -130,14 +141,8 @@ export function lenses(push: Push): Lenses {
    * maps onto itself.
    */
   function pushAt(tile: Tile, i: number, j: number, axis: Axis): number {
-    if (i < 0 || j < 0 || i >= TILE_SPAN || j >= TILE_SPAN) {
-      const [dx, dy] = [Math.floor(i / TILE_SPAN), Math.floor(j / TILE_SPAN)];
-      return pushAt(
-        tileBy(tile, dx, dy),
-        i - dx * TILE_SPAN,
-        j - dy * TILE_SPAN,
-        axis,
-      );
+    if (isPast(i, j)) {
+      return pushAt(holderOf(tile, i, j), withinTile(i), withinTile(j), axis);
     }
     const { n, doublings, first, last, pushes } = tile;
     const spot = 2 * (j * TILE_SPAN + i);
@@ -297,13 +302,8 @@ export function lenses(push: Push): Lenses {
    * stretch is `MOST_STRETCH`. Any at all for a square off the floor.
    */
   function reachAt(tile: Tile, i: number, j: number): number {
-    if (i < 0 || j < 0 || i >= TILE_SPAN || j >= TILE_SPAN) {
-      const [dx, dy] = [Math.floor(i / TILE_SPAN), Math.floor(j / TILE_SPAN)];
-      return reachAt(
-        tileBy(tile, dx, dy),
-        i - dx * TILE_SPAN,
-        j - dy * TILE_SPAN,
-      );
+    if (isPast(i, j)) {
+      return reachAt(holderOf(tile, i, j), withinTile(i), withinTile(j));
     }
     const { at, last, reaches } = tile;
     if (at.x < 0n || at.y < 0n || i >= last[0] || j >= last[1]) return Infinity;

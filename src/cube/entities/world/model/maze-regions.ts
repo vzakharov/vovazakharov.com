@@ -19,7 +19,7 @@ import {
   southOf,
   STEPS_ROUND,
 } from './maze-owners';
-import { type Cell, isRoom } from './room';
+import { type Cell, cellsFrom, isRoom, isSameCell } from './room';
 
 /** A wall, named by the room west (`east`) or north (`south`) of it. */
 export type Wall = Cell & { across: 'east' | 'south' };
@@ -30,6 +30,16 @@ const ACROSS = ['east', 'south'] as const satisfies ReadonlyArray<
 
 export const mazeWallKey = ({ across, x, y }: Wall): string =>
   `${across}/${x}/${y}`;
+
+/** Whether `a`, if there is one, is `b`. */
+export const isSameMazeWall = (a: Wall | null, b: Wall): boolean =>
+  a !== null && a.across === b.across && isSameCell(a, b);
+
+/** The two walls each room of the `side` by `side` from `corner` names, room by room, its east one first. */
+export const wallsFrom = (corner: Cell, side: number): Wall[] =>
+  cellsFrom(corner, side).flatMap((room) =>
+    ACROSS.map((across) => ({ across, ...room })),
+  );
 
 /** The room on the far side of a wall from the one that names it. */
 export const farRoom = ({ across, x, y }: Wall): Cell =>
@@ -93,6 +103,10 @@ export function spotIn({ plot }: Counted, { x, y }: Cell): number {
   const corner = cornerOf(plot.at);
   return packed(Number(x - corner.x), Number(y - corner.y));
 }
+
+/** The `wallSpot` of a wall near `region` in its count. */
+export const wallSpotIn = (region: Counted, wall: Wall): number =>
+  wallSpot(spotIn(region, wall), wall.across);
 
 /** The wall a `wallSpot` of `region`'s count names. */
 export const wallAt = ({ plot }: Counted, wall: number): Wall => ({

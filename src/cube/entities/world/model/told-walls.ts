@@ -2,7 +2,7 @@ import { type Cutter, WALL_KINDS, type WallKind } from './doorways';
 import type { GridSquare } from './maze-bends';
 import { CELL_SIDE } from './maze-lens';
 import { cornerOf, plotCellOf } from './maze-owners';
-import { assertWall, farRoom, type Wall } from './maze-regions';
+import { assertWall, farRoom, type Wall, wallsFrom } from './maze-regions';
 import { isRoom, type Room } from './room';
 
 /** How many squares are kept told: a long walk's, and what its portals lead to, in 2 MB. */
@@ -17,7 +17,13 @@ export const squareHolding = ({ n, x, y }: Room): GridSquare => ({
 export const squareKey = ({ n, at: { x, y } }: GridSquare): string =>
   `${n}/${x}/${y}`;
 
-/** Where in its square's kinds the kind of `wall` is. */
+export const distinctSquares = (
+  squares: readonly GridSquare[],
+): GridSquare[] => [
+  ...new Map(squares.map((square) => [squareKey(square), square])).values(),
+];
+
+/** Where in its square's kinds the kind of `wall` is: they stand in `wallsFrom`'s order. */
 const placeOfWall = ({ across, x, y }: Wall): number => {
   const inSquare = (at: bigint): number => Number(at % BigInt(CELL_SIDE));
   return (
@@ -41,20 +47,11 @@ export function wallsToTell(
   square: GridSquare,
 ): Uint8Array<ArrayBuffer> {
   const { n, at } = square;
-  const corner = cornerOf(at);
-  const kinds = new Uint8Array(2 * CELL_SIDE * CELL_SIDE);
-  for (let i = 0; i < kinds.length; i += 1) {
-    const room = i >> 1;
-    const wall: Wall = {
-      across: i % 2 === 0 ? 'east' : 'south',
-      x: corner.x + BigInt(room % CELL_SIDE),
-      y: corner.y + BigInt(Math.floor(room / CELL_SIDE)),
-    };
+  return Uint8Array.from(wallsFrom(cornerOf(at), CELL_SIDE), (wall) => {
     const far = farRoom(wall);
-    if (!isRoom(n, far.x, far.y) || !isRoom(n, wall.x, wall.y)) continue;
-    kinds[i] = WALL_KINDS.indexOf(cutKind(n, wall));
-  }
-  return kinds;
+    const isInner = isRoom(n, wall.x, wall.y) && isRoom(n, far.x, far.y);
+    return isInner ? WALL_KINDS.indexOf(cutKind(n, wall)) : 0;
+  });
 }
 
 export type Told = Cutter & {

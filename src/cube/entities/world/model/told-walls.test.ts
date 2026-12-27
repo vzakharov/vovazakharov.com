@@ -6,19 +6,13 @@ import { type Kinded, wallsOf } from './doorways.test-kit';
 import { mazeAfresh } from './maze';
 import type { GridSquare } from './maze-bends';
 import { DEEPEST_FLOOR } from './maze-dice';
-import { squareHolding, squareKey, wallsToTell } from './told-walls';
+import { distinctSquares, squareHolding, wallsToTell } from './told-walls';
 
 const WORLD = { seed: '20261114', maze: 7 };
 
 /** The squares floor `n`'s `walls` are named in, each once. */
-const squaresOf = (n: number, walls: readonly Kinded[]): GridSquare[] => [
-  ...new Map(
-    walls.map(({ x, y }) => {
-      const square = squareHolding({ n, x, y });
-      return [squareKey(square), square] as const;
-    }),
-  ).values(),
-];
+const squaresOf = (n: number, walls: readonly Kinded[]): GridSquare[] =>
+  distinctSquares(walls.map(({ x, y }) => squareHolding({ n, x, y })));
 
 describe('a maze told its walls', () => {
   for (const n of [1, 3, 5, 6, 7]) {

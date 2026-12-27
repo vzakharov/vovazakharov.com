@@ -8,7 +8,7 @@ import type { Cell, Floored } from './room';
 export const NARROWEST_BEND = 2;
 const WIDEST = 12;
 
-/** How many nodes across a tile is. */
+/** How many nodes across a tile is: a power of two. */
 export const TILE_SPAN = 16;
 
 /** A square of a grid laid over floor `n`, by its place among the grid's. */

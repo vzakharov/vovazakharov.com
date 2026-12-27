@@ -2,6 +2,7 @@ import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import type { RolledMaze } from './maze';
 import type { GridSquare } from './maze-bends';
+import { drawBelow } from './maze-dice';
 import {
   hasPortals,
   headCount,
@@ -22,7 +23,7 @@ import {
   wallOfTile,
 } from './portal-tiles';
 import type { Cell, Floored, InRoomOf } from './room';
-import { squareKey } from './told-walls';
+import { distinctSquares } from './told-walls';
 import { type DoorWall, isInnerWall, isSameWall } from './wall-frame';
 
 /**
@@ -100,13 +101,6 @@ export const portalLaw = (rolled: RolledMaze): string =>
       ({ wall: { n, x, y, isEast } }) => `${n}/${x}/${y}${isEast ? 'E' : 'S'}`,
     )
     .join(',');
-
-/** How many bits a `roll.wide()` draw spans. */
-const WIDE_BITS = 64n;
-
-/** A `roll.wide()` draw scaled to an integer uniform on `[0, count)`. */
-const drawBelow = (wide: bigint, count: bigint): bigint =>
-  (wide * count) >> WIDE_BITS;
 
 /** `portal` by its floor and number. */
 const listed = ({ wall: { n }, number }: Portal): Listed => ({ n, number });
@@ -205,12 +199,15 @@ export function squaresLedTo(
   const { n } = square;
   if (!hasPortals(n)) return [];
   const count = portalCount(n);
-  const found = tilesOf(square)
-    .map((tile) => numberOf(rolled, n, tile))
-    .filter((number) => number < count)
-    .flatMap((number) => ledTo(rolled, { n, number }, epochMs) ?? [])
-    .map((far) => squareOfTile(far.n, tileNumbered(rolled, far.n, far.number)));
-  return [...new Map(found.map((far) => [squareKey(far), far])).values()];
+  return distinctSquares(
+    tilesOf(square)
+      .map((tile) => numberOf(rolled, n, tile))
+      .filter((number) => number < count)
+      .flatMap((number) => ledTo(rolled, { n, number }, epochMs) ?? [])
+      .map((far) =>
+        squareOfTile(far.n, tileNumbered(rolled, far.n, far.number)),
+      ),
+  );
 }
 
 /**

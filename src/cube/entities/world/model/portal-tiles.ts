@@ -5,8 +5,8 @@ import type { GridSquare } from './maze-bends';
 import { DEEPEST_FLOOR } from './maze-dice';
 import { CELL_SIDE } from './maze-lens';
 import { cornerOf } from './maze-owners';
-import { farRoom, type Wall } from './maze-regions';
-import { type Cell, isRoom } from './room';
+import { farRoom, type Wall, wallsFrom } from './maze-regions';
+import { type Cell, cellsFrom, isRoom } from './room';
 import { squareHolding } from './told-walls';
 
 /**
@@ -21,21 +21,22 @@ export const tileOf = ({ x, y }: Cell): Cell => ({
   y: y >> TILE_LEVEL,
 });
 
+/** The north-west room of a tile. */
+const cornerOfTile = ({ x, y }: Cell): Cell => ({
+  x: x << TILE_LEVEL,
+  y: y << TILE_LEVEL,
+});
+
 /** How many tiles across a square of rooms is. */
 const TILES_ACROSS = CELL_SIDE / Number(TILE);
 
 /** The tiles of `square`. */
-export const tilesOf = ({ at }: GridSquare): Cell[] => {
-  const first = tileOf(cornerOf(at));
-  return Array.from({ length: TILES_ACROSS * TILES_ACROSS }, (_, i) => ({
-    x: first.x + BigInt(i % TILES_ACROSS),
-    y: first.y + BigInt(Math.floor(i / TILES_ACROSS)),
-  }));
-};
+export const tilesOf = ({ at }: GridSquare): Cell[] =>
+  cellsFrom(tileOf(cornerOf(at)), TILES_ACROSS);
 
 /** The square of rooms that `tile` of floor `n` is in. */
-export const squareOfTile = (n: number, { x, y }: Cell): GridSquare =>
-  squareHolding({ n, x: x << TILE_LEVEL, y: y << TILE_LEVEL });
+export const squareOfTile = (n: number, tile: Cell): GridSquare =>
+  squareHolding({ n, ...cornerOfTile(tile) });
 
 /** How many bits number a floor's tiles east, and south as many. */
 const tileBits = (n: number): bigint => BigInt(n - 1) - TILE_LEVEL;
@@ -88,22 +89,11 @@ export function tileNumbered(
   return { x: right, y: left };
 }
 
-/** How many walls a tile's rooms name between them. */
-const WALLS = 2 * Number(TILE * TILE);
-
 /** The wall a tile's portal takes: the first with nothing cut in it, in an order the tile rolls. */
 export function wallOfTile(rolled: RolledMaze, n: number, tile: Cell): Wall {
   const random = mulberry32(rolled.bent.tile.at({ n, ...tile }));
-  const across = Number(TILE);
-  const tried = Array.from({ length: WALLS }, (_, i) => {
-    const room = i >> 1;
-    const wall: Wall = {
-      across: i % 2 === 0 ? 'east' : 'south',
-      x: tile.x * TILE + BigInt(room % across),
-      y: tile.y * TILE + BigInt(Math.floor(room / across)),
-    };
-    return { order: random(), wall, far: farRoom(wall) };
-  })
+  const tried = wallsFrom(cornerOfTile(tile), Number(TILE))
+    .map((wall) => ({ order: random(), wall, far: farRoom(wall) }))
     .filter(({ far }) => isRoom(n, far.x, far.y))
     .toSorted((a, b) => a.order - b.order);
   const found = tried.find(({ wall }) => rolled.cutKind(n, wall) === 'wall');

@@ -2,21 +2,21 @@ import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 
 import { memo } from '@/dice/shared/lib/memo';
 
-import type { Dice, Leveled } from './maze-dice';
+import { type Dice, drawBelow, type Leveled } from './maze-dice';
 import { BEYOND, isOnFloor } from './maze-owners';
 import {
   farRoom,
+  isSameMazeWall,
   mazeWallKey,
   type Region,
   type Regions,
   roomOfWall,
   sideOfWall,
-  spotIn,
   type Wall,
   wallAt,
-  wallSpot,
+  wallSpotIn,
 } from './maze-regions';
-import type { Cell } from './room';
+import { type Cell, isSameCell } from './room';
 
 /** The arms of the cross that quarters a block of cells, in the order the dice number them. */
 export const EDGES = ['north', 'south', 'west', 'east'] as const;
@@ -37,31 +37,46 @@ type Meeting = Along & { arm: Arm };
 export const armKey = ({ n, level, x, y, arm }: Arm): string =>
   `${n}/${level}/${x}/${y}/${arm}`;
 
+/** How many cells long an arm of a block of `level` is. */
+export const armLength = ({ level }: Leveled): bigint => 1n << BigInt(level);
+
+/** Whether `arm` runs north to south, its cells lying west and east of it. */
+const isUpright = ({ arm }: Arm): boolean => arm === 'north' || arm === 'south';
+
 const WORD = 2 ** 32;
 
 /** An integer uniform on `[0, count)`, two draws wide so that it reaches along the longest arm. */
 export function drawnBelow(random: Random, count: bigint): bigint {
   const high = BigInt(Math.floor(random() * WORD));
   const low = BigInt(Math.floor(random() * WORD));
-  return (((high << 32n) | low) * count) >> 64n;
+  return drawBelow((high << 32n) | low, count);
 }
 
+/** What each thing rolled for a wall of an arm is numbered by. */
+const SLOT_OF = { gate: -1n, doorway: 0n } as const;
+
+/** The draws `arm` rolls its gate's wall or its doorway from. */
+export const slotDraws = (
+  { slot }: Dice['bent'],
+  arm: Arm,
+  of: keyof typeof SLOT_OF,
+): Random =>
+  mulberry32(slot.at({ ...arm, arm: EDGES.indexOf(arm.arm), i: SLOT_OF[of] }));
+
 /** The two cells either side of `arm`, `along` cells down it, the west or north one first. */
-export function cellsAt(
-  { level, x, y, arm }: Arm,
-  along: bigint,
-): readonly [Cell, Cell] {
-  const half = 1n << BigInt(level);
+export function cellsAt(arm: Arm, along: bigint): readonly [Cell, Cell] {
+  const { x, y, arm: edge } = arm;
+  const half = armLength(arm);
   const [west, north] = [2n * half * x, 2n * half * y];
   const [midEast, midSouth] = [west + half, north + half];
-  if (arm === 'north' || arm === 'south') {
-    const at = (arm === 'north' ? north : midSouth) + along;
+  if (isUpright(arm)) {
+    const at = (edge === 'north' ? north : midSouth) + along;
     return [
       { x: midEast - 1n, y: at },
       { x: midEast, y: at },
     ];
   }
-  const at = (arm === 'west' ? west : midEast) + along;
+  const at = (edge === 'west' ? west : midEast) + along;
   return [
     { x: at, y: midSouth - 1n },
     { x: at, y: midSouth },
@@ -99,8 +114,6 @@ export const meetingAt = (n: number, a: Cell, b: Cell): Meeting | null =>
   // A bent border may turn back on itself, its west side to the east.
   meetingOf(n, a, b) ?? meetingOf(n, b, a);
 
-export const armLength = ({ level }: Arm): bigint => 1n << BigInt(level);
-
 export type Arms = {
   /** How far down `arm` its gate is, or null on the one arm of a block's four that has none. */
   gateAlong: (arm: Arm) => bigint | null;
@@ -124,16 +137,17 @@ export function arms(
     const random = mulberry32(rolled.block.at(block));
     const at = EDGES.indexOf(arm);
     if (at === Math.floor(random() * EDGES.length)) return null;
-    const length = 1n << BigInt(block.level);
+    const length = armLength(block);
     const drawn = EDGES.slice(0, at + 1).map(() => drawnBelow(random, length));
     return drawn.at(-1) ?? null;
   }
 
   function borderAt(arm: Arm, along: bigint): readonly Wall[] {
     const region = regionOf(arm.n, cellsAt(arm, along)[0]);
-    const isUpright = arm.arm === 'north' || arm.arm === 'south';
-    const beyond = region.cellStep + (isUpright ? BEYOND.east : BEYOND.south);
-    const walls = region.borders.get(beyond);
+    const { east, south } = BEYOND;
+    const walls = region.borders.get(
+      region.cellStep + (isUpright(arm) ? east : south),
+    );
     if (walls === undefined) {
       throw new Error(`Two regions of ${armKey(arm)} do not touch at ${along}`);
     }
@@ -148,21 +162,19 @@ export function arms(
     gates(`${armKey(arm)}/${along}`, () => {
       if (gateAlong(arm) !== along) return null;
       const walls = borderAt(arm, along);
-      const random = mulberry32(
-        rolled.slot.at({ ...arm, arm: EDGES.indexOf(arm.arm), i: -1n }),
-      );
+      const random = slotDraws(rolled, arm, 'gate');
       return walls[Math.floor(random() * walls.length)] ?? null;
     });
 
   function isPassage(n: number, wall: Wall): boolean {
     const [a, b] = [ownerOf(n, wall), ownerOf(n, farRoom(wall))];
-    if (a.x === b.x && a.y === b.y) {
+    if (isSameCell(a, b)) {
       const region = regionOf(n, a);
-      return region.passages.has(wallSpot(spotIn(region, wall), wall.across));
+      return region.passages.has(wallSpotIn(region, wall));
     }
     const meeting = meetingAt(n, a, b);
     const gate = meeting === null ? null : gateAt(meeting.arm, meeting.along);
-    return gate !== null && mazeWallKey(gate) === mazeWallKey(wall);
+    return isSameMazeWall(gate, wall);
   }
 
   function isPassageBy(region: Region, wall: number): boolean {

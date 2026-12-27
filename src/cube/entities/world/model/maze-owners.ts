@@ -98,6 +98,10 @@ const plotStep = (spot: number): number =>
 const placeInPlot = (spot: number): number =>
   (southOf(spot) & WITHIN) * CELL_SIDE + (eastOf(spot) & WITHIN);
 
+/** The number, as counted from the plot `step` away, of the room that is `spot` as counted from here. */
+const recounted = (spot: number, step: number): number =>
+  spot - CELL_SIDE * (step - HERE);
+
 /** Whether the room `spot` from the plot's first is one of the floor's. */
 export const isOnFloor = ({ before, after }: Plot, spot: number): boolean => {
   const [east, south] = [eastOf(spot), southOf(spot)];
@@ -311,7 +315,7 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
     const own = plotBy(plot, step);
     const place = placeInPlot(spot);
     if (own.owners[place] === 0) {
-      own.owners[place] = settled(own, spot - CELL_SIDE * (step - HERE));
+      own.owners[place] = settled(own, recounted(spot, step));
     }
     return (own.owners[place] ?? 0) + step - HERE;
   }
@@ -324,7 +328,7 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
       throw new Error(`Cell (${x}, ${y}) of floor ${plot.n} has no middle`);
     }
     const step = plotStep(spot);
-    return { plot: plotBy(plot, step), spot: spot - CELL_SIDE * (step - HERE) };
+    return { plot: plotBy(plot, step), spot: recounted(spot, step) };
   }
 
   return { plotAt, ownerBy, heartOf };

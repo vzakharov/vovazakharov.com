@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 
 import { laidBy } from './maze';
+import { drawnBelow } from './maze-arms';
 import { type Dice, diceOf, fixedDiceOf } from './maze-dice';
 import {
   type Lens,
@@ -40,12 +41,7 @@ function diceBy(seed: string): Array<readonly [string, Dice]> {
 /** Somewhere on floor `n`, `margin` cells from its far edges at least. */
 function somewhere(random: Random, n: number, margin: bigint) {
   const cells = (1n << BigInt(n - 5)) - margin;
-  const draw = (): bigint =>
-    (((BigInt(Math.floor(random() * 2 ** 32)) << 32n) |
-      BigInt(Math.floor(random() * 2 ** 32))) *
-      cells) >>
-    64n;
-  return { x: draw(), y: draw() };
+  return { x: drawnBelow(random, cells), y: drawnBelow(random, cells) };
 }
 
 const FLOORS = [8, 14, 27, 45, 66];

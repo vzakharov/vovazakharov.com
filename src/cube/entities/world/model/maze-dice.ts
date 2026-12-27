@@ -103,6 +103,13 @@ export const mazeNumber = ({ seed, maze }: Sown): string =>
     (BigInt(seed) + BigInt(maze + 1) * APART) & ((1n << NUMBER_BITS) - 1n),
   );
 
+/** How many bits a `roll.wide()` draw spans. */
+const WIDE_BITS = 64n;
+
+/** A draw of 64 bits scaled to an integer uniform on `[0, count)`. */
+export const drawBelow = (wide: bigint, count: bigint): bigint =>
+  (wide * count) >> WIDE_BITS;
+
 /** A place of a grid of floor `n` whose squares are `2^level` across. */
 export type Leveled = Parameters<Rolled<typeof Bent>['node']['at']>[0];
 

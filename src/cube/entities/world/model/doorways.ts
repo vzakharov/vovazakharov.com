@@ -9,8 +9,8 @@ import {
   armLength,
   type Arms,
   drawnBelow,
-  EDGES,
   meetingAt,
+  slotDraws,
 } from './maze-arms';
 import type { Dice } from './maze-dice';
 import { BEYOND, cellBy, STEPS_ROUND } from './maze-owners';
@@ -20,7 +20,7 @@ import {
   inDrawnOrder,
   insideWalls,
   isOneRegion,
-  mazeWallKey,
+  isSameMazeWall,
   type Region,
   type Regions,
   regionSeed,
@@ -30,9 +30,9 @@ import {
   spotsApart,
   type Wall,
   wallBetween,
-  wallSpot,
+  wallSpotIn,
 } from './maze-regions';
-import type { Cell } from './room';
+import { type Cell, isSameCell } from './room';
 
 /**
  * What stands between two neighbouring rooms: the maze's own `passage` or
@@ -80,8 +80,6 @@ type ArmDoorway = Cut & Along & { wall: Wall };
 
 const cutBy = (roll: number): Cut['kind'] =>
   roll < DOORWAYS.doorShare ? 'door' : 'gap';
-
-const lesser = (a: bigint, b: bigint): bigint => (a < b ? a : b);
 
 /**
  * Whether the two rooms of `wall` are fewer than the threshold's steps apart by
@@ -134,16 +132,12 @@ export function doorways(
   /** Whether the corridors take `wall`, a border's, round in few steps. */
   function isRoundBorder(n: number, wall: Wall): boolean {
     const region = regionOf(n, ownerOf(n, wall));
-    return isNear(wallSpot(spotIn(region, wall), wall.across), (at) =>
-      isPassageBy(region, at),
-    );
+    return isNear(wallSpotIn(region, wall), (at) => isPassageBy(region, at));
   }
 
   /** What an arm's doorway is rolled from: the place first tried, which wall there, and door or gap. */
   function rolledOn(arm: Arm) {
-    const random = mulberry32(
-      rolled.slot.at({ ...arm, arm: EDGES.indexOf(arm.arm), i: 0n }),
-    );
+    const random = slotDraws(rolled, arm, 'doorway');
     const from = drawnBelow(random, armLength(arm));
     return { from, order: random(), kind: cutBy(random()) };
   }
@@ -153,15 +147,13 @@ export function doorways(
     onArms(armKey(arm), () => {
       const { from, order, kind } = rolledOn(arm);
       const length = armLength(arm);
-      for (let k = 0n; k < lesser(length, DOORWAYS.tried); k += 1n) {
+      for (let k = 0n; k < length && k < DOORWAYS.tried; k += 1n) {
         const along = (from + k) % length;
         const walls = borderAt(arm, along);
         const gate = gateAt(arm, along);
         const first = Math.floor(order * walls.length);
         const wall = [...walls.slice(first), ...walls.slice(0, first)].find(
-          (at) =>
-            (gate === null || mazeWallKey(at) !== mazeWallKey(gate)) &&
-            !isRoundBorder(arm.n, at),
+          (at) => !isSameMazeWall(gate, at) && !isRoundBorder(arm.n, at),
         );
         if (wall !== undefined) return { along, wall, kind };
       }
@@ -225,12 +217,12 @@ export function doorways(
     assertWall(n, wall);
     if (isPassage(n, wall)) return 'passage';
     const [near, far] = [ownerOf(n, wall), ownerOf(n, farRoom(wall))];
-    if (near.x === far.x && near.y === far.y) {
-      const spot = spotIn(regionOf(n, near), wall);
-      return doorwaysIn(n, near).get(wallSpot(spot, wall.across)) ?? 'wall';
+    if (isSameCell(near, far)) {
+      const spot = wallSpotIn(regionOf(n, near), wall);
+      return doorwaysIn(n, near).get(spot) ?? 'wall';
     }
     const doorway = doorwayBetween(n, near, far);
-    return doorway !== null && mazeWallKey(doorway.wall) === mazeWallKey(wall)
+    return doorway !== null && isSameMazeWall(doorway.wall, wall)
       ? doorway.kind
       : 'wall';
   }

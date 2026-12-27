@@ -222,7 +222,12 @@ export {
   suitesOf,
 } from './model/suite';
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';
-export { squareHolding, squareKey, wallsToTell } from './model/told-walls';
+export {
+  distinctSquares,
+  squareHolding,
+  squareKey,
+  wallsToTell,
+} from './model/told-walls';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { eastKind } from './model/wall-kinds';

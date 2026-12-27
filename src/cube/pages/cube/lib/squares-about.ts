@@ -1,10 +1,10 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import {
   CELL_SIDE,
+  distinctSquares,
   type GridSquare,
   type Room,
   squareHolding,
-  squareKey,
 } from '@/cube/entities/world';
 
 const ROUND_ONE = [-1n, 0n, 1n] as const;
@@ -20,10 +20,6 @@ function roundOf({ n, at: { x, y } }: GridSquare): GridSquare[] {
     .map((at) => ({ n, at }));
 }
 
-const distinct = (squares: readonly GridSquare[]): GridSquare[] => [
-  ...new Map(squares.map((square) => [squareKey(square), square])).values(),
-];
-
 /**
  * The squares a walk from any of `rooms` comes to next, the soonest first:
  * those the rooms are in, those round them, and those that their portals lead
@@ -33,9 +29,9 @@ export function squaresAbout(
   rooms: Iterable<Room>,
   ledTo: (square: GridSquare) => readonly GridSquare[],
 ): GridSquare[] {
-  const held = distinct(Array.from(rooms, squareHolding));
-  const far = distinct(held.flatMap((square) => ledTo(square)));
-  return distinct([
+  const held = distinctSquares(Array.from(rooms, squareHolding));
+  const far = distinctSquares(held.flatMap((square) => ledTo(square)));
+  return distinctSquares([
     ...held,
     ...held.flatMap((square) => roundOf(square)),
     ...far,

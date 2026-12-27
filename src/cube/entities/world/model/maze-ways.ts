@@ -4,7 +4,7 @@ import type { RolledMaze } from './maze';
 import { type Arm, cellsAt } from './maze-arms';
 import { STEPS_ROUND } from './maze-owners';
 import { spotIn, type Wall, wallAt, wallBetween } from './maze-regions';
-import type { Cell } from './room';
+import { type Cell, isSameCell } from './room';
 import { kindOf } from './wall-kinds';
 
 /**
@@ -102,8 +102,7 @@ export function wayAcross(
   if (wall === null) return null;
   const [first, second] = cellsAt(arm, along);
   // A bent border may turn back on itself, its first side to the east.
-  const near = rolled.ownerOf(arm.n, wall);
-  const isNearFirst = near.x === first.x && near.y === first.y;
+  const isNearFirst = isSameCell(rolled.ownerOf(arm.n, wall), first);
   return {
     ...wayBy(rolled, arm.n, wall, isNearFirst === isOnward ? 1 : -1),
     cells: isOnward ? [first, second] : [second, first],

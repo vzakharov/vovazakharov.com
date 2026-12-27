@@ -13,7 +13,13 @@ import {
 } from './doorways.test-kit';
 import { maze } from './maze';
 import { type Arm, armKey, armLength, EDGES } from './maze-arms';
-import { farRoom, isOneRegion, mazeWallKey } from './maze-regions';
+import {
+  farRoom,
+  isOneRegion,
+  isSameMazeWall,
+  mazeWallKey,
+} from './maze-regions';
+import { isSameCell } from './room';
 import { eastKind, southKind } from './wall-kinds';
 
 const SEEDS = ['1', '8675309', '42'];
@@ -102,7 +108,7 @@ describe('the doorways out of a region', () => {
             rolled.ownerOf(n, wall),
             rolled.ownerOf(n, farRoom(wall)),
           ];
-          return isDoorway(wall) && (a.x !== b.x || a.y !== b.y);
+          return isDoorway(wall) && !isSameCell(a, b);
         });
         assert.deepEqual(
           across.map((wall) => mazeWallKey(wall)).toSorted(),
@@ -120,8 +126,7 @@ describe('the doorways out of a region', () => {
           for (let along = 0n; along < armLength(arm); along += 1n) {
             const gate = rolled.gateAt(arm, along);
             for (const wall of rolled.borderAt(arm, along)) {
-              if (gate !== null && mazeWallKey(gate) === mazeWallKey(wall))
-                continue;
+              if (isSameMazeWall(gate, wall)) continue;
               const [a, b] = roomsOf(wall, sideOf(n));
               assert.ok(distance(a, b) < DOORWAYS.threshold, armKey(arm));
             }
