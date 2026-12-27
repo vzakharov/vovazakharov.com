@@ -1,0 +1,176 @@
+{
+  "total": {
+    "inputTokens": 5883,
+    "cacheWrite5mTokens": 185877,
+    "cacheWrite1hTokens": 332214,
+    "cacheReadTokens": 7984191,
+    "outputTokens": 57320,
+    "thinkingTokens": 20325,
+    "responses": 46,
+    "costUsd": 6.32716398
+  },
+  "estimate": {
+    "at": "2026-12-27T10:43:13.847Z",
+    "subjectLine": "fix: Continue goes on from where a cube player left",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "where a walk starts is shared by the menu, page addresses, hunted players and the server's stored place, so the change needs someone who knows how they interact and rehearses it in a browser"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-27T10:15:10.199Z",
+    "contextTokens": 143310,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49529,
+      "cacheReadTokens": 267703,
+      "outputTokens": 1665,
+      "thinkingTokens": 64,
+      "responses": 3,
+      "costUsd": 0.4830966
+    }
+  },
+  "sessionId": "7be50c76-00d3-588a-a854-100ec3b75d7c",
+  "branch": "claude/cube-continue-where-left-h42zxd",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "can you check if there's any bug in the cube that causes you to appear on the island again when you continue the next day?",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkF4d79temWzKwz7DTn",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-27T10:14:52.321Z",
+  "lastResponseAt": "2026-12-27T10:45:23.236Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 55,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 332214,
+    "cacheReadTokens": 6214793,
+    "outputTokens": 37816,
+    "thinkingTokens": 13311,
+    "responses": 30,
+    "costUsd": 4.657210600000001
+  },
+  "subagents": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 184683,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1263040,
+    "outputTokens": 13586,
+    "thinkingTokens": 7014,
+    "responses": 10,
+    "costUsd": 1.4478110000000002
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 4473,
+      "cacheWrite5mTokens": 185877,
+      "cacheWrite1hTokens": 332214,
+      "cacheReadTokens": 7957703,
+      "outputTokens": 56307,
+      "thinkingTokens": 20325,
+      "responses": 42,
+      "costUsd": 6.3262516
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 1410,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 26488,
+      "outputTokens": 1013,
+      "thinkingTokens": 0,
+      "responses": 4,
+      "costUsd": 0.0009123800000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-27T10:43:14.601Z",
+      "trigger": "auto",
+      "compactedFrom": 304647,
+      "summaryChars": 13208,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/pages/cube/lib/rising.test.ts",
+        "endedAt": "2026-12-27T10:44:55.787Z",
+        "contextTokens": 179991,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 172802,
+          "cacheWrite1hTokens": 79708,
+          "cacheReadTokens": 794098,
+          "outputTokens": 10186,
+          "thinkingTokens": 6040,
+          "responses": 8,
+          "costUsd": 1.8642695999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.1671434
+    }
+  ],
+  "telemetry": {
+    "events": 46,
+    "matched": 40,
+    "matchedTableUsd": 6.105021600000001,
+    "matchedEventUsd": 6.105021600000001,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 1410,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 26488,
+        "outputTokens": 1013,
+        "thinkingTokens": 0,
+        "responses": 4,
+        "costUsd": 0.0009123800000000001
+      },
+      "prompt_suggestion": {
+        "inputTokens": 539,
+        "cacheWrite5mTokens": 1194,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 210993,
+        "outputTokens": 9,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0540866
+      },
+      "compact": {
+        "inputTokens": 3862,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 268877,
+        "outputTokens": 4896,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1671434
+      }
+    },
+    "lastAt": "2026-12-27T10:45:24.582Z"
+  },
+  "operatorWords": {
+    "chat": 27,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 100,
+    ".tsx": 0
+  }
+}
