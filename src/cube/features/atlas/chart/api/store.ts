@@ -43,9 +43,10 @@ const wallOf = (door: DoorWall): DoorWall =>
 /**
  * What the page's player has seen, kept by `Keeping`: one record a room or a
  * shut wall, so a floor reads back alone and a re-planted world, its seed
- * another, starts blank. What a wall is — door or wall — is the maze's to say,
- * so it is never kept; that a portal was found is the player's, so it is, as a
- * record of its own. Sights are held in memory as they arrive and written
+ * another, starts blank, where another maze picked for the same world keeps the
+ * map: the way walked then runs through walls. What a wall is — door or wall —
+ * is the maze's to say, so it is never kept; that a portal was found is the
+ * player's, so it is, as a record of its own. Sights are held in memory as they arrive and written
  * behind; a browser that keeps nothing leaves the map remembering for the
  * page's life alone, which `remembers` says. The map goes blank when its
  * player leaves the page; one who signs in keeps what was walked signed out.

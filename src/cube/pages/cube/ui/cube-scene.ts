@@ -141,7 +141,7 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (

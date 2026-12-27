@@ -6,6 +6,7 @@ import {
   type Cell,
   type DoorWall,
   type GroundPose,
+  isPortal,
   type Shut,
   shutOf,
   type WithLots,
@@ -172,7 +173,7 @@ function dots(
   context.fillStyle = palette.portal;
   for (const key of known.portals) {
     const wall = known.walls.get(key);
-    if (wall !== undefined) dot(wall, PORTAL_DOT);
+    if (wall !== undefined && isPortal(wall)) dot(wall, PORTAL_DOT);
   }
 }
 
@@ -203,20 +204,26 @@ function plan(
         square.top,
         view.side,
         wall.isEast,
-        doorwayOf(key, kind, known),
+        doorwayOf(key, wall, kind, known),
         palette,
       );
     }
   }
 }
 
-/** What is known of the wall `key`, which the maze says is `kind`. */
+/**
+ * What is known of `wall`, which the maze says is `kind`. A map outlives the
+ * maze it was seen in, so what the player found there is told only while the
+ * maze still has it.
+ */
 function doorwayOf(
   key: string,
+  wall: DoorWall,
   kind: Shut,
   { opened, portals }: Known,
 ): Charted {
-  if (portals.has(key)) return 'portal';
+  if (kind === 'wall') return kind;
+  if (portals.has(key) && isPortal(wall)) return 'portal';
   return opened.has(key) ? 'opened' : kind;
 }
 

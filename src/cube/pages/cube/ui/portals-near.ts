@@ -10,6 +10,7 @@ import {
   portalLaw,
   type Room,
   roomKey,
+  type Sown,
 } from '@/cube/entities/world';
 import type { PortalsNear } from '@/cube/features/happenings';
 
@@ -71,18 +72,23 @@ const theSearcher = (): Worker =>
 /**
  * The portal door within `reach` of each room `near` is asked about: from
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
- * `world` kept as the seed and its `portalLaw` together, else searched for in
- * a worker and kept — so one browser searches around a room once, and a
- * re-planted world or a changed law starts blank. A room is unknown until its
+ * `world` kept as its maze's number and `portalLaw` together, else searched for
+ * in a worker and kept — so one browser searches around a room once, and another
+ * world, maze or law starts blank. A room is unknown until its
  * answer is in. A browser that keeps nothing searches again on each page load;
  * `onError` hears a search that failed.
  */
 export function openPortalsNear(
-  world: string,
+  { seed, maze: pick }: Sown,
   reach: number,
   onError: (error: Error) => void,
 ): NearSearch {
-  const lawful = `${world} ${portalLaw(maze(world))}`;
+  let law: string | null = null;
+  /** What the answers hold for, told at the first question: the law reads a floor's walls. */
+  const lawful = (): string => {
+    const rolled = maze({ seed, maze: pick });
+    return (law ??= `${rolled.number} ${portalLaw(rolled)}`);
+  };
   const known = new Map<string, DoorWall | null>();
   const begun = new Set<string>();
   const worker = theSearcher();
@@ -109,7 +115,7 @@ export function openPortalsNear(
 
   const rowKey = (room: Room) => {
     const { x, y } = keptPlace(room);
-    return [lawful, reach, room.n, x, y];
+    return [lawful(), reach, room.n, x, y];
   };
 
   const recall = async (room: Room): Promise<unknown> => {
@@ -125,7 +131,7 @@ export function openPortalsNear(
     const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     const { n } = room;
     const row: Row = {
-      world: lawful,
+      world: lawful(),
       reach,
       n,
       ...keptPlace(room),
@@ -152,7 +158,7 @@ export function openPortalsNear(
   asking.start();
 
   const search = (room: Room): void => {
-    const question: NearAsked = { room, seed: world, reach };
+    const question: NearAsked = { room, seed, maze: pick, reach };
     asking.postMessage(question, []);
   };
 

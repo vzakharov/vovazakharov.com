@@ -155,7 +155,7 @@ export type Selling = WithLots & { copy: SignCopy };
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 export const rolledTraits = traits(planted.seed);
 

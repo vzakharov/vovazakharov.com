@@ -236,7 +236,7 @@ function rayRooms(
 
 describe('sight on a rolled maze', () => {
   it('holds every room a ray reaches from the eye’s room or one it opens into', () => {
-    const walls = mazeWalls(maze('8675309'));
+    const walls = mazeWalls(maze({ seed: '8675309', maze: 0 }));
     let seed = 1;
     const random = () => {
       seed = (seed * 48_271) % 2_147_483_647;

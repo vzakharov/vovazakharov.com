@@ -20,6 +20,9 @@ function bits(random: (bytes: Uint8Array) => void, count: number): bigint {
 
 const SEED_BITS = 64;
 
+/** The maze a new world starts with, until another is picked. */
+const FIRST_MAZE = 0;
+
 /** Steps through open walls from `from` to `to`, both on one small floor. */
 export function steps(walls: Walls, from: Room, to: Room): number {
   let step = 0;
@@ -41,7 +44,7 @@ function keepsFloorTwo(seed: string, answers: Cell[]): boolean {
   if (landing === undefined || below === undefined) return true;
   return (
     steps(
-      mazeWalls(maze(seed)),
+      mazeWalls(maze({ seed, maze: FIRST_MAZE })),
       { n: 2, ...landing },
       { n: 2, x: below.x >> 1n, y: below.y >> 1n },
     ) === FLOOR_TWO_PATH
@@ -50,7 +53,9 @@ function keepsFloorTwo(seed: string, answers: Cell[]): boolean {
 
 /**
  * Plants a world of `floors` floors: a random 64-bit seed, and for each floor
- * but the last a landing room on the next floor, committed to. The draw is
+ * but the last a landing room on the next floor, committed to. Its maze is its
+ * own, whichever was picked for the world before: a pick is of floors as one
+ * world's number lays them. The draw is
  * uniform among the worlds that keep `FLOOR_TWO_PATH`. The answers are the
  * landing rooms (`answers[n - 1]` on floor `n + 1`); the world alone cannot
  * yield them.
@@ -64,7 +69,7 @@ export async function plant(
   const holes = await Promise.all(
     answers.map(async ({ x, y }, index) => hole.at({ n: index + 1, x, y })),
   );
-  return { world: { seed, holes }, answers };
+  return { world: { seed, maze: FIRST_MAZE, holes }, answers };
 }
 
 /** A seed and landing rooms, redrawn whole until they keep `FLOOR_TWO_PATH`. */

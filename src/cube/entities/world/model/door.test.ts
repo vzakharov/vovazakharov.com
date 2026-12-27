@@ -89,7 +89,7 @@ function leafBefore(way: Facing) {
 }
 
 describe('a portal’s leaf', () => {
-  const rolled = maze(planted.seed);
+  const rolled = maze(planted);
   const MINUTE = 60_000;
   /** Every way through a portal of floors 6 to 8, with where it leads in each of six minutes. */
   const pairs = [6, 7, 8]

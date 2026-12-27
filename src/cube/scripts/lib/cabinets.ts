@@ -13,7 +13,7 @@ import { type Cabinet, equipped } from '@/cube/features/decor';
 import { EYE_HEIGHT } from '@/cube/features/player';
 import { centreOf, seatAt } from '@/cube/pages/cube/index.node-safe';
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 const rolled = traits(planted.seed);
 
 /** The cabinets of floor `n` in rooms from its middle on, a room at a time. */

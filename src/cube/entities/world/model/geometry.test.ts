@@ -18,7 +18,7 @@ import { sight, withBelow } from './rooms';
 import { isPassableEast } from './wall-kinds';
 import { mazeWalls } from './walls';
 
-const rolled = maze('8675309');
+const rolled = maze({ seed: '8675309', maze: 0 });
 const walls = mazeWalls(rolled);
 
 const at = (pose: Partial<Pose>): Pose => ({

@@ -51,10 +51,12 @@ forget the number; the type checker finds all of them.
   squares within squares. It keeps its shape and walks cells within blocks of
   cells, then a shortest path inside one region. A walk across floor 66 still
   has to begin without being walked.
-- **Marks kept in a player's browser** — rooms seen, doors opened, portals found
-  — are filed under the world's seed, so a maze changed under the same seed
-  would show doors in blank walls. They are filed under the maze's own number
-  instead: a changed maze reads as a blank map.
+- **A player's map stays.** Rooms seen and the path walked are filed under the
+  world's seed and go on being so: a path walked in the old maze runs through
+  the walls of the new one, which Vova wants. What a wall is has always been the
+  maze's to say, so a door or a portal found where none now stands is not drawn.
+  The portals worked out ahead near a room are no memory but an answer, so those
+  are filed under the maze's own number.
 - **Speed.** The page's code takes about 80 ms to lay a fresh corner of a deep
   floor, a hitch a walker would feel. A room's cell is worked out when the room
   is asked about rather than a tile at a time, stranded rooms are told by a
@@ -70,7 +72,7 @@ forget the number; the type checker finds all of them.
 3. Switch `maze()` over; delete partitions, sites and their tests.
 4. Portals, the Orwell, restrooms.
 5. The beings' route, then every test that names a room of the old maze.
-6. Kept marks and the planting script.
+6. The map over a changed maze, portals worked out ahead, the planting script.
 7. Preview slot, with its own server and world, so nothing real is touched.
 8. The cube board's maze pictures, retaken at 2568062.
 

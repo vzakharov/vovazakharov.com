@@ -6,7 +6,7 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { mazeDoored, wallsAround } from './doorway';
 import { holesOf } from './hole';
-import { type Edge, EDGES, maze, type RolledMaze } from './maze';
+import { maze, type RolledMaze } from './maze';
 import { planted } from './planted';
 import { PORTALS } from './portal-counts';
 import {
@@ -19,7 +19,6 @@ import {
 import { type Room, roomKey, stepped, STEPS } from './room';
 import { opens, parent } from './rooms';
 import { endsOf, lotSign } from './sale';
-import { eastKind, openingsOf, southKind } from './wall-kinds';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];
 
@@ -40,7 +39,7 @@ const SHALLOW = [3, 4];
 const WALKED = 10;
 
 for (const seed of SEEDS) {
-  const rolled = maze(seed);
+  const rolled = maze({ seed, maze: 0 });
   const walls = mazeDoored(rolled);
 
   describe(`restrooms of seed ${seed.slice(0, 8)}`, () => {
@@ -108,37 +107,11 @@ for (const seed of SEEDS) {
       const sign = lotSign(walls, { sold, viewer: 'a' }, room, () => false);
       assert.equal(sign?.kind, 'yours');
     });
-
-    it('have their doors among the openings of their partitions', () => {
-      for (const n of SHALLOW) {
-        const cut = new Set<string>();
-        for (let level = 1; level < n; level += 1) {
-          const across = 1n << BigInt(n - 1 - level);
-          for (let i = 0n; i < across * across; i += 1n) {
-            const block = { n, level, x: i % across, y: i / across };
-            for (const arm of EDGES satisfies readonly Edge[]) {
-              for (const { across: way, x, y, kind } of openingsOf(rolled, {
-                ...block,
-                arm,
-              })) {
-                const asked = way === 'east' ? eastKind : southKind;
-                assert.equal(asked(rolled, n, x, y), kind);
-                if (kind === 'door') cut.add(`${way} ${x} ${y}`);
-              }
-            }
-          }
-        }
-        for (const { door } of restroomsOn(rolled, n)) {
-          const way = door.isEast ? 'east' : 'south';
-          assert.ok(cut.has(`${way} ${door.x} ${door.y}`));
-        }
-      }
-    });
   });
 }
 
 describe('the floors', () => {
-  const rolled = maze(planted.seed);
+  const rolled = maze(planted);
 
   it('without restrooms have none', () => {
     for (const n of [1, 2, 5, 6, 13]) {

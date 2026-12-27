@@ -74,7 +74,7 @@ type Orderer = WithPlace & AtEpoch & { account: string };
  */
 export type Ready = (orderer: Orderer) => Denial | null;
 
-export const rolled = maze(planted.seed);
+export const rolled = maze(planted);
 export const doored = mazeDoored(rolled);
 const rolledTraits = traits(planted.seed);
 

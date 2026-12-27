@@ -85,7 +85,17 @@ export {
   matchQuads,
 } from './model/match';
 export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
-export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
+export { maze, type RolledMaze } from './model/maze';
+export { type Arm, cellsAt, type Edge } from './model/maze-arms';
+export { DEEPEST_FLOOR, type Sown } from './model/maze-dice';
+export { CELL_SIDE } from './model/maze-lens';
+export {
+  alongOf,
+  OPENINGS,
+  type Way,
+  wayAcross,
+  wayWithin,
+} from './model/maze-ways';
 export {
   boardFacets,
   type BoardShape,
@@ -213,7 +223,7 @@ export {
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
-export { eastKind, type Opened, openingsOf } from './model/wall-kinds';
+export { eastKind } from './model/wall-kinds';
 export type { Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';

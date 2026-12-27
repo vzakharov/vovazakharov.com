@@ -76,7 +76,7 @@ export async function openRoomPictures(
   const pictures = new Set<Picture>();
   /** The rooms built so far, by the take each is for; null the one under way. */
   const rooms = new Map<Take, Staged | null>();
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const beings = filmed(world);
   const drawingOf = worldDrawings({ onError });
   let isDisposed = false;
