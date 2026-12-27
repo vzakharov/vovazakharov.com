@@ -1,0 +1,94 @@
+{
+  "total": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 83932,
+    "cacheReadTokens": 964555,
+    "outputTokens": 3868,
+    "thinkingTokens": 369,
+    "responses": 8,
+    "costUsd": 0.941795
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-27T16:16:07.466Z",
+    "contextTokens": 140708,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 70687,
+      "cacheReadTokens": 410544,
+      "outputTokens": 1900,
+      "thinkingTokens": 191,
+      "responses": 4,
+      "costUsd": 0.6856448
+    }
+  },
+  "sessionId": "916317a7-0918-5eb5-bb57-964ff73500a5",
+  "branch": "claude/barrel-docstrings-mkll8e",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/go claude/barrel-docstrings-mkll8e",
+  "prs": [
+    336
+  ],
+  "url": "https://claude.ai/code/session_01DaohkDm5tKnxGkkbnNZh8P",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-27T16:15:39.261Z",
+  "lastResponseAt": "2026-12-27T16:16:27.525Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 83932,
+    "cacheReadTokens": 964555,
+    "outputTokens": 3868,
+    "thinkingTokens": 369,
+    "responses": 8,
+    "costUsd": 0.941795
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 83932,
+      "cacheReadTokens": 964555,
+      "outputTokens": 3868,
+      "thinkingTokens": 369,
+      "responses": 8,
+      "costUsd": 0.941795
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 8,
+    "matched": 8,
+    "matchedTableUsd": 0.941795,
+    "matchedEventUsd": 0.941795,
+    "unseen": {},
+    "lastAt": "2026-12-27T16:16:27.538Z"
+  },
+  "operatorWords": {
+    "chat": 23,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 602
+  }
+}
