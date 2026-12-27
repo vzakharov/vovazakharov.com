@@ -1,3 +1,10 @@
+/**
+ * Where things are on the island: the cube and its doorway, the ladder up to
+ * it, and the spot where the player wakes. In the world frame, in metres, with
+ * the way between it and the cube's own frame. The ground under them is
+ * `height`'s.
+ */
+
 export {
   DOOR_LADDER,
   LADDER_ACROSS,

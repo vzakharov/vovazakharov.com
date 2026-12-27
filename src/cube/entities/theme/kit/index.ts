@@ -1,3 +1,10 @@
+/**
+ * What every floor's theme is written with: the shader's materials, light and
+ * lens, what a room tells its faces, and the restroom the public floors share.
+ * A point being shaded is in metres from its room's north-west floor corner: x
+ * east, y up, z south.
+ */
+
 export { CORE } from './lib/core';
 export { FINISH } from './lib/finish.shader.generated';
 export { GRADE } from './lib/grade.shader.generated';

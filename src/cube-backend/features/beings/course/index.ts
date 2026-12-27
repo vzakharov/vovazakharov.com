@@ -1,3 +1,10 @@
+/**
+ * A being and its way over one floor: what it knows of the place, the rooms and
+ * doors it goes through, how fast, and where it is at any moment. Lengths are
+ * in room sides, and a course starts in milliseconds since the epoch. Where to
+ * go is `mind`'s to decide.
+ */
+
 export { isAstray, isCrossed, isWalk, waysOf } from './model/apart';
 export {
   brokenOff,
