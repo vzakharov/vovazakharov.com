@@ -12,12 +12,12 @@ items:
     src: images/maze-today.webp
     text: 'Floor 8 today. The teal squares are how the floor gets cut: into four, each of those into four, and so on. The red line is the shortest way from the landing to the exit'
     fresh: true
-  - id: maze-img-crooked
+  - id: maze-img-bent
     type: image
     updated: [2026-12-26T19:40:03.000Z, agent:cube]
     box: [14704, 10620, 790]
-    src: images/maze-crooked.webp
-    text: 'The same floor, crooked: cut the same way, but every border is bent. The thicker a border, the bigger the two regions it keeps apart'
+    src: images/maze-bent.webp
+    text: 'The same floor, bent: cut the same way, but no border runs straight. The thicker a border, the bigger the two regions it keeps apart'
     fresh: true
   - id: maze-img-borders
     type: image
@@ -52,7 +52,7 @@ items:
     updated: [2026-12-26T19:40:08.000Z, agent:cube]
     box: [14704, 11560, 380, purple]
     icon: 🐍
-    text: 'Vova on good mazes: “you escape a local snake tail, only to find yourself in a bigger one”, and “until the very end you don’t know if it’s just a super huge tail”. So one region inside another stays, and only the borders go crooked'
+    text: 'Vova on good mazes: “you escape a local snake tail, only to find yourself in a bigger one”, and “until the very end you don’t know if it’s just a super huge tail”. So one region inside another stays, and only the borders bend'
     fresh: true
   - id: maze-bend
     type: sticky
@@ -73,7 +73,7 @@ items:
     updated: [2026-12-26T19:40:11.000Z, agent:cube]
     box: [14294, 11830, 380, orange]
     icon: 🥾
-    text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually need 426 steps today and 676 in the crooked maze. One in ten needs over 3,464 today, and over 4,844 in the crooked one'
+    text: 'A simulated player knows the hatch is 64 rooms away, but not where the walls are. They usually need 426 steps today and 676 in the bent maze. One in ten needs over 3,464 today, and over 4,844 in the bent one'
     fresh: true
   - id: maze-small
     type: sticky
@@ -87,7 +87,7 @@ items:
     updated: [2026-12-26T19:40:13.000Z, agent:cube]
     box: [15114, 11830, 380, pink]
     icon: 🧹
-    text: 'It’s a new maze from floor 1 down, so it goes in together with a world reset. Floor 3 keeps its joke: you land in one room, and the exit is right behind the wall'
+    text: 'It’s a new maze from floor 1 down, so it goes in together with a world reset. Floor 3 keeps its joke: the exit is just around the corner from where you land'
     fresh: true
   - id: maze-img-corridor
     type: image
@@ -101,5 +101,5 @@ items:
     updated: [2026-12-26T19:40:15.000Z, agent:cube]
     box: [16344, 11560, 790]
     src: images/maze-orwell.webp
-    text: 'Straight on: a portal, a blank wall, another portal. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS and doesn’t say which. About one seed in 38,000 has this and the joke on floor 3'
+    text: 'Straight on: a portal, a blank wall, another portal. The plaque says SOME DOORS ARE MORE EQUAL THAN OTHERS and doesn’t say which'
     fresh: true
