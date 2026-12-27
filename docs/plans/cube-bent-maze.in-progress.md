@@ -102,8 +102,8 @@ forget the number; the type checker finds all of them.
   differ in which dice they roll and in a quota, so a small floor is a region
   holding the whole floor.
 - **One search for "how far round"** serves borders and insides.
-- **`openingsOf` keeps its name and its reader**: an arm of cells in place of an
-  arm of rooms, so `route.ts` keeps its ring walk.
+- **`route.ts` keeps its ring walk**, over arms of cells in place of arms of
+  rooms.
 - **Not shared: the page's copy of the law** in `tmp/`. It is the reference the
   port is checked against, stays untracked, and goes when the branch lands.
 
