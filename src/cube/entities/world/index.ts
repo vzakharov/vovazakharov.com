@@ -169,6 +169,7 @@ export {
   type Floored,
   type InRoomOf,
   isRoom,
+  isSameCell,
   type Room,
   roomAt,
   roomKey,
@@ -229,7 +230,12 @@ export {
   wallsToTell,
 } from './model/told-walls';
 export { type RolledTraits, traits } from './model/traits';
-export { type DoorWall, isSameWall } from './model/wall-frame';
+export {
+  type DoorWall,
+  type EastOrSouth,
+  isSameWall,
+  wallAcross,
+} from './model/wall-frame';
 export { eastKind } from './model/wall-kinds';
 export type { Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';

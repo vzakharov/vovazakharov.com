@@ -4,14 +4,23 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pack, unpack } from '@/cube/shared/console';
 import { type Keeping, SEEN, type Seen } from '@/cube/shared/keeping';
-import type { Cell, DoorWall, Room } from '@/cube/entities/world';
+import {
+  type Cell,
+  type DoorWall,
+  type EastOrSouth,
+  isSameCell,
+  type Room,
+  stepped,
+  STEPS,
+  wallAcross,
+} from '@/cube/entities/world';
 
 import type { Sighting } from '../../sight';
 
 /**
  * What a floor's map holds: the rooms crossed and the shut walls met, by key;
- * the keys of the walls among them opened, and of those found to be portals
- * by it; and of the rooms among them stood in.
+ * the keys of the walls among them opened or walked through, and of those found
+ * to be portals by it; and of the rooms among them stood in.
  */
 export type Known = {
   rooms: ReadonlyMap<string, Cell>;
@@ -62,7 +71,11 @@ export type Atlas = {
   open: (door: DoorWall) => void;
   /** Takes in a door opened and found to be a portal. */
   discover: (portal: DoorWall) => void;
-  /** Takes in a room stood in. */
+  /**
+   * Takes in a room stood in, and the wall walked through into it from the one
+   * before, where the map has a wall there: somebody else opened its door, or
+   * it was seen in another maze.
+   */
   walk: (room: Room) => void;
   /** False once the browser has refused to keep the map, or never could. */
   remembers: () => boolean;
@@ -94,9 +107,13 @@ type Floor = {
 
 /** The key a floor's map holds `room` by. */
 export const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
-const sideOf = ({ isEast }: DoorWall): 'east' | 'south' =>
+/** A wall of a floor's map, which says itself what floor it is of. */
+type WallHere = Cell & EastOrSouth;
+const sideOf = ({ isEast }: WallHere): 'east' | 'south' =>
   isEast ? 'east' : 'south';
-const wallKey = (wall: DoorWall): string => `${placeOf(wall)}/${sideOf(wall)}`;
+/** The key a floor's map holds `wall` by. */
+export const wallKey = (wall: WallHere): string =>
+  `${placeOf(wall)}/${sideOf(wall)}`;
 const isPortalRow = (what: Seen['what']): boolean => what.endsWith('-portal');
 const isOpenedRow = (what: Seen['what']): boolean => what.endsWith('-opened');
 
@@ -125,6 +142,8 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
   const floors = new Map<number, Floor>();
   const reads = new Map<number, Promise<void>>();
   let remembers = true;
+  /** The room stood in last. */
+  let stoodIn: Room | null = null;
   const refused = (): void => {
     remembers = false;
   };
@@ -227,6 +246,16 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
     if (fresh.length > 0 && remembers) keeping.see(fresh).catch(refused);
   };
 
+  /** The wall the map has between the room stood in last and `room`, now the last, where one is beside the other. */
+  const walkedThrough = (room: Room): DoorWall[] => {
+    const from = stoodIn;
+    stoodIn = room;
+    if (from?.n !== room.n || isSameCell(from, room)) return [];
+    return STEPS.filter((step) => isSameCell(stepped(from, step), room))
+      .map((step) => wallAcross(from, step))
+      .filter((wall) => floorOf(room.n).walls.has(wallKey(wall)));
+  };
+
   return {
     floor: (n) => {
       read(n).catch(refused);
@@ -242,8 +271,10 @@ export function openAtlas(world: string, keeping: Keeping): Atlas {
     discover: (portal) => {
       take(portal.n, { ...FOUND_NONE, portals: [wallOf(portal)] });
     },
-    walk: (room) => {
-      take(room.n, { ...FOUND_NONE, walked: [pick(room, 'n', 'x', 'y')] });
+    walk: (stood) => {
+      const room = pick(stood, 'n', 'x', 'y');
+      const opened = walkedThrough(room);
+      take(room.n, { ...FOUND_NONE, opened, walked: [room] });
     },
     remembers: () => remembers,
     export: async () => {

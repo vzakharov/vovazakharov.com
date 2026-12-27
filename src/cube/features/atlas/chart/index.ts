@@ -1,5 +1,5 @@
 export { plantedAtlas } from './api/planted-atlas';
-export { type Atlas, type Known, placeOf } from './api/store';
+export { type Atlas, type Known, placeOf, wallKey } from './api/store';
 export { floorPlan } from './model/floor-plan';
 export {
   centredOn,

@@ -27,20 +27,13 @@ import {
 import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
+import { litIn, roomsOf, TROD, type Trod } from '../model/lit';
 
-/** Each room of `known` with the colour it takes, the rooms walked last. */
-function* roomsOf(
-  { rooms, walked }: Known,
-  palette: Palette,
-): Generator<[Cell, string]> {
-  for (const [key, room] of rooms) {
-    if (!walked.has(key)) yield [room, palette.seen];
-  }
-  for (const key of walked) {
-    const room = rooms.get(key);
-    if (room !== undefined) yield [room, palette.floor];
-  }
-}
+/** The colour a room takes, by whether it was stood in. */
+const ROOM_COLOURS = {
+  seen: ({ seen }) => seen,
+  walked: ({ floor }) => floor,
+} satisfies Record<Trod, (palette: Palette) => string>;
 
 const shuts = new WeakMap<DoorWall, Shut | null>();
 
@@ -176,9 +169,9 @@ function dots(
     const { left, top } = resized(squareOf(view, size, room), pixels);
     context.fillRect(Math.floor(left), Math.floor(top), pixels, pixels);
   };
-  for (const [room, colour] of roomsOf(known, palette)) {
-    context.fillStyle = colour;
-    dot(room, Math.ceil(view.side));
+  for (const trod of TROD) {
+    context.fillStyle = ROOM_COLOURS[trod](palette);
+    for (const room of roomsOf(known, trod)) dot(room, Math.ceil(view.side));
   }
   context.fillStyle = palette.portal;
   let isWhole = true;
@@ -191,7 +184,11 @@ function dots(
   return isWhole;
 }
 
-/** The rooms of `known` as squares, and the walls and doors it met along them. Whether every wall in view was laid. */
+/**
+ * The rooms of `known`, each lit in its middle and on into those the map has no
+ * wall towards, and the walls and doors met along them. So a path shows by
+ * itself, in whatever maze it was walked. Whether every wall in view was laid.
+ */
 function plan(
   context: CanvasRenderingContext2D,
   size: Sized,
@@ -200,12 +197,13 @@ function plan(
   palette: Palette,
   isLaid: Laying['isLaid'],
 ): boolean {
-  for (const [room, colour] of roomsOf(known, palette)) {
-    const square = squareOf(view, size, room);
-    if (isShown(square, size)) {
-      context.fillStyle = colour;
-      context.fillRect(square.left, square.top, view.side, view.side);
-    }
+  for (const trod of TROD) {
+    // One shape, or the edges of a room and of the way out of it would show.
+    context.beginPath();
+    for (const { left, top, width, height } of litIn(known, trod, view, size))
+      context.rect(left, top, width, height);
+    context.fillStyle = ROOM_COLOURS[trod](palette);
+    context.fill();
   }
   context.lineWidth = Math.max(1, view.side / 10);
   context.lineCap = 'square';
