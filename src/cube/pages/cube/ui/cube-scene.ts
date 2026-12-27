@@ -41,7 +41,7 @@ import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
 import { heldOn } from './held-board';
-import { layAhead } from './maze-ahead';
+import { furnishRound, layAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -165,6 +165,8 @@ export function mountCube(
     uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
     layAhead(mesh.rooms.values(), now()).catch(onError);
+    const own = mesh.settingOf(target);
+    if (own !== null) furnishRound(own).catch(onError);
   };
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */

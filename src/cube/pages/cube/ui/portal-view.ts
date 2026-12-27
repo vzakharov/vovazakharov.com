@@ -28,7 +28,7 @@ import {
   type RoomsInView,
 } from './cube-mesh';
 import { cctvQuadsIn } from './going-on';
-import { layAhead } from './maze-ahead';
+import { furnishAhead, layAhead } from './maze-ahead';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -96,6 +96,7 @@ export function createPortalView({
   ): Promise<void> => {
     const frame = poseIn(roomBeyond(far));
     await layAhead([frame], epochMs);
+    await furnishAhead(roomBeyond(far));
     if (building !== key) return;
     const mesh = await build(frame, copy, lots(), null, far);
     const rooms = mesh.faces(null, emptied());

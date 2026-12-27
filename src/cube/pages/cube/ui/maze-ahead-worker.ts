@@ -1,24 +1,59 @@
 /**
- * Lays the maze off the page's own thread: answers each square of rooms it is
- * asked for with the kinds of its walls, in the order asked.
+ * Works out what the page is about to show off the page's own thread, in the
+ * order asked: the kinds of a square of rooms' walls, or what the rooms seen
+ * from one hold.
  */
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { maze, wallsToTell } from '@/cube/entities/world';
+import { maze, roomKey, sight, wallsToTell } from '@/cube/entities/world';
+import { plantedWalls } from '@/cube/features/player';
 
-import type { SquareAsked, SquareLaid } from './maze-ahead-protocol';
+import { FAR } from '../lib/camera';
+import { poseIn } from '../lib/eye-room';
+import { heldIn } from '../lib/room-held';
+import { throughHoles } from '../lib/rooms-about';
+import { plantedWelcome } from '../lib/welcome';
+import type { LaidAhead, SquareAsked, ViewAsked } from './maze-ahead-protocol';
+
+function squareLaid({ n, at, ...world }: SquareAsked): LaidAhead {
+  const rolled = maze(world);
+  const kinds = wallsToTell(rolled, { n, at });
+  // Its own copy is told too: the rooms are asked for by the same walls.
+  rolled.tell({ n, at }, new Uint8Array(kinds));
+  return { n, at, kinds };
+}
+
+async function viewHeld({ seat, known }: ViewAsked): Promise<LaidAhead> {
+  const { view, holeOf } = await throughHoles(
+    sight(poseIn(seat), FAR, plantedWalls),
+    seat.n,
+  );
+  const welcome = await plantedWelcome();
+  const has = new Set(known);
+  const held = [...view.near, ...view.below]
+    .filter((room) => !has.has(roomKey(room)))
+    .map((room) => heldIn(room, holeOf, welcome));
+  return { seat, held };
+}
+
+/** Resolves once everything asked before is answered. */
+let answered = Promise.resolve();
+
+async function answer(asked: SquareAsked | ViewAsked): Promise<void> {
+  try {
+    const laid = 'seat' in asked ? await viewHeld(asked) : squareLaid(asked);
+    const transfer = 'kinds' in laid ? [laid.kinds.buffer] : [];
+    postMessage(laid, { transfer });
+  } catch (error) {
+    // A throw in a worker says nothing of what was asked, so it is posted.
+    const failed: LaidAhead = { failed: asError(error).message };
+    postMessage(failed);
+  }
+}
 
 addEventListener(
   'message',
-  ({ data: { n, at, ...world } }: MessageEvent<SquareAsked>) => {
-    try {
-      const kinds = wallsToTell(maze(world), { n, at });
-      const laid: SquareLaid = { n, at, kinds };
-      postMessage(laid, { transfer: [kinds.buffer] });
-    } catch (error) {
-      // A throw in a worker says nothing of the square asked for, so it is posted.
-      const laid: SquareLaid = { n, at, failed: asError(error).message };
-      postMessage(laid);
-    }
+  ({ data }: MessageEvent<SquareAsked | ViewAsked>) => {
+    answered = answered.then(async () => answer(data));
   },
 );

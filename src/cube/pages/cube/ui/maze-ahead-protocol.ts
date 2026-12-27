@@ -1,8 +1,19 @@
-import type { GridSquare, Sown } from '@/cube/entities/world';
+import type { GridSquare, Room, Sown } from '@/cube/entities/world';
+
+import type { RoomHeld } from '../lib/room-held';
 
 /** A square of rooms whose walls are wanted, in the maze of one world. */
 export type SquareAsked = GridSquare & Sown;
 
-/** The square's walls as `wallsToTell` has them, or why they could not be laid. */
-export type SquareLaid = GridSquare &
-  ({ kinds: Uint8Array<ArrayBuffer> } | { failed: string });
+/** Where an eye would look round from. */
+type Seated = { seat: Room };
+
+/** What the rooms seen from `seat` hold is wanted, but for those `known`, by `roomKey`. */
+export type ViewAsked = Seated & { known: readonly string[] };
+
+/** The answer to one question, or why there is none: each is answered in the order asked. */
+export type LaidAhead =
+  /** The square's walls as `wallsToTell` has them. */
+  | (GridSquare & { kinds: Uint8Array<ArrayBuffer> })
+  | (Seated & { held: readonly RoomHeld[] })
+  | { failed: string };

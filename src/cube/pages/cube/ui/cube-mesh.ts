@@ -11,8 +11,6 @@ import {
   type Facet,
   type Facing,
   type Find,
-  type HoleOf,
-  holesOf,
   type Hung,
   inPlace,
   type InRoomOf,
@@ -40,35 +38,25 @@ import {
   type Room,
   roomKey,
   type Setting,
-  settingOf,
   type Sight,
   sight,
   type Sign,
   signPost,
   signsSeen,
-  slabRooms,
   times,
-  traits,
   type Vec3,
-  withBelow,
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import {
-  type Cctv,
-  cctvsIn,
-  equipped,
-  lyingIn,
-  penLyingIn,
-  type PinSpot,
-  pinSpotIn,
-} from '@/cube/features/decor';
+import { type Cctv, cctvsIn, type PinSpot } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
+import { heldIn, rolledTraits, type RoomHeld } from '../lib/room-held';
 import { roomLooks } from '../lib/room-look';
+import { throughHoles } from '../lib/rooms-about';
 import { standingIn, type WithMachines } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
@@ -157,7 +145,6 @@ export type Building = Selling & WithOnError;
 
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
-export const rolledTraits = traits(planted.seed);
 
 const pillarOf = (n: number): number => themeOf(n).pillar;
 
@@ -236,15 +223,15 @@ const lyingQuads = (thing: Find | LyingPen): Quad[] => {
     : matchQuads(matchAt(at, 1), 1, room);
 };
 
-/** What each room of `settings` holds by `held`, by `roomKey`, those that hold nothing left out. */
+/** What each room of `held` has by `thingOf`, by `roomKey`, those that have none left out. */
 const byRoom = <T>(
-  settings: readonly Setting[],
-  held: (setting: Setting) => T | null,
+  held: readonly RoomHeld[],
+  thingOf: (room: RoomHeld) => T | null,
 ): Map<string, T> =>
   new Map(
-    settings.flatMap((setting) => {
-      const thing = held(setting);
-      return thing === null ? [] : [[roomKey(setting.room), thing]];
+    held.flatMap((room) => {
+      const thing = thingOf(room);
+      return thing === null ? [] : [[roomKey(room.setting.room), thing]];
     }),
   );
 
@@ -270,11 +257,7 @@ export async function build(
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);
-  const holeAbove = await holesOf(planted, slabRooms(seen));
-  const full = withBelow(seen, holeAbove);
-  const holeBelow = await holesOf(planted, full.below);
-  const holeOf: HoleOf = (room) =>
-    room.n > pose.n ? holeBelow(room) : holeAbove(room);
+  const { view: full, holeOf } = await throughHoles(seen, pose.n);
   const signed = signsSeen(walls, lots, full, holeOf);
   const onFloor = new Map(
     signed
@@ -288,23 +271,18 @@ export async function build(
   );
   const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
-  const settings = [...full.near, ...full.below].map((room) =>
-    settingOf(walls, rolledTraits, room, holeOf(room)),
-  );
-  const stands = settings.map((setting) => ({
-    setting,
-    ...equipped(setting, themeOf(setting.room.n)),
-  }));
-  const things = stands.flatMap(({ setting, quads }) =>
-    inPlace(quads, placed(pose, setting.room)),
-  );
   const welcome = await plantedWelcome();
-  const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
-  const pens = byRoom(settings, (setting) =>
-    penLyingIn(setting, finds.get(roomKey(setting.room)) ?? null, welcome),
+  const held = [...full.near, ...full.below].map((room) =>
+    heldIn(room, holeOf, welcome),
   );
-  const known = byRoom(settings, (setting) => setting);
-  const pins = byRoom(settings, pinSpotIn);
+  const settings = held.map(({ setting }) => setting);
+  const things = held.flatMap(({ setting, stood }) =>
+    inPlace(stood.quads, placed(pose, setting.room)),
+  );
+  const finds = byRoom(held, ({ find }) => find);
+  const pens = byRoom(held, ({ pen }) => pen);
+  const known = byRoom(held, ({ setting }) => setting);
+  const pins = byRoom(held, ({ pin }) => pin);
   /** The quads of what is `lying` in each room, but in those it is `gone` from. */
   const left = (
     lying: ReadonlyMap<string, Find | LyingPen>,
@@ -363,8 +341,8 @@ export async function build(
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
-    machines: stands.flatMap(({ setting, cabinets }) =>
-      standingIn(setting, cabinets, pose, lookOf),
+    machines: held.flatMap(({ setting, stood }) =>
+      standingIn(setting, stood.cabinets, pose, lookOf),
     ),
     cctvs: cctvsIn(walls, lots, full.near),
     rooms: new Map(
