@@ -33,9 +33,12 @@ All in `src/cube/entities/world/model/`, flat, each file under 400 lines:
 6. **`maze.ts`** — `maze(world)`, bounds, `DEEPEST_FLOOR`.
 7. **`portals.ts`** — a portal is found by its 4×4 tile rather than by its
    partition; the families, targets and shut times stay as they are.
-8. **`hint.ts`** — the Orwell hangs on the blank wall between floor 6's two
-   portals where they have one, and beside the signed portal otherwise. With
-   2568062 it is beside.
+8. **`told-walls.ts`** — the maze answers from walls told it by another copy of
+   itself, a worker's, and works out any other on the spot.
+
+The Orwell hangs beside the signed portal, as it does today. Hanging it on a
+blank wall between the two portals waits for a pick that has one: 2568062 stands
+them on adjacent walls.
 
 **The maze number is one field**, `maze`, beside `seed` in `world.json`.
 Reseeding is changing that number. `pnpm tsx src/cube/scripts/plant.ts` draws a
@@ -57,12 +60,10 @@ forget the number; the type checker finds all of them.
   maze's to say, so a door or a portal found where none now stands is not drawn.
   The portals worked out ahead near a room are no memory but an answer, so those
   are filed under the maze's own number.
-- **Speed.** The page's code takes about 80 ms to lay a fresh corner of a deep
-  floor, a hitch a walker would feel. A room's cell is worked out when the room
-  is asked about rather than a tile at a time, stranded rooms are told by a
-  short look round rather than by flooding every neighbour, and an arm's doorway
-  is looked for only by the cells that could hold it. Target: under 15 ms here
-  for a fresh region, and nothing noticeable warm.
+- **Speed.** Laying a fresh region takes up to tens of milliseconds, a hitch a
+  walker would feel. A worker lays the squares of 16×16 rooms about the rooms in
+  view, and those the portals there lead to (`maze-ahead.ts`), so the page finds
+  them told. The map draws only walls in view that are laid.
 
 ## Order
 
@@ -94,7 +95,7 @@ forget the number; the type checker finds all of them.
 
 - **`mulberry32` is shared.** `mushrooms/shared/lib/random.ts` has the generator
   the law draws from. Neither app inherits the other, so it moves to
-  `kernel/shared/lib/mulberry32.ts`, and mushrooms re-exports it.
+  `kernel/shared/lib/mulberry32.ts`, and both import it from there.
 - **`memo` and `rollWith` are reused** from `dice`; the page's own `memo` goes.
 - **Small floors and regions share one path.** The page had two spanning-tree
   fills and two doorway placers, one for floors 1 to 5 and one for regions. They
