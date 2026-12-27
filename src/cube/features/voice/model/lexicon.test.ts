@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { isVowel, sounded, spelt } from '@/sound/shared/speech';
+import { PHONES, SPECS } from '@/sound/shared/speech/index.test-only';
+
 import { counted } from './call';
 import { CALLS, NAMED_CALLS } from './calls';
-import { sounded, spelt } from './letters';
 import { worded } from './lexicon';
-import { isVowel, PHONES, SPECS } from './phone';
 import { LEXICON } from './pronunciations';
 import { DIGITS, SCRIPT } from './script';
 

@@ -1,5 +1,7 @@
 import { BUILD_YEAR } from '@/kernel/shared/config/index.server-only';
 
+import { ACCOUNT_COPY } from '@/cube/widgets/account-window';
+
 import COPY from '../config/messages/en.json';
 import { CubeStart } from './cube-start';
 
@@ -12,5 +14,5 @@ const YEARS =
     : String(FIRST_YEAR);
 
 export function CubePage() {
-  return <CubeStart {...COPY} copyrightYears={YEARS} />;
+  return <CubeStart {...COPY} account={ACCOUNT_COPY} copyrightYears={YEARS} />;
 }

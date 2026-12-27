@@ -1,9 +1,17 @@
 import {
+<<<<<<< HEAD
   type Identity,
   identitySchema,
   type Opener,
   openerSchema,
 } from './identity';
+=======
+  IDENTITY,
+  type Identity,
+  OPENER,
+  type Opener,
+} from '@/cube/entities/player';
+>>>>>>> origin/main
 
 const IDENTITY_KEY = 'cube.player';
 

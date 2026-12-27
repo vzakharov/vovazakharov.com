@@ -28,6 +28,7 @@ import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { entriesOf, sold } from './lib/rehearsal-heard';
+import type { PlayerPage } from './lib/rehearsal-page';
 import {
   eyeBy,
   eyeOut,
@@ -35,7 +36,7 @@ import {
   moreBeside,
   settingsOf,
 } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { rehearsed } from './lib/rehearsal-rig';
 
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';

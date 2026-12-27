@@ -6,6 +6,7 @@ import {
   HAND_LOOSE,
   HAND_PINCH,
   handAxes,
+  type HandPose,
   heldBetween,
   inAxes,
   type Located,
@@ -22,9 +23,13 @@ import {
   type WhichHand,
 } from '@/cube/entities/world';
 
+/** A hand `shut` of the way closed on what its thumb and forefinger hold. */
+const pinched = (shut: number): HandPose =>
+  heldBetween(HAND_LOOSE, HAND_PINCH, shut);
+
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
 function padsAt(shut: number): { thumb: Vec3; forefinger: Vec3 } {
-  const pose = heldBetween(HAND_LOOSE, HAND_PINCH, shut);
+  const pose = pinched(shut);
   return { thumb: padOf(pose, 4), forefinger: padOf(pose, 0) };
 }
 
@@ -85,23 +90,35 @@ export function comingAxes({
 }
 
 /**
- * A hand of a body at `scale` with what it holds between its thumb and
- * forefinger, `shut` of the way closed, its sleeve running back to its arm.
+ * A hand of a body at `scale`, held as `pose`, whose own `spot`, in its axes
+ * in cm, is where it comes to, its sleeve running back to its arm.
  */
-export function pinchingHand(
+export function touchingHand(
   coming: Coming,
-  shut: number,
+  pose: HandPose,
+  spot: Vec3,
   scale: number,
   room: Room,
 ): Quad[] {
   const axes = comingAxes(coming);
   const { at, arm } = coming;
-  const wrist = minus(at, times(inAxes(axes, PINCH_AT), scale * CM));
+  const wrist = minus(at, times(inAxes(axes, spot), scale * CM));
   return hand(wrist, axes, scale, room, {
-    ...heldBetween(HAND_LOOSE, HAND_PINCH, shut),
+    ...pose,
     sleeve: Math.hypot(...minus(wrist, arm)) / (scale * CM),
   });
 }
+
+/**
+ * A hand of a body at `scale` with what it holds between its thumb and
+ * forefinger, `shut` of the way closed, its sleeve running back to its arm.
+ */
+export const pinchingHand = (
+  coming: Coming,
+  shut: number,
+  scale: number,
+  room: Room,
+): Quad[] => touchingHand(coming, pinched(shut), PINCH_AT, scale, room);
 
 /** The way from the forefinger's pad to the thumb's in a hand of `axes`, unit. */
 export const acrossPinch = (axes: Axes): Vec3 =>

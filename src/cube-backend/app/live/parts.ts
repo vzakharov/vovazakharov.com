@@ -1,0 +1,29 @@
+import { z } from 'zod';
+
+import {
+  COMMAND,
+  FILMING,
+  MOVEMENT,
+  SEATING,
+} from '@/cube/shared/backend-protocol';
+
+import type { WithDb } from '@/cube-backend/shared/sql';
+import type { Beings } from '@/cube-backend/features/beings';
+import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
+
+import type { Serving } from '../api/answer';
+import type { Rules } from './floor';
+import type { WithClock } from './players';
+
+/** What a page says over its socket, pings aside. */
+export const SAID = z.union([COMMAND, MOVEMENT, FILMING, SEATING]);
+
+/** What a world is stood up with. */
+export type WorldParts = Rules &
+  Serving &
+  WithDb &
+  WithClock & {
+    beings: (reach: Reach) => Beings;
+    /** Has `call` run at an instant, or never, in place of what was asked before. */
+    wake: (at: number | null, call: () => void) => void;
+  };

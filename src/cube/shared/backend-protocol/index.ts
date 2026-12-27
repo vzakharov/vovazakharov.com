@@ -18,7 +18,11 @@ export {
   doerOf,
   entriesSchema,
   type Entry,
+<<<<<<< HEAD
   entrySchema,
+=======
+  isOfScores,
+>>>>>>> origin/main
   type Ledger,
   LEDGER_PATH,
   type Matchbox,
@@ -28,8 +32,16 @@ export {
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
+  type Recorded,
+  SCORE_PRICE,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
   type Sheet,
+  type Sold,
   thingOf,
+  type ToldGame,
+  type WithSold,
   type Writing,
 } from './ledger';
 export {
@@ -55,6 +67,19 @@ export {
   SCREAM_CARRIES,
   wayThroughSchema,
 } from './presence';
+export {
+  ARCADE_KEY,
+  type AtMachine,
+  type Coin,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+  type Pressed,
+  roomOfMachine,
+  SEATED,
+  type Seated,
+  SEATING,
+  type Seating,
+} from './seat';
 export { shownId } from './shown-id';
 export {
   bytes32Schema,

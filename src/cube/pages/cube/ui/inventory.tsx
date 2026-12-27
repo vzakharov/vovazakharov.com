@@ -1,18 +1,19 @@
 'use client';
 
-import './mantine-sheets';
+import '@/cube/shared/dialog-sheets';
 
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { type Held, sheetKey } from '@/cube/entities/world';
+import { Cubles, type CublesDialog } from '@/cube/entities/cuble';
+import type { Held } from '@/cube/entities/ledger';
+import { sheetKey } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { type Pile, pilesOf, sheetOnTop, type WithPiles } from '../lib/piles';
 import { matchesIn } from '../lib/slots';
-import { Cubles, type CublesDialog } from './cubles-mark';
 import classes from './inventory.module.scss';
 import { InventoryTabs, type OwnedKind } from './inventory-tabs';
 import { MatchboxAlbum, matchesWorded, type Ordering } from './matchbox-album';

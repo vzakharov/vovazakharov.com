@@ -12,8 +12,9 @@ import { endOf, type Life } from '@/cube-backend/features/beings';
 
 import { framesIn, isSo, once } from './rehearsal-cues';
 import { beingSeenBy, entered, isOfBeing, newsOf } from './rehearsal-heard';
+import type { PlayerPage } from './rehearsal-page';
 import { eyeBy, nthIn, settingsOf } from './rehearsal-places';
-import type { Clocked, PlayerPage, Rig } from './rehearsal-rig';
+import type { Clocked, Rig } from './rehearsal-rig';
 import { isStandingBy } from './standing-by';
 
 import { flag } from '@/kernel/scripts/lib/argv';

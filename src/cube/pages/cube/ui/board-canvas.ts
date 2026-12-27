@@ -1,4 +1,5 @@
 import {
+  BOARD_NIB,
   type Glyph,
   measure,
   paintStrokes,
@@ -14,8 +15,6 @@ import { cssRgb, type Rgb } from '@/cube/shared/lib/colour';
 export const BOARD_WIDE = 512;
 const HEIGHT = 256;
 const BORDER = 14;
-/** The nib's width, as a share of the capitals' height. */
-export const BOARD_NIB = 0.15;
 
 /** The pixels lettering keeps between, from the left and to the right. */
 type Span = readonly [from: number, to: number];

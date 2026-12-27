@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   endsOf,
@@ -18,7 +19,6 @@ import {
   roomKey,
   stepped,
   STEPS,
-  UNALTERED,
   under,
 } from '@/cube/entities/world';
 

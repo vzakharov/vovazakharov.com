@@ -1,3 +1,5 @@
+import { isVowel, PAUSE, type Tune, type Uttered } from '@/sound/shared/speech';
+
 import {
   among,
   type Dice,
@@ -7,9 +9,8 @@ import {
   wholeBetween,
 } from './chance';
 import { worded } from './lexicon';
-import { type Line, PAUSE, type Tune, type Uttered, type Word } from './line';
+import type { Line, Word } from './line';
 import { named } from './name';
-import { isVowel } from './phone';
 import { DIGITS, type Moment, SCRIPT, type Scripted } from './script';
 import { tongueOf } from './tongue';
 import {

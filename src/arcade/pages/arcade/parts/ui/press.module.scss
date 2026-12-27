@@ -1,0 +1,15 @@
+.press {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 5px;
+  background: #ecfbe9;
+  color: #07351f;
+  font: 600 17px/1 var(--font-label);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--lit);
+  }
+}

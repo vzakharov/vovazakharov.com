@@ -1,6 +1,6 @@
 import { smoothstep } from '@/scene/shared/lib/ease';
 
-import { resonator } from './filter';
+import { resonator } from '@/sound/shared/signal';
 
 /** A slow stray walk within ±1, `hertz` turns a second. */
 export function wander(hertz: number, random: () => number) {

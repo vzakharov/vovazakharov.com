@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { ARCADE_KEY } from '@/cube/shared/backend-protocol';
 import type { Room } from '@/cube/entities/world';
 
 import {
@@ -37,13 +38,28 @@ describe('the figure of a player who is away', () => {
     assert.notEqual(id, ANNA);
   });
 
-  it('waits for the last of their pages to go', async () => {
+  it('waits for the last page they walk on to go', async () => {
     const { world, anna, boris } = await watching();
     const other = await world.signedIn(ANNA);
+    await other.stand(DEEP);
+    const [, body] = inSight(boris).keys();
     anna.close();
-    assert.equal(inSight(boris).size, 0);
+    assert.deepEqual([...inSight(boris).keys()], [body]);
     other.close();
-    assert.equal(inSight(boris).size, 1);
+    const now = [...inSight(boris).keys()];
+    assert.equal(now.length, 1);
+    assert.notEqual(now[0], body);
+  });
+
+  it('is there while they are at the arcade, on a page that walks nowhere', async () => {
+    const { world, anna, boris } = await watching();
+    const arcade = await world.signedIn(ANNA);
+    await arcade.sit({ seat: 'take', machine: ARCADE_KEY });
+    anna.close();
+    const figures = [...inSight(boris).keys()];
+    assert.equal(figures.length, 1);
+    arcade.close();
+    assert.deepEqual([...inSight(boris).keys()], figures);
   });
 
   it('is there again when the world wakes', async () => {

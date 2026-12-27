@@ -25,7 +25,8 @@ import {
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import type { PlayerPage } from './lib/rehearsal-page';
+import { rehearsed } from './lib/rehearsal-rig';
 
 import { say } from '@/kernel/scripts/lib/say';
 

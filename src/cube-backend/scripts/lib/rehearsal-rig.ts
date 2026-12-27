@@ -5,8 +5,9 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import { pick } from '@/kernel/shared/lib/collections';
+import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
 
+<<<<<<< HEAD
 import {
   base64url,
   CUBE_BACKEND,
@@ -19,40 +20,34 @@ import { encodeAddress, planted, type Pose } from '@/cube/entities/world';
 
 import { sealed } from '@/cube-backend/shared/session';
 import { type Life, lifeSchema } from '@/cube-backend/features/beings';
+=======
+import { LIFE, type Life } from '@/cube-backend/features/beings';
+>>>>>>> origin/main
 
+import { readAt, REHEARSAL_PATH, type RehearsalClock } from './rehearsal-clock';
 import {
-  pageOnClock,
-  readAt,
-  REHEARSAL_PATH,
-  type RehearsalClock,
-} from './rehearsal-clock';
+  anyId,
+  type PlayerPage,
+  playerPage,
+  SECRET,
+  SITE,
+  STARTS_IN_MS,
+} from './rehearsal-page';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
   launch,
   openTab,
-  shotOf,
   type Tab,
   WEBGPU_FLAGS,
 } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
-/** The one origin of this machine the Worker lets a page of in from. */
-const SITE = 'http://localhost:3000';
-
-/** An ID, a key or a mark of nobody's, as the backend spells one. */
-const anyId = (): string =>
-  base64url(crypto.getRandomValues(new Uint8Array(32)));
-
-/** Known to this run's own Worker alone, so nothing it seals opens anywhere else. */
-const SECRET = anyId();
-
-const STARTS_IN_MS = 180_000;
-
 /** The pages' size. A small one draws the faster on a machine with no GPU. */
 const VIEWPORT = { width: 800, height: 500 };
 
+<<<<<<< HEAD
 /** The middle of the page, where only the canvas draws. */
 const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 
@@ -61,6 +56,8 @@ const DRAWN_BYTES = 8000;
 
 const heardSchema = z.array(z.union([newsSchema, presenceSchema]));
 
+=======
+>>>>>>> origin/main
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
   const out = fs.openSync(log, 'w');
@@ -107,6 +104,7 @@ const upBy = async (url: string, child: ChildProcess, log: string) =>
     { timeoutMs: STARTS_IN_MS, everyMs: 500, missing: `${url} never answered` },
   );
 
+<<<<<<< HEAD
 /** A player's page: its tab, and what a rehearsal does with it. */
 export type PlayerPage = ReturnType<typeof playerPage>;
 
@@ -238,6 +236,8 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
   };
 }
 
+=======
+>>>>>>> origin/main
 /** The clock a rehearsal goes by. */
 export type Clocked = {
   /** The world's time, in milliseconds since the epoch. */

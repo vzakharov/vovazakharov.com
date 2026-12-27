@@ -8,11 +8,10 @@ import {
   type Room,
   type Takeable,
 } from '@/cube/entities/world';
+import { NOBODY_SIGNED_IN, type WorldLink } from '@/cube/features/link';
 import { type Aim, type Player, standingAt } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
-import { NOBODY_SIGNED_IN } from '../lib/nobody';
-import type { WorldLink } from '../lib/world-link';
 import { worldHand } from './world-hand';
 
 export const ROOM = { n: 1, x: 0n, y: 0n };

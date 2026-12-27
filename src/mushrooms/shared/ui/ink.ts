@@ -5,10 +5,11 @@
  * shape faces the light and which way its shadow falls.
  */
 
+import type { WithTall } from '@/kernel/shared/typings';
+
 import type { Abscissa, Point, Wide } from '@/scene/shared/lib/plane';
 
 import { darken, dimTo, lightenTo, luminance, mix } from '../lib/colour';
-import type { Tall } from '../lib/geometry';
 import type { Light } from '../lib/light';
 import { PALETTE } from './palette';
 
@@ -282,7 +283,7 @@ const SHADOW_LAYERS = [
 ] as const;
 
 /** One ellipse of a cast shadow, round `x` along the ground from the foot: its full width and height, and alpha. */
-export type ShadowLayer = Abscissa & Wide & Tall & Translucent;
+export type ShadowLayer = Abscissa & Wide & WithTall & Translucent;
 
 /**
  * The shadow a thing standing at the origin casts on the ground, `across` by

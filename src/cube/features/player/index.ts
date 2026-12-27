@@ -41,9 +41,11 @@ export {
   WALK_STRIDE,
 } from './body';
 export {
+  type Controls,
   type Glow,
   glowOf,
   handsOf,
+  handsPlaying,
   type HeldSheet,
   labelOf,
   labelWelcome,

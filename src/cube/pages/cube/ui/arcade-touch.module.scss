@@ -1,0 +1,66 @@
+// The stick and the button of the machine being played, over the whole view: a
+// thumb has either wherever on its half it lands.
+.panel {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  user-select: none;
+}
+
+.half {
+  display: grid;
+  place-items: end center;
+  padding-bottom: max(56px, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+
+.gate {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 35%);
+}
+
+.ball {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #d8281c 45%, #7c100a);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 55%);
+}
+
+.button {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 18px;
+  border: 5px solid rgb(20 16 8 / 80%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffe07a, #f0b818 50%, #a87408);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 55%);
+}
+
+.down {
+  box-shadow: none;
+  filter: brightness(1.25);
+  transform: scale(0.94);
+}
+
+.leave {
+  position: absolute;
+  top: 44px;
+  left: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+  color: rgb(255 255 255 / 92%);
+  font:
+    600 14px / 1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
