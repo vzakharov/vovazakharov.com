@@ -72,10 +72,10 @@ export {
   MOST_AT_ONCE,
   type Pressed,
   roomOfMachine,
-  SEATED,
   type Seated,
-  SEATING,
+  seatedSchema,
   type Seating,
+  seatingSchema,
 } from './seat';
 export { shownId } from './shown-id';
 export {

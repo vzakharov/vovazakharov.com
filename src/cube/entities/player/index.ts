@@ -1,1 +1,6 @@
-export { IDENTITY, type Identity, OPENER, type Opener } from './model/identity';
+export {
+  type Identity,
+  identitySchema,
+  type Opener,
+  openerSchema,
+} from './model/identity';

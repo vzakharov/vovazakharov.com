@@ -28,7 +28,7 @@ import type { Floor } from './floor';
 import { forgets } from './forgetting';
 import { gifted } from './gift';
 import type { Order } from './orders';
-import { SAID, type WorldParts } from './parts';
+import { saidSchema, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
 import { recordingOn } from './recording';

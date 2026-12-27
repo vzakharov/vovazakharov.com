@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import {
-  COMMAND,
-  FILMING,
-  MOVEMENT,
-  SEATING,
+  commandSchema,
+  filmingSchema,
+  movementSchema,
+  seatingSchema,
 } from '@/cube/shared/backend-protocol';
 
 import type { WithDb } from '@/cube-backend/shared/sql';
@@ -16,7 +16,12 @@ import type { Rules } from './floor';
 import type { WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
-export const SAID = z.union([COMMAND, MOVEMENT, FILMING, SEATING]);
+export const saidSchema = z.union([
+  commandSchema,
+  movementSchema,
+  filmingSchema,
+  seatingSchema,
+]);
 
 /** What a world is stood up with. */
 export type WorldParts = Rules &
