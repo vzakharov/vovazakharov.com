@@ -11,7 +11,7 @@ The operator stated none of their own in this session. How they want to be talke
 2. **Operator:** "yup"
    **Agent:** Made the fix, tried it in a real browser against the local Worker, ran `/polish`, opened draft PR 340 with its squash proposal, and ran `/five-percent`.
 3. **No operator message in between; the `/five-percent` review arrived.**
-   **Agent:** Relayed its two critical proposals, recommended both, and asked "Want me to add both changes to this PR?" (verbatim in Last agent turn)
+   **Agent:** Relayed its two critical proposals, recommended both, and asked "Want me to add both changes to this PR?"
 4. **Operator** (quoting a line of the agent's report first):
 
    > > Play still wakes you up on the beach and starts over.
@@ -26,7 +26,7 @@ The operator stated none of their own in this session. How they want to be talke
    >
    > For the Continue timeout, why don’t we just store locally as backup and continue from there? So basically the button waits for the server promise (which is sent before it is even clicked) and, on a timeout, goes to the locally stored location.
 
-   **Agent:** Built all of it, in the turn that rewrote this file. The reply says so, answers the tax question (free as built, with the reason below) and asks whether the operator wants it charged after all.
+   **Agent:** Agreed about the single button, built all of it and tried it in a browser. Answered that a second page is free of the tax as built, recommended keeping it so, and asked: "Do you want the second you taxed after all, or shall it stay free?" Named the changed privacy policy and one gap: on a device that never held the player's place, with the server not answering in time, the button says Play and leads to the beach. The operator has not answered. (verbatim in Last agent turn)
 
 ## Intent
 
@@ -79,13 +79,44 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The last review pass found two more ways to lose your spot, both reproduced against the server code. Its suggested fix for the first is better than the wait I offered, so **ignore my earlier question**.
+Good ideas, and I agree about the single button. Before I touch anything, I'm reading how the walk reports itself, how sign-in and data deletion work, and what this browser already stores.
 
-1. **The beach overwrites your spot in the cube.** That's why pressing Play by mistake, or Continue too early, costs you floor 20. [The proposal](https://github.com/vzakharov/vovazakharov.com/pull/340#discussion_r5065870074) is to keep your last spot inside the cube until you climb back in, so a wrong button only costs a reload. The catch is that if you walk out to sit by the sea and leave from there, Continue brings you back just inside the doorway, not to the sand. That changes the "left on the island, back on the island" part you agreed to.
+The code's in place. Now the tests that pin it: the browser backup, the second tab, and the island.
 
-2. **A second device doesn't know where you are.** If the cube is still open on your laptop and you press Continue on your phone, you land on the island and the spot is lost. [The proposal](https://github.com/vzakharov/vovazakharov.com/pull/340#discussion_r5065870079) is to start the phone where the laptop's body stands. Until you close one of them, there are two of you on the same spot.
+Names are settled. I'm fixing the last two checker complaints, then updating the privacy page and the board card, and after that a run in a real browser.
 
-I'd take both: losing floor 20 to a wrong button is worse than waking up a few steps from the sand.
+Only import order is left from the checks. I'm fixing that, putting the real time on the board card, and moving on to the browser run.
 
-Want me to add both changes to this PR?
+The page is fine. For a signed-in player the menu gives way to the loading veil and then comes back, and my script took that for a press that had worked. I'm making it press until the walk starts.
+
+That stub also cut the dev server's own live-reload socket, so the page never came alive: the screenshot is the static, signed-out HTML. I'll cut only the world's socket.
+
+The rehearsal has been sitting on the second device for a while, so I'm looking at why.
+
+Only 86 seconds in, and the graphics process has every core busy: this is just software rendering being slow. I'll post the records while it finishes.
+
+The control was billed, so the second device's empty bill is real. Last job: the session summary, whose next step is out of date now.
+
+I agree, a separate Play button only offered people a way to lose their place. The menu now has one button: Play until you've started, Continue from then on. Your labels are right as they are. It's all pushed to [the PR](https://github.com/vzakharov/vovazakharov.com/pull/340).
+
+**The tax:** no, two of you on one spot is free as built. The tax is for turning up somewhere you weren't, and the second you turns up exactly where you already are, which even a very keen tax inspector would struggle to call travel. I'd keep it free: the server counts a dropped connection as still there for up to 30 seconds, so charging would also bill anyone whose wifi blinked.
+
+**The timeout** works the way you described. The server is asked as soon as the page opens, and after 4 seconds without an answer Continue uses the place saved in the browser.
+- **Guests:** they get Continue too, and their spot carries over when they sign in.
+- **Signing out or deleting your data:** this removes the saved place, so a new account on that browser starts on the beach.
+- **Privacy policy:** I added the saved place to it, so give that a look before merging.
+
+**The beach** still overwrites your place, as you intended.
+
+I tried these in a real browser against a local server:
+- New guests and new players get Play and wake up on the beach.
+- Coming back a day later puts you on the exact spot, or on the island if you left from there.
+- A second device starts where the first one stands and isn't billed. The same setup did bill a page that turned up far away.
+- With the server cut off, Continue still reached the right spot, about 5 seconds after the page opened.
+
+I haven't tried signing out in the browser. The full check suite and the clean-up pass over this new code haven't run either; `/finalize` does both.
+
+**One gap remains:** if a device has never held your place and the server doesn't answer in time, the button says Play, and pressing it makes the beach your place.
+
+Do you want the second you taxed after all, or shall it stay free?
 ```
