@@ -86,7 +86,7 @@ export function portalsOf(rolled: RolledMaze, n: number): Portal[] {
   );
 }
 
-/** How many of the shallowest floors with portals `portalLaw` reads, each listed in milliseconds. */
+/** How many of the shallowest floors with portals `portalLaw` reads, together listed in tens of milliseconds. */
 const LAW_FLOORS = 2;
 
 /**

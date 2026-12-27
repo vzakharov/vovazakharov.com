@@ -30,7 +30,7 @@ const Bent = roll.struct({
   node: roll.over(levelKey, roll.word()),
   // A region's corridors and its own doorways.
   cell: roll.over(placeKey, roll.word()),
-  // The same, for a floor that is one region.
+  // The same, for a floor that is one region, by the rectangle it takes up.
   region: roll.over(
     roll.key({
       n: roll.int,

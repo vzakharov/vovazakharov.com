@@ -77,10 +77,9 @@ function laying(square: GridSquare): Promise<void> | null {
 
 /**
  * Has the planted maze laid about `rooms`, and past their portals as they lead
- * at `epochMs`, in a worker ahead of who walks there: working a wall out where
- * nothing of a floor is laid takes longer than a frame. Resolves once all of
- * it is; what is asked of the maze before then is worked out on the spot, and
- * is the same.
+ * at `epochMs`, in a worker, ahead of who walks there. Resolves once all of it
+ * is; what is asked of the maze before then is worked out on the spot, at the
+ * cost of frames, and is the same.
  */
 export async function layAhead(
   rooms: Iterable<Room>,

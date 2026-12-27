@@ -206,7 +206,7 @@ export function regions(
       const own = plotAt(n, cell);
       const land = isOneRegion(n) ? wholeFloor(own) : grown(own);
       const random = mulberry32(regionSeed(rolled, n, cell));
-      // A whole floor's walls take every second draw.
+      // A whole floor takes every second draw: the maze was picked by floors laid so.
       const everySecond = (): number => {
         random();
         return random();

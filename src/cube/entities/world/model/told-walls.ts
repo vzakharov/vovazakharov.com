@@ -63,8 +63,8 @@ export type Told = Cutter & {
 
 /**
  * `cutKind` answering from the squares told it, and working out for itself the
- * walls of any other: laying a floor where nothing of it is laid takes longer
- * than a frame, so a page has it done elsewhere ahead of who walks there.
+ * walls of any other, which takes longer than a frame where nothing of a floor
+ * is laid.
  */
 export function toldFirst({ cutKind }: Cutter): Told {
   const told = new Map<string, Uint8Array>();

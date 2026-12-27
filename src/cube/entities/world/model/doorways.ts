@@ -47,8 +47,9 @@ export const isPassable = (kind: WallKind): boolean =>
   kind === 'passage' || kind === 'gap';
 
 /**
- * How a floor's doorways are placed. The numbers come from the doors analysis
- * on the cube board (stickies `doors-threshold` and `doors-roll`).
+ * How a floor's doorways are placed. `threshold` and `doorShare` come from the
+ * doors analysis on the cube board (stickies `doors-threshold` and
+ * `doors-roll`).
  */
 export const DOORWAYS = {
   /**

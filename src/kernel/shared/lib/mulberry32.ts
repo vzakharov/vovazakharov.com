@@ -2,9 +2,8 @@
 export type Random = () => number;
 
 /**
- * A seeded source, so a seed alone reproduces everything drawn from it. The
- * algorithm is mulberry32: 32 bits of state, fast, and well spread even for
- * neighbouring seeds, which is what a meadow of consecutive seeds needs.
+ * A seeded source, so a seed alone reproduces everything drawn from it: 32 bits
+ * of state, fast, and well spread even for neighbouring seeds.
  */
 export function mulberry32(seed: number): Random {
   let state = seed >>> 0;

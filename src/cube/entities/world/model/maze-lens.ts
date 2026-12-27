@@ -8,10 +8,11 @@
  * axis by a noise whose slope along that axis stays under 1. Such a shear never
  * folds, so neither does the run.
  *
- * **Why every floor is one piece.** No place is stretched over `MOST_STRETCH` times, and
- * `MOST_STRETCH` is under 8: `reachOf` leaves each bend only what the wider ones,
- * bounded from above over all the ground it moves, have not used. So a corner of
- * a room lands less than 4 from the room's middle, a quarter of a cell. Hence:
+ * **Why every floor is one piece.** No place is stretched over `MOST_STRETCH`
+ * times, which is under 8: `reachOf` leaves each bend only what the wider ones,
+ * bounded from above over all the ground it moves, have not used. So a corner
+ * of a room lands less than 4 from the room's middle, a quarter of a cell.
+ * Hence:
  *
  * 1. The room the middle of a cell comes from is that cell's: none is empty.
  *    Likewise any room landing over 4 deep in a cell is joined to that one by
@@ -23,7 +24,8 @@
  * 3. A gate therefore stands wherever it is rolled, and three of them join the
  *    four parts of a block. One cell is one piece, so every block is.
  *
- * It is all sums, products and square roots, which every machine rounds alike.
+ * **Only sums, products, quotients and square roots may enter here**, which
+ * every machine rounds alike: with a sine, two players' floors could differ.
  */
 import {
   type Bend,

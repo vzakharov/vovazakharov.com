@@ -15,10 +15,10 @@ export const TILE_SPAN = 16;
 export type GridSquare = Floored & { at: Cell };
 
 /**
- * The nodes of one bend over a square of `TILE_SPAN` by `TILE_SPAN` of them, and the
- * squares of its grid they begin: their pushes and reaches as they come to be
- * known. Tiles are found from one another, since looking one up by its place
- * costs more than all that is done with it.
+ * The nodes of one bend over a square of `TILE_SPAN` by `TILE_SPAN` of them,
+ * and the squares of its grid they begin: their pushes and reaches as they come
+ * to be known. Tiles are found from one another, since looking one up by its
+ * place costs more than all that is done with it.
  */
 export type Tile = GridSquare & {
   /** How wide the bend is, as a power of two. */

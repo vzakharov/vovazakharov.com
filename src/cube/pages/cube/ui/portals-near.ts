@@ -72,10 +72,10 @@ const theSearcher = (): Worker =>
  * The portal door within `reach` of each room `near` is asked about: from
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
  * `world` kept as its maze's number and `portalLaw` together, else searched for
- * in a worker and kept — so one browser searches around a room once, and another
- * world, maze or law starts blank. A room is unknown until its
- * answer is in. A browser that keeps nothing searches again on each page load;
- * `onError` hears a search that failed.
+ * in a worker and kept — so one browser searches around a room once, and
+ * another world, maze or law starts blank. A room is unknown until its answer is
+ * in. A browser that keeps nothing searches again on each page load; `onError`
+ * hears a search that failed.
  */
 export function openPortalsNear(
   { seed, maze: pick }: Sown,
