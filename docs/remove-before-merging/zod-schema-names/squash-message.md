@@ -1,7 +1,7 @@
 Proposed squash body:
 
 ```
-The repo's 326 zod schemas were named in five shapes, none of them a
+The repo's zod schemas were named in five shapes, none of them a
 majority: FOO in the cube, Foo in the mushrooms and the board, and
 fooSchema, foo and FooSchema elsewhere. FOO made a schema look like
 any other constant, and Foo took names that components already hold.
