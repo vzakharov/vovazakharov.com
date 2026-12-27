@@ -2,18 +2,11 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Command,
-  commandSchema,
   type Death,
   type Denial,
   type Drawing,
   type Entry,
-<<<<<<< HEAD
-  filmingSchema,
-  type Location,
-=======
->>>>>>> origin/main
   type Movement,
-  movementSchema,
   type News,
   shownId,
 } from '@/cube/shared/backend-protocol';
@@ -38,22 +31,7 @@ import type { Order } from './orders';
 import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
-<<<<<<< HEAD
-
-/** What a page says over its socket, pings aside. */
-const saidSchema = z.union([commandSchema, movementSchema, filmingSchema]);
-
-type WorldParts = Rules &
-  Serving &
-  WithDb &
-  WithClock & {
-    beings: (reach: Reach) => Beings;
-    /** Has `call` run at an instant, or never, in place of what was asked before. */
-    wake: (at: number | null, call: () => void) => void;
-  };
-=======
 import { recordingOn } from './recording';
->>>>>>> origin/main
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.

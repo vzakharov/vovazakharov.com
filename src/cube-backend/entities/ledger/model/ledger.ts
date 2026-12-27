@@ -24,15 +24,11 @@ import {
   type Gift,
   locationSchema,
   POCKET_PREFIX,
-<<<<<<< HEAD
-  strokesSchema,
-=======
   type Recorded,
   type ScoredAt,
   SCORES_PREFIX,
   scoresAt,
-  STROKES,
->>>>>>> origin/main
+  strokesSchema,
   thingOf,
   type ToldGame,
   type Writing,
@@ -105,21 +101,12 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   /** How `thing` stands; null for one the ledger never heard of. */
   const standing = (thing: string): Entry | null => {
     const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
-    return row === undefined ? null : ENTRY.parse(row.entry);
+    return row === undefined ? null : entrySchema.parse(row.entry);
   };
 
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
-<<<<<<< HEAD
-    const row = db
-      .select()
-      .from(entry)
-      .where(eq(entry.thing, thingOf(emptyPocket(account))))
-      .get();
-    const own = row === undefined ? undefined : entrySchema.parse(row.entry);
-=======
     const own = standing(thingOf(emptyPocket(account)));
->>>>>>> origin/main
     return own?.about === 'player' ? own : null;
   };
 

@@ -13,13 +13,10 @@ import {
   type News,
   newsSchema,
   type Presence,
-<<<<<<< HEAD:src/cube/pages/cube/ui/world.ts
   presenceSchema,
-=======
-  SEATED,
   type Seated,
+  seatedSchema,
   type Seating,
->>>>>>> origin/main:src/cube/features/link/model/world.ts
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
@@ -28,11 +25,7 @@ import type { WorldLink } from './world-link';
 import { worldSocket } from './world-socket';
 
 /** What the server says over the socket. */
-<<<<<<< HEAD:src/cube/pages/cube/ui/world.ts
-const heardSchema = z.union([newsSchema, presenceSchema]);
-=======
-const HEARD = z.union([NEWS, SEATED, PRESENCE]);
->>>>>>> origin/main:src/cube/features/link/model/world.ts
+const heardSchema = z.union([newsSchema, seatedSchema, presenceSchema]);
 
 /** Whoever is signed in on this page, and what becomes of their session. */
 type Account = {

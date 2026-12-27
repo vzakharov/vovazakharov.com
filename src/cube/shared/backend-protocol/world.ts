@@ -60,14 +60,7 @@ export const commandSchema = z.discriminatedUnion('do', [
     do: z.literal('free'),
     count: cublesSchema.positive(),
   }),
-<<<<<<< HEAD
-=======
-  NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
-  NUMBERED.extend({ do: z.literal('back') }),
-  NUMBERED.extend({ do: z.literal('risen') }),
-  NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
-  NUMBERED.extend({ do: z.literal('record') }),
->>>>>>> origin/main
+  numberedSchema.extend({ do: z.literal('record') }),
 ]);
 
 export type Command = z.infer<typeof commandSchema>;

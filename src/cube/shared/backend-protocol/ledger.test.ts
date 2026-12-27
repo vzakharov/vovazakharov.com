@@ -4,11 +4,8 @@ import { describe, it } from 'node:test';
 import {
   doerOf,
   type Entry,
-<<<<<<< HEAD
   entrySchema,
-=======
   isOfScores,
->>>>>>> origin/main
   type Ledger,
   overlaid,
   pocketOwnerOf,
@@ -46,13 +43,8 @@ const PLAYED: ScoredAt = {
 const undone = (thing: string) => ({ about: 'undone', thing }) as const;
 
 describe('an entry', () => {
-<<<<<<< HEAD
-  it('has a receipt wherever a player changed the world', () => {
-    const without = entrySchema.options.flatMap(({ shape }) =>
-=======
   it('has a receipt wherever one player changed the world', () => {
-    const without = ENTRY.options.flatMap(({ shape }) =>
->>>>>>> origin/main
+    const without = entrySchema.options.flatMap(({ shape }) =>
       'receipt' in shape ? [] : [shape.about.value],
     );
     // A table of scores is several players’, each named beside their own.

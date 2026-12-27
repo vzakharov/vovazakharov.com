@@ -18,11 +18,8 @@ export {
   doerOf,
   entriesSchema,
   type Entry,
-<<<<<<< HEAD
   entrySchema,
-=======
   isOfScores,
->>>>>>> origin/main
   type Ledger,
   LEDGER_PATH,
   type Matchbox,

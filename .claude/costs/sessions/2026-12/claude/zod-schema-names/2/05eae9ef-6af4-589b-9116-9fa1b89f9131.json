@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1331,
-    "cacheWrite5mTokens": 797,
-    "cacheWrite1hTokens": 93940,
-    "cacheReadTokens": 1757008,
-    "outputTokens": 11280,
-    "thinkingTokens": 2912,
-    "responses": 15,
-    "costUsd": 1.3298066
+    "inputTokens": 2538,
+    "cacheWrite5mTokens": 936,
+    "cacheWrite1hTokens": 261905,
+    "cacheReadTokens": 3921189,
+    "outputTokens": 24993,
+    "thinkingTokens": 5201,
+    "responses": 30,
+    "costUsd": 3.3709970400000007
   },
   "estimate": {
     "at": "2026-12-26T19:16:15.177Z",
@@ -42,22 +42,24 @@
   "branch": "claude/zod-schema-names",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/check-merge claude/zod-schema-names",
-  "prs": [],
+  "prs": [
+    334
+  ],
   "url": "https://claude.ai/code/session_01DaohkEJmPNAY9mHPeNs7TY",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-26T19:15:03.271Z",
-  "lastResponseAt": "2026-12-26T20:11:57.148Z",
+  "lastResponseAt": "2026-12-27T16:33:12.640Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 1.4027666,
   "ownTurns": {
-    "inputTokens": 28,
+    "inputTokens": 50,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 93940,
-    "cacheReadTokens": 1612182,
-    "outputTokens": 10954,
-    "thinkingTokens": 2912,
-    "responses": 13,
-    "costUsd": 1.2931484
+    "cacheWrite1hTokens": 261905,
+    "cacheReadTokens": 3607432,
+    "outputTokens": 24114,
+    "thinkingTokens": 5201,
+    "responses": 25,
+    "costUsd": 3.2992064
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,56 +73,56 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 567,
-      "cacheWrite5mTokens": 797,
-      "cacheWrite1hTokens": 93940,
-      "cacheReadTokens": 1749998,
-      "outputTokens": 10967,
-      "thinkingTokens": 2912,
-      "responses": 14,
-      "costUsd": 1.3295036
+      "inputTokens": 1128,
+      "cacheWrite5mTokens": 936,
+      "cacheWrite1hTokens": 261905,
+      "cacheReadTokens": 3900935,
+      "outputTokens": 24140,
+      "thinkingTokens": 5201,
+      "responses": 27,
+      "costUsd": 3.3702270000000003
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 764,
+      "inputTokens": 1410,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 7010,
-      "outputTokens": 313,
+      "cacheReadTokens": 20254,
+      "outputTokens": 853,
       "thinkingTokens": 0,
-      "responses": 1,
-      "costUsd": 0.000303
+      "responses": 3,
+      "costUsd": 0.0007700399999999999
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 14,
-    "matched": 12,
-    "matchedTableUsd": 1.2255658,
-    "matchedEventUsd": 1.2255658000000003,
+    "events": 30,
+    "matched": 25,
+    "matchedTableUsd": 3.2992064,
+    "matchedEventUsd": 3.2992064000000005,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 764,
+        "inputTokens": 1410,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7010,
-        "outputTokens": 313,
+        "cacheReadTokens": 20254,
+        "outputTokens": 853,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.000303
+        "responses": 3,
+        "costUsd": 0.0007700399999999999
       },
       "prompt_suggestion": {
-        "inputTokens": 539,
-        "cacheWrite5mTokens": 797,
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 936,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 137816,
-        "outputTokens": 13,
+        "cacheReadTokens": 293503,
+        "outputTokens": 26,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.0363552
+        "responses": 2,
+        "costUsd": 0.07102059999999999
       }
     },
-    "lastAt": "2026-12-26T20:11:53.263Z"
+    "lastAt": "2026-12-27T16:33:12.656Z"
   },
   "operatorWords": {
     "chat": 20,
@@ -130,8 +132,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 153,
-    ".ts": 381,
+    ".md": 242,
+    ".ts": 628,
     ".json": -1,
     ".tsx": 0
   }

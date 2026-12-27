@@ -1,16 +1,11 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/world.test-kit.ts
 import {
   type Entry,
   newsSchema,
   overlaid,
 } from '@/cube/shared/backend-protocol';
-import type { Identity } from '@/cube/features/account';
-=======
-import { type Entry, NEWS, overlaid } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
->>>>>>> origin/main:src/cube/features/link/model/fake-world.ts
 
 import { openWorld } from './world';
 
