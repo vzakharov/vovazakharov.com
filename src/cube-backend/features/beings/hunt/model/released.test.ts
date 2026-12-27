@@ -51,7 +51,6 @@ function releasedFrom(life: Life): Stage {
   assert.ok(!JSON.stringify(row).includes('who'));
   assert.equal(stage.beings.sins('who'), 0);
   assert.equal(stage.beings.isHunted('who'), false);
-  assert.equal(stage.beings.isStoodBy('who', NOW), false);
   return stage;
 }
 

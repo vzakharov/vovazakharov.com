@@ -53,7 +53,6 @@ export type Floor = Rules &
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
-    isStoodBy: Beings['isStoodBy'];
     carry: Carry;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
