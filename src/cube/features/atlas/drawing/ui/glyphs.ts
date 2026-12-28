@@ -2,10 +2,10 @@ import type { Palette } from '../../canvas';
 import type { Mark, Marked } from '../model/marks';
 
 /**
- * A line of a glyph on a square 16 a side, and the colours it is filled and
- * drawn with, `rim` the one that edges it.
+ * A line of a glyph on a square 16 a side, the colours it is filled and drawn
+ * with, `rim` the one that edges it, and how wide it is where not as most are.
  */
-type Line = { drawnAs: string } & Partial<
+type Line = { drawnAs: string; nib?: number } & Partial<
   Record<'rim' | 'fill' | 'stroke', keyof Palette>
 >;
 
@@ -13,8 +13,8 @@ const INK = { rim: 'paper', stroke: 'wall' } as const;
 
 /**
  * What each mark is drawn as: the way in is an arrow falling out of an open
- * hatch, the way down one falling into a dark hole, and every glyph is edged to
- * show on a lit room and in the fog alike.
+ * hatch, the way down one falling into a dark hole, a drawing some creature on its
+ * sheet; and every glyph is edged to show on a lit room and in the fog alike.
  */
 const DRAWN: Record<Mark, readonly Line[]> = {
   hole: [
@@ -29,8 +29,15 @@ const DRAWN: Record<Mark, readonly Line[]> = {
     },
   ],
   drawing: [
-    { drawnAs: 'M3 1h10v14h-10z', fill: 'paper', stroke: 'wall' },
-    { drawnAs: 'M5.5 10.5c0-6 3-6 2.5-2.5s2.5 3 2.5-2.5', stroke: 'scribble' },
+    { drawnAs: 'M2 1h12v14h-12z', fill: 'paper', stroke: 'wall' },
+    {
+      drawnAs:
+        'M5 4.2l1.2 2M11 4.2l-1.2 2M5.6 8.2a2.4 2.4 0 0 1 4.8 0v2.4h-4.8zM5.6 9.6l-1.4-1M10.4 9.6l1.4-1M6.6 10.8v1.8M9.4 10.8v1.8',
+      nib: 1.1,
+      fill: 'scribble',
+      stroke: 'scribble',
+    },
+    { drawnAs: 'M7 8.1v.1M9 8.1v.1', nib: 1.2, stroke: 'paper' },
   ],
   scores: [
     {
@@ -43,7 +50,8 @@ const DRAWN: Record<Mark, readonly Line[]> = {
 };
 
 const GLYPH_SIDE = 16;
-const LINE = 1.6;
+/** How wide a line is, but for one with a nib of its own. */
+const NIB = 1.6;
 /** How wide a line is with the rim on both its sides. */
 const RIMMED = 3.8;
 
@@ -59,7 +67,7 @@ export function glyphs(
     context.scale(across / GLYPH_SIDE, across / GLYPH_SIDE);
     context.lineCap = 'round';
     context.lineJoin = 'round';
-    for (const { drawnAs, rim, fill, stroke } of DRAWN[mark]) {
+    for (const { drawnAs, nib = NIB, rim, fill, stroke } of DRAWN[mark]) {
       const line = new Path2D(drawnAs);
       if (rim !== undefined) {
         context.lineWidth = RIMMED;
@@ -71,7 +79,7 @@ export function glyphs(
         context.fill(line);
       }
       if (stroke !== undefined) {
-        context.lineWidth = LINE;
+        context.lineWidth = nib;
         context.strokeStyle = palette[stroke];
         context.stroke(line);
       }
