@@ -1,7 +1,6 @@
 /**
- * End-to-end tests for `pnpm masd:clusters`, after `masd-check.test.ts`: each
- * case writes a throwaway tree to the OS temp directory and runs the real script
- * there, which reads everything from its working directory.
+ * End-to-end tests for `pnpm masd:clusters`, each run in a throwaway tree as
+ * `masd-check.test-kit.ts` describes.
  */
 
 import assert from 'node:assert/strict';

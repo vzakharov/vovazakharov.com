@@ -1,6 +1,7 @@
 /**
- * The throwaway tree `masd-check`'s tests run the real script in, which reads
- * everything from its working directory.
+ * What `masd-check`'s tests share, after `type-overlap-check.test.ts`: each case
+ * writes a throwaway tree to the OS temp directory and runs the real script
+ * there, which reads everything from its working directory.
  */
 
 import assert from 'node:assert/strict';

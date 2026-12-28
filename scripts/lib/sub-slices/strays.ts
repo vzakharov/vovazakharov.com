@@ -1,7 +1,4 @@
-/**
- * The sub-slices' check on the test code beside them, at the root of the unit
- * that holds them: it is there for the unit as a whole, or it is a stray.
- */
+/** The sub-slices' check on the test code at the root of the unit holding them. */
 
 import path from 'node:path';
 
@@ -14,7 +11,7 @@ import {
   within,
 } from '../slice-graph.ts';
 
-/** The folders holding a sub-slice, which `files` tell of. */
+/** The slices and sub-slices of `files` that hold a sub-slice. */
 const unitsCut = (files: readonly string[]): Set<string> =>
   new Set(
     files.flatMap((file) => {
@@ -24,11 +21,10 @@ const unitsCut = (files: readonly string[]): Set<string> =>
   );
 
 /**
- * Test code at the root of a unit holding sub-slices that is not about the
- * unit. A test is where it enters by one of the unit's own barrels, beside
- * which it then sits, or uses two of its parts or more; a kit, where two parts'
- * tests or more share it, or one at the root does, since no part may enter
- * another for a kit.
+ * Test code at the root of a unit holding sub-slices that is not about the unit
+ * as a whole. A test is when it enters by one of the unit's own barrels or uses
+ * two or more of its parts; a kit is when a test at the root or the tests of two
+ * or more parts import it, since no part may enter another for a kit.
  */
 export function strays(files: readonly string[]): string[] {
   const units = unitsCut(files);

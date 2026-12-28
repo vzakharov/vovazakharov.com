@@ -1,8 +1,4 @@
-/**
- * End-to-end tests for `pnpm check:masd`, after `type-overlap-check.test.ts`:
- * each case writes a throwaway tree to the OS temp directory and runs the real
- * script there, which reads everything from its working directory.
- */
+/** End-to-end tests for `pnpm check:masd`'s checks on the graph and on slices. */
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

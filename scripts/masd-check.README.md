@@ -72,7 +72,7 @@ files joined by imports once the barrels are out. Two wider readings lost:
 - **What stays may be in as many pieces as the unit began with, one of them two
   files or more.** A big piece elsewhere then vouches for a cut around a small
   one: `mushrooms/entities/landscape` was told to cut `paint-moon` from under
-  `moon-view`, which it would have left alone.
+  `moon-view`, leaving `moon-view` a piece of one file.
 
 ## Test code beside sub-slices is there for the whole unit
 
@@ -80,8 +80,7 @@ files joined by imports once the barrels are out. Two wider readings lost:
 other home, since a part enters another by its barrels alone and a kit is behind
 none; and a test entering by the unit's barrel sits beside what it covers.
 Letting any test stay was tried too, and a cut then left at the root whatever no
-part owned: two dozen tests of lower slices, which had been in the page's
-segments for want of anybody looking.
+part owned: two dozen tests of lower slices, on the mushrooms page.
 
 ## Promotion needs a layer to land on
 

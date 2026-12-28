@@ -17,11 +17,10 @@
  *   reported as units of their own;
  * - it holds at least two files, and what it leaves is still a unit: the cut's
  *   gain is the same for both sides, so a leftover too thin to be one means the
- *   cut went around the unit rather than through it. Barrels aside, the unit's
- *   files fall into pieces joined by imports, and the rest of the cluster's own
- *   piece has to be at least two files still in one piece. Other pieces, down to
- *   a file only the barrel imports, are read only where the cluster is the whole
- *   of its piece: then one of them has to hold at least two files;
+ *   cut went around the unit rather than through it. Barrels aside, imports join
+ *   the unit's files into pieces, and what the cluster leaves of its own piece
+ *   has to be one piece of at least two files; where it leaves nothing of it,
+ *   another piece has to hold at least two;
  * - it is not just whole segments or sub-slices, where the tree has already
  *   cut;
  * - its root carries no `// masd-disable cluster -- <why>`, which the operator
