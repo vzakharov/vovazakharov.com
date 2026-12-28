@@ -36,6 +36,12 @@
       "about": "Keep a door looked through as a door opened, and drop the separate record",
       "verdict": 0.3,
       "why": "Turned down, since beings going through doors must give the player no clues. It pointed at the right record for the wrong reason: a door a being throws open now leaves nothing on the map at all, and the record stays for portals."
+    },
+    {
+      "comment": 5070375809,
+      "about": "Save only what is new to Drive, into a small second file beside the map",
+      "verdict": 0.9,
+      "why": "Taken, for later: \"let's handle in a follow up task once we merge this one\". Nothing in it was turned down; the operator has not said whether the second file or the smaller step beside it is the one to build."
     }
   ]
 }
