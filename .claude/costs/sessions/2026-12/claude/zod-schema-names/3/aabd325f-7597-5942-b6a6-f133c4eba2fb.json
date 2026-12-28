@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 13164,
+    "inputTokens": 14363,
     "cacheWrite5mTokens": 313157,
-    "cacheWrite1hTokens": 223988,
-    "cacheReadTokens": 17215764,
-    "outputTokens": 74678,
-    "thinkingTokens": 20042,
-    "responses": 90,
-    "costUsd": 8.30216236
+    "cacheWrite1hTokens": 238574,
+    "cacheReadTokens": 20722165,
+    "outputTokens": 82473,
+    "thinkingTokens": 21843,
+    "responses": 104,
+    "costUsd": 9.257339900000002
   },
   "estimate": {
-    "at": "2026-12-28T15:51:06.475Z",
+    "at": "2026-12-28T16:30:57.102Z",
     "subjectLine": "refactor: land the schema renames over a moved main",
     "parts": [
       {
@@ -20,10 +20,10 @@
         "comment": "six conflicted files and a handful of incoming schemas to rename to a settled convention, then the checks: routine merge work that needs knowing the codebase, not designing in it"
       },
       {
-        "hours": 0.5,
+        "hours": 1.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "someone senior has to read a 190-file rename against what main changed and say it is safe to land"
+        "comment": "someone senior has to read a 190-file rename against what main changed and say it is safe to land, and tell a rehearsal broken by main's frame pacing from one broken by the rename"
       }
     ],
     "comment": null
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkCtTrzeaxgCFrxQUkr",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:42:57.523Z",
-  "lastResponseAt": "2026-12-28T16:30:32.897Z",
+  "lastResponseAt": "2026-12-28T16:36:48.249Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 85,
+    "inputTokens": 107,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 223988,
-    "cacheReadTokens": 9420068,
-    "outputTokens": 28965,
-    "thinkingTokens": 5689,
-    "responses": 45,
-    "costUsd": 4.2555575999999995
+    "cacheWrite1hTokens": 238574,
+    "cacheReadTokens": 12913225,
+    "outputTokens": 35920,
+    "thinkingTokens": 7490,
+    "responses": 57,
+    "costUsd": 5.210064999999998
   },
   "subagents": {
     "inputTokens": 65,
@@ -79,43 +79,43 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 11814,
+      "inputTokens": 11836,
       "cacheWrite5mTokens": 313157,
-      "cacheWrite1hTokens": 223988,
-      "cacheReadTokens": 17162788,
-      "outputTokens": 73132,
-      "thinkingTokens": 20042,
-      "responses": 82,
-      "costUsd": 8.3007246
+      "cacheWrite1hTokens": 238574,
+      "cacheReadTokens": 20655945,
+      "outputTokens": 80087,
+      "thinkingTokens": 21843,
+      "responses": 94,
+      "costUsd": 9.255232000000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 1350,
+      "inputTokens": 2527,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 52976,
-      "outputTokens": 1546,
+      "cacheReadTokens": 66220,
+      "outputTokens": 2386,
       "thinkingTokens": 0,
-      "responses": 8,
-      "costUsd": 0.0014377600000000002
+      "responses": 10,
+      "costUsd": 0.0021079000000000002
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 90,
-    "matched": 78,
-    "matchedTableUsd": 7.948045800000001,
-    "matchedEventUsd": 7.948045800000002,
+    "events": 104,
+    "matched": 90,
+    "matchedTableUsd": 8.902553200000002,
+    "matchedEventUsd": 8.902553200000003,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 1350,
+        "inputTokens": 2527,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 52976,
-        "outputTokens": 1546,
+        "cacheReadTokens": 66220,
+        "outputTokens": 2386,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.0014377600000000002
+        "responses": 10,
+        "costUsd": 0.0021079000000000002
       },
       "prompt_suggestion": {
         "inputTokens": 1617,
@@ -138,7 +138,7 @@
         "costUsd": 0.220972
       }
     },
-    "lastAt": "2026-12-28T16:30:32.911Z"
+    "lastAt": "2026-12-28T16:36:51.714Z"
   },
   "operatorWords": {
     "chat": 18,
@@ -148,7 +148,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 121,
     ".ts": 381,
     ".json": -1,
     ".tsx": 0
