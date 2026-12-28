@@ -1,0 +1,140 @@
+{
+  "total": {
+    "inputTokens": 167,
+    "cacheWrite5mTokens": 210802,
+    "cacheWrite1hTokens": 534753,
+    "cacheReadTokens": 19421998,
+    "outputTokens": 102963,
+    "thinkingTokens": 33187,
+    "responses": 87,
+    "costUsd": 11.276361600000003
+  },
+  "estimate": {
+    "at": "2026-12-28T19:03:38.860Z",
+    "subjectLine": "refactor: cut every folder masd:clusters flagged, drop its frozen list",
+    "parts": [
+      {
+        "hours": 28.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "naming cohesive parts for some thirty units, and spotting where the code rather than the folder was in the wrong place, is a design call"
+      },
+      {
+        "hours": 14.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "moving several hundred files, rewriting barrels and comparing pictures is routine but long"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 76,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 290426,
+      "cacheReadTokens": 10231097,
+      "outputTokens": 53929,
+      "thinkingTokens": 20071,
+      "responses": 41,
+      "costUsd": 5.448511399999999
+    }
+  },
+  "sessionId": "c7b0ed08-0798-5eb6-8cdd-b427c390169b",
+  "branch": "claude/empty-the-clusters-list-1xs3dg",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Cut the 21 folders frozen in `scripts/masd-clusters-allowlist.json` and then remove that list, so `pnpm masd:clusters` is green with nothing exempted. This bran…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKohVmA4Jjj9yYHmmj2",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T18:48:05.946Z",
+  "lastResponseAt": "2026-12-28T19:27:16.299Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 149,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 534753,
+    "cacheReadTokens": 18373598,
+    "outputTokens": 93597,
+    "thinkingTokens": 30568,
+    "responses": 78,
+    "costUsd": 9.825279600000004
+  },
+  "subagents": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 210802,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1048400,
+    "outputTokens": 9366,
+    "thinkingTokens": 2619,
+    "responses": 9,
+    "costUsd": 1.4510819999999998
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 167,
+      "cacheWrite5mTokens": 210802,
+      "cacheWrite1hTokens": 534753,
+      "cacheReadTokens": 19421998,
+      "outputTokens": 102963,
+      "thinkingTokens": 33187,
+      "responses": 87,
+      "costUsd": 11.276361600000003
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T19:04:55.616Z",
+      "trigger": "auto",
+      "compactedFrom": 353483,
+      "summaryChars": 16379,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/real-painter/clouds/march/ui/clouds-cirrus.wgsl",
+        "endedAt": "2026-12-28T19:25:58.904Z",
+        "contextTokens": 210806,
+        "spend": {
+          "inputTokens": 81,
+          "cacheWrite5mTokens": 190082,
+          "cacheWrite1hTokens": 226533,
+          "cacheReadTokens": 8116703,
+          "outputTokens": 47726,
+          "thinkingTokens": 12865,
+          "responses": 42,
+          "costUsd": 5.340858600000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 118,
+    ".yml": 0,
+    ".txt": 808,
+    ".json": -23,
+    ".ts": 1201,
+    ".scss": 15,
+    ".tsx": 7,
+    ".wgsl": 1
+  }
+}
