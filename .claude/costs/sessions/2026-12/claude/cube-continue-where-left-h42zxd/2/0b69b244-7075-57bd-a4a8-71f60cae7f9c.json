@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 115,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 388107,
-    "cacheReadTokens": 10277229,
-    "outputTokens": 71605,
-    "thinkingTokens": 24523,
-    "responses": 54,
-    "costUsd": 6.592861800000001
+    "inputTokens": 236,
+    "cacheWrite5mTokens": 271577,
+    "cacheWrite1hTokens": 754249,
+    "cacheReadTokens": 26109200,
+    "outputTokens": 171861,
+    "thinkingTokens": 68780,
+    "responses": 119,
+    "costUsd": 16.051881
   },
   "estimate": {
     "at": "2026-12-25T23:30:10.125Z",
@@ -45,48 +45,50 @@
     }
   },
   "sessionId": "0b69b244-7075-57bd-a4a8-71f60cae7f9c",
-  "branch": "claude/masd-clusters-loose-files-1xs3dg",
+  "branch": "claude/cube-continue-where-left-h42zxd",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "`pnpm masd:clusters` (`scripts/masd-clusters.ts`) has a blind spot. Read `.claude/rules/masd.md` and `scripts/masd-check.README.md` first. **The hole.** In `uni…",
   "prs": [
+    306,
+    340,
     341
   ],
   "url": "https://claude.ai/code/session_016Z4TKoEa26kZzLd1rBQXXD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T23:22:01.389Z",
-  "lastResponseAt": "2026-12-28T13:17:43.666Z",
+  "lastResponseAt": "2026-12-28T13:52:32.704Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 6.8083518000000005,
   "ownTurns": {
-    "inputTokens": 115,
+    "inputTokens": 195,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 388107,
-    "cacheReadTokens": 10277229,
-    "outputTokens": 71605,
-    "thinkingTokens": 24523,
-    "responses": 54,
-    "costUsd": 6.592861800000001
+    "cacheWrite1hTokens": 754249,
+    "cacheReadTokens": 21884433,
+    "outputTokens": 135692,
+    "thinkingTokens": 47770,
+    "responses": 97,
+    "costUsd": 13.1254986
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 41,
+    "cacheWrite5mTokens": 271577,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 4224767,
+    "outputTokens": 36169,
+    "thinkingTokens": 21010,
+    "responses": 22,
+    "costUsd": 2.9263824
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 115,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 388107,
-      "cacheReadTokens": 10277229,
-      "outputTokens": 71605,
-      "thinkingTokens": 24523,
-      "responses": 54,
-      "costUsd": 6.592861800000001
+      "inputTokens": 236,
+      "cacheWrite5mTokens": 271577,
+      "cacheWrite1hTokens": 754249,
+      "cacheReadTokens": 26109200,
+      "outputTokens": 171861,
+      "thinkingTokens": 68780,
+      "responses": 119,
+      "costUsd": 16.051881
     }
   },
   "warnings": [],
@@ -119,21 +121,61 @@
           "Read": 1
         },
         "estimatedTokens": 5570,
-        "estimatedUsd": 0.06996640000000001
+        "estimatedUsd": 0.0799924
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-28T13:20:54.713Z",
+      "trigger": "auto",
+      "compactedFrom": 349583,
+      "summaryChars": 14582,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/features/account/model/account.ts",
+        "endedAt": "2026-12-28T13:25:02.538Z",
+        "contextTokens": 249647,
+        "spend": {
+          "inputTokens": 29,
+          "cacheWrite5mTokens": 232616,
+          "cacheWrite1hTokens": 101503,
+          "cacheReadTokens": 2014355,
+          "outputTokens": 23819,
+          "thinkingTokens": 15837,
+          "responses": 15,
+          "costUsd": 2.8544710000000006
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 501,
-    "review": 0,
+    "chat": 550,
+    "review": 92,
     "threads": 0
   },
-  "reviewPosts": {},
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABg_jbHQ": 20,
+    "PRR_kwDOQXZBKM8AAAABhAIyYQ": 18,
+    "PRR_kwDOQXZBKM8AAAABhKuXTw": 18,
+    "IC_kwDOQXZBKM8AAAABy1T61Q": 9,
+    "PRR_kwDOQXZBKM8AAAABeZkkrg": 9,
+    "PRR_kwDOQXZBKM8AAAABhQNlwg": 9,
+    "PRR_kwDOQXZBKM8AAAABhRtH8Q": 9
+  },
   "threadPosts": {},
   "branchLines": {
-    ".md": 266,
-    ".ts": 51
+    ".md": 155,
+    ".ts": 389,
+    ".yaml": 0,
+    ".tsx": -11,
+    ".json": 17
   }
 }
