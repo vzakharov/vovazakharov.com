@@ -1,0 +1,88 @@
+{
+  "total": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 173834,
+    "cacheReadTokens": 2679995,
+    "outputTokens": 15886,
+    "thinkingTokens": 6710,
+    "responses": 16,
+    "costUsd": 2.244539
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T03:32:20.391Z",
+    "contextTokens": 128360,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65293,
+      "cacheReadTokens": 271347,
+      "outputTokens": 1358,
+      "thinkingTokens": 12,
+      "responses": 3,
+      "costUsd": 0.6038053999999999
+    }
+  },
+  "sessionId": "00b1b78c-537f-5cac-8d97-fe32c2c3d726",
+  "branch": "claude/cube-frame-pacing-zcrnf0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-frame-pacing-zcrnf0 — draft PR open with the 60 fps cap and the pause fix; waiting on the operator's meter readings and the indoor-resol…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKEZQWYj85vzfZkKsbZ",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T03:32:01.819Z",
+  "lastResponseAt": "2026-12-28T03:35:13.564Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 173834,
+    "cacheReadTokens": 2679995,
+    "outputTokens": 15886,
+    "thinkingTokens": 6710,
+    "responses": 16,
+    "costUsd": 2.244539
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 37,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 173834,
+      "cacheReadTokens": 2679995,
+      "outputTokens": 15886,
+      "thinkingTokens": 6710,
+      "responses": 16,
+      "costUsd": 2.244539
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 55,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 191,
+    ".json": 11,
+    ".tsx": 68,
+    ".ts": 212
+  }
+}

@@ -144,27 +144,12 @@ export function CubeCanvas({
   const told = useTold();
   const { altered, purse, gift } = told;
   const sceneRef = useRef<Walk | null>(null);
-<<<<<<< HEAD
-  /** Counts the browser's steps through history, each a walk from its URL. */
-  const [visit, setVisit] = useState(0);
-  // Stable, so the meter's window does not restart on every render here.
-  const passTimes = useCallback(
-    () => sceneRef.current?.passTimes() ?? null,
-    [],
-  );
-  const timing = useCallback((on: boolean) => {
-    sceneRef.current?.timing(on);
-  }, []);
-  const frames = useCallback(() => sceneRef.current?.frames() ?? 0, []);
-  const here = useCallback(() => sceneRef.current?.here() ?? null, []);
-=======
   const lots = useLots(altered, viewer, sceneRef);
   const whose = { ...pick(altered, 'sold'), viewer };
   const { open: openOffer, sale } = useOffer(whose, denials, hold);
   const { offer, onClose: closeOffer } = sale;
   const { visit, goOn } = useVisit({ gone });
   const { here, ...timed } = useSceneReads(sceneRef);
->>>>>>> origin/main
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
@@ -213,21 +198,12 @@ export function CubeCanvas({
             openInventory,
             carry,
             setFree,
-<<<<<<< HEAD
-            open: (signed) => {
-              offeringRef.current = true;
-              setOffer(signed);
-            },
-            offering: () => offeringRef.current || pausedRef.current,
-            paused: () => pausedRef.current,
-=======
             open: openOffer,
             signIn: openAccount,
             jot,
             offering: isHeld,
             setDying,
             rise: goOn,
->>>>>>> origin/main
           },
         );
         sceneRef.current = begun;
@@ -289,44 +265,6 @@ export function CubeCanvas({
   }
   return (
     <>
-<<<<<<< HEAD
-      <canvas
-        ref={canvasRef}
-        className={classes['cube']}
-        aria-label={label}
-        tabIndex={0}
-      />
-      {floor !== null && (
-        <p className={classes['floor']} aria-live="polite">
-          {fillSlots(floorLine, { floor })}
-        </p>
-      )}
-      {touch && free && !paused && (
-        <button type="button" className={classes['menu']} onClick={onMenu}>
-          {tapped.menu}
-        </button>
-      )}
-      <FrameRate {...{ passTimes, timing, frames }} />
-      <Atlas {...{ here, touch }} copy={hints.atlas} />
-      <p className={classes['hint']} aria-live="polite">
-        {pill === 'ask'
-          ? fillSlots(hints.pill.ask, {
-              yes: answerKey('yes', touch ? tapped.answers.yes : 'Y'),
-              no: answerKey('no', touch ? tapped.answers.no : 'N'),
-            })
-          : pill === null
-            ? offer === null
-              ? pressHint
-              : ''
-            : hints.pill[pill]}
-      </p>
-      {touch && !toldControls && free && (
-        <TouchControls
-          copy={controls}
-          onShown={() => {
-            setToldControls(true);
-          }}
-=======
       {drawn}
       {veil}
       {/* What is told over the walk gives way to the sheet, which is seen over it too. */}
@@ -354,7 +292,6 @@ export function CubeCanvas({
           isHome={visit.start?.ashore === null}
           copy={toldCopy}
           onThanked={world.thanked}
->>>>>>> origin/main
         />
         {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
         {isSeated ? (

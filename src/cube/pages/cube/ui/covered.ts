@@ -1,7 +1,10 @@
-/** How many screens hide the whole walk now. */
+/** How many screens are over the whole walk now. */
 let covers = 0;
 
-/** Says that the walk is hidden from edge to edge, until the answer is called. */
+/**
+ * Says that a screen is over the walk from edge to edge, hiding it or, as the
+ * pause menu does, showing its last frame dimmed, until the answer is called.
+ */
 export function cover(): () => void {
   covers += 1;
   return () => {
@@ -9,5 +12,9 @@ export function cover(): () => void {
   };
 }
 
-/** Whether nothing of the walk is seen, and so none of it need be drawn. */
+/**
+ * Whether nothing new of the walk need be seen, and so none of it drawn, nor
+ * its canvas resized, which would clear the last frame. The walk itself goes
+ * on: its frames keep the world in reach and heard.
+ */
 export const isCovered = (): boolean => covers > 0;

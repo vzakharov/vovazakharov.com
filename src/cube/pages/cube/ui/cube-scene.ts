@@ -53,15 +53,9 @@ import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
 
 /**
-<<<<<<< HEAD
  * Draws the cube into `canvas` from `options.start`, every animation frame
  * its pace lets through, moving the eye by `options.onFrame` and rebuilding
- * the mesh whenever the eye's room changes or `refresh` says a purchase has.
-=======
- * Draws the cube into `canvas` every animation frame from `options.start`,
- * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says the world has.
->>>>>>> origin/main
+ * the mesh whenever the eye's room changes or `refresh` says the world has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -77,7 +71,6 @@ export function mountCube(
     onHeard,
     offHook,
     now,
-    paused,
     onError,
     onUnsupported,
   }: CubeOptions,
@@ -277,6 +270,7 @@ export function mountCube(
         : null,
       ...clock,
     });
+    drawn += 1;
     // Of the world as told so far, with everybody who is in it.
     if (key === meshKey(at) && (others?.met() ?? true)) {
       firstFrame.resolve();
@@ -284,13 +278,13 @@ export function mountCube(
   };
 
   const resize = (): void => {
-    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
+    if (!isCovered()) fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
   // A frame passed over moves nothing, so the next one moves the eye by all
-  // the time since the last drawn.
+  // the time since the last.
   const tick = (time: number): void => {
-    if (paused() || !pace.due(time)) {
+    if (!pace.due(time)) {
       frame = requestAnimationFrame(tick);
       return;
     }
@@ -312,7 +306,6 @@ export function mountCube(
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
     resize();
     render();
-    drawn += 1;
     frame = requestAnimationFrame(tick);
   };
 

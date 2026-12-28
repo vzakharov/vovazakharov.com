@@ -1,11 +1,7 @@
 export { cover } from './cover';
 export { COVER } from './cover.shader.generated';
-<<<<<<< HEAD
-export { createHalver, type MipChain } from './mips';
-export { createPace } from './pace';
-=======
 export { createHalver, levelsOf, type MipChain } from './mips';
->>>>>>> origin/main
+export { createPace } from './pace';
 export {
   createPassTimer,
   heldTiming,

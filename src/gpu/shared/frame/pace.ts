@@ -22,8 +22,8 @@ const medianOf = (values: readonly number[]): number =>
 export type Pace = {
   /**
    * Whether the animation frame at `time` is one to draw; asked at most once
-   * for each, in order. A stretch it is not asked about, as a paused loop or
-   * a hidden tab leaves, costs it nothing.
+   * for each, in order. A stretch it is not asked about, as a hidden tab
+   * leaves, costs it nothing.
    */
   due: (time: number) => boolean;
 };

@@ -58,7 +58,7 @@ export function FrameRate({
     const tick = (time: number) => {
       const spent = time - since;
       if (spent >= WINDOW) {
-        // A walk begun anew counts from none; a paused one draws none.
+        // A walk begun anew counts from none; a covered one draws none.
         const drawn = Math.max(0, frames() - counted);
         setReading({
           fps: (drawn * 1000) / spent,

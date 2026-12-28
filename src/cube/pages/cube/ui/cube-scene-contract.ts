@@ -63,16 +63,8 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 /** Has the room whose phone is in the player's hand, null where none is. */
 export type WithOffHook = { offHook: () => Room | null };
 
-/** Whether the walk is paused: no frame moves the eye or is drawn while it is. */
-export type Pausable = { paused: () => boolean };
-
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
-<<<<<<< HEAD
-  Pausable & {
-    start: Pose;
-    onFrame: FrameHook;
-=======
   WithAltered &
   WithOffHook &
   WithVisitors &
@@ -83,38 +75,26 @@ export type CubeOptions = Building &
     onFrame: FrameHook;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */
     onUnsupported: () => void;
->>>>>>> origin/main
     /**
      * Every frame, what the rooms in view are sounding at its instant, and
      * where the eye drawn is: the outside eye when it is outside.
      */
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
-<<<<<<< HEAD
-    /** The instant a frame is drawn at, in milliseconds since the epoch. */
-    now: () => number;
-    /** Hears that the browser has no WebGPU; nothing is drawn then. */
-    onUnsupported: () => void;
   };
 
 /** What a frame meter reads of a loop: how many frames it has drawn so far. */
 export type Counted = { frames: () => number };
-=======
-  };
 
 /** Rebuilds the mesh once the world has changed what it draws. */
 export type Refreshing = { refresh: () => void };
->>>>>>> origin/main
 
 /**
  * The play hook's calls, which the page also drives itself; the GPU's time per
  * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
-<<<<<<< HEAD
 export type CubeScene = ScenePlay &
   Drawing &
   Counted &
   Hinting &
-  Charting & { refresh: () => void };
-=======
-export type CubeScene = ScenePlay & Drawing & Hinting & Charting & Refreshing;
->>>>>>> origin/main
+  Charting &
+  Refreshing;

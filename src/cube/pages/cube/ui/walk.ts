@@ -39,49 +39,12 @@ import {
 import { openArcade } from './arcade';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
-<<<<<<< HEAD
-import type { CubeScene, Pausable } from './cube-scene-contract';
-=======
->>>>>>> origin/main
 import { hear } from './hearing';
 import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
 import { reaching } from './reaching';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
-<<<<<<< HEAD
-
-/**
- * What a press of the hand does where the body stands, a sign aside, what
- * the body has just found there, or the key that runs.
- */
-export type Way = 'wake' | 'climb' | 'gone' | 'run';
-
-/** The scene walked, which a button on screen can answer a question in. */
-export type Walk = CubeScene & { answer: (said: Said) => void };
-
-/** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
-const RUN_TOLD_FROM = 3;
-const RUN_TOLD_FOR = 6;
-
-/**
- * `open` hears a press on a sign in reach; `offering` whether one is open.
- * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
- * whether the body answers the controls, neither asleep nor in a scene.
- */
-export type Hooks = Pausable & {
-  setFloor: (n: number | null) => void;
-  setFailure: (error: Error) => void;
-  setMissing: (missing: boolean) => void;
-  setInReach: (kind: SignKind | null) => void;
-  setDoor: (faced: boolean) => void;
-  setWay: (way: Way | null) => void;
-  setPill: (prompt: PillPrompt | null) => void;
-  setFree: (free: boolean) => void;
-  open: (offer: Signed) => void;
-  offering: () => boolean;
-};
-=======
 import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
@@ -89,7 +52,6 @@ import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
 import { walkSheet } from './walk-sheet';
 import { worldHand } from './world-hand';
->>>>>>> origin/main
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
@@ -122,15 +84,11 @@ export function walk(
     signIn,
     jot,
     offering,
-<<<<<<< HEAD
-    paused,
-=======
     laid,
     setSheetHeld,
     drawnOn,
     spend,
     ...deathly
->>>>>>> origin/main
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure, offering);
@@ -398,7 +356,6 @@ export function walk(
       if (!abroad.isOut()) hearing?.rooms(heard, near, player.pose, nowMs);
     },
     now,
-    paused,
     onError: setFailure,
     onUnsupported: () => {
       setMissing(true);
