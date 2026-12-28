@@ -1,8 +1,8 @@
 import {
   PACED_RATE,
   type PassTimes,
-  type Timeable,
   type Timed,
+  type TimedGpu,
 } from '@/gpu/shared/frame';
 
 import type { FrameStage } from './frame-stages';
@@ -80,7 +80,7 @@ const totalOf = (times: PassTimes<FrameStage>): number =>
  * before its first stage goes untimed: the sky's clouds, and the rooms past a
  * portal.
  */
-export function autoQuality(gpu: Timed<FrameStage> & Timeable) {
+export function autoQuality(gpu: TimedGpu<FrameStage>) {
   let steps = createSteps();
   let times: PassTimes<FrameStage> | null = null;
   let since = performance.now();

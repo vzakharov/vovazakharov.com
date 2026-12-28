@@ -32,7 +32,7 @@ export type Timed<S extends string> = TimingSwitch & {
   passTimes: () => PassTimes<S> | null;
 };
 
-export type Timeable = {
+export type TimedGpu<S extends string> = Timed<S> & {
   /** Whether the GPU can time passes; taken to until there is one to ask. */
   canTime: () => boolean;
 };
@@ -97,7 +97,7 @@ export const timesLine = <S extends string>(
 /** `timer` as a meter reads it, or nothing to read where there is none. */
 export const timedOf = <S extends string>(
   timer: PassTimer<S> | null,
-): Timed<S> & Timeable => ({
+): TimedGpu<S> => ({
   canTime: () => timer !== null,
   passTimes: () => timer?.take() ?? null,
   timing: (on) => {
@@ -110,9 +110,9 @@ export const timedOf = <S extends string>(
  * handed on to the drawing `settle` is given once it is.
  */
 export function heldTiming<S extends string>(
-  drawing: () => (Timed<S> & Timeable) | null,
+  drawing: () => TimedGpu<S> | null,
 ): {
-  timed: Timed<S> & Timeable;
+  timed: TimedGpu<S>;
   settle: (made: Timed<S>) => void;
 } {
   let on = false;

@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { Timeable, Timed } from '@/gpu/shared/frame';
+import type { Timed, TimedGpu } from '@/gpu/shared/frame';
 
 import { installConsole } from '@/cube/shared/console';
 
@@ -45,7 +45,7 @@ export type Quality = CanDispose &
  * too, drawn at the level `autoQuality` finds by `gpu` instead, until it is
  * turned off or the key takes over.
  */
-export function keyedQuality(gpu: Timed<FrameStage> & Timeable): Quality {
+export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
   const auto = autoQuality(gpu);
   let level: Level = 'high';
   let sized: Level = 'high';

@@ -6,8 +6,8 @@ export {
   createPassTimer,
   heldTiming,
   type PassTimes,
-  type Timeable,
   type Timed,
+  type TimedGpu,
   timedOf,
   timesLine,
 } from './pass-timer';
