@@ -24,6 +24,7 @@ pnpm check:masd                 # the app graph, slices across apps │
 pnpm masd:clusters              # no slice hiding a sub-slice   │
 pnpm check:cycles               # madge: no import cycle in src/ │
 pnpm check:poison               # runtime axes across import chains │
+pnpm check:shaders              # every shader, on a real compiler │
 pnpm type-overlap               # scripts/type-overlap-check.ts │
 pnpm knip                       # unused files, exports, deps   │
 pnpm check:mantine-styles       # rendered classes vs. imports  │
@@ -69,7 +70,7 @@ they take, and each passes quietly without it. It vets the **pushed** head and
 refuses a tree that differs from it. Against the whole list run in one container
 it halves the wall clock.
 
-Nineteen things about that list are deliberate:
+Twenty things about that list are deliberate:
 
 - **`pnpm build` is the only check that covers the app itself.** The suite
   reaches no page (CLAUDE.md § "Testing"), so the static-export build is what
@@ -189,10 +190,15 @@ Nineteen things about that list are deliberate:
   **Publishing the PDFs stays out of vet**: each lane prints that site's PDFs
   fresh after its own build, so the manifest a check would hash against lives in
   that lane's cache rather than in the tree.
-- **`content:pdf vova --cv-pages` is the one check that runs a browser**, and
-  only when the CV changed. It prints every CV edition from the export the build
-  just wrote into the OS temp directory and fails one past `CV_PAGE_CEILING`,
-  because a CV that grows a page shows nowhere else before the deploy prints it.
+- **`pnpm check:shaders` is what compiles the WGSL**, which every other check
+  reads as text: a shader that cannot compile builds, passes the suite and draws
+  nothing. It finds the modules itself, so a new one is covered unlisted. It
+  runs a browser on SwiftShader's WebGPU, which needs no GPU, and writes only
+  the browser it settled on, under `tmp/`.
+- **`content:pdf vova --cv-pages` runs a browser too**, and only when the CV
+  changed. It prints every CV edition from the export the build just wrote into
+  the OS temp directory and fails one past `CV_PAGE_CEILING`, because a CV that
+  grows a page shows nowhere else before the deploy prints it.
   `src/vova/scripts/render-pdf.ts`'s header says how an unchanged CV skips the
   print.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in

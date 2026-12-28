@@ -2,6 +2,18 @@
   "pr": 344,
   "verdicts": [
     {
+      "comment": 5077957759,
+      "about": "Compile every shader the cube and the island use, and run that in vet",
+      "verdict": 1,
+      "why": "Taken in the session with \"ok\", once told it would not make the vet run longer; asked for it in the PR already open rather than one of its own."
+    },
+    {
+      "comment": 5077957823,
+      "about": "Keep the folder-cutting tool as pnpm masd:cut",
+      "verdict": 0.1,
+      "why": "Turned down with \"let's skip then\", once told the tool only moves files by a list somebody else writes and that small cuts are as quick by hand."
+    },
+    {
       "comment": 5079167805,
       "about": "Have stylelint refuse a blanket * in a page's styles unless in :where()",
       "verdict": 1,

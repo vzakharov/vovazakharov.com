@@ -1,19 +1,25 @@
 Proposed squash body:
 
 ```
-A page's `* { min-width: 0 }` weighs as much as a component's one
-class, so which of them wins hangs on the order the stylesheets load
-in. Moving files changed that order and shrank the race's button, and
-only comparing pictures showed it.
+Two breaks that #344 made passed every check, and pictures alone gave
+them away. Vet now catches both.
 
-Stylelint now refuses a descendant `*` in a CSS module unless all that
-precedes it is `:where()`, which leaves it weighing nothing. The
-arcade hall's reset moves there; hide-and-seek's, already weightless,
-is written flat so the rule can read it. The print sheet's footer
-keeps one exemption, since its `*` is there to outrank print.scss.
+An ice cloud's shader lost an argument and could not compile, while
+every check read WGSL as text. `pnpm check:shaders` puts all of it
+through a headless browser's WebGPU, in seconds: the cube's floors and
+outdoors as they are drawn, and every other module over its imports.
+It finds the modules itself, so a new shader is covered unlisted. It
+replaces `shaders:cube`, which knew the cube alone and ran by hand.
 
-It holds `*` alone: a reset on a tag such as `p` reads like ordinary
-styling. Pages look as they did.
+A page's `* { min-width: 0 }` weighed as much as a component's one
+class, so the order the stylesheets load in picked the winner, and
+moving files shrank the race's button. Stylelint refuses a descendant
+`*` in a CSS module unless all that precedes it is `:where()`, which
+leaves it weighing nothing. The print sheet's footer keeps one
+exemption, since its `*` is there to outrank print.scss. A reset on a
+tag such as `p` still reads like ordinary styling.
+
+Pages look as they did.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

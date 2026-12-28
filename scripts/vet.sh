@@ -185,6 +185,7 @@ source_checks=(
   clusters='pnpm masd:clusters'
   cycles='pnpm check:cycles'
   poison='pnpm check:poison'
+  shaders='pnpm check:shaders'
   type-overlap='pnpm type-overlap'
   knip='pnpm knip'
   typography='pnpm check:typography'
