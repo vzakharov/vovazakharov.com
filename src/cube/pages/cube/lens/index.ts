@@ -1,3 +1,10 @@
+/**
+ * The eye a frame is seen by: its view, the room it is reckoned from, how used
+ * it is to daylight, how lost in a game, the fire that lights what it sees, and
+ * the lens it has outdoors. A floor's own lens is `theme`'s; what moves the eye
+ * is `play`'s and `player`'s.
+ */
+
 export {
   absorbedAfter,
   absorbedNow,
