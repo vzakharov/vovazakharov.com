@@ -21,15 +21,18 @@ import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
+import { cabinetForTwo, standing } from '@/cube/scripts/lib/cabinets';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('together');
 
+/** How far from the glass both stand, and how far round it the watcher does. */
+const [OFF, ASKEW] = [0.34, 0.75];
+
 /** The machine played, on the arcade floor. */
-const CABINET = cabinetOf(10, Number(flag('nth') ?? 0));
+const CABINET = cabinetForTwo(10, Number(flag('nth') ?? 0), OFF, ASKEW);
 
 /** What the stick and button do, by the key held and for how many of the world's milliseconds. */
 const MOVES = [
@@ -59,9 +62,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await inTurn([plays, watches], async ({ send }) => {
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   });
-  await plays.standAt(standing(CABINET, 0.34));
-  // Near enough to be offered this machine, not the one next to it.
-  const beside = standing(CABINET, 0.34, 0.75);
+  await plays.standAt(standing(CABINET, OFF));
+  const beside = standing(CABINET, OFF, ASKEW);
   await watches.standAt(beside);
   await reads(watches, 'to play');
 

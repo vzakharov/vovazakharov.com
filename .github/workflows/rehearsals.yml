@@ -16,10 +16,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: rehearsals-${{ github.ref_name }}
-  cancel-in-progress: true
-
 jobs:
   pick:
     runs-on: ubuntu-latest
