@@ -6,17 +6,18 @@ body:has(.page) {
   background: $deep;
 }
 
+// Of no weight, so a part's own style wins whichever sheet loads first.
+:where(.page) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
 .page {
   font:
     17px / 1.55 var(--font-figtree),
     system-ui,
     sans-serif;
   color: $ink;
-
-  * {
-    box-sizing: border-box;
-    min-width: 0;
-  }
 
   :focus-visible {
     outline: 3px solid #fff;
