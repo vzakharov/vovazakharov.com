@@ -10,13 +10,7 @@ import {
   readFloor,
   UNOWNED,
 } from './database';
-import {
-  isEmpty,
-  type Kept,
-  newTo,
-  type Seen,
-  type SwitchName,
-} from './sections';
+import { type Kept, newTo, type Seen, type SwitchName } from './sections';
 
 /**
  * What befell the page's things: the page `wrote` some; more `joined` them,
@@ -49,8 +43,8 @@ export type Keeping = {
   set: (name: SwitchName, on: boolean) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;
-  /** Merges a copy of `owner`'s things into this browser's. */
-  merge: (owner: Owner, kept: Kept) => Promise<void>;
+  /** Shows the page what `mergeKept` brought this browser of `owner`'s, of which `switches`. */
+  gain: (owner: Owner, switches: Kept['switches']) => void;
   /** Drops `kept` of `owner`'s from this browser, but what was set again since. */
   drop: (owner: Owner, kept: Kept) => Promise<void>;
   /** Keeps nothing the page does from here on: its player has left it. */
@@ -70,10 +64,11 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
     for (const listener of listeners) listener(event);
   };
 
-  /** Shows the page the switches of `kept`, but where it has set them later. */
-  const show = (kept: Kept): void => {
+  /** Shows the page the switches `kept`, but where it has set them later. */
+  const show = (kept: Kept['switches']): void => {
     const shown = { seen: [], switches: [...switches.values()] };
-    for (const row of newTo(shown, kept).switches) switches.set(row.name, row);
+    for (const row of newTo(shown, { seen: [], switches: kept }).switches)
+      switches.set(row.name, row);
   };
 
   /** Reads `owner`'s switches in, and has the page read their map anew. */
@@ -83,7 +78,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
   ): Promise<void> => {
     const kept = database && (await readAll(database, owner));
     if (whose !== owner) return;
-    if (kept !== undefined) show(kept);
+    if (kept !== undefined) show(kept.switches);
     tell('joined');
   };
 
@@ -150,11 +145,8 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
       const database = await opening.promise;
       return database === undefined ? null : readAll(database, owner);
     },
-    merge: async (owner, kept) => {
-      const database = await opening.promise;
-      if (database === undefined) return;
-      const gained = await mergeInto(database, owner, kept);
-      if (owner !== whose || isEmpty(gained)) return;
+    gain: (owner, gained) => {
+      if (owner !== whose) return;
       show(gained);
       tell('joined');
     },

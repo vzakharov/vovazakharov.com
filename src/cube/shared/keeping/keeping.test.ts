@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
+import { mergeKept } from './database';
 import {
   ANNA,
   BORIS,
@@ -92,13 +93,17 @@ describe('merging another copy in', () => {
     page.set('map', false);
     page.set('run', false);
     mock.timers.reset();
-    await page.merge(ANNA, {
+    const merged = await mergeKept(ANNA, {
       seen: [room(1), room(2)],
       switches: [
         { name: 'map', on: true, at: 999 },
         { name: 'run', on: true, at: 1001 },
       ],
     });
+    assert.ok(merged !== null);
+    assert.deepEqual(merged.held.seen, [room(1)]);
+    assert.deepEqual(merged.gained.seen, [room(2)]);
+    page.gain(ANNA, merged.gained.switches);
     assert.deepEqual(await roomsOf(page), [1, 2]);
     assert.equal(page.isOn('map'), false);
     assert.equal(page.isOn('run'), true);

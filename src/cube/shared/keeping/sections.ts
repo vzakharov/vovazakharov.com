@@ -96,5 +96,18 @@ export const newTo = (theirs: Kept, mine: Kept): Kept => ({
   ),
 });
 
+/** `kept` once it has taken `gained`, what `newTo` found new to it. */
+export const taking = (kept: Kept, gained: Kept): Kept => {
+  const isSetAnew = (name: SwitchName): boolean =>
+    gained.switches.some((row) => row.name === name);
+  return {
+    seen: [...kept.seen, ...gained.seen],
+    switches: [
+      ...kept.switches.filter(({ name }) => !isSetAnew(name)),
+      ...gained.switches,
+    ],
+  };
+};
+
 export const isEmpty = (kept: Kept): boolean =>
   Object.values(kept).every((rows) => rows.length === 0);

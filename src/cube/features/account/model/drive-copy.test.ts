@@ -16,6 +16,7 @@ import type { Opener } from '@/cube/entities/player';
 
 import { markOf } from './cube-key';
 import { driveCopy, type DriveState } from './drive-copy';
+import { united } from './drive-union';
 import { type FakeGoogle, fakeGoogle, REFRESH } from './google.test-kit';
 
 const KEY = 'k'.repeat(43);
@@ -45,9 +46,10 @@ async function annasPage(rooms: readonly number[] = []) {
   const keeping = await pageOf(ANNA);
   await keeping.see(rooms.map((x) => room(x)));
   const states: DriveState[] = [];
-  const copy = driveCopy(keeping, (state) => {
+  const tell = (state: DriveState): void => {
     states.push(state);
-  });
+  };
+  const copy = driveCopy(keeping, tell, united);
   return { keeping, copy, states };
 }
 
