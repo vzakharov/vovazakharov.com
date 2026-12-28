@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { z } from 'zod';
 
-import { unpack } from '@/cube/shared/console';
 import {
   ANNA,
   freshBrowser,
@@ -11,7 +9,12 @@ import {
 } from '@/cube/shared/keeping/index.test-only';
 
 import { type UnionAnswer, unitedAside } from './drive-union-aside';
-import { type FakeGoogle, fakeGoogle, TOKEN } from './google.test-kit';
+import {
+  type FakeGoogle,
+  fakeGoogle,
+  roomsInDrive,
+  TOKEN,
+} from './google.test-kit';
 
 const ASKED = { drive: TOKEN, player: ANNA, isLast: false };
 
@@ -54,10 +57,7 @@ describe('saving to Drive aside', () => {
       );
     });
     assert.deepEqual(await unitedAside(ASKED), { gained: null, both: null });
-    const { kept } = z
-      .object({ kept: z.string() })
-      .parse(JSON.parse(google.folder.get('local-kept.json') ?? ''));
-    assert.deepEqual(await unpack(kept), { seen: [room(1)], switches: [] });
+    assert.deepEqual(await roomsInDrive(google), [1]);
     assert.equal(reported.length, 1);
   });
 

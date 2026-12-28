@@ -1,4 +1,4 @@
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, Square } from '@/scene/shared/lib/plane';
 
 import { type Step, STEPS } from '@/cube/entities/world';
 
@@ -105,57 +105,72 @@ export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
   }
 }
 
+/** A stretch along a room's edge, off its middle, in shares of its side. */
+type Along = readonly [near: number, far: number];
+
+/** What lies `out` from the middle of `square` on `step`, over the stretch `along` that edge. */
+function over(
+  square: Square,
+  step: Step,
+  out: readonly [from: number, to: number],
+  along: Along,
+): Box {
+  const [from, to] = [Math.min(...along), Math.max(...along)];
+  const across = { from: 1 / 2 + from, to: 1 / 2 + to };
+  return reach(square, step, out, { across });
+}
+
+/**
+ * The light of `square` going out towards its edge on `step`, over the stretch
+ * `along` that edge: all round its near end where it `isRound`. It is cut `past`
+ * the edge, by a share of the side.
+ */
+export function dimmingOf(
+  square: Square,
+  step: Step,
+  along: Along,
+  { isRound = false, past = 0 } = {},
+): Dimming {
+  const { left, top, side } = square;
+  const [dx, dy] = step;
+  const aside = isRound ? along[0] : 0;
+  const at = (out: number): Point => ({
+    x: left + side * (1 / 2 + (dx === 0 ? aside : dx * out)),
+    y: top + side * (1 / 2 + (dy === 0 ? aside : dy * out)),
+  });
+  return {
+    ...over(square, step, [WHOLE, GONE + past], along),
+    whole: at(WHOLE),
+    gone: at(GONE),
+    isRound,
+  };
+}
+
 function fadeOf(
-  square: Shown['at'],
+  square: Square,
   run: readonly Shown[],
   step: Step,
   start: End,
   end: End,
 ): Fade {
-  const { left, top, side } = square;
-  const [dx, dy] = step;
-  // All in shares of a side, `out` from the first room's middle towards the edge and `along` it.
-  const at = (out: number, along: number): Point => ({
-    x: left + side * (1 / 2 + (dx === 0 ? along : dx * out)),
-    y: top + side * (1 / 2 + (dy === 0 ? along : dy * out)),
-  });
-  const between = (
-    out: readonly [from: number, to: number],
-    ...along: readonly [number, number]
-  ): Box => {
-    const [from, to] = [Math.min(...along), Math.max(...along)];
-    const across = { from: 1 / 2 + from, to: 1 / 2 + to };
-    return reach(square, step, out, { across });
-  };
+  const rim = (pixels: number) => pixels / square.side;
   const last = run.length - 1;
   const [first, final] = [ENDS[start.ends], ENDS[end.ends]];
   const lit = ({ trod }: WithTrod, from: number, to: number) => ({
     trod,
-    ...between([0, GONE], from, to),
+    ...over(square, step, [0, GONE], [from, to]),
   });
-  const dimmed: Dimming[] = [
-    {
-      ...between(
-        [WHOLE, GONE + RIM / side],
-        -first.cut - first.rim / side,
-        last + final.cut + final.rim / side,
-      ),
-      whole: at(WHOLE, 0),
-      gone: at(GONE, 0),
-      isRound: false,
-    },
-  ];
+  const cut = [
+    -first.cut - rim(first.rim),
+    last + final.cut + rim(final.rim),
+  ] as const;
+  const dimmed = [dimmingOf(square, step, cut, { past: rim(RIM) })];
   // Two dark edges meet in a crook; only the one down the map cuts it, or it would be cut twice.
-  if (dy === 0) {
+  if (step[1] === 0) {
     const crook = (isIn: boolean, along: number, way: number) => {
       if (!isIn) return;
-      const [near, far] = [along + way * GONE, along + way * (1 - WHOLE)];
-      dimmed.push({
-        ...between([WHOLE, GONE], near, far),
-        whole: at(WHOLE, near),
-        gone: at(GONE, near),
-        isRound: true,
-      });
+      const turn = [along + way * GONE, along + way * (1 - WHOLE)] as const;
+      dimmed.push(dimmingOf(square, step, turn, { isRound: true }));
     };
     crook(start.ends === 'crook', 0, -1);
     crook(end.ends === 'crook', last, 1);

@@ -1,9 +1,8 @@
-import type { Point, Square } from '@/scene/shared/lib/plane';
-
 import { type Step, STEPS } from '@/cube/entities/world';
 
 import {
   type Dimming,
+  dimmingOf,
   isDark,
   openAmong,
   type OpenTo,
@@ -56,15 +55,6 @@ function isRounded(
   return beyond !== undefined && isDark(beyond, stepBack(one));
 }
 
-/** The point `outs` from the middle of a square: so far on each step, in shares of its side. */
-const outFrom = (
-  { left, top, side }: Square,
-  ...outs: ReadonlyArray<readonly [Step, number]>
-): Point => ({
-  x: left + side * outs.reduce((x, [[dx], far]) => x + dx * far, 1 / 2),
-  y: top + side * outs.reduce((y, [[, dy], far]) => y + dy * far, 1 / 2),
-});
-
 /**
  * Where the light of the rooms `shown` goes out when each is lit whole: along
  * every side nobody has looked at, and round the end of such a side in the rooms
@@ -73,15 +63,9 @@ const outFrom = (
 export function* dimmedIn(shown: readonly Shown[]): Generator<Dimming> {
   const openTo = openAmong(shown);
   for (const room of shown) {
-    const deep = [LIT_TO, EDGE] as const;
     for (const [i, one] of STEPS.entries()) {
       if (isDark(room, one)) {
-        yield {
-          ...reach(room.at, one, deep, { across: WHOLE_SIDE }),
-          whole: outFrom(room.at, [one, LIT_TO]),
-          gone: outFrom(room.at, [one, EDGE]),
-          isRound: false,
-        };
+        yield dimmingOf(room.at, one, [-EDGE, EDGE]);
         continue;
       }
       // Each corner once, from the side a quarter turn before it.
@@ -91,17 +75,9 @@ export function* dimmedIn(shown: readonly Shown[]): Generator<Dimming> {
         isRounded(openTo, room, one, other) ||
         isRounded(openTo, room, other, one);
       if (!isCut) continue;
-      const [dx, dy] = other;
-      const across =
-        dx + dy > 0
-          ? { from: 1 / 2 + LIT_TO, to: 1 }
-          : { from: 0, to: 1 / 2 - LIT_TO };
-      yield {
-        ...reach(room.at, one, deep, { across }),
-        whole: outFrom(room.at, [one, LIT_TO], [other, EDGE]),
-        gone: outFrom(room.at, [one, EDGE], [other, EDGE]),
-        isRound: true,
-      };
+      const way = other[0] + other[1];
+      const corner = [way * EDGE, way * LIT_TO] as const;
+      yield dimmingOf(room.at, one, corner, { isRound: true });
     }
   }
 }
