@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 825,
-    "cacheWrite5mTokens": 1314254,
-    "cacheWrite1hTokens": 2153037,
-    "cacheReadTokens": 100911407,
-    "outputTokens": 627511,
-    "thinkingTokens": 241322,
-    "responses": 431,
-    "costUsd": 56.53136740000002
+    "inputTokens": 867,
+    "cacheWrite5mTokens": 1564514,
+    "cacheWrite1hTokens": 2163931,
+    "cacheReadTokens": 104942562,
+    "outputTokens": 659281,
+    "thinkingTokens": 259254,
+    "responses": 451,
+    "costUsd": 59.31161840000003
   },
   "estimate": {
-    "at": "2026-12-28T03:32:39.800Z",
+    "at": "2026-12-28T04:28:45.748Z",
     "subjectLine": "feat: move rooms and drawings to the new maze, rework the cube's map",
     "parts": [
       {
-        "hours": 11.0,
+        "hours": 13.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Two one-shot migrations of paid-for data need the sale rules replayed and proved on real ledgers; the map has to drop everything the maze decides yet read three older kinds of record, ask the maze within a frame's budget, and tell which game a machine holds."
+        "comment": "Two one-shot migrations of paid-for data need the sale rules proved on real ledgers; the map drops what the maze decides yet reads three older kinds of record; the Drive save's freezes are to be found in a recording and moved off the page's thread with no walk lost."
       },
       {
         "hours": 1.0,
@@ -60,39 +60,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T04:28:31.882Z",
+  "lastResponseAt": "2026-12-28T04:33:16.749Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 587,
+    "inputTokens": 595,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2153037,
-    "cacheReadTokens": 75640840,
-    "outputTokens": 455232,
-    "thinkingTokens": 161451,
-    "responses": 310,
-    "costUsd": 41.45945200000003
+    "cacheWrite1hTokens": 2163931,
+    "cacheReadTokens": 76708292,
+    "outputTokens": 459287,
+    "thinkingTokens": 161930,
+    "responses": 314,
+    "costUsd": 41.84122640000003
   },
   "subagents": {
-    "inputTokens": 238,
-    "cacheWrite5mTokens": 1314254,
+    "inputTokens": 272,
+    "cacheWrite5mTokens": 1564514,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 25270567,
-    "outputTokens": 172279,
-    "thinkingTokens": 79871,
-    "responses": 121,
-    "costUsd": 15.071915399999998
+    "cacheReadTokens": 28234270,
+    "outputTokens": 199994,
+    "thinkingTokens": 97324,
+    "responses": 137,
+    "costUsd": 17.470392
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 825,
-      "cacheWrite5mTokens": 1314254,
-      "cacheWrite1hTokens": 2153037,
-      "cacheReadTokens": 100911407,
-      "outputTokens": 627511,
-      "thinkingTokens": 241322,
-      "responses": 431,
-      "costUsd": 56.53136740000002
+      "inputTokens": 867,
+      "cacheWrite5mTokens": 1564514,
+      "cacheWrite1hTokens": 2163931,
+      "cacheReadTokens": 104942562,
+      "outputTokens": 659281,
+      "thinkingTokens": 259254,
+      "responses": 451,
+      "costUsd": 59.31161840000003
     }
   },
   "warnings": [],
@@ -304,10 +304,12 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 64,
+        "estimatedUsd": 0.000512
       },
       "billedUsd": null
     }
@@ -322,7 +324,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 534,
-    ".ts": 4466,
+    ".ts": 4613,
     ".sql": 173,
     ".js": 4,
     ".yaml": 108,

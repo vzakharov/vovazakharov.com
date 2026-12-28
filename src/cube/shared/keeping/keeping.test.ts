@@ -12,6 +12,7 @@ import {
   roomsOf,
 } from './fake-browser';
 import { openKeeping } from './keeping';
+import { type Kept, newTo, taking } from './sections';
 
 beforeEach(() => {
   freshBrowser();
@@ -107,6 +108,30 @@ describe('merging another copy in', () => {
     assert.deepEqual(await roomsOf(page), [1, 2]);
     assert.equal(page.isOn('map'), false);
     assert.equal(page.isOn('run'), true);
+  });
+
+  it('leaves each thing once in a copy that takes what is new to it', () => {
+    const kept: Kept = {
+      seen: [room(1)],
+      switches: [
+        { name: 'map', on: true, at: 1 },
+        { name: 'run', on: true, at: 5 },
+      ],
+    };
+    const other: Kept = {
+      seen: [room(1), room(2)],
+      switches: [
+        { name: 'map', on: false, at: 2 },
+        { name: 'run', on: false, at: 4 },
+      ],
+    };
+    assert.deepEqual(taking(kept, newTo(kept, other)), {
+      seen: [room(1), room(2)],
+      switches: [
+        { name: 'run', on: true, at: 5 },
+        { name: 'map', on: false, at: 2 },
+      ],
+    });
   });
 
   it('drops what it is given, but a switch set again since', async () => {
