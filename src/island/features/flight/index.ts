@@ -1,8 +1,7 @@
 /**
  * An island flown together, one player's picture sent live to the rest: the
- * connection between them, the secret an invite carries, and the numbers that
- * show whether the picture keeps up. The room's address and the picture's size
- * are `flight-protocol`'s.
+ * connection, the secret an invite carries, and how well the picture keeps up.
+ * The room's address and the picture's size are `flight-protocol`'s.
  */
 
 export { connect } from './api/link';

@@ -1,9 +1,7 @@
 /**
- * What the three.js clouds are worked out with: noise in waves, cells and
- * puffs, with how much of a wave an eye that far off tells apart, and where a
- * ray from the eye meets the heights clouds lie at. What cloud stands where is
- * `march`'s; the shift that tells one world's noise from another's is
- * `lattice`'s.
+ * What the three.js clouds are worked out with: their noise, and where a ray
+ * from the eye meets the heights they lie at. What cloud stands where is
+ * `march`'s; the lattices the noise is read off are `lattice`'s.
  */
 
 export {

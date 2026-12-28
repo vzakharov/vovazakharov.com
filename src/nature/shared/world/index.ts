@@ -1,8 +1,7 @@
 /**
- * What the sea, the sand and the light ask of the land they are put in: its
- * height and wetness, the water at its shore, and the shadows on it. Each is a
- * slot the scene fills with a shader of its own, and `worldSource` throws on
- * one left empty.
+ * What the sea, the sand and the light ask of the land they are put in. Each
+ * thing asked is a slot the scene fills with a shader of its own, and
+ * `worldSource` throws on one left empty.
  */
 
 export { GROUND_SHAPE } from './ground-shape.shader.generated';

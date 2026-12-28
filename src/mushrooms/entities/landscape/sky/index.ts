@@ -1,9 +1,7 @@
 /**
- * The scenery worked out before it is painted: where sun, moon, stars, clouds,
- * rainbow and hills stand, how sky, hills and ground are toned from day to
- * dusk, what a shower does to the sky, and which cloud a tap lands on; and the
- * crickets at dusk. Painting it is `backdrop`'s and `moon`'s; the rain's sound
- * is `shower`'s.
+ * The scenery worked out before it is painted: where sun, moon, clouds and
+ * hills stand, how all is toned from day to dusk, which cloud a tap lands on;
+ * and the crickets. Painting it is `backdrop`'s and `moon`'s.
  */
 
 export {

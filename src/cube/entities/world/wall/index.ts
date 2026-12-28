@@ -1,9 +1,7 @@
 /**
  * What stands between one room and the next, and what gets past it: doors,
- * openings, portals and the holes in the floors, the ways a body goes and the
- * rooms an eye sees. The planted world, its restrooms and the address of a
- * place in it are here too. How floors are laid out is `maze`'s; where a portal
- * leads, `portal`'s.
+ * openings, portals, the holes in the floors. How floors are laid out is
+ * `maze`'s; where a portal leads, `portal`'s.
  */
 
 export {

@@ -10,8 +10,11 @@ import { hasTypeServices } from './type-services';
 /** How many functions a barrel re-exports before it is a group to describe. */
 const GROUP = 2;
 
-/** The longest docstring allowed, in characters of its text: about four lines. */
-export const MAX_DOCSTRING = 320;
+/** The most lines a docstring's text may take, its opening and closing marks aside. */
+export const MAX_LINES = 3;
+
+/** The widest any line of it may be, gutter included: what makes a line one line. */
+export const MAX_COLUMNS = 80;
 
 /** The shader type, whose values stand for functions though none can be called. */
 const SHADER = 'Wgsl';
@@ -19,32 +22,40 @@ const SHADER = 'Wgsl';
 const LIST_ITEM = /^(?:[*+-]|\d+[).])\s/;
 
 /**
- * The lines of the docstring `source` opens with, their `*` gutter taken off, or
- * `undefined` when the first thing in the file is anything else or says nothing
- * outside its tags.
+ * The docstring `source` opens with: its lines of text, their `*` gutter taken
+ * off, and how many columns the widest of them takes in the file; or `undefined`
+ * when the first thing in the file is anything else or says nothing outside its
+ * tags.
  */
-function docstringLines(source: string): string[] | undefined {
-  const block = /^\s*\/\*\*(?!\/)([\S\s]*?)\*\//.exec(source)?.[1];
-  if (block === undefined) return undefined;
-  const lines = block
+function docstringOf(source: string) {
+  const written = /^\s*(\/\*\*(?!\/)[\S\s]*?\*\/)/.exec(source)?.[1];
+  if (written === undefined) return undefined;
+  const lines = written
+    .slice('/**'.length, -'*/'.length)
     .split('\n')
     .map((line) => line.replace(/^\s*\*(?!\*)/, '').trim());
   const from = lines.findIndex((line) => line !== '');
   if (from === -1 || lines[from]!.startsWith('@')) return undefined;
-  return lines.slice(from, lines.findLastIndex((line) => line !== '') + 1);
+  return {
+    lines: lines.slice(from, lines.findLastIndex((line) => line !== '') + 1),
+    columns: Math.max(...written.split('\n').map((line) => line.length)),
+  };
 }
 
-/** How long a docstring's text is, wherever its `lines` break. */
-const lengthOf = (lines: readonly string[]): number => lines.join(' ').length;
-
-/** What is wrong with the shape of a docstring of `lines`, if anything. */
-function docstringFault(
-  lines: readonly string[],
-): 'paragraphs' | 'tooLong' | undefined {
+/** What is wrong with the shape of a docstring, if anything. */
+function docstringFault({
+  lines,
+  columns,
+}: NonNullable<ReturnType<typeof docstringOf>>):
+  | 'paragraphs'
+  | 'tooLong'
+  | undefined {
   if (lines.some((line) => line === '' || LIST_ITEM.test(line))) {
     return 'paragraphs';
   }
-  return lengthOf(lines) > MAX_DOCSTRING ? 'tooLong' : undefined;
+  return lines.length > MAX_LINES || columns > MAX_COLUMNS
+    ? 'tooLong'
+    : undefined;
 }
 
 /**
@@ -89,7 +100,7 @@ const rule: Rule.RuleModule = {
       paragraphs:
         'A barrel’s docstring is one paragraph, with no blank line and no list. Keep what the group is and where it ends; what one export does goes to that export’s JSDoc. See .claude/rules/barrels.md.',
       tooLong:
-        'This barrel’s docstring is {{length}} characters long, over the {{max}} allowed. Keep what the group is and where it ends; what one export does goes to that export’s JSDoc. See .claude/rules/barrels.md.',
+        'This barrel’s docstring takes {{lines}} lines, the widest of {{columns}} columns; {{maxLines}} lines of {{maxColumns}} are allowed. Keep what the group is and where it ends; what the group holds goes first. See .claude/rules/barrels.md.',
     },
   },
 
@@ -104,16 +115,18 @@ const rule: Rule.RuleModule = {
       Program() {
         const sourceCode = context.sourceCode;
         const loc = { line: 1, column: 0 };
-        const lines = docstringLines(sourceCode.text);
-        if (lines !== undefined) {
-          const fault = docstringFault(lines);
+        const docstring = docstringOf(sourceCode.text);
+        if (docstring !== undefined) {
+          const fault = docstringFault(docstring);
           if (fault !== undefined) {
             context.report({
               loc,
               messageId: fault,
               data: {
-                length: String(lengthOf(lines)),
-                max: String(MAX_DOCSTRING),
+                lines: String(docstring.lines.length),
+                columns: String(docstring.columns),
+                maxLines: String(MAX_LINES),
+                maxColumns: String(MAX_COLUMNS),
               },
             });
           }

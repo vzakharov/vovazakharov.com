@@ -1,9 +1,7 @@
 /**
- * The cube's inside as planted, the same for everyone: floors of rooms, their
- * walls, doors, holes and portals, and the look and price of what is found
- * there. In room sides, x east, y up, z south; a hand's poses in centimetres.
- * Furnishing is `decor`'s, what goes on by itself `happenings`', what players
- * changed `ledger`'s.
+ * The cube's inside as planted, the same for everyone. In room sides, x east, y
+ * up, z south; a hand's poses in centimetres. Furnishing is `decor`'s, what
+ * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
 export {

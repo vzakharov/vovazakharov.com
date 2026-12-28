@@ -1,7 +1,6 @@
 /**
- * The player's place before an arcade machine: sitting down and getting up, the
- * eye's way to the glass and back, the turn played, the stick and button as
- * they are held. How near a body must be and where its eye goes is reckoned in
+ * The player's place before an arcade machine: sitting down, the turn played,
+ * getting up. How near a body must be and where its eye goes is reckoned in
  * `machines`; the rest of the machines are `hall`'s.
  */
 

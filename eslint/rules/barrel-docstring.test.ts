@@ -7,7 +7,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import ts from 'typescript';
 
-import rule, { MAX_DOCSTRING } from './barrel-docstring';
+import rule, { MAX_COLUMNS, MAX_LINES } from './barrel-docstring';
 
 const LEAF = `
 export const add = (a: number, b: number) => a + b;
@@ -52,17 +52,10 @@ function reports(text: string, file = 'src/game/shared/maths/index.ts') {
 const TWO_FUNCTIONS = "export { add, sub } from './leaf';";
 const DESCRIBED = `/** Sums and differences. */\n\n${TWO_FUNCTIONS}`;
 
-/** A docstring of exactly `length` characters, broken every `perLine` words. */
-function docstring(length: number, perLine: number): string {
-  const words = Array.from({ length: Math.floor(length / 5) }, () => 'word');
-  const text = words.join(' ');
-  words.push(`${words.pop()}${'x'.repeat(length - text.length)}`);
-  const lines = words.flatMap((_, index) =>
-    index % perLine === 0
-      ? [` * ${words.slice(index, index + perLine).join(' ')}`]
-      : [],
-  );
-  return `/**\n${lines.join('\n')}\n */\n\n${TWO_FUNCTIONS}`;
+/** A docstring of `count` lines, each `columns` wide with its gutter. */
+function docstring(count: number, columns: number): string {
+  const line = ` * ${'x'.repeat(columns - ' * '.length)}\n`;
+  return `/**\n${line.repeat(count)} */\n\n${TWO_FUNCTIONS}`;
 }
 
 describe('barrel-docstring', () => {
@@ -120,13 +113,17 @@ describe('barrel-docstring', () => {
     });
   }
 
-  it('holds the length limit wherever the lines break', () => {
-    for (const perLine of [4, 11]) {
-      assert.deepEqual(reports(docstring(MAX_DOCSTRING, perLine)), []);
-      assert.deepEqual(reports(docstring(MAX_DOCSTRING + 1, perLine)), [
-        'tooLong',
-      ]);
-    }
+  it('counts the lines as they are written, however short', () => {
+    assert.deepEqual(reports(docstring(MAX_LINES, MAX_COLUMNS)), []);
+    assert.deepEqual(reports(docstring(MAX_LINES + 1, 10)), ['tooLong']);
+  });
+
+  it('takes no line wider than the columns allowed', () => {
+    assert.deepEqual(reports(docstring(1, MAX_COLUMNS + 1)), ['tooLong']);
+    const inline = (columns: number) =>
+      `/** ${'x'.repeat(columns - '/**  */'.length)} */\n\n${TWO_FUNCTIONS}`;
+    assert.deepEqual(reports(inline(MAX_COLUMNS)), []);
+    assert.deepEqual(reports(inline(MAX_COLUMNS + 1)), ['tooLong']);
   });
 
   it('allows one paragraph and no list', () => {

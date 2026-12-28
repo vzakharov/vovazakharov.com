@@ -1,8 +1,7 @@
 /**
- * The forest as it grows, before anyone draws it: where trees cover the ground,
- * and where each one stands, with the bushes, dune grass and fallen logs among
- * them. The same spot grows the same plant on every visit. How they look is up
- * to each painter's `trees`.
+ * The forest as it grows, before anyone draws it: where each tree, bush and
+ * fallen log stands, the same on every visit. How they look is up to each
+ * painter's `trees`.
  */
 
 export {

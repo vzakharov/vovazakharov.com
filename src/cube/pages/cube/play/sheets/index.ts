@@ -1,8 +1,7 @@
 /**
- * A player's own sheets of paper, as the page has them: what is drawn on each,
- * kept in their browser until it is pinned up, which one is out before them,
- * and how a pile of them looks. Drawing on it is `jotter`'s; the strokes, the
- * ink and the paper's creases are `paper`'s.
+ * A player's own sheets of paper, kept in their browser until they are pinned
+ * up, which one is out, and how a pile of them looks. Drawing on one is
+ * `jotter`'s; the strokes, the ink and the creases are `paper`'s.
  */
 
 export { PaintedCanvas } from './ui/painted-canvas';

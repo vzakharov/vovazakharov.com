@@ -34,10 +34,11 @@ behind it. So the docstring gives, in this order, whichever have an answer:
 export { … } from './…';
 ```
 
-- **One paragraph, at most 320 characters**, and one sentence is a complete
-  docstring. Never in it: a list of the exports, who imports it, or how the
-  insides work — those go stale, and the last belongs to the module that does
-  it.
+- **One paragraph of at most three lines, 80 columns each**, and one sentence is
+  a complete docstring. Where it runs over, what the group holds goes first; the
+  neighbour and the shared unit stay. Never in it: a list of the exports, who
+  imports it, or how the insides work — those go stale, and the last belongs to
+  the module that does it.
 - **First thing in the file**, a blank line after it, above any
   `import 'server-only'` and any `// masd-disable` marker.
 - **A suffixed barrel never says what its suffix means**; `masd.md` does. It

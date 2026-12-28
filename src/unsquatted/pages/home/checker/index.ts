@@ -1,8 +1,7 @@
 /**
  * The field a name is typed into: the name and zone read from it, the domains
- * to look it up as, and the price of each as it is shown, in whole dollars a
- * year. The words of the whole page are kept here too. Whether a domain is
- * taken is `verdict`'s.
+ * to look it up as, and the price of each, in whole dollars a year. Whether a
+ * domain is taken is `verdict`'s.
  */
 
 export { ledeParts, plainByline, type WithCopy } from './config/i18n';

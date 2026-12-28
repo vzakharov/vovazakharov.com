@@ -1,8 +1,7 @@
 /**
  * The mushroom itself, with nobody living in it: the four species and their
- * genes, its shape and the light on it, and the paint, with the marks of a
- * selected one. Its windows and door, and its place in the meadow, are
- * `house`'s.
+ * genes, its shape, light and paint. Its windows and door, and its place in the
+ * meadow, are `house`'s.
  */
 
 export {

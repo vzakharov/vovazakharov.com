@@ -1,8 +1,6 @@
 /**
- * The critic, who plays a game before anybody else does and finds fault with
- * one that wins itself, cannot be won or is over too soon. It also sets how
- * hard a game is, as near as it can to a beginner's winning every other round.
- * Which game a machine gets is `slot`'s.
+ * The critic, who plays a game before anybody else does, finds what is wrong
+ * with it and sets how hard it is. Which game a machine gets is `slot`'s.
  */
 
 export {

@@ -1,9 +1,7 @@
 /**
- * Rooms as they stand before an eye, on its own floor or another: walls, floors
- * and ceilings, the pill on its shelf, the signs, hints and plaques hung there.
- * With them, which rooms are for sale, where a body arrives, and what a room
- * offers its furniture. Doorways and doors are `wall`'s; the furniture is
- * `decor`'s.
+ * Rooms as they stand before an eye: walls, floors and ceilings, the pill, the
+ * signs hung there, and what a room offers its furniture. Doorways and doors
+ * are `wall`'s; the furniture is `decor`'s.
  */
 
 export {

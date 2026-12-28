@@ -1,8 +1,7 @@
 /**
  * Who speaks in the cube and how they are heard: each one's voice on each
- * floor, the visitor's wordless sounds, the announcements and hellos written
- * out for them in English, and the loudspeaker or earpiece they come through.
- * Bending a line to a floor's tongue is `lines`', and screaming is `scream`'s.
+ * floor, and the loudspeaker or earpiece it comes through. Bending a line to a
+ * floor's tongue is `lines`', and screaming is `scream`'s.
  */
 
 export {

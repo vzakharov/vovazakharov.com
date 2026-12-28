@@ -1,9 +1,7 @@
 /**
- * One room of the cube: its place on its floor, its number, the rooms beside it
- * and those joined to it, where in it a body or a thing is, and the flat faces
- * things are built of. The room's frame starts at the north-west corner of its
- * floor. What stands in its walls is `wall`'s; the room as it is drawn,
- * `place`'s.
+ * One room of the cube: its place on its floor, the rooms beside it, and where
+ * in it a thing is, from the north-west corner of its floor. What stands in its
+ * walls is `wall`'s; the room as it is drawn, `place`'s.
  */
 
 export type {

@@ -1,8 +1,7 @@
 /**
  * The one ordered train of waves that reaches a beach, a crest every 7 to 10
- * seconds in sets and lulls, and which way and how fast it runs over deep
- * water. What the beach does to it is `shore`'s; the open sea's jumble is
- * `sea`'s.
+ * seconds in sets and lulls. What the beach does to it is `shore`'s; the open
+ * sea's jumble is `sea`'s.
  */
 
 export {

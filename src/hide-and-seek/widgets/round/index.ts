@@ -1,8 +1,7 @@
 /**
  * One round of the game: a player on a real floor of the cube and the server's
- * own beings after them. The same start and the same moves play the same round,
- * so one written down as a line of text can be watched again. Drawing it is the
- * page's.
+ * own beings after them. The same start and the same moves play the same round.
+ * Drawing it is the page's.
  */
 
 export { type Film, filmOf } from './model/film';

@@ -1,9 +1,7 @@
 /**
- * The noise the three.js looks' ground is broken up by, its octaves named for
- * what the eye reads in them, from a country down to a grain, and the ways a
- * material is mixed from them: edges, patches, mottling. What each band of
- * ground is made of is `bands`'; the octaves' sizes are the page's own
- * `land`'s.
+ * The noise the three.js looks' ground is broken up by, and the ways a material
+ * is mixed from it. What each band of ground is made of is `bands`'; the sizes
+ * of the noise's octaves are the page's own `land`'s.
  */
 
 export {

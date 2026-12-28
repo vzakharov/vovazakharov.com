@@ -1,8 +1,7 @@
 /**
- * The rooms an eye sees, built for it to be drawn: all that stands and hangs in
- * them, then from instant to instant what moves and sounds there, other bodies
- * too. The rooms as planted are `world`'s, their furniture `decor`'s; `mesh`
- * packs what comes out, `painter` draws it.
+ * The rooms an eye sees, built for it to be drawn: what stands in them, and
+ * from instant to instant what moves and sounds there. The rooms as planted are
+ * `world`'s, their furniture `decor`'s; `mesh` packs what comes out.
  */
 
 export { bodiesDrawn, type InView } from './ui/bodies-drawn';

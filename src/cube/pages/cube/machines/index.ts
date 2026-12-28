@@ -1,8 +1,7 @@
 /**
  * Arcade machines as they stand in the rooms, reckoned and never run: which
- * game each holds, how it is lettered, which are near enough to the eye to
- * live, what light their glass gives, where a player sits. Running them is the
- * sibling `arcade`'s, drawing their glass `painter`'s, the cabinet `decor`'s.
+ * game each holds, which are near enough to live, where a player sits. Running
+ * them is the sibling `arcade`'s, the cabinet `decor`'s.
  */
 
 export { type Awake, awakeFor, dueAt, soughtFrom } from './lib/awake';

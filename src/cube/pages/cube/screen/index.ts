@@ -1,8 +1,7 @@
 /**
  * What a page's drawing has to know of the screen: whether the player asks for
- * stillness, whether the walk is hidden behind something, and how many pixels a
- * canvas takes. An arcade machine's own screen is its glass, and `painter`
- * draws it.
+ * stillness, whether the walk is hidden, how many pixels a canvas takes. An
+ * arcade machine's own screen is its glass, and `painter` draws it.
  */
 
 export { stillAsked } from './lib/still-asked';

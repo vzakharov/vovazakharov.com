@@ -1,8 +1,7 @@
 /**
- * The planet the island stands on: its size, and a place on it as a direction,
- * as latitude and longitude in radians, or as a cell on one of six cube faces.
- * World positions are metres from the planet's centre, +Y north along the axis,
- * Greenwich on +X, east toward −Z.
+ * The planet the island stands on, and a place on it as a direction, as
+ * latitude and longitude in radians, or as a cell of a cube's face. Positions
+ * are metres from its centre, +Y north, Greenwich on +X, east toward −Z.
  */
 
 export type { Coast } from './coast';

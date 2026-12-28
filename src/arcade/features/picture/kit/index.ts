@@ -1,8 +1,6 @@
 /**
- * How one machine looks, settled once from its dice: its screen, the view its
- * board is shown in, its inks, letters and cast, and how the glass is shared
- * between the board and the figures. The kinds of screen themselves are
- * `hardware`'s.
+ * How one machine looks, settled once from its dice: its screen, view, inks,
+ * letters and cast. The kinds of screen themselves are `hardware`'s.
  */
 
 export { type Fixed, VIEWS } from './lib/choose';

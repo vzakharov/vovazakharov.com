@@ -1,8 +1,7 @@
 /**
- * The weather every world shares, by latitude: how warm the air is, which way
- * the wind blows, how readily it rains; and the grid of cells a climate is
- * solved on. Latitude and longitude are in degrees here, where `globe`'s are in
- * radians; temperatures are in °C.
+ * The weather every world shares, by latitude: warmth, wind and rain, and the
+ * grid a climate is solved on. Latitude and longitude are in degrees here,
+ * where `globe`'s are in radians; temperatures are in °C.
  */
 
 export {

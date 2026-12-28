@@ -1,9 +1,7 @@
 /**
- * An insect's seat as the frame draws it: on or under a cap as it breathes, on
- * a flower as it sways or shuts, or at its spot in the air. A tap on the insect
- * passes on to what it sits on, and the perches are seen afresh once the eye
- * has moved far enough. Which there are is `sight`'s; the spots in the air are
- * `air`'s.
+ * An insect's seat as the frame draws it: on a cap as it breathes, on a flower
+ * as it sways, or in the air. A tap on the insect passes on to what it sits on.
+ * Which perches there are is `sight`'s; the spots in the air are `air`'s.
  */
 
 export { foldedHead } from './ui/flower-seat';

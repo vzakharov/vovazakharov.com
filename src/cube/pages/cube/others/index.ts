@@ -1,8 +1,7 @@
 /**
  * The other players and the beings in the rooms, as the server tells of them:
- * where each is from one word to the next, what is heard of it and from how
- * far, the doors a being throws open, a death by one. How a body looks is
- * `happenings`'; the server's word itself comes by `link`.
+ * where each is from one word to the next, and what is heard of it. How a body
+ * looks is `happenings`'; the word itself comes by `link`.
  */
 
 export { beingsHeard, showersNear } from './lib/bodies-near';

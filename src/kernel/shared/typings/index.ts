@@ -1,8 +1,7 @@
 /**
- * The one home of any member that types in more than one slice declare: a type
- * that would repeat one intersects its base from here, which `pnpm type-overlap`
- * holds. A base declared in one module alone stays there. Names follow the
- * families in `scripts/type-overlap-check.README.md`.
+ * The one home of any member that types in more than one slice declare, which
+ * `pnpm type-overlap` holds. A base declared in one module alone stays there.
+ * Names follow the families in `scripts/type-overlap-check.README.md`.
  */
 
 import type { ReactNode } from 'react';

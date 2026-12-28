@@ -1,8 +1,7 @@
 /**
- * A design half written: what the genes have put in it so far, what is still
- * missing for its aim to come about, and the terms a gene writes in. A draft is
- * changed in place. What is open when the genes are done is settled by
- * `finish`.
+ * A design half written: what the genes have put in it so far, and what is
+ * still missing. It is changed in place; what is open when the genes are done
+ * is settled by `finish`.
  */
 
 export {

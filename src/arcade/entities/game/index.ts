@@ -1,9 +1,7 @@
 /**
- * A machine's game, whatever the machine: the language it is written in, the
- * engine that plays it, the critic that tries it first, and the words it is
- * told of in. A number, and how strange a game is asked for, decide all of it,
- * the same in every browser. How it looks is `picture`'s, and how it sounds is
- * `sound`'s.
+ * A machine's game: the language it is written in, the engine that plays it,
+ * the critic that tries it first. A number, and how strange a game is asked
+ * for, decide all of it. Its look is `picture`'s, its sound `sound`'s.
  */
 
 export * from './act';

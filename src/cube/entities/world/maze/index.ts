@@ -1,9 +1,7 @@
 /**
- * How floors are laid out: regions of rooms, the corridors in and between them,
- * the doorways in their walls, and how many portals a floor has, with the odds
- * of where they lead. Any place is told by itself, however wide its floor.
- * Which walls take the portals is `portal`'s; doors themselves and restrooms
- * are `wall`'s.
+ * How floors are laid out: regions of rooms, corridors, doorways, and how many
+ * portals. Any place is told by itself, however wide its floor. Which walls
+ * take the portals is `portal`'s; doors themselves are `wall`'s.
  */
 
 export { isPassable, type WallKind } from './model/doorways';

@@ -1,8 +1,7 @@
 /**
- * What a walk and the page around it tell each other: what the hand has in
- * reach and a press does there, what the player carries, their death, and what
- * a script has shown. The walk itself is `walk`'s; what the hand can reach is
- * worked out by `player`; the words for it are drawn by `prompts`.
+ * What a walk and the page around it tell each other: what a press would do,
+ * what the player carries, their death. The walk itself is `walk`'s; what the
+ * hand can reach is worked out by `player`.
  */
 
 export {

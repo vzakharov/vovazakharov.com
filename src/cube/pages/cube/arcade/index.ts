@@ -1,8 +1,7 @@
 /**
- * The arcade machines as a player meets them in the cube: glasses that live
- * while they are near, what others play at them, and a seat before one. Which
- * game stands where is `machines`'s; the game, its look and its sound are the
- * `arcade` app's, the cabinet `decor`'s.
+ * The arcade machines as a player meets them in the cube: running while they
+ * are near, played by others, with a seat before one. Which game stands where
+ * is `machines`'s; the game itself is the `arcade` app's.
  */
 
 export { type Arcade, ArcadeTouch, openArcade } from './hall';

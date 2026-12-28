@@ -1,8 +1,7 @@
 /**
- * The running of a frame, whatever it shows: how often one is drawn, a pass over
- * the whole screen, the colour and depth it is drawn into, mips, the GPU's time
- * on each stage, and a stage repeated to slow a machine down. A frame drawn a
- * few pixels at a time is `temporal`'s.
+ * The running of a frame, whatever it shows: how often one is drawn, what it is
+ * drawn into, and the GPU's time on each stage. A frame drawn a few pixels at a
+ * time is `temporal`'s.
  */
 
 export { cover } from './cover';

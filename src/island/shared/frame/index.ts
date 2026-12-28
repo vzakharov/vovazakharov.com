@@ -1,7 +1,6 @@
 /**
- * A frame of the island's real look, the one drawn without three.js: the stage
- * its layers go on in order, and what each is told of the eye, sun, moon, air
- * and cloud shade. Its metres are about the eye on the planet's axes, so up is
+ * A frame of the island's real look: its stage, and what each layer is told of
+ * the eye and the sky. Metres are about the eye on the planet's axes, so up is
  * `zenith`, not y. Its counterpart in `nature` is `outdoors`.
  */
 

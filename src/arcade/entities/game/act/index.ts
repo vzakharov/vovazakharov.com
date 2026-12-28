@@ -1,8 +1,7 @@
 /**
- * A whole game from the coin to the last life: its acts in turn and the games
- * behind its doors, written down as a script, played through, and played over
- * again to the bit from its seed and what was pressed. The sentence of one act
- * is `grammar`'s, and a single round is `engine`'s.
+ * A whole game from the coin to the last life: its acts in turn, written down
+ * as a script and played through. The sentence of one act is `grammar`'s, a
+ * single round `engine`'s.
  */
 
 export {

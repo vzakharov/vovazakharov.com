@@ -1,8 +1,7 @@
 /**
- * What covers the meadow's ground: grass and mottles that each square of it
- * grows the same again when the eye walks back, the brow that far things sink
- * behind, fringed with blades, and the grain of the land. The bare ground under
- * them is painted by `backdrop`, in colours that are `sky`'s.
+ * What covers the meadow's ground: grass and mottles, the same again when the
+ * eye walks back, the brow that far things sink behind, the grain of the land.
+ * The bare ground under them is painted by `backdrop`.
  */
 
 export {

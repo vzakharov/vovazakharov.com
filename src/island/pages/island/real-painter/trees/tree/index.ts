@@ -1,8 +1,7 @@
 /**
- * A tree of the real look before it is drawn: its limbs, foliage and crown, the
- * colour and light of its surface, how trees are packed by the block, and how
- * far off each is gone, where the canopy's crowns take over. Drawing it is
- * `near`'s and `canopy`'s; where it stands is `forest`'s.
+ * A tree of the real look before it is drawn: its limbs, foliage and crown,
+ * their colour and light, and how far off each is gone. Drawing it is `near`'s
+ * and `canopy`'s; where it stands is `forest`'s.
  */
 
 export {
