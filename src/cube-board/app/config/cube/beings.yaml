@@ -115,10 +115,10 @@ items:
     text: 'It has no face at all until the last room. Vova: “no smiling, it makes it look cheap”, then “the opened mouth is good”. The faces that lost hang below'
   - id: being-rooms
     type: sticky
-    updated: [2026-12-28T16:25:00.000Z, agent:cube]
+    updated: [2026-12-28T16:27:14.000Z, agent:cube]
     box: [12938, 8690, 380, purple]
     icon: 🔢
-    text: 'Rooms get their letters along one line that winds through the whole floor, each by where it would stand had the maze never been bent. So when the letters jump between two neighbours, two regions of the maze meet there. Rooms the bends squeeze into one spot share letters: DEX, DEX 2, DEX 3. That was Vova’s idea. The most found in one spot so far is 12'
+    text: 'Rooms get their letters along one line that winds through the whole floor, each by where it would stand had the maze never been bent. So when the letters jump between two neighbours, two regions of the maze meet there. Rooms the bends squeeze into one spot share letters: DEX, DEX 2, DEX 3. The unbending and the numbers were both Vova’s idea. The most found in one spot so far is 12'
     fresh: true
   - id: being-scream
     type: sticky
