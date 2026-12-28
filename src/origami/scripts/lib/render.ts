@@ -1,8 +1,8 @@
 /**
  * Renders folded models to PNGs in headless Chromium: bundles `render-page.ts`
  * into a page under the output directory, opens it over CDP, and screenshots
- * one `show` per shot. Any exception or `console.error` on the page fails
- * the run — a WebGL page that broke draws a blank PNG otherwise, and exits 0.
+ * one `show` per shot. Any error the page throws or logs fails the run — a
+ * WebGL page that broke draws a blank PNG otherwise, and exits 0.
  */
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
