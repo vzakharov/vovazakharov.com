@@ -1,3 +1,9 @@
+/**
+ * Where mushrooms stand in the meadow and the camera that shows them, how a
+ * sprout grows, how much of one the nearer ones hide, and the places on it for
+ * windows and a door.
+ */
+
 export {
   type DoorPlace,
   doorStations,

@@ -1,3 +1,9 @@
+/**
+ * What the cube's sounds are made with: seeded noise, things that ring when
+ * struck, loops with no seam, and rendering a few milliseconds at a time so
+ * that no frame waits.
+ */
+
 export {
   chance,
   CYCLE,

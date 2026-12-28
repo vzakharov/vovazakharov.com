@@ -1,3 +1,9 @@
+/**
+ * The walk's running picture on the page's canvas, frame after frame, at the
+ * quality chosen. What moves the eye is `play`'s; the scenes that carry the
+ * camera outdoors are `player`'s.
+ */
+
 export {
   type Clocked,
   type Counted,

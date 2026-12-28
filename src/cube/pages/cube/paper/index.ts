@@ -1,3 +1,9 @@
+/**
+ * What is on a sheet of paper: the strokes a pen leaves, in the sheet's own
+ * units, `JOTTED_ON`, the creases, the drawings on the restrooms' walls. Which
+ * sheet is out is `sheets`'; the pointer that draws is `jotter`'s.
+ */
+
 export type { DrawingOf, WithDrawing, WithHung } from './lib/drawings';
 export { drawInk, drawPart, lastPoint, LOOKS_AHEAD } from './lib/ink';
 export {

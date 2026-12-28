@@ -1,3 +1,9 @@
+/**
+ * The world's ground as the page holds it: tiles made in workers, coarser ones
+ * standing in while those load, and the height under the eye and the trees.
+ * What a tile looks like is a painter's; its mesh is `terrain`'s.
+ */
+
 export { colourHeights } from './lib/colour-heights';
 export { startTilePool, type TilePool } from './lib/tile-pool';
 export type { FilledTile } from './lib/tile-protocol';

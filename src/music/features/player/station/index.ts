@@ -1,3 +1,9 @@
+/**
+ * What the player plays and when: the queue, and the radio, which by the clock
+ * puts every listener at the same point of the same song. Songs go by their
+ * place in the catalogue. What a listener presses is `playback`'s.
+ */
+
 export {
   createDecks,
   type DeckListeners,

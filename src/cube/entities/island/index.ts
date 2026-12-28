@@ -1,3 +1,9 @@
+/**
+ * The island the cube hangs over, not the one flown over in the `island` app.
+ * In the world frame: metres, x east, y up from the still sea, z south. How it
+ * is drawn is `outdoors`'s.
+ */
+
 export { ISLAND_HEIGHT, islandHeight } from './height';
 export {
   CUBE_AT,

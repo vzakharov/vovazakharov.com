@@ -1,3 +1,9 @@
+/**
+ * Who speaks in the cube and how they are heard: each one's voice on each
+ * floor, and the loudspeaker or earpiece it comes through. Bending a line to a
+ * floor's tongue is `lines`', and screaming is `scream`'s.
+ */
+
 export {
   among,
   type Dice,

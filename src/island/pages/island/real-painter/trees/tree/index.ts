@@ -1,3 +1,9 @@
+/**
+ * A tree of the real look before it is drawn: its limbs, foliage and crown,
+ * their colour and light, and how far off each is gone. Drawing it is `near`'s
+ * and `canopy`'s; where it stands is `forest`'s.
+ */
+
 export {
   blockCentre,
   blocksAround,

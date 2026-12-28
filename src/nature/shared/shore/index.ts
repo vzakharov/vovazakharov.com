@@ -1,3 +1,9 @@
+/**
+ * What the swell does where the water shallows: it slows, bends to the beach,
+ * breaks, and runs up the sand in tongues that leave it wet. The waves that
+ * arrive are `swell`'s, and how the water looks is `seaface`.
+ */
+
 export { SHORE_CUSPED } from './shore-cusped';
 export { cusped } from './shore-cusps';
 export {

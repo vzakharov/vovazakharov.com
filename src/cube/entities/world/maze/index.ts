@@ -1,3 +1,9 @@
+/**
+ * How floors are laid out: regions of rooms, corridors, doorways, and how many
+ * portals. Any place is told by itself, however wide its floor. Which walls
+ * take the portals is `portal`'s; doors themselves are `wall`'s.
+ */
+
 export { isPassable, type WallKind } from './model/doorways';
 export { jumpOdds } from './model/jump-odds';
 export { maze, type RolledMaze } from './model/maze';

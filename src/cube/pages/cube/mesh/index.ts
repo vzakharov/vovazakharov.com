@@ -1,3 +1,9 @@
+/**
+ * What the GPU is handed of the rooms: their faces packed, the vertex, the
+ * uniforms, the boards' textures. Places are in the eye's frame. Which faces
+ * there are is said by `room`; drawing them is `painter`'s.
+ */
+
 export { LENS_STAGE } from './lib/lens-stage.shader.generated';
 export {
   type FloorRange,
