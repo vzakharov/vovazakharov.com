@@ -11,7 +11,8 @@
  *
  * `build` writes `index.html` for the Artifact tool, which wraps it in a
  * document skeleton, and `local.html`, the same page already wrapped, for a
- * browser opening it from disk. `sync` reads `<rows>/items/<id>.json` as the
+ * browser opening it from disk, and prints which artifact is this claude.ai
+ * account's copy (`lib/copies.ts`). `sync` reads `<rows>/items/<id>.json` as the
  * `ArtifactData` tool's `list` with `out_dir` writes them; an uploaded image's
  * row names its asset, which must already sit in `<assets>` as `<asset id>.*`
  * (the Artifact tool's `read` with `path` fetches it).
@@ -40,6 +41,7 @@ import {
   decodeBoardFiles,
   writeBoardFiles,
 } from './lib/board-files.ts';
+import { copiesFile, copyNotice, parseCopies } from './lib/copies.ts';
 import { failOnRussian } from './lib/cyrillic.ts';
 
 import { findScreenshotChromium } from '@/kernel/scripts/lib/chromium';
@@ -51,13 +53,18 @@ const ENTRY = `import { startBoard } from '@/board/pages/board';\nawait startBoa
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;700&family=Shantell+Sans:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap';
 
+/** A `catch` handler giving `fallback` for a path that does not exist, and rethrowing the rest. */
+const ifMissing =
+  <T>(fallback: T) =>
+  (error: unknown): T => {
+    if (z.object({ code: z.literal('ENOENT') }).safeParse(error).success)
+      return fallback;
+    throw error;
+  };
+
 /** A directory's entries, none where it does not exist. */
 const entries = async (dir: string): Promise<string[]> =>
-  readdir(dir).catch((error: unknown) => {
-    if (z.object({ code: z.literal('ENOENT') }).safeParse(error).success)
-      return [];
-    throw error;
-  });
+  readdir(dir).catch(ifMissing<string[]>([]));
 
 async function jsonFiles(dir: string): Promise<string[]> {
   const names = await entries(dir);
@@ -223,6 +230,15 @@ async function buildBoard(board: string, out: string): Promise<void> {
   );
   process.stdout.write(
     `wrote ${path.relative(REPO_ROOT, out)}/index.html (${items.length} items, ${Math.round(html.length / 1024)} KB, ${images.length} images, ${icons.length} icons)\n`,
+  );
+  const copies = copiesFile(board);
+  const listed = await readFile(copies, 'utf8').catch(ifMissing('{}'));
+  process.stdout.write(
+    `${copyNotice(
+      parseCopies(listed),
+      process.env['CLAUDE_CODE_ORGANIZATION_UUID'],
+      path.relative(REPO_ROOT, copies),
+    )}\n`,
   );
 }
 

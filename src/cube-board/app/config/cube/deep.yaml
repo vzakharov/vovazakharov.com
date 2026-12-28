@@ -83,7 +83,6 @@ items:
     box: [7520, 1660, 540, yellow]
     icon: 🎛️
     text: 'Vova’s idea, for one of the crazy floors: “a switch (or some other in-game mechanism) that actually redraws the maze”. It’s redrawn for everyone, so throwing the switch costs a lot. Or nobody throws it, and the floor gets “a new maze every minute”. Either way your map keeps where you walked, with the new walls around it'
-    fresh: true
   - id: l-deep-stack-trophy
     type: line
     updated: [2026-11-13T20:18:00.000Z, agent:cube]
