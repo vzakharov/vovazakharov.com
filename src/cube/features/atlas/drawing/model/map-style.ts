@@ -28,7 +28,7 @@ function kept(): MapStyle {
 /** The style chosen last, on this page or an earlier one. */
 export const mapStyleNow = (): MapStyle => (style ??= kept());
 
-/** Changes to the style `to` names, or to the other one where nothing is asked for, and says what was chosen. */
+/** Changes to the style a player typed in the console, or to the other one where they typed none; throws at a word that is no `CHOICE`. Returns the choice for the console to print. */
 export function chooseMapStyle(
   to: unknown = mapStyleNow() === 'rooms' ? 'paths' : 'rooms',
 ) {

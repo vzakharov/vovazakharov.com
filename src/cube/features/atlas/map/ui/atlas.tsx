@@ -156,7 +156,6 @@ export function Atlas({
     let floor = 0;
     const installed = installConsole({
       ...pick(store, 'export', 'import'),
-      /** Does what `to` says, or the opposite of what the map does now where nothing is asked for. */
       map: (to: unknown = mapEnabled(floor, choice()) ? 'off' : 'on') => {
         const word = SHOWING.parse(to);
         keeping.set('map', SHOWS[word]);

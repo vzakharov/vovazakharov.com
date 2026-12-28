@@ -40,7 +40,7 @@ export type Keeping = {
   see: (seen: readonly Seen[]) => Promise<void>;
   /** The switch `name` as last set, or null where it is at its default, or none is read yet. */
   isOn: (name: SwitchName) => boolean | null;
-  /** Sets the switch `name`, or puts it back to its default given null: on every browser of the player's, once their Drive tells it. */
+  /** Sets the switch `name`, or puts it back to its default given null, which is kept and dated like any setting: with nothing kept, an older one in the player's Drive would come back. */
   set: (name: SwitchName, on: boolean | null) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;

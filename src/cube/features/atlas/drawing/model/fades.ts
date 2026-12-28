@@ -9,7 +9,7 @@ import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 export type Dimming = Box &
   Record<'whole' | 'gone', Point> & { isRound: boolean };
 
-/** The light that goes out along one dark edge, a line of sides the map cannot tell what is past, and where. */
+/** The light that goes out along one dark edge, a line of sides that are each `isDark`, and where. */
 export type Fade = {
   lit: ReadonlyArray<WithTrod & Box>;
   dimmed: readonly Dimming[];
@@ -51,9 +51,9 @@ const isOpenWide = ({ passing, drawn }: Way): boolean =>
   passing === 'open' && drawn === null;
 
 /**
- * Whether the map cannot tell what is past the side of `room` on `step`: nobody
- * has looked at it, or it opens on a room the map does not have, as where the
- * maze it was looked at in had a wall.
+ * Whether the map knows nothing past the side of `room` on `step`: nobody has
+ * looked at it, or it opens on a room the map does not have, as it may where an
+ * earlier maze had a wall.
  */
 export function isDark(room: Shown, step: Step): boolean {
   const way = wayOn(room, step);

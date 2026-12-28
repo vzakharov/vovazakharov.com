@@ -41,7 +41,7 @@ const ALL_BUT_EAST: readonly Side[] = [
 ];
 
 describe('the light of a room goes out', () => {
-  it('at every edge nobody has looked at, and at no other', () => {
+  it('at every edge nobody has looked at, and not at a wall', () => {
     const gone = lines(fades({ walked: [[0, 0]] })).map(([, to]) => to);
     assert.deepEqual(gone, [
       [0.5, 0],
