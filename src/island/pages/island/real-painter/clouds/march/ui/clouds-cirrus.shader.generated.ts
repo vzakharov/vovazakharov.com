@@ -25,7 +25,7 @@ const CIRRUS_STRETCH = vec3f(1.0, 6.0, 6.0);
 fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let none = Clouded(vec3f(0.0), 1.0, 0.0);
   let h = frame.zenith.w;
-  let sheet = sphereCrossings(cosine);
+  let sheet = sphereCrossings(cosine, CIRRUS_HEIGHT);
   let ground = sphereCrossings(cosine, 0.0);
   let t = select(sheet.y, sheet.x, h > CIRRUS_HEIGHT);
   let blocked = ground.y > ground.x && ground.x > 0.0 && ground.x < t;
