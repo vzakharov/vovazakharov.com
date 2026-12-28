@@ -16,6 +16,9 @@ import {
  */
 export const DEEPEST_FLOOR = 66;
 
+/** How far down floor `n` is, 0 the first and 1 the deepest. */
+export const depthOf = (n: number): number => (n - 1) / (DEEPEST_FLOOR - 1);
+
 const placeKey = roll.key({ n: roll.int, x: roll.big, y: roll.big });
 const levelKey = roll.key({
   n: roll.int,

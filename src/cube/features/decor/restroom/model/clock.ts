@@ -10,8 +10,8 @@ import {
   type Setting,
 } from '@/cube/entities/world';
 
+import { clockHands } from '../../clock';
 import { toolsFor } from '../../tools';
-import { clockHands } from '../config/clock';
 import { type RestroomPlan, restroomPlan } from './plan';
 import { hungOn } from './runs';
 
@@ -25,7 +25,7 @@ export const restroomClockIn = (setting: Setting): RestroomClock | null =>
     ? {
         ...pick(setting, 'room'),
         ...restroomPlan(setting).clock,
-        pace: restroomPace(setting.grain),
+        pace: restroomPace(setting.room, setting.grain),
       }
     : null;
 

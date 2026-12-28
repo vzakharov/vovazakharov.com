@@ -88,7 +88,7 @@ export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
 export { maze, type RolledMaze } from './model/maze';
 export { type Arm, cellsAt, type Edge } from './model/maze-arms';
 export type { GridSquare } from './model/maze-bends';
-export { DEEPEST_FLOOR, type Sown } from './model/maze-dice';
+export { DEEPEST_FLOOR, depthOf, type Sown } from './model/maze-dice';
 export { CELL_SIDE } from './model/maze-lens';
 export {
   alongOf,
@@ -166,10 +166,10 @@ export {
 export { type Restroom, restroomsFrom } from './model/restroom';
 export {
   DAY_HOURS,
-  NIGHT,
   type RestroomPace,
   restroomPace,
   restroomTime,
+  whenItSays,
 } from './model/restroom-time';
 export {
   type Cell,

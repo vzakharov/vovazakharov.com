@@ -7,6 +7,7 @@ import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { HungFlat, Setting } from '@/cube/entities/world';
 
 import { type Bounds, clearZones, column, isClear, waysIn } from '../../place';
+import type { Varied } from '../../tools';
 import { type Bank, bankOf, type VariedRun } from './bank';
 import {
   chosen,
@@ -14,7 +15,6 @@ import {
   drawsOf,
   HUNG_THINGS,
   type HungThing,
-  type Varied,
   varying,
 } from './draws';
 import {
@@ -77,7 +77,7 @@ export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
   urinals: Row | null;
-  clock: About & HungFlat;
+  clock: Fitted & HungFlat;
   hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
   pipes: Varied | null;
@@ -200,14 +200,11 @@ export function restroomPlan(setting: Setting): RestroomPlan {
   };
 
   const ownWall = taking(sinks, ...CLOCK.size);
-  const clock =
-    ownWall === null
-      ? {
-          ...pick(sinks, 'wall'),
-          midway: midwayOf(sinks),
-          hungAt: CLOCK.hungAt.overSinks,
-        }
-      : { ...ownWall, hungAt: CLOCK.hungAt.alone };
+  const clock = {
+    ...(ownWall ?? { ...pick(sinks, 'wall'), midway: midwayOf(sinks) }),
+    hungAt: CLOCK.hungAt[ownWall === null ? 'overSinks' : 'alone'],
+    vary: varying(draws.clock.look),
+  };
 
   const hung = HUNG_THINGS.flatMap((as) => {
     const { here, look } = draws.hung.at(as);

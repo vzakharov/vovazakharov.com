@@ -15,11 +15,10 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
+import { clockCase } from '../../clock';
 import { againstWall, type Bounds, unhidden } from '../../place';
 import { RECIPES } from '../../things';
-import { toolsFor } from '../../tools';
-import { clockCase } from '../config/clock';
-import { shifted } from '../config/finish';
+import { shifted, toolsFor } from '../../tools';
 import {
   HUNG_RECIPES,
   mopOf,
