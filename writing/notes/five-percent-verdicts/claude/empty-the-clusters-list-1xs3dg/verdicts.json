@@ -1,0 +1,11 @@
+{
+  "pr": 344,
+  "verdicts": [
+    {
+      "comment": 5079167805,
+      "about": "Have stylelint refuse a blanket * in a page's styles unless in :where()",
+      "verdict": 1,
+      "why": "Taken whole in the session with a plain \"ye\", the print sheet's exemption included."
+    }
+  ]
+}

@@ -62,9 +62,16 @@
   // visibly above the name beside it. The mono face draws it on the cap band.
   // Stated on every descendant, not this element: `print.scss` sizes `p` by
   // name, so a size here is only inherited and loses to it on the © line.
+  // Outranking that is why this `*` keeps its weight, and the footer holds
+  // nothing but its own two lines for it to reach.
+  // stylelint-disable-next-line selector-disallowed-list
   * {
     font-family: var(--mantine-font-family-monospace);
     font-size: 11.5px;
+
+    @media print {
+      font-size: 8.5pt;
+    }
   }
 
   @media print {
@@ -72,9 +79,5 @@
     // which on the last page puts this under the prose instead of at the foot.
     position: fixed;
     inset: auto 0 0;
-
-    * {
-      font-size: 8.5pt;
-    }
   }
 }

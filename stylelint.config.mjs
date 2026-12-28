@@ -21,6 +21,25 @@ const config = {
     ],
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
+  overrides: [
+    {
+      files: ['**/*.module.scss'],
+      rules: {
+        // A descendant `*` reaches other components' markup, where it ties with
+        // their own classes and import order picks the winner. `:where()` takes
+        // its weight away; it leads the selector, since this reads one rule at
+        // a time and cannot see what a nested `*` sits under.
+        'selector-disallowed-list': [
+          [/^(?!:where\().*(?:^|[^\s+>~] )\*/],
+          {
+            splitList: true,
+            message:
+              "A blanket `*` can beat another component's own style: write it flat, as `:where(.page) *`",
+          },
+        ],
+      },
+    },
+  ],
 };
 
 export default config;
