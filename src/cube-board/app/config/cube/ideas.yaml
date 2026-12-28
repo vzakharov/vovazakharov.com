@@ -181,8 +181,8 @@ items:
     text: "How the partition rule was found: doors bunched along one blind partition, because every room on either side of it is far by the maze. The first door already joins the two quarters, so a second one's detour runs through it. Recounting detours after each door needs a floor-wide search; the division labels each wall with its partition for free. Not a guarantee: 0–3 redundant doors instead of hundreds"
   - id: doors-who-sees
     type: sticky
-    updated: [2026-12-17T12:21:52.000Z, agent:cube]
-    box: [4673, 1630, 244, green]
+    updated: [2026-12-28T15:50:07.000Z, agent:cube]
+    box: [4673, 1922, 244, green]
     icon: 👥
     text: 'Only the opener sees a door swing. If someone steps through it in front of you, the door stays shut on your side. Open it yourself to follow.'
   - id: doors-jumpscare
@@ -212,3 +212,16 @@ items:
     updated: [2026-11-15T09:20:00.000Z, agent:cube]
     ends: [doors-idea, img-doors-04-floor-6-shut]
     text: what it came to
+  - id: doors-bent
+    type: sticky
+    updated: [2026-12-28T22:08:00.000Z, agent:cube]
+    box: [4673, 1630, 244, green]
+    icon: 🌀
+    text: 'In the bent maze a partition is a crooked border, and each gets one doorway however long it is. Inside a region, about 16 rooms across, there is one per 12 rooms or so. Each saves a walk of 10 rooms or more; 3 in 4 are doors'
+    fresh: true
+  - id: l-doors-bent
+    type: line
+    updated: [2026-12-28T15:50:04.000Z, agent:cube]
+    ends: [doors-bent, doors-spacing]
+    text: replaces
+    fresh: true
