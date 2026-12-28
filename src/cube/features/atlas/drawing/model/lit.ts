@@ -7,7 +7,7 @@ import type { Step } from '@/cube/entities/world';
 
 import { isLeftTo, lesserOf, type Shown, type Trod } from './shown';
 
-/** How far from its middle a room is lit, as a share of its side: two rooms shut to each other show apart, whether or not a wall is drawn between them. */
+/** How far from its middle a room is lit, as a share of its side: short of its walls, so that two rooms shut to each other show apart even with no wall drawn between them. */
 export const LIT_TO = 0.35;
 
 /** The stretch of a wall that the light of its room lies along, from the wall's north or west end. */
@@ -25,7 +25,7 @@ export const DOORWAY_DRAWN = {
 
 export type Box = Cornered & Sized;
 
-/** What of a room whose square is `at` lies between `from` and `to` of a side from its middle on `step`, as wide as `across` of the wall there. */
+/** What lies between `from` and `to` of a side from a room's middle on `step`, as wide as `across` of the wall there; either may run past the room. */
 export function reach(
   { left, top, side }: Square,
   [dx, dy]: Step,
@@ -48,7 +48,7 @@ export function reach(
 /**
  * What of the rooms `shown` stood in, or only seen, is lit: the middle of each,
  * and the way between the middles of two open to each other, through a door no
- * wider than its doorway. A way is as well known as the lesser of its rooms.
+ * wider than its doorway.
  */
 export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
   for (const { at, trod: known, ways } of shown) {

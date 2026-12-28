@@ -8,7 +8,7 @@ import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 /** Where light goes out: a point where it is still `whole` and the nearest where it is `gone`, and whether it goes out all round that one, rather than along the line. */
 type Dimming = Box & Record<'whole' | 'gone', Point> & { isRound: boolean };
 
-/** The light that goes out along one dark edge, however many rooms long, and where. */
+/** The light that goes out along one dark edge, a line of sides nobody has looked at, and where. */
 export type Fade = {
   lit: ReadonlyArray<WithTrod & Box>;
   dimmed: readonly Dimming[];
@@ -22,18 +22,17 @@ const GONE = 1 / 2;
 const RIM = 1;
 
 /**
- * How a dark edge ends past the middle of its last room: how far along, in
- * shares of a room's side, it is `lit` and goes out, and the pixels more it is
- * cut there.
+ * How a dark edge ends: how far on from the middle of its last room light is
+ * `lit` and is `cut`, in shares of a room's side, and the pixels more it is cut.
  */
 const ENDS = {
   /** Short of what shuts the room there. */
   shut: { lit: WHOLE, cut: WHOLE, rim: RIM },
-  /** At the corner of its room, dark on the next side too: the two edges cut it both. */
+  /** At the corner of its room, which is dark on the next side too: both edges cut it. */
   round: { lit: GONE, cut: GONE, rim: RIM },
   /** Against the light of a way that turns off in the next room. */
   turned: { lit: 1 - WHOLE, cut: 1 - WHOLE, rim: 0 },
-  /** In the crook of such a way that is dark on this side too, which goes out round its corner. */
+  /** In the crook of such a way, dark on both sides of it: the light goes out round its corner. */
   crook: { lit: 1 - WHOLE, cut: GONE, rim: 0 },
 } as const;
 type End = WithTrod & { ends: keyof typeof ENDS };
@@ -86,7 +85,7 @@ function runOf(openTo: OpenTo, first: Shown, step: Step, on: Step): Shown[] {
   return run;
 }
 
-/** The light of the rooms `shown` that goes out towards the edges nobody has looked at: of rooms in a row, open to each other, together. */
+/** Where the light of the rooms `shown` goes out: along the dark edge of a row of rooms open to each other, all together. */
 export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
   const openTo = openAmong(shown);
   for (const first of shown) {
@@ -144,7 +143,7 @@ function fadeOf(
       isRound: false,
     },
   ];
-  // Two dark edges meet in a crook, and the one down the map tells of it.
+  // Two dark edges meet in a crook; only the one down the map cuts it, or it would be cut twice.
   if (dy === 0) {
     const crook = (isIn: boolean, along: number, way: number) => {
       if (!isIn) return;

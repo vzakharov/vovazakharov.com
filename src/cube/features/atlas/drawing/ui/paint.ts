@@ -80,8 +80,8 @@ const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
 /**
- * A wall along the square at `(left, top)`, its doorway where `DOORWAY_DRAWN`
- * has it: a door only seen, one opened, or a portal found by opening it.
+ * A wall along the square at `(left, top)`, blank or with a doorway in it: a door
+ * only seen, one opened, or a portal found by opening it.
  */
 function side(
   context: CanvasRenderingContext2D,
@@ -104,7 +104,7 @@ function side(
     context.lineTo(...point(to));
     context.stroke();
   };
-  // Past the corner by half its width, to fill it with the wall it meets there.
+  // Half a line's width past each end, or the corner where two walls meet has a notch.
   const past = context.lineWidth / 2 / size;
   if (kind === 'wall') {
     stroke(-past, 1 + past, palette.wall);
@@ -206,7 +206,7 @@ function dots(
   }
 }
 
-/** `box` with its edges on whole pixels of the screen, so that of two cut side by side neither leaves a seam. */
+/** `box` with its edges on whole pixels of the screen, so that two cut side by side leave no seam. */
 function crisp(
   context: CanvasRenderingContext2D,
   { left, top, width, height }: Box,
