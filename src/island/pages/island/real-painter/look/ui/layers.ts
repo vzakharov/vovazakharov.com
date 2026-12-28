@@ -10,7 +10,8 @@ import { treesLayer } from '../../trees';
 /**
  * The real look's layers in the order they draw, `land` being the tiles'.
  * Each of the others is a slot: the `slot.ts` of the part it is named for,
- * exporting its layer's maker, which whoever writes that layer changes, and nothing else here.
+ * exporting its layer's maker, which whoever writes that layer changes, and
+ * nothing else here.
  */
 export function realLayers(
   land: LayerMaker,
