@@ -11,6 +11,7 @@ import {
   createPassTimer,
   encodeRepeats,
   type Timed,
+  type TimedGpu,
   timedOf,
 } from '@/gpu/shared/frame';
 import { createTemporalResolve } from '@/gpu/shared/temporal';
@@ -75,6 +76,7 @@ type Drowsing = 'all' | 'outside';
 export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
+  TimedGpu<FrameStage> &
   Preparing & {
     /** The rooms drawn where a shot names no others. */
     own: Stage;
