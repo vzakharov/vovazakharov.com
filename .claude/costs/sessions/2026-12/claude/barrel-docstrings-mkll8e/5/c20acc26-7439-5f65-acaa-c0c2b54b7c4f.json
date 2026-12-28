@@ -1,0 +1,126 @@
+{
+  "total": {
+    "inputTokens": 935,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 81670,
+    "cacheReadTokens": 1094367,
+    "outputTokens": 7733,
+    "thinkingTokens": 1998,
+    "responses": 11,
+    "costUsd": 1.0107971399999998
+  },
+  "estimate": {
+    "at": "2026-12-28T20:57:15.534Z",
+    "subjectLine": "chore: check whether main moved under the attested branch",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "someone has to read the incoming commits against the branch's own lint rule and say whether the green vet still counts; routine for a developer who knows the repo"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-28T20:57:24.307Z",
+    "contextTokens": 142210,
+    "spend": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 80189,
+      "cacheReadTokens": 940396,
+      "outputTokens": 6210,
+      "thinkingTokens": 1866,
+      "responses": 8,
+      "costUsd": 0.9538591999999999
+    }
+  },
+  "sessionId": "c20acc26-7439-5f65-acaa-c0c2b54b7c4f",
+  "branch": "claude/barrel-docstrings-mkll8e",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/check-merge claude/barrel-docstrings-mkll8e",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBSzfCExGniiizVTpW",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T20:55:27.309Z",
+  "lastResponseAt": "2026-12-28T20:57:24.310Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 81670,
+    "cacheReadTokens": 1081123,
+    "outputTokens": 7028,
+    "thinkingTokens": 1998,
+    "responses": 9,
+    "costUsd": 1.0102205999999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 81670,
+      "cacheReadTokens": 1081123,
+      "outputTokens": 7028,
+      "thinkingTokens": 1998,
+      "responses": 9,
+      "costUsd": 1.0102205999999998
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 916,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 13244,
+      "outputTokens": 705,
+      "thinkingTokens": 0,
+      "responses": 2,
+      "costUsd": 0.00057654
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 11,
+    "matched": 9,
+    "matchedTableUsd": 1.0102205999999998,
+    "matchedEventUsd": 1.0102205999999998,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 916,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 13244,
+        "outputTokens": 705,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00057654
+      }
+    },
+    "lastAt": "2026-12-28T20:57:26.570Z"
+  },
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 56,
+    ".ts": 2084
+  }
+}
