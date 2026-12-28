@@ -26,9 +26,9 @@ import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
+import { MAPPED } from './mapped';
 import { MatchCount } from './match-count';
 import { MatchboxRow } from './matchbox-row';
-import { isLaid } from './maze-ahead';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
@@ -296,7 +296,7 @@ export function CubeCanvas({
           touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
         ) : (
           <Atlas
-            {...{ here, lots, touch, isLaid }}
+            {...{ here, lots, touch, ...MAPPED }}
             copy={hints.atlas}
             onWhole={lower}
           >

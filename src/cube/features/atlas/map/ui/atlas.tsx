@@ -9,6 +9,7 @@ import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
+import type { WithDeeds } from '@/cube/entities/ledger';
 import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
@@ -66,6 +67,7 @@ export type AtlasCopy = {
 type AtlasProps = Charting &
   Laying &
   WithLots &
+  WithDeeds &
   WithChildren & {
     copy: AtlasCopy;
     /** Whether to offer a button for the key a touch screen lacks. */
@@ -82,6 +84,7 @@ type AtlasProps = Charting &
 export function Atlas({
   here,
   lots,
+  deeds,
   isLaid,
   copy,
   touch,
@@ -153,7 +156,7 @@ export function Atlas({
         return shows;
       },
     });
-    const draw = drawingOf(store, lots, isLaid);
+    const draw = drawingOf(store, lots, deeds, isLaid);
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;
@@ -207,7 +210,7 @@ export function Atlas({
       cancelAnimationFrame(frame);
       installed.dispose();
     };
-  }, [here, lots, isLaid]);
+  }, [here, lots, deeds, isLaid]);
 
   const handlers = useMemo(
     () =>

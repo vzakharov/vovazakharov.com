@@ -75,7 +75,7 @@ export {
   type World,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
-export { landingsSeen } from './model/landing';
+export { isLanding, landingsSeen } from './model/landing';
 export { loft } from './model/loft';
 export {
   burningAt,

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import type { Labeled } from '@/kernel/shared/typings';
 
+import type { WithDeeds } from '@/cube/entities/ledger';
 import type { InRoomOf, WithLots } from '@/cube/entities/world';
 
 import { MapCanvas } from '../../canvas';
@@ -19,15 +20,16 @@ const MIDDLE = { u: 0.5, v: 0.5 };
 export function RoomMap({
   room,
   lots,
+  deeds,
   isLaid,
   label,
-}: InRoomOf & WithLots & Laying & Labeled) {
+}: InRoomOf & WithLots & WithDeeds & Laying & Labeled) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
     const atlas = plantedAtlas();
-    const draw = drawingOf(atlas, lots, isLaid);
+    const draw = drawingOf(atlas, lots, deeds, isLaid);
     let frame = 0;
     const redraw = (): void => {
       cancelAnimationFrame(frame);
@@ -42,6 +44,6 @@ export function RoomMap({
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [room, lots, isLaid]);
+  }, [room, lots, deeds, isLaid]);
   return <MapCanvas ref={canvasRef} isInset aria-label={label} />;
 }

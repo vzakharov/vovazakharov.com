@@ -2,10 +2,12 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
+import type { WithDeeds } from '@/cube/entities/ledger';
 import {
   type Cell,
   type DoorWall,
   type GroundPose,
+  planted,
   type Shut,
   shutOf,
   type WithLots,
@@ -26,7 +28,10 @@ import {
 import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
+import { endsFrom } from '../model/ends';
 import { fadesIn, litIn, roomsOf, TROD, type Trod } from '../model/lit';
+import { doneFrom, type Marked, marksOf } from '../model/marks';
+import { glyphs } from './glyphs';
 
 /** The colour a room takes, by whether it was stood in. */
 const ROOM_COLOURS = {
@@ -107,9 +112,9 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, the borders of those `bought`, then nearby
- * players and the eye on top, where there are any to show. Whether that was all
- * it holds, a wall not laid yet being left out.
+ * `known` holds drawn over it, the borders of those `bought`, the `marks`, then
+ * nearby players and the eye on top, where there are any to show. Whether that
+ * was all it holds, a wall not laid yet being left out.
  */
 function paint(
   context: CanvasRenderingContext2D,
@@ -117,6 +122,7 @@ function paint(
   view: MapView,
   known: Known,
   bought: readonly Bought[],
+  marks: readonly Marked[],
   players: Players | null,
   palette: Palette,
   isLaid: Laying['isLaid'],
@@ -132,6 +138,7 @@ function paint(
   context.globalCompositeOperation = 'source-over';
   const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
   borders(context, bordersOf(bought, view, size, isCharted), palette);
+  glyphs(context, marks, palette);
   if (players === null) return isWhole;
   const { pose, walkers, sees } = players;
   for (const walker of walkers?.(view.n) ?? []) {
@@ -307,14 +314,18 @@ function mark(
   context.stroke();
 }
 
+const endsOn = endsFrom(planted);
+
 /**
- * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought and,
- * where given, the players. Whether nothing is left to draw: the walls not laid
- * yet, and what waits for them to be carried into the map, want drawing again.
+ * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
+ * floor's ends, what the player has left in rooms and, where given, the players.
+ * Whether nothing is left to draw: the walls not laid yet, what waits for them to
+ * be carried into the map, and the ends still looked for want drawing again.
  */
 export function drawingOf(
   atlas: Atlas,
   lots: WithLots['lots'],
+  deeds: WithDeeds['deeds'],
   isLaid: Laying['isLaid'],
 ): (
   canvas: HTMLCanvasElement | null,
@@ -322,6 +333,7 @@ export function drawingOf(
   view: MapView,
 ) => boolean {
   const boughtOn = boughtFrom(lots);
+  const doneOn = doneFrom(deeds);
   const palettes = new WeakMap<HTMLCanvasElement, Palette>();
   return (canvas, players, view) => {
     const context = canvas?.getContext('2d');
@@ -333,16 +345,18 @@ export function drawingOf(
     const isCarried = atlas.carry(view.n, isLaid);
     const known = atlas.floor(view.n);
     const bought = boughtOn(view.n);
+    const ends = endsOn(view.n, known);
     const isWhole = paint(
       context,
       size,
       view,
       known,
       bought,
+      marksOf(doneOn(view.n), ends, view, size),
       players,
       palette,
       isLaid,
     );
-    return isCarried && isWhole;
+    return isCarried && isWhole && ends.isWhole;
   };
 }
