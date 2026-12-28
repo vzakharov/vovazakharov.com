@@ -9,15 +9,14 @@ any other constant, and Foo took names that components already hold.
 Every variable holding a schema is now camelCase ending in `Schema`,
 and the type inferred from it keeps the plain name: `strokeSchema`
 gives `Stroke`. Schemas that only build bigger ones follow the same
-rule, since that role changes as soon as someone parses with one.
+rule, since that role changes as soon as someone parses with one. Object
+keys, strings and numbers are the same, so nothing sent, stored or
+served changes.
 
 `vova/schema-name` holds it. It recognizes a schema by its type rather
 than its initializer, because one in six comes from `.extend`,
 `composeSchemas` or drizzle and never mentions `z.`. Parameters, object
 keys and type names are left alone.
-
-Only names moved: object keys, strings and numbers are the same, so
-nothing sent, stored or served changes.
 
 The air and origami renders drop their own copies of the console-call
 schema and listener for scene's `watchPageErrors`, so an error the
