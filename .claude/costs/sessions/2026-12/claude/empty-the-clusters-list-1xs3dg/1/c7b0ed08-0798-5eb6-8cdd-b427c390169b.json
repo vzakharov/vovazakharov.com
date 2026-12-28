@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 227,
+    "inputTokens": 260,
     "cacheWrite5mTokens": 338749,
-    "cacheWrite1hTokens": 648532,
-    "cacheReadTokens": 27207399,
-    "outputTokens": 126490,
-    "thinkingTokens": 38273,
-    "responses": 119,
-    "costUsd": 14.854188799999996
+    "cacheWrite1hTokens": 740723,
+    "cacheReadTokens": 30274107,
+    "outputTokens": 145674,
+    "thinkingTokens": 44154,
+    "responses": 136,
+    "costUsd": 16.5888704
   },
   "estimate": {
     "at": "2026-12-28T19:03:38.860Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_016Z4TKohVmA4Jjj9yYHmmj2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T18:48:05.946Z",
-  "lastResponseAt": "2026-12-28T20:47:43.173Z",
+  "lastResponseAt": "2026-12-28T20:54:08.668Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 188,
+    "inputTokens": 221,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 648532,
-    "cacheReadTokens": 24567402,
-    "outputTokens": 105555,
-    "thinkingTokens": 32277,
-    "responses": 99,
-    "costUsd": 12.213588399999999
+    "cacheWrite1hTokens": 740723,
+    "cacheReadTokens": 27634110,
+    "outputTokens": 124739,
+    "thinkingTokens": 38158,
+    "responses": 116,
+    "costUsd": 13.948269999999999
   },
   "subagents": {
     "inputTokens": 39,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 227,
+      "inputTokens": 260,
       "cacheWrite5mTokens": 338749,
-      "cacheWrite1hTokens": 648532,
-      "cacheReadTokens": 27207399,
-      "outputTokens": 126490,
-      "thinkingTokens": 38273,
-      "responses": 119,
-      "costUsd": 14.854188799999996
+      "cacheWrite1hTokens": 740723,
+      "cacheReadTokens": 30274107,
+      "outputTokens": 145674,
+      "thinkingTokens": 44154,
+      "responses": 136,
+      "costUsd": 16.5888704
     }
   },
   "warnings": [],
@@ -154,7 +154,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 8,
+    "chat": 38,
     "review": 0,
     "threads": 0
   },
@@ -166,7 +166,7 @@
     ".txt": 1367,
     ".json": -23,
     ".ts": 1201,
-    ".scss": 15,
+    ".scss": 19,
     ".tsx": 7,
     ".wgsl": 1
   }
