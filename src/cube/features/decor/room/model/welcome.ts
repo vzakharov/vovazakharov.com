@@ -167,7 +167,7 @@ export function firstPen(
  * home.
  */
 export async function welcomeIn(world: World): Promise<Welcome> {
-  const walls = mazeDoored(maze(world.seed));
+  const walls = mazeDoored(maze(world));
   const rolled = traits(world.seed);
   const nobodys = { ...pick(UNALTERED, 'sold'), viewer: null };
 

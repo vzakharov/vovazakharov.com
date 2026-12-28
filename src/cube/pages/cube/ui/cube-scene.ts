@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { heldTiming } from '@/gpu/shared/frame';
+import { heldTiming, pacedLoop } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
@@ -41,6 +41,7 @@ import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
 import { heldOn } from './held-board';
+import { furnishRound, layAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -53,9 +54,9 @@ import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
 
 /**
- * Draws the cube into `canvas` every animation frame from `options.start`,
- * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says the world has.
+ * Draws the cube into `canvas` from `options.start`, every animation frame
+ * its pace lets through, moving the eye by `options.onFrame` and rebuilding
+ * the mesh whenever the eye's room changes or `refresh` says the world has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -121,12 +122,12 @@ export function mountCube(
   /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
-  let frame = 0;
+  let drawn = 0;
   let last = performance.now();
   let disposed = false;
   /** The first frame with nothing yet to come into it. */
   const firstFrame = Promise.withResolvers<void>();
-  const { hinted, ...quality } = keyedQuality();
+  const { hinted, timed, ...quality } = keyedQuality(timing.timed);
   /** Whether the next frame draws the outside: the island's, or floor 1's. */
   const outdoorsNext = (): boolean =>
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
@@ -141,7 +142,7 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (
@@ -163,6 +164,9 @@ export function mountCube(
     uploadedTaken = off;
     uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
+    layAhead(mesh.rooms.values(), now()).catch(onError);
+    const own = mesh.settingOf(target);
+    if (own !== null) furnishRound(own).catch(onError);
   };
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */
@@ -268,6 +272,7 @@ export function mountCube(
         : null,
       ...clock,
     });
+    drawn += 1;
     // Of the world as told so far, with everybody who is in it.
     if (key === meshKey(at) && (others?.met() ?? true)) {
       firstFrame.resolve();
@@ -278,7 +283,7 @@ export function mountCube(
     fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
-  const tick = (time: number): void => {
+  const loop = pacedLoop((time) => {
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
     const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
@@ -297,10 +302,10 @@ export function mountCube(
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
     resize();
     render();
-    frame = requestAnimationFrame(tick);
-  };
+  });
 
   const begin = async (): Promise<void> => {
+    layAhead([inEyeRoom(start)], now()).catch(onError);
     const created = await createRenderer(canvas, shaderOf, onError);
     if (disposed) {
       created?.dispose();
@@ -314,7 +319,7 @@ export function mountCube(
     perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
     hold = heldOn(created.own);
     timing.settle(renderer);
-    frame = requestAnimationFrame(tick);
+    loop.start();
   };
   begin().catch((error: unknown) => {
     onError(asError(error));
@@ -368,20 +373,20 @@ export function mountCube(
         across,
         reach,
         opened: ownDoor,
-        ajar: door,
         epochMs: now(),
         walkers: others?.positions,
       };
     },
     adapter: () => renderer?.adapter ?? 'none',
-    ...timing.timed,
+    ...timed,
+    frames: () => drawn,
     hinted,
     refresh: () => {
       generation += 1;
     },
     dispose: () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      loop.stop();
       quality.dispose();
       search.dispose();
       renderer?.dispose();

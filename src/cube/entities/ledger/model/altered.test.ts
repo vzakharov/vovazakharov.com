@@ -21,6 +21,16 @@ const MOUNT = {
 const SHEET = { room: '20/9/9', beat: 77 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
 
+/** A table of scores with one of each of `players` on it. */
+const scoresOn = (machine: string, ...players: string[]): Entry => ({
+  seq: 13,
+  about: 'scores',
+  machine,
+  text: 'jump by touch',
+  version: { major: 1, minor: 1 },
+  best: players.map((player) => ({ player, score: 9, seed: 1 })),
+});
+
 const ENTRIES: readonly Entry[] = [
   { seq: 1, about: 'find', room: '9/1/2' },
   { seq: 2, about: 'room', room: '9/1/2', owner: ME, mount: MOUNT },
@@ -76,6 +86,9 @@ const ENTRIES: readonly Entry[] = [
     ...pick(PEN, 'room'),
     receipt: { by: ME, paid: 19, at: 10 },
   },
+  scoresOn('13/4/5/2', ME, OTHER),
+  scoresOn('13/4/6/0', OTHER),
+  scoresOn('arcade', ME),
 ];
 const LEDGER = overlaid(new Map(), ENTRIES);
 
@@ -111,8 +124,10 @@ describe('alteredBy', () => {
       'drawing/3/0/1',
       'drawing/4/1/1',
       'drawing/4/2/1',
+      'scores/13/4/5/2/1/jump by touch',
+      'scores/arcade/1/jump by touch',
       `player/${ME}`,
-    ].map((thing, i): Entry => ({ seq: 13 + i, about: 'undone', thing }));
+    ].map((thing, i): Entry => ({ seq: 14 + i, about: 'undone', thing }));
     const after = overlaid(LEDGER, undone);
     const { mannequins } = alteredBy(LEDGER);
     assert.deepEqual(alteredBy(after), {
@@ -130,7 +145,7 @@ describe('alteredBy', () => {
 });
 
 describe('purseOf', () => {
-  it('is that player’s cubles, those their drawings still hold, things and rooms', () => {
+  it('is that player’s cubles, those their drawings still hold, things, rooms and what they left in others', () => {
     assert.deepEqual(purseOf(LEDGER, ME), {
       balance: 40,
       reserved: 100,
@@ -138,6 +153,15 @@ describe('purseOf', () => {
       pens: [PEN],
       sheets: [SHEET],
       holdings: new Map([['9/1/2', MOUNT]]),
+      deeds: new Map([
+        ['3/0/1', [{ about: 'drawing' }]],
+        ['4/1/1', [{ about: 'drawing' }]],
+        ['4/2/1', [{ about: 'drawing' }]],
+        [
+          '13/4/5',
+          [{ about: 'scores', machine: '13/4/5/2', text: 'jump by touch' }],
+        ],
+      ]),
     });
   });
 
@@ -149,6 +173,7 @@ describe('purseOf', () => {
       pens: [],
       sheets: [],
       holdings: new Map(),
+      deeds: new Map(),
     });
   });
 });

@@ -10,7 +10,7 @@ import type { InRoom, Pose } from './pose';
 import type { Room } from './room';
 import type { DoorWall } from './wall-frame';
 
-const plantedRolled = maze(planted.seed);
+const plantedRolled = maze(planted);
 
 /**
  * Whether `wall` holds a portal, a door that leads to another floor, in

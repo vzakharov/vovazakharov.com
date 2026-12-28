@@ -3,8 +3,9 @@
  * cube's Worker on this machine: a player takes the pen they are given on floor
  * 2, another off a deep floor and two sheets of paper that blow about there,
  * draws on one where they stand with both inks, looks at what they carry, on a
- * phone as well, carries it to a restroom and pins it in a stall; then another
- * player comes in and sees it hang.
+ * phone as well, carries it to a restroom and pins it in a stall, by a button
+ * that says the tax still owed for turning up there; then another player comes
+ * in and sees it hang.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
  *   pnpm rehearse:drawing --out <dir>     # frames there instead
@@ -34,9 +35,10 @@ import {
 import { sheetIn } from '@/cube/features/happenings';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
-import { entered, entriesOf } from './lib/rehearsal-heard';
+import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
+import { SLOWLY } from './lib/rehearsal-stage';
 import { BODY, drawnOn, FACE } from './lib/rehearsal-strokes';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -77,7 +79,7 @@ const [sheet, another] = [0, 1].map((nth) =>
   ),
 );
 assert.ok(sheet && another);
-const restroom = restroomBy(maze(planted.seed), {
+const restroom = restroomBy(maze(planted), {
   n: DEEP_FLOOR,
   x: 0n,
   y: 0n,
@@ -260,22 +262,31 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await shoot('phone-sheet');
   await sized(false);
 
-  // In the stall, by the place for it, a press brings out the sheet with the price under it.
+  // In the stall, by the place for it, a press brings out the sheet with the
+  // price under it, and the tax for turning up there from the lab, which waits
+  // on a slow clock.
+  await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
+  await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
   await reads('to pin');
   await page.drawn(2);
   await shoot('the-place');
   await page.press('KeyE');
   await sheetIsUp();
-  await reads('for good');
+  const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
+  await once(
+    async () =>
+      isSo(page, `${pinning}?.textContent.includes('+ tax') === true`),
+    'No tax was shown on the button that pins',
+  );
   await page.drawn(2);
   await shoot('to-be-pinned');
-  await page.evaluate(
-    `[...document.querySelectorAll('dialog[open] button')]
-      .find(({ textContent }) => textContent.includes('for good'))
-      .click()`,
-    z.unknown(),
+  await page.evaluate(`${pinning}.click()`, z.unknown());
+  await once(
+    async () => (await newsOf(page, 'taxed')).length === 1,
+    'Pinning never took the tax',
   );
+  await hurry(worldNow(), 1);
   await sheetIsAway();
   await page.drawn(4);
   await shoot('pinning');

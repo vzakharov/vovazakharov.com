@@ -7,12 +7,10 @@
  * the scene sets from the insects' size at the host's distance.
  */
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import { outAndBack, type Phased, smooth } from '@/mushrooms/shared/lib/motion';
-import {
-  between,
-  type Random,
-  saltedStream,
-} from '@/mushrooms/shared/lib/random';
+import { between, saltedStream } from '@/mushrooms/shared/lib/random';
 import { DUSK_MS, type Eye } from '@/mushrooms/shared/world';
 
 /** How many fireflies the meadow holds. */

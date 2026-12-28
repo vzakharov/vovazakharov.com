@@ -1,3 +1,4 @@
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import type { Circle } from '@/mushrooms/shared/lib/geometry';
@@ -5,7 +6,6 @@ import {
   between,
   geneFrom,
   type GeneRanges,
-  mulberry32,
   pick,
   type Stalked,
 } from '@/mushrooms/shared/lib/random';

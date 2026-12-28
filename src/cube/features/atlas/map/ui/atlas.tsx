@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithChildren } from '@/kernel/shared/typings';
@@ -9,7 +10,7 @@ import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
+import { farSideOf } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
 import {
@@ -19,7 +20,7 @@ import {
   plantedAtlas,
   sideWithin,
 } from '../../chart';
-import { drawingOf } from '../../drawing';
+import { chooseMapStyle, drawingOf, type Told } from '../../drawing';
 import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
@@ -32,6 +33,14 @@ import {
 import classes from './atlas.module.scss';
 import { gestures } from './gestures';
 import { Glyph } from './glyph';
+
+/** What a player types after `cube.map` to have the map shown, hidden, or as the floor has it. */
+const SHOWING = z.enum(['on', 'off', 'default']);
+const SHOWS: Record<z.infer<typeof SHOWING>, boolean | null> = {
+  on: true,
+  off: false,
+  default: null,
+};
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
@@ -63,7 +72,7 @@ export type AtlasCopy = {
 };
 
 type AtlasProps = Charting &
-  WithLots &
+  Told &
   WithChildren & {
     copy: AtlasCopy;
     /** Whether to offer a button for the key a touch screen lacks. */
@@ -80,6 +89,9 @@ type AtlasProps = Charting &
 export function Atlas({
   here,
   lots,
+  deeds,
+  isLaid,
+  isHeld,
   copy,
   touch,
   onWhole,
@@ -139,18 +151,19 @@ export function Atlas({
 
   useEffect(() => {
     const store = plantedAtlas();
-    /** Whether `cube.map()` last left the map on, for this player. */
+    /** Whether `cube.map` last left the map on for this player, null where it is left to the floor. */
     const choice = (): boolean | null => keeping.isOn('map');
     let floor = 0;
     const installed = installConsole({
       ...pick(store, 'export', 'import'),
-      map: () => {
-        const shows = !mapEnabled(floor, choice());
-        keeping.set('map', shows);
-        return shows;
+      map: (to: unknown = mapEnabled(floor, choice()) ? 'off' : 'on') => {
+        const word = SHOWING.parse(to);
+        keeping.set('map', SHOWS[word]);
+        return word;
       },
+      mapStyle: chooseMapStyle,
     });
-    const draw = drawingOf(store, lots);
+    const draw = drawingOf(store, { lots, deeds, isLaid, isHeld });
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;
@@ -164,15 +177,16 @@ export function Atlas({
       const asked = steerRef.current.splice(0);
       const wholeCanvas = wholeRef.current;
       if (now !== null) {
-        const { pose, opened, ajar, epochMs, walkers } = now;
+        const { pose, opened, epochMs, walkers } = now;
         // An open portal's doorway shows another floor; a shut one's, the room behind.
         const behind =
-          ajar !== null && farSideOf(ajar, epochMs) === null ? ajar : null;
+          opened !== null && farSideOf(opened, epochMs) === null
+            ? opened
+            : null;
         const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
         store.remember(pose.n, charted);
         store.walk(pose);
         if (opened !== null) store.open(opened);
-        if (opened !== null && isPortal(opened)) store.discover(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);
         // The corner zooms by the keys the whole floor would take, while it is shut.
@@ -204,7 +218,7 @@ export function Atlas({
       cancelAnimationFrame(frame);
       installed.dispose();
     };
-  }, [here, lots]);
+  }, [here, lots, deeds, isLaid, isHeld]);
 
   const handlers = useMemo(
     () =>
