@@ -12,7 +12,8 @@ export type Forgetting = {
 
 /**
  * Has `act` done to the storage that `storageOf` answers with, or answers
- * `refused` where the browser gives none, or it is full.
+ * `refused` where that throws: the browser gives none, it is full, or what it
+ * holds cannot be read.
  */
 export const storedIn =
   (storageOf: () => Storing) =>

@@ -62,9 +62,9 @@ const isStill = (was: Location, now: Location): boolean =>
   was.scale === now.scale;
 
 /**
- * Tells `world` where this page's body is, and this browser, which keeps it for
- * the next visit, and keeps the other bodies it hears of in return, `hear`
- * sounding their footsteps. The walk goes on without it.
+ * Tells `world`, and this browser for the next visit, where this page's body
+ * is, and keeps the other bodies it hears of in return, `hear` sounding their
+ * footsteps. The walk goes on without it.
  */
 export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
