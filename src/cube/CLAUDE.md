@@ -5,9 +5,8 @@ catches a breach of any of them:
 
 - **Things will break.** The cube changes under whoever is in it, and what that
   does to them is the game: a change to the world reaches every room at once,
-  one somebody bought included, and no old shape is kept for its owner. It is
-  the world that breaks, never the code: a page still loads every `Entry` there
-  is.
+  bought ones included. It is the world that breaks, never the code: a page
+  loads every entry the ledger holds, however old.
 - **Nothing authored.** Every surface is a procedure of place and clock: no
   image is drawn by hand, shipped or stored. A map the GPU computes at run time
   from formulas — a wave field, a sky, the frame's own screen-space targets — is
