@@ -10,7 +10,9 @@ catches a breach of any of them:
   lettering of signs, posters and badges, which a canvas draws because WebGPU
   draws no text, and with it the ID photo on a badge. **A player's own drawing
   is theirs, not ours**: it is kept as the strokes their pens made, never as an
-  image, and drawn anew from them on every page.
+  image, and drawn anew from them on every page. The one exception is an obscene
+  one, which hangs with other strokes in place of theirs, put there by
+  `pnpm tend:drawing`; what is only crude hangs as it is.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
