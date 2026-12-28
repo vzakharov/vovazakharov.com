@@ -59,42 +59,42 @@ describe("masd-check on sub-slices", () => {
       stderr,
       /on "widgets" or "features" or "entities" or "shared" — whichever names what it is/,
     );
-    assert.match(stderr, /masd-disable promotion -- <why it cannot move>/);
   });
 
   it("lists only the layers below what imports the sub-slice", () => {
-    // `back` imports `face` too, so `face` has to sit below the card's layer.
     const { stderr } = run({
+      ...CARDS,
+      "src/site/widgets/shelf/ui.ts":
+        "import { face } from '#src/blog/entities/card/index.ts';\nexport const shelf = face;",
+    });
+    assert.match(
+      stderr,
+      /src\/site\/widgets\/shelf takes [^\n]* on "features" or "entities" or "shared" —/,
+    );
+  });
+
+  it("spares a sub-slice a sibling imports, with no slices below them to join", () => {
+    const { status, stderr } = run({
       ...CARDS,
       [`${CARD}/back/ui/back.ts`]:
         "import { face } from '../../face/index.ts';\nexport { edge as back } from './edge.ts';\nexport const faced = face;",
     });
-    assert.match(
-      stderr,
-      new RegExp(String.raw`${PROMOTE_FACE}: [^\n]* on "shared" —`),
-    );
+    assert.deepEqual({ status, stderr }, { status: 0, stderr: "" });
   });
 
-  it("says when no layer lies between what imports and what is imported", () => {
-    // `face` takes a widget while pages take it: nothing sits strictly between.
+  it("spares a sub-slice of a sub-slice with siblings above and below it", () => {
+    // Beside `back`, which `trim` takes only `mid` from, `mid` and `back` would
+    // import each other.
     const { stderr } = run({
       ...CARDS,
-      [`${CARD}/face/ui/lens.ts`]:
-        "import { panel } from '#src/blog/widgets/panel/index.ts';\nexport const lens = panel;",
-      "src/blog/widgets/panel/index.ts":
-        "export { panel } from './ui/panel.ts';",
-      "src/blog/widgets/panel/ui/panel.ts": "export const panel = 1;",
+      [`${CARD}/trim/index.ts`]: "export { mid } from '../back/index.ts';",
+      [`${CARD}/back/index.ts`]:
+        "export { back } from './top/index.ts';\nexport { mid } from './mid/index.ts';",
+      [`${CARD}/back/top/index.ts`]: "export { mid as back } from '../mid/index.ts';",
+      [`${CARD}/back/mid/index.ts`]: "export { low as mid } from '../low/index.ts';",
+      [`${CARD}/back/low/index.ts`]: "export const low = 1;",
     });
-    assert.match(stderr, /no layer of its app lies below what imports it/);
-  });
-
-  it("spares a sub-slice whose barrel says why it stays", () => {
-    const { status, stderr } = run({
-      ...CARDS,
-      [`${CARD}/face/index.ts`]:
-        "// masd-disable promotion -- nowhere both can import\nexport { face } from './ui/face.ts';",
-    });
-    assert.deepEqual({ status, stderr }, { status: 0, stderr: "" });
+    assert.doesNotMatch(stderr, /trim takes from/);
   });
 
   it("flags a sibling sub-slice taking only one sub-slice of another", () => {

@@ -1,0 +1,43 @@
+\section{Background and related work}
+
+\paragraph{Spikes.}
+Neurons in a brain signal to each other with spikes, brief pulses that are all
+alike, and say how much by how many they send. An artificial neuron instead
+passes on a number. There are several ways to turn a trained network into one
+that uses spikes. In the oldest, a neuron's number becomes how often it fires
+\citep{cao2015,rueckauer2017}. We use signed counts instead: each neuron's number
+becomes so many spikes, each either plus or minus. We did the same in our earlier
+simulation of GPT-2 spread across volunteers' computers \citep{zakharov2026},
+where more on conversion methods can be found. Language models can also be
+trained to spike from the start \citep{zhu2023}. We convert one because the game
+needs a model that can already write.
+
+Signed spikes differ from a brain's in one respect. A real spike carries no sign.
+Whether it excites or inhibits depends on the neuron that sent it, which as a
+rule releases the same transmitter at all its endings \citep{eccles1954}, and on
+the receiving side. The game shows plus and minus spikes as white and black ones,
+and for the length of a word each of its neurons sends one kind only. That is
+closer to a brain than our converted model is, where a neuron can send either.
+
+\paragraph{Pushing a network around.}
+A language model's output can be steered while it runs, by adding a fixed
+direction to its activations \citep{turner2023}. Single neurons can matter for
+single facts \citep{dai2022}. In an image classifier, flipping 13 well-chosen
+bits out of 93 million is enough to reduce its accuracy to chance, while flipping
+a hundred random ones does little \citep{rakin2019}. Our players also push on
+single neurons, knowing far less about what they are doing.
+
+\paragraph{Learning that never stops.}
+A network that keeps learning tends to lose what it knew
+\citep{kirkpatrick2016}, and rewriting single facts in a language model a few
+times can break it altogether \citep{yang2024}. When the lessons come from the
+public there is a second problem. Microsoft's chatbot Tay learned from the people
+who talked to it, and was taken offline within a day \citep{wolf2017}.
+
+\paragraph{Games.}
+\citet{zhu2021} survey 38 games built around neural networks. Foldit turned
+protein folding into a competition whose best players beat the programs of the
+time on some problems \citep{cooper2010}, and in Twitch Plays Pok\'emon a crowd
+steered a single character by typing at once \citep{chen2014}. Ours has something
+of each. The network is the track, players take part in its computation, and what
+they teach it stays there for the next race.

@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Doors, DoorWall, Pose, Walls } from '@/cube/entities/world';
+import {
+  type Doors,
+  type DoorWall,
+  leafLine,
+  type Pose,
+  type Walls,
+} from '@/cube/entities/world';
 
 import { sighted } from './sighting';
 
@@ -52,6 +58,14 @@ const NARROW = { across: 0.2, reach: 24 };
 const RAY = { across: 0, reach: 24 };
 const EAST = 0;
 const WEST = Math.PI;
+const OPEN = {
+  n: 3,
+  x: 0n,
+  y: 0n,
+  isEast: true,
+  toward: 1 as const,
+  angle: Math.PI / 2,
+};
 
 describe('what one look takes in of a floor', () => {
   it('sees through a way to the wall behind it, and not round the corner', () => {
@@ -67,6 +81,49 @@ describe('what one look takes in of a floor', () => {
     const seen = names(sighted(walls, eye(0n, 0n, WEST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0']);
     assert.deepEqual(seen.walls, ['-1/0/e']);
+  });
+
+  it('only marks players in the current field of view, including in the same room', () => {
+    const pose = eye(1n, 0n, 2 * Math.PI);
+    const { sees } = sighted(
+      plan(['1/0/e']),
+      pose,
+      { across: 1, reach: 1 },
+      null,
+    );
+    assert.ok(sees(pose));
+    assert.ok(sees({ ...pose, u: 0.75 }));
+    assert.ok(!sees({ ...pose, u: 0.25 }));
+    assert.ok(!sees({ ...pose, u: 0.6, v: 0.9 }));
+    assert.ok(!sees({ ...pose, n: 4 }));
+    assert.ok(!sees({ ...pose, x: 2n, u: 0.8 }));
+    // During interpolation, u can be negative relative to the next room.
+    assert.ok(sees({ ...pose, x: 2n, u: -0.1 }));
+  });
+
+  it('checks the player’s line through a doorway even in a visible room', () => {
+    const walls = plan([], ['0/0/e']);
+    const pose = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
+    const player = { ...pose, x: 1n };
+    const wide = { across: 2, reach: 3 };
+    const open = sighted(walls, pose, wide, OPEN);
+    assert.ok(open.sees(player));
+    assert.ok(!open.sees({ ...player, v: 0.02 }));
+    assert.ok(!sighted(walls, pose, wide, null).sees(player));
+    assert.ok(!sighted(walls, pose, wide, { ...OPEN, angle: 0 }).sees(player));
+  });
+
+  it('hides a player behind the open leaf even on the same side of the wall', () => {
+    const { hinge, edge } = leafLine(OPEN);
+    const pose = { ...eye(1n, 0n, Math.PI / 2, hinge - 0.04), u: 0.07 };
+    const walls = plan([], ['0/0/e']);
+    const { sees } = sighted(walls, pose, NARROW, OPEN);
+    assert.ok(!sees({ ...pose, v: hinge + 0.04 }));
+    assert.ok(sees({ ...pose, v: hinge - 0.02 }));
+    const clear = { ...pose, u: edge[1] + 0.05 };
+    assert.ok(
+      sighted(walls, clear, NARROW, OPEN).sees({ ...clear, v: hinge + 0.04 }),
+    );
   });
 
   it('stops at a door, which it sees', () => {
@@ -95,19 +152,11 @@ describe('what one look takes in of a floor', () => {
 
   it('sees through a door held open, inside its doorway alone', () => {
     const walls = plan([], ['0/0/e']);
-    const door = {
-      n: 3,
-      x: 0n,
-      y: 0n,
-      isEast: true,
-      toward: 1 as const,
-      angle: Math.PI / 2,
-    };
     const middle = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
-    const through = names(sighted(walls, middle, RAY, door));
+    const through = names(sighted(walls, middle, RAY, OPEN));
     assert.deepEqual(through.rooms, ['0/0', '1/0']);
     assert.deepEqual(through.walls, ['0/0/e', '1/0/e']);
-    const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, door));
+    const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, OPEN));
     assert.deepEqual(beside.rooms, ['0/0']);
     assert.deepEqual(beside.walls, ['0/0/e']);
   });

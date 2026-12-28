@@ -1,0 +1,20 @@
+name: Bake the cube's ledger
+description: Has the build that follows start /cube from the repository's copy of its world's ledger
+
+inputs:
+  branch:
+    description: The branch that copy is on
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        file="$RUNNER_TEMP/cube-ledger.json"
+        ./scripts/cube-ledger.sh bake "$BRANCH" "$file"
+        echo "CUBE_LEDGER=$file" >> "$GITHUB_ENV"

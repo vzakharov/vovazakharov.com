@@ -13,7 +13,7 @@ import {
   type BeltTable,
   TEMPERATE,
 } from '../../lib/climate-belts';
-import { anchorOf, LAND_OCTAVES } from '../../lib/land-octaves';
+import { anchorOf, LAND_OCTAVES, ripplePhaseOf } from '../../lib/land-octaves';
 import { LAND_VERTEX, packTile } from '../../lib/pack-tile';
 import { indicesOutside } from '../../model/piece-indices';
 import { type Built, STAND_IN_PUSH, type TileSurfaces } from '../tile-store';
@@ -303,6 +303,7 @@ export function landTiles(shift: () => Vec3): {
       prepare: ({ eye }) => {
         if (shown.length === 0) return;
         block.set(shift(), 0);
+        block[3] = ripplePhaseOf(eye);
         for (const [index, octave] of LAND_OCTAVES.entries()) {
           block.set(anchorOf(eye, octave), 4 * (1 + index));
         }

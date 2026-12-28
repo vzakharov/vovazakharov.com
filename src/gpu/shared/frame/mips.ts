@@ -19,6 +19,10 @@ export type MipChain = {
   fill: (encoder: GPUCommandEncoder, repeat?: Repeat) => void;
 };
 
+/** How many levels take a texture `width` by `height` down to a single texel. */
+export const levelsOf = (width: number, height: number): number =>
+  1 + Math.floor(Math.log2(Math.max(width, height)));
+
 /** `texture`'s chain; the texture must be a render attachment of `format`. */
 export type Halver = (texture: GPUTexture) => MipChain;
 

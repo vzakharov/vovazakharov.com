@@ -1,5 +1,6 @@
 import type { WithOnError } from '@/kernel/shared/typings';
 
+import type { Emptied } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
@@ -9,7 +10,7 @@ import {
   faces,
   type Facet,
   type Facing,
-  type Holdings,
+  type Find,
   type HoleOf,
   holesOf,
   type Hung,
@@ -17,16 +18,24 @@ import {
   type InRoomOf,
   isBeyond,
   isSameWall,
+  isViewers,
   landingsSeen,
+  type Lots,
+  lyingAt,
+  type LyingPen,
+  matchAt,
+  matchboxQuads,
+  matchQuads,
   maze,
   mazeDoored,
   parent,
   pastDoorway,
+  penQuads,
   placed,
   planted,
   plaquesSeen,
+  plus,
   type Pose,
-  priceOf,
   type Quad,
   type Room,
   roomKey,
@@ -35,28 +44,41 @@ import {
   type Sight,
   sight,
   type Sign,
-  type Signed,
-  signFacets,
   signPost,
   signsSeen,
   slabRooms,
+  times,
   traits,
+  type Vec3,
   withBelow,
+  type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { furnish } from '@/cube/features/decor';
+import {
+  type Cctv,
+  cctvsIn,
+  equipped,
+  lyingIn,
+  penLyingIn,
+  type PinSpot,
+  pinSpotIn,
+} from '@/cube/features/decor';
+import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
+import { labelOf } from '@/cube/features/player';
 
-import type COPY from '../config/messages/en.json';
 import { FAR } from '../lib/camera';
-import { CUBLES_MARK } from '../lib/cubles-mark';
-import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
-import type { Boards } from './board-textures';
+import { standingIn, type WithMachines } from '../lib/standing-machines';
+import type { Rooms } from '../lib/watching';
+import { plantedWelcome } from '../lib/welcome';
+import { badgeBoards } from './badge-board';
+import type { Boards, WithBoards } from './board-textures';
 import { hintBoards } from './hint-board';
+import { pinnedAt } from './pinned-board';
 import { type Plaques, plaquesAt } from './plaque-board';
 import { drawPoster, POSTER } from './poster-board';
-import { drawBoard } from './sign-board';
+import { signBoards, type SignCopy } from './sign-board';
 
 type LookOf = (room: Room) => RoomLook;
 
@@ -64,34 +86,71 @@ type LookOf = (room: Room) => RoomLook;
  * The sign of a room on the eye's floor, null where the room has none or the
  * scene has not resolved it yet.
  */
-export type SignOf = (room: Room) => Sign | null;
+type SignOf = (room: Room) => Sign | null;
+
+/** The setting of each room drawn, null where the scene has not resolved it yet. */
+export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf, its boards,
- * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
- * leaf of the door it was built open as a frame's `door` swings it,
- * `plaques`, those hanging at an instant, and the settings of the rooms whose
- * happenings it shows.
+ * What the rooms drawn hold for the hand, each null where a room has none or
+ * the scene has not resolved it yet: its sign, the find and the pen lying in
+ * it, taken or not, the place for a drawing in it, taken or not, and its
+ * setting.
  */
-export type Mesh = {
-  faces: (taken: InRoomOf | null) => Scenery;
-  stood: (moving: readonly Quad[]) => Scenery;
-  leaf: (door: Ajar | null) => Quad[];
-  boards: readonly Boards[];
-  plaques: (epochMs: number) => Plaques;
+type KnownOfRooms = Settings & {
   signOf: SignOf;
-  settings: readonly Setting[];
+  lyingIn: (room: Room) => Find | null;
+  penIn: (room: Room) => LyingPen | null;
+  pinIn: (room: Room) => PinSpot | null;
 };
 
-/** The offer's copy, which holds what each kind of sign says. */
-type SignCopy = (typeof COPY)['offer'];
+/** What a frame knows: of its rooms, and which portals are near them. */
+export type Known = KnownOfRooms & NearPortals;
+
+export const NOTHING_KNOWN: KnownOfRooms = {
+  signOf: () => null,
+  lyingIn: () => null,
+  penIn: () => null,
+  pinIn: () => null,
+  settingOf: () => null,
+};
+
+export type RoomsInView = { rooms: Rooms };
+
+/** Whether what stands at a place of a room is too far from the eye for its smallest parts to be made out. */
+type Afar = { isAfar: (at: StoodIn) => boolean };
+
+/** The rooms an eye sees, and how far off things are in them. */
+export type Viewed = RoomsInView & Afar;
+
+/**
+ * One room's view: its faces, the pill taken left off its shelf and what lies
+ * in the rooms not `emptied` of it, its boards, `stood`, a frame's moving quads
+ * where the view has their rooms, the `badges` among them near enough to read,
+ * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
+ * `plaques` and `pinned`, those and the drawings hanging at an instant, the
+ * settings of the rooms whose happenings it shows, and the cameras hung and the
+ * arcade machines standing in them.
+ */
+export type Mesh = Viewed &
+  WithMachines &
+  KnownOfRooms &
+  WithBoards & {
+    faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
+    stood: (moving: readonly Quad[]) => Scenery;
+    badges: (worn: readonly Badge[]) => Boards[];
+    leaf: (door: Ajar | null) => Quad[];
+    plaques: (epochMs: number) => Plaques;
+    pinned: ReturnType<typeof pinnedAt>;
+    settings: readonly Setting[];
+    cctvs: readonly Cctv[];
+  };
+
+/** Drawn from a mesh. */
+export type Meshed = { mesh: Mesh };
 
 /** What the signs say, and which rooms they mark as the viewer's. */
-export type Selling = {
-  copy: SignCopy;
-  /** The rooms the viewer bought, read on every mesh build. */
-  bought: () => Holdings;
-};
+export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
@@ -109,51 +168,6 @@ const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
     lookOf,
   );
 
-/**
- * The boards of `signed` in the eye's frame at `pose`, one texture per floor
- * and kind of sign, since a floor's rooms share a price.
- */
-function signBoards(
-  pose: Pose,
-  signed: readonly Signed[],
-  { signs, sold }: SignCopy,
-  lookOf: LookOf,
-): Boards[] {
-  const byBoard = Map.groupBy(
-    signed,
-    ({ room, sign }) => `${sign.kind}/${String(room.n)}`,
-  );
-  return [...byBoard].flatMap(([id, rooms]) => {
-    const [first] = rooms;
-    if (first === undefined) return [];
-    const { n } = first.room;
-    const { kind } = first.sign;
-    const isSold = kind === 'yours';
-    const image = isSold
-      ? () => drawBoard(n, true, signs[kind], sold)
-      : () =>
-          drawBoard(
-            n,
-            false,
-            signs[kind],
-            formatCubles(priceOf(n)),
-            CUBLES_MARK,
-          );
-    return [
-      {
-        id,
-        image,
-        scenery: asPaper(
-          rooms.flatMap(({ room, sign }) =>
-            signFacets(sign, room, placed(pose, room)),
-          ),
-          lookOf,
-        ),
-      },
-    ];
-  });
-}
-
 /** The posters of `landings` in the eye's frame at `pose`, one per floor. */
 const posterBoards = (
   pose: Pose,
@@ -170,6 +184,25 @@ const posterBoards = (
       lookOf,
     ),
   }));
+
+/**
+ * How many room sides from the middle of the eye's room a player's badge is
+ * lettered and their hands are drawn: past it nobody could tell.
+ */
+const TOLD_WITHIN = 1.5;
+
+/** Whether a point of `pose`'s frame is too far off to tell a letter or a finger. */
+const isPastTelling = ([east, up, south]: Vec3): boolean =>
+  Math.hypot(east - 0.5, up, south - 0.5) >= TOLD_WITHIN;
+
+/** The badges of `worn` that an eye at `pose` may read, each in its frame. */
+const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
+  worn.flatMap(({ says, face }) => {
+    const { room } = face;
+    const [near] = inPlace([face], placed(pose, room));
+    if (near === undefined) return [];
+    return isPastTelling(near.corners[0]) ? [] : [{ says, face: near }];
+  });
 
 /** How far past a wall's face a quad still counts as the wall's own, in room sides. */
 const WALL_SLACK = 1e-4;
@@ -194,20 +227,41 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
     ),
   );
 
+/** What lies for the taking, where it lies. */
+const lyingQuads = (thing: Find | LyingPen): Quad[] => {
+  const [at, { room }] = [lyingAt(thing), thing];
+  if (thing.as === 'pen') return penQuads(at, 1, room, thing);
+  return thing.as === 'matchbox'
+    ? matchboxQuads(at, 1, room, labelOf(roomKey(room)))
+    : matchQuads(matchAt(at, 1), 1, room);
+};
+
+/** What each room of `settings` holds by `held`, by `roomKey`, those that hold nothing left out. */
+const byRoom = <T>(
+  settings: readonly Setting[],
+  held: (setting: Setting) => T | null,
+): Map<string, T> =>
+  new Map(
+    settings.flatMap((setting) => {
+      const thing = held(setting);
+      return thing === null ? [] : [[roomKey(setting.room), thing]];
+    }),
+  );
+
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
  * opener alone does, into the room behind it unless it leads `elsewhere`;
  * given `through`, a portal's far side, only what lies past that wall, and
- * `pose` must be in the room past it. Its floor's holes
- * are resolved first, since they decide which rooms of the floor below it
- * sees, and only then those rooms' own; which rooms sell is read off the
- * same answers. What it awaits is resolved once per room, so a pill taken
- * re-packs the faces without resolving the holes again.
+ * `pose` must be in the room past it. Its floor's holes are resolved first,
+ * since they decide which rooms of the floor below it sees, and only then those
+ * rooms' own; which rooms sell is read off the same answers. What it awaits is
+ * resolved once per room, so a pill taken re-packs the faces without resolving
+ * the holes again.
  */
 export async function build(
   pose: Pose,
   copy: SignCopy,
-  bought: Holdings,
+  lots: Lots,
   opened: Ajar | null,
   through: Facing | null = null,
   elsewhere = false,
@@ -221,34 +275,53 @@ export async function build(
   const holeBelow = await holesOf(planted, full.below);
   const holeOf: HoleOf = (room) =>
     room.n > pose.n ? holeBelow(room) : holeAbove(room);
-  const signed = signsSeen(walls, bought, full, holeOf);
+  const signed = signsSeen(walls, lots, full, holeOf);
   const onFloor = new Map(
     signed
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const owns = (room: Room) => bought.has(roomKey(room));
+  const isOwn = (key: string) => isViewers(lots, key);
+  const owns = (room: Room) => isOwn(roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
-  const lookOf = roomLooks(pose, walls, rolledTraits);
+  const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const settings = [...full.near, ...full.below].map((room) =>
     settingOf(walls, rolledTraits, room, holeOf(room)),
   );
-  const things = settings.flatMap((setting) =>
-    inPlace(
-      furnish(setting, themeOf(setting.room.n).decor),
-      placed(pose, setting.room),
-    ),
+  const stands = settings.map((setting) => ({
+    setting,
+    ...equipped(setting, themeOf(setting.room.n)),
+  }));
+  const things = stands.flatMap(({ setting, quads }) =>
+    inPlace(quads, placed(pose, setting.room)),
   );
+  const welcome = await plantedWelcome();
+  const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
+  const pens = byRoom(settings, (setting) =>
+    penLyingIn(setting, finds.get(roomKey(setting.room)) ?? null, welcome),
+  );
+  const known = byRoom(settings, (setting) => setting);
+  const pins = byRoom(settings, pinSpotIn);
+  /** The quads of what is `lying` in each room, but in those it is `gone` from. */
+  const left = (
+    lying: ReadonlyMap<string, Find | LyingPen>,
+    gone: ReadonlySet<string>,
+  ): Quad[] =>
+    [...lying].flatMap(([key, thing]) =>
+      gone.has(key) ? [] : inPlace(lyingQuads(thing), placed(pose, thing.room)),
+    );
   return {
-    faces: (taken) =>
+    faces: (taken, emptied) =>
       pack(
         kept([
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
+          ...left(finds, emptied.taken),
+          ...left(pens, emptied.pens),
         ]),
         lookOf,
       ),
@@ -262,12 +335,18 @@ export async function build(
         ),
         lookOf,
       ),
+    isAfar: ({ room, feet }) => {
+      const { origin, roomSide } = placed(pose, room);
+      return isPastTelling(plus(origin, times(feet, roomSide)));
+    },
+    badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
-      ...signBoards(pose, signed, copy, lookOf),
+      ...signBoards(pose, signed, lots, copy, paper),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
+    pinned: pinnedAt(pose, settings, pins, paper),
     // A frame whose door is another, or none, sees this one's leaf shut.
     leaf: (door) =>
       opened === null
@@ -279,6 +358,20 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
+    lyingIn: (room) => finds.get(roomKey(room)) ?? null,
+    penIn: (room) => pens.get(roomKey(room)) ?? null,
+    pinIn: (room) => pins.get(roomKey(room)) ?? null,
+    settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    machines: stands.flatMap(({ setting, cabinets }) =>
+      standingIn(setting, cabinets, pose, lookOf),
+    ),
+    cctvs: cctvsIn(walls, lots, full.near),
+    rooms: new Map(
+      [...full.near, ...full.below, ...full.above].map((room) => [
+        roomKey(room),
+        room,
+      ]),
+    ),
   };
 }

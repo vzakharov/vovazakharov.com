@@ -30,17 +30,19 @@ describe('countLines', () => {
 });
 
 describe('isChecked', () => {
-  it('skips the lockfile, exported threads, JSON data and vendored apps', () => {
+  it('skips the lockfile, exported threads, served papers, JSON data and vendored apps', () => {
     for (const file of [
       'pnpm-lock.yaml',
       '.claude/artifacts/types/claude-runtime/comments.d.ts',
       'docs/pr/255/pr.md',
       'docs/issue/9/issue.md',
+      'sites/x/public/papers/swarm.tex',
       'src/x/lexicon.json',
       'src/x/ledger.jsonl',
     ])
       assert.equal(isChecked(file), false, file);
     assert.equal(isChecked('src/x/picks.yaml'), true);
+    assert.equal(isChecked('research/swarm/sections/4-results.tex'), true);
   });
 });
 

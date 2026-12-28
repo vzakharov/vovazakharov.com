@@ -1,4 +1,36 @@
-export { mannequinFeet, POINTS_WITHIN, POSE_HELD } from './model/figures';
-export { happening } from './model/happening';
-export { playing } from './model/schedule';
-export type { PortalsNear, RoomSound } from './model/staging';
+export { happening, phoneIn, sheetIn } from './act';
+export {
+  type Badge,
+  BADGE_SHAPE,
+  badgeOf,
+  type Firelight,
+  firelightOf,
+  type Individual,
+  type Someone,
+  someoneAt,
+  type WithBeing,
+} from './being';
+export {
+  type Afoot,
+  type Gait,
+  IDLING,
+  type StoodIn,
+  type Swift,
+} from './figure';
+export {
+  lightableIn,
+  mannequinFeet,
+  mannequinIn,
+  mannequinMet,
+  mannequinYaw,
+  type NearPortals,
+  playing,
+  POINTS_WITHIN,
+  type PortalsNear,
+  POSE_HELD,
+  type Ringing,
+  type RoomSound,
+  SHOWER_FLOOR,
+  showerIn,
+  standingOf,
+} from './staging';

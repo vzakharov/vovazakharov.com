@@ -1,0 +1,13 @@
+{
+  "intro": "The second conversation between Vova Zakharov and Claude behind [There's Something Inside Me](https://github.com/vzakharov/vovazakharov.com/pull/317), started 2026-12-23 at 03:37 UTC. In it the paper was retold after Vova's review, and its simulations were rerun so that the winner of a run picks the word, and then so that spikes in the way hold racers up. The rules it discusses for what a finished run teaches the model are not the paper's, which come from the third conversation. These are the messages as the session's log holds them, through the last update before this copy was made; the log can miss some of Claude's messages between steps. The transcript omits tool logs and Claude's private reasoning. It also holds some housekeeping that has nothing to do with the paper.",
+  "edits": [
+    {
+      "line": "hm, what about \"Lessons so far\"? or is it a different thing?",
+      "note": "*[Claude's answer is missing from the log. In short: yes, a different thing. It counts each player's finished runs, second places included, since those teach the model too.]*"
+    },
+    {
+      "line": "a-my question was not about why four or why ten",
+      "note": "*[In short, Claude's answer: the only reason for a limit is that the game's finish is a handful of gates on a screen. Nothing in the simulation needs one. Claude stopped the runs it had started unasked.]*"
+    }
+  ]
+}

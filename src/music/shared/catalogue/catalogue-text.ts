@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { Locale } from '@/kernel/shared/i18n';
 
-import type { ProseSource, ServedMarkdown } from '@/blog/shared/content';
+import type { ProseSource, ServedAsAuthored } from '@/blog/shared/content';
 
 import { albumFile, artistFile } from './catalogue-files.ts';
 import type { MusicAlbum, MusicProject } from './name-brands.ts';
@@ -24,7 +24,7 @@ export type StoryParts = {
 };
 
 export type CatalogueText = StoryParts &
-  ServedMarkdown & {
+  ServedAsAuthored & {
     /** The line under the page's name. */
     hook: string | undefined;
   };
@@ -61,11 +61,11 @@ function catalogueText(
   }: ProseSource & { frontmatter: Record<Locale, { hook?: string }> },
   locale: Locale,
 ): CatalogueText {
-  const { body, markdown } = source;
+  const { body, authored } = source;
   const { hook } = frontmatter[locale];
 
   return {
-    markdown,
+    authored,
     prelude: preludeOf(source, locale),
     story: part(source, localeProse(body, locale)),
     hook,

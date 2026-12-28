@@ -9,7 +9,7 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import type { Eyed } from './layer';
+import type { Eyed, SunlitMoment, WithZenith } from './layer';
 
 /**
  * The cloud shade's map: texels a side of each of its two squares, and how
@@ -38,10 +38,7 @@ export const SHADE_FORMAT = 'rg16float';
  * them. Each centre is a whole number of texels along both axes, so a shadow
  * holds its texels as the eye moves rather than crawling across them.
  */
-export function shadePlacement({
-  eye,
-  zenith,
-}: Eyed & { readonly zenith: Vec3 }): {
+export function shadePlacement({ eye, zenith }: Eyed & WithZenith): {
   readonly east: Vec3;
   readonly north: Vec3;
   readonly near: readonly [number, number];
@@ -57,6 +54,37 @@ export function shadePlacement({
     return [off(dot(eye, east)), off(dot(eye, north))];
   };
   return { east, north, near: from(SHADE_MAP.near), far: from(SHADE_MAP.far) };
+}
+
+/**
+ * The lookup applies the sun direction each frame, so turns leave the
+ * vertical columns reusable. One second of drift moves them under a tenth
+ * of a near texel. A 150 m climb shifts either rim under 0.02 texels.
+ */
+export function shadeRefresh(square: 'near' | 'far') {
+  type View = SunlitMoment & WithZenith;
+  let last: {
+    seconds: number;
+    height: number;
+    centre: readonly number[];
+  } | null = null;
+  return ({ eye, zenith, height, sun, seconds }: View): boolean => {
+    if (dot(sun, zenith) <= 0) return false;
+    const placement = shadePlacement({ eye, zenith });
+    const { east, north } = placement;
+    const [x, y] = placement[square];
+    const centre = [...east, ...north, dot(eye, east) - x, dot(eye, north) - y];
+    const previous = last;
+    if (
+      previous !== null &&
+      Math.abs(seconds - previous.seconds) < 1 &&
+      Math.abs(height - previous.height) < 150 &&
+      centre.every((value, i) => value === previous.centre[i])
+    )
+      return false;
+    last = { seconds, height, centre };
+    return true;
+  };
 }
 
 /** The map's numbers as `shade.wgsl` reads them, and the layer that bakes it. */

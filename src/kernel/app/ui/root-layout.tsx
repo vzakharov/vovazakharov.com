@@ -39,10 +39,13 @@ export function RootLayout({
   children,
   htmlProps,
   head,
+  isUncounted = false,
 }: Readonly<{
   children: ReactNode;
   htmlProps?: Omit<ComponentProps<'html'>, 'lang' | 'children'>;
   head?: ReactNode;
+  /** Whether the visit statistics hear nothing of these pages. */
+  isUncounted?: boolean;
 }>) {
   return (
     <html lang={SITE_CONFIG.locale} data-site={SITE_ID} {...htmlProps}>
@@ -54,15 +57,25 @@ export function RootLayout({
           on a static page it is page state, not a page — unsquatted.com's
           checker reads a typed name there.
         */}
-        <script
-          defer
-          src={ANALYTICS_SCRIPT_URL}
-          data-website-id={SITE_CONFIG.analyticsId}
-          data-domains={withoutScheme(SITE_CONFIG.url)}
-          data-exclude-hash="true"
-        />
+        {!isUncounted && (
+          <script
+            defer
+            src={ANALYTICS_SCRIPT_URL}
+            data-website-id={SITE_CONFIG.analyticsId}
+            data-domains={withoutScheme(SITE_CONFIG.url)}
+            data-exclude-hash="true"
+          />
+        )}
       </head>
       <body>{children}</body>
     </html>
   );
 }
+
+/**
+ * `RootLayout` for a page whose address carries what the visit statistics,
+ * which record a page's whole query, must not have.
+ */
+export const UncountedRootLayout = (
+  props: Readonly<{ children: ReactNode }>,
+) => <RootLayout isUncounted {...props} />;

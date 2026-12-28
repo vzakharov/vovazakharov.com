@@ -94,16 +94,18 @@ export function looks(seed: string): (room: Room) => Look {
 export const spanOf = ({ hands, glance }: Look): number =>
   hands + glance > 0 ? LEAD + hands + glance : 0;
 
+/** How far the hands are up before the eyes, 0 out of sight and 1 there. */
+export type HandsUp = { handsUp: number };
+
 /**
  * A look `t` seconds into the shrink: `aside` radians off where the eyes were,
  * `toHands` of the way from their elevation to the hands, the hands `handsUp` of
  * the way into sight and `turned` of the way over. All four are 0 at 0 and
  * from `spanOf` on, bar `turned`, which nobody sees by then.
  */
-export type Glimpse = {
+export type Glimpse = HandsUp & {
   aside: number;
   toHands: number;
-  handsUp: number;
   turned: number;
 };
 

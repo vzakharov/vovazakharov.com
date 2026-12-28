@@ -1,6 +1,7 @@
-import { eastKind, southKind, type WallKind } from './doorways';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
+import { cutKind, type WallKind } from './doorways';
 import { isOpenEast, isOpenSouth, type RolledMaze, type Wall } from './maze';
-import { roomsAcross } from './room';
 
 export const sideOf = (n: number): number => Number(roomsAcross(n));
 
@@ -19,17 +20,9 @@ function everyWall(n: number): Wall[] {
 
 export type Kinded = Wall & { kind: WallKind };
 
-/** Every inner wall of floor `n` with its kind. */
+/** Every inner wall of floor `n` with the kind it is cut as. */
 export const wallsOf = (rolled: RolledMaze, n: number): Kinded[] =>
-  everyWall(n).map((wall) => ({
-    ...wall,
-    kind: (wall.across === 'east' ? eastKind : southKind)(
-      rolled,
-      n,
-      wall.x,
-      wall.y,
-    ),
-  }));
+  everyWall(n).map((wall) => ({ ...wall, kind: cutKind(rolled, n, wall) }));
 
 /** Every inner wall of floor `n`, open or not in the native maze. */
 export const nativeWallsOf = (

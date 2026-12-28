@@ -153,12 +153,12 @@ const isIn = (pose: Pose, { n, x, y }: Room): boolean =>
  * door, as open behind it as `door` was and swung the same way: null for any
  * other step.
  */
-export function carriedThrough(
+export function carriedThrough<Door extends Facing>(
   from: Pose,
   to: Pose,
-  door: OpenDoor | null,
+  door: Door | null,
   beyond: Ways['beyond'],
-): { pose: Pose; door: OpenDoor } | null {
+): { pose: Pose; door: Door } | null {
   if (door === null || beyond === undefined) return null;
   const back = fromOtherSide(door);
   const gone = [door, back].find(

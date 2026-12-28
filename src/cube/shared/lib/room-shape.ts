@@ -1,3 +1,6 @@
+/** How many rooms floor `n` has along each side. */
+export const roomsAcross = (n: number): bigint => 1n << BigInt(n - 1);
+
 /** A room's height from its slab to the slab over it, in its own side. */
 export const ROOM_HEIGHT = 0.5;
 

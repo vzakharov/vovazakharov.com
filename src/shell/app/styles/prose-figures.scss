@@ -1,0 +1,65 @@
+@use '../../../../styles/mantine' as mantine;
+
+// What the content pipeline sets apart from the text: drawings, a paper's
+// tables, equations and reference list. After `prose.scss`, whose `:where()`
+// rules these win the tie against.
+
+// A Mermaid fence or a paper's plot is a committed pair of SVGs; the theme
+// picks one.
+.content-diagram {
+  margin: 1.5em 0;
+  text-align: center;
+
+  // Out of `prose.scss`'s height cap: a diagram shrunk to fit keeps its shape
+  // and loses its labels, which is the one thing it was drawn to carry.
+  > img {
+    display: inline-block;
+    max-height: none;
+  }
+
+  // Picking between the pair is a screen-only concern. `print.scss` forces the
+  // light palette but leaves `data-mantine-color-scheme` alone, so a
+  // dark-scheme selector left visible to print outranks the print rule on
+  // specificity and puts the dark SVG on white paper.
+  @media not print {
+    > .content-diagram-dark {
+      display: none;
+    }
+
+    @include mantine.dark {
+      > .content-diagram-light {
+        display: none;
+      }
+
+      > .content-diagram-dark {
+        display: inline-block;
+      }
+    }
+  }
+
+  @media print {
+    > .content-diagram-dark {
+      display: none;
+    }
+  }
+}
+
+// A paper sets a table's caption over it, so the gap a caption keeps from what
+// it describes goes underneath.
+.prose-content figure > .content-table-scroll {
+  margin: 0.75em 0 0;
+}
+
+.content-diagram > figcaption {
+  text-align: start;
+}
+
+.content-equation {
+  margin: 1.5em 0;
+  overflow-x: auto;
+}
+
+.content-references {
+  font-size: 0.875em;
+  line-height: 1.5;
+}

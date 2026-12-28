@@ -19,7 +19,10 @@ const FIELDS = [
   { name: 'tex', type: 'vec2f', format: 'float32x2', words: 2 },
   /** The surface's index in `SURFACES`. */
   { name: 'kind', type: 'u32', format: 'uint32', words: 1 },
-  /** The room's own word, its flags, and the low bits of where it stands. */
+  /**
+   * The room's own word, its flags, and the low bits of where it stands with,
+   * over them, which rooms around it its owner has too.
+   */
   { name: 'seed', type: 'u32', format: 'uint32', words: 1 },
   { name: 'flags', type: 'u32', format: 'uint32', words: 1 },
   /** `0xRRGGBB`, 0 for a face with no paint. */

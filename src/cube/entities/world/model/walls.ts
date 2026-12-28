@@ -1,7 +1,8 @@
-import { isPassableEast, isPassableSouth } from './doorways';
+import { memo } from '@/dice/shared/lib/memo';
+
 import type { RolledMaze } from './maze';
-import { memo } from './memo';
 import { isRoom, roomKey } from './room';
+import { isPassableEast, isPassableSouth } from './wall-kinds';
 
 /**
  * A floor's walls, asked one wall at a time. A wall touching a room outside

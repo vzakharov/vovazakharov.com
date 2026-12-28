@@ -1,10 +1,11 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 
 import { createPace, heldTiming } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
-import { themeOf } from '@/cube/entities/theme';
+import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
   eyeInFrame,
@@ -27,36 +28,54 @@ import {
   viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
-import { floorsIn } from '../lib/mesh';
+import { litFrom } from '../lib/firelight';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
-import { between } from '../lib/palette';
+import { airAt } from '../lib/palette';
+import type { InsideSet, SheetInHands } from '../lib/play';
+import { widerOf } from '../lib/pushed-doors';
 import { shaderOf } from '../lib/shader';
-import { build, type Mesh, type SignOf } from './cube-mesh';
+import type { HandLit } from '../lib/uniforms';
+import { isCovered } from './covered';
+import { build, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
-import { goingOn } from './going-on';
+import { worldDrawings } from './drawn-in';
+import { fitCanvas } from './fit-canvas';
+import { heldOn } from './held-board';
+import {
+  floorsFor,
+  type Performed,
+  performedOn,
+  type Played,
+} from './performed';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
 
-const noSign: SignOf = () => null;
-
-/** What shows where no face is drawn, for an eye `depth` floors down. */
-const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
-
 /**
+<<<<<<< HEAD
  * Draws the cube into `canvas` from `options.start`, every animation frame
  * its pace lets through, moving the eye by `options.onFrame` and rebuilding
  * the mesh whenever the eye's room changes or `refresh` says a purchase has.
+=======
+ * Draws the cube into `canvas` every animation frame from `options.start`,
+ * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
+ * eye's room changes or `refresh` says the world has.
+>>>>>>> origin/main
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
   {
     start,
+    arcade,
+    others,
     copy,
-    bought,
+    lots,
+    altered,
+    hung,
     onFrame,
     onHeard,
+    offHook,
     now,
     paused,
     onError,
@@ -66,30 +85,32 @@ export function mountCube(
   let pose = start;
   let taken: InRoomOf | null = null;
   let moving: readonly Quad[] = [];
+  /** The door the body holds open, and the one the eye sees open: that, or one a being has thrown. */
+  let ownDoor: Ajar | null = null;
   let door: Ajar | null = null;
-  /** The door the play hook's last call holds open. */
-  let stagedDoor: Ajar | null = null;
-  /** What the play hook's last call put in the rooms. */
-  let staged: readonly Quad[] = [];
-  /** The pill the play hook's last call took off its shelf. */
-  let stagedTaken: InRoomOf | null = null;
-  /** The outside eye the frame hook gave, and the one the play hook holds. */
-  let hooked: OutsideEye | null = null;
-  let stagedEye: OutsideEye | null = null;
+  /** The flame and the sheet of paper in the hands. */
+  let handLight: HandLit['handLight'] = null;
+  let sheet: SheetInHands | null = null;
   /**
-   * The lens for an eye on floor 1 as for one outside: the frame hook's, and
-   * the one a staged pose carries, which the hook's frames do not clear.
+   * What the play hook's last call set beside a pose, and the outside eye it
+   * holds: the frame hook's frames clear neither.
    */
+  let staged: InsideSet = {};
+  let stagedEye: (OutsideEye & Laddered) | null = null;
+  /** The rooms the last pose it set wants nothing left lying in. */
+  let stagedEmptied: Emptied | null = null;
+  /**
+   * What the frame hook last gave: the outside eye, the lens for an eye on
+   * floor 1 as for one outside, and the ladder.
+   */
+  let hooked: OutsideEye | null = null;
   let through: OutsideLens | null = null;
-  let stagedThrough: OutsideLens | null = null;
-  /** The ladder as the frame hook last gave it, and the play hook's. */
   let hookedState: Laddered = {};
-  let stagedState: Laddered = {};
-  /** Whether the renderer holds moving quads, to drop once a frame has none. */
-  let movingDrawn = false;
   let renderer: Renderer | null = null;
+  let perform: Performed | null = null;
+  let hold: ReturnType<typeof heldOn> | null = null;
   const timing = heldTiming(() => renderer);
-  /** Counts purchases, so a mesh built before one is rebuilt. */
+  /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
   /** Whether the door open shows another floor this instant, not the room behind it. */
   const leadsAway = (): boolean =>
@@ -100,38 +121,36 @@ export function mountCube(
    */
   const meshKey = (target: Pose): string =>
     `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
-  /** The mesh drawn, and `lenses`, the floors whose shaders it prepared. */
-  let built: {
-    key: string;
-    pose: Pose;
-    mesh: Mesh;
-    lenses: ReadonlySet<number>;
-  } | null = null;
+  /** The mesh drawn, and the pose it was built for. */
+  let built: (Played & { key: string; pose: Pose }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
-  /** The plaques the renderer holds, by their key; null for a new mesh's. */
-  let uploadedPlaques: string | null = null;
+  /** The rooms with nothing left lying in it. */
+  let uploadedEmptied: Emptied | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
   let frame = 0;
   const pace = createPace();
   let drawn = 0;
   let last = performance.now();
   let disposed = false;
+  /** The first frame with nothing yet to come into it. */
   const firstFrame = Promise.withResolvers<void>();
   const { hinted, ...quality } = keyedQuality();
   /** Whether the next frame draws the outside: the island's, or floor 1's. */
   const outdoorsNext = (): boolean =>
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
 
+  const emptiedNow = (): Emptied => stagedEmptied ?? altered();
+
   const portals = createPortalView({
     copy,
-    bought,
+    lots,
+    emptied: emptiedNow,
     onError,
     renderer: () => (disposed ? null : renderer),
   });
 
-  const portalsNear = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
-
+  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (
@@ -139,21 +158,19 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
-    const mesh = await build(target, copy, bought(), opened, null, leadsAway());
+    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
-    const scenery = mesh.faces(taken);
-    const floors = [
-      ...floorsIn([scenery, ...mesh.boards.map((board) => board.scenery)]),
-      target.n,
-    ];
+    const emptied = emptiedNow();
+    const scenery = mesh.faces(taken, emptied);
+    const floors = floorsFor(mesh, scenery, target);
     await Promise.all([
       renderer?.prepare(floors),
       target.n === 1 ? renderer?.prepareOutside() : null,
     ]);
     if (disposed || renderer === null) return;
-    renderer.upload(scenery);
-    uploadedPlaques = null;
+    renderer.own.upload(scenery);
     uploadedTaken = off;
+    uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
   };
 
@@ -171,7 +188,7 @@ export function mountCube(
   // Until the eye's room has its own mesh, it is drawn in a neighbouring
   // floor's: one being left by a fall shows the floor below through its hole.
   const render = (): void => {
-    if (renderer === null) return;
+    if (renderer === null || perform === null) return;
     const outdoor = stagedEye ?? hooked;
     const at = outdoor === null ? inEyeRoom(pose) : FIRST_ROOM;
     if (built?.key !== meshKey(at)) rebuild(at);
@@ -179,27 +196,36 @@ export function mountCube(
     // The outside is drawn in floor 1's frame alone, which prepared it.
     const first = built.pose.n === 1;
     if (outdoor !== null && !first) return;
-    if (takenKey() !== uploadedTaken) {
-      renderer.upload(built.mesh.faces(taken));
+    const emptied = emptiedNow();
+    if (takenKey() !== uploadedTaken || emptied !== uploadedEmptied) {
+      renderer.own.upload(built.mesh.faces(taken, emptied));
       uploadedTaken = takenKey();
+      uploadedEmptied = emptied;
     }
-    const { lenses, mesh } = built;
+    const { key, lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
-    const plaques = mesh.plaques(instant);
-    if (plaques.key !== uploadedPlaques) {
-      renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
-      uploadedPlaques = plaques.key;
-    }
-    const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
-    onHeard(heard, outdoor?.outside ?? pose);
+    const known = { epochMs: instant, portalNear: search.near };
     const leaf = mesh.leaf(door);
-    const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
-    const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    if (shown.length > 0 || movingDrawn) {
-      renderer.uploadMoving(mesh.stood(shown));
-      movingDrawn = shown.length > 0;
-    }
+    const told = arcade.frame({
+      frame: built.pose,
+      seenFrom: at,
+      ...pick(mesh, 'machines'),
+      ...pick(renderer.own, 'glasses'),
+      epochMs: instant,
+    });
+    const walkers = others?.draw(mesh, lenses, known);
+    const heard = perform(built, {
+      ...known,
+      clock,
+      world: altered(),
+      offHook: offHook(),
+      among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
+      walkers: walkers?.quads ?? [],
+      badges: walkers?.badges ?? [],
+    });
+    hold?.(built, outdoor === null ? sheet : null);
+    onHeard(heard, outdoor?.outside ?? pose);
     const { width, height } = canvas;
     const { eye, side } =
       outdoor === null
@@ -219,39 +245,46 @@ export function mountCube(
       eye,
     };
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
+    const portal =
+      outdoor === null
+        ? portals.through({ ...glance, ...known, others })
+        : null;
+    others?.view(mesh.rooms, portal?.rooms);
+    if (isCovered()) return;
     renderer.draw({
       ...seen,
-      through:
-        outdoor === null
-          ? portals.through({ ...glance, epochMs: instant })
-          : null,
+      handLight,
+      absorbed: arcade.absorbed(),
+      through: portal,
+      fire: litFrom(built.pose, [
+        ...(staged.fires ?? []),
+        ...(walkers?.fires ?? []),
+      ]),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
       lens:
         outdoor?.lens ??
-        (showsOutside ? (stagedThrough ?? through) : null) ??
+        (showsOutside ? (staged.lens ?? through) : null) ??
         (lenses.has(at.n) ? at.n : built.pose.n),
       outdoors: showsOutside
         ? {
             ...(outdoor === null
               ? seenInWorld(seen)
               : seenOutside(outdoor.outside, width / height)),
-            ...(stagedEye === null ? hookedState : stagedState),
+            ...pick(stagedEye ?? hookedState, 'ladderGone'),
           }
         : null,
       ...clock,
     });
-    firstFrame.resolve();
+    // Of the world as told so far, with everybody who is in it.
+    if (key === meshKey(at) && (others?.met() ?? true)) {
+      firstFrame.resolve();
+    }
   };
 
-  // Assigning a canvas's size clears it, so only a change is assigned.
   const resize = (): void => {
-    const ratio = quality.ratioFor(outdoorsNext());
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
   // A frame passed over moves nothing, so the next one moves the eye by all
@@ -263,14 +296,16 @@ export function mountCube(
     }
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
-    const { outside, lens, ladderGone, ...next } = onFrame(
-      pose,
-      seconds,
-      built?.mesh.signOf ?? noSign,
-    );
+    const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
+      ...(built?.mesh ?? NOTHING_KNOWN),
+      portalNear: search.near,
+    });
     ({ pose, taken, moving } = next);
-    door = next.door ?? stagedDoor;
-    taken ??= stagedTaken;
+    ownDoor = next.door ?? staged.door ?? null;
+    door = widerOf(ownDoor, next.pushed ?? null);
+    handLight = next.handLight ?? staged.handLight ?? null;
+    sheet = next.sheet ?? staged.sheet ?? null;
+    taken ??= staged.taken ?? null;
     hookedState = { ladderGone };
     through = lens ?? null;
     hooked =
@@ -292,6 +327,8 @@ export function mountCube(
       return;
     }
     renderer = created;
+    perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
+    hold = heldOn(created.own);
     timing.settle(renderer);
     frame = requestAnimationFrame(tick);
   };
@@ -312,24 +349,19 @@ export function mountCube(
 
   return {
     ready: async () => firstFrame.promise,
-    setPose: async (
-      next,
-      {
-        moving: among = [],
-        lens = null,
-        taken: off = null,
-        door: held = null,
-      } = {},
-    ) => {
+    setPose: async (next, among = {}) => {
       await firstFrame.promise;
+      const { absorbed = null, emptied } = among;
+      arcade.absorb(absorbed);
       pose = next;
-      stagedDoor = held;
-      door = held;
       staged = among;
-      stagedTaken = off;
-      taken = off;
       stagedEye = null;
-      stagedThrough = lens;
+      stagedEmptied =
+        emptied === undefined
+          ? null
+          : { taken: new Set(emptied), pens: new Set(emptied) };
+      ({ door = null, handLight = null, sheet = null, taken = null } = among);
+      ownDoor = door;
       await shown(inEyeRoom(next));
     },
     setEye: async (
@@ -338,10 +370,8 @@ export function mountCube(
       { moving: among = [], ...state } = {},
     ) => {
       await firstFrame.promise;
-      stagedEye = { outside, lens };
-      staged = among;
-      stagedState = state;
-      stagedThrough = null;
+      stagedEye = { outside, lens, ...state };
+      staged = { moving: among };
       await shown(FIRST_ROOM);
     },
     here: () => {
@@ -349,7 +379,15 @@ export function mountCube(
       if (outdoors || built === null) return null;
       const across = acrossOf(canvas.width / canvas.height);
       const reach = FAR * pose.scale;
-      return { pose, across, reach, opened: door, epochMs: now() };
+      return {
+        pose,
+        across,
+        reach,
+        opened: ownDoor,
+        ajar: door,
+        epochMs: now(),
+        walkers: others?.positions,
+      };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,
@@ -362,7 +400,7 @@ export function mountCube(
       disposed = true;
       cancelAnimationFrame(frame);
       quality.dispose();
-      portalsNear.dispose();
+      search.dispose();
       renderer?.dispose();
     },
   };

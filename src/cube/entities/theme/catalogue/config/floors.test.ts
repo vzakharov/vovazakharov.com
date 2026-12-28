@@ -23,7 +23,7 @@ describe('the floors’ themes', () => {
       [3, 'School corridor'],
       [6, 'Service corridor'],
       [7, 'Garage'],
-      [13, 'Attic'],
+      [13, 'Bathroom'],
       [66, 'Hallway'],
     ];
     for (const [n, name] of pinned) assert.equal(themeOf(n).name, name);

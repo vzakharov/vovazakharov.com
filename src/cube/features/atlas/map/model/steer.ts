@@ -8,7 +8,7 @@ import {
   sideWithin,
   wholeFloor,
   zoomed,
-} from './view';
+} from '../../chart';
 
 /** What the whole floor's own controls ask of its view. */
 export const STEERS = ['whole', 'out', 'in', 'centre'] as const;

@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isOutside, type Vec3 } from '@/cube/entities/world';
+import { grippingHand, isOutside, type Vec3 } from '@/cube/entities/world';
 
 import { sampled } from '../../abroad.test-kit';
 import { abroad, asleepOn, handsOnLadder } from '../../abroad/index.test-only';
 import { type Cue, STILL } from '../../body/index.test-only';
-import { grippingHand } from '../../hand/index.test-only';
 import { INTRO_STAGE } from './intro-stage';
 import { footingAt, roamingAt } from './roam';
 import { climb, shotOf } from './scenes';

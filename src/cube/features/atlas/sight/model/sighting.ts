@@ -1,9 +1,11 @@
 import type { Reach, Wide } from '@/scene/shared/lib/plane';
 
+import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Ajar,
   type Doors,
   type DoorWall,
+  type GroundPose,
   isSameWall,
   type Pose,
   type Room,
@@ -11,10 +13,12 @@ import {
   type Walls,
 } from '@/cube/entities/world';
 
-import { passage } from './passage';
+import { behindLeaf, passage } from './passage';
 
 /** How the eye sees: `across`, its field of view in radians, and `reach`, in rooms. */
 export type Eyesight = Wide & Reach;
+
+export type LineOfSight = { sees: (player: GroundPose) => boolean };
 
 /** What one look takes in of a floor's plan: the rooms crossed and the shut walls met. */
 export type Sighting = {
@@ -36,10 +40,11 @@ const WIDEST_STEP = 0.02;
  */
 export function sighted(
   walls: Walls & Doors,
-  { n, x, y, u, v, yaw }: Pose,
+  pose: Pose,
   { across, reach }: Eyesight,
   through: Ajar | null,
-): Sighting {
+): Sighting & LineOfSight {
+  const { n, x, y, u, v, yaw } = pose;
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
@@ -52,7 +57,8 @@ export function sighted(
   take(0, 0);
 
   /** Walks one ray room by room, its run measured in room sides. */
-  const cast = (angle: number): void => {
+  const cast = (angle: number, target?: number): boolean => {
+    const limit = target ?? reach;
     const ex = Math.cos(angle);
     const ey = Math.sin(angle);
     const stepX = ex > 0 ? 1 : -1;
@@ -65,7 +71,7 @@ export function sighted(
     let dy = 0;
     for (;;) {
       const crossesX = nextX < nextY;
-      if ((crossesX ? nextX : nextY) > reach) return;
+      if ((crossesX ? nextX : nextY) > limit) return true;
       const wall: DoorWall = crossesX
         ? {
             n,
@@ -81,10 +87,11 @@ export function sighted(
           };
       let fate: ReturnType<typeof passage> = 'through';
       if (shutOf(walls, wall) !== null) {
-        met.set(
-          `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
-          wall,
-        );
+        if (target === undefined)
+          met.set(
+            `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
+            wall,
+          );
         fate =
           through !== null && isSameWall(wall, through)
             ? passage(
@@ -102,9 +109,10 @@ export function sighted(
                       run: nextY,
                       secant: 1 / ey,
                     },
+                target,
               )
             : 'short';
-        if (fate === 'short') return;
+        if (fate === 'short') return false;
       }
       if (crossesX) {
         dx += stepX;
@@ -113,8 +121,8 @@ export function sighted(
         dy += stepY;
         nextY += perY;
       }
-      take(dx, dy);
-      if (fate === 'past') return;
+      if (target === undefined) take(dx, dy);
+      if (fate === 'past') return false;
     }
   };
 
@@ -123,5 +131,19 @@ export function sighted(
     Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / reach)),
   );
   for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
-  return { rooms: [...rooms.values()], walls: [...met.values()] };
+  // A doorway can reveal a room while hiding its occupant. Only the rays
+  // cast across the view may add to the chart.
+  const sees: LineOfSight['sees'] = (player) => {
+    if (player.n !== n) return false;
+    const dx = Number(player.x - x) + (player.u - u);
+    const dy = Number(player.y - y) + (player.v - v);
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return true;
+    if (distance > reach) return false;
+    const angle = Math.atan2(dy, dx);
+    if (Math.abs(shortTurn(angle - yaw)) > across / 2) return false;
+    if (through !== null && behindLeaf(through, pose, dx, dy)) return false;
+    return cast(angle, distance);
+  };
+  return { rooms: [...rooms.values()], walls: [...met.values()], sees };
 }

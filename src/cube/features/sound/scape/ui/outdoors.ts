@@ -6,43 +6,19 @@ import {
   FADE_EASE,
   FILTER_EASE,
   HUM_Q,
-  type Layer,
-  type Loop,
   MUFFLED,
+  WALL_Q,
+} from '../../beds';
+import { isWhole, type Loop } from '../../dsp';
+import {
+  type Layer,
   OPEN_AIR,
   type OutsideMix,
   SOUND_LAYERS,
-  WALL_Q,
 } from '../../outdoors';
-
-/** Milliseconds of a frame the loops' rendering may take, and samples a go. */
-const BUDGET = 4;
-const PIECE = 8192;
 
 /** Seconds a layer takes to come in once its loops are whole, and to go. */
 const FADE = 1.5;
-
-/**
- * Renders `beds` a few milliseconds at a time until every loop is whole, the
- * layers in their order, so the surf is ready first. Returns how to stop.
- */
-export function renderInPieces(beds: Beds): () => void {
-  const waiting = SOUND_LAYERS.flatMap((layer) => beds[layer]);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const work = (): void => {
-    const until = performance.now() + BUDGET;
-    while (waiting.length > 0 && performance.now() < until) {
-      if (waiting[0]?.render(PIECE) ?? true) waiting.shift();
-    }
-    timer = waiting.length > 0 ? setTimeout(work) : undefined;
-  };
-  work();
-  return () => {
-    clearTimeout(timer);
-  };
-}
-
-const isWhole = (loop: Loop): boolean => loop.render(0);
 
 /** One layer sounding: its level in each ear. */
 type Sounding = {
@@ -117,8 +93,9 @@ export function outdoorsOf(
   return {
     set: (mix, seconds) => {
       const now = context.currentTime;
-      wall.frequency.setTargetAtTime(mix.muffle, now, FILTER_EASE);
-      humWall.frequency.setTargetAtTime(mix.humMuffle, now, FILTER_EASE);
+      for (const { frequency } of [wall, humWall]) {
+        frequency.setTargetAtTime(mix.muffle, now, FILTER_EASE);
+      }
       for (const layer of SOUND_LAYERS) {
         let playing = sounding.get(layer);
         if (playing === undefined) {

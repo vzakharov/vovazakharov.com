@@ -130,4 +130,10 @@ describe('isDocumentFile', () => {
     assert.equal(isDocumentFile('hitchbot.clerk.reflections.md'), false);
     assert.equal(isDocumentFile('hitchbot.pdf'), false);
   });
+
+  it('goes by the markup the collection is authored in', () => {
+    assert.equal(isDocumentFile('spiking-swarm.tex', 'tex'), true);
+    assert.equal(isDocumentFile('spiking-swarm.pdf', 'tex'), false);
+    assert.equal(isDocumentFile('spiking-swarm.tex'), false);
+  });
 });

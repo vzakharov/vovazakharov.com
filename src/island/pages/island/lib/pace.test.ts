@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FRAME_WINDOW, type Pace, paced, paceFields, speedText } from './pace';
+import {
+  FRAME_WINDOW,
+  frameRateText,
+  type Pace,
+  paced,
+  paceFields,
+  speedText,
+} from './pace';
 
 /** The pace after `frames` frames `ms` long, the eye at `speed` m/s, from `from`. */
 function run(
@@ -81,6 +88,14 @@ describe('speedText', () => {
     assert.equal(speedText(999), '999.0 m/s (3596 km/h)');
     assert.equal(speedText(1000), '1.0 km/s');
     assert.equal(speedText(7_654_321), '7654.3 km/s');
+  });
+});
+
+describe('frameRateText', () => {
+  it('shows just the rounded rate once time has elapsed', () => {
+    assert.equal(frameRateText(0), '…');
+    assert.equal(frameRateText(16.7), '60 fps');
+    assert.equal(frameRateText(24), '42 fps');
   });
 });
 

@@ -1,1 +1,6 @@
-export { constructRootMetadata, RootLayout, rootMetadata } from './root-layout';
+export {
+  constructRootMetadata,
+  RootLayout,
+  rootMetadata,
+  UncountedRootLayout,
+} from './root-layout';

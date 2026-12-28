@@ -3,11 +3,11 @@
 // them. `tellLand` reads the octaves once a fragment; everything else here
 // reads what it told.
 
-import super::land_constants::{LAND_CELLS, LAND_OCTAVE_COUNT, LAND_TURNS, LATTICE_WRAP};
+import super::land_constants::{LAND_CELLS, LAND_OCTAVE_COUNT, LAND_TURNS, LATTICE_WRAP, RIPPLE_LENGTH, RIPPLE_WIND};
 
 /// What the land's pipelines read as group 1, binding 0.
 struct LandBlock {
-  /// The whole cells the open world shifts every lattice by.
+  /// The world's lattice shift in xyz, the eye's phase in a sand ripple in w.
   shift: vec4f,
   /// Where the eye lies in each octave's lattice, cells within `LATTICE_WRAP`:
   /// a fragment's place is this plus its turned offset from the eye.
@@ -29,6 +29,8 @@ struct LandOctave {
   edging: f32,
   /// How much of the wave `edging` keeps, 1 near and 0 at a few pixels.
   edged: f32,
+  /// Slope per cell in the planet's axes, filtered before it catches light.
+  slope: vec3f,
 }
 
 /// A weight for each octave, coarsest first: country, region, district, hill,
@@ -119,29 +121,80 @@ fn latticeNoise(at: vec3f) -> vec4f {
   return vec4f(slope * 2.0, value * 2.0 - 1.0);
 }
 
-/// Reads the `reach` coarsest octaves at a fragment `about` metres from the
-/// eye whose pixel covers `footprint` metres of ground, each faded out before
-/// its wave is as narrow as a pixel, so far ground neither shimmers nor draws
-/// a moiré.
-fn tellLand(about: vec3f, footprint: f32, reach: i32) {
+fn landCell(about: vec3f, i: i32) -> vec3f {
+  return land.anchors[i].xyz + about * LAND_TURNS[i] / LAND_CELLS[i];
+}
+
+/// Call once per fragment. Skipped octaves rely on zero-initialized
+/// private storage and cells ordered from coarsest to finest.
+fn tellLand(about: vec3f, footprint: f32) {
   var coarser = vec3f(0.0);
   for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
-    if (i >= reach) {
-      landOctaves[i] = LandOctave(0.0, 0.0, 0.0, 0.0);
-      continue;
-    }
     let cell = LAND_CELLS[i];
-    let sample =
-      latticeNoise(
-        land.anchors[i].xyz
-          + about * LAND_TURNS[i] / cell
-          + coarser * LATTICE_WARP,
-      );
+    let cutoff = cell / 2.5;
+    if (footprint >= cutoff) {
+      break;
+    }
+    let sample = latticeNoise(landCell(about, i) + coarser * LATTICE_WARP);
     coarser = sample.xyz;
-    let told = 1.0 - smoothstep(cell / 8.0, cell / 2.5, footprint);
+    let told = 1.0 - smoothstep(cell / 8.0, cutoff, footprint);
     let edged = 1.0 - smoothstep(cell / 24.0, cell / 7.0, footprint);
-    landOctaves[i] = LandOctave(sample.w * told, told, sample.w * edged, edged);
+    landOctaves[i] =
+      LandOctave(
+        sample.w * told,
+        told,
+        sample.w * edged,
+        edged,
+        LAND_TURNS[i] * sample.xyz * edged,
+      );
   }
+}
+
+/// Project the mixed slope onto the surface so the grain wraps a cliff
+/// and its foot. Only dry, open sand carries wind ripples.
+fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
+  let coarse =
+    landOctaves[OCTAVE_PATCH].slope * 0.038 + landOctaves[OCTAVE_STEP].slope * 0.075;
+  let fine =
+    landOctaves[OCTAVE_HAND].slope * 0.1 + landOctaves[OCTAVE_GRAIN].slope * 0.14;
+  let broken = coarse * (1.0 + stone * 1.8) + fine * (1.0 + stone * 0.6);
+  let visible =
+    1.0 - smoothstep(RIPPLE_LENGTH / 7.0, RIPPLE_LENGTH / 2.5, footprint);
+  var ripples = vec3f(0.0);
+  if (visible * sand > 0.0) {
+    let phase =
+      land.shift.w
+        + dot(about, RIPPLE_WIND) / RIPPLE_LENGTH
+        + landOctaves[OCTAVE_STEP].value * 1.7
+        + landOctaves[OCTAVE_HAND].value * 0.38;
+    ripples = RIPPLE_WIND * (0.17 * visible * sin(6.2831853 * phase));
+  }
+  return mix(broken, broken * 0.26 + ripples, sand);
+}
+
+/// Scale both lattices by whole numbers so stalks and grit meet across
+/// the grain anchor's wrap.
+fn groundGrain(about: vec3f, footprint: f32, turf: f32) -> f32 {
+  let cell = LAND_CELLS[OCTAVE_GRAIN];
+  let cutoff = 0.4;
+  if (footprint > cutoff * cell) {
+    return 1.0;
+  }
+  let at = landCell(about, OCTAVE_GRAIN);
+  let bend =
+    landOctaves[OCTAVE_HAND].slope + landOctaves[OCTAVE_GRAIN].slope * 0.3;
+  let clumps = landOctaves[OCTAVE_HAND].value + landOctaves[OCTAVE_STEP].value;
+  let growing = turf * smoothstep(-0.65, 0.5, clumps);
+  let stalks = latticeNoise(at * vec3f(3.0, 1.0, 2.0) + bend).w;
+  let resolved = 1.0 - smoothstep(0.06, cutoff, footprint / cell);
+  let tips = smoothstep(0.12, 0.48, stalks) - 0.24;
+  let blades = mix(0.38 * stalks, tips * 0.86, growing);
+  let grit = 1.0 - smoothstep(0.02, 0.09, footprint / cell);
+  var specks = 0.0;
+  if (grit > 0.0) {
+    specks = latticeNoise(at * 5.0 + bend.yzx).w * grit;
+  }
+  return max(0.24, 1.0 + blades * resolved + specks * 0.46);
 }
 
 /// `parts` summed for drawing an edge through.

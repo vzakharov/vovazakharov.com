@@ -4,9 +4,9 @@
  * were raised to as the eye climbs, until a limit stops them.
  */
 
-import { R } from '@/island/shared/globe';
+import { clamp } from '@/scene/shared/lib/ease';
 
-import { clamp } from './clamp';
+import { R } from '@/island/shared/globe';
 
 /** How far below the horizon the eye looks near the ground. */
 export const GROUND_PITCH = (10 * Math.PI) / 180;

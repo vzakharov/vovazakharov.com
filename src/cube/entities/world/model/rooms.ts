@@ -1,6 +1,6 @@
 import type { HoleOf } from './hole';
 import type { Pose } from './pose';
-import { isRoom, type Room, roomKey } from './room';
+import { isRoom, type Room, roomKey, type Step, stepped, STEPS } from './room';
 import type { Walls } from './walls';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
@@ -32,6 +32,12 @@ export const parent = ({ n, x, y }: Room): Room => ({
   y: y >> 1n,
 });
 
+const across = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+
+/** How many rooms on from `a` its floor's room `b` is, going straight whatever stands between. */
+export const straightSteps = (a: Room, b: Room): bigint =>
+  across(a.x, b.x) + across(a.y, b.y);
+
 const children = ({ n, x, y }: Room): Room[] =>
   [0n, 1n].flatMap((j) =>
     [0n, 1n].map((i) => ({ n: n + 1, x: 2n * x + i, y: 2n * y + j })),
@@ -53,15 +59,6 @@ const QUARTER = Math.PI / 2;
 const GRAZE = 1e-9;
 
 const apart = ([ax, ay]: Point, [bx, by]: Point): Point => [ax - bx, ay - by];
-
-/** The four steps to a neighbour, clockwise seen from above: east first. */
-export const STEPS = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
-export type Step = (typeof STEPS)[number];
 
 /**
  * The arc whose normals `n` keep `n · w ≥ 0`, within `arc`; null once none do.
@@ -117,13 +114,6 @@ function opening(east: number, south: number, [dx, dy]: Step): [Point, Point] {
         [x, south + 1],
       ];
 }
-
-/** The room one step from `room` towards `[dx, dy]`. */
-export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({
-  n,
-  x: x + BigInt(dx),
-  y: y + BigInt(dy),
-});
 
 /** Whether the wall from `room` towards `[dx, dy]` is open. */
 export function opens(
@@ -196,10 +186,30 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
 }
 
 /** The rooms `room` opens into on its floor. */
-export const openNeighbours = (walls: Walls, room: Room): Room[] =>
+const openNeighbours = (walls: Walls, room: Room): Room[] =>
   STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),
   );
+
+/**
+ * The rooms of `from`'s floor by how few steps through open walls lead there:
+ * itself, then ring by ring.
+ */
+export function* ringsFrom(walls: Walls, from: Room): Generator<Room[]> {
+  const seen = new Set([roomKey(from)]);
+  let ring = [from];
+  while (ring.length > 0) {
+    yield ring;
+    ring = ring.flatMap((room) =>
+      openNeighbours(walls, room).filter((next) => {
+        const key = roomKey(next);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+    );
+  }
+}
 
 /**
  * What an eye at `pose` sees on its floor and up: floor `n`'s rooms some line

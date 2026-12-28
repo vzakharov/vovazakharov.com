@@ -1,14 +1,13 @@
-import type { Seeded } from '@/kernel/shared/typings';
+import type { Source, Timbre, Voice as Heard } from '@/sound/shared/speech';
 
-import { among, type Dice, diceOf, type Some } from './chance';
-
-/**
- * What the sound starts as: a throat's pulses; breath alone; a buzzer's
- * pulses; or no source at all, three pure tones riding the resonances.
- */
-export const SOURCES = ['throat', 'whisper', 'buzz', 'whistle'] as const;
-
-export type Source = (typeof SOURCES)[number];
+import {
+  among,
+  type Dice,
+  diceOf,
+  rollsUnder,
+  type Some,
+  span,
+} from './chance';
 
 /**
  * Who is heard: the visitor, who makes sounds and says no words; the
@@ -18,28 +17,10 @@ export const SPEAKERS = ['visitor', 'building', 'somewhere'] as const;
 
 export type Speaker = (typeof SPEAKERS)[number];
 
-/** How a voice sounds, whoever's it is and wherever it comes out. */
-type Timbre = {
-  source: Source;
-  /** The pitch it speaks around, in hertz. */
-  hertz: number;
-  /** The throat's size as a scale on every resonance: 1 is a grown man's. */
-  tract: number;
-  /** How fast it speaks: 1 is unhurried, less is slower. */
-  tempo: number;
-  /** How much air leaks through the voice, 0 to 1. */
-  airy: number;
-  /** How far the pitch follows the line's tune, 0 to 1: 0 is a monotone. */
-  lilt: number;
-  /** How unsteady the pitch and loudness are, 0 to 1: 1 is a living throat. */
-  unsteady: number;
+export type Voice = Heard & {
+  /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
+  piped: boolean;
 };
-
-export type Voice = Timbre &
-  Seeded & {
-    /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
-    piped: boolean;
-  };
 
 /** The deepest floor on which the voices are human. */
 export const HUMAN_TO = 49;
@@ -48,8 +29,6 @@ export const HUMAN_TO = 49;
 const TIRED_BY = 40;
 
 const INHUMAN: Some<Source> = ['buzz', 'whistle', 'whisper', 'whistle'];
-
-const span = (lo: number, hi: number, draw: number) => lo + (hi - lo) * draw;
 
 /** A voice that was never a throat, rolled for its floor. */
 const inhuman = (dice: Dice): Timbre => ({
@@ -104,10 +83,16 @@ export const THROATS = {
   man: { hertz: [88, 135], tract: [0.92, 1.02] },
 } as const;
 
-const KINDS: Some<keyof typeof THROATS> = ['child', 'woman', 'man'];
+export type Throat = keyof typeof THROATS;
 
-const someone = (n: number, dice: Dice): Timbre => {
-  const { hertz, tract } = THROATS[among(KINDS, dice('throat'))];
+const KINDS: Some<Throat> = ['child', 'woman', 'man'];
+
+const someone = (
+  n: number,
+  dice: Dice,
+  who = among(KINDS, dice('throat')),
+): Timbre => {
+  const { hertz, tract } = THROATS[who];
   const high = dice('pitch');
   return {
     source: n >= WHISPERS_FROM && dice('whisper') < 0.25 ? 'whisper' : 'throat',
@@ -119,6 +104,26 @@ const someone = (n: number, dice: Dice): Timbre => {
     unsteady: 1,
   };
 };
+
+/**
+ * The voice of the mannequin rolled from `seed` when it is not screaming: a
+ * man's, hoarse from it.
+ */
+export function mannequinVoice(seed: number): Voice {
+  const dice = diceOf(seed);
+  return {
+    source: 'throat',
+    hertz: span(105, 145, dice('mannequin/pitch')),
+    tract: span(0.94, 1.02, dice('mannequin/tract')),
+    tempo: span(1, 1.2, dice('mannequin/pace')),
+    airy: span(0.2, 0.45, dice('mannequin/breath')),
+    lilt: 1,
+    unsteady: 1,
+    rough: span(0.15, 0.4, dice('mannequin/rough')),
+    piped: false,
+    seed,
+  };
+}
 
 /** Seeds apart from any floor's number, so the voices of a floor differ. */
 const APART = 1000;
@@ -140,6 +145,19 @@ export function voiceOf(who: Speaker, n: number): Voice {
   return {
     ...(n > HUMAN_TO ? inhuman(dice) : voices[who]()),
     piped: who === 'building',
+    seed,
+  };
+}
+
+/**
+ * Whoever `seed` has call from floor `n`: a `who` where one is asked for, and
+ * past `HUMAN_TO` nothing with a throat.
+ */
+export function callerOf(n: number, seed: number, who?: Throat): Voice {
+  const dice = rollsUnder(diceOf(seed), 'caller');
+  return {
+    ...(n > HUMAN_TO ? inhuman(dice) : someone(n, dice, who)),
+    piped: false,
     seed,
   };
 }

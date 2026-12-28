@@ -4,9 +4,17 @@ and the orientation measure sum with, so neither has to import the other."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from typing import Any
+from typing import Any, Dict, Mapping
 
-from lib.shape import ShapeError, camel, read_count, read_number, required
+from lib.shape import (
+    ShapeError,
+    camel,
+    names_but_empty,
+    read_count,
+    read_number,
+    read_object,
+    required,
+)
 
 
 @dataclass(frozen=True)
@@ -18,6 +26,8 @@ class Rates:
     cache_write_5m: float
     cache_write_1h: float
     cache_read: float
+    cache_write_30m: float = 0.0
+    cache_write_12h: float = 0.0
 
 
 @dataclass
@@ -30,10 +40,23 @@ class Tally:
     thinking_tokens: int = 0
     responses: int = 0
     cost_usd: float = 0.0
+    cache_write_30m_tokens: int = 0
+    cache_write_12h_tokens: int = 0
+
+    @property
+    def KEY_ORDER(self) -> tuple:
+        """Omit unused Codex fields so Claude rows stay byte-identical."""
+        return names_but_empty(self, NEW_WRITES)
 
     def add(self, other: Tally) -> None:
         for f in fields(self):
             setattr(self, f.name, getattr(self, f.name) + getattr(other, f.name))
+
+    def __add__(self, other: Tally) -> Tally:
+        both = Tally()
+        both.add(self)
+        both.add(other)
+        return both
 
     def context_tokens(self) -> int:
         """Everything the request sent: what the context had grown to."""
@@ -42,12 +65,16 @@ class Tally:
             + self.cache_read_tokens
             + self.cache_write_5m_tokens
             + self.cache_write_1h_tokens
+            + self.cache_write_30m_tokens
+            + self.cache_write_12h_tokens
         )
 
 
 # Thinking tokens are absent: they sit inside `output_tokens` already, so a line
 # of their own would charge every turn that thought twice.
+NEW_WRITES = {"cache_write_30m_tokens": "cache_write_30m", "cache_write_12h_tokens": "cache_write_12h"}
 BILLED_AT = {
+    **NEW_WRITES,
     "input_tokens": "input",
     "cache_write_5m_tokens": "cache_write_5m",
     "cache_write_1h_tokens": "cache_write_1h",
@@ -74,5 +101,16 @@ def parse_tally(obj: Any, where: str) -> Tally:
         **{
             f.name: required(read_number if f.name == "cost_usd" else read_count, obj, camel(f.name), where)
             for f in fields(Tally)
+            if f.name not in NEW_WRITES or camel(f.name) in obj
         }
     )
+
+
+def read_tallies(obj: Mapping[str, Any], key: str, where: str) -> Dict[str, Tally]:
+    held = required(read_object, obj, key, where)
+    return {name: parse_tally(tally, f"{where} {key}[{name!r}]") for name, tally in held.items()}
+
+
+def added(a: Mapping[str, Tally], b: Mapping[str, Tally]) -> Dict[str, Tally]:
+    """Two keyed breakdowns as one, summing a key both have."""
+    return {key: a.get(key, Tally()) + b.get(key, Tally()) for key in dict.fromkeys([*a, *b])}

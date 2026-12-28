@@ -70,35 +70,36 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let amounts = textureSampleLevel(amountsMap, cloudSampler, way, 0.0);
   let layers = textureSampleLevel(layersMap, cloudSampler, way, 0.0);
   let held = 2.0 * footprint;
-  // Bent at two scales: the wide one moves whole fields, the narrow one
-  // breaks the rows within a field.
+  // The spherical offset breaks up tile repeats. Filter each sample at
+  // its compressed cell width to avoid aliasing distant billows.
+  let offset = (layers.w - 0.5) * vec3f(16000.0, -12000.0, 8000.0);
+  let bendStretch = 7.0;
+  let kinkStretch = 23.0;
   let bend =
     noiseOn(
       CLOUDS_KIND,
-      about,
-      vec3f(7.0),
-      max(2e4, held),
+      about + offset,
+      vec3f(bendStretch),
+      max(2e4, bendStretch * held),
       SHAPE_TEXELS,
       false,
     );
   let kink =
     noiseOn(
       CLOUDS_KIND,
-      about,
-      vec3f(23.0),
-      max(5e3, held),
+      about - offset.zxy + (bend.rgb - 0.5) * 32000.0,
+      vec3f(kinkStretch),
+      max(5e3, kinkStretch * held),
       SHAPE_TEXELS,
       false,
     );
-  // The lumps are baked into the map, which never repeats: drawn from a tile,
-  // they stood in a lattice over the globe. Their rims are frayed by the
-  // bends' billows, which tile, but too slightly to show it, and ramp over a
-  // good share of the noise, so a lump thins toward its rim rather than ending
-  // at a cut. They go to their middle once a texel of the frame spans a texel
-  // of the map, which holds no coarser level.
-  let frayed = layers.w + 0.3 * (0.6 * bend.a + 0.4 * kink.a - 0.5);
+  // Two scales of cells within a bank. Folded billows trace the rims
+  // of open cells and cut seams into the closed decks. The mip levels
+  // lose those details before they lose the parent bank.
+  let rims = (0.5 - kink.g) * (1.0 - 2.0 * amounts.z);
+  let cells = 0.78 * (bend.r - 0.5) + 0.78 * (kink.r - 0.5);
   let lump =
-    mix(smoothstep(0.2, 0.8, frayed), 0.5, smoothstep(5e3, 2e4, footprint));
+    clamp(layers.w + cells + 0.68 * rims + 0.46 * (kink.a - 0.5), 0.0, 1.0);
   return
     Weather(
       amounts.x,

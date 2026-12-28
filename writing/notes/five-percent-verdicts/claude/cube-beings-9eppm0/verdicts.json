@@ -1,0 +1,17 @@
+{
+  "pr": 319,
+  "verdicts": [
+    {
+      "comment": 5048773355,
+      "about": "let the nightly job alone read the live ledger",
+      "verdict": 0.3,
+      "why": "Turned down: \"the fact that all data is public is a feature, not a bug\", as long as no ID leads to a Google account. What it caught was taken the other way round: the privacy page's claim that others cannot tell your ID is what changed."
+    },
+    {
+      "comment": 5048773363,
+      "about": "give the 400 cubles once per Google account, not once per player ID",
+      "verdict": 0.1,
+      "why": "Turned down: whoever deletes their data \"is an entirely new player\", so 400 again is as intended, there being nothing to hoard under a new ID. The operator put off a change of his own: what a deleted player had goes back to how it was."
+    }
+  ]
+}

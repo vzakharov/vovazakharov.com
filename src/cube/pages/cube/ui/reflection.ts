@@ -5,6 +5,7 @@ import type { CanDispose, Sized } from '@/kernel/shared/typings';
 import {
   cover,
   createHalver,
+  levelsOf,
   type MipChain,
   type Repeat,
   SCENE_FORMAT,
@@ -49,6 +50,7 @@ export type Reflection = CanDispose & {
   run: (
     encoder: GPUCommandEncoder,
     seen: Seen,
+    walkers: boolean,
     stamp?: GPURenderPassTimestampWrites,
     repeat?: Repeat,
   ) => GPUTextureView;
@@ -113,10 +115,7 @@ export function createReflection(device: GPUDevice): Reflection {
   const fit = (width: number, height: number): Frame => {
     if (frame?.width === width && frame.height === height) return frame;
     for (const texture of frame?.textures ?? []) texture.destroy();
-    const count = Math.min(
-      BLUR_LEVELS,
-      Math.floor(Math.log2(Math.max(width, height))) + 1,
-    );
+    const count = Math.min(BLUR_LEVELS, levelsOf(width, height));
     const scene = target(width, height, SCENE_FORMAT, count);
     const [mirrorFormat, planeFormat] = MIRROR_FORMATS;
     const mirror = target(width, height, mirrorFormat);
@@ -164,7 +163,13 @@ export function createReflection(device: GPUDevice): Reflection {
         }),
       );
     },
-    run: (encoder, { viewProjection, eye }, stamp, repeat = UNREPEATED) => {
+    run: (
+      encoder,
+      { viewProjection, eye },
+      walkers,
+      stamp,
+      repeat = UNREPEATED,
+    ) => {
       if (frame === null) throw new Error('No scene was drawn to reflect');
       const { width, height, chain, reflecting, lit } = frame;
       // The focal length is the length of the projection's second row.
@@ -177,7 +182,10 @@ export function createReflection(device: GPUDevice): Reflection {
       data.set(viewProjection, 0);
       data.set(inverse(viewProjection), 16);
       data.set([...eye, ROOM_METRES], 32);
-      data.set([width, height, focal, chain.levels.length - 1], 36);
+      data.set(
+        [width, height, walkers ? focal : 0, chain.levels.length - 1],
+        36,
+      );
       device.queue.writeBuffer(view, 0, data);
       chain.fill(encoder, repeat);
       cover(encoder, reflect, [reflecting], lit, {

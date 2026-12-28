@@ -11,14 +11,23 @@ export {
   steppingOut,
 } from './abroad';
 export {
+  type Answered,
+  askedOf,
+  boxOut,
   canTake,
   type Cue,
   EYE_HEIGHT,
+  type Holding,
   type Holed,
   type Input,
   isAsking,
+  isBurning,
   isCarried,
+  isReady,
+  isSpread,
   isStanding,
+  type MatchOrder,
+  type Papered,
   plantedHoled,
   plantedHoledOf,
   plantedWalls,
@@ -28,11 +37,32 @@ export {
   STILL,
   swingingOf,
   takenOf,
+  type Told,
+  WALK_STRIDE,
 } from './body';
-export { grippingHand } from './hand';
-export { handsOf } from './hands';
-export { bindInput } from './input';
-export { type Aim, aimOf, arrivedOn, play } from './play';
+export {
+  type Controls,
+  type Glow,
+  glowOf,
+  handsOf,
+  handsPlaying,
+  type HeldSheet,
+  labelOf,
+  labelWelcome,
+  sheetOf,
+} from './hands';
+export { bindInput, type Press, type Pressing } from './input';
+export {
+  type Aim,
+  aimFor,
+  aimOf,
+  type Around,
+  NONE_AROUND,
+  play,
+  type Pressed,
+  type Priceable,
+  targetOf,
+} from './play';
 export {
   INTRO_STAGE,
   isPastSill,

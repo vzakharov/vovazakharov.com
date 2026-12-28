@@ -10,10 +10,19 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Literal, Mapping, Optional, Tuple, TypeVar
 
 from lib.billed import Telemetry, parse_telemetry
+from lib.earlier import Earlier, parse_earlier
 from lib.estimate_model import Estimate, parse_estimate, split_comment
 from lib.orientation import Compaction, Phase, parse_compaction, parse_phase
-from lib.shape import ShapeError, read_number, read_object, read_string, required, to_json
-from lib.tally import Tally, parse_tally
+from lib.shape import (
+    ShapeError,
+    names_but_empty,
+    read_list,
+    read_number,
+    read_string,
+    required,
+    to_json,
+)
+from lib.tally import Tally, parse_tally, read_tallies
 from lib.words import OperatorWords, parse_operator_words, parse_post_words
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -74,17 +83,13 @@ class SessionCost:
     # row is their curve over time. Null where there was no base to measure
     # from, and on a row written before they were counted.
     branch_lines: Optional[Dict[str, int]] = None
+    # The part of the figures above counted before the session's transcript was
+    # cut; absent from a row whose transcript never was.
+    earlier: Optional[Earlier] = None
 
-
-def _list_of(obj: Mapping[str, Any], key: str, where: str, kind: type) -> List[Any]:
-    value = obj.get(key)
-    if value is None:
-        return []
-    if not isinstance(value, list) or not all(
-        isinstance(item, kind) and not isinstance(item, bool) for item in value
-    ):
-        raise ShapeError(f"{where}: `{key}` is not a list of {kind.__name__}")
-    return value
+    @property
+    def KEY_ORDER(self) -> Tuple[str, ...]:
+        return names_but_empty(self, ("earlier",))
 
 
 def _int_map(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[str, int]]:
@@ -100,8 +105,8 @@ def _int_map(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[str,
 
 def parse_session_cost(text: str, where: str = "row") -> SessionCost:
     """Rows are read back in a later process, so they are parsed rather than
-    trusted. The naming, orientation, telemetry and estimate fields default when absent,
-    so a row written before they existed still parses."""
+    trusted. A field some ledger's rows predate defaults when absent, so an
+    older row still parses."""
     row = json.loads(text)
     if not isinstance(row, dict):
         raise ShapeError(f"{where}: not an object")
@@ -110,7 +115,7 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         branch=read_string(row, "branch", where),
         cwd=read_string(row, "cwd", where),
         opening_prompt=read_string(row, "openingPrompt", where),
-        prs=_list_of(row, "prs", where, int),
+        prs=read_list(row, "prs", where, int),
         url=read_string(row, "url", where),
         operator=read_string(row, "operator", where),
         operator_words=parse_operator_words(row.get("operatorWords"), where),
@@ -123,11 +128,8 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         total=parse_tally(row.get("total"), f"{where} total"),
         own_turns=parse_tally(row.get("ownTurns"), f"{where} ownTurns"),
         subagents=parse_tally(row.get("subagents"), f"{where} subagents"),
-        by_rate={
-            key: parse_tally(tally, f"{where} byRate[{key!r}]")
-            for key, tally in required(read_object, row, "byRate", where).items()
-        },
-        warnings=_list_of(row, "warnings", where, str),
+        by_rate=read_tallies(row, "byRate", where),
+        warnings=read_list(row, "warnings", where, str),
         orientation=(
             None
             if row.get("orientation") is None
@@ -135,15 +137,12 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         ),
         compactions=[
             parse_compaction(item, f"{where} compactions[{index}]")
-            for index, item in enumerate(_list_of(row, "compactions", where, dict))
+            for index, item in enumerate(read_list(row, "compactions", where, dict))
         ],
-        telemetry=(
-            None
-            if row.get("telemetry") is None
-            else parse_telemetry(row["telemetry"], f"{where} telemetry")
-        ),
+        telemetry=parse_telemetry(row.get("telemetry"), f"{where} telemetry"),
         estimate=parse_estimate(row.get("estimate"), f"{where} estimate"),
         branch_lines=_int_map(row, "branchLines", where),
+        earlier=parse_earlier(row.get("earlier"), f"{where} earlier"),
     )
 
 
@@ -176,6 +175,18 @@ def write_atomic(out: Path, contents: str) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     staged.write_text(contents, encoding="utf-8")
     os.replace(staged, out)
+
+
+def readable(found: Iterable[Tuple[str, str]], passed_over: Callable[[Exception], None]) -> List[SessionCost]:
+    """The rows of each `(where, text)` that parses; `passed_over` is told of
+    each that does not."""
+    rows = []
+    for where, text in found:
+        try:
+            rows.append(parse_session_cost(text, where))
+        except (ShapeError, json.JSONDecodeError) as error:
+            passed_over(error)
+    return rows
 
 
 def tree_rows(sessions: Path = SESSIONS) -> List[Path]:
@@ -263,6 +274,10 @@ def add_pending_words(kind: PostKind, session_id: str, posts: Mapping[str, int])
     )
 
 
+def chat_words_of(row: SessionCost) -> int:
+    return row.operator_words.chat if row.operator_words is not None else 0
+
+
 def fold_posts(cost: SessionCost, kind: PostKind, *sources: Mapping[str, int]) -> None:
     """Sets the row's posts of `kind` to `sources` merged, the later winning
     per post, and `operatorWords` to the sums of both kinds."""
@@ -273,9 +288,8 @@ def fold_posts(cost: SessionCost, kind: PostKind, *sources: Mapping[str, int]) -
         cost.review_posts = posts
     else:
         cost.thread_posts = posts
-    chat = cost.operator_words.chat if cost.operator_words is not None else 0
     cost.operator_words = OperatorWords(
-        chat=chat, review=sum(cost.review_posts.values()), threads=sum(cost.thread_posts.values())
+        chat=chat_words_of(cost), review=sum(cost.review_posts.values()), threads=sum(cost.thread_posts.values())
     )
 
 

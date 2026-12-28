@@ -1,0 +1,111 @@
+\section{Setup}
+
+The experiments below are run on the model itself, outside the demo. The section
+on the use of AI at the end describes how they were designed, run and checked.
+Two words are used loosely. A \emph{word} is what the model calls a token, which
+can also be a punctuation mark or a piece of a word, and a \emph{place} is a point
+in a text where the model is about to choose the next one.
+
+\paragraph{The model.}
+We use Gemma 3 270M \citep{gemma2025}, a model of 18 layers small enough to rerun
+for every word on an ordinary computer. Each of its 2,048 MLP neurons and 1,024
+attention output channels per layer becomes a \emph{unit}, 55,296 in all, that
+communicates in signed spikes. Let $a$ be a unit's activity, $r$ its mean
+activity on ordinary text, and $\theta$ the size of one spike, set so that the
+99.9th percentile of $|a-r|$ is 15 spikes. The unit sends
+\begin{equation}
+  n = \operatorname{round}\!\left(\frac{a-r}{\theta}\right)
+\end{equation}
+spikes, plus or minus, and everything downstream takes its activity to be
+$r + \theta n$. The arithmetic between units (attention weights, normalization,
+the softmax) stays ordinary. The first token, which only marks the start of a
+text, is left as it is, because its activations run far past all others and no
+racer ever runs on it. The resting levels and spike sizes come from five passages
+of the raw WikiText-2 test split \citep{merity2016}, kept apart from the ones we
+measure on, except that one of the 40 places where we test steering falls inside
+them.
+
+\paragraph{The clock.}
+Counting spikes says how many a word takes, but nothing of when they travel. In
+the timed runs, time passes in ticks. At every tick each unit recomputes its $n$,
+now a target, from what had reached it up to the tick before, and sends at most
+one spike towards that target. It does so either as soon as it is half a spike
+behind, which is ordinary rounding, or only once it is a whole spike behind. For
+each word the network starts either from silence or from the counts on which the
+previous word had settled. All earlier words are taken as finished. Only the
+traffic measurements below run on the clock. The steering and learning
+experiments take each word's \emph{settled counts}, the ones Equation~(1) gives
+with no clock.
+
+\paragraph{Racers.}
+In the model, the neurons a racer passes are its MLP neurons, which we call
+\emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
+tips a gate that was close to sending one more spike, plus or minus, and does
+nothing to one that was not. As in the game, the winner of a run picks the next
+word: a team adds the word it raced for, and any other winner the word it arrived
+at. We simulate three kinds of push.
+\begin{itemize}
+  \item \textbf{Well-aimed racers} know which word they want. We take the gradient
+    of that word's lead over the likeliest word with respect to every unit's spike
+    count, and add spikes where it is largest, growing their number by a fifth at
+    each step and recomputing the gradient, until the wanted word is the
+    likeliest. A \emph{team} that teaches the model has 22 such racers, and their
+    aim is less exact. In every layer they take the 22 gates that seem to help
+    most, and each adds a whole spike at its own.
+  \item \textbf{Aimless racers} know nothing about words and only want to get
+    across. In each layer each of 300 picks a gate at random, preferring gates
+    that are close to sending a spike. A racer supplies 4\% of a spike, so it takes
+    several on one gate to tip it. The word a racer arrives at is drawn from all
+    the model has, bar line breaks, markup and characters outside plain English
+    text, each as likely as the model finds it with nobody racing. In some runs we
+    let them pick evenly among the four likeliest words instead, as many as the
+    demo's finish line offers at the start of a sentence. A third of the racers
+    need two words' time for one run, and a third need three.
+  \item \textbf{Random spikes} are added to random units with random signs, as a
+    control.
+\end{itemize}
+
+\paragraph{Learning.}
+A finished run teaches the model the word its racer arrived at, the way language
+models are usually trained. The model is given the text the run set off from, and
+every weight is moved a little in the direction that makes that word likelier to
+come next. We call this one step a \emph{lesson}. Backpropagation finds the
+direction: it passes the error back from the word through every layer, here as if
+the counts had never been rounded to whole spikes \citep{bengio2013}, which is
+also how many spiking networks are trained \citep{neftci2019}. What a run teaches
+therefore depends on its word alone, not on the gates it came through. A late run
+teaches its word all the same, after the text it was raced on.
+
+How far one step goes is the learning rate, $3\times10^{-6}$ in most runs. We chose
+it so that one lesson roughly doubles the chance of its word, and also tried a
+third of it. Lessons on the same text are taken up to 22 at a time in one step.
+One part of the model is left as it is: the table that turns words into numbers
+and back, which holds 168 million of its 268 million weights. Nothing pulls the
+others back to where they started.
+
+\paragraph{Collisions.}
+In most of the experiments spikes hold nobody up. In the last ones they do, as
+in the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times
+as long to get through as one that sends none, whichever sign the spikes have,
+and a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3
+or 10. A word lasts as long as the quickest run on it, so a racer held up to
+twice that finishes on every other word, and teaches half as often. Racers see
+the traffic and avoid it where they can: aimless ones prefer the quicker of two
+gates that are otherwise alike, and a team takes the gates that help most for the
+time they take.
+
+\paragraph{A team in a crowd.}
+A team that races alone writes every word. In these runs it races beside the 300
+aimless racers instead, and everyone who finishes teaches the word they arrived
+at. The team's word is added only when one of its racers comes first. We have it
+win half of the words while spikes cost nothing. With a penalty those odds change
+with how long the team's runs take beside the crowd's.
+
+\paragraph{Measurement.}
+To see how well the model still writes after racing, we take its \emph{surprise},
+in bits per character, at three held-out passages of WikiText-2 that nobody races
+on: the higher, the worse it predicts. We also let it continue the opening phrase
+with its likeliest words. Before any learning, the spiking model scores 1.07 bits
+per character where the original scores 1.03, and picks the same next word 84\%
+of the time. When racers teach the model, as in the game, each run adds one word.
+After ten words the sentence starts over, and the weights stay as they are.

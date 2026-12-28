@@ -1,0 +1,16 @@
+export {
+  bodiesHeard,
+  type Gaited,
+  type HeardBeing,
+  type HeardBodies,
+  type HeardShower,
+  type Living,
+} from './model/bodies';
+export type { Follower, Following, LetGo, Movable } from './model/follower';
+export {
+  type Bearings,
+  LAWS,
+  levelAt,
+  placedFrom,
+  type Reach,
+} from './model/reach';

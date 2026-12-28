@@ -1,0 +1,73 @@
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core';
+
+import type {
+  Death,
+  Drawing,
+  Entry,
+  Location,
+} from '@/cube/shared/backend-protocol';
+
+// The tables of the world every player shares, each account named by its
+// public ID. `pnpm db:cube:codegen` writes their migrations from here.
+
+/** The ledger, which is published: one row for each thing it is about. */
+export const entry = sqliteTable('entry', {
+  /** What the row is about, by `thingOf`. */
+  thing: text().primaryKey(),
+  seq: integer().notNull().unique(),
+  entry: text({ mode: 'json' }).$type<Entry>().notNull(),
+});
+
+/**
+ * The strokes of each drawing the ledger has: beside it, since the ledger is
+ * copied to the repository for good and loaded whole by every page.
+ */
+export const drawn = sqliteTable('drawn', {
+  /** The restroom it hangs in, by its key. */
+  room: text().primaryKey(),
+  strokes: text({ mode: 'json' }).$type<Drawing>().notNull(),
+});
+
+// What only the server knows of a player.
+
+/** The UTC days each player was given cubles on lately, in days since the epoch. */
+export const gift = sqliteTable(
+  'gift',
+  {
+    account: text().notNull(),
+    day: integer().notNull(),
+  },
+  ({ account, day }) => [primaryKey({ columns: [account, day] })],
+);
+
+/** When each player paid the climbing teleportation tax lately, in milliseconds since the epoch, oldest first. */
+export const taxed = sqliteTable('taxed', {
+  account: text().primaryKey(),
+  at: text({ mode: 'json' }).$type<number[]>().notNull(),
+});
+
+/** Where each signed-in player last was. */
+export const place = sqliteTable('place', {
+  account: text().primaryKey(),
+  pose: text({ mode: 'json' }).$type<Location>().notNull(),
+  /** Out on the island, `pose` being the doorway back in. */
+  ashore: integer({ mode: 'boolean' }).notNull(),
+});
+
+/** The marks of the cube keys retired, each until no session of its can be left. */
+export const retired = sqliteTable('retired', {
+  mark: text().primaryKey(),
+  /** In milliseconds since the epoch. */
+  until: integer().notNull(),
+});
+
+/** The deaths their players have yet to watch through. */
+export const waiting = sqliteTable('waiting', {
+  account: text().primaryKey(),
+  death: text({ mode: 'json' }).$type<Death>().notNull(),
+});

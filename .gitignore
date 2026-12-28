@@ -27,6 +27,9 @@ sites/*/public/**/pdf-renders.json
 # every other asset, and is not a render. Left ignored it would be missing from
 # the deploy with nothing to report it.
 !sites/*/public/**/assets/**/*.pdf
+# A paper's PDF is typeset from its TeX by `pnpm content:tex <site>`, which the
+# deploy has no TeX to run.
+!sites/*/public/papers/*.pdf
 
 # production
 /build

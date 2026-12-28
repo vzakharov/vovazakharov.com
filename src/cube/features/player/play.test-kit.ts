@@ -45,6 +45,8 @@ export const beside = (over: Partial<Pose> = {}): Player =>
   });
 
 export const use: Input = { ...STILL, use: true };
+export const fire: Input = { ...STILL, fire: true };
+export const view: Input = { ...STILL, view: true };
 
 /**
  * Every frame from `start` under `first` and then `held`, in the holed room,

@@ -1,0 +1,72 @@
+.legend {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  i {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    border-radius: 50%;
+  }
+}
+
+.short {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+
+  li {
+    gap: 8px;
+  }
+}
+
+.you {
+  background: var(--you);
+}
+
+.comes {
+  background: var(--comes);
+}
+
+.hides {
+  background: var(--hides);
+}
+
+.seen {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 20%);
+}
+
+.legend .own {
+  border: 3px solid var(--own);
+  border-radius: 0;
+}
+
+.legend .door,
+.legend .portal,
+.legend .shut {
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 3px;
+}
+
+.door {
+  background: var(--door);
+}
+
+.portal {
+  background: var(--portal);
+}
+
+.shut {
+  background: var(--shut);
+}

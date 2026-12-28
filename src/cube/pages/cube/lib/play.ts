@@ -1,6 +1,7 @@
 import type { Readying } from '@/kernel/shared/typings';
 
 import type { Laddered } from '@/cube/entities/island';
+import type { Held } from '@/cube/entities/ledger';
 import type {
   Ajar,
   InRoomOf,
@@ -8,8 +9,13 @@ import type {
   Pose,
   Quad,
 } from '@/cube/entities/world';
+import type { Firelight } from '@/cube/features/happenings';
+import type { HeldSheet } from '@/cube/features/player';
 
+import type { WithDrawing } from './drawings';
+import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
+import type { HandLit } from './uniforms';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
 export const PLAY_QUERY = 'play';
@@ -25,24 +31,38 @@ export const PLAY_INSTANT = Date.UTC(2026, 10, 1, 12);
 
 /** What a script puts in the rooms until its next call. */
 type Among = {
-  /** Quads drawn until the next call, each in its own room's frame. */
+  /** Quads, each in its own room's frame. */
   moving?: readonly Quad[];
 };
 
 /**
  * What a script sets beside a pose: an eye on floor 1 given a `lens` sees
  * through it in its floor's place, which is how a frame is shot as an eye
- * still used to daylight sees the room; the room whose pill is `taken`
- * off its shelf; and the `door` the body holds open, its leaf as it stands.
+ * still used to daylight sees the room; the room whose pill is `taken` off its
+ * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
+ * body holds open, its leaf as it stands; the `handLight` of the flame in its
+ * hand; the `sheet` in its hands; and how `absorbed` by a machine's game it is.
  */
 export type InsideSet = Among &
-  HeldOpen & {
+  AtHand & {
     lens?: OutsideLens;
+    /** The fires lighting the rooms. */
+    fires?: readonly Firelight[];
     taken?: InRoomOf | null;
+    emptied?: readonly string[];
+    /** How absorbed the player is; as they are, where none is given. */
+    absorbed?: number | null;
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */
-export type HeldOpen = { door?: Ajar | null };
+type HeldOpen = { door?: Ajar | null };
+
+/** The sheet of paper in the hands, and what is drawn on it. */
+export type SheetInHands = HeldSheet & WithDrawing;
+
+/** What the body has in hand: the door it holds open, the flame it sees by, and its sheet of paper. */
+export type AtHand = HeldOpen &
+  Partial<HandLit> & { sheet?: SheetInHands | null };
 
 /**
  * What a script sets beside an outside eye, every quad of its `moving` in the
@@ -85,6 +105,16 @@ export type CubePlayHook = ScenePlay & {
    * the page has drawn it.
    */
   setPill: (prompt: 'take' | 'ask' | null) => Promise<void>;
+  /** Shows the matches' line `prompt`, or none, as `setPill` does the pill's. */
+  setMatches: (prompt: MatchesPrompt | null) => Promise<void>;
+  /** Opens the inventory of a player who has `held`; resolves once it is drawn. */
+  openInventory: (held: Held | null) => Promise<void>;
+  /**
+   * Shows the row of matchboxes of a player who has `held`, the one found in
+   * the room `out` in their hands, and on a touch screen its buttons; resolves
+   * once they are drawn.
+   */
+  carry: (carried: { held: Held | null; out: string | null }) => Promise<void>;
   /**
    * Stops the clock at `ms` since the epoch, so every frame from the next is
    * of that instant. A script's page opens stopped at `PLAY_INSTANT`.

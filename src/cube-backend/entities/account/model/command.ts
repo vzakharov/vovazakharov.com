@@ -7,13 +7,20 @@ import { type AccountRecord, admitting, retiring } from './record';
 /** What the Worker tells one account's object to do. */
 export const ACCOUNT_COMMAND = z.discriminatedUnion('command', [
   z.object({ command: z.literal('admit'), hash: BYTES_32 }),
-  z.object({ command: z.literal('retire') }),
+  z.object({ command: z.enum(['keys', 'retire']) }),
 ]);
 
 export type AccountCommand = z.infer<typeof ACCOUNT_COMMAND>;
 
-/** The object's answer: why it refused, or null for done. */
-export const ANSWER = z.object({ refusal: z.enum(REFUSALS).nullable() });
+/**
+ * The object's answer: why it refused, or null for done, and the hashes of all
+ * the keys it ever held, which `admit` leaves out. Those retired earlier are
+ * among them, so that a deletion that failed halfway can be asked for again.
+ */
+export const ANSWER = z.object({
+  refusal: z.enum(REFUSALS).nullable(),
+  keys: z.array(BYTES_32),
+});
 
 export type AccountAnswer = z.infer<typeof ANSWER>;
 
@@ -28,10 +35,15 @@ export function answered(
   record: AccountRecord,
   command: AccountCommand,
 ): { record: AccountRecord; answer: AccountAnswer } {
-  if (command.command === 'retire')
-    return { record: retiring(record), answer: { refusal: null } };
+  if (command.command !== 'admit') {
+    const after = retiring(record);
+    return {
+      record: command.command === 'retire' ? after : record,
+      answer: { refusal: null, keys: after.retired },
+    };
+  }
   const next = admitting(record, command.hash);
   return typeof next === 'string'
-    ? { record, answer: { refusal: next } }
-    : { record: next, answer: { refusal: null } };
+    ? { record, answer: { refusal: next, keys: [] } }
+    : { record: next, answer: { refusal: null, keys: [] } };
 }

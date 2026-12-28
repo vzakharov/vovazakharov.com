@@ -1,13 +1,14 @@
 // The scene pass every floor shares. The vertex stage places a vertex and
 // hands the rest on, and the fragment stages make the `Surf` a theme reads and
-// ask the theme for the point's material and its light — a room's face from
-// what it is made of, a board's from the texture drawn on it — writing scene
-// light, how far off the point is, and the mirror the light left, which the
-// frame fills before the lens.
+// ask the theme — in a restroom, the restroom's own module — for the point's
+// material and its light: a room's face from what it is made of, a board's
+// from the texture drawn on it. They write scene light, how far off the point
+// is, and the mirror the light left, which the frame fills before the lens.
 
 import super::lens_stage::uniforms;
 import super::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{OWNED, ROOM, Surf, matte, mirroring};
+import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, Surf, inRestroom, matte, mirroring};
+import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
 @group(1) @binding(0) var board: texture_2d<f32>;
@@ -44,6 +45,56 @@ fn surfOf(in: Varying) -> Surf {
   return s;
 }
 
+fn materialOf(s: Surf) -> Material {
+  if (inRestroom(s)) {
+    return restroomMaterial(s);
+  }
+  return themeMaterial(s);
+}
+
+fn lightOf(s: Surf, m: Material) -> vec3f {
+  if (inRestroom(s)) {
+    return restroomLight(s, m);
+  }
+  return themeLight(s, m);
+}
+
+/// What a burning body's fire adds to a point of `albedo`. Nothing shades it,
+/// so past a wall it still reaches what faces it, and it dies out a little
+/// over a room away.
+fn firelight(in: Varying, normal: vec3f, albedo: vec3f) -> vec3f {
+  let to = (uniforms.fire.xyz - in.position) * ROOM.x;
+  let d2 = dot(to, to);
+  let span = max(1.0 - d2 / (1.7 * ROOM.x * ROOM.x), 0.0);
+  let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
+  return
+    albedo
+      * vec3f(2.6, 1.02, 0.2)
+      * (uniforms.fire.w * facing * span * span / (0.6 + 0.35 * d2));
+}
+
+/// A match's light on something white a metre off, facing it.
+const MATCHLIGHT = vec3f(1.0, 0.5, 0.18);
+
+/// What `m` gives back at `s` of the light of the flame in the viewer's hand:
+/// next to the eye, so whatever the eye sees it lights, with no shadow to be
+/// seen.
+fn matchlit(s: Surf, m: Material) -> vec3f {
+  if (uniforms.glow.w <= 0.0) {
+    return vec3f(0.0);
+  }
+  let to = uniforms.glow.xyz * ROOM.x - s.view * s.far;
+  let d2 = dot(to, to);
+  let facing = max(dot(normalize(s.normal + m.relief), to / sqrt(d2)), 0.0);
+  // The hands that hold it are too close for the law that lights a room.
+  return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
+}
+
+/// What the fire near by and the match in hand add to `m` at `s`.
+fn flamelit(in: Varying, s: Surf, m: Material) -> vec3f {
+  return firelight(in, s.normal, m.albedo) + matchlit(s, m);
+}
+
 /// A point as the scene pass writes it: its light and how far off it is,
 /// and its mirror, the share it shows and what the lamps would put there,
 /// then the plane it reflects off and how fast the reflection blurs.
@@ -53,7 +104,7 @@ struct Scene {
   @location(2) plane: vec4f,
 }
 
-/// `light`, the theme's for `s`, with the mirror it left.
+/// `light`, `lightOf`'s for `s`, with the mirror it left.
 fn sceneOf(s: Surf, light: vec3f) -> Scene {
   return
     Scene(
@@ -66,17 +117,47 @@ fn sceneOf(s: Surf, light: vec3f) -> Scene {
 @fragment
 fn fragmentMain(in: Varying) -> Scene {
   let s = surfOf(in);
-  var m = themeMaterial(s);
+  var m = materialOf(s);
   if (s.kind == OWNED) {
-    m = ownedMark(s, m);
+    m = ownedMark(s, in.cell >> 16u, m);
   }
-  return sceneOf(s, themeLight(s, m));
+  return sceneOf(s, lightOf(s, m) + flamelit(in, s, m));
+}
+
+/// A walker leaves the room's light and distance intact behind it. The
+/// mirror target holds the walker instead, tagged by a negative distance.
+@fragment
+fn walkerFragment(in: Varying) -> @location(1) vec4f {
+  let s = surfOf(in);
+  return walkerOf(in, s, materialOf(s));
+}
+
+/// What a walker made of `m` leaves at `s`.
+fn walkerOf(in: Varying, s: Surf, m: Material) -> vec4f {
+  let light = lightOf(s, m) + firelight(in, s.normal, m.albedo);
+  return vec4f(light, -s.far);
+}
+
+/// What is drawn on a board, as the paper it is drawn on.
+fn drawnOn(in: Varying) -> Material {
+  let drawn = textureSample(board, boardSampler, in.tex).rgb;
+  return matte(pow(drawn, vec3f(2.2)));
+}
+
+/// The lettered face of a badge, on the walker who wears it.
+@fragment
+fn badgeFragment(in: Varying) -> @location(1) vec4f {
+  let m = drawnOn(in);
+  return walkerOf(in, surfOf(in), m);
 }
 
 @fragment
 fn boardFragment(in: Varying) -> Scene {
-  let drawn = textureSample(board, boardSampler, in.tex).rgb;
+  let m = drawnOn(in);
   let s = surfOf(in);
-  let m = matte(pow(drawn, vec3f(2.2)));
-  return sceneOf(s, themeLight(s, m));
+  var light = lightOf(s, m) + flamelit(in, s, m);
+  if (s.kind == HELD) {
+    light = max(light, 0.3 * m.albedo);
+  }
+  return sceneOf(s, light);
 }

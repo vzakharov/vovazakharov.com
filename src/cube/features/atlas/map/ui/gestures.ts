@@ -4,7 +4,7 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import type { ClientPoint, Point } from '@/scene/shared/lib/plane';
 
-import { type MapView, panned, zoomed } from '../model/view';
+import { type MapView, panned, zoomed } from '../../chart';
 
 /** How much one pixel of wheel travel zooms by, as a power of e. */
 const WHEEL_ZOOM = 0.0015;

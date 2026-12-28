@@ -10,11 +10,12 @@ import {
 import { descend, eyeInFrame } from './frame';
 import { faces, HOLE_SIDE } from './geometry';
 import type { HoleOf } from './hole';
-import { isOpenEast, maze } from './maze';
+import { maze } from './maze';
 import type { Pose } from './pose';
 import type { Quad } from './quad';
 import { type InRoomOf, type Room, roomKey } from './room';
 import { sight, withBelow } from './rooms';
+import { isPassableEast } from './wall-kinds';
 import { mazeWalls } from './walls';
 
 const rolled = maze('8675309');
@@ -164,7 +165,11 @@ describe('faces', () => {
     for (let y = 0n; y < 4n; y += 1n) {
       for (let x = 0n; x < 3n; x += 1n) {
         const drawn = eastward.has(`${Number(x - 1n) + 1} ${Number(y - 1n)}`);
-        assert.equal(drawn, !isOpenEast(rolled, 3, x, y), `east of ${x}, ${y}`);
+        assert.equal(
+          drawn,
+          !isPassableEast(rolled, 3, x, y),
+          `east of ${x}, ${y}`,
+        );
       }
       assert.ok(eastward.has(`-1 ${Number(y - 1n)}`), 'the cube is walled');
     }

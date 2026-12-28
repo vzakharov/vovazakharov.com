@@ -1,0 +1,17 @@
+{
+  "pr": 307,
+  "verdicts": [
+    {
+      "comment": 4929349889,
+      "about": "Gate reflection capture by distance to water, not the 400 m sea-level cutoff",
+      "verdict": 0.5,
+      "why": "The operator could not judge it and handed the call to the agent, which found it real (lakes above 400 m lose reflections) but a draw-order redesign too big for this PR."
+    },
+    {
+      "comment": 4929349898,
+      "about": "Take distant cloud depth from the local weather height, not a fixed 2,200 m",
+      "verdict": 0.5,
+      "why": "The operator could not judge it and handed the call to the agent, which found it invisible in the current views: orbit only, peaks a few pixels, clouds reach the limb."
+    }
+  ]
+}

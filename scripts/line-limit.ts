@@ -16,6 +16,8 @@ const EXCLUDED = [
   // Vendored from vzakharov/muthur, edited only there.
   /^\.claude\/artifacts\//u,
   /^docs\/(pr|issue)\//u,
+  // A paper as one text, put together from its files under `research/`.
+  /^sites\/[^/]+\/public\/papers\/[^/]+\.tex$/u,
   /\.jsonl?$/u,
 ];
 

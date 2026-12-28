@@ -1,0 +1,17 @@
+{
+  "pr": 321,
+  "verdicts": [
+    {
+      "comment": 5052636540,
+      "about": "Price a cost row against its older versions on the ledger too",
+      "verdict": 1,
+      "why": "Taken whole, with a plain \"ok\" in the session chat. Built as proposed: each version whose successor counts less is read too. Building it also turned up a fourth damaged row the first scan had missed."
+    },
+    {
+      "comment": 5052920700,
+      "about": "Have `pnpm costs` list rows that count less than an older version of theirs",
+      "verdict": 1,
+      "why": "Taken whole: \"fix all (with new prs)\" in the session chat, over a list naming it first. It should have been put to the operator before the merge rather than after."
+    }
+  ]
+}

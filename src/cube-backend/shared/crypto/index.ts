@@ -1,1 +1,1 @@
-export { digest, keyed } from './keyed';
+export { isKeyed, keyed } from './keyed';

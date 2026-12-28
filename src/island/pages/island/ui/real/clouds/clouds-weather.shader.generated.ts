@@ -3,6 +3,8 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
+import { CLOUDS_NOISE3 } from './clouds-noise3.shader.generated';
+
 export const CLOUDS_WEATHER = wgsl(
   'island/pages/island/ui/real/clouds/clouds-weather',
   /* wgsl */ `
@@ -30,30 +32,13 @@ const MAP_WAVES = vec4f(2.5, 5.3, 11.0, 41.0);
 /// in, some sixty kilometres a wave, three texels of the map, so the map
 /// still holds their shape; and of the gatherings that crowd the lumps in
 /// some stretches of sky and leave others open.
-const LUMP_WAVES = vec2f(100.0, 37.0);
+const LUMP_WAVES = vec2f(104.0, 32.0);
 /// Cyclones round each hemisphere's storm track, and the lives each lives in
 /// one turn of the field.
 const STORMS_ROUND = 7.0;
 const STORM_LIVES = 8.0;
 /// The tallest a deep cloud's tops stand, metres.
 const HIGHEST_TOP = 11500.0;
-
-/// Value noise over \`at\`, -1 to 1, a wave a unit.
-fn noise3(at: vec3f, salt: u32) -> f32 {
-  let cell = vec3i(floor(at));
-  let f = fract(at);
-  let u = f * f * (3.0 - 2.0 * f);
-  var corners: array<f32, 8>;
-  for (var i = 0; i < 8; i++) {
-    let o = vec3i(i & 1, (i >> 1) & 1, (i >> 2) & 1);
-    corners[i] = unitOf(pointHash(cell + o, salt));
-  }
-  let x0 = mix(corners[0], corners[1], u.x);
-  let x1 = mix(corners[2], corners[3], u.x);
-  let x2 = mix(corners[4], corners[5], u.x);
-  let x3 = mix(corners[6], corners[7], u.x);
-  return 2.0 * mix(mix(x0, x1, u.y), mix(x2, x3, u.y), u.z) - 1.0;
-}
 
 /// A bell over \`x\`, radians, centred \`centre\` degrees and \`sigma\` wide.
 fn bell(x: f32, centre: f32, sigma: f32) -> f32 {
@@ -346,13 +331,26 @@ fn bakeWeather(@builtin(global_invocation_id) id: vec3u) {
   let s = weatherBake.drift.y;
   let spot = vec3f(c * way.x - s * way.z, way.y, s * way.x + c * way.z);
   let regime = regimeAt(spot);
-  let lump =
-    0.5
-      + 0.3 * noise3(spot * LUMP_WAVES.x + 5.1, 65u)
-      + 0.35 * noise3(spot * LUMP_WAVES.y + 2.3, 66u);
+  // Stretch the fields along the belts. Bend the axes on the sphere
+  // before sampling so a front curves across cube boundaries.
+  let drift =
+    vec3f(
+      noise3(spot * 14.0, 61u),
+      noise3(spot * 17.0, 62u),
+      noise3(spot * 13.0, 63u),
+    );
+  let curled = spot + 0.033 * drift;
+  // Longer arcs of ascent collect banks along the belts. Their lee
+  // leaves clear water between systems hundreds of kilometres apart.
+  let belt = noise3(curled * vec3f(6.0, 15.0, 7.0) + 1.7, 67u);
+  let front =
+    noise3(curled * vec3f(0.52, 1.85, 0.68) * LUMP_WAVES.y + 2.3, 66u);
+  let cells = noise3(curled * LUMP_WAVES.x + 5.1, 65u);
+  let lump = clamp(0.5 + 0.35 * belt + 0.38 * front + 0.28 * cells, 0.0, 1.0);
   textureStore(amounts, id.xy, id.z, regime.row.cover);
   textureStore(layers, id.xy, id.z, vec4f(regime.row.layer, regime.ice, lump));
 }
 `,
   HASH,
+  CLOUDS_NOISE3,
 );

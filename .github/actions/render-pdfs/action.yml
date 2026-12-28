@@ -12,15 +12,31 @@ inputs:
 runs:
   using: composite
   steps:
+    # One list for the restore and the save: a cache is found only by the paths
+    # it was saved with, so two that drifted apart would miss on every run.
+    #
+    # A paper's PDF is committed, so the cache leaves it out: restored, last
+    # deploy's copy would land over the one checked out.
+    - name: Name what the cache holds
+      id: cached
+      shell: bash
+      run: |
+        public='sites/${{ inputs.site }}/public'
+        {
+          echo 'paths<<END'
+          echo "$public/**/*.pdf"
+          echo "!$public/papers/*.pdf"
+          echo "$public/**/pdf-renders.json"
+          echo 'END'
+        } >> "$GITHUB_OUTPUT"
+
     # The whole action runs after `next build`, never before: the build rewrites
     # out/ wholesale, and a manifest sitting in public/ beforehand would be
     # copied into out/ and served.
     - name: Restore the last render
       uses: actions/cache/restore@v4
       with:
-        path: |
-          sites/${{ inputs.site }}/public/**/*.pdf
-          sites/${{ inputs.site }}/public/**/pdf-renders.json
+        path: ${{ steps.cached.outputs.paths }}
         # The key is a miss by construction. What does the work is the prefix
         # fallback, which restores whatever this site printed last together
         # with the manifests describing it — and those are what render-pdf.ts
@@ -68,9 +84,7 @@ runs:
       if: steps.rendered.outputs.count != '0'
       uses: actions/cache/save@v4
       with:
-        path: |
-          sites/${{ inputs.site }}/public/**/*.pdf
-          sites/${{ inputs.site }}/public/**/pdf-renders.json
+        path: ${{ steps.cached.outputs.paths }}
         key: pdf-${{ inputs.site }}-${{ github.sha }}
 
     # A PDF is not readable off a pull request's diff, so the run that produced

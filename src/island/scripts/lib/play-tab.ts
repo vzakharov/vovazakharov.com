@@ -25,7 +25,8 @@ import { OUR_WORLD } from '@/island/entities/terrain';
 import { flag, given } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { type Browser, openTab, type Tab } from '@/scene/scripts/lib/cdp';
+import { openTab, type Tab } from '@/scene/scripts/lib/cdp';
+import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** The vova static export `/island` is served from. */

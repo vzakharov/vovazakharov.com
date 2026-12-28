@@ -10,9 +10,12 @@ import {
 import { assemble, type Grouped } from '@/gpu/shared/shader';
 import type { Seen } from '@/gpu/shared/view';
 
+import type { Firelit } from '../lib/firelight';
 import type { Scenery } from '../lib/mesh';
 import { DOORWAY_VERTICES } from '../lib/portal-frame';
 import { createUniforms } from '../lib/uniforms';
+import type { Boards, Texturing } from './board-textures';
+import { createBoardsDrawn } from './boards-drawn';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
 import { PORTAL_PASS } from './portal-pass.shader.generated';
 import { type Programs, SCENE_TARGETS } from './programs';
@@ -29,9 +32,13 @@ const CORNER_FLOATS = 3;
  * swung past its wall.
  */
 export type Through = {
-  seen: Seen;
+  /** The view, and the fire lighting what it sees. */
+  seen: Seen & Firelit;
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
+  moving: Scenery | null;
+  /** The badges on who moves there. */
+  badges: readonly Boards[];
 };
 
 /** One encoding of the rooms beyond: what `Through` leaves to the frame. */
@@ -77,6 +84,7 @@ export function createPortalPass(
   device: GPUDevice,
   uniformLayout: GPUBindGroupLayout,
   programOf: Programs['of'],
+  texturing: Texturing,
 ): PortalPass {
   const reflection = createReflection(device);
   const depth = createDepthTarget(device);
@@ -116,9 +124,17 @@ export function createPortalPass(
   });
   let rooms: Drawn | null = null;
   let door: Drawn | null = null;
+  let moving: Drawn | null = null;
+  let floor = 1;
+  const badges = createBoardsDrawn(
+    device,
+    texturing(),
+    (n) => programOf(n, floor).badges,
+  );
 
   return {
     upload: (scenery, air) => {
+      floor = air;
       const next =
         scenery === null
           ? null
@@ -139,12 +155,23 @@ export function createPortalPass(
       );
       pass.setBindGroup(0, uniforms.group);
       drawRuns(pass, rooms);
+      moving?.buffer.destroy();
+      moving =
+        through.moving === null
+          ? null
+          : drawnOf(device, through.moving, (n) => programOf(n, floor).walkers);
+      badges.upload(through.badges);
       if (door !== null) {
         pass.setBindGroup(0, group);
         drawRuns(pass, door);
       }
+      if (moving !== null) {
+        pass.setBindGroup(0, uniforms.group);
+        drawRuns(pass, moving);
+        badges.draw(pass);
+      }
       pass.end();
-      return reflection.run(encoder, through.seen);
+      return reflection.run(encoder, through.seen, moving !== null);
     },
     lay: (pass, beyond, viewProjection, opening) => {
       device.queue.writeBuffer(doorway, 0, Float32Array.from(viewProjection));
@@ -166,6 +193,8 @@ export function createPortalPass(
     dispose: () => {
       rooms?.buffer.destroy();
       door?.buffer.destroy();
+      moving?.buffer.destroy();
+      badges.dispose();
       reflection.dispose();
       depth.dispose();
       uniforms.buffer.destroy();

@@ -1,0 +1,266 @@
+* {
+  box-sizing: border-box;
+}
+
+#lobby[hidden],
+#stage[hidden] {
+  display: none;
+}
+
+body {
+  overflow: hidden;
+  margin: 0;
+  color: white;
+  background: #060b13;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+
+main,
+#stage {
+  position: fixed;
+  inset: 0;
+}
+
+#lobby {
+  background:
+    linear-gradient(90deg, rgb(4 21 52 / 67%), rgb(7 51 110 / 6%)),
+    url('/island-coast.jpg');
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(26px, 9vw, 180px);
+  overflow: auto;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+h1 {
+  font:
+    normal clamp(78px, 13vw, 200px) / 1 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 0.2em 0 0.1em;
+}
+
+#note {
+  margin: 0 0 30px;
+  max-width: 29ch;
+  font-size: clamp(17px, 2vw, 22px);
+  text-wrap: balance;
+}
+
+.hint {
+  margin: 24px 0 0;
+  font-size: 13px;
+  opacity: 0.88;
+}
+
+.touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}
+
+@media (aspect-ratio < 1) {
+  #lobby {
+    background-position: 76% center;
+    background-image:
+      linear-gradient(90deg, rgb(4 21 52 / 72%), rgb(4 21 52 / 20%)),
+      url('/island-coast.jpg');
+  }
+}
+
+button,
+.glass {
+  background: rgb(9 18 33 / 75%);
+  border-radius: 13px;
+  color: white;
+}
+
+button {
+  border: 1px solid rgb(255 255 255 / 25%);
+  font: 500 14px/1.4 system-ui;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: #213d5e;
+}
+
+.primary {
+  border: 0;
+  background: #f3faff;
+  color: #0b2440;
+}
+
+.primary:hover,
+.primary:focus-visible {
+  background: #c9ebff;
+}
+
+#play {
+  padding: 14px 24px;
+  font-size: 17px;
+  border-radius: 32px;
+}
+
+#play span {
+  margin-left: 27px;
+}
+
+#scene {
+  width: min(100vw, 177.7778vh, 1920px);
+  height: auto;
+  margin: auto;
+  aspect-ratio: 16/9;
+}
+
+#scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#stage {
+  background: black;
+  overflow: hidden;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  outline: none;
+  touch-action: none;
+  object-position: center;
+  user-select: none;
+}
+
+#warning {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 16px;
+  pointer-events: none;
+}
+
+#meter,
+#lease,
+#toolbar,
+nav {
+  position: absolute;
+  margin: 14px;
+}
+
+#lease {
+  top: 0;
+  right: 0;
+  padding: 5px 10px;
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+
+#stage:has(#lease) #meter {
+  max-width: calc(100% - 190px);
+}
+
+#meter {
+  white-space: pre-line;
+  max-width: calc(100% - 28px);
+  top: 0;
+  left: 0;
+  padding: 5px 10px;
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+
+nav {
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  opacity: 0.6;
+}
+
+nav:hover,
+nav:focus-within {
+  opacity: 1;
+}
+
+#world {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 32vw;
+}
+
+#worlds {
+  inset: auto 14px 70px auto;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  background: rgb(9 18 33 / 95%);
+}
+
+#worlds div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#worlds input {
+  width: 124px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+#toolbar {
+  left: 0;
+  top: 0;
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#invite {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

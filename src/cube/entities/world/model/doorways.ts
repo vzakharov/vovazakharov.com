@@ -1,3 +1,5 @@
+import { type Memo, memo } from '@/dice/shared/lib/memo';
+
 import {
   type Along,
   centreEnd,
@@ -13,7 +15,6 @@ import {
   type Wall,
   wallOf,
 } from './maze';
-import { type Memo, memo } from './memo';
 import { type Cell, isRoom } from './room';
 
 /**
@@ -141,7 +142,20 @@ export function unbarred(index: bigint, barred: readonly bigint[]): bigint {
 /** A partition's one doorway: the wall it is cut into, and what it is. */
 type Opening = Along & { isDoor: boolean };
 
+/**
+ * The most steps a walk round any wall of `partition` can take: through its
+ * passage, every room of the two quadrants it parts; where it has none, every
+ * room of its block.
+ */
+function longestRound(rolled: RolledMaze, partition: Partition): number {
+  const { level } = partition;
+  return passageOf(rolled, partition) === null
+    ? 4 ** level - 1
+    : 2 * 4 ** (level - 1) - 1;
+}
+
 function rollOpening(rolled: RolledMaze, partition: Partition): Opening | null {
+  if (longestRound(rolled, partition) < DOORWAYS.threshold) return null;
   const { has, at, kind } = rolled.doorway.at(partition).at(partition.arm);
   if (has >= DOORWAYS.density) return null;
   const barred = barredOf(rolled, partition);
@@ -172,7 +186,12 @@ export const doorwayOf = (
   partition: Partition,
 ): bigint | null => openingOf(rolled, partition)?.offset ?? null;
 
-function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
+/**
+ * The kind of `wall` on floor `n` as the maze and its partition's doorway cut
+ * it. How it stands, a restroom's door among the rest, is `wall-kinds.ts`' to
+ * say.
+ */
+export function cutKind(rolled: RolledMaze, n: number, wall: Wall): WallKind {
   const { partition, offset } = spotOf(n, wall);
   if (passageOf(rolled, partition) === offset) return 'passage';
   const opening = openingOf(rolled, partition);
@@ -180,38 +199,6 @@ function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
   return opening.isDoor ? 'door' : 'gap';
 }
 
-/** The kind of the wall between `(x, y)` and `(x + 1, y)` on floor `n`. */
-export const eastKind = (
-  rolled: RolledMaze,
-  n: number,
-  x: bigint,
-  y: bigint,
-): WallKind => kindOf(rolled, n, { across: 'east', x, y });
-
-/** The kind of the wall between `(x, y)` and `(x, y + 1)` on floor `n`. */
-export const southKind = (
-  rolled: RolledMaze,
-  n: number,
-  x: bigint,
-  y: bigint,
-): WallKind => kindOf(rolled, n, { across: 'south', x, y });
-
 /** Whether a body walks and an eye sees through a wall of `kind` as it stands. */
 export const isPassable = (kind: WallKind): boolean =>
   kind === 'passage' || kind === 'gap';
-
-/** Whether the wall east of `(x, y)` lets a body and an eye through. */
-export const isPassableEast = (
-  rolled: RolledMaze,
-  n: number,
-  x: bigint,
-  y: bigint,
-): boolean => isPassable(eastKind(rolled, n, x, y));
-
-/** Whether the wall south of `(x, y)` lets a body and an eye through. */
-export const isPassableSouth = (
-  rolled: RolledMaze,
-  n: number,
-  x: bigint,
-  y: bigint,
-): boolean => isPassable(southKind(rolled, n, x, y));

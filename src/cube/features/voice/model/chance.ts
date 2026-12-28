@@ -26,3 +26,7 @@ export const among = <T>(items: Some<T>, draw: number): T =>
 /** An integer in `[lo, hi]` from a draw. */
 export const wholeBetween = (lo: number, hi: number, draw: number): number =>
   lo + Math.floor(draw * (hi - lo + 1));
+
+/** A number in `[lo, hi)` from a draw. */
+export const span = (lo: number, hi: number, draw: number): number =>
+  lo + (hi - lo) * draw;

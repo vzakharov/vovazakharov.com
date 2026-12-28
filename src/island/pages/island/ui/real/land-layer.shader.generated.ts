@@ -3,6 +3,9 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
+import { AIR_LIGHT } from '@/nature/shared/air';
+import { WATER_LIGHT } from '@/nature/shared/water';
+
 import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
 
 import { LAND_BANDS } from './land-bands.shader.generated';
@@ -82,8 +85,12 @@ fn ashore(level: f32) -> f32 {
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
   let shore = ashore(in.level);
-  let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
-  tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
+  // A grazing pixel can be long down the slope and still narrow across
+  // it. Keep the area-equivalent width, limited to a 4:1 footprint.
+  let dx = length(dpdx(in.about));
+  let dy = length(dpdy(in.about));
+  let footprint = max(sqrt(dx * dy), 0.5 * max(dx, dy));
+  tellLand(in.about, footprint);
   let normal = normalize(in.normal);
   let zenith =
     normalize(frame.zenith.xyz * (PLANET_RADIUS + frame.zenith.w) + in.about);
@@ -108,7 +115,7 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
   // A dune's slip face narrower than a pixel draws as a pen stroke, so from
   // afar bare sand leans toward level and a dune field is soft light and
   // shade.
-  let lit =
+  let face =
     normalize(
       mix(
         shape,
@@ -116,17 +123,37 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
-  let seen =
-    underwater(
-      matteInAir(bands.colour, lit, zenith, in.about, in.level),
-      max(-in.level, 0.0),
-      in.about,
-    );
+  let slope = surfaceSlope(in.about, footprint, bands.stone, bands.rippled);
+  let tangent = slope - face * dot(face, slope);
+  let lit = normalize(face - tangent * (1.0 - bands.wet * 0.75));
+  let turf =
+    ground.belt.keeps
+      * (1.0 - bands.stone)
+      * (1.0 - ground.sand)
+      * (1.0 - smoothstep(300.0, 800.0, ground.zone));
+  let albedo = bands.colour * groundGrain(in.about, footprint, turf);
+  var surface = matteInAir(albedo, lit, zenith, in.about, in.level);
+  // A thin film on the exposed shore picks up sky light, even when
+  // the bank faces away from the sun.
+  let sheenReach = 600.0;
+  if (bands.wet > 0.0 && away < sheenReach && in.level > 0.0) {
+    let ray = normalize(in.about);
+    let bounce = reflect(ray, lit);
+    let sheen =
+      bands.wet
+        * fresnel(max(dot(-ray, lit), 0.0))
+        * smoothstep(0.0, 0.25, dot(zenith, bounce))
+        * (1.0 - smoothstep(80.0, sheenReach, away));
+    surface = mix(surface, airSky(bounce) + nightSky(bounce), sheen * 0.34);
+  }
+  let seen = underwater(surface, max(-in.level, 0.0), in.about);
   return vec4f(throughAir(seen, in.about), shore);
 }
 `,
   FRAME_BLOCK,
   AIR_LIT,
+  AIR_LIGHT,
+  WATER_LIGHT,
   LAND_BANDS,
   LAND_BELT,
   LAND_CONSTANTS,

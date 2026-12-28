@@ -1,0 +1,17 @@
+{
+  "pr": 309,
+  "verdicts": [
+    {
+      "comment": 4982804900,
+      "about": "Test the shutdown alarm in workerd under the deployed date and flags",
+      "verdict": 0.7,
+      "why": "The operator left the call to the handling agent, which took the proposal whole: the cleanup test runs the real Worker from its Wrangler config and fails without the compatibility flag. Short of 1 because the operator did not judge it."
+    },
+    {
+      "comment": 4987074793,
+      "about": "Keep guests flying through a signaling outage, ending only on a real departure",
+      "verdict": 1,
+      "why": "\"let's do it\": taken as proposed, with a distinct signal for lost contact and a test dropping each side's socket."
+    }
+  ]
+}

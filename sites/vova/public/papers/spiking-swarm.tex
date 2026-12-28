@@ -1,0 +1,965 @@
+% ---
+% description: >-
+%   A spiking version of GPT-2, simulated as if strangers’ computers each held a
+%   few of its neurons, and what brings it back when machines die, lie or lose
+%   messages.
+% date: 2026-12-22
+% author: vova
+% ---
+% `pnpm content:tex` puts this file together from the folder below, which is
+% where to edit it, and where the plots, their data and the code are:
+% https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm
+\documentclass[11pt]{article}
+% What every paper under research/ is typeset with.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+% What every paper's plots are drawn with, both in the paper and as an image for
+% the web page, whose dark version `pnpm content:tex` asks for by defining
+% \darkscheme. A picture with a version of each is shots/<name>.\scheme.png.
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+
+\ifdefined\darkscheme
+  \newcommand{\scheme}{dark}
+  \definecolor{first}{HTML}{4A97F0}
+  \definecolor{second}{HTML}{F47230}
+  \definecolor{third}{HTML}{00B894}
+  \definecolor{fourth}{HTML}{9A84F5}
+  \definecolor{ink}{HTML}{A3A3A3}
+  \definecolor{heading}{HTML}{EDEDED}
+  \definecolor{faint}{HTML}{303030}
+  \definecolor{rule}{HTML}{6B6B6B}
+\else
+  \newcommand{\scheme}{light}
+  \definecolor{first}{HTML}{257DE0}
+  \definecolor{second}{HTML}{F47230}
+  \definecolor{third}{HTML}{00B894}
+  \definecolor{fourth}{HTML}{6A4CE2}
+  \definecolor{ink}{HTML}{666666}
+  \definecolor{heading}{HTML}{000000}
+  \definecolor{faint}{HTML}{E8E8E8}
+  \definecolor{rule}{HTML}{A3A3A3}
+\fi
+
+\pgfplotsset{
+  every axis/.append style={
+    axis lines=left,
+    axis line style={rule, -},
+    tick style={rule},
+    tick label style={font=\footnotesize, text=ink},
+    label style={font=\small, text=ink},
+    title style={font=\small, text=heading},
+    ymajorgrids,
+    grid style={faint},
+    legend style={draw=none, fill=none, font=\footnotesize, text=heading, legend cell align=left},
+    ymin=0, ymax=105,
+  },
+}
+
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+
+% Table bodies are written by code/report.py; \input would break the rule that follows them.
+\makeatletter
+\newcommand{\rows}[1]{\@@input generated/#1.tex }
+\makeatother
+% A plot is drawn here, and by `pnpm content:tex` as the image the web page shows,
+% which \alttext describes.
+\newcommand{\plot}[1]{\input{plots/#1}}
+\newcommand{\alttext}[1]{}
+
+
+\title{Fire and Forget:\\ Simulating a Spiking GPT-2 Spread Across Unreliable Volunteers}
+\author{Vova Zakharov\\ \small\url{https://vovazakharov.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  Could a language model too large for any one home computer run on a swarm of
+  volunteers, each hosting a bunch of its neurons and exchanging nothing but
+  spikes? We test the idea in simulation on GPT-2 small, cut into 720 pieces,
+  with machines that die, machines that lie, and messages that get lost.
+  With ordinary activations, three copies and 30\% of machines dead, the
+  result depends on what the receiver knows. If it adds what it hears and
+  divides by three, next-token accuracy falls from 35.3\% to 17.1\%. If we
+  tell it which copies survived, averaging them gives 34.1\%. A receiver
+  that knows only how loud each neuron used to be can adjust the volume
+  locally and reach 33.4\%. In the spiking version, silence can also mean
+  that nothing has changed. Losing an increment can throw off a receiver's
+  count for good. With three copies and 10\% message loss, sending running
+  totals raises accuracy from 12.0\% to 32.2\% on short passages. Copies of
+  a neuron then report the same number, so a receiver can keep the newest
+  one from any of them and never ask who survived. With 30\% of machines
+  dead as well, that gives 30.4\%, the same as averaging a known list of
+  survivors. These are simulations of a small model, with no real network
+  underneath.
+\end{abstract}
+
+\section{Introduction}
+
+A language model can be free to download and still be out of reach, because the
+largest open models need more memory than any home computer has. Petals
+\citep{borzunov2023} showed one way around this: volunteers each host a run of
+consecutive layers, and activations travel along the chain. We look at a finer
+division, in which each volunteer hosts a bunch of \emph{neurons}, and ask
+whether spiking networks are a good fit for it.
+
+The appeal is that a spiking neuron does not wait for anyone. It sends a click
+when it has something to say, and whoever is listening adds the click up. If a
+language model ran that way, every machine in the swarm could fire and forget.
+The trouble is that a network of volunteers loses messages, that volunteers
+leave without saying so, and that some of them may send nonsense or deliberate
+lies.
+
+Spiking neurons are modeled on the ones in a brain, and a brain also has to work
+with unreliable parts. At individual contacts between
+hippocampal neurons, more than half of the arriving impulses fail to produce any
+response \citep{allen1994}. People also recover considerably better from damage
+that grows slowly than from damage that comes all at once \citep{desmurget2007},
+which leaves the rest of the brain time to adjust. A brain has cells to spare,
+and it adapts. We try both in a trained network: each piece gets several copies,
+and receivers adjust what they hear using local measurements, without labels.
+
+The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
+one computer. Five findings stand out.
+
+\begin{itemize}
+  \item \textbf{The divisor matters.} With 30\% of machines dead and three
+    copies of everything, only about 3\% of pieces are lost outright. Giving
+    each surviving copy a third of the original weight halves accuracy.
+    Averaging the survivors recovers most of it.
+  \item \textbf{A receiver can do much the same without a list of survivors.}
+    A homeostatic rule that restores each neuron's usual loudness gives
+    33.4\% accuracy here, close to the 34.1\% with a list. The spiking network
+    shows the same pattern. At heavier losses with ordinary activations, the
+    rule gives higher average accuracy in our small sample.
+  \item \textbf{A lost correction can leave a permanent error.} A late spike
+    still counts when it arrives. Losing 10\% of the messages, even with three
+    copies of everything, brings accuracy down to 12.0\%.
+  \item \textbf{The fix changes what a message says.} If a neuron reports its
+    running total (``I am at 14'') instead of an increment (``one more''), each
+    newer total that arrives repairs any earlier loss from that copy.
+    Losing its last message can still leave the receiver behind.
+  \item \textbf{With totals, nobody has to know who is alive.} All copies of
+    a neuron report the same number, so a receiver can keep the newest one from
+    any of them. With 10\% of messages lost and 30\% of machines dead this
+    gives 30.4\% accuracy, level with averaging a known list of survivors and
+    above the 28.6\% of homeostasis. The price is trust, since the receiver
+    believes whichever copy spoke last.
+\end{itemize}
+
+\section{Background and related work}
+
+\paragraph{From ordinary networks to spiking ones.}
+There are three common ways to turn a trained network into a spiking one, and
+they differ in what a spike stands for.
+
+In the oldest, activity becomes a \emph{firing rate}. An integrate-and-fire
+neuron that subtracts its threshold after each spike computes, over a window of
+$T$ steps, a rounded and capped ReLU: an activation of 0.73 over ten steps
+becomes seven spikes \citep{cao2015,rueckauer2017}. The match is approximate, and
+it depends on when spikes arrive, since a neuron that hears $+1$ before $-1$ may
+already have fired. \citet{bu2022} name this one of three sources of conversion
+error and show how to shrink all of them.
+
+In the second, activity becomes a \emph{signed spike count}. A neuron may send a
+negative spike to take an earlier one back. SpikeZIP-TF uses signed spikes
+to match a quantized transformer \citep{you2024}. We borrow that idea at
+the outputs of attention heads and MLP neurons. Sending only the change in a value, and staying silent when
+nothing changes, is also the idea behind delta networks \citep{neil2016} and
+sigma-delta networks, whose authors already had asynchronous, distributed networks
+in mind \citep{oconnor2017}.
+
+In the third, meaning lies in the \emph{time} of a spike. In the purest version
+each neuron fires at most once, and a larger value fires earlier. For ReLU
+networks the mapping is exact \citep{stanojevic2022}, and with training it needs
+fewer than 0.3 spikes per neuron \citep{stanojevic2024}. LAS lets each time
+step count for half as much as the one before. On OPT-66B, its accuracy
+rises on some tasks and falls on others \citep{chen2025}. Either way
+the receiver must know when a spike was sent, which is hard to ask of strangers'
+machines on the public internet.
+
+\paragraph{Models spread over many machines.}
+Petals reports 0.83 steps per second for one client at a sequence length of
+128, serving BLOOM-176B on 14 GPUs in Europe and North America
+\citep{borzunov2023}. Each block of layers is hosted by several
+servers, a client that loses one replays its cached inputs to another, and
+latency matters more than bandwidth. Parallax also gives each machine a run of
+consecutive layers, and plans placement and routes to keep the number of hops
+low, because between distant machines the hops can take longer than the
+computation \citep{tong2025}. Other systems do not cut the model at all. In
+PlanetServe \citep{fang2025} and in the design of \citet{nair2026}, every
+machine runs a whole model, and what is decentralized is the choice of which one
+answers. Learning@home \citep{ryabinin2020} trains networks on volunteer
+hardware.
+
+HALO \citep{zheng2026} is the closest to our setting, because it splits a model
+\emph{within} layers across a lossy network. With a quarter of the neuron groups
+of a Llama-3.1-8B behind a link that loses 10\% of its packets, accuracy on a
+small arithmetic benchmark drops from 71.6\% to 44.4\%. Putting the least
+important groups behind that link brings it to 70.0\%. HALO decides where to place the
+fragile parts; we ask what the parts can do for themselves. Networks can also be
+trained to expect loss: with dropout in training, an image classifier split
+between two machines stays accurate when 60\% of the packets between them are
+lost \citep{itahara2021}. We leave the weights as they were trained.
+
+\paragraph{Damage and repair.}
+Bounds are known on how many neurons a network can lose, or have lying to it,
+without learning anything new \citep{elmhamdi2017}. Trained transformers have
+slack of their own. A translation model and BERT can lose 20\% and 40\% of their
+attention heads with no noticeable harm, provided the least important go first
+\citep{michel2019}, and when one attention layer is ablated a later one partly
+makes up for it \citep{mcgrath2023}. Our damage is random, so it gets no such
+choice. Our repair rules are old ideas. Homeostasis is modeled on
+synaptic scaling, in which neurons adjust the strength of their inputs until
+their activity returns to its usual level \citep{turrigiano1998}. Oja's work on
+learning a principal component \citep{oja1982} inspired our use of covariance
+to weight copies. Relearning a layer's output from its surviving
+neurons is the least-squares step used in channel pruning \citep{he2017}.
+
+\section{Setup}
+
+The section on the use of AI at the end describes how the experiments were
+designed, run and checked.
+
+\paragraph{The model and its pieces.}
+We use GPT-2 small \citep{radford2019}: 12 layers, 124 million parameters, and
+weights left exactly as published. Each layer is cut into 60 pieces, of 64 MLP
+neurons or one attention head, giving 720 pieces in all. One machine holds one
+piece. With $k$ copies there are $720k$ machines. By default each copy has
+$1/k$ of the original outgoing weight, even after failures. We leave
+the embeddings, residual stream, normalization, biases and output layer
+intact. We simulate the effect of faults at the inputs to GPT-2's output
+projections. One computer still runs the entire model.
+
+\paragraph{What goes wrong.}
+Each machine fails independently with the stated probability. We draw
+the mask once per run and keep it fixed.
+\begin{itemize}
+  \item \textbf{Dead machines} send nothing.
+  \item \textbf{Lying machines} send their real activity from a different
+    position. We shift each 512-token sequence circularly by 37, 74 or 111
+    positions according to the copy. The first positions therefore receive
+    activity from later in the passage. This is an offline corruption test.
+  \item \textbf{Pieces gone for good} have no surviving copy at all.
+  \item \textbf{Lost messages} never arrive, and nobody is told. Loss is drawn
+    once per copy and message, so a lost message is lost to every receiver. It is
+    simulated only in the spiking runs.
+\end{itemize}
+
+\paragraph{What the survivors may do.}
+As a control, we tell receivers exactly which machines survived. They
+average the live copies of each piece. If none survived, they take zero
+for an ordinary activation and the resting level for a spiking one. Since
+copies share a computation, even a single survivor gives the full value
+once its messages arrive. In the spiking runs we use this control at 30\%
+dead. We compare it with three repair rules that use unlabelled text.
+\begin{itemize}
+  \item \textbf{Homeostasis.} Each neuron's receivers know how loud it usually
+    is, meaning its mean absolute activity (in the spiking runs, its mean
+    distance from rest) on about 3,000 tokens of training text. After damage they
+    multiply what they hear by a gain that brings the mean back, in two or three
+    rounds. Ordinary activations get three rounds with gains between $1/3$
+    and 3. Spiking units get two with gains between $1/2$ and 4. We tune
+    these gains on the layered calculation, ignoring packet loss for
+    totals and randomly thinning spike counts for leaky increments.
+  \item \textbf{Covariance weighting.} On 1,536 training tokens we take
+    healthy activations, apply the shifts locally and measure the covariance
+    of the three copies of each unit. Starting with equal weights, we
+    multiply by this matrix, clip negative entries to zero and normalize
+    to unit length, 40 times. We then scale the weights to sum to one
+    wherever possible.
+  \item \textbf{Relearning.} Each layer keeps statistics of its neurons'
+    activity on about 12,000 tokens recorded while healthy. When some
+    neurons disappear, the survivors' outgoing weights are refitted, by ridge
+    regression, to reproduce what the layer used to say. This needs the
+    missing neurons' original outgoing weights as well as the layer's
+    matrix of pairwise products. The penalty on changes to the weights
+    is 0.03 times the mean diagonal of the surviving submatrix.
+\end{itemize}
+
+\paragraph{The spiking version.}
+Every MLP neuron and every channel of an attention head's output becomes a
+\emph{unit} that communicates in signed spikes. Let $a$ be a unit's activity, $r$
+its mean activity on training text, and $\theta$ the size of one spike, set so
+that the 99.9th percentile of $|a-r|$ is 15 spikes. A unit that has sent a net
+count of $s$ spikes so far compares it with what it now wants to have said, and
+sends the difference:
+\begin{equation}
+  d = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{a-r}{\theta} - s\right),\,-B,\,B\right),
+  \qquad s \leftarrow s + d .
+\end{equation}
+Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
+they have heard so far, averaged over all the copies, dead ones included. The
+control above departs from this, and so does one rule for running totals, which
+we introduce with its results. With $B=1$ this is at most one spike per round. For
+bursts we set $B=10^9$, well above the counts observed.
+
+Everyone acts at once. In each round every unit recomputes its activity from
+whatever it has heard, including half-finished news from units that have not
+settled either, and each message takes one, two or three rounds to arrive,
+chosen at random. The simulator stops after four quiet rounds or at a
+round limit. The arithmetic inside a machine (softmax, normalization, the GELU) stays
+ordinary. In the spiking runs each text opens with the same end-of-text token,
+whose activity is a constant and is wired in rather than sent. With it, the
+healthy model itself scores 35.6\% where it otherwise scores 35.3\%.
+
+With reliable delivery, no leak and exact arithmetic, a fixed input has
+a unique nearest spike count unless it lies exactly halfway between two.
+Away from such ties, repeated corrections reach that count. The first
+attention block has fixed inputs. Once all its corrections arrive, the
+first MLP has fixed inputs too, and so on up the network. Given enough
+rounds, this gives the same answer as computing the quantized model layer
+by layer. We use that shortcut on longer samples. At a tie the history
+can matter even in exact arithmetic. If the target is half a spike, the
+code rounds both $+0.5$ and $-0.5$ to zero, so either zero or one spike
+can stand.
+
+\paragraph{Measurement.}
+We use the beginning of the raw WikiText-2 test split \citep{merity2016}.
+We measure how often the model's top guess is the actual next token
+(\emph{correct}), how often it is
+the guess the healthy model makes (\emph{agreement}), and perplexity.
+The longer tests score the same six blocks of 512 tokens, or 3,066
+predictions per draw. The timed runs use two blocks of 160 tokens,
+or 318 predictions. We skip the prediction from the opening end-of-text
+token. Each seed selects a different pair of short blocks, reused across
+conditions. The single-spike run uses only the first pair.
+
+Tables give means and sample standard deviations across draws. On the
+short runs the spread includes variation in the text as well as the
+failures and delays. Adjacent predictions share context. These spreads
+cannot tell us how precisely we have estimated accuracy on unseen text.
+
+\section{Results}
+
+\subsection{How many copies can the receiver hear?}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Damage and repair with ordinary activations, on 3,066 predicted
+    tokens. Mean \textpm{} standard deviation over random draws of which machines
+    are hit.}
+  \label{tab:ordinary}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Perplexity & Draws \\
+    \midrule
+    Healthy & 35.3 & 100.0 & 35.9 & 1 \\
+\addlinespace \multicolumn{5}{l}{\emph{10\% of machines dead}} \\
+One copy & 28.0~\textpm~1.1 & 52.1~\textpm~2.3 & 77.4~\textpm~3.4 & 3 \\
+One copy, homeostasis & 27.1~\textpm~0.9 & 52.2~\textpm~1.8 & 75.3~\textpm~5.2 & 3 \\
+Three copies, divide by three & 32.6~\textpm~1.1 & 71.6~\textpm~2.6 & 44.9~\textpm~2.5 & 3 \\
+Three copies, homeostasis & 35.3~\textpm~0.4 & 91.5~\textpm~1.7 & 36.6~\textpm~0.4 & 3 \\
+Three copies, average survivors & 35.3~\textpm~0.0 & 98.4~\textpm~2.8 & 36.0~\textpm~0.2 & 3 \\
+\addlinespace \multicolumn{5}{l}{\emph{30\% of machines dead}} \\
+One copy & 5.8~\textpm~1.8 & 11.0~\textpm~3.3 & 2808.8~\textpm~2223.3 & 5 \\
+One copy, homeostasis & 7.4~\textpm~2.0 & 14.4~\textpm~3.4 & 1572.7~\textpm~1430.1 & 5 \\
+Three copies, divide by three & 17.1~\textpm~6.2 & 30.1~\textpm~12.1 & 693.9~\textpm~675.0 & 5 \\
+Three copies, homeostasis & 33.4~\textpm~0.6 & 76.8~\textpm~2.2 & 42.0~\textpm~1.9 & 5 \\
+Three copies, average survivors & 34.1~\textpm~0.8 & 78.5~\textpm~3.1 & 40.6~\textpm~2.1 & 5 \\
+\addlinespace \multicolumn{5}{l}{\emph{10\% of machines lying}} \\
+One copy & 22.0~\textpm~5.9 & 40.5~\textpm~13.1 & 166.7~\textpm~112.8 & 5 \\
+Three copies & 30.2~\textpm~4.0 & 60.5~\textpm~13.2 & 67.9~\textpm~32.9 & 5 \\
+Three copies, covariance weights & 33.7~\textpm~1.8 & 78.6~\textpm~9.9 & 42.9~\textpm~9.1 & 5 \\
+\addlinespace \multicolumn{5}{l}{\emph{30\% of machines lying}} \\
+One copy & 6.2~\textpm~2.7 & 10.4~\textpm~3.4 & 1284.7~\textpm~493.2 & 5 \\
+Three copies & 12.8~\textpm~3.8 & 20.5~\textpm~6.0 & 432.5~\textpm~142.9 & 5 \\
+Three copies, covariance weights & 21.4~\textpm~4.5 & 38.6~\textpm~10.2 & 156.6~\textpm~71.7 & 5 \\
+\addlinespace \multicolumn{5}{l}{\emph{10\% of pieces gone for good}} \\
+One copy & 23.7~\textpm~6.5 & 43.7~\textpm~12.5 & 165.2~\textpm~166.2 & 5 \\
+One copy, layers relearn & 33.9~\textpm~0.6 & 76.2~\textpm~2.8 & 40.7~\textpm~1.7 & 5 \\
+\addlinespace \multicolumn{5}{l}{\emph{30\% of pieces gone for good}} \\
+One copy & 5.8~\textpm~1.8 & 11.0~\textpm~3.3 & 2808.8~\textpm~2223.3 & 5 \\
+One copy, layers relearn & 28.6~\textpm~1.5 & 55.0~\textpm~3.1 & 63.3~\textpm~5.9 & 5 \\
+
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{sweep}
+  \alttext{Two line charts of the share of machines dead, from 0 to 50 percent,
+    against correct next tokens on the left and agreement with the healthy model
+    on the right. With three copies, averaging survivors and homeostasis give
+    similar accuracy through 30 percent dead. At 40 and 50 percent,
+    homeostasis scores higher. Dividing by three falls off much earlier.}
+  \caption{Accuracy and agreement as more machines die. Averaging survivors
+    assumes their identities are known. The other curves need no such list.
+    Means over five draws at 30\% and three at the other nonzero rates.}
+  \label{fig:sweep}
+\end{figure}
+
+Table~\ref{tab:ordinary} gives the results with ordinary activations, and
+Figure~\ref{fig:sweep} shows how they change with the share of dead machines.
+With one copy of everything, losing 30\% of machines all but destroys the model.
+With three copies the chance of losing a whole piece is only
+$0.3^3 = 0.027$. Yet a receiver that divides by three hears some neurons
+at full volume, some at two thirds and some at a third. Accuracy falls
+from 35.3\% to 17.1\%.
+
+The same five draws give 34.1\% when receivers average just the survivors.
+That leaves exactly the same pieces missing. Much of the damage at this
+failure rate comes from turning down the pieces that remain. With ordinary
+activations the list need not come from outside. Every live copy sends a
+value for every token, so a receiver can average the ones that arrive, once
+it has decided to stop waiting. A spiking unit may have nothing to say, and
+then its silence tells the receiver nothing.
+
+Homeostasis gives 33.4\% without a list of survivors. It needs a record of
+usual activity and a chance to recalibrate after damage. At 50\% dead,
+the mean over three draws is 19.2\% with homeostasis and 11.3\% when
+averaging survivors. Both are well below the healthy model. A missing
+piece stays silent at any gain.
+
+\subsection{Lying machines}
+
+Three copies already blunt a lie, since two honest copies dilute it.
+Weighting copies by how they vary together does better here. With 10\% of
+machines sending shifted activity, it raises accuracy from 30.2\% to
+33.7\% and agreement from 60.5\% to 78.6\%. At 30\% the rule still helps
+but accuracy reaches only 21.4\%. By then two or three copies lie for
+about a fifth of the pieces. The shifts can carry future information,
+so these scores cannot tell us how well the rule handles delayed messages
+during generation.
+
+\subsection{Pieces gone for good}
+
+When no copy survives, there is nothing left to turn up. The rest of the layer
+can still learn to say what the missing neurons used to say. After losing 30\%
+of its pieces for good, the model recovers from 5.8\% accuracy to 28.6\% through one regression step per layer, using statistics gathered while it
+was healthy. No layer is told about the others, and no error signal passes
+between them.
+
+\subsection{Spikes at rest}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The spiking network once every message has arrived, on 3,066
+    predicted tokens. With machines dead, every piece has three copies.}
+  \label{tab:settled}
+  \begin{tabular}{lrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Draws \\
+    \midrule
+    Healthy, ordinary numbers & 35.6 & 100.0 & 1 \\
+Spikes, all machines up & 35.3 & 87.1 & 1 \\
+Spikes, 30\% dead, divide by three & 23.2~\textpm~1.1 & 38.6~\textpm~2.4 & 5 \\
+Spikes, 30\% dead, homeostasis & 33.8~\textpm~0.8 & 75.3~\textpm~1.8 & 5 \\
+Spikes, 30\% dead, average survivors & 34.3~\textpm~0.7 & 77.5~\textpm~2.1 & 5 \\
+
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We varied the number of spikes assigned to the calibration percentile.
+It sets the size of a spike and leaves larger counts possible. On a
+320-token sample, 7 gives 28.6\% correct and 61.3\% agreement, 15 gives
+34.6\% and 88.7\%, and 31 gives 35.2\% and 90.9\%. On the larger sample
+the setting of 15 comes within 0.3 percentage points of ordinary accuracy
+(Table~\ref{tab:settled}) and picks the same token 87\% of the time.
+
+Dead machines hurt the spiking network somewhat less than the ordinary one. A
+dead machine sends no spikes, and in this code silence means ``at my usual
+level,'' while a missing ordinary activation reads as zero. Homeostasis
+repairs both to about the same point. Averaging the known survivors gives
+34.3\% correct, against 33.8\% with homeostasis, and agrees with the healthy
+model a little more often on each of the five masks.
+
+\subsection{Spikes in flight}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The spiking network with messages in flight, delayed at random by one
+    to three rounds, on 318 predictions per draw. Messages are counted per
+    unit and input token before copying or dropping. The first three draws
+    use the same text across conditions with at least three draws. Runs are
+    cut off after 100 rounds, or 400 for one spike per round.}
+  \label{tab:swarms}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Rounds & Messages & Draws \\
+    \midrule
+    Healthy, ordinary numbers & 32.6~\textpm~2.1 & 100.0 & -- & -- & 5 \\
+\addlinespace \multicolumn{6}{l}{\emph{Nothing lost}} \\
+One spike per round & 34.3 & 86.5 & 400 & 47.7 & 1 \\
+Bursts & 32.7~\textpm~2.1 & 87.8~\textpm~1.0 & 74 & 14.0~\textpm~0.1 & 3 \\
+\addlinespace \multicolumn{6}{l}{\emph{10\% of messages lost}} \\
+One copy, increments & 1.5~\textpm~0.4 & 3.4~\textpm~1.5 & 74 & 11.7~\textpm~0.1 & 5 \\
+Three copies, increments & 12.0~\textpm~2.1 & 22.5~\textpm~2.1 & 74 & 9.8~\textpm~0.1 & 5 \\
+Three copies, increments, leak, homeostasis & 24.5~\textpm~5.2 & 55.5~\textpm~4.8 & 100 & 36.6~\textpm~0.2 & 3 \\
+Three copies, running totals & 32.2~\textpm~3.0 & 83.1~\textpm~4.1 & 74 & 10.1~\textpm~0.1 & 5 \\
+Three copies, newest total from any copy & 32.1~\textpm~3.6 & 87.3~\textpm~1.7 & 73 & 11.6~\textpm~0.1 & 5 \\
+\addlinespace \multicolumn{6}{l}{\emph{10\% of messages lost, 30\% of machines dead, three copies, running totals}} \\
+Divide by three & 20.6~\textpm~2.8 & 37.9~\textpm~4.5 & 74 & 8.0~\textpm~0.3 & 5 \\
+Homeostasis & 28.6~\textpm~1.8 & 70.3~\textpm~4.8 & 74 & 10.7~\textpm~0.1 & 5 \\
+Average survivors & 30.4~\textpm~2.0 & 72.3~\textpm~4.9 & 74 & 10.8~\textpm~0.1 & 5 \\
+Newest total from any copy & 30.4~\textpm~1.9 & 72.8~\textpm~4.6 & 74 & 12.2~\textpm~0.1 & 5 \\
+
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{course}
+  \alttext{A line chart of agreement with the healthy model over 100 rounds, for four
+    configurations. With nothing lost it climbs to just under 90 percent and stops
+    there. With 10 percent of messages lost, running totals end a few points lower,
+    increments with a leak and homeostasis end just above half, and plain increments end
+    near a quarter.}
+  \caption{Agreement with the healthy model round by round, averaged over draws.
+    Every configuration that loses messages has three copies.}
+  \label{fig:course}
+\end{figure}
+
+\paragraph{Without loss.}
+With one spike per round, the network reaches the cutoff still talking.
+In round 400 it sends some 670,000 spikes,
+and it has sent 47.7 spikes per unit and token for a net count of 1.7
+in absolute value. A few units have unusually far to go. One first-layer
+MLP neuron needs 627 spikes in the layered calculation. Reaching that
+count one spike at a time would take at least 627 rounds.
+
+Letting a message carry a burst fixes this. The network falls silent after 74
+rounds. The last message leaves in round 70. This is the upper bound for
+unlimited bursts in this network, with the first update in round one
+and at most three rounds for each of the 23 hops between groups.
+
+On a 47-token passage the final logits match the layer-by-layer calculation
+exactly in one run. We also tested sensitivity to rounding on the first
+320 tokens. Adding random noise to the resting levels, with standard
+deviations from a ten-millionth to a hundred-thousandth of a spike, gave
+86.5\% to 89.6\% agreement with the healthy model across nine layered runs.
+This tests sensitivity to the thresholds. A direct test of order would
+hold them fixed and change only the delivery schedule.
+
+\paragraph{With loss.}
+With increments and 10\% message loss, accuracy falls to 12.0\% with
+three copies and to 1.5\% with a single copy. A unit speaks early, on
+incomplete information, and may take a spike back later.
+When a take-back is lost, the premature claim stays in the receiver's count
+for the rest of the run. Errors that would cancel in a lossless network
+accumulate.
+
+We tried letting both ends forget 5\% of their counts per round, together
+with homeostasis. Old errors fade, but a leaky count has to be topped up.
+The network is still sending at the cutoff, has sent nearly four times as
+many messages as plain increments, and agrees with the healthy model
+55.5\% of the time. This run cannot separate the effects of the two changes.
+
+The remedy that works is to change the message. A unit that would have said ``one
+more'' says ``I am at 14,'' and receivers keep the latest total they heard from
+each copy, using the sending round to discard older updates. A later total
+repairs a loss if it gets through. With 10\% of messages lost, three copies
+give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
+dead as well, dividing by three leaves 20.6\%. Homeostasis brings that to
+28.6\%, and averaging the known survivors to 30.4\%, where the healthy model
+has 32.6\% (Table~\ref{tab:swarms}, Figure~\ref{fig:course}). Knowing the
+survivors does better than homeostasis on each of the five draws, by 2 to 10
+predictions out of 318.
+
+The receiver can do without both. Every copy of a neuron reports the same
+total, so there is no need to average them. It can keep one record per neuron
+and overwrite it with the newest total from any copy. A dead copy then takes
+nothing away, and an update is missed only if every living copy's message is
+lost. On the same five draws this gives 30.4\% accuracy and 72.8\% agreement,
+about the same as averaging the known survivors. With no machines dead it
+raises agreement from 83.1\% to 87.3\%, close to the 87.8\% of bursts with
+nothing lost.
+
+This rule believes whoever spoke last, so a single lying copy could mislead it.
+It also relies on the copies agreeing, which in this simulation they always do.
+
+\section{Discussion}
+
+\paragraph{What is left of the spike.}
+If a packet already has a fixed-width field large enough for a count, 14
+costs as much to send as 1. A running total does have another cost. The
+receiver must tell which update is newer and remember the last value and
+timestamp, for each copy or, if it takes the newest from any of them, for each
+neuron. This echoes the distinction between sending
+operations and sending state in replicated systems \citep{shapiro2011}.
+Systems that share a language model's cache index between
+machines face the same choice. PlanetServe broadcasts only the changes, to save
+traffic \citep{fang2025}, and \citet{nair2026} broadcast a full snapshot every
+time, so the next broadcast can repair a missed one.
+
+Two properties of spiking networks survived the translation. Units act
+on partial information and speak only when their counts change. The
+biological analogy has limits. \citet{beniaguev2021} used artificial
+networks five to eight layers deep to imitate one detailed model of a
+cortical neuron.
+
+\paragraph{What it costs.}
+Three copies mean three times the machines. A lossless burst run already
+produces about 14 updates per unit and token before replication, where a
+layered pass could send one value. The simulator counts changes even in
+pieces with no surviving copy. It does not count how many recipients need
+each update, how many updates fit in a packet, or the cost of deciding
+that a token is ready to emit.
+
+As an illustration, suppose a large
+model has 100 layers, each needs two to four trips across the network, and a
+trip takes 40~ms. Then one token takes 8 to 16 seconds, and a 500-token answer
+one to two hours. Giving each volunteer whole layers, as Petals and Parallax do,
+could avoid many of those trips. We have no measurements of latency or
+throughput on a real network.
+
+\paragraph{Comparison with brains.}
+The parallel is an analogy, and a loose one. Synaptic scaling is a real
+mechanism, but our version is a single number per neuron, adjusted while the rest
+of the network holds still. The gap between losing neurons before and after the
+others have adapted does echo the difference between a slow-growing tumor and a
+stroke. In our case the reason is plain, since a layer can relearn only what it
+has a record of.
+
+\paragraph{Whether it could be switched off.}
+The simulation assumes that several components always work, including the
+output layer, and it leaves open who could pause the system. But the
+homeostatic rule cannot tell a machine that crashed from a machine that
+somebody unplugged on purpose. It compensates for both alike, and a receiver
+that takes the newest total from any copy need not notice either.
+
+Our simulated swarm is easy to stop. A sufficiently advanced real one might
+become virtually unstoppable, in the literal sense. No single machine would hold
+the switch, and the remaining ones would make up for those that left. That could
+pose threats of many kinds, beginning with a harmful model that nobody is able
+to withdraw.
+
+\section{Limitations}
+
+GPT-2 small is a tiny model from 2019, and a passage of WikiText is not a
+conversation. Nothing here shows that the results carry over to large models.
+
+The swarm is simulated. Rounds are synchronized, delays are at most three
+rounds and the simulator can see when the whole network goes quiet. It
+samples packet loss per update and copy. The generators for machine
+failures and deliveries start at the same seed, so their initial random
+draws overlap. Real loss can come in bursts, and volunteers can fail
+together when a provider goes down.
+
+The three copies of a neuron share one computed activity, so they hear the same
+incoming messages and disagree only in what they send. Real copies would each
+miss different messages and drift apart. Taking the newest total from any copy
+depends on this most, because a receiver would then be jumping between copies
+that disagree.
+
+Plasticity runs before the test, on the network's own healthy record, and then
+stops. We did not test it while the network is answering, and we did not test a
+steady stream of machines leaving and joining. Relearning happens in a single
+step from statistics recorded in advance.
+
+The lying machines send shifted values. We tested neither collusion nor
+deliberately chosen values. Two copies sending the same wrong answer
+could look reliable to a rule that trusts agreement. A receiver that takes
+the newest total from any copy needs only one liar to go wrong, and we did
+not test it with any. Bounds for networks
+with malicious neurons depend on assumptions about how large a signal a
+neuron can send \citep{elmhamdi2017}.
+
+On the short passages, similar accuracy can hide different answers.
+Agreement makes this visible. A handful of draws cannot establish that
+two methods with similar scores perform equally well.
+
+\section{Further work}
+
+\paragraph{Can a receiver tell silence from failure?}
+Taking the newest total from any copy avoids the question while the copies
+agree. Once they drift apart, averaging may be safer, and an average needs to
+know who is in it. A copy that sends no updates may have died, or its
+neurons may be exactly where the receiver thinks they are. Give each copy its
+own history, let each machine send an occasional heartbeat, and vary how long
+the receiver waits before dropping it from the average. Compare that estimate
+with the true survivor count, with homeostasis and with the newest total from
+any copy, on the same failures. Count
+false alarms, extra bytes and the predictions lost while the receiver
+changes its mind.
+
+\paragraph{What if the last correction goes missing?}
+Let each receiver lose different packets. Drop the last update a unit
+sends, so that it has nothing more to say. Compare increments, running totals
+and an occasional repeat of the total at the same byte budget. Measure
+how many receivers still hold the wrong count when a token is due.
+
+\paragraph{Does repair hold up during generation?}
+Feed a late machine only earlier tokens and let copies keep separate
+histories. First score the same held-out passages under each rule,
+varying the passage, failure mask and delivery schedule independently.
+Report paired differences with uncertainty across passages and masks.
+Then let the model generate from its own answers while machines come and
+go and the repair rule keeps running. Measure how long recovery takes.
+After the first different word the two models are reading different texts,
+so ask the healthy one for its guess after the text the damaged one has
+written, and count how often they differ.
+
+\paragraph{When is a smaller piece worth the traffic?}
+Run the same model on the same machines with whole layers and with
+smaller pieces. Under a fixed memory budget, measure bytes per generated
+token and time to the next token, including the slowest requests. Try
+a larger model only once we know what limits the smaller one.
+
+\section*{Code and data}
+
+Everything behind this paper is in one
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm}{public directory}.
+Its \path{code} folder contains the scripts, instructions, dependency versions
+and logged results, and running \texttt{python report.py} there rebuilds the
+table rows and plot data. The paper itself starts at \path{paper.tex}.
+
+\section*{Use of AI}
+
+This work was done in conversation with Claude Opus 5.6, an AI model made by
+Anthropic, used through its coding agent, Claude Code. The idea of a
+volunteer-hosted spiking model, and of relying on copies and plasticity, is the
+author's. Claude chose the failures to simulate and the repair rules, proposed
+bursts and running totals, wrote and ran the original simulations, drew the
+figures, searched the literature, and drafted the text, which the author
+directed and commented on.
+
+The draft was then reviewed in a second conversation, with OpenAI's GPT-6.3
+Astra, used through its coding agent, Codex. It repeated selected experiments,
+checked the analysis and some of the sources, corrected claims, and drafted the
+further work section. It also ran the comparison with averaged survivors, which
+Claude had proposed, for ordinary activations. Claude ran it for spikes and
+edited the new section.
+
+The author then went through the text and the code in rounds of line comments on
+a \href{https://github.com/vzakharov/vovazakharov.com/pull/316}{pull request},
+and Claude answered each comment and made the changes. Among other things, the
+comments had the introduction explain why brains come up at all, reworked the
+passage on switching the swarm off more than once, and asked for this record of
+the review. The rule that takes the newest total from any copy came last. A
+separate instance of Claude proposed and tried it while checking the finished
+draft, and the author had it added.
+
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm/transcripts}{Transcripts}
+of both conversations are published with the code. They leave out tool logs and
+the models' private reasoning, and Claude's stops before that last addition.
+
+The numbers in the tables and plots are written by a script from the logged
+results, so none was typed by hand there. The checks by either model cover only
+part of the work, and no other person has reviewed it. An AI model cannot answer
+for a paper, so both are credited here and not listed as authors, and
+responsibility for the contents is the author's.
+
+
+\bibliographystyle{unsrtnat}
+\setlength{\bibsep}{3pt}
+\small
+\begin{thebibliography}{28}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Borzunov et~al.(2023)Borzunov, Ryabinin, Chumachenko, Baranchuk,
+  Dettmers, Belkada, Samygin, and Raffel]{borzunov2023}
+Alexander Borzunov, Max Ryabinin, Artem Chumachenko, Dmitry Baranchuk, Tim
+  Dettmers, Younes Belkada, Pavel Samygin, and Colin Raffel.
+\newblock Distributed inference and fine-tuning of large language models over
+  the {Internet}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2023.
+\newblock arXiv:2312.08361.
+
+\bibitem[Allen and Stevens(1994)]{allen1994}
+C.~Allen and C.~F. Stevens.
+\newblock An evaluation of causes for unreliability of synaptic transmission.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 91\penalty0
+  (22):\penalty0 10380--10383, 1994.
+
+\bibitem[Desmurget et~al.(2007)Desmurget, Bonnetblanc, and
+  Duffau]{desmurget2007}
+M.~Desmurget, F.~Bonnetblanc, and H.~Duffau.
+\newblock Contrasting acute and slow-growing lesions: a new door to brain
+  plasticity.
+\newblock \emph{Brain}, 130\penalty0 (4):\penalty0 898--914, 2007.
+
+\bibitem[Cao et~al.(2015)Cao, Chen, and Khosla]{cao2015}
+Yongqiang Cao, Yang Chen, and Deepak Khosla.
+\newblock Spiking deep convolutional neural networks for energy-efficient
+  object recognition.
+\newblock \emph{International Journal of Computer Vision}, 113\penalty0
+  (1):\penalty0 54--66, 2015.
+
+\bibitem[Rueckauer et~al.(2017)Rueckauer, Lungu, Hu, Pfeiffer, and
+  Liu]{rueckauer2017}
+Bodo Rueckauer, Iulia-Alexandra Lungu, Yuhuang Hu, Michael Pfeiffer, and
+  Shih-Chii Liu.
+\newblock Conversion of continuous-valued deep networks to efficient
+  event-driven networks for image classification.
+\newblock \emph{Frontiers in Neuroscience}, 11:\penalty0 682, 2017.
+
+\bibitem[Bu et~al.(2022)Bu, Fang, Ding, Dai, Yu, and Huang]{bu2022}
+Tong Bu, Wei Fang, Jianhao Ding, PengLin Dai, Zhaofei Yu, and Tiejun Huang.
+\newblock Optimal {ANN}-{SNN} conversion for high-accuracy and
+  ultra-low-latency spiking neural networks.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock arXiv:2303.04347.
+
+\bibitem[You et~al.(2024)You, Xu, Nie, Deng, Guo, Wang, and He]{you2024}
+Kang You, Zekai Xu, Chen Nie, Zhijie Deng, Qinghai Guo, Xiang Wang, and Zhezhi
+  He.
+\newblock {SpikeZIP-TF}: Conversion is all you need for transformer-based
+  {SNN}.
+\newblock In \emph{International Conference on Machine Learning}, pages
+  57367--57383, 2024.
+
+\bibitem[Neil et~al.(2016)Neil, Lee, Delbruck, and Liu]{neil2016}
+Daniel Neil, Jun~Haeng Lee, Tobi Delbruck, and Shih-Chii Liu.
+\newblock Delta networks for optimized recurrent network computation.
+\newblock \emph{arXiv preprint arXiv:1612.05571}, 2016.
+
+\bibitem[O'Connor and Welling(2017)]{oconnor2017}
+Peter O'Connor and Max Welling.
+\newblock Sigma delta quantized networks.
+\newblock In \emph{International Conference on Learning Representations}, 2017.
+\newblock arXiv:1611.02024.
+
+\bibitem[Stanojevic et~al.(2022)Stanojevic, Wo{\'z}niak, Bellec, Cherubini,
+  Pantazi, and Gerstner]{stanojevic2022}
+Ana Stanojevic, Stanis{\l}aw Wo{\'z}niak, Guillaume Bellec, Giovanni Cherubini,
+  Angeliki Pantazi, and Wulfram Gerstner.
+\newblock An exact mapping from {ReLU} networks to spiking neural networks.
+\newblock \emph{arXiv preprint arXiv:2212.12522}, 2022.
+
+\bibitem[Stanojevic et~al.(2024)Stanojevic, Wo{\'z}niak, Bellec, Cherubini,
+  Pantazi, and Gerstner]{stanojevic2024}
+Ana Stanojevic, Stanis{\l}aw Wo{\'z}niak, Guillaume Bellec, Giovanni Cherubini,
+  Angeliki Pantazi, and Wulfram Gerstner.
+\newblock High-performance deep spiking neural networks with 0.3 spikes per
+  neuron.
+\newblock \emph{Nature Communications}, 15:\penalty0 6793, 2024.
+
+\bibitem[Chen et~al.(2025)Chen, Song, and Sun]{chen2025}
+Long Chen, Xiaotian Song, and Yanan Sun.
+\newblock {LAS}: Loss-less {ANN}-{SNN} conversion for fully spike-driven large
+  language models.
+\newblock \emph{arXiv preprint arXiv:2505.09659}, 2025.
+
+\bibitem[Tong et~al.(2025)Tong, Jiang, Chen, Zhao, Lu, Qu, Yang, Ai, and
+  Yuan]{tong2025}
+Chris Tong, Youhe Jiang, Gufeng Chen, Tianyi Zhao, Sibian Lu, Wenjie Qu, Eric
+  Yang, Lynn Ai, and Binhang Yuan.
+\newblock Parallax: Efficient {LLM} inference service over decentralized
+  environment.
+\newblock \emph{arXiv preprint arXiv:2509.26182}, 2025.
+
+\bibitem[Fang et~al.(2025)Fang, Hua, Wang, Zhou, Liu, Qian, and
+  Zhang]{fang2025}
+Fei Fang, Yifan Hua, Shengze Wang, Ruilin Zhou, Yi~Liu, Chen Qian, and Xiaoxue
+  Zhang.
+\newblock {PlanetServe}: A decentralized, scalable, and privacy-preserving
+  overlay for democratizing large language model serving.
+\newblock \emph{arXiv preprint arXiv:2504.20101}, 2025.
+
+\bibitem[Nair and Saini(2026)]{nair2026}
+Shabari~S. Nair and Krishanu Saini.
+\newblock Towards distributed inference of {LLMs} on a {P2P} network.
+\newblock \emph{arXiv preprint arXiv:2606.17059}, 2026.
+
+\bibitem[Ryabinin and Gusev(2020)]{ryabinin2020}
+Max Ryabinin and Anton Gusev.
+\newblock Towards crowdsourced training of large neural networks using
+  decentralized mixture-of-experts.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 3659--3672, 2020.
+
+\bibitem[Zheng et~al.(2026)Zheng, Xu, Wang, Chen, and Shen]{zheng2026}
+Peirong Zheng, Wenchao Xu, Haozhao Wang, Jinyu Chen, and Xuemin Shen.
+\newblock {HALO}: Semantic-aware distributed {LLM} inference in lossy edge
+  network.
+\newblock \emph{arXiv preprint arXiv:2601.11676}, 2026.
+
+\bibitem[Itahara et~al.(2021)Itahara, Nishio, and Yamamoto]{itahara2021}
+Sohei Itahara, Takayuki Nishio, and Koji Yamamoto.
+\newblock Packet-loss-tolerant split inference for delay-sensitive deep
+  learning in lossy wireless networks.
+\newblock \emph{arXiv preprint arXiv:2104.13629}, 2021.
+
+\bibitem[El~Mhamdi and Guerraoui(2017)]{elmhamdi2017}
+El~Mahdi El~Mhamdi and Rachid Guerraoui.
+\newblock When neurons fail.
+\newblock In \emph{IEEE International Parallel and Distributed Processing
+  Symposium}, 2017.
+\newblock arXiv:1706.08884.
+
+\bibitem[Michel et~al.(2019)Michel, Levy, and Neubig]{michel2019}
+Paul Michel, Omer Levy, and Graham Neubig.
+\newblock Are sixteen heads really better than one?
+\newblock In \emph{Advances in Neural Information Processing Systems}, 2019.
+\newblock arXiv:1905.10650.
+
+\bibitem[McGrath et~al.(2023)McGrath, Rahtz, Kramar, Mikulik, and
+  Legg]{mcgrath2023}
+Thomas McGrath, Matthew Rahtz, Janos Kramar, Vladimir Mikulik, and Shane Legg.
+\newblock The {Hydra} effect: Emergent self-repair in language model
+  computations.
+\newblock \emph{arXiv preprint arXiv:2307.15771}, 2023.
+
+\bibitem[Turrigiano et~al.(1998)Turrigiano, Leslie, Desai, Rutherford, and
+  Nelson]{turrigiano1998}
+Gina~G. Turrigiano, Kenneth~R. Leslie, Niraj~S. Desai, Lana~C. Rutherford, and
+  Sacha~B. Nelson.
+\newblock Activity-dependent scaling of quantal amplitude in neocortical
+  neurons.
+\newblock \emph{Nature}, 391:\penalty0 892--896, 1998.
+
+\bibitem[Oja(1982)]{oja1982}
+Erkki Oja.
+\newblock A simplified neuron model as a principal component analyzer.
+\newblock \emph{Journal of Mathematical Biology}, 15\penalty0 (3):\penalty0
+  267--273, 1982.
+
+\bibitem[He et~al.(2017)He, Zhang, and Sun]{he2017}
+Yihui He, Xiangyu Zhang, and Jian Sun.
+\newblock Channel pruning for accelerating very deep neural networks.
+\newblock In \emph{IEEE International Conference on Computer Vision}, 2017.
+\newblock arXiv:1707.06168.
+
+\bibitem[Radford et~al.(2019)Radford, Wu, Child, Luan, Amodei, and
+  Sutskever]{radford2019}
+Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya
+  Sutskever.
+\newblock Language models are unsupervised multitask learners.
+\newblock Technical report, OpenAI, 2019.
+
+\bibitem[Merity et~al.(2016)Merity, Xiong, Bradbury, and Socher]{merity2016}
+Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
+\newblock Pointer sentinel mixture models.
+\newblock \emph{arXiv preprint arXiv:1609.07843}, 2016.
+
+\bibitem[Shapiro et~al.(2011)Shapiro, Pregui{\c c}a, Baquero, and
+  Zawirski]{shapiro2011}
+Marc Shapiro, Nuno Pregui{\c c}a, Carlos Baquero, and Marek Zawirski.
+\newblock Conflict-free replicated data types.
+\newblock In \emph{Stabilization, Safety, and Security of Distributed Systems},
+  pages 386--400, 2011.
+
+\bibitem[Beniaguev et~al.(2021)Beniaguev, Segev, and London]{beniaguev2021}
+David Beniaguev, Idan Segev, and Michael London.
+\newblock Single cortical neurons as deep artificial neural networks.
+\newblock \emph{Neuron}, 109\penalty0 (17):\penalty0 2727--2739, 2021.
+
+\end{thebibliography}
+
+
+\end{document}

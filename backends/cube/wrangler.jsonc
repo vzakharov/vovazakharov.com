@@ -1,5 +1,6 @@
-// The cube's Worker. `deploy.yml` puts CUBE_SECRET in with each deploy;
-// `preview.yml` deploys the `preview` environment.
+// The cube's Worker. `deploy.yml` puts its secrets, CUBE_SECRET and
+// GOOGLE_CLIENT_SECRET, in with each deploy; `preview.yml` deploys an
+// environment per preview slot.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "cube-backend",
@@ -9,19 +10,52 @@
   "send_metrics": false,
   // Workers Logs: what the Worker logs is kept and searchable, not only tailed.
   "observability": { "enabled": true },
-  // The account table's migrations, which its object runs on waking.
+  // The Durable Objects' migrations, which each object runs on waking.
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
   "durable_objects": {
-    "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+    "bindings": [
+      { "name": "ACCOUNT", "class_name": "Account" },
+      { "name": "LIVE", "class_name": "LiveCube" },
+    ],
   },
   // A class's storage is born with its first migration and outlives every
   // later deploy; a tag once deployed is never edited, only followed.
-  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Account"] }],
+  "migrations": [
+    { "tag": "accounts", "new_sqlite_classes": ["Account"] },
+    { "tag": "presence", "new_sqlite_classes": ["LiveCube"] },
+  ],
   "env": {
+    // Each slot's is a Worker, and so a world, of its own, where cubles are
+    // given for the asking. An environment inherits no bindings, so each
+    // repeats them.
     "preview": {
       "name": "cube-backend-preview",
+      "vars": { "WORLD": "preview" },
       "durable_objects": {
-        "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
+      },
+    },
+    "preview2": {
+      "name": "cube-backend-preview2",
+      "vars": { "WORLD": "preview" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
+      },
+    },
+    "preview3": {
+      "name": "cube-backend-preview3",
+      "vars": { "WORLD": "preview" },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ACCOUNT", "class_name": "Account" },
+          { "name": "LIVE", "class_name": "LiveCube" },
+        ],
       },
     },
   },

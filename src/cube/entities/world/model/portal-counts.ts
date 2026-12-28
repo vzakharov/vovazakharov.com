@@ -1,5 +1,7 @@
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 import { DEEPEST_FLOOR } from './maze';
-import { type Floored, roomsAcross } from './room';
+import type { Floored } from './room';
 
 /**
  * How many portals a floor holds and how they group into families: a head,

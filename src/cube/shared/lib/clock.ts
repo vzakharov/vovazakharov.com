@@ -10,3 +10,6 @@ export const clockAt = (ms: number): Clock => ({
   hour: Math.floor(ms / HOUR_MS),
   seconds: (ms % HOUR_MS) / 1000,
 });
+
+/** A thing of one beat of a room's happenings, by the beat's number. */
+export type Counted = { beat: number };

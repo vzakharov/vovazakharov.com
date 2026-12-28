@@ -1,0 +1,11 @@
+{
+  "pr": 330,
+  "verdicts": [
+    {
+      "comment": 5053823759,
+      "about": "Remember the Chrome version with the WebGPU verdict and check again on a change",
+      "verdict": 0.6,
+      "why": "The operator handed the call to the agent (\"up to you\"), then pointed at the comment as critical. The agent had recommended it and built it as proposed."
+    }
+  ]
+}

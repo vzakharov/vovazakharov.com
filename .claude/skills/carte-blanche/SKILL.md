@@ -24,6 +24,11 @@ done, no merge to `main` without the operator's word, and
 - **Asked once, in the reply to the first message**, as numbered prose, each
   with the answer the lead will act on if none comes. Only what changes what
   gets built and cannot be read off the code or decided on taste.
+- **The questions are the turn's last message, and so is anything else the
+  operator must read word for word.** The app shows them only a turn's last
+  message as written and a summary of the rest, so a question asked mid-turn
+  never reaches them. The packages, and a background run whose end wakes the
+  lead, are started first.
 - **Nothing waits on the answers that does not depend on them.** The skill file,
   the plan, the reading and every package the questions leave untouched start in
   the same turn.
@@ -98,7 +103,9 @@ until they say otherwise:
 - **No outside services**, whatever they would save.
 - **A remark is not an order** — «всё что я говорю -- не значит "беги и делай",
   решай сам в какой момент до этого дойти». It goes into the plan, and the lead
-  picks the moment.
+  picks the moment. His belief about how a thing works is not even a remark but
+  a question: it is answered, and what he believed is not built unasked («mate,
+  no. and I never asked to do that»).
 - **MASD, the linters and the file-length cap are not negotiable** — «Чистый,
   красивый, сухой код». Only an `insignificant` marker may be set, and only
   knowing which consumer removes it.

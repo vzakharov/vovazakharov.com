@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 
-export type MarkerKind = 'insignificant' | 'cluster' | 'promotion';
+export type MarkerKind = 'insignificant' | 'cluster';
 
 /** Whether `file` exists and carries the marker of `kind`, a reason included. */
 export const carriesMarker = (file: string, kind: MarkerKind): boolean =>

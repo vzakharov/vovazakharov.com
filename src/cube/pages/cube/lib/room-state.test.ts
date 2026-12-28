@@ -20,16 +20,18 @@ const closedOf =
     walled[roomKey(asked)] ?? NONE;
 
 const everyLamp = () => true;
+const noRestroom = () => false;
 
 describe('roomStateOf', () => {
   it('on an open, lit floor sees light from all eight rooms, and no wall', () => {
-    assert.deepEqual(roomStateOf(room, closedOf({}), everyLamp), {
+    assert.deepEqual(roomStateOf(room, closedOf({}), everyLamp, noRestroom), {
       closed: NONE,
       lampsOn: true,
       litBeside: ALL,
       litAcross: ALL,
       waysAcross: [ALL, ALL],
       wallsBeside: [NONE, NONE],
+      isRestroom: false,
     });
   });
 
@@ -38,6 +40,7 @@ describe('roomStateOf', () => {
       room,
       closedOf({ [roomKey(room)]: [true, false, false, false] }),
       everyLamp,
+      noRestroom,
     );
     assert.deepEqual(state.litBeside, [false, true, true, true]);
     // South-east is still reached by way of the south room, north-east of the north.
@@ -54,7 +57,7 @@ describe('roomStateOf', () => {
       [roomKey(at(1n, 0n))]: [false, true, false, false],
       [roomKey(at(0n, 1n))]: [true, false, false, false],
     });
-    const state = roomStateOf(room, shut, everyLamp);
+    const state = roomStateOf(room, shut, everyLamp, noRestroom);
     assert.deepEqual(state.waysAcross, [
       [false, true, true, true],
       [false, true, true, true],
@@ -68,6 +71,7 @@ describe('roomStateOf', () => {
       room,
       closedOf({}),
       (asked) => roomKey(asked) !== dark && roomKey(asked) !== roomKey(room),
+      noRestroom,
     );
     assert.equal(state.lampsOn, false);
     assert.deepEqual(state.litBeside, ALL);
@@ -81,6 +85,7 @@ describe('roomStateOf', () => {
       room,
       closedOf({ [roomKey(at(0n, 1n))]: [true, false, false, false] }),
       everyLamp,
+      noRestroom,
     );
     assert.deepEqual(state.wallsBeside, [[true, false, false, false], NONE]);
     // And from the north room, the side before east.
@@ -88,6 +93,7 @@ describe('roomStateOf', () => {
       room,
       closedOf({ [roomKey(at(0n, -1n))]: [true, false, false, false] }),
       everyLamp,
+      noRestroom,
     );
     assert.deepEqual(north.wallsBeside, [NONE, [true, false, false, false]]);
   });
@@ -104,6 +110,7 @@ describe('roomStateOf', () => {
           : NONE;
       },
       everyLamp,
+      noRestroom,
     );
     assert.ok(asked.every(({ x, y }) => x >= 0n && y >= 0n));
     assert.deepEqual(state.wallsBeside, [NONE, NONE]);

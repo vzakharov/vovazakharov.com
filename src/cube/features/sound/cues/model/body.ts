@@ -11,7 +11,7 @@ import {
   sampled,
   swell,
 } from '../../dsp';
-import { footstep, stepSeconds } from './footstep';
+import { footstep, stepSeconds } from '../../steps';
 
 /**
  * One breath, in and then out, as noise through the mouth's band. `effort`

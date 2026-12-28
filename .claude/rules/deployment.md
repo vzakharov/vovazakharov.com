@@ -49,10 +49,13 @@ Three things follow:
 
 **A third door, `.github/workflows/preview.yml`, never reaches production.**
 Dispatched by hand for one site from any ref, it publishes through
-`scripts/publish-site.sh <site> --preview` to one of two slots —
-`vzakharov/preview.vovazakharov.com` (slot 1, the default) or
-`vzakharov/preview2.vovazakharov.com` (slot 2), each serving whichever site came
-to it last — in a concurrency group per slot, apart from `pages`.
+`scripts/publish-site.sh <site> --preview` to one of three slots —
+`vzakharov/preview.vovazakharov.com` (slot 1, the default),
+`vzakharov/preview2.vovazakharov.com` (slot 2) or
+`vzakharov/preview3.vovazakharov.com` (slot 3), each serving whichever site came
+to it last — in a concurrency group per slot, apart from `pages`. A vova preview
+deploys the slot's own cube Worker too, an environment in
+`backends/cube/wrangler.jsonc`, whose world no other slot touches.
 `.claude/skills/preview/SKILL.md` § "Published, for someone else to look at"
 carries how it is used. Майя has a slot of her own,
 `vzakharov/preview.mayawonders.com`, which `.github/workflows/maya-preview.yml`
@@ -73,6 +76,13 @@ exists, so the file has to be there by the time the export is served — and
 nothing in the repository carries it, the PDFs being build artifacts
 (`.claude/rules/content.md` carries the contract). A failed print fails its
 lane, which leaves the previous deploy served rather than a link that 404s.
+
+**vova's production lane builds /cube from the repository's copy of its world's
+ledger**, the branch `ledger`, which `.github/actions/bake-cube-ledger` fetches
+before the build. A copy that is gone or does not read fails the lane rather
+than showing every sold room for sale. `.github/workflows/cube-ledger.yml`
+writes the copy at night and publishes nothing, so a purchase reaches the pages
+themselves at the next deploy; `scripts/cube-ledger.sh` carries the contract.
 
 **Each custom domain's DNS lives outside the repository**, and without it the
 site is dark whatever CI reports — but it is reachable from here where the

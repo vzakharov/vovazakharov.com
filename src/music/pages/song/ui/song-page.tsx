@@ -204,7 +204,7 @@ export function SongPage({ slug, locale }: SongPageProps) {
               <SongFacts {...{ document, album, locale }} />
 
               <Group gap={16} wrap="wrap">
-                <FileLink {...localized.markdown}>.md</FileLink>
+                <FileLink {...localized.authored}>.md</FileLink>
                 {songDownloads(document, locale).map((file) => (
                   <SongFileLink
                     key={file.extension}

@@ -61,6 +61,19 @@ construction alone decides which side is "the cluster"; the leftover is held to
 the same bar, which is what stops a cut under a thin page that would leave only
 a wrapper behind. `scripts/masd-clusters.ts`'s header lists every condition.
 
+## Promotion needs a layer to land on
+
+A consumer taking one sub-slice alone is a reason to move it out only where it
+can move. A sub-slice that a sibling imports has to land below its own layer,
+and above whatever it imports: in an entity that leaves `shared`, which takes no
+noun, and one with siblings on both sides has nothing left at all. The check
+used to fire there too and ask for a `masd-disable promotion` marker; every
+marker it ever got said this one thing,
+so the rule now holds it and the marker is gone.
+
+**Not promoted together with what it imports**: the lower slice they would make
+is again taken by its one part, with the same siblings around it.
+
 ## Where the promotion trace stops
 
 The trace reads static imports and the barrels' `export { … } from` lines. A

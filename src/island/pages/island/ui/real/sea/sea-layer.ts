@@ -59,7 +59,7 @@ function packSea(block: Float32Array, view: FrameView): void {
  * sea's sphere behind them wherever nothing else has drawn.
  */
 export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
-  const { device, scene, frameLayout, airLayout, counts } = stage;
+  const { device, scene, counts } = stage;
   const sheets = tileSea(stage);
   tiles.lodge(sheets.tenant);
   const field = createWaveField(device, SEAS);
@@ -84,9 +84,7 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
     ],
   });
   const { format, depthFormat, samples } = scene;
-  const layout = device.createPipelineLayout({
-    bindGroupLayouts: [frameLayout, ownLayout, airLayout],
-  });
+  const layout = stage.waterLayout(ownLayout);
   const targets = format === null ? [] : [{ format }];
   const depthStencil: GPUDepthStencilState = {
     format: depthFormat,
@@ -150,9 +148,15 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
     ],
   });
 
+  let computed: number | undefined;
   return {
+    water: true,
     prepare: (view, encoder) => {
-      field.run(encoder, { seconds: into(view.seconds, HOUR_SECONDS) });
+      const seconds = into(view.seconds, HOUR_SECONDS);
+      if (computed !== seconds) {
+        field.run(encoder, { seconds });
+        computed = seconds;
+      }
       packSea(block, view);
       device.queue.writeBuffer(blockBuffer, 0, block);
       counts.uploads += 1;

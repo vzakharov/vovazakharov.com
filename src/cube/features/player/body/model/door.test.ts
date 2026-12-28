@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type DoorWall,
   isSameWall,
@@ -24,7 +25,7 @@ import {
   type Ways,
 } from './door';
 import { type Player, standingAt } from './player';
-import { EYE_HEIGHT, STILL } from './step';
+import { STILL } from './step';
 
 /** The east wall of floor 3's room (1, 2), a door. */
 const DOOR: DoorWall = { n: 3, x: 1n, y: 2n, isEast: true };

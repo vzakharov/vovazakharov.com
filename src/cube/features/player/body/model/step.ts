@@ -1,14 +1,16 @@
+import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
-import type { Gazing, Pose } from '@/cube/entities/world';
+import type {
+  Gazing,
+  LooseSheet,
+  LyingPen,
+  Pose,
+  ThingAt,
+  Vec3,
+} from '@/cube/entities/world';
 
 import { walk } from './body';
 import type { Ways } from './door';
-
-/** Walking speed in room sides a second: 1.4 m/s on floor 1. */
-export const WALK_SPEED = 0.28;
-
-/** Running speed, the body's pace while it runs: 3.5 m/s on floor 1. */
-export const RUN_SPEED = 0.7;
 
 /** Room sides between a walk's footfalls: 75 cm on floor 1. */
 export const WALK_STRIDE = 0.15;
@@ -19,9 +21,6 @@ export const WALK_STRIDE = 0.15;
  */
 export const stridesIn = ({ running }: Input): number =>
   running ? RUN_SPEED / WALK_SPEED : 1;
-
-/** Eye height over the slab, in room sides: 1.6 m on floor 1. */
-export const EYE_HEIGHT = 0.32;
 
 export const MAX_PITCH = (89 * Math.PI) / 180;
 
@@ -34,6 +33,36 @@ export const TILT_RATE = Math.PI / 3;
 /** What can be said to a question the body is asked. */
 export type Said = 'yes' | 'no';
 
+/** What came of a thing the hands asked of the world. */
+export type Told = 'done' | 'refused';
+
+/**
+ * What becomes of the matchbox in the hands: the one of a room comes out, or
+ * goes away where it is out already; an empty one of a room comes up for a
+ * `view`, and gives its place back; whichever is out goes away; or the world
+ * has denied its match. A box goes away with its match, back in it while that
+ * is fresh and thrown once it burns.
+ */
+export type MatchOrder = { box: string } | { view: string } | 'away' | 'denied';
+
+/** A sheet of paper there is one of. */
+export type WithSheet = { sheet: LooseSheet };
+
+/**
+ * How a sheet is held open: its middle is `held` so far ahead, right and up of
+ * the eyes, and its back is to them where it `isTurned`.
+ */
+export type Holding = { held: Vec3; isTurned: boolean };
+
+/** A sheet of the player's own, held open. */
+export type Spread = WithSheet & Holding;
+
+/** The sheet to be held open for as long as it is given, null for none. */
+export type WithSpread = { spread: Spread | null };
+
+/** What is to become of the player's sheet of paper: `pin` is where the one held open is to hang, given once. */
+export type Papered = WithSpread & { pin: ThingAt | null };
+
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
   walk: number;
@@ -44,6 +73,27 @@ export type Touched = {
   use: boolean;
 };
 
+/** The world's answer to what the hands ask of it, null while it has none. */
+export type WithTold = { told: Told | null };
+
+/**
+ * What a frame tells the hands: the world's answer, and a pen of the player's own
+ * to bring up for a look, given once, null for none.
+ */
+export type HandsTold = WithTold & { penSeen: LyingPen | null };
+
+/**
+ * What the page has for a frame: what it tells the hands; `match`, what becomes
+ * of the matchbox in them, null while nothing is said; how many matches are
+ * `left` in that box, null where nobody says; and its `successor`, the box to
+ * come up in its place once it is empty, null where there is none.
+ */
+export type Answered = HandsTold & {
+  match: MatchOrder | null;
+  left: number | null;
+  successor: string | null;
+};
+
 /**
  * One frame's controls. `walk` (forward), `strafe` (rightward), `turnKeys`
  * (rightward) and `tiltKeys` (upward) are in `[-1, 1]` — keys give -1, 0 or
@@ -51,16 +101,25 @@ export type Touched = {
  * their rates over the frame; `yawBy` and `elevationBy` are radians to add to
  * the pose's this frame, whatever its length; `running` quickens the body's
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
- * a sign — was asked for
- * since the last frame, `answer` what was said to a question since then, and
- * `goTo` the floor asked for by its number, null when none was.
+ * a sign — was asked for since the last frame, `fire` whether what is in the
+ * hands was set off since then, `view` whether its box was to be looked at,
+ * `answer` what was said to a question, `slot` the matchbox asked for by its
+ * key, from 1, and `goTo` the floor asked for by its number, each null when
+ * none was. `isLowered` is whether a matchbox in the hands is to be out of the
+ * way of what the page shows over the walk.
  */
-export type Input = Touched & {
-  turnKeys: number;
-  tiltKeys: number;
-  answer: Said | null;
-  goTo: number | null;
-};
+export type Input = Touched &
+  Answered &
+  Papered & {
+    turnKeys: number;
+    tiltKeys: number;
+    fire: boolean;
+    view: boolean;
+    answer: Said | null;
+    slot: number | null;
+    goTo: number | null;
+    isLowered: boolean;
+  };
 
 /** A frame of no controls at all. */
 export const STILL: Input = {
@@ -72,8 +131,19 @@ export const STILL: Input = {
   elevationBy: 0,
   running: false,
   use: false,
+  fire: false,
+  view: false,
   answer: null,
+  slot: null,
   goTo: null,
+  isLowered: false,
+  spread: null,
+  pin: null,
+  told: null,
+  match: null,
+  left: null,
+  successor: null,
+  penSeen: null,
 };
 
 const clamp = (value: number, bound: number): number =>

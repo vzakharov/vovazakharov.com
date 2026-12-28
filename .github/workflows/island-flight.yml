@@ -1,0 +1,127 @@
+name: Island flight
+run-name: Island flight · ${{ inputs.mode }}${{ inputs.ref && format(' · {0}', inputs.ref) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check sends a test email. Launch searches for up to 30 minutes, including the UK as a fallback, then rents one GPU for up to 30 minutes at under $0.50/h plus transfer.
+        type: choice
+        options: [validate, check, launch]
+        default: validate
+        required: true
+      host:
+        description: Host. Auto looks for a container first, then a desktop VM. The UK is a fallback. Only one order per launch.
+        type: choice
+        options: [auto, container, vm]
+        default: auto
+        required: false
+      height:
+        description: Picture height, at up to 60 fps. 1440 takes about three times the traffic.
+        type: choice
+        options: ['720', '1440']
+        default: '720'
+        required: false
+      ref:
+        description: Branch, tag or full commit SHA to fly. Empty flies main. Its code runs with the flight's secrets.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: island-flight
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'validate'
+    runs-on: ubuntu-latest
+    steps:
+      # An empty ref is the one this run was dispatched from, which the flight
+      # job holds to main. This file always comes from there, whatever ref says.
+      - &island-checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - &island-revision
+        name: Record the Island revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "Island build [$revision]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$revision)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/setup-toolchain
+      - run: |
+          pnpm check:masd
+          pnpm masd:clusters
+          pnpm stream:island --build
+          pnpm exec wrangler deploy --name island-flights --config backends/island/wrangler.jsonc --dry-run
+          node --import tsx --test \
+            'src/backend/**/*.test.ts' \
+            'src/island-backend/**/*.test.ts' \
+            src/island/features/flight/model/stats.test.ts \
+            src/island/pages/guest/model/commands.test.ts \
+            src/island/pages/island/model/remote-eye.test.ts \
+            src/island/pages/island/ui/time-keys.test.ts
+          bash -n src/island-backend/scripts/desktop.sh
+          bash -n src/island-backend/scripts/container.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check H.264 fallback and first-frame decoding without a GPU
+        run: |
+          python -m pip install --only-binary=:all: aiortc==1.17.2 av==19.1.0 websockets==16.1.1
+          python -B -m unittest discover -s src/island-backend/scripts
+  flight:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.mode == 'check' || inputs.mode == 'launch') &&
+      github.repository == 'vzakharov/vovazakharov.com' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'vzakharov' &&
+      github.triggering_actor == 'vzakharov' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    environment: island-flight
+    timeout-minutes: 75
+    steps:
+      - name: Reject stale requests queued behind an earlier flight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          test -n "$created" && test "$(( $(date +%s) - $(date -d "$created" +%s) ))" -lt 300
+      - *island-checkout
+      - *island-revision
+      - uses: ./.github/actions/setup-toolchain
+      - name: Build and test the launcher before using credentials
+        run: |
+          pnpm stream:island --build
+          node --import tsx --test 'src/backend/**/*.test.ts' 'src/island-backend/**/*.test.ts'
+          bash -n src/island-backend/scripts/desktop.sh
+          bash -n src/island-backend/scripts/container.sh
+      - name: Prepare Island and email the private link when ready
+        env:
+          FLIGHT_MODE: ${{ inputs.mode }}
+          FLIGHT_HOST: ${{ inputs.host || 'auto' }}
+          FLIGHT_HEIGHT: ${{ inputs.height || '720' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ISLAND_EMAIL_TOKEN: ${{ secrets.ISLAND_EMAIL_TOKEN }}
+          ISLAND_EMAIL_FROM: ${{ secrets.ISLAND_EMAIL_FROM }}
+          ISLAND_EMAIL_TO: ${{ secrets.ISLAND_EMAIL_TO }}
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+          VAST_CLEANUP_KEY: ${{ secrets.VAST_CLEANUP_KEY }}
+          ISLAND_SSH_KEY: ${{ secrets.ISLAND_SSH_KEY }}
+        run: node --import tsx src/island-backend/scripts/launch.ts
+      - name: Destroy this rental and verify removal
+        if: always() && inputs.mode == 'launch'
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+          FLIGHT_MODE: cleanup
+        run: |
+          if [[ -f "$RUNNER_TEMP/island-flight.json" ]]; then
+            node --import tsx src/island-backend/scripts/launch.ts
+          fi

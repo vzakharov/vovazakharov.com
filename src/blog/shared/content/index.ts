@@ -32,7 +32,7 @@ export {
   loadDocument,
   loadProse,
   type ProseSource,
-  type ServedMarkdown,
+  type ServedAsAuthored,
   siblingVariants,
   type WithContentDocument,
 } from './documents';
@@ -66,4 +66,5 @@ export {
   type WithHeadings,
   type WithReadingMinutes,
 } from './render';
+export { researchUrl } from './tex/paper-source';
 export { translatedData } from './translations';

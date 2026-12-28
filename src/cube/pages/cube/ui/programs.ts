@@ -9,11 +9,14 @@ import { MIRROR_FORMATS } from './reflection';
 
 /**
  * A floor's pipelines: its rooms' faces and the boards hung in them, drawn
- * as scene light and the mirrors it leaves, and the lens that makes the
- * frame of that.
+ * as scene light and the mirrors it leaves; whoever walks among them and the
+ * badges on those, drawn as what a mirror may hide; and the lens that makes
+ * the frame of that.
  */
 type Program = Lensed & {
   faces: GPURenderPipeline;
+  walkers: GPURenderPipeline;
+  badges: GPURenderPipeline;
   boards: GPURenderPipeline;
 };
 
@@ -60,6 +63,11 @@ export const SCENE_TARGETS: GPUColorTargetState[] = [
   SCENE_FORMAT,
   ...MIRROR_FORMATS,
 ].map((format) => ({ format }));
+
+/** What a walker writes of them: the mirror alone. */
+const WALKER_TARGETS = SCENE_TARGETS.map((target, i) =>
+  i === 1 ? target : { ...target, writeMask: 0 },
+);
 
 /** The WGSL of floor `n` in the air of floor `air`. */
 export type SourceOf = (n: number, air: number) => string;
@@ -142,6 +150,7 @@ export function createPrograms(
     const pipeline = async (
       layout: GPUPipelineLayout,
       fragment: string,
+      targets = SCENE_TARGETS,
     ): Promise<GPURenderPipeline> =>
       device.createRenderPipelineAsync({
         layout,
@@ -153,7 +162,7 @@ export function createPrograms(
         fragment: {
           module: shader,
           entryPoint: fragment,
-          targets: SCENE_TARGETS,
+          targets,
         },
         primitive: { topology: 'triangle-list', cullMode: 'back' },
         depthStencil: {
@@ -162,12 +171,14 @@ export function createPrograms(
           depthCompare: 'greater',
         },
       });
-    const [faces, boards, lens] = await Promise.all([
+    const [faces, walkers, badges, boards, lens] = await Promise.all([
       pipeline(facesLayout, 'fragmentMain'),
+      pipeline(facesLayout, 'walkerFragment', WALKER_TARGETS),
+      pipeline(boardsLayout, 'badgeFragment', WALKER_TARGETS),
       pipeline(boardsLayout, 'boardFragment'),
       lensOf(shader),
     ]);
-    const program = { faces, boards, lens };
+    const program = { faces, walkers, badges, boards, lens };
     ready.set(keyOf(n, air), program);
     return program;
   };

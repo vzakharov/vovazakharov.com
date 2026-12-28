@@ -1,4 +1,3 @@
-import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import {
   dot,
   type Gazing,
@@ -9,48 +8,23 @@ import {
   unit,
 } from '@/cube/entities/world';
 
+import { canTouch, footAt, gazeAt, gazeBetween } from './arm';
+import { type Cue, NO_CUES } from './cue';
 import { hump, rise } from './ease';
-import {
-  type Acting,
-  type Carrying,
-  type Cue,
-  type Holed,
-  NO_CUES,
-  type Player,
-  type Station,
-  type Taking,
+import type {
+  Acting,
+  Carrying,
+  Holed,
+  Player,
+  Station,
+  Taking,
 } from './player';
 import type { Input } from './step';
 import { viewOf } from './view';
 
-/**
- * How far from the body's middle its pill can be taken, in room sides: an
- * arm's length, 1 m on floor 1.
- */
-export const PILL_REACH = 0.2;
-
-/** How far off the gaze, in radians, a pill may lie and still be taken: 60°. */
-const TAKE_GAZE = Math.PI / 3;
-
-/** The yaw from `pose` to `shelf`'s pill, and how far off it is across the floor. */
-export function bearing(pose: Pose, shelf: Shelf) {
-  const [u, , v] = pillOn(shelf).centre;
-  const [du, dv] = [u - pose.u, v - pose.v];
-  return { yaw: Math.atan2(dv, du), away: Math.hypot(du, dv) };
-}
-
-/**
- * Whether a body at `pose`, in `shelf`'s room, can take its pill: whole,
- * within reach and looking its way, the elevation aside.
- */
-export function canTake(pose: Pose, shelf: Shelf): boolean {
-  const { yaw, away } = bearing(pose, shelf);
-  return (
-    pose.scale >= 1 &&
-    away <= PILL_REACH &&
-    Math.abs(shortTurn(yaw - pose.yaw)) <= TAKE_GAZE
-  );
-}
+/** Whether a body at `pose`, in `shelf`'s room, can take its pill. */
+export const canTake = (pose: Pose, shelf: Shelf): boolean =>
+  canTouch(pose, footAt(pillOn(shelf).centre));
 
 /**
  * How far off the gaze, in radians, a shelf must be to be out of the eye's
@@ -154,22 +128,17 @@ export function graspOf(act: Taking & { actFor: number }): Grasp {
   };
 }
 
-const mixed = (a: Gazing, b: Gazing, share: number): Gazing => ({
-  yaw: a.yaw + (b.yaw - a.yaw) * share,
-  elevation: a.elevation + (b.elevation - a.elevation) * share,
-});
-
 /** Where a body `taking` looks: at the pill, wherever it is, then back. */
 function gazeOfTaking(act: Taking & { actFor: number }): Gazing {
   const { stage, actFor: t, aim, yaw, elevation } = act;
   const resting = { yaw, elevation };
   const eyes = { ...aim, elevation: EYES_ELEVATION };
-  if (stage === 'reaching') return mixed(resting, aim, rise(t, 0, 0.4));
+  if (stage === 'reaching') return gazeBetween(resting, aim, rise(t, 0, 0.4));
   if (stage === 'inspecting') {
-    return mixed(aim, eyes, rise(t, 0.05, raiseOf(act)));
+    return gazeBetween(aim, eyes, rise(t, 0.05, raiseOf(act)));
   }
   if (stage === 'swallowing') {
-    const back = mixed(eyes, resting, rise(t, 0, TO_MOUTH));
+    const back = gazeBetween(eyes, resting, rise(t, 0, TO_MOUTH));
     const tilt = hump(t, [
       TO_MOUTH - 0.2,
       TO_MOUTH + 0.05,
@@ -179,8 +148,8 @@ function gazeOfTaking(act: Taking & { actFor: number }): Gazing {
     return { ...back, elevation: back.elevation + HEAD_BACK * tilt };
   }
   return t < PUT_BACK
-    ? mixed(eyes, aim, rise(t, 0, PUT_BACK * 0.8))
-    : mixed(aim, resting, rise(t, PUT_BACK + 0.05, PUT_BACK + COME_AWAY));
+    ? gazeBetween(eyes, aim, rise(t, 0, PUT_BACK * 0.8))
+    : gazeBetween(aim, resting, rise(t, PUT_BACK + 0.05, PUT_BACK + COME_AWAY));
 }
 
 /** Whether `player` holds its pill before its eyes, waiting to be told what to do with it. */
@@ -193,9 +162,7 @@ export const isAsking = ({ act }: Player): boolean =>
 /** The `player` reaching for the pill of `here`, its room, from a standstill. */
 export function reachFor(player: Player, here: Holed): Acting<'taking'> {
   const { pose } = player;
-  const { n, yaw, elevation, eyeAbove } = pose;
-  const [, pillAbove] = pillOn(here.shelf).centre;
-  const to = bearing(pose, here.shelf);
+  const { n, yaw, elevation } = pose;
   return {
     ...player,
     act: {
@@ -206,10 +173,7 @@ export function reachFor(player: Player, here: Holed): Acting<'taking'> {
       ...here,
       yaw,
       elevation,
-      aim: {
-        yaw: nearestTurn(yaw, to.yaw),
-        elevation: Math.atan2(pillAbove - eyeAbove, to.away),
-      },
+      aim: gazeAt(pose, pillOn(here.shelf).centre),
       from: 'down',
       wristTurn: 0,
     },

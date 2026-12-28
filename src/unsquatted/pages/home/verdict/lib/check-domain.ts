@@ -1,5 +1,5 @@
+import { fetchOk } from '@/kernel/shared/http';
 import { errorClass } from '@/kernel/shared/lib/error-class';
-import { fetchOk } from '@/kernel/shared/lib/fetch-ok';
 
 import {
   dohVerdict,

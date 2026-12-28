@@ -1,8 +1,14 @@
-import { IDENTITY, type Identity } from './identity';
-import { parsed, serialized, type Wallet } from './wallet';
+import {
+  IDENTITY,
+  type Identity,
+  OPENER,
+  type Opener,
+} from '@/cube/entities/player';
 
 const IDENTITY_KEY = 'cube.player';
-const walletKey = (id: string): string => `cube.wallet.${id}`;
+
+/** Where this browser, and nothing else, keeps what opens the player's Drive anew. */
+const REFRESH_KEY = 'cube.refresh';
 
 /**
  * This browser's storage, or null where it refuses it (a private window,
@@ -20,10 +26,25 @@ export function storage(): Storage | null {
   }
 }
 
-/** Who this browser remembers as signed in, if anyone. */
+/** Where a browser kept each account's own wallet, whose cubles nobody counts. */
+const WALLET_KEYS = 'cube.wallet.';
+
+/** Clears `store` of the wallets kept in browsers before the world held any. */
+export function dropWallets(store: Storage): void {
+  for (const key of Object.keys(store)) {
+    if (key.startsWith(WALLET_KEYS)) store.removeItem(key);
+  }
+}
+
+/**
+ * Who this browser remembers as signed in, if anyone. An identity it kept with
+ * no session proves nothing, so whoever it was signs in again.
+ */
 export function rememberedIdentity(store: Storage): Identity | null {
   const text = store.getItem(IDENTITY_KEY);
-  return text === null ? null : IDENTITY.parse(JSON.parse(text));
+  return text === null
+    ? null
+    : (IDENTITY.safeParse(JSON.parse(text)).data ?? null);
 }
 
 /** Remembers `identity` on this browser, or forgets it given null. */
@@ -32,18 +53,17 @@ export function remember(store: Storage, identity: Identity | null): void {
   else store.setItem(IDENTITY_KEY, JSON.stringify(identity));
 }
 
-/** `id`'s wallet as this browser keeps it, or null where it keeps none. */
-export function storedWallet(store: Storage, id: string): Wallet | null {
-  const text = store.getItem(walletKey(id));
-  return text === null ? null : parsed(text);
+/**
+ * What opens the Drive of whoever is signed in, if this browser keeps it. A
+ * token kept with no mark could be any key's, so it opens nothing.
+ */
+export function rememberedOpener(store: Storage): Opener | null {
+  const text = store.getItem(REFRESH_KEY);
+  return text?.startsWith('{') === true ? OPENER.parse(JSON.parse(text)) : null;
 }
 
-/** Forgets `id`'s wallet on this browser. */
-export function forgetWallet(store: Storage, id: string): void {
-  store.removeItem(walletKey(id));
-}
-
-/** Keeps `wallet` as `id`'s on this browser. */
-export function storeWallet(store: Storage, id: string, wallet: Wallet): void {
-  store.setItem(walletKey(id), serialized(wallet));
+/** Keeps `opener` on this browser, or drops the one it kept given null. */
+export function rememberOpener(store: Storage, opener: Opener | null): void {
+  if (opener === null) store.removeItem(REFRESH_KEY);
+  else store.setItem(REFRESH_KEY, JSON.stringify(opener));
 }

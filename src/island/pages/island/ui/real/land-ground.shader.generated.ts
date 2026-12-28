@@ -33,7 +33,7 @@ struct LandGround {
   poleward: f32,
   /// How far it lies from the eye, metres.
   away: f32,
-  /// The width of ground a pixel covers there, metres, the longer way.
+  /// The filtered width of ground a pixel covers there, metres.
   footprint: f32,
   /// The height a band is told by: the ground's, steep ground reading higher.
   banded: f32,

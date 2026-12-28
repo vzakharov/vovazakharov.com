@@ -1,7 +1,7 @@
 // The stuffs things in a room are made of, the same on every floor: a theme
 // draws its own walls, floor and ceiling and hands every other kind here.
 
-import super::core::{Surf, Material, toNearestSide, embossed, polished, matte, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN};
+import super::core::{Surf, Material, ROOM, toSides, embossed, polished, matte, glowing, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
 import package::gpu::shared::shader::hash::{valueNoise, fbm, unitOf, hashOf, cellHash};
 
 /// The face's paint, or `fallback` where it carries none.
@@ -9,16 +9,39 @@ fn painted(s: Surf, fallback: vec3f) -> vec3f {
   return select(fallback, s.paint, dot(s.paint, vec3f(1.0)) > 0.0);
 }
 
-/// A floor the viewer bought: `m` with a brass line inlaid round the room.
-fn ownedMark(s: Surf, m: Material) -> Material {
-  let line = 1.0 - smoothstep(0.02, 0.024, abs(toNearestSide(s) - 0.3));
-  let brass =
-    vec3f(0.62, 0.43, 0.14) * (0.85 + 0.3 * valueNoise(s.uv * 200.0, 36u));
+/// Metres from the point to where the suite of its room ends, `joined` having
+/// a bit for each room around that is of it: through side `n` bit `n`, across
+/// corner `n`, between that side and the next, bit `n + 4`.
+fn toEnd(s: Surf, joined: u32) -> f32 {
+  let away = toSides(s);
+  var near = ROOM.x;
+  for (var side = 0u; side < 4u; side++) {
+    let next = (side + 1u) & 3u;
+    let beside = extractBits(joined, side, 1u) == 1u;
+    let besideNext = extractBits(joined, next, 1u) == 1u;
+    let across = extractBits(joined, side + 4u, 1u) == 1u;
+    if (!beside) {
+      near = min(near, away[side]);
+    } else if (besideNext && !across) {
+      near = min(near, max(away[side], away[next]));
+    }
+  }
+  return near;
+}
+
+/// A floor the viewer bought: `m` inside a border of the green their map
+/// marks the room in, lit from within so a dark room shows it too. Rooms that
+/// adjoin, as `joined` has them, have one border about them all.
+fn ownedMark(s: Surf, joined: u32, m: Material) -> Material {
+  let off = abs(toEnd(s, joined) - 0.16);
+  let line = 1.0 - smoothstep(0.045, 0.05, off);
+  let halo = exp(-off * 9.0);
+  let green = vec3f(0.19, 0.67, 0.16);
   return
     Material(
-      mix(m.albedo, brass, line),
-      m.emission,
-      mix(m.gloss, 0.7, line),
+      mix(m.albedo, green, line),
+      m.emission + green * (0.5 * line + 0.12 * halo),
+      mix(m.gloss, 0.6, line),
       m.relief,
     );
 }
@@ -80,6 +103,12 @@ fn stuff(s: Surf) -> Material {
     case SKIN: {
       return
         polished(painted(s, vec3f(0.6, 0.4, 0.3)) * (0.95 + 0.08 * fine), 0.2);
+    }
+    case FLAME: {
+      // Painted paper lit from within: one flat colour, crumpled a little.
+      let pulp = 0.86 + 0.2 * valueNoise(s.uv * 60.0, 37u);
+      let lit = painted(s, vec3f(0.9, 0.3, 0.03)) * pulp;
+      return glowing(lit * 0.4, lit * 1.5);
     }
     default: {
       return matte(painted(s, vec3f(0.5, 0.5, 0.48)) * (0.92 + 0.1 * fine));

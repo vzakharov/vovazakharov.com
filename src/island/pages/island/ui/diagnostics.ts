@@ -1,4 +1,4 @@
-import { paceFields } from '../lib/pace';
+import { frameRateText, paceFields } from '../lib/pace';
 import { formatPlace } from '../lib/place-hash';
 import { shareLink, whereFields } from '../lib/where-line';
 import type { IslandScene } from './island-scene-api';
@@ -9,7 +9,10 @@ import { treesShown } from './real/trees/trees-shown';
 /** Toggles the diagnostics panel, by `KeyboardEvent.code`: `I`, for info, on every layout. */
 export const DIAGNOSTICS_KEY = 'KeyI';
 
-/** How often the open panel reads the scene again, ms. */
+/** Toggles just the frame rate in the corner. */
+export const FRAME_RATE_KEY = 'KeyF';
+
+/** How often the visible readings refresh, ms. */
 const REFRESH_MS = 250;
 
 /** How a copy to the clipboard went: the text, and the error the clipboard gave if it refused. */
@@ -45,14 +48,14 @@ export type Panel = {
  * eye's height over the sea, its speed and the frame time, with a button
  * copying the view's share link and one measuring what each look and each of
  * `?without=`'s costs takes: `I` toggles it, and `?measure` opens it and
- * starts a measurement once the scene is up. While it is open `onPanel` is
- * told it every `REFRESH_MS` from the first drawn frame on, and `null` when it
- * closes; closed, nothing reads the scene. Returns the uninstaller.
+ * starts a measurement once the scene is up. `F` toggles the frame rate
+ * independently. Both readings share a timer that stops when both are hidden.
  */
 export function installDiagnostics(
   scene: IslandScene,
   host: HTMLElement,
   onPanel: (panel: Panel | null) => void,
+  onRate: (rate: string | null) => void,
 ): () => void {
   const view = host.ownerDocument.defaultView ?? globalThis;
   let refresh: ReturnType<typeof setInterval> | undefined;
@@ -61,6 +64,8 @@ export function installDiagnostics(
   let measureOnLoad = new URLSearchParams(view.location.search).has(
     MEASURE_QUERY,
   );
+  let panelOpen = measureOnLoad;
+  let rateOpen = false;
 
   const toClipboard = async (text: string): Promise<Copied> => {
     try {
@@ -90,6 +95,8 @@ export function installDiagnostics(
   const show = () => {
     const pace = scene.pace();
     if (pace === undefined) return;
+    if (rateOpen) onRate(frameRateText(pace.frameMs));
+    if (!panelOpen) return;
     if (measureOnLoad) {
       measureOnLoad = false;
       start();
@@ -115,7 +122,7 @@ export function installDiagnostics(
     if (measured !== null && 'step' in measured) return;
     const tell = (next: Measured) => {
       measured = next;
-      if (refresh !== undefined) show();
+      if (panelOpen) show();
     };
     tell({ step: '' });
     measure(scene, view, heading, (step) => {
@@ -132,35 +139,37 @@ export function installDiagnostics(
     );
   }
 
-  const open = () => {
-    show();
-    refresh = setInterval(show, REFRESH_MS);
-  };
-
-  const toggle = () => {
-    if (refresh === undefined) {
-      open();
-      return;
+  const update = () => {
+    if (panelOpen || rateOpen) {
+      show();
+      refresh ??= setInterval(show, REFRESH_MS);
+    } else {
+      clearInterval(refresh);
+      refresh = undefined;
     }
-    clearInterval(refresh);
-    refresh = undefined;
-    onPanel(null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.code !== DIAGNOSTICS_KEY || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.code === DIAGNOSTICS_KEY) {
+      panelOpen = !panelOpen;
+      if (!panelOpen) onPanel(null);
+    } else if (event.code === FRAME_RATE_KEY) {
+      rateOpen = !rateOpen;
+      if (!rateOpen) onRate(null);
+    } else return;
     event.preventDefault();
-    toggle();
+    update();
   };
 
   const bound = new AbortController();
   const { signal } = bound;
   view.addEventListener('keydown', onKeyDown, { signal });
   // The panel opens at once; `show` starts the measurement at the first drawn frame.
-  if (measureOnLoad) open();
+  if (measureOnLoad) update();
   return () => {
     bound.abort();
+    panelOpen = false;
     clearInterval(refresh);
   };
 }

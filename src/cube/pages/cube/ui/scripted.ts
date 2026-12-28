@@ -1,20 +1,12 @@
-import type { Pose, Sign } from '@/cube/entities/world';
-import { type Aim, aimOf } from '@/cube/features/player';
+import type { Pose } from '@/cube/entities/world';
+import { aimOf, NONE_AROUND } from '@/cube/features/player';
 
 import { type CubePlayHook, PLAY_HOOK, PLAY_INSTANT } from '../lib/play';
-import type { SignOf } from './cube-mesh';
+import type { Known } from './cube-mesh';
 import type { CubeScene } from './cube-scene-contract';
-import { drawn, type PillPrompt } from './pill-prompt';
-
-/** What a script's walk shows of the hand's reach, and opens on a press. */
-type Reaching = {
-  /** Shows the hint for what the hand at `pose` answers. */
-  reach: (pose: Pose, sign: Sign | null, aim: Aim | null) => void;
-  /** Shows no hint at all, for an eye out of doors. */
-  unreach: () => void;
-  /** Opens the offer of `sign`, the sign of the room at `pose`. */
-  offer: (pose: Pose, sign: Sign) => void;
-};
+import { drawn } from './pill-prompt';
+import type { Reaching } from './reaching';
+import type { Scripted } from './walk-contract';
 
 /**
  * A walk driven by the play hook rather than the controls: its clock stopped
@@ -29,11 +21,11 @@ export function scripted({ reach, unreach, offer }: Reaching) {
   let out = false;
   return {
     now: (): number => frozen,
-    onFrame: (pose: Pose, _seconds: number, signOf: SignOf) => {
+    onFrame: (pose: Pose, _seconds: number, { signOf }: Known) => {
       if (out) unreach();
       else {
         const sign = signOf(pose);
-        const aim = aimOf(pose, { shelf: null, sign });
+        const aim = aimOf(pose, { ...NONE_AROUND, shelf: null, sign });
         reach(pose, sign, aim);
         if (pressed !== null && aim?.at === 'sign' && sign !== null) {
           offer(pose, sign);
@@ -46,7 +38,7 @@ export function scripted({ reach, unreach, offer }: Reaching) {
     /** Hands `scene` to scripts as the play hook. */
     install: (
       { ready, setPose, setEye, adapter }: CubeScene,
-      setPill: (prompt: PillPrompt | null) => void,
+      { setPill, setMatches, openInventory, carry }: Scripted,
     ): void => {
       const hook: CubePlayHook = {
         ready,
@@ -59,6 +51,9 @@ export function scripted({ reach, unreach, offer }: Reaching) {
           return setEye(...set);
         },
         setPill: drawn(setPill),
+        setMatches: drawn(setMatches),
+        openInventory: drawn(openInventory),
+        carry: drawn(carry),
         adapter,
         setClock: (ms) => {
           frozen = ms;

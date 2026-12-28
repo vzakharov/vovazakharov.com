@@ -2,21 +2,29 @@ import type { Seeded } from '@/kernel/shared/typings';
 
 import { clamp01 } from '@/scene/shared/lib/ease';
 
+import type { Vec3 } from '@/gpu/shared/view';
+
+import type { Loud } from '@/sound/shared/signal';
+
 import type {
   Ladder,
   Limb,
-  Loud,
   RoomCue,
   Underfoot,
+  WithFooting,
 } from '@/cube/shared/lib/acoustics';
 import type { InRoom } from '@/cube/entities/world';
 
+import { stride } from '../../steps';
 import { breath, grunt, jump, landing, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
-import { footstep } from './footstep';
+import { kill } from './kill';
 import { rung } from './ladder';
+import { blowOut, matchbox, matchFound, strike } from './match';
+import { cap } from './pen';
+import { gift } from './reward';
 import { splash } from './splash';
-import { creak, mew, pop, rustle, scrape } from './stirs';
+import { creak, mew, pop, rustle, scrape, sheet } from './stirs';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -57,9 +65,23 @@ type Roomed = Seeded & {
   loud: number;
 };
 
+/** A place from the head, in room sides: x to its right, y up, z behind it. */
+export type Positioned = { position: Vec3 };
+
+/** A sound placed relative to the head, muffled when a slab intervenes. */
+type Spatial = Positioned & { muffled: boolean };
+
+type Step = WithFooting & { strength: number };
+
 /** Something to be heard once, now. */
 export type SoundCue =
-  | { kind: 'step'; strength: number; footing: Underfoot }
+  | (Step & { kind: 'step' })
+  | (Step &
+      Roomed & {
+        kind: 'footfall';
+        spatial: Spatial;
+        scale: number;
+      })
   | { kind: 'jump' }
   | { kind: 'landing'; speed: number }
   | { kind: 'pill' }
@@ -69,6 +91,14 @@ export type SoundCue =
   | { kind: 'breath'; effort: number }
   | { kind: 'grunt' }
   | { kind: 'shrink' }
+  | { kind: 'matchbox' }
+  | { kind: 'match-found' }
+  | { kind: 'cap' }
+  | { kind: 'sheet' }
+  | { kind: 'strike'; catches: boolean }
+  | { kind: 'blow-out' }
+  | { kind: 'gift' }
+  | { kind: 'kill' }
   | (Roomed & { kind: RoomCue });
 
 /** Seconds the shrink is heard for. */
@@ -86,8 +116,9 @@ export function samplesOf(
   rate: number,
 ): Float32Array<ArrayBuffer> {
   switch (cue.kind) {
-    case 'step': {
-      return footstep(cue.footing, cue.strength, seed, rate);
+    case 'step':
+    case 'footfall': {
+      return stride(cue.footing, cue.strength, seed, rate);
     }
     case 'jump': {
       return jump(seed, rate);
@@ -115,6 +146,30 @@ export function samplesOf(
     }
     case 'shrink': {
       return shrinking(SHRINK_SECONDS, seed, rate);
+    }
+    case 'matchbox': {
+      return matchbox(seed, rate);
+    }
+    case 'match-found': {
+      return matchFound(seed, rate);
+    }
+    case 'cap': {
+      return cap(seed, rate);
+    }
+    case 'sheet': {
+      return sheet(seed, rate);
+    }
+    case 'strike': {
+      return strike(cue.catches, seed, rate);
+    }
+    case 'blow-out': {
+      return blowOut(seed, rate);
+    }
+    case 'gift': {
+      return gift(seed, rate);
+    }
+    case 'kill': {
+      return kill(seed, rate);
     }
     case 'ring': {
       return ring(seed, rate);
@@ -149,13 +204,16 @@ export function samplesOf(
   }
 }
 
+/** The share of a sound sent through the room's reverb, 0 to 1. */
+export type Reverberant = { reverb: number };
+
 /** How a sound sits in the mix. */
-export type Mix = Loud & {
-  /** −1 left to 1 right. */
-  stereo: number;
-  /** The share of it sent through the room's reverb, 0 to 1. */
-  reverb: number;
-};
+export type Mix = Loud &
+  Reverberant & {
+    spatial?: Spatial;
+    /** −1 left to 1 right. */
+    stereo: number;
+  };
 
 /** A mix and the speed its samples play at, 1 as they were made. */
 export type Voiced = Mix & { playbackRate: number };
@@ -170,7 +228,7 @@ const BODILY: ReadonlySet<SoundCue['kind']> = new Set([
   'swallow',
 ]);
 
-const GAINS: Record<Exclude<SoundCue['kind'], RoomCue>, number> = {
+const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   step: 0.55,
   jump: 0.4,
   landing: 0.8,
@@ -181,13 +239,20 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue>, number> = {
   breath: 0.35,
   grunt: 0.5,
   shrink: 0.6,
+  matchbox: 0.3,
+  'match-found': 0.25,
+  cap: 0.35,
+  sheet: 0.4,
+  strike: 0.5,
+  'blow-out': 0.35,
+  gift: 0.22,
+  kill: 0.6,
 };
 
 /** Room sides at which a room's sound has lost half its level. */
 const HALF_AWAY = 0.6;
 
-const isRoomed = (cue: SoundCue): cue is Roomed & { kind: RoomCue } =>
-  'from' in cue;
+const pitchOf = (size: number) => size ** -0.35;
 
 /**
  * How `cue` is played to a body of `scale` (1 a whole person of the floor, ½
@@ -196,14 +261,20 @@ const isRoomed = (cue: SoundCue): cue is Roomed & { kind: RoomCue } =>
  * moves aside and takes on more of the room with distance.
  */
 export function voicedOf(cue: SoundCue, scale: number): Voiced {
-  if (isRoomed(cue)) {
+  if ('from' in cue) {
+    const size = cue.kind === 'footfall' ? cue.scale : 1;
+    const spatial = cue.kind === 'footfall' ? cue.spatial : undefined;
     const { rightward, roomsAway } = cue.from;
     return {
-      loudness: clamp01(cue.loud) / (1 + (roomsAway / HALF_AWAY) ** 2),
+      loudness:
+        (clamp01(cue.loud) * Math.sqrt(size)) /
+        (1 + (roomsAway / HALF_AWAY) ** 2),
       // A source at the ear is in neither one: it moves aside as it moves off.
       stereo: rightward * clamp01(roomsAway / 0.3),
       reverb: clamp01(0.35 + 0.5 * roomsAway),
-      playbackRate: 1,
+      // Compare both bodies in units of the listener’s floor.
+      playbackRate: cue.kind === 'footfall' ? pitchOf(size / scale) : 1,
+      ...(spatial === undefined ? {} : { spatial }),
     };
   }
   const size = BODILY.has(cue.kind) ? Math.min(1, Math.max(0.25, scale)) : 1;
@@ -211,6 +282,6 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
     loudness: GAINS[cue.kind] * Math.sqrt(size),
     stereo: 0,
     reverb: 0.3,
-    playbackRate: size ** -0.35,
+    playbackRate: pitchOf(size),
   };
 }

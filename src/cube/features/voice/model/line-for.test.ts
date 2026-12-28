@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { isVowel, type Uttered } from '@/sound/shared/speech';
+
 import { worded } from './lexicon';
-import type { Uttered } from './line';
 import { lineFor, spoken } from './line-for';
-import { isVowel } from './phone';
 import { type Moment, MOMENTS, SCRIPT } from './script';
 import { COINED_FROM, PLAIN_TO, tongueOf } from './tongue';
 
@@ -120,7 +120,7 @@ describe('spoken', () => {
   it('raises a question and lets a statement fall', () => {
     assert.equal(spoken('who built this?').tune, 'rise');
     assert.equal(spoken('nice carpet').tune, 'fall');
-    assert.equal(spoken('hello?', 1, 'flat').tune, 'flat');
+    assert.equal(spoken('hello?', 1, { tune: 'flat' }).tune, 'flat');
   });
 
   it('pauses at punctuation inside a line and not at its end', () => {

@@ -1,11 +1,136 @@
-export { base64url, base64urlBytes } from './base64url';
+export { base64url, base64urlBytes, digest, random32 } from './base64url';
+export {
+  type Drawing,
+  DRAWING_PATH,
+  drawingPathOf,
+  drawingRoomOf,
+  type Inked,
+  JOTTED_ON,
+  MOST_JOTTED,
+  PEN_KINDS,
+  type PenKind,
+  pointsIn,
+  type Stroke,
+  STROKES,
+} from './drawing';
+export {
+  type CarriedPen,
+  doerOf,
+  ENTRIES,
+  ENTRY,
+  type Entry,
+  isOfScores,
+  type Ledger,
+  LEDGER_PATH,
+  type Matchbox,
+  MATCHBOX_HOLDS,
+  overlaid,
+  type Payable,
+  POCKET_PREFIX,
+  pocketOwnerOf,
+  type Receipt,
+  type Recorded,
+  SCORE_PRICE,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
+  type Sheet,
+  type Sold,
+  thingOf,
+  type ToldGame,
+  type WithSold,
+  type Writing,
+} from './ledger';
+export {
+  type Badged,
+  BEING,
+  type Being,
+  BEING_STATES,
+  type Body,
+  CLEANS_FOR,
+  FILMING,
+  type Filming,
+  FIRST_AUDIBLE_FLOOR,
+  FIRST_SHARED_FLOOR,
+  LOCATION,
+  type Location,
+  MOVEMENT,
+  type Movement,
+  POSES_FOR,
+  PRESENCE,
+  type Presence,
+  PRESENCE_SOCKET,
+  type Pushed,
+  SCREAM_CARRIES,
+  WAY_THROUGH,
+} from './presence';
+export {
+  ARCADE_KEY,
+  type AtMachine,
+  type Coin,
+  LONGEST_PLAY,
+  MOST_AT_ONCE,
+  type Pressed,
+  roomOfMachine,
+  SEATED,
+  type Seated,
+  SEATING,
+  type Seating,
+} from './seat';
+export { shownId } from './shown-id';
 export {
   BYTES_32,
+  FORGET_REQUEST,
   GOOGLE_CLIENT_ID,
+  GOOGLE_GRANT,
+  GOOGLE_PATH,
+  GOOGLE_REQUEST,
   REFUSAL,
   type Refusal,
   REFUSALS,
   SESSION,
   SESSION_REQUEST,
-  SIGNED,
+  SIGNED_IN_PATH,
 } from './wire';
+export {
+  type Asked,
+  COMMAND,
+  type Command,
+  DEATH,
+  type Death,
+  type Denial,
+  type Gift,
+  MATCH_BURNS_FOR,
+  NEWS,
+  type News,
+  type Owed,
+  type Priced,
+  RESET_PATH,
+  type Tax,
+  TAX_WAITS,
+  type Taxed,
+  type WithDeath,
+} from './world';
+
+/** The cube's Worker: the deploy's, or wrangler dev on this machine. */
+export const CUBE_BACKEND =
+  process.env.NEXT_PUBLIC_CUBE_BACKEND ?? 'http://localhost:8787';
+
+/** The Worker holding the world players keep; `deploy.yml` fails a live build made for any other. */
+const LIVE_BACKEND = 'https://cube-backend.vzakharov-c7b.workers.dev';
+
+/** The Worker of a preview slot, by the name its environment has in `wrangler.jsonc`. */
+const PREVIEW_BACKEND =
+  /^https:\/\/cube-backend-(preview\d*)\.vzakharov-c7b\.workers\.dev$/;
+
+/**
+ * The name of the world `backend` holds: `live`, a preview slot's `preview`,
+ * `preview2` and so on, or `local` for any other, as wrangler dev's is.
+ */
+export const worldOf = (backend: string): string =>
+  backend === LIVE_BACKEND
+    ? 'live'
+    : (PREVIEW_BACKEND.exec(backend)?.[1] ?? 'local');
+
+/** The world this page is built for. */
+export const PAGE_WORLD = worldOf(CUBE_BACKEND);

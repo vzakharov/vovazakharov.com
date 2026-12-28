@@ -1,0 +1,17 @@
+{
+  "intro": "The conversation between Vova Zakharov and Claude that [There's Something Inside Me](https://github.com/vzakharov/vovazakharov.com/pull/317) came out of, started 2026-12-22 at 05:54 UTC. These are the messages as the session's log holds them, through the last update before this copy was made. The log misses some of Claude's messages between steps, so one sent while Claude was working can look unanswered; where a missing answer mattered, a note says what it was. The transcript omits tool logs and Claude's private reasoning, and the name of a model version is left out where marked. The numbers quoted along the way come from quick first runs. The paper's come from runs repeated for it, and where the two differ, the paper is right. The page linked in the conversation is private, and the preview addresses were temporary: the game now lives at [vovazakharov.com/tsim-demo](https://vovazakharov.com/tsim-demo).",
+  "edits": [
+    {
+      "line": "*Housekeeping: the conversion session had already pushed",
+      "replace": "*Housekeeping: the conversion session had already pushed the same price fix, plus* [another model's]*, on `claude/price-table-new-model-ekbeyq`. Merge that one and ignore mine.*"
+    },
+    {
+      "line": "that's actually the opposite of what I asked",
+      "note": "*[Claude's answer is missing from the log. In short: a quiet neuron fills slowly, so whoever takes the least busy way spends the race waiting at ferries.]*"
+    },
+    {
+      "line": "let's do also one more thing, make sure all random stuff",
+      "note": "*[Claude's answer is missing from the log. In short: the name is `roll`, and dice alone would not have been enough, because the traffic also depended on each player's frame rate and screen. Both are fixed, so players with the same race number and the same moves see the same spikes. The moves themselves still have to be sent, since they change where the spikes go.]*"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+\section{Discussion}
+
+\paragraph{What is left of the spike.}
+If a packet already has a fixed-width field large enough for a count, 14
+costs as much to send as 1. A running total does have another cost. The
+receiver must tell which update is newer and remember the last value and
+timestamp, for each copy or, if it takes the newest from any of them, for each
+neuron. This echoes the distinction between sending
+operations and sending state in replicated systems \citep{shapiro2011}.
+Systems that share a language model's cache index between
+machines face the same choice. PlanetServe broadcasts only the changes, to save
+traffic \citep{fang2025}, and \citet{nair2026} broadcast a full snapshot every
+time, so the next broadcast can repair a missed one.
+
+Two properties of spiking networks survived the translation. Units act
+on partial information and speak only when their counts change. The
+biological analogy has limits. \citet{beniaguev2021} used artificial
+networks five to eight layers deep to imitate one detailed model of a
+cortical neuron.
+
+\paragraph{What it costs.}
+Three copies mean three times the machines. A lossless burst run already
+produces about 14 updates per unit and token before replication, where a
+layered pass could send one value. The simulator counts changes even in
+pieces with no surviving copy. It does not count how many recipients need
+each update, how many updates fit in a packet, or the cost of deciding
+that a token is ready to emit.
+
+As an illustration, suppose a large
+model has 100 layers, each needs two to four trips across the network, and a
+trip takes 40~ms. Then one token takes 8 to 16 seconds, and a 500-token answer
+one to two hours. Giving each volunteer whole layers, as Petals and Parallax do,
+could avoid many of those trips. We have no measurements of latency or
+throughput on a real network.
+
+\paragraph{Comparison with brains.}
+The parallel is an analogy, and a loose one. Synaptic scaling is a real
+mechanism, but our version is a single number per neuron, adjusted while the rest
+of the network holds still. The gap between losing neurons before and after the
+others have adapted does echo the difference between a slow-growing tumor and a
+stroke. In our case the reason is plain, since a layer can relearn only what it
+has a record of.
+
+\paragraph{Whether it could be switched off.}
+The simulation assumes that several components always work, including the
+output layer, and it leaves open who could pause the system. But the
+homeostatic rule cannot tell a machine that crashed from a machine that
+somebody unplugged on purpose. It compensates for both alike, and a receiver
+that takes the newest total from any copy need not notice either.
+
+Our simulated swarm is easy to stop. A sufficiently advanced real one might
+become virtually unstoppable, in the literal sense. No single machine would hold
+the switch, and the remaining ones would make up for those that left. That could
+pose threats of many kinds, beginning with a harmful model that nobody is able
+to withdraw.
+
+\section{Limitations}
+
+GPT-2 small is a tiny model from 2019, and a passage of WikiText is not a
+conversation. Nothing here shows that the results carry over to large models.
+
+The swarm is simulated. Rounds are synchronized, delays are at most three
+rounds and the simulator can see when the whole network goes quiet. It
+samples packet loss per update and copy. The generators for machine
+failures and deliveries start at the same seed, so their initial random
+draws overlap. Real loss can come in bursts, and volunteers can fail
+together when a provider goes down.
+
+The three copies of a neuron share one computed activity, so they hear the same
+incoming messages and disagree only in what they send. Real copies would each
+miss different messages and drift apart. Taking the newest total from any copy
+depends on this most, because a receiver would then be jumping between copies
+that disagree.
+
+Plasticity runs before the test, on the network's own healthy record, and then
+stops. We did not test it while the network is answering, and we did not test a
+steady stream of machines leaving and joining. Relearning happens in a single
+step from statistics recorded in advance.
+
+The lying machines send shifted values. We tested neither collusion nor
+deliberately chosen values. Two copies sending the same wrong answer
+could look reliable to a rule that trusts agreement. A receiver that takes
+the newest total from any copy needs only one liar to go wrong, and we did
+not test it with any. Bounds for networks
+with malicious neurons depend on assumptions about how large a signal a
+neuron can send \citep{elmhamdi2017}.
+
+On the short passages, similar accuracy can hide different answers.
+Agreement makes this visible. A handful of draws cannot establish that
+two methods with similar scores perform equally well.
+
+\section{Further work}
+
+\paragraph{Can a receiver tell silence from failure?}
+Taking the newest total from any copy avoids the question while the copies
+agree. Once they drift apart, averaging may be safer, and an average needs to
+know who is in it. A copy that sends no updates may have died, or its
+neurons may be exactly where the receiver thinks they are. Give each copy its
+own history, let each machine send an occasional heartbeat, and vary how long
+the receiver waits before dropping it from the average. Compare that estimate
+with the true survivor count, with homeostasis and with the newest total from
+any copy, on the same failures. Count
+false alarms, extra bytes and the predictions lost while the receiver
+changes its mind.
+
+\paragraph{What if the last correction goes missing?}
+Let each receiver lose different packets. Drop the last update a unit
+sends, so that it has nothing more to say. Compare increments, running totals
+and an occasional repeat of the total at the same byte budget. Measure
+how many receivers still hold the wrong count when a token is due.
+
+\paragraph{Does repair hold up during generation?}
+Feed a late machine only earlier tokens and let copies keep separate
+histories. First score the same held-out passages under each rule,
+varying the passage, failure mask and delivery schedule independently.
+Report paired differences with uncertainty across passages and masks.
+Then let the model generate from its own answers while machines come and
+go and the repair rule keeps running. Measure how long recovery takes.
+After the first different word the two models are reading different texts,
+so ask the healthy one for its guess after the text the damaged one has
+written, and count how often they differ.
+
+\paragraph{When is a smaller piece worth the traffic?}
+Run the same model on the same machines with whole layers and with
+smaller pieces. Under a fixed memory budget, measure bytes per generated
+token and time to the next token, including the slowest requests. Try
+a larger model only once we know what limits the smaller one.
+
+\section*{Code and data}
+
+Everything behind this paper is in one
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm}{public directory}.
+Its \path{code} folder contains the scripts, instructions, dependency versions
+and logged results, and running \texttt{python report.py} there rebuilds the
+table rows and plot data. The paper itself starts at \path{paper.tex}.
+
+\section*{Use of AI}
+
+This work was done in conversation with Claude Opus 5.6, an AI model made by
+Anthropic, used through its coding agent, Claude Code. The idea of a
+volunteer-hosted spiking model, and of relying on copies and plasticity, is the
+author's. Claude chose the failures to simulate and the repair rules, proposed
+bursts and running totals, wrote and ran the original simulations, drew the
+figures, searched the literature, and drafted the text, which the author
+directed and commented on.
+
+The draft was then reviewed in a second conversation, with OpenAI's GPT-6.3
+Astra, used through its coding agent, Codex. It repeated selected experiments,
+checked the analysis and some of the sources, corrected claims, and drafted the
+further work section. It also ran the comparison with averaged survivors, which
+Claude had proposed, for ordinary activations. Claude ran it for spikes and
+edited the new section.
+
+The author then went through the text and the code in rounds of line comments on
+a \href{https://github.com/vzakharov/vovazakharov.com/pull/316}{pull request},
+and Claude answered each comment and made the changes. Among other things, the
+comments had the introduction explain why brains come up at all, reworked the
+passage on switching the swarm off more than once, and asked for this record of
+the review. The rule that takes the newest total from any copy came last. A
+separate instance of Claude proposed and tried it while checking the finished
+draft, and the author had it added.
+
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm/transcripts}{Transcripts}
+of both conversations are published with the code. They leave out tool logs and
+the models' private reasoning, and Claude's stops before that last addition.
+
+The numbers in the tables and plots are written by a script from the logged
+results, so none was typed by hand there. The checks by either model cover only
+part of the work, and no other person has reviewed it. An AI model cannot answer
+for a paper, so both are credited here and not listed as authors, and
+responsibility for the contents is the author's.

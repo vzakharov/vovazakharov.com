@@ -8,6 +8,7 @@ import {
   type Layer,
   packFrame,
   SHADE_FORMAT,
+  shadeRefresh,
   type Stage,
 } from '@/island/shared/frame';
 
@@ -129,6 +130,7 @@ export function cloudsLayer(stage: Stage): Layer {
     bindGroupLayouts: [blockLayout, marchLayout],
   });
   const bakes = ['Near', 'Far'].map((square, layer) => ({
+    refresh: shadeRefresh(square === 'Near' ? 'near' : 'far'),
     target: shadeTargets[layer],
     pipeline: device.createRenderPipeline({
       label: `clouds shade ${square}`,
@@ -254,8 +256,8 @@ export function cloudsLayer(stage: Stage): Layer {
       device.queue.writeBuffer(anchorBuffer, 0, anchors);
       counts.uploads += 2;
       counts.uploadBytes += frame.byteLength + anchors.byteLength;
-      for (const { target, pipeline } of bakes) {
-        if (target === undefined) continue;
+      for (const { target, pipeline, refresh } of bakes) {
+        if (target === undefined || !refresh(view)) continue;
         const bake = encoder.beginRenderPass({
           label: 'clouds shade',
           colorAttachments: [

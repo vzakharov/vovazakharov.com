@@ -1,55 +1,52 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { CUBE_BACKEND, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { installConsole } from '@/cube/shared/console';
-import {
-  boot,
-  give,
-  type Held,
-  heldNow,
-  NOBODY,
-  subscribe,
-} from '@/cube/features/account';
+import { useHeld, world } from '@/cube/widgets/session';
 
 /** What `cube.giveCubles()` gives when asked for no count. */
 const GIFT = 1000;
 
-const nobody = (): Held => NOBODY;
-
-/**
- * The player's account on this page. The static HTML and hydration see
- * nobody; the account boots in this hook's effect.
- */
-export function useHeld(): Held {
-  useEffect(boot, []);
-  return useSyncExternalStore(subscribe, heldNow, nobody);
+/** Has the server forget all that was done in its world, and starts the page over in it. */
+async function resetWorld(): Promise<void> {
+  const { ok, status } = await fetch(`${CUBE_BACKEND}${RESET_PATH}`, {
+    method: 'POST',
+  });
+  if (!ok) throw new Error(`The cube’s server answered ${status}`);
+  globalThis.location.reload();
 }
 
 /**
- * The player's account, and the console's `cube.giveCubles(n)` and
- * `cube.account()`, each calling `open` to show it.
+ * The player's account and its window, open for as long as it holds the body
+ * still, by `hold`; and the console's `cube.account()`, which opens it, with
+ * `cube.giveCubles(n)` and `cube.resetWorld()`, which the preview's server
+ * alone does.
  */
-export function useAccount(open: () => void): Held {
+export function useAccount(hold: (still: boolean) => void) {
   const held = useHeld();
-  const openRef = useRef(open);
-  useEffect(() => {
-    openRef.current = open;
-  });
+  const [opened, setOpened] = useState(false);
+  const open = useCallback(() => {
+    hold(true);
+    setOpened(true);
+  }, [hold]);
+  const close = useCallback(() => {
+    hold(false);
+    setOpened(false);
+  }, [hold]);
 
   useEffect(() => {
     const installed = installConsole({
-      giveCubles: (count: unknown = GIFT) => {
-        const balance = give(count);
-        openRef.current();
-        return balance ?? 'The cubles wait for you: sign in.';
+      giveCubles: async (count: number = GIFT) => {
+        const denied = await world.ask({ do: 'free', count });
+        return denied ?? world.purse()?.balance;
       },
-      account: () => {
-        openRef.current();
-      },
+      resetWorld,
+      account: open,
     });
     return () => {
       installed.dispose();
     };
-  }, []);
+  }, [open]);
 
-  return held;
+  return { held, opened, open, close };
 }

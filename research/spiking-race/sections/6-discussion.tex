@@ -1,0 +1,247 @@
+\section{Discussion}
+
+\paragraph{What does the resisting?}
+A racer meets two kinds of resistance here. One is traffic, and it is there
+whether or not anybody has raced before: every word fills the network with spikes
+of its own, and they cost a racer time. The other is the model's own sense of what
+comes next: as long as racers agree with it, most of their lessons cancel out.
+Racing itself adds little to the traffic. A lesson is spread over nearly all of the
+model's weights, so a word can become almost certain while the gates on the way to
+it send only about a seventh more spikes. A designer who wants the road to a word
+to fill up as it is used has to teach the model in some other way.
+
+\paragraph{The finish line decides more than the race.}
+What ruins the model is a great many lessons in words it would have said far less
+often. The same crowd, giving the same number of lessons, leaves it writing
+English when it arrives at words as often as the model finds them likely, and
+wrecks it when it picks evenly from the four words on offer. Nobody in that crowd
+means any harm. People at a finish line will not follow the model's odds of their
+own accord, so the game has to see to it. The demo makes a likely word easier to
+reach. Teaching only the winner's word helps as well, since it cuts the lessons
+from about 180 per word to one, and for 160 words that kept the model healthy
+even when the winner picked evenly.
+
+\paragraph{Who writes the sentences?}
+Most racers only want to get across first, and have no reason to care which word
+they arrive at. Yet they decide it, the way a crowd leaving a stadium decides
+which street is busy. The words come from the model and the choice between them
+comes from a race. A player who starts to care has power, since a single
+well-aimed spike can be enough, and has a reason to look for company, since a
+team can have the model saying its favorite words within an evening. A player
+could also care how the network itself fares, rather than about any word. Further
+work asks whether such a player could make the model better without knowing what
+its words mean.
+
+\paragraph{What people might teach it.}
+A public model that learns from its public will be taught something vile sooner or
+later, and Tay is the usual example \citep{wolf2017}. The teams in our simulation
+aim better than any player could and have no taste at all. What works against
+them in the design is that lessons need finished runs, which take time and skill.
+Neither other players nor collisions stopped a team in our runs, unless it could
+not see the traffic. A player of the demo sees the spikes a layer or two ahead:
+less than the teams that go around the traffic know, and more than the one that
+cannot see it. A model that has learned to say something vile can also look
+healthy by our measure, because it writes about everything else as well as
+before. None of this has been tested against people who mean it, and keeping a
+copy of last week's weights to fall back on would be sensible all the same.
+
+\paragraph{What the demo leaves out on purpose.}
+The model lights up nearly everywhere within five ticks, and each of its gates
+listens to thousands of connections. No one could race in that. A faithful
+picture would be a storm with no road through it. The demo shows six neurons of
+each layer and adds the rules that make a road interesting, and we have tried to
+say plainly which of them are not the model's.
+
+\section{Limitations}
+
+One small model was tested, with one way of turning it into spikes, on one opening
+phrase and passages of WikiText. Nothing here shows that larger models would
+respond to extra spikes, or be harmed by lessons, in the same way.
+
+All racers are simulated. People will arrive at words neither as often as the
+model finds them likely nor evenly, but somewhere between the two, and we do not
+know where. Aimless racers choose gates by how close these are to sending a
+spike, which people cannot see and may not care about, and people will find ways
+to win that we have not thought of. A simulated racer is slowed by every spike a
+gate sends, where a player can jump. The well-aimed teams use gradients that no
+player would have. The learning rate, the push of one racer, the size of the
+crowd and the penalties for a spike in the way were set by hand.
+
+The experiments are few and short. A game that keeps learning from its players
+would run for years, and 160 words is an evening. Even with the crowd that keeps to
+the model's odds the harm was still growing when we stopped, and we do not know
+where it ends. Three seeds, or the six we gave a team in a crowd, are enough to tell
+a healthy model from a broken one, but not to rank the milder kinds of teacher. The
+same seeds can also end elsewhere on another kind of processor.
+
+Surprise on WikiText is a coarse measure of writing, and misses harm that stays
+near the opening phrase. The continuations are the likeliest words only. How busy
+a road gets was measured on lessons that all teach one word after one text, where
+a game mixes many of both.
+
+\section{Further work}
+
+\paragraph{Do roads fill up under another way of learning?}
+Backpropagation spreads a lesson over the whole network. A synapse in a brain is
+thought to change by the spikes that pass through it, and grows stronger when the
+neuron behind it fires just after the one in front \citep{bi1998}. Teach the
+spiking model by a rule of that kind, in which a run changes the connections it
+rode along. Measure whether its road gets busier, and whether the word at the end
+of it still becomes likelier.
+
+\paragraph{Can the network resist by rules of its own?}
+The obvious defense is to hide the traffic. Where spikes hold racers up, a team that
+could not see them did hardly any harm in our runs. But that is aimed at teams, and
+the worst harm came from a crowd with no team in it. A defense aimed at something in
+particular stops only what it was aimed at. It also needs somebody to do the aiming,
+and a network has nobody. What a network can have is physics rather than police: the
+same rule at every neuron or connection, knowing only its own spikes and weights.
+Three to try:
+\begin{itemize}
+  \item \textbf{Tired neurons.} A neuron that has fired more than usual lately
+    needs more charge to fire again, as many real ones do \citep{benda2003}. A
+    team that keeps to its best road would wear it out. A crowd that spreads out
+    would hardly notice.
+  \item \textbf{Stiff connections.} The longer lessons have pushed a weight the same
+    way, the less the next such push moves it, whoever is behind it. Lessons that
+    cancel cost nothing. Synapses, too, change more or less readily depending on
+    what they have been through \citep{abraham1996}.
+  \item \textbf{Slow forgetting.} Every weight drifts back a little towards where it
+    started, slowly enough that a week of racing still shows.
+\end{itemize}
+Any of these might work only by making the network learn less. Many lessons that
+lean the same way are also what being taught something true looks like. So while
+the crowd and the teams race, teach the model something useful as well, such as a
+book it has never read. The yardstick is plain slow learning. Lower the learning
+rate until the model learns the book no better than it does under the rule, and see
+which of the two the racers have harmed less.
+
+Judge the harm by two numbers: surprise, and how sure the model has become of a
+team's favorite words, which surprise hardly notices. By the first, slow learning
+will be hard to beat. In our runs, three times as many lessons at a third of the
+rate raised surprise less than half as much, whichever of three kinds of teacher
+gave them. By the second it only bought time. After 20 words the favorites had
+45\% of the odds instead of 98\%, but after three times as many lessons they had
+97\% instead of 98.5\%.
+
+\paragraph{Can racers make the model better?}
+The opposite question is whether racers could improve the model knowing only what
+a racer knows: the crossroads at every neuron, the traffic and the races they
+remember, and nothing of what the words at the end of the track mean. That cannot
+teach the model anything it does not know. It might still teach it to say its best
+more often, if what the network does after a word tells more about that word than
+the model knew when it picked it. AlphaZero learned its games from their rules and
+its own play alone. Looking ahead made it play better than its instinct did, and it
+trained the instinct on what the lookahead found \citep{silver2018}. Language models
+get better at reasoning problems by answering each one many times and training on
+the answer they gave most often \citep{huang2023}.
+
+A racer's lookahead is memory of what the network did next, and a sentence that
+goes round in circles shows there: the same traffic keeps coming back. We had the
+crowd that picks evenly and the new-word team ruin three models each, let all six
+go on by themselves from the opening phrase, and compared the spikes the gates sent
+for each word with those for every earlier one. The closest match had a cosine
+similarity of 0.96 to 0.99, averaged over the last 20 of 40 words, where 1 would be
+the same traffic again. In ordinary text that the same models read, it was 0.32 to
+0.53. This counts every gate, though, and one racer sees only a few of them.
+
+The trap is the model's own taste. Text chosen for being likely ends up repeating
+itself \citep{holtzman2020}, and the likelier a word is, the more wires lead to it.
+So racers who keep to the exits with the most wires may well end in ``all all all
+all'' too. A racer needs another sense of what is good. It might pass over both the
+best-wired exit and the faintest ones, much as the words of people's writing are
+seldom the likeliest and seldom rare \citep{meister2023}. It might take exits the
+network reaches with little fighting inside it, where white and black spikes do not
+cancel at every gate. Or it might lead the network back along the roads it took
+before the races wore it down. Our runs give one fixed point: arriving at words as
+often as the model finds them likely changes little, and picking more evenly than
+that ruins the model. Arriving at the likeliest words more often than that has not
+been tried. The judge here is surprise at ordinary text, which no racer sees.
+
+\paragraph{How far does a team have to see?}
+Collisions stopped only a team that could not see the traffic. Try one that sees
+a layer or two ahead, as a player does.
+
+\paragraph{What do people do?}
+Log every finished run of real players: which word they arrived at and which
+others were on offer, which gates they passed, and how long each kept them
+waiting. Replay those runs as lessons for the real model offline, and compare the
+harm with that of our simulated crowds before letting anybody teach the model
+live.
+
+\section*{An afterthought}
+
+Nothing in this section is a finding. But it is hard to watch a model being talked
+into things and not think of people.
+
+It took no conspiracy to ruin ours. Three hundred racers who never spoke to each
+other did it, because four words were equally easy to reach. Perhaps people, too,
+are moved less by a plot than by a shared tilt, and whoever arranges what is on
+offer does more than whoever shouts. Giving four options equal time sounds fair,
+but the model had not found them equally likely. And a model that had learned a
+team's favorite words by heart was nearly as sensible as ever about everything
+else, which may remind the reader of a relative.
+
+The likeness only goes so far. Our model cannot distrust a source, get annoyed or
+leave the room, and every lesson lands on it with the same force. Nor does it come
+out a believer: it says ``all all all all'', though some propaganda does sound like
+that, with the name of an enemy at the end.
+
+It also cannot tell being taught from being talked into something, since to the
+network both are lessons. We would like to think that people always can. If a rule
+is ever found that lets a network keep the one and shrug off the other, it will
+prove nothing about people, but it may be worth trying on ourselves.
+
+The hopeful half is in Further work too: whether racers who know the network only
+from inside, and nothing of what its words mean, could still leave it better. In a
+person that might be called reflection, and it has the same trap. A mind that keeps
+choosing what it already finds likeliest ends up saying one thing over and over,
+too.
+
+\section*{Code and data}
+
+Everything behind this paper is in one
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race}{public
+directory}. Its \path{code} folder contains the scripts, instructions,
+dependency versions and logged results, and running \texttt{python report.py}
+there rebuilds the table rows and plot data. The paper itself starts at
+\path{paper.tex}. The demo's source is in the
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/src/tsim-demo}{same
+repository}, and so are the scripts that took this paper's pictures of it and
+had computer players play it.
+
+\section*{Use of AI}
+
+This work was done in conversation with Claude Opus 5.6, an AI model made by
+Anthropic, used through its coding agent, Claude Code. Once the author had reviewed
+the first draft, another of Anthropic's models, Claude Sonnet 5.6, retold it around
+the game's founding idea. Opus 5.6 then took over again, reran most of the
+experiments and rewrote much of the text. When the author asked whether racers
+could make the model better, Anthropic's safeguards twice stopped Opus 5.6 while
+it was working on an answer. The author then switched to Claude Opus 5.5, which
+answered and wrote that part of Further work. Opus 5.6 came back to measure
+whether going round in circles shows in the traffic, and to finish the text.
+
+The game is the author's idea, and so are its main turns: a network that changes as
+you play it and resists you, players who are intruders in it, a sentence that grows
+with every run and gives the game its name, a model that keeps what players teach
+it, spikes as moving obstacles, a resistance that comes from the network's own
+traffic, neurons as ferries, and jumping. It was also the author who asked that a
+run teach its word by ordinary training, whatever spikes it rode, who guessed that
+the quiet roads to an unusual word would then fill up, who wanted a network that
+resists by rules of its own, who asked whether racers could make the model better
+knowing only what a racer knows, and who thought of propaganda on seeing the
+results. Claude proposed other rules, such as catching in your wake the spikes you
+jump over. It also designed, wrote and ran the experiments, wrote the demo, drew
+the figures, searched the literature and drafted the text. The author played the
+demo, and much of what the rules are now comes from what the author found wrong
+with it.
+
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race/transcripts}{Transcripts}
+of all four conversations are published with the code. They leave out tool logs
+and the models' private reasoning.
+
+The numbers in the tables and plots are written by a script from the logged
+results, so none was typed by hand there. No person other than the author has
+reviewed the work. An AI model cannot answer for a paper, so it is credited here
+and not listed as an author, and responsibility for the contents is the author's.

@@ -17,6 +17,7 @@ export const DRAWING: FloorTheme = {
   pillar: 0.018,
   dark: 0.1,
   sound: { footing: 'hollow', hum: 0, air: 0.02, echo: 0.15 },
+  strewn: ['crayon'],
   decor: [
     { thing: 'bed', perRoom: 0.3 },
     { thing: 'sofa', perRoom: 0.3 },

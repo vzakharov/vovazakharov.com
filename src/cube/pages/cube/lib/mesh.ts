@@ -1,4 +1,4 @@
-import type { Seeded } from '@/kernel/shared/typings';
+import type { Counted, Seeded } from '@/kernel/shared/typings';
 
 import { SURFACES } from '@/cube/shared/lib/surface';
 import type { Floored, Placed, Quad, Room } from '@/cube/entities/world';
@@ -7,8 +7,8 @@ import { offsetOf, VERTEX_WORDS } from './vertex';
 
 /**
  * What a face takes from the room it faces into: where that room stands in
- * the eye's frame, and the room's own word, flags and place on its floor as
- * the shader reads them.
+ * the eye's frame, and the room's own word, flags, and place on its floor and
+ * in its suite as the shader reads them.
  */
 export type RoomLook = Placed &
   Seeded & {
@@ -17,7 +17,7 @@ export type RoomLook = Placed &
   };
 
 /** One floor's run of vertices in a buffer: `count` of them from `firstVertex`. */
-export type FloorRange = Floored & { firstVertex: number; count: number };
+export type FloorRange = Floored & Counted & { firstVertex: number };
 
 /** A vertex buffer, and which run of it belongs to which floor. */
 export type Scenery = { data: ArrayBuffer; ranges: readonly FloorRange[] };
@@ -28,8 +28,9 @@ export const floorsIn = (sceneries: readonly Scenery[]): number[] => [
 ];
 
 /**
- * Each corner's place across its face: a facet's corners start at the bottom
- * left of what is drawn on it, and a texture's rows run top down.
+ * Each corner's place across the picture its face shows the whole of: a facet's
+ * corners start at the bottom left of what is drawn on it, and a texture's rows
+ * run top down.
  */
 const TEX = [
   [0, 1],
@@ -68,7 +69,8 @@ export function pack(
   const words = new Uint32Array(data);
   const ranges: FloorRange[] = [];
   let at = 0;
-  for (const { corners, normal, normals, room, surface, paint } of sorted) {
+  for (const quad of sorted) {
+    const { corners, normal, normals, printed, room, surface, paint } = quad;
     const { origin, roomSide: side, seed, flags, cell } = lookOf(room);
     const kind = SURFACES.indexOf(surface);
     const range = ranges.at(-1);
@@ -77,17 +79,21 @@ export function pack(
     else ranges.push({ n, firstVertex: at / VERTEX_WORDS, count: FAN.length });
     for (const corner of FAN) {
       const [x, y, z] = corners[corner];
-      floats.set([x, y, z], at + AT.position);
-      floats.set(normals?.[corner] ?? normal, at + AT.normal);
-      floats.set(
-        [
-          (x - origin[0]) / side,
-          (y - origin[1]) / side,
-          (z - origin[2]) / side,
-        ],
-        at + AT.local,
-      );
-      floats.set(TEX[corner], at + AT.tex);
+      const [nx, ny, nz] = normals?.[corner] ?? normal;
+      const [u, v] = printed?.[corner] ?? TEX[corner];
+      // Word by word: a list made for each field costs more than all the rest,
+      // on every frame something moves.
+      floats[at + AT.position] = x;
+      floats[at + AT.position + 1] = y;
+      floats[at + AT.position + 2] = z;
+      floats[at + AT.normal] = nx;
+      floats[at + AT.normal + 1] = ny;
+      floats[at + AT.normal + 2] = nz;
+      floats[at + AT.local] = (x - origin[0]) / side;
+      floats[at + AT.local + 1] = (y - origin[1]) / side;
+      floats[at + AT.local + 2] = (z - origin[2]) / side;
+      floats[at + AT.tex] = u;
+      floats[at + AT.tex + 1] = v;
       words[at + AT.kind] = kind;
       words[at + AT.seed] = seed;
       words[at + AT.flags] = flags;

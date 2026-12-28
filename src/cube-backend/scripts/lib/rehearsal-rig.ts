@@ -1,0 +1,225 @@
+import { type ChildProcess, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { z } from 'zod';
+
+import { CUBE_BACKEND } from '@/cube/shared/backend-protocol';
+
+import { LIFE, type Life } from '@/cube-backend/features/beings';
+
+import { readAt, REHEARSAL_PATH, type RehearsalClock } from './rehearsal-clock';
+import {
+  anyId,
+  type PlayerPage,
+  playerPage,
+  SECRET,
+  SITE,
+  STARTS_IN_MS,
+} from './rehearsal-page';
+
+import { poll } from '@/kernel/scripts/lib/poll';
+import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import {
+  launch,
+  openTab,
+  type Tab,
+  WEBGPU_FLAGS,
+} from '@/scene/scripts/lib/cdp';
+import type { Browser } from '@/scene/scripts/lib/chromium-process';
+
+/** The pages' size. A small one draws the faster on a machine with no GPU. */
+const VIEWPORT = { width: 800, height: 500 };
+
+/** Runs `command` as a process group of its own, saying what it said in `log`. */
+function started(command: string, args: string[], cwd: string, log: string) {
+  const out = fs.openSync(log, 'w');
+  const child = spawn(
+    path.join(REPO_ROOT, 'node_modules/.bin', command),
+    args,
+    {
+      cwd,
+      detached: true,
+      stdio: ['ignore', out, out],
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    },
+  );
+  fs.closeSync(out);
+  return child;
+}
+
+/** Stops `child` and all it started. */
+function stopped({ pid, exitCode }: ChildProcess): void {
+  if (pid !== undefined && exitCode === null) process.kill(-pid, 'SIGTERM');
+}
+
+const isUp = async (url: string): Promise<boolean> => {
+  try {
+    const answer = await fetch(url);
+    await answer.arrayBuffer();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Resolves once `url` answers, which `child` is to see to. */
+const upBy = async (url: string, child: ChildProcess, log: string) =>
+  poll(
+    async () => {
+      if (child.exitCode !== null) {
+        throw new Error(
+          `Nothing serves ${url}: ${fs.readFileSync(log, 'utf8')}`,
+        );
+      }
+      return isUp(url);
+    },
+    { timeoutMs: STARTS_IN_MS, everyMs: 500, missing: `${url} never answered` },
+  );
+
+/** The clock a rehearsal goes by. */
+export type Clocked = {
+  /** The world's time, in milliseconds since the epoch. */
+  worldNow: () => number;
+  /**
+   * Sets the world's clock to `at`, going `rate` times as fast as the
+   * machine's, for the server and every page at once; answers with the beings
+   * that are out.
+   */
+  hurry: (at: number, rate?: number) => Promise<Life[]>;
+};
+
+/** What a rehearsal is played with. */
+export type Rig = Clocked & {
+  /** A new player's page, signed in as nobody else. */
+  player: () => Promise<PlayerPage>;
+};
+
+/**
+ * Runs `play` against the site's dev server and the cube's Worker, both this
+ * run's own, on a world born for it. A page that reports an error ends it.
+ */
+export async function rehearsed(
+  play: (rig: Rig) => Promise<void>,
+): Promise<void> {
+  const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-rehearsal-'));
+  const [workerLog, siteLog] = [
+    path.join(kept, 'worker.log'),
+    path.join(kept, 'site.log'),
+  ];
+  const processes: ChildProcess[] = [];
+  const pages: PlayerPage[] = [];
+  let browser: Browser | null = null;
+  // In groups of their own, they and the browser outlive a run cut short unless told.
+  const cutShort = (signal: NodeJS.Signals): void => {
+    for (const child of processes) stopped(child);
+    const gone = (): void => {
+      process.kill(process.pid, signal);
+    };
+    Promise.resolve(browser?.close()).then(gone, gone);
+  };
+  process.once('SIGINT', cutShort).once('SIGTERM', cutShort);
+  const failed = Promise.withResolvers<never>();
+  failed.promise.catch(() => null);
+  try {
+    if ((await isUp(SITE)) || (await isUp(CUBE_BACKEND))) {
+      throw new Error(
+        `${SITE} or ${CUBE_BACKEND} is taken: a rehearsal needs both`,
+      );
+    }
+    const worker = started(
+      'wrangler',
+      [
+        'dev',
+        path.join(
+          REPO_ROOT,
+          'src/cube-backend/scripts/lib/rehearsal-worker.ts',
+        ),
+        '--config',
+        path.join(REPO_ROOT, 'backends/cube/wrangler.jsonc'),
+        '--env',
+        'preview',
+        '--port',
+        new URL(CUBE_BACKEND).port,
+        '--persist-to',
+        path.join(kept, 'state'),
+        '--var',
+        `CUBE_SECRET:${SECRET}`,
+        '--show-interactive-dev-session=false',
+      ],
+      REPO_ROOT,
+      workerLog,
+    );
+    processes.push(worker);
+    const site = started(
+      'next',
+      ['dev', '--port', new URL(SITE).port],
+      path.join(REPO_ROOT, 'sites/vova'),
+      siteLog,
+    );
+    processes.push(site);
+    await Promise.all([
+      upBy(CUBE_BACKEND, worker, workerLog),
+      upBy(`${SITE}/cube`, site, siteLog),
+    ]);
+    const chromium = await launch(WEBGPU_FLAGS);
+    browser = chromium;
+    let clock: RehearsalClock = { real: 0, world: 0, rate: 1 };
+    const tabs: Tab[] = [];
+    const hurry: Rig['hurry'] = async (at, rate = 0) => {
+      clock = { real: Date.now(), world: at, rate };
+      const body = JSON.stringify(clock);
+      const answer = await fetch(`${CUBE_BACKEND}${REHEARSAL_PATH}`, {
+        method: 'POST',
+        body,
+      });
+      if (!answer.ok) throw new Error(await answer.text());
+      await Promise.all(
+        tabs.map(async (tab) =>
+          tab.evaluate(`window.hurry?.(${body})`, z.unknown()),
+        ),
+      );
+      return z.array(LIFE).parse(await answer.json());
+    };
+    await Promise.race([
+      play({
+        worldNow: () => readAt(clock, Date.now()),
+        hurry,
+        player: async () => {
+          const tab = await openTab(chromium, (message) => {
+            failed.reject(new Error(`A page failed: ${message}`));
+          });
+          await tab.send('Emulation.setDeviceMetricsOverride', {
+            ...VIEWPORT,
+            deviceScaleFactor: 1,
+            mobile: false,
+          });
+          tabs.push(tab);
+          const id = anyId();
+          const page = playerPage(tab, id, () => clock);
+          pages.push(page);
+          return page;
+        },
+      }),
+      failed.promise,
+    ]);
+  } catch (error) {
+    await Promise.allSettled(
+      pages.map(async (page, at) =>
+        page.shoot(path.join(REPO_ROOT, `tmp/cube/failed-${String(at)}.jpg`)),
+      ),
+    );
+    const said = fs.existsSync(workerLog)
+      ? fs.readFileSync(workerLog, 'utf8').slice(-4000)
+      : '';
+    process.stderr.write(`The Worker said:\n${said}\n`);
+    throw error;
+  } finally {
+    await browser?.close();
+    for (const child of processes) stopped(child);
+    // Both let go of their files a moment after they are told to.
+    await sleep(1000);
+    fs.rmSync(kept, { recursive: true, force: true });
+  }
+}

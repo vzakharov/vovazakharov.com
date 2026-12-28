@@ -1,10 +1,10 @@
 import type * as Phaser from 'phaser';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithTall } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
-import type { Tall } from '@/mushrooms/shared/lib/geometry';
 import type { Light } from '@/mushrooms/shared/lib/light';
 import {
   type Lit,
@@ -83,7 +83,7 @@ export type Shown<House = unknown> = Tapped &
   Selected &
   HouseShadowed<House> &
   // How far its tap area reaches above its foot, in world px at the opening eye.
-  Tall & {
+  WithTall & {
     /** When it was removed, and starts sinking; `Infinity` while it stands. */
     goneAt: number;
     /** Where the bed lays its foot out to paint it (`laidOf`), in world px. */

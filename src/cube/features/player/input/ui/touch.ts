@@ -30,7 +30,7 @@ type Finger = Point & {
 export type TouchBinding = CanDispose & {
   /** This frame's touch; the look and the tap accumulated since the last read. */
   read: () => Touched;
-  /** Whether the pointer last pressed on the target was a finger. */
+  /** Whether the pointer last pressed anywhere on the page, a dialog's button included, was a finger. */
   touching: () => boolean;
 };
 
@@ -48,9 +48,11 @@ export function bindTouch(target: HTMLElement): TouchBinding {
   let use = false;
   let fingered = false;
 
+  const onPress = ({ pointerType }: PointerEvent) => {
+    fingered = pointerType === 'touch';
+  };
   const onDown = (event: PointerEvent) => {
-    fingered = event.pointerType === 'touch';
-    if (!fingered) return;
+    if (event.pointerType !== 'touch') return;
     const { pointerId: id, clientX: x, clientY: y, timeStamp } = event;
     const finger = { id, x, y, landed: timeStamp, strayed: 0 };
     const { left, width } = target.getBoundingClientRect();
@@ -90,6 +92,8 @@ export function bindTouch(target: HTMLElement): TouchBinding {
     else look = null;
   };
 
+  // Caught on its way down, whoever stops it there.
+  globalThis.addEventListener('pointerdown', onPress, true);
   target.addEventListener('pointerdown', onDown);
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerup', onUp);
@@ -115,6 +119,7 @@ export function bindTouch(target: HTMLElement): TouchBinding {
     },
     touching: () => fingered,
     dispose() {
+      globalThis.removeEventListener('pointerdown', onPress, true);
       target.removeEventListener('pointerdown', onDown);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerup', onUp);

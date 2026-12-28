@@ -1,0 +1,197 @@
+\section{Results}
+
+\subsection{How many copies can the receiver hear?}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Damage and repair with ordinary activations, on 3,066 predicted
+    tokens. Mean \textpm{} standard deviation over random draws of which machines
+    are hit.}
+  \label{tab:ordinary}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Perplexity & Draws \\
+    \midrule
+    \rows{ordinary}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{sweep}
+  \alttext{Two line charts of the share of machines dead, from 0 to 50 percent,
+    against correct next tokens on the left and agreement with the healthy model
+    on the right. With three copies, averaging survivors and homeostasis give
+    similar accuracy through 30 percent dead. At 40 and 50 percent,
+    homeostasis scores higher. Dividing by three falls off much earlier.}
+  \caption{Accuracy and agreement as more machines die. Averaging survivors
+    assumes their identities are known. The other curves need no such list.
+    Means over five draws at 30\% and three at the other nonzero rates.}
+  \label{fig:sweep}
+\end{figure}
+
+Table~\ref{tab:ordinary} gives the results with ordinary activations, and
+Figure~\ref{fig:sweep} shows how they change with the share of dead machines.
+With one copy of everything, losing 30\% of machines all but destroys the model.
+With three copies the chance of losing a whole piece is only
+$0.3^3 = 0.027$. Yet a receiver that divides by three hears some neurons
+at full volume, some at two thirds and some at a third. Accuracy falls
+from 35.3\% to 17.1\%.
+
+The same five draws give 34.1\% when receivers average just the survivors.
+That leaves exactly the same pieces missing. Much of the damage at this
+failure rate comes from turning down the pieces that remain. With ordinary
+activations the list need not come from outside. Every live copy sends a
+value for every token, so a receiver can average the ones that arrive, once
+it has decided to stop waiting. A spiking unit may have nothing to say, and
+then its silence tells the receiver nothing.
+
+Homeostasis gives 33.4\% without a list of survivors. It needs a record of
+usual activity and a chance to recalibrate after damage. At 50\% dead,
+the mean over three draws is 19.2\% with homeostasis and 11.3\% when
+averaging survivors. Both are well below the healthy model. A missing
+piece stays silent at any gain.
+
+\subsection{Lying machines}
+
+Three copies already blunt a lie, since two honest copies dilute it.
+Weighting copies by how they vary together does better here. With 10\% of
+machines sending shifted activity, it raises accuracy from 30.2\% to
+33.7\% and agreement from 60.5\% to 78.6\%. At 30\% the rule still helps
+but accuracy reaches only 21.4\%. By then two or three copies lie for
+about a fifth of the pieces. The shifts can carry future information,
+so these scores cannot tell us how well the rule handles delayed messages
+during generation.
+
+\subsection{Pieces gone for good}
+
+When no copy survives, there is nothing left to turn up. The rest of the layer
+can still learn to say what the missing neurons used to say. After losing 30\%
+of its pieces for good, the model recovers from 5.8\% accuracy to 28.6\% through one regression step per layer, using statistics gathered while it
+was healthy. No layer is told about the others, and no error signal passes
+between them.
+
+\subsection{Spikes at rest}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The spiking network once every message has arrived, on 3,066
+    predicted tokens. With machines dead, every piece has three copies.}
+  \label{tab:settled}
+  \begin{tabular}{lrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Draws \\
+    \midrule
+    \rows{settled}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We varied the number of spikes assigned to the calibration percentile.
+It sets the size of a spike and leaves larger counts possible. On a
+320-token sample, 7 gives 28.6\% correct and 61.3\% agreement, 15 gives
+34.6\% and 88.7\%, and 31 gives 35.2\% and 90.9\%. On the larger sample
+the setting of 15 comes within 0.3 percentage points of ordinary accuracy
+(Table~\ref{tab:settled}) and picks the same token 87\% of the time.
+
+Dead machines hurt the spiking network somewhat less than the ordinary one. A
+dead machine sends no spikes, and in this code silence means ``at my usual
+level,'' while a missing ordinary activation reads as zero. Homeostasis
+repairs both to about the same point. Averaging the known survivors gives
+34.3\% correct, against 33.8\% with homeostasis, and agrees with the healthy
+model a little more often on each of the five masks.
+
+\subsection{Spikes in flight}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The spiking network with messages in flight, delayed at random by one
+    to three rounds, on 318 predictions per draw. Messages are counted per
+    unit and input token before copying or dropping. The first three draws
+    use the same text across conditions with at least three draws. Runs are
+    cut off after 100 rounds, or 400 for one spike per round.}
+  \label{tab:swarms}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & Correct (\%) & Agreement (\%) & Rounds & Messages & Draws \\
+    \midrule
+    \rows{swarms}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{course}
+  \alttext{A line chart of agreement with the healthy model over 100 rounds, for four
+    configurations. With nothing lost it climbs to just under 90 percent and stops
+    there. With 10 percent of messages lost, running totals end a few points lower,
+    increments with a leak and homeostasis end just above half, and plain increments end
+    near a quarter.}
+  \caption{Agreement with the healthy model round by round, averaged over draws.
+    Every configuration that loses messages has three copies.}
+  \label{fig:course}
+\end{figure}
+
+\paragraph{Without loss.}
+With one spike per round, the network reaches the cutoff still talking.
+In round 400 it sends some 670,000 spikes,
+and it has sent 47.7 spikes per unit and token for a net count of 1.7
+in absolute value. A few units have unusually far to go. One first-layer
+MLP neuron needs 627 spikes in the layered calculation. Reaching that
+count one spike at a time would take at least 627 rounds.
+
+Letting a message carry a burst fixes this. The network falls silent after 74
+rounds. The last message leaves in round 70. This is the upper bound for
+unlimited bursts in this network, with the first update in round one
+and at most three rounds for each of the 23 hops between groups.
+
+On a 47-token passage the final logits match the layer-by-layer calculation
+exactly in one run. We also tested sensitivity to rounding on the first
+320 tokens. Adding random noise to the resting levels, with standard
+deviations from a ten-millionth to a hundred-thousandth of a spike, gave
+86.5\% to 89.6\% agreement with the healthy model across nine layered runs.
+This tests sensitivity to the thresholds. A direct test of order would
+hold them fixed and change only the delivery schedule.
+
+\paragraph{With loss.}
+With increments and 10\% message loss, accuracy falls to 12.0\% with
+three copies and to 1.5\% with a single copy. A unit speaks early, on
+incomplete information, and may take a spike back later.
+When a take-back is lost, the premature claim stays in the receiver's count
+for the rest of the run. Errors that would cancel in a lossless network
+accumulate.
+
+We tried letting both ends forget 5\% of their counts per round, together
+with homeostasis. Old errors fade, but a leaky count has to be topped up.
+The network is still sending at the cutoff, has sent nearly four times as
+many messages as plain increments, and agrees with the healthy model
+55.5\% of the time. This run cannot separate the effects of the two changes.
+
+The remedy that works is to change the message. A unit that would have said ``one
+more'' says ``I am at 14,'' and receivers keep the latest total they heard from
+each copy, using the sending round to discard older updates. A later total
+repairs a loss if it gets through. With 10\% of messages lost, three copies
+give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
+dead as well, dividing by three leaves 20.6\%. Homeostasis brings that to
+28.6\%, and averaging the known survivors to 30.4\%, where the healthy model
+has 32.6\% (Table~\ref{tab:swarms}, Figure~\ref{fig:course}). Knowing the
+survivors does better than homeostasis on each of the five draws, by 2 to 10
+predictions out of 318.
+
+The receiver can do without both. Every copy of a neuron reports the same
+total, so there is no need to average them. It can keep one record per neuron
+and overwrite it with the newest total from any copy. A dead copy then takes
+nothing away, and an update is missed only if every living copy's message is
+lost. On the same five draws this gives 30.4\% accuracy and 72.8\% agreement,
+about the same as averaging the known survivors. With no machines dead it
+raises agreement from 83.1\% to 87.3\%, close to the 87.8\% of bursts with
+nothing lost.
+
+This rule believes whoever spoke last, so a single lying copy could mislead it.
+It also relies on the copies agreeing, which in this simulation they always do.

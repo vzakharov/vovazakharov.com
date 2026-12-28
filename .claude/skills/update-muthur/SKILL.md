@@ -86,9 +86,11 @@ them:
 1. **Every path the record discusses is named literally**, in backticks, from
    the repo root. Step 3 answers "does the record say anything about `P`?" with
    `grep -F`, and a path named only by description reads as unmentioned — taken
-   as is — so its next source change gets ported over the local version. **The
-   name is the source's**: a path renamed on adoption is recorded under the
-   spelling the source's log uses, the local name beside it.
+   as is — so its next source change gets ported over the local version. That
+   holds for a file inside a directory the record discusses: an edited one is
+   named itself, since the directory's entry does not tell it from its verbatim
+   siblings. **The name is the source's**: a path renamed on adoption is
+   recorded under the spelling the source's log uses, the local name beside it.
 2. **A decline reads as a decline**, its reason a condition in the present tense
    — _no test suite to dispatch_, _no production datastore_ — because most
    conditions can flip, and **every sync re-reads them** to re-offer a path
@@ -178,6 +180,19 @@ is shaped that way — and why never `--depth` — is in the script's comments.
 nothing is. **Bash `cwd` resets between calls in this harness** — chain
 `cd <clone> && …`, or use `git -C`, in every command that needs to be inside it.
 
+**Then settle what the record leaves out**, before any triage relies on it:
+
+```bash
+python3 scripts/muthur-unrecorded.py tmp/muthur-source
+```
+
+It lists each file that differs from the source as of `lastSyncedSha` and that
+the record does not name: an edit made here, or a source change a sync skipped,
+since the record was last written. Give each its reason in the record, from
+`git log -- <path>` or from that sync's PR, in a commit of its own, ahead of the
+ports. A difference with no reason worth keeping goes back to the source's
+version instead.
+
 ### Step 3 — Build the candidate set
 
 ```bash
@@ -243,8 +258,8 @@ substance before relaying it**: an operator who solved the same thing earlier,
 in their own words, has nothing left to do, and a config without the name the
 paragraph quotes can still hold the thing it names. What the paragraph still
 gates on the operator goes to them once, in the sync's report and in its terms,
-and § "Offered at session start"'s never-chase rule holds for it as it does for
-the sync.
+and `@.claude/skills/update-muthur/offer.md`'s never-chase rule holds for it as
+it does for the sync.
 
 **The source's fix may not be this repo's fix.** Split a commit's rationale
 before deciding: one commit can carry a change that addresses a defect this repo
@@ -292,7 +307,7 @@ vocabulary and file layout.
 **A path the record never mentions is the exception**: its local copy is the
 source's, so `git merge-file <local> <base> <new>` — the base and new being the
 commit's parent and own version of the file, read out with `git show` — lands
-the change, and a conflict marks a local edit the record should have named.
+the change, and a conflict marks an earlier source change that was skipped.
 
 **`.claude/model-capabilities.md` is merged by lesson, never ported or
 skipped.** Each repo's copy holds what its own delegations and reviews taught,
@@ -370,38 +385,8 @@ Step 4 — not a quality pass quietly diverging it.
 
 ## Offered at session start
 
-A `SessionStart` hook runs `scripts/muthur-sync.sh nudge`. When the source has
-moved past the trunk's watermark and nobody holds a fresh lock, it prints the
-commit titles, the changed files marked `here` or `not here`, and the rules for
-making the offer. A lock over a day old is printed instead, with its holder and
-session link, for the operator to decide on; only their say-so makes
-`claim --takeover` right.
-
-**The nudge is an offer, not a sync.** Nothing is read or claimed before the
-operator says yes, so an offer nobody answers holds nothing. The price is that a
-parallel session may claim the sync in between: a claim that exits 3 after the
-yes means saying who holds the lock and dropping the offer.
-
-**So the lock is re-checked right before the offer is made**, because hours can
-pass between nudge and offer. The check is the
-`git ls-remote origin refs/heads/muthur-sync-lock-<lastSyncedSha:0:12>` the
-nudge prints, and it claims nothing. Any output means the sync was claimed, or
-landed and left its lock behind: drop the offer, and tell the operator nothing
-of it or of the check.
-
-**The operator hears of a sync once, and is never chased about it.** Once made,
-the offer is not repeated, reminded of, or called still open — in a later reply
-or a handoff report — whether it was declined or left unanswered. "Once" spans a
-relay chain: a relayed session gets its own nudge, so the summary handing it
-over says the offer was made, and that session makes none.
-
-**On yes, the sync gets a session of its own.** `scripts/muthur-sync.sh claim`
-first, so nobody takes the lock while the session starts. Then, where
-`create_session` exists, spawn one on this repo with the prompt
-`/update-muthur claimed` and the title `🔄 muthur → <repo>`, `<repo>` being this
-repo's name without its owner: an operator syncing several adopters otherwise
-gets a session list of identical titles. Elsewhere, hand the operator that
-command to paste into one.
+`@.claude/skills/update-muthur/offer.md` is how a session handles the nudge a
+`SessionStart` hook prints when the source has moved.
 
 ## Add what the next sync teaches you
 

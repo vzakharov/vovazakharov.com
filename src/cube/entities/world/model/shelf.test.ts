@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { eastKind, southKind } from './doorways';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 import { holeQuarter, type Quarter } from './hole';
 import { maze, type RolledMaze } from './maze';
 import { PILL_LENGTH } from './pill';
 import { plant } from './plant';
 import { counterRandom } from './plant.test-kit';
-import { type Room, roomsAcross } from './room';
+import type { Room } from './room';
 import { pillOn, type Shelf, shelfFaces, shelfOf, takenIn } from './shelf';
+import { eastKind, southKind } from './wall-kinds';
 
 const FLOORS = 6;
 

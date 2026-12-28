@@ -85,10 +85,10 @@ items:
     text: 'Touch, which the cube had none of (touch.ts): the left half is a stick where the finger lands, the right half looks, a short tap is E. Sensitivity and the stick’s radius are constants at the top, to tune if a phone feels off'
   - id: intro-drowsy-stored-pace
     type: sticky
-    updated: [2026-11-15T09:59:00.000Z, agent:cube]
+    updated: [2026-12-25T19:30:00.000Z, agent:cube]
     box: [8164, 6580, 280, blue]
     icon: 💾
-    text: 'Run or walk by default is remembered in localStorage under `cube.runsUnheld` (`run`/`walk`), a format that outlives the branch. Where storage is refused (a private window) the player walks, as the first time, with no word: a silent fallback Vova approved (“oh, they’ll survive”)'
+    text: 'Run or walk by default is remembered in the browser with the map, and in Drive too for whoever is signed in. Where storage is refused (a private window) the player walks, as the first time, with no word: a silent fallback Vova approved (“oh, they’ll survive”)'
   - id: intro-drowsy-world-rule
     type: sticky
     updated: [2026-11-15T09:59:00.000Z, agent:cube]

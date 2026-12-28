@@ -3,10 +3,18 @@ import { cross3, dot3, type Vec3 } from '@/gpu/shared/view';
 import type { Surface } from '@/cube/shared/lib/surface';
 
 import { box, face, type Quad } from './quad';
-import { isRoom, type Room } from './room';
+import { isRoom, type Room, type Step } from './room';
 
 /** The wall a doorway is cut in: the east (`isEast`) or south wall of `n`, `x`, `y`. */
 export type DoorWall = Room & { isEast: boolean };
+
+/** The wall of `room` across `step`. */
+export const wallAcross = ({ n, x, y }: Room, [dx, dy]: Step): DoorWall => ({
+  n,
+  x: dx < 0 ? x - 1n : x,
+  y: dy < 0 ? y - 1n : y,
+  isEast: dx !== 0,
+});
 
 /** Whether `wall` stands between two rooms of its floor, not on its edge or past it. */
 export const isInnerWall = ({ n, x, y, isEast }: DoorWall): boolean =>

@@ -36,3 +36,8 @@ export function createDepthTarget(device: GPUDevice): DepthTarget {
     },
   };
 }
+
+/** What draws into a pass somebody else began. */
+export type PassDrawer = CanDispose & {
+  draw: (pass: GPURenderPassEncoder) => void;
+};

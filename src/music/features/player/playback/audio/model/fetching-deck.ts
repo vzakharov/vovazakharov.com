@@ -1,6 +1,6 @@
+import { fetchOk } from '@/kernel/shared/http';
 import { pick } from '@/kernel/shared/lib/collections';
 import { errorClass } from '@/kernel/shared/lib/error-class';
-import { fetchOk } from '@/kernel/shared/lib/fetch-ok';
 import type { Sourced, WithUrl } from '@/kernel/shared/typings';
 
 import {

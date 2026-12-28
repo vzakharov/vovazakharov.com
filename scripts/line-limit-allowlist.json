@@ -1,15 +1,12 @@
 {
   ".claude/costs/lib/orientation.py": 420,
-  ".claude/costs/report.py": 420,
   ".claude/costs/test_estimate.py": 526,
   ".claude/costs/test_pricing.py": 585,
   ".claude/rules/content.md": 426,
-  ".claude/skills/update-muthur/SKILL.md": 410,
   "CLAUDE.md": 434,
   "scripts/masd-check.test.ts": 470,
   "scripts/type-overlap-check.README.md": 403,
   "sites/vova/public/case-studies/playgram.md": 631,
-  "src/blog/shared/content/documents.ts": 405,
   "src/kernel/scripts/transcribe.py": 421,
   "src/mushrooms/entities/flower/ui/flower-layout.ts": 446,
   "src/mushrooms/entities/insect/model/insect-steering.test.ts": 402,
@@ -40,7 +37,7 @@
   "src/mushrooms/widgets/map/view/ui/map-view.ts": 445,
   "src/music/scripts/song-intake/spectrogram.py": 402,
   "src/origami/shared/fold/mesh.ts": 492,
-  "src/shell/app/styles/prose.scss": 493,
+  "src/shell/app/styles/prose.scss": 456,
   "src/unsquatted/pages/home/field-tools/lib/share-card.ts": 504,
   "src/unsquatted/pages/home/picks/model/picks.yaml": 2121
 }

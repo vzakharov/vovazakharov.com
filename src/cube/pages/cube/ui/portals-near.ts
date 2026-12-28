@@ -56,14 +56,26 @@ const wallIn = ({ n }: Room, { x, y, isEast }: KeptWall): DoorWall => ({
 /** The search for portals near rooms, and its end. */
 type NearSearch = { near: PortalsNear; dispose: () => void };
 
+let searcher: Worker | null = null;
+
+/**
+ * The page's one search worker, started at the first call: a page left open
+ * past the next deploy has all its scripts by then, and never asks for one the
+ * deploy took away.
+ */
+const theSearcher = (): Worker =>
+  (searcher ??= new Worker(new URL('portals-near-worker.ts', import.meta.url), {
+    type: 'module',
+  }));
+
 /**
  * The portal door within `reach` of each room `near` is asked about: from
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
  * `world` kept as the seed and its `portalLaw` together, else searched for in
  * a worker and kept — so one browser searches around a room once, and a
- * re-planted world or a changed law starts blank. A room
- * is unknown until its answer is in. A browser that keeps nothing searches
- * again on each page load; `onError` hears a search that failed.
+ * re-planted world or a changed law starts blank. A room is unknown until its
+ * answer is in. A browser that keeps nothing searches again on each page load;
+ * `onError` hears a search that failed.
  */
 export function openPortalsNear(
   world: string,
@@ -72,8 +84,10 @@ export function openPortalsNear(
 ): NearSearch {
   const lawful = `${world} ${portalLaw(maze(world))}`;
   const known = new Map<string, DoorWall | null>();
-  const asked = new Set<string>();
-  let worker: Worker | null = null;
+  const begun = new Set<string>();
+  const worker = theSearcher();
+  /** This search's own way to the worker, which others ask too. */
+  const { port1: asking, port2: asked } = new MessageChannel();
   let keeps = true;
   const database = openKept(DATABASE, (opened) => {
     opened.createObjectStore(NEAR, {
@@ -121,30 +135,25 @@ export function openPortalsNear(
     await committed(store.transaction);
   };
 
-  const spawned = (): Worker => {
-    const started = new Worker(
-      new URL('portals-near-worker.ts', import.meta.url),
-      { type: 'module' },
-    );
-    started.addEventListener('message', (event: MessageEvent<NearAnswer>) => {
-      const found = event.data;
-      if ('failed' in found) {
-        onError(new Error(`portal search: ${found.failed}`));
-        return;
-      }
-      known.set(roomKey(found.room), found.wall);
-      keep(found.room, found.wall).catch(refused);
-    });
-    started.addEventListener('error', (event) => {
-      onError(new Error(`portal search: ${event.message}`));
-    });
-    return started;
+  const failed = (event: ErrorEvent): void => {
+    onError(new Error(`portal search: ${event.message}`));
   };
+  worker.addEventListener('error', failed);
+  worker.postMessage(asked, [asked]);
+  asking.addEventListener('message', (event: MessageEvent<NearAnswer>) => {
+    const found = event.data;
+    if ('failed' in found) {
+      onError(new Error(`portal search: ${found.failed}`));
+      return;
+    }
+    known.set(roomKey(found.room), found.wall);
+    keep(found.room, found.wall).catch(refused);
+  });
+  asking.start();
 
   const search = (room: Room): void => {
-    worker ??= spawned();
-    const asking: NearAsked = { room, seed: world, reach };
-    worker.postMessage(asking, []);
+    const question: NearAsked = { room, seed: world, reach };
+    asking.postMessage(question, []);
   };
 
   const recalled = async (room: Room): Promise<void> => {
@@ -163,8 +172,8 @@ export function openPortalsNear(
     near: (room) => {
       const key = roomKey(room);
       if (known.has(key)) return known.get(key);
-      if (!asked.has(key)) {
-        asked.add(key);
+      if (!begun.has(key)) {
+        begun.add(key);
         recalled(room).catch((error: unknown) => {
           onError(asError(error));
         });
@@ -172,7 +181,8 @@ export function openPortalsNear(
       return known.get(key);
     },
     dispose: () => {
-      worker?.terminate();
+      worker.removeEventListener('error', failed);
+      asking.close();
     },
   };
 }

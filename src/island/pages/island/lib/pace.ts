@@ -68,8 +68,12 @@ export function speedText(speed: number): string {
   return `${speed.toFixed(1)} m/s (${(speed * KMH_PER_MPS).toFixed(0)} km/h)`;
 }
 
+/** The same rolling frame rate in the corner and the diagnostics panel. */
+export const frameRateText = (frameMs: number): string =>
+  frameMs > 0 ? `${(1000 / frameMs).toFixed(0)} fps` : '…';
+
 /** The pace's rows in the diagnostics panel. */
 export const paceFields = ({ frameMs, speed }: PaceShown) => [
   `speed ${speedText(speed)}`,
-  `frame ${frameMs.toFixed(1)} ms, ${(1000 / frameMs).toFixed(0)} fps (mean of ${String(FRAME_WINDOW)})`,
+  `frame ${frameMs.toFixed(1)} ms, ${frameRateText(frameMs)} (mean of ${String(FRAME_WINDOW)})`,
 ];

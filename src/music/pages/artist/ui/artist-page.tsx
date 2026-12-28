@@ -89,7 +89,7 @@ export function ArtistPage({ artist, locale }: ArtistPageProps) {
           kind={copy.kind.artist}
           title={name}
           {...{ gloss, size }}
-          {...pick(text, 'markdown')}
+          {...pick(text, 'authored')}
         >
           <HookLine>{text.hook}</HookLine>
         </CatalogueHeader>

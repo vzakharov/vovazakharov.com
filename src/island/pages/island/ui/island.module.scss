@@ -132,6 +132,19 @@
   }
 }
 
+.frameRate {
+  @include glass;
+
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  padding: 4px 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
 // The diagnostics panel, top left on the same glass, a field a row, and as the
 // hint, taking no pointer but its button and a refused copy's link, so a drag
 // starting on it still reaches the scene.

@@ -7,12 +7,11 @@ import {
 } from '@/gpu/shared/view';
 
 import { CUBE_METRES, yawToRoom } from '@/cube/shared/cube-boundary';
+import { FOV_Y } from '@/cube/shared/lib/body';
 import { toCube, toWorld } from '@/cube/entities/island';
 import type { Gazing, Outside } from '@/cube/entities/world';
 import { FAR_METRES } from '@/cube/widgets/outdoors';
 
-/** Vertical field of view, in radians. */
-const FOV_Y = (70 * Math.PI) / 180;
 /**
  * Clip planes in room sides of a whole person's floor: nearer than a hole's
  * side, and as far as the eye's sight reaches, which builds no room past
@@ -21,9 +20,13 @@ const FOV_Y = (70 * Math.PI) / 180;
 const NEAR = 0.004;
 export const FAR = 24;
 
+/** How much a screen `aspect` wide per unit of height shows to each side, per unit ahead. */
+export const halfAcrossOf = (aspect: number): number =>
+  Math.tan(FOV_Y / 2) * aspect;
+
 /** The field of view across a screen `aspect` wide per unit of height, in radians. */
 export const acrossOf = (aspect: number): number =>
-  2 * Math.atan(Math.tan(FOV_Y / 2) * aspect);
+  2 * Math.atan(halfAcrossOf(aspect));
 
 /** Where the eye looks: yaw from east towards south, pitch up. */
 export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {
@@ -35,20 +38,21 @@ export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {
  * The view-projection of an eye at `eye` in the frame the mesh was built in,
  * looking where `gaze` looks, onto a screen `aspect` wide per unit of height;
  * `unit` is a whole person's room side in that frame times the eye's scale.
- * `roll` is radians the head is tipped clockwise about its gaze, and `far`
- * the far plane in the frame's units, where sight alone is too near. Depth is
- * reversed, which keeps its precision where a floor's slab meets the tops of
- * the walls beneath it, rooms away.
+ * `roll` is radians the head is tipped clockwise about its gaze, `far` the far
+ * plane in the frame's units, where sight alone is too near, and `fov` the
+ * vertical field of view, where it is not the eye's. Depth is reversed, which
+ * keeps its precision where a floor's slab meets the tops of the walls beneath
+ * it, rooms away.
  */
 export const viewProjection = (
   gaze: Gazing,
   eye: Vec3,
   aspect: number,
   unit: number,
-  { roll = 0, far = FAR * unit } = {},
+  { roll = 0, far = FAR * unit, fov = FOV_Y } = {},
 ): Float32Array =>
   multiply(
-    perspective(FOV_Y, aspect, NEAR * unit, far),
+    perspective(fov, aspect, NEAR * unit, far),
     lookAlong(eye, forward(gaze), roll),
   );
 

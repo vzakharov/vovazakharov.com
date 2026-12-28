@@ -1,5 +1,18 @@
 import { chance, CYCLE, dying, filterOf, noiseOf, samplesIn } from '../../dsp';
 
+/** How loud a room's own sounds are mixed. */
+export const ROOM_LEVELS = {
+  /** The whole mix. */
+  mix: 0.8,
+  hum: 0.05,
+  /** The air at `sound.air` of 1. */
+  air: 0.16,
+  /** The room tone's share that goes through the reverb beside its dry self. */
+  toneReverb: 0.5,
+  /** The reverb's return. */
+  reverb: 2.5,
+} as const;
+
 /** Seconds a room's hum and its air each loop over. */
 const HUM_SECONDS = 2;
 const AIR_SECONDS = 4;

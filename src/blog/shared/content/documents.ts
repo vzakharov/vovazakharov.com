@@ -2,7 +2,6 @@ import 'server-only';
 
 import matter from 'gray-matter';
 import fs from 'node:fs';
-import path from 'node:path';
 
 import { pageFile, type SiteId } from '@/kernel/shared/config';
 import {
@@ -23,6 +22,12 @@ import type {
   WithFileName,
 } from '@/kernel/shared/typings';
 
+import {
+  collectionFile,
+  documentFileName,
+  readSource,
+  withoutMarkup,
+} from './authored-files';
 import {
   collectionAssetUrl,
   collectionDir,
@@ -90,13 +95,13 @@ export type ContentDocument<F extends BaseFrontmatter = BaseFrontmatter> =
 /** The collection a body's relative links resolve in, and the file they resolve beside. */
 export type FileInCollection = WithCollectionId & WithFileName;
 
-/** Where the authored markdown is served. */
-export type ServedMarkdown = { markdown: DocumentFile };
+/** Where a document is served in the form it was written in. */
+export type ServedAsAuthored = { authored: DocumentFile };
 
 /** What the pipeline reads to compile a body. */
 export type ProseSource = FileInCollection &
-  ServedMarkdown & {
-    /** The markdown body with the frontmatter block removed. */
+  ServedAsAuthored & {
+    /** What is under the frontmatter. */
     body: string;
   };
 
@@ -169,7 +174,7 @@ type ParsedFileName = WithOptionalLocale &
   };
 
 /**
- * Splits `<slug>[.<variant>][.<locale>].md` into its parts. A trailing segment
+ * Splits `<slug>[.<variant>][.<locale>].<markup>` into its parts. A trailing segment
  * that is not a known variant stays part of the slug, so `foo.bar.md` is the
  * document `foo.bar` rather than a variant nobody declared. A locale suffix is
  * read only in a translated collection, where every file names its language
@@ -180,7 +185,7 @@ function parseFileName(
   fileName: string,
 ): ParsedFileName {
   const translated = isTranslated(collection);
-  const bare = fileName.replace(/\.md$/, '');
+  const bare = withoutMarkup(collection, fileName);
   const { stem, locale } = translated ? splitLocale(bare) : { stem: bare };
   const variant = VARIANTS.find((candidate) => stem.endsWith(`.${candidate}`));
   const name = variant
@@ -198,21 +203,6 @@ function parseFileName(
   return { ...name, locale, translation: locale === DEFAULT_LOCALE };
 }
 
-/** The file one locale's reading of a document is in. */
-function documentFileName(
-  collection: CollectionId,
-  name: string,
-  locale?: Locale,
-): string {
-  return isTranslated(collection)
-    ? `${name}.${locale ?? DEFAULT_LOCALE}.md`
-    : `${name}.md`;
-}
-
-function collectionFile(collection: CollectionId, fileName: string): string {
-  return path.join(collectionDir(collection), fileName);
-}
-
 /**
  * A file's frontmatter, read by `schema`, and the body under it. `complete`
  * fills in what the file leaves to another — a translation's original.
@@ -223,9 +213,7 @@ function readMatter<F>(
   schema: FrontmatterReader<F>,
   complete: (data: Record<string, unknown>) => unknown = (data) => data,
 ): { frontmatter: F; content: string } {
-  const raw = fs.readFileSync(collectionFile(collection, fileName), {
-    encoding: 'utf8',
-  });
+  const raw = readSource(collection, fileName);
 
   // Naming the file is the whole point of the rethrow: a build failure has to
   // say which document is malformed, and neither the YAML parser nor the
@@ -255,6 +243,7 @@ function readDocument<F extends BaseFrontmatter>(
   // The card is one for every language, so it sits at the locale-less route.
   const cardRoute = documentRoute(id, slug, variant);
   const route = documentRoute(id, slug, variant, locale);
+  const { authoredIn } = COLLECTIONS[id];
 
   return {
     collection: id,
@@ -264,13 +253,17 @@ function readDocument<F extends BaseFrontmatter>(
     frontmatter,
     body: content,
     fileName,
-    markdown: pageFile(
-      collectionAssetUrl(id, fileName.replace(/\.md$/, '')),
-      'md',
+    authored: pageFile(
+      collectionAssetUrl(id, withoutMarkup(id, fileName)),
+      authoredIn,
     ),
     route,
     ...resolveOgImage(id, cardRoute, frontmatter.ogImage),
-    ...resolveCardImage(id, frontmatter.cardImage ?? firstImage(content)),
+    ...resolveCardImage(
+      id,
+      frontmatter.cardImage ??
+        (authoredIn === 'md' ? firstImage(content) : undefined),
+    ),
   };
 }
 
@@ -296,7 +289,9 @@ export function listDocuments<F extends BaseFrontmatter>(
 ): Array<ContentDocument<F>> {
   const fileNames = fs
     .readdirSync(collectionDir(collection.id))
-    .filter((fileName) => isDocumentFile(fileName));
+    .filter((fileName) =>
+      isDocumentFile(fileName, COLLECTIONS[collection.id].authoredIn),
+    );
 
   if (isTranslated(collection.id)) assertTranslated(fileNames);
 
@@ -373,7 +368,7 @@ export function loadProse<F>(
     frontmatter,
     body: content,
     fileName,
-    markdown: pageFile(collectionAssetUrl(collection, name), 'md'),
+    authored: pageFile(collectionAssetUrl(collection, name), 'md'),
   };
 }
 

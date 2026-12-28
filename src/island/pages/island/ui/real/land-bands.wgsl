@@ -24,6 +24,8 @@ struct LandBands {
   colour: vec3f,
   /// How much of it is bare dry sand the wind ripples, 0 none.
   rippled: f32,
+  stone: f32,
+  wet: f32,
 }
 
 /// `ground` with the height its bands are told by and their borders' noise.
@@ -53,11 +55,7 @@ fn landBands(told: LandGround) -> LandBands {
 
   let belt = ground.belt;
   let wooded = woodedOf(ground);
-  // The temperate meadow by its share, the other belts' ground by theirs.
-  let low =
-    lowlandOf(ground) * belt.temperate + belt.ground * mottledBy(
-      LandParts(0.07, 0.06, 0.05, 0.0, 0.0, 0.0, 0.05, 0.05, 0.0, 0.0),
-    );
+  let low = lowlandOf(ground);
   let stone = rockOf(ground, upland, mountain);
   let snow = snowOf(ground);
   let beach = beachOf(ground, ground.sand * (1.0 - wooded.a * 0.85));
@@ -95,17 +93,28 @@ fn landBands(told: LandGround) -> LandBands {
       0.5,
       raggedBy(LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.1, 0.0, 0.0)),
     );
+  let wet =
+    1.0 - edgeBy(
+      level,
+      0.18,
+      1.35,
+      raggedBy(LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.22, 0.19, 0.1, 0.035)),
+    );
   return
     LandBands(
       mix(
         mix(
-          ground.stops,
+          ground.stops * mottledBy(
+            LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.09, 0.09, 0.14, 0.14),
+          ),
           mix(snowed, beach.colour, beach.sand),
           smoothstep(0.5, 4.0, level),
         ),
         stone.rgb * mix(WET_ROCK, 1.0, smoothstep(0.2, DRY_BY, level)),
         shore,
-      ),
+      ) * (1.0 - wet * 0.32),
       beach.sand * beach.bare * smoothstep(1.5, 4.0, level) * (1.0 - shore),
+      max(shore, stone.a * (1.0 - snow) * (1.0 - beach.sand)),
+      wet,
     );
 }

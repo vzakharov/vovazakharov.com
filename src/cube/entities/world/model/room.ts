@@ -1,3 +1,5 @@
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 /** A room's place on its floor's grid, by BigInt index: `x` east, `y` south. */
 export type Cell = { x: bigint; y: bigint };
 
@@ -10,14 +12,37 @@ export type Room = Cell & Floored;
 /** A thing of one room: a pill taken in it, a sign hung in it. */
 export type InRoomOf = { room: Room };
 
-/** How many rooms floor `n` has along each side. */
-export const roomsAcross = (n: number): bigint => 1n << BigInt(n - 1);
-
 /** Whether `(x, y)` is a room of floor `n`. */
 export const isRoom = (n: number, x: bigint, y: bigint): boolean => {
   const rooms = roomsAcross(n);
   return x >= 0n && y >= 0n && x < rooms && y < rooms;
 };
 
+/** The four steps to a neighbour, clockwise seen from above: east first. */
+export const STEPS = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+] as const;
+export type Step = (typeof STEPS)[number];
+/** Something on one side of a room. */
+export type Sided = { step: Step };
+
+/** The room one step from `room` towards `[dx, dy]`. */
+export const stepped = ({ n, x, y }: Room, [dx, dy]: Step): Room => ({
+  n,
+  x: x + BigInt(dx),
+  y: y + BigInt(dy),
+});
+
 /** A key naming one room, for sets and maps of rooms. */
 export const roomKey = ({ n, x, y }: Room): string => `${n}/${x}/${y}`;
+
+/** The room `key` names, a `roomKey` or one the wire's `ROOM_KEY` let through. */
+export function roomAt(key: string): Room {
+  const [n, x, y] = key.split('/');
+  if (n === undefined || x === undefined || y === undefined)
+    throw new Error(`Not a room's key: ${key}`);
+  return { n: Number(n), x: BigInt(x), y: BigInt(y) };
+}

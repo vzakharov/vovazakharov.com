@@ -16,10 +16,41 @@ const DECK_EXTINCTION = 0.03;
 /// the knobs' own width, so a knob is a bulge rather than a hair.
 const HEAP_BILLOWS = 180.0;
 
+/// Height of the connected part of the cloud. A low sheet fills much
+/// of its layer. Deep convection leaves room above it for towers.
+fn bankTop(depth: f32, lift: f32) -> f32 {
+  return min(0.72 * depth, 2400.0) * lift;
+}
+
+const BASE_RAMP = 120.0;
+
+fn rimDensity(surface: f32) -> f32 {
+  return smoothstep(60.0, 250.0, surface);
+}
+
+/// A broad bank is more porous than the towers inside it. Water
+/// accumulates toward the centre and in the level, closed decks.
+fn bankDensity(lift: f32, flat: f32) -> f32 {
+  return (0.025 + 0.065 * lift) * (1.0 + 1.6 * flat);
+}
+
 /// The integral of \`smoothstep(0, 1, x)\` from 0 to \`x\`.
 fn smoothArea(x: f32) -> f32 {
   let c = clamp(x, 0.0, 1.0);
   return c * c * c * (1.0 - 0.5 * c) + max(x - 1.0, 0.0);
+}
+
+/// Optical depth before the weather's density multiplier. The base
+/// ramp integrates to half its height. An open column transmits the
+/// fraction of sky between heaps. The bank attenuates what gets through.
+fn columnDepth(depth: f32, flat: f32, heaps: Heaps) -> f32 {
+  let top = bankTop(depth, heaps.lift);
+  let metres = BASE_RAMP * smoothArea(top / BASE_RAMP);
+  return
+    heaps.share + DECK_EXTINCTION
+      * metres
+      * rimDensity(top)
+      * bankDensity(heaps.lift, flat);
 }
 
 /// \`smoothstep(0, width, x)\`'s mean over \`x\` from \`a\` to \`b\`.
@@ -55,27 +86,21 @@ fn deckWater(
     return 0.0;
   }
   let level = above / depth;
-  // How whole the sheet the weather lays between the heaps is.
-  let sheet = smoothstep(0.1, 0.45, heaps.lift);
   // From far, the heaps' mean, flat below and as high as it is whole.
-  let open = exp(-heaps.share);
-  let mean = 1.0 - open * (1.0 - sheet);
+  let optical = columnDepth(depth, weather.flat, heaps);
+  let mean = 1.0 - exp(-optical);
   let crown = mix(0.65 * mean + 0.35, 1.0, 0.8 * weather.flat);
-  // As much water as hides the share of the sky the heaps and the sheet do,
+  // As much water as hides the share of the sky the heaps and the bank do,
   // spread over the mean's height: a ray straight down passes \`1 - mean\` of
   // its light, as it would between them, and a slanting one less, as heaps
-  // hide one another; a part sheet is a veil, and only a whole one the full
+  // hide one another; a thin bank is a veil, and only a whole one the full
   // deck.
   // Faded in over its lowest and highest 30%, so seen edge-on it has no face.
   let thick = max(0.7 * depth * crown, 1.0);
   let whole = DECK_EXTINCTION * thick;
-  // The light let through is held over zero before its logarithm, and a deck
-  // that lets none through is full outright: a GPU rounds the smallest floats
-  // to zero, whose logarithm is no number.
-  let through = 1.0 - mean;
-  let veil = min(-log(max(through, 1e-30)) / whole, 1.0);
+  let veil = min(optical / whole, 1.0);
   var water =
-    select(veil, 1.0, through <= 1e-30)
+    veil
       * smoothstep(0.0, 0.3 * crown, level)
       * (1.0 - smoothstep(0.7 * crown, crown, level));
   if (heaps.told > 0.0) {
@@ -94,15 +119,15 @@ fn deckWater(
       knobs =
         mix(knobs, fine.g, 0.4 * (1.0 - smoothstep(8.0, 23.0, footprint)));
     }
-    // The heap's surface over the point, metres over the base: its own dome
-    // or the sheet between heaps, raised where the weather flattens the tops
-    // in proportion to itself, so a dome keeps its shape as it grows, and
-    // bowed under the layer's ceiling rather than cut flat by it.
-    let low = max(heaps.rise, sheet * min(depth, 700.0));
+    // Raise the dome in proportion to itself so it keeps its shape
+    // as it grows. Bow it under the ceiling before joining the bank.
+    let low = max(heaps.rise, 0.0);
     let ceiling = 0.95 * roof;
     // Held under ten, where tanh is one, as some drivers overflow past it.
-    let surface =
+    let dome =
       ceiling * tanh(min(low * (1.0 + 3.0 * weather.flat) / ceiling, 10.0));
+    let bank = bankTop(depth, heaps.lift);
+    let surface = max(dome, bank);
     // Knobs push it out and creases cut it in, as deep as a small heap
     // keeps its shape: little at the base, which stays flat, and most at the
     // crown, which goes to cauliflower.
@@ -118,12 +143,14 @@ fn deckWater(
     // pixels goes soft rather than drawing as a speck some pixels hit.
     let inside = surface + rough - above;
     let ramp = heapOutline(footprint);
+    let core = smoothstep(0.0, 180.0, dome - bank);
     // A rim thinner than a few hundred metres goes wispy rather than drawing
     // its flat base as a blade.
     let near =
       smoothstep(-0.5 * ramp, 0.5 * ramp, inside)
-        * rampMean(above, above + rise, 120.0)
-        * smoothstep(60.0, 250.0, surface);
+        * rampMean(above, above + rise, BASE_RAMP)
+        * rimDensity(surface)
+        * mix(bankDensity(heaps.lift, weather.flat), 1.0, core);
     water = mix(water, near, heaps.told);
   }
   return weather.dense * water;

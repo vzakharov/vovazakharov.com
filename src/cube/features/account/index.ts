@@ -1,18 +1,18 @@
 export {
   beginErase,
   boot,
-  buy,
   cancel,
   confirmErase,
-  give,
+  expire,
   type Held,
   heldNow,
   logOut,
   NOBODY,
+  renew,
   signIn,
   type SignInStep,
   startOver,
   subscribe,
 } from './model/account';
-export { relayGoogle, SIGNED_IN_PATH } from './model/google';
-export { type Identity } from './model/identity';
+export { relayGoogle } from './model/google';
+export { storage } from './model/stored';

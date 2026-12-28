@@ -1,15 +1,15 @@
 import { scaled, unit3, type Vec3 } from '@/gpu/shared/view';
 
-import { WALL_HALF } from '@/cube/shared/lib/room-shape';
+import { roomsAcross, WALL_HALF } from '@/cube/shared/lib/room-shape';
 
-import { eastKind, southKind } from './doorways';
 import { placed } from './frame';
 import { holeMiddle, type Quarter } from './hole';
 import type { RolledMaze } from './maze';
 import { PILL_RADIUS, pillQuads } from './pill';
 import type { WallMounted } from './pose';
 import { box, type Quad } from './quad';
-import { type InRoomOf, type Room, roomKey, roomsAcross } from './room';
+import { type InRoomOf, type Room, roomKey } from './room';
+import { eastKind, southKind } from './wall-kinds';
 
 /**
  * Where a holed room's shelf is mounted: on the hole quarter's outer wall

@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { FOOTINGS } from '@/cube/shared/lib/acoustics';
 
 import { assertAudible, loudness, TEST_RATE } from '../../dsp/index.test-only';
+import { footstep } from '../../steps';
 import { breath, grunt, jump, landing, swallow } from './body';
-import { footstep } from './footstep';
 
 describe('the body', () => {
   it('breathes, grunts, jumps and lands finite and inside ±1', () => {
