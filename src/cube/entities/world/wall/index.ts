@@ -18,6 +18,7 @@ export {
   roomAcross,
   SIDE_MIDDLE,
   type Slants,
+  STRAIGHT,
   turnedCorner,
 } from './model/corner';
 export {
@@ -53,6 +54,7 @@ export {
   holesOf,
   type InQuarter,
   type Quarter,
+  quarterAt,
   QUARTERS,
   under,
 } from './model/hole';

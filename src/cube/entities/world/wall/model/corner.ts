@@ -72,6 +72,13 @@ export type Slants = {
   isBare: (point: Room) => boolean;
 };
 
+/** Those of a floor with no slanted wall. */
+export const STRAIGHT: Slants = {
+  cutsOf: () => [],
+  stands: () => true,
+  isBare: () => false,
+};
+
 /** Whether `at`, a point of a room, lies past the slanted wall across `corner`. */
 export function isPast({ u, v }: InRoom, corner: Corner): boolean {
   const at = CORNER_AT[corner];

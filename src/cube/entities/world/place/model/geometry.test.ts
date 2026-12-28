@@ -15,7 +15,7 @@ import {
   type Room,
   roomKey,
 } from '../../room';
-import { type HoleOf, sight, withBelow } from '../../wall';
+import { type HoleOf, sight, STRAIGHT, withBelow } from '../../wall';
 import { isPassableEast, mazeWalls } from '../../wall/index.test-only';
 import { descend, eyeInFrame } from './frame';
 import { faces } from './geometry';
@@ -58,6 +58,7 @@ const facesAt = (
 ): Quad[] =>
   faces(
     rolled,
+    STRAIGHT,
     pose,
     withBelow(sight(pose, 24, walls), holeOf),
     holeOf,
@@ -146,6 +147,7 @@ describe('faces', () => {
     const view = { near: floor, above: [], overhead: null, topmost: null };
     const quads = faces(
       rolled,
+      STRAIGHT,
       pose,
       withBelow(view, noHoles),
       noHoles,

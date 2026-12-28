@@ -309,7 +309,17 @@ export async function build(
     faces: (taken, emptied) =>
       pack(
         kept([
-          ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
+          ...faces(
+            rolled,
+            walls.slants,
+            pose,
+            full,
+            holeOf,
+            taken,
+            owns,
+            pillarOf,
+            opened,
+          ),
           ...posts,
           ...things,
           ...left(finds, emptied.taken),

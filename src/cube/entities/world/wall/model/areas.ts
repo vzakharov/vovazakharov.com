@@ -14,6 +14,7 @@ import {
   CORNERS,
   halfAt,
   SIDE_MIDDLE,
+  STRAIGHT,
   turnedCorner,
 } from './corner';
 import { opens, type Walls } from './walls';
@@ -37,20 +38,25 @@ export const areaKey = ({ room, corner }: Area): string =>
   corner === null ? roomKey(room) : `${roomKey(room)}/${corner}`;
 
 /** The parts of `room` a body can be in: a corner walled in is none. */
-export const areasOf = ({ slants }: Walls, room: Room): Area[] => [
+export const areasOf = ({ slants = STRAIGHT }: Walls, room: Room): Area[] => [
   { room, corner: null },
-  ...(slants?.cutsOf(room) ?? []).flatMap(({ corner, beyond }) =>
-    beyond === null ? [] : [{ room, corner }],
-  ),
+  ...slants
+    .cutsOf(room)
+    .flatMap(({ corner, beyond }) =>
+      beyond === null ? [] : [{ room, corner }],
+    ),
 ];
 
 /** The part of `room` at its `corner`. */
-const areaAt = ({ slants }: Walls, room: Room, corner: Corner): Area => ({
+const areaAt = (
+  { slants = STRAIGHT }: Walls,
+  room: Room,
+  corner: Corner,
+): Area => ({
   room,
-  corner:
-    slants?.cutsOf(room).some((cut) => cut.corner === corner) === true
-      ? corner
-      : null,
+  corner: slants.cutsOf(room).some((cut) => cut.corner === corner)
+    ? corner
+    : null,
 });
 
 /** The gaps in the closed wall on `side` of `room`, where halves of it are gone. */
@@ -59,8 +65,7 @@ function gapsIn(
   room: Room,
   side: Corner,
 ): Array<Gap & { from: Area }> {
-  const { slants } = walls;
-  if (slants === undefined) return [];
+  const { slants = STRAIGHT } = walls;
   const wall = wallAcross(room, STEPS[side]);
   const beyond = stepped(room, STEPS[side]);
   const middle = SIDE_MIDDLE[side];
