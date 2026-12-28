@@ -1,7 +1,6 @@
 /**
- * End-to-end tests for `pnpm masd:clusters`, after `masd-check.test.ts`: each
- * case writes a throwaway tree to the OS temp directory and runs the real script
- * there, which reads everything from its working directory.
+ * End-to-end tests for `pnpm masd:clusters`, each run in a throwaway tree as
+ * `masd-check.test-kit.ts` describes.
  */
 
 import assert from 'node:assert/strict';
@@ -18,6 +17,7 @@ const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
 type Tree = Record<string, string>;
 
 const SLICE = 'src/app/features/feed';
+const ALLOWLIST = 'scripts/masd-clusters-allowlist.json';
 
 /** A file of the slice importing each of `imports`, relative to the slice. */
 const importing = (...imports: string[]): string =>
@@ -116,7 +116,7 @@ describe('masd:clusters', () => {
     assert.doesNotMatch(stdout, /^ {4}model\/y\.ts$/m);
   });
 
-  it('drops a cut whose rest is no unit: one file, or files apart', () => {
+  it('drops a cut leaving a thin page, alone or beside a file only the barrel imports', () => {
     const page: Tree = {
       [`${SLICE}/ui/page.ts`]: importing('player'),
       [`${SLICE}/ui/player.ts`]: importing('../model/a', '../model/b'),
@@ -136,6 +136,47 @@ describe('masd:clusters', () => {
     assert.equal(apart.status, 0, apart.stdout);
   });
 
+  it('finds a cluster beside a file only the barrel imports', () => {
+    const { stdout } = run({
+      [`${SLICE}/index.ts`]: importing('ui/page', 'lib/meta'),
+      [`${SLICE}/ui/page.ts`]: importing('frame', 'player'),
+      [`${SLICE}/ui/frame.ts`]: 'export const frame = 1;',
+      [`${SLICE}/ui/player.ts`]: importing('../model/a', '../model/b'),
+      [`${SLICE}/model/a.ts`]: importing('b'),
+      [`${SLICE}/model/b.ts`]: 'export const b = 1;',
+      [`${SLICE}/lib/meta.ts`]: 'export const meta = 1;',
+    });
+    assert.match(stdout, /^ {2}ui\/player\.ts: 3 files,/m);
+    assert.doesNotMatch(stdout, /^ {2}ui\/page\.ts:/m);
+  });
+
+  it('drops a cut leaving one file of its own piece, however big another is', () => {
+    const { stdout } = run({
+      [`${SLICE}/index.ts`]: importing('ui/view', 'ui/paint', 'ui/other'),
+      [`${SLICE}/ui/view.ts`]: importing('paint'),
+      [`${SLICE}/ui/paint.ts`]: importing('../model/face'),
+      [`${SLICE}/model/face.ts`]: 'export const face = 1;',
+      [`${SLICE}/ui/other.ts`]: importing('../lib/z'),
+      [`${SLICE}/lib/z.ts`]: 'export const z = 1;',
+    });
+    assert.match(stdout, /^ {2}ui\/other\.ts:/m);
+    assert.doesNotMatch(stdout, /^ {2}ui\/paint\.ts:/m);
+  });
+
+  it('drops a cut that leaves its own piece in two', () => {
+    const { stdout } = run({
+      [`${SLICE}/index.ts`]: importing('ui/left', 'ui/right'),
+      [`${SLICE}/ui/left.ts`]: importing('left-part', 'core'),
+      [`${SLICE}/ui/left-part.ts`]: 'export const part = 1;',
+      [`${SLICE}/ui/right.ts`]: importing('right-part', 'core'),
+      [`${SLICE}/ui/right-part.ts`]: 'export const part = 1;',
+      [`${SLICE}/ui/core.ts`]: importing('../model/c'),
+      [`${SLICE}/model/c.ts`]: 'export const c = 1;',
+    });
+    assert.match(stdout, /^ {2}ui\/left\.ts: 2 files,/m);
+    assert.doesNotMatch(stdout, /^ {2}ui\/core\.ts:/m);
+  });
+
   it('lets a cluster stay whose root carries the marker', () => {
     const { status, stdout } = run({
       ...FEED,
@@ -143,6 +184,42 @@ describe('masd:clusters', () => {
       [`${SLICE}/ui/other.ts`]: `// masd-disable cluster -- likewise\n${importing('../lib/z')}`,
     });
     assert.equal(status, 0, stdout);
+  });
+
+  it('passes a listed unit, and still fails one that is not', () => {
+    const listed: Tree = {
+      ...FEED,
+      [ALLOWLIST]: JSON.stringify([SLICE]),
+    };
+    const { status, stdout } = run(listed);
+    assert.equal(status, 0, stdout);
+    assert.equal(
+      stdout,
+      `1 of 1 slices and sub-slices hold a cluster, 1 of them in ${ALLOWLIST}.\n`,
+    );
+    const both = run({
+      ...listed,
+      ...Object.fromEntries(
+        Object.entries(FEED).map(([file, text]) => [
+          file.replace(SLICE, 'src/app/features/other'),
+          text,
+        ]),
+      ),
+    });
+    assert.equal(both.status, 1);
+    assert.match(both.stdout, /^src\/app\/features\/other \(6 files\)$/m);
+    assert.doesNotMatch(both.stdout, /^src\/app\/features\/feed /m);
+  });
+
+  it('fails an entry whose unit holds no cluster, or is gone', () => {
+    const { status, stdout } = run({
+      [`${SLICE}/index.ts`]: importing('ui/a'),
+      [`${SLICE}/ui/a.ts`]: 'export const a = 1;',
+      [ALLOWLIST]: JSON.stringify([SLICE, 'src/app/features/gone']),
+    });
+    assert.equal(status, 1);
+    assert.match(stdout, /^src\/app\/features\/feed: holds no cluster/m);
+    assert.match(stdout, /^src\/app\/features\/gone: holds no cluster/m);
   });
 
   it('drops a closure made of whole segments', () => {

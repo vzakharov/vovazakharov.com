@@ -7,8 +7,8 @@ import { composedOf } from '@/arcade/features/sound';
 import type { SoundAsk } from '../../asks';
 import { composerOf as composerAt } from '../../composer/index.test-only';
 import { holdingOf } from '../../holding';
-import { promptWorker } from '../../workers.test-kit';
 import { compositionsBy } from './compositions';
+import { promptWorker } from './workers.test-kit';
 
 const TEXT = 'hunt by shoot against marchers as rail in open #7';
 const RATE = 8000;

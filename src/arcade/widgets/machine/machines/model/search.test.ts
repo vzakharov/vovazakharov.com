@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import type { Answer, Ask, Order, Sought } from '../../asks';
 import type { Known } from '../../holding';
-import { promptWorker } from '../../workers.test-kit';
 import { searchOn } from './search';
+import { promptWorker } from './workers.test-kit';
 
 const KNOWN: Known = { text: 'TEXT', sayings: [], verdicts: [] };
 
