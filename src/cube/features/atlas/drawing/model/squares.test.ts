@@ -5,6 +5,7 @@ import {
   type Mapped,
   right,
   shown,
+  shutIn,
   SIDE,
   type Side,
   type Standing,
@@ -29,7 +30,7 @@ const PAIR: Mapped = {
   ],
   sides: BUT_SOUTH,
 };
-const rounds = (mapped: Mapped, standing?: Standing) =>
+const rounds = (mapped: Mapped, standing: Standing = shutIn(mapped)) =>
   [...dimmedIn(shown(mapped, standing))].filter(({ isRound }) => isRound);
 
 describe('rooms lit whole', () => {
@@ -57,9 +58,8 @@ describe('rooms lit whole', () => {
 
 describe('the light of a room lit whole goes out', () => {
   it('along all of a side nobody has looked at', () => {
-    const [south, ...more] = dimmedIn(
-      shown({ walked: [[0, 0]], sides: BUT_SOUTH }),
-    );
+    const met: Mapped = { walked: [[0, 0]], sides: BUT_SOUTH };
+    const [south, ...more] = dimmedIn(shown(met, shutIn(met)));
     assert.ok(south !== undefined);
     assert.equal(more.length, 0);
     const { left, width, gone, isRound } = south;
@@ -77,7 +77,10 @@ describe('the light of a room lit whole goes out', () => {
   });
 
   it('but not past a wall', () => {
-    assert.equal(rounds(PAIR, [[[0, 0, 'east'], 'wall']]).length, 0);
+    assert.equal(
+      rounds(PAIR, [...shutIn(PAIR), [[0, 0, 'east'], 'wall']]).length,
+      0,
+    );
   });
 
   it('round that end from two rooms away, where the way turns', () => {

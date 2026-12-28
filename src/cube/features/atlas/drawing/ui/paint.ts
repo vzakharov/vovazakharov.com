@@ -155,7 +155,7 @@ function dots(
   }
 }
 
-/** How each style lights the rooms shown, going dark towards every edge nobody has looked at. */
+/** How each style lights the rooms shown, going dark towards every edge the map cannot tell what is past. */
 const LIGHTINGS: Record<
   MapStyle,
   (context: CanvasRenderingContext2D, shown: readonly Shown[]) => Lighting

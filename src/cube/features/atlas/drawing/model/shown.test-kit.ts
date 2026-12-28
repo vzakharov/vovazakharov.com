@@ -37,6 +37,21 @@ export type Mapped = {
 /** What a maze has at its sides, but for those with nothing there; null for one not laid. */
 export type Standing = ReadonlyArray<readonly [Side, Stands | null]>;
 
+/** A maze that shuts the rooms of `mapped` in: a wall at each side looked at that has a room of the map on one hand alone. */
+export function shutIn({
+  seen = [],
+  walked = [],
+  sides = [],
+}: Mapped): Standing {
+  const rooms = new Set([...seen, ...walked].map((at) => at.join('/')));
+  return sides
+    .filter(([east, south, side]) => {
+      const past = side === 'east' ? [east + 1, south] : [east, south + 1];
+      return [[east, south], past].some((at) => !rooms.has(at.join('/')));
+    })
+    .map((side) => [side, 'wall']);
+}
+
 /** A map of the deepest floor, everything on it so far from its middle. */
 export const map = ({
   seen = [],

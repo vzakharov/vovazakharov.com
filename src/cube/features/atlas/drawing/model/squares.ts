@@ -56,8 +56,8 @@ function isRounded(
 
 /**
  * Where the light of the rooms `shown` goes out when each is lit whole: along
- * every side nobody has looked at, and round the end of such a side in the rooms
- * open to its own, or the light would break off short where they meet.
+ * every dark side, and round the end of such a side in the rooms open to its
+ * own, or the light would break off short where they meet.
  */
 export function* dimmedIn(shown: readonly Shown[]): Generator<Dimming> {
   const openTo = openAmong(shown);

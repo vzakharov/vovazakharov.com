@@ -3,7 +3,14 @@ import { describe, it } from 'node:test';
 
 import { type Fade, fadesIn } from './fades';
 import type { Box } from './lit';
-import { type Mapped, right, shown, SIDE, type Side } from './shown.test-kit';
+import {
+  type Mapped,
+  right,
+  shown,
+  shutIn,
+  SIDE,
+  type Side,
+} from './shown.test-kit';
 
 /** The middle of the canvas, and of the middle room, each way. */
 const MIDDLE = 200;
@@ -11,7 +18,9 @@ const inRooms = (at: number): number =>
   Math.round(((at - MIDDLE) / SIDE) * 100) / 100;
 
 /** Where the light goes out on a map of `mapped`, one a dark edge. */
-const fades = (mapped: Mapped): Fade[] => [...fadesIn(shown(mapped))];
+const fades = (mapped: Mapped): Fade[] => [
+  ...fadesIn(shown(mapped, shutIn(mapped))),
+];
 /** What goes out at each, straight: from where to where, off the middle room, in rooms. */
 const lines = (all: readonly Fade[]) =>
   all.map(({ dimmed: [first] }) => {
@@ -47,6 +56,21 @@ describe('the light of a room goes out', () => {
         [0.5, 0],
       ],
     ]);
+  });
+
+  it('at an open side with no room of the map past it, and not at a door there', () => {
+    const met: Mapped = {
+      walked: [[0, 0]],
+      sides: [...ALL_BUT_EAST, [0, 0, 'east']],
+    };
+    assert.equal(fades(met).length, 0);
+    const walls = ALL_BUT_EAST.map((side) => [side, 'wall'] as const);
+    const [east, ...more] = fadesIn(shown(met, walls));
+    assert.ok(east !== undefined);
+    assert.equal(more.length, 0);
+    assert.deepEqual(lines([east])[0]?.[1], [0.5, 0]);
+    const door = [...walls, [[0, 0, 'east'], 'door'] as const];
+    assert.equal([...fadesIn(shown(met, door))].length, 0);
   });
 
   it('from both sides at the edge between two rooms, when nobody has looked there', () => {

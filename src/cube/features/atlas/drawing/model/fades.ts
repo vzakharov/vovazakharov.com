@@ -9,7 +9,7 @@ import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 export type Dimming = Box &
   Record<'whole' | 'gone', Point> & { isRound: boolean };
 
-/** The light that goes out along one dark edge, a line of sides nobody has looked at, and where. */
+/** The light that goes out along one dark edge, a line of sides the map cannot tell what is past, and where. */
 export type Fade = {
   lit: ReadonlyArray<WithTrod & Box>;
   dimmed: readonly Dimming[];
@@ -46,9 +46,18 @@ export const stepBack = ([dx, dy]: Step): Step =>
 const wayOn = ({ ways }: Shown, [dx, dy]: Step): Way | undefined =>
   ways.find(({ step: [x, y] }) => x === dx && y === dy);
 
-/** Whether nobody has looked at the side of `room` on `step`. */
-export const isDark = (room: Shown, step: Step): boolean =>
-  wayOn(room, step)?.passing === 'unlooked';
+/**
+ * Whether the map cannot tell what is past the side of `room` on `step`: nobody
+ * has looked at it, or it opens on a room the map does not have, as where the
+ * maze it was looked at in had a wall.
+ */
+export function isDark(room: Shown, step: Step): boolean {
+  const way = wayOn(room, step);
+  if (way === undefined) return false;
+  const { passing, drawn, beyond } = way;
+  if (passing === 'unlooked') return true;
+  return passing === 'open' && drawn === null && beyond === null;
+}
 
 /** Finds the room beside another on a step, where nothing stands between them. */
 export type OpenTo = (room: Shown, step: Step) => Shown | undefined;
