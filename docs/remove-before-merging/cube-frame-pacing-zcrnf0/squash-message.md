@@ -3,9 +3,8 @@ Proposed squash body:
 ```
 The cube drew a frame on every refresh the display offered, so on a
 120 Hz MacBook screen the GPU shaded each floor twice as often as the
-60 frames a second the game is aimed at, and kept at it under the
-pause menu, whose veil shows the scene only dimly. The machine ran hot
-doing work nobody saw.
+60 frames a second the game is aimed at. The machine ran hot doing
+work nobody saw.
 
 The loop now asks a pace (gpu/shared/frame) whether each animation
 frame is one to draw. The pace reads the display's refresh from the
@@ -13,19 +12,15 @@ median spacing of the last animation frames and holds every frame for
 a whole number of refreshes: two at 120 Hz, one at 60, so nothing
 judders. A GPU too slow for the display spaces the frames by its own
 time and still draws every one, so the cap cuts only where the GPU had
-time to spare.
-
-While the menu is over the walk, nothing is drawn and the last frame
-stays on screen. The walk itself goes on behind it, since its frames
-also carry the world's connection, its sounds and what hunts the
-player. The F meter reads the count of frames the loop drew rather
-than the browser's animation frames, which are no longer the same
-thing.
+time to spare. The F meter reads the count of frames the loop drew,
+which is no longer the browser's count of animation frames.
 
 For a GPU that cannot keep up, cube.setAutoQuality(true) in the
 browser console lets the resolution fall by itself, indoors too: it
-picks the quality level that keeps the GPU busy for at most 70% of a
-60 fps frame, by the GPU's own timer. It is off by default.
+picks the quality level that keeps the GPU busy for at most a share of
+a 60 fps frame, by the GPU's own timer. The share is 70%, a judgement
+until somebody listens to a Mac's fans, and cube.setGpuShare(0.5) sets
+another. It is off by default.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

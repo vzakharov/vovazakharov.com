@@ -4,19 +4,11 @@
     "why": "The product decision: the cube aims at 60 frames a second and holds each frame for a whole number of refreshes, so 120 Hz draws 60 and 144 Hz draws 72. The display's refresh is guessed from the median spacing of the last 15 animation frames; if that guess is wrong on some browser, the cap is wrong there."
   },
   {
-    "path": "src/cube/pages/cube/ui/cube-scene.ts",
-    "why": "The pause menu stops the drawing alone. The loop goes on under it, because its frames also carry the world's connection, the sounds and the physics: a falling body lands behind the menu, and a being can still reach a paused player.",
-    "lines": [
-      [246, 246],
-      [280, 282]
-    ]
-  },
-  {
     "path": "src/cube/pages/cube/ui/auto-quality.ts",
-    "why": "Off unless the console says `cube.setAutoQuality(true)`. The 70% of a 60 fps frame it holds the GPU to is a judgement, not a measurement: no Mac's fans have been heard on it yet. The level goes down on one reading over the budget and up only after three with room, judged as if the whole cost grew with the pixels, so one view settles on one level.",
+    "why": "Off unless the console says `cube.setAutoQuality(true)`. The 70% of a 60 fps frame it holds the GPU to is a judgement, not a measurement: no Mac's fans have been heard on it yet, so `cube.setGpuShare(0.5)` sets another. The level goes down on one reading over the budget and up only after three with room, judged as if the whole cost grew with the pixels, so one view settles on one level.",
     "lines": [
-      [16, 22],
-      [33, 40]
+      [17, 20],
+      [37, 43]
     ]
   }
 ]
