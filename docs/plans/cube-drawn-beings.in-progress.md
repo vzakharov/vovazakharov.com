@@ -121,66 +121,46 @@ scribbles of their own.
   written with the creature, after what is on its paper. One way built in would
   be every deadly creature's way, whatever was drawn.
 
-## This bite: the restrooms keep their own time
+## Eaten so far
 
-Everything of the above that needs no creature. It stands by itself: once it is
-on the branch, a drawing pinned anywhere twitches at night.
+Everything of the above that needs no creature. A drawing pinned anywhere
+twitches in its evening and through its night, and nothing gets out of it.
 
-1. **The time of a restroom**, `entities/world/model/restroom-time.ts`: the rate
-   (`10 ** (1 + roll / 2)`), the hour it starts from, whether it runs backwards
-   (likelier the deeper the floor), and from them the hour of its day at an
-   instant, which night that is, how long until nightfall and how far through
-   the night it is. Pure and tested, rolled under paths of its own. It sits in
-   `world` because the wall, the paper, the creatures and the server all read
-   it, and none of those may import another.
-2. **The clock.** `restroomPlan` takes a stretch of wall for it, before the
-   things that hang now and then, since every restroom has one; where no wall is
-   left it goes over the sinks. The case and the dial are static, among the
-   restroom's own fittings, their looks rolled in `decor/clock`; the hands or
-   the digits are moving quads beside the cameras', added in `goingOn` and in
-   `portal-view.ts`, so that they turn through a portal's doorway too.
-3. **The paper.** `drawPinned` learns to draw the sheet at a moment: with its
-   points jerked by a rolled offset, and with only its first strokes left. It is
-   painted again from the strokes, so nothing new is stored and no shader
-   changes. A fit is a few frames shown in turn, some eight a second, which
-   `HungBoards.key` already re-uploads on. `keepOnly` keeps the frames of a
-   board in view, so a fit does not repaint what it has painted. **Measured
-   first**: a repaint is five canvases, and one that costs a phone a frame drops
-   the two smallest levels or the frame rate.
-4. **What the entry says.** `fate`, and `redrawn`, the moment the strokes were
-   last changed, both optional on the `drawing` entry, so that pages open during
-   the deploy still parse it. `Altered.drawings` carries them beside the moment
-   it was pinned, and a page that has the strokes asks again when `redrawn`
-   moves. The server keeps new strokes beside the player's own and answers
-   `GET /drawing` with the new ones, or with nothing for a hidden drawing. The
-   player's own go to nobody, come back if the change is undone, and are deleted
-   with the player's data. The restroom stays taken. `hidden` also writes the
-   reserved cubles off.
-5. **The switch.** A route that sets a fate or puts new strokes in, and a
-   `workflow_dispatch` workflow that calls it, run from GitHub's own page or by
-   a session. The request is signed with the helpers the server has (`keyed`,
-   `isKeyed`) under the secret it already shares with the deploy, names the
-   drawing by its restroom and moment, and expires in minutes. New strokes pass
-   the same `STROKES` schema as a player's. Its tests come first, since this is
-   who may change the world: unsigned, expired, signed for another drawing,
-   replayed. **Checked first**: that a full sheet of 4,000 points fits in what
-   GitHub lets a workflow be given.
-6. **The privacy page**, "What is public": that a Claude model looks at a pinned
-   drawing at night and writes a creature after it; that it redraws what is
-   obscene; that the creature's code, a line on what it is and pictures of it
-   and of the drawing are public in the repository; and that when the player
-   deletes their data the creature stops at once and its code goes with the next
-   night, but for the repository's earlier versions. **This is on the site
-   before the first creature is made.** `src/cube/CLAUDE.md`, which says a
-   player's drawing is theirs, gains the one exception.
-7. **Restrooms on every floor**, `entities/world/model/restroom.ts`: a roll per
-   room in place of a list of floors and a search by blocks. Every restroom
-   moves by it, so a migration carries the drawings already pinned to the
-   nearest new one, and the roll's path is one that turns no room anybody owns
-   into a restroom.
-
-**Looked at**, not only tested: the clock by day and by night in three
-restrooms, a fit as a strip of frames, and a sheet blank and coming back.
+- **Where restrooms are**, `entities/world/model/restroom.ts`: a dead end is one
+  by a roll of its own, one in a hundred on every floor. `restroomsFrom` walks a
+  floor for them, which is what the runbook's tools find one by. The roll's path
+  is one that turns no room anybody owns into a restroom, and migration 0013
+  takes the drawings pinned before it to the nearest new one.
+- **The time of a restroom**, `entities/world/model/restroom-time.ts`:
+  `restroomPace` is how its clock runs and `restroomTime` what it tells at an
+  instant: the hour, which night it is or the next one, how long until it falls
+  and how far through it is. `whenItSays` is the way back, for whoever has to
+  stage an hour. The wall, the paper, the creatures and the server read it here.
+- **The clock on the wall**, `decor/clock` for its looks and `restroomClockIn`
+  for where it hangs. Its hands are among what moves by itself, so they turn
+  through an open door and a portal too.
+- **The paper**, `pages/cube/lib/twitch.ts` and `ui/twitching-sheets.ts`: what
+  frame of a fit a sheet shows at an instant, and `firstOf`, the drawing with
+  only its first strokes left. **Nothing in the game calls `firstOf` yet**; the
+  creature climbing out is what will. Painting a sheet takes from 84 ms to 1.3
+  s, by how full it is, so frames are painted ahead in a worker and the still
+  sheet shows until one is there. An emptying sheet has to be asked for ahead in
+  the same way, or go in few enough steps.
+- **What the entry says**: `fate` and `redrawn` on the `drawing` entry, in
+  `Altered.drawings` as `Tended`. The server keeps new strokes beside the
+  player's own, `GET /drawing` answers with what hangs now, and `hidden` also
+  writes the reserved cubles off.
+- **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
+  that one request changes it once; `pnpm tend:drawing` sends it, and the
+  workflow `cube-drawing.yml` runs that. **GitHub lets a workflow be started
+  only once its file is on the default branch**, so it is first used after the
+  merge. A full sheet of 4,000 points fits in what a workflow can be given.
+- **The privacy page** says what becomes of a drawing, before there is a
+  creature, and `src/cube/CLAUDE.md` has the one exception to a player's drawing
+  being theirs.
+- **`pnpm restroom:cube`** shoots all of it, by view: `clocks`, `hours`,
+  `evening`, `fit`, `leaving`. It lends `drawing:cube` and `creature:cube` their
+  staging, `scripts/lib/cube-page.ts`.
 
 ## Rest of the elephant
 
