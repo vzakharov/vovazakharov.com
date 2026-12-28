@@ -1,0 +1,18 @@
+export {
+  acted,
+  allShut,
+  beside,
+  BOX,
+  cornersOf,
+  cuesOf,
+  held,
+  holds,
+  lastOf,
+  lit,
+  order,
+  OTHER_BOX,
+  stagesOf,
+  struck,
+  through,
+  withMannequin,
+} from './model/matches.test-kit';

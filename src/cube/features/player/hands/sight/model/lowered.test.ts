@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Input, type Player, STILL } from '../../../body';
 import { play } from '../../../play';
-import { allOpen, fire, FRAME, view } from '../../../play.test-kit';
+import { allOpen, fire, FRAME, view } from '../../../play/index.test-only';
 import {
   BOX,
   held,
@@ -12,7 +12,7 @@ import {
   order,
   OTHER_BOX,
   through,
-} from '../../matches.test-kit';
+} from '../../match/index.test-only';
 import { handsOf } from './hands';
 
 const under = { isLowered: true, left: 3 };

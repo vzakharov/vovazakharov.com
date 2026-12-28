@@ -3,7 +3,11 @@ import { describe, it } from 'node:test';
 
 import { canvasOf } from '../../canvas';
 import { kitOf } from '../../kit';
-import { CHIP_NAMES, crowdedOn, machineOf } from '../../machines.test-kit';
+import {
+  CHIP_NAMES,
+  crowdedOn,
+  machineOf,
+} from '../../machine/index.test-only';
 import { groundOf } from './ground';
 
 describe('the ground of a board larger than a glass', () => {

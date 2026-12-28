@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { blankGlass } from '@/arcade/shared/glass';
 import { PAD } from '@/arcade/entities/game';
 
-import { designOf, machineOf } from '../../machines.test-kit';
+import { designOf, machineOf } from '../../machine/index.test-only';
 import { PAGE_STANDS } from '../../screens';
 import { leafletOf } from './leaflet';
 import { pictureOf } from './picture';

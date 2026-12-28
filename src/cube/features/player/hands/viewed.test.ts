@@ -5,7 +5,7 @@ import { dot, type LyingPen, minus, ownPen } from '@/cube/entities/world';
 
 import { boxOut, type Input, type Player, viewOf } from '../body';
 import { NONE_AROUND, play } from '../play';
-import { allOpen, fire, FRAME, room, use, view } from '../play.test-kit';
+import { allOpen, fire, FRAME, room, use, view } from '../play/index.test-only';
 import { matchPlaced } from './match';
 import {
   allShut,
@@ -21,7 +21,7 @@ import {
   OTHER_BOX,
   stagesOf,
   through,
-} from './matches.test-kit';
+} from './match/index.test-only';
 import { handsOf } from './sight';
 
 /** Seconds a look at a box takes, and a little over. */

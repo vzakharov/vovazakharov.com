@@ -11,8 +11,8 @@ import package::gpu::shared::shader::hash::{cellHash, unitOf, valueNoise};
 import package::nature::shared::seaface::sea_lobes::Waves;
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
 import package::nature::shared::swell::swell_numbers::{SEA_GRAVITY, RADIANS_A_TURN};
-import package::island::pages::island::real_painter::sea::ui::sea_water::{waterLight, WATER_BRIGHTEST};
-import package::island::pages::island::real_painter::clouds::ui::clouds_numbers::DECK_FLOOR;
+import package::island::pages::island::real_painter::water::ui::sea_water::{waterLight, WATER_BRIGHTEST};
+import package::island::pages::island::real_painter::deck::ui::deck_heights::DECK_FLOOR;
 import package::island::pages::island::real_painter::land::ui::land_constants::{STAND_IN_PUSH};
 
 /// The narrowest a ribbon draws, pixels: a narrower river keeps this width
