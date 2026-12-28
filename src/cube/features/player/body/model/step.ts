@@ -1,6 +1,13 @@
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
-import type { Gazing, Pose } from '@/cube/entities/world';
+import type {
+  Gazing,
+  LooseSheet,
+  LyingPen,
+  Pose,
+  ThingAt,
+  Vec3,
+} from '@/cube/entities/world';
 
 import { walk } from './body';
 import type { Ways } from './door';
@@ -38,6 +45,24 @@ export type Told = 'done' | 'refused';
  */
 export type MatchOrder = { box: string } | { view: string } | 'away' | 'denied';
 
+/** A sheet of paper there is one of. */
+export type WithSheet = { sheet: LooseSheet };
+
+/**
+ * How a sheet is held open: its middle is `held` so far ahead, right and up of
+ * the eyes, and its back is to them where it `isTurned`.
+ */
+export type Holding = { held: Vec3; isTurned: boolean };
+
+/** A sheet of the player's own, held open. */
+export type Spread = WithSheet & Holding;
+
+/** The sheet to be held open for as long as it is given, null for none. */
+export type WithSpread = { spread: Spread | null };
+
+/** What is to become of the player's sheet of paper: `pin` is where the one held open is to hang, given once. */
+export type Papered = WithSpread & { pin: ThingAt | null };
+
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
   walk: number;
@@ -52,13 +77,18 @@ export type Touched = {
 export type WithTold = { told: Told | null };
 
 /**
- * What the page has for a frame: `told`, the world's answer to what the hands
- * ask of it, and `match`, what becomes of the matchbox in them, each null while
- * nothing is said; how many matches are `left` in that box, null where nobody
- * says; and its `successor`, the box to come up in its place once it is empty,
- * null where there is none.
+ * What a frame tells the hands: the world's answer, and a pen of the player's own
+ * to bring up for a look, given once, null for none.
  */
-export type Answered = WithTold & {
+export type HandsTold = WithTold & { penSeen: LyingPen | null };
+
+/**
+ * What the page has for a frame: what it tells the hands; `match`, what becomes
+ * of the matchbox in them, null while nothing is said; how many matches are
+ * `left` in that box, null where nobody says; and its `successor`, the box to
+ * come up in its place once it is empty, null where there is none.
+ */
+export type Answered = HandsTold & {
   match: MatchOrder | null;
   left: number | null;
   successor: string | null;
@@ -79,7 +109,8 @@ export type Answered = WithTold & {
  * way of what the page shows over the walk.
  */
 export type Input = Touched &
-  Answered & {
+  Answered &
+  Papered & {
     turnKeys: number;
     tiltKeys: number;
     fire: boolean;
@@ -106,10 +137,13 @@ export const STILL: Input = {
   slot: null,
   goTo: null,
   isLowered: false,
+  spread: null,
+  pin: null,
   told: null,
   match: null,
   left: null,
   successor: null,
+  penSeen: null,
 };
 
 const clamp = (value: number, bound: number): number =>

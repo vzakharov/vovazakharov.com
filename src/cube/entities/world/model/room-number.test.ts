@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEEPEST_FLOOR } from './maze';
+import { DEEPEST_FLOOR } from './maze-dice';
 import type { Room } from './room';
 import { calledAs, roomNumber } from './room-number';
 import { parent } from './rooms';

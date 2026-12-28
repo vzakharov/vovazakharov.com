@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import type { Asked, Denial } from '@/cube/shared/backend-protocol';
+import { world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import { world } from './use-world';
 
 /** How something asked of the world goes. */
 export type Asking = {
@@ -17,6 +17,8 @@ const NONE: Asking = { asking: false, refusal: null };
 
 /** What a refusal is worded by, and the world's being out of reach. */
 export type Denials = (typeof COPY)['denials'] & Record<Denial, string>;
+
+export type WithDenials = { denials: Denials };
 
 /** Asks things of the world, one at a time, and holds what came of the last until `forget`. */
 export function useAsked(denials: Denials) {

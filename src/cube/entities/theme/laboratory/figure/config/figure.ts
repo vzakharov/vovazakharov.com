@@ -17,7 +17,7 @@ export const FIGURE: FloorTheme = {
   dark: 0,
   sound: { footing: 'hollow', hum: 0, air: 0.02, echo: 0.1 },
   decor: [
-    { thing: 'whiteboard', perRoom: 0.4 },
+    { thing: 'whiteboard', perRoom: 0.1 },
     { thing: 'desk', perRoom: 0.3 },
     { thing: 'bookshelf', perRoom: 0.3 },
     { thing: 'ladder', perRoom: 0.1 },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { HOME_TAX as TAX, type Room } from '@/cube/entities/world';
+import { type Room, taxOf } from '@/cube/entities/world';
 
 import type { Beings } from '@/cube-backend/features/beings';
 
@@ -22,6 +22,8 @@ import {
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
+/** What a trip to a room of one’s own costs. */
+const TAX = taxOf({ on: 'teleportation' });
 const go = { do: 'go', room: '2/1/1' } as const;
 
 /** A player who owns `LOT` and has walked off to `DEEP`, `left` cubles in hand. */
@@ -116,18 +118,16 @@ async function backIn(
   return { back, left: back.news('welcome')[0]?.left };
 }
 
-it('is shut while a revenant stands by, but for a match lit, and asking is no step', async () => {
-  const { world, anna } = await hunted();
-  const { back } = await backIn({ world, anna }, DEEP);
-  const had = back.balance();
-  assert.equal(await back.ask(go), 'stood-by');
-  assert.equal(back.balance(), had);
-  world.elapse(1);
-  assert.deepEqual(back.news('death'), []);
-  // Nor is a step anybody's end by the light of a match.
-  assert.equal(await back.ask({ do: 'take', room: '20/4/3' }), null);
-  assert.equal(await back.ask({ do: 'strike', box: '20/4/3' }), null);
+it('is a way out from a revenant that stands by, where a step is none', async () => {
+  const [stays, goes] = [await hunted(), await hunted()];
+  const { back: doomed } = await backIn(stays, DEEP);
+  await doomed.stand(DEEP, 0.7);
+  stays.world.elapse(1);
+  assert.equal(doomed.news('death').length, 1);
+  const { back } = await backIn(goes, DEEP);
   assert.equal(await back.ask(go), null);
+  goes.world.elapse(1);
+  assert.deepEqual(back.news('death'), []);
 });
 
 it('is open to one hunted from afar, and out of a room of their own', async () => {

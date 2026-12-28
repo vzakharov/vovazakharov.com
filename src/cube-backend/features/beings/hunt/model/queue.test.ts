@@ -5,6 +5,7 @@ import {
   type Facing,
   farSideOf,
   fromOtherSide,
+  PORTALS,
   portalsNear,
   roomBeyond,
   roomKey,
@@ -76,9 +77,16 @@ describe('a portal one is on its way to', () => {
   });
 
   it('brings all of a player’s revenants after them, one by one, by the portal they took', () => {
+    // One that leads to the same place all the while they gather and follow.
     const door = portalsNear(senses.rolled, room, 40)
       .map((wall): Facing => ({ ...wall, toward: 1 }))
-      .find((facing) => farSideOf(facing, NOW) !== null);
+      .find((facing) => {
+        const [first, ...later] = [0, 1, 2].map((minute) => {
+          const far = farSideOf(facing, NOW + minute * PORTALS.periodMs);
+          return far === null ? null : roomKey(far);
+        });
+        return first !== null && later.every((far) => far === first);
+      });
     assert.ok(door !== undefined);
     const { stage, now } = gathered(roomBeyond(fromOtherSide(door)), 5);
     const far = farSideOf(door, now);

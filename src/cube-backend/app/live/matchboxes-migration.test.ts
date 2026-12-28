@@ -1,41 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { z } from 'zod';
 
-import { ENTRY, thingOf } from '@/cube/shared/backend-protocol';
+import type { Entry } from '@/cube/shared/backend-protocol';
 
-import { migrated } from '@/cube-backend/shared/sql/index.test-only';
+import { migratedOver } from './migration.test-kit';
 
-const ROW = z.object({ thing: z.string(), seq: z.number(), entry: z.string() });
+const BEFORE = '0003_matchboxes';
 
 const ANNA = 'A'.repeat(43);
 const BORIS = 'B'.repeat(43);
-
-/** `entries` as the ledger holds them once the matchboxes' migration has run over them. */
-function migratedOver(entries: Array<Record<string, unknown>>) {
-  const database = migrated(new URL('migrations/', import.meta.url), {
-    before: '0003_matchboxes',
-    fill: (old) => {
-      const insert = old.prepare('INSERT INTO entry VALUES (?, ?, ?)');
-      for (const [i, entry] of entries.entries()) {
-        const about = String(entry['about']);
-        const whose = String(entry['player'] ?? entry['room']);
-        const seq = i + 1;
-        insert.run(`${about}/${whose}`, seq, JSON.stringify({ ...entry, seq }));
-      }
-    },
-  });
-  return database
-    .prepare('SELECT * FROM entry ORDER BY seq')
-    .all()
-    .map((raw) => {
-      const { thing, seq, entry } = ROW.parse(raw);
-      const parsed = ENTRY.parse(JSON.parse(entry));
-      assert.equal(thing, thingOf(parsed));
-      assert.equal(seq, parsed.seq);
-      return parsed;
-    });
-}
 
 const taken = (room: string) => ({ about: 'matchbox', room });
 const player = (who: string, carries: Record<string, number>) => ({
@@ -46,7 +19,7 @@ const player = (who: string, carries: Record<string, number>) => ({
 });
 
 /** The matchboxes of each player among `entries`. */
-const boxesOf = (entries: ReturnType<typeof migratedOver>) =>
+const boxesOf = (entries: readonly Entry[]) =>
   entries.flatMap((entry) =>
     entry.about === 'player' ? [entry.matchboxes] : [],
   );
@@ -58,7 +31,11 @@ describe('the migration of matchboxes', () => {
       room: '6/1/2',
       beat: null,
     };
-    const entries = migratedOver([taken('6/1/2'), sold, player(ANNA, {})]);
+    const entries = migratedOver(BEFORE, [
+      taken('6/1/2'),
+      sold,
+      player(ANNA, {}),
+    ]);
     assert.deepEqual(entries, [
       { about: 'find', room: '6/1/2', seq: 1 },
       { ...sold, seq: 2 },
@@ -67,7 +44,7 @@ describe('the migration of matchboxes', () => {
   });
 
   it('gives a player the matchbox of the first room taken from', () => {
-    const entries = migratedOver([
+    const entries = migratedOver(BEFORE, [
       taken('6/1/2'),
       taken('6/4/4'),
       player(ANNA, { matchbox: 1, match: 3 }),
@@ -83,7 +60,7 @@ describe('the migration of matchboxes', () => {
     const rooms = Array.from({ length: 95 }, (_, i) =>
       taken(`9/${String(i)}/0`),
     );
-    const entries = migratedOver([
+    const entries = migratedOver(BEFORE, [
       ...rooms,
       player(ANNA, { matchbox: 1, match: 95 }),
       player(BORIS, { matchbox: 1, match: 80 }),

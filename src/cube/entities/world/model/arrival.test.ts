@@ -5,10 +5,10 @@ import { lookingOut, wayOut } from './arrival';
 import { type Doored, mazeDoored } from './doorway';
 import { maze } from './maze';
 import { planted } from './planted';
-import type { Room } from './room';
-import { opens, STEPS } from './rooms';
+import { type Room, STEPS } from './room';
+import { opens } from './rooms';
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 
 /** The side of `STEPS` one looks at from `room`. */
 const sideOf = (from: Doored, room: Room): number =>

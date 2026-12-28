@@ -1,6 +1,6 @@
 export { BEACH, heardFrom, SOUNDING_ISLAND } from './model/island';
 export {
-  indoors,
+  INDOORS,
   type Layer,
   type Listener,
   OPEN_AIR,

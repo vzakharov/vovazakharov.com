@@ -5,10 +5,12 @@
  * the first point of its path a drawn outline stops it at.
  */
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import type { Circle } from '@/mushrooms/shared/lib/geometry';
-import { between, type Random } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 
 import { cloudBox } from './cloud-puffs';
 

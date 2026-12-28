@@ -1,4 +1,4 @@
-@use '../../../../../styles/unseen';
+@use '../../../../../styles/passing';
 @use './lines';
 
 // The cube owns the whole screen, pinned over the page at the dynamic
@@ -17,6 +17,16 @@
   &:focus {
     outline: none;
   }
+}
+
+// What is told and pressed over the walk, each part of it in a place of its own;
+// hushed, none of it is there, though it all goes on.
+.over {
+  display: contents;
+}
+
+.hush {
+  visibility: hidden;
 }
 
 // A quiet corner over the canvas, letting every pointer through to it.
@@ -75,19 +85,6 @@
   touch-action: manipulation;
 }
 
-// The cubles mark in a line of text, a cap height tall on its baseline.
-.cublesMark {
-  display: inline-block;
-  height: 0.75em;
-  margin-right: 0.25em;
-  vertical-align: baseline;
-}
-
-// The mark's name, said by a screen reader in its place.
-.unseen {
-  @include unseen.text;
-}
-
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
   @include lines.line;
@@ -99,6 +96,11 @@
 // With a matchbox in the hands, under them.
 .hintLow {
   bottom: 5%;
+}
+
+// Before a machine, gone by itself.
+.hintBrief {
+  animation: told 7s ease-in-out forwards;
 }
 
 // A key the hint names, drawn as one.
@@ -139,7 +141,7 @@
 }
 
 @keyframes told {
-  @include lines.passing;
+  @include passing.keyframes;
 }
 
 // The touch screen's controls, laid over the canvas until a drag: two halves,

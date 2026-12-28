@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
+import type { Identity, Opener } from '@/cube/entities/player';
 
 import { forgotten, opened } from './backend';
 import { keepKey, keptKey, markOf } from './cube-key';
@@ -9,7 +10,6 @@ import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
 import { type Grant, grantFor } from './grant';
-import type { Identity, Opener } from './identity';
 import {
   dropWallets,
   remember,
@@ -34,7 +34,8 @@ export type SignInStep =
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'mismatched' }
-  | { at: 'erased' }
+  /** `player` is the public ID of whoever is deleted, for what else is kept under it to go too. */
+  | { at: 'erased'; player: string | null }
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -260,7 +261,7 @@ async function erase(
   await keeping.belongTo(null);
   const kept = player === null ? null : await keeping.all(player.id);
   if (player !== null && kept !== null) await keeping.drop(player.id, kept);
-  leave({ at: 'erased' });
+  leave({ at: 'erased', player: player?.id ?? null });
 }
 
 /**

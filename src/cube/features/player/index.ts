@@ -17,14 +17,17 @@ export {
   canTake,
   type Cue,
   EYE_HEIGHT,
+  type Holding,
   type Holed,
   type Input,
   isAsking,
   isBurning,
   isCarried,
   isReady,
+  isSpread,
   isStanding,
   type MatchOrder,
+  type Papered,
   plantedHoled,
   plantedHoledOf,
   plantedWalls,
@@ -37,7 +40,17 @@ export {
   type Told,
   WALK_STRIDE,
 } from './body';
-export { type Glow, glowOf, handsOf, labelOf, labelWelcome } from './hands';
+export {
+  type Controls,
+  type Glow,
+  glowOf,
+  handsOf,
+  handsPlaying,
+  type HeldSheet,
+  labelOf,
+  labelWelcome,
+  sheetOf,
+} from './hands';
 export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,

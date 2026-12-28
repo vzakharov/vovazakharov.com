@@ -21,6 +21,7 @@ export { lightableIn, mannequinIn, playing } from './model/schedule';
 export { shower, showerIn } from './model/shower';
 export {
   type Act,
+  type Chanced,
   type Happening,
   heard,
   type NearPortals,

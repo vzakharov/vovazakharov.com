@@ -60,9 +60,10 @@ const CORE_SHEETS = new Set(['baseline', 'default-css-variables', 'global']);
  * page carries their classes and the unused half below would report them —
  * the song page's video dialog (`pages/song/ui/song-video-button.tsx`) and
  * the overlay and close button it composes, unsquatted's Check button's
- * loader, its share menu (`field-tools.tsx`), drawn once a name is typed, and
- * its shortlist chips' hint tooltips. Whether they are styled is confirmed by
- * eye, with each one open; drop an entry with its last user.
+ * loader, its share menu (`field-tools.tsx`), drawn once a name is typed, its
+ * shortlist chips' hint tooltips, and the tabs of the cube's inventory. Whether
+ * they are styled is confirmed by eye, with each one open; drop an entry with
+ * its last user.
  */
 const INTERACTION_SHEETS = new Set([
   'Modal',
@@ -72,6 +73,7 @@ const INTERACTION_SHEETS = new Set([
   'Loader',
   'Menu',
   'Tooltip',
+  'Tabs',
 ]);
 
 function walk(dir: string, extension: string): string[] {

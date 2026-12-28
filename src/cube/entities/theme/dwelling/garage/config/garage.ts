@@ -16,6 +16,7 @@ export const GARAGE: FloorTheme = {
   pillar: 0.02,
   dark: 0.2,
   sound: { footing: 'concrete', hum: 100, air: 0.1, echo: 1.6 },
+  strewn: ['pencil'],
   decor: [
     { thing: 'cardboard-box', perRoom: 1 },
     { thing: 'ladder', perRoom: 0.3 },

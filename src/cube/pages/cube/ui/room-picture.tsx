@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { Labeled } from '@/kernel/shared/typings';
 
 import type { Lots } from '@/cube/entities/world';
+import { world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import type { Taken } from '../lib/room-take';
 import { openRoomPictures, type RoomPictures } from './room-pictures';
-import { world } from './use-world';
 import classes from './your-rooms.module.scss';
 
 /** The pictures of the rooms: null until they are opened, and `none` in a browser that draws none. */

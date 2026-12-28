@@ -1,5 +1,17 @@
-export { type Cctv, cctvEye, cctvOver, cctvQuads, cctvsIn } from './model/cctv';
-export { findIn } from './model/find';
-export { furnish } from './model/furnish';
-export { sunBlockers } from './model/sun-blockers';
-export { lyingIn, welcomeIn } from './model/welcome';
+export { isInStall, pinnedFacets, type PinSpot, pinSpotIn } from './restroom';
+export {
+  type Cabinet,
+  type Cctv,
+  cctvEye,
+  cctvOver,
+  cctvQuads,
+  cctvsIn,
+  equipped,
+  findIn,
+  furnish,
+  lyingIn,
+  penLyingIn,
+  sunBlockers,
+  type Welcome,
+  welcomeIn,
+} from './room';

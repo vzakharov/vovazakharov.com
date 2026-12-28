@@ -45,7 +45,7 @@ const SEARCH = 24n;
 /** How far back from the door the eye stands, in room sides. */
 const BACK = 0.3;
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 /** The first east wall of floor `n` that is a door, row by row from the north-west. */
 function doorOn(n: number): DoorWall {

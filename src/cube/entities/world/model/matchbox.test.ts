@@ -44,14 +44,14 @@ const label: Label = {
 };
 
 const drawnOut = matchboxQuads(
-  { centred: centre, lengthwise: [1, 0, 0], labelward: UP },
+  { centred: centre, lengthwise: [1, 0, 0], faceward: UP },
   1,
   room,
   label,
   { drawn: 1, holds: 10 },
 );
 const lying = matchboxQuads(
-  { centred: centre, lengthwise: [1, 0, 0], labelward: UP },
+  { centred: centre, lengthwise: [1, 0, 0], faceward: UP },
   1,
   room,
   label,

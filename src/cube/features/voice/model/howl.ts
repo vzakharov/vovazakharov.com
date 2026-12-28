@@ -1,9 +1,8 @@
 import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import { noise, type Rendering } from '@/sound/shared/signal';
 
 import { type Dice, diceOf, rollsUnder, span } from './chance';
-import { noise } from './filter';
 import { cleared, evened, folds, mouth, wander } from './strain';
 
 /** What a throat that screams is, whatever it screams. */

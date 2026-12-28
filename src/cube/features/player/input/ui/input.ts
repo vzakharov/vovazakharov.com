@@ -3,7 +3,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { keeping } from '@/cube/shared/keeping';
 
-import type { Input, Said } from '../../body';
+import { type Input, type Said, STILL } from '../../body';
 import { pressedShift, WALKING } from '../model/pace';
 import { bindTouch } from './touch';
 
@@ -247,10 +247,10 @@ export function bindInput(
         use: tapped,
       } = touch.read();
       const input: Input = {
+        // What is the page's to say is left at nothing.
+        ...STILL,
         walk,
         strafe,
-        turnKeys: 0,
-        tiltKeys: 0,
         yawBy: turn + yawBy,
         elevationBy: tilt + elevationBy,
         running: running || pace.runsUnheld !== shifts.size > 0,
@@ -260,12 +260,6 @@ export function bindInput(
         answer,
         slot,
         goTo,
-        // The page's to say.
-        isLowered: false,
-        told: null,
-        match: null,
-        left: null,
-        successor: null,
       };
       for (const code of held) {
         const { axis, sign } = AXES[code];

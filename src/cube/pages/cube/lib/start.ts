@@ -98,6 +98,14 @@ export async function startOf(
 }
 
 /**
+ * Loads the page afresh at its start menu, whatever address started the walk:
+ * after signing out, the walk is left with the player who took it.
+ */
+export const backToMenu = (): void => {
+  globalThis.location.assign(globalThis.location.pathname);
+};
+
+/**
  * Makes `fragment` the URL's: in place, or, given `push`, as a history entry
  * of its own.
  */

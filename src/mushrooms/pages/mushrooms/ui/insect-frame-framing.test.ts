@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import { alongAzimuth, wrap } from '@/mushrooms/shared/lib/geometry';
-import { between, mulberry32 } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   type Aloft,
   aloftAt,

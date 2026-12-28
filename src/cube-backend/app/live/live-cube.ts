@@ -12,9 +12,14 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { SECRET } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
-import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
-import { planted } from '@/cube/entities/world';
-import { lyingIn, welcomeIn } from '@/cube/features/decor';
+import {
+  DRAWING_PATH,
+  drawingRoomOf,
+  LEDGER_PATH,
+  RESET_PATH,
+} from '@/cube/shared/backend-protocol';
+import { planted, type Setting } from '@/cube/entities/world';
+import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { sensed } from '@/cube-backend/features/beings';
@@ -74,11 +79,13 @@ export class LiveCube {
     await migrate(db, migrations);
     const waking = waker(storage, await storage.getAlarm(), failed);
     const welcome = await welcomeIn(planted);
+    const findIn = (setting: Setting) => lyingIn(setting, welcome);
     const world = new World({
       db,
       secret: this.#secret,
       beings: beingsIn(sensed(showerIn, SHOWER_FLOOR)),
-      lyingIn: (setting) => lyingIn(setting, welcome),
+      lyingIn: findIn,
+      penIn: (setting) => penLyingIn(setting, findIn(setting), welcome),
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),
@@ -115,6 +122,8 @@ export class LiveCube {
     const { world } = await this.#awake;
     const { pathname } = new URL(request.url);
     if (pathname === LEDGER_PATH) return Response.json(world.entries());
+    if (pathname === DRAWING_PATH)
+      return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = FORGOTTEN.parse(await request.json());
       world.forget(marks, account);

@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 
 import { cx } from '@/kernel/shared/lib/class-names';
 
+import { Cubles, CublesMark, type WithCubles } from '@/cube/entities/cuble';
+
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
-import { Cubles, CublesMark, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import classes from './tag.module.scss';
 
@@ -61,7 +62,7 @@ export function PriceTag({ tag, copy, cubles, onShown }: PriceTagProps) {
       aria-live="polite"
     >
       {copy.tags[tag.on]}
-      {tag.on !== 'welcome' && (
+      {tag.price > 0 && (
         <>
           {' '}
           <Cubles sum={tag.price} label={cubles} />

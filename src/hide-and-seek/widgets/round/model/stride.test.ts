@@ -18,7 +18,7 @@ import { type Steer, strode } from './stride';
 
 const BEGINS = Date.UTC(2026, 11, 23);
 
-const portals = portalsOf(maze(planted.seed), 8).map(({ wall }) => wall);
+const portals = portalsOf(maze(planted), 8).map(({ wall }) => wall);
 
 /** One who stands in the room before `door`, and runs at it for five seconds. */
 function ranAt(door: Facing): Posed {

@@ -7,6 +7,13 @@ export const pixelsOf = (
   height: Math.max(1, Math.round(clientHeight * ratio)),
 });
 
+/** What draws on `canvas`, a sheet of paper or what is over one. */
+export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const context = canvas.getContext('2d');
+  if (context === null) throw new Error('No 2D canvas to draw a sheet on');
+  return context;
+}
+
 /**
  * Gives `canvas` its `pixelsOf` at `ratio`. Assigning a canvas's size clears
  * it, so only a change is assigned.

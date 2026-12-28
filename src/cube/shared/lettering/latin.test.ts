@@ -11,6 +11,9 @@ const WANTED = [
   '→ ← ↑ ↓',
 ].flatMap((row) => row.split(' '));
 
+/** How far down `char` goes, the baseline being 0. */
+const depthOf = (char: string): number => bounds(latinGlyph(char).lines)[1];
+
 describe('the Latin stroke font', () => {
   it('draws capitals, digits, common punctuation and four arrows', () => {
     for (const char of WANTED) {
@@ -26,6 +29,11 @@ describe('the Latin stroke font', () => {
       assert.ok(left >= 0 && right < advance, char);
       assert.ok(bottom >= -0.35 && top <= 1.1, char);
     }
+  });
+
+  it('hangs the tail of a comma below the full stop', () => {
+    assert.equal(depthOf('.'), 0);
+    assert.ok(depthOf(',') < -0.2 && depthOf(';') < -0.2);
   });
 
   it('gives no two characters the same glyph', () => {

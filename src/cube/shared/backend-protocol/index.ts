@@ -1,18 +1,44 @@
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Drawing,
+  DRAWING_PATH,
+  drawingPathOf,
+  drawingRoomOf,
+  type Inked,
+  JOTTED_ON,
+  MOST_JOTTED,
+  PEN_KINDS,
+  type PenKind,
+  pointsIn,
+  type Stroke,
+  STROKES,
+} from './drawing';
+export {
+  type CarriedPen,
   doerOf,
   ENTRIES,
   ENTRY,
   type Entry,
+  isOfScores,
   type Ledger,
   LEDGER_PATH,
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
+  type Payable,
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
+  type Recorded,
+  SCORE_PRICE,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
+  type Sheet,
+  type Sold,
   thingOf,
+  type ToldGame,
+  type WithSold,
   type Writing,
 } from './ledger';
 export {
@@ -38,6 +64,20 @@ export {
   SCREAM_CARRIES,
   WAY_THROUGH,
 } from './presence';
+export {
+  ARCADE_KEY,
+  type AtMachine,
+  type Coin,
+  LONGEST_PLAY,
+  machineIn,
+  MOST_AT_ONCE,
+  type Pressed,
+  roomOfMachine,
+  SEATED,
+  type Seated,
+  SEATING,
+  type Seating,
+} from './seat';
 export { shownId } from './shown-id';
 export {
   BYTES_32,
@@ -67,6 +107,7 @@ export {
   type Owed,
   type Priced,
   RESET_PATH,
+  type Tax,
   TAX_WAITS,
   type Taxed,
   type WithDeath,

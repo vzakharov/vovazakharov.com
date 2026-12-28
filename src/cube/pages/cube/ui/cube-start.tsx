@@ -2,6 +2,8 @@
 
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
+import type { AccountWorded } from '@/cube/widgets/account-window';
+
 import type COPY from '../config/messages/en.json';
 import {
   type Start,
@@ -34,7 +36,9 @@ const menuFirst = (): boolean => false;
  * The static HTML is the menu; a URL saying where the walk starts passes it
  * by, at hydration or once its fragment changes, and so does the player's death.
  */
-export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
+export function CubeStart(
+  copy: typeof COPY & AccountWorded & WithCopyrightYears,
+) {
   const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
   const [chosen, setChosen] = useState(false);
   const [paused, setPaused] = useState(false);

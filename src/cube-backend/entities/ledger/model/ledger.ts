@@ -1,4 +1,15 @@
-import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  like,
+  lte,
+  max,
+  notLike,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -7,18 +18,25 @@ import {
   DEATH,
   type Death,
   doerOf,
+  type Drawing,
   ENTRY,
   type Entry,
   type Gift,
   LOCATION,
   POCKET_PREFIX,
+  type Recorded,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
+  STROKES,
   thingOf,
+  type ToldGame,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { entry, gift, place, retired, taxed, waiting } from './table';
+import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
 
 /** What a player is given on the first day ever, and on a later one. */
 const FIRST_GIFT = 400;
@@ -32,8 +50,11 @@ const GIFT_DAYS = 30;
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-/** What a player has to themselves: their cubles, and their matchboxes. */
+/** What a player has to themselves: their cubles, and all they carry. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
+
+/** The best scores of one game at one machine. */
+type Table = Extract<Entry, { about: 'scores' }>;
 
 const emptyPocket = (player: string): Pocket => ({
   about: 'player',
@@ -77,14 +98,15 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return written;
   };
 
+  /** How `thing` stands; null for one the ledger never heard of. */
+  const standing = (thing: string): Entry | null => {
+    const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
+    return row === undefined ? null : ENTRY.parse(row.entry);
+  };
+
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
-    const row = db
-      .select()
-      .from(entry)
-      .where(eq(entry.thing, thingOf(emptyPocket(account))))
-      .get();
-    const own = row === undefined ? undefined : ENTRY.parse(row.entry);
+    const own = standing(thingOf(emptyPocket(account)));
     return own?.about === 'player' ? own : null;
   };
 
@@ -109,9 +131,34 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       .all()
       .map((row) => ENTRY.parse(row.entry));
 
+  const tables = (): Table[] =>
+    entries(like(entry.thing, `${SCORES_PREFIX}%`)).flatMap((held) =>
+      held.about === 'scores' ? [held] : [],
+    );
+
   return {
     write,
     pocketOf,
+
+    /** The best scores recorded in the game a machine holds, best first. */
+    bestAt: (at: ScoredAt): readonly Recorded[] => {
+      const held = standing(scoresAt(at));
+      return held?.about === 'scores' ? held.best : [];
+    },
+
+    /** The scores recorded in one game, on every machine that has held it. */
+    wonIn: ({ text, version }: ToldGame): Recorded[] =>
+      tables()
+        .filter(
+          (held) => held.text === text && held.version.major === version.major,
+        )
+        .flatMap(({ best }) => best),
+
+    /** The tables of scores with one of `account`'s among them, oldest first. */
+    scoredBy: (account: string): Table[] =>
+      tables().filter(({ best }) =>
+        best.some(({ player }) => player === account),
+      ),
 
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),
@@ -139,6 +186,22 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
             : eq(entry.thing, thingOf(emptyPocket(account))),
         ),
       ),
+
+    /** Keeps the drawing pinned in the restroom of key `room`. */
+    keepDrawn: (room: string, strokes: Drawing): void => {
+      db.insert(drawn).values({ room, strokes }).run();
+    },
+
+    /** The drawing in the restroom of key `room`, null where none hangs. */
+    drawnIn: (room: string): Drawing | null => {
+      const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
+      return row === undefined ? null : STROKES.parse(row.strokes);
+    },
+
+    /** Drops the drawing in the restroom of key `room`. */
+    dropDrawn: (room: string): void => {
+      db.delete(drawn).where(eq(drawn.room, room)).run();
+    },
 
     /**
      * Today's gift for `account`, null where none is due, and when the next may

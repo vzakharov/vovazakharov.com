@@ -9,7 +9,7 @@ import { portalAt, portalsOf } from './portals';
 import type { Room } from './room';
 import { isSameWall } from './wall-frame';
 
-const rolled = maze('8675309');
+const rolled = maze({ seed: '8675309', maze: 0 });
 const N = 8;
 const REACH = 2;
 
@@ -54,8 +54,10 @@ describe('portalNear', () => {
 
   it('answers a portal of a room inside the square, or null when none has one', () => {
     let empty = 0;
-    for (let step = 0n; step < 40n; step += 1n) {
-      const room = { n: N, x: 7n * step + 3n, y: 11n * step + 5n };
+    const rooms = 324;
+    for (let i = 0; i < rooms; i += 1) {
+      const [column, row] = [BigInt(i % 18), BigInt(Math.floor(i / 18))];
+      const room = { n: N, x: 7n * column + 3n, y: 7n * row + 5n };
       const near = portalNear(rolled, room, REACH);
       const bordering = portals.filter(
         ({ wall: { x, y, isEast } }) =>
@@ -70,14 +72,14 @@ describe('portalNear', () => {
       assert.ok(portalAt(rolled, near) !== null);
       assert.ok(bordering.some(({ wall }) => isSameWall(wall, near)));
     }
-    assert.ok(empty > 0 && empty < 40);
+    assert.ok(empty > 0 && empty < rooms);
   });
 
   it('is the same answer asked twice', () => {
     const room = { n: N, x: 20n, y: 30n };
     assert.deepEqual(
       portalNear(rolled, room, REACH),
-      portalNear(maze('8675309'), room, REACH),
+      portalNear(maze({ seed: '8675309', maze: 0 }), room, REACH),
     );
   });
 });

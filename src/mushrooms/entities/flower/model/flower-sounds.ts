@@ -6,11 +6,9 @@
  * round-one-ring, round-two, pointed-one, pointed-two.
  */
 
-import {
-  mulberry32,
-  nextSeed,
-  type Random,
-} from '@/mushrooms/shared/lib/random';
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
+import { nextSeed } from '@/mushrooms/shared/lib/random';
 
 import {
   type Classed,

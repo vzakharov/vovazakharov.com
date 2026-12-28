@@ -3,11 +3,15 @@ import { describe, it } from 'node:test';
 
 import {
   doerOf,
+  ENTRY,
   type Entry,
+  isOfScores,
   type Ledger,
   overlaid,
   pocketOwnerOf,
+  type ScoredAt,
   thingOf,
+  type Writing,
 } from './ledger';
 
 const PLAYER = 'p'.repeat(43);
@@ -29,7 +33,24 @@ const SERVER: readonly Entry[] = [
 ];
 const NONE: Ledger = new Map();
 
+/** A machine, and a game it holds. */
+const PLAYED: ScoredAt = {
+  machine: '10/1/2/0',
+  text: 'hunt #1',
+  version: { major: 0, minor: 0 },
+};
+
 const undone = (thing: string) => ({ about: 'undone', thing }) as const;
+
+describe('an entry', () => {
+  it('has a receipt wherever one player changed the world', () => {
+    const without = ENTRY.options.flatMap(({ shape }) =>
+      'receipt' in shape ? [] : [shape.about.value],
+    );
+    // A table of scores is several players’, each named beside their own.
+    assert.deepEqual(without, ['player', 'scores', 'undone']);
+  });
+});
 
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {
@@ -81,6 +102,18 @@ describe('pocketOwnerOf', () => {
   });
 });
 
+describe('isOfScores', () => {
+  it('is so of a table of scores, undone as well, and of nothing else', () => {
+    const table: Writing = { about: 'scores', ...PLAYED, best: [] };
+    assert.deepEqual(
+      [table, undone(thingOf(table)), ...REPO].map((entry) =>
+        isOfScores(entry),
+      ),
+      [true, true, ...REPO.map(() => false)],
+    );
+  });
+});
+
 describe('doerOf', () => {
   it('names the owner of a room and of a pocket, and whoever paid for the rest', () => {
     const [find, pocket] = REPO;
@@ -100,8 +133,27 @@ describe('doerOf', () => {
   });
 });
 
+/** The things that the scores of `PLAYED` are, each of `others` saying what of it is otherwise. */
+const thingsOf = (
+  others: ReadonlyArray<Partial<ScoredAt>>,
+): ReadonlySet<string> =>
+  new Set(
+    others.map((other) =>
+      thingOf({ about: 'scores', ...PLAYED, ...other, best: [] }),
+    ),
+  );
+
 describe('thingOf', () => {
   it('tells the things of one room apart', () => {
     assert.equal(new Set(REPO.map((entry) => thingOf(entry))).size, 3);
+  });
+
+  it('tells a machine’s scores in one game from those in another', () => {
+    const later = { version: { major: 1, minor: 0 } };
+    const games = [{}, { text: 'hunt #2' }, { machine: '10/1/2/1' }, later];
+    assert.equal(thingsOf(games).size, games.length);
+    // Under one major part of the language's version a sentence says one game.
+    const wider = { version: { major: 0, minor: 7 } };
+    assert.equal(thingsOf([{}, wider]).size, 1);
   });
 });

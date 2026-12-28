@@ -4,6 +4,7 @@ import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
+import type { World } from '@/cube/features/link';
 
 import { viewProjection } from '../lib/camera';
 import { litFrom } from '../lib/firelight';
@@ -12,9 +13,11 @@ import type { Take, Taken } from '../lib/room-take';
 import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
 import { build, type Building } from './cube-mesh';
+import { worldDrawings } from './drawn-in';
 import { filmed } from './filmed';
 import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
+import { readyAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -24,7 +27,6 @@ import {
 import { openPortalsNear } from './portals-near';
 import { createRenderer } from './renderer';
 import type { Stage } from './stage';
-import type { World } from './world';
 
 /** One picture: where it is drawn, and how it is taken. */
 type Picture = Taken &
@@ -75,8 +77,9 @@ export async function openRoomPictures(
   const pictures = new Set<Picture>();
   /** The rooms built so far, by the take each is for; null the one under way. */
   const rooms = new Map<Take, Staged | null>();
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const beings = filmed(world);
+  const drawingOf = worldDrawings({ onError });
   let isDisposed = false;
   let frame = 0;
 
@@ -91,8 +94,9 @@ export async function openRoomPictures(
   const stageFor = async (take: Take): Promise<void> => {
     const { pose } = take;
     rooms.set(take, null);
+    await readyAhead(pick(pose, 'n', 'x', 'y'), Date.now());
     const mesh = await build(pose, copy, lots(), null);
-    const scenery = mesh.faces(null, world.altered().taken);
+    const scenery = mesh.faces(null, world.altered());
     const floors = floorsFor(mesh, scenery, pose);
     await renderer.prepare(floors);
     if (isDisposed) return;
@@ -102,7 +106,7 @@ export async function openRoomPictures(
       mesh,
       lenses: new Set(floors),
       stage,
-      perform: performedOn(stage),
+      perform: performedOn(stage, drawingOf),
       ...pick(stage, 'dispose'),
     });
   };
@@ -154,6 +158,7 @@ export async function openRoomPictures(
       eye,
       stage,
       handLight: null,
+      absorbed: 0,
       through: null,
       fire: litFrom(pose, fires),
       clear: airAt(pose.n),

@@ -3,13 +3,14 @@ import { describe, it } from 'node:test';
 
 import { shutOf } from './chart';
 import { EXIT, mazeDoored } from './doorway';
-import { eastKind, type WallKind } from './doorways';
+import type { WallKind } from './doorways';
 import { firstPortal } from './hint';
 import { maze } from './maze';
 import { planted } from './planted';
 import type { DoorWall } from './wall-frame';
+import { eastKind } from './wall-kinds';
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 
 /** The first east wall along floor `n`'s top row of `kind`. */

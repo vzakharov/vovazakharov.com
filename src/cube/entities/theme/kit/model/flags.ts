@@ -1,4 +1,4 @@
-import { bitsOf, type Sides, type Walled } from '@/cube/shared/lib/sides';
+import { bitsOf, type RoomBuild, type Sides } from '@/cube/shared/lib/sides';
 
 /**
  * What a room tells the faces in it, packed into one word, so a point is lit
@@ -6,7 +6,7 @@ import { bitsOf, type Sides, type Walled } from '@/cube/shared/lib/sides';
  * side of an open edge. Sides go east, south, west, north; corner `c` lies
  * between side `c` and side `c + 1`, so south-east comes first.
  */
-export type RoomState = Walled & {
+export type RoomState = RoomBuild & {
   lampsOn: boolean;
   /** Which sides open onto a room whose lamps work. */
   litBeside: Sides;
@@ -29,24 +29,35 @@ const BESIDE_SHIFT = 5;
 const ACROSS_SHIFT = 9;
 const WAYS_SHIFT = 13;
 const WALLS_SHIFT = 21;
+const RESTROOM_BIT = 29;
 
-export function roomFlags({
-  closed,
-  lampsOn,
-  litBeside,
-  litAcross,
-  waysAcross: [wayFirst, waySecond],
-  wallsBeside: [wallsNext, wallsBefore],
-}: RoomState): number {
+/**
+ * `RoomState` as the shader reads it. `scheme` is which of its schemes a
+ * restroom is in: closed all round, it has no use for the bits that say what
+ * light comes across its corners, and they hold that number instead.
+ */
+export function roomFlags(
+  {
+    closed,
+    lampsOn,
+    litBeside,
+    litAcross,
+    waysAcross: [wayFirst, waySecond],
+    wallsBeside: [wallsNext, wallsBefore],
+    isRestroom,
+  }: RoomState,
+  scheme = 0,
+): number {
   return (
     (bitsOf(closed) |
       (lampsOn ? 1 << LIT_BIT : 0) |
       (bitsOf(litBeside) << BESIDE_SHIFT) |
-      (bitsOf(litAcross) << ACROSS_SHIFT) |
+      ((isRestroom ? scheme : bitsOf(litAcross)) << ACROSS_SHIFT) |
       (bitsOf(wayFirst) << WAYS_SHIFT) |
       (bitsOf(waySecond) << (WAYS_SHIFT + 4)) |
       (bitsOf(wallsNext) << WALLS_SHIFT) |
-      (bitsOf(wallsBefore) << (WALLS_SHIFT + 4))) >>>
+      (bitsOf(wallsBefore) << (WALLS_SHIFT + 4)) |
+      (isRestroom ? 1 << RESTROOM_BIT : 0)) >>>
     0
   );
 }
@@ -89,5 +100,15 @@ fn wayAcross(s: Surf, corner: u32, first: bool) -> bool {
 /// through the one before it, has its own side \`side\` closed.
 fn wallBeside(s: Surf, side: u32, next: bool) -> bool {
   return flagAt(s, ${String(WALLS_SHIFT)}u + side + select(4u, 0u, next));
+}
+
+/// Whether the room is a restroom.
+fn inRestroom(s: Surf) -> bool {
+  return flagAt(s, ${String(RESTROOM_BIT)}u);
+}
+
+/// Which of its schemes a restroom is in.
+fn schemeOf(s: Surf) -> u32 {
+  return (s.flags >> ${String(ACROSS_SHIFT)}u) & 15u;
 }
 `;

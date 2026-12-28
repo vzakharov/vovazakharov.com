@@ -45,7 +45,6 @@ const ramp = (): Loop => beat(7);
 const mixOf = (level: number, muffle = OPEN_AIR): OutsideMix => ({
   layers: perLayer(() => ({ leftEar: level, rightEar: level / 2 })),
   muffle,
-  humMuffle: OPEN_AIR,
 });
 
 describe('a loop', () => {
@@ -173,12 +172,21 @@ describe('rendered', () => {
     }
   });
 
-  it('dulls the sea and the wind behind a wall, and not the hum', () => {
-    const [open] = rendered(beds, () => mixOf(0.1), 0, 0.3, 8000);
-    // Shut below every pitch the beats have, the filter's resonance is idle.
-    const [walled] = rendered(beds, () => mixOf(0.1, 50), 0, 0.3, 8000);
-    assert.ok(loudness(walled) < 0.8 * loudness(open));
-    assert.ok(loudness(walled) > 0.02 * loudness(open));
+  it('dulls the sea, the wind and the hum behind a wall', () => {
+    for (const layer of ['wash', 'wind', 'hum'] as const) {
+      const alone = (muffle: number): OutsideMix => {
+        const { layers } = mixOf(0);
+        return {
+          layers: { ...layers, [layer]: { leftEar: 0.1, rightEar: 0.1 } },
+          muffle,
+        };
+      };
+      const [open] = rendered(beds, () => alone(OPEN_AIR), 0, 0.3, 8000);
+      // Shut below every pitch the beats have, the filter's resonance is idle.
+      const [walled] = rendered(beds, () => alone(50), 0, 0.3, 8000);
+      assert.ok(loudness(open) > 0);
+      assert.ok(loudness(walled) < 0.1 * loudness(open), layer);
+    }
   });
 
   it('names a loop for every layer and ear', () => {

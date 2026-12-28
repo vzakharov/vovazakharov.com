@@ -7,9 +7,9 @@ import {
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
 
-import { doorLeaf } from './door';
+import { doorLeaf, restroomPlate } from './door';
 import { doorwayWall, EXIT, type Sides } from './doorway';
-import { eastKind, isPassable, southKind } from './doorways';
+import { isPassable } from './doorways';
 import { type Footprint, footprint, placed, slabHeight } from './frame';
 import { holeMiddle, type HoleOf, type Quarter, QUARTERS, under } from './hole';
 import type { RolledMaze } from './maze';
@@ -21,6 +21,7 @@ import type { View } from './rooms';
 import { inPlace } from './setting';
 import { shelfSeen } from './shelf';
 import { type DoorWall, isSameWall } from './wall-frame';
+import { eastKind, southKind } from './wall-kinds';
 
 /** A hole's side, in its room's side; it sits in the middle of its quarter. */
 export const HOLE_SIDE = 0.08;
@@ -173,8 +174,9 @@ const BOTH: Sides = { near: true, far: true };
 const SHUT = { angle: 0, toward: 1 } as const;
 
 /**
- * `doorway` as the eye at `eye` sees it: the cut, and the leaf shut in it
- * unless `opened` is this wall, whose leaf is the opener's to draw.
+ * `doorway` as the eye at `eye` sees it: the cut, the plate beside it where it
+ * is a restroom's, and the leaf shut in it unless `opened` is this wall, whose
+ * leaf is the opener's to draw.
  */
 function doorSeen(
   eye: Room,
@@ -186,6 +188,7 @@ function doorSeen(
     sides === BOTH && (opened === null || !isSameWall(opened, doorway));
   return [
     ...doorwayWall(doorway, sides),
+    ...restroomPlate(doorway),
     ...(shut ? doorLeaf(doorway, SHUT) : []),
   ].flatMap((quad) => inPlace([quad], placed(eye, quad.room)));
 }

@@ -10,7 +10,7 @@ import type { WithLedger } from './players';
  * its player's badge, under a presence id of its own.
  */
 export type Figures = {
-  /** Has `account`, who has no page open, stand where they left, unless players do not meet there or a death waits for them. */
+  /** Has `account`, who walks on no page, stand where they left, unless players do not meet there or a death waits for them. */
   stand: (account: string) => void;
   /** Takes the figure of `account` away, if there is one. */
   drop: (account: string) => void;
