@@ -11,9 +11,15 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { askedOf, foundOf, type Input, type Player, standingAt } from '../body';
-import { type Around, NONE_AROUND, play } from '../play';
-import { allOpen, fire, FRAME, room, use } from '../play.test-kit';
+import {
+  askedOf,
+  foundOf,
+  type Input,
+  type Player,
+  standingAt,
+} from '../../../body';
+import { type Around, NONE_AROUND, play } from '../../../play';
+import { allOpen, fire, FRAME, room, use } from '../../../play.test-kit';
 import {
   acted,
   allShut,
@@ -28,8 +34,8 @@ import {
   order,
   stagesOf,
   through,
-} from './matches.test-kit';
-import { handsOf, sheetOf } from './sight';
+} from '../../matches.test-kit';
+import { handsOf, sheetOf } from './hands';
 
 const lying = { room, at: [0.4, 0.16, 0.5], yaw: 0.4 } as const;
 const having = (find: Takeable): Around => ({ ...NONE_AROUND, finds: [find] });

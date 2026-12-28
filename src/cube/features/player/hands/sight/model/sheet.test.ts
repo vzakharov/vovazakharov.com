@@ -22,9 +22,9 @@ import {
   type Spread,
   STILL,
   viewOf,
-} from '../body';
-import { NONE_AROUND, play } from '../play';
-import { allOpen, FRAME, room } from '../play.test-kit';
+} from '../../../body';
+import { NONE_AROUND, play } from '../../../play';
+import { allOpen, FRAME, room } from '../../../play.test-kit';
 import {
   acted,
   beside,
@@ -33,8 +33,8 @@ import {
   lastOf,
   stagesOf,
   through,
-} from './matches.test-kit';
-import { handsOf, sheetOf } from './sight';
+} from '../../matches.test-kit';
+import { handsOf, sheetOf } from './hands';
 
 const LYING: LooseSheet = {
   room,

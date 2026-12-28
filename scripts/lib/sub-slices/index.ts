@@ -7,6 +7,7 @@
 import { importsOf, sliceOf } from '../slice-graph.ts';
 import { promotions } from './promotion.ts';
 import { insignificant, siblingCycles, siblingGraphs } from './siblings.ts';
+import { strays } from './strays.ts';
 import { mixed, nestedSegments } from './tree.ts';
 
 export { slicesWithSubSlices } from './tree.ts';
@@ -25,6 +26,7 @@ export function subSliceProblems(
   return [
     ...nestedSegments(apps),
     ...mixed(apps),
+    ...strays(files),
     ...siblingCycles(graphs),
     ...insignificant(slices, imports, graphs),
     ...promotions(files, imports, graphs),

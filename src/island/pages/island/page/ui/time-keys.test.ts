@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { PAUSE, SCRUBS } from '@/island/features/clock/index.test-only';
 import { EYE_KEYS } from '@/island/features/eye/index.test-only';
 
-import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './page/index.test-only';
+import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './diagnostics';
 
 describe('time keys', () => {
   it('take no key the eye holds', () => {

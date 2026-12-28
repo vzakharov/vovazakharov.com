@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Input, type Player, STILL } from '../body';
-import { play } from '../play';
-import { allOpen, fire, FRAME, view } from '../play.test-kit';
+import { type Input, type Player, STILL } from '../../../body';
+import { play } from '../../../play';
+import { allOpen, fire, FRAME, view } from '../../../play.test-kit';
 import {
   BOX,
   held,
@@ -12,8 +12,8 @@ import {
   order,
   OTHER_BOX,
   through,
-} from './matches.test-kit';
-import { handsOf } from './sight';
+} from '../../matches.test-kit';
+import { handsOf } from './hands';
 
 const under = { isLowered: true, left: 3 };
 

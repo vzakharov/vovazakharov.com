@@ -21,12 +21,10 @@ import {
   turned,
   type Turns,
 } from '@/mushrooms/entities/insect/index.node-safe';
-import {
-  firstFlight,
-  isSeat,
-  nextFlight,
-  type Perches,
-} from '@/mushrooms/features/insects-fly/index.node-safe';
+
+import { firstFlight, nextFlight } from './flight';
+import type { Perches } from './offered';
+import { isSeat } from './perch-room';
 
 const { flying: FLYING } = FLIGHT_HABITS.butterfly;
 /** No spotted caps, and nowhere to plant: what the butterfly's legs never read. */

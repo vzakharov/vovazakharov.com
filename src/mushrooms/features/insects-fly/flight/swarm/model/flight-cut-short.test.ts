@@ -7,76 +7,23 @@ import {
   carriedFrom,
   type Flight,
   flightPoint,
-  LANDING,
-  landingBob,
+  type Path,
+  type Stay,
   wingBeat,
 } from '@/mushrooms/entities/insect/index.node-safe';
-import {
-  firstFlight,
-  ticked,
-} from '@/mushrooms/features/insects-fly/index.node-safe';
-import { flightAway } from '@/mushrooms/features/insects-fly/index.test-only';
 
-import {
-  type Flown,
-  kind,
-  PATH,
-  PHASES,
-  swing,
-  times,
-} from './insect-motion.test-kit';
+import { firstFlight, flightAway } from '../../route/index.node-safe';
+import { ticked } from './insects';
+
+const kind = 'butterfly' as const;
 
 /** No spotted caps, and nowhere to plant: what the butterfly's legs never read. */
 const BARE = { spotted: [], room: [] } as const;
 
 const flier = (phase: number) => ({ phase, flutter: 12, kind });
 
-describe('wingBeat', () => {
-  const all = times(0, 8000, 7);
-
-  it('stays between closed and open', () => {
-    for (const phase of PHASES) {
-      for (const now of all) {
-        const open = wingBeat(PATH, now, { phase, kind });
-        assert.ok(open >= 0 && open <= 1, `open ${String(open)}`);
-      }
-    }
-  });
-
-  it('beats fast in the air and slowly at rest', () => {
-    assert.ok(swing(2000, 2200) > 0.9);
-    assert.ok(swing(5000, 5200) < 0.3);
-  });
-
-  it('never jumps, at take-off, at landing or between', () => {
-    for (const phase of PHASES) {
-      for (const now of times(PATH.departs - 300, PATH.arrives + 700, 1)) {
-        const step = Math.abs(
-          wingBeat(PATH, now + 1, { phase, kind }) -
-            wingBeat(PATH, now, { phase, kind }),
-        );
-        assert.ok(step < 0.05, `step ${String(step)} at ${String(now)}`);
-      }
-    }
-  });
-});
-
-describe('landingBob', () => {
-  it('dips after landing and is 0 before and after, without a jump', () => {
-    assert.equal(landingBob(PATH, PATH.arrives - 1), 0);
-    assert.equal(landingBob(PATH, PATH.arrives), 0);
-    assert.ok(landingBob(PATH, PATH.arrives + LANDING / 4) > 0);
-    assert.equal(landingBob(PATH, PATH.arrives + LANDING), 0);
-    for (const now of times(
-      PATH.arrives - 50,
-      PATH.arrives + LANDING + 50,
-      1,
-    )) {
-      const step = Math.abs(landingBob(PATH, now + 1) - landingBob(PATH, now));
-      assert.ok(step < 0.01);
-    }
-  });
-});
+/** A leg with its stay, flown from one point to another. */
+type Flown = Path & Stay;
 
 /** A flight on `before` cut short at `cut` by `after`, as the view flies it. */
 type Cut = { before: Flown; after: Flown; cut: number };
@@ -93,6 +40,10 @@ function stepAt(flight: Cut, now: number, frame: number): number {
   const [here, next] = [pointAt(flight, now), pointAt(flight, now + frame)];
   return Math.hypot(next.x - here.x, next.y - here.y);
 }
+
+/** Every ms from `from` to `to`. */
+const eachMs = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
 describe('a leg that cuts a flight short', () => {
   const butterfly = { id: 'b', kind: 'butterfly', seed: 4321 } as const;
@@ -133,7 +84,7 @@ describe('a leg that cuts a flight short', () => {
       assert.equal(leg.departs, cut);
       assert.equal(after.launch, 1);
       assert.equal(after.speed, 1);
-      for (const now of times(cut - 5, cut + 5, 1)) {
+      for (const now of eachMs(cut - 5, cut + 5)) {
         assert.ok(stepAt(flight, now, 1) < 1);
         assert.ok(
           Math.abs(wingsAt(flight, now + 1) - wingsAt(flight, now)) < 0.05,
@@ -143,7 +94,8 @@ describe('a leg that cuts a flight short', () => {
 
     it(`does not stop dead when ${name}`, () => {
       assert.ok(stepAt(flight, cut, 16) > stepAt(flight, cut - 16, 16) / 4);
-      assert.ok(swing(cut, cut + 200, after) > 0.9);
+      const beats = eachMs(cut, cut + 200).map((now) => wingsAt(flight, now));
+      assert.ok(Math.max(...beats) - Math.min(...beats) > 0.9);
     });
   }
 });

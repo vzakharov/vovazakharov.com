@@ -3,18 +3,15 @@ import { describe, it } from 'node:test';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
+import { FLIGHT_HABITS } from './flight-habits';
 import {
   carriedFrom,
   drinkDip,
-  FLIGHT_HABITS,
-  wingBeat,
-} from '@/mushrooms/entities/insect/index.node-safe';
-import {
   drinking,
   hopAt,
   proboscis,
-} from '@/mushrooms/entities/insect/index.test-only';
-
+  wingBeat,
+} from './insect-motion';
 import {
   type Flown,
   kind,

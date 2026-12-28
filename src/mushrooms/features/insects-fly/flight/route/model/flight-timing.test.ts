@@ -11,7 +11,8 @@ import {
   type Place,
   type Places,
 } from '@/mushrooms/entities/insect/index.node-safe';
-import { flightAway } from '@/mushrooms/features/insects-fly/index.test-only';
+
+import { flightAway } from './flight';
 
 const fly = 'fly' as const;
 const { cruising } = FLIGHT_HABITS[fly];

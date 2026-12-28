@@ -9,7 +9,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Controls, handsPlaying } from './sight';
+import { type Controls, handsPlaying } from './playing';
 
 /** An eye that looks east and a little down at a panel. */
 const pose: Pose = {

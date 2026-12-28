@@ -7,25 +7,21 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import { wrap } from '@/mushrooms/shared/lib/geometry';
 import { between } from '@/mushrooms/shared/lib/random';
+
+import { FLIGHT_HABITS } from './flight-habits';
+import { legTo } from './flight-timing';
+import { INSECT_KINDS } from './insect';
 import {
   bodyTurn,
-  FLIGHT_HABITS,
-  flightPoint,
   flyingTurn,
-  heading,
-  INSECT_KINDS,
-  legTo,
-  type Path,
   REST_LEAN,
+  restTurn,
   turned,
   type Turns,
-} from '@/mushrooms/entities/insect/index.node-safe';
-import {
-  restTurn,
-  TURN_RATE,
-} from '@/mushrooms/entities/insect/index.test-only';
-
+} from './insect-motion';
 import { kind, times } from './insect-motion.test-kit';
+import { flightPoint, heading, type Path } from './insect-paths';
+import { TURN_RATE } from './insect-steering';
 
 const { flying: FLYING, drinking: DRINKING } = FLIGHT_HABITS[kind];
 

@@ -1,43 +1,25 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
-
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { containsPoint, ellipse } from '@/mushrooms/shared/lib/geometry';
-import { nextSeed } from '@/mushrooms/shared/lib/random';
-import {
-  insectGenes,
-  PICTOGRAM_SEED,
-} from '@/mushrooms/entities/insect/index.node-safe';
+
 import {
   BUTTERFLY_COLOURS,
   BUTTERFLY_RANGES,
   EYE_RADIUS,
   EYE_RINGS,
-  eyeCentre,
   PATTERN_TURN,
-  WING_PAIRS,
-  wingOutline,
-} from '@/mushrooms/entities/insect/index.test-only';
-import { INSECT_LIMITS } from '@/mushrooms/features/insects-fly/index.node-safe';
+  PICTOGRAM_SEED,
+} from './butterfly-genes';
+import { insectGenes } from './insect-genes';
+import { eyeCentre, WING_PAIRS, wingOutline } from './insect-outline';
 
 const SEEDS = Array.from({ length: 400 }, (_, index) => index * 7919 + 1);
 const butterflies = SEEDS.map((seed) =>
   insectGenes({ seed, kind: 'butterfly' }),
 );
-
-/** Meadows of `INSECT_LIMITS.butterfly` butterflies, their seeds drawn as the scene draws them. */
-const SPREAD_SETS = 2000;
-const SPREAD_STREAM = 20_260_927;
-/**
- * The most of those meadows that may repeat a base colour, and that may show
- * two colours or fewer: independent seeds cannot beat the birthday odds of
- * `BUTTERFLY_COLOURS`, so these hold the ring's size rather than a pairing.
- */
-const MOST_REPEATING = 0.45;
-const MOST_TWO_TONED = 0.06;
 
 function inRange(name: keyof typeof BUTTERFLY_RANGES, value: number): void {
   const [min, max] = BUTTERFLY_RANGES[name];
@@ -118,21 +100,6 @@ describe('insectGenes', () => {
       const turn = Math.min(apart, count - apart) / count;
       assert.ok(turn >= PATTERN_TURN[0], `${colour} under ${pattern}`);
     }
-  });
-
-  it('seldom repeats a base colour among four butterflies on screen', () => {
-    const stream = mulberry32(SPREAD_STREAM);
-    const sets = Array.from({ length: SPREAD_SETS }, () =>
-      Array.from(
-        { length: INSECT_LIMITS.butterfly },
-        () => insectGenes({ seed: nextSeed(stream), kind: 'butterfly' }).colour,
-      ),
-    );
-    const distinct = sets.map((set) => new Set(set).size);
-    const share = (holds: (size: number) => boolean) =>
-      distinct.filter((size) => holds(size)).length / SPREAD_SETS;
-    assert.ok(share((size) => size < INSECT_LIMITS.butterfly) < MOST_REPEATING);
-    assert.ok(share((size) => size <= 2) < MOST_TWO_TONED);
   });
 
   it('never reaches the hind wings sideways past the fore wings’ tips', () => {

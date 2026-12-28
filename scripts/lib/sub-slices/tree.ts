@@ -71,8 +71,9 @@ export function nestedSegments(apps: readonly string[]): string[] {
 
 /**
  * What sits at the root of a slice or sub-slice holding a sub-slice, other than
- * its sub-slices, its barrels and its tests: such a unit is cut all the way, so
- * the rest of it is a sub-slice of its own, named for its noun.
+ * its sub-slices, its barrels and its tests, which `strays` judges: such a unit
+ * is cut all the way, so the rest of it is a sub-slice of its own, named for its
+ * noun.
  */
 export function mixed(apps: readonly string[]): string[] {
   const inUnit = (unit: string): string[] => {

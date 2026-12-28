@@ -8,14 +8,10 @@ import {
   type InsectKind,
   type Leg,
 } from '@/mushrooms/entities/insect/index.node-safe';
-import {
-  firstFlight,
-  flowerFreed,
-  givesWay,
-  type Held,
-  nextFlight,
-  type Perches,
-} from '@/mushrooms/features/insects-fly/index.node-safe';
+
+import { firstFlight, nextFlight } from './flight';
+import type { Perches } from './offered';
+import { flowerFreed, givesWay, type Held } from './perch-room';
 
 const CAPS = ['mushroom-1', 'mushroom-2', 'mushroom-3', 'mushroom-4'];
 const FLOWERS = ['flower-1', 'flower-2', 'flower-3'];

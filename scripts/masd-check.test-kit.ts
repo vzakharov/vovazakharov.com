@@ -1,0 +1,53 @@
+/**
+ * The throwaway tree `masd-check`'s tests run the real script in, which reads
+ * everything from its working directory.
+ */
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const SCRIPT = path.resolve(import.meta.dirname, 'masd-check.ts');
+const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
+
+/** Fixture files, keyed by path relative to the tree's root. */
+export type Tree = Record<string, string>;
+
+// kernel ← blog ← site, kernel ← game: `blog` has one child, so the site's
+// router mounts it to earn it.
+const GRAPH = JSON.stringify({
+  kernel: [],
+  blog: ['kernel'],
+  site: ['blog'],
+  game: ['kernel'],
+});
+
+const BASE: Tree = {
+  'src/masd.json': GRAPH,
+  'src/kernel/shared/ui/index.ts': 'export const ui = 1;',
+  'src/blog/pages/documents/index.ts': 'export const documents = 1;',
+  'src/site/pages/home/index.ts': 'export const home = 1;',
+  'src/game/pages/play/index.ts': 'export const play = 1;',
+  'sites/site/app/page.tsx': [
+    "export * from '@/site/pages/home';",
+    "export * from '@/blog/pages/documents';",
+    "export * from '@/game/pages/play';",
+  ].join('\n'),
+};
+
+export function run(tree: Tree): { status: number; stderr: string } {
+  const dir = mkdtempSync(path.join(tmpdir(), 'masd-check-'));
+  for (const [file, text] of Object.entries({ ...BASE, ...tree })) {
+    const full = path.join(dir, file);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, text);
+  }
+  const { error, status, stderr } = spawnSync(TSX, [SCRIPT], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
+  assert.equal(error, undefined);
+  return { status: status ?? -1, stderr };
+}

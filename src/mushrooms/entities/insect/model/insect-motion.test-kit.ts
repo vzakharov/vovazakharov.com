@@ -1,8 +1,5 @@
-import {
-  type Path,
-  type Stay,
-  wingBeat,
-} from '@/mushrooms/entities/insect/index.node-safe';
+import { type Stay, wingBeat } from './insect-motion';
+import type { Path } from './insect-paths';
 
 export const kind = 'butterfly' as const;
 

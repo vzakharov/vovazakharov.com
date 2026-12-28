@@ -48,12 +48,26 @@ PR and no commit since 25 December, differs from `main` in 112 of the cube
 page's files; its lipstick inks landed with #329, so it looks left over.
 Elsewhere the overlap is a few files a unit, from #334 and #336.
 
+## Cut so far
+
+`clip/pages/horowo-clip`, `mushrooms/pages/mushrooms` (11 parts) and
+`island/pages/island`. The mushrooms cut had left 24 tests and 3 kits of lower
+slices at the page's root, no part of the page owning them. They now sit beside
+what they cover, or in the page's `layout` where they check a lower slice on the
+screens it lays out.
+
+`check:masd` holds the root from here on (`scripts/lib/sub-slices/strays.ts`):
+beside a unit's sub-slices, a test stays only if it enters by the unit's barrel
+or uses two of its parts, a kit only if two parts' tests share it.
+
 ## Left
 
-- The cuts chosen, one commit a unit. A unit holding a sub-slice holds only
-  sub-slices, so a cut moves every file of its unit, and each new sub-slice is
-  then judged as a unit of its own.
-- The quality passes, then `/finalize` for the full vet.
+- `cube/pages/cube`, once #340 is merged; #334 and #336 checked first.
+- A floor for `masd:clusters`, for the operator to accept: units under 25 files
+  and clusters of two are passed over. Without it the check stays red on about
+  twenty units better left whole.
+- The island looked at in a browser, its files having moved.
+- The quality passes, then `/finalize` for the full vet with the meadow's tests.
 
 ## DRY notes
 

@@ -74,6 +74,15 @@ files joined by imports once the barrels are out. Two wider readings lost:
   one: `mushrooms/entities/landscape` was told to cut `paint-moon` from under
   `moon-view`, which it would have left alone.
 
+## Test code beside sub-slices is there for the whole unit
+
+**Not banned from there outright.** A kit several parts' tests share has no
+other home, since a part enters another by its barrels alone and a kit is behind
+none; and a test entering by the unit's barrel sits beside what it covers.
+Letting any test stay was tried too, and a cut then left at the root whatever no
+part owned: two dozen tests of lower slices, which had been in the page's
+segments for want of anybody looking.
+
 ## Promotion needs a layer to land on
 
 A consumer taking one sub-slice alone is a reason to move it out only where it
