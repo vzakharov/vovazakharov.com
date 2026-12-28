@@ -13,8 +13,8 @@ await build({
   entryPoints: [
     `${flight}/host.ts`,
     `${flight}/guest.ts`,
-    `${page}/lib/tile-worker.ts`,
-    `${page}/lib/climate-worker.ts`,
+    `${page}/tiles/lib/tile-worker.ts`,
+    `${page}/tiles/lib/climate-worker.ts`,
   ],
   bundle: true,
   entryNames: '[name]',
