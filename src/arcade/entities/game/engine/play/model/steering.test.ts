@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Control } from '../../../design';
-import { LAMPS } from '../../designs.test-kit';
+import { LAMPS } from '../../../design/index.test-only';
 import {
   type Game,
   gameOf,

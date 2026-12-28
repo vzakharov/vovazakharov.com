@@ -5,7 +5,8 @@ import { localizedAddresses } from '@/kernel/shared/seo/index.server-only';
 import { intrinsicDimensions, localizedRoute } from '@/blog/shared/content';
 import { constructMetadata } from '@/blog/shared/seo';
 
-import { messages, WHISPER_ROUTE } from '@/maya/entities/maya';
+import { messages } from '@/maya/entities/maya';
+import { WHISPER_ROUTE } from '@/maya/entities/toy';
 
 /** The toy's card, which `pnpm content:og maya` renders. */
 const ogImage = routeCardPath(WHISPER_ROUTE);

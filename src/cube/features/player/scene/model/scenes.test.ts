@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { sampled, STAGE } from '../../abroad.test-kit';
+import { sampled, STAGE } from './abroad.test-kit';
 import { EYE_OVER_SAND } from './roam';
 import { climb, shotOf, stepOff, waking } from './scenes';
 import { type Shot, shotAt } from './track';
