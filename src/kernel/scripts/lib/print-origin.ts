@@ -27,7 +27,14 @@ import { REPO_ROOT } from './repo-root.ts';
 export type PrintOrigin =
   | { serve: 'dev'; site: string }
   | { serve: 'url'; origin: string }
-  | { serve: 'export'; dir: string };
+  | ExportOrigin;
+
+type ExportOrigin = {
+  serve: 'export';
+  dir: string;
+  /** Serves the pages with every script blocked; a tool that runs them leaves it out. */
+  blockScripts?: boolean;
+};
 
 /** A server the run can print from, and whatever it takes to let it go. */
 type Running = {
@@ -201,13 +208,15 @@ export function exportedFile(root: string, url: string): string | undefined {
 }
 
 /**
- * The export served the way its host serves it, but with every script blocked:
- * `page-hash.ts` leaves scripts out, so a PDF holding what one drew would
- * outlive any change to it. Hand-written rather than taken from a package: a
- * print needs only the path resolution above and two headers, and a stylesheet
- * sent with the wrong content type is one the page prints without.
+ * The export served the way its host serves it, `blockScripts` aside.
+ * Hand-written rather than taken from a package: the whole of what a print
+ * needs is the path resolution above and a content type, and a served file
+ * whose type is wrong is a page printed without its stylesheet.
  */
-async function exportServer(dir: string): Promise<Running> {
+async function exportServer({
+  dir,
+  blockScripts = false,
+}: ExportOrigin): Promise<Running> {
   if (!fs.existsSync(dir)) {
     throw new Error(
       `No static export at ${dir} — build the site before printing from it.`,
@@ -227,7 +236,7 @@ async function exportServer(dir: string): Promise<Running> {
       'content-type':
         CONTENT_TYPES[path.extname(file).toLowerCase()] ??
         'application/octet-stream',
-      'content-security-policy': "script-src 'none'",
+      ...(blockScripts && { 'content-security-policy': "script-src 'none'" }),
     });
 
     const body = fs.createReadStream(file);
@@ -271,7 +280,7 @@ async function start(choice: PrintOrigin): Promise<Running> {
       return existingServer(choice.origin);
     }
     case 'export': {
-      return exportServer(choice.dir);
+      return exportServer(choice);
     }
     default: {
       throw new Error(`Unknown print origin: ${JSON.stringify(choice)}`);

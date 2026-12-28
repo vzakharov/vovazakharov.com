@@ -112,7 +112,11 @@ function documentPrintables(): Printable[] {
   );
 }
 
-/** The flags that pick a print origin; the default is what a hand-run render wants. */
+/**
+ * The flags that pick a print origin; the default is what a hand-run render
+ * wants. The export prints with scripts blocked because `page-hash.ts` leaves
+ * them out: a PDF holding what one drew would outlive any change to it.
+ */
 function printOrigin(): PrintOrigin {
   if (given('origin')) {
     const url = flag('origin');
@@ -127,7 +131,11 @@ function printOrigin(): PrintOrigin {
   }
 
   return given('from-out')
-    ? { serve: 'export', dir: path.join(process.cwd(), 'out') }
+    ? {
+        serve: 'export',
+        dir: path.join(process.cwd(), 'out'),
+        blockScripts: true,
+      }
     : { serve: 'dev', site: RENDERED_SITE };
 }
 
