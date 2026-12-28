@@ -85,6 +85,9 @@ const listeners = new Set<() => void>();
 
 export const heldNow = (): Held => held;
 
+/** The public ID of whoever is signed in; null for nobody. */
+export const playerNow = (): string | null => held.identity?.id ?? null;
+
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

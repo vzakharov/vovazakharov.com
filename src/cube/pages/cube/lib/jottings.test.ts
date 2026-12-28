@@ -6,6 +6,7 @@ import { sheetKey } from '@/cube/entities/world';
 
 import { openJottings } from './jottings';
 import { pilesOf, sheetOnTop, sheetToPin } from './piles';
+import { refusing, storageOf } from './storing.test-kit';
 
 const DRAWN: Drawing = [
   { kind: 'ballpoint', ink: 0x1f_29_6f, points: [10, 20, 30, 40] },
@@ -16,37 +17,11 @@ const DOT: Drawing = [{ kind: 'marker', ink: 0, points: [1, 1] }];
 const sheet = (beat: number): Sheet => ({ room: '3/12/7', beat });
 const [A, B, C, D] = [sheet(1), sheet(2), sheet(3), sheet(4)];
 
-/** What a browser keeps `entries` in, refusing any more once it `isFull`. */
-function storageOf(entries: Record<string, string> = {}) {
-  const held = new Map(Object.entries(entries));
-  const storage = {
-    held,
-    isFull: false,
-    get length() {
-      return held.size;
-    },
-    key: (i: number) => [...held.keys()][i] ?? null,
-    getItem: (key: string) => held.get(key) ?? null,
-    setItem: (key: string, text: string) => {
-      if (storage.isFull) throw new Error('Quota exceeded');
-      held.set(key, text);
-    },
-    removeItem: (key: string) => {
-      held.delete(key);
-    },
-  };
-  return storage;
-}
-
 /** `openJottings` for a page `player` plays on. */
 const openFor = (
   storage: Parameters<typeof openJottings>[0],
   player: string | null = 'me',
 ) => openJottings(storage, () => player);
-
-const refusing = (): never => {
-  throw new Error('Access is denied');
-};
 
 /** What a page that opens on `storage` has on `own`. */
 const onNext = (

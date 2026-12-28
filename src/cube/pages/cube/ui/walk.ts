@@ -40,11 +40,12 @@ import { openArcade } from './arcade';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import { hear } from './hearing';
+import { outOfPlace } from './out-of-place';
 import { pillPromptOf } from './pill-prompt';
-import { QUALITY_KEY } from './quality';
 import { reaching } from './reaching';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
+import { sleeper } from './sleeper';
 import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
@@ -60,7 +61,7 @@ import { worldHand } from './world-hand';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, ashore, isArrival, ...fallen }: Start,
+  { pose: start, resumable, isArrival, ashore, isUntold, ...fallen }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -122,17 +123,8 @@ export function walk(
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
   // A walk that starts on the shore has no address until it climbs in.
   let follow: Follow | null = earned && ashore === null ? following() : null;
-  /** Whether the player has given the sign the sleeper wakes at. */
-  let woken = false;
-  // The quality's key changes how the scene is drawn, and leaves it asleep.
-  const wake = (event: Event): void => {
-    if (event instanceof KeyboardEvent && event.code === QUALITY_KEY) return;
-    woken = true;
-  };
-  if (input !== null && ashore === 'asleep') {
-    globalThis.addEventListener('keydown', wake);
-    canvas.addEventListener('pointerdown', wake, { once: true });
-  }
+  const asleep = input !== null && ashore === 'asleep' ? sleeper(canvas) : null;
+  const island = outOfPlace({ ashore, isUntold }, world.told, deathly.rise);
   // The pose is the scene's; the rest of the player rides along with it.
   let player: Player = standingAt(start);
   const tellRun = runTold();
@@ -161,11 +153,12 @@ export function walk(
   });
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
-    woken: () => woken,
+    woken: () => asleep?.woken() ?? false,
     sounded: (cues, at) => {
       hearing?.body(cues, at, now());
     },
     awoke: () => {
+      island.awoke();
       if (earned) writeAwake();
     },
     climbedIn: () => {
@@ -261,8 +254,8 @@ export function walk(
             if (abroad.isOut()) {
               const went = abroad.frame(controls, seconds);
               if (went.inside === null) {
-                others?.ashore(onSill(pose));
                 const ladderGone = abroad.ladderGone();
+                others?.ashore(onSill(pose), island.frame(ladderGone));
                 return { pose, taken: null, ladderGone, ...went.shown };
               }
               player = went.inside;
@@ -387,8 +380,7 @@ export function walk(
     ...pick(arcade, 'getUp', 'hold'),
     dispose: () => {
       input?.dispose();
-      globalThis.removeEventListener('keydown', wake);
-      canvas.removeEventListener('pointerdown', wake);
+      asleep?.dispose();
       arcade.dispose();
       others?.dispose();
       hearing?.dispose();

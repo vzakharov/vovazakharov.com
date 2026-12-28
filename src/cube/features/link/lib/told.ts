@@ -3,8 +3,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Gift,
   isOfScores,
+  type LastPlace,
   type Ledger,
-  type Location,
   type News,
   overlaid,
   type Owed,
@@ -59,8 +59,9 @@ export type Told = WithGift &
     body: string | null;
     /** How many they set alight that have yet to kill them. */
     sins: number;
-    /** Where the player left with something hunting them, for a walk to start from; else null. */
-    left: Location | null;
+    /** Where the player left, for a walk to go on from; null where they have never been here, as far as is told. */
+    left: LastPlace | null;
+    isHunted: boolean;
     /** Whether `purse` is as the server has it: untrue from a sign-in until its hello is answered. */
     isCaughtUp: boolean;
     /** What the player has just paid, until the page has shown it; else null. */
@@ -83,17 +84,21 @@ export const toldFrom = (ledger: Ledger): Told => ({
   gift: null,
   giftsFrom: null,
   left: null,
+  isHunted: false,
 });
 
 /** `told` once `news` is in; an answer changes nothing by itself. */
 export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
-      const { player, gift = null, giftsFrom = null, left = null } = news;
+      const { player, gift = null, giftsFrom = null } = news;
+      const { isAshore = false, isHunted = false } = news;
+      const { left = isAshore ? 'ashore' : null } = news;
       const purse = purseOf(told.ledger, player);
       const own = pick(news, 'player', 'body', 'sins');
+      const given = { gift, giftsFrom, purse };
       // What is owed is told of next, where anything still is.
-      return { ...told, ...own, gift, giftsFrom, purse, left, owed: null };
+      return { ...told, ...own, ...given, left, isHunted, owed: null };
     }
     case 'entries': {
       const { ledger: before, altered, player, isCaughtUp, spent } = told;
