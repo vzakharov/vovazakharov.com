@@ -1,5 +1,10 @@
 # Relay 2 — the cube's heat, after main came in and quality got a switch
 
+**Overturned since, by the operator:** the pause menu no longer stops the
+drawing, so "The pause menu stops the drawing, not the walk" and "A covered
+canvas is not resized" under Decisions no longer hold: "any action going on
+behind the menu should show". `cube.setGpuShare`, offered at the end, is built.
+
 Parked twice, each time on the keepalive's last wake, the operator having come
 back in between. No successor was started. `relay-1.md` beside this file is the session
 before.
