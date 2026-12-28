@@ -16,8 +16,8 @@ import { type Room, roomKey } from './room';
 import { roomNumber } from './room-number';
 
 /**
- * No place in a room lands this many rooms from where its middle does, along
- * either axis: it is half a room from it, and the lens stretches no more.
+ * Every place in a room lands within this many rooms of where its middle does,
+ * along either axis: half a room off at most, stretched `MOST_STRETCH` times.
  */
 const ROOM_REACH = Math.ceil(MOST_STRETCH / 2);
 
@@ -28,10 +28,10 @@ const inLetters = (room: Room): string =>
 export type Names = {
   /**
    * What `room` is called on its floor, where no two are called alike: the
-   * letters of the place it would have, were the maze not bent, so that those of
-   * a region are close and mostly far from the next one's. Rooms the bends
-   * squeeze into one place are told apart by a number, from 2, that all but the
-   * first of them carry: `DEX`, `DEX 2`, `DEX 3`.
+   * letters of the place it would have, were the maze not bent, so a region's
+   * are close together and mostly far from the next one's. Rooms the bends
+   * squeeze into one place share its letters, all but the first with a number
+   * after them: `DEX`, `DEX 2`, `DEX 3`.
    */
   calledAs: (room: Room) => string;
 };
@@ -40,9 +40,9 @@ export function names({ plotAt, homeBy }: Owners): Names {
   const kept = memo<string>();
 
   /**
-   * The rooms the lens puts in the place it puts `spot` in, row by row. They
-   * need not touch, but what the lens puts there is one piece, so the rooms it
-   * takes parts of do, and each of those has its middle within `ROOM_REACH`.
+   * The rooms whose home is `spot`'s, row by row. They need not touch, but the
+   * ground the lens puts in that home is one piece, so the rooms it spreads over
+   * do, and the middle of each of those lands within `ROOM_REACH` of it.
    */
   function placedAlike(plot: Plot, spot: number): number[] {
     const home = homeBy(plot, spot);

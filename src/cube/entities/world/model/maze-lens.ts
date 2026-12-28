@@ -24,8 +24,6 @@
  * 3. A gate therefore stands wherever it is rolled, and three of them join the
  *    four parts of a block. One cell is one piece, so every block is.
  *
- * `room-names.ts` finds the rooms put in one place by the same bound.
- *
  * **Only sums, products, quotients and square roots may enter here**, which
  * every machine rounds alike: with a sine, two players' floors could differ.
  */

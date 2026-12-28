@@ -21,8 +21,8 @@ import { type Told, toldFirst } from './told-walls';
 /**
  * A world's floors as they are laid: regions, the arms they meet on, the
  * doorways cut into their walls, and what their rooms are called, each answered
- * for one place at a time from that place alone, whatever the floor's width. No other maze has its number,
- * so what is kept of a maze is kept under that.
+ * for one place at a time from that place alone, whatever the floor's width. No
+ * other maze has its number, so what is kept of a maze is kept under that.
  */
 export type RolledMaze = Dice &
   FixedDice &

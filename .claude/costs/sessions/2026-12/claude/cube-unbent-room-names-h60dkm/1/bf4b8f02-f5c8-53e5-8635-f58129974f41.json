@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 114,
-    "cacheWrite5mTokens": 205349,
+    "inputTokens": 119,
+    "cacheWrite5mTokens": 214450,
     "cacheWrite1hTokens": 360865,
-    "cacheReadTokens": 12953376,
-    "outputTokens": 88908,
-    "thinkingTokens": 37506,
-    "responses": 59,
-    "costUsd": 8.282956200000001
+    "cacheReadTokens": 13575912,
+    "outputTokens": 94357,
+    "thinkingTokens": 39355,
+    "responses": 62,
+    "costUsd": 8.561968400000001
   },
   "estimate": {
     "at": "2026-12-28T16:20:27.754Z",
@@ -52,7 +52,7 @@
   "url": "https://claude.ai/code/session_01MZoAKAEbKM6Q6CGQ9zhYtE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:58:35.097Z",
-  "lastResponseAt": "2026-12-28T16:24:05.304Z",
+  "lastResponseAt": "2026-12-28T16:25:05.469Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -66,25 +66,25 @@
     "costUsd": 6.593833400000001
   },
   "subagents": {
-    "inputTokens": 21,
-    "cacheWrite5mTokens": 205349,
+    "inputTokens": 26,
+    "cacheWrite5mTokens": 214450,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1495269,
-    "outputTokens": 18162,
-    "thinkingTokens": 9124,
-    "responses": 11,
-    "costUsd": 1.6891228000000003
+    "cacheReadTokens": 2117805,
+    "outputTokens": 23611,
+    "thinkingTokens": 10973,
+    "responses": 14,
+    "costUsd": 1.9681350000000004
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 114,
-      "cacheWrite5mTokens": 205349,
+      "inputTokens": 119,
+      "cacheWrite5mTokens": 214450,
       "cacheWrite1hTokens": 360865,
-      "cacheReadTokens": 12953376,
-      "outputTokens": 88908,
-      "thinkingTokens": 37506,
-      "responses": 59,
-      "costUsd": 8.282956200000001
+      "cacheReadTokens": 13575912,
+      "outputTokens": 94357,
+      "thinkingTokens": 39355,
+      "responses": 62,
+      "costUsd": 8.561968400000001
     }
   },
   "warnings": [],
@@ -129,6 +129,6 @@
   "threadPosts": {},
   "branchLines": {
     ".yaml": -21,
-    ".ts": 180
+    ".ts": 182
   }
 }

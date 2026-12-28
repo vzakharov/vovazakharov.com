@@ -56,8 +56,8 @@ const STRANDED = 2;
 /**
  * The 16×16 rooms of a floor that a cell would hold, were nothing bent, and
  * what is known of each by its place in there, 0 where it is not: how it lands
- * and whose it is, as steps from the plot's own cell, and its home, as the step
- * from the plot's first room.
+ * and whose it is, as steps from the plot's own cell, and its home, the room
+ * whose place the lens puts its middle in, as the step from the plot's first.
  */
 export type Plot = GridSquare & {
   /** How many rooms the floor goes on west, north, and east and south of the plot's first. */
@@ -157,7 +157,7 @@ export type Owners = {
   ownerBy: (plot: Plot, spot: number) => number;
   /** The room the middle of the plot's cell comes from, as its own plot and the step from that one's first. */
   heartOf: (plot: Plot) => { plot: Plot; spot: number };
-  /** A room's home, the room whose place the lens puts its middle in, both as steps from `plot`'s first. */
+  /** The home of the room `spot` from `plot`'s first, as the step from there too. */
   homeBy: (plot: Plot, spot: number) => number;
 };
 
