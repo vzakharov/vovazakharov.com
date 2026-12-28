@@ -1,2 +1,2 @@
-export { onLook, turnLook } from './model/look';
+export { onMapStyle, turnMapStyle } from './model/map-style';
 export { drawingOf, type Told } from './ui/paint';

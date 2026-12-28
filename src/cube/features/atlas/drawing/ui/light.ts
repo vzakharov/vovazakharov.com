@@ -46,8 +46,8 @@ function fill(
 }
 
 /**
- * Lights rooms as `lighting` has it. Nothing may be drawn yet, for where light
- * goes out is cut out of the canvas.
+ * Lights rooms, and has their light go out. Nothing may be drawn yet, for where
+ * it goes out is cut out of the canvas.
  */
 export function light(
   context: CanvasRenderingContext2D,

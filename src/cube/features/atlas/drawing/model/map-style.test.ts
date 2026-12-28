@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { lookNow, onLook, turnLook } from './look';
+import { mapStyleNow, onMapStyle, turnMapStyle } from './map-style';
 
-it('the look turns at once for all who listen, and is kept', (t) => {
+it('the style of the map turns at once for all who listen, and is kept', (t) => {
   const kept = new Map<string, string>();
   const storage = {
     getItem: (key: string) => kept.get(key) ?? null,
@@ -15,14 +15,14 @@ it('the look turns at once for all who listen, and is kept', (t) => {
   });
   t.after(() => Reflect.deleteProperty(globalThis, 'localStorage'));
   const heard: string[] = [];
-  const unhear = onLook(() => {
-    heard.push(lookNow());
+  const unhear = onMapStyle(() => {
+    heard.push(mapStyleNow());
   });
-  assert.equal(lookNow(), 'paths');
-  assert.equal(turnLook(), 'rooms');
-  assert.deepEqual([...kept.values()], ['rooms']);
-  unhear();
-  assert.equal(turnLook(), 'paths');
-  assert.deepEqual(heard, ['rooms']);
+  assert.equal(mapStyleNow(), 'rooms');
+  assert.equal(turnMapStyle(), 'paths');
   assert.deepEqual([...kept.values()], ['paths']);
+  unhear();
+  assert.equal(turnMapStyle(), 'rooms');
+  assert.deepEqual(heard, ['paths']);
+  assert.deepEqual([...kept.values()], ['rooms']);
 });

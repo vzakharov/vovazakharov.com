@@ -29,7 +29,7 @@ import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
 import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
-import { type Look, lookNow } from '../model/look';
+import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
   isLeftTo,
@@ -67,7 +67,7 @@ const DOTS_BELOW = 3;
 const PORTAL_DOT = 3;
 
 /**
- * The floor `view` shows in `look`, on a canvas of `size`: the fog, the rooms `known` holds
+ * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms `known` holds
  * drawn over it and what the maze has at their sides, the borders of those
  * `bought`, the `marks`, then nearby players and the eye on top, where there are
  * any to show.
@@ -80,7 +80,7 @@ function paint(
   bought: readonly Bought[],
   marks: readonly Marked[],
   players: Players | null,
-  look: Look,
+  style: MapStyle,
   palette: Palette,
   standsAt: StandsAt,
 ): void {
@@ -89,7 +89,7 @@ function paint(
   if (isDots) dots(context, size, view, known, palette, standsAt);
   else {
     const shown = shownIn(known, view, size, standsAt);
-    plan(context, shown, view.side, look, palette);
+    plan(context, shown, view.side, style, palette);
   }
   // Under it all, so that light going out leaves the fog as it is anywhere else.
   context.globalCompositeOperation = 'destination-over';
@@ -155,9 +155,9 @@ function dots(
   }
 }
 
-/** How each look lights the rooms shown, going dark towards every edge nobody has looked at. */
+/** How each style lights the rooms shown, going dark towards every edge nobody has looked at. */
 const LIGHTINGS: Record<
-  Look,
+  MapStyle,
   (context: CanvasRenderingContext2D, shown: readonly Shown[]) => Lighting
 > = {
   /** The middle of each room, and on into those open to it. */
@@ -186,10 +186,10 @@ function plan(
   context: CanvasRenderingContext2D,
   shown: readonly Shown[],
   across: number,
-  look: Look,
+  style: MapStyle,
   palette: Palette,
 ): void {
-  light(context, LIGHTINGS[look](context, shown), palette);
+  light(context, LIGHTINGS[style](context, shown), palette);
   context.lineWidth = Math.max(1, across / 10);
   context.lineCap = 'butt';
   for (const { at, ways } of shown) {
@@ -199,7 +199,7 @@ function plan(
       const [dx, dy] = step;
       const left = dx < 0 ? at.left - across : at.left;
       const top = dy < 0 ? at.top - across : at.top;
-      const doorway = DOORWAY_AS[look](isLitThrough(way));
+      const doorway = DOORWAY_AS[style](isLitThrough(way));
       side(context, left, top, across, dx !== 0, drawn, doorway, palette);
     }
   }
@@ -300,7 +300,7 @@ export function drawingOf(
       bought,
       marksOf(left.done, ends, view, size),
       players,
-      lookNow(),
+      mapStyleNow(),
       palette,
       standsAt,
     );

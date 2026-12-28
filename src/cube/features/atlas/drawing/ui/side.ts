@@ -2,7 +2,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 
 import type { Palette } from '../../canvas';
 import { DOORWAY_DRAWN, LIT_THROUGH_DOOR } from '../model/lit';
-import type { Look } from '../model/look';
+import type { MapStyle } from '../model/map-style';
 import type { Drawn } from '../model/shown';
 
 /** The colour a doorway takes, by what is known of its door. */
@@ -29,8 +29,8 @@ const PASSED = { ...DOORWAY_DRAWN, pale: LIT_THROUGH_DOOR.from };
 const UNPASSED = { ...DOORWAY_DRAWN, pale: DOORWAY_DRAWN.from };
 const WHERE_CUT = { ...DOORWAY_CUT, pale: DOORWAY_CUT.from };
 
-/** Where each look has a doorway, by whether light goes on through it: over the light that does, or else where the cube cuts it. */
-export const DOORWAY_AS: Record<Look, (isThrough: boolean) => Doorway> = {
+/** Where each style has a doorway, by whether light goes on through it: over the light that does, or else where the cube cuts it. */
+export const DOORWAY_AS: Record<MapStyle, (isThrough: boolean) => Doorway> = {
   paths: (isThrough) => (isThrough ? PASSED : UNPASSED),
   rooms: () => WHERE_CUT,
 };
