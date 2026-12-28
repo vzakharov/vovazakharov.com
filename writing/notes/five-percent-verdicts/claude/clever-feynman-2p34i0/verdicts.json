@@ -24,6 +24,18 @@
       "about": "Have world.json list the world's earlier mazes, for old maps to be found by",
       "verdict": 0.2,
       "why": "The operator asked to have it exemplified, then why a map should be tied to any version of the maze at all: a record of where they walked needs none. The list went, and with it the need for the field."
+    },
+    {
+      "comment": 5070118872,
+      "about": "Read the map under the seed's name alone, dropping the preview's second one",
+      "verdict": 1,
+      "why": "Taken whole, its cost included: \"forgetting is okay\" of the rooms walked on the preview since 27 December."
+    },
+    {
+      "comment": 5070118876,
+      "about": "Keep a door looked through as a door opened, and drop the separate record",
+      "verdict": 0.3,
+      "why": "Turned down, since beings going through doors must give the player no clues. It pointed at the right record for the wrong reason: a door a being throws open now leaves nothing on the map at all, and the record stays for portals."
     }
   ]
 }

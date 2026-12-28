@@ -92,7 +92,7 @@ function lookedAt(
   const isOpened = opened.has(key);
   // A portal opened leads elsewhere than to the room behind it. Only while it
   // leads nowhere does a look go on into that room, and then it is `crossed`.
-  const isThrough = crossed.has(key) || (isOpened && there === 'door');
+  const isThrough = isOpened && (there === 'door' || crossed.has(key));
   return {
     passing: isThrough ? 'open' : 'shut',
     drawn: isOpened ? (there === 'portal' ? there : 'opened') : 'door',
@@ -105,9 +105,8 @@ type Joined = { grownTo: number; joined: Set<string>; loose: Set<string> };
 const joinedKept = new WeakMap<Known, Joined>();
 
 function joinedOf(known: Known): Joined {
-  const { rooms, sides, opened, crossed, walked } = known;
-  const grownTo =
-    rooms.size + sides.size + opened.size + crossed.size + walked.size;
+  const { rooms, sides, opened, walked } = known;
+  const grownTo = rooms.size + sides.size + opened.size + walked.size;
   const kept = joinedKept.get(known);
   if (kept?.grownTo === grownTo) return kept;
   // A map only grows, so what it had joined stays joined.
@@ -130,7 +129,7 @@ export function shownAs(
   from: string,
   standsAt: StandsAt,
 ): Trod | null {
-  const { rooms, opened, crossed, walked } = known;
+  const { rooms, opened, walked } = known;
   if (walked.has(from)) return 'walked';
   const { joined, loose } = joinedOf(known);
   if (joined.has(from)) return 'seen';
@@ -150,8 +149,8 @@ export function shownAs(
       const stands = standsAt(side);
       if (stands === undefined) isTold = false;
       const isDoor = stands === 'door' || stands === 'portal';
-      const isThrough = isDoor && (opened.has(key) || crossed.has(key));
-      if (stands === 'nothing' || isThrough) reached.add(next);
+      if (stands === 'nothing' || (isDoor && opened.has(key)))
+        reached.add(next);
     }
   }
   if (isTold) for (const one of reached) loose.add(one);

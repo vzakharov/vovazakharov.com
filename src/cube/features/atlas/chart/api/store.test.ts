@@ -8,7 +8,6 @@ import { placeOf, sideKey } from '../model/found';
 import { type Known, openAtlas } from './store';
 
 const WORLD = 'the-seed';
-const BESIDES = 'the-seed-besides';
 
 const room = (x: bigint, y = 0n, n = 5) => ({ n, x, y });
 const east = (x: bigint) => ({ ...room(x), isEast: true });
@@ -17,19 +16,24 @@ const keysOf = (...sides: Array<ReturnType<typeof east>>) =>
 
 /** The map a page signed out has, floor 5 read. */
 async function mapOf() {
-  const atlas = openAtlas([WORLD, BESIDES], await pageOf(null));
+  const atlas = openAtlas(WORLD, await pageOf(null));
   await atlas.read(5);
   return atlas;
 }
 
-/** Floor 5 of the map of a browser that keeps records of `whats`, each of the room `x` along, under `world`. */
+/** Floor 5 of the map of a browser that keeps records of `whats`, each of the room `x` along. */
 async function keptAs(
   whats: ReadonlyArray<[x: number, what: Seen['what']]>,
-  world = WORLD,
 ): Promise<Known> {
   const page = await pageOf(null);
   await page.see(
-    whats.map(([x, what]) => ({ world, n: 5, x: String(x), y: '0', what })),
+    whats.map(([x, what]) => ({
+      world: WORLD,
+      n: 5,
+      x: String(x),
+      y: '0',
+      what,
+    })),
   );
   return (await mapOf()).floor(5);
 }
@@ -91,11 +95,6 @@ describe('a map kept before', () => {
   it('has a portal found as a door opened', async () => {
     const { opened } = await keptAs([[2, 'east-portal']]);
     assert.deepEqual([...opened], keysOf(east(2n)));
-  });
-
-  it('has what its world’s other name was given', async () => {
-    const { walked } = await keptAs([[7, 'walked']], BESIDES);
-    assert.deepEqual([...walked], [placeOf(room(7n))]);
   });
 
   it('comes in from what another browser packed', async () => {

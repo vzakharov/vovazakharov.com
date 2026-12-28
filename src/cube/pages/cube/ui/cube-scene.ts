@@ -373,7 +373,6 @@ export function mountCube(
         across,
         reach,
         opened: ownDoor,
-        ajar: door,
         epochMs: now(),
         walkers: others?.positions,
       };

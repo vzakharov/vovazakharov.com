@@ -11,14 +11,12 @@ type Nearby = Posed & {
 export type Players = Nearby & LineOfSight;
 
 /**
- * The eye's pose, how wide and far it sees from there, the door the body
- * has `opened`, the one it sees `ajar`, which a being may have thrown open
- * instead, and the instant on the shared clock, which says where a portal
- * among them leads.
+ * The eye's pose, how wide and far it sees from there, the door the body has
+ * `opened`, and the instant on the shared clock, which says where that leads if
+ * it is a portal. A door a being throws open is never told: whatever a map had
+ * through it would give away that somebody went there.
  */
-type Here = Nearby &
-  Eyesight &
-  AtEpoch & { opened: Ajar | null; ajar: Ajar | null };
+type Here = Nearby & Eyesight & AtEpoch & { opened: Ajar | null };
 
 /** What the scene tells a map each frame: where the eye is, null out of doors. */
 export type Charting = { here: () => Here | null };

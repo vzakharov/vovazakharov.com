@@ -4,8 +4,9 @@ const WHOLE = z.string().regex(/^-?\d+$/u);
 
 /**
  * What a record of the map is of: a room seen, or stood in; the east or south
- * side of it looked at; or a door there opened, or looked through while held
- * open. A door found to be a portal, as older maps have it, is one opened.
+ * side of it looked at; or a door there the player opened, or looked through
+ * while holding it open. A door found to be a portal, as older maps have it, is
+ * one opened.
  */
 const WHATS = [
   'room',

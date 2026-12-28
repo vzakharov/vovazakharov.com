@@ -14,8 +14,8 @@ const INK = { rim: 'paper', stroke: 'wall' } as const;
 /**
  * What each mark is drawn as: the way in is an arrow falling out of an open
  * hatch, the way down one falling into a dark hole, a drawing a matchstick
- * person on a sheet, a score a joystick. Every glyph is edged to show on a lit
- * room and in the fog alike.
+ * person on a sheet, a score a one-eyed monster, one of no game ever sold.
+ * Every glyph is edged to show on a lit room and in the fog alike.
  */
 const DRAWN: Record<Mark, readonly Line[]> = {
   hole: [
@@ -41,9 +41,17 @@ const DRAWN: Record<Mark, readonly Line[]> = {
   scores: [
     {
       drawnAs:
-        'M10.4 1.4a2.8 2.8 0 1 1 0 5.6a2.8 2.8 0 1 1 0-5.6zM9.3 7l-1.6 3.6M1.8 14.4v-1.8a2 2 0 0 1 2-2h8.4a2 2 0 0 1 2 2v1.8z',
+        'M2.6 1.4h1.2v1.2h1.2v1.2h6v-1.2h1.2v-1.2h1.2v2.4h-1.2v1.2h1.2v6h-1.2v3.6h-1.2v-2.4h-2.4v2.4h-1.2v-2.4h-2.4v2.4h-1.2v-3.6h-1.2v-6h1.2v-1.2h-1.2z',
+      nib: 0.9,
       fill: 'score',
       ...INK,
+    },
+    { drawnAs: 'M6 6h4v4h-4z', nib: 0.6, fill: 'paper', stroke: 'wall' },
+    {
+      drawnAs: 'M7.4 7.4h1.2v1.2h-1.2z',
+      nib: 0.6,
+      fill: 'wall',
+      stroke: 'wall',
     },
   ],
 };

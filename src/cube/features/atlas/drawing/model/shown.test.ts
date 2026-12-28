@@ -58,8 +58,8 @@ describe('what a map shows at a side of a room', () => {
     assert.deepEqual(eastward(crossed, 'portal'), ['open', 'portal']);
   });
 
-  it('is a door only seen, and passed, where a look went through one held open', () => {
-    assert.deepEqual(eastward({ crossed: [EAST] }, 'door'), ['open', 'door']);
+  it('is a shut door unless the player opened it, though a look went through', () => {
+    assert.deepEqual(eastward({ crossed: [EAST] }, 'door'), ['shut', 'door']);
   });
 });
 
@@ -87,10 +87,13 @@ describe('the rooms a map shows', () => {
     assert.deepEqual(across(shown(PAIR, standing)), [0, 1]);
   });
 
-  it('are joined through a door once it was opened, a portal too', () => {
+  it('are joined through a door once the player opened it, a portal too', () => {
     for (const stands of ['door', 'portal'] as const) {
       const standing: Standing = [[EAST, stands]];
-      assert.deepEqual(across(shown(row(1), standing)), [0]);
+      const crossed = { ...row(1), crossed: [EAST] };
+      for (const only of [row(1), crossed]) {
+        assert.deepEqual(across(shown(only, standing)), [0]);
+      }
       const opened = { ...row(1), opened: [EAST] };
       assert.deepEqual(across(shown(opened, standing)), [0, 1]);
     }

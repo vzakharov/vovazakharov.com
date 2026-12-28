@@ -26,8 +26,8 @@ import {
 
 /**
  * What a floor's map holds, by key: the rooms seen, and which of them were stood
- * in; the sides of rooms looked at; and of the doors at these, those the player
- * opened, and those a line of sight went through while they were held open.
+ * in; the sides of rooms looked at; of the doors at these, those the player
+ * opened, and of those the ones a line of sight went through.
  */
 export type Known = {
   rooms: ReadonlyMap<string, Cell>;
@@ -88,12 +88,8 @@ type Floor = {
   walked: Set<string>;
 };
 
-/** The name a world's records are kept under, then any other they are read from too. */
-export type WorldNames = readonly [world: string, ...besides: string[]];
-
-/** The map of the world of `names`, as `keeping` keeps it. */
-export function openAtlas(names: WorldNames, keeping: Keeping): Atlas {
-  const [world] = names;
+/** The map of `world`, as `keeping` keeps it. */
+export function openAtlas(world: string, keeping: Keeping): Atlas {
   const floors = new Map<number, Floor>();
   const reads = new Map<number, Promise<void>>();
   let remembers = true;
@@ -172,11 +168,9 @@ export function openAtlas(names: WorldNames, keeping: Keeping): Atlas {
 
   const takeKept = async (n: number): Promise<void> => {
     const floor = floorOf(n);
-    const rows = await Promise.all(
-      names.map(async (name) => keeping.floor(name, n)),
-    );
+    const rows = await keeping.floor(world, n);
     // Read for a player who has left the page meanwhile.
-    if (floors.get(n) === floor) known(n, foundOf(n, rows.flat()));
+    if (floors.get(n) === floor) known(n, foundOf(n, rows));
   };
   const read = async (n: number): Promise<void> => {
     const reading = reads.get(n) ?? takeKept(n);
