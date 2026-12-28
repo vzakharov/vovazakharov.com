@@ -1,3 +1,9 @@
+/**
+ * The island and the cube hanging over it, drawn: sky, sand, the cube's outer
+ * faces and the sea. What shape the island is and where over it the cube hangs
+ * is `island`'s.
+ */
+
 export {
   createOutdoors,
   OUTDOOR_SHADERS,

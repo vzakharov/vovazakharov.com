@@ -1,10 +1,13 @@
+/**
+ * Butterflies, flies and bees without the fireflies: the rules they fly by, the
+ * perches the screen has for them, and where on a perch each one sits.
+ */
+
 export {
   airAlofts,
   blockedFor,
   EVERY_ONE,
   firstFlight,
-  flowerFreed,
-  givesWay,
   type Held,
   INSECT_LIMITS,
   isSeat,

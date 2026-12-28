@@ -1,10 +1,10 @@
 items:
   - id: z-accounts
     type: zone
-    updated: [2026-12-11T15:30:00.000Z, agent:cube]
-    box: [10450, 6140, 2660, 860, green]
+    updated: [2026-12-28T21:30:00.000Z, agent:cube]
+    box: [10450, 6140, 3066, 860, green]
     icon: 🔑
-    text: 'Built: cubles, the start menu, accounts on a server'
+    text: 'Cubles, the start menu, accounts on a server'
   - id: a-cubles
     type: sticky
     updated: [2026-12-11T15:30:01.000Z, agent:cube]
@@ -13,10 +13,10 @@ items:
     text: 'Built 9–11 Dec (#291): prices are in cubles, the cube’s own money, kubiki in Russian, with a mark of their own: an isometric cube with one pip. They buy rooms and are never cashed out or handed to another player. Vova: a balance always on screen “devaluates the game”, so it lives under Account in the menu'
   - id: a-menu
     type: sticky
-    updated: [2026-12-11T15:30:02.000Z, agent:cube]
+    updated: [2026-12-27T16:41:00.000Z, agent:cube]
     box: [10478, 6620, 380, green]
     icon: 🚪
-    text: '/cube opens on a start menu: THE CUBE, Play, About, and sign-in. Escape opens it over the paused walk and a second Escape goes back; while the mouse steers the eye the browser takes the first one, so it takes two there. A touch screen gets a Menu button'
+    text: '/cube opens on a start menu: THE CUBE, Play, About, and sign-in. Play is Continue once you have started, and goes on from where you left. Escape opens it over the paused walk and a second Escape goes back; while the mouse steers the eye the browser takes the first one, so it takes two there. A touch screen gets a Menu button'
   - id: a-identity
     type: sticky
     updated: [2026-12-11T15:30:03.000Z, agent:cube]
@@ -65,6 +65,20 @@ items:
     box: [12118, 6250, 960]
     src: images/accounts-start-menu.webp
     text: 'The start menu signed out, on the preview: Play, the one-click sign-in, About, and the privacy policy'
+  - id: a-continue
+    type: sticky
+    updated: [2026-12-28T21:30:01.000Z, agent:cube]
+    box: [13108, 6250, 380, green]
+    icon: 📍
+    text: 'Continue puts you on the very spot you left, with no teleportation tax. Signed in, you have it on every device, and one opened while another is in the cube starts where that one stands. Signed out, the browser remembers it, and the next account to sign in there gets it, unless it has a spot of its own'
+    fresh: true
+  - id: a-ashore
+    type: sticky
+    updated: [2026-12-28T21:30:02.000Z, agent:cube]
+    box: [13108, 6620, 380, purple]
+    icon: 🏝️
+    text: 'The island counts as a spot too. Jump out of the cube and leave, and Continue starts you on the beach, awake, with the ladder back up. Your spot in the cube is forgotten, on purpose. Vova: “otherwise you’d be stranded on an island with no way to get back to the cube”'
+    fresh: true
   - id: l-accounts-paying
     type: line
     updated: [2026-12-11T15:30:11.000Z, agent:cube]

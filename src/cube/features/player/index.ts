@@ -1,3 +1,9 @@
+/**
+ * The player: a body the controls move, in the cube and on the island, what it
+ * can reach and do, and its hands before its eyes. Other players' bodies are
+ * `happenings`; what the world lets them keep comes through `link`.
+ */
+
 export {
   type Abroad,
   abroad,

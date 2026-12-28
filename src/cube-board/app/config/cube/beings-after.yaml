@@ -1,10 +1,10 @@
 items:
   - id: z-beings-after
     type: zone
-    updated: [2026-12-24T05:24:30.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [10450, 11270, 3306, 2740, orange]
     icon: 🗡️
-    text: 'Built: life after the first fire. What it costs, and what keeps them off you'
+    text: 'Life after the first fire. What it costs, and what keeps them off you'
   - id: being-img-sin
     type: image
     updated: [2026-12-23T19:08:01.000Z, agent:cube]
@@ -239,3 +239,10 @@ items:
     box: [11298, 13820, 380, green]
     icon: 🧮
     text: 'A matchbox holds eight matches, because eight lie side by side in the drawer. Pick up a loose one and it goes into the first box with room for it. When all of them are full, you leave it where it is'
+  - id: being-tax-tags
+    type: sticky
+    updated: [2026-12-28T22:08:01.000Z, agent:cube]
+    box: [13354, 13820, 380, yellow]
+    icon: 🧾
+    text: 'While a teleportation tax counts down, the price in reach hangs under it, and any press that does something takes the tax too. So the tag says “Matchbox 7 + tax 20”. If you can only afford the matchbox, you’re let off the tax'
+    fresh: true

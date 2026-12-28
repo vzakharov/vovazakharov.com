@@ -1,3 +1,9 @@
+/**
+ * The rules a new mushroom comes up by: the room it needs, and a spore's life,
+ * from the tap that drops it to the shower it sprouts in. Times are in ms, on
+ * the clock the insects and the weather share.
+ */
+
 export {
   sown,
   SPORE_DWELL_MS,

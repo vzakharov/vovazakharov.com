@@ -11,8 +11,11 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { settingOf } from '../../setting.test-kit';
-import { NOTHING, type PortalsNear } from '../../staging/index.test-only';
+import {
+  NOTHING,
+  type PortalsNear,
+  settingOf,
+} from '../../staging/index.test-only';
 import { assertInRoom, playedAt } from './happenings.test-kit';
 
 const setting = settingOf(31);

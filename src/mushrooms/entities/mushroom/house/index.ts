@@ -1,3 +1,9 @@
+/**
+ * A mushroom lived in: its windows, their glow at dusk, and its door; where in
+ * the meadow it stands, how it breathes and grows there, and which part of it a
+ * tap lands on. The mushroom's own shape is `fungus`'s.
+ */
+
 export {
   DOOR_ASPECT,
   type DoorPlace,

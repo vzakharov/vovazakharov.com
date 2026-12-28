@@ -1,3 +1,9 @@
+/**
+ * Somebody else's body as it looks at one instant: another player with their
+ * badge, or a mannequin set alight and what it turns into, with the light of
+ * its fire. How any body is jointed and walks is `figure`'s.
+ */
+
 export {
   type Firelight,
   firelightOf,

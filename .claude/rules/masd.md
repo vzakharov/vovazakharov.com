@@ -170,7 +170,9 @@ as `shared/config` is.
 - **Public API per slice and per shared segment.** A sliced layer reaching
   another slice — in its own app or an ancestor — goes through the target's
   `index.ts`; reaching into its internals is an error from both checkers. Within
-  a slice, use relative imports.
+  a slice, use relative imports. An `index.ts` opens by saying what its slice is
+  and where it ends (`barrels.md`), so **read the neighbours' before choosing
+  which slice new code goes in**.
 - **Three suffixed barrels join `index.ts` as legal entry points**, and the list
   is closed at those four names (`PUBLIC_API` in `eslint/masd-graph.ts`).
   `index.ts` keeps the majority surface, so a consumer needing no suffix never
@@ -274,8 +276,12 @@ as `shared/config` is.
   of its own. What sits outside it enters by those barrels, `index.test-only.ts`
   for test code (`vova/sub-slice-entry`); inside it, relative imports reach
   anything.
-- **A unit holding a sub-slice holds only sub-slices**, its barrels and tests at
-  its root: the rest of it is a sub-slice too, named for its noun.
+- **A unit holding a sub-slice holds only sub-slices** and its barrels at its
+  root: the rest of it is a sub-slice too, named for its noun. Of test code,
+  only a test of the unit as a whole stays there — one that enters by the unit's
+  own barrel or uses two of its parts. Any other sits beside what it covers. A
+  kit two parts' tests share sits in the part it is about, whose
+  `index.test-only.ts` hands it to the other part's tests.
 - **`check:masd` and `masd:clusters` decide when a sub-slice is earned, cut or
   promoted**, and each failure says what to do, including when to ask the
   operator for a `masd-disable` marker. A cluster drawn from the graph can still

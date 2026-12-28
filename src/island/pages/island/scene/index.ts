@@ -1,0 +1,13 @@
+/**
+ * The island running on the page: the eye, the clock, the world's tiles and the
+ * look's painter, moved on together every frame. What a frame shows is the
+ * painter's; the panel that prints the pace is `page`'s.
+ */
+
+export {
+  FRAME_WINDOW,
+  frameRateText,
+  type IslandScene,
+  paceFields,
+} from './contract';
+export { mountIslandScene } from './stage';

@@ -9,7 +9,7 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
-import { crowdedOn } from '../../machines.test-kit';
+import { crowdedOn } from '../../machine/index.test-only';
 import { mountOf } from './mount';
 
 const plain = crowdedOn(24, 18);

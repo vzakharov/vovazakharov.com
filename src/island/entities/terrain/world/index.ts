@@ -1,3 +1,9 @@
+/**
+ * A world by its number: 0 is Earth, 1 is our island, and every other is
+ * rolled. How high its land stands is `height`'s. The `world` in `nature` has
+ * no land of its own, only what a scene must say about one.
+ */
+
 export { type RingGrid } from './grid';
 export {
   decodePinnedRow,

@@ -1,2 +1,7 @@
+/**
+ * An audience ear going off as a rocket: the smoke and sparks before it leaves,
+ * and the burst of pills at the top. The flight between them is `bunny`'s.
+ */
+
 export { earFireworks } from './fireworks';
 export { earIgnition } from './ignition';

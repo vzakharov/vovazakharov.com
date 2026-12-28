@@ -1,3 +1,9 @@
+/**
+ * Everything heard in the cube but voices: footsteps, rooms, the island
+ * outside, what bodies and machines do, and the mixer it all plays through.
+ * Whatever speaks or screams is `voice`'s.
+ */
+
 export { type Beds, bedsOf, rendered } from './beds';
 export {
   type Bearings,

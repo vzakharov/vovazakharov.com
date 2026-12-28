@@ -1,3 +1,9 @@
+/**
+ * The mushroom itself, with nobody living in it: the four species and their
+ * genes, its shape, light and paint. Its windows and door, and its place in the
+ * meadow, are `house`'s.
+ */
+
 export {
   MUSHROOM_SPECIES,
   type MushroomGenes,

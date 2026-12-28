@@ -62,6 +62,29 @@ the same bar, which is what stops a cut under a thin page (`blind-test` once had
 a `quiz/` that left a wrapper and the router's `metadata` above it).
 `scripts/masd-clusters.ts`'s header lists every condition.
 
+**The leftover is read inside the piece the cluster is cut from**, a piece being
+files joined by imports once the barrels are out. Two wider readings lost:
+
+- **Everything that stays has to be one piece.** A file only the barrel imports,
+  as a route's `metadata` often is, is a piece of its own whatever is cut, so
+  one such file dropped every candidate in its unit, and a page slice of over a
+  hundred files read as clean.
+- **What stays may be in as many pieces as the unit began with, one of them two
+  files or more.** A big piece elsewhere then vouches for a cut around a small
+  one: `mushrooms/entities/landscape` was told to cut `paint-moon` from under
+  `moon-view`, leaving `moon-view` a piece of one file.
+
+## A test beside sub-slices is there for the whole unit
+
+**Tests are not banned from there outright**, since one entering by the unit's
+barrel sits beside what it covers. Letting any test stay was tried too, and a
+cut then left at the root whatever no part owned: two dozen tests of lower
+slices, on the mushrooms page.
+
+**A kit has no such case**: however many parts' tests share it, it is about one
+of them, and that part's `index.test-only.ts` is a barrel the others' tests may
+enter.
+
 ## Promotion needs a layer to land on
 
 A consumer taking one sub-slice alone is a reason to move it out only where it

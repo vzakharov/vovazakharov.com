@@ -1,13 +1,51 @@
+/**
+ * The cube's inside as planted, the same for everyone. In room sides, x east, y
+ * up, z south; points on a hand in centimetres. Furnishing is `decor`'s, what
+ * goes on by itself `happenings`', what players changed `ledger`'s.
+ */
+
 export {
-  type Address,
-  decodeAddress,
-  encodeAddress,
-  type Hatched,
-} from './model/address';
-export { armsHand } from './model/arms-hand';
+  armsHand,
+  type Axes,
+  BALL_AT,
+  CM,
+  grippingHand,
+  hand,
+  HAND_LOOSE,
+  HAND_PINCH,
+  handAxes,
+  type HandPose,
+  heldBetween,
+  inAxes,
+  loft,
+  OVER_BALL,
+  padOf,
+  PRESSING,
+  turnedAbout,
+  type WhichHand,
+} from './hand';
+export {
+  type Arm,
+  CELL_SIDE,
+  cellsAt,
+  DEEPEST_FLOOR,
+  distinctSquares,
+  type Edge,
+  type GridSquare,
+  hasPortals,
+  jumpOdds,
+  maze,
+  PORTALS,
+  type RolledMaze,
+  type Sown,
+  squareHolding,
+  squareKey,
+  wallsToTell,
+} from './maze';
 export {
   arrivedHome,
   arrivedOn,
+<<<<<<< HEAD
   lookingOut,
   type WayOut,
   wayOut,
@@ -42,67 +80,24 @@ export {
   purchaseOf,
 } from './model/find';
 export {
+=======
+  boardFacets,
+  type BoardShape,
+  closedSides,
+>>>>>>> origin/main
   descend,
   DROP,
   type Eastward,
+  endsOf,
   eyeInFrame,
-  offTo,
-  type Placed,
-  placed,
-} from './model/frame';
-export { faces, HOLE_SIDE } from './model/geometry';
-export { grippingHand, handAxes, type WhichHand } from './model/grip';
-export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
-export {
-  BALL_AT,
-  HAND_LOOSE,
-  HAND_PINCH,
-  type HandPose,
-  heldBetween,
-  OVER_BALL,
-  PRESSING,
-} from './model/hand-shape';
-export { firstPortal, hintFacets, hintsSeen } from './model/hint';
-export {
-  floorsOf,
-  fromHole,
-  holeMiddle,
-  type HoleOf,
-  holeQuarter,
-  holesOf,
-  type InQuarter,
-  type Quarter,
-  under,
-  type World,
-} from './model/hole';
-export { jumpOdds } from './model/jump-odds';
-export { isLanding, landingsSeen } from './model/landing';
-export { loft } from './model/loft';
-export {
-  burningAt,
-  MATCH,
-  type MatchAt,
-  matchAt,
-  matchQuads,
-} from './model/match';
-export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
-export { maze, type RolledMaze } from './model/maze';
-export { type Arm, cellsAt, type Edge } from './model/maze-arms';
-export type { GridSquare } from './model/maze-bends';
-export { DEEPEST_FLOOR, type Sown } from './model/maze-dice';
-export { CELL_SIDE } from './model/maze-lens';
-export {
-  alongOf,
-  OPENINGS,
-  type Way,
-  wayAcross,
-  wayWithin,
-} from './model/maze-ways';
-export {
-  boardFacets,
-  type BoardShape,
+  faces,
+  firstPortal,
+  hintFacets,
+  hintsSeen,
+  HOLE_SIDE,
   type Hung,
   type HungFlat,
+<<<<<<< HEAD
   type SignMount,
 } from './model/mount';
 export { ownPen, ownSheet } from './model/own';
@@ -194,59 +189,204 @@ export {
 } from './model/rooms';
 export {
   endsOf,
+=======
+  inPlace,
+  type InSetting,
+  isLanding,
+>>>>>>> origin/main
   isSold,
   isViewers,
+  landingsSeen,
+  lookingOut,
   type Lots,
   lotSign,
+  offTo,
+  pillOn,
+  type Placed,
+  placed,
+  type Plaque,
+  plaqueQuads,
+  plaquesSeen,
+  type RolledTraits,
+  type Setting,
+  settingOf,
+  type Shelf,
+  shelfOf,
   type Sign,
   type Signed,
   signFacets,
   type SignKind,
+  type SignMount,
   signPost,
   signsSeen,
+  traits,
+  type WayOut,
+  wayOut,
   type WithLots,
-} from './model/sale';
+} from './place';
+export { portalLaw, portalsOf, squaresLedTo } from './portal';
 export {
-  closedSides,
-  inPlace,
-  type InSetting,
-  type Setting,
-  settingOf,
-} from './model/setting';
+  blended,
+  box,
+  calledAs,
+  type Cell,
+  type DoorWall,
+  type EastOrSouth,
+  type EyeRaised,
+  face,
+  type Facet,
+  facet,
+  type Floored,
+  forward,
+  type Gazing,
+  type GroundPose,
+  type Heading,
+  type InRoom,
+  type InRoomOf,
+  isOutside,
+  isRoom,
+  isSameWall,
+  type Joined,
+  joinedTo,
+  type Located,
+  minus,
+  type Outside,
+  plus,
+  type Pose,
+  type Posed,
+  type Quad,
+  type Room,
+  roomAt,
+  roomKey,
+  roomNumber,
+  type Sided,
+  type Spotted,
+  squared,
+  type Standing,
+  type Stationed,
+  type Step,
+  stepped,
+  STEPS,
+  type Suite,
+  suiteOf,
+  suitesOf,
+  type ThingAt,
+  UP,
+  wallAcross,
+  type WallMounted,
+  type Whereabouts,
+  type WithQuads,
+} from './room';
 export {
+  BOX_IN_MATCHES,
+  burningAt,
+  capAt,
+  type Drawn,
+  type Find,
+  FIRST_PEN,
+  type Gifted,
+  inkOf,
+  isOpenable,
+  type Left,
+  type Levy,
   looseKey,
   type LooseSheet,
+  lyingAt,
+  type LyingPen,
+  MATCH,
+  type MatchAt,
+  matchAt,
+  MATCHBOX,
+  matchboxQuads,
+  matchQuads,
+  ownPen,
+  ownSheet,
+  PEN_SHAPES,
+  penQuads,
+  pillQuads,
+  pocketed,
+  priceOf,
+  type Purchase,
+  purchaseOf,
+  purchaseOfPen,
   SHEET_SIZE,
   SHEET_TACK,
   sheetBack,
   sheetFacets,
   sheetKey,
-} from './model/sheet';
-export { pillOn, type Shelf, shelfOf } from './model/shelf';
+  type Takeable,
+  taxOf,
+} from './thing';
 export {
-  type Joined,
-  joinedTo,
-  type Suite,
-  suiteOf,
-  suitesOf,
-} from './model/suite';
-export { isOpenable, lyingAt, type Takeable } from './model/takeable';
-export {
-  distinctSquares,
-  squareHolding,
-  squareKey,
-  wallsToTell,
-} from './model/told-walls';
-export { type RolledTraits, traits } from './model/traits';
-export {
-  type DoorWall,
-  type EastOrSouth,
-  isSameWall,
-  wallAcross,
-} from './model/wall-frame';
-export { eastKind } from './model/wall-kinds';
-export type { Walls } from './model/walls';
-export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
+  type Address,
+  type Ajar,
+  alongOf,
+  type Beyond,
+  beyondOf,
+  carried,
+  decodeAddress,
+  type Doored,
+  doorFrame,
+  doorLeaf,
+  type Doors,
+  doorSides,
+  DOORWAY_CLEAR,
+  DOORWAY_DEEP,
+  doorwayMiddle,
+  eastKind,
+  encodeAddress,
+  EXIT,
+  type Facing,
+  farSideOf,
+  floorsOf,
+  fromHole,
+  fromOtherSide,
+  type Hatched,
+  holeMiddle,
+  type HoleOf,
+  holeQuarter,
+  holesOf,
+  type InQuarter,
+  isBeyond,
+  isPortal,
+  type Laid,
+  leafLine,
+  maintenanceOf,
+  mazeDoored,
+  OPENINGS,
+  opens,
+  parent,
+  pastDoorway,
+  plant,
+  planted,
+  plantedWord,
+  portalNear,
+  portalsNear,
+  type Quarter,
+  type Restroom,
+  restroomBy,
+  restroomsOf,
+  ringsFrom,
+  roomBeyond,
+  seenFrom,
+  type Shut,
+  shutOf,
+  type Sight,
+  sight,
+  slabRooms,
+  straightSteps,
+  under,
+  type View,
+  type Walls,
+  wallsAround,
+  type Way,
+  wayAcross,
+  wayThrough,
+  wayWithin,
+  withBelow,
+  withOpen,
+  type World,
+} from './wall';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';
 export type { Vec3 } from '@/gpu/shared/view';
 export {

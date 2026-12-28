@@ -1,3 +1,9 @@
+/**
+ * A design half written: what the genes have put in it so far, and what is
+ * still missing. It is changed in place; what is open when the genes are done
+ * is settled by `finish`.
+ */
+
 export {
   add,
   addBody,

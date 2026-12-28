@@ -1,10 +1,10 @@
 items:
   - id: z-maze
     type: zone
-    updated: [2026-12-27T13:21:25.000Z, agent:cube]
+    updated: [2026-12-28T15:50:00.000Z, agent:cube]
     box: [13856, 10510, 3306, 2630, green]
     icon: 🌀
-    text: 'Built: a maze cut into squares, then bent until they don’t show'
+    text: 'A maze cut into squares, then bent until they don’t show'
   - id: maze-img-today
     type: image
     updated: [2026-12-27T13:21:25.001Z, agent:cube]

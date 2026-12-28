@@ -1,6 +1,17 @@
-export type { Glinting } from './ui/firefly-view';
-export { foldedHead } from './ui/flower-seat';
-export { restingOn } from './ui/perch-hosts';
+/**
+ * The perches an insect can take: which are in reach and in sight of where the
+ * child stands, which crowd each other, and the seat each gives an insect of a
+ * kind.
+ */
+
+export type { Glinting } from './firefly';
+export {
+  foldedHead,
+  perchAnchorOf,
+  restingOn,
+  ScenePerches,
+  type TappedThrough,
+} from './seat';
 export {
   footRows,
   MOST_OVERLAP,
@@ -9,5 +20,4 @@ export {
   perchSight,
   perchSpot,
   seatAt,
-} from './ui/perch-sight';
-export { perchAnchorOf, ScenePerches, type TappedThrough } from './ui/perches';
+} from './sight';

@@ -11,7 +11,7 @@ import {
   tileOf,
   YOU,
 } from '../../../design';
-import { LAMPS } from '../../designs.test-kit';
+import { LAMPS } from '../../../design/index.test-only';
 import { begin, tick } from '../../play';
 import {
   AT,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { designOf, machineOf } from '../../machines.test-kit';
+import { designOf, machineOf } from '../../machine/index.test-only';
 import { LATIN, STAND_INS } from '../config/letters';
 import { type Script, strokesOf } from './strokes';
 

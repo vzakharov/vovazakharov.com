@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { peakOf } from '@/sound/shared/signal';
 
-import { machineOf, tapedPlay } from '../../games.test-kit';
+import { machineOf, tapedPlay } from './games.test-kit';
 import type { Put } from './tape';
 
 const RATE = 22_050;

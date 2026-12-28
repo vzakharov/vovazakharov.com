@@ -1,0 +1,8 @@
+/**
+ * The clouds as three.js draws them: marched whole for the fine look, a share
+ * of them each frame for the swift one. How high and how wide clouds are is the
+ * page's `sky`'s; the real look's clouds are `real-painter`'s.
+ */
+
+export { type CloudNodes, cloudNodes } from './march';
+export { type Clouded, swiftClouds } from './swift';

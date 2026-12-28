@@ -1,3 +1,9 @@
+/**
+ * What every species is painted with: its genes, the shape of its stem and cap,
+ * the light on them, and the brush that fills and inks them. The whole mushroom
+ * is painted by `figure`.
+ */
+
 export {
   MUSHROOM_SPECIES,
   type MushroomGenes,

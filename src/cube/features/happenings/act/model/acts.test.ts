@@ -5,8 +5,16 @@ import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import type { Quad, Setting, Vec3 } from '@/cube/entities/world';
 
 import { figureAt, GROWN, reachOf } from '../../figure';
-import { BEGAN, MIXED, OPEN, settingOf, SHUT } from '../../setting.test-kit';
-import { fitsIn, KIND_NAMES, NOTHING } from '../../staging/index.test-only';
+import {
+  BEGAN,
+  fitsIn,
+  KIND_NAMES,
+  MIXED,
+  NOTHING,
+  OPEN,
+  settingOf,
+  SHUT,
+} from '../../staging/index.test-only';
 import { assertInRoom, played, playedAt } from './happenings.test-kit';
 
 const SETTINGS: readonly Setting[] = [

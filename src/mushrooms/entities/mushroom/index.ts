@@ -1,3 +1,9 @@
+/**
+ * The meadow's mushrooms, each of them a house: how it looks, where it stands,
+ * what a tap on it means. Where a new one may grow is `grow-mushroom`'s; which
+ * one a new window or door goes into is `furnish-house`'s.
+ */
+
 export {
   capFrame,
   capOnCanvas,

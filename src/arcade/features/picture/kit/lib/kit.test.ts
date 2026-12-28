@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { crowdedOn, machineOf } from '../../machines.test-kit';
+import { crowdedOn, machineOf } from '../../machine/index.test-only';
 import type { Font } from '../../type';
 import { kitOf } from './kit';
 

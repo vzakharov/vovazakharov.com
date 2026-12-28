@@ -1,6 +1,11 @@
+/**
+ * An insect worked out rather than painted: its genes, each leg of its flight,
+ * the perch it sits on, and where on the screen that puts it and a finger finds
+ * it.
+ */
+
 export { BEE_RANGES, type BeeGenes, beeGenes } from './model/bee-genes';
 export { beeOutline } from './model/bee-outline';
-export { PICTOGRAM_SEED } from './model/butterfly-genes';
 export { crawl, CRAWL_REACH } from './model/buzz-rest';
 export type { Flier } from './model/flier';
 export {
@@ -46,10 +51,8 @@ export { LIGHT_STEP } from './model/insect-light';
 export {
   bodyTurn,
   carriedFrom,
-  drinkDip,
   flyingTurn,
   LANDING,
-  landingBob,
   PIVOT_SHARE,
   REST_LEAN,
   type Stay,
