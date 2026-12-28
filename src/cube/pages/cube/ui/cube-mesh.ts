@@ -11,6 +11,7 @@ import {
   type Facet,
   type Facing,
   type Find,
+  furnishedRooms,
   type Hung,
   inPlace,
   type InRoomOf,
@@ -272,7 +273,7 @@ export async function build(
   const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
-  const held = [...full.near, ...full.below].map((room) =>
+  const held = furnishedRooms(full).map((room) =>
     heldIn(room, holeOf, welcome),
   );
   const settings = held.map(({ setting }) => setting);

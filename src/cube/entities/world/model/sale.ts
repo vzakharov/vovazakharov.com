@@ -15,7 +15,7 @@ import {
 } from './mount';
 import type { Facet, Quad } from './quad';
 import { type InRoomOf, type Room, roomKey, stepped } from './room';
-import type { View } from './rooms';
+import { furnishedRooms, type View } from './rooms';
 
 /**
  * What a sign says: a room for sale, one for sale that adjoins a room the
@@ -96,17 +96,17 @@ export const endsOf =
     holeOf(room) !== null || isLanding(room, holeOf);
 
 /**
- * The rooms of `view` with signs the eye may see. The room overhead is left
- * out: it is seen only through its own hole, and a holed room never sells.
+ * The rooms of `view` with signs the eye may see. None hangs overhead, as a
+ * holed room never sells.
  */
 export function signsSeen(
   walls: Doored,
   lots: Lots,
-  { near, below }: View,
+  view: View,
   holeOf: HoleOf,
 ): Signed[] {
   const isEnd = endsOf(holeOf);
-  return [...near, ...below].flatMap((room) => {
+  return furnishedRooms(view).flatMap((room) => {
     const sign = lotSign(walls, lots, room, isEnd);
     return sign === null ? [] : [{ room, sign }];
   });

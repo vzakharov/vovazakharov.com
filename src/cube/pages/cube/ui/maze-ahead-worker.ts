@@ -5,7 +5,13 @@
  */
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { maze, roomKey, sight, wallsToTell } from '@/cube/entities/world';
+import {
+  furnishedRooms,
+  maze,
+  roomKey,
+  sight,
+  wallsToTell,
+} from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -30,7 +36,7 @@ async function viewHeld({ seat, known }: ViewAsked): Promise<LaidAhead> {
   );
   const welcome = await plantedWelcome();
   const has = new Set(known);
-  const held = [...view.near, ...view.below]
+  const held = furnishedRooms(view)
     .filter((room) => !has.has(roomKey(room)))
     .map((room) => heldIn(room, holeOf, welcome));
   return { seat, held };

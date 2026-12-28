@@ -180,6 +180,7 @@ export {
 } from './model/room';
 export { roomNumber } from './model/room-number';
 export {
+  furnishedRooms,
   opens,
   parent,
   ringsFrom,
