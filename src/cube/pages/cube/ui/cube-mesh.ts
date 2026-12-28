@@ -48,21 +48,13 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
 import {
   type Cctv,
   cctvsIn,
-  furnish,
-  lyingIn,
-  penLyingIn,
   type PinSpot,
-  pinSpotIn,
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-=======
-import { type Cctv, cctvsIn, type PinSpot } from '@/cube/features/decor';
->>>>>>> origin/main
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
@@ -131,13 +123,8 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques` and `pinned`, those and the drawings hanging at an instant, the
-<<<<<<< HEAD
  * settings of the rooms whose happenings it shows, and the cameras and the
- * restrooms' clocks hung in them.
-=======
- * settings of the rooms whose happenings it shows, and the cameras hung and the
- * arcade machines standing in them.
->>>>>>> origin/main
+ * restrooms' clocks hung and the arcade machines standing in them.
  */
 export type Mesh = Viewed &
   WithMachines &

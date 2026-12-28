@@ -27,12 +27,8 @@ import {
   type Meshed,
   type RoomsInView,
 } from './cube-mesh';
-<<<<<<< HEAD
 import { turningIn } from './going-on';
-=======
-import { cctvQuadsIn } from './going-on';
 import { readyAhead } from './maze-ahead';
->>>>>>> origin/main
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';

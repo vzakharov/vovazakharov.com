@@ -1,10 +1,7 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
-<<<<<<< HEAD
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-=======
 import type { Altered } from '@/cube/entities/ledger';
->>>>>>> origin/main
 import {
   type InRoomOf,
   type Quad,

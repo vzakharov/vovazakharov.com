@@ -130,12 +130,9 @@ export function toolsFor(room: Room) {
   };
 
   return {
-<<<<<<< HEAD
-=======
     /** How far down the room is, 0 on floor 1 and 1 on the deepest. */
     depth: (room.n - 1) / (DEEPEST_FLOOR - 1),
 
->>>>>>> origin/main
     /** One flat face by its corners. */
     sheet: (corners: Sheet, surface: Surface, paint?: number): Quad[] =>
       made([corners], surface, paint),
