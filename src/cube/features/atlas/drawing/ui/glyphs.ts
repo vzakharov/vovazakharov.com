@@ -41,7 +41,8 @@ const DRAWN: Record<Mark, readonly Line[]> = {
   scores: [
     {
       drawnAs:
-        'M8 1.3a2.9 2.9 0 1 1 0 5.8a2.9 2.9 0 1 1 0-5.8zM8 7.1v3.4M1.8 14.5v-2a2 2 0 0 1 2-2h8.4a2 2 0 0 1 2 2v2z',
+        'M8 3.4a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM8 7.4v2.4M3.7 12.6v-1.4a1.4 1.4 0 0 1 1.4-1.4h5.8a1.4 1.4 0 0 1 1.4 1.4v1.4z',
+      nib: 1.3,
       fill: 'score',
       ...INK,
     },
@@ -51,8 +52,8 @@ const DRAWN: Record<Mark, readonly Line[]> = {
 const GLYPH_SIDE = 16;
 /** How wide a line is, but for one with a nib of its own. */
 const NIB = 1.6;
-/** How wide a line is with the rim on both its sides. */
-const RIMMED = 3.8;
+/** How far the rim shows on either side of a line. */
+const RIM = 1.1;
 
 /** `marks` drawn, the later over the earlier. */
 export function glyphs(
@@ -69,7 +70,7 @@ export function glyphs(
     for (const { drawnAs, nib = NIB, rim, fill, stroke } of DRAWN[mark]) {
       const line = new Path2D(drawnAs);
       if (rim !== undefined) {
-        context.lineWidth = RIMMED;
+        context.lineWidth = nib + 2 * RIM;
         context.strokeStyle = palette[rim];
         context.stroke(line);
       }
