@@ -61,6 +61,18 @@ describe('createPace', () => {
     const back = 40 * refresh + 60_000;
     assert.equal(drawnBy(pace, refresh, 40, back), 20);
   });
+
+  it('draws every frame of a clock that stands still', () => {
+    assert.equal(drawnBy(createPace(), 0, 200), 200);
+  });
+
+  it('draws every frame from the moment its clock stops, and keeps its stride once it goes on', () => {
+    const pace = createPace();
+    const refresh = 1000 / 120;
+    drawnBy(pace, refresh, 40);
+    assert.equal(drawnBy(pace, 0, 5, 39 * refresh), 5);
+    assert.equal(drawnBy(pace, refresh, 40, 40 * refresh), 20);
+  });
 });
 
 describe('pacedLoop', () => {
