@@ -8,7 +8,7 @@ naming, so each barrel that groups functions now says its name at the
 door.
 
 Every barrel in src/ that re-exports two functions or more, classes and
-shaders among them, opens with a docstring, 302 of the 570: what the
+shaders among them, opens with a docstring, 303 of the 570: what the
 group is, then whichever a reader would otherwise get wrong — the
 neighbour it is taken for, or a unit, frame or rule all its exports
 share. One function has a JSDoc saying all there is to say; two have
