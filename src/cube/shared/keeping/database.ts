@@ -133,8 +133,8 @@ export async function mergeInto(
 
 /**
  * Merges `kept` into what this browser has of `owner`, null where it keeps
- * nothing. Any thread may, and a page then hears of it by its `gain`; one that
- * has yet to take in what older builds kept does so first, at its `keeps`.
+ * nothing. Any thread may, telling the page by its `gain`, but only once the
+ * page's `keeps` has settled: until then what older builds kept may be missing.
  */
 export async function mergeKept(
   owner: Owner,

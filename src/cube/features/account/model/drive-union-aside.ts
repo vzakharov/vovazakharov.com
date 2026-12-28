@@ -6,15 +6,15 @@ export type UnionAnswer = Union | { failed: string };
 let uniter: Worker | null = null;
 
 /**
- * The page's one worker for this, started at the first call: a page left open
- * past the next deploy has all its scripts by then.
+ * The page's one worker for this, started at the first call and kept: the next
+ * deploy may take its scripts away.
  */
 const theUniter = (): Worker =>
   (uniter ??= new Worker(new URL('drive-union-worker.ts', import.meta.url), {
     type: 'module',
   }));
 
-/** `united` in a worker. Ask again only once it has answered: an answer does not say whose it is. */
+/** `united` in a worker. Ask again only once it has answered: an answer does not say what was asked. */
 export async function unitedAside(asked: UnionAsked): Promise<Union> {
   const worker = theUniter();
   const answered = Promise.withResolvers<Union>();

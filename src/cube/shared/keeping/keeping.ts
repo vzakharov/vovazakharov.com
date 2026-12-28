@@ -43,7 +43,7 @@ export type Keeping = {
   set: (name: SwitchName, on: boolean) => void;
   /** Everything this browser keeps of `owner`, null where it keeps nothing. */
   all: (owner: Owner) => Promise<Kept | null>;
-  /** Shows the page what `mergeKept` brought this browser of `owner`'s, of which `switches`. */
+  /** Has the page show what `mergeKept` brought this browser of `owner`'s: their map read anew, and `switches`. */
   gain: (owner: Owner, switches: Kept['switches']) => void;
   /** Drops `kept` of `owner`'s from this browser, but what was set again since. */
   drop: (owner: Owner, kept: Kept) => Promise<void>;

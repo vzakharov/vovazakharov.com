@@ -12,7 +12,7 @@ async function answer(asked: UnionAsked): Promise<void> {
     const union: UnionAnswer = await united(asked);
     postMessage(union);
   } catch (error) {
-    // A throw in a worker reaches no listener of the page's, so it is posted.
+    // Posted, since a rejection in a worker never reaches the page.
     const failed: UnionAnswer = { failed: asError(error).message };
     postMessage(failed);
   }

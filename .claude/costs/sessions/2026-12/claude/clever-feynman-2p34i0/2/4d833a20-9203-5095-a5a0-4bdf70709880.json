@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 867,
-    "cacheWrite5mTokens": 1564514,
+    "inputTokens": 873,
+    "cacheWrite5mTokens": 1574644,
     "cacheWrite1hTokens": 2163931,
-    "cacheReadTokens": 104942562,
-    "outputTokens": 659281,
-    "thinkingTokens": 259254,
-    "responses": 451,
-    "costUsd": 59.31161840000003
+    "cacheReadTokens": 105700886,
+    "outputTokens": 663411,
+    "thinkingTokens": 260610,
+    "responses": 454,
+    "costUsd": 59.59655720000003
   },
   "estimate": {
     "at": "2026-12-28T04:28:45.748Z",
@@ -60,7 +60,7 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T04:33:16.749Z",
+  "lastResponseAt": "2026-12-28T04:33:58.151Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -74,25 +74,25 @@
     "costUsd": 41.84122640000003
   },
   "subagents": {
-    "inputTokens": 272,
-    "cacheWrite5mTokens": 1564514,
+    "inputTokens": 278,
+    "cacheWrite5mTokens": 1574644,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 28234270,
-    "outputTokens": 199994,
-    "thinkingTokens": 97324,
-    "responses": 137,
-    "costUsd": 17.470392
+    "cacheReadTokens": 28992594,
+    "outputTokens": 204124,
+    "thinkingTokens": 98680,
+    "responses": 140,
+    "costUsd": 17.7553308
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 867,
-      "cacheWrite5mTokens": 1564514,
+      "inputTokens": 873,
+      "cacheWrite5mTokens": 1574644,
       "cacheWrite1hTokens": 2163931,
-      "cacheReadTokens": 104942562,
-      "outputTokens": 659281,
-      "thinkingTokens": 259254,
-      "responses": 451,
-      "costUsd": 59.31161840000003
+      "cacheReadTokens": 105700886,
+      "outputTokens": 663411,
+      "thinkingTokens": 260610,
+      "responses": 454,
+      "costUsd": 59.59655720000003
     }
   },
   "warnings": [],
@@ -324,7 +324,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 534,
-    ".ts": 4613,
+    ".ts": 4634,
     ".sql": 173,
     ".js": 4,
     ".yaml": 108,
