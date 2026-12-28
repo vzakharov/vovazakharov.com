@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218081,
+    "cacheReadTokens": 4621313,
+    "outputTokens": 27175,
+    "thinkingTokens": 12556,
+    "responses": 26,
+    "costUsd": 3.2126266
+  },
+  "estimate": {
+    "at": "2026-12-28T20:57:32.743Z",
+    "subjectLine": "chore: check main against the boards branch, merge it in and vet",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a clean merge, but someone has to read a changed structure check against the branch's new scripts and see vet through"
+      },
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "older board cards need rereading against the menu's new behaviour"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-28T20:57:47.077Z",
+    "contextTokens": 180202,
+    "spend": {
+      "inputTokens": 27,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 118840,
+      "cacheReadTokens": 1538330,
+      "outputTokens": 7937,
+      "thinkingTokens": 2795,
+      "responses": 12,
+      "costUsd": 1.417234
+    }
+  },
+  "sessionId": "f8c3f0ff-d764-5233-93ca-66016023cbef",
+  "branch": "claude/cube-board-restrooms-built-g2ts3p",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/check-merge claude/cube-board-restrooms-built-g2ts3p",
+  "prs": [
+    338
+  ],
+  "url": "https://claude.ai/code/session_01MZoAKBecieLZ1u8BHJNLLS",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T20:56:17.466Z",
+  "lastResponseAt": "2026-12-28T21:57:30.737Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218081,
+    "cacheReadTokens": 4621313,
+    "outputTokens": 27175,
+    "thinkingTokens": 12556,
+    "responses": 26,
+    "costUsd": 3.2126266
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 54,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 218081,
+      "cacheReadTokens": 4621313,
+      "outputTokens": 27175,
+      "thinkingTokens": 12556,
+      "responses": 26,
+      "costUsd": 3.2126266
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 34,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 22,
+    ".md": 146,
+    ".staged": 434,
+    ".json": 18,
+    ".sh": 1,
+    ".ts": 249,
+    ".yaml": 7
+  }
+}
