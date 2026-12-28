@@ -1,20 +1,10 @@
-<<<<<<< HEAD
 /**
  * How the meadow is drawn: its colours by day and at dusk, an ink line that is
  * thicker away from the light, shadows, the haze of distance, and the disc a
  * button stands on.
  */
 
-export {
-  type AtRatio,
-  faceFrame,
-  onPixels,
-  type Span,
-  SUPERSAMPLE,
-} from './baking';
-=======
 export { type AtRatio, faceFrame, type Span, SUPERSAMPLE } from './baking';
->>>>>>> origin/main
 export { type Dusked, hazeTone } from './haze-tone';
 export {
   type CircleFigure,
