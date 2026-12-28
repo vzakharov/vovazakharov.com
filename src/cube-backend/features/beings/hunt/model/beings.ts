@@ -21,7 +21,6 @@ import {
   bereft,
   ignited,
   isSettling,
-  isUpon,
   type Lit,
   lookedAt,
   released,
@@ -77,8 +76,6 @@ export type Beings = {
   release: (account: string, now: number) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
-  /** Whether a being stands so near `account` at `now` that a step is the end of them. */
-  isStoodBy: (account: string, now: number) => boolean;
   /** How many `account` set alight that have yet to kill them, whatever they are at. */
   sins: (account: string) => number;
   /**
@@ -290,12 +287,6 @@ export function beingsOf({
       whole(() =>
         [...lives.values()].some(
           (life) => life.by === account && isHunting(life),
-        ),
-      ),
-    isStoodBy: (account, now) =>
-      whole(() =>
-        [...lives.values()].some(
-          (life) => life.by === account && isUpon(life, senses, now),
         ),
       ),
     sins: (account) => whole(() => sinsOf(account)),

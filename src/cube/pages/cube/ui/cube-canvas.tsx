@@ -27,6 +27,7 @@ import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { HungLines } from './hung-lines';
 import { Inventory } from './inventory';
+import { MAPPED } from './mapped';
 import { MatchCount } from './match-count';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
@@ -280,10 +281,7 @@ export function CubeCanvas({
         )}
         {touch && free && !paused && (
           <CornerButtons
-            copy={{
-              ...pick(tapped, 'menu'),
-              inventory: inventoryCopy.title,
-            }}
+            copy={{ ...pick(tapped, 'menu'), inventory: inventoryCopy.title }}
             {...{ onMenu }}
             onInventory={openOwnInventory}
           />
@@ -292,7 +290,11 @@ export function CubeCanvas({
         {isSeated ? (
           touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
         ) : (
-          <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+          <Atlas
+            {...{ here, lots, touch, ...MAPPED }}
+            copy={hints.atlas}
+            onWhole={lower}
+          >
             {isPlaying && (
               <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
             )}

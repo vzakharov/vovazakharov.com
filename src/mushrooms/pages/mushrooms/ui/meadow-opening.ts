@@ -1,4 +1,5 @@
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import {
   FAR_FLOWERS,
   type Flower,

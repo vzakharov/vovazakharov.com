@@ -1,19 +1,14 @@
-import { cutKind, doorwayOf, isPassable, type WallKind } from './doorways';
-import {
-  type Partition,
-  passageOf,
-  type RolledMaze,
-  type Wall,
-  wallOf,
-} from './maze';
+import { isPassable, type WallKind } from './doorways';
+import type { RolledMaze } from './maze';
+import type { Wall } from './maze-regions';
 import { isRestroomDoor } from './restroom';
 
 /**
  * What stands in `wall` of floor `n`: as the maze and its doorways cut it, but
  * for the way into a restroom, which is a door whatever it was cut as.
  */
-function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
-  const cut = cutKind(rolled, n, wall);
+export function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
+  const cut = rolled.cutKind(n, wall);
   const { across, x, y } = wall;
   return isPassable(cut) &&
     isRestroomDoor(rolled, { n, x, y, isEast: across === 'east' })
@@ -52,24 +47,3 @@ export const isPassableSouth = (
   x: bigint,
   y: bigint,
 ): boolean => isPassable(southKind(rolled, n, x, y));
-
-/** An opening cut through a partition's walls: the wall, and what stands in it. */
-export type Opened = Wall & { kind: Exclude<WallKind, 'wall'> };
-
-/**
- * Every way through `partition` a body can take, a door opened on the way
- * among them: its native passage and its doorway, two at most, whatever its
- * length. A portal is no way through, for it leads elsewhere.
- */
-export const openingsOf = (
-  rolled: RolledMaze,
-  partition: Partition,
-): Opened[] =>
-  [passageOf(rolled, partition), doorwayOf(rolled, partition)].flatMap(
-    (offset) => {
-      if (offset === null) return [];
-      const wall = wallOf(partition, offset);
-      const kind = kindOf(rolled, partition.n, wall);
-      return kind === 'wall' ? [] : [{ ...wall, kind }];
-    },
-  );

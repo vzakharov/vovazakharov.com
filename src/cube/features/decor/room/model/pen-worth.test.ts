@@ -18,7 +18,7 @@ import { penIn } from './pen';
 const FIRST = 7;
 const ACROSS = 40;
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 const rolled = traits(planted.seed);
 
 // They cost the same, so none may be much harder to come by. A floor's things

@@ -17,6 +17,7 @@ import { worldDrawings } from './drawn-in';
 import { filmed } from './filmed';
 import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
+import { readyAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -76,7 +77,7 @@ export async function openRoomPictures(
   const pictures = new Set<Picture>();
   /** The rooms built so far, by the take each is for; null the one under way. */
   const rooms = new Map<Take, Staged | null>();
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const beings = filmed(world);
   const drawingOf = worldDrawings({ onError });
   let isDisposed = false;
@@ -93,6 +94,7 @@ export async function openRoomPictures(
   const stageFor = async (take: Take): Promise<void> => {
     const { pose } = take;
     rooms.set(take, null);
+    await readyAhead(pick(pose, 'n', 'x', 'y'), Date.now());
     const mesh = await build(pose, copy, lots(), null);
     const scenery = mesh.faces(null, world.altered());
     const floors = floorsFor(mesh, scenery, pose);

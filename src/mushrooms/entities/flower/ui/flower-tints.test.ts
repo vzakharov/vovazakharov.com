@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import { toHsv } from '@/mushrooms/shared/lib/colour';
-import { mulberry32, nextSeed } from '@/mushrooms/shared/lib/random';
+import { nextSeed } from '@/mushrooms/shared/lib/random';
 import { PALETTE } from '@/mushrooms/shared/ui/index.node-safe';
 
 import { FLOWER_COLOURS, flowerGenes } from '../model/flower-genes';

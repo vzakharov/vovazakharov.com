@@ -56,7 +56,7 @@ const ROOMS = Number(flag('rooms') ?? '1');
 
 const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const traitsHere = traits(planted.seed);
 
