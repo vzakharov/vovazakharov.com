@@ -343,8 +343,13 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     isDone: (entry: Hung) => boolean,
     strokes?: string,
   ): Promise<void> => {
-    const now = new Date(worldNow());
-    await tended(CUBE_BACKEND, SECRET, { room: pinned, ask, strokes }, now);
+    // The Worker judges a signature by the real clock, not the rehearsal's.
+    await tended(
+      CUBE_BACKEND,
+      SECRET,
+      { room: pinned, ask, strokes },
+      new Date(),
+    );
     await entered(
       other,
       (entry) => entry.about === 'drawing' && isDone(entry),
