@@ -20,6 +20,11 @@ heights, which several layers read, are parts of their own; Maya's toy
 is an entity beside her; the one stylesheet the cube's hint, told line
 and price tags shared is split between the parts that draw them.
 
+check:masd no longer spares a test kit at the root of a cut unit: it
+sits in the part it is about, and that part's test-only entry hands it
+to the others' tests. A page's blanket reset weighs nothing now, so a
+part's own style wins whichever stylesheet loads first.
+
 Pages draw and behave as they did.
 
 Co-authored-by: Claude <noreply@anthropic.com>
