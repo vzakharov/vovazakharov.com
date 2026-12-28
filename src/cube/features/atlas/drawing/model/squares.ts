@@ -11,7 +11,6 @@ import {
 import { type Box, LIT_TO, reach } from './lit';
 import { isLeftTo, type Shown, type Trod } from './shown';
 
-/** The whole of a side. */
 const WHOLE_SIDE = { from: 0, to: 1 };
 /** How far an edge of a room is from its middle, as a share of its side. */
 const EDGE = 1 / 2;

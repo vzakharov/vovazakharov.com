@@ -7,7 +7,12 @@ import type { Step } from '@/cube/entities/world';
 
 import { isLeftTo, lesserOf, type Shown, type Trod, type Way } from './shown';
 
-/** How far from its middle a room is lit, as a share of its side: short of its walls, so that two rooms shut to each other show apart even with no wall drawn between them. */
+/**
+ * How far from its middle a room is lit when only the paths are, as a share of
+ * its side: short of its walls, so that two rooms shut to each other show apart
+ * even with no wall drawn between them. Light starts to go out there in either
+ * style.
+ */
 export const LIT_TO = 0.35;
 
 /** The stretch of a wall that the light of its room lies along, from the wall's north or west end. */
@@ -17,7 +22,7 @@ const MIDDLE = { from: 1 / 2 - LIT_TO, to: 1 / 2 + LIT_TO };
 export const LIT_THROUGH_DOOR = { from: 0.2, to: 0.8 };
 
 /**
- * The doorway of a wall as the map has it, along the wall as
+ * The doorway of a wall as a map of the paths has it, along the wall as
  * `LIT_THROUGH_DOOR` is. The cube cuts it so near the corner that the light of a
  * room would end halfway across it, so here it is moved to end where the way
  * through it does.
@@ -54,9 +59,9 @@ export const isLitThrough = (way: Way): way is Way & { beyond: Trod } =>
   way.passing === 'open' && way.beyond !== null;
 
 /**
- * What of the rooms `shown` stood in, or only seen, is lit: the middle of each,
- * and the way between the middles of two open to each other, narrower through a
- * door.
+ * What of the rooms `shown` stood in, or only seen, is lit when only the paths
+ * through them are: the middle of each, and the way between the middles of two
+ * open to each other, narrower through a door.
  */
 export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
   for (const { at, trod: known, ways } of shown) {

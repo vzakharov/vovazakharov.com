@@ -9,7 +9,7 @@ export const ROOM_COLOURS = {
   walked: ({ floor }) => floor,
 } satisfies Record<Trod, (palette: Palette) => string>;
 
-/** `box` with its edges on whole pixels of the screen, so that two cut side by side leave no seam. */
+/** `box` with its edges on whole pixels of the screen, so that two cut side by side leave no gap. */
 export function crisp(
   context: CanvasRenderingContext2D,
   { left, top, width, height }: Box,
@@ -25,7 +25,7 @@ export function crisp(
   };
 }
 
-/** What is lit of rooms known so well, where that light goes out, and the lines drawn over it. */
+/** What is `lit` of the rooms known so well, where that light is `dimmed`, and the `seams` between rooms, lines that go out with it. */
 export type Lighting = {
   lit: (trod: Trod) => Iterable<Box>;
   dimmed: Iterable<Dimming>;
@@ -45,10 +45,7 @@ function fill(
   context.fill();
 }
 
-/**
- * Lights rooms, and has their light go out. Nothing may be drawn yet, for where
- * it goes out is cut out of the canvas.
- */
+/** Lights rooms on a canvas with nothing drawn yet: where their light goes out is cut out of it. */
 export function light(
   context: CanvasRenderingContext2D,
   { lit, dimmed, seams }: Lighting,

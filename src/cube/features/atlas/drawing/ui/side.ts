@@ -29,7 +29,7 @@ const PASSED = { ...DOORWAY_DRAWN, pale: LIT_THROUGH_DOOR.from };
 const UNPASSED = { ...DOORWAY_DRAWN, pale: DOORWAY_DRAWN.from };
 const WHERE_CUT = { ...DOORWAY_CUT, pale: DOORWAY_CUT.from };
 
-/** Where each style has a doorway, by whether light goes on through it: over the light that does, or else where the cube cuts it. */
+/** Where each style has a doorway, by whether light goes on through it: `paths` moves it to where that light goes, `rooms` has it where the cube cuts it. */
 export const DOORWAY_AS: Record<MapStyle, (isThrough: boolean) => Doorway> = {
   paths: (isThrough) => (isThrough ? PASSED : UNPASSED),
   rooms: () => WHERE_CUT,

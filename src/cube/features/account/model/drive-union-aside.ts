@@ -13,7 +13,7 @@ const theUniter = (): Worker =>
 
 /**
  * `united` in a worker, or on the page where the worker cannot start: a player
- * may sign in long after their page loaded, and a deploy since has taken the
+ * may sign in long after their page loaded, and a deploy since may have taken the
  * worker's scripts away. Ask again only once it has answered: an answer does not
  * say what was asked.
  */

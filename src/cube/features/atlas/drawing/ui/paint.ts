@@ -67,10 +67,10 @@ const DOTS_BELOW = 3;
 const PORTAL_DOT = 3;
 
 /**
- * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms `known` holds
- * drawn over it and what the maze has at their sides, the borders of those
- * `bought`, the `marks`, then nearby players and the eye on top, where there are
- * any to show.
+ * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms
+ * `known` holds drawn over it and what the maze has at their sides, the borders
+ * of those `bought`, the `marks`, then nearby players and the eye on top, where
+ * there are any to show.
  */
 function paint(
   context: CanvasRenderingContext2D,
@@ -134,7 +134,7 @@ function dots(
     Number(across) * view.side,
     Number(across) * view.side,
   );
-  // Whole pixels, so neighbouring rooms meet with no seam between them.
+  // Whole pixels, so neighbouring rooms meet with no gap between them.
   const dot = (room: Cell, pixels: number) => {
     const { left, top } = resized(squareOf(view, size, room), pixels);
     context.fillRect(Math.floor(left), Math.floor(top), pixels, pixels);

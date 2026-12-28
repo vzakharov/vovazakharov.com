@@ -87,7 +87,7 @@ function runOf(openTo: OpenTo, first: Shown, step: Step, on: Step): Shown[] {
   return run;
 }
 
-/** Where the light of the rooms `shown` goes out: along the dark edge of a row of rooms open to each other, all together. */
+/** Where the light of the rooms `shown` goes out when only the paths through them are lit: along the dark edge of a row of rooms open to each other, all together. */
 export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
   const openTo = openAmong(shown);
   for (const first of shown) {
