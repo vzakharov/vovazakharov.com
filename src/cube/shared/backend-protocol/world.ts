@@ -154,13 +154,13 @@ export type Gift = z.infer<typeof giftSchema>;
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 
 /** Where somebody left: in the cube, or out on the island. */
-export const LAST_PLACE = z.union([LOCATION, z.literal('ashore')]);
+export const lastPlaceSchema = z.union([locationSchema, z.literal('ashore')]);
 
-export type LastPlace = z.infer<typeof LAST_PLACE>;
+export type LastPlace = z.infer<typeof lastPlaceSchema>;
 
-const LEAVING = z.object({
+const leavingSchema = z.object({
   /** Where in the cube the player left. */
-  left: LOCATION.optional(),
+  left: locationSchema.optional(),
   /** Whether a being hunts them, and so waits for a step off `left`. */
   isHunted: z.boolean().optional(),
   /** Whether they left out on the island. */
@@ -168,7 +168,7 @@ const LEAVING = z.object({
 });
 
 /** How a player left, as they are told on coming back: nothing for one who has never been here. */
-export type Leaving = z.infer<typeof LEAVING>;
+export type Leaving = z.infer<typeof leavingSchema>;
 
 /**
  * What the world tells a page, a body's `Presence` aside. `welcome` says who
@@ -196,7 +196,7 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-    ...LEAVING.shape,
+    ...leavingSchema.shape,
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),

@@ -1,4 +1,7 @@
-import { LAST_PLACE, type LastPlace } from '@/cube/shared/backend-protocol';
+import {
+  type LastPlace,
+  lastPlaceSchema,
+} from '@/cube/shared/backend-protocol';
 
 import { type Forgetting, storedIn, type Storing } from './storing';
 
@@ -37,7 +40,7 @@ export function openLastPlaces(
       const text = storage.getItem(keyOf(player));
       return text === null
         ? null
-        : (LAST_PLACE.safeParse(JSON.parse(text)).data ?? null);
+        : (lastPlaceSchema.safeParse(JSON.parse(text)).data ?? null);
     }, null);
 
   return {
