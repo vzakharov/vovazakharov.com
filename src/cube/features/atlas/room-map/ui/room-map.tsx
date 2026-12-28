@@ -8,7 +8,7 @@ import type { InRoomOf } from '@/cube/entities/world';
 
 import { MapCanvas } from '../../canvas';
 import { centredOn, plantedAtlas } from '../../chart';
-import { drawingOf, type Told } from '../../drawing';
+import { drawingOf, onLook, type Told } from '../../drawing';
 
 /** The pixels a room's side takes, on every floor: a third of the corner map's. */
 const SIDE = 6;
@@ -38,10 +38,12 @@ export function RoomMap({
     };
     const observer = new ResizeObserver(redraw);
     observer.observe(canvas);
+    const unhear = onLook(redraw);
     // A browser that keeps no map has none of a floor not walked since the page opened.
     atlas.read(room.n).then(redraw).catch(reportError);
     return () => {
       observer.disconnect();
+      unhear();
       cancelAnimationFrame(frame);
     };
   }, [room, lots, deeds, isLaid, isHeld]);

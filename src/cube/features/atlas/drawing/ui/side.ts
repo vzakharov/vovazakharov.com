@@ -1,5 +1,8 @@
+import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+
 import type { Palette } from '../../canvas';
 import { DOORWAY_DRAWN, LIT_THROUGH_DOOR } from '../model/lit';
+import type { Look } from '../model/look';
 import type { Drawn } from '../model/shown';
 
 /** The colour a doorway takes, by what is known of its door. */
@@ -19,10 +22,22 @@ const SOUTH_ENDS = [0, 1, 1, 1] as const;
 /** How much of a wall shows across the way through its door. */
 const WALL_PASSED = 0.2;
 
+/** The stretch of a wall its doorway takes, from the wall's north or west end, and where the wall starts to be pale before it. */
+type Doorway = Record<'pale' | 'from' | 'to', number>;
+
+const PASSED = { ...DOORWAY_DRAWN, pale: LIT_THROUGH_DOOR.from };
+const UNPASSED = { ...DOORWAY_DRAWN, pale: DOORWAY_DRAWN.from };
+const WHERE_CUT = { ...DOORWAY_CUT, pale: DOORWAY_CUT.from };
+
+/** Where each look has a doorway, by whether light goes on through it: over the light that does, or else where the cube cuts it. */
+export const DOORWAY_AS: Record<Look, (isThrough: boolean) => Doorway> = {
+  paths: (isThrough) => (isThrough ? PASSED : UNPASSED),
+  rooms: () => WHERE_CUT,
+};
+
 /**
  * A wall along the square at `(left, top)`, blank or with a doorway in it: a door
- * only seen, one opened, or a portal found by opening it. Where light goes
- * through the door, the wall lets it show.
+ * only seen, one opened, or a portal found by opening it.
  */
 export function side(
   context: CanvasRenderingContext2D,
@@ -31,7 +46,7 @@ export function side(
   size: number,
   isEast: boolean,
   kind: Drawn,
-  isThrough: boolean,
+  doorway: Doorway,
   palette: Palette,
 ): void {
   const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
@@ -52,13 +67,13 @@ export function side(
     stroke(-past, 1 + past, palette.wall);
     return;
   }
-  const { from, to } = DOORWAY_DRAWN;
-  stroke(-past, isThrough ? LIT_THROUGH_DOOR.from : from, palette.wall);
-  stroke(to, 1 + past, palette.wall);
-  if (isThrough) {
+  const { pale, from: near, to: far } = doorway;
+  stroke(-past, pale, palette.wall);
+  stroke(far, 1 + past, palette.wall);
+  if (pale < near) {
     context.globalAlpha = WALL_PASSED;
-    stroke(LIT_THROUGH_DOOR.from, from, palette.wall);
+    stroke(pale, near, palette.wall);
     context.globalAlpha = 1;
   }
-  stroke(from, to, DOORWAY_COLOURS[kind](palette));
+  stroke(near, far, DOORWAY_COLOURS[kind](palette));
 }

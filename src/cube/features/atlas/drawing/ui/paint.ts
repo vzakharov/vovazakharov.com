@@ -28,7 +28,8 @@ import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
 import { fadesIn } from '../model/fades';
-import { type Box, isLitThrough, litIn } from '../model/lit';
+import { isLitThrough, litIn } from '../model/lit';
+import { type Look, lookNow } from '../model/look';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
   isLeftTo,
@@ -39,16 +40,11 @@ import {
   type Stands,
   type StandsAt,
   TROD,
-  type Trod,
 } from '../model/shown';
+import { dimmedIn, seamsIn, squaresIn } from '../model/squares';
 import { glyphs } from './glyphs';
-import { side } from './side';
-
-/** The colour a room takes, by whether it was stood in. */
-const ROOM_COLOURS = {
-  seen: ({ seen }) => seen,
-  walked: ({ floor }) => floor,
-} satisfies Record<Trod, (palette: Palette) => string>;
+import { crisp, light, type Lighting, ROOM_COLOURS } from './light';
+import { DOORWAY_AS, side } from './side';
 
 const standing = new WeakMap<DoorWall, Stands>();
 
@@ -71,7 +67,7 @@ const DOTS_BELOW = 3;
 const PORTAL_DOT = 3;
 
 /**
- * The floor `view` shows, on a canvas of `size`: the fog, the rooms `known` holds
+ * The floor `view` shows in `look`, on a canvas of `size`: the fog, the rooms `known` holds
  * drawn over it and what the maze has at their sides, the borders of those
  * `bought`, the `marks`, then nearby players and the eye on top, where there are
  * any to show.
@@ -84,13 +80,17 @@ function paint(
   bought: readonly Bought[],
   marks: readonly Marked[],
   players: Players | null,
+  look: Look,
   palette: Palette,
   standsAt: StandsAt,
 ): void {
   context.clearRect(0, 0, size.width, size.height);
   const isDots = view.side < DOTS_BELOW;
   if (isDots) dots(context, size, view, known, palette, standsAt);
-  else plan(context, shownIn(known, view, size, standsAt), view.side, palette);
+  else {
+    const shown = shownIn(known, view, size, standsAt);
+    plan(context, shown, view.side, look, palette);
+  }
   // Under it all, so that light going out leaves the fog as it is anywhere else.
   context.globalCompositeOperation = 'destination-over';
   context.fillStyle = palette.fog;
@@ -155,69 +155,41 @@ function dots(
   }
 }
 
-/** `box` with its edges on whole pixels of the screen, so that two cut side by side leave no seam. */
-function crisp(
-  context: CanvasRenderingContext2D,
-  { left, top, width, height }: Box,
-): Box {
-  const { a: scale } = context.getTransform();
-  const whole = (at: number) => Math.round(at * scale) / scale;
-  const [x, y] = [whole(left), whole(top)];
-  return {
-    left: x,
-    top: y,
-    width: whole(left + width) - x,
-    height: whole(top + height) - y,
-  };
-}
-
-/**
- * The rooms `shown`, each lit in its middle and on into those open to it, and
- * going dark towards every edge nobody has looked at. Nothing may be drawn yet,
- * for what goes dark is cut out of the canvas.
- */
-function light(
-  context: CanvasRenderingContext2D,
-  shown: readonly Shown[],
-  palette: Palette,
-): void {
-  const fades = [...fadesIn(shown)];
-  for (const trod of TROD) {
-    // One shape, or the edges of a room and of the way out of it would show.
-    context.beginPath();
-    for (const { left, top, width, height } of [
-      ...litIn(shown, trod),
-      ...fades.flatMap(({ lit }) => lit).filter((one) => one.trod === trod),
-    ])
-      context.rect(left, top, width, height);
-    context.fillStyle = ROOM_COLOURS[trod](palette);
-    context.fill();
-  }
-  context.globalCompositeOperation = 'destination-out';
-  for (const { whole, gone, isRound, ...box } of fades.flatMap(
-    ({ dimmed }) => dimmed,
-  )) {
-    const radius = Math.hypot(gone.x - whole.x, gone.y - whole.y);
-    const dark = isRound
-      ? context.createRadialGradient(gone.x, gone.y, radius, gone.x, gone.y, 0)
-      : context.createLinearGradient(whole.x, whole.y, gone.x, gone.y);
-    dark.addColorStop(0, 'transparent');
-    dark.addColorStop(1, 'black');
-    context.fillStyle = dark;
-    const { left, top, width, height } = crisp(context, box);
-    context.fillRect(left, top, width, height);
-  }
-  context.globalCompositeOperation = 'source-over';
-}
+/** How each look lights the rooms shown, going dark towards every edge nobody has looked at. */
+const LIGHTINGS: Record<
+  Look,
+  (context: CanvasRenderingContext2D, shown: readonly Shown[]) => Lighting
+> = {
+  /** The middle of each room, and on into those open to it. */
+  paths: (_context, shown) => {
+    const fades = [...fadesIn(shown)];
+    const edges = fades.flatMap(({ lit }) => lit);
+    return {
+      lit: (trod) => [
+        ...litIn(shown, trod),
+        ...edges.filter((one) => one.trod === trod),
+      ],
+      dimmed: fades.flatMap(({ dimmed }) => dimmed),
+      seams: [],
+    };
+  },
+  /** Each room whole, as it lies between its walls. */
+  rooms: (context, shown) => ({
+    lit: (trod) => squaresIn(shown, trod).map((box) => crisp(context, box)),
+    dimmed: dimmedIn(shown),
+    seams: seamsIn(shown),
+  }),
+};
 
 /** The rooms `shown`, `across` pixels a side, lit as far as the player knows them, and what stands at their sides. */
 function plan(
   context: CanvasRenderingContext2D,
   shown: readonly Shown[],
   across: number,
+  look: Look,
   palette: Palette,
 ): void {
-  light(context, shown, palette);
+  light(context, LIGHTINGS[look](context, shown), palette);
   context.lineWidth = Math.max(1, across / 10);
   context.lineCap = 'butt';
   for (const { at, ways } of shown) {
@@ -227,8 +199,8 @@ function plan(
       const [dx, dy] = step;
       const left = dx < 0 ? at.left - across : at.left;
       const top = dy < 0 ? at.top - across : at.top;
-      const isThrough = isLitThrough(way);
-      side(context, left, top, across, dx !== 0, drawn, isThrough, palette);
+      const doorway = DOORWAY_AS[look](isLitThrough(way));
+      side(context, left, top, across, dx !== 0, drawn, doorway, palette);
     }
   }
 }
@@ -328,6 +300,7 @@ export function drawingOf(
       bought,
       marksOf(left.done, ends, view, size),
       players,
+      lookNow(),
       palette,
       standsAt,
     );

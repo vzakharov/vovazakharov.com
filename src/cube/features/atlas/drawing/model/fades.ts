@@ -6,7 +6,8 @@ import { type Box, LIT_TO, reach } from './lit';
 import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 
 /** Where light goes out: a point where it is still `whole` and the nearest where it is `gone`, and whether it goes out all round that one, rather than along the line. */
-type Dimming = Box & Record<'whole' | 'gone', Point> & { isRound: boolean };
+export type Dimming = Box &
+  Record<'whole' | 'gone', Point> & { isRound: boolean };
 
 /** The light that goes out along one dark edge, a line of sides nobody has looked at, and where. */
 export type Fade = {
@@ -39,19 +40,20 @@ type End = WithTrod & { ends: keyof typeof ENDS };
 
 const [EAST, SOUTH, WEST, NORTH] = STEPS;
 
-const backOf = ([dx, dy]: Step): Step =>
+export const stepBack = ([dx, dy]: Step): Step =>
   dx === 0 ? (dy > 0 ? NORTH : SOUTH) : dx > 0 ? WEST : EAST;
 
 const wayOn = ({ ways }: Shown, [dx, dy]: Step): Way | undefined =>
   ways.find(({ step: [x, y] }) => x === dx && y === dy);
 
-const isDark = (room: Shown, step: Step): boolean =>
+/** Whether nobody has looked at the side of `room` on `step`. */
+export const isDark = (room: Shown, step: Step): boolean =>
   wayOn(room, step)?.passing === 'unlooked';
 
 /** Finds the room beside another on a step, where nothing stands between them. */
-type OpenTo = (room: Shown, step: Step) => Shown | undefined;
+export type OpenTo = (room: Shown, step: Step) => Shown | undefined;
 
-function openAmong(shown: readonly Shown[]): OpenTo {
+export function openAmong(shown: readonly Shown[]): OpenTo {
   const rooms = new Map(shown.map((room) => [room.key, room]));
   return (room, step) => {
     const way = wayOn(room, step);
@@ -69,7 +71,7 @@ function endOf(openTo: OpenTo, room: Shown, step: Step, on: Step): End {
   const beyond = openTo(beside, step);
   if (beyond === undefined) return { ends: 'shut', trod };
   return {
-    ends: isDark(beyond, backOf(on)) ? 'crook' : 'turned',
+    ends: isDark(beyond, stepBack(on)) ? 'crook' : 'turned',
     trod: lesserOf(lesserOf(trod, beside.trod), beyond.trod),
   };
 }
@@ -92,7 +94,7 @@ export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
     for (const { step } of first.ways) {
       if (!isDark(first, step)) continue;
       const on = step[0] === 0 ? EAST : SOUTH;
-      const back = backOf(on);
+      const back = stepBack(on);
       const before = openTo(first, back);
       if (before !== undefined && isDark(before, step)) continue;
       const run = runOf(openTo, first, step, on);

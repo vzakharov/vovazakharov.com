@@ -19,7 +19,7 @@ import {
   plantedAtlas,
   sideWithin,
 } from '../../chart';
-import { drawingOf, type Told } from '../../drawing';
+import { drawingOf, type Told, turnLook } from '../../drawing';
 import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
@@ -152,6 +152,7 @@ export function Atlas({
         keeping.set('map', shows);
         return shows;
       },
+      look: turnLook,
     });
     const draw = drawingOf(store, { lots, deeds, isLaid, isHeld });
     let frame = 0;
