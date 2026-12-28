@@ -75,7 +75,7 @@ export type Drawing = z.infer<typeof STROKES>;
  */
 export const FATES = ['retired', 'hidden'] as const;
 
-/** What has been done to a pinned drawing since, nothing where it says nothing: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
+/** What has been done to a pinned drawing since, if anything: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
 export const TENDED = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),

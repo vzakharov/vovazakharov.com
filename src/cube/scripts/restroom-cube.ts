@@ -4,13 +4,14 @@
  * reads, and standing open; then inside, from the doorway, from before the
  * stall a drawing hangs in and from within it, away from that stall, and the
  * whole room from under its ceiling. A scribble of the script's own hangs there.
- * Its clock is shot across the room and, in a strip, close by at four of its
- * hours, and in one more strip the clocks of eight restrooms of the floor. So is
- * the drawing: a second and a half from where a fit begins, first in the evening
- * and then at night, and its lines going off the sheet and coming back. Each
- * floor's
- * are the first from its north-west corner. Chromium runs WebGPU on SwiftShader, so the frames
- * say what the scene draws, not how fast.
+ *
+ * The clock is shot across the room, and the rest comes in strips: the clock
+ * close by at four of its hours, the clocks of eight restrooms of the floor, a
+ * second and a half of a fit of the drawing's in the evening and at night, and
+ * its lines going off the sheet and coming back.
+ *
+ * Each floor's restrooms are the first from its north-west corner. Chromium runs
+ * WebGPU on SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm restroom:cube                      # frames to tmp/cube/restroom/
  *   pnpm restroom:cube --out <dir>          # frames there instead
