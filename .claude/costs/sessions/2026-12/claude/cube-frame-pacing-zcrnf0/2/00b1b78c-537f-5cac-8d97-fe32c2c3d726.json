@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 37,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 173834,
-    "cacheReadTokens": 2679995,
-    "outputTokens": 15886,
-    "thinkingTokens": 6710,
-    "responses": 16,
-    "costUsd": 2.244539
+    "cacheWrite1hTokens": 189421,
+    "cacheReadTokens": 3861568,
+    "outputTokens": 21132,
+    "thinkingTokens": 7288,
+    "responses": 21,
+    "costUsd": 2.7105096
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-28T03:37:14.300Z",
+    "subjectLine": "chore: merge main into the cube pacing branch, preview it",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "main moved the world's connection, sound and hunting onto the frame loop the branch stops under the menu; joining the two takes someone who knows both"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "a pause, resize and resume pass in a browser with the world's socket mocked"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,22 +48,24 @@
   "branch": "claude/cube-frame-pacing-zcrnf0",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/cube-frame-pacing-zcrnf0 — draft PR open with the 60 fps cap and the pause fix; waiting on the operator's meter readings and the indoor-resol…",
-  "prs": [],
+  "prs": [
+    306
+  ],
   "url": "https://claude.ai/code/session_01MZoAKEZQWYj85vzfZkKsbZ",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T03:32:01.819Z",
-  "lastResponseAt": "2026-12-28T03:35:13.564Z",
+  "lastResponseAt": "2026-12-28T03:37:11.011Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 37,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 173834,
-    "cacheReadTokens": 2679995,
-    "outputTokens": 15886,
-    "thinkingTokens": 6710,
-    "responses": 16,
-    "costUsd": 2.244539
+    "cacheWrite1hTokens": 189421,
+    "cacheReadTokens": 3861568,
+    "outputTokens": 21132,
+    "thinkingTokens": 7288,
+    "responses": 21,
+    "costUsd": 2.7105096
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 37,
+      "inputTokens": 47,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 173834,
-      "cacheReadTokens": 2679995,
-      "outputTokens": 15886,
-      "thinkingTokens": 6710,
-      "responses": 16,
-      "costUsd": 2.244539
+      "cacheWrite1hTokens": 189421,
+      "cacheReadTokens": 3861568,
+      "outputTokens": 21132,
+      "thinkingTokens": 7288,
+      "responses": 21,
+      "costUsd": 2.7105096
     }
   },
   "warnings": [],
@@ -82,7 +102,7 @@
   "branchLines": {
     ".md": 191,
     ".json": 11,
-    ".tsx": 68,
-    ".ts": 212
+    ".ts": 147,
+    ".tsx": 7
   }
 }

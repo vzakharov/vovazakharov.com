@@ -15,9 +15,10 @@ judders. A GPU too slow for the display spaces the frames by its own
 time and still draws every one, so the cap cuts only where the GPU had
 time to spare.
 
-While the menu is over the walk, no frame moves the eye or is drawn:
-the last one stays on screen and Continue carries on from where the
-body stood. The F meter reads the count of frames the loop drew rather
+While the menu is over the walk, nothing is drawn and the last frame
+stays on screen. The walk itself goes on behind it, since its frames
+also carry the world's connection, its sounds and what hunts the
+player. The F meter reads the count of frames the loop drew rather
 than the browser's animation frames, which are no longer the same
 thing.
 
