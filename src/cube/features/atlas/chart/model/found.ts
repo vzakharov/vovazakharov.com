@@ -21,7 +21,7 @@ export const FOUND_NONE: Found = {
 
 /** The key a floor's map holds `room` by. */
 export const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
-/** A wall of a floor's map, which says itself what floor it is of. */
+/** A wall, its floor told by the map it is on. */
 type WallHere = Cell & EastOrSouth;
 export const eastOrSouth = ({ isEast }: WallHere): 'east' | 'south' =>
   isEast ? 'east' : 'south';

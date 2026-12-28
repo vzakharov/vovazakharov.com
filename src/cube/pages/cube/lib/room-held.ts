@@ -40,7 +40,7 @@ const KEPT_ROOMS = 2 ** 9;
 /** The rooms worked out here or told, the longest kept first. */
 const kept = new Map<string, RoomHeld>();
 
-/** Keeps `held`, worked out by another copy of this very code. */
+/** Keeps `held`, worked out by this very code, on whichever thread. */
 export function tellHeld(held: RoomHeld): void {
   const key = roomKey(held.setting.room);
   const [oldest] = kept.keys();

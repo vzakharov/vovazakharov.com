@@ -21,9 +21,9 @@ import type { LaidAhead, SquareAsked, ViewAsked } from './maze-ahead-protocol';
 const rolled = maze(planted);
 
 /**
- * The page's one laying worker, started at the first square wanted: a page
- * left open past the next deploy has all its scripts by then. Null once it has
- * failed, the page then laying what it needs as it needs it.
+ * The page's one worker that lays and furnishes, started at the first thing
+ * wanted: a page left open past the next deploy has all its scripts by then.
+ * Null once it has failed, the page then doing both as it needs them.
  */
 let layer: Worker | null | undefined;
 
@@ -68,7 +68,7 @@ function begun(): Worker {
   return worker;
 }
 
-/** Asks the worker the question of `key`, once until it is answered; resolves then, or once there is none to ask. */
+/** Asks the worker the question of `key`, once until it is answered; resolves then, or as soon as there is no worker. */
 async function answered(
   key: string,
   question: () => SquareAsked | ViewAsked,
@@ -116,7 +116,7 @@ export async function layAhead(
 const furnishAhead = async (seat: Room): Promise<void> =>
   answered(viewKey(seat), () => ({ seat, known: heldRooms() }));
 
-/** Has the worker lay, then furnish, all that an eye in `seat` sees at `epochMs`. Resolves once it has. */
+/** `layAhead` about `seat`, then `furnishAhead` from it: what building the view from there takes. */
 export async function readyAhead(seat: Room, epochMs: number): Promise<void> {
   await layAhead([seat], epochMs);
   await furnishAhead(seat);

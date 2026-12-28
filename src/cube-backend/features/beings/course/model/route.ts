@@ -288,7 +288,7 @@ export function firstOf(steps: Iterable<Passing>, most: number): Stretch {
   return { steps: taken, whole: true };
 }
 
-/** Walks counted, by their maze, ends and `most`: whoever stands is asked about anew every look. */
+/** Walks counted, by their maze, ends and `most`: while a being and its quarry stand still, every look asks for the same one. */
 const counted = memo<number>();
 
 /**

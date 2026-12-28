@@ -18,7 +18,7 @@ import type { LaidAhead, SquareAsked, ViewAsked } from './maze-ahead-protocol';
 function squareLaid({ n, at, ...world }: SquareAsked): LaidAhead {
   const rolled = maze(world);
   const kinds = wallsToTell(rolled, { n, at });
-  // Its own copy is told too: the rooms are asked for by the same walls.
+  // `viewHeld` reads this thread's maze, and `kinds` leaves with the answer.
   rolled.tell({ n, at }, new Uint8Array(kinds));
   return { n, at, kinds };
 }

@@ -33,7 +33,7 @@ export type Setting = InRoomOf &
     grain: number;
   };
 
-/** What is somewhere in a room, or of one: with what the room offers. */
+/** A thing of one room, with all the room offers it. */
 export type InSetting = { setting: Setting };
 
 /** Which of `room`'s sides are closed walls. */

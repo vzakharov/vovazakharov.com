@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 98,
-    "cacheWrite5mTokens": 318829,
+    "inputTokens": 113,
+    "cacheWrite5mTokens": 348756,
     "cacheWrite1hTokens": 225840,
-    "cacheReadTokens": 10907286,
-    "outputTokens": 74677,
-    "thinkingTokens": 32248,
-    "responses": 53,
-    "costUsd": 7.076254200000001
+    "cacheReadTokens": 13557214,
+    "outputTokens": 86502,
+    "thinkingTokens": 36381,
+    "responses": 61,
+    "costUsd": 7.992434800000002
   },
   "estimate": null,
   "orientation": {
@@ -36,7 +36,7 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T02:18:49.715Z",
+  "lastResponseAt": "2026-12-28T02:21:05.328Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -50,25 +50,25 @@
     "costUsd": 3.9908554
   },
   "subagents": {
-    "inputTokens": 39,
-    "cacheWrite5mTokens": 318829,
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 348756,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 4102789,
-    "outputTokens": 33527,
-    "thinkingTokens": 17911,
-    "responses": 20,
-    "costUsd": 3.0853987999999997
+    "cacheReadTokens": 6752717,
+    "outputTokens": 45352,
+    "thinkingTokens": 22044,
+    "responses": 28,
+    "costUsd": 4.0015794
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 98,
-      "cacheWrite5mTokens": 318829,
+      "inputTokens": 113,
+      "cacheWrite5mTokens": 348756,
       "cacheWrite1hTokens": 225840,
-      "cacheReadTokens": 10907286,
-      "outputTokens": 74677,
-      "thinkingTokens": 32248,
-      "responses": 53,
-      "costUsd": 7.076254200000001
+      "cacheReadTokens": 13557214,
+      "outputTokens": 86502,
+      "thinkingTokens": 36381,
+      "responses": 61,
+      "costUsd": 7.992434800000002
     }
   },
   "warnings": [],
@@ -83,7 +83,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 257,
-    ".ts": 3493,
+    ".ts": 3494,
     ".sql": 113,
     ".js": 2,
     ".yaml": 99,

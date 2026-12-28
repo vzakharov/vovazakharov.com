@@ -61,11 +61,11 @@ function edgesOf(n: number, room: Cell): readonly Edge[] {
 /** What a map knows of an edge of a room: that one can pass there, that one cannot, or nothing yet. */
 type Passing = 'open' | 'shut' | 'unlooked';
 
-/** What `known` has of an edge of a room. A wall met there and gone through since had its door held open. */
 function passingOf(
   { walls, opened, portals, crossed }: Known,
   { wall }: Edge,
 ): Passing {
+  // Asked first: a wall both met and gone through had its door held open.
   if (crossed.has(wall)) return 'open';
   if (!walls.has(wall)) return 'unlooked';
   // A portal leads elsewhere than to the room behind it.
@@ -134,7 +134,7 @@ export function* litIn(
   }
 }
 
-/** Where a room's light starts to go out and where it is gone, as shares of its side from its middle: all that is lit of it stays whole, and the light is gone at its edge. */
+/** Where a room's light starts to go out and where it is gone, as shares of its side from its middle. */
 const GOES_OUT = [LIT / 2, 1 / 2] as const;
 
 /** Light of a room that goes out towards an edge: all of it, `lit`; the part going out, `fading`; and the line from where it is whole to where it is gone. */

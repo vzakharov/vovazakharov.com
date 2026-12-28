@@ -1,6 +1,7 @@
 -- Each room bought within the walls the world had before maze 2568062 goes to the
--- nearest room of its floor for sale within the new ones, rooms side by side
--- staying side by side, and its sign to where that sale hangs it.
+-- nearest room of its floor for sale within the new ones, itself where it still
+-- is, and its sign to where that sale hangs it. The rooms of a suite make up one
+-- suite again, in another arrangement.
 CREATE TABLE `moved` (`from` text PRIMARY KEY, `to` text NOT NULL, `mount` text NOT NULL);
 --> statement-breakpoint
 INSERT INTO `moved` VALUES
@@ -72,8 +73,9 @@ INSERT INTO `moved` VALUES
 	('66/35243850965647143109/7866809868732691251', '66/35243850965647143109/7866809868732691250', '{"at":{"u":0,"v":0.5},"facing":{"u":1,"v":0},"onPost":false}'),
 	('10/257/256', '10/256/256', '{"at":{"u":0,"v":0.5},"facing":{"u":1,"v":0},"onPost":false}');
 --> statement-breakpoint
--- One nobody holds here has nothing to move, and one whose new room somebody
--- has bought since stays where it is.
+-- The rows are of the live world and the previews' together: one nobody holds in
+-- this world has nothing to move, and one whose new room somebody has bought
+-- since stays where it is.
 DELETE FROM `moved`
 WHERE NOT EXISTS (
 	SELECT 1 FROM `entry`

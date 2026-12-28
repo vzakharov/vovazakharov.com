@@ -30,10 +30,10 @@ import {
 import { holdersAbout, type Plan, remade } from '../model/remade';
 
 /**
- * What a floor's map holds: the rooms crossed and the shut walls met, by key;
- * the keys of the walls among them opened, and of those found to be portals by
- * it; of the walls that a look or the player went through from room to room; and
- * of the rooms among them stood in.
+ * What a floor's map holds, by key: the rooms crossed and the shut walls met;
+ * which of these walls were opened, and which then found to be portals; the
+ * walls a look or the player went through from room to room; and which of the
+ * rooms were stood in.
  */
 export type Known = {
   rooms: ReadonlyMap<string, Cell>;
@@ -49,15 +49,15 @@ const wallOf = (door: DoorWall): DoorWall =>
   pick(door, 'n', 'x', 'y', 'isEast');
 
 /**
- * What the page's player has seen, kept by `Keeping`: one record a room or a
- * shut wall, so a floor reads back alone and a re-planted world, its seed
- * another, starts blank. Another maze picked for the same world keeps the map as
- * `remade` has it. What a wall is — door or wall — is the maze's to say, so it
- * is never kept; that a portal was found is the player's, so it is, as a record
- * of its own. Sights are held in memory as they arrive and written behind; a
- * browser that keeps nothing leaves the map remembering for the page's life
- * alone, which `remembers` says. The map goes blank when its player leaves the
- * page; one who signs in keeps what was walked signed out.
+ * What the page's player has seen, kept by `Keeping`: one record a room, a shut
+ * wall or a way through, so a floor reads back alone and a re-planted world, its
+ * seed another, starts blank. Another maze picked for the same world keeps the
+ * map as `remade` has it. What a wall is — door or wall — is the maze's to say,
+ * so it is never kept; that a portal was found is the player's, so it is, as a
+ * record of its own. Sights are held in memory as they arrive and written
+ * behind; a browser that keeps nothing leaves the map remembering for the page's
+ * life alone, which `remembers` says. The map goes blank when its player leaves
+ * the page; one who signs in keeps what was walked signed out.
  */
 export type Atlas = {
   /** Floor `n` as seen so far, asked for on the first call; empty until read. */
@@ -297,7 +297,7 @@ export function openAtlas(
       const { seen: rows } = packedSchema.parse(await unpack(packed));
       await assertKept();
       await keeping.see(rows);
-      // So that each floor is read again, what was carried here with it.
+      // So that each floor is read again, with what has just come in.
       reads.clear();
       const count = (kind: (what: Seen['what']) => boolean): number =>
         rows.filter(({ what }) => kind(what)).length;
