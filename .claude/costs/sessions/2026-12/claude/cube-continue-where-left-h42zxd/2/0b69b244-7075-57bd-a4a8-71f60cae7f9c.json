@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 527,
+    "inputTokens": 531,
     "cacheWrite5mTokens": 493503,
-    "cacheWrite1hTokens": 1709829,
-    "cacheReadTokens": 60886096,
-    "outputTokens": 373196,
-    "thinkingTokens": 146182,
-    "responses": 270,
-    "costUsd": 35.78939419999998
+    "cacheWrite1hTokens": 1712454,
+    "cacheReadTokens": 61243190,
+    "outputTokens": 373748,
+    "thinkingTokens": 146221,
+    "responses": 272,
+    "costUsd": 35.89286899999998
   },
   "estimate": {
     "at": "2026-12-28T16:00:32.883Z",
@@ -62,18 +62,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoEa26kZzLd1rBQXXD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T23:22:01.389Z",
-  "lastResponseAt": "2026-12-28T16:27:28.411Z",
+  "lastResponseAt": "2026-12-28T17:19:13.332Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 20.615807199999992,
   "ownTurns": {
-    "inputTokens": 446,
+    "inputTokens": 450,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1709829,
-    "cacheReadTokens": 53924030,
-    "outputTokens": 310524,
-    "thinkingTokens": 110983,
-    "responses": 230,
-    "costUsd": 30.675701999999987
+    "cacheWrite1hTokens": 1712454,
+    "cacheReadTokens": 54281124,
+    "outputTokens": 311076,
+    "thinkingTokens": 111022,
+    "responses": 232,
+    "costUsd": 30.779176799999988
   },
   "subagents": {
     "inputTokens": 81,
@@ -87,14 +87,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 527,
+      "inputTokens": 531,
       "cacheWrite5mTokens": 493503,
-      "cacheWrite1hTokens": 1709829,
-      "cacheReadTokens": 60886096,
-      "outputTokens": 373196,
-      "thinkingTokens": 146182,
-      "responses": 270,
-      "costUsd": 35.78939419999998
+      "cacheWrite1hTokens": 1712454,
+      "cacheReadTokens": 61243190,
+      "outputTokens": 373748,
+      "thinkingTokens": 146221,
+      "responses": 272,
+      "costUsd": 35.89286899999998
     }
   },
   "warnings": [],
@@ -272,12 +272,13 @@
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 4,
         "byTool": {
-          "Read": 3
+          "Read": 3,
+          "Bash": 1
         },
-        "estimatedTokens": 13908,
-        "estimatedUsd": 0.1316664
+        "estimatedTokens": 14437,
+        "estimatedUsd": 0.14146160000000002
       },
       "billedUsd": null
     }
