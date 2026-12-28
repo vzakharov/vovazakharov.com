@@ -70,7 +70,7 @@ describe('what the map lights of a room', () => {
     ]);
   });
 
-  it('passes a door through the doorway alone, whole within the light of the rooms', () => {
+  it('narrows through a door, to end where its doorway does', () => {
     const door: Side = [0, 0, 'south'];
     const mapped: Mapped = {
       walked: [
@@ -81,10 +81,11 @@ describe('what the map lights of a room', () => {
     };
     const [room, way] = litIn(shown(mapped, [[door, 'door']]), 'walked');
     assert.ok(room !== undefined && way !== undefined);
+    assert.ok(way.left > room.left && right(way) < right(room));
     const doorway = (DOORWAY_DRAWN.to - DOORWAY_DRAWN.from) * SIDE;
-    assert.ok(Math.abs(way.width - doorway) < 1e-9);
-    assert.ok(way.left > room.left);
-    assert.ok(Math.abs(right(way) - right(room)) < 1e-9);
+    assert.ok(way.width > doorway);
+    const square = room.left + room.width / 2 - SIDE / 2;
+    assert.ok(Math.abs(right(way) - (square + DOORWAY_DRAWN.to * SIDE)) < 1e-9);
   });
 
   it('shows a way as only seen where either of its rooms is', () => {

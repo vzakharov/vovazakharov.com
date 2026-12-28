@@ -28,10 +28,9 @@ import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
 import { fadesIn } from '../model/fades';
-import { type Box, DOORWAY_DRAWN, litIn } from '../model/lit';
+import { type Box, isLitThrough, litIn } from '../model/lit';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
-  type Drawn,
   isLeftTo,
   roomsOf,
   type Shown,
@@ -43,6 +42,7 @@ import {
   type Trod,
 } from '../model/shown';
 import { glyphs } from './glyphs';
+import { side } from './side';
 
 /** The colour a room takes, by whether it was stood in. */
 const ROOM_COLOURS = {
@@ -63,57 +63,6 @@ function plantedAt(
   const stands = shut === 'door' && isPortal(wall) ? 'portal' : shut;
   standing.set(wall, stands);
   return stands;
-}
-
-/** The colour a doorway takes, by what is known of its door. */
-const DOORWAY_COLOURS: Record<
-  Exclude<Drawn, 'wall'>,
-  (palette: Palette) => string
-> = {
-  door: ({ doorSeen }) => doorSeen,
-  opened: ({ door }) => door,
-  portal: ({ portal }) => portal,
-};
-
-/** A wall's two ends along the square of the room west or north of it. */
-const EAST_ENDS = [1, 0, 1, 1] as const;
-const SOUTH_ENDS = [0, 1, 1, 1] as const;
-
-/**
- * A wall along the square at `(left, top)`, blank or with a doorway in it: a door
- * only seen, one opened, or a portal found by opening it.
- */
-function side(
-  context: CanvasRenderingContext2D,
-  left: number,
-  top: number,
-  size: number,
-  isEast: boolean,
-  kind: Drawn,
-  palette: Palette,
-): void {
-  const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
-  const point = (t: number): [number, number] => [
-    left + (u0 + (u1 - u0) * t) * size,
-    top + (v0 + (v1 - v0) * t) * size,
-  ];
-  const stroke = (from: number, to: number, colour: string) => {
-    context.strokeStyle = colour;
-    context.beginPath();
-    context.moveTo(...point(from));
-    context.lineTo(...point(to));
-    context.stroke();
-  };
-  // Half a line's width past each end, or the corner where two walls meet has a notch.
-  const past = context.lineWidth / 2 / size;
-  if (kind === 'wall') {
-    stroke(-past, 1 + past, palette.wall);
-    return;
-  }
-  const { from, to } = DOORWAY_DRAWN;
-  stroke(-past, from, palette.wall);
-  stroke(to, 1 + past, palette.wall);
-  stroke(from, to, DOORWAY_COLOURS[kind](palette));
 }
 
 /** The pixels a room's side takes below which rooms are drawn as dots. */
@@ -278,7 +227,8 @@ function plan(
       const [dx, dy] = step;
       const left = dx < 0 ? at.left - across : at.left;
       const top = dy < 0 ? at.top - across : at.top;
-      side(context, left, top, across, dx !== 0, drawn, palette);
+      const isThrough = isLitThrough(way);
+      side(context, left, top, across, dx !== 0, drawn, isThrough, palette);
     }
   }
 }
