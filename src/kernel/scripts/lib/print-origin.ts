@@ -32,7 +32,6 @@ export type PrintOrigin =
 type ExportOrigin = {
   serve: 'export';
   dir: string;
-  /** Serves the pages with every script blocked; a tool that runs them leaves it out. */
   blockScripts?: boolean;
 };
 

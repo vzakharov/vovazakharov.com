@@ -6,7 +6,6 @@ import { describe, it, type TestContext } from 'node:test';
 
 import { withPrintOrigin } from './print-origin.ts';
 
-/** Serves an export of one page and returns the policy that page came with. */
 async function policyOf(
   t: TestContext,
   blockScripts?: boolean,
