@@ -9,6 +9,8 @@ changed for it.
   making a 7 m wide diagonal corridor. It goes on rooms open on exactly two
   adjacent sides, with no door and not a restroom, that stand in line along a
   diagonal with another of the same turn, or in a staircase of three or more.
+  Every slant arises from this rule: the maze's own staircases, nothing added
+  for looks.
 - **Loose bits go**: a sealed triangle whose corner holds no other wall opens to
   the rooms behind it, and a half wall with a free end is removed, its bare
   corner pillar too.
@@ -28,10 +30,6 @@ changed for it.
   (`mount`), and `lotSign` reads it from there.
 - Where two rooms for sale adjoin one opened triangle, the maze decides by a
   fixed rule, never by who buys first.
-- Half-octagons: two rooms side by side with a closed back wall get their two
-  far corners slanted, the triangles sealed, no neighbour touched. About one
-  room in 80 starts such a pair with both fronts open; a random quarter of them
-  gives one per 300 rooms or so. The operator likes the look of the airport one.
 
 ## What it costs
 
