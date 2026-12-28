@@ -41,6 +41,7 @@ import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { worldDrawings } from './drawn-in';
 import { fitCanvas } from './fit-canvas';
 import { heldOn } from './held-board';
+import { furnishRound, layAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -143,7 +144,7 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
-  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (
@@ -165,6 +166,9 @@ export function mountCube(
     uploadedTaken = off;
     uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
+    layAhead(mesh.rooms.values(), now()).catch(onError);
+    const own = mesh.settingOf(target);
+    if (own !== null) furnishRound(own).catch(onError);
   };
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */
@@ -310,6 +314,7 @@ export function mountCube(
   };
 
   const begin = async (): Promise<void> => {
+    layAhead([inEyeRoom(start)], now()).catch(onError);
     const created = await createRenderer(canvas, shaderOf, onError);
     if (disposed) {
       created?.dispose();
@@ -377,7 +382,6 @@ export function mountCube(
         across,
         reach,
         opened: ownDoor,
-        ajar: door,
         epochMs: now(),
         walkers: others?.positions,
       };

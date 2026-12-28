@@ -4,11 +4,12 @@
  * the scene measures them; the model never says where a perch stands.
  */
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { wrap } from '@/mushrooms/shared/lib/geometry';
 import { roundAt, smooth, wave } from '@/mushrooms/shared/lib/motion';
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
 
 import type { Leaving, Leg, Span } from './flight-timing';
 import type { InsectKind } from './insect';

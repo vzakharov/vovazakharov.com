@@ -1,8 +1,10 @@
 import type * as Phaser from 'phaser';
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import { mix } from '@/mushrooms/shared/lib/colour';
 import { type Phased, shake, sway } from '@/mushrooms/shared/lib/motion';
-import { between, type Random } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import { PALETTE } from '@/mushrooms/shared/ui/index.node-safe';
 import type { Footing, GroundBand } from '@/mushrooms/shared/world';
 

@@ -13,7 +13,7 @@ import { roomBeyond } from './portal';
 import { type Room, roomKey } from './room';
 import type { View } from './rooms';
 
-const rolled = maze('8675309');
+const rolled = maze({ seed: '8675309', maze: 0 });
 
 const viewOf = (near: readonly Room[]): View => ({
   near,

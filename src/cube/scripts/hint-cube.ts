@@ -30,7 +30,7 @@ const BACK = { across: 0.85, close: 0.35 };
 /** How far along the wall from the doorway's middle, toward the board, the eye stands. */
 const ASIDE = 0.14;
 
-const { n, x, y, isEast } = firstPortal(maze(planted.seed)).wall;
+const { n, x, y, isEast } = firstPortal(maze(planted)).wall;
 
 /** An eye `back` from the portal's wall, facing it, in its far room or its near one. */
 function before(back: number, far: boolean): Pose {

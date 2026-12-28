@@ -4,8 +4,10 @@
  * meadow's `random` is never drawn from.
  */
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import type { Circle } from '@/mushrooms/shared/lib/geometry';
-import { between, mulberry32 } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 
 import { type HillsSunned, SUN_GLOW_REACH } from './sun-layout';
 

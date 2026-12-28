@@ -116,7 +116,7 @@ describe('lotSign, nothing bought', () => {
   });
 
   it('agrees with the planted world: floor 2 sells room (1, 1)', async () => {
-    const walls = mazeDoored(maze(planted.seed));
+    const walls = mazeDoored(maze(planted));
     const known = await holesOf(planted, [room(1, 0, 0), ...rooms]);
     const sold = rooms.filter(
       (r) => lotSign(walls, NOTHING, r, endsOf(known)) !== null,

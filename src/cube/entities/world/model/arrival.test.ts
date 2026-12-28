@@ -8,7 +8,7 @@ import { planted } from './planted';
 import { type Room, STEPS } from './room';
 import { opens } from './rooms';
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 
 /** The side of `STEPS` one looks at from `room`. */
 const sideOf = (from: Doored, room: Room): number =>

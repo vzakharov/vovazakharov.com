@@ -7,14 +7,13 @@
  * away (`flightAway`).
  */
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 import type { WithId } from '@/kernel/shared/typings';
 
 import type { Timed } from '@/mushrooms/shared/lib/motion';
 import {
-  mulberry32,
   nextSeed,
   pick,
-  type Random,
   saltedStream,
   weighted,
 } from '@/mushrooms/shared/lib/random';

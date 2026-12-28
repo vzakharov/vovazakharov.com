@@ -6,14 +6,12 @@
  * the things however the map is framed at that zoom.
  */
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import type { Box } from '@/mushrooms/shared/lib/geometry';
-import {
-  between,
-  mulberry32,
-  type Random,
-} from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   type Blade,
   cellSeed,

@@ -3,11 +3,12 @@
  * and two clear veined wings, laid back over the body at rest.
  */
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import {
   countFrom,
   geneFrom,
   type GeneRanges,
-  mulberry32,
   pick,
 } from '@/mushrooms/shared/lib/random';
 

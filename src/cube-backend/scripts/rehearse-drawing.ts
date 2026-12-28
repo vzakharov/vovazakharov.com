@@ -77,7 +77,7 @@ const [sheet, another] = [0, 1].map((nth) =>
   ),
 );
 assert.ok(sheet && another);
-const restroom = restroomBy(maze(planted.seed), {
+const restroom = restroomBy(maze(planted), {
   n: DEEP_FLOOR,
   x: 0n,
   y: 0n,

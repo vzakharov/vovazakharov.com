@@ -4,11 +4,13 @@
  * from any heading without painting.
  */
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { wrap } from '@/mushrooms/shared/lib/geometry';
 import type { Light } from '@/mushrooms/shared/lib/light';
-import { between, type Random } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   type Camera,
   type GroundBand,

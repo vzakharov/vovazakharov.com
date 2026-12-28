@@ -11,18 +11,14 @@
 
 import type * as Phaser from 'phaser';
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 import type { WithTall } from '@/kernel/shared/typings';
 
 import type { Abscissa, Point } from '@/scene/shared/lib/plane';
 
 import { mix } from '@/mushrooms/shared/lib/colour';
 import { type Leaning, sample } from '@/mushrooms/shared/lib/geometry';
-import {
-  between,
-  mulberry32,
-  type Random,
-  skewedBetween,
-} from '@/mushrooms/shared/lib/random';
+import { between, skewedBetween } from '@/mushrooms/shared/lib/random';
 import {
   browLowest,
   browRow,
