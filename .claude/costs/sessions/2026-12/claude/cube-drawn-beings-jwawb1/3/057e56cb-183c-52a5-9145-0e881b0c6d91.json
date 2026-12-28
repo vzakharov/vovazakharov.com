@@ -1,0 +1,85 @@
+{
+  "total": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 95451,
+    "cacheReadTokens": 986796,
+    "outputTokens": 4294,
+    "thinkingTokens": 547,
+    "responses": 8,
+    "costUsd": 1.0469232
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "docs/plans/cube-drawn-beings.in-progress.md",
+    "endedAt": "2026-12-28T21:41:26.513Z",
+    "contextTokens": 154498,
+    "spend": {
+      "inputTokens": 13,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 83734,
+      "cacheReadTokens": 688639,
+      "outputTokens": 3204,
+      "thinkingTokens": 516,
+      "responses": 6,
+      "costUsd": 0.8717318
+    }
+  },
+  "sessionId": "057e56cb-183c-52a5-9145-0e881b0c6d91",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/go claude/cube-drawn-beings-jwawb1",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyfd8GS7vxCnW7fANb",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T21:40:48.227Z",
+  "lastResponseAt": "2026-12-28T21:41:34.799Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 95451,
+    "cacheReadTokens": 986796,
+    "outputTokens": 4294,
+    "thinkingTokens": 547,
+    "responses": 8,
+    "costUsd": 1.0469232
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 95451,
+      "cacheReadTokens": 986796,
+      "outputTokens": 4294,
+      "thinkingTokens": 547,
+      "responses": 8,
+      "costUsd": 1.0469232
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 19,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 243
+  }
+}
