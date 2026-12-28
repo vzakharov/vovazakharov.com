@@ -19,6 +19,11 @@ leaves it weighing nothing. The print sheet's footer keeps one
 exemption, since its `*` is there to outrank print.scss. A reset on a
 tag such as `p` still reads like ordinary styling.
 
+The test suite held every vet run up to a quarter of an hour. It runs
+in three shards of its own now, and the island's two slowest tests
+read a valley every ten metres rather than two, still at every point
+of every river.
+
 Pages look as they did.
 
 Co-authored-by: Claude <noreply@anthropic.com>

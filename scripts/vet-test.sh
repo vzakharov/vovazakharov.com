@@ -6,8 +6,9 @@
 # file, over half an hour together — where everything else takes seconds, and
 # the game changes rarely. So they run on request, when the game is the work:
 # `VET_MEADOW=1 ./scripts/vet.sh`, or `pnpm test:meadow` alone — this script's
-# `meadow` mode, sharded by `MEADOW_SHARD` (`<k>/<n>`) when set. `pnpm test` is
-# the run by hand, over only what the branch reached (scripts/test-changed.sh).
+# `meadow` mode. `TEST_SHARD` (`<k>/<n>`), when set, takes the k-th of n shards
+# of either mode's files. `pnpm test` is the run by hand, over only what the
+# branch reached (scripts/test-changed.sh).
 #
 # The list comes from git rather than a glob so an agent's scratch worktree or
 # an ignored directory never joins the run. `.claude/artifacts/` is a vendored
@@ -39,4 +40,4 @@ if [ -z "${1:-}" ] && [ "${VET_MEADOW:-}" != 1 ]; then
   printf 'vet-test: the meadow'\''s tests are skipped; VET_MEADOW=1 runs them.\n'
 fi
 # node reads `--test-shard` only ahead of the files.
-exec node --import tsx --test ${MEADOW_SHARD:+--test-shard="$MEADOW_SHARD"} "${files[@]}"
+exec node --import tsx --test ${TEST_SHARD:+--test-shard="$TEST_SHARD"} "${files[@]}"
