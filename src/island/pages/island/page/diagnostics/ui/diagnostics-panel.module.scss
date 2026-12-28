@@ -1,8 +1,8 @@
 @use './glass' as *;
 
-// The diagnostics panel, top left on the same glass, a field a row, and as the
-// hint, taking no pointer but its button and a refused copy's link, so a drag
-// starting on it still reaches the scene.
+// The diagnostics panel, top left, a field a row, taking no pointer but its
+// button's, its table's and a refused copy's link's, so a drag starting
+// elsewhere on it still reaches the scene.
 .diagnostics {
   @include glass;
 
