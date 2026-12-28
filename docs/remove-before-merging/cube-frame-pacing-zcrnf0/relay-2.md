@@ -1,7 +1,7 @@
 # Relay 2 — the cube's heat, after main came in and quality got a switch
 
-Parked once on the keepalive's last wake, then rewritten when the operator came
-back. No successor was started. `relay-1.md` beside this file is the session
+Parked twice, each time on the keepalive's last wake, the operator having come
+back in between. No successor was started. `relay-1.md` beside this file is the session
 before.
 
 ## Standing constraints
@@ -42,12 +42,13 @@ timings behind it look older than the drowsy eye. Asked for the `F` readings on
 the island, floor 1 and a deep floor with the switch off and then on, and
 whether the fans calm down.
 
-**Agent**, on the preview finishing: it is the build described, and the review
-pass still runs. (verbatim in Last agent turn)
+**Agent**, on the preview finishing: it is the build described.
 
 **Agent**, on the review pass ending: nothing the operator would notice changed;
-two optional proposals of that pass wait on the PR, the one for a console knob
-over the 70% recommended.
+two optional proposals of that pass wait on the PR. Recommended the console knob
+over the 70%, `cube.setGpuShare(0.5)` say, and asked whether to add it now;
+advised holding any resolution between half and full until the `F` readings are
+in. (verbatim in Last agent turn)
 
 No operator message followed.
 
@@ -120,7 +121,7 @@ Terms: **covered** — a screen is over the whole walk, so nothing of it is draw
 ## State
 
 - Branch `claude/cube-frame-pacing-zcrnf0`, pushed; last commit before this
-  summary's `081a9722e`. It contains `origin/main` as of `66c1e6c90`.
+  summary's `9e83bd136`. It contains `origin/main` as of `66c1e6c90`.
 - The merge is `52d58ef40` with the conflicts as git left them, resolved in
   `3d814b14f`. The auto quality is `d61693d71`; `/polish` ran after it, in
   `2bae45c81` and `081a9722e`, changing no behaviour.
@@ -142,7 +143,8 @@ Terms: **covered** — a screen is over the whole walk, so nothing of it is draw
   (https://github.com/vzakharov/vovazakharov.com/pull/306#discussion_r5070848239).
   One of the older two argues against the `paused` hook, which no longer exists.
   No session answers or resolves them unasked.
-- No plan file. The dev server is stopped; the keepalive watcher runs.
+- No plan file. Nothing runs: the dev server and the keepalive watcher are
+  stopped.
 - Estimate, this session's share: 1.5 h senior gameplay-programmer — main moved
   the world's connection, sound and hunting onto the frame loop the branch stops
   under the menu, and joining the two takes someone who knows both; 3 h senior
@@ -179,8 +181,9 @@ https://claude.ai/artifact/W5fpsAEFauWpHEv134myAQ
 Wait for the operator, who is to try `cube.setAutoQuality(true)` on
 https://preview2.vovazakharov.com/cube: "can we put it under some switch
 switchable via cube.<...> in the console?" is done. Open: the `F` readings from
-their Mac with the switch off and on, whether the fans settle, and, if "it"
-meant the 60 fps cap, a switch for that. A change they ask for is continued
+their Mac with the switch off and on, whether the fans settle, a yes or no to
+the `cube.setGpuShare` knob, and, if "it" meant the 60 fps cap, a switch for
+that. A change they ask for is continued
 work, handled directly through `/go` § "Planless entry".
 
 ## Last agent turn
@@ -190,5 +193,13 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The preview finished publishing, and it's the build I described. The review pass is still running.
+The review pass changed no behaviour, so the preview still stands. Bringing the squash proposal, the review pointers and the parked summary up to date.
+
+The review pass is done and changed nothing you'd notice, so preview2 is ready to try as it is.
+
+It left two optional ideas on the PR:
+- **[Set the 70% from the console](https://github.com/vzakharov/vovazakharov.com/pull/306#discussion_r5070848239):** something like `cube.setGpuShare(0.5)`. I'd take this one. The 70% is my judgement, not something measured against your fans, and at the moment each new guess needs a fresh build. With the knob, you could turn it down until the Mac stops impersonating a hovercraft.
+- **[Use any resolution between half and full](https://github.com/vzakharov/vovazakharov.com/pull/306#discussion_r5070848234):** this would replace the three fixed levels, so a small overshoot costs a little sharpness instead of a whole step. I'd wait for your `F` readings before deciding.
+
+Do you want me to add the `cube.setGpuShare` knob now?
 ```
