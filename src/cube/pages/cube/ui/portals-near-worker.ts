@@ -1,25 +1,23 @@
 /**
  * The portal search's worker. It is sent a port by each that searches, and
- * answers each room it is asked about there with the portal door within reach
- * of it, or null, in the order asked. A seed's maze is rolled once, so its
- * portals' memo carries from one room to the next.
+ * answers what it is asked there in the order asked: for a room the portal door
+ * within reach of it, or null, and for none where the maze stands its portals.
  */
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { maze, portalNear, type RolledMaze } from '@/cube/entities/world';
+import { maze, portalLaw, portalNear } from '@/cube/entities/world';
 
 import type { NearAnswer, NearAsked } from './portals-near-protocol';
 
-const mazes = new Map<string, RolledMaze>();
-
-const answered = ({ seed, reach, room }: NearAsked): NearAnswer => {
+const answered = (asked: NearAsked): NearAnswer => {
   try {
-    const rolled = mazes.get(seed) ?? maze(seed);
-    mazes.set(seed, rolled);
+    const rolled = maze(asked);
+    if (asked.room === null) return { law: portalLaw(rolled) };
+    const { room, reach } = asked;
     return { room, wall: portalNear(rolled, room, reach) };
   } catch (error) {
     // A throw in a worker reaches no listener of the page's, so it is posted.
-    return { room, failed: asError(error).message };
+    return { failed: asError(error).message };
   }
 };
 

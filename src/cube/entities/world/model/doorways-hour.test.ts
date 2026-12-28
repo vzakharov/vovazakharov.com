@@ -66,7 +66,7 @@ it('an explorer meets about 50 doors and 15 gaps an hour on floor 7', (t) => {
   const side = sideOf(n);
   const tally = { door: 0, gap: 0, runs: 0 };
   for (const seed of ['1', '8675309', '42']) {
-    const walls = wallsOf(maze(seed), n);
+    const walls = wallsOf(maze({ seed, maze: 0 }), n);
     const adj = adjacency(n, walls, ({ kind }) => kind !== 'wall');
     const doors = walls.filter(({ kind }) => kind === 'door');
     const gaps = walls.filter(({ kind }) => kind === 'gap');

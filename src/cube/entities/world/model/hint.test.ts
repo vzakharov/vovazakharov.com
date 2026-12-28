@@ -19,7 +19,7 @@ import { parent, type View } from './rooms';
 import { lotSign } from './sale';
 import type { DoorWall } from './wall-frame';
 
-const rolled = maze('8675309');
+const rolled = maze({ seed: '8675309', maze: 0 });
 
 const east: DoorWall = { n: 6, x: 3n, y: 5n, isEast: true };
 const south: DoorWall = { n: 6, x: 3n, y: 5n, isEast: false };
@@ -140,7 +140,7 @@ describe('hintsSeen', () => {
 });
 
 describe('the planted world’s first portal', () => {
-  const world = maze(planted.seed);
+  const world = maze(planted);
   const { wall } = firstPortal(world);
 
   const rooms = roomsBeside(wall);

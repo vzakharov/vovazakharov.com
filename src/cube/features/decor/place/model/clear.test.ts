@@ -16,7 +16,7 @@ import {
 import { clearZones, crowds, overlap, shelfSpot } from './clear';
 
 const SEED = '8675309';
-const rolled = maze(SEED);
+const rolled = maze({ seed: SEED, maze: 0 });
 const walls = mazeDoored(rolled);
 
 const QUARTERS: readonly Quarter[] = [

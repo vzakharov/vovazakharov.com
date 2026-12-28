@@ -56,19 +56,23 @@ const DOOR = {
   clear: 0.005,
 } as const;
 
+const Paint = roll.pick(LEAF_PAINTS.length);
+
 const Looks = roll.struct({
   door: roll.over(
     roll.key({ n: roll.int, x: roll.big, y: roll.big }),
     roll.over(
       roll.key(['east', 'south']),
-      roll.struct({ paint: roll.pick(LEAF_PAINTS.length), hand: roll.pick(2) }),
+      roll.struct({ paint: Paint, hand: roll.pick(2) }),
     ),
   ),
+  // The leaf of every portal of the family of head `number` of floor `n`.
+  family: roll.over(roll.key({ n: roll.int, number: roll.big }), Paint),
 });
 
 const looks = rollWith(Looks, plantedWord);
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 const paintAt = (index: number): number => LEAF_PAINTS[index] ?? LEAF_PAINTS[0];
 
@@ -78,21 +82,22 @@ const paintAt = (index: number): number => LEAF_PAINTS[index] ?? LEAF_PAINTS[0];
  * east (`to`), its handle by the other. A portal's two doors are one leaf
  * seen from its two sides, whichever pair the minute makes of them: each
  * hangs at the left of one walking east or south through it, in the paint
- * its family's head's wall rolls, since every pairing is of one family.
+ * its family rolls, since every pairing is of one family.
  */
 export function doorLook(wall: DoorWall): {
   paint: number;
   hinge: 'from' | 'to';
 } {
   const portal = portalAt(rolled, wall);
-  const painted = portal === null ? wall : familyOf(rolled, portal).wall;
-  const rolledLook = ({ n, x, y, isEast }: DoorWall) =>
-    looks.door.at({ n, x, y }).at(isEast ? 'east' : 'south');
-  const { paint } = rolledLook(painted);
+  const { n, x, y, isEast } = wall;
   if (portal !== null) {
-    return { paint: paintAt(paint), hinge: wall.isEast ? 'from' : 'to' };
+    const { number } = portal;
+    const paint = looks.family.at(familyOf({ n, number }));
+    return { paint: paintAt(paint), hinge: isEast ? 'from' : 'to' };
   }
-  const { hand } = rolledLook(wall);
+  const { paint, hand } = looks.door
+    .at({ n, x, y })
+    .at(isEast ? 'east' : 'south');
   return { paint: paintAt(paint), hinge: hand === 0 ? 'from' : 'to' };
 }
 

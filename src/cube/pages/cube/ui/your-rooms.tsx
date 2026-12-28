@@ -27,6 +27,7 @@ import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import footage from './footage.module.scss';
+import { MAPPED } from './mapped';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
 import { useAsked, type WithDenials } from './use-asked';
@@ -223,7 +224,7 @@ export function YourRooms({
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}
-                      {...{ lots }}
+                      {...{ lots, ...MAPPED }}
                       {...pick(shown, 'room')}
                     />
                   </div>

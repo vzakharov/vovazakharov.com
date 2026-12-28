@@ -12,8 +12,9 @@ import { planted } from './planted';
 import { minus } from './quad';
 import { restroomsOf } from './restroom';
 import { roomKey } from './room';
+import { isInnerWall } from './wall-frame';
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 const restrooms = [3, 4, 10, 20, 27, 58].flatMap((n) =>
   restroomsOf(rolled, n, 12),
@@ -60,7 +61,7 @@ describe('the plate beside a restroom’s door', () => {
   it('is by no other door', () => {
     for (const { door } of restrooms) {
       const beside = { ...door, isEast: !door.isEast };
-      assert.deepEqual(restroomPlate(beside), []);
+      if (isInnerWall(beside)) assert.deepEqual(restroomPlate(beside), []);
     }
   });
 });

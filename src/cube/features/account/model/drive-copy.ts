@@ -1,25 +1,12 @@
-import { z } from 'zod';
-
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { pack, unpack } from '@/cube/shared/console';
-import {
-  isEmpty,
-  type Keeping,
-  type Kept,
-  KEPT_COPY,
-  newTo,
-} from '@/cube/shared/keeping';
+import type { Keeping, Kept } from '@/cube/shared/keeping';
 import type { Opener } from '@/cube/entities/player';
 
 import { keptKey, markOf } from './cube-key';
-import { folder } from './drive';
+import type { Union, UnionAsked, WithPlayer } from './drive-union';
+import { unitedAside } from './drive-union-aside';
 import { grantFor, type Pass, WithdrawnError } from './grant';
-
-const FILE = 'kept.json';
-
-/** What `kept.json` holds: everything kept, as `pack` packs it. */
-const HELD = z.object({ kept: z.string() }).nullable();
 
 /** How long after a change the Drive copy is brought up to it, in milliseconds. */
 const WRITES_AFTER_MS = 30_000;
@@ -38,7 +25,7 @@ const LEAVES_WITHIN_MS = 15_000;
 export type DriveState = 'kept' | 'late' | 'shut';
 
 /** Whose Drive is open to this page, and what opens it. */
-type Link = Opener & { player: string };
+type Link = Opener & WithPlayer;
 
 /** The second copy of what a signed-in player keeps, in their own Drive. */
 export type DriveCopy = {
@@ -53,13 +40,13 @@ export type DriveCopy = {
 };
 
 /**
- * The Drive copy of what `keeping` holds, `told` how it stands. Every write
- * reads the copy and merges it in first, so two devices never drop each
- * other's walks.
+ * The Drive copy of what `keeping` holds, `told` how it stands, each write made
+ * by `unite`, one at a time.
  */
 export function driveCopy(
   keeping: Keeping,
   told: (state: DriveState) => void,
+  unite: (asked: UnionAsked) => Promise<Union> = unitedAside,
 ): DriveCopy {
   let link: Link | null = null;
   /** The pass each Drive was last opened with. */
@@ -79,24 +66,20 @@ export function driveCopy(
     return known.bearer;
   };
 
-  /** Merges the player's Drive copy and this browser's; answers what both now hold. */
-  const merged = async (to: Link): Promise<Kept | null> => {
+  /** Makes one of the player's Drive copy and this browser's; answers what both now hold where it `isLast`. */
+  const merged = async (to: Link, isLast: boolean): Promise<Kept | null> => {
     changed = false;
-    const token = await tokenFor(to);
+    const drive = await tokenFor(to);
     // Another device may have deleted the player's data, and the account begun
     // anew since: the folder is then no more this player's to read or write.
-    const key = await keptKey(token);
+    const key = await keptKey(drive);
     if (key === null || (await markOf(key)) !== to.mark)
       throw new WithdrawnError();
-    const packed = HELD.parse(await folder.read(token, FILE));
-    const theirs = KEPT_COPY.parse(
-      packed === null ? {} : await unpack(packed.kept),
-    );
-    await keeping.merge(to.player, theirs);
-    const ours = await keeping.all(to.player);
-    if (ours !== null && !isEmpty(newTo(theirs, ours)))
-      await folder.write(token, FILE, { kept: await pack(ours) });
-    return ours;
+    if (!(await keeping.keeps())) return null;
+    const { player } = to;
+    const { gained, both } = await unite({ drive, player, isLast });
+    if (gained !== null) keeping.gain(player, gained);
+    return both;
   };
 
   const later = (wait: number): void => {
@@ -108,13 +91,13 @@ export function driveCopy(
     timer = undefined;
   };
 
-  /** Merges the copies once the write before is through, telling how it went. */
-  const carried = async (to: Link): Promise<Kept | null> => {
+  /** `merged` once the write before is through, telling how it went. */
+  const carried = async (to: Link, isLast = false): Promise<Kept | null> => {
     unschedule();
     const before = last;
     const working = (async () => {
       await before;
-      return merged(to);
+      return merged(to, isLast);
     })();
     last = working.catch(() => null);
     try {
@@ -168,7 +151,7 @@ export function driveCopy(
         timeout.reject(new Error('Google Drive takes too long'));
       }, LEAVES_WITHIN_MS);
       try {
-        const both = await Promise.race([carried(to), timeout.promise]);
+        const both = await Promise.race([carried(to, true), timeout.promise]);
         keeping.finish();
         if (both !== null) await keeping.drop(to.player, both);
       } finally {

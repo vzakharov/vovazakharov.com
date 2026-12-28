@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
 import { chirpRhythm, fillChirps, MORNING, morningComes } from './dusk-voice';
 

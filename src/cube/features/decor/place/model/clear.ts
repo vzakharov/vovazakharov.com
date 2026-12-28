@@ -14,6 +14,9 @@ import { spun } from '../lib/spin';
 /** An upright box in a room's frame, by its least and greatest corners. */
 export type Bounds = { least: Vec3; most: Vec3 };
 
+/** East, up and south, as a corner has them. */
+const AXES = [0, 1, 2] as const;
+
 /** How deep the strip along an open side is that stays clear to walk through. */
 export const WALKWAY = 0.25;
 
@@ -26,22 +29,24 @@ export const HUNG = { from: 0.18, to: 0.42, least: 1 / 3, most: 2 / 3 };
 /** How far out from a wall something still stands in front of what hangs on it. */
 const IN_FRONT = 0.1;
 
+/** The least box round `quads`. Asked tens of thousands of times as a room is stood, so it makes nothing but the box. */
 export function boundsOf(quads: readonly Quad[]): Bounds {
-  const corners = quads.flatMap((quad) => quad.corners);
-  const along = (axis: 0 | 1 | 2) => corners.map((corner) => corner[axis]);
-  return {
-    least: [
-      Math.min(...along(0)),
-      Math.min(...along(1)),
-      Math.min(...along(2)),
-    ],
-    most: [Math.max(...along(0)), Math.max(...along(1)), Math.max(...along(2))],
-  };
+  const least: [number, number, number] = [Infinity, Infinity, Infinity];
+  const most: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const { corners } of quads) {
+    for (const corner of corners) {
+      for (const axis of AXES) {
+        least[axis] = Math.min(least[axis], corner[axis]);
+        most[axis] = Math.max(most[axis], corner[axis]);
+      }
+    }
+  }
+  return { least, most };
 }
 
 /** Whether `a` and `b` share any room, nearer than `spare` counting as sharing. */
 export const overlap = (a: Bounds, b: Bounds, spare = 0): boolean =>
-  ([0, 1, 2] as const).every(
+  AXES.every(
     (axis) =>
       a.least[axis] < b.most[axis] + spare &&
       b.least[axis] < a.most[axis] + spare,
@@ -49,7 +54,7 @@ export const overlap = (a: Bounds, b: Bounds, spare = 0): boolean =>
 
 /** Whether `inner` lies within `outer`, give or take a rounding. */
 export const within = (inner: Bounds, outer: Bounds): boolean =>
-  ([0, 1, 2] as const).every(
+  AXES.every(
     (axis) =>
       inner.least[axis] > outer.least[axis] - 1e-9 &&
       inner.most[axis] < outer.most[axis] + 1e-9,

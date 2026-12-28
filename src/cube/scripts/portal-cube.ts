@@ -76,7 +76,7 @@ const named = (what: string) => path.join(FRAMES, `${what}.png`);
 
 /** Floor `n`'s portals, each faced from its west or north side. */
 const portalWays = (n: number): Facing[] =>
-  portalsOf(maze(planted.seed), n).map(
+  portalsOf(maze(planted), n).map(
     ({ wall }): Facing => ({ ...wall, toward: 1 }),
   );
 

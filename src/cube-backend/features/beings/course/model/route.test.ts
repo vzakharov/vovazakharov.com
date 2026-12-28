@@ -12,7 +12,7 @@ import {
 
 import { between, firstOf, roomBefore, route } from './route';
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 /** `count` pairs of rooms of floor `n`, under `apart` rooms from each other each way. */
 const pairs = (n: number, apart: number, count: number): Array<[Room, Room]> =>

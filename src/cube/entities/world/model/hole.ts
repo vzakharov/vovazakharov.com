@@ -1,17 +1,18 @@
 import { z } from 'zod';
 
-import { isWorldNumber } from '@/dice/shared/roll';
-
+import { sownSchema } from './maze-dice';
 import type { InRoom } from './pose';
 import { type Room, roomKey } from './room';
 import { seals } from './seals';
 
-const worldSchema = z.object({
-  seed: z.string().refine(isWorldNumber, 'Not a world number'),
+const worldSchema = sownSchema.extend({
   holes: z.array(z.string().regex(/^[\da-f]{64}$/)).readonly(),
 });
 
-/** `holes[n - 1]` commits to the hole of floor `n`; the floors number one more. */
+/**
+ * A planted world: what its floors are laid from, and the holes in them.
+ * `holes[n - 1]` commits to the hole of floor `n`; the floors number one more.
+ */
 export type World = z.infer<typeof worldSchema>;
 
 /** Parses a world from untyped JSON; throws on any other shape. */

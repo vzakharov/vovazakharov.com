@@ -27,7 +27,7 @@ import {
   wallsAround,
 } from '@/cube/entities/world';
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 const roomTraits = traits(planted.seed);
 
 /** A pose in the middle of `room`, looking out of it. */
