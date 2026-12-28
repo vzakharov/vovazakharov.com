@@ -1,0 +1,95 @@
+{
+  "total": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 123850,
+    "cacheReadTokens": 2051932,
+    "outputTokens": 11762,
+    "thinkingTokens": 3660,
+    "responses": 14,
+    "costUsd": 1.6365503999999995
+  },
+  "estimate": {
+    "at": "2026-12-28T02:25:24.562Z",
+    "subjectLine": "docs: weigh lowering the arson fine in the cube",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "pricing a deterrent needs judgement of the game's economy and of what the fine is for, read against the ledger"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T02:25:04.930Z",
+    "contextTokens": 112998,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42257,
+      "cacheReadTokens": 160078,
+      "outputTokens": 1104,
+      "thinkingTokens": 65,
+      "responses": 2,
+      "costUsd": 0.39216759999999995
+    }
+  },
+  "sessionId": "9492e183-7090-5c47-a1e7-0fb0ed71aefd",
+  "branch": "claude/cube-arson-fine-ptvae9",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "should we lower the price of \"arson\"? let's consider the pros and cons",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKDyfkM9Wy7ZYSxem2V",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T02:24:53.778Z",
+  "lastResponseAt": "2026-12-28T03:21:41.734Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 123850,
+    "cacheReadTokens": 2051932,
+    "outputTokens": 11762,
+    "thinkingTokens": 3660,
+    "responses": 14,
+    "costUsd": 1.6365503999999995
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 31,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 123850,
+      "cacheReadTokens": 2051932,
+      "outputTokens": 11762,
+      "thinkingTokens": 3660,
+      "responses": 14,
+      "costUsd": 1.6365503999999995
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 14,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
