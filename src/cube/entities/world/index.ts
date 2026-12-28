@@ -169,7 +169,6 @@ export {
   NIGHT,
   type RestroomPace,
   restroomPace,
-  type RestroomTime,
   restroomTime,
 } from './model/restroom-time';
 export {

@@ -1,1 +1,2 @@
-export { isKeyed, keyed } from './keyed';
+export { keyed } from './keyed';
+export { claimsIn, signed } from './signed';

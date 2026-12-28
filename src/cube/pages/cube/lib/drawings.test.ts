@@ -36,8 +36,9 @@ function drawingsFrom(...answers: Array<Drawing | null | Error>) {
     asked,
     failed,
     hung,
-    /** The drawing of `ROOM`, pinned when it says. */
-    seen: (pinned = PINNED) => drawingOf(ROOM, pinned),
+    /** The drawing of `ROOM`, pinned when it says, and redrawn then if at all. */
+    seen: (pinnedAt = PINNED, redrawn?: number) =>
+      drawingOf(ROOM, { pinnedAt, redrawn }),
     wait: (ms: number) => {
       at += ms;
     },
@@ -64,6 +65,19 @@ describe('openDrawings', () => {
     assert.equal(seen(PINNED + 1), null);
     await setImmediate();
     assert.equal(seen(PINNED + 1), next);
+    assert.equal(asked.length, 2);
+  });
+
+  it('asks for one again each time it is redrawn, the player’s own too', async () => {
+    const next: Drawing = [{ kind: 'ballpoint', ink: 0, points: [9, 9] }];
+    const { asked, hung, seen } = drawingsFrom(next, DRAWN);
+    hung.set(ROOM, DRAWN);
+    assert.equal(seen(PINNED, PINNED + 1), null);
+    await setImmediate();
+    assert.equal(seen(PINNED, PINNED + 1), next);
+    assert.equal(seen(PINNED, PINNED + 2), null);
+    await setImmediate();
+    assert.equal(seen(PINNED, PINNED + 2), DRAWN);
     assert.equal(asked.length, 2);
   });
 

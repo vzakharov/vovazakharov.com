@@ -17,6 +17,7 @@ import {
   ledgerOf,
   PREVIEW,
   resetsIn,
+  tendsIn,
   worldOf,
 } from '../live/asked';
 import { answer, ORIGINS } from './answer';
@@ -51,6 +52,7 @@ export const worker = {
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),
       drawn: drawnIn(env.LIVE, ray),
+      tend: tendsIn(env.LIVE, ray),
       forget: forgetsIn(env.LIVE, ray),
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),

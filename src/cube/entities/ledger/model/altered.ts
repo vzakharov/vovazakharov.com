@@ -4,6 +4,7 @@ import type {
   Ledger,
   Matchbox,
   Sheet,
+  Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
 
@@ -28,6 +29,13 @@ export type Emptied = {
   pens: ReadonlySet<string>;
 };
 
+/** A drawing on a restroom's wall: when it was pinned, in milliseconds since the epoch, and what has been done to it since. */
+export type Pinned = Tended & { pinnedAt: number };
+
+/** When what is drawn on it was last changed, which no two drawings of one restroom share. */
+export const drawnWhen = ({ pinnedAt, redrawn }: Pinned): number =>
+  redrawn ?? pinnedAt;
+
 /**
  * What players have changed in the world for good, each by `roomKey`. The
  * world anyone sees is a function of place, clock and this.
@@ -35,8 +43,8 @@ export type Emptied = {
 export type Altered = WithSold &
   Meddled &
   Emptied & {
-    /** The restrooms with a drawing on the wall: to when it was pinned, in milliseconds since the epoch. */
-    drawings: ReadonlyMap<string, number>;
+    /** The restrooms taken by a drawing, one nobody is shown included. */
+    drawings: ReadonlyMap<string, Pinned>;
   };
 
 /** The world as players have changed it, read afresh each time. */
@@ -82,7 +90,10 @@ export function alteredBy(ledger: Ledger): Altered {
     drawings: new Map(
       entries
         .filter(isAbout('drawing'))
-        .map(({ room, receipt }) => [room, receipt.at]),
+        .map(({ room, receipt, fate, redrawn }) => [
+          room,
+          { pinnedAt: receipt.at, fate, redrawn },
+        ]),
     ),
   };
 }

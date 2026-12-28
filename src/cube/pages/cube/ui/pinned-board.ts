@@ -1,6 +1,6 @@
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { cssRgb, hsl } from '@/cube/shared/lib/colour';
-import type { Altered } from '@/cube/entities/ledger';
+import { type Altered, drawnWhen } from '@/cube/entities/ledger';
 import {
   type Facet,
   type InRoomOf,
@@ -82,9 +82,10 @@ export function pinnedAt(
   return ({ drawings }, drawingOf) => {
     const boards = hangers.flatMap(({ room, scenery }): Boards[] => {
       const pinned = drawings.get(room);
-      const drawing = pinned === undefined ? null : drawingOf(room, pinned);
+      if (pinned === undefined || pinned.fate === 'hidden') return [];
+      const drawing = drawingOf(room, pinned);
       if (drawing === null) return [];
-      const id = `drawing/${room}/${pinned}`;
+      const id = `drawing/${room}/${drawnWhen(pinned)}`;
       const image = (level: number) => drawPinned(room, drawing, level);
       return [{ id, image, drawnTo: DRAWN_TO, scenery }];
     });

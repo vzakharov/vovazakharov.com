@@ -68,7 +68,26 @@ export const STROKES = z
 
 export type Drawing = z.infer<typeof STROKES>;
 
-/** Where the Worker answers anybody with the `STROKES` pinned in the restroom `room` names, null where none are. */
+/**
+ * What may be done to a drawing that hangs, short of taking it down: `retired`,
+ * it hangs still and nothing ever comes out of it; `hidden`, nobody is shown it
+ * either, and its restroom stays taken.
+ */
+export const FATES = ['retired', 'hidden'] as const;
+
+/** What has been done to a pinned drawing since, nothing where it says nothing: its `fate`, and when its strokes were last changed, in milliseconds since the epoch. */
+export const TENDED = z.object({
+  fate: z.enum(FATES).optional(),
+  redrawn: z.number().int().positive().optional(),
+});
+
+export type Tended = z.infer<typeof TENDED>;
+
+/**
+ * Where the Worker answers anybody with the `STROKES` that hang in the restroom
+ * `room` names, null where there are none to show, and where it is told what to
+ * do to one of them by whoever can sign for it.
+ */
 export const DRAWING_PATH = '/drawing';
 
 /** `DRAWING_PATH`, asked about the restroom of key `room`. */
