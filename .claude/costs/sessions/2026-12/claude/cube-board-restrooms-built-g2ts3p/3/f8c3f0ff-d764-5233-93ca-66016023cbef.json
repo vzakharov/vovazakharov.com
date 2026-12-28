@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 65,
+    "inputTokens": 68,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 237097,
-    "cacheReadTokens": 6049723,
-    "outputTokens": 34416,
-    "thinkingTokens": 13069,
-    "responses": 31,
-    "costUsd": 3.7953006000000005
+    "cacheWrite1hTokens": 246988,
+    "cacheReadTokens": 6653034,
+    "outputTokens": 36100,
+    "thinkingTokens": 13880,
+    "responses": 33,
+    "costUsd": 4.028782800000001
   },
   "estimate": {
     "at": "2026-12-28T21:57:31.323Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKBecieLZ1u8BHJNLLS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:56:17.466Z",
-  "lastResponseAt": "2026-12-28T22:04:31.839Z",
+  "lastResponseAt": "2026-12-28T22:04:49.045Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 65,
+    "inputTokens": 68,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 237097,
-    "cacheReadTokens": 6049723,
-    "outputTokens": 34416,
-    "thinkingTokens": 13069,
-    "responses": 31,
-    "costUsd": 3.7953006000000005
+    "cacheWrite1hTokens": 246988,
+    "cacheReadTokens": 6653034,
+    "outputTokens": 36100,
+    "thinkingTokens": 13880,
+    "responses": 33,
+    "costUsd": 4.028782800000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 65,
+      "inputTokens": 68,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 237097,
-      "cacheReadTokens": 6049723,
-      "outputTokens": 34416,
-      "thinkingTokens": 13069,
-      "responses": 31,
-      "costUsd": 3.7953006000000005
+      "cacheWrite1hTokens": 246988,
+      "cacheReadTokens": 6653034,
+      "outputTokens": 36100,
+      "thinkingTokens": 13880,
+      "responses": 33,
+      "costUsd": 4.028782800000001
     }
   },
   "warnings": [],
@@ -102,7 +102,6 @@
   "branchLines": {
     ".py": 22,
     ".md": 147,
-    ".staged": 434,
     ".json": 19,
     ".sh": 1,
     ".ts": 249,

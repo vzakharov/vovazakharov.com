@@ -6,6 +6,12 @@
       "about": "Vet fails a branch that marks news and leaves older new-marks beside it",
       "verdict": 0.9,
       "why": "\"yeah ok\": taken whole and built as proposed, with no fault found in it. Not a 1 because the assent was brief and the operator went straight on to an improvement of their own."
+    },
+    {
+      "comment": 5062398662,
+      "about": "Tell a session to sync a board copy's live edits before publishing over it",
+      "verdict": 0.4,
+      "why": "\"Yeah ok\" on the thread, then \"nope, let's merge this one\" in the session when asked whether to build it on this branch: the idea was accepted but not worth holding the merge for, and no reason was given against it."
     }
   ]
 }
