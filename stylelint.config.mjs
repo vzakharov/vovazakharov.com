@@ -25,10 +25,9 @@ const config = {
     {
       files: ['**/*.module.scss'],
       rules: {
-        // A descendant `*` reaches other components' markup, where it ties with
-        // their own classes and import order picks the winner. `:where()` takes
-        // its weight away; it leads the selector, since this reads one rule at
-        // a time and cannot see what a nested `*` sits under.
+        // `.claude/rules/styling.md` § "SCSS" has why. `:where()` has to lead the
+        // selector, since this reads one rule at a time and cannot see what a
+        // nested `*` sits under.
         'selector-disallowed-list': [
           [/^(?!:where\().*(?:^|[^\s+>~] )\*/],
           {

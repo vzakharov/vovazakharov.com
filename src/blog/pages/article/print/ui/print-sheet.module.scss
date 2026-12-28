@@ -60,10 +60,9 @@
   // and a notice rather than prose. It also settles the ©, which Merriweather
   // draws on the ascender band — 0.86em against the caps' 0.75em, so it rides
   // visibly above the name beside it. The mono face draws it on the cap band.
-  // Stated on every descendant, not this element: `print.scss` sizes `p` by
-  // name, so a size here is only inherited and loses to it on the © line.
-  // Outranking that is why this `*` keeps its weight, and the footer holds
-  // nothing but its own two lines for it to reach.
+  // Stated on every descendant, and with weight: `print.scss` sizes `p` by
+  // name, which beats an inherited size on the © line. The footer holds nothing
+  // but its own two lines for this `*` to reach.
   // stylelint-disable-next-line selector-disallowed-list
   * {
     font-family: var(--mantine-font-family-monospace);
