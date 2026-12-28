@@ -1,4 +1,3 @@
-import * as parser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -8,6 +7,7 @@ import { describe, it } from 'node:test';
 import ts from 'typescript';
 
 import rule, { MAX_COLUMNS, MAX_LINES } from './barrel-docstring';
+import { ruleConfig } from './rule-reports.test-kit';
 
 const LEAF = `
 export const add = (a: number, b: number) => a + b;
@@ -31,18 +31,7 @@ function reports(text: string, file = 'src/game/shared/maths/index.ts') {
   writeFileSync(leaf, LEAF);
   const program = ts.createProgram([barrel, leaf], { noEmit: true });
   return new Linter({ configType: 'flat', cwd: root })
-    .verify(
-      text,
-      [
-        {
-          files: ['**/*.ts'],
-          languageOptions: { parser, parserOptions: { programs: [program] } },
-          plugins: { vova: { rules: { 'barrel-docstring': rule } } },
-          rules: { 'vova/barrel-docstring': 'error' },
-        },
-      ],
-      barrel,
-    )
+    .verify(text, ruleConfig('barrel-docstring', rule, [program]), barrel)
     .map(({ message, messageId, ruleId }) => {
       assert.equal(ruleId, 'vova/barrel-docstring', message);
       return messageId;
