@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 69385,
+    "inputTokens": 70161,
     "cacheWrite5mTokens": 386852,
-    "cacheWrite1hTokens": 561877,
-    "cacheReadTokens": 27177959,
-    "outputTokens": 159695,
-    "thinkingTokens": 60575,
-    "responses": 154,
-    "costUsd": 15.110281200000008
+    "cacheWrite1hTokens": 579368,
+    "cacheReadTokens": 28357199,
+    "outputTokens": 166446,
+    "thinkingTokens": 61140,
+    "responses": 162,
+    "costUsd": 15.61327014000001
   },
   "estimate": {
-    "at": "2026-12-28T21:05:05.816Z",
-    "subjectLine": "fix: the cube's rehearsals draw again while their clock stands still",
+    "at": "2026-12-28T23:14:02.886Z",
+    "subjectLine": "fix: the cube's rehearsals draw on a stopped clock, and play on CI",
     "parts": [
       {
         "hours": 3.0,
         "grade": "senior",
         "role": "graphics-programmer",
         "comment": "the cause sits between a frame pace and a faked clock, and proving the fix means playing every rehearsal that stops the clock on software WebGPU"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a hand-started workflow with a job per rehearsal, following the repo's own ones; the open question is whether a runner's Chrome shows WebGPU at all"
       }
     ],
     "comment": null
@@ -48,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkDjgoDSZGpbKustMiJ",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:55:50.068Z",
-  "lastResponseAt": "2026-12-28T23:13:31.044Z",
+  "lastResponseAt": "2026-12-28T23:14:29.080Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 177,
+    "inputTokens": 189,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 561877,
-    "cacheReadTokens": 19602712,
-    "outputTokens": 96292,
-    "thinkingTokens": 41053,
-    "responses": 92,
-    "costUsd": 10.342106400000004
+    "cacheWrite1hTokens": 579368,
+    "cacheReadTokens": 20775718,
+    "outputTokens": 102697,
+    "thinkingTokens": 41618,
+    "responses": 99,
+    "costUsd": 10.844783600000005
   },
   "subagents": {
     "inputTokens": 55,
@@ -73,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 43147,
+      "inputTokens": 43159,
       "cacheWrite5mTokens": 386852,
-      "cacheWrite1hTokens": 561877,
-      "cacheReadTokens": 27048649,
-      "outputTokens": 153594,
-      "thinkingTokens": 60575,
-      "responses": 134,
-      "costUsd": 15.09331380000001
+      "cacheWrite1hTokens": 579368,
+      "cacheReadTokens": 28221655,
+      "outputTokens": 159999,
+      "thinkingTokens": 61140,
+      "responses": 141,
+      "costUsd": 15.59599100000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 26238,
+      "inputTokens": 27002,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 129310,
-      "outputTokens": 6101,
+      "cacheReadTokens": 135544,
+      "outputTokens": 6447,
       "thinkingTokens": 0,
-      "responses": 20,
-      "costUsd": 0.0169674
+      "responses": 21,
+      "costUsd": 0.017279140000000002
     }
   },
   "warnings": [],
@@ -158,20 +164,20 @@
     }
   ],
   "telemetry": {
-    "events": 154,
-    "matched": 121,
-    "matchedTableUsd": 13.892238200000007,
-    "matchedEventUsd": 13.892238200000005,
+    "events": 161,
+    "matched": 127,
+    "matchedTableUsd": 14.335572600000008,
+    "matchedEventUsd": 14.335572600000006,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 9019,
+        "inputTokens": 9783,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 129310,
-        "outputTokens": 4881,
+        "cacheReadTokens": 135544,
+        "outputTokens": 5227,
         "thinkingTokens": 0,
-        "responses": 19,
-        "costUsd": 0.004635499999999999
+        "responses": 20,
+        "costUsd": 0.004947239999999999
       },
       "prompt_suggestion": {
         "inputTokens": 5929,
@@ -204,7 +210,7 @@
         "costUsd": 0.0123319
       }
     },
-    "lastAt": "2026-12-28T23:13:31.053Z"
+    "lastAt": "2026-12-28T23:14:23.960Z"
   },
   "operatorWords": {
     "chat": 458,
@@ -214,8 +220,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".yml": 81,
+    ".yml": 76,
     ".md": 104,
-    ".ts": 154
+    ".ts": 155
   }
 }

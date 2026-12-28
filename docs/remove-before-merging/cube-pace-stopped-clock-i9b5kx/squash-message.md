@@ -18,6 +18,11 @@ drawn. A rehearsed page now hands out animation frames by its own
 clock, or by the machine's while that stands still, so the cube draws
 at every refresh a rehearsal counts.
 
+The rehearsals can also be played on GitHub, by the workflow
+"Rehearsals", which is started by hand. Each takes ten minutes to an
+hour with no GPU and needs the same two ports, so one machine plays
+them in turn for hours, where the workflow gives each its own runner.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
