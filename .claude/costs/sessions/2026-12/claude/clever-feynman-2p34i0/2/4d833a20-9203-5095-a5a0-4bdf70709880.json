@@ -1,0 +1,89 @@
+{
+  "total": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 208210,
+    "cacheReadTokens": 5981003,
+    "outputTokens": 38831,
+    "thinkingTokens": 13964,
+    "responses": 30,
+    "costUsd": 3.6387166
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T02:08:43.159Z",
+    "contextTokens": 185979,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 106572,
+      "cacheReadTokens": 1047295,
+      "outputTokens": 5985,
+      "thinkingTokens": 1192,
+      "responses": 9,
+      "costUsd": 1.181799
+    }
+  },
+  "sessionId": "4d833a20-9203-5095-a5a0-4bdf70709880",
+  "branch": "claude/clever-feynman-2p34i0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/clever-feynman-2p34i0 let's change purchased rooms in both preview & prod dbs to those that are purchasible post-reseed",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T02:07:49.764Z",
+  "lastResponseAt": "2026-12-28T02:14:01.060Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 208210,
+    "cacheReadTokens": 5981003,
+    "outputTokens": 38831,
+    "thinkingTokens": 13964,
+    "responses": 30,
+    "costUsd": 3.6387166
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 54,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 208210,
+      "cacheReadTokens": 5981003,
+      "outputTokens": 38831,
+      "thinkingTokens": 13964,
+      "responses": 30,
+      "costUsd": 3.6387166
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 37,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 10,
+    ".ts": 3424,
+    ".yaml": 99,
+    ".scss": 2,
+    ".tsx": 15
+  }
+}
