@@ -196,12 +196,7 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-<<<<<<< HEAD
-    /** Where the player left, where a being that hunts them stands by. */
-    left: locationSchema.optional(),
-=======
     ...LEAVING.shape,
->>>>>>> origin/main
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),
