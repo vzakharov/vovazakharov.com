@@ -67,6 +67,11 @@ export type Row = VariedRun & {
 /** A place on a wall, about a point along it. */
 type About = OnWall & Midway;
 
+const aboutMiddle = (run: Run): About => ({
+  ...pick(run, 'wall'),
+  midway: midwayOf(run),
+});
+
 /** One thing on a wall or against it. */
 type Fitted = About & Varied;
 
@@ -155,8 +160,8 @@ function looseIn(
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
  * bare floor from it, urinals now and then, a clock, and what hangs and stands
- * about them, all clear of `clearZones` and of the room's middle. The same setting
- * gives the same plan.
+ * about them, all clear of `clearZones` and of the room's middle. The same
+ * setting gives the same plan.
  */
 export function restroomPlan(setting: Setting): RestroomPlan {
   const draws = drawsOf(setting.grain);
@@ -196,12 +201,12 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     const [run] = endsNear(hangingRuns(deep, taken, wide), wide, beside);
     if (run === undefined) return null;
     taken.push(footprint(run, deep));
-    return { ...pick(run, 'wall'), midway: midwayOf(run) };
+    return aboutMiddle(run);
   };
 
   const ownWall = taking(sinks, ...CLOCK.size);
   const clock = {
-    ...(ownWall ?? { ...pick(sinks, 'wall'), midway: midwayOf(sinks) }),
+    ...(ownWall ?? aboutMiddle(sinks)),
     hungAt: CLOCK.hungAt[ownWall === null ? 'overSinks' : 'alone'],
     vary: varying(draws.clock.look),
   };
