@@ -1,13 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
 import type { LastPlace } from '@/cube/shared/backend-protocol';
-import { heldNow, subscribe } from '@/cube/features/account';
+import { playerNow, subscribe } from '@/cube/features/account';
 import { useTold, world } from '@/cube/widgets/session';
 
 import { openLastPlaces } from '../lib/last-place';
 import { isScripted } from '../lib/start';
-
-const playerNow = (): string | null => heldNow().identity?.id ?? null;
 
 /** Where this browser last had its player, for want of the world's word on it. */
 export const lastPlaces = openLastPlaces(() => localStorage, playerNow);
