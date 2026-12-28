@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
+import { maze } from '../../maze';
 import {
   adjacency,
   type Kinded,
   roomsOf,
   sideOf,
   wallsOf,
-} from '../../doorways.test-kit';
-import { maze } from '../../maze';
+} from '../../maze/index.test-only';
 
 /** Rooms a player walks into in an hour: a step every ~3.6 s. */
 const HOUR = 1008;

@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import type { Location } from '@/cube/shared/backend-protocol';
 
-import { refusing, storageOf } from '../../storing.test-kit';
 import { openLastPlaces } from './last-place';
+import { refusing, storageOf } from './storing.test-kit';
 
 const inside = (room: string): Location => ({
   room,

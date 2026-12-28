@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
-import { counterRandom } from '../../plant.test-kit';
 import { holeQuarter, holesOf, parseWorld, type World } from './hole';
 import { FLOOR_TWO_PATH, plant, steps } from './plant';
+import { counterRandom } from './plant.test-kit';
 import { planted } from './planted';
 import { mazeWalls } from './walls';
 

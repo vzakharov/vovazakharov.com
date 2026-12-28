@@ -1,6 +1,6 @@
 import { chanceAt } from '@/dice/shared/roll';
 
-import { type Game, STICKS, TELL_NOBODY, tick, type World } from '.';
+import { type Game, STICKS, TELL_NOBODY, tick, type World } from '../..';
 
 /** Plays `ticks` ticks of `world` by a hand that `seed` moves. */
 export function fumble(

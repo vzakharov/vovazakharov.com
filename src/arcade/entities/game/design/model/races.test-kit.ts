@@ -1,11 +1,6 @@
-import {
-  bodyOf,
-  type Design,
-  PLAIN_LAWS,
-  stockOf,
-  tileOf,
-  YOU,
-} from '../design';
+import { bodyOf, PLAIN_LAWS, stockOf, tileOf } from '../lib/makers';
+import type { Design } from './design';
+import { YOU } from './kinds';
 
 const [WALL, GATE, RIVAL] = [1, 2, 3];
 const GATES = 6;

@@ -10,8 +10,8 @@ import {
   type Player,
   standingAt,
   STILL,
-} from './body/index.test-only';
-import { play } from './play/index.test-only';
+} from '../../body/index.test-only';
+import { play } from './play';
 
 export const FRAME = 1 / 60;
 export const NEAR = 1e-9;

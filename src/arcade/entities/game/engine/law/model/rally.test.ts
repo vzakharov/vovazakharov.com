@@ -10,9 +10,9 @@ import {
   stockOf,
   tileOf,
 } from '../../../design';
-import { LAMPS } from '../../designs.test-kit';
-import { fumble } from '../../fumble.test-kit';
+import { LAMPS } from '../../../design/index.test-only';
 import { begin, bodiesSeen } from '../../play';
+import { fumble } from '../../play/index.test-only';
 import { AT, type Game, gameOf, whole } from '../../world';
 
 const [THEIRS, OURS, BALL, RIVAL] = [2, 3, 4, 5];

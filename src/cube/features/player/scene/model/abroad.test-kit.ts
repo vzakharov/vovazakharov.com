@@ -1,12 +1,8 @@
 import type { Box } from '@/cube/shared/cube-boundary';
 
-import type { Cue } from './body/index.test-only';
-import {
-  type Shot,
-  shotAt,
-  type Stage,
-  type Track,
-} from './scene/index.test-only';
+import type { Cue } from '../../body/index.test-only';
+import type { Stage } from './scenes';
+import { type Shot, shotAt, type Track } from './track';
 
 /** A cone of sand 1.6 m high round the origin, a still sea at 0. */
 const height = (x: number, z: number): number => 1.6 - 0.055 * Math.hypot(x, z);

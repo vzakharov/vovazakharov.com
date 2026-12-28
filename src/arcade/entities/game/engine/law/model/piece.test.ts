@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NOTHING, YOU } from '../../../design';
-import { WELL, WELLS } from '../../designs.test-kit';
-import { fumble } from '../../fumble.test-kit';
+import { WELL, WELLS } from '../../../design/index.test-only';
 import { begin, bodiesSeen, tick } from '../../play';
+import { fumble } from '../../play/index.test-only';
 import {
   AT,
   gameOf,

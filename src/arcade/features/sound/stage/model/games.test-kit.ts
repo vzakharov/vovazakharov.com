@@ -12,7 +12,7 @@ import {
   tileOf,
 } from '@/arcade/entities/game';
 
-import { onTape, type SoundOf } from './stage';
+import { onTape, type SoundOf } from './making';
 
 const TILES: ReadonlySet<GameRole> = new Set([
   'ground',

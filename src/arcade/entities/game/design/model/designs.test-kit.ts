@@ -1,12 +1,6 @@
-import {
-  bodyOf,
-  type Design,
-  everyShape,
-  PLAIN_LAWS,
-  type Pull,
-  stockOf,
-  tileOf,
-} from '../design';
+import { bodyOf, PLAIN_LAWS, stockOf, tileOf } from '../lib/makers';
+import { everyShape } from '../lib/shapes';
+import type { Design, Pull } from './design';
 import { RACE, SCRAMBLE } from './races.test-kit';
 
 const WALL = tileOf({ role: 'ground', solid: true, stock: stockOf(0) });

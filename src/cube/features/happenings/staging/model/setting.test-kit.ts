@@ -1,7 +1,7 @@
 import type { Sides } from '@/cube/shared/lib/sides';
 import type { Setting } from '@/cube/entities/world';
 
-import type { PortalsNear } from './staging/index.test-only';
+import type { PortalsNear } from './staging';
 
 /** A search for portals that found none near any room. */
 export const NONE_NEAR: PortalsNear = () => null;

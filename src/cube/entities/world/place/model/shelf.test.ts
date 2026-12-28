@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { maze, type RolledMaze } from '../../maze';
-import { counterRandom } from '../../plant.test-kit';
 import type { Room } from '../../room';
 import { PILL_LENGTH } from '../../thing/index.test-only';
 import {
@@ -14,6 +13,7 @@ import {
   type Quarter,
   southKind,
 } from '../../wall';
+import { counterRandom } from '../../wall/index.test-only';
 import { pillOn, type Shelf, shelfFaces, shelfOf, takenIn } from './shelf';
 
 const FLOORS = 6;

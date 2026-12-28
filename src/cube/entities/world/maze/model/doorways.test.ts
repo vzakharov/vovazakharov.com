@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { isSameCell } from '../../room';
+import { eastKind, southKind } from '../../wall';
+import { DOORWAYS } from './doorways';
 import {
   adjacency,
   type Kinded,
@@ -9,10 +12,7 @@ import {
   sideOf,
   treeDistance,
   wallsOf,
-} from '../../doorways.test-kit';
-import { isSameCell } from '../../room';
-import { eastKind, southKind } from '../../wall';
-import { DOORWAYS } from './doorways';
+} from './doorways.test-kit';
 import { maze } from './maze';
 import { type Arm, armKey, armLength, EDGES } from './maze-arms';
 import {

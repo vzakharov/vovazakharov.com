@@ -18,9 +18,9 @@ import {
   wordsOf,
 } from '@/arcade/entities/game';
 
-import { type ChipName, CHIPS } from './hardware';
+import { type ChipName, CHIPS } from '../../hardware';
+import type { Mark, Scene } from '../../scene';
 import type { Machine } from './machine';
-import type { Mark, Scene } from './scene';
 
 export const CHIP_NAMES = Object.keys(CHIPS).filter(
   (name): name is ChipName => name in CHIPS,

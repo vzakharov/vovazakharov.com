@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Kinded, wallsOf } from '../../doorways.test-kit';
 import { WALL_KINDS } from './doorways';
+import { type Kinded, wallsOf } from './doorways.test-kit';
 import { mazeAfresh } from './maze';
 import type { GridSquare } from './maze-bends';
 import { DEEPEST_FLOOR } from './maze-dice';

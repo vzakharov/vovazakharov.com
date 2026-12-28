@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { wallsOf } from '../../doorways.test-kit';
 import {
   headCount,
   type Listed,
@@ -13,6 +12,7 @@ import {
   squareHolding,
   squareKey,
 } from '../../maze';
+import { wallsOf } from '../../maze/index.test-only';
 import { isRoom } from '../../room';
 import {
   ledTo,

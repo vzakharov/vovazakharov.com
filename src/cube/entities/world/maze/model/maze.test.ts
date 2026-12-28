@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { adjacency, nativeWallsOf, sideOf } from '../../doorways.test-kit';
 import { eastKind, planted, southKind } from '../../wall';
+import { adjacency, nativeWallsOf, sideOf } from './doorways.test-kit';
 import { maze, mazeAfresh, type RolledMaze } from './maze';
 import type { Sown } from './maze-dice';
 

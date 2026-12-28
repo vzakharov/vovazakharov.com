@@ -86,9 +86,10 @@ mkdir -p tmp/cut && for f in docs/remove-before-merging/*/cut/*.txt; do cp "$f" 
 - `redo.sh` — the whole cut from a clean tree. It moves `_lines.scss` to
   `styles/` and two `reception-*` tests to `cube/features/decor` by hand, then
   runs `cut.ts` over `cube.json`.
-- `cut.ts <map.json> [--dry]` — moves a unit's files into the parts a map names,
-  rewrites the imports (`.ts`, `.wgsl`, `.scss`) and writes the barrels. It cut
-  the clip, the mushrooms and the island too.
+- `cut.ts <map.json> [--dry]` (`cut-1` and `cut-2` put back to back) — moves a
+  unit's files into the parts a map names, rewrites the imports (`.ts`, `.wgsl`,
+  `.scss`) and writes the barrels. It cut the clip, the mushrooms and the island
+  too.
 - `cube.json` — the map. Files added to the page since then have to be placed in
   it.
 - `dag.py <map> <repo root> <folder of graph-cube.py>` — whether the parts

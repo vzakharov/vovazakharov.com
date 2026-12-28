@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { counterRandom } from '../../plant.test-kit';
 import { type Address, decodeAddress, encodeAddress } from './address';
 import { plant } from './plant';
+import { counterRandom } from './plant.test-kit';
 
 const FLOORS = 6;
 

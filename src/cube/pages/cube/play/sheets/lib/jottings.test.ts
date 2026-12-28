@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { Drawing, Sheet } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
-import { refusing, storageOf } from '../../../storing.test-kit';
+import { refusing, storageOf } from '../../../start/index.test-only';
 import { openJottings } from './jottings';
 import { pilesOf, sheetOnTop, sheetToPin } from './piles';
 

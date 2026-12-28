@@ -9,7 +9,7 @@ import {
   stockOf,
 } from '@/arcade/entities/game';
 
-import { CHIP_NAMES, crowdedOn } from '../../machines.test-kit';
+import { CHIP_NAMES, crowdedOn } from '../../machine/index.test-only';
 import { chosen, type Vantage } from './choose';
 
 const OPEN = crowdedOn(24, 15);

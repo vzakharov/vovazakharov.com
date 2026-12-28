@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { roomsOn } from '../../doorways.test-kit';
 import { maze } from '../../maze';
+import { roomsOn } from '../../maze/index.test-only';
 import { portalsOf } from '../../portal';
 import { type Room, roomKey } from '../../room';
 import {

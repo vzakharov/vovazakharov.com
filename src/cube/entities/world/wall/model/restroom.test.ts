@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import type { Sold } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { roomsOn } from '../../doorways.test-kit';
 import { maze, PORTALS, type RolledMaze } from '../../maze';
+import { roomsOn } from '../../maze/index.test-only';
 import { endsOf, lotSign } from '../../place';
 import { roomKey, stepped, STEPS } from '../../room';
 import { mazeDoored, wallsAround } from './doorway';

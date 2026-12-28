@@ -22,7 +22,8 @@ name it, or leave it to vet.
 principles"), and splits along its `describe` blocks into
 `<subject>-<aspect>.test.ts` files beside it. What two or more of them share —
 fixtures, a stand-up, an assertion of their own — goes in
-`<subject>.test-kit.ts` beside them, imported relatively.
+`<subject>.test-kit.ts` beside them, imported relatively; tests of several
+sub-slices share one as `@.claude/rules/masd.md` § "Sub-slices" says.
 
 **A kit is test code, never a test**: no runner picks up `*.test-kit.ts`, and
 the checkers read it as a test (`TEST_CODE` in `eslint/masd-graph.ts`) —
