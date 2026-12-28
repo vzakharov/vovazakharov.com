@@ -6,6 +6,18 @@
       "about": "Have the server tell each page its maze number, so that an outdated tab reloads",
       "verdict": 0.1,
       "why": "Turned down: a player strolling through others' walls from an old tab is \"the bugfeature\" to embrace. What was left was a question about the mannequin, whose sentence was unclear."
+    },
+    {
+      "comment": 5069782627,
+      "about": "Move each pinned drawing to the nearest restroom of its floor in the new maze",
+      "verdict": 1,
+      "why": "\"yup\", in the session, with no change to it; the operator went on to ask that their own drawings show on the map too."
+    },
+    {
+      "comment": 5069945569,
+      "about": "Have the whole-floor map name its marks in a row at its foot",
+      "verdict": 0.2,
+      "why": "Put off, \"a problem for another day\": most marks are the consequences of the player's own actions, so players are left to figure them out. The star it called misleading had already been faulted by the operator."
     }
   ]
 }
