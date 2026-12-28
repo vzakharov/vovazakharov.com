@@ -18,6 +18,12 @@
       "about": "Have the whole-floor map name its marks in a row at its foot",
       "verdict": 0.2,
       "why": "Put off, \"a problem for another day\": most marks are the consequences of the player's own actions, so players are left to figure them out. The star it called misleading had already been faulted by the operator."
+    },
+    {
+      "comment": 5069782635,
+      "about": "Have world.json list the world's earlier mazes, for old maps to be found by",
+      "verdict": 0.2,
+      "why": "The operator asked to have it exemplified, then why a map should be tied to any version of the maze at all: a record of where they walked needs none. The list went, and with it the need for the field."
     }
   ]
 }

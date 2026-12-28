@@ -46,7 +46,11 @@ export function isHeld({ machine, text }: GameAt): boolean | undefined {
     slots.set(machine, undefined);
     slotIn(key, machine)
       .then((slot) => slots.set(machine, slot))
-      .catch(reportError);
+      .catch((error: unknown) => {
+        // Taken for gone, or a map still waiting to be told would draw itself every frame.
+        slots.set(machine, null);
+        reportError(error);
+      });
   }
   const slot = slots.get(machine);
   if (slot === undefined) return undefined;
