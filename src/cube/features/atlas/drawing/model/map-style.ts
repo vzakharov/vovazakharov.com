@@ -7,7 +7,7 @@ export type MapStyle = (typeof STYLES)[number];
 const DEFAULT: MapStyle = 'rooms';
 
 /** What a player types to choose a style, or to go back to the default. */
-const CHOICE = z.enum([...STYLES, 'default']);
+const choiceSchema = z.enum([...STYLES, 'default']);
 
 /** Where this browser alone keeps the style: a player's Drive copy is read strictly, so a style since dropped would spoil it. */
 const KEPT_UNDER = 'cube.mapStyle';
@@ -32,7 +32,7 @@ export const mapStyleNow = (): MapStyle => (style ??= kept());
 export function chooseMapStyle(
   to: unknown = mapStyleNow() === 'rooms' ? 'paths' : 'rooms',
 ) {
-  const choice = CHOICE.parse(to);
+  const choice = choiceSchema.parse(to);
   style = choice === 'default' ? DEFAULT : choice;
   for (const listener of listeners) listener();
   if (choice === 'default') localStorage.removeItem(KEPT_UNDER);

@@ -4,7 +4,7 @@ import { pack, unpack } from '@/cube/shared/console';
 import {
   isEmpty,
   type Kept,
-  KEPT_COPY,
+  keptCopySchema,
   mergeKept,
   newTo,
   taking,
@@ -15,7 +15,7 @@ import { folder } from './drive';
 const FILE = 'kept.json';
 
 /** What `kept.json` holds: everything kept, as `pack` packs it. */
-const HELD = z.object({ kept: z.string() }).nullable();
+const heldSchema = z.object({ kept: z.string() }).nullable();
 
 /** Whatever is of one player, by their public ID. */
 export type WithPlayer = { player: string };
@@ -39,8 +39,8 @@ export async function united({
   player,
   isLast,
 }: UnionAsked): Promise<Union> {
-  const packed = HELD.parse(await folder.read(drive, FILE));
-  const theirs = KEPT_COPY.parse(
+  const packed = heldSchema.parse(await folder.read(drive, FILE));
+  const theirs = keptCopySchema.parse(
     packed === null ? {} : await unpack(packed.kept),
   );
   const merged = await mergeKept(player, theirs);
