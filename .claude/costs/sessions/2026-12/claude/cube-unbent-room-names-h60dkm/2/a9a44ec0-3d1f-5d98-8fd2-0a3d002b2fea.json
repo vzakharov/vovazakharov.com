@@ -1,0 +1,99 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 74330,
+    "cacheReadTokens": 798388,
+    "outputTokens": 3811,
+    "thinkingTokens": 1065,
+    "responses": 7,
+    "costUsd": 0.8306016
+  },
+  "estimate": {
+    "at": "2026-12-28T23:28:41.015Z",
+    "subjectLine": "docs: pick up the parked branch and check it against main",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "reading a parked branch, its open review threads and a trial merge needs someone who knows the repo, but no design or code"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T23:28:33.830Z",
+    "contextTokens": 130188,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 64449,
+      "cacheReadTokens": 410170,
+      "outputTokens": 1614,
+      "thinkingTokens": 86,
+      "responses": 4,
+      "costUsd": 0.629946
+    }
+  },
+  "sessionId": "a9a44ec0-3d1f-5d98-8fd2-0a3d002b2fea",
+  "branch": "claude/cube-unbent-room-names-h60dkm",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-unbent-room-names-h60dkm — draft PR open, rooms named by their unbent place, one question about region letters unanswered",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyujhVrJMDewdYr5h2",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T23:28:12.696Z",
+  "lastResponseAt": "2026-12-28T23:28:50.663Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 74330,
+    "cacheReadTokens": 798388,
+    "outputTokens": 3811,
+    "thinkingTokens": 1065,
+    "responses": 7,
+    "costUsd": 0.8306016
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 74330,
+      "cacheReadTokens": 798388,
+      "outputTokens": 3811,
+      "thinkingTokens": 1065,
+      "responses": 7,
+      "costUsd": 0.8306016
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 36,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 150,
+    ".yaml": -21,
+    ".ts": 204
+  }
+}
