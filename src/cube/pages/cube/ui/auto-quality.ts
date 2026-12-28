@@ -9,13 +9,17 @@ import type { FrameStage } from './frame-stages';
 import { DETAIL, type Level, QUALITIES } from './quality-levels';
 
 /**
- * The most milliseconds of a frame the GPU is to be busy for: a share of the
- * time a frame lasts at the paced rate, since a GPU that only just keeps the
- * rate never rests, and runs as hot as one that cannot.
+ * The most of the time a frame lasts at the paced rate that the GPU is to be
+ * busy for: under all of it, since a GPU that only just keeps the rate never
+ * rests, and runs as hot as one that cannot. A judgement, not a measurement,
+ * so the console can set another.
  */
-const BUDGET = (0.7 * 1000) / PACED_RATE;
+const SHARE = 0.7;
 
-/** The share of `BUDGET` a sharper level is to be sure of fitting in. */
+/** The milliseconds of a frame that `share` of it is. */
+const budgetOf = (share: number): number => (share * 1000) / PACED_RATE;
+
+/** The share of the budget a sharper level is to be sure of fitting in. */
 const SURE = 0.85;
 
 /** Readings in a row that must find room for a sharper level before it is taken. */
@@ -25,18 +29,18 @@ const PATIENCE = 3;
 const WINDOW = 500;
 
 /**
- * The level a frame costing the GPU `gpuMs` at `level` asks for, one step at
- * most away. A sharper one is judged as if the whole cost grew with its
- * pixels, which is the most it can: so a level just left for its cost is not
- * asked for again by the same view.
+ * The level a frame costing the GPU `gpuMs` at `level` asks for to stay within
+ * `budget` milliseconds, one step at most away. A sharper one is judged as if
+ * the whole cost grew with its pixels, which is the most it can: so a level just
+ * left for its cost is not asked for again by the same view.
  */
-export function levelFor(level: Level, gpuMs: number): Level {
+export function levelFor(level: Level, gpuMs: number, budget: number): Level {
   const at = QUALITIES.indexOf(level);
-  if (gpuMs > BUDGET) return QUALITIES[at + 1] ?? level;
+  if (gpuMs > budget) return QUALITIES[at + 1] ?? level;
   const sharper = QUALITIES[at - 1];
   if (sharper === undefined) return level;
   const grown = gpuMs * (DETAIL[sharper] / DETAIL[level]) ** 2;
-  return grown < SURE * BUDGET ? sharper : level;
+  return grown < SURE * budget ? sharper : level;
 }
 
 /**
@@ -51,12 +55,12 @@ export function createSteps() {
   return {
     level: () => level,
     /** Hears the mean GPU time of the frames since the last reading. */
-    read: (gpuMs: number): void => {
+    read: (gpuMs: number, budget: number): void => {
       if (isMixed) {
         isMixed = false;
         return;
       }
-      const asked = levelFor(level, gpuMs);
+      const asked = levelFor(level, gpuMs, budget);
       const isSharper = DETAIL[asked] > DETAIL[level];
       roomy = isSharper ? roomy + 1 : 0;
       if (asked === level || (isSharper && roomy < PATIENCE)) return;
@@ -70,14 +74,17 @@ export function createSteps() {
 /** Whether the level follows the GPU, from one walk to the next for the page's life. */
 let isOn = false;
 
+/** The share of a frame the level keeps the GPU within, over 0 and up to 1, for as long. */
+let share = SHARE;
+
 const totalOf = (times: PassTimes<FrameStage>): number =>
   [...times.values()].reduce((sum, ms) => sum + ms, 0);
 
 /**
- * The level that keeps the GPU's time per frame within `BUDGET`, while turned
- * on. A reading of `gpu` is gone once taken, and this takes them all then, so a
- * meter reads by `timed`. What a frame draws before its first stage goes
- * untimed: the sky's clouds, and the rooms past a portal.
+ * The level that keeps the GPU's time per frame within `share` of it, while
+ * turned on. A reading of `gpu` is gone once taken, and this takes them all
+ * then, so a meter reads by `timed`. What a frame draws before its first stage
+ * goes untimed: the sky's clouds, and the rooms past a portal.
  */
 export function autoQuality(gpu: TimedGpu<FrameStage>) {
   let steps = createSteps();
@@ -110,6 +117,10 @@ export function autoQuality(gpu: TimedGpu<FrameStage>) {
       since = performance.now();
       time();
     },
+    share: () => share,
+    setShare: (to: number): void => {
+      share = to;
+    },
     /** The mean GPU time of the last frames read, null before any was. */
     gpuMs: () => (times === null ? null : totalOf(times)),
     /** The next frame's level; asked of every frame. */
@@ -120,7 +131,7 @@ export function autoQuality(gpu: TimedGpu<FrameStage>) {
       const read = gpu.passTimes();
       if (read !== null) {
         times = read;
-        steps.read(totalOf(read));
+        steps.read(totalOf(read), budgetOf(share));
       }
       return steps.level();
     },

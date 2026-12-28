@@ -4,6 +4,9 @@ import { afterEach, describe, it } from 'node:test';
 import { autoQuality, createSteps, levelFor } from './auto-quality';
 import { DETAIL, type Level } from './quality-levels';
 
+/** The milliseconds of a frame the GPU may take, by which views are cheap or dear. */
+const BUDGET = 12;
+
 /** A view costing `whole` ms at `high`, `fixed` of it whatever the pixels. */
 type View = { whole: number; fixed?: number };
 
@@ -16,7 +19,7 @@ const watch = (
   count: number,
 ): Level[] =>
   Array.from({ length: count }, () => {
-    steps.read(fixed + (whole - fixed) * DETAIL[steps.level()] ** 2);
+    steps.read(fixed + (whole - fixed) * DETAIL[steps.level()] ** 2, BUDGET);
     return steps.level();
   });
 
@@ -35,18 +38,23 @@ const fakeGpu = (canTime: boolean) => {
 
 describe('levelFor', () => {
   it('goes down a level where the GPU is over its budget', () => {
-    assert.equal(levelFor('high', 14), 'medium');
-    assert.equal(levelFor('medium', 14), 'low');
+    assert.equal(levelFor('high', 14, BUDGET), 'medium');
+    assert.equal(levelFor('medium', 14, BUDGET), 'low');
   });
 
   it('has nothing below low', () => {
-    assert.equal(levelFor('low', 60), 'low');
+    assert.equal(levelFor('low', 60, BUDGET), 'low');
   });
 
   it('goes up only where the sharper level would fit', () => {
-    assert.equal(levelFor('low', 3), 'medium');
-    assert.equal(levelFor('low', 7), 'low');
-    assert.equal(levelFor('high', 3), 'high');
+    assert.equal(levelFor('low', 3, BUDGET), 'medium');
+    assert.equal(levelFor('low', 7, BUDGET), 'low');
+    assert.equal(levelFor('high', 3, BUDGET), 'high');
+  });
+
+  it('gives a level up sooner to a smaller budget', () => {
+    assert.equal(levelFor('high', 8, BUDGET), 'high');
+    assert.equal(levelFor('high', 8, BUDGET / 2), 'medium');
   });
 });
 

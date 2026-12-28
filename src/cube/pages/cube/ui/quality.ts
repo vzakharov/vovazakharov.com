@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
@@ -17,6 +19,8 @@ const ECHO = 2000;
 
 /** A hint line of the quality's: the level it came to. */
 export type QualityWay = `quality-${Level}`;
+
+const shareSchema = z.number().positive().max(1);
 
 const echoOf = (level: Level): QualityWay => `quality-${level}`;
 
@@ -43,7 +47,8 @@ export type Quality = CanDispose &
  * life. It holds only for frames that draw the outside; the rest draw at
  * `high`. The console's `cube.setAutoQuality(true)` has every frame, indoors
  * too, drawn at the level `autoQuality` finds by `gpu` instead, until it is
- * turned off or the key takes over.
+ * turned off or the key takes over; `cube.setGpuShare(0.5)` sets how much of
+ * each frame that leaves the GPU busy for.
  */
 export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
   const auto = autoQuality(gpu);
@@ -65,6 +70,7 @@ export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
     auto: auto.isOn(),
     level: sized,
     gpuMs: auto.gpuMs(),
+    gpuShare: auto.share(),
   });
   const installed = installConsole({
     quality,
@@ -73,6 +79,12 @@ export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
         throw new TypeError('cube.setAutoQuality takes true or false');
       }
       auto.turn(on);
+      return quality();
+    },
+    setGpuShare: (share: unknown) => {
+      const { data, error } = shareSchema.safeParse(share);
+      if (error) throw new Error(`cube.setGpuShare: ${z.prettifyError(error)}`);
+      auto.setShare(data);
       return quality();
     },
   });
