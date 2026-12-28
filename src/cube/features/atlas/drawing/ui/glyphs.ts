@@ -35,9 +35,9 @@ const DRAWN: Record<Mark, readonly Line[]> = {
   scores: [
     {
       drawnAs:
-        'M8 .8l2.2 4.7l5.1 .6l-3.8 3.5l1 5.1l-4.5-2.5l-4.5 2.5l1-5.1l-3.8-3.5l5.1-.6z',
+        'M10.4 1.4a2.8 2.8 0 1 1 0 5.6a2.8 2.8 0 1 1 0-5.6zM9.3 7l-1.6 3.6M1.8 14.4v-1.8a2 2 0 0 1 2-2h8.4a2 2 0 0 1 2 2v1.8z',
       fill: 'score',
-      stroke: 'wall',
+      ...INK,
     },
   ],
 };
