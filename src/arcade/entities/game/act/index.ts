@@ -1,3 +1,9 @@
+/**
+ * A whole game from the coin to the last life: its acts in turn, written down
+ * as a script and played through. The sentence of one act is `grammar`'s, a
+ * single round `engine`'s.
+ */
+
 export {
   behindDoor,
   type Designed,

@@ -1,3 +1,9 @@
+/**
+ * The noise the three.js looks' ground is broken up by, and the ways a material
+ * is mixed from it. What each band of ground is made of is `bands`'; the sizes
+ * of the noise's octaves are the page's own `land`'s.
+ */
+
 export {
   type Band,
   COUNTRY,

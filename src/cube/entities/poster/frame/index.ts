@@ -1,3 +1,9 @@
+/**
+ * A poster's sheet before anything is on it: where the title, the drawing, the
+ * ruler and the caption go, in room sides, and how long a real metre is there
+ * for a visitor of each floor.
+ */
+
 export { clipped } from './model/clip';
 export {
   CAPTION_CAP,

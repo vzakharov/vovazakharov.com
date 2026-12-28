@@ -1,3 +1,9 @@
+/**
+ * Where a walk begins and goes on from: its URL, the place its player left, a
+ * death, a trip to a room of theirs. What a script may have the page do is here
+ * too. The menu shown first is `page/start`; the walk is `play`'s.
+ */
+
 export type { Follow } from './lib/fragment';
 export {
   type AtHand,

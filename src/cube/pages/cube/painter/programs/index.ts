@@ -1,3 +1,9 @@
+/**
+ * What a scene is drawn with: each floor's pipelines, compiled before the floor
+ * is drawn, and faces and boards put on the GPU for them. The order of the
+ * passes is `frame`'s; the arcade machines' glass is `glasses`'.
+ */
+
 export { type BoardsDrawn, createBoardsDrawn } from './ui/boards-drawn';
 export { type Drawn, drawnOf, drawRuns } from './ui/drawn';
 export {

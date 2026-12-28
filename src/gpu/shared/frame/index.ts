@@ -1,3 +1,9 @@
+/**
+ * The running of a frame, whatever it shows: how often one is drawn, what it is
+ * drawn into, and the GPU's time on each stage. A frame drawn a few pixels at a
+ * time is `temporal`'s.
+ */
+
 export { cover } from './cover';
 export { COVER } from './cover.shader.generated';
 export { createHalver, levelsOf, type MipChain } from './mips';

@@ -1,3 +1,9 @@
+/**
+ * The voices the notes and drums sound in, what a key plants while the flower
+ * picker is open or when no flower in view makes its sound, and the long press
+ * that opens the picker.
+ */
+
 export type { SoundPlanting } from './input';
 export {
   drumVoice,

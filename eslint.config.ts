@@ -50,6 +50,7 @@ import {
 import { unicornRules } from './eslint/rule-groups/unicorn';
 import { vovaRules } from './eslint/rule-groups/vova';
 import aliasNamesakeImports from './eslint/rules/alias-namesake-imports';
+import barrelDocstring from './eslint/rules/barrel-docstring';
 import errorClassName from './eslint/rules/error-class-name';
 import noDefaultTrue from './eslint/rules/no-default-true';
 import noExportNamesake from './eslint/rules/no-export-namesake';
@@ -95,6 +96,7 @@ const eslintConfig = defineConfig([
       vova: {
         rules: {
           'alias-namesake-imports': aliasNamesakeImports,
+          'barrel-docstring': barrelDocstring,
           'error-class-name': errorClassName,
           'no-default-true': noDefaultTrue,
           'no-export-namesake': noExportNamesake,

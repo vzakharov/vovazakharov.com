@@ -1,3 +1,9 @@
+/**
+ * A mushroom house before it is painted: the shape its genes give it, the foot
+ * it stands on and the camera that shows it there, the places for its windows
+ * and door, and how much of it the nearer ones hide.
+ */
+
 export {
   capBase,
   capFrame,

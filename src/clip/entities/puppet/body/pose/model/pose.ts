@@ -74,7 +74,10 @@ export const legOf = (pose: Pose, side: Side): Limb => [
   pose[`foot${side}`],
 ];
 
-/** The pose `t` of the way from `from` to `to`, each joint on a straight line. */
+/**
+ * The pose `t` of the way from `from` to `to`, each joint on a straight line:
+ * how a figure moves between two of `POSES`.
+ */
 export const lerpPose = (from: Pose, to: Pose, t: number): Pose =>
   mapPose(from, (point, joint) => mix(point, to[joint], t));
 

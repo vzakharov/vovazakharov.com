@@ -1,3 +1,9 @@
+/**
+ * The island as a player goes through it: the scenes that carry the camera, the
+ * free walk and swim between them, and the doorway's sill, where outdoor metres
+ * (x east, y up, z south) meet the room's own frame.
+ */
+
 export { INTRO_STAGE } from './model/intro-stage';
 export {
   EYE_OVER_SAND,

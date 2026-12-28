@@ -1,3 +1,9 @@
+/**
+ * The perches an insect can take: which are in reach and in sight of where the
+ * child stands, which crowd each other, and the seat each gives an insect of a
+ * kind.
+ */
+
 export type { Glinting } from './firefly';
 export {
   foldedHead,

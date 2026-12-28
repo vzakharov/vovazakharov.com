@@ -1,3 +1,9 @@
+/**
+ * An insect worked out rather than painted: its genes, each leg of its flight,
+ * the perch it sits on, and where on the screen that puts it and a finger finds
+ * it.
+ */
+
 export { BEE_RANGES, type BeeGenes, beeGenes } from './model/bee-genes';
 export { beeOutline } from './model/bee-outline';
 export { crawl, CRAWL_REACH } from './model/buzz-rest';

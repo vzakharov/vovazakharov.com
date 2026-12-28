@@ -1,3 +1,9 @@
+/**
+ * The pieces any page is set from, knowing nothing of what the page is about:
+ * cards, chips, sections, the colour tokens, and links that carry their address
+ * onto paper.
+ */
+
 export { Card, CardLink } from './card';
 export type { Chip } from './chip';
 export { ChipNav, CURRENT_CHIP_CLASS } from './chip-nav';

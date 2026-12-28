@@ -1,3 +1,9 @@
+/**
+ * A hand, a player's own or another body's, and the ways it can be held. Points
+ * on it are in centimetres of a whole body, in the hand's own axes; the
+ * finished hand is in room sides. The things it holds are `thing`'s.
+ */
+
 export { armsHand } from './model/arms-hand';
 export { grippingHand, handAxes, type WhichHand } from './model/grip';
 export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';

@@ -1,3 +1,9 @@
+/**
+ * What a machine looks like: its glass at any moment, the sign over it, and the
+ * light it throws on what is near. The look comes from the game's design and
+ * the machine's dice.
+ */
+
 export { CHIPS } from './hardware';
 export { VIEWS } from './kit';
 export type { Listing, Mark, Scene } from './scene';

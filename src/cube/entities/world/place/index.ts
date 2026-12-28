@@ -1,3 +1,9 @@
+/**
+ * Rooms as they stand before an eye: walls, floors and ceilings, the pill, the
+ * signs hung there, and what a room offers its furniture. Doorways and doors
+ * are `wall`'s; the furniture is `decor`'s.
+ */
+
 export {
   arrivedHome,
   arrivedOn,

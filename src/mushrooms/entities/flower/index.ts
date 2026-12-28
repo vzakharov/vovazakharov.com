@@ -1,3 +1,9 @@
+/**
+ * The meadow's flowers: their genes, the note or drum each colour and shape
+ * sounds, where they stand, and the paint. Which spots the child can plant on
+ * is `plant-flower`'s, and playing them is `play-flowers`'s.
+ */
+
 export {
   type Flower,
   type FlowerColour,
