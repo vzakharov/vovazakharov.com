@@ -9,22 +9,25 @@ import type {
 export type Refusal = Denial | 'away';
 
 /**
- * A price tag: what a press would charge for, and how much, or a tax just paid.
- * The `welcome`'s and the `first-pen`'s say they are gifts.
+ * What a press would charge for, and how much. The `welcome` and the
+ * `first-pen` are gifts, and to `strike` a match costs nothing either, but for
+ * the tax it may take.
  */
-export type Tag =
-  | (Priced & {
-      on:
-        | 'matchbox'
-        | 'match'
-        | 'welcome'
-        | 'arson'
-        | 'haunted-sheet'
-        | PenKind
-        | 'first-pen'
-        | 'pin';
-    })
-  | Taxed;
+export type Charge = Priced & {
+  on:
+    | 'matchbox'
+    | 'match'
+    | 'welcome'
+    | 'arson'
+    | 'strike'
+    | 'haunted-sheet'
+    | PenKind
+    | 'first-pen'
+    | 'pin';
+};
+
+/** A price tag: a charge, with the `tax` the press would take as well, if any; or a tax just paid. */
+export type Tag = (Charge & { tax: number | null }) | Taxed;
 
 export type Tagged = { tag: Tag };
 
@@ -48,5 +51,8 @@ export type Line =
   | { says: PuttingAway; key: string | null }
   | { says: 'refused'; why: Refusal };
 
+/** What there is to say of matches, null where there is nothing. */
+export type WithLine = { line: Line | null };
+
 /** What the page shows about matches: a line, and a tag on what a press would be charged for. */
-export type MatchesPrompt = { line: Line | null; tag: Tag | null };
+export type MatchesPrompt = WithLine & { tag: Tag | null };

@@ -15,6 +15,7 @@ export const NOBODY_SIGNED_IN: WorldLink = {
   altered: () => UNALTERED,
   isSignedIn: () => false,
   purse: () => null,
+  owed: () => null,
   death: () => null,
   ask: async () => SIGN_IN_FIRST,
   onChange: () => silent,

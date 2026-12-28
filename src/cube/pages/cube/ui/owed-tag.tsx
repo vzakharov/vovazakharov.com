@@ -40,10 +40,12 @@ function useSecondsTo(falls: number): number {
   return seconds;
 }
 
-/** Hears where the walk goes on, for a player who has gone back. */
-export type WithWayBack = { onBack: (start: Start) => void };
+export type WithWayBack = TagProps & {
+  /** Hears where the walk goes on, for a player who has gone back. */
+  onBack: (start: Start) => void;
+};
 
-type OwedTagProps = TagProps & WithWayBack & { owed: Owing };
+type OwedTagProps = WithWayBack & { owed: Owing };
 
 /**
  * The tag of a tax yet to be taken, with the seconds left until it is, and the

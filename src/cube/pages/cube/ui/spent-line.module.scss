@@ -1,13 +1,13 @@
 @use '../../../../../styles/unseen';
 @use './lines';
 
-// What was just paid and what is left, where the eye read the price a moment
-// ago: a room's is paid with the offer's dialog still open, which this shows
-// over. Clear of a line told meanwhile.
+// What was just paid and what is left, under where the eye read the price a
+// moment ago: a room's is paid with the offer's dialog still open, which this
+// shows over.
 .spent {
-  @include lines.told;
+  @include lines.line;
 
-  top: calc(18% + 28px);
+  position: relative;
   z-index: calc(var(--mantine-z-index-modal) + 1);
   font-size: 24px;
   font-variant-numeric: tabular-nums;
@@ -29,11 +29,16 @@
   animation: up 0.2s ease-out;
 }
 
-// The balance over the payment, and both gone at the end.
+// How far the payment falls.
+$fall: 32px;
+
+// The balance over the payment, and both gone at the end: whatever is under
+// them is clear of the fall.
 .held {
   display: grid;
   gap: 4px;
   justify-items: center;
+  padding-bottom: $fall;
   animation: gone 0.4s ease-in 2s forwards;
 }
 
@@ -77,7 +82,7 @@
   }
 
   100% {
-    transform: translateY(2em);
+    transform: translateY($fall);
     opacity: 0;
   }
 }

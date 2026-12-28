@@ -12,10 +12,10 @@ type TouchControlsProps = {
 };
 
 /**
- * What each part of a touch screen does, laid over the canvas until a finger
- * first drags — however long the waking takes before the body can move — and
- * then fading: the left half walks, the right half looks, a tap uses. It lets
- * every touch through to the canvas under it.
+ * What a drag on each half of a touch screen does, laid over the canvas until a
+ * finger first drags — however long the waking takes before the body can move —
+ * and then fading: the left half walks, the right half looks. It lets every
+ * touch through to the canvas under it.
  */
 export function TouchControls({ copy, onShown }: TouchControlsProps) {
   const [dragged, setDragged] = useState(false);
@@ -42,7 +42,6 @@ export function TouchControls({ copy, onShown }: TouchControlsProps) {
         <span className={classes['controlsLook']} />
         {copy.look}
       </div>
-      <p className={classes['controlsUse']}>{copy.use}</p>
     </div>
   );
 }

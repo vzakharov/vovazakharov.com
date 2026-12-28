@@ -14,7 +14,14 @@ import {
   TAX,
   waited,
 } from './arriving.test-kit';
-import { deathIn, type Page, standing, within } from './world.test-kit';
+import {
+  deathIn,
+  LOT,
+  ownerOf,
+  type Page,
+  standing,
+  within,
+} from './world.test-kit';
 
 const SECOND = 1000;
 
@@ -98,6 +105,20 @@ describe('the time to go back before the tax is taken', () => {
     assert.equal(await anna.ask({ do: 'take', room: roomKey(FAR) }), null);
     assert.deepEqual(paidBy(anna), [TAX]);
     assert.equal(await anna.ask({ do: 'back' }), 'nothing-there');
+  });
+
+  it('ends for nothing where what they do there leaves them short of the tax', async () => {
+    const leftOf = async (balance: number) => {
+      const world = standing();
+      const anna = await ownerOf(world, ANNA, balance);
+      await anna.stand(LEFT);
+      await anna.arrive(FAR);
+      assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
+      return anna.balance();
+    };
+    // The trip to a room of one's own costs what the tax does.
+    assert.equal(await leftOf(2 * TAX), 0);
+    assert.equal(await leftOf(2 * TAX - 1), TAX - 1);
   });
 
   it('goes on while the page is shut, and is told of to one opened meanwhile', async () => {

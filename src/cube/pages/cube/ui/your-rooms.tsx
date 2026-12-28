@@ -30,6 +30,7 @@ import footage from './footage.module.scss';
 import { MAPPED } from './mapped';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
+import { TaxToo } from './tax-too';
 import { useAsked, type WithDenials } from './use-asked';
 import classes from './your-rooms.module.scss';
 
@@ -254,6 +255,10 @@ export function YourRooms({
                         />
                       ),
                     })}
+                    <TaxToo
+                      price={taxOf({ on: 'teleportation' })}
+                      {...pick(offer, 'cubles', 'andTax')}
+                    />
                   </button>
                 )}
                 {refusal !== null && (
