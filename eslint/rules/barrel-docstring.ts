@@ -44,9 +44,7 @@ const barrelDocstring = (source: string): string | undefined =>
     .join(' ');
 
 /** What is wrong with the shape of the docstring `source` opens with, if it has one. */
-function docstringFault(
-  source: string,
-): 'paragraphs' | 'tooLong' | undefined {
+function docstringFault(source: string): 'paragraphs' | 'tooLong' | undefined {
   const lines = docstringLines(source);
   if (lines === undefined) return undefined;
   if (lines.some((line) => line === '' || LIST_ITEM.test(line))) {
