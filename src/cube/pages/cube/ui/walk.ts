@@ -61,14 +61,7 @@ import { worldHand } from './world-hand';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  {
-    pose: start,
-    resumable,
-    isArrival,
-    ashore,
-    isUntold = false,
-    ...fallen
-  }: Start,
+  { pose: start, resumable, isArrival, ashore, isUntold, ...fallen }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,

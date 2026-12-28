@@ -1,9 +1,7 @@
 import type { Told } from '@/cube/features/link';
 
 import { backWhere } from '../lib/rising';
-import type { Start } from '../lib/start';
-
-type OutOfPlaceParams = { ashore: Start['ashore']; isUntold: boolean };
+import type { Ashore, Start } from '../lib/start';
 
 /**
  * Whether a body out on the island is where its player would go on from, in a
@@ -13,7 +11,7 @@ type OutOfPlaceParams = { ashore: Start['ashore']; isUntold: boolean };
  * unless they have climbed in by then.
  */
 export function outOfPlace(
-  { ashore, isUntold }: OutOfPlaceParams,
+  { ashore, isUntold = false }: Ashore,
   told: () => Told,
   goOn: (start: Start) => void,
 ) {

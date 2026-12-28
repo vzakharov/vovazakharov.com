@@ -25,21 +25,27 @@ const CHEAT_QUERY = 'cheated_to';
 const AWAKE = 'awake';
 
 /**
+ * Whether a walk starts on the island's shore, `'asleep'` with the waking
+ * ahead of it or `'awake'` on its feet past it; and whether it does so for
+ * want of the world's word on where its player left, `isUntold`.
+ */
+export type Ashore = {
+  ashore: 'asleep' | 'awake' | null;
+  isUntold?: boolean;
+};
+
+/**
  * Where a walk starts, the hatch it landed on its floor through, and whether
- * that hatch was earned, so that the walk's address may be written back.
- * `ashore` starts it on the island's shore instead, `'asleep'` with the
- * waking ahead of it or `'awake'` on its feet past it, `pose` being where it
- * first stands once it has climbed in. `isArrival` says that an address led
- * there, no walk or trip before it, which the world may tax; `isUntold`, that
- * it starts out on the island for want of the world's word on where its player
- * left.
+ * that hatch was earned, so that the walk's address may be written back. One
+ * that starts `ashore` first stands at `pose` once it has climbed in.
+ * `isArrival` says that an address led there, no walk or trip before it, which
+ * the world may tax.
  */
 export type Start = Posed &
-  Hatched & {
+  Hatched &
+  Ashore & {
     resumable: boolean;
-    ashore: 'asleep' | 'awake' | null;
     isArrival?: true;
-    isUntold?: boolean;
   };
 
 /** Whether a script opened the page, by the URL. */
