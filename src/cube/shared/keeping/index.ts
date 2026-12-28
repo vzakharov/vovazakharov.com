@@ -1,3 +1,4 @@
+export { mergeKept } from './database';
 export { type Keeping, keeping } from './keeping';
 export {
   isEmpty,
@@ -6,4 +7,5 @@ export {
   newTo,
   SEEN,
   type Seen,
+  taking,
 } from './sections';

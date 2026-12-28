@@ -65,7 +65,7 @@ describe('revenants of several players who stand together', () => {
 
 describe('two alight on the shower floor', () => {
   it('make for different water', () => {
-    const [room] = PLACES;
+    const [, room] = PLACES;
     assert.ok(room !== undefined);
     const stage = staged();
     for (const beat of [0, 1]) {

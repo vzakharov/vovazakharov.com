@@ -27,8 +27,10 @@ import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import footage from './footage.module.scss';
+import { MAPPED } from './mapped';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
+import { TaxToo } from './tax-too';
 import { useAsked, type WithDenials } from './use-asked';
 import classes from './your-rooms.module.scss';
 
@@ -223,7 +225,7 @@ export function YourRooms({
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}
-                      {...{ lots }}
+                      {...{ lots, ...MAPPED }}
                       {...pick(shown, 'room')}
                     />
                   </div>
@@ -253,6 +255,10 @@ export function YourRooms({
                         />
                       ),
                     })}
+                    <TaxToo
+                      price={taxOf({ on: 'teleportation' })}
+                      {...pick(offer, 'cubles', 'andTax')}
+                    />
                   </button>
                 )}
                 {refusal !== null && (

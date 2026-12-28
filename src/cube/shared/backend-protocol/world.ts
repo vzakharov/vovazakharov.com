@@ -74,7 +74,6 @@ const DENIALS = [
   'too-far',
   'dead',
   'not-yours',
-  'stood-by',
   'not-here',
   /** What was played came to no score: it goes on, or was no such game. */
   'no-score',

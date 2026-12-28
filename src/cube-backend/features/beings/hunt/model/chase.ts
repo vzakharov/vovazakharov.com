@@ -99,18 +99,6 @@ const settled = (life: Life, now: number): Life =>
     ? { ...life, being: { state: 'hunting', since: now } }
     : life;
 
-/** The lunge of `life` at `quarry` from `at`, if they are close enough for one. */
-const lungeOf = (
-  life: Life,
-  { rolled }: Senses,
-  at: Location,
-  quarry: Location,
-  now: number,
-) => {
-  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
-  return closeBy(rolled, at, quarry, gait, now);
-};
-
 /**
  * A revenant at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
@@ -136,7 +124,8 @@ function closing(
     return { life: stands(calm, at, now, LUNGE.rests), death: null };
   }
   if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
-  const close = lungeOf(life, senses, at, quarry, now);
+  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
+  const close = closeBy(senses.rolled, at, quarry, gait, now);
   if (close === null) return null;
   const { course, isSeen, isInRoom } = close;
   if (now < rests || isHeld) {
@@ -196,22 +185,6 @@ function closingAtEnd(
 /** Whether `life` is on its stand for good once its course ends. */
 export const isSettling = ({ plan }: Life): boolean =>
   plan.next.do === 'settle';
-
-/**
- * Whether a step of its quarry's at `now` is the end of them: `life` has them
- * within a lunge, or is in the middle of one, and nothing keeps it off.
- */
-export function isUpon(life: Life, senses: Senses, now: number): boolean {
-  const { quarry, being, plan, refuge, hides } = life;
-  if (!isHunting(life) || quarry === null || refuge || hides) return false;
-  if (being.state === 'lunging') return true;
-  if (isWary(life, now)) return false;
-  const at = sampled(plan.course, now);
-  return (
-    distance(at, quarry) <= LUNGE.from &&
-    lungeOf(life, senses, at, quarry, now) !== null
-  );
-}
 
 /**
  * `life` with no quarry to be had from `now` on: a revenant stops where it is,

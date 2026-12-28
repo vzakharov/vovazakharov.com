@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
@@ -12,7 +13,6 @@ import {
   containsPoint,
   sample,
 } from '@/mushrooms/shared/lib/geometry';
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
 import { TAP_RADIUS, tapReach } from '@/mushrooms/shared/lib/tap-reach';
 import { MUSHROOM_SLOTS, OPENING_EYE, viewAt } from '@/mushrooms/shared/world';
 import {

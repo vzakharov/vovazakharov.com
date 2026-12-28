@@ -46,7 +46,7 @@ function assertPlaced({ mount, at, facing }: Shelf, { qx, qy }: Quarter) {
 describe('shelfOf', () => {
   it('mounts each planted hole room’s shelf by the wall predicate', async () => {
     const { world, answers } = await plant(FLOORS, counterRandom());
-    const rolled = maze(world.seed);
+    const rolled = maze(world);
     const rooms = answers.map((landing, index) => ({
       n: index + 1,
       x: landing.x >> 1n,
@@ -65,7 +65,7 @@ describe('shelfOf', () => {
   });
 
   it('follows the rule in every room and quarter of a floor, each mount met', () => {
-    const rolled = maze('8675309');
+    const rolled = maze({ seed: '8675309', maze: 0 });
     const n = 5;
     const side = roomsAcross(n);
     const met = new Set<string>();

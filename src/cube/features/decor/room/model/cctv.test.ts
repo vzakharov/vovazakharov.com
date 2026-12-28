@@ -26,7 +26,7 @@ import {
 import { cctvEye, cctvOver, cctvsIn } from './cctv';
 import { furnish } from './furnish';
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 
 /** Some rooms of floor `n` that open on a side. */
 const roomsOf = (n: number): Room[] =>

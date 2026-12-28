@@ -4,12 +4,13 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
+import { workerFailure } from '@/cube/shared/lib/worker-failure';
 import {
   type DoorWall,
   maze,
-  portalLaw,
   type Room,
   roomKey,
+  type Sown,
 } from '@/cube/entities/world';
 import type { PortalsNear } from '@/cube/features/happenings';
 
@@ -71,18 +72,23 @@ const theSearcher = (): Worker =>
 /**
  * The portal door within `reach` of each room `near` is asked about: from
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
- * `world` kept as the seed and its `portalLaw` together, else searched for in
- * a worker and kept — so one browser searches around a room once, and a
- * re-planted world or a changed law starts blank. A room is unknown until its
- * answer is in. A browser that keeps nothing searches again on each page load;
- * `onError` hears a search that failed.
+ * `world` kept as its maze's number and `portalLaw` together, else searched for
+ * in a worker and kept — so one browser searches around a room once, and
+ * another world, maze or law starts blank. A room is unknown until its answer is
+ * in. A browser that keeps nothing searches again on each page load; `onError`
+ * hears a search that failed.
  */
 export function openPortalsNear(
-  world: string,
+  { seed, maze: pick }: Sown,
   reach: number,
   onError: (error: Error) => void,
 ): NearSearch {
-  const lawful = `${world} ${portalLaw(maze(world))}`;
+  const world = { seed, maze: pick };
+  /** The maze's law, which the worker tells: reading it off takes longer than a frame. */
+  const law = Promise.withResolvers<string>();
+  /** What the answers hold for. */
+  const lawful = async (): Promise<string> =>
+    `${maze(world).number} ${await law.promise}`;
   const known = new Map<string, DoorWall | null>();
   const begun = new Set<string>();
   const worker = theSearcher();
@@ -107,36 +113,38 @@ export function openPortalsNear(
     keeps = false;
   };
 
-  const rowKey = (room: Room) => {
+  const rowKey = async (room: Room) => {
     const { x, y } = keptPlace(room);
-    return [lawful, reach, room.n, x, y];
+    return [await lawful(), reach, room.n, x, y];
   };
 
   const recall = async (room: Room): Promise<unknown> => {
     const opened = await kept();
     if (opened === undefined) return undefined;
+    // Before the transaction, which closes at the first wait that is not its own.
+    const key = await rowKey(room);
     const store = opened.transaction(NEAR, 'readonly').objectStore(NEAR);
-    return answer<unknown>(store.get(rowKey(room)));
+    return answer<unknown>(store.get(key));
   };
 
   const keep = async (room: Room, wall: DoorWall | null): Promise<void> => {
     const opened = await kept();
     if (opened === undefined) return;
-    const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     const { n } = room;
     const row: Row = {
-      world: lawful,
+      world: await lawful(),
       reach,
       n,
       ...keptPlace(room),
       wall: wall === null ? null : keptWall(wall),
     };
+    const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     store.put(row);
     await committed(store.transaction);
   };
 
-  const failed = (event: ErrorEvent): void => {
-    onError(new Error(`portal search: ${event.message}`));
+  const failed = (event: Event): void => {
+    onError(new Error(`portal search: ${workerFailure(event)}`));
   };
   worker.addEventListener('error', failed);
   worker.postMessage(asked, [asked]);
@@ -146,14 +154,22 @@ export function openPortalsNear(
       onError(new Error(`portal search: ${found.failed}`));
       return;
     }
+    if ('law' in found) {
+      law.resolve(found.law);
+      return;
+    }
     known.set(roomKey(found.room), found.wall);
     keep(found.room, found.wall).catch(refused);
   });
   asking.start();
 
-  const search = (room: Room): void => {
-    const question: NearAsked = { room, seed: world, reach };
+  const ask = (question: NearAsked): void => {
     asking.postMessage(question, []);
+  };
+  ask({ ...world, room: null });
+
+  const search = (room: Room): void => {
+    ask({ ...world, room, reach });
   };
 
   const recalled = async (room: Room): Promise<void> => {

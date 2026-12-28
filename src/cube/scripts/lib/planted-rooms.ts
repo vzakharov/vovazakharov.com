@@ -9,7 +9,7 @@ import {
   traits,
 } from '@/cube/entities/world';
 
-export const rolledMaze = maze(planted.seed);
+export const rolledMaze = maze(planted);
 export const roomTraits = traits(planted.seed);
 const walls = mazeDoored(rolledMaze);
 

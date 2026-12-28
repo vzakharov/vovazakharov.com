@@ -3,6 +3,16 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 /** A room's place on its floor's grid, by BigInt index: `x` east, `y` south. */
 export type Cell = { x: bigint; y: bigint };
 
+export const isSameCell = (a: Cell, b: Cell): boolean =>
+  a.x === b.x && a.y === b.y;
+
+/** The square of `across` by `across` cells that `first` begins, row by row. */
+export const cellsFrom = ({ x, y }: Cell, across: number): Cell[] =>
+  Array.from({ length: across * across }, (_, i) => ({
+    x: x + BigInt(i % across),
+    y: y + BigInt(Math.floor(i / across)),
+  }));
+
 /** The floor a thing is on, counting down from 1 at the top. */
 export type Floored = { n: number };
 

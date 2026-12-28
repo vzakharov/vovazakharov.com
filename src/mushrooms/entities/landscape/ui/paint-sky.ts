@@ -1,12 +1,10 @@
 import * as Phaser from 'phaser';
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import { mix } from '@/mushrooms/shared/lib/colour';
 import { type Circle, wrap } from '@/mushrooms/shared/lib/geometry';
-import {
-  between,
-  mulberry32,
-  type Random,
-} from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   DUSK,
   fillShape,

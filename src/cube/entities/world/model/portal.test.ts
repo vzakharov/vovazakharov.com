@@ -41,7 +41,7 @@ const close = (actual: number, expected: number): void => {
 };
 
 describe('the planted world\u2019s first portal', () => {
-  const rolled = maze(planted.seed);
+  const rolled = maze(planted);
   const head: Facing = { ...firstPortal(rolled).wall, toward: 1 };
   const farAt = (ms: number) => farSideOf(head, ms);
   const minutes = Array.from({ length: 30 }, (_, minute) => minute * MINUTE);
