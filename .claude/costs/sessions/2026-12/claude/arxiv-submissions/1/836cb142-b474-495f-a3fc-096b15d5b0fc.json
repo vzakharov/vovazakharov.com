@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 114,
-    "cacheWrite5mTokens": 58209,
-    "cacheWrite1hTokens": 221092,
-    "cacheReadTokens": 9851928,
-    "outputTokens": 50011,
-    "thinkingTokens": 12698,
-    "responses": 54,
-    "costUsd": 4.663634784999998
+    "inputTokens": 148,
+    "cacheWrite5mTokens": 140954,
+    "cacheWrite1hTokens": 311435,
+    "cacheReadTokens": 13271088,
+    "outputTokens": 62228,
+    "thinkingTokens": 16661,
+    "responses": 67,
+    "costUsd": 6.728411784999999
   },
   "estimate": {
     "at": "2026-12-28T15:47:28.116Z",
@@ -39,46 +39,46 @@
     }
   },
   "sessionId": "836cb142-b474-495f-a3fc-096b15d5b0fc",
-  "branch": "claude/cube-google-signin",
-  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
+  "branch": "claude/arxiv-submissions",
+  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com/tmp/worktrees/arxiv-submissions",
   "openingPrompt": "let's try & submit my two papers to arxiv (ardia cli, wrk space)",
   "prs": [],
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:44:32.819Z",
-  "lastResponseAt": "2026-12-28T17:18:10.929Z",
+  "lastResponseAt": "2026-12-28T18:06:56.048Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 110,
+    "inputTokens": 140,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 221092,
-    "cacheReadTokens": 9847092,
-    "outputTokens": 45780,
-    "thinkingTokens": 11025,
-    "responses": 52,
-    "costUsd": 4.654194399999999
+    "cacheWrite1hTokens": 311435,
+    "cacheReadTokens": 13206078,
+    "outputTokens": 57092,
+    "thinkingTokens": 14940,
+    "responses": 63,
+    "costUsd": 6.275095599999999
   },
   "subagents": {
-    "inputTokens": 4,
-    "cacheWrite5mTokens": 58209,
+    "inputTokens": 8,
+    "cacheWrite5mTokens": 140954,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 4836,
-    "outputTokens": 4231,
-    "thinkingTokens": 1673,
-    "responses": 2,
-    "costUsd": 0.009440384999999999
+    "cacheReadTokens": 65010,
+    "outputTokens": 5136,
+    "thinkingTokens": 1721,
+    "responses": 4,
+    "costUsd": 0.45331618500000004
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 110,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 221092,
-      "cacheReadTokens": 9847092,
-      "outputTokens": 45780,
-      "thinkingTokens": 11025,
-      "responses": 52,
-      "costUsd": 4.654194399999999
+      "inputTokens": 144,
+      "cacheWrite5mTokens": 82745,
+      "cacheWrite1hTokens": 311435,
+      "cacheReadTokens": 13266252,
+      "outputTokens": 57997,
+      "thinkingTokens": 14988,
+      "responses": 65,
+      "costUsd": 6.718971399999999
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 4,
@@ -95,7 +95,7 @@
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 52,
+    "chat": 59,
     "review": 0,
     "threads": 0
   },
