@@ -9,9 +9,9 @@ import {
   FRAME,
   frames,
   holed,
+  play,
   use,
-} from '../../play.test-kit';
-import { play } from '../../play/index.test-only';
+} from '../../play/index.test-only';
 import { ARM_REACH } from './arm';
 import type { Cue } from './cue';
 import { isStanding, type Player, takenOf } from './player';

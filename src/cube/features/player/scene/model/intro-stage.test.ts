@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 
 import { grippingHand, isOutside, type Vec3 } from '@/cube/entities/world';
 
-import { sampled } from '../../abroad.test-kit';
 import { abroad, asleepOn, handsOnLadder } from '../../abroad/index.test-only';
 import { type Cue, STILL } from '../../body/index.test-only';
+import { sampled } from './abroad.test-kit';
 import { INTRO_STAGE } from './intro-stage';
 import { footingAt, roamingAt } from './roam';
 import { climb, shotOf } from './scenes';

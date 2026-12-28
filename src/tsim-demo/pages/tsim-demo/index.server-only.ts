@@ -1,1 +1,1 @@
-export { tsimDemoMetadata } from './lib/tsim-demo-metadata';
+export { tsimDemoMetadata } from './page/index.server-only';
