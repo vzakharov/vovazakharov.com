@@ -197,9 +197,9 @@ async function printRoute(
       // and images without it, and from a cold disk cache about one print in a
       // hundred hangs waiting for the budget to run out.
       //
-      // The print waits for every request the page makes, the analytics
-      // tracker's included, so a host that never answers would hang it. Nothing
-      // that prints comes from off-site.
+      // The print waits for every request the page makes, so a host that never
+      // answers would hang it: off a dev server, the analytics tracker's.
+      // Nothing that prints comes from off-site.
       `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${new URL(origin).hostname}`,
       `--print-to-pdf=${outputPath}`,
       `${origin}${route}`,
