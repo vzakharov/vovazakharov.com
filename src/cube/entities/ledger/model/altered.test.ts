@@ -154,10 +154,13 @@ describe('purseOf', () => {
       sheets: [SHEET],
       holdings: new Map([['9/1/2', MOUNT]]),
       deeds: new Map([
-        ['3/0/1', new Set(['drawing'])],
-        ['4/1/1', new Set(['drawing'])],
-        ['4/2/1', new Set(['drawing'])],
-        ['13/4/5', new Set(['scores'])],
+        ['3/0/1', [{ about: 'drawing' }]],
+        ['4/1/1', [{ about: 'drawing' }]],
+        ['4/2/1', [{ about: 'drawing' }]],
+        [
+          '13/4/5',
+          [{ about: 'scores', machine: '13/4/5/2', text: 'jump by touch' }],
+        ],
       ]),
     });
   });

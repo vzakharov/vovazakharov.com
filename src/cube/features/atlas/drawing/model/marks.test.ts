@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Deed, GameAt } from '@/cube/entities/ledger';
+
 import { centredOn } from '../../chart';
 import type { Ends } from './ends';
 import { doneFrom, marksOf } from './marks';
@@ -9,6 +11,13 @@ const SIZE = { width: 200, height: 100 };
 const ROOM = { x: 10n, y: 20n };
 const NONE: Ends = { hole: null, landing: null };
 
+const DRAWING: Deed = { about: 'drawing' };
+const scoreOn = (machine: string): Deed => ({
+  about: 'scores',
+  machine,
+  text: 'jump by touch',
+});
+
 /** Floor 9 about the middle of `ROOM`, `side` pixels a room. */
 const view = (side = 20) =>
   centredOn({ n: 9, ...ROOM }, { u: 0.5, v: 0.5 }, side);
@@ -16,13 +25,33 @@ const view = (side = 20) =>
 describe('what the player has left on a floor', () => {
   it('is given floor by floor', () => {
     const deeds = new Map([
-      ['9/10/20', new Set(['drawing', 'scores'] as const)],
-      ['8/1/2', new Set(['scores'] as const)],
+      ['9/10/20', [DRAWING, DRAWING, scoreOn('9/10/20/1')]],
+      ['8/1/2', [scoreOn('8/1/2/0')]],
     ]);
-    const on = doneFrom(() => deeds);
-    assert.deepEqual(on(9), [{ ...ROOM, left: ['drawing', 'scores'] }]);
-    assert.deepEqual(on(8), [{ x: 1n, y: 2n, left: ['scores'] }]);
-    assert.deepEqual(on(7), []);
+    const on = doneFrom({ deeds: () => deeds, isHeld: () => true });
+    assert.deepEqual(
+      [9, 8, 7].map((n) => on(n)),
+      [
+        [{ ...ROOM, left: ['drawing', 'scores'] }],
+        [{ x: 1n, y: 2n, left: ['scores'] }],
+        [],
+      ].map((done) => ({ done, isWhole: true })),
+    );
+  });
+
+  it('has a score only while a machine holds its game, once that is known', () => {
+    const machines = ['9/10/20/0', '9/10/20/1'];
+    const deeds = new Map([['9/10/20', machines.map((on) => scoreOn(on))]]);
+    /** What is marked on floor 9, where the first machine is gone and the second holds the game or not. */
+    const marked = (isStill: boolean | undefined) => {
+      const isHeld = ({ machine }: GameAt) =>
+        machine === machines[0] ? false : isStill;
+      const { done, isWhole } = doneFrom({ deeds: () => deeds, isHeld })(9);
+      return [done.flatMap(({ left }) => left), isWhole];
+    };
+    assert.deepEqual(marked(true), [['scores'], true]);
+    assert.deepEqual(marked(false), [[], true]);
+    assert.deepEqual(marked(undefined), [[], false]);
   });
 });
 

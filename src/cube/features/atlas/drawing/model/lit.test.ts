@@ -1,67 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { centredOn, type Known, placeOf, wallKey } from '../../chart';
-import { fadesIn, litIn, type Trod } from './lit';
-
-const SIZE = { width: 400, height: 400 };
-/** Halfway across the deepest floor. */
-const MIDDLE = 1n << 64n;
-/** The pixels a room's side takes. */
-const SIDE = 20;
-
-type Offset = readonly [east: number, south: number];
-type Side = readonly [...Offset, 'east' | 'south'];
-
-const cell = ([east, south]: Offset) => ({
-  x: MIDDLE + BigInt(east),
-  y: MIDDLE + BigInt(south),
-});
-const keys = (walls: readonly Side[]): string[] =>
-  walls.map(([east, south, side]) =>
-    wallKey({ ...cell([east, south]), isEast: side === 'east' }),
-  );
-
-type Drawn = {
-  seen?: readonly Offset[];
-  walked?: readonly Offset[];
-  walls?: readonly Side[];
-  opened?: readonly Side[];
-  portals?: readonly Side[];
-  crossed?: readonly Side[];
-};
-
-/** A map of the deepest floor, everything on it so far from its middle. */
-const map = ({
-  seen = [],
-  walked = [],
-  walls = [],
-  opened = [],
-  portals = [],
-  crossed = [],
-}: Drawn): Known => ({
-  rooms: new Map(
-    [...seen, ...walked].map((at) => [placeOf(cell(at)), cell(at)]),
-  ),
-  walls: new Map(
-    walls.map((wall) => {
-      const [east, south, side] = wall;
-      const at = { n: 66, ...cell([east, south]), isEast: side === 'east' };
-      return [wallKey(at), at];
-    }),
-  ),
-  opened: new Set(keys(opened)),
-  portals: new Set(keys(portals)),
-  crossed: new Set(keys(crossed)),
-  walked: new Set(walked.map((at) => placeOf(cell(at)))),
-});
-
-/** The middle room's square at the canvas's middle. */
-const VIEW = centredOn({ n: 66, ...cell([0, 0]) }, { u: 0.5, v: 0.5 }, SIDE);
+import { fadesIn, litIn } from './lit';
+import type { Trod } from './shown';
+import {
+  type Mapped,
+  shown,
+  SIDE,
+  type Side,
+  SIZE,
+  type Standing,
+} from './shown.test-kit';
 
 /** What is lit, each by whether it is longer than a room, `[across, down]`. */
-const lit = (drawn: Drawn, trod: Trod, size = SIZE) =>
-  [...litIn(map(drawn), trod, VIEW, size)].map(({ width, height }) => [
+const lit = (mapped: Mapped, trod: Trod, standing?: Standing, size = SIZE) =>
+  [...litIn(shown(mapped, standing, size), trod)].map(({ width, height }) => [
     width > SIDE,
     height > SIDE,
   ]);
@@ -72,12 +25,7 @@ const SOUTH = [false, true];
 
 describe('what the map lights of a room', () => {
   it('is its middle, clear of its walls', () => {
-    const [box, ...more] = litIn(
-      map({ walked: [[0, 0]] }),
-      'walked',
-      VIEW,
-      SIZE,
-    );
+    const [box, ...more] = litIn(shown({ walked: [[0, 0]] }), 'walked');
     assert.ok(box !== undefined);
     assert.equal(more.length, 0);
     const { left, top, width, height } = box;
@@ -87,14 +35,14 @@ describe('what the map lights of a room', () => {
   });
 
   it('goes on into the room beside it, up to the far edge of its middle', () => {
-    const known = map({
+    const rooms = shown({
       walked: [
         [0, 0],
         [1, 0],
       ],
-      crossed: [[0, 0, 'east']],
+      sides: [[0, 0, 'east']],
     });
-    const boxes = [...litIn(known, 'walked', VIEW, SIZE)];
+    const boxes = [...litIn(rooms, 'walked')];
     const rights = boxes.map(({ left, width }) => left + width);
     assert.equal(boxes.length, 3);
     // The second room's middle, and half of what is lit of it.
@@ -104,50 +52,28 @@ describe('what the map lights of a room', () => {
     assert.ok(Math.abs(Math.max(...rights) - edge) < 1e-9);
   });
 
-  it('stops at a wall the map has, and passes one gone through', () => {
-    const drawn: Drawn = {
+  it('stops at a wall, and passes a door opened', () => {
+    const wall: Side = [0, 0, 'south'];
+    const drawn: Mapped = {
       walked: [
         [0, 0],
         [0, 1],
       ],
-      walls: [[0, 0, 'south']],
+      opened: [wall],
     };
-    assert.deepEqual(lit(drawn, 'walked'), [ROOM, ROOM]);
-    const opened: Drawn = { ...drawn, opened: [[0, 0, 'south']] };
-    assert.deepEqual(lit(opened, 'walked'), [ROOM, SOUTH, ROOM]);
-  });
-
-  it('does not pass a portal, which leads elsewhere', () => {
-    const wall = [[0, 0, 'east']] as const;
-    const drawn = {
-      walked: [
-        [0, 0],
-        [1, 0],
-      ],
-      walls: wall,
-      opened: wall,
-      portals: wall,
-    } as const;
-    assert.deepEqual(lit(drawn, 'walked'), [ROOM, ROOM]);
-  });
-
-  it('passes a wall met where a look or the player went through since', () => {
-    const wall = [[0, 0, 'east']] as const;
-    const rooms: Drawn = {
-      seen: [
-        [0, 0],
-        [1, 0],
-      ],
-    };
-    const drawn = { ...rooms, walls: wall, crossed: wall };
-    assert.deepEqual(lit(drawn, 'seen'), [ROOM, EAST, ROOM]);
+    assert.deepEqual(lit(drawn, 'walked', [[wall, 'wall']]), [ROOM, ROOM]);
+    assert.deepEqual(lit(drawn, 'walked', [[wall, 'door']]), [
+      ROOM,
+      SOUTH,
+      ROOM,
+    ]);
   });
 
   it('shows a way as only seen where either of its rooms is', () => {
     const drawn = {
       walked: [[0, 0]],
       seen: [[1, 0]],
-      crossed: [[0, 0, 'east']],
+      sides: [[0, 0, 'east']],
     } as const;
     assert.deepEqual(lit(drawn, 'walked'), [ROOM]);
     assert.deepEqual(lit(drawn, 'seen'), [ROOM, EAST]);
@@ -161,17 +87,17 @@ describe('what the map lights of a room', () => {
         [0, 0],
         [9, 0],
       ],
-      crossed: [[-1, 0, 'east']],
+      sides: [[-1, 0, 'east']],
     } as const;
-    assert.deepEqual(lit(drawn, 'seen', narrow), [ROOM, EAST]);
+    assert.deepEqual(lit(drawn, 'seen', [], narrow), [ROOM, EAST]);
   });
 });
 
-/** Where the light goes out, by room and side, of the rooms of `drawn`. */
-const fades = (drawn: Drawn) => [...fadesIn(map(drawn), VIEW, SIZE)];
+/** Where the light goes out, by room and side, of the rooms of `mapped`. */
+const fades = (mapped: Mapped) => [...fadesIn(shown(mapped))];
 /** How far each runs from the middle of the middle room, in rooms, `[across, down]`. */
-const ends = (drawn: Drawn) =>
-  fades(drawn).map(({ line }) =>
+const ends = (mapped: Mapped) =>
+  fades(mapped).map(({ line }) =>
     [line[2], line[3]].map((at) => Math.round(((at - 200) / SIDE) * 100) / 100),
   );
 
@@ -182,14 +108,14 @@ describe('the light of a room goes out', () => {
     [0, -1, 'south'],
   ];
 
-  it('at every edge nobody has looked at, and at no wall met', () => {
+  it('at every edge nobody has looked at, and at no other', () => {
     assert.deepEqual(ends({ walked: [[0, 0]] }), [
       [0.5, 0],
       [0, 0.5],
       [-0.5, 0],
       [0, -0.5],
     ]);
-    const met: Drawn = { walked: [[0, 0]], walls: ALL_BUT_EAST };
+    const met: Mapped = { walked: [[0, 0]], sides: ALL_BUT_EAST };
     assert.deepEqual(ends(met), [[0.5, 0]]);
   });
 
@@ -197,7 +123,7 @@ describe('the light of a room goes out', () => {
     const [here, there, ...more] = fades({
       walked: [[0, 0]],
       seen: [[1, 0]],
-      walls: [
+      sides: [
         ...ALL_BUT_EAST,
         [1, 0, 'east'],
         [1, 0, 'south'],
@@ -218,17 +144,8 @@ describe('the light of a room goes out', () => {
     );
   });
 
-  it('nowhere a look or the player went through', () => {
-    const crossed: Drawn = {
-      walked: [[0, 0]],
-      seen: [[1, 0]],
-      crossed: [[0, 0, 'east']],
-    };
-    assert.ok(!ends(crossed).some(([across]) => across === 0.5));
-  });
-
   it('over all the light it cuts, and a little more', () => {
-    for (const { lit: whole, fading, line } of fades({ seen: [[0, 0]] })) {
+    for (const { lit: whole, fading, line } of fades({ walked: [[0, 0]] })) {
       const [x, y] = [line[2], line[3]];
       assert.ok(fading.left < x && x < fading.left + fading.width);
       assert.ok(fading.top < y && y < fading.top + fading.height);

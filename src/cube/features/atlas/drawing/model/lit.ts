@@ -1,89 +1,13 @@
-import { pick } from '@/kernel/shared/lib/collections';
 import type { Sized } from '@/kernel/shared/typings';
 
 import type { Cornered, Square } from '@/scene/shared/lib/plane';
 
-import {
-  type Cell,
-  type Sided,
-  type Step,
-  stepped,
-  STEPS,
-  wallAcross,
-} from '@/cube/entities/world';
+import type { Step } from '@/cube/entities/world';
 
-import {
-  isShown,
-  type Known,
-  type MapView,
-  placeOf,
-  resized,
-  squareOf,
-  wallKey,
-} from '../../chart';
-
-/** How well a room is known, the better drawn over the worse. */
-export const TROD = ['seen', 'walked'] as const;
-export type Trod = (typeof TROD)[number];
-
-/** The rooms of a map that were stood in, or those only seen. */
-export function* roomsOf(
-  { rooms, walked }: Known,
-  trod: Trod,
-): Generator<Cell> {
-  for (const [key, room] of rooms) {
-    if (walked.has(key) === (trod === 'walked')) yield room;
-  }
-}
+import type { Shown, Trod, WithTrod } from './shown';
 
 /** The share of a room's side that is lit: two rooms shut to each other show apart, whether or not a wall is drawn between them. */
 const LIT = 0.7;
-
-/** An edge of a room, on the `step` out of it: the keys of the room beyond it and of the wall along it. */
-type Edge = Sided & { next: string; wall: string };
-
-const edgesKept = new WeakMap<Cell, readonly Edge[]>();
-
-/** The four edges of `room`, on floor `n`, worked out once while the map holds it, for a map is drawn every frame. */
-function edgesOf(n: number, room: Cell): readonly Edge[] {
-  const known = edgesKept.get(room);
-  if (known !== undefined) return known;
-  const here = { n, ...pick(room, 'x', 'y') };
-  const made = STEPS.map((step) => ({
-    step,
-    next: placeOf(stepped(here, step)),
-    wall: wallKey(wallAcross(here, step)),
-  }));
-  edgesKept.set(room, made);
-  return made;
-}
-
-/** What a map knows of an edge of a room: that one can pass there, that one cannot, or nothing yet. */
-type Passing = 'open' | 'shut' | 'unlooked';
-
-function passingOf(
-  { walls, opened, portals, crossed }: Known,
-  { wall }: Edge,
-): Passing {
-  // Asked first: a wall both met and gone through had its door held open.
-  if (crossed.has(wall)) return 'open';
-  if (!walls.has(wall)) return 'unlooked';
-  // A portal leads elsewhere than to the room behind it.
-  return opened.has(wall) && !portals.has(wall) ? 'open' : 'shut';
-}
-
-/** The rooms of `known` whose light may show on a canvas of `size`, and where the rooms are. */
-function* shownOf(
-  { rooms }: Known,
-  view: MapView,
-  size: Sized,
-): Generator<[string, Cell, Square]> {
-  for (const [key, room] of rooms) {
-    const at = squareOf(view, size, room);
-    // Its light reaches into the rooms beside it, which may show where it does not.
-    if (isShown(resized(at, 3 * view.side), size)) yield [key, room, at];
-  }
-}
 
 type Box = Cornered & Sized;
 
@@ -108,28 +32,19 @@ function reach(
 }
 
 /**
- * What of the rooms of `known` stood in, or only seen, is lit on a canvas of
- * `size`: the middle of each, and the way between the middles of two open to
- * each other. A way is as well known as the lesser of its rooms.
+ * What of the rooms `shown` stood in, or only seen, is lit: the middle of each,
+ * and the way between the middles of two open to each other. A way is as well
+ * known as the lesser of its rooms.
  */
-export function* litIn(
-  known: Known,
-  trod: Trod,
-  view: MapView,
-  size: Sized,
-): Generator<Box> {
-  const { rooms, walked } = known;
-  const isWalked = trod === 'walked';
-  for (const [key, room, at] of shownOf(known, view, size)) {
-    const isStood = walked.has(key);
-    if (isStood === isWalked) yield reach(at, [1, 0], [-LIT / 2, LIT / 2]);
-    for (const edge of edgesOf(view.n, room)) {
-      const [dx, dy] = edge.step;
+export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
+  for (const { at, trod: known, ways } of shown) {
+    if (known === trod) yield reach(at, [1, 0], [-LIT / 2, LIT / 2]);
+    for (const { step, passing, beyond } of ways) {
+      const [dx, dy] = step;
       // Each way once, from the room west or north of it.
-      if (dx + dy < 0 || !rooms.has(edge.next)) continue;
-      if ((isStood && walked.has(edge.next)) !== isWalked) continue;
-      if (passingOf(known, edge) !== 'open') continue;
-      yield reach(at, edge.step, [-LIT / 2, 1 + LIT / 2]);
+      if (dx + dy < 0 || passing !== 'open' || beyond === null) continue;
+      const lesser = known === 'walked' ? beyond : known;
+      if (lesser === trod) yield reach(at, step, [-LIT / 2, 1 + LIT / 2]);
     }
   }
 }
@@ -138,33 +53,24 @@ export function* litIn(
 const GOES_OUT = [LIT / 2, 1 / 2] as const;
 
 /** Light of a room that goes out towards an edge: all of it, `lit`; the part going out, `fading`; and the line from where it is whole to where it is gone. */
-export type Fade = {
-  trod: Trod;
+export type Fade = WithTrod & {
   lit: Box;
   fading: Box;
   line: readonly [x0: number, y0: number, x1: number, y1: number];
 };
 
-/**
- * The light that goes out towards the edges nobody has looked at, of the rooms
- * of `known`, on a canvas of `size`.
- */
-export function* fadesIn(
-  known: Known,
-  view: MapView,
-  size: Sized,
-): Generator<Fade> {
+/** The light of the rooms `shown` that goes out towards the edges nobody has looked at. */
+export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
   const [whole, gone] = GOES_OUT;
-  for (const [key, room, at] of shownOf(known, view, size)) {
-    for (const edge of edgesOf(view.n, room)) {
-      if (passingOf(known, edge) !== 'unlooked') continue;
-      const { step } = edge;
+  for (const { at, trod, ways } of shown) {
+    for (const { step, passing } of ways) {
+      if (passing !== 'unlooked') continue;
       const [dx, dy] = step;
       const x = at.left + at.side / 2;
       const y = at.top + at.side / 2;
       const [from, to] = [whole * at.side, gone * at.side];
       yield {
-        trod: known.walked.has(key) ? 'walked' : 'seen',
+        trod,
         lit: reach(at, step, [0, gone]),
         // A pixel more, or the smoothed rim of what is lit would be left.
         fading: reach(at, step, GOES_OUT, 1),

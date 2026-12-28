@@ -9,19 +9,17 @@ import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import type { WithDeeds } from '@/cube/entities/ledger';
-import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
+import { farSideOf } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
 import {
   centredOn,
   floorPlan,
-  type Laying,
   mapEnabled,
   plantedAtlas,
   sideWithin,
 } from '../../chart';
-import { drawingOf } from '../../drawing';
+import { drawingOf, type Told } from '../../drawing';
 import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
@@ -65,9 +63,7 @@ export type AtlasCopy = {
 };
 
 type AtlasProps = Charting &
-  Laying &
-  WithLots &
-  WithDeeds &
+  Told &
   WithChildren & {
     copy: AtlasCopy;
     /** Whether to offer a button for the key a touch screen lacks. */
@@ -86,6 +82,7 @@ export function Atlas({
   lots,
   deeds,
   isLaid,
+  isHeld,
   copy,
   touch,
   onWhole,
@@ -156,7 +153,7 @@ export function Atlas({
         return shows;
       },
     });
-    const draw = drawingOf(store, lots, deeds, isLaid);
+    const draw = drawingOf(store, { lots, deeds, isLaid, isHeld });
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;
@@ -178,7 +175,6 @@ export function Atlas({
         store.remember(pose.n, charted);
         store.walk(pose);
         if (opened !== null) store.open(opened);
-        if (opened !== null && isPortal(opened)) store.discover(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);
         // The corner zooms by the keys the whole floor would take, while it is shut.
@@ -210,7 +206,7 @@ export function Atlas({
       cancelAnimationFrame(frame);
       installed.dispose();
     };
-  }, [here, lots, deeds, isLaid]);
+  }, [here, lots, deeds, isLaid, isHeld]);
 
   const handlers = useMemo(
     () =>

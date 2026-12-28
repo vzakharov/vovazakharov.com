@@ -3,9 +3,9 @@ import { z } from 'zod';
 const WHOLE = z.string().regex(/^-?\d+$/u);
 
 /**
- * What a record of the map is of: a room, the east or south wall of it, that
- * wall opened or found to be a portal, the way through where it would be, or the
- * room stood in.
+ * What a record of the map is of: a room seen, or stood in; the east or south
+ * side of it looked at; or a door there opened, or looked through while held
+ * open. A door found to be a portal, as older maps have it, is one opened.
  */
 const WHATS = [
   'room',

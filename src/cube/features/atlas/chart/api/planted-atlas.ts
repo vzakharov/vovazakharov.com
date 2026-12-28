@@ -1,25 +1,12 @@
 import { keeping } from '@/cube/shared/keeping';
-import { isPortal, planted } from '@/cube/entities/world';
+import { planted } from '@/cube/entities/world';
 
-import { floorPlan } from '../model/floor-plan';
-import { type Atlas, type MapNames, openAtlas } from './store';
+import { type Atlas, openAtlas, type WorldNames } from './store';
 
-/**
- * The maze as it is, then every one the world had before. Picking another adds
- * this one's name here by hand, or the maps made in it are never brought over.
- * The first maze's name is the seed alone.
- */
-const NAMES: MapNames = [
-  `${planted.seed}:${String(planted.maze)}`,
-  planted.seed,
-];
+/** The world's records go by its seed; the preview filed some by the seed and maze 2568062. */
+const NAMES: WorldNames = [planted.seed, `${planted.seed}:2568062`];
 
 let opened: Atlas | null = null;
 
 /** The map of the planted world, one for the page: every drawing of it shows what any of them takes in. */
-export const plantedAtlas = (): Atlas =>
-  (opened ??= openAtlas(
-    NAMES,
-    { ...floorPlan, isPortal: (door) => isPortal(door) },
-    keeping,
-  ));
+export const plantedAtlas = (): Atlas => (opened ??= openAtlas(NAMES, keeping));

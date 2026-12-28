@@ -3,7 +3,7 @@ import type { Sized } from '@/kernel/shared/typings';
 import { clamp } from '@/scene/shared/lib/ease';
 import type { Centred, Wide } from '@/scene/shared/lib/plane';
 
-import type { Deed, WithDeeds } from '@/cube/entities/ledger';
+import type { Deed, GameAt, WithDeeds } from '@/cube/entities/ledger';
 import { type Cell, holeMiddle, type InRoom } from '@/cube/entities/world';
 
 import { isShown, type MapView, placeOf, resized, squareOf } from '../../chart';
@@ -11,7 +11,7 @@ import { byFloor } from './by-floor';
 import type { Ends } from './ends';
 
 /** What a map marks in a room: that it is an end of its floor, or what the player has left there. */
-export type Mark = keyof Ends | Deed;
+export type Mark = keyof Ends | Deed['about'];
 
 /** A mark on a canvas, as many pixels `across` as it is tall. */
 export type Marked = Centred & Wide & { mark: Mark };
@@ -19,13 +19,41 @@ export type Marked = Centred & Wide & { mark: Mark };
 /** A room of one floor the player has left something in, and what. */
 export type Done = Cell & { left: readonly Mark[] };
 
-/** What the player has left on a floor, as `deeds` has it at each call. */
-export const doneFrom = (
-  deeds: WithDeeds['deeds'],
-): ((n: number) => readonly Done[]) =>
-  byFloor(deeds, (now) =>
-    [...now].map(([key, left]) => [key, { left: [...left] }] as const),
+/** Whether there is such a machine in the cube, holding that very game; undefined until that is looked up, which asking has done. */
+export type Holding = { isHeld: (game: GameAt) => boolean | undefined };
+
+/**
+ * What the player has left on a floor and is there still, as `deeds` has it at
+ * each call: the ledger keeps a score whose machine has gone from the maze, or
+ * has come to hold another game.
+ * All of it once `isWhole`.
+ */
+export function doneFrom({ deeds, isHeld }: WithDeeds & Holding): (
+  n: number,
+) => {
+  done: readonly Done[];
+  isWhole: boolean;
+} {
+  const leftOn = byFloor(deeds, (now) =>
+    [...now].map(([key, all]) => [key, { all }] as const),
   );
+  return (n) => {
+    let isWhole = true;
+    const isThere = (deed: Deed): boolean => {
+      if (deed.about === 'drawing') return true;
+      const isStill = isHeld(deed);
+      if (isStill === undefined) isWhole = false;
+      return isStill === true;
+    };
+    const done = leftOn(n).map(({ all, ...cell }) => {
+      const left = new Set(
+        all.filter((deed) => isThere(deed)).map(({ about }) => about),
+      );
+      return { ...cell, left: [...left] };
+    });
+    return { done, isWhole };
+  };
+}
 
 /** The share of a room's side a mark takes, and the fewest and most pixels it does. */
 const SHARE = 0.5;

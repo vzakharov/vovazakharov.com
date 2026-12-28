@@ -69,6 +69,7 @@ export {
   type AtMachine,
   type Coin,
   LONGEST_PLAY,
+  machineIn,
   MOST_AT_ONCE,
   type Pressed,
   roomOfMachine,

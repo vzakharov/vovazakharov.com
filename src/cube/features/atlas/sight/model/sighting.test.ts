@@ -49,9 +49,9 @@ const wallNames = (walls: readonly DoorWall[]): string[] =>
       ({ x, y, isEast }) => `${String(x)}/${String(y)}/${isEast ? 'e' : 's'}`,
     )
     .toSorted();
-const names = ({ rooms, walls, crossed }: ReturnType<typeof sighted>) => ({
+const names = ({ rooms, sides, crossed }: ReturnType<typeof sighted>) => ({
   rooms: rooms.map(({ x, y }) => `${String(x)}/${String(y)}`).toSorted(),
-  walls: wallNames(walls),
+  sides: wallNames(sides),
   crossed: wallNames(crossed),
 });
 
@@ -75,15 +75,15 @@ describe('what one look takes in of a floor', () => {
     const walls = plan(['0/0/e', '1/0/s']);
     const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0', '1/0']);
-    assert.deepEqual(seen.walls, ['1/0/e']);
-    assert.deepEqual(seen.crossed, ['0/0/e']);
+    assert.deepEqual(seen.sides, ['0/0/e', '1/0/e']);
+    assert.deepEqual(seen.crossed, [], 'no door was gone through');
   });
 
   it('sees the wall it faces, and nothing of the room behind its back', () => {
     const walls = plan(['0/0/e']);
     const seen = names(sighted(walls, eye(0n, 0n, WEST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0']);
-    assert.deepEqual(seen.walls, ['-1/0/e']);
+    assert.deepEqual(seen.sides, ['-1/0/e']);
   });
 
   it('only marks players in the current field of view, including in the same room', () => {
@@ -133,7 +133,7 @@ describe('what one look takes in of a floor', () => {
     const walls = plan(['0/0/e'], ['0/0/e']);
     const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
     assert.deepEqual(seen.rooms, ['0/0']);
-    assert.deepEqual(seen.walls, ['0/0/e']);
+    assert.deepEqual(seen.sides, ['0/0/e']);
     assert.deepEqual(seen.crossed, []);
   });
 
@@ -143,7 +143,7 @@ describe('what one look takes in of a floor', () => {
       sighted(walls, eye(0n, 0n, EAST), { across: 0.2, reach: 1.4 }, null),
     );
     assert.deepEqual(seen.rooms, ['0/0', '1/0']);
-    assert.deepEqual(seen.walls, []);
+    assert.deepEqual(seen.sides, ['0/0/e']);
   });
 
   it('takes in a wide view’s walls on either hand', () => {
@@ -151,7 +151,7 @@ describe('what one look takes in of a floor', () => {
       sighted(plan([]), eye(1n, 1n, EAST), { across: 2, reach: 24 }, null),
     );
     assert.deepEqual(seen.rooms, ['1/1']);
-    assert.deepEqual(seen.walls, ['1/0/s', '1/1/e', '1/1/s']);
+    assert.deepEqual(seen.sides, ['1/0/s', '1/1/e', '1/1/s']);
   });
 
   it('sees through a door held open, inside its doorway alone', () => {
@@ -159,10 +159,10 @@ describe('what one look takes in of a floor', () => {
     const middle = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
     const through = names(sighted(walls, middle, RAY, OPEN));
     assert.deepEqual(through.rooms, ['0/0', '1/0']);
-    assert.deepEqual(through.walls, ['0/0/e', '1/0/e']);
+    assert.deepEqual(through.sides, ['0/0/e', '1/0/e']);
     assert.deepEqual(through.crossed, ['0/0/e']);
     const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, OPEN));
     assert.deepEqual(beside.rooms, ['0/0']);
-    assert.deepEqual(beside.walls, ['0/0/e']);
+    assert.deepEqual(beside.sides, ['0/0/e']);
   });
 });

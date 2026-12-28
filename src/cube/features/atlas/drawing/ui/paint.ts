@@ -7,8 +7,8 @@ import {
   type Cell,
   type DoorWall,
   type GroundPose,
+  isPortal,
   planted,
-  type Shut,
   shutOf,
   type WithLots,
 } from '@/cube/entities/world';
@@ -17,7 +17,6 @@ import { fitted, type Palette, paletteOf } from '../../canvas';
 import {
   type Atlas,
   floorPlan,
-  isShown,
   type Known,
   type Laying,
   type MapView,
@@ -29,8 +28,19 @@ import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
-import { fadesIn, litIn, roomsOf, TROD, type Trod } from '../model/lit';
-import { doneFrom, type Marked, marksOf } from '../model/marks';
+import { fadesIn, litIn } from '../model/lit';
+import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
+import {
+  type Drawn,
+  roomsOf,
+  type Shown,
+  shownAs,
+  shownIn,
+  type Stands,
+  type StandsAt,
+  TROD,
+  type Trod,
+} from '../model/shown';
 import { glyphs } from './glyphs';
 
 /** The colour a room takes, by whether it was stood in. */
@@ -39,26 +49,24 @@ const ROOM_COLOURS = {
   walked: ({ floor }) => floor,
 } satisfies Record<Trod, (palette: Palette) => string>;
 
-const shuts = new WeakMap<DoorWall, Shut | null>();
+const standing = new WeakMap<DoorWall, Stands>();
 
-/** What `wall` shows, worked out once while the map holds it; undefined until it is laid. */
-function shutAt(
+/** What the planted maze has at `wall`, worked out once while the map holds it; undefined until it is laid. */
+function plantedAt(
   wall: DoorWall,
   isLaid: Laying['isLaid'],
-): Shut | null | undefined {
-  if (shuts.has(wall)) return shuts.get(wall);
-  if (!isLaid(wall)) return undefined;
-  const shut = shutOf(floorPlan, wall);
-  shuts.set(wall, shut);
-  return shut;
+): Stands | undefined {
+  const known = standing.get(wall);
+  if (known !== undefined || !isLaid(wall)) return known;
+  const shut = shutOf(floorPlan, wall) ?? 'nothing';
+  const stands = shut === 'door' && isPortal(wall) ? 'portal' : shut;
+  standing.set(wall, stands);
+  return stands;
 }
-
-/** What the map knows of a wall: the maze's kind, or that its door was opened or found a portal. */
-type Charted = Shut | 'opened' | 'portal';
 
 /** The colour a doorway takes, by what is known of its door. */
 const DOORWAY_COLOURS: Record<
-  Exclude<Charted, 'wall'>,
+  Exclude<Drawn, 'wall'>,
   (palette: Palette) => string
 > = {
   door: ({ doorSeen }) => doorSeen,
@@ -80,7 +88,7 @@ function side(
   top: number,
   size: number,
   isEast: boolean,
-  kind: Charted,
+  kind: Drawn,
   palette: Palette,
 ): void {
   const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
@@ -111,10 +119,10 @@ const DOTS_BELOW = 3;
 const PORTAL_DOT = 3;
 
 /**
- * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, the borders of those `bought`, the `marks`, then
- * nearby players and the eye on top, where there are any to show. Whether that
- * was all it holds, a wall not laid yet being left out.
+ * The floor `view` shows, on a canvas of `size`: the fog, the rooms `known` holds
+ * drawn over it and what the maze has at their sides, the borders of those
+ * `bought`, the `marks`, then nearby players and the eye on top, where there are
+ * any to show.
  */
 function paint(
   context: CanvasRenderingContext2D,
@@ -125,32 +133,36 @@ function paint(
   marks: readonly Marked[],
   players: Players | null,
   palette: Palette,
-  isLaid: Laying['isLaid'],
-): boolean {
+  standsAt: StandsAt,
+): void {
   context.clearRect(0, 0, size.width, size.height);
   const isDots = view.side < DOTS_BELOW;
-  if (isDots) dots(context, size, view, known, palette);
-  const isWhole = isDots || plan(context, size, view, known, palette, isLaid);
+  if (isDots) dots(context, size, view, known, palette, standsAt);
+  else plan(context, shownIn(known, view, size, standsAt), view.side, palette);
   // Under it all, so that light going out leaves the fog as it is anywhere else.
   context.globalCompositeOperation = 'destination-over';
   context.fillStyle = palette.fog;
   context.fillRect(0, 0, size.width, size.height);
   context.globalCompositeOperation = 'source-over';
-  const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
+  const isCharted = (room: Cell): boolean => {
+    const key = placeOf(room);
+    if (isDots) return known.rooms.has(key);
+    return shownAs(view.n, known, key, standsAt) !== null;
+  };
   borders(context, bordersOf(bought, view, size, isCharted), palette);
   glyphs(context, marks, palette);
-  if (players === null) return isWhole;
+  if (players === null) return;
   const { pose, walkers, sees } = players;
   for (const walker of walkers?.(view.n) ?? []) {
     if (sees(walker)) mark(context, size, view, walker, palette.walker);
   }
   if (pose.n === view.n) mark(context, size, view, pose, palette.me);
-  return isWhole;
 }
 
 /**
  * The rooms of `known` as dots of at least a pixel and its portals as bigger
- * ones, with no wall drawn, inside the outline of floor `view.n`.
+ * ones, inside the outline of floor `view.n`. With no wall drawn, nothing tells
+ * a room the maze no longer joins to the rest, so every one is there.
  */
 function dots(
   context: CanvasRenderingContext2D,
@@ -158,6 +170,7 @@ function dots(
   view: MapView,
   known: Known,
   palette: Palette,
+  standsAt: StandsAt,
 ): void {
   const across = roomsAcross(view.n);
   const floor = squareOf(view, size, { x: 0n, y: 0n });
@@ -179,30 +192,32 @@ function dots(
     for (const room of roomsOf(known, trod)) dot(room, Math.ceil(view.side));
   }
   context.fillStyle = palette.portal;
-  for (const key of known.portals) {
-    const wall = known.walls.get(key);
-    if (wall !== undefined) dot(wall, PORTAL_DOT);
+  for (const key of known.opened) {
+    const door = known.sides.get(key);
+    if (door === undefined) continue;
+    const stands = standsAt(door);
+    // One not laid has been asked for, and only one at a time, ahead of whoever walks on.
+    if (stands === undefined) return;
+    if (stands === 'portal') dot(door, PORTAL_DOT);
   }
 }
 
 /**
- * The rooms of `known`, each lit in its middle and on into those open to it, and
+ * The rooms `shown`, each lit in its middle and on into those open to it, and
  * going dark towards every edge nobody has looked at. Nothing may be drawn yet,
  * for what goes dark is cut out of the canvas.
  */
 function light(
   context: CanvasRenderingContext2D,
-  size: Sized,
-  view: MapView,
-  known: Known,
+  shown: readonly Shown[],
   palette: Palette,
 ): void {
-  const fades = [...fadesIn(known, view, size)];
+  const fades = [...fadesIn(shown)];
   for (const trod of TROD) {
     // One shape, or the edges of a room and of the way out of it would show.
     context.beginPath();
     for (const { left, top, width, height } of [
-      ...litIn(known, trod, view, size),
+      ...litIn(shown, trod),
       ...fades.filter((fade) => fade.trod === trod).map(({ lit }) => lit),
     ])
       context.rect(left, top, width, height);
@@ -220,50 +235,26 @@ function light(
   context.globalCompositeOperation = 'source-over';
 }
 
-/**
- * The rooms of `known`, lit as far as the player knows them, and the walls and
- * doors met along them. Whether every wall in view was laid.
- */
+/** The rooms `shown`, `across` pixels a side, lit as far as the player knows them, and what stands at their sides. */
 function plan(
   context: CanvasRenderingContext2D,
-  size: Sized,
-  view: MapView,
-  known: Known,
+  shown: readonly Shown[],
+  across: number,
   palette: Palette,
-  isLaid: Laying['isLaid'],
-): boolean {
-  light(context, size, view, known, palette);
-  context.lineWidth = Math.max(1, view.side / 10);
+): void {
+  light(context, shown, palette);
+  context.lineWidth = Math.max(1, across / 10);
   context.lineCap = 'square';
-  let isWhole = true;
-  for (const [key, wall] of known.walls) {
-    const square = squareOf(view, size, wall);
-    if (!isShown(square, size)) continue;
-    const kind = shutAt(wall, isLaid);
-    if (kind === undefined) isWhole = false;
-    else if (kind !== null) {
-      side(
-        context,
-        square.left,
-        square.top,
-        view.side,
-        wall.isEast,
-        doorwayOf(key, kind, known),
-        palette,
-      );
+  for (const { at, ways } of shown) {
+    for (const { step, drawn, beyond } of ways) {
+      const [dx, dy] = step;
+      // Once, from the room west or north of it where both are shown.
+      if (drawn === null || (dx + dy < 0 && beyond !== null)) continue;
+      const left = dx < 0 ? at.left - across : at.left;
+      const top = dy < 0 ? at.top - across : at.top;
+      side(context, left, top, across, dx !== 0, drawn, palette);
     }
   }
-  return isWhole;
-}
-
-/** What is known of the wall `key`, which the maze says is `kind`. */
-function doorwayOf(
-  key: string,
-  kind: Shut,
-  { opened, portals }: Known,
-): Charted {
-  if (portals.has(key)) return 'portal';
-  return opened.has(key) ? 'opened' : kind;
 }
 
 /** `lines` drawn, the player's own over anybody else's. */
@@ -316,24 +307,25 @@ function mark(
 
 const endsOn = endsFrom(planted);
 
+/** What a drawing of the map asks of the page, besides what the player has seen. */
+export type Told = WithLots & WithDeeds & Laying & Holding;
+
 /**
  * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
  * floor's ends, what the player has left in rooms and, where given, the players.
- * Whether nothing is left to draw: the walls not laid yet, what waits for them to
- * be carried into the map, and the ends still looked for want drawing again.
+ * Whether nothing is left to draw: what waits for the maze to be laid, and the
+ * ends and machines still looked for, want drawing again.
  */
 export function drawingOf(
   atlas: Atlas,
-  lots: WithLots['lots'],
-  deeds: WithDeeds['deeds'],
-  isLaid: Laying['isLaid'],
+  { lots, deeds, isLaid, isHeld }: Told,
 ): (
   canvas: HTMLCanvasElement | null,
   players: Players | null,
   view: MapView,
 ) => boolean {
   const boughtOn = boughtFrom(lots);
-  const doneOn = doneFrom(deeds);
+  const doneOn = doneFrom({ deeds, isHeld });
   const palettes = new WeakMap<HTMLCanvasElement, Palette>();
   return (canvas, players, view) => {
     const context = canvas?.getContext('2d');
@@ -342,21 +334,27 @@ export function drawingOf(
     const palette = palettes.get(canvas) ?? paletteOf(canvas);
     palettes.set(canvas, palette);
     const size = fitted(canvas);
-    const isCarried = atlas.carry(view.n, isLaid);
+    const unlaid = new Set<DoorWall>();
+    const standsAt = (wall: DoorWall): Stands | undefined => {
+      const stands = plantedAt(wall, isLaid);
+      if (stands === undefined) unlaid.add(wall);
+      return stands;
+    };
     const known = atlas.floor(view.n);
     const bought = boughtOn(view.n);
     const ends = endsOn(view.n, known);
-    const isWhole = paint(
+    const left = doneOn(view.n);
+    paint(
       context,
       size,
       view,
       known,
       bought,
-      marksOf(doneOn(view.n), ends, view, size),
+      marksOf(left.done, ends, view, size),
       players,
       palette,
-      isLaid,
+      standsAt,
     );
-    return isCarried && isWhole && ends.isWhole;
+    return unlaid.size === 0 && ends.isWhole && left.isWhole;
   };
 }

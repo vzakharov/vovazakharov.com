@@ -25,10 +25,11 @@ items:
     text: 'M switches between a corner map and the whole floor, which pans and zooms, opens centred on you and leaves the walk free under it. , and . zoom; / toggles following you. The page keeps the keys it binds and a trackpad’s pinch from the browser, so / opens no quick find and a pinch zooms the map'
   - id: map-carry
     type: sticky
-    updated: [2026-12-28T02:20:00.000Z, agent:cube]
+    updated: [2026-12-28T03:31:00.000Z, agent:cube]
     box: [10888, 5730, 380, purple]
     icon: 🧳
-    text: 'Kept in the browser, in IndexedDB under the world’s seed and maze, and once you sign in, in your Google Drive too, so every device has it. cube.export() packs the map into one line and cube.import() merges it into another browser’s, dropping nothing; copy(await cube.export()) puts the line on the clipboard'
+    text: 'Kept: rooms walked, rooms seen, sides of rooms looked at and doors opened, never what stood there. That is asked of the maze at each drawing, so a new maze redraws the map by itself. It lives in the browser and, once you sign in, in your Google Drive. cube.export() packs the map into one line and cube.import() merges it into another browser’s, dropping nothing; copy(await cube.export()) puts the line on the clipboard'
+    fresh: true
   - id: map-zoom
     type: sticky
     updated: [2026-12-07T15:00:05.000Z, agent:cube]
@@ -43,14 +44,14 @@ items:
     text: 'Below 3 px a room the map draws dots: each room at least a pixel, found portals 3 px in blue, the floor’s outline, no walls. , and . zoom the corner map too'
   - id: map-walked
     type: sticky
-    updated: [2026-12-07T15:00:07.000Z, agent:cube]
+    updated: [2026-12-28T03:31:00.000Z, agent:cube]
     box: [11708, 5430, 380, green]
     icon: 👣
-    text: 'Rooms walked apart from rooms only seen, doors opened apart from doors only seen, the seen ones darker. A map kept before this has neither record, so all of it reads as seen'
+    text: 'Rooms walked apart from rooms only seen, doors opened apart from doors only seen, the seen ones darker. A room only seen shows while the maze still joins it to one walked, so none is left loose on the map after the walls change'
   - id: map-marks
     type: sticky
-    updated: [2026-12-28T03:05:00.000Z, agent:cube]
+    updated: [2026-12-28T03:31:00.000Z, agent:cube]
     box: [11708, 5730, 380, green]
     icon: 🕹️
-    text: 'Marks: the hole down and the spot under the hole above, a drawing you pinned, a score of yours still on a machine’s table. The first two show only once you have stood in their rooms: finding the hole is the quest, and a glimpse must not give it away'
+    text: 'Marks: the hole down and the spot under the hole above, a drawing you pinned, a score of yours while its machine still stands and holds that game. The first two show only once you have stood in their rooms: finding the hole is the quest, and a glimpse must not give it away'
     fresh: true

@@ -1,1 +1,1 @@
-export { drawingOf } from './ui/paint';
+export { drawingOf, type Told } from './ui/paint';

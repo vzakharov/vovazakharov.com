@@ -10,4 +10,4 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
-export { type Deed, type Deeds, type WithDeeds } from './model/deeds';
+export type { Deed, Deeds, GameAt, WithDeeds } from './model/deeds';

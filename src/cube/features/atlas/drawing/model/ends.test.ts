@@ -25,9 +25,8 @@ const roomsOn = (n: number): Room[] => {
 /** A map that has every room of floor `n`, those of `stood` having been stood in. */
 const mapOf = (n: number, stood: readonly Cell[]): Known => ({
   rooms: new Map(roomsOn(n).map((room) => [placeOf(room), room])),
-  walls: new Map(),
+  sides: new Map(),
   opened: new Set(),
-  portals: new Set(),
   crossed: new Set(),
   walked: new Set(stood.map((room) => placeOf(room))),
 });

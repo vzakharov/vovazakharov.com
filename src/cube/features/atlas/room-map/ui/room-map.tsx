@@ -4,12 +4,11 @@ import { useEffect, useRef } from 'react';
 
 import type { Labeled } from '@/kernel/shared/typings';
 
-import type { WithDeeds } from '@/cube/entities/ledger';
-import type { InRoomOf, WithLots } from '@/cube/entities/world';
+import type { InRoomOf } from '@/cube/entities/world';
 
 import { MapCanvas } from '../../canvas';
-import { centredOn, type Laying, plantedAtlas } from '../../chart';
-import { drawingOf } from '../../drawing';
+import { centredOn, plantedAtlas } from '../../chart';
+import { drawingOf, type Told } from '../../drawing';
 
 /** The pixels a room's side takes, on every floor: a third of the corner map's. */
 const SIDE = 6;
@@ -22,14 +21,15 @@ export function RoomMap({
   lots,
   deeds,
   isLaid,
+  isHeld,
   label,
-}: InRoomOf & WithLots & WithDeeds & Laying & Labeled) {
+}: InRoomOf & Told & Labeled) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
     const atlas = plantedAtlas();
-    const draw = drawingOf(atlas, lots, deeds, isLaid);
+    const draw = drawingOf(atlas, { lots, deeds, isLaid, isHeld });
     let frame = 0;
     const redraw = (): void => {
       cancelAnimationFrame(frame);
@@ -44,6 +44,6 @@ export function RoomMap({
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [room, lots, deeds, isLaid]);
+  }, [room, lots, deeds, isLaid, isHeld]);
   return <MapCanvas ref={canvasRef} isInset aria-label={label} />;
 }

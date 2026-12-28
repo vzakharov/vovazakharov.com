@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 341,
+    "inputTokens": 467,
     "cacheWrite5mTokens": 718826,
-    "cacheWrite1hTokens": 786257,
-    "cacheReadTokens": 41693551,
-    "outputTokens": 241794,
-    "thinkingTokens": 90496,
-    "responses": 185,
-    "costUsd": 23.060140200000003
+    "cacheWrite1hTokens": 1339402,
+    "cacheReadTokens": 58353614,
+    "outputTokens": 365151,
+    "thinkingTokens": 140517,
+    "responses": 250,
+    "costUsd": 33.28495680000002
   },
   "estimate": {
     "at": "2026-12-28T02:48:14.682Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T03:02:39.767Z",
+  "lastResponseAt": "2026-12-28T03:32:15.139Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 225,
+    "inputTokens": 351,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 786257,
-    "cacheReadTokens": 28700560,
-    "outputTokens": 157489,
-    "thinkingTokens": 51466,
-    "responses": 122,
-    "costUsd": 15.180848000000005
+    "cacheWrite1hTokens": 1339402,
+    "cacheReadTokens": 45360623,
+    "outputTokens": 280846,
+    "thinkingTokens": 101487,
+    "responses": 187,
+    "costUsd": 25.405664600000016
   },
   "subagents": {
     "inputTokens": 116,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 341,
+      "inputTokens": 467,
       "cacheWrite5mTokens": 718826,
-      "cacheWrite1hTokens": 786257,
-      "cacheReadTokens": 41693551,
-      "outputTokens": 241794,
-      "thinkingTokens": 90496,
-      "responses": 185,
-      "costUsd": 23.060140200000003
+      "cacheWrite1hTokens": 1339402,
+      "cacheReadTokens": 58353614,
+      "outputTokens": 365151,
+      "thinkingTokens": 140517,
+      "responses": 250,
+      "costUsd": 33.28495680000002
     }
   },
   "warnings": [],
@@ -153,21 +153,83 @@
           "Read": 3
         },
         "estimatedTokens": 10291,
-        "estimatedUsd": 0.09395740000000001
+        "estimatedUsd": 0.12483040000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-28T03:11:53.585Z",
+      "trigger": "auto",
+      "compactedFrom": 357620,
+      "summaryChars": 16466,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2026-12-28T03:14:03.432Z",
+        "contextTokens": 180154,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 83515,
+          "cacheReadTokens": 66536,
+          "outputTokens": 1036,
+          "thinkingTokens": 104,
+          "responses": 1,
+          "costUsd": 0.7021552
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 25352,
+        "estimatedUsd": 0.26408319999999996
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-28T03:20:51.728Z",
+      "trigger": "auto",
+      "compactedFrom": 357600,
+      "summaryChars": 23498,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/pages/cube/ui/still-standing.ts",
+        "endedAt": "2026-12-28T03:21:42.586Z",
+        "contextTokens": 186067,
+        "spend": {
+          "inputTokens": 7,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 110045,
+          "cacheReadTokens": 548053,
+          "outputTokens": 5873,
+          "thinkingTokens": 2733,
+          "responses": 4,
+          "costUsd": 1.1074586
+        }
+      },
+      "rereads": {
+        "calls": 5,
+        "byTool": {
+          "Read": 5
+        },
+        "estimatedTokens": 8566,
+        "estimatedUsd": 0.12054319999999999
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 321,
+    "chat": 644,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".json": 504,
+    ".json": 516,
     ".ts": 4077,
     ".sql": 173,
     ".js": 4,
