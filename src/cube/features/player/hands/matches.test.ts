@@ -5,7 +5,7 @@ import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 
 import { askedOf, boxOut, type Input, type Player } from '../body';
 import { play } from '../play';
-import { allOpen, fire, FRAME, use } from '../play.test-kit';
+import { allOpen, fire, FRAME, use } from '../play/index.test-only';
 import { glowOf } from './match';
 import {
   acted,
@@ -23,7 +23,7 @@ import {
   struck,
   through,
   withMannequin,
-} from './matches.test-kit';
+} from './match/index.test-only';
 import { handsOf } from './sight';
 
 describe('a match in the hands', () => {

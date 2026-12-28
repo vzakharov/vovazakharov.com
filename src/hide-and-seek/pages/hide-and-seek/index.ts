@@ -1,1 +1,1 @@
-export { HideAndSeekPage } from './ui/hide-and-seek-page';
+export { HideAndSeekPage } from './page';

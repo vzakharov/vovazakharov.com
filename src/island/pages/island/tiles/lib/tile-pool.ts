@@ -4,8 +4,8 @@ import type { Vec3 } from '@/island/shared/globe';
 
 import type { BeltTable } from '../../land';
 import { nearestFirst } from '../model/tile-cover';
-import type { ClimateReply } from './climate-worker';
 import {
+  type ClimateReply,
   type FilledTile,
   orderId,
   type TileOrder,

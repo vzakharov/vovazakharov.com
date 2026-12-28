@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { UNALTERED } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
 
-import { BEGAN, settingOf } from '../../setting.test-kit';
 import { mannequinIn, playing } from './schedule';
+import { BEGAN, settingOf } from './setting.test-kit';
 
 const FLOOR = 40;
 

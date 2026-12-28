@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { DESIGNS } from '../design/index.test-only';
 import { begin, bodiesSeen, copyWorld, gameOf, type World } from '.';
-import { DESIGNS } from './designs.test-kit';
-import { fumble } from './fumble.test-kit';
+import { fumble } from './play/index.test-only';
 
 const bytesOf = ({ buffer }: World): string =>
   Buffer.from(buffer).toString('base64');

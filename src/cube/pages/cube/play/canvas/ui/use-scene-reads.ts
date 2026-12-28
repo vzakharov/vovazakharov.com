@@ -1,0 +1,25 @@
+import { type RefObject, useState } from 'react';
+
+import type { Timed } from '@/gpu/shared/frame';
+
+import type { Charting } from '@/cube/features/atlas';
+
+import type { FrameStage } from '../../../painter';
+import type { Counted, CubeScene } from '../../../scene';
+
+/**
+ * What the page reads of the scene in `sceneRef` every so often: the GPU's
+ * times, the frames drawn and where the eye is. The functions never change, so
+ * what reads by them does not start over on a render.
+ */
+export function useSceneReads(sceneRef: RefObject<CubeScene | null>) {
+  const [reads] = useState<Timed<FrameStage> & Counted & Charting>(() => ({
+    passTimes: () => sceneRef.current?.passTimes() ?? null,
+    timing: (on) => {
+      sceneRef.current?.timing(on);
+    },
+    frames: () => sceneRef.current?.frames() ?? 0,
+    here: () => sceneRef.current?.here() ?? null,
+  }));
+  return reads;
+}

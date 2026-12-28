@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MIXED, OPEN, settingOf, SHUT } from '../../setting.test-kit';
 import {
   fitsIn,
   HAPPENING_KINDS,
@@ -11,6 +10,7 @@ import {
   PACES,
   weightOf,
 } from './kinds';
+import { MIXED, OPEN, settingOf, SHUT } from './setting.test-kit';
 
 const SHUT_ROOM = settingOf(1, SHUT);
 const OPEN_ROOM = settingOf(1, OPEN);

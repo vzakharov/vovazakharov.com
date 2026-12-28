@@ -10,8 +10,7 @@ import {
   type Pose,
 } from '@/cube/entities/world';
 
-import { ahead, FRAME, NEAR, use } from '../../play.test-kit';
-import { play } from '../../play/index.test-only';
+import { ahead, FRAME, NEAR, play, use } from '../../play/index.test-only';
 import { closedWalls } from './body';
 import {
   doorsFaced,
