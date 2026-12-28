@@ -33,9 +33,7 @@ re-exports a Worker's handler and its Durable Object classes beside a
   in the wrong file: it moves to a file of its own or to its one reader, never
   copied to both sides.
 - **`pnpm masd:clusters`** (`scripts/masd-clusters.ts`) — no cluster inside a
-  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices"),
-  save in the units `scripts/masd-clusters-allowlist.json` lists as owed a cut.
-  Never add one.
+  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices").
 - **`pnpm check:poison`** (`scripts/poison-check.ts`) — across whole import
   chains, which `boundaries` judges one import at a time: no `'use client'` file
   reaches `server-only` or an `index.no-browser.ts`, and no script entry run
