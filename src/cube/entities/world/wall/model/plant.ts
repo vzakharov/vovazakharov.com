@@ -1,9 +1,9 @@
 import { maze } from '../../maze';
 import { type Cell, type Room, roomKey } from '../../room';
-import type { World } from './hole';
 import { ringsFrom } from './rooms';
 import { seals } from './seals';
 import { mazeWalls, type Walls } from './walls';
+import type { World } from './world';
 
 const BYTE_BITS = 8;
 

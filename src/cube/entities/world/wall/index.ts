@@ -6,6 +6,21 @@ export {
 } from './model/address';
 export { type Shut, shutOf } from './model/chart';
 export {
+  type Corner,
+  CORNER_AT,
+  cornerPoint,
+  CORNERS,
+  type Cut,
+  type Half,
+  halfAt,
+  HALVES,
+  isPast,
+  roomAcross,
+  SIDE_MIDDLE,
+  type Slants,
+  turnedCorner,
+} from './model/corner';
+export {
   type Ajar,
   doorFrame,
   doorLeaf,
@@ -31,7 +46,6 @@ export {
   withOpen,
 } from './model/doorway';
 export {
-  floorsOf,
   fromHole,
   holeMiddle,
   type HoleOf,
@@ -41,7 +55,6 @@ export {
   type Quarter,
   QUARTERS,
   under,
-  type World,
 } from './model/hole';
 export {
   alongOf,
@@ -67,7 +80,6 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
-  opens,
   parent,
   ringsFrom,
   seenFrom,
@@ -79,4 +91,5 @@ export {
   withBelow,
 } from './model/rooms';
 export { eastKind, southKind } from './model/wall-kinds';
-export type { Walls } from './model/walls';
+export { opens, type Walls } from './model/walls';
+export { floorsOf, type World } from './model/world';

@@ -8,7 +8,7 @@ import {
   STEPS,
 } from '../../room';
 import type { HoleOf } from './hole';
-import type { Walls } from './walls';
+import { opens, type Walls } from './walls';
 
 /** What an eye sees on its own floor and up, which no hole decides. */
 export type Sight = {
@@ -120,18 +120,6 @@ function opening(east: number, south: number, [dx, dy]: Step): [Point, Point] {
         [x, south],
         [x, south + 1],
       ];
-}
-
-/** Whether the wall from `room` towards `[dx, dy]` is open. */
-export function opens(
-  walls: Walls,
-  { n, x, y }: Room,
-  [dx, dy]: Step,
-): boolean {
-  if (dx === 1) return walls.isOpenEast(n, x, y);
-  if (dx === -1) return walls.isOpenEast(n, x - 1n, y);
-  if (dy === 1) return walls.isOpenSouth(n, x, y);
-  return walls.isOpenSouth(n, x, y - 1n);
 }
 
 /** How far the room at `(east, south)` lies from the seat, at its nearest. */

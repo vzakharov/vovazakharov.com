@@ -18,7 +18,8 @@ import {
   restroomBy,
   restroomIn,
 } from './restroom';
-import { opens, parent } from './rooms';
+import { parent } from './rooms';
+import { opens } from './walls';
 
 const SEEDS = [planted.seed, '1', '8675309', '42'];
 
