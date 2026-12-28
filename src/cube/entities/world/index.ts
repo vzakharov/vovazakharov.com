@@ -82,7 +82,7 @@ export {
   type World,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
-export { landingsSeen } from './model/landing';
+export { isLanding, landingsSeen } from './model/landing';
 export { loft } from './model/loft';
 export {
   burningAt,
@@ -92,7 +92,18 @@ export {
   matchQuads,
 } from './model/match';
 export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
-export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
+export { maze, type RolledMaze } from './model/maze';
+export { type Arm, cellsAt, type Edge } from './model/maze-arms';
+export type { GridSquare } from './model/maze-bends';
+export { DEEPEST_FLOOR, type Sown } from './model/maze-dice';
+export { CELL_SIDE } from './model/maze-lens';
+export {
+  alongOf,
+  OPENINGS,
+  type Way,
+  wayAcross,
+  wayWithin,
+} from './model/maze-ways';
 export {
   boardFacets,
   type BoardShape,
@@ -122,7 +133,7 @@ export {
 } from './model/portal';
 export { hasPortals, PORTALS } from './model/portal-counts';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { portalLaw, portalsOf } from './model/portals';
+export { portalLaw, portalsOf, squaresLedTo } from './model/portals';
 export type {
   EyeRaised,
   Gazing,
@@ -168,6 +179,7 @@ export {
   type Room,
   roomAt,
   roomKey,
+  type Sided,
   type Step,
   stepped,
   STEPS,
@@ -199,7 +211,13 @@ export {
   signsSeen,
   type WithLots,
 } from './model/sale';
-export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
+export {
+  closedSides,
+  inPlace,
+  type InSetting,
+  type Setting,
+  settingOf,
+} from './model/setting';
 export {
   looseKey,
   type LooseSheet,
@@ -218,9 +236,20 @@ export {
   suitesOf,
 } from './model/suite';
 export { isOpenable, lyingAt, type Takeable } from './model/takeable';
+export {
+  distinctSquares,
+  squareHolding,
+  squareKey,
+  wallsToTell,
+} from './model/told-walls';
 export { type RolledTraits, traits } from './model/traits';
-export { type DoorWall, isSameWall } from './model/wall-frame';
-export { eastKind, type Opened, openingsOf } from './model/wall-kinds';
+export {
+  type DoorWall,
+  type EastOrSouth,
+  isSameWall,
+  wallAcross,
+} from './model/wall-frame';
+export { eastKind } from './model/wall-kinds';
 export type { Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';

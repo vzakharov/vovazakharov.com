@@ -1,6 +1,6 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { DEEPEST_FLOOR } from './maze';
+import { DEEPEST_FLOOR } from './maze-dice';
 import type { Floored } from './room';
 
 /**
@@ -14,7 +14,7 @@ export const PORTALS = {
   /** The first floor with portals: all of its are heads, having no floor above. */
   first: 6,
   /** The last floor: all of its are members, having no floor below. */
-  last: DEEPEST_FLOOR,
+  last: DEEPEST_FLOOR as number,
   /**
    * One portal per this many rooms: ~15.5 rooms a door, one door in 31 a
    * portal. Floor 6 holds two at any value from 410 to 682.
@@ -42,9 +42,9 @@ export function portalCount(n: number): bigint {
 }
 
 /** The longest jump there is, from the first floor to the last. */
-const SPAN = PORTALS.last - PORTALS.first;
+const LONGEST_JUMP = PORTALS.last - PORTALS.first;
 /** The most multiples of the peak a jump's weight sums. */
-const MULTIPLES = Math.ceil(SPAN / PORTALS.peak) + 1;
+const MULTIPLES = Math.ceil(LONGEST_JUMP / PORTALS.peak) + 1;
 
 /**
  * How much a jump of `d` floors weighs, up or down: the sum over the
@@ -60,14 +60,15 @@ function lawOf(d: number): bigint {
     const off = BigInt(Math.abs(j * peak - d));
     weight +=
       offPeak.den ** off *
-      offPeak.num ** (BigInt(SPAN) - off) *
+      offPeak.num ** (BigInt(LONGEST_JUMP) - off) *
       perMultiple ** BigInt(MULTIPLES - j);
   }
   return weight;
 }
 
-const WEIGHTS: readonly bigint[] = Array.from({ length: SPAN + 1 }, (_, d) =>
-  d === 0 ? 0n : lawOf(d),
+const WEIGHTS: readonly bigint[] = Array.from(
+  { length: LONGEST_JUMP + 1 },
+  (_, d) => (d === 0 ? 0n : lawOf(d)),
 );
 
 /** `lawOf(d)`, for a jump the building has room for; 0 for any other. */
@@ -235,8 +236,8 @@ export const climbBand = (n: number, d: number): bigint =>
 /** A portal's number among its floor's portals, or a head's among its heads. */
 export type Numbered = { number: bigint };
 
-/** A head by its floor and its number there. */
-export type Head = Floored & Numbered;
+/** A portal by its floor and its number there, which say all of it but its wall. */
+export type Listed = Floored & Numbered;
 
 /** An arithmetic run of member numbers: `first`, `first + step`, …, `count` of them. */
 type Run = { first: bigint; step: bigint; count: bigint };
@@ -246,7 +247,7 @@ type Run = { first: bigint; step: bigint; count: bigint };
  * members. Member `i` of band `d` belongs to head `i mod headCount(n − d)`,
  * so a head finds its members on any floor by arithmetic, listing nobody's.
  */
-export function membersOf(head: Head, n: number): Run {
+export function membersOf(head: Listed, n: number): Run {
   const d = n - head.n;
   const step = headCount(head.n);
   const size = climbBand(n, d);
@@ -257,7 +258,7 @@ export function membersOf(head: Head, n: number): Run {
 }
 
 /** The head of the family member `member` of floor `n` belongs to. */
-export function headOf(n: number, member: bigint): Head {
+export function headOf(n: number, member: bigint): Listed {
   const bands = NETWORK.bands[n];
   for (let d = 1; d <= n - PORTALS.first; d += 1) {
     const start = bands?.start[d] ?? 0n;

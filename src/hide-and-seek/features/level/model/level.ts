@@ -17,7 +17,7 @@ import {
 } from '@/cube/entities/world';
 
 /** The walls and the doors of every floor. */
-export const walls = mazeDoored(maze(planted.seed));
+export const walls = mazeDoored(maze(planted));
 
 /** What stands between two rooms side by side. A portal leads elsewhere, so no eye is followed through one. */
 type Between = 'open' | 'door' | 'portal' | 'wall';

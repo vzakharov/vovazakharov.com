@@ -3,8 +3,10 @@
  * habits and how far apart its perches stand, and the stay after it.
  */
 
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
 import type { Timed } from '@/mushrooms/shared/lib/motion';
-import { between, type Random } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import { CLUMP_DISTANCE } from '@/mushrooms/shared/world';
 
 import { levelWith, pairFramed, type Place } from './flight-frame';

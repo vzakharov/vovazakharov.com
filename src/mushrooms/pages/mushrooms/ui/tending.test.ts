@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
-import { mulberry32, nextSeed } from '@/mushrooms/shared/lib/random';
+import { nextSeed } from '@/mushrooms/shared/lib/random';
 import {
   type Eye,
   MUSHROOM_SLOTS,

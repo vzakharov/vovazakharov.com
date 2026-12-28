@@ -165,14 +165,12 @@ async function lighting(
   };
 }
 
-/** Going to a room is a step, so a being that waits for one keeps them where they are. */
 const going =
   (room: Room, floor: Floor): Ready =>
-  ({ account, epochMs }) => {
+  ({ account }) => {
     const key = roomKey(room);
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
-    if (floor.isStoodBy(account, epochMs)) return 'stood-by';
     const denied = charged(floor, account, { on: 'teleportation' });
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);

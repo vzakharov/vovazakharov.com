@@ -8,11 +8,13 @@
 export { cover } from './cover';
 export { COVER } from './cover.shader.generated';
 export { createHalver, levelsOf, type MipChain } from './mips';
+export { PACED_RATE, pacedLoop } from './pace';
 export {
   createPassTimer,
   heldTiming,
   type PassTimes,
   type Timed,
+  type TimedGpu,
   timedOf,
   timesLine,
 } from './pass-timer';

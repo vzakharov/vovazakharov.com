@@ -126,5 +126,14 @@ export const holding = (
     pens: [],
     sheets: [],
     holdings: new Map(),
+    deeds: new Map(),
   }),
+});
+
+export const TAX = 20;
+
+/** What `link` says, of a player who owes `TAX`. */
+export const owing = (link: Partial<WorldLink>): Partial<WorldLink> => ({
+  ...link,
+  owed: () => ({ price: TAX }),
 });

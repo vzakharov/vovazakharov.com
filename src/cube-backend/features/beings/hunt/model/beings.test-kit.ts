@@ -219,7 +219,7 @@ export function fidgeted(
 export const WALKS = [
   [700n, 900n],
   [1500n, 2100n],
-  [3001n, 77n],
+  [3001n, 177n],
   [2222n, 3333n],
 ].map(([x = 0n, y = 0n]) => {
   const from: Room = { n: SHOWERS, x, y };

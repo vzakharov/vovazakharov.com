@@ -5,8 +5,11 @@ import type { Surface } from '@/cube/shared/lib/surface';
 import { box, face, type Quad } from './quad';
 import { isRoom, type Room, type Step } from './room';
 
+/** Which of the two walls a room names is meant: its east one, or its south. */
+export type EastOrSouth = { isEast: boolean };
+
 /** The wall a doorway is cut in: the east (`isEast`) or south wall of `n`, `x`, `y`. */
-export type DoorWall = Room & { isEast: boolean };
+export type DoorWall = Room & EastOrSouth;
 
 /** The wall of `room` across `step`. */
 export const wallAcross = ({ n, x, y }: Room, [dx, dy]: Step): DoorWall => ({

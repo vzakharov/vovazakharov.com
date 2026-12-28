@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import {
   channels,
   contrast,
@@ -8,7 +10,6 @@ import {
   mix,
   toHsv,
 } from '@/mushrooms/shared/lib/colour';
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
 import { DUSK, PALETTE } from '@/mushrooms/shared/ui/index.node-safe';
 import { OPENING_EYE, viewAt } from '@/mushrooms/shared/world';
 import {

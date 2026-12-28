@@ -10,6 +10,8 @@
  * scene's query (`flower-sight.ts`).
  */
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import {
@@ -17,11 +19,7 @@ import {
   distanceBetween,
   distanceToSegment,
 } from '@/mushrooms/shared/lib/geometry';
-import {
-  between,
-  mulberry32,
-  type Random,
-} from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 import {
   type Camera,
   type ClumpShade,

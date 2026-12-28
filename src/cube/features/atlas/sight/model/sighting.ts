@@ -20,10 +20,15 @@ export type Eyesight = Wide & Reach;
 
 export type LineOfSight = { sees: (player: GroundPose) => boolean };
 
-/** What one look takes in of a floor's plan: the rooms crossed and the shut walls met. */
+/**
+ * What one look takes in of a floor's plan: the rooms it goes into, the sides of
+ * them it comes to, whatever stands there, and the doors it goes through, being
+ * held open.
+ */
 export type Sighting = {
   rooms: readonly Room[];
-  walls: readonly DoorWall[];
+  sides: readonly DoorWall[];
+  crossed: readonly DoorWall[];
 };
 
 /** The widest angle between two rays, in radians, however near the reach. */
@@ -32,9 +37,10 @@ const WIDEST_STEP = 0.02;
 /**
  * What an eye at `pose` sees of its floor's plan, as rays across its field of
  * view, along the floor, out to its reach: each ray takes in every room it
- * crosses and stops at the first shut wall, which it takes in too. So a wall
- * counts as seen only where a line of sight reaches it, and the far side of a
- * room glimpsed through a doorway stays unknown until something looks at it.
+ * crosses, and every side of one it comes to, and stops at the first shut wall.
+ * So a side counts as looked at only where a line of sight reaches it, and the
+ * far one of a room glimpsed through a doorway stays unknown until something
+ * looks at it.
  * The door the body holds open `through` into the room behind it lets
  * through the rays that clear its frame and its leaf, as `passage` has it.
  */
@@ -46,7 +52,8 @@ export function sighted(
 ): Sighting & LineOfSight {
   const { n, x, y, u, v, yaw } = pose;
   const rooms = new Map<string, Room>();
-  const met = new Map<string, DoorWall>();
+  const sides = new Map<string, DoorWall>();
+  const crossed = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
     rooms.set(`${String(dx)}/${String(dy)}`, {
       n,
@@ -72,26 +79,19 @@ export function sighted(
     for (;;) {
       const crossesX = nextX < nextY;
       if ((crossesX ? nextX : nextY) > limit) return true;
-      const wall: DoorWall = crossesX
-        ? {
-            n,
-            x: x + BigInt(stepX > 0 ? dx : dx - 1),
-            y: y + BigInt(dy),
-            isEast: true,
-          }
-        : {
-            n,
-            x: x + BigInt(dx),
-            y: y + BigInt(stepY > 0 ? dy : dy - 1),
-            isEast: false,
-          };
+      const [east, south] = crossesX
+        ? [stepX > 0 ? dx : dx - 1, dy]
+        : [dx, stepY > 0 ? dy : dy - 1];
+      const wall: DoorWall = {
+        n,
+        x: x + BigInt(east),
+        y: y + BigInt(south),
+        isEast: crossesX,
+      };
+      const key = `${String(east)}/${String(south)}/${String(crossesX)}`;
+      if (target === undefined) sides.set(key, wall);
       let fate: ReturnType<typeof passage> = 'through';
       if (shutOf(walls, wall) !== null) {
-        if (target === undefined)
-          met.set(
-            `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
-            wall,
-          );
         fate =
           through !== null && isSameWall(wall, through)
             ? passage(
@@ -113,6 +113,7 @@ export function sighted(
               )
             : 'short';
         if (fate === 'short') return false;
+        if (target === undefined) crossed.set(key, wall);
       }
       if (crossesX) {
         dx += stepX;
@@ -145,5 +146,10 @@ export function sighted(
     if (through !== null && behindLeaf(through, pose, dx, dy)) return false;
     return cast(angle, distance);
   };
-  return { rooms: [...rooms.values()], walls: [...met.values()], sees };
+  return {
+    rooms: [...rooms.values()],
+    sides: [...sides.values()],
+    crossed: [...crossed.values()],
+    sees,
+  };
 }

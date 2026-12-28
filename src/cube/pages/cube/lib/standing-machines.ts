@@ -2,6 +2,7 @@ import { scaled, unit3 } from '@/gpu/shared/view';
 
 import type { Slot } from '@/arcade/entities/game';
 
+import { machineIn } from '@/cube/shared/backend-protocol';
 import { METRE } from '@/cube/shared/lib/room-shape';
 import {
   blended,
@@ -103,7 +104,7 @@ export function standingIn(
     const { ordinal, glass, marquee, panel, bands } = cabinet;
     const { origin, roomSide } = place;
     return {
-      id: `${roomKey(setting.room)}/${String(ordinal)}`,
+      id: machineIn(roomKey(setting.room), ordinal),
       slot: slotOf(setting, ordinal),
       built: cabinet,
       centredAt: plus(origin, scaled(centreOf(glass), roomSide)),

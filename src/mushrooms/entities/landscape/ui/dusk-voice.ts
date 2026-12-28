@@ -5,13 +5,9 @@
  */
 
 import { keptIn } from '@/kernel/shared/cache';
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
 
-import {
-  between,
-  countFrom,
-  mulberry32,
-  type Random,
-} from '@/mushrooms/shared/lib/random';
+import { between, countFrom } from '@/mushrooms/shared/lib/random';
 
 /** The chorus's loudness at full dusk: a single pulse peaks at this, about half a bird note's. */
 const CRICKET_LOUDNESS = 0.018;

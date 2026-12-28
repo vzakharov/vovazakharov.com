@@ -5,10 +5,10 @@
  */
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Random } from '@/kernel/shared/lib/mulberry32';
 import type { Seeded, WithId, WithSelected } from '@/kernel/shared/typings';
 
 import type { Timed } from '@/mushrooms/shared/lib/motion';
-import type { Random } from '@/mushrooms/shared/lib/random';
 import {
   dusky,
   FULL_DAY,

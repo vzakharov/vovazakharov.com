@@ -26,7 +26,13 @@ import {
 } from '@/cube/features/player';
 
 import type { Line, MatchesPrompt, Refusal } from '../lib/matches-prompt';
-import { askedBy, nextOf, type Offered, offeredTo } from '../lib/offered';
+import {
+  askedBy,
+  nextOf,
+  type Offered,
+  offeredTo,
+  strikingTag,
+} from '../lib/offered';
 import { ownWorld, thingKey } from '../lib/own-world';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
 import type { Known } from './cube-mesh';
@@ -144,10 +150,9 @@ export function worldHand(
    * and one with it is told that the world is out of reach.
    */
   const goesAhead = (at: Pressed, player: Player): boolean => {
-    const purse = link.purse();
-    const asked = offeredTo(player, at, purse);
+    const asked = offeredTo(link, player, at);
     if (asked === null) return true;
-    if (purse !== null) return asked.why === null;
+    if (link.purse() !== null) return asked.why === null;
     if (link.isSignedIn()) refuse('away');
     else signIn();
     return false;
@@ -259,10 +264,10 @@ export function worldHand(
       if (said !== null && performance.now() > said.until) said = null;
       // The arson's stays up until its act is over.
       if (act?.act !== 'lighting') {
-        offered = act === null ? offeredTo(player, at, link.purse()) : null;
+        offered = act === null ? offeredTo(link, player, at) : null;
       }
       const line = lineOf(player, at.aim !== null);
-      const tag = offered?.tag ?? null;
+      const tag = offered?.tag ?? strikingTag(link, player);
       tell(line === null && tag === null ? null : { line, tag });
     },
     /** Shows nothing, for a body with no hands before it: one outdoors. */

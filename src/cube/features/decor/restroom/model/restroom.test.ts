@@ -34,7 +34,7 @@ const BLOCKS = 60;
 /** The most quads a restroom is made of: far over any other room's, since a closed one is drawn alone. */
 const MOST_QUADS = 2600;
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const found = traits(planted.seed);
 

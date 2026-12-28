@@ -199,7 +199,6 @@ export const IDLE: Beings = {
   whereabouts: nothing,
   parted: nothing,
   isHunted: () => false,
-  isStoodBy: () => false,
   sins: () => 0,
   ignite: nothing,
   release: nothing,

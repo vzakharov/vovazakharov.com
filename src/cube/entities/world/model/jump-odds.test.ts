@@ -5,9 +5,9 @@ import { jumpOdds } from './jump-odds';
 import { maze } from './maze';
 import { planted } from './planted';
 import { portalCount, PORTALS } from './portal-counts';
-import { portalNumbered, portalTarget } from './portals';
+import { ledTo } from './portals';
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 describe('jumpOdds', () => {
   it('is what the portals of a floor do, minute after minute', () => {
@@ -17,13 +17,7 @@ describe('jumpOdds', () => {
       for (let at = 0; at < tries; at += 1) {
         // Spread over the whole floor: its numbers run head by head, band by band.
         const number = (BigInt(at) * portalCount(n)) / BigInt(tries);
-        const target = portalTarget(
-          rolled,
-          portalNumbered(rolled, n, number),
-          1,
-          at * PORTALS.periodMs,
-        );
-        const m = target?.room.n;
+        const m = ledTo(rolled, { n, number }, at * PORTALS.periodMs)?.n;
         if (m !== undefined && m !== n) led.set(m, (led.get(m) ?? 0) + 1);
       }
       for (const [m, odds] of jumpOdds(n)) {
