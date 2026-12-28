@@ -6,13 +6,13 @@
 import path from 'node:path';
 
 import { TEST_FILE } from '../../../eslint/masd-graph.ts';
-import { importedBy, sliceOf, unitsOf, within } from '../slice-graph.ts';
-
-/** The unit's own child a file in it is under, or the unit where it is under none. */
-const partOf = (file: string, unit: string): string => {
-  const [first = '', ...rest] = path.relative(unit, file).split(path.sep);
-  return rest.length === 0 ? unit : path.join(unit, first);
-};
+import {
+  childOf,
+  importedBy,
+  sliceOf,
+  unitsOf,
+  within,
+} from '../slice-graph.ts';
 
 /** The folders holding a sub-slice, which `files` tell of. */
 const unitsCut = (files: readonly string[]): Set<string> =>
@@ -43,7 +43,7 @@ export function strays(files: readonly string[]): string[] {
       : [...(imports.get(file) ?? [])].filter(
           (to) => within(to, unit) && !TEST_FILE.test(to),
         );
-    const parts = new Set(met.map((other) => partOf(other, unit)));
+    const parts = new Set(met.map((other) => childOf(other, unit) ?? unit));
     const isOfWhole = parts.has(unit) || parts.size > 1;
     if (isOfWhole) return [];
     const [part] = parts;

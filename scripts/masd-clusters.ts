@@ -45,6 +45,7 @@ import { isPublicApi } from '../eslint/masd-graph.ts';
 import { appFiles } from './lib/import-graph.ts';
 import { carriesMarker } from './lib/masd-marker.ts';
 import {
+  childOf,
   cutGain,
   edgesWithin,
   importsOf,
@@ -60,12 +61,6 @@ type Cluster = {
   members: readonly string[];
   shared: readonly string[];
   gain: number;
-};
-
-/** The folder right below `unit` a file sits in, or the file itself at its root. */
-const partOf = (file: string, unit: string): string => {
-  const [first = '', ...rest] = path.relative(unit, file).split(path.sep);
-  return rest.length > 0 ? path.join(unit, first) : file;
 };
 
 /**
@@ -213,7 +208,8 @@ function unitClusters(
       : rest.length > 1 && piecesOf(rest, imports).length === 1;
   };
 
-  const parts = Map.groupBy(members, (file) => partOf(file, unit));
+  const partOf = (file: string) => childOf(file, unit) ?? file;
+  const parts = Map.groupBy(members, partOf);
   const candidates: Cluster[] = [];
   for (const root of roots) {
     if (doors.has(root) || isPublicApi(root) || !idom.has(root)) {
@@ -224,9 +220,7 @@ function unitClusters(
       cluster.size < 2 ||
       !leavesUnit(cluster, root) ||
       [...cluster].every((file) =>
-        (parts.get(partOf(file, unit)) ?? []).every((peer) =>
-          cluster.has(peer),
-        ),
+        (parts.get(partOf(file)) ?? []).every((peer) => cluster.has(peer)),
       ) ||
       carriesMarker(root, 'cluster')
     ) {

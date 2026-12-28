@@ -24,6 +24,12 @@ export type Edge = readonly [string, string];
 export const within = (file: string, directory: string): boolean =>
   file.startsWith(directory + path.sep);
 
+/** The folder right below `unit` a file in it sits in, or none at its root. */
+export function childOf(file: string, unit: string): string | undefined {
+  const [first = '', ...rest] = path.relative(unit, file).split(path.sep);
+  return rest.length === 0 ? undefined : path.join(unit, first);
+}
+
 /** `src/<app>/<layer>/<slice>` of a shipped file in a sliced layer. */
 export function sliceOf(file: string): string | undefined {
   const parts = file.split(path.sep);
