@@ -2,6 +2,13 @@
 -- nearest room of its floor for sale within the new ones, itself where it still
 -- is, and its sign to where that sale hangs it. The rooms of a suite make up one
 -- suite again, in another arrangement.
+--
+-- Nothing here checks that the rows are all the rooms anybody holds: one bought
+-- after they were worked out has no row, and the migration succeeds and leaves
+-- it where it was, for sale or not. That is let be only because the live world
+-- has a single player, the operator, who can hold off buying until the deploy.
+-- With anybody else in it, a migration like this one has to find such a room and
+-- move it too, or not be deployed.
 CREATE TABLE `moved` (`from` text PRIMARY KEY, `to` text NOT NULL, `mount` text NOT NULL);
 --> statement-breakpoint
 INSERT INTO `moved` VALUES

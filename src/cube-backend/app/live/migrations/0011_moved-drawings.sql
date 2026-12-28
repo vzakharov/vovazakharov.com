@@ -1,6 +1,8 @@
 -- Each drawing pinned within the walls the world had before maze 2568062 goes,
 -- strokes and all, to the nearest restroom of its floor within the new ones that
 -- has none.
+-- As with the rooms of 0010, and for its reason, a drawing pinned since the rows
+-- were worked out has no row, and nothing here says so.
 CREATE TABLE `moved` (`from` text PRIMARY KEY, `to` text NOT NULL);
 --> statement-breakpoint
 INSERT INTO `moved` VALUES
