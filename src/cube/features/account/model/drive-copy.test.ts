@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { z } from 'zod';
 
+<<<<<<< HEAD
 import { pack, unpack } from '@/cube/shared/console';
 import { type Kept, keptCopySchema } from '@/cube/shared/keeping';
+=======
+import { pack } from '@/cube/shared/console';
+import type { Kept } from '@/cube/shared/keeping';
+>>>>>>> origin/main
 import {
   ANNA,
   freshBrowser,
@@ -16,13 +20,20 @@ import type { Opener } from '@/cube/entities/player';
 
 import { markOf } from './cube-key';
 import { driveCopy, type DriveState } from './drive-copy';
-import { type FakeGoogle, fakeGoogle, REFRESH } from './google.test-kit';
+import { united } from './drive-union';
+import {
+  type FakeGoogle,
+  fakeGoogle,
+  REFRESH,
+  roomsInDrive,
+} from './google.test-kit';
 
 const KEY = 'k'.repeat(43);
 const NEW_KEY = 'n'.repeat(43);
 
 const NONE: Kept = { seen: [], switches: [] };
 
+<<<<<<< HEAD
 /** The rooms the Drive copy has, by how far along they are. */
 async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
   const text = folder.get('local-kept.json');
@@ -32,6 +43,8 @@ async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
   return seen.map(({ x }) => Number(x)).toSorted((a, b) => a - b);
 }
 
+=======
+>>>>>>> origin/main
 const inDrive = async (kept: Kept): Promise<string> =>
   JSON.stringify({ kept: await pack(kept) });
 
@@ -45,9 +58,10 @@ async function annasPage(rooms: readonly number[] = []) {
   const keeping = await pageOf(ANNA);
   await keeping.see(rooms.map((x) => room(x)));
   const states: DriveState[] = [];
-  const copy = driveCopy(keeping, (state) => {
+  const tell = (state: DriveState): void => {
     states.push(state);
-  });
+  };
+  const copy = driveCopy(keeping, tell, united);
   return { keeping, copy, states };
 }
 

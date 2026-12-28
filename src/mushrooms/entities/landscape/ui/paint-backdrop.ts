@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 
-import type { Random } from '@/mushrooms/shared/lib/random';
-import { onPixels, type Span, SUPERSAMPLE } from '@/mushrooms/shared/ui';
+import { pick } from '@/kernel/shared/lib/collections';
+import type { Random } from '@/kernel/shared/lib/mulberry32';
+
+import { type Span, SUPERSAMPLE } from '@/mushrooms/shared/ui';
 import {
   DEPTHS,
   type Following,
@@ -17,6 +19,7 @@ import {
   bake,
   type Baking,
   type Picture,
+  spreadOver,
   TILE,
 } from './bake-picture';
 import { type BrowBlade, browBlades, drawBrow } from './brow';
@@ -254,12 +257,11 @@ export function paintBackdrop(
       offsets: columns.map(({ x }) => x - how.span.left),
     };
   };
-  const [glowLeft, glowRight] = onPixels(
-    glowSpan.left,
-    glowSpan.left + glowSpan.across,
+  const aglow = spreadOver(
+    [glowSpan.left, glowSpan.left + glowSpan.across],
+    [0, nearHills],
     ratio,
   );
-  const [, glowBottom] = onPixels(0, nearHills, ratio);
   const rays = sun.r * SUN_RAY_REACH + SUN_MARGIN;
   const outer = Math.max(...rings);
   const wash = turning('wash', {
@@ -271,19 +273,13 @@ export function paintBackdrop(
   }
   // A repaint keeps how strongly the rainbow showed; a new one starts unseen.
   const rainbowAlpha = existing?.rainbow.columns[0]?.alpha ?? 0;
-  const [archLeft, archRight] = onPixels(
-    arch.x - arch.r - arch.band,
-    arch.x + arch.r + arch.band,
-    ratio,
-  );
-  const [archTop, archBottom] = onPixels(
-    arch.y - arch.r - arch.band,
-    arch.y,
-    ratio,
-  );
+  const reach = arch.r + arch.band;
   const rainbow = turning('rainbow', {
-    span: { left: archLeft, across: archRight - archLeft },
-    rows: { top: archTop, bottom: archBottom },
+    ...spreadOver(
+      [arch.x - reach, arch.x + reach],
+      [arch.y - reach, arch.y],
+      ratio,
+    ),
     sources: [rainbowLayer],
   });
   for (const column of rainbow.columns) column.setAlpha(rainbowAlpha);
@@ -295,13 +291,12 @@ export function paintBackdrop(
     }),
     duskSky: baked('duskSky', existing?.duskSky, {
       span: screen,
-      rows: { top: 0, bottom: glowBottom },
+      ...pick(aglow, 'rows'),
       sources: [duskSkyLayer],
     }),
     stars,
     glow: turning('glow', {
-      span: { left: glowLeft, across: glowRight - glowLeft },
-      rows: { top: 0, bottom: glowBottom },
+      ...aglow,
       sources: [glowLayer],
     }),
     sun: turning('sun', {

@@ -1,4 +1,5 @@
-import { mulberry32 } from '@/mushrooms/shared/lib/random';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import { OPENING_EYE } from '@/mushrooms/shared/world';
 import { grownOn } from '@/mushrooms/entities/mushroom/index.node-safe';
 

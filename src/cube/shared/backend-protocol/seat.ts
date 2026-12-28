@@ -8,6 +8,10 @@ import { roomKeySchema } from './presence';
  */
 export const ARCADE_KEY = 'arcade';
 
+/** The key of the machine that is `ordinal` among those of the room of key `room`. */
+export const machineIn = (room: string, ordinal: number): string =>
+  `${room}/${String(ordinal)}`;
+
 /** The key of the room machine `machine` stands in; null for one at the arcade. */
 export const roomOfMachine = (machine: string): string | null =>
   machine === ARCADE_KEY ? null : machine.slice(0, machine.lastIndexOf('/'));

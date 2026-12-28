@@ -89,7 +89,7 @@ describe('a being that is over with its quarry', () => {
   });
 
   it('goes back into no portal it has just come out of', () => {
-    for (const x of [1_000_000n, 3_000_000n, 9_000_000n]) {
+    for (const x of [2_000_000n, 3_000_000n, 5_000_000n]) {
       const stood = standsIn({ n: 27, x, y: 77n });
       const stage = staged([killerOf(stood)], () => false);
       const { through, back } = passed(stage, 'homing');

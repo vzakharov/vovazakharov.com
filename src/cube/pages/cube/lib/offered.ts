@@ -10,21 +10,38 @@ import {
   roomKey,
   type Takeable,
 } from '@/cube/entities/world';
-import { askedOf, type Player, type Pressed } from '@/cube/features/player';
+import type { WorldLink } from '@/cube/features/link';
+import {
+  askedOf,
+  isReady,
+  type Player,
+  type Pressed,
+} from '@/cube/features/player';
 
-import type { Drawable, Tag, Tagged } from './matches-prompt';
+import type { Charge, Drawable, Tag, Tagged } from './matches-prompt';
 import type { Put } from './piles';
+import { taxToo } from './tax-too';
 
 /** What a press would take or pin, or a match set alight, and why it would not, if anything stands in its way. */
 export type Offered = Tagged & {
   why: Extract<Denial, 'short' | 'no-box' | 'full' | 'no-sheet'> | null;
 };
 
-/** What a press at `find` would take for a player with `purse`; `priced` is an offer of what a tag says, if they can pay it. */
+/** `taxToo` of a press costing `price`, for the player `link` tells of. */
+const taxWith = ({ owed, purse }: WorldLink, price: number): number | null =>
+  taxToo(owed(), purse()?.balance ?? null, price);
+
+/** An offer the world would turn down, which takes no tax either. */
+const refused = (charge: Charge, why: Offered['why']): Offered => ({
+  tag: { ...charge, tax: null },
+  why,
+});
+
+/** What a press at `find` would take for a player with `purse`; `priced` is an offer of a charge, if they can pay it. */
 function takenFrom(
   find: Takeable,
   purse: Purse | null,
-  priced: (tag: Tag) => Offered,
+  priced: (charge: Charge) => Offered,
 ): Offered {
   if (find.as === 'haunted-sheet') {
     const on = find.as;
@@ -34,7 +51,7 @@ function takenFrom(
     const on = find.isWelcome === true ? 'first-pen' : find.kind;
     return priced({ on, price: priceOf(...purchaseOfPen(find)) });
   }
-  const tagged = (count: number): Tag => ({
+  const charged = (count: number): Charge => ({
     on:
       find.isWelcome === true
         ? 'welcome'
@@ -45,28 +62,45 @@ function takenFrom(
   });
   const got = purse === null ? null : pocketed(purse.matchboxes, find);
   return typeof got === 'string'
-    ? { tag: tagged(find.matches), why: got }
-    : priced(tagged(got?.gained ?? find.matches));
+    ? refused(charged(find.matches), got)
+    : priced(charged(got?.gained ?? find.matches));
 }
 
-/** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
+/** What the world of `link` offers `player`'s hands, `at` what they are, null where they ask nothing of it. */
 export function offeredTo(
+  link: WorldLink,
   { pose: { n } }: Player,
   { aim, target }: Pressed,
-  purse: Purse | null,
 ): Offered | null {
-  const priced = (tag: Tag): Offered => {
-    const isShort = purse !== null && purse.balance < tag.price;
-    return { tag, why: isShort ? 'short' : null };
+  const purse = link.purse();
+  const priced = (
+    charge: Charge,
+    tax = taxWith(link, charge.price),
+  ): Offered => {
+    const isShort = purse !== null && purse.balance < charge.price + (tax ?? 0);
+    return { tag: { ...charge, tax }, why: isShort ? 'short' : null };
   };
-  if (target !== null)
-    return priced({ on: 'arson', price: priceOf('mannequin', n) });
+  if (target !== null) {
+    // To strike the match takes the tax, so it goes before the fine.
+    const tax = taxWith(link, 0);
+    return priced({ on: 'arson', price: priceOf('mannequin', n) }, tax);
+  }
   if (aim?.at === 'pin') {
-    const tag: Tag = { on: 'pin', price: priceOf('drawing', n) };
+    const charge: Charge = { on: 'pin', price: priceOf('drawing', n) };
     const isBare = purse?.sheets.length === 0;
-    return isBare ? { tag, why: 'no-sheet' } : priced(tag);
+    return isBare ? refused(charge, 'no-sheet') : priced(charge);
   }
   return aim?.at === 'find' ? takenFrom(aim.find, purse, priced) : null;
+}
+
+/** The tag of a match `player` would strike, which there is only where that has them pay a tax. */
+export function strikingTag(
+  link: WorldLink,
+  { act, match }: Player,
+): Tag | null {
+  if (act !== null || match === null || !isReady(match)) return null;
+  const tax = taxWith(link, 0);
+  return tax === null ? null : { on: 'strike', price: 0, tax };
 }
 
 /** What taking `find` asks of the world. */

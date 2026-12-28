@@ -1,6 +1,7 @@
+import type { Random } from '@/kernel/shared/lib/mulberry32';
 import type { WithId } from '@/kernel/shared/typings';
 
-import { pick, type Random } from '@/mushrooms/shared/lib/random';
+import { pick } from '@/mushrooms/shared/lib/random';
 import {
   classOf,
   type FlowerColour,

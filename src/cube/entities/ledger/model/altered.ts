@@ -7,6 +7,8 @@ import type {
   WithSold,
 } from '@/cube/shared/backend-protocol';
 
+import { type Deeds, deedsIn } from './deeds';
+
 /** What players have changed of what goes on in rooms by itself, each by `roomKey`. */
 export type Meddled = {
   /**
@@ -102,8 +104,8 @@ export type Held = {
 /** Rooms bought, by `roomKey`, each where its sign hung. */
 export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
 
-/** All a player has: what they have about them, and the rooms they bought. */
-export type Purse = Held & { holdings: Holdings };
+/** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
+export type Purse = Held & { holdings: Holdings; deeds: Deeds };
 
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {
@@ -126,5 +128,6 @@ export function purseOf(ledger: Ledger, player: string): Purse {
         .filter(({ owner }) => owner === player)
         .map(({ room, mount }) => [room, mount]),
     ),
+    deeds: deedsIn(entries, player),
   };
 }

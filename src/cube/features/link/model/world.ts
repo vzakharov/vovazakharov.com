@@ -218,6 +218,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     altered: () => told.altered,
     isSignedIn: () => account.identity() !== null,
     purse: () => told.purse,
+    owed: () => told.owed,
     death: () => told.death,
     ask,
     onChange: (listener) => heardBy(listeners, listener),

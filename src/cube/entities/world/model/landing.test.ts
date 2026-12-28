@@ -7,7 +7,7 @@ import { isLanding, landingsSeen } from './landing';
 import { maze } from './maze';
 import { type Room, roomKey } from './room';
 
-const walls = mazeDoored(maze('8675309'));
+const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
 
 const top: Room = { n: 1, x: 0n, y: 0n };
 const quarter = { qx: 1, qy: 0 } as const;

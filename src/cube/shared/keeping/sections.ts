@@ -3,8 +3,10 @@ import { z } from 'zod';
 const wholeSchema = z.string().regex(/^-?\d+$/u);
 
 /**
- * What a record of the map is of: a room, the east or south wall of it, that
- * wall opened or found to be a portal, or the room stood in.
+ * What a record of the map is of: a room seen, or stood in; the east or south
+ * side of it looked at; or a door there the player opened, or looked through
+ * while holding it open. A door found to be a portal, as older maps have it, is
+ * one opened.
  */
 const WHATS = [
   'room',
@@ -14,6 +16,8 @@ const WHATS = [
   'south-opened',
   'east-portal',
   'south-portal',
+  'east-crossed',
+  'south-crossed',
   'walked',
 ] as const;
 
@@ -33,10 +37,15 @@ export const SWITCHES = ['map', 'run'] as const;
 
 export type SwitchName = (typeof SWITCHES)[number];
 
+<<<<<<< HEAD
 /** A switch, and when it was last set, in milliseconds since the epoch. */
 const switchSchema = z.strictObject({
+=======
+/** A switch, null for one put back to its default, and when it was last set, in milliseconds since the epoch. */
+const SWITCH = z.strictObject({
+>>>>>>> origin/main
   name: z.enum(SWITCHES),
-  on: z.boolean(),
+  on: z.boolean().nullable(),
   at: z.number(),
 });
 
@@ -90,6 +99,15 @@ export const newTo = (theirs: Kept, mine: Kept): Kept => ({
     ({ name }) => name,
     ({ at }, than) => at > than.at,
   ),
+});
+
+/** `kept` once it has taken `gained`, what `newTo` found new to it. */
+export const taking = (kept: Kept, gained: Kept): Kept => ({
+  seen: [...kept.seen, ...gained.seen],
+  switches: [
+    ...fresh(kept.switches, gained.switches, ({ name }) => name),
+    ...gained.switches,
+  ],
 });
 
 export const isEmpty = (kept: Kept): boolean =>

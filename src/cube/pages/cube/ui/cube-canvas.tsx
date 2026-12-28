@@ -6,7 +6,6 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { SignKind } from '@/cube/entities/world';
 import { Atlas } from '@/cube/features/atlas';
 import {
   AccountDialog,
@@ -15,7 +14,6 @@ import {
 import { useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { backToMenu } from '../lib/start';
 import { ArcadeTouch } from './arcade-touch';
@@ -25,15 +23,13 @@ import { FrameRate } from './frame-rate';
 import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
+import { HungLines } from './hung-lines';
 import { Inventory } from './inventory';
+import { MAPPED } from './mapped';
 import { MatchCount } from './match-count';
-import { MatchboxRow } from './matchbox-row';
-import type { PillPrompt } from './pill-prompt';
-import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
 import { SheetInHand } from './sheet-in-hand';
-import { SpentLine, type WithTold } from './spent-line';
-import { ToldLine } from './told-line';
+import type { WithTold } from './spent-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -42,13 +38,14 @@ import { useInventory } from './use-inventory';
 import { useLots } from './use-lots';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
+import { useReach } from './use-reach';
 import { useSceneReads } from './use-scene-reads';
 import { useSheet } from './use-sheet';
 import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
 import { Veil } from './veil';
 import { walk } from './walk';
-import type { Walk, Way } from './walk-contract';
+import type { Walk } from './walk-contract';
 
 /** Puts away nothing, before the first render has something to. */
 const NOTHING_OPEN = (): void => undefined;
@@ -98,17 +95,10 @@ export function CubeCanvas({
   const [failure, setFailure] = useState<Error | null>(null);
   const [missing, setMissing] = useState(false);
   const [lost, setLost] = useState(false);
-  // Set every frame, which re-renders only on a new floor or reach: React
-  // drops a set to the value the state already holds.
+  // Set every frame, which renders anew only on a new floor, as in `useReach`.
   const [floor, setFloor] = useState<number | null>(null);
-  /** The kind of the sign in reach, if one is. */
-  const [inReach, setInReach] = useState<SignKind | null>(null);
-  /** Whether the hand would open a closed door. */
-  const [door, setDoor] = useState(false);
-  /** What a press does where the body stands, a sign in reach aside. */
-  const [way, setWay] = useState<Way | QualityWay | null>(null);
-  const [pill, setPill] = useState<PillPrompt | null>(null);
-  const [matches, setMatches] = useState<MatchesPrompt | null>(null);
+  const sceneRef = useRef<Walk | null>(null);
+  const { pressing, pill, matches, hooks: reachHooks } = useReach(sceneRef);
   const { isHandsUp, out, presses, lower, hooks: boxHooks } = useMatchboxes();
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
@@ -142,8 +132,7 @@ export function CubeCanvas({
   } = useAccount(hold);
   const viewer = held.identity?.id ?? null;
   const told = useTold();
-  const { altered, purse, gift } = told;
-  const sceneRef = useRef<Walk | null>(null);
+  const { altered, purse } = told;
   const lots = useLots(altered, viewer, sceneRef);
   const whose = { ...pick(altered, 'sold'), viewer };
   const { open: openOffer, sale } = useOffer(whose, denials, hold);
@@ -186,13 +175,7 @@ export function CubeCanvas({
             setFloor,
             setFailure,
             setMissing,
-            setInReach,
-            setDoor,
-            setWay: (next) => {
-              setWay(sceneRef.current?.hinted(next) ?? next);
-            },
-            setPill,
-            setMatches,
+            ...reachHooks,
             ...boxHooks,
             ...sheetHooks,
             openInventory,
@@ -231,6 +214,7 @@ export function CubeCanvas({
     setDying,
     cover,
     lift,
+    reachHooks,
     boxHooks,
     sheetHooks,
   ]);
@@ -240,11 +224,14 @@ export function CubeCanvas({
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
   /** Whether the player is at an arcade machine, which no map then covers. */
-  const isSeated = way === 'leave';
+  const isSeated = pressing.way === 'leave';
   const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = floor !== null && !paused;
+  /** Whether nothing the player opened is over the walk. */
+  const isUncovered = offer === null && !inventoryOpen;
+  const prompt = isUncovered ? matches : null;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -278,26 +265,20 @@ export function CubeCanvas({
         )}
         {touch && free && !paused && (
           <CornerButtons
-            copy={{
-              ...pick(tapped, 'menu'),
-              inventory: inventoryCopy.title,
-            }}
+            copy={{ ...pick(tapped, 'menu'), inventory: inventoryCopy.title }}
             {...{ onMenu }}
             onInventory={openOwnInventory}
           />
         )}
         <FrameRate {...timed} />
-        <ToldLine
-          {...{ gift }}
-          isHome={visit.start?.ashore === null}
-          copy={toldCopy}
-          onThanked={world.thanked}
-        />
-        {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
         {isSeated ? (
           touch && <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
         ) : (
-          <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+          <Atlas
+            {...{ here, lots, touch, ...MAPPED }}
+            copy={hints.atlas}
+            onWhole={lower}
+          >
             {isPlaying && (
               <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
             )}
@@ -316,10 +297,18 @@ export function CubeCanvas({
             )}
           </Atlas>
         )}
-        <Hint
-          prompt={offer === null && !inventoryOpen ? matches : null}
-          isTaxRead={isRead && offer === null && !inventoryOpen}
+        <HungLines
+          {...{ prompt, isRead }}
+          isTaxRead={isRead && isUncovered}
           onBack={goOn}
+          isHome={visit.start?.ashore === null}
+          copy={hints.matches}
+          {...pick(offerCopy, 'cubles', 'andTax')}
+          told={toldCopy}
+          {...{ boxes, presses, out }}
+        />
+        <Hint
+          line={prompt?.line ?? null}
           {...{ pill, isHandsUp, isSeated }}
           copy={hints}
           {...pick(offerCopy, 'cubles')}
@@ -331,11 +320,8 @@ export function CubeCanvas({
             if (!isHeld()) sceneRef.current?.order('away');
           }}
         >
-          {offer === null
-            ? pressHint(hints, { inReach, atDoor: door, way })
-            : ''}
+          {offer === null ? pressHint(hints, pressing) : ''}
         </Hint>
-        <MatchboxRow {...{ boxes, presses, out }} />
         {touch && !toldControls && free && (
           <TouchControls
             copy={controls}
@@ -379,7 +365,7 @@ export function CubeCanvas({
         {...sheetShown}
         {...{ denials }}
         copy={jotterCopy}
-        {...pick(offerCopy, 'cubles')}
+        {...pick(offerCopy, 'cubles', 'andTax')}
         onPin={() => {
           sceneRef.current?.pin();
         }}

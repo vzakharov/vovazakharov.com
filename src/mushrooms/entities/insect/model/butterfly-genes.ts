@@ -1,11 +1,11 @@
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import {
   between,
   countFrom,
   geneFrom,
   type GeneRanges,
-  mulberry32,
   pick,
-  type Random,
 } from '@/mushrooms/shared/lib/random';
 
 import type { FourWinged, InsectBody, OfKind } from './insect';

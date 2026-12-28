@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { nextLevel, pixelRatio, QUALITIES } from './quality';
+import { nextLevel, pixelRatio, QUALITIES } from './quality-levels';
 
 describe('pixelRatio', () => {
   it('draws at the screen ratio at high', () => {

@@ -39,7 +39,7 @@ const crownOf = (draw: number): number =>
 async function corners() {
   const holeOf = await holesOf(planted, [FLOOR_ONE]);
   const setting = settingOf(
-    mazeDoored(maze(planted.seed)),
+    mazeDoored(maze(planted)),
     traits(planted.seed),
     FLOOR_ONE,
     holeOf(FLOOR_ONE),

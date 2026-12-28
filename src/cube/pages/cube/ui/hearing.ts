@@ -36,8 +36,8 @@ import {
 
 import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
+import { rolledTraits } from '../lib/room-held';
 import type { Body } from '../lib/visitors';
-import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
 import { type Telephone, telephone } from './telephone';
 

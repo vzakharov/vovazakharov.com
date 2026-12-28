@@ -82,7 +82,7 @@ export class World {
           this.#tell(account, news);
         },
       }),
-      ...pick(this.#beings, 'ignite', 'isStoodBy'),
+      ...pick(this.#beings, 'ignite'),
       ledger: this.#ledger,
       struck: new Map(),
       owed: new Map(),

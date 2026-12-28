@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 
+import { mergeKept } from './database';
 import {
   ANNA,
   BORIS,
@@ -11,6 +12,7 @@ import {
   roomsOf,
 } from './fake-browser';
 import { openKeeping } from './keeping';
+import { type Kept, newTo, taking } from './sections';
 
 beforeEach(() => {
   freshBrowser();
@@ -92,16 +94,67 @@ describe('merging another copy in', () => {
     page.set('map', false);
     page.set('run', false);
     mock.timers.reset();
-    await page.merge(ANNA, {
+    const merged = await mergeKept(ANNA, {
       seen: [room(1), room(2)],
       switches: [
         { name: 'map', on: true, at: 999 },
         { name: 'run', on: true, at: 1001 },
       ],
     });
+    assert.ok(merged !== null);
+    assert.deepEqual(merged.held.seen, [room(1)]);
+    assert.deepEqual(merged.gained.seen, [room(2)]);
+    page.gain(ANNA, merged.gained.switches);
     assert.deepEqual(await roomsOf(page), [1, 2]);
     assert.equal(page.isOn('map'), false);
     assert.equal(page.isOn('run'), true);
+  });
+
+  it('takes a later return to the default over an earlier setting, and not an older one', async () => {
+    mock.timers.enable({ apis: ['Date'], now: 1000 });
+    const page = await pageOf(ANNA);
+    page.set('map', true);
+    page.set('run', true);
+    mock.timers.reset();
+    const merged = await mergeKept(ANNA, {
+      seen: [],
+      switches: [
+        { name: 'map', on: null, at: 1001 },
+        { name: 'run', on: null, at: 999 },
+      ],
+    });
+    assert.ok(merged !== null);
+    page.gain(ANNA, merged.gained.switches);
+    assert.equal(page.isOn('map'), null);
+    assert.equal(page.isOn('run'), true);
+    const next = await pageOf(ANNA);
+    assert.equal(next.isOn('map'), null);
+    next.set('run', null);
+    assert.equal(next.isOn('run'), null);
+  });
+
+  it('leaves each thing once in a copy that takes what is new to it', () => {
+    const kept: Kept = {
+      seen: [room(1)],
+      switches: [
+        { name: 'map', on: true, at: 1 },
+        { name: 'run', on: true, at: 5 },
+      ],
+    };
+    const other: Kept = {
+      seen: [room(1), room(2)],
+      switches: [
+        { name: 'map', on: false, at: 2 },
+        { name: 'run', on: false, at: 4 },
+      ],
+    };
+    assert.deepEqual(taking(kept, newTo(kept, other)), {
+      seen: [room(1), room(2)],
+      switches: [
+        { name: 'run', on: true, at: 5 },
+        { name: 'map', on: false, at: 2 },
+      ],
+    });
   });
 
   it('drops what it is given, but a switch set again since', async () => {

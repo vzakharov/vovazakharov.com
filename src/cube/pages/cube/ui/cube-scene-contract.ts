@@ -82,6 +82,9 @@ export type CubeOptions = Building &
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
   };
 
+/** What a frame meter reads of a loop: how many frames it has drawn so far. */
+export type Counted = { frames: () => number };
+
 /** Rebuilds the mesh once the world has changed what it draws. */
 export type Refreshing = { refresh: () => void };
 
@@ -89,4 +92,9 @@ export type Refreshing = { refresh: () => void };
  * The play hook's calls, which the page also drives itself; the GPU's time per
  * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
-export type CubeScene = ScenePlay & Drawing & Hinting & Charting & Refreshing;
+export type CubeScene = ScenePlay &
+  Drawing &
+  Counted &
+  Hinting &
+  Charting &
+  Refreshing;

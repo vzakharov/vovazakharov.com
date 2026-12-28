@@ -2,7 +2,7 @@ import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { cutKind, isPassable } from './doorways';
+import { isPassable } from './doorways';
 import type { RolledMaze } from './maze';
 import { portalAt } from './portals';
 import {
@@ -55,7 +55,7 @@ function onlyWayIn(rolled: RolledMaze, room: Room): Step | null {
     if (!isRoom(room.n, beside.x, beside.y)) continue;
     const wall = wallAcross(room, step);
     const { n, x, y, isEast } = wall;
-    const kind = cutKind(rolled, n, {
+    const kind = rolled.cutKind(n, {
       across: isEast ? 'east' : 'south',
       x,
       y,

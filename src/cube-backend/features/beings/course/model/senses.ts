@@ -32,7 +32,7 @@ export type WithSenses = { senses: Senses };
 
 /** The planted world as a being knows it. */
 export function sensed(showerIn: ShowerIn, showerFloor: number): Senses {
-  const rolled = maze(planted.seed);
+  const rolled = maze(planted);
   return {
     rolled,
     walls: mazeDoored(rolled),
