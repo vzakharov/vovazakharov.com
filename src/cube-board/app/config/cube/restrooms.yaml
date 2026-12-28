@@ -2,7 +2,7 @@ items:
   - id: z-restrooms
     type: zone
     updated: [2026-12-25T08:00:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 1700, purple]
+    box: [10450, 15800, 3306, 2220, purple]
     icon: 🚽
     text: 'Being built: restrooms, and drawings that come alive on their walls'
   - id: restroom-img-first-pen
@@ -56,6 +56,7 @@ items:
   - id: restroom-places
     type: sticky
     updated: [2026-12-28T23:00:00.000Z, agent:cube]
+    fresh: true
     box: [11298, 16430, 380, green]
     icon: 🧻
     text: 'Restrooms used to be only where you’d look for one: the school, the pool, the metro. “Kinda annoying for a player who has no idea,” said Vova, so now one dead end in every hundred is a restroom, whatever the floor. The first four have none'
@@ -95,3 +96,17 @@ items:
     box: [13102, 16950, 626]
     src: images/restroom-sheets.webp
     text: '“We must be able to hold as many sheets as we want,” said Vova. The blank ones make one pile, and each drawing lies by itself'
+  - id: restroom-img-clocks
+    type: image
+    updated: [2026-12-28T23:20:00.000Z, agent:cube]
+    fresh: true
+    box: [10478, 17470, 626]
+    src: images/restroom-clocks.webp
+    text: 'Every restroom has a clock now, and no two run alike: from 10 to 32 times too fast. “Some clocks have to go backwards, the more likely the lower the floor,” said Vova, so on the deepest floor every other one does'
+  - id: restroom-img-twitch
+    type: image
+    updated: [2026-12-28T23:20:01.000Z, agent:cube]
+    fresh: true
+    box: [11134, 17470, 626]
+    src: images/restroom-twitch.webp
+    text: 'One second of a pinned drawing at night, by its restroom’s clock. The lines start to twitch about two hours before dark, and the paper and the pin don’t move. Nothing gets out of it yet'
