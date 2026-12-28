@@ -1,6 +1,5 @@
 import type { Sized } from '@/kernel/shared/typings';
 
-import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import type { WithDeeds } from '@/cube/entities/ledger';
 import {
@@ -28,7 +27,7 @@ import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
-import { fadesIn, litIn } from '../model/lit';
+import { DOORWAY_DRAWN, fadesIn, litIn } from '../model/lit';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
   type Drawn,
@@ -80,8 +79,8 @@ const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
 /**
- * A wall along the square at `(left, top)`, the doorway where the cube cuts
- * it: a door only seen, one opened, or a portal found by opening it.
+ * A wall along the square at `(left, top)`, its doorway where `DOORWAY_DRAWN`
+ * has it: a door only seen, one opened, or a portal found by opening it.
  */
 function side(
   context: CanvasRenderingContext2D,
@@ -104,13 +103,15 @@ function side(
     context.lineTo(...point(to));
     context.stroke();
   };
+  // Past the corner by half its width, to fill it with the wall it meets there.
+  const past = context.lineWidth / 2 / size;
   if (kind === 'wall') {
-    stroke(0, 1, palette.wall);
+    stroke(-past, 1 + past, palette.wall);
     return;
   }
-  const { from, to } = DOORWAY_CUT;
-  stroke(0, from, palette.wall);
-  stroke(to, 1, palette.wall);
+  const { from, to } = DOORWAY_DRAWN;
+  stroke(-past, from, palette.wall);
+  stroke(to, 1 + past, palette.wall);
   stroke(from, to, DOORWAY_COLOURS[kind](palette));
 }
 
@@ -246,7 +247,7 @@ function plan(
 ): void {
   light(context, shown, palette);
   context.lineWidth = Math.max(1, across / 10);
-  context.lineCap = 'square';
+  context.lineCap = 'butt';
   for (const { at, ways } of shown) {
     for (const way of ways) {
       const { step, drawn } = way;

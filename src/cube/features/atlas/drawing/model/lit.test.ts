@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { fadesIn, litIn } from './lit';
+import { DOORWAY_DRAWN, fadesIn, litIn } from './lit';
 import type { Trod } from './shown';
 import {
   type Mapped,
@@ -67,6 +67,24 @@ describe('what the map lights of a room', () => {
       SOUTH,
       ROOM,
     ]);
+  });
+
+  it('passes a door through the doorway alone, whole within the light of the rooms', () => {
+    const door: Side = [0, 0, 'south'];
+    const mapped: Mapped = {
+      walked: [
+        [0, 0],
+        [0, 1],
+      ],
+      opened: [door],
+    };
+    const [room, way] = litIn(shown(mapped, [[door, 'door']]), 'walked');
+    assert.ok(room !== undefined && way !== undefined);
+    const doorway = (DOORWAY_DRAWN.to - DOORWAY_DRAWN.from) * SIDE;
+    assert.ok(Math.abs(way.width - doorway) < 1e-9);
+    assert.ok(way.left > room.left);
+    const [end, roomEnd] = [way, room].map(({ left, width }) => left + width);
+    assert.ok(Math.abs((end ?? 0) - (roomEnd ?? 0)) < 1e-9);
   });
 
   it('shows a way as only seen where either of its rooms is', () => {
