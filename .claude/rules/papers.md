@@ -73,13 +73,14 @@ public/papers/            # what the site serves, written by `pnpm content:tex`
 - **arXiv takes the served `<slug>.tex`**, the one text with its references
   inside, packed with the paper's `plots/`, its `generated/*.dat` and its light
   `shots/` at the paths they have in `research/<slug>/`.
-- **Its scanner reads a path without expanding macros**, and reports a file it
-  cannot see named as missing or unused. So in the packed copy `\plot{x}` is
-  written `\input{plots/x}` and `.\scheme.png` is `.light.png`, and the
-  definitions of `\plot` and `\rows`, with their `#1` paths, are left out.
-- **The form takes ASCII**, and an abstract of at most 1,920 characters; a
-  listing that departs from the paper says where in its `arxiv.md`.
+- **Its scanner reads a path without expanding macros**, so it reports a path
+  built by one as missing and the file meant as unused. The packed copy writes
+  `\plot{x}` as `\input{plots/x}` and `.\scheme.png` as `.light.png`, and leaves
+  out the definitions of `\plot` and `\rows`, with their `#1` paths.
+- **The submission form takes ASCII**, and an abstract of at most 1,920
+  characters; a listing that departs from the paper says where in its
+  `arxiv.md`.
 - **The author's account is endorsed for cs.AI and not for cs.NE**, the closer
   fit, so cs.AI is the primary category and cs.NE a cross-listing.
-- **An account submits two new papers a calendar month**, and an announced paper
-  is never removed, only replaced by a new version.
+- **An account submits at most two new papers a calendar month**, and an
+  announced paper is never removed, only replaced by a new version.
