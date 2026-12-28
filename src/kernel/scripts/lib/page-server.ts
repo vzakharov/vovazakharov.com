@@ -2,17 +2,17 @@
  * Where a script's browser loads its pages from: a `next dev` of this run's
  * own, one already up, or a static export.
  *
- * **The PDF print is one user among several.** The scripts that play, shoot and
- * film the games and the clip load their pages from here too, as does
- * `drawInPage`, and no check runs any of them. So what one user alone wants is
- * an option it asks for, as the print asks for `blockScripts`.
+ * **What one user alone wants is an option it asks for**, as the PDF print asks
+ * for `blockScripts`: the scripts that play, shoot and film the games and the
+ * clip load their pages from here too, as does `drawInPage`, and no check runs
+ * any of them.
  *
  * **Only the export shape prints what a deploy publishes.** A dev server agrees
  * with it while nothing hydrates visible text, which is the invariant
  * `.claude/rules/i18n.md` holds — a subtree rendered on the client prints
  * decoration the export never draws, link underlines included, and nothing here
- * can see the difference. So a PDF that ships comes off the export, and the
- * other two shapes are for looking at a page while working on it.
+ * can see the difference. So a PDF that ships comes off the export, and a
+ * print off either of the others is for looking at a page while working on it.
  */
 
 /* eslint-disable no-console -- stdout is the calling script's interface, and
