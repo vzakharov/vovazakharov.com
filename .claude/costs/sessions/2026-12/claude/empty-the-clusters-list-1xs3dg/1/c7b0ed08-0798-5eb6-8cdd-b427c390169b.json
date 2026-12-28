@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 133,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 499839,
-    "cacheReadTokens": 16090176,
-    "outputTokens": 90780,
-    "thinkingTokens": 29865,
-    "responses": 70,
-    "costUsd": 9.032879200000002
+    "inputTokens": 181,
+    "cacheWrite5mTokens": 214231,
+    "cacheWrite1hTokens": 548508,
+    "cacheReadTokens": 21730384,
+    "outputTokens": 110233,
+    "thinkingTokens": 33882,
+    "responses": 95,
+    "costUsd": 12.010679800000002
   },
   "estimate": {
     "at": "2026-12-28T19:03:38.860Z",
@@ -52,39 +52,39 @@
   "url": "https://claude.ai/code/session_016Z4TKohVmA4Jjj9yYHmmj2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T18:48:05.946Z",
-  "lastResponseAt": "2026-12-28T19:21:24.789Z",
+  "lastResponseAt": "2026-12-28T19:28:31.794Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 133,
+    "inputTokens": 159,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 499839,
-    "cacheReadTokens": 16090176,
-    "outputTokens": 90780,
-    "thinkingTokens": 29865,
-    "responses": 70,
-    "costUsd": 9.032879200000002
+    "cacheWrite1hTokens": 548508,
+    "cacheReadTokens": 20257618,
+    "outputTokens": 99524,
+    "thinkingTokens": 31238,
+    "responses": 84,
+    "costUsd": 10.430703600000003
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 22,
+    "cacheWrite5mTokens": 214231,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 1472766,
+    "outputTokens": 10709,
+    "thinkingTokens": 2644,
+    "responses": 11,
+    "costUsd": 1.5799761999999997
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 133,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 499839,
-      "cacheReadTokens": 16090176,
-      "outputTokens": 90780,
-      "thinkingTokens": 29865,
-      "responses": 70,
-      "costUsd": 9.032879200000002
+      "inputTokens": 181,
+      "cacheWrite5mTokens": 214231,
+      "cacheWrite1hTokens": 548508,
+      "cacheReadTokens": 21730384,
+      "outputTokens": 110233,
+      "thinkingTokens": 33882,
+      "responses": 95,
+      "costUsd": 12.010679800000002
     }
   },
   "warnings": [],
@@ -95,19 +95,19 @@
       "compactedFrom": 353483,
       "summaryChars": 16379,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/real-painter/clouds/march/ui/clouds-cirrus.wgsl",
+        "endedAt": "2026-12-28T19:25:58.904Z",
+        "contextTokens": 210806,
         "spend": {
-          "inputTokens": 57,
-          "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 209413,
-          "cacheReadTokens": 5859079,
-          "outputTokens": 36851,
-          "thinkingTokens": 9794,
-          "responses": 29,
-          "costUsd": 3.5843678
+          "inputTokens": 81,
+          "cacheWrite5mTokens": 190082,
+          "cacheWrite1hTokens": 226533,
+          "cacheReadTokens": 8116703,
+          "outputTokens": 47726,
+          "thinkingTokens": 12865,
+          "responses": 42,
+          "costUsd": 5.340858600000001
         }
       },
       "rereads": {
@@ -132,7 +132,7 @@
     ".yml": 0,
     ".txt": 808,
     ".json": -23,
-    ".ts": 1195,
+    ".ts": 1201,
     ".scss": 15,
     ".tsx": 7,
     ".wgsl": 1
