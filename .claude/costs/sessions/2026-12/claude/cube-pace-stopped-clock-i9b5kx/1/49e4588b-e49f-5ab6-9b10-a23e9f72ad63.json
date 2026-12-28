@@ -1,0 +1,135 @@
+{
+  "total": {
+    "inputTokens": 4125,
+    "cacheWrite5mTokens": 1008,
+    "cacheWrite1hTokens": 189646,
+    "cacheReadTokens": 6423032,
+    "outputTokens": 36946,
+    "thinkingTokens": 18530,
+    "responses": 37,
+    "costUsd": 3.5264075399999997
+  },
+  "estimate": {
+    "at": "2026-12-28T21:05:05.816Z",
+    "subjectLine": "fix: the cube's rehearsals draw again while their clock stands still",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "the cause sits between a frame pace and a faked clock, and proving the fix means playing every rehearsal that stops the clock on software WebGPU"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T20:56:21.321Z",
+    "contextTokens": 152212,
+    "spend": {
+      "inputTokens": 7,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 70593,
+      "cacheReadTokens": 266275,
+      "outputTokens": 1623,
+      "thinkingTokens": 87,
+      "responses": 3,
+      "costUsd": 0.6504869999999999
+    }
+  },
+  "sessionId": "49e4588b-e49f-5ab6-9b10-a23e9f72ad63",
+  "branch": "claude/cube-pace-stopped-clock-i9b5kx",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "The cube's scripted rehearsals fail on `main` since \"perf(vova): hold the cube to about 60 fps on faster displays (#306)\", commit ac428f1ef. **Symptom.** `pnpm …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkDjgoDSZGpbKustMiJ",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T20:55:50.068Z",
+  "lastResponseAt": "2026-12-28T21:18:56.706Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 56,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 189646,
+    "cacheReadTokens": 5694295,
+    "outputTokens": 35313,
+    "thinkingTokens": 18530,
+    "responses": 29,
+    "costUsd": 3.3625109999999996
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 1673,
+      "cacheWrite5mTokens": 1008,
+      "cacheWrite1hTokens": 189646,
+      "cacheReadTokens": 6388758,
+      "outputTokens": 35778,
+      "thinkingTokens": 18530,
+      "responses": 32,
+      "costUsd": 3.5252356
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 2452,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 34274,
+      "outputTokens": 1168,
+      "thinkingTokens": 0,
+      "responses": 5,
+      "costUsd": 0.0011719399999999998
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 36,
+    "matched": 28,
+    "matchedTableUsd": 3.2981939999999996,
+    "matchedEventUsd": 3.298193999999999,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 2452,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 34274,
+        "outputTokens": 1168,
+        "thinkingTokens": 0,
+        "responses": 5,
+        "costUsd": 0.0011719399999999998
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1617,
+        "cacheWrite5mTokens": 1008,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 694463,
+        "outputTokens": 465,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.1627246
+      }
+    },
+    "lastAt": "2026-12-28T21:18:47.020Z"
+  },
+  "operatorWords": {
+    "chat": 356,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 14
+  }
+}
