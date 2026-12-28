@@ -15,8 +15,8 @@ A slowed clock misled the pace too: frames looked closer together than
 they were, so a fast GPU drew one refresh in eleven at a tenth of the
 speed, and a rehearsal waiting for new frames could go on with none
 drawn. A rehearsed page now hands out animation frames by its own
-clock, or by the machine's while that stands still, so every frame a
-rehearsal counts is one the cube drew.
+clock, or by the machine's while that stands still, so the cube draws
+at every refresh a rehearsal counts.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
