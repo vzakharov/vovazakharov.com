@@ -1,4 +1,4 @@
-import type { Seeded } from '@/kernel/shared/typings';
+import type { Counted, Seeded } from '@/kernel/shared/typings';
 
 import { SURFACES } from '@/cube/shared/lib/surface';
 import type { Floored, Placed, Quad, Room } from '@/cube/entities/world';
@@ -17,7 +17,7 @@ export type RoomLook = Placed &
   };
 
 /** One floor's run of vertices in a buffer: `count` of them from `firstVertex`. */
-export type FloorRange = Floored & { firstVertex: number; count: number };
+export type FloorRange = Floored & Counted & { firstVertex: number };
 
 /** A vertex buffer, and which run of it belongs to which floor. */
 export type Scenery = { data: ArrayBuffer; ranges: readonly FloorRange[] };

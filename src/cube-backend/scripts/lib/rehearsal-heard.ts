@@ -4,11 +4,12 @@ import type {
   Location,
   News,
   Presence,
+  Seated,
 } from '@/cube/shared/backend-protocol';
 import type { Living } from '@/cube/features/sound';
 
 import { once } from './rehearsal-cues';
-import type { PlayerPage } from './rehearsal-rig';
+import type { PlayerPage } from './rehearsal-page';
 
 /** All `page` has heard of one kind of news. */
 export async function newsOf<Kind extends News['news']>(
@@ -46,7 +47,7 @@ export const sold = async (page: PlayerPage, room: string): Promise<void> =>
   );
 
 /** Whether something heard is of a being's body. */
-export const isOfBeing = (said: News | Presence): said is Presence =>
+export const isOfBeing = (said: News | Seated | Presence): said is Presence =>
   'id' in said && said.id.startsWith('being:');
 
 type Seen = Living & { pose: Location };

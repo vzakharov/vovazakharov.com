@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
+import type { Identity, Opener } from '@/cube/entities/player';
 
 import { forgotten, opened } from './backend';
 import { keepKey, keptKey, markOf } from './cube-key';
@@ -9,7 +10,6 @@ import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
 import { type Grant, grantFor } from './grant';
-import type { Identity, Opener } from './identity';
 import {
   dropWallets,
   remember,
@@ -84,6 +84,9 @@ let booted = false;
 const listeners = new Set<() => void>();
 
 export const heldNow = (): Held => held;
+
+/** The public ID of whoever is signed in; null for nobody. */
+export const playerNow = (): string | null => held.identity?.id ?? null;
 
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);

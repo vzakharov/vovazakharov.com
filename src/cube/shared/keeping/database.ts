@@ -112,18 +112,41 @@ export async function putInto(
   await committed(transaction);
 }
 
-/** Merges `kept` into what `database` has of `owner`; answers what was new to it. */
+/** What a browser `held` of a player, and what it `gained` from another copy of theirs. */
+type Merged = { held: Kept; gained: Kept };
+
+/** Merges `kept` into what `database` has of `owner`. */
 export async function mergeInto(
   database: IDBDatabase,
   owner: Owner,
   kept: Kept,
-): Promise<Kept> {
+): Promise<Merged> {
   const transaction = database.transaction(STORES, 'readwrite');
-  const gained = newTo(await heldOf(transaction, owner), kept);
-  if (isEmpty(gained)) return gained;
-  putIn(transaction, owner, gained);
-  await committed(transaction);
-  return gained;
+  const held = await heldOf(transaction, owner);
+  const gained = newTo(held, kept);
+  if (!isEmpty(gained)) {
+    putIn(transaction, owner, gained);
+    await committed(transaction);
+  }
+  return { held, gained };
+}
+
+/**
+ * Merges `kept` into what this browser has of `owner`, null where it keeps
+ * nothing. Any thread may, telling the page by its `gain`, but only once the
+ * page's `keeps` has settled: until then what older builds kept may be missing.
+ */
+export async function mergeKept(
+  owner: Owner,
+  kept: Kept,
+): Promise<Merged | null> {
+  const database = await openDatabase();
+  if (database === undefined) return null;
+  try {
+    return await mergeInto(database, owner, kept);
+  } finally {
+    database.close();
+  }
 }
 
 /** Makes everything `database` keeps of nobody `owner`'s, merged with theirs. */

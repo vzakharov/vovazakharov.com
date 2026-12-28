@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   endsOf,
@@ -18,7 +19,6 @@ import {
   roomKey,
   stepped,
   STEPS,
-  UNALTERED,
   under,
 } from '@/cube/entities/world';
 
@@ -87,7 +87,7 @@ describe('welcomeIn', () => {
   it('has neither in a room for sale', async () => {
     const rooms = [box.room, pen.room];
     const isEnd = endsOf(await holesOf(planted, [FIRST, ...rooms]));
-    const walls = mazeDoored(maze(planted.seed));
+    const walls = mazeDoored(maze(planted));
     const lots = { ...pick(UNALTERED, 'sold'), viewer: null };
     for (const room of rooms) {
       assert.equal(lotSign(walls, lots, room, isEnd), null);

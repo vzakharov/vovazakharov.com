@@ -6,9 +6,10 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
+import { Cubles } from '@/cube/entities/cuble';
+import type { Holdings } from '@/cube/entities/ledger';
 import {
   calledAs,
-  type Holdings,
   type InRoomOf,
   type Lots,
   roomAt,
@@ -18,18 +19,19 @@ import {
   taxOf,
 } from '@/cube/entities/world';
 import { RoomMap } from '@/cube/features/atlas';
+import { useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
 import { backIn } from '../lib/rising';
 import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
-import { Cubles } from './cubles-mark';
 import footage from './footage.module.scss';
+import { MAPPED } from './mapped';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
+import { TaxToo } from './tax-too';
 import { useAsked, type WithDenials } from './use-asked';
-import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
 type WithOffer = { offer: (typeof COPY)['offer'] };
@@ -223,7 +225,7 @@ export function YourRooms({
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}
-                      {...{ lots }}
+                      {...{ lots, ...MAPPED }}
                       {...pick(shown, 'room')}
                     />
                   </div>
@@ -253,6 +255,10 @@ export function YourRooms({
                         />
                       ),
                     })}
+                    <TaxToo
+                      price={taxOf({ on: 'teleportation' })}
+                      {...pick(offer, 'cubles', 'andTax')}
+                    />
                   </button>
                 )}
                 {refusal !== null && (

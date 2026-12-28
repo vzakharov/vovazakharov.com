@@ -1,4 +1,5 @@
 import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Find,
@@ -7,7 +8,6 @@ import {
   type Pose,
   type Room,
   roomKey,
-  UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
 import { findIn, lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';

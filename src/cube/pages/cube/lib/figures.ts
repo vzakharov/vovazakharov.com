@@ -29,24 +29,6 @@ function assertPositive(value: number, what: string): void {
   }
 }
 
-const COUNT = new Intl.NumberFormat('en-US');
-
-/**
- * A count of cubles, without their mark: grouped in thousands, as
- * `10,000,000`. Cubles come whole, so a fraction or a negative throws.
- */
-export function formatCubles(count: number): string {
-  if (!Number.isSafeInteger(count) || count < 0) {
-    throw new RangeError(`Not a count of cubles: ${count}`);
-  }
-  return COUNT.format(count);
-}
-
-const DAY = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' });
-
-/** The day of `ms`, in milliseconds since the epoch, where the reader is: `January 3`. */
-export const formatDay = (ms: number): string => DAY.format(ms);
-
 const MS_PER_SECOND = 1000;
 
 /**

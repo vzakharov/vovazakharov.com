@@ -1,6 +1,6 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
 
 /** Milliseconds of a frame the rendering may take, and samples a go. */
 const BUDGET = 4;

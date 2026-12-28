@@ -149,7 +149,7 @@ describe('several revenants of one player', () => {
   });
 
   it('go the long way round, seen or not, for one to stand on each side of them', () => {
-    const [x, y] = [307_724n, 355_023n];
+    const [x, y] = [307_736n, 355_009n];
     const quarry = standsIn({ n: 20, x, y }, 0.53, 0.45);
     // The rooms about a crossroad but for the one behind, 28 rooms' walk away.
     const from: Array<[bigint, bigint]> = [

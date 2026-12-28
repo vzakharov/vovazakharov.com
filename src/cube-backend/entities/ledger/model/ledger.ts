@@ -1,4 +1,15 @@
-import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  like,
+  lte,
+  max,
+  notLike,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -13,8 +24,13 @@ import {
   type Gift,
   LOCATION,
   POCKET_PREFIX,
+  type Recorded,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
   STROKES,
   thingOf,
+  type ToldGame,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
@@ -36,6 +52,9 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** What a player has to themselves: their cubles, and all they carry. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
+
+/** The best scores of one game at one machine. */
+type Table = Extract<Entry, { about: 'scores' }>;
 
 const emptyPocket = (player: string): Pocket => ({
   about: 'player',
@@ -79,14 +98,15 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return written;
   };
 
+  /** How `thing` stands; null for one the ledger never heard of. */
+  const standing = (thing: string): Entry | null => {
+    const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
+    return row === undefined ? null : ENTRY.parse(row.entry);
+  };
+
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
-    const row = db
-      .select()
-      .from(entry)
-      .where(eq(entry.thing, thingOf(emptyPocket(account))))
-      .get();
-    const own = row === undefined ? undefined : ENTRY.parse(row.entry);
+    const own = standing(thingOf(emptyPocket(account)));
     return own?.about === 'player' ? own : null;
   };
 
@@ -111,9 +131,34 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       .all()
       .map((row) => ENTRY.parse(row.entry));
 
+  const tables = (): Table[] =>
+    entries(like(entry.thing, `${SCORES_PREFIX}%`)).flatMap((held) =>
+      held.about === 'scores' ? [held] : [],
+    );
+
   return {
     write,
     pocketOf,
+
+    /** The best scores recorded in the game a machine holds, best first. */
+    bestAt: (at: ScoredAt): readonly Recorded[] => {
+      const held = standing(scoresAt(at));
+      return held?.about === 'scores' ? held.best : [];
+    },
+
+    /** The scores recorded in one game, on every machine that has held it. */
+    wonIn: ({ text, version }: ToldGame): Recorded[] =>
+      tables()
+        .filter(
+          (held) => held.text === text && held.version.major === version.major,
+        )
+        .flatMap(({ best }) => best),
+
+    /** The tables of scores with one of `account`'s among them, oldest first. */
+    scoredBy: (account: string): Table[] =>
+      tables().filter(({ best }) =>
+        best.some(({ player }) => player === account),
+      ),
 
     /** Every entry, oldest first. */
     all: (): Entry[] => entries(),

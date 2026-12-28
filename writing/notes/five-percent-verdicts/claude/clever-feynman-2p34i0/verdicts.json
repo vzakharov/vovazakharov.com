@@ -1,0 +1,53 @@
+{
+  "pr": 339,
+  "verdicts": [
+    {
+      "comment": 5065886886,
+      "about": "Have the server tell each page its maze number, so that an outdated tab reloads",
+      "verdict": 0.1,
+      "why": "Turned down: a player strolling through others' walls from an old tab is \"the bugfeature\" to embrace. What was left was a question about the mannequin, whose sentence was unclear."
+    },
+    {
+      "comment": 5069782627,
+      "about": "Move each pinned drawing to the nearest restroom of its floor in the new maze",
+      "verdict": 1,
+      "why": "\"yup\", in the session, with no change to it; the operator went on to ask that their own drawings show on the map too."
+    },
+    {
+      "comment": 5069945569,
+      "about": "Have the whole-floor map name its marks in a row at its foot",
+      "verdict": 0.2,
+      "why": "Put off, \"a problem for another day\": most marks are the consequences of the player's own actions, so players are left to figure them out. The star it called misleading had already been faulted by the operator."
+    },
+    {
+      "comment": 5069782635,
+      "about": "Have world.json list the world's earlier mazes, for old maps to be found by",
+      "verdict": 0.2,
+      "why": "The operator asked to have it exemplified, then why a map should be tied to any version of the maze at all: a record of where they walked needs none. The list went, and with it the need for the field."
+    },
+    {
+      "comment": 5070118872,
+      "about": "Read the map under the seed's name alone, dropping the preview's second one",
+      "verdict": 1,
+      "why": "Taken whole, its cost included: \"forgetting is okay\" of the rooms walked on the preview since 27 December."
+    },
+    {
+      "comment": 5070118876,
+      "about": "Keep a door looked through as a door opened, and drop the separate record",
+      "verdict": 0.3,
+      "why": "Turned down, since beings going through doors must give the player no clues. It pointed at the right record for the wrong reason: a door a being throws open now leaves nothing on the map at all, and the record stays for portals."
+    },
+    {
+      "comment": 5070375809,
+      "about": "Save only what is new to Drive, into a small second file beside the map",
+      "verdict": 0.9,
+      "why": "Taken, for later: \"let's handle in a follow up task once we merge this one\". Nothing in it was turned down; the operator has not said whether the second file or the smaller step beside it is the one to build."
+    },
+    {
+      "comment": 5070963340,
+      "about": "Keep the map's style with the settings that go to Drive and are deleted",
+      "verdict": 0.1,
+      "why": "The premise was turned down: \"isn't 'delete my data' only pertinent to what *we* store? what browser stores is the user's own, no?\" One word that never leaves the browser is not ours to delete, and was graded critical."
+    }
+  ]
+}

@@ -4,8 +4,9 @@ import { describe, it } from 'node:test';
 import type { Clock } from '@/nature/shared/lib/seen';
 
 import { clockAt } from '@/cube/shared/lib/clock';
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
-import { type Setting, UNALTERED } from '@/cube/entities/world';
+import type { Setting } from '@/cube/entities/world';
 
 import {
   BEGAN,

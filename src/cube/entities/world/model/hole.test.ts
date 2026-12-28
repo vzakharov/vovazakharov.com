@@ -66,7 +66,7 @@ async function floorTwoPath(world: World): Promise<number> {
   const [hole] = await scan(world, 2);
   assert.ok(lid && hole);
   return steps(
-    mazeWalls(maze(world.seed)),
+    mazeWalls(maze(world)),
     { n: 2, x: BigInt(lid[2]), y: BigInt(lid[3]) },
     { n: 2, x: BigInt(hole[0]), y: BigInt(hole[1]) },
   );

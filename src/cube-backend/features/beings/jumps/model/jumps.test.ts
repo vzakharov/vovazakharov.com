@@ -9,7 +9,7 @@ import { doorNear } from './jumps';
 
 const SHOWERS = 13;
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 
 /** Rooms strewn over floor `n`. */
 const strewn = (n: number, count: number): Room[] =>

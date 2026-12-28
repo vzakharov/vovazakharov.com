@@ -11,12 +11,13 @@ import {
   type Movement,
   type Presence,
   SCREAM_CARRIES,
+  type Seated,
 } from '@/cube/shared/backend-protocol';
 
-type Send = (event: Presence) => void;
+export type Send = (event: Presence | Seated) => void;
 
 /** The protocol has validated the decimal floor/x/y key. */
-const floorOf = (key: string) => Number.parseInt(key, 10);
+export const floorOf = (key: string) => Number.parseInt(key, 10);
 
 /** How many rooms lie clear between two on one floor, along either axis. */
 const roomsClear = (a = '', b = ''): number =>
@@ -58,6 +59,9 @@ const sees = ({ id, shares }: Viewer, body: Body): boolean =>
 /** Whether `viewer` is told of a being in `room`: in sight, in a picture, or in earshot. */
 const follows = ({ watched, filmed, ear }: Viewer, room: string): boolean =>
   watched.has(room) || filmed.has(room) || (ear !== null && carries(room, ear));
+
+/** What somebody sees of the players' doings on a floor where they do not meet. */
+const NOTHING: ReadonlySet<string> = new Set();
 
 /** A being out in the world, and who knows of it. */
 type Out = { event: Presence; room: string; told: Set<Viewer> };
@@ -187,6 +191,13 @@ export class Rooms {
     }
   }
 
+  /** Tells all who watch the room `key`, on a floor where players meet, of what the player `id` does there. */
+  tell(key: string, id: string, event: Seated): void {
+    for (const viewer of this.#rooms.get(key)?.watching ?? []) {
+      if (viewer.shares && viewer.id !== id) viewer.send(event);
+    }
+  }
+
   /** Whether anyone has the room `key` in sight. */
   seen(key: string): boolean {
     return (this.#rooms.get(key)?.watching.size ?? 0) > 0;
@@ -307,6 +318,8 @@ export class Rooms {
         viewer.filmed = new Set(film);
         this.#catchUp(viewer);
       },
+      /** The rooms it watches the players in, the same set until it watches others. */
+      watched: () => (viewer.shares ? viewer.watched : NOTHING),
       /** Has the body wear `badge` from now on, none for null, and tells those who see it. */
       wear: (badge: string | null) => {
         if ((worn.badge ?? null) === badge) return;

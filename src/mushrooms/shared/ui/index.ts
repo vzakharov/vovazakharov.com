@@ -1,10 +1,4 @@
-export {
-  type AtRatio,
-  faceFrame,
-  onPixels,
-  type Span,
-  SUPERSAMPLE,
-} from './baking';
+export { type AtRatio, faceFrame, type Span, SUPERSAMPLE } from './baking';
 export { type Dusked, hazeTone } from './haze-tone';
 export {
   type CircleFigure,

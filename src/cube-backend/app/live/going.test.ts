@@ -105,7 +105,7 @@ async function hunted() {
   return { world, anna };
 }
 
-/** Has `anna` be away for a day, and back in `room`; the answer is where the world says they left. */
+/** Has `anna` be away for a day, and back in `room`; the answer is what the world welcomed them with. */
 async function backIn(
   { world, anna }: Awaited<ReturnType<typeof hunted>>,
   room: Room,
@@ -115,28 +115,27 @@ async function backIn(
   world.elapse(24);
   const back = await world.signedIn(ANNA);
   await back.stand(room);
-  return { back, left: back.news('welcome')[0]?.left };
+  return { back, welcome: back.news('welcome')[0] };
 }
 
-it('is shut while a revenant stands by, but for a match lit, and asking is no step', async () => {
-  const { world, anna } = await hunted();
-  const { back } = await backIn({ world, anna }, DEEP);
-  const had = back.balance();
-  assert.equal(await back.ask(go), 'stood-by');
-  assert.equal(back.balance(), had);
-  world.elapse(1);
-  assert.deepEqual(back.news('death'), []);
-  // Nor is a step anybody's end by the light of a match.
-  assert.equal(await back.ask({ do: 'take', room: '20/4/3' }), null);
-  assert.equal(await back.ask({ do: 'strike', box: '20/4/3' }), null);
+it('is a way out from a revenant that stands by, where a step is none', async () => {
+  const [stays, goes] = [await hunted(), await hunted()];
+  const { back: doomed } = await backIn(stays, DEEP);
+  await doomed.stand(DEEP, 0.7);
+  stays.world.elapse(1);
+  assert.equal(doomed.news('death').length, 1);
+  const { back } = await backIn(goes, DEEP);
   assert.equal(await back.ask(go), null);
+  goes.world.elapse(1);
+  assert.deepEqual(back.news('death'), []);
 });
 
 it('is open to one hunted from afar, and out of a room of their own', async () => {
   const { world, anna } = await hunted();
   assert.equal(await anna.ask(go), null);
-  const { back, left } = await backIn({ world, anna }, LOT);
-  assert.equal(left, undefined, 'after nobody on a floor without portals');
-  assert.equal(back.news('welcome')[0]?.sins, 1);
+  const { back, welcome } = await backIn({ world, anna }, LOT);
+  assert.equal(welcome?.left?.room, go.room);
+  assert.equal(welcome.isHunted, false, 'nobody on a floor without portals');
+  assert.equal(welcome.sins, 1);
   assert.equal(await back.ask(go), null, 'nothing comes in');
 });

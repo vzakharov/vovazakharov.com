@@ -9,14 +9,19 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { signIn } from '@/cube/features/account';
+import {
+  AccountDialog,
+  type AccountWorded,
+  GoogleButton,
+} from '@/cube/widgets/account-window';
+import { useHeld, useTold } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import { AccountDialog, type AccountWorded } from './account-dialog';
+import { backToMenu } from '../lib/start';
 import { onEscape } from './escape';
-import { GoogleButton } from './google-button';
 import { Sins } from './sins';
 import classes from './start-menu.module.scss';
-import { useHeld } from './use-account';
+import { useHasLeft } from './use-last-place';
 import { useOwnsRooms, type WithTrips, YourRooms } from './your-rooms';
 
 const PRIVACY_PATH = '/legal/privacy';
@@ -28,9 +33,9 @@ type StartMenuProps = WithCopyrightYears &
   AccountWorded &
   WithTrips & {
     menu: (typeof COPY)['menu'];
-    /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
-    onStart: (awake: boolean) => void;
-    /** Given over a walk under way, whose one item goes back to it. */
+    /** Leaves the menu for the walk: on from where the player left, or, before there is such a place, from its waking. */
+    onWalk: () => void;
+    /** Given over a walk under way, to go back to it. */
     onResume?: () => void;
   };
 
@@ -46,17 +51,20 @@ export function StartMenu({
   rooms,
   offer,
   denials,
-  told,
+  told: toldCopy,
   copyrightYears: years,
-  onStart,
+  onWalk,
   onResume,
   onGone,
 }: StartMenuProps) {
   const held = useHeld();
+  const told = useTold();
   const { identity, step } = held;
   const [accountOpen, setAccountOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const ownsRooms = useOwnsRooms();
+  /** Whether there is a walk to go on with, under way or left before. */
+  const goesOn = useHasLeft() || onResume !== undefined;
   const aboutRef = useRef<HTMLDialogElement>(null);
 
   // Over a walk, Escape goes back to it.
@@ -75,19 +83,7 @@ export function StartMenu({
     >
       <h1 className={classes['title']}>{copy.title}</h1>
       <nav className={classes['items']}>
-        {onResume === undefined ? (
-          <>
-            {identity !== null &&
-              item(copy.continue, () => {
-                onStart(true);
-              })}
-            {item(copy.play, () => {
-              onStart(false);
-            })}
-          </>
-        ) : (
-          item(copy.continue, onResume)
-        )}
+        {item(goesOn ? copy.continue : copy.play, onResume ?? onWalk)}
         {identity !== null &&
           ownsRooms &&
           item(rooms.title, () => {
@@ -111,6 +107,8 @@ export function StartMenu({
         opened={accountOpen || step.at !== 'idle'}
         account={held}
         copy={account}
+        owned={told}
+        onLoggedOut={backToMenu}
         {...pick(offer, 'cubles')}
         onClose={() => {
           setAccountOpen(false);
@@ -118,7 +116,8 @@ export function StartMenu({
       />
       {roomsOpen && (
         <YourRooms
-          {...{ rooms, offer, denials, told, onGone }}
+          {...{ rooms, offer, denials, onGone }}
+          told={toldCopy}
           onClose={() => {
             setRoomsOpen(false);
           }}

@@ -76,7 +76,7 @@ const search = (
 
 /** The first restroom of floor 10, laid out as `grain` has it. */
 function restroom(grain: number): Setting {
-  const rolled = maze(planted.seed);
+  const rolled = maze(planted);
   const found = restroomBy(rolled, { n: 10, x: 0n, y: 0n });
   if (found === null) throw new Error('No restroom where one was');
   return {

@@ -18,7 +18,7 @@ import { opens } from './rooms';
 export type SignMount = WallMounted & { onPost: boolean };
 
 /** Whatever has a board, by where the board hangs. */
-export type Mounted = { mount: SignMount };
+type Mounted = { mount: SignMount };
 
 /** A room with a board, and where in it the board hangs. */
 export type Hung = InRoomOf & Mounted;

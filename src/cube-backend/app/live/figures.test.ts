@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { ARCADE_KEY } from '@/cube/shared/backend-protocol';
 import type { Room } from '@/cube/entities/world';
 
 import {
@@ -8,6 +9,7 @@ import {
   DEEP,
   idOf,
   inSight,
+  type Page,
   standing,
   within,
 } from './world.test-kit';
@@ -25,6 +27,45 @@ async function watching(room: Room = DEEP) {
   return { world, anna, boris };
 }
 
+/** Where `page` was told, as it was welcomed, that its player left. */
+const leftOf = (page: Page) => page.news('welcome')[0]?.left;
+
+describe('where a player left, as they are told on coming back', () => {
+  it('is where they last stood, a day and a restart later', async () => {
+    const { world, anna } = await watching();
+    anna.close();
+    world.restart();
+    world.elapse(24);
+    const back = await world.signedIn(ANNA);
+    assert.deepEqual(leftOf(back), within(DEEP));
+    assert.equal(back.news('welcome')[0]?.isHunted, false);
+  });
+
+  it('is nowhere for one new here', async () => {
+    const { anna } = await watching();
+    const [welcome] = anna.news('welcome');
+    assert.equal(welcome?.left, undefined);
+    assert.equal(welcome?.isAshore, undefined);
+  });
+
+  it('is the island for one last out there, whether or not they still are', async () => {
+    const { world, anna } = await watching();
+    await anna.hear(JSON.stringify({ pose: within(DEEP), ashore: true }));
+    const beside = await world.signedIn(ANNA);
+    anna.close();
+    const after = await world.signedIn(ANNA);
+    for (const page of [beside, after]) {
+      assert.equal(leftOf(page), undefined);
+      assert.equal(page.news('welcome')[0]?.isAshore, true);
+    }
+  });
+
+  it('is where another page of theirs has them walking', async () => {
+    const { world } = await watching();
+    assert.deepEqual(leftOf(await world.signedIn(ANNA)), within(DEEP));
+  });
+});
+
 describe('the figure of a player who is away', () => {
   it('stands where they left, under an id that is nothing of theirs', async () => {
     const { anna, boris } = await watching();
@@ -37,13 +78,28 @@ describe('the figure of a player who is away', () => {
     assert.notEqual(id, ANNA);
   });
 
-  it('waits for the last of their pages to go', async () => {
+  it('waits for the last page they walk on to go', async () => {
     const { world, anna, boris } = await watching();
     const other = await world.signedIn(ANNA);
+    await other.stand(DEEP);
+    const [, body] = inSight(boris).keys();
     anna.close();
-    assert.equal(inSight(boris).size, 0);
+    assert.deepEqual([...inSight(boris).keys()], [body]);
     other.close();
-    assert.equal(inSight(boris).size, 1);
+    const now = [...inSight(boris).keys()];
+    assert.equal(now.length, 1);
+    assert.notEqual(now[0], body);
+  });
+
+  it('is there while they are at the arcade, on a page that walks nowhere', async () => {
+    const { world, anna, boris } = await watching();
+    const arcade = await world.signedIn(ANNA);
+    await arcade.sit({ seat: 'take', machine: ARCADE_KEY });
+    anna.close();
+    const figures = [...inSight(boris).keys()];
+    assert.equal(figures.length, 1);
+    arcade.close();
+    assert.deepEqual([...inSight(boris).keys()], figures);
   });
 
   it('is there again when the world wakes', async () => {

@@ -1,11 +1,11 @@
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { Emptied } from '@/cube/entities/ledger';
 import {
   type Ajar,
   beyondOf,
   doorFrame,
-  type Emptied,
   type Facing,
   farSideOf,
   type Pose,
@@ -27,7 +27,12 @@ import {
   type Meshed,
   type RoomsInView,
 } from './cube-mesh';
+<<<<<<< HEAD
 import { turningIn } from './going-on';
+=======
+import { cctvQuadsIn } from './going-on';
+import { readyAhead } from './maze-ahead';
+>>>>>>> origin/main
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -87,8 +92,16 @@ export function createPortalView({
   let building: string | null = null;
   let pending = Promise.resolve();
 
-  const show = async (key: string, way: Facing, far: Facing): Promise<void> => {
-    const frame = poseIn(roomBeyond(far));
+  const show = async (
+    key: string,
+    way: Facing,
+    far: Facing,
+    epochMs: number,
+  ): Promise<void> => {
+    const beyond = roomBeyond(far);
+    const frame = poseIn(beyond);
+    await readyAhead(beyond, epochMs);
+    if (building !== key) return;
     const mesh = await build(frame, copy, lots(), null, far);
     const rooms = mesh.faces(null, emptied());
     // The far floor's own shader too, which the eye sees through on arrival.
@@ -112,7 +125,7 @@ export function createPortalView({
       const key = `${wayKey(way)}>${wayKey(far)}`;
       if (shown?.key !== key && building !== key) {
         building = key;
-        pending = show(key, way, far).catch(onError);
+        pending = show(key, way, far, epochMs).catch(onError);
       }
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);

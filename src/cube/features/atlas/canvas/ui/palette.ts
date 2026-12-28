@@ -1,7 +1,10 @@
 /**
  * The map's colours, as the stylesheet names them: `floor` a room walked,
  * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
- * the border of rooms the player bought, `theirs` of ones somebody else did.
+ * the border of rooms the player bought, `theirs` of ones somebody else did,
+ * `seam` the line between two rooms open to each other, `paper` the light parts
+ * of the marks, whose dark ones are `wall`, `scribble` what is drawn on the sheet
+ * that marks a drawing, and `score` the mark of a score.
  */
 export type Palette = Record<
   | 'fog'
@@ -14,7 +17,11 @@ export type Palette = Record<
   | 'own'
   | 'theirs'
   | 'me'
-  | 'walker',
+  | 'walker'
+  | 'seam'
+  | 'paper'
+  | 'scribble'
+  | 'score',
   string
 >;
 
@@ -35,5 +42,9 @@ export function paletteOf(element: Element): Palette {
     theirs: read('theirs'),
     me: read('me'),
     walker: read('walker'),
+    seam: read('seam'),
+    paper: read('paper'),
+    scribble: read('scribble'),
+    score: read('score'),
   };
 }

@@ -1,10 +1,10 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { NearPortals } from '@/cube/features/happenings';
+import type { World } from '@/cube/features/link';
 
 import { keepTrack, type Track, visitorAt } from '../lib/visitors';
 import type { Rooms } from '../lib/watching';
 import { bodiesDrawn, type InView } from './bodies-drawn';
-import type { World } from './world';
 
 /**
  * The beings in the rooms a picture shows, wherever the player is: `world` is

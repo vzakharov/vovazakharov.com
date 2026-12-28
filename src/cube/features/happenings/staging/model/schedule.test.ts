@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { roomKey, UNALTERED } from '@/cube/entities/world';
+import { UNALTERED } from '@/cube/entities/ledger';
+import { roomKey } from '@/cube/entities/world';
 
 import { BEGAN, settingOf } from '../../setting.test-kit';
 import { mannequinIn, playing } from './schedule';

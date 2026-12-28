@@ -1,20 +1,15 @@
 import assert from 'node:assert/strict';
 
-export const TEST_RATE = 48_000;
+import { peakOf } from '@/sound/shared/signal';
 
-/** The loudest sample of `samples`. */
-export function peak(samples: Float32Array): number {
-  let most = 0;
-  for (const sample of samples) most = Math.max(most, Math.abs(sample));
-  return most;
-}
+export const TEST_RATE = 48_000;
 
 /** Fails unless every sample of `samples` is finite and inside ±1, and some is heard. */
 export function assertAudible(samples: Float32Array): void {
   assert.ok(samples.length > 0);
   assert.ok(samples.every((sample) => Number.isFinite(sample)));
   assert.ok(samples.every((sample) => Math.abs(sample) <= 1));
-  assert.ok(peak(samples) > 0.01, `too quiet: ${peak(samples)}`);
+  assert.ok(peakOf(samples) > 0.01, `too quiet: ${peakOf(samples)}`);
 }
 
 /** Fails if any two of `sounds` are the same samples. */

@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import type { Ending } from '@/kernel/shared/typings';
+
 import {
   GOOGLE_GRANT,
   GOOGLE_PATH,
@@ -15,7 +17,7 @@ const REVOKE = 'https://oauth2.googleapis.com/revoke';
 const MARGIN_MS = 60_000;
 
 /** The player's Drive opened by `bearer`, till the moment `endsAt`. */
-export type Pass = { bearer: string; endsAt: number };
+export type Pass = Ending & { bearer: string };
 
 /**
  * What a sign-in ends in: the player's Drive open for an hour or so, and the

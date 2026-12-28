@@ -10,12 +10,12 @@
 import type * as Phaser from 'phaser';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Random } from '@/kernel/shared/lib/mulberry32';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { distanceBetween } from '@/mushrooms/shared/lib/geometry';
 import { smooth } from '@/mushrooms/shared/lib/motion';
-import type { Random } from '@/mushrooms/shared/lib/random';
 import {
   behindHills,
   browDistance,

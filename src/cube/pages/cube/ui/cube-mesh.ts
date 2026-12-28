@@ -1,18 +1,16 @@
 import type { WithOnError } from '@/kernel/shared/typings';
 
+import type { Emptied } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
-  type Emptied,
   faces,
   type Facet,
   type Facing,
   type Find,
-  type HoleOf,
-  holesOf,
   type Hung,
   inPlace,
   type InRoomOf,
@@ -40,20 +38,17 @@ import {
   type Room,
   roomKey,
   type Setting,
-  settingOf,
   type Sight,
   sight,
   type Sign,
   signPost,
   signsSeen,
-  slabRooms,
   times,
-  traits,
   type Vec3,
-  withBelow,
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
+<<<<<<< HEAD
 import {
   type Cctv,
   cctvsIn,
@@ -65,12 +60,18 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
+=======
+import { type Cctv, cctvsIn, type PinSpot } from '@/cube/features/decor';
+>>>>>>> origin/main
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
+import { heldIn, rolledTraits, type RoomHeld } from '../lib/room-held';
 import { roomLooks } from '../lib/room-look';
+import { throughHoles } from '../lib/rooms-about';
+import { standingIn, type WithMachines } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
 import { badgeBoards } from './badge-board';
@@ -130,10 +131,16 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques` and `pinned`, those and the drawings hanging at an instant, the
+<<<<<<< HEAD
  * settings of the rooms whose happenings it shows, and the cameras and the
  * restrooms' clocks hung in them.
+=======
+ * settings of the rooms whose happenings it shows, and the cameras hung and the
+ * arcade machines standing in them.
+>>>>>>> origin/main
  */
 export type Mesh = Viewed &
+  WithMachines &
   KnownOfRooms &
   WithBoards & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
@@ -156,9 +163,8 @@ export type Selling = WithLots & { copy: SignCopy };
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
 
-const rolled = maze(planted.seed);
+const rolled = maze(planted);
 const walls = mazeDoored(rolled);
-export const rolledTraits = traits(planted.seed);
 
 const pillarOf = (n: number): number => themeOf(n).pillar;
 
@@ -237,15 +243,15 @@ const lyingQuads = (thing: Find | LyingPen): Quad[] => {
     : matchQuads(matchAt(at, 1), 1, room);
 };
 
-/** What each room of `settings` holds by `held`, by `roomKey`, those that hold nothing left out. */
+/** What each room of `held` has by `thingOf`, by `roomKey`, those that have none left out. */
 const byRoom = <T>(
-  settings: readonly Setting[],
-  held: (setting: Setting) => T | null,
+  held: readonly RoomHeld[],
+  thingOf: (room: RoomHeld) => T | null,
 ): Map<string, T> =>
   new Map(
-    settings.flatMap((setting) => {
-      const thing = held(setting);
-      return thing === null ? [] : [[roomKey(setting.room), thing]];
+    held.flatMap((room) => {
+      const thing = thingOf(room);
+      return thing === null ? [] : [[roomKey(room.setting.room), thing]];
     }),
   );
 
@@ -271,11 +277,7 @@ export async function build(
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);
-  const holeAbove = await holesOf(planted, slabRooms(seen));
-  const full = withBelow(seen, holeAbove);
-  const holeBelow = await holesOf(planted, full.below);
-  const holeOf: HoleOf = (room) =>
-    room.n > pose.n ? holeBelow(room) : holeAbove(room);
+  const { view: full, holeOf } = await throughHoles(seen, pose.n);
   const signed = signsSeen(walls, lots, full, holeOf);
   const onFloor = new Map(
     signed
@@ -289,22 +291,18 @@ export async function build(
   );
   const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
-  const settings = [...full.near, ...full.below].map((room) =>
-    settingOf(walls, rolledTraits, room, holeOf(room)),
-  );
-  const things = settings.flatMap((setting) =>
-    inPlace(
-      furnish(setting, themeOf(setting.room.n).decor),
-      placed(pose, setting.room),
-    ),
-  );
   const welcome = await plantedWelcome();
-  const finds = byRoom(settings, (setting) => lyingIn(setting, welcome));
-  const pens = byRoom(settings, (setting) =>
-    penLyingIn(setting, finds.get(roomKey(setting.room)) ?? null, welcome),
+  const held = [...full.near, ...full.below].map((room) =>
+    heldIn(room, holeOf, welcome),
   );
-  const known = byRoom(settings, (setting) => setting);
-  const pins = byRoom(settings, pinSpotIn);
+  const settings = held.map(({ setting }) => setting);
+  const things = held.flatMap(({ setting, stood }) =>
+    inPlace(stood.quads, placed(pose, setting.room)),
+  );
+  const finds = byRoom(held, ({ find }) => find);
+  const pens = byRoom(held, ({ pen }) => pen);
+  const known = byRoom(held, ({ setting }) => setting);
+  const pins = byRoom(held, ({ pin }) => pin);
   /** The quads of what is `lying` in each room, but in those it is `gone` from. */
   const left = (
     lying: ReadonlyMap<string, Find | LyingPen>,
@@ -363,6 +361,9 @@ export async function build(
     pinIn: (room) => pins.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    machines: held.flatMap(({ setting, stood }) =>
+      standingIn(setting, stood.cabinets, pose, lookOf),
+    ),
     cctvs: cctvsIn(walls, lots, full.near),
     clocks: settings.flatMap((setting) => restroomClockIn(setting) ?? []),
     rooms: new Map(

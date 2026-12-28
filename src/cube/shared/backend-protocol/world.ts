@@ -15,7 +15,9 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * one of theirs, in a restroom with `strokes` on it. `go` takes the player to
  * a room of theirs, wherever they are, and `back` to where they were before a
  * tax still `owed`. `risen` says the player has watched their death through;
- * `free` gives cubles, where the server's world is a preview.
+ * `free` gives cubles, where the server's world is a preview. `record` puts the
+ * score of the play they were last at on the machine they sit at, whether it
+ * was lost or got up from.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({
@@ -42,6 +44,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
   NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
+  NUMBERED.extend({ do: z.literal('record') }),
 ]);
 
 export type Command = z.infer<typeof COMMAND>;
@@ -71,8 +74,11 @@ const DENIALS = [
   'too-far',
   'dead',
   'not-yours',
-  'stood-by',
   'not-here',
+  /** What was played came to no score: it goes on, or was no such game. */
+  'no-score',
+  /** The machine has as many better scores as it holds. */
+  'no-place',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];
@@ -128,6 +134,23 @@ export type Gift = z.infer<typeof GIFT>;
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
+/** Where somebody left: in the cube, or out on the island. */
+export const LAST_PLACE = z.union([LOCATION, z.literal('ashore')]);
+
+export type LastPlace = z.infer<typeof LAST_PLACE>;
+
+const LEAVING = z.object({
+  /** Where in the cube the player left. */
+  left: LOCATION.optional(),
+  /** Whether a being hunts them, and so waits for a step off `left`. */
+  isHunted: z.boolean().optional(),
+  /** Whether they left out on the island. */
+  isAshore: z.boolean().optional(),
+});
+
+/** How a player left, as they are told on coming back: nothing for one who has never been here. */
+export type Leaving = z.infer<typeof LEAVING>;
+
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
@@ -154,8 +177,7 @@ export const NEWS = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
-    /** Where the player left, where a being that hunts them stands by. */
-    left: LOCATION.optional(),
+    ...LEAVING.shape,
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),

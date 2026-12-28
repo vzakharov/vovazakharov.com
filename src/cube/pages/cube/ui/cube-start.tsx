@@ -2,16 +2,13 @@
 
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
+import type { AccountWorded } from '@/cube/widgets/account-window';
+
 import type COPY from '../config/messages/en.json';
-import {
-  type Start,
-  startsItself,
-  writeAwake,
-  writeNowhere,
-} from '../lib/start';
+import { type Start, startsItself, writeNowhere } from '../lib/start';
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
-import { useDeathFirst } from './use-death-first';
+import { useWelcome } from './use-welcome';
 import { Veil } from './veil';
 
 const onHashChange = (onChange: () => void): (() => void) => {
@@ -34,8 +31,12 @@ const menuFirst = (): boolean => false;
  * The static HTML is the menu; a URL saying where the walk starts passes it
  * by, at hydration or once its fragment changes, and so does the player's death.
  */
-export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
+export function CubeStart(
+  copy: typeof COPY & AccountWorded & WithCopyrightYears,
+) {
   const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
+  /** Whether the menu's first button was pressed, the walk waiting till it is known where it goes on from. */
+  const [pressed, setPressed] = useState(false);
   const [chosen, setChosen] = useState(false);
   const [paused, setPaused] = useState(false);
   /** Where the player's last trip to a room of theirs came out. */
@@ -45,10 +46,11 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
     setChosen(true);
     setPaused(false);
   }, []);
-  const asking = useDeathFirst(onDeath, isWalking);
-  const onStart = (awake: boolean) => {
-    if (awake) writeAwake();
-    setChosen(true);
+  const { awaitsDeath, awaitsPlace } = useWelcome(onDeath, isWalking);
+  const isDue = pressed && !isWalking;
+  if (isDue && !awaitsPlace) setChosen(true);
+  const onWalk = () => {
+    setPressed(true);
   };
   const onGone = (start: Start) => {
     writeNowhere();
@@ -56,8 +58,8 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
     setChosen(true);
     setPaused(false);
   };
-  if (asking) return <Veil veiled="loading" copy={copy.veil} />;
-  if (!isWalking) return <StartMenu {...copy} {...{ onStart, onGone }} />;
+  if (awaitsDeath || isDue) return <Veil veiled="loading" copy={copy.veil} />;
+  if (!isWalking) return <StartMenu {...copy} {...{ onWalk, onGone }} />;
   return (
     <>
       <CubeCanvas
@@ -70,7 +72,7 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
       {paused && (
         <StartMenu
           {...copy}
-          {...{ onStart, onGone }}
+          {...{ onWalk, onGone }}
           onResume={() => {
             setPaused(false);
           }}

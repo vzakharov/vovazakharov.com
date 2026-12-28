@@ -33,7 +33,9 @@ re-exports a Worker's handler and its Durable Object classes beside a
   in the wrong file: it moves to a file of its own or to its one reader, never
   copied to both sides.
 - **`pnpm masd:clusters`** (`scripts/masd-clusters.ts`) — no cluster inside a
-  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices").
+  slice or sub-slice that would make a sub-slice of its own (§ "Sub-slices"),
+  save in the units `scripts/masd-clusters-allowlist.json` lists as owed a cut.
+  Never add one.
 - **`pnpm check:poison`** (`scripts/poison-check.ts`) — across whole import
   chains, which `boundaries` judges one import at a time: no `'use client'` file
   reaches `server-only` or an `index.no-browser.ts`, and no script entry run
@@ -274,8 +276,11 @@ as `shared/config` is.
   of its own. What sits outside it enters by those barrels, `index.test-only.ts`
   for test code (`vova/sub-slice-entry`); inside it, relative imports reach
   anything.
-- **A unit holding a sub-slice holds only sub-slices**, its barrels and tests at
-  its root: the rest of it is a sub-slice too, named for its noun.
+- **A unit holding a sub-slice holds only sub-slices** and its barrels at its
+  root: the rest of it is a sub-slice too, named for its noun. Test code stays
+  there only for the unit as a whole — a test that enters by the unit's own
+  barrel or uses two of its parts, a kit two parts' tests share. Any other sits
+  beside what it covers.
 - **`check:masd` and `masd:clusters` decide when a sub-slice is earned, cut or
   promoted**, and each failure says what to do, including when to ask the
   operator for a `masd-disable` marker. A cluster drawn from the graph can still

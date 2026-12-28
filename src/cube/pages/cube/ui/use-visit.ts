@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { world } from '@/cube/widgets/session';
+
 import { backFrom, fallenAt } from '../lib/rising';
-import { type Start, startOf, writeNowhere } from '../lib/start';
-import { world } from './use-world';
+import { type Start, startOf, writeAwake, writeNowhere } from '../lib/start';
+import { leftNow } from './use-last-place';
 
 /** A walk: from `start`, or, given none, from its URL; `opens`, the page's first. */
 export type Visit = { start: Start | null; opens: boolean };
@@ -25,11 +27,16 @@ export async function startOfVisit(
   query: URLSearchParams,
 ): Promise<Start | null> {
   if (given !== null) return given;
-  const { death, left } = world.told();
+  const { death, isHunted } = world.told();
   if (death !== null) return fallenAt(death);
+  const left = opens ? leftNow() : null;
   const start = await startOf(query, globalThis.location.hash.slice(1));
   if (start === null) return null;
-  const from = left === null || !opens ? start : backFrom(start, left);
+  const back = left === null ? start : backFrom(start, left, isHunted);
+  const isUntold = opens && back.ashore !== null && world.told().left === null;
+  const from: Start = isUntold ? { ...back, isUntold } : back;
+  // Loaded again, the page goes straight on with a walk past its waking.
+  if (from.ashore === 'awake') writeAwake();
   return opens && isReloaded() ? from : { ...from, isArrival: true };
 }
 
