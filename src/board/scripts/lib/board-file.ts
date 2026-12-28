@@ -257,12 +257,17 @@ export function decodeBoard(text: string, kind: FileKind = 'board'): Item[] {
   return items;
 }
 
-const Mark = FileItem.pick({ id: true, updated: true, fresh: true });
-export type Mark = z.infer<typeof Mark>;
+const markSchema = fileItemSchema.pick({
+  id: true,
+  updated: true,
+  fresh: true,
+});
+export type Mark = z.infer<typeof markSchema>;
 
 /** Every item's mark and nothing else, so a file an older schema wrote still reads. */
 export const decodeMarks = (text: string): Mark[] =>
-  z.object({ items: z.array(Mark) }).parse(parseDocument(text).toJS()).items;
+  z.object({ items: z.array(markSchema) }).parse(parseDocument(text).toJS())
+    .items;
 
 /** The board's title, from its own file. */
 export const decodeTitle = (text: string): string =>

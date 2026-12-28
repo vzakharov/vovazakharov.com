@@ -7,17 +7,17 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
 
-const Copies = z.record(
+const copiesSchema = z.record(
   z.string().regex(/^[\da-f]{12}$/),
   z.string().regex(/^https:\/\/claude\.ai\/artifact\/[\w-]+$/),
 );
-type Copies = z.infer<typeof Copies>;
+type Copies = z.infer<typeof copiesSchema>;
 
 export const copiesFile = (board: string): string =>
   path.join(path.dirname(board), 'copies.json');
 
 export const parseCopies = (text: string): Copies =>
-  Copies.parse(JSON.parse(text));
+  copiesSchema.parse(JSON.parse(text));
 
 export const accountKey = (organization: string): string =>
   createHash('sha256').update(organization).digest('hex').slice(0, 12);
