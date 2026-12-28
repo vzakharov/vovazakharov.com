@@ -8,13 +8,13 @@ import {
   roomKey,
   stepped,
 } from '../../room';
-import type { Doored, HoleOf, View } from '../../wall';
+import {
+  type Doored,
+  furnishedRooms,
+  type HoleOf,
+  type View,
+} from '../../wall';
 import type { Placed } from './frame';
-<<<<<<< HEAD:src/cube/entities/world/model/sale.ts
-import type { HoleOf } from './hole';
-=======
-import { walledRooms } from './geometry';
->>>>>>> origin/main:src/cube/entities/world/place/model/sale.ts
 import { isLanding } from './landing';
 import {
   boardFacets,
@@ -25,12 +25,6 @@ import {
   sidesOf,
   type SignMount,
 } from './mount';
-<<<<<<< HEAD:src/cube/entities/world/model/sale.ts
-import type { Facet, Quad } from './quad';
-import { type InRoomOf, type Room, roomKey, stepped } from './room';
-import { furnishedRooms, type View } from './rooms';
-=======
->>>>>>> origin/main:src/cube/entities/world/place/model/sale.ts
 
 /**
  * What a sign says: a room for sale, one for sale that adjoins a room the

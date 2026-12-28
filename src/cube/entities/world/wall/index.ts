@@ -10,6 +10,7 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { calledAs } from './model/called-as';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -73,6 +74,7 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
+  furnishedRooms,
   opens,
   parent,
   ringsFrom,

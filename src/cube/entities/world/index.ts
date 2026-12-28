@@ -45,46 +45,9 @@ export {
 export {
   arrivedHome,
   arrivedOn,
-<<<<<<< HEAD
-  lookingOut,
-  type WayOut,
-  wayOut,
-} from './model/arrival';
-export { calledAs } from './model/called-as';
-export { type Shut, shutOf } from './model/chart';
-export {
-  type Ajar,
-  doorFrame,
-  doorLeaf,
-  DOORWAY_CLEAR,
-  DOORWAY_DEEP,
-  type Facing,
-  fromOtherSide,
-  leafLine,
-} from './model/door';
-export {
-  type Doored,
-  type Doors,
-  doorSides,
-  EXIT,
-  type Laid,
-  mazeDoored,
-  wallsAround,
-  withOpen,
-} from './model/doorway';
-export {
-  type Find,
-  type Gifted,
-  type Left,
-  pocketed,
-  purchaseOf,
-} from './model/find';
-export {
-=======
   boardFacets,
   type BoardShape,
   closedSides,
->>>>>>> origin/main
   descend,
   DROP,
   type Eastward,
@@ -97,103 +60,9 @@ export {
   HOLE_SIDE,
   type Hung,
   type HungFlat,
-<<<<<<< HEAD
-  type SignMount,
-} from './model/mount';
-export { ownPen, ownSheet } from './model/own';
-export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
-export { PEN_SHAPES } from './model/pen-build';
-export { FIRST_PEN, inkOf } from './model/pen-ink';
-export { pillQuads } from './model/pill';
-export { plant } from './model/plant';
-export { planted, plantedWord } from './model/planted';
-export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
-export {
-  type Beyond,
-  beyondOf,
-  carried,
-  farSideOf,
-  isBeyond,
-  isPortal,
-  maintenanceOf,
-  pastDoorway,
-  roomBeyond,
-  wayThrough,
-} from './model/portal';
-export { hasPortals, PORTALS } from './model/portal-counts';
-export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { portalLaw, portalsOf, squaresLedTo } from './model/portals';
-export type {
-  EyeRaised,
-  Gazing,
-  GroundPose,
-  Heading,
-  InRoom,
-  Located,
-  Pose,
-  Posed,
-  Spotted,
-  Standing,
-  Stationed,
-  ThingAt,
-  WallMounted,
-} from './model/pose';
-export {
-  BOX_IN_MATCHES,
-  type Levy,
-  priceOf,
-  type Purchase,
-  taxOf,
-} from './model/price';
-export {
-  blended,
-  box,
-  face,
-  type Facet,
-  facet,
-  forward,
-  minus,
-  plus,
-  type Quad,
-  squared,
-  UP,
-  type WithQuads,
-} from './model/quad';
-export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
-export {
-  type Cell,
-  type Floored,
-  type InRoomOf,
-  isRoom,
-  type Room,
-  roomAt,
-  roomKey,
-  type Sided,
-  type Step,
-  stepped,
-  STEPS,
-} from './model/room';
-export { roomNumber } from './model/room-number';
-export {
-  furnishedRooms,
-  opens,
-  parent,
-  ringsFrom,
-  seenFrom,
-  type Sight,
-  sight,
-  slabRooms,
-  straightSteps,
-  type View,
-  withBelow,
-} from './model/rooms';
-export {
-  endsOf,
-=======
   inPlace,
   type InSetting,
   isLanding,
->>>>>>> origin/main
   isSold,
   isViewers,
   landingsSeen,
@@ -228,7 +97,6 @@ export { portalLaw, portalsOf, squaresLedTo } from './portal';
 export {
   blended,
   box,
-  calledAs,
   type Cell,
   type DoorWall,
   type EastOrSouth,
@@ -323,6 +191,7 @@ export {
   alongOf,
   type Beyond,
   beyondOf,
+  calledAs,
   carried,
   decodeAddress,
   type Doored,
@@ -341,6 +210,7 @@ export {
   floorsOf,
   fromHole,
   fromOtherSide,
+  furnishedRooms,
   type Hatched,
   holeMiddle,
   type HoleOf,

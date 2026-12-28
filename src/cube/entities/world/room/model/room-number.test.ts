@@ -1,17 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-<<<<<<< HEAD:src/cube/entities/world/model/room-number.test.ts
-import { numbered } from './doorways.test-kit';
-import { DEEPEST_FLOOR } from './maze-dice';
-import { roomNumber } from './room-number';
-import { parent } from './rooms';
-=======
 import { DEEPEST_FLOOR } from '../../maze';
+import { numbered } from '../../maze/index.test-only';
 import { parent } from '../../wall';
-import type { Room } from './room';
-import { calledAs, roomNumber } from './room-number';
->>>>>>> origin/main:src/cube/entities/world/room/model/room-number.test.ts
+import { roomNumber } from './room-number';
 
 describe('roomNumber', () => {
   it('counts every room of a floor once, from 1', () => {
