@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 119,
+    "inputTokens": 123,
     "cacheWrite5mTokens": 211114,
-    "cacheWrite1hTokens": 231208,
-    "cacheReadTokens": 12820708,
-    "outputTokens": 55968,
-    "thinkingTokens": 18780,
-    "responses": 61,
-    "costUsd": 6.589211600000002
+    "cacheWrite1hTokens": 233911,
+    "cacheReadTokens": 13408337,
+    "outputTokens": 56712,
+    "thinkingTokens": 18806,
+    "responses": 63,
+    "costUsd": 6.743257400000003
   },
   "estimate": {
     "at": "2026-12-28T08:52:56.271Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKC2boCmwdveX5J7ii1",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T08:46:42.059Z",
-  "lastResponseAt": "2026-12-28T09:03:24.209Z",
+  "lastResponseAt": "2026-12-28T09:12:42.036Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 91,
+    "inputTokens": 95,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 231208,
-    "cacheReadTokens": 10520401,
-    "outputTokens": 36510,
-    "thinkingTokens": 9789,
-    "responses": 46,
-    "costUsd": 4.6843082
+    "cacheWrite1hTokens": 233911,
+    "cacheReadTokens": 11108030,
+    "outputTokens": 37254,
+    "thinkingTokens": 9815,
+    "responses": 48,
+    "costUsd": 4.838354000000001
   },
   "subagents": {
     "inputTokens": 28,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 119,
+      "inputTokens": 123,
       "cacheWrite5mTokens": 211114,
-      "cacheWrite1hTokens": 231208,
-      "cacheReadTokens": 12820708,
-      "outputTokens": 55968,
-      "thinkingTokens": 18780,
-      "responses": 61,
-      "costUsd": 6.589211600000002
+      "cacheWrite1hTokens": 233911,
+      "cacheReadTokens": 13408337,
+      "outputTokens": 56712,
+      "thinkingTokens": 18806,
+      "responses": 63,
+      "costUsd": 6.743257400000003
     }
   },
   "warnings": [],
@@ -104,7 +104,7 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 397,
+    ".md": 402,
     ".json": 14,
     ".ts": 533,
     ".tsx": 5
