@@ -1,20 +1,22 @@
-import type { Union, UnionAsked } from './drive-union';
+import { type Union, type UnionAsked, united } from './drive-union';
 
 /** What the worker answers: what came of it, or why nothing did. */
 export type UnionAnswer = Union | { failed: string };
 
 let uniter: Worker | null = null;
 
-/**
- * The page's one worker for this, started at the first call and kept: the next
- * deploy may take its scripts away.
- */
+/** The page's one worker for this, started at the first call and kept. */
 const theUniter = (): Worker =>
   (uniter ??= new Worker(new URL('drive-union-worker.ts', import.meta.url), {
     type: 'module',
   }));
 
-/** `united` in a worker. Ask again only once it has answered: an answer does not say what was asked. */
+/**
+ * `united` in a worker, or on the page where the worker cannot start: a player
+ * may sign in long after their page loaded, and a deploy since has taken the
+ * worker's scripts away. Ask again only once it has answered: an answer does not
+ * say what was asked.
+ */
 export async function unitedAside(asked: UnionAsked): Promise<Union> {
   const worker = theUniter();
   const answered = Promise.withResolvers<Union>();
@@ -31,10 +33,10 @@ export async function unitedAside(asked: UnionAsked): Promise<Union> {
   worker.addEventListener(
     'error',
     ({ message }) => {
-      // One that never started answers nobody; the next try has one of its own.
+      reportError(new Error(`drive union: ${message}`));
       worker.terminate();
       uniter = null;
-      answered.reject(new Error(`drive union: ${message}`));
+      united(asked).then(answered.resolve, answered.reject);
     },
     { signal },
   );
