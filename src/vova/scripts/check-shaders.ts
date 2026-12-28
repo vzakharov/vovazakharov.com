@@ -5,11 +5,10 @@
  *   pnpm check:shaders              # all of them
  *   pnpm check:shaders --floor 12   # one floor of the cube
  *
- * Every whole shader the cube builds is compiled as it is drawn with, and every
- * `.wgsl` module none of those holds is compiled on its own, over what it
- * imports. So each module is compiled at least once, a new one included, and
- * only the cube's leave names for a whole to supply. What goes unread is a
- * clash between two modules that a layer alone puts together.
+ * The cube's floors and outdoors are compiled whole, since their modules use
+ * names that only the whole declares. Every `.wgsl` module none of those holds
+ * is compiled alone, over what it imports, so a new one needs no listing. A
+ * clash between two modules that meet only in some other app's layer goes unseen.
  */
 
 import fs from 'node:fs';

@@ -192,9 +192,9 @@ Twenty things about that list are deliberate:
   that lane's cache rather than in the tree.
 - **`pnpm check:shaders` is what compiles the WGSL**, which every other check
   reads as text: a shader that cannot compile builds, passes the suite and draws
-  nothing. It finds the modules itself, so a new one is covered unlisted. It
-  runs a browser on SwiftShader's WebGPU, which needs no GPU, and writes only
-  the browser it settled on, under `tmp/`.
+  nothing. It runs a browser on SwiftShader's WebGPU, which needs no GPU, and
+  writes only which browser it settled on, under `tmp/`, so it overlaps the rest
+  safely.
 - **`content:pdf vova --cv-pages` runs a browser too**, and only when the CV
   changed. It prints every CV edition from the export the build just wrote into
   the OS temp directory and fails one past `CV_PAGE_CEILING`, because a CV that

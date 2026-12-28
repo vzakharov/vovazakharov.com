@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 446,
-    "cacheWrite5mTokens": 830557,
+    "inputTokens": 448,
+    "cacheWrite5mTokens": 834399,
     "cacheWrite1hTokens": 1077934,
-    "cacheReadTokens": 49827348,
-    "outputTokens": 230153,
-    "thinkingTokens": 66359,
-    "responses": 229,
-    "costUsd": 27.346570600000003
+    "cacheReadTokens": 49987280,
+    "outputTokens": 231647,
+    "thinkingTokens": 66410,
+    "responses": 230,
+    "costUsd": 27.427655000000005
   },
   "estimate": {
     "at": "2026-12-28T19:03:38.860Z",
@@ -55,7 +55,7 @@
   "url": "https://claude.ai/code/session_016Z4TKohVmA4Jjj9yYHmmj2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T18:48:05.946Z",
-  "lastResponseAt": "2026-12-28T22:25:07.241Z",
+  "lastResponseAt": "2026-12-28T22:25:29.705Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -69,25 +69,25 @@
     "costUsd": 21.1077996
   },
   "subagents": {
-    "inputTokens": 95,
-    "cacheWrite5mTokens": 830557,
+    "inputTokens": 97,
+    "cacheWrite5mTokens": 834399,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 5730630,
-    "outputTokens": 46974,
-    "thinkingTokens": 15175,
-    "responses": 47,
-    "costUsd": 6.238771000000001
+    "cacheReadTokens": 5890562,
+    "outputTokens": 48468,
+    "thinkingTokens": 15226,
+    "responses": 48,
+    "costUsd": 6.319855400000001
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 446,
-      "cacheWrite5mTokens": 830557,
+      "inputTokens": 448,
+      "cacheWrite5mTokens": 834399,
       "cacheWrite1hTokens": 1077934,
-      "cacheReadTokens": 49827348,
-      "outputTokens": 230153,
-      "thinkingTokens": 66359,
-      "responses": 229,
-      "costUsd": 27.346570600000003
+      "cacheReadTokens": 49987280,
+      "outputTokens": 231647,
+      "thinkingTokens": 66410,
+      "responses": 230,
+      "costUsd": 27.427655000000005
     }
   },
   "warnings": [],
@@ -198,7 +198,7 @@
   "branchLines": {
     ".md": 37,
     ".json": 23,
-    ".ts": 32,
+    ".ts": 33,
     ".sh": 1,
     ".scss": 0,
     ".yaml": 0,
