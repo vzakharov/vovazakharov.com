@@ -4,13 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it, type TestContext } from 'node:test';
 
-import { withPrintOrigin } from './print-origin.ts';
+import { withPageServer } from './page-server.ts';
 
 async function policyOf(
   t: TestContext,
   blockScripts?: boolean,
 ): Promise<string | null> {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'print-origin-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-server-'));
 
   t.after(() => {
     fs.rmSync(dir, { recursive: true });
@@ -19,7 +19,7 @@ async function policyOf(
 
   let policy: string | null = null;
 
-  await withPrintOrigin(
+  await withPageServer(
     { serve: 'export', dir, blockScripts },
     async (origin) => {
       const response = await fetch(`${origin}/page`);

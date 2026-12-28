@@ -12,8 +12,8 @@ import {
   PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
   launch,
@@ -249,7 +249,7 @@ export async function withCubePage(
     });
   };
   try {
-    await withPrintOrigin({ serve: 'dev', site: 'vova' }, async (origin) => {
+    await withPageServer({ serve: 'dev', site: 'vova' }, async (origin) => {
       const tab = await openTab(browser, report);
       await watchPageErrors(tab, report);
       await tab.send('Emulation.setDeviceMetricsOverride', {

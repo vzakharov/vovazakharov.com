@@ -1,6 +1,11 @@
 /**
- * Where a print fetches its pages from: a `next dev` of this run's own, one
- * already up, or the static export.
+ * Where a script's browser loads its pages from: a `next dev` of this run's
+ * own, one already up, or a static export.
+ *
+ * **The PDF print is one user among several.** The scripts that play, shoot and
+ * film the games and the clip load their pages from here too, as does
+ * `drawInPage`, and no check runs any of them. So what one user alone wants is
+ * an option it asks for, as the print asks for `blockScripts`.
  *
  * **Only the export shape prints what a deploy publishes.** A dev server agrees
  * with it while nothing hydrates visible text, which is the invariant
@@ -23,13 +28,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { REPO_ROOT } from './repo-root.ts';
 
-/** Which of the three shapes a run prints from. */
-export type PrintOrigin =
+/** Which of the three shapes a run loads its pages from. */
+export type PageServer =
   | { serve: 'dev'; site: string }
   | { serve: 'url'; origin: string }
   | { serve: 'export'; dir: string; blockScripts?: boolean };
 
-/** A server the run can print from, and whatever it takes to let it go. */
+/** A server the run can load pages from, and whatever it takes to let it go. */
 type Running = {
   origin: string;
   /** Absent for a server the run did not start and has no business stopping. */
@@ -202,18 +207,16 @@ export function exportedFile(root: string, url: string): string | undefined {
 
 /**
  * The export served the way its host serves it, `blockScripts` aside.
- * Hand-written rather than taken from a package: the whole of what a print
+ * Hand-written rather than taken from a package: the whole of what a page
  * needs is the path resolution above and a content type, and a served file
- * whose type is wrong is a page printed without its stylesheet.
+ * whose type is wrong is a page drawn without its stylesheet.
  */
 async function exportServer(
   dir: string,
   blockScripts = false,
 ): Promise<Running> {
   if (!fs.existsSync(dir)) {
-    throw new Error(
-      `No static export at ${dir} — build the site before printing from it.`,
-    );
+    throw new Error(`No static export at ${dir} — build the site first.`);
   }
 
   const server = http.createServer((request, response) => {
@@ -264,7 +267,7 @@ async function exportServer(
   };
 }
 
-async function start(choice: PrintOrigin): Promise<Running> {
+async function start(choice: PageServer): Promise<Running> {
   switch (choice.serve) {
     case 'dev': {
       return devServer(choice.site);
@@ -276,14 +279,14 @@ async function start(choice: PrintOrigin): Promise<Running> {
       return exportServer(choice.dir, choice.blockScripts);
     }
     default: {
-      throw new Error(`Unknown print origin: ${JSON.stringify(choice)}`);
+      throw new Error(`Unknown page server: ${JSON.stringify(choice)}`);
     }
   }
 }
 
 /** Brings the chosen server up, hands `run` its origin, and takes it down again. */
-export async function withPrintOrigin(
-  choice: PrintOrigin,
+export async function withPageServer(
+  choice: PageServer,
   run: (origin: string) => Promise<void>,
 ): Promise<void> {
   const running = await start(choice);

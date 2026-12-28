@@ -30,6 +30,12 @@
       "about": "Print PDFs with scripts blocked, since the page hash leaves scripts out",
       "verdict": 0.6,
       "why": "On #337: \"what scripts are you referring to? But whatever the answer, it's your call\". Neither taken nor turned down, but left to the agent, who had recommended it and did it. The question says the proposal never made clear which scripts it meant."
+    },
+    {
+      "comment": 5076148239,
+      "about": "Rename print-origin.ts to page-server.ts, since seven other tools use it",
+      "verdict": 1,
+      "why": "\"okay let's rename\", in the session, once told that renaming before the merge saves every site a second full reprint. Taken as proposed, though graded optional."
     }
   ]
 }

@@ -57,9 +57,9 @@ import { sameRender } from './same-render.ts';
 import { flag, given } from '@/kernel/scripts/lib/argv';
 import { findChromium } from '@/kernel/scripts/lib/chromium';
 import {
-  type PrintOrigin,
-  withPrintOrigin,
-} from '@/kernel/scripts/lib/print-origin';
+  type PageServer,
+  withPageServer,
+} from '@/kernel/scripts/lib/page-server';
 import {
   type ManifestRoots,
   type Renderable,
@@ -82,7 +82,7 @@ const PRINTER_SOURCES = [
   'src/blog/scripts/lib/print-job.ts',
   'src/blog/scripts/lib/headless-run.ts',
   'src/kernel/scripts/lib/chromium.ts',
-  'src/kernel/scripts/lib/print-origin.ts',
+  'src/kernel/scripts/lib/page-server.ts',
 ];
 
 /** How long one try at a print gets, the route's first compile included. */
@@ -112,8 +112,8 @@ function documentPrintables(): Printable[] {
   );
 }
 
-/** The flags that pick a print origin; the default is what a hand-run render wants. */
-function printOrigin(): PrintOrigin {
+/** The server the flags pick; the default is what a hand-run render wants. */
+function chosenServer(): PageServer {
   if (given('origin')) {
     const url = flag('origin');
 
@@ -140,9 +140,9 @@ function printOrigin(): PrintOrigin {
 /** Gives each page the hash that says whether its PDF drifted, where there is an export to read it off. */
 function withSourceHashes(
   printables: Printable[],
-  origin: PrintOrigin,
+  choice: PageServer,
 ): Printable[] {
-  if (origin.serve !== 'export') return printables;
+  if (choice.serve !== 'export') return printables;
 
   const printer = PRINTER_SOURCES.map((source) =>
     fs.readFileSync(path.join(REPO_ROOT, source), 'utf8'),
@@ -151,7 +151,7 @@ function withSourceHashes(
   return printables.map((printable) => ({
     ...printable,
     sourceHash: contentHash(
-      [pageHash(origin.dir, printable.route), ...printer].join('\n'),
+      [pageHash(choice.dir, printable.route), ...printer].join('\n'),
     ),
   }));
 }
@@ -243,14 +243,11 @@ async function printRoute(
   console.log(`  rendered ${relative} from ${route}`);
 }
 
-async function printAll(
-  stale: Printable[],
-  choice: PrintOrigin,
-): Promise<void> {
+async function printAll(stale: Printable[], choice: PageServer): Promise<void> {
   const chromium = findChromium();
   const queue = [...stale];
 
-  await withPrintOrigin(choice, async (origin) => {
+  await withPageServer(choice, async (origin) => {
     await Promise.all(
       Array.from({ length: Math.min(PRINT_WORKERS, queue.length) }, async () =>
         drain(queue, async (printable) =>
@@ -274,9 +271,9 @@ export async function renderPrintables({
   onRendered,
 }: PrintRun): Promise<void> {
   const check = given('check');
-  const origin = printOrigin();
+  const choice = chosenServer();
 
-  if (check && origin.serve !== 'export') {
+  if (check && choice.serve !== 'export') {
     throw new Error(
       '`--check` compares each PDF with the exported page, so it needs `--from-out`.',
     );
@@ -288,8 +285,8 @@ export async function renderPrintables({
       manifestName: MANIFEST_NAME,
       isOutput: (name) => name.endsWith('.pdf'),
       manifestDirs,
-      entries: withSourceHashes(printables, origin),
-      render: async (stale) => printAll(stale, origin),
+      entries: withSourceHashes(printables, choice),
+      render: async (stale) => printAll(stale, choice),
     },
     check,
   );

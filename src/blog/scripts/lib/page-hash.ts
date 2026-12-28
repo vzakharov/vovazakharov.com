@@ -20,7 +20,7 @@ import { CONTINUE, SKIP, visit } from 'unist-util-visit';
 
 import { contentHash } from '@/kernel/shared/lib/content-hash';
 
-import { exportedFile } from '@/kernel/scripts/lib/print-origin';
+import { exportedFile } from '@/kernel/scripts/lib/page-server';
 
 /** Stands in for the export's host, which no address in the hash carries. */
 const EXPORT_ORIGIN = 'http://export.invalid';
