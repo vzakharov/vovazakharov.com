@@ -27,13 +27,7 @@ import { REPO_ROOT } from './repo-root.ts';
 export type PrintOrigin =
   | { serve: 'dev'; site: string }
   | { serve: 'url'; origin: string }
-  | ExportOrigin;
-
-type ExportOrigin = {
-  serve: 'export';
-  dir: string;
-  blockScripts?: boolean;
-};
+  | { serve: 'export'; dir: string; blockScripts?: boolean };
 
 /** A server the run can print from, and whatever it takes to let it go. */
 type Running = {
@@ -212,10 +206,10 @@ export function exportedFile(root: string, url: string): string | undefined {
  * needs is the path resolution above and a content type, and a served file
  * whose type is wrong is a page printed without its stylesheet.
  */
-async function exportServer({
-  dir,
+async function exportServer(
+  dir: string,
   blockScripts = false,
-}: ExportOrigin): Promise<Running> {
+): Promise<Running> {
   if (!fs.existsSync(dir)) {
     throw new Error(
       `No static export at ${dir} — build the site before printing from it.`,
@@ -279,7 +273,7 @@ async function start(choice: PrintOrigin): Promise<Running> {
       return existingServer(choice.origin);
     }
     case 'export': {
-      return exportServer(choice);
+      return exportServer(choice.dir, choice.blockScripts);
     }
     default: {
       throw new Error(`Unknown print origin: ${JSON.stringify(choice)}`);
