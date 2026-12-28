@@ -22,13 +22,20 @@ import { plantedWalls } from '@/cube/features/player';
 
 export const rolledTraits = traits(planted.seed);
 
+/** A room of the planted world, and what stands in it. */
+type RoomEquipped = InSetting & { stood: ReturnType<typeof equipped> };
+
+export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
+  const setting = settingOf(plantedWalls, rolledTraits, room, holeOf(room));
+  return { setting, stood: equipped(setting, themeOf(room.n)) };
+}
+
 /**
  * What stands and lies in a room of the planted world, each thing in the
  * room's own frame, whatever has been taken since. Plain data, so that one
  * thread can work it out for another.
  */
-export type RoomHeld = InSetting & {
-  stood: ReturnType<typeof equipped>;
+export type RoomHeld = RoomEquipped & {
   find: Find | null;
   pen: LyingPen | null;
   pin: PinSpot | null;
@@ -58,11 +65,11 @@ export const heldRooms = (): string[] => [...kept.keys()];
 export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
   const known = kept.get(roomKey(room));
   if (known !== undefined) return known;
-  const setting = settingOf(plantedWalls, rolledTraits, room, holeOf(room));
+  const { setting, stood } = equippedIn(room, holeOf);
   const find = lyingIn(setting, welcome);
   const held = {
     setting,
-    stood: equipped(setting, themeOf(room.n)),
+    stood,
     find,
     pen: penLyingIn(setting, find, welcome),
     pin: pinSpotIn(setting),

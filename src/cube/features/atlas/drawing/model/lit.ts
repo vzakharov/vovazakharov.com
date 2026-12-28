@@ -4,7 +4,7 @@ import type { Cornered, Square } from '@/scene/shared/lib/plane';
 
 import type { Step } from '@/cube/entities/world';
 
-import type { Shown, Trod, WithTrod } from './shown';
+import { isLeftTo, type Shown, type Trod, type WithTrod } from './shown';
 
 /** The share of a room's side that is lit: two rooms shut to each other show apart, whether or not a wall is drawn between them. */
 const LIT = 0.7;
@@ -39,10 +39,9 @@ function reach(
 export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
   for (const { at, trod: known, ways } of shown) {
     if (known === trod) yield reach(at, [1, 0], [-LIT / 2, LIT / 2]);
-    for (const { step, passing, beyond } of ways) {
-      const [dx, dy] = step;
-      // Each way once, from the room west or north of it.
-      if (dx + dy < 0 || passing !== 'open' || beyond === null) continue;
+    for (const way of ways) {
+      const { step, passing, beyond } = way;
+      if (isLeftTo(way) || passing !== 'open' || beyond === null) continue;
       const lesser = known === 'walked' ? beyond : known;
       if (lesser === trod) yield reach(at, step, [-LIT / 2, 1 + LIT / 2]);
     }

@@ -3,12 +3,9 @@ import { createMachines, type Machines } from '@/arcade/widgets/machine';
 
 import { machineIn, roomOfMachine } from '@/cube/shared/backend-protocol';
 import type { GameAt } from '@/cube/entities/ledger';
-import { themeOf } from '@/cube/entities/theme';
-import { holesOf, planted, roomAt, settingOf } from '@/cube/entities/world';
-import { equipped } from '@/cube/features/decor';
-import { plantedWalls } from '@/cube/features/player';
+import { holesOf, planted, roomAt } from '@/cube/entities/world';
 
-import { rolledTraits } from '../lib/room-held';
+import { equippedIn } from '../lib/room-held';
 import { slotOf } from '../lib/slot';
 import { layAhead } from './maze-ahead';
 
@@ -19,9 +16,8 @@ async function slotIn(key: string, machine: string): Promise<Slot | null> {
     holesOf(planted, [room]),
     layAhead([room], Date.now()),
   ]);
-  const setting = settingOf(plantedWalls, rolledTraits, room, holeOf(room));
-  const { cabinets } = equipped(setting, themeOf(room.n));
-  const found = cabinets.find(
+  const { setting, stood } = equippedIn(room, holeOf);
+  const found = stood.cabinets.find(
     ({ ordinal }) => machineIn(key, ordinal) === machine,
   );
   return found === undefined ? null : slotOf(setting, found.ordinal);

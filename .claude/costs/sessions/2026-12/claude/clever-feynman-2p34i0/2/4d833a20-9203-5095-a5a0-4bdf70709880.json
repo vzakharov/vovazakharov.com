@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 467,
-    "cacheWrite5mTokens": 718826,
-    "cacheWrite1hTokens": 1339402,
-    "cacheReadTokens": 58353614,
-    "outputTokens": 365151,
-    "thinkingTokens": 140517,
-    "responses": 250,
-    "costUsd": 33.28495680000002
+    "inputTokens": 498,
+    "cacheWrite5mTokens": 965781,
+    "cacheWrite1hTokens": 1357395,
+    "cacheReadTokens": 61707557,
+    "outputTokens": 386830,
+    "thinkingTokens": 147989,
+    "responses": 267,
+    "costUsd": 35.76816840000001
   },
   "estimate": {
-    "at": "2026-12-28T02:48:14.682Z",
-    "subjectLine": "feat: move rooms and drawings to the new maze, mark deeds on the map",
+    "at": "2026-12-28T03:32:39.800Z",
+    "subjectLine": "feat: move rooms and drawings to the new maze, rework the cube's map",
     "parts": [
       {
-        "hours": 7.0,
+        "hours": 11.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "two one-shot, uneditable migrations of paid-for data in production need the sale rules replayed exactly and a proof on real ledgers; the map marks need the ledger's owners, the maze's holes found within a frame's budget, and drawing at every zoom"
+        "comment": "Two one-shot migrations of paid-for data need the sale rules replayed and proved on real ledgers; the map has to drop everything the maze decides yet read three older kinds of record, ask the maze within a frame's budget, and tell which game a machine holds."
       },
       {
         "hours": 1.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "what the map may tell without giving the way down away, and which deeds are worth a mark, are rules of the world"
+        "comment": "What the map may tell without giving the way down away, which deeds are worth a mark, and when a room only glimpsed should vanish are rules of the world."
       },
       {
-        "hours": 1.0,
+        "hours": 1.5,
         "grade": "middle",
         "role": "qa",
-        "comment": "the preview's world has to be read back after each deploy, room by room and drawing by drawing, and the marks looked at on the real page"
+        "comment": "The preview's world is read back after each deploy, room by room and drawing by drawing, and old maps, marks and the machine lookup are looked at on a real page."
       }
     ],
     "comment": null
@@ -60,39 +60,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T03:32:15.139Z",
+  "lastResponseAt": "2026-12-28T03:35:13.730Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 351,
+    "inputTokens": 362,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1339402,
-    "cacheReadTokens": 45360623,
-    "outputTokens": 280846,
-    "thinkingTokens": 101487,
-    "responses": 187,
-    "costUsd": 25.405664600000016
+    "cacheWrite1hTokens": 1357395,
+    "cacheReadTokens": 46842198,
+    "outputTokens": 285628,
+    "thinkingTokens": 101954,
+    "responses": 192,
+    "costUsd": 25.941607600000015
   },
   "subagents": {
-    "inputTokens": 116,
-    "cacheWrite5mTokens": 718826,
+    "inputTokens": 136,
+    "cacheWrite5mTokens": 965781,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 12992991,
-    "outputTokens": 84305,
-    "thinkingTokens": 39030,
-    "responses": 63,
-    "costUsd": 7.8792922
+    "cacheReadTokens": 14865359,
+    "outputTokens": 101202,
+    "thinkingTokens": 46035,
+    "responses": 75,
+    "costUsd": 9.826560800000001
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 467,
-      "cacheWrite5mTokens": 718826,
-      "cacheWrite1hTokens": 1339402,
-      "cacheReadTokens": 58353614,
-      "outputTokens": 365151,
-      "thinkingTokens": 140517,
-      "responses": 250,
-      "costUsd": 33.28495680000002
+      "inputTokens": 498,
+      "cacheWrite5mTokens": 965781,
+      "cacheWrite1hTokens": 1357395,
+      "cacheReadTokens": 61707557,
+      "outputTokens": 386830,
+      "thinkingTokens": 147989,
+      "responses": 267,
+      "costUsd": 35.76816840000001
     }
   },
   "warnings": [],
@@ -210,12 +210,12 @@
         }
       },
       "rereads": {
-        "calls": 5,
+        "calls": 8,
         "byTool": {
-          "Read": 5
+          "Read": 8
         },
-        "estimatedTokens": 8566,
-        "estimatedUsd": 0.12054319999999999
+        "estimatedTokens": 11610,
+        "estimatedUsd": 0.1546788
       },
       "billedUsd": null
     }
@@ -230,11 +230,11 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 516,
-    ".ts": 4077,
+    ".ts": 4110,
     ".sql": 173,
     ".js": 4,
-    ".yaml": 106,
+    ".yaml": 107,
     ".scss": 5,
-    ".tsx": 20
+    ".tsx": 16
   }
 }

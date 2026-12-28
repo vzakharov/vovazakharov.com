@@ -32,6 +32,7 @@ import { fadesIn, litIn } from '../model/lit';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
   type Drawn,
+  isLeftTo,
   roomsOf,
   type Shown,
   shownAs,
@@ -246,10 +247,10 @@ function plan(
   context.lineWidth = Math.max(1, across / 10);
   context.lineCap = 'square';
   for (const { at, ways } of shown) {
-    for (const { step, drawn, beyond } of ways) {
+    for (const way of ways) {
+      const { step, drawn } = way;
+      if (drawn === null || isLeftTo(way)) continue;
       const [dx, dy] = step;
-      // Once, from the room west or north of it where both are shown.
-      if (drawn === null || (dx + dy < 0 && beyond !== null)) continue;
       const left = dx < 0 ? at.left - across : at.left;
       const top = dy < 0 ? at.top - across : at.top;
       side(context, left, top, across, dx !== 0, drawn, palette);

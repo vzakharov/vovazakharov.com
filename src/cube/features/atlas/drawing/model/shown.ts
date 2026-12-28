@@ -6,6 +6,7 @@ import type { Square } from '@/scene/shared/lib/plane';
 import {
   type Cell,
   type DoorWall,
+  type Shut,
   type Sided,
   stepped,
   STEPS,
@@ -23,7 +24,7 @@ import {
 } from '../../chart';
 
 /** What the maze has at a side of a room: nothing, or what shuts it. */
-export type Stands = 'nothing' | 'wall' | 'door' | 'portal';
+export type Stands = Shut | 'portal' | 'nothing';
 
 /** What stands at a side; undefined until the maze is laid there. */
 export type StandsAt = (side: DoorWall) => Stands | undefined;
@@ -72,6 +73,10 @@ type Looked = {
 
 /** What a map shows of an edge of a room, and how well the room beyond is known, null for one it leaves out. */
 type Way = Sided & Looked & { beyond: Trod | null };
+
+/** Whether an edge is left to the room beyond it, which has it too: each is drawn once, from the room west or north of it where both are shown. */
+export const isLeftTo = ({ step: [dx, dy], beyond }: Way): boolean =>
+  dx + dy < 0 && beyond !== null;
 
 /** What `known` has of the side `key`, where the maze has `stands`; nothing drawn while that is not laid. */
 function lookedAt(
