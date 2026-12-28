@@ -225,7 +225,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         listen: [...audible.keys()],
       });
     },
-    /** The body is out on the island, to come back in by the doorway at `sill`: told of only where `isPlace`, for its player to go on from. */
+    /** The body is out on the island, to come back in by the doorway at `sill`; kept and told of only where that `isPlace` for its player to go on from. */
     ashore: (sill: Pose, isPlace: boolean) => {
       tend();
       isOut = true;

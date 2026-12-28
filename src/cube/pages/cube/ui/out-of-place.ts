@@ -4,11 +4,10 @@ import { backWhere } from '../lib/rising';
 import type { Ashore, Start } from '../lib/start';
 
 /**
- * Whether a body out on the island is where its player would go on from, in a
- * walk that began as `ashore` and `isUntold` say. Till they have woken there
- * the first time, it is not. Where the walk began before the world had `told`
- * that they left somewhere in the cube, `goOn` takes them there once it has,
- * unless they have climbed in by then.
+ * Whether the island is where the player of a body out there would go on from:
+ * it is not till they have woken there the first time. Where the walk began
+ * before the world had `told` of a place they left in the cube, `goOn` takes
+ * them there once it has, unless they have climbed in by then.
  */
 export function outOfPlace(
   { ashore, isUntold = false }: Ashore,

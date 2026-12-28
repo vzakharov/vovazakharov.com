@@ -17,7 +17,7 @@ const INSIDE: LastPlace = {
   scale: 1,
 };
 
-/** A walk begun out on the island, before the world or once it `hasHadItsSay` of where its player left; what that then becomes, and where the walk went on. */
+/** A walk begun out on the island, before the world or once it `hasHadItsSay` on where its player left: `told` is what it says from then on, `wentOn` where the walk was taken. */
 function begun(ashore: Start['ashore'], hasHadItsSay = false) {
   const told: { left: LastPlace | null } = { left: null };
   const wentOn: string[] = [];
@@ -64,7 +64,7 @@ describe('a body out on the island', () => {
     assert.deepEqual(wentOn, []);
   });
 
-  it('stays where the world says its player left, or had its say before', () => {
+  it('stays where the world says its player left, or where it began after the world had its say', () => {
     const onIsland = begun('awake');
     onIsland.told.left = 'ashore';
     onIsland.frame(false);

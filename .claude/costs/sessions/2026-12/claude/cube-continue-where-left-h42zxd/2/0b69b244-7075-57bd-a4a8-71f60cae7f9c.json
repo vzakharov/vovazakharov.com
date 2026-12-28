@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 444,
-    "cacheWrite5mTokens": 439965,
+    "inputTokens": 446,
+    "cacheWrite5mTokens": 440551,
     "cacheWrite1hTokens": 1527923,
-    "cacheReadTokens": 49743453,
-    "outputTokens": 323651,
-    "thinkingTokens": 128510,
-    "responses": 226,
-    "costUsd": 30.84669559999999
+    "cacheReadTokens": 49911841,
+    "outputTokens": 324989,
+    "thinkingTokens": 128550,
+    "responses": 227,
+    "costUsd": 30.91007119999999
   },
   "estimate": {
     "at": "2026-12-25T23:30:10.125Z",
@@ -56,7 +56,7 @@
   "url": "https://claude.ai/code/session_016Z4TKoEa26kZzLd1rBQXXD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-25T23:22:01.389Z",
-  "lastResponseAt": "2026-12-28T15:56:15.176Z",
+  "lastResponseAt": "2026-12-28T15:57:03.424Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 20.615807199999992,
   "ownTurns": {
@@ -70,25 +70,25 @@
     "costUsd": 26.66436119999999
   },
   "subagents": {
-    "inputTokens": 61,
-    "cacheWrite5mTokens": 439965,
+    "inputTokens": 63,
+    "cacheWrite5mTokens": 440551,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 5220027,
-    "outputTokens": 46913,
-    "thinkingTokens": 26603,
-    "responses": 31,
-    "costUsd": 4.1823344
+    "cacheReadTokens": 5388415,
+    "outputTokens": 48251,
+    "thinkingTokens": 26643,
+    "responses": 32,
+    "costUsd": 4.245710000000001
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 444,
-      "cacheWrite5mTokens": 439965,
+      "inputTokens": 446,
+      "cacheWrite5mTokens": 440551,
       "cacheWrite1hTokens": 1527923,
-      "cacheReadTokens": 49743453,
-      "outputTokens": 323651,
-      "thinkingTokens": 128510,
-      "responses": 226,
-      "costUsd": 30.84669559999999
+      "cacheReadTokens": 49911841,
+      "outputTokens": 324989,
+      "thinkingTokens": 128550,
+      "responses": 227,
+      "costUsd": 30.91007119999999
     }
   },
   "warnings": [],
@@ -263,7 +263,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 155,
-    ".ts": 533,
+    ".ts": 530,
     ".yaml": 0,
     ".tsx": -11,
     ".json": 29
