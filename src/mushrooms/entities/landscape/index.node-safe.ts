@@ -1,25 +1,9 @@
-<<<<<<< HEAD
 /**
  * The scenery's places, shapes and sounds: grass that is the same when the eye
  * walks back to it, where the sun, moon and clouds stand, the line of the
  * hills, and the voices of the rain and the crickets.
  */
 
-export { groundAt, RANGES } from './ui/backdrop-tones';
-export type { Blade } from './ui/brow';
-export { PUFF_REACH } from './ui/cloud-puffs';
-export {
-  cloudOverMoon,
-  moonAt,
-  moonUp,
-  onTheSun,
-  sunOnScreen,
-  sunSunk,
-} from './ui/dusk-sky';
-export { DuskVoice, morningComes } from './ui/dusk-voice';
-export { grainStrips } from './ui/grain';
-=======
->>>>>>> origin/main
 export {
   type Blade,
   BLADE_OVERHANG,
