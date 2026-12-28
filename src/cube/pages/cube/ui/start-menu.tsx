@@ -21,6 +21,7 @@ import { backToMenu } from '../lib/start';
 import { onEscape } from './escape';
 import { Sins } from './sins';
 import classes from './start-menu.module.scss';
+import { useHasLeft } from './use-last-place';
 import { useOwnsRooms, type WithTrips, YourRooms } from './your-rooms';
 
 const PRIVACY_PATH = '/legal/privacy';
@@ -32,9 +33,9 @@ type StartMenuProps = WithCopyrightYears &
   AccountWorded &
   WithTrips & {
     menu: (typeof COPY)['menu'];
-    /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
-    onStart: (awake: boolean) => void;
-    /** Given over a walk under way, whose one item goes back to it. */
+    /** Leaves the menu for the walk: on from where the player left, or, before there is such a place, from its waking. */
+    onWalk: () => void;
+    /** Given over a walk under way, to go back to it. */
     onResume?: () => void;
   };
 
@@ -52,7 +53,7 @@ export function StartMenu({
   denials,
   told: toldCopy,
   copyrightYears: years,
-  onStart,
+  onWalk,
   onResume,
   onGone,
 }: StartMenuProps) {
@@ -62,6 +63,8 @@ export function StartMenu({
   const [accountOpen, setAccountOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const ownsRooms = useOwnsRooms();
+  /** Whether there is a walk to go on with, under way or left before. */
+  const goesOn = useHasLeft() || onResume !== undefined;
   const aboutRef = useRef<HTMLDialogElement>(null);
 
   // Over a walk, Escape goes back to it.
@@ -80,19 +83,7 @@ export function StartMenu({
     >
       <h1 className={classes['title']}>{copy.title}</h1>
       <nav className={classes['items']}>
-        {onResume === undefined ? (
-          <>
-            {identity !== null &&
-              item(copy.continue, () => {
-                onStart(true);
-              })}
-            {item(copy.play, () => {
-              onStart(false);
-            })}
-          </>
-        ) : (
-          item(copy.continue, onResume)
-        )}
+        {item(goesOn ? copy.continue : copy.play, onResume ?? onWalk)}
         {identity !== null &&
           ownsRooms &&
           item(rooms.title, () => {

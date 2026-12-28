@@ -13,10 +13,10 @@ items:
     text: 'Built 9–11 Dec (#291): prices are in cubles, the cube’s own money, kubiki in Russian, with a mark of their own: an isometric cube with one pip. They buy rooms and are never cashed out or handed to another player. Vova: a balance always on screen “devaluates the game”, so it lives under Account in the menu'
   - id: a-menu
     type: sticky
-    updated: [2026-12-11T15:30:02.000Z, agent:cube]
+    updated: [2026-12-27T16:41:00.000Z, agent:cube]
     box: [10478, 6620, 380, green]
     icon: 🚪
-    text: '/cube opens on a start menu: THE CUBE, Play, About, and sign-in. Escape opens it over the paused walk and a second Escape goes back; while the mouse steers the eye the browser takes the first one, so it takes two there. A touch screen gets a Menu button'
+    text: '/cube opens on a start menu: THE CUBE, Play, About, and sign-in. Play is Continue once you have started, and goes on from where you left. Escape opens it over the paused walk and a second Escape goes back; while the mouse steers the eye the browser takes the first one, so it takes two there. A touch screen gets a Menu button'
   - id: a-identity
     type: sticky
     updated: [2026-12-11T15:30:03.000Z, agent:cube]

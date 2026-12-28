@@ -1,1 +1,1 @@
-export { flightAway, shownOf } from './model/flight';
+export { shownOf } from './model/flight';

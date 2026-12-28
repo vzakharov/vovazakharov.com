@@ -360,9 +360,11 @@ reach; `verdict.md` (the first five points, frames and poses); this section;
   pixel-identical; the climate model; the drainage network, built in a worker;
   the browser pick for WebGPU shoots.
 - **How a package plugs in**: a `Layer` (`src/island/shared/frame/layer.ts`) in
-  a slot under `ui/real/slots/`, ordered in `ui/real/layers.ts`; per-tile
-  buffers through `TileLodge` (`ui/real/tile-tenants.ts`); the world's ground
-  and rivers through the painter's `setLand`, its belts through `setBelts`.
+  a slot, the `ui/slot.ts` of its part of
+  `src/island/pages/island/real-painter/`, ordered in `look/ui/layers.ts` there;
+  per-tile buffers through `TileLodge` (`tenants/ui/tile-tenants.ts`); the
+  world's ground and rivers through the painter's `setLand`, its belts through
+  `setBelts`.
 - **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
   from the lead branch); the board,
   https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA (`claude/island-board`),

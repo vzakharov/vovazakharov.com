@@ -5,6 +5,8 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
+import { type Forgetting, storedIn, type Storing } from './storing';
+
 /** What every drawing is kept under, before whose it is and the key of its sheet. */
 const KEPT_UNDER = 'cube.jotted/';
 
@@ -23,23 +25,15 @@ type Raised = { sheet: string; newest: string };
 /** What the page has of the player's own sheets, past which ones they are. */
 export type Jotted = { drawn: Drawn; raised: Raised | null };
 
-export type Jottings = {
+export type Jottings = Forgetting & {
   /** All of it, the same value until any of it changes. */
   jotted: () => Jotted;
   /** Has `drawing` be what is on the sheet of key `sheet`. */
   draw: (sheet: string, drawing: Drawing) => void;
   /** Puts `sheet`, one of the player's `sheets`, on top of the others. */
   raise: (sheet: Sheet, sheets: readonly Sheet[]) => void;
-  /** Has every drawing of public ID `player` gone from the browser. */
-  forget: (player: string) => void;
   onChange: (hear: () => void) => () => void;
 };
-
-/** What a browser keeps text in, `localStorage` as it is or a test's. */
-type Storing = Pick<
-  Storage,
-  'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'
->;
 
 /** The drawing `text` was kept as, `UNDRAWN` where it cannot be read. */
 function drawingIn(text: string): Drawing {
@@ -86,17 +80,7 @@ export function openJottings(
   const listeners = new Set<() => void>();
   let all: Jotted | null = null;
 
-  /** Has `act` done to the storage, if there is any to be had. */
-  const stored = <Result>(
-    act: (storage: Storing) => Result,
-    refused: Result,
-  ): Result => {
-    try {
-      return act(storageOf());
-    } catch {
-      return refused;
-    }
-  };
+  const stored = storedIn(storageOf);
 
   /** What a page that opens now has. */
   const opened = (): Jotted => ({
