@@ -19,24 +19,32 @@ import { PLAY_QUERY } from './play';
 const CHEAT_QUERY = 'cheated_to';
 
 /**
- * The fragment of a walk that has woken on the island and not yet been
- * inside. Its length is no base64url address's, so it never reaches
- * `decodeAddress`.
+ * The fragment of a walk on the island, past its waking. Its length is no
+ * base64url address's, so it never reaches `decodeAddress`.
  */
 const AWAKE = 'awake';
 
 /**
+ * Whether a walk starts on the island's shore, `'asleep'` with the waking
+ * ahead of it or `'awake'` on its feet past it; and whether it does so for
+ * want of the world's word on where its player left, `isUntold`.
+ */
+export type Ashore = {
+  ashore: 'asleep' | 'awake' | null;
+  isUntold?: boolean;
+};
+
+/**
  * Where a walk starts, the hatch it landed on its floor through, and whether
- * that hatch was earned, so that the walk's address may be written back.
- * `ashore` starts it on the island's shore instead, `'asleep'` with the
- * waking ahead of it or `'awake'` on its feet past it, `pose` being where it
- * first stands once it has climbed in. `isArrival` says that an address led
- * there, no walk or trip before it, which the world may tax.
+ * that hatch was earned, so that the walk's address may be written back. One
+ * that starts `ashore` first stands at `pose` once it has climbed in.
+ * `isArrival` says that an address led there, no walk or trip before it, which
+ * the world may tax.
  */
 export type Start = Posed &
-  Hatched & {
+  Hatched &
+  Ashore & {
     resumable: boolean;
-    ashore: 'asleep' | 'awake' | null;
     isArrival?: true;
   };
 
@@ -139,7 +147,7 @@ export const writeNowhere = (): void => {
   globalThis.history.replaceState(null, '', globalThis.location.pathname);
 };
 
-/** Makes the URL say the walk has woken on the island. */
+/** Makes the URL say the walk is past its waking. */
 export const writeAwake = (): void => {
   writeFragment(AWAKE);
 };

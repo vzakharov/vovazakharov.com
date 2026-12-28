@@ -3,8 +3,6 @@ export {
   blockedFor,
   EVERY_ONE,
   firstFlight,
-  flowerFreed,
-  givesWay,
   type Held,
   INSECT_LIMITS,
   isSeat,

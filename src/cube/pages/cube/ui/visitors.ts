@@ -41,6 +41,7 @@ import {
   watchedFrom,
 } from '../lib/watching';
 import { bodiesDrawn, type InView } from './bodies-drawn';
+import { lastPlaces } from './use-last-place';
 
 const EMPTY: Rooms = new Map();
 
@@ -61,14 +62,16 @@ const isStill = (was: Location, now: Location): boolean =>
   was.scale === now.scale;
 
 /**
- * Tells `world` where this page's body is, and keeps the other bodies it hears
- * of in return, `hear` sounding their footsteps. The walk goes on without it.
+ * Tells `world`, and this browser for the next visit, where this page's body
+ * is, and keeps the other bodies it hears of in return, `hear` sounding their
+ * footsteps. The walk goes on without it.
  */
 export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
   /** The doors each being has thrown open, kept past its own going. */
   const doors = new Map<string, Pushed[]>();
   let ear: Pose | null = null;
+  let isOut = false;
   let rooms = EMPTY;
   let audible = EMPTY;
   let seen = EMPTY;
@@ -84,6 +87,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let isMet = false;
   /** Where a being stands that something else draws. */
   let drawnElsewhere: Spotted | null = null;
+  const keep = lastPlaces.walked();
 
   /**
    * Whether an ear in `from` keeps track of a body in `room`: a player in a
@@ -176,21 +180,23 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
      */
     met: (): boolean =>
       isMet ||
-      sent?.ashore === true ||
+      isOut ||
       world.death() !== null ||
       (sawAt !== null && performance.now() - sawAt > MET_WITHIN),
     move: (player: Player) => {
       tend();
       const pose = inEyeRoom(player.pose);
       ear = pose;
+      isOut = false;
       // The dead have no body until they rise.
       if (world.death() !== null) return;
       const { n } = pose;
+      const at = locationOf(pose);
+      keep(at, performance.now());
       const step =
         n < FIRST_AUDIBLE_FLOOR
           ? undefined
           : player.cues.find((cue) => cue.cue === 'step')?.strength;
-      const at = locationOf(pose);
       const watch =
         changed ||
         sent === null ||
@@ -219,10 +225,13 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         listen: [...audible.keys()],
       });
     },
-    /** The body is out on the island, to come back in by the doorway at `sill`. */
-    ashore: (sill: Pose) => {
+    /** The body is out on the island, to come back in by the doorway at `sill`; kept and told of only where that `isPlace` for its player to go on from. */
+    ashore: (sill: Pose, isPlace: boolean) => {
       tend();
-      if (sent?.ashore === true || world.death() !== null) return;
+      isOut = true;
+      if (!isPlace || world.death() !== null) return;
+      keep('ashore', performance.now());
+      if (sent?.ashore === true) return;
       tracks.clear();
       rooms = EMPTY;
       audible = EMPTY;
