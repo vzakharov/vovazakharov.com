@@ -25,11 +25,11 @@ const config = {
     {
       files: ['**/*.module.scss'],
       rules: {
-        // `.claude/rules/styling.md` § "SCSS" has why. `:where()` has to lead the
-        // selector, since this reads one rule at a time and cannot see what a
-        // nested `*` sits under.
+        // `.claude/rules/styling.md` § "SCSS" has why. The `*` sits right under
+        // `:where()`, in one selector, since this reads one rule at a time and
+        // cannot see what a nested `*` sits under.
         'selector-disallowed-list': [
-          [/^(?!:where\().*(?:^|[^\s+>~] )\*/],
+          [/^(?!:where\([^()]*\)(?: \*\S*)?$).*(?:^|[^\s+>~] )\*/],
           {
             splitList: true,
             message:

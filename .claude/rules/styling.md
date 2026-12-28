@@ -143,8 +143,8 @@ imports and knows nothing about the `@/` alias.
 a page's `* { min-width: 0 }`, its `p { margin: 0 }`. At the weight of one class
 it ties with the component's own, and which wins is then the order the modules
 are imported in, which moving a file changes. Stylelint refuses a descendant `*`
-in a module unless `:where()` leads its selector; a tag such as `p` reads like
-ordinary styling to it, so there only a picture shows the mistake.
+in a module unless all that precedes it is `:where()`; a tag such as `p` reads
+like ordinary styling to it, so there only a picture shows the mistake.
 
 **Mantine documents those mixins as a PostCSS preset, and that route cannot work
 here.** Next runs Sass before PostCSS, so `@include smaller-than(…)` reads as an

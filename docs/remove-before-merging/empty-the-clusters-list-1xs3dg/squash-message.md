@@ -6,8 +6,8 @@ class, so which of them wins hangs on the order the stylesheets load
 in. Moving files changed that order and shrank the race's button, and
 only comparing pictures showed it.
 
-Stylelint now refuses a descendant `*` in a CSS module unless
-`:where()` leads its selector, which leaves it weighing nothing. The
+Stylelint now refuses a descendant `*` in a CSS module unless all that
+precedes it is `:where()`, which leaves it weighing nothing. The
 arcade hall's reset moves there; hide-and-seek's, already weightless,
 is written flat so the rule can read it. The print sheet's footer
 keeps one exemption, since its `*` is there to outrank print.scss.
