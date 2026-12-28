@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 401,
+    "inputTokens": 403,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2149399,
-    "cacheReadTokens": 52492323,
-    "outputTokens": 389781,
+    "cacheWrite1hTokens": 2150939,
+    "cacheReadTokens": 52748691,
+    "outputTokens": 389944,
     "thinkingTokens": 129444,
-    "responses": 216,
-    "costUsd": 35.49088059999999
+    "responses": 217,
+    "costUsd": 35.55774219999999
   },
   "estimate": {
     "at": "2026-12-28T23:00:10.098Z",
@@ -72,18 +72,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyfd8GS7vxCnW7fANb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T21:40:48.227Z",
-  "lastResponseAt": "2026-12-28T23:14:54.111Z",
+  "lastResponseAt": "2026-12-28T23:25:13.831Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 401,
+    "inputTokens": 403,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2149399,
-    "cacheReadTokens": 52492323,
-    "outputTokens": 389781,
+    "cacheWrite1hTokens": 2150939,
+    "cacheReadTokens": 52748691,
+    "outputTokens": 389944,
     "thinkingTokens": 129444,
-    "responses": 216,
-    "costUsd": 35.49088059999999
+    "responses": 217,
+    "costUsd": 35.55774219999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -97,14 +97,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 401,
+      "inputTokens": 403,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 2149399,
-      "cacheReadTokens": 52492323,
-      "outputTokens": 389781,
+      "cacheWrite1hTokens": 2150939,
+      "cacheReadTokens": 52748691,
+      "outputTokens": 389944,
       "thinkingTokens": 129444,
-      "responses": 216,
-      "costUsd": 35.49088059999999
+      "responses": 217,
+      "costUsd": 35.55774219999999
     }
   },
   "warnings": [],
@@ -322,14 +322,14 @@
           "Read": 2
         },
         "estimatedTokens": 4100,
-        "estimatedUsd": 0.04472860000000001
+        "estimatedUsd": 0.045548599999999995
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 307,
+    "chat": 314,
     "review": 0,
     "threads": 0
   },
