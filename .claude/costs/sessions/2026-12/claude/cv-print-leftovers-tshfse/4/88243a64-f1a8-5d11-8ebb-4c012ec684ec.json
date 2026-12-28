@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 5769,
-    "cacheWrite5mTokens": 176963,
-    "cacheWrite1hTokens": 216175,
-    "cacheReadTokens": 11305930,
-    "outputTokens": 41285,
-    "thinkingTokens": 10766,
-    "responses": 62,
-    "costUsd": 5.677733900000002
+    "inputTokens": 11795,
+    "cacheWrite5mTokens": 177035,
+    "cacheWrite1hTokens": 237051,
+    "cacheReadTokens": 14182639,
+    "outputTokens": 55819,
+    "thinkingTokens": 11842,
+    "responses": 73,
+    "costUsd": 6.718917400000002
   },
   "estimate": {
     "at": "2026-12-28T21:50:55.669Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01DaohkDCpvk7pvQS8EnQPwA",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:55:23.181Z",
-  "lastResponseAt": "2026-12-28T22:52:36.103Z",
+  "lastResponseAt": "2026-12-28T23:48:29.764Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 80,
+    "inputTokens": 93,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 216175,
-    "cacheReadTokens": 8872129,
-    "outputTokens": 30334,
-    "thinkingTokens": 6563,
-    "responses": 42,
-    "costUsd": 4.110825800000001
+    "cacheWrite1hTokens": 237051,
+    "cacheReadTokens": 10905565,
+    "outputTokens": 36156,
+    "thinkingTokens": 7639,
+    "responses": 49,
+    "costUsd": 4.801013
   },
   "subagents": {
     "inputTokens": 20,
@@ -73,56 +73,66 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2795,
-      "cacheWrite5mTokens": 176963,
-      "cacheWrite1hTokens": 216175,
-      "cacheReadTokens": 11270880,
-      "outputTokens": 39513,
-      "thinkingTokens": 10766,
-      "responses": 57,
-      "costUsd": 5.6762000000000015
+      "inputTokens": 8665,
+      "cacheWrite5mTokens": 177035,
+      "cacheWrite1hTokens": 237051,
+      "cacheReadTokens": 14140579,
+      "outputTokens": 53299,
+      "thinkingTokens": 11842,
+      "responses": 67,
+      "costUsd": 6.716923800000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 2974,
+      "inputTokens": 3130,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 35050,
-      "outputTokens": 1772,
+      "cacheReadTokens": 42060,
+      "outputTokens": 2520,
       "thinkingTokens": 0,
-      "responses": 5,
-      "costUsd": 0.0015339
+      "responses": 6,
+      "costUsd": 0.0019936
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 62,
-    "matched": 52,
-    "matchedTableUsd": 5.406852800000002,
-    "matchedEventUsd": 5.406852800000002,
+    "events": 73,
+    "matched": 59,
+    "matchedTableUsd": 6.097040000000002,
+    "matchedEventUsd": 6.097040000000002,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 2974,
+        "inputTokens": 3130,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 35050,
-        "outputTokens": 1772,
+        "cacheReadTokens": 42060,
+        "outputTokens": 2520,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 0.0015339
+        "responses": 6,
+        "costUsd": 0.0019936
       },
       "prompt_suggestion": {
-        "inputTokens": 2695,
-        "cacheWrite5mTokens": 2123,
+        "inputTokens": 3234,
+        "cacheWrite5mTokens": 2195,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1168416,
-        "outputTokens": 395,
+        "cacheReadTokens": 1447252,
+        "outputTokens": 400,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 0.2693472
+        "responses": 6,
+        "costUsd": 0.3279464
+      },
+      "compact": {
+        "inputTokens": 5318,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 557427,
+        "outputTokens": 7959,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.2919374
       }
     },
-    "lastAt": "2026-12-28T22:52:36.110Z"
+    "lastAt": "2026-12-28T23:48:29.771Z"
   },
   "operatorWords": {
     "chat": 25,
