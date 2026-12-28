@@ -1,5 +1,6 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Altered,
   type InRoomOf,
@@ -7,7 +8,7 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
-import { cctvQuads } from '@/cube/features/decor';
+import { cctvQuads, clockHandQuads } from '@/cube/features/decor';
 import {
   happening,
   type NearPortals,
@@ -29,17 +30,25 @@ export type Bearing = NearPortals & {
   offHook: Room | null;
 };
 
-/** The cameras hung in `mesh`'s rooms as they are turned `seconds` past the epoch. */
-export const cctvQuadsIn = ({ cctvs }: Mesh, seconds: number): Quad[] =>
-  cctvs.flatMap((cctv) => cctvQuads(cctv, seconds));
+/** An instant, by the epoch and on the shared clock. */
+export type Moment = AtEpoch & { clock: Clock };
+
+/** What turns by itself on the walls and ceilings of `mesh`'s rooms, as an instant has it: the cameras, and the hands of the restrooms' clocks. */
+export const turningIn = (
+  { cctvs, clocks }: Mesh,
+  { epochMs }: AtEpoch,
+): Quad[] => [
+  ...cctvs.flatMap((cctv) => cctvQuads(cctv, epochMs / 1000)),
+  ...clocks.flatMap((clock) => clockHandQuads(clock, { epochMs })),
+];
 
 /**
- * What goes on by itself in `mesh`'s rooms at `clock`: the quads of that
- * instant, each in its room's frame, and the sounds.
+ * What goes on by itself in `mesh`'s rooms at a moment: the quads of that
+ * moment, each in its room's frame, and the sounds.
  */
 export function goingOn(
   mesh: Mesh,
-  clock: Clock,
+  { clock, epochMs }: Moment,
   { portalNear, world, offHook }: Bearing,
 ): { quads: Quad[]; heard: Heard[] } {
   const held = offHook === null ? null : roomKey(offHook);
@@ -58,6 +67,6 @@ export function goingOn(
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }
-  quads.push(...cctvQuadsIn(mesh, clock.hour * 3600 + clock.seconds));
+  quads.push(...turningIn(mesh, { epochMs }));
   return { quads, heard };
 }

@@ -157,6 +157,14 @@ export {
 } from './model/quad';
 export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
+  DAY_HOURS,
+  NIGHT,
+  type RestroomPace,
+  restroomPace,
+  type RestroomTime,
+  restroomTime,
+} from './model/restroom-time';
+export {
   type Cell,
   type Floored,
   type InRoomOf,

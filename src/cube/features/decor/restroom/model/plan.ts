@@ -3,8 +3,8 @@ import type { Ranged, Turned } from '@/kernel/shared/typings';
 
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Setting } from '@/cube/entities/world';
+import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import type { HungFlat, Setting } from '@/cube/entities/world';
 
 import { type Bounds, clearZones, column, isClear, waysIn } from '../../place';
 import { type Bank, bankOf, type VariedRun } from './bank';
@@ -48,6 +48,16 @@ const HUNG_AS: Readonly<
   'changing-table': { share: 0.3, size: [1, 0.24] },
 };
 
+/**
+ * How much of a wall and how far out of it the clock takes, in metres, and how
+ * high its middle is, in room sides: on a wall of its own, and between the
+ * sinks' mirrors and the ceiling where no wall is left.
+ */
+const CLOCK = {
+  size: [0.44, 0.08],
+  hungAt: { alone: 1.88 * METRE, overSinks: 2.12 * METRE },
+} as const;
+
 /** Fixtures of a kind along a wall, each as wide as the next. */
 export type Row = VariedRun & {
   /** Where along the wall the middle of each is. */
@@ -67,6 +77,7 @@ export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
   urinals: Row | null;
+  clock: About & HungFlat;
   hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
   pipes: Varied | null;
@@ -143,8 +154,8 @@ function looseIn(
 
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
- * bare floor from it, urinals now and then, and what hangs and stands about
- * them, all clear of `clearZones` and of the room's middle. The same setting
+ * bare floor from it, urinals now and then, a clock, and what hangs and stands
+ * about them, all clear of `clearZones` and of the room's middle. The same setting
  * gives the same plan.
  */
 export function restroomPlan(setting: Setting): RestroomPlan {
@@ -188,6 +199,16 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     return { ...pick(run, 'wall'), midway: midwayOf(run) };
   };
 
+  const ownWall = taking(sinks, ...CLOCK.size);
+  const clock =
+    ownWall === null
+      ? {
+          ...pick(sinks, 'wall'),
+          midway: midwayOf(sinks),
+          hungAt: CLOCK.hungAt.overSinks,
+        }
+      : { ...ownWall, hungAt: CLOCK.hungAt.alone };
+
   const hung = HUNG_THINGS.flatMap((as) => {
     const { here, look } = draws.hung.at(as);
     const { share, size } = HUNG_AS[as];
@@ -203,6 +224,7 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     bank,
     sinks,
     urinals,
+    clock,
     hung,
     pipes: piped.here < 0.6 ? { vary: varying(piped.look) } : null,
     mop: about === null ? null : { ...about, vary: varying(mopped.look) },

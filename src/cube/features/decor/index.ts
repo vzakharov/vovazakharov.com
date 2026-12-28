@@ -1,4 +1,12 @@
-export { isInStall, pinnedFacets, type PinSpot, pinSpotIn } from './restroom';
+export {
+  clockHandQuads,
+  isInStall,
+  pinnedFacets,
+  type PinSpot,
+  pinSpotIn,
+  type RestroomClock,
+  restroomClockIn,
+} from './restroom';
 export {
   type Cctv,
   cctvEye,

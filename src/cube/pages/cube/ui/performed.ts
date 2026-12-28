@@ -1,13 +1,10 @@
-import type { Clock } from '@/nature/shared/lib/seen';
-
-import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 
 import type { DrawingOf } from '../lib/drawings';
 import { floorsIn, type Scenery } from '../lib/mesh';
 import type { Mesh, Meshed } from './cube-mesh';
-import { type Bearing, goingOn, type Heard } from './going-on';
+import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
 import type { Stage } from './stage';
 
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
@@ -15,8 +12,7 @@ export type Played = Meshed & { lenses: ReadonlySet<number> };
 
 /** One instant of the rooms, and what is in them for it besides their own goings-on. */
 type Instant = Bearing &
-  AtEpoch & {
-    clock: Clock;
+  Moment & {
     among: readonly Quad[];
     walkers: readonly Quad[];
     badges: readonly Badge[];
@@ -53,7 +49,7 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
       hung = { mesh, key };
     }
-    const { quads, heard } = goingOn(mesh, clock, bearing);
+    const { quads, heard } = goingOn(mesh, { clock, epochMs }, bearing);
     const shown = [...among, ...quads, ...cords].filter(({ room }) =>
       lenses.has(room.n),
     );

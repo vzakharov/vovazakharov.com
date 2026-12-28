@@ -15,9 +15,10 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
-import { againstWall, type Bounds, carriedQuads, unhidden } from '../../place';
+import { againstWall, type Bounds, unhidden } from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
+import { clockCase } from '../config/clock';
 import { shifted } from '../config/finish';
 import {
   HUNG_RECIPES,
@@ -29,7 +30,7 @@ import {
 import { stallsOf } from '../config/stalls';
 import type { HungThing } from './draws';
 import { restroomPlan } from './plan';
-import { footprint, midwayOf, type RoomSide } from './runs';
+import { footprint, hungOn, midwayOf, type OnWall } from './runs';
 
 /** What a restroom is fitted with, by name. */
 export type RestroomThing =
@@ -38,6 +39,7 @@ export type RestroomThing =
   | 'urinals'
   | 'mop'
   | 'pipes'
+  | 'clock'
   | 'drain'
   | 'wet-floor-sign'
   | HungThing;
@@ -51,49 +53,32 @@ type Fitting = WithQuads & { thing: RestroomThing };
 export function restroomThings(setting: Setting): Fitting[] {
   const tools = toolsFor(setting.room);
   const { stalls, counter } = restroomScheme(setting.grain);
-  const { bank, sinks, urinals, hung, pipes, mop, sign } =
+  const { bank, sinks, urinals, clock, hung, pipes, mop, sign } =
     restroomPlan(setting);
-  /** `quads` in the room's frame from `wall`'s, `along` it in metres from its left end. */
   const onWall = (
     thing: RestroomThing,
-    wall: RoomSide,
+    on: OnWall,
     quads: readonly Quad[],
-    along = 0,
-  ): Fitting => {
-    const { point, direction } = againstWall(
-      wall,
-      along / ROOM_METRES,
-      WALL_HALF,
-    );
-    return {
-      thing,
-      quads: carriedQuads(unhidden(quads, true), point, direction),
-    };
-  };
+    along?: number,
+  ): Fitting => ({ thing, quads: hungOn(on, quads, along) });
   const drain = RECIPES.drain.build(tools, sinks.vary);
   return [
-    onWall('stalls', bank.wall, stallsOf(tools, bank, stalls)),
-    onWall('sinks', sinks.wall, sinksOf(tools, sinks, counter)),
-    onWall(
-      'drain',
-      sinks.wall,
-      shifted(drain, [0, 0, DRAINED]),
-      midwayOf(sinks),
-    ),
+    onWall('stalls', bank, stallsOf(tools, bank, stalls)),
+    onWall('sinks', sinks, sinksOf(tools, sinks, counter)),
+    onWall('drain', sinks, shifted(drain, [0, 0, DRAINED]), midwayOf(sinks)),
     ...(urinals === null
       ? []
-      : [
-          onWall('urinals', urinals.wall, urinalsOf(tools, urinals, stalls[0])),
-        ]),
-    ...hung.map(({ as, wall, midway, vary }) =>
-      onWall(as, wall, HUNG_RECIPES[as](tools, vary), midway),
+      : [onWall('urinals', urinals, urinalsOf(tools, urinals, stalls[0]))]),
+    onWall('clock', clock, clockCase(tools, clock), clock.midway),
+    ...hung.map(({ as, vary, ...on }) =>
+      onWall(as, on, HUNG_RECIPES[as](tools, vary), on.midway),
     ),
     ...(pipes === null
       ? []
-      : [onWall('pipes', bank.wall, pipesOf(tools, bank, pipes.vary))]),
+      : [onWall('pipes', bank, pipesOf(tools, bank, pipes.vary))]),
     ...(mop === null
       ? []
-      : [onWall('mop', mop.wall, mopOf(tools, mop.vary), mop.midway)]),
+      : [onWall('mop', mop, mopOf(tools, mop.vary), mop.midway)]),
     ...(sign === null
       ? []
       : [

@@ -129,6 +129,10 @@ export function toolsFor(room: Room) {
   };
 
   return {
+    /** One flat face by its corners. */
+    sheet: (corners: Sheet, surface: Surface, paint?: number): Quad[] =>
+      made([corners], surface, paint),
+
     /** One face from `corner` along `a` then `b`, seen from where `a × b` points. */
     panel: (
       corner: Vec3,

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 19,
+    "inputTokens": 67,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 95451,
-    "cacheReadTokens": 986796,
-    "outputTokens": 4294,
-    "thinkingTokens": 547,
-    "responses": 8,
-    "costUsd": 1.0469232
+    "cacheWrite1hTokens": 515632,
+    "cacheReadTokens": 7391061,
+    "outputTokens": 64804,
+    "thinkingTokens": 28875,
+    "responses": 36,
+    "costUsd": 6.8996162000000005
   },
   "estimate": null,
   "orientation": {
@@ -30,22 +30,24 @@
   "branch": "claude/cube-drawn-beings-jwawb1",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/go claude/cube-drawn-beings-jwawb1",
-  "prs": [],
+  "prs": [
+    335
+  ],
   "url": "https://claude.ai/code/session_01WLCYzyfd8GS7vxCnW7fANb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T21:40:48.227Z",
-  "lastResponseAt": "2026-12-28T21:41:34.799Z",
+  "lastResponseAt": "2026-12-28T21:54:15.033Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 19,
+    "inputTokens": 67,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 95451,
-    "cacheReadTokens": 986796,
-    "outputTokens": 4294,
-    "thinkingTokens": 547,
-    "responses": 8,
-    "costUsd": 1.0469232
+    "cacheWrite1hTokens": 515632,
+    "cacheReadTokens": 7391061,
+    "outputTokens": 64804,
+    "thinkingTokens": 28875,
+    "responses": 36,
+    "costUsd": 6.8996162000000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,27 +61,59 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 19,
+      "inputTokens": 67,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 95451,
-      "cacheReadTokens": 986796,
-      "outputTokens": 4294,
-      "thinkingTokens": 547,
-      "responses": 8,
-      "costUsd": 1.0469232
+      "cacheWrite1hTokens": 515632,
+      "cacheReadTokens": 7391061,
+      "outputTokens": 64804,
+      "thinkingTokens": 28875,
+      "responses": 36,
+      "costUsd": 6.8996162000000005
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T21:45:39.200Z",
+      "trigger": "auto",
+      "compactedFrom": 350979,
+      "summaryChars": 21120,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/entities/world/model/restroom-time.ts",
+        "endedAt": "2026-12-28T21:46:19.111Z",
+        "contextTokens": 209689,
+        "spend": {
+          "inputTokens": 5,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 108954,
+          "cacheReadTokens": 378886,
+          "outputTokens": 4428,
+          "thinkingTokens": 2308,
+          "responses": 3,
+          "costUsd": 1.0359892
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 7
+        },
+        "estimatedTokens": 19478,
+        "estimatedUsd": 0.1905174
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 19,
+    "chat": 45,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 243
+    ".md": 237
   }
 }

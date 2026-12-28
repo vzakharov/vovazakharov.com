@@ -3,9 +3,11 @@ import { describe, it } from 'node:test';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import {
+  DAY_HOURS,
   maze,
   mazeDoored,
   planted,
+  type Quad,
   restroomsOf,
   type Setting,
   settingOf,
@@ -23,6 +25,7 @@ import {
   overlap,
   within,
 } from '../../place';
+import { clockHandQuads, type RestroomClock, restroomClockIn } from './clock';
 import { restroomPlan } from './plan';
 import { isInStall, pinSpotIn, restroomThings } from './restroom';
 
@@ -176,5 +179,93 @@ describe('pinSpotIn', () => {
     const [setting] = restrooms;
     assert.ok(setting !== undefined);
     assert.equal(pinSpotIn({ ...setting, isRestroom: false }), null);
+  });
+});
+
+const HOUR_MS = 3_600_000;
+
+function clockOf(setting: Setting): RestroomClock {
+  const clock = restroomClockIn(setting);
+  assert.ok(clock !== null);
+  return clock;
+}
+
+/** `clock`'s hands, slowest first, when it is `oclock` some day. */
+function handsAt(clock: RestroomClock, oclock: number): Quad[][] {
+  const { speedup, stoodAt } = clock.pace;
+  const hours = 1000 * DAY_HOURS + oclock - stoodAt;
+  const quads = clockHandQuads(clock, { epochMs: (hours / speedup) * HOUR_MS });
+  const each = quads.length / 3;
+  return [0, 1, 2].map((hand) => quads.slice(hand * each, (hand + 1) * each));
+}
+
+/** How far over the clock's middle, in metres, a hand reaches, less how far under it. */
+const upwards = ({ hungAt }: RestroomClock, hand: readonly Quad[]): number => {
+  const { least, most } = boundsOf(hand);
+  return (least[1] + most[1] - 2 * hungAt) * ROOM_METRES;
+};
+
+describe('restroomClockIn', () => {
+  it('hangs a clock in every restroom, clear of all else in it', () => {
+    let overSinks = 0;
+    for (const setting of restrooms) {
+      const clock = clockOf(setting);
+      const things = restroomThings(setting);
+      const own = things.flatMap(({ thing, quads }) =>
+        thing === 'clock' ? quads : [],
+      );
+      assert.ok(own.length > 0);
+      const bounds = boundsOf([...own, ...handsAt(clock, 9).flat()]);
+      assert.ok(within(bounds, INSIDE));
+      for (const { thing, quads } of things) {
+        if (thing === 'clock' || !overlap(boundsOf(quads), bounds)) continue;
+        for (const quad of quads) {
+          assert.ok(!overlap(boundsOf([quad]), bounds, -1e-6), thing);
+        }
+      }
+      if (clock.hungAt > 0.4) overSinks += 1;
+    }
+    assert.ok(overSinks < restrooms.length / 2, String(overSinks));
+  });
+
+  it('is null in any other room', () => {
+    const [setting] = restrooms;
+    assert.ok(setting !== undefined);
+    assert.equal(restroomClockIn({ ...setting, isRestroom: false }), null);
+  });
+});
+
+describe('clockHandQuads', () => {
+  it('points up at noon and down at midnight, the minutes up at both', () => {
+    for (const setting of restrooms.slice(0, 20)) {
+      const clock = clockOf(setting);
+      const [atNoon, minutes] = handsAt(clock, DAY_HOURS / 2);
+      const [atMidnight, atHalf] = handsAt(clock, DAY_HOURS);
+      assert.ok(atNoon && minutes && atMidnight && atHalf);
+      assert.ok(upwards(clock, atNoon) > 0.05);
+      assert.ok(upwards(clock, minutes) > 0.09);
+      assert.ok(upwards(clock, atMidnight) < -0.05);
+      assert.ok(upwards(clock, atHalf) > 0.09);
+      const [, halfPast] = handsAt(clock, 12.5);
+      assert.ok(halfPast && upwards(clock, halfPast) < -0.09);
+    }
+  });
+
+  it('goes the way a clock does', () => {
+    for (const setting of restrooms.slice(0, 20)) {
+      const clock = clockOf(setting);
+      // Six in the evening is to the right of noon, as one facing the wall sees it.
+      const [hand] = handsAt(clock, 18);
+      assert.ok(hand);
+      const { least, most } = boundsOf(hand);
+      const along = clock.wall % 2 === 0 ? 2 : 0;
+      const middle = ((least[along] + most[along]) / 2) * ROOM_METRES;
+      const isBackwards = clock.wall === 1 || clock.wall === 2;
+      const at = isBackwards ? ROOM_METRES - middle : middle;
+      assert.ok(
+        at - clock.midway > 0.02,
+        `${String(clock.wall)} ${String(at)}`,
+      );
+    }
   });
 });

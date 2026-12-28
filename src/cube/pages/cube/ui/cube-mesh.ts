@@ -62,6 +62,8 @@ import {
   penLyingIn,
   type PinSpot,
   pinSpotIn,
+  type RestroomClock,
+  restroomClockIn,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
@@ -128,8 +130,8 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
+ * settings of the rooms whose happenings it shows, and the cameras and the
+ * restrooms' clocks hung in them.
  */
 export type Mesh = Viewed &
   KnownOfRooms &
@@ -142,6 +144,7 @@ export type Mesh = Viewed &
     pinned: ReturnType<typeof pinnedAt>;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
+    clocks: readonly RestroomClock[];
   };
 
 /** Drawn from a mesh. */
@@ -361,6 +364,7 @@ export async function build(
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
     cctvs: cctvsIn(walls, lots, full.near),
+    clocks: settings.flatMap((setting) => restroomClockIn(setting) ?? []),
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),
