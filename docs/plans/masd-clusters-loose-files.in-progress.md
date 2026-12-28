@@ -11,9 +11,15 @@ marker without their yes. Done when the full vet is green with those cuts.
   cluster is cut from. Tests, the script's header and
   `scripts/masd-check.README.md` say the same.
 
-## Waiting on the operator
+## The operator's answer
 
-Which of the fourteen units to cut in this change, and how the cube page waits.
+"let's cut those that are 100% worth cutting, and for the "marker" I want to
+understand what you mean by it -- what is it that we'll be marking". So the
+certain cuts go ahead, the agent choosing which; no marker is added and the
+three-file floor is not raised until he answers those.
+
+## The flagged units
+
 Measured with the fixed check on `main` at `aa39e0840f`, 14 of 425 units;
 "markers" is how many roots would each need one to silence the unit, since a
 marker spares its own root alone and the next candidate then shows.
