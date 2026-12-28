@@ -1,0 +1,139 @@
+{
+  "total": {
+    "inputTokens": 28425,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 226353,
+    "cacheReadTokens": 4476406,
+    "outputTokens": 50423,
+    "thinkingTokens": 16999,
+    "responses": 27,
+    "costUsd": 3.6506731800000005
+  },
+  "estimate": {
+    "at": "2026-12-28T23:43:36.688Z",
+    "subjectLine": "chore: have vet run only the tests a branch can affect",
+    "parts": [
+      {
+        "hours": 11.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a dependency selector guarding the only pre-merge gate: a miss ships to production, so every trap needs a case, across shell, TypeScript and CI"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "cutting slow simulation tests without losing what they prove takes someone who knows the hunt's and the rivers' rules"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T23:27:00.532Z",
+    "contextTokens": 154985,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 61979,
+      "cacheReadTokens": 268639,
+      "outputTokens": 3515,
+      "thinkingTokens": 1324,
+      "responses": 3,
+      "costUsd": 0.6198918
+    }
+  },
+  "sessionId": "0c360031-f0af-53c1-b96b-0bef7b937a96",
+  "branch": "claude/vet-affected-tests-7ffxa7",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Make `./scripts/vet.sh` run only the tests a branch can affect, instead of the whole suite. The operator decided this: \"of course we want --changed. whether we …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkDhkUmDw8w9utJoRPw",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T23:26:21.407Z",
+  "lastResponseAt": "2026-12-28T23:44:07.868Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 226353,
+    "cacheReadTokens": 4463938,
+    "outputTokens": 47112,
+    "thinkingTokens": 16999,
+    "responses": 23,
+    "costUsd": 3.6460556000000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 51,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 226353,
+      "cacheReadTokens": 4463938,
+      "outputTokens": 47112,
+      "thinkingTokens": 16999,
+      "responses": 23,
+      "costUsd": 3.6460556000000004
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 28374,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 12468,
+      "outputTokens": 3311,
+      "thinkingTokens": 0,
+      "responses": 4,
+      "costUsd": 0.0046175800000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 26,
+    "matched": 22,
+    "matchedTableUsd": 3.5432002000000002,
+    "matchedEventUsd": 3.5432002000000002,
+    "unseen": {
+      "web_fetch_apply": {
+        "inputTokens": 27460,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 2840,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.004166
+      },
+      "agent_classifier": {
+        "inputTokens": 914,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 12468,
+        "outputTokens": 471,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00045158000000000004
+      }
+    },
+    "lastAt": "2026-12-28T23:43:49.050Z"
+  },
+  "operatorWords": {
+    "chat": 665,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
