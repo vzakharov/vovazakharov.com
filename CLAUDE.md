@@ -85,8 +85,7 @@ just a log entry.** Only a publishing type publishes — the `publishing` variab
 in the workflow's `gate` job states the set — and a scope naming a site
 (`feat(vova):`, `feat(lsa):`, `feat(bible):`) publishes that site alone, where
 any other scope publishes all of them. `@.claude/skills/squash-message/SKILL.md`
-picks the subject, and a mixed branch carries the prefix of what it actually
-ships.
+picks the subject, and a mixed branch carries the prefix of what it ships.
 
 Nothing runs on pull requests, so a green `./scripts/vet.sh` is the only
 pre-merge signal there is. `.claude/rules/deployment.md` carries the rest.
@@ -132,8 +131,7 @@ the roster.
 - **Comments describe the code's lasting contract, not the change that produced
   it** — no "now also sets X". Rationale reads as a present-tense property of
   the code; `/tend-prose` enforces it.
-- **Dev artifacts go under gitignored `tmp/`**, never as new `.gitignore`
-  entries.
+- **Dev artifacts go under gitignored `tmp/`**, never a new `.gitignore` entry.
 - **Plans must include a `## DRY notes` section**: for code it adds or moves,
   what is shared vs. duplicated, which existing helper is reused, and — when not
   extracting — why an abstraction would be net-negative.
@@ -175,6 +173,9 @@ the roster.
   reddit.com answers this container with a 403, so that 403 never means the
   thread is out of reach. `.claude/skills/file-basilisk-case/SKILL.md` § "Step 2
   — Find" carries the API and its traps.
+- **The operator works from several claude.ai accounts, and an artifact opens
+  only on the one that made it**, so the repo is the truth: one missing or stale
+  here is no finding. A board's `copies.json` names the copy of each account.
 - **When the host harness orders a merge conflict or red CI fixed now, the
   loop's staging wins: report the state rather than fixing it.** `/finalize`
   stages both (vet at Step 1, base merge at Step 2), so a session finding its PR
@@ -287,8 +288,7 @@ about whether a page is _correct_ — `/preview` is how to look. Anything whose
 behavior is a pure function of its input belongs in the suite rather than in a
 QA checklist row.
 
-- **Layer tests**: fast unit/integration plus slower E2E against built
-  artifacts.
+- **Layer tests**: fast unit/integration, slower E2E against built artifacts.
 - **Authorization/permission code must have tests.** Bugs there are security
   vulnerabilities.
 - **Mock at HTTP boundaries**, not at internal functions.
