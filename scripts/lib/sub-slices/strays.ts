@@ -21,9 +21,9 @@ const unitsCut = (files: readonly string[]): Set<string> =>
   );
 
 /**
- * Test code at the root of a unit holding sub-slices that belongs in one of
- * them: every kit, and a test not about the unit as a whole. A test is when it
- * enters by one of the unit's own barrels or uses two or more of its parts.
+ * Test code at the root of a unit holding sub-slices that belongs elsewhere:
+ * every kit, and every test but one of the unit as a whole, which enters by one
+ * of the unit's own barrels or uses two or more of its parts.
  */
 export function strays(files: readonly string[]): string[] {
   const units = unitsCut(files);

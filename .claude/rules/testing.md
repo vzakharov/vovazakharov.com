@@ -28,7 +28,8 @@ sub-slices share one as `@.claude/rules/masd.md` § "Sub-slices" says.
 **A kit is test code, never a test**: no runner picks up `*.test-kit.ts`, and
 the checkers read it as a test (`TEST_CODE` in `eslint/masd-graph.ts`) —
 `boundaries` lets it take a lower slice's `index.test-only.ts`, and lets only
-the test code of its own slice or segment import it.
+the test code of its own slice or segment, and the `index.test-only.ts` that
+hands it on, import it.
 
 # Testing a CLI
 

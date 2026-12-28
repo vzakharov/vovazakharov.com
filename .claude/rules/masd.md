@@ -277,9 +277,9 @@ as `shared/config` is.
 - **A unit holding a sub-slice holds only sub-slices** and its barrels at its
   root: the rest of it is a sub-slice too, named for its noun. Of test code,
   only a test of the unit as a whole stays there — one that enters by the unit's
-  own barrel or uses two of its parts. Any other sits beside what it covers, and
-  a kit two parts' tests share in the part it is about, whose
-  `index.test-only.ts` hands it to the other's.
+  own barrel or uses two of its parts. Any other sits beside what it covers. A
+  kit two parts' tests share sits in the part it is about, whose
+  `index.test-only.ts` hands it to the other part's tests.
 - **`check:masd` and `masd:clusters` decide when a sub-slice is earned, cut or
   promoted**, and each failure says what to do, including when to ask the
   operator for a `masd-disable` marker. A cluster drawn from the graph can still
