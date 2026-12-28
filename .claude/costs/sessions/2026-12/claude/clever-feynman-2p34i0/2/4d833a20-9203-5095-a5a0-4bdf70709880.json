@@ -1,0 +1,93 @@
+{
+  "total": {
+    "inputTokens": 79,
+    "cacheWrite5mTokens": 215847,
+    "cacheWrite1hTokens": 225840,
+    "cacheReadTokens": 7842685,
+    "outputTokens": 48718,
+    "thinkingTokens": 17542,
+    "responses": 42,
+    "costUsd": 5.429168
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T02:08:43.159Z",
+    "contextTokens": 185979,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 106572,
+      "cacheReadTokens": 1047295,
+      "outputTokens": 5985,
+      "thinkingTokens": 1192,
+      "responses": 9,
+      "costUsd": 1.181799
+    }
+  },
+  "sessionId": "4d833a20-9203-5095-a5a0-4bdf70709880",
+  "branch": "claude/clever-feynman-2p34i0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/clever-feynman-2p34i0 let's change purchased rooms in both preview & prod dbs to those that are purchasible post-reseed",
+  "prs": [
+    339
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T02:07:49.764Z",
+  "lastResponseAt": "2026-12-28T02:16:26.642Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 59,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 225840,
+    "cacheReadTokens": 6804497,
+    "outputTokens": 41150,
+    "thinkingTokens": 14337,
+    "responses": 33,
+    "costUsd": 3.9908554
+  },
+  "subagents": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 215847,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1038188,
+    "outputTokens": 7568,
+    "thinkingTokens": 3205,
+    "responses": 9,
+    "costUsd": 1.4383126000000002
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 79,
+      "cacheWrite5mTokens": 215847,
+      "cacheWrite1hTokens": 225840,
+      "cacheReadTokens": 7842685,
+      "outputTokens": 48718,
+      "thinkingTokens": 17542,
+      "responses": 42,
+      "costUsd": 5.429168
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 37,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 257,
+    ".ts": 3493,
+    ".sql": 113,
+    ".js": 2,
+    ".yaml": 99,
+    ".scss": 2,
+    ".tsx": 15
+  }
+}
