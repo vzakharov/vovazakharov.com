@@ -19,14 +19,14 @@ export type Marked = Centred & Wide & { mark: Mark };
 /** A room of one floor the player has left something in, and what. */
 export type Done = Cell & { left: readonly Mark[] };
 
-/** Whether there is such a machine in the cube, holding that very game; undefined until that is looked up, which asking has done. */
+/** Whether there is such a machine in the cube, holding that very game; undefined until that is looked up, which asking starts. */
 export type Holding = { isHeld: (game: GameAt) => boolean | undefined };
 
 /**
  * What the player has left on a floor and is there still, as `deeds` has it at
  * each call: the ledger keeps a score whose machine has gone from the maze, or
- * has come to hold another game.
- * All of it once `isWhole`.
+ * has come to hold another game. A score still looked up is left out until
+ * `isWhole`.
  */
 export function doneFrom({ deeds, isHeld }: WithDeeds & Holding): (
   n: number,

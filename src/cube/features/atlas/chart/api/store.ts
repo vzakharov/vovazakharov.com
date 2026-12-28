@@ -88,7 +88,7 @@ type Floor = {
   walked: Set<string>;
 };
 
-/** What a world's records go by: its name, and any other they are found under besides. */
+/** The name a world's records are kept under, then any other they are read from too. */
 export type WorldNames = readonly [world: string, ...besides: string[]];
 
 /** The map of the world of `names`, as `keeping` keeps it. */
@@ -135,7 +135,6 @@ export function openAtlas(names: WorldNames, keeping: Keeping): Atlas {
   ): Seen[] => {
     const floor = floorOf(n);
     const fresh: Seen[] = [];
-    /** Puts `value` into `held` by `key`, and a row for it with what is fresh, but where it is there. */
     const hold = <Value extends Cell>(
       held: Map<string, Value> | Set<string>,
       key: string,

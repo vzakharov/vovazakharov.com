@@ -9,7 +9,7 @@ import { equippedIn } from '../lib/room-held';
 import { slotOf } from '../lib/slot';
 import { layAhead } from './maze-ahead';
 
-/** The slot of `machine` in the room of key `key`; null where the maze as it is now leaves none standing there. */
+/** The slot of `machine` in the room of key `key`; null where the maze has none standing there. */
 async function slotIn(key: string, machine: string): Promise<Slot | null> {
   const room = roomAt(key);
   const [holeOf] = await Promise.all([

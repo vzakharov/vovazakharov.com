@@ -162,8 +162,8 @@ function paint(
 
 /**
  * The rooms of `known` as dots of at least a pixel and its portals as bigger
- * ones, inside the outline of floor `view.n`. With no wall drawn, nothing tells
- * a room the maze no longer joins to the rest, so every one is there.
+ * ones, inside the outline of floor `view.n`. Every room is there, joined to the
+ * rest or not, for with no wall drawn a loose one looks like any other.
  */
 function dots(
   context: CanvasRenderingContext2D,
@@ -197,7 +197,8 @@ function dots(
     const door = known.sides.get(key);
     if (door === undefined) continue;
     const stands = standsAt(door);
-    // One not laid has been asked for, and only one at a time, ahead of whoever walks on.
+    // Asking has it laid. The rest wait their turn, or a whole floor of them
+    // would be laid before what is ahead of whoever walks on.
     if (stands === undefined) return;
     if (stands === 'portal') dot(door, PORTAL_DOT);
   }

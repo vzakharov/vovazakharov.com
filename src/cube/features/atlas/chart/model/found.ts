@@ -32,7 +32,7 @@ export function partOf(what: Seen['what']): keyof Found {
   if (what === 'room') return 'rooms';
   if (what === 'walked') return 'walked';
   if (what === 'east' || what === 'south') return 'sides';
-  // Which of the doors opened are portals is the maze's to say.
+  // A door kept as a portal is one opened too.
   return what.endsWith('-crossed') ? 'crossed' : 'opened';
 }
 

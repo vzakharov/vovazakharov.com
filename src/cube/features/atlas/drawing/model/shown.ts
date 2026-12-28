@@ -90,7 +90,8 @@ function lookedAt(
   if (there === undefined) return { passing: 'shut', drawn: null };
   if (there === 'wall') return { passing: 'shut', drawn: there };
   const isOpened = opened.has(key);
-  // An open portal leads elsewhere than to the room behind it: a look through one shows that room only while it leads nowhere.
+  // A portal opened leads elsewhere than to the room behind it. Only while it
+  // leads nowhere does a look go on into that room, and then it is `crossed`.
   const isThrough = crossed.has(key) || (isOpened && there === 'door');
   return {
     passing: isThrough ? 'open' : 'shut',
@@ -98,7 +99,7 @@ function lookedAt(
   };
 }
 
-/** The rooms of a map, of those only seen, that are joined to one stood in and that are not, as long as it has `grownTo` things. */
+/** Of the rooms a map has only seen, those found joined to one stood in, and those found `loose`, which holds while it has `grownTo` things. */
 type Joined = { grownTo: number; joined: Set<string>; loose: Set<string> };
 
 const joinedKept = new WeakMap<Known, Joined>();
@@ -118,10 +119,10 @@ function joinedOf(known: Known): Joined {
 
 /**
  * How well floor `n`'s room of key `from` is known, null for one the map leaves
- * out: one it has never had, and one only seen that rooms of the map no longer
- * join to one stood in, as the maze is laid now. Seen down a passage there was
- * once, it would show as a loose square with no way to it. Null too until enough
- * of the maze is laid to tell.
+ * out: one it has never had, and one only seen that no rooms of the map join to
+ * one stood in. The maze may be another than the room was seen in, and it would
+ * show as a loose square with no way to it. Null too until enough of the maze is
+ * laid to tell.
  */
 export function shownAs(
   n: number,

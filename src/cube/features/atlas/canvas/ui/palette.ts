@@ -3,7 +3,8 @@
  * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
  * the border of rooms the player bought, `theirs` of ones somebody else did,
  * `paper` the light parts of the marks, whose dark ones are `wall`, `scribble`
- * the line on the mark of a drawing, and `score` the star of a score.
+ * what is drawn on the sheet that marks a drawing, and `score` the mark of a
+ * score.
  */
 export type Palette = Record<
   | 'fog'
