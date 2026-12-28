@@ -337,7 +337,7 @@ export async function build(
       ...signBoards(
         pose,
         signed,
-        (room) => heldIn(room, holeOf, welcome).called,
+        (room) => heldIn(room, holeOf, welcome).name,
         lots,
         copy,
         paper,

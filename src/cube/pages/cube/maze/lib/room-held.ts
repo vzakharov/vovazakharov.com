@@ -1,3 +1,5 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import { themeOf } from '@/cube/entities/theme';
 import {
   calledAs,
@@ -33,15 +35,15 @@ export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
 
 /**
  * What stands and lies in a room of the planted world, each thing in the
- * room's own frame, whatever has been taken since, and what the room is called.
+ * room's own frame, whatever has been taken since, and the room's name.
  * Plain data, so that one thread can work it out for another.
  */
-export type RoomHeld = RoomEquipped & {
-  called: string;
-  find: Find | null;
-  pen: LyingPen | null;
-  pin: PinSpot | null;
-};
+export type RoomHeld = RoomEquipped &
+  Named & {
+    find: Find | null;
+    pen: LyingPen | null;
+    pin: PinSpot | null;
+  };
 
 /** How many rooms are kept, at some 20 KB each: many times what is in sight at once. */
 const KEPT_ROOMS = 2 ** 9;
@@ -70,7 +72,7 @@ export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
   const { setting, stood } = equippedIn(room, holeOf);
   const find = lyingIn(setting, welcome);
   const held = {
-    called: calledAs(room),
+    name: calledAs(room),
     setting,
     stood,
     find,
