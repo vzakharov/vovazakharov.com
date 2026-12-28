@@ -13,38 +13,41 @@ marker without their yes. Done when the full vet is green with those cuts.
 
 ## Waiting on the operator
 
-Which of the twelve units to cut in this change, and how the cube's two wait.
-Measured with the fixed check on `main` at `f08e61f9c3`; "markers" is how many
-roots would each need one to silence the unit, since a marker spares its own
-root alone and the next candidate then shows.
+Which of the fourteen units to cut in this change, and how the cube page waits.
+Measured with the fixed check on `main` at `aa39e0840f`, 14 of 425 units;
+"markers" is how many roots would each need one to silence the unit, since a
+marker spares its own root alone and the next candidate then shows.
 
-| Unit                                   | Files | Clusters | Markers | Recommended         |
-| -------------------------------------- | ----- | -------- | ------- | ------------------- |
-| `clip/pages/horowo-clip`               | 31    | 3        | 6       | cut                 |
-| `hide-and-seek/pages/hide-and-seek`    | 21    | 2        | 2       | cut                 |
-| `tsim-demo/pages/tsim-demo`            | 13    | 1        | 2       | cut                 |
-| `mushrooms/pages/mushrooms`            | 39    | 3        | 8       | cut                 |
-| `mushrooms/features/insects-fly/perch` | 11    | 2        | 2       | cut                 |
-| `island/pages/island`                  | 162   | 5        | 37      | cut                 |
-| `maya/entities/maya`                   | 9     | 1        | 1       | marker              |
-| `mushrooms/features/play-flowers`      | 10    | 1        | 1       | marker              |
-| `mushrooms/entities/landscape`         | 29    | 1        | 1       | marker              |
-| `cube/features/decor/room`             | 8     | 1        | 1       | marker              |
-| `cube/features/voice`                  | 26    | 4        | 7       | after #331          |
-| `cube/pages/cube`                      | 169   | 9        | 25      | after #331 and #332 |
+| Unit                                   | Files | Clusters | Markers | Recommended            |
+| -------------------------------------- | ----- | -------- | ------- | ---------------------- |
+| `clip/pages/horowo-clip`               | 31    | 3        | 6       | cut                    |
+| `hide-and-seek/pages/hide-and-seek`    | 21    | 2        | 2       | cut                    |
+| `tsim-demo/pages/tsim-demo`            | 13    | 1        | 2       | cut                    |
+| `mushrooms/pages/mushrooms`            | 39    | 3        | 8       | cut                    |
+| `mushrooms/features/insects-fly/perch` | 11    | 2        | 2       | cut                    |
+| `island/pages/island`                  | 162   | 5        | 37      | cut                    |
+| `arcade/pages/arcade/hall`             | 11    | 1        | 1       | cut                    |
+| `cube/features/voice`                  | 20    | 3        | 5       | cut                    |
+| `maya/entities/maya`                   | 9     | 1        | 1       | marker                 |
+| `mushrooms/features/play-flowers`      | 10    | 1        | 1       | marker                 |
+| `mushrooms/entities/landscape`         | 29    | 1        | 1       | marker                 |
+| `arcade/widgets/machine/painter`       | 6     | 1        | 1       | marker                 |
+| `cube/entities/world`                  | 63    | 1        | 1       | marker                 |
+| `cube/pages/cube`                      | 188   | 13       | 31      | after #332, #340, #306 |
 
-Branches in the way: #332 (28 files of the cube page), #331 (108 of the cube
-page, 27 of the voice), `claude/cube-rescue-foc-8EhGS` with no PR (112 of the
-cube page), and #287, a draft last committed to on 16 November (26 of the island
-page).
+Open PRs in the way of the cube page: #332 (27 of its files), #340 (16), #306
+(10), #334 (3) and #287 (11), the last a draft last committed to on 16 November
+that also changes 26 of the island page. `claude/cube-rescue-foc-8EhGS`, with no
+PR and no commit since 25 December, differs from `main` in 112 of the cube
+page's files; its lipstick inks landed with #329, so it looks left over.
+Elsewhere the overlap is a few files a unit, from #334 and #336.
 
 ## Left
 
 - The cuts chosen, one commit a unit. A unit holding a sub-slice holds only
   sub-slices, so a cut moves every file of its unit, and each new sub-slice is
   then judged as a unit of its own.
-- `main` has moved past this branch: `cube/features/decor/room` is only there.
-- The quality passes, the PR, then `/finalize` for the full vet.
+- The quality passes, then `/finalize` for the full vet.
 
 ## DRY notes
 
