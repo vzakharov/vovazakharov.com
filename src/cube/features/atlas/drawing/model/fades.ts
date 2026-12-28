@@ -46,6 +46,10 @@ export const stepBack = ([dx, dy]: Step): Step =>
 const wayOn = ({ ways }: Shown, [dx, dy]: Step): Way | undefined =>
   ways.find(({ step: [x, y] }) => x === dx && y === dy);
 
+/** Whether a side looked at has nothing standing at it, not even an open door. */
+const isOpenWide = ({ passing, drawn }: Way): boolean =>
+  passing === 'open' && drawn === null;
+
 /**
  * Whether the map cannot tell what is past the side of `room` on `step`: nobody
  * has looked at it, or it opens on a room the map does not have, as where the
@@ -54,9 +58,7 @@ const wayOn = ({ ways }: Shown, [dx, dy]: Step): Way | undefined =>
 export function isDark(room: Shown, step: Step): boolean {
   const way = wayOn(room, step);
   if (way === undefined) return false;
-  const { passing, drawn, beyond } = way;
-  if (passing === 'unlooked') return true;
-  return passing === 'open' && drawn === null && beyond === null;
+  return way.passing === 'unlooked' || (isOpenWide(way) && way.beyond === null);
 }
 
 /** Finds the room beside another on a step, where nothing stands between them. */
@@ -66,8 +68,9 @@ export function openAmong(shown: readonly Shown[]): OpenTo {
   const rooms = new Map(shown.map((room) => [room.key, room]));
   return (room, step) => {
     const way = wayOn(room, step);
-    const isOpen = way?.passing === 'open' && way.drawn === null;
-    return isOpen ? rooms.get(way.next) : undefined;
+    return way !== undefined && isOpenWide(way)
+      ? rooms.get(way.next)
+      : undefined;
   };
 }
 

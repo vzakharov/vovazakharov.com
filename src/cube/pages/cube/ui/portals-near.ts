@@ -4,6 +4,7 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
+import { workerFailure } from '@/cube/shared/lib/worker-failure';
 import {
   type DoorWall,
   maze,
@@ -142,8 +143,8 @@ export function openPortalsNear(
     await committed(store.transaction);
   };
 
-  const failed = (event: ErrorEvent): void => {
-    onError(new Error(`portal search: ${event.message}`));
+  const failed = (event: Event): void => {
+    onError(new Error(`portal search: ${workerFailure(event)}`));
   };
   worker.addEventListener('error', failed);
   worker.postMessage(asked, [asked]);
