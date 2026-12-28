@@ -1,0 +1,136 @@
+{
+  "total": {
+    "inputTokens": 753,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 139035,
+    "cacheReadTokens": 1813552,
+    "outputTokens": 7782,
+    "thinkingTokens": 1602,
+    "responses": 14,
+    "costUsd": 1.6205687400000004
+  },
+  "estimate": {
+    "at": "2026-12-28T11:21:58.276Z",
+    "subjectLine": "chore: merge the new maze in and verify the tax tags on it again",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a clean merge, but the maze under the rehearsals was rebuilt, so what they stand by has to be checked and the whole suite run again"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the tax and drawing rehearsals replayed in a browser on the new maze, desktop and phone, and their frames looked at"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T11:21:26.286Z",
+    "contextTokens": 113946,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43181,
+      "cacheReadTokens": 60538,
+      "outputTokens": 442,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.3664036
+    }
+  },
+  "sessionId": "aac76a1e-eb92-590b-a04a-4a91c23ba57f",
+  "branch": "claude/cube-price-under-tax-rfivhm",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/check-merge claude/cube-price-under-tax-rfivhm",
+  "prs": [
+    332
+  ],
+  "url": "https://claude.ai/code/session_01DaohkEvBriPfD7MqRjJaQo",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T11:21:21.680Z",
+  "lastResponseAt": "2026-12-28T11:22:34.376Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 26,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 139035,
+    "cacheReadTokens": 1800308,
+    "outputTokens": 7386,
+    "thinkingTokens": 1602,
+    "responses": 12,
+    "costUsd": 1.6201656000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 26,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 139035,
+      "cacheReadTokens": 1800308,
+      "outputTokens": 7386,
+      "thinkingTokens": 1602,
+      "responses": 12,
+      "costUsd": 1.6201656000000002
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 727,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 13244,
+      "outputTokens": 396,
+      "thinkingTokens": 0,
+      "responses": 2,
+      "costUsd": 0.00040313999999999997
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 14,
+    "matched": 12,
+    "matchedTableUsd": 1.6201656000000002,
+    "matchedEventUsd": 1.6201656000000002,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 727,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 13244,
+        "outputTokens": 396,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00040313999999999997
+      }
+    },
+    "lastAt": "2026-12-28T11:22:35.755Z"
+  },
+  "operatorWords": {
+    "chat": 22,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 412,
+    ".json": 31,
+    ".scss": -2,
+    ".tsx": 120
+  }
+}
