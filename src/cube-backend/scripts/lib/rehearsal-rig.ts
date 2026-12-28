@@ -147,6 +147,8 @@ export async function rehearsed(
         path.join(kept, 'state'),
         '--var',
         `CUBE_SECRET:${SECRET}`,
+        '--define',
+        `process.env.NEXT_PUBLIC_CUBE_SLANTS:'${process.env.NEXT_PUBLIC_CUBE_SLANTS ?? 'on'}'`,
         '--show-interactive-dev-session=false',
       ],
       REPO_ROOT,

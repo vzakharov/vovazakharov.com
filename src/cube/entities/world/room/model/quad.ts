@@ -20,15 +20,13 @@ type Four<T> = readonly [T, T, T, T];
  * in `normals`, and is lit as the curve. One that shows a part of a picture has
  * in `printed` where on it each corner is, 0 to 1 from its left edge and down
  * from its top; the whole of it lies across any other, the first corner at the
- * bottom left. One of a room whose floor reaches into the square of another,
- * past a slanted wall, has in `square` the room whose square it is in.
+ * bottom left.
  */
 export type Facet = InRoomOf & {
   corners: Four<Vec3>;
   normal: Vec3;
   normals?: Four<Vec3>;
   printed?: Four<readonly [across: number, down: number]>;
-  square?: Room;
 };
 
 /** What a face is made of: `surface`, tinted `paint` (`0xRRGGBB`) where that takes a tint. */

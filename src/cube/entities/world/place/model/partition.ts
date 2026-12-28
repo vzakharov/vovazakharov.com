@@ -134,17 +134,14 @@ export function slantsIn(square: Square): Quad[] {
       ...(beyond === null
         ? []
         : [
-            {
-              ...sheet(
-                square,
-                end(next, 'clockwise'),
-                end(corner, 'back'),
-                WALL_HALF,
-                beyond,
-                'wall',
-              ),
-              square: room,
-            },
+            sheet(
+              square,
+              end(next, 'clockwise'),
+              end(corner, 'back'),
+              WALL_HALF,
+              beyond,
+              'wall',
+            ),
           ]),
     ];
   });

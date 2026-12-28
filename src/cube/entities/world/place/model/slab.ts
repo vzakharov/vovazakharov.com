@@ -59,7 +59,7 @@ function without(
     [west, south, width, north - south],
     [west, north + depth, width, south + side - north - depth],
   ];
-  return rects.filter(([, , wide, deep]) => wide > 0 && deep > 0);
+  return rects.filter((rect) => rect[2] > 0 && rect[3] > 0);
 }
 
 /**
@@ -143,14 +143,18 @@ function dividedLevel(
   const cuts = slants.cutsOf(room);
   const surface = surfaceOf(room);
   if (cuts.length === 0) return level(area, y, gap, room, surface);
+  const place = ({ u, v }: InRoom): Vec3 => [
+    area.east + u * area.roomSide,
+    y,
+    area.south + v * area.roomSide,
+  ];
   const patch = (points: Patch, on: Level) => {
-    const [a, b, c, d] = points.map(
-      ({ u, v }): Vec3 => [
-        area.east + u * area.roomSide,
-        y,
-        area.south + v * area.roomSide,
-      ],
-    ) as [Vec3, Vec3, Vec3, Vec3];
+    const [a, b, c, d] = [
+      place(points[0]),
+      place(points[1]),
+      place(points[2]),
+      place(points[3]),
+    ];
     return on === 'ceiling'
       ? { corners: [a, b, c, d] as const, normal: DOWN, surface: on }
       : { corners: [d, c, b, a] as const, normal: UP, surface: on };
@@ -175,7 +179,7 @@ function dividedLevel(
       ...body.map((points) => ({ ...patch(points, surface), room })),
       ...(beyond === null
         ? []
-        : [{ ...patch(past, surfaceOf(beyond)), room: beyond, square: room }]),
+        : [{ ...patch(past, surfaceOf(beyond)), room: beyond }]),
     ];
   });
 }

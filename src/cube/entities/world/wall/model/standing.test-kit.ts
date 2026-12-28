@@ -1,7 +1,12 @@
 import { cellsFrom, type Room, STEPS, wallAcross } from '../../room';
-import { CORNER_AT, HALVES, SIDE_MIDDLE, turnedCorner } from './corner';
-import type { Laid } from './doorway';
-import { opens } from './walls';
+import {
+  CORNER_AT,
+  HALVES,
+  SIDE_MIDDLE,
+  type Slants,
+  turnedCorner,
+} from './corner';
+import { opens, type Walls } from './walls';
 
 /** A point of a floor, in rooms east and south of the corner of one of them. */
 export type Point = readonly [number, number];
@@ -13,7 +18,7 @@ type PointParams = { u: number; v: number };
 
 /** The walls that stand within `reach` rooms of `eye`, straight and slanted, in rooms from the corner of its own. */
 export function standing(
-  walls: Pick<Laid, 'isOpenEast' | 'isOpenSouth' | 'slants'>,
+  walls: Walls & { slants: Slants },
   eye: Room,
   reach: number,
 ): Stretch[] {

@@ -14,7 +14,7 @@ import {
   wallAcross,
   wallFrame,
 } from '../../room';
-import type { Slants } from './corner';
+import { type Slants, STRAIGHT } from './corner';
 import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
 import { restroomIn } from './restroom';
@@ -72,7 +72,10 @@ export function mazeDoored(rolled: RolledMaze): Laid {
     ...walls,
     isDoor,
     isRestroom,
-    slants: slantsOf(walls, { hasDoor, isRestroom }),
+    slants:
+      process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
+        ? STRAIGHT
+        : slantsOf(walls, { hasDoor, isRestroom }),
   };
 }
 

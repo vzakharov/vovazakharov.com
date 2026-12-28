@@ -132,17 +132,20 @@ describe('slanted walls', () => {
       const sealed = slants
         .cutsOf(eye)
         .filter(({ beyond }) => beyond === null).length;
-      const covered = drawnRound(eye)
-        .filter(({ surface, room, square = room }) => {
-          const { x, y } = square;
-          return surface === 'floor' && x === eye.x && y === eye.y;
-        })
-        .reduce((sum, { corners }) => {
-          const [a, b, c, d] = corners;
-          const twice =
-            (c[0] - a[0]) * (d[2] - b[2]) - (d[0] - b[0]) * (c[2] - a[2]);
-          return sum + Math.abs(twice) / 2;
-        }, 0);
+      let covered = 0;
+      for (const { surface, corners } of drawnRound(eye)) {
+        const isInSquare = corners.every(
+          ([east, up, south]) =>
+            up === 0 &&
+            Math.abs(east - 0.5) <= 0.5 &&
+            Math.abs(south - 0.5) <= 0.5,
+        );
+        if (surface !== 'floor' || !isInSquare) continue;
+        const [a, b, c, d] = corners;
+        const twice =
+          (c[0] - a[0]) * (d[2] - b[2]) - (d[0] - b[0]) * (c[2] - a[2]);
+        covered += Math.abs(twice) / 2;
+      }
       assert.ok(Math.abs(covered - (1 - sealed / 8)) < 1e-9);
     }
   });

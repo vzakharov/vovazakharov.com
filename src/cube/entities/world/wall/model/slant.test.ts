@@ -138,6 +138,13 @@ describe('the planted maze’s slants', () => {
       assert.ok(patch.some((room) => cutsOf(room).length > 0));
   });
 
+  it('are none in a build that has them off', () => {
+    process.env.NEXT_PUBLIC_CUBE_SLANTS = 'off';
+    const { slants } = mazeDoored(maze(planted));
+    delete process.env.NEXT_PUBLIC_CUBE_SLANTS;
+    assert.ok(rooms.every((room) => slants.cutsOf(room).length === 0));
+  });
+
   it('keep the walls of a door and of a restroom whole', () => {
     for (const room of rooms)
       for (const wall of wallsAround(room))
