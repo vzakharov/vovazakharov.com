@@ -1,0 +1,278 @@
+@use 'sass:math';
+@use '../../parts/ui/shapes';
+@use 'plates';
+
+// How far the eye is from the glass of the machines, and how far behind it the
+// wall stands, in hundredths of a machine's width.
+$eye-far: 260;
+$wall-back: 80;
+
+// How tall a cabinet is and where its panel's stick and button are, in
+// hundredths of its width: `$drop` is what the panel goes down on its way out.
+@mixin cabinet($drop, $belly) {
+  --drop: #{$drop};
+  --tall: #{20 + 6 + 68 + $drop + 5 + $belly};
+  --eye: #{34 + $drop + 5 + $belly};
+  --panel-long: #{math.hypot($drop, 26)};
+  --panel-tilt: #{math.atan2(26, $drop)};
+}
+
+.hall {
+  @include cabinet(17, 25);
+
+  --eye-far: #{$eye-far};
+  --floor: 84px;
+  --top: 82px;
+  --w: min(
+    92vw,
+    calc((100dvh - var(--floor) - var(--top)) / var(--tall) * 100)
+  );
+  --u: calc(var(--w) / 100);
+  --hand-top: calc(var(--u) * 18);
+  --stick: calc(var(--u) * 34);
+  --stick-left: calc(var(--u) * 25);
+  --ball-wide: calc(var(--u) * 10);
+  --press: calc(var(--u) * 26);
+  --press-left: calc(var(--u) * 75);
+  --cap-wide: calc(var(--u) * 12);
+  --closer: 1.36;
+  --lower: calc(var(--u) * 6.4);
+  --aside: min(46vw, 640px);
+  --middle: 50%;
+
+  // The tubes on the wall go from the pinks by the door to other colours.
+  --tube: oklch(82% 0.13 calc(345 - var(--far) * 250));
+  --tube-other: oklch(91% 0.08 calc(210 - var(--far) * 190));
+  --wash: oklch(66% 0.26 calc(345 - var(--far) * 250));
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #07040f;
+  color: #f3ecff;
+  font:
+    500 17px/1.4 var(--font-label),
+    sans-serif;
+  color-scheme: dark;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hall *,
+.hall *::before,
+.hall *::after {
+  box-sizing: border-box;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% calc(100% - var(--floor) - var(--u) * var(--eye));
+  transition: transform 0.65s cubic-bezier(0.3, 0.1, 0.15, 1);
+}
+
+.hall[data-view='play'] .world {
+  transform: translateY(var(--lower)) scale(var(--closer));
+}
+
+.hall:is([data-view='insides'], [data-view='tickets']) {
+  --middle: calc((100% - var(--aside)) / 2);
+
+  .world {
+    transform: translateX(calc(var(--aside) / -2));
+  }
+}
+
+// Clear of the sign over the machine, and under what is laid out beside it.
+.corner {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+
+  button {
+    @include plates.plate;
+  }
+
+  @include shapes.upright {
+    right: 8px;
+
+    button {
+      padding: 0 8px;
+    }
+  }
+}
+
+.ground {
+  position: absolute;
+  bottom: var(--floor);
+  left: 50%;
+}
+
+.backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  perspective: calc(var(--u) * #{$eye-far});
+  perspective-origin: 0 calc(var(--u) * var(--eye) * -1);
+}
+
+// Both are as wide as can be seen at the depth of the wall, and a step more for
+// the row to slide by.
+%far {
+  --wide: calc(
+    100vw * #{math.div($eye-far + $wall-back, $eye-far)} + var(--step)
+  );
+  --sliding: translate3d(
+    calc(var(--step) * var(--slid, 0)),
+    0,
+    calc(var(--u) * #{-$wall-back})
+  );
+
+  position: absolute;
+  left: calc(var(--wide) / -2);
+  width: var(--wide);
+}
+
+.floor {
+  @extend %far;
+
+  top: 0;
+  height: calc(var(--u) * 142);
+  background:
+    linear-gradient(
+      rgb(7 4 15 / 90%),
+      rgb(7 4 15 / 66%) 70%,
+      rgb(7 4 15 / 76%)
+    ),
+    var(--carpet-lit) 50% 0 / var(--step) calc(var(--step) / 2);
+  transform: var(--sliding) rotateX(90deg);
+  transform-origin: 50% 0;
+}
+
+// Tubes run the length of the wall over the machines, and wash it.
+.wall {
+  @extend %far;
+
+  bottom: 0;
+  height: calc(100dvh * 1.31);
+  background:
+    linear-gradient(
+      transparent calc(100% - var(--u) * 176),
+      var(--tube) calc(100% - var(--u) * 176) calc(100% - var(--u) * 174.6),
+      transparent calc(100% - var(--u) * 174.6)
+    ),
+    linear-gradient(
+      transparent calc(100% - var(--u) * 170),
+      var(--tube-other) calc(100% - var(--u) * 170) calc(100% - var(--u) * 169),
+      transparent calc(100% - var(--u) * 169)
+    ),
+    radial-gradient(
+      100% calc(var(--u) * 46) at 50% calc(100% - var(--u) * 173),
+      color-mix(in oklab, var(--wash) 50%, transparent),
+      color-mix(in oklab, var(--wash) 17%, transparent) 45%,
+      transparent
+    ),
+    linear-gradient(
+        90deg,
+        transparent 46%,
+        rgb(0 0 0 / 45%) 48% 52%,
+        transparent 54%
+      )
+      calc(50% + var(--step) / 2) 0 / var(--step) 100%,
+    linear-gradient(#0b0618, #150b2b 62%, #0c0719);
+  transform: var(--sliding);
+}
+
+// What the front glass throws into the smoke of the room, behind the machines.
+.haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      52% 46% at 50% 44%,
+      rgb(var(--glow) / 17%),
+      transparent 72%
+    ),
+    radial-gradient(120% 95% at 50% 46%, transparent 58%, rgb(3 1 8 / 78%));
+  pointer-events: none;
+}
+
+.lights {
+  position: absolute;
+  inset: 0;
+  background: #030107;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+
+  &[data-out] {
+    opacity: 0.94;
+  }
+}
+
+// Held upright, the machine takes the width, and its panel grows for thumbs.
+@include shapes.upright {
+  .hall {
+    @include cabinet(32, 26);
+
+    --top: 80px;
+    --w: min(88vw, calc((100dvh - 64px - var(--top)) / 131 * 100));
+
+    // Where there is no room for all of it, its feet are what goes unseen.
+    --floor: min(
+      112px,
+      calc(100dvh - var(--top) - var(--w) / 100 * var(--tall))
+    );
+    --hand-top: calc(var(--u) * 21);
+    --stick: calc(var(--u) * 44);
+    --stick-left: calc(var(--u) * 28);
+    --ball-wide: calc(var(--u) * 14);
+    --press: calc(var(--u) * 38);
+    --press-left: calc(var(--u) * 73);
+    --cap-wide: calc(var(--u) * 21);
+    --closer: 1.13;
+    --lower: calc(var(--u) * 7);
+  }
+
+  .hall:is([data-view='insides'], [data-view='tickets']) {
+    --middle: 50%;
+
+    .world {
+      transform: translateY(
+        calc(12px - (100dvh - var(--floor) - var(--u) * var(--tall)))
+      );
+    }
+
+    nav {
+      visibility: hidden;
+    }
+  }
+}
+
+// A phone on its side has room for the glass and the panel alone.
+@include shapes.sideways {
+  .hall {
+    --top: 6px;
+    --w: min(60vw, calc((100dvh - 12px) / 115 * 100));
+    --floor: calc(var(--w) * -0.26);
+    --closer: 1;
+    --lower: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .lights {
+    transition: none;
+  }
+}

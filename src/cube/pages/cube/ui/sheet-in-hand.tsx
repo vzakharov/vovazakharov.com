@@ -3,19 +3,20 @@ import { useEffect, useMemo } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { Cubles } from '@/cube/entities/cuble';
 import { priceOf, sheetKey } from '@/cube/entities/world';
+import { useTold } from '@/cube/widgets/session';
 
 import { pilesOf } from '../lib/piles';
-import { Cubles, type WithCubles } from './cubles-mark';
 import { Jotter } from './jotter';
 import type { WithJotterCopy } from './jotter-pens';
 import classes from './sheet-in-hand.module.scss';
+import { TaxToo, type WithAndTax } from './tax-too';
 import type { WithDenials } from './use-asked';
 import { jottedOn, jottings, useJotted } from './use-jotted';
 import type { SheetOut, SheetShown } from './use-sheet';
-import { useTold } from './use-world';
 
-type SheetInHandProps = WithCubles &
+type SheetInHandProps = WithAndTax &
   WithDenials &
   WithJotterCopy &
   SheetShown & {
@@ -35,6 +36,7 @@ export function SheetInHand({
   lay,
   denials,
   cubles,
+  andTax,
   copy,
   onPin,
   onSwap,
@@ -79,6 +81,7 @@ export function SheetInHand({
           {fillSlots(copy.pin, {
             price: <Cubles sum={price} label={cubles} />,
           })}
+          <TaxToo {...{ price, cubles, andTax }} />
         </button>
       </>
     );

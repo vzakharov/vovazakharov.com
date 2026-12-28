@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
+import { Cubles, type WithCubles } from '@/cube/entities/cuble';
+import { formatCubles } from '@/cube/entities/cuble/index.node-safe';
+import { type Run, runAt, type Spent } from '@/cube/features/link';
+import { useTold, world } from '@/cube/widgets/session';
+
 import type COPY from '../config/messages/en.json';
-import { formatCubles } from '../lib/figures';
-import { type Run, runAt, type Spent } from '../lib/spent';
 import { stillAsked } from '../lib/still-asked';
-import { Cubles, type WithCubles } from './cubles-mark';
 import classes from './spent-line.module.scss';
-import { useTold, world } from './use-world';
 
 /** `has`, run to from whatever number was up when it changed: `had` at first. */
 function useRunning({ had, has }: Run): number {

@@ -5,15 +5,15 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import { useKeyPress } from '@/cube/shared/lib/key-press';
+import { Cubles } from '@/cube/entities/cuble';
+import type { Owing } from '@/cube/features/link';
+import { world } from '@/cube/widgets/session';
 
 import { backWhere } from '../lib/rising';
 import type { Start } from '../lib/start';
-import type { Owing } from '../lib/told';
-import { Cubles } from './cubles-mark';
 import { keyed } from './keyed';
 import type { TagProps } from './matches-line';
 import classes from './tag.module.scss';
-import { world } from './use-world';
 
 /** The key that goes back, by position. */
 const BACK = 'KeyB';
@@ -40,10 +40,12 @@ function useSecondsTo(falls: number): number {
   return seconds;
 }
 
-/** Hears where the walk goes on, for a player who has gone back. */
-export type WithWayBack = { onBack: (start: Start) => void };
+export type WithWayBack = TagProps & {
+  /** Hears where the walk goes on, for a player who has gone back. */
+  onBack: (start: Start) => void;
+};
 
-type OwedTagProps = TagProps & WithWayBack & { owed: Owing };
+type OwedTagProps = WithWayBack & { owed: Owing };
 
 /**
  * The tag of a tax yet to be taken, with the seconds left until it is, and the

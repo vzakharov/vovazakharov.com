@@ -1,4 +1,5 @@
-import { mulberry32, type Random } from '@/mushrooms/shared/lib/random';
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import { OPENING_EYE, viewAt } from '@/mushrooms/shared/world';
 import {
   plantedId,

@@ -15,7 +15,7 @@ import {
 /** Milliseconds between two words of a page on the move. */
 export const TOLD_MS = 100;
 
-const walls = mazeDoored(maze(planted.seed));
+const walls = mazeDoored(maze(planted));
 
 export const standsIn = (room: Room): Location => ({
   room: roomKey(room),

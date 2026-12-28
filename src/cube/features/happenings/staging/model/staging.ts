@@ -1,10 +1,12 @@
-import type { Loud, RoomCue } from '@/cube/shared/lib/acoustics';
+import type { Loud } from '@/sound/shared/signal';
+
+import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type {
   DoorWall,
   Floored,
+  InSetting,
   Quad,
   Room,
-  Setting,
   Vec3,
 } from '@/cube/entities/world';
 
@@ -80,7 +82,7 @@ export type PortalsNear = (room: Room) => DoorWall | null | undefined;
 export type NearPortals = { portalNear: PortalsNear };
 
 /** Where an act plays: its room, and the portals near it. */
-export type Staged = NearPortals & { setting: Setting };
+export type Staged = NearPortals & InSetting;
 
 /** How many seconds into its run an act is. */
 export type Aged = { age: number };

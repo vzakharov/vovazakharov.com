@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { mulberry32, type Random } from '@/mushrooms/shared/lib/random';
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+
 import {
   type Frame,
   type Ground,

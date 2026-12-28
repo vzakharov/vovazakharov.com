@@ -3,17 +3,16 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import { themeOf } from '@/cube/entities/theme';
 import type { Pose } from '@/cube/entities/world';
-import { findIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { endOf, type Life } from '@/cube-backend/features/beings';
 
 import { framesIn, isSo, once } from './rehearsal-cues';
 import { beingSeenBy, entered, isOfBeing, newsOf } from './rehearsal-heard';
-import { eyeBy, nthIn, settingsOf } from './rehearsal-places';
-import type { Clocked, PlayerPage, Rig } from './rehearsal-rig';
+import type { PlayerPage } from './rehearsal-page';
+import { eyeBy, eyeByBox, nthIn, settingsOf } from './rehearsal-places';
+import type { Clocked, Rig } from './rehearsal-rig';
 import { isStandingBy } from './standing-by';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -41,16 +40,8 @@ async function boxed(
   matches: number,
 ): Promise<PlayerPage> {
   const page = await player();
-  const box = nthIn(
-    settings,
-    (setting) => {
-      const find = findIn(setting, themeOf(FLOOR).decor);
-      return find?.as === 'matchbox' && find.matches >= matches ? find : null;
-    },
-    turn,
-  );
   await hurry(worldNow(), SLOWLY);
-  await page.standAt(eyeBy(box.room, box.found.at, 0.17));
+  await page.standAt(eyeByBox(settings, turn, matches));
   await page.evaluate('void cube.giveCubles(100000)', z.unknown());
   await entered(
     page,

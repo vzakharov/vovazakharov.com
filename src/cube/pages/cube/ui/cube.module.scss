@@ -1,4 +1,4 @@
-@use '../../../../../styles/unseen';
+@use '../../../../../styles/passing';
 @use './lines';
 
 // The cube owns the whole screen, pinned over the page at the dynamic
@@ -85,35 +85,29 @@
   touch-action: manipulation;
 }
 
-// A sum of cubles, whose mark never ends a line its number is not on.
-.cubles {
-  white-space: nowrap;
-}
-
-// The cubles mark in a line of text, a cap height tall on its baseline.
-.cublesMark {
-  display: inline-block;
-  height: 0.75em;
-  margin-right: 0.25em;
-  vertical-align: baseline;
-}
-
-// The mark's name, said by a screen reader in its place.
-.unseen {
-  @include unseen.text;
-}
-
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
   @include lines.line;
 
+  position: fixed;
   bottom: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
   font-size: 15px;
+  pointer-events: none;
+  user-select: none;
 }
 
 // With a matchbox in the hands, under them.
 .hintLow {
   bottom: 5%;
+}
+
+// Before a machine, gone by itself.
+.hintBrief {
+  animation: told 7s ease-in-out forwards;
 }
 
 // A key the hint names, drawn as one.
@@ -148,13 +142,13 @@
 
 // A line gone by itself: the day's cubles, or where a death has left the player.
 .told {
-  @include lines.told;
+  @include lines.line;
 
   animation: told 7s ease-in-out forwards;
 }
 
 @keyframes told {
-  @include lines.passing;
+  @include passing.keyframes;
 }
 
 // The touch screen's controls, laid over the canvas until a drag: two halves,
@@ -212,16 +206,6 @@
   border-radius: 2px;
   background: rgb(255 255 255 / 60%);
   box-shadow: 0 0 0 6px rgb(0 0 0 / 20%);
-}
-
-// Clear of the row of matchboxes over it.
-.controlsUse {
-  position: absolute;
-  top: max(26%, 216px);
-  left: 50%;
-  margin: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
 }
 
 @keyframes controls-fade {

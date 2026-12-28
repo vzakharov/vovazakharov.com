@@ -1,5 +1,5 @@
 export { type Glyph } from './latin';
-export { paintStrokes, type Pen } from './paint-strokes';
+export { BOARD_NIB, paintStrokes, type Pen } from './paint-strokes';
 export {
   bounds,
   isLoop,
@@ -9,5 +9,5 @@ export {
   smooth,
 } from './polyline';
 export { scrawled } from './scrawl';
-export { LATIN, type Script, scriptOf } from './script';
+export { glyphIn, LATIN, type Script, scriptOf } from './script';
 export { measure, strokes } from './strokes';

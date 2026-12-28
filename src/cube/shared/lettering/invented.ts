@@ -1,3 +1,5 @@
+import type { WithWide } from '@/kernel/shared/typings';
+
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import { type Glyph, glyphOf, GRID, LATIN_CHARS } from './latin';
@@ -72,13 +74,12 @@ const LOWS = [0, 0, 3, 6] as const;
 const HIGHS = [12, 9, 6] as const;
 
 /** Where a part of the grammar stands in its glyph, in grid cells. */
-type Stance = {
+type Stance = WithWide & {
   stemCell: number;
   footCell: number;
   headCell: number;
   /** The column its lean reaches out to. */
   leanCell: number;
-  wide: number;
   round: boolean;
   part: RolledPart;
 };

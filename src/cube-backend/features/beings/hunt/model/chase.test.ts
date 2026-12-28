@@ -92,11 +92,8 @@ describe('a revenant', () => {
       assert.ok(second !== undefined && third !== undefined);
       const quarry = standsIn(roomBeyond(second));
       const stage = staged([revenantAt(standsIn(from), quarry)]);
-      assert.ok(!stage.beings.isStoodBy('who', NOW), 'two rooms off');
       ticked(stage, NOW, NOW + 30_000);
       const stood = stoodBy(stage, quarry);
-      assert.ok(stage.beings.isStoodBy('who', NOW + 30_000));
-      assert.ok(!stage.beings.isStoodBy('other', NOW + 30_000));
       ticked(stage, NOW + 30_000, NOW + 600_000);
       assert.deepEqual(stoodBy(stage, quarry), stood);
       assert.equal(stage.deaths.length, 0);

@@ -1,6 +1,6 @@
 import type { Timed } from '@/kernel/shared/typings';
 
-import type { Rendering } from '@/cube/shared/lib/rendering';
+import type { Rendering } from '@/sound/shared/signal';
 
 import { samplesIn } from './dsp';
 

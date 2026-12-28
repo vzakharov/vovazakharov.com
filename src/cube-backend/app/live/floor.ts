@@ -1,10 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type {
-  Denial,
-  News,
-  Receipt,
-  Taxed,
+import {
+  type Denial,
+  type News,
+  type Receipt,
+  SCORE_PRICE,
+  type Taxed,
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
@@ -52,7 +53,6 @@ export type Floor = Rules &
     /** Tells every page of a player's once what is being done has held. */
     tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
-    isStoodBy: Beings['isStoodBy'];
     carry: Carry;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
@@ -73,25 +73,32 @@ type Orderer = WithPlace & AtEpoch & { account: string };
  */
 export type Ready = (orderer: Orderer) => Denial | null;
 
-export const rolled = maze(planted.seed);
+export const rolled = maze(planted);
 export const doored = mazeDoored(rolled);
 const rolledTraits = traits(planted.seed);
 
 export const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(doored, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
+/** All that is ever charged for: a purchase, a tax, and a score kept on an arcade machine. */
+type Charge = Purchase | Levy | 'score';
+
+function costOf(charge: Charge): number {
+  if (charge === 'score') return SCORE_PRICE;
+  return 'on' in charge ? taxOf(charge) : priceOf(...charge);
+}
+
 /**
- * Takes from `account` what a purchase or a tax costs, or says that they are
- * short of it and takes none. Nothing else is ever charged for, and neither
- * says its own sum: what is no tax is a `Payable`, and dearer the higher the
- * floor.
+ * Takes from `account` what `charge` costs, or says that they are short of it
+ * and takes none. No caller says the sum: what is neither a tax nor a score is
+ * a `Payable`, and dearer the higher the floor.
  */
 export function charged(
   { ledger, write }: Floor,
   account: string,
-  due: Purchase | Levy,
+  charge: Charge,
 ): Denial | null {
-  const cubles = 'on' in due ? taxOf(due) : priceOf(...due);
+  const cubles = costOf(charge);
   const pocket = ledger.pocketOf(account);
   if (pocket.balance < cubles) return 'short';
   write({ ...pocket, balance: pocket.balance - cubles });

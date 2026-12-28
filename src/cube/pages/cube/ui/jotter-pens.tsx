@@ -1,5 +1,5 @@
 import type { CarriedPen } from '@/cube/shared/backend-protocol';
-import type { Held } from '@/cube/entities/world';
+import type { Held } from '@/cube/entities/ledger';
 
 import type COPY from '../config/messages/en.json';
 import classes from './jotter.module.scss';

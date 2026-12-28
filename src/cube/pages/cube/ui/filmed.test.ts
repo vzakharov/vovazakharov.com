@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 import type { Presence } from '@/cube/shared/backend-protocol';
 import { type Room, roomKey } from '@/cube/entities/world';
 import type { NearPortals } from '@/cube/features/happenings';
+import { stoodUp } from '@/cube/features/link/index.test-only';
 
 import { filmed } from './filmed';
-import { stoodUp } from './world.test-kit';
 
 const HERE = { n: 37, x: 5n, y: 7n };
 const THERE = { ...HERE, x: 90n };

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
   decodeAddress,
   encodeAddress,
   planted,
-  type Purse,
   roomAt,
   roomKey,
 } from '@/cube/entities/world';
@@ -57,6 +57,7 @@ const purse = (...rooms: string[]): Purse => ({
   pens: [],
   sheets: [],
   holdings: new Map(rooms.map((key) => [key, MOUNT])),
+  deeds: new Map(),
 });
 
 describe('risenFrom', () => {

@@ -6,8 +6,10 @@
  * `src/mushrooms/scripts/sweep-mushrooms.ts` read it.
  */
 
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
+
 import type { Timed } from '@/mushrooms/shared/lib/motion';
-import { mulberry32, nextSeed } from '@/mushrooms/shared/lib/random';
+import { nextSeed } from '@/mushrooms/shared/lib/random';
 import { MUSHROOM_SLOTS, RAIN_MS, type View } from '@/mushrooms/shared/world';
 import {
   FAR_FLOWERS,

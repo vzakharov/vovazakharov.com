@@ -23,7 +23,7 @@ describe("what stands in the reception's beam, as its light has it", () => {
   it("is the parts of the decor's standing things the beam crosses, the largest first", async () => {
     const holeOf = await holesOf(planted, [FLOOR_ONE]);
     const setting = settingOf(
-      mazeDoored(maze(planted.seed)),
+      mazeDoored(maze(planted)),
       traits(planted.seed),
       FLOOR_ONE,
       holeOf(FLOOR_ONE),

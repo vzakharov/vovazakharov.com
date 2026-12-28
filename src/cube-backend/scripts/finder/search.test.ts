@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { shortTurn } from '@/cube/shared/lib/turn';
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   decodeAddress,
@@ -9,7 +10,6 @@ import {
   roomAt,
   roomKey,
   settingOf,
-  UNALTERED,
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
 import {

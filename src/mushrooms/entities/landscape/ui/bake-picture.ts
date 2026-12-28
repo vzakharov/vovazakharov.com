@@ -80,17 +80,29 @@ export function bake(
   });
 }
 
+/** What runs from `left` to `right` and from `top` to `bottom`, on whole device pixels. */
+export function spreadOver(
+  [left, right]: readonly [number, number],
+  [top, bottom]: readonly [number, number],
+  ratio: number,
+): Spread {
+  const [west, east] = onPixels(left, right, ratio);
+  const [above, below] = onPixels(top, bottom, ratio);
+  return {
+    span: { left: west, across: east - west },
+    rows: { top: above, bottom: below },
+  };
+}
+
 /** The square `reach` either way of the sun's middle, across and down, on whole device pixels, never above the screen's top. */
 export function aboutTheSun(
   { sun }: SunlitScreen,
   reach: number,
   ratio: number,
 ): Spread {
-  const [left, right] = onPixels(sun.x - reach, sun.x + reach, ratio);
-  const [top, bottom] = onPixels(
-    Math.max(0, sun.y - reach),
-    sun.y + reach,
+  return spreadOver(
+    [sun.x - reach, sun.x + reach],
+    [Math.max(0, sun.y - reach), sun.y + reach],
     ratio,
   );
-  return { span: { left, across: right - left }, rows: { top, bottom } };
 }

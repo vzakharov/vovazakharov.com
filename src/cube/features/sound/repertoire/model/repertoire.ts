@@ -1,7 +1,8 @@
 import { pathHash } from '@/dice/shared/roll';
 
+import type { Rendering } from '@/sound/shared/signal';
+
 import type { Underfoot } from '@/cube/shared/lib/acoustics';
-import type { Rendering } from '@/cube/shared/lib/rendering';
 
 import { atOnce, deferred, isWhole, piecework } from '../../dsp';
 import { plasticStep } from '../../steps';

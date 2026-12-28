@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Ranged } from '@/kernel/shared/typings';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type DoorWall,
@@ -17,7 +18,6 @@ import {
   type Setting,
   settingOf,
   type Standing,
-  UNALTERED,
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
 import {

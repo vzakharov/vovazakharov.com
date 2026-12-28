@@ -20,8 +20,8 @@ import {
 /** The room so many west and north of one that opens to the south, on whose way there it is the last. */
 const at = (west: bigint, north: bigint): Room => ({
   n: 43,
-  x: 2_794_732_375_417n - west,
-  y: 3_749_840_204_665n - north,
+  x: 2_794_732_375_509n - west,
+  y: 3_749_840_204_778n - north,
 });
 
 /** Four rooms in a block, each open to the next, that somebody could buy, and the one way out of them. */

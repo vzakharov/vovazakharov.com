@@ -1,0 +1,64 @@
+@use './measures' as m;
+
+.door {
+  display: flex;
+  align-items: center;
+  gap: m.u(3);
+  padding: m.u(2) m.u(3.4);
+  border: m.u(0.5) solid #34313a;
+  border-radius: m.u(1.2);
+  background: linear-gradient(160deg, #35323b, #1a181e 60%);
+  box-shadow:
+    inset 0 m.u(0.2) 0 #ffffff26,
+    0 m.u(0.6) m.u(2) #000c;
+  color: #d8d2e0;
+  cursor: pointer;
+
+  &:hover .lock {
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: m.u(0.6) solid #fff;
+    outline-offset: m.u(1);
+  }
+}
+
+.slots {
+  display: flex;
+  gap: m.u(2);
+}
+
+.slot {
+  position: relative;
+  width: m.u(8);
+  height: m.u(12);
+  border-radius: m.u(0.8);
+  background: linear-gradient(#4a4652, #211e26);
+  box-shadow: inset 0 0 0 m.u(0.3) #000a;
+
+  // The slot, and the lit window under it.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 14%;
+    left: 44%;
+    width: 12%;
+    height: 30%;
+    background: #000;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 54% 20% 12%;
+    border-radius: m.u(0.4);
+    background: radial-gradient(#ffd0a0, #ff5a1f 60%, #b32b05);
+    box-shadow: 0 0 m.u(2.5) #ff5a1f99;
+  }
+}
+
+.lock {
+  font: 600 max(12px, m.u(3.4)) / 1.1 var(--font-label);
+  letter-spacing: 0.04em;
+}

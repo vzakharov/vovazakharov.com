@@ -5,21 +5,19 @@ import { setImmediate } from 'node:timers/promises';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { CarriedPen, Drawing } from '@/cube/shared/backend-protocol';
+import { type Altered, type Held, UNALTERED } from '@/cube/entities/ledger';
 import {
-  type Altered,
-  type Held,
   type LooseSheet,
   type LyingPen,
   priceOf,
   roomKey,
   type Takeable,
-  UNALTERED,
 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
+import type { WorldLink } from '@/cube/features/link';
 import type { Aim, Player } from '@/cube/features/player';
 
-import type { MatchesPrompt } from '../lib/matches-prompt';
-import type { WorldLink } from '../lib/world-link';
+import type { Charge, MatchesPrompt } from '../lib/matches-prompt';
 import {
   AT_NOTHING,
   handAt,
@@ -27,9 +25,11 @@ import {
   holding,
   LYING,
   NOTHING_NEAR,
+  owing,
   PLAYER,
   reachingFor,
   ROOM,
+  TAX,
 } from './world-hand.test-kit';
 
 const SHEET = { room: '20/3/4', beat: 5 };
@@ -109,6 +109,21 @@ async function taken(link: Partial<WorldLink>, find: Takeable) {
   return { line: said.at(-1)?.line, altered: hand.altered() };
 }
 
+/** The tag at `aim` of a player who owes a tax, over what `link` says of the rest. */
+function owingAt(link: Partial<WorldLink>, aim: Aim) {
+  const { line, tag } = handAt(owing(link), aim);
+  line();
+  return tag();
+}
+
+/** Asserts that the tag at `aim` has the tax beside `price`, unless the purse runs to the price alone. */
+function saysTax(aim: Aim, on: Charge['on'], price: number): void {
+  const both = price + TAX;
+  const tag = { on, price, tax: TAX };
+  assert.deepEqual(owingAt(withSheet(both), aim), tag);
+  assert.deepEqual(owingAt(withSheet(both - 1), aim), { ...tag, tax: null });
+}
+
 describe('worldHand by a sheet of paper', () => {
   const find: LooseSheet = { ...LYING, as: 'haunted-sheet', beat: 5 };
   const sheet: Aim = { at: 'find', find };
@@ -117,9 +132,13 @@ describe('worldHand by a sheet of paper', () => {
   it('offers it for its price, and puts nothing before the player', () => {
     const { line, tag, press, jotted } = handAt(holding(price), sheet);
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'haunted-sheet', price });
+    assert.deepEqual(tag(), { on: 'haunted-sheet', price, tax: null });
     assert.equal(press(), true);
     assert.deepEqual(jotted, []);
+  });
+
+  it('says the tax its taking takes as well', () => {
+    saysTax(sheet, 'haunted-sheet', price);
   });
 
   it('asks for it, and has it gone from the floor before the world says so', async () => {
@@ -175,7 +194,7 @@ describe('worldHand by a pen', () => {
     );
     const { line, tag, press } = handAt(link, { at: 'find', find: lying });
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'ballpoint', price });
+    assert.deepEqual(tag(), { on: 'ballpoint', price, tax: null });
     assert.equal(press(), true);
     const { altered } = await taken(link, lying);
     assert.deepEqual(asked, [
@@ -190,9 +209,14 @@ describe('worldHand by a pen', () => {
     const { link } = granted(0, {}, { pens: [own] });
     const { line, tag } = handAt(link, { at: 'find', find: first });
     assert.deepEqual(line(), { says: 'take' });
-    assert.deepEqual(tag(), { on: 'first-pen', price: 0 });
+    assert.deepEqual(tag(), { on: 'first-pen', price: 0, tax: null });
     const next = await taken(link, first);
     assert.deepEqual(next.line, { says: 'needs-sheet' });
+  });
+
+  it('says the tax its taking takes as well, a gift’s too', () => {
+    saysTax({ at: 'find', find: lying }, 'ballpoint', price);
+    saysTax({ at: 'find', find: first }, 'first-pen', 0);
   });
 
   it('is there until it is taken by anybody, or, a gift, by this player', () => {
@@ -217,7 +241,7 @@ describe('worldHand by the place for a drawing', () => {
       pin,
     );
     assert.deepEqual(line(), { says: 'pin' });
-    assert.deepEqual(tag(), { on: 'pin', price });
+    assert.deepEqual(tag(), { on: 'pin', price, tax: null });
     assert.equal(press(), true);
     assert.deepEqual(jotted, [ROOM]);
   });
@@ -225,8 +249,14 @@ describe('worldHand by the place for a drawing', () => {
   it('says there is nothing to pin to a player with no sheet, and what one costs to pin', () => {
     const { line, tag, press } = handAt(holding(price), pin);
     assert.deepEqual(line(), { says: 'refused', why: 'no-sheet' });
-    assert.deepEqual(tag(), { on: 'pin', price });
+    assert.deepEqual(tag(), { on: 'pin', price, tax: null });
     assert.equal(press(), false);
+  });
+
+  it('says the tax the pinning takes as well, where there is a sheet to pin', () => {
+    saysTax(pin, 'pin', price);
+    const bare = owingAt(holding(price + TAX), pin);
+    assert.deepEqual(bare, { on: 'pin', price, tax: null });
   });
 
   it('asks once for what is drawn to be pinned, and hangs it when it is', async () => {

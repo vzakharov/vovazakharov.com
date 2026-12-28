@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { UNALTERED } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   endsOf,
@@ -21,7 +22,6 @@ import {
   type Setting,
   settingOf,
   traits,
-  UNALTERED,
   under,
   type Vec3,
   type World,
@@ -167,7 +167,7 @@ export function firstPen(
  * home.
  */
 export async function welcomeIn(world: World): Promise<Welcome> {
-  const walls = mazeDoored(maze(world.seed));
+  const walls = mazeDoored(maze(world));
   const rolled = traits(world.seed);
   const nobodys = { ...pick(UNALTERED, 'sold'), viewer: null };
 

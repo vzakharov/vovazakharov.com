@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
@@ -14,7 +15,7 @@ import {
   type Switched,
   UNLIT,
 } from '@/mushrooms/shared/lib/motion';
-import { between, mulberry32 } from '@/mushrooms/shared/lib/random';
+import { between } from '@/mushrooms/shared/lib/random';
 
 import { FLIGHT_HABITS } from './flight-habits';
 import { INSECT_KINDS, type InsectKind } from './insect';
@@ -358,11 +359,7 @@ describe('a fly hovering at a spot in the air', () => {
   const end = { x: 300, y: 250 };
   /** Where it is drawn and how it is turned every frame of its hover, its leg hopping or not. */
   function hovered(hopping: boolean): Drawn[] {
-    const leg = {
-      departs: 0,
-      arrives: 700,
-      ...(hopping && { hops }),
-    };
+    const leg = { departs: 0, arrives: 700, ...(hopping && { hops }) };
     const course = {
       leg,
       carried: { launch: 1, speed: 0, drink: 0 },

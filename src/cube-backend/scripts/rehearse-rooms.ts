@@ -28,14 +28,15 @@ import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { entriesOf, sold } from './lib/rehearsal-heard';
+import type { PlayerPage } from './lib/rehearsal-page';
 import {
-  eyeBy,
+  eyeBySign,
   eyeOut,
   forSaleAmong,
   moreBeside,
   settingsOf,
 } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { rehearsed } from './lib/rehearsal-rig';
 
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -47,9 +48,6 @@ const TAX = taxOf({ on: 'teleportation' });
 
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;
-
-/** How high a sign's middle hangs, in room sides. */
-const SIGN_AT = 0.3;
 
 /** Whether a mannequin stands in `setting` while the list is open, where a picture of the room shows it. */
 function isStaffed(setting: Setting): boolean {
@@ -234,8 +232,9 @@ await rehearsed(async ({ hurry, player }) => {
     await page.drawn(4);
   };
 
-  await inTurn([...lots, ...pair], async ({ room, sign }) => {
-    await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
+  await inTurn([...lots, ...pair], async (lot) => {
+    const { room } = lot;
+    await page.standAt(eyeBySign(lot));
     // To the cuble, the day's gift first, so that one tax is all they have later.
     const short = priceOf('room', room.n) - (await balanceOf(page));
     if (short > 0) await given(short);

@@ -10,7 +10,7 @@ import { closedSides, inPlace, settingOf } from './setting';
 import { traits } from './traits';
 
 const SEED = '8675309';
-const walls = mazeDoored(maze(SEED));
+const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
 const rolled = traits(SEED);
 const room: Room = { n: 5, x: 3n, y: 9n };
 

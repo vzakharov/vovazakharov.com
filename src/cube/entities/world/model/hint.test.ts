@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Sold } from '@/cube/shared/backend-protocol';
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
@@ -15,10 +16,10 @@ import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
 import { type Room, roomKey, stepped, STEPS } from './room';
 import { parent, type View } from './rooms';
-import { lotSign, type Sold } from './sale';
+import { lotSign } from './sale';
 import type { DoorWall } from './wall-frame';
 
-const rolled = maze('8675309');
+const rolled = maze({ seed: '8675309', maze: 0 });
 
 const east: DoorWall = { n: 6, x: 3n, y: 5n, isEast: true };
 const south: DoorWall = { n: 6, x: 3n, y: 5n, isEast: false };
@@ -139,7 +140,7 @@ describe('hintsSeen', () => {
 });
 
 describe('the planted world’s first portal', () => {
-  const world = maze(planted.seed);
+  const world = maze(planted);
   const { wall } = firstPortal(world);
 
   const rooms = roomsBeside(wall);

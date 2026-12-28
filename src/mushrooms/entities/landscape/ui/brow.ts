@@ -11,20 +11,14 @@
 
 import type * as Phaser from 'phaser';
 
+import { mulberry32, type Random } from '@/kernel/shared/lib/mulberry32';
+import type { WithTall } from '@/kernel/shared/typings';
+
 import type { Abscissa, Point } from '@/scene/shared/lib/plane';
 
 import { mix } from '@/mushrooms/shared/lib/colour';
-import {
-  type Leaning,
-  sample,
-  type Tall,
-} from '@/mushrooms/shared/lib/geometry';
-import {
-  between,
-  mulberry32,
-  type Random,
-  skewedBetween,
-} from '@/mushrooms/shared/lib/random';
+import { type Leaning, sample } from '@/mushrooms/shared/lib/geometry';
+import { between, skewedBetween } from '@/mushrooms/shared/lib/random';
 import {
   browLowest,
   browRow,
@@ -115,7 +109,7 @@ export function nearFoot(camera: Camera): number {
 type WhetherLit = { lit: boolean };
 
 /** A blade of grass, or a tuft of them: how tall, its lean, and whether it catches the light. */
-export type Blade = Tall & Leaning & WhetherLit;
+export type Blade = WithTall & Leaning & WhetherLit;
 
 /** One blade of the brow, its height and lean in shares of the seam's reach. */
 export type BrowBlade = Azimuthed & Blade;
