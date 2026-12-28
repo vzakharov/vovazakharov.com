@@ -12,11 +12,6 @@ on:
         description: Rehearsals to play, separated by commas or spaces, as "drawing, pack"; empty plays them all
         type: string
         default: ''
-  # One-shot bootstrap: GitHub dispatches only a workflow it has seen run, or
-  # one on the default branch.
-  push:
-    branches: [claude/cube-pace-stopped-clock-i9b5kx]
-    paths: ['.github/workflows/rehearsals.yml']
 
 permissions:
   contents: read

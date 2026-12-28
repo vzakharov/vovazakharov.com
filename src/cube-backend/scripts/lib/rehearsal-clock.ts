@@ -36,9 +36,10 @@ const REFRESH_MS = 750 / PACED_RATE;
  * Page source that has a page's dates and what it times its frames by read
  * `clock`, till `window.hurry` gives it another: where that is behind what they
  * have read, they wait for it. Its display refreshes by `clock` too, or by the
- * machine's while that stands still, so the cube draws every frame
- * `window.drawn` counts. The page keeps what it hears from the world in
- * `window.told` and what it says of arcade machines in `window.sat`.
+ * machine's while that stands still, so the cube draws at every refresh.
+ * `window.drawn` counts the frames handed out, one for each loop that asked:
+ * the scene's and the map's alike. The page keeps what it hears from the world
+ * in `window.told` and what it says of arcade machines in `window.sat`.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
