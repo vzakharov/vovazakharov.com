@@ -47,8 +47,8 @@ export type Quality = CanDispose &
  * life. It holds only for frames that draw the outside; the rest draw at
  * `high`. The console's `cube.setAutoQuality(true)` has every frame, indoors
  * too, drawn at the level `autoQuality` finds by `gpu` instead, until it is
- * turned off or the key takes over; `cube.setGpuShare(0.5)` sets how much of
- * each frame that leaves the GPU busy for.
+ * turned off or the key takes over; `cube.setGpuShare(0.5)` has that level
+ * keep the GPU busy for at most half of each frame.
  */
 export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
   const auto = autoQuality(gpu);

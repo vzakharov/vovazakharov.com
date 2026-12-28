@@ -4,7 +4,7 @@ import { afterEach, describe, it } from 'node:test';
 import { autoQuality, createSteps, levelFor } from './auto-quality';
 import { DETAIL, type Level } from './quality-levels';
 
-/** The milliseconds of a frame the GPU may take, by which views are cheap or dear. */
+/** Milliseconds of a frame the GPU may take: a view well under it is cheap, one over it dear. */
 const BUDGET = 12;
 
 /** A view costing `whole` ms at `high`, `fixed` of it whatever the pixels. */

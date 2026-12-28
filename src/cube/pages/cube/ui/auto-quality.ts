@@ -9,14 +9,13 @@ import type { FrameStage } from './frame-stages';
 import { DETAIL, type Level, QUALITIES } from './quality-levels';
 
 /**
- * The most of the time a frame lasts at the paced rate that the GPU is to be
- * busy for: under all of it, since a GPU that only just keeps the rate never
- * rests, and runs as hot as one that cannot. A judgement, not a measurement,
- * so the console can set another.
+ * The share of a frame the GPU may be busy for until the console sets another:
+ * a judgement, not a measurement, and under 1 because a GPU that only just
+ * keeps the paced rate never rests, and runs as hot as one that cannot.
  */
 const SHARE = 0.7;
 
-/** The milliseconds of a frame that `share` of it is. */
+/** `share` of a frame at the paced rate, in milliseconds. */
 const budgetOf = (share: number): number => (share * 1000) / PACED_RATE;
 
 /** The share of the budget a sharper level is to be sure of fitting in. */
@@ -29,10 +28,10 @@ const PATIENCE = 3;
 const WINDOW = 500;
 
 /**
- * The level a frame costing the GPU `gpuMs` at `level` asks for to stay within
- * `budget` milliseconds, one step at most away. A sharper one is judged as if
- * the whole cost grew with its pixels, which is the most it can: so a level just
- * left for its cost is not asked for again by the same view.
+ * The level asked for by a frame that costs the GPU `gpuMs` at `level` and has
+ * `budget` milliseconds to spend, one step at most away. A sharper one is
+ * judged as if the whole cost grew with its pixels, which is the most it can:
+ * so a level just left for its cost is not asked for again by the same view.
  */
 export function levelFor(level: Level, gpuMs: number, budget: number): Level {
   const at = QUALITIES.indexOf(level);
@@ -71,17 +70,17 @@ export function createSteps() {
   };
 }
 
-/** Whether the level follows the GPU, from one walk to the next for the page's life. */
+// Both last from one walk to the next, for the page's life.
+/** Whether the level follows the GPU. */
 let isOn = false;
-
-/** The share of a frame the level keeps the GPU within, over 0 and up to 1, for as long. */
+/** The share of each frame the GPU may be busy for then: over 0, up to 1. */
 let share = SHARE;
 
 const totalOf = (times: PassTimes<FrameStage>): number =>
   [...times.values()].reduce((sum, ms) => sum + ms, 0);
 
 /**
- * The level that keeps the GPU's time per frame within `share` of it, while
+ * The level that keeps the GPU busy for at most `share` of each frame, while
  * turned on. A reading of `gpu` is gone once taken, and this takes them all
  * then, so a meter reads by `timed`. What a frame draws before its first stage
  * goes untimed: the sky's clouds, and the rooms past a portal.
