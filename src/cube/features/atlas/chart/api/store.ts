@@ -197,20 +197,18 @@ export function openAtlas(
       keys.add(key);
       fresh.push(row(at, what));
     };
-    for (const door of opened) {
-      mark(floor.opened, wallKey(door), door, `${eastOrSouth(door)}-opened`);
-    }
-    for (const portal of portals) {
-      mark(
-        floor.portals,
-        wallKey(portal),
-        portal,
-        `${eastOrSouth(portal)}-portal`,
-      );
-    }
-    for (const way of crossed) {
-      mark(floor.crossed, wallKey(way), way, `${eastOrSouth(way)}-crossed`);
-    }
+    const markWalls = (
+      keys: Set<string>,
+      found: readonly DoorWall[],
+      as: 'opened' | 'portal' | 'crossed',
+    ): void => {
+      for (const wall of found) {
+        mark(keys, wallKey(wall), wall, `${eastOrSouth(wall)}-${as}`);
+      }
+    };
+    markWalls(floor.opened, opened, 'opened');
+    markWalls(floor.portals, portals, 'portal');
+    markWalls(floor.crossed, crossed, 'crossed');
     for (const room of walked) {
       mark(floor.walked, placeOf(room), room, 'walked');
     }

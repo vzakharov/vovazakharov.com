@@ -6,6 +6,7 @@ import {
   stepped,
   STEPS,
   wallAcross,
+  wallsAround,
 } from '@/cube/entities/world';
 
 import { type Found, placeOf, wallKey } from './found';
@@ -64,7 +65,7 @@ export function remade(
 export const holdersAbout = ({ rooms, walked }: Found): Room[] => [
   ...new Map(
     [...rooms, ...walked]
-      .flatMap((room) => STEPS.map((step) => wallAcross(room, step)))
+      .flatMap((room) => wallsAround(room))
       .map((wall) => [placeOf(wall), wall]),
   ).values(),
 ];

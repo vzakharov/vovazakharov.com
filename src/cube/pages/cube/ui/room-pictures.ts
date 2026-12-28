@@ -17,7 +17,7 @@ import { worldDrawings } from './drawn-in';
 import { filmed } from './filmed';
 import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
-import { furnishAhead, layAhead } from './maze-ahead';
+import { readyAhead } from './maze-ahead';
 import {
   floorsFor,
   type Performed,
@@ -94,8 +94,7 @@ export async function openRoomPictures(
   const stageFor = async (take: Take): Promise<void> => {
     const { pose } = take;
     rooms.set(take, null);
-    await layAhead([pose], Date.now());
-    await furnishAhead(pick(pose, 'n', 'x', 'y'));
+    await readyAhead(pick(pose, 'n', 'x', 'y'), Date.now());
     const mesh = await build(pose, copy, lots(), null);
     const scenery = mesh.faces(null, world.altered());
     const floors = floorsFor(mesh, scenery, pose);

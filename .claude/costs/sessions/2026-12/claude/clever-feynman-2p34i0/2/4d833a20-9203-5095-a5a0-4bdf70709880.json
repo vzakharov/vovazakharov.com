@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 54,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 208210,
-    "cacheReadTokens": 5981003,
-    "outputTokens": 38831,
-    "thinkingTokens": 13964,
-    "responses": 30,
-    "costUsd": 3.6387166
+    "inputTokens": 98,
+    "cacheWrite5mTokens": 318829,
+    "cacheWrite1hTokens": 225840,
+    "cacheReadTokens": 10907286,
+    "outputTokens": 74677,
+    "thinkingTokens": 32248,
+    "responses": 53,
+    "costUsd": 7.076254200000001
   },
   "estimate": null,
   "orientation": {
@@ -30,43 +30,45 @@
   "branch": "claude/clever-feynman-2p34i0",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/from-branch claude/clever-feynman-2p34i0 let's change purchased rooms in both preview & prod dbs to those that are purchasible post-reseed",
-  "prs": [],
+  "prs": [
+    339
+  ],
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T02:14:01.060Z",
+  "lastResponseAt": "2026-12-28T02:18:49.715Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 54,
+    "inputTokens": 59,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 208210,
-    "cacheReadTokens": 5981003,
-    "outputTokens": 38831,
-    "thinkingTokens": 13964,
-    "responses": 30,
-    "costUsd": 3.6387166
+    "cacheWrite1hTokens": 225840,
+    "cacheReadTokens": 6804497,
+    "outputTokens": 41150,
+    "thinkingTokens": 14337,
+    "responses": 33,
+    "costUsd": 3.9908554
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 318829,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 4102789,
+    "outputTokens": 33527,
+    "thinkingTokens": 17911,
+    "responses": 20,
+    "costUsd": 3.0853987999999997
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 54,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 208210,
-      "cacheReadTokens": 5981003,
-      "outputTokens": 38831,
-      "thinkingTokens": 13964,
-      "responses": 30,
-      "costUsd": 3.6387166
+      "inputTokens": 98,
+      "cacheWrite5mTokens": 318829,
+      "cacheWrite1hTokens": 225840,
+      "cacheReadTokens": 10907286,
+      "outputTokens": 74677,
+      "thinkingTokens": 32248,
+      "responses": 53,
+      "costUsd": 7.076254200000001
     }
   },
   "warnings": [],
@@ -80,8 +82,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".json": 10,
-    ".ts": 3424,
+    ".json": 257,
+    ".ts": 3493,
+    ".sql": 113,
+    ".js": 2,
     ".yaml": 99,
     ".scss": 2,
     ".tsx": 15

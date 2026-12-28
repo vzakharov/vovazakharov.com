@@ -6,13 +6,13 @@ import {
   planted,
   type Quarter,
   type Room,
-  roomBeyond,
   type Sight,
   slabRooms,
+  stepped,
   STEPS,
   under,
   type View,
-  wallsAround,
+  wallAcross,
   withBelow,
 } from '@/cube/entities/world';
 
@@ -39,14 +39,11 @@ export function roomsNext(
   room: Room,
   hole: Quarter | null,
 ): Room[] {
-  const around = wallsAround(room);
+  const ways = STEPS.filter(
+    (step) => opens(walls, room, step) || walls.isDoor(wallAcross(room, step)),
+  );
   return [
-    ...STEPS.flatMap((step, side) => {
-      const wall = around[side];
-      const isWay =
-        wall !== undefined && (opens(walls, room, step) || walls.isDoor(wall));
-      return isWay ? [roomBeyond(wall)] : [];
-    }),
+    ...ways.map((step) => stepped(room, step)),
     ...(hole === null ? [] : [under(room, hole)]),
   ];
 }

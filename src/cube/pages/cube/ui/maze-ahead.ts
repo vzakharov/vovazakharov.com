@@ -113,10 +113,16 @@ export async function layAhead(
  * is asked of it already. Resolves once they are; a room drawn before then is
  * furnished on the spot, at the cost of frames, and is the same.
  */
-export const furnishAhead = async (seat: Room): Promise<void> =>
+const furnishAhead = async (seat: Room): Promise<void> =>
   answered(viewKey(seat), () => ({ seat, known: heldRooms() }));
 
-/** `furnishAhead` from each room a body in `from`'s room may be in next. */
+/** Has the worker lay, then furnish, all that an eye in `seat` sees at `epochMs`. Resolves once it has. */
+export async function readyAhead(seat: Room, epochMs: number): Promise<void> {
+  await layAhead([seat], epochMs);
+  await furnishAhead(seat);
+}
+
+/** `furnishAhead` from each room a body in `room`, its hole in `hole`, may be in next. */
 export async function furnishRound({ room, hole }: Setting): Promise<void> {
   const seats = roomsNext(plantedWalls, room, hole);
   await Promise.all(seats.map(async (seat) => furnishAhead(seat)));
