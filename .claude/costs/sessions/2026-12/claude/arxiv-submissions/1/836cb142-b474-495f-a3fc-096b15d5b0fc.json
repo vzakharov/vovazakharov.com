@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 174,
-    "cacheWrite5mTokens": 202488,
-    "cacheWrite1hTokens": 317460,
-    "cacheReadTokens": 15178121,
-    "outputTokens": 74456,
-    "thinkingTokens": 22278,
-    "responses": 77,
-    "costUsd": 7.710352384999998
+    "inputTokens": 190,
+    "cacheWrite5mTokens": 237190,
+    "cacheWrite1hTokens": 451300,
+    "cacheReadTokens": 16598117,
+    "outputTokens": 80891,
+    "thinkingTokens": 23542,
+    "responses": 85,
+    "costUsd": 9.367345584999997
   },
   "estimate": {
-    "at": "2026-12-28T15:47:28.116Z",
-    "subjectLine": "chore: submit the spiking-swarm and spiking-race papers to arXiv",
+    "at": "2026-12-28T18:09:23.151Z",
+    "subjectLine": "docs: submit both papers to arXiv and record how it is done",
     "parts": [
       {
         "hours": 2.0,
         "grade": "middle",
         "role": "editor",
         "comment": "two TeX papers to repackage for arXiv's compiler, with metadata, abstract limits, categories and licence rules to follow, and each compiled PDF to check before it becomes permanent"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "a listing record per paper and a short rule, where each line must match what arXiv actually accepted"
       }
     ],
     "comment": null
@@ -42,43 +48,45 @@
   "branch": "claude/arxiv-submissions",
   "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com/tmp/worktrees/arxiv-submissions",
   "openingPrompt": "let's try & submit my two papers to arxiv (ardia cli, wrk space)",
-  "prs": [],
+  "prs": [
+    343
+  ],
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:44:32.819Z",
-  "lastResponseAt": "2026-12-28T18:08:43.389Z",
+  "lastResponseAt": "2026-12-28T18:10:04.664Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 146,
+    "inputTokens": 156,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 317460,
-    "cacheReadTokens": 14274208,
-    "outputTokens": 58897,
-    "thinkingTokens": 15476,
-    "responses": 66,
-    "costUsd": 6.5730455999999995
+    "cacheWrite1hTokens": 451300,
+    "cacheReadTokens": 15373750,
+    "outputTokens": 63340,
+    "thinkingTokens": 16648,
+    "responses": 71,
+    "costUsd": 7.9525739999999985
   },
   "subagents": {
-    "inputTokens": 28,
-    "cacheWrite5mTokens": 202488,
+    "inputTokens": 34,
+    "cacheWrite5mTokens": 237190,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 903913,
-    "outputTokens": 15559,
-    "thinkingTokens": 6802,
-    "responses": 11,
-    "costUsd": 1.137306785
+    "cacheReadTokens": 1224367,
+    "outputTokens": 17551,
+    "thinkingTokens": 6894,
+    "responses": 14,
+    "costUsd": 1.414771585
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 170,
-      "cacheWrite5mTokens": 144279,
-      "cacheWrite1hTokens": 317460,
-      "cacheReadTokens": 15173285,
-      "outputTokens": 70225,
-      "thinkingTokens": 20605,
-      "responses": 75,
-      "costUsd": 7.700911999999999
+      "inputTokens": 186,
+      "cacheWrite5mTokens": 178981,
+      "cacheWrite1hTokens": 451300,
+      "cacheReadTokens": 16593281,
+      "outputTokens": 76660,
+      "thinkingTokens": 21869,
+      "responses": 83,
+      "costUsd": 9.357905199999998
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 4,
@@ -92,7 +100,37 @@
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T18:09:41.845Z",
+      "trigger": "auto",
+      "compactedFrom": 368451,
+      "summaryChars": 12125,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-28T18:10:04.664Z",
+        "contextTokens": 179216,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 30079,
+          "cacheWrite1hTokens": 126086,
+          "cacheReadTokens": 229317,
+          "outputTokens": 1410,
+          "thinkingTokens": 211,
+          "responses": 3,
+          "costUsd": 1.2331704
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 66,
