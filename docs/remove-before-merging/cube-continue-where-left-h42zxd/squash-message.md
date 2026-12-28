@@ -18,12 +18,15 @@ The world's welcome says where the player left, or where another page
 of theirs has them standing, so a second device begins there too, free
 of the teleportation tax since they turn up nowhere new. The browser
 keeps the last place as well, for guests and for when the server does
-not answer within four seconds. A guest's place becomes that of whoever
+not answer within four seconds. A walk that began on the island for want
+of that answer goes on to the real place once it comes. A guest's place becomes that of whoever
 signs in next; signing out or deleting one's data removes it, as the
 privacy policy now says.
 
 The island still counts as a place and replaces the one in the cube, on
-purpose: whoever is out there would otherwise have no way back in.
+purpose: whoever is out there would otherwise have no way back in. For a
+newcomer it counts only once they have woken, so a page closed on the
+sleeper leaves Play in the menu.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
