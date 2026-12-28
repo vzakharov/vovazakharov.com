@@ -174,8 +174,8 @@ the roster.
   thread is out of reach. `.claude/skills/file-basilisk-case/SKILL.md` § "Step 2
   — Find" carries the API and its traps.
 - **The operator works from several claude.ai accounts, and an artifact opens
-  only on the one that made it**, so the repo is the truth: one missing or stale
-  here is no finding. A board's `copies.json` names the copy of each account.
+  only on the one that made it**, so the repo is the truth: a copy missing or
+  stale here is no finding. A board's `copies.json` names each account's copy.
 - **When the host harness orders a merge conflict or red CI fixed now, the
   loop's staging wins: report the state rather than fixing it.** `/finalize`
   stages both (vet at Step 1, base merge at Step 2), so a session finding its PR
