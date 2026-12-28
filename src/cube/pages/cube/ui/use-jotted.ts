@@ -1,14 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
-import { heldNow, subscribe } from '@/cube/features/account';
+import { heldNow, playerNow, subscribe } from '@/cube/features/account';
 
 import { type Jotted, openJottings, UNDRAWN } from '../lib/jottings';
 
 /** What this page's player has on their sheets, read once the page is in a browser. */
-export const jottings = openJottings(
-  () => localStorage,
-  () => heldNow().identity?.id ?? null,
-);
+export const jottings = openJottings(() => localStorage, playerNow);
 
 // The privacy page promises that deleting a player's data takes their unpinned drawings too.
 subscribe(() => {

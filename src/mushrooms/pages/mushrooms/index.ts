@@ -1,2 +1,1 @@
-export { mushroomsMetadata } from './lib/mushrooms-metadata';
-export { MushroomsPage } from './ui/mushrooms-page';
+export { mushroomsMetadata, MushroomsPage } from './page';

@@ -64,9 +64,9 @@ in motion and frame times on a hardware GPU.
 
 ## What changed with the renderer
 
-The [Three.js cloud model](../../../src/island/pages/island/ui/cloud-cover.ts)
+The [Three.js cloud model](../../../src/island/pages/island/three-painter/clouds/ui/cloud-cover.ts)
 shaped the edges of cells into rings and cut channels between them.
-In the WebGPU port the [rule for joining towers](../../../src/island/pages/island/ui/real/clouds/clouds-heaps.wgsl)
+In the WebGPU port the [rule for joining towers](../../../src/island/pages/island/real-painter/clouds/ui/clouds-heaps.wgsl)
 used to multiply by how flat their tops were. In the trades that factor
 could be zero for an entire field. That explains why the dots survived
 even in a thick bank.

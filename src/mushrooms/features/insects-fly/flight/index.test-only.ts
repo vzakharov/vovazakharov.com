@@ -5,4 +5,4 @@ export {
   airSpots,
   clumpRow,
 } from './air/index.test-only';
-export { flightAway, shownOf } from './route/index.test-only';
+export { shownOf } from './route/index.test-only';

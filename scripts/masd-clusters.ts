@@ -15,10 +15,12 @@
  *   entered by reaches no further in than the unit's own entry does;
  * - its root sits in the unit itself, not in one of its sub-slices, which are
  *   reported as units of their own;
- * - it holds at least two files, and what stays holds at least two that are no
- *   barrel and import each other into one piece: the cut's gain is the same
- *   for both sides, so a leftover too thin to be a unit means the cut went
- *   around the unit rather than through it;
+ * - it holds at least two files, and what it leaves is still a unit: the cut's
+ *   gain is the same for both sides, so a leftover too thin to be one means the
+ *   cut went around the unit rather than through it. Barrels aside, imports join
+ *   the unit's files into pieces, and what the cluster leaves of its own piece
+ *   has to be one piece of at least two files; where it leaves nothing of it,
+ *   another piece has to hold at least two;
  * - it is not just whole segments or sub-slices, where the tree has already
  *   cut;
  * - its root carries no `// masd-disable cluster -- <why>`, which the operator
@@ -28,14 +30,21 @@
  *
  * Per unit it prints the best candidate and each next best that overlaps none
  * already printed. Reads `src/` and the routers under the working directory.
+ *
+ * A unit in `scripts/masd-clusters-allowlist.json` is owed a cut and passes
+ * unprinted. The list may only shrink: an entry whose unit holds no cluster
+ * fails too. Taking a unit off it prints what there is to cut.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { z } from 'zod';
 
 import { isPublicApi } from '../eslint/masd-graph.ts';
 import { appFiles } from './lib/import-graph.ts';
 import { carriesMarker } from './lib/masd-marker.ts';
 import {
+  childOf,
   cutGain,
   edgesWithin,
   importsOf,
@@ -43,18 +52,14 @@ import {
   unitsOf,
 } from './lib/slice-graph.ts';
 
+const ALLOWLIST_PATH = 'scripts/masd-clusters-allowlist.json';
+
 /** `shared`: what the cluster takes from the rest, the sub-slice below both. */
 type Cluster = {
   root: string;
   members: readonly string[];
   shared: readonly string[];
   gain: number;
-};
-
-/** The folder right below `unit` a file sits in, or the file itself at its root. */
-const partOf = (file: string, unit: string): string => {
-  const [first = '', ...rest] = path.relative(unit, file).split(path.sep);
-  return rest.length > 0 ? path.join(unit, first) : file;
 };
 
 /**
@@ -114,25 +119,24 @@ function dominators(
   return new Map([...idom].map(([file, dom]) => [file, dom ?? undefined]));
 }
 
-/** Whether `files` import each other into one piece, either direction counting. */
-function connected(
+/** `files` as the pieces their imports join them into, either direction counting. */
+function piecesOf(
   files: readonly string[],
   imports: ReadonlyMap<string, ReadonlySet<string>>,
-): boolean {
-  const [start] = files;
-  if (start === undefined) return false;
-  const edges = edgesWithin(files, imports);
-  const reached = new Set([start]);
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const [from, to] of edges) {
-      if (reached.has(from) !== reached.has(to)) {
-        reached.add(from).add(to);
-        grew = true;
-      }
+): Array<ReadonlySet<string>> {
+  const pieces = new Map(files.map((file) => [file, new Set([file])]));
+  for (const [from, to] of edgesWithin(files, imports)) {
+    const piece = pieces.get(from);
+    const joined = pieces.get(to);
+    if (piece === undefined || joined === undefined || piece === joined) {
+      continue;
+    }
+    for (const file of joined) {
+      piece.add(file);
+      pieces.set(file, piece);
     }
   }
-  return reached.size === files.length;
+  return [...new Set(pieces.values())];
 }
 
 /**
@@ -191,24 +195,31 @@ function unitClusters(
     return found;
   };
 
-  const parts = Map.groupBy(members, (file) => partOf(file, unit));
+  const pieces = piecesOf(
+    members.filter((file) => !isPublicApi(file)),
+    imports,
+  );
+  const leavesUnit = (cluster: ReadonlySet<string>, root: string): boolean => {
+    const own = pieces.find((piece) => piece.has(root)) ?? new Set<string>();
+    const rest = [...own].filter((file) => !cluster.has(file));
+    return rest.length === 0
+      ? pieces.some((piece) => piece !== own && piece.size > 1)
+      : rest.length > 1 && piecesOf(rest, imports).length === 1;
+  };
+
+  const partOf = (file: string) => childOf(file, unit) ?? file;
+  const parts = Map.groupBy(members, partOf);
   const candidates: Cluster[] = [];
   for (const root of roots) {
     if (doors.has(root) || isPublicApi(root) || !idom.has(root)) {
       continue;
     }
     const cluster = subtree(root);
-    const stays = members.filter(
-      (file) => !cluster.has(file) && !isPublicApi(file),
-    );
     if (
       cluster.size < 2 ||
-      stays.length < 2 ||
-      !connected(stays, imports) ||
+      !leavesUnit(cluster, root) ||
       [...cluster].every((file) =>
-        (parts.get(partOf(file, unit)) ?? []).every((peer) =>
-          cluster.has(peer),
-        ),
+        (parts.get(partOf(file)) ?? []).every((peer) => cluster.has(peer)),
       ) ||
       carriesMarker(root, 'cluster')
     ) {
@@ -273,10 +284,22 @@ function foldTwins(
   };
 }
 
-function report(): { text: string; flagged: number } {
+/** The units owed a cut; a tree without the list owes none. */
+const readAllowlist = (): ReadonlySet<string> =>
+  new Set(
+    existsSync(ALLOWLIST_PATH)
+      ? z
+          .array(z.string())
+          .parse(JSON.parse(readFileSync(ALLOWLIST_PATH, 'utf8')))
+      : [],
+  );
+
+function report(): { text: string; failed: boolean } {
   const shipped = appFiles();
   const { files, imports } = foldTwins(shipped, importsOf(shipped));
   const all = units(files);
+  const owed = readAllowlist();
+  const settled = new Set(owed);
   const lines: string[] = [];
   let flagged = 0;
   for (const [unit, members] of [...all].toSorted(([a], [b]) =>
@@ -289,6 +312,8 @@ function report(): { text: string; flagged: number } {
     const clusters = unitClusters(unit, members, imports, roots);
     if (clusters.length === 0) continue;
     flagged++;
+    settled.delete(unit);
+    if (owed.has(unit)) continue;
     lines.push(`${unit} (${members.length} files)`);
     for (const { root, members: cluster, shared, gain } of clusters) {
       lines.push(
@@ -303,15 +328,26 @@ function report(): { text: string; flagged: number } {
       }
     }
   }
-  lines.push(`${flagged} of ${all.size} slices and sub-slices hold a cluster.`);
-  if (flagged > 0) {
+  for (const unit of settled) {
+    lines.push(
+      `${unit}: holds no cluster — remove its entry from ${ALLOWLIST_PATH}`,
+    );
+  }
+  const passed = owed.size - settled.size;
+  lines.push(
+    `${flagged} of ${all.size} slices and sub-slices hold a cluster${passed > 0 ? `, ${passed} of them in ${ALLOWLIST_PATH}` : ''}.`,
+  );
+  if (flagged > passed) {
     lines.push(
       'Cut each into a sub-slice entered by its root, and what it takes from the rest into a sub-slice of its own unless the rest is nothing more. Where one should stay, ask the operator, and on their yes put "// masd-disable cluster -- <why it stays>" in its root.',
     );
   }
-  return { text: `${lines.join('\n')}\n`, flagged };
+  return {
+    text: `${lines.join('\n')}\n`,
+    failed: flagged > passed || settled.size > 0,
+  };
 }
 
-const { text, flagged } = report();
+const { text, failed } = report();
 process.stdout.write(text);
-process.exitCode = flagged > 0 ? 1 : 0;
+process.exitCode = failed ? 1 : 0;
