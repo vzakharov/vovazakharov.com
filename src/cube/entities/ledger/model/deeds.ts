@@ -4,7 +4,7 @@ import {
   roomOfMachine,
 } from '@/cube/shared/backend-protocol';
 
-/** What a player leaves in a room for good, by what its entry is about; a room bought is a holding instead. */
+/** What a player leaves in a room, by what its entry is about; a room bought is a holding instead. */
 export type Deed = Extract<Entry['about'], 'drawing' | 'scores'>;
 
 /** What a player has left in each room they left anything in, by `roomKey`. */
@@ -24,7 +24,6 @@ function deedOf(entry: Entry, player: string): [string, Deed] | null {
   return doerOf(entry) === player ? [entry.room, entry.about] : null;
 }
 
-/** What `player` has left in rooms, by `entries`. */
 export function deedsIn(entries: readonly Entry[], player: string): Deeds {
   const deeds = new Map<string, Set<Deed>>();
   for (const entry of entries) {

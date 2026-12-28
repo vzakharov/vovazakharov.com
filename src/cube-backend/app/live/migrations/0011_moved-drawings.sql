@@ -1,6 +1,6 @@
--- Each drawing pinned in a restroom of the walls the world had before maze
--- 2568062 goes to the nearest restroom of its floor within the new ones that has
--- none, with its strokes.
+-- Each drawing pinned within the walls the world had before maze 2568062 goes,
+-- strokes and all, to the nearest restroom of its floor within the new ones that
+-- has none.
 CREATE TABLE `moved` (`from` text PRIMARY KEY, `to` text NOT NULL);
 --> statement-breakpoint
 INSERT INTO `moved` VALUES
@@ -8,8 +8,8 @@ INSERT INTO `moved` VALUES
 	('22/41/56', '22/46/62'),
 	('26/34/33', '26/45/25');
 --> statement-breakpoint
--- A world without the drawing has nothing to move, and one hung where it would
--- go stays.
+-- A world without the drawing has nothing to move, and one whose new restroom
+-- somebody has pinned another in since stays where it is.
 DELETE FROM `moved` WHERE NOT EXISTS (
 	SELECT 1 FROM `entry`
 	WHERE `thing` = 'drawing/' || `moved`.`from` AND json_extract(`entry`, '$.about') = 'drawing'

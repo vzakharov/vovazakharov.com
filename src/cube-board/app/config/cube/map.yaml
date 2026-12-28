@@ -49,8 +49,8 @@ items:
     text: 'Rooms walked apart from rooms only seen, doors opened apart from doors only seen, the seen ones darker. A map kept before this has neither record, so all of it reads as seen'
   - id: map-marks
     type: sticky
-    updated: [2026-12-28T03:00:01.000Z, agent:cube]
+    updated: [2026-12-28T03:05:00.000Z, agent:cube]
     box: [11708, 5730, 380, green]
     icon: ⭐
-    text: 'Marks, all your own: the hole down and the spot you landed on, a drawing you pinned, a score still on a machine’s table. The hole shows only once you have stood in its room: finding it is the quest, and a glimpse must not give it away'
+    text: 'Marks: the hole down and the spot under the hole above, a drawing you pinned, a score of yours still on a machine’s table. The first two show only once you have stood in their rooms: finding the hole is the quest, and a glimpse must not give it away'
     fresh: true

@@ -13,7 +13,7 @@ type Held = ReadonlyArray<
     Partial<Record<'about' | 'thing' | 'player' | 'room', string>>
 >;
 
-/** The world's database that held `entries`, and what `fill` puts beside them, when `before` was the next of its migrations to run, once that and all after it have. */
+/** The database of a world that held `entries`, and what `fill` puts beside them, once the migration `before` and all after it have run over them. */
 export const databaseOver = (
   before: string,
   entries: Held,
@@ -46,6 +46,6 @@ export const entriesIn = (database: DatabaseSync): Entry[] =>
       return parsed;
     });
 
-/** `entries`, as the ledger held them when `before` was the next of its migrations to run, once that and all after it have. */
+/** The ledger `databaseOver` makes of `entries`. */
 export const migratedOver = (before: string, entries: Held): Entry[] =>
   entriesIn(databaseOver(before, entries));

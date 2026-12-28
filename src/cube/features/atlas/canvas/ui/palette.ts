@@ -1,9 +1,9 @@
 /**
  * The map's colours, as the stylesheet names them: `floor` a room walked,
  * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
- * the border of rooms the player bought, `theirs` of ones somebody else did;
- * `paper` is the light of what is marked on it, over the dark of `wall`,
- * `scribble` what is drawn on a sheet, and `score` the mark of one.
+ * the border of rooms the player bought, `theirs` of ones somebody else did,
+ * `paper` the light parts of the marks, whose dark ones are `wall`, `scribble`
+ * the line on the mark of a drawing, and `score` the star of a score.
  */
 export type Palette = Record<
   | 'fog'

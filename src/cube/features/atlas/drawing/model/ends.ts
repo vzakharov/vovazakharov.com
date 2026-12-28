@@ -30,9 +30,9 @@ type Floor = Ends & {
 
 /**
  * Finds the ends of the floors of `world` in the rooms a map says were stood
- * in: a hole is too small to be made out from another room, though the map may
- * have that room. The rooms are looked in a few at each call, the last of them
- * once `isWhole`.
+ * in: finding the hole is the quest, and it is easily missed from another room,
+ * though the map may have that room. The rooms are looked in a few at each call,
+ * the last of them once `isWhole`.
  */
 export function endsFrom(
   world: World,

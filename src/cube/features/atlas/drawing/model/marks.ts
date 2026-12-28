@@ -16,7 +16,7 @@ export type Mark = keyof Ends | Deed;
 /** A mark on a canvas, as many pixels `across` as it is tall. */
 export type Marked = Centred & Wide & { mark: Mark };
 
-/** A room of one floor the player has left something in for good, and what. */
+/** A room of one floor the player has left something in, and what. */
 export type Done = Cell & { left: readonly Mark[] };
 
 /** What the player has left on a floor, as `deeds` has it at each call. */
