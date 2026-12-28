@@ -5,8 +5,8 @@ Bending the maze left the rooms' letters where they were, on the
 straight grid, so they no longer said anything of the borders:
 neighbours with far-apart letters were as common inside a region as
 across one. A room is now named by where it would stand unbent, which is
-also what decides its region, so a jump in letters between neighbours
-means that two regions meet there.
+also what decides its region, so the rooms of a region hold one stretch
+of 256 places on the line the letters are given out along.
 
 Rooms the bends squeeze into one spot share its letters and are told
 apart by a number, counted row by row: DEX, DEX 2, DEX 3. They are found
