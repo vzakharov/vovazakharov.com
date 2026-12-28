@@ -2,13 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
-<<<<<<< HEAD
-import { pack, unpack } from '@/cube/shared/console';
-import { type Kept, keptCopySchema } from '@/cube/shared/keeping';
-=======
 import { pack } from '@/cube/shared/console';
 import type { Kept } from '@/cube/shared/keeping';
->>>>>>> origin/main
 import {
   ANNA,
   freshBrowser,
@@ -33,18 +28,6 @@ const NEW_KEY = 'n'.repeat(43);
 
 const NONE: Kept = { seen: [], switches: [] };
 
-<<<<<<< HEAD
-/** The rooms the Drive copy has, by how far along they are. */
-async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
-  const text = folder.get('local-kept.json');
-  if (text === undefined) return [];
-  const { kept } = z.object({ kept: z.string() }).parse(JSON.parse(text));
-  const { seen } = keptCopySchema.parse(await unpack(kept));
-  return seen.map(({ x }) => Number(x)).toSorted((a, b) => a - b);
-}
-
-=======
->>>>>>> origin/main
 const inDrive = async (kept: Kept): Promise<string> =>
   JSON.stringify({ kept: await pack(kept) });
 

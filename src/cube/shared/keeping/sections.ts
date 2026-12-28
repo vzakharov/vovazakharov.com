@@ -37,13 +37,8 @@ export const SWITCHES = ['map', 'run'] as const;
 
 export type SwitchName = (typeof SWITCHES)[number];
 
-<<<<<<< HEAD
-/** A switch, and when it was last set, in milliseconds since the epoch. */
-const switchSchema = z.strictObject({
-=======
 /** A switch, null for one put back to its default, and when it was last set, in milliseconds since the epoch. */
-const SWITCH = z.strictObject({
->>>>>>> origin/main
+const switchSchema = z.strictObject({
   name: z.enum(SWITCHES),
   on: z.boolean().nullable(),
   at: z.number(),

@@ -1,17 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import { pack, unpack } from '@/cube/shared/console';
-import {
-  isEmpty,
-  type Keeping,
-  type Kept,
-  keptCopySchema,
-  newTo,
-} from '@/cube/shared/keeping';
-=======
 import type { Keeping, Kept } from '@/cube/shared/keeping';
->>>>>>> origin/main
 import type { Opener } from '@/cube/entities/player';
 
 import { keptKey, markOf } from './cube-key';
@@ -19,14 +8,6 @@ import type { Union, UnionAsked, WithPlayer } from './drive-union';
 import { unitedAside } from './drive-union-aside';
 import { grantFor, type Pass, WithdrawnError } from './grant';
 
-<<<<<<< HEAD
-const FILE = 'kept.json';
-
-/** What `kept.json` holds: everything kept, as `pack` packs it. */
-const heldSchema = z.object({ kept: z.string() }).nullable();
-
-=======
->>>>>>> origin/main
 /** How long after a change the Drive copy is brought up to it, in milliseconds. */
 const WRITES_AFTER_MS = 30_000;
 
@@ -94,23 +75,11 @@ export function driveCopy(
     const key = await keptKey(drive);
     if (key === null || (await markOf(key)) !== to.mark)
       throw new WithdrawnError();
-<<<<<<< HEAD
-    const packed = heldSchema.parse(await folder.read(token, FILE));
-    const theirs = keptCopySchema.parse(
-      packed === null ? {} : await unpack(packed.kept),
-    );
-    await keeping.merge(to.player, theirs);
-    const ours = await keeping.all(to.player);
-    if (ours !== null && !isEmpty(newTo(theirs, ours)))
-      await folder.write(token, FILE, { kept: await pack(ours) });
-    return ours;
-=======
     if (!(await keeping.keeps())) return null;
     const { player } = to;
     const { gained, both } = await unite({ drive, player, isLast });
     if (gained !== null) keeping.gain(player, gained);
     return both;
->>>>>>> origin/main
   };
 
   const later = (wait: number): void => {

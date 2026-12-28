@@ -3,11 +3,7 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { pack, unpack } from '@/cube/shared/console';
-<<<<<<< HEAD
 import { type Keeping, type Seen, seenSchema } from '@/cube/shared/keeping';
-import type { Cell, DoorWall, Room } from '@/cube/entities/world';
-=======
-import { type Keeping, SEEN, type Seen } from '@/cube/shared/keeping';
 import {
   type Cell,
   type DoorWall,
@@ -16,7 +12,6 @@ import {
   STEPS,
   wallAcross,
 } from '@/cube/entities/world';
->>>>>>> origin/main
 
 import type { Sighting } from '../../sight';
 import {
@@ -83,11 +78,7 @@ export type Atlas = {
 type Imported = Record<keyof Found, number>;
 
 /** What `export` packs: every world's map, by the name of its section. */
-<<<<<<< HEAD
-const carriedSchema = z.object({ seen: z.array(seenSchema) });
-=======
-const packedSchema = z.object({ seen: z.array(SEEN) });
->>>>>>> origin/main
+const packedSchema = z.object({ seen: z.array(seenSchema) });
 
 type Floor = {
   rooms: Map<string, Cell>;

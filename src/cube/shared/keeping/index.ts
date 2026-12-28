@@ -6,9 +6,6 @@ export {
   keptCopySchema,
   newTo,
   type Seen,
-<<<<<<< HEAD
   seenSchema,
-=======
   taking,
->>>>>>> origin/main
 } from './sections';
