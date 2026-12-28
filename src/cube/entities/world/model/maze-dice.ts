@@ -66,12 +66,8 @@ const Bent = roll.struct({
 
 /** Rolled under the world's number, whichever maze is picked for it. */
 const Fixed = roll.struct({
-  // Where the search of a block of rooms for its restroom starts, and half its
-  // stride.
-  restroom: roll.over(
-    placeKey,
-    roll.struct({ from: roll.word(), by: roll.word() }),
-  ),
+  // Whether a dead end is a restroom: the lower, the likelier.
+  restroomChance: roll.over(placeKey, roll.uniform(0, 1)),
   // Where the family of head `head` of floor `n` leads during period `epoch`:
   // its active floor, and the member arrived at there.
   portal: roll.struct({

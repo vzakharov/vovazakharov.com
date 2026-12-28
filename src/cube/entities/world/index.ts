@@ -163,7 +163,7 @@ export {
   UP,
   type WithQuads,
 } from './model/quad';
-export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
+export { type Restroom, restroomsFrom } from './model/restroom';
 export {
   DAY_HOURS,
   NIGHT,

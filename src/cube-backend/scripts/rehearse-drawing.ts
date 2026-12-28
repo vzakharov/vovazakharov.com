@@ -30,7 +30,7 @@ import {
   maze,
   planted,
   priceOf,
-  restroomBy,
+  restroomsFrom,
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
@@ -59,7 +59,7 @@ type Hung = Extract<Entry, { about: 'drawing' }>;
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');
 
-/** A floor with lab benches, which one with restrooms has none of. */
+/** A floor with lab benches, the likeliest things to have a pen on them. */
 const LAB_FLOOR = 17;
 
 /** How far off, in room sides, a player stands from what they pick up: well within an arm's reach. */
@@ -91,11 +91,11 @@ const [sheet, another] = [0, 1].map((nth) =>
   ),
 );
 assert.ok(sheet && another);
-const restroom = restroomBy(maze(planted), {
-  n: DEEP_FLOOR,
-  x: 0n,
-  y: 0n,
-});
+const [restroom] = restroomsFrom(
+  maze(planted),
+  { n: DEEP_FLOOR, x: 0n, y: 0n },
+  1,
+);
 assert.ok(restroom, `Floor ${String(DEEP_FLOOR)} has no restrooms`);
 const inside = deep.find(
   ({ room }) => roomKey(room) === roomKey(restroom.room),

@@ -41,9 +41,9 @@ export function worker({ isPreview = false } = {}) {
   const forgotten: Forgotten[] = [];
   const tended: Tending[] = [];
   /** Does what it is told once, as the world does by the `seq` it moves on. */
-  const tend = (tending: Tending): boolean => {
+  const tend = async (tending: Tending): Promise<boolean> => {
     const isNews = tended.every(({ seq }) => seq !== tending.seq);
-    if (isNews) tended.push(tending);
+    if (isNews) await Promise.resolve(tended.push(tending));
     return isNews;
   };
   const resets = { times: 0 };
@@ -81,7 +81,7 @@ export function worker({ isPreview = false } = {}) {
         ask,
         ledger,
         drawn,
-        tend: async (tending) => tend(tending),
+        tend,
         forget,
         now: NOW,
         log,

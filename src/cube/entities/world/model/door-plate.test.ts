@@ -10,14 +10,14 @@ import { restroomPlate } from './door';
 import { maze } from './maze';
 import { planted } from './planted';
 import { minus } from './quad';
-import { restroomsOf } from './restroom';
+import { restroomsFrom } from './restroom';
 import { roomKey } from './room';
 import { isInnerWall } from './wall-frame';
 
 const rolled = maze(planted);
 
-const restrooms = [3, 4, 10, 20, 27, 58].flatMap((n) =>
-  restroomsOf(rolled, n, 12),
+const restrooms = [7, 10, 20, 27, 58].flatMap((n) =>
+  restroomsFrom(rolled, { n, x: 0n, y: 0n }, 12),
 );
 
 describe('the plate beside a restroom’s door', () => {

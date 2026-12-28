@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Drawing, Inked } from '@/cube/shared/backend-protocol';
-import { priceOf, restroomBy, roomKey } from '@/cube/entities/world';
+import { priceOf, restroomsFrom, roomKey } from '@/cube/entities/world';
 import { sheetIn } from '@/cube/features/happenings';
 
 import { rolled, settingAt } from './floor';
@@ -58,10 +58,10 @@ export const pickUp = {
 } as const;
 export const pickPen = { ...pickUp, what: 'pen' } as const;
 
-/** The restroom nearest `DEEP` by its block, and a pin in it. */
+/** The first restroom south of `DEEP`, and a pin in it. */
 export const restroom = (() => {
-  const near = restroomBy(rolled, DEEP);
-  if (near === null) throw new Error('No restroom on the floor of DEEP');
+  const [near] = restroomsFrom(rolled, DEEP, 1);
+  if (near === undefined) throw new Error('No restroom on the floor of DEEP');
   return near.room;
 })();
 export const HERE = roomKey(restroom);

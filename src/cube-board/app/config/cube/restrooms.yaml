@@ -55,10 +55,10 @@ items:
     text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
   - id: restroom-places
     type: sticky
-    updated: [2026-12-25T08:00:06.000Z, agent:cube]
+    updated: [2026-12-28T23:00:00.000Z, agent:cube]
     box: [11298, 16430, 380, green]
     icon: 🧻
-    text: 'Restrooms are only where you’d look for one: the school, the pool, the metro, the casino, 16 floors in all. There’s about one to every 512 rooms, as rare as portals'
+    text: 'Restrooms used to be only where you’d look for one: the school, the pool, the metro. “Kinda annoying for a player who has no idea,” said Vova, so now one dead end in every hundred is a restroom, whatever the floor. The first four have none'
   - id: restroom-mark
     type: sticky
     updated: [2026-12-25T09:30:02.000Z, agent:cube]

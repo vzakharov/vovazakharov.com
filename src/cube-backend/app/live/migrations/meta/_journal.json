@@ -92,6 +92,13 @@
       "when": 1798495260287,
       "tag": "0012_redrawn",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798498272056,
+      "tag": "0013_moved-drawings-again",
+      "breakpoints": true
     }
   ]
 }
