@@ -42,6 +42,12 @@
       "about": "Save only what is new to Drive, into a small second file beside the map",
       "verdict": 0.9,
       "why": "Taken, for later: \"let's handle in a follow up task once we merge this one\". Nothing in it was turned down; the operator has not said whether the second file or the smaller step beside it is the one to build."
+    },
+    {
+      "comment": 5070963340,
+      "about": "Keep the map's style with the settings that go to Drive and are deleted",
+      "verdict": 0.1,
+      "why": "The premise was turned down: \"isn't 'delete my data' only pertinent to what *we* store? what browser stores is the user's own, no?\" One word that never leaves the browser is not ours to delete, and was graded critical."
     }
   ]
 }
