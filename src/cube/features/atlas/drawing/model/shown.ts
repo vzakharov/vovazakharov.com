@@ -33,6 +33,10 @@ export type StandsAt = (side: DoorWall) => Stands | undefined;
 export const TROD = ['seen', 'walked'] as const;
 export type Trod = (typeof TROD)[number];
 
+/** How well what lies between two rooms is known: as the worse known of them. */
+export const lesserOf = (one: Trod, other: Trod): Trod =>
+  one === 'walked' ? other : one;
+
 /** The rooms of a map that were stood in, or those only seen. */
 export function* roomsOf(
   { rooms, walked }: Known,
@@ -43,8 +47,11 @@ export function* roomsOf(
   }
 }
 
-/** An edge of a room, on the `step` out of it: the `side` along it, and the keys of that and of the room beyond. */
-type Edge = Sided & WithKey & { side: DoorWall; next: string };
+/** What is on the `step` out of a room, and the key of the room beyond, `next`. */
+type Onward = Sided & { next: string };
+
+/** An edge of a room: the `side` along it, and the key of that. */
+type Edge = Onward & WithKey & { side: DoorWall };
 
 const edgesKept = new WeakMap<Cell, readonly Edge[]>();
 
@@ -72,7 +79,7 @@ type Looked = {
 };
 
 /** What a map shows of an edge of a room, and how well the room beyond is known, null for one it leaves out. */
-type Way = Sided & Looked & { beyond: Trod | null };
+export type Way = Onward & Looked & { beyond: Trod | null };
 
 /** Whether an edge is left to the room beyond it, which has it too: each is drawn once, from the room west or north of it where both are shown. */
 export const isLeftTo = ({ step: [dx, dy], beyond }: Way): boolean =>
@@ -160,8 +167,8 @@ export function shownAs(
 /** Whatever is of a room, by how well that is known. */
 export type WithTrod = { trod: Trod };
 
-/** A room as a map shows it: where it is on the canvas, and its four edges. */
-export type Shown = WithTrod & { at: Square; ways: readonly Way[] };
+/** A room as a map shows it, by its key: where it is on the canvas, and its four edges. */
+export type Shown = WithTrod & WithKey & { at: Square; ways: readonly Way[] };
 
 /** The rooms of `known` that may show on a canvas of `size`, in a maze that has at a side what `standsAt` says. */
 export function shownIn(
@@ -180,10 +187,11 @@ export function shownIn(
     if (trod === null) continue;
     const ways = edgesOf(n, room).map(({ step, side, key: on, next }) => ({
       step,
+      next,
       ...lookedAt(known, on, () => standsAt(side)),
       beyond: shownAs(n, known, next, standsAt),
     }));
-    shown.push({ at, trod, ways });
+    shown.push({ key, at, trod, ways });
   }
   return shown;
 }

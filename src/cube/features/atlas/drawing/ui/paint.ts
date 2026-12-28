@@ -27,7 +27,8 @@ import type { Players } from '../../sight';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
-import { DOORWAY_DRAWN, fadesIn, litIn } from '../model/lit';
+import { fadesIn } from '../model/fades';
+import { type Box, DOORWAY_DRAWN, litIn } from '../model/lit';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import {
   type Drawn,
@@ -205,6 +206,22 @@ function dots(
   }
 }
 
+/** `box` with its edges on whole pixels of the screen, so that of two cut side by side neither leaves a seam. */
+function crisp(
+  context: CanvasRenderingContext2D,
+  { left, top, width, height }: Box,
+): Box {
+  const { a: scale } = context.getTransform();
+  const whole = (at: number) => Math.round(at * scale) / scale;
+  const [x, y] = [whole(left), whole(top)];
+  return {
+    left: x,
+    top: y,
+    width: whole(left + width) - x,
+    height: whole(top + height) - y,
+  };
+}
+
 /**
  * The rooms `shown`, each lit in its middle and on into those open to it, and
  * going dark towards every edge nobody has looked at. Nothing may be drawn yet,
@@ -221,19 +238,25 @@ function light(
     context.beginPath();
     for (const { left, top, width, height } of [
       ...litIn(shown, trod),
-      ...fades.filter((fade) => fade.trod === trod).map(({ lit }) => lit),
+      ...fades.flatMap(({ lit }) => lit).filter((one) => one.trod === trod),
     ])
       context.rect(left, top, width, height);
     context.fillStyle = ROOM_COLOURS[trod](palette);
     context.fill();
   }
   context.globalCompositeOperation = 'destination-out';
-  for (const { fading, line } of fades) {
-    const dark = context.createLinearGradient(...line);
+  for (const { whole, gone, isRound, ...box } of fades.flatMap(
+    ({ dimmed }) => dimmed,
+  )) {
+    const radius = Math.hypot(gone.x - whole.x, gone.y - whole.y);
+    const dark = isRound
+      ? context.createRadialGradient(gone.x, gone.y, radius, gone.x, gone.y, 0)
+      : context.createLinearGradient(whole.x, whole.y, gone.x, gone.y);
     dark.addColorStop(0, 'transparent');
     dark.addColorStop(1, 'black');
     context.fillStyle = dark;
-    context.fillRect(fading.left, fading.top, fading.width, fading.height);
+    const { left, top, width, height } = crisp(context, box);
+    context.fillRect(left, top, width, height);
   }
   context.globalCompositeOperation = 'source-over';
 }

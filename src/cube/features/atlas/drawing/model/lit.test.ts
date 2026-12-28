@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DOORWAY_DRAWN, fadesIn, litIn } from './lit';
+import { DOORWAY_DRAWN, litIn } from './lit';
 import type { Trod } from './shown';
 import {
   type Mapped,
@@ -108,70 +108,5 @@ describe('what the map lights of a room', () => {
       sides: [[-1, 0, 'east']],
     } as const;
     assert.deepEqual(lit(drawn, 'seen', [], narrow), [ROOM, EAST]);
-  });
-});
-
-/** Where the light goes out, by room and side, of the rooms of `mapped`. */
-const fades = (mapped: Mapped) => [...fadesIn(shown(mapped))];
-/** How far each runs from the middle of the middle room, in rooms, `[across, down]`. */
-const ends = (mapped: Mapped) =>
-  fades(mapped).map(({ line }) =>
-    [line[2], line[3]].map((at) => Math.round(((at - 200) / SIDE) * 100) / 100),
-  );
-
-describe('the light of a room goes out', () => {
-  const ALL_BUT_EAST: readonly Side[] = [
-    [0, 0, 'south'],
-    [-1, 0, 'east'],
-    [0, -1, 'south'],
-  ];
-
-  it('at every edge nobody has looked at, and at no other', () => {
-    assert.deepEqual(ends({ walked: [[0, 0]] }), [
-      [0.5, 0],
-      [0, 0.5],
-      [-0.5, 0],
-      [0, -0.5],
-    ]);
-    const met: Mapped = { walked: [[0, 0]], sides: ALL_BUT_EAST };
-    assert.deepEqual(ends(met), [[0.5, 0]]);
-  });
-
-  it('from both sides at the edge between two rooms, when nobody has looked there', () => {
-    const [here, there, ...more] = fades({
-      walked: [[0, 0]],
-      seen: [[1, 0]],
-      sides: [
-        ...ALL_BUT_EAST,
-        [1, 0, 'east'],
-        [1, 0, 'south'],
-        [1, -1, 'south'],
-      ],
-    });
-    assert.ok(here !== undefined && there !== undefined);
-    assert.equal(more.length, 0);
-    assert.deepEqual([here.trod, there.trod].toSorted(), ['seen', 'walked']);
-    // From the end of what is lit of each to the edge they share.
-    const lines = [here, there].map(({ line: [from, , to] }) => [from, to]);
-    assert.deepEqual(
-      lines.toSorted(([a = 0], [b = 0]) => a - b),
-      [
-        [200 + 0.35 * SIDE, 200 + SIDE / 2],
-        [200 + 0.65 * SIDE, 200 + SIDE / 2],
-      ],
-    );
-  });
-
-  it('over all the light it cuts, and a little more', () => {
-    for (const { lit: whole, fading, line } of fades({ walked: [[0, 0]] })) {
-      const [x, y] = [line[2], line[3]];
-      assert.ok(fading.left < x && x < fading.left + fading.width);
-      assert.ok(fading.top < y && y < fading.top + fading.height);
-      const isAcross = line[1] === line[3];
-      const [cut, was] = isAcross
-        ? [fading.height, whole.height]
-        : [fading.width, whole.width];
-      assert.ok(cut > was);
-    }
   });
 });
