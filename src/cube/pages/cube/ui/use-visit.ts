@@ -32,7 +32,9 @@ export async function startOfVisit(
   const left = opens ? leftNow() : null;
   const start = await startOf(query, globalThis.location.hash.slice(1));
   if (start === null) return null;
-  const from = left === null ? start : backFrom(start, left, isHunted);
+  const back = left === null ? start : backFrom(start, left, isHunted);
+  const isUntold = opens && back.ashore !== null && world.told().left === null;
+  const from: Start = isUntold ? { ...back, isUntold } : back;
   // Loaded again, the page goes straight on with a walk past its waking.
   if (from.ashore === 'awake') writeAwake();
   return opens && isReloaded() ? from : { ...from, isArrival: true };

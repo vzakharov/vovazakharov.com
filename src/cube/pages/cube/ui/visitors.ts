@@ -71,6 +71,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   /** The doors each being has thrown open, kept past its own going. */
   const doors = new Map<string, Pushed[]>();
   let ear: Pose | null = null;
+  let isOut = false;
   let rooms = EMPTY;
   let audible = EMPTY;
   let seen = EMPTY;
@@ -179,13 +180,14 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
      */
     met: (): boolean =>
       isMet ||
-      sent?.ashore === true ||
+      isOut ||
       world.death() !== null ||
       (sawAt !== null && performance.now() - sawAt > MET_WITHIN),
     move: (player: Player) => {
       tend();
       const pose = inEyeRoom(player.pose);
       ear = pose;
+      isOut = false;
       // The dead have no body until they rise.
       if (world.death() !== null) return;
       const { n } = pose;
@@ -223,10 +225,11 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
         listen: [...audible.keys()],
       });
     },
-    /** The body is out on the island, to come back in by the doorway at `sill`. */
-    ashore: (sill: Pose) => {
+    /** The body is out on the island, to come back in by the doorway at `sill`: told of only where `isPlace`, for its player to go on from. */
+    ashore: (sill: Pose, isPlace: boolean) => {
       tend();
-      if (world.death() !== null) return;
+      isOut = true;
+      if (!isPlace || world.death() !== null) return;
       keep('ashore', performance.now());
       if (sent?.ashore === true) return;
       tracks.clear();

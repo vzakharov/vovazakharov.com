@@ -30,13 +30,16 @@ const AWAKE = 'awake';
  * `ashore` starts it on the island's shore instead, `'asleep'` with the
  * waking ahead of it or `'awake'` on its feet past it, `pose` being where it
  * first stands once it has climbed in. `isArrival` says that an address led
- * there, no walk or trip before it, which the world may tax.
+ * there, no walk or trip before it, which the world may tax; `isUntold`, that
+ * it starts out on the island for want of the world's word on where its player
+ * left.
  */
 export type Start = Posed &
   Hatched & {
     resumable: boolean;
     ashore: 'asleep' | 'awake' | null;
     isArrival?: true;
+    isUntold?: boolean;
   };
 
 /** Whether a script opened the page, by the URL. */
