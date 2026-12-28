@@ -1,43 +1,34 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-/** The drawing qualities, sharpest first: the order the key cycles them in. */
-export const QUALITIES = ['high', 'medium', 'low'] as const;
+import type { Timeable, Timed } from '@/gpu/shared/frame';
 
-export type Level = (typeof QUALITIES)[number];
+import { installConsole } from '@/cube/shared/console';
 
-/** The share of the screen's own resolution the canvas holds at each level. */
-const DETAIL: Record<Level, number> = { high: 1, medium: 0.75, low: 0.5 };
-
-const NEXT: Record<Level, Level> = {
-  high: 'medium',
-  medium: 'low',
-  low: 'high',
-};
+import { autoQuality } from './auto-quality';
+import type { FrameStage } from './frame-stages';
+import { DETAIL, type Level, nextLevel, pixelRatio } from './quality-levels';
 
 /** The key that cycles the levels, by physical position. */
 export const QUALITY_KEY = 'KeyQ';
 
-/** How long a press shows the level it set, in milliseconds. */
+/** How long a change shows the level it came to, in milliseconds. */
 const ECHO = 2000;
 
-/** Canvas pixels per CSS pixel at `level` on a screen of `device` ratio. */
-export const pixelRatio = (level: Level, device: number): number =>
-  DETAIL[level] * device;
-
-export const nextLevel = (level: Level): Level => NEXT[level];
-
-/** A hint line of the quality's: the level a press set. */
+/** A hint line of the quality's: the level it came to. */
 export type QualityWay = `quality-${Level}`;
 
 const echoOf = (level: Level): QualityWay => `quality-${level}`;
 
 export type Hinting = {
-  /** `way`, or for `ECHO` after a press the level it set in its place. */
+  /** `way`, or for `ECHO` after the level changed the one it came to in its place. */
   hinted: <W extends string>(way: W | null) => W | QualityWay | null;
 };
 
 export type Quality = CanDispose &
   Hinting & {
+    /** The GPU's times, for a meter to read beside the quality's own reading. */
+    timed: Timed<FrameStage>;
     /**
      * Canvas pixels per CSS pixel for the next frame, as it does or does not
      * draw the outside; `detail` is then that frame's share of the screen's own
@@ -48,31 +39,60 @@ export type Quality = CanDispose &
   };
 
 /**
- * The drawing quality, `high` until `QUALITY_KEY` cycles it, for the page's
+ * The drawing quality, `high` until `QUALITY_KEY` cycles it, for the walk's
  * life. It holds only for frames that draw the outside; the rest draw at
- * `high`.
+ * `high`. The console's `cube.setAutoQuality(true)` has every frame, indoors
+ * too, drawn at the level `autoQuality` finds by `gpu` instead, until it is
+ * turned off or the key takes over.
  */
-export function keyedQuality(): Quality {
+export function keyedQuality(gpu: Timed<FrameStage> & Timeable): Quality {
+  const auto = autoQuality(gpu);
   let level: Level = 'high';
-  let pressedAt: number | null = null;
   let sized: Level = 'high';
+  let echo: { level: Level; at: number } | null = null;
+  const tell = (changed: Level): void => {
+    echo = { level: changed, at: performance.now() };
+  };
   const press = ({ code, repeat, ctrlKey, metaKey }: KeyboardEvent) => {
     if (code !== QUALITY_KEY || repeat || ctrlKey || metaKey) return;
-    level = nextLevel(level);
-    pressedAt = performance.now();
+    level = nextLevel(auto.isOn() ? sized : level);
+    auto.turn(false);
+    tell(level);
   };
   globalThis.addEventListener('keydown', press);
+  /** How frames are drawn now; `gpuMs` is null while nothing times them. */
+  const quality = () => ({
+    auto: auto.isOn(),
+    level: sized,
+    gpuMs: auto.gpuMs(),
+  });
+  const installed = installConsole({
+    quality,
+    setAutoQuality: (on: unknown) => {
+      if (typeof on !== 'boolean') {
+        throw new TypeError('cube.setAutoQuality takes true or false');
+      }
+      auto.turn(on);
+      return quality();
+    },
+  });
   return {
+    ...pick(auto, 'timed'),
     ratioFor: (drawsOutside) => {
-      sized = drawsOutside ? level : 'high';
+      const was = sized;
+      if (auto.isOn()) {
+        sized = auto.level();
+        if (sized !== was) tell(sized);
+      } else sized = drawsOutside ? level : 'high';
       return pixelRatio(sized, globalThis.devicePixelRatio);
     },
     detail: () => DETAIL[sized],
     hinted: (way) =>
-      pressedAt !== null && performance.now() - pressedAt < ECHO
-        ? echoOf(level)
+      echo !== null && performance.now() - echo.at < ECHO
+        ? echoOf(echo.level)
         : way,
     dispose: () => {
+      installed.dispose();
       globalThis.removeEventListener('keydown', press);
     },
   };

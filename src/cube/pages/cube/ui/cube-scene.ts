@@ -128,7 +128,7 @@ export function mountCube(
   let disposed = false;
   /** The first frame with nothing yet to come into it. */
   const firstFrame = Promise.withResolvers<void>();
-  const { hinted, ...quality } = keyedQuality();
+  const { hinted, timed, ...quality } = keyedQuality(timing.timed);
   /** Whether the next frame draws the outside: the island's, or floor 1's. */
   const outdoorsNext = (): boolean =>
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
@@ -383,7 +383,7 @@ export function mountCube(
       };
     },
     adapter: () => renderer?.adapter ?? 'none',
-    ...timing.timed,
+    ...timed,
     frames: () => drawn,
     hinted,
     refresh: () => {

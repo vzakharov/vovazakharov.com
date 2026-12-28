@@ -10,6 +10,7 @@ import {
   createDepthTarget,
   createPassTimer,
   encodeRepeats,
+  type Timeable,
   type Timed,
   timedOf,
 } from '@/gpu/shared/frame';
@@ -75,6 +76,7 @@ type Drowsing = 'all' | 'outside';
 export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
+  Timeable &
   Preparing & {
     /** The rooms drawn where a shot names no others. */
     own: Stage;
