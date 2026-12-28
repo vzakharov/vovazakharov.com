@@ -1,8 +1,8 @@
 /**
- * The one hash all noise in the three.js looks is built on, so that grain,
- * clouds and ripples differ from world to world. Every shader reads it for the
- * world `rollLattice` was last given; the shift that sets a world apart is
- * `land`'s.
+ * The noise lattices of the three.js looks, shifted so that grain, clouds and
+ * ripples differ from world to world, and the hash that gives a point of one
+ * its value. Every shader reads them for the world `rollLattice` was last
+ * given; working the shift out is `land`'s.
  */
 
 export { latticeValue, rollLattice, worldCell } from './ui/lattice-value';

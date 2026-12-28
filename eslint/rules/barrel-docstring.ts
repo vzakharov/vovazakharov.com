@@ -34,23 +34,17 @@ function docstringLines(source: string): string[] | undefined {
   return lines.slice(from, lines.findLastIndex((line) => line !== '') + 1);
 }
 
-/**
- * The text of the docstring `source` opens with, on one line, so its length
- * does not turn on where the lines break.
- */
-const barrelDocstring = (source: string): string | undefined =>
-  docstringLines(source)
-    ?.filter((line) => line !== '')
-    .join(' ');
+/** How long a docstring's text is, wherever its `lines` break. */
+const lengthOf = (lines: readonly string[]): number => lines.join(' ').length;
 
-/** What is wrong with the shape of the docstring `source` opens with, if it has one. */
-function docstringFault(source: string): 'paragraphs' | 'tooLong' | undefined {
-  const lines = docstringLines(source);
-  if (lines === undefined) return undefined;
+/** What is wrong with the shape of a docstring of `lines`, if anything. */
+function docstringFault(
+  lines: readonly string[],
+): 'paragraphs' | 'tooLong' | undefined {
   if (lines.some((line) => line === '' || LIST_ITEM.test(line))) {
     return 'paragraphs';
   }
-  return lines.join(' ').length > MAX_DOCSTRING ? 'tooLong' : undefined;
+  return lengthOf(lines) > MAX_DOCSTRING ? 'tooLong' : undefined;
 }
 
 /**
@@ -110,20 +104,23 @@ const rule: Rule.RuleModule = {
       Program() {
         const sourceCode = context.sourceCode;
         const loc = { line: 1, column: 0 };
-        const docstring = barrelDocstring(sourceCode.text);
-        const fault = docstringFault(sourceCode.text);
-        if (fault !== undefined) {
-          context.report({
-            loc,
-            messageId: fault,
-            data: {
-              length: String(docstring?.length),
-              max: String(MAX_DOCSTRING),
-            },
-          });
+        const lines = docstringLines(sourceCode.text);
+        if (lines !== undefined) {
+          const fault = docstringFault(lines);
+          if (fault !== undefined) {
+            context.report({
+              loc,
+              messageId: fault,
+              data: {
+                length: String(lengthOf(lines)),
+                max: String(MAX_DOCSTRING),
+              },
+            });
+          }
+          return;
         }
         const services: unknown = sourceCode.parserServices;
-        if (docstring !== undefined || !hasTypeServices(services)) return;
+        if (!hasTypeServices(services)) return;
         const file = services.program.getSourceFile(context.filename);
         if (file === undefined) return;
         const count = exportedFunctions(
