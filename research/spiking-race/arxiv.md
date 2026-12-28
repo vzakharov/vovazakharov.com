@@ -8,7 +8,7 @@
 - **License** — CC BY 4.0
 - **Comments** — 20 pages, 6 figures, 6 tables, and a link to this folder
 - **Abstract** — the paper's own, `sections/0-abstract.tex`, cut in three places
-  to fit arXiv's 1,920 characters:
+  to fit arXiv's limit:
   - "The network here is a small language model" → "The network is a small
     language model"
   - "in only 38 trials out of 120" → "in only 38 of 120 trials"
