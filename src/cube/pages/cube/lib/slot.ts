@@ -4,7 +4,7 @@ import { rollsOf } from '@/arcade/shared/rolls';
 import type { Slot } from '@/arcade/entities/game';
 
 import {
-  DEEPEST_FLOOR,
+  depthOf,
   type Room,
   roomNumber,
   type Setting,
@@ -58,10 +58,9 @@ export function slotOf({ room }: Setting, nth: number): Slot {
   const number = numberAt(room, nth);
   const rolls = rollsOf(number).under('strange');
   const strange = rolls.share('one');
-  const depth = (room.n - 1) / (DEEPEST_FLOOR - 1);
   // Two throws together keep to the middle, and still reach both ends.
   const strangeness = isArcade(room.n)
     ? ((strange + rolls.share('other')) / 2) * keptIn(room)
-    : LUCK * strange + (1 - LUCK) * depth;
+    : LUCK * strange + (1 - LUCK) * depthOf(room.n);
   return { number, strangeness: clamp01(strangeness) };
 }
