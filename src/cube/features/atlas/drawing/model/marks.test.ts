@@ -17,11 +17,11 @@ describe('what the player has left on a floor', () => {
   it('is given floor by floor', () => {
     const deeds = new Map([
       ['9/10/20', new Set(['drawing', 'scores'] as const)],
-      ['8/1/2', new Set(['mannequin'] as const)],
+      ['8/1/2', new Set(['scores'] as const)],
     ]);
     const on = doneFrom(() => deeds);
     assert.deepEqual(on(9), [{ ...ROOM, left: ['drawing', 'scores'] }]);
-    assert.deepEqual(on(8), [{ x: 1n, y: 2n, left: ['mannequin'] }]);
+    assert.deepEqual(on(8), [{ x: 1n, y: 2n, left: ['scores'] }]);
     assert.deepEqual(on(7), []);
   });
 });

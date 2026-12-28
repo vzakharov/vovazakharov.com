@@ -23,7 +23,7 @@ const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
 
 /** A table of scores with one of each of `players` on it. */
 const scoresOn = (machine: string, ...players: string[]): Entry => ({
-  seq: 14,
+  seq: 13,
   about: 'scores',
   machine,
   text: 'jump by touch',
@@ -86,13 +86,6 @@ const ENTRIES: readonly Entry[] = [
     ...pick(PEN, 'room'),
     receipt: { by: ME, paid: 19, at: 10 },
   },
-  {
-    seq: 13,
-    about: 'mannequin',
-    room: '4/1/1',
-    beat: null,
-    receipt: { by: ME, paid: 5, at: 11 },
-  },
   scoresOn('13/4/5/2', ME, OTHER),
   scoresOn('13/4/6/0', OTHER),
   scoresOn('arcade', ME),
@@ -110,7 +103,6 @@ describe('alteredBy', () => {
       mannequins: new Map([
         ['20/7/7', 41],
         ['20/8/7', null],
-        ['4/1/1', null],
       ]),
       sheets: new Map([['20/9/9', 77]]),
       pens: new Set([PEN.room]),
@@ -132,19 +124,16 @@ describe('alteredBy', () => {
       'drawing/3/0/1',
       'drawing/4/1/1',
       'drawing/4/2/1',
-      'mannequin/4/1/1',
       'scores/13/4/5/2/1/jump by touch',
       'scores/arcade/1/jump by touch',
       `player/${ME}`,
-    ].map((thing, i): Entry => ({ seq: 15 + i, about: 'undone', thing }));
+    ].map((thing, i): Entry => ({ seq: 14 + i, about: 'undone', thing }));
     const after = overlaid(LEDGER, undone);
+    const { mannequins } = alteredBy(LEDGER);
     assert.deepEqual(alteredBy(after), {
       ...UNALTERED,
       sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
-      mannequins: new Map([
-        ['20/7/7', 41],
-        ['20/8/7', null],
-      ]),
+      mannequins,
       drawings: new Map([['3/1/1', 7]]),
     });
     assert.deepEqual(purseOf(after, ME), purseOf(new Map(), ME));
@@ -166,7 +155,7 @@ describe('purseOf', () => {
       holdings: new Map([['9/1/2', MOUNT]]),
       deeds: new Map([
         ['3/0/1', new Set(['drawing'])],
-        ['4/1/1', new Set(['drawing', 'mannequin'])],
+        ['4/1/1', new Set(['drawing'])],
         ['4/2/1', new Set(['drawing'])],
         ['13/4/5', new Set(['scores'])],
       ]),

@@ -52,5 +52,5 @@ items:
     updated: [2026-12-28T03:00:01.000Z, agent:cube]
     box: [11708, 5730, 380, green]
     icon: ⭐
-    text: 'Marks, all your own: the hole down and the spot you landed on, a drawing you pinned, a score still on a machine’s table, a mannequin you set alight. The hole shows only once you have stood in its room: finding it is the quest, and a glimpse must not give it away'
+    text: 'Marks, all your own: the hole down and the spot you landed on, a drawing you pinned, a score still on a machine’s table. The hole shows only once you have stood in its room: finding it is the quest, and a glimpse must not give it away'
     fresh: true

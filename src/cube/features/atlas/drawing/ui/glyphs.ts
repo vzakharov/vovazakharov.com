@@ -35,14 +35,6 @@ const DRAWN: Record<Mark, readonly Line[]> = {
       stroke: 'wall',
     },
   ],
-  mannequin: [
-    {
-      drawnAs:
-        'M8.5 .8c.5 3 4.5 4.7 4.5 9a5 5 0 0 1-10 0c0-2 1-3.3 2-4.3c.3 1.2 .8 1.8 1.5 2c-.3-2.7 .5-5.2 2-6.7z',
-      fill: 'flame',
-      stroke: 'wall',
-    },
-  ],
 };
 
 const GLYPH_SIDE = 16;
