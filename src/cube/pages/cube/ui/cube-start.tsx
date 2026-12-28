@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
 import type { AccountWorded } from '@/cube/widgets/account-window';
 
@@ -11,7 +11,6 @@ import {
   writeAwake,
   writeNowhere,
 } from '../lib/start';
-import { cover } from './covered';
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 import { useDeathFirst } from './use-death-first';
@@ -46,7 +45,6 @@ export function CubeStart(
   /** Where the player's last trip to a room of theirs came out. */
   const [gone, setGone] = useState<Start | null>(null);
   const isWalking = passedBy || chosen;
-  useEffect(() => (paused ? cover() : undefined), [paused]);
   const onDeath = useCallback(() => {
     setChosen(true);
     setPaused(false);

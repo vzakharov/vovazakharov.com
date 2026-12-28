@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 
-import { createPace, type Pace, strideOf } from './pace';
+import { createPace, type Pace, pacedLoop, strideOf } from './pace';
 
 /** How many `pace` draws of `count` animation frames `everyMs` apart, the first at `start`. */
 const drawnBy = (
@@ -60,5 +60,43 @@ describe('createPace', () => {
     drawnBy(pace, refresh, 40);
     const back = 40 * refresh + 60_000;
     assert.equal(drawnBy(pace, refresh, 40, back), 20);
+  });
+});
+
+describe('pacedLoop', () => {
+  const { requestAnimationFrame, cancelAnimationFrame } = globalThis;
+  afterEach(() => {
+    Object.assign(globalThis, { requestAnimationFrame, cancelAnimationFrame });
+  });
+
+  it('calls for every second frame at 120 Hz, until it is stopped', () => {
+    const asked = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    Object.assign(globalThis, {
+      requestAnimationFrame: (callback: FrameRequestCallback) => {
+        id += 1;
+        asked.set(id, callback);
+        return id;
+      },
+      cancelAnimationFrame: (cancelled: number) => {
+        asked.delete(cancelled);
+      },
+    });
+    const refresh = (time: number): void => {
+      const due = [...asked.values()];
+      asked.clear();
+      for (const callback of due) callback(time);
+    };
+    let calls = 0;
+    const loop = pacedLoop(() => {
+      calls += 1;
+    });
+    loop.start();
+    for (let frame = 0; frame < 240; frame += 1) refresh((frame * 1000) / 120);
+    assert.equal(calls, 120);
+    loop.stop();
+    refresh(2000);
+    assert.equal(calls, 120);
+    assert.equal(asked.size, 0);
   });
 });

@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { createPace, heldTiming } from '@/gpu/shared/frame';
+import { heldTiming, pacedLoop } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
@@ -122,8 +122,6 @@ export function mountCube(
   /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
-  let frame = 0;
-  const pace = createPace();
   let drawn = 0;
   let last = performance.now();
   let disposed = false;
@@ -282,16 +280,10 @@ export function mountCube(
   };
 
   const resize = (): void => {
-    if (!isCovered()) fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
+    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
-  // A frame passed over moves nothing, so the next one moves the eye by all
-  // the time since the last.
-  const tick = (time: number): void => {
-    if (!pace.due(time)) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
+  const loop = pacedLoop((time) => {
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
     const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
@@ -310,8 +302,7 @@ export function mountCube(
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
     resize();
     render();
-    frame = requestAnimationFrame(tick);
-  };
+  });
 
   const begin = async (): Promise<void> => {
     layAhead([inEyeRoom(start)], now()).catch(onError);
@@ -328,7 +319,7 @@ export function mountCube(
     perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
     hold = heldOn(created.own);
     timing.settle(renderer);
-    frame = requestAnimationFrame(tick);
+    loop.start();
   };
   begin().catch((error: unknown) => {
     onError(asError(error));
@@ -395,7 +386,7 @@ export function mountCube(
     },
     dispose: () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      loop.stop();
       quality.dispose();
       search.dispose();
       renderer?.dispose();

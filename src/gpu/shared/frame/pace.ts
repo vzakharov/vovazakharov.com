@@ -53,3 +53,24 @@ export function createPace(rate = PACED_RATE): Pace {
     },
   };
 }
+
+/**
+ * A `requestAnimationFrame` loop calling `onFrame` for the frames `createPace`
+ * lets through, from `start` until `stop`.
+ */
+export function pacedLoop(onFrame: (time: number) => void) {
+  const pace = createPace();
+  let frame = 0;
+  const tick = (time: number): void => {
+    if (pace.due(time)) onFrame(time);
+    frame = requestAnimationFrame(tick);
+  };
+  return {
+    start: () => {
+      frame = requestAnimationFrame(tick);
+    },
+    stop: () => {
+      cancelAnimationFrame(frame);
+    },
+  };
+}
