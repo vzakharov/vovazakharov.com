@@ -1,0 +1,101 @@
+{
+  "total": {
+    "inputTokens": 36,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218343,
+    "cacheReadTokens": 3052778,
+    "outputTokens": 31581,
+    "thinkingTokens": 13425,
+    "responses": 16,
+    "costUsd": 2.9890636
+  },
+  "estimate": {
+    "at": "2026-12-28T20:55:17.066Z",
+    "subjectLine": "docs: judge diagonal corridors for the cube's mazes",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "someone has to know the maze, collision and the beings' courses at once to say what a slanted wall breaks"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "whether lamps, wall patterns and furniture survive a slanted wall is a judgement of the look"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T20:51:29.320Z",
+    "contextTokens": 157621,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 84076,
+      "cacheReadTokens": 403485,
+      "outputTokens": 2161,
+      "thinkingTokens": 94,
+      "responses": 4,
+      "costUsd": 0.796565
+    }
+  },
+  "sessionId": "aecc6ba2-d25f-557d-bcaf-e82e5db938b0",
+  "branch": "claude/vigilant-bohr-hb6eka",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "So I have this idea but I don't know how and if we can make this feasible. There are certain places in the map (more of them now that our \"building squares\" are…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzae2YHU6MoVENA146",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T20:51:11.634Z",
+  "lastResponseAt": "2026-12-28T20:55:55.237Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 36,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 218343,
+    "cacheReadTokens": 3052778,
+    "outputTokens": 31581,
+    "thinkingTokens": 13425,
+    "responses": 16,
+    "costUsd": 2.9890636
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 36,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 218343,
+      "cacheReadTokens": 3052778,
+      "outputTokens": 31581,
+      "thinkingTokens": 13425,
+      "responses": 16,
+      "costUsd": 2.9890636
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 108,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
