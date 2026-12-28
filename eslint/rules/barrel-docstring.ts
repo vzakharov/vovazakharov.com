@@ -38,13 +38,13 @@ function docstringLines(source: string): string[] | undefined {
  * The text of the docstring `source` opens with, on one line, so its length
  * does not turn on where the lines break.
  */
-export const barrelDocstring = (source: string): string | undefined =>
+const barrelDocstring = (source: string): string | undefined =>
   docstringLines(source)
     ?.filter((line) => line !== '')
     .join(' ');
 
 /** What is wrong with the shape of the docstring `source` opens with, if it has one. */
-export function docstringFault(
+function docstringFault(
   source: string,
 ): 'paragraphs' | 'tooLong' | undefined {
   const lines = docstringLines(source);
@@ -59,7 +59,7 @@ export function docstringFault(
  * How many functions `file` exports to its importers: values that can be
  * called, classes and shaders, whether declared there or re-exported.
  */
-export function exportedFunctions(
+function exportedFunctions(
   checker: ts.TypeChecker,
   file: ts.SourceFile,
 ): number {
