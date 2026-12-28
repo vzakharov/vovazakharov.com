@@ -3,30 +3,35 @@ Proposed squash body:
 ```
 A drawing pinned in a restroom stall was the end of its story: the
 cubles stayed reserved and nothing came of it. Now it is a haunted
-paper with something in it that wants out.
+paper with something in it that wants out. And a restroom may be behind
+any door: one dead end in a hundred is one, on every floor, where they
+used to stand on sixteen floors nobody was told about. The drawings
+pinned already move to the nearest new restroom of their floor.
 
 Every restroom has a clock on its wall that runs 10 to 32 times too
-fast, at a rate of its own. As its evening nears, the lines of the
-drawing twitch; at nightfall they leave the sheet, and the being walks
-the rooms around until dawn, one body in one place for every player, a
-pure function of place, clock and ledger. A drawing nobody has made a
-being of yet twitches and cannot get out. A being kills only the one who
-drew it, and only where the paper asks for that in words: the only
-monsters are still the ones that you make. The game holds to whom and
-how often; how is written with each being, after what is on its paper.
+fast, each with a look and a rate of its own, and some run backwards,
+the oftener the deeper. As its evening nears, the lines of the drawing
+twitch; at nightfall they leave the sheet, and the creature walks the
+rooms around until dawn, one body in one place for every player, a pure
+function of place, clock and ledger. A drawing nobody has made a
+creature of yet twitches and cannot get out. A creature kills only the
+one who drew it, and only where the paper asks for that in words. The
+game holds to whom and how often; how is written with each creature,
+after what is on its paper.
 
-Beings are code, a folder each, written by /wake-drawings: one
-unattended call that looks at every drawing still waiting, makes a being
-of each, shoots its night, and brings them all to one pull request ready
-to merge, adding to the open one rather than opening a second.
+Creatures are code, a folder each, written by an agent that is told in
+one line to follow the runbook beside them. It looks at every drawing
+still waiting, makes a creature of each, shoots its night, and brings
+them all to one pull request ready to merge, adding to the open one
+rather than opening a second.
 
-A being is switched off by a word in the ledger, with no deploy: retired
-leaves the drawing on the wall, hidden takes it down. A shared test
-holds a retired being's world equal to one where it was never made. The
-same switch puts new strokes on the wall, which is how the skill redraws
-an obscene drawing. The server writes the reserved cubles off once it
-carries the being's code, and the privacy page says what becomes of a
-drawing.
+A creature is switched off by a word in the ledger, with no deploy:
+retired leaves the drawing on the wall, hidden takes it down. A shared
+test holds a retired creature's world equal to one where it was never
+made. The same switch puts new strokes on the wall, which is how an
+obscene drawing is redrawn. The server writes the reserved cubles off
+once it carries the creature's code, and the privacy page says what
+becomes of a drawing.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
