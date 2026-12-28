@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 109,
-    "cacheWrite5mTokens": 197099,
-    "cacheWrite1hTokens": 360865,
-    "cacheReadTokens": 12350115,
-    "outputTokens": 86588,
-    "thinkingTokens": 37333,
-    "responses": 56,
-    "costUsd": 8.074634000000001
+    "inputTokens": 190,
+    "cacheWrite5mTokens": 401732,
+    "cacheWrite1hTokens": 435246,
+    "cacheReadTokens": 19701791,
+    "outputTokens": 143911,
+    "thinkingTokens": 59604,
+    "responses": 97,
+    "costUsd": 12.3099662
   },
   "estimate": {
     "at": "2026-12-28T16:20:27.754Z",
@@ -48,43 +48,45 @@
   "branch": "claude/cube-unbent-room-names-h60dkm",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "is this note on main? if yes, just curious, can we make the numbering adhere to the bent borders somehow? i.e., make reverse transformation to where the current…",
-  "prs": [],
+  "prs": [
+    342
+  ],
   "url": "https://claude.ai/code/session_01MZoAKAEbKM6Q6CGQ9zhYtE",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:58:35.097Z",
-  "lastResponseAt": "2026-12-28T16:22:35.947Z",
+  "lastResponseAt": "2026-12-28T16:35:41.049Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 93,
+    "inputTokens": 126,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 360865,
-    "cacheReadTokens": 11458107,
-    "outputTokens": 70746,
-    "thinkingTokens": 28382,
-    "responses": 48,
-    "costUsd": 6.593833400000001
+    "cacheWrite1hTokens": 435246,
+    "cacheReadTokens": 14384016,
+    "outputTokens": 87478,
+    "thinkingTokens": 32694,
+    "responses": 64,
+    "costUsd": 8.1088352
   },
   "subagents": {
-    "inputTokens": 16,
-    "cacheWrite5mTokens": 197099,
+    "inputTokens": 64,
+    "cacheWrite5mTokens": 401732,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 892008,
-    "outputTokens": 15842,
-    "thinkingTokens": 8951,
-    "responses": 8,
-    "costUsd": 1.4808006
+    "cacheReadTokens": 5317775,
+    "outputTokens": 56433,
+    "thinkingTokens": 26910,
+    "responses": 33,
+    "costUsd": 4.201131
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 109,
-      "cacheWrite5mTokens": 197099,
-      "cacheWrite1hTokens": 360865,
-      "cacheReadTokens": 12350115,
-      "outputTokens": 86588,
-      "thinkingTokens": 37333,
-      "responses": 56,
-      "costUsd": 8.074634000000001
+      "inputTokens": 190,
+      "cacheWrite5mTokens": 401732,
+      "cacheWrite1hTokens": 435246,
+      "cacheReadTokens": 19701791,
+      "outputTokens": 143911,
+      "thinkingTokens": 59604,
+      "responses": 97,
+      "costUsd": 12.3099662
     }
   },
   "warnings": [],
@@ -111,10 +113,12 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 1880,
+        "estimatedUsd": 0.019928
       },
       "billedUsd": null
     }
@@ -128,7 +132,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 30,
     ".yaml": -21,
-    ".ts": 180
+    ".ts": 204
   }
 }
