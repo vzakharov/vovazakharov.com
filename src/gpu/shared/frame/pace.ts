@@ -33,8 +33,9 @@ export type Pace = {
  * could draw every refresh of a 120 Hz screen draws every second one, and
  * spends half the power. The refresh is the median spacing of the last
  * animation frames, so a GPU too slow for the display, whose frames come
- * spaced by its own time, draws every one of them. So does a clock that stands
- * still, as a rehearsal's does: two frames of one time tell no refresh.
+ * spaced by its own time, draws every one of them. A frame of the same time as
+ * the last, as where the cube's rehearsals stop the page's clock, tells nothing
+ * of the refresh and is always drawn.
  */
 export function createPace(rate = PACED_RATE): Pace {
   const spacings: number[] = [];

@@ -9,7 +9,7 @@ import { pageOnClock, readAt, type RehearsalClock } from './rehearsal-clock';
 /** The machine's instant at which every page here opens. */
 const OPENED = 1_000_000;
 
-/** A page on a clock going `rate` times as fast as the machine's, whose display refreshes `everyMs` of that. */
+/** A page on a clock `rate` times as fast as the machine's, on a display refreshing `everyMs` by the machine's. */
 function pageAt(rate: number, everyMs: number) {
   let real = OPENED;
   let asked: Array<() => void> = [];
