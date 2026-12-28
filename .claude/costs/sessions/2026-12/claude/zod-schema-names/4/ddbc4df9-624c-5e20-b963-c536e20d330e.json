@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 93,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 188881,
-    "cacheReadTokens": 8854290,
-    "outputTokens": 31708,
-    "thinkingTokens": 9417,
-    "responses": 46,
-    "costUsd": 3.9164380000000003
+    "cacheWrite1hTokens": 216048,
+    "cacheReadTokens": 10958642,
+    "outputTokens": 36329,
+    "thinkingTokens": 9728,
+    "responses": 54,
+    "costUsd": 4.647128400000001
   },
   "estimate": {
     "at": "2026-12-28T22:20:35.242Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAFoyxZ7MdHzp3emye",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:55:54.364Z",
-  "lastResponseAt": "2026-12-28T22:25:40.454Z",
+  "lastResponseAt": "2026-12-28T22:36:02.506Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 3.5246293999999994,
   "ownTurns": {
-    "inputTokens": 93,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 188881,
-    "cacheReadTokens": 8854290,
-    "outputTokens": 31708,
-    "thinkingTokens": 9417,
-    "responses": 46,
-    "costUsd": 3.9164380000000003
+    "cacheWrite1hTokens": 216048,
+    "cacheReadTokens": 10958642,
+    "outputTokens": 36329,
+    "thinkingTokens": 9728,
+    "responses": 54,
+    "costUsd": 4.647128400000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 93,
+      "inputTokens": 109,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 188881,
-      "cacheReadTokens": 8854290,
-      "outputTokens": 31708,
-      "thinkingTokens": 9417,
-      "responses": 46,
-      "costUsd": 3.9164380000000003
+      "cacheWrite1hTokens": 216048,
+      "cacheReadTokens": 10958642,
+      "outputTokens": 36329,
+      "thinkingTokens": 9728,
+      "responses": 54,
+      "costUsd": 4.647128400000001
     }
   },
   "warnings": [],
@@ -94,7 +94,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 384,
+    ".ts": 389,
     ".json": -1,
     ".tsx": 0
   }
