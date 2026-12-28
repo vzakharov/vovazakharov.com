@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NOTHING } from '../../../design';
+import { RACE } from '../../../design/index.test-only';
 import { flood } from '../../law';
 import { begin, bodiesSeen } from '../../play';
-import { RACE } from '../../races.test-kit';
 import { cellAt, isShut } from './board';
 import { type Game, gameOf } from './game';
 import { startOfRoad } from './loop';

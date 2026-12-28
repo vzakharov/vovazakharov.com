@@ -33,9 +33,8 @@ import {
   MayaByline,
   messages as mayaMessages,
   plateNumber,
-  WHISPER_DRAWING,
-  WHISPER_ROUTE,
 } from '@/maya/entities/maya';
+import { WHISPER_DRAWING, WHISPER_ROUTE } from '@/maya/entities/toy';
 
 import { messages as homeMessages } from '../config/i18n';
 import { Frontispiece } from './frontispiece';

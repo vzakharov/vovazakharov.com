@@ -8,9 +8,9 @@ import { SWELL_NUMBERS } from '@/nature/shared/swell';
 
 import { AIR_LIT, FRAME_BLOCK, RAY } from '@/island/shared/frame';
 
-import { CLOUDS_NUMBERS } from '../../clouds';
+import { DECK_HEIGHTS } from '../../deck';
 import { LAND_CONSTANTS } from '../../land';
-import { SEA_WATER } from '../../sea';
+import { SEA_WATER } from '../../water';
 
 export const RIVERS = wgsl(
   'island/pages/island/real-painter/rivers/ui/rivers',
@@ -356,6 +356,6 @@ fn lakeFragment(in: LakeVarying) -> RiverOut {
   SEA_NUMBERS,
   SWELL_NUMBERS,
   SEA_WATER,
-  CLOUDS_NUMBERS,
+  DECK_HEIGHTS,
   LAND_CONSTANTS,
 );

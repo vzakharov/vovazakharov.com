@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
 
-import { crowdedOn } from '../../machines.test-kit';
+import { crowdedOn } from '../../machine/index.test-only';
 import { INK, INK_ROWS, WRITTEN } from '../model/inks';
 import { contrast, type Rgb } from '../model/rgb';
 import { GUNS } from './guns';

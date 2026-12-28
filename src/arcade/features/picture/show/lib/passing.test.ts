@@ -5,7 +5,7 @@ import { blankGlass, type Glass } from '@/arcade/shared/glass';
 import { begin, gameOf } from '@/arcade/entities/game';
 
 import { wordsOf } from '../../hardware';
-import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
+import { CHIP_NAMES, designOf, machineOf } from '../../machine/index.test-only';
 import { passing } from './passing';
 import { pictureOf } from './picture';
 

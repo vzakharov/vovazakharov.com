@@ -24,7 +24,7 @@ import {
   viewOf,
 } from '../../../body';
 import { NONE_AROUND, play } from '../../../play';
-import { allOpen, FRAME, room } from '../../../play.test-kit';
+import { allOpen, FRAME, room } from '../../../play/index.test-only';
 import {
   acted,
   beside,
@@ -33,7 +33,7 @@ import {
   lastOf,
   stagesOf,
   through,
-} from '../../matches.test-kit';
+} from '../../match/index.test-only';
 import { handsOf, sheetOf } from './hands';
 
 const LYING: LooseSheet = {

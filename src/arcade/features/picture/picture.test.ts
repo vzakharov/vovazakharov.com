@@ -11,7 +11,7 @@ import {
   machineOf,
   painted,
   sceneOf,
-} from './machines.test-kit';
+} from './machine/index.test-only';
 import type { Scene } from './scene';
 import { paintBoot, pictureOf } from './show';
 

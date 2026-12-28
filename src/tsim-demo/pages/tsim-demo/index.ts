@@ -1,1 +1,1 @@
-export { TsimDemoPage } from './ui/tsim-demo-page';
+export { TsimDemoPage } from './page';

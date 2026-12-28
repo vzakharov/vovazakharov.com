@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Design, NOTHING, type Pull } from '../../../design';
-import { DESIGNS, WELLS } from '../../designs.test-kit';
+import { DESIGNS, WELLS } from '../../../design/index.test-only';
 import { flood } from '../../law';
 import { type Game, gameOf, tileAt, type World } from '../../world';
 import { begin } from './begin';
