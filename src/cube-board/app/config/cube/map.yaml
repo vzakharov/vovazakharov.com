@@ -11,7 +11,6 @@ items:
     box: [10478, 5430, 380, green]
     icon: 🗺️
     text: 'The corner map appears automatically from floor 5. It shows what you’ve seen and where you’ve walked. In the browser console, cube.map("on") shows it earlier, cube.map("off") hides it and cube.map("default") leaves it to the floor. Once you sign in, your choice holds on every device. cube.mapStyle("paths") lights the paths instead of whole rooms'
-    fresh: true
   - id: map-sight
     type: sticky
     updated: [2026-12-28T03:50:00.000Z, agent:cube]

@@ -245,4 +245,3 @@ items:
     box: [13354, 13820, 380, yellow]
     icon: 🧾
     text: 'While a teleportation tax counts down, the price in reach hangs under it, and any press that does something takes the tax too. So the tag says “Matchbox 7 + tax 20”. If you can only afford the matchbox, you’re let off the tax'
-    fresh: true

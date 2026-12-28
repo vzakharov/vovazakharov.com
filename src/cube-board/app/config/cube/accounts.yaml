@@ -71,14 +71,12 @@ items:
     box: [13108, 6250, 380, green]
     icon: 📍
     text: 'Continue puts you on the very spot you left, with no teleportation tax. Signed in, you have it on every device, and one opened while another is in the cube starts where that one stands. Signed out, the browser remembers it, and the next account to sign in there gets it, unless it has a spot of its own'
-    fresh: true
   - id: a-ashore
     type: sticky
     updated: [2026-12-28T21:30:02.000Z, agent:cube]
     box: [13108, 6620, 380, purple]
     icon: 🏝️
     text: 'The island counts as a spot too. Jump out of the cube and leave, and Continue starts you on the beach, awake, with the ladder back up. Your spot in the cube is forgotten, on purpose. Vova: “otherwise you’d be stranded on an island with no way to get back to the cube”'
-    fresh: true
   - id: l-accounts-paying
     type: line
     updated: [2026-12-11T15:30:11.000Z, agent:cube]
