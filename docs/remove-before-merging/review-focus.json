@@ -5,7 +5,10 @@
   },
   {
     "path": "src/cube/pages/cube/ui/cube-scene.ts",
-    "why": "Pause now stops the walk outright: no physics, no drawing, no room sounds cued while the menu is up. Before, the world carried on under the veil and a falling body kept falling.",
-    "lines": [[257, 265]]
+    "why": "The pause menu stops the drawing alone. The loop goes on under it, because its frames also carry the world's connection, the sounds and the physics: a falling body lands behind the menu, and a being can still reach a paused player.",
+    "lines": [
+      [246, 246],
+      [280, 282]
+    ]
   }
 ]

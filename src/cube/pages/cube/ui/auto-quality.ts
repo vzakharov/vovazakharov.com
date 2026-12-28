@@ -74,11 +74,10 @@ const totalOf = (times: PassTimes<FrameStage>): number =>
   [...times.values()].reduce((sum, ms) => sum + ms, 0);
 
 /**
- * The level that keeps the GPU within `BUDGET`, by the time `gpu` says a frame
- * takes it, while turned on. It is the one reader of `gpu` then, whose
- * readings are gone once taken, so a meter reads by `timed`. What a frame draws
- * before its first stage goes untimed: the sky's clouds, and the rooms past a
- * portal.
+ * The level that keeps the GPU's time per frame within `BUDGET`, while turned
+ * on. A reading of `gpu` is gone once taken, and this takes them all then, so a
+ * meter reads by `timed`. What a frame draws before its first stage goes
+ * untimed: the sky's clouds, and the rooms past a portal.
  */
 export function autoQuality(gpu: TimedGpu<FrameStage>) {
   let steps = createSteps();

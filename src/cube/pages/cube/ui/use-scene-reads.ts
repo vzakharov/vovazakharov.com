@@ -9,9 +9,8 @@ import type { FrameStage } from './frame-stages';
 
 /**
  * What the page reads of the scene in `sceneRef` every so often: the GPU's
- * times and where the eye is, null while there is no scene, and the frames
- * drawn, none then. They never change, so what reads by them does not start
- * over on a render.
+ * times, the frames drawn and where the eye is. The functions never change, so
+ * what reads by them does not start over on a render.
  */
 export function useSceneReads(sceneRef: RefObject<CubeScene | null>) {
   const [reads] = useState<Timed<FrameStage> & Counted & Charting>(() => ({

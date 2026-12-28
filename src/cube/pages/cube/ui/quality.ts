@@ -21,7 +21,7 @@ export type QualityWay = `quality-${Level}`;
 const echoOf = (level: Level): QualityWay => `quality-${level}`;
 
 export type Hinting = {
-  /** `way`, or for `ECHO` after the level changed the one it came to in its place. */
+  /** `way`, or, for `ECHO` after a change of level, the level it came to. */
   hinted: <W extends string>(way: W | null) => W | QualityWay | null;
 };
 
@@ -60,7 +60,7 @@ export function keyedQuality(gpu: TimedGpu<FrameStage>): Quality {
     tell(level);
   };
   globalThis.addEventListener('keydown', press);
-  /** How frames are drawn now; `gpuMs` is null while nothing times them. */
+  /** How frames are drawn now; `gpuMs` is null where `auto` has read none. */
   const quality = () => ({
     auto: auto.isOn(),
     level: sized,

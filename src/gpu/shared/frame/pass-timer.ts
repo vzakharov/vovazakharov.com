@@ -33,7 +33,7 @@ export type Timed<S extends string> = TimingSwitch & {
 };
 
 export type TimedGpu<S extends string> = Timed<S> & {
-  /** Whether the GPU can time passes; taken to until there is one to ask. */
+  /** Whether the GPU can time passes; true while there is none yet to ask. */
   canTime: () => boolean;
 };
 
