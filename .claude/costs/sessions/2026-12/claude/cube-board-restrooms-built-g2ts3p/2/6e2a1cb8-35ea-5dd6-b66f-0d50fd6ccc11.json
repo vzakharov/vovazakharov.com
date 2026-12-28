@@ -1,0 +1,159 @@
+{
+  "total": {
+    "inputTokens": 6096,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 371933,
+    "cacheReadTokens": 6208178,
+    "outputTokens": 43505,
+    "thinkingTokens": 12396,
+    "responses": 36,
+    "costUsd": 5.106889140000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T15:44:26.687Z",
+    "contextTokens": 128009,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65035,
+      "cacheReadTokens": 509674,
+      "outputTokens": 1985,
+      "thinkingTokens": 186,
+      "responses": 5,
+      "costUsd": 0.6619588000000001
+    }
+  },
+  "sessionId": "6e2a1cb8-35ea-5dd6-b66f-0d50fd6ccc11",
+  "branch": "claude/cube-board-restrooms-built-g2ts3p",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/sync-branch claude/cube-board-restrooms-built-g2ts3p",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkC9SkWNshZWp76waj7",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T15:44:01.721Z",
+  "lastResponseAt": "2026-12-28T15:50:56.767Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 70,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 371933,
+    "cacheReadTokens": 5921769,
+    "outputTokens": 36288,
+    "thinkingTokens": 12396,
+    "responses": 34,
+    "costUsd": 4.885857800000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 5831,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 371933,
+      "cacheReadTokens": 6201944,
+      "outputTokens": 43378,
+      "thinkingTokens": 12396,
+      "responses": 35,
+      "costUsd": 5.106736800000001
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 265,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 6234,
+      "outputTokens": 127,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.00015234
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T15:48:14.330Z",
+      "trigger": "auto",
+      "compactedFrom": 295293,
+      "summaryChars": 12542,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube-board/app/config/cube/maze.yaml",
+        "endedAt": "2026-12-28T15:49:39.951Z",
+        "contextTokens": 185870,
+        "spend": {
+          "inputTokens": 15,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114987,
+          "cacheReadTokens": 1193210,
+          "outputTokens": 8740,
+          "thinkingTokens": 3249,
+          "responses": 8,
+          "costUsd": 1.3333979999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.22087900000000002
+    }
+  ],
+  "telemetry": {
+    "events": 35,
+    "matched": 33,
+    "matchedTableUsd": 4.759436600000001,
+    "matchedEventUsd": 4.7594366,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 265,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 6234,
+        "outputTokens": 127,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00015234
+      },
+      "compact": {
+        "inputTokens": 5761,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 280175,
+        "outputTokens": 7090,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.22087900000000002
+      }
+    },
+    "lastAt": "2026-12-28T15:50:36.012Z"
+  },
+  "operatorWords": {
+    "chat": 36,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 22,
+    ".md": 43,
+    ".staged": 439,
+    ".json": 18,
+    ".sh": 1,
+    ".ts": 249,
+    ".yaml": 0
+  }
+}

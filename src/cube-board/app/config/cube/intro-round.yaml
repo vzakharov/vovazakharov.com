@@ -95,3 +95,10 @@ items:
     box: [6166, 6300, 280, green]
     icon: 🌊
     text: 'Under a wave the picture was a flat pale grey: whatever lay under the horizon behind the water was drawn as if in air. Vova: “no need to make it beautiful now, but at least not grey.” It takes the colour of the water’s body with distance'
+  - id: intro-r-sixty
+    type: sticky
+    updated: [2026-12-28T15:50:06.000Z, agent:cube]
+    box: [6778, 6300, 586, yellow]
+    icon: 🌡️
+    text: 'The cube draws about 60 frames a second at most, whatever the screen: at 120 Hz it skips every other refresh, which is half the GPU’s work. cube.setAutoQuality(true) in the console goes further. Sharpness then drops by itself, indoors too, to keep the GPU busy for at most 70% of a frame. cube.setGpuShare(0.5) changes that share, to find where a Mac’s fans settle. The switch is off until asked for. The timings on the left look older than the drowsy eye, so they need taking again'
+    fresh: true

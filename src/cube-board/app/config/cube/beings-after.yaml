@@ -239,3 +239,10 @@ items:
     box: [11298, 13820, 380, green]
     icon: 🧮
     text: 'A matchbox holds eight matches, because eight lie side by side in the drawer. Pick up a loose one and it goes into the first box with room for it. When all of them are full, you leave it where it is'
+  - id: being-tax-tags
+    type: sticky
+    updated: [2026-12-28T15:50:05.000Z, agent:cube]
+    box: [13354, 13820, 380, yellow]
+    icon: 🧾
+    text: 'During those ten seconds the price in reach hangs right under the tax, and any press that does something takes the tax too. So the tag says “Matchbox 7 + tax 20”. If you can only afford the matchbox, you’re let off the tax'
+    fresh: true
