@@ -1,7 +1,6 @@
+import { decodeBigInt } from 'dahnencode';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-
-import { decodeBigInt } from 'dahnencode';
 
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 

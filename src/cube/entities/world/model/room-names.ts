@@ -23,7 +23,7 @@ import { roomNumber } from './room-number';
 const ROOM_REACH = Math.ceil(MOST_STRETCH / 2);
 
 /** How many rooms come before `room` by `roomNumber`, in letters to say aloud: `B` for the first, `DEX` for the 238th. */
-const lettered = (room: Room): string =>
+const inLetters = (room: Room): string =>
   encode(roomNumber(room) - 1n).toUpperCase();
 
 export type Names = {
@@ -64,12 +64,12 @@ export function names({ plotAt, homeBy }: Owners): Names {
   const calledAs = (room: Room): string =>
     kept(roomKey(room), () => {
       const { n } = room;
-      if (isOneRegion(n)) return lettered(room);
+      if (isOneRegion(n)) return inLetters(room);
       const plot = plotAt(n, plotCellOf(room));
       const spot = spotIn({ plot }, room);
       const home = cellBy(cornerOf(plot.at), homeBy(plot, spot));
       const before = placedAlike(plot, spot).indexOf(spot);
-      const letters = lettered({ n, ...home });
+      const letters = inLetters({ n, ...home });
       return before === 0 ? letters : `${letters} ${before + 1}`;
     });
 
