@@ -2,7 +2,6 @@ import type { WithSold } from '@/cube/shared/backend-protocol';
 
 import type { Doored } from './doorway';
 import type { Placed } from './frame';
-import { walledRooms } from './geometry';
 import type { HoleOf } from './hole';
 import { isLanding } from './landing';
 import {
@@ -96,15 +95,18 @@ export const endsOf =
   (room: Room): boolean =>
     holeOf(room) !== null || isLanding(room, holeOf);
 
-/** The rooms with signs among those whose walls `view` draws. */
+/**
+ * The rooms of `view` with signs the eye may see. The room overhead is left
+ * out: it is seen only through its own hole, and a holed room never sells.
+ */
 export function signsSeen(
   walls: Doored,
   lots: Lots,
-  view: View,
+  { near, below }: View,
   holeOf: HoleOf,
 ): Signed[] {
   const isEnd = endsOf(holeOf);
-  return walledRooms(view).flatMap((room) => {
+  return [...near, ...below].flatMap((room) => {
     const sign = lotSign(walls, lots, room, isEnd);
     return sign === null ? [] : [{ room, sign }];
   });

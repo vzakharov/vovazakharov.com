@@ -15,12 +15,13 @@ import {
 import { lenses } from './maze-lens';
 import { owners } from './maze-owners';
 import { type Regions, regions } from './maze-regions';
+import { type Names, names } from './room-names';
 import { type Told, toldFirst } from './told-walls';
 
 /**
- * A world's floors as they are laid: regions, the arms they meet on, and the
- * doorways cut into their walls, each answered for one place at a time from
- * that place alone, whatever the floor's width. No other maze has its number,
+ * A world's floors as they are laid: regions, the arms they meet on, the
+ * doorways cut into their walls, and what their rooms are called, each answered
+ * for one place at a time from that place alone, whatever the floor's width. No other maze has its number,
  * so what is kept of a maze is kept under that.
  */
 export type RolledMaze = Dice &
@@ -29,6 +30,7 @@ export type RolledMaze = Dice &
   Arms &
   Doorways &
   Told &
+  Names &
   WithNumber;
 
 /** A maze laid by `dice`, with `fixed` for what no pick of a maze changes. */
@@ -37,7 +39,8 @@ export function laidBy(
   fixed: FixedDice,
   number: string,
 ): RolledMaze {
-  const land = regions(dice.bent, owners(lenses(dice.push)));
+  const owned = owners(lenses(dice.push));
+  const land = regions(dice.bent, owned);
   const crosses = arms(dice.bent, land);
   const cut = doorways(dice.bent, land, crosses);
   return {
@@ -48,6 +51,7 @@ export function laidBy(
     ...crosses,
     ...cut,
     ...toldFirst(cut),
+    ...names(owned),
   };
 }
 

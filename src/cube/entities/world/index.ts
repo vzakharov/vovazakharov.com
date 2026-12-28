@@ -12,6 +12,7 @@ export {
   type WayOut,
   wayOut,
 } from './model/arrival';
+export { calledAs } from './model/called-as';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -177,7 +178,7 @@ export {
   stepped,
   STEPS,
 } from './model/room';
-export { calledAs, roomNumber } from './model/room-number';
+export { roomNumber } from './model/room-number';
 export {
   opens,
   parent,

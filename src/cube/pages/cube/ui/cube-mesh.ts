@@ -319,7 +319,14 @@ export async function build(
     },
     badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
-      ...signBoards(pose, signed, lots, copy, paper),
+      ...signBoards(
+        pose,
+        signed,
+        (room) => heldIn(room, holeOf, welcome).called,
+        lots,
+        copy,
+        paper,
+      ),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],

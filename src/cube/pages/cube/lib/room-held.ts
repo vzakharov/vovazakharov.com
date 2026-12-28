@@ -1,5 +1,6 @@
 import { themeOf } from '@/cube/entities/theme';
 import {
+  calledAs,
   type Find,
   type HoleOf,
   type InSetting,
@@ -32,10 +33,11 @@ export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
 
 /**
  * What stands and lies in a room of the planted world, each thing in the
- * room's own frame, whatever has been taken since. Plain data, so that one
- * thread can work it out for another.
+ * room's own frame, whatever has been taken since, and what the room is called.
+ * Plain data, so that one thread can work it out for another.
  */
 export type RoomHeld = RoomEquipped & {
+  called: string;
   find: Find | null;
   pen: LyingPen | null;
   pin: PinSpot | null;
@@ -68,6 +70,7 @@ export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
   const { setting, stood } = equippedIn(room, holeOf);
   const find = lyingIn(setting, welcome);
   const held = {
+    called: calledAs(room),
     setting,
     stood,
     find,

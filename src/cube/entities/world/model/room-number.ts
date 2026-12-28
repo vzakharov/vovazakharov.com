@@ -1,5 +1,3 @@
-import { encode } from 'dahnencode';
-
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import type { Room } from './room';
@@ -23,13 +21,4 @@ export function roomNumber({ n, ...room }: Room): bigint {
     [x, y] = [y, x];
   }
   return before + 1n;
-}
-
-/**
- * What `room` is called on its floor, where no two are called alike: how many
- * rooms come before it by `roomNumber`, in letters to say aloud, `B` for the
- * first and `DEX` for the 238th.
- */
-export function calledAs(room: Room): string {
-  return encode(roomNumber(room) - 1n).toUpperCase();
 }
