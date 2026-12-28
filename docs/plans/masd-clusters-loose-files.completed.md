@@ -60,16 +60,19 @@ screens it lays out.
 beside a unit's sub-slices, a test stays only if it enters by the unit's barrel
 or uses two of its parts, a kit only if two parts' tests share it.
 
-## Left
+## The operator's answer on a floor
 
-- `cube/pages/cube`, once #340 is merged; #334 and #336 checked first.
-- A floor for `masd:clusters`, for the operator to accept: units under 25 files
-  and clusters of two are passed over. Without it the check stays red on about
-  twenty units better left whole.
-- The island looked at in a browser, its files having moved.
-- The quality passes, then `/finalize` for the full vet with the meadow's tests.
+A floor for the check (units under 25 files and clusters of two passed over) was
+offered and refused: "not ok but I want to merge this so as long as it's
+mergeable rn, let's merge and then start a new session to remove the ratchet".
+
+So the check keeps its full reach, and the 21 units it flags today are frozen by
+name in `scripts/masd-clusters-allowlist.json`, a list that may only shrink. The
+next session cuts them, `cube/pages/cube` among them, and removes the list.
 
 ## DRY notes
 
 The cuts move files and add barrels; no code is copied. `piecesOf` replaced
-`connected` rather than joining it.
+`connected` rather than joining it. The frozen list follows
+`scripts/line-limit-allowlist.json` in form and wording; the two share no code,
+one holding line counts per file and the other bare unit names.
