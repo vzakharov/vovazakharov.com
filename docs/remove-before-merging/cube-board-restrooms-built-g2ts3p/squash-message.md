@@ -17,9 +17,15 @@ session of its board reads the same file: its list sat in the plan,
 which every merge sweeps. CLAUDE.md says the repo is the truth, so an
 old or missing artifact on one account is not a finding.
 
-Nine of the board's zones opened their titles with "Built: ", news of
-the work rather than a name. They now say what the zone holds, and the
+The board's zones no longer open their titles with "Built: ", news of
+the work rather than a name. They say what the zone holds, and the
 restrooms' what is still to come, the drawings coming alive.
+
+The board also catches up with what the cube became around it: how
+doorways are placed in the bent mazes, the tax and a price hanging one
+under the other (#332), and the 60 fps cap (#306). A room's letters no
+longer hint at where the maze's borders run, since the borders bend
+away from the line the letters follow, and their card now says so.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
