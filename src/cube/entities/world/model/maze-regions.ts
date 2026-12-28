@@ -16,6 +16,7 @@ import {
   packed,
   type Plot,
   plotCellOf,
+  roomBy,
   southOf,
   STEPS_ROUND,
 } from './maze-owners';
@@ -111,7 +112,7 @@ export const wallSpotIn = (region: Counted, wall: Wall): number =>
 /** The wall a `wallSpot` of `region`'s count names. */
 export const wallAt = ({ plot }: Counted, wall: number): Wall => ({
   across: sideOfWall(wall),
-  ...cellBy(cornerOf(plot.at), roomOfWall(wall)),
+  ...roomBy(plot, roomOfWall(wall)),
 });
 
 /** How far apart two spots are, along whichever axis it is more. */

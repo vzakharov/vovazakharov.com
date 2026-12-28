@@ -93,6 +93,10 @@ export const cellBy = ({ x, y }: Cell, step: number): Cell => ({
   y: y + BigInt(southOf(step)),
 });
 
+/** The room `spot` from `plot`'s first. */
+export const roomBy = ({ at }: Plot, spot: number): Cell =>
+  cellBy(cornerOf(at), spot);
+
 /** The step to a room's plot from the plot the room is counted from. */
 const plotStep = (spot: number): number =>
   packed(eastOf(spot) >> CELL_LEVEL, southOf(spot) >> CELL_LEVEL);
@@ -322,7 +326,7 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
         (at) => isJoined(plot, at),
       );
     if (next === null) {
-      const { x, y } = cellBy(cornerOf(plot.at), spot);
+      const { x, y } = roomBy(plot, spot);
       throw new Error(`Room (${x}, ${y}) of floor ${plot.n} is nobody's`);
     }
     return ownerBy(plot, next);

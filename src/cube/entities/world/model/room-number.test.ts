@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { roomsOn } from './doorways.test-kit';
+import { numbered } from './doorways.test-kit';
 import { DEEPEST_FLOOR } from './maze-dice';
-import type { Room } from './room';
 import { roomNumber } from './room-number';
 import { parent } from './rooms';
-
-/** Every room of floor `n`, in the order of their numbers. */
-const numbered = (n: number): Room[] =>
-  roomsOn(n).toSorted((a, b) => Number(roomNumber(a) - roomNumber(b)));
 
 describe('roomNumber', () => {
   it('counts every room of a floor once, from 1', () => {

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
 import { calledAs } from './called-as';
-import { roomsOn } from './doorways.test-kit';
+import { numbered, roomsOn } from './doorways.test-kit';
 import { laidBy, maze } from './maze';
 import { DEEPEST_FLOOR, fixedDiceOf } from './maze-dice';
 import { CELL_LEVEL, CELL_SIDE } from './maze-lens';
@@ -29,10 +29,7 @@ const distinct = (names: readonly string[]): number => new Set(names).size;
 
 describe('calledAs', () => {
   it('goes along the line on a floor that is one region, the first being B', () => {
-    const rooms = roomsOn(5).toSorted((a, b) =>
-      Number(roomNumber(a) - roomNumber(b)),
-    );
-    const names = rooms.map((room) => calledAs(room));
+    const names = numbered(5).map((room) => calledAs(room));
     assert.deepEqual(
       [1, 2, 3, 4, 20, 21, 101, 238].map((number) => names[number - 1]),
       ['B', 'C', 'D', 'F', 'Z', 'EB', 'CAB', 'DEX'],
@@ -65,11 +62,12 @@ describe('calledAs', () => {
 
   it('gives a region’s rooms the letters of its own stretch of the line', () => {
     const { ownerOf } = maze(planted);
+    const cellBits = BigInt(2 * CELL_LEVEL);
     for (const n of [6, 7]) {
       const rooms = roomsOn(n);
       const astray = rooms.filter((room) => {
         const cell = { n: n - CELL_LEVEL, ...ownerOf(n, room) };
-        const stretch = placeOf(read(calledAs(room)).letters) >> 8n;
+        const stretch = placeOf(read(calledAs(room)).letters) >> cellBits;
         return stretch !== roomNumber(cell) - 1n;
       });
       // A few rooms the lens strands belong to a region beside their home's.

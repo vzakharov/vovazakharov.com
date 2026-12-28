@@ -4,12 +4,11 @@ import { memo } from '@/dice/shared/lib/memo';
 
 import { MOST_STRETCH } from './maze-lens';
 import {
-  cellBy,
-  cornerOf,
   isOnFloor,
   type Owners,
   type Plot,
   plotCellOf,
+  roomBy,
   STEPS_ROUND,
 } from './maze-owners';
 import { isOneRegion, spotIn, spotsApart } from './maze-regions';
@@ -67,7 +66,7 @@ export function names({ plotAt, homeBy }: Owners): Names {
       if (isOneRegion(n)) return inLetters(room);
       const plot = plotAt(n, plotCellOf(room));
       const spot = spotIn({ plot }, room);
-      const home = cellBy(cornerOf(plot.at), homeBy(plot, spot));
+      const home = roomBy(plot, homeBy(plot, spot));
       const before = placedAlike(plot, spot).indexOf(spot);
       const letters = inLetters({ n, ...home });
       return before === 0 ? letters : `${letters} ${before + 1}`;
