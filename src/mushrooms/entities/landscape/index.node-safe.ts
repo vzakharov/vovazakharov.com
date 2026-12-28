@@ -34,7 +34,12 @@ export {
   turfAt,
   type WithTuft,
 } from './ground';
-export { type RainSound, type RainTapped, RainVoice, whoosh } from './shower';
+export {
+  type RainSound,
+  type RainTapped,
+  RainVoice,
+  whoosh,
+} from './shower/index.node-safe';
 export {
   azimuthAt,
   cloudAt,
