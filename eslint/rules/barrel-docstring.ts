@@ -21,14 +21,16 @@ const SHADER = 'Wgsl';
 
 const LIST_ITEM = /^(?:[*+-]|\d+[).])\s/;
 
+/** The docstring a file may open with, its marks included. */
+const OPENING = /^\s*(\/\*\*(?!\/)[\S\s]*?\*\/)/;
+
 /**
- * The docstring `source` opens with: its lines of text, their `*` gutter taken
- * off, and how many columns the widest of them takes in the file; or `undefined`
- * when the first thing in the file is anything else or says nothing outside its
- * tags.
+ * The lines of the docstring `source` opens with, their `*` gutter taken off, or
+ * `undefined` when the first thing in the file is anything else or says nothing
+ * outside its tags.
  */
-function docstringOf(source: string) {
-  const written = /^\s*(\/\*\*(?!\/)[\S\s]*?\*\/)/.exec(source)?.[1];
+function docstringLines(source: string): string[] | undefined {
+  const written = OPENING.exec(source)?.[1];
   if (written === undefined) return undefined;
   const lines = written
     .slice('/**'.length, -'*/'.length)
@@ -36,20 +38,20 @@ function docstringOf(source: string) {
     .map((line) => line.replace(/^\s*\*(?!\*)/, '').trim());
   const from = lines.findIndex((line) => line !== '');
   if (from === -1 || lines[from]!.startsWith('@')) return undefined;
-  return {
-    lines: lines.slice(from, lines.findLastIndex((line) => line !== '') + 1),
-    columns: Math.max(...written.split('\n').map((line) => line.length)),
-  };
+  return lines.slice(from, lines.findLastIndex((line) => line !== '') + 1);
 }
 
-/** What is wrong with the shape of a docstring, if anything. */
-function docstringFault({
-  lines,
-  columns,
-}: NonNullable<ReturnType<typeof docstringOf>>):
-  | 'paragraphs'
-  | 'tooLong'
-  | undefined {
+/** How many columns the docstring `source` opens with takes at its widest, 0 without one. */
+const docstringColumns = (source: string): number =>
+  Math.max(
+    ...(OPENING.exec(source)?.[1] ?? '').split('\n').map((line) => line.length),
+  );
+
+/** What is wrong with the shape of a docstring of `lines`, `columns` wide, if anything. */
+function docstringFault(
+  lines: readonly string[],
+  columns: number,
+): 'paragraphs' | 'tooLong' | undefined {
   if (lines.some((line) => line === '' || LIST_ITEM.test(line))) {
     return 'paragraphs';
   }
@@ -115,16 +117,17 @@ const rule: Rule.RuleModule = {
       Program() {
         const sourceCode = context.sourceCode;
         const loc = { line: 1, column: 0 };
-        const docstring = docstringOf(sourceCode.text);
-        if (docstring !== undefined) {
-          const fault = docstringFault(docstring);
+        const lines = docstringLines(sourceCode.text);
+        if (lines !== undefined) {
+          const columns = docstringColumns(sourceCode.text);
+          const fault = docstringFault(lines, columns);
           if (fault !== undefined) {
             context.report({
               loc,
               messageId: fault,
               data: {
-                lines: String(docstring.lines.length),
-                columns: String(docstring.columns),
+                lines: String(lines.length),
+                columns: String(columns),
                 maxLines: String(MAX_LINES),
                 maxColumns: String(MAX_COLUMNS),
               },

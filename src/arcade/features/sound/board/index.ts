@@ -1,7 +1,7 @@
 /**
  * A machine's sound hardware, and what is written to its channels turned into
- * samples. Pitch is in semitones, 69 being 440 Hz, and volume goes from 0 to
- * 15. The instruments are `band`'s.
+ * samples. Pitch is in semitones, 69 being 440 Hz; volume, from 0 to 15. The
+ * instruments are `band`'s.
  */
 
 export {
