@@ -22,6 +22,11 @@ player. The F meter reads the count of frames the loop drew rather
 than the browser's animation frames, which are no longer the same
 thing.
 
+For a GPU that cannot keep up, cube.setAutoQuality(true) in the
+browser console lets the resolution fall by itself, indoors too: it
+picks the quality level that keeps the GPU busy for at most 70% of a
+60 fps frame, by the GPU's own timer. It is off by default.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 

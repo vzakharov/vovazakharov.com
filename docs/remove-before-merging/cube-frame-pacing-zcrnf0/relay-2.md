@@ -1,7 +1,8 @@
-# Relay 2 — the cube's heat, after main came in
+# Relay 2 — the cube's heat, after main came in and quality got a switch
 
-Parked: the keepalive's last wake asked for it. No successor was started.
-`relay-1.md` beside this file is the session before.
+Parked once on the keepalive's last wake, then rewritten when the operator came
+back. No successor was started. `relay-1.md` beside this file is the session
+before.
 
 ## Standing constraints
 
@@ -29,17 +30,33 @@ whether the screen is 120 Hz; for whether the fans settle with the menu left
 open; and again whether resolution may drop by itself, indoors too, where the
 GPU cannot keep up, recommending yes.
 
-**Agent**, on the vet run ending: every GitHub job passed, the estimate being
-the one failure. Next are the readings and the resolution decision. (verbatim in
-Last agent turn)
+**Operator:**
+
+> can we put it under some switch switchable via cube.<...> in the console?
+
+**Agent:** Built it, off by default, and published it to preview2:
+`cube.setAutoQuality(true)`. Said "it" was read as the resolution dropping by
+itself rather than the 60 fps cap, whose switch would be easy to add. Took back
+an earlier claim that the cap saves nothing on the island and floor 1: the
+timings behind it look older than the drowsy eye. Asked for the `F` readings on
+the island, floor 1 and a deep floor with the switch off and then on, and
+whether the fans calm down.
+
+**Agent**, on the preview finishing: it is the build described, and the review
+pass still runs. (verbatim in Last agent turn)
+
+**Agent**, on the review pass ending: nothing the operator would notice changed;
+two optional proposals of that pass wait on the PR, the one for a console knob
+over the 70% recommended.
 
 No operator message followed.
 
 ## Intent
 
 Make the cube (`/cube` on vovazakharov.com) use markedly less power: the
-operator's Mac gets hot, its fans spin up, its battery drains. Right now they
-want to try the branch, with main in it, on preview2 from their own machine.
+operator's Mac gets hot, its fans spin up, its battery drains. They are to try
+the branch on preview2 from their own machine, turning the resolution drop on
+and off as they go.
 
 ## Decisions
 
@@ -59,18 +76,41 @@ want to try the branch, with main in it, on preview2 from their own machine.
   the last frame, which the menu shows through its dark.
 - **The meter's count goes up where a frame is drawn**, in `render` after
   `renderer.draw`, so a covered walk reads 0.
-- **Left for the operator, unchanged from relay 1:** any drop in resolution
-  indoors, which would overturn the board's "Deeper floors are always sharp".
+- **The auto quality goes by the GPU's own time, not by the spacing of drawn
+  frames.** Spacing works in every browser but says nothing of a GPU that just
+  makes 60 fps, which runs as hot as one that cannot; hence a budget of 70% of a
+  60 fps frame. The cost: a browser that does not time the GPU refuses the
+  switch.
+- **A setter that takes true or false, not a toggle**, like the drowsy eye's
+  knobs (`src/gpu/shared/temporal/settings.ts`): the line typed says what it
+  leaves on.
+- **It applies indoors**, which the `Q` key does not. As a default that would
+  overturn the board's "Deeper floors are always sharp"; behind the switch it
+  overturns nothing. Whether it should ever be on by default is the operator's.
+- **`Q` takes over from it**, going on from the level shown.
 
 Terms: **covered** — a screen is over the whole walk, so nothing of it is drawn;
-**pace**, **stride** and **the meter** as relay 1 defines them.
+**auto quality** — what `cube.setAutoQuality(true)` turns on; **pace**,
+**stride** and **the meter** as relay 1 defines them.
 
 ## Errors and dead ends
 
-- The container has no real GPU. On SwiftShader at 320×200, floor 5, the meter
-  read 4 fps walking, 0 under the menu, 4 after Continue; a window resize under
-  the menu left the canvas as it was; the world's socket, mocked, was pinged 3
-  times in about 23 s of menu. None of it says anything of heat or of 120 Hz.
+- **The board's M2 Pro timings (`src/cube-board/app/config/cube/intro-round.yaml`)
+  look older than the drowsy eye** (#281), so relay 1's "28–60 ms outdoors, the
+  cap saves nothing there" is not to be repeated. No later reading was found.
+- **Outdoors both `F` and the auto quality read low**: the sky's cloud pass, and
+  a portal's far rooms, run before the timer's first stamp. The operator was
+  told of the clouds. Not fixed.
+- The container has no real GPU. On SwiftShader the first GPU reading takes
+  seconds to come back, the queue being that long: at 320×200 it never came
+  within 10 s, at 64×40 it did in about 4. There, on floor 5, the auto quality
+  went from high at 16 ms to medium at 10 and stayed; at 40×26 `setSlowdown(4)`
+  took it to low and `setSlowdown(1)` back to medium.
+- With the pause menu up, the meter read 0 fps, a window resize left the canvas
+  as it was, and the world's mocked socket was pinged 3 times in about 23 s.
+- `canTime` says true until the renderer is made, so a browser that cannot time
+  the GPU would accept the switch in that moment and stay at high. Read from the
+  code, not reproduced, not fixed.
 - `cube-scene.ts` stands at exactly 400 lines, the repo's limit: the next line
   added there has to come with a split.
 - `python3 .claude/costs/oriented.py` says the price table
@@ -80,32 +120,36 @@ Terms: **covered** — a screen is over the whole walk, so nothing of it is draw
 ## State
 
 - Branch `claude/cube-frame-pacing-zcrnf0`, pushed; last commit before this
-  summary `fc2b54968`. It contains `origin/main` as of `66c1e6c90`; the
-  pre-merge tip was `f018be9d5`.
-- The merge is `52d58ef40` with the conflicts as git left them; their resolution
-  is `3d814b14f`, which is the one to review.
+  summary's `081a9722e`. It contains `origin/main` as of `66c1e6c90`.
+- The merge is `52d58ef40` with the conflicts as git left them, resolved in
+  `3d814b14f`. The auto quality is `d61693d71`; `/polish` ran after it, in
+  `2bae45c81` and `081a9722e`, changing no behaviour.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/306, base `main`,
   titled `perf(vova): draw the cube at 60 frames a second, none under its menu`.
-  Its description, QA checklist and squash proposal match the merged code.
+  Its description, QA checklist and squash proposal cover the auto quality.
 - Live on slot 2, https://preview2.vovazakharov.com/cube, built from
-  `3d814b14f`; the commit after it is documentation only. A visible change
-  pushed later is republished to slot 2 unasked, per `/preview`.
-- Vet on `3d814b14f`: every GitHub job passed
-  (https://github.com/vzakharov/vovazakharov.com/actions/runs/52217985752); the
-  run counts as failed on the missing estimate alone, and that gate passes now.
-  `/finalize` runs the whole again.
+  `d61693d71`. A visible change pushed later is republished to slot 2 unasked,
+  per `/preview`.
+- The whole vet last ran on `3d814b14f`, before the auto quality: every GitHub
+  job passed. Since then only the changed files' lint, the type check, the
+  structure gates and the branch's tests were run, all passing. `/finalize` runs
+  the whole again.
 - The review board still shows the diff from before the merge.
-- On the PR, two optional `/five-percent` proposals wait for the operator. The
-  second argues for `offering()` in place of the `paused` hook, which no longer
-  exists; behind the sale and account dialogs the scene is still drawn. No
-  session answers or resolves them unasked.
-- No plan file, and nothing running: the dev server and the keepalive watcher
-  are stopped.
+- On the PR, four optional `/five-percent` proposals wait for the operator. The
+  newer two: any resolution between half and full in place of the three levels
+  (https://github.com/vzakharov/vovazakharov.com/pull/306#discussion_r5070848234),
+  and a console knob for the 70%
+  (https://github.com/vzakharov/vovazakharov.com/pull/306#discussion_r5070848239).
+  One of the older two argues against the `paused` hook, which no longer exists.
+  No session answers or resolves them unasked.
+- No plan file. The dev server is stopped; the keepalive watcher runs.
 - Estimate, this session's share: 1.5 h senior gameplay-programmer — main moved
   the world's connection, sound and hunting onto the frame loop the branch stops
-  under the menu, and joining the two takes someone who knows both; 0.5 h middle
-  qa — a pause, resize and resume pass in a browser with the world's socket
-  mocked. Relay 1's session: 5 h senior graphics-programmer.
+  under the menu, and joining the two takes someone who knows both; 3 h senior
+  graphics-programmer — a quality that follows the GPU's own time without
+  flickering between levels, sharing one timer with the meter; 0.5 h middle qa —
+  a pause, resize and resume pass and a switched-on quality in a browser. Relay
+  1's session: 5 h senior graphics-programmer.
 
 ### Watches
 
@@ -113,28 +157,31 @@ https://claude.ai/artifact/W5fpsAEFauWpHEv134myAQ
 
 ## Pointers
 
+- `src/cube/pages/cube/ui/auto-quality.ts` and its test — the budget, the steps
+  between levels, and how the timer is shared with the meter.
+- `src/cube/pages/cube/ui/quality.ts` — the `Q` key and the console's
+  `cube.quality()` and `cube.setAutoQuality`.
+- `src/gpu/shared/frame/pass-timer.ts` — the GPU's timer, whose readings are
+  gone once taken.
 - `src/cube/pages/cube/ui/covered.ts` — what "covered" means and who may say it.
-- `src/cube/pages/cube/ui/cube-start.tsx` — where the menu covers the walk.
 - `src/cube/pages/cube/ui/cube-scene.ts` — the loop: `tick` asks the pace,
   `render` stops at `isCovered`.
 - `src/gpu/shared/frame/pace.ts` and `pace.test.ts` — the pace.
-- `src/cube/pages/cube/ui/quality.ts` — `keyedQuality`, where a step-down of
-  resolution would start.
 - To see the cube without a GPU: relay 1's Pointers give the Chromium flags;
   Playwright's `page.routeWebSocket` stands in for the world, answering `ping`
-  with `pong`.
+  with `pong`. For GPU times keep the window at 64×40 or less.
 - This session: https://claude.ai/code/session_01MZoAKEZQWYj85vzfZkKsbZ
 - The one before: https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2,
   archived.
 
 ## Next step
 
-Wait for the operator, who is to try https://preview2.vovazakharov.com/cube:
-"let's sync with main and ship to preview2 to test" is done. Three things were
-asked and stand open: the meter's readings from their Mac, whether the fans
-settle under the menu, and whether resolution may drop by itself indoors. A yes
-to the last is a change, handled directly as continued work through `/go` §
-"Planless entry".
+Wait for the operator, who is to try `cube.setAutoQuality(true)` on
+https://preview2.vovazakharov.com/cube: "can we put it under some switch
+switchable via cube.<...> in the console?" is done. Open: the `F` readings from
+their Mac with the switch off and on, whether the fans settle, and, if "it"
+meant the 60 fps cap, a switch for that. A change they ask for is continued
+work, handled directly through `/go` § "Planless entry".
 
 ## Last agent turn
 
@@ -143,7 +190,5 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The vet run has finished, and every GitHub job passed, `source` included. Its only failure was the missing hour estimate, which I've since recorded, and that check passes on its own now. The full run still gets repeated before a merge.
-
-Nothing else is running. Next up are your meter readings from https://preview2.vovazakharov.com/cube and your call on letting the resolution drop.
+The preview finished publishing, and it's the build I described. The review pass is still running.
 ```
