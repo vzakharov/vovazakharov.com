@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 79,
-    "cacheWrite5mTokens": 215847,
-    "cacheWrite1hTokens": 225840,
-    "cacheReadTokens": 7842685,
-    "outputTokens": 48718,
-    "thinkingTokens": 17542,
-    "responses": 42,
-    "costUsd": 5.429168
+    "inputTokens": 147,
+    "cacheWrite5mTokens": 445693,
+    "cacheWrite1hTokens": 258215,
+    "cacheReadTokens": 17761719,
+    "outputTokens": 104521,
+    "thinkingTokens": 40444,
+    "responses": 80,
+    "costUsd": 9.937536799999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-28T02:32:05.630Z",
+    "subjectLine": "feat: move rooms bought in the old maze to ones the new maze sells",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a one-shot, uneditable migration of paid-for data in production needs the sale rules replayed exactly, suites kept whole, and a proof on real ledgers in the real runtime"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the preview's world has to be read back after its deploy, room by room, against the plan"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -36,39 +54,39 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T02:16:26.642Z",
+  "lastResponseAt": "2026-12-28T02:32:24.846Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 59,
+    "inputTokens": 77,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 225840,
-    "cacheReadTokens": 6804497,
-    "outputTokens": 41150,
-    "thinkingTokens": 14337,
-    "responses": 33,
-    "costUsd": 3.9908554
+    "cacheWrite1hTokens": 258215,
+    "cacheReadTokens": 9859545,
+    "outputTokens": 50549,
+    "thinkingTokens": 16623,
+    "responses": 43,
+    "costUsd": 5.048917
   },
   "subagents": {
-    "inputTokens": 20,
-    "cacheWrite5mTokens": 215847,
+    "inputTokens": 70,
+    "cacheWrite5mTokens": 445693,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1038188,
-    "outputTokens": 7568,
-    "thinkingTokens": 3205,
-    "responses": 9,
-    "costUsd": 1.4383126000000002
+    "cacheReadTokens": 7902174,
+    "outputTokens": 53972,
+    "thinkingTokens": 23821,
+    "responses": 37,
+    "costUsd": 4.8886198
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 79,
-      "cacheWrite5mTokens": 215847,
-      "cacheWrite1hTokens": 225840,
-      "cacheReadTokens": 7842685,
-      "outputTokens": 48718,
-      "thinkingTokens": 17542,
-      "responses": 42,
-      "costUsd": 5.429168
+      "inputTokens": 147,
+      "cacheWrite5mTokens": 445693,
+      "cacheWrite1hTokens": 258215,
+      "cacheReadTokens": 17761719,
+      "outputTokens": 104521,
+      "thinkingTokens": 40444,
+      "responses": 80,
+      "costUsd": 9.937536799999998
     }
   },
   "warnings": [],
@@ -83,8 +101,8 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 257,
-    ".ts": 3493,
-    ".sql": 113,
+    ".ts": 3495,
+    ".sql": 115,
     ".js": 2,
     ".yaml": 99,
     ".scss": 2,
