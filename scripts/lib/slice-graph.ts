@@ -24,6 +24,12 @@ export type Edge = readonly [string, string];
 export const within = (file: string, directory: string): boolean =>
   file.startsWith(directory + path.sep);
 
+/** The folder right below `unit` a file in it sits in, or none at its root. */
+export function childOf(file: string, unit: string): string | undefined {
+  const [first = '', ...rest] = path.relative(unit, file).split(path.sep);
+  return rest.length === 0 ? undefined : path.join(unit, first);
+}
+
 /** `src/<app>/<layer>/<slice>` of a shipped file in a sliced layer. */
 export function sliceOf(file: string): string | undefined {
   const parts = file.split(path.sep);
@@ -49,29 +55,33 @@ export const unitsOf = (file: string, slice: string): string[] => [
   ...subSlicesOf(file, slice),
 ];
 
-/** Every file each shipped file imports, tests left out on both ends. */
-export function importsOf(files: readonly string[]): Map<string, Set<string>> {
-  const imports = new Map<string, Set<string>>();
-  for (const file of files) {
-    if (isTest(file)) continue;
-    const { importedFiles } = ts.preProcessFile(
-      readFileSync(file, 'utf8'),
-      true,
-      true,
-    );
-    const targets = new Set<string>();
-    for (const { fileName } of importedFiles) {
+/** Every source file `file` imports, test code included. */
+export function importedBy(file: string): Set<string> {
+  const { importedFiles } = ts.preProcessFile(
+    readFileSync(file, 'utf8'),
+    true,
+    true,
+  );
+  return new Set(
+    importedFiles.flatMap(({ fileName }) => {
       const resolved = resolveImport(file, fileName);
-      if (resolved === undefined) continue;
-      const imported = sourceFile(resolved);
-      if (imported !== undefined && imported !== file && !isTest(imported)) {
-        targets.add(imported);
-      }
-    }
-    imports.set(file, targets);
-  }
-  return imports;
+      const imported =
+        resolved === undefined ? undefined : sourceFile(resolved);
+      return imported === undefined || imported === file ? [] : [imported];
+    }),
+  );
 }
+
+/** Every file each shipped file imports, tests left out on both ends. */
+export const importsOf = (files: readonly string[]): Map<string, Set<string>> =>
+  new Map(
+    files
+      .filter((file) => !isTest(file))
+      .map((file) => [
+        file,
+        new Set([...importedBy(file)].filter((to) => !isTest(to))),
+      ]),
+  );
 
 /** The edges among `members`. */
 export const edgesWithin = (

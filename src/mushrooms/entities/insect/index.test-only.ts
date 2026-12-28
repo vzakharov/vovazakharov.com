@@ -1,11 +1,4 @@
 export {
-  BUTTERFLY_COLOURS,
-  BUTTERFLY_RANGES,
-  EYE_RADIUS,
-  EYE_RINGS,
-  PATTERN_TURN,
-} from './model/butterfly-genes';
-export {
   hop,
   HOP_EVERY,
   HOP_REACH,
@@ -17,23 +10,8 @@ export {
 export { FRAME_MARGIN, type Framed, unframed } from './model/flight-frame';
 export { nearerSide } from './model/flight-in';
 export { LIGHT_STEP, litCrest, litTurn } from './model/insect-light';
-export {
-  drinking,
-  hopAt,
-  PIVOT_SHARE,
-  proboscis,
-  restTurn,
-  SIP_DEPTH,
-} from './model/insect-motion';
-export {
-  ABDOMEN,
-  type BodySide,
-  eyeCentre,
-  headOf,
-  WING_PAIRS,
-  wingOutline,
-} from './model/insect-outline';
-export { TURN_RATE } from './model/insect-steering';
+export { PIVOT_SHARE, SIP_DEPTH } from './model/insect-motion';
+export { ABDOMEN, type BodySide, headOf } from './model/insect-outline';
 export { inBody, PROBOSCIS_STEPS, proboscisLine } from './model/proboscis';
 export { offAloft, PAST_BROW, reachesScreen } from './ui/insect-away';
 export type { LegFlight } from './ui/insect-drawn';

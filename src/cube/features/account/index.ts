@@ -14,6 +14,7 @@ export {
   heldNow,
   logOut,
   NOBODY,
+  playerNow,
   renew,
   signIn,
   type SignInStep,

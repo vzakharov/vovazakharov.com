@@ -10,9 +10,9 @@ import { PAD } from '@/arcade/entities/game';
 import type { Answer, Ask, Moment, Order } from '../../asks';
 import { answered } from '../../critic/index.test-only';
 import { painterOf } from '../../painter/index.test-only';
-import { promptWorker } from '../../workers.test-kit';
 import type { Machine } from './machine';
 import { createMachines } from './machines';
+import { promptWorker } from './workers.test-kit';
 
 const engage = (): Worker => promptWorker(painterOf());
 /** A critic that keeps nothing of earlier visits. */
