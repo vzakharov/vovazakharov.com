@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { once } from '@/arcade/shared/steps';
 import { type Standing, YOU } from '@/arcade/entities/game';
 
-import { EVERYTHING, FRESH, machineOf } from '../../games.test-kit';
 import { awaited } from './conduct';
+import { EVERYTHING, FRESH, machineOf } from './games.test-kit';
 import { onTape } from './making';
 
 const RATE = 22_050;

@@ -31,7 +31,8 @@ def key(organization: str) -> str:
     return hashlib.sha256(organization.encode()).hexdigest()[:12]
 
 
-BOARD = f"**The plan is the board**, a copy per account:\n\n- `{key(ORG)}`: {URL}\n- `{key(OTHER_ORG)}`: {OTHER_URL}\n\nBuilt from …\n"
+CONFIG = "src/x-board/app/config/"
+BOARD = f"**The plan is the board**, a copy per account, built from `{CONFIG}`.\n"
 
 
 def use(name: str, **given: Any) -> str:
@@ -53,6 +54,9 @@ class BoardNotice(unittest.TestCase):
         self.root = Path(self.dir.name)
         (self.root / "docs" / "plans").mkdir(parents=True)
         self.transcript = self.root / "t.jsonl"
+        self.copies = self.root / CONFIG / "copies.json"
+        self.copies.parent.mkdir(parents=True)
+        self.copies.write_text(json.dumps({key(ORG): URL, key(OTHER_ORG): OTHER_URL}))
 
     def tearDown(self) -> None:
         self.dir.cleanup()
@@ -95,20 +99,33 @@ class BoardNotice(unittest.TestCase):
     def test_asks_for_a_copy_where_the_organization_has_none(self) -> None:
         self.plan(BOARD)
         text = json.loads(self.run_hook([], organization=STRANGER))["hookSpecificOutput"]["additionalContext"]
-        self.assertIn(f"- `{key(STRANGER)}`: <artifact url>", text)
+        self.assertIn(f'"{key(STRANGER)}": "<artifact url>"', text)
+        self.assertIn(f"{CONFIG}copies.json", text)
         self.assertNotIn(URL, text)
+
+    # `src/board/scripts/lib/copies.test.ts` pins the same pair: the build and the hook must agree.
+    def test_keys_an_organization_as_the_build_does(self) -> None:
+        self.plan(BOARD)
+        self.copies.write_text(json.dumps({"1fcf3b1435bd": URL}))
+        self.assertIn(URL, self.run_hook([]))
 
     def test_silent_without_an_organization(self) -> None:
         self.plan(BOARD)
         self.assertEqual(self.run_hook([], organization=""), "")
 
-    def test_reads_an_item_prettier_wrapped(self) -> None:
-        self.plan(f"**The plan is the board**, a copy per account:\n\n- `{key(ORG)}`:\n  {URL}\n\nBuilt from …\n")
-        self.assertIn(URL, self.run_hook([]))
+    def test_asks_for_a_copy_of_a_board_never_published(self) -> None:
+        self.plan(BOARD)
+        self.copies.unlink()
+        self.assertIn("no copy for", self.run_hook([]))
 
-    def test_the_list_ends_at_the_first_line_after_it(self) -> None:
-        self.plan(f"{BOARD}\n- `{key(STRANGER)}`: https://claude.ai/artifact/zzz\n")
-        self.assertIn("no line for", self.run_hook([], organization=STRANGER))
+    def test_silent_over_copies_it_cannot_read(self) -> None:
+        self.plan(BOARD)
+        self.copies.write_text("[")
+        self.assertEqual(self.run_hook([]), "")
+
+    def test_silent_on_a_plan_naming_no_board_folder(self) -> None:
+        self.plan("**The plan is the board**, wherever that is.\n")
+        self.assertEqual(self.run_hook([]), "")
 
     def test_names_both_calls_at_first(self) -> None:
         self.plan(BOARD)

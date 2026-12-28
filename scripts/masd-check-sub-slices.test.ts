@@ -180,17 +180,28 @@ describe('masd-check on sub-slices', () => {
   const KIT = `${CARD}/card.test-kit.ts`;
   const TAKES_KIT = "import { kit } from '../../card.test-kit';";
 
-  it('spares a test and a kit at the root that are about the whole unit', () => {
+  it('spares a test at the root that is about the whole unit', () => {
     const { status, stderr } = run({
       ...WHOLE_CARD,
       [WHOLE]: "import { face } from '.';",
       [`${CARD}/parts.test.ts`]:
         "import { back } from './back';\nimport { face } from './face';",
+    });
+    assert.deepEqual({ status, stderr }, { status: 0, stderr: '' });
+  });
+
+  it('flags a kit at the root that the tests of two sub-slices share', () => {
+    const { status, stderr } = run({
+      ...WHOLE_CARD,
       [KIT]: 'export const kit = 1;',
       [`${CARD}/back/ui/back.test.ts`]: TAKES_KIT,
       [`${CARD}/face/ui/face.test.ts`]: TAKES_KIT,
     });
-    assert.deepEqual({ status, stderr }, { status: 0, stderr: '' });
+    assert.equal(status, 1);
+    assert.equal(
+      stderr,
+      `${KIT}: a kit beside the sub-slices of "card"; move it into the one it is about, whose index.test-only.ts hands it to the other tests\n`,
+    );
   });
 
   it('flags a test at the root that covers one sub-slice, or none', () => {

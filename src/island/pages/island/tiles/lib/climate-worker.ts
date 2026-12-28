@@ -4,16 +4,12 @@
  */
 import { buildClimate, heightAtSphere } from '@/island/entities/terrain';
 
-import { bakeBelts, type BeltTable } from '../../land';
-import type { WorldTerrain } from './tile-protocol';
+import { bakeBelts } from '../../land';
+import type { ClimateReply, WorldTerrain } from './tile-protocol';
 import { coastOf } from './world-ground';
 
 /** The ground the climate reads is drawn without bends shorter than this, metres. */
 const CLIMATE_CUT_METRES = 50_000;
-
-export type ClimateReply =
-  | { readonly kind: 'belts'; readonly belts: BeltTable }
-  | { readonly kind: 'failed'; readonly message: string };
 
 const reply = (message: ClimateReply, transfer: Transferable[] = []) => {
   postMessage(message, { transfer });

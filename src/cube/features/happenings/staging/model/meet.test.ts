@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 
 import { PORTALS, roomKey } from '@/cube/entities/world';
 
-import { NONE_NEAR, settingOf } from '../../setting.test-kit';
 import { mannequinFeet } from './figures';
 import { mannequinMet } from './meet';
 import { mannequinIn } from './schedule';
+import { NONE_NEAR, settingOf } from './setting.test-kit';
 
 const NOW = 1_700_000_000;
 

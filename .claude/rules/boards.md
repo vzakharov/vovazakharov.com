@@ -1,8 +1,17 @@
 ---
-description: Marking what a turn added to a board as fresh, and clearing the old marks
+description: Which artifact a board is updated at on each claude.ai account, and marking what a turn added to it as fresh
 paths:
   - 'src/*-board/app/config/**'
 ---
+
+# Where a board is published
+
+**`copies.json` beside a board's file maps each claude.ai account to that
+account's copy of the board.** An account's key is a hash of its organization's
+uuid, the repo being public and the organizations not. `pnpm board build` prints
+the copy to publish over, or the key to add once the board is first published on
+this account; a new copy's line is committed with the work. Other accounts'
+copies are not this session's to update.
 
 # The fresh mark on a board
 
@@ -10,7 +19,9 @@ paths:
 and every older `fresh` on that board comes off in the same change.** The
 board's New button steps through the marked cards, so a mark left over sends the
 operator back to something already seen;
-`grep -rl 'fresh: true' src/<name>-board/app/config/` finds them.
+`grep -rl 'fresh: true' src/<name>-board/app/config/` finds them, and
+`pnpm check:board-marks` fails a branch that leaves any. Merging the base brings
+in the base's marks, so they come off again after it.
 
 **The mark is set by hand, because whether a change is news is a judgement**: a
 card moved, re-filed or tidied in passing is not, a card whose verdict changed

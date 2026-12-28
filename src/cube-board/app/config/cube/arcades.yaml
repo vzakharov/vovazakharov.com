@@ -1,10 +1,10 @@
 items:
   - id: z-arcades
     type: zone
-    updated: [2026-12-25T19:00:01.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [13856, 7810, 3306, 2590, blue]
     icon: 🕹️
-    text: 'Built: arcade machines, and nobody made any of the games in them'
+    text: 'Arcade machines, and nobody made any of the games in them'
   - id: arcade-img-floor
     type: image
     updated: [2026-12-25T19:00:02.000Z, agent:cube]

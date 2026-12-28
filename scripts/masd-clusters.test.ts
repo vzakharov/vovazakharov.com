@@ -17,7 +17,6 @@ const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
 type Tree = Record<string, string>;
 
 const SLICE = 'src/app/features/feed';
-const ALLOWLIST = 'scripts/masd-clusters-allowlist.json';
 
 /** A file of the slice importing each of `imports`, relative to the slice. */
 const importing = (...imports: string[]): string =>
@@ -184,42 +183,6 @@ describe('masd:clusters', () => {
       [`${SLICE}/ui/other.ts`]: `// masd-disable cluster -- likewise\n${importing('../lib/z')}`,
     });
     assert.equal(status, 0, stdout);
-  });
-
-  it('passes a listed unit, and still fails one that is not', () => {
-    const listed: Tree = {
-      ...FEED,
-      [ALLOWLIST]: JSON.stringify([SLICE]),
-    };
-    const { status, stdout } = run(listed);
-    assert.equal(status, 0, stdout);
-    assert.equal(
-      stdout,
-      `1 of 1 slices and sub-slices hold a cluster, 1 of them in ${ALLOWLIST}.\n`,
-    );
-    const both = run({
-      ...listed,
-      ...Object.fromEntries(
-        Object.entries(FEED).map(([file, text]) => [
-          file.replace(SLICE, 'src/app/features/other'),
-          text,
-        ]),
-      ),
-    });
-    assert.equal(both.status, 1);
-    assert.match(both.stdout, /^src\/app\/features\/other \(6 files\)$/m);
-    assert.doesNotMatch(both.stdout, /^src\/app\/features\/feed /m);
-  });
-
-  it('fails an entry whose unit holds no cluster, or is gone', () => {
-    const { status, stdout } = run({
-      [`${SLICE}/index.ts`]: importing('ui/a'),
-      [`${SLICE}/ui/a.ts`]: 'export const a = 1;',
-      [ALLOWLIST]: JSON.stringify([SLICE, 'src/app/features/gone']),
-    });
-    assert.equal(status, 1);
-    assert.match(stdout, /^src\/app\/features\/feed: holds no cluster/m);
-    assert.match(stdout, /^src\/app\/features\/gone: holds no cluster/m);
   });
 
   it('drops a closure made of whole segments', () => {

@@ -6,8 +6,8 @@ import { finished } from '@/arcade/shared/steps';
 import { type Design, HAPPENINGS } from '@/arcade/entities/game';
 
 import { chipOf, type Row } from '../../board';
-import { EVERYTHING } from '../../games.test-kit';
 import { scoreOf } from '../../score';
+import { EVERYTHING } from '../../stage/index.test-only';
 import { type Effect, type Effects, effectsOf } from './effects';
 
 const GAME = {

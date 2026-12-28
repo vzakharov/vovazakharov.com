@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { STAGE } from '../../abroad.test-kit';
 import { type Cue, type Input, STILL } from '../../body/index.test-only';
 import {
   EYE_OVER_SAND,
   GONE_SHOWS,
   roamingAt,
   shotOf,
+  STAGE,
 } from '../../scene/index.test-only';
 import {
   type Abroad,

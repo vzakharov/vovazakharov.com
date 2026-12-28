@@ -6,7 +6,7 @@ import { LISTED, type Row } from '@/arcade/shared/scores';
 import { type Canvas, canvasOf } from '../../canvas';
 import { CHIPS } from '../../hardware';
 import { type Kit, kitOf } from '../../kit';
-import { CHIP_NAMES, designOf, machineOf } from '../../machines.test-kit';
+import { CHIP_NAMES, designOf, machineOf } from '../../machine/index.test-only';
 import { drawAsks } from './asks';
 import { type Card, cardOf, PAGE_STANDS } from './card';
 import { drawScores, TABLE_TURNS } from './scores';

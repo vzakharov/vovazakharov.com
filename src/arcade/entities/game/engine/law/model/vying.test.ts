@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { TICKS } from '../../../design';
+import { RACE, SCRAMBLE } from '../../../design/index.test-only';
 import { begin, standingOf, tick } from '../../play';
-import { RACE, SCRAMBLE } from '../../races.test-kit';
 import {
   AT,
   type Game,
