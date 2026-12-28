@@ -1,6 +1,8 @@
 import { LABEL_LONG, type Patch } from '@/cube/shared/matchbox-label';
 import { labelOf } from '@/cube/features/player';
 
+import classes from './matchbox-label.module.scss';
+
 const ink = (paint: number): string =>
   `#${paint.toString(16).padStart(6, '0')}`;
 
@@ -16,16 +18,15 @@ const outline = (patches: readonly Patch[]): string =>
 type MatchboxLabelProps = {
   /** The room the matchbox was found in, which its label is rolled by. */
   foundIn: string;
-  className?: string | undefined;
 };
 
 /** The label of a matchbox, as it is on the box itself. */
-export function MatchboxLabel({ foundIn, className }: MatchboxLabelProps) {
+export function MatchboxLabel({ foundIn }: MatchboxLabelProps) {
   const { paper, prints } = labelOf(foundIn);
   return (
     <svg
       viewBox={`${String(-LABEL_LONG)} -1 ${String(2 * LABEL_LONG)} 2`}
-      {...{ className }}
+      className={classes['label']}
       aria-hidden
     >
       <rect

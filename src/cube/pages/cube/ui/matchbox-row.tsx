@@ -4,7 +4,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import { keyed, slotKeyAt, SLOTS } from '../lib/slots';
 import { MatchboxLabel } from './matchbox-label';
-import classes from './matchboxes.module.scss';
+import classes from './matchbox-row.module.scss';
 import type { WithBoxes } from './use-matchboxes';
 
 export type WithPresses = WithBoxes & {
@@ -36,7 +36,7 @@ export function MatchboxRow({ boxes, out, presses }: WithPresses) {
             className={cx(classes['slot'], room === out && classes['slotOut'])}
             aria-current={room === out}
           >
-            <MatchboxLabel foundIn={room} className={classes['label']} />
+            <MatchboxLabel foundIn={room} />
             <span className={classes['slotCount']}>{matches}</span>
             <kbd className={classes['slotKey']}>{slotKeyAt(i)}</kbd>
           </li>

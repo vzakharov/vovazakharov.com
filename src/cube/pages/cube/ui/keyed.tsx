@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import classes from './cube.module.scss';
+import classes from './hint.module.scss';
 
 /** A key in a line, or the four of `WASD`: in braces, by what is printed on it, whose capital tells it from any other place. */
 const KEY = /(?<={)[A-Z][A-Za-z]*(?=})/g;

@@ -8,8 +8,8 @@ import type { Matchbox } from '@/cube/shared/backend-protocol';
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
 import inventory from './inventory.module.scss';
+import classes from './matchbox-album.module.scss';
 import { MatchboxLabel } from './matchbox-label';
-import classes from './matchboxes.module.scss';
 import type { WithBoxes } from './use-matchboxes';
 import type { Ordered } from './walk-contract';
 
@@ -37,7 +37,7 @@ function Kept({ box, slot, isOut, copy, onOrder }: KeptProps) {
   const isEmpty = matches === 0;
   return (
     <li className={cx(classes['kept'], isEmpty && classes['keptEmpty'])}>
-      <MatchboxLabel foundIn={room} className={classes['label']} />
+      <MatchboxLabel foundIn={room} />
       <div className={classes['keptLine']}>
         <Text size="sm" {...(isEmpty && { c: 'dimmed' })}>
           {isEmpty ? copy.none : matchesWorded(matches, copy)}

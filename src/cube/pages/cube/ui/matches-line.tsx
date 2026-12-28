@@ -9,7 +9,7 @@ import { Cubles, CublesMark, type WithCubles } from '@/cube/entities/cuble';
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
 import { keyed } from './keyed';
-import classes from './tag.module.scss';
+import classes from './matches-line.module.scss';
 import { AndTax, type WithAndTax } from './tax-too';
 
 /** The lines about matches, and why the world refuses. */

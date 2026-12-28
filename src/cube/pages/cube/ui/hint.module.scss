@@ -1,0 +1,61 @@
+@use '../../../../../styles/passing';
+@use './lines';
+
+// The sign's hint, under the crosshair's place, letting pointers through.
+.hint {
+  @include lines.line;
+
+  position: fixed;
+  bottom: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  font-size: 15px;
+  pointer-events: none;
+  user-select: none;
+}
+
+// With a matchbox in the hands, under them.
+.hintLow {
+  bottom: 5%;
+}
+
+// Before a machine, gone by itself.
+.hintBrief {
+  animation: told 7s ease-in-out forwards;
+}
+
+// A key the hint names, drawn as one.
+%keycap {
+  margin: 0 4px;
+  padding: 3px 10px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 35%);
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+}
+
+.keycap {
+  @extend %keycap;
+}
+
+// The same, pressable, on a screen with no keyboard above all: the one thing
+// in the hint that takes a pointer.
+.key {
+  @extend %keycap;
+
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+
+  @media (hover: none) {
+    padding: 6px 14px;
+  }
+}
+
+@keyframes told {
+  @include passing.keyframes;
+}

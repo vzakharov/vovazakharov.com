@@ -21,7 +21,6 @@ import {
 import type COPY from '../config/messages/en.json';
 import type { Scenery } from '../lib/mesh';
 import { signOf } from '../lib/palette';
-import { rowsOf } from '../lib/rows-of';
 import { letteredBoard } from './board-canvas';
 import type { Boards } from './board-textures';
 
@@ -33,6 +32,21 @@ const ROW_LEADING = 0.265;
 const LETTERED = 0.84;
 /** A row's letters in pixels: this share of its leading's. */
 const CAP = 0.68;
+
+/** The most letters of a room's sign in one row. */
+const ROW_LETTERS = 19;
+
+/** `text` in rows of `ROW_LETTERS` at most, broken after its hyphens. */
+export function rowsOf(text: string): string[] {
+  const rows: string[] = [];
+  for (const part of text.split(/(?<=-)/)) {
+    const row = rows.at(-1);
+    if (row === undefined || row.length + part.length > ROW_LETTERS)
+      rows.push(part);
+    else rows[rows.length - 1] = row + part;
+  }
+  return rows;
+}
 
 /**
  * `room`'s sign as a canvas to upload: what it is `called`, in rows where a

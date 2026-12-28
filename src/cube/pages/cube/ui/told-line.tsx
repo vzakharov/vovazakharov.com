@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { giftSaid, useTold, world } from '@/cube/widgets/session';
 
 import type COPY from '../config/messages/en.json';
-import classes from './cube.module.scss';
+import classes from './told-line.module.scss';
 
 export type WithHome = {
   /** Whether the walk began in the player's own room, brought there by a death. */

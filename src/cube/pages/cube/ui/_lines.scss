@@ -18,3 +18,19 @@ $paper: #e8d6a4;
     sans-serif;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
 }
+
+// A paper tag, the hole its string goes through on the left.
+@mixin tag {
+  @include paper;
+
+  margin: 0;
+  padding: 5px 14px 5px 26px;
+  background: radial-gradient(
+    circle at 13px 50%,
+    transparent 3px,
+    $paper 3.5px
+  );
+  font:
+    600 15px / 1.4 system-ui,
+    sans-serif;
+}

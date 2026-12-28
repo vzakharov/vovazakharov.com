@@ -6,7 +6,7 @@ import type { WithCubles } from '@/cube/entities/cuble';
 import type { Said } from '@/cube/features/player';
 
 import type { WithLine } from '../lib/matches-prompt';
-import classes from './cube.module.scss';
+import classes from './hint.module.scss';
 import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';

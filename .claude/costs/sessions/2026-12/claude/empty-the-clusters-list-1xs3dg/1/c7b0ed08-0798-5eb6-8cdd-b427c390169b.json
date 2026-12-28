@@ -1,29 +1,47 @@
 {
   "total": {
-    "inputTokens": 71,
+    "inputTokens": 95,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 278652,
-    "cacheReadTokens": 9215709,
-    "outputTokens": 49005,
-    "thinkingTokens": 18013,
-    "responses": 38,
-    "costUsd": 5.0527418
+    "cacheWrite1hTokens": 418198,
+    "cacheReadTokens": 11688387,
+    "outputTokens": 76832,
+    "thinkingTokens": 28136,
+    "responses": 51,
+    "costUsd": 7.220281400000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-28T19:03:38.860Z",
+    "subjectLine": "refactor: cut every folder masd:clusters flagged, drop its frozen list",
+    "parts": [
+      {
+        "hours": 28.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "naming cohesive parts for some thirty units, and spotting where the code rather than the folder was in the wrong place, is a design call"
+      },
+      {
+        "hours": 14.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "moving several hundred files, rewriting barrels and comparing pictures is routine but long"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": null,
     "endedOn": null,
     "endedAt": null,
     "contextTokens": null,
     "spend": {
-      "inputTokens": 71,
+      "inputTokens": 76,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 278652,
-      "cacheReadTokens": 9215709,
-      "outputTokens": 49005,
-      "thinkingTokens": 18013,
-      "responses": 38,
-      "costUsd": 5.0527418
+      "cacheWrite1hTokens": 290426,
+      "cacheReadTokens": 10231097,
+      "outputTokens": 53929,
+      "thinkingTokens": 20071,
+      "responses": 41,
+      "costUsd": 5.448511399999999
     }
   },
   "sessionId": "c7b0ed08-0798-5eb6-8cdd-b427c390169b",
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKohVmA4Jjj9yYHmmj2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T18:48:05.946Z",
-  "lastResponseAt": "2026-12-28T19:03:16.672Z",
+  "lastResponseAt": "2026-12-28T19:08:44.668Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 71,
+    "inputTokens": 95,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 278652,
-    "cacheReadTokens": 9215709,
-    "outputTokens": 49005,
-    "thinkingTokens": 18013,
-    "responses": 38,
-    "costUsd": 5.0527418
+    "cacheWrite1hTokens": 418198,
+    "cacheReadTokens": 11688387,
+    "outputTokens": 76832,
+    "thinkingTokens": 28136,
+    "responses": 51,
+    "costUsd": 7.220281400000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,18 +77,48 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 71,
+      "inputTokens": 95,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 278652,
-      "cacheReadTokens": 9215709,
-      "outputTokens": 49005,
-      "thinkingTokens": 18013,
-      "responses": 38,
-      "costUsd": 5.0527418
+      "cacheWrite1hTokens": 418198,
+      "cacheReadTokens": 11688387,
+      "outputTokens": 76832,
+      "thinkingTokens": 28136,
+      "responses": 51,
+      "costUsd": 7.220281400000001
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T19:04:55.616Z",
+      "trigger": "auto",
+      "compactedFrom": 353483,
+      "summaryChars": 16379,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 19,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 127772,
+          "cacheReadTokens": 1457290,
+          "outputTokens": 22903,
+          "thinkingTokens": 8065,
+          "responses": 10,
+          "costUsd": 1.7717699999999998
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 0,
@@ -80,7 +128,13 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 119,
-    ".txt": 808
+    ".yml": 0,
+    ".md": 120,
+    ".txt": 808,
+    ".json": -22,
+    ".ts": 879,
+    ".scss": 4,
+    ".tsx": -11,
+    ".wgsl": 1
   }
 }

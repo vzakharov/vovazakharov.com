@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { rowsOf } from './rows-of';
+import { rowsOf } from './sign-board';
 
 describe('rowsOf', () => {
   it('leaves a short name in one row', () => {

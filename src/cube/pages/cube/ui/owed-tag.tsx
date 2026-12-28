@@ -2,7 +2,6 @@ import { Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import { cx } from '@/kernel/shared/lib/class-names';
 
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { Cubles } from '@/cube/entities/cuble';
@@ -13,7 +12,7 @@ import { backWhere } from '../lib/rising';
 import type { Start } from '../lib/start';
 import { keyed } from './keyed';
 import type { TagProps } from './matches-line';
-import classes from './tag.module.scss';
+import classes from './owed-tag.module.scss';
 
 /** The key that goes back, by position. */
 const BACK = 'KeyB';
@@ -71,7 +70,7 @@ export function OwedTag({ owed, copy, cubles, onBack }: OwedTagProps) {
   }, [isAsking, back, onBack]);
   useKeyPress(BACK, goBack);
   return (
-    <div className={cx(classes['tag'], classes['owed'])}>
+    <div className={classes['owed']}>
       <output>
         {copy.tags[on]} <Cubles sum={price} label={cubles} />
       </output>

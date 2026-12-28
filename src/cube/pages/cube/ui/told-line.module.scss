@@ -1,0 +1,13 @@
+@use '../../../../../styles/passing';
+@use './lines';
+
+// A line gone by itself: the day's cubles, or where a death has left the player.
+.told {
+  @include lines.line;
+
+  animation: told 7s ease-in-out forwards;
+}
+
+@keyframes told {
+  @include passing.keyframes;
+}

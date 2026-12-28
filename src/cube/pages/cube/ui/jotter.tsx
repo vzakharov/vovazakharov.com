@@ -204,7 +204,12 @@ export function Jotter({
         {pen === null ? (
           <p className={classes['penless']}>{copy.penless}</p>
         ) : (
-          <JotterPens {...{ pens, copy }} inUse={pen} onTake={setTaken} />
+          <JotterPens
+            {...{ pens, copy }}
+            className={classes['pens'] ?? ''}
+            inUse={pen}
+            onTake={setTaken}
+          />
         )}
         <div className={classes['tools']}>
           <button

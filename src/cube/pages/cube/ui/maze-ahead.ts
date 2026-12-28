@@ -15,8 +15,7 @@ import {
 import { plantedWalls } from '@/cube/features/player';
 
 import { heldRooms, tellHeld } from '../lib/room-held';
-import { roomsNext } from '../lib/rooms-about';
-import { squaresAbout } from '../lib/squares-about';
+import { roomsNext, squaresAbout } from '../lib/rooms-about';
 import type { LaidAhead, SquareAsked, ViewAsked } from './maze-ahead-protocol';
 
 const rolled = maze(planted);

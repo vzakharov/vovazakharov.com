@@ -1,4 +1,8 @@
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import {
+  CELL_SIDE,
+  distinctSquares,
+  type GridSquare,
   type HoleOf,
   holesOf,
   type Laid,
@@ -8,6 +12,7 @@ import {
   type Room,
   type Sight,
   slabRooms,
+  squareHolding,
   stepped,
   STEPS,
   under,
@@ -15,6 +20,19 @@ import {
   wallAcross,
   withBelow,
 } from '@/cube/entities/world';
+
+const ROUND_ONE = [-1n, 0n, 1n] as const;
+
+/** `square` and those of the eight round it that the floor has rooms in. */
+function roundOf({ n, at: { x, y } }: GridSquare): GridSquare[] {
+  const last = (roomsAcross(n) - 1n) / BigInt(CELL_SIDE);
+  const isOnFloor = (place: bigint) => place >= 0n && place <= last;
+  return ROUND_ONE.flatMap((dy) =>
+    ROUND_ONE.map((dx) => ({ x: x + dx, y: y + dy })),
+  )
+    .filter((at) => isOnFloor(at.x) && isOnFloor(at.y))
+    .map((at) => ({ n, at }));
+}
 
 /** `seen` of the planted world from floor `n` with what its holes show of the floor below, and the hole of each room of it. */
 export async function throughHoles(
@@ -46,4 +64,23 @@ export function roomsNext(
     ...ways.map((step) => stepped(room, step)),
     ...(hole === null ? [] : [under(room, hole)]),
   ];
+}
+
+/**
+ * The squares a walk from any of `rooms` comes to next, the soonest first:
+ * those the rooms are in, those round them, and those that their portals lead
+ * to by `ledTo`, with what is round these.
+ */
+export function squaresAbout(
+  rooms: Iterable<Room>,
+  ledTo: (square: GridSquare) => readonly GridSquare[],
+): GridSquare[] {
+  const held = distinctSquares(Array.from(rooms, squareHolding));
+  const far = distinctSquares(held.flatMap((square) => ledTo(square)));
+  return distinctSquares([
+    ...held,
+    ...held.flatMap((square) => roundOf(square)),
+    ...far,
+    ...far.flatMap((square) => roundOf(square)),
+  ]);
 }
