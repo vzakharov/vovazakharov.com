@@ -2,9 +2,9 @@ import { filmTime, PREROLL } from '@/clip/shared/score';
 import { broadcast, staticScene, testCard } from '@/clip/shared/tape';
 import type { Shot } from '@/clip/shared/timeline';
 
+import { warningCard } from '../../warning';
 import { onChannel } from './channel';
 import { IDENT_CUES } from './ident-cues';
-import { warningCard } from './warning-card';
 
 const { warning, warned, snow, tuned, lines, address } = IDENT_CUES;
 // The pre-roll opens the film, so a cue's song time is its film time less it.

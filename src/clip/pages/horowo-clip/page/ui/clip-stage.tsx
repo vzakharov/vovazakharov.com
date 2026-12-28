@@ -4,11 +4,11 @@ import { useEffect, useRef } from 'react';
 
 import type { WithAudio } from '@/kernel/shared/typings';
 
+import { mountPlayer } from '../../player';
+import { readMode } from '../../stage';
+import { cutFor } from '../../story';
 import COPY from '../config/messages/en.json';
-import { readMode } from '../lib/stage-fit';
-import { cutFor } from './cuts';
 import styles from './horowo-clip.module.scss';
-import { mountPlayer } from './player';
 
 /** The canvas the clip plays on, against the song at `audio`, the story's ident still at `ident`. */
 export function ClipStage({ audio, ident }: WithAudio & { ident: string }) {

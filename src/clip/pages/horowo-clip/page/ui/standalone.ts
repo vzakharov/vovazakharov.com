@@ -1,7 +1,7 @@
+import { mountPlayer } from '../../player';
+import { readMode } from '../../stage';
+import { cutFor } from '../../story';
 import COPY from '../config/messages/en.json';
-import { readMode } from '../lib/stage-fit';
-import { cutFor } from './cuts';
-import { mountPlayer } from './player';
 
 /**
  * The clip on a page of its own, outside Next: a canvas appended to `<body>`,

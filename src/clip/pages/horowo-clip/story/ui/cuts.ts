@@ -5,9 +5,8 @@ import { FILM_END, PREROLL } from '@/clip/shared/score';
 import { SCREEN } from '@/clip/shared/tape';
 import { frame } from '@/clip/shared/timeline';
 
-import { readsStory } from '../lib/stage-fit';
-import { SHOTS } from './shots';
-import { STORY_CHORUS } from './shots-chorus';
+import { SHOTS, STORY_CHORUS } from '../../shots';
+import { readsStory } from '../../stage';
 import { storyAddress } from './story-address';
 import { storyCaptions } from './story-captions';
 import { STORY_SPAN, storyFlash } from './story-flashes';

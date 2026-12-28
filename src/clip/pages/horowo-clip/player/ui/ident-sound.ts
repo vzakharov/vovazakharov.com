@@ -1,7 +1,7 @@
 import { rng } from '@/clip/shared/ink';
 
+import { IDENT_CUES } from '../../shots';
 import type { Rendered } from '../lib/wav';
-import { IDENT_CUES } from './ident-cues';
 
 /** The hiss's level over the snow, and under the locked test card. */
 const HISS = { snow: 0.07, card: 0.03 } as const;

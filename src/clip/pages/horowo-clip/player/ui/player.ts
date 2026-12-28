@@ -4,9 +4,9 @@ import { type ClipFilmHook, FILM_HOOK } from '@/clip/shared/film';
 import { clamp, INK_PALETTE } from '@/clip/shared/ink';
 import { filmTime, SONG_SECONDS } from '@/clip/shared/score';
 
-import { fitFrame, type PlayerMode, type StageFit } from '../lib/stage-fit';
+import { fitFrame, type PlayerMode, type StageFit } from '../../stage';
+import type { Cut } from '../../story';
 import { base64, wav } from '../lib/wav';
-import type { Cut } from './cuts';
 import { type Hush, identSound, renderedIdent } from './ident-sound';
 import { PLAYER_PALETTE } from './palette-player';
 
