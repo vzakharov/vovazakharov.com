@@ -29,8 +29,9 @@ const files = git('ls-files', unit).split('\n').map((f) => path.posix.relative(u
 const isBarrel = (f: string) => /^index(\.[\w-]+)?\.ts$/.test(f);
 
 const partOf = new Map<string, string>();
+const stemOf = (f: string) => f.replace(/(?<=\/[^/.]+)\..*$/, '');
 const matches = (f: string, pat: string) =>
-  pat.endsWith('*') ? f.startsWith(pat.slice(0, -1)) : f === pat;
+  pat.endsWith('*') ? f.startsWith(pat.slice(0, -1)) : f === pat || stemOf(f) === pat;
 for (const exact of [true, false]) {
   for (const [part, pats] of Object.entries(parts)) {
     for (const pat of pats) {
@@ -114,6 +115,24 @@ const take = (target: string, name: string, how: 'prod' | 'test') => {
   taken.set(part, inPart);
   const names = inPart.get(target) ?? new Map<string, 'prod' | 'test'>();
   inPart.set(target, names);
+  if (names.get(name) !== 'prod') names.set(name, how);
+};
+
+const topOf = (part: string) => part.split('/')[0] ?? '';
+/** The part, or the unit around it, whose barrels `f` enters `target` by. */
+const entryOf = (f: string, target: string) => {
+  const part = partOf.get(target) ?? '';
+  return topOf(part) === topOf(partOf.get(f) ?? '') ? part : topOf(part);
+};
+/** unit around parts → file → name → who outside it takes it. */
+const outer = new Map<string, Map<string, Map<string, 'prod' | 'test'>>>();
+const takeOuter = (f: string, target: string, name: string, how: 'prod' | 'test') => {
+  const unitOf = entryOf(f, target);
+  if (unitOf === partOf.get(target)) return;
+  const inUnit = outer.get(unitOf) ?? new Map<string, Map<string, 'prod' | 'test'>>();
+  outer.set(unitOf, inUnit);
+  const names = inUnit.get(target) ?? new Map<string, 'prod' | 'test'>();
+  inUnit.set(target, names);
   if (names.get(name) !== 'prod') names.set(name, how);
 };
 
@@ -205,7 +224,7 @@ for (const f of files.filter((x) => /\.tsx?$/.test(x))) {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  for (const { target, named } of across) for (const { name } of named) take(target, name, how);
+  for (const { target, named } of across) for (const { name } of named) { take(target, name, how); takeOuter(f, target, name, how); }
   edits.set(f, own);
   crosses.set(f, across);
 }
@@ -280,8 +299,11 @@ for (const [f, across] of crosses) {
   for (const { target, named, how, edit, reexport } of across) {
     (edits.get(f) ?? []).push(edit);
     for (const one of named) {
-      const part = partOf.get(target) ?? '';
-      const barrel = barrelOf(target, one.name, how);
+      const part = entryOf(f, target);
+      const outerHow = outer.get(part)?.get(target)?.get(one.name);
+      const barrel = part === partOf.get(target)
+        ? barrelOf(target, one.name, how)
+        : how === 'test' && outerHow === 'test' ? 'index.test-only' : servedBy(partOf.get(target) ?? '', target);
       const dir = rel(newOf(f), part);
       const spec = barrel === 'index' ? dir : `${dir}/${barrel}`;
       const key = `${reexport ? 'export' : 'import'} ${spec}`;
@@ -371,6 +393,22 @@ for (const [part, byFile] of taken) {
     if (existsSync(at)) throw new Error(`${at} exists`);
     writeFileSync(at, own.toSorted((a, b) => (a.split(' from ')[1] ?? '').localeCompare(b.split(' from ')[1] ?? '')).join(''));
   }
+}
+for (const [around, byFile] of outer) {
+  const lines = new Map<string, Map<string, string[]>>();
+  for (const [f, names] of byFile) for (const [name, how] of names) {
+    const part = partOf.get(f) ?? '';
+    const served = servedBy(part, f);
+    const inner = taken.get(part)?.get(f)?.get(name) === 'test' ? 'index.test-only' : served;
+    const barrel = how === 'test' ? 'index.test-only' : served;
+    const from = `./${path.posix.relative(around, part)}${inner === 'index' ? '' : `/${inner}`}`;
+    const inBarrel = lines.get(barrel) ?? new Map<string, string[]>();
+    lines.set(barrel, inBarrel);
+    const text = !f.endsWith('.json') && declaresTypeAt(part, f, name) ? `type ${name}` : name;
+    inBarrel.set(from, [...(inBarrel.get(from) ?? []), text]);
+  }
+  for (const [barrel, own] of lines)
+    writeFileSync(path.join(unit, around, `${barrel}.ts`), [...own].map(([from, names]) => `export { ${names.join(', ')} } from '${from}';\n`).join(''));
 }
 function declaresTypeAt(part: string, f: string, name: string): boolean {
   return declaresTypeIn(path.join(unit, part, within(f)), name);

@@ -9,6 +9,18 @@
    "ui/covered.ts",
    "lib/still-asked.ts"
   ],
+  "mesh": [
+   "lib/lens-stage.wgsl",
+   "lib/vertex.ts",
+   "lib/mesh.ts",
+   "ui/board-textures.ts",
+   "lib/palette.ts"
+  ],
+  "floor": [
+   "lib/shader.ts",
+   "lib/floor-lens.wgsl",
+   "lib/floor-stage.wgsl"
+  ],
   "lens": [
    "lib/camera.ts",
    "lib/eye-room.ts",
@@ -16,15 +28,9 @@
    "lib/adaptation.ts",
    "lib/outside-lens.ts",
    "lib/lit-stage.ts",
-   "lib/lens-stage.wgsl",
-   "lib/daylight-lens.wgsl",
-   "lib/floor-lens.wgsl",
-   "lib/floor-stage.wgsl",
    "lib/firelight.ts",
    "lib/uniforms.ts",
-   "lib/shader.ts",
-   "lib/vertex.ts",
-   "lib/mesh.ts"
+   "lib/daylight-lens.wgsl"
   ],
   "paper": [
    "lib/ink*",
@@ -71,129 +77,165 @@
   "maze": [
    "lib/room-held.ts",
    "lib/rooms-about.ts",
-   "lib/squares-about.ts",
    "lib/welcome.ts",
    "ui/maze-ahead*",
-   "ui/portals-near*",
+   "ui/portals-near*"
+  ],
+  "map": [
    "ui/still-held.ts",
    "ui/mapped.ts"
   ],
   "boards": [
    "ui/badge-board.ts",
    "ui/board-canvas.ts",
-   "ui/board-textures.ts",
    "ui/hint-board.ts",
    "ui/plaque-board.ts",
    "ui/poster-board.ts",
    "ui/sign-board.ts",
    "ui/pinned-board.ts",
-   "lib/figures.ts",
-   "lib/rows-of.ts",
-   "lib/palette.ts"
+   "lib/figures.ts"
   ],
-  "painter": [
-   "ui/renderer.ts",
+  "painter/reflection": [
+   "ui/reflection*"
+  ],
+  "painter/programs": [
    "ui/programs.ts",
+   "ui/drawn.ts",
+   "ui/boards-drawn.ts",
+   "ui/scene-pass.ts"
+  ],
+  "painter/glasses": [
+   "ui/glasses.ts",
+   "ui/glass-program.ts",
+   "lib/glass-stage.wgsl"
+  ],
+  "painter/frame": [
+   "ui/renderer.ts",
    "ui/portal-pass*",
-   "ui/reflection*",
-   "ui/scene-pass.ts",
    "ui/stage.ts",
    "ui/underlay*",
    "ui/outside.ts",
    "ui/device-loss.ts",
    "ui/frame-stages.ts",
-   "ui/drawn.ts",
-   "ui/boards-drawn.ts",
-   "ui/glasses.ts",
-   "ui/glass-program.ts",
-   "lib/glass-stage.wgsl",
    "lib/portal-frame.ts"
   ],
-  "arcade": [
-   "ui/arcade.ts",
-   "ui/arcade-*",
-   "lib/panel-controls.ts",
+  "arcade/seat": [
+   "ui/arcade-seat*",
+   "ui/arcade-pad*",
+   "lib/panel-controls.ts"
+  ],
+  "arcade/sound": [
+   "ui/arcade-sound*",
    "lib/calling.ts"
   ],
-  "scene": [
-   "ui/cube-scene.ts",
-   "ui/cube-scene-contract.ts",
-   "ui/portal-view.ts",
-   "ui/quality*",
-   "ui/auto-quality.ts",
-   "ui/visitors.ts",
-   "ui/bodies-drawn.ts",
+  "arcade/hall": [
+   "ui/arcade.ts",
+   "ui/arcade-watching*",
+   "ui/arcade-touch*"
+  ],
+  "room": [
    "ui/cube-mesh.ts",
    "lib/room-look.ts",
    "lib/room-state.ts",
+   "ui/bodies-drawn.ts",
    "ui/going-on.ts",
-   "ui/performed.ts",
+   "ui/performed.ts"
+  ],
+  "scene/quality": [
+   "ui/quality*",
+   "ui/auto-quality.ts"
+  ],
+  "scene/contract": [
+   "ui/cube-scene-contract.ts",
+   "ui/visitors.ts"
+  ],
+  "scene/view": [
+   "ui/cube-scene.ts",
+   "ui/portal-view.ts",
    "ui/held-board.ts"
   ],
-  "sheet": [
-   "ui/jott*",
-   "ui/painted-canvas.tsx",
-   "ui/sheet-pile*",
-   "ui/pen-icon*",
-   "ui/sheet-in-hand*",
-   "lib/held-place.ts",
-   "ui/use-held-place.ts",
-   "lib/piles.ts",
-   "ui/use-sheet.ts",
-   "ui/walk-sheet.ts",
-   "ui/use-jotted.ts",
-   "ui/_on-its-side.scss",
-   "lib/jottings.ts"
-  ],
-  "walk": [
-   "ui/walk.ts",
-   "ui/walk-contract.ts",
-   "ui/walk-death.ts",
-   "ui/walk-outside.ts",
-   "ui/world-hand*",
-   "lib/offered.ts",
-   "lib/own-world.ts",
-   "lib/nobodys-lots.ts",
-   "ui/hearing.ts",
-   "ui/telephone.ts",
-   "ui/reaching.ts",
-   "ui/scripted.ts",
-   "ui/run-told.ts",
-   "ui/sleeper.ts",
-   "ui/pill-prompt.ts",
-   "ui/use-inventory.ts"
-  ],
   "sale": [
-   "ui/sale-offer.tsx",
-   "ui/use-offer.ts",
-   "ui/use-purchase.ts",
    "ui/use-asked.ts",
    "lib/tax-too.ts",
    "ui/tax-too.tsx",
-   "ui/spent-line*"
+   "ui/spent-line*",
+   "ui/_lines.scss"
   ],
-  "inventory": [
+  "play/sheets": [
+   "lib/piles.ts",
+   "lib/jottings.ts",
+   "ui/use-sheet.ts",
+   "ui/walk-sheet.ts",
+   "ui/use-jotted.ts",
+   "ui/painted-canvas.tsx",
+   "ui/sheet-pile*",
+   "lib/held-place.ts"
+  ],
+  "play/pens": [
+   "ui/_on-its-side.scss",
+   "ui/pen-icon*",
+   "ui/jotter-pens*",
+   "ui/jotter-row*"
+  ],
+  "play/jotter": [
+   "ui/jotter.tsx",
+   "ui/jotter.module.scss",
+   "ui/jotter-back*",
+   "ui/jotter-sheets*",
+   "ui/jotting*",
+   "ui/sheet-in-hand*",
+   "ui/use-held-place.ts"
+  ],
+  "play/reach": [
+   "ui/walk-contract.ts",
+   "ui/walk-death.ts",
+   "ui/pill-prompt.ts",
+   "ui/reaching.ts",
+   "ui/use-inventory.ts"
+  ],
+  "play/walk": [
+   "ui/walk.ts",
+   "ui/walk-outside.ts",
+   "lib/nobodys-lots.ts",
+   "ui/hearing.ts",
+   "ui/telephone.ts",
+   "ui/scripted.ts",
+   "ui/run-told.ts",
+   "ui/sleeper.ts"
+  ],
+  "play/matchboxes": [
+   "ui/matchbox-label*",
+   "ui/matchbox-row*",
+   "ui/match-count*"
+  ],
+  "play/hand": [
+   "ui/world-hand*",
+   "lib/offered.ts",
+   "lib/own-world.ts"
+  ],
+  "play/inventory": [
    "ui/inventory*",
-   "ui/matchbox*",
-   "ui/match-count*",
+   "ui/matchbox-album*",
    "ui/sins*"
   ],
-  "your-rooms": [
-   "ui/your-rooms*",
-   "ui/room-picture*",
-   "lib/room-take.ts",
-   "ui/footage*",
-   "ui/filmed.ts"
+  "play/offer": [
+   "ui/sale-offer.tsx",
+   "ui/use-offer.ts",
+   "ui/use-purchase.ts"
   ],
-  "hud": [
+  "play/prompts": [
    "ui/hint.tsx",
-   "ui/hints-worded.ts",
-   "ui/hung-lines*",
    "ui/keyed.tsx",
-   "ui/matches-line.tsx",
-   "ui/owed-tag.tsx",
-   "ui/told-line.tsx",
-   "ui/tag.module.scss",
+   "ui/matches-line*",
+   "ui/hint.module.scss"
+  ],
+  "play/lines": [
+   "ui/hung-lines*",
+   "ui/owed-tag*",
+   "ui/told-line*"
+  ],
+  "play/canvas": [
+   "ui/hints-worded.ts",
    "ui/corner-buttons.tsx",
    "ui/frame-rate.tsx",
    "ui/hand-buttons*",
@@ -210,7 +252,18 @@
    "ui/cube-canvas.tsx",
    "ui/escape.ts"
   ],
-  "page": [
+  "page/pictures": [
+   "ui/room-pictures*",
+   "lib/room-take.ts",
+   "ui/footage*",
+   "ui/filmed.ts"
+  ],
+  "page/rooms": [
+   "ui/your-rooms*",
+   "ui/room-picture.tsx",
+   "ui/footage.module.scss"
+  ],
+  "page/start": [
    "ui/cube-page.tsx",
    "ui/cube-start.tsx",
    "ui/start-menu*",
@@ -219,17 +272,35 @@
   ]
  },
  "testOrder": [
-  "page",
-  "hud",
-  "your-rooms",
-  "inventory",
-  "walk",
-  "sheet",
-  "scene",
-  "arcade",
+  "page/start",
+  "page/rooms",
+  "page/pictures",
+  "play/canvas",
+  "play/lines",
+  "play/prompts",
+  "play/inventory",
+  "play/matchboxes",
+  "play/walk",
+  "play/hand",
+  "play/jotter",
+  "play/offer",
+  "play/reach",
+  "play/pens",
+  "play/sheets",
   "sale",
-  "painter",
+  "scene/view",
+  "scene/contract",
+  "scene/quality",
+  "arcade/hall",
+  "arcade/sound",
+  "arcade/seat",
+  "room",
+  "painter/frame",
+  "painter/glasses",
+  "painter/programs",
+  "painter/reflection",
   "boards",
+  "map",
   "maze",
   "machines",
   "start",
@@ -237,17 +308,20 @@
   "matches",
   "paper",
   "lens",
+  "floor",
+  "mesh",
   "screen"
  ],
  "root": [
   "lib/storing.test-kit.ts"
  ],
  "barrels": {
-  "sheet": {
+  "play/sheets": {
    "index.node-safe": [
     "lib/piles.ts",
     "ui/walk-sheet.ts",
-    "lib/jottings.ts"
+    "lib/jottings.ts",
+    "lib/held-place.ts"
    ]
   },
   "sale": {
