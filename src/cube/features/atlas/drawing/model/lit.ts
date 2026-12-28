@@ -7,11 +7,11 @@ import type { Step } from '@/cube/entities/world';
 
 import { isLeftTo, lesserOf, type Shown, type Trod } from './shown';
 
-/** The share of a room's side that is lit: two rooms shut to each other show apart, whether or not a wall is drawn between them. */
-export const LIT_SHARE = 0.7;
+/** How far from its middle a room is lit, as a share of its side: two rooms shut to each other show apart, whether or not a wall is drawn between them. */
+export const LIT_TO = 0.35;
 
 /** The stretch of a wall that the light of its room lies along, from the wall's north or west end. */
-const MIDDLE = { from: (1 - LIT_SHARE) / 2, to: (1 + LIT_SHARE) / 2 };
+const MIDDLE = { from: 1 / 2 - LIT_TO, to: 1 / 2 + LIT_TO };
 
 /**
  * The doorway of a wall as the map has it, from the wall's north or west end.
@@ -26,7 +26,7 @@ export const DOORWAY_DRAWN = {
 export type Box = Cornered & Sized;
 
 /** What of a room whose square is `at` lies between `from` and `to` of a side from its middle on `step`, as wide as `across` of the wall there. */
-function reach(
+export function reach(
   { left, top, side }: Square,
   [dx, dy]: Step,
   [from, to]: readonly [from: number, to: number],
@@ -52,14 +52,13 @@ function reach(
  */
 export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
   for (const { at, trod: known, ways } of shown) {
-    if (known === trod)
-      yield reach(at, [1, 0], [-LIT_SHARE / 2, LIT_SHARE / 2]);
+    if (known === trod) yield reach(at, [1, 0], [-LIT_TO, LIT_TO]);
     for (const way of ways) {
       const { step, passing, drawn, beyond } = way;
       if (isLeftTo(way) || passing !== 'open' || beyond === null) continue;
       if (lesserOf(known, beyond) !== trod) continue;
       const across = drawn === null ? MIDDLE : DOORWAY_DRAWN;
-      yield reach(at, step, [-LIT_SHARE / 2, 1 + LIT_SHARE / 2], { across });
+      yield reach(at, step, [-LIT_TO, 1 + LIT_TO], { across });
     }
   }
 }

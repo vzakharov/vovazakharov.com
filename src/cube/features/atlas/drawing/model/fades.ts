@@ -2,7 +2,7 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import { type Step, STEPS } from '@/cube/entities/world';
 
-import { type Box, LIT_SHARE } from './lit';
+import { type Box, LIT_TO, reach } from './lit';
 import { lesserOf, type Shown, type Way, type WithTrod } from './shown';
 
 /** Where light goes out: a point where it is still `whole` and the nearest where it is `gone`, and whether it goes out all round that one, rather than along the line. */
@@ -15,7 +15,7 @@ export type Fade = {
 };
 
 /** Where a room's light starts to go out and where it is gone, as shares of its side from its middle. */
-const WHOLE = LIT_SHARE / 2;
+const WHOLE = LIT_TO;
 const GONE = 1 / 2;
 
 /** The pixels cut past what is lit, or its smoothed rim would be left. */
@@ -105,44 +105,42 @@ export function* fadesIn(shown: readonly Shown[]): Generator<Fade> {
 }
 
 function fadeOf(
-  { left, top, side }: Shown['at'],
+  square: Shown['at'],
   run: readonly Shown[],
-  [dx, dy]: Step,
+  step: Step,
   start: End,
   end: End,
 ): Fade {
-  /** The point `out` pixels from the first room's middle towards the edge, and `along` it. */
+  const { left, top, side } = square;
+  const [dx, dy] = step;
+  // All in shares of a side, `out` from the first room's middle towards the edge and `along` it.
   const at = (out: number, along: number): Point => ({
-    x: left + side / 2 + (dx === 0 ? along : dx * out),
-    y: top + side / 2 + (dy === 0 ? along : dy * out),
+    x: left + side * (1 / 2 + (dx === 0 ? along : dx * out)),
+    y: top + side * (1 / 2 + (dy === 0 ? along : dy * out)),
   });
-  const between = (outs: readonly number[], alongs: readonly number[]): Box => {
-    const corners = outs.map((out, i) => at(out, alongs[i] ?? 0));
-    const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
-    const [least, most] = [Math.min(...xs), Math.max(...xs)];
-    const [highest, lowest] = [Math.min(...ys), Math.max(...ys)];
-    return {
-      left: least,
-      top: highest,
-      width: most - least,
-      height: lowest - highest,
-    };
+  const between = (
+    out: readonly [from: number, to: number],
+    ...along: readonly [number, number]
+  ): Box => {
+    const [from, to] = [Math.min(...along), Math.max(...along)];
+    const across = { from: 1 / 2 + from, to: 1 / 2 + to };
+    return reach(square, step, out, { across });
   };
-  const [whole, gone] = [WHOLE * side, GONE * side];
-  const last = (run.length - 1) * side;
+  const last = run.length - 1;
   const [first, final] = [ENDS[start.ends], ENDS[end.ends]];
   const lit = ({ trod }: WithTrod, from: number, to: number) => ({
     trod,
-    ...between([0, gone], [from, to]),
+    ...between([0, GONE], from, to),
   });
   const dimmed: Dimming[] = [
     {
       ...between(
-        [whole, gone + RIM],
-        [-first.cut * side - first.rim, last + final.cut * side + final.rim],
+        [WHOLE, GONE + RIM / side],
+        -first.cut - first.rim / side,
+        last + final.cut + final.rim / side,
       ),
-      whole: at(whole, 0),
-      gone: at(gone, 0),
+      whole: at(WHOLE, 0),
+      gone: at(GONE, 0),
       isRound: false,
     },
   ];
@@ -150,11 +148,11 @@ function fadeOf(
   if (dy === 0) {
     const crook = (isIn: boolean, along: number, way: number) => {
       if (!isIn) return;
-      const [near, far] = [along + way * gone, along + way * (side - whole)];
+      const [near, far] = [along + way * GONE, along + way * (1 - WHOLE)];
       dimmed.push({
-        ...between([whole, gone], [near, far]),
-        whole: at(whole, near),
-        gone: at(gone, near),
+        ...between([WHOLE, GONE], near, far),
+        whole: at(WHOLE, near),
+        gone: at(GONE, near),
         isRound: true,
       });
     };
@@ -163,18 +161,18 @@ function fadeOf(
   }
   return {
     lit: [
-      lit(start, -first.lit * side, 0),
-      ...run.map((room, i) => lit(room, i * side - whole, i * side + whole)),
+      lit(start, -first.lit, 0),
+      ...run.map((room, i) => lit(room, i - WHOLE, i + WHOLE)),
       ...run
         .slice(1)
         .map((room, i) =>
           lit(
             { trod: lesserOf(run[i]?.trod ?? room.trod, room.trod) },
-            i * side,
-            (i + 1) * side,
+            i,
+            i + 1,
           ),
         ),
-      lit(end, last, last + final.lit * side),
+      lit(end, last, last + final.lit),
     ],
     dimmed,
   };

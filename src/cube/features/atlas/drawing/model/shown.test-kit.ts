@@ -1,4 +1,5 @@
 import { centredOn, type Known, placeOf, sideKey } from '../../chart';
+import type { Box } from './lit';
 import { shownIn, type Stands } from './shown';
 
 export const SIZE = { width: 400, height: 400 };
@@ -78,3 +79,6 @@ export const shown = (
   standing?: Standing,
   size?: typeof SIZE,
 ) => shownOf(map(mapped), standing, size);
+
+/** The right edge of a box on the canvas. */
+export const right = ({ left, width }: Box): number => left + width;

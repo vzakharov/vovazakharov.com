@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Fade, fadesIn } from './fades';
 import type { Box } from './lit';
-import { type Mapped, shown, SIDE, type Side } from './shown.test-kit';
+import { type Mapped, right, shown, SIDE, type Side } from './shown.test-kit';
 
 /** The middle of the canvas, and of the middle room, each way. */
 const MIDDLE = 200;
@@ -22,7 +22,6 @@ const lines = (all: readonly Fade[]) =>
 const rounds = (all: readonly Fade[]) =>
   all.flatMap(({ dimmed }) => dimmed.filter(({ isRound }) => isRound));
 
-const right = ({ left, width }: Box): number => left + width;
 const foot = ({ top, height }: Box): number => top + height;
 
 /** Every side of the middle room but its east one. */

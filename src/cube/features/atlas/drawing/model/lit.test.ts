@@ -5,6 +5,7 @@ import { DOORWAY_DRAWN, litIn } from './lit';
 import type { Trod } from './shown';
 import {
   type Mapped,
+  right,
   shown,
   SIDE,
   type Side,
@@ -43,7 +44,7 @@ describe('what the map lights of a room', () => {
       sides: [[0, 0, 'east']],
     });
     const boxes = [...litIn(rooms, 'walked')];
-    const rights = boxes.map(({ left, width }) => left + width);
+    const rights = boxes.map((box) => right(box));
     assert.equal(boxes.length, 3);
     // The second room's middle, and half of what is lit of it.
     const [room] = boxes;
@@ -83,8 +84,7 @@ describe('what the map lights of a room', () => {
     const doorway = (DOORWAY_DRAWN.to - DOORWAY_DRAWN.from) * SIDE;
     assert.ok(Math.abs(way.width - doorway) < 1e-9);
     assert.ok(way.left > room.left);
-    const [end, roomEnd] = [way, room].map(({ left, width }) => left + width);
-    assert.ok(Math.abs((end ?? 0) - (roomEnd ?? 0)) < 1e-9);
+    assert.ok(Math.abs(right(way) - right(room)) < 1e-9);
   });
 
   it('shows a way as only seen where either of its rooms is', () => {
