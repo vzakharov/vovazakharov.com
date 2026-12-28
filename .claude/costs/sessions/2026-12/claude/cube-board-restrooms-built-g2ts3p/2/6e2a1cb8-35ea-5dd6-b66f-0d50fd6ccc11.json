@@ -1,0 +1,179 @@
+{
+  "total": {
+    "inputTokens": 6672,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 400045,
+    "cacheReadTokens": 8290950,
+    "outputTokens": 51002,
+    "thinkingTokens": 14094,
+    "responses": 46,
+    "costUsd": 5.89394374
+  },
+  "estimate": {
+    "at": "2026-12-28T15:51:35.939Z",
+    "subjectLine": "content: sync main in and catch the cube board up with it",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a clean merge, but the incoming maze, tax and frame-pacing code has to be read and measured against what the branch and its board claim"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "a few short cards in a settled voice, each condensing a behaviour change into one plain claim and finding the older cards it makes wrong"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-28T15:44:26.687Z",
+    "contextTokens": 128009,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65035,
+      "cacheReadTokens": 509674,
+      "outputTokens": 1985,
+      "thinkingTokens": 186,
+      "responses": 5,
+      "costUsd": 0.6619588000000001
+    }
+  },
+  "sessionId": "6e2a1cb8-35ea-5dd6-b66f-0d50fd6ccc11",
+  "branch": "claude/cube-board-restrooms-built-g2ts3p",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/sync-branch claude/cube-board-restrooms-built-g2ts3p",
+  "prs": [
+    338
+  ],
+  "url": "https://claude.ai/code/session_01DaohkC9SkWNshZWp76waj7",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-28T15:44:01.721Z",
+  "lastResponseAt": "2026-12-28T15:52:15.855Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 85,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 400045,
+    "cacheReadTokens": 7997531,
+    "outputTokens": 43625,
+    "thinkingTokens": 14094,
+    "responses": 43,
+    "costUsd": 5.6727062
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 5846,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 400045,
+      "cacheReadTokens": 8277706,
+      "outputTokens": 50715,
+      "thinkingTokens": 14094,
+      "responses": 44,
+      "costUsd": 5.8935852
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 826,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 13244,
+      "outputTokens": 287,
+      "thinkingTokens": 0,
+      "responses": 2,
+      "costUsd": 0.00035853999999999997
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T15:48:14.330Z",
+      "trigger": "auto",
+      "compactedFrom": 295293,
+      "summaryChars": 12542,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube-board/app/config/cube/maze.yaml",
+        "endedAt": "2026-12-28T15:49:39.951Z",
+        "contextTokens": 185870,
+        "spend": {
+          "inputTokens": 15,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114987,
+          "cacheReadTokens": 1193210,
+          "outputTokens": 8740,
+          "thinkingTokens": 3249,
+          "responses": 8,
+          "costUsd": 1.3333979999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.22087900000000002
+    }
+  ],
+  "telemetry": {
+    "events": 46,
+    "matched": 43,
+    "matchedTableUsd": 5.6727062,
+    "matchedEventUsd": 5.672706199999999,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 826,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 13244,
+        "outputTokens": 287,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.00035853999999999997
+      },
+      "compact": {
+        "inputTokens": 5761,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 280175,
+        "outputTokens": 7090,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.22087900000000002
+      }
+    },
+    "lastAt": "2026-12-28T15:52:17.088Z"
+  },
+  "operatorWords": {
+    "chat": 36,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".py": 22,
+    ".md": 49,
+    ".staged": 439,
+    ".json": 18,
+    ".sh": 1,
+    ".ts": 249,
+    ".yaml": 7
+  }
+}
