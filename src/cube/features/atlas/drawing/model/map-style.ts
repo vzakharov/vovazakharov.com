@@ -1,5 +1,13 @@
+import { z } from 'zod';
+
 /** How the map lights what it knows: the rooms whole, or the paths through them. */
-export type MapStyle = 'rooms' | 'paths';
+const STYLES = ['rooms', 'paths'] as const;
+export type MapStyle = (typeof STYLES)[number];
+
+const DEFAULT: MapStyle = 'rooms';
+
+/** What a player types to choose a style, or to go back to the default. */
+const CHOICE = z.enum([...STYLES, 'default']);
 
 /** Where this browser alone keeps the style: a player's Drive copy is read strictly, so a style since dropped would spoil it. */
 const KEPT_UNDER = 'cube.mapStyle';
@@ -9,22 +17,27 @@ const listeners = new Set<() => void>();
 
 function kept(): MapStyle {
   try {
-    return localStorage.getItem(KEPT_UNDER) === 'paths' ? 'paths' : 'rooms';
+    const word = localStorage.getItem(KEPT_UNDER);
+    return STYLES.find((one) => one === word) ?? DEFAULT;
   } catch (error) {
     reportError(error);
-    return 'rooms';
+    return DEFAULT;
   }
 }
 
 /** The style chosen last, on this page or an earlier one. */
 export const mapStyleNow = (): MapStyle => (style ??= kept());
 
-/** Changes to the other style, and says which it is. */
-export function turnMapStyle(): MapStyle {
-  style = mapStyleNow() === 'rooms' ? 'paths' : 'rooms';
+/** Changes to the style `to` names, or to the other one where nothing is asked for, and says what was chosen. */
+export function chooseMapStyle(
+  to: unknown = mapStyleNow() === 'rooms' ? 'paths' : 'rooms',
+) {
+  const choice = CHOICE.parse(to);
+  style = choice === 'default' ? DEFAULT : choice;
   for (const listener of listeners) listener();
-  localStorage.setItem(KEPT_UNDER, style);
-  return style;
+  if (choice === 'default') localStorage.removeItem(KEPT_UNDER);
+  else localStorage.setItem(KEPT_UNDER, choice);
+  return choice;
 }
 
 /** Tells `listener` of every change of the style, until what it returns is called. */

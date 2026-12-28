@@ -110,6 +110,29 @@ describe('merging another copy in', () => {
     assert.equal(page.isOn('run'), true);
   });
 
+  it('takes a later return to the default over an earlier setting, and not an older one', async () => {
+    mock.timers.enable({ apis: ['Date'], now: 1000 });
+    const page = await pageOf(ANNA);
+    page.set('map', true);
+    page.set('run', true);
+    mock.timers.reset();
+    const merged = await mergeKept(ANNA, {
+      seen: [],
+      switches: [
+        { name: 'map', on: null, at: 1001 },
+        { name: 'run', on: null, at: 999 },
+      ],
+    });
+    assert.ok(merged !== null);
+    page.gain(ANNA, merged.gained.switches);
+    assert.equal(page.isOn('map'), null);
+    assert.equal(page.isOn('run'), true);
+    const next = await pageOf(ANNA);
+    assert.equal(next.isOn('map'), null);
+    next.set('run', null);
+    assert.equal(next.isOn('run'), null);
+  });
+
   it('leaves each thing once in a copy that takes what is new to it', () => {
     const kept: Kept = {
       seen: [room(1)],
