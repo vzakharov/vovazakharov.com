@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { workerFailure } from '@/cube/shared/lib/worker-failure';
 import {
   type GridSquare,
   maze,
@@ -51,8 +52,8 @@ function begun(): Worker {
   const worker = new Worker(new URL('maze-ahead-worker.ts', import.meta.url), {
     type: 'module',
   });
-  worker.addEventListener('error', ({ message }) => {
-    giveUp(message);
+  worker.addEventListener('error', (event) => {
+    giveUp(workerFailure(event));
   });
   worker.addEventListener('message', ({ data }: MessageEvent<LaidAhead>) => {
     if ('failed' in data) {

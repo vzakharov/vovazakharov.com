@@ -52,13 +52,13 @@ afterEach(() => {
 describe('saving to Drive aside', () => {
   it('is done by the page where the worker cannot start, which is reported', async () => {
     workersThat((worker) => {
-      worker.dispatchEvent(
-        Object.assign(new Event('error'), { message: 'no such script' }),
-      );
+      // As a browser tells of a script it could not load: with no message.
+      worker.dispatchEvent(new Event('error'));
     });
     assert.deepEqual(await unitedAside(ASKED), { gained: null, both: null });
     assert.deepEqual(await roomsInDrive(google), [1]);
     assert.equal(reported.length, 1);
+    assert.match(String(reported[0]), /could not be loaded/u);
   });
 
   it('fails where the worker did, and leaves Drive as it is', async () => {

@@ -1,3 +1,5 @@
+import { workerFailure } from '@/cube/shared/lib/worker-failure';
+
 import { type Union, type UnionAsked, united } from './drive-union';
 
 /** What the worker answers: what came of it, or why nothing did. */
@@ -32,8 +34,8 @@ export async function unitedAside(asked: UnionAsked): Promise<Union> {
   );
   worker.addEventListener(
     'error',
-    ({ message }) => {
-      reportError(new Error(`drive union: ${message}`));
+    (event) => {
+      reportError(new Error(`drive union: ${workerFailure(event)}`));
       worker.terminate();
       uniter = null;
       united(asked).then(answered.resolve, answered.reject);
