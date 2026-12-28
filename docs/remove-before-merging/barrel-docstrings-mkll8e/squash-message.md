@@ -8,7 +8,7 @@ naming, so each barrel that groups functions now says its name at the
 door.
 
 Every barrel in src/ that re-exports two functions or more, classes and
-shaders among them, opens with a docstring, 323 of the 613: what the
+shaders among them, opens with a docstring, 389 of the 732: what the
 group is, then whichever a reader would otherwise get wrong — the
 neighbour it is taken for, or a unit, frame or rule all its exports
 share. One function has a JSDoc saying all there is to say; two have
@@ -17,12 +17,12 @@ part of the slice and never what the suffix means. index.test-only.ts
 needs none, since what tests happened to need is not a group.
 
 The ESLint rule vova/barrel-docstring requires them, and holds every
-barrel's docstring to one paragraph of at most 320 characters. The
-convention is .claude/rules/barrels.md, which loads when a barrel is
-read, asks for the docstring to be reread when the re-exports change,
-and keeps /tend-prose from deleting it. .claude/rules/masd.md sends
-whoever adds code to the neighbours' docstrings before they choose a
-slice for it.
+barrel's docstring to one paragraph of at most three lines: anything
+longer stops being read. The convention is .claude/rules/barrels.md,
+which loads when a barrel is read, asks for the docstring to be reread
+when the re-exports change, and keeps /tend-prose from deleting it.
+.claude/rules/masd.md sends whoever adds code to the neighbours'
+docstrings before they choose a slice for it.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
