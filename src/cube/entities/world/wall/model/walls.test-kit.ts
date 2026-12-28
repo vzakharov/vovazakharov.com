@@ -23,3 +23,12 @@ export function pathWalls(...paths: Room[][]): Walls {
   };
   return { isOpenEast: ask('E'), isOpenSouth: ask('S') };
 }
+
+/** Numbers from 0 to 1, the same ones every run from the same `seed`. */
+export function drawsFrom(seed: number): () => number {
+  let last = seed;
+  return () => {
+    last = (last * 48_271) % 2_147_483_647;
+    return last / 2_147_483_647;
+  };
+}

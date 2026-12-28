@@ -8,7 +8,7 @@ import { type Pose, type Room, roomKey } from '../../room';
 import type { HoleOf } from './hole';
 import { seenFrom, sight, withBelow } from './rooms';
 import { mazeWalls, type Walls } from './walls';
-import { pathWalls } from './walls.test-kit';
+import { drawsFrom, pathWalls } from './walls.test-kit';
 
 const pose: Pose = {
   n: 66,
@@ -214,11 +214,7 @@ function rayRooms(
 describe('sight on a rolled maze', () => {
   it('holds every room a ray reaches from the eye’s room or one it opens into', () => {
     const walls = mazeWalls(maze({ seed: '8675309', maze: 0 }));
-    let seed = 1;
-    const random = () => {
-      seed = (seed * 48_271) % 2_147_483_647;
-      return seed / 2_147_483_647;
-    };
+    const random = drawsFrom(1);
     const far = 12;
     for (const n of [4, 10, 60]) {
       for (let trial = 0; trial < 12; trial += 1) {
