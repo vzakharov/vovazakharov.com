@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 59,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 259695,
-    "cacheReadTokens": 6040921,
-    "outputTokens": 52705,
-    "thinkingTokens": 25164,
-    "responses": 26,
-    "costUsd": 4.3400802
+    "cacheWrite1hTokens": 280957,
+    "cacheReadTokens": 7028367,
+    "outputTokens": 62401,
+    "thinkingTokens": 30696,
+    "responses": 29,
+    "costUsd": 4.9016054
   },
   "estimate": {
-    "at": "2026-12-28T20:55:17.066Z",
-    "subjectLine": "docs: judge diagonal corridors for the cube's mazes",
+    "at": "2026-12-28T21:12:07.611Z",
+    "subjectLine": "docs: judge and draw diagonal corridors for the cube's mazes",
     "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "someone has to know the maze, collision and the beings' courses at once to say what each way of slanting a wall breaks"
+      },
       {
         "hours": 3.0,
         "grade": "senior",
-        "role": "gameplay-programmer",
-        "comment": "someone has to know the maze, collision and the beings' courses at once to say what a slanted wall breaks"
-      },
-      {
-        "hours": 1.0,
-        "grade": "senior",
         "role": "technical-artist",
-        "comment": "whether lamps, wall patterns and furniture survive a slanted wall is a judgement of the look"
+        "comment": "each variant has to be drawn on the real maze from its own rules and compared by eye, close up and wide"
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzae2YHU6MoVENA146",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:51:11.634Z",
-  "lastResponseAt": "2026-12-28T21:06:12.180Z",
+  "lastResponseAt": "2026-12-28T21:12:14.977Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 59,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 259695,
-    "cacheReadTokens": 6040921,
-    "outputTokens": 52705,
-    "thinkingTokens": 25164,
-    "responses": 26,
-    "costUsd": 4.3400802
+    "cacheWrite1hTokens": 280957,
+    "cacheReadTokens": 7028367,
+    "outputTokens": 62401,
+    "thinkingTokens": 30696,
+    "responses": 29,
+    "costUsd": 4.9016054
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,21 +77,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 59,
+      "inputTokens": 64,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 259695,
-      "cacheReadTokens": 6040921,
-      "outputTokens": 52705,
-      "thinkingTokens": 25164,
-      "responses": 26,
-      "costUsd": 4.3400802
+      "cacheWrite1hTokens": 280957,
+      "cacheReadTokens": 7028367,
+      "outputTokens": 62401,
+      "thinkingTokens": 30696,
+      "responses": 29,
+      "costUsd": 4.9016054
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 160,
+    "chat": 181,
     "review": 0,
     "threads": 0
   },
