@@ -53,7 +53,6 @@ import {
   cctvsIn,
   type PinSpot,
   type RestroomClock,
-  restroomClockIn,
 } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
@@ -352,7 +351,7 @@ export async function build(
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),
     cctvs: cctvsIn(walls, lots, full.near),
-    clocks: settings.flatMap((setting) => restroomClockIn(setting) ?? []),
+    clocks: held.flatMap(({ clock }) => clock ?? []),
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),
