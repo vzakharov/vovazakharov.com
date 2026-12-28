@@ -24,7 +24,7 @@ import { outdoorSources, shaderOf } from '@/cube/pages/cube/index.node-safe';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { launch, openTab, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
+import { launch, openTab, visit, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 import { serveBlank } from '@/scene/scripts/lib/webgpu-verdict';
 
 /** What the page answers for one shader: its errors, each on a line. */
@@ -110,11 +110,7 @@ async function main(): Promise<void> {
     const tab = await openTab(browser, (message) => {
       throw new Error(message);
     });
-    const loaded = new Promise((resolve) => {
-      tab.on('Page.loadEventFired', resolve);
-    });
-    await tab.send('Page.navigate', { url: page.origin });
-    await loaded;
+    await visit(tab, page.origin);
     const verdicts = await Promise.all(
       shaders.map(async ({ name, source }) => {
         const errors = await tab.evaluate(compiling(source), Verdict, {
