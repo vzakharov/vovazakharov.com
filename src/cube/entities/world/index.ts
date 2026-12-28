@@ -169,7 +169,6 @@ export {
   type Floored,
   type InRoomOf,
   isRoom,
-  isSameCell,
   type Room,
   roomAt,
   roomKey,
