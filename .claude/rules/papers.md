@@ -1,5 +1,5 @@
 ---
-description: What a paper written in TeX is beyond any other document — its files, its commented frontmatter, the committed renders, and what the TeX-to-page converter accepts
+description: What a paper written in TeX is beyond any other document — its files, its commented frontmatter, the committed renders, and what the TeX-to-page converter and arXiv accept
 paths:
   - research/**
   - sites/*/public/papers/**
@@ -29,6 +29,7 @@ research/<slug>/          # what a paper is made from, edited here
   code/                   # what produced the numbers, and its raw results
   generated/              # table rows and plot data, written by code/
   transcripts/            # the conversations it came out of
+  arxiv.md                # what its arXiv listing says, once submitted
 research/shared/          # what every paper is made with
   preamble.tex            # its packages and macros, input by each paper.tex
   plot-style.tex          # the plots' packages and colours, both schemes
@@ -66,3 +67,19 @@ public/papers/            # what the site serves, written by `pnpm content:tex`
   it, and its header says how a session's introduction and omissions are
   recorded. It is run again last thing before the push, so the copy reaches the
   end.
+
+## Submitting to arXiv
+
+- **arXiv takes the served `<slug>.tex`**, the one text with its references
+  inside, packed with the paper's `plots/`, its `generated/*.dat` and its light
+  `shots/` at the paths they have in `research/<slug>/`.
+- **Its scanner reads a path without expanding macros**, and reports a file it
+  cannot see named as missing or unused. So in the packed copy `\plot{x}` is
+  written `\input{plots/x}` and `.\scheme.png` is `.light.png`, and the
+  definitions of `\plot` and `\rows`, with their `#1` paths, are left out.
+- **The form takes ASCII**, and an abstract of at most 1,920 characters; a
+  listing that departs from the paper says where in its `arxiv.md`.
+- **The author's account is endorsed for cs.AI and not for cs.NE**, the closer
+  fit, so cs.AI is the primary category and cs.NE a cross-listing.
+- **An account submits two new papers a calendar month**, and an announced paper
+  is never removed, only replaced by a new version.
