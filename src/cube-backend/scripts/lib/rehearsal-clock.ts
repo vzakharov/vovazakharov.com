@@ -58,10 +58,13 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const asked = new Map();
   let asks = 0;
   let refreshed = -Infinity;
+  let seen = -Infinity;
   const refresh = () => {
     frame(refresh);
     const time = performance.now();
-    if (time !== refreshed && time < refreshed + ${String(REFRESH_MS)}) return;
+    const isStill = time === seen;
+    seen = time;
+    if (!isStill && time < refreshed + ${String(REFRESH_MS)}) return;
     refreshed = time;
     for (const [id, call] of [...asked]) {
       if (!asked.delete(id)) continue;
