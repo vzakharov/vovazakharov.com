@@ -1,0 +1,35 @@
+{
+  "pr": 340,
+  "verdicts": [
+    {
+      "comment": 5065870074,
+      "about": "The beach never overwrites the place kept in the cube",
+      "verdict": 0.1,
+      "why": "Turned down: the overwrite is intended, since you would otherwise be stranded on the island with no way back to the cube. The slow-server loss it also named was taken up, by a fix of the operator's own: the browser keeps the last place as a backup."
+    },
+    {
+      "comment": 5065870079,
+      "about": "Tell a second page where the first one's body stands",
+      "verdict": 1,
+      "why": "Taken whole, its one cost welcomed: two of the same player at one spot is \"a beautiful bugfeature\". The operator only asked whether it costs the teleportation tax."
+    },
+    {
+      "comment": 5074436625,
+      "about": "Continue works from the beach too, once the world names the place",
+      "verdict": 0.9,
+      "why": "Taken as proposed with a one-word \"ok\": the walk goes on from the real place once the server names it. The cost it named, being taken off the beach mid-stroll, was accepted without comment."
+    },
+    {
+      "comment": 5074436629,
+      "about": "A newcomer has no place until they have woken up",
+      "verdict": 1,
+      "why": "Taken in the proposal's own words: \"yeah let's do the 'a newcomer has no place until they have woken up'\"."
+    },
+    {
+      "comment": 5075919135,
+      "about": "The server's late answer moves a walk begun from the browser's older copy",
+      "verdict": 0.1,
+      "why": "Turned down: \"sounds like intended to me\". The tax rightly catches a player who turns up where they never walked, and its free way back is already the answer to a server that is late."
+    }
+  ]
+}
