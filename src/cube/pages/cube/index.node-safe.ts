@@ -18,3 +18,4 @@ export {
 } from './lib/play';
 export { centreOf, seatAt } from './lib/seat';
 export { shaderOf } from './lib/shader';
+export { firstOf, sheetId, twitchAt } from './lib/twitch';

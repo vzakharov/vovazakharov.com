@@ -110,22 +110,25 @@ export type CubePage = {
   setClock: (ms: number) => Promise<void>;
   /**
    * Shoots each of `frames` in turn, small, and saves them as one sheet,
-   * `columns` across, read left to right and top to bottom.
+   * `columns` across, read left to right and top to bottom. Given how wide and
+   * tall the `middle` of a frame is, in pixels, it keeps that alone, full size.
    */
   sheet: (
     file: string,
     frames: readonly SheetFrame[],
     columns: number,
+    middle?: readonly [number, number],
   ) => Promise<void>;
 };
 
 /** What a frame is staged with: the eye's pose, and what is set around it. */
 type Staged = readonly [pose: Pose, among?: InsideSet];
 
-/** One frame of a sheet: what it is staged with, and the pill's line shown over it. */
+/** One frame of a sheet: what it is staged with, the pill's line shown over it, and the instant it is of, the page's own where it says none. */
 export type SheetFrame = {
   staged: Staged;
   prompt: Parameters<CubePlayHook['setPill']>[0];
+  epochMs?: number;
 };
 
 /** How much smaller than the page a sheet's frame is. */
@@ -182,6 +185,9 @@ export async function withCubePage(
     const run = async (set: string): Promise<void> => {
       await tab.evaluate(set, z.unknown(), { awaitPromise: true });
     };
+    const setClock = async (ms: number): Promise<void> => {
+      await tab.evaluate(call('setClock', String(ms)), z.unknown());
+    };
     /** The hook call that stages a frame, as page source. */
     const stage = (...[pose, among = {}]: Staged): string =>
       call('setPose', source(pose), source(among));
@@ -215,15 +221,25 @@ export async function withCubePage(
             source(among),
           ),
         ),
-      sheet: async (file, frames, columns) => {
+      sheet: async (file, frames, columns, middle) => {
         const images: string[] = [];
-        await inTurn(frames, async ({ staged, prompt }) => {
+        const { width, height } = viewport;
+        const [wide, tall] = middle ?? [width, height];
+        const clip = {
+          x: (width - wide) / 2,
+          y: (height - tall) / 2,
+          width: wide,
+          height: tall,
+          scale: middle === undefined ? SHEET_SCALE : 1,
+        };
+        await inTurn(frames, async ({ staged, prompt, epochMs }) => {
+          if (epochMs !== undefined) await setClock(epochMs);
           await run(stage(...staged));
           await run(call('setPill', source(prompt)));
           const image = await shotOf(tab, {
             format: 'webp',
             quality: 90,
-            clip: { x: 0, y: 0, ...viewport, scale: SHEET_SCALE },
+            clip,
           });
           images.push(image.toString('base64'));
         });
@@ -243,9 +259,7 @@ export async function withCubePage(
         );
       },
       asPhone: async () => phoned(tab.send),
-      setClock: async (ms) => {
-        await tab.evaluate(call('setClock', String(ms)), z.unknown());
-      },
+      setClock,
     });
   };
   try {

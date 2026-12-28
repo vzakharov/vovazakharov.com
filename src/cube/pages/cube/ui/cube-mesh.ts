@@ -289,6 +289,7 @@ export async function build(
   const pens = byRoom(held, ({ pen }) => pen);
   const known = byRoom(held, ({ setting }) => setting);
   const pins = byRoom(held, ({ pin }) => pin);
+  const clocks = held.flatMap(({ clock }) => clock ?? []);
   /** The quads of what is `lying` in each room, but in those it is `gone` from. */
   const left = (
     lying: ReadonlyMap<string, Find | LyingPen>,
@@ -330,7 +331,7 @@ export async function build(
       ...hintBoards(rolled, pose, full, paper),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
-    pinned: pinnedAt(pose, settings, pins, paper),
+    pinned: pinnedAt(pose, clocks, pins, paper),
     // A frame whose door is another, or none, sees this one's leaf shut.
     leaf: (door) =>
       opened === null
@@ -351,7 +352,7 @@ export async function build(
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),
     cctvs: cctvsIn(walls, lots, full.near),
-    clocks: held.flatMap(({ clock }) => clock ?? []),
+    clocks,
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),

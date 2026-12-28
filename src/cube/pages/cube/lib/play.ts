@@ -15,6 +15,7 @@ import type { HeldSheet } from '@/cube/features/player';
 import type { WithDrawing } from './drawings';
 import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
+import type { StagedPin } from './staged-pin';
 import type { HandLit } from './uniforms';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
@@ -41,7 +42,8 @@ type Among = {
  * still used to daylight sees the room; the room whose pill is `taken` off its
  * shelf; the rooms, by `roomKey`, `emptied` of what lies in them; the `door` the
  * body holds open, its leaf as it stands; the `handLight` of the flame in its
- * hand; the `sheet` in its hands; and how `absorbed` by a machine's game it is.
+ * hand; the `sheet` in its hands; the one `pinned` up in a restroom; and how
+ * `absorbed` by a machine's game it is.
  */
 export type InsideSet = Among &
   AtHand & {
@@ -50,6 +52,7 @@ export type InsideSet = Among &
     fires?: readonly Firelight[];
     taken?: InRoomOf | null;
     emptied?: readonly string[];
+    pinned?: StagedPin;
     /** How absorbed the player is; as they are, where none is given. */
     absorbed?: number | null;
   };

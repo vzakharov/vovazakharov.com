@@ -5,6 +5,7 @@ export {
   type Emptied,
   type Held,
   type Holdings,
+  type InWorld,
   type Meddled,
   type Pinned,
   type Purse,

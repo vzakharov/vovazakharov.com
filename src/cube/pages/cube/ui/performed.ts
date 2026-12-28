@@ -6,6 +6,7 @@ import { floorsIn, type Scenery } from '../lib/mesh';
 import type { Mesh, Meshed } from './cube-mesh';
 import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
 import type { Stage } from './stage';
+import { openSheets } from './twitching-sheets';
 
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
 export type Played = Meshed & { lenses: ReadonlySet<number> };
@@ -38,12 +39,14 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   let hung: { mesh: Mesh; key: string } | null = null;
   /** Whether it holds moving quads, to drop once an instant has none. */
   let isMoving = false;
+  const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
     { clock, epochMs, among, walkers, badges, ...bearing }: Instant,
   ): Heard[] => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
-    const pinned = mesh.pinned(bearing.world, drawingOf);
+    const { world } = bearing;
+    const pinned = mesh.pinned({ world, epochMs, drawingOf }, sheets);
     const key = `${plaques.key}#${pinned.key}`;
     if (hung?.mesh !== mesh || hung.key !== key) {
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);

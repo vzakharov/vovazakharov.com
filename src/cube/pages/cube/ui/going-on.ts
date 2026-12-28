@@ -1,7 +1,7 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { Altered } from '@/cube/entities/ledger';
+import type { InWorld } from '@/cube/entities/ledger';
 import {
   type InRoomOf,
   type Quad,
@@ -25,10 +25,7 @@ export type Heard = RoomSound & InRoomOf;
  * `portalNear` has found near them, the `world` as players have altered it, and
  * the room whose phone is `offHook`, in the viewer's hand.
  */
-export type Bearing = NearPortals & {
-  world: Altered;
-  offHook: Room | null;
-};
+export type Bearing = NearPortals & InWorld & { offHook: Room | null };
 
 /** An instant, by the epoch and on the shared clock. */
 export type Moment = AtEpoch & { clock: Clock };

@@ -50,6 +50,9 @@ export type Altered = WithSold &
 /** The world as players have changed it, read afresh each time. */
 export type WithAltered = { altered: () => Altered };
 
+/** Told of the world as it stands at one instant. */
+export type InWorld = { world: Altered };
+
 export const UNALTERED: Altered = {
   taken: new Set(),
   sold: new Map(),

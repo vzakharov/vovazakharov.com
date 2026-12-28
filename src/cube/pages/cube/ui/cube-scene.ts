@@ -34,6 +34,7 @@ import { airAt } from '../lib/palette';
 import type { InsideSet, SheetInHands } from '../lib/play';
 import { widerOf } from '../lib/pushed-doors';
 import { shaderOf } from '../lib/shader';
+import { drawingsWith, worldWith } from '../lib/staged-pin';
 import type { HandLit } from '../lib/uniforms';
 import { isCovered } from './covered';
 import { build, NOTHING_KNOWN } from './cube-mesh';
@@ -52,6 +53,7 @@ import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
+import { framesPainted } from './twitching-sheets';
 
 /**
  * Draws the cube into `canvas` from `options.start`, every animation frame
@@ -213,7 +215,7 @@ export function mountCube(
     const heard = perform(built, {
       ...known,
       clock,
-      world: altered(),
+      world: worldWith(altered(), staged.pinned),
       offHook: offHook(),
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
@@ -316,7 +318,9 @@ export function mountCube(
       return;
     }
     renderer = created;
-    perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
+    const told = worldDrawings({ onError }, { hung });
+    const drawingOf = drawingsWith(told, () => staged.pinned);
+    perform = performedOn(created.own, drawingOf);
     hold = heldOn(created.own);
     timing.settle(renderer);
     loop.start();
@@ -330,8 +334,8 @@ export function mountCube(
     await rebuild(target).done;
     resize();
     render();
-    // A portal door's far rooms are asked for by the frame that first shows it.
-    await portals.settled();
+    // Both are asked for by the frame that first shows what they are of.
+    await Promise.all([portals.settled(), framesPainted()]);
     render();
     await renderer?.drawn();
   };
