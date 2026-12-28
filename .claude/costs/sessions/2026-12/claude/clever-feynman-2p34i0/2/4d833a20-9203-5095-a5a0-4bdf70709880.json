@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 143,
+    "inputTokens": 180,
     "cacheWrite5mTokens": 445693,
-    "cacheWrite1hTokens": 255693,
-    "cacheReadTokens": 17125974,
-    "outputTokens": 102684,
-    "thinkingTokens": 39838,
-    "responses": 78,
-    "costUsd": 9.753455800000001
+    "cacheWrite1hTokens": 473078,
+    "cacheReadTokens": 21814395,
+    "outputTokens": 132076,
+    "thinkingTokens": 51752,
+    "responses": 98,
+    "costUsd": 13.018207999999996
   },
   "estimate": {
     "at": "2026-12-28T02:32:05.630Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_016Z4TKmQkt8RHdzHA5RW7Y4",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T02:07:49.764Z",
-  "lastResponseAt": "2026-12-28T02:32:02.699Z",
+  "lastResponseAt": "2026-12-28T02:39:53.047Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 73,
+    "inputTokens": 110,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 255693,
-    "cacheReadTokens": 9223800,
-    "outputTokens": 48712,
-    "thinkingTokens": 16017,
-    "responses": 41,
-    "costUsd": 4.864836
+    "cacheWrite1hTokens": 473078,
+    "cacheReadTokens": 13912221,
+    "outputTokens": 78104,
+    "thinkingTokens": 27931,
+    "responses": 61,
+    "costUsd": 8.129588199999999
   },
   "subagents": {
     "inputTokens": 70,
@@ -79,21 +79,51 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 143,
+      "inputTokens": 180,
       "cacheWrite5mTokens": 445693,
-      "cacheWrite1hTokens": 255693,
-      "cacheReadTokens": 17125974,
-      "outputTokens": 102684,
-      "thinkingTokens": 39838,
-      "responses": 78,
-      "costUsd": 9.753455800000001
+      "cacheWrite1hTokens": 473078,
+      "cacheReadTokens": 21814395,
+      "outputTokens": 132076,
+      "thinkingTokens": 51752,
+      "responses": 98,
+      "costUsd": 13.018207999999996
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-28T02:35:45.695Z",
+      "trigger": "auto",
+      "compactedFrom": 349948,
+      "summaryChars": 18874,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/app/live/migrations/0011_moved-drawings.sql",
+        "endedAt": "2026-12-28T02:38:37.260Z",
+        "contextTokens": 250329,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 180784,
+          "cacheReadTokens": 2140169,
+          "outputTokens": 18047,
+          "thinkingTokens": 10267,
+          "responses": 11,
+          "costUsd": 2.2353258
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 37,
+    "chat": 104,
     "review": 0,
     "threads": 0
   },
