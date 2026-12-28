@@ -1,0 +1,39 @@
+import json,sys,collections,importlib.util,os
+os.chdir(sys.argv[2])
+spec=importlib.util.spec_from_file_location('g',os.path.join(sys.argv[3],'graph-cube.py')); g=importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
+m=json.load(open(sys.argv[1]))['parts']
+P={}
+for ex in (1,0):
+    for p,ps in m.items():
+        for q in ps:
+            if q.endswith('*')==bool(ex): continue
+            hit=[f for f in g.fs if (f.startswith(q[:-1]) if q.endswith('*') else f==q)]
+            if not hit: print('NOTHING',p,q)
+            for f in hit: P.setdefault(f,p)
+gen={f:f.replace('.shader.generated.ts','.wgsl') for f in g.fs}
+E=collections.defaultdict(list)
+isT=lambda f:'.test' in f
+print('UNPLACED',' '.join(f for f in g.fs if gen[f] not in P and not isT(f) and not f.startswith('index')))
+for f in g.fs:
+    a=P.get(gen[f])
+    if a is None or isT(f): continue
+    for t in g.G[f]:
+        if t.startswith('W '):
+            t=t[2:].replace('_','-')+'.wgsl'; t=t.lstrip('/')
+        b=P.get(gen.get(t,t))
+        if b and b!=a: E[a,b].append((f,t))
+S=collections.Counter(P[gen[f]] for f in g.fs if gen[f] in P and not isT(f))
+adj=collections.defaultdict(set)
+for a,b in E: adj[a].add(b)
+def reach(a):
+    s=set(); st=[a]
+    while st:
+        for y in adj[st.pop()]:
+            if y not in s: s.add(y); st.append(y)
+    return s
+R={p:reach(p) for p in m}
+print({p:S[p] for p in m})
+for p in m: print(p,'->',' '.join(f'{b}{"!" if p in R[b] else ""}({len(E[p,b])})' for b in sorted(adj[p])))
+print('BACK')
+for (a,b),v in sorted(E.items()):
+    if a in R[b]: print(a,b,'; '.join(f'{x}>{y}' for x,y in v))

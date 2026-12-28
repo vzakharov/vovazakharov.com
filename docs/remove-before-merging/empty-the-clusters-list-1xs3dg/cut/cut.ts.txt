@@ -1,0 +1,389 @@
+/**
+ * Cuts a unit into sub-slices. `tsx tmp/cut/cut.ts <map.json> [--dry]`, the map
+ * being { unit, parts: { <name>: [<path within unit, or a glob ending *>] } }.
+ * A test or a generated twin goes with the file it is named after unless listed.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+type Named = { name: string; alias: string; isType: boolean };
+const [mapFile = '', dry] = process.argv.slice(2);
+const map = JSON.parse(readFileSync(mapFile, 'utf8')) as {
+  unit: string;
+  parts: Record<string, string[]>;
+  root?: string[];
+  /** Which part a test reading several goes to, first match first; one reading none goes to the unit's root. */
+  testOrder?: string[];
+  /** part → barrel → the files it serves in place of `index`. */
+  barrels?: Record<string, Record<string, string[]>>;
+  /** Path prefixes rewritten inside a part, first match, and files renamed whole. */
+  strip?: [string, string][];
+  rename?: Record<string, string>;
+};
+const { unit, parts } = map;
+const git = (...args: string[]) =>
+  execFileSync('git', args, { encoding: 'utf8' }).trim();
+const files = git('ls-files', unit).split('\n').map((f) => path.posix.relative(unit, f));
+const isBarrel = (f: string) => /^index(\.[\w-]+)?\.ts$/.test(f);
+
+const partOf = new Map<string, string>();
+const matches = (f: string, pat: string) =>
+  pat.endsWith('*') ? f.startsWith(pat.slice(0, -1)) : f === pat;
+for (const exact of [true, false]) {
+  for (const [part, pats] of Object.entries(parts)) {
+    for (const pat of pats) {
+      if (pat.endsWith('*') === exact) continue;
+      const hit = files.filter((f) => matches(f, pat) && !isBarrel(f));
+      if (hit.length === 0) throw new Error(`${part}: nothing matches ${pat}`);
+      for (const f of hit) {
+        const had = partOf.get(f);
+        if (had === undefined) partOf.set(f, part);
+        else if (exact && had !== part) throw new Error(`${f}: ${had} and ${part}`);
+      }
+    }
+  }
+}
+const stem = (f: string) => {
+  const base = path.posix.basename(f).split('.')[0] ?? '';
+  return path.posix.join(path.posix.dirname(f), base);
+};
+const byStem = new Map([...partOf].map(([f, p]) => [stem(f), p]));
+const atRoot = new Set(map.root ?? []);
+const known = new Set(files);
+const resolve = (from: string, spec: string): string | null => {
+  if (!spec.startsWith('.')) return null;
+  const at = path.posix.join(path.posix.dirname(from), spec);
+  for (const end of ['', '.ts', '.tsx', '/index.ts']) if (known.has(at + end)) return at + end;
+  return null;
+};
+const importsOf = (f: string): string[] =>
+  /\.tsx?$/.test(f)
+    ? [...readFileSync(path.join(unit, f), 'utf8').matchAll(/from '(\.[^']*)'/g)]
+        .map(([, spec = '']) => resolve(f, spec))
+        .filter((t) => t !== null)
+    : [];
+const isTest = (f: string) => /\.test(-kit)?\.tsx?$/.test(f);
+if (map.testOrder !== undefined) {
+  const loose = files.filter((f) => isTest(f) && !partOf.has(f) && !byStem.has(stem(f)));
+  const leader = new Map(files.map((f) => [f, f]));
+  const lead = (f: string): string => {
+    const up = leader.get(f) ?? f;
+    return up === f ? f : lead(up);
+  };
+  for (const f of files.filter(isTest)) for (const t of importsOf(f)) if (isTest(t)) leader.set(lead(f), lead(t));
+  const groups = Map.groupBy(files.filter(isTest), lead);
+  for (const group of groups.values()) {
+    const read = new Set(group.flatMap((f) => [byStem.get(stem(f)), partOf.get(f), ...importsOf(f).map((t) => partOf.get(t) ?? byStem.get(stem(t)))]));
+    const part = map.testOrder.find((p) => read.has(p));
+    for (const f of group) if (loose.includes(f)) {
+      if (part === undefined) atRoot.add(f);
+      else partOf.set(f, part);
+    }
+  }
+}
+const left: string[] = [];
+for (const f of files) {
+  if (partOf.has(f) || isBarrel(f) || atRoot.has(f)) continue;
+  const p = byStem.get(stem(f));
+  if (p === undefined) left.push(f);
+  else partOf.set(f, p);
+}
+if (left.length > 0) throw new Error(`no part for:\n  ${left.join('\n  ')}`);
+
+const within = (f: string) => {
+  const [from = '', to = ''] = map.strip?.find(([pre]) => f.startsWith(pre)) ?? [];
+  return map.rename?.[f] ?? to + f.slice(from.length);
+};
+const newOf = (f: string) => {
+  const part = partOf.get(f);
+  return part !== undefined ? path.posix.join(part, within(f)) : isTest(f) ? path.posix.basename(f) : f;
+};
+const rel = (from: string, to: string) => {
+  const r = path.posix.relative(path.posix.dirname(from), to);
+  return r.startsWith('.') ? r : `./${r}`;
+};
+const bare = (f: string) => f.replace(/\.tsx?$/, '');
+
+/** part → file → names a sibling part's production code, or only tests, takes. */
+const taken = new Map<string, Map<string, Map<string, 'prod' | 'test'>>>();
+const take = (target: string, name: string, how: 'prod' | 'test') => {
+  const part = partOf.get(target) ?? '';
+  const inPart = taken.get(part) ?? new Map<string, Map<string, 'prod' | 'test'>>();
+  taken.set(part, inPart);
+  const names = inPart.get(target) ?? new Map<string, 'prod' | 'test'>();
+  inPart.set(target, names);
+  if (names.get(name) !== 'prod') names.set(name, how);
+};
+
+type Edit = { start: number; end: number; text: string };
+type Cross = { target: string; named: Named[]; how: 'prod' | 'test'; edit: Edit; reexport: boolean };
+const edits = new Map<string, Edit[]>();
+const crosses = new Map<string, Cross[]>();
+const problems: string[] = [];
+
+for (const f of files.filter((x) => /\.tsx?$/.test(x))) {
+  const text = readFileSync(path.join(unit, f), 'utf8');
+  const source = ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const own: Edit[] = [];
+  const across: Cross[] = [];
+  const how = isTest(f) ? 'test' : 'prod';
+  const literal = (node: ts.StringLiteral, to: string) =>
+    own.push({ start: node.getStart(source), end: node.getEnd(), text: `'${to}'` });
+  const seen = (node: ts.StringLiteral): { target: string; same: boolean } | null => {
+    const target = resolve(f, node.text);
+    if (target === null) {
+      if (node.text.startsWith('.')) {
+        const out = path.posix.join(path.posix.dirname(f), node.text);
+        if (out.startsWith('..')) literal(node, rel(newOf(f), out));
+        else problems.push(`${f}: unresolved ${node.text}`);
+      }
+      return null;
+    }
+    return { target, same: partOf.get(target) === partOf.get(f) && !isBarrel(f) };
+  };
+  const visit = (node: ts.Node): void => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      const spec = node.moduleSpecifier;
+      const hit = seen(spec);
+      if (hit === null) return;
+      const { target, same } = hit;
+      const isCode = /\.tsx?$/.test(target);
+      if (!same && target.endsWith('.json') && ts.isImportDeclaration(node) && node.importClause?.name !== undefined) {
+        const { name, isTypeOnly } = node.importClause;
+        across.push({ target, named: [{ name: name.text, alias: name.text, isType: isTypeOnly }], how, reexport: false, edit: { start: node.getStart(source), end: node.getEnd(), text: '' } });
+        return;
+      }
+      if (atRoot.has(target)) {
+        literal(spec, bare(rel(newOf(f), newOf(target))));
+        return;
+      }
+      if (same || !isCode) {
+        if (!same) problems.push(`${f} (${partOf.get(f) ?? 'root'}) takes ${target} (${partOf.get(target) ?? 'root'})`);
+        const to = rel(newOf(f), newOf(target));
+        literal(spec, isCode ? bare(to) : to);
+        return;
+      }
+      const whole = ts.isImportDeclaration(node) ? node.importClause : node;
+      const isTypeOnly = whole?.isTypeOnly ?? false;
+      const list = ts.isImportDeclaration(node)
+        ? node.importClause?.namedBindings
+        : node.exportClause;
+      if (list === undefined || (ts.isImportDeclaration(node) && node.importClause?.name !== undefined) || ts.isNamespaceImport(list) || ts.isNamespaceExport(list)) {
+        problems.push(`${f}: not a named import of ${target}`);
+        return;
+      }
+      const named = [...list.elements].map((el): Named => ({
+        name: (el.propertyName ?? el.name).text,
+        alias: el.name.text,
+        isType: isTypeOnly || el.isTypeOnly,
+      }));
+      across.push({ target, named, how, reexport: ts.isExportDeclaration(node), edit: { start: node.getStart(source), end: node.getEnd(), text: '' } });
+      return;
+    }
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      const [arg] = node.arguments;
+      if (arg !== undefined && ts.isStringLiteral(arg)) {
+        const hit = seen(arg);
+        if (hit !== null) {
+          if (hit.same) literal(arg, bare(rel(newOf(f), newOf(hit.target))));
+          else {
+            problems.push(`${f}: import() of ${hit.target} by its barrel, every export of it taken`);
+            literal(arg, rel(newOf(f), partOf.get(hit.target) ?? ''));
+            const code = readFileSync(path.join(unit, hit.target), 'utf8');
+            for (const [, name = ''] of code.matchAll(/^export (?:async )?(?:function|const|class) (\w+)/gm)) take(hit.target, name, how);
+          }
+        }
+      }
+    }
+    if (ts.isImportTypeNode(node)) problems.push(`${f}: import type node`);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  for (const { target, named } of across) for (const { name } of named) take(target, name, how);
+  edits.set(f, own);
+  crosses.set(f, across);
+}
+
+/** The unit as a `package::` path, and a file of it the way WGSL names one. */
+const wgslOf = (f: string) => f.replace(/\.(wgsl|ts)$/, '').replaceAll('-', '_').split('/');
+const packaged = wgslOf(path.posix.relative('src', unit));
+for (const f of files.filter((x) => x.endsWith('.wgsl'))) {
+  const text = readFileSync(path.join(unit, f), 'utf8');
+  const own: Edit[] = [];
+  for (const hit of text.matchAll(/^import ((?:super::)+|package::)((?:\w+::)*)([{\w])/gm)) {
+    const [, lead = '', middle = ''] = hit;
+    let names = middle.split('::').slice(0, -1);
+    let dir = path.posix.dirname(f);
+    if (lead === 'package::') {
+      if (names.slice(0, packaged.length).join('::') !== packaged.join('::')) continue;
+      names = names.slice(packaged.length);
+      dir = '.';
+    } else for (let i = lead.length / 7; i > 1; i--) dir = path.posix.dirname(dir);
+    const base = path.posix.join(dir, ...names.map((n) => n.replaceAll('_', '-')));
+    const target = [`${base}.wgsl`, `${base}.ts`].find((t) => known.has(t));
+    if (target === undefined) { problems.push(`${f}: unresolved ${lead}${middle}`); continue; }
+    const to = newOf(target);
+    let spec: string;
+    if (partOf.get(target) === partOf.get(f)) {
+      const steps = path.posix.relative(path.posix.dirname(newOf(f)), to).split('/');
+      const ups = steps.filter((x) => x === '..').length;
+      spec = ['super', ...Array.from({ length: ups }, () => 'super'), ...wgslOf(steps.slice(ups).join('/'))].join('::');
+    } else spec = ['package', ...packaged, ...wgslOf(to)].join('::');
+    const start = (hit.index ?? 0) + 'import '.length;
+    own.push({ start, end: start + lead.length + middle.length, text: `${spec}::` });
+  }
+  edits.set(f, own);
+}
+
+for (const f of files.filter((x) => x.endsWith('.scss'))) {
+  const own: Edit[] = [];
+  for (const hit of readFileSync(path.join(unit, f), 'utf8').matchAll(/@use '(\.[^']*)'/g)) {
+    const [, spec = ''] = hit;
+    const out = path.posix.join(path.posix.dirname(f), spec);
+    const start = (hit.index ?? 0) + "@use '".length;
+    if (out.startsWith('..')) { own.push({ start, end: start + spec.length, text: rel(path.posix.join(unit, newOf(f)), path.posix.join(unit, out)) }); continue; }
+    const target = [`${out}.scss`, path.posix.join(path.posix.dirname(out), `_${path.posix.basename(out)}.scss`)].find((t) => known.has(t));
+    if (target === undefined || partOf.get(target) !== partOf.get(f)) problems.push(`${f}: @use ${spec}`);
+  }
+  edits.set(f, own);
+}
+
+const declaresType = (f: string, name: string): boolean => {
+  const source = ts.createSourceFile(f, readFileSync(path.join(unit, f), 'utf8'), ts.ScriptTarget.Latest, true);
+  return source.statements.some(
+    (s) =>
+      ((ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) && s.name.text === name) ||
+      (ts.isExportDeclaration(s) && s.exportClause !== undefined && ts.isNamedExports(s.exportClause) &&
+        s.exportClause.elements.some((e) => e.name.text === name && (s.isTypeOnly || e.isTypeOnly))),
+  );
+};
+const nameOf = ({ name, alias, isType }: Named) =>
+  `${isType ? 'type ' : ''}${name === alias ? name : `${name} as ${alias}`}`;
+
+const servedBy = (part: string, target: string): string =>
+  Object.entries(map.barrels?.[part] ?? {}).find(([, own]) => own.includes(target))?.[0] ?? 'index';
+const barrelOf = (target: string, name: string, how: 'prod' | 'test') => {
+  const part = partOf.get(target) ?? '';
+  return how === 'test' && taken.get(part)?.get(target)?.get(name) === 'test'
+    ? 'index.test-only'
+    : servedBy(part, target);
+};
+
+for (const [f, across] of crosses) {
+  const byBarrel = new Map<string, { named: Named[]; first: Edit; reexport: boolean }>();
+  for (const { target, named, how, edit, reexport } of across) {
+    (edits.get(f) ?? []).push(edit);
+    for (const one of named) {
+      const part = partOf.get(target) ?? '';
+      const barrel = barrelOf(target, one.name, how);
+      const dir = rel(newOf(f), part);
+      const spec = barrel === 'index' ? dir : `${dir}/${barrel}`;
+      const key = `${reexport ? 'export' : 'import'} ${spec}`;
+      const had = byBarrel.get(key) ?? { named: [], first: edit, reexport };
+      if (!had.named.some((n) => n.alias === one.alias)) had.named.push(one);
+      byBarrel.set(key, had);
+    }
+  }
+  for (const [key, { named, first, reexport }] of byBarrel) {
+    const spec = key.split(' ')[1] ?? '';
+    const all = named.every((n) => n.isType);
+    const names = named
+      .toSorted((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+      .map((n) => nameOf(all ? { ...n, isType: false } : n));
+    first.text += `${reexport ? 'export' : 'import'} ${all ? 'type ' : ''}{ ${names.join(', ')} } from '${spec}';\n`;
+  }
+}
+
+const graph = new Map<string, Set<string>>();
+for (const [f, across] of crosses) {
+  if (isTest(f) || !partOf.has(f)) continue;
+  const from = partOf.get(f) ?? '';
+  for (const { target } of across) {
+    const to = partOf.get(target) ?? '';
+    graph.set(from, (graph.get(from) ?? new Set()).add(to));
+  }
+}
+console.log(`root: ${[...atRoot].join(' ')}`);
+console.log('parts:');
+for (const part of Object.keys(parts)) {
+  const own = [...partOf].filter(([, p]) => p === part).map(([f]) => f);
+  console.log(`  ${part}: ${own.filter((f) => !isTest(f)).length} files, ${own.filter(isTest).length} tests → ${[...(graph.get(part) ?? [])].join(', ')}`);
+}
+const cycle = (at: string, trail: string[]): string[] | null => {
+  if (trail.includes(at)) return [...trail.slice(trail.indexOf(at)), at];
+  for (const next of graph.get(at) ?? []) {
+    const found = cycle(next, [...trail, at]);
+    if (found !== null) return found;
+  }
+  return null;
+};
+for (const part of Object.keys(parts)) {
+  const found = cycle(part, []);
+  if (found === null) continue;
+  const [a = '', b = ''] = found;
+  problems.push(`cycle ${found.join(' → ')}`);
+  for (const [f, across] of crosses) if (!isTest(f) && found.includes(partOf.get(f) ?? '-'))
+    for (const c of across) {
+      const i = found.indexOf(partOf.get(f) ?? '');
+      if (found[i + 1] === partOf.get(c.target)) problems.push(`    ${partOf.get(f)}/${f} takes ${c.named.map((n) => n.name).join(', ')} of ${partOf.get(c.target)}/${c.target}`);
+    }
+  break;
+}
+for (const p of new Set(problems)) console.log(`! ${p}`);
+if (dry === '--dry') process.exit(0);
+
+for (const [f, own] of edits) {
+  if (own.length === 0) continue;
+  const at = path.join(unit, f);
+  let text = readFileSync(at, 'utf8');
+  for (const { start, end, text: to } of own.toSorted((a, b) => b.start - a.start)) {
+    text = text.slice(0, start) + to.trimEnd() + text.slice(end);
+  }
+  writeFileSync(at, text);
+}
+for (const f of files) {
+  if (newOf(f) === f) continue;
+  const to = path.join(unit, newOf(f));
+  mkdirSync(path.dirname(to), { recursive: true });
+  git('mv', path.join(unit, f), to);
+}
+for (const [part, byFile] of taken) {
+  const lines = new Map<string, string[]>();
+  for (const [f, names] of byFile) {
+    for (const kind of ['prod', 'test'] as const) {
+      const mine = [...names].filter(([, how]) => how === kind).map(([n]) => n)
+        .toSorted((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+      if (mine.length === 0) continue;
+      const types = mine.map((n) => declaresTypeAt(part, f, n));
+      const all = types.every(Boolean);
+      const barrel = kind === 'test' ? 'index.test-only' : servedBy(part, f);
+      lines.set(barrel, [...(lines.get(barrel) ?? []), `export ${all ? 'type ' : ''}{ ${mine.map((n, i) => (f.endsWith('.json') ? `default as ${n}` : types[i] === true && !all ? `type ${n}` : n)).join(', ')} } from './${bare(within(f))}';\n`]);
+    }
+  }
+  for (const [barrel, own] of lines) {
+    const at = path.join(unit, part, `${barrel}.ts`);
+    if (existsSync(at)) throw new Error(`${at} exists`);
+    writeFileSync(at, own.toSorted((a, b) => (a.split(' from ')[1] ?? '').localeCompare(b.split(' from ')[1] ?? '')).join(''));
+  }
+}
+function declaresTypeAt(part: string, f: string, name: string): boolean {
+  return declaresTypeIn(path.join(unit, part, within(f)), name);
+}
+function declaresTypeIn(file: string, name: string): boolean {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  return source.statements.some(
+    (s) =>
+      ((ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) && s.name.text === name) ||
+      (ts.isExportDeclaration(s) && s.exportClause !== undefined && ts.isNamedExports(s.exportClause) &&
+        s.exportClause.elements.some((e) => e.name.text === name && (s.isTypeOnly || e.isTypeOnly))),
+  );
+}
+void declaresType;
+git('add', '-A', unit);
+execFileSync('find', [unit, '-type', 'd', '-empty', '-delete']);

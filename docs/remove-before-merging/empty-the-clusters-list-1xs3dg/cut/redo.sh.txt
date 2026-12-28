@@ -1,0 +1,13 @@
+#!/bin/bash
+# redo.sh: the whole cube cut, from a clean tree.
+set -e
+git mv src/cube/pages/cube/ui/_lines.scss styles/_lines.scss
+git mv src/cube/pages/cube/lib/reception-*.test.ts src/cube/features/decor/
+python3 - <<'P'
+for f in ['cube', 'tag', 'spent-line']:
+    p = f'src/cube/pages/cube/ui/{f}.module.scss'
+    s = open(p).read()
+    open(p, 'w').write(s.replace("@use './lines';", "@use '../../../../../styles/lines';"))
+P
+pnpm -s exec tsx tmp/cut/cut.ts tmp/cut/cube.json > tmp/cut/cut.log
+grep '^!' tmp/cut/cut.log || true
