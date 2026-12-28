@@ -1,6 +1,6 @@
 export {
   COVER_ATTRIBUTE,
+  landSurface,
   ROCKY_ATTRIBUTE,
   SAND_ATTRIBUTE,
-} from './model/cover-attribute';
-export { landSurface } from './ui/land-surface';
+} from './surface';

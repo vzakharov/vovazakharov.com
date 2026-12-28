@@ -1,0 +1,60 @@
+@use './glass' as *;
+
+// The diagnostics panel, top left on the same glass, a field a row, and as the
+// hint, taking no pointer but its button and a refused copy's link, so a drag
+// starting on it still reaches the scene.
+.diagnostics {
+  @include glass;
+
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.diagnosticsRows,
+.diagnosticsTable,
+.diagnosticsFailure {
+  margin: 0;
+  font:
+    12px / 1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diagnosticsCopy {
+  padding: 4px 10px;
+  font: inherit;
+  color: rgb(255 255 255);
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 6px;
+
+  &:hover {
+    background: rgb(255 255 255 / 20%);
+  }
+}
+
+.diagnosticsTable {
+  white-space: pre;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.diagnosticsFailure {
+  color: rgb(255 200 170);
+  pointer-events: auto;
+  user-select: text;
+
+  &:empty {
+    display: none;
+  }
+}

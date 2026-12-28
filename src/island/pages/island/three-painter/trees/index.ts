@@ -1,1 +1,1 @@
-export { treeView } from './ui/tree-view';
+export { treeView } from './stands';

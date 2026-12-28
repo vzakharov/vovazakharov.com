@@ -1,6 +1,11 @@
-export type { Glinting } from './ui/firefly-view';
-export { foldedHead } from './ui/flower-seat';
-export { restingOn } from './ui/perch-hosts';
+export type { Glinting } from './firefly';
+export {
+  foldedHead,
+  perchAnchorOf,
+  restingOn,
+  ScenePerches,
+  type TappedThrough,
+} from './seat';
 export {
   footRows,
   MOST_OVERLAP,
@@ -9,5 +14,4 @@ export {
   perchSight,
   perchSpot,
   seatAt,
-} from './ui/perch-sight';
-export { perchAnchorOf, ScenePerches, type TappedThrough } from './ui/perches';
+} from './sight';

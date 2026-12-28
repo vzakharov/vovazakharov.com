@@ -1,3 +1,7 @@
-export { FRAME_WINDOW, frameRateText, paceFields } from './lib/pace';
-export { mountIslandScene } from './ui/island-scene';
-export type { IslandScene } from './ui/island-scene-api';
+export {
+  FRAME_WINDOW,
+  frameRateText,
+  type IslandScene,
+  paceFields,
+} from './contract';
+export { mountIslandScene } from './stage';
