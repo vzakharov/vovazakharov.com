@@ -1,9 +1,4 @@
-import {
-  type Cell,
-  isViewers,
-  roomAt,
-  type WithLots,
-} from '@/cube/entities/world';
+import { type Cell, isViewers, type WithLots } from '@/cube/entities/world';
 
 import { byFloor } from './by-floor';
 
@@ -20,8 +15,8 @@ export const boughtFrom = (
   lots: WithLots['lots'],
 ): ((n: number) => readonly Bought[]) =>
   byFloor(lots, (now) =>
-    [...now.sold].map(([key, { owner }]) => {
-      const { n, ...room } = roomAt(key);
-      return [n, { ...room, owner, isOwn: isViewers(now, key) }] as const;
-    }),
+    [...now.sold].map(
+      ([key, { owner }]) =>
+        [key, { owner, isOwn: isViewers(now, key) }] as const,
+    ),
   );

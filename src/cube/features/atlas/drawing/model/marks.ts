@@ -4,12 +4,7 @@ import { clamp } from '@/scene/shared/lib/ease';
 import type { Centred, Wide } from '@/scene/shared/lib/plane';
 
 import type { Deed, WithDeeds } from '@/cube/entities/ledger';
-import {
-  type Cell,
-  holeMiddle,
-  type InRoom,
-  roomAt,
-} from '@/cube/entities/world';
+import { type Cell, holeMiddle, type InRoom } from '@/cube/entities/world';
 
 import { isShown, type MapView, placeOf, resized, squareOf } from '../../chart';
 import { byFloor } from './by-floor';
@@ -29,10 +24,7 @@ export const doneFrom = (
   deeds: WithDeeds['deeds'],
 ): ((n: number) => readonly Done[]) =>
   byFloor(deeds, (now) =>
-    [...now].map(([key, left]) => {
-      const { n, ...room } = roomAt(key);
-      return [n, { ...room, left: [...left] }] as const;
-    }),
+    [...now].map(([key, left]) => [key, { left: [...left] }] as const),
   );
 
 /** The share of a room's side a mark takes, and the fewest and most pixels it does. */

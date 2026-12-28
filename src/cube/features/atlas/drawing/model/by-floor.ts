@@ -1,24 +1,29 @@
+import { type Cell, roomAt } from '@/cube/entities/world';
+
 /**
- * A floor's part of what `read` answers, as `split` shares it out among the
- * floors, at each call. A map asks every frame, so it is shared out again only
- * once `read` answers with another object.
+ * The rooms of a floor that `read` answers with, at each call, as `split` lists
+ * those of every floor: each by its `roomKey`, with what is told of it. A map
+ * asks every frame, so they are sorted by floor again only once `read` answers
+ * with another object.
  */
-export function byFloor<Told extends object, Room>(
+export function byFloor<Told extends object, About extends object>(
   read: () => Told,
-  split: (told: Told) => Iterable<readonly [n: number, room: Room]>,
-): (n: number) => readonly Room[] {
-  let shared: { told: Told; floors: Map<number, Room[]> } | null = null;
+  split: (told: Told) => Iterable<readonly [key: string, about: About]>,
+): (n: number) => ReadonlyArray<Cell & About> {
+  let sorted: { told: Told; floors: Map<number, Array<Cell & About>> } | null =
+    null;
   return (n) => {
     const told = read();
-    if (shared?.told !== told) {
-      const floors = new Map<number, Room[]>();
-      for (const [on, room] of split(told)) {
+    if (sorted?.told !== told) {
+      const floors = new Map<number, Array<Cell & About>>();
+      for (const [key, about] of split(told)) {
+        const { n: on, ...cell } = roomAt(key);
         const floor = floors.get(on) ?? [];
-        floor.push(room);
+        floor.push({ ...cell, ...about });
         floors.set(on, floor);
       }
-      shared = { told, floors };
+      sorted = { told, floors };
     }
-    return shared.floors.get(n) ?? [];
+    return sorted.floors.get(n) ?? [];
   };
 }
