@@ -1,7 +1,7 @@
 /**
  * One room of the cube: its place on its floor, the rooms beside it, and where
- * in it a thing is, from the north-west corner of its floor. What stands in its
- * walls is `wall`'s; the room as it is drawn, `place`'s.
+ * in it a thing is, in room sides from its own north-west corner. What stands
+ * in its walls is `wall`'s; the room as drawn, `place`'s.
  */
 
 export type {

@@ -1,7 +1,7 @@
 /**
  * A being and its way over one floor: what it knows of the place, and where it
- * is at any moment. Lengths are in room sides; a course starts in milliseconds
- * since the epoch. Where to go is `mind`'s to decide.
+ * is at any moment. Lengths are in room sides, moments in milliseconds since
+ * the epoch. Where to go is `mind`'s to decide.
  */
 
 export { isAstray, isCrossed, isWalk, waysOf } from './model/apart';

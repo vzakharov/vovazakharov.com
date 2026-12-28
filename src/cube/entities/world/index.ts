@@ -1,6 +1,6 @@
 /**
  * The cube's inside as planted, the same for everyone. In room sides, x east, y
- * up, z south; a hand's poses in centimetres. Furnishing is `decor`'s, what
+ * up, z south; points on a hand in centimetres. Furnishing is `decor`'s, what
  * goes on by itself `happenings`', what players changed `ledger`'s.
  */
 
