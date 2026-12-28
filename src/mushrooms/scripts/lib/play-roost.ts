@@ -14,6 +14,7 @@ import {
   stateSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FRAME_MS, type Page } from './mushroom-probe-drive.ts';
+import type { Insect } from './play-fliers.ts';
 
 /** Frames a released butterfly is left to fly in before the sun's tap. */
 const FLY_IN = 240;
@@ -29,8 +30,6 @@ const PAST_STAY = 1000;
 const SHUT = 0.15;
 /** Margin round the butterfly's drawn span in its close frame, as a share of it. */
 const MARGIN = 1.6;
-
-type Insect = z.infer<typeof insectsSchema>[number];
 
 /** Releases a butterfly and lets it fly in; its id, or `undefined` where none came. */
 export async function releaseButterfly(

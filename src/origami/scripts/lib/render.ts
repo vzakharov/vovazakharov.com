@@ -77,12 +77,11 @@ export async function render(
   const browser = await launch();
   try {
     const errors: string[] = [];
-    const tab = await openTab(browser, (message) => {
+    const report = (message: string) => {
       errors.push(message);
-    });
-    await watchPageErrors(tab, (message) => {
-      errors.push(message);
-    });
+    };
+    const tab = await openTab(browser, report);
+    await watchPageErrors(tab, report);
     const healthy = () => {
       if (errors.length > 0) {
         throw new Error(`render page failed:\n${errors.join('\n')}`);

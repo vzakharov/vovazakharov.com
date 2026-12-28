@@ -5,9 +5,8 @@
  * move, read at flight's eye height; the button then flips it back to steps.
  */
 
-import type { z } from 'zod';
-
 import {
+  type Camera,
   crossingOf,
   gaitHeight,
   planeSeen,
@@ -17,7 +16,6 @@ import {
 } from '@/mushrooms/shared/world';
 
 import {
-  type cameraSchema,
   type Controls,
   eyeSchema,
   type Point,
@@ -44,7 +42,7 @@ const RISEN = Math.ceil(RISE_EASE * FPS) + 30;
  * stands at the finger's row within `UNDER_SHARE` of the swipe.
  */
 function checkUnderFinger(
-  camera: z.infer<typeof cameraSchema>,
+  camera: Camera,
   pressed: Seen,
   start: Point,
   fingers: readonly Point[],
@@ -80,7 +78,7 @@ function checkUnderFinger(
 export async function playFlightDrag(
   page: Page,
   controls: Controls,
-  camera: z.infer<typeof cameraSchema>,
+  camera: Camera,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {

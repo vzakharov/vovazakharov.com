@@ -6,10 +6,9 @@
  * turns. The swipe is shot at its lift and at rest, the key mid-way.
  */
 
-import type { z } from 'zod';
-
 import { GLIDE_TAU } from '@/mushrooms/shared/lib/glide';
 import {
+  type Camera,
   pinholeOf,
   planeSeen,
   sidewaysOf,
@@ -18,11 +17,7 @@ import {
   walking,
 } from '@/mushrooms/shared/world';
 
-import {
-  type cameraSchema,
-  eyeSchema,
-  pointSchema,
-} from './mushroom-probe-answers.ts';
+import { eyeSchema, pointSchema } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, type Page } from './mushroom-probe-drive.ts';
 import { BARE_START } from './play-taps.ts';
 import {
@@ -38,7 +33,7 @@ import {
 
 export async function playStrafes(
   page: Page,
-  camera: z.infer<typeof cameraSchema>,
+  camera: Camera,
   bob: number,
   expect: Expect,
   note: (line: string) => void,

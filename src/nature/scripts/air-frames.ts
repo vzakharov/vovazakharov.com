@@ -81,12 +81,11 @@ const frames = FRAMES.filter(({ file }) => file.includes(only ?? ''));
 const browser = await launch(WEBGPU_FLAGS);
 try {
   const errors: string[] = [];
-  const tab = await openTab(browser, (message) => {
+  const report = (message: string) => {
     errors.push(message);
-  });
-  await watchPageErrors(tab, (message) => {
-    errors.push(message);
-  });
+  };
+  const tab = await openTab(browser, report);
+  await watchPageErrors(tab, report);
   const healthy = () => {
     if (errors.length > 0) {
       throw new Error(`air page failed:\n${errors.join('\n')}`);

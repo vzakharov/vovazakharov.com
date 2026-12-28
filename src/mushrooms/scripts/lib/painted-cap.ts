@@ -11,6 +11,7 @@ import {
   containsPoint,
   distanceToEdge,
 } from '@/mushrooms/shared/lib/geometry';
+import type { Camera } from '@/mushrooms/shared/world';
 import {
   capFrame,
   headOutlines,
@@ -21,7 +22,7 @@ import {
   toCanvas,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 
-import type { cameraSchema, Point } from './mushroom-probe-answers.ts';
+import type { Point } from './mushroom-probe-answers.ts';
 
 /**
  * What the painter draws `id`'s dome from, as the page holds it: the
@@ -75,7 +76,7 @@ const DOME_GRID = 16;
  */
 export function paintedCap(
   painted: z.infer<typeof paintingSchema>,
-  camera: z.infer<typeof cameraSchema>,
+  camera: Camera,
 ): { at: Point; turn: number } {
   const { splay } = placeOf(camera, painted);
   const { genes, turn } = splayed(mushroomGenes(painted), splay);
