@@ -24,6 +24,12 @@
       "about": "A newcomer has no place until they have woken up",
       "verdict": 1,
       "why": "Taken in the proposal's own words: \"yeah let's do the 'a newcomer has no place until they have woken up'\"."
+    },
+    {
+      "comment": 5075919135,
+      "about": "The server's late answer moves a walk begun from the browser's older copy",
+      "verdict": 0.1,
+      "why": "Turned down: \"sounds like intended to me\". The tax rightly catches a player who turns up where they never walked, and its free way back is already the answer to a server that is late."
     }
   ]
 }
