@@ -5,8 +5,6 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { PACED_RATE } from '@/gpu/shared/frame';
-
 import {
   base64url,
   NEWS,
@@ -69,24 +67,12 @@ export function playerPage(
       code,
       key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code,
     });
-  /**
-   * Resolves once the page has drawn `frames` more. On a slow clock a fast
-   * display's animation frames, which `window.drawn` counts, come closer than
-   * `PACED_RATE`, and the cube draws one of many: so the clock, unless it
-   * stands, is to go on by as many paced frames too, and the one under way.
-   */
+  /** Resolves once the page has drawn `frames` more. */
   const drawn = async (frames: number): Promise<void> => {
-    const from = await tab.evaluate(
-      '({ count: window.drawn, at: performance.now() })',
-      z.object({ count: z.number(), at: z.number() }),
-    );
-    const until = from.at + ((frames + 1) * 1000) / PACED_RATE;
+    const from = await tab.evaluate('window.drawn', z.number());
     await poll(
       async () =>
-        tab.evaluate(
-          `window.drawn >= ${String(from.count + frames)} && ${clockNow().rate === 0 ? 'true' : `performance.now() >= ${String(until)}`}`,
-          z.boolean(),
-        ),
+        tab.evaluate(`window.drawn >= ${String(from + frames)}`, z.boolean()),
       {
         timeoutMs: STARTS_IN_MS,
         everyMs: 50,
