@@ -5,6 +5,7 @@ export {
   type Hatched,
 } from './model/address';
 export { type Gap, gapsOf } from './model/areas';
+export { boughtFirst, type TurnOf, turnsIn } from './model/bought-first';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Corner,

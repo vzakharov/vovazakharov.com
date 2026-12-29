@@ -8,6 +8,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
+  boughtFirst,
   type Levy,
   parent,
   type Room,
@@ -16,6 +17,7 @@ import {
   standsOn,
   straightSteps,
   taxOf,
+  turnsIn,
 } from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
@@ -144,8 +146,10 @@ export function arrived(
   if (room.n === 1 || was === null) return;
   const spot = { ...room, ...pick(stood, 'u', 'v') };
   const isThere = stood.room === key;
-  const home = isThere ? roomKey(standsOn(doored.slants, spot)) : key;
-  const isHome = altered().sold.get(home)?.owner === account;
+  const { sold } = altered();
+  const slants = boughtFirst(doored.slants, turnsIn({ sold }));
+  const home = isThere ? roomKey(standsOn(slants, spot)) : key;
+  const isHome = sold.get(home)?.owner === account;
   const lately = isHome ? 0 : ledger.taxesPaid(account, now);
   const levy: Levy = { on: 'teleportation', lately };
   if (ledger.pocketOf(account).balance < taxOf(levy)) return;

@@ -178,6 +178,27 @@ describe('the tax on turning up again within the hour', () => {
   });
 });
 
+/** Anna, able to buy two rooms of floor 7, and what a trip of hers there costs. */
+async function buyer() {
+  const world = standing();
+  const { anna } = await known(world);
+  await anna.ask({ do: 'free', count: 2 * priceOf('room', 7) + 50 * TAX });
+  return {
+    buys: async (room: Room): Promise<void> => {
+      await anna.stand(room);
+      const key = roomKey(room);
+      const order = { do: 'buy', room: key, mount: MOUNT } as const;
+      assert.equal(await anna.ask(order), null);
+    },
+    paying: async (room: Room, spot: InRoom): Promise<number> => {
+      await stays(world, anna, FAR);
+      const had = anna.balance() ?? 0;
+      await stays(world, anna, room, room, spot);
+      return had - (anna.balance() ?? 0);
+    },
+  };
+}
+
 describe('what is free of the tax', () => {
   it('is coming back to where one left off, or to a few rooms from it', async () => {
     assert.deepEqual(await comingTo(standing(), LEFT), FREE);
@@ -256,27 +277,22 @@ describe('what is free of the tax', () => {
   });
 
   it('climbs for no trip to a corner of the next square that is one’s own room’s floor', async () => {
-    const world = standing();
-    const { anna } = await known(world);
+    const { buys, paying } = await buyer();
     const end: Room = { n: 7, x: 29n, y: 21n };
-    const own: Room = { ...end, y: 22n };
-    const across: Room = { ...end, x: 30n };
-    await anna.ask({ do: 'free', count: 2 * priceOf('room', 7) + 50 * TAX });
-    const buys = async (room: Room): Promise<void> => {
-      await anna.stand(room);
-      const order = { do: 'buy', room: roomKey(room), mount: MOUNT } as const;
-      assert.equal(await anna.ask(order), null);
-    };
     await buys(end);
+    await buys({ ...end, y: 22n });
+    const across: Room = { ...end, x: 30n };
+    assert.equal(await paying(across, { u: 0.1, v: 0.9 }), TAX);
+    assert.ok((await paying(across, { u: 0.5, v: 0.5 })) > TAX);
+  });
+
+  it('climbs for none to a corner that is one’s own for having bought the first room beside it', async () => {
+    const { buys, paying } = await buyer();
+    const own: Room = { n: 7, x: 32n, y: 21n };
     await buys(own);
-    const paying = async (spot: InRoom): Promise<number> => {
-      await stays(world, anna, FAR);
-      const had = anna.balance() ?? 0;
-      await stays(world, anna, across, across, spot);
-      return had - (anna.balance() ?? 0);
-    };
-    assert.equal(await paying({ u: 0.1, v: 0.9 }), TAX);
-    assert.ok((await paying({ u: 0.5, v: 0.5 })) > TAX);
+    const across: Room = { ...own, x: 31n };
+    assert.equal(await paying(across, { u: 0.9, v: 0.1 }), TAX);
+    assert.ok((await paying(across, { u: 0.5, v: 0.5 })) > TAX);
   });
 
   it('is rising after a death, wherever that is', async () => {

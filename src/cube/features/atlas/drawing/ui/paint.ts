@@ -6,6 +6,7 @@ import {
   type Cell,
   type GroundPose,
   planted,
+  turnsIn,
   type WithLots,
 } from '@/cube/entities/world';
 
@@ -28,10 +29,9 @@ import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
 import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
-import { mazeToDraw } from '../model/planted-maze';
+import { type MazeToDraw, mazeToDraw } from '../model/planted-maze';
 import {
   isLeftTo,
-  type Maze,
   roomsOf,
   type Shown,
   shownAs,
@@ -65,10 +65,10 @@ function paint(
   players: Players | null,
   style: MapStyle,
   palette: Palette,
-  maze: Maze,
+  maze: MazeToDraw,
 ): void {
   context.clearRect(0, 0, size.width, size.height);
-  const { standsAt } = maze;
+  const { standsAt, boughtAslantAt } = maze;
   const isDots = view.side < DOTS_BELOW;
   if (isDots) dots(context, size, view, known, palette, standsAt);
   else {
@@ -85,7 +85,7 @@ function paint(
     if (isDots) return known.rooms.has(key);
     return shownAs(view.n, known, key, standsAt) !== null;
   };
-  const aslantAt = isDots ? () => UNSLANTED : maze.aslantAt;
+  const aslantAt = isDots ? () => UNSLANTED : boughtAslantAt;
   const lines = bordersOf(bought, view, size, isCharted, aslantAt);
   borders(context, lines, palette);
   glyphs(context, marks, palette);
@@ -273,7 +273,7 @@ export function drawingOf(
     const palette = palettes.get(canvas) ?? paletteOf(canvas);
     palettes.set(canvas, palette);
     const size = fitted(canvas);
-    const maze = mazeToDraw(view.n, isLaid);
+    const maze = mazeToDraw(view.n, isLaid, turnsIn(lots()));
     const known = atlas.floor(view.n);
     const bought = boughtOn(view.n);
     const ends = endsOn(view.n, known);

@@ -12,7 +12,10 @@
   the rooms behind it, and a half wall with a free end is removed, its bare
   corner pillar too.
 - **Rooms for sale stay for sale.** The buyer gets the room as slanted, the
-  triangle opened into it included.
+  triangle opened into it included: of the two rooms beside one, whichever is
+  bought first has all of it.
+- **Anybody else's bought rooms have a border too**, faint and silver, where
+  one's own is green.
 - **Rooms already sold change shape like any other**, and nothing here can take
   one away.
 - **The "for sale" sign hangs on the wall just inside the entrance**, in every

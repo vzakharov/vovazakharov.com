@@ -7,9 +7,11 @@ import {
 } from '@/cube/entities/theme';
 import {
   isRoom,
+  isViewers,
   type Joined,
   joinedTo,
   type Laid,
+  type Lots,
   placed,
   type RolledTraits,
   type Room,
@@ -39,17 +41,36 @@ export const cellOf = ({ x, y }: Room): number =>
 const joinedBits = ({ beside: [first, second], across }: Joined): number =>
   bitsOf(first) | (bitsOf(second) << 4) | (bitsOf(across) << 8);
 
+/** Whose a bought room is, as a vertex holds it: the viewer's, over `joinedBits`. */
+const OWN_BIT = 1 << 12;
+
+/**
+ * How the suite of `room`, those of its buyer that adjoin, goes on around it,
+ * and whether it is the viewer's: nothing for a room nobody bought.
+ */
+function boughtBits(room: Room, { slants }: Laid, lots: Lots): number {
+  const key = roomKey(room);
+  const lot = lots.sold.get(key);
+  if (lot === undefined) return 0;
+  const isTheirs = (beside: string): boolean =>
+    lots.sold.get(beside)?.owner === lot.owner;
+  return (
+    joinedBits(joinedTo(room, slants, isTheirs)) |
+    (isViewers(lots, key) ? OWN_BIT : 0)
+  );
+}
+
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
  * stands, its own word, its flags — which rooms about it have lamps that work,
  * those of its floor's failed ones not, a restroom's always — where walls stand
- * about it, and how a suite of the rooms whose keys `has` goes on around it.
+ * about it, and what of `lots` a border about it is drawn by.
  */
 export function roomLooks(
   eye: Room,
   walls: Laid,
   rolled: RolledTraits,
-  has: (key: string) => boolean,
+  lots: Lots,
 ): (room: Room) => RoomLook {
   const known = new Map<string, RoomLook>();
   const isLit = (room: Room): boolean =>
@@ -66,8 +87,7 @@ export function roomLooks(
         isLit: (east, south) => isLit(roomBy(room, east, south)),
         scheme: walls.isRestroom(room) ? schemeNumber(grain) : null,
       }),
-      cell:
-        cellOf(room) | (joinedBits(joinedTo(room, walls.slants, has)) << 16),
+      cell: cellOf(room) | (boughtBits(room, walls, lots) << 16),
     };
   };
   return (room) => {

@@ -11,11 +11,14 @@ import {
 } from '../../room';
 import type { Placed } from '../../setting';
 import {
+  boughtFirst,
   type Doored,
   type HoleOf,
   opens,
   STRAIGHT,
   throughCorners,
+  type TurnOf,
+  turnsIn,
   type View,
 } from '../../wall';
 import { walledRooms } from './geometry';
@@ -72,20 +75,16 @@ const sidesBeside = (
 /**
  * Where the sign of `room`, bought or for sale, hangs with the rooms `sold`, or
  * would if `lotSign` gave it one: just inside its way in, the opening onto a
- * room that was unsold when this one was bought.
+ * room that was unsold when this one was bought. All is as that sale found it,
+ * whose the corners are too, so that a sign stays where it hung.
  */
-export function lotMount(
-  walls: Doored,
-  { sold }: WithSold,
-  room: Room,
-): SignMount {
-  const turn = sold.get(roomKey(room))?.seq ?? Infinity;
-  const sides = sidesBeside(
-    walls,
-    room,
-    (key) => (sold.get(key)?.seq ?? Infinity) < turn,
-  );
-  return mountInside(walls, room, sides);
+export function lotMount(walls: Doored, sold: WithSold, room: Room): SignMount {
+  const turnOf = turnsIn(sold);
+  const turn = turnOf(roomKey(room));
+  const before: TurnOf = (key) => (turnOf(key) < turn ? turnOf(key) : Infinity);
+  const sides = sidesBeside(walls, room, (key) => before(key) < Infinity);
+  const slants = boughtFirst(walls.slants ?? STRAIGHT, before);
+  return mountInside({ ...walls, slants }, room, sides);
 }
 
 /** The rooms one walks straight into from `room`: those it opens onto, and those it shares a corner's floor with. */
@@ -161,7 +160,7 @@ export function lotSign(
     .filter((beside) => sold.has(beside));
   if (!bought.every((beside) => isViewers(lots, beside))) return null;
   return {
-    ...mountInside(walls, room, sides),
+    ...lotMount(walls, lots, room),
     kind: bought.length > 0 ? 'buy-more' : 'for-sale',
   };
 }

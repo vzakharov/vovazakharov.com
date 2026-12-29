@@ -9,12 +9,13 @@ aslant.
 
 Which walls slant follows from the maze alone, a few rooms at a time, so
 every player and the server see the same ones, and none is added for
-looks. A corner cut off and left open becomes part of a room beside it,
-a dead end first; half walls left with a free end are gone, and a corner
-shut in on all sides stays shut. Sight, light, the
-floors' patterns, collisions, thrown things, beings' ways, furniture,
-happenings and the map all keep to the slants. A floor's hole never lies
-under one: it is then in the opposite quarter of its room.
+looks. A corner cut off and left open becomes part of a room beside it:
+of the one bought first, or while neither is, of a dead end. Half walls
+left with a free end are gone, and a corner shut in on all sides stays
+shut. Sight, light, the floors' patterns, collisions, thrown things,
+beings' ways, furniture, happenings and the map all keep to the slants.
+A floor's hole never lies under one: it is then in the opposite quarter
+of its room.
 
 Rooms change shape under their owners, for that things break is part of
 the game, and it is now the first rule of the cube's world: a change
@@ -25,7 +26,8 @@ just inside the way in, a slanted one included, rather than on a post.
 Rooms one player bought that open into one another share one plaque, in
 the last of them bought that has a wall for it. The rooms beside a
 bought one, across an open corner too, are for sale to its owner alone,
-so that no stranger walls them in.
+so that no stranger walls them in. Somebody else's rooms have a faint
+silver line round them, where one's own have a green one.
 
 The repository variable CUBE_SLANTS set to `off`, and a deploy, make
 every wall straight again; only the signs stay where they moved.

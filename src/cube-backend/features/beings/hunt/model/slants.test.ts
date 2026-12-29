@@ -13,10 +13,14 @@ import {
   roomAt,
   roomBeyond,
   roomKey,
+  stepped,
+  STEPS,
+  turnedCorner,
 } from '@/cube/entities/world';
 import { standing as wallsStanding } from '@/cube/entities/world/index.test-only';
 
 import {
+  amongBought,
   closeBy,
   grounded,
   runsFor,
@@ -101,6 +105,26 @@ describe('a revenant among slanted walls', () => {
       );
       assert.ok(near !== undefined);
       had(staged([revenantAt(standsIn(roomBeyond(near)), quarry)]), quarry, 60);
+    }
+  });
+
+  it('spares whoever stands in such a corner that is their own room’s, bought before the room across it', () => {
+    const opened = CUTS.filter(({ cut }) => cut.beyond !== null).slice(0, 12);
+    for (const { room, cut } of opened) {
+      const taker = roomKey(cut.beyond ?? room);
+      const own = [cut.corner, turnedCorner(cut.corner, 1)]
+        .map((side) => stepped(room, STEPS[side]))
+        .find((beside) => roomKey(beside) !== taker);
+      assert.ok(own !== undefined);
+      const quarry = towards(room, cut.corner, 0.8);
+      const hunted = [revenantAt(standsIn(cut.beyond ?? room), quarry)];
+      const knows = amongBought(senses, (key) =>
+        key === roomKey(own) ? 1 : Infinity,
+      );
+      const stage = staged(hunted, undefined, undefined, false, knows);
+      stage.owned.add(roomKey(own));
+      fidgeted(stage, quarry, NOW, NOW + 30_000);
+      assert.equal(stage.deaths.length, 0, `had in ${quarry.room}`);
     }
   });
 

@@ -44,6 +44,7 @@ export {
   route,
 } from './model/route';
 export {
+  amongBought,
   sensed,
   type Senses,
   type ShowerIn,

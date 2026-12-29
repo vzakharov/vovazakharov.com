@@ -26,14 +26,16 @@ meet there:
 - **Opened**: a sealed corner whose point no other wall reaches is open to the
   rooms behind it.
 - **Whose it is**: a corner taken or opened goes to one of the two rooms that
-  share a side with the one that lost it: to a dead end, or else to the first of
-  them clockwise. So a room's floor is always one piece.
+  share a side with the one that lost it: to the one bought first, and while
+  neither is, to a dead end, or else to the first of them clockwise. So a room's
+  floor is always one piece, and a buyer has all of what they see before them.
 - **Gone**: the halves of the walls around a taken or an opened corner, and the
   half of a wall that would be left with a free end. A point with no wall left
   loses its pillar.
 
-So the answer for a room needs only the walls a few rooms around it, is the same
-for everyone, and needs no floor-wide pass.
+So the answer for a room needs only the walls a few rooms around it and who
+bought which first, is the same for everyone, and needs no floor-wide pass. The
+walls themselves follow from the maze alone.
 
 **A hole never lies under a slanted wall.** Each floor has one hole, in one
 quarter of one room, and its place is a secret that is only worked out by
@@ -65,7 +67,8 @@ All built, with their tests, and looked at on twenty-six floors.
    are checked against them.
 5. **Whose the floor is** — a point in a corner belongs to the room the corner
    went to: the offer on the wall, the owned floor's mark, the map's border, the
-   room a player is told they are in.
+   room a player is told they are in. A player's own rooms have a green line
+   round them, and anybody else's a faint silver one.
 6. **Signs** — in every dead end the sign hangs on the wall just inside the
    entrance, never on a post. In a room with more ways in it hangs on a slanted
    wall where the straight one by the entrance is gone, and on a post only where
@@ -86,8 +89,8 @@ All built, with their tests, and looked at on twenty-six floors.
 
 ## Settled without an answer
 
-- A corner two rooms for sale could both take goes by the rule above, never to
-  whoever buys first.
+- What only asks whether a slanted wall is between two points reads the maze's
+  own `slants`: whose the corner is changes nothing there.
 - Whatever a bought room opens onto, a shared corner included, is for sale to
   its owner alone, and between rooms of two owners to nobody: a stranger who
   could buy it would wall the owner in.
@@ -100,6 +103,9 @@ All built, with their tests, and looked at on twenty-six floors.
   and the map all read `slants`; none works out for itself which half stands.
   The rough version kept a plan per eye, eight rooms around it; that goes, for
   the per-point rule needs no eye.
+- **One home for whose a corner is.** `boughtFirst` lays the order of purchases
+  over the maze's `slants`, and the floor, the signs, the map's border, the tax
+  and the beings all read what it gives.
 - **Reused**: `memo` for keeping answers, `wall()` and `leaning()` for upright
   faces, `level()` for whole floors and ceilings, `closestOn` for collisions
   with any segment, `ringsFrom` and the arc narrowing in `rooms.ts`.

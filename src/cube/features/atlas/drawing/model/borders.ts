@@ -125,7 +125,7 @@ export function bordersOf(
   view: MapView,
   size: Sized,
   isCharted: (room: Cell) => boolean,
-  aslantAt: AslantAt,
+  aslantAt: AslantAt<Bought>,
 ): Border[] {
   const { n, side } = view;
   const wide = Math.max(side, LEAST.own);

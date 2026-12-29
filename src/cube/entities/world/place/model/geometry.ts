@@ -26,7 +26,7 @@ export const walledRooms = (view: View): Room[] => [
  * over the topmost room it sees, which on floors 1 and 2 is the lid. Every
  * shelf holds its pill but the one `taken`. Slabs come first, so a depth
  * test that keeps the first of two equal depths draws a slab, not the wall
- * tops meeting it from below. A room `owns` names has its floor drawn `owned`.
+ * tops meeting it from below. A room that `isBought` has its floor drawn `owned`.
  * All of it is as the `slants` of each floor have it.
  * The door `opened` is drawn with no leaf, which its opener draws.
  */
@@ -37,12 +37,12 @@ export function faces(
   view: View,
   holeOf: HoleOf,
   taken: InRoomOf | null,
-  owns: (room: Room) => boolean,
+  isBought: (room: Room) => boolean,
   pillarOf: (n: number) => number,
   opened: DoorWall | null,
 ): Quad[] {
   const slabOf = (room: Room) =>
-    slab(pose, room, footprint(pose, room), holeOf(room), owns, slants);
+    slab(pose, room, footprint(pose, room), holeOf(room), isBought, slants);
   const cube = footprint(pose, CUBE);
   const lid =
     view.topmost === null

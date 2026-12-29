@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { Emptied } from '@/cube/entities/ledger';
@@ -5,6 +6,7 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   boardFacets,
+  boughtFirst,
   doorLeaf,
   DOORWAY_DEEP,
   faces,
@@ -16,7 +18,6 @@ import {
   type InRoomOf,
   isBeyond,
   isSameWall,
-  isViewers,
   landingsSeen,
   type Lots,
   lyingAt,
@@ -43,7 +44,9 @@ import {
   type Sign,
   signPost,
   signsSeen,
+  type Slanted,
   times,
+  turnsIn,
   type Vec3,
   type WithLots,
   withOpen,
@@ -84,11 +87,14 @@ import { roomLooks } from '../lib/room-look';
 
 type LookOf = (room: Room) => RoomLook;
 
+const rolled = maze(planted);
+const walls = mazeDoored(rolled);
+
 /**
  * The sign of each room on the eye's floor, null where it has none or the scene
- * has not resolved it yet.
+ * has not resolved it yet, and the slanted walls that say which room one is in.
  */
-export type WithSigns = { signOf: (room: Room) => Sign | null };
+export type WithSigns = Slanted & { signOf: (room: Room) => Sign | null };
 
 /** The setting of each room drawn, null where the scene has not resolved it yet. */
 export type Settings = { settingOf: (room: Room) => Setting | null };
@@ -110,6 +116,7 @@ type KnownOfRooms = Settings &
 export type Known = KnownOfRooms & NearPortals;
 
 export const NOTHING_KNOWN: KnownOfRooms = {
+  ...pick(walls, 'slants'),
   signOf: () => null,
   lyingIn: () => null,
   penIn: () => null,
@@ -156,9 +163,6 @@ export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;
-
-const rolled = maze(planted);
-const walls = mazeDoored(rolled);
 
 const pillarOf = (n: number): number => themeOf(n).pillar;
 
@@ -278,12 +282,12 @@ export async function build(
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const isOwn = (key: string) => isViewers(lots, key);
-  const owns = (room: Room) => isOwn(roomKey(room));
+  const isBought = (room: Room) => lots.sold.has(roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
-  const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
+  const slants = boughtFirst(walls.slants, turnsIn(lots));
+  const lookOf = roomLooks(pose, { ...walls, slants }, rolledTraits, lots);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
   const held = [...full.near, ...full.below].map((room) =>
@@ -311,12 +315,12 @@ export async function build(
         kept([
           ...faces(
             rolled,
-            walls.slants,
+            slants,
             pose,
             full,
             holeOf,
             taken,
-            owns,
+            isBought,
             pillarOf,
             opened,
           ),
@@ -360,6 +364,7 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
+    slants,
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
     penIn: (room) => pens.get(roomKey(room)) ?? null,
     pinIn: (room) => pins.get(roomKey(room)) ?? null,

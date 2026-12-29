@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import {
+  boughtFirst,
   type Cell,
   type DoorWall,
   isPortal,
@@ -10,10 +11,12 @@ import {
   type Slants,
   SLANTS_TOLD_BY,
   STRAIGHT,
+  type TurnOf,
 } from '@/cube/entities/world';
 
 import { floorPlan, type Laying } from '../../chart';
-import { aslantBy, UNSLANTED } from './aslant';
+import { type AslantAt, aslantBy, UNSLANTED } from './aslant';
+import type { Bought } from './bought';
 import { BOTH_HALVES, type Maze, type Stands } from './shown';
 
 /** Where the planted walls slant about `room`; undefined until as many are laid as it takes to tell. */
@@ -68,11 +71,28 @@ const aslantOn = onceKnown((room: Cell, isLaid: IsLaid, n: number) => {
   return slants === undefined ? slants : aslantBy(slants, here);
 });
 
-/** The planted maze on floor `n`, and whether all asked of it so far was laid. */
+/** A room is another object once any more are bought, so what is kept of it goes by the turns it was asked with. */
+const boughtAslantOn = onceKnown(
+  ({ x, y }: Bought, isLaid: IsLaid, n: number, turnOf: TurnOf) => {
+    const slants = slantsAbout({ n, x, y }, isLaid);
+    return slants && aslantBy(boughtFirst(slants, turnOf), { n, x, y });
+  },
+);
+
+/** A maze to draw, and the rooms bought in it. */
+export type MazeToDraw = Maze & {
+  /** What slanted walls make of a room somebody bought: all its buyer has. */
+  boughtAslantAt: AslantAt<Bought>;
+  /** Whether all asked of it so far was laid. */
+  isTold: () => boolean;
+};
+
+/** The planted maze on floor `n`, whose rooms were bought in the turns of `turnOf`. */
 export function mazeToDraw(
   n: number,
   isLaid: IsLaid,
-): Maze & { isTold: () => boolean } {
+  turnOf: TurnOf,
+): MazeToDraw {
   let isTold = true;
   const told = <Answer>(answer: Answer | undefined): Answer | undefined => {
     if (answer === undefined) isTold = false;
@@ -82,6 +102,8 @@ export function mazeToDraw(
     standsAt: (wall) => told(plantedAt(wall, isLaid)),
     halvesAt: (wall) => told(halvesAt(wall, isLaid)) ?? BOTH_HALVES,
     aslantAt: (room) => told(aslantOn(room, isLaid, n)) ?? UNSLANTED,
+    boughtAslantAt: (room) =>
+      told(boughtAslantOn(room, isLaid, n, turnOf)) ?? UNSLANTED,
     isTold: () => isTold,
   };
 }

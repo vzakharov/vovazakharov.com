@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
+  boughtFirst,
   type Pose,
   type Room,
   roomKey,
   type Sign,
+  stepped,
+  STEPS,
 } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
@@ -44,7 +49,13 @@ const [found] = rooms.flatMap((square) =>
 );
 assert.ok(found !== undefined);
 const { square, room } = found;
+/** The other room beside that corner. */
+const across = [STEPS[2], STEPS[3]]
+  .map((step) => stepped(square, step))
+  .find((beside) => roomKey(beside) !== roomKey(room));
+assert.ok(across !== undefined);
 const signs = {
+  ...pick(plantedWalls, 'slants'),
   signOf: (one: Room) => (roomKey(one) === roomKey(room) ? SIGN : null),
 };
 
@@ -70,5 +81,13 @@ describe('the sign of the room underfoot', () => {
       ...SIGN,
       at: { u: SIGN.at.u + east, v: SIGN.at.v + south },
     });
+  });
+
+  it('is another’s where the room across the corner was bought first', () => {
+    const slants = boughtFirst(plantedWalls.slants, (key) =>
+      key === roomKey(across) ? 1 : Infinity,
+    );
+    const pose = at(square, 0.1, 0.1);
+    assert.equal(signedBy(pose, { ...signs, slants }), null);
   });
 });

@@ -1,16 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 
 import { maze } from '../../maze';
-import { cellsFrom, type Room, roomKey, stepped, STEPS } from '../../room';
+import {
+  cellsFrom,
+  type InRoom,
+  type Room,
+  roomKey,
+  stepped,
+  STEPS,
+} from '../../room';
 import { wallsIn } from '../../setting';
 import {
+  boughtFirst,
   CORNERS,
   mazeDoored,
   opens,
   standsOn,
   throughCorners,
+  turnsIn,
 } from '../../wall';
+import type { SignMount } from './mount';
 import { lotMount, type Lots, lotSign, type Sign } from './sale';
 
 const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
@@ -50,6 +61,19 @@ const aslant = signs.filter(
   ({ sign: { facing } }) => facing.u !== 0 && facing.v !== 0,
 );
 
+/** The spot of the floor just before a sign of `room`, by the square it is in. */
+function beforeSign(room: Room, { at, facing }: SignMount): Room & InRoom {
+  const [u, v] = [at.u + facing.u * 0.01, at.v + facing.v * 0.01];
+  const [east, south] = [Math.floor(u), Math.floor(v)];
+  return {
+    ...room,
+    x: room.x + BigInt(east),
+    y: room.y + BigInt(south),
+    u: u - east,
+    v: v - south,
+  };
+}
+
 describe('a sign on a slanted wall', () => {
   it('hangs on the line of that wall and faces the room whose it is', () => {
     assert.ok(aslant.length > 10);
@@ -62,15 +86,7 @@ describe('a sign on a slanted wall', () => {
       const across = (Math.abs(at.u * 2 - 1) + Math.abs(at.v * 2 - 1)) / 2;
       const isPast = at.u < 0 || at.u > 1 || at.v < 0 || at.v > 1;
       if (!isPast) assert.ok(Math.abs(across - 0.5) < 1e-9);
-      const [u, v] = [at.u + facing.u * 0.01, at.v + facing.v * 0.01];
-      const [east, south] = [Math.floor(u), Math.floor(v)];
-      const before = standsOn(walls.slants, {
-        ...room,
-        x: room.x + BigInt(east),
-        y: room.y + BigInt(south),
-        u: u - east,
-        v: v - south,
-      });
+      const before = standsOn(walls.slants, beforeSign(room, sign));
       assert.equal(roomKey(before), roomKey(room));
       if (isPast) past += 1;
     }
@@ -240,5 +256,28 @@ describe('two rooms that share a corner’s floor', () => {
       assert.equal(kindOf(lots, first), 'yours');
       assert.equal(kindOf(lots, second), 'theirs');
     }
+  });
+
+  it('have the later’s sign off the corner that is the earlier’s, where it hung for sale', () => {
+    let moved = 0;
+    const beside = rooms.flatMap((room) =>
+      throughCorners(walls.slants, room).map((first) => [first, room] as const),
+    );
+    for (const [first, room] of beside) {
+      // Its sign is by the one way into it that is not bought.
+      const ways = besideOf(room).map((way) => [way, ME] as const);
+      const lots = lotsOf(...ways.slice(1), [first, ME]);
+      const sign = lotMount(walls, lots, room);
+      if (!sign.onPost) {
+        const slants = boughtFirst(walls.slants, turnsIn(lots));
+        const before = standsOn(slants, beforeSign(room, sign));
+        assert.equal(roomKey(before), roomKey(room));
+      }
+      const both = lotsOf(...ways.slice(1), [first, ME], [room, ME]);
+      assert.deepEqual(lotMount(walls, both, room), sign);
+      const without = lotMount(walls, lotsOf(...ways.slice(1)), room);
+      if (!isDeepStrictEqual(sign, without)) moved += 1;
+    }
+    assert.ok(moved > 0, 'some hang in the corner while it is theirs');
   });
 });

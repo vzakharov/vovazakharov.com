@@ -207,7 +207,7 @@ function shaft(
 
 /**
  * `room`'s slab over `area`, at its height in the eye's frame: its top is the
- * room's floor, owned where the viewer `owns` it, and its underside,
+ * room's floor, `owned` where the room `isBought`, and its underside,
  * `SLAB_THICK` of their sides lower, the ceilings of the four rooms beneath,
  * the hole coming out in the middle of one of them down a shaft. The
  * underside is drawn only where the eye can get under it: over its floor, or
@@ -219,7 +219,7 @@ export function slab(
   room: Room,
   area: Footprint,
   quarter: Quarter | null,
-  owns: (room: Room) => boolean,
+  isBought: (room: Room) => boolean,
   slants: Slants,
 ): Quad[] {
   const y = slabHeight(eye.n, room.n);
@@ -228,7 +228,7 @@ export function slab(
   const underneath = room.n < eye.n || (room.n === eye.n && gap !== null);
   return [
     ...dividedLevel(area, y, gap, room, slants, (one) =>
-      owns(one) ? 'owned' : 'floor',
+      isBought(one) ? 'owned' : 'floor',
     ),
     ...(gap === null ? [] : shaft(area, gap, y, deep, room)),
     ...(underneath ? QUARTERS : []).flatMap((q) =>

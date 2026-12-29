@@ -1,6 +1,7 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
 import {
+  boughtFirst,
   type Laid,
   maze,
   mazeDoored,
@@ -9,6 +10,7 @@ import {
   type RolledTraits,
   type Setting,
   traits,
+  type TurnOf,
 } from '@/cube/entities/world';
 
 /** The shower running in a room at a moment, in seconds since the epoch: its water's foot, and when it stops. */
@@ -40,4 +42,11 @@ export function sensed(showerIn: ShowerIn, showerFloor: number): Senses {
     showerIn,
     showerFloor,
   };
+}
+
+/** `senses` of a world where rooms are bought, `turnOf` answering as it stands at each call: whose a corner is goes by that. */
+export function amongBought(senses: Senses, turnOf: TurnOf): Senses {
+  const { walls } = senses;
+  const slants = boughtFirst(walls.slants, turnOf);
+  return { ...senses, walls: { ...walls, slants } };
 }

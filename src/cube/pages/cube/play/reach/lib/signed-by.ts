@@ -4,7 +4,6 @@ import {
   type Signed,
   standsOn,
 } from '@/cube/entities/world';
-import { plantedWalls } from '@/cube/features/player';
 
 import type { WithSigns } from '../../../room';
 
@@ -12,8 +11,11 @@ import type { WithSigns } from '../../../room';
  * The room whose floor a body at `pose` is on, and its sign: past a slanted
  * wall that is not its square's own room.
  */
-export function signedBy(pose: Pose, { signOf }: WithSigns): Signed | null {
-  const { n, x, y } = standsOn(plantedWalls.slants, pose);
+export function signedBy(
+  pose: Pose,
+  { signOf, slants }: WithSigns,
+): Signed | null {
+  const { n, x, y } = standsOn(slants, pose);
   const room = { n, x, y };
   const sign = signOf(room);
   return sign && { room, sign };

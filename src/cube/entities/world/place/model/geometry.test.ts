@@ -47,14 +47,14 @@ const holedTo =
 
 const nobody = (): boolean => false;
 const noPillars = (): number => 0;
-const mine = (room: Room): boolean => roomKey(room) === '2/1/0';
+const bought = (room: Room): boolean => roomKey(room) === '2/1/0';
 
 /** The faces of what an eye at `pose` sees, holes by `holeOf`. */
 const facesAt = (
   pose: Pose,
   holeOf: HoleOf,
   taken: InRoomOf | null = null,
-  owns: (room: Room) => boolean = nobody,
+  isBought: (room: Room) => boolean = nobody,
 ): Quad[] =>
   faces(
     rolled,
@@ -63,7 +63,7 @@ const facesAt = (
     withBelow(sight(pose, 24, walls), holeOf),
     holeOf,
     taken,
-    owns,
+    isBought,
     noPillars,
     null,
   );
@@ -103,7 +103,7 @@ describe('faces', () => {
 
   it('draws a bought room’s floor owned, and only its floor', () => {
     const pose = at({ n: 2, x: 1n, y: 0n });
-    const owned = facesAt(pose, holedTo(3), null, mine).filter(
+    const owned = facesAt(pose, holedTo(3), null, bought).filter(
       (quad) => quad.surface === 'owned',
     );
     assert.ok(owned.length > 0);

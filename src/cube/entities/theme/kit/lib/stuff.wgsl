@@ -2,6 +2,7 @@
 // draws its own walls, floor and ceiling and hands every other kind here.
 
 import super::core::{Surf, Material, ROOM, toSides, wayOut, cutCorner, givenThrough, embossed, polished, matte, glowing, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
+import super::luma::luma;
 import super::walls::{cornerAt, slantStands, toHalves, toSlant};
 import package::gpu::shared::shader::hash::{valueNoise, fbm, unitOf, hashOf, cellHash};
 
@@ -20,6 +21,11 @@ fn joinsBeside(joined: u32, side: u32, end: u32) -> bool {
 /// suite: past the room's own slanted wall there, or in the room across.
 fn joinsAcross(joined: u32, corner: u32) -> bool {
   return extractBits(joined, corner + 8u, 1u) == 1u;
+}
+
+/// Whether the point's room, a bought one, is the viewer's.
+fn isViewers(bought: u32) -> bool {
+  return extractBits(bought, 12u, 1u) == 1u;
 }
 
 /// Metres from the point to where the suite of its room ends, `joined` saying,
@@ -92,12 +98,26 @@ fn toEndPast(s: Surf, joined: u32) -> f32 {
   return near;
 }
 
-/// A floor the viewer bought: `m` inside a border of the green their map
-/// marks the room in, lit from within so a dark room shows it too. Rooms that
-/// adjoin, as `joined` has them, have one border about them all.
-fn ownedMark(s: Surf, joined: u32, m: Material) -> Material {
-  let off = abs(toEnd(s, joined) - 0.16);
+/// A bought floor: `m` inside a border, lit from within so a dark room shows it
+/// too, one about all the rooms of its buyer that adjoin, as `bought` has them.
+/// The viewer's own is the green their map marks the room in, aglow; anybody
+/// else's a silver one just made out.
+fn ownedMark(s: Surf, bought: u32, m: Material) -> Material {
+  let off = abs(toEnd(s, bought) - 0.16);
   let line = 1.0 - smoothstep(0.045, 0.05, off);
+  if (!isViewers(bought)) {
+    // Lighter than a dark floor, darker than a pale one, or ice would hide it.
+    let isPale = luma(m.albedo) > 0.28;
+    let silver = select(0.65, 0.12, isPale) * vec3f(0.92, 0.97, 1.05);
+    let share = select(0.35, 0.6, isPale);
+    return
+      Material(
+        mix(m.albedo, silver, share * line),
+        m.emission + silver * (0.03 * line),
+        mix(m.gloss, 0.6, line),
+        m.relief,
+      );
+  }
   let halo = exp(-off * 9.0);
   let green = vec3f(0.19, 0.67, 0.16);
   return

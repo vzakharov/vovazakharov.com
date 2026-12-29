@@ -31,7 +31,7 @@ export type Aslant = {
 export const UNSLANTED: Aslant = { less: [], more: [] };
 
 /** What the slanted walls of a floor make of each room of it. */
-export type AslantAt = (room: Cell) => Aslant;
+export type AslantAt<R extends Cell = Cell> = (room: R) => Aslant;
 
 const cutAt = (square: Room, corner: Corner): AcrossCorner => {
   const keyOn = (side: Corner): string =>
