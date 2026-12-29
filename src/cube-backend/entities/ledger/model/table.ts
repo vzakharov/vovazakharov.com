@@ -30,7 +30,10 @@ export const entry = sqliteTable('entry', {
 export const drawn = sqliteTable('drawn', {
   /** The restroom it hangs in, by its key. */
   room: text().primaryKey(),
+  /** The player's own, which nobody is shown while there are others. */
   strokes: text({ mode: 'json' }).$type<Drawing>().notNull(),
+  /** Those that hang in their place, null where they hang themselves. */
+  redrawn: text({ mode: 'json' }).$type<Drawing>(),
 });
 
 // What only the server knows of a player.

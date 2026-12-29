@@ -19,6 +19,8 @@ import {
   penLyingIn,
   type PinSpot,
   pinSpotIn,
+  type RestroomClock,
+  restroomClockIn,
   type Welcome,
 } from '@/cube/features/decor';
 import { plantedWalls } from '@/cube/features/player';
@@ -43,6 +45,7 @@ export type RoomHeld = RoomEquipped &
     find: Find | null;
     pen: LyingPen | null;
     pin: PinSpot | null;
+    clock: RestroomClock | null;
   };
 
 /** How many rooms are kept, at some 20 KB each: many times what is in sight at once. */
@@ -78,6 +81,7 @@ export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
     find,
     pen: penLyingIn(setting, find, welcome),
     pin: pinSpotIn(setting),
+    clock: restroomClockIn(setting),
   };
   tellHeld(held);
   return held;

@@ -18,6 +18,8 @@ import { type Linked, type Named, throughBarrel } from './checks.ts';
 import { exportName, generatedOf } from './link.ts';
 import { placeImport } from './placement.ts';
 
+// test-reads: .prettierrc.json scripts/prettier-wesl.ts
+
 /** What every generated module builds its piece with. */
 const FACTORY: Named = {
   file: 'src/gpu/shared/shader/wgsl.ts',

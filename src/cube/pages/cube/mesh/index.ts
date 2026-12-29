@@ -4,6 +4,7 @@
  * there are is said by `room`; drawing them is `painter`'s.
  */
 
+export { cellOf, columnAndRow } from './lib/cell';
 export { LENS_STAGE } from './lib/lens-stage.shader.generated';
 export {
   type FloorRange,
@@ -19,6 +20,7 @@ export {
   type BoardTextures,
   boardTexturesOn,
   type HungBoards,
+  type Pictured,
   type Texturing,
   type WithBoards,
 } from './ui/board-textures';

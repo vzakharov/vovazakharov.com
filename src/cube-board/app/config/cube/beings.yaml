@@ -119,7 +119,6 @@ items:
     box: [12938, 8690, 380, purple]
     icon: 🔢
     text: 'Rooms are lettered along a line that winds through the floor, each by where it would stand had the maze never been bent. Rooms the bends squeeze into one spot share letters: DEX, DEX 2, up to 12 so far. The unbending and the numbers were Vova’s idea'
-    fresh: true
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]

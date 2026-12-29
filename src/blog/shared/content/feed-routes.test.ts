@@ -8,6 +8,8 @@ import { LOCALES } from '@/kernel/shared/i18n/locales';
 
 import { collectionsForSite, feedRoutes } from './collections.ts';
 
+// test-reads: sites/*/app/**/route.ts
+
 const SITES_DIR = path.join(import.meta.dirname, '../../../../sites');
 
 /** `sites/<site>/app<route>/route.ts` for every feed the registry names. */

@@ -1,10 +1,11 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
+import { drawnWhen, type Pinned } from '@/cube/entities/ledger';
 
 /** What is drawn on a sheet: `[]` for a blank one. */
 export type WithDrawing = { drawing: Drawing };
 
-/** The drawing `pinned` at a moment in the restroom of key `room`; null while the page has not got it yet. */
-export type DrawingOf = (room: string, pinned: number) => Drawing | null;
+/** What is drawn on the sheet `pinned` in the restroom of key `room`; null while the page has not got it yet. */
+export type DrawingOf = (room: string, pinned: Pinned) => Drawing | null;
 
 /**
  * What this page's player has just pinned, by the key of its restroom: theirs
@@ -17,11 +18,10 @@ export const ASKED_AGAIN_AFTER = 10_000;
 
 /**
  * The drawings on the restrooms' walls, each taken out of `hung` or asked for
- * by `drawnIn` the first time it is looked for and kept from then on: one hung
- * there never changes, though another may hang in its place once whoever drew it
- * is forgotten. `drawnIn` answers null where the world cannot say now, and is
- * asked again a while later; it rejects of what must not be, which `onError`
- * hears.
+ * by `drawnIn` the first time it is looked for and kept until it is redrawn, or
+ * another hangs in its place. `drawnIn` answers null where the world cannot say
+ * now, and is asked again a while later; it rejects of what must not be, which
+ * `onError` hears.
  */
 export function openDrawings(
   drawnIn: (room: string) => Promise<Drawing | null>,
@@ -29,20 +29,21 @@ export function openDrawings(
   now: () => number,
   { hung }: Partial<WithHung> = {},
 ): DrawingOf {
-  type Held = { pinned: number; drawing: Drawing | null; askAt: number };
+  type Held = { when: number; drawing: Drawing | null; askAt: number };
   const held = new Map<string, Held>();
   return (room, pinned) => {
     const known = held.get(room);
-    const isSame = known?.pinned === pinned;
+    const when = drawnWhen(pinned);
+    const isSame = known?.when === when;
     if (isSame && known.drawing !== null) return known.drawing;
     const own = hung?.get(room);
-    if (own !== undefined) {
-      hung?.delete(room);
-      held.set(room, { pinned, drawing: own, askAt: Infinity });
+    hung?.delete(room);
+    if (own !== undefined && pinned.redrawn === undefined) {
+      held.set(room, { when, drawing: own, askAt: Infinity });
       return own;
     }
     if (isSame && now() < known.askAt) return null;
-    const asked: Held = { pinned, drawing: null, askAt: Infinity };
+    const asked: Held = { when, drawing: null, askAt: Infinity };
     held.set(room, asked);
     drawnIn(room)
       .then((drawing) => {

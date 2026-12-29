@@ -49,6 +49,9 @@ const BY_WRITING = 7;
 /** And how many with anything else one may put a pen down on: five times as many. */
 const ANYWHERE = 5 * BY_WRITING;
 
+/** And how many with a mirror: few have made their face up here, and one floor is all bathrooms. */
+const BY_MIRRORS = 100;
+
 /** How wide a top is at the least for a pen to be put down on it: any of them can be, with as much again to spare. */
 const NARROWEST =
   2 * Math.max(...Object.values(PEN_SHAPES).map(({ wide }) => wide));
@@ -57,7 +60,7 @@ const NARROWEST =
  * What somebody writes at, or makes their face up at, and with what. Every kind
  * of pen costs the same, so these odds are set, beside those of what is `LOST`
  * and the kinds `strewn` on some floors, to have all of them about as common
- * over the whole cube.
+ * over the whole cube, except for the lipstick, which is a rarity.
  */
 const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
   desk: { kinds: often({ ballpoint: 3, pencil: 2 }), oneIn: BY_WRITING },
@@ -66,11 +69,11 @@ const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
     oneIn: BY_WRITING,
   },
   whiteboard: { kinds: ['marker'], oneIn: 3 },
-  mirror: { kinds: ['lipstick'], oneIn: BY_WRITING },
-  sinks: { kinds: ['lipstick'], oneIn: BY_WRITING },
+  mirror: { kinds: ['lipstick'], oneIn: BY_MIRRORS },
+  sinks: { kinds: ['lipstick'], oneIn: BY_MIRRORS },
 };
 
-/** What pens are lost anywhere else: there are so many mirrors that few lipsticks are. */
+/** What pens are lost anywhere else. */
 const LOST = often({
   ballpoint: 6,
   marker: 6,

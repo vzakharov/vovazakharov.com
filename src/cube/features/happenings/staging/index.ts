@@ -28,6 +28,7 @@ export { shower, showerIn } from './model/shower';
 export {
   type Act,
   type Chanced,
+  type FromRoom,
   type Happening,
   heard,
   type NearPortals,
@@ -37,6 +38,7 @@ export {
   type RoomSound,
   type Run,
   shown,
+  type Sounded,
   sounding,
   type Staging,
 } from './model/staging';

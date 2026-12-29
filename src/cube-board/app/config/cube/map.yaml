@@ -49,7 +49,7 @@ items:
     text: 'Rooms walked apart from rooms only seen, doors opened apart from doors only seen, the seen ones darker. A room only seen shows while the maze still joins it to one walked, so none is left loose on the map after the walls change'
   - id: map-marks
     type: sticky
-    updated: [2026-12-28T03:31:00.000Z, agent:cube]
+    updated: [2026-12-29T01:30:02.000Z, agent:cube]
     box: [11708, 5730, 380, green]
     icon: 🕹️
-    text: 'Marks: the hole down and the spot under the hole above, a drawing you pinned, a score of yours while its machine still stands and holds that game. The first two show only once you have stood in their rooms: finding the hole is the quest, and a glimpse must not give it away'
+    text: 'Marks: the hole down and the spot under the hole above, every restroom whose door you’ve opened, a drawing you pinned, a score of yours while its machine still stands and holds that game. The first two show only once you have stood in their rooms: finding the hole is the quest, and a glimpse must not give it away'

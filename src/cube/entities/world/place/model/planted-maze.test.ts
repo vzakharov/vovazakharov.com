@@ -69,7 +69,9 @@ describe('the planted maze', () => {
     const walks = await Promise.all(
       [3, 4, 5, 6, 7].map(async (n) => {
         const { landing, exit } = await endsOn(n);
-        return steps(walls, landing, exit);
+        const walk = steps(walls, landing, exit);
+        assert.ok(walk !== null, `no way out of floor ${n}`);
+        return walk;
       }),
     );
     assert.deepEqual(

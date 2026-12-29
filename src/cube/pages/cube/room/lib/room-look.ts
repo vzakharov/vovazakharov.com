@@ -11,20 +11,8 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
-import type { RoomLook } from '../../mesh';
+import { cellOf, type RoomLook } from '../../mesh';
 import { roomStateOf } from './room-state';
-
-/** How many low bits of a room's place a vertex carries on each axis. */
-const CELL_BITS = 6n;
-const CELL_MASK = (1n << CELL_BITS) - 1n;
-
-/**
- * The place of a room on its floor as a vertex holds it: the low bits of its
- * column, then of its row a byte up. A pattern drawn across rooms repeats
- * every 64 of them, farther than an eye sees.
- */
-export const cellOf = ({ x, y }: Room): number =>
-  Number(x & CELL_MASK) | (Number(y & CELL_MASK) << 8);
 
 /** Which of the rooms around one are its suite's, as a vertex holds it: by side, then by corner. */
 const joinedBits = ({ beside, across }: Joined): number =>

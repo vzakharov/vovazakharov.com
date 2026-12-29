@@ -23,14 +23,14 @@ const SEED_BITS = 64;
 /** The maze a new world starts with, until another is picked. */
 const FIRST_MAZE = 0;
 
-/** Steps through open walls from `from` to `to`, both on one small floor. */
-export function steps(walls: Walls, from: Room, to: Room): number {
+/** Steps through open walls from `from` to `to`, both on one small floor, null where a restroom's door is in the way. */
+export function steps(walls: Walls, from: Room, to: Room): number | null {
   let step = 0;
   for (const ring of ringsFrom(walls, from)) {
     if (ring.some((room) => roomKey(room) === roomKey(to))) return step;
     step += 1;
   }
-  throw new Error(`${roomKey(to)} is not reachable from ${roomKey(from)}`);
+  return null;
 }
 
 /**

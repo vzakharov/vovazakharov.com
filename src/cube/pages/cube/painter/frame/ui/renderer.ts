@@ -198,6 +198,7 @@ export async function createRenderer(
       hour,
       handLight,
       absorbed,
+      lamps,
       stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');
@@ -213,7 +214,13 @@ export async function createRenderer(
       const throughFloor = typeof lens === 'number';
       const lensOutside = throughFloor ? null : lens;
       const clock = { seconds, hour };
-      const state = { fire, handLight, absorbed, outside: lensOutside };
+      const state = {
+        fire,
+        handLight,
+        absorbed,
+        lamps,
+        outside: lensOutside,
+      };
       const framing = { ...clock, ...state };
       device.queue.writeBuffer(
         wholeUniforms.buffer,

@@ -29,6 +29,8 @@ import { openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
+// test-reads: none -- a browser and a build, only when run
+
 /** The vova static export `/island` is served from. */
 export const VOVA_EXPORT = path.join(REPO_ROOT, 'sites/vova/out');
 

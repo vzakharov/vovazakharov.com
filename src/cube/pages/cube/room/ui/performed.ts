@@ -1,22 +1,20 @@
-import type { Clock } from '@/nature/shared/lib/seen';
-
-import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 
+import type { Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import type { DrawingOf } from '../../paper';
+import { openSheets } from '../../pinned';
 import type { Mesh, Meshed } from './cube-mesh';
-import { type Bearing, goingOn, type Heard } from './going-on';
+import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
 
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
 export type Played = Meshed & { lenses: ReadonlySet<number> };
 
 /** One instant of the rooms, and what is in them for it besides their own goings-on. */
 type Instant = Bearing &
-  AtEpoch & {
-    clock: Clock;
+  Moment & {
     among: readonly Quad[];
     walkers: readonly Quad[];
     badges: readonly Badge[];
@@ -35,25 +33,30 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds.
+ * those `drawingOf` gives, and answers with its sounds and its lamps.
  */
 export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   /** The plaques and drawings hung there, by their key, and the mesh they are of. */
   let hung: { mesh: Mesh; key: string } | null = null;
   /** Whether it holds moving quads, to drop once an instant has none. */
   let isMoving = false;
+  const sheets = openSheets();
   return (
     { mesh, lenses }: Played,
     { clock, epochMs, among, walkers, badges, ...bearing }: Instant,
-  ): Heard[] => {
+  ): Lamplit & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
-    const pinned = mesh.pinned(bearing.world, drawingOf);
+    const { world } = bearing;
+    const { lamps, ...pinned } = mesh.pinned(
+      { world, epochMs, drawingOf },
+      sheets,
+    );
     const key = `${plaques.key}#${pinned.key}`;
     if (hung?.mesh !== mesh || hung.key !== key) {
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
       hung = { mesh, key };
     }
-    const { quads, heard } = goingOn(mesh, clock, bearing);
+    const { quads, heard } = goingOn(mesh, { clock, epochMs }, bearing);
     const shown = [...among, ...quads, ...cords].filter(({ room }) =>
       lenses.has(room.n),
     );
@@ -66,7 +69,7 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
       );
       isMoving = moves;
     }
-    return heard;
+    return { heard, lamps };
   };
 }
 

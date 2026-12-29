@@ -16,6 +16,9 @@ import {
  */
 export const DEEPEST_FLOOR = 66;
 
+/** How far down floor `n` is, 0 the first and 1 the deepest. */
+export const depthOf = (n: number): number => (n - 1) / (DEEPEST_FLOOR - 1);
+
 const placeKey = roll.key({ n: roll.int, x: roll.big, y: roll.big });
 const levelKey = roll.key({
   n: roll.int,
@@ -66,12 +69,8 @@ const Bent = roll.struct({
 
 /** Rolled under the world's number, whichever maze is picked for it. */
 const Fixed = roll.struct({
-  // Where the search of a block of rooms for its restroom starts, and half its
-  // stride.
-  restroom: roll.over(
-    placeKey,
-    roll.struct({ from: roll.word(), by: roll.word() }),
-  ),
+  // Whether a dead end is a restroom: the lower, the likelier.
+  restroomChance: roll.over(placeKey, roll.uniform(0, 1)),
   // Where the family of head `head` of floor `n` leads during period `epoch`:
   // its active floor, and the member arrived at there.
   portal: roll.struct({

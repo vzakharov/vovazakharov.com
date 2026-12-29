@@ -134,7 +134,7 @@ export async function openRoomPictures(
       fires,
       badges,
     } = isLive ? beings.draw(mesh, lenses, known) : NO_BEINGS;
-    perform(staged, {
+    const { lamps } = perform(staged, {
       ...known,
       clock,
       world: world.altered(),
@@ -158,6 +158,7 @@ export async function openRoomPictures(
       absorbed: 0,
       through: null,
       fire: litFrom(pose, fires),
+      lamps,
       clear: airAt(pose.n),
       detail: 1,
       waking: false,

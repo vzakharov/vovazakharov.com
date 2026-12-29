@@ -14,13 +14,16 @@
 #   scripts/vet.sh built          the checks that read the exports on disk
 #   scripts/vet.sh local          the checks that read the branch's history
 #   scripts/vet.sh probe          the game's probe build of vova
-#   scripts/vet.sh tests <k>/<n>  the k-th of n shards of the test suite
+#   scripts/vet.sh tests <k>/<n>  the k-th of n shards of the tests the branch
+#                                 can affect, or with VET_TESTS=all of them all
 #   scripts/vet.sh meadow <k>/<n> the k-th of n shards of the game's tests
 #   scripts/vet.sh play <screen> <plays>  those plays of the game, on that screen
 #
 # `meadow` runs only when `VET_MEADOW=1` asks, the bare run passing it on as
 # the workflow's `meadow` input; `probe` and `play` run by hand, their jobs
-# commented out in vet.yml while the plays are cut down.
+# commented out in vet.yml while the plays are cut down. `VET_TESTS=all` on the
+# bare run is passed on too, as the `tests` input: every test, whatever the
+# branch reaches.
 #
 # `lint` and `typecheck` write the route types with `next typegen` rather than
 # wait on a build — safe only in a tree no build shares
@@ -56,6 +59,18 @@ logged() {
   fi
 }
 
+# Says how many of the game's tests the branch can affect and this run leaves
+# out. The jobs that skip them pass, so nobody reads it there.
+meadow_left_out() {
+  local reached
+  # shellcheck source=scripts/lib/test-files.sh
+  source scripts/lib/test-files.sh
+  reached=$(changed_files | affected_tests 2>/dev/null | grep -cE "$MEADOW")
+  if [ "$reached" -gt 0 ]; then
+    printf 'vet: %d of the mushroom meadow'\''s tests, which this branch can affect, are left out; VET_MEADOW=1 runs them\n' "$reached"
+  fi
+}
+
 # The bare run: dispatches `.github/workflows/vet.yml` on the current branch,
 # runs the `local` phase while it runs, and waits for it, printing a failed
 # run's job logs and any run's warnings. The run vets the branch as GitHub has
@@ -78,9 +93,12 @@ dispatched() {
       --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$head\") | .databaseId"
   }
   before=$(runs) || exit 1
-  gh workflow run vet.yml --ref "$branch" -f meadow="$([ "${VET_MEADOW:-}" = 1 ] && echo true || echo false)" >/dev/null || exit 1
+  gh workflow run vet.yml --ref "$branch" \
+    -f meadow="$([ "${VET_MEADOW:-}" = 1 ] && echo true || echo false)" \
+    -f tests="$([ "${VET_TESTS:-}" = all ] && echo all || echo affected)" >/dev/null || exit 1
 
   scripts/vet.sh local || status=1
+  [ "${VET_MEADOW:-}" = 1 ] || meadow_left_out
 
   for _ in $(seq 60); do
     run=$(runs | grep -vxF -e "$before" -e '' | head -n1) && [ -n "$run" ] && break
@@ -150,7 +168,10 @@ case "$phase" in
   lint) logged typegen pnpm typegen && lint_shard "$2" ;;
   typecheck) logged typegen pnpm typegen && { pnpm -s typecheck || status=1; } ;;
   probe) logged probe env NEXT_PUBLIC_MUSHROOM_PROBE=1 pnpm build vova ;;
-  tests) TEST_SHARD="$2" pnpm -s test:all || status=1 ;;
+  tests)
+    if [ "${VET_TESTS:-}" = all ]; then picks=all; else picks=affected; fi
+    TEST_SHARD="$2" scripts/vet-test.sh "$picks" || status=1
+    ;;
   meadow) TEST_SHARD="$2" pnpm -s test:meadow || status=1 ;;
   play) pnpm -s play:mushrooms --no-build --screens "$2" --plays "$3" || status=1 ;;
 esac

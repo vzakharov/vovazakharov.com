@@ -1,0 +1,17 @@
+{
+  "pr": 335,
+  "verdicts": [
+    {
+      "comment": 5080069421,
+      "about": "Paint a pinned sheet's first picture in the worker, and hang it once it arrives",
+      "verdict": 0.9,
+      "why": "Taken (\"yes\"), and carried a step further: the painting could start before the sheet is seen, as the restroom's door begins to open, so that the wall need not be bare meanwhile, which the proposal had counted as its cost."
+    },
+    {
+      "comment": 5080964487,
+      "about": "Hold every lamp's own stutter to three flashes a second",
+      "verdict": 0.7,
+      "why": "\"ok\" to the reply that did only the proposal's smaller step, no stutter in a restroom with a drawing up, and left the limit on every floor's lamps to the operator. The danger was real; the change proposed for all floors was not asked for."
+    }
+  ]
+}
