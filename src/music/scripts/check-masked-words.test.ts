@@ -13,6 +13,8 @@ import { describe, it } from 'node:test';
 
 import { runTsxScript } from '@/kernel/scripts/lib/tsx-script';
 
+// test-reads: src/music/scripts/check-masked-words.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'check-masked-words.ts');
 
 function run(markdown: string) {

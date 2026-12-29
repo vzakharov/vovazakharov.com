@@ -11,6 +11,8 @@ import { ALL_TEN, play } from '../../game/index.test-only';
 import { settled } from './keeping';
 import { type Kept, KEPT_VERSION, KeptSchema, readKept } from './kept-record';
 
+// test-reads: src/mushrooms/pages/mushrooms/record/model/kept-record.schema.json
+
 const SEED = 5;
 /** Past the shower tapped at 6 s, so a spore sown then lies on. */
 const SETTLED_AT = 20_000;

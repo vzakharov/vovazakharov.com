@@ -16,6 +16,8 @@ import { GENERATED_DIR } from '@/kernel/shared/config/index.node-safe';
 
 import { isDocumentFile } from '@/blog/shared/content/index.node-safe';
 
+// test-reads: sites/*/public/**
+
 const FRONTMATTER = /^---\n[\S\s]*?\n---\n/;
 
 function markdownFiles(dir: string): string[] {
