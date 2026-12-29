@@ -148,9 +148,6 @@ export async function openTab(
   };
 }
 
-<<<<<<< HEAD
-const capturedSchema = z.object({ data: z.string() });
-=======
 /** Takes a page to `url`, resolving once it has loaded. */
 export async function visit({ on, send }: Talking, url: string): Promise<void> {
   const loaded = new Promise((resolve) => {
@@ -160,8 +157,7 @@ export async function visit({ on, send }: Talking, url: string): Promise<void> {
   await loaded;
 }
 
-const Captured = z.object({ data: z.string() });
->>>>>>> origin/main
+const capturedSchema = z.object({ data: z.string() });
 
 /** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
 export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
