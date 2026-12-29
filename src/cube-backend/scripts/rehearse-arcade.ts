@@ -124,6 +124,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const [coin] = await machinesTo(watches);
   assert.equal(coin?.seat, 'coin', 'who comes late is told of the play first');
 
+  // The first may have the machine ask about their score, which the second leaves unanswered.
+  await plays.press('KeyE');
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).at(-1)?.seat === 'free',

@@ -33,7 +33,8 @@ speed as the player left the machine, where a page that takes over ten
 seconds to draw a frame loses its connection, so the watcher never
 heard that the machine was free: it now stays slowed. And it waits by
 the game's own time, as the score's does, since a slow machine drew too
-few frames for a single move to be played.
+few frames for a single move to be played. With a score to their name
+the player gets up twice, as the machine asks about it the first time.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
