@@ -8,18 +8,19 @@ that deploys, so what it leaves out has to be what cannot break.
 Vet and `pnpm test` now pick tests by one selector, which follows
 imports from each test through aliases and barrels, and drops a change
 to comments alone. A file that reads the tree or spawns a script names
-what it reads in a `test-reads` comment, and a test reaching one that
-does not always runs. A change to the lockfile, the tsconfig or the
+what it reads in a `test-reads` comment; a test reaching one that has
+none always runs. In vet a change to the lockfile, a tsconfig or the
 runner runs everything, as does a branch with no merge base. Vitest's
-`--changed` was passed over: it is as blind to such reads, and would
-have meant migrating every test.
+`--changed` is as blind to such reads, and would have meant migrating
+every test.
 
 The whole suite runs on `main` after each merge, beside the deploy, to
 catch a declaration that is wrong; `VET_TESTS=all` asks for it earlier.
 
-The slowest tests got cheaper with their claims kept, the lint rules'
-by no longer loading TypeScript's own libraries in every case, and
-every vet job has a timeout, after one hung for 25 minutes.
+The slowest tests got cheaper: the lint rules' no longer load
+TypeScript's own libraries in every case, and the hunt's and the rivers'
+take fewer samples. Every vet job has a timeout, after one hung for 25
+minutes.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
