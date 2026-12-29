@@ -39,7 +39,8 @@ fn sconceWash(at: vec2f) -> f32 {
 }
 
 /// Pleated velvet over a walnut dado with a brass rail, a wall light either
-/// end of the wall and a strip of light where it meets the carpet.
+/// end of the wall, or in the middle of a slanted one, and a strip of light
+/// where it meets the carpet.
 fn draped(s: Surf) -> Material {
   let h = s.p.y;
   let fold = 0.5 + 0.5 * sin(s.uv.x * 57.0 + 1.4 * sin(h * 1.3 + s.uv.x * 3.0));
@@ -53,8 +54,7 @@ fn draped(s: Surf) -> Material {
   let brass = vec3f(0.55, 0.36, 0.08);
   let strip = band(h, 0.045, 0.014);
   let warm = vec3f(1.0, 0.55, 0.2);
-  let run = alongWall(s);
-  let near = vec2f(abs(min(run, ROOM.x - run) - SCONCE.x), h - SCONCE.y);
+  let near = vec2f(abs(fromPair(s, SCONCE.x)), h - SCONCE.y);
   let shade = inside(roundBox(near, vec2f(0.06, 0.09), 0.02));
   var albedo = mix(mix(velvet, walnut, dado), brass, max(rail, shade));
   let wash = sconceWash(near) * 3.0 + exp(-max(h - 0.045, 0.0) * 9.0) * 1.2;

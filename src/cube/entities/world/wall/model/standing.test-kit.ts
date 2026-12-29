@@ -3,7 +3,7 @@ import {
   CORNER_AT,
   HALVES,
   SIDE_MIDDLE,
-  type Slants,
+  type Slanted,
   turnedCorner,
 } from './corner';
 import { opens, type Walls } from './walls';
@@ -18,7 +18,7 @@ type PointParams = { u: number; v: number };
 
 /** The walls that stand within `reach` rooms of `eye`, straight and slanted, in rooms from the corner of its own. */
 export function standing(
-  walls: Walls & { slants: Slants },
+  walls: Walls & Slanted,
   eye: Room,
   reach: number,
 ): Stretch[] {

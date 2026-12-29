@@ -21,17 +21,17 @@ import {
   type Cut,
   halfAt,
   SIDE_MIDDLE,
-  type Slants,
+  type Slanted,
   turnedCorner,
 } from '../../wall';
 import type { Placed } from './frame';
 import { halfWay, isPosted, setBack, slantWay, waysAt } from './joint';
 
 /** The square of a floor a room fills but for its cut corners, where it is in the eye's frame, and the floor's slants. */
-export type Square = InRoomOf & { placed: Placed; slants: Slants };
+export type Square = InRoomOf & Slanted & { placed: Placed };
 
 /** An end of a wall's face: the point the wall ends on, and how far from it the face does. */
-type End = { at: InRoom; back: number };
+type End = { at: InRoom; heldBack: number };
 
 /**
  * The face of a wall `half` thick either side of the line between `from` and
@@ -53,7 +53,7 @@ function sheet(
     origin[1],
     origin[2] + (at.v + south * on + east * half) * roomSide,
   ];
-  const [start, end] = [along(from, from.back), along(to, -to.back)];
+  const [start, end] = [along(from, from.heldBack), along(to, -to.heldBack)];
   return face(
     start,
     [end[0] - start[0], 0, end[2] - start[2]],
@@ -83,10 +83,10 @@ export function halvesOn(square: Square, side: Corner): Quad[] | null {
   if (ways === null && standing.length === corners.length) return null;
   return standing.flatMap((corner) => {
     const way = halfWay(side, corner);
-    const tip: End = { at: CORNER_AT[corner], back: 0 };
+    const tip: End = { at: CORNER_AT[corner], heldBack: 0 };
     const middle = (turn: 'clockwise' | 'back'): End => ({
       at: SIDE_MIDDLE[side],
-      back: setBack(ways ?? [way], way, turn, WALL_HALF),
+      heldBack: setBack(ways ?? [way], way, turn, WALL_HALF),
     });
     /** The faces on either hand of whoever walks from the middle to the tip. */
     const [right, left] =
@@ -115,7 +115,7 @@ export function slantsIn(square: Square): Quad[] {
     const next = turnedCorner(corner, 1);
     const end = (side: Corner, turn: 'clockwise' | 'back'): End => ({
       at: SIDE_MIDDLE[side],
-      back: setBack(
+      heldBack: setBack(
         waysAt(slants, room, side) ?? [],
         slantWay(side, corner),
         turn,
@@ -168,7 +168,7 @@ export function postsIn(square: Square, half: number): Quad[] {
       off(side, -half, half),
       off(side, half, half),
       off(side, half, 0),
-    ].map((at): End => ({ at, back: 0 }));
+    ].map((at): End => ({ at, heldBack: 0 }));
     return round.flatMap((from, nth) => {
       const to = round[nth + 1];
       return to === undefined ? [] : [sheet(square, from, to, 0, room, 'trim')];

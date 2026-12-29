@@ -1,6 +1,6 @@
 // `remembered.ts` adds this floor's light and lens, `lamps()` among them.
 
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, alongWall, shortOfDoorway, Material, matte, polished, glowing, embossed};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, Surf, alongWall, shortOfDoorway, Material, matte, polished, glowing, embossed, fitsWall};
 import package::gpu::shared::shader::hash::{mix32, unitOf, valueNoise, fbm};
 import package::cube::entities::theme::kit::lib::finish::{plaster, carpet, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
@@ -90,7 +90,10 @@ fn unsure(s: Surf) -> Material {
       vec3f(0.4, 0.33, 0.27),
       clamp(face + 0.6 * shoulders, 0.0, 1.0),
     );
-  let hung = step(unitOf(mix32(wall ^ 0x167u)), 0.75);
+  let hung =
+    step(unitOf(mix32(wall ^ 0x167u)), 0.75) * f32(
+      fitsWall(s, middle.x, half.x),
+    );
   paper = mix(paper, vec3f(0.1, 0.06, 0.03), within(frame, 0.004) * hung);
   paper = mix(paper, photo, glass * hung);
 
@@ -99,10 +102,13 @@ fn unsure(s: Surf) -> Material {
       0.25 + 0.4 * unitOf(mix32(wall ^ 0x169u)),
       1.1 + 1.1 * unitOf(mix32(wall ^ 0x16au)),
     );
-  let q =
-    vec2f(along - shortOfDoorway(0.8, size.x, unitOf(mix32(wall ^ 0x168u))), y);
+  let entry = shortOfDoorway(0.8, size.x, unitOf(mix32(wall ^ 0x168u)));
+  let q = vec2f(along - entry, y);
   let leaf = boxAway(q, size);
-  let doorway = within(leaf, 0.004) * step(0.35, unitOf(mix32(wall ^ 0x16bu)));
+  let doorway =
+    within(leaf, 0.004)
+      * step(0.35, unitOf(mix32(wall ^ 0x16bu)))
+      * f32(fitsWall(s, entry, size.x));
   let knobAt =
     vec2f(
       (unitOf(mix32(wall ^ 0x16cu)) - 0.5) * 1.6 * size.x,

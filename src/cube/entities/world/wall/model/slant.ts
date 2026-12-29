@@ -22,11 +22,13 @@ import {
 } from './corner';
 import { opens, type Walls } from './walls';
 
+/** A floor some of whose rooms are restrooms. */
+export type WithRestrooms = { isRestroom: (room: Room) => boolean };
+
 /** What a floor's slanted walls are worked out from, besides its walls. */
-type Kept = {
+type Kept = WithRestrooms & {
   /** Whether a door is in one of `room`'s walls, which then stays as it is. */
   hasDoor: (room: Room) => boolean;
-  isRestroom: (room: Room) => boolean;
 };
 
 /** What the slanted walls make of the point where four rooms meet. */

@@ -11,9 +11,8 @@ import {
   type Quarter,
   quarterAt,
   QUARTERS,
-  SIDE_MIDDLE,
+  slantLine,
   type Slants,
-  turnedCorner,
   under,
 } from '../../wall';
 import { type Footprint, slabHeight } from './frame';
@@ -111,10 +110,7 @@ function cutPatches(
   clear: number,
 ): { body: Patch[]; past: Patch } {
   const at = CORNER_AT[corner];
-  const [from, to] = [
-    SIDE_MIDDLE[corner],
-    SIDE_MIDDLE[turnedCorner(corner, 1)],
-  ];
+  const [from, to] = slantLine(corner);
   const aslant = between(from, to, 0.5);
   const inner = between(CENTRE, at, 2 * clear);
   return {

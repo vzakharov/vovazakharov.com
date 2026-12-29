@@ -14,11 +14,11 @@ import {
   wallAcross,
   wallFrame,
 } from '../../room';
-import { type Slants, STRAIGHT } from './corner';
+import { type Slanted, STRAIGHT } from './corner';
 import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
 import { restroomIn } from './restroom';
-import { slantsOf } from './slant';
+import { slantsOf, type WithRestrooms } from './slant';
 import { eastKind, southKind } from './wall-kinds';
 import { mazeWalls, type Walls } from './walls';
 
@@ -27,10 +27,7 @@ export type Doors = { isDoor: (wall: DoorWall) => boolean };
 export type Doored = Walls & Doors;
 
 /** A floor's walls and doors, which of its rooms are restrooms, and where its walls slant. */
-export type Laid = Doored & {
-  isRestroom: (room: Room) => boolean;
-  slants: Slants;
-};
+export type Laid = Doored & WithRestrooms & Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
 export function wallsAround(

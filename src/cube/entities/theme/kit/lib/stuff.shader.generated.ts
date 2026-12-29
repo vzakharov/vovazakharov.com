@@ -4,6 +4,7 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
+import { WALLS } from './walls.shader.generated';
 
 export const STUFF = wgsl(
   'cube/entities/theme/kit/lib/stuff',
@@ -13,21 +14,66 @@ fn painted(s: Surf, fallback: vec3f) -> vec3f {
   return select(fallback, s.paint, dot(s.paint, vec3f(1.0)) > 0.0);
 }
 
-/// Metres from the point to where the suite of its room ends, \`joined\` having
-/// a bit for each room around that is of it: through side \`n\` bit \`n\`, across
-/// corner \`n\`, between that side and the next, bit \`n + 4\`.
+/// Whether the floor through half of side \`side\` of the point's room, the one
+/// at its north or west end (\`end\` 0) or the other (1), is of its suite.
+fn joinsBeside(joined: u32, side: u32, end: u32) -> bool {
+  return extractBits(joined, side + 4u * end, 1u) == 1u;
+}
+
+/// Whether the floor across corner \`corner\` of the point's room is of its
+/// suite: past the slanted wall there, its own or of the room across.
+fn joinsAcross(joined: u32, corner: u32) -> bool {
+  return extractBits(joined, corner + 8u, 1u) == 1u;
+}
+
+/// Metres from the point to where the suite of its room ends, \`joined\` saying,
+/// by joinsBeside and joinsAcross, what of the floor around the room is of it.
 fn toEnd(s: Surf, joined: u32) -> f32 {
   let away = toSides(s);
   var near = ROOM.x;
+  if (any(s.square != vec2i(0))) {
+    // Between the two rooms beside a corner, a slanted wall at its back.
+    let past = cornerToward(vec2f(s.square));
+    let back = cornerToward(-vec2f(s.square));
+    let next = (past + 1u) & 3u;
+    if (!joinsBeside(joined, past, u32(cornerAt(past, 1u) == past))) {
+      near = min(near, away[(back + 1u) & 3u]);
+    }
+    if (!joinsBeside(joined, next, u32(cornerAt(next, 1u) == past))) {
+      near = min(near, away[back]);
+    }
+    if (!joinsAcross(joined, past)) {
+      near = min(near, toSlant(s, s.square, back));
+    }
+    return near;
+  }
+  // The corners by which the suite goes on both ways.
+  var turning = 15u;
   for (var side = 0u; side < 4u; side++) {
-    let next = (side + 1u) & 3u;
-    let beside = extractBits(joined, side, 1u) == 1u;
-    let besideNext = extractBits(joined, next, 1u) == 1u;
-    let across = extractBits(joined, side + 4u, 1u) == 1u;
-    if (!beside) {
-      near = min(near, away[side]);
-    } else if (besideNext && !across) {
-      near = min(near, max(away[side], away[next]));
+    let first = cornerAt(side, 0u);
+    let second = cornerAt(side, 1u);
+    let endsFirst = !joinsBeside(joined, side, 0u);
+    let endsSecond = !joinsBeside(joined, side, 1u);
+    if (endsFirst) {
+      turning &= ~(1u << first);
+    }
+    if (endsSecond) {
+      turning &= ~(1u << second);
+    }
+    let isFirst = endsFirst && !slantStands(s, first);
+    let isSecond = endsSecond && !slantStands(s, second);
+    if (isFirst || isSecond) {
+      near = min(near, toHalves(s, side, isFirst, isSecond));
+    }
+  }
+  for (var corner = 0u; corner < 4u; corner++) {
+    if (joinsAcross(joined, corner)) {
+      continue;
+    }
+    if (slantStands(s, corner)) {
+      near = min(near, toSlant(s, s.square, corner));
+    } else if (extractBits(turning, corner, 1u) == 1u && !goesPast(s, corner)) {
+      near = min(near, max(away[corner], away[(corner + 1u) & 3u]));
     }
   }
   return near;
@@ -121,5 +167,6 @@ fn stuff(s: Surf) -> Material {
 }
 `,
   CORE,
+  WALLS,
   HASH,
 );

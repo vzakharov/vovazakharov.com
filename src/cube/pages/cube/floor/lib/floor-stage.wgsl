@@ -7,22 +7,40 @@
 
 import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, Surf, inRestroom, matte, mirroring};
+import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cornerToward, goesPast, inRestroom, isSlanted, matte, mirroring, wallOf, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
 @group(1) @binding(0) var board: texture_2d<f32>;
 @group(1) @binding(1) var boardSampler: sampler;
 
+/// The square of the floor `at` is in, metres in its room's frame: rooms east
+/// and south of the room's own.
+fn squareOf(s: Surf, at: vec2f) -> vec2i {
+  let off = at - 0.5 * ROOM.xz;
+  let corner = cornerToward(off);
+  let beyond = abs(off) - 0.5 * ROOM.xz;
+  // A slanted wall's faces end a little short of the square's edges or past
+  // them, and still are where the most of the wall is.
+  let isPast = beyond.x + beyond.y > 0.0 && min(beyond.x, beyond.y) > -0.2;
+  return select(vec2i(0), wayToward(corner), isPast && goesPast(s, corner));
+}
+
 fn surfOf(in: Varying) -> Surf {
   var s: Surf;
   s.kind = in.kind;
   s.normal = normalize(in.normal);
-  s.p = in.local * ROOM.x;
-  s.cell = vec2u(in.cell, in.cell >> 8u) & vec2u(63u);
+  s.walls = in.walls;
+  s.around = in.around;
+  let at = in.local * ROOM.x;
+  s.square = squareOf(s, at.xz);
+  s.p = at - vec3f(f32(s.square.x), 0.0, f32(s.square.y)) * ROOM.x;
+  s.cell = (vec2u(in.cell, in.cell >> 8u) + vec2u(s.square)) & vec2u(63u);
   let wide = vec2f(s.cell) * ROOM.xz + s.p.xz;
   if (abs(s.normal.y) > 0.5) {
     s.uv = wide;
+  } else if (isSlanted(s)) {
+    s.uv = vec2f(alongSlant(wide, wallOf(s)) - 0.5 * SLANT_LONG, s.p.y);
   } else if (abs(s.normal.x) > abs(s.normal.z)) {
     s.uv = vec2f(wide.y, s.p.y);
   } else {

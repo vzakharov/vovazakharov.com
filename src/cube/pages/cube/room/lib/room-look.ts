@@ -1,7 +1,12 @@
-import { bitsOf, type Sides } from '@/cube/shared/lib/sides';
-import { roomFlags, schemeNumber, themeOf } from '@/cube/entities/theme';
+import { bitsOf } from '@/cube/shared/lib/sides';
 import {
-  closedSides,
+  roomFlags,
+  schemeNumber,
+  themeOf,
+  wallWords,
+} from '@/cube/entities/theme';
+import {
+  isRoom,
   type Joined,
   joinedTo,
   type Laid,
@@ -12,7 +17,7 @@ import {
 } from '@/cube/entities/world';
 
 import type { RoomLook } from '../../mesh';
-import { roomStateOf } from './room-state';
+import { roomBy, wallsAbout } from './walls-about';
 
 /** How many low bits of a room's place a vertex carries on each axis. */
 const CELL_BITS = 6n;
@@ -26,15 +31,19 @@ const CELL_MASK = (1n << CELL_BITS) - 1n;
 export const cellOf = ({ x, y }: Room): number =>
   Number(x & CELL_MASK) | (Number(y & CELL_MASK) << 8);
 
-/** Which of the rooms around one are its suite's, as a vertex holds it: by side, then by corner. */
-const joinedBits = ({ beside, across }: Joined): number =>
-  bitsOf(beside) | (bitsOf(across) << 4);
+/**
+ * What of the floor around a room is its suite's, as a vertex holds it: by
+ * side, through its north or west half and then through the other, then by
+ * corner.
+ */
+const joinedBits = ({ beside: [first, second], across }: Joined): number =>
+  bitsOf(first) | (bitsOf(second) << 4) | (bitsOf(across) << 8);
 
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
- * stands, its own word, its flags — what `roomStateOf` says of it, its lamps
- * working unless they are among its floor's failed ones, a restroom's always —
- * and how a suite of the rooms whose keys `has` goes on around it.
+ * stands, its own word, its flags — which rooms about it have lamps that work,
+ * those of its floor's failed ones not, a restroom's always — where walls stand
+ * about it, and how a suite of the rooms whose keys `has` goes on around it.
  */
 export function roomLooks(
   eye: Room,
@@ -43,25 +52,22 @@ export function roomLooks(
   has: (key: string) => boolean,
 ): (room: Room) => RoomLook {
   const known = new Map<string, RoomLook>();
-  const lit = (room: Room): boolean =>
-    walls.isRestroom(room) || rolled.room.at(room).lamp >= themeOf(room.n).dark;
-  const closures = new Map<string, Sides>();
-  const closedOf = (room: Room): Sides => {
-    const key = roomKey(room);
-    const found = closures.get(key) ?? closedSides(walls, room);
-    closures.set(key, found);
-    return found;
-  };
+  const isLit = (room: Room): boolean =>
+    isRoom(room.n, room.x, room.y) &&
+    (walls.isRestroom(room) ||
+      rolled.room.at(room).lamp >= themeOf(room.n).dark);
   const look = (room: Room): RoomLook => {
     const { grain } = rolled.room.at(room);
     return {
       ...placed(eye, room),
+      ...wallWords(wallsAbout(room, walls)),
       seed: grain,
-      flags: roomFlags(
-        roomStateOf(room, closedOf, lit, walls.isRestroom),
-        schemeNumber(grain),
-      ),
-      cell: cellOf(room) | (joinedBits(joinedTo(room, has)) << 16),
+      flags: roomFlags({
+        isLit: (east, south) => isLit(roomBy(room, east, south)),
+        scheme: walls.isRestroom(room) ? schemeNumber(grain) : null,
+      }),
+      cell:
+        cellOf(room) | (joinedBits(joinedTo(room, walls.slants, has)) << 16),
     };
   };
   return (room) => {

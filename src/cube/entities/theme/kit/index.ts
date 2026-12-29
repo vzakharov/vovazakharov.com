@@ -11,6 +11,8 @@ export { RESTROOM } from './lib/restroom.shader.generated';
 export { SCENE } from './lib/scene.shader.generated';
 export { STUFF } from './lib/stuff.shader.generated';
 export { type Shrub, sunlit } from './lib/sun';
+export { WALLS } from './lib/walls.shader.generated';
+export { type WallsAround, type WallWords, wallWords } from './model/around';
 export { roomFlags, type RoomState } from './model/flags';
 export {
   type Counter,

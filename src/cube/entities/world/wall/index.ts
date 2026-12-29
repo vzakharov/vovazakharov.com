@@ -17,7 +17,10 @@ export {
   isPast,
   roomAcross,
   SIDE_MIDDLE,
+  type Slanted,
+  slantLine,
   type Slants,
+  standsOn,
   STRAIGHT,
   turnedCorner,
 } from './model/corner';
@@ -58,6 +61,7 @@ export {
   QUARTERS,
   under,
 } from './model/hole';
+export { type Joined, joinedTo } from './model/joined';
 export {
   alongOf,
   OPENINGS,

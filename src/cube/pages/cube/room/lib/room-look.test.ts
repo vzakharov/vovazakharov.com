@@ -5,16 +5,12 @@ import { roomFlags, themeOf } from '@/cube/entities/theme';
 import {
   maze,
   mazeDoored,
-  opens,
   restroomsOf,
   type Room,
-  STEPS,
   traits,
 } from '@/cube/entities/world';
 
 import { cellOf, roomLooks } from './room-look';
-
-const NONE = [false, false, false, false] as const;
 
 const SEED = '8675309';
 const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
@@ -49,17 +45,9 @@ describe('roomLooks', () => {
   });
 
   it('has which rooms around it are of its suite over where it stands', () => {
-    assert.equal(lookOf(eye).cell, 0b0000_0011_0000_0101_0000_0010);
+    assert.equal(lookOf(eye).cell, 0b0011_0011_0000_0101_0000_0010);
     const east = lookOf({ n: 4, x: 3n, y: 5n });
-    assert.equal(east.cell >> 16, 0b0010_0100);
-  });
-
-  it('flags the walls the maze closes', () => {
-    const closed = STEPS.reduce(
-      (bits, step, side) => bits | (opens(walls, eye, step) ? 0 : 1 << side),
-      0,
-    );
-    assert.equal(lookOf(eye).flags & 0b1111, closed);
+    assert.equal(east.cell >> 16, 0b0010_0100_0100);
   });
 
   it('lights the one room of a floor none of whose lamps fail', () => {
@@ -68,13 +56,8 @@ describe('roomLooks', () => {
     assert.equal(
       whole({ n: 1, x: 0n, y: 0n }).flags,
       roomFlags({
-        closed: [true, true, true, true],
-        lampsOn: true,
-        litBeside: NONE,
-        litAcross: NONE,
-        waysAcross: [NONE, NONE],
-        wallsBeside: [NONE, NONE],
-        isRestroom: false,
+        isLit: (east, south) => east === 0 && south === 0,
+        scheme: null,
       }),
     );
   });
@@ -89,8 +72,11 @@ describe('roomLooks', () => {
     );
     for (const room of restrooms) {
       const flags = roomLooks(room, walls, rolled, () => false)(room).flags;
-      assert.equal(flags & (1 << 4), 1 << 4);
-      assert.equal(flags & (1 << 29), 1 << 29);
+      const lit = roomFlags({
+        isLit: (east, south) => east === 0 && south === 0,
+        scheme: 0,
+      });
+      assert.equal(flags & lit, lit);
     }
   });
 });

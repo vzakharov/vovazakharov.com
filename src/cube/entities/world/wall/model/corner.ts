@@ -1,4 +1,10 @@
-import { type DoorWall, type InRoom, type Room, STEPS } from '../../room';
+import {
+  type DoorWall,
+  type InRoom,
+  type Room,
+  type Spotted,
+  STEPS,
+} from '../../room';
 
 /**
  * The corners of a room, clockwise seen from above from the south-east one:
@@ -26,6 +32,12 @@ export const SIDE_MIDDLE: Readonly<Record<Corner, InRoom>> = {
   2: { u: 0, v: 0.5 },
   3: { u: 0.5, v: 0 },
 };
+
+/** The two ends of the slanted wall across `corner` of a room, clockwise, in its frame. */
+export const slantLine = (corner: Corner): readonly [InRoom, InRoom] => [
+  SIDE_MIDDLE[corner],
+  SIDE_MIDDLE[turnedCorner(corner, 1)],
+];
 
 /** The point of the floor's grid at `corner` of a room, where four rooms meet, by the room south-east of it. */
 export const cornerPoint = ({ n, x, y }: Room, corner: Corner): Room => {
@@ -72,6 +84,9 @@ export type Slants = {
   isBare: (point: Room) => boolean;
 };
 
+/** Whatever has slanted walls, by where they are. */
+export type Slanted = { slants: Slants };
+
 /** Those of a floor with no slanted wall. */
 export const STRAIGHT: Slants = {
   cutsOf: () => [],
@@ -83,4 +98,10 @@ export const STRAIGHT: Slants = {
 export function isPast({ u, v }: InRoom, corner: Corner): boolean {
   const at = CORNER_AT[corner];
   return Math.abs(u - at.u) + Math.abs(v - at.v) < 0.5;
+}
+
+/** The room whose floor `at` is on: that of its square, or the one behind a slanted wall `at` lies past. */
+export function standsOn({ cutsOf }: Slants, at: Spotted): Room {
+  const past = cutsOf(at).find(({ corner }) => isPast(at, corner));
+  return past?.beyond ?? at;
 }

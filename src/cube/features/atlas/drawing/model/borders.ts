@@ -8,6 +8,7 @@ import {
   roomKey,
   type Step,
   STEPS,
+  STRAIGHT,
 } from '@/cube/entities/world';
 
 import { isShown, type MapView, resized, squareOf } from '../../chart';
@@ -53,10 +54,10 @@ export function bordersOf(
     if (!isShown(resized(square, reached), size)) return [];
     const middle = side / 2;
     const half = across / 2;
-    const { beside, across: corners } = joinedTo(
-      room,
-      (key) => owners.get(key) === owner,
-    );
+    const {
+      beside: [beside],
+      across: corners,
+    } = joinedTo(room, STRAIGHT, (key) => owners.get(key) === owner);
     const at = ([east, south]: Step, [u, v]: Step, reach: number): Point => ({
       x: square.left + middle + east * half + u * reach,
       y: square.top + middle + south * half + v * reach,

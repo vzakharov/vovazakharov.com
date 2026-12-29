@@ -45,13 +45,7 @@ export {
   STEPS,
 } from './model/room';
 export { calledAs, roomNumber } from './model/room-number';
-export {
-  type Joined,
-  joinedTo,
-  type Suite,
-  suiteOf,
-  suitesOf,
-} from './model/suite';
+export { type Suite, suiteOf, suitesOf } from './model/suite';
 export {
   type DoorWall,
   type EastOrSouth,
