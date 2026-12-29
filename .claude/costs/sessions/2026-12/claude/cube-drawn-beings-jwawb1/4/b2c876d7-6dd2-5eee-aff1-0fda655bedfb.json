@@ -1,0 +1,126 @@
+{
+  "total": {
+    "inputTokens": 90,
+    "cacheWrite5mTokens": 187202,
+    "cacheWrite1hTokens": 193666,
+    "cacheReadTokens": 8214218,
+    "outputTokens": 36499,
+    "thinkingTokens": 13862,
+    "responses": 45,
+    "costUsd": 4.858521600000001
+  },
+  "estimate": {
+    "at": "2026-12-29T09:19:57.583Z",
+    "subjectLine": "feat: land the restrooms' nights, then act on their review",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Landing a 190-file change that runs a data migration on prod takes someone able to check it against the live ledger before the click."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Painting a sheet ahead of the door opening, off the main thread, touches the worker's order, the scene's frame loop and what is let go of; each wants a test."
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Refunding a hidden drawing's cubles and sharing one glyph between door and map are contained changes over tested code."
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "A privacy page has to say less and still be true, which needs judgement of what a reader is owed."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T09:18:49.015Z",
+    "contextTokens": 154771,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 90125,
+      "cacheReadTokens": 556930,
+      "outputTokens": 3161,
+      "thinkingTokens": 770,
+      "responses": 5,
+      "costUsd": 0.8956500000000001
+    }
+  },
+  "sessionId": "b2c876d7-6dd2-5eee-aff1-0fda655bedfb",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-drawn-beings-jwawb1 then /handle its merged PR (as a new /task)",
+  "prs": [
+    335
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T09:18:04.945Z",
+  "lastResponseAt": "2026-12-29T09:30:40.682Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 193666,
+    "cacheReadTokens": 7129458,
+    "outputTokens": 23029,
+    "thinkingTokens": 6606,
+    "responses": 36,
+    "costUsd": 3.4360916000000006
+  },
+  "subagents": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 187202,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1084760,
+    "outputTokens": 13470,
+    "thinkingTokens": 7256,
+    "responses": 9,
+    "costUsd": 1.42243
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 90,
+      "cacheWrite5mTokens": 187202,
+      "cacheWrite1hTokens": 193666,
+      "cacheReadTokens": 8214218,
+      "outputTokens": 36499,
+      "thinkingTokens": 13862,
+      "responses": 45,
+      "costUsd": 4.858521600000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 28,
+    "review": 143,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhbDE3g": 9,
+    "PRR_kwDOQXZBKM8AAAABhbeHNA": 18,
+    "PRR_kwDOQXZBKM8AAAABhcCC5A": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwWGBA": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwWc8A": 1,
+    "PRRC_kwDOQXZBKM8AAAABLwXkIw": 16,
+    "PRRC_kwDOQXZBKM8AAAABLwYAoQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwZWuQ": 12,
+    "PRRC_kwDOQXZBKM8AAAABLwZ8jw": 20,
+    "PRRC_kwDOQXZBKM8AAAABLwbcow": 13
+  },
+  "threadPosts": {},
+  "branchLines": {}
+}
