@@ -1,3 +1,9 @@
+/**
+ * What the cube's page and its Worker say to each other: the requests, the
+ * messages over the socket and the entries of the ledger, each as the schema
+ * both sides read it by. What the entries come to is `entities/ledger`'s.
+ */
+
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
   type Drawing,

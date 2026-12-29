@@ -13,7 +13,7 @@ import {
 
 import type { Holed, Player } from '../body';
 import { play } from '../play';
-import { allOpen, FRAME, holed } from '../play.test-kit';
+import { allOpen, FRAME, holed } from '../play/index.test-only';
 import { glowOf } from './match';
 import {
   allShut,
@@ -24,7 +24,7 @@ import {
   lit,
   order,
   through,
-} from './matches.test-kit';
+} from './match/index.test-only';
 import { handsOf } from './sight';
 
 /** Every frame of `lit`'s match thrown by a body moved `over`, until nothing is left of it. */

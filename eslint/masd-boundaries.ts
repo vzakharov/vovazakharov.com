@@ -197,11 +197,17 @@ export const boundariesConfig: Config = {
             allow: { to: { element: sharedLibEntry(APPS) } },
           },
           // A kit is test code, which nothing shipped may load, so only the
-          // test code of its own slice reaches it. Last, because the last
-          // policy matching an import decides it.
+          // test code of its own slice reaches it, and the test-only entries
+          // that hand it on. Last, because the last policy matching an import
+          // decides it.
           { disallow: { to: { file: { categories: 'test-kit' } } } },
           ...LAYERS.map((layer) => ({
-            from: { element: { type: layer, fileInternalPath: TEST_CODE } },
+            from: {
+              element: {
+                type: layer,
+                fileInternalPath: [...TEST_CODE, `**/${TEST_API}`],
+              },
+            },
             allow: {
               to: {
                 element: sibling(layer),

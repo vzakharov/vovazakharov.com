@@ -1,1 +1,1 @@
-export { summonPainter } from './model/summon';
+export { summonPainter } from './worker';

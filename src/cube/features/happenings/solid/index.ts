@@ -1,3 +1,9 @@
+/**
+ * What moving things are built from: boxes, bars, panels and steam, turned any
+ * way, and a room's four sides to set them by. In the room's frame, in room
+ * sides. Furniture is built with `decor`'s `tools`, in metres.
+ */
+
 export {
   facing,
   inLane,

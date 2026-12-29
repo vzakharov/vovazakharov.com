@@ -1,3 +1,9 @@
+/**
+ * A mushroom's stem, cap and gills as curves, down to a chanterelle's ridges
+ * and a russula's gill lines, with their tints and the shadow they cast. The
+ * curves are in the mushroom's size, y up; the shadow is in pixels.
+ */
+
 export {
   MOUTH_LINE,
   mouthEdges,

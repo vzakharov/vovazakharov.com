@@ -1,7 +1,7 @@
 /**
- * For `scripts/`, the tests and client components: the runtime graph behind it
- * reaches no `server-only`, filesystem or zod. A script reads the names
- * themselves through `index.no-browser.ts`.
+ * The catalogue's rules, with no song read: how a name is spelled and a billing
+ * set, how words, hooks and stories are cut into their parts, and what a song's
+ * files are called and where they are kept.
  */
 
 export { songPlacements } from './album-tracks.ts';

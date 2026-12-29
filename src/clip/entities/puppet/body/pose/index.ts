@@ -1,3 +1,9 @@
+/**
+ * How the puppet holds itself: where each joint is, in its own units from the
+ * base of the neck, x right and y down; `L` and `R` are the viewer's. A named
+ * pose is for the standard build until `fitted` to another.
+ */
+
 export {
   armOf,
   type Build,

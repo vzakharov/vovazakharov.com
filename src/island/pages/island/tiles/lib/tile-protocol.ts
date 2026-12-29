@@ -11,6 +11,7 @@ import {
 } from '@/island/entities/terrain';
 
 import type { Seeded } from '../../forest';
+import type { BeltTable } from '../../land';
 
 /** A world's terrain before its rivers: its field and its terrain seed, which is all the climate reads. */
 export type WorldTerrain = Seeded & { readonly field: SphereField };
@@ -80,6 +81,11 @@ export type WorkerReply =
   | (WorldField & { readonly kind: 'built'; readonly buildMs: number })
   | { readonly kind: 'tile'; readonly tile: FilledTile }
   /** The build or a fill threw; the worker fills nothing more of what failed. */
+  | { readonly kind: 'failed'; readonly message: string };
+
+/** What the climate worker posts back for a `WorldTerrain`. */
+export type ClimateReply =
+  | { readonly kind: 'belts'; readonly belts: BeltTable }
   | { readonly kind: 'failed'; readonly message: string };
 
 /** The buffers of a filled tile, for `postMessage`'s transfer list. */

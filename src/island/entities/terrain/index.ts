@@ -1,3 +1,9 @@
+/**
+ * A numbered world's land, the same each time: its coast, climate, rivers and
+ * height, and the tiles that make a mesh of it. Places are directions from the
+ * planet's centre; heights are metres above the sea.
+ */
+
 export {
   type Biome,
   BIOMES,

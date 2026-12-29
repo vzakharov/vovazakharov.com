@@ -10,23 +10,21 @@ import type { Setting } from '@/cube/entities/world';
 
 import {
   BEGAN,
-  MIXED,
-  NONE_NEAR,
-  OPEN,
-  settingOf,
-  SHUT,
-} from '../../setting.test-kit';
-import {
   HAPPENING_KINDS,
   type HappeningKind,
   KIND_NAMES,
   kindsOf,
+  MIXED,
+  NONE_NEAR,
   NOTHING,
+  OPEN,
   type Pace,
   PACES,
   playing,
   scareShare,
+  settingOf,
   SHOWER_FLOOR,
+  SHUT,
 } from '../../staging/index.test-only';
 import { happening, secondsAt } from './happening';
 import { assertInRoom } from './happenings.test-kit';

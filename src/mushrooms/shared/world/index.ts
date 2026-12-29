@@ -1,3 +1,9 @@
+/**
+ * The meadow as a place: its ground, the eye that walks it, dusk and the rain.
+ * Ground is measured in the clump's size; the walk is timed in seconds, dusk
+ * and rain in milliseconds. The scenery is painted by `landscape`.
+ */
+
 export type { Dispatching, MeadowSeen, StandSeen } from './acting';
 export { anchorOf, sameAnchor } from './anchor';
 export {

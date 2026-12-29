@@ -1,3 +1,9 @@
+/**
+ * The mannequins that players set alight: they run burning to water, hunt
+ * whoever lit them, and walk home to stand still again. A mannequin nobody has
+ * lit is `happenings`'.
+ */
+
 export {
   distance,
   endOf,

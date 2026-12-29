@@ -1,3 +1,9 @@
+/**
+ * Shaders put together from pieces, each naming the pieces it calls, so that
+ * one compiles only what it draws with. With them, numbers as WGSL literals,
+ * and a hash that gives TypeScript the same word it gives the GPU.
+ */
+
 export { compiled, type Grouped } from './compiled';
 export { HASH } from './hash.shader.generated';
 export { hashOf, pointHash, unitOf } from './hash32';

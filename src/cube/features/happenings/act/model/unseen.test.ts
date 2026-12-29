@@ -3,8 +3,12 @@ import { describe, it } from 'node:test';
 
 import { UNALTERED } from '@/cube/entities/ledger';
 
-import { BEGAN, NONE_NEAR, settingOf } from '../../setting.test-kit';
-import { playing } from '../../staging/index.test-only';
+import {
+  BEGAN,
+  NONE_NEAR,
+  playing,
+  settingOf,
+} from '../../staging/index.test-only';
 import { happening, phoneIn } from './happening';
 
 const FLOOR = 4;

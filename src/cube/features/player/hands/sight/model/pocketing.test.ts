@@ -19,7 +19,7 @@ import {
   standingAt,
 } from '../../../body';
 import { type Around, NONE_AROUND, play } from '../../../play';
-import { allOpen, fire, FRAME, room, use } from '../../../play.test-kit';
+import { allOpen, fire, FRAME, room, use } from '../../../play/index.test-only';
 import {
   acted,
   allShut,
@@ -34,7 +34,7 @@ import {
   order,
   stagesOf,
   through,
-} from '../../matches.test-kit';
+} from '../../match/index.test-only';
 import { handsOf, sheetOf } from './hands';
 
 const lying = { room, at: [0.4, 0.16, 0.5], yaw: 0.4 } as const;

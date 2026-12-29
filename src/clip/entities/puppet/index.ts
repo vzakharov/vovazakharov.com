@@ -1,13 +1,9 @@
 /**
- * The cast: one puppet, the operator's robo-avatar, and the band it plays four
- * ways. Everything drawn is a pure function of the pen and its arguments; the
- * sides `L` and `R` are the viewer's.
- *
- * - `puppet(pen, { place, pose, outfit, look })` — the figure in a pose.
- * - `head(pen, { jaw })` — the head alone, the point between its eyes at the origin.
- * - `player(pen, 'guitar', { place, beats })` — one of the band, playing.
- * - `lerpPose` — poses out of `POSES`.
+ * The clip's one man, a robo-avatar: in any pose, as a head alone, or as the
+ * whole band. A figure is placed by the floor under it, a head by the point
+ * between its eyes; `L` and `R` are the viewer's.
  */
+
 export { FORM_LOOKS, player, type Role, ROLES } from './band';
 export { lerpPose, POSES, puppet } from './body';
 export { head, type Look } from './head';

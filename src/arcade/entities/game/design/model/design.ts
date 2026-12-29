@@ -1,10 +1,4 @@
-/**
- * What a game is, said whole: the kinds of thing in it, what happens when two
- * of them meet, what is wanted, and how the player is in it. The engine plays
- * any design; nothing else about a game is known anywhere.
- *
- * Lengths are in cells, speeds in cells a second, times in ticks.
- */
+/** Lengths are in cells, speeds in cells a second, times in ticks. */
 
 import type { Seeded } from '@/kernel/shared/typings';
 

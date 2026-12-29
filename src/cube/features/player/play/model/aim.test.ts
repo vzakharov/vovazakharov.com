@@ -19,9 +19,9 @@ import {
   takenOut,
   type Ways,
 } from '../../body/index.test-only';
-import { FRAME, use } from '../../play.test-kit';
 import { aimFor, aimOf, NONE_AROUND, type Pressable, targetOf } from './aim';
 import { play } from './play';
+import { FRAME, use } from './play.test-kit';
 
 /** The east wall of floor 3's room (1, 2), a door. */
 const DOOR: DoorWall = { n: 3, x: 1n, y: 2n, isEast: true };

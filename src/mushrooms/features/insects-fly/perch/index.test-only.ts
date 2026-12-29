@@ -1,2 +1,1 @@
-export { roomFor } from './ui/bee-room';
-export { footRows } from './ui/perch-sight';
+export { footRows, roomFor } from './sight';
