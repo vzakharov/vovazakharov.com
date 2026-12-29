@@ -84,13 +84,15 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
       await plays.release(key);
     });
 
+  // At the full rate a page that takes ten seconds over a frame loses its
+  // connection, and what is told meanwhile never reaches it.
+  await hurry(worldNow(), SLOWED);
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).some(({ seat }) => seat === 'coin'),
     'No coin was ever told of',
   );
   await reads(watches, 'Somebody is playing');
-  await hurry(worldNow(), SLOWED);
   // The card before the game is put away.
   await plays.hold('Space');
   await passes(300);
@@ -112,7 +114,6 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const [coin] = await machinesTo(watches);
   assert.equal(coin?.seat, 'coin', 'who comes late is told of the play first');
 
-  await hurry(worldNow(), 1);
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).at(-1)?.seat === 'free',
