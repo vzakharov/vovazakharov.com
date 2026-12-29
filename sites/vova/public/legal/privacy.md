@@ -50,9 +50,9 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 ## In your browser
 
-The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map and settings there, the drawings you haven’t pinned, the place where you last stood, the games you played and your best scores. While you are signed in, they also keep your player ID, a session that lasts up to 30 days after your last visit, and the Google token that opens the cube’s folder in your Drive. Your map and settings are copied to that folder, and never to the cube’s server.
+The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map and settings there, the drawings you haven’t pinned, the place where you last stood, the games you played and your best scores. While you are signed in, they also keep your player ID, a session that lasts up to 30 days after your last visit, a fingerprint of your key, and the Google token that opens the cube’s folder in your Drive. Your map and settings, with whatever you walked in that browser before you signed in, are copied to that folder, and never to the cube’s server.
 
-Signing out removes the session, the token and the place where you last stood, and your map and settings once your Drive has them. The rest stays until you clear the site’s data in your browser.
+Signing out removes the session, the fingerprint, the token and the place where you last stood, and your map and settings once your Drive has them. The rest stays until you clear the site’s data in your browser.
 
 ## Who else sees it
 
