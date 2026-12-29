@@ -4,15 +4,23 @@ import { describe, it } from 'node:test';
 import { maze } from '../../maze';
 import { type Room, roomKey, stepped, STEPS } from '../../room';
 import { wallsIn } from '../../setting';
-import { CORNERS, mazeDoored, opens, standsOn } from '../../wall';
+import {
+  CORNERS,
+  mazeDoored,
+  opens,
+  standsOn,
+  throughCorners,
+} from '../../wall';
 import { lotMount, type Lots, lotSign, type Sign } from './sale';
 
 const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
-const rooms = Array.from({ length: 1024 }, (_, at) => ({
-  n: 9,
-  x: BigInt(60 + (at % 32)),
-  y: BigInt(60 + Math.floor(at / 32)),
-}));
+const patchOf = (side: number): Room[] =>
+  Array.from({ length: side ** 2 }, (_, at) => ({
+    n: 9,
+    x: BigInt(60 + (at % side)),
+    y: BigInt(60 + Math.floor(at / side)),
+  }));
+const rooms = patchOf(32);
 
 const ME = 'me';
 const noEnds = () => false;
@@ -22,6 +30,10 @@ const lotsOf = (...bought: Array<readonly [Room, string]>): Lots => ({
   ),
   viewer: ME,
 });
+
+/** What `room`'s sign says; null where it has none. */
+const kindOf = (lots: Lots, room: Room) =>
+  lotSign(walls, lots, room, noEnds)?.kind ?? null;
 
 /** `room`'s sign with every room it opens onto bought but the one through `left`. */
 function signBy(room: Room, left: number): Sign | null {
@@ -92,11 +104,20 @@ describe('a sign on a post', () => {
   });
 });
 
+/** Whether `room` has no wall to hang a sign on. */
+const isBare = (room: Room): boolean => lotMount(walls, lotsOf(), room).onPost;
+
+/** The rooms `room` opens onto. */
+const besideOf = (room: Room): Room[] =>
+  STEPS.filter((step) => opens(walls, room, step)).map((step) =>
+    stepped(room, step),
+  );
+
 /** The one room that `room` opens onto besides `from`; null where there are more, or none. */
 function onlyWayOn(room: Room, from: Room | null): Room | null {
-  const ways = STEPS.filter((step) => opens(walls, room, step))
-    .map((step) => stepped(room, step))
-    .filter((next) => from === null || roomKey(next) !== roomKey(from));
+  const ways = besideOf(room).filter(
+    (next) => from === null || roomKey(next) !== roomKey(from),
+  );
   return ways.length === 1 ? (ways[0] ?? null) : null;
 }
 
@@ -111,8 +132,7 @@ describe('the sign of rooms that open into one another', () => {
   });
   assert.ok(row !== undefined);
   const [first, second, third] = row;
-  const kindsOf = (lots: Lots) =>
-    row.map((room) => lotSign(walls, lots, room, noEnds)?.kind ?? null);
+  const kindsOf = (lots: Lots) => row.map((room) => kindOf(lots, room));
 
   it('is one for all of a player’s, in the room bought last, where it hung for sale', () => {
     const two = lotsOf([first, ME], [second, ME]);
@@ -126,6 +146,30 @@ describe('the sign of rooms that open into one another', () => {
       lotSign(walls, three, third, noEnds) ?? assert.fail();
     assert.equal(bought, 'yours');
     assert.deepEqual(hung, forSale);
+  });
+
+  it('is in the last bought that has a wall for it, never on a post', () => {
+    const bare = rooms.filter(
+      (room) =>
+        isBare(room) && besideOf(room).every((beside) => !isBare(beside)),
+    );
+    assert.ok(bare.length > 0);
+    for (const room of bare) {
+      const beside = besideOf(room);
+      const kinds = (lots: Lots) =>
+        [...beside, room].map((one) => kindOf(lots, one));
+      const mine = [...beside, room].map((one) => [one, ME] as const);
+      assert.deepEqual(kinds(lotsOf(...mine)), [
+        ...beside.slice(1).map(() => null),
+        'yours',
+        null,
+      ]);
+      const theirs = beside.map((one, at) => [one, `other ${at}`] as const);
+      assert.deepEqual(kinds(lotsOf(...theirs, [room, ME])), [
+        ...beside.map(() => 'theirs'),
+        null,
+      ]);
+    }
   });
 
   it('is one for each player where the rooms are not one player’s', () => {
@@ -159,7 +203,48 @@ describe('the sign of rooms that open into one another', () => {
     );
     assert.ok(apart !== undefined);
     const lots = lotsOf(...apart.map((room) => [room, ME] as const));
-    for (const room of apart)
-      assert.equal(lotSign(walls, lots, room, noEnds)?.kind, 'yours');
+    for (const room of apart) assert.equal(kindOf(lots, room), 'yours');
+  });
+});
+
+describe('two rooms that share a corner’s floor', () => {
+  const OTHER = 'another';
+  /** Pairs of them, each for sale while nothing is bought: rare enough to want a patch of their own. */
+  const pairs = patchOf(100).flatMap((room) =>
+    throughCorners(walls.slants, room)
+      .filter((beside) => roomKey(room) < roomKey(beside))
+      .map((beside) => [room, beside] as const)
+      .filter((pair) =>
+        pair.every((one) => kindOf(lotsOf(), one) === 'for-sale'),
+      ),
+  );
+  const turned = pairs.flatMap(([one, other]) => [
+    [one, other] as const,
+    [other, one] as const,
+  ]);
+  it('are for one player: whoever bought either may buy the other, and nobody else', () => {
+    assert.ok(pairs.length > 0);
+    for (const [bought, left] of turned) {
+      const lots = lotsOf([bought, OTHER]);
+      assert.equal(kindOf(lots, left), null);
+      assert.equal(kindOf({ ...lots, viewer: null }, left), null);
+      assert.equal(kindOf({ ...lots, viewer: OTHER }, left), 'buy-more');
+    }
+  });
+
+  it('have one sign once both are bought, in the later', () => {
+    for (const [first, second] of turned) {
+      const lots = lotsOf([first, ME], [second, ME]);
+      assert.equal(kindOf(lots, first), null);
+      assert.equal(kindOf(lots, second), 'yours');
+    }
+  });
+
+  it('have one each where two players had bought them', () => {
+    for (const [first, second] of turned) {
+      const lots = lotsOf([first, ME], [second, OTHER]);
+      assert.equal(kindOf(lots, first), 'yours');
+      assert.equal(kindOf(lots, second), 'theirs');
+    }
   });
 });

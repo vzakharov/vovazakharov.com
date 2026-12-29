@@ -29,6 +29,7 @@ export {
   type Slants,
   standsOn,
   STRAIGHT,
+  throughCorners,
   turnedCorner,
   type WithCorner,
 } from './model/corner';

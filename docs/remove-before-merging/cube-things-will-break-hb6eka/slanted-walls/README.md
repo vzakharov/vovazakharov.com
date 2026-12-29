@@ -18,7 +18,11 @@
 - **The "for sale" sign hangs on the wall just inside the entrance**, in every
   dead end. Never on a post: too obtrusive. Where the wall there slants, it
   hangs on that.
-- **One "property of" plaque** for any number of adjoining rooms of one player.
+- **One "property of" plaque** for any number of rooms of one player that open
+  into one another: in the last bought that doesn't need a post for it.
+- **Two rooms that share an open corner go to one owner**: once either is
+  bought, only its owner can buy the other, since the corner's floor is a piece
+  of both.
 - **The map draws the real outlines** too.
 - **"Things will break"** is in `src/cube/CLAUDE.md` on this branch and ships
   with this work, without a PR of its own.

@@ -69,10 +69,11 @@ All built, with their tests, and looked at on twenty-six floors.
 6. **Signs** — in every dead end the sign hangs on the wall just inside the
    entrance, never on a post. In a room with more ways in it hangs on a slanted
    wall where the straight one by the entrance is gone, and on a post only where
-   the room has no wall at all. Sold rooms' signs move with it: the place kept
-   in the ledger still loads but is no longer read. Of the rooms one player
-   bought that open into one another, only the last, by the way in, says whose
-   they are.
+   the room is for sale and has no wall at all. Sold rooms' signs move with it:
+   the place kept in the ledger still loads but is no longer read. Of the rooms
+   one player bought that open into one another, a shared corner included, only
+   the last that has a wall for a plaque says whose they are: a plaque never
+   stands on a post.
 7. **Furniture and happenings** — nothing stands in a cut corner or hangs on a
    half wall that is gone; what crosses a room keeps clear of the slants.
 8. **Light and patterns** — a room's light stops at the slant, corner shading
@@ -86,7 +87,7 @@ All built, with their tests, and looked at on twenty-six floors.
 ## Settled without an answer
 
 - A corner two rooms for sale could both take goes by the rule above, never to
-  whoever buys first.
+  whoever buys first. Once either is bought, only its owner may buy the other.
 - A room costs the same with a bite taken out of it, or with a corner added.
 
 ## DRY notes

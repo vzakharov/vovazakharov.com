@@ -10,7 +10,14 @@ import {
   STEPS,
 } from '../../room';
 import type { Placed } from '../../setting';
-import { type Doored, type HoleOf, opens, type View } from '../../wall';
+import {
+  type Doored,
+  type HoleOf,
+  opens,
+  STRAIGHT,
+  throughCorners,
+  type View,
+} from '../../wall';
 import { walledRooms } from './geometry';
 import { isLanding } from './landing';
 import {
@@ -81,37 +88,66 @@ export function lotMount(
   return mountInside(walls, room, sides);
 }
 
+/** The rooms one walks into from `room` across nobody else's: those it opens onto, and those it shares a corner's floor with. */
+const nextTo = (walls: Doored, room: Room): Room[] => [
+  ...STEPS.filter((step) => opens(walls, room, step)).map((step) =>
+    stepped(room, step),
+  ),
+  ...throughCorners(walls.slants ?? STRAIGHT, room),
+];
+
 /**
- * Whether whoever bought `room` has since bought on through one of its
- * openings: of the rooms they have that open into one another, only the last
- * bought, which the way in leads to, says whose they are.
+ * Whether `room` is kept from the viewer: once a room it shares a corner's
+ * floor with is bought, only that room's owner may buy it, their floor and its
+ * own being one there.
  */
-function isExtended(walls: Doored, { sold }: WithSold, room: Room): boolean {
+function isKept(walls: Doored, lots: Lots, room: Room): boolean {
+  const bought = throughCorners(walls.slants ?? STRAIGHT, room)
+    .map((beside) => roomKey(beside))
+    .filter((key) => lots.sold.has(key));
+  return bought.length > 0 && !bought.some((key) => isViewers(lots, key));
+}
+
+/**
+ * Whether `room`, a bought one, says whose it is: of its owner's rooms that one
+ * walks through from it, itself among them, the last bought that has a wall for
+ * a sign says it for all. Where none has a wall none says it, a post being no
+ * place for it.
+ */
+function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
+  const { sold } = lots;
   const lot = sold.get(roomKey(room));
-  if (lot === undefined) return false;
-  return STEPS.some((step) => {
-    const beside = sold.get(roomKey(stepped(room, step)));
-    return (
-      beside?.owner === lot.owner &&
-      beside.seq > lot.seq &&
-      opens(walls, room, step)
-    );
-  });
+  const hasWall = (one: Room): boolean => !lotMount(walls, lots, one).onPost;
+  if (lot === undefined || !hasWall(room)) return false;
+  const met = new Set([roomKey(room)]);
+  const suite = [room];
+  for (const one of suite) {
+    for (const beside of nextTo(walls, one)) {
+      const key = roomKey(beside);
+      const next = sold.get(key);
+      if (next?.owner !== lot.owner || met.has(key)) continue;
+      if (next.seq > lot.seq && hasWall(beside)) return false;
+      met.add(key);
+      suite.push(beside);
+    }
+  }
+  return true;
 }
 
 /**
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room
  * is its floor's landing room — the one the floor above's hole drops a body
- * into — or its holed room. A bought room's sign says whose it is, but one that
- * `isExtended` has none. Otherwise a room on floor 2 and below is for sale when
- * no side of it holds a door, a portal's included, every side but at most one
- * is a closed wall or opens onto a bought room, whoever's, the floor's boundary
- * counting as wall, and it is neither end; it reads "buy more" when it adjoins
- * a room of the viewer's. With nothing bought those are dead ends, and no room
- * of any path from landing to hole can ever sell: its two ends never do, so
- * each room between keeps two openings on sale. `isEnd` is asked only of a room
- * the walls alone leave for sale. What is for sale, and where its sign hangs,
- * is the same for every viewer.
+ * into — or its holed room. A bought room has one where it `tellsWhose` it is.
+ * Otherwise a room on floor 2 and below is for sale when no side of it holds a
+ * door, a portal's included, every side but at most one is a closed wall or
+ * opens onto a bought room, whoever's, the floor's boundary counting as wall,
+ * and it is neither end; it reads "buy more" when it is `nextTo` a room of the
+ * viewer's. With nothing bought those are dead ends, and no room of any path
+ * from landing to hole can ever sell: its two ends never do, so each room
+ * between keeps two openings on sale. `isEnd` is asked only of a room the walls
+ * alone leave for sale. What is for sale, and where its sign hangs, is the same
+ * for every viewer, but for a room that `isKept`, which has no sign to anyone
+ * it is kept from.
  */
 export function lotSign(
   walls: Doored,
@@ -122,7 +158,7 @@ export function lotSign(
   const key = roomKey(room);
   const { sold } = lots;
   if (sold.has(key)) {
-    if (isExtended(walls, lots, room)) return null;
+    if (!tellsWhose(walls, lots, room)) return null;
     const kind = isViewers(lots, key) ? 'yours' : 'theirs';
     return { ...lotMount(walls, lots, room), kind };
   }
@@ -131,9 +167,9 @@ export function lotSign(
   const openings = sides.filter(({ is }) => is === 'open');
   const isDoored = sides.some(({ is }) => is === 'door');
   if (isDoored || openings.length > 1 || isEnd(room)) return null;
-  const isMore = sides.some(
-    ({ is, step }) =>
-      is === 'bought' && isViewers(lots, roomKey(stepped(room, step))),
+  if (isKept(walls, lots, room)) return null;
+  const isMore = nextTo(walls, room).some((beside) =>
+    isViewers(lots, roomKey(beside)),
   );
   return {
     ...mountInside(walls, room, sides),

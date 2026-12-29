@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
-import { BOX_IN_MATCHES, priceOf, taxOf } from '@/cube/entities/world';
+import {
+  BOX_IN_MATCHES,
+  priceOf,
+  type Room,
+  roomKey,
+  taxOf,
+} from '@/cube/entities/world';
 
 import {
   BOX_OF_TWO,
@@ -30,6 +36,12 @@ const MOUNT = {
   onPost: false,
 };
 const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
+
+/** Two dead ends of the planted world, for sale, with one corner's floor between them. */
+const CORNERED: readonly [Room, Room] = [
+  { n: 42, x: 171n, y: 31n },
+  { n: 42, x: 170n, y: 32n },
+];
 
 const death = deathIn(DEEP);
 const TAX = taxOf({ on: 'resurrection' });
@@ -220,6 +232,22 @@ describe('buying a room', () => {
     await anna.ask(free(1));
     assert.equal(await anna.ask(buy), null);
     assert.equal(anna.balance(), 0);
+  });
+
+  it('leaves a room that shares a corner’s floor with it to the same player', async () => {
+    const { signedIn } = standing();
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    const [first, second] = CORNERED;
+    await each([anna, boris], async (player) => {
+      await player.ask(free(2 * priceOf('room', first.n)));
+    });
+    await anna.stand(first);
+    assert.equal(await anna.ask({ ...buy, room: roomKey(first) }), null);
+    const more = { ...buy, room: roomKey(second) };
+    await boris.stand(second);
+    assert.equal(await boris.ask(more), 'nothing-there');
+    await anna.stand(second);
+    assert.equal(await anna.ask(more), null);
   });
 
   it('outlasts the object', async () => {

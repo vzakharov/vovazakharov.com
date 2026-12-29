@@ -9,6 +9,7 @@ import {
   outOfWalls,
   type Slants,
   STRAIGHT,
+  throughCorners,
 } from './corner';
 
 const ROOM: Room = { n: 9, x: 40n, y: 50n };
@@ -42,6 +43,23 @@ describe('onItsFloor', () => {
       assert.deepEqual(onItsFloor(slants, at), at);
       assert.equal(isAcross(slants, at), false);
     }
+  });
+});
+
+describe('throughCorners', () => {
+  const SOUTH: Room = { n: 9, x: 40n, y: 51n };
+
+  it('gives each of the two rooms beside a corner the other, whichever has it', () => {
+    for (const owner of [NEXT, SOUTH]) {
+      assert.deepEqual(throughCorners(cutTo(owner), NEXT), [SOUTH]);
+      assert.deepEqual(throughCorners(cutTo(owner), SOUTH), [NEXT]);
+    }
+  });
+
+  it('gives none through a corner walled in, nor to the room it is cut off from', () => {
+    assert.deepEqual(throughCorners(cutTo(null), NEXT), []);
+    assert.deepEqual(throughCorners(cutTo(NEXT), ROOM), []);
+    assert.deepEqual(throughCorners(STRAIGHT, NEXT), []);
   });
 });
 
