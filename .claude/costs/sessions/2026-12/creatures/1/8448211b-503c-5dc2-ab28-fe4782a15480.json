@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 637,
+    "inputTokens": 650,
     "cacheWrite5mTokens": 3500904,
-    "cacheWrite1hTokens": 526814,
-    "cacheReadTokens": 68820677,
-    "outputTokens": 521883,
-    "thinkingTokens": 149321,
-    "responses": 319,
-    "costUsd": 45.92337539999999
+    "cacheWrite1hTokens": 542492,
+    "cacheReadTokens": 70657612,
+    "outputTokens": 528666,
+    "thinkingTokens": 149674,
+    "responses": 325,
+    "costUsd": 46.55189839999999
   },
   "estimate": {
     "at": "2026-12-29T19:11:11.107Z",
@@ -61,23 +61,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Follow src/cube/features/happenings/creatures/RUNBOOK.md for the drawings of `preview`.",
   "prs": [
-    355
+    355,
+    357
   ],
   "url": "https://claude.ai/code/session_01WLCYzy64HZkgkN64zMobtc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:17:15.255Z",
-  "lastResponseAt": "2026-12-29T19:44:59.105Z",
+  "lastResponseAt": "2026-12-29T20:41:12.859Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 182,
+    "inputTokens": 195,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 526814,
-    "cacheReadTokens": 22466027,
-    "outputTokens": 101480,
-    "thinkingTokens": 16404,
-    "responses": 96,
-    "costUsd": 10.738045399999999
+    "cacheWrite1hTokens": 542492,
+    "cacheReadTokens": 24302962,
+    "outputTokens": 108263,
+    "thinkingTokens": 16757,
+    "responses": 102,
+    "costUsd": 11.3665684
   },
   "subagents": {
     "inputTokens": 455,
@@ -91,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 637,
+      "inputTokens": 650,
       "cacheWrite5mTokens": 3500904,
-      "cacheWrite1hTokens": 526814,
-      "cacheReadTokens": 68820677,
-      "outputTokens": 521883,
-      "thinkingTokens": 149321,
-      "responses": 319,
-      "costUsd": 45.92337539999999
+      "cacheWrite1hTokens": 542492,
+      "cacheReadTokens": 70657612,
+      "outputTokens": 528666,
+      "thinkingTokens": 149674,
+      "responses": 325,
+      "costUsd": 46.55189839999999
     }
   },
   "warnings": [],
@@ -125,12 +126,12 @@
         }
       },
       "rereads": {
-        "calls": 2,
+        "calls": 4,
         "byTool": {
-          "Read": 2
+          "Read": 4
         },
-        "estimatedTokens": 4236,
-        "estimatedUsd": 0.0632464
+        "estimatedTokens": 11791,
+        "estimatedUsd": 0.1298638
       },
       "billedUsd": null
     }
@@ -144,6 +145,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": -1,
     ".json": 1,
     ".ts": 8322,
     ".yaml": 15
