@@ -1,8 +1,8 @@
 /**
  * The screens and visits the game is tried on. A check of the layout alone
  * costs milliseconds and runs on every one of `VIEWPORTS`; one that grows
- * forests or plays visits out costs seconds a screen, and runs on
- * `OPPOSITE_SCREENS`. Only tests and
+ * forests over many visits, or plays visits out, costs seconds a screen and
+ * runs on `OPPOSITE_SCREENS`. Only tests and
  * `src/mushrooms/scripts/sweep-mushrooms.ts` read this.
  */
 

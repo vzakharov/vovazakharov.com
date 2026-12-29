@@ -1,7 +1,8 @@
 #!/bin/bash
 # `pnpm test`: the tests the branch can affect, uncommitted and untracked work
 # included, picked as vet picks them (scripts/test-selection.ts), except that a
-# change under every test is reported rather than run on them all. Arguments replace the selection and go to the runner as they are
+# change under every test is reported rather than run on them all. Arguments
+# replace the selection and go to the runner as they are
 # (`pnpm test src/basilisk/scripts/lib/docket.test.ts`).
 #
 # The whole suite is `pnpm test:all` (scripts/vet-test.sh).
