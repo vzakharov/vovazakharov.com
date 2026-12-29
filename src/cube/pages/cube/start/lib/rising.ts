@@ -108,8 +108,7 @@ export function backFrom(
 
 /**
  * A walk that starts in `suite`, the player's own of the rooms sold: in the
- * room of it one leaves it by, wherever in it they were last, before the sign
- * that says it is theirs.
+ * room of it one leaves it by, wherever in it they were last.
  */
 export function backIn(suite: Suite, lots: WithSold): Start {
   const { room } = wayOut(plantedWalls, suite);

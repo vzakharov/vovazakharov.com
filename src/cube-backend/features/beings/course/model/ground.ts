@@ -71,9 +71,9 @@ function getsInto(
 }
 
 /**
- * Whether the straight way between `at`, as `grounded` has it, and `to` clears
- * the walls of the room of `at`, where that is in a corner the room has of the
- * one beside it.
+ * Whether the way straight from `at`, as `grounded` has it, to `to` goes by the
+ * gap between its room and the corner `at` is in, where that is one the room
+ * has of the square beside.
  */
 function clearsCorner(senses: Senses, at: Location, to: Location): boolean {
   const under = roomUnder(roomAt(at.room), [at.u, at.v]);

@@ -63,9 +63,9 @@ const sidesBeside = (
   );
 
 /**
- * Where the sign of `room`, bought or for sale, hangs with the rooms `sold`:
- * just inside its way in, the opening onto a room that was unsold when this one
- * was bought.
+ * Where the sign of `room`, bought or for sale, hangs with the rooms `sold`, or
+ * would if `lotSign` gave it one: just inside its way in, the opening onto a
+ * room that was unsold when this one was bought.
  */
 export function lotMount(
   walls: Doored,
@@ -83,7 +83,8 @@ export function lotMount(
 
 /**
  * Whether whoever bought `room` has since bought on through one of its
- * openings: the room there, by the way in to both, says whose the two are.
+ * openings: of the rooms they have that open into one another, only the last
+ * bought, which the way in leads to, says whose they are.
  */
 function isExtended(walls: Doored, { sold }: WithSold, room: Room): boolean {
   const lot = sold.get(roomKey(room));
@@ -102,16 +103,15 @@ function isExtended(walls: Doored, { sold }: WithSold, room: Room): boolean {
  * `room`'s sign, given the rooms bought and `isEnd`, which says whether a room
  * is its floor's landing room — the one the floor above's hole drops a body
  * into — or its holed room. A bought room's sign says whose it is, but one that
- * `isExtended` has none: of the rooms a player bought that open into one
- * another, only the last says so, the one the way in leads to. Otherwise a room
- * on floor 2 and below is for sale when no side of it holds a door, a portal's
- * included, every side but at most one is a closed wall or opens onto a bought
- * room, whoever's, the floor's boundary counting as wall, and it is neither
- * end; it reads "buy more" when it adjoins a room of the viewer's. With nothing
- * bought those are dead ends, and no room of any path from landing to hole can
- * ever sell: its two ends never do, so each room between keeps two openings on
- * sale. `isEnd` is asked only of a room the walls alone leave for sale. What is
- * for sale, and where its sign hangs, is the same for every viewer.
+ * `isExtended` has none. Otherwise a room on floor 2 and below is for sale when
+ * no side of it holds a door, a portal's included, every side but at most one
+ * is a closed wall or opens onto a bought room, whoever's, the floor's boundary
+ * counting as wall, and it is neither end; it reads "buy more" when it adjoins
+ * a room of the viewer's. With nothing bought those are dead ends, and no room
+ * of any path from landing to hole can ever sell: its two ends never do, so
+ * each room between keeps two openings on sale. `isEnd` is asked only of a room
+ * the walls alone leave for sale. What is for sale, and where its sign hangs,
+ * is the same for every viewer.
  */
 export function lotSign(
   walls: Doored,

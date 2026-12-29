@@ -120,7 +120,7 @@ export const cutPast = <C extends WithCorner>(
   at: InRoom,
 ): C | undefined => cuts.find(({ corner }) => isPast(at, corner));
 
-/** The room whose floor `at` is on: that of its square, or the one behind a slanted wall `at` lies past. */
+/** The room whose floor `at` is on: that of its square, or, past a slanted wall, the one its `Cut` gives the corner to. */
 export const standsOn = ({ cutsOf }: Slants, at: Spotted): Room =>
   cutPast(cutsOf(at), at)?.beyond ?? at;
 
@@ -129,9 +129,8 @@ export const isAcross = (slants: Slants, at: Spotted): boolean =>
   standsOn(slants, at) !== at;
 
 /**
- * `at` told by the room whose floor it is on: for a place past a slanted wall
- * the room behind it, `u` and `v` past that room's edges, which is where one
- * walks to it from.
+ * `at` told by the room whose floor it is on, which is where one walks to it
+ * from: for a place past a slanted wall `u` and `v` are past that room's edges.
  */
 export function onItsFloor(slants: Slants, at: Spotted): Spotted {
   const { n, x, y } = standsOn(slants, at);

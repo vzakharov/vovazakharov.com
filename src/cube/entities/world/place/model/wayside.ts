@@ -24,7 +24,6 @@ const BESIDE = 0.16;
 export const WAYS_ROUND = ['on', 'back'] as const;
 export type WayRound = (typeof WAYS_ROUND)[number];
 
-/** The other way round. */
 const AGAINST = { on: 'back', back: 'on' } as const satisfies Record<
   WayRound,
   WayRound
@@ -83,7 +82,7 @@ export function pastGaps(walls: WallsIn): WallMounted[] {
   );
 }
 
-/** Whether `room`, on a floor with `slants`, has the corner past the gap in its wall on `side`, the first half of it going `way`. */
+/** Whether `room`, on a floor with `slants`, has the corner past the gap in its wall on `side`, where the first half of that, going `way`, is gone. */
 function hasCorner(
   slants: Slants,
   room: Room,

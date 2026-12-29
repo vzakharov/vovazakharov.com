@@ -56,7 +56,7 @@ describe('the sign of the room underfoot', () => {
     assert.equal(signedBy(at(square, 0.5, 0.5), signs), null);
   });
 
-  it('is that of the room behind a slanted wall there, where it hangs from the square the body is in', () => {
+  it('past a slanted wall is that of the room that has the corner, where it hangs from the square the body is in', () => {
     const pose = at(square, 0.1, 0.1);
     assert.deepEqual(signedBy(pose, signs), { room, sign: SIGN });
     const sign = signFrom(pose, signs);

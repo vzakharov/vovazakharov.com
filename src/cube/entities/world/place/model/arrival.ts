@@ -32,7 +32,7 @@ export const arrivedOn = (n: number): Pose => ({
 
 /**
  * A whole body arriving in a `room` of its own by no hole: in the middle of
- * it, before the `board` that says it is theirs.
+ * it, looking to where `lotMount` has its `board`.
  */
 export function arrivedHome(room: Room, board: SignMount): Pose {
   const pose = { ...arrivedOn(room.n), ...room };

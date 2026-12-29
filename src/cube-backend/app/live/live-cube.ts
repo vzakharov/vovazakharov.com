@@ -73,10 +73,10 @@ export class LiveCube {
   }
 
   /**
-   * Wakes the world. One that cannot be woken, as when a migration fails, takes
-   * the object down, and the runtime starts it over at the next request. A
-   * preview's object stays up, for `#reset` to mend: its tables may be of
-   * another branch's making, which no start over changes.
+   * A world that cannot be woken, as when a migration fails, takes the object
+   * down, for the runtime to start over at the next request. A preview's stays
+   * up, for `#reset` to mend: its tables may be of another branch's making,
+   * which no start over changes.
    */
   async #rouse(): Promise<PromiseSettledResult<Awake>> {
     const [woken] = await Promise.allSettled([this.#wake()]);

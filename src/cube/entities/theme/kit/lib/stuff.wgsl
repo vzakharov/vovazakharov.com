@@ -73,8 +73,8 @@ fn toEnd(s: Surf, joined: u32) -> f32 {
 fn toEndPast(s: Surf, joined: u32) -> f32 {
   let away = toSides(s);
   let corner = cutCorner(s, s.square);
-  // The point's square has its own room through side `back`, and another
-  // through the one other side at that corner, `on`, which the room has too.
+  // The corner is between two sides of the point's square: `back`, which its
+  // room is through, and `on`, in line with that room's side of that number.
   let back = givenThrough(s, s.square);
   let on = select(corner, (corner + 1u) & 3u, back == corner);
   let side = back ^ 2u;
