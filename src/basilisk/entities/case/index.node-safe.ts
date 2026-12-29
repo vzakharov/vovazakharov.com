@@ -1,6 +1,6 @@
 /**
  * A case's two marks alone: its grade in words, as in `HARM · ORGANIZATION`,
- * and its seal as SVG, with the files that seal is drawn from.
+ * and its seal as SVG.
  */
 
 export { caseSealSvg } from './lib/case-seal.ts';
