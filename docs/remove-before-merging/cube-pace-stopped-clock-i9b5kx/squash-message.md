@@ -31,7 +31,9 @@ The arcade's stood its watcher at a spot picked by hand, which since
 now takes the first machine that both are offered. It also went at full
 speed as the player left the machine, where a page that takes over ten
 seconds to draw a frame loses its connection, so the watcher never
-heard that the machine was free: it now stays slowed.
+heard that the machine was free: it now stays slowed. And it waits by
+the game's own time, as the score's does, since a slow machine drew too
+few frames for a single move to be played.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
