@@ -58,7 +58,7 @@ describe('createBuilds', () => {
     assert.deepEqual(begun, ['room', 'other', 'room']);
   });
 
-  it('tells of a build that failed once, and whoever waits for it', async () => {
+  it('tells of a failed build once, and fails whoever waits for it', async () => {
     const told: unknown[] = [];
     const failure = new Error('no such room');
     const build = createBuilds<string>(

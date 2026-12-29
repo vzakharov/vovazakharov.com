@@ -1,17 +1,16 @@
 import type { WithKey } from '@/kernel/shared/typings';
 
-/** A build under way or over, `done` once it is shown or found late. */
+/** A build under way or over, `done` once it is shown or dropped. */
 type Build = WithKey & { done: Promise<void> };
 
 /**
- * Builds what is asked for by its key, each build taking its own time: `make`
- * answers with what puts the thing made in place of the one shown. A key asked
- * for twice running is built once, and `onError` told once if that fails.
+ * Builds things by key: `make` answers with what puts the thing made in place
+ * of the one shown. A key asked for twice running is built once, and `onError`
+ * told once if that fails.
  *
- * A build that ends after a later one is shown is never shown itself: the later
- * key counts as built, so nothing would put it back. One ending before the
- * later ones is shown, though no longer the last asked for, or somebody asking
- * faster than things are built would be shown none.
+ * A build that ends after a later one is shown is dropped: shown, it would stay,
+ * since the later key counts as built. One that ends while later ones are under
+ * way is shown, or somebody asking faster than things are built would see none.
  */
 export function createBuilds<Target>(
   make: (target: Target, key: string) => Promise<() => void>,
