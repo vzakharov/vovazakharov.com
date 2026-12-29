@@ -19,8 +19,10 @@ one visit out of hundreds, can now pass.
 The picked tests now run under `strace`, which logs every file each one
 opens, and the run fails on a file of the repository that a test neither
 imports nor names. Where `strace` cannot run, there is a warning and the
-tests run without the check. A file opened only on some runs, or only
-listed and never opened, still goes unseen.
+tests run without the check; vet now prints such warnings from a run
+that passed, which until now showed only on the run's own page. A file
+opened only on some runs, or only listed and never opened, still goes
+unseen. `pnpm test` also works under the bash 3.2 macOS ships.
 
 Vet and the suite split the tests across four machines instead of
 three, since a change under every test now runs the game's as well.
