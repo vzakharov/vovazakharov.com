@@ -19,7 +19,7 @@ const LIMBS = [
 
 export type Limbs = Readonly<Record<(typeof LIMBS)[number], number>>;
 
-/** Where a thing stands, and how it leans: `at` of the room, `up` in room sides, `yaw` as a pose's, `lean` to its left and `bow` forward, in radians. */
+/** Where a thing stands, and how it leans: `u`, `v` and `up` in room sides, `yaw` as a pose's, `lean` to its left and `bow` forward, in radians. */
 const STANCE = ['u', 'v', 'up', 'yaw', 'lean', 'bow'] as const;
 
 /** A point of the floor, and the way faced there. */

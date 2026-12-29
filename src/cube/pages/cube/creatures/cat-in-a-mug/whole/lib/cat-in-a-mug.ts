@@ -89,7 +89,7 @@ function waddled(
   };
 }
 
-/** From dark until it stands outside its stall, `t` seconds on and `since` dark, which before dawn are not the same: off the paper onto the pan, round, down, and out sideways with its breath held. */
+/** From dark until it stands outside its stall, `t` seconds on, `t` running backwards before dawn: off the paper onto the pan, round, down, and out sideways with its breath held. */
 function coming(t: number, { spot, sinceDusk: since }: NightScene): Being {
   const { pan } = MUG_PLACES;
   const turnedBy = smoothstep(27.5, 30.5, t);

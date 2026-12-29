@@ -233,7 +233,7 @@ const knot = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   };
 };
 
-/** When the knot gives, and the neck has gone up, as shares of the undoing. */
+/** When the knot gives, as a share of the undoing. */
 const GIVES = 0.66;
 
 /** The knot gives: the sack falls open round its shoulders, and up comes its head. */

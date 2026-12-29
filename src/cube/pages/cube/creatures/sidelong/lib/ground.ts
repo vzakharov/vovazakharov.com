@@ -26,7 +26,7 @@ export type Stance = Eastward & Heading;
 /** The way something's face looks. */
 export type Fronted = { facewards: Vec3 };
 
-/** Which way a thing stands: `right` as whoever faces it has it, and `up` out of what it stands on. */
+/** Which way a thing stands: `rightwards` as whoever faces it has it, and `upwards` out of what it stands on. */
 type Ways = Fronted & { rightwards: Vec3; upwards: Vec3 };
 
 /** Those ways, from the point it stands on. */

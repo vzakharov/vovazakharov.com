@@ -193,11 +193,7 @@ export const overhead: Number = ({ sec: t, outOf: lasts, throws }) => {
       : second > 0
         ? leapt(ground, [sleeve, bag], second, 0.012)
         : leapt(ground, [from, sleeve], first, 0.02);
-  const feet = moved(
-    // Side by side as near as the bag is wide.
-    at,
-    dancing(steps, t),
-  );
+  const feet = moved(at, dancing(steps, t));
   const struck = [
     ...taps(steps, t, feet, 0.22).map((tap) => ({
       ...tap,

@@ -264,9 +264,10 @@ function standingOf(scene: NightScene, beat: Beat | null): Standing {
     : back;
 }
 
-/** What is heard of it at an instant: each sound for as long as it may last. */
+/** Seconds a sound of its goes on being told of, as long as any may last. */
 const HEARD_FOR = 1.6;
 
+/** What is heard of it at an instant. */
 function soundsOf(
   scene: NightScene,
   beat: Beat | null,
@@ -301,7 +302,7 @@ function soundsOf(
     }));
 }
 
-/** Its eyes open as far as the head they are in is upright, and a little more for good once it has stood that up tonight. */
+/** How far its eyes stay open for the rest of a night it has stood its head up in, however that lies. */
 const STAYS_OPEN = 0.3;
 
 /**

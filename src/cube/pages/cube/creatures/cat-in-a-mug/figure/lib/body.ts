@@ -47,7 +47,7 @@ const SITS = 150;
 /** The parts of it that leave the paper each in their own time. */
 export type Part = 'head' | 'paw' | 'mug' | 'handle' | 'legs';
 
-/** Which foot is off the ground, and how far each is before where it stands, in pixels forward and to its right. */
+/** How far each foot is from where it stands, in pixels: forward, up and to its right. */
 export type Stepping = Record<'left' | 'right', Vec3>;
 
 /** How it holds itself, and where its feet are. */

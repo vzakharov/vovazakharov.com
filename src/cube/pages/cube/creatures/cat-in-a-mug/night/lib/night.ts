@@ -17,11 +17,14 @@ export type Standing = InRoom & Heading;
 
 /** Where things are in its restroom, in room sides. */
 export const MUG_PLACES = {
-  /** The middle of each basin, the knob of its tap and the end of its spout, the water in it at its fullest, and its front lip. */
+  /** The middle of each basin, along the wall. */
   basins: [0.639, 0.795],
+  /** A tap's knob. */
   tap: { v: 0.026, up: 0.194 },
   spout: { v: 0.0505, up: 0.178 },
+  /** The water in a basin at its fullest. */
   pool: { v: 0.063, up: 0.1695 },
+  /** A basin's front edge. */
   lip: { v: 0.099, up: 0.171 },
   drain: { u: 0.717, v: 0.17 },
   dryer: { u: 0.705, v: 0.97, up: 0.212 },
