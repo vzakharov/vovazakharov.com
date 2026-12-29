@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the repository's tests, a set of them by the first argument:
 #
-#   scripts/vet-test.sh           every `*.test.ts` less the mushroom meadow's,
+#   scripts/vet-test.sh [all]     every `*.test.ts` less the mushroom meadow's,
 #                                 which VET_MEADOW=1 adds: `pnpm test:all`
 #   scripts/vet-test.sh affected  those of them the branch can affect, by what
 #                                 they import and declare they read
@@ -35,7 +35,7 @@ case "$set_of_tests" in
     fi
     ;;
   *)
-    printf 'usage: scripts/vet-test.sh [affected | meadow]\n' >&2
+    printf 'usage: scripts/vet-test.sh [all | affected | meadow]\n' >&2
     exit 2
     ;;
 esac
