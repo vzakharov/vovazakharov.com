@@ -17,7 +17,8 @@ export type PinnedSheetProps = WithDrawingOf & WithWaking & { pinned: Pinned };
 /** A picture of the drawing a creature climbs out of, as the wall has it but for the pin; blank until the world has given it. */
 export function PinnedSheet({
   waking: { restroom },
-  pinned,
+  // Every asking of the world makes another `pinned`, of the same drawing.
+  pinned: { pinnedAt, redrawn },
   drawingOf,
 }: PinnedSheetProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -27,7 +28,7 @@ export function PinnedSheet({
     if (!canvas || !context) throw new Error('No canvas to paint a sheet on');
     drawSheet(context, canvas, restroom);
     const timer = setInterval(() => {
-      const drawing = drawingOf(restroom, pinned);
+      const drawing = drawingOf(restroom, { pinnedAt, redrawn });
       if (drawing === null) return;
       clearInterval(timer);
       drawInk(context, drawing, canvas);
@@ -35,7 +36,7 @@ export function PinnedSheet({
     return () => {
       clearInterval(timer);
     };
-  }, [restroom, pinned, drawingOf]);
+  }, [restroom, pinnedAt, redrawn, drawingOf]);
   return (
     <canvas
       ref={canvasRef}
