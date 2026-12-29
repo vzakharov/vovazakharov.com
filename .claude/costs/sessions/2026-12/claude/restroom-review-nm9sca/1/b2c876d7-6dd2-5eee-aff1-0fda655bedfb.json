@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 291,
+    "inputTokens": 356,
     "cacheWrite5mTokens": 555554,
-    "cacheWrite1hTokens": 769656,
-    "cacheReadTokens": 31788408,
-    "outputTokens": 171105,
-    "thinkingTokens": 69092,
-    "responses": 152,
-    "costUsd": 18.4626848
+    "cacheWrite1hTokens": 1017587,
+    "cacheReadTokens": 39601978,
+    "outputTokens": 219836,
+    "thinkingTokens": 84915,
+    "responses": 186,
+    "costUsd": 22.983726799999992
   },
   "estimate": {
     "at": "2026-12-29T09:19:57.583Z",
@@ -61,23 +61,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/merge claude/cube-drawn-beings-jwawb1 then /handle its merged PR (as a new /task)",
   "prs": [
-    335
+    335,
+    350
   ],
   "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:18:04.945Z",
-  "lastResponseAt": "2026-12-29T10:13:24.526Z",
+  "lastResponseAt": "2026-12-29T11:18:40.940Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 233,
+    "inputTokens": 298,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 769656,
-    "cacheReadTokens": 26699530,
-    "outputTokens": 124844,
-    "thinkingTokens": 44727,
-    "responses": 120,
-    "costUsd": 13.994966000000003
+    "cacheWrite1hTokens": 1017587,
+    "cacheReadTokens": 34513100,
+    "outputTokens": 173575,
+    "thinkingTokens": 60550,
+    "responses": 154,
+    "costUsd": 18.516008
   },
   "subagents": {
     "inputTokens": 58,
@@ -91,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 283,
+      "inputTokens": 348,
       "cacheWrite5mTokens": 466492,
-      "cacheWrite1hTokens": 769656,
-      "cacheReadTokens": 31532830,
-      "outputTokens": 170600,
-      "thinkingTokens": 68928,
-      "responses": 148,
-      "costUsd": 18.209406
+      "cacheWrite1hTokens": 1017587,
+      "cacheReadTokens": 39346400,
+      "outputTokens": 219331,
+      "thinkingTokens": 84751,
+      "responses": 182,
+      "costUsd": 22.730447999999992
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 8,
@@ -166,19 +167,51 @@
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 6,
         "byTool": {
-          "Read": 3
+          "Read": 6
         },
-        "estimatedTokens": 13890,
-        "estimatedUsd": 0.1233236
+        "estimatedTokens": 20181,
+        "estimatedUsd": 0.2077146
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T11:07:37.711Z",
+      "trigger": "auto",
+      "compactedFrom": 351274,
+      "summaryChars": 17069,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/shared/lib/flashes.test.ts",
+        "endedAt": "2026-12-29T11:10:32.035Z",
+        "contextTokens": 204433,
+        "spend": {
+          "inputTokens": 18,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 131410,
+          "cacheReadTokens": 1585316,
+          "outputTokens": 14994,
+          "thinkingTokens": 5729,
+          "responses": 10,
+          "costUsd": 1.6682952000000002
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "estimatedTokens": 10247,
+        "estimatedUsd": 0.1213624
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 59,
+    "chat": 125,
     "review": 143,
     "threads": 0
   },
@@ -196,7 +229,7 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 386,
+    ".md": 412,
     ".ts": 240,
     ".yaml": 1
   }

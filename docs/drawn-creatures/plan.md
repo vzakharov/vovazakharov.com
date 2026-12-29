@@ -167,7 +167,7 @@ Everything of the above that needs no creature.
   voice of its own.
 - **What the entry says**: `fate` and `redrawn` on the `drawing` entry, in
   `Altered.drawings` as `Tended`. The server keeps new strokes beside the
-  player's own, `GET /drawing` answers with what hangs now, and `hidden` also
+  player's own, `GET /drawing` answers with what hangs now, and either `fate`
   gives the player the reserved cubles back.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
   that one request changes it once; `pnpm tend:drawing` sends it, and the

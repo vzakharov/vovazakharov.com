@@ -6,9 +6,9 @@ import { credited, type Floor } from './floor';
  * Does to a drawing at `now` what `tending` says, and answers whether it did:
  * one that was changed since that was signed, or is gone, is left as it is.
  * How a drawing twitches, bulges and cries, every page works out for itself.
- * A hidden one will never come alive, so its player gets back what is reserved
- * for that, and keeps it should the drawing be shown again. Runs inside one
- * transaction.
+ * One given a fate will never come alive, so its player gets back what is
+ * reserved for that, and keeps it should the fate be taken back. Runs inside
+ * one transaction.
  */
 export function tends(
   floor: Floor,
@@ -27,7 +27,7 @@ export function tends(
   }
   const { fate } = change;
   const { receipt, reserved } = hung;
-  const isOff = fate === 'hidden';
+  const isOff = fate !== null;
   if (isOff && reserved > 0) credited(floor, receipt.by, reserved);
   write({
     ...hung,

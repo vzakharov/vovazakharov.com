@@ -42,18 +42,23 @@ async function pinned() {
 }
 
 describe('tending a drawing', () => {
-  it('retires it, tells every open page, and takes that back', async () => {
-    const { world, hung, asItIs } = await pinned();
+  it('retires it, its cubles given back, tells every open page, and takes that back', async () => {
+    const { world, anna, hung, asItIs } = await pinned();
+    const left = anna.balance() ?? 0;
     const boris = await world.signedIn(BORIS);
     assert.ok(world.tend({ ...asItIs(), fate: 'retired' }));
     assert.equal(hung().fate, 'retired');
-    assert.equal(hung().reserved, PAID);
+    assert.equal(hung().reserved, 0);
+    assert.equal(anna.balance(), left + PAID);
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
     assert.partialDeepStrictEqual(boris.news('entries').at(-1)?.entries, [
       { about: 'drawing', room: HERE, fate: 'retired' },
     ]);
     assert.ok(world.tend({ ...asItIs(), fate: null }));
     assert.equal(hung().fate, undefined);
+    // Hidden after that, it gives nothing back twice.
+    assert.ok(world.tend({ ...asItIs(), fate: 'hidden' }));
+    assert.equal(anna.balance(), left + PAID);
   });
 
   it('hides it from everybody, its cubles given back and its restroom still taken', async () => {
