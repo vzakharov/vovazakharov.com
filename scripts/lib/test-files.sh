@@ -12,10 +12,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../src/kernel/scripts/lib/changed-file
 SELECTION="$(dirname "${BASH_SOURCE[0]}")/../test-selection.ts"
 OPENS="$(dirname "${BASH_SOURCE[0]}")/../test-opens.ts"
 
-# Logs every file the command opens and every process it starts, successes only,
-# each file by its full path. `?` passes over a call this machine does not have.
-# `--seccomp-bpf` stops the command at those calls alone, which is what keeps
-# the cost to about a fifth.
+RUNNER=(node --import tsx --test)
+
+# Logs every file the command opens, by its full path, and every process it
+# starts. `?` passes over a call this machine does not have; `--seccomp-bpf`
+# stops the command at these calls alone, which keeps a run about a fifth longer.
 WATCH=(strace -f -y -z -qq --seccomp-bpf -e signal=none
   -e 'trace=?open,?creat,openat,?openat2,?fork,?vfork,clone,?clone3')
 
@@ -58,12 +59,12 @@ run_tests() {
   if [ -z "${files[*]}" ]; then exit 0; fi
   if ! "${WATCH[@]}" -o /dev/null true 2>/dev/null; then
     unwatched
-    exec node --import tsx --test "${files[@]}"
+    exec "${RUNNER[@]}" "${files[@]}"
   fi
   # Not `local`: the trap reads it after the function is gone.
   WATCH_LOG="$(mktemp)"
   trap 'rm -f "$WATCH_LOG"' EXIT
-  "${WATCH[@]}" -o "$WATCH_LOG" -- node --import tsx --test "${files[@]}" || status=$?
+  "${WATCH[@]}" -o "$WATCH_LOG" -- "${RUNNER[@]}" "${files[@]}" || status=$?
   node "$OPENS" "$WATCH_LOG" "${files[@]}" || status=1
   exit "$status"
 }

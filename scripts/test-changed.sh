@@ -15,7 +15,7 @@ set -uo pipefail
 source "$(dirname "$0")/lib/test-files.sh"
 
 if [ "$#" -gt 0 ]; then
-  exec node --import tsx --test "$@"
+  exec "${RUNNER[@]}" "$@"
 fi
 
 cd "$(git rev-parse --show-toplevel)" || exit 1

@@ -8,9 +8,9 @@
  *
  *   node scripts/test-opens.ts <log> <test>…
  *
- * Not held to it: a test that runs on every branch anyway, and the files a
- * change to which runs every test. `package.json` is one of those, though its
- * `scripts` are not: Node opens it for every test, so one that reads the
+ * Not held to it: a test that runs on every branch anyway, and a file whose
+ * change runs every test. `package.json` counts as one, though a change to its
+ * `scripts` alone does not: Node opens it for every test, so one that reads the
  * scripts cannot be told apart.
  *
  * What it cannot see: a file opened on some runs and not on this one, and one
@@ -29,16 +29,17 @@ const [log, ...tests] = process.argv.slice(2);
 if (log === undefined) throw new Error('usage: test-opens.ts <log> <test>…');
 
 const root = realpathSync('.');
+const fullPath = (test: string): string => path.join(root, test);
 const opened = await openedByTest(
   createInterface({ input: createReadStream(log) }),
-  new Set(tests.map((test) => path.join(root, test))),
+  new Set(tests.map((test) => fullPath(test))),
 );
 
 /** The repository's files that `test` opened and nothing says it reads. */
 function undeclared(test: string): string[] {
   if (silentReader(test) !== undefined) return [];
   const { code, reads } = reachOf(test);
-  return [...(opened.get(path.join(root, test)) ?? [])]
+  return [...(opened.get(fullPath(test)) ?? [])]
     .map((file) => path.relative(root, file))
     .filter(
       (file) =>
@@ -56,7 +57,7 @@ process.stderr.write(
   `test-opens: strace saw what ${opened.size} of ${tests.length} test files opened\n`,
 );
 
-const unseen = tests.filter((test) => !opened.has(path.join(root, test)));
+const unseen = tests.filter((test) => !opened.has(fullPath(test)));
 if (unseen.length > 0) {
   // On GitHub's runners, where a run's page shows it.
   const prefix =
