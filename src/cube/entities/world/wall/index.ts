@@ -79,6 +79,7 @@ export {
   whenItSays,
 } from './model/restroom-time';
 export {
+  furnishedRooms,
   opens,
   parent,
   ringsFrom,

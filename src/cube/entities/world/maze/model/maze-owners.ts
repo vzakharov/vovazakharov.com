@@ -56,7 +56,8 @@ const STRANDED = 2;
 /**
  * The 16×16 rooms of a floor that a cell would hold, were nothing bent, and
  * what is known of each by its place in there, 0 where it is not: how it lands
- * and whose it is, as steps from the plot's own cell.
+ * and whose it is, as steps from the plot's own cell, and its home, the room
+ * whose place the lens puts its middle in, as the step from the plot's first.
  */
 export type Plot = GridSquare & {
   /** How many rooms the floor goes on west, north, and east and south of the plot's first. */
@@ -64,6 +65,7 @@ export type Plot = GridSquare & {
   after: readonly [east: number, south: number];
   lens: Lens;
   landings: Int32Array;
+  homes: Int32Array;
   standings: Int8Array;
   owners: Int32Array;
   /** The plots about it, by the steps to them. */
@@ -90,6 +92,10 @@ export const cellBy = ({ x, y }: Cell, step: number): Cell => ({
   x: x + BigInt(eastOf(step)),
   y: y + BigInt(southOf(step)),
 });
+
+/** The room `spot` from `plot`'s first. */
+export const roomBy = ({ at }: Plot, spot: number): Cell =>
+  cellBy(cornerOf(at), spot);
 
 /** The step to a room's plot from the plot the room is counted from. */
 const plotStep = (spot: number): number =>
@@ -151,6 +157,8 @@ export type Owners = {
   ownerBy: (plot: Plot, spot: number) => number;
   /** The room the middle of the plot's cell comes from, as its own plot and the step from that one's first. */
   heartOf: (plot: Plot) => { plot: Plot; spot: number };
+  /** The home of the room `spot` from `plot`'s first, as the step from there too. */
+  homeBy: (plot: Plot, spot: number) => number;
 };
 
 export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
@@ -168,6 +176,7 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
         after: [Number(side - corner.x), Number(side - corner.y)],
         lens: lensAt(n, at),
         landings: new Int32Array(CELL_SIDE * CELL_SIDE),
+        homes: new Int32Array(CELL_SIDE * CELL_SIDE),
         standings: new Int8Array(CELL_SIDE * CELL_SIDE),
         owners: new Int32Array(CELL_SIDE * CELL_SIDE),
         around: new Map(),
@@ -184,26 +193,39 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
     return found;
   }
 
+  /** `own`, with the room at `place` in it put through the lens. */
+  function seenThrough(own: Plot, place: number): Plot {
+    const { lens, landings, homes } = own;
+    if (landings[place] !== 0) return own;
+    const [east, south] = lensed(lens, [
+      (place % CELL_SIDE) + 0.5,
+      Math.floor(place / CELL_SIDE) + 0.5,
+    ]);
+    const [x, y] = [
+      Math.floor(east / CELL_SIDE),
+      Math.floor(south / CELL_SIDE),
+    ];
+    landings[place] = landed(
+      packed(x, y),
+      lyingAt(east - CELL_SIDE * x, south - CELL_SIDE * y),
+    );
+    homes[place] = packed(Math.floor(east), Math.floor(south));
+    return own;
+  }
+
   /** Where the lens puts a room: the step from `plot`'s cell to that one's, and how it lies in it. */
   function landing(plot: Plot, spot: number): number {
     const step = plotStep(spot);
-    const { landings, lens } = plotBy(plot, step);
     const place = placeInPlot(spot);
-    if (landings[place] === 0) {
-      const [east, south] = lensed(lens, [
-        (place % CELL_SIDE) + 0.5,
-        Math.floor(place / CELL_SIDE) + 0.5,
-      ]);
-      const [x, y] = [
-        Math.floor(east / CELL_SIDE),
-        Math.floor(south / CELL_SIDE),
-      ];
-      landings[place] = landed(
-        packed(x, y),
-        lyingAt(east - CELL_SIDE * x, south - CELL_SIDE * y),
-      );
-    }
+    const { landings } = seenThrough(plotBy(plot, step), place);
     return (landings[place] ?? 0) + 8 * (step - HERE);
+  }
+
+  function homeBy(plot: Plot, spot: number): number {
+    const step = plotStep(spot);
+    const place = placeInPlot(spot);
+    const { homes } = seenThrough(plotBy(plot, step), place);
+    return (homes[place] ?? 0) + CELL_SIDE * (step - HERE);
   }
 
   /**
@@ -304,7 +326,7 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
         (at) => isJoined(plot, at),
       );
     if (next === null) {
-      const { x, y } = cellBy(cornerOf(plot.at), spot);
+      const { x, y } = roomBy(plot, spot);
       throw new Error(`Room (${x}, ${y}) of floor ${plot.n} is nobody's`);
     }
     return ownerBy(plot, next);
@@ -331,5 +353,5 @@ export function owners({ lensAt, lensed, unlensed }: Lenses): Owners {
     return { plot: plotBy(plot, step), spot: recounted(spot, step) };
   }
 
-  return { plotAt, ownerBy, heartOf };
+  return { plotAt, ownerBy, heartOf, homeBy };
 }
