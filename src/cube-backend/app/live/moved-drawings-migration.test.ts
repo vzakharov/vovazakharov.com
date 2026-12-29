@@ -14,10 +14,16 @@ const pinned = (room: string, by = ANNA) => ({
   reserved: 999,
 });
 
-/** What the world has once drawings are moved, each of `drawings` having had its room's key for strokes. */
-function movedFrom(...drawings: Array<ReturnType<typeof pinned>>) {
-  const database = databaseOver('0011_moved-drawings', drawings, (old) => {
-    const draw = old.prepare('INSERT INTO drawn VALUES (?, ?)');
+/** Restrooms the migrations name: of the first maze, of the one after, and of the present law. */
+const [FIRST, SECOND, THIRD] = ['22/48/21', '22/45/24', '22/36/25'] as const;
+
+/** What the world has once drawings are moved by the migration `before` and all after it, each of `drawings` having had its room's key for strokes. */
+function movedFrom(
+  before: string,
+  ...drawings: Array<ReturnType<typeof pinned>>
+) {
+  const database = databaseOver(before, drawings, (old) => {
+    const draw = old.prepare('INSERT INTO drawn (room, strokes) VALUES (?, ?)');
     for (const { room } of drawings) draw.run(room, `"${room}"`);
   });
   const drawn = database.prepare('SELECT room, strokes FROM drawn').all();
@@ -27,32 +33,43 @@ function movedFrom(...drawings: Array<ReturnType<typeof pinned>>) {
   };
 }
 
-describe('the migration of drawings pinned in the maze before', () => {
-  it('moves one with its strokes and receipt, and tells that none hangs where it did', () => {
-    const { entries, drawn } = movedFrom(pinned('22/48/21'));
-    const thing = 'drawing/22/48/21';
+const LAST = '0013_moved-drawings-again';
+
+describe('the migrations of drawings whose restroom has moved', () => {
+  it('move one with its strokes and receipt, and tell that none hangs where it did', () => {
+    const { entries, drawn } = movedFrom(LAST, pinned(SECOND));
     assert.deepEqual(entries, [
-      { ...pinned('22/45/24'), seq: 2 },
-      { about: 'undone', thing, seq: 3 },
+      { ...pinned(THIRD), seq: 2 },
+      { about: 'undone', thing: `drawing/${SECOND}`, seq: 3 },
     ]);
-    assert.deepEqual(drawn, new Map([['22/45/24', '"22/48/21"']]));
+    assert.deepEqual(drawn, new Map([[THIRD, `"${SECOND}"`]]));
   });
 
-  it('leaves be one it does not name', () => {
+  it('bring one of the first maze to its restroom of today', () => {
+    const { entries, drawn } = movedFrom('0011_moved-drawings', pinned(FIRST));
+    assert.deepEqual(entries, [
+      { about: 'undone', thing: `drawing/${FIRST}`, seq: 3 },
+      { ...pinned(THIRD), seq: 4 },
+      { about: 'undone', thing: `drawing/${SECOND}`, seq: 5 },
+    ]);
+    assert.deepEqual(drawn, new Map([[THIRD, `"${FIRST}"`]]));
+  });
+
+  it('leave be one they do not name', () => {
     const own = pinned('22/1/1');
-    const { entries, drawn } = movedFrom(own);
+    const { entries, drawn } = movedFrom(LAST, own);
     assert.deepEqual(entries, [{ ...own, seq: 1 }]);
     assert.deepEqual(drawn, new Map([['22/1/1', '"22/1/1"']]));
   });
 
-  it('leaves one be where another hangs in its new restroom', () => {
-    const both = [pinned('22/48/21'), pinned('22/45/24', BORIS)] as const;
-    const { entries, drawn } = movedFrom(...both);
+  it('leave one be where another hangs in its new restroom', () => {
+    const both = [pinned(SECOND), pinned(THIRD, BORIS)] as const;
+    const { entries, drawn } = movedFrom(LAST, ...both);
     assert.deepEqual(
       entries,
       both.map((one, i) => ({ ...one, seq: i + 1 })),
     );
-    assert.equal(drawn.get('22/45/24'), '"22/45/24"');
+    assert.equal(drawn.get(THIRD), `"${THIRD}"`);
     assert.equal(drawn.size, 2);
   });
 });

@@ -2,8 +2,15 @@ import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 
 import { noise, type Rendering } from '@/sound/shared/signal';
 
-import { type Dice, diceOf, rollsUnder, span } from '../../speaking';
-import { cleared, evened, folds, mouth, wander } from './strain';
+import { among, type Dice, diceOf, rollsUnder, span } from '../../speaking';
+import {
+  cleared,
+  evened,
+  folds,
+  mouth,
+  steered,
+  wander,
+} from '../../straining';
 
 /** What a throat that screams is, whatever it screams. */
 type Screamer = {
@@ -22,9 +29,6 @@ const LOUDEST = 0.58;
 
 /** Semitones a voice breaks by: to half its pitch, or up out of its range. */
 const BREAKS = [-12, -7, 5, 7, 12] as const;
-
-/** How often a throat is told anew what to do, in seconds. */
-const TICK = 0.001;
 
 /**
  * A scream no word is in: the air snatched, the throat forced open, one cry
@@ -57,7 +61,7 @@ function howling(
       return {
         at: span(0.15, 0.95, own('at')) * holds,
         lasts: span(0.04, 0.16, own('lasts')),
-        by: BREAKS[Math.floor(BREAKS.length * own('by'))] ?? 0,
+        by: among(BREAKS, own('by')),
       };
     },
   );
@@ -72,18 +76,16 @@ function howling(
   const halves = wander(2.5, random);
   const jaw = wander(3, random);
 
-  const samples = new Float32Array(Math.round((gasps + holds + 0.12) * rate));
-  const tick = Math.round(TICK * rate);
   let loud = 0;
   let aimed = 0;
   const clears = [cleared(rate), cleared(rate)];
 
-  const steer = (seconds: number): void => {
+  const steer = (seconds: number, tick: number): void => {
     const t = seconds - gasps;
     const along = t / holds;
     const failing = smoothstep(failsAt, 1, along);
     const broken = breaks.find(({ at, lasts }) => t >= at && t < at + lasts);
-    const trembles = slow(TICK) * 1.6 + quick(TICK) * (0.5 + 1.6 * failing);
+    const trembles = slow(tick) * 1.6 + quick(tick) * (0.5 + 1.6 * failing);
     const semitones =
       from * (1 - smoothstep(0, attack, t)) +
       height *
@@ -93,17 +95,17 @@ function howling(
       (broken?.by ?? 0) -
       falls * failing ** 1.5;
     const wild = clamp01(
-      torn * (0.75 + 0.6 * wilds(TICK)) +
+      torn * (0.75 + 0.6 * wilds(tick)) +
         (broken ? 0.35 : 0) +
         0.45 * failing +
         0.4 * (1 - smoothstep(0, 2 * attack, t)),
     );
-    const halved = clamp01(1.6 * halves(TICK) + 0.5 * torn - 0.2);
+    const halved = clamp01(1.6 * halves(tick) + 0.5 * torn - 0.2);
     const gasping = t < 0;
     const opened = gasping
       ? 0.35
       : smoothstep(-0.02, attack, t) - 0.25 * failing;
-    const jawed = jaw(TICK);
+    const jawed = jaw(tick);
     const uneven = quick(0);
     const choking = chokes && t > chokesAt && t < chokesAt + chokesFor;
     strain.beating = screamsAt * 2 ** (semitones / 12);
@@ -124,24 +126,14 @@ function howling(
             (sobs > 0 && Math.sin(2 * Math.PI * sobs * t) > 0.1 ? 1 : 0));
   };
 
-  let done = 0;
-  return {
-    rate,
-    samples,
-    render: (count) => {
-      const upTo = Math.min(samples.length, done + count);
-      for (; done < upTo; done += 1) {
-        if (done % tick === 0) steer(done / rate);
-        const gasping = done < gasps * rate;
-        const raw = gasping ? random() : folded(strain);
-        loud += (aimed - loud) * (200 / rate);
-        let bitten = Math.tanh(0.5 * drive * even(jaws.run(raw)));
-        for (const clear of clears) bitten = clear(bitten);
-        samples[done] = LOUDEST * loud * bitten;
-      }
-      return done === samples.length;
-    },
-  };
+  return steered(gasps + holds + 0.12, rate, steer, (nth) => {
+    const gasping = nth < gasps * rate;
+    const raw = gasping ? random() : folded(strain);
+    loud += (aimed - loud) * (200 / rate);
+    let bitten = Math.tanh(0.5 * drive * even(jaws.run(raw)));
+    for (const clear of clears) bitten = clear(bitten);
+    return LOUDEST * loud * bitten;
+  });
 }
 
 /** The throat a mannequin has all its life: its `dice` know nothing of the turn. */

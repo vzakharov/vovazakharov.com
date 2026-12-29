@@ -6,19 +6,20 @@ import { createHalver, levelsOf } from '@/gpu/shared/frame';
 
 import type { Scenery } from '../lib/mesh';
 
+/** Faces of one floor sharing one picture: `scenery` holds them. */
+export type Pictured = WithId & { scenery: Scenery };
+
 /**
- * Faces of one floor sharing one texture: `scenery` holds them, and `image`
- * is drawn once per `id`, the first time the id is uploaded since an upload
- * without it.
+ * `Pictured` faces with their picture: `image` is drawn once per `id`, the
+ * first time the id is uploaded since an upload without it.
  */
-export type Boards = WithId & {
+export type Boards = Pictured & {
   /** The picture for a `level` of the texture's mips, each half the size of the last, the whole being 0. */
   image: (
     level: number,
   ) => GPUCopyExternalImageSource & { width: number; height: number };
   /** The last level `image` draws, where halving the whole would lose what is on it; those past it are halved. */
   drawnTo?: number;
-  scenery: Scenery;
 };
 
 export type WithBoards = { boards: readonly Boards[] };

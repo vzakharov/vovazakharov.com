@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-27
+date: 2026-12-28
 author: vova
 ---
 
@@ -43,6 +43,10 @@ The cube is one world for everybody, so what lasts in it is public: your player 
 
 A drawing you pin hangs there for everybody, so don’t put on it what you wouldn’t want seen. The server gives its lines to anyone who asks, and the nightly copy leaves them out: it says that you pinned a drawing in that room, and not what is on it.
 
+Something may also come out of it. At night Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at the drawings that are new and writes a creature after each one, which from then on leaves its paper whenever it is night by the clock in that restroom. Claude works from what is public here and is given nothing else about you. The creature’s code, a line on what it is, and pictures of it and of your drawing then go into this site’s repository, under the restroom and the moment you pinned the drawing, so whoever reads them can find on the list which player ID drew it.
+
+If a drawing is obscene, or gives away somebody’s real phone number or address, Claude changes its lines, and everybody sees the changed ones from then on. A drawing that can’t be helped that way is hidden from everybody. Either way the server keeps your own lines and gives them to nobody, and the repository says that the drawing was changed and why, and never what was on it before.
+
 Where your body stands is public too, while you are in the cube and after you leave it: on the floors where players meet, the server tells anyone who asks about a room who stands in it and what their badge says, even if they are nowhere near it themselves. It goes into no list and no copy.
 
 So somebody who sees your body in the cube can read the name on its badge, find the player ID it is made from on that list, and look up all of the above about you, night by night. So can anyone you tell your name to. It stops at the ID: nothing public leads from it to your name, your email address or your Google account. To walk about with no name on you, stay signed out.
@@ -73,9 +77,9 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, deletes both of the cube’s files from your Drive, tells Google to cancel the cube’s access to it, removes your map, your settings, the place where you last stood and the drawings you haven’t pinned from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map, and what you drew there, until you clear the site’s data there. It also takes you out of the world: your cubles and all you carry are gone, your rooms go back on sale, what you took lies where it lay, the drawings you pinned come off the walls and are deleted, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
+“Delete my data” in the cube’s account window retires your key’s fingerprint on the server, deletes both of the cube’s files from your Drive, tells Google to cancel the cube’s access to it, removes your map, your settings, the place where you last stood and the drawings you haven’t pinned from the browser you do it in, and signs you out everywhere. Another browser you had signed in from keeps its copy of the map, and what you drew there, until you clear the site’s data there. It also takes you out of the world: your cubles and all you carry are gone, your rooms go back on sale, what you took lies where it lay, the drawings you pinned come off the walls and are deleted, the creatures made after them never come out again, the mannequins you set alight go home, and your body is no longer there. The server drops everything it kept about your ID and did not publish.
 
-The public list then says of each of those things only that it is as it was before anybody changed it, or, of a mannequin still on its way home, that it is out, but no longer who lit it. Of a machine where others recorded scores too, it keeps theirs. Your old ID stays on the list for your cubles and what you carried, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance, its rooms, its scores and what it paid for included. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
+The public list then says of each of those things only that it is as it was before anybody changed it, or, of a mannequin still on its way home, that it is out, but no longer who lit it. Of a machine where others recorded scores too, it keeps theirs. Your old ID stays on the list for your cubles and what you carried, with nothing under it. The copies already in the site’s repository keep what they said that night, your ID with its balance, its rooms, its scores and what it paid for included. The code of the creatures made after your drawings, and the pictures, are taken out of the repository the next night, though its earlier versions keep them. Nobody can make that ID again, so they lead to no one anybody can name, and there is no getting any of it back, for you either. Your next sign-in starts you over with a new key and a new ID.
 
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data, but use the button instead if you can. If you have already deleted the key, the button still works in any browser where you are signed in to the cube. Once you are signed in nowhere, neither you nor the server can tell which player ID was yours, so your cubles, your rooms, your scores and your body stay in the world under it for good.
 

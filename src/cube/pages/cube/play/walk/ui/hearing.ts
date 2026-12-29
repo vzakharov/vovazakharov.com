@@ -3,6 +3,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { LADDER_MATERIAL, type Sound } from '@/cube/shared/lib/acoustics';
 import { clockAt } from '@/cube/shared/lib/clock';
+import type { Altered } from '@/cube/entities/ledger';
 import { themeOf } from '@/cube/entities/theme';
 import {
   isOutside,
@@ -37,6 +38,7 @@ import {
 import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, showersNear } from '../../../others';
+import { criesHeard, cryingNear } from '../../../pinned';
 import type { Heard } from '../../../room';
 import { type Telephone, telephone } from './telephone';
 
@@ -54,11 +56,13 @@ export type Hearing = CanDispose & {
   outside: (at: Whereabouts, nowMs: number) => void;
   /**
    * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
-   * rooms' own, the beings' among `bodies`, and the showers', seen or not.
+   * rooms' own, the beings' among `bodies`, and the showers' and the cries of
+   * the `drawings` pinned up, seen or not.
    */
   rooms: (
     heard: readonly Heard[],
     bodies: readonly Body[],
+    drawings: Altered['drawings'],
     pose: Pose,
     nowMs: number,
   ) => void;
@@ -143,6 +147,8 @@ export function hear(
   const scape = createSoundscape();
   const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
   const showers = showersNear(settingAt);
+  const crying = cryingNear(settingAt);
+  const cries = criesHeard(scape, VOICE_RATE);
   /** What stops the last ring heard from each room. */
   const rings = new Map<string, LetGo>();
   const phone = telephone({
@@ -217,6 +223,7 @@ export function hear(
     outside: (at, nowMs) => {
       if (isOutside(at)) {
         phone.stop();
+        cries.stop();
         following.hear({ ...NO_BODIES, struckAt }, nowMs);
       }
       const tick = performance.now();
@@ -225,20 +232,21 @@ export function hear(
       const { seconds } = clockAt(nowMs);
       scape.setOutside(heardFrom(SOUNDING_ISLAND, at, seconds), seconds);
     },
-    rooms: (heard, bodies, pose, nowMs) => {
+    rooms: (heard, bodies, drawings, pose, nowMs) => {
       const now = nowMs / 1000;
       for (const [key, began] of played) {
         if (now - began > KEY_SECONDS) played.delete(key);
       }
-      for (const { room, cue, source, loudness, sinceEpoch } of heard) {
+      for (const sound of heard) {
+        const { room, cue, source, loudness, sinceEpoch } = sound;
         if (room.n !== pose.n) continue;
         const key = `${roomKey(room)}/${cue}/${String(sinceEpoch)}`;
         if (played.has(key)) continue;
-        played.set(key, sinceEpoch);
         const at = {
           u: Number(room.x - pose.x) + source[0],
           v: Number(room.y - pose.y) + source[2],
         };
+        played.set(key, sinceEpoch);
         const letGo = scape.cue(
           {
             kind: cue,
@@ -250,6 +258,10 @@ export function hear(
         );
         if (cue === 'ring' && letGo !== null) rings.set(roomKey(room), letGo);
       }
+      const given = scape.isHeard()
+        ? crying(pose, drawings, { epochMs: nowMs })
+        : [];
+      cries.hear(given, pose, now);
       following.hear(
         {
           beings: beingsHeard(pose, bodies),
@@ -265,6 +277,7 @@ export function hear(
     },
     dispose: () => {
       phone.stop();
+      cries.stop();
       following.dispose();
       canvas.removeEventListener('pointerdown', unlock);
       globalThis.removeEventListener('keydown', unlock);

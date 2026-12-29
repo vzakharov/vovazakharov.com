@@ -9,7 +9,7 @@ import {
   overlaid,
 } from '@/cube/shared/backend-protocol';
 
-import { alteredBy, purseOf, UNALTERED } from './altered';
+import { alteredBy, type Pinned, purseOf, UNALTERED } from './altered';
 
 const ME = 'm'.repeat(43);
 const OTHER = 'o'.repeat(43);
@@ -29,6 +29,13 @@ const scoresOn = (machine: string, ...players: string[]): Entry => ({
   text: 'jump by touch',
   version: { major: 1, minor: 1 },
   best: players.map((player) => ({ player, score: 9, seed: 1 })),
+});
+
+/** A drawing nobody has done anything to since it was pinned. */
+const untouched = (pinnedAt: number): Pinned => ({
+  pinnedAt,
+  fate: undefined,
+  redrawn: undefined,
 });
 
 const ENTRIES: readonly Entry[] = [
@@ -72,6 +79,8 @@ const ENTRIES: readonly Entry[] = [
     room: '4/1/1',
     receipt: { by: ME, paid: 30, at: 8 },
     reserved: 30,
+    fate: 'retired',
+    redrawn: 80,
   },
   {
     seq: 11,
@@ -107,10 +116,10 @@ describe('alteredBy', () => {
       sheets: new Map([['20/9/9', 77]]),
       pens: new Set([PEN.room]),
       drawings: new Map([
-        ['3/0/1', 6],
-        ['3/1/1', 7],
-        ['4/1/1', 8],
-        ['4/2/1', 9],
+        ['3/0/1', untouched(6)],
+        ['3/1/1', untouched(7)],
+        ['4/1/1', { pinnedAt: 8, fate: 'retired', redrawn: 80 }],
+        ['4/2/1', untouched(9)],
       ]),
     });
   });
@@ -134,7 +143,7 @@ describe('alteredBy', () => {
       ...UNALTERED,
       sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
       mannequins,
-      drawings: new Map([['3/1/1', 7]]),
+      drawings: new Map([['3/1/1', untouched(7)]]),
     });
     assert.deepEqual(purseOf(after, ME), purseOf(new Map(), ME));
   });

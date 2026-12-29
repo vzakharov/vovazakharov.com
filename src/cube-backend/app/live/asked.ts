@@ -15,11 +15,16 @@ import {
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 
+import type { Tending } from '@/cube-backend/shared/tending';
+
 /** What the Worker's `WORLD` is where the world is one to try things in. */
 export const PREVIEW = 'preview';
 
 /** Where the world's object is told of a player who deleted their data. */
 export const FORGOTTEN_PATH = '/forgotten';
+
+/** Where it is told a `Tending` whose signature is good, and answers whether it did it. */
+export const TENDED_PATH = '/tended';
 
 /** The marks of the cube keys retired, and whose they were, null where nobody can say. */
 export const FORGOTTEN = z.object({
@@ -58,13 +63,24 @@ export const ledgerOf =
     (await asked(namespace, ray, LEDGER_PATH)).text();
 
 /**
- * The drawing in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of `STROKES`, `null` where none hangs.
+ * What is drawn in a restroom of the world of `namespace`, by the room's key, as
+ * the JSON of `STROKES`, `null` where there is nothing to show.
  */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (room: string): Promise<string> =>
     (await asked(namespace, ray, drawingPathOf(room))).text();
+
+/** Has the world of `namespace` do something to a drawing, as `World.tend` does. */
+export const tendsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (tending: Tending): Promise<boolean> => {
+    const answer = await asked(namespace, ray, TENDED_PATH, {
+      method: 'POST',
+      body: JSON.stringify(tending),
+    });
+    return z.boolean().parse(await answer.json());
+  };
 
 /** Has the world of `namespace` forget a player, as `World.forget` does. */
 export const forgetsIn =

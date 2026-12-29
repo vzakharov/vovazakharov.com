@@ -34,9 +34,9 @@ export type Law = {
 const EDGE = 0.3;
 
 /**
- * How each thing about a body, a shower or an arcade machine carries. The scream crosses a dozen
- * rooms, so it is followed by ear; a revenant's step not quite three, and it
- * clears a room's hum some five seconds before the revenant reaches whoever
+ * How whatever goes on sounding from a place carries. The scream crosses a
+ * dozen rooms, so it is followed by ear; a revenant's step not quite three, and
+ * it clears a room's hum some five seconds before the revenant reaches whoever
  * stands still.
  */
 export const LAWS = {
@@ -50,6 +50,7 @@ export const LAWS = {
   stinger: { close: 0.75, halfAt: 1.6, carries: 5, through: 0.5 },
   water: { close: 0.4, halfAt: 1, carries: 5, through: 0.6 },
   machine: { close: 0.4, halfAt: 0.45, carries: 2.6, through: 0.35 },
+  cry: { close: 0.9, halfAt: 0.9, carries: 5, through: 0.5 },
 } as const satisfies Record<string, Law>;
 
 /** How loud what carries by `law` is at `from`. */

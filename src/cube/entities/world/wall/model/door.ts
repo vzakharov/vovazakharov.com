@@ -184,104 +184,17 @@ export function doorFrame(wall: DoorWall): Quad[] {
   ]);
 }
 
-/**
- * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
- * it, each quad in the frame of the room it stands in: painted wood with, on
- * each face, a chrome lever on its backplate by the free edge, a kick plate
- * and a number plate.
- */
-export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
-  const { run, at, own } = wallFrame(wall);
-  const { hinge, run: out } = swing({ ...wall, ...leaf });
-  const { paint } = doorLook(wall);
-  // Along the leaf from its hinge, through it, and up it, a metre each.
-  const p = run(out[0] * METRE, out[1] * METRE, 0);
-  const q = run(-out[1] * METRE, out[0] * METRE, 0);
-  const r = run(0, 0, METRE);
-  const base = at(hinge, 0, 0);
-  const point = (along: number, through: number, up: number): Vec3 =>
-    plus(plus(plus(base, times(p, along)), times(q, through)), times(r, up));
-  const wide = LEAF_WIDE / METRE;
-  const tall = DOORWAY_CUT.height / METRE - DOOR.frame - 2 * DOOR.clear;
-  const half = DOOR.thick / 2;
-  /** A box of the leaf's, from and to along, through and up it, in metres. */
-  const block = (
-    [a0, a1]: readonly [number, number],
-    [t0, t1]: readonly [number, number],
-    [u0, u1]: readonly [number, number],
-    surface: Surface,
-    tint: number,
-  ) =>
-    solid(
-      point(a0, t0, u0),
-      [times(p, a1 - a0), times(q, t1 - t0), times(r, u1 - u0)],
-      surface,
-      tint,
-    );
-  const faced = (sign: -1 | 1): Quad[] => {
-    const skin = sign * (half + 0.001);
-    const plate = (
-      [a0, a1]: readonly [number, number],
-      [u0, u1]: readonly [number, number],
-      surface: Surface,
-      tint: number,
-    ) =>
-      leaning(
-        point(a0, skin, u0),
-        [times(p, a1 - a0), times(r, u1 - u0)],
-        times(q, sign),
-        surface,
-        tint,
-      );
-    const latch = wide - 0.115;
-    return [
-      ...block(
-        [latch - 0.065, latch + 0.065],
-        sign < 0 ? [-half - 0.05, -half] : [half, half + 0.05],
-        [1, 1.025],
-        'metal',
-        CHROME,
-      ),
-      plate([latch - 0.03, latch + 0.03], [0.93, 1.11], 'metal', CHROME),
-      plate([0.005, wide - 0.005], [DOOR.clear, 0.2], 'metal', STEEL),
-      plate([wide / 2 - 0.1, wide / 2 + 0.1], [1.55, 1.62], 'paper', PAPER),
-    ];
-  };
-  return own([
-    ...block(
-      [0, wide],
-      [-half, half],
-      [DOOR.clear, DOOR.clear + tall],
-      'wood',
-      paint,
-    ),
-    ...faced(-1),
-    ...faced(1),
-  ]);
-}
-
-/**
- * The plate beside a restroom's door, in metres: so small that only one near
- * the door makes out what is on it.
- */
-const PLATE = {
-  wide: 0.06,
-  tall: 0.07,
-  thick: 0.004,
-  /** How far its edge is from the doorway's cut. */
-  off: 0.045,
-  /** How high its middle is. */
-  height: 1.5,
-} as const;
-
-const ENAMEL = 0xe4_e2_d8;
+/** How high a leaf's number plate goes from and to, in metres. */
+const PLATE_UP = [1.55, 1.62] as const;
 const GLYPH_INK = 0x22_24_28;
 
 type Corner = readonly [across: number, up: number];
 
 /**
- * A toilet from its side, each piece by its corners, counter-clockwise from
- * the lower left, in metres from the plate's middle.
+ * What is on the number plate of a restroom's door, blank on any other: a toilet
+ * from its side, each piece by its corners, counter-clockwise from the lower
+ * left, in metres from the plate's middle. So small that only one near the door
+ * makes it out.
  */
 const GLYPH = {
   cistern: [
@@ -313,47 +226,100 @@ const GLYPH = {
 >;
 
 /**
- * The plate on the wall outside the restroom whose door is in `wall`, by the
- * jamb with more wall past it, each quad in the frame of the room outside;
- * none by any other door.
+ * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
+ * it, each quad in the frame of the room it stands in: painted wood with, on
+ * each face, a chrome lever on its backplate by the free edge, a kick plate
+ * and a number plate, a restroom's with the `GLYPH` on its outer one.
  */
-export function restroomPlate(wall: DoorWall): Quad[] {
-  const behind = restroomBehind(rolled, wall);
-  if (behind === null) return [];
+export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
   const { run, at, own } = wallFrame(wall);
-  const { wide, tall, thick, off, height } = PLATE;
-  const edge = DOORWAY_CUT.from - off * METRE;
-  const out = run(0, -behind, 0);
-  // Right and up to one reading it, a metre each.
-  const right = times(cross3(run(0, 0, 1), out), METRE);
-  const up = run(0, 0, METRE);
-  const middle = at(
-    edge - (wide / 2) * METRE,
-    -behind * (WALL_HALF + (thick + 0.0006) * METRE),
-    height * METRE,
-  );
-  const corner = ([across, rise]: Corner): Vec3 =>
-    plus(middle, plus(times(right, across), times(up, rise)));
-  const { n, x, y } = wall;
-  return own([
-    ...solid(
-      at(edge, -behind * WALL_HALF, (height - tall / 2) * METRE),
-      [
-        run(-wide * METRE, 0, 0),
-        run(0, -behind * thick * METRE, 0),
-        run(0, 0, tall * METRE),
-      ],
-      'plastic',
-      ENAMEL,
-    ),
-    ...Object.values(GLYPH).map(
+  const { hinge, run: out } = swing({ ...wall, ...leaf });
+  const { paint, hinge: hungOn } = doorLook(wall);
+  const behind = restroomBehind(rolled, wall);
+  // Along the leaf from its hinge, through it, and up it, a metre each.
+  const p = run(out[0] * METRE, out[1] * METRE, 0);
+  const q = run(-out[1] * METRE, out[0] * METRE, 0);
+  const r = run(0, 0, METRE);
+  const base = at(hinge, 0, 0);
+  const point = (along: number, through: number, up: number): Vec3 =>
+    plus(plus(plus(base, times(p, along)), times(q, through)), times(r, up));
+  const wide = LEAF_WIDE / METRE;
+  const tall = DOORWAY_CUT.height / METRE - DOOR.frame - 2 * DOOR.clear;
+  const half = DOOR.thick / 2;
+  /** A box of the leaf's, from and to along, through and up it, in metres. */
+  const block = (
+    [a0, a1]: readonly [number, number],
+    [t0, t1]: readonly [number, number],
+    [u0, u1]: readonly [number, number],
+    surface: Surface,
+    tint: number,
+  ) =>
+    solid(
+      point(a0, t0, u0),
+      [times(p, a1 - a0), times(q, t1 - t0), times(r, u1 - u0)],
+      surface,
+      tint,
+    );
+  /** The `GLYPH` on the number plate of the face of `sign`. */
+  const glyph = (sign: -1 | 1): Quad[] => {
+    const normal = run(-sign * out[1], sign * out[0], 0);
+    const right = times(cross3(run(0, 0, 1), normal), METRE);
+    const [low, high] = PLATE_UP;
+    const middle = point(wide / 2, sign * (half + 0.0016), (low + high) / 2);
+    const corner = ([across, up]: Corner): Vec3 =>
+      plus(middle, plus(times(right, across), times(r, up)));
+    const { n, x, y } = wall;
+    return Object.values(GLYPH).map(
       ([a, b, c, d]): Quad => ({
         corners: [corner(a), corner(b), corner(c), corner(d)],
-        normal: out,
+        normal,
         room: { n, x, y },
         surface: 'paper',
         paint: GLYPH_INK,
       }),
+    );
+  };
+  const faced = (sign: -1 | 1): Quad[] => {
+    // Shut, a leaf hung on `from` has its face of sign 1 to the east or south.
+    const faces = hungOn === 'from' ? sign : -sign;
+    const skin = sign * (half + 0.001);
+    const plate = (
+      [a0, a1]: readonly [number, number],
+      [u0, u1]: readonly [number, number],
+      surface: Surface,
+      tint: number,
+    ) =>
+      leaning(
+        point(a0, skin, u0),
+        [times(p, a1 - a0), times(r, u1 - u0)],
+        times(q, sign),
+        surface,
+        tint,
+      );
+    const latch = wide - 0.115;
+    return [
+      ...block(
+        [latch - 0.065, latch + 0.065],
+        sign < 0 ? [-half - 0.05, -half] : [half, half + 0.05],
+        [1, 1.025],
+        'metal',
+        CHROME,
+      ),
+      plate([latch - 0.03, latch + 0.03], [0.93, 1.11], 'metal', CHROME),
+      plate([0.005, wide - 0.005], [DOOR.clear, 0.2], 'metal', STEEL),
+      plate([wide / 2 - 0.1, wide / 2 + 0.1], PLATE_UP, 'paper', PAPER),
+      ...(behind !== null && faces === -behind ? glyph(sign) : []),
+    ];
+  };
+  return own([
+    ...block(
+      [0, wide],
+      [-half, half],
+      [DOOR.clear, DOOR.clear + tall],
+      'wood',
+      paint,
     ),
+    ...faced(-1),
+    ...faced(1),
   ]);
 }

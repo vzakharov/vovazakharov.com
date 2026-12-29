@@ -17,6 +17,7 @@ export {
 } from './lens';
 export { centreOf, seatAt } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
+export { cryAt, firstOf, sheetId } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,
