@@ -101,4 +101,3 @@ items:
     box: [6778, 6300, 586, yellow]
     icon: 🌡️
     text: 'The cube draws about 60 frames a second at most, whatever the screen: at 120 Hz it skips every other refresh, which is half the GPU’s work. cube.setAutoQuality(true) in the console goes further: sharpness drops by itself, indoors too, to keep the GPU busy for at most 70% of a frame. cube.setGpuShare(0.5) changes that share, to find where a Mac’s fans settle. The timings on the left were taken before the drowsy eye, which draws a ninth of the outside’s pixels each frame, so they need taking again'
-    fresh: true

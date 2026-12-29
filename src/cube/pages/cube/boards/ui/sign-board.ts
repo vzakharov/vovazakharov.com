@@ -5,7 +5,6 @@ import {
   formatCubles,
 } from '@/cube/entities/cuble/index.node-safe';
 import {
-  calledAs,
   type Facet,
   isSold,
   type Lots,
@@ -76,11 +75,12 @@ function drawBoard(
 
 /**
  * The boards of `signed` in the eye's frame at `pose`, each its own texture, as
- * each says what its room is called, their facets packed by `paper`.
+ * each says what its room is called by `nameOf`, their facets packed by `paper`.
  */
 export const signBoards = (
   pose: Pose,
   signed: readonly Signed[],
+  nameOf: (room: Room) => string,
   { sold }: Lots,
   { signs, owned, called }: SignCopy,
   paper: (facets: readonly Facet[]) => Scenery,
@@ -89,7 +89,7 @@ export const signBoards = (
     const { kind } = sign;
     const key = roomKey(room);
     const owner = sold.get(key)?.owner ?? '';
-    const says = called.replace('{room}', calledAs(room)).toUpperCase();
+    const says = called.replace('{room}', nameOf(room)).toUpperCase();
     return {
       id: `sign/${key}/${isSold(kind) ? owner : kind}`,
       image: isSold(kind)

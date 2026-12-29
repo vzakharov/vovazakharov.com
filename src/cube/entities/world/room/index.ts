@@ -50,7 +50,7 @@ export {
   stepped,
   STEPS,
 } from './model/room';
-export { calledAs, roomNumber } from './model/room-number';
+export { roomNumber } from './model/room-number';
 export {
   type Joined,
   joinedTo,

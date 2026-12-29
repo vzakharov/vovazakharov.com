@@ -2,19 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DEEPEST_FLOOR } from '../../maze';
+import { numbered } from '../../maze/index.test-only';
 import { parent } from '../../wall';
-import type { Room } from './room';
-import { calledAs, roomNumber } from './room-number';
-
-/** Every room of floor `n`, in the order of their numbers. */
-function numbered(n: number): Room[] {
-  const across = 2 ** (n - 1);
-  return Array.from({ length: across ** 2 }, (_, i) => ({
-    n,
-    x: BigInt(i % across),
-    y: BigInt(Math.floor(i / across)),
-  })).toSorted((a, b) => Number(roomNumber(a) - roomNumber(b)));
-}
+import { roomNumber } from './room-number';
 
 describe('roomNumber', () => {
   it('counts every room of a floor once, from 1', () => {
@@ -50,37 +40,5 @@ describe('roomNumber', () => {
       roomNumber({ n: DEEPEST_FLOOR, x: last, y: 0n }),
       4n ** BigInt(DEEPEST_FLOOR - 1),
     );
-  });
-});
-
-describe('calledAs', () => {
-  it('is the room’s place along the curve in letters, the first being B', () => {
-    const rooms = numbered(7);
-    const called = (number: number) => {
-      const room = rooms[number - 1];
-      assert.ok(room);
-      return calledAs(room);
-    };
-    assert.deepEqual(
-      [1, 2, 3, 4, 20, 21, 101, 238, 2001].map((number) => called(number)),
-      ['B', 'C', 'D', 'F', 'Z', 'EB', 'CAB', 'DEX', 'CBAB'],
-    );
-  });
-
-  it('calls no two rooms of a floor alike', () => {
-    for (const n of [1, 2, 7]) {
-      const rooms = numbered(n);
-      const names = new Set(rooms.map((room) => calledAs(room)));
-      assert.equal(names.size, rooms.length);
-    }
-  });
-
-  it('tells the last rooms of the deepest floor apart', () => {
-    const last = 2n ** BigInt(DEEPEST_FLOOR - 1) - 1n;
-    const names = [last, last - 1n].map((x) =>
-      calledAs({ n: DEEPEST_FLOOR, x, y: 0n }),
-    );
-    for (const name of names) assert.match(name, /^[A-Z]+(?:-[A-Z]{6})+$/);
-    assert.equal(new Set(names).size, 2);
   });
 });

@@ -11,6 +11,7 @@ import {
   type Facet,
   type Facing,
   type Find,
+  furnishedRooms,
   type Hung,
   inPlace,
   type InRoomOf,
@@ -286,7 +287,7 @@ export async function build(
   const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const welcome = await plantedWelcome();
-  const held = [...full.near, ...full.below].map((room) =>
+  const held = furnishedRooms(full).map((room) =>
     heldIn(room, holeOf, welcome),
   );
   const settings = held.map(({ setting }) => setting);
@@ -333,7 +334,14 @@ export async function build(
     },
     badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
-      ...signBoards(pose, signed, lots, copy, paper),
+      ...signBoards(
+        pose,
+        signed,
+        (room) => heldIn(room, holeOf, welcome).name,
+        lots,
+        copy,
+        paper,
+      ),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],
