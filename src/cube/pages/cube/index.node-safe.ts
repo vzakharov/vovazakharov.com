@@ -4,6 +4,7 @@
  * and the way to have a frame drawn at a set pose and instant.
  */
 
+export { creaturesOut } from './creatures';
 export { shaderOf } from './floor';
 export {
   absorbedAfter,
@@ -18,7 +19,7 @@ export {
 export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
 export { drawInk, type DrawnThere, drawSheet, type WithDrawing } from './paper';
-export { cryAt, firstOf, sheetId, STIRS_BEFORE } from './pinned';
+export { cryAt, firstOf, sheetId, STIRS_BEFORE, worldWith } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,

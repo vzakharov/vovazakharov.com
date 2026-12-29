@@ -12,6 +12,7 @@ import {
   PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
+import { flag } from '@/kernel/scripts/lib/argv';
 import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -159,9 +160,9 @@ const tiled = (images: readonly string[], columns: number): string => `
   })()`;
 
 /**
- * Runs `script` against `/cube?play` on the dev server, in a Chromium that
- * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
- * how fast. Prints the adapter, and fails on any error the page reported. A
+ * Runs `script` against `/cube?play` on a dev server of its own, or on the one
+ * already up at the origin `--url` names, in a Chromium that draws WebGPU on
+ * SwiftShader — so its frames say what the scene draws, not how fast. Prints the adapter, and fails on any error the page reported. A
  * `viewport` smaller than the usual one draws the faster for it.
  */
 export async function withCubePage(
@@ -263,7 +264,12 @@ export async function withCubePage(
     });
   };
   try {
-    await withPageServer({ serve: 'dev', site: 'vova' }, async (origin) => {
+    const up = flag('url');
+    const server =
+      up === undefined
+        ? ({ serve: 'dev', site: 'vova' } as const)
+        : ({ serve: 'url', origin: up } as const);
+    await withPageServer(server, async (origin) => {
       const tab = await openTab(browser, report);
       await watchPageErrors(tab, report);
       await tab.send('Emulation.setDeviceMetricsOverride', {

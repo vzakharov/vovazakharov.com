@@ -26,9 +26,7 @@
 import path from 'node:path';
 
 import type { Drawing } from '@/cube/shared/backend-protocol';
-import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
-  type InRoom,
   maze,
   mazeDoored,
   planted,
@@ -48,7 +46,6 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-import { EYE_HEIGHT } from '@/cube/features/player';
 import {
   cryAt,
   firstOf,
@@ -57,6 +54,7 @@ import {
 } from '@/cube/pages/cube/index.node-safe';
 
 import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
+import { before, entranceOf, looking } from './lib/restroom-eyes';
 import { SCRIBBLE } from './lib/scribble';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -83,53 +81,6 @@ const STRIP = { frames: 12, columns: 4 };
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
 const traitsHere = traits(planted.seed);
-
-/**
- * The middle of `restroom`'s doorway in its room's frame and the way in from
- * it, by which of the room's sides, east to north, its door is in.
- */
-function entranceOf({ room, door }: Restroom): WallMounted {
-  const middle = DOORWAY_CUT.middle;
-  const isNear = roomKey(door) === roomKey(room);
-  const across = isNear ? 1 : 0;
-  const inward = isNear ? -1 : 1;
-  return door.isEast
-    ? { at: { u: across, v: middle }, facing: { u: inward, v: 0 } }
-    : { at: { u: middle, v: across }, facing: { u: 0, v: inward } };
-}
-
-/** The point `out` room sides before `mounted`, and `aside` to the right of one looking at it. */
-const before = (
-  { at, facing }: WallMounted,
-  out: number,
-  aside = 0,
-): InRoom => ({
-  u: at.u + facing.u * out - facing.v * aside,
-  v: at.v + facing.v * out + facing.u * aside,
-});
-
-/** An eye `up` room sides over `from` in `room`'s frame, which may be past its walls, looking at the point `to`, `toUp` high. */
-function looking(
-  { n, x, y }: Room,
-  from: InRoom,
-  to: InRoom,
-  toUp = EYE_HEIGHT - 0.04,
-  up = EYE_HEIGHT,
-): Pose {
-  const [east, south] = [to.u - from.u, to.v - from.v];
-  const [dx, dy] = [Math.floor(from.u), Math.floor(from.v)];
-  return {
-    n,
-    x: x + BigInt(dx),
-    y: y + BigInt(dy),
-    u: from.u - dx,
-    v: from.v - dy,
-    eyeAbove: up,
-    scale: 1,
-    yaw: Math.atan2(south, east),
-    elevation: Math.atan2(toUp - up, Math.hypot(east, south)),
-  };
-}
 
 /** The first instant from the page's own on that `clock` says it is `oclock`. */
 const whenSays = ({ pace }: RestroomClock, oclock: number): number =>

@@ -16,7 +16,16 @@ export {
   someoneAt,
   type WithBeing,
 } from './being';
-export { type Creature, CREATURES } from './creatures';
+export {
+  CLIMBS,
+  type Creature,
+  CREATURES,
+  madeOf,
+  type OfCreature,
+  type OffPaper,
+  type Outing,
+  outingOf,
+} from './creatures';
 export {
   type Afoot,
   type Gait,
@@ -25,13 +34,25 @@ export {
   type Swift,
 } from './figure';
 export {
+  about,
+  bar,
+  block,
+  heading,
+  type Made,
+  panel,
+  type Turn,
+  turned,
+} from './solid';
+export {
   type FromRoom,
+  type Happening,
   lightableIn,
   mannequinFeet,
   mannequinIn,
   mannequinMet,
   mannequinYaw,
   type NearPortals,
+  NOTHING,
   playing,
   POINTS_WITHIN,
   type PortalsNear,
@@ -40,6 +61,7 @@ export {
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
+  shown,
   type Sounded,
   standingOf,
 } from './staging';

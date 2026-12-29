@@ -39,12 +39,13 @@ export type RestroomPace = {
   isBackwards: boolean;
 };
 
+/** Which of a restroom's nights it is, or by day the next one: they count up from the epoch. */
+export type OfNight = { night: number };
+
 /** What a restroom's clock tells at an instant. */
-export type RestroomTime = {
+export type RestroomTime = OfNight & {
   /** The hour of its day, from 0 up to `DAY_HOURS`. */
   oclock: number;
-  /** Which of its nights it is, or by day the next one: they count up from the epoch. */
-  night: number;
   /** The hours of its own left until that night falls, 0 through it. */
   untilNight: number;
   /** How far through that night it is, from 0 up to 1, and null by day. */

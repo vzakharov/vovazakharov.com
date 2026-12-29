@@ -15,6 +15,7 @@ import {
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
+import { madeOf, outingOf } from '@/cube/features/happenings';
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
@@ -22,11 +23,14 @@ import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
+  leavingAt,
+  leftId,
   raised,
   type SheetHanging,
   sheetId,
   type Sheets,
   type SheetUp,
+  stillOn,
   twitchAt,
   UNSTIRRED,
 } from '../../pinned';
@@ -48,13 +52,22 @@ const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 /** An instant of a world: what players have done to it, and the drawings hung there. */
 type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
 
+/** The sheet `up` as its creature leaves it: blank paper, its lines on it in the frames it is left or come back to in. */
+const leftBy = ({ id, sheet }: Up): SheetUp => ({
+  id: leftId(id),
+  sheet: { ...sheet, drawing: [] },
+  inFrame: (frame) => stillOn(sheet.drawing, frame),
+  ahead: leavingAt({ offPaper: 0 }).frames,
+});
+
 /**
  * The drawings the world has hung in the restrooms of `clocks`, each at its
  * room's spot of `pins` and as restless as its clock has it, its paper bulging
  * and its room's lamps faltering with it, as the eye at `pose` sees them, packed
  * by `paper`: one the page has not got or painted yet hangs once it has. Those
  * in the rooms next to the eye's are got and painted before a door shows them.
- * A hidden one has left a note in its place, which hangs still.
+ * A hidden one has left a note in its place, which hangs still. One a creature
+ * is out of loses its lines as that climbs out, and hangs blank until it is back.
  */
 export function pinnedAt(
   pose: Pose,
@@ -86,6 +99,11 @@ export function pinnedAt(
         if (up === null) return [];
         const { id, sheet, isNote } = up;
         const at = { epochMs };
+        const outing = outingOf(key, drawings.get(key), pace, at);
+        if (outing !== null) {
+          const twitch = leavingAt(outing);
+          return [{ ...leftBy(up), twitch, scenery: flat, room, left: 1 }];
+        }
         const twitch = isNote ? UNSTIRRED : twitchAt(id, pace, at);
         const relief = isNote ? null : bulgeAt(id, pace, at);
         const left = isNote ? 1 : lampsLeft(id, pace, at);
@@ -96,7 +114,15 @@ export function pinnedAt(
         return [{ id, sheet, twitch, scenery, room, left }];
       },
     );
-    const soon = beside.flatMap((key) => upIn(key) ?? []);
+    const soon = [...beside, ...hangers.map(({ key }) => key)].flatMap(
+      (key) => {
+        const up = upIn(key);
+        if (up === null) return [];
+        // Either may be the next to hang, when its night falls or ends.
+        const isMade = madeOf(key, drawings.get(key)) !== null;
+        return isMade ? [up, leftBy(up)] : [up];
+      },
+    );
     const boards = sheets(hanging, soon);
     if (hanging.length === 0) return NONE_PINNED;
     const shown = boards.map(({ id }) => id).join(' ');

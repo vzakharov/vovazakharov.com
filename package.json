@@ -29,6 +29,7 @@
     "gallery:cube": "scripts/in-site.sh vova tsx src/cube/scripts/gallery-cube.ts",
     "hint:cube": "scripts/in-site.sh vova tsx src/cube/scripts/hint-cube.ts",
     "drawings:waiting": "scripts/in-site.sh vova tsx src/cube/scripts/drawings-waiting.ts",
+    "creature:cube": "scripts/in-site.sh vova tsx src/cube/scripts/creature-cube.ts",
     "restroom:cube": "scripts/in-site.sh vova tsx src/cube/scripts/restroom-cube.ts",
     "voice:cube": "tsx src/cube/scripts/voice-cube.ts",
     "sound:cube": "tsx src/cube/scripts/sound-cube.ts",

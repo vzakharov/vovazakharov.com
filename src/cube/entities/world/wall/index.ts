@@ -75,6 +75,7 @@ export { RESTROOM_SIGN } from './model/restroom-sign';
 export {
   DAY_HOURS,
   NIGHT,
+  type OfNight,
   type RestroomPace,
   restroomPace,
   restroomTime,
