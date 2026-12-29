@@ -1,19 +1,12 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD
-import {
-  FATES,
-  roomKeySchema,
-  strokesSchema,
-=======
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   FATES,
-  HUNG_DRAWING,
-  ROOM_KEY,
-  STROKES,
->>>>>>> origin/main
+  hungDrawingSchema,
+  roomKeySchema,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 import { claimsIn, signed } from '@/cube-backend/shared/crypto';
@@ -31,24 +24,18 @@ const asItWasSchema = z.strictObject({
   seq: z.number().int().positive(),
 });
 
-<<<<<<< HEAD
-/** One thing to do to a drawing: give it a fate, or show other strokes in place of its player's. Null takes either back. */
-export const tendingSchema = z.union([
-  asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
-  asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
-=======
 /**
  * A drawing that hangs in another world, `from` that world's name, for a copy of
  * it to hang: when it was pinned there, and all but whose it is.
  */
-const ADOPTED = z.strictObject({
-  from: HUNG_DRAWING.shape.from.unwrap(),
-  pinnedAt: HUNG_DRAWING.shape.receipt.shape.at,
-  ...pick(HUNG_DRAWING.shape, 'redrawn'),
-  strokes: STROKES,
+const adoptedSchema = z.strictObject({
+  from: hungDrawingSchema.shape.from.unwrap(),
+  pinnedAt: hungDrawingSchema.shape.receipt.shape.at,
+  ...pick(hungDrawingSchema.shape, 'redrawn'),
+  strokes: strokesSchema,
 });
 
-export type Adopted = z.infer<typeof ADOPTED>;
+export type Adopted = z.infer<typeof adoptedSchema>;
 
 /**
  * One thing to do to a drawing: give it a fate, or show other strokes in place
@@ -56,14 +43,13 @@ export type Adopted = z.infer<typeof ADOPTED>;
  * restroom with none, `seq` null, or with an earlier copy. Null takes any of
  * them back.
  */
-export const TENDING = z.union([
-  AS_IT_WAS.extend({ fate: z.enum(FATES).nullable() }),
-  AS_IT_WAS.extend({ strokes: STROKES.nullable() }),
-  AS_IT_WAS.extend({
-    seq: AS_IT_WAS.shape.seq.nullable(),
-    adopted: ADOPTED.nullable(),
+export const tendingSchema = z.union([
+  asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
+  asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
+  asItWasSchema.extend({
+    seq: asItWasSchema.shape.seq.nullable(),
+    adopted: adoptedSchema.nullable(),
   }),
->>>>>>> origin/main
 ]);
 
 export type Tending = z.infer<typeof tendingSchema>;

@@ -5,16 +5,9 @@
  */
 
 export {
-<<<<<<< HEAD
+  type Adopted,
   signedTending,
   type Tending,
   tendingIn,
   tendingSchema,
-=======
-  type Adopted,
-  signedTending,
-  TENDING,
-  type Tending,
-  tendingIn,
->>>>>>> origin/main
 } from './tending';

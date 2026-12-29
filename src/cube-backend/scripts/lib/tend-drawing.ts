@@ -23,21 +23,11 @@ const typedSchema = z
   .transform((text) => (text === '' ? undefined : text));
 
 /** One thing asked for, as text from outside: `strokes` are their JSON, `pinnedAt` the moment the ledger's receipt gives. */
-<<<<<<< HEAD
 const askedForSchema = z.object({
   room: roomKeySchema,
-  ask: z
-    .string()
-    .pipe(z.enum(['retire', 'hide', 'let-be', 'redraw', 'undo-redraw'])),
+  ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
   pinnedAt: typedSchema,
   strokes: typedSchema,
-=======
-const ASKED_FOR = z.object({
-  room: ROOM_KEY,
-  ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
-  pinnedAt: TYPED,
-  strokes: TYPED,
->>>>>>> origin/main
 });
 
 type AskedFor = z.input<typeof askedForSchema>;
@@ -77,12 +67,6 @@ export async function sent(
   tending: Tending,
   now: Date,
 ): Promise<void> {
-<<<<<<< HEAD
-  const ledger = await fetch(`${backend}${LEDGER_PATH}`);
-  if (!ledger.ok) throw new Error(`The ledger answered ${ledger.status}`);
-  const tending = tendingFor(entriesSchema.parse(await ledger.json()), asked);
-=======
->>>>>>> origin/main
   const token = await signedTending(secret, tending, now);
   const answer = await fetch(`${backend}${DRAWING_PATH}`, {
     method: 'POST',
@@ -99,6 +83,6 @@ export async function tended(
   asked: AskedFor,
   now: Date,
 ): Promise<void> {
-  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
   await sent(backend, secret, tendingFor(entries, asked), now);
 }

@@ -2,18 +2,11 @@ import { z } from 'zod';
 
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
-<<<<<<< HEAD
+import { base64url } from './base64url';
 import { tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
-=======
-import { base64url } from './base64url';
-import { TENDED, WITH_INK } from './drawing';
-import { ROOM_KEY } from './presence';
-import { MACHINE, SEED, SENTENCE } from './seat';
-import { BYTES_32, type Unnumbered } from './wire';
->>>>>>> origin/main
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -122,15 +115,15 @@ export type CarriedPen = z.infer<typeof carriedPenSchema>;
  * as nobody's. In a preview it may be a copy of one that hangs in another
  * world, `from` that world's name: nobody's too, with nothing paid for it.
  */
-export const HUNG_DRAWING = OF_ROOM.extend({
-  ...TENDED.shape,
+export const hungDrawingSchema = ofRoomSchema.extend({
+  ...tendedSchema.shape,
   about: z.literal('drawing'),
-  receipt: RECEIPT,
-  reserved: CUBLES,
+  receipt: receiptSchema,
+  reserved: cublesSchema,
   from: z.string().min(1).optional(),
 });
 
-export type Hung = z.infer<typeof HUNG_DRAWING>;
+export type Hung = z.infer<typeof hungDrawingSchema>;
 
 /**
  * How one lasting thing stands: a room's `find`, once taken, and how many
@@ -138,7 +131,7 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
- * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * `Hung` has it; a `player`'s balance, their matchboxes, in the order
  * they found or refilled them, their pens and their haunted sheets, in the order
  * they found them; the best `scores` recorded at an arcade machine in one game,
  * for another the machine comes to hold has its own, each under the public ID of
@@ -164,20 +157,9 @@ export const entrySchema = z.discriminatedUnion('about', [
     beat: beatSchema,
     receipt: receiptSchema,
   }),
-<<<<<<< HEAD
   ofRoomSchema.extend({ about: z.literal('pen'), receipt: receiptSchema }),
-  ofRoomSchema.extend({
-    ...tendedSchema.shape,
-    about: z.literal('drawing'),
-    receipt: receiptSchema,
-    reserved: cublesSchema,
-  }),
+  hungDrawingSchema,
   writtenSchema.extend({
-=======
-  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
-  HUNG_DRAWING,
-  WRITTEN.extend({
->>>>>>> origin/main
     about: z.literal('player'),
     player: bytes32Schema,
     balance: cublesSchema,

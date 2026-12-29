@@ -23,12 +23,8 @@ import {
   type Entry,
   entrySchema,
   type Gift,
-<<<<<<< HEAD
-  locationSchema,
-=======
   type Hung,
-  LOCATION,
->>>>>>> origin/main
+  locationSchema,
   POCKET_PREFIX,
   type Recorded,
   type ScoredAt,

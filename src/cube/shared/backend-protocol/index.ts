@@ -26,12 +26,9 @@ export {
   doerOf,
   entriesSchema,
   type Entry,
-<<<<<<< HEAD
   entrySchema,
-=======
   type Hung,
-  HUNG_DRAWING,
->>>>>>> origin/main
+  hungDrawingSchema,
   isOfScores,
   type Ledger,
   LEDGER_PATH,
