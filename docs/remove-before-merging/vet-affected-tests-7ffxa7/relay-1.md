@@ -60,7 +60,7 @@ From the operator's opening message, verbatim:
    Put two questions, neither blocking: (1) should vet check the `test-reads`
    comments itself — recommended as a separate PR; (2) should the two lint-rule
    tests share their setup — recommended to leave them. Offered `/finalize and
-   merge`. (verbatim in Last agent turn)
+merge`. (verbatim in Last agent turn)
 
 The operator has sent nothing since.
 
