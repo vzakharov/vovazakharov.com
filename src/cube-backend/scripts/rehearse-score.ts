@@ -40,7 +40,7 @@ import { entriesOf } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
+import { BEFORE_GLASS, cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -95,7 +95,7 @@ const GETTING_UP: Way = {
 await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);
   const page = await player();
-  await page.standAt(standing(CABINET, 0.34));
+  await page.standAt(standing(CABINET, BEFORE_GLASS));
 
   /** How fast the world goes for the page that is open. */
   let pace = SLOWED;

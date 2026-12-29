@@ -16,6 +16,9 @@ import { centreOf, seatAt, takenFrom } from '@/cube/pages/cube/index.node-safe';
 const walls = mazeDoored(maze(planted));
 const rolled = traits(planted.seed);
 
+/** How far before a glass a body stands to look at it, in room sides. */
+export const BEFORE_GLASS = 0.34;
+
 /** How far off its room's walls a body stands clear of them. */
 const OFF_WALLS = 0.1;
 
@@ -46,19 +49,14 @@ export function cabinetOf(
 }
 
 /**
- * As `cabinetOf`, of those alone that two bodies `standing` `off` from the
- * glass are both offered, one square before it and one turned `askew`: near
- * enough neighbours take whoever stands beside a cabinet for their own.
+ * As `cabinetOf`, of those alone that two bodies `standing` at `BEFORE_GLASS`
+ * are both offered, one square before it and one turned `askew`: near enough
+ * neighbours take whoever stands beside a cabinet for their own.
  */
-export const cabinetForTwo = (
-  n: number,
-  nth: number,
-  off: number,
-  askew: number,
-): Cabinet =>
+export const cabinetForTwo = (n: number, nth: number, askew: number): Cabinet =>
   cabinetOf(n, nth, (cabinet, inRoom) =>
     [0, askew].every((turned) => {
-      const pose = standing(cabinet, off, turned);
+      const pose = standing(cabinet, BEFORE_GLASS, turned);
       const isClear = [pose.u, pose.v].every(
         (along) => along > OFF_WALLS && along < 1 - OFF_WALLS,
       );
