@@ -191,33 +191,21 @@ Twenty things about that list are deliberate:
   the song masters' names and tags, against
   `sites/vova/public/music/tag-renders.json`, and is what refuses a merge while
   a song's files are untagged or tagged from inputs that changed since.
-<<<<<<< HEAD
   **Publishing the PDFs stays out of vet**: each lane prints that site's after
   its own build, so the tree holds no copy a check could find stale.
-- **`content:pdf vova --cv-pages` is the one check that runs a browser**, and
-  only for a CV edition that drifted since the last vova deploy. It fails an
-  edition past `CV_PAGE_CEILING`, because a CV that grows a page shows nowhere
-  else before the deploy prints it. The `built` job restores what that deploy
-  printed (`.github/actions/restore-pdfs`), and an edition whose page has not
-  changed since is counted as it stands. A `chore:` merge deploys nothing, so
-  one that changes the CV's page has every branch print it again until the next
-  vova deploy.
-=======
-  **Publishing the PDFs stays out of vet**: each lane prints that site's PDFs
-  fresh after its own build, so the manifest a check would hash against lives in
-  that lane's cache rather than in the tree.
 - **`pnpm check:shaders` is what compiles the WGSL**, which every other check
   reads as text: a shader that cannot compile builds, passes the suite and draws
   nothing. It runs a browser on SwiftShader's WebGPU, which needs no GPU, and
   writes only which browser it settled on, under `tmp/`, so it overlaps the rest
   safely.
-- **`content:pdf vova --cv-pages` runs a browser too**, and only when the CV
-  changed. It prints every CV edition from the export the build just wrote into
-  the OS temp directory and fails one past `CV_PAGE_CEILING`, because a CV that
-  grows a page shows nowhere else before the deploy prints it.
-  `src/vova/scripts/render-pdf.ts`'s header says how an unchanged CV skips the
-  print.
->>>>>>> origin/main
+- **`content:pdf vova --cv-pages` runs a browser too**, and only for a CV
+  edition that drifted since the last vova deploy. It fails an edition past
+  `CV_PAGE_CEILING`, because a CV that grows a page shows nowhere else before
+  the deploy prints it. The `built` job restores what that deploy printed
+  (`.github/actions/restore-pdfs`), and an edition whose page has not changed
+  since is counted as it stands. A `chore:` merge deploys nothing, so one that
+  changes the CV's page has every branch print it again until the next vova
+  deploy.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in
   the tree, no framework installed and none needed. It covers the scripts' own
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
