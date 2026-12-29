@@ -11,12 +11,12 @@ also says "Loading" while the next walk loads, as when the page opens.
 
 The rest is for the cube's rehearsals, which stop and slow the page's
 clock to take their shots. The cap on frames of #306 reads the display's
-refresh from the spacing of the last ones, so on a stopped clock none
-was ever due, and on a slowed one a fast GPU drew one refresh in eleven.
-The cap now draws a frame whose time is the last one's, and a rehearsed
-page hands out animation frames by its own clock, so the cube draws at
-every refresh a rehearsal counts. A player's frames are spaced by their
-display and drawn as before.
+refresh from the spacing of the last ones, so it could hold frames back
+on a clock that stops, even since #335, and on a slowed one a fast GPU
+drew one refresh in eleven. The cap now draws every frame whose time is
+the last one's, and a rehearsed page hands out animation frames by its
+own clock, so the cube draws at every refresh a rehearsal counts. A
+player's frames are spaced by their display and drawn as before.
 
 The rehearsals can also be played on GitHub, by the workflow
 "Rehearsals", which is started by hand. Each takes ten minutes to an
