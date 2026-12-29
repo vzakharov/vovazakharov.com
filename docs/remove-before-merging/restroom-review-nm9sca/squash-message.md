@@ -1,14 +1,14 @@
 Proposed squash body:
 
 ```
-The review of #335 found that hiding a drawing kept its player's money,
+The review of #335 found that hiding a drawing spent its player's money,
 that a restroom's drawing could be painted while you were already
 looking at it, that faulty lamps flashed fast enough to be a danger to
 some people, that one toilet was drawn twice, and that the privacy page
 explained the machinery rather than what is kept.
 
-Hiding a drawing now gives the reserved cubles back to whoever pinned
-it. Retiring one, which left it on the wall for good with nothing in it,
+Hiding a drawing is now a pause: the reserved cubles stay reserved, and
+a note hangs in its place that it has gone on vacation. Retiring one, which left it on the wall for good with nothing in it,
 is gone: a creature that has to be retired will go back to its player's
 inventory with a note about it and a gift, which docs/drawn-creatures
 now says and the first such creature will need.

@@ -6,9 +6,9 @@
  *
  * `ASK` is one of:
  *
- * - `hide`: nobody is shown it, its restroom stays taken, and its player gets
- *   back the cubles held for what was to come out of it;
- * - `let-be`: it is shown again, though what was given back stays so;
+ * - `hide`: a note hangs in its place, that it is on vacation; its restroom
+ *   stays taken, and its player's cubles stay held;
+ * - `let-be`: it is shown again;
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;
  * - `undo-redraw`: its player's own hang again.

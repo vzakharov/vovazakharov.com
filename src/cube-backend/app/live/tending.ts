@@ -1,21 +1,19 @@
 import type { Tending } from '@/cube-backend/shared/tending';
 
-import { credited, type Floor } from './floor';
+import type { Floor } from './floor';
 
 /**
  * Does to a drawing at `now` what `tending` says, and answers whether it did:
  * one that was changed since that was signed, or is gone, is left as it is.
  * How a drawing twitches, bulges and cries, every page works out for itself.
- * A hidden one will never come alive, so its player gets back what is reserved
- * for that, and keeps it should the drawing be shown again. Runs inside one
- * transaction.
+ * Hiding one only puts it off: what its player has reserved for it stays so.
+ * Runs inside one transaction.
  */
 export function tends(
-  floor: Floor,
+  { ledger, write }: Floor,
   { room, seq, ...change }: Tending,
   now: number,
 ): boolean {
-  const { ledger, write } = floor;
   const hung = ledger.pinnedIn(room);
   if (hung?.seq !== seq) return false;
   if ('strokes' in change) {
@@ -25,14 +23,6 @@ export function tends(
     write({ ...hung, redrawn });
     return true;
   }
-  const { fate } = change;
-  const { receipt, reserved } = hung;
-  const isHidden = fate !== null;
-  if (isHidden && reserved > 0) credited(floor, receipt.by, reserved);
-  write({
-    ...hung,
-    fate: fate ?? undefined,
-    reserved: isHidden ? 0 : reserved,
-  });
+  write({ ...hung, fate: change.fate ?? undefined });
   return true;
 }

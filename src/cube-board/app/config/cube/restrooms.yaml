@@ -50,11 +50,10 @@ items:
     text: 'The idea: pin a drawing inside a restroom stall, and overnight it becomes something that happens in the cube. Vova had it from a Soviet horror story for kids, where the Queen of Spades comes for you if you put her card in the toilet'
   - id: restroom-price
     type: sticky
-    updated: [2026-12-29T10:00:01.000Z, agent:cube]
-    fresh: true
+    updated: [2026-12-25T08:00:05.000Z, agent:cube]
     box: [10888, 16430, 380, orange]
     icon: 📌
-    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive. If it has to be taken down first, they go back to whoever pinned it: “I’d expect to return smth that wasn’t used, no?” said Vova'
+    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
   - id: restroom-places
     type: sticky
     updated: [2026-12-28T23:00:00.000Z, agent:cube]

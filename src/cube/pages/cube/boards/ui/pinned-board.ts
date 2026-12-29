@@ -18,7 +18,7 @@ import {
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
-import type { DrawingOf } from '../../paper';
+import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
@@ -28,7 +28,11 @@ import {
   type Sheets,
   type SheetUp,
   twitchAt,
+  UNSTIRRED,
 } from '../../pinned';
+
+/** A sheet to hang, and whether it is only a note: nothing in it stirs. */
+type Up = SheetUp & { isNote: boolean };
 
 /** A sheet hung, and what it does to the lamps of its room. */
 type Restless = SheetHanging & NonNullable<Lamplit['lamps']>;
@@ -50,6 +54,7 @@ type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
  * and its room's lamps faltering with it, as the eye at `pose` sees them, packed
  * by `paper`: one the page has not got or painted yet hangs once it has. Those
  * in the rooms next to the eye's are got and painted before a door shows them.
+ * A hidden one has left a note in its place, which hangs still.
  */
 export function pinnedAt(
   pose: Pose,
@@ -66,21 +71,24 @@ export function pinnedAt(
   });
   const beside = STEPS.map((step) => roomKey(stepped(pose, step)));
   return ({ world: { drawings }, epochMs, drawingOf }, sheets) => {
-    const upIn = (key: string): SheetUp | null => {
+    const upIn = (key: string): Up | null => {
       const pinned = drawings.get(key);
-      if (pinned === undefined || pinned.fate === 'hidden') return null;
-      const drawing = drawingOf(key, pinned);
+      if (pinned === undefined) return null;
+      const isNote = pinned.fate === 'hidden';
+      const id = sheetId(key, pinned);
+      const drawing = isNote ? awayNote(id) : drawingOf(key, pinned);
       if (drawing === null) return null;
-      return { id: sheetId(key, pinned), sheet: { sheetOf: key, drawing } };
+      return { id, sheet: { sheetOf: key, drawing }, isNote };
     };
     const hanging = hangers.flatMap(
       ({ key, room, pace, facets, flat }): Restless[] => {
         const up = upIn(key);
         if (up === null) return [];
-        const { id, sheet } = up;
-        const twitch = twitchAt(id, pace, { epochMs });
-        const relief = bulgeAt(id, pace, { epochMs });
-        const left = lampsLeft(id, pace, { epochMs });
+        const { id, sheet, isNote } = up;
+        const at = { epochMs };
+        const twitch = isNote ? UNSTIRRED : twitchAt(id, pace, at);
+        const relief = isNote ? null : bulgeAt(id, pace, at);
+        const left = isNote ? 1 : lampsLeft(id, pace, at);
         const scenery =
           relief === null
             ? flat

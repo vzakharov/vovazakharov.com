@@ -70,7 +70,8 @@ export type Drawing = z.infer<typeof STROKES>;
 
 /**
  * What may be done to a drawing that hangs, short of undoing its purchase:
- * `hidden`, nobody is shown it, and its restroom stays taken.
+ * `hidden`, a note hangs in its place, that it is on vacation, till it is shown
+ * again.
  */
 export const FATES = ['hidden'] as const;
 
