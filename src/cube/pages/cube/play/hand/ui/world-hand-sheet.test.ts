@@ -321,6 +321,7 @@ describe('worldHand by the place for a drawing', () => {
     assert.equal(pinSeen(new Map()), spot);
     // In the next stall it is as near, and out of reach.
     assert.equal(pinSeen(new Map(), 0.15), null);
-    assert.equal(pinSeen(new Map([[roomKey(PLAYER.pose), 1]])), null);
+    const hidden = { pinnedAt: 1, fate: 'hidden' } as const;
+    assert.equal(pinSeen(new Map([[roomKey(PLAYER.pose), hidden]])), null);
   });
 });

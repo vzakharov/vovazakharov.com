@@ -1,3 +1,9 @@
+/**
+ * The cube's inside as planted, the same for everyone. In room sides, x east, y
+ * up, z south; points on a hand in centimetres. Furnishing is `decor`'s, what
+ * goes on by itself `happenings`', what players changed `ledger`'s.
+ */
+
 export {
   armsHand,
   type Axes,
@@ -23,6 +29,7 @@ export {
   CELL_SIDE,
   cellsAt,
   DEEPEST_FLOOR,
+  depthOf,
   distinctSquares,
   type Edge,
   type GridSquare,
@@ -41,6 +48,14 @@ export {
   arrivedOn,
   boardFacets,
   type BoardShape,
+<<<<<<< HEAD
+=======
+  calledAs,
+  closedSides,
+  descend,
+  DROP,
+  type Eastward,
+>>>>>>> origin/main
   endsOf,
   faces,
   firstPortal,
@@ -79,7 +94,6 @@ export { portalLaw, portalsOf, squaresLedTo } from './portal';
 export {
   blended,
   box,
-  calledAs,
   type Cell,
   type DoorWall,
   type EastOrSouth,
@@ -188,12 +202,16 @@ export {
   beyondOf,
   boughtFirst,
   carried,
+<<<<<<< HEAD
   type Corner,
   CORNER_AT,
   CORNERS,
   type Cut,
   cutOn,
   cutPast,
+=======
+  DAY_HOURS,
+>>>>>>> origin/main
   decodeAddress,
   type Doored,
   doorFrame,
@@ -210,11 +228,15 @@ export {
   floorsOf,
   fromHole,
   fromOtherSide,
+<<<<<<< HEAD
   type Gap,
   gapsOf,
   type Half,
   halfAt,
   HALVES,
+=======
+  furnishedRooms,
+>>>>>>> origin/main
   type Hatched,
   holeMiddle,
   type HoleOf,
@@ -245,8 +267,10 @@ export {
   portalsNear,
   type Quarter,
   type Restroom,
-  restroomBy,
-  restroomsOf,
+  type RestroomPace,
+  restroomPace,
+  restroomsFrom,
+  restroomTime,
   ringsFrom,
   roomBeyond,
   roomsBeside,
@@ -278,6 +302,7 @@ export {
   wayAcross,
   wayThrough,
   wayWithin,
+  whenItSays,
   withBelow,
   type WithCorner,
   withOpen,

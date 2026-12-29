@@ -1,9 +1,10 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import { WALL_HALF } from '@/cube/entities/world';
+import { type Quad, WALL_HALF } from '@/cube/entities/world';
 
 import {
+<<<<<<< HEAD
   type Bounds,
   column,
   overlap,
@@ -11,6 +12,19 @@ import {
   turnedBounds,
 } from '../../place';
 
+=======
+  againstWall,
+  type Bounds,
+  carriedQuads,
+  column,
+  overlap,
+  turned,
+  unhidden,
+} from '../../place';
+
+/** A wall of a room, by its side: 0 east, 1 south, 2 west, 3 north. */
+type RoomSide = 0 | 1 | 2 | 3;
+>>>>>>> origin/main
 const ROOM_SIDES = [0, 1, 2, 3] as const satisfies readonly RoomSide[];
 
 /** Something on one of a room's walls. */
@@ -31,6 +45,20 @@ export const PLASTER: Ranged = {
   from: WALL_HALF * ROOM_METRES,
   to: (1 - WALL_HALF) * ROOM_METRES,
 };
+
+/** `quads` in the room's frame from `wall`'s, `along` it in metres from its left end. */
+export function hungOn(
+  { wall }: OnWall,
+  quads: readonly Quad[],
+  along = 0,
+): Quad[] {
+  const { point, direction } = againstWall(
+    wall,
+    along / ROOM_METRES,
+    WALL_HALF,
+  );
+  return carriedQuads(unhidden(quads, true), point, direction);
+}
 
 /** The floor to ceiling box over what stands `deep` metres out along `run`. */
 export const footprint = ({ wall, from, to }: Run, deep: number): Bounds =>

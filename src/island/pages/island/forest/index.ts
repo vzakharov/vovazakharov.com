@@ -1,3 +1,9 @@
+/**
+ * The forest as it grows, before anyone draws it: where each tree, bush and
+ * fallen log stands, the same on every visit. How they look is up to each
+ * painter's `trees`.
+ */
+
 export {
   coniferShare,
   type Seeded,

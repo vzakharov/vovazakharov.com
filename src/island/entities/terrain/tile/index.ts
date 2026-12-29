@@ -1,3 +1,9 @@
+/**
+ * One square patch of the planet's ground: its place on a cube face, its size
+ * in metres, and its mesh, stitched to a coarser neighbour so that no crack
+ * shows. Which patches to draw is `quadtree`'s.
+ */
+
 export { cubeLevelSpacing, fillCubeTile } from './model/cube-fill';
 export {
   type Corner,

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import type { Sold } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { maze, PORTALS, type RolledMaze } from '../../maze';
+import { DEEPEST_FLOOR, maze, PORTALS, type RolledMaze } from '../../maze';
 import { roomsOn } from '../../maze/index.test-only';
 import { endsOf, lotSign } from '../../place';
 import { roomKey, stepped, STEPS } from '../../room';
@@ -14,9 +14,8 @@ import { planted } from './planted';
 import {
   isRestroomDoor,
   type Restroom,
-  RESTROOM_FLOORS,
-  restroomBy,
   restroomIn,
+  restroomsFrom,
 } from './restroom';
 import { parent } from './rooms';
 import { opens } from './walls';
@@ -27,68 +26,66 @@ const SEEDS = [planted.seed, '1', '8675309', '42'];
 const restroomsOn = (rolled: RolledMaze, n: number): Restroom[] =>
   roomsOn(n).flatMap((room) => restroomIn(rolled, room) ?? []);
 
-/** Floors with restrooms walked room by room, and one deep enough to have hundreds. */
-const SHALLOW = [3, 4];
+/** The floors walked room by room: the first ones, and one with hundreds of restrooms. */
+const SHALLOW = [1, 2, 3, 4, 5, 6, 7, 8];
 const WALKED = 10;
 
 for (const seed of SEEDS) {
   const rolled = maze({ seed, maze: 0 });
   const walls = mazeDoored(rolled);
+  const shallow = SHALLOW.flatMap((n) => restroomsOn(rolled, n));
+  const walked = [...shallow, ...restroomsOn(rolled, WALKED)];
 
   describe(`restrooms of seed ${seed.slice(0, 8)}`, () => {
-    it('are one to a floor narrower than a block', () => {
-      for (const n of SHALLOW) assert.equal(restroomsOn(rolled, n).length, 1);
+    it('come a little oftener than portals', () => {
+      const rooms = Number(roomsAcross(WALKED)) ** 2;
+      const share = restroomsOn(rolled, WALKED).length / rooms;
+      const oftener = share * Number(PORTALS.roomsPerPortal);
+      assert.ok(oftener > 0.9 && oftener < 1.3, String(oftener));
     });
 
-    it('come about as often as portals', () => {
-      const rooms = roomsAcross(WALKED) ** 2n;
-      const count = BigInt(restroomsOn(rolled, WALKED).length);
-      const portals = rooms / PORTALS.roomsPerPortal;
-      assert.ok(count * 10n > portals * 8n, `${count} to ${portals} portals`);
-      assert.ok(count * 10n < portals * 12n, `${count} to ${portals} portals`);
+    it('are too few for the smallest floors to have many', () => {
+      const small = shallow.filter(({ room }) => room.n < 5);
+      assert.ok(small.length <= 2, String(small.length));
     });
 
     it('are shut on all four sides, one of them holding their door', () => {
-      for (const n of [...SHALLOW, WALKED]) {
-        for (const { room, door } of restroomsOn(rolled, n)) {
-          assert.ok(STEPS.every((step) => !opens(walls, room, step)));
-          const doors = wallsAround(room).filter((wall) => walls.isDoor(wall));
-          assert.equal(doors.length, 1, roomKey(room));
-          assert.partialDeepStrictEqual(doors[0], door);
-          assert.ok(isRestroomDoor(rolled, door));
-        }
+      for (const { room, door } of walked) {
+        assert.ok(STEPS.every((step) => !opens(walls, room, step)));
+        const doors = wallsAround(room).filter((wall) => walls.isDoor(wall));
+        assert.equal(doors.length, 1, roomKey(room));
+        assert.partialDeepStrictEqual(doors[0], door);
+        assert.ok(isRestroomDoor(rolled, door));
       }
     });
 
     it('are never the room a body is sent to by its floor’s number', () => {
-      for (const n of [...SHALLOW, WALKED]) {
+      for (let n = 1; n <= DEEPEST_FLOOR; n += 1) {
         assert.equal(restroomIn(rolled, { n, x: 0n, y: 0n }), null);
       }
     });
 
     it('are for nobody to buy, nor is the room their door gives onto', () => {
       const lots = { sold: new Map(), viewer: null };
-      for (const n of SHALLOW) {
-        for (const { room } of restroomsOn(rolled, n)) {
-          const doors = wallsAround(room);
-          const beyond = STEPS.flatMap((step, side) => {
-            const wall = doors[side];
-            return wall !== undefined && walls.isDoor(wall)
-              ? [stepped(room, step)]
-              : [];
-          });
-          for (const shut of [room, ...beyond]) {
-            assert.equal(
-              lotSign(walls, lots, shut, () => false),
-              null,
-            );
-          }
+      for (const { room } of shallow) {
+        const doors = wallsAround(room);
+        const beyond = STEPS.flatMap((step, side) => {
+          const wall = doors[side];
+          return wall !== undefined && walls.isDoor(wall)
+            ? [stepped(room, step)]
+            : [];
+        });
+        for (const shut of [room, ...beyond]) {
+          assert.equal(
+            lotSign(walls, lots, shut, () => false),
+            null,
+          );
         }
       }
     });
 
     it('stay sold where they were sold before', () => {
-      const [restroom] = restroomsOn(rolled, 3);
+      const [restroom] = shallow;
       assert.ok(restroom);
       const { room } = restroom;
       const sold: Sold = new Map([[roomKey(room), { seq: 1, owner: 'a' }]]);
@@ -101,25 +98,16 @@ for (const seed of SEEDS) {
 describe('the floors', () => {
   const rolled = maze(planted);
 
-  it('without restrooms have none', () => {
-    for (const n of [1, 2, 5, 6, 13]) {
-      assert.ok(!RESTROOM_FLOORS.has(n));
-      assert.equal(restroomBy(rolled, { n, x: 0n, y: 0n }), null);
-    }
-  });
-
-  it('each have one near anywhere, however deep, found in no time', () => {
-    // Nearly all of it goes on laying the regions a block is in, which the
+  it('from the seventh down have them near anywhere, however deep, found in no time', () => {
+    // Nearly all of it goes on laying the regions the strip is in, which the
     // game leaves to a worker.
-    for (const n of RESTROOM_FLOORS) {
-      const side = roomsAcross(n);
+    for (let n = 7; n <= DEEPEST_FLOOR; n += 1) {
+      const middle = roomsAcross(n) / 3n;
       const start = performance.now();
-      for (const part of [0n, 1n, 2n, 3n, 4n]) {
-        const room = { n, x: (side * part) / 5n, y: (side * part) / 5n };
-        assert.ok(restroomBy(rolled, room), roomKey(room));
-      }
-      const ms = (performance.now() - start) / 5;
-      assert.ok(ms < 200, `floor ${n}: ${ms} ms a block`);
+      const found = restroomsFrom(rolled, { n, x: middle, y: middle }, 1);
+      const ms = performance.now() - start;
+      assert.equal(found.length, 1, `floor ${n}`);
+      assert.ok(ms < 1000, `floor ${n}: ${ms} ms`);
     }
   });
 

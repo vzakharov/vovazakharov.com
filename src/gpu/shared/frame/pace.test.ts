@@ -54,12 +54,24 @@ describe('createPace', () => {
     assert.equal(drawnBy(createPace(), 41, 60), 60);
   });
 
+  it('draws every frame while the clock stands still', () => {
+    assert.equal(drawnBy(createPace(), 0, 60), 60);
+  });
+
   it('keeps its stride through one long gap, as a hidden tab leaves', () => {
     const pace = createPace();
     const refresh = 1000 / 120;
     drawnBy(pace, refresh, 40);
     const back = 40 * refresh + 60_000;
     assert.equal(drawnBy(pace, refresh, 40, back), 20);
+  });
+
+  it('draws every frame from the moment its clock stops, and keeps its stride once it goes on', () => {
+    const pace = createPace();
+    const refresh = 1000 / 120;
+    drawnBy(pace, refresh, 40);
+    assert.equal(drawnBy(pace, 0, 5, 39 * refresh), 5);
+    assert.equal(drawnBy(pace, refresh, 40, 40 * refresh), 20);
   });
 });
 

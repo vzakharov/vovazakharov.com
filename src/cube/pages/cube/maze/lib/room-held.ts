@@ -1,5 +1,8 @@
+import type { Named } from '@/kernel/shared/typings';
+
 import { themeOf } from '@/cube/entities/theme';
 import {
+  calledAs,
   type Find,
   type HoleOf,
   type InSetting,
@@ -16,6 +19,8 @@ import {
   penLyingIn,
   type PinSpot,
   pinSpotIn,
+  type RestroomClock,
+  restroomClockIn,
   type Welcome,
 } from '@/cube/features/decor';
 import { plantedWalls } from '@/cube/features/player';
@@ -32,14 +37,16 @@ export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
 
 /**
  * What stands and lies in a room of the planted world, each thing in the
- * room's own frame, whatever has been taken since. Plain data, so that one
- * thread can work it out for another.
+ * room's own frame, whatever has been taken since, and the room's name.
+ * Plain data, so that one thread can work it out for another.
  */
-export type RoomHeld = RoomEquipped & {
-  find: Find | null;
-  pen: LyingPen | null;
-  pin: PinSpot | null;
-};
+export type RoomHeld = RoomEquipped &
+  Named & {
+    find: Find | null;
+    pen: LyingPen | null;
+    pin: PinSpot | null;
+    clock: RestroomClock | null;
+  };
 
 /** How many rooms are kept, at some 20 KB each: many times what is in sight at once. */
 const KEPT_ROOMS = 2 ** 9;
@@ -68,11 +75,13 @@ export function heldIn(room: Room, holeOf: HoleOf, welcome: Welcome): RoomHeld {
   const { setting, stood } = equippedIn(room, holeOf);
   const find = lyingIn(setting, welcome);
   const held = {
+    name: calledAs(room),
     setting,
     stood,
     find,
     pen: penLyingIn(setting, find, welcome),
     pin: pinSpotIn(setting),
+    clock: restroomClockIn(setting),
   };
   tellHeld(held);
   return held;

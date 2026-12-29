@@ -32,6 +32,7 @@ const Rolls = roll.struct({
       look: looks,
     }),
     urinals: roll.struct({ here: unitRoll, count: unitRoll, look: looks }),
+    clock: roll.struct({ look: looks }),
     hung: roll.over(
       roll.key(HUNG_THINGS),
       roll.struct({ here: unitRoll, look: looks }),
@@ -55,9 +56,6 @@ export type Draws = Rolled<typeof Rolls>['restroom'];
 /** A restroom's draws, under its room's `grain`. */
 export const drawsOf = (grain: number): Draws =>
   rollWith(Rolls, pathHash(String(grain))).restroom;
-
-/** Something with looks of its own. */
-export type Varied = { vary: Vary };
 
 type Look = ReturnType<Draws['hung']['at']>['look'];
 

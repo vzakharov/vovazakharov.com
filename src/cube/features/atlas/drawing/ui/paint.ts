@@ -29,9 +29,14 @@ import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
 import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
+<<<<<<< HEAD
 import { type MazeToDraw, mazeToDraw } from '../model/planted-maze';
+=======
+import { restroomsOn } from '../model/restrooms';
+>>>>>>> origin/main
 import {
   isLeftTo,
+  openedAs,
   roomsOf,
   type Shown,
   shownAs,
@@ -48,6 +53,15 @@ import { DOORWAY_AS, side, slant } from './side';
 const DOTS_BELOW = 3;
 /** A found portal's dot, in pixels a side. */
 const PORTAL_DOT = 3;
+
+/** Whether a map of `known` shows a room, as `view` has the rooms drawn. */
+const chartedIn =
+  (known: Known, { n, side: across }: MapView, standsAt: StandsAt) =>
+  (room: Cell): boolean => {
+    const key = placeOf(room);
+    if (across < DOTS_BELOW) return known.rooms.has(key);
+    return shownAs(n, known, key, standsAt) !== null;
+  };
 
 /**
  * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms
@@ -80,6 +94,7 @@ function paint(
   context.fillStyle = palette.fog;
   context.fillRect(0, 0, size.width, size.height);
   context.globalCompositeOperation = 'source-over';
+<<<<<<< HEAD
   const isCharted = (room: Cell): boolean => {
     const key = placeOf(room);
     if (isDots) return known.rooms.has(key);
@@ -88,6 +103,10 @@ function paint(
   const aslantAt = isDots ? () => UNSLANTED : boughtAslantAt;
   const lines = bordersOf(bought, view, size, isCharted, aslantAt);
   borders(context, lines, palette);
+=======
+  const isCharted = chartedIn(known, view, standsAt);
+  borders(context, bordersOf(bought, view, size, isCharted), palette);
+>>>>>>> origin/main
   glyphs(context, marks, palette);
   if (players === null) return;
   const { pose, walkers, sees } = players;
@@ -130,15 +149,8 @@ function dots(
     for (const room of roomsOf(known, trod)) dot(room, Math.ceil(view.side));
   }
   context.fillStyle = palette.portal;
-  for (const key of known.opened) {
-    const door = known.sides.get(key);
-    if (door === undefined) continue;
-    const stands = standsAt(door);
-    // Asking has it laid. The rest wait their turn, or a whole floor of them
-    // would be laid before what is ahead of whoever walks on.
-    if (stands === undefined) return;
-    if (stands === 'portal') dot(door, PORTAL_DOT);
-  }
+  for (const portal of openedAs(known, 'portal', standsAt))
+    dot(portal, PORTAL_DOT);
 }
 
 /** How each style lights the rooms shown, going dark towards every edge the map knows nothing past. */
@@ -251,9 +263,9 @@ export type Told = WithLots & WithDeeds & Laying & Holding;
 
 /**
  * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
- * floor's ends, what the player has left in rooms and, where given, the players.
- * Whether nothing is left to draw: what waits for the maze to be laid, and the
- * ends and machines still looked for, want drawing again.
+ * floor's ends and restrooms, what the player has left in rooms and, where
+ * given, the players. Whether nothing is left to draw: what waits for the maze
+ * to be laid, and the ends and machines still looked for, want drawing again.
  */
 export function drawingOf(
   atlas: Atlas,
@@ -278,13 +290,17 @@ export function drawingOf(
     const bought = boughtOn(view.n);
     const ends = endsOn(view.n, known);
     const left = doneOn(view.n);
+    const { isRestroom } = floorPlan;
+    const restrooms = restroomsOn(known, standsAt, isRestroom).filter(
+      chartedIn(known, view, standsAt),
+    );
     paint(
       context,
       size,
       view,
       known,
       bought,
-      marksOf(left.done, ends, view, size),
+      marksOf(left.done, ends, restrooms, view, size),
       players,
       mapStyleNow(),
       palette,

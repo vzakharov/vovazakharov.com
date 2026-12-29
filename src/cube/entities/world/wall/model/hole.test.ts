@@ -62,7 +62,7 @@ describe('plant', () => {
 });
 
 /** Floor 2's steps from its landing room to its hole room, read off the holes. */
-async function floorTwoPath(world: World): Promise<number> {
+async function floorTwoPath(world: World): Promise<number | null> {
   const [lid] = await scan(world, 1);
   const [hole] = await scan(world, 2);
   assert.ok(lid && hole);

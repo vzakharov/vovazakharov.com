@@ -9,7 +9,7 @@ import {
   maze,
   mazeDoored,
   planted,
-  restroomBy,
+  restroomsFrom,
   type Setting,
   settingOf,
   squareWalls,
@@ -75,22 +75,23 @@ const search = (
     },
   );
 
-/** The first restroom of floor 10, laid out as `grain` has it. */
-function restroom(grain: number): Setting {
+function firstRestroom(): Setting {
   const rolled = maze(planted);
-  const found = restroomBy(rolled, { n: 10, x: 0n, y: 0n });
-  if (found === null) throw new Error('No restroom where one was');
-  return {
-    ...settingOf(mazeDoored(rolled), traits(planted.seed), found.room, null),
-    grain,
-  };
+  const [found] = restroomsFrom(rolled, { n: 10, x: 0n, y: 0n }, 1);
+  if (found === undefined) throw new Error('No restroom where one was');
+  return settingOf(mazeDoored(rolled), traits(planted.seed), found.room, null);
 }
+
+const RESTROOM = firstRestroom();
+
+/** `RESTROOM`, laid out as `grain` has it. */
+const restroom = (grain: number): Setting => ({ ...RESTROOM, grain });
 
 const office = search(OFFICE);
 const lab = search(LAB, GRAINS / 2);
 const lectures = search(LECTURES, GRAINS / 2);
-const bathroom = search(BATHROOM, GRAINS / 2);
-const restrooms = search(OFFICE, GRAINS / 10, restroom);
+const bathroom = search(BATHROOM);
+const restrooms = search(OFFICE, GRAINS, restroom);
 const store = search(STORE, MORE_GRAINS);
 const nursery = search(NURSERY, MORE_GRAINS);
 const everywhere = [
@@ -143,14 +144,11 @@ describe('penIn', () => {
     areShared(lab, { ballpoint: 3, pencil: 2, marker: 2 });
   });
 
-  it('is a lipstick under every seventh mirror, and by the sinks of every seventh restroom', () => {
-    const mirrored = having(BATHROOM, 'mirror', GRAINS / 2);
-    const shares = [
-      bathroom.length / mirrored,
-      restrooms.length / (GRAINS / 10),
-    ];
+  it('is a lipstick under one mirror in a hundred, and by the sinks of one restroom in a hundred', () => {
+    const mirrored = having(BATHROOM, 'mirror');
+    const shares = [bathroom.length / mirrored, restrooms.length / GRAINS];
     for (const share of shares) {
-      assert.ok(7 * share > 0.8 && 7 * share < 1.1, shares.join(', '));
+      assert.ok(100 * share > 0.7 && 100 * share < 1.3, shares.join(', '));
     }
     for (const each of [...bathroom, ...restrooms]) {
       assert.equal(each.pen.kind, 'lipstick');

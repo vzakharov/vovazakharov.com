@@ -12,6 +12,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
+import type { Tending } from '@/cube-backend/shared/tending';
 import {
   ledgerIn,
   type Place,
@@ -32,6 +33,7 @@ import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
 import { recordingOn } from './recording';
+import { tends } from './tending';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -143,9 +145,15 @@ export class World {
     return this.#ledger.all();
   }
 
-  /** The drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
+  /** What is drawn in the restroom of key `room` for anybody to see; null where nothing is. */
   drawnIn(room: string): Drawing | null {
     return this.#ledger.drawnIn(room);
+  }
+
+  /** `tends` one of the drawings, and answers whether it did. */
+  tend(tending: Tending): boolean {
+    const now = this.#parts.clock();
+    return this.#commit(() => tends(this.#floor, tending, now));
   }
 
   /**

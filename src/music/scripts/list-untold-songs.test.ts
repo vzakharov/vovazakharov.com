@@ -12,6 +12,8 @@ import { describe, it } from 'node:test';
 
 import { runTsxScript } from '@/kernel/scripts/lib/tsx-script';
 
+// test-reads: src/music/scripts/list-untold-songs.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'list-untold-songs.ts');
 
 /** The albums and artists the songs below may name, one file each. */

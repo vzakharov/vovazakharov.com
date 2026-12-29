@@ -1,3 +1,9 @@
+/**
+ * The scenery worked out before it is painted: where sun, moon, clouds and
+ * hills stand, how all is toned from day to dusk, which cloud a tap lands on;
+ * and the crickets. Painting it is `backdrop`'s and `moon`'s.
+ */
+
 export {
   coloursAt,
   DUSK_TONES,

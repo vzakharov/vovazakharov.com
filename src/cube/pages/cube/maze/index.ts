@@ -1,3 +1,9 @@
+/**
+ * The planted maze made ready ahead of the player, in workers where it can be,
+ * with what players have taken since still in it. How it is laid is `world`'s,
+ * what furnishes a room `decor`'s.
+ */
+
 export {
   equippedIn,
   heldIn,

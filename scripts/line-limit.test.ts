@@ -14,6 +14,8 @@ import {
   violations,
 } from './line-limit';
 
+// test-reads: **
+
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 function assertOne(found: string[], expected: RegExp): void {

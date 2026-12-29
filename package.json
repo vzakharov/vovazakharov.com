@@ -23,7 +23,6 @@
     "death:cube": "scripts/in-site.sh vova tsx src/cube/scripts/death-cube.ts",
     "hands:cube": "scripts/in-site.sh vova tsx src/cube/scripts/hands-cube.ts",
     "grip:cube": "scripts/in-site.sh vova tsx src/cube/scripts/grip-cube.ts",
-    "shaders:cube": "tsx src/cube/scripts/shaders-cube.ts",
     "outside:cube": "scripts/in-site.sh vova tsx src/cube/scripts/outside-cube.ts",
     "scenes:cube": "scripts/in-site.sh vova tsx src/cube/scripts/scenes-cube.ts",
     "arcade:cube": "scripts/in-site.sh vova tsx src/cube/scripts/arcade-cube.ts",
@@ -67,7 +66,12 @@
     "check:cycles": "madge --circular --no-spinner --extensions ts,tsx --ts-config tsconfig.json src",
     "masd:clusters": "tsx scripts/masd-clusters.ts",
     "check:poison": "tsx scripts/poison-check.ts",
+<<<<<<< HEAD
     "worker:cube": "wrangler deploy --config backends/cube/wrangler.jsonc --define \"process.env.NEXT_PUBLIC_CUBE_SLANTS:'${NEXT_PUBLIC_CUBE_SLANTS:-on}'\"",
+=======
+    "check:shaders": "tsx src/vova/scripts/check-shaders.ts",
+    "worker:cube": "wrangler deploy --config backends/cube/wrangler.jsonc",
+>>>>>>> origin/main
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "content:mermaid": "scripts/in-site.sh vova tsx src/blog/scripts/render-mermaid.ts",
@@ -95,6 +99,7 @@
     "rehearse:score": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-score.ts",
     "rehearse:tax": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-tax.ts",
     "beings:simulate": "tsx src/cube-backend/scripts/beings-simulate.ts",
+    "tend:drawing": "tsx src/cube-backend/scripts/tend-drawing.ts",
     "db:cube:codegen": "tsx src/cube-backend/scripts/migrations-codegen.ts",
     "costs": "python3 .claude/costs/report.py",
     "artifact:mushrooms": "tsx src/mushrooms/scripts/build-mushroom-artifact.ts",
@@ -119,6 +124,7 @@
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "gray-matter": "^4.0.3",
+    "hast-util-from-html": "^2.1.0",
     "hast-util-to-html": "9.0.5",
     "hast-util-to-jsx-runtime": "^2.3.6",
     "lucide-react": "^0.554.0",

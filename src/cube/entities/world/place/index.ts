@@ -1,3 +1,9 @@
+/**
+ * Rooms as they stand before an eye: walls, floors and ceilings, the pill, the
+ * signs with the rooms' names, and what a room offers its furniture. Doorways
+ * and doors are `wall`'s; the furniture is `decor`'s.
+ */
+
 export {
   arrivedHome,
   arrivedOn,
@@ -5,6 +11,19 @@ export {
   type WayOut,
   wayOut,
 } from './model/arrival';
+<<<<<<< HEAD
+=======
+export { calledAs } from './model/called-as';
+export {
+  descend,
+  DROP,
+  type Eastward,
+  eyeInFrame,
+  offTo,
+  type Placed,
+  placed,
+} from './model/frame';
+>>>>>>> origin/main
 export { faces } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export { isLanding, landingsSeen } from './model/landing';

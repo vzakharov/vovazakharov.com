@@ -1,3 +1,9 @@
+/**
+ * Arcade machines as they stand in the rooms, reckoned and never run: which
+ * game each holds, which are near enough to live, where a player sits. Running
+ * them is the sibling `arcade`'s, the cabinet `decor`'s.
+ */
+
 export { type Awake, awakeFor, dueAt, soughtFrom } from './lib/awake';
 export { floorGlyphs } from './lib/floor-glyphs';
 export { GLASS_PART_NUMBERS } from './lib/glass-parts';

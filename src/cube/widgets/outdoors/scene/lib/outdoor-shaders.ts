@@ -25,7 +25,7 @@ import { SAND_SHADER, SHELL_SHADER, SKY_SHADER } from '../../surface';
 
 /**
  * Every outdoor shader by name, as the roots it is assembled from: a layer
- * compiles its own from here, and `pnpm shaders:cube` compiles them all.
+ * compiles its own from here, and `pnpm check:shaders` compiles them all.
  * `seam` is no layer's: the pieces every layer may call, compiled together.
  */
 export const OUTDOOR_SHADERS = {

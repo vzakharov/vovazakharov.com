@@ -23,6 +23,15 @@ export type View = Sight & {
   below: readonly Room[];
 };
 
+/**
+ * The rooms of `view` whose furniture and signs the eye may see. The room
+ * overhead is left out: it is seen only through its own hole.
+ */
+export const furnishedRooms = ({ near, below }: View): Room[] => [
+  ...near,
+  ...below,
+];
+
 const unique = (rooms: readonly Room[]): Room[] => [
   ...new Map(rooms.map((room) => [roomKey(room), room])).values(),
 ];

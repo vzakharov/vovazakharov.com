@@ -20,19 +20,25 @@ export function createBoardsDrawn(
   textures: BoardTextures,
   pipelineOf: (n: number) => GPURenderPipeline,
 ): BoardsDrawn {
-  let hung: Array<Drawn & { group: GPUBindGroup }> = [];
+  let hung: Array<Drawn & { scenery: Boards['scenery']; group: GPUBindGroup }> =
+    [];
   const take = (next: typeof hung): void => {
-    for (const { buffer } of hung) buffer.destroy();
+    const kept = new Set(next.map(({ buffer }) => buffer));
+    for (const { buffer } of hung) if (!kept.has(buffer)) buffer.destroy();
     hung = next;
   };
   return {
     upload: (boards) => {
       take(
         boards.flatMap((board) => {
-          const drawn = drawnOf(device, board.scenery, pipelineOf);
+          const { scenery } = board;
+          // While one sheet bulges, all the boards come anew at every frame.
+          const drawn =
+            hung.find((one) => one.scenery === scenery) ??
+            drawnOf(device, scenery, pipelineOf);
           return drawn === null
             ? []
-            : [{ ...drawn, group: textures.groupOf(board) }];
+            : [{ ...drawn, scenery, group: textures.groupOf(board) }];
         }),
       );
       textures.keepOnly(new Set(boards.map(({ id }) => id)));

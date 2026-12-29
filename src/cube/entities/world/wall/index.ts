@@ -1,3 +1,9 @@
+/**
+ * What stands between one room and the next, and what gets past it: doors,
+ * openings, portals, the holes in the floors. How floors are laid out is
+ * `maze`'s; where a portal leads, `portal`'s.
+ */
+
 export {
   type Address,
   decodeAddress,
@@ -45,7 +51,6 @@ export {
   fromOtherSide,
   LEAF_HALF,
   leafLine,
-  restroomPlate,
 } from './model/door';
 export {
   type Doored,
@@ -94,8 +99,20 @@ export {
   wayThrough,
 } from './model/portal';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
+export { type Restroom, restroomsFrom } from './model/restroom';
 export {
+<<<<<<< HEAD
+=======
+  DAY_HOURS,
+  type RestroomPace,
+  restroomPace,
+  restroomTime,
+  whenItSays,
+} from './model/restroom-time';
+export {
+  furnishedRooms,
+  opens,
+>>>>>>> origin/main
   parent,
   ringsFrom,
   seenFrom,

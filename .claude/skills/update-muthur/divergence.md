@@ -251,9 +251,9 @@ record" holds the three rules this file keeps.
 - **`.claude/skills/propose-issue/`** — issues are opened by hand, and the
   backlog is too small to dedupe against; revisit when filing becomes routine.
 - **`.claude/skills/test-on-gh/`** — nothing runs on pull requests, and the bare
-  vet run dispatches the whole suite to CI itself, leaving no bucket for a
-  dispatcher to pick; revisit if a check appears that needs a browser, a
-  service, or minutes rather than seconds.
+  vet run dispatches its own checks to CI, leaving no bucket for a dispatcher to
+  pick; revisit if a check appears that needs a browser, a service, or minutes
+  rather than seconds.
 - **`.claude/skills/hotfix/`** — `main` deploys straight to Pages, so there is
   no promotion path to bypass.
 - **`.claude/skills/release/`** — merging to `main` deploys; there is no

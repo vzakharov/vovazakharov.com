@@ -18,6 +18,7 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
+<<<<<<< HEAD
 import type { RoomLook } from '../../mesh';
 import { roomBy, wallsAbout } from './walls-about';
 
@@ -59,6 +60,14 @@ function boughtBits(room: Room, { slants }: Laid, lots: Lots): number {
     (isViewers(lots, key) ? OWN_BIT : 0)
   );
 }
+=======
+import { cellOf, type RoomLook } from '../../mesh';
+import { roomStateOf } from './room-state';
+
+/** Which of the rooms around one are its suite's, as a vertex holds it: by side, then by corner. */
+const joinedBits = ({ beside, across }: Joined): number =>
+  bitsOf(beside) | (bitsOf(across) << 4);
+>>>>>>> origin/main
 
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it

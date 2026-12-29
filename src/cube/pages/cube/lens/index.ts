@@ -1,3 +1,9 @@
+/**
+ * The eye a frame is seen by: its view, how used it is to daylight, how lost in
+ * a game, the fire that lights what it sees. A floor's own lens is `theme`'s;
+ * what moves the eye is `play`'s and `player`'s.
+ */
+
 export {
   absorbedAfter,
   absorbedNow,
@@ -29,6 +35,7 @@ export {
 export {
   createUniforms,
   type HandLit,
+  type Lamplit,
   type SeenBy,
   uniformsOf,
 } from './lib/uniforms';

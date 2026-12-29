@@ -1,3 +1,9 @@
+/**
+ * A round at one moment, all in one buffer, so that copying the bytes copies
+ * the round. Places are in cells, x right and y down, velocities in cells a
+ * tick. What things do to each other is `law`'s.
+ */
+
 export {
   cellAt,
   cellBeside,

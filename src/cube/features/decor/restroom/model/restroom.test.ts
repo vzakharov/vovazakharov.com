@@ -3,14 +3,17 @@ import { describe, it } from 'node:test';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import {
+  DAY_HOURS,
   maze,
   mazeDoored,
   planted,
-  restroomsOf,
+  type Quad,
+  restroomsFrom,
   type Setting,
   settingOf,
   traits,
   WALL_HALF,
+  whenItSays,
 } from '@/cube/entities/world';
 
 import {
@@ -23,13 +26,14 @@ import {
   overlap,
   within,
 } from '../../place';
+import { clockHandQuads, type RestroomClock, restroomClockIn } from './clock';
 import { restroomPlan } from './plan';
 import { isInStall, pinSpotIn, restroomThings } from './restroom';
 
-const FLOORS = [3, 4, 10, 20, 27, 58];
+const FLOORS = [7, 10, 20, 27, 58];
 
-/** How many blocks of each floor are searched, a restroom in each. */
-const BLOCKS = 60;
+/** How many restrooms of each floor are looked at. */
+const COUNT = 60;
 
 /** The most quads a restroom is made of: far over any other room's, since a closed one is drawn alone. */
 const MOST_QUADS = 2600;
@@ -39,7 +43,7 @@ const walls = mazeDoored(rolled);
 const found = traits(planted.seed);
 
 const restrooms: Setting[] = FLOORS.flatMap((n) =>
-  restroomsOf(rolled, n, BLOCKS).map(({ room }) =>
+  restroomsFrom(rolled, { n, x: 0n, y: 0n }, COUNT).map(({ room }) =>
     settingOf(walls, found, room, null),
   ),
 );
@@ -176,5 +180,126 @@ describe('pinSpotIn', () => {
     const [setting] = restrooms;
     assert.ok(setting !== undefined);
     assert.equal(pinSpotIn({ ...setting, isRestroom: false }), null);
+  });
+});
+
+function clockOf(setting: Setting): RestroomClock {
+  const clock = restroomClockIn(setting);
+  assert.ok(clock !== null);
+  return clock;
+}
+
+/** All that moves on `clock`, when it is `oclock` some day. */
+const movingAt = (clock: RestroomClock, oclock: number): Quad[] =>
+  clockHandQuads(clock, {
+    epochMs: whenItSays(clock.pace, oclock, { epochMs: 0 }),
+  });
+
+/** The hands of `clock`, which has a dial, slowest first, when it is `oclock` some day. */
+function handsAt(clock: RestroomClock, oclock: number): Quad[][] {
+  const quads = movingAt(clock, oclock);
+  // A hand is a bar: six faces.
+  return Array.from({ length: quads.length / 6 }, (_, hand) =>
+    quads.slice(hand * 6, (hand + 1) * 6),
+  );
+}
+
+const isDigital = ({ look }: RestroomClock): boolean => look.kind === 'digital';
+
+const clocks = restrooms.map((setting) => clockOf(setting));
+const dials = clocks.filter((clock) => !isDigital(clock));
+
+/** How far over the clock's middle, in metres, a hand reaches, less how far under it. */
+const upwards = ({ hungAt }: RestroomClock, hand: readonly Quad[]): number => {
+  const { least, most } = boundsOf(hand);
+  return (least[1] + most[1] - 2 * hungAt) * ROOM_METRES;
+};
+
+describe('restroomClockIn', () => {
+  it('hangs a clock in every restroom, clear of all else in it', () => {
+    let overSinks = 0;
+    for (const setting of restrooms) {
+      const clock = clockOf(setting);
+      const things = restroomThings(setting);
+      const own = things.flatMap(({ thing, quads }) =>
+        thing === 'clock' ? quads : [],
+      );
+      assert.ok(own.length > 0);
+      const bounds = boundsOf([...own, ...movingAt(clock, 9)]);
+      assert.ok(within(bounds, INSIDE));
+      for (const { thing, quads } of things) {
+        if (thing === 'clock' || !overlap(boundsOf(quads), bounds)) continue;
+        for (const quad of quads) {
+          assert.ok(!overlap(boundsOf([quad]), bounds, -1e-6), thing);
+        }
+      }
+      if (clock.hungAt > 0.4) overSinks += 1;
+    }
+    assert.ok(overSinks < restrooms.length / 2, String(overSinks));
+  });
+
+  it('is null in any other room', () => {
+    const [setting] = restrooms;
+    assert.ok(setting !== undefined);
+    assert.equal(restroomClockIn({ ...setting, isRestroom: false }), null);
+  });
+});
+
+describe('clockHandQuads', () => {
+  it('tells one eight from the other by digits, and never by a dial', () => {
+    assert.ok(dials.length > 0.7 * clocks.length);
+    assert.ok(dials.length < 0.95 * clocks.length);
+    for (const clock of clocks) {
+      const [morning, evening] = [8, 20].map((oclock) =>
+        movingAt(clock, oclock).flatMap(({ corners }) => corners.flat()),
+      );
+      assert.ok(morning && evening);
+      const isSame =
+        morning.length === evening.length &&
+        morning.every((at, i) => Math.abs(at - (evening[i] ?? 0)) < 1e-6);
+      assert.equal(isSame, !isDigital(clock));
+    }
+  });
+
+  it('lights the segments of the digits it says', () => {
+    for (const clock of clocks.filter((each) => isDigital(each))) {
+      // 19:42, then 07:08.
+      assert.equal(movingAt(clock, 19.71).length, 2 + 6 + 4 + 5);
+      assert.equal(movingAt(clock, 7.14).length, 6 + 3 + 6 + 7);
+    }
+  });
+
+  it('points up at noon and at midnight, and down at either six', () => {
+    for (const clock of dials.slice(0, 20)) {
+      for (const oclock of [0, DAY_HOURS / 2]) {
+        const [hours, minutes] = handsAt(clock, oclock);
+        assert.ok(hours && upwards(clock, hours) > 0.05);
+        assert.ok(minutes && upwards(clock, minutes) > 0.09);
+      }
+      for (const oclock of [6, 18]) {
+        const [hours, minutes] = handsAt(clock, oclock);
+        assert.ok(hours && upwards(clock, hours) < -0.05);
+        assert.ok(minutes && upwards(clock, minutes) > 0.09);
+      }
+      const [, halfPast] = handsAt(clock, 12.5);
+      assert.ok(halfPast && upwards(clock, halfPast) < -0.09);
+    }
+  });
+
+  it('goes the way a clock does', () => {
+    for (const clock of dials.slice(0, 20)) {
+      // Three is to the right of noon, as one facing the wall sees it.
+      const [hand] = handsAt(clock, 15);
+      assert.ok(hand);
+      const { least, most } = boundsOf(hand);
+      const along = clock.wall % 2 === 0 ? 2 : 0;
+      const middle = ((least[along] + most[along]) / 2) * ROOM_METRES;
+      const isBackwards = clock.wall === 1 || clock.wall === 2;
+      const at = isBackwards ? ROOM_METRES - middle : middle;
+      assert.ok(
+        at - clock.midway > 0.02,
+        `${String(clock.wall)} ${String(at)}`,
+      );
+    }
   });
 });

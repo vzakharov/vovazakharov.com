@@ -11,6 +11,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+// test-reads: scripts/poison-check.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'poison-check.ts');
 const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
 

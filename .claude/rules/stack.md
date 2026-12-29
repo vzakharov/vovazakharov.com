@@ -24,6 +24,7 @@ pnpm check:masd                 # the app graph, slices across apps │
 pnpm masd:clusters              # no slice hiding a sub-slice   │
 pnpm check:cycles               # madge: no import cycle in src/ │
 pnpm check:poison               # runtime axes across import chains │
+pnpm check:shaders              # every shader, on a real compiler │
 pnpm type-overlap               # scripts/type-overlap-check.ts │
 pnpm knip                       # unused files, exports, deps   │
 pnpm check:mantine-styles       # rendered classes vs. imports  │
@@ -39,7 +40,7 @@ python3 research/<paper>/code/report.py --check # its tables vs. its results │
 pnpm music:masters check              # song masters' tags, hashes only │
 pnpm content:pdf vova --cv-pages --from-out # CV page ceiling  │
 pnpm worker:cube --dry-run      # the cube's Worker bundles     │
-scripts/vet-test.sh             # pnpm test:all, meadow on request │
+scripts/vet-test.sh affected    # the tests the branch can affect │
 python3 src/kernel/scripts/lib/test_hearing.py # transcribe.py's word merge │
 python3 src/kernel/scripts/lib/test_ctc.py # forced alignment  │
 python3 src/music/scripts/song-intake/test_song_facts.py # spectrogram facts │
@@ -70,7 +71,7 @@ they take, and each passes quietly without it. It vets the **pushed** head and
 refuses a tree that differs from it. Against the whole list run in one container
 it halves the wall clock.
 
-Nineteen things about that list are deliberate:
+Twenty things about that list are deliberate:
 
 - **`pnpm build` is the only check that covers the app itself.** The suite
   reaches no page (CLAUDE.md § "Testing"), so the static-export build is what
@@ -101,12 +102,15 @@ Nineteen things about that list are deliberate:
   files that `lint:css`, `format:check` and `knip` glob. The rest touch nothing
   each other reads, so `scripts/run-parallel.sh` fans them out. A check added
   there has to be independent of whatever it runs beside.
-- **Only failures are printed.** `run-parallel.sh` buffers each check under
-  `tmp/run-parallel/` and replays just the ones that failed, prefixed by label
-  and ending in the path to the verbatim log; the build does the same through
-  `tmp/vet-build.log`. Every check still runs when an earlier one fails. The
-  runner also flags a tree that was clean before the run and is dirty after — an
-  autofix step that rewrote files and still exited 0.
+- **Only failures and warnings are printed.** `run-parallel.sh` buffers each
+  check under `tmp/run-parallel/` and replays just the ones that failed,
+  prefixed by label and ending in the path to the verbatim log; the build does
+  the same through `tmp/vet-build.log`. A check that passed is heard by opening
+  a line with `::warning title=…::`, which GitHub keeps as the run's annotation
+  and a bare `vet.sh` prints before its verdict; one without a title it takes
+  for GitHub's own and skips. Every check still runs when an earlier one fails.
+  The runner also flags a tree that was clean before the run and is dirty after
+  — an autofix step that rewrote files and still exited 0.
 - **`pnpm lint:css` is stylelint over `.css`/`.scss` only.** It is what holds
   the styling cascade to `.claude/rules/styling.md` — the layered-Mantine import
   means no rule in the tree needs `!important`, so `declaration-no-important`
@@ -187,30 +191,37 @@ Nineteen things about that list are deliberate:
   the song masters' names and tags, against
   `sites/vova/public/music/tag-renders.json`, and is what refuses a merge while
   a song's files are untagged or tagged from inputs that changed since.
-  **Publishing the PDFs stays out of vet**: each lane prints that site's PDFs
-  fresh after its own build, so the manifest a check would hash against lives in
-  that lane's cache rather than in the tree.
-- **`content:pdf vova --cv-pages` is the one check that runs a browser**, and
-  only when the CV changed. It prints every CV edition from the export the build
-  just wrote into the OS temp directory and fails one past `CV_PAGE_CEILING`,
-  because a CV that grows a page shows nowhere else before the deploy prints it.
-  `src/vova/scripts/render-pdf.ts`'s header says how an unchanged CV skips the
-  print.
+  **Publishing the PDFs stays out of vet**: each lane prints that site's after
+  its own build, so the tree holds no copy a check could find stale.
+- **`pnpm check:shaders` is what compiles the WGSL**, which every other check
+  reads as text: a shader that cannot compile builds, passes the suite and draws
+  nothing. It runs a browser on SwiftShader's WebGPU, which needs no GPU, and
+  writes only which browser it settled on, under `tmp/`, so it overlaps the rest
+  safely.
+- **`content:pdf vova --cv-pages` runs a browser too**, and only for a CV
+  edition whose page changed since the last vova deploy, whose PDFs the `built`
+  job restores (`.github/actions/restore-pdfs`). It fails an edition past
+  `CV_PAGE_CEILING`, because a CV that grows a page shows nowhere else before
+  the deploy prints it. A `chore:` merge deploys nothing, so one that changes
+  the CV's page has every branch print it again until the next vova deploy.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in
   the tree, no framework installed and none needed. It covers the scripts' own
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
-  belongs in it next. **Vet runs it whole through `scripts/vet-test.sh`
-  (`pnpm test:all`), which drops the mushroom meadow's tests unless
-  `VET_MEADOW=1` asks for them** — they take over half an hour, the rest
-  seconds, and the game changes rarely — so a branch that works on the game runs
-  them by asking, or alone through `pnpm test:meadow`. Asked, the bare vet run
-  passes it on as `vet.yml`'s `meadow` input, which shards those tests across
-  runners. The game's plays (`pnpm play:mushrooms`, every screen in groups,
-  hours in one container) sit commented out there while they are cut down,
-  `vet.sh`'s `probe` and `play` phases running them by hand. `pnpm test` is the
-  run by hand, over only the tests the branch reached
-  (`.claude/rules/testing.md`). Seven Python suites sit beside it:
-  `src/kernel/scripts/lib/test_hearing.py`, for
+  belongs in it next. **Vet runs the tests the branch can affect, sharded by
+  file across the `tests` jobs, through `scripts/vet-test.sh affected`**;
+  `.claude/rules/testing.md` says how they are picked, and how to ask for them
+  all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
+  them the one the branch is read against. **A test the picking wrongly leaves
+  out shows only on `main`**, where `.github/workflows/suite.yml` runs them all
+  after each merge. The mushroom meadow's tests run only when `VET_MEADOW=1`
+  asks — they take over half an hour, and the game changes rarely — so a branch
+  that works on the game runs them by asking, or alone through
+  `pnpm test:meadow`; the bare run says how many the branch can affect. Asked,
+  it passes that on as `vet.yml`'s `meadow` input, which shards those tests
+  across runners. The game's plays (`pnpm play:mushrooms`, every screen in
+  groups, hours in one container) sit commented out there while they are cut
+  down, `vet.sh`'s `probe` and `play` phases running them by hand. Seven Python
+  suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`, for
   `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
   `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
   frames; `src/music/scripts/song-intake/test_song_facts.py`, for the

@@ -1,3 +1,9 @@
+/**
+ * The small things found in the cube, in room sides; the price of whatever is
+ * dearer the higher the floor; and the taxes. Which matches and pens lie in a
+ * room is `decor`'s; which are taken, `ledger`'s.
+ */
+
 export {
   type Find,
   type Gifted,

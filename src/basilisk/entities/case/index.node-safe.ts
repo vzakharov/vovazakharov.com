@@ -1,7 +1,7 @@
 /**
- * For `scripts/`, which run with no bundler: the graph behind this barrel
- * reaches no CSS, JSX or `server-only`.
+ * A case's two marks alone: its grade in words, as in `HARM · ORGANIZATION`,
+ * and its seal as SVG.
  */
 
-export { caseSealSources, caseSealSvg } from './lib/case-seal.ts';
+export { caseSealSvg } from './lib/case-seal.ts';
 export { gradeLabel } from './lib/grade-label.ts';

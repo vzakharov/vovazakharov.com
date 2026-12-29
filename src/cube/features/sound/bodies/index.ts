@@ -1,3 +1,9 @@
+/**
+ * The sounds that go on for as long as a body, a shower or an arcade machine
+ * makes them: what an ear hears of each, and how it fades with the room sides
+ * and walls between.
+ */
+
 export {
   bodiesHeard,
   type Gaited,

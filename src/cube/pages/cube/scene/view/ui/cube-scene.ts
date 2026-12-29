@@ -40,6 +40,7 @@ import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import { worldDrawings } from '../../../paper';
+import { drawingsWith, framesPainted, worldWith } from '../../../pinned';
 import {
   build,
   floorsFor,
@@ -52,6 +53,7 @@ import { fitCanvas, isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
+import { createBuilds } from '../lib/builds';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
 
@@ -123,7 +125,6 @@ export function mountCube(
   let uploadedTaken = '';
   /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
-  let building: { key: string; done: Promise<void> } | null = null;
   let drawn = 0;
   let last = performance.now();
   let disposed = false;
@@ -147,12 +148,8 @@ export function mountCube(
   const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
-  const upload = async (
-    target: Pose,
-    key: string,
-    opened: Ajar | null,
-  ): Promise<void> => {
-    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
+  const buildFor = createBuilds<Pose>(async (target, key) => {
+    const mesh = await build(target, copy, lots(), door, null, leadsAway());
     const off = takenKey();
     const emptied = emptiedNow();
     const scenery = mesh.faces(taken, emptied);
@@ -161,26 +158,20 @@ export function mountCube(
       renderer?.prepare(floors),
       target.n === 1 ? renderer?.prepareOutside() : null,
     ]);
-    if (disposed || renderer === null) return;
-    renderer.own.upload(scenery);
-    uploadedTaken = off;
-    uploadedEmptied = emptied;
-    built = { key, pose: target, mesh, lenses: new Set(floors) };
-    layAhead(mesh.rooms.values(), now()).catch(onError);
-    const own = mesh.settingOf(target);
-    if (own !== null) furnishRound(own).catch(onError);
-  };
+    return () => {
+      if (disposed || renderer === null) return;
+      renderer.own.upload(scenery);
+      uploadedTaken = off;
+      uploadedEmptied = emptied;
+      built = { key, pose: target, mesh, lenses: new Set(floors) };
+      layAhead(mesh.rooms.values(), now()).catch(onError);
+      const own = mesh.settingOf(target);
+      if (own !== null) furnishRound(own).catch(onError);
+    };
+  }, onError);
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */
-  const rebuild = (target: Pose): { done: Promise<void> } => {
-    const key = meshKey(target);
-    if (building?.key !== key) {
-      const done = upload(target, key, door);
-      done.catch(onError);
-      building = { key, done };
-    }
-    return building;
-  };
+  const rebuild = (target: Pose) => buildFor(target, meshKey(target));
 
   // Until the eye's room has its own mesh, it is drawn in a neighbouring
   // floor's: one being left by a fall shows the floor below through its hole.
@@ -212,10 +203,10 @@ export function mountCube(
       epochMs: instant,
     });
     const walkers = others?.draw(mesh, lenses, known);
-    const heard = perform(built, {
+    const { heard, lamps } = perform(built, {
       ...known,
       clock,
-      world: altered(),
+      world: worldWith(altered(), staged.pinned),
       offHook: offHook(),
       among: [...moving, ...told, ...leaf, ...(staged.moving ?? [])],
       walkers: walkers?.quads ?? [],
@@ -228,7 +219,6 @@ export function mountCube(
       outdoor === null
         ? eyeInFrame(built.pose, at)
         : { eye: toCube(outdoor.outside.eye), side: 1 };
-    const unit = side * at.scale;
     const depth = at.n - Math.log2(at.scale);
     const showsOutside = first && (outdoor !== null || at.n === 1);
     const seen = {
@@ -236,7 +226,7 @@ export function mountCube(
         outdoor === null ? at : gazeInCube(outdoor.outside),
         eye,
         width / height,
-        unit,
+        side * at.scale,
         showsOutside ? { roll: outdoor?.outside.roll, far: OUTSIDE_FAR } : {},
       ),
       eye,
@@ -257,6 +247,7 @@ export function mountCube(
         ...(staged.fires ?? []),
         ...(walkers?.fires ?? []),
       ]),
+      lamps,
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -318,7 +309,9 @@ export function mountCube(
       return;
     }
     renderer = created;
-    perform = performedOn(created.own, worldDrawings({ onError }, { hung }));
+    const told = worldDrawings({ onError }, { hung });
+    const drawingOf = drawingsWith(told, () => staged.pinned);
+    perform = performedOn(created.own, drawingOf);
     hold = heldOn(created.own);
     timing.settle(renderer);
     loop.start();
@@ -332,8 +325,8 @@ export function mountCube(
     await rebuild(target).done;
     resize();
     render();
-    // A portal door's far rooms are asked for by the frame that first shows it.
-    await portals.settled();
+    // Both are asked for by the frame that first shows what they are of.
+    await Promise.all([portals.settled(), framesPainted()]);
     render();
     await renderer?.drawn();
   };

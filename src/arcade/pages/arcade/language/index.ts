@@ -1,3 +1,9 @@
+/**
+ * The sentences games are written in, as the page shows and changes them: what
+ * a word means, what else fits in its place, how one looks in the address. The
+ * grammar is `entities/game`'s.
+ */
+
 export { CLASSICS } from './config/classics';
 export { JOINTS } from './config/glosses';
 export {

@@ -9,6 +9,7 @@ import {
   stepped,
   STEPS,
 } from '../../room';
+<<<<<<< HEAD
 import type { Placed } from '../../setting';
 import {
   boughtFirst,
@@ -22,6 +23,15 @@ import {
   type View,
 } from '../../wall';
 import { walledRooms } from './geometry';
+=======
+import {
+  type Doored,
+  furnishedRooms,
+  type HoleOf,
+  type View,
+} from '../../wall';
+import type { Placed } from './frame';
+>>>>>>> origin/main
 import { isLanding } from './landing';
 import {
   boardFacets,
@@ -171,7 +181,10 @@ export const endsOf =
   (room: Room): boolean =>
     holeOf(room) !== null || isLanding(room, holeOf);
 
-/** The rooms with signs among those whose walls `view` draws. */
+/**
+ * The rooms of `view` with signs the eye may see. None hangs overhead, as a
+ * holed room never sells.
+ */
 export function signsSeen(
   walls: Doored,
   lots: Lots,
@@ -179,7 +192,7 @@ export function signsSeen(
   holeOf: HoleOf,
 ): Signed[] {
   const isEnd = endsOf(holeOf);
-  return walledRooms(view).flatMap((room) => {
+  return furnishedRooms(view).flatMap((room) => {
     const sign = lotSign(walls, lots, room, isEnd);
     return sign === null ? [] : [{ room, sign }];
   });

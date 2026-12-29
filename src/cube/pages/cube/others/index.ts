@@ -1,3 +1,9 @@
+/**
+ * The other players and the beings in the rooms, as the server tells of them:
+ * where each is from one word to the next, and what is heard of it. How a body
+ * looks is `happenings`'; the word itself comes by `link`.
+ */
+
 export { beingsHeard, showersNear } from './lib/bodies-near';
 export {
   clearedFor,
@@ -26,6 +32,7 @@ export {
   type Whoever,
 } from './lib/visitors';
 export {
+  around,
   type Rooms,
   seesPlayers,
   throughSlabs,

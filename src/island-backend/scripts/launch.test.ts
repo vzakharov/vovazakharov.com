@@ -14,6 +14,8 @@ import {
 import { sshTarget } from './lib/desktop.ts';
 import { choose } from './lib/vast.ts';
 
+// test-reads: none -- a temporary directory, and stand-ins for every command
+
 const offer = {
   verification: 'verified',
   vms_enabled: true,
