@@ -89,7 +89,7 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 - [PR 349](https://github.com/vzakharov/vovazakharov.com/pull/349): open, a draft, conflicting with `main`. Its description and the `Proposed squash body:` comment say what the branch now does.
 - The plan is `docs/plans/cube-things-will-break.completed.md`.
 - Preview2: aeef2128c was published to it by run 52522480775. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are "buy more" to them and to nobody else.
-- `scripts/vet.sh` over aeef2128c was running when this was written: `gh api 'repos/vzakharov/vovazakharov.com/actions/workflows/vet.yml/runs?branch=claude/cube-things-will-break-hb6eka&per_page=1'` tells how it went. Its own log says "vet OK" for its local half first, long before the runners are done.
+- `scripts/vet.sh` over aeef2128c (run 52522557737) failed on the formatting of two Markdown files alone; builds, lint, types and tests passed. 480940f08 formats them, and no run has gone over it. The "vet OK" early in that script's own log is its local half, long before the runners are done.
 - `/polish` ran over everything up to 37a0ba1ca; 72187d306 and aeef2128c have not been through it, and `/finalize` runs it first.
 - Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490). The one on "Your rooms" (review 6544645534) is taken.
 - No PR subscription, no scheduled check-in, no other session running.
