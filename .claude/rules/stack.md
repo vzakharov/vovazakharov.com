@@ -199,13 +199,11 @@ Twenty things about that list are deliberate:
   writes only which browser it settled on, under `tmp/`, so it overlaps the rest
   safely.
 - **`content:pdf vova --cv-pages` runs a browser too**, and only for a CV
-  edition that drifted since the last vova deploy. It fails an edition past
+  edition whose page changed since the last vova deploy, whose PDFs the `built`
+  job restores (`.github/actions/restore-pdfs`). It fails an edition past
   `CV_PAGE_CEILING`, because a CV that grows a page shows nowhere else before
-  the deploy prints it. The `built` job restores what that deploy printed
-  (`.github/actions/restore-pdfs`), and an edition whose page has not changed
-  since is counted as it stands. A `chore:` merge deploys nothing, so one that
-  changes the CV's page has every branch print it again until the next vova
-  deploy.
+  the deploy prints it. A `chore:` merge deploys nothing, so one that changes
+  the CV's page has every branch print it again until the next vova deploy.
 - **The suite is Node's own runner, loaded through `tsx`** — every `.test.ts` in
   the tree, no framework installed and none needed. It covers the scripts' own
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
