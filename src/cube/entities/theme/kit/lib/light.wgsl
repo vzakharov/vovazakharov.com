@@ -3,13 +3,9 @@
 // light is the same from either side of an open edge, and a room whose lamps
 // failed takes its neighbours' through its doorways.
 
-<<<<<<< HEAD
 import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, inRoom, isSlanted, cornerToward, wayOut, litAt, standsAt, NO_CORNER, slantOf, cutCorner, isCutAt, isGiven, givenThrough};
 import super::walls::{toWalls, toNearestWall, toWallBeside};
-=======
-import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, toSides, litOf, closedAt, litBeside, litAcross, wayAcross, wallBeside};
 import super::faltering::faltering;
->>>>>>> origin/main
 import package::gpu::shared::shader::hash::{hashOf, unitOf};
 
 /// A floor's lamps: a square grid of panels in each room's ceiling.
@@ -38,21 +34,12 @@ fn placeOf(s: Surf, by: vec2i) -> vec2u {
 }
 
 /// The lamps of the room `by` rooms east and south of the point's right
-<<<<<<< HEAD
-/// now, 0 to 1. A stuttering room's fits come in four-second spells on the
-/// shared clock, so two viewers see the same flash, and are rolled from its
-/// place on the floor, so every room around it sees them too.
+/// now, 0 to 1. A stuttering room's fits come in spells on the shared clock,
+/// so two viewers see the same flash, and are rolled from its place on the
+/// floor, so every room around it sees them too.
 fn lampLevel(s: Surf, by: vec2i, stutter: f32) -> f32 {
   let lit = litAt(s, by);
   let place = placeOf(s, by);
-=======
-/// now, 0 to 1, `lit` being whether they work. A stuttering room's fits
-/// come in spells on the shared clock, so two viewers see the
-/// same flash, and are rolled from its place on the floor, so every room
-/// around it sees them too.
-fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
-  let place = vec2u(vec2i(s.cell) + by) & vec2u(63u);
->>>>>>> origin/main
   let word = hashOf(place.x | (place.y << 8u), 0x1au);
   if (unitOf(word) >= stutter) {
     return lit;

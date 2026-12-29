@@ -240,12 +240,9 @@ export {
   leafLine,
   maintenanceOf,
   mazeDoored,
-<<<<<<< HEAD
+  NIGHT,
   offSlant,
   onItsFloor,
-=======
-  NIGHT,
->>>>>>> origin/main
   OPENINGS,
   opens,
   outOfWalls,
