@@ -3,10 +3,14 @@ import type { Ranged } from '@/kernel/shared/typings';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { WALL_HALF } from '@/cube/entities/world';
 
-import { type Bounds, column, overlap, turnedBounds } from '../../place';
+import {
+  type Bounds,
+  column,
+  overlap,
+  type RoomSide,
+  turnedBounds,
+} from '../../place';
 
-/** A wall of a room, by its side: 0 east, 1 south, 2 west, 3 north. */
-export type RoomSide = 0 | 1 | 2 | 3;
 const ROOM_SIDES = [0, 1, 2, 3] as const satisfies readonly RoomSide[];
 
 /** Something on one of a room's walls. */

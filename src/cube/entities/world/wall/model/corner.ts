@@ -77,6 +77,12 @@ export type WithCorner = { corner: Corner };
 /** What a slanted wall makes of a corner of a room: whose its floor is, null where it is walled in. */
 export type Cut = WithCorner & { beyond: Room | null };
 
+/** Which of `cuts`, each across a corner of one room, is across `corner`. */
+export const cutOn = <C extends WithCorner>(
+  cuts: readonly C[],
+  corner: Corner,
+): C | undefined => cuts.find((cut) => cut.corner === corner);
+
 /** Where the walls of a floor slant, and which of its closed walls gave way to them. */
 export type Slants = {
   /** The corners of `room` that a slanted wall runs across, from the middle of one side to the middle of the next. */
@@ -97,17 +103,36 @@ export const STRAIGHT: Slants = {
   isBare: () => false,
 };
 
-/** Whether `at`, a point of a room, lies past the slanted wall across `corner`, or less than `off` room sides short of it. */
-export function isPast({ u, v }: InRoom, corner: Corner, off = 0): boolean {
+/** How far a point of a room, going along its sides, is from being `off` room sides short of the slanted wall across `corner`: 0 or less where it is as far already. */
+function wayOff({ u, v }: InRoom, corner: Corner, off: number): number {
   const at = CORNER_AT[corner];
-  return Math.abs(u - at.u) + Math.abs(v - at.v) < 0.5 + off * Math.SQRT2;
+  return 0.5 + off * Math.SQRT2 - (Math.abs(u - at.u) + Math.abs(v - at.v));
+}
+
+/** Whether `at`, a point of a room, lies past the slanted wall across `corner`, or less than `off` room sides short of it. */
+export function isPast(at: InRoom, corner: Corner, off = 0): boolean {
+  return wayOff(at, corner, off) > 0;
+}
+
+/** Which of `cuts`, a room's, `at` in it lies past. */
+export const cutPast = <C extends WithCorner>(
+  cuts: readonly C[],
+  at: InRoom,
+): C | undefined => cuts.find(({ corner }) => isPast(at, corner));
+
+/** Whether the floor of `room` goes on past its `corner`, up to the slanted wall of the room across. */
+export function goesPast(
+  { cutsOf }: Slants,
+  room: Room,
+  corner: Corner,
+): boolean {
+  const cut = cutOn(cutsOf(roomAcross(room, corner)), turnedCorner(corner, 2));
+  return cut !== undefined && cut.beyond !== null;
 }
 
 /** The room whose floor `at` is on: that of its square, or the one behind a slanted wall `at` lies past. */
-export function standsOn({ cutsOf }: Slants, at: Spotted): Room {
-  const past = cutsOf(at).find(({ corner }) => isPast(at, corner));
-  return past?.beyond ?? at;
-}
+export const standsOn = ({ cutsOf }: Slants, at: Spotted): Room =>
+  cutPast(cutsOf(at), at)?.beyond ?? at;
 
 /** Whether `at` is on another room's floor than its square's: nothing of the square's is in reach from there. */
 export const isAcross = (slants: Slants, at: Spotted): boolean =>
@@ -130,10 +155,9 @@ export function offSlant<At extends InRoom>(
   corner: Corner,
   clear: number,
 ): At {
-  if (!isPast(at, corner, clear)) return at;
+  const short = wayOff(at, corner, clear);
+  if (short <= 0) return at;
   const { u, v } = CORNER_AT[corner];
-  const short =
-    0.5 + clear * Math.SQRT2 - Math.abs(at.u - u) - Math.abs(at.v - v);
   const [east, south] = [1 - 2 * u, 1 - 2 * v];
   return {
     ...at,

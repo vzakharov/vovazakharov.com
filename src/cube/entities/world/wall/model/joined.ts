@@ -3,6 +3,7 @@ import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 import { type Room, roomKey, stepped, STEPS } from '../../room';
 import {
   type Corner,
+  cutOn,
   type Half,
   halfAt,
   roomAcross,
@@ -36,7 +37,7 @@ export function joinedTo(
 ): Joined {
   /** Whose floor the square of `at` is by its `corner`: null for one walled in. */
   const ownerOf = (at: Room, corner: Corner): Room | null => {
-    const cut = cutsOf(at).find((one) => one.corner === corner);
+    const cut = cutOn(cutsOf(at), corner);
     return cut === undefined ? at : cut.beyond;
   };
   const isIn = (owner: Room | null): boolean =>

@@ -15,7 +15,13 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
-import { againstWall, type Bounds, carriedQuads, unhidden } from '../../place';
+import {
+  againstWall,
+  type Bounds,
+  carriedQuads,
+  type RoomSide,
+  unhidden,
+} from '../../place';
 import { RECIPES } from '../../things';
 import { toolsFor } from '../../tools';
 import { shifted } from '../config/finish';
@@ -29,7 +35,7 @@ import {
 import { stallsOf } from '../config/stalls';
 import type { HungThing } from './draws';
 import { restroomPlan } from './plan';
-import { footprint, midwayOf, type RoomSide } from './runs';
+import { footprint, midwayOf } from './runs';
 
 /** What a restroom is fitted with, by name. */
 export type RestroomThing =

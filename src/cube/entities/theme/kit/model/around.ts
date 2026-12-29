@@ -87,8 +87,7 @@ fn standsAt(s: Surf, axis: u32, line: u32, at: u32) -> bool {
 }
 
 /// The corners of the room \`by\` rooms away that a slanted wall runs across,
-/// a bit to a corner: 0 south-east, 1 south-west, 2 north-west, 3
-/// north-east.
+/// a bit to a corner, by the numbers cornerToward gives them.
 fn cutsOf(s: Surf, by: vec2i) -> u32 {
   if (any(abs(by) > vec2i(1))) {
     return 0u;
@@ -98,6 +97,12 @@ fn cutsOf(s: Surf, by: vec2i) -> u32 {
     return extractBits(s.walls, ${String(CUTS_SHIFT)}u, 4u);
   }
   return extractBits(s.around, 4u * (slot - u32(slot > 4u)), 4u);
+}
+
+/// Whether a slanted wall runs across corner \`corner\` of the room \`by\`
+/// rooms away.
+fn isCutAt(s: Surf, by: vec2i, corner: u32) -> bool {
+  return extractBits(cutsOf(s, by), corner, 1u) == 1u;
 }
 
 /// Whether the room's floor goes on past its corner \`corner\`, up to the

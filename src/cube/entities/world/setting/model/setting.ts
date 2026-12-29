@@ -11,6 +11,7 @@ import {
 } from '../../room';
 import {
   cornerPoint,
+  cutOn,
   doorSides,
   halfAt,
   type Laid,
@@ -95,7 +96,7 @@ export function wallsIn(walls: Walls, room: Room): WallsIn {
   const { slants = STRAIGHT } = walls;
   const closed = closedSides(walls, room);
   const across = slants.cutsOf(room);
-  const cuts = sidesBy((corner) => across.some((cut) => cut.corner === corner));
+  const cuts = sidesBy((corner) => cutOn(across, corner) !== undefined);
   /** The halves that end `quarters` of a turn on from their side's own corner. */
   const ending = (quarters: 0 | 3): Sides =>
     sidesBy((side) => {

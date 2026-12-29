@@ -8,6 +8,7 @@ import {
   type Corner,
   CORNER_AT,
   CORNERS,
+  cutOn,
   type InRoom,
   type Room,
   SIDE_MIDDLE,
@@ -173,9 +174,7 @@ export function bordersOf(
         );
         const corners = CORNERS.flatMap((corner) => [
           SIDE_MIDDLE[corner],
-          ...(lost.some((cut) => cut.corner === corner)
-            ? []
-            : [CORNER_AT[corner]]),
+          ...(cutOn(lost, corner) === undefined ? [CORNER_AT[corner]] : []),
         ]);
         pieces.push(pieceOf(here, corners));
         for (const { corner, east, south } of more) {

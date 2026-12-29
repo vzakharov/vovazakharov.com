@@ -20,4 +20,11 @@ export {
   turnedBounds,
   within,
 } from './model/bounds';
-export { clearZones, HUNG, INSIDE, WALKWAY, waysIn } from './model/clear';
+export {
+  clearZones,
+  HUNG,
+  INSIDE,
+  type RoomSide,
+  WALKWAY,
+  waysIn,
+} from './model/clear';

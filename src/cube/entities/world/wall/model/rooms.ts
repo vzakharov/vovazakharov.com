@@ -1,3 +1,5 @@
+import { memo } from '@/dice/shared/lib/memo';
+
 import { type Pose, type Room, roomKey } from '../../room';
 import { type Area, areaKey, areasOf, type Gap, gapsOf } from './areas';
 import type { HoleOf } from './hole';
@@ -105,20 +107,14 @@ const offAt = (east: number, south: number): number =>
  *
  * Every walk whose arc stays open is followed, so what lies past an area is
  * seen along each walk that reaches it, whatever order the walls are tried in.
- * A straight line enters no area twice, so a walk never re-enters its own; the far bound and the closing arcs bound the rest. Walks multiply
- * with the loops in reach: sparse gaps cost little, a floor of them a lot.
+ * A straight line enters no area twice, so a walk never re-enters its own; the
+ * far bound and the closing arcs bound the rest. Walks multiply with the loops
+ * in reach: sparse gaps cost little, a floor of them a lot.
  */
 export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
   const seen = new Map<string, Room>();
   const onWalk = new Set<string>();
-  const known = new Map<string, Array<Gap & { key: string }>>();
-  const gapsKept = (key: string, area: Area): Array<Gap & { key: string }> => {
-    const gaps =
-      known.get(key) ??
-      gapsOf(walls, area).map((gap) => ({ ...gap, key: areaKey(gap.into) }));
-    known.set(key, gaps);
-    return gaps;
-  };
+  const kept = memo<Array<Gap & { key: string }>>();
   const walk = (
     area: Area,
     key: string,
@@ -130,7 +126,10 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
     const { room } = area;
     seen.set(roomKey(room), room);
     onWalk.add(key);
-    for (const gap of gapsKept(key, area)) {
+    const gaps = kept(key, () =>
+      gapsOf(walls, area).map((gap) => ({ ...gap, key: areaKey(gap.into) })),
+    );
+    for (const gap of gaps) {
       if (onWalk.has(gap.key)) continue;
       const { room: next } = gap.into;
       const at: Point = [

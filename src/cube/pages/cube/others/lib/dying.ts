@@ -130,7 +130,7 @@ const isWithin = (at: number): boolean =>
   at >= CLEARANCE.wall && at <= 1 - CLEARANCE.wall;
 
 /** Whether `at`, a point of the room of `eye`, is clear of any wall that slants there, on the eye's side of it. */
-const isShortOfSlants = (eye: Room & InRoom, at: InRoom): boolean =>
+const isShortOfSlants = (eye: Spotted, at: InRoom): boolean =>
   plantedWalls.slants
     .cutsOf(eye)
     .every(
@@ -139,7 +139,7 @@ const isShortOfSlants = (eye: Room & InRoom, at: InRoom): boolean =>
     );
 
 /** Whether a body `far` from `eye` along `way` is within the walls. */
-function isStandable(eye: Room & InRoom, way: number, far: number): boolean {
+function isStandable(eye: Spotted, way: number, far: number): boolean {
   const at = {
     u: eye.u + far * Math.cos(way),
     v: eye.v + far * Math.sin(way),
@@ -148,7 +148,7 @@ function isStandable(eye: Room & InRoom, way: number, far: number): boolean {
 }
 
 /** The way from `eye` nearest to `yaw` that has room for a body within the walls. */
-function clearWay(eye: Room & InRoom, yaw: number): number {
+function clearWay(eye: Spotted, yaw: number): number {
   for (let step = 0; step <= WAYS / 2; step += 1) {
     for (const side of [1, -1]) {
       const way = yaw + (side * step * TURN) / WAYS;
@@ -159,7 +159,7 @@ function clearWay(eye: Room & InRoom, yaw: number): number {
 }
 
 /** How far off along `way` a being can come at `eye` from. */
-function clearFor(eye: Room & InRoom, way: number): number {
+function clearFor(eye: Spotted, way: number): number {
   const { ahead, farthest } = CLEARANCE;
   let far: number = ahead;
   while (far < farthest && isStandable(eye, way, far + 0.04)) far += 0.04;

@@ -1,16 +1,18 @@
 import type { Reach, Wide } from '@/scene/shared/lib/plane';
 
+import { memo } from '@/dice/shared/lib/memo';
+
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Ajar,
   type Corner,
   CORNER_AT,
   type Cut,
+  cutPast,
   type Doors,
   type DoorWall,
   type GroundPose,
   type InRoom,
-  isPast,
   isSameWall,
   type Pose,
   type Room,
@@ -46,20 +48,6 @@ const WIDEST_STEP = 0.02;
 type Square = readonly [east: number, south: number];
 
 const keyOf = (square: Square): string => square.join('/');
-
-/** `of`'s answers, each worked out once. */
-function kept<Asked, Answer>(
-  keyed: (asked: Asked) => string,
-  of: (asked: Asked) => Answer,
-): (asked: Asked) => Answer {
-  const known = new Map<string, Answer>();
-  return (asked) => {
-    const key = keyed(asked);
-    const answer = known.get(key) ?? of(asked);
-    known.set(key, answer);
-    return answer;
-  };
-}
 
 /** How far along the ray from `from` on `[ex, ey]` it meets the line of the slanted wall across `corner`, `from` being in that wall's room's frame. */
 function runTo(corner: Corner, from: InRoom, [ex, ey]: Square): number {
@@ -98,17 +86,14 @@ export function sighted(
     x: x + BigInt(east),
     y: y + BigInt(south),
   });
-  const cutsIn = kept(keyOf, (square: Square): readonly Cut[] =>
-    slants.cutsOf(cellAt(square)),
-  );
+  const cuts = memo<readonly Cut[]>();
+  const cutsIn = (square: Square): readonly Cut[] =>
+    cuts(keyOf(square), () => slants.cutsOf(cellAt(square)));
   /** Whether each half of a wall, by its key, is there. */
-  const halvesOf = kept(
-    ([key]: readonly [string, DoorWall]) => key,
-    ([, wall]) => [slants.stands(wall, 0), slants.stands(wall, 1)] as const,
-  );
+  const halves = memo<readonly [boolean, boolean]>();
   /** Takes in the room whose floor a line of sight comes to at `at` in `square`. */
   const take = (square: Square, at: InRoom): void => {
-    const past = cutsIn(square).find(({ corner }) => isPast(at, corner));
+    const past = cutPast(cutsIn(square), at);
     const [east, south] = square;
     const off = past === undefined ? null : CORNER_AT[past.corner];
     const own =
@@ -175,7 +160,10 @@ export function sighted(
         fate = passage(through, { along, slope, run: next, secant }, target);
         if (fate !== 'short' && target === undefined) crossed.set(key, wall);
       } else if (shutOf(walls, wall) !== null) {
-        const [near, far] = halvesOf([key, wall]);
+        const [near, far] = halves(key, () => [
+          slants.stands(wall, 0),
+          slants.stands(wall, 1),
+        ]);
         if (along < 1 / 2 ? near : far) return false;
       }
       if (fate === 'short') return false;

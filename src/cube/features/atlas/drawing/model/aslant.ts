@@ -3,6 +3,7 @@ import {
   type Corner,
   CORNER_AT,
   CORNERS,
+  goesPast,
   type Room,
   roomAcross,
   type Slants,
@@ -40,19 +41,16 @@ const cutAt = (square: Room, corner: Corner): AcrossCorner => {
 };
 
 /** What `slants` make of `room`. */
-export const aslantBy = ({ cutsOf }: Slants, room: Room): Aslant => ({
-  less: cutsOf(room).map(({ corner, beyond }) => ({
+export const aslantBy = (slants: Slants, room: Room): Aslant => ({
+  less: slants.cutsOf(room).map(({ corner, beyond }) => ({
     ...cutAt(room, corner),
     isSealed: beyond === null,
   })),
   more: CORNERS.flatMap((corner) => {
     const square = roomAcross(room, corner);
     const there = turnedCorner(corner, 2);
-    const isOwn = cutsOf(square).some(
-      (cut) => cut.corner === there && cut.beyond !== null,
-    );
     const { u, v } = CORNER_AT[corner];
-    return isOwn
+    return goesPast(slants, room, corner)
       ? [
           {
             ...cutAt(square, there),

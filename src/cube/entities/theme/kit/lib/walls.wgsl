@@ -1,7 +1,7 @@
 // How far a point is from the walls it stands before: the halves of the
 // straight ones round its square, and the slanted ones across its corners.
 
-import super::core::{Surf, ROOM, inRoom, toSides, cornerToward, wayToward, standsAt, cutsOf};
+import super::core::{Surf, ROOM, inRoom, toSides, cornerToward, wayToward, standsAt, isCutAt};
 
 /// Farther than any wall of the room, where there is none.
 const NO_WALL = 9.0;
@@ -12,7 +12,7 @@ fn slantStands(s: Surf, corner: u32) -> bool {
   if (any(s.square != vec2i(0))) {
     return corner == cornerToward(-vec2f(s.square));
   }
-  return extractBits(cutsOf(s, vec2i(0)), corner, 1u) == 1u;
+  return isCutAt(s, vec2i(0), corner);
 }
 
 /// The corner of a square at an end of its side `side`: the north or west one
@@ -54,7 +54,7 @@ fn toSlant(s: Surf, by: vec2i, corner: u32) -> f32 {
   // across the facing corner of the square beyond goes on in line with it.
   let goesEast = ((corner & 1u) == 0u) == (along < 0.0);
   let beyond = by + select(vec2i(0, way.y), vec2i(way.x, 0), goesEast);
-  if (extractBits(cutsOf(s, beyond), corner ^ 2u, 1u) == 1u) {
+  if (isCutAt(s, beyond, corner ^ 2u)) {
     return abs(away);
   }
   return length(vec2f(away, max(abs(along) - 0.5 * ROOM.x * root, 0.0)));
@@ -135,7 +135,7 @@ fn toWallBeside(s: Surf) -> f32 {
     var facing = way;
     facing[axis] = -way[axis];
     let theirs = cornerToward(vec2f(facing));
-    if (extractBits(cutsOf(s, beside), theirs, 1u) == 1u) {
+    if (isCutAt(s, beside, theirs)) {
       near = min(near, toSlant(s, beside, theirs));
     }
   }

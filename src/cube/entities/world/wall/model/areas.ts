@@ -12,6 +12,7 @@ import {
   type Corner,
   CORNER_AT,
   CORNERS,
+  cutOn,
   halfAt,
   SIDE_MIDDLE,
   STRAIGHT,
@@ -54,9 +55,7 @@ const areaAt = (
   corner: Corner,
 ): Area => ({
   room,
-  corner: slants.cutsOf(room).some((cut) => cut.corner === corner)
-    ? corner
-    : null,
+  corner: cutOn(slants.cutsOf(room), corner)?.corner ?? null,
 });
 
 /** The gaps in the closed wall on `side` of `room`, where halves of it are gone. */

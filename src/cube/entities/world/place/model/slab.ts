@@ -8,6 +8,7 @@ import {
   type Corner,
   CORNER_AT,
   CORNERS,
+  cutOn,
   holeMiddle,
   type Quarter,
   quarterAt,
@@ -157,7 +158,7 @@ function dividedLevel(
   };
   return CORNERS.flatMap((corner): Quad[] => {
     const quarter = quarterAt(corner);
-    const cut = cuts.find((one) => one.corner === corner);
+    const cut = cutOn(cuts, corner);
     if (cut === undefined) {
       const inQuarter = gap && {
         u: 2 * gap.u - quarter.qx,

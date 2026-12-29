@@ -63,7 +63,7 @@ const IN_THE_OPEN = 4u;
 fn pastSlant(s: Surf, by: vec2i, at: vec2f) -> u32 {
   let off = at - 0.5 * ROOM.xz;
   let corner = cornerToward(off);
-  let isCut = extractBits(cutsOf(s, by), corner, 1u) == 1u;
+  let isCut = isCutAt(s, by, corner);
   let isPast = abs(off.x) + abs(off.y) > 0.5 * ROOM.x;
   return select(IN_THE_OPEN, corner, isCut && isPast);
 }
@@ -124,7 +124,7 @@ fn ownerOf(by: vec2i, past: u32) -> vec2i {
 fn hangs(s: Surf, by: vec2i, at: vec2f, grid: i32, size: vec2f) -> bool {
   let pitch = ROOM.xz / f32(grid);
   let off = (floor(at / pitch) + 0.5) * pitch - 0.5 * ROOM.xz;
-  let isCut = extractBits(cutsOf(s, by), cornerToward(off), 1u) == 1u;
+  let isCut = isCutAt(s, by, cornerToward(off));
   // Both a slanted wall and the corner of a panel run at 45 degrees to it.
   let away = abs(abs(off.x) + abs(off.y) - 0.5 * ROOM.x);
   return !isCut || away > 0.5 * (size.x + size.y) + 0.1;

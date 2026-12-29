@@ -19,13 +19,20 @@ import {
   CORNER_AT,
   cornerPoint,
   CORNERS,
-  type Cut,
+  cutOn,
   halfAt,
   SIDE_MIDDLE,
   type Slanted,
   turnedCorner,
 } from '../../wall';
-import { halfWay, isPosted, setBack, slantWay, waysAt } from './joint';
+import {
+  halfWay,
+  isPosted,
+  setBack,
+  slantWay,
+  type Turn,
+  waysAt,
+} from './joint';
 
 /** The square of a floor a room fills but for its cut corners, where it is in the eye's frame, and the floor's slants. */
 export type Square = InRoomOf & Slanted & { placed: Placed };
@@ -63,9 +70,6 @@ function sheet(
   );
 }
 
-const isCutAt = (cuts: readonly Cut[], corner: Corner): boolean =>
-  cuts.some((cut) => cut.corner === corner);
-
 /**
  * The halves that stand of the closed wall on `side` of the square's room, a
  * face into each room it is a wall of; null for a wall that is whole, with
@@ -84,7 +88,7 @@ export function halvesOn(square: Square, side: Corner): Quad[] | null {
   return standing.flatMap((corner) => {
     const way = halfWay(side, corner);
     const tip: End = { at: CORNER_AT[corner], heldBack: 0 };
-    const middle = (turn: 'clockwise' | 'back'): End => ({
+    const middle = (turn: Turn): End => ({
       at: SIDE_MIDDLE[side],
       heldBack: setBack(ways ?? [way], way, turn, WALL_HALF),
     });
@@ -95,7 +99,7 @@ export function halvesOn(square: Square, side: Corner): Quad[] | null {
       if (!isRoom(into.n, into.x, into.y)) return false;
       const here =
         into === room ? corner : turnedCorner(side, side - corner + 1);
-      return !isCutAt(slants.cutsOf(into), here);
+      return cutOn(slants.cutsOf(into), here) === undefined;
     };
     return [
       ...(isSeenIn(right)
@@ -113,7 +117,7 @@ export function slantsIn(square: Square): Quad[] {
   const { room, slants } = square;
   return slants.cutsOf(room).flatMap(({ corner, beyond }) => {
     const next = turnedCorner(corner, 1);
-    const end = (side: Corner, turn: 'clockwise' | 'back'): End => ({
+    const end = (side: Corner, turn: Turn): End => ({
       at: SIDE_MIDDLE[side],
       heldBack: setBack(
         waysAt(slants, room, side) ?? [],
@@ -181,6 +185,7 @@ export const pillaredCorners = ({ room, slants }: Square): Corner[] => {
   const cuts = slants.cutsOf(room);
   return CORNERS.filter(
     (corner) =>
-      !isCutAt(cuts, corner) && !slants.isBare(cornerPoint(room, corner)),
+      cutOn(cuts, corner) === undefined &&
+      !slants.isBare(cornerPoint(room, corner)),
   );
 };

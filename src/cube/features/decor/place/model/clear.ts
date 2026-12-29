@@ -10,8 +10,8 @@ import {
 
 import { type Bounds, boxed, column, turnedBounds } from './bounds';
 
-/** A side of a room by its number. */
-type RoomSide = 0 | 1 | 2 | 3;
+/** A side of a room, and the wall on it: 0 east, 1 south, 2 west, 3 north. */
+export type RoomSide = 0 | 1 | 2 | 3;
 
 /** How deep the strip along an open side is that stays clear to walk through. */
 export const WALKWAY = 0.25;

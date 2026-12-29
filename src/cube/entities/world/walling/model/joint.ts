@@ -7,6 +7,9 @@ import { type Corner, halfAt, type Slants, turnedCorner } from '../../wall';
  */
 type Way = number;
 
+/** The hand of a wall, for whoever looks along it from the middle it runs from: on round clockwise from it, or back. */
+export type Turn = 'clockwise' | 'back';
+
 const EIGHTHS = 8;
 
 /** Where the half of the wall on `side` of a room that ends at `corner` runs from that wall's middle. */
@@ -44,11 +47,7 @@ export function waysAt(
 }
 
 /** How far round from `way`, clockwise or back, the next of `ways` is: a whole turn where it is alone. */
-function roomBeside(
-  ways: readonly Way[],
-  way: Way,
-  turn: 'clockwise' | 'back',
-): number {
+function roomBeside(ways: readonly Way[], way: Way, turn: Turn): number {
   const on = turn === 'clockwise' ? 1 : EIGHTHS - 1;
   return Math.min(
     ...ways.map((other) => (on * (other - way + EIGHTHS)) % EIGHTHS || EIGHTHS),
@@ -71,7 +70,7 @@ export const isPosted = (ways: readonly Way[]): boolean =>
 export function setBack(
   ways: readonly Way[],
   way: Way,
-  turn: 'clockwise' | 'back',
+  turn: Turn,
   half: number,
 ): number {
   const between = roomBeside(ways, way, turn);

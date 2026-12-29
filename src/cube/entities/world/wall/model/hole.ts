@@ -1,6 +1,6 @@
 import { maze } from '../../maze';
 import { type InRoom, type Room, roomKey } from '../../room';
-import { type Corner, CORNER_AT, turnedCorner } from './corner';
+import { type Corner, CORNER_AT, cutOn, turnedCorner } from './corner';
 import { mazeDoored } from './doorway';
 import { seals } from './seals';
 import type { World } from './world';
@@ -51,9 +51,9 @@ const TURNS = [0, 2, 3, 1] as const;
 /** The quarter a hole committed to at `corner` of `room` is in: there, unless a slanted wall runs across it. */
 function clearOf(world: World, room: Room, corner: Corner): Quarter {
   const { slants } = mazeDoored(maze(world));
-  const cut = new Set(slants.cutsOf(room).map((one) => one.corner));
+  const cuts = slants.cutsOf(room);
   const whole = TURNS.map((quarters) => turnedCorner(corner, quarters)).find(
-    (one) => !cut.has(one),
+    (one) => cutOn(cuts, one) === undefined,
   );
   if (whole === undefined)
     throw new Error(`No whole corner in room ${roomKey(room)}`);
