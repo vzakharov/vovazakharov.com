@@ -69,9 +69,9 @@ const word = pathHash('0');
 const twitches = (sheet: string) =>
   rollWith(Twitches, (path) => word(`cube/twitch/${sheet}/${path}`));
 
-/** The id of the drawing `pinned` in the restroom of key `room`, another once other strokes hang in place of its own. */
+/** The id of what hangs in the restroom of key `room` for the drawing `pinned` there, another once other strokes hang in place of its own, or a note does. */
 export const sheetId = (room: string, pinned: Pinned): string =>
-  `drawing/${room}/${drawnWhen(pinned)}`;
+  `${pinned.fate === 'hidden' ? 'note' : 'drawing'}/${room}/${drawnWhen(pinned)}`;
 
 /** What a drawing that hangs as it was drawn is up to. */
 export const UNSTIRRED: Twitch = { frames: [], shown: null };

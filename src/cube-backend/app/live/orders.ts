@@ -30,6 +30,7 @@ import {
 import {
   bought,
   charged,
+  credited,
   doored,
   type Floor,
   isBy,
@@ -221,9 +222,8 @@ export async function readied(
     }
     case 'free': {
       return ({ account }) => {
-        if (!floor.givesFreely) return 'not-here';
-        const pocket = floor.ledger.pocketOf(account);
-        floor.write({ ...pocket, balance: pocket.balance + order.count });
+        if (!floor.isPreview) return 'not-here';
+        credited(floor, account, order.count);
         return null;
       };
     }
