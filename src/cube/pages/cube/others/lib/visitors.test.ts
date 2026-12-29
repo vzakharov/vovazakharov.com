@@ -43,9 +43,9 @@ describe('bodyOn', () => {
     const room = '7/30/21';
     const at = { ...source, ...roomAt(room), room, u: 0.1, v: 0.9 };
     const body = bodyOn(moved(undefined, at, 0), 0);
-    assert.equal(roomKey(body.room), '7/29/22');
+    assert.equal(roomKey(body.room), '7/29/21');
     const [u, , v] = body.feet;
-    assert.ok(Math.abs(u - 1.1) < 1e-9 && Math.abs(v + 0.1) < 1e-9);
+    assert.ok(Math.abs(u - 1.1) < 1e-9 && Math.abs(v - 0.9) < 1e-9);
   });
 });
 
