@@ -4,4 +4,5 @@
  * with; which marks are retired is `ledger`'s to say.
  */
 
+export type { Serving } from './serving';
 export { type Bearer, markOf, opened, sealed, SESSION_MS } from './session';
