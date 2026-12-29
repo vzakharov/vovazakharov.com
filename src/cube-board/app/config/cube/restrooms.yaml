@@ -144,8 +144,8 @@ items:
     text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview, and he plays each one before it goes on the site'
   - id: restroom-img-note
     type: image
-    updated: [2026-12-29T13:20:00.000Z, agent:cube]
+    updated: [2026-12-29T13:21:00.000Z, agent:cube]
     fresh: true
     box: [12200, 17720, 626]
     src: images/restroom-note.webp
-    text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. Vova wanted “a gone on vacation note”, then remembered Christopher Robin’s: “how about ‘gon out. backson’?”'
+    text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. “How about ‘gon out. backson’?” said Vova: it’s the note Christopher Robin leaves on his door in the Winnie-the-Pooh books'

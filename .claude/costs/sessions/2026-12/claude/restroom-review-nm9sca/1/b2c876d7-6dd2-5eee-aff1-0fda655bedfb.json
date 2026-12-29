@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 747,
-    "cacheWrite5mTokens": 1028349,
+    "inputTokens": 762,
+    "cacheWrite5mTokens": 1150470,
     "cacheWrite1hTokens": 2468404,
-    "cacheReadTokens": 87636941,
-    "outputTokens": 568663,
-    "thinkingTokens": 209392,
-    "responses": 387,
-    "costUsd": 53.53933439999998
+    "cacheReadTokens": 89269845,
+    "outputTokens": 593509,
+    "thinkingTokens": 226056,
+    "responses": 395,
+    "costUsd": 54.97350019999998
   },
   "estimate": {
     "at": "2026-12-29T12:52:01.308Z",
@@ -85,7 +85,7 @@
   "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:18:04.945Z",
-  "lastResponseAt": "2026-12-29T12:56:01.799Z",
+  "lastResponseAt": "2026-12-29T13:00:45.149Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -99,25 +99,25 @@
     "costUsd": 45.04483659999999
   },
   "subagents": {
-    "inputTokens": 114,
-    "cacheWrite5mTokens": 1028349,
+    "inputTokens": 129,
+    "cacheWrite5mTokens": 1150470,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 10325678,
-    "outputTokens": 77022,
-    "thinkingTokens": 36313,
-    "responses": 61,
-    "costUsd": 8.494497800000001
+    "cacheReadTokens": 11958582,
+    "outputTokens": 101868,
+    "thinkingTokens": 52977,
+    "responses": 69,
+    "costUsd": 9.928663600000002
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 739,
-      "cacheWrite5mTokens": 939287,
+      "inputTokens": 754,
+      "cacheWrite5mTokens": 1061408,
       "cacheWrite1hTokens": 2468404,
-      "cacheReadTokens": 87381363,
-      "outputTokens": 568158,
-      "thinkingTokens": 209228,
-      "responses": 383,
-      "costUsd": 53.286055599999976
+      "cacheReadTokens": 89014267,
+      "outputTokens": 593004,
+      "thinkingTokens": 225892,
+      "responses": 391,
+      "costUsd": 54.72022139999998
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 8,
@@ -407,9 +407,9 @@
     ".yml": 9,
     ".md": 470,
     ".json": 14,
-    ".ts": 1922,
+    ".ts": 1913,
     ".html": 56,
-    ".css": 335,
+    ".css": 337,
     ".yaml": 22,
     ".wgsl": 20
   }

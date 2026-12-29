@@ -149,15 +149,16 @@ kill. Besides:
 - **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
   hear it as they hear a purchase, with no build and no deploy, and taking it
   back is the same write. It is a pause and never an end: "we're fixing it
-  temporarily". So it pays nobody, what is reserved stays reserved, and a note
-  that it has gone out and will be back soon hangs in the drawing's place. It
-  stops a creature at once, too, as long as the creature's own code asks first,
-  which the runbook has it do and show in a test. **Nothing outside the creature
-  holds it to that, nor to whom it may kill**: instructions are tried first, and
-  code waits for one that broke them.
-- **A living drawing outlives its player's data.** Deleted, it stays on the wall
-  as nobody's, as its creature stays in the code: neither says whose it was.
-  One no creature climbs out of goes with everything else.
+  temporarily". So what is reserved stays reserved, and a note that it has gone
+  out and will be back soon hangs in the drawing's place. It stops a creature at
+  once, too, as long as the creature's own code asks first, which the runbook
+  has it do and show in a test. **Nothing outside the creature holds it to that,
+  nor to whom it may kill**: instructions are tried first, and code waits for
+  one that broke them.
+- **A living drawing outlives its player's data.** Once that is deleted, the
+  drawing stays on the wall as nobody's, as its creature stays in the code:
+  neither says whose it was. One no creature climbs out of goes with everything
+  else.
 - **A preview hangs copies** of the drawings its creatures climb out of,
   whichever world those are from, with no maker told. A copy is hung and taken
   down by the build that publishes to the slot, and by nothing else.

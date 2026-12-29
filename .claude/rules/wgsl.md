@@ -10,8 +10,9 @@ paths:
 Ask that of each literal; "nothing" leaves it a literal. No checker can ask it,
 so it is a review call:
 
-- **Derived** — one quantity from another: `HOUR_TICKS = TICK_RATE * 3600u`, not
-  `43200u` beside `12.0`, which goes stale the day the rate changes.
+- **Derived** — one quantity from another:
+  `HOUR_SPELLS = 3600u / SPELL_SECONDS`, not `900u` beside `4u`, which goes
+  stale the day a spell's length changes.
 - **The same quantity in two places** — one name. Two values that merely
   coincide stay apart: one name over both turns an edit to either into a bug in
   the other.

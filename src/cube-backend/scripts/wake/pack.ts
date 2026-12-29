@@ -46,7 +46,7 @@ export async function packed(
   const { script, style } = await bundleStyledEntry(entry, {
     define: SERVERLESS,
   });
-  // No picture of a creature the page shows no longer is published with it.
+  // The pictures an earlier build left would be published with this one.
   await rm(out, { recursive: true, force: true });
   await written(
     SOURCES,

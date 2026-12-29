@@ -29,7 +29,6 @@ const { WORLD, CUBE_SECRET } = z
   .object({ WORLD: z.string(), CUBE_SECRET: z.string().min(1) })
   .parse(process.env);
 
-/** Has this world do `tending`. */
 const tends = async (tending: Tending): Promise<void> =>
   sent(backendOf(WORLD), CUBE_SECRET, tending, new Date());
 

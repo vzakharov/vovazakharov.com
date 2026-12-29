@@ -41,7 +41,6 @@ function adopts(
  * Does to a drawing at `now` what `tending` says, and answers whether it did:
  * one that was changed since that was signed, or is gone, is left as it is.
  * How a drawing twitches, bulges and cries, every page works out for itself.
- * Hiding one only puts it off: what its player has reserved for it stays so.
  * Runs inside one transaction.
  */
 export function tends(

@@ -7,7 +7,7 @@
  * `WORLD` is `live` or a preview slot's, and `ASK` one of:
  *
  * - `hide`: a note that it has gone out hangs in its place; its restroom stays
- *   taken, and its player's cubles stay held;
+ *   taken;
  * - `let-be`: it is shown again;
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;

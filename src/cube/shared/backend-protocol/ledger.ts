@@ -89,7 +89,7 @@ const RECEIPT = z.object({
 
 export type Receipt = z.infer<typeof RECEIPT>;
 
-/** Whom a receipt names where nobody may be named any more: the public ID of no player. */
+/** Whom a receipt names where nobody may be named: the public ID of no player. */
 export const NOBODYS_ID = base64url(new Uint8Array(32));
 
 /**
@@ -131,13 +131,12 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
- * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order they found
- * or refilled them, their pens and their haunted sheets, in the order they found
- * them; the best `scores` recorded at an
- * arcade machine in one game, for another the machine comes to hold has its own,
- * each under the public ID of the player who won it; or a thing `undone`, as it
- * was before anybody changed it, `thing` being what `thingOf` answers for the
- * entry it replaces.
+ * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * they found or refilled them, their pens and their haunted sheets, in the order
+ * they found them; the best `scores` recorded at an arcade machine in one game,
+ * for another the machine comes to hold has its own, each under the public ID of
+ * the player who won it; or a thing `undone`, as it was before anybody changed
+ * it, `thing` being what `thingOf` answers for the entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
