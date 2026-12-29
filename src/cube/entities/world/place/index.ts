@@ -1,7 +1,7 @@
 /**
  * Rooms as they stand before an eye: walls, floors and ceilings, the pill, the
- * signs hung there, and what a room offers its furniture. Doorways and doors
- * are `wall`'s; the furniture is `decor`'s.
+ * signs with the rooms' names, and what a room offers its furniture. Doorways
+ * and doors are `wall`'s; the furniture is `decor`'s.
  */
 
 export {
@@ -11,6 +11,7 @@ export {
   type WayOut,
   wayOut,
 } from './model/arrival';
+export { calledAs } from './model/called-as';
 export {
   descend,
   DROP,

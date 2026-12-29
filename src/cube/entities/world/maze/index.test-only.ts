@@ -1,6 +1,7 @@
 export {
   adjacency,
   type Kinded,
+  numbered,
   roomsOf,
   roomsOn,
   sideOf,

@@ -218,10 +218,8 @@ items:
     box: [4673, 1630, 244, green]
     icon: 🌀
     text: 'In the bent maze a partition is a crooked border, and each gets one doorway however long it is. Inside a region, about 16 rooms across, there is one per 12 rooms or so. Each saves a walk of 10 rooms or more; 3 in 4 are doors'
-    fresh: true
   - id: l-doors-bent
     type: line
     updated: [2026-12-28T15:50:04.000Z, agent:cube]
     ends: [doors-bent, doors-spacing]
     text: replaces
-    fresh: true

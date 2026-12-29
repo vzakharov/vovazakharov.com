@@ -15,4 +15,11 @@ describe('rowsOf', () => {
       'ZEMZID-CAHTIW',
     ]);
   });
+
+  it('keeps a number in the row of the letters it follows', () => {
+    assert.deepEqual(
+      rowsOf('ROOM COKFAK-ZUXXUG-YEQTUQ-REPNAR-ZEMZID-CAHTIW 12'),
+      ['ROOM COKFAK-ZUXXUG-', 'YEQTUQ-REPNAR-', 'ZEMZID-CAHTIW 12'],
+    );
+  });
 });
