@@ -1,5 +1,5 @@
 ---
-description: Which tests `pnpm test` runs, and how a test for a CLI script is written — the real script against a throwaway tree
+description: Which tests a branch runs, what a test that reads files declares, and how a test for a CLI script is written — the real script against a throwaway tree
 paths:
   - '**/*.test.ts'
   - '**/*.test-kit.ts'
@@ -7,14 +7,41 @@ paths:
 
 # Running the tests
 
-**`pnpm test` runs only what the branch reached**: each changed `*.test.ts`, the
-tests importing each changed kit (below), and the `<stem>.test.ts` beside each
-other changed file (`scripts/test-changed.sh`). Arguments replace that selection
-— `pnpm test path/to/x.test.ts`. The whole suite is `pnpm test:all`, which vet
-runs — the mushroom meadow's half-hour tests left out unless `VET_MEADOW=1`
-asks; don't start it by hand. A test the branch reaches only through an import —
-a change to `src/kernel/shared/` breaking a test elsewhere — is not selected;
-name it, or leave it to vet.
+**`pnpm test` and vet run the tests the branch can affect**: those that changed,
+import something that did through any number of hops, or declare that they read
+it (below). `scripts/test-selection.ts` picks them, prints why it picked each,
+and says in its header what counts as a change. Arguments replace the selection
+— `pnpm test path/to/x.test.ts`.
+
+**A change under every test** — the lockfile, a tsconfig, the runner's own
+scripts — has vet run them all, and `pnpm test` only say so. The whole suite is
+`pnpm test:all`; don't start it by hand. `VET_TESTS=all ./scripts/vet.sh` has
+vet run it, and `.github/workflows/suite.yml` runs it on `main` after each
+merge. The mushroom meadow's half-hour tests stay out of all of these unless
+`VET_MEADOW=1` asks, or, for `pnpm test`, the branch changes the game.
+
+# What a test reads
+
+**A file that reads the repository's files or spawns its scripts says which**,
+in a comment after its imports, since no import shows it:
+
+```ts
+// test-reads: scripts/masd-check.ts src/*/scripts/**
+// test-reads: none -- only a temporary directory
+```
+
+- Paths and globs from the repository's root; `**` takes in dot files, and a
+  remark follows `--`. Several lines add up.
+- **The comment sits where the reading is done.** In a kit or a module it speaks
+  for that file, in every test that imports it; in a test, for the whole test.
+- **A script is named by its own path**, and its imports are followed from
+  there. What it reads in turn is not, so name that as well — unless the test
+  points it at a temporary tree.
+- **Without one, a test that can read files runs on every branch**: slower,
+  never wrong. The report's `undeclared:` names the file that lacks it.
+- **A declaration that leaves something out is the one mistake nothing catches
+  before the merge**, so list what the code opens, not what the test is about. A
+  name that matches no file fails the run.
 
 # Splitting a test file
 

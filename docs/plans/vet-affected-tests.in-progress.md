@@ -95,17 +95,21 @@ how many, and which ran only for lack of a declaration.
      libs and every ambient `@types` package again. `noLib` and `types: []` take
      the first from 14.6 s to 1.3 s here, all 21 cases passing.
    - `hiding` (one case is 70 of its 91 s) and `alight` (one is 39 of 45):
-     repeated staging and samples, cut to what the claim needs.
+     repeated staging and samples, cut to what the claim needs, 22 s and 19 s.
 5. **Wire it into vet.** `vet-test.sh` takes its files from the selector, then
    shards them. The `tests` jobs ask GitHub for the merge base and fetch that
-   one commit, 0.7 s when tried, so the checkout stays shallow.
+   one commit, 0.7 s when tried, so the checkout stays shallow. With no base to
+   be had, every test runs and the run warns of it.
    `VET_TESTS=all ./scripts/vet.sh` runs the whole suite on request. The meadow
    stays on request, and the run says when a branch reaches it.
 6. **`pnpm test` uses the same selector**, with uncommitted and untracked files
    counted as now, and the meadow left to `pnpm test:meadow` unless the branch
-   changes the game.
+   changes the game. A change to the ground does not start the whole suite by
+   hand: it picks what the branch reaches otherwise, and says vet runs them all.
 7. **What is left of `network.test.ts`.** #347 took it from 346 s to 57 s; its
-   index check (23 s) and channel check (24 s) get the treatment of step 4.
+   index check (23 s) and channel check (24 s) get the treatment of step 4, and
+   it takes 14 s here. The channel check now misses a bed 30% too shallow; half
+   as deep still fails it.
 8. **The whole suite on `main`**: `.github/workflows/suite.yml`, on every push
    to `main`, beside the deploy and not blocking it.
 9. **Timeouts**, each some three times the slowest run seen: 15 minutes for
