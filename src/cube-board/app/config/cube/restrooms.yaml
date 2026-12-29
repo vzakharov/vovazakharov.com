@@ -74,10 +74,11 @@ items:
     text: 'Vova wanted “all kinds of pens: markers, pencils, crayons”, each where you’d leave it. Markers live under whiteboards, crayons in children’s rooms'
   - id: restroom-img-lipstick
     type: image
-    updated: [2026-12-25T14:00:01.000Z, agent:cube]
+    updated: [2026-12-29T00:46:00.000Z, agent:cube]
+    fresh: true
     box: [11134, 16950, 626]
     src: images/restroom-lipstick.webp
-    text: '“Let’s add lipstick!” said Vova. Somebody leaves theirs by the sinks in every seventh restroom, and it smears on paper just as you’d expect'
+    text: '“Let’s add lipstick!” said Vova, and one lay by every seventh mirror, “as if the entire maze was once populated by women doing makeup”. Now it’s one mirror in a hundred, and it smears on paper just as you’d expect'
   - id: restroom-img-ball-pit
     type: image
     updated: [2026-12-25T14:00:02.000Z, agent:cube]
