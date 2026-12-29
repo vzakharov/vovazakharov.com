@@ -27,6 +27,7 @@ const READERS = new Set([
   'node:module',
   'node:worker_threads',
   'playwright',
+  'prettier',
   'typescript',
   'wrangler',
 ]);
