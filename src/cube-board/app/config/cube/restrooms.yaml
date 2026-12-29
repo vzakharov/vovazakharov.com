@@ -54,7 +54,7 @@ items:
     fresh: true
     box: [10888, 16430, 380, orange]
     icon: 📌
-    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive. If it has to be taken down first, they go back to whoever pinned it: “I’d expect to return smth that wasn’t used, no?” said Vova'
+    text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive. If nothing is going to come out of it after all, they go back to whoever pinned it: “I’d expect to return smth that wasn’t used, no?” said Vova'
   - id: restroom-places
     type: sticky
     updated: [2026-12-28T23:00:00.000Z, agent:cube]
@@ -122,9 +122,16 @@ items:
     box: [12200, 17470, 380, green]
     icon: 🚪
     text: 'A crowded drawing takes up to 1.3 seconds to paint, longer than a door takes to open. “Can we start painting before we see it?” said Vova, so it starts a room earlier, while you’re still on your way'
+  - id: restroom-lamps
+    type: sticky
+    updated: [2026-12-29T11:30:00.000Z, agent:cube]
+    fresh: true
+    box: [12610, 17470, 380, blue]
+    icon: 💡
+    text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now all the light that fails on a floor fails at the same moment, three times a second at most'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T00:32:01.000Z, agent:cube]
-    box: [12610, 17470, 380, yellow]
+    box: [13020, 17470, 380, yellow]
     icon: 📦
     text: 'Shelved: the creatures themselves. A runbook comes first, and a new Claude session that follows it makes a creature of every drawing still waiting. Then Vova decides whether they go on the site. The plan waits in docs/drawn-creatures/'

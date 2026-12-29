@@ -70,7 +70,7 @@ fn shuttered(s: Surf) -> Material {
   let open = unitOf(word) < 0.2;
   let shop = select(vec3f(0.0), vec3f(1.6, 1.25, 0.8), open);
   let luck = unitOf(mix32(word));
-  let trying = step(0.4, unitOf(hashOf(word, u32(s.time * 11.0))));
+  let trying = select(1.0, 0.0, falters(s, word, 0.9));
   let live = select(select(1.0, trying, luck < 0.22), 0.0, luck < 0.1);
   let tint =
     oneOf(

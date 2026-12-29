@@ -76,7 +76,7 @@ fn tubed(s: Surf) -> Material {
   let run = 1.25;
   let word = hashOf(bitcast<u32>(i32(floor(s.uv.x / run))), 228u);
   let luck = unitOf(word);
-  let trying = step(0.35, unitOf(hashOf(word, u32(s.time * 9.0))));
+  let trying = select(1.0, 0.0, falters(s, word, 0.9));
   // No tube is hung where a doorway may cut one.
   let live =
     select(select(1.0, trying, luck < 0.2), 0.0, luck < 0.08) * uncut(s, run);

@@ -3,16 +3,23 @@ Proposed squash body:
 ```
 The review of #335 found that hiding a drawing kept its player's money,
 that a restroom's drawing could be painted while you were already
-looking at it, that one toilet was drawn twice, and that the privacy
-page explained the machinery rather than what is kept.
+looking at it, that faulty lamps flashed fast enough to be a danger to
+some people, that one toilet was drawn twice, and that the privacy page
+explained the machinery rather than what is kept.
 
-Hiding a drawing now gives the reserved cubles back to whoever pinned
-it. A pinned sheet is painted in the worker, all of it, from the moment
+A drawing nothing will come out of, hidden or retired, now gives the
+reserved cubles back to whoever pinned it. A pinned sheet is painted in the worker, all of it, from the moment
 you stand in a room next to its restroom: a full one takes up to 1.3 s,
 longer than a door takes to open, so starting at the door would
 sometimes be late. The page's own thread paints none of it any more, and
 a sheet of your own stays in your hands until the one on the wall is
 ready.
+
+No light that fails in the cube flashes more than three times a second.
+Lamps used to reach six, and the mall's and the arcade's neon eleven.
+The page rolls one flash each half second, and every lamp, sign and
+crying restroom that fails does so at that moment, so several in view
+never add up to more.
 
 The toilet on a restroom's door and the one on the map are one shape, so
 the door has got the map's rounder bowl. The privacy page is about half

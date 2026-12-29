@@ -44,6 +44,7 @@ fn surfOf(in: Varying) -> Surf {
   s.hour = u32(uniforms.clock.y);
   s.haunted = all(vec2f(s.cell) == uniforms.lamps.xy);
   s.power = select(1.0, uniforms.lamps.z, s.haunted);
+  s.flash = bitcast<u32>(uniforms.lamps.w);
   return s;
 }
 
