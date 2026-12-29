@@ -35,11 +35,26 @@ describe('a floor’s corridors', () => {
 
 const PATCH = 14n;
 
+/** What stands in a wall, restrooms' doors among it. */
+const doored = { east: eastKind, south: southKind };
+
+/** What a wall is cut as, before there is any restroom. */
+const bare: typeof doored = {
+  east: (rolled, n, x, y) => rolled.cutKind(n, { across: 'east', x, y }),
+  south: (rolled, n, x, y) => rolled.cutKind(n, { across: 'south', x, y }),
+};
+
 /** The kinds of the walls of a patch of floor `n`, from `(x, y)`, as letters. */
-const patchOf = (rolled: RolledMaze, n: number, x: bigint, y: bigint): string =>
+const patchOf = (
+  rolled: RolledMaze,
+  n: number,
+  x: bigint,
+  y: bigint,
+  { east: eastOf, south: southOf } = doored,
+): string =>
   Array.from({ length: Number(PATCH * PATCH) }, (_, i) => {
     const [east, south] = [x + (BigInt(i) % PATCH), y + BigInt(i) / PATCH];
-    const kinds = [eastKind, southKind].map((ask) =>
+    const kinds = [eastOf, southOf].map((ask) =>
       ask(rolled, n, east, south).charAt(0),
     );
     return kinds.join('');
@@ -94,22 +109,37 @@ function digest(text: string): string {
   return (hash >>> 0).toString(16);
 }
 
-// What players bought, drew and remember is kept by the walls they saw, so the
-// law of the walls is changed on purpose or not at all.
-it('the law lays the walls it always has', () => {
+/** The digests of patches of floors small and deep, asked of `kinds`. */
+function digests(kinds: typeof doored): string[] {
   const rolled = maze({ seed: '1', maze: 0 });
-  const small = [5, 6, 7].map((n) => patchOf(rolled, n, 0n, 0n));
-  const deep = PLACES.map(([n, x, y]) => patchOf(rolled, n, x, y));
-  assert.deepEqual(
-    [...small, ...deep].map((laid) => digest(laid)),
-    [
-      'a17a1df8',
-      '3c4a5639',
-      'ee23c56a',
-      '6b496f2e',
-      '9de9c493',
-      '2458cbf8',
-      'a00ce2c1',
-    ],
-  );
+  const small = [5, 6, 7].map((n) => patchOf(rolled, n, 0n, 0n, kinds));
+  const deep = PLACES.map(([n, x, y]) => patchOf(rolled, n, x, y, kinds));
+  return [...small, ...deep].map((laid) => digest(laid));
+}
+
+// What players bought, drew and remember is kept by the walls they saw, and
+// what they pinned by its restroom, so either law is changed on purpose or not
+// at all.
+it('the law lays the walls it always has', () => {
+  assert.deepEqual(digests(bare), [
+    'a17a1df8',
+    '3c4a5639',
+    'ee23c56a',
+    '6b496f2e',
+    '9de9c493',
+    '2458cbf8',
+    'a00ce2c1',
+  ]);
+});
+
+it('the law stands the restrooms it always has', () => {
+  assert.deepEqual(digests(doored), [
+    '6ab338c4',
+    '3c4a5639',
+    'ee23c56a',
+    '7813d19a',
+    '34ff6af7',
+    '2458cbf8',
+    'a00ce2c1',
+  ]);
 });
