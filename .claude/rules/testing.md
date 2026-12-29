@@ -42,7 +42,8 @@ in a comment after its imports, since no import shows it:
   `strace`, and the run fails on a file one opened that it neither imports nor
   names; `scripts/test-opens.ts`'s header says what that cannot see. Where
   `strace` cannot run — a Mac, a container that forbids it — the run warns and
-  goes on unchecked, as does `pnpm test <path>`, which never uses it.
+  goes on unchecked. `pnpm test <path>` runs without it, so its green says
+  nothing of the declaration.
 - A name that matches no file fails the run.
 
 # Splitting a test file

@@ -207,16 +207,15 @@ Twenty things about that list are deliberate:
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
   belongs in it next. **Vet runs the tests the branch can affect, sharded by
   file across the `tests` jobs, through `scripts/vet-test.sh affected`**;
-  `.claude/rules/testing.md` says how they are picked, and how to ask for them
-  all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
-  them the one the branch is read against. The tests run under `strace`, which
-  fails one opening a file the picking does not know it reads; **a test wrongly
-  left out all the same shows only on `main`**, where
-  `.github/workflows/suite.yml` runs them all after each merge. The mushroom
-  game's plays (`pnpm play:mushrooms`, every screen in groups, hours in one
-  container) sit commented out in `vet.yml` while they are cut down, `vet.sh`'s
-  `probe` and `play` phases running them by hand. Seven Python suites sit beside
-  it: `src/kernel/scripts/lib/test_hearing.py`, for
+  `.claude/rules/testing.md` says how they are picked, how `strace` checks that
+  against the files they open, and how to ask for them all. Those jobs hold one
+  commit, so `.github/scripts/fetch-merge-base.sh` gets them the one the branch
+  is read against. **A test the picking wrongly leaves out shows only on
+  `main`**, where `.github/workflows/suite.yml` runs them all after each merge.
+  The mushroom game's plays (`pnpm play:mushrooms`, every screen in groups,
+  hours in one container) sit commented out in `vet.yml` while they are cut
+  down, `vet.sh`'s `probe` and `play` phases running them by hand. Seven Python
+  suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`, for
   `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
   `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
   frames; `src/music/scripts/song-intake/test_song_facts.py`, for the
