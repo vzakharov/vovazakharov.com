@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 905,
+    "inputTokens": 1050,
     "cacheWrite5mTokens": 1078170,
-    "cacheWrite1hTokens": 3048504,
-    "cacheReadTokens": 115247950,
-    "outputTokens": 668000,
-    "thinkingTokens": 283038,
-    "responses": 481,
-    "costUsd": 66.19209200000005
+    "cacheWrite1hTokens": 3581360,
+    "cacheReadTokens": 134641257,
+    "outputTokens": 749734,
+    "thinkingTokens": 307999,
+    "responses": 557,
+    "costUsd": 75.96886140000005
   },
   "estimate": {
     "at": "2026-12-29T16:30:16.061Z",
@@ -102,18 +102,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxqKmCYjenoZq1aiCt",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:20:27.977Z",
-  "lastResponseAt": "2026-12-29T16:30:20.750Z",
+  "lastResponseAt": "2026-12-29T17:21:19.814Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 47.75942820000002,
   "ownTurns": {
-    "inputTokens": 749,
+    "inputTokens": 894,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3048504,
-    "cacheReadTokens": 97017068,
-    "outputTokens": 538437,
-    "thinkingTokens": 218013,
-    "responses": 393,
-    "costUsd": 54.56318160000004
+    "cacheWrite1hTokens": 3581360,
+    "cacheReadTokens": 116410375,
+    "outputTokens": 620171,
+    "thinkingTokens": 242974,
+    "responses": 469,
+    "costUsd": 64.33995100000004
   },
   "subagents": {
     "inputTokens": 156,
@@ -127,14 +127,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 905,
+      "inputTokens": 1050,
       "cacheWrite5mTokens": 1078170,
-      "cacheWrite1hTokens": 3048504,
-      "cacheReadTokens": 115247950,
-      "outputTokens": 668000,
-      "thinkingTokens": 283038,
-      "responses": 481,
-      "costUsd": 66.19209200000005
+      "cacheWrite1hTokens": 3581360,
+      "cacheReadTokens": 134641257,
+      "outputTokens": 749734,
+      "thinkingTokens": 307999,
+      "responses": 557,
+      "costUsd": 75.96886140000005
     }
   },
   "warnings": [],
@@ -443,17 +443,82 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T16:41:21.457Z",
+      "trigger": "auto",
+      "compactedFrom": 355284,
+      "summaryChars": 18123,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-board/app/config/cube/slants.yaml",
+        "endedAt": "2026-12-29T16:54:57.026Z",
+        "contextTokens": 316167,
+        "spend": {
+          "inputTokens": 52,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 246892,
+          "cacheReadTokens": 6987447,
+          "outputTokens": 37669,
+          "thinkingTokens": 12016,
+          "responses": 28,
+          "costUsd": 4.126213400000001
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 130,
+        "estimatedUsd": 0.001872
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T17:03:35.102Z",
+      "trigger": "auto",
+      "compactedFrom": 350937,
+      "summaryChars": 22418,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/cube-things-will-break-hb6eka/squash-message.md",
+        "endedAt": "2026-12-29T17:12:49.376Z",
+        "contextTokens": 234060,
+        "spend": {
+          "inputTokens": 34,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 164182,
+          "cacheReadTokens": 3223662,
+          "outputTokens": 12999,
+          "thinkingTokens": 4877,
+          "responses": 17,
+          "costUsd": 2.2183044
+        }
+      },
+      "rereads": {
+        "calls": 8,
+        "byTool": {
+          "Read": 7,
+          "Bash": 1
+        },
+        "estimatedTokens": 21637,
+        "estimatedUsd": 0.20636899999999997
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 571,
+    "chat": 634,
     "review": 0,
     "threads": 0
   },
@@ -461,10 +526,11 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 9,
-    ".md": 390,
+    ".md": 271,
     ".json": 0,
-    ".ts": 6041,
-    ".wgsl": 375,
+    ".ts": 6098,
+    ".yaml": 140,
+    ".wgsl": 382,
     ".tsx": 1
   }
 }
