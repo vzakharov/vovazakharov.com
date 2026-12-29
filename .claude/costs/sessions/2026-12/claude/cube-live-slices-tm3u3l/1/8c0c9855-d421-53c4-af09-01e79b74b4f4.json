@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 45,
+    "inputTokens": 52,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 371779,
-    "cacheReadTokens": 5129656,
-    "outputTokens": 62097,
-    "thinkingTokens": 37449,
-    "responses": 23,
-    "costUsd": 5.2422832
+    "cacheWrite1hTokens": 396964,
+    "cacheReadTokens": 5771739,
+    "outputTokens": 66407,
+    "thinkingTokens": 37952,
+    "responses": 27,
+    "costUsd": 5.6584078
   },
   "estimate": {
     "at": "2026-12-29T11:30:55.025Z",
@@ -54,22 +54,24 @@
   "branch": "claude/cube-live-slices-tm3u3l",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "In vzakharov/vovazakharov.com, `src/cube-backend/app/live/` is legal by MASD's letter and against its intent. `app` is a segmented layer meant for wiring, but `…",
-  "prs": [],
+  "prs": [
+    351
+  ],
   "url": "https://claude.ai/code/session_01WLCYzx8Rt46ax23HEkp6hW",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T11:23:47.250Z",
-  "lastResponseAt": "2026-12-29T11:34:37.275Z",
+  "lastResponseAt": "2026-12-29T11:35:17.307Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 45,
+    "inputTokens": 52,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 371779,
-    "cacheReadTokens": 5129656,
-    "outputTokens": 62097,
-    "thinkingTokens": 37449,
-    "responses": 23,
-    "costUsd": 5.2422832
+    "cacheWrite1hTokens": 396964,
+    "cacheReadTokens": 5771739,
+    "outputTokens": 66407,
+    "thinkingTokens": 37952,
+    "responses": 27,
+    "costUsd": 5.6584078
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 45,
+      "inputTokens": 52,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 371779,
-      "cacheReadTokens": 5129656,
-      "outputTokens": 62097,
-      "thinkingTokens": 37449,
-      "responses": 23,
-      "costUsd": 5.2422832
+      "cacheWrite1hTokens": 396964,
+      "cacheReadTokens": 5771739,
+      "outputTokens": 66407,
+      "thinkingTokens": 37952,
+      "responses": 27,
+      "costUsd": 5.6584078
     }
   },
   "warnings": [],
@@ -133,5 +135,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 237
+  }
 }
