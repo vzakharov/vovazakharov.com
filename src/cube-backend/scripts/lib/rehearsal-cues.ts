@@ -29,6 +29,23 @@ export const once = async (
   await poll(isSo, { timeoutMs: SCENE_MS, everyMs: 50, missing });
 };
 
+/** The most a slow frame moves a game by, in the world's milliseconds. */
+const FRAME_MS = 100;
+
+/** Resolves once a game on `page` has gone on by `ms` of the world's, of which no frame makes up for more than `FRAME_MS`. */
+export const playedFor = async (
+  page: PlayerPage,
+  worldNow: () => number,
+  ms: number,
+): Promise<void> => {
+  const from = worldNow();
+  await page.drawn(Math.ceil(ms / FRAME_MS));
+  await once(async () => {
+    await page.drawn(1);
+    return worldNow() >= from + ms;
+  }, 'The clock stands');
+};
+
 /** Whether `expression`, page source, is true on `page`. */
 export const isSo = async (
   page: PlayerPage,

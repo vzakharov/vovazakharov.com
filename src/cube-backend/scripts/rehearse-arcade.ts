@@ -13,11 +13,17 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Seated } from '@/cube/shared/backend-protocol';
 
-import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
+import {
+  framesIn,
+  FROM,
+  isSo,
+  once,
+  playedFor,
+  SLOWED,
+} from './lib/rehearsal-cues';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
@@ -67,8 +73,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await watches.standAt(beside);
   await reads(watches, 'to play');
 
-  /** Waits for `ms` of the world's, which goes `SLOWED`. */
-  const passes = async (ms: number): Promise<void> => sleep(ms / SLOWED);
+  const passes = async (ms: number): Promise<void> =>
+    playedFor(plays, worldNow, ms);
   /** Shoots both pages at one instant. */
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
@@ -100,9 +106,13 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await played();
   await shoot('playing');
   const said = (await machinesTo(watches)).filter(
-    ({ seat }) => seat === 'press',
+    (word) => word.seat === 'press',
   );
   say(`${String(said.length)} words of the play so far`);
+  assert.ok(
+    said.some(({ presses }) => presses.length > 0),
+    'no move of the play was ever told of',
+  );
 
   await hurry(worldNow(), 1);
   await watches.standAt(beside);
