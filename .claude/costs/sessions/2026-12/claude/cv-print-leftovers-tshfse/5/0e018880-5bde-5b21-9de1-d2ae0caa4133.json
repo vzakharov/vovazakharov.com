@@ -1,0 +1,148 @@
+{
+  "total": {
+    "inputTokens": 2512,
+    "cacheWrite5mTokens": 1217,
+    "cacheWrite1hTokens": 151204,
+    "cacheReadTokens": 3745209,
+    "outputTokens": 15098,
+    "thinkingTokens": 3170,
+    "responses": 26,
+    "costUsd": 2.2533684399999996
+  },
+  "estimate": {
+    "at": "2026-12-29T01:22:17.850Z",
+    "subjectLine": "chore: sync main into the CV-print branch and vet the merge",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "one conflict in a rules file, a barrel docstring the merge left untrue, and reading main's diff against the branch: routine for someone who knows the repo"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T01:21:20.985Z",
+    "contextTokens": 127039,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62007,
+      "cacheReadTokens": 275794,
+      "outputTokens": 1808,
+      "thinkingTokens": 176,
+      "responses": 3,
+      "costUsd": 0.5874148
+    }
+  },
+  "sessionId": "0e018880-5bde-5b21-9de1-d2ae0caa4133",
+  "branch": "claude/cv-print-leftovers-tshfse",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cv-print-leftovers-tshfse",
+  "prs": [
+    337
+  ],
+  "url": "https://claude.ai/code/session_01DaohkDzs81xkRqr6ic76dr",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T01:21:01.642Z",
+  "lastResponseAt": "2026-12-29T02:25:11.512Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 55,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 151204,
+    "cacheReadTokens": 3347967,
+    "outputTokens": 14103,
+    "thinkingTokens": 3170,
+    "responses": 21,
+    "costUsd": 2.1615054
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 1133,
+      "cacheWrite5mTokens": 1217,
+      "cacheWrite1hTokens": 151204,
+      "cacheReadTokens": 3724955,
+      "outputTokens": 14184,
+      "thinkingTokens": 3170,
+      "responses": 23,
+      "costUsd": 2.2525709999999997
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 1379,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 20254,
+      "outputTokens": 914,
+      "thinkingTokens": 0,
+      "responses": 3,
+      "costUsd": 0.0007974400000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 25,
+    "matched": 20,
+    "matchedTableUsd": 2.0823166,
+    "matchedEventUsd": 2.0823166,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 1379,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 20254,
+        "outputTokens": 914,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.0007974400000000001
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 1217,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 376988,
+        "outputTokens": 81,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.09106560000000001
+      }
+    },
+    "lastAt": "2026-12-29T02:24:59.571Z"
+  },
+  "operatorWords": {
+    "chat": 19,
+    "review": 62,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhDpYlw": 9,
+    "PRR_kwDOQXZBKM8AAAABhGw13g": 9,
+    "PRR_kwDOQXZBKM8AAAABhWijrQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABLbzSIA": 4,
+    "PRRC_kwDOQXZBKM8AAAABLbz29Q": 22
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": -6,
+    ".yml": 30,
+    ".json": 42,
+    ".yaml": 28,
+    ".sh": 18,
+    ".ts": 286
+  }
+}
