@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
-import { type Room, roomKey, stepped, STEPS } from '../../room';
+import { cellsFrom, type Room, roomKey, stepped, STEPS } from '../../room';
 import { wallsIn } from '../../setting';
 import {
   CORNERS,
@@ -15,14 +15,11 @@ import { lotMount, type Lots, lotSign, type Sign } from './sale';
 
 const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
 const patchOf = (side: number): Room[] =>
-  Array.from({ length: side ** 2 }, (_, at) => ({
-    n: 9,
-    x: BigInt(60 + (at % side)),
-    y: BigInt(60 + Math.floor(at / side)),
-  }));
+  cellsFrom({ x: 60n, y: 60n }, side).map((cell) => ({ n: 9, ...cell }));
 const rooms = patchOf(32);
 
 const ME = 'me';
+const OTHER = 'another';
 const noEnds = () => false;
 const lotsOf = (...bought: Array<readonly [Room, string]>): Lots => ({
   sold: new Map(
@@ -174,11 +171,11 @@ describe('the sign of rooms that open into one another', () => {
 
   it('is one for each player where the rooms are not one player’s', () => {
     assert.deepEqual(
-      kindsOf(lotsOf([first, ME], [second, 'another'], [third, ME])),
+      kindsOf(lotsOf([first, ME], [second, OTHER], [third, ME])),
       ['yours', 'theirs', 'yours'],
     );
     assert.deepEqual(
-      kindsOf(lotsOf([first, 'another'], [second, 'another'], [third, ME])),
+      kindsOf(lotsOf([first, OTHER], [second, OTHER], [third, ME])),
       [null, 'theirs', 'yours'],
     );
   });
@@ -208,7 +205,6 @@ describe('the sign of rooms that open into one another', () => {
 });
 
 describe('two rooms that share a corner’s floor', () => {
-  const OTHER = 'another';
   /** Pairs of them, each for sale while nothing is bought: rare enough to want a patch of their own. */
   const pairs = patchOf(100).flatMap((room) =>
     throughCorners(walls.slants, room)

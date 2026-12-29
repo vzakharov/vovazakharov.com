@@ -3,7 +3,6 @@ import {
   type InRoom,
   type Room,
   type Spotted,
-  stepped,
   STEPS,
 } from '../../room';
 
@@ -131,17 +130,14 @@ export const standsOn = ({ cutsOf }: Slants, at: Spotted): Room =>
  * grid alone.
  */
 export const throughCorners = ({ cutsOf }: Slants, room: Room): Room[] =>
-  CORNERS.flatMap((side) => {
-    const square = stepped(room, STEPS[side]);
-    const back = turnedCorner(side, 2);
-    return cutsOf(square).flatMap(({ corner, beyond }) => {
-      const beside = [corner, turnedCorner(corner, 1)];
-      if (beyond === null || !beside.includes(back)) return [];
-      return beside
-        .filter((other) => other !== back)
-        .map((other) => stepped(square, STEPS[other]));
+  CORNERS.filter((corner) => {
+    const point = cornerPoint(room, corner);
+    return [1, 3].some((quarters) => {
+      const own = turnedCorner(corner, quarters);
+      const cut = cutOn(cutsOf(roomAround(point, own)), own);
+      return cut !== undefined && cut.beyond !== null;
     });
-  });
+  }).map((corner) => roomAcross(room, corner));
 
 /** Whether `at` is on another room's floor than its square's: nothing of the square's is in reach from there. */
 export const isAcross = (slants: Slants, at: Spotted): boolean =>
