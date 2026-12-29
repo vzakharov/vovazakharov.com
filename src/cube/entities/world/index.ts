@@ -47,6 +47,7 @@ export {
   arrivedOn,
   boardFacets,
   type BoardShape,
+  calledAs,
   closedSides,
   descend,
   DROP,
@@ -97,7 +98,6 @@ export { portalLaw, portalsOf, squaresLedTo } from './portal';
 export {
   blended,
   box,
-  calledAs,
   type Cell,
   type DoorWall,
   type EastOrSouth,
@@ -210,6 +210,7 @@ export {
   floorsOf,
   fromHole,
   fromOtherSide,
+  furnishedRooms,
   type Hatched,
   holeMiddle,
   type HoleOf,

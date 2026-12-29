@@ -1,6 +1,6 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { cellsFrom, type Room } from '../../room';
+import { cellsFrom, type Room, roomNumber } from '../../room';
 import type { WallKind } from './doorways';
 import type { RolledMaze } from './maze';
 import type { Wall } from './maze-regions';
@@ -10,6 +10,10 @@ export const sideOf = (n: number): number => Number(roomsAcross(n));
 /** Every room of floor `n`, row by row. */
 export const roomsOn = (n: number): Room[] =>
   cellsFrom({ x: 0n, y: 0n }, sideOf(n)).map((cell) => ({ n, ...cell }));
+
+/** Every room of floor `n`, in the order of their numbers. */
+export const numbered = (n: number): Room[] =>
+  roomsOn(n).toSorted((a, b) => Number(roomNumber(a) - roomNumber(b)));
 
 /** Every inner wall of floor `n`, row by row. */
 function everyWall(n: number): Wall[] {

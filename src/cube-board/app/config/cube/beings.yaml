@@ -115,10 +115,10 @@ items:
     text: 'It has no face at all until the last room. Vova: “no smiling, it makes it look cheap”, then “the opened mouth is good”. The faces that lost hang below'
   - id: being-rooms
     type: sticky
-    updated: [2026-12-28T15:50:02.000Z, agent:cube]
+    updated: [2026-12-29T00:47:55.000Z, agent:cube]
     box: [12938, 8690, 380, purple]
     icon: 🔢
-    text: 'Rooms get their letters along one line that winds through the whole floor, B, C, D and so on, so DEX and DEZ are close. Two neighbours can still have very different letters. That told you where a border ran while borders were straight; the bent maze’s borders leave the line, so now it tells you nothing'
+    text: 'Rooms are lettered along a line that winds through the floor, each by where it would stand had the maze never been bent. Rooms the bends squeeze into one spot share letters: DEX, DEX 2, up to 12 so far. The unbending and the numbers were Vova’s idea'
     fresh: true
   - id: being-scream
     type: sticky

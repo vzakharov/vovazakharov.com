@@ -1,0 +1,11 @@
+{
+  "pr": 342,
+  "verdicts": [
+    {
+      "comment": 5076256404,
+      "about": "Start every room's name with its region's letters, so names show the borders",
+      "verdict": 0.3,
+      "why": "Not taken for now: \"let's keep for now\". Before that he answered it with a scheme of his own, letters on powers of 4 so that a part of the square starts alike on every floor, so the need stood and the prefix was not the frame he reached for."
+    }
+  ]
+}
