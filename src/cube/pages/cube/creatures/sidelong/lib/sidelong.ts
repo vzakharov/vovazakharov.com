@@ -18,25 +18,25 @@ import {
   shown,
 } from '@/cube/features/happenings';
 
-import type { CreatureAct, NightScene } from './scene';
+import type { CreatureAct, NightScene } from '../../scene';
 import {
   drawnOut,
   type Footed,
   HIP_HEIGHT,
-  PIXEL,
+  PIXEL_OUT,
   type Reach,
-} from './sidelong-body';
-import { type Manner, mannerOf, type Noise, noisesOf } from './sidelong-doings';
-import { FOOT_OF_IT, PICTURE } from './sidelong-drawn';
-import { feetOffGround, standingFeet, through, walking } from './sidelong-gait';
+} from './body';
+import { type Manner, mannerOf, type Noise, noisesOf } from './doings';
+import { FOOT_OF_IT, PICTURE } from './drawn';
+import { feetOffGround, standingFeet, through, walking } from './gait';
 import {
   type Frame,
   heldOver,
   midway,
   standingAt,
   turnedFrame,
-} from './sidelong-ground';
-import { type Beat, LANDING, nightOf } from './sidelong-night';
+} from './ground';
+import { type Beat, LANDING, nightOf } from './night';
 
 /**
  * How it gets down from its sheet, a pan and a cistern being under that: it
@@ -67,9 +67,9 @@ const onTiles = ({ spot }: NightScene): Frame => {
 
 /** Coming off the paper, or back onto it: from flat in the sheet's middle, as it is drawn, to standing out of the wall, whole. */
 function comingOff(scene: NightScene): Standing {
-  const { out, since } = scene;
+  const { offPaper: out, sinceDusk: since } = scene;
   const tiles = onTiles(scene);
-  const onPaper = SHEET_SIZE.long / (PICTURE.tall * PIXEL);
+  const onPaper = SHEET_SIZE.long / (PICTURE.tall * PIXEL_OUT);
   const grown = smooth(ramp(out, 0.3, 1));
   // It is round before it is whole: there is a door open beside it.
   const round = smooth(ramp(out, 0.18, 0.68));
@@ -82,7 +82,7 @@ function comingOff(scene: NightScene): Standing {
   // The picture's feet are as far under the sheet's middle as they are drawn.
   const drawnAt = plus(
     plus(tiles.at, times(tiles.upwards, 0.0025)),
-    times(UP, -(FOOT_OF_IT[1] - PICTURE.middle[1]) * PIXEL * onPaper),
+    times(UP, -(FOOT_OF_IT[1] - PICTURE.middle[1]) * PIXEL_OUT * onPaper),
   );
   // Clear of the tiles while it thickens and starts to turn.
   const off = 0.007 * smooth(ramp(out, 0.05, 0.28)) * (1 - grown);
@@ -212,7 +212,7 @@ function onItsFeet(beat: Beat, t: number): Standing {
 }
 
 /** The night's length, whatever the instant it is asked at rounds it to. */
-const lengthOf = ({ since, left }: NightScene): number =>
+const lengthOf = ({ sinceDusk: since, untilDawn: left }: NightScene): number =>
   Math.round((since + left) * 100) / 100;
 
 /** What of the night is spent on its feet: from landing in its stall to springing out of it. */
@@ -224,7 +224,7 @@ export const afootIn = (scene: NightScene) => ({
 /** The stretch of its night it is in, null while it is on or by the wall its sheet hangs on. */
 export function beatOf(scene: NightScene): Beat | null {
   const { from, to } = afootIn(scene);
-  const { since } = scene;
+  const { sinceDusk: since } = scene;
   if (since < from || since >= to) return null;
   return (
     nightOf(scene, from, to).findLast((beat) => beat.beginsAt <= since) ?? null
@@ -232,7 +232,7 @@ export function beatOf(scene: NightScene): Beat | null {
 }
 
 function standingOf(scene: NightScene, beat: Beat | null): Standing {
-  const { since, out } = scene;
+  const { sinceDusk: since, offPaper: out } = scene;
   if (beat !== null) return onItsFeet(beat, since - beat.beginsAt);
   if (out < 1) return comingOff(scene);
   const { from, to } = afootIn(scene);
@@ -272,7 +272,7 @@ function soundsOf(
   beat: Beat | null,
   source: Vec3,
 ): RoomSound[] {
-  const { since, epochMs } = scene;
+  const { sinceDusk: since, epochMs } = scene;
   const { from, to } = afootIn(scene);
   const total = to + GETS_BACK + CLIMBS;
   const noises: Noise[] = [
@@ -311,7 +311,7 @@ const STAYS_OPEN = 0.3;
  * world is upright.
  */
 export const sidelong: CreatureAct = (scene) => {
-  const { out, since, setting } = scene;
+  const { offPaper: out, sinceDusk: since, setting } = scene;
   if (out <= 0) return NOTHING;
   const beat = beatOf(scene);
   const {

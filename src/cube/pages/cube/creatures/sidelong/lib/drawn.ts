@@ -162,7 +162,7 @@ export type DrawnLeg = {
   deep: readonly [hip: number, foot: number];
 };
 
-export const LEGS = {
+export const DRAWN_LEGS = {
   'left-arm': {
     joints: [
       [470, 1020, 0],
@@ -252,4 +252,4 @@ export const LEGS = {
   },
 } as const satisfies Record<string, DrawnLeg>;
 
-export type LegName = keyof typeof LEGS;
+export type LegName = keyof typeof DRAWN_LEGS;

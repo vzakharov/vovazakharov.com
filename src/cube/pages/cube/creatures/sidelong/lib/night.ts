@@ -4,14 +4,14 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
-import type { NightScene } from './scene';
+import type { NightScene } from '../../scene';
 import {
   crownFirst,
   nearestYaw,
   type Stance,
   type Track,
   track,
-} from './sidelong-ground';
+} from './ground';
 
 /** What it goes about, besides going from one to the next. */
 const ERRANDS = ['wall', 'mirror', 'shut-door', 'mop', 'knot'] as const;

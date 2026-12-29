@@ -16,8 +16,8 @@ import {
   inkedRound,
   lid,
   tube,
-} from './dancing-one-line';
-import { type Body, PIXEL, type Placing, placing } from './dancing-one-pose';
+} from './line';
+import { type Body, PIXEL, type Placing, placing } from './pose';
 
 /** A point of the sheet, in its pixels. */
 type OnSheet = readonly [x: number, y: number];

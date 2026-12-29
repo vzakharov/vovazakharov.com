@@ -32,16 +32,16 @@ await test('it is out by night alone, all of it but as it climbs', () => {
   assert.equal(outAt(12), null);
   assert.equal(outAt(19.99), null);
   assert.equal(outAt(4.01), null);
-  assert.equal(outAt(20)?.out, 0);
-  assert.equal(outAt(20 + CLIMBS / 2 / 3600)?.out.toFixed(3), '0.500');
-  assert.equal(outAt(23)?.out, 1);
-  assert.equal(outAt(28 - CLIMBS / 4 / 3600)?.out.toFixed(3), '0.250');
+  assert.equal(outAt(20)?.offPaper, 0);
+  assert.equal(outAt(20 + CLIMBS / 2 / 3600)?.offPaper.toFixed(3), '0.500');
+  assert.equal(outAt(23)?.offPaper, 1);
+  assert.equal(outAt(28 - CLIMBS / 4 / 3600)?.offPaper.toFixed(3), '0.250');
 });
 
 await test('it knows how long it has been out, and has left', () => {
   const outing = outAt(23);
   assert.ok(outing !== null);
-  assert.equal(outing.since.toFixed(3), '10800.000');
-  assert.equal(outing.left.toFixed(3), '18000.000');
+  assert.equal(outing.sinceDusk.toFixed(3), '10800.000');
+  assert.equal(outing.untilDawn.toFixed(3), '18000.000');
   assert.notEqual(outing.night, outAt(47)?.night);
 });

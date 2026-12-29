@@ -2,9 +2,14 @@ import { ramp } from '@/scene/shared/lib/ease';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Pinned } from '@/cube/entities/ledger';
-import { NIGHT, type RestroomPace, restroomTime } from '@/cube/entities/world';
+import {
+  NIGHT,
+  type OfNight,
+  type RestroomPace,
+  restroomTime,
+} from '@/cube/entities/world';
 
-import { type Creature, CREATURES } from './made';
+import { type Creature, CREATURES, type OfCreature } from './made';
 
 /** Seconds a creature takes to climb out of its drawing at nightfall, and to climb back in before dawn. */
 export const CLIMBS = 24;
@@ -12,17 +17,16 @@ export const CLIMBS = 24;
 const HOUR = 3600;
 
 /** How much of a creature is off its paper: 0 on it, 1 from the end of its climb out to the start of its climb back. */
-export type OffPaper = { out: number };
+export type OffPaper = { offPaper: number };
 
 /** A creature's night out, as it stands at an instant. */
-export type Outing = OffPaper & {
-  creature: Creature;
-  /** Which of its restroom's nights it is, no two of them alike. */
-  night: number;
-  /** Seconds since the night fell, and until it is over. */
-  since: number;
-  left: number;
-};
+export type Outing = OffPaper &
+  OfCreature &
+  OfNight & {
+    /** Seconds since the night fell, and until it is over. */
+    sinceDusk: number;
+    untilDawn: number;
+  };
 
 /** The creature that was made of what is `pinned` in the restroom of key `restroom`; null while nobody has made one, and for a drawing with any `fate`. */
 export function madeOf(
@@ -56,8 +60,11 @@ export function outingOf(
   const { night, throughNight } = restroomTime(pace, at);
   if (throughNight === null) return null;
   const lasts = (NIGHT.hours * HOUR) / pace.speedup;
-  const since = throughNight * lasts;
-  const left = lasts - since;
-  const out = Math.min(ramp(since, 0, CLIMBS), ramp(left, 0, CLIMBS));
-  return { creature, night, since, left, out };
+  const sinceDusk = throughNight * lasts;
+  const untilDawn = lasts - sinceDusk;
+  const offPaper = Math.min(
+    ramp(sinceDusk, 0, CLIMBS),
+    ramp(untilDawn, 0, CLIMBS),
+  );
+  return { creature, night, sinceDusk, untilDawn, offPaper };
 }

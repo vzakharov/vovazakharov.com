@@ -11,7 +11,7 @@ import {
   moved,
   type Pair,
   yawBetween,
-} from './dancing-one-pose';
+} from './pose';
 import {
   dancing,
   type Dice,
@@ -23,13 +23,13 @@ import {
   summed,
   TAP_EVERY,
   walking,
-} from './dancing-one-steps';
+} from './steps';
 
 /** An instant of a number: `sec` seconds into it, `outOf` those it takes. */
 export type Timed = { sec: number; outOf: number };
 
 /** A number's instant, its chances, and how much of the night is `nightSpent`, 0 to 1. */
-export type Stage = Timed & { throws: Dice; nightSpent: number };
+type Stage = Timed & { throws: Dice; nightSpent: number };
 
 /** What both of them are doing, and what is heard of it. */
 export type Shown = Pair & { struck: Struck[] };

@@ -3,4 +3,4 @@
  * is out, and of which, is `happenings`'; the sheet it leaves is `boards`'.
  */
 
-export { creaturesOut } from './lib/cast';
+export { creaturesOut } from './cast';

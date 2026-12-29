@@ -3,7 +3,7 @@
  * out of its paper. What one looks like and does is the page's `creatures`.
  */
 
-export { type Creature, CREATURES } from './model/made';
+export { type Creature, CREATURES, type OfCreature } from './model/made';
 export {
   CLIMBS,
   madeOf,

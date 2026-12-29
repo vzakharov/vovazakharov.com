@@ -6,7 +6,7 @@ import {
   ROOM_KEY,
 } from '@/cube/shared/backend-protocol';
 import { isPinnedThere } from '@/cube/entities/ledger';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature, OfCreature } from '@/cube/features/happenings';
 
 const SOLD = z.object({ room: ROOM_KEY });
 
@@ -24,8 +24,7 @@ export function wallsOf(told: unknown): Walls {
 }
 
 /** A copy to hang of `original`, out of which `creature` climbs, in place of the entry of `seq`, null for none. */
-type Copying = {
-  creature: Creature;
+type Copying = OfCreature & {
   original: Hung;
   seq: number | null;
 };

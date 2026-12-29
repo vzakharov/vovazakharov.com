@@ -57,7 +57,7 @@ const leftBy = ({ id, sheet }: Up): SheetUp => ({
   id: leftId(id),
   sheet: { ...sheet, drawing: [] },
   inFrame: (frame) => stillOn(sheet.drawing, frame),
-  ahead: leavingAt({ out: 0 }).frames,
+  ahead: leavingAt({ offPaper: 0 }).frames,
 });
 
 /**

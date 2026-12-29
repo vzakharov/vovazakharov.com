@@ -3,8 +3,8 @@ import { lerp } from '@/scene/shared/lib/ease';
 import type { Quad, Vec3 } from '@/cube/entities/world';
 import { panel } from '@/cube/features/happenings';
 
-import { DRAWN_FACE, DRAWN_NECK, PEN_INKS, PEN_LINE } from './sidelong-drawn';
-import { barePaper, type Page, paired, penLine, ringed } from './sidelong-pen';
+import { DRAWN_FACE, DRAWN_NECK, PEN_INKS, PEN_LINE } from './drawn';
+import { barePaper, type Page, paired, penLine, ringed } from './pen';
 
 /** How its neck goes. */
 type Necked = {

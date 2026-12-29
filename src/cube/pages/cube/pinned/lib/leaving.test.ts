@@ -9,15 +9,15 @@ const DRAWING = [
 ];
 
 await test('a sheet is whole as its creature starts out, and blank once it is out', () => {
-  const { shown } = leavingAt({ out: 0 });
+  const { shown } = leavingAt({ offPaper: 0 });
   assert.ok(shown !== null);
   assert.deepEqual(stillOn(DRAWING, shown), DRAWING);
-  assert.deepEqual(leavingAt({ out: 1 }), { frames: [], shown: null });
+  assert.deepEqual(leavingAt({ offPaper: 1 }), { frames: [], shown: null });
 });
 
 await test('the frames to come next either way are painted with the one shown', () => {
   for (const out of [0.1, 0.5, 0.9]) {
-    const { frames, shown } = leavingAt({ out });
+    const { frames, shown } = leavingAt({ offPaper: out });
     assert.ok(shown !== null && frames[0] === shown && frames.length === 3);
   }
 });

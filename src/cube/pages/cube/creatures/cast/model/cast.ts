@@ -1,12 +1,12 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InWorld } from '@/cube/entities/ledger';
-import { roomKey, type Setting } from '@/cube/entities/world';
-import type { PinSpot, RestroomClock } from '@/cube/features/decor';
+import { roomKey } from '@/cube/entities/world';
+import type { RestroomClock } from '@/cube/features/decor';
 import { type Happening, NOTHING, outingOf } from '@/cube/features/happenings';
 
-import { dancingOne } from './dancing-one';
-import type { CreatureAct } from './scene';
-import { sidelong } from './sidelong';
+import { dancingOne } from '../../dancing-one';
+import type { CreatureAct, SheetThere } from '../../scene';
+import { sidelong } from '../../sidelong';
 
 /** What each creature does with its night, by its `name`. */
 const CAST: Readonly<Record<string, CreatureAct>> = {
@@ -15,7 +15,7 @@ const CAST: Readonly<Record<string, CreatureAct>> = {
 };
 
 /** A restroom a creature may be out in: as it stands, by what clock, and where its sheet hangs. */
-type Haunt = { setting: Setting; clock: RestroomClock; spot: PinSpot };
+type Haunt = SheetThere & { clock: RestroomClock };
 
 /** What the creature of the restroom `haunt` shows and sounds like at an instant of `world`; `NOTHING` by day, and where none was made. */
 export function creaturesOut(

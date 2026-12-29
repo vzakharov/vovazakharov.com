@@ -7,7 +7,7 @@ import type { Loud } from '@/sound/shared/signal';
 import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type { FromRoom } from '@/cube/features/happenings';
 
-import type { Limbs } from './dancing-one-pose';
+import type { Limbs } from './pose';
 
 /** Seconds from one beat of its feet to the next. */
 export const TAP_EVERY = 0.44;
@@ -65,7 +65,7 @@ export const diceOf = (night: number, number: number): Dice => {
 };
 
 /** `step` done as big as `size`, `phase` of the way through its beat: every limb is where it was at 0 and 1. */
-export function limbsOf(
+function limbsOf(
   { does, foot }: Stepped,
   phase: number,
   size = 1,

@@ -21,6 +21,7 @@ export {
   type Creature,
   CREATURES,
   madeOf,
+  type OfCreature,
   type OffPaper,
   type Outing,
   outingOf,

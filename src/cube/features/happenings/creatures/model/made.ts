@@ -12,6 +12,9 @@ export type Creature = Named &
     whatItIs: string;
   };
 
+/** Whose it is: which creature's. */
+export type OfCreature = { creature: Creature };
+
 /** Every creature there is, in the order they were made. */
 export const CREATURES: readonly Creature[] = [
   {

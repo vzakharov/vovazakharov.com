@@ -1,8 +1,8 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 
-import { FEET_PIXEL } from './dancing-one-feet';
-import { type Number, swaying, taps, TO_DOOR } from './dancing-one-numbers';
-import { bodyOn, feetBetween, feetOn, moved, PIXEL } from './dancing-one-pose';
+import { FEET_PIXEL } from './feet';
+import { type Number, swaying, taps, TO_DOOR } from './numbers';
+import { bodyOn, feetBetween, feetOn, moved, PIXEL } from './pose';
 import {
   dancing,
   during,
@@ -10,8 +10,8 @@ import {
   type Stepped,
   TAP_EVERY,
   walking,
-} from './dancing-one-steps';
-import { penAt } from './dancing-one-title';
+} from './steps';
+import { penAt } from './title';
 
 /** How far out of its own stance each foot stands to be under a trouser leg, and how high that lifts the trousers. */
 const WORN = { aside: 64, high: 40 * FEET_PIXEL };

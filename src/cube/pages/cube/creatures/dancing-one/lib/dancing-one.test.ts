@@ -15,10 +15,10 @@ import {
 import { furnish, pinSpotIn } from '@/cube/features/decor';
 import { CLIMBS, CREATURES, type Happening } from '@/cube/features/happenings';
 
+import { bodyQuads, FULL_SIZE, onBody } from './body';
 import { dancingOne, homeBy, played, programme } from './dancing-one';
-import { bodyQuads, FULL_SIZE, onBody } from './dancing-one-body';
-import { asOne } from './dancing-one-once';
-import type { Pair } from './dancing-one-pose';
+import { asOne } from './once';
+import type { Pair } from './pose';
 
 const creature = CREATURES.find(({ name }) => name === 'dancing-one');
 if (creature === undefined) throw new Error('It was never made');
@@ -41,9 +41,9 @@ const seen = (since: number): Happening => {
   return dancingOne({
     creature,
     night: NIGHT,
-    since,
-    left,
-    out,
+    sinceDusk: since,
+    untilDawn: left,
+    offPaper: out,
     setting,
     spot,
     epochMs: 1000 * (DAWNS - left),

@@ -2,7 +2,7 @@ import type { Vec2 } from '@/scene/shared/lib/vec2';
 
 import type { Quad, Room, Vec3 } from '@/cube/entities/world';
 
-import { faceOff, GREEN_PEN } from './dancing-one-line';
+import { faceOff, GREEN_PEN } from './line';
 
 /** What is written over it on its sheet, stroke by stroke, in the sheet's pixels. */
 const WRITTEN: ReadonlyArray<readonly Vec2[]> = [

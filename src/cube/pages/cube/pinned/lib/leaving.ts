@@ -10,7 +10,7 @@ const GOES_IN = 16;
 export const leftId = (sheet: string): string => `${sheet}/left`;
 
 /** What the sheet a creature climbs out of shows, the paper blank under it: a frame numbered by how many of `GOES_IN` are still drawn. */
-export function leavingAt({ out }: OffPaper): Twitch {
+export function leavingAt({ offPaper: out }: OffPaper): Twitch {
   const still = Math.ceil((1 - out) * GOES_IN);
   if (still === 0) return UNSTIRRED;
   const frames = [still, still - 1, still + 1].filter(

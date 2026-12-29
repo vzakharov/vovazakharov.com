@@ -20,8 +20,8 @@ import {
   inked,
   lid,
   tube,
-} from './dancing-one-line';
-import { type Feet, PIXEL, placing } from './dancing-one-pose';
+} from './line';
+import { type Feet, PIXEL, placing } from './pose';
 
 /** The feet's own pixel: they are a little nearer than the rest of the sheet. */
 export const FEET_PIXEL = 1.2 * PIXEL;

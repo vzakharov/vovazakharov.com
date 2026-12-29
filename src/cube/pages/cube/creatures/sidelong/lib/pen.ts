@@ -8,8 +8,8 @@ import {
 } from '@/cube/entities/world';
 import { bar, panel } from '@/cube/features/happenings';
 
-import { PEN_INKS } from './sidelong-drawn';
-import type { Fronted } from './sidelong-ground';
+import { PEN_INKS } from './drawn';
+import type { Fronted } from './ground';
 
 /** A pen in the room, `nib` the thickness of its line there, held square to what it draws on. */
 type Pen = InRoomOf & Fronted & { nib: number };
@@ -27,7 +27,7 @@ export const paired = <T>(items: readonly T[]): Array<readonly [T, T]> =>
 const LAPS = 0.22;
 
 /** A pen's line through points of the room, without the ends of each stretch. */
-export const inked = (
+export const penned = (
   { room, nib, facewards: front }: Pen,
   points: readonly Vec3[],
   ink: Ink = 'body',
@@ -47,7 +47,7 @@ export const penLine = (
   points: readonly Vec3[],
   ink?: Ink,
 ): Quad[] =>
-  inked(
+  penned(
     page,
     points.map((point) => page.at(point)),
     ink,

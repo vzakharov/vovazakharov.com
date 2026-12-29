@@ -17,37 +17,37 @@ import {
 import {
   CORNERS,
   DRAWN_BODY,
+  DRAWN_LEGS,
   type DrawnLeg,
   FOOT_OF_IT,
   type LegName,
-  LEGS,
   PEN_LINE,
   SACK,
   STRINGS,
-} from './sidelong-drawn';
-import { type Frame, inFrame } from './sidelong-ground';
-import { headOf, type Mien } from './sidelong-head';
+} from './drawn';
+import { type Frame, inFrame } from './ground';
+import { headOf, type Mien } from './head';
 import {
   barePaper,
-  inked,
   leaf,
   type Page,
   paired,
   penLine,
+  penned,
   ringed,
-} from './sidelong-pen';
+} from './pen';
 
 /** A pixel of the picture, in room sides, once it is out: 1.1 m of it from its feet to the knot. */
-export const PIXEL = 0.16e-3;
+export const PIXEL_OUT = 0.16e-3;
 
 /** How high over what it stands on the bottom of its body is, in room sides. */
-export const HIP_HEIGHT = (FOOT_OF_IT[1] - DRAWN_BODY.to[1]) * PIXEL;
+export const HIP_HEIGHT = (FOOT_OF_IT[1] - DRAWN_BODY.to[1]) * PIXEL_OUT;
 
 /** How much thicker than drawn a line is as a leg, and the nib's own thickness on the paper. */
 const THICKER = 2.5;
 
 /** The legs it walks on, and the two that never reach the ground. */
-export const WALKING_LEGS = [
+const WALKING_LEGS = [
   'left-side',
   'right-under',
   'right-side',
@@ -186,7 +186,7 @@ function sackOf(
   ];
 }
 
-/** Its body, a box of bare paper, inked along its edges. */
+/** Its body, a box of bare paper, penned along its edges. */
 function trunkOf(page: Page): Quad[] {
   const { from, to, deep } = DRAWN_BODY;
   const ring = (down: number): Vec3[] => [
@@ -211,15 +211,15 @@ function trunkOf(page: Page): Quad[] {
 }
 
 /** Where the end of a leg is drawn, in the picture and its depth. */
-export const ankleOf = ({ joints, deep }: DrawnLeg): Vec3 => {
+export const legEnd = ({ joints, deep }: DrawnLeg): Vec3 => {
   const [right, down] = joints.at(-1) ?? [0, 0];
   return [right, down, deep[1]];
 };
 
 /** A leg from its hip to where its foot is, as it is drawn but for how far that has gone, and its toe. */
 function legOf(page: Page, name: LegName, { at, toe, up }: Foot): Quad[] {
-  const { joints, deep } = LEGS[name];
-  const gone = minus(at, page.at(ankleOf(LEGS[name])));
+  const { joints, deep } = DRAWN_LEGS[name];
+  const gone = minus(at, page.at(legEnd(DRAWN_LEGS[name])));
   const points = joints.map(([right, down, goes]) => {
     const point = plus(
       page.at([right, down, lerp(deep[0], deep[1], goes)]),
@@ -230,11 +230,11 @@ function legOf(page: Page, name: LegName, { at, toe, up }: Foot): Quad[] {
       ? point
       : plus(point, times(up, under));
   });
-  return inked(page, [...points, plus(at, toe)]);
+  return penned(page, [...points, plus(at, toe)]);
 }
 
 /** Its picture's page once it is held in the frame `body`. */
-export const pageOf = ({
+const pageOf = ({
   room,
   body,
   bigness: scale,
@@ -243,11 +243,11 @@ export const pageOf = ({
   room,
   at: ([right, down, z]) =>
     inFrame(body, [
-      (right - FOOT_OF_IT[0]) * PIXEL * scale,
-      (FOOT_OF_IT[1] - down) * PIXEL * scale,
-      z * PIXEL * scale * deep,
+      (right - FOOT_OF_IT[0]) * PIXEL_OUT * scale,
+      (FOOT_OF_IT[1] - down) * PIXEL_OUT * scale,
+      z * PIXEL_OUT * scale * deep,
     ]),
-  nib: PEN_LINE * PIXEL * scale * lerp(1, THICKER, clamp01(deep)),
+  nib: PEN_LINE * PIXEL_OUT * scale * lerp(1, THICKER, clamp01(deep)),
   ...pick(body, 'facewards'),
 });
 
@@ -256,9 +256,9 @@ export function drawnOut(shape: Shape): Quad[] {
   const page = pageOf(shape);
   const arms = (['left-arm', 'right-arm'] as const).flatMap((name) => {
     const { target: to, by } = shape.arms[name];
-    const ankle = ankleOf(LEGS[name]);
+    const ankle = legEnd(DRAWN_LEGS[name]);
     const held = blended(ankle, to, by);
-    const [x, y] = LEGS[name].toe;
+    const [x, y] = DRAWN_LEGS[name].toe;
     const tip: Vec3 = [held[0] + x - ankle[0], held[1] + y - ankle[1], held[2]];
     const at = page.at(held);
     return legOf(page, name, { at, toe: minus(page.at(tip), at) });

@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { clamp01, lerp } from '@/scene/shared/lib/ease';
 
-import { onBody } from './dancing-one-body';
+import { onBody } from './body';
 import {
   floorOf,
   leapt,
@@ -11,14 +11,8 @@ import {
   swaying,
   taps,
   TO_DOOR,
-} from './dancing-one-numbers';
-import {
-  bodyOn,
-  type Feet,
-  feetOn,
-  moved,
-  yawBetween,
-} from './dancing-one-pose';
+} from './numbers';
+import { bodyOn, type Feet, feetOn, moved, yawBetween } from './pose';
 import {
   dancing,
   during,
@@ -28,7 +22,7 @@ import {
   summed,
   TAP_EVERY,
   walking,
-} from './dancing-one-steps';
+} from './steps';
 
 /** The stall that is always shut: the middle of its door, where one stands behind it, and its pan's seat. */
 const SHUT = { u: 0.305, inside: 0.718, seat: 0.885, high: 0.088 } as const;

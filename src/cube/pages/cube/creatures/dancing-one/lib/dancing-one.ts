@@ -8,8 +8,9 @@ import type { Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
 import { CLIMBS, NOTHING, shown } from '@/cube/features/happenings';
 
-import { bodyQuads, FULL_SIZE, SHEET_FOOT } from './dancing-one-body';
-import { FEET_PIXEL, feetQuads } from './dancing-one-feet';
+import type { CreatureAct } from '../../scene';
+import { bodyQuads, FULL_SIZE, SHEET_FOOT } from './body';
+import { FEET_PIXEL, feetQuads } from './feet';
 import {
   chase,
   floorOf,
@@ -20,9 +21,9 @@ import {
   sulk,
   type Timed,
   TO_DOOR,
-} from './dancing-one-numbers';
-import { asOne, title, titleWritten } from './dancing-one-once';
-import { mirrors, overhead, shutIn } from './dancing-one-places';
+} from './numbers';
+import { asOne, title, titleWritten } from './once';
+import { mirrors, overhead, shutIn } from './places';
 import {
   type Body,
   bodyBetween,
@@ -31,7 +32,7 @@ import {
   feetBetween,
   feetOn,
   moved,
-} from './dancing-one-pose';
+} from './pose';
 import {
   dancing,
   diceOf,
@@ -39,9 +40,8 @@ import {
   RINGS_FOR,
   type Struck,
   walking,
-} from './dancing-one-steps';
-import { titleQuads } from './dancing-one-title';
-import type { CreatureAct } from './scene';
+} from './steps';
+import { titleQuads } from './title';
 
 /** Seconds a number takes, about, and of those the walk to where it starts. */
 const NUMBER = 92;
@@ -261,9 +261,9 @@ export const dancingOne: CreatureAct = ({
   setting: { room },
   spot,
   night,
-  since,
-  left,
-  out,
+  sinceDusk: since,
+  untilDawn: left,
+  offPaper: out,
   epochMs,
 }) => {
   if (out <= 0) return NOTHING;

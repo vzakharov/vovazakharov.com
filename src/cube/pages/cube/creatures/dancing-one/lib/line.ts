@@ -12,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 import { bar, type Made, panel } from '@/cube/features/happenings';
 
-import { PIXEL, type Placing } from './dancing-one-pose';
+import { PIXEL, type Placing } from './pose';
 
 /** The two pens of the sheet, and the paper it is all still made of, tinged by the pen that goes round it. */
 export const GREEN_PEN: Made = { stuff: 'fabric', tint: 0x1f_52_12 };

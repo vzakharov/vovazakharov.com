@@ -21,10 +21,10 @@ import {
 import { furnish, pinSpotIn } from '@/cube/features/decor';
 import { CREATURES } from '@/cube/features/happenings';
 
-import type { NightScene } from './scene';
+import type { NightScene } from '../../scene';
+import { stanceOn } from './ground';
+import { nightOf } from './night';
 import { afootIn, beatOf, sidelong } from './sidelong';
-import { stanceOn } from './sidelong-ground';
-import { nightOf } from './sidelong-night';
 
 const creature = CREATURES.find(({ name }) => name === 'sidelong');
 if (creature === undefined) throw new Error('It is not in the list');
@@ -48,9 +48,9 @@ const FALLS = 1_798_200_000;
 const at = (since: number, night = 0): NightScene => ({
   creature,
   night,
-  since,
-  left: LASTS - since,
-  out: Math.min(1, since / 24, (LASTS - since) / 24),
+  sinceDusk: since,
+  untilDawn: LASTS - since,
+  offPaper: Math.min(1, since / 24, (LASTS - since) / 24),
   epochMs: (FALLS + since) * 1000,
   setting,
   spot,

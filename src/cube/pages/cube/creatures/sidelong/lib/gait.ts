@@ -2,8 +2,8 @@ import { clamp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import { minus, plus, times, type Vec3 } from '@/cube/entities/world';
 
-import { ankleOf, type Foot, PIXEL, type WalkingLeg } from './sidelong-body';
-import { FOOT_OF_IT, LEGS } from './sidelong-drawn';
+import { type Foot, legEnd, PIXEL_OUT, type WalkingLeg } from './body';
+import { DRAWN_LEGS, FOOT_OF_IT } from './drawn';
 import {
   besideIt,
   type Frame,
@@ -13,8 +13,8 @@ import {
   stanceOn,
   standingAt,
   type Track,
-} from './sidelong-ground';
-import { EASES, MARKING, STEP_LONG } from './sidelong-night';
+} from './ground';
+import { EASES, MARKING, STEP_LONG } from './night';
 
 type Feet = Record<WalkingLeg, Foot>;
 
@@ -27,14 +27,14 @@ const eachFoot = (of: (leg: WalkingLeg) => Foot): Feet => ({
 
 /** Where a foot stands beside the middle of it, to its right and before it, and how far its toe goes on, in room sides. */
 function restOf(leg: WalkingLeg) {
-  const [right, down, front] = ankleOf(LEGS[leg]);
-  const [toe, tip] = LEGS[leg].toe;
+  const [right, down, front] = legEnd(DRAWN_LEGS[leg]);
+  const [toe, tip] = DRAWN_LEGS[leg].toe;
   return {
-    right: (right - FOOT_OF_IT[0]) * PIXEL,
-    up: (FOOT_OF_IT[1] - down) * PIXEL,
-    front: front * PIXEL,
-    toe: (toe - right) * PIXEL,
-    tip: (down - tip) * PIXEL,
+    right: (right - FOOT_OF_IT[0]) * PIXEL_OUT,
+    up: (FOOT_OF_IT[1] - down) * PIXEL_OUT,
+    front: front * PIXEL_OUT,
+    toe: (toe - right) * PIXEL_OUT,
+    tip: (down - tip) * PIXEL_OUT,
   };
 }
 

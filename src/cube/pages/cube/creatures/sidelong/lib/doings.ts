@@ -5,10 +5,10 @@ import type { Loud } from '@/sound/shared/signal';
 import type { RoomCue } from '@/cube/shared/lib/acoustics';
 import type { Vec3 } from '@/cube/entities/world';
 
-import type { Reach } from './sidelong-body';
-import type { Held } from './sidelong-ground';
-import type { Bearing } from './sidelong-head';
-import type { Doing } from './sidelong-night';
+import type { Reach } from './body';
+import type { Held } from './ground';
+import type { Bearing } from './head';
+import type { Doing } from './night';
 
 /** How it holds itself: what differs from standing there as it is drawn. */
 export type Manner = Partial<

@@ -1,3 +1,5 @@
+import type { Span } from '@/arcade/shared/glass';
+
 import {
   dot,
   forward,
@@ -13,9 +15,6 @@ const HALF = 0.85;
 
 /** Where the light of a sketch comes from. */
 const LIT_FROM: Vec3 = [0.36, 0.86, 0.36];
-
-/** A sketch's size, in pixels. */
-type Size = { wide: number; tall: number };
 
 /** The way from a point of the room to the frame of the eye `pose`: to its right, up, and ahead of it. */
 function seenBy({ u, v, eyeAbove, yaw, elevation }: Pose) {
@@ -54,7 +53,7 @@ const byte = (paint: number, shift: number, light: number): number =>
 function faces(
   quads: readonly Quad[],
   pose: Pose,
-  { wide, tall }: Size,
+  { wide, tall }: Span,
   isStill: boolean,
 ): string {
   const seen = seenBy(pose);
@@ -92,6 +91,6 @@ function faces(
 export const sketched = (
   pose: Pose,
   { still, moving }: Record<'still' | 'moving', readonly Quad[]>,
-  size: Size,
+  size: Span,
 ): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size.wide)}" height="${String(size.tall)}" style="background:#e9e7df;display:block">${faces(still, pose, size, true)}${faces(moving, pose, size, false)}</svg>`;
