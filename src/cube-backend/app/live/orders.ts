@@ -152,14 +152,14 @@ async function lighting(
     if (typeof receipt === 'string') return receipt;
     write({ about: 'mannequin', room: key, beat: null, receipt });
     const { beat, chance } = standing;
-    const [u, , v] = mannequinFeet(chance);
+    const [u, , v] = mannequinFeet(setting, chance);
     const feet = {
       room: key,
       u,
       v,
       eyeAbove: EYE_HEIGHT,
       scale: 1,
-      yaw: mannequinYaw(room, chance, portal),
+      yaw: mannequinYaw(setting, chance, portal),
     };
     ignite({ room, beat, feet, by: account }, epochMs);
     return null;

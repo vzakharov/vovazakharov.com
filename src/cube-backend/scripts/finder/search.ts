@@ -195,10 +195,10 @@ function fitted(
   const [plan, find] = [standingIn(setting, now), lyingIn(setting)];
   if (plan === null || find === null) return null;
   looked.finds += 1;
-  const [u, , v] = mannequinFeet(plan.chance);
+  const [u, , v] = mannequinFeet(setting, plan.chance);
   const stance = standBefore(setting, themeOf(room.n).decor, find, { u, v });
   if (stance === null) return null;
-  const stretch = stretchOf(senses, { room, plan }, now);
+  const stretch = stretchOf(senses, { setting, plan }, now);
   if (stretch === null) return null;
   return { ...stretch, room, ...pick(find, 'as', 'matches'), stance };
 }

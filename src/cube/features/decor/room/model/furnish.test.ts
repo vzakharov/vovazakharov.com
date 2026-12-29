@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
+import type { Sides } from '@/cube/shared/lib/sides';
 import { type Thing, THINGS } from '@/cube/shared/lib/thing';
 import {
   CORNER_AT,
@@ -13,6 +13,7 @@ import {
   squareWalls,
   turnedCorner,
 } from '@/cube/entities/world';
+import { slantedWalls, without } from '@/cube/entities/world/index.test-only';
 
 import { CABINETS } from '../../cabinet';
 import {
@@ -76,14 +77,6 @@ const SQUARE: readonly Setting[] = WALLINGS.flatMap((closed, walling) =>
   ),
 );
 
-/** `sides` with the one numbered `side` false. */
-const without = (sides: Sides, side: number): Sides => [
-  sides[0] && side !== 0,
-  sides[1] && side !== 1,
-  sides[2] && side !== 2,
-  sides[3] && side !== 3,
-];
-
 /** Rooms with a slanted wall across the one corner between two closed sides, and with half of a wall gone. */
 const SLANTED: readonly Setting[] = SQUARE.flatMap((setting) => {
   const { closed, doors, hole } = setting;
@@ -91,20 +84,14 @@ const SLANTED: readonly Setting[] = SQUARE.flatMap((setting) => {
   return CORNERS.filter(
     (corner) => closed[corner] && closed[turnedCorner(corner, 1)],
   ).flatMap((corner) => {
-    const lefts = without(closed, turnedCorner(corner, 1));
     const { u, v } = CORNER_AT[corner];
     const isHoled = hole !== null && hole.qx === u && hole.qy === v;
     return [
-      ...(isHoled
-        ? []
-        : [
-            {
-              ...setting,
-              halves: [lefts, without(closed, corner)] as const,
-              cuts: sidesBy((one) => one === corner),
-            },
-          ]),
-      { ...setting, halves: [lefts, closed] as const },
+      ...(isHoled ? [] : [{ ...setting, ...slantedWalls(closed, corner) }]),
+      {
+        ...setting,
+        halves: [without(closed, turnedCorner(corner, 1)), closed] as const,
+      },
     ];
   });
 });

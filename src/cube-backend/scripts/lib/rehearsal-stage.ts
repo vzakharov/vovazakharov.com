@@ -73,12 +73,13 @@ export async function ignited(
       const [here, later] = [0, 90].map((seconds) =>
         mannequinIn(setting, FLOOR, worldNow() / 1000 + seconds, new Map()),
       );
-      return later === null ? null : (here ?? null);
+      return here === null || here === undefined || later === null
+        ? null
+        : mannequinFeet(setting, here.chance);
     },
     turn,
   );
-  const { room, found } = mannequin;
-  const at = eyeBy(room, mannequinFeet(found.chance), 0.18);
+  const at = eyeBy(mannequin.room, mannequin.found, 0.18);
   await page.standAt(at);
   await page.press('Digit1');
   await until(worldNow() + 1000);

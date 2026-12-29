@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { ROOM_DOORWAY } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
+import type { Sides } from '@/cube/shared/lib/sides';
 import {
   CORNER_AT,
   CORNERS,
@@ -18,6 +18,7 @@ import {
   traits,
   type Vec3,
 } from '@/cube/entities/world';
+import { slantedWalls, without } from '@/cube/entities/world/index.test-only';
 
 import { type Bounds, boxed, overlap } from './bounds';
 import { clearZones, shelfSpot } from './clear';
@@ -78,9 +79,6 @@ describe('shelfSpot', () => {
 
 const isIn = (zones: readonly Bounds[], at: Vec3): boolean =>
   zones.some((zone) => overlap(boxed(at, at), zone));
-
-/** Every side but the one numbered `at`. */
-const without = (at: number): Sides => sidesBy((side) => side !== at);
 
 /** What stays clear of a room of four walls whose left halves and right halves are these. */
 const halved = (left: Sides, right: Sides): Bounds[] =>
@@ -172,8 +170,7 @@ describe('a slanted wall', () => {
     for (const corner of CORNERS) {
       const zones = clearZones({
         ...shutRoom(HOLED, NO_DOORS),
-        halves: [without((corner + 1) % 4), without(corner)],
-        cuts: sidesBy((at) => at === corner),
+        ...slantedWalls(SHUT, corner),
       });
       const { u, v } = CORNER_AT[corner];
       const [past, touching, before] = [0.98, 0.52, 0.45].map((share) =>
@@ -184,10 +181,10 @@ describe('a slanted wall', () => {
   });
 
   it('leaves the way clear through the half of a wall that is gone', () => {
-    const eastLeft = halved(without(0), SHUT);
+    const eastLeft = halved(without(SHUT, 0), SHUT);
     assert.ok(isIn(eastLeft, [0.8, 0.01, 0.2]));
     assert.ok(!isIn(eastLeft, [0.8, 0.01, 0.8]));
-    const westRight = halved(SHUT, without(2));
+    const westRight = halved(SHUT, without(SHUT, 2));
     assert.ok(isIn(westRight, [0.2, 0.01, 0.2]));
     assert.ok(!isIn(westRight, [0.2, 0.01, 0.8]));
   });

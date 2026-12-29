@@ -17,6 +17,7 @@ export {
   HALVES,
   isAcross,
   isPast,
+  offSlant,
   onItsFloor,
   outOfWalls,
   roomAcross,

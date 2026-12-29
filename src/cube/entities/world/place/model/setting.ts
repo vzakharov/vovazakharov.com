@@ -10,6 +10,7 @@ import {
   wallAcross,
 } from '../../room';
 import {
+  cornerPoint,
   doorSides,
   halfAt,
   type Laid,
@@ -37,13 +38,18 @@ export type WallsIn = {
    * side `c` and the one after it. Past the wall the floor is not the room's.
    */
   cuts: Sides;
+  /** Which of its corners no wall ends at any more, and so no pillar stands at. */
+  bare: Sides;
 };
+
+const NONE: Sides = [false, false, false, false];
 
 /** Those of a room closed on the sides `closed` that no slanted wall touches. */
 export const squareWalls = (closed: Sides): WallsIn => ({
   closed,
   halves: [closed, closed],
-  cuts: [false, false, false, false],
+  cuts: NONE,
+  bare: NONE,
 });
 
 /**
@@ -101,7 +107,8 @@ export function wallsIn(walls: Walls, room: Room): WallsIn {
         slants.stands(wall, halfAt(side, corner))
       );
     });
-  return { closed, halves: [ending(3), ending(0)], cuts };
+  const bare = sidesBy((corner) => slants.isBare(cornerPoint(room, corner)));
+  return { closed, halves: [ending(3), ending(0)], cuts, bare };
 }
 
 export const settingOf = (

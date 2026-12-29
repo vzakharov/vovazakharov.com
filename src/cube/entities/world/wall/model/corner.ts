@@ -121,6 +121,24 @@ export function onItsFloor(slants: Slants, at: Spotted): Spotted {
   return { n, x, y, u: at.u + east, v: at.v + south };
 }
 
+/** `at`, a place in a room, brought straight out from the slanted wall across `corner` where it is less than `clear` room sides before it. */
+export function offSlant<At extends InRoom>(
+  at: At,
+  corner: Corner,
+  clear: number,
+): At {
+  if (!isPast(at, corner, clear)) return at;
+  const { u, v } = CORNER_AT[corner];
+  const short =
+    0.5 + clear * Math.SQRT2 - Math.abs(at.u - u) - Math.abs(at.v - v);
+  const [east, south] = [1 - 2 * u, 1 - 2 * v];
+  return {
+    ...at,
+    u: at.u + (east * short) / 2,
+    v: at.v + (south * short) / 2,
+  };
+}
+
 /**
  * `at` where a body can walk from: one that a slanted wall has walled in comes
  * out in front of it, `clear` room sides off.
@@ -133,14 +151,5 @@ export function outOfWalls<P extends Spotted>(
   const cut = cutsOf(at).find(
     ({ corner, beyond }) => beyond === null && isPast(at, corner, clear),
   );
-  if (cut === undefined) return at;
-  const { u, v } = CORNER_AT[cut.corner];
-  const short =
-    0.5 + clear * Math.SQRT2 - Math.abs(at.u - u) - Math.abs(at.v - v);
-  const [east, south] = [1 - 2 * u, 1 - 2 * v];
-  return {
-    ...at,
-    u: at.u + (east * short) / 2,
-    v: at.v + (south * short) / 2,
-  };
+  return cut === undefined ? at : offSlant(at, cut.corner, clear);
 }

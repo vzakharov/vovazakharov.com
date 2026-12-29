@@ -75,7 +75,7 @@ function firstWith(rooms: Iterable<Room>): Found {
         return {
           room,
           came: plan.sinceEpoch,
-          feet: mannequinFeet(plan.chance),
+          feet: mannequinFeet(setting, plan.chance),
         };
       }
     }

@@ -52,8 +52,8 @@ describe('wallsIn', () => {
   it('is square where the floor has no slanted walls', () => {
     const straight = { ...walls, slants: STRAIGHT };
     for (const at of rooms) {
-      const { closed, halves, cuts } = wallsIn(straight, at);
-      assert.deepEqual({ closed, halves, cuts }, squareWalls(closed));
+      const walled = wallsIn(straight, at);
+      assert.deepEqual(walled, squareWalls(walled.closed));
     }
   });
 

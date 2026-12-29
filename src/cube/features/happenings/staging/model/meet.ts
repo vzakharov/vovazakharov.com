@@ -77,7 +77,7 @@ export function mannequinMet(
   const age = epochNow - plan.sinceEpoch;
   const { quads } = mannequin({ ...plan, setting, n, age, portalNear });
   if (quads.length === 0) return null;
-  const [x, , z] = mannequinFeet(plan.chance);
+  const [x, , z] = mannequinFeet(setting, plan.chance);
   const [from, middle]: [Vec3, Vec3] = [
     [u, CHEST, v],
     [x, CHEST, z],

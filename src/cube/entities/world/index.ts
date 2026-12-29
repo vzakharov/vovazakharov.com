@@ -227,6 +227,7 @@ export {
   leafLine,
   maintenanceOf,
   mazeDoored,
+  offSlant,
   onItsFloor,
   OPENINGS,
   opens,
