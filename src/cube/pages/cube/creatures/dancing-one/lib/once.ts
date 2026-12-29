@@ -1,16 +1,9 @@
-import { clamp01 } from '@/scene/shared/lib/ease';
+import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 
 import { FEET_PIXEL } from './feet';
 import { type Number, swaying, taps, TO_DOOR } from './numbers';
 import { bodyOn, feetBetween, feetOn, moved, PIXEL } from './pose';
-import {
-  dancing,
-  during,
-  easing,
-  type Stepped,
-  TAP_EVERY,
-  walking,
-} from './steps';
+import { dancing, during, type Stepped, TAP_EVERY, walking } from './steps';
 import { penAt } from './title';
 
 /** How far out of its own stance each foot stands to be under a trouser leg, and how high that lifts the trousers. */
@@ -26,12 +19,12 @@ export const asOne: Number = ({ sec: t, outOf: lasts, throws }) => {
     return at > 8 && at < ends ? throws.step(beat) : null;
   };
   const isUnder = t > 5.5 && t < leaves;
-  const going = easing(t, 9, 14) * (1 - easing(t, ends - 4, ends));
+  const going = smoothstep(9, 14, t) * (1 - smoothstep(ends - 4, ends, t));
   const way = 2 * Math.PI * ((t - 9) / 22);
   // As many whole turns as there is time for, so that it ends as it began.
   const turning = clamp01((t - 12) / (ends - 14));
   const turnAt = turning * Math.round((ends - 14) / 9);
-  const spun = Math.floor(turnAt) + easing(turnAt % 1, 0.62, 1);
+  const spun = Math.floor(turnAt) + smoothstep(0.62, 1, turnAt % 1);
   const bows = during(t, [lasts - 5, lasts - 4, lasts - 3, lasts - 1.5]);
   const stand = {
     u: 0.5 + 0.13 * Math.sin(way) * going,
@@ -66,7 +59,7 @@ export const asOne: Number = ({ sec: t, outOf: lasts, throws }) => {
     rightAside: WORN.aside * worn,
   });
   const away =
-    t < lasts / 2 ? 1 - easing(t, 1, 5) : easing(t, leaves, leaves + 2);
+    t < lasts / 2 ? 1 - smoothstep(1, 5, t) : smoothstep(leaves, leaves + 2, t);
   const feet = moved(
     feetBetween(under, feetOn(front, { dip: 90 * bows }), away),
     limbs,

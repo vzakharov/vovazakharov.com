@@ -49,7 +49,7 @@ const cut = (points: readonly Vec3[]): Vec3[] =>
 const byte = (paint: number, shift: number, light: number): number =>
   Math.min(255, Math.round(((paint >> shift) & 0xff) * light));
 
-/** The faces of `quads`, the farthest first: flat polygons, or outlines alone of what `isStill`. */
+/** The faces of `quads`, the farthest first: flat polygons of those that look the eye's way, as the page has them, or outlines alone of what `isStill`. */
 function faces(
   quads: readonly Quad[],
   pose: Pose,
@@ -59,6 +59,11 @@ function faces(
   const seen = seenBy(pose);
   const scale = wide / 2 / HALF;
   return quads
+    .filter(
+      ({ corners: [corner], normal }) =>
+        isStill ||
+        dot(minus(corner, [pose.u, pose.eyeAbove, pose.v]), normal) < 0,
+    )
     .map(({ corners, normal, paint = 0xb0_b0_a8 }) => {
       const points = corners.map((corner) => seen(corner));
       const depth = points.reduce((sum, point) => sum + point[2], 0);

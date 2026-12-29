@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { clamp01, lerp } from '@/scene/shared/lib/ease';
+import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { onBody } from './body';
 import {
@@ -16,7 +16,6 @@ import { bodyOn, type Feet, feetOn, moved, yawBetween } from './pose';
 import {
   dancing,
   during,
-  easing,
   type Stepped,
   type Struck,
   summed,
@@ -47,13 +46,13 @@ export const shutIn: Number = ({ sec: t, throws }) => {
   const answers = beatsOf(ANSWERS);
 
   // In under the door, bent double, and out of sight on the pan when it looks.
-  const [inside, turned] = [easing(t, 2, 5), easing(t, 5, 6.5)];
+  const [inside, turned] = [smoothstep(2, 5, t), smoothstep(5, 6.5, t)];
   const [onPan, offPan] = [
     clamp01((t - gives) / 0.7),
     clamp01((t - gives - 19) / 0.7),
   ];
-  const out = easing(t, gives + 21, gives + 25);
-  const round = easing(t, gives + 25, gives + 29);
+  const out = smoothstep(gives + 21, gives + 25, t);
+  const round = smoothstep(gives + 25, gives + 29, t);
   const isDone = t > gives + 31.5;
   const ducks =
     during(t, [1, 2.4, 4.4, 5.6]) +
@@ -76,7 +75,7 @@ export const shutIn: Number = ({ sec: t, throws }) => {
       yaw: yawBetween(
         yawBetween(TO_STALL, TO_DOOR, turned),
         TO_STALL,
-        easing(t, gives + 29, gives + 31),
+        smoothstep(gives + 29, gives + 31, t),
       ),
     },
     { dip: 118 * ducks },
@@ -103,7 +102,7 @@ export const shutIn: Number = ({ sec: t, throws }) => {
     gives + 14.6,
     gives + 15.4,
   ]);
-  const leaves = easing(t, gives + 15.5, gives + 20);
+  const leaves = smoothstep(gives + 15.5, gives + 20, t);
   const starts = during(t, [
     gives + 31.5,
     gives + 31.7,
@@ -113,12 +112,12 @@ export const shutIn: Number = ({ sec: t, throws }) => {
   const body = moved(
     bodyOn(
       {
-        u: lerp(lerp(0.5, SHUT.u + ASIDE, easing(t, 6, 12)), 0.56, leaves),
-        v: lerp(lerp(0.42, 0.535, easing(t, 6, 12)), 0.5, leaves),
+        u: lerp(lerp(0.5, SHUT.u + ASIDE, smoothstep(6, 12, t)), 0.56, leaves),
+        v: lerp(lerp(0.42, 0.535, smoothstep(6, 12, t)), 0.5, leaves),
         yaw: yawBetween(
           TO_STALL,
           TO_DOOR + 0.4,
-          easing(t, gives + 16, gives + 20),
+          smoothstep(gives + 16, gives + 20, t),
         ),
       },
       {
@@ -238,7 +237,7 @@ export const mirrors: Number = ({
     during(now, [4, 5.5, 6.1, 7.5]),
   ];
   const bends = during(now, [7.5, 8.7, 8.8, 9.6]);
-  const spun = easing(now, 9, 11.4);
+  const spun = smoothstep(9, 11.4, now);
   const topples = falls ? during(now, [11, 11.6, 12, 14]) : 0;
   const proud = falls ? 0 : during(now, [11.4, 12.2, 14.5, 16]);
   const claps = falls ? 0 : during(now, [11.8, 12, 14.4, 14.8]);

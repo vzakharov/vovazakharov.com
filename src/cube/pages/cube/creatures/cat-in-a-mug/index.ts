@@ -1,0 +1,1 @@
+export { catInAMug } from './whole';

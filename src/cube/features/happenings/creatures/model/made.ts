@@ -33,4 +33,12 @@ export const CREATURES: readonly Creature[] = [
     whatItIs:
       'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
   },
+  {
+    name: 'cat-in-a-mug',
+    restroom: '22/36/25',
+    pinnedAt: 1_798_190_325_888,
+    hangsIn: 'preview',
+    whatItIs:
+      'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
+  },
 ];

@@ -1,4 +1,4 @@
-import { clamp01, lerp } from '@/scene/shared/lib/ease';
+import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import type { Vec3 } from '@/cube/entities/world';
 
@@ -16,7 +16,6 @@ import {
   dancing,
   type Dice,
   during,
-  easing,
   landed,
   type Stepped,
   type Struck,
@@ -155,9 +154,9 @@ const PUFFED = 6;
 /** A chase: it is after its feet with both sleeves out, till they turn and are after it. */
 export const chase: Number = ({ sec: t, throws }) => {
   const back = CHASED + PUFFED;
-  const run = easing(t, 0, CHASED) - easing(t, back, back + CHASED);
+  const run = smoothstep(0, CHASED, t) - smoothstep(back, back + CHASED, t);
   const angle = 2 * Math.PI * LAPS * run - 0.6;
-  const about = Math.PI * easing(t, back - 3.5, back - 1);
+  const about = Math.PI * smoothstep(back - 3.5, back - 1, t);
   const onRing = ([east, south]: readonly [number, number], ahead: number) => {
     const [cos, sin] = [Math.cos(angle + ahead), Math.sin(angle + ahead)];
     return {
@@ -180,7 +179,7 @@ export const chase: Number = ({ sec: t, throws }) => {
     during(t, [over - 1, over + 1, over + 6, over + 9]);
   const pants = puffing * (0.5 + 0.5 * Math.sin(t * 7));
   const [chasing, fleeing] = [
-    1 - easing(t, CHASED - 2, CHASED),
+    1 - smoothstep(CHASED - 2, CHASED, t),
     during(t, [back - 1, back + 1, over - 2, over]),
   ];
   const feet = moved(
@@ -219,9 +218,9 @@ export const sulk: Number = ({ sec: t, throws }) => {
     { u: 0.5, v: 0.28 },
     { u: at.u + way * 0.15, v: at.v - 0.05 },
   ];
-  const comes = easing(t, 27, 32);
+  const comes = smoothstep(27, 32, t);
   const toIt = way === 1 ? Math.PI : 0;
-  const up = easing(t, 48, 66);
+  const up = smoothstep(48, 66, t);
   const isGlad = t > 68;
   const steps = (beat: number): Stepped | null => {
     const now = beat * TAP_EVERY;
@@ -242,22 +241,22 @@ export const sulk: Number = ({ sec: t, throws }) => {
     feetOn({
       u: lerp(far.u, near.u, comes),
       v: lerp(far.v, near.v, comes),
-      yaw: yawBetween(TO_DOOR, toIt, easing(t, 23, 26)),
+      yaw: yawBetween(TO_DOOR, toIt, smoothstep(23, 26, t)),
     }),
     { ...dancing(steps, t), rightAhead: 110 * nudge, rightUp: 26 * nudge },
   );
   const beaten = Math.sin((Math.PI * t) / TAP_EVERY) ** 2;
-  const heap = easing(t, 0, 6) * (1 - up);
+  const heap = smoothstep(0, 6, t) * (1 - up);
   const body = bodyBetween(
     bodyOn(at, {
       ...swaying(t),
-      rightSleeve: -0.55 + 1.05 * easing(t, 66, 69),
+      rightSleeve: -0.55 + 1.05 * smoothstep(66, 69, t),
     }),
     bodyOn(at, {
       crumple: 0.86,
       leftSleeve: 0.12,
       rightSleeve: -1.1,
-      nod: 0.75 - 0.25 * easing(t, 46, 50) * beaten,
+      nod: 0.75 - 0.25 * smoothstep(46, 50, t) * beaten,
       lean: 0.14 * way * -1,
     }),
     heap,

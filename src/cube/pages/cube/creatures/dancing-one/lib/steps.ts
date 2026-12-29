@@ -1,4 +1,4 @@
-import { smooth } from '@/scene/shared/lib/ease';
+import { smoothstep } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
@@ -153,15 +153,11 @@ export function landed(
   });
 }
 
-/** 0 before `from`, 1 after `to`, eased between. */
-export const easing = (t: number, from: number, to: number): number =>
-  smooth((t - from) / (to - from));
-
 /** 1 between the times `[on, full, less, off]`, eased up to it and down from it. */
 export const during = (
   t: number,
   [on, full, less, off]: readonly [number, number, number, number],
-): number => easing(t, on, full) * (1 - easing(t, less, off));
+): number => smoothstep(on, full, t) * (1 - smoothstep(less, off, t));
 
 /** What `of` makes of each of `times`, all together. */
 export function summed(

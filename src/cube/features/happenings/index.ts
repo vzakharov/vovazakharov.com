@@ -40,7 +40,6 @@ export {
   heading,
   type Made,
   panel,
-  tilted,
   type Turn,
   turned,
 } from './solid';

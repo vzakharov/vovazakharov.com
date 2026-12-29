@@ -4,6 +4,7 @@ import { roomKey } from '@/cube/entities/world';
 import type { RestroomClock } from '@/cube/features/decor';
 import { type Happening, NOTHING, outingOf } from '@/cube/features/happenings';
 
+import { catInAMug } from '../../cat-in-a-mug';
 import { dancingOne } from '../../dancing-one';
 import type { CreatureAct, SheetThere } from '../../scene';
 import { sidelong } from '../../sidelong';
@@ -12,6 +13,7 @@ import { sidelong } from '../../sidelong';
 const CAST: Readonly<Record<string, CreatureAct>> = {
   sidelong,
   'dancing-one': dancingOne,
+  'cat-in-a-mug': catInAMug,
 };
 
 /** A restroom a creature may be out in: as it stands, by what clock, and where its sheet hangs. */
