@@ -4,27 +4,16 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Quad, WALL_HALF } from '@/cube/entities/world';
 
 import {
-<<<<<<< HEAD
-  type Bounds,
-  column,
-  overlap,
-  type RoomSide,
-  turnedBounds,
-} from '../../place';
-
-=======
   againstWall,
   type Bounds,
   carriedQuads,
   column,
   overlap,
-  turned,
+  type RoomSide,
+  turnedBounds,
   unhidden,
 } from '../../place';
 
-/** A wall of a room, by its side: 0 east, 1 south, 2 west, 3 north. */
-type RoomSide = 0 | 1 | 2 | 3;
->>>>>>> origin/main
 const ROOM_SIDES = [0, 1, 2, 3] as const satisfies readonly RoomSide[];
 
 /** Something on one of a room's walls. */

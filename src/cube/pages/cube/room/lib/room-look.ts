@@ -18,21 +18,8 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
-<<<<<<< HEAD
-import type { RoomLook } from '../../mesh';
-import { roomBy, wallsAbout } from './walls-about';
-
-/** How many low bits of a room's place a vertex carries on each axis. */
-const CELL_BITS = 6n;
-const CELL_MASK = (1n << CELL_BITS) - 1n;
-
-/**
- * The place of a room on its floor as a vertex holds it: the low bits of its
- * column, then of its row a byte up. A pattern drawn across rooms repeats
- * every 64 of them, farther than an eye sees.
- */
-export const cellOf = ({ x, y }: Room): number =>
-  Number(x & CELL_MASK) | (Number(y & CELL_MASK) << 8);
+import { cellOf, type RoomLook } from '../../mesh';
+import { roomFrom, wallsAbout } from './walls-about';
 
 /**
  * What of the floor around a room is its suite's, as a vertex holds it: by
@@ -60,14 +47,6 @@ function boughtBits(room: Room, { slants }: Laid, lots: Lots): number {
     (isViewers(lots, key) ? OWN_BIT : 0)
   );
 }
-=======
-import { cellOf, type RoomLook } from '../../mesh';
-import { roomStateOf } from './room-state';
-
-/** Which of the rooms around one are its suite's, as a vertex holds it: by side, then by corner. */
-const joinedBits = ({ beside, across }: Joined): number =>
-  bitsOf(beside) | (bitsOf(across) << 4);
->>>>>>> origin/main
 
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
@@ -93,7 +72,7 @@ export function roomLooks(
       ...wallWords(wallsAbout(room, walls)),
       seed: grain,
       flags: roomFlags({
-        isLit: (east, south) => isLit(roomBy(room, east, south)),
+        isLit: (east, south) => isLit(roomFrom(room, east, south)),
         scheme: walls.isRestroom(room) ? schemeNumber(grain) : null,
       }),
       cell: cellOf(room) | (boughtBits(room, walls, lots) << 16),

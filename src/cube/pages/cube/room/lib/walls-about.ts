@@ -12,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 
 /** The room `east` and `south` rooms from `room`, on its floor or off it. */
-export const roomBy = (
+export const roomFrom = (
   { n, x, y }: Room,
   east: number,
   south: number,
@@ -26,11 +26,11 @@ export function wallsAbout(room: Room, walls: Laid): WallsAround {
     !opens(walls, wall, wall.isEast ? east : south) && stands(wall, half);
   return {
     standsEast: (by, down, half) =>
-      isWall({ ...roomBy(room, by, down), isEast: true }, half),
+      isWall({ ...roomFrom(room, by, down), isEast: true }, half),
     standsSouth: (by, down, half) =>
-      isWall({ ...roomBy(room, by, down), isEast: false }, half),
+      isWall({ ...roomFrom(room, by, down), isEast: false }, half),
     slant: (by, down) => {
-      const at = roomBy(room, by, down);
+      const at = roomFrom(room, by, down);
       const [cut] = cutsOf(at);
       if (cut === undefined) return null;
       const { corner, beyond } = cut;

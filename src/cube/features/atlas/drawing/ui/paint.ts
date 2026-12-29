@@ -13,6 +13,7 @@ import {
 import { fitted, type Palette, paletteOf } from '../../canvas';
 import {
   type Atlas,
+  floorPlan,
   type Known,
   type Laying,
   type MapView,
@@ -29,11 +30,8 @@ import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
 import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
-<<<<<<< HEAD
 import { type MazeToDraw, mazeToDraw } from '../model/planted-maze';
-=======
 import { restroomsOn } from '../model/restrooms';
->>>>>>> origin/main
 import {
   isLeftTo,
   openedAs,
@@ -94,19 +92,10 @@ function paint(
   context.fillStyle = palette.fog;
   context.fillRect(0, 0, size.width, size.height);
   context.globalCompositeOperation = 'source-over';
-<<<<<<< HEAD
-  const isCharted = (room: Cell): boolean => {
-    const key = placeOf(room);
-    if (isDots) return known.rooms.has(key);
-    return shownAs(view.n, known, key, standsAt) !== null;
-  };
+  const isCharted = chartedIn(known, view, standsAt);
   const aslantAt = isDots ? () => UNSLANTED : boughtAslantAt;
   const lines = bordersOf(bought, view, size, isCharted, aslantAt);
   borders(context, lines, palette);
-=======
-  const isCharted = chartedIn(known, view, standsAt);
-  borders(context, bordersOf(bought, view, size, isCharted), palette);
->>>>>>> origin/main
   glyphs(context, marks, palette);
   if (players === null) return;
   const { pose, walkers, sees } = players;
@@ -291,8 +280,8 @@ export function drawingOf(
     const ends = endsOn(view.n, known);
     const left = doneOn(view.n);
     const { isRestroom } = floorPlan;
-    const restrooms = restroomsOn(known, standsAt, isRestroom).filter(
-      chartedIn(known, view, standsAt),
+    const restrooms = restroomsOn(known, maze.standsAt, isRestroom).filter(
+      chartedIn(known, view, maze.standsAt),
     );
     paint(
       context,

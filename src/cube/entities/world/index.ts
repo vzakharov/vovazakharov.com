@@ -48,14 +48,7 @@ export {
   arrivedOn,
   boardFacets,
   type BoardShape,
-<<<<<<< HEAD
-=======
   calledAs,
-  closedSides,
-  descend,
-  DROP,
-  type Eastward,
->>>>>>> origin/main
   endsOf,
   faces,
   firstPortal,
@@ -202,16 +195,13 @@ export {
   beyondOf,
   boughtFirst,
   carried,
-<<<<<<< HEAD
   type Corner,
   CORNER_AT,
   CORNERS,
   type Cut,
   cutOn,
   cutPast,
-=======
   DAY_HOURS,
->>>>>>> origin/main
   decodeAddress,
   type Doored,
   doorFrame,
@@ -228,15 +218,12 @@ export {
   floorsOf,
   fromHole,
   fromOtherSide,
-<<<<<<< HEAD
+  furnishedRooms,
   type Gap,
   gapsOf,
   type Half,
   halfAt,
   HALVES,
-=======
-  furnishedRooms,
->>>>>>> origin/main
   type Hatched,
   holeMiddle,
   type HoleOf,

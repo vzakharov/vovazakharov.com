@@ -6,12 +6,7 @@ import {
   type Lots,
   maze,
   mazeDoored,
-<<<<<<< HEAD
-  restroomsOf,
-=======
-  opens,
   restroomsFrom,
->>>>>>> origin/main
   type Room,
   roomAt,
   traits,

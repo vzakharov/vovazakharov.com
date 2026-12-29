@@ -15,18 +15,8 @@ import {
   type WithQuads,
 } from '@/cube/entities/world';
 
-<<<<<<< HEAD
-import {
-  againstWall,
-  type Bounds,
-  carriedQuads,
-  type RoomSide,
-  unhidden,
-} from '../../place';
-=======
 import { clockCase } from '../../clock';
 import { againstWall, type Bounds, unhidden } from '../../place';
->>>>>>> origin/main
 import { RECIPES } from '../../things';
 import { shifted, toolsFor } from '../../tools';
 import {
@@ -39,11 +29,7 @@ import {
 import { stallsOf } from '../config/stalls';
 import type { HungThing } from './draws';
 import { restroomPlan } from './plan';
-<<<<<<< HEAD
-import { footprint, midwayOf } from './runs';
-=======
 import { footprint, hungOn, midwayOf, type OnWall } from './runs';
->>>>>>> origin/main
 
 /** What a restroom is fitted with, by name. */
 export type RestroomThing =

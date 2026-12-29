@@ -1,7 +1,7 @@
 /**
- * What stands between one room and the next, and what gets past it: doors,
- * openings, portals, the holes in the floors. How floors are laid out is
- * `maze`'s; where a portal leads, `portal`'s.
+ * What stands between one room and the next, slanted or straight, and what gets
+ * past it: doors, openings, portals, the holes in the floors. How floors are
+ * laid out is `maze`'s; where a portal leads, `portal`'s.
  */
 
 export {
@@ -101,8 +101,6 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { type Restroom, restroomsFrom } from './model/restroom';
 export {
-<<<<<<< HEAD
-=======
   DAY_HOURS,
   type RestroomPace,
   restroomPace,
@@ -111,8 +109,6 @@ export {
 } from './model/restroom-time';
 export {
   furnishedRooms,
-  opens,
->>>>>>> origin/main
   parent,
   ringsFrom,
   seenFrom,

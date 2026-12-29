@@ -9,11 +9,11 @@ import {
   stepped,
   STEPS,
 } from '../../room';
-<<<<<<< HEAD
 import type { Placed } from '../../setting';
 import {
   boughtFirst,
   type Doored,
+  furnishedRooms,
   type HoleOf,
   opens,
   STRAIGHT,
@@ -22,16 +22,6 @@ import {
   turnsIn,
   type View,
 } from '../../wall';
-import { walledRooms } from './geometry';
-=======
-import {
-  type Doored,
-  furnishedRooms,
-  type HoleOf,
-  type View,
-} from '../../wall';
-import type { Placed } from './frame';
->>>>>>> origin/main
 import { isLanding } from './landing';
 import {
   boardFacets,

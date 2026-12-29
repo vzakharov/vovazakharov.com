@@ -25,7 +25,6 @@ import {
   EXIT,
   isPortal,
   quarterAt,
-  restroomPlate,
   type Sides,
   type Slants,
   southKind,
@@ -63,9 +62,8 @@ const BOTH: Sides = { near: true, far: true };
 const SHUT = { angle: 0, toward: 1 } as const;
 
 /**
- * `doorway` as the eye at `eye` sees it: the cut, the plate beside it where it
- * is a restroom's, and the leaf shut in it unless `opened` is this wall, whose
- * leaf is the opener's to draw.
+ * `doorway` as the eye at `eye` sees it: the cut, and the leaf shut in it unless
+ * `opened` is this wall, whose leaf is the opener's to draw.
  */
 function doorSeen(
   eye: Room,
@@ -77,7 +75,6 @@ function doorSeen(
     sides === BOTH && (opened === null || !isSameWall(opened, doorway));
   return [
     ...doorwayWall(doorway, sides),
-    ...restroomPlate(doorway),
     ...(shut ? doorLeaf(doorway, SHUT) : []),
   ].flatMap((quad) => inPlace([quad], placed(eye, quad.room)));
 }
