@@ -1,0 +1,83 @@
+{
+  "total": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 175619,
+    "cacheReadTokens": 1353059,
+    "outputTokens": 12298,
+    "thinkingTokens": 4878,
+    "responses": 9,
+    "costUsd": 1.9216078
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T17:34:34.834Z",
+    "contextTokens": 111148,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 50766,
+      "cacheReadTokens": 162711,
+      "outputTokens": 1890,
+      "thinkingTokens": 381,
+      "responses": 2,
+      "costUsd": 0.4764942
+    }
+  },
+  "sessionId": "8dafb322-9484-5636-9464-6890bf918b3f",
+  "branch": "claude/intelligent-fermi-y5mwy5",
+  "cwd": "/home/user/vovazakharov.com/tmp/pr351",
+  "openingPrompt": "In vzakharov/vovazakharov.com, the cube's frontend (`src/cube`) and backend (`src/cube-backend`, which may import from `cube`) share one contract, `src/cube/sha…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzvsKFyj3GN2wrX7NgX",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T17:34:14.911Z",
+  "lastResponseAt": "2026-12-29T17:36:02.950Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 175619,
+    "cacheReadTokens": 1353059,
+    "outputTokens": 12298,
+    "thinkingTokens": 4878,
+    "responses": 9,
+    "costUsd": 1.9216078
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 21,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 175619,
+      "cacheReadTokens": 1353059,
+      "outputTokens": 12298,
+      "thinkingTokens": 4878,
+      "responses": 9,
+      "costUsd": 1.9216078
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 385,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
