@@ -72,9 +72,10 @@ scribbles of their own.
   of it takes 46 to 144 minutes, and its second hand goes round every few
   seconds. Some go backwards, one in seven on floor 20 and every other one at
   the bottom, and their nights come from the far end.
-- **A restroom may be behind any door**, and the map marks those whose door the player has opened. One dead end in a hundred is one,
-  whatever the floor, so that about one room in 470 is. The first four floors
-  have none, being small, and the fifth has one.
+- **A restroom may be behind any door**, and the map marks those whose door the
+  player has opened. One dead end in a hundred is one, whatever the floor, so
+  that about one room in 470 is. The first four floors have none, being small,
+  and the fifth has one.
 - **The drawing cries as the evening comes.** From two hours before nightfall by
   that clock something in it heaves against the paper, seldom at first and every
   dozen seconds or so towards the end, in a voice that has not settled whose it
@@ -150,12 +151,13 @@ Everything of the above that needs no creature.
 - **The paper**, `pages/cube/pinned`: `strainingAt` is how hard a drawing's cry
   strains at an instant, and all that is seen of it goes by that: `twitchAt`,
   which frame its sheet shows; `bulgeAt`, how far the paper is off the wall;
-  `lampsLeft`, what light the room has. There is also `firstOf`, the drawing with only its first strokes left.
-  **Nothing in the game calls `firstOf` yet**; the creature climbing out is what
-  will. Painting a sheet takes from 84 ms to 1.3 s, by how full it is, so frames
-  are painted ahead in a worker (`shared/web-worker`) and the still sheet shows
-  until one is there. An emptying sheet has to be asked for ahead in the same
-  way, or go in few enough steps.
+  `lampsLeft`, what light the room has. There is also `firstOf`, the drawing
+  with only its first strokes left. **Nothing in the game calls `firstOf` yet**;
+  the creature climbing out is what will. Painting a sheet takes from 84 ms to
+  1.3 s, by how full it is, so frames are painted ahead in a worker
+  (`shared/web-worker`) and the still sheet shows until one is there. An
+  emptying sheet has to be asked for ahead in the same way, or go in few enough
+  steps.
 - **Its voice**, `voice/undecided`, and `cryAt` in `pages/cube/pinned` for when
   it is heard: 2.5 to 7.5 seconds of slow heaves out of a throat whose size,
   pitch, vowel and faults are rolled and turn over each heave, with up to four
@@ -175,8 +177,7 @@ Everything of the above that needs no creature.
   being theirs.
 - **`pnpm restroom:cube`** shoots all of it, by view: `clocks`, `hours`,
   `evening`, `cry`, `aside`, `leaving`. `scripts/lib/cube-page.ts` is its
-  staging.
-  `pnpm sound:cube --only cues` renders six cries to listen to.
+  staging. `pnpm sound:cube --only cues` renders six cries to listen to.
 
 **To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan
 goes into more detail on the game code, which it has built before any creature:
@@ -323,16 +324,16 @@ whole prompt and a fresh session each time.
   figure out a way to customize their looks per floor later on".
 - **Optional, from the review of the first bite**: a sheet's first picture is
   painted on the page's own thread, up to 1.3 s of it for a full one, where the
-  frames it twitches in already come from the worker. It could come from there too,
-  the wall showing blank paper until it does.
+  frames it twitches in already come from the worker. It could come from there
+  too, the wall showing blank paper until it does.
 
 ## DRY notes
 
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and the
-  runbook's pictures; `overlaid` and the ledger's telling for a fate; `Staging`,
-  `solid` and `figure` for a creature's parts; `keyed` for the switch;
-  `withCubePage` and `setClock` for the frames; `/polish`, `/pr` and `/finalize`
-  for the end of a night.
+- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
+  the runbook's pictures; `overlaid` and the ledger's telling for a fate;
+  `Staging`, `solid` and `figure` for a creature's parts; `keyed` for the
+  switch; `withCubePage` and `setClock` for the frames; `/polish`, `/pr` and
+  `/finalize` for the end of a night.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures and the server.
 - **No shared code ahead of the first creature.** What creatures have in common

@@ -191,10 +191,10 @@ const GLYPH_INK = 0x22_24_28;
 type Corner = readonly [across: number, up: number];
 
 /**
- * What the number plate of a restroom's door has for a number: a toilet from its
- * side, each piece by its corners, counter-clockwise from the lower left, in
- * metres from the plate's middle. So small that only one near the door makes it
- * out.
+ * What is on the number plate of a restroom's door, blank on any other: a toilet
+ * from its side, each piece by its corners, counter-clockwise from the lower
+ * left, in metres from the plate's middle. So small that only one near the door
+ * makes it out.
  */
 const GLYPH = {
   cistern: [
@@ -229,7 +229,7 @@ const GLYPH = {
  * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
  * it, each quad in the frame of the room it stands in: painted wood with, on
  * each face, a chrome lever on its backplate by the free edge, a kick plate
- * and a number plate. A restroom's has its `GLYPH` on the outer face's.
+ * and a number plate, a restroom's with the `GLYPH` on its outer one.
  */
 export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
   const { run, at, own } = wallFrame(wall);

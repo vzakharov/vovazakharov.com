@@ -74,7 +74,6 @@ const search = (
     },
   );
 
-/** The first restroom of floor 10. */
 function firstRestroom(): Setting {
   const rolled = maze(planted);
   const [found] = restroomsFrom(rolled, { n: 10, x: 0n, y: 0n }, 1);
@@ -84,7 +83,7 @@ function firstRestroom(): Setting {
 
 const RESTROOM = firstRestroom();
 
-/** It laid out as `grain` has it. */
+/** `RESTROOM`, laid out as `grain` has it. */
 const restroom = (grain: number): Setting => ({ ...RESTROOM, grain });
 
 const office = search(OFFICE);

@@ -3,10 +3,7 @@ import { type Cell, type Laid, stepped, STEPS } from '@/cube/entities/world';
 import type { Known } from '../../chart';
 import { openedAs, type StandsAt } from './shown';
 
-/**
- * The restrooms whose doors `known` has opened. One only walked past stays off
- * the map: what is on its door is there to be noticed.
- */
+/** The restrooms whose doors `known` has opened: what is on a shut one is the player's to notice. */
 export function restroomsOn(
   known: Known,
   standsAt: StandsAt,

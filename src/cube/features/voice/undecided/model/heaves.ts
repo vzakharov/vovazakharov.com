@@ -90,7 +90,8 @@ export type Heaving = Trembled & { heave: number; strained: number };
 /**
  * What the cry of `seed`, `seconds` long, is at `t` seconds into it, for
  * whatever is seen to strain with it: null while it only gasps for breath, and
- * once it is over. Its tremblings are in step with the seconds of the cry.
+ * once it is over. Its tremblings count from the start of the cry, not of the
+ * heave.
  */
 export function heavingAt(
   seed: number,

@@ -18,10 +18,10 @@ const PUSHES_OUT = 0.17;
 const DIGS_OUT = 0.085;
 const FINGERS = 4;
 
-/** From how near its pin to how far off it, in the sheet's widths, the paper is held to the wall. */
+/** How near its pin the paper is held flat, and how far off it is free, in the sheet's widths. */
 const HELD = [0.06, 0.5] as const;
 
-/** The share of a push as hard as it goes that each trembling of it is. */
+/** The share of itself a push trembles by, either way, where it strains the most. */
 const TREMBLING = 0.07;
 
 const Pushes = roll.struct({

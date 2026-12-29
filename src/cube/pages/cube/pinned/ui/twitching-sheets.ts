@@ -77,8 +77,8 @@ function keepFrames(
 
 /**
  * Makes a store of sheets' pictures, holding none yet. A sheet is painted as it
- * was drawn when it is first in view; the frames it twitches in are painted ahead,
- * off the page's thread, and it hangs still until they are.
+ * was drawn when it is first in view; the frames it twitches in are painted
+ * ahead, off the page's thread, and it hangs still until they are.
  */
 export function openSheets(): Sheets {
   const sheets = new Map<string, Kept>();

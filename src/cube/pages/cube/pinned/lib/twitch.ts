@@ -27,8 +27,8 @@ const BENDS_EVERY = 260;
 
 /**
  * How hard a drawing twitches, from the first stirrings on to the whole of the
- * night: the share of its strokes that jerk in a frame, and how far in the
- * middle one, in the sheet's units.
+ * night: the share of its strokes that jerk in a frame, and how far they go in
+ * the middle one of its frames, in the sheet's units.
  */
 const STRENGTHS = [
   { moving: 0.25, far: 4 },
@@ -38,7 +38,7 @@ const STRENGTHS = [
 /** How many frames there are of each, numbered on from one to the next, and what share of its `far` the first and the last of them go. */
 const FRAMES_EACH = 6;
 const GOES = [0.45, 1.55] as const;
-/** How many of them, one after another, are the ones for a cry that strains so hard. */
+/** How many of them, one after another, a cry picks from at any one strain. */
 const AS_HARD = 3;
 
 /** What a drawing is up to at an instant: the numbers of the frames it twitches in just then, and of the one it shows, null while it is still. */

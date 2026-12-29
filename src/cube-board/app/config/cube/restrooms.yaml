@@ -67,7 +67,7 @@ items:
     fresh: true
     box: [11708, 16430, 380, yellow]
     icon: 🔎
-    text: 'Vova: “restrooms should be marked, but inconspicuously”. The mark was on a plate beside the door; now it’s on the door itself, a toilet no bigger than a thumbnail, and you have to walk up to see that'
+    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a toilet on the door, no bigger than a thumbnail, and you have to walk up to see that'
   - id: restroom-img-whiteboard
     type: image
     updated: [2026-12-25T14:00:00.000Z, agent:cube]
@@ -119,7 +119,7 @@ items:
     fresh: true
     box: [11790, 17470, 380, purple]
     icon: 🫁
-    text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. With every heave of the voice the lines jerk, the sheet bulges and the lamps go dim'
+    text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. The picture beside this keeps time with the voice, heave by heave'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T00:32:01.000Z, agent:cube]

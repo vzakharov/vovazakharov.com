@@ -73,7 +73,7 @@ const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
   sinks: { kinds: ['lipstick'], oneIn: BY_MIRRORS },
 };
 
-/** What pens are lost anywhere else, a lipstick seldom among them. */
+/** What pens are lost anywhere else. */
 const LOST = often({
   ballpoint: 6,
   marker: 6,

@@ -27,7 +27,7 @@ type Given = Sounded & Timed & { voice: number };
 /** A cry, and where it comes from. */
 export type Cry = Given & FromRoom<'cry'> & InRoomOf;
 
-/** The heave of its cry a drawing is at, with the seconds into that cry, and how loud that is of the loudest there are. */
+/** The heave of its cry a drawing is at, the seconds into that cry, and how loud the cry is, as a share of the loudest there are. */
 export type Straining = Heaving & {
   cry: Given;
   intoCry: number;

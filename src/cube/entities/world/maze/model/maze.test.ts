@@ -38,7 +38,7 @@ const PATCH = 14n;
 /** What stands in a wall, restrooms' doors among it. */
 const doored = { east: eastKind, south: southKind };
 
-/** What a wall is cut as, before there is any restroom. */
+/** What a wall is cut as, restrooms' doors aside. */
 const bare: typeof doored = {
   east: (rolled, n, x, y) => rolled.cutKind(n, { across: 'east', x, y }),
   south: (rolled, n, x, y) => rolled.cutKind(n, { across: 'south', x, y }),

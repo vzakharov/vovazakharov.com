@@ -32,7 +32,7 @@ export function createBoardsDrawn(
       take(
         boards.flatMap((board) => {
           const { scenery } = board;
-          // One sheet of all that hang may bulge, and that at every frame.
+          // While one sheet bulges, all the boards come anew at every frame.
           const drawn =
             hung.find((one) => one.scenery === scenery) ??
             drawnOf(device, scenery, pipelineOf);

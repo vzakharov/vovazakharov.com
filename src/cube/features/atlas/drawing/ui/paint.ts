@@ -261,9 +261,8 @@ export type Told = WithLots & WithDeeds & Laying & Holding;
 /**
  * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
  * floor's ends and restrooms, what the player has left in rooms and, where
- * given, the players.
- * Whether nothing is left to draw: what waits for the maze to be laid, and the
- * ends and machines still looked for, want drawing again.
+ * given, the players. Whether nothing is left to draw: what waits for the maze
+ * to be laid, and the ends and machines still looked for, want drawing again.
  */
 export function drawingOf(
   atlas: Atlas,
