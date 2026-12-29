@@ -31,6 +31,7 @@ import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
 import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
+import { restroomsOn } from '../model/restrooms';
 import {
   isLeftTo,
   roomsOf,
@@ -66,6 +67,15 @@ const DOTS_BELOW = 3;
 /** A found portal's dot, in pixels a side. */
 const PORTAL_DOT = 3;
 
+/** Whether a map of `known` shows a room, as `view` has the rooms drawn. */
+const chartedIn =
+  (known: Known, { n, side: across }: MapView, standsAt: StandsAt) =>
+  (room: Cell): boolean => {
+    const key = placeOf(room);
+    if (across < DOTS_BELOW) return known.rooms.has(key);
+    return shownAs(n, known, key, standsAt) !== null;
+  };
+
 /**
  * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms
  * `known` holds drawn over it and what the maze has at their sides, the borders
@@ -96,11 +106,7 @@ function paint(
   context.fillStyle = palette.fog;
   context.fillRect(0, 0, size.width, size.height);
   context.globalCompositeOperation = 'source-over';
-  const isCharted = (room: Cell): boolean => {
-    const key = placeOf(room);
-    if (isDots) return known.rooms.has(key);
-    return shownAs(view.n, known, key, standsAt) !== null;
-  };
+  const isCharted = chartedIn(known, view, standsAt);
   borders(context, bordersOf(bought, view, size, isCharted), palette);
   glyphs(context, marks, palette);
   if (players === null) return;
@@ -260,7 +266,8 @@ export type Told = WithLots & WithDeeds & Laying & Holding;
 
 /**
  * Draws a view of the map `atlas` keeps on a canvas, with the rooms bought, the
- * floor's ends, what the player has left in rooms and, where given, the players.
+ * floor's ends and restrooms, what the player has left in rooms and, where
+ * given, the players.
  * Whether nothing is left to draw: what waits for the maze to be laid, and the
  * ends and machines still looked for, want drawing again.
  */
@@ -292,13 +299,17 @@ export function drawingOf(
     const bought = boughtOn(view.n);
     const ends = endsOn(view.n, known);
     const left = doneOn(view.n);
+    const { isRestroom } = floorPlan;
+    const restrooms = restroomsOn(known, standsAt, isRestroom).filter(
+      chartedIn(known, view, standsAt),
+    );
     paint(
       context,
       size,
       view,
       known,
       bought,
-      marksOf(left.done, ends, view, size),
+      marksOf(left.done, ends, restrooms, view, size),
       players,
       mapStyleNow(),
       palette,
