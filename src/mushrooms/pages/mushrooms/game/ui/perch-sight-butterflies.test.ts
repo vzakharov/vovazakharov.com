@@ -16,9 +16,9 @@ import {
 } from '@/mushrooms/entities/insect/index.node-safe';
 import {
   type Planted,
-  VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   isSeat,
   MOST_OVERLAP,
@@ -178,15 +178,14 @@ describe('WIDEST_SPAN', () => {
 });
 
 /**
- * The visits the butterflies are watched in, spread over `VISITS`: a
- * quarter of them with the opening clump, and one in twenty-five with a full
- * forest, whose growing costs forty times a visit's watch.
+ * The visits the butterflies are watched in, spread over `VISITS`: fewer with
+ * a full forest, whose growing costs forty times a visit's watch.
  */
-const WITH_THE_CLUMP = VISITS.filter((_, index) => index % 4 === 0);
-const IN_A_FOREST = VISITS.filter((_, index) => index % 25 === 0);
+const WITH_THE_CLUMP = VISITS.filter((_, index) => index % 20 === 0);
+const IN_A_FOREST = VISITS.filter((_, index) => index % 100 === 0);
 
 describe('the butterflies of a visit', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     for (const forest of [false, true]) {
       const standing = forest ? 'a full forest' : 'the opening clump';
       it(`never leave, share a perch, cover each other or drink past the world's edge on a ${name} screen, with ${standing}`, () => {

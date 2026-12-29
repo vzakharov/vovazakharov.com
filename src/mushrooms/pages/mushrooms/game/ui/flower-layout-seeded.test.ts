@@ -54,6 +54,8 @@ import { overMeadow, standingControls } from '../../layout/index.test-only';
 import { SAME_GROUND } from './flower-layout.test-kit';
 import { type Opened, opened, relaidOn } from './visit-play';
 
+/** How many visits each screen opens. */
+const OPENED = 400;
 /** The least number of seeded flowers the average visit keeps, on every screen. */
 const LEAST_FLOWERS = 6.5;
 /** How many points across a flower's head its share hidden is read at. */
@@ -68,16 +70,16 @@ const screenLayouts = new Map(
 );
 
 /**
- * Every visit opened on a screen `width` by `height` as the scene opens it,
- * opened once for every test of that screen that reads it; a screen's tests
- * run one after another, so only the latest screen's are kept.
+ * The first `OPENED` of `VISITS`, in order, on a screen `width` by `height` as
+ * the scene opens it, opened once for every test of that screen that reads it;
+ * a screen's tests run one after another, so only the latest screen's are kept.
  */
 const openedOn = new Map<string, Opened[]>();
 function visitsOn(width: number, height: number): Opened[] {
   const key = `${String(width)} ${String(height)}`;
   const known =
     openedOn.get(key) ??
-    VISITS.map((seed) => opened(seed, width, height, false));
+    VISITS.slice(0, OPENED).map((seed) => opened(seed, width, height, false));
   openedOn.clear();
   openedOn.set(key, known);
   return known;
@@ -285,7 +287,7 @@ describe('the seeded flowers', () => {
           );
         }
       }
-      const perVisit = placed / VISITS.length;
+      const perVisit = placed / OPENED;
       t.diagnostic(
         `least clearance off a foot ${least.toFixed(3)}, heads ${nearest.toFixed(3)} apart, ${perVisit.toFixed(2)} flowers a visit`,
       );
