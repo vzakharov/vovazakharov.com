@@ -103,8 +103,8 @@ is the mushroom game, whose tests run only on request.
   `main`, body and squash proposal current. One review, `/five-percent`'s.
 - **Plan** `docs/plans/vet-affected-tests.completed.md`.
 - **Staged**: `CLAUDE.md`, for `/finalize` to swap in.
-- **Vet**: run 52427811712 was green on e2dc4ce03, every test run. Run
-  52430272820, on the final code, was still going when this was written.
+- **Vet**: run 52430272820 is green on 9a297f682, the final code, every test
+  run.
 - **Not shown on a real run**: a leaf branch's short vet, which needs this
   merged first; `VET_TESTS=all`, never dispatched; `suite.yml`, which runs on
   `main` only.
