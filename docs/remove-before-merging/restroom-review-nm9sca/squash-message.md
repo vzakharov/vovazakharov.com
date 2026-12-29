@@ -1,36 +1,32 @@
 Proposed squash body:
 
 ```
-Follow-up to the review of #335, and the way from here to the creatures
+Follow-up to the review of #335, and the way from there to the creatures
 that are to climb out of players' drawings.
 
-Hiding a drawing is now a pause. It used to leave a bare wall and spend
-its player's 999 cubles; now they stay reserved, and a note hangs in its
-place: "gon out, backson". Retiring one, which left it on the wall for
-good with nothing in it, is gone until a creature needs it.
+Hiding a drawing is a pause now: its player's 999 cubles stay reserved,
+where they used to be spent, and a note hangs in its place, "gon out,
+backson". Retiring one, which left it on the wall for good with nothing
+in it, is gone until a creature needs it. A drawing with a creature has
+its cubles written off as the server first wakes with that creature's
+code, and stays, as nobody's, when its player deletes their data. The
+privacy page says so, at about half its former length.
 
-A pinned sheet is painted in the worker, all of it, from the moment you
-stand in a room next to its restroom: a full one takes up to 1.3 s,
-longer than a door takes to open. The page's own thread paints none of
-it, and a sheet of your own stays in your hands until the one on the
-wall is ready.
-
-No faulty light in the cube flashes more than three times a second.
-Lamps used to reach six, and the mall's and the arcade's neon were
-faster still.
-
-The toilet on a restroom's door and the one on the map are one shape.
-The privacy page is about half as long and says what is kept, who sees
-it and how to delete it.
+A pinned sheet is painted in the worker from the moment you stand in a
+room next to its restroom, since a full one takes up to 1.3 s and a door
+opens in 0.9 s; a sheet of your own stays in your hands until the one on
+the wall is ready. No faulty light in the cube flashes more than three
+times a second, since faster ones can set off a seizure: lamps used to
+reach six, and neon signs more. The toilet on a restroom's door is the
+one the map has.
 
 The runbook for making creatures is in
 src/cube/features/happenings/creatures. Its runs land on a `creatures`
-branch and are played on a preview before anything reaches main, so a
-preview now hangs copies of the drawings its creatures climb out of,
-whichever world those are from, and `pnpm artifact:wake` builds the page
-of when each is out. A drawing with a creature has its cubles written
-off as the server first wakes with that creature's code, and stays, as
-nobody's, when its player deletes their data. No creature exists yet.
+branch and are played on a preview before anything reaches main, so
+publishing to a preview hangs there copies of the drawings its creatures
+climb out of, whichever world those are from. `pnpm drawings:waiting`
+lists what nothing has been made of, and `pnpm artifact:wake` builds the
+page of when each creature is out. None exists yet.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
