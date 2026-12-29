@@ -53,7 +53,7 @@
 
     and, quoting "Should "Your rooms" list NXOP and NHAP as one home?": "if they look adjoined then yes"
 
-    Agent: did both and sent them to preview2; said that NXAY, NXIC and NHAP are now theirs alone to buy, that NXOQ is never sold because of its door, and that a room between those of two owners is for sale to nobody, unless they would rather it went to whoever is first. No answer to that yet.
+    Agent: did both and sent them to preview2; said that NXAY, NXIC and NHAP are now theirs alone to buy, that NXOQ is never sold because of its door, and that a room between those of two owners is for sale to nobody, unless they would rather it went to whoever is first.
 
     Agent, on a wake: looked at preview2 as a visitor: no sign in NXAY, a plaque on a wall in each of NXEP, NXON and NXOP. Gave links to see the owner's side, which it cannot see itself.
 
@@ -73,7 +73,13 @@
 
 13. Operator, with the agent's own frame of NXOP, three figures standing in NHAP behind the line: "seeing yourself about to be devoured during a test the agent does for you is a special kind of feeling :)"
 
-    Agent: joked back, nothing asked and nothing changed (verbatim in Last agent turn)
+    Agent: joked back, nothing asked and nothing changed
+
+    Agent, on a wake: the full checks passed; `/finalize` is next if the green line looks right to them; asked once more about a room between those of two owners, for sale to nobody (verbatim in Last agent turn)
+
+14. Operator, quoting "you died about two steps from safety": "I won't die before I move. the other one is my other account I think"
+
+    and, quoting "a room that sits between two different owners' rooms can't be bought by anyone right now": "well that's life :)"
 
 ## Intent
 
@@ -86,7 +92,7 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 - **What only asks whether a slanted wall is between two points keeps the maze's own answer** (`isAcross` in walking, holes, visitors, the camera over a home, arrivals by link), since whose the corner is changes nothing there.
 - **A sign hangs as the order of purchases stood when its room was bought**, so it keeps clear of a corner its neighbour had first and never moves once bought.
 - **The rooms beside a bought one are for sale to its owner alone**, those it opens onto and those it shares an open corner with: `lotSign` gives nobody else a sign, and the server refuses everybody else through it. The agent had argued for leaving rooms next door to anyone, and the operator overruled it: a stranger who buys the way out of a dead end locks its owner in.
-- **A room between those of two owners is for sale to nobody.** This is the agent's reading of the same rule, told to the operator, who has not answered: whichever of the two bought it would wall in the other.
+- **A room between those of two owners is for sale to nobody.** Whichever of the two bought it would wall in the other. Asked whether to let the first of them have it, the operator left it as it is.
 - **NXOQ (42/170/31) is never for sale**: a door in its north wall, and a room with a door is not sold.
 - **"Your rooms" and the cameras count two rooms that share an open corner as one home**, as they do any that share a side, a wall between them or not.
 - **One plaque for rooms that open into one another**, a shared corner included, in the last bought that has a wall for it; rooms with a wall between them keep one each, each having its own way in. A bought room with no wall, alone, has no plaque.
@@ -149,9 +155,11 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-And I took the photo and filed it under "border looks right." 🙈 I did notice three figures standing there; it just didn't occur to me that one of them was my boss being eaten.
+Green on 7222e907e, this time read from the end of the log. Settling the parked notes to match.
 
-It's worse than that: I had two tabs open in there, so one of the pale ones may have been me, standing by and taking pictures.
+The full checks passed: every site's build, lint, types and tests, on the same code that's on preview2.
 
-If you were in as Quw Buwhuc, you died about two steps from safety. NHAP isn't yours, but everything past that faint line is NXOP, and they can't touch you there. As of today, that includes the slice in the corner. So the border turned out to be useful after all: it shows which way to run.
+Everything you asked for is done. If your green line around NXOP looks right to you too, `/finalize` is next; it also sorts out the conflicts with `main`.
+
+One question is still open from earlier: a room that sits between two different owners' rooms can't be bought by anyone right now, because either owner buying it could wall the other in. Do you want to keep it that way, or let whichever of the two gets there first have it?
 ```
