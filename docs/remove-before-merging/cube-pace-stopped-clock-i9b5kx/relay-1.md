@@ -45,6 +45,14 @@ From the operator:
 
 **Agent:** agreed that this PR is the better home, wrote `.github/workflows/rehearsals.yml` here, started all nine on GitHub, and stopped the queue in its container once `tax` had passed there.
 
+**Operator:**
+
+> are they running on vast.ai already?
+
+> are github's free runners faster than yours?
+
+**Agent:** no, on GitHub's free machines, which are about 18% faster on `drawing`; the real gain is nine machines at once. Then repaired `arcade` and `pack`, which failed there for reasons of their own, and replayed them.
+
 ## 3. Intent
 
 The rehearsals work again on `main`'s code, the slowed clock is checked too, and the pace has a test for a still clock. Since then also: they can be played faster than one container manages, without anything playing them by itself.
@@ -54,7 +62,9 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - **A frame of the same time as the last is drawn and left out of the spacings**, over "a median refresh of 0 means unknown": the median takes about 8 frames to reach 0, and `stage.shoot` waits exactly 8.
 - **A rehearsed page's display goes by its clock** (one refresh loop in `pageOnClock`, which hands frames out once the clock has gone on by `REFRESH_MS`, or on every real refresh while it stands still), over having `page.drawn` also wait for the clock: one late refresh broke that. This is the slowed-clock half. On a fast GPU the pace drew 1 refresh in 11 at `SLOWLY`, and `drawn(4)` could return with nothing drawn.
 - **The PR title is `test(vova):`**, which publishes nothing at merge, because no live page needs to change. The branch's commits say `fix(vova):`, which the squash discards.
-- **The rehearsals have a workflow of their own**, over an input on `vet.yml`, whose concurrency group would let a vet run and the rehearsals cancel each other. Starting it again cancels a run in progress on the same branch.
+- **The rehearsals have a workflow of their own**, over an input on `vet.yml`, whose concurrency group would let a vet run and the rehearsals cancel each other. Runs started one after another go on side by side.
+- **A rehearsal waits by frames and the game's own time, never by the machine's clock** (`playedFor` in `lib/rehearsal-cues.ts`, `page.drawn` in `rehearse-pack.ts`): with no GPU a frame takes seconds, a key is read once a frame, and a game goes on by a tenth of a second a frame at most.
+- **`arcade` stays slowed but for the watcher's second opening**: at full speed a page that takes over ten seconds a frame loses its connection, and is never told of what ended meanwhile.
 - **GitHub over Vast:** the repository is public, so its runners cost nothing and need no key, and headless Chrome gave black frames on this repository's earlier Vast trial.
 - **"Refresh"** in the code's prose is one turn of the page's display; **"frame"** is one callback of `requestAnimationFrame`. The cube page runs two loops (the scene's and the map's), so `window.drawn` goes up by two a refresh. That is older than #306 and was left alone.
 
@@ -65,15 +75,17 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - This container has no GPU, so frame skipping on a slowed clock shows only against a simulated fast one. The probe that did it was a throwaway and is not on the branch; `rehearsal-clock.test.ts` covers the same rates.
 - The PR's first text said every counted frame is the cube's, which is wrong for the reason in § 4. Corrected in the PR body, the squash proposal and the docstring.
 - `cube` ran into the 40-minute limit of the container's own queue script at its 35th shot, with no error. The workflow allows 90 minutes.
+- `arcade` passed once with no game played, its keys held for less than a frame: the shots showed the "HOW TO PLAY" card. It now fails if no move is told of. A pass is worth its shots.
+- With the game played, the player has a score, and the machine asks about it before it lets them go. A second E leaves that unanswered.
 
 ## 6. State
 
-- Branch `claude/cube-pace-stopped-clock-i9b5kx`, everything pushed. The last commit that changes what source does is `d8c90f055`; `eebc735e9` changes one docstring.
+- Branch `claude/cube-pace-stopped-clock-i9b5kx`, everything pushed. The pace and the rehearsal's clock are as of `d8c90f055`; what came after under `src/` repairs `arcade` and `pack`, the last being `b88ab8d16`.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/345, no plan file, no issue. Squash proposal posted and tracked beside this file.
 - `/five-percent` posted three optional proposals there (review 6536924414), all unanswered and the operator's to answer.
-- Rehearsals on the final code: **drawing** (986 s) and **pack** (1625 s) passed in the container. On GitHub, https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626 plays all nine: **tax** passed in 8 min and its shots show the cube drawn; the other eight were playing at 23:14 UTC. The run keeps their results and, for 14 days, their shots.
+- On GitHub, https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626 played all nine: seven passed, `arcade` and `pack` failed. Replayed with their repairs: `pack` passed in run 52410015105, `arcade` in 52420301311, and its shots show a real game. `score`, which now shares `playedFor` with `arcade`, is being replayed in 52416975002 (where `arcade` is red for a cause fixed since).
 - Unit tests of both changed modules: 23 pass. `./scripts/vet.sh` has not run; it is `/finalize`'s.
-- Estimate: 3 h senior graphics-programmer and 1 h middle developer, whole job, this session's. Nothing worth splitting is left.
+- Estimate: 3 h senior graphics-programmer and 3 h middle developer, whole job, this session's. Nothing worth splitting is left.
 
 ## 7. Pointers
 
@@ -88,7 +100,7 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 
 In line with "the other rehearsals that stop the clock get past it":
 
-1. Read how the GitHub run in § 6 ended, and record it in the PR body's "Rehearsals on this branch" (`python3 scripts/pr-body.py pull|push 345`). For one that fails, look at its shots, and find out whether it failed before `ac428f1ef` too, before calling it this change's.
+1. Read how `score` ended in run 52416975002, look at its shots, and record it in the PR body's "Rehearsals on this branch" (`python3 scripts/pr-body.py pull|push 345`).
 2. Report the results to the operator, with the three proposals for them to answer. Then wait: `/finalize` is theirs to ask for.
 
 ## Last agent turn
