@@ -29,6 +29,10 @@ The toilet on a restroom's door and the one on the map are one shape, so
 the door has got the map's rounder bowl. The privacy page is about half
 as long and says what is kept, who sees it and how to delete it.
 
+The runbook for making creatures of what players draw is in
+src/cube/features/happenings/creatures, with `pnpm drawings:waiting` to
+list the drawings nothing has been made of. No creature exists yet.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
