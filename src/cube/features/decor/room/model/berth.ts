@@ -32,7 +32,7 @@ const TRIES = 6;
 type OffWall = { off: number };
 
 /** One thing made in its own frame: as a wall behind it leaves it seen, and from all round. */
-export type Made = WithQuads & OffWall & { round: readonly Quad[] };
+export type Made = WithQuads & OffWall & { round: Quad[] };
 
 /** A thing's draws of the places it is tried in. */
 type Spots = {
@@ -90,9 +90,25 @@ const placeBeside = (
 /** Where a thing is carried to. */
 type At = Backed & OffWall;
 
+/** Quads in their own frame, and all they take up there. */
+type Sized = WithQuads & { own: Bounds };
+
+const sized = (quads: Quad[]): Sized => ({
+  quads,
+  own: boundsOf(quads),
+});
+
+/** What of `quads` is as high as a wall's boards takes up, null where none is. */
+function raised(quads: readonly Quad[]): Bounds | null {
+  const high = quads.filter((quad) => {
+    const { least, most } = boundsOf([quad]);
+    return most[1] > HUNG.from + 1e-9 && least[1] < HUNG.to - 1e-9;
+  });
+  return high.length === 0 ? null : boundsOf(high);
+}
+
 /** `quads` carried to where they start along `wall`, `off` it. */
-function berthed(quads: readonly Quad[], { off, ...at }: At): Berthed {
-  const own = boundsOf(quads);
+function berthed({ quads, own }: Sized, { off, ...at }: At): Berthed {
   const { wall, firstAt } = at;
   const { point, direction } = againstWall(
     wall,
@@ -106,10 +122,13 @@ function berthed(quads: readonly Quad[], { off, ...at }: At): Berthed {
   };
 }
 
+/** A thing to stand against a wall, measured once for every place it is tried in. */
+type Standing = Sized & OffWall & { high: Bounds | null };
+
 /** `made` stood against one of `stretches` where `at` puts it, or null where it cannot go. */
 function stood(
   stretches: readonly Stretch[],
-  { quads, off }: Made,
+  { quads, own, high, off }: Standing,
   cornered: boolean,
   { spot }: Spots,
   { attempt: t, beside }: Try,
@@ -121,15 +140,10 @@ function stood(
       : stretches.find(({ wall }) => wall === beside.of.wall);
   if (stretch === undefined) return null;
   const { wall, isCorner, hasBoards } = stretch;
-  const own = boundsOf(quads);
   const wide = own.most[0] - own.least[0];
   const [from, to] = [stretch.from, stretch.to - wide];
   // Whatever of it is as high as the wall's boards stays out of their third.
-  const high = quads.filter((quad) => {
-    const { least, most } = boundsOf([quad]);
-    return hasBoards && most[1] > HUNG.from + 1e-9 && least[1] < HUNG.to - 1e-9;
-  });
-  const hung = high.length === 0 ? null : boundsOf(high);
+  const hung = hasBoards ? high : null;
   const runs = (
     hung === null
       ? [[from, to] as const]
@@ -161,19 +175,22 @@ function stood(
       ([first, last]) => start !== null && first <= start && start <= last,
     );
   if (start === null || !isFree) return null;
-  return berthed(quads, { wall, off, firstAt: start, isMidway: false });
+  return berthed(
+    { quads, own },
+    { wall, off, firstAt: start, isMidway: false },
+  );
 }
 
 /**
- * `made` in the middle of the floor, its back to that of whatever faces the
+ * `round` in the middle of the floor, its back to that of whatever faces the
  * other way there, on one side of the aisle through the room's very middle.
  */
 function stoodMidway(
-  { round }: Made,
+  round: Sized,
   wall: number,
   isAfter: boolean,
 ): Berthed | null {
-  const { least, most } = boundsOf(round);
+  const { least, most } = round.own;
   const wide = most[0] - least[0];
   const start = isAfter ? 0.5 + AISLE : 0.5 - AISLE - wide;
   if (start < WALKWAY || start + wide > 1 - WALKWAY) return null;
@@ -231,16 +248,19 @@ function* placesOf(
   last: Berth | null,
 ): Generator<Berthed | null> {
   if (last?.isMidway !== true) {
+    const { quads, off } = made;
+    const standing = { ...sized(quads), high: raised(quads), off };
     for (const at of [...besides(last), ...DRAWN]) {
-      yield stood(stretches, made, recipe.cornered === true, draw, at);
+      yield stood(stretches, standing, recipe.cornered === true, draw, at);
     }
   }
   if (recipe.islanded !== true) return;
+  const round = sized(made.round);
   // One way across the room for all of its middle, by its own word.
   const across = whose.grain % 2;
   for (const wall of [across, across + 2]) {
-    yield stoodMidway(made, wall, true);
-    yield stoodMidway(made, wall, false);
+    yield stoodMidway(round, wall, true);
+    yield stoodMidway(round, wall, false);
   }
 }
 
@@ -254,14 +274,16 @@ export function settled(
   for (const placed of placesOf(room, wanted, last)) {
     if (placed === null) continue;
     const bounds = boundsOf(placed.quads, isAslant);
+    // Quad by quad last, which takes the longest.
     if (
       within(bounds, INSIDE) &&
-      placed.quads.every((quad) =>
-        isClear(boundsOf([quad], isAslant), zones),
-      ) &&
       !taken.some(
         (other) => overlap(bounds, other, APART) || crowds(bounds, other),
-      )
+      ) &&
+      (isClear(bounds, zones) ||
+        placed.quads.every((quad) =>
+          isClear(boundsOf([quad], isAslant), zones),
+        ))
     ) {
       return placed;
     }

@@ -71,6 +71,7 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
   const bends = memo<Corner | null>();
   const cutCorners = memo<Corner | null>();
   const points = memo<Met>();
+  const ends = memo<ReadonlySet<Corner>>();
   const cutsKept = memo<readonly Cut[]>();
 
   const isShut = (room: Room, side: Corner): boolean =>
@@ -158,6 +159,13 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
     return [2, 3].some((quarters) => cuts.has(turnedCorner(corner, quarters)));
   };
 
+  /** The walls that end at `point` whose halves there are gone, as `Met` tells them apart. */
+  const goneAt = (point: Room): ReadonlySet<Corner> =>
+    ends(
+      roomKey(point),
+      () => new Set(CORNERS.filter((corner) => isGoneAt(point, corner))),
+    );
+
   return {
     cutsOf: (room) =>
       cutsKept(roomKey(room), () =>
@@ -166,12 +174,12 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
           return cut === undefined ? [] : [cut];
         }),
       ),
-    stands: (wall, half) => !isGoneAt(endOf(wall, half), placeAt(wall, half)),
+    stands: (wall, half) => !goneAt(endOf(wall, half)).has(placeAt(wall, half)),
     isBare: (point) => {
+      const gone = goneAt(point);
+      if (gone.size === 0) return false;
       const walled = CORNERS.filter((corner) => isWalled(point, corner));
-      return (
-        walled.length > 0 && walled.every((corner) => isGoneAt(point, corner))
-      );
+      return walled.length > 0 && walled.every((corner) => gone.has(corner));
     },
   };
 }
