@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 126,
+    "inputTokens": 137,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 283135,
-    "cacheReadTokens": 14652203,
-    "outputTokens": 52452,
-    "thinkingTokens": 18086,
-    "responses": 60,
-    "costUsd": 6.245064600000001
+    "cacheWrite1hTokens": 374765,
+    "cacheReadTokens": 15666679,
+    "outputTokens": 58415,
+    "thinkingTokens": 21091,
+    "responses": 66,
+    "costUsd": 7.300303800000002
   },
   "estimate": {
     "at": "2026-12-28T23:33:41.676Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyujhVrJMDewdYr5h2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T23:28:12.696Z",
-  "lastResponseAt": "2026-12-29T00:39:29.264Z",
+  "lastResponseAt": "2026-12-29T00:42:21.937Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 126,
+    "inputTokens": 137,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 283135,
-    "cacheReadTokens": 14652203,
-    "outputTokens": 52452,
-    "thinkingTokens": 18086,
-    "responses": 60,
-    "costUsd": 6.245064600000001
+    "cacheWrite1hTokens": 374765,
+    "cacheReadTokens": 15666679,
+    "outputTokens": 58415,
+    "thinkingTokens": 21091,
+    "responses": 66,
+    "costUsd": 7.300303800000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,21 +79,53 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 126,
+      "inputTokens": 137,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 283135,
-      "cacheReadTokens": 14652203,
-      "outputTokens": 52452,
-      "thinkingTokens": 18086,
-      "responses": 60,
-      "costUsd": 6.245064600000001
+      "cacheWrite1hTokens": 374765,
+      "cacheReadTokens": 15666679,
+      "outputTokens": 58415,
+      "thinkingTokens": 21091,
+      "responses": 66,
+      "costUsd": 7.300303800000002
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-29T00:41:12.977Z",
+      "trigger": "auto",
+      "compactedFrom": 351535,
+      "summaryChars": 11813,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube-board/app/config/cube/beings.yaml",
+        "endedAt": "2026-12-29T00:41:34.910Z",
+        "contextTokens": 152556,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 73905,
+          "cacheReadTokens": 65949,
+          "outputTokens": 1888,
+          "thinkingTokens": 1607,
+          "responses": 1,
+          "costUsd": 0.6421978
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 148,
+    "chat": 214,
     "review": 0,
     "threads": 0
   },
