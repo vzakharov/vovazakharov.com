@@ -46,9 +46,9 @@ export type Stirring = {
     sheets: Meddled['sheets'],
   ) => Counted | null;
   /**
-   * The mannequin on its stand in `setting`'s room that may be set alight at a
-   * moment, once `mannequins` were: the call by which an account does it, null
-   * for none.
+   * The call by which an account sets alight, at a moment, the mannequin on its
+   * stand in `setting`'s room, `mannequins` having been before; null where none
+   * may be.
    */
   lightableIn: (
     setting: Setting,

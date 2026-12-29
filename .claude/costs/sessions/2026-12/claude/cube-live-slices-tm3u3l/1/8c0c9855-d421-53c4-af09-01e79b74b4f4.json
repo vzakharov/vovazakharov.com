@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 185,
-    "cacheWrite5mTokens": 308420,
+    "inputTokens": 190,
+    "cacheWrite5mTokens": 326092,
     "cacheWrite1hTokens": 728185,
-    "cacheReadTokens": 21226980,
-    "outputTokens": 173426,
-    "thinkingTokens": 79151,
-    "responses": 99,
-    "costUsd": 15.082235999999995
+    "cacheReadTokens": 22158611,
+    "outputTokens": 179681,
+    "thinkingTokens": 82409,
+    "responses": 102,
+    "costUsd": 15.482042199999995
   },
   "estimate": {
     "at": "2026-12-29T11:30:55.025Z",
@@ -60,7 +60,7 @@
   "url": "https://claude.ai/code/session_01WLCYzx8Rt46ax23HEkp6hW",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T11:23:47.250Z",
-  "lastResponseAt": "2026-12-29T12:50:12.435Z",
+  "lastResponseAt": "2026-12-29T12:52:56.603Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -74,25 +74,25 @@
     "costUsd": 12.345209599999993
   },
   "subagents": {
-    "inputTokens": 28,
-    "cacheWrite5mTokens": 308420,
+    "inputTokens": 33,
+    "cacheWrite5mTokens": 326092,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 3089372,
-    "outputTokens": 28847,
-    "thinkingTokens": 18112,
-    "responses": 16,
-    "costUsd": 2.7370264000000004
+    "cacheReadTokens": 4021003,
+    "outputTokens": 35102,
+    "thinkingTokens": 21370,
+    "responses": 19,
+    "costUsd": 3.1368326
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 185,
-      "cacheWrite5mTokens": 308420,
+      "inputTokens": 190,
+      "cacheWrite5mTokens": 326092,
       "cacheWrite1hTokens": 728185,
-      "cacheReadTokens": 21226980,
-      "outputTokens": 173426,
-      "thinkingTokens": 79151,
-      "responses": 99,
-      "costUsd": 15.082235999999995
+      "cacheReadTokens": 22158611,
+      "outputTokens": 179681,
+      "thinkingTokens": 82409,
+      "responses": 102,
+      "costUsd": 15.482042199999995
     }
   },
   "warnings": [],
@@ -171,7 +171,7 @@
   "branchLines": {
     ".md": 300,
     ".prettierignore": 0,
-    ".ts": 378,
+    ".ts": 368,
     ".sql": 0,
     ".json": 0,
     ".js": 0

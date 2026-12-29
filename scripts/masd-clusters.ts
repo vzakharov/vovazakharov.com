@@ -70,11 +70,7 @@ type Kind = {
   unitNoun: string;
   /** Those a shipped file sits in, outermost first. */
   unitsHolding: (file: string) => readonly string[];
-  /**
-   * Whether a cluster moves to a layer below, rather than into a sub-slice
-   * beside the rest. Where it does, what it leaves may be as thin as one file
-   * of wiring, and folders around it are no cut already made.
-   */
+  /** Whether a cluster moves to a layer below, rather than into a sub-slice beside the rest. */
   isMovedDown: boolean;
   /** What is said of the files a cluster takes from the rest. */
   takingNote: string;
@@ -111,7 +107,8 @@ const KEEPING =
 
 /**
  * Each file's immediate dominator, entered from `entries`: Cooper, Harvey and
- * Kennedy's iteration over reverse postorder. An entry's is `undefined`.
+ * Kennedy's iteration over reverse postorder. An entry's is `undefined`;
+ * `above` is `below` turned round.
  */
 function dominators(
   entries: readonly string[],

@@ -98,11 +98,10 @@ Lowest (most generic) first, each optional per app:
   `shell/widgets/site-footer`, `music/widgets/catalogue-header`.
 - **`pages/`** — page composition, one or more per app.
 - **`app/`** — root layouts, Mantine provider, global stylesheets and theme,
-  sitemap and feed: `ui`, `styles` and `lib` segments; a Worker's `api` and
-  `live`. **Wiring alone**: it joins the layers below to whatever runs them, and
-  a rule about any noun of theirs lives in the slice of that noun.
-  `cube-backend/app/live` is a Durable Object, its sockets and its alarm; the
-  world they serve is `widgets/world`.
+  sitemap and feed: `ui`, `styles` and `lib` segments; a Worker's `api`, and
+  `live`, a Durable Object with its sockets and its alarm. **Wiring alone**: it
+  joins the layers below to whatever runs them, and a rule about any noun of
+  theirs lives in the slice of that noun.
 
 An entity is a business noun the project works with — FSD's "concepts from the
 real world" — holding whichever segments the noun has: `document` is ui-only,

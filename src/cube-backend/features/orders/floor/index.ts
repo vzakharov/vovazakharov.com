@@ -1,6 +1,6 @@
 /**
- * The world as an order finds it, whoever gives one, and the till every order
- * pays at. What each order checks, and what it does, is its own part's.
+ * The world as an order finds it, and the till every order pays at. What each
+ * order checks, and what it does, is its own part's.
  */
 
 export {

@@ -79,8 +79,9 @@ files joined by imports once the barrels are out. Two wider readings lost:
 A cluster that is just whole parts of its unit is passed over, the tree having
 already cut there. With each file loose at the unit's root counted as a part,
 every cluster of loose files was whole parts, so a unit with no folders could
-hold none: `cube-backend/app/live`, twenty files deep in the cube's rules, read
-as clean. Loose files are therefore one part between them.
+hold none: read by a slice's conditions, `cube-backend/app/live` came out clean
+with fifteen files of the cube's rules loose beside its wiring. Loose files are
+therefore one part between them.
 
 ## An app segment is read by rules of its own
 
