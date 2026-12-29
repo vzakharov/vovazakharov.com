@@ -120,13 +120,13 @@ describe('test-opens', { concurrency: true }, () => {
     assert.match(ran.stderr, /shows nothing of 1 of 1 test files/);
   });
 
-  it('puts a warning where a GitHub run’s page shows it', async () => {
+  it('marks a warning on a GitHub run as vet’s', async () => {
     const env = { GITHUB_ACTIONS: 'true' };
     for (const ran of await Promise.all([
       watched(DECLARES, { strace: REFUSED, env }),
       watched(DECLARES, { log: 'what is this\n', env }),
     ])) {
-      assert.match(ran.stderr, /^::warning::strace/m);
+      assert.match(ran.stderr, /^::warning title=vet::strace/m);
     }
   });
 });

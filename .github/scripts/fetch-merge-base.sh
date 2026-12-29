@@ -12,7 +12,7 @@ set -euo pipefail
 : "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}" "${GITHUB_ENV:?}" "${GH_TOKEN:?}" "${DEFAULT_BRANCH:?}"
 
 run_all() {
-  printf '::warning::%s, so every test runs\n' "$1"
+  printf '::warning title=vet::%s, so every test runs\n' "$1"
   printf 'VET_TESTS=all\n' >>"$GITHUB_ENV"
   exit 0
 }

@@ -77,9 +77,9 @@ run_tests() {
   exit "$status"
 }
 
-# On GitHub's runners the warning goes where a run's page shows it.
+# On GitHub's runners the warning goes where scripts/run-warnings.sh finds it.
 unwatched() {
   local prefix='test-files: '
-  if [ "${GITHUB_ACTIONS:-}" = true ]; then prefix='::warning::'; fi
+  if [ "${GITHUB_ACTIONS:-}" = true ]; then prefix='::warning title=vet::'; fi
   printf '%sstrace cannot run here, so nothing checks that each test says which files it opens.\n' "$prefix" >&2
 }
