@@ -115,8 +115,8 @@ const SPREADING = [
 
 /**
  * Has the board be so many times its own size, across and down. A small one may
- * be asked it of twice, and is then as many times each way as the larger ask:
- * the two multiplied would be more cells than a world holds.
+ * be asked twice, and takes the larger ask each way: the two multiplied would be
+ * more cells than a world holds.
  */
 const extended = (across: number, down: number): Extra => ({
   fits: (draft) =>
