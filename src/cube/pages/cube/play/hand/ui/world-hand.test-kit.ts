@@ -125,7 +125,7 @@ export const holding = (
     })),
     pens: [],
     sheets: [],
-    holdings: new Map(),
+    holdings: new Set(),
     deeds: new Map(),
   }),
 });

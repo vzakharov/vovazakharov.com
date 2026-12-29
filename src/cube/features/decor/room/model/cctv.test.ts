@@ -38,11 +38,9 @@ const roomsOf = (n: number): Room[] =>
 
 const OPEN: readonly Room[] = [9, 20, 40].flatMap((n) => roomsOf(n));
 
-const MOUNT = { at: { u: 0, v: 0.5 }, facing: { u: 1, v: 0 }, onPost: false };
-
 const soldTo = (owned: ReadonlyArray<readonly [string, Room]>): Lots => ({
   sold: new Map(
-    owned.map(([owner, room]) => [roomKey(room), { owner, mount: MOUNT }]),
+    owned.map(([owner, room], at) => [roomKey(room), { owner, seq: at + 1 }]),
   ),
   viewer: null,
 });

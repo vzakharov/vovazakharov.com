@@ -29,6 +29,7 @@ export {
   endsOf,
   isSold,
   isViewers,
+  lotMount,
   type Lots,
   lotSign,
   type Sign,

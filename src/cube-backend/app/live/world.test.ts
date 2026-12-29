@@ -201,7 +201,7 @@ describe('buying a room', () => {
     assert.ok(sale?.about === 'room');
     assert.equal(sale.owner, answers[0] === null ? ANNA : BORIS);
     // The wall the world hangs it on, not the one the page named.
-    assert.deepEqual(sale.mount.at, { u: 1, v: 0.5 });
+    assert.deepEqual(sale.mount.facing, { u: 0, v: -1 });
     assert.equal(nobody.news('entries').length, 1);
   });
 

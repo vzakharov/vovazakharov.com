@@ -91,12 +91,7 @@ for (const seed of SEEDS) {
       const [restroom] = restroomsOn(rolled, 3);
       assert.ok(restroom);
       const { room } = restroom;
-      const mount = {
-        at: { u: 0, v: 0.5 },
-        facing: { u: 1, v: 0 },
-        onPost: false,
-      };
-      const sold: Sold = new Map([[roomKey(room), { mount, owner: 'a' }]]);
+      const sold: Sold = new Map([[roomKey(room), { seq: 1, owner: 'a' }]]);
       const sign = lotSign(walls, { sold, viewer: 'a' }, room, () => false);
       assert.equal(sign?.kind, 'yours');
     });

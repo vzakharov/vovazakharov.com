@@ -82,8 +82,8 @@ function useHomes(): readonly Homely[] {
   }>({ of: undefined, all: [] });
   // A sum changed is a new purse; the rooms in it are the same until one is bought.
   if (holdings !== homes.of) {
-    const own: Holdings = holdings ?? new Map();
-    const all = suitesOf([...own.keys()].map((key) => roomAt(key))).map(
+    const own: Holdings = holdings ?? new Set();
+    const all = suitesOf([...own].map((key) => roomAt(key))).map(
       (suite): Homely => {
         const known = homes.all.find(
           (home) =>
@@ -91,7 +91,7 @@ function useHomes(): readonly Homely[] {
             holds(home, roomKey(suite[0])),
         );
         if (known !== undefined) return known;
-        const start = backIn(suite, own);
+        const start = backIn(suite, world.altered());
         const room = pick(start.pose, 'n', 'x', 'y');
         return { key: roomKey(room), room, suite, start, take: takeOf(suite) };
       },

@@ -10,6 +10,7 @@ import {
   arrivedHome,
   endsOf,
   holesOf,
+  lotMount,
   lotSign,
   parent,
   planted,
@@ -169,11 +170,14 @@ const going =
   (room: Room, floor: Floor): Ready =>
   ({ account }) => {
     const key = roomKey(room);
-    const lot = floor.altered().sold.get(key);
-    if (lot?.owner !== account) return 'not-yours';
+    const lots = floor.altered();
+    if (lots.sold.get(key)?.owner !== account) return 'not-yours';
     const denied = charged(floor, account, { on: 'teleportation' });
     if (denied !== null) return denied;
-    const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
+    const { u, v, yaw, eyeAbove, scale } = arrivedHome(
+      room,
+      lotMount(doored, lots, room),
+    );
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
     return null;
   };

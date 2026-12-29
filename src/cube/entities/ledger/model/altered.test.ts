@@ -97,8 +97,8 @@ describe('alteredBy', () => {
     assert.deepEqual(alteredBy(LEDGER), {
       taken: new Set(['9/1/2']),
       sold: new Map([
-        ['9/1/2', { mount: MOUNT, owner: ME }],
-        ['9/1/3', { mount: MOUNT, owner: OTHER }],
+        ['9/1/2', { seq: 2, owner: ME }],
+        ['9/1/3', { seq: 3, owner: OTHER }],
       ]),
       mannequins: new Map([
         ['20/7/7', 41],
@@ -132,7 +132,7 @@ describe('alteredBy', () => {
     const { mannequins } = alteredBy(LEDGER);
     assert.deepEqual(alteredBy(after), {
       ...UNALTERED,
-      sold: new Map([['9/1/3', { mount: MOUNT, owner: OTHER }]]),
+      sold: new Map([['9/1/3', { seq: 3, owner: OTHER }]]),
       mannequins,
       drawings: new Map([['3/1/1', 7]]),
     });
@@ -152,7 +152,7 @@ describe('purseOf', () => {
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
       sheets: [SHEET],
-      holdings: new Map([['9/1/2', MOUNT]]),
+      holdings: new Set(['9/1/2']),
       deeds: new Map([
         ['3/0/1', [{ about: 'drawing' }]],
         ['4/1/1', [{ about: 'drawing' }]],
@@ -172,7 +172,7 @@ describe('purseOf', () => {
       matchboxes: [],
       pens: [],
       sheets: [],
-      holdings: new Map(),
+      holdings: new Set(),
       deeds: new Map(),
     });
   });

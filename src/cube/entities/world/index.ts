@@ -61,6 +61,7 @@ export {
   isViewers,
   landingsSeen,
   lookingOut,
+  lotMount,
   type Lots,
   lotSign,
   offTo,

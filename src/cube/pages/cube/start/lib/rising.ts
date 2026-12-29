@@ -2,15 +2,15 @@ import type {
   Death,
   LastPlace,
   Location,
+  WithSold,
 } from '@/cube/shared/backend-protocol';
-import type { Purse } from '@/cube/entities/ledger';
+import type { Holdings, Purse } from '@/cube/entities/ledger';
 import {
   arrivedHome,
   arrivedOn,
+  lotMount,
   type Room,
   roomAt,
-  roomKey,
-  type SignMount,
   type Suite,
   suiteOf,
   wayOut,
@@ -61,12 +61,6 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
-/** A walk that starts in the player's own `room`, before the `board` that says so. */
-const homeTo = (room: Room, board: SignMount): Start => ({
-  ...carriedTo(room),
-  pose: arrivedHome(room, board),
-});
-
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
   const pose = eyeOf(death.pose);
@@ -113,23 +107,28 @@ export function backFrom(
 }
 
 /**
- * A walk that starts in `suite`, of the rooms `own`: in the room of it one
- * leaves it by, wherever in it they were last.
+ * A walk that starts in `suite`, the player's own of the rooms sold: in the
+ * room of it one leaves it by, wherever in it they were last, before the sign
+ * that says it is theirs.
  */
-export function backIn(suite: Suite, own: Purse['holdings']): Start {
+export function backIn(suite: Suite, lots: WithSold): Start {
   const { room } = wayOut(plantedWalls, suite);
-  const board = own.get(roomKey(room));
-  return board === undefined ? carriedTo(room) : homeTo(room, board);
+  const board = lotMount(plantedWalls, lots, room);
+  return { ...carriedTo(room), pose: arrivedHome(room, board) };
 }
 
 /**
  * Where whoever has `purse` and died in `room` comes back: the suite of theirs
  * whose room is nearest, or the shore, asleep.
  */
-export function risenFrom(room: Room, purse: Purse | null): Start {
-  const own: Purse['holdings'] = purse?.holdings ?? new Map();
+export function risenFrom(
+  room: Room,
+  purse: Purse | null,
+  lots: WithSold,
+): Start {
+  const own: Holdings = purse?.holdings ?? new Set();
   const nearest = nearestRoom(
-    [...own.keys()].map((key) => roomAt(key)),
+    [...own].map((key) => roomAt(key)),
     room,
   );
   if (nearest === null) {
@@ -137,6 +136,6 @@ export function risenFrom(room: Room, purse: Purse | null): Start {
   }
   return backIn(
     suiteOf(nearest, (key) => own.has(key)),
-    own,
+    lots,
   );
 }

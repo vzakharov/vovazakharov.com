@@ -114,7 +114,7 @@ export async function moreBeside(lot: Signed): Promise<Signed | null> {
   );
   const isEnd = await endsAmong(beside);
   const owner = 'them';
-  const sold = new Map([[roomKey(lot.room), { mount: lot.sign, owner }]]);
+  const sold = new Map([[roomKey(lot.room), { owner, seq: 1 }]]);
   for (const room of beside) {
     const sign = lotSign(walls, { sold, viewer: owner }, room, isEnd);
     if (sign?.kind === 'buy-more') return { room, sign };
