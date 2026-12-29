@@ -6,7 +6,6 @@ import { nightsFrom } from '../lib/nights';
 import { dayOf, hourOf } from '../lib/times';
 import classes from './nights-table.module.scss';
 
-/** How many nights a table has. */
 const NIGHTS = 8;
 
 /** The nights of a creature from an instant on, under the days they fall on. */

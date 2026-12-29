@@ -8,7 +8,7 @@ import classes from './nights-ahead.module.scss';
 
 /** How many hours the strips show. */
 export const HOURS_AHEAD = 12;
-/** More nights than any clock is fast enough to have in them. */
+/** More nights than the fastest clock has in those hours. */
 const MOST_NIGHTS = 18;
 
 type NightsAheadProps = AtEpoch & WithWakings;

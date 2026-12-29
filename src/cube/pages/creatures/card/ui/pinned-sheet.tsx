@@ -7,12 +7,11 @@ import { drawInk, drawSheet, type WithDrawingOf } from '@/cube/features/paper';
 import type { WithWaking } from '../../waking';
 import { COPY } from '../../words';
 
-/** How many pixels of the picture there are to a unit of the sheet: enough for the widest card on a dense screen. */
+/** How many pixels of the picture there are to a unit of the sheet. */
 const PIXELS = 1.2;
 /** How often a drawing the page has yet to get is looked for, in ms. */
 const LOOKS_EVERY = 250;
 
-/** A creature, the drawing in its restroom, and where what is drawn on that is found. */
 export type PinnedSheetProps = WithDrawingOf & WithWaking & { pinned: Pinned };
 
 /** A picture of the drawing a creature climbs out of, as the wall has it but for the pin; blank until the world has given it. */

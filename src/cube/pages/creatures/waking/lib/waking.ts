@@ -20,12 +20,10 @@ export type Waking = Creature & PacedRoom & WithLink;
 
 export type WithWaking = { waking: Waking };
 
-/** A creature at an instant. */
 export type WakingAt = AtEpoch & WithWaking;
 
 export type WithWakings = { wakings: readonly Waking[] };
 
-/** What the page shows of `creature`. */
 export async function wakingOf(creature: Creature): Promise<Waking> {
   const { restroom } = creature;
   const room = roomAt(restroom);

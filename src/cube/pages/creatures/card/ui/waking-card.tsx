@@ -12,7 +12,7 @@ import classes from './waking-card.module.scss';
 
 type WakingCardProps = PinnedSheetProps & AtEpoch;
 
-/** A creature's sheet of paper: what it is, its restroom's clock, how things stand, its drawing, and the way to it. */
+/** A creature's card: how things stand with it at an instant, its drawing, and the way to it. */
 export function WakingCard({
   waking,
   pinned,

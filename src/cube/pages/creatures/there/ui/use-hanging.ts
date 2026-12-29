@@ -22,7 +22,7 @@ async function hangingNow(): Promise<Altered['drawings'] | null> {
   return alteredBy(overlaid(new Map(), entries)).drawings;
 }
 
-/** The drawings that hang in the world, asked for every minute; null until it has first been asked. An answer that makes no sense throws. */
+/** What hangs in the world, kept up to date; null until it is first known. An answer that makes no sense throws. */
 export function useHanging(): Hanging | null {
   const [hanging, setHanging] = useState<Hanging | null>(null);
   const [broken, setBroken] = useState<Error | null>(null);

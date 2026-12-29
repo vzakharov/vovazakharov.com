@@ -2,8 +2,8 @@ body:has(.page) {
   margin: 0;
 }
 
-// A restroom's tiled wall, under a band of darker tiles. Its colours are
-// `there`'s to use too.
+// A restroom's tiled wall, under a band of darker tiles. The page's other
+// stylesheets take their colours from here.
 .page {
   --wall: #17393d;
   --grout: #112d30;

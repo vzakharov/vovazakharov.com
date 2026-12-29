@@ -23,7 +23,7 @@ const saying = (words: string) => (
   </section>
 );
 
-/** The creatures of `wakings` whose very drawing hangs in the world and is not hidden: the others are not there. */
+/** The creatures of `wakings` that are there: whose very drawing hangs in the world and is not hidden. */
 export function CreaturesThere({ wakings }: WithWakings) {
   const epochMs = useNow();
   const hanging = useHanging();
