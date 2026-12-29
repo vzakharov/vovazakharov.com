@@ -134,7 +134,7 @@ export function risenFrom(
     return { ...carriedTo(arrivedOn(1)), ashore: 'asleep' };
   }
   return backIn(
-    suiteOf(nearest, (key) => own.has(key)),
+    suiteOf(plantedWalls, nearest, (key) => own.has(key)),
     lots,
   );
 }

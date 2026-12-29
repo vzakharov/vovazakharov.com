@@ -20,9 +20,11 @@
   hangs on that.
 - **One "property of" plaque** for any number of rooms of one player that open
   into one another: in the last bought that doesn't need a post for it.
-- **Two rooms that share an open corner go to one owner**: once either is
-  bought, only its owner can buy the other, since the corner's floor is a piece
-  of both.
+- **The rooms beside a bought one are for its owner alone**, through an opening
+  or a shared open corner: whoever else bought one would lock them in. An
+  unsold room next door is the lesser evil.
+- **"Your rooms" shows as one home** the rooms that look adjoined, two that
+  share an open corner among them.
 - **The map draws the real outlines** too.
 - **"Things will break"** is in `src/cube/CLAUDE.md` on this branch and ships
   with this work, without a PR of its own.

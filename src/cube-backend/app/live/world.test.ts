@@ -39,9 +39,11 @@ const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
 
 /** Two dead ends of the planted world, both for sale, that share a corner's floor. */
 const CORNERED: readonly [Room, Room] = [
-  { n: 42, x: 171n, y: 31n },
-  { n: 42, x: 170n, y: 32n },
+  { n: 12, x: 121n, y: 83n },
+  { n: 12, x: 122n, y: 84n },
 ];
+/** The room both open onto, which has one way on. */
+const BETWEEN: Room = { n: 12, x: 122n, y: 83n };
 
 const death = deathIn(DEEP);
 const TAX = taxOf({ on: 'resurrection' });
@@ -234,20 +236,22 @@ describe('buying a room', () => {
     assert.equal(anna.balance(), 0);
   });
 
-  it('leaves a room that shares a corner’s floor with it to the same player', async () => {
+  it('leaves the rooms beside it to the same player, across a corner and through an opening', async () => {
     const { signedIn } = standing();
     const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
     const [first, second] = CORNERED;
     await each([anna, boris], async (player) => {
-      await player.ask(free(2 * priceOf('room', first.n)));
+      await player.ask(free(3 * priceOf('room', first.n)));
     });
-    await anna.stand(first);
-    assert.equal(await anna.ask({ ...buy, room: roomKey(first) }), null);
-    const more = { ...buy, room: roomKey(second) };
-    await boris.stand(second);
-    assert.equal(await boris.ask(more), 'nothing-there');
-    await anna.stand(second);
-    assert.equal(await anna.ask(more), null);
+    const sells = async (to: typeof anna, room: Room) => {
+      await to.stand(room);
+      return to.ask({ ...buy, room: roomKey(room) });
+    };
+    assert.equal(await sells(anna, first), null);
+    assert.equal(await sells(boris, second), 'nothing-there');
+    assert.equal(await sells(anna, second), null);
+    assert.equal(await sells(boris, BETWEEN), 'nothing-there');
+    assert.equal(await sells(anna, BETWEEN), null);
   });
 
   it('outlasts the object', async () => {

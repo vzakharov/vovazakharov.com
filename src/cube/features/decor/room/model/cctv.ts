@@ -108,7 +108,7 @@ export const cctvsIn = (
       if (owner === undefined) return [];
       const way = wayOut(
         walls,
-        suiteOf(room, (key) => sold.get(key)?.owner === owner),
+        suiteOf(walls, room, (key) => sold.get(key)?.owner === owner),
       );
       const isThis =
         roomKey(way.room) === roomKey(room) &&

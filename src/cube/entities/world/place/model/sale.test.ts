@@ -155,16 +155,31 @@ describe('lotSign, rooms bought', () => {
     });
   });
 
-  it('says so of a room somebody else bought, and sells beside it as anywhere', () => {
+  it('says so of a room somebody else bought, and sells what it opens onto to them alone', () => {
     const bought = soldTo('another', room(3, 0, 0), room(3, 2, 0));
     assert.deepEqual(lotSign(tee, bought, room(3, 0, 0), asked), {
       ...on(1 - IN, 0, 0, 1),
       kind: 'theirs',
     });
-    assert.deepEqual(lotSign(tee, bought, room(3, 1, 0), noEnds), {
+    const beside = (viewer: string | null) =>
+      lotSign(tee, { ...bought, viewer }, room(3, 1, 0), noEnds);
+    assert.equal(beside(ME), null);
+    assert.equal(beside(null), null);
+    assert.deepEqual(beside('another'), {
       ...on(0.5, 0, 0, 1),
-      kind: 'for-sale',
+      kind: 'buy-more',
     });
+  });
+
+  it('sells nobody a room between those of two owners', () => {
+    const mine = { owner: ME, seq: 1 };
+    const theirs = { owner: 'another', seq: 2 };
+    const sold = new Map([
+      [roomKey(room(3, 0, 0)), mine],
+      [roomKey(room(3, 2, 0)), theirs],
+    ]);
+    for (const viewer of [ME, 'another', null])
+      assert.equal(lotSign(tee, { sold, viewer }, room(3, 1, 0), noEnds), null);
   });
 
   it('calls no room the viewer’s while nobody is signed in', () => {

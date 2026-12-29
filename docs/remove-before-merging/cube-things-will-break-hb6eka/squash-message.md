@@ -23,9 +23,9 @@ loads every entry the ledger holds. A dead end stays for sale with a
 bite taken out of it, at the same price, and its sign hangs on the wall
 just inside the way in, a slanted one included, rather than on a post.
 Rooms one player bought that open into one another share one plaque, in
-the last of them bought that has a wall for it. Two rooms that share an
-open corner go to one owner: once either is bought, the other is for
-sale to that player alone.
+the last of them bought that has a wall for it. The rooms beside a
+bought one, across an open corner too, are for sale to its owner alone,
+so that no stranger walls them in.
 
 The repository variable CUBE_SLANTS set to `off`, and a deploy, make
 every wall straight again; only the signs stay where they moved.

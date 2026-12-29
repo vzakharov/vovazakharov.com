@@ -9,9 +9,8 @@ import {
   type Step,
   stepped,
   STEPS,
-  type Suite,
 } from '../../room';
-import { type Doored, doorSides, opens } from '../../wall';
+import { type Doored, doorSides, opens, type Suite } from '../../wall';
 import type { SignMount } from './mount';
 
 /**

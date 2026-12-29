@@ -97,18 +97,6 @@ const nextTo = (walls: Doored, room: Room): Room[] => [
 ];
 
 /**
- * Whether `room` is kept from the viewer: once a room it shares a corner's
- * floor with is bought, only that room's owner may buy it, the corner being
- * open to both.
- */
-function isKept(walls: Doored, lots: Lots, room: Room): boolean {
-  const bought = throughCorners(walls.slants ?? STRAIGHT, room)
-    .map((beside) => roomKey(beside))
-    .filter((key) => lots.sold.has(key));
-  return bought.length > 0 && !bought.some((key) => isViewers(lots, key));
-}
-
-/**
  * Whether `room`, a bought one, says whose it is. Of its owner's rooms joined by
  * `nextTo`, the last bought that has a wall for the sign says it for them all;
  * a post is for a room for sale alone.
@@ -139,13 +127,16 @@ function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
  * into — or its holed room. A bought room has one where it `tellsWhose` it is.
  * Otherwise a room on floor 2 and below is for sale when no side of it holds a
  * door, a portal's included, every side but at most one is a closed wall or
- * opens onto a bought room, whoever's, the floor's boundary counting as wall,
- * and it is neither end; it reads "buy more" when it is `nextTo` a room of the
- * viewer's. With nothing bought those are dead ends, and no room of any path
+ * opens onto a bought room, the floor's boundary counting as wall, and it is
+ * neither end. With nothing bought those are dead ends, and no room of any path
  * from landing to hole can ever sell: its two ends never do, so each room
  * between keeps two openings on sale. `isEnd` is asked only of a room the walls
- * alone leave for sale. What is for sale, and where its sign hangs, is the same
- * for every viewer, but for any a room `isKept` from, who see no sign in it.
+ * alone leave for sale.
+ *
+ * A room `nextTo` a bought one is for sale to that one's owner alone, as "buy
+ * more", so that nobody is walled in by a stranger: anybody else sees no sign in
+ * it, and between rooms of two owners it is for sale to nobody. What else is for
+ * sale, and where a sign hangs, is the same for every viewer.
  */
 export function lotSign(
   walls: Doored,
@@ -165,13 +156,13 @@ export function lotSign(
   const openings = sides.filter(({ is }) => is === 'open');
   const isDoored = sides.some(({ is }) => is === 'door');
   if (isDoored || openings.length > 1 || isEnd(room)) return null;
-  if (isKept(walls, lots, room)) return null;
-  const isMore = nextTo(walls, room).some((beside) =>
-    isViewers(lots, roomKey(beside)),
-  );
+  const bought = nextTo(walls, room)
+    .map((beside) => roomKey(beside))
+    .filter((beside) => sold.has(beside));
+  if (!bought.every((beside) => isViewers(lots, beside))) return null;
   return {
     ...mountInside(walls, room, sides),
-    kind: isMore ? 'buy-more' : 'for-sale',
+    kind: bought.length > 0 ? 'buy-more' : 'for-sale',
   };
 }
 

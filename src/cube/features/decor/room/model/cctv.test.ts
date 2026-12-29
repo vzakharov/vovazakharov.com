@@ -126,7 +126,7 @@ describe('cctvsIn', () => {
     for (const room of OPEN) {
       const owned = [room, stepped(room, STEPS[0]), stepped(room, STEPS[1])];
       const keys = new Set(owned.map((own) => roomKey(own)));
-      const suite = suiteOf(room, (key) => keys.has(key));
+      const suite = suiteOf(walls, room, (key) => keys.has(key));
       const rooms = new Map(
         owned.flatMap((own) => around(own)).map((own) => [roomKey(own), own]),
       );

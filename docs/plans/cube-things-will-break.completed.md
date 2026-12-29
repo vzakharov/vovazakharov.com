@@ -87,7 +87,11 @@ All built, with their tests, and looked at on twenty-six floors.
 ## Settled without an answer
 
 - A corner two rooms for sale could both take goes by the rule above, never to
-  whoever buys first. Once either is bought, only its owner may buy the other.
+  whoever buys first.
+- Whatever a bought room opens onto, a shared corner included, is for sale to
+  its owner alone, and between rooms of two owners to nobody: a stranger who
+  could buy it would wall the owner in.
+- "Your rooms" and the cameras count two rooms that share a corner as one home.
 - A room costs the same with a bite taken out of it, or with a corner added.
 
 ## DRY notes
