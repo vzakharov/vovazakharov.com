@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 132094,
-    "cacheWrite5mTokens": 389839,
-    "cacheWrite1hTokens": 1779843,
-    "cacheReadTokens": 68636118,
-    "outputTokens": 409325,
-    "thinkingTokens": 145579,
-    "responses": 376,
-    "costUsd": 38.17937008000001
+    "inputTokens": 135409,
+    "cacheWrite5mTokens": 389921,
+    "cacheWrite1hTokens": 1808275,
+    "cacheReadTokens": 70374559,
+    "outputTokens": 423999,
+    "thinkingTokens": 147410,
+    "responses": 385,
+    "costUsd": 39.04638238000001
   },
   "estimate": {
-    "at": "2026-12-29T01:07:40.910Z",
-    "subjectLine": "fix: the cube's rehearsals draw on a stopped clock, and play on CI",
+    "at": "2026-12-29T03:37:33.302Z",
+    "subjectLine": "fix: play the cube's rehearsals again, and find its black screen",
     "parts": [
       {
         "hours": 3.0,
@@ -30,6 +30,12 @@
         "grade": "middle",
         "role": "developer",
         "comment": "two rehearsals fail on a slow runner for causes unlike the clock's: keys held for less than a frame, a dropped connection, a question left unanswered; each shows only in a replay's shots"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a black screen after a death, reported with no trace: two room builds racing across a portal, seen only by reading the scene's build order and staging the late one"
       }
     ],
     "comment": null
@@ -52,7 +58,7 @@
   },
   "sessionId": "49e4588b-e49f-5ab6-9b10-a23e9f72ad63",
   "branch": "claude/cube-pace-stopped-clock-i9b5kx",
-  "cwd": "/home/user/vovazakharov.com/tmp/live",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "The cube's scripted rehearsals fail on `main` since \"perf(vova): hold the cube to about 60 fps on faster displays (#306)\", commit ac428f1ef. **Symptom.** `pnpm …",
   "prs": [
     345
@@ -60,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkDjgoDSZGpbKustMiJ",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:55:50.068Z",
-  "lastResponseAt": "2026-12-29T02:42:03.638Z",
+  "lastResponseAt": "2026-12-29T03:38:20.645Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 507,
+    "inputTokens": 520,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1779843,
-    "cacheReadTokens": 57030628,
-    "outputTokens": 293685,
-    "thinkingTokens": 126057,
-    "responses": 269,
-    "costUsd": 31.52059759999999
+    "cacheWrite1hTokens": 1808275,
+    "cacheReadTokens": 58350101,
+    "outputTokens": 301239,
+    "thinkingTokens": 127888,
+    "responses": 275,
+    "costUsd": 32.16308019999999
   },
   "subagents": {
     "inputTokens": 55,
@@ -85,24 +91,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 95684,
-      "cacheWrite5mTokens": 389839,
-      "cacheWrite1hTokens": 1779843,
-      "cacheReadTokens": 68316710,
-      "outputTokens": 395131,
-      "thinkingTokens": 145579,
-      "responses": 327,
-      "costUsd": 38.155438000000004
+      "inputTokens": 98399,
+      "cacheWrite5mTokens": 389921,
+      "cacheWrite1hTokens": 1808275,
+      "cacheReadTokens": 70048141,
+      "outputTokens": 409197,
+      "thinkingTokens": 147410,
+      "responses": 335,
+      "costUsd": 39.0220162
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 36410,
+      "inputTokens": 37010,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 319408,
-      "outputTokens": 14194,
+      "cacheReadTokens": 326418,
+      "outputTokens": 14802,
       "thinkingTokens": 0,
-      "responses": 49,
-      "costUsd": 0.023932080000000005
+      "responses": 50,
+      "costUsd": 0.024366180000000005
     }
   },
   "warnings": [],
@@ -316,51 +322,52 @@
         }
       },
       "rereads": {
-        "calls": 1,
+        "calls": 2,
         "byTool": {
-          "Bash": 1
+          "Bash": 1,
+          "Read": 1
         },
-        "estimatedTokens": 538,
-        "estimatedUsd": 0.004304
+        "estimatedTokens": 2629,
+        "estimatedUsd": 0.022932199999999996
       },
-      "billedUsd": 0.2330824
+      "billedUsd": 0.4128918
     }
   ],
   "telemetry": {
-    "events": 376,
-    "matched": 298,
-    "matchedTableUsd": 35.07072939999999,
-    "matchedEventUsd": 35.07072939999999,
+    "events": 385,
+    "matched": 304,
+    "matchedTableUsd": 35.713211999999984,
+    "matchedEventUsd": 35.713211999999984,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 19191,
+        "inputTokens": 19791,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 319408,
-        "outputTokens": 12974,
+        "cacheReadTokens": 326418,
+        "outputTokens": 13582,
         "thinkingTokens": 0,
-        "responses": 48,
-        "costUsd": 0.011600179999999995
+        "responses": 49,
+        "costUsd": 0.012034279999999994
       },
       "prompt_suggestion": {
-        "inputTokens": 11858,
-        "cacheWrite5mTokens": 6267,
+        "inputTokens": 12397,
+        "cacheWrite5mTokens": 6349,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 5008297,
-        "outputTokens": 2708,
+        "cacheReadTokens": 5214368,
+        "outputTokens": 2721,
         "thinkingTokens": 0,
-        "responses": 22,
-        "costUsd": 1.1533874000000002
+        "responses": 23,
+        "costUsd": 1.1976736000000001
       },
       "compact": {
-        "inputTokens": 83264,
+        "inputTokens": 85427,
         "cacheWrite5mTokens": 3305,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1904501,
-        "outputTokens": 60042,
+        "cacheReadTokens": 2110388,
+        "outputTokens": 66541,
         "thinkingTokens": 0,
-        "responses": 7,
-        "costUsd": 1.9313212
+        "responses": 8,
+        "costUsd": 2.1111306
       },
       "web_search_tool": {
         "inputTokens": 17219,
@@ -373,7 +380,7 @@
         "costUsd": 0.0123319
       }
     },
-    "lastAt": "2026-12-29T02:42:05.653Z"
+    "lastAt": "2026-12-29T03:38:24.078Z"
   },
   "operatorWords": {
     "chat": 509,
@@ -384,7 +391,8 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 72,
-    ".md": 167,
+    ".patch": 388,
+    ".md": 240,
     ".ts": 220
   }
 }
