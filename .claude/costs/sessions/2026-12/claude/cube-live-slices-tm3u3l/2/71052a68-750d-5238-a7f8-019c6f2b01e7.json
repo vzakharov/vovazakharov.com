@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 42,
-    "cacheWrite5mTokens": 149396,
-    "cacheWrite1hTokens": 110549,
-    "cacheReadTokens": 2657440,
-    "outputTokens": 14249,
-    "thinkingTokens": 5548,
-    "responses": 22,
-    "costUsd": 2.4480079999999993
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 150348,
+    "cacheWrite1hTokens": 125505,
+    "cacheReadTokens": 3151230,
+    "outputTokens": 16776,
+    "thinkingTokens": 6506,
+    "responses": 25,
+    "costUsd": 2.7217379999999993
   },
   "estimate": {
     "at": "2026-12-29T16:54:51.754Z",
@@ -48,43 +48,45 @@
   "branch": "claude/cube-live-slices-tm3u3l",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/cube-live-slices-tm3u3l — PR open, plan completed, waiting for your word on the shared segments",
-  "prs": [],
+  "prs": [
+    351
+  ],
   "url": "https://claude.ai/code/session_01WLCYzwVdoyy3qf1VUAcBvp",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T16:54:01.643Z",
-  "lastResponseAt": "2026-12-29T16:57:31.605Z",
+  "lastResponseAt": "2026-12-29T16:57:59.184Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 22,
+    "inputTokens": 26,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 110549,
-    "cacheReadTokens": 1568762,
-    "outputTokens": 7643,
-    "thinkingTokens": 2659,
-    "responses": 12,
-    "costUsd": 1.3510924
+    "cacheWrite1hTokens": 125505,
+    "cacheReadTokens": 1913156,
+    "outputTokens": 8812,
+    "thinkingTokens": 2998,
+    "responses": 14,
+    "costUsd": 1.5630152
   },
   "subagents": {
-    "inputTokens": 20,
-    "cacheWrite5mTokens": 149396,
+    "inputTokens": 22,
+    "cacheWrite5mTokens": 150348,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1088678,
-    "outputTokens": 6606,
-    "thinkingTokens": 2889,
-    "responses": 10,
-    "costUsd": 1.0969156
+    "cacheReadTokens": 1238074,
+    "outputTokens": 7964,
+    "thinkingTokens": 3508,
+    "responses": 11,
+    "costUsd": 1.1587228
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 42,
-      "cacheWrite5mTokens": 149396,
-      "cacheWrite1hTokens": 110549,
-      "cacheReadTokens": 2657440,
-      "outputTokens": 14249,
-      "thinkingTokens": 5548,
-      "responses": 22,
-      "costUsd": 2.4480079999999993
+      "inputTokens": 48,
+      "cacheWrite5mTokens": 150348,
+      "cacheWrite1hTokens": 125505,
+      "cacheReadTokens": 3151230,
+      "outputTokens": 16776,
+      "thinkingTokens": 6506,
+      "responses": 25,
+      "costUsd": 2.7217379999999993
     }
   },
   "warnings": [],
