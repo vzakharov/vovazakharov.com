@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 551,
+    "inputTokens": 560,
     "cacheWrite5mTokens": 2962981,
-    "cacheWrite1hTokens": 458020,
-    "cacheReadTokens": 57496929,
-    "outputTokens": 469886,
-    "thinkingTokens": 136346,
-    "responses": 270,
-    "costUsd": 39.37837480000001
+    "cacheWrite1hTokens": 472009,
+    "cacheReadTokens": 58670103,
+    "outputTokens": 471677,
+    "thinkingTokens": 136771,
+    "responses": 275,
+    "costUsd": 39.760777600000004
   },
   "estimate": {
-    "at": "2026-12-29T18:33:46.240Z",
+    "at": "2026-12-29T19:11:11.107Z",
     "subjectLine": "feat: three creatures out of the preview world's drawings",
     "parts": [
       {
@@ -32,10 +32,10 @@
         "comment": "odd hand-drawn proportions have to survive becoming solids under the game's light"
       },
       {
-        "hours": 1.0,
+        "hours": 3.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "makers have to be briefed blind, and a shared branch started for them"
+        "comment": "makers briefed blind, their work judged against the drawings, brought into one layout and landed on a shared branch and a preview"
       }
     ],
     "comment": null
@@ -64,18 +64,18 @@
   "url": "https://claude.ai/code/session_01WLCYzy64HZkgkN64zMobtc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:17:15.255Z",
-  "lastResponseAt": "2026-12-29T19:11:05.603Z",
+  "lastResponseAt": "2026-12-29T19:24:52.008Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 137,
+    "inputTokens": 146,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 458020,
-    "cacheReadTokens": 15791626,
-    "outputTokens": 87485,
-    "thinkingTokens": 13892,
-    "responses": 71,
-    "costUsd": 8.572733199999998
+    "cacheWrite1hTokens": 472009,
+    "cacheReadTokens": 16964800,
+    "outputTokens": 89276,
+    "thinkingTokens": 14317,
+    "responses": 76,
+    "costUsd": 8.955135999999998
   },
   "subagents": {
     "inputTokens": 414,
@@ -89,14 +89,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 551,
+      "inputTokens": 560,
       "cacheWrite5mTokens": 2962981,
-      "cacheWrite1hTokens": 458020,
-      "cacheReadTokens": 57496929,
-      "outputTokens": 469886,
-      "thinkingTokens": 136346,
-      "responses": 270,
-      "costUsd": 39.37837480000001
+      "cacheWrite1hTokens": 472009,
+      "cacheReadTokens": 58670103,
+      "outputTokens": 471677,
+      "thinkingTokens": 136771,
+      "responses": 275,
+      "costUsd": 39.760777600000004
     }
   },
   "warnings": [],
@@ -128,7 +128,7 @@
           "Read": 2
         },
         "estimatedTokens": 4236,
-        "estimatedUsd": 0.042066400000000004
+        "estimatedUsd": 0.04630240000000001
       },
       "billedUsd": null
     }
@@ -144,6 +144,7 @@
   "branchLines": {
     ".md": 139,
     ".json": 1,
-    ".ts": 8344
+    ".ts": 8344,
+    ".yaml": 15
   }
 }
