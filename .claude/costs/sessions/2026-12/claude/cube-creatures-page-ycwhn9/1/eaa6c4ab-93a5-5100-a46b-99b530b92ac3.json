@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 134983,
+    "cacheReadTokens": 1241665,
+    "outputTokens": 9860,
+    "thinkingTokens": 3765,
+    "responses": 9,
+    "costUsd": 1.5254610000000002
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T17:15:03.508Z",
+    "contextTokens": 138512,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 68717,
+      "cacheReadTokens": 163165,
+      "outputTokens": 1468,
+      "thinkingTokens": 46,
+      "responses": 2,
+      "costUsd": 0.611745
+    }
+  },
+  "sessionId": "eaa6c4ab-93a5-5100-a46b-99b530b92ac3",
+  "branch": "claude/cube-creatures-page-ycwhn9",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/restroom-review-nm9sca, then: 1- /handle its comments (in the same session) 2- dogfood the creation of the existing 3 creatures on preview (don't …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ11MJcGuckmYej2fGCr",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T17:14:38.940Z",
+  "lastResponseAt": "2026-12-29T17:16:28.823Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 134983,
+    "cacheReadTokens": 1241665,
+    "outputTokens": 9860,
+    "thinkingTokens": 3765,
+    "responses": 9,
+    "costUsd": 1.5254610000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 134983,
+      "cacheReadTokens": 1241665,
+      "outputTokens": 9860,
+      "thinkingTokens": 3765,
+      "responses": 9,
+      "costUsd": 1.5254610000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 59,
+    "review": 254,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhgKvRQ": 18,
+    "PRR_kwDOQXZBKM8AAAABhh_ScA": 18,
+    "PRRC_kwDOQXZBKM8AAAABL08WzA": 110,
+    "PRRC_kwDOQXZBKM8AAAABL08sBA": 23,
+    "PRRC_kwDOQXZBKM8AAAABL09aSA": 38,
+    "PRRC_kwDOQXZBKM8AAAABL0-o7A": 23,
+    "PRRC_kwDOQXZBKM8AAAABL0_djw": 24
+  },
+  "threadPosts": {},
+  "branchLines": {}
+}
