@@ -1,0 +1,134 @@
+{
+  "total": {
+    "inputTokens": 165,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135998,
+    "cacheReadTokens": 1198846,
+    "outputTokens": 11664,
+    "thinkingTokens": 5417,
+    "responses": 10,
+    "costUsd": 1.55665944
+  },
+  "estimate": {
+    "at": "2026-12-29T11:20:20.921Z",
+    "subjectLine": "fix: a late room no longer blacks out a death; Loading after one",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a race between mesh builds shows only when shaders land out of order, so it takes someone who knows the renderer to fix and to stage"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "one more state of the page's veil, and a trial merge with main to check it on what ships"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T11:19:18.076Z",
+    "contextTokens": 139865,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63515,
+      "cacheReadTokens": 399878,
+      "outputTokens": 1590,
+      "thinkingTokens": 52,
+      "responses": 4,
+      "costUsd": 0.6199276
+    }
+  },
+  "sessionId": "613e6bae-e541-50f9-8bf3-750bccc4b431",
+  "branch": "claude/cube-pace-stopped-clock-i9b5kx",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-pace-stopped-clock-i9b5kx — all nine rehearsals have played and the draft PR is open; the black screen after a death is explained, and i…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBNGtbPDZmMqC675Zt",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T11:18:51.351Z",
+  "lastResponseAt": "2026-12-29T11:20:32.300Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135998,
+    "cacheReadTokens": 1192612,
+    "outputTokens": 11496,
+    "thinkingTokens": 5417,
+    "responses": 9,
+    "costUsd": 1.5564984
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 135998,
+      "cacheReadTokens": 1192612,
+      "outputTokens": 11496,
+      "thinkingTokens": 5417,
+      "responses": 9,
+      "costUsd": 1.5564984
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 147,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 6234,
+      "outputTokens": 168,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.00016104
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 9,
+    "matched": 8,
+    "matchedTableUsd": 1.4553604,
+    "matchedEventUsd": 1.4553604000000002,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 147,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 6234,
+        "outputTokens": 168,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00016104
+      }
+    },
+    "lastAt": "2026-12-29T11:20:20.707Z"
+  },
+  "operatorWords": {
+    "chat": 61,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 72,
+    ".patch": 388,
+    ".md": 240,
+    ".ts": 220
+  }
+}

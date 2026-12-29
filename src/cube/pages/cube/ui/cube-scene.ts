@@ -115,13 +115,14 @@ export function mountCube(
    */
   const meshKey = (target: Pose): string =>
     `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
-  /** The mesh drawn, and the pose it was built for. */
-  let built: (Played & { key: string; pose: Pose }) | null = null;
+  /** The mesh drawn, the pose it was built for, and its turn among the builds begun. */
+  let built: (Played & { key: string; pose: Pose; turn: number }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
   /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
+  let begun = 0;
   let drawn = 0;
   let last = performance.now();
   let disposed = false;
@@ -150,6 +151,8 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
+    begun += 1;
+    const turn = begun;
     const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
     const emptied = emptiedNow();
@@ -160,10 +163,13 @@ export function mountCube(
       target.n === 1 ? renderer?.prepareOutside() : null,
     ]);
     if (disposed || renderer === null) return;
+    // Drawn over a mesh begun after it, a late one would stay: `building` still
+    // names that later mesh, so nothing would build it again.
+    if (built !== null && turn < built.turn) return;
     renderer.own.upload(scenery);
     uploadedTaken = off;
     uploadedEmptied = emptied;
-    built = { key, pose: target, mesh, lenses: new Set(floors) };
+    built = { key, pose: target, turn, mesh, lenses: new Set(floors) };
     layAhead(mesh.rooms.values(), now()).catch(onError);
     const own = mesh.settingOf(target);
     if (own !== null) furnishRound(own).catch(onError);
