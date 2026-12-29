@@ -13,4 +13,13 @@ export type Creature = Named &
   };
 
 /** Every creature there is, in the order they were made. */
-export const CREATURES: readonly Creature[] = [];
+export const CREATURES: readonly Creature[] = [
+  {
+    name: 'sidelong',
+    hangsIn: 'preview',
+    restroom: '26/57/43',
+    pinnedAt: 1_798_197_216_259,
+    whatItIs:
+      'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
+  },
+];

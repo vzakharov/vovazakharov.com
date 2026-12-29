@@ -1,15 +1,45 @@
 {
   "total": {
-    "inputTokens": 48,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232122,
-    "cacheReadTokens": 5469194,
-    "outputTokens": 44324,
-    "thinkingTokens": 9109,
-    "responses": 25,
-    "costUsd": 3.8374867999999993
+    "inputTokens": 438,
+    "cacheWrite5mTokens": 2905331,
+    "cacheWrite1hTokens": 265764,
+    "cacheReadTokens": 46021256,
+    "outputTokens": 417133,
+    "thinkingTokens": 129852,
+    "responses": 213,
+    "costUsd": 34.20143020000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-29T18:33:46.240Z",
+    "subjectLine": "feat: three creatures out of the preview world's drawings",
+    "parts": [
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "each drawing needs its own reading and a whole night of behaviour nobody has a template for"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "three stateless creatures whose every pose is a pure function of clock and place, plus the seam they plug into"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "odd hand-drawn proportions have to survive becoming solids under the game's light"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "makers have to be briefed blind, and a shared branch started for them"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,39 +64,39 @@
   "url": "https://claude.ai/code/session_01WLCYzy64HZkgkN64zMobtc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:17:15.255Z",
-  "lastResponseAt": "2026-12-29T17:36:34.642Z",
+  "lastResponseAt": "2026-12-29T18:49:21.684Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 48,
+    "inputTokens": 66,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232122,
-    "cacheReadTokens": 5469194,
-    "outputTokens": 44324,
-    "thinkingTokens": 9109,
-    "responses": 25,
-    "costUsd": 3.8374867999999993
+    "cacheWrite1hTokens": 265764,
+    "cacheReadTokens": 8531965,
+    "outputTokens": 56933,
+    "thinkingTokens": 9747,
+    "responses": 35,
+    "costUsd": 4.971428999999999
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 372,
+    "cacheWrite5mTokens": 2905331,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 37489291,
+    "outputTokens": 360200,
+    "thinkingTokens": 120105,
+    "responses": 178,
+    "costUsd": 29.2300012
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 48,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 232122,
-      "cacheReadTokens": 5469194,
-      "outputTokens": 44324,
-      "thinkingTokens": 9109,
-      "responses": 25,
-      "costUsd": 3.8374867999999993
+      "inputTokens": 438,
+      "cacheWrite5mTokens": 2905331,
+      "cacheWrite1hTokens": 265764,
+      "cacheReadTokens": 46021256,
+      "outputTokens": 417133,
+      "thinkingTokens": 129852,
+      "responses": 213,
+      "costUsd": 34.20143020000001
     }
   },
   "warnings": [],
@@ -81,6 +111,6 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 1,
-    ".ts": 551
+    ".ts": 709
   }
 }

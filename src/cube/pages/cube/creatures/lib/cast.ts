@@ -5,9 +5,12 @@ import type { PinSpot, RestroomClock } from '@/cube/features/decor';
 import { type Happening, NOTHING, outingOf } from '@/cube/features/happenings';
 
 import type { CreatureAct } from './scene';
+import { sidelong } from './sidelong';
 
 /** What each creature does with its night, by its `name`. */
-const CAST: Readonly<Record<string, CreatureAct>> = {};
+const CAST: Readonly<Record<string, CreatureAct>> = {
+  sidelong,
+};
 
 /** A restroom a creature may be out in: as it stands, by what clock, and where its sheet hangs. */
 type Haunt = { setting: Setting; clock: RestroomClock; spot: PinSpot };
