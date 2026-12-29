@@ -131,7 +131,8 @@ items:
     text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now each keeps to three flashes a second at most, still in a rhythm of its own'
   - id: restroom-next
     type: sticky
-    updated: [2026-12-29T00:32:01.000Z, agent:cube]
+    updated: [2026-12-29T12:30:00.000Z, agent:cube]
+    fresh: true
     box: [13020, 17470, 380, yellow]
-    icon: 📦
-    text: 'Shelved: the creatures themselves. A runbook comes first, and a new Claude session that follows it makes a creature of every drawing still waiting. Then Vova decides whether they go on the site. The plan waits in docs/drawn-creatures/'
+    icon: 📖
+    text: 'Next: the creatures themselves. The runbook for making them is drafted, and says a creature may only kill whoever made a monster of it. A new Claude session tries it out on what Vova and his sons drew on the preview'
