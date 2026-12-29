@@ -1,3 +1,9 @@
+/**
+ * A voice with no recording behind it: words turned into phones, which go by
+ * their ARPAbet names, and phones into samples, said by a throat, a whisper, a
+ * buzzer or a whistle.
+ */
+
 export { sounded, spelt } from './letters';
 export { type Line, PAUSE, type Tune, type Uttered } from './line';
 export { CONSONANTS, isPhone, isVowel, type Phone, VOWELS } from './phone';

@@ -1,3 +1,9 @@
+/**
+ * The mushroom itself as outlines and colours: what species and genes make of
+ * its stem, cap and gills, how it leans, and where on the cap an insect sits.
+ * Where it stands in the meadow is `house`'s.
+ */
+
 export {
   type ChanterelleGenes,
   firstMushrooms,

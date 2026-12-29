@@ -1,3 +1,9 @@
+/**
+ * What covers the meadow's ground: grass and mottles, the same again when the
+ * eye walks back, the brow that far things sink behind, the grain of the land.
+ * The bare ground under them is painted by `backdrop`.
+ */
+
 export {
   type Blade,
   type BrowBlade,

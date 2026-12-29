@@ -1,3 +1,9 @@
+/**
+ * One round of the game: a player on a real floor of the cube and the server's
+ * own beings after them. The same start and the same moves play the same round.
+ * Drawing it is the page's.
+ */
+
 export { type Film, filmOf } from './model/film';
 export { homeOn, HUNTED_FLOORS } from './model/home';
 export { IDLE, type Input, TREMBLES, wayOf, type Ways } from './model/input';

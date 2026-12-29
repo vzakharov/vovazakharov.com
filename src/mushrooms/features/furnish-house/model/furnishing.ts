@@ -1,8 +1,3 @@
-/**
- * Which mushroom a pick of a window or a door goes into, and whether it has
- * room for it.
- */
-
 import type { WithSelected } from '@/kernel/shared/typings';
 
 import {

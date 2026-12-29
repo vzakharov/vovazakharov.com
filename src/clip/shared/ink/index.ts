@@ -1,3 +1,9 @@
+/**
+ * The hand-drawn line every picture in the clip is made of, shaking the same
+ * way each time. x runs right and y down, and angles are degrees clockwise.
+ * Handwriting is `lettering`'s.
+ */
+
 export { clipped } from './clip';
 export type { Figure } from './figure';
 export {

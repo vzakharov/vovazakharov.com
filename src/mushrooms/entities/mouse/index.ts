@@ -1,3 +1,9 @@
+/**
+ * A mouse, peeking out of its door or running to another: its way over the
+ * grass, where on it the mouse is at each moment, and the paint. Which door it
+ * runs to, and when, is `mice-run`'s.
+ */
+
 export { mouseHead } from './model/mouse-head';
 export {
   courseOf,

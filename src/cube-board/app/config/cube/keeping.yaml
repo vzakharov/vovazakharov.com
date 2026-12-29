@@ -1,10 +1,10 @@
 items:
   - id: z-keeping
     type: zone
-    updated: [2026-12-25T08:12:00.000Z, agent:cube]
+    updated: [2026-12-26T19:16:13.000Z, agent:cube]
     box: [12216, 14110, 1540, 840, green]
     icon: 🎒
-    text: 'Built: your map and settings come with you'
+    text: 'Your map and settings come with you'
   - id: k-where
     type: sticky
     updated: [2026-12-25T08:12:01.000Z, agent:cube]

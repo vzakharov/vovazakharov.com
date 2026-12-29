@@ -1,3 +1,9 @@
+/**
+ * The open air as a place to hover: spots fixed in the world, offered round the
+ * child as they walk and turn. With them, for perches of every kind, which two
+ * stand too close for an insect on each.
+ */
+
 export {
   airAloftOf,
   airAlofts,

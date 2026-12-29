@@ -170,7 +170,9 @@ as `shared/config` is.
 - **Public API per slice and per shared segment.** A sliced layer reaching
   another slice — in its own app or an ancestor — goes through the target's
   `index.ts`; reaching into its internals is an error from both checkers. Within
-  a slice, use relative imports.
+  a slice, use relative imports. An `index.ts` opens by saying what its slice is
+  and where it ends (`barrels.md`), so **read the neighbours' before choosing
+  which slice new code goes in**.
 - **Three suffixed barrels join `index.ts` as legal entry points**, and the list
   is closed at those four names (`PUBLIC_API` in `eslint/masd-graph.ts`).
   `index.ts` keeps the majority surface, so a consumer needing no suffix never

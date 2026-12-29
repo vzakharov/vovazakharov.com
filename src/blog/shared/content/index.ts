@@ -1,3 +1,9 @@
+/**
+ * The site's written collections: where each document lives, what its
+ * frontmatter may say, and the document compiled. A collection that says more
+ * than an article does keeps its schema in the app that owns it.
+ */
+
 export { author } from './authors';
 export {
   type CollectionId,

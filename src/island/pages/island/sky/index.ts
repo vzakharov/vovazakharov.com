@@ -1,3 +1,9 @@
+/**
+ * The sky in numbers: the hour, the sun and moon, their light, the air it
+ * crosses, the size of clouds. Drawing it is a painter's; the real look takes
+ * its air from `nature`'s `air` and its clouds' sizes from its own `clouds`.
+ */
+
 export {
   adaptedTo,
   airAtEye,
