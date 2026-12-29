@@ -1,15 +1,45 @@
 {
   "total": {
-    "inputTokens": 48,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232122,
-    "cacheReadTokens": 5469194,
-    "outputTokens": 44324,
-    "thinkingTokens": 9109,
-    "responses": 25,
-    "costUsd": 3.8374867999999993
+    "inputTokens": 406,
+    "cacheWrite5mTokens": 2149200,
+    "cacheWrite1hTokens": 264987,
+    "cacheReadTokens": 43111609,
+    "outputTokens": 408578,
+    "thinkingTokens": 128996,
+    "responses": 197,
+    "costUsd": 29.66140180000002
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-29T17:37:33.639Z",
+    "subjectLine": "feat: three creatures out of the preview world's drawings",
+    "parts": [
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "each drawing needs its own reading and a whole night of behaviour nobody has a template for"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "three stateless creatures whose every pose is a pure function of clock and place, plus the seam they plug into"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "odd hand-drawn proportions have to survive becoming solids under the game's light"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "briefing makers blind, judging against drawings, landing on a shared branch and a preview"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,39 +64,39 @@
   "url": "https://claude.ai/code/session_01WLCYzy64HZkgkN64zMobtc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:17:15.255Z",
-  "lastResponseAt": "2026-12-29T17:36:34.642Z",
+  "lastResponseAt": "2026-12-29T18:33:44.044Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 48,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232122,
-    "cacheReadTokens": 5469194,
-    "outputTokens": 44324,
-    "thinkingTokens": 9109,
-    "responses": 25,
-    "costUsd": 3.8374867999999993
+    "cacheWrite1hTokens": 264987,
+    "cacheReadTokens": 8208713,
+    "outputTokens": 56755,
+    "thinkingTokens": 9747,
+    "responses": 34,
+    "costUsd": 4.896994599999998
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 342,
+    "cacheWrite5mTokens": 2149200,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 34902896,
+    "outputTokens": 351823,
+    "thinkingTokens": 119249,
+    "responses": 163,
+    "costUsd": 24.7644072
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 48,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 232122,
-      "cacheReadTokens": 5469194,
-      "outputTokens": 44324,
-      "thinkingTokens": 9109,
-      "responses": 25,
-      "costUsd": 3.8374867999999993
+      "inputTokens": 406,
+      "cacheWrite5mTokens": 2149200,
+      "cacheWrite1hTokens": 264987,
+      "cacheReadTokens": 43111609,
+      "outputTokens": 408578,
+      "thinkingTokens": 128996,
+      "responses": 197,
+      "costUsd": 29.66140180000002
     }
   },
   "warnings": [],
@@ -81,6 +111,6 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 1,
-    ".ts": 551
+    ".ts": 709
   }
 }
