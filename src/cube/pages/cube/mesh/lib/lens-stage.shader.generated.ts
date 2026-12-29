@@ -26,9 +26,9 @@ struct Uniforms {
   /// The flame in the viewer's hand: from the eye to it, in the eye's own
   /// frame, and its strength, 0 where there is none.
   glow: vec4f,
-  /// The restroom whose lamps are a drawing's to put out, by its column and
-  /// row as a \`Surf\` has them, both below 0 where there is none, and in \`z\` the
-  /// share of their light it has left them.
+  /// The restroom with a player's drawing up, by its column and row as a
+  /// \`Surf\` has them, both below 0 where there is none, and in \`z\` the share of
+  /// their light its lamps have left.
   lamps: vec4f,
 }
 

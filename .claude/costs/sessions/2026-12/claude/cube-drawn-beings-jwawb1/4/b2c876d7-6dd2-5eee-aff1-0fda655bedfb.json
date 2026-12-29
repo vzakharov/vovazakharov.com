@@ -1,15 +1,45 @@
 {
   "total": {
-    "inputTokens": 31,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 135375,
-    "cacheReadTokens": 2270035,
-    "outputTokens": 11573,
-    "thinkingTokens": 3288,
-    "responses": 15,
-    "costUsd": 1.7685910000000002
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 185024,
+    "cacheWrite1hTokens": 136714,
+    "cacheReadTokens": 3365075,
+    "outputTokens": 23981,
+    "thinkingTokens": 10119,
+    "responses": 24,
+    "costUsd": 3.171659
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-29T09:19:57.583Z",
+    "subjectLine": "feat: land the restrooms' nights, then act on their review",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Landing a 190-file change that runs a data migration on prod takes someone able to check it against the live ledger before the click."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Painting a sheet ahead of the door opening, off the main thread, touches the worker's order, the scene's frame loop and what is let go of; each wants a test."
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Refunding a hidden drawing's cubles and sharing one glyph between door and map are contained changes over tested code."
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "A privacy page has to say less and still be true, which needs judgement of what a reader is owed."
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,43 +60,45 @@
   "branch": "claude/cube-drawn-beings-jwawb1",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/merge claude/cube-drawn-beings-jwawb1 then /handle its merged PR (as a new /task)",
-  "prs": [],
+  "prs": [
+    335
+  ],
   "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:18:04.945Z",
-  "lastResponseAt": "2026-12-29T09:19:56.290Z",
+  "lastResponseAt": "2026-12-29T09:21:52.609Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 31,
+    "inputTokens": 33,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 135375,
-    "cacheReadTokens": 2270035,
-    "outputTokens": 11573,
+    "cacheWrite1hTokens": 136714,
+    "cacheReadTokens": 2465339,
+    "outputTokens": 12051,
     "thinkingTokens": 3288,
-    "responses": 15,
-    "costUsd": 1.7685910000000002
+    "responses": 16,
+    "costUsd": 1.8279318000000002
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 15,
+    "cacheWrite5mTokens": 185024,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 899736,
+    "outputTokens": 11930,
+    "thinkingTokens": 6831,
+    "responses": 8,
+    "costUsd": 1.3437272
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 31,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 135375,
-      "cacheReadTokens": 2270035,
-      "outputTokens": 11573,
-      "thinkingTokens": 3288,
-      "responses": 15,
-      "costUsd": 1.7685910000000002
+      "inputTokens": 48,
+      "cacheWrite5mTokens": 185024,
+      "cacheWrite1hTokens": 136714,
+      "cacheReadTokens": 3365075,
+      "outputTokens": 23981,
+      "thinkingTokens": 10119,
+      "responses": 24,
+      "costUsd": 3.171659
     }
   },
   "warnings": [],
@@ -93,7 +125,7 @@
   "branchLines": {
     ".yml": 58,
     ".md": 251,
-    ".json": 509,
+    ".json": 526,
     ".ts": 4349,
     ".sql": 52,
     ".js": 4,

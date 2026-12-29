@@ -64,8 +64,9 @@ struct Surf {
   /// Seconds into the hour of the clock every viewer shares, and which hour.
   time: f32,
   hour: u32,
-  /// Whether the room's lamps are a drawing's to put out, and so never
-  /// stutter by themselves; and the share of their light it has left them.
+  /// Whether a player's drawing hangs in the room, whose lamps then go out
+  /// with its cries alone and never stutter by themselves; and the share of
+  /// their light it leaves them, 1 where none hangs.
   haunted: bool,
   power: f32,
 };

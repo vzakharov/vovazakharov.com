@@ -12,8 +12,8 @@ const SAGS = 0.4;
 /**
  * How often they may go out besides, in seconds: once in each half of one, so
  * that no second has more than three flashes in it, as many as are safe for
- * whoever flashing light gives fits. It holds since nothing else puts them
- * out: a restroom's own stutter stops while a drawing hangs there.
+ * whoever flashing light gives fits. A restroom's own stutter would add to
+ * them, so the shaders stop it while a drawing hangs there.
  */
 const OUT_EVERY = 0.5;
 /** The light left while they are out. */
@@ -36,7 +36,7 @@ const word = pathHash('0');
 /**
  * The share of the light left to the lamps of the restroom the drawing of id
  * `sheet` hangs in, its clock running at `pace`: they sag as the voice strains
- * and stutter the oftener the harder it does. All of it while there is no cry.
+ * and go out the oftener the harder it does. All of it while there is no cry.
  */
 export function lampsLeft(
   sheet: string,
