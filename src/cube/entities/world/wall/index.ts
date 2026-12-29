@@ -23,6 +23,7 @@ export {
   offSlant,
   onItsFloor,
   outOfWalls,
+  roomsBeside,
   SIDE_MIDDLE,
   type Slanted,
   slantLine,

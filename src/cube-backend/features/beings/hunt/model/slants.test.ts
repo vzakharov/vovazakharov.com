@@ -13,9 +13,7 @@ import {
   roomAt,
   roomBeyond,
   roomKey,
-  stepped,
-  STEPS,
-  turnedCorner,
+  roomsBeside,
 } from '@/cube/entities/world';
 import { standing as wallsStanding } from '@/cube/entities/world/index.test-only';
 
@@ -112,9 +110,9 @@ describe('a revenant among slanted walls', () => {
     const opened = CUTS.filter(({ cut }) => cut.beyond !== null).slice(0, 12);
     for (const { room, cut } of opened) {
       const taker = roomKey(cut.beyond ?? room);
-      const own = [cut.corner, turnedCorner(cut.corner, 1)]
-        .map((side) => stepped(room, STEPS[side]))
-        .find((beside) => roomKey(beside) !== taker);
+      const own = roomsBeside(room, cut.corner).find(
+        (beside) => roomKey(beside) !== taker,
+      );
       assert.ok(own !== undefined);
       const quarry = towards(room, cut.corner, 0.8);
       const hunted = [revenantAt(standsIn(cut.beyond ?? room), quarry)];

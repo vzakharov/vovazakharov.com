@@ -8,9 +8,8 @@ import {
   type Pose,
   type Room,
   roomKey,
+  roomsBeside,
   type Sign,
-  stepped,
-  STEPS,
 } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
@@ -50,9 +49,9 @@ const [found] = rooms.flatMap((square) =>
 assert.ok(found !== undefined);
 const { square, room } = found;
 /** The other room beside that corner. */
-const across = [STEPS[2], STEPS[3]]
-  .map((step) => stepped(square, step))
-  .find((beside) => roomKey(beside) !== roomKey(room));
+const across = roomsBeside(square, 2).find(
+  (beside) => roomKey(beside) !== roomKey(room),
+);
 assert.ok(across !== undefined);
 const signs = {
   ...pick(plantedWalls, 'slants'),

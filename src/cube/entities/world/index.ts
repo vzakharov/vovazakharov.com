@@ -249,6 +249,7 @@ export {
   restroomsOf,
   ringsFrom,
   roomBeyond,
+  roomsBeside,
   seenFrom,
   type Shut,
   shutOf,

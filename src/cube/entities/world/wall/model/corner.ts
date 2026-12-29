@@ -3,6 +3,7 @@ import {
   type InRoom,
   type Room,
   type Spotted,
+  stepped,
   STEPS,
 } from '../../room';
 
@@ -54,6 +55,15 @@ export const roomAround = ({ n, x, y }: Room, corner: Corner): Room => {
 /** The room that meets `room` at `corner` alone. */
 export const roomAcross = (room: Room, corner: Corner): Room =>
   roomAround(cornerPoint(room, corner), turnedCorner(corner, 2));
+
+/** The two rooms, on its floor or off it, that share a side with `room` and meet it at `corner`, clockwise. */
+export const roomsBeside = (
+  room: Room,
+  corner: Corner,
+): readonly [Room, Room] => [
+  stepped(room, STEPS[corner]),
+  stepped(room, STEPS[turnedCorner(corner, 1)]),
+];
 
 /** The two halves of a wall: the one at its north or west end, and the other. */
 export type Half = 0 | 1;

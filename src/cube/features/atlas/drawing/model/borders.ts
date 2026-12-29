@@ -11,9 +11,8 @@ import {
   cutOn,
   type InRoom,
   type Room,
+  roomsBeside,
   SIDE_MIDDLE,
-  stepped,
-  STEPS,
   turnedCorner,
 } from '@/cube/entities/world';
 
@@ -147,8 +146,8 @@ export function bordersOf(
       const theirs = new Set(rooms.map((room) => placeOf(room)));
       /** Whether both the rooms beside `room` at `corner` are their owner's. */
       const isAmidst = (room: Room, corner: Corner): boolean =>
-        [corner, turnedCorner(corner, 1)].every((out) =>
-          theirs.has(placeOf(stepped(room, STEPS[out]))),
+        roomsBeside(room, corner).every((beside) =>
+          theirs.has(placeOf(beside)),
         );
       const pieceOf = (of: Cell, corners: Piece['corners']): Piece => ({
         of,

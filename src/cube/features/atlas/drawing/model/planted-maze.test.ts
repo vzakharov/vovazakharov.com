@@ -5,9 +5,7 @@ import {
   type DoorWall,
   type Room,
   roomKey,
-  stepped,
-  STEPS,
-  turnedCorner,
+  roomsBeside,
 } from '@/cube/entities/world';
 
 import { UNSLANTED } from './aslant';
@@ -44,10 +42,7 @@ it('a room bought has every corner open to it on a map, but one the room across 
   const pairs = ROOMS.flatMap((square) =>
     aslantAt(square)
       .less.filter(({ isSealed }) => !isSealed)
-      .map(({ corner }) => [
-        stepped(square, STEPS[corner]),
-        stepped(square, STEPS[turnedCorner(corner, 1)]),
-      ]),
+      .map(({ corner }) => roomsBeside(square, corner)),
   );
   assert.ok(pairs.length > 0);
   for (const pair of pairs) {

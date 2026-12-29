@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
-import { cellsFrom, type Room, roomKey, stepped, STEPS } from '../../room';
+import { cellsFrom, type Room, roomKey } from '../../room';
 import { boughtFirst, turnsIn } from './bought-first';
-import { type Slants, turnedCorner } from './corner';
+import { roomsBeside, type Slants } from './corner';
 import { mazeDoored } from './doorway';
 import { planted } from './planted';
 
@@ -35,13 +35,7 @@ const shared = ROOMS.flatMap((square) =>
   slants
     .cutsOf(square)
     .filter(({ beyond }) => beyond !== null)
-    .map(({ corner }) => ({
-      square,
-      beside: [
-        stepped(square, STEPS[corner]),
-        stepped(square, STEPS[turnedCorner(corner, 1)]),
-      ] as const,
-    })),
+    .map(({ corner }) => ({ square, beside: roomsBeside(square, corner) })),
 );
 
 describe('a corner open to the two rooms beside it', () => {
