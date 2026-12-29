@@ -1,0 +1,86 @@
+{
+  "total": {
+    "inputTokens": 82,
+    "cacheWrite5mTokens": 131411,
+    "cacheWrite1hTokens": 286522,
+    "cacheReadTokens": 9948181,
+    "outputTokens": 60940,
+    "thinkingTokens": 25786,
+    "responses": 45,
+    "costUsd": 6.157995200000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T11:24:53.409Z",
+    "contextTokens": 207894,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 136327,
+      "cacheReadTokens": 860763,
+      "outputTokens": 4513,
+      "thinkingTokens": 247,
+      "responses": 7,
+      "costUsd": 1.3530926
+    }
+  },
+  "sessionId": "3e1c77a8-93df-5bb7-b6c4-c00e20d4f0a6",
+  "branch": "claude/arcade-oversize-boards-eh1ho9",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Some arcade machines throw \"A design too big for the world\" when their game is built. Where: `gameOf` in `src/arcade/entities/game/engine/world/model/game.ts` t…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxUZ6rWx7YcdXTT2zk",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T11:23:36.940Z",
+  "lastResponseAt": "2026-12-29T11:52:05.330Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 63,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 286522,
+    "cacheReadTokens": 8538487,
+    "outputTokens": 47344,
+    "thinkingTokens": 19436,
+    "responses": 34,
+    "costUsd": 4.947005400000001
+  },
+  "subagents": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 131411,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1409694,
+    "outputTokens": 13596,
+    "thinkingTokens": 6350,
+    "responses": 11,
+    "costUsd": 1.2109898
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 82,
+      "cacheWrite5mTokens": 131411,
+      "cacheWrite1hTokens": 286522,
+      "cacheReadTokens": 9948181,
+      "outputTokens": 60940,
+      "thinkingTokens": 25786,
+      "responses": 45,
+      "costUsd": 6.157995200000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 315,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 80,
+    ".json": 8
+  }
+}
