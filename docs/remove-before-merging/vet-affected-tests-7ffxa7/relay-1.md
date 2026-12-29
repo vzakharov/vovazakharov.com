@@ -54,9 +54,15 @@ From the operator's opening message, verbatim:
 
    **Agent**: ran `/go` through all its steps: the selector, its tests, the
    declarations, the slow tests, vet's wiring, `suite.yml`, the timeouts, the
-   prose, `/polish`, the plan's completion and the PR refresh. A line on the way
-   said the first full vet was green and that the quality passes were running.
-   The reply that closes this turn came after this file was written.
+   prose, `/polish`, the plan's completion and the PR refresh. Reported it done
+   with a full vet green; that the short run, `VET_TESTS=all` and the suite on
+   `main` have not been seen on GitHub; and that the rivers' test got blunter.
+   Put two questions, neither blocking: (1) should vet check the `test-reads`
+   comments itself — recommended as a separate PR; (2) should the two lint-rule
+   tests share their setup — recommended to leave them. Offered `/finalize and
+   merge`. (verbatim in Last agent turn)
+
+The operator has sent nothing since.
 
 ## 3. Intent
 
@@ -125,15 +131,17 @@ None.
 
 ## 8. Next step
 
-Wait for the operator: `/go` is done, and landing it is `/finalize`, theirs to
-ask for. Two things are theirs to answer, neither blocking:
+Wait for the operator. `/go` is done, and landing the branch is `/finalize`,
+theirs to ask for. Two questions are theirs to answer, neither blocking:
 
-- `/five-percent`'s optional proposal, that vet watch under `strace` what each
-  picked file-reading test opens and fail one that names too little:
-  https://github.com/vzakharov/vovazakharov.com/pull/348#pullrequestreview-6538982809
-- whether `eslint/rules/barrel-docstring.test.ts` and
-  `eslint/rules/no-export-namesake.test.ts` should share a kit for the program
-  each builds; two users, most of the repetition older than this branch.
+1. `/five-percent`'s optional proposal, that vet trace what each picked
+   file-reading test opens and fail one that names too little:
+   https://github.com/vzakharov/vovazakharov.com/pull/348#pullrequestreview-6538982809.
+   Recommended as a separate PR.
+2. Whether `eslint/rules/barrel-docstring.test.ts` and
+   `eslint/rules/no-export-namesake.test.ts` should share a kit for the program
+   each builds. Recommended to leave them: two users, most of the repetition
+   older than this branch.
 
 ## Last agent turn
 
@@ -142,67 +150,17 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The go-ahead is in, so off we go: the watcher first, then the `/go` procedure.
+Vet now runs only the tests a branch can affect, Vova, and a full vet of the finished code is green in five minutes: https://github.com/vzakharov/vovazakharov.com/actions/runs/52430272820. The PR is still a draft, with its description and squash proposal up to date:
 
-Flipping the plan first, with your go-ahead on the record, then merging `main` in.
+https://github.com/vzakharov/vovazakharov.com/pull/348
 
-Empty-shard check, then step 1: the shared parser.
+- **Not yet seen on GitHub:** the short run. This branch changes the test runner, so its own vet has to run every test, like a tailor obliged to try on the entire shop. In the container, a change to one module picked 18 or 33 test files, and the slowest of the three shards took 17 s. The first branch after the merge will show it for real. `VET_TESTS=all` and the whole-suite run on `main` haven't run on GitHub yet either.
+- **One check got blunter:** the rivers test went from 57 to 14 s, but it now misses a riverbed 30% too shallow. Half as deep still fails.
+- **`pnpm test` differs from vet in one way:** if you change the lockfile or the runner, it only tells you vet will run everything. It doesn't start the whole suite on your machine.
 
-Now the selector itself. The declaration format gets a module of its own, since that's the part people will write by hand.
+**Questions** (neither blocks the merge)
+1. **Should vet check the `test-reads` comments itself?** These are the comments where a test names the files it reads. A wrong one is the main way a break can slip past vet, and the review pass found one, now fixed. Vet could trace which files each picked test opens and fail any it doesn't name. I'd do it as a separate PR: it needs a script with its own tests, and tracing all 61 such tests took a minute and a half here. [The proposal](https://github.com/vzakharov/vovazakharov.com/pull/348#pullrequestreview-6538982809) is on the PR.
+2. **Should the two lint-rule tests share their setup code?** I'd leave them: there are only two, and most of the repetition was there before this branch.
 
-61 down to 7, and each of the 7 has an honest reason. Now the selector's own tests, one case per trap. They share a throwaway-repository kit with `test-changed.test.ts`.
-
-All 25 pass. Next is `test-changed.test.ts`, which still expects the old selection.
-
-Now the checks over this first chunk.
-
-Node's own matcher does skip dot files, so my matcher stays. TypeScript doesn't know `RegExp.escape` yet, and one `replace` does the job more simply anyway.
-
-Clean. Committing the parser, the selector and the declarations, with `pnpm test` run through the new route first.
-
-Timing first, per configuration, so the cuts land where the time goes.
-
-Packs of ten take 50 of the 70 seconds. Before I thin that matrix I need to know what catches a break, so let me look at the code this case guards.
-
-I'll measure rather than guess: break the hiding code five different ways and the portal rule once, each in its own scratch worktree, and see which configurations notice.
-
-Packs of five already catch the two breaks that show. The question is what ten adds, so I'll run ten against the breaks five missed, with the own-room break made complete.
-
-Every break the old cases caught, the new ones catch; the one they miss, the old ones missed too (the test reads that constant itself). Next, the two lint-rule tests.
-
-Both lint tests now run in 1.3 s with every case passing. Committing these, then measuring the river checks.
-
-The valley check counts places that fit narrow conditions, and a seventh of the stations holds too few. Let me see how many there are.
-
-Nine among 18,503, so that check does need every station. But it scans only to find where the channel lies, and a 40 m step finds a 300 m channel just as well.
-
-From 57 s to 14 s on the machine #347 was measured against, and it finds 13 such valleys instead of 9. Same proof as before, asking the old version only where the new one misses.
-
-Parity: the new checks miss only what the old ones missed. One more, a bed 30% too shallow, since the 3% one slipped past both; then I'll commit and wire up vet.
-
-The floor lies a further dip below the bed, so 30% still clears the bar; that slack is in the assertion itself, the same before and after. Trying half the depth, on both versions.
-
-Both versions fail it at the same station with the same numbers. Commit, clear the scratch worktrees, and on to vet.
-
-Next, the vet wiring. The timeouts need real job durations behind them, so I'll pull those from recent runs first.
-
-The plan already has the timeouts from measured runs, so I'll take those numbers. Writing the wiring now.
-
-A simplification: the job can carry `VET_TESTS` from the input and let the merge-base step override it, with no expression per step. Then I'll try the script for real in a one-commit clone.
-
-The run is up. Meanwhile, the prose, starting with how staging `CLAUDE.md` works.
-
-Build, typecheck and the gates are passing so far. While the tests finish, I'll bring the plan in line with what was built.
-
-While the tests finish: this branch changes the runner, so its own vet can't show the short case. I'll stage that here in a worktree with one leaf module changed, run the way a `tests` job runs it.
-
-The shards take 4 to 17 s each, against minutes for the whole suite. Shard 1 came out red both times, though, so I'll find out why.
-
-Not the selection's fault: my edit made the staged `CLAUDE.md` three lines longer than its allowance, and the line-limit test caught it. I'll drop the scratch worktree and trim the paragraph.
-
-Still two lines over, so another trim.
-
-The first full vet is green, in about five and a half minutes: https://github.com/vzakharov/vovazakharov.com/actions/runs/52427811712. It ran every test, as it should, because this branch changes the runner itself. The merge base came through in the one-commit checkout.
-
-The quality passes are running now; after them come the PR text and a second vet on the final commit.
+When you're happy with it, `/finalize and merge` lands it.
 ```
