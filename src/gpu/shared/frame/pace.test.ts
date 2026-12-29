@@ -66,10 +66,6 @@ describe('createPace', () => {
     assert.equal(drawnBy(pace, refresh, 40, back), 20);
   });
 
-  it('draws every frame of a clock that stands still', () => {
-    assert.equal(drawnBy(createPace(), 0, 200), 200);
-  });
-
   it('draws every frame from the moment its clock stops, and keeps its stride once it goes on', () => {
     const pace = createPace();
     const refresh = 1000 / 120;

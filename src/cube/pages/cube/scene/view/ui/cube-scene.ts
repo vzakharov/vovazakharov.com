@@ -18,11 +18,7 @@ import {
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/cube-scene.ts
-import { createBuilds } from '../lib/builds';
-=======
 import { shaderOf } from '../../../floor';
->>>>>>> origin/main:src/cube/pages/cube/scene/view/ui/cube-scene.ts
 import {
   acrossOf,
   FAR,
@@ -57,6 +53,7 @@ import { fitCanvas, isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
+import { createBuilds } from '../lib/builds';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
 

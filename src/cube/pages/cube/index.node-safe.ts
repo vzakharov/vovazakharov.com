@@ -15,7 +15,7 @@ export {
   OUTSIDE_LENS,
   type OutsideLens,
 } from './lens';
-export { centreOf, seatAt } from './machines';
+export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
 export { cryAt, firstOf, sheetId } from './pinned';
 export {
@@ -25,10 +25,4 @@ export {
   PLAY_HOOK,
   PLAY_INSTANT,
   PLAY_QUERY,
-<<<<<<< HEAD
-} from './lib/play';
-export { centreOf, seatAt, takenFrom } from './lib/seat';
-export { shaderOf } from './lib/shader';
-=======
 } from './start';
->>>>>>> origin/main
