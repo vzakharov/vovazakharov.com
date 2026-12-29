@@ -28,10 +28,10 @@ import {
 import {
   build,
   type Building,
-  cctvQuadsIn,
   type Mesh,
   type Meshed,
   type RoomsInView,
+  turningIn,
 } from '../../../room';
 import type { WithVisitors } from '../../contract';
 
@@ -132,7 +132,7 @@ export function createPortalView({
       const people = others?.draw(view, floors, { epochMs, portalNear });
       const moving = [
         ...(people?.quads ?? []),
-        ...cctvQuadsIn(view, epochMs / 1000),
+        ...turningIn(view, { epochMs }),
       ];
       return {
         rooms,
@@ -141,6 +141,8 @@ export function createPortalView({
         seen: {
           ...seenBeyond(placing, seen),
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
+          // No drawing hangs in the rooms beyond a portal.
+          lamps: null,
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

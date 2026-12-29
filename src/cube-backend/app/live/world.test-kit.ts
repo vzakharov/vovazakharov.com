@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import assert from 'node:assert/strict';
 
 import { pick } from '@/kernel/shared/lib/collections';
@@ -35,6 +36,7 @@ import {
   migratedDb,
   type Old,
 } from '@/cube-backend/shared/sql/index.test-only';
+import type { Tending } from '@/cube-backend/shared/tending';
 import { type Beings, type Lit, sensed } from '@/cube-backend/features/beings';
 import {
   beingsIn,
@@ -295,6 +297,9 @@ export function standing({
     entries: () => world.entries(),
     /** All `GET /drawing` answers with for the restroom of key `room`. */
     drawnIn: (room: string) => world.drawnIn(room),
+    tend: (tending: Tending) => world.tend(tending),
+    /** Every row its SQL holds in `table`. */
+    kept: (table: string) => db.all(sql.raw(`SELECT * FROM ${table}`)),
     /** Ends the sessions of whoever `ids` are, as deleting their keys does. */
     retire: (...ids: string[]) => {
       world.forget(

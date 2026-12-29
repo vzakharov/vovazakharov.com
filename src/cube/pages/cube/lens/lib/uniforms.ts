@@ -3,14 +3,16 @@
 import type { SeenOnScreen } from '@/nature/shared/lib/seen';
 
 import type { Vignetted } from '@/cube/entities/theme';
+import type { InRoomOf } from '@/cube/entities/world';
 import type { Glow } from '@/cube/features/player';
 
+import { columnAndRow } from '../../mesh';
 import type { Absorbed } from './absorption';
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
 
-/** The floats of `lens-stage.wgsl`'s `Uniforms`: a matrix and six vectors. */
-const UNIFORM_FLOATS = 16 + 6 * 4;
+/** The floats of `lens-stage.wgsl`'s `Uniforms`: a matrix and seven vectors. */
+const UNIFORM_FLOATS = 16 + 7 * 4;
 
 /** The flame the viewer holds, by whose light too the frame is seen; null where there is none. */
 export type HandLit = { handLight: Glow | null };
@@ -18,8 +20,11 @@ export type HandLit = { handLight: Glow | null };
 /** Both flames a frame is seen by: the nearest burning body's and the hand's. */
 type FlameLit = Firelit & HandLit;
 
-/** What the viewer brings to a frame: the light of its flames, and how much of it they notice. */
-export type SeenBy = FlameLit & Absorbed;
+/** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */
+export type Lamplit = { lamps: (InRoomOf & { left: number }) | null };
+
+/** What a frame is seen by: the light of its flames and its lamps, and how much of it the viewer notices. */
+export type SeenBy = FlameLit & Lamplit & Absorbed;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
@@ -45,6 +50,7 @@ export function uniformsOf({
   absorbed,
   fire,
   handLight,
+  lamps,
 }: Framing): Float32Array<ArrayBuffer> {
   const data = new Float32Array(UNIFORM_FLOATS);
   data.set(viewProjection, 0);
@@ -56,6 +62,10 @@ export function uniformsOf({
   data.set([vignette, absorbed], 28);
   data.set(fire, 32);
   if (handLight !== null) data.set([...handLight.off, handLight.bright], 36);
+  data.set(
+    lamps === null ? [-1, -1, 1] : [...columnAndRow(lamps.room), lamps.left],
+    40,
+  );
   return data;
 }
 

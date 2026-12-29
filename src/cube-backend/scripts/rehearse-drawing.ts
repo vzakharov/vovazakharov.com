@@ -5,7 +5,8 @@
  * draws on one where they stand with both inks, looks at what they carry, on a
  * phone as well, carries it to a restroom and pins it in a stall, by a button
  * that says the tax still owed for turning up there; then another player comes
- * in and sees it hang.
+ * in, sees it hang, and sees it redrawn, hidden and shown again by the
+ * operator's switch.
  *
  *   pnpm rehearse:drawing                 # frames to tmp/cube/drawing/
  *   pnpm rehearse:drawing --out <dir>     # frames there instead
@@ -18,11 +19,18 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  CUBE_BACKEND,
+  type Drawing,
+  type Entry,
+} from '@/cube/shared/backend-protocol';
 import {
   maze,
   planted,
   priceOf,
-  restroomBy,
+  restroomsFrom,
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
@@ -36,18 +44,22 @@ import { sheetIn } from '@/cube/features/happenings';
 
 import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
+import { SECRET } from './lib/rehearsal-page';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import { SLOWLY } from './lib/rehearsal-stage';
 import { BODY, drawnOn, FACE } from './lib/rehearsal-strokes';
+import { tended } from './lib/tend-drawing';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 
+type Hung = Extract<Entry, { about: 'drawing' }>;
+
 const FRAMES = framesIn('drawing');
 const DEEP_FLOOR = Number(flag('floor') ?? '20');
 
-/** A floor with lab benches, which one with restrooms has none of. */
+/** A floor with lab benches, the likeliest things to have a pen on them. */
 const LAB_FLOOR = 17;
 
 /** How far off, in room sides, a player stands from what they pick up: well within an arm's reach. */
@@ -79,11 +91,11 @@ const [sheet, another] = [0, 1].map((nth) =>
   ),
 );
 assert.ok(sheet && another);
-const restroom = restroomBy(maze(planted), {
-  n: DEEP_FLOOR,
-  x: 0n,
-  y: 0n,
-});
+const [restroom] = restroomsFrom(
+  maze(planted),
+  { n: DEEP_FLOOR, x: 0n, y: 0n },
+  1,
+);
 assert.ok(restroom, `Floor ${String(DEEP_FLOOR)} has no restrooms`);
 const inside = deep.find(
   ({ room }) => roomKey(room) === roomKey(restroom.room),
@@ -324,4 +336,37 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await other.standAt(eyeAtSpot(0.42));
   await other.drawn(8);
   await shoot('seen-by-another', other);
+
+  // What the operator's switch does to it, before the eyes of whoever is there.
+  const tends = async (
+    ask: string,
+    isDone: (entry: Hung) => boolean,
+    strokes?: string,
+  ): Promise<void> => {
+    // The Worker judges a signature by the real clock, not the rehearsal's.
+    await tended(
+      CUBE_BACKEND,
+      SECRET,
+      { room: pinned, ask, strokes },
+      new Date(),
+    );
+    await entered(
+      other,
+      (entry) => entry.about === 'drawing' && isDone(entry),
+      `Nobody heard of “${ask}”`,
+    );
+    await other.drawn(8);
+    await shoot(ask, other);
+  };
+  const cross: Drawing = [
+    [100, 100, 600, 900],
+    [600, 100, 100, 900],
+  ].map((points) => ({ ...pick(given, 'kind', 'ink'), points }));
+  await tends(
+    'redraw',
+    ({ redrawn }) => redrawn !== undefined,
+    JSON.stringify(cross),
+  );
+  await tends('hide', ({ fate }) => fate === 'hidden');
+  await tends('let-be', ({ fate }) => fate === undefined);
 });

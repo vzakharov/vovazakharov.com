@@ -1,10 +1,18 @@
 import type { RestroomScheme } from '@/cube/entities/theme';
 import type { Quad, Vec3 } from '@/cube/entities/world';
 
-import { oneOf, type Tools, type Vary } from '../../tools';
+import {
+  BRUSHED,
+  JET,
+  oneOf,
+  PLATED,
+  PORCELAIN,
+  shifted,
+  type Tools,
+  type Vary,
+} from '../../tools';
 import type { Bank, Stall } from '../model/bank';
 import { longOf, midwayOf, PLASTER } from '../model/runs';
-import { BRUSHED, JET, PLATED, PORCELAIN, shifted } from './finish';
 
 /** A stall's way in, in metres, and the leaf that hangs in it with light on every side. */
 const WAY_IN = { wide: 0.62, gap: 0.014, foot: 0.2, head: 1.9 } as const;

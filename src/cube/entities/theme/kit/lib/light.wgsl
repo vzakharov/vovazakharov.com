@@ -174,39 +174,63 @@ fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
   return sum;
 }
 
-/// The dimming where surfaces meet: a floor or ceiling toward the walls
-/// that stand on it — its room's own, and those that end on its corners from
-/// the rooms beside, so the dimming runs on across an open edge — and a wall
-/// toward the floor, the ceiling and the walls it joins.
-fn cornerShade(s: Surf) -> f32 {
-  let reach = 0.7;
+/// How far a corner dims what meets in it, in metres.
+const CORNER_REACH = 0.7;
+
+/// How dim a corner `near` metres off makes a point, 0 to 1.
+fn cornerDim(near: f32) -> f32 {
+  let dim = 1.0 - smoothstep(0.0, CORNER_REACH, near);
+  return dim * dim;
+}
+
+/// How far a point of a floor or ceiling is from the walls that stand on it:
+/// its room's own, and those that end on its corners from the rooms beside, so
+/// that the dimming runs on across an open edge.
+fn wallsNear(s: Surf) -> f32 {
   let toSide = toSides(s);
-  var near = reach;
-  if (abs(s.normal.y) > 0.5) {
-    for (var side = 0u; side < 4u; side++) {
-      if (closedAt(s, side)) {
-        near = min(near, toSide[side]);
-        continue;
-      }
-      for (var turn = 1u; turn < 4u; turn += 2u) {
-        let end = (side + turn) & 3u;
-        if (!closedAt(s, end) && wallBeside(s, side, turn == 1u)) {
-          near = min(near, length(vec2f(toSide[side], toSide[end])));
-        }
-      }
+  var near = CORNER_REACH;
+  for (var side = 0u; side < 4u; side++) {
+    if (closedAt(s, side)) {
+      near = min(near, toSide[side]);
+      continue;
     }
-  } else {
-    near = min(s.p.y, ROOM.y - s.p.y);
-    // The walls a wall joins are the pair it does not run along.
-    let first = select(0u, 1u, abs(s.normal.x) > abs(s.normal.z));
-    for (var side = first; side < 4u; side += 2u) {
-      if (closedAt(s, side)) {
-        near = min(near, toSide[side]);
+    for (var turn = 1u; turn < 4u; turn += 2u) {
+      let end = (side + turn) & 3u;
+      if (!closedAt(s, end) && wallBeside(s, side, turn == 1u)) {
+        near = min(near, length(vec2f(toSide[side], toSide[end])));
       }
     }
   }
-  let dim = 1.0 - smoothstep(0.0, reach, near);
-  return 1.0 - 0.45 * dim * dim;
+  return near;
+}
+
+/// How far a point of a wall is from the floor, the ceiling and the walls the
+/// wall joins, which are the pair it does not run along.
+fn wallEndsNear(s: Surf) -> f32 {
+  let toSide = toSides(s);
+  var near = min(s.p.y, ROOM.y - s.p.y);
+  let first = select(0u, 1u, abs(s.normal.x) > abs(s.normal.z));
+  for (var side = first; side < 4u; side += 2u) {
+    if (closedAt(s, side)) {
+      near = min(near, toSide[side]);
+    }
+  }
+  return near;
+}
+
+/// The dimming where surfaces meet: a floor or ceiling toward the walls, a wall
+/// toward its ends, and what curves from the one way to the other by its lean,
+/// with no edge on it where it stops being a wall.
+fn cornerShade(s: Surf) -> f32 {
+  let lying = smoothstep(0.4, 0.9, abs(s.normal.y));
+  var dim = 0.0;
+  if (lying > 0.0) {
+    dim += lying * cornerDim(wallsNear(s));
+  }
+  if (lying < 1.0) {
+    dim += (1.0 - lying) * cornerDim(wallEndsNear(s));
+  }
+  return 1.0 - 0.45 * dim;
 }
 
 /// How much brighter a panel is to look at than the room it lights.

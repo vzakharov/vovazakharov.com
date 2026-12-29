@@ -3,12 +3,20 @@ import type { Counter } from '@/cube/entities/theme';
 import type { Quad } from '@/cube/entities/world';
 
 import { RECIPES } from '../../things';
-import { oneOf, type Tools, type Vary } from '../../tools';
+import {
+  BRUSHED,
+  JET,
+  oneOf,
+  PLATED,
+  PORCELAIN,
+  shifted,
+  type Tools,
+  type Vary,
+} from '../../tools';
 import type { Bank } from '../model/bank';
 import type { HungThing } from '../model/draws';
 import type { Row } from '../model/plan';
 import { longOf, midwayOf, PLASTER } from '../model/runs';
-import { BRUSHED, JET, PLATED, PORCELAIN, shifted } from './finish';
 
 const PAPER = 0xec_e8_dc;
 

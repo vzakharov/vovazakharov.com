@@ -6,6 +6,7 @@
 
 export type { DrawingOf, WithDrawing, WithHung } from './lib/drawings';
 export { drawInk, drawPart, lastPoint, LOOKS_AHEAD } from './lib/ink';
+export { placesOf } from './lib/ink-line';
 export {
   added,
   isOnSheet,

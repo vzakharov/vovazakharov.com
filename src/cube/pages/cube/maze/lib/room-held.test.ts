@@ -4,7 +4,9 @@ import { describe, it } from 'node:test';
 import {
   type HoleOf,
   holesOf,
+  maze,
   planted,
+  restroomsFrom,
   type Room,
   roomKey,
 } from '@/cube/entities/world';
@@ -14,9 +16,13 @@ import { plantedWelcome } from './welcome';
 
 const roomOf = (x: bigint, y: bigint): Room => ({ n: 7, x, y });
 
-const rooms = Array.from({ length: 24 }, (_, at) =>
-  roomOf(BigInt(at % 6), BigInt(Math.floor(at / 6))),
-);
+/** A corner of a floor, and the restrooms nearest to it. */
+const rooms = [
+  ...Array.from({ length: 24 }, (_, at) =>
+    roomOf(BigInt(at % 6), BigInt(Math.floor(at / 6))),
+  ),
+  ...restroomsFrom(maze(planted), roomOf(0n, 0n), 3).map(({ room }) => room),
+];
 
 /** Fails the test of whoever asks: a room kept is not worked out again. */
 const unasked: HoleOf = () => {

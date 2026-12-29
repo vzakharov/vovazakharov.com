@@ -57,12 +57,12 @@ describe('what the player has left on a floor', () => {
 
 /** What a map of `side` pixels a room marks a landing in `room` with. */
 const landingIn = (room = ROOM, side?: number) =>
-  marksOf([], { ...NONE, landing: room }, view(side), SIZE);
+  marksOf([], { ...NONE, landing: room }, [], view(side), SIZE);
 
 describe('the marks of a map', () => {
   it('stand in the middle of their room, side by side, the landing among them', () => {
     const done = [{ ...ROOM, left: ['drawing', 'scores'] as const }];
-    const marks = marksOf(done, { ...NONE, landing: ROOM }, view(), SIZE);
+    const marks = marksOf(done, { ...NONE, landing: ROOM }, [], view(), SIZE);
     assert.deepEqual(marks, [
       { mark: 'landing', centre: { x: 90, y: 50 }, across: 10 },
       { mark: 'drawing', centre: { x: 100, y: 50 }, across: 10 },
@@ -70,9 +70,23 @@ describe('the marks of a map', () => {
     ]);
   });
 
+  it('have a restroom beside what the player has left in it', () => {
+    const done = [{ ...ROOM, left: ['drawing'] as const }];
+    const other = { ...ROOM, x: 12n };
+    const marks = marksOf(done, NONE, [ROOM, other], view(), SIZE);
+    assert.deepEqual(
+      marks.map(({ mark, centre }) => [mark, centre.x]),
+      [
+        ['restroom', 95],
+        ['drawing', 105],
+        ['restroom', 140],
+      ],
+    );
+  });
+
   it('have the hole in its own quarter', () => {
     const hole = { ...ROOM, quarter: { qx: 1, qy: 0 } as const };
-    const [mark, ...rest] = marksOf([], { ...NONE, hole }, view(), SIZE);
+    const [mark, ...rest] = marksOf([], { ...NONE, hole }, [], view(), SIZE);
     assert.deepEqual(mark?.centre, { x: 105, y: 45 });
     assert.deepEqual(rest, []);
   });

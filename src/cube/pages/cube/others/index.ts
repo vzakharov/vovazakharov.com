@@ -32,6 +32,7 @@ export {
   type Whoever,
 } from './lib/visitors';
 export {
+  around,
   type Rooms,
   seesPlayers,
   throughSlabs,

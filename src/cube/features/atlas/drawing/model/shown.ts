@@ -47,6 +47,26 @@ export function* roomsOf(
   }
 }
 
+/**
+ * The doors a map has opened, or its portals, as `as` asks. Asking the maze has
+ * a side laid, so the first one not laid yet ends them: the rest wait their
+ * turn, or a whole floor of them would be laid before what is ahead of whoever
+ * walks on.
+ */
+export function* openedAs(
+  { sides, opened }: Known,
+  as: 'door' | 'portal',
+  standsAt: StandsAt,
+): Generator<DoorWall> {
+  for (const key of opened) {
+    const side = sides.get(key);
+    if (side === undefined) continue;
+    const stands = standsAt(side);
+    if (stands === undefined) return;
+    if (stands === as) yield side;
+  }
+}
+
 /** What is on the `step` out of a room, and the key of the room beyond, `next`. */
 type Onward = Sided & { next: string };
 
