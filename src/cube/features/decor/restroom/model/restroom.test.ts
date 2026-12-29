@@ -16,7 +16,6 @@ import {
   whenItSays,
 } from '@/cube/entities/world';
 
-import { clockLook } from '../../clock/index.test-only';
 import {
   type Bounds,
   boundsOf,
@@ -205,8 +204,7 @@ function handsAt(clock: RestroomClock, oclock: number): Quad[][] {
   );
 }
 
-const isDigital = ({ vary }: RestroomClock): boolean =>
-  clockLook(vary).kind === 'digital';
+const isDigital = ({ look }: RestroomClock): boolean => look.kind === 'digital';
 
 const clocks = restrooms.map((setting) => clockOf(setting));
 const dials = clocks.filter((clock) => !isDigital(clock));

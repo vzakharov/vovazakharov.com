@@ -57,7 +57,7 @@ export function clockLook(vary: Vary) {
   } as const;
 }
 
-type ClockLook = ReturnType<typeof clockLook>;
+export type ClockLook = ReturnType<typeof clockLook>;
 
 export type DigitalLook = Extract<ClockLook, { kind: 'digital' }>;
 export type DialLook = Exclude<ClockLook, DigitalLook>;

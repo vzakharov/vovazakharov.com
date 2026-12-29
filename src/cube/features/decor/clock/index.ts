@@ -4,4 +4,5 @@
  * `world`'s to say, and where the clock hangs `restroom`'s.
  */
 
-export { clockCase, clockHands } from './config/clock';
+export { clockCase, clockHands, type HungClock } from './config/clock';
+export { clockLook } from './config/looks';

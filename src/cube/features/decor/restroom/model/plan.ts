@@ -4,8 +4,9 @@ import type { Ranged, Turned } from '@/kernel/shared/typings';
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { HungFlat, Setting } from '@/cube/entities/world';
+import type { Setting } from '@/cube/entities/world';
 
+import { clockLook, type HungClock } from '../../clock';
 import { type Bounds, clearZones, column, isClear, waysIn } from '../../place';
 import type { Varied } from '../../tools';
 import { type Bank, bankOf, type VariedRun } from './bank';
@@ -82,7 +83,7 @@ export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
   urinals: Row | null;
-  clock: Fitted & HungFlat;
+  clock: About & HungClock;
   hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
   pipes: Varied | null;
@@ -208,7 +209,7 @@ export function restroomPlan(setting: Setting): RestroomPlan {
   const clock = {
     ...(ownWall ?? aboutMiddle(sinks)),
     hungAt: CLOCK.hungAt[ownWall === null ? 'overSinks' : 'alone'],
-    vary: varying(draws.clock.look),
+    look: clockLook(varying(draws.clock.look)),
   };
 
   const hung = HUNG_THINGS.flatMap((as) => {
