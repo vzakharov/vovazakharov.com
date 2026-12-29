@@ -36,6 +36,7 @@ const BUILT_INS = {
   },
   select: (no: number, yes: number, when: boolean): number => (when ? yes : no),
   f32: (x: number): number => x,
+  u32: (x: number): number => Math.trunc(x),
   vec2f: (...parts: number[]): number[] => parts,
   vec3f: (...parts: number[]): number[] => parts,
 };
@@ -57,12 +58,14 @@ const asScript = (listing: string): string =>
 
 /**
  * A caller of `listing`'s functions by name: `call('bore', 0.3)` is what the
- * shader's `bore(0.3)` returns, in double precision.
+ * shader's `bore(0.3)` returns, in double precision. What it calls that JavaScript
+ * cannot read, as a hash's 32-bit words, stands in `twins` by its WGSL name.
  */
 export function scalarWgsl(
   listing: string,
+  twins: Readonly<Record<string, (...args: number[]) => number>> = {},
 ): (name: string, ...args: number[]) => number {
-  const sandbox = { ...BUILT_INS };
+  const sandbox = { ...BUILT_INS, ...twins };
   vm.createContext(sandbox);
   vm.runInContext(asScript(listing), sandbox);
   return (name, ...args) => {

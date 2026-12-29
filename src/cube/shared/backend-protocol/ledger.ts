@@ -2,10 +2,18 @@ import { z } from 'zod';
 
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
+<<<<<<< HEAD
 import { tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
+=======
+import { base64url } from './base64url';
+import { TENDED, WITH_INK } from './drawing';
+import { ROOM_KEY } from './presence';
+import { MACHINE, SEED, SENTENCE } from './seat';
+import { BYTES_32, type Unnumbered } from './wire';
+>>>>>>> origin/main
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -88,6 +96,9 @@ const receiptSchema = z.object({
 
 export type Receipt = z.infer<typeof receiptSchema>;
 
+/** Whom a receipt names where nobody may be named: the public ID of no player. */
+export const NOBODYS_ID = base64url(new Uint8Array(32));
+
 /**
  * What a purchase made of a room. An entry written before receipts were has
  * none, nor has a mannequin whose lighter deleted their data while it was out.
@@ -105,19 +116,34 @@ const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
 export type CarriedPen = z.infer<typeof carriedPenSchema>;
 
 /**
+ * A drawing pinned in a restroom, what has been done to it since, and how many
+ * of the cubles paid for it are only `reserved`: all of them until a creature
+ * climbs out of it, and none from then on, when it outlives its player's data
+ * as nobody's. In a preview it may be a copy of one that hangs in another
+ * world, `from` that world's name: nobody's too, with nothing paid for it.
+ */
+export const HUNG_DRAWING = OF_ROOM.extend({
+  ...TENDED.shape,
+  about: z.literal('drawing'),
+  receipt: RECEIPT,
+  reserved: CUBLES,
+  from: z.string().min(1).optional(),
+});
+
+export type Hung = z.infer<typeof HUNG_DRAWING>;
+
+/**
  * How one lasting thing stands: a room's `find`, once taken, and how many
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
- * and the beat it lay there in; a room's `pen`, once taken; the `drawing` pinned
- * in a restroom, what has been done to it since, and how many of the cubles paid
- * for it are only `reserved`, until it comes alive; a `player`'s balance, their
- * matchboxes, in the order they found or refilled them, their pens and their
- * haunted sheets, in the order they found them; the best `scores` recorded at an
- * arcade machine in one game, for another the machine comes to hold has its own,
- * each under the public ID of the player who won it; or a thing `undone`, as it
- * was before anybody changed it, `thing` being what `thingOf` answers for the
- * entry it replaces.
+ * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
+ * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * they found or refilled them, their pens and their haunted sheets, in the order
+ * they found them; the best `scores` recorded at an arcade machine in one game,
+ * for another the machine comes to hold has its own, each under the public ID of
+ * the player who won it; or a thing `undone`, as it was before anybody changed
+ * it, `thing` being what `thingOf` answers for the entry it replaces.
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
@@ -138,6 +164,7 @@ export const entrySchema = z.discriminatedUnion('about', [
     beat: beatSchema,
     receipt: receiptSchema,
   }),
+<<<<<<< HEAD
   ofRoomSchema.extend({ about: z.literal('pen'), receipt: receiptSchema }),
   ofRoomSchema.extend({
     ...tendedSchema.shape,
@@ -146,6 +173,11 @@ export const entrySchema = z.discriminatedUnion('about', [
     reserved: cublesSchema,
   }),
   writtenSchema.extend({
+=======
+  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
+  HUNG_DRAWING,
+  WRITTEN.extend({
+>>>>>>> origin/main
     about: z.literal('player'),
     player: bytes32Schema,
     balance: cublesSchema,

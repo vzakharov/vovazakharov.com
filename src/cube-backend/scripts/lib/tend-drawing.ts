@@ -11,8 +11,10 @@ import {
 
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
+import { told } from '@/cube/scripts/lib/told';
+
 /** The fate each ask that is of one gives a drawing. */
-const FATED = { retire: 'retired', hide: 'hidden', 'let-be': null } as const;
+const FATED = { hide: 'hidden', 'let-be': null } as const;
 
 /** Text somebody may have left empty. */
 const typedSchema = z
@@ -21,6 +23,7 @@ const typedSchema = z
   .transform((text) => (text === '' ? undefined : text));
 
 /** One thing asked for, as text from outside: `strokes` are their JSON, `pinnedAt` the moment the ledger's receipt gives. */
+<<<<<<< HEAD
 const askedForSchema = z.object({
   room: roomKeySchema,
   ask: z
@@ -28,6 +31,13 @@ const askedForSchema = z.object({
     .pipe(z.enum(['retire', 'hide', 'let-be', 'redraw', 'undo-redraw'])),
   pinnedAt: typedSchema,
   strokes: typedSchema,
+=======
+const ASKED_FOR = z.object({
+  room: ROOM_KEY,
+  ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
+  pinnedAt: TYPED,
+  strokes: TYPED,
+>>>>>>> origin/main
 });
 
 type AskedFor = z.input<typeof askedForSchema>;
@@ -60,16 +70,19 @@ export function tendingFor(
   return { ...named, fate: FATED[ask] };
 }
 
-/** Has the server at `backend` do what is `asked`, signed at `now` under its `secret`; throws of anything short of done. */
-export async function tended(
+/** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */
+export async function sent(
   backend: string,
   secret: string,
-  asked: AskedFor,
+  tending: Tending,
   now: Date,
 ): Promise<void> {
+<<<<<<< HEAD
   const ledger = await fetch(`${backend}${LEDGER_PATH}`);
   if (!ledger.ok) throw new Error(`The ledger answered ${ledger.status}`);
   const tending = tendingFor(entriesSchema.parse(await ledger.json()), asked);
+=======
+>>>>>>> origin/main
   const token = await signedTending(secret, tending, now);
   const answer = await fetch(`${backend}${DRAWING_PATH}`, {
     method: 'POST',
@@ -77,4 +90,15 @@ export async function tended(
     body: JSON.stringify({ token }),
   });
   if (!answer.ok) throw new Error(`${answer.status}: ${await answer.text()}`);
+}
+
+/** Has the server at `backend` do what is `asked`, as `sent` does. */
+export async function tended(
+  backend: string,
+  secret: string,
+  asked: AskedFor,
+  now: Date,
+): Promise<void> {
+  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  await sent(backend, secret, tendingFor(entries, asked), now);
 }

@@ -3,16 +3,10 @@ import type { Sized } from '@/kernel/shared/typings';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
-import {
-  LATIN,
-  paintStrokes,
-  type Pen,
-  placedAt,
-  scrawled,
-  strokes,
-} from '@/cube/shared/lettering';
+import { paintStrokes, type Pen } from '@/cube/shared/lettering';
 
 import { drawSheet, type Papering } from './sheet-paper';
+import { written } from './written';
 
 /**
  * What may be written on the back of a haunted sheet: nursery rhymes of two
@@ -41,12 +35,9 @@ const backOf = (sheet: string) =>
 export const rhymeOn = (sheet: string): (typeof SHEET_RHYMES)[number] =>
   SHEET_RHYMES[backOf(sheet).rhyme] ?? SHEET_RHYMES[0];
 
-/** A capital, and from one row to the next in capitals. */
+/** How tall a capital is, and where a line begins. */
 const CAP = 34;
-const ROW_EVERY = 1.95;
-/** Where a line begins, and how much further in it goes on, in capitals. */
 const LEFT = 130;
-const INDENT = 1.2;
 const NIB = 2.6;
 const PENCIL = 'rgb(78 74 72 / 75%)';
 /** Whose hand it is in, one for every sheet there is. */
@@ -70,15 +61,7 @@ export function drawSheetBack(
   context.scale(width / JOTTED_ON.wide, height / JOTTED_ON.tall);
   context.translate(LEFT, down);
   context.rotate(tilt);
-  const lines = rhymeOn(sheet).flatMap((text, row) =>
-    placedAt(
-      strokes(text, LATIN),
-      1,
-      row % 2 === 0 ? 0 : INDENT,
-      -row * ROW_EVERY,
-    ),
-  );
-  paintStrokes(context, scrawled(lines, HAND), {
+  paintStrokes(context, written(rhymeOn(sheet), HAND), {
     leftPixel: 0,
     baseline: 0,
     pixelsPerUnit: CAP,

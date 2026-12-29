@@ -192,6 +192,17 @@ const drawing = async (
   context: Answering,
 ): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
+/** What the log says of `tending`, which is none of the strokes. */
+function toldOf(tending: Tending) {
+  if ('fate' in tending) return pick(tending, 'room', 'fate');
+  if ('strokes' in tending) {
+    const { room, strokes } = tending;
+    return { room, isRedrawn: strokes !== null };
+  }
+  const { room, adopted } = tending;
+  return { room, from: adopted?.from ?? null };
+}
+
 /**
  * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
  * 409 where it was changed since that was signed, or has been done already.
@@ -201,11 +212,7 @@ async function tend(request: Request, context: Answering): Promise<Response> {
   const tending = await tendingIn(context.secret, token, context.now);
   if (tending === null) throw new UnverifiedError('Not signed, or too late');
   const isDone = await context.tend(tending);
-  const what =
-    'fate' in tending
-      ? pick(tending, 'room', 'fate')
-      : { ...pick(tending, 'room'), isRedrawn: tending.strokes !== null };
-  context.log.info('tended', { ...what, isDone });
+  context.log.info('tended', { ...toldOf(tending), isDone });
   return isDone
     ? new Response(null, { status: 204 })
     : Response.json(

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { z } from 'zod';
 
-import { bundleEntry, inline } from './bundle';
+import { bundleEntry, inline, type Packing } from './bundle';
 import { launch, openTab } from './cdp';
 import { watchPageErrors } from './page-errors';
 
@@ -48,19 +48,21 @@ async function drawnAt<Drawn>(
 }
 
 /**
- * Runs `entry`, a module's source, in a page of headless Chromium, and returns
- * what it leaves in `globalThis.drawn`. The page is written to `dir`, and
- * whatever else is there it can load. Any error in it rejects.
+ * Runs `entry`, a module's source bundled with `packing`, in a page of headless
+ * Chromium, and returns what it leaves in `globalThis.drawn`. The page is
+ * written to `dir`, and whatever else is there it can load. Any error in it
+ * rejects.
  */
 export async function drawInPage<Drawn>(
   entry: string,
   dir: string,
   schema: z.ZodType<Drawn>,
+  packing?: Packing,
 ): Promise<Drawn> {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'index.html'),
-    page(await bundleEntry(entry)),
+    page(await bundleEntry(entry, packing)),
   );
   const drawn: Drawn[] = [];
   await withPageServer({ serve: 'export', dir }, async (origin) => {
@@ -71,6 +73,6 @@ export async function drawInPage<Drawn>(
   return first;
 }
 
-/** The bytes of a canvas's PNG data URL. */
-export const pngOf = (dataUrl: string): Buffer =>
-  Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64');
+/** The bytes of the picture in a canvas's data URL. */
+export const dataUrlBytes = (dataUrl: string): Buffer =>
+  Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');

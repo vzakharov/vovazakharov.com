@@ -9,6 +9,7 @@ import {
   notLike,
   or,
   type SQL,
+  sql,
 } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
@@ -22,7 +23,12 @@ import {
   type Entry,
   entrySchema,
   type Gift,
+<<<<<<< HEAD
   locationSchema,
+=======
+  type Hung,
+  LOCATION,
+>>>>>>> origin/main
   POCKET_PREFIX,
   type Recorded,
   type ScoredAt,
@@ -52,9 +58,6 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** What a player has to themselves: their cubles, and all they carry. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
-
-/** A drawing on a restroom's wall. */
-type Hung = Extract<Entry, { about: 'drawing' }>;
 
 /** The best scores of one game at one machine. */
 type Table = Extract<Entry, { about: 'scores' }>;
@@ -216,6 +219,15 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
       return strokesSchema.parse(row.redrawn ?? row.strokes);
+    },
+
+    /** Drops a player's own strokes in the restroom of key `room` where others hang in place of them. */
+    keepShown: (room: string): void => {
+      const shown = sql`coalesce(${drawn.redrawn}, ${drawn.strokes})`;
+      db.update(drawn)
+        .set({ strokes: shown, redrawn: null })
+        .where(eq(drawn.room, room))
+        .run();
     },
 
     /** Drops the drawing in the restroom of key `room`. */
