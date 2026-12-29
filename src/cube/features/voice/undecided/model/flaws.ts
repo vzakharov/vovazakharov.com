@@ -1,6 +1,6 @@
 import { share } from '@/sound/shared/signal';
 
-import { span } from '../../speaking';
+import { span, wholeBetween } from '../../speaking';
 import { type Beating, folds, wander } from '../../straining';
 
 /** What a throat is put to, at one instant. */
@@ -43,7 +43,7 @@ function drowned(...[rate, random]: Making): Flaw {
 /** Something far larger under it, that beats several times slower. */
 function under(...[rate, random]: Making): Flaw {
   const folded = folds(rate, random);
-  const slower = 3 + Math.floor(3 * Math.abs(random()));
+  const slower = wholeBetween(3, 5, Math.abs(random()));
   return (flesh, { beating, wild }) => {
     const slow = Math.max(19, beating / slower);
     const strain = { beating: slow, wild: 0.3 + 0.5 * wild };

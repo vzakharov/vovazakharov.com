@@ -1,6 +1,6 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { type Dice, rollsUnder, span } from '../../speaking';
+import { among, type Dice, rollsUnder, span } from '../../speaking';
 
 /** How many semitones over its lowest note a cry can start from. */
 const REACH = 30;
@@ -36,7 +36,6 @@ export function heavesOf(dice: Dice, seconds: number): Heave[] {
   const rolled = Array.from({ length: count }, (_, nth) => {
     const own = rollsUnder(dice, `heave/${String(nth)}`);
     const isChoked = own('choked') < 0.4 && nth + 1 < count;
-    const by = BREAKS[Math.floor(BREAKS.length * own('breaks/by'))] ?? 0;
     return {
       gasps: span(0.18, 0.55, own('gasps')),
       share: span(0.7, 1.4, own('share')),
@@ -46,7 +45,7 @@ export function heavesOf(dice: Dice, seconds: number): Heave[] {
       strainsAt: span(0.5, 0.78, own('peak')),
       lets: isChoked ? 0.15 : 1,
       lateness: span(0.6, 1.8, own('holds')),
-      breaks: own('breaks') < 0.45 ? by : 0,
+      breaks: own('breaks') < 0.45 ? among(BREAKS, own('breaks/by')) : 0,
       trembles: span(6, 12, own('trembles')),
       trembling: 1.6 * own('trembling'),
     };

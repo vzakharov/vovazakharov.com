@@ -2,17 +2,27 @@ import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { noise, type Rendering, share } from '@/sound/shared/signal';
 
-import { type Dice, diceOf, rollsUnder, span } from '../../speaking';
-import { cavity, evened, folds, wander, type Wild } from '../../straining';
+import {
+  type Dice,
+  diceOf,
+  rollsUnder,
+  span,
+  wholeBetween,
+} from '../../speaking';
+import {
+  cavity,
+  evened,
+  folds,
+  steered,
+  wander,
+  type Wild,
+} from '../../straining';
 import { flawAt, FLAWS, type Told } from './flaws';
 import { heavesOf } from './heaves';
 import { othersIn, spellsOf } from './others';
 
 /** How loud it is at its loudest. */
 const LOUDEST = 0.62;
-
-/** How often the throat is told anew what to do, in seconds. */
-const TICK = 0.001;
 
 /** The lowest note a cry can start from, in hertz. */
 const LOW = 46;
@@ -30,10 +40,10 @@ type Guess = Wild & {
 
 /** The first guess and the `count` after it, no two in a row of one flaw. */
 function guessesOf(dice: Dice, count: number): Guess[] {
-  let flaw = Math.floor(FLAWS * dice('flaw'));
+  let flaw = wholeBetween(0, FLAWS - 1, dice('flaw'));
   return Array.from({ length: count + 1 }, (_, nth) => {
     const own = rollsUnder(dice, `guess/${String(nth)}`);
-    if (nth > 0) flaw += 1 + Math.floor((FLAWS - 1) * own('flaw'));
+    if (nth > 0) flaw += wholeBetween(1, FLAWS - 1, own('flaw'));
     flaw %= FLAWS;
     return {
       flaw,
@@ -77,8 +87,6 @@ export function undecided(
   const drift = wander(2, random);
   const struggle = wander(3.5, random);
   const told: Told = { beating: LOW, wild: 0, strays: 0 };
-  const samples = new Float32Array(Math.max(1, Math.round(seconds * rate)));
-  const tick = Math.round(TICK * rate);
   /** Which heave it is at, whether only gasping for it, and how far it has turned from one guess to the next. */
   let nth = 0;
   let isGasping = true;
@@ -102,7 +110,7 @@ export function undecided(
     clear = share(500 + 7000 * opened ** 1.5, rate);
   };
 
-  const steer = (t: number): void => {
+  const steer = (t: number, tick: number): void => {
     const last = heaves[nth];
     if (last !== undefined && t >= last.to) {
       nth = Math.min(nth + 1, heaves.length - 1);
@@ -114,8 +122,8 @@ export function undecided(
       heave;
     const since = t - heave.from;
     const lasts = heave.to - heave.from;
-    told.strays = stray(TICK);
-    others.steer(t, TICK);
+    told.strays = stray(tick);
+    others.steer(t, tick);
     const x = since / lasts;
     isGasping = x < 0;
     turned = smoothstep(0.1, 0.95, x);
@@ -127,7 +135,7 @@ export function undecided(
     }
     const after = clamp01((x - strainsAt) / ((1 - strainsAt) * lets));
     const strained = clamp01(x / strainsAt) ** lateness * (1 - after) ** 0.8;
-    const effort = clamp01(strained * (1 + 0.22 * struggle(TICK)));
+    const effort = clamp01(strained * (1 + 0.22 * struggle(tick)));
     const isBreaking = Math.abs(x - strainsAt * 0.94) * lasts < 0.045;
     const torn = lerp(from.wild, to.wild, turned);
     told.wild = clamp01(torn * (0.35 + 0.9 * effort));
@@ -136,7 +144,7 @@ export function undecided(
       climbsBy * effort -
       fallsBy * after +
       trembling * effort * Math.sin(2 * Math.PI * trembles * t) +
-      1.2 * drift(TICK) +
+      1.2 * drift(tick) +
       (isBreaking ? breaks : 0);
     told.beating = LOW * 2 ** (semitones / 12);
     shape(smoothstep(0.05, 0.85, effort), [from, to]);
@@ -161,19 +169,9 @@ export function undecided(
     return lerp(flawed(nth), flawed(nth + 1), turned);
   };
 
-  let done = 0;
-  return {
-    rate,
-    samples,
-    render: (count) => {
-      const upTo = Math.min(samples.length, done + count);
-      for (; done < upTo; done += 1) {
-        if (done % tick === 0) steer(done / rate);
-        muffled += (even(mouth.run(voiced())) - muffled) * clear;
-        loud += (aimed - loud) * (300 / rate);
-        samples[done] = LOUDEST * loud * Math.tanh(0.9 * muffled);
-      }
-      return done === samples.length;
-    },
-  };
+  return steered(seconds, rate, steer, () => {
+    muffled += (even(mouth.run(voiced())) - muffled) * clear;
+    loud += (aimed - loud) * (300 / rate);
+    return LOUDEST * loud * Math.tanh(0.9 * muffled);
+  });
 }

@@ -1,8 +1,10 @@
 /**
- * A throat driven past what it can do: its folds, the resonances over them, and
- * what is taken out after. What comes of one is `scream`'s or `undecided`'s.
+ * A throat driven past what it can do: its folds, the resonances over them,
+ * what is taken out after, and what steers it all through a cry. What comes of
+ * one is `scream`'s or `undecided`'s.
  */
 
+export { steered } from './model/steered';
 export {
   type Beating,
   cavity,

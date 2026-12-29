@@ -2,7 +2,7 @@ import type { Ranged } from '@/kernel/shared/typings';
 
 import { lerp, smoothstep } from '@/scene/shared/lib/ease';
 
-import { type Dice, rollsUnder, span } from '../../speaking';
+import { type Dice, rollsUnder, span, wholeBetween } from '../../speaking';
 import { folds, type Strain, wander } from '../../straining';
 
 /** A time another pair of folds sounds in a throat beside its own, from one second to another. */
@@ -25,7 +25,7 @@ export const spellsOf = (dice: Dice, heaves: readonly Ranged[]): Spell[] =>
     const own = rollsUnder(dice, `others/${String(nth)}`);
     if (own('come') >= COME) return [];
     const begins = lerp(from, to, span(0.05, 0.45, own('from')));
-    const count = 1 + Math.floor(MOST * own('count'));
+    const count = wholeBetween(1, MOST, own('count'));
     return Array.from({ length: count }, (_, each) => {
       const its = rollsUnder(own, String(each));
       const joins = lerp(begins, to, span(0, 0.3, its('late')));
