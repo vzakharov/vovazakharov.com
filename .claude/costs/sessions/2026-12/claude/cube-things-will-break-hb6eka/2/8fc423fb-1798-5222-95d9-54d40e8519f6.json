@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1016,
+    "inputTokens": 1041,
     "cacheWrite5mTokens": 1078170,
-    "cacheWrite1hTokens": 3504596,
-    "cacheReadTokens": 130541979,
-    "outputTokens": 737131,
-    "thinkingTokens": 305502,
-    "responses": 540,
-    "costUsd": 74.28269780000005
+    "cacheWrite1hTokens": 3541249,
+    "cacheReadTokens": 133582040,
+    "outputTokens": 745110,
+    "thinkingTokens": 307360,
+    "responses": 553,
+    "costUsd": 75.34361400000006
   },
   "estimate": {
     "at": "2026-12-29T16:30:16.061Z",
@@ -102,18 +102,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxqKmCYjenoZq1aiCt",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:20:27.977Z",
-  "lastResponseAt": "2026-12-29T17:10:37.818Z",
+  "lastResponseAt": "2026-12-29T17:20:34.149Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 47.75942820000002,
   "ownTurns": {
-    "inputTokens": 860,
+    "inputTokens": 885,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3504596,
-    "cacheReadTokens": 112311097,
-    "outputTokens": 607568,
-    "thinkingTokens": 240477,
-    "responses": 452,
-    "costUsd": 62.65378740000004
+    "cacheWrite1hTokens": 3541249,
+    "cacheReadTokens": 115351158,
+    "outputTokens": 615547,
+    "thinkingTokens": 242335,
+    "responses": 465,
+    "costUsd": 63.71470360000004
   },
   "subagents": {
     "inputTokens": 156,
@@ -127,14 +127,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1016,
+      "inputTokens": 1041,
       "cacheWrite5mTokens": 1078170,
-      "cacheWrite1hTokens": 3504596,
-      "cacheReadTokens": 130541979,
-      "outputTokens": 737131,
-      "thinkingTokens": 305502,
-      "responses": 540,
-      "costUsd": 74.28269780000005
+      "cacheWrite1hTokens": 3541249,
+      "cacheReadTokens": 133582040,
+      "outputTokens": 745110,
+      "thinkingTokens": 307360,
+      "responses": 553,
+      "costUsd": 75.34361400000006
     }
   },
   "warnings": [],
@@ -489,28 +489,29 @@
       "compactedFrom": 350937,
       "summaryChars": 22418,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/cube-things-will-break-hb6eka/squash-message.md",
+        "endedAt": "2026-12-29T17:12:49.376Z",
+        "contextTokens": 234060,
         "spend": {
-          "inputTokens": 25,
+          "inputTokens": 34,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 146717,
-          "cacheReadTokens": 2336499,
-          "outputTokens": 10008,
-          "thinkingTokens": 4221,
-          "responses": 13,
-          "costUsd": 1.8412957999999995
+          "cacheWrite1hTokens": 164182,
+          "cacheReadTokens": 3223662,
+          "outputTokens": 12999,
+          "thinkingTokens": 4877,
+          "responses": 17,
+          "costUsd": 2.2183044
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 6,
         "byTool": {
-          "Read": 3
+          "Read": 5,
+          "Bash": 1
         },
-        "estimatedTokens": 3812,
-        "estimatedUsd": 0.03354560000000001
+        "estimatedTokens": 8320,
+        "estimatedUsd": 0.0878502
       },
       "billedUsd": null
     }
@@ -528,6 +529,7 @@
     ".md": 271,
     ".json": 0,
     ".ts": 6083,
+    ".yaml": 138,
     ".wgsl": 382,
     ".tsx": 1
   }
