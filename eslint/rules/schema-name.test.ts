@@ -6,6 +6,8 @@ import ts from 'typescript';
 import { reporter } from './rule-reports.test-kit';
 import rule from './schema-name';
 
+// test-reads: none -- only installed packages, which the lockfile speaks for
+
 const IMPORTS = [
   "import { z } from 'zod';",
   "import { createSelectSchema } from 'drizzle-zod';",
