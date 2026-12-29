@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Cut the cube world's rules out of `app/live`
 
 `src/cube-backend/app/live/` holds the world's business rules because no check
@@ -11,7 +5,8 @@ looks inside an app layer. The rules move to an entity, a feature and a widget,
 `app/live` keeps the wiring, and `masd:clusters` learns to look there.
 
 No behaviour changes, and it lands as a `refactor:`, which publishes nothing.
-One session's work, so it is not split.
+One session's work, so it is not split. The segments of `shared` that hold a
+cluster come after it (§ "Settled").
 
 ## The cut
 
@@ -173,23 +168,17 @@ All three fit the cut as drawn. What differs is how each survives the move:
 split, so whichever of this and #349 or #350 lands second redoes its part by
 hand.
 
-## Questions, each with the answer the plan already assumes
+## Settled
 
-1. **Is `World` a widget?** (a) **Yes, `widgets/world`.** (b) It stays in
-   `app/live` as the composition root, and the new check needs a marker on it.
-2. **Do the migrations move?** You wrote that they must not change. (a) **They
-   move, contents untouched**, since the tests that need them do. (b) They stay
-   in `app/live`, and so do the 23 tests that read them, away from the code they
-   cover.
-3. **Should the check read `shared` too?** With both blind spots closed there
-   are 14 segments holding a cluster, not one: `blog/shared/content` was the
-   only one whose cluster cuts a folder in two, so the only one seen before. (a)
-   **No, not in this PR**: `blog/shared/content` gets an issue of its own. (b)
-   Yes, and each of the 14 is cut or marked first.
-4. **Does this wait for #349 and #350?** (a) **Yes, the move starts from a
-   `main` that has both**: they change what the world does and are under review,
-   and a move is cheaper to redo than a behaviour change is to re-check. (b) It
-   goes first, and both are re-applied over the new layout.
+1. **`World` is a widget**, `widgets/world`.
+2. **The migrations move**, contents untouched.
+3. **The check is to read `shared` too, after this cut is done.** `app/live`
+   comes first and lands in the check on its own; then the fourteen segments
+   below are gone through, and `shared` joins the check once each is cut or its
+   cluster is agreed to stay.
+4. **This does not wait for #349 and #350.** It is built now and merged after
+   them, so the merge of `main` that brings them in re-applies their changes to
+   `orders.ts` over the new layout, by the notes above.
 
 ### What `shared` holds
 
@@ -200,8 +189,8 @@ hand.
 - **Three more of a size to look at**: `origami/shared/fold` (12 files, 0.27),
   `nature/shared/sea` (8, 0.31), `nature/shared/air` (7, 0.12).
 - **Ten segments whose clusters are two or three files each**, several of them a
-  shader and its numbers, which argue against gating `shared` by this rule as it
-  stands.
+  shader and its numbers. Whether the rule fits those is the first thing to
+  settle there.
 
 ## Ruled out
 

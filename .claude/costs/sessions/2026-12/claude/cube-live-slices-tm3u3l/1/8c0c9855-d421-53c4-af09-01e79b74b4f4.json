@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 52,
+    "inputTokens": 61,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 396964,
-    "cacheReadTokens": 5771739,
-    "outputTokens": 66407,
-    "thinkingTokens": 37952,
-    "responses": 27,
-    "costUsd": 5.6584078
+    "cacheWrite1hTokens": 410682,
+    "cacheReadTokens": 6646994,
+    "outputTokens": 70015,
+    "thinkingTokens": 39116,
+    "responses": 32,
+    "costUsd": 6.0153988
   },
   "estimate": {
     "at": "2026-12-29T11:30:55.025Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzx8Rt46ax23HEkp6hW",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T11:23:47.250Z",
-  "lastResponseAt": "2026-12-29T11:35:17.307Z",
+  "lastResponseAt": "2026-12-29T11:54:14.716Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 52,
+    "inputTokens": 61,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 396964,
-    "cacheReadTokens": 5771739,
-    "outputTokens": 66407,
-    "thinkingTokens": 37952,
-    "responses": 27,
-    "costUsd": 5.6584078
+    "cacheWrite1hTokens": 410682,
+    "cacheReadTokens": 6646994,
+    "outputTokens": 70015,
+    "thinkingTokens": 39116,
+    "responses": 32,
+    "costUsd": 6.0153988
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 52,
+      "inputTokens": 61,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 396964,
-      "cacheReadTokens": 5771739,
-      "outputTokens": 66407,
-      "thinkingTokens": 37952,
-      "responses": 27,
-      "costUsd": 5.6584078
+      "cacheWrite1hTokens": 410682,
+      "cacheReadTokens": 6646994,
+      "outputTokens": 70015,
+      "thinkingTokens": 39116,
+      "responses": 32,
+      "costUsd": 6.0153988
     }
   },
   "warnings": [],
@@ -129,13 +129,13 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 446,
+    "chat": 488,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 237
+    ".md": 271
   }
 }
