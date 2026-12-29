@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 8,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 60449,
+    "cacheReadTokens": 283929,
+    "outputTokens": 1159,
+    "thinkingTokens": 20,
+    "responses": 3,
+    "costUsd": 0.5635898
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60449,
+      "cacheReadTokens": 283929,
+      "outputTokens": 1159,
+      "thinkingTokens": 20,
+      "responses": 3,
+      "costUsd": 0.5635898
+    }
+  },
+  "sessionId": "65e7b3ce-d3c2-5288-9978-1892b9a0d363",
+  "branch": "claude/adoring-newton-xpi8ba",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle & finalize claude/arcade-oversize-boards-eh1ho9",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyddL5CVph37SYgN5n",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T17:00:27.880Z",
+  "lastResponseAt": "2026-12-29T17:00:42.788Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 8,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 60449,
+    "cacheReadTokens": 283929,
+    "outputTokens": 1159,
+    "thinkingTokens": 20,
+    "responses": 3,
+    "costUsd": 0.5635898
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60449,
+      "cacheReadTokens": 283929,
+      "outputTokens": 1159,
+      "thinkingTokens": 20,
+      "responses": 3,
+      "costUsd": 0.5635898
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 20,
+    "review": 39,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhhQqQQ": 9,
+    "PRRC_kwDOQXZBKM8AAAABL04-cg": 5,
+    "PRRC_kwDOQXZBKM8AAAABL05OeQ": 25
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 127,
+    ".ts": 80,
+    ".json": 8
+  }
+}
