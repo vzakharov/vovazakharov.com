@@ -24,8 +24,8 @@ bite taken out of it, at the same price, and its sign hangs on the wall
 just inside the way in, a slanted one included, rather than on a post.
 Rooms one player bought that open into one another share one plaque, in
 the last of them bought that has a wall for it. Two rooms that share an
-open corner go to one owner: once either is bought, the other is for sale
-to that player alone.
+open corner go to one owner: once either is bought, the other is for
+sale to that player alone.
 
 The repository variable CUBE_SLANTS set to `off`, and a deploy, make
 every wall straight again; only the signs stay where they moved.
