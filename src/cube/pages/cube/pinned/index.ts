@@ -5,7 +5,7 @@
  */
 
 export { bulgeAt } from './lib/bulge';
-export { cryAt } from './lib/cry';
+export { cryAt, STIRS_BEFORE } from './lib/cry';
 export { cryingNear } from './lib/crying-near';
 export { lampsLeft } from './lib/lamps';
 export { raised } from './lib/raised';
@@ -13,8 +13,9 @@ export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
 export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
 export { criesHeard } from './ui/cries';
 export {
-  framesPainted,
   openSheets,
   type SheetHanging,
   type Sheets,
+  sheetsPainted,
+  type SheetUp,
 } from './ui/twitching-sheets';

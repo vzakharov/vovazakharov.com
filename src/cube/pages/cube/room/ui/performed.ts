@@ -4,7 +4,7 @@ import type { Badge } from '@/cube/features/happenings';
 import type { Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
-import type { DrawingOf } from '../../paper';
+import type { DrawingOf, WithHung } from '../../paper';
 import { openSheets } from '../../pinned';
 import type { Mesh, Meshed } from './cube-mesh';
 import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
@@ -33,9 +33,15 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds and its lamps.
+ * those `drawingOf` gives, and answers with its sounds and its lamps. A drawing
+ * that is up is taken out of `awaited`, the player's own that no wall has shown
+ * yet.
  */
-export function performedOn(stage: Stage, drawingOf: DrawingOf) {
+export function performedOn(
+  stage: Stage,
+  drawingOf: DrawingOf,
+  awaited?: WithHung['hung'],
+) {
   /** The plaques and drawings hung there, by their key, and the mesh they are of. */
   let hung: { mesh: Mesh; key: string } | null = null;
   /** Whether it holds moving quads, to drop once an instant has none. */
@@ -47,10 +53,11 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   ): Lamplit & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
-    const { lamps, ...pinned } = mesh.pinned(
+    const { lamps, shownIn, ...pinned } = mesh.pinned(
       { world, epochMs, drawingOf },
       sheets,
     );
+    for (const room of shownIn) awaited?.delete(room);
     const key = `${plaques.key}#${pinned.key}`;
     if (hung?.mesh !== mesh || hung.key !== key) {
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);

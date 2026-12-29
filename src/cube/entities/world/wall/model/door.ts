@@ -20,6 +20,7 @@ import {
 } from '../../room';
 import { planted, plantedWord } from './planted';
 import { restroomBehind } from './restroom';
+import { RESTROOM_SIGN } from './restroom-sign';
 
 /** Into the east or south room of a wall (1), or the west or north one (-1). */
 type Toward = { toward: 1 | -1 };
@@ -188,48 +189,18 @@ export function doorFrame(wall: DoorWall): Quad[] {
 const PLATE_UP = [1.55, 1.62] as const;
 const GLYPH_INK = 0x22_24_28;
 
-type Corner = readonly [across: number, up: number];
-
 /**
- * What is on the number plate of a restroom's door, blank on any other: a toilet
- * from its side, each piece by its corners, counter-clockwise from the lower
- * left, in metres from the plate's middle. So small that only one near the door
- * makes it out.
+ * How big the `RESTROOM_SIGN` is on the number plate of a restroom's door,
+ * blank on any other, in metres: so small that only one near the door makes it
+ * out.
  */
-const GLYPH = {
-  cistern: [
-    [-0.02, -0.003],
-    [-0.01, -0.003],
-    [-0.01, 0.024],
-    [-0.02, 0.024],
-  ],
-  seat: [
-    [-0.0125, 0.0005],
-    [0.02, 0.0005],
-    [0.02, 0.005],
-    [-0.0125, 0.005],
-  ],
-  bowl: [
-    [-0.006, -0.0135],
-    [0.009, -0.0135],
-    [0.019, -0.002],
-    [-0.0125, -0.002],
-  ],
-  foot: [
-    [-0.01, -0.024],
-    [0.011, -0.024],
-    [0.007, -0.0135],
-    [-0.006, -0.0135],
-  ],
-} as const satisfies Readonly<
-  Record<string, readonly [Corner, Corner, Corner, Corner]>
->;
+const GLYPH_SIDE = 0.06;
 
 /**
  * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
  * it, each quad in the frame of the room it stands in: painted wood with, on
  * each face, a chrome lever on its backplate by the free edge, a kick plate
- * and a number plate, a restroom's with the `GLYPH` on its outer one.
+ * and a number plate, a restroom's with the `RESTROOM_SIGN` on its outer one.
  */
 export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
   const { run, at, own } = wallFrame(wall);
@@ -260,22 +231,38 @@ export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
       surface,
       tint,
     );
-  /** The `GLYPH` on the number plate of the face of `sign`. */
+  /** The `RESTROOM_SIGN` on the number plate of the face of `sign`. */
   const glyph = (sign: -1 | 1): Quad[] => {
     const normal = run(-sign * out[1], sign * out[0], 0);
     const right = times(cross3(run(0, 0, 1), normal), METRE);
     const [low, high] = PLATE_UP;
     const middle = point(wide / 2, sign * (half + 0.0016), (low + high) / 2);
-    const corner = ([across, up]: Corner): Vec3 =>
-      plus(middle, plus(times(right, across), times(r, up)));
+    const { side, parts } = RESTROOM_SIGN;
+    const corner = (across: number, under: number): Vec3 => {
+      const [a, u] = [across / side - 0.5, 0.5 - under / side];
+      const off = plus(times(right, a), times(r, u));
+      return plus(middle, times(off, GLYPH_SIDE));
+    };
     const { n, x, y } = wall;
-    return Object.values(GLYPH).map(
-      ([a, b, c, d]): Quad => ({
-        corners: [corner(a), corner(b), corner(c), corner(d)],
-        normal,
-        room: { n, x, y },
-        surface: 'paper',
-        paint: GLYPH_INK,
+    return parts.flatMap((lines) =>
+      lines.slice(1).flatMap(([down, from, to], nth): Quad[] => {
+        const above = lines[nth];
+        if (above === undefined) return [];
+        const [top, topFrom, topTo] = above;
+        return [
+          {
+            corners: [
+              corner(from, down),
+              corner(to, down),
+              corner(topTo, top),
+              corner(topFrom, top),
+            ],
+            normal,
+            room: { n, x, y },
+            surface: 'paper',
+            paint: GLYPH_INK,
+          },
+        ];
       }),
     );
   };

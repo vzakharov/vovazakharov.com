@@ -1,3 +1,5 @@
+import { RESTROOM_SIGN } from '@/cube/entities/world';
+
 import type { Palette } from '../../canvas';
 import type { Mark, Marked } from '../model/marks';
 
@@ -9,13 +11,22 @@ type Line = { drawnAs: string; nib?: number } & Partial<
   Record<'rim' | 'fill' | 'stroke', keyof Palette>
 >;
 
+/** The outline of each part of the sign on a restroom's door, which is laid out as a glyph is. */
+const TOILET = RESTROOM_SIGN.parts
+  .map((lines) => {
+    const downLeft = lines.map(([y, from]) => `${from} ${y}`);
+    const upRight = lines.map(([y, , to]) => `${to} ${y}`).toReversed();
+    return `M${[...downLeft, ...upRight].join('L')}z`;
+  })
+  .join('');
+
 const INK = { rim: 'paper', stroke: 'wall' } as const;
 
 /**
  * What each mark is drawn as: the way in is an arrow falling out of an open
- * hatch, the way down one falling into a dark hole, a restroom a toilet seen
- * from the side, a drawing a matchstick person on a sheet, a score a joystick.
- * Every glyph is edged to show on a lit room and in the fog alike.
+ * hatch, the way down one falling into a dark hole, a restroom the toilet on its
+ * door, a drawing a matchstick person on a sheet, a score a joystick. Every
+ * glyph is edged to show on a lit room and in the fog alike.
  */
 const DRAWN: Record<Mark, readonly Line[]> = {
   hole: [
@@ -29,15 +40,7 @@ const DRAWN: Record<Mark, readonly Line[]> = {
       ...INK,
     },
   ],
-  restroom: [
-    {
-      drawnAs:
-        'M2.6 1.8h3.6v6h-3.6zM2.6 7.8h11.2c0 3-1.9 4.6-4.4 4.8l0.6 2h-5.2l0.5-2.4c-1.7-0.6-2.7-2.2-2.7-4.4z',
-      nib: 1.3,
-      fill: 'paper',
-      ...INK,
-    },
-  ],
+  restroom: [{ drawnAs: TOILET, nib: 1.3, fill: 'paper', ...INK }],
   drawing: [
     { drawnAs: 'M2 1h12v14h-12z', fill: 'paper', stroke: 'wall' },
     {

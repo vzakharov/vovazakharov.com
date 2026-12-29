@@ -11,8 +11,10 @@ import {
 
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
+import { told } from '@/cube/scripts/lib/told';
+
 /** The fate each ask that is of one gives a drawing. */
-const FATED = { retire: 'retired', hide: 'hidden', 'let-be': null } as const;
+const FATED = { hide: 'hidden', 'let-be': null } as const;
 
 /** Text somebody may have left empty. */
 const TYPED = z
@@ -23,9 +25,7 @@ const TYPED = z
 /** One thing asked for, as text from outside: `strokes` are their JSON, `pinnedAt` the moment the ledger's receipt gives. */
 const ASKED_FOR = z.object({
   room: ROOM_KEY,
-  ask: z
-    .string()
-    .pipe(z.enum(['retire', 'hide', 'let-be', 'redraw', 'undo-redraw'])),
+  ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
   pinnedAt: TYPED,
   strokes: TYPED,
 });
@@ -60,16 +60,13 @@ export function tendingFor(
   return { ...named, fate: FATED[ask] };
 }
 
-/** Has the server at `backend` do what is `asked`, signed at `now` under its `secret`; throws of anything short of done. */
-export async function tended(
+/** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */
+export async function sent(
   backend: string,
   secret: string,
-  asked: AskedFor,
+  tending: Tending,
   now: Date,
 ): Promise<void> {
-  const ledger = await fetch(`${backend}${LEDGER_PATH}`);
-  if (!ledger.ok) throw new Error(`The ledger answered ${ledger.status}`);
-  const tending = tendingFor(ENTRIES.parse(await ledger.json()), asked);
   const token = await signedTending(secret, tending, now);
   const answer = await fetch(`${backend}${DRAWING_PATH}`, {
     method: 'POST',
@@ -77,4 +74,15 @@ export async function tended(
     body: JSON.stringify({ token }),
   });
   if (!answer.ok) throw new Error(`${answer.status}: ${await answer.text()}`);
+}
+
+/** Has the server at `backend` do what is `asked`, as `sent` does. */
+export async function tended(
+  backend: string,
+  secret: string,
+  asked: AskedFor,
+  now: Date,
+): Promise<void> {
+  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  await sent(backend, secret, tendingFor(entries, asked), now);
 }

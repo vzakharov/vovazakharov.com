@@ -4,4 +4,10 @@
  * tokens are signed is `crypto`'s.
  */
 
-export { signedTending, TENDING, type Tending, tendingIn } from './tending';
+export {
+  type Adopted,
+  signedTending,
+  TENDING,
+  type Tending,
+  tendingIn,
+} from './tending';

@@ -5,6 +5,7 @@
  */
 
 export { CORE } from './lib/core';
+export { FALTERING } from './lib/faltering.shader.generated';
 export { FINISH } from './lib/finish.shader.generated';
 export { GRADE } from './lib/grade.shader.generated';
 export { HONEYCOMB } from './lib/honeycomb.shader.generated';

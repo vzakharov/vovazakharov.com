@@ -40,7 +40,7 @@ import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import { worldDrawings } from '../../../paper';
-import { drawingsWith, framesPainted, worldWith } from '../../../pinned';
+import { drawingsWith, sheetsPainted, worldWith } from '../../../pinned';
 import {
   build,
   floorsFor,
@@ -311,7 +311,7 @@ export function mountCube(
     renderer = created;
     const told = worldDrawings({ onError }, { hung });
     const drawingOf = drawingsWith(told, () => staged.pinned);
-    perform = performedOn(created.own, drawingOf);
+    perform = performedOn(created.own, drawingOf, hung);
     hold = heldOn(created.own);
     timing.settle(renderer);
     loop.start();
@@ -326,7 +326,7 @@ export function mountCube(
     resize();
     render();
     // Both are asked for by the frame that first shows what they are of.
-    await Promise.all([portals.settled(), framesPainted()]);
+    await Promise.all([portals.settled(), sheetsPainted()]);
     render();
     await renderer?.drawn();
   };

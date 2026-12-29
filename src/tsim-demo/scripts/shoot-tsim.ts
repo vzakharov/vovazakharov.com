@@ -18,7 +18,7 @@ import { z } from 'zod';
 import type { Still } from './lib/stills';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { drawInPage, pngOf } from '@/scene/scripts/lib/drawn-page';
+import { dataUrlBytes, drawInPage } from '@/scene/scripts/lib/drawn-page';
 
 const SHOTS_DIR = path.join(REPO_ROOT, 'research/spiking-race/shots');
 const PAGE_DIR = path.join(REPO_ROOT, 'tmp/shoot-tsim');
@@ -53,7 +53,7 @@ fs.mkdirSync(SHOTS_DIR, { recursive: true });
 for (const { name, light, dark } of stills) {
   for (const [scheme, png] of Object.entries({ light, dark })) {
     const file = path.join(SHOTS_DIR, `${name}.${scheme}.png`);
-    fs.writeFileSync(file, pngOf(png));
+    fs.writeFileSync(file, dataUrlBytes(png));
     process.stdout.write(`${path.relative(REPO_ROOT, file)}\n`);
   }
 }

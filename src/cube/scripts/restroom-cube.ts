@@ -3,7 +3,8 @@
  * 5 m across the room before it and from 1 m off, where the toilet on it can be
  * made out, and standing open; then inside, from the doorway, from before the
  * stall a drawing hangs in and from within it, away from that stall, and the
- * whole room from under its ceiling. A scribble of the script's own hangs there.
+ * whole room from under its ceiling. A scribble of the script's own hangs there,
+ * and in one view the note that takes its place while it is hidden.
  *
  * The clock is shot across the room, and the rest comes in strips: the clock
  * close by at four of its hours, the clocks of eight restrooms of the floor, a
@@ -175,6 +176,7 @@ function viewsOf(
   const hung = (drawing: Drawing = SCRIBBLE, nth = 0) => ({
     pinned: { restroom: roomKey(room), pinnedAt: PLAY_INSTANT + nth, drawing },
   });
+  const hidden = { pinned: { ...hung().pinned, fate: 'hidden' } } as const;
   const one = (
     staged: SheetFrame['staged'],
     epochMs = PLAY_INSTANT,
@@ -216,6 +218,7 @@ function viewsOf(
     towards: one([looking(room, before(pin, 0.6), pin.at), hung()]),
     away: one([looking(room, before(pin, 0.4), before(pin, 0.7))]),
     pin: one([atPin, hung()]),
+    note: one([atPin, hidden]),
     above: one([looking(room, corner, middle, 0.12, 0.42), hung()]),
     clock: [clockAt(room, 10.15, 0.7)],
     hours: [10.15, 12.4, 19.2, 2.7].map((oclock) =>

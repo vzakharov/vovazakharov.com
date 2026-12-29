@@ -106,11 +106,12 @@ export function walkSheet(
   const onSheet = (sheet: string): Drawing =>
     up !== null && sheetKey(up.sheet) === sheet ? up.strokes : drawnOn(sheet);
 
-  /** Whether the sheet that `player` has just put on the wall hangs there by the world's word. */
-  const isHung = ({ act, pose }: Player): boolean =>
-    act?.act === 'pinning' &&
-    act.isDone &&
-    altered().drawings.has(roomKey(pose));
+  /** Whether the sheet that `player` has just put on the wall hangs there by the world's word, and the wall shows it. */
+  const isHung = ({ act, pose }: Player): boolean => {
+    const room = roomKey(pose);
+    const isUp = altered().drawings.has(room) && !hung.has(room);
+    return act?.act === 'pinning' && act.isDone && isUp;
+  };
 
   return {
     hanging,
