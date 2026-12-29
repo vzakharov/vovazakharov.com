@@ -13,23 +13,36 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Seated } from '@/cube/shared/backend-protocol';
 
-import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
+import {
+  framesIn,
+  FROM,
+  isSo,
+  once,
+  playedFor,
+  SLOWED,
+} from './lib/rehearsal-cues';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
+import {
+  BEFORE_GLASS,
+  cabinetForTwo,
+  standing,
+} from '@/cube/scripts/lib/cabinets';
 import { flag } from '@/kernel/scripts/lib/argv';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = framesIn('together');
 
+/** How far round the glass from the player the watcher stands, in radians. */
+const ASKEW = 0.75;
+
 /** The machine played, on the arcade floor. */
-const CABINET = cabinetOf(10, Number(flag('nth') ?? 0));
+const CABINET = cabinetForTwo(10, Number(flag('nth') ?? 0), ASKEW);
 
 /** What the stick and button do, by the key held and for how many of the world's milliseconds. */
 const MOVES = [
@@ -59,14 +72,13 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await inTurn([plays, watches], async ({ send }) => {
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   });
-  await plays.standAt(standing(CABINET, 0.34));
-  // Near enough to be offered this machine, not the one next to it.
-  const beside = standing(CABINET, 0.34, 0.75);
+  await plays.standAt(standing(CABINET, BEFORE_GLASS));
+  const beside = standing(CABINET, BEFORE_GLASS, ASKEW);
   await watches.standAt(beside);
   await reads(watches, 'to play');
 
-  /** Waits for `ms` of the world's, which goes `SLOWED`. */
-  const passes = async (ms: number): Promise<void> => sleep(ms / SLOWED);
+  const passes = async (ms: number): Promise<void> =>
+    playedFor(plays, worldNow, ms);
   /** Shoots both pages at one instant. */
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
@@ -82,13 +94,15 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
       await plays.release(key);
     });
 
+  // At the full rate a page that takes ten seconds over a frame loses its
+  // connection, and what is told meanwhile never reaches it.
+  await hurry(worldNow(), SLOWED);
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).some(({ seat }) => seat === 'coin'),
     'No coin was ever told of',
   );
   await reads(watches, 'Somebody is playing');
-  await hurry(worldNow(), SLOWED);
   // The card before the game is put away.
   await plays.hold('Space');
   await passes(300);
@@ -96,9 +110,13 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await played();
   await shoot('playing');
   const said = (await machinesTo(watches)).filter(
-    ({ seat }) => seat === 'press',
+    (word) => word.seat === 'press',
   );
   say(`${String(said.length)} words of the play so far`);
+  assert.ok(
+    said.some(({ presses }) => presses.length > 0),
+    'no move of the play was ever told of',
+  );
 
   await hurry(worldNow(), 1);
   await watches.standAt(beside);
@@ -110,7 +128,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const [coin] = await machinesTo(watches);
   assert.equal(coin?.seat, 'coin', 'who comes late is told of the play first');
 
-  await hurry(worldNow(), 1);
+  // The first may have the machine ask about their score, which the second leaves unanswered.
+  await plays.press('KeyE');
   await plays.press('KeyE');
   await once(
     async () => (await machinesTo(watches)).at(-1)?.seat === 'free',
