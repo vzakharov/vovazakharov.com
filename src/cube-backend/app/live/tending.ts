@@ -18,10 +18,10 @@ function adopts(
 ): boolean {
   if (!isPreview || altered().sold.has(room)) return false;
   if (hung !== null && hung.from === undefined) return false;
-  if (adopted === null && hung === null) return false;
   ledger.dropDrawn(room);
   if (adopted === null) {
-    write({ about: 'undone', thing: thingOf({ about: 'drawing', room }) });
+    if (hung === null) return false;
+    write({ about: 'undone', thing: thingOf(hung) });
     return true;
   }
   const { strokes, pinnedAt, from, redrawn } = adopted;
