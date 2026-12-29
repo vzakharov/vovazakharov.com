@@ -22,6 +22,8 @@ import { runOf } from './run';
 import { type Act, completeScript, readScript, spellScript } from './script';
 import { LANGUAGE_VERSION } from './version';
 
+// test-reads: src/arcade/entities/game/act/model/version.sentences.json
+
 const HERE = 'src/arcade/entities/game/act/model';
 const HELD_IN = 'version.sentences.json';
 const TAKE_ANEW = `FINGERPRINTS=anew pnpm test ${HERE}/version.test.ts`;

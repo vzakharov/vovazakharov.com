@@ -9,6 +9,11 @@ import ts from 'typescript';
 import rule, { MAX_COLUMNS, MAX_LINES } from './barrel-docstring';
 import { ruleConfig } from './rule-reports.test-kit';
 
+// test-reads: none -- only a temporary directory
+
+/** The default library and the ambient `@types`, left out: the rule asks nothing of them, and each case would parse them anew. */
+const BARE_PROGRAM = { noEmit: true, noLib: true, types: [] };
+
 const LEAF = `
 export const add = (a: number, b: number) => a + b;
 export function sub(a: number, b: number) { return a - b; }
@@ -29,7 +34,7 @@ function reports(text: string, file = 'src/game/shared/maths/index.ts') {
   mkdirSync(path.dirname(barrel), { recursive: true });
   writeFileSync(barrel, text);
   writeFileSync(leaf, LEAF);
-  const program = ts.createProgram([barrel, leaf], { noEmit: true });
+  const program = ts.createProgram([barrel, leaf], BARE_PROGRAM);
   return new Linter({ configType: 'flat', cwd: root })
     .verify(text, ruleConfig('barrel-docstring', rule, [program]), barrel)
     .map(({ message, messageId, ruleId }) => {

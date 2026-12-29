@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 
 import { CASE_INKS, composeCaseSeal, sealInks } from './case-seal.ts';
 
+// test-reads: src/shell/app/styles/globals.scss
+
 const SITE_SEAL = `<!-- the eye -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <circle r="466" stroke="#b3261e"/>

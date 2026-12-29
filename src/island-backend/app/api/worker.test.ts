@@ -12,6 +12,8 @@ import {
   reservedSchema,
 } from '@/island-backend/entities/room';
 
+// test-reads: backends/island/index.ts backends/island/wrangler.jsonc
+
 // The Worker runs in Cloudflare's own runtime, under the date and flags it is
 // deployed with, and everything it fetches comes to this process's `fetch`.
 

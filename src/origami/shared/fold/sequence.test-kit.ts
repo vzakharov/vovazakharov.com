@@ -5,6 +5,8 @@ import { PAPERS } from './paper.ts';
 import { relaxSequence, type SequenceRelaxation } from './sequence.ts';
 import { stepsSchema } from './steps-file.ts';
 
+// test-reads: src/origami/shared/fold/ring-*.steps.json
+
 /** A ring of two side flaps folded in from a band: `tuck` slides the second
  * into the first's pocket, `plain` lays it on top. */
 export function foldRing(name: 'tuck' | 'plain'): SequenceRelaxation {

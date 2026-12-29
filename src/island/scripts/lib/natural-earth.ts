@@ -14,6 +14,8 @@ import { z } from 'zod';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
+// test-reads: none -- a download, kept under tmp/
+
 const COMMIT = 'ca96624a56bd078437bca8184e78163e5039ad19';
 
 const LAYERS = {

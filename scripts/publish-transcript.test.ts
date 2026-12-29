@@ -14,6 +14,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { LIMIT } from './line-limit';
 
+// test-reads: scripts/publish-transcript.py scripts/session-qa.py
+// test-reads: scripts/lib/cli.py scripts/lib/session_transcript.py
+
 const SCRIPT = path.resolve(import.meta.dirname, 'publish-transcript.py');
 const SESSION = '0a1b2c3d-0000-4000-8000-000000000000';
 const PUBLISHED = '2026-01-02T03-04-claude-0a1b2c3d.md';

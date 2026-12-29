@@ -78,7 +78,7 @@ import {
 } from './lib/shoot-args';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, WEBGPU_FLAGS } from '@/scene/scripts/lib/cdp';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -169,7 +169,7 @@ async function main(): Promise<void> {
   const browser = await launch(backend === 'webgpu' ? WEBGPU_FLAGS : []);
   const errors: string[] = [];
   try {
-    await withPrintOrigin(
+    await withPageServer(
       { serve: 'export', dir: VOVA_EXPORT },
       async (origin) => {
         const tab = await openPlay(

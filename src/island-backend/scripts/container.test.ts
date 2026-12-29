@@ -11,6 +11,8 @@ import {
 import { armed, deploy, fixture, sent } from './launch.fixture.ts';
 import { choose } from './lib/vast.ts';
 
+// test-reads: src/island-backend/scripts/sender.py
+
 const gpu = {
   verification: 'verified',
   vms_enabled: false,

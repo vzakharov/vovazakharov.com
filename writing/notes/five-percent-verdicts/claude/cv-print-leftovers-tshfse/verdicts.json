@@ -1,0 +1,41 @@
+{
+  "pr": 320,
+  "verdicts": [
+    {
+      "comment": 5043118934,
+      "about": "Skip vet's CV print when the last deploy already printed the same CV",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed."
+    },
+    {
+      "comment": 5043119076,
+      "about": "Have a green vet run say when a print needed its second try",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed. Its doubt about the tracker proved right: the hang had another cause."
+    },
+    {
+      "comment": 5043119204,
+      "about": "Fail the build on an off-site image, as it fails on a missing local one",
+      "verdict": 1,
+      "why": "\"let's do the optional leftovers from #320\", in the session that followed the merge: taken with the other two, as proposed."
+    },
+    {
+      "comment": 5059642042,
+      "about": "Tell a stale PDF by hashing the built page, not a hand-kept source list",
+      "verdict": 1,
+      "why": "On #337, this branch's own PR: \"yeah that makes sense\", with no change asked for, so taken as proposed though it was graded optional."
+    },
+    {
+      "comment": 5062429274,
+      "about": "Print PDFs with scripts blocked, since the page hash leaves scripts out",
+      "verdict": 0.6,
+      "why": "On #337: \"what scripts are you referring to? But whatever the answer, it's your call\". Neither taken nor turned down, but left to the agent, who had recommended it and did it. The question says the proposal never made clear which scripts it meant."
+    },
+    {
+      "comment": 5076148239,
+      "about": "Rename print-origin.ts to page-server.ts, since seven other tools use it",
+      "verdict": 1,
+      "why": "\"okay let's rename\", in the session, once told that renaming before the merge saves every site a second full reprint. Taken as proposed, though graded optional."
+    }
+  ]
+}
