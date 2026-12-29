@@ -116,6 +116,7 @@ const KEEPING =
 function dominators(
   entries: readonly string[],
   below: (file: string) => readonly string[],
+  above: (file: string) => readonly string[],
 ): Map<string, string | undefined> {
   const postorder: string[] = [];
   const visited = new Set<string>();
@@ -127,12 +128,6 @@ function dominators(
   };
   for (const entry of entries) visit(entry);
   const order = new Map(postorder.map((file, index) => [file, index]));
-  const above = new Map<string, string[]>();
-  for (const file of postorder) {
-    for (const target of below(file)) {
-      above.set(target, [...(above.get(target) ?? []), file]);
-    }
-  }
 
   // `null` is the virtual root standing above every entry.
   const idom = new Map<string, string | null>(
@@ -152,7 +147,7 @@ function dominators(
     changed = false;
     for (const file of postorder.toReversed()) {
       if (entrySet.has(file)) continue;
-      const known = (above.get(file) ?? []).filter((pred) => idom.has(pred));
+      const known = above(file).filter((pred) => idom.has(pred));
       const [first, ...rest] = known;
       if (first === undefined) continue;
       let next: string | null = first;
@@ -224,20 +219,15 @@ function unitClusters(
   const entries = members.filter(
     (file) => doors.has(file) || !importers.has(file),
   );
-  const idom = dominators(entries, below);
+  const idom = dominators(entries, below, above);
   const children = Map.groupBy(
     [...idom].filter(([, dom]) => dom !== undefined),
     ([, dom]) => dom ?? '',
   );
-  const subtree = (root: string): Set<string> => {
-    const found = new Set<string>();
-    const stack = [root];
-    for (let file = stack.pop(); file !== undefined; file = stack.pop()) {
-      found.add(file);
-      stack.push(...(children.get(file) ?? []).map(([child]) => child));
-    }
-    return found;
-  };
+  const childrenOf = (file: string) =>
+    (children.get(file) ?? []).map(([child]) => child);
+  const subtree = (root: string): Set<string> =>
+    new Set([root, ...beyond(new Set([root]), childrenOf)]);
 
   const pieces = piecesOf(
     members.filter((file) => !isPublicApi(file)),
