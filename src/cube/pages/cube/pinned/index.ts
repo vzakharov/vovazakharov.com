@@ -4,15 +4,9 @@
  * where it hangs is `boards`', and what a cry sounds like is `voice`'s.
  */
 
+export { cryingNear } from './lib/crying-near';
 export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
-export {
-  type Cry,
-  cryAt,
-  firstOf,
-  sheetId,
-  twitchAt,
-  UNSTIRRED,
-} from './lib/twitch';
+export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
 export { criesHeard } from './ui/cries';
 export {
   framesPainted,
