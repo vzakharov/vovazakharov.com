@@ -18,14 +18,15 @@ and a mannequin to light. app/live keeps the Durable Object, its socket,
 its alarm and the requests made of it; the class, its name and what its
 migrations say are the same, and so is all the world does.
 
-masd:clusters now reads the segments of app layers too. What had hidden
-the folder is that a file lying loose at a unit's root counted as a part
-already cut; loose files are now one part, in slices as well. An app
-segment is one unit whatever folders it holds, and a cluster there is
-excused neither for being whole folders nor for leaving little behind,
-since either would let rules hide under thin wiring. The wiring itself
-is passed over. Segments of shared stay unread for now: the same rule
-finds clusters in fourteen of them, most of two or three files.
+masd:clusters now reads the segments of app layers too. Looking there
+was not enough: a file lying loose at a unit's root counted as a part
+already cut, so a folder of loose files passed. Loose files are now one
+part, in slices as well. An app segment is one unit whatever folders it
+holds, and a cluster there is excused neither for being whole folders
+nor for leaving little behind, since either would let rules hide under
+thin wiring. The wiring itself is passed over. Segments of shared stay
+unread for now: the same rule finds clusters in fourteen of them, most
+of two or three files.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
