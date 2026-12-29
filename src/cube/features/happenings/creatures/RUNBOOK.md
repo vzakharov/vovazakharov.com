@@ -189,9 +189,14 @@ choice. Two ways of doing so are known:
   to have meant it: they saw what they were about to do, and that it was cruel.
 
 A third that keeps to the first sentence is allowed, and argued for in the pull
-request. Whichever it is, **there is a way to live**: it can be noticed in time
-and got away from. And **the pull request quotes the words on the paper**, or
-says what the harm is, beside how it kills: the merge is a yes to that too.
+request. Whichever it is:
+
+- **No two of them kill alike.** Each does it in a way of its own, after what is
+  on its paper. To follow slowly, wait until you move and lunge is the
+  mannequins' way, and nobody else's.
+- **There is a way to live**: it can be noticed in time and got away from.
+- **The pull request quotes the words on the paper**, or says what the harm is,
+  beside how it kills: the merge is a yes to that too.
 
 ## What is past the bar
 

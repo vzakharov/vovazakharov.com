@@ -318,7 +318,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1253,
+    "chat": 1300,
     "review": 143,
     "threads": 0
   },
@@ -337,7 +337,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 0,
-    ".md": 564,
+    ".md": 548,
     ".json": 12,
     ".ts": 743,
     ".yaml": 15,
