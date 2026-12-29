@@ -1,0 +1,56 @@
+// The whole collection, as an album lays labels out.
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Three across a phone, where two make the collection twice as long.
+  @media (width <= 600px) {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 16px 12px;
+  }
+}
+
+.kept {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keptEmpty svg {
+  opacity: 0.45;
+}
+
+.keptLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+
+// The line the empty boxes are behind, and they under it.
+.fold {
+  margin-top: 16px;
+
+  // As far out to either side as its padding, so that it starts where they do.
+  summary {
+    width: fit-content;
+    margin: 0 -8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    color: var(--mantine-color-dimmed);
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover {
+      color: rgb(255 255 255 / 100%);
+    }
+  }
+
+  &[open] summary {
+    margin-bottom: 12px;
+  }
+}

@@ -1,3 +1,9 @@
+/**
+ * What becomes of things in a round: how they move and fall, what comes of two
+ * meeting, what tiles do by themselves, where more come in, and when the round
+ * is won or lost. When in a tick each of these has its turn is `play`'s.
+ */
+
 export { hasPlayer, isLost, isWon, measureOf, progressOf } from './model/aims';
 export { carry, dropAll } from './model/carrying';
 export { die } from './model/effects';

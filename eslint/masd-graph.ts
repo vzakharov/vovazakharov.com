@@ -12,6 +12,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
+// test-reads: src/masd.json
+
 /** FSD's sliced layers, highest first; `app` and `shared` are segmented. */
 export const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities'];
 

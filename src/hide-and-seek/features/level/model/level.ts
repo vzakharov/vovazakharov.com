@@ -1,4 +1,3 @@
-/** A stretch of one floor laid out flat, and what an eye on it sees. */
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';

@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// test-reads: none -- the browsers installed
+
 /**
  * The Playwright-managed builds whose directory starts with `prefix`, newest
  * first, each at every `[directory, binary]` a Playwright release has laid it

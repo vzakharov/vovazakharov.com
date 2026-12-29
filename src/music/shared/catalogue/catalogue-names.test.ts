@@ -6,6 +6,8 @@ import { after, describe, it } from 'node:test';
 
 import { readCatalogueNames } from './catalogue-names.ts';
 
+// test-reads: none -- only a temporary directory
+
 const musicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogue-names-'));
 
 after(() => {

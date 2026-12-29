@@ -23,6 +23,8 @@ import {
   STILL,
   takenOf,
 } from '../../body/index.test-only';
+import { LAND_AT, LAND_SPEED, LANDING_TIME } from './fall';
+import { play } from './play';
 import {
   ahead,
   allOpen,
@@ -35,9 +37,7 @@ import {
   shrunk,
   small,
   use,
-} from '../../play.test-kit';
-import { LAND_AT, LAND_SPEED, LANDING_TIME } from './fall';
-import { play } from './play';
+} from './play.test-kit';
 import { SHRINK_TIME, SMALL } from './shrink';
 
 const cuesOf = (played: readonly Player[]): Array<Cue['cue']> =>

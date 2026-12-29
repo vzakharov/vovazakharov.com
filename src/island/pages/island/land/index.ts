@@ -1,3 +1,9 @@
+/**
+ * What the ground is made of, for every look to shade: its colours by height
+ * and climate, and the lattices its grain is drawn from. The ground's shape is
+ * `terrain`'s, and the shading each painter's own `land`.
+ */
+
 export {
   bakeBelts,
   BELT_LAYERS,

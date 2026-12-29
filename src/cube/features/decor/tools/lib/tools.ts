@@ -3,7 +3,7 @@ import type { Surface } from '@/cube/shared/lib/surface';
 import {
   box,
   cross,
-  DEEPEST_FLOOR,
+  depthOf,
   face,
   minus,
   plus,
@@ -131,7 +131,7 @@ export function toolsFor(room: Room) {
 
   return {
     /** How far down the room is, 0 on floor 1 and 1 on the deepest. */
-    depth: (room.n - 1) / (DEEPEST_FLOOR - 1),
+    depth: depthOf(room.n),
 
     /** One flat face by its corners. */
     sheet: (corners: Sheet, surface: Surface, paint?: number): Quad[] =>
@@ -235,6 +235,9 @@ export type Tools = ReturnType<typeof toolsFor>;
 
 /** A draw on [0, 1) for each number asked, the same for the same number. */
 export type Vary = (k: number) => number;
+
+/** Something with looks of its own. */
+export type Varied = { vary: Vary };
 
 /** One of `options`, by a draw `at` on [0, 1). */
 export const oneOf = <T>(options: readonly [T, ...T[]], at: number): T =>

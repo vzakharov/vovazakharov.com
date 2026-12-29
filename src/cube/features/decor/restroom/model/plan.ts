@@ -3,10 +3,12 @@ import type { Ranged, Turned } from '@/kernel/shared/typings';
 
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { METRE, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Setting } from '@/cube/entities/world';
 
+import { clockLook, type HungClock } from '../../clock';
 import { type Bounds, clearZones, column, isClear, waysIn } from '../../place';
+import type { Varied } from '../../tools';
 import { type Bank, bankOf, type VariedRun } from './bank';
 import {
   chosen,
@@ -14,7 +16,6 @@ import {
   drawsOf,
   HUNG_THINGS,
   type HungThing,
-  type Varied,
   varying,
 } from './draws';
 import {
@@ -48,6 +49,16 @@ const HUNG_AS: Readonly<
   'changing-table': { share: 0.3, size: [1, 0.24] },
 };
 
+/**
+ * How much of a wall and how far out of it the clock takes, in metres, and how
+ * high its middle is, in room sides: on a wall of its own, and between the
+ * sinks' mirrors and the ceiling where no wall is left.
+ */
+const CLOCK = {
+  size: [0.44, 0.08],
+  hungAt: { alone: 1.88 * METRE, overSinks: 2.12 * METRE },
+} as const;
+
 /** Fixtures of a kind along a wall, each as wide as the next. */
 export type Row = VariedRun & {
   /** Where along the wall the middle of each is. */
@@ -56,6 +67,11 @@ export type Row = VariedRun & {
 
 /** A place on a wall, about a point along it. */
 type About = OnWall & Midway;
+
+const aboutMiddle = (run: Run): About => ({
+  ...pick(run, 'wall'),
+  midway: midwayOf(run),
+});
 
 /** One thing on a wall or against it. */
 type Fitted = About & Varied;
@@ -67,6 +83,7 @@ export type RestroomPlan = {
   bank: Bank;
   sinks: Row;
   urinals: Row | null;
+  clock: About & HungClock;
   hung: ReadonlyArray<Fitted & { as: HungThing }>;
   /** Pipes under the ceiling over the bank. */
   pipes: Varied | null;
@@ -143,9 +160,9 @@ function looseIn(
 
 /**
  * How the restroom `setting` is laid out: a bank of stalls, sinks across the
- * bare floor from it, urinals now and then, and what hangs and stands about
- * them, all clear of `clearZones` and of the room's middle. The same setting
- * gives the same plan.
+ * bare floor from it, urinals now and then, a clock, and what hangs and stands
+ * about them, all clear of `clearZones` and of the room's middle. The same
+ * setting gives the same plan.
  */
 export function restroomPlan(setting: Setting): RestroomPlan {
   const draws = drawsOf(setting.grain);
@@ -185,7 +202,14 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     const [run] = endsNear(hangingRuns(deep, taken, wide), wide, beside);
     if (run === undefined) return null;
     taken.push(footprint(run, deep));
-    return { ...pick(run, 'wall'), midway: midwayOf(run) };
+    return aboutMiddle(run);
+  };
+
+  const ownWall = taking(sinks, ...CLOCK.size);
+  const clock = {
+    ...(ownWall ?? aboutMiddle(sinks)),
+    hungAt: CLOCK.hungAt[ownWall === null ? 'overSinks' : 'alone'],
+    look: clockLook(varying(draws.clock.look)),
   };
 
   const hung = HUNG_THINGS.flatMap((as) => {
@@ -203,6 +227,7 @@ export function restroomPlan(setting: Setting): RestroomPlan {
     bank,
     sinks,
     urinals,
+    clock,
     hung,
     pipes: piped.here < 0.6 ? { vary: varying(piped.look) } : null,
     mop: about === null ? null : { ...about, vary: varying(mopped.look) },

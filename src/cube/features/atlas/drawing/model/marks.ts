@@ -10,8 +10,8 @@ import { isShown, type MapView, placeOf, resized, squareOf } from '../../chart';
 import { byFloor } from './by-floor';
 import type { Ends } from './ends';
 
-/** What a map marks in a room: that it is an end of its floor, or what the player has left there. */
-export type Mark = keyof Ends | Deed['about'];
+/** What a map marks in a room: that it is an end of its floor or a restroom, or what the player has left there. */
+export type Mark = keyof Ends | 'restroom' | Deed['about'];
 
 /** A mark on a canvas, as many pixels `across` as it is tall. */
 export type Marked = Centred & Wide & { mark: Mark };
@@ -64,22 +64,25 @@ const MIDDLE: InRoom = { u: 0.5, v: 0.5 };
 
 /**
  * The marks of `view`'s floor that touch a canvas of `size`: its hole in its own
- * quarter of its room, and side by side in the middle of theirs the
- * landing and whatever of the player's is `done` there.
+ * quarter of its room, and side by side in the middle of theirs the landing,
+ * the `restrooms` and whatever of the player's is `done` there.
  */
 export function marksOf(
   done: readonly Done[],
   { hole, landing }: Ends,
+  restrooms: readonly Cell[],
   view: MapView,
   size: Sized,
 ): Marked[] {
   const across = clamp(view.side * SHARE, LEAST, MOST);
   const inMiddle = new Map(done.map((room) => [placeOf(room), room]));
-  if (landing !== null) {
-    const key = placeOf(landing);
+  const first = (room: Cell, mark: Mark): void => {
+    const key = placeOf(room);
     const left = inMiddle.get(key)?.left ?? [];
-    inMiddle.set(key, { ...landing, left: ['landing', ...left] });
-  }
+    inMiddle.set(key, { ...room, left: [mark, ...left] });
+  };
+  for (const restroom of restrooms) first(restroom, 'restroom');
+  if (landing !== null) first(landing, 'landing');
   /** `marks` side by side about the point `at` of `room`. */
   const placed = (room: Cell, marks: readonly Mark[], at: InRoom): Marked[] => {
     const { left, top, side } = squareOf(view, size, room);

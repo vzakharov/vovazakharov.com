@@ -1,3 +1,9 @@
+/**
+ * How water runs over a world's ground: the cells it drains through, the rivers
+ * and their courses, the lakes, and the valleys they cut. Flow is in cubic
+ * metres a second. The rivers of one numbered world are `river`'s.
+ */
+
 export { carved, floodOf, waterAt } from './model/carve';
 export { course, deltaArms, riverWidth, worldBends } from './model/course';
 export {

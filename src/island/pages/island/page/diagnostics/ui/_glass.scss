@@ -1,0 +1,11 @@
+// The dark glass whatever sits over the scene is set on.
+@mixin glass {
+  padding: 8px 12px;
+  font:
+    13px / 1.4 system-ui,
+    sans-serif;
+  color: rgb(255 255 255 / 85%);
+  background: rgb(10 16 28 / 55%);
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+}

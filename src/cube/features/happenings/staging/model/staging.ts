@@ -14,16 +14,17 @@ import type {
 type Begun = { sinceEpoch: number };
 
 /**
- * A sound a room is making at an instant: where in the room's frame it comes
- * from, how loud from 0 to 1, and the second since the epoch it began at —
- * the same on every frame it sounds, so a listener plays it once and knows
- * how far into it the room already is.
+ * How loud a sound is, from 0 to 1, and the second since the epoch it began at:
+ * the same on every frame it sounds, so a listener plays it once and knows how
+ * far into it the room already is.
  */
-export type RoomSound = Begun &
-  Loud & {
-    cue: RoomCue;
-    source: Vec3;
-  };
+export type Sounded = Begun & Loud;
+
+/** What a sound is, and where in the room's frame it comes from. */
+export type FromRoom<Cue extends string> = { cue: Cue; source: Vec3 };
+
+/** A sound a room is making at an instant. */
+export type RoomSound = Sounded & FromRoom<RoomCue>;
 
 /** What a room shows and sounds like at one instant, in its own frame. */
 export type Happening = {

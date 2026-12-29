@@ -1,1 +1,1 @@
-export { painterOf } from './model/painter';
+export { painterOf } from './worker';

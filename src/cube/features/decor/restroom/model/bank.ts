@@ -5,7 +5,8 @@ import { lerp } from '@/scene/shared/lib/ease';
 import type { Setting } from '@/cube/entities/world';
 
 import type { Bounds } from '../../place';
-import { chosen, type Draws, type Varied, varying } from './draws';
+import type { Varied } from '../../tools';
+import { chosen, type Draws, varying } from './draws';
 import { freeRuns, longOf, type Midway, midwayOf, type Run } from './runs';
 
 /** A stall's sizes in metres, and how many stand in one bank. */

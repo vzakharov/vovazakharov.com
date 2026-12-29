@@ -1,3 +1,9 @@
+/**
+ * Which act plays in a room and when, by chances everyone shares, and the form
+ * each act takes. The mannequins and showers themselves are here too, since a
+ * match or a burning body has to find them; the other acts are `act`'s.
+ */
+
 export { pick } from './lib/pick';
 export {
   figure,
@@ -22,6 +28,7 @@ export { shower, showerIn } from './model/shower';
 export {
   type Act,
   type Chanced,
+  type FromRoom,
   type Happening,
   heard,
   type NearPortals,
@@ -31,6 +38,7 @@ export {
   type RoomSound,
   type Run,
   shown,
+  type Sounded,
   sounding,
   type Staging,
 } from './model/staging';

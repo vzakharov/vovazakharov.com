@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 
-import { TEST_FILE } from '../../../eslint/masd-graph.ts';
+import { TEST_API, TEST_FILE } from '../../../eslint/masd-graph.ts';
 import {
   childOf,
   importedBy,
@@ -21,10 +21,9 @@ const unitsCut = (files: readonly string[]): Set<string> =>
   );
 
 /**
- * Test code at the root of a unit holding sub-slices that is not about the unit
- * as a whole. A test is when it enters by one of the unit's own barrels or uses
- * two or more of its parts; a kit is when a test at the root or the tests of two
- * or more parts import it, since no part may enter another for a kit.
+ * Test code at the root of a unit holding sub-slices that belongs elsewhere:
+ * every kit, and every test but one of the unit as a whole, which enters by one
+ * of the unit's own barrels or uses two or more of its parts.
  */
 export function strays(files: readonly string[]): string[] {
   const units = unitsCut(files);
@@ -41,7 +40,13 @@ export function strays(files: readonly string[]): string[] {
         );
     const parts = new Set(met.map((other) => childOf(other, unit) ?? unit));
     const isOfWhole = parts.has(unit) || parts.size > 1;
-    if (isOfWhole) return [];
+    if (isOfWhole) {
+      return isKit
+        ? [
+            `${file}: a kit beside the sub-slices of "${path.basename(unit)}"; move it into the one it is about, whose ${TEST_API} hands it to the other tests`,
+          ]
+        : [];
+    }
     const [part] = parts;
     const uses = isKit ? 'is used by' : 'covers';
     return [

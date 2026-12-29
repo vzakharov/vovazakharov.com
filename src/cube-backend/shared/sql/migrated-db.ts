@@ -6,6 +6,8 @@ import {
 import fs from 'node:fs';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 
+// test-reads: src/cube-backend/**/migrations/*.sql
+
 /** Takes what drizzle calls of an object's storage for the whole of it. */
 const isStorage = (over: object): over is DurableObjectStorage =>
   'sql' in over && 'transactionSync' in over;

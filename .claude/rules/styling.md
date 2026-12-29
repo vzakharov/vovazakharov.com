@@ -139,6 +139,13 @@ file with a relative `@use '…/_mantine' as mantine`, which keeps a module's
 dependencies visible in the module; relative because Sass resolves its own
 imports and knows nothing about the `@/` alias.
 
+**A selector that reaches into another component's markup goes in `:where()`** —
+a page's `* { min-width: 0 }`, its `p { margin: 0 }`. At the weight of one class
+it ties with the component's own, and which wins is then the order the modules
+are imported in, which moving a file changes. Stylelint refuses a descendant `*`
+in a module unless all that precedes it is `:where()`; a tag such as `p` reads
+like ordinary styling to it, so there only a picture shows the mistake.
+
 **Mantine documents those mixins as a PostCSS preset, and that route cannot work
 here.** Next runs Sass before PostCSS, so `@include smaller-than(…)` reads as an
 undefined _Sass_ mixin and fails the build before PostCSS sees the file. Reach

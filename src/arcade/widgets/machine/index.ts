@@ -1,3 +1,9 @@
+/**
+ * The arcade's machines, for standing in a room or on a page: each shows itself
+ * while nobody plays, calls out to whoever passes, and is played or watched.
+ * The cabinet is drawn by whatever it stands in.
+ */
+
 export { type Cast, type Held, holdingOf, type Trouble } from './holding';
 export { createMachines, type Machine, type Machines } from './machines';
 export {

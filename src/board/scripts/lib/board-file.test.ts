@@ -14,6 +14,8 @@ import {
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
+// test-reads: src/island-board/app/config/island.yaml
+
 const STAMP = { updated: '2026-11-06T22:30:00.000Z', author: 'agent:lead' };
 
 const STICKY: Extract<Item, { kind: 'sticky' }> = {

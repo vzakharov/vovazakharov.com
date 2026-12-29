@@ -21,9 +21,10 @@ const ACROSS = 40;
 const walls = mazeDoored(maze(planted));
 const rolled = traits(planted.seed);
 
-// They cost the same, so none may be much harder to come by. A floor's things
-// move these counts as much as the pens' own odds do.
-it('leaves the kinds of pen about as common over all floors', () => {
+// They cost the same, so none may be much harder to come by, but for the
+// lipstick, a rarity. A floor's things move these counts as much as the pens'
+// own odds do.
+it('leaves the kinds of pen about as common over all floors, and few lipsticks', () => {
   const kinds = Array.from(
     { length: DEEPEST_FLOOR - FIRST + 1 },
     (_, floor) => FIRST + floor,
@@ -36,12 +37,14 @@ it('leaves the kinds of pen about as common over all floors', () => {
       return penIn(setting, null, theme)?.kind;
     });
   });
-  const counts = PEN_KINDS.map(
-    (kind) => kinds.filter((each) => each === kind).length,
+  const countOf = (kind: (typeof PEN_KINDS)[number]): number =>
+    kinds.filter((each) => each === kind).length;
+  const said = PEN_KINDS.map((kind) => `${kind} ${String(countOf(kind))}`);
+  const all = `Of ${String(kinds.length)} rooms: ${said.join(', ')}`;
+  const common = PEN_KINDS.filter((kind) => kind !== 'lipstick').map((kind) =>
+    countOf(kind),
   );
-  const said = PEN_KINDS.map((kind, i) => `${kind} ${String(counts[i])}`);
-  assert.ok(
-    Math.max(...counts) < 1.3 * Math.min(...counts),
-    `Of ${String(kinds.length)} rooms: ${said.join(', ')}`,
-  );
+  assert.ok(Math.max(...common) < 1.3 * Math.min(...common), all);
+  const lipsticks = countOf('lipstick');
+  assert.ok(lipsticks > 20 && lipsticks < Math.min(...common) / 3, all);
 });

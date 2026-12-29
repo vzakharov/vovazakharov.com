@@ -165,7 +165,9 @@ so the branch alone must restart the run:
 - **Its State names every child by branch first, session second**, with what is
   pushed and whether it is merged: the successor reads the branch.
 - **Nothing that matters lives only in a session**: a brief's lasting decisions
-  go into the plan, and a board on another account is rebuilt, not reached.
+  go into the plan, and a board on another account is rebuilt, not reached —
+  `pnpm board build` says which copy is this account's
+  (`.claude/rules/boards.md`).
 
 ## This file is the lead's to change
 

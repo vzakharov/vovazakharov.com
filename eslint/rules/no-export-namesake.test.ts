@@ -9,6 +9,8 @@ import ts from 'typescript';
 
 import rule from './no-export-namesake';
 
+// test-reads: none -- only a temporary directory
+
 /** Fixture files, keyed by path relative to the tree's root. */
 type Tree = Record<string, string>;
 
@@ -21,7 +23,9 @@ function reports(tree: Tree, file: string): string[] {
   }
   const program = ts.createProgram(
     Object.keys(tree).map((name) => path.join(root, name)),
-    { noEmit: true },
+    // The rule asks nothing of the default library or the ambient `@types`,
+    // which each case would otherwise parse anew.
+    { noEmit: true, noLib: true, types: [] },
   );
   return new Linter({ configType: 'flat', cwd: root })
     .verify(

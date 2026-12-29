@@ -10,7 +10,10 @@ catches a breach of any of them:
   lettering of signs, posters and badges, which a canvas draws because WebGPU
   draws no text, and with it the ID photo on a badge. **A player's own drawing
   is theirs, not ours**: it is kept as the strokes their pens made, never as an
-  image, and drawn anew from them on every page.
+  image, and drawn anew from them on every page. The one exception is one that
+  is obscene or tells a real person's phone number or address, which hangs with
+  other strokes in place of theirs, put there by `pnpm tend:drawing`; what is
+  only crude hangs as it is.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
@@ -27,11 +30,12 @@ catches a breach of any of them:
   pinned, a mannequin set alight for the fine, a score kept on an arcade
   machine. What a player's body does is theirs alone (their pose, their hands,
   what they swallowed); the world is as it was for whoever comes next. Whatever
-  is sold is a `Payable` with its base price in `entities/world/model/price.ts`,
-  dearer the higher the floor; what costs the same on every floor is a tax, on
-  getting somewhere, never on a thing, with its rate in the same file. A score
-  is the one thing sold at one price everywhere, `SCORE_PRICE`, kept beside its
-  entry since `/arcade` sells it too and holds no floors.
+  is sold is a `Payable` with its base price in
+  `entities/world/thing/model/price.ts`, dearer the higher the floor; what costs
+  the same on every floor is a tax, on getting somewhere, never on a thing, with
+  its rate in the same file. A score is the one thing sold at one price
+  everywhere, `SCORE_PRICE`, kept beside its entry since `/arcade` sells it too
+  and holds no floors.
 
 A purchase is an `Entry` of the one ledger
 (`shared/backend-protocol/ledger.ts`), held by the server and copied to the

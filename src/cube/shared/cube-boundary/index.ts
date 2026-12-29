@@ -1,3 +1,9 @@
+/**
+ * Where the cube's inside meets the world: the doorway, the sunbeam that comes
+ * in by it, and the quarter turn between the shell and the rooms. Both frames
+ * have x east, y up, z south. Where the cube hangs is `island`'s.
+ */
+
 export { beamPatches, crossesBeam, DOOR_INNER } from './beam';
 export {
   type Box,

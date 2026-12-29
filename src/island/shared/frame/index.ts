@@ -1,3 +1,9 @@
+/**
+ * A frame of the island's real look: its stage, and what each layer is told of
+ * the eye and the sky. Metres are about the eye on the planet's axes, so up is
+ * `zenith`, not y. Its counterpart in `nature` is `outdoors`.
+ */
+
 export { AIR_LIT } from './air-lit.shader.generated';
 export {
   FRAME_BLOCK,

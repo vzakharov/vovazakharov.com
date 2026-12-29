@@ -1,3 +1,8 @@
+/**
+ * The site being built: its id, its settings, and the absolute and printed
+ * addresses made from them.
+ */
+
 export { REPOSITORY_URL } from './repository';
 export {
   absoluteUrl,

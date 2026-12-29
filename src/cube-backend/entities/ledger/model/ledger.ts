@@ -53,6 +53,9 @@ const DAY_MS = 24 * HOUR_MS;
 /** What a player has to themselves: their cubles, and all they carry. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
 
+/** A drawing on a restroom's wall. */
+type Hung = Extract<Entry, { about: 'drawing' }>;
+
 /** The best scores of one game at one machine. */
 type Table = Extract<Entry, { about: 'scores' }>;
 
@@ -102,6 +105,12 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   const standing = (thing: string): Entry | null => {
     const row = db.select().from(entry).where(eq(entry.thing, thing)).get();
     return row === undefined ? null : ENTRY.parse(row.entry);
+  };
+
+  /** The entry of the drawing pinned in the restroom of key `room`, null where none is. */
+  const pinnedIn = (room: string): Hung | null => {
+    const hung = standing(`drawing/${room}`);
+    return hung?.about === 'drawing' ? hung : null;
   };
 
   /** The pocket of `account`, null for one who has never had anything. */
@@ -192,10 +201,21 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       db.insert(drawn).values({ room, strokes }).run();
     },
 
-    /** The drawing in the restroom of key `room`, null where none hangs. */
+    /** Has `strokes` hang in place of a player's own in the restroom of key `room`, or theirs again. */
+    redraw: (room: string, strokes: Drawing | null): void => {
+      db.update(drawn)
+        .set({ redrawn: strokes })
+        .where(eq(drawn.room, room))
+        .run();
+    },
+
+    pinnedIn,
+
+    /** What is drawn in the restroom of key `room` for anybody to see, null where nothing is. */
     drawnIn: (room: string): Drawing | null => {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
-      return row === undefined ? null : STROKES.parse(row.strokes);
+      if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
+      return STROKES.parse(row.redrawn ?? row.strokes);
     },
 
     /** Drops the drawing in the restroom of key `room`. */

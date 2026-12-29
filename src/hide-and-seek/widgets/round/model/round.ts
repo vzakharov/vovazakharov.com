@@ -1,6 +1,5 @@
 /**
- * One round: a player on a real floor, and the server's own beings after them.
- * It is a pure function of its `Start` and of what the player does at each
+ * A round is a pure function of its `Start` and of what the player does at each
  * tick, so that the same of both plays the same round again.
  */
 import { pick } from '@/kernel/shared/lib/collections';

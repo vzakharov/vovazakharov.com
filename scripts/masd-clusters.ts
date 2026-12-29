@@ -30,15 +30,9 @@
  *
  * Per unit it prints the best candidate and each next best that overlaps none
  * already printed. Reads `src/` and the routers under the working directory.
- *
- * A unit in `scripts/masd-clusters-allowlist.json` is owed a cut and passes
- * unprinted. The list may only shrink: an entry whose unit holds no cluster
- * fails too. Taking a unit off it prints what there is to cut.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { z } from 'zod';
 
 import { isPublicApi } from '../eslint/masd-graph.ts';
 import { appFiles } from './lib/import-graph.ts';
@@ -51,8 +45,6 @@ import {
   sliceOf,
   unitsOf,
 } from './lib/slice-graph.ts';
-
-const ALLOWLIST_PATH = 'scripts/masd-clusters-allowlist.json';
 
 /** `shared`: what the cluster takes from the rest, the sub-slice below both. */
 type Cluster = {
@@ -284,22 +276,10 @@ function foldTwins(
   };
 }
 
-/** The units owed a cut; a tree without the list owes none. */
-const readAllowlist = (): ReadonlySet<string> =>
-  new Set(
-    existsSync(ALLOWLIST_PATH)
-      ? z
-          .array(z.string())
-          .parse(JSON.parse(readFileSync(ALLOWLIST_PATH, 'utf8')))
-      : [],
-  );
-
 function report(): { text: string; failed: boolean } {
   const shipped = appFiles();
   const { files, imports } = foldTwins(shipped, importsOf(shipped));
   const all = units(files);
-  const owed = readAllowlist();
-  const settled = new Set(owed);
   const lines: string[] = [];
   let flagged = 0;
   for (const [unit, members] of [...all].toSorted(([a], [b]) =>
@@ -312,8 +292,6 @@ function report(): { text: string; failed: boolean } {
     const clusters = unitClusters(unit, members, imports, roots);
     if (clusters.length === 0) continue;
     flagged++;
-    settled.delete(unit);
-    if (owed.has(unit)) continue;
     lines.push(`${unit} (${members.length} files)`);
     for (const { root, members: cluster, shared, gain } of clusters) {
       lines.push(
@@ -328,24 +306,13 @@ function report(): { text: string; failed: boolean } {
       }
     }
   }
-  for (const unit of settled) {
-    lines.push(
-      `${unit}: holds no cluster — remove its entry from ${ALLOWLIST_PATH}`,
-    );
-  }
-  const passed = owed.size - settled.size;
-  lines.push(
-    `${flagged} of ${all.size} slices and sub-slices hold a cluster${passed > 0 ? `, ${passed} of them in ${ALLOWLIST_PATH}` : ''}.`,
-  );
-  if (flagged > passed) {
+  lines.push(`${flagged} of ${all.size} slices and sub-slices hold a cluster.`);
+  if (flagged > 0) {
     lines.push(
       'Cut each into a sub-slice entered by its root, and what it takes from the rest into a sub-slice of its own unless the rest is nothing more. Where one should stay, ask the operator, and on their yes put "// masd-disable cluster -- <why it stays>" in its root.',
     );
   }
-  return {
-    text: `${lines.join('\n')}\n`,
-    failed: flagged > passed || settled.size > 0,
-  };
+  return { text: `${lines.join('\n')}\n`, failed: flagged > 0 };
 }
 
 const { text, failed } = report();

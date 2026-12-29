@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 
-import { BEGAN, NONE_NEAR } from '../../setting.test-kit';
 import {
+  BEGAN,
   chancesOf,
   type Happening,
   HAPPENING_KINDS,
   type HappeningKind,
   lastsOf,
+  NONE_NEAR,
   type PortalsNear,
 } from '../../staging/index.test-only';
 import { ACTS } from './happening';

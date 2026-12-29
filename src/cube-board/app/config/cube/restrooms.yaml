@@ -1,10 +1,10 @@
 items:
   - id: z-restrooms
     type: zone
-    updated: [2026-12-25T08:00:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 1700, purple]
+    updated: [2026-12-26T19:03:00.000Z, agent:cube]
+    box: [10450, 15800, 3306, 2220, purple]
     icon: 🚽
-    text: 'Being built: restrooms, and drawings that come alive on their walls'
+    text: 'Restrooms, and drawings pinned in their stalls. Still to come: the drawings coming alive'
   - id: restroom-img-first-pen
     type: image
     updated: [2026-12-25T10:00:00.000Z, agent:cube]
@@ -37,10 +37,11 @@ items:
     text: 'Eight restrooms off eight floors. Vova, on the first frames: “restrooms should be colored differently, not all-purple”. There are 13 sets of colours now, and purple is one'
   - id: restroom-img-plate
     type: image
-    updated: [2026-12-25T09:30:01.000Z, agent:cube]
+    updated: [2026-12-29T01:55:00.000Z, agent:cube]
+    fresh: true
     box: [12446, 16430, 626]
     src: images/restroom-plate.webp
-    text: 'The plate, from a step away. From across the room it’s a speck'
+    text: 'A restroom’s door, from a step away. From across the room there’s a pale strip on it, like on any other door'
   - id: restroom-idea
     type: sticky
     updated: [2026-12-25T08:00:04.000Z, agent:cube]
@@ -55,16 +56,18 @@ items:
     text: 'Pinning costs 999 cubles, and it’s for good. They’re held back rather than spent, until the drawing is alive'
   - id: restroom-places
     type: sticky
-    updated: [2026-12-25T08:00:06.000Z, agent:cube]
+    updated: [2026-12-28T23:00:00.000Z, agent:cube]
+    fresh: true
     box: [11298, 16430, 380, green]
     icon: 🧻
-    text: 'Restrooms are only where you’d look for one: the school, the pool, the metro, the casino, 16 floors in all. There’s about one to every 512 rooms, as rare as portals'
+    text: 'Restrooms used to be only where you’d look for one: the school, the pool, the metro. “Kinda annoying for a player who has no idea,” said Vova, so now one dead end in every hundred is a restroom, whatever the floor. The first four have none'
   - id: restroom-mark
     type: sticky
-    updated: [2026-12-25T09:30:02.000Z, agent:cube]
+    updated: [2026-12-29T01:50:00.000Z, agent:cube]
+    fresh: true
     box: [11708, 16430, 380, yellow]
     icon: 🔎
-    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a small plate beside the door with a toilet on it, and you have to walk up to see that'
+    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a toilet on the door, no bigger than a thumbnail, and you have to walk up to see that'
   - id: restroom-img-whiteboard
     type: image
     updated: [2026-12-25T14:00:00.000Z, agent:cube]
@@ -73,10 +76,11 @@ items:
     text: 'Vova wanted “all kinds of pens: markers, pencils, crayons”, each where you’d leave it. Markers live under whiteboards, crayons in children’s rooms'
   - id: restroom-img-lipstick
     type: image
-    updated: [2026-12-25T14:00:01.000Z, agent:cube]
+    updated: [2026-12-29T00:46:00.000Z, agent:cube]
+    fresh: true
     box: [11134, 16950, 626]
     src: images/restroom-lipstick.webp
-    text: '“Let’s add lipstick!” said Vova. Somebody leaves theirs by the sinks in every seventh restroom, and it smears on paper just as you’d expect'
+    text: '“Let’s add lipstick!” said Vova, and one lay by every seventh mirror, “as if the entire maze was once populated by women doing makeup”. Now it’s one mirror in a hundred, and it smears on paper just as you’d expect'
   - id: restroom-img-ball-pit
     type: image
     updated: [2026-12-25T14:00:02.000Z, agent:cube]
@@ -95,3 +99,31 @@ items:
     box: [13102, 16950, 626]
     src: images/restroom-sheets.webp
     text: '“We must be able to hold as many sheets as we want,” said Vova. The blank ones make one pile, and each drawing lies by itself'
+  - id: restroom-img-clocks
+    type: image
+    updated: [2026-12-28T23:20:00.000Z, agent:cube]
+    fresh: true
+    box: [10478, 17470, 626]
+    src: images/restroom-clocks.webp
+    text: 'Every restroom has a clock now, and no two run alike: from 10 to 32 times too fast. “Some clocks have to go backwards, the more likely the lower the floor,” said Vova, so on the deepest floor every other one does'
+  - id: restroom-img-twitch
+    type: image
+    updated: [2026-12-29T02:10:00.000Z, agent:cube]
+    fresh: true
+    box: [11134, 17470, 626]
+    src: images/restroom-twitch.webp
+    text: 'One cry of a pinned drawing at night, from start to end. The lines jerk, the lamps falter, and the paper bulges, “as if something is trying to break out”. It starts about two hours before dark by the restroom’s clock. Nothing gets out yet'
+  - id: restroom-cries
+    type: sticky
+    updated: [2026-12-29T01:30:01.000Z, agent:cube]
+    fresh: true
+    box: [11790, 17470, 380, purple]
+    icon: 🫁
+    text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. The picture beside this keeps time with the voice, heave by heave'
+  - id: restroom-next
+    type: sticky
+    updated: [2026-12-29T00:32:01.000Z, agent:cube]
+    fresh: true
+    box: [12200, 17470, 380, yellow]
+    icon: 📦
+    text: 'Shelved: the creatures themselves. A runbook comes first, and a new Claude session that follows it makes a creature of every drawing still waiting. Then Vova decides whether they go on the site. The plan waits in docs/drawn-creatures/'

@@ -1,1 +1,1 @@
-export { type ThreePainter, threePainter } from './ui/three-painter';
+export { type ThreePainter, threePainter } from './painter';
