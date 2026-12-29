@@ -3,8 +3,8 @@
 # mushroom meadow's unless VET_MEADOW=1 asks for them.
 #
 # The meadow's tests simulate the game across every screen it fits — minutes a
-# file, over half an hour together — where everything else takes seconds, and
-# the game changes rarely. So they run on request, when the game is the work:
+# file, over half an hour together — and the game changes rarely. So they run
+# on request, when the game is the work:
 # `VET_MEADOW=1 ./scripts/vet.sh`, or `pnpm test:meadow` alone — this script's
 # `meadow` mode. `TEST_SHARD` (`<k>/<n>`), when set, takes the k-th of n shards
 # of either mode's files. `pnpm test` is the run by hand, over only what the
