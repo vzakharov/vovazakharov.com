@@ -10,7 +10,7 @@ export { cryingNear } from './lib/crying-near';
 export { lampsLeft } from './lib/lamps';
 export { raised } from './lib/raised';
 export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
-export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
+export { firstOf, sheetId, twitchAt } from './lib/twitch';
 export { criesHeard } from './ui/cries';
 export {
   openSheets,

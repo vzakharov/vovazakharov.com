@@ -12,7 +12,7 @@ import {
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
 /** The fate each ask that is of one gives a drawing. */
-const FATED = { retire: 'retired', hide: 'hidden', 'let-be': null } as const;
+const FATED = { hide: 'hidden', 'let-be': null } as const;
 
 /** Text somebody may have left empty. */
 const TYPED = z
@@ -23,9 +23,7 @@ const TYPED = z
 /** One thing asked for, as text from outside: `strokes` are their JSON, `pinnedAt` the moment the ledger's receipt gives. */
 const ASKED_FOR = z.object({
   room: ROOM_KEY,
-  ask: z
-    .string()
-    .pipe(z.enum(['retire', 'hide', 'let-be', 'redraw', 'undo-redraw'])),
+  ask: z.string().pipe(z.enum(['hide', 'let-be', 'redraw', 'undo-redraw'])),
   pinnedAt: TYPED,
   strokes: TYPED,
 });

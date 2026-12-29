@@ -7,9 +7,14 @@ looking at it, that faulty lamps flashed fast enough to be a danger to
 some people, that one toilet was drawn twice, and that the privacy page
 explained the machinery rather than what is kept.
 
-A drawing nothing will come out of, hidden or retired, now gives the
-reserved cubles back to whoever pinned it. A pinned sheet is painted in the worker, all of it, from the moment
-you stand in a room next to its restroom: a full one takes up to 1.3 s,
+Hiding a drawing now gives the reserved cubles back to whoever pinned
+it. Retiring one, which left it on the wall for good with nothing in it,
+is gone: a creature that has to be retired will go back to its player's
+inventory with a note about it and a gift, which docs/drawn-creatures
+now says and the first such creature will need.
+
+A pinned sheet is painted in the worker, all of it, from the moment you
+stand in a room next to its restroom: a full one takes up to 1.3 s,
 longer than a door takes to open, so starting at the door would
 sometimes be late. The page's own thread paints none of it any more, and
 a sheet of your own stays in your hands until the one on the wall is

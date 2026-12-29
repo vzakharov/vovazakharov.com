@@ -28,7 +28,6 @@ import {
   type Sheets,
   type SheetUp,
   twitchAt,
-  UNSTIRRED,
 } from '../../pinned';
 
 /** A sheet hung, and what it does to the lamps of its room. */
@@ -67,25 +66,21 @@ export function pinnedAt(
   });
   const beside = STEPS.map((step) => roomKey(stepped(pose, step)));
   return ({ world: { drawings }, epochMs, drawingOf }, sheets) => {
-    const upIn = (key: string): (SheetUp & { isRetired: boolean }) | null => {
+    const upIn = (key: string): SheetUp | null => {
       const pinned = drawings.get(key);
       if (pinned === undefined || pinned.fate === 'hidden') return null;
       const drawing = drawingOf(key, pinned);
       if (drawing === null) return null;
-      return {
-        id: sheetId(key, pinned),
-        sheet: { sheetOf: key, drawing },
-        isRetired: pinned.fate === 'retired',
-      };
+      return { id: sheetId(key, pinned), sheet: { sheetOf: key, drawing } };
     };
     const hanging = hangers.flatMap(
       ({ key, room, pace, facets, flat }): Restless[] => {
         const up = upIn(key);
         if (up === null) return [];
-        const { id, sheet, isRetired } = up;
-        const twitch = isRetired ? UNSTIRRED : twitchAt(id, pace, { epochMs });
-        const relief = isRetired ? null : bulgeAt(id, pace, { epochMs });
-        const left = isRetired ? 1 : lampsLeft(id, pace, { epochMs });
+        const { id, sheet } = up;
+        const twitch = twitchAt(id, pace, { epochMs });
+        const relief = bulgeAt(id, pace, { epochMs });
+        const left = lampsLeft(id, pace, { epochMs });
         const scenery =
           relief === null
             ? flat

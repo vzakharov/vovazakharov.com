@@ -26,6 +26,13 @@ creatures are what is left.
 > drawing something doesn't seem to be. On the other hand, if the paper
 > literally says "it can kill you" -- that's a rule pleading to be broken. idk.
 
+> I expect us to keep building until it doesn't ruin the game. But if we figure
+> it out in the long run, indeed I think we might want to retire; in that case I
+> think it makes sense to return it to the user's inventory, not the wall (and
+> mark it as "retired" in the inventory, with an in-game note that the repo will
+> provide), as in we literally need to devise such a note for any creature we
+> "retire". This can go with a complimentary gift of say 100 cubles
+
 > it's a haunted paper with something that wants to break free. it's unlikely
 > that it's something that doesn't qualify as a "being".
 
@@ -99,9 +106,17 @@ scribbles of their own.
   ledger entry says `alive`, and no one flips one after a deploy: a page that
   carries the creature's code lets it out at night, and an older page shows the
   drawing.
-- **Off is a word in the ledger**: the `drawing` entry's `fate`, `retired` or
-  `hidden`. Open pages hear it as they hear a purchase, with no build and no
-  deploy, and taking it back is the same write.
+- **Hidden is a word in the ledger**: the `drawing` entry's `fate`. Open pages
+  hear it as they hear a purchase, with no build and no deploy, and taking it
+  back is the same write. It stops a creature at once, too, whatever is wrong
+  with it.
+- **A creature that ruins the game is worked on until it does not, and retired
+  only where that fails**, still to come: nothing in the ledger says `retired`
+  yet, and the first creature retired brings the word with it. Its drawing
+  leaves the wall for its player's inventory, marked "retired", with a note to
+  the player about that very creature, kept in the repository, so that none is
+  retired without one being written. A gift of about 100 cubles goes with it;
+  the 999 are written off by then, as for any creature that has lived.
 - **An obscene drawing is redrawn, not taken down.** The night's run changes its
   strokes as it sees fit, the wall shows the new ones the same night, and the
   creature is made of what the drawing has become. The bar is high: slurs,
@@ -167,7 +182,7 @@ Everything of the above that needs no creature.
   voice of its own.
 - **What the entry says**: `fate` and `redrawn` on the `drawing` entry, in
   `Altered.drawings` as `Tended`. The server keeps new strokes beside the
-  player's own, `GET /drawing` answers with what hangs now, and either `fate`
+  player's own, `GET /drawing` answers with what hangs now, and `hidden` also
   gives the player the reserved cubles back.
 - **The switch**: `POST /drawing`, signed and bound to the entry's `seq`, so
   that one request changes it once; `pnpm tend:drawing` sends it, and the
@@ -282,7 +297,7 @@ What its text holds besides:
 - **It may change the game where it has to**: a light that goes out, a door that
   shuts, something the server has to know, under `src/cube/CLAUDE.md`. Every
   such change asks first whether the creature is out.
-- **Switched off, it was never there.** With the entry `retired` the world is
+- **Switched off, it was never there.** With the entry `hidden` the world is
   deep-equal to one without it, over every room of its reach, and a test shows
   so.
 - **It costs a page little**: a stated count of quads and sounds.
