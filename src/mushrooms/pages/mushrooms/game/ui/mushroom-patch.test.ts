@@ -11,7 +11,6 @@ import { anchoredStand } from '@/mushrooms/entities/flower/index.node-safe';
 import {
   drawnHolds,
   openingIndex,
-  type Screen,
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
@@ -47,9 +46,11 @@ const GROWN_ON: ReadonlyArray<readonly [string, Eye | undefined]> = [
 /** How many visits apart the forests tried on each screen and crop stand. */
 const SAMPLE_STEP = 100;
 /** The visits measured worst, each on its screen and crop, tried beside the sample. */
-const WORST: ReadonlyArray<{ screen: Screen; crop: string; visit: number }> = [
-  { screen: 'tablet', crop: 'in the opening view', visit: 2_051_024 },
-];
+const WORST: ReadonlyArray<{
+  screen: (typeof OPPOSITE_SCREENS)[number][0];
+  crop: string;
+  visit: number;
+}> = [{ screen: 'tablet', crop: 'in the opening view', visit: 2_051_024 }];
 /**
  * The least share of the taps on a grown mushroom's drawn cap and gills that
  * reach it, over the forests grown on each of `GROWN_ON`: the rest land where

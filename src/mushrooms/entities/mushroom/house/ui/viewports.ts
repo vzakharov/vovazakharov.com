@@ -23,7 +23,7 @@ export type Screen = (typeof VIEWPORTS)[number][0];
 
 /** The two of `VIEWPORTS` least alike: a roomy one held sideways, and the narrowest, held upright. */
 export const OPPOSITE_SCREENS = VIEWPORTS.filter(
-  ([name]) => name === 'tablet' || name === 'small phone',
+  (screen) => screen[0] === 'tablet' || screen[0] === 'small phone',
 );
 
 /** Each of `VIEWPORTS` as named, then the same screen turned a quarter. */
