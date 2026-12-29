@@ -34,7 +34,7 @@ function* cabinetsByRoom(n: number): Generator<readonly Cabinet[]> {
   }
 }
 
-/** The one after `nth` others that `suit` on floor `n`, counted from its middle; `suits` is told of all in the room. */
+/** The one after `nth` others that `suits` takes on floor `n`, counted from its middle. */
 export function cabinetOf(
   n: number,
   nth: number,

@@ -32,7 +32,7 @@ export const once = async (
 /** The most a slow frame moves a game by, in the world's milliseconds. */
 const FRAME_MS = 100;
 
-/** Resolves once a game on `page` has gone on by `ms` of the world's, of which no frame makes up for more than `FRAME_MS`. */
+/** Resolves once a game on `page` has gone on by `ms` of the world's. */
 export const playedFor = async (
   page: PlayerPage,
   worldNow: () => number,
