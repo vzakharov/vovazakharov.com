@@ -47,13 +47,17 @@
 
    Agent: said both are pushed and on their way to preview2. Then, after looking at the published rooms and a `/polish`, reported with links: told them that a room beside somebody's bought room with no shared corner, NXOQ's case, can be bought by anyone, and asked whether to keep those for the owner too; and whether "Your rooms" should list two rooms joined by a corner as one home, where today it lists two
 
-   Agent, on a wake: the full check suite had failed, and so had the run before it, which it had reported as green after reading only the start of the log: an outdated test and an unused export, both put right (verbatim in Last agent turn)
+   Agent, on a wake: the full check suite had failed, and so had the run before it, which it had reported as green after reading only the start of the log: an outdated test and an unused export, both put right
 
 10. Operator, quoting "I'd leave it that way: otherwise each purchase locks up the room next door for good, even if the owner never comes back.": "no because this way people will be able to "block" other people's rooms (say, you bought a dead end of a long corridor, the next one buys the adjacent room, and you're locked out). it's the lesser evil to not allow others to buyit"
 
     and, quoting "Should "Your rooms" list NXOP and NHAP as one home?": "if they look adjoined then yes"
 
-    Agent: did both, published them to preview2 and reported
+    Agent: did both and sent them to preview2; said that NXAY, NXIC and NHAP are now theirs alone to buy, that NXOQ is never sold because of its door, and that a room between those of two owners is for sale to nobody, unless they would rather it went to whoever is first. No answer to that yet.
+
+    Agent, on a wake: looked at preview2 as a visitor: no sign in NXAY, a plaque on a wall in each of NXEP, NXON and NXOP. Gave links to see the owner's side, which it cannot see itself.
+
+    Agent, on a wake: the full check suite failed on the formatting of two Markdown notes alone, now put right; `/finalize` is next once they are happy with preview2 (verbatim in Last agent turn)
 
 ## Intent
 
@@ -65,11 +69,12 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 - **A corner past a slanted wall goes to a room beside it, a dead end first, else the first clockwise.** It used to go to the room across the grid point, which touches it at one point, so an owner's green line left the wall at its middle. Whoever buys first was ruled out: the world's shape does not depend on the ledger.
 - **Between two dead ends one of them still loses it**: about 3 open corners in 100. NXOP (42/171/31) is such a room, the corner being that of 42/170/32 (NHAP). The operator chose neither a split nor a change of the line, but the rule below.
 - **The rooms beside a bought one are for sale to its owner alone**, those it opens onto and those it shares an open corner with: `lotSign` gives nobody else a sign, and the server refuses everybody else through it. The agent had argued for leaving rooms next door to anyone, and the operator overruled it: a stranger who buys the way out of a dead end locks its owner in.
-- **A room between those of two owners is for sale to nobody.** This is the agent's reading of the same rule, told to the operator: whichever of the two bought it would wall in the other.
+- **A room between those of two owners is for sale to nobody.** This is the agent's reading of the same rule, told to the operator, who has not answered: whichever of the two bought it would wall in the other.
 - **NXOQ (42/170/31) is never for sale**: a door in its north wall, and a room with a door is not sold.
 - **"Your rooms" and the cameras count two rooms that share an open corner as one home**, as they do any that share a side, a wall between them or not.
 - **One plaque for rooms that open into one another**, a shared corner included, in the last bought that has a wall for it; rooms with a wall between them keep one each, each having its own way in. A bought room with no wall, alone, has no plaque.
 - **A "for sale" sign may still stand on a post**, in a crossroads with no wall at all, about 2 rooms for sale in 1,000, until it is bought.
+- **The green line round a bought room is drawn for its owner alone**; the plaque is there for everybody. A frame taken signed out shows no line, and that is right.
 - **NXAY's sign hangs where its own part of the slanted wall starts**, not at the far left end the operator drew: that stretch is the room next door's, NXEB (42/173/29).
 - **The vanishing ceiling is left alone.** SwiftShader drops a triangle with a corner at a clip-space `w` of exactly 0. A bare WebGPU triangle showed it: nothing drawn at 0, all of it at 1e-12. The geometry handed over is whole.
 - **The fix lets a preview be reset rather than repairing preview2's tables.** A repair would need a migration that production would carry too, for a world of test purchases.
@@ -85,11 +90,11 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 
 ## State
 
-- Branch `claude/cube-things-will-break-hb6eka`; last commit of code aeef2128c, pushed, with this summary's commit after it.
+- Branch `claude/cube-things-will-break-hb6eka`; last commit of code aeef2128c, pushed, with commits of documents alone after it.
 - [PR 349](https://github.com/vzakharov/vovazakharov.com/pull/349): open, a draft, conflicting with `main`. Its description and the `Proposed squash body:` comment say what the branch now does.
 - The plan is `docs/plans/cube-things-will-break.completed.md`.
-- Preview2: aeef2128c was published to it by run 52522480775. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are "buy more" to them and to nobody else.
-- `scripts/vet.sh` over aeef2128c (run 52522557737) failed on the formatting of two Markdown files alone; builds, lint, types and tests passed. 480940f08 formats them, and no run has gone over it. The "vet OK" early in that script's own log is its local half, long before the runners are done.
+- Preview2: aeef2128c was published to it by run 52522480775. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are unsold, and "buy more" to them and to nobody else. `curl -s https://cube-backend-preview2.vzakharov-c7b.workers.dev/ledger` tells what is sold: an entry with a `mount` is a sale, one with only a `room`, as 42/170/32 has, is something else taken there. It carries account ids, which stay out of commits and comments.
+- `scripts/vet.sh` over aeef2128c (run 52522557737) failed on the formatting of two Markdown files alone; builds, lint, types and tests passed. 480940f08 formats them, and only documents have changed since aeef2128c; no run has gone over them. The "vet OK" early in that script's own log is its local half, long before the runners are done.
 - `/polish` ran over everything up to 37a0ba1ca; 72187d306 and aeef2128c have not been through it, and `/finalize` runs it first.
 - Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490). The one on "Your rooms" (review 6544645534) is taken.
 - No PR subscription, no scheduled check-in, no other session running.
@@ -127,15 +132,11 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Two real failures on the final code: the unused-code check and some test. Reading both.
+Only formatting failed: two Markdown files, no code. Checking that the tests themselves ran and passed, then fixing the files.
 
-The full check suite failed, and I also have to correct something I told you earlier. I said the checks on this afternoon's corner fix had come back green, but that run had failed on the same two things. I'd read only the start of its log.
+The full check suite failed, but only on formatting: two of this branch's Markdown notes weren't formatted the way the repo wants. All the site builds, lint, type checks and tests passed, including the new tests for who may buy next door.
 
-Neither is a fault in the cube, so what you see on preview2 is right:
-- **An outdated test:** it still expected a slanted corner to belong to the room diagonally across. Since the fix it belongs to the dead end beside it.
-- **A leftover export:** a helper function was still shared with the rest of the code, but nothing outside its own module uses it any more.
+I've formatted both files and pushed them, and the formatting check now passes here. No code has changed since that run, so preview2 is still current. I haven't rerun the full suite just for two notes; `/finalize` runs it again before the merge anyway.
 
-Both are [fixed and pushed](https://github.com/vzakharov/vovazakharov.com/commit/72187d306), and the two checks that failed now pass here. The whole suite is running again, which takes about 15 minutes. I'll tell you how it ends, this time from the end of the log.
-
-My two questions still stand: whether to reserve rooms that open straight onto somebody's bought room, and whether "Your rooms" should list NXOP and NHAP as one home.
+Everything you asked for is done. When you're happy with how it looks on preview2, `/finalize` is the next step. It will also sort out the conflicts with `main`.
 ```
