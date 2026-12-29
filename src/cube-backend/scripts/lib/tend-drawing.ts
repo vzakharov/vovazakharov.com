@@ -11,6 +11,8 @@ import {
 
 import { signedTending, type Tending } from '@/cube-backend/shared/tending';
 
+import { told } from '@/cube/scripts/lib/told';
+
 /** The fate each ask that is of one gives a drawing. */
 const FATED = { hide: 'hidden', 'let-be': null } as const;
 
@@ -56,13 +58,6 @@ export function tendingFor(
   }
   if (ask === 'undo-redraw') return { ...named, strokes: null };
   return { ...named, fate: FATED[ask] };
-}
-
-/** What the server at `backend` answers anybody at `path`; throws where it does not. */
-export async function told(backend: string, path: string): Promise<unknown> {
-  const answer = await fetch(`${backend}${path}`);
-  if (!answer.ok) throw new Error(`${path} answered ${answer.status}`);
-  return answer.json();
 }
 
 /** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */

@@ -1,13 +1,13 @@
-import type { Altered, Pinned, PinnedThere } from '@/cube/entities/ledger';
+import type { Altered, Pinned } from '@/cube/entities/ledger';
 
-import type { DrawingOf, WithDrawing } from '../../paper';
+import type { DrawingOf, DrawnThere } from '../../paper';
 
 /**
  * A sheet a script hangs in the `restroom` of that key, in place of the
  * world's: what the ledger would say of it, and what is drawn on it. Another
  * drawing hung there is one of another moment, as in the world.
  */
-export type StagedPin = Pinned & WithDrawing & PinnedThere;
+export type StagedPin = Pinned & DrawnThere;
 
 /** `world` with the sheet `staged` in it, if any. */
 export function worldWith(world: Altered, staged?: StagedPin): Altered {

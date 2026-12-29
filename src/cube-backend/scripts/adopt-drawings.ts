@@ -13,19 +13,15 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  backendOf,
-  drawingPathOf,
-  LEDGER_PATH,
-  STROKES,
-} from '@/cube/shared/backend-protocol';
+import { backendOf, LEDGER_PATH } from '@/cube/shared/backend-protocol';
 import { CREATURES } from '@/cube/features/happenings';
 
 import type { Tending } from '@/cube-backend/shared/tending';
 
 import { adoptingIn, wallsOf } from './lib/adopt-drawings';
-import { sent, told } from './lib/tend-drawing';
+import { sent } from './lib/tend-drawing';
 
+import { shownIn, told } from '@/cube/scripts/lib/told';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -58,9 +54,7 @@ await inTurn(dropping, async ({ room, seq }) => {
 });
 await inTurn(copying, async ({ creature, original, seq }) => {
   const { hangsIn: from, restroom: room, pinnedAt } = creature;
-  const strokes = STROKES.parse(
-    await told(backendOf(from), drawingPathOf(room)),
-  );
+  const strokes = await shownIn(backendOf(from), room);
   const adopted = { ...pick(original, 'redrawn'), from, pinnedAt, strokes };
   await tends({ room, seq, adopted });
   say(`Hung in ${room}, from ${from}: what ${creature.name} climbs out of`);

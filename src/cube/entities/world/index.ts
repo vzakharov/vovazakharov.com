@@ -225,6 +225,7 @@ export {
   leafLine,
   maintenanceOf,
   mazeDoored,
+  NIGHT,
   OPENINGS,
   opens,
   parent,

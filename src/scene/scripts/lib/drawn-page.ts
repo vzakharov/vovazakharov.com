@@ -73,6 +73,6 @@ export async function drawInPage<Drawn>(
   return first;
 }
 
-/** The bytes of a canvas's PNG data URL. */
-export const pngOf = (dataUrl: string): Buffer =>
-  Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64');
+/** The bytes of the picture in a canvas's data URL. */
+export const dataUrlBytes = (dataUrl: string): Buffer =>
+  Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');

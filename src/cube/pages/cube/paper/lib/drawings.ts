@@ -1,8 +1,15 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
-import { drawnWhen, type Pinned } from '@/cube/entities/ledger';
+import {
+  drawnWhen,
+  type Pinned,
+  type PinnedThere,
+} from '@/cube/entities/ledger';
 
 /** What is drawn on a sheet: `[]` for a blank one. */
 export type WithDrawing = { drawing: Drawing };
+
+/** What is drawn on a sheet in a restroom, and which of all that ever hung that is. */
+export type DrawnThere = PinnedThere & WithDrawing;
 
 /** What is drawn on the sheet `pinned` in the restroom of key `room`; null while the page has not got it yet. */
 export type DrawingOf = (room: string, pinned: Pinned) => Drawing | null;

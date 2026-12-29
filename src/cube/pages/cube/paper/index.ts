@@ -5,7 +5,12 @@
  */
 
 export { awayNote } from './lib/away-note';
-export type { DrawingOf, WithDrawing, WithHung } from './lib/drawings';
+export type {
+  DrawingOf,
+  DrawnThere,
+  WithDrawing,
+  WithHung,
+} from './lib/drawings';
 export { drawInk, drawPart, lastPoint, LOOKS_AHEAD } from './lib/ink';
 export { placesOf } from './lib/ink-line';
 export {
