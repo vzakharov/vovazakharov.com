@@ -1,22 +1,26 @@
 Proposed squash body:
 
 ```
-Vet left the mushroom game's tests out unless VET_MEADOW=1 asked for
-them, because they took about 19 minutes of machine time. So a branch
-that broke the game by accident got one line saying its tests were
-skipped, and nothing ran them after the merge either. Now that vet picks
-tests by what a branch reaches, most branches would run none of the
-game's anyway, so the exception goes: they are picked like all the
-others, and the suite on main runs them too. The switch,
-`pnpm test:meadow` and vet's `meadow` phase go with it.
+Vet picks a test by what it imports and by the files its `test-reads:`
+comments name. Two things got past that: the mushroom game's tests,
+which vet left out unless VET_MEADOW=1 asked for them, because they took
+about 19 minutes of machine time; and a comment that forgot a file,
+which nothing could notice until a break was already on main.
 
-What makes that affordable is shorter tests. One that grows forests
-over many visits, or plays visits out, now runs on the two screens
-least alike, the tablet and the small phone, over fewer visits; checks
-of the layout alone keep all six. Of 36 deliberate one-line breaks of
-the game, the shortened tests catch the same 24 the full-length ones
-did. A break that shows only on a middle screen, or in one visit out of
-hundreds, can now pass; visits known to be bad are still tried by name.
+The game's tests are now picked like all the others, and run on main
+after each merge. The switch, `pnpm test:meadow` and vet's `meadow`
+phase are gone. Shorter tests make it affordable: one that grows forests
+over many visits, or plays visits out, runs on the two screens least
+alike, the tablet and the small phone, over fewer visits. Of 36
+deliberate one-line breaks of the game, they catch the same 24 the
+full-length ones did. A break that shows only on a middle screen, or in
+one visit out of hundreds, can now pass.
+
+The picked tests now run under `strace`, which logs every file each one
+opens, and the run fails on a file of the repository that a test neither
+imports nor names. Where `strace` cannot run, there is a warning and the
+tests run without the check. A file opened only on some runs, or only
+listed and never opened, still goes unseen.
 
 Vet and the suite split the tests across four machines instead of
 three, since a change under every test now runs the game's as well.

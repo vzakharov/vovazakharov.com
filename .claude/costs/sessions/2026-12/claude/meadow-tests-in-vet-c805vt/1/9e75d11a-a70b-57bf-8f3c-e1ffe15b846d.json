@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 121568,
-    "cacheWrite5mTokens": 1455364,
-    "cacheWrite1hTokens": 1296265,
-    "cacheReadTokens": 36963606,
-    "outputTokens": 273137,
-    "thinkingTokens": 80890,
-    "responses": 204,
-    "costUsd": 30.794344140000018
+    "inputTokens": 121583,
+    "cacheWrite5mTokens": 1477445,
+    "cacheWrite1hTokens": 1305050,
+    "cacheReadTokens": 38292148,
+    "outputTokens": 280055,
+    "thinkingTokens": 83904,
+    "responses": 210,
+    "costUsd": 31.379157540000016
   },
   "estimate": {
-    "at": "2026-12-29T12:09:34.554Z",
-    "subjectLine": "chore: land the affected-tests branch and cut the game's slow tests",
+    "at": "2026-12-29T12:49:01.273Z",
+    "subjectLine": "chore: land affected-tests, cut the game's tests, watch what tests open",
     "parts": [
       {
         "hours": 5.0,
         "grade": "senior",
         "role": "developer",
         "comment": "Choosing which screens and visits a rendering game's tests can drop without losing what they catch, proving it by breaking the game on purpose, and retiring a switch wired through vet, CI and the selector takes someone who can judge both the tests and the gate."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Reading system-call logs back to the test that made each call, across threads and interrupted lines, holding them to the selector's own rules, and failing safe where tracing is refused takes someone at home in Linux processes and CI."
       }
     ],
     "comment": null
@@ -49,39 +55,39 @@
   "url": "https://claude.ai/code/session_01DaohkFDgLA3oknh6vNhzkv",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T11:18:08.538Z",
-  "lastResponseAt": "2026-12-29T12:48:09.447Z",
+  "lastResponseAt": "2026-12-29T12:49:08.810Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 244,
+    "inputTokens": 252,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1296265,
-    "cacheReadTokens": 26889233,
-    "outputTokens": 170626,
-    "thinkingTokens": 53694,
-    "responses": 121,
-    "costUsd": 19.161462600000004
+    "cacheWrite1hTokens": 1305050,
+    "cacheReadTokens": 27464528,
+    "outputTokens": 174132,
+    "thinkingTokens": 54741,
+    "responses": 124,
+    "costUsd": 19.416953600000003
   },
   "subagents": {
-    "inputTokens": 103,
-    "cacheWrite5mTokens": 1454438,
+    "inputTokens": 110,
+    "cacheWrite5mTokens": 1476519,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 7388851,
-    "outputTokens": 59468,
-    "thinkingTokens": 27196,
-    "responses": 54,
-    "costUsd": 9.9397322
+    "cacheReadTokens": 8142098,
+    "outputTokens": 62880,
+    "thinkingTokens": 29163,
+    "responses": 57,
+    "costUsd": 10.2690546
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 101290,
-      "cacheWrite5mTokens": 1455364,
-      "cacheWrite1hTokens": 1296265,
-      "cacheReadTokens": 36845962,
-      "outputTokens": 267718,
-      "thinkingTokens": 80890,
-      "responses": 185,
-      "costUsd": 30.77843040000001
+      "inputTokens": 101305,
+      "cacheWrite5mTokens": 1477445,
+      "cacheWrite1hTokens": 1305050,
+      "cacheReadTokens": 38174504,
+      "outputTokens": 274636,
+      "thinkingTokens": 83904,
+      "responses": 191,
+      "costUsd": 31.363243800000006
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 20278,
@@ -232,32 +238,32 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 19,
-          "cacheWrite5mTokens": 2917,
-          "cacheWrite1hTokens": 122896,
-          "cacheReadTokens": 1509483,
-          "outputTokens": 11127,
-          "thinkingTokens": 3644,
-          "responses": 9,
-          "costUsd": 1.5222655999999999
+          "inputTokens": 34,
+          "cacheWrite5mTokens": 24998,
+          "cacheWrite1hTokens": 131681,
+          "cacheReadTokens": 2838025,
+          "outputTokens": 18045,
+          "thinkingTokens": 6658,
+          "responses": 15,
+          "costUsd": 2.1070789999999997
         }
       },
       "rereads": {
-        "calls": 4,
+        "calls": 6,
         "byTool": {
-          "Read": 4
+          "Read": 6
         },
-        "estimatedTokens": 5599,
-        "estimatedUsd": 0.050391
+        "estimatedTokens": 7232,
+        "estimatedUsd": 0.06714099999999999
       },
       "billedUsd": 0.197696
     }
   ],
   "telemetry": {
-    "events": 204,
-    "matched": 175,
-    "matchedTableUsd": 29.10119480000001,
-    "matchedEventUsd": 29.10119480000001,
+    "events": 210,
+    "matched": 181,
+    "matchedTableUsd": 29.686008200000007,
+    "matchedEventUsd": 29.686008200000007,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 6664,
@@ -300,7 +306,7 @@
         "costUsd": 1.4469274
       }
     },
-    "lastAt": "2026-12-29T12:48:09.698Z"
+    "lastAt": "2026-12-29T12:49:08.952Z"
   },
   "operatorWords": {
     "chat": 122,
@@ -315,10 +321,10 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 13,
+    ".md": 18,
     ".yml": -13,
     ".json": -1,
-    ".ts": 126,
-    ".sh": -20
+    ".ts": 351,
+    ".sh": -19
   }
 }
