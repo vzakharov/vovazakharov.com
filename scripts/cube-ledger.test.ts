@@ -18,6 +18,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+// test-reads: scripts/cube-ledger.sh src/cube/scripts/kept-ledger.ts
+
 const SCRIPT = path.join(import.meta.dirname, 'cube-ledger.sh');
 const BRANCH = 'ledger-preview';
 

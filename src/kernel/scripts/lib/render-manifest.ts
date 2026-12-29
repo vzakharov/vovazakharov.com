@@ -28,11 +28,15 @@ import type { Labeled } from '@/kernel/shared/typings';
 import { REPO_ROOT } from './repo-root.ts';
 import { filesUnder } from './site-tree.ts';
 
-/** One render, and the hash of everything it is derived from. */
 export type Renderable = {
   /** Absolute path of the file the render produces. */
   outputPath: string;
-  sourceHash: string;
+  /**
+   * The hash of everything the render is derived from. Absent where this run
+   * cannot tell: the entry is rendered whatever its manifest says, and left out
+   * of it, so the next run that can tell renders it again.
+   */
+  sourceHash?: string;
 };
 
 export type ManifestRoots = {
@@ -80,7 +84,11 @@ function isStale(layout: ManifestLayout, entry: Renderable): boolean {
     path.basename(entry.outputPath)
   ];
 
-  return !fs.existsSync(entry.outputPath) || recorded !== entry.sourceHash;
+  return (
+    entry.sourceHash === undefined ||
+    recorded !== entry.sourceHash ||
+    !fs.existsSync(entry.outputPath)
+  );
 }
 
 /**
@@ -138,10 +146,12 @@ function writeManifests(layout: ManifestLayout, entries: Renderable[]): void {
 
   for (const [manifestPath, group] of grouped) {
     const recorded = group
-      .map((entry): [string, string] => [
-        path.basename(entry.outputPath),
-        entry.sourceHash,
-      ])
+      .flatMap(
+        ({ outputPath, sourceHash }): Array<[string, string]> =>
+          sourceHash === undefined
+            ? []
+            : [[path.basename(outputPath), sourceHash]],
+      )
       .toSorted(([a], [b]) => a.localeCompare(b));
 
     fs.writeFileSync(

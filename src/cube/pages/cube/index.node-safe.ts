@@ -15,7 +15,7 @@ export {
   OUTSIDE_LENS,
   type OutsideLens,
 } from './lens';
-export { centreOf, seatAt } from './machines';
+export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
 export { cryAt, firstOf, sheetId } from './pinned';
 export {

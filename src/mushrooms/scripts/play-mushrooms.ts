@@ -58,8 +58,8 @@ import { playVeer } from './lib/play-veer.ts';
 import { playWalk } from './lib/play-walk.ts';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
@@ -351,7 +351,7 @@ async function main(): Promise<void> {
   try {
     // `--screens tabL,phoneS` plays only those.
     const only = flag('screens')?.split(',');
-    await withPrintOrigin({ serve: 'export', dir: OUT }, async (origin) =>
+    await withPageServer({ serve: 'export', dir: OUT }, async (origin) =>
       playFrom(
         origin,
         SCREENS.filter(({ name }) => only?.includes(name) ?? true),

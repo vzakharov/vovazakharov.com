@@ -110,7 +110,8 @@ await rehearsed(async (rig) => {
       if (Math.abs(off) < CLOSE) return true;
       const key = off > 0 ? 'ArrowRight' : 'ArrowLeft';
       await page.hold(key);
-      await until(worldNow() + 250);
+      // A key held between two frames turns nobody, however long it is held.
+      await Promise.all([until(worldNow() + 250), page.drawn(1)]);
       await page.release(key);
       // The URL says where they look once they have come to a stand.
       await page.drawn(4);

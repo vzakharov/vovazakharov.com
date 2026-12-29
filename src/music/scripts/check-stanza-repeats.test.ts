@@ -13,6 +13,8 @@ import { describe, it } from 'node:test';
 
 import { runTsxScript } from '@/kernel/scripts/lib/tsx-script';
 
+// test-reads: src/music/scripts/check-stanza-repeats.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'check-stanza-repeats.ts');
 const SONG = 'sites/vova/public/music/songs/song.md';
 

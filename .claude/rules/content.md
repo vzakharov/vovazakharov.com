@@ -56,7 +56,7 @@ public/case-studies/          # one directory per collection, named by its route
   <slug>.mini.md              # optional shorter cuts
   <slug>.nano.md
   <slug>[.<variant>].pdf      # gitignored: a build artifact, from `pnpm content:pdf <site>`
-  pdf-renders.json            # gitignored: each PDF's source-set hash, the render's own cache
+  pdf-renders.json            # gitignored: each PDF's page hash, the render's own cache
   assets/                     # images, data, video
     <name>.og.png             # committed, produced by `pnpm content:og <site>`
     og-renders.json           # each card's source hash
@@ -238,22 +238,15 @@ collections' documents; the rest is held by reading.
   route's output — `next build` exits 0 and reports nothing. Every other
   extension is free, which is what makes `.md` and `.pdf` safe and leaves room
   for a third.
-- **The PDFs are build artifacts, and `PRINT_SOURCES` is the whole of what keeps
-  them current.** Each publishing lane runs its site's
+- **The PDFs are build artifacts, and a hash of the exported page is the whole
+  of what keeps them current.** Each publishing lane runs its site's
   `src/<site>/scripts/render-pdf.ts --from-out`, where there is one, after that
-  site's `next build`, over a cache of what it printed last, and reprints
-  whatever the source hashes say drifted — so the hashes are the only judge
-  there is, and a vet run sees none of it. A PDF's sources are more than the
-  page's own text — the print stylesheet, the theme it is drawn with, the
-  presentation components, and `shared/config`, whose name and URL the footer
-  prints. `PRINT_SOURCES` in `src/blog/scripts/lib/print-job.ts` names what
-  shapes any printed page; `DOCUMENT_SOURCES` there, a site entry's
-  `documentSources` and vova's `CV_SOURCES` name what each kind adds, so a tweak
-  to the shared part reprints every PDF while a CV printable, hashing only its
-  own locale's catalogue, leaves the other language alone. **Anything that
-  shapes the printed page belongs in one of those lists**, or a change to it
-  ships as a cached PDF the deploy never reprints — which nothing anywhere
-  reports.
+  site's `next build`, over a cache of what it printed last, and reprints only
+  the pages whose hash moved; vet's CV page count goes by the same hash. It
+  covers the page's HTML and every stylesheet, font and image it loads
+  (`src/blog/scripts/lib/page-hash.ts`). **It leaves scripts out, and the export
+  prints with them blocked**, so anything only a script draws is missing from
+  the PDF — which nothing anywhere reports.
 - **A `.pdf` link is unconditional, so in a working tree it usually
   answers 404.** `cvPdfFile()` and the article header both derive it from the
   route and never ask whether the file is there. Run `pnpm content:pdf <site>`
@@ -289,12 +282,10 @@ collections' documents; the rest is held by reading.
   it. Which means **a video URL is read off paper and typed** — an opaque CDN id
   is unusable there, so a video worth printing wants a URL a human can
   transcribe.
-- **Every asset a document points at lives under `assets/`, never off-site.** A
-  `github.com/user-attachments/…` URL is what a drag-and-drop into an issue
-  leaves behind, and it holds up in a browser — but the PDF run's Chromium
-  resolves no host but the one it prints from, so an image from anywhere else
-  becomes a broken-image icon in a PDF the run still exits 0 on. Self-hosting
-  also buys the typable URL the trap above wants.
+- **Every asset a document points at lives under `assets/`, never off-site.** An
+  image that names a host, as the `github.com/user-attachments/…` URL a
+  drag-and-drop into an issue leaves behind does, fails the build; a video does
+  not, and self-hosting one buys the typable URL the trap above wants.
   `scripts/export-github-item.py`'s fetch ladder downloads an attachment the
   agent proxy refuses, by falling back to a direct connection.
 - **A tall image is capped twice, and for the same reason each time.** Scaled to
@@ -325,8 +316,7 @@ collections' documents; the rest is held by reading.
   skips it.
 - **A site with a `seal` closes every article with it.** `rehypeEndMark` appends
   the mark inside the compiled HTML, as a centred line of its own below the last
-  block. It prints, so the seal's own file is hashed into every document's PDF
-  source set; editing it re-flags all of them.
+  block.
 - **An Open Graph card is a PNG rendered from an SVG, and both are committed.**
   No major consumer renders an SVG `og:image` — X, Facebook, LinkedIn, Slack and
   iMessage all drop it and fall back to nothing. So `ogImage` names

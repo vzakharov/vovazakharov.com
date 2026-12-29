@@ -120,18 +120,6 @@ export function composeCaseSeal(
   return cut === 'small' ? replaceGroup(sealed, 'band', '') : sealed;
 }
 
-/** Every file a cut is composed from; a case's PDF hashes the lettered cut's. */
-export function caseSealSources(
-  publicDir: string,
-  route: string,
-  cut: SealCut,
-): { siteSeal: string; emblem: string } {
-  return {
-    siteSeal: path.join(publicDir, SITE_SEALS[cut]),
-    emblem: path.join(publicDir, `${route}.emblem.svg`),
-  };
-}
-
 /** The file name a cut is served under, in `/seals/`. */
 export function caseSealFile(slug: string, cut: SealCut): string {
   return cut === 'small' ? `${slug}.small.svg` : `${slug}.svg`;
@@ -147,7 +135,7 @@ export function caseSealSvg(
   { route, frontmatter: { grade } }: SealedCase,
   cut: SealCut,
 ): string {
-  const { siteSeal, emblem } = caseSealSources(publicDir, route, cut);
+  const emblem = path.join(publicDir, `${route}.emblem.svg`);
 
   if (!fs.existsSync(emblem)) {
     throw new Error(
@@ -156,7 +144,7 @@ export function caseSealSvg(
   }
 
   return composeCaseSeal(
-    fs.readFileSync(siteSeal, 'utf8'),
+    fs.readFileSync(path.join(publicDir, SITE_SEALS[cut]), 'utf8'),
     fs.readFileSync(emblem, 'utf8'),
     sealInks(grade),
     cut,

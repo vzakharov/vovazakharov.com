@@ -5,7 +5,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD
 import { importing, run, type Tree } from './masd-clusters.test-kit.ts';
+=======
+// test-reads: scripts/masd-clusters.ts
+
+const SCRIPT = path.resolve(import.meta.dirname, 'masd-clusters.ts');
+const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
+
+/** Fixture files, keyed by path relative to the tree's root. */
+type Tree = Record<string, string>;
+>>>>>>> origin/main
 
 const SLICE = 'src/app/features/feed';
 
