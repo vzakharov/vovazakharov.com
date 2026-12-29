@@ -154,10 +154,11 @@ Everything of the above that needs no creature.
   `lampsLeft`, what light the room has. There is also `firstOf`, the drawing
   with only its first strokes left. **Nothing in the game calls `firstOf` yet**;
   the creature climbing out is what will. Painting a sheet takes from 84 ms to
-  1.3 s, by how full it is, so frames are painted ahead in a worker
-  (`shared/web-worker`) and the still sheet shows until one is there. An
-  emptying sheet has to be asked for ahead in the same way, or go in few enough
-  steps.
+  1.3 s, by how full it is, so all of it is done ahead in a worker
+  (`shared/web-worker`): the still sheet from the room next to its restroom,
+  before the door between them opens, and a frame while the still sheet shows.
+  An emptying sheet has to be asked for ahead in the same way, or go in few
+  enough steps.
 - **Its voice**, `voice/undecided`, and `cryAt` in `pages/cube/pinned` for when
   it is heard: 2.5 to 7.5 seconds of slow heaves out of a throat whose size,
   pitch, vowel and faults are rolled and turn over each heave, with up to four
@@ -322,10 +323,6 @@ whole prompt and a fresh session each time.
 
 - **A restroom's looks per floor**, which now are the same on every one: "we'll
   figure out a way to customize their looks per floor later on".
-- **Optional, from the review of the first bite**: a sheet's first picture is
-  painted on the page's own thread, up to 1.3 s of it for a full one, where the
-  frames it twitches in already come from the worker. It could come from there
-  too, the wall showing blank paper until it does.
 
 ## DRY notes
 

@@ -13,8 +13,9 @@ export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
 export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
 export { criesHeard } from './ui/cries';
 export {
-  framesPainted,
   openSheets,
   type SheetHanging,
   type Sheets,
+  sheetsPainted,
+  type SheetUp,
 } from './ui/twitching-sheets';
