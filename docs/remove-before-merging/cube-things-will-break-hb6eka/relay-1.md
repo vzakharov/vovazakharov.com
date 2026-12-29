@@ -46,7 +46,15 @@
 
 9. Operator, to the question in 7: "ah got it. well I think it makes sense to make NHAP only buyable for NXOP owner once NXOP is bought) and vice versa, because technically that would be a piece of floor adjacent to someone else's purchased room (like e.g. NXOQ is)"
 
-   Agent: said both are pushed and on their way to preview2. Then, after looking at the published rooms and a `/polish`, reported with links: told them that a room beside somebody's bought room with no shared corner, NXOQ's case, can be bought by anyone, and asked whether to keep those for the owner too; and whether "Your rooms" should list two rooms joined by a corner as one home, where today it lists two (verbatim in Last agent turn)
+   Agent: said both are pushed and on their way to preview2. Then, after looking at the published rooms and a `/polish`, reported with links: told them that a room beside somebody's bought room with no shared corner, NXOQ's case, can be bought by anyone, and asked whether to keep those for the owner too; and whether "Your rooms" should list two rooms joined by a corner as one home, where today it lists two
+
+   Agent, on a wake: the full check suite had failed, and so had the run before it, which it had reported as green after reading only the start of the log: an outdated test and an unused export, both put right (verbatim in Last agent turn)
+
+10. Operator, quoting "I'd leave it that way: otherwise each purchase locks up the room next door for good, even if the owner never comes back.": "no because this way people will be able to "block" other people's rooms (say, you bought a dead end of a long corridor, the next one buys the adjacent room, and you're locked out). it's the lesser evil to not allow others to buyit"
+
+    and, quoting "Should "Your rooms" list NXOP and NHAP as one home?": "if they look adjoined then yes"
+
+    Agent: did both, published them to preview2 and reported
 
 ## Intent
 
@@ -57,8 +65,10 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 - **Links are nudged off the exact diagonal**, 0.04 of a room back and 0.05 rad aside, so that they look right in a software renderer too. The unshifted ones are fine on a real graphics card, as the operator confirmed.
 - **A corner past a slanted wall goes to a room beside it, a dead end first, else the first clockwise.** It used to go to the room across the grid point, which touches it at one point, so an owner's green line left the wall at its middle. Whoever buys first was ruled out: the world's shape does not depend on the ledger.
 - **Between two dead ends one of them still loses it**: about 3 open corners in 100. NXOP (42/171/31) is such a room, the corner being that of 42/170/32 (NHAP). The operator chose neither a split nor a change of the line, but the rule below.
-- **Two rooms that share an open corner go to one owner**: once either is bought, the other is for sale to that player alone, `lotSign` giving nobody else a sign and the server refusing everybody else through it. It holds for any two such rooms, not for dead ends alone, because the floor is as shared between them. Where two players already have one each, both keep theirs.
-- **A room open onto somebody's bought room is still for anyone to buy.** The operator's words take NXOQ for already kept; the code has never done that, and the rule's docstring said "whoever's" on purpose. Not changed without their word, for it would let one purchase hold a whole branch of the maze.
+- **The rooms beside a bought one are for sale to its owner alone**, those it opens onto and those it shares an open corner with: `lotSign` gives nobody else a sign, and the server refuses everybody else through it. The agent had argued for leaving rooms next door to anyone, and the operator overruled it: a stranger who buys the way out of a dead end locks its owner in.
+- **A room between those of two owners is for sale to nobody.** This is the agent's reading of the same rule, told to the operator: whichever of the two bought it would wall in the other.
+- **NXOQ (42/170/31) is never for sale**: a door in its north wall, and a room with a door is not sold.
+- **"Your rooms" and the cameras count two rooms that share an open corner as one home**, as they do any that share a side, a wall between them or not.
 - **One plaque for rooms that open into one another**, a shared corner included, in the last bought that has a wall for it; rooms with a wall between them keep one each, each having its own way in. A bought room with no wall, alone, has no plaque.
 - **A "for sale" sign may still stand on a post**, in a crossroads with no wall at all, about 2 rooms for sale in 1,000, until it is bought.
 - **NXAY's sign hangs where its own part of the slanted wall starts**, not at the far left end the operator drew: that stretch is the room next door's, NXEB (42/173/29).
@@ -76,15 +86,15 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 
 ## State
 
-- Branch `claude/cube-things-will-break-hb6eka`; last commit of code is the one that holds this line, pushed.
+- Branch `claude/cube-things-will-break-hb6eka`; last commit of code aeef2128c, pushed, with this summary's commit after it.
 - [PR 349](https://github.com/vzakharov/vovazakharov.com/pull/349): open, a draft, conflicting with `main`. Its description and the `Proposed squash body:` comment say what the branch now does.
 - The plan is `docs/plans/cube-things-will-break.completed.md`.
-- Preview2 serves c65998918. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there.
-- `scripts/vet.sh` failed on 28986b7d2 and 37a0ba1ca alike, on an export nobody used and on `visitors.test.ts` expecting a corner's old owner; both are put right in the commit that holds this line, and a run over that commit follows it: `gh api 'repos/vzakharov/vovazakharov.com/actions/workflows/vet.yml/runs?branch=claude/cube-things-will-break-hb6eka&per_page=1'` tells how it went.
-- `/polish` ran over everything up to 37a0ba1ca. Left alone from it: one walk shared by `tellsWhose` and `suiteOf`, there being two places alone and an early exit to lose.
-- Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490), "Your rooms" counts two rooms joined by a corner as one home (review 6544645534).
+- Preview2: aeef2128c was published to it by run 52522480775. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are "buy more" to them and to nobody else.
+- `scripts/vet.sh` over aeef2128c was running when this was written: `gh api 'repos/vzakharov/vovazakharov.com/actions/workflows/vet.yml/runs?branch=claude/cube-things-will-break-hb6eka&per_page=1'` tells how it went. Its own log says "vet OK" for its local half first, long before the runners are done.
+- `/polish` ran over everything up to 37a0ba1ca; 72187d306 and aeef2128c have not been through it, and `/finalize` runs it first.
+- Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490). The one on "Your rooms" (review 6544645534) is taken.
 - No PR subscription, no scheduled check-in, no other session running.
-- The estimate for this session: 0.5 h middle developer, 1 h middle qa, 1.5 h and 2 h senior graphics-programmer, 2 h and 6 h senior developer. Nothing was split off to a successor.
+- The estimate for this session: 0.5 h middle developer, 1 h middle qa, 1.5 h and 2 h senior graphics-programmer, 2 h and 7 h senior developer. Nothing was split off to a successor.
 
 ### Watches
 
@@ -92,7 +102,8 @@ None: this session published no artifact and watched none.
 
 ## Pointers
 
-- `src/cube/entities/world/place/model/sale.ts` — who sees which sign: `isKept`, `tellsWhose`, `lotSign`.
+- `src/cube/entities/world/place/model/sale.ts` — who sees which sign: `nextTo`, `tellsWhose`, `lotSign`.
+- `src/cube/entities/world/wall/model/suite.ts` — which rooms are one home.
 - `src/cube/entities/world/wall/model/corner.ts` — whose a corner is, `throughCorners`; `slant.ts` beside it decides it.
 - `src/cube-backend/app/live/orders.ts` — `buying`, which asks `lotSign`.
 - `src/cube-backend/app/live/live-cube.ts` — a preview's broken world can be reset.
@@ -108,7 +119,7 @@ None: this session published no artifact and watched none.
 
 ## Next step
 
-Wait for the operator's answers: should a room that opens onto somebody's bought room be kept for that owner too, and should "Your rooms" list two rooms joined by a corner as one home? Then `/finalize`, once they ask for it, which takes in the conflicts with `main`.
+Wait for the operator: nothing they asked for is left undone. Then `/finalize`, once they ask for it, which takes in the conflicts with `main`.
 
 ## Last agent turn
 
@@ -117,27 +128,15 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-The review pass only tidied code and comments. Running the full check suite on the result, and looking at the published page.
+Two real failures on the final code: the unused-code check and some test. Reading both.
 
-That last push emptied the session's summary file: my script tripped over a missing heading. Fixing it.
+The full check suite failed, and I also have to correct something I told you earlier. I said the checks on this afternoon's corner fix had come back green, but that run had failed on the same two things. I'd read only the start of its log.
 
-NHAP is now reserved for whoever owns NXOP, and the other way round. It's live on preview2: you should see "Buy more" there, while everyone else sees no sign and the server refuses to sell it to them.
+Neither is a fault in the cube, so what you see on preview2 is right:
+- **An outdated test:** it still expected a slanted corner to belong to the room diagonally across. Since the fix it belongs to the dead end beside it.
+- **A leftover export:** a helper function was still shared with the rest of the code, but nothing outside its own module uses it any more.
 
-Buy it and the two rooms count as one place, with a single plaque and one green line along the whole slanted wall. That also removes the jog you spotted in NXOP. The picture above is a local build with both rooms marked as bought, since I can't buy as you. On preview2 itself I checked that a visitor sees no sign in NHAP.
+Both are [fixed and pushed](https://github.com/vzakharov/vovazakharov.com/commit/72187d306), and the two checks that failed now pass here. The whole suite is running again, which takes about 15 minutes. I'll tell you how it ends, this time from the end of the log.
 
-- **The rule:** it covers any two rooms that share an open slanted corner. If two players already own one each, both keep theirs.
-- **Posts:** a "property of" plaque never stands on one now. It goes to the last bought of your joined rooms that has a wall for it, and a bought room with no walls and no joined neighbour gets no plaque. Posts remain only for "For sale" signs at crossroads with no walls, about 2 rooms for sale in 1,000.
-- **The arcade in NXOS is fine:** cabinets lean more the deeper the floor, and its sign is in the deep floors' own alphabet. The game is Lucky Dinosaur King, in which a night guard pecks dinosaurs with feather dusters. I regret nothing.
-
-**Links**
-- [NHAP, seen from NXOP](https://preview2.vovazakharov.com/cube#qgEHvFaE2vXa6cX5cWdk6NfUVm7_Bg)
-- [NXOP and NHAP together](https://preview2.vovazakharov.com/cube#qgHP5_ZOtPMvoP9I3WW2ZXxap4ryzg)
-- [NXAY's sign on its slanted wall](https://preview2.vovazakharov.com/cube#qgHhfCp-g1H4FCyDrupi3fwi9RQrEw)
-- [NXEV and NXEP with one plaque](https://preview2.vovazakharov.com/cube#qgGb24TXalF9i2SpCI4F8P5B4okJVA)
-
-The full check suite is still running. So far it has caught one overlong line in the proposed merge message, which I've fixed.
-
-Two questions:
-1. **Should a room that opens straight onto somebody's bought room be reserved for them too?** You mentioned NXOQ as if it already were, but once a room like that is for sale, anyone can buy it. I'd leave it that way: otherwise each purchase locks up the room next door for good, even if the owner never comes back.
-2. **Should "Your rooms" list NXOP and NHAP as one home?** Today it would show two, with two cameras hanging in the same room. I'd make it one.
+My two questions still stand: whether to reserve rooms that open straight onto somebody's bought room, and whether "Your rooms" should list NXOP and NHAP as one home.
 ```
