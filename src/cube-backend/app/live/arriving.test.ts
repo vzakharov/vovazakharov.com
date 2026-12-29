@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { TAX_WAITS } from '@/cube/shared/backend-protocol';
-import { type Room, roomKey, taxOf } from '@/cube/entities/world';
+import {
+  type InRoom,
+  priceOf,
+  type Room,
+  roomKey,
+  taxOf,
+} from '@/cube/entities/world';
 
 import {
   ANNA,
@@ -16,7 +22,7 @@ import {
   TAX,
   waited,
 } from './arriving.test-kit';
-import { deathIn, LOT, ownerOf, standing } from './world.test-kit';
+import { deathIn, LOT, MOUNT, ownerOf, standing } from './world.test-kit';
 
 /** What a new page of the same player's has paid for beginning in `room`. */
 async function comingTo(world: ReturnType<typeof standing>, room: Room) {
@@ -247,6 +253,30 @@ describe('what is free of the tax', () => {
     await anna.stand(LOT);
     await stays(world, anna, LOT);
     assert.equal(anna.balance(), had);
+  });
+
+  it('climbs for no trip to a corner of the next square that is one’s own room’s floor', async () => {
+    const world = standing();
+    const { anna } = await known(world);
+    const end: Room = { n: 7, x: 29n, y: 21n };
+    const own: Room = { ...end, y: 22n };
+    const across: Room = { ...end, x: 30n };
+    await anna.ask({ do: 'free', count: 2 * priceOf('room', 7) + 50 * TAX });
+    const buys = async (room: Room): Promise<void> => {
+      await anna.stand(room);
+      const order = { do: 'buy', room: roomKey(room), mount: MOUNT } as const;
+      assert.equal(await anna.ask(order), null);
+    };
+    await buys(end);
+    await buys(own);
+    const paying = async (spot: InRoom): Promise<number> => {
+      await stays(world, anna, FAR);
+      const had = anna.balance() ?? 0;
+      await stays(world, anna, across, across, spot);
+      return had - (anna.balance() ?? 0);
+    };
+    assert.equal(await paying({ u: 0.1, v: 0.9 }), TAX);
+    assert.ok((await paying({ u: 0.5, v: 0.5 })) > TAX);
   });
 
   it('is rising after a death, wherever that is', async () => {

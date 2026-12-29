@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
-import { type Facing, farSideOf } from '@/cube/entities/world';
+import { type Facing, farSideOf, isAcross } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
   type Aim,
@@ -14,6 +14,7 @@ import {
   type Holed,
   isCarried,
   isStanding,
+  NONE_AROUND,
   onSill,
   plantedHoled,
   plantedWalls,
@@ -146,13 +147,16 @@ export function walk(
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
-  const { isDoor } = ways;
+  const { isDoor, slants } = ways;
   /** What the room of `whose` offers the hand besides its pill and doors. */
-  const aroundAt = (whose: Player, known: Known): Around => ({
-    sign: known.signOf(whose.pose),
-    phone: phone.ringing(whose.pose, now()),
-    ...hand.around(whose, known, now() / 1000),
-  });
+  const aroundAt = (whose: Player, known: Known): Around =>
+    isAcross(slants, whose.pose)
+      ? NONE_AROUND
+      : {
+          sign: known.signOf(whose.pose),
+          phone: phone.ringing(whose.pose, now()),
+          ...hand.around(whose, known, now() / 1000),
+        };
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -189,6 +193,7 @@ export function walk(
   /** Whether `whose` hands could take a machine's stick: empty, and at nothing else. */
   const isFree = (whose: Player, aim: Aim | null): boolean =>
     aim === null &&
+    !isAcross(slants, whose.pose) &&
     phone.offHook() === null &&
     isStanding(whose) &&
     whose.match === null &&

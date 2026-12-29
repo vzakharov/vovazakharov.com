@@ -105,3 +105,42 @@ export function standsOn({ cutsOf }: Slants, at: Spotted): Room {
   const past = cutsOf(at).find(({ corner }) => isPast(at, corner));
   return past?.beyond ?? at;
 }
+
+/** Whether `at` is on another room's floor than its square's: nothing of the square's is in reach from there. */
+export const isAcross = (slants: Slants, at: Spotted): boolean =>
+  standsOn(slants, at) !== at;
+
+/**
+ * `at` told by the room whose floor it is on: for a place past a slanted wall
+ * the room behind it, `u` and `v` past that room's edges, which is where one
+ * walks to it from.
+ */
+export function onItsFloor(slants: Slants, at: Spotted): Spotted {
+  const { n, x, y } = standsOn(slants, at);
+  const [east, south] = [Number(at.x - x), Number(at.y - y)];
+  return { n, x, y, u: at.u + east, v: at.v + south };
+}
+
+/**
+ * `at` where a body can walk from: one that a slanted wall has walled in comes
+ * out in front of it, `clear` room sides off.
+ */
+export function outOfWalls<P extends Spotted>(
+  { cutsOf }: Slants,
+  at: P,
+  clear: number,
+): P {
+  const cut = cutsOf(at).find(
+    ({ corner, beyond }) => beyond === null && isPast(at, corner, clear),
+  );
+  if (cut === undefined) return at;
+  const { u, v } = CORNER_AT[cut.corner];
+  const short =
+    0.5 + clear * Math.SQRT2 - Math.abs(at.u - u) - Math.abs(at.v - v);
+  const [east, south] = [1 - 2 * u, 1 - 2 * v];
+  return {
+    ...at,
+    u: at.u + (east * short) / 2,
+    v: at.v + (south * short) / 2,
+  };
+}

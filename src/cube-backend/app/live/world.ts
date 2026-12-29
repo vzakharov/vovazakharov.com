@@ -342,7 +342,13 @@ export class World {
       const now = this.#parts.clock();
       this.#commit(() => {
         if (begunIn !== undefined)
-          arrived(this.#floor, account, was, begunIn, now);
+          arrived(
+            this.#floor,
+            account,
+            was,
+            { key: begunIn, stood: pose },
+            now,
+          );
         // An arrival is judged but once, so wherever it leads is known from now on.
         if (
           begunIn !== undefined ||

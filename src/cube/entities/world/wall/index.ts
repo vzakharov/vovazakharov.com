@@ -4,6 +4,7 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { type Gap, gapsOf } from './model/areas';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Corner,
@@ -14,7 +15,10 @@ export {
   type Half,
   halfAt,
   HALVES,
+  isAcross,
   isPast,
+  onItsFloor,
+  outOfWalls,
   roomAcross,
   SIDE_MIDDLE,
   type Slanted,

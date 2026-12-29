@@ -18,7 +18,7 @@ import {
 import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import { eyeOf } from '../../others';
-import type { Start } from './start';
+import { type Start, walkable } from './start';
 
 /** The rooms along either axis an address written as somebody left may be off from where they did. */
 const LAGS = 1n;
@@ -63,13 +63,13 @@ export const carriedTo = (room: Room): Start => ({
 
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
-  const pose = eyeOf(death.pose);
+  const pose = walkable(eyeOf(death.pose));
   return { ...carriedTo(pose), pose, resumable: false };
 }
 
 /** A walk on from `left`, somebody's place in the world, on their feet. */
 function onFrom(left: Location): Start {
-  const pose = { ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 };
+  const pose = walkable({ ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 });
   return { ...carriedTo(pose), pose };
 }
 

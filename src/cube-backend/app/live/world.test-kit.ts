@@ -18,6 +18,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import {
   type Gifted,
+  type InRoom,
   type Left,
   priceOf,
   type Room,
@@ -143,10 +144,13 @@ function pageOn(join: World['join']) {
       const watched = { pose: within(room), watch: [roomKey(room)], ask: asks };
       await guest.hear(JSON.stringify(watched));
     },
-    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`. */
-    arrive: async (room: Room, begunIn = room): Promise<void> =>
+    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`, in its middle or at `spot`. */
+    arrive: async (room: Room, begunIn = room, spot?: InRoom): Promise<void> =>
       guest.hear(
-        JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
+        JSON.stringify({
+          pose: { ...within(room), ...spot },
+          arrived: roomKey(begunIn),
+        }),
       ),
     /** Has its player do something at an arcade machine. */
     sit: async (said: Seating): Promise<void> =>
@@ -335,7 +339,7 @@ export async function burning(id: string, parts?: Standing) {
 
 /** The planted world's one room for sale on floor 2, and the board it is sold by. */
 export const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
+export const MOUNT: SignMount = {
   at: { u: 1, v: 0.5 },
   facing: { u: -1, v: 0 },
   onPost: false,

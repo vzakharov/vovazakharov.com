@@ -1,13 +1,16 @@
+import { BODY_RADIUS } from '@/cube/shared/lib/body';
 import {
   arrivedOn,
   decodeAddress,
   encodeAddress,
   floorsOf,
   type Hatched,
+  outOfWalls,
   planted,
+  type Pose,
   type Posed,
 } from '@/cube/entities/world';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';
@@ -47,6 +50,10 @@ export type Start = Posed &
     resumable: boolean;
     isArrival?: true;
   };
+
+/** `pose`, out of the corner a slanted wall has closed since somebody last stood there. */
+export const walkable = (pose: Pose): Pose =>
+  outOfWalls(plantedWalls.slants, pose, BODY_RADIUS);
 
 /** Whether a script opened the page, by the URL. */
 export const isScripted = (): boolean =>
@@ -98,7 +105,7 @@ export async function startOf(
   if (address === null) return null;
   const { at, ...fallen } = address;
   return {
-    pose: { ...at, eyeAbove: EYE_HEIGHT, scale: 1 },
+    pose: walkable({ ...at, eyeAbove: EYE_HEIGHT, scale: 1 }),
     ...fallen,
     resumable: true,
     ashore: null,
