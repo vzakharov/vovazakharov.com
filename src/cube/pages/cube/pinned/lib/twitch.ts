@@ -50,10 +50,7 @@ const STRENGTHS = [
 /** How many frames there are of each, numbered on from one to the next. */
 const FRAMES_EACH = 4;
 
-/**
- * When and how a drawing cries: for `seconds`, twitching all through them. It
- * is told of before it begins, as making it takes a while.
- */
+/** A drawing's cry, told of before it begins, as making its sound takes a while. */
 type Given = Sounded & Timed;
 
 /** A cry, and where it comes from. */

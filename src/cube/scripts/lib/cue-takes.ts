@@ -58,7 +58,7 @@ const cries = (): Take[] =>
     return { name: `cry-${String(nth + 1)}`, samples, takenAt: VOICE_RATE };
   });
 
-/** Every new cue at its mix level, three seeds each, the waking groan and the cries. */
+/** Every cue at its mix level, three seeds each, the waking groan and the cries. */
 export function cueTakes(): Take[] {
   const cues = CUES.flatMap(([name, cue]) =>
     [1, 2, 3].map((seed) => {

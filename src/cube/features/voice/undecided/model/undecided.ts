@@ -62,11 +62,10 @@ const WIDTHS = [90, 110, 150, 210, 280] as const;
 
 /**
  * The cry of something shut in that has yet to settle what it is, `seconds`
- * long and made at `rate`: a gasp, then a heave against what holds it, the
- * mouth forced open as it strains, choked or giving out, and another from
- * higher up. It always comes out of a throat, but what size of one, how high
- * and what is wrong with it is rolled from `seed`, and over each heave turns
- * into something else; and at times there are more folds in it than a pair.
+ * long and made at `rate`: heave after heave against what holds it, a gasp
+ * before each. The throat it comes out of is rolled from `seed`, its size, its
+ * pitch and what is wrong with it, and turns into another over each heave; at
+ * times several pairs of folds sound in it at once.
  */
 export function undecided(
   seed: number,

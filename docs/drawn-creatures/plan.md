@@ -66,13 +66,12 @@ scribbles of their own.
 
 - **A clock on the wall of every restroom**, drawn on or not, each with looks of
   its own: round or square, its case, dial, marks and hands rolled. A dial has
-  twelve hours and does not say which of the two eights it shows, and nothing on
-  it hints that it matters: the player tells evening from morning by what the
-  drawing does. One in six is digital and says 19:42 outright. It runs between
-  10 and 32 times too fast, each restroom's at its own rate and from its own
-  hour: a day of it takes 46 to 144 minutes, and its second hand goes round
-  every few seconds. Some go backwards, one in seven on floor 20 and every other
-  one at the bottom, and their nights come from the far end.
+  twelve hours, so the player tells evening from morning by what the drawing
+  does. One in six is digital and says 19:42 outright. It runs between 10 and 32
+  times too fast, each restroom's at its own rate and from its own hour: a day
+  of it takes 46 to 144 minutes, and its second hand goes round every few
+  seconds. Some go backwards, one in seven on floor 20 and every other one at
+  the bottom, and their nights come from the far end.
 - **A restroom may be behind any door.** One dead end in a hundred is one,
   whatever the floor, so that about one room in 470 is. The first four floors
   have none, being small, and the fifth has one.
@@ -174,12 +173,13 @@ Everything of the above that needs no creature.
   `evening`, `fit`, `leaving`. `scripts/lib/cube-page.ts` is its staging.
   `pnpm sound:cube --only cues` renders six cries to listen to.
 
-**To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan,
-which had the game code below built before any creature and in more detail, is
-`git show bdd9f69d7:docs/plans/cube-drawn-beings.paused.md`. The commit that
-completes the plan `git rm -r`s `docs/drawn-creatures/`; a session pausing it
-again before a merge runs `/shelve drawn-creatures` first, since the taken plan
-sits under `docs/plans/` again.
+**To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan
+goes into more detail on the game code, which it has built before any creature:
+`git show bdd9f69d7:docs/plans/cube-drawn-beings.paused.md`, once
+`git fetch origin refs/pull/335/head` has brought that commit in. The commit
+that completes the plan `git rm -r`s `docs/drawn-creatures/`; a session pausing
+it again before a merge runs `/shelve drawn-creatures` first, since the taken
+plan sits under `docs/plans/` again.
 
 ## Rest of the elephant
 
@@ -286,7 +286,7 @@ What its text holds besides:
 
 ### Whom a creature may kill
 
-**The one requirement that stays code.** The first session that makes a deadly
+**The one requirement that code holds.** The first session that makes a deadly
 creature builds the check and its test before the creature: what a creature is
 handed to kill with has its maker already filled in, so that it has no way to
 name anybody else, and does nothing by day, for a drawing with a `fate`, or a
@@ -334,5 +334,4 @@ whole prompt and a fresh session each time.
   is cut out of the first one and proved by the second; cut before either, it
   would be a guess that every creature then has to fit.
 - **Not merged with the mannequins' code**: theirs is a life on the server that
-  senses and chases, where a creature's night is computed from the clock. No way
-  of killing is shared, nor offered to a creature as a helper.
+  senses and chases, where a creature's night is computed from the clock.

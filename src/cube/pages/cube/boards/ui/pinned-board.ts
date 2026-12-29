@@ -30,8 +30,8 @@ type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
 /**
  * The drawings the world has hung in the restrooms of `clocks`, each at its
  * room's spot of `pins` and as restless as its clock has it, as the eye at
- * `pose` sees them, packed by `paper`, and what is heard of them: one the page
- * has not got yet hangs once it has.
+ * `pose` sees them, packed by `paper`, and their cries. One the page has not got
+ * yet hangs, and cries, once it has.
  */
 export function pinnedAt(
   pose: Pose,
