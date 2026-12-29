@@ -3,24 +3,27 @@ Proposed squash body:
 ```
 A drawing pinned in one of the cube's restrooms hung there and did
 nothing, though the sheet promises that something in it wants out. Now
-each restroom has nights of its own, and what is drawn twitches and
-cries through them. It does not get out yet: the creatures, and the
-runbook by which a Claude session makes one of each drawing, wait on
-the shelf in docs/drawn-creatures.
+each restroom has nights of its own, and what is drawn cries through
+them. It does not get out yet: the creatures, and the runbook by which
+a Claude session makes one of each drawing, wait on the shelf in
+docs/drawn-creatures.
 
 Every restroom has a clock on its wall that runs 10 to 32 times too
 fast, at its own rate, from its own hour and with looks of its own.
 Some run backwards, the more often the deeper the floor. From two hours
-before nightfall by that clock until dawn the lines of a pinned drawing
-jerk in fits, and out of it comes a voice that has not settled whose it
-is: synthesized anew each time, out of a throat that keeps changing,
-and the same for everybody in the room.
+before nightfall by that clock until dawn a pinned drawing cries in a
+voice that has not settled whose it is: synthesized anew each time, out
+of a throat that keeps changing, dulled by the paper, and the same for
+everybody who hears it, through a shut door too. While it cries its
+lines jerk, the sheet is pushed out from behind and the lamps falter.
 
 Restrooms used to be found only in schools, pools, metros and their
 like. Now one dead end in a hundred is one on every floor, and the
-first four floors, being small, have none. The server moves drawings
-already pinned to the nearest restroom of their floor, and no room
-anybody owns has become one.
+first four floors, being small, have none. A restroom's door has a
+small toilet on its number plate, and the map shows every restroom
+whose door you have opened. The server moves drawings already pinned to
+the nearest restroom of their floor, and no room anybody owns has
+become one. A lipstick lies by one mirror in a hundred, not in seven.
 
 A pinned drawing can be retired, hidden or redrawn by a signed request,
 from a script or a GitHub workflow, and open pages follow with no
