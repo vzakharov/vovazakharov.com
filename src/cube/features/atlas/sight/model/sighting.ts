@@ -93,14 +93,11 @@ export function sighted(
   const halves = memo<readonly [boolean, boolean]>();
   /** Takes in the room whose floor a line of sight comes to at `at` in `square`. */
   const take = (square: Square, at: InRoom): void => {
-    const past = cutPast(cutsIn(square), at);
-    const [east, south] = square;
-    const off = past === undefined ? null : CORNER_AT[past.corner];
-    const own =
-      off === null
-        ? square
-        : ([east + 2 * off.u - 1, south + 2 * off.v - 1] as const);
-    rooms.set(keyOf(own), cellAt(own));
+    const beyond = cutPast(cutsIn(square), at)?.beyond;
+    const own: Square = beyond
+      ? [Number(beyond.x - x), Number(beyond.y - y)]
+      : square;
+    rooms.set(keyOf(own), beyond ?? cellAt(own));
   };
   /** The wall on `side` of `square`, and the key it is held by. */
   const wallOn = (

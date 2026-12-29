@@ -58,10 +58,12 @@ const placeAt = ({ isEast }: DoorWall, half: Half): Corner => {
  *
  * A room of such a run is cut across the corner between its two closed sides.
  * Where the two rooms beside a third are both cut and in line, the line runs
- * on across that room's corner too, which goes to the passage. A cut corner
- * that no wall but its own two reaches goes to the room behind it. The halves
- * of the walls round a corner that changed hands are gone, and so is the half
- * that would be left standing with nothing at its end.
+ * on across that room's corner too. No room is cut across more than one. A
+ * corner so crossed, and one that no wall but its own two reaches, is open to
+ * both the rooms beside it, and goes to one of them for a part of its own
+ * floor: to a dead end, or else to the first of them clockwise. The halves of
+ * the walls round a corner that changed hands are gone, and so is the half that
+ * would be left standing with nothing at its end.
  *
  * What becomes of a point is decided by the four rooms that meet there, and of
  * those rooms by the rooms round them, so a floor of any size is asked about
@@ -117,6 +119,16 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
   const isWalled = (point: Room, corner: Corner): boolean =>
     isShut(roomAround(point, corner), corner);
 
+  const isDeadEnd = (room: Room): boolean =>
+    CORNERS.filter((side) => isShut(room, side)).length === 3;
+
+  /** The room beside the one whose `corner` is at `point` that takes the corner. */
+  const takerAt = (point: Room, corner: Corner): Room => {
+    const next = roomAround(point, turnedCorner(corner, 1));
+    const last = roomAround(point, turnedCorner(corner, 3));
+    return isDeadEnd(last) && !isDeadEnd(next) ? last : next;
+  };
+
   const metAt = (point: Room): Met =>
     points(roomKey(point), () => {
       const cutHere = CORNERS.map((corner) =>
@@ -139,9 +151,7 @@ export function slantsOf(walls: Walls, { hasDoor, isRestroom }: Kept): Slants {
           [1, 2].every((on) => !isWalled(point, turnedCorner(corner, on)));
         cuts.set(corner, {
           corner,
-          beyond: changesHands
-            ? roomAround(point, turnedCorner(corner, 2))
-            : null,
+          beyond: changesHands ? takerAt(point, corner) : null,
         });
         if (changesHands) gone.add(corner).add(turnedCorner(corner, 3));
       }

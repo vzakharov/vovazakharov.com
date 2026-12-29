@@ -177,12 +177,12 @@ describe('what one look takes in of a floor', () => {
 
   describe('where a slanted wall opened the corner behind it', () => {
     // (0,0) opens south to (0,1), and that east to (1,1). The corner of (1,0)
-    // in the crook of them is (0,1)'s, and the walls that met there are gone.
+    // in the crook of them is (1,1)'s, and the walls that met there are gone.
     const gone = new Set(['0/0/e/1', '1/0/s/0']);
     const slants: Slants = {
       cutsOf: ({ n, x, y }) =>
         x === 1n && y === 0n
-          ? [{ corner: 1, beyond: { n, x: 0n, y: 1n } }]
+          ? [{ corner: 1, beyond: { n, x: 1n, y: 1n } }]
           : [],
       stands: (wall, half) =>
         !gone.has(`${wallNames([wall]).join('/')}/${String(half)}`),
@@ -194,7 +194,7 @@ describe('what one look takes in of a floor', () => {
     it('sees through where the walls are gone, into the rooms round it', () => {
       const seen = look(eye(0n, 0n, Math.atan(0.6)));
       assert.deepEqual(seen, {
-        rooms: ['0/0', '0/1', '1/1'],
+        rooms: ['0/0', '1/1'],
         sides: ['0/0/e', '1/0/s', '1/1/e'],
         crossed: [],
       });
@@ -202,7 +202,7 @@ describe('what one look takes in of a floor', () => {
 
     it('sees the slanted wall there, and nothing of its room', () => {
       const seen = look(eye(0n, 0n, -Math.atan(0.2), 0.9));
-      assert.deepEqual(seen.rooms, ['0/0', '0/1']);
+      assert.deepEqual(seen.rooms, ['0/0', '1/1']);
       assert.deepEqual(seen.sides, ['0/0/e', '1/0/s']);
     });
 
@@ -212,7 +212,7 @@ describe('what one look takes in of a floor', () => {
 
     it('is in the room that has the corner, standing there', () => {
       const pose = { ...eye(1n, 0n, EAST, 0.9), u: 0.1 };
-      assert.deepEqual(look(pose).rooms, ['0/1']);
+      assert.deepEqual(look(pose).rooms, ['1/1']);
     });
   });
 

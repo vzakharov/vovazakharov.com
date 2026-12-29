@@ -21,7 +21,7 @@ fn joinsBeside(joined: u32, side: u32, end: u32) -> bool {
 }
 
 /// Whether the floor across corner \`corner\` of the point's room is of its
-/// suite: past the slanted wall there, its own or of the room across.
+/// suite: past the room's own slanted wall there, or in the room across.
 fn joinsAcross(joined: u32, corner: u32) -> bool {
   return extractBits(joined, corner + 8u, 1u) == 1u;
 }
@@ -29,24 +29,11 @@ fn joinsAcross(joined: u32, corner: u32) -> bool {
 /// Metres from the point to where the suite of its room ends, \`joined\` saying,
 /// by joinsBeside and joinsAcross, what of the floor around the room is of it.
 fn toEnd(s: Surf, joined: u32) -> f32 {
+  if (any(s.square != vec2i(0))) {
+    return toEndPast(s, joined);
+  }
   let away = toSides(s);
   var near = ROOM.x;
-  if (any(s.square != vec2i(0))) {
-    // Between the two rooms beside a corner, a slanted wall at its back.
-    let past = cornerToward(vec2f(s.square));
-    let back = cornerToward(-vec2f(s.square));
-    let next = (past + 1u) & 3u;
-    if (!joinsBeside(joined, past, u32(cornerAt(past, 1u) == past))) {
-      near = min(near, away[(back + 1u) & 3u]);
-    }
-    if (!joinsBeside(joined, next, u32(cornerAt(next, 1u) == past))) {
-      near = min(near, away[back]);
-    }
-    if (!joinsAcross(joined, past)) {
-      near = min(near, toSlant(s, s.square, back));
-    }
-    return near;
-  }
   // The corners by which the suite goes on both ways.
   var turning = 15u;
   for (var side = 0u; side < 4u; side++) {
@@ -65,6 +52,13 @@ fn toEnd(s: Surf, joined: u32) -> f32 {
     if (isFirst || isSecond) {
       near = min(near, toHalves(s, side, isFirst, isSecond));
     }
+    // A square half the suite's has its slanted wall between the halves, and
+    // the end goes on along it.
+    let isWhole = !slantStands(s, first) && !slantStands(s, second);
+    if (endsFirst != endsSecond && isWhole) {
+      let beside = wayOut(side);
+      near = min(near, toSlant(s, beside, cutCorner(s, beside)));
+    }
   }
   for (var corner = 0u; corner < 4u; corner++) {
     if (joinsAcross(joined, corner)) {
@@ -72,9 +66,32 @@ fn toEnd(s: Surf, joined: u32) -> f32 {
     }
     if (slantStands(s, corner)) {
       near = min(near, toSlant(s, s.square, corner));
-    } else if (extractBits(turning, corner, 1u) == 1u && !goesPast(s, corner)) {
+    } else if (extractBits(turning, corner, 1u) == 1u) {
       near = min(near, max(away[corner], away[(corner + 1u) & 3u]));
     }
+  }
+  return near;
+}
+
+/// \`toEnd\` for a point its room has behind the slanted wall of a room beside.
+fn toEndPast(s: Surf, joined: u32) -> f32 {
+  let away = toSides(s);
+  let corner = cutCorner(s, s.square);
+  // The point's square has its own room through side \`back\`, and another
+  // through the one other side at that corner, \`on\`, which the room has too.
+  let back = givenThrough(s, s.square);
+  let on = select(corner, (corner + 1u) & 3u, back == corner);
+  let side = back ^ 2u;
+  let end = u32(cornerAt(back, 1u) == corner);
+  let past = cornerAt(side, end);
+  var near = ROOM.x;
+  if (!joinsBeside(joined, side, 1u - end)) {
+    near = toSlant(s, s.square, corner);
+  }
+  if (!joinsAcross(joined, past)) {
+    near = min(near, away[on]);
+  } else if (!joinsBeside(joined, on, u32(cornerAt(on, 1u) == past))) {
+    near = min(near, max(away[on], away[back]));
   }
   return near;
 }

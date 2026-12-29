@@ -52,7 +52,7 @@ describe('rooms lit whole', () => {
     assert.deepEqual(squaresIn(rooms, 'seen'), [beside]);
   });
 
-  it('end at a slanted wall, and go on behind one of the room across the corner', () => {
+  it('end at a slanted wall, and go on behind one across a corner of the room beside', () => {
     const joined: readonly Side[] = [
       [0, 0, 'east'],
       [1, 0, 'south'],
@@ -72,7 +72,7 @@ describe('rooms lit whole', () => {
     );
     const corners = (trod: Trod) =>
       squaresIn(rooms, trod).map((shape) => outlineOf(shape).length);
-    assert.deepEqual(corners('walked'), [4, 3, 4, 4]);
+    assert.deepEqual(corners('walked'), [4, 4, 4, 3]);
     const long = [...seamsIn(rooms)].map(({ width, height }) =>
       Math.max(width, height),
     );

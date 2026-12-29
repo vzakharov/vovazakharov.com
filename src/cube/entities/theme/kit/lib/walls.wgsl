@@ -9,10 +9,7 @@ const NO_WALL = 9.0;
 /// Whether a slanted wall runs across corner `corner` of the point's square,
 /// with the point before it.
 fn slantStands(s: Surf, corner: u32) -> bool {
-  if (any(s.square != vec2i(0))) {
-    return corner == cornerToward(-vec2f(s.square));
-  }
-  return isCutAt(s, vec2i(0), corner);
+  return isCutAt(s, s.square, corner);
 }
 
 /// The corner of a square at an end of its side `side`: the north or west one

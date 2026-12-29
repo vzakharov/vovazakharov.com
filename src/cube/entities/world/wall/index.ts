@@ -14,7 +14,6 @@ export {
   type Cut,
   cutOn,
   cutPast,
-  goesPast,
   type Half,
   halfAt,
   HALVES,

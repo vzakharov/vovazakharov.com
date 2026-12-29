@@ -1,12 +1,11 @@
 import {
   type Cell,
   type Corner,
-  CORNER_AT,
   CORNERS,
-  goesPast,
   type Room,
-  roomAcross,
+  roomKey,
   type Slants,
+  stepped,
   STEPS,
   turnedCorner,
   wallAcross,
@@ -22,7 +21,7 @@ export type AcrossCorner = WithCorner & { joins: readonly [string, string] };
 export type Aslant = {
   /** The corners of its own square they cut off, and whether all is walled in there. */
   less: ReadonlyArray<AcrossCorner & { isSealed: boolean }>;
-  /** The corners they add to it, each of the square with the key `of`, so many rooms `east` and `south`. */
+  /** The corners they add to it, each of the square beside it with the key `of`, so many rooms `east` and `south`. */
   more: ReadonlyArray<
     AcrossCorner & { of: string } & Record<'east' | 'south', number>
   >;
@@ -46,19 +45,19 @@ export const aslantBy = (slants: Slants, room: Room): Aslant => ({
     ...cutAt(room, corner),
     isSealed: beyond === null,
   })),
-  more: CORNERS.flatMap((corner) => {
-    const square = roomAcross(room, corner);
-    const there = turnedCorner(corner, 2);
-    const { u, v } = CORNER_AT[corner];
-    return goesPast(slants, room, corner)
-      ? [
-          {
-            ...cutAt(square, there),
-            of: placeOf(square),
-            east: 2 * u - 1,
-            south: 2 * v - 1,
-          },
-        ]
-      : [];
+  more: CORNERS.flatMap((side) => {
+    const [east, south] = STEPS[side];
+    const square = stepped(room, STEPS[side]);
+    return slants
+      .cutsOf(square)
+      .filter(
+        ({ beyond }) => beyond !== null && roomKey(beyond) === roomKey(room),
+      )
+      .map(({ corner }) => ({
+        ...cutAt(square, corner),
+        of: placeOf(square),
+        east,
+        south,
+      }));
   }),
 });

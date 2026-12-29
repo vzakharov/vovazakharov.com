@@ -52,7 +52,7 @@ describe('wallsBetween on a floor with slanted walls', () => {
       ...STRAIGHT,
       cutsOf: ({ x, y }) =>
         x === 10n && y === 10n
-          ? [{ corner: 0, beyond: { n: 13, x: 11n, y: 11n } }]
+          ? [{ corner: 0, beyond: { n: 13, x: 11n, y: 10n } }]
           : [],
       stands: ({ x, y, isEast }, half) =>
         !(isEast && x === 10n && y === 10n && half === 1),

@@ -212,7 +212,6 @@ export {
   fromOtherSide,
   type Gap,
   gapsOf,
-  goesPast,
   type Half,
   halfAt,
   HALVES,

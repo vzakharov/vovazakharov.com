@@ -132,7 +132,7 @@ fn spilled(s: Surf) -> vec3f {
     // The four corners, too, are numbered 0 to 3.
     let away = toSlant(s, s.square, side);
     if (away < 1.2 && slantStands(s, side)) {
-      let corner = select(side, cornerToward(vec2f(s.square)), past);
+      let corner = select(side, side ^ 2u, past);
       let door = nearestDoor(0.5 * ROOM.x + alongSlant(s.p.xz, side));
       sum += spilledFrom(s, 4u + corner, door, away);
     }

@@ -1,8 +1,8 @@
-import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, Lens, inRoom};
+import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, matte, polished, glowing, embossed, Lens, inRoom, NO_CORNER};
 import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, cellHash, valueNoise, fbm, worley};
 import package::cube::entities::theme::kit::lib::finish::{band, plaster, carpet, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
-import package::cube::entities::theme::kit::lib::light::{Lamps, roomLight, lampLevel, reaches, IN_THE_OPEN, placeOf};
+import package::cube::entities::theme::kit::lib::light::{Lamps, roomLight, lampLevel, reaches, placeOf};
 import package::cube::entities::theme::dwelling::household::lib::household::{boxAway, within, wrapped, fromLamp, burning, halfDrop};
 import package::cube::entities::theme::kit::lib::grade::{haze, tonemap, through, grain, vignette};
 
@@ -80,7 +80,7 @@ fn nightLight(s: Surf, normal: vec3f) -> vec3f {
       let to = lamp - at;
       let h2 = dot(to.xz, to.xz);
       let span = 1.0 - h2 * h2 / (ROOM.x * ROOM.x * ROOM.x * ROOM.x);
-      if (span <= 0.0 || !reaches(s, by, to.xz, IN_THE_OPEN)) {
+      if (span <= 0.0 || !reaches(s, by, to.xz, NO_CORNER)) {
         continue;
       }
       let place = placeOf(s, by);

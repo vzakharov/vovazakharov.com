@@ -1,14 +1,14 @@
-import { sidesBy } from '@/cube/shared/lib/sides';
 import type { WallsAround } from '@/cube/entities/theme';
 import {
-  cutOn,
   type DoorWall,
-  goesPast,
   type Half,
   type Laid,
   opens,
   type Room,
+  roomKey,
+  stepped,
   STEPS,
+  turnedCorner,
 } from '@/cube/entities/world';
 
 /** The room `east` and `south` rooms from `room`, on its floor or off it. */
@@ -29,10 +29,17 @@ export function wallsAbout(room: Room, walls: Laid): WallsAround {
       isWall({ ...roomBy(room, by, down), isEast: true }, half),
     standsSouth: (by, down, half) =>
       isWall({ ...roomBy(room, by, down), isEast: false }, half),
-    cuts: (by, down) => {
-      const cuts = cutsOf(roomBy(room, by, down));
-      return sidesBy((corner) => cutOn(cuts, corner) !== undefined);
+    slant: (by, down) => {
+      const at = roomBy(room, by, down);
+      const [cut] = cutsOf(at);
+      if (cut === undefined) return null;
+      const { corner, beyond } = cut;
+      if (beyond === null) return { corner, givenThrough: null };
+      const isFirst = roomKey(beyond) === roomKey(stepped(at, STEPS[corner]));
+      return {
+        corner,
+        givenThrough: isFirst ? corner : turnedCorner(corner, 1),
+      };
     },
-    past: sidesBy((corner) => goesPast(walls.slants, room, corner)),
   };
 }

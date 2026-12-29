@@ -83,7 +83,7 @@ fn nightLight(s: Surf, normal: vec3f) -> vec3f {
       let to = lamp - at;
       let h2 = dot(to.xz, to.xz);
       let span = 1.0 - h2 * h2 / (ROOM.x * ROOM.x * ROOM.x * ROOM.x);
-      if (span <= 0.0 || !reaches(s, by, to.xz, IN_THE_OPEN)) {
+      if (span <= 0.0 || !reaches(s, by, to.xz, NO_CORNER)) {
         continue;
       }
       let place = placeOf(s, by);

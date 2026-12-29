@@ -3,10 +3,18 @@ import { describe, it } from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
 
 import { maze } from '../../maze';
-import { cellsFrom, type Room, roomKey, STEPS, wallAcross } from '../../room';
+import {
+  cellsFrom,
+  type Room,
+  roomKey,
+  stepped,
+  STEPS,
+  wallAcross,
+} from '../../room';
 import {
   cornerPoint,
   CORNERS,
+  halfAt,
   HALVES,
   roomAcross,
   type Slants,
@@ -17,6 +25,7 @@ import { holeQuarter, quarterAt, under } from './hole';
 import { planted } from './planted';
 import { seals } from './seals';
 import { SLANTS_TOLD_BY, slantsOf } from './slant';
+import { opens } from './walls';
 import { pathWalls } from './walls.test-kit';
 
 /** A room `east` and `south` of one far from the edges of its floor. */
@@ -50,8 +59,8 @@ describe('slantsOf', () => {
 
   it('runs the line on across the corner of the room between two bends', () => {
     const { cutsOf, stands, isBare } = slanted([STAIRS]);
-    assert.deepEqual(cutsOf(at(2, 1)), [{ corner: 1, beyond: at(1, 2) }]);
-    assert.deepEqual(cutsOf(at(0, 2)), [{ corner: 3, beyond: at(1, 1) }]);
+    assert.deepEqual(cutsOf(at(2, 1)), [{ corner: 1, beyond: at(2, 2) }]);
+    assert.deepEqual(cutsOf(at(0, 2)), [{ corner: 3, beyond: at(0, 1) }]);
     const west = wallAcross(at(2, 1), STEPS[2]);
     assert.equal(stands(west, 0), true);
     assert.equal(stands(west, 1), false);
@@ -93,13 +102,19 @@ describe('slantsOf', () => {
     assert.equal(cutsOf(at(1, 1)).length, 1);
   });
 
-  it('gives a closed corner that no other wall reaches to the room behind it', () => {
+  it('gives a closed corner that no other wall reaches to a room beside it', () => {
     const behind = [at(1, 0), at(2, 0), at(2, 1)];
     const { cutsOf, stands, isBare } = slanted([STAIRS, behind]);
-    assert.deepEqual(cutsOf(at(1, 1)), [{ corner: 3, beyond: at(2, 0) }]);
+    assert.deepEqual(cutsOf(at(1, 1)), [{ corner: 3, beyond: at(1, 0) }]);
     assert.equal(stands(wallAcross(at(1, 1), STEPS[3]), 1), false);
     assert.equal(stands(wallAcross(at(1, 1), STEPS[0]), 0), false);
     assert.equal(isBare(cornerPoint(at(1, 1), 3)), true);
+  });
+
+  it('gives it to the dead end of the two', () => {
+    const behind = [at(1, -1), at(1, 0), at(2, 0), at(2, 1)];
+    const { cutsOf } = slanted([STAIRS, behind]);
+    assert.deepEqual(cutsOf(at(1, 1)), [{ corner: 3, beyond: at(2, 1) }]);
   });
 
   it('leaves no half wall with a free end', () => {
@@ -132,6 +147,8 @@ describe('the planted maze’s slants', () => {
   const { cutsOf, stands, isBare } = walls.slants;
   const rooms = PATCHES.flat();
   const cut = rooms.filter((room) => cutsOf(room).length > 0);
+  const isDeadEnd = (room: Room): boolean =>
+    STEPS.filter((step) => opens(walls, room, step)).length === 1;
 
   it('are on every floor with room for them', () => {
     for (const patch of PATCHES)
@@ -152,8 +169,8 @@ describe('the planted maze’s slants', () => {
           for (const half of HALVES) assert.ok(stands(wall, half));
   });
 
-  it('leave a corner whole in every room', () => {
-    for (const room of cut) assert.ok(cutsOf(room).length < CORNERS.length);
+  it('are one to a room at the most', () => {
+    for (const room of cut) assert.equal(cutsOf(room).length, 1);
   });
 
   it('are told by the rooms a few round a room and no more', () => {
@@ -195,14 +212,23 @@ describe('the planted maze’s slants', () => {
     assert.equal(Math.max(...reached), SLANTS_TOLD_BY);
   });
 
-  it('give a corner to a room that opens onto it', () => {
+  it('give a corner to a room open to it along a side, a dead end before any other', () => {
     for (const room of cut)
       for (const { corner, beyond } of cutsOf(room)) {
         if (beyond === null) continue;
         assert.equal(isBare(cornerPoint(room, corner)), true);
-        const back = turnedCorner(corner, 2);
-        assert.equal(roomKey(roomAcross(beyond, back)), roomKey(room));
-        assert.ok(cutsOf(beyond).every((one) => one.corner !== back));
+        const sides = [corner, turnedCorner(corner, 1)];
+        const beside = sides.map((side) => stepped(room, STEPS[side]));
+        assert.ok(beside.some(isOne(beyond)));
+        assert.equal(
+          isDeadEnd(beyond),
+          beside.some((one) => isDeadEnd(one)),
+        );
+        for (const side of sides)
+          assert.equal(
+            stands(wallAcross(room, STEPS[side]), halfAt(side, corner)),
+            false,
+          );
       }
   });
 

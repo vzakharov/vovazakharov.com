@@ -81,7 +81,7 @@ export function pack(
       seed,
       flags,
       wallBits,
-      cutBits,
+      slantBits,
       cell,
     } = lookOf(room);
     const kind = SURFACES.indexOf(surface);
@@ -110,7 +110,7 @@ export function pack(
       words[at + AT.seed] = seed;
       words[at + AT.flags] = flags;
       words[at + AT.walls] = wallBits;
-      words[at + AT.around] = cutBits;
+      words[at + AT.around] = slantBits;
       words[at + AT.paint] = paint ?? 0;
       words[at + AT.cell] = cell;
       at += VERTEX_WORDS;

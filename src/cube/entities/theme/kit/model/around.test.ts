@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Sides } from '@/cube/shared/lib/sides';
-
 import { NINE_ROOMS, type WallsAround, wallWords } from './around';
-
-const NONE: Sides = [false, false, false, false];
-const ALL: Sides = [true, true, true, true];
 
 const OPEN: WallsAround = {
   standsEast: () => false,
   standsSouth: () => false,
-  cuts: () => NONE,
-  past: NONE,
+  slant: () => null,
 };
 
 /** The words of rooms with no wall about them but what `over` says. */
@@ -26,11 +20,14 @@ const eastBits = (...which: Parameters<WallsAround['standsEast']>) =>
 const southBits = (...which: Parameters<WallsAround['standsSouth']>) =>
   wordsOf({ standsSouth: (...at) => String(at) === String(which) }).wallBits;
 
-/** The word of rooms among which one is cut across all its corners. */
-const cutBitsOf = (which: readonly [number, number]) =>
+/** The words of rooms among which one has `slant`. */
+const slantedAt = (
+  which: readonly [number, number],
+  slant: ReturnType<WallsAround['slant']>,
+) =>
   wordsOf({
-    cuts: (...at) => (String(at) === String(which) ? ALL : NONE),
-  }).cutBits;
+    slant: (...at) => (String(at) === String(which) ? slant : null),
+  });
 
 describe('NINE_ROOMS', () => {
   it('runs row by row from the north-west room, the room itself fifth', () => {
@@ -43,17 +40,16 @@ describe('NINE_ROOMS', () => {
 
 describe('wallWords', () => {
   it('has nothing to tell of rooms with no wall about them', () => {
-    assert.deepEqual(wordsOf({}), { wallBits: 0, cutBits: 0 });
+    assert.deepEqual(wordsOf({}), { wallBits: 0, slantBits: 0 });
   });
 
-  it('fills both words with walls everywhere, unsigned', () => {
+  it('has walls and slants everywhere side by side, unsigned', () => {
     const full = wallWords({
       standsEast: () => true,
       standsSouth: () => true,
-      cuts: () => ALL,
-      past: ALL,
+      slant: () => ({ corner: 3, givenThrough: 0 }),
     });
-    assert.deepEqual(full, { wallBits: 2 ** 32 - 1, cutBits: 2 ** 32 - 1 });
+    assert.deepEqual(full, { wallBits: 2 ** 28 - 1, slantBits: 2 ** 32 - 1 });
   });
 
   it('counts the halves of a line from the north of the row before', () => {
@@ -70,23 +66,27 @@ describe('wallWords', () => {
     assert.equal(southBits(1, 0, 1), 2 ** 23);
   });
 
-  it('tells the room’s own cut corners from those its floor goes past', () => {
-    const own = wordsOf({
-      cuts: (east, south) =>
-        east === 0 && south === 0 ? [true, false, false, false] : NONE,
-    });
-    assert.deepEqual(own, { wallBits: 2 ** 24, cutBits: 0 });
-    assert.deepEqual(wordsOf({ past: [false, true, false, false] }), {
-      wallBits: 2 ** 29,
-      cutBits: 0,
-    });
+  it('tells a slant by its corner and by who has the floor behind it', () => {
+    const own = (slant: ReturnType<WallsAround['slant']>) => {
+      const { wallBits, slantBits } = slantedAt([0, 0], slant);
+      assert.equal(slantBits, 0);
+      return wallBits / 2 ** 24;
+    };
+    assert.equal(own({ corner: 0, givenThrough: null }), 0b0100);
+    assert.equal(own({ corner: 2, givenThrough: null }), 0b0110);
+    assert.equal(own({ corner: 1, givenThrough: 1 }), 0b1001);
+    assert.equal(own({ corner: 1, givenThrough: 2 }), 0b1101);
+    assert.equal(own({ corner: 3, givenThrough: 0 }), 0b1111);
   });
 
-  it('gives each room around its own four corners', () => {
+  it('gives each room around its own four bits', () => {
     const others = NINE_ROOMS.filter((_, place) => place !== 4);
     assert.deepEqual(
-      others.map((which) => cutBitsOf(which)),
-      others.map((_, place) => 0b1111 * 2 ** (4 * place)),
+      others.map((which) => slantedAt(which, { corner: 1, givenThrough: 2 })),
+      others.map((_, place) => ({
+        wallBits: 0,
+        slantBits: 0b1101 * 2 ** (4 * place),
+      })),
     );
   });
 });

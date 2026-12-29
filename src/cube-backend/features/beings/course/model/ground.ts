@@ -13,7 +13,7 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
-import { type Point, pointIn } from './course';
+import { type Point, pointIn, roomUnder } from './course';
 import type { Senses } from './senses';
 
 /**
@@ -55,19 +55,54 @@ function isThrough({ left, right }: Gap, a: Point, b: Point): boolean {
 }
 
 /**
+ * Whether a body going straight from `at` to `to` gets by a gap in the walls of
+ * the room of `at` into the area `isInto` picks.
+ */
+function getsInto(
+  { walls }: Senses,
+  at: Location,
+  to: Location,
+  isInto: (into: Gap['into']) => boolean,
+): boolean {
+  const room = roomAt(at.room);
+  return gapsOf(walls, { room, corner: null })
+    .filter(({ into }) => isInto(into))
+    .some((gap) => isThrough(gap, [at.u, at.v], pointIn(room, to)));
+}
+
+/**
+ * Whether the straight way between `at`, as `grounded` has it, and `to` clears
+ * the walls of the room of `at`, where that is in a corner the room has of the
+ * one beside it.
+ */
+function clearsCorner(senses: Senses, at: Location, to: Location): boolean {
+  const under = roomUnder(roomAt(at.room), [at.u, at.v]);
+  return (
+    under === at.room ||
+    getsInto(
+      senses,
+      at,
+      to,
+      ({ room, corner }) => corner !== null && roomKey(room) === under,
+    )
+  );
+}
+
+/**
  * Whether nothing is between two bodies in rooms next to each other whose wall
  * is closed: they are either side of the half of it that a slanted wall did
  * away with.
  */
-export function isAcrossGap(
-  { walls }: Senses,
+export const isAcrossGap = (
+  senses: Senses,
   at: Location,
   to: Location,
-): boolean {
-  const room = roomAt(at.room);
-  return gapsOf(walls, { room, corner: null })
-    .filter(
-      ({ into }) => into.corner === null && roomKey(into.room) === to.room,
-    )
-    .some((gap) => isThrough(gap, [at.u, at.v], pointIn(room, to)));
-}
+): boolean =>
+  getsInto(
+    senses,
+    at,
+    to,
+    ({ room, corner }) => corner === null && roomKey(room) === to.room,
+  ) &&
+  clearsCorner(senses, at, to) &&
+  clearsCorner(senses, to, at);

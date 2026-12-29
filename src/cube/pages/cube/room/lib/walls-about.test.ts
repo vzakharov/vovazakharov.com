@@ -7,11 +7,13 @@ import {
   mazeDoored,
   opens,
   type Room,
+  roomKey,
+  stepped,
   STEPS,
   turnedCorner,
 } from '@/cube/entities/world';
 
-import { roomBy, wallsAbout } from './walls-about';
+import { wallsAbout } from './walls-about';
 
 const walls = mazeDoored(maze({ seed: '8675309', maze: 0 }));
 
@@ -38,10 +40,9 @@ describe('wallsAbout', () => {
   it('has whole walls on the sides a room with nothing slanted shuts', () => {
     const plain = ROOMS.filter((room) => {
       const about = wallsAbout(room, walls);
-      const near = [-1, 0, 1].flatMap((east) =>
-        [-1, 0, 1].flatMap((south) => about.cuts(east, south)),
+      return [-1, 0, 1].every((east) =>
+        [-1, 0, 1].every((south) => about.slant(east, south) === null),
       );
-      return !near.includes(true);
     });
     assert.ok(plain.length > 100);
     for (const room of plain) {
@@ -50,36 +51,25 @@ describe('wallsAbout', () => {
     }
   });
 
-  it('has a corner that is cut off in one room gone past by the room across', () => {
-    const opened = ROOMS.flatMap((room) =>
-      walls.slants
-        .cutsOf(room)
-        .flatMap(({ corner, beyond }) =>
-          beyond === null ? [] : [{ room, corner, beyond }],
-        ),
+  it('tells through which side of a room the floor behind its slanted wall went', () => {
+    const cuts = ROOMS.flatMap((room) =>
+      walls.slants.cutsOf(room).map((cut) => ({ room, ...cut })),
     );
-    assert.ok(opened.length > 10);
-    for (const { room, corner, beyond } of opened) {
-      assert.equal(wallsAbout(room, walls).cuts(0, 0)[corner], true);
-      const across = turnedCorner(corner, 2);
-      assert.equal(wallsAbout(beyond, walls).past[across], true);
-    }
-  });
-
-  it('goes past no corner that is walled in', () => {
-    const sealed = ROOMS.flatMap((room) =>
-      walls.slants
-        .cutsOf(room)
-        .flatMap(({ corner, beyond }) =>
-          beyond === null ? [{ room, corner }] : [],
-        ),
-    );
-    assert.ok(sealed.length > 10);
-    for (const { room, corner } of sealed) {
-      const east = corner === 0 || corner === 3 ? 1 : -1;
-      const south = corner === 0 || corner === 1 ? 1 : -1;
-      const { past } = wallsAbout(roomBy(room, east, south), walls);
-      assert.equal(past[turnedCorner(corner, 2)], false);
+    assert.ok(cuts.some(({ beyond }) => beyond === null));
+    assert.ok(cuts.some(({ beyond }) => beyond !== null));
+    for (const { room, corner, beyond } of cuts) {
+      const slant = wallsAbout(room, walls).slant(0, 0);
+      assert.equal(slant?.corner, corner);
+      const { givenThrough } = slant;
+      if (beyond === null || givenThrough === null) {
+        assert.equal(beyond, givenThrough);
+        continue;
+      }
+      assert.ok([corner, turnedCorner(corner, 1)].includes(givenThrough));
+      const taker = stepped(room, STEPS[givenThrough]);
+      assert.equal(roomKey(taker), roomKey(beyond));
+      const [east, south] = STEPS[turnedCorner(givenThrough, 2)];
+      assert.deepEqual(wallsAbout(beyond, walls).slant(east, south), slant);
     }
   });
 
@@ -89,6 +79,6 @@ describe('wallsAbout', () => {
       [true, true, true, true],
       [true, true, true, true],
     ]);
-    assert.deepEqual(only.past, [false, false, false, false]);
+    assert.equal(only.slant(0, 0), null);
   });
 });

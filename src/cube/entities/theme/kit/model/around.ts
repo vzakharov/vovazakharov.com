@@ -1,5 +1,3 @@
-import { bitsOf, type Sides } from '@/cube/shared/lib/sides';
-
 /**
  * The nine rooms a room tells its faces of, itself in the middle: how many
  * rooms east and south of it each is, row by row from the north-west one.
@@ -10,6 +8,19 @@ export const NINE_ROOMS = ([-1, 0, 1] as const).flatMap((south) =>
 
 /** Two halves of a wall: the one at its north or west end, and the other. */
 type Half = 0 | 1;
+
+/** One of a room's sides, or of its corners. */
+type Numbered = 0 | 1 | 2 | 3;
+
+/** A slanted wall across a corner of a room. */
+type Slant = {
+  corner: Numbered;
+  /**
+   * The side of that room, one of the two the wall joins, whose neighbour has
+   * the floor behind the wall; null for a corner walled in.
+   */
+  givenThrough: Numbered | null;
+};
 
 /**
  * Where walls stand in the nine rooms about one, its own among them, each room
@@ -22,34 +33,43 @@ export type WallsAround = {
   standsEast: (east: number, south: number, half: Half) => boolean;
   /** Whether half of the wall on a room's south side stands. */
   standsSouth: (east: number, south: number, half: Half) => boolean;
-  /** The corners of a room that a slanted wall runs across. */
-  cuts: (east: number, south: number) => Sides;
-  /** The room's own corners its floor goes on past, up to the slanted wall of the room across. */
-  past: Sides;
+  /** The slanted wall of a room, which has one at the most. */
+  slant: (east: number, south: number) => Slant | null;
 };
 
 /** `WallsAround` as a vertex holds it. */
 export type WallWords = {
-  /** The halves of the walls between the nine rooms, then the room's own cuts, then the corners it goes past. */
+  /** The halves of the walls between the nine rooms, then the room's own slant. */
   wallBits: number;
-  /** The cuts of the eight rooms around. */
-  cutBits: number;
+  /** The slants of the eight rooms around. */
+  slantBits: number;
 };
 
 /** The halves along one line between rooms, and those of the lines one way. */
 const ALONG = 6;
 const ONE_WAY = 2 * ALONG;
-const CUTS_SHIFT = 2 * ONE_WAY;
-const PAST_SHIFT = CUTS_SHIFT + 4;
+const OWN_SLANT_SHIFT = 2 * ONE_WAY;
+
+/** The bits of a slant: its corner's number, above that what becomes of the floor behind it, 0 for no slant at all. */
+const SLANT_BITS = 4;
+const WALLED_IN = 1;
+const GIVEN = 2;
+
+const slantBitsOf = (slant: Slant | null): number => {
+  if (slant === null) return 0;
+  const { corner, givenThrough } = slant;
+  const fate =
+    givenThrough === null ? WALLED_IN : GIVEN + Number(givenThrough !== corner);
+  return (fate << 2) | corner;
+};
 
 /** What of `WallsAround` the shader reads, in its words. */
 export function wallWords({
   standsEast,
   standsSouth,
-  cuts,
-  past,
+  slant,
 }: WallsAround): WallWords {
-  let walls = (bitsOf(cuts(0, 0)) << CUTS_SHIFT) | (bitsOf(past) << PAST_SHIFT);
+  let walls = slantBitsOf(slant(0, 0)) << OWN_SLANT_SHIFT;
   for (const line of [0, 1]) {
     for (const along of [0, 1, 2]) {
       for (const half of [0, 1] as const) {
@@ -65,9 +85,9 @@ export function wallWords({
     ([east, south]) => east !== 0 || south !== 0,
   );
   for (const [place, [east, south]] of others.entries()) {
-    around |= bitsOf(cuts(east, south)) << (4 * place);
+    around |= slantBitsOf(slant(east, south)) << (SLANT_BITS * place);
   }
-  return { wallBits: walls >>> 0, cutBits: around >>> 0 };
+  return { wallBits: walls >>> 0, slantBits: around >>> 0 };
 }
 
 /** The readers of `wallWords` a floor's WGSL calls. */
@@ -86,28 +106,43 @@ fn standsAt(s: Surf, axis: u32, line: u32, at: u32) -> bool {
   return extractBits(s.walls, axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u + at, 1u) == 1u;
 }
 
-/// The corners of the room \`by\` rooms away that a slanted wall runs across,
-/// a bit to a corner, by the numbers cornerToward gives them.
-fn cutsOf(s: Surf, by: vec2i) -> u32 {
+/// The slanted wall of the room \`by\` rooms away, 0 for none: read with the
+/// functions below.
+fn slantOf(s: Surf, by: vec2i) -> u32 {
   if (any(abs(by) > vec2i(1))) {
     return 0u;
   }
   let slot = slotOf(by);
   if (slot == 4u) {
-    return extractBits(s.walls, ${String(CUTS_SHIFT)}u, 4u);
+    return extractBits(s.walls, ${String(OWN_SLANT_SHIFT)}u, ${String(SLANT_BITS)}u);
   }
-  return extractBits(s.around, 4u * (slot - u32(slot > 4u)), 4u);
+  return extractBits(s.around, ${String(SLANT_BITS)}u * (slot - u32(slot > 4u)), ${String(SLANT_BITS)}u);
+}
+
+/// No corner of a square: the number after its corners'.
+const NO_CORNER = 4u;
+
+/// The corner of the room \`by\` rooms away that a slanted wall runs across, by
+/// the numbers cornerToward gives them, NO_CORNER for a room with none.
+fn cutCorner(s: Surf, by: vec2i) -> u32 {
+  let slant = slantOf(s, by);
+  return select(slant & 3u, NO_CORNER, slant == 0u);
 }
 
 /// Whether a slanted wall runs across corner \`corner\` of the room \`by\`
 /// rooms away.
 fn isCutAt(s: Surf, by: vec2i, corner: u32) -> bool {
-  return extractBits(cutsOf(s, by), corner, 1u) == 1u;
+  return cutCorner(s, by) == corner;
 }
 
-/// Whether the room's floor goes on past its corner \`corner\`, up to the
-/// slanted wall of the room across.
-fn goesPast(s: Surf, corner: u32) -> bool {
-  return extractBits(s.walls, ${String(PAST_SHIFT)}u + corner, 1u) == 1u;
+/// Whether the floor behind the slanted wall of the room \`by\` rooms away is a
+/// neighbour's, the one through that room's side givenThrough.
+fn isGiven(s: Surf, by: vec2i) -> bool {
+  return slantOf(s, by) >> 2u >= ${String(GIVEN)}u;
+}
+
+fn givenThrough(s: Surf, by: vec2i) -> u32 {
+  let slant = slantOf(s, by);
+  return (slant + ((slant >> 2u) - ${String(GIVEN)}u)) & 3u;
 }
 `;

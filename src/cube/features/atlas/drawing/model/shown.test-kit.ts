@@ -3,8 +3,8 @@ import {
   type DoorWall,
   type Half,
   halfAt,
-  roomAcross,
   type Slants,
+  stepped,
   STEPS,
   STRAIGHT,
   turnedCorner,
@@ -91,7 +91,7 @@ export const map = ({
 /** The middle room's square at the canvas's middle. */
 const VIEW = centredOn({ n: 66, ...cell([0, 0]) }, { u: 0.5, v: 0.5 }, SIDE);
 
-/** A slanted wall across a corner of the room `at`: whether nobody has the floor behind it, or the room across that corner. */
+/** A slanted wall across a corner of the room `at`: whether nobody has the floor behind it, or the room through its side with the corner's number. */
 type Cutting = { at: Offset; corner: Corner; isSealed: boolean };
 
 const halfKey = (wall: DoorWall, half: Half): string =>
@@ -117,7 +117,7 @@ export const slanting = (...cuttings: readonly Cutting[]): Slants => {
         .filter(({ at }) => placeOf(cell(at)) === placeOf(room))
         .map(({ corner, isSealed }) => ({
           corner,
-          beyond: isSealed ? null : roomAcross(room, corner),
+          beyond: isSealed ? null : stepped(room, STEPS[corner]),
         })),
     stands: (wall, half) => !gone.has(halfKey(wall, half)),
     isBare: () => false,

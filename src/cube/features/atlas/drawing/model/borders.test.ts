@@ -130,21 +130,22 @@ describe('a bought room’s border', () => {
 
   it('takes in the corner behind a slanted wall that is its room’s', () => {
     const slants = slanting({ at: [1, 0], corner: 1, isSealed: false });
-    const straight = bordered([room(0, 0), room(0, 1)]);
-    const borders = bordered([room(0, 0), room(0, 1)], at(20), { slants });
+    const straight = boxOf(bordered([room(1, 1)]));
+    const borders = bordered([room(1, 1)], at(20), { slants });
     assertClosed(borders);
-    assert.equal(borders.length, 13);
-    assert.ok(boxOf(borders).right > boxOf(straight).right);
+    assert.equal(borders.length, 9);
+    const { left, top } = boxOf(borders);
+    assert.ok(top < straight.top);
+    assert.ok(Math.abs(left - straight.left) < 1e-9);
   });
 
-  it('goes round such a corner on its own where nothing beside it is that owner’s', () => {
+  it('is one about two rooms that meet along such a corner alone', () => {
     const slants = slanting({ at: [1, 0], corner: 1, isSealed: false });
-    const borders = bordered([room(0, 1)], at(50), { slants });
+    const pair = [room(0, 0), room(1, 1)];
+    const borders = bordered(pair, at(20), { slants });
     assertClosed(borders);
-    assert.equal(borders.length, 8 + 3);
-    // That corner is as wide as half a room, from (125, 75) to (150, 50).
-    const { left, right } = boxOf(borders.slice(8));
-    assert.ok(left > 125 && right < 150 && right - left > 25 / 3);
+    assert.equal(borders.length, 8 + 9 - 2);
+    assert.equal(bordered(pair).length, 2 * 8);
   });
 
   it('leaves out a walled-in corner between rooms of one owner', () => {

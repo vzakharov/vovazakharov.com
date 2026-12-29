@@ -26,7 +26,7 @@ const lookOf = ({ n }: Room): RoomLook => ({
   seed: 0xde_ad_be_ef,
   flags: n,
   wallBits: 0x0f_00_00_0f,
-  cutBits: 0xf0_00_00_f0,
+  slantBits: 0xf0_00_00_f0,
   cell: 0x01_03,
 });
 

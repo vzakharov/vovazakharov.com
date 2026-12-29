@@ -13,7 +13,6 @@ import {
   type Room,
   roomKey,
   standsOn,
-  turnedCorner,
 } from '@/cube/entities/world';
 
 import { closedWalls, walk } from './body';
@@ -87,14 +86,22 @@ describe('walk among slanted walls', () => {
     }
   });
 
-  it('comes into a corner that went to the rooms behind it from there', () => {
+  it('comes into a corner that went to a room beside it from there', () => {
     const opened = cutRooms.filter(
       (one): one is { room: Room; cut: Cut & { beyond: Room } } =>
         one.cut.beyond !== null,
     );
     assert.ok(opened.length > 0);
     for (const { room, cut } of opened) {
-      const end = walkedAt(cut.beyond, turnedCorner(cut.corner, 2), 1.4);
+      // A sixth of a side from both of the corner's own sides.
+      const { u, v } = CORNER_AT[cut.corner];
+      const start = inMiddle(cut.beyond);
+      const end = walk(
+        start,
+        Number(room.x - start.x) + (u * 4 + 1) / 6 - start.u,
+        Number(room.y - start.y) + (v * 4 + 1) / 6 - start.v,
+        walls,
+      );
       assert.equal(roomKey(end), roomKey(room));
       assert.ok(isPast(end, cut.corner));
       assert.equal(roomKey(standsOn(walls.slants, end)), roomKey(cut.beyond));

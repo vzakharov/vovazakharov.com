@@ -7,7 +7,7 @@
 
 import package::cube::pages::cube::mesh::lib::lens_stage::uniforms;
 import package::cube::pages::cube::mesh::lib::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cornerToward, goesPast, inRestroom, isSlanted, matte, mirroring, wallOf, wayToward};
+import package::cube::entities::theme::kit::lib::core::{HELD, Material, OWNED, ROOM, SLANT_LONG, Surf, alongSlant, cutCorner, givenThrough, inRestroom, isCutAt, isGiven, isSlanted, matte, mirroring, wallOf, wayOut, wayToward};
 import package::cube::entities::theme::kit::lib::restroom::{restroomLight, restroomMaterial};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
@@ -18,12 +18,27 @@ import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 /// and south of the room's own.
 fn squareOf(s: Surf, at: vec2f) -> vec2i {
   let off = at - 0.5 * ROOM.xz;
-  let corner = cornerToward(off);
-  let beyond = abs(off) - 0.5 * ROOM.xz;
-  // A slanted wall's faces end a little short of the square's edges or past
-  // them, and still are where the most of the wall is.
-  let isPast = beyond.x + beyond.y > 0.0 && min(beyond.x, beyond.y) > -0.2;
-  return select(vec2i(0), wayToward(corner), isPast && goesPast(s, corner));
+  for (var side = 0u; side < 4u; side++) {
+    let way = wayOut(side);
+    if (!isGiven(s, way) || givenThrough(s, way) != (side ^ 2u)) {
+      continue;
+    }
+    let corner = cutCorner(s, way);
+    let facing = wayToward(corner);
+    let past = dot(off, vec2f(way)) - 0.5 * ROOM.x;
+    if (isSlanted(s) && dot(s.normal.xz, vec2f(facing)) > 1.2) {
+      // A slanted wall's face ends a little short of the square's edge or past
+      // it, and still is where the most of the wall is; in line with one of the
+      // room's own, the two part at that edge.
+      let isInLine = isCutAt(s, vec2i(0), corner ^ 2u);
+      if (past > select(-0.2, 0.0, isInLine)) {
+        return way;
+      }
+    } else if (past > 0.0 && dot(off, vec2f(facing + way)) > 0.0) {
+      return way;
+    }
+  }
+  return vec2i(0);
 }
 
 fn surfOf(in: Varying) -> Surf {

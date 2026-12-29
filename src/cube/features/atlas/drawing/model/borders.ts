@@ -31,13 +31,6 @@ const BORDERED = 0.72;
 /** The fewest pixels a lone room's border takes a side, however small the room. */
 const LEAST = { own: 7, theirs: 5 };
 
-/**
- * How far inside the edge of a corner behind a slanted wall its border goes at
- * most, as a share of a room's side, where none of the floor beside it is its
- * owner's: half as far as its middle, that of a room being further.
- */
-const LONE_OFF = 0.07;
-
 /** A piece of the floor of a square: its corners in that square's frame, clockwise. */
 type Piece = OnCanvas & { of: Cell; corners: readonly InRoom[] };
 
@@ -152,9 +145,9 @@ export function bordersOf(
         isOwn ? LEAST.own : LEAST.theirs,
       );
       const theirs = new Set(rooms.map((room) => placeOf(room)));
-      /** Whether the rooms beside `room` at `corner` are their owner's, in turn. */
-      const besideAt = (room: Room, corner: Corner): boolean[] =>
-        [corner, turnedCorner(corner, 1)].map((out) =>
+      /** Whether both the rooms beside `room` at `corner` are their owner's. */
+      const isAmidst = (room: Room, corner: Corner): boolean =>
+        [corner, turnedCorner(corner, 1)].every((out) =>
           theirs.has(placeOf(stepped(room, STEPS[out]))),
         );
       const pieceOf = (of: Cell, corners: Piece['corners']): Piece => ({
@@ -163,14 +156,12 @@ export function bordersOf(
         corners,
       });
       const pieces: Piece[] = [];
-      const lone: Piece[] = [];
       for (const room of rooms) {
         const here = { n, ...pick(room, 'x', 'y') };
         const { less, more } = aslantAt(room);
         // What is walled in between rooms of one owner is no edge of theirs.
         const lost = less.filter(
-          ({ corner, isSealed }) =>
-            !isSealed || besideAt(here, corner).includes(false),
+          ({ corner, isSealed }) => !isSealed || !isAmidst(here, corner),
         );
         const corners = CORNERS.flatMap((corner) => [
           SIDE_MIDDLE[corner],
@@ -179,16 +170,10 @@ export function bordersOf(
         pieces.push(pieceOf(here, corners));
         for (const { corner, east, south } of more) {
           const of = { n, x: here.x + BigInt(east), y: here.y + BigInt(south) };
-          const isLone =
-            !theirs.has(placeOf(of)) && !besideAt(of, corner).includes(true);
-          (isLone ? lone : pieces).push(pieceOf(of, behind(corner)));
+          pieces.push(pieceOf(of, behind(corner)));
         }
       }
-      const inset = (side - across) / 2;
-      return [
-        ...outlineWithin(pieces, inset),
-        ...outlineWithin(lone, Math.min(inset, side * LONE_OFF)),
-      ]
+      return outlineWithin(pieces, (side - across) / 2)
         .filter((stroke) => stroke.some((end) => isInView(end)))
         .map((stroke) => ({ isOwn, width: Math.max(1.5, across / 7), stroke }));
     },

@@ -12,7 +12,7 @@ import {
 } from './corner';
 
 const ROOM: Room = { n: 9, x: 40n, y: 50n };
-const NEXT: Room = { n: 9, x: 41n, y: 51n };
+const NEXT: Room = { n: 9, x: 41n, y: 50n };
 
 /** A floor whose one slanted wall runs across the south-east corner of `ROOM`, and what is behind it. */
 const cutTo = (beyond: Room | null): Slants => ({
@@ -22,12 +22,12 @@ const cutTo = (beyond: Room | null): Slants => ({
 });
 
 describe('onItsFloor', () => {
-  it('tells a place past a slanted wall by the room behind it', () => {
+  it('tells a place past a slanted wall by the room beside that has it', () => {
     const at = { ...ROOM, u: 0.75, v: 0.875 };
     assert.deepEqual(onItsFloor(cutTo(NEXT), at), {
       ...NEXT,
       u: -0.25,
-      v: -0.125,
+      v: 0.875,
     });
     assert.equal(isAcross(cutTo(NEXT), at), true);
   });

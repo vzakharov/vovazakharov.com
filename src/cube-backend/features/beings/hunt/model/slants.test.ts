@@ -16,7 +16,14 @@ import {
 } from '@/cube/entities/world';
 import { standing as wallsStanding } from '@/cube/entities/world/index.test-only';
 
-import { closeBy, grounded, spotsIn, stepsFrom } from '../../course';
+import {
+  closeBy,
+  grounded,
+  runsFor,
+  sampled,
+  spotsIn,
+  stepsFrom,
+} from '../../course';
 import {
   fidgeted,
   NOW,
@@ -83,13 +90,15 @@ function had(stage: Stage, at: Location, seconds: number): void {
 }
 
 describe('a revenant among slanted walls', () => {
-  it('has whoever stands in a corner that went to the room across it, by way of that room', () => {
+  it('has whoever stands in a corner that went to the room beside it, by way of that room', () => {
     const opened = CUTS.filter(({ cut }) => cut.beyond !== null).slice(0, 12);
     assert.equal(opened.length, 12);
     for (const { room, cut } of opened) {
       const quarry = towards(room, cut.corner, 0.8);
       assert.equal(grounded(senses, quarry).room, roomKey(cut.beyond ?? room));
-      const [near] = stepsFrom(senses, cut.beyond ?? room);
+      const near = stepsFrom(senses, cut.beyond ?? room).find(
+        ({ hasLeaf }) => !hasLeaf,
+      );
       assert.ok(near !== undefined);
       had(staged([revenantAt(standsIn(roomBeyond(near)), quarry)]), quarry, 60);
     }
@@ -124,6 +133,37 @@ describe('a revenant among slanted walls', () => {
       }
     }
     assert.ok(clear > 100 && walled > 100, `${clear} clear, ${walled} walled`);
+  });
+
+  it('comes at such a corner round the end of the wall there, from wherever it is near', () => {
+    const gait = { sidesPerSecond: 1, berth: 0.5 };
+    const spots = [0.1, 0.35, 0.65, 0.9].flatMap((u) =>
+      [0.1, 0.35, 0.65, 0.9].map((v) => ({ u, v })),
+    );
+    const opened = CUTS.filter(({ cut }) => cut.beyond !== null);
+    let walks = 0;
+    for (const { room, cut } of opened) {
+      const taker = cut.beyond ?? room;
+      const beside = stepsFrom(senses, taker)
+        .filter(({ hasLeaf }) => !hasLeaf)
+        .map((step) => roomBeyond(step));
+      const quarry = towards(room, cut.corner, 0.7);
+      for (const from of [taker, ...beside]) {
+        for (const { u, v } of spotsIn(senses, from, spots)) {
+          const at = standsIn(from, u, v);
+          const course = closeBy(senses, at, quarry, gait, NOW)?.course;
+          if (course === undefined) continue;
+          walks += 1;
+          let was = at;
+          for (let t = 0; t < runsFor(course) + 0.05; t += 0.05) {
+            const now = sampled(course, NOW + 1000 * t);
+            assert.ok(!isWalled(was, now), `through a wall in ${was.room}`);
+            was = now;
+          }
+        }
+      }
+    }
+    assert.ok(walks > 100, `${walks} walks`);
   });
 
   it('stands at no spot past one', () => {

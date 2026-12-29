@@ -22,9 +22,9 @@ export type Joined = {
    */
   beside: readonly [Sides, Sides];
   /**
-   * Across each corner, corner `c` being between side `c` and the one after it.
-   * Where a slanted wall runs across it, of the room or of the one it meets
-   * there, that is what lies on the wall's other side.
+   * Across each corner, corner `c` being between side `c` and the one after it:
+   * where a slanted wall runs across the room's own, what lies on the wall's
+   * other side.
    */
   across: Sides;
 };
@@ -52,10 +52,11 @@ export function joinedTo(
     beside: [through(0), through(1)],
     across: sidesBy((corner) => {
       const owner = ownerOf(room, corner);
-      if (owner !== room) return isIn(owner);
-      const across = roomAcross(room, corner);
-      const isWalledIn = ownerOf(across, turnedCorner(corner, 2)) === null;
-      return !isWalledIn && isIn(across);
+      return isIn(
+        owner === room
+          ? ownerOf(roomAcross(room, corner), turnedCorner(corner, 2))
+          : owner,
+      );
     }),
   };
 }

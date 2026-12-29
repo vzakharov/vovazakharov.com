@@ -74,7 +74,7 @@ export const halfAt = (side: Corner, corner: Corner): Half => {
 /** Whatever is at a corner of a room. */
 export type WithCorner = { corner: Corner };
 
-/** What a slanted wall makes of a corner of a room: whose its floor is, null where it is walled in. */
+/** What a slanted wall makes of a corner of a room: which room beside has its floor, null where it is walled in. */
 export type Cut = WithCorner & { beyond: Room | null };
 
 /** Which of `cuts`, each across a corner of one room, is across `corner`. */
@@ -85,7 +85,7 @@ export const cutOn = <C extends WithCorner>(
 
 /** Where the walls of a floor slant, and which of its closed walls gave way to them. */
 export type Slants = {
-  /** The corners of `room` that a slanted wall runs across, from the middle of one side to the middle of the next. */
+  /** The corner of `room` that a slanted wall runs across, from the middle of one side to the middle of the next: one at the most. */
   cutsOf: (room: Room) => readonly Cut[];
   /** Whether `half` of `wall`, a closed one, is still there. */
   stands: (wall: DoorWall, half: Half) => boolean;
@@ -119,16 +119,6 @@ export const cutPast = <C extends WithCorner>(
   cuts: readonly C[],
   at: InRoom,
 ): C | undefined => cuts.find(({ corner }) => isPast(at, corner));
-
-/** Whether the floor of `room` goes on past its `corner`, up to the slanted wall of the room across. */
-export function goesPast(
-  { cutsOf }: Slants,
-  room: Room,
-  corner: Corner,
-): boolean {
-  const cut = cutOn(cutsOf(roomAcross(room, corner)), turnedCorner(corner, 2));
-  return cut !== undefined && cut.beyond !== null;
-}
 
 /** The room whose floor `at` is on: that of its square, or the one behind a slanted wall `at` lies past. */
 export const standsOn = ({ cutsOf }: Slants, at: Spotted): Room =>

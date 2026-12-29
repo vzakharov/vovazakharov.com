@@ -17,8 +17,8 @@ const at = (east: number, south: number): Room => ({
 });
 
 /**
- * A staircase down and to the east. Its two middle bends, (1, 1) and (1, 2),
- * take the near quarters of (2, 1) and (0, 2) from them.
+ * A staircase down and to the east. Its bends (2, 2) and (0, 1) take the near
+ * quarters of (2, 1) and (0, 2) from them.
  */
 const STAIRS = [at(0, 0), at(0, 1), at(1, 1), at(1, 2), at(2, 2), at(2, 3)];
 const NONE: Sides = [false, false, false, false];
@@ -54,20 +54,24 @@ describe('joinedTo', () => {
   });
 
   it('goes on past a slanted wall to the room that has what is behind it', () => {
-    // The corner cut off (2, 1) is a part of the staircase's room (1, 2).
-    const own = joined(at(2, 1), slants, at(1, 2));
+    // The corner cut off (2, 1) is a part of the staircase's room (2, 2).
+    const own = joined(at(2, 1), slants, at(2, 2));
     assert.deepEqual(own.across, [false, true, false, false]);
-    const taker = joined(at(1, 2), slants, at(2, 1));
-    assert.deepEqual(taker.across, [false, false, false, true]);
+    const across = joined(at(1, 2), slants, at(2, 2));
+    assert.deepEqual(across.across, [false, false, false, true]);
+    const other = joined(at(1, 2), slants, at(2, 1));
+    assert.deepEqual(other.across, NONE);
   });
 
   it('is joined through the half of a side that is its suite’s', () => {
-    // East of (1, 1) is (2, 1), its south-west quarter (1, 2)'s.
-    const { beside } = joined(at(1, 1), slants, at(1, 2));
-    assert.deepEqual(beside, [
-      [false, true, false, false],
-      [true, true, false, false],
-    ]);
+    // East of (1, 1) is (2, 1), its south-west quarter (2, 2)'s.
+    const { beside } = joined(at(1, 1), slants, at(2, 2));
+    assert.deepEqual(beside, [NONE, [true, false, false, false]]);
+  });
+
+  it('is joined to what it has of the square beside it, whoever that is', () => {
+    const { beside } = joined(at(2, 2), slants);
+    assert.deepEqual(beside, [[false, false, false, true], NONE]);
   });
 
   it('is not joined across a corner walled in', () => {

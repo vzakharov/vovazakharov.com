@@ -45,8 +45,8 @@ struct Surf {
   /// point is in, a room's side each way: x east, y up, z south.
   p: vec3f,
   /// How many rooms east and south of the point's room that square is: none,
-  /// or one each way where the room's floor goes on past its corner, up to a
-  /// slanted wall.
+  /// or one through a side, where the room's floor goes on into a corner of the
+  /// room beside, up to its slanted wall.
   square: vec2i,
   /// Metres across the face: (east, south) on a floor or ceiling, (along, up)
   /// on anything upright. It runs on through neighbouring rooms, so a pattern
@@ -57,7 +57,7 @@ struct Surf {
   seed: u32,
   /// Read with litAt, inRestroom and schemeOf.
   flags: u32,
-  /// Where walls stand about the room, read with standsAt, cutsOf and goesPast.
+  /// Where walls stand about the room, read with standsAt and slantOf.
   walls: u32,
   around: u32,
   /// The square's column and row on its floor, each modulo 64.
@@ -96,6 +96,13 @@ fn cornerToward(way: vec2f) -> u32 {
 fn wayToward(corner: u32) -> vec2i {
   let east = corner == 0u || corner == 3u;
   return vec2i(select(-1, 1, east), select(-1, 1, corner < 2u));
+}
+
+/// Which way side \`side\` of a square lies from its middle: 0 east, 1 south, 2
+/// west, 3 north. Corner \`corner\` is between side \`corner\` and the next.
+fn wayOut(side: u32) -> vec2i {
+  let out = select(-1, 1, side < 2u);
+  return select(vec2i(out, 0), vec2i(0, out), (side & 1u) == 1u);
 }
 
 /// Whether an upright point is on a slanted wall, one that runs from the
