@@ -3,7 +3,7 @@ import { clamp01, smoothstep } from '@/scene/shared/lib/ease';
 import { noise, type Rendering } from '@/sound/shared/signal';
 
 import { type Dice, diceOf, rollsUnder, span } from '../../speaking';
-import { cleared, evened, folds, mouth, wander } from './strain';
+import { cleared, evened, folds, mouth, wander } from '../../straining';
 
 /** What a throat that screams is, whatever it screams. */
 type Screamer = {

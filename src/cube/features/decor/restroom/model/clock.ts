@@ -15,9 +15,11 @@ import { toolsFor } from '../../tools';
 import { type RestroomPlan, restroomPlan } from './plan';
 import { hungOn } from './runs';
 
-/** A restroom's clock: the room, where on its walls it hangs, and how it runs. */
-export type RestroomClock = InRoomOf &
-  RestroomPlan['clock'] & { pace: RestroomPace };
+/** A restroom, and how its clock runs. */
+export type PacedRoom = InRoomOf & { pace: RestroomPace };
+
+/** A restroom's clock: its room, how it runs, and where on the walls it hangs. */
+export type RestroomClock = PacedRoom & RestroomPlan['clock'];
 
 /** The clock of `setting`'s restroom; null in any other room. */
 export const restroomClockIn = (setting: Setting): RestroomClock | null =>

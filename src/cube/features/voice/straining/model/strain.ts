@@ -25,8 +25,14 @@ const SNAP = 0.09;
 /** How hard they are pressed together, which is what leans on 2 to 4 kHz. */
 const PRESSED = 9;
 
-/** What folds are put through: how often they shut, and how badly. */
-type Strain = { beating: number; wild: number; halved: number; gusts: number };
+/** How far past holding a note folds are, 0 to 1. */
+export type Wild = { wild: number };
+
+/** The note folds are at: how many times a second they shut, and how badly. */
+export type Beating = Wild & { beating: number };
+
+/** What folds are put through. */
+export type Strain = Beating & { halved: number; gusts: number };
 
 /**
  * Folds driven past what they can do: each cycle its own length and strength
@@ -62,6 +68,21 @@ export function folds(rate: number, random: () => number) {
   };
 }
 
+/** Resonances one after another, as a throat has them: `count` of them, each told its hertz and its width by its number. */
+export function cavity(rate: number, count: number) {
+  const filters = Array.from({ length: count }, () => resonator(rate));
+  return {
+    tune: (n: number, hertz: number, width: number) => {
+      filters[n]?.tune(hertz, width);
+    },
+    run: (sample: number): number => {
+      let through = sample;
+      for (const filter of filters) through = filter.run(through);
+      return through;
+    },
+  };
+}
+
 /** The resonances of a mouth forced wide open, in hertz, and their widths. */
 const WIDE = [
   [880, 130],
@@ -75,23 +96,18 @@ const WIDE = [
 const SHUT = [480, 1250] as const;
 
 export function mouth(rate: number, tract: number) {
-  const filters = WIDE.map(() => resonator(rate));
+  const { tune, run } = cavity(rate, WIDE.length);
   return {
+    run,
     shape: (opened: number, strays: number) => {
-      for (const [n, filter] of filters.entries()) {
-        const [wide, width] = WIDE[n] ?? WIDE[0];
+      for (const [n, [wide, width]] of WIDE.entries()) {
         const shut = SHUT[n];
         const hertz =
           shut === undefined
             ? wide * tract
             : (shut + (wide - shut) * opened) * (1 + 0.07 * strays);
-        filter.tune(hertz, width);
+        tune(n, hertz, width);
       }
-    },
-    run: (sample: number): number => {
-      let through = sample;
-      for (const filter of filters) through = filter.run(through);
-      return through;
     },
   };
 }

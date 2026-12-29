@@ -24,6 +24,7 @@ export {
   type Swift,
 } from './figure';
 export {
+  type FromRoom,
   lightableIn,
   mannequinFeet,
   mannequinIn,
@@ -38,5 +39,6 @@ export {
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
+  type Sounded,
   standingOf,
 } from './staging';

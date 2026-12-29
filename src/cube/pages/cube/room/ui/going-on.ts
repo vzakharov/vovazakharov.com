@@ -15,10 +15,14 @@ import {
   type RoomSound,
 } from '@/cube/features/happenings';
 
+import type { Cry } from '../../pinned';
 import type { Mesh } from './cube-mesh';
 
 /** A sound a room in view is making, and the room, in whose frame it is. */
-export type Heard = RoomSound & InRoomOf;
+type Sounding = RoomSound & InRoomOf;
+
+/** What is to be heard in the rooms in view: their sounds, and the cries of the drawings hung there. */
+export type Heard = Sounding | Cry;
 
 /**
  * What bears on the rooms' goings-on besides the instant: the portals
@@ -47,10 +51,10 @@ export function goingOn(
   mesh: Mesh,
   { clock, epochMs }: Moment,
   { portalNear, world, offHook }: Bearing,
-): { quads: Quad[]; heard: Heard[] } {
+): { quads: Quad[]; heard: Sounding[] } {
   const held = offHook === null ? null : roomKey(offHook);
   const quads: Quad[] = [];
-  const heard: Heard[] = [];
+  const heard: Sounding[] = [];
   for (const setting of mesh.settings) {
     const { room } = setting;
     const now = happening(

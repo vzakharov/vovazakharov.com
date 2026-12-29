@@ -7,6 +7,7 @@
 export {
   clockHandQuads,
   isInStall,
+  type PacedRoom,
   pinnedFacets,
   type PinSpot,
   pinSpotIn,

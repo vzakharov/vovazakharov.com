@@ -65,7 +65,7 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
       );
       isMoving = moves;
     }
-    return heard;
+    return [...heard, ...pinned.cries];
   };
 }
 
