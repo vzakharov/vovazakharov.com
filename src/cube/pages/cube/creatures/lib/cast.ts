@@ -4,12 +4,14 @@ import { roomKey, type Setting } from '@/cube/entities/world';
 import type { PinSpot, RestroomClock } from '@/cube/features/decor';
 import { type Happening, NOTHING, outingOf } from '@/cube/features/happenings';
 
+import { dancingOne } from './dancing-one';
 import type { CreatureAct } from './scene';
 import { sidelong } from './sidelong';
 
 /** What each creature does with its night, by its `name`. */
 const CAST: Readonly<Record<string, CreatureAct>> = {
   sidelong,
+  'dancing-one': dancingOne,
 };
 
 /** A restroom a creature may be out in: as it stands, by what clock, and where its sheet hangs. */

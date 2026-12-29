@@ -22,4 +22,12 @@ export const CREATURES: readonly Creature[] = [
     whatItIs:
       'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
   },
+  {
+    name: 'dancing-one',
+    restroom: '22/35/64',
+    pinnedAt: 1_798_190_598_944,
+    hangsIn: 'preview',
+    whatItIs:
+      'A big one in bell-bottoms whom the paper ended before the feet of, and the feet, drawn over its head instead, which dance the night away without it while it tries to learn how, and once a night let it.',
+  },
 ];
