@@ -2,7 +2,7 @@
  * One `.wgsl` file read as a WESL module: its `import` statements, the source
  * that ships, the names it declares and the names it uses. The reading is
  * lexical — enough to link and to check imports, not a WGSL parser; the GPU
- * compile (`pnpm shaders:cube`) is what checks the rest.
+ * compile (`pnpm check:shaders`) is what checks the rest.
  */
 
 /** One `import` statement's target: a module path and the items taken from it. */
