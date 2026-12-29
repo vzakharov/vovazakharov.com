@@ -50,8 +50,9 @@ const ALONG = 6;
 const ONE_WAY = 2 * ALONG;
 const OWN_SLANT_SHIFT = 2 * ONE_WAY;
 
-/** The bits of a slant: its corner's number, above that what becomes of the floor behind it, 0 for no slant at all. */
+/** The bits of a slant: its corner's number, from `FATE_SHIFT` up what becomes of the floor behind it, 0 for no slant at all. */
 const SLANT_BITS = 4;
+const FATE_SHIFT = 2;
 const WALLED_IN = 1;
 const GIVEN = 2;
 
@@ -60,7 +61,7 @@ const slantBitsOf = (slant: Slant | null): number => {
   const { corner, givenThrough } = slant;
   const fate =
     givenThrough === null ? WALLED_IN : GIVEN + Number(givenThrough !== corner);
-  return (fate << 2) | corner;
+  return (fate << FATE_SHIFT) | corner;
 };
 
 /** What of `WallsAround` the shader reads, in its words. */
@@ -138,11 +139,11 @@ fn isCutAt(s: Surf, by: vec2i, corner: u32) -> bool {
 /// Whether the floor behind the slanted wall of the room \`by\` rooms away is a
 /// neighbour's, the one through that room's side givenThrough.
 fn isGiven(s: Surf, by: vec2i) -> bool {
-  return slantOf(s, by) >> 2u >= ${String(GIVEN)}u;
+  return slantOf(s, by) >> ${String(FATE_SHIFT)}u >= ${String(GIVEN)}u;
 }
 
 fn givenThrough(s: Surf, by: vec2i) -> u32 {
   let slant = slantOf(s, by);
-  return (slant + ((slant >> 2u) - ${String(GIVEN)}u)) & 3u;
+  return (slant + ((slant >> ${String(FATE_SHIFT)}u) - ${String(GIVEN)}u)) & 3u;
 }
 `;

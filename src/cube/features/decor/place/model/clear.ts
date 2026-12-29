@@ -3,6 +3,7 @@ import { CEILING_HEIGHT, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import {
   box,
+  goneHalves,
   HOLE_SIDE,
   holeMiddle,
   pastGaps,
@@ -133,18 +134,15 @@ const PAST: Bounds = (() => {
 })();
 
 /** Everything along the room's side `side` that nothing may stand in. */
-function clearAlong(
-  { closed, halves: [lefts, rights], cuts, isRestroom }: Setting,
-  side: number,
-): Bounds[] {
-  const isGone = (halves: Sides, corner: number): boolean =>
-    halves[side] !== true && cuts[corner % 4] !== true;
+function clearAlong(setting: Setting, side: number): Bounds[] {
+  const { closed, halves, isRestroom } = setting;
   if (closed[side] !== true) return [column(1 - WALKWAY, 0, 1, 1)];
-  const isWhole = lefts[side] === true && rights[side] === true;
+  const isWhole = halves.every((half) => half[side] === true);
+  const [lefts, rights] = goneHalves(setting);
   return [
     ...(isWhole && !isRestroom ? [BOARD] : []),
-    ...(isGone(lefts, side + 3) ? [column(1 - WALKWAY, 0, 1, 0.5)] : []),
-    ...(isGone(rights, side) ? [column(1 - WALKWAY, 0.5, 1, 1)] : []),
+    ...(lefts[side] === true ? [column(1 - WALKWAY, 0, 1, 0.5)] : []),
+    ...(rights[side] === true ? [column(1 - WALKWAY, 0.5, 1, 1)] : []),
   ];
 }
 

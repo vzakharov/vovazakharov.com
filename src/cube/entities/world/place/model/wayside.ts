@@ -6,7 +6,7 @@ import {
   STEPS,
   type WallMounted,
 } from '../../room';
-import type { WallsIn } from '../../setting';
+import { goneHalves, type WallsIn } from '../../setting';
 import {
   type Corner,
   CORNER_AT,
@@ -51,9 +51,9 @@ function hungAlong(from: InRoom, to: InRoom, way: WayRound): WallMounted {
   };
 }
 
-/** Whether the half of the closed wall on `side` that comes first, going `way`, is there. */
-const startsAt = (
-  { halves: [lefts, rights] }: WallsIn,
+/** Whether the half of the closed wall on `side` that comes first, going `way`, is one of `halves`. */
+const isFirstIn = (
+  [lefts, rights]: WallsIn['halves'],
   side: Corner,
   way: WayRound,
 ): boolean => (way === 'on' ? lefts : rights)[side];
@@ -66,7 +66,7 @@ const startsAt = (
 function pastGap(walls: WallsIn, side: Corner, way: WayRound) {
   const next = sideAfter(side, way);
   const middle = SIDE_MIDDLE[side];
-  if (startsAt(walls, side, AGAINST[way]))
+  if (isFirstIn(walls.halves, side, AGAINST[way]))
     return hungAlong(middle, CORNER_AT[cornerBefore(next, way)], way);
   return walls.cuts[cornerBefore(next, way)]
     ? hungAlong(middle, SIDE_MIDDLE[next], way)
@@ -74,14 +74,14 @@ function pastGap(walls: WallsIn, side: Corner, way: WayRound) {
 }
 
 /** Every place in a room with `walls` where a board may hang past a gap in one. */
-export const pastGaps = (walls: WallsIn): WallMounted[] =>
-  CORNERS.filter((side) => walls.closed[side]).flatMap((side) =>
-    WAYS_ROUND.flatMap((way) =>
-      startsAt(walls, side, way) || walls.cuts[cornerBefore(side, way)]
-        ? []
-        : (pastGap(walls, side, way) ?? []),
+export function pastGaps(walls: WallsIn): WallMounted[] {
+  const gone = goneHalves(walls);
+  return CORNERS.flatMap((side) =>
+    WAYS_ROUND.filter((way) => isFirstIn(gone, side, way)).flatMap(
+      (way) => pastGap(walls, side, way) ?? [],
     ),
   );
+}
 
 /** Whether `room`, on a floor with `slants`, has the corner past the gap in its wall on `side`, the first half of it going `way`. */
 function hasCorner(
@@ -114,8 +114,8 @@ export function besideOpening(
   way: WayRound,
 ): Wayside | null {
   const middle = SIDE_MIDDLE[side];
-  if (startsAt(walls, side, way)) {
-    const isWhole = startsAt(walls, side, AGAINST[way]);
+  if (isFirstIn(walls.halves, side, way)) {
+    const isWhole = isFirstIn(walls.halves, side, AGAINST[way]);
     return {
       ...hungAlong(CORNER_AT[cornerBefore(side, way)], middle, way),
       fitness: isWhole ? 3 : 2,

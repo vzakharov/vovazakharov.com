@@ -131,6 +131,7 @@ export {
   DROP,
   type Eastward,
   eyeInFrame,
+  goneHalves,
   inPlace,
   type InSetting,
   offTo,

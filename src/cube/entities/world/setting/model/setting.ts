@@ -112,6 +112,23 @@ export function wallsIn(walls: Walls, room: Room): WallsIn {
   return { closed, halves: [ending(3), ending(0)], cuts, bare };
 }
 
+/**
+ * Which halves of a room's closed sides are gone, each a gap to walk through,
+ * in the order of `halves`: one behind a slanted wall is none.
+ */
+export function goneHalves({
+  closed,
+  halves: [lefts, rights],
+  cuts,
+}: WallsIn): WallsIn['halves'] {
+  const gone = (halves: Sides, quarters: 0 | 3): Sides =>
+    sidesBy(
+      (side) =>
+        closed[side] && !halves[side] && !cuts[turnedCorner(side, quarters)],
+    );
+  return [gone(lefts, 3), gone(rights, 0)];
+}
+
 export const settingOf = (
   walls: Laid,
   rolled: RolledTraits,

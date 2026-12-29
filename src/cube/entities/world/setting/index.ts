@@ -11,6 +11,7 @@ export {
   slabHeight,
 } from './model/frame';
 export {
+  goneHalves,
   inPlace,
   type InSetting,
   type Setting,
