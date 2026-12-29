@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
@@ -20,6 +21,12 @@ export function WakingCard({
   epochMs,
 }: WakingCardProps) {
   const { name, whatItIs, room, pace, href } = waking;
+  const cardRef = useRef<HTMLElement>(null);
+  // The browser looks for what the URL names before there is any card.
+  useEffect(() => {
+    if (globalThis.location.hash === `#${name}`)
+      cardRef.current?.scrollIntoView();
+  }, [name]);
   const [night] = nightsFrom(pace, { epochMs }, 1);
   if (night === undefined) return null;
   const { stirsAt, outAt, backAt } = night;
@@ -45,7 +52,12 @@ export function WakingCard({
     },
   }[state];
   return (
-    <article id={name} className={classes['card']} data-state={state}>
+    <article
+      ref={cardRef}
+      id={name}
+      className={classes['card']}
+      data-state={state}
+    >
       <div className={classes['title']}>
         <h2>
           {whatItIs}

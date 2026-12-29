@@ -14,7 +14,7 @@ When you sign in, you get a player ID, a long code that stands for you. Everythi
 
 Nothing public leads from that ID to your Google account, your name or your email address. **But any one thing you tell people about yourself in the cube can lead them to the ID.** Say how many cubles you have, or post a screenshot of your room, and somebody can look that up on the list, and then they know everything else on it is yours too. So don’t share anything about yourself in the cube, your cube name included, unless you’re fine with all of it being public.
 
-Your body wears that name on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
+That name is made from your ID, and your body wears it on a badge, also after you leave, since the body stays where you left it. To walk about with no name on you, stay signed out.
 
 ## Your drawings
 
