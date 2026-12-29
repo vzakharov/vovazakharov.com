@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 36,
+    "inputTokens": 56,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187744,
-    "cacheReadTokens": 3277415,
-    "outputTokens": 13434,
-    "thinkingTokens": 5240,
-    "responses": 17,
-    "costUsd": 2.4262589999999995
+    "cacheWrite1hTokens": 217719,
+    "cacheReadTokens": 5634452,
+    "outputTokens": 24842,
+    "thinkingTokens": 9031,
+    "responses": 26,
+    "costUsd": 3.365706399999999
   },
   "estimate": {
-    "at": "2026-12-29T17:37:20.489Z",
+    "at": "2026-12-29T19:01:57.958Z",
     "subjectLine": "fix: give the cube's page and server one home for every shared value",
     "parts": [
       {
-        "hours": 5.0,
+        "hours": 1.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "Four bounded moves into an existing contract; the care is in which side means what by a limit, and in tests that hold both sides to it across several slices."
+        "comment": "Each reported mismatch had to be traced through both sides before touching it: which limit drops a play, what bypasses the client's pace, and where the typed amounts come from."
       }
     ],
     "comment": null
@@ -39,25 +39,25 @@
     }
   },
   "sessionId": "8dafb322-9484-5636-9464-6890bf918b3f",
-  "branch": "claude/intelligent-fermi-y5mwy5",
+  "branch": "HEAD",
   "cwd": "/home/user/vovazakharov.com/tmp/pr351",
   "openingPrompt": "In vzakharov/vovazakharov.com, the cube's frontend (`src/cube`) and backend (`src/cube-backend`, which may import from `cube`) share one contract, `src/cube/sha…",
   "prs": [],
   "url": "https://claude.ai/code/session_01WLCYzvsKFyj3GN2wrX7NgX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:34:14.911Z",
-  "lastResponseAt": "2026-12-29T18:06:14.051Z",
+  "lastResponseAt": "2026-12-29T19:03:00.446Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 36,
+    "inputTokens": 56,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187744,
-    "cacheReadTokens": 3277415,
-    "outputTokens": 13434,
-    "thinkingTokens": 5240,
-    "responses": 17,
-    "costUsd": 2.4262589999999995
+    "cacheWrite1hTokens": 217719,
+    "cacheReadTokens": 5634452,
+    "outputTokens": 24842,
+    "thinkingTokens": 9031,
+    "responses": 26,
+    "costUsd": 3.365706399999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 36,
+      "inputTokens": 56,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 187744,
-      "cacheReadTokens": 3277415,
-      "outputTokens": 13434,
-      "thinkingTokens": 5240,
-      "responses": 17,
-      "costUsd": 2.4262589999999995
+      "cacheWrite1hTokens": 217719,
+      "cacheReadTokens": 5634452,
+      "outputTokens": 24842,
+      "thinkingTokens": 9031,
+      "responses": 26,
+      "costUsd": 3.365706399999999
     }
   },
   "warnings": [],
@@ -91,5 +91,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 166
+  }
 }
