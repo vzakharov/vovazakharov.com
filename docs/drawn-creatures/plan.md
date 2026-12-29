@@ -8,9 +8,10 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-The clocks, the twitching and the cries are on the site, and the runbook is
-drafted: `src/cube/features/happenings/creatures/RUNBOOK.md`. Trying it out, and
-the creatures, are what is left.
+The clocks, the twitching and the cries are on the site. The runbook,
+`src/cube/features/happenings/creatures/RUNBOOK.md`, has had its first run, on
+the drawings of `preview`: its creatures are on the branch `creatures`, to be
+played and merged or not.
 
 ## The ask, verbatim
 
@@ -127,12 +128,11 @@ out on. Tests and rehearsals draw scribbles of their own.
   is and comes muffled, from behind the sheet. With every heave the lines jerk,
   the paper bulges and the lamps falter, the more the harder the voice strains,
   and all of it rests while the voice gasps for breath. The pin holds.
-- **At nightfall it leaves the paper**, still to come. The lines go off the
+- **At nightfall it leaves the paper**. The lines go off the
   sheet one after another as the creature climbs out of them, and the sheet
   hangs blank until it is back, before dawn. Night is eight hours of that clock,
   15 to 48 minutes.
-- **While it is out it is somewhere near its restroom**, still to come, and
-  everybody finds the same thing going on there.
+- **While it is out it is somewhere near its restroom**, and everybody finds the same thing going on there.
 - **A drawing nobody has made a creature of yet** heaves and cries all the
   same, all night, and does not get out. Whoever pinned it finds out within the
   hour that something is in there.
@@ -224,8 +224,7 @@ Everything of the above that needs no creature.
   staging. `pnpm sound:cube --only cues` renders six cries to listen to.
 - **The runbook, and `pnpm drawings:waiting`**, which opens every run: what
   nothing has been made of in a world, each drawing as a picture painted the way
-  the wall's is. `CREATURES`, beside the runbook, is the list it checks against,
-  empty so far.
+  the wall's is. `CREATURES`, beside the runbook, is the list it checks against.
 
 **To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan
 goes into more detail on the game code, which it has built before any creature:
