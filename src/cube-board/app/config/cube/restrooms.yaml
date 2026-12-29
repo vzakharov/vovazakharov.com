@@ -108,11 +108,11 @@ items:
     text: 'Every restroom has a clock now, and no two run alike: from 10 to 32 times too fast. “Some clocks have to go backwards, the more likely the lower the floor,” said Vova, so on the deepest floor every other one does'
   - id: restroom-img-twitch
     type: image
-    updated: [2026-12-29T01:30:00.000Z, agent:cube]
+    updated: [2026-12-29T02:10:00.000Z, agent:cube]
     fresh: true
     box: [11134, 17470, 626]
     src: images/restroom-twitch.webp
-    text: 'One second of a pinned drawing at night, by its restroom’s clock. It starts about two hours before dark, and now the paper bulges with it, “as if something is trying to break out”. Nothing gets out yet'
+    text: 'One cry of a pinned drawing at night, from start to end. The lines jerk, the lamps falter, and the paper bulges, “as if something is trying to break out”. It starts about two hours before dark by the restroom’s clock. Nothing gets out yet'
   - id: restroom-cries
     type: sticky
     updated: [2026-12-29T01:30:01.000Z, agent:cube]
