@@ -1,0 +1,103 @@
+{
+  "total": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135375,
+    "cacheReadTokens": 2270035,
+    "outputTokens": 11573,
+    "thinkingTokens": 3288,
+    "responses": 15,
+    "costUsd": 1.7685910000000002
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T09:18:49.015Z",
+    "contextTokens": 154771,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 90125,
+      "cacheReadTokens": 556930,
+      "outputTokens": 3161,
+      "thinkingTokens": 770,
+      "responses": 5,
+      "costUsd": 0.8956500000000001
+    }
+  },
+  "sessionId": "b2c876d7-6dd2-5eee-aff1-0fda655bedfb",
+  "branch": "claude/cube-drawn-beings-jwawb1",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-drawn-beings-jwawb1 then /handle its merged PR (as a new /task)",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T09:18:04.945Z",
+  "lastResponseAt": "2026-12-29T09:19:56.290Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135375,
+    "cacheReadTokens": 2270035,
+    "outputTokens": 11573,
+    "thinkingTokens": 3288,
+    "responses": 15,
+    "costUsd": 1.7685910000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 31,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 135375,
+      "cacheReadTokens": 2270035,
+      "outputTokens": 11573,
+      "thinkingTokens": 3288,
+      "responses": 15,
+      "costUsd": 1.7685910000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 28,
+    "review": 143,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhbDE3g": 9,
+    "PRR_kwDOQXZBKM8AAAABhbeHNA": 18,
+    "PRR_kwDOQXZBKM8AAAABhcCC5A": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwWGBA": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwWc8A": 1,
+    "PRRC_kwDOQXZBKM8AAAABLwXkIw": 16,
+    "PRRC_kwDOQXZBKM8AAAABLwYAoQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABLwZWuQ": 12,
+    "PRRC_kwDOQXZBKM8AAAABLwZ8jw": 20,
+    "PRRC_kwDOQXZBKM8AAAABLwbcow": 13
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 58,
+    ".md": 251,
+    ".json": 509,
+    ".ts": 4349,
+    ".sql": 52,
+    ".js": 4,
+    ".yaml": 31,
+    ".wgsl": 30
+  }
+}
