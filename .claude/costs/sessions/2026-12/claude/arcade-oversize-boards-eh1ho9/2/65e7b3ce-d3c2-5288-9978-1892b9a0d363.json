@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 113,
+    "inputTokens": 130,
     "cacheWrite5mTokens": 171894,
-    "cacheWrite1hTokens": 266998,
-    "cacheReadTokens": 11940285,
-    "outputTokens": 49259,
-    "thinkingTokens": 14930,
-    "responses": 57,
-    "costUsd": 6.369143000000001
+    "cacheWrite1hTokens": 278545,
+    "cacheReadTokens": 14936823,
+    "outputTokens": 54912,
+    "thinkingTokens": 16598,
+    "responses": 66,
+    "costUsd": 7.173954600000002
   },
   "estimate": {
     "at": "2026-12-29T17:07:24.559Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyddL5CVph37SYgN5n",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:00:27.880Z",
-  "lastResponseAt": "2026-12-29T17:19:20.607Z",
+  "lastResponseAt": "2026-12-29T17:23:40.923Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 89,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 266998,
-    "cacheReadTokens": 10478461,
-    "outputTokens": 38866,
-    "thinkingTokens": 10771,
-    "responses": 45,
-    "costUsd": 5.0093522
+    "cacheWrite1hTokens": 278545,
+    "cacheReadTokens": 13474999,
+    "outputTokens": 44519,
+    "thinkingTokens": 12439,
+    "responses": 54,
+    "costUsd": 5.814163800000001
   },
   "subagents": {
     "inputTokens": 24,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 113,
+      "inputTokens": 130,
       "cacheWrite5mTokens": 171894,
-      "cacheWrite1hTokens": 266998,
-      "cacheReadTokens": 11940285,
-      "outputTokens": 49259,
-      "thinkingTokens": 14930,
-      "responses": 57,
-      "costUsd": 6.369143000000001
+      "cacheWrite1hTokens": 278545,
+      "cacheReadTokens": 14936823,
+      "outputTokens": 54912,
+      "thinkingTokens": 16598,
+      "responses": 66,
+      "costUsd": 7.173954600000002
     }
   },
   "warnings": [],
@@ -104,7 +104,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 362,
     ".ts": 80,
     ".json": 8
   }
