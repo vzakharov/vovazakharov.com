@@ -1,0 +1,388 @@
+diff --git a/src/cube-backend/scripts/lib/rehearsal-clock.ts b/src/cube-backend/scripts/lib/rehearsal-clock.ts
+index 8182b40f4..d7f58f1bc 100644
+--- a/src/cube-backend/scripts/lib/rehearsal-clock.ts
++++ b/src/cube-backend/scripts/lib/rehearsal-clock.ts
+@@ -1,5 +1,7 @@
+ import { z } from 'zod';
+ 
++import { PACED_RATE } from '@/gpu/shared/frame';
++
+ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+ 
+ /**
+@@ -23,12 +25,21 @@ export const readAt = (
+   now: number,
+ ): number => Math.round(world + (now - real) * rate);
+ 
++/**
++ * The least a page's clock goes on by between two of its animation frames, in
++ * milliseconds: too long for the cube's pace to hold the second back, and
++ * shorter than a 60 Hz display takes.
++ */
++const REFRESH_MS = 750 / PACED_RATE;
++
+ /**
+  * Page source that has a page's dates and what it times its frames by read
+  * `clock`, till `window.hurry` gives it another: where that is behind what they
+- * have read, they wait for it. The page counts its frames in `window.drawn`, and
+- * keeps what it hears from the world in `window.told` and what it says of
+- * arcade machines in `window.sat`.
++ * have read, they wait for it. Its display refreshes by `clock` too, or by the
++ * machine's while that stands still, so the cube draws at every refresh.
++ * `window.drawn` counts the frames handed out, one for each loop that asked:
++ * the scene's and the map's alike. The page keeps what it hears from the world
++ * in `window.told` and what it says of arcade machines in `window.sat`.
+  */
+ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
+   const now = Date.now.bind(Date);
+@@ -44,10 +55,30 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
+   const began = read();
+   performance.now = () => read() - began;
+   window.drawn = 0;
+-  globalThis.requestAnimationFrame = (call) => frame(() => {
+-    window.drawn += 1;
+-    call(performance.now());
+-  });
++  const asked = new Map();
++  let asks = 0;
++  let refreshed = -Infinity;
++  let seen = -Infinity;
++  const refresh = () => {
++    frame(refresh);
++    const time = performance.now();
++    const isStill = time === seen;
++    seen = time;
++    if (!isStill && time < refreshed + ${String(REFRESH_MS)}) return;
++    refreshed = time;
++    for (const [id, call] of [...asked]) {
++      if (!asked.delete(id)) continue;
++      window.drawn += 1;
++      call(time);
++    }
++  };
++  frame(refresh);
++  globalThis.requestAnimationFrame = (call) => {
++    asks += 1;
++    asked.set(asks, call);
++    return asks;
++  };
++  globalThis.cancelAnimationFrame = (id) => { asked.delete(id); };
+   window.told = [];
+   window.sat = [];
+   const Socket = WebSocket;
+diff --git a/src/cube-backend/scripts/lib/rehearsal-cues.ts b/src/cube-backend/scripts/lib/rehearsal-cues.ts
+index f1c3ad40c..0e2b75f09 100644
+--- a/src/cube-backend/scripts/lib/rehearsal-cues.ts
++++ b/src/cube-backend/scripts/lib/rehearsal-cues.ts
+@@ -29,6 +29,23 @@ export const once = async (
+   await poll(isSo, { timeoutMs: SCENE_MS, everyMs: 50, missing });
+ };
+ 
++/** The most a slow frame moves a game by, in the world's milliseconds. */
++const FRAME_MS = 100;
++
++/** Resolves once a game on `page` has gone on by `ms` of the world's, of which no frame makes up for more than `FRAME_MS`. */
++export const playedFor = async (
++  page: PlayerPage,
++  worldNow: () => number,
++  ms: number,
++): Promise<void> => {
++  const from = worldNow();
++  await page.drawn(Math.ceil(ms / FRAME_MS));
++  await once(async () => {
++    await page.drawn(1);
++    return worldNow() >= from + ms;
++  }, 'The clock stands');
++};
++
+ /** Whether `expression`, page source, is true on `page`. */
+ export const isSo = async (
+   page: PlayerPage,
+diff --git a/src/cube-backend/scripts/probe-jam.ts b/src/cube-backend/scripts/probe-jam.ts
+new file mode 100644
+index 000000000..5b19069db
+--- /dev/null
++++ b/src/cube-backend/scripts/probe-jam.ts
+@@ -0,0 +1,110 @@
++/** Throwaway: somebody runs through a portal, and is told `--late` ms after that they died on the near side of it. */
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { setTimeout as sleep } from 'node:timers/promises';
++import { z } from 'zod';
++
++import { farSideOf, maze, planted, portalsNear, roomKey, type Facing } from '@/cube/entities/world';
++
++import { flag } from '@/kernel/scripts/lib/argv';
++import { say } from '@/kernel/scripts/lib/say';
++
++import { FROM, once } from './lib/rehearsal-cues';
++import { eyeBefore } from './lib/rehearsal-places';
++import { rehearsed } from './lib/rehearsal-rig';
++import { STAGE_FRAMES } from './lib/rehearsal-stage';
++
++const LATE = Number(flag('late') ?? '300');
++
++const STATE = `(() => {
++  const veil = document.querySelector('div[class*="veil"]');
++  return {
++    veil: veil === null ? 'none' : veil.className.replace(/cube-module__\\w+__/g, '') + ' @' + getComputedStyle(veil).opacity,
++    drawn: window.drawn,
++    floor: document.querySelector('p[class*="floor"]')?.textContent ?? null,
++    compiling: window.compiling,
++    eye: window.eyeRoom,
++    drawnRoom: window.builtRoom,
++  };
++})()`;
++
++/** Keeps the page's socket, to be told a death by, and counts the pipelines under way. */
++const WATCHING = `(() => {
++  const Plain = window.WebSocket;
++  window.WebSocket = class extends Plain {
++    constructor(...given) { super(...given); window.sock = this; }
++  };
++  window.compiling = 0;
++  if (window.GPUDevice === undefined) return;
++  const make = GPUDevice.prototype.createRenderPipelineAsync;
++  GPUDevice.prototype.createRenderPipelineAsync = async function (...given) {
++    window.compiling += 1;
++    try { const made = await make.apply(this, given); await window.gate; return made; } finally { window.compiling -= 1; }
++  };
++})()`;
++
++await rehearsed(async (rig) => {
++  const { hurry, worldNow } = rig;
++  await hurry(FROM, 1);
++  const trial = async (name: string, guarded: boolean, watched: number): Promise<void> => {
++  say(`== ${name}`);
++  const page = await rig.player();
++  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: guarded ? WATCHING : `window.unguarded = true; ${WATCHING}` });
++  const wall = portalsNear(maze(planted), { n: 20, x: 20n, y: 20n }, 12).find(
++    (door) => farSideOf({ ...door, toward: 1 }, FROM + 60_000) !== null,
++  );
++  assert.ok(wall);
++  const door: Facing = { ...wall, toward: 1 };
++  const eye = eyeBefore(door, 0.3);
++  const far = farSideOf(door, worldNow());
++  say(`from ${roomKey(eye)} to ${far === null ? 'nowhere' : roomKey(far)}`);
++  await page.standAt(eye);
++  await sleep(1500);
++  const before = await page.evaluate(STATE, z.any());
++  say(`stands: ${JSON.stringify(before)}`);
++  await page.evaluate('void (window.gate = new Promise((done) => { window.ungate = done; }))', z.unknown());
++  await page.press('KeyE');
++  await page.hold('KeyW');
++  await once(
++    async () => (await page.evaluate(STATE, z.any())).floor !== before.floor,
++    'It never went through',
++  );
++  await page.release('KeyW');
++  await sleep(LATE);
++  say(`through: ${JSON.stringify(await page.evaluate(STATE, z.any()))}`);
++  const { room, ...at } = { room: roomKey(eye), u: eye.u, v: eye.v, yaw: eye.yaw, scale: 1, eyeAbove: eye.eyeAbove };
++  const death = {
++    pose: { room, ...at },
++    by: { room, ...at, u: eye.u + 0.15, eyeAbove: 0 },
++    at: Math.round(worldNow()),
++  };
++  await page.evaluate(
++    `void window.sock.dispatchEvent(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ news: 'death', death }))} }))`,
++    z.unknown(),
++  );
++  await sleep(5000);
++  say(`told: ${JSON.stringify(await page.evaluate(STATE, z.any()))}`);
++  await page.evaluate('void window.ungate()', z.unknown());
++  const from = Date.now();
++  let turn = 0;
++  let bare = 0;
++  let wasDark = false;
++  while (Date.now() - from < watched && bare < 3) {
++    const state = await page.evaluate(STATE, z.any());
++    say(`${((Date.now() - from) / 1000).toFixed(1)}s ${JSON.stringify(state)}`);
++    // The scene of the death itself is seen with no dark over it.
++    if (/veil$|veil @1$/u.test(state.veil)) wasDark = true;
++    const isBare = state.veil === 'none' || state.veil.endsWith('@0');
++    bare = wasDark && isBare ? bare + 1 : 0;
++    if (turn % 6 === 0) await page.shoot(path.join(STAGE_FRAMES, `${name}-${String(turn).padStart(3, '0')}.jpg`));
++    turn += 1;
++    await sleep(1000);
++  }
++  await page.shoot(path.join(STAGE_FRAMES, `${name}-end.jpg`));
++  say(`${name}: ${bare >= 3 ? 'the dark came off' : 'THE DARK STAYED'}`);
++  await page.leave();
++  };
++  await trial('as-live', false, 40_000);
++  await trial('guarded', true, 120_000);
++  say('done');
++});
+diff --git a/src/cube-backend/scripts/probe-rise.ts b/src/cube-backend/scripts/probe-rise.ts
+new file mode 100644
+index 000000000..ede88594d
+--- /dev/null
++++ b/src/cube-backend/scripts/probe-rise.ts
+@@ -0,0 +1,87 @@
++/** Throwaway: a whole death on the machine's own clock, until the dark is off the player who rose. */
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { setTimeout as sleep } from 'node:timers/promises';
++import { z } from 'zod';
++
++import { priceOf, roomAt, roomKey } from '@/cube/entities/world';
++
++import { endOf, type Life } from '@/cube-backend/features/beings';
++
++import { FROM, once } from './lib/rehearsal-cues';
++import { newsOf, sold } from './lib/rehearsal-heard';
++import { eyeBySign, eyeToward, forSaleOn, walkFrom } from './lib/rehearsal-places';
++import { rehearsed } from './lib/rehearsal-rig';
++import { FLOOR, lit, onTo, STAGE_FRAMES, stageOf } from './lib/rehearsal-stage';
++
++import { flag } from '@/kernel/scripts/lib/argv';
++import { say } from '@/kernel/scripts/lib/say';
++
++const owns = flag('owns');
++
++function isArriving({ plan, quarry }: Life): boolean {
++  const last = plan.course.marks.at(-1);
++  if (quarry === null || last === undefined) return false;
++  const [from, to] = [roomAt(plan.course.room), roomAt(quarry.room)];
++  if (from.n !== to.n) return false;
++  const east = Number(to.x - from.x) + quarry.u - last.east;
++  const south = Number(to.y - from.y) + quarry.v - last.south;
++  return Math.hypot(east, south) < 1.2;
++}
++
++const STATE = `(() => {
++  const veil = document.querySelector('div[class*="veil"]');
++  const canvas = document.querySelector('canvas');
++  return {
++    veil: veil === null ? 'none' : veil.className + ' @' + getComputedStyle(veil).opacity,
++    drawn: window.drawn,
++    size: canvas === null ? 'no canvas' : canvas.width + 'x' + canvas.height,
++    hash: location.hash.slice(0, 40),
++    text: document.body.innerText.replace(/\\s+/g, ' ').slice(0, 160),
++  };
++})()`;
++
++await rehearsed(async (rig) => {
++  const { hurry, worldNow } = rig;
++  await hurry(FROM, 1);
++  const { page } = await lit(stageOf(rig), 0);
++  if (owns !== undefined) {
++    const lot = await forSaleOn(Number(owns), 40);
++    await hurry(worldNow(), 1);
++    await page.standAt(eyeBySign(lot));
++    await page.evaluate(`void cube.giveCubles(${String(priceOf('room', lot.room.n))})`, z.unknown());
++    await page.drawn(3);
++    await page.press('KeyE');
++    await page.click('Buy');
++    await sold(page, roomKey(lot.room));
++    say(`bought ${roomKey(lot.room)}`);
++  }
++  const { room } = await forSaleOn(FLOOR, 40);
++  const [, outside] = walkFrom(room, 1);
++  assert.ok(outside !== undefined);
++  await hurry(worldNow(), 0);
++  await page.standAt(eyeToward(room, outside, 0.2));
++  const arriving = await onTo(rig, isArriving);
++  assert.ok(arriving);
++  await hurry(Math.max(worldNow(), endOf(arriving.plan.course) - 1000), 1);
++  await sleep(4000);
++  await page.hold('KeyW');
++  await once(async () => (await newsOf(page, 'death')).length > 0, 'It never killed');
++  await page.release('KeyW');
++  say(`dead: ${JSON.stringify(await newsOf(page, 'death'))}`);
++  const from = Date.now();
++  let shots = 0;
++  let bare = 0;
++  while (Date.now() - from < 240_000 && bare < 4) {
++    const state = await page.evaluate(STATE, z.any());
++    say(`${((Date.now() - from) / 1000).toFixed(1)}s ${JSON.stringify(state)}`);
++    if (state.veil === 'none' || state.veil.endsWith('@0')) bare += 1;
++    if (shots % 3 === 0) {
++      await page.shoot(path.join(STAGE_FRAMES, `rise-${String(shots).padStart(3, '0')}.jpg`));
++    }
++    shots += 1;
++    await sleep(2500);
++  }
++  await page.shoot(path.join(STAGE_FRAMES, 'rise-end.jpg'));
++  say(bare >= 4 ? 'the dark came off' : 'THE DARK STAYED');
++});
+diff --git a/src/cube/pages/cube/scene/view/ui/cube-scene.ts b/src/cube/pages/cube/scene/view/ui/cube-scene.ts
+index 28584de0c..b679d555d 100644
+--- a/src/cube/pages/cube/scene/view/ui/cube-scene.ts
++++ b/src/cube/pages/cube/scene/view/ui/cube-scene.ts
+@@ -124,6 +124,9 @@ export function mountCube(
+   /** The rooms with nothing left lying in it. */
+   let uploadedEmptied: Emptied | null = null;
+   let building: { key: string; done: Promise<void> } | null = null;
++  /** How many mesh builds have begun, and which of them is drawn. */
++  let turns = 0;
++  let uploadedTurn = 0;
+   let drawn = 0;
+   let last = performance.now();
+   let disposed = false;
+@@ -152,6 +155,8 @@ export function mountCube(
+     key: string,
+     opened: Ajar | null,
+   ): Promise<void> => {
++    turns += 1;
++    const turn = turns;
+     const mesh = await build(target, copy, lots(), opened, null, leadsAway());
+     const off = takenKey();
+     const emptied = emptiedNow();
+@@ -161,11 +166,14 @@ export function mountCube(
+       renderer?.prepare(floors),
+       target.n === 1 ? renderer?.prepareOutside() : null,
+     ]);
+-    if (disposed || renderer === null) return;
++    // Begun before the one drawn, and done after it.
++    if (disposed || renderer === null || (turn < uploadedTurn && !Reflect.has(window, 'unguarded'))) return;
++    uploadedTurn = turn;
+     renderer.own.upload(scenery);
+     uploadedTaken = off;
+     uploadedEmptied = emptied;
+     built = { key, pose: target, mesh, lenses: new Set(floors) };
++    Reflect.set(window, 'builtRoom', roomKey(target));
+     layAhead(mesh.rooms.values(), now()).catch(onError);
+     const own = mesh.settingOf(target);
+     if (own !== null) furnishRound(own).catch(onError);
+@@ -189,6 +197,7 @@ export function mountCube(
+     const outdoor = stagedEye ?? hooked;
+     const at = outdoor === null ? inEyeRoom(pose) : FIRST_ROOM;
+     if (built?.key !== meshKey(at)) rebuild(at);
++    Reflect.set(window, 'eyeRoom', roomKey(at));
+     if (built === null || !standsIn(built.pose, at)) return;
+     // The outside is drawn in floor 1's frame alone, which prepared it.
+     const first = built.pose.n === 1;
+diff --git a/src/gpu/shared/frame/pace.ts b/src/gpu/shared/frame/pace.ts
+index 437a53096..43acb8fae 100644
+--- a/src/gpu/shared/frame/pace.ts
++++ b/src/gpu/shared/frame/pace.ts
+@@ -33,7 +33,9 @@ export type Pace = {
+  * could draw every refresh of a 120 Hz screen draws every second one, and
+  * spends half the power. The refresh is the median spacing of the last
+  * animation frames, so a GPU too slow for the display, whose frames come
+- * spaced by its own time, draws every one of them.
++ * spaced by its own time, draws every one of them. A frame of the same time as
++ * the last, as where the cube's rehearsals stop the page's clock, tells nothing
++ * of the refresh and is always drawn.
+  */
+ export function createPace(rate = PACED_RATE): Pace {
+   const spacings: number[] = [];
+@@ -41,13 +43,14 @@ export function createPace(rate = PACED_RATE): Pace {
+   let held = 0;
+   return {
+     due: (time) => {
+-      if (previous !== null) {
++      const isStill = time === previous;
++      if (previous !== null && !isStill) {
+         spacings.push(time - previous);
+         if (spacings.length > WINDOW) spacings.shift();
+       }
+       previous = time;
+       held += 1;
+-      if (held < strideOf(medianOf(spacings), rate)) return false;
++      if (!isStill && held < strideOf(medianOf(spacings), rate)) return false;
+       held = 0;
+       return true;
+     },

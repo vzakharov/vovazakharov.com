@@ -1,4 +1,4 @@
-# Relay 1 — the cube's rehearsals on a stopped clock
+# Relay 1 — the cube's rehearsals on a stopped clock, and its black screen after a death
 
 ## 1. Standing constraints
 
@@ -51,11 +51,21 @@ From the operator:
 
 > are github's free runners faster than yours?
 
-**Agent:** no, on GitHub's free machines, which are about 18% faster on `drawing`; the real gain is nine machines at once. Then repaired `arcade` and `pack`, which failed there for reasons of their own, and replayed them.
+**Agent:** no, on GitHub's free machines, which are about 18% faster on `drawing`; the real gain is nine machines at once. Then repaired `arcade` and `pack`, which failed there for reasons of their own, replayed them, and reported that all nine had played to their ends and the PR was waiting for `/finalize`.
+
+**Operator** (quoting the report's line):
+
+> > Since #306, a frozen clock made the cube stop drawing altogether, so the scripts waited for a room that never came.
+>
+> is this why, after death, I just saw a black screen until refresh?
+
+**Agent:** no, it is a bug of its own on the live site, reproduced on a copy of `main`: whoever dies just after going through a portal can have the far room, finishing late, replace the room they are dying in, and the page then waits in the dark for ever. It could not prove that this is what the operator saw, so it asked two things: whether they had just gone through a portal, and whether the same death played again after the refresh. It said the fix belongs in a PR of its own, since merging it updates the live site, and ended with "Want me to open a draft PR with the late-room fix, plus "Loading" on the dark screen after a death?" (verbatim in Last agent turn)
 
 ## 3. Intent
 
 The rehearsals work again on `main`'s code, the slowed clock is checked too, and the pace has a test for a still clock. Since then also: they can be played faster than one container manages, without anything playing them by itself.
+
+And now: to know why the screen stayed black after a death. Asked as a question; no fix has been asked for yet.
 
 ## 4. Decisions
 
@@ -67,6 +77,10 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - **`arcade` stays slowed but for the watcher's second opening**: at full speed a page that takes over ten seconds a frame loses its connection, and is never told of what ended meanwhile.
 - **GitHub over Vast:** the repository is public, so its runners cost nothing and need no key, and headless Chrome gave black frames on this repository's earlier Vast trial.
 - **"Refresh"** in the code's prose is one turn of the page's display; **"frame"** is one callback of `requestAnimationFrame`. The cube page runs two loops (the scene's and the map's), so `window.drawn` goes up by two a refresh. That is older than #306 and was left alone.
+- **The late room**, the live bug: in `src/cube/pages/cube/scene/view/ui/cube-scene.ts` on `main`, `upload` sets `built` with no check that a build begun later has not already been drawn, and `rebuild` asks for nothing while `building.key` is the wanted room's. So a build that ends late leaves the wrong room in `built` for good. A death's clock (`play/reach/ui/walk-death.ts`) runs only while the room of the death is in the mesh, so the dark never lifts, and the death is never acknowledged to the server (read from the code, not tested: it would play again after a refresh). There since #270.
+- **The fix tried is a count of builds begun**, a build being dropped when one begun after it is already drawn, over the guard `portal-view.ts` has (`if (building !== key) return;`): that one also drops a build that is merely no longer wanted, so an eye crossing rooms faster than they build would be shown none.
+- **It goes in a PR of its own, off `main`, titled `fix(vova):`**, since PR 345 is `test(vova):`, which publishes nothing.
+- **"Loading" in the dark after a death** is a separate improvement put in the same question: `play/canvas/ui/veil.tsx` shows the word only while the page first loads, though coming back from a death makes a new renderer and compiles its shaders again.
 
 ## 5. Errors and dead ends
 
@@ -77,15 +91,20 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - `cube` ran into the 40-minute limit of the container's own queue script at its 35th shot, with no error. The workflow allows 90 minutes.
 - `arcade` passed once with no game played, its keys held for less than a frame: the shots showed the "HOW TO PLAY" card. It now fails if no move is told of. A pass is worth its shots.
 - With the game played, the player has a score, and the machine asks about it before it lets them go. A second E leaves that unanswered.
+- The first control run of the late-room probe proved nothing, its timing having fallen otherwise. The probe now holds the far floor's shaders until 5 s after the death, so both runs get the same order.
+- A plain death with no portal in it (`probe-rise.ts --owns 13`) came back by itself, after about 80 s on this container's software graphics.
+- A copy of `main` in a worktree needs a `pnpm install` of its own: Turbopack refuses a symlinked `node_modules`.
 
 ## 6. State
 
-- Branch `claude/cube-pace-stopped-clock-i9b5kx`, everything pushed. The pace and the rehearsal's clock are as of `d8c90f055`; what came after under `src/` repairs `arcade` and `pack`, the last being `b88ab8d16`.
-- Draft PR https://github.com/vzakharov/vovazakharov.com/pull/345, no plan file, no issue. Squash proposal posted and tracked beside this file.
+- Branch `claude/cube-pace-stopped-clock-i9b5kx`, everything pushed; nothing under `src/` has changed since `b88ab8d16`. The pace and the rehearsal's clock are as of `d8c90f055`.
+- Draft PR https://github.com/vzakharov/vovazakharov.com/pull/345, no plan file, no issue. **It conflicts with `main`**, which is `/finalize`'s Step 2 to settle. Squash proposal posted and tracked beside this file.
 - `/five-percent` posted three optional proposals there (review 6536924414), all unanswered and the operator's to answer.
 - On GitHub, https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626 played all nine: seven passed, `arcade` and `pack` failed. Replayed with their repairs: `pack` passed in run 52410015105, `arcade` in 52420301311, and its shots show a real game. `score`, which now shares `playedFor` with `arcade`, passed again in 52416975002 (where `arcade` is red for a cause fixed since). So all nine have played to their ends, their shots looked at.
 - Unit tests of both changed modules: 23 pass. `./scripts/vet.sh` has not run; it is `/finalize`'s.
-- Estimate: 3 h senior graphics-programmer and 3 h middle developer, whole job, this session's. Nothing worth splitting is left.
+- The late room, one probe run of both on `main` at 82053d054: without the guard, "THE DARK STAYED" for the 40 s watched, the eye in 20/20/26 and the room drawn 13/2115/944; with it, the death played out and the player woke in 1/0/0. An earlier run without the guard went dark for good with nothing held back.
+- The fix is on no branch and in no PR. It lies, with the probes, in `late-room-experiment.patch` beside this file.
+- Nothing is running. Estimate: 5 h senior graphics-programmer and 3 h middle developer, this session's whole. The late-room PR, if asked for, is a job of its own and not in it.
 
 ## 7. Pointers
 
@@ -94,13 +113,19 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - `src/cube-backend/scripts/lib/rehearsal-stage.ts` — `SLOWED`, `SLOWLY`, `shoot`.
 - `.github/workflows/rehearsals.yml` — play some or all on GitHub: `gh api repos/vzakharov/vovazakharov.com/actions/workflows/rehearsals.yml/dispatches -X POST -f ref=<branch> -f 'inputs[only]=drawing, pack'`.
 - Play one here: `pnpm rehearse:<name>`, one at a time, 15 minutes to an hour each. Edit nothing under `src/` meanwhile, since the dev server reloads the page mid-scene. Shots land in `tmp/cube/`.
+- `late-room-experiment.patch` — against `main` at 82053d054, a throwaway: this branch's three changes that rehearsals need, the guard in `cube-scene.ts` (with `window.unguarded`, `builtRoom` and `eyeRoom`, which are the probe's and must not ship), `probe-jam.ts` (the late room, both ways) and `probe-rise.ts` (a plain death). To play it: a worktree of `main` with its own `pnpm install --frozen-lockfile`, `git apply` there, then `scripts/in-site.sh vova tsx src/cube-backend/scripts/probe-jam.ts --late 200 --out <dir>`, about 5 minutes.
 - This session: https://claude.ai/code/session_01DaohkDjgoDSZGpbKustMiJ
 
 ## 8. Next step
 
-In line with "the other rehearsals that stop the clock get past it":
+In line with "is this why, after death, I just saw a black screen until refresh?", which has its answer:
 
-Nothing is left to do unasked. The operator has the results and the three proposals to answer, and `/finalize` is theirs to ask for.
+Wait for the operator. The open question is theirs: "Want me to open a draft PR with the late-room fix, plus "Loading" on the dark screen after a death?"
+
+- **On a yes**: a branch of its own off `main`, through `/go` § "Planless entry", the PR titled `fix(vova):`. The guard goes in without the probe's `window` switches, and the probe is played both ways again on the finished code.
+- Whether they had just gone through a portal, and whether the death played again after the refresh, would tell if this is what they saw. If neither, the slow and wordless reload after a death is the likelier cause.
+
+Still theirs from before: `/finalize` on PR 345, and the three proposals there.
 
 ## Last agent turn
 
@@ -109,15 +134,63 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-No good reason, it was habit. This PR is the better home: the rehearsals only pass with its fix, and CI can then play the six still queued here all at once. I'll add it here, starting with how a rehearsal finds its browser, since that's the unknown part.
+Probably not: a real browser's clock never stands still, so that bug can't reach you. But a black screen that only a refresh fixes sounds like a real one, so I'm reading what happens after a death.
 
-The name picker works, including refusing a name that doesn't exist. Pushing it starts one run of all nine, because GitHub won't dispatch a workflow by hand until it has seen it run once.
+Two suspects: the dark over the page not lifting after a death, or the next walk never drawing its first frame. I'm reading both.
 
-All nine rehearsals are playing on GitHub right now, each on its own machine: [the run](https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626). They all got as far as starting to play, but I don't know yet whether Chrome there can show the cube. If it can't, they'll fail early.
+The frozen clock is ruled out, so I'm reading the version that's live now, which has moved on since this branch was cut.
 
-- **Started by hand only:** you or an agent can play all of them or just the ones you name, such as `drawing, pack`. The screenshots are attached to the run for 14 days.
-- **One temporary line:** GitHub only lets you start a workflow by hand once it has seen it run, so this first run was triggered by my push. I'll remove that trigger before this is ready to merge.
-- **The queue here keeps going for now.** As soon as GitHub proves it can play them, I'll stop it, since playing everything twice only heats the building.
+The player with rooms in the public ledger wakes on floors 10, 13 or 14, which no rehearsal tries. I'm running the live code's "where do they come back" step on those rooms.
 
-I'll be back when the first one ends, one way or the other.
+The waking spot computes fine for that player's rooms, so I'm replaying a whole death on the live version, through to waking, with the page's errors logged. No existing rehearsal goes that far.
+
+Still on the black screen: a full death on the live version is replaying now, and I'm checking whether it ever wakes.
+
+The replay never got in: the page didn't connect in time, which looks like my throwaway copy rather than the game. Checking that the copy serves the page at all.
+
+My copy borrowed the main checkout's packages through a link, and Next refuses those. Giving it its own, then replaying.
+
+A plain death comes back fine: long and wordless, but the dark lifts. Next I'm staging the nastier case, being told you're dead just after you've gone through a portal.
+
+Reproduced: the screen went dark and stayed dark, with the page happily drawing 60 frames a second behind it. Now the same run with the suspected fix in, to be sure that's the cause.
+
+The dark run is the very picture you described. Now the control: same death, same moment, with a build that finishes late forbidden from replacing a newer one.
+
+The control run fell over on my own script (it poked at the GPU on a blank page). Fixing that and going again.
+
+That nails it: the eye is back on floor 20, where you died, while the page holds floor 13's room and never asks again. Now the same thing with the fix.
+
+No, not the frozen clock. It's a separate bug on the live site: **if you die just after running through a portal, the game can end up holding the wrong room, and then it waits in the dark forever.**
+
+- **The race:** you run through a portal, so the page starts building the room on the other side. Then word arrives that you were caught on the near side, so it goes back to show your death there. If the far room finishes late, it replaces the room you're dying in.
+- **The deadlock:** the death only plays while its own room is on screen. The page thinks it has already built that room, so it never builds it again. Death is waiting for the room, and the room is waiting for nobody. A refresh starts everything from scratch.
+
+I staged this on a copy of the live version, holding back the far room so it always finished late:
+
+| | Result |
+|---|---|
+| As it is live | Black for the full 40 seconds I watched, still holding the far room |
+| With a small fix | The death played out and I woke up on the shore |
+
+It also went black once without my holding anything back. The fix is a few lines: a room that finishes late may not replace a newer one.
+
+I can't prove this is what hit you. Two things would point to it: you had just gone through a portal, and the same death played again after the refresh.
+
+If neither fits, you may have refreshed during a slow reload. After any death the game reloads its graphics behind a plain black screen, without the "Loading" it shows when you first open the page. An ordinary death did recover in my test, but the screen gave no sign that anything was happening. Showing "Loading" there would be a sensible addition.
+
+Nothing in the repo has changed yet. This would be its own PR, because merging it updates the live site, while the rehearsal PR deliberately doesn't.
+
+Want me to open a draft PR with the late-room fix, plus "Loading" on the dark screen after a death?
+
+Everything uncommitted is my own experiment in the throwaway copy: test switches and two probe scripts, none of it fit to commit. I've saved it aside, so I'll put the copy back as it was.
+
+There was nothing to commit. The uncommitted files were my experiment in the throwaway copy of the live site: test switches, two probe scripts and a rough version of the fix. I saved them outside the repo and put the copy back as it was. The branch behind [the rehearsal PR](https://github.com/vzakharov/vovazakharov.com/pull/345) is clean and fully pushed.
+
+The black screen isn't the frozen clock. If you die just after running through a portal, a room that finishes building late can replace the one you're dying in, and the game then waits in the dark until you refresh. I reproduced that on a copy of the live version, and with the rough fix the same death played through to waking up.
+
+Two things would tell me whether that's what hit you: had you just gone through a portal, and did the same death play again after the refresh?
+
+The fix would be its own PR, because merging it updates the live site.
+
+Want me to open a draft PR with the late-room fix, plus "Loading" on the dark screen after a death?
 ```
