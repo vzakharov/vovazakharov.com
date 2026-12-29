@@ -1,40 +1,35 @@
 Proposed squash body:
 
 ```
-Since #306 the cube reads the display's refresh from the spacing of its
-last animation frames and holds back what goes past about 60 a second.
-A rehearsal runs the page on a clock of its own, which it stops to take
-its shots. The spacing then goes to 0, no frame is ever due again, and
-the rehearsal ends in "No room was drawn".
+Whoever died just after running through a portal could be left in the
+dark until they refreshed. The page builds each room in its own time,
+and the far room, begun first and done last, took the place of the one
+the player was dying in. A death plays only in its own room, and the
+page took that room for built, so it never asked for it again. A room
+done after a newer one is shown is now dropped. The dark after a death
+also says "Loading" while the next walk loads, as when the page opens.
 
-The pace now draws a frame whose time is the last one's, and leaves it
-out of the spacings it reads. A browser spaces a player's frames by the
-display's refresh, so the cube draws for players as before.
-
-A slowed clock misled the pace too: frames looked closer together than
-they were, so a fast GPU drew one refresh in eleven at a tenth of the
-speed, and a rehearsal waiting for new frames could go on with none
-drawn. A rehearsed page now hands out animation frames by its own
-clock, or by the machine's while that stands still, so the cube draws
-at every refresh a rehearsal counts.
+The rest is for the cube's rehearsals, which stop and slow the page's
+clock to take their shots. The cap on frames of #306 reads the display's
+refresh from the spacing of the last ones, so on a stopped clock none
+was ever due, and on a slowed one a fast GPU drew one refresh in eleven.
+The cap now draws a frame whose time is the last one's, and a rehearsed
+page hands out animation frames by its own clock, so the cube draws at
+every refresh a rehearsal counts. A player's frames are spaced by their
+display and drawn as before.
 
 The rehearsals can also be played on GitHub, by the workflow
 "Rehearsals", which is started by hand. Each takes ten minutes to an
 hour with no GPU and needs the same two ports, so one machine plays
 them in turn for hours, where the workflow gives each its own runner.
 
-Two rehearsals failed there for reasons of their own. The pack's held
-an arrow key for less time than a slow machine takes over a frame, so
-the player never turned: it now holds the key until a frame is drawn.
-The arcade's stood its watcher at a spot picked by hand, which since
-#339 bent the mazes is nearer to another machine than the player's: it
-now takes the first machine that both are offered. It also went at full
-speed as the player left the machine, where a page that takes over ten
-seconds to draw a frame loses its connection, so the watcher never
-heard that the machine was free: it now stays slowed. And it waits by
-the game's own time, as the score's does, since a slow machine drew too
-few frames for a single move to be played. With a score to their name
-the player gets up twice, as the machine asks about it the first time.
+Two failed there by going by the machine's time, where a slow machine
+takes seconds over a frame. The pack's let go of an arrow key before a
+frame had turned the player: it now holds it until one is drawn. The
+arcade's played no move of its game and lost its watcher's connection:
+it now waits by the game's own time and stays slowed. Its watcher also
+stood where, since #339 bent the mazes, another machine is nearer: it
+now takes the first machine that both are offered.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
