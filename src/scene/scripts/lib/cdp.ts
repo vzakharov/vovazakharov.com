@@ -148,7 +148,20 @@ export async function openTab(
   };
 }
 
+<<<<<<< HEAD
 const capturedSchema = z.object({ data: z.string() });
+=======
+/** Takes a page to `url`, resolving once it has loaded. */
+export async function visit({ on, send }: Talking, url: string): Promise<void> {
+  const loaded = new Promise((resolve) => {
+    on('Page.loadEventFired', resolve);
+  });
+  await send('Page.navigate', { url });
+  await loaded;
+}
+
+const Captured = z.object({ data: z.string() });
+>>>>>>> origin/main
 
 /** A screenshot of `tab`, `how` being `Page.captureScreenshot`'s own parameters. */
 export const shotOf = async ({ send }: Talking, how: object): Promise<Buffer> =>
@@ -267,11 +280,7 @@ async function probe(
   const tab = await openTab(browser, (message) => {
     errors.push(message);
   });
-  const loaded = new Promise((resolve) => {
-    tab.on('Page.loadEventFired', resolve);
-  });
-  await tab.send('Page.navigate', { url: origin });
-  await loaded;
+  await visit(tab, origin);
   const said = await tab.evaluate(WEBGPU_PROBE, z.string(), {
     awaitPromise: true,
   });

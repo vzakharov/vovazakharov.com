@@ -30,15 +30,13 @@
 }
 
 // Of no weight, so a part's own style wins whichever sheet loads first.
-:where(.page) {
-  * {
-    box-sizing: border-box;
-    min-width: 0;
-  }
+:where(.page) * {
+  box-sizing: border-box;
+  min-width: 0;
+}
 
-  :where(p) {
-    margin: 0;
-  }
+:where(.page p) {
+  margin: 0;
 }
 
 .wide {
