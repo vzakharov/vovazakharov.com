@@ -28,9 +28,9 @@ export type Names = {
   /**
    * What `room` is called on its floor, where no two are called alike: the
    * letters of the place it would have, were the maze not bent, so a region's
-   * are close together and mostly far from the next one's. Rooms the bends
-   * squeeze into one place share its letters, all but the first with a number
-   * after them: `DEX`, `DEX 2`, `DEX 3`.
+   * rooms, all but a few, take theirs from one run of `roomNumber`s. Rooms the
+   * bends squeeze into one place share its letters, all but the first with a
+   * number after them: `DEX`, `DEX 2`, `DEX 3`.
    */
   calledAs: (room: Room) => string;
 };
