@@ -22,22 +22,19 @@ export function raised(board: Facet, relief: Relief): Facet[] {
   const [rightward, up] = [unit3(across), unit3(upward)];
 
   const cornerAt = (i: number, j: number) => {
-    const [x, y] = [i / PATCHES_ACROSS, ((1 - j / PATCHES_UP) * tall) / wide];
+    const [x, risen] = [i / PATCHES_ACROSS, j / PATCHES_UP];
+    const y = ((1 - risen) * tall) / wide;
     const out = relief(x, y);
     const slopeX = (relief(x + STEP, y) - out) / STEP;
     const slopeDown = (relief(x, y + STEP) - out) / STEP;
     const at = plus(
-      plus(foot, scaled(across, i / PATCHES_ACROSS)),
-      plus(scaled(upward, j / PATCHES_UP), scaled(normal, out * wide)),
+      plus(foot, scaled(across, x)),
+      plus(scaled(upward, risen), scaled(normal, out * wide)),
     );
     const faces: Vec3 = unit3(
       plus(normal, plus(scaled(rightward, -slopeX), scaled(up, slopeDown))),
     );
-    return {
-      at,
-      faces,
-      printed: [i / PATCHES_ACROSS, 1 - j / PATCHES_UP] as const,
-    };
+    return { at, faces, printed: [x, 1 - risen] as const };
   };
   const grid = Array.from({ length: PATCHES_UP + 1 }, (_, j) =>
     Array.from({ length: PATCHES_ACROSS + 1 }, (__, i) => cornerAt(i, j)),

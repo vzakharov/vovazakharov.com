@@ -34,6 +34,7 @@ import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
 import { restroomsOn } from '../model/restrooms';
 import {
   isLeftTo,
+  openedAs,
   roomsOf,
   type Shown,
   shownAs,
@@ -150,15 +151,8 @@ function dots(
     for (const room of roomsOf(known, trod)) dot(room, Math.ceil(view.side));
   }
   context.fillStyle = palette.portal;
-  for (const key of known.opened) {
-    const door = known.sides.get(key);
-    if (door === undefined) continue;
-    const stands = standsAt(door);
-    // Asking has it laid. The rest wait their turn, or a whole floor of them
-    // would be laid before what is ahead of whoever walks on.
-    if (stands === undefined) return;
-    if (stands === 'portal') dot(door, PORTAL_DOT);
-  }
+  for (const portal of openedAs(known, 'portal', standsAt))
+    dot(portal, PORTAL_DOT);
 }
 
 /** How each style lights the rooms shown, going dark towards every edge the map knows nothing past. */
