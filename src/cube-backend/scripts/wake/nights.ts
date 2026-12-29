@@ -9,7 +9,7 @@ import {
 } from '@/cube/entities/world';
 
 /** One creature as the page shows it: how its restroom's clock runs, its drawing's picture beside the page, and the address that puts one before it. */
-export const WAKING = z.object({
+const WAKING = z.object({
   name: z.string(),
   whatItIs: z.string(),
   restroom: z.string(),

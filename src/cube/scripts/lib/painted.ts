@@ -1,30 +1,19 @@
 import path from 'node:path';
 import { z } from 'zod';
 
-import { JOTTED_ON } from '@/cube/shared/backend-protocol';
 import type { DrawnThere } from '@/cube/pages/cube/index.node-safe';
+
+import type { Picture } from './sheet-pictures';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { dataUrlBytes, drawInPage } from '@/scene/scripts/lib/drawn-page';
 
-/** What a picture of a sheet is: its MIME type, and how many pixels it has to a unit of the sheet. */
-type Picture = { type: 'image/png' | 'image/webp'; pixels: number };
-
-/** The page's entry: each of `sheets` painted, their pictures left for the script to take. */
+/** The page's entry: the pictures of `sheets`, left for the script to take. */
 const painting = (
   sheets: readonly DrawnThere[],
-  { type, pixels }: Picture,
-): string => `import { drawInk, drawSheet } from '@/cube/pages/cube/index.node-safe';
-const pictures = ${JSON.stringify(sheets)}.map(({ restroom, drawing }) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = ${String(JOTTED_ON.wide * pixels)};
-  canvas.height = ${String(JOTTED_ON.tall * pixels)};
-  const context = canvas.getContext('2d');
-  drawSheet(context, canvas, restroom);
-  drawInk(context, drawing, canvas);
-  return canvas.toDataURL('${type}');
-});
-Object.assign(globalThis, { drawn: pictures });
+  as: Picture,
+): string => `import { sheetPictures } from '@/cube/scripts/lib/sheet-pictures';
+Object.assign(globalThis, { drawn: sheetPictures(${JSON.stringify(sheets)}, ${JSON.stringify(as)}) });
 `;
 
 /** Each of `sheets` with the bytes of a picture of it as the wall has it, but for the pin. */

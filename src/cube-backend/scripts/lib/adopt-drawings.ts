@@ -24,7 +24,7 @@ export function wallsOf(told: unknown): Walls {
 }
 
 /** A copy to hang of `original`, out of which `creature` climbs, in place of the entry of `seq`, null for none. */
-export type Copying = {
+type Copying = {
   creature: Creature;
   original: Hung;
   seq: number | null;
