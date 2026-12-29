@@ -28,12 +28,19 @@ import {
   shownId,
 } from '@/cube/shared/backend-protocol';
 
-import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
+import {
+  framesIn,
+  FROM,
+  isSo,
+  once,
+  playedFor,
+  SLOWED,
+} from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';
 import type { PlayerPage } from './lib/rehearsal-page';
 import { rehearsed } from './lib/rehearsal-rig';
 
-import { cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
+import { BEFORE_GLASS, cabinetOf, standing } from '@/cube/scripts/lib/cabinets';
 import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
@@ -41,9 +48,6 @@ const FRAMES = framesIn('score');
 
 /** A machine whose shooter is lost in seconds by whoever only holds the button, mostly with something to show for it. */
 const CABINET = cabinetOf(10, 1);
-
-/** The most a slow frame moves a game by, in the world's milliseconds. */
-const FRAME_MS = 100;
 
 /** Seconds of a play in which whoever only holds the button has scored, and lost. */
 const DONE_WITHIN_S = 120;
@@ -91,7 +95,7 @@ const GETTING_UP: Way = {
 await rehearsed(async ({ hurry, player, worldNow }) => {
   await hurry(FROM, 1);
   const page = await player();
-  await page.standAt(standing(CABINET, 0.34));
+  await page.standAt(standing(CABINET, BEFORE_GLASS));
 
   /** How fast the world goes for the page that is open. */
   let pace = SLOWED;
@@ -102,15 +106,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await page.release(key);
     await page.drawn(5);
   };
-  /** Resolves once a game has gone on by `ms`, of which no frame makes up for more than `FRAME_MS`. */
-  const passed = async (ms: number): Promise<void> => {
-    const from = worldNow();
-    await page.drawn(Math.ceil(ms / FRAME_MS));
-    await once(async () => {
-      await page.drawn(1);
-      return worldNow() >= from + ms;
-    }, 'The clock stands');
-  };
+  const passed = async (ms: number): Promise<void> =>
+    playedFor(page, worldNow, ms);
   const shoot = async (what: string): Promise<void> => {
     await hurry(worldNow(), 0);
     await page.drawn(3);

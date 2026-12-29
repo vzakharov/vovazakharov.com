@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { PACED_RATE } from '@/gpu/shared/frame';
+
 import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 /**
@@ -24,11 +26,20 @@ export const readAt = (
 ): number => Math.round(world + (now - real) * rate);
 
 /**
+ * The least a page's clock goes on by between two of its animation frames, in
+ * milliseconds: too long for the cube's pace to hold the second back, and
+ * shorter than a 60 Hz display takes.
+ */
+const REFRESH_MS = 750 / PACED_RATE;
+
+/**
  * Page source that has a page's dates and what it times its frames by read
  * `clock`, till `window.hurry` gives it another: where that is behind what they
- * have read, they wait for it. The page counts its frames in `window.drawn`, and
- * keeps what it hears from the world in `window.told` and what it says of
- * arcade machines in `window.sat`.
+ * have read, they wait for it. Its display refreshes by `clock` too, or by the
+ * machine's while that stands still, so the cube draws at every refresh.
+ * `window.drawn` counts the frames handed out, one for each loop that asked:
+ * the scene's and the map's alike. The page keeps what it hears from the world
+ * in `window.told` and what it says of arcade machines in `window.sat`.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);
@@ -44,10 +55,30 @@ export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const began = read();
   performance.now = () => read() - began;
   window.drawn = 0;
-  globalThis.requestAnimationFrame = (call) => frame(() => {
-    window.drawn += 1;
-    call(performance.now());
-  });
+  const asked = new Map();
+  let asks = 0;
+  let refreshed = -Infinity;
+  let seen = -Infinity;
+  const refresh = () => {
+    frame(refresh);
+    const time = performance.now();
+    const isStill = time === seen;
+    seen = time;
+    if (!isStill && time < refreshed + ${String(REFRESH_MS)}) return;
+    refreshed = time;
+    for (const [id, call] of [...asked]) {
+      if (!asked.delete(id)) continue;
+      window.drawn += 1;
+      call(time);
+    }
+  };
+  frame(refresh);
+  globalThis.requestAnimationFrame = (call) => {
+    asks += 1;
+    asked.set(asks, call);
+    return asks;
+  };
+  globalThis.cancelAnimationFrame = (id) => { asked.delete(id); };
   window.told = [];
   window.sat = [];
   const Socket = WebSocket;
