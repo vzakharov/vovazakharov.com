@@ -4,18 +4,14 @@ import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import type { WithDeeds } from '@/cube/entities/ledger';
 import {
   type Cell,
-  type DoorWall,
   type GroundPose,
-  isPortal,
   planted,
-  shutOf,
   type WithLots,
 } from '@/cube/entities/world';
 
 import { fitted, type Palette, paletteOf } from '../../canvas';
 import {
   type Atlas,
-  floorPlan,
   type Known,
   type Laying,
   type MapView,
@@ -24,6 +20,7 @@ import {
   squareOf,
 } from '../../chart';
 import type { Players } from '../../sight';
+import { UNSLANTED } from '../model/aslant';
 import { type Border, bordersOf } from '../model/borders';
 import { type Bought, boughtFrom } from '../model/bought';
 import { endsFrom } from '../model/ends';
@@ -31,45 +28,31 @@ import { fadesIn } from '../model/fades';
 import { isLitThrough, litIn } from '../model/lit';
 import { type MapStyle, mapStyleNow } from '../model/map-style';
 import { doneFrom, type Holding, type Marked, marksOf } from '../model/marks';
+import { mazeToDraw } from '../model/planted-maze';
 import {
   isLeftTo,
+  type Maze,
   roomsOf,
   type Shown,
   shownAs,
   shownIn,
-  type Stands,
   type StandsAt,
   TROD,
 } from '../model/shown';
 import { dimmedIn, seamsIn, squaresIn } from '../model/squares';
 import { glyphs } from './glyphs';
 import { crisp, light, type Lighting, ROOM_COLOURS } from './light';
-import { DOORWAY_AS, side } from './side';
+import { DOORWAY_AS, side, slant } from './side';
 
-const standing = new WeakMap<DoorWall, Stands>();
-
-/** What the planted maze has at `wall`, worked out once while the map holds it; undefined until it is laid. */
-function plantedAt(
-  wall: DoorWall,
-  isLaid: Laying['isLaid'],
-): Stands | undefined {
-  const known = standing.get(wall);
-  if (known !== undefined || !isLaid(wall)) return known;
-  const shut = shutOf(floorPlan, wall) ?? 'nothing';
-  const stands = shut === 'door' && isPortal(wall) ? 'portal' : shut;
-  standing.set(wall, stands);
-  return stands;
-}
-
-/** The pixels a room's side takes below which rooms are drawn as dots. */
+/** The pixels a room's side takes below which rooms are drawn as dots, and none of the walls that slant. */
 const DOTS_BELOW = 3;
 /** A found portal's dot, in pixels a side. */
 const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows in `style`, on a canvas of `size`: the fog, the rooms
- * `known` holds drawn over it and what the maze has at their sides, the borders
- * of those `bought`, the `marks`, then nearby players and the eye on top, where
+ * `known` holds drawn over it and what the `maze` has there, the borders of
+ * those `bought`, the `marks`, then nearby players and the eye on top, where
  * there are any to show.
  */
 function paint(
@@ -82,13 +65,14 @@ function paint(
   players: Players | null,
   style: MapStyle,
   palette: Palette,
-  standsAt: StandsAt,
+  maze: Maze,
 ): void {
   context.clearRect(0, 0, size.width, size.height);
+  const { standsAt } = maze;
   const isDots = view.side < DOTS_BELOW;
   if (isDots) dots(context, size, view, known, palette, standsAt);
   else {
-    const shown = shownIn(known, view, size, standsAt);
+    const shown = shownIn(known, view, size, maze);
     plan(context, shown, view.side, style, palette);
   }
   // Under it all, so that light going out leaves the fog as it is anywhere else.
@@ -101,7 +85,9 @@ function paint(
     if (isDots) return known.rooms.has(key);
     return shownAs(view.n, known, key, standsAt) !== null;
   };
-  borders(context, bordersOf(bought, view, size, isCharted), palette);
+  const aslantAt = isDots ? () => UNSLANTED : maze.aslantAt;
+  const lines = bordersOf(bought, view, size, isCharted, aslantAt);
+  borders(context, lines, palette);
   glyphs(context, marks, palette);
   if (players === null) return;
   const { pose, walkers, sees } = players;
@@ -192,16 +178,21 @@ function plan(
   light(context, LIGHTINGS[style](context, shown), palette);
   context.lineWidth = Math.max(1, across / 10);
   context.lineCap = 'butt';
-  for (const { at, ways } of shown) {
+  for (const { at, ways, less, more } of shown) {
     for (const way of ways) {
-      const { step, drawn } = way;
+      const { step, drawn, halves } = way;
       if (drawn === null || isLeftTo(way)) continue;
       const [dx, dy] = step;
-      const left = dx < 0 ? at.left - across : at.left;
-      const top = dy < 0 ? at.top - across : at.top;
+      const square = {
+        left: dx < 0 ? at.left - across : at.left,
+        top: dy < 0 ? at.top - across : at.top,
+        side: across,
+      };
       const doorway = DOORWAY_AS[style](isLitThrough(way));
-      side(context, left, top, across, dx !== 0, drawn, doorway, palette);
+      side(context, square, dx !== 0, drawn, halves, doorway, palette);
     }
+    for (const cut of [...less, ...more.filter(({ isAlone }) => isAlone)])
+      slant(context, cut, palette);
   }
 }
 
@@ -282,12 +273,7 @@ export function drawingOf(
     const palette = palettes.get(canvas) ?? paletteOf(canvas);
     palettes.set(canvas, palette);
     const size = fitted(canvas);
-    const unlaid = new Set<DoorWall>();
-    const standsAt = (wall: DoorWall): Stands | undefined => {
-      const stands = plantedAt(wall, isLaid);
-      if (stands === undefined) unlaid.add(wall);
-      return stands;
-    };
+    const maze = mazeToDraw(view.n, isLaid);
     const known = atlas.floor(view.n);
     const bought = boughtOn(view.n);
     const ends = endsOn(view.n, known);
@@ -302,8 +288,8 @@ export function drawingOf(
       players,
       mapStyleNow(),
       palette,
-      standsAt,
+      maze,
     );
-    return unlaid.size === 0 && ends.isWhole && left.isWhole;
+    return maze.isTold() && ends.isWhole && left.isWhole;
   };
 }

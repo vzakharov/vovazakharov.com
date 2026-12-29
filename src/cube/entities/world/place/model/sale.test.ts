@@ -5,9 +5,9 @@ import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
 import { maze } from '../../maze';
 import { type Room, roomKey, stepped, STEPS } from '../../room';
+import { placed, wallsIn } from '../../setting';
 import { priceOf } from '../../thing';
 import { type Doored, holesOf, mazeDoored, planted } from '../../wall';
-import { placed } from './frame';
 import type { SignMount } from './mount';
 import {
   endsOf,
@@ -17,7 +17,6 @@ import {
   signFacets,
   signPost,
 } from './sale';
-import { wallsIn } from './setting';
 
 /** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */
 const perCube = (n: number): number =>

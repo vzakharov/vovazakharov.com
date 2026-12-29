@@ -15,9 +15,9 @@ import {
   type Room,
   roomKey,
 } from '../../room';
+import { descend, eyeInFrame } from '../../setting';
 import { type HoleOf, sight, STRAIGHT, withBelow } from '../../wall';
 import { isPassableEast, mazeWalls } from '../../wall/index.test-only';
-import { descend, eyeInFrame } from './frame';
 import { faces } from './geometry';
 import { HOLE_SIDE } from './slab';
 

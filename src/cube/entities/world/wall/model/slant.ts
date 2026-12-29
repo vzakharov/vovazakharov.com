@@ -31,6 +31,12 @@ type Kept = WithRestrooms & {
   hasDoor: (room: Room) => boolean;
 };
 
+/**
+ * How many rooms each way from a room what `Slants` say of it is told by: of
+ * its walls, of its corners and of the rooms it meets there.
+ */
+export const SLANTS_TOLD_BY = 4;
+
 /** What the slanted walls make of the point where four rooms meet. */
 type Met = {
   /** The cut each of the four rooms has here, by which corner of its own the point is. */

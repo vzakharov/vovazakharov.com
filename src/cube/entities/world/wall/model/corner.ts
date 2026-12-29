@@ -71,8 +71,11 @@ export const halfAt = (side: Corner, corner: Corner): Half => {
   return (STEPS[side][0] === 0 ? u : v) === 1 ? 1 : 0;
 };
 
+/** Whatever is at a corner of a room. */
+export type WithCorner = { corner: Corner };
+
 /** What a slanted wall makes of a corner of a room: whose its floor is, null where it is walled in. */
-export type Cut = { corner: Corner; beyond: Room | null };
+export type Cut = WithCorner & { beyond: Room | null };
 
 /** Where the walls of a floor slant, and which of its closed walls gave way to them. */
 export type Slants = {

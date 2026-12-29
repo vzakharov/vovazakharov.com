@@ -28,6 +28,7 @@ export {
   standsOn,
   STRAIGHT,
   turnedCorner,
+  type WithCorner,
 } from './model/corner';
 export {
   type Ajar,
@@ -102,6 +103,7 @@ export {
   type View,
   withBelow,
 } from './model/rooms';
+export { SLANTS_TOLD_BY } from './model/slant';
 export { eastKind, southKind } from './model/wall-kinds';
 export { opens, type Walls } from './model/walls';
 export { floorsOf, type World } from './model/world';

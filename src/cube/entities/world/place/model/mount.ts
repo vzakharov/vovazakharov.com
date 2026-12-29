@@ -18,9 +18,8 @@ import {
   STEPS,
   type WallMounted,
 } from '../../room';
+import { type Placed, wallsIn } from '../../setting';
 import { type Doored, doorSides, opens } from '../../wall';
-import type { Placed } from './frame';
-import { wallsIn } from './setting';
 
 /**
  * Where a board hangs: on a wall, or, `onPost`, on a post standing at `at`,

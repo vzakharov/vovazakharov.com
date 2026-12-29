@@ -16,6 +16,7 @@ import {
   type Room,
   roomKey,
 } from '../../room';
+import { footprint, inPlace, placed, slabHeight } from '../../setting';
 import {
   type Corner,
   doorLeaf,
@@ -29,9 +30,7 @@ import {
   type Slants,
   southKind,
 } from '../../wall';
-import { footprint, placed, slabHeight } from './frame';
 import { halvesOn, pillaredCorners, postsIn, slantsIn } from './partition';
-import { inPlace } from './setting';
 
 /**
  * A wall along `run` from `corner`, `half` thick either side of that line,

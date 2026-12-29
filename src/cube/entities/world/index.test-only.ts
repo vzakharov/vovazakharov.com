@@ -1,2 +1,2 @@
-export { slantedWalls, without } from './place/index.test-only';
+export { slantedWalls, without } from './setting/index.test-only';
 export { standing } from './wall/index.test-only';

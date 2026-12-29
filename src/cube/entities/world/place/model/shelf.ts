@@ -14,6 +14,7 @@ import {
   wallAcross,
   type WallMounted,
 } from '../../room';
+import { placed } from '../../setting';
 import { PILL_RADIUS, pillQuads } from '../../thing';
 import {
   eastKind,
@@ -23,7 +24,6 @@ import {
   type Slants,
   southKind,
 } from '../../wall';
-import { placed } from './frame';
 
 /**
  * Where a holed room's shelf is mounted: on the hole quarter's outer wall

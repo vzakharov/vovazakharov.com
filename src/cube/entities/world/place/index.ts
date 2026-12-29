@@ -5,15 +5,6 @@ export {
   type WayOut,
   wayOut,
 } from './model/arrival';
-export {
-  descend,
-  DROP,
-  type Eastward,
-  eyeInFrame,
-  offTo,
-  type Placed,
-  placed,
-} from './model/frame';
 export { faces } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export { isLanding, landingsSeen } from './model/landing';
@@ -40,14 +31,5 @@ export {
   signsSeen,
   type WithLots,
 } from './model/sale';
-export {
-  closedSides,
-  inPlace,
-  type InSetting,
-  type Setting,
-  settingOf,
-  squareWalls,
-} from './model/setting';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';
-export { type RolledTraits, traits } from './model/traits';

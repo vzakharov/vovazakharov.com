@@ -2,11 +2,11 @@ import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
 import type { RolledMaze } from '../../maze';
 import type { DoorWall, InRoomOf, Pose, Quad, Room } from '../../room';
+import { footprint, slabHeight } from '../../setting';
 import type { HoleOf, Slants, View } from '../../wall';
-import { footprint, slabHeight } from './frame';
+import { pillars, walls } from '../../walling';
 import { shelfSeen } from './shelf';
 import { level, slab } from './slab';
-import { pillars, walls } from './walling';
 
 /** The lid's footprint: floor 1's one room, which is the whole cube. */
 const CUBE: Room = { n: 1, x: 0n, y: 0n };

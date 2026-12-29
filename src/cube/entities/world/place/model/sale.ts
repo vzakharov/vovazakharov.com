@@ -8,8 +8,8 @@ import {
   roomKey,
   stepped,
 } from '../../room';
+import type { Placed } from '../../setting';
 import type { Doored, HoleOf, View } from '../../wall';
-import type { Placed } from './frame';
 import { walledRooms } from './geometry';
 import { isLanding } from './landing';
 import {

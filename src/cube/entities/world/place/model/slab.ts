@@ -3,6 +3,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 import { SLAB_THICK } from '@/cube/shared/lib/room-shape';
 
 import { face, type InRoom, type Quad, type Room, UP } from '../../room';
+import { type Footprint, slabHeight } from '../../setting';
 import {
   type Corner,
   CORNER_AT,
@@ -15,7 +16,6 @@ import {
   type Slants,
   under,
 } from '../../wall';
-import { type Footprint, slabHeight } from './frame';
 
 /** A hole's side, in its room's side; it sits in the middle of its quarter. */
 export const HOLE_SIDE = 0.08;

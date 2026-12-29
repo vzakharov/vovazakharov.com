@@ -13,6 +13,7 @@ import {
   STEPS,
   wallAcross,
 } from '../../room';
+import type { Placed } from '../../setting';
 import {
   type Corner,
   CORNER_AT,
@@ -24,7 +25,6 @@ import {
   type Slanted,
   turnedCorner,
 } from '../../wall';
-import type { Placed } from './frame';
 import { halfWay, isPosted, setBack, slantWay, waysAt } from './joint';
 
 /** The square of a floor a room fills but for its cut corners, where it is in the eye's frame, and the floor's slants. */

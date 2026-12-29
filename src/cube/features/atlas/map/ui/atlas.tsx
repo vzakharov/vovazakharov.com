@@ -10,7 +10,7 @@ import { installConsole } from '@/cube/shared/console';
 import { keeping } from '@/cube/shared/keeping';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { farSideOf } from '@/cube/entities/world';
+import { farSideOf, standsOn } from '@/cube/entities/world';
 
 import { MapCanvas, sizeOf } from '../../canvas';
 import {
@@ -185,7 +185,7 @@ export function Atlas({
             : null;
         const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
         store.remember(pose.n, charted);
-        store.walk(pose);
+        store.walk(standsOn(floorPlan.slants, pose));
         if (opened !== null) store.open(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);

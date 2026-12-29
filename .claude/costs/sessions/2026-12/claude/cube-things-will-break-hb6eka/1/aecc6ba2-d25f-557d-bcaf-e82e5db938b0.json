@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 766,
+    "inputTokens": 856,
     "cacheWrite5mTokens": 283150,
-    "cacheWrite1hTokens": 4427862,
-    "cacheReadTokens": 96786647,
-    "outputTokens": 861391,
-    "thinkingTokens": 435302,
-    "responses": 394,
-    "costUsd": 73.42685940000007
+    "cacheWrite1hTokens": 4996911,
+    "cacheReadTokens": 110643410,
+    "outputTokens": 994035,
+    "thinkingTokens": 478214,
+    "responses": 446,
+    "costUsd": 83.4038440000001
   },
   "estimate": {
     "at": "2026-12-29T01:23:44.777Z",
@@ -61,23 +61,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "So I have this idea but I don't know how and if we can make this feasible. There are certain places in the map (more of them now that our \"building squares\" are…",
   "prs": [
-    346
+    346,
+    349
   ],
   "url": "https://claude.ai/code/session_01WLCYzzae2YHU6MoVENA146",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:51:11.634Z",
-  "lastResponseAt": "2026-12-29T01:24:17.583Z",
+  "lastResponseAt": "2026-12-29T01:46:27.713Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 21.75078660000001,
   "ownTurns": {
-    "inputTokens": 712,
+    "inputTokens": 802,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4427862,
-    "cacheReadTokens": 93458360,
-    "outputTokens": 836019,
-    "thinkingTokens": 424568,
-    "responses": 368,
-    "costUsd": 70.83779600000004
+    "cacheWrite1hTokens": 4996911,
+    "cacheReadTokens": 107315123,
+    "outputTokens": 968663,
+    "thinkingTokens": 467480,
+    "responses": 420,
+    "costUsd": 80.81478060000008
   },
   "subagents": {
     "inputTokens": 54,
@@ -91,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 766,
+      "inputTokens": 856,
       "cacheWrite5mTokens": 283150,
-      "cacheWrite1hTokens": 4427862,
-      "cacheReadTokens": 96786647,
-      "outputTokens": 861391,
-      "thinkingTokens": 435302,
-      "responses": 394,
-      "costUsd": 73.42685940000007
+      "cacheWrite1hTokens": 4996911,
+      "cacheReadTokens": 110643410,
+      "outputTokens": 994035,
+      "thinkingTokens": 478214,
+      "responses": 446,
+      "costUsd": 83.4038440000001
     }
   },
   "warnings": [],
@@ -550,13 +551,75 @@
         }
       },
       "rereads": {
-        "calls": 11,
+        "calls": 12,
         "byTool": {
-          "Read": 10,
+          "Read": 11,
           "Bash": 1
         },
-        "estimatedTokens": 42265,
-        "estimatedUsd": 0.38031840000000006
+        "estimatedTokens": 46349,
+        "estimatedUsd": 0.46534200000000003
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T01:27:47.326Z",
+      "trigger": "auto",
+      "compactedFrom": 355196,
+      "summaryChars": 27076,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/features/atlas/drawing/model/aslant.ts",
+        "endedAt": "2026-12-29T01:29:30.317Z",
+        "contextTokens": 211793,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 127002,
+          "cacheReadTokens": 232091,
+          "outputTokens": 6835,
+          "thinkingTokens": 5693,
+          "responses": 2,
+          "costUsd": 1.1991502
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 7
+        },
+        "estimatedTokens": 25376,
+        "estimatedUsd": 0.2815468
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T01:37:32.578Z",
+      "trigger": "auto",
+      "compactedFrom": 349834,
+      "summaryChars": 28282,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/features/atlas/drawing/model/shown.ts",
+        "endedAt": "2026-12-29T01:39:34.105Z",
+        "contextTokens": 244487,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 165984,
+          "cacheReadTokens": 1495571,
+          "outputTokens": 12838,
+          "thinkingTokens": 6619,
+          "responses": 8,
+          "costUsd": 1.8838021999999999
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 3416,
+        "estimatedUsd": 0.0327354
       },
       "billedUsd": null
     }
@@ -571,7 +634,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 9,
-    ".md": 179,
+    ".md": 200,
     ".json": 0,
     ".ts": 3646,
     ".wgsl": 330,

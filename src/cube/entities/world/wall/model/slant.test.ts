@@ -16,7 +16,7 @@ import { mazeDoored, wallsAround } from './doorway';
 import { holeQuarter, quarterAt, under } from './hole';
 import { planted } from './planted';
 import { seals } from './seals';
-import { slantsOf } from './slant';
+import { SLANTS_TOLD_BY, slantsOf } from './slant';
 import { pathWalls } from './walls.test-kit';
 
 /** A room `east` and `south` of one far from the edges of its floor. */
@@ -154,6 +154,45 @@ describe('the planted maze’s slants', () => {
 
   it('leave a corner whole in every room', () => {
     for (const room of cut) assert.ok(cutsOf(room).length < CORNERS.length);
+  });
+
+  it('are told by the rooms a few round a room and no more', () => {
+    /** How far from `room` the rooms are that its slants are told by, worked out afresh. */
+    const reachOf = (room: Room): number => {
+      const by: Room[] = [];
+      const told = (one: Room): Room => {
+        by.push(one);
+        return one;
+      };
+      const slants = slantsOf(
+        {
+          isOpenEast: (n, x, y) => {
+            told({ n, x, y });
+            return walls.isOpenEast(n, x, y);
+          },
+          isOpenSouth: (n, x, y) => {
+            told({ n, x, y });
+            return walls.isOpenSouth(n, x, y);
+          },
+        },
+        {
+          hasDoor: (one) =>
+            wallsAround(told(one)).some((wall) => walls.isDoor(wall)),
+          isRestroom: (one) => walls.isRestroom(told(one)),
+        },
+      );
+      for (const of of [room, ...CORNERS.map((one) => roomAcross(room, one))])
+        slants.cutsOf(of);
+      for (const wall of wallsAround(room))
+        for (const half of HALVES) slants.stands(wall, half);
+      return Math.max(
+        ...by.flatMap(({ x, y }) =>
+          [x - room.x, y - room.y].map((off) => Math.abs(Number(off))),
+        ),
+      );
+    };
+    const reached = rooms.slice(0, 1000).map((room) => reachOf(room));
+    assert.equal(Math.max(...reached), SLANTS_TOLD_BY);
   });
 
   it('give a corner to a room that opens onto it', () => {
