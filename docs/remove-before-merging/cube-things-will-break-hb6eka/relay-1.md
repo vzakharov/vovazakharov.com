@@ -57,7 +57,17 @@
 
     Agent, on a wake: looked at preview2 as a visitor: no sign in NXAY, a plaque on a wall in each of NXEP, NXON and NXOP. Gave links to see the owner's side, which it cannot see itself.
 
-    Agent, on a wake: the full check suite failed on the formatting of two Markdown notes alone, now put right; `/finalize` is next once they are happy with preview2 (verbatim in Last agent turn)
+    Agent, on a wake: the full check suite failed on the formatting of two Markdown notes alone, now put right;`/finalize` is next once they are happy with preview2 (verbatim in Last agent turn)
+
+11. Operator, with a screenshot of floor 42 and a room there "bought by someone else": "what account should I be looking from? shows as bought by someone else on "Zew Wipvig""
+
+    and, while that was looked into: "btw, i imagine we need some kind of unobtrusive bordering for others' purchased rooms too (smth very faint light silver or smth)"
+
+    and: "yeah osrry I guess I was looking from a different browser spac, hence another acc"
+
+12. Operator, while the silver line was being built, with a screenshot of floor 42 where the green line round NXOP cuts straight across the triangle by the slanted wall: "this (NXOP) is still incorrect; whichever of the two rooms is bought first should show the entire slice, without the cuts."
+
+    Agent: built both in one go, pushed them and started the publish to preview2; said that the earlier fix had missed this because a fixed rule gave the corner to NHAP, whoever bought what
 
 ## Intent
 
@@ -66,15 +76,16 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 ## Decisions
 
 - **Links are nudged off the exact diagonal**, 0.04 of a room back and 0.05 rad aside, so that they look right in a software renderer too. The unshifted ones are fine on a real graphics card, as the operator confirmed.
-- **A corner past a slanted wall goes to a room beside it, a dead end first, else the first clockwise.** It used to go to the room across the grid point, which touches it at one point, so an owner's green line left the wall at its middle. Whoever buys first was ruled out: the world's shape does not depend on the ledger.
-- **Between two dead ends one of them still loses it**: about 3 open corners in 100. NXOP (42/171/31) is such a room, the corner being that of 42/170/32 (NHAP). The operator chose neither a split nor a change of the line, but the rule below.
+- **A corner open to two rooms is the floor of whichever was bought first**, and while neither is, a dead end's, else the first's clockwise. The operator's rule: the agent had kept it to the fixed one, so that the world's shape would not depend on purchases, and NXOP's buyer saw a line cut across the corner before them. The walls still follow from the maze alone; the ledger being public, everybody sees the same.
+- **What only asks whether a slanted wall is between two points keeps the maze's own answer** (`isAcross` in walking, holes, visitors, the camera over a home, arrivals by link), since whose the corner is changes nothing there.
+- **A sign hangs as the order of purchases stood when its room was bought**, so it keeps clear of a corner its neighbour had first and never moves once bought.
 - **The rooms beside a bought one are for sale to its owner alone**, those it opens onto and those it shares an open corner with: `lotSign` gives nobody else a sign, and the server refuses everybody else through it. The agent had argued for leaving rooms next door to anyone, and the operator overruled it: a stranger who buys the way out of a dead end locks its owner in.
 - **A room between those of two owners is for sale to nobody.** This is the agent's reading of the same rule, told to the operator, who has not answered: whichever of the two bought it would wall in the other.
 - **NXOQ (42/170/31) is never for sale**: a door in its north wall, and a room with a door is not sold.
 - **"Your rooms" and the cameras count two rooms that share an open corner as one home**, as they do any that share a side, a wall between them or not.
 - **One plaque for rooms that open into one another**, a shared corner included, in the last bought that has a wall for it; rooms with a wall between them keep one each, each having its own way in. A bought room with no wall, alone, has no plaque.
 - **A "for sale" sign may still stand on a post**, in a crossroads with no wall at all, about 2 rooms for sale in 1,000, until it is bought.
-- **The green line round a bought room is drawn for its owner alone**; the plaque is there for everybody. A frame taken signed out shows no line, and that is right.
+- **One's own rooms have a green line round them, anybody else's a faint silver one**, darker than the floor where the floor is pale: on ice a light one cannot be seen.
 - **NXAY's sign hangs where its own part of the slanted wall starts**, not at the far left end the operator drew: that stretch is the room next door's, NXEB (42/173/29).
 - **The vanishing ceiling is left alone.** SwiftShader drops a triangle with a corner at a clip-space `w` of exactly 0. A bare WebGPU triangle showed it: nothing drawn at 0, all of it at 1e-12. The geometry handed over is whole.
 - **The fix lets a preview be reset rather than repairing preview2's tables.** A repair would need a migration that production would carry too, for a world of test purchases.
@@ -90,15 +101,15 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 
 ## State
 
-- Branch `claude/cube-things-will-break-hb6eka`; last commit of code aeef2128c, pushed, with commits of documents alone after it.
+- Branch `claude/cube-things-will-break-hb6eka`; last commit of code 7222e907e, pushed, with commits of documents alone after it.
 - [PR 349](https://github.com/vzakharov/vovazakharov.com/pull/349): open, a draft, conflicting with `main`. Its description and the `Proposed squash body:` comment say what the branch now does.
 - The plan is `docs/plans/cube-things-will-break.completed.md`.
-- Preview2: aeef2128c was published to it by run 52522480775. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are unsold, and "buy more" to them and to nobody else. `curl -s https://cube-backend-preview2.vzakharov-c7b.workers.dev/ledger` tells what is sold: an entry with a `mount` is a sale, one with only a `room`, as 42/170/32 has, is something else taken there. It carries account ids, which stay out of commits and comments.
-- `scripts/vet.sh` over aeef2128c (run 52522557737) failed on the formatting of two Markdown files alone; builds, lint, types and tests passed. 480940f08 formats them, and only documents have changed since aeef2128c; no run has gone over them. The "vet OK" early in that script's own log is its local half, long before the runners are done.
-- `/polish` ran over everything up to 37a0ba1ca; 72187d306 and aeef2128c have not been through it, and `/finalize` runs it first.
+- Preview2: the publish of 7222e907e to it was under way as this was written, and it has not been looked at there yet. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; they are "Quw Buwhuc" there, and another account in another browser. NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are unsold, and "buy more" to them and to nobody else. `curl -s https://cube-backend-preview2.vzakharov-c7b.workers.dev/ledger` tells what is sold: an entry with a `mount` is a sale, one with only a `room`, as 42/170/32 has, is something else taken there. It carries account ids, which stay out of commits and comments.
+- `scripts/vet.sh` was started over 7222e907e and had not finished when this was written. The "vet OK" early in that script's own log is its local half, long before the runners are done.
+- `/polish` ran over everything up to 37a0ba1ca; 72187d306, aeef2128c, 0c109aa8c and 7222e907e have not been through it, and `/finalize` runs it first.
 - Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490). The one on "Your rooms" (review 6544645534) is taken.
 - No PR subscription, no scheduled check-in, no other session running.
-- The estimate for this session: 0.5 h middle developer, 1 h middle qa, 1.5 h and 2 h senior graphics-programmer, 2 h and 7 h senior developer. Nothing was split off to a successor.
+- The estimate for this session: 0.5 h middle developer, 1 h middle qa, 1.5 h, 2 h and 0.75 h senior graphics-programmer, 2 h, 7 h and 1.5 h senior developer. Nothing was split off to a successor.
 
 ### Watches
 
@@ -108,7 +119,7 @@ None: this session published no artifact and watched none.
 
 - `src/cube/entities/world/place/model/sale.ts` — who sees which sign: `nextTo`, `tellsWhose`, `lotSign`.
 - `src/cube/entities/world/wall/model/suite.ts` — which rooms are one home.
-- `src/cube/entities/world/wall/model/corner.ts` — whose a corner is, `throughCorners`; `slant.ts` beside it decides it.
+- `src/cube/entities/world/wall/model/corner.ts` — whose a corner is, `throughCorners`; `slant.ts` beside it decides it by the maze, and `bought-first.ts` lays the order of purchases over that.
 - `src/cube-backend/app/live/orders.ts` — `buying`, which asks `lotSign`.
 - `src/cube-backend/app/live/live-cube.ts` — a preview's broken world can be reset.
 - `src/cube/pages/cube/play/canvas/ui/use-account.ts` — `cube.giveCubles` and `cube.resetWorld`.
@@ -123,7 +134,7 @@ None: this session published no artifact and watched none.
 
 ## Next step
 
-Wait for the operator: nothing they asked for is left undone. Then `/finalize`, once they ask for it, which takes in the conflicts with `main`.
+Wait for the operator to look at preview2: nothing they asked for is left undone. Then `/finalize`, once they ask for it, which takes in the conflicts with `main`.
 
 ## Last agent turn
 
