@@ -255,8 +255,11 @@ const OBTUSE = 0.25;
 /// wall joins, which are those it does not run along.
 fn wallEndsNear(s: Surf) -> f32 {
   let joined =
-    toWalls(s, normalize(s.normal.xz))
-      + select(vec2f(0.0, OBTUSE), vec2f(OBTUSE, 0.0), isSlanted(s));
+    toWalls(s, normalize(s.normal.xz)) + select(
+      vec2f(0.0, OBTUSE),
+      vec2f(OBTUSE, 0.0),
+      isSlanted(s),
+    );
   return min(min(s.p.y, ROOM.y - s.p.y), min(joined.x, joined.y));
 }
 

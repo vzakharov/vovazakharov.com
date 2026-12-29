@@ -1,20 +1,15 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { shownId } from '@/cube/shared/backend-protocol';
-import { type Facing, farSideOf, isAcross } from '@/cube/entities/world';
+import { type Facing, farSideOf } from '@/cube/entities/world';
 import { NOBODY_SIGNED_IN, type World } from '@/cube/features/link';
 import {
-  type Aim,
-  aimFor,
-  type Around,
   bindInput,
   boxOut,
   glowOf,
   handsOf,
-  type Holed,
   isCarried,
   isStanding,
-  NONE_AROUND,
   onSill,
   plantedHoled,
   plantedWalls,
@@ -29,7 +24,7 @@ import {
 
 import { openArcade } from '../../../arcade';
 import { halfAcrossOf } from '../../../lens';
-import type { Known, Selling } from '../../../room';
+import type { Selling } from '../../../room';
 import { mountCube, visitors } from '../../../scene';
 import {
   type Follow,
@@ -46,12 +41,12 @@ import {
   pillPromptOf,
   reaching,
   signedBy,
-  signFrom,
   type Walk,
   walkDeath,
 } from '../../reach';
 import { walkSheet } from '../../sheets/index.node-safe';
 import { NOBODYS_LOTS } from '../lib/nobodys-lots';
+import { atHand } from './at-hand';
 import { hear } from './hearing';
 import { runTold } from './run-told';
 import { scripted } from './scripted';
@@ -149,17 +144,6 @@ export function walk(
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
-  const { isDoor, slants } = ways;
-  /** What the room of `whose` offers the hand besides its pill and doors. */
-  const aroundAt = (whose: Player, known: Known): Around => ({
-    ...(isAcross(slants, whose.pose)
-      ? NONE_AROUND
-      : {
-          ...hand.around(whose, known, now() / 1000),
-          phone: phone.ringing(whose.pose, now()),
-        }),
-    sign: signFrom(whose.pose, known),
-  });
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -193,15 +177,6 @@ export function walk(
   });
 
   const aspect = (): number => canvas.clientWidth / canvas.clientHeight;
-  /** Whether `whose` hands could take a machine's stick: empty, and at nothing else. */
-  const isFree = (whose: Player, aim: Aim | null): boolean =>
-    aim === null &&
-    !isAcross(slants, whose.pose) &&
-    phone.offHook() === null &&
-    isStanding(whose) &&
-    whose.match === null &&
-    whose.found === null;
-
   /** A frame of the body indoors, `dt` seconds on, all but its hands. */
   const bodyAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
@@ -228,17 +203,7 @@ export function walk(
   };
 
   const arcade = openArcade(hearing?.arcade ?? null, hearing && world);
-  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone, no sign where it would rather play. */
-  const aimAt = (whose: Player, here: Holed | null, around: Around) => {
-    if (phone.offHook() !== null) return null;
-    const shelf = here?.shelf ?? null;
-    const aim = aimFor(whose, { ...around, shelf, isDoor });
-    const isPlay =
-      aim?.at === 'sign' &&
-      isFree(whose, null) &&
-      arcade.offers(whose.pose, around.sign?.at) !== null;
-    return isPlay ? null : aim;
-  };
+  const { aroundAt, isFree, aimAt } = atHand({ hand, phone, arcade }, now);
   const scene = mountCube(canvas, {
     arcade,
     others,
