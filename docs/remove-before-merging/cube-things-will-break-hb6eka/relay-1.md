@@ -57,7 +57,7 @@
 
     Agent, on a wake: looked at preview2 as a visitor: no sign in NXAY, a plaque on a wall in each of NXEP, NXON and NXOP. Gave links to see the owner's side, which it cannot see itself.
 
-    Agent, on a wake: the full check suite failed on the formatting of two Markdown notes alone, now put right;`/finalize` is next once they are happy with preview2 (verbatim in Last agent turn)
+    Agent, on a wake: the full check suite failed on the formatting of two Markdown notes alone, now put right;`/finalize` is next once they are happy with preview2
 
 11. Operator, with a screenshot of floor 42 and a room there "bought by someone else": "what account should I be looking from? shows as bought by someone else on "Zew Wipvig""
 
@@ -68,6 +68,12 @@
 12. Operator, while the silver line was being built, with a screenshot of floor 42 where the green line round NXOP cuts straight across the triangle by the slanted wall: "this (NXOP) is still incorrect; whichever of the two rooms is bought first should show the entire slice, without the cuts."
 
     Agent: built both in one go, pushed them and started the publish to preview2; said that the earlier fix had missed this because a fixed rule gave the corner to NHAP, whoever bought what
+
+    Agent, on a wake: looked at preview2 as a visitor: NXOP's silver line runs along the slanted wall to its end and the map draws the whole corner. Gave three links, said that they are green only where the operator is "Quw Buwhuc", and told what comes with the rule: the corner's wallpaper, light and floor go with it for everyone, a sign next door may move off it, and it counts as home for the tax and the burning mannequins.
+
+13. Operator, with the agent's own frame of NXOP, three figures standing in NHAP behind the line: "seeing yourself about to be devoured during a test the agent does for you is a special kind of feeling :)"
+
+    Agent: joked back, nothing asked and nothing changed (verbatim in Last agent turn)
 
 ## Intent
 
@@ -104,8 +110,8 @@ The operator is looking at the slanted walls on preview2 as a player and an owne
 - Branch `claude/cube-things-will-break-hb6eka`; last commit of code 7222e907e, pushed, with commits of documents alone after it.
 - [PR 349](https://github.com/vzakharov/vovazakharov.com/pull/349): open, a draft, conflicting with `main`. Its description and the `Proposed squash body:` comment say what the branch now does.
 - The plan is `docs/plans/cube-things-will-break.completed.md`.
-- Preview2: the publish of 7222e907e to it was under way as this was written, and it has not been looked at there yet. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; they are "Quw Buwhuc" there, and another account in another browser. NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are unsold, and "buy more" to them and to nobody else. `curl -s https://cube-backend-preview2.vzakharov-c7b.workers.dev/ledger` tells what is sold: an entry with a `mount` is a sale, one with only a `room`, as 42/170/32 has, is something else taken there. It carries account ids, which stay out of commits and comments.
-- `scripts/vet.sh` was started over 7222e907e and had not finished when this was written. The "vet OK" early in that script's own log is its local half, long before the runners are done.
+- Preview2: 7222e907e was published to it by run 52550628769, and was looked at there. The operator reset its world and bought NXEV (42/174/25), NXEP (42/174/26), NXON (42/171/30) and NXOP (42/171/31) there; they are "Quw Buwhuc" there, and another account in another browser. NXIC (42/173/26), NXAY (42/172/30) and NHAP (42/170/32) are unsold, and "buy more" to them and to nobody else. `curl -s https://cube-backend-preview2.vzakharov-c7b.workers.dev/ledger` tells what is sold: an entry with a `mount` is a sale, one with only a `room`, as 42/170/32 has, is something else taken there. It carries account ids, which stay out of commits and comments.
+- `scripts/vet.sh` passed over 7222e907e (run 52550673931), and only documents have changed since. The "vet OK" early in that script's own log is its local half, long before the runners are done.
 - `/polish` ran over everything up to 37a0ba1ca; 72187d306, aeef2128c, 0c109aa8c and 7222e907e have not been through it, and `/finalize` runs it first.
 - Optional suggestions with no verdict from the operator: stop recording a sale's `mount` (review comment 5081106454), the plaque says how many rooms it stands for (5085485490). The one on "Your rooms" (review 6544645534) is taken.
 - No PR subscription, no scheduled check-in, no other session running.
@@ -143,11 +149,9 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Only formatting failed: two Markdown files, no code. Checking that the tests themselves ran and passed, then fixing the files.
+And I took the photo and filed it under "border looks right." 🙈 I did notice three figures standing there; it just didn't occur to me that one of them was my boss being eaten.
 
-The full check suite failed, but only on formatting: two of this branch's Markdown notes weren't formatted the way the repo wants. All the site builds, lint, type checks and tests passed, including the new tests for who may buy next door.
+It's worse than that: I had two tabs open in there, so one of the pale ones may have been me, standing by and taking pictures.
 
-I've formatted both files and pushed them, and the formatting check now passes here. No code has changed since that run, so preview2 is still current. I haven't rerun the full suite just for two notes; `/finalize` runs it again before the merge anyway.
-
-Everything you asked for is done. When you're happy with how it looks on preview2, `/finalize` is the next step. It will also sort out the conflicts with `main`.
+If you were in as Quw Buwhuc, you died about two steps from safety. NHAP isn't yours, but everything past that faint line is NXOP, and they can't touch you there. As of today, that includes the slice in the corner. So the border turned out to be useful after all: it shows which way to run.
 ```
