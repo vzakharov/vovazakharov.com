@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 38970,
-    "cacheWrite5mTokens": 825,
-    "cacheWrite1hTokens": 308811,
-    "cacheReadTokens": 7266246,
-    "outputTokens": 78435,
-    "thinkingTokens": 19599,
-    "responses": 42,
-    "costUsd": 5.446780660000002
+    "inputTokens": 40225,
+    "cacheWrite5mTokens": 1324,
+    "cacheWrite1hTokens": 327337,
+    "cacheReadTokens": 7965836,
+    "outputTokens": 80908,
+    "thinkingTokens": 19883,
+    "responses": 48,
+    "costUsd": 5.778010660000001
   },
   "estimate": {
-    "at": "2026-12-29T00:41:17.082Z",
-    "subjectLine": "chore: plan having vet run only the tests a branch can affect",
+    "at": "2026-12-29T01:19:04.595Z",
+    "subjectLine": "chore: have vet run only the tests a branch can affect",
     "parts": [
+      {
+        "hours": 11.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "a dependency selector guarding the only pre-merge gate: a miss ships to production, so every trap needs a case, across shell, TypeScript and CI"
+      },
       {
         "hours": 4.0,
         "grade": "senior",
-        "role": "developer",
-        "comment": "designing a selector for the only pre-merge gate: a wrong call ships breaks to production, so vitest's source, the import graph and fifty past merges had to be checked before choosing"
-      },
-      {
-        "hours": 1.0,
-        "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "finding which cases make the hunt's simulation tests slow, and what each proves, takes someone who can read the hunt's rules"
+        "comment": "cutting slow simulation tests without losing what they prove takes someone who knows the hunt's and the rivers' rules"
       }
     ],
     "comment": null
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkDhkUmDw8w9utJoRPw",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T23:26:21.407Z",
-  "lastResponseAt": "2026-12-29T00:41:56.830Z",
+  "lastResponseAt": "2026-12-29T01:19:04.472Z",
   "pricesAsOf": "2026-12-22",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 5.526008200000001,
   "ownTurns": {
-    "inputTokens": 69,
+    "inputTokens": 76,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 308811,
-    "cacheReadTokens": 6355807,
-    "outputTokens": 61239,
-    "thinkingTokens": 19599,
-    "responses": 32,
-    "costUsd": 4.9667054
+    "cacheWrite1hTokens": 327337,
+    "cacheReadTokens": 6912939,
+    "outputTokens": 63115,
+    "thinkingTokens": 19883,
+    "responses": 36,
+    "costUsd": 5.2638878
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,24 +79,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 8883,
-      "cacheWrite5mTokens": 825,
-      "cacheWrite1hTokens": 308811,
-      "cacheReadTokens": 7234300,
-      "outputTokens": 74090,
-      "thinkingTokens": 19599,
-      "responses": 35,
-      "costUsd": 5.441280000000001
+      "inputTokens": 9429,
+      "cacheWrite5mTokens": 1324,
+      "cacheWrite1hTokens": 327337,
+      "cacheReadTokens": 7926880,
+      "outputTokens": 75985,
+      "thinkingTokens": 19883,
+      "responses": 40,
+      "costUsd": 5.772080000000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 30087,
+      "inputTokens": 30796,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 31946,
-      "outputTokens": 4345,
+      "cacheReadTokens": 38956,
+      "outputTokens": 4923,
       "thinkingTokens": 0,
-      "responses": 7,
-      "costUsd": 0.005500660000000001
+      "responses": 8,
+      "costUsd": 0.005930660000000001
     }
   },
   "warnings": [],
@@ -123,19 +123,21 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 7547,
+        "estimatedUsd": 0.06188539999999999
       },
       "billedUsd": 0.4070096
     }
   ],
   "telemetry": {
-    "events": 41,
-    "matched": 31,
-    "matchedTableUsd": 4.891363200000001,
-    "matchedEventUsd": 4.891363200000001,
+    "events": 48,
+    "matched": 36,
+    "matchedTableUsd": 5.2638878,
+    "matchedEventUsd": 5.2638878,
     "unseen": {
       "web_fetch_apply": {
         "inputTokens": 27460,
@@ -148,24 +150,24 @@
         "costUsd": 0.004166
       },
       "agent_classifier": {
-        "inputTokens": 2627,
+        "inputTokens": 3336,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 31946,
-        "outputTokens": 1505,
+        "cacheReadTokens": 38956,
+        "outputTokens": 2083,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 0.00133466
+        "responses": 6,
+        "costUsd": 0.00176466
       },
       "prompt_suggestion": {
-        "inputTokens": 539,
-        "cacheWrite5mTokens": 825,
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 1324,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 291945,
-        "outputTokens": 21,
+        "cacheReadTokens": 427393,
+        "outputTokens": 40,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.067565
+        "responses": 2,
+        "costUsd": 0.10118260000000001
       },
       "compact": {
         "inputTokens": 8275,
@@ -178,16 +180,16 @@
         "costUsd": 0.4070096
       }
     },
-    "lastAt": "2026-12-29T00:41:52.192Z"
+    "lastAt": "2026-12-29T01:19:04.486Z"
   },
   "operatorWords": {
-    "chat": 665,
+    "chat": 670,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 186
+    ".md": 401
   }
 }

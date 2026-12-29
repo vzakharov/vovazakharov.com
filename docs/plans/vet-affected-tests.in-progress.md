@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Vet runs the tests a branch can affect
 
 Vet runs all 644 test files on every branch, though most branches can break only
@@ -125,12 +119,12 @@ how many, and which ran only for lack of a declaration.
 two, shown on a real dispatched run; and a full vet is green, which this branch
 gets by changing the runner.
 
-## Question
+## Where the whole suite still runs
 
-**Where does the whole suite still run?**
+The operator picked **a**.
 
-- **a. On `main` after every merge, not holding the deploy (recommended).** A
-  wrong declaration is the one thing the selection cannot see, and this shows it
+- **a. On `main` after every merge, not holding the deploy.** A wrong
+  declaration is the one thing the selection cannot see, and this shows it
   minutes after the merge, by GitHub's mail to whoever merged. The site may be
   live with the break by then.
 - b. The same, with the deploy waiting for it: nothing broken ships, but a
