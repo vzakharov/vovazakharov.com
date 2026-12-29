@@ -4,11 +4,8 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
-<<<<<<< HEAD
-import { WALLS } from './walls.shader.generated';
-=======
 import { FALTERING } from './faltering.shader.generated';
->>>>>>> origin/main
+import { WALLS } from './walls.shader.generated';
 
 export const LIGHT = wgsl(
   'cube/entities/theme/kit/lib/light',
@@ -39,21 +36,12 @@ fn placeOf(s: Surf, by: vec2i) -> vec2u {
 }
 
 /// The lamps of the room \`by\` rooms east and south of the point's right
-<<<<<<< HEAD
-/// now, 0 to 1. A stuttering room's fits come in four-second spells on the
-/// shared clock, so two viewers see the same flash, and are rolled from its
-/// place on the floor, so every room around it sees them too.
+/// now, 0 to 1. A stuttering room's fits come in spells on the shared clock,
+/// so two viewers see the same flash, and are rolled from its place on the
+/// floor, so every room around it sees them too.
 fn lampLevel(s: Surf, by: vec2i, stutter: f32) -> f32 {
   let lit = litAt(s, by);
   let place = placeOf(s, by);
-=======
-/// now, 0 to 1, \`lit\` being whether they work. A stuttering room's fits
-/// come in spells on the shared clock, so two viewers see the
-/// same flash, and are rolled from its place on the floor, so every room
-/// around it sees them too.
-fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
-  let place = vec2u(vec2i(s.cell) + by) & vec2u(63u);
->>>>>>> origin/main
   let word = hashOf(place.x | (place.y << 8u), 0x1au);
   if (unitOf(word) >= stutter) {
     return lit;
@@ -387,10 +375,7 @@ fn roomLight(s: Surf, m: Material, lamps: Lamps) -> vec3f {
 }
 `,
   CORE,
-<<<<<<< HEAD
   WALLS,
-=======
   FALTERING,
->>>>>>> origin/main
   HASH,
 );
