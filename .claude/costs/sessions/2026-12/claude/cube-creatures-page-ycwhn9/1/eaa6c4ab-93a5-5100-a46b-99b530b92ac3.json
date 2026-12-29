@@ -1,0 +1,129 @@
+{
+  "total": {
+    "inputTokens": 143,
+    "cacheWrite5mTokens": 248739,
+    "cacheWrite1hTokens": 532179,
+    "cacheReadTokens": 15970958,
+    "outputTokens": 132639,
+    "thinkingTokens": 48781,
+    "responses": 76,
+    "costUsd": 11.348670600000004
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T17:15:03.508Z",
+    "contextTokens": 138512,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 68717,
+      "cacheReadTokens": 163165,
+      "outputTokens": 1468,
+      "thinkingTokens": 46,
+      "responses": 2,
+      "costUsd": 0.611745
+    }
+  },
+  "sessionId": "eaa6c4ab-93a5-5100-a46b-99b530b92ac3",
+  "branch": "claude/cube-creatures-page-ycwhn9",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/restroom-review-nm9sca, then: 1- /handle its comments (in the same session) 2- dogfood the creation of the existing 3 creatures on preview (don't …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ11MJcGuckmYej2fGCr",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T17:14:38.940Z",
+  "lastResponseAt": "2026-12-29T17:55:03.038Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 122,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 532179,
+    "cacheReadTokens": 14203803,
+    "outputTokens": 117510,
+    "thinkingTokens": 42011,
+    "responses": 64,
+    "costUsd": 9.448880600000003
+  },
+  "subagents": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 248739,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1767155,
+    "outputTokens": 15129,
+    "thinkingTokens": 6770,
+    "responses": 12,
+    "costUsd": 1.89979
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 143,
+      "cacheWrite5mTokens": 248739,
+      "cacheWrite1hTokens": 532179,
+      "cacheReadTokens": 15970958,
+      "outputTokens": 132639,
+      "thinkingTokens": 48781,
+      "responses": 76,
+      "costUsd": 11.348670600000004
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-29T17:24:03.076Z",
+      "trigger": "auto",
+      "compactedFrom": 366945,
+      "summaryChars": 20451,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "sites/vova/public/legal/privacy.md",
+        "endedAt": "2026-12-29T17:45:20.879Z",
+        "contextTokens": 246500,
+        "spend": {
+          "inputTokens": 49,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 177505,
+          "cacheReadTokens": 4409977,
+          "outputTokens": 45736,
+          "thinkingTokens": 12682,
+          "responses": 24,
+          "costUsd": 3.2169513999999992
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 59,
+    "review": 254,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhgKvRQ": 18,
+    "PRR_kwDOQXZBKM8AAAABhh_ScA": 18,
+    "PRRC_kwDOQXZBKM8AAAABL08WzA": 110,
+    "PRRC_kwDOQXZBKM8AAAABL08sBA": 23,
+    "PRRC_kwDOQXZBKM8AAAABL09aSA": 38,
+    "PRRC_kwDOQXZBKM8AAAABL0-o7A": 23,
+    "PRRC_kwDOQXZBKM8AAAABL0_djw": 24
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 307,
+    ".ts": -286,
+    ".json": 31,
+    ".tsx": 407,
+    ".html": -56,
+    ".css": -337,
+    ".scss": 353
+  }
+}
