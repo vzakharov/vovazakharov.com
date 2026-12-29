@@ -1,0 +1,289 @@
+{
+  "total": {
+    "inputTokens": 67061,
+    "cacheWrite5mTokens": 467916,
+    "cacheWrite1hTokens": 1044630,
+    "cacheReadTokens": 23941228,
+    "outputTokens": 171262,
+    "thinkingTokens": 46751,
+    "responses": 129,
+    "costUsd": 19.024158780000008
+  },
+  "estimate": {
+    "at": "2026-12-29T11:23:27.514Z",
+    "subjectLine": "chore: land the affected-tests branch and answer its review",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Landing a change to the only pre-merge gate, and answering how its test picking can miss a break, takes someone who can read the selector and judge its gaps."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T11:18:46.656Z",
+    "contextTokens": 131751,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62689,
+      "cacheReadTokens": 272262,
+      "outputTokens": 2313,
+      "thinkingTokens": 306,
+      "responses": 3,
+      "costUsd": 0.6022563999999999
+    }
+  },
+  "sessionId": "9e75d11a-a70b-57bf-8f3c-e1ffe15b846d",
+  "branch": "claude/meadow-tests-in-vet-c805vt",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/vet-affected-tests-7ffxa7 then /handle its code review (after merge)",
+  "prs": [
+    348
+  ],
+  "url": "https://claude.ai/code/session_01DaohkFDgLA3oknh6vNhzkv",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T11:18:08.538Z",
+  "lastResponseAt": "2026-12-29T12:06:59.583Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 170,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1044630,
+    "cacheReadTokens": 18595087,
+    "outputTokens": 110422,
+    "thinkingTokens": 30761,
+    "responses": 83,
+    "costUsd": 14.285177400000004
+  },
+  "subagents": {
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 467016,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 3454366,
+    "outputTokens": 31859,
+    "thinkingTokens": 15990,
+    "responses": 26,
+    "costUsd": 3.6633332
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 48607,
+      "cacheWrite5mTokens": 467916,
+      "cacheWrite1hTokens": 1044630,
+      "cacheReadTokens": 23862540,
+      "outputTokens": 167161,
+      "thinkingTokens": 46751,
+      "responses": 116,
+      "costUsd": 19.009476
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 18454,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 78688,
+      "outputTokens": 4101,
+      "thinkingTokens": 0,
+      "responses": 13,
+      "costUsd": 0.01468278
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-29T11:46:53.992Z",
+      "trigger": "auto",
+      "compactedFrom": 303054,
+      "summaryChars": 12305,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2026-12-29T11:46:56.940Z",
+        "contextTokens": 142811,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 6
+        },
+        "estimatedTokens": 13852,
+        "estimatedUsd": 0.12028359999999999
+      },
+      "billedUsd": 0.1790168
+    },
+    {
+      "at": "2026-12-29T11:49:04.834Z",
+      "trigger": "auto",
+      "compactedFrom": 314634,
+      "summaryChars": 14799,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/mushrooms/entities/mushroom/house/ui/viewports.ts",
+        "endedAt": "2026-12-29T11:50:24.840Z",
+        "contextTokens": 270572,
+        "spend": {
+          "inputTokens": 9,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 191524,
+          "cacheReadTokens": 769344,
+          "outputTokens": 8450,
+          "thinkingTokens": 5249,
+          "responses": 4,
+          "costUsd": 1.8550968000000003
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 6
+        },
+        "estimatedTokens": 34188,
+        "estimatedUsd": 0.3182206
+      },
+      "billedUsd": 0.2065604
+    },
+    {
+      "at": "2026-12-29T11:54:01.388Z",
+      "trigger": "auto",
+      "compactedFrom": 314152,
+      "summaryChars": 17258,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/mushrooms/pages/mushrooms/game/ui/flower-layout-seeded.test.ts",
+        "endedAt": "2026-12-29T11:54:12.555Z",
+        "contextTokens": 202279,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 109163,
+          "cacheReadTokens": 66521,
+          "outputTokens": 558,
+          "thinkingTokens": 156,
+          "responses": 1,
+          "costUsd": 0.8977761999999999
+        }
+      },
+      "rereads": {
+        "calls": 10,
+        "byTool": {
+          "Read": 10
+        },
+        "estimatedTokens": 49542,
+        "estimatedUsd": 0.43279359999999995
+      },
+      "billedUsd": 0.22671059999999998
+    },
+    {
+      "at": "2026-12-29T12:06:43.668Z",
+      "trigger": "auto",
+      "compactedFrom": 304180,
+      "summaryChars": 13771,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-29T12:06:59.582Z",
+        "contextTokens": 171717,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 10771,
+          "cacheWrite1hTokens": 91958,
+          "cacheReadTokens": 356188,
+          "outputTokens": 1446,
+          "thinkingTokens": 410,
+          "responses": 2,
+          "costUsd": 0.8897006
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.2700346
+    }
+  ],
+  "telemetry": {
+    "events": 129,
+    "matched": 109,
+    "matchedTableUsd": 17.9485106,
+    "matchedEventUsd": 17.9485106,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 4840,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 78688,
+        "outputTokens": 2974,
+        "thinkingTokens": 0,
+        "responses": 12,
+        "costUsd": 0.00275788
+      },
+      "web_search_tool": {
+        "inputTokens": 13614,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 1127,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0119249
+      },
+      "prompt_suggestion": {
+        "inputTokens": 1617,
+        "cacheWrite5mTokens": 900,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 810875,
+        "outputTokens": 140,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.178643
+      },
+      "compact": {
+        "inputTokens": 46770,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 1002212,
+        "outputTokens": 24740,
+        "thinkingTokens": 0,
+        "responses": 4,
+        "costUsd": 0.8823224000000001
+      }
+    },
+    "lastAt": "2026-12-29T12:07:01.465Z"
+  },
+  "operatorWords": {
+    "chat": 91,
+    "review": 63,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhcD1mQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABLxgNAw": 12,
+    "PRRC_kwDOQXZBKM8AAAABLxhVAA": 14,
+    "PRRC_kwDOQXZBKM8AAAABLxhr0g": 19
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": -16,
+    ".yml": -25,
+    ".json": -1,
+    ".sh": -54,
+    ".ts": -63
+  }
+}
