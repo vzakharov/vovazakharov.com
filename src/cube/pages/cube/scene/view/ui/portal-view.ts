@@ -141,6 +141,8 @@ export function createPortalView({
         seen: {
           ...seenBeyond(placing, seen),
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),
+          // No drawing hangs in the rooms beyond a portal.
+          lamps: null,
         },
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

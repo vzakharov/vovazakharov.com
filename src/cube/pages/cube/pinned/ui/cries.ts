@@ -2,7 +2,7 @@ import type { Hushing } from '@/kernel/shared/typings';
 
 import type { Rendering } from '@/sound/shared/signal';
 
-import { plantedWord, type Pose, roomKey } from '@/cube/entities/world';
+import { type Pose, roomKey } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 import {
   type Follower,
@@ -16,7 +16,7 @@ import {
 import { undecided } from '@/cube/features/voice';
 
 import { reachOf } from '../../others';
-import type { Cry } from '../lib/twitch';
+import type { Cry } from '../lib/cry';
 
 /** The drawings' cries, heard from where each hangs. */
 type Cries = Hushing & {
@@ -34,6 +34,9 @@ type Known = { cry: Cry; made: Rendering; from: Follower<'cry'> | null };
 /** Seconds a cry cut short takes to go. */
 const CUT = 0.1;
 
+/** The hertz above which little of a cry gets out of the paper it is shut in. */
+const THROUGH_PAPER = 800;
+
 /** Has cries made at `rate` between frames, and heard through `scape`. */
 export function criesHeard(scape: Following, rate: number): Cries {
   const works = piecework();
@@ -41,10 +44,10 @@ export function criesHeard(scape: Following, rate: number): Cries {
   return {
     hear: (cries, ear, now) => {
       for (const cry of cries) {
-        const { room, seconds, sinceEpoch } = cry;
+        const { room, seconds, voice, sinceEpoch } = cry;
         const key = `${roomKey(room)}/cry/${String(sinceEpoch)}`;
         if (room.n !== ear.n || known.has(key)) continue;
-        const made = undecided(plantedWord(key), seconds, rate);
+        const made = undecided(voice, seconds, rate);
         known.set(key, { cry, made, from: null });
         works.add(made);
       }
@@ -63,8 +66,10 @@ export function criesHeard(scape: Following, rate: number): Cries {
           one.from?.play('cry', made, { into });
         }
         const reach = reachOf(plantedWalls, ear, { room, at: source });
+        const placed = placedFrom(reach);
         one.from?.place({
-          ...placedFrom(reach),
+          ...placed,
+          dulledAt: Math.min(placed.dulledAt, THROUGH_PAPER),
           levels: { cry: loudness * levelAt(LAWS.cry, reach) },
         });
       }

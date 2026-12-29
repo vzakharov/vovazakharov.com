@@ -12,7 +12,8 @@ import type { FromRoom } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
 
 import { around } from '../../others';
-import { type Cry, cryAt, sheetId } from './twitch';
+import { type Cry, cryAt } from './cry';
+import { sheetId } from './twitch';
 
 /** A drawing that cries by night, where it hangs and by what clock. */
 type Crier = WithId & PacedRoom & FromRoom<'cry'>;

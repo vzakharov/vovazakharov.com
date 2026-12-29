@@ -4,6 +4,7 @@
  * there are is said by `room`; drawing them is `painter`'s.
  */
 
+export { cellOf, columnAndRow } from './lib/cell';
 export { LENS_STAGE } from './lib/lens-stage.shader.generated';
 export {
   type FloorRange,

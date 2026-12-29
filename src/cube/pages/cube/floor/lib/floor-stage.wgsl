@@ -42,6 +42,8 @@ fn surfOf(in: Varying) -> Surf {
   s.screen = in.clip.xy / uniforms.clock.zw;
   s.time = uniforms.clock.x;
   s.hour = u32(uniforms.clock.y);
+  let falters = all(vec2f(s.cell) == uniforms.lamps.xy);
+  s.power = select(1.0, uniforms.lamps.z, falters);
   return s;
 }
 

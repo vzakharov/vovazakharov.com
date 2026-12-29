@@ -15,8 +15,8 @@ import {
 } from '@/cube/entities/world';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
 
+import type { Cry } from './cry';
 import { cryingNear } from './crying-near';
-import type { Cry } from './twitch';
 
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);

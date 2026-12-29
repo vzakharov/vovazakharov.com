@@ -2,13 +2,7 @@ import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
 import { noise, type Rendering, share } from '@/sound/shared/signal';
 
-import {
-  type Dice,
-  diceOf,
-  rollsUnder,
-  span,
-  wholeBetween,
-} from '../../speaking';
+import { type Dice, rollsUnder, span, wholeBetween } from '../../speaking';
 import {
   cavity,
   evened,
@@ -18,7 +12,7 @@ import {
   type Wild,
 } from '../../straining';
 import { flawAt, FLAWS, type Told } from './flaws';
-import { heavesOf } from './heaves';
+import { heavesOf, rollsOf, strainOf } from './heaves';
 import { othersIn, spellsOf } from './others';
 
 /** How loud it is at its loudest. */
@@ -72,7 +66,7 @@ export function undecided(
   seconds: number,
   rate: number,
 ): Rendering {
-  const dice = rollsUnder(diceOf(seed), 'undecided');
+  const dice = rollsOf(seed);
   const random = noise(Math.floor(dice('noise') * 2 ** 32));
   const heaves = heavesOf(dice, seconds);
   const guesses = guessesOf(dice, heaves.length);
@@ -116,7 +110,7 @@ export function undecided(
     }
     const [heave, from, to] = [heaves[nth], guesses[nth], guesses[nth + 1]];
     if (heave === undefined || from === undefined || to === undefined) return;
-    const { gasps, strainsAt, lets, lateness } = heave;
+    const { gasps, strainsAt } = heave;
     const { startsOver, climbsBy, fallsBy, breaks, trembles, trembling } =
       heave;
     const since = t - heave.from;
@@ -132,8 +126,7 @@ export function undecided(
       aimed = 0.14 * Math.sin(Math.PI * clamp01(drawn)) ** 0.7;
       return;
     }
-    const after = clamp01((x - strainsAt) / ((1 - strainsAt) * lets));
-    const strained = clamp01(x / strainsAt) ** lateness * (1 - after) ** 0.8;
+    const { strained, after } = strainOf(heave, t);
     const effort = clamp01(strained * (1 + 0.22 * struggle(tick)));
     const isBreaking = Math.abs(x - strainsAt * 0.94) * lasts < 0.045;
     const torn = lerp(from.wild, to.wild, turned);

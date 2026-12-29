@@ -23,7 +23,7 @@ export type SheetHanging = Pictured & {
  */
 export type Sheets = (hanging: readonly SheetHanging[]) => Boards[];
 
-/** A sheet's pictures: as it was drawn, and each frame of its fits, null while that is being painted. */
+/** A sheet's pictures: as it was drawn, and each frame it twitches in, null while that is being painted. */
 type Kept = { still: SheetLevels; frames: Map<number, SheetLevels | null> };
 
 const letGo = (levels: SheetLevels | null): void => {
@@ -45,12 +45,12 @@ async function paint(
   sheet: SheetPinned,
 ): Promise<void> {
   const levels = await paintAhead(sheet);
-  // The fits may be of other frames by now, or the sheet out of view.
+  // It may twitch in other frames by now, or be out of view.
   if (frames.get(frame) === null) frames.set(frame, levels);
   else letGo(levels);
 }
 
-/** Has `frames` hold those of the fits `hanging` is up to, and no other. */
+/** Has `frames` hold those `hanging` twitches in, and no other. */
 function keepFrames(
   frames: Kept['frames'],
   { id, sheet, twitch }: SheetHanging,
@@ -77,7 +77,7 @@ function keepFrames(
 
 /**
  * Makes a store of sheets' pictures, holding none yet. A sheet is painted as it
- * was drawn when it is first in view; the frames of its fits are painted ahead,
+ * was drawn when it is first in view; the frames it twitches in are painted ahead,
  * off the page's thread, and it hangs still until they are.
  */
 export function openSheets(): Sheets {

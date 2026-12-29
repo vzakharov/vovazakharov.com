@@ -4,7 +4,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 
 import type { Pose } from '@/cube/entities/world';
 
-import type { Cry } from '../lib/twitch';
+import type { Cry } from '../lib/cry';
 import { criesHeard } from './cries';
 
 const RATE = 8000;
@@ -24,6 +24,7 @@ const cryAt = (sinceEpoch: number): Cry => ({
   loudness: 0.5,
   sinceEpoch,
   seconds: SECONDS,
+  voice: 7,
 });
 
 const nothing = (): void => {
@@ -34,13 +35,15 @@ const nothing = (): void => {
 function listening() {
   const played: Array<{ long: number; into: number | undefined }> = [];
   const levels: number[] = [];
+  const dulled: number[] = [];
   const cut: number[] = [];
   const cries = criesHeard(
     {
       hush: nothing,
       follow: () => ({
-        place: ({ levels: each }) => {
+        place: ({ levels: each, dulledAt }) => {
           levels.push(...Object.values<number>(each));
+          dulled.push(dulledAt);
         },
         play: (_, { samples }, begins) => {
           played.push({ long: samples.length, into: begins?.into });
@@ -53,7 +56,7 @@ function listening() {
     },
     RATE,
   );
-  return { cries, played, levels, cut };
+  return { cries, played, levels, dulled, cut };
 }
 
 await test('a cry is made ahead of its time, and begun once at it', async () => {
@@ -81,13 +84,15 @@ await test('one first told of midway is heard from there', async () => {
 });
 
 await test('it follows the ear, told of again or not', async () => {
-  const { cries, levels } = listening();
+  const { cries, levels, dulled } = listening();
   cries.hear([cryAt(100)], earAt(0.2), 98);
   await pause(100);
   cries.hear([cryAt(100)], earAt(0.2), 100);
   cries.hear([], earAt(0.8), 100.2);
   const [near = 0, far = 0] = levels;
   assert.ok(near > far && far > 0, `${String(near)} ${String(far)}`);
+  // However near the ear, the voice comes through paper.
+  assert.ok(Math.max(...dulled) < 1000, String(dulled));
 });
 
 await test('none is heard of another floor, nor once the ears are stopped', async () => {

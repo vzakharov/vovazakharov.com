@@ -8,12 +8,11 @@ import {
   pointsIn,
   STROKES,
 } from '@/cube/shared/backend-protocol';
-import type { RestroomPace } from '@/cube/entities/world';
 
 import { waveIn } from '../../paper/index.test-only';
-import { cryAt, firstOf, jerked, type Twitch, twitchAt } from './twitch';
+import { HOUR_MS, SHEET, TRUE } from './nights.test-kit';
+import { firstOf, jerked, type Twitch, twitchAt } from './twitch';
 
-const SHEET = '3:1:-2/7';
 const DRAWING: Drawing = [
   waveIn('ballpoint'),
   waveIn('marker'),
@@ -21,10 +20,6 @@ const DRAWING: Drawing = [
   { kind: 'crayon', ink: 0, points: [0, 0, JOTTED_ON.wide, JOTTED_ON.tall] },
   { kind: 'ballpoint', ink: 0, points: [350, 500] },
 ];
-
-const HOUR_MS = 3_600_000;
-/** A clock that runs true and stood at midnight at the epoch, so that its night falls at 20:00 UTC. */
-const TRUE: RestroomPace = { speedup: 1, stoodAt: 0, isBackwards: false };
 
 /** What the sheet is up to every 125 ms of the hour from `oclock`. */
 const hourFrom = (oclock: number, sheet = SHEET): Twitch[] =>
@@ -67,7 +62,7 @@ await test('a drawing hangs still by day, and stirs the more the nearer the nigh
   assert.ok(Math.abs(late - night) < 0.05, String(late));
 });
 
-await test('a fit is of the frames its hour is of, each harder than those before', () => {
+await test('it twitches in the frames its hour is of, each harder than those before', () => {
   const ofHours = [18, 19, 20].map((oclock) => {
     const hour = hourFrom(oclock);
     assert.ok(
@@ -83,53 +78,6 @@ await test('a fit is of the frames its hour is of, each harder than those before
   );
   assert.ok(Math.max(...first) < Math.max(...second));
   assert.ok(Math.max(...second) < Math.max(...night));
-});
-
-/** The cries told of in the hour from `oclock`, in turn, asked every 125 ms. */
-function criesFrom(oclock: number) {
-  const told = Array.from({ length: HOUR_MS / 125 }, (_, tick) =>
-    cryAt(SHEET, TRUE, { epochMs: oclock * HOUR_MS + tick * 125 }),
-  ).filter((cry) => cry !== null);
-  return [...new Map(told.map((cry) => [cry.sinceEpoch, cry])).values()];
-}
-
-await test('a drawing is silent by day, and cries the more and the louder the nearer the night is', () => {
-  for (const oclock of [5, 12, 16]) assert.equal(criesFrom(oclock).length, 0);
-  const [first = [], second = [], night = []] = [18, 19, 20].map((oclock) =>
-    criesFrom(oclock),
-  );
-  assert.ok(first.length > 0 && first.length < 50, String(first.length));
-  assert.ok(second.length > 1.4 * first.length, String(second.length));
-  assert.ok(night.length > 1.4 * second.length, String(night.length));
-  assert.ok(night.length < 0.8 * (3600 / 14), String(night.length));
-  const [quiet, loud] = [first, night].map(
-    (cries) =>
-      cries.reduce((sum, { loudness }) => sum + loudness, 0) / cries.length,
-  );
-  assert.ok(quiet !== undefined && loud !== undefined);
-  assert.ok(
-    loud > 1.7 * quiet && loud < 1,
-    `${String(quiet)}, ${String(loud)}`,
-  );
-});
-
-await test('a cry is told of a while before it begins, and the drawing twitches all through it', () => {
-  const cries = criesFrom(20);
-  const early = cries.filter(({ sinceEpoch }) => {
-    const before = cryAt(SHEET, TRUE, { epochMs: (sinceEpoch - 1) * 1000 });
-    return before?.sinceEpoch === sinceEpoch;
-  });
-  assert.ok(early.length > 0.95 * cries.length, String(early.length));
-  for (const { sinceEpoch, seconds } of cries) {
-    assert.ok(seconds >= 2.5 && seconds <= 7.5, String(seconds));
-    const during = Array.from({ length: 80 }, (_, i) =>
-      twitchAt(SHEET, TRUE, {
-        epochMs: (sinceEpoch + ((i + 0.5) * seconds) / 80) * 1000,
-      }),
-    );
-    const moving = during.filter(({ shown }) => shown !== null);
-    assert.ok(moving.length > 40, String(moving.length));
-  }
 });
 
 await test('two drawings twitch each in their own time, and one the same on any page', () => {

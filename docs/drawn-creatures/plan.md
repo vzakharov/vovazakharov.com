@@ -72,13 +72,15 @@ scribbles of their own.
   of it takes 46 to 144 minutes, and its second hand goes round every few
   seconds. Some go backwards, one in seven on floor 20 and every other one at
   the bottom, and their nights come from the far end.
-- **A restroom may be behind any door.** One dead end in a hundred is one,
+- **A restroom may be behind any door**, and the map marks those whose door the player has opened. One dead end in a hundred is one,
   whatever the floor, so that about one room in 470 is. The first four floors
   have none, being small, and the fifth has one.
-- **The drawing twitches and cries as the evening comes.** From two hours before
-  nightfall by that clock its lines jerk, once in a while at first and in fits
-  towards the end, and something in it heaves against the paper, in a voice that
-  has not settled whose it is. The paper and the pin stay still.
+- **The drawing cries as the evening comes.** From two hours before nightfall by
+  that clock something in it heaves against the paper, seldom at first and every
+  dozen seconds or so towards the end, in a voice that has not settled whose it
+  is and comes muffled, from behind the sheet. With every heave the lines jerk,
+  the paper bulges and the lamps falter, the more the harder the voice strains,
+  and all of it rests while the voice gasps for breath. The pin holds.
 - **At nightfall it leaves the paper**, still to come. The lines go off the
   sheet one after another as the creature climbs out of them, and the sheet
   hangs blank until it is back, before dawn. Night is eight hours of that clock,
@@ -86,7 +88,7 @@ scribbles of their own.
 - **While it is out it is somewhere**, still to come: one body in one room at a
   time, walking the rooms about its restroom. Everybody on the floor may meet
   it.
-- **A drawing nobody has made a creature of yet** twitches and cries all the
+- **A drawing nobody has made a creature of yet** heaves and cries all the
   same, all night, and does not get out. Whoever pinned it finds out within the
   hour that something is in there.
 
@@ -145,8 +147,10 @@ Everything of the above that needs no creature.
 - **The clock on the wall**, `decor/clock` for its looks and `restroomClockIn`
   for where it hangs. Its hands are among what moves by itself, so they turn
   through an open door and a portal too.
-- **The paper**, `pages/cube/pinned`: what frame of a fit a sheet shows at an
-  instant, and `firstOf`, the drawing with only its first strokes left.
+- **The paper**, `pages/cube/pinned`: `strainingAt` is how hard a drawing's cry
+  strains at an instant, and all that is seen of it goes by that: `twitchAt`,
+  which frame its sheet shows; `bulgeAt`, how far the paper is off the wall;
+  `lampsLeft`, what light the room has. There is also `firstOf`, the drawing with only its first strokes left.
   **Nothing in the game calls `firstOf` yet**; the creature climbing out is what
   will. Painting a sheet takes from 84 ms to 1.3 s, by how full it is, so frames
   are painted ahead in a worker (`shared/web-worker`) and the still sheet shows
@@ -170,7 +174,8 @@ Everything of the above that needs no creature.
   creature, and `src/cube/CLAUDE.md` has the one exception to a player's drawing
   being theirs.
 - **`pnpm restroom:cube`** shoots all of it, by view: `clocks`, `hours`,
-  `evening`, `fit`, `leaving`. `scripts/lib/cube-page.ts` is its staging.
+  `evening`, `cry`, `aside`, `leaving`. `scripts/lib/cube-page.ts` is its
+  staging.
   `pnpm sound:cube --only cues` renders six cries to listen to.
 
 **To restart**: `/shelve take drawn-creatures`. An earlier wording of this plan
@@ -279,7 +284,7 @@ What its text holds besides:
   deep-equal to one without it, over every room of its reach, and a test shows
   so.
 - **It costs a page little**: a stated count of quads and sounds.
-- **It is shot** through a night on the page's own clock: the evening's fit, the
+- **It is shot** through a night on the page's own clock: the evening's cry, the
   climb out, rooms of its walk, the way back.
 - **The server writes the reserved cubles off** once it carries the creature's
   code.
@@ -318,12 +323,12 @@ whole prompt and a fresh session each time.
   figure out a way to customize their looks per floor later on".
 - **Optional, from the review of the first bite**: a sheet's first picture is
   painted on the page's own thread, up to 1.3 s of it for a full one, where the
-  frames of its fits already come from the worker. It could come from there too,
+  frames it twitches in already come from the worker. It could come from there too,
   the wall showing blank paper until it does.
 
 ## DRY notes
 
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the fits and the
+- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and the
   runbook's pictures; `overlaid` and the ledger's telling for a fate; `Staging`,
   `solid` and `figure` for a creature's parts; `keyed` for the switch;
   `withCubePage` and `setClock` for the frames; `/polish`, `/pr` and `/finalize`

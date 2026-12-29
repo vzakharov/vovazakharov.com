@@ -213,7 +213,7 @@ export function mountCube(
       epochMs: instant,
     });
     const walkers = others?.draw(mesh, lenses, known);
-    const heard = perform(built, {
+    const { heard, lamps } = perform(built, {
       ...known,
       clock,
       world: worldWith(altered(), staged.pinned),
@@ -229,7 +229,6 @@ export function mountCube(
       outdoor === null
         ? eyeInFrame(built.pose, at)
         : { eye: toCube(outdoor.outside.eye), side: 1 };
-    const unit = side * at.scale;
     const depth = at.n - Math.log2(at.scale);
     const showsOutside = first && (outdoor !== null || at.n === 1);
     const seen = {
@@ -237,7 +236,7 @@ export function mountCube(
         outdoor === null ? at : gazeInCube(outdoor.outside),
         eye,
         width / height,
-        unit,
+        side * at.scale,
         showsOutside ? { roll: outdoor?.outside.roll, far: OUTSIDE_FAR } : {},
       ),
       eye,
@@ -258,6 +257,7 @@ export function mountCube(
         ...(staged.fires ?? []),
         ...(walkers?.fires ?? []),
       ]),
+      lamps,
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,

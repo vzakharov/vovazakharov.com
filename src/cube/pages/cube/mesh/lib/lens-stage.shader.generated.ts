@@ -26,6 +26,9 @@ struct Uniforms {
   /// The flame in the viewer's hand: from the eye to it, in the eye's own
   /// frame, and its strength, 0 where there is none.
   glow: vec4f,
+  /// The restroom whose lamps falter, by its column and row as a \`Surf\` has
+  /// them, and in \`z\` the share of their light they have left, 1 where none do.
+  lamps: vec4f,
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;

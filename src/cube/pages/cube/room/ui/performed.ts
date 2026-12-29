@@ -1,6 +1,7 @@
 import type { Pose, Quad } from '@/cube/entities/world';
 import type { Badge } from '@/cube/features/happenings';
 
+import type { Lamplit } from '../../lens';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import type { DrawingOf } from '../../paper';
@@ -32,7 +33,7 @@ export const floorsFor = (
 /**
  * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
  * call puts there one instant's movers and boards, the drawings pinned up being
- * those `drawingOf` gives, and answers with its sounds.
+ * those `drawingOf` gives, and answers with its sounds and its lamps.
  */
 export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   /** The plaques and drawings hung there, by their key, and the mesh they are of. */
@@ -43,10 +44,13 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
   return (
     { mesh, lenses }: Played,
     { clock, epochMs, among, walkers, badges, ...bearing }: Instant,
-  ): Heard[] => {
+  ): Lamplit & { heard: Heard[] } => {
     const { cords, ...plaques } = mesh.plaques(epochMs);
     const { world } = bearing;
-    const pinned = mesh.pinned({ world, epochMs, drawingOf }, sheets);
+    const { lamps, ...pinned } = mesh.pinned(
+      { world, epochMs, drawingOf },
+      sheets,
+    );
     const key = `${plaques.key}#${pinned.key}`;
     if (hung?.mesh !== mesh || hung.key !== key) {
       stage.uploadBoards([...mesh.boards, ...plaques.boards, ...pinned.boards]);
@@ -65,7 +69,7 @@ export function performedOn(stage: Stage, drawingOf: DrawingOf) {
       );
       isMoving = moves;
     }
-    return heard;
+    return { heard, lamps };
   };
 }
 
