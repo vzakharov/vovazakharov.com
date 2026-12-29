@@ -12,12 +12,17 @@
  *   pnpm creature:cube <name> --at 4,8,12,50%,-10     # those instants
  *   pnpm creature:cube <name> --from pin --to 0.5,0.5,0.1  # that eye, looking there
  *   pnpm creature:cube <name> --each                  # full pictures, one an instant
+ *   pnpm creature:cube <name> --sketch                # in seconds, with no page: flat, and seen through what stands before it
  *   pnpm creature:cube <name> --hidden                # with its drawing hidden
  *   pnpm creature:cube <name> --out <dir> --wide 640  # frames there, of that width
+ *   pnpm creature:cube <name> --url http://localhost:3000  # against `pnpm dev vova`, already up
  */
+import fs from 'node:fs';
 import path from 'node:path';
+import { z } from 'zod';
 
 import { backendOf } from '@/cube/shared/backend-protocol';
+import { UNALTERED } from '@/cube/entities/ledger';
 import {
   maze,
   mazeDoored,
@@ -31,16 +36,22 @@ import {
   traits,
   whenItSays,
 } from '@/cube/entities/world';
-import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
+import { furnish, pinSpotIn, restroomClockIn } from '@/cube/features/decor';
 import { CREATURES } from '@/cube/features/happenings';
-import { PLAY_INSTANT } from '@/cube/pages/cube/index.node-safe';
+import {
+  creaturesOut,
+  PLAY_INSTANT,
+  worldWith,
+} from '@/cube/pages/cube/index.node-safe';
 
 import { VIEWPORT, withCubePage } from './lib/cube-page';
 import { before, entranceOf, looking } from './lib/restroom-eyes';
+import { sketched } from './lib/sketch';
 import { shownIn } from './lib/told';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { launch, openTab, shotOf } from '@/scene/scripts/lib/cdp';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const [name] = process.argv.slice(2);
@@ -64,6 +75,7 @@ const { room } = restroom;
 const setting = settingOf(mazeDoored(rolled), traits(planted.seed), room, null);
 const [pin, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
 if (pin === null || clock === null) throw new Error('Nowhere to pin one');
+const haunt = { setting, clock, spot: pin };
 
 const { pace } = clock;
 /** When its first night from the page's own instant on falls, and how many seconds that lasts. */
@@ -132,21 +144,62 @@ const staged = {
 };
 
 const view = `${from.replaceAll(',', '_')}${isHidden ? '-hidden' : ''}`;
-await withCubePage(
-  async ({ shoot, sheet, setClock }) => {
-    if (process.argv.includes('--each')) {
-      await inTurn(INSTANTS, async (told) => {
-        await setClock(instantOf(told));
-        await shoot(path.join(OUT, `${view}-${told}.png`), eye, staged);
-      });
-      return;
-    }
-    const frames = INSTANTS.map((told) => ({
-      staged: [eye, staged] as const,
-      prompt: null,
-      epochMs: instantOf(told),
-    }));
-    await sheet(path.join(OUT, `${view}.webp`), frames, 4);
-  },
-  { width: WIDE, height: (WIDE * VIEWPORT.height) / VIEWPORT.width },
-);
+
+/** Sketches the instants side by side. */
+async function sketch(): Promise<void> {
+  const size = { wide: WIDE / 2, tall: (WIDE * 5) / 16 };
+  const still = furnish(setting, []);
+  const world = worldWith(UNALTERED, staged.pinned);
+  const svgs = INSTANTS.map((told) => {
+    const at = { world, epochMs: instantOf(told) };
+    const { quads } = creaturesOut(haunt, at);
+    return sketched(eye, { still, moving: quads }, size);
+  });
+  const browser = await launch([]);
+  try {
+    const tab = await openTab(browser, (message) => {
+      throw new Error(message);
+    });
+    await tab.send('Emulation.setDeviceMetricsOverride', {
+      width: size.wide * 4,
+      height: size.tall * Math.ceil(svgs.length / 4),
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const page = `<div style="display:grid;grid-template-columns:repeat(4,${String(size.wide)}px)">${svgs.join('')}</div>`;
+    await tab.evaluate(
+      `document.body.style.margin = 0; document.body.innerHTML = ${JSON.stringify(page)}; true`,
+      z.boolean(),
+    );
+    const file = path.join(OUT, `${view}-sketch.png`);
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(file, await shotOf(tab, { format: 'png' }));
+    process.stdout.write(`sketched ${path.relative(REPO_ROOT, file)}\n`);
+  } finally {
+    await browser.close();
+  }
+}
+
+/** Shoots them on the page. */
+const film = async (): Promise<void> =>
+  withCubePage(
+    async ({ shoot, sheet, setClock }) => {
+      if (process.argv.includes('--each')) {
+        await inTurn(INSTANTS, async (told) => {
+          await setClock(instantOf(told));
+          await shoot(path.join(OUT, `${view}-${told}.png`), eye, staged);
+        });
+        return;
+      }
+      const frames = INSTANTS.map((told) => ({
+        staged: [eye, staged] as const,
+        prompt: null,
+        epochMs: instantOf(told),
+      }));
+      await sheet(path.join(OUT, `${view}.webp`), frames, 4);
+    },
+    { width: WIDE, height: (WIDE * VIEWPORT.height) / VIEWPORT.width },
+  );
+
+const show = process.argv.includes('--sketch') ? sketch : film;
+await show();
