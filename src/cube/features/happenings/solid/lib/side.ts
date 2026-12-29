@@ -38,7 +38,7 @@ export const next = (side: Side): Side => SIDES[(side + 1) % 4] ?? side;
 export const previous = (side: Side): Side => SIDES[(side + 3) % 4] ?? side;
 
 /** How far in from the room's edge `side` begins: a closed one at its wall's face. */
-export const inset = ({ closed }: Setting, side: Side): number =>
+const inset = ({ closed }: Setting, side: Side): number =>
   closed[side] ? WALL_HALF : 0;
 
 /** The point `along` the edge `frame` is of, `up` and `into` the room. */

@@ -157,7 +157,7 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
 }
 
 /** The rooms of its floor a body in `room` may step into, wherever in it it stands. */
-export const openNeighbours = (walls: Walls, room: Room): Room[] =>
+const openNeighbours = (walls: Walls, room: Room): Room[] =>
   unique(
     areasOf(walls, room).flatMap((area) =>
       gapsOf(walls, area).map(({ into }) => into.room),

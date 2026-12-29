@@ -95,7 +95,6 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
 export {
-  openNeighbours,
   parent,
   ringsFrom,
   seenFrom,

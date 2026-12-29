@@ -126,7 +126,6 @@ export {
   type WithQuads,
 } from './room';
 export {
-  closedSides,
   descend,
   DROP,
   type Eastward,
@@ -200,7 +199,6 @@ export {
   doorFrame,
   doorLeaf,
   type Doors,
-  doorSides,
   DOORWAY_CLEAR,
   DOORWAY_DEEP,
   doorwayMiddle,

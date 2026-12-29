@@ -10,7 +10,6 @@ export {
   type RestroomScheme,
   restroomScheme,
   roomFlags,
-  type RoomState,
   schemeNumber,
   STUFF,
   type Vignetted,
