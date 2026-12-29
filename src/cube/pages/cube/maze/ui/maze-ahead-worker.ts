@@ -3,12 +3,7 @@
  * order asked: the kinds of a square of rooms' walls, or what the rooms seen
  * from one hold.
  */
-<<<<<<< HEAD
 import { answerWith } from '@/cube/shared/web-worker';
-import { maze, roomKey, sight, wallsToTell } from '@/cube/entities/world';
-=======
-import { asError } from '@/kernel/shared/lib/error-class';
-
 import {
   furnishedRooms,
   maze,
@@ -16,7 +11,6 @@ import {
   sight,
   wallsToTell,
 } from '@/cube/entities/world';
->>>>>>> origin/main
 import { plantedWalls } from '@/cube/features/player';
 
 import { FAR, poseIn } from '../../lens';

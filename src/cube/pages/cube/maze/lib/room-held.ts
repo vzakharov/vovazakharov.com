@@ -40,21 +40,13 @@ export function equippedIn(room: Room, holeOf: HoleOf): RoomEquipped {
  * room's own frame, whatever has been taken since, and the room's name.
  * Plain data, so that one thread can work it out for another.
  */
-<<<<<<< HEAD
-export type RoomHeld = RoomEquipped & {
-  find: Find | null;
-  pen: LyingPen | null;
-  pin: PinSpot | null;
-  clock: RestroomClock | null;
-};
-=======
 export type RoomHeld = RoomEquipped &
   Named & {
     find: Find | null;
     pen: LyingPen | null;
     pin: PinSpot | null;
+    clock: RestroomClock | null;
   };
->>>>>>> origin/main
 
 /** How many rooms are kept, at some 20 KB each: many times what is in sight at once. */
 const KEPT_ROOMS = 2 ** 9;
