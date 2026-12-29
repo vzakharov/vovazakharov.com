@@ -8,8 +8,8 @@ import { isPassableEast, isPassableSouth } from './wall-kinds';
 /**
  * A floor's walls, asked one wall at a time. A wall touching a room outside
  * floor `n` — the floor's outer boundary, or anything past it — is closed, so
- * callers ask about any neighbour without bounds checks. Where they slant is
- * absent where none of them does.
+ * callers ask about any neighbour without bounds checks. A floor whose walls
+ * are all straight may leave its `slants` out.
  */
 export type Walls = {
   /** The wall between `(x, y)` and `(x + 1, y)`. */

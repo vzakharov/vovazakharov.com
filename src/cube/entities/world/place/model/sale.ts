@@ -63,8 +63,8 @@ const sidesBeside = (
 
 /**
  * Where the sign of `room`, bought or for sale, hangs with the rooms `sold`:
- * just inside its way in, which is the opening that led to a room nobody had
- * when it was bought itself.
+ * just inside its way in, the opening onto a room that was unsold when this one
+ * was bought.
  */
 export function lotMount(
   walls: Doored,

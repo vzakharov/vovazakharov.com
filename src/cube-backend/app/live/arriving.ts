@@ -115,8 +115,8 @@ export function settledBy(floor: Floor, now: number): number | null {
 type Begun = WithKey & { stood: Location };
 
 /**
- * Has `account` owe the tax on turning up in the room `begun` names by its
- * address, where they have `stood` since, which is taken `TAX_WAITS` later: until then they may go back.
+ * Has `account` owe the tax on turning up in the room `begun` names, by its
+ * address. It is taken `TAX_WAITS` later: until then they may go back.
  *
  * It is the page that says a walk began at an address, once, on the first
  * movement of it that goes out, so a socket opened again, a sign-in, a fall, a

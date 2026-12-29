@@ -39,7 +39,7 @@ export type WallsIn = {
    * side `c` and the one after it. Past the wall the floor is not the room's.
    */
   cuts: Sides;
-  /** Which of its corners no wall ends at any more, and so no pillar stands at. */
+  /** Which of its corners are bare: the walls that met there gone, and the pillar with them. */
   bare: Sides;
 };
 

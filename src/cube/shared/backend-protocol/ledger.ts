@@ -24,7 +24,7 @@ export type Matchbox = z.infer<typeof CARRIED_BOX>;
 
 const POINT = z.object({ u: z.number(), v: z.number() });
 
-/** Where a room's sign hung when the room was bought, for the record: where it hangs is `lotSign`'s to say. */
+/** Where a room's sign hung when the room was bought, for the record: where it hangs is `lotMount`'s to say. */
 export const MOUNT = z.object({
   at: POINT,
   facing: POINT,

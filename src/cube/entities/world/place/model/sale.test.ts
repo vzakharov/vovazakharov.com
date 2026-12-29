@@ -251,7 +251,7 @@ describe('a sign on a floor with slanted walls', () => {
     return sign === null ? [] : [{ room: r, sign }];
   });
 
-  it('hangs in every dead end on half a wall that is there, by the way in, and on no post', () => {
+  it('hangs in every dead end on half a wall that is there, by the way in', () => {
     assert.ok(forSale.length > 100);
     let bitten = 0;
     for (const { room: r, sign } of forSale) {

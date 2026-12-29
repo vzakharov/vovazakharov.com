@@ -17,10 +17,8 @@ import { type Point, pointIn } from './course';
 import type { Senses } from './senses';
 
 /**
- * `at` told by the room whose floor it is on: for one in a corner that a
- * slanted wall gave to the room across it, that room, `u` and `v` past its
- * edges, since that is where one walks to it from. It is a place to reckon
- * with, never one to store or to tell of.
+ * `at` as `onItsFloor` tells it. With `u` and `v` past its room's edges it is a
+ * place to reckon with, never one to store or to tell of.
  */
 export function grounded(
   { walls: { slants } }: Senses,

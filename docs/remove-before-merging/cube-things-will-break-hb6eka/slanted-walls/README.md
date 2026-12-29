@@ -1,8 +1,5 @@
 # Slanted walls: what is agreed, and the rough version
 
-Groundwork for a `/task` the operator means to start. No code in `src/` has
-changed for it.
-
 ## Agreed with the operator
 
 - **The cut**: a slanted wall joins the middles of existing walls (2.5 m),
@@ -23,13 +20,6 @@ changed for it.
 - **The map draws the real outlines** too.
 - **"Things will break"** is in `src/cube/CLAUDE.md` on this branch and ships
   with this work, without a PR of its own.
-
-## Suggested, not yet answered
-
-- A sold room's sign moves with the others. The ledger stores where it hung
-  (`mount`), and `lotSign` reads it from there.
-- Where two rooms for sale adjoin one opened triangle, the maze decides by a
-  fixed rule, never by who buys first.
 
 ## What it costs
 
