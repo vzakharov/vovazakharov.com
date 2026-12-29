@@ -1,13 +1,18 @@
 /**
- * Where a print fetches its pages from: a `next dev` of this run's own, one
- * already up, or the static export served the way its host serves it.
+ * Where a script's browser loads its pages from: a `next dev` of this run's
+ * own, one already up, or a static export.
+ *
+ * **What one user alone wants is an option it asks for**, as the PDF print asks
+ * for `blockScripts`: the scripts that play, shoot and film the games and the
+ * clip load their pages from here too, as does `drawInPage`, and no check runs
+ * any of them.
  *
  * **Only the export shape prints what a deploy publishes.** A dev server agrees
  * with it while nothing hydrates visible text, which is the invariant
  * `.claude/rules/i18n.md` holds — a subtree rendered on the client prints
  * decoration the export never draws, link underlines included, and nothing here
- * can see the difference. So a PDF that ships comes off the export, and the
- * other two shapes are for looking at a page while working on it.
+ * can see the difference. So a PDF that ships comes off the export, and a
+ * print off either of the others is for looking at a page while working on it.
  */
 
 /* eslint-disable no-console -- stdout is the calling script's interface, and
@@ -23,13 +28,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { REPO_ROOT } from './repo-root.ts';
 
-/** Which of the three shapes a run prints from. */
-export type PrintOrigin =
+/** Which of the three shapes a run loads its pages from. */
+export type PageServer =
   | { serve: 'dev'; site: string }
   | { serve: 'url'; origin: string }
-  | { serve: 'export'; dir: string };
+  | { serve: 'export'; dir: string; blockScripts?: boolean };
 
-/** A server the run can print from, and whatever it takes to let it go. */
+/** A server the run can load pages from, and whatever it takes to let it go. */
 type Running = {
   origin: string;
   /** Absent for a server the run did not start and has no business stopping. */
@@ -187,7 +192,7 @@ async function existingServer(origin: string): Promise<Running> {
  * — the extension-less request is the ordinary one, and the literal file and
  * the directory index are the other two shapes a host tries.
  */
-function resolveFile(root: string, url: string): string | undefined {
+export function exportedFile(root: string, url: string): string | undefined {
   const requested = decodeURIComponent(
     new URL(url, 'http://localhost').pathname,
   );
@@ -201,20 +206,21 @@ function resolveFile(root: string, url: string): string | undefined {
 }
 
 /**
- * The export served the way its host serves it. Hand-written rather than taken
- * from a package: the whole of what a print needs is the path resolution above
- * and a content type, and a served file whose type is wrong is a page printed
- * without its stylesheet.
+ * The export served the way its host serves it, `blockScripts` aside.
+ * Hand-written rather than taken from a package: the whole of what a page
+ * needs is the path resolution above and a content type, and a served file
+ * whose type is wrong is a page drawn without its stylesheet.
  */
-async function exportServer(dir: string): Promise<Running> {
+async function exportServer(
+  dir: string,
+  blockScripts = false,
+): Promise<Running> {
   if (!fs.existsSync(dir)) {
-    throw new Error(
-      `No static export at ${dir} — build the site before printing from it.`,
-    );
+    throw new Error(`No static export at ${dir} — build the site first.`);
   }
 
   const server = http.createServer((request, response) => {
-    const file = resolveFile(dir, request.url ?? '/');
+    const file = exportedFile(dir, request.url ?? '/');
 
     if (file === undefined) {
       response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -226,6 +232,7 @@ async function exportServer(dir: string): Promise<Running> {
       'content-type':
         CONTENT_TYPES[path.extname(file).toLowerCase()] ??
         'application/octet-stream',
+      ...(blockScripts && { 'content-security-policy': "script-src 'none'" }),
     });
 
     const body = fs.createReadStream(file);
@@ -260,7 +267,7 @@ async function exportServer(dir: string): Promise<Running> {
   };
 }
 
-async function start(choice: PrintOrigin): Promise<Running> {
+async function start(choice: PageServer): Promise<Running> {
   switch (choice.serve) {
     case 'dev': {
       return devServer(choice.site);
@@ -269,17 +276,17 @@ async function start(choice: PrintOrigin): Promise<Running> {
       return existingServer(choice.origin);
     }
     case 'export': {
-      return exportServer(choice.dir);
+      return exportServer(choice.dir, choice.blockScripts);
     }
     default: {
-      throw new Error(`Unknown print origin: ${JSON.stringify(choice)}`);
+      throw new Error(`Unknown page server: ${JSON.stringify(choice)}`);
     }
   }
 }
 
 /** Brings the chosen server up, hands `run` its origin, and takes it down again. */
-export async function withPrintOrigin(
-  choice: PrintOrigin,
+export async function withPageServer(
+  choice: PageServer,
   run: (origin: string) => Promise<void>,
 ): Promise<void> {
   const running = await start(choice);

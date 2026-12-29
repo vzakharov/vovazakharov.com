@@ -6,8 +6,8 @@ import { bundleEntry, inline } from './bundle';
 import { launch, openTab } from './cdp';
 import { watchPageErrors } from './page-errors';
 
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 
 /** How long the page gets to draw, and how often it is asked. */
 const DRAW_TIMEOUT_MS = 60_000;
@@ -63,7 +63,7 @@ export async function drawInPage<Drawn>(
     page(await bundleEntry(entry)),
   );
   const drawn: Drawn[] = [];
-  await withPrintOrigin({ serve: 'export', dir }, async (origin) => {
+  await withPageServer({ serve: 'export', dir }, async (origin) => {
     drawn.push(await drawnAt(`${origin}/index.html`, schema));
   });
   const [first] = drawn;

@@ -37,8 +37,8 @@ import { STORY_SPAN } from '@/clip/pages/horowo-clip/index.node-safe';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { poll } from '@/kernel/scripts/lib/poll';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
@@ -234,7 +234,7 @@ async function main(): Promise<void> {
   buildExport();
   const song = await songFile();
   const errors: string[] = [];
-  await withPrintOrigin({ serve: 'export', dir: VOVA_EXPORT }, async (origin) =>
+  await withPageServer({ serve: 'export', dir: VOVA_EXPORT }, async (origin) =>
     film(origin, song, errors),
   );
   for (const line of errors) process.stderr.write(`${line}\n`);

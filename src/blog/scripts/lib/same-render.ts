@@ -43,7 +43,7 @@ function renamedNodes(pdf: string): string {
 /**
  * Only the render's own unsettled parts are discounted, so this settles a
  * same-browser re-render and claims nothing about reproducing one elsewhere —
- * which is why `render-manifest.ts` still decides staleness by hashing sources.
+ * which is why `render-manifest.ts` decides staleness by a recorded hash.
  *
  * `latin1` round-trips arbitrary bytes one-to-one, where `utf8` would not.
  */
