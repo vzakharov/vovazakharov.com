@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 250,
+    "inputTokens": 252,
     "cacheWrite5mTokens": 381630,
-    "cacheWrite1hTokens": 642293,
-    "cacheReadTokens": 20615333,
-    "outputTokens": 112107,
+    "cacheWrite1hTokens": 644727,
+    "cacheReadTokens": 20838895,
+    "outputTokens": 112136,
     "thinkingTokens": 34015,
-    "responses": 112,
-    "costUsd": 12.898009979999992
+    "responses": 113,
+    "costUsd": 12.962782379999993
   },
   "estimate": {
     "at": "2026-12-28T18:09:23.151Z",
@@ -54,18 +54,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T15:44:32.819Z",
-  "lastResponseAt": "2026-12-28T23:38:16.469Z",
+  "lastResponseAt": "2026-12-29T00:33:19.125Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 180,
+    "inputTokens": 182,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 642293,
-    "cacheReadTokens": 17610510,
-    "outputTokens": 74204,
+    "cacheWrite1hTokens": 644727,
+    "cacheReadTokens": 17834072,
+    "outputTokens": 74233,
     "thinkingTokens": 19460,
-    "responses": 83,
-    "costUsd": 10.145245999999993
+    "responses": 84,
+    "costUsd": 10.210018399999994
   },
   "subagents": {
     "inputTokens": 70,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 242,
+      "inputTokens": 244,
       "cacheWrite5mTokens": 299986,
-      "cacheWrite1hTokens": 642293,
-      "cacheReadTokens": 20606015,
-      "outputTokens": 106216,
+      "cacheWrite1hTokens": 644727,
+      "cacheReadTokens": 20829577,
+      "outputTokens": 106245,
       "thinkingTokens": 31700,
-      "responses": 108,
-      "costUsd": 12.884764999999993
+      "responses": 109,
+      "costUsd": 12.949537399999993
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 8,
@@ -128,7 +128,7 @@
           "Bash": 1
         },
         "estimatedTokens": 262,
-        "estimatedUsd": 0.0024103999999999996
+        "estimatedUsd": 0.0024628000000000002
       },
       "billedUsd": null
     }
