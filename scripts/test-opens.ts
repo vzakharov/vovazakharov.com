@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+
+/**
+ * Fails when a test opened a file of the repository that `scripts/test-selection.ts`
+ * does not know it reads: a branch changing that file alone would leave the
+ * test out. Reads strace's log of the run, from the repository root, through
+ * `scripts/lib/test-files.sh`:
+ *
+ *   node scripts/test-opens.ts <log> <test>…
+ *
+ * Not held to it: a test that runs on every branch anyway, and the files a
+ * change to which runs every test. `package.json` is one of those, though its
+ * `scripts` are not: Node opens it for every test, so one that reads the
+ * scripts cannot be told apart.
+ *
+ * What it cannot see: a file opened on some runs and not on this one, and one
+ * only listed or looked for. A log that shows nothing of a test is a warning,
+ * since it says something of strace and nothing of the test.
+ */
+
+import { createReadStream, realpathSync } from 'node:fs';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
+
+import { openedByTest } from './lib/opened-files.ts';
+import { isGround, reachOf, silentReader, tree } from './lib/test-reach.ts';
+
+const [log, ...tests] = process.argv.slice(2);
+if (log === undefined) throw new Error('usage: test-opens.ts <log> <test>…');
+
+const root = realpathSync('.');
+const opened = await openedByTest(
+  createInterface({ input: createReadStream(log) }),
+  new Set(tests.map((test) => path.join(root, test))),
+);
+
+/** The repository's files that `test` opened and nothing says it reads. */
+function undeclared(test: string): string[] {
+  if (silentReader(test) !== undefined) return [];
+  const { code, reads } = reachOf(test);
+  return [...(opened.get(path.join(root, test)) ?? [])]
+    .map((file) => path.relative(root, file))
+    .filter(
+      (file) =>
+        tree.has(file) &&
+        file !== 'package.json' &&
+        !isGround(file) &&
+        !code.has(file) &&
+        !reads(file),
+    )
+    .toSorted();
+}
+
+const unseen = tests.filter((test) => !opened.has(path.join(root, test)));
+if (unseen.length > 0) {
+  process.stderr.write(
+    `test-opens: strace's log shows nothing of ${unseen.length} of ${tests.length} test files, so what they open went unchecked: ${unseen.join(' ')}\n`,
+  );
+}
+
+const missing = tests.flatMap((test) =>
+  undeclared(test).map((file) => `  ${test} opens ${file}`),
+);
+if (missing.length > 0) {
+  process.stderr.write(
+    `test-opens: a change to these files alone would not run the test that opens them. Name each in a \`test-reads:\` comment (.claude/rules/testing.md):\n${missing.join('\n')}\n`,
+  );
+  process.exitCode = 1;
+}

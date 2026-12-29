@@ -10,6 +10,14 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../../src/kernel/scripts/lib/changed-files.sh"
 
 SELECTION="$(dirname "${BASH_SOURCE[0]}")/../test-selection.ts"
+OPENS="$(dirname "${BASH_SOURCE[0]}")/../test-opens.ts"
+
+# Logs every file the command opens and every process it starts, successes only,
+# each file by its full path. `?` passes over a call this machine does not have.
+# `--seccomp-bpf` stops the command at those calls alone, which is what keeps
+# the cost to about a fifth.
+WATCH=(strace -f -y -z -qq --seccomp-bpf -e signal=none
+  -e 'trace=?open,?creat,openat,?openat2,?fork,?vfork,clone,?clone3')
 
 # Every `*.test.ts` in the tree. The list comes from git rather than a glob so an
 # agent's scratch worktree or an ignored directory never joins the run.
@@ -34,9 +42,34 @@ affected_tests() {
   node "$SELECTION" "$@" --base "$base" "${tests[@]}"
 }
 
-# Runs the files named, or `TEST_SHARD`'s part of them, a flag node reads only
-# ahead of the files. None at all is the caller's to handle: Node would then look
-# for tests itself.
+# `TEST_SHARD`'s part (`<k>/<n>`) of the lines on stdin; all of them with none set.
+shard() {
+  awk -v shard="${TEST_SHARD:-1/1}" 'BEGIN { split(shard, of, "/") } NR % of[2] == of[1] % of[2]'
+}
+
+# Runs the files named, or `TEST_SHARD`'s part of them, under strace, and fails
+# as well when a test opened a file it does not say it reads
+# (scripts/test-opens.ts). Where strace cannot run — no Linux, a container that
+# forbids it, a run already under strace — it says so and runs them unwatched.
 run_tests() {
-  exec node --import tsx --test ${TEST_SHARD:+--test-shard="$TEST_SHARD"} "$@"
+  local files log status=0
+  mapfile -t files < <(printf '%s\n' "$@" | shard)
+  # Handed no file, Node would look for tests itself.
+  if [ -z "${files[*]}" ]; then exit 0; fi
+  if ! "${WATCH[@]}" -o /dev/null true 2>/dev/null; then
+    unwatched
+    exec node --import tsx --test "${files[@]}"
+  fi
+  log="$(mktemp)"
+  "${WATCH[@]}" -o "$log" -- node --import tsx --test "${files[@]}" || status=$?
+  node "$OPENS" "$log" "${files[@]}" || status=1
+  rm -f "$log"
+  exit "$status"
+}
+
+# On GitHub's runners the warning goes where a run's page shows it.
+unwatched() {
+  local prefix='test-files: '
+  if [ "${GITHUB_ACTIONS:-}" = true ]; then prefix='::warning::'; fi
+  printf '%sstrace cannot run here, so nothing checks that each test says which files it opens.\n' "$prefix" >&2
 }

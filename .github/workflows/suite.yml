@@ -33,6 +33,12 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
+      # What scripts/test-opens.ts sees a test's files by. Without it the run
+      # warns and goes on.
+      - name: Install strace
+        continue-on-error: true
+        run: command -v strace || sudo apt-get install -y strace
+
       - name: Every test, shard ${{ matrix.shard }}
         env:
           VET_TESTS: all
