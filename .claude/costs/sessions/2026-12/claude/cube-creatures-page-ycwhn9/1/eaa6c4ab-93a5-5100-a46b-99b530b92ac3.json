@@ -1,15 +1,51 @@
 {
   "total": {
-    "inputTokens": 171,
+    "inputTokens": 177,
     "cacheWrite5mTokens": 283221,
-    "cacheWrite1hTokens": 541894,
-    "cacheReadTokens": 20213003,
-    "outputTokens": 157700,
-    "thinkingTokens": 60776,
-    "responses": 91,
-    "costUsd": 12.948541600000004
+    "cacheWrite1hTokens": 553941,
+    "cacheReadTokens": 21183870,
+    "outputTokens": 161354,
+    "thinkingTokens": 61440,
+    "responses": 94,
+    "costUsd": 13.312195000000004
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-29T18:00:58.310Z",
+    "subjectLine": "feat: a page of creatures' nights, and a plainer privacy page",
+    "parts": [
+      {
+        "hours": 7.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a page over a live world: polling, a clock ticking by the second, nights as strips and tables, and drawings painted as the game paints them"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "two parts of the game become slices of their own, and what a page may import needs judgement"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "designer",
+        "comment": "a page of its own look, from phone to desktop, ported from a hand-built artifact"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "a privacy page that has to stay true to the code line by line while losing most of its length"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "merging the branch before, answering its review, and starting and following a hands-off trial run"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +70,18 @@
   "url": "https://claude.ai/code/session_01WLCZ11MJcGuckmYej2fGCr",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:14:38.940Z",
-  "lastResponseAt": "2026-12-29T17:59:16.443Z",
+  "lastResponseAt": "2026-12-29T18:01:08.638Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 129,
+    "inputTokens": 135,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 541894,
-    "cacheReadTokens": 15464559,
-    "outputTokens": 122524,
-    "thinkingTokens": 43110,
-    "responses": 68,
-    "costUsd": 9.879059800000002
+    "cacheWrite1hTokens": 553941,
+    "cacheReadTokens": 16435426,
+    "outputTokens": 126178,
+    "thinkingTokens": 43774,
+    "responses": 71,
+    "costUsd": 10.242713200000003
   },
   "subagents": {
     "inputTokens": 42,
@@ -59,14 +95,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 171,
+      "inputTokens": 177,
       "cacheWrite5mTokens": 283221,
-      "cacheWrite1hTokens": 541894,
-      "cacheReadTokens": 20213003,
-      "outputTokens": 157700,
-      "thinkingTokens": 60776,
-      "responses": 91,
-      "costUsd": 12.948541600000004
+      "cacheWrite1hTokens": 553941,
+      "cacheReadTokens": 21183870,
+      "outputTokens": 161354,
+      "thinkingTokens": 61440,
+      "responses": 94,
+      "costUsd": 13.312195000000004
     }
   },
   "warnings": [],
@@ -119,9 +155,9 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 307,
-    ".ts": -288,
+    ".ts": -295,
     ".json": 31,
-    ".tsx": 407,
+    ".tsx": 419,
     ".html": -56,
     ".css": -337,
     ".scss": 353
