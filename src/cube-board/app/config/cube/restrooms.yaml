@@ -129,10 +129,17 @@ items:
     box: [12610, 17470, 380, blue]
     icon: 💡
     text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now each keeps to three flashes a second at most, still in a rhythm of its own'
+  - id: restroom-monsters
+    type: sticky
+    updated: [2026-12-29T13:00:00.000Z, agent:cube]
+    fresh: true
+    box: [13020, 17470, 380, orange]
+    icon: 🩸
+    text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
-    updated: [2026-12-29T12:30:00.000Z, agent:cube]
+    updated: [2026-12-29T13:00:01.000Z, agent:cube]
     fresh: true
-    box: [13020, 17470, 380, yellow]
+    box: [11790, 17720, 380, yellow]
     icon: 📖
-    text: 'Next: the creatures themselves. The runbook for making them is drafted, and says a creature may only kill whoever made a monster of it. A new Claude session tries it out on what Vova and his sons drew on the preview'
+    text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview'
