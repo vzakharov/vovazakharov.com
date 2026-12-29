@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 129339,
-    "cacheWrite5mTokens": 1667599,
-    "cacheWrite1hTokens": 1351423,
-    "cacheReadTokens": 49883733,
-    "outputTokens": 341402,
-    "thinkingTokens": 106797,
-    "responses": 272,
-    "costUsd": 36.22863557999999
+    "inputTokens": 130525,
+    "cacheWrite5mTokens": 1668504,
+    "cacheWrite1hTokens": 1380840,
+    "cacheReadTokens": 52235762,
+    "outputTokens": 354275,
+    "thinkingTokens": 110570,
+    "responses": 283,
+    "costUsd": 37.18119271999999
   },
   "estimate": {
-    "at": "2026-12-29T12:49:01.273Z",
+    "at": "2026-12-29T13:06:57.972Z",
     "subjectLine": "chore: land affected-tests, cut the game's tests, watch what tests open",
     "parts": [
       {
@@ -20,10 +20,10 @@
         "comment": "Choosing which screens and visits a rendering game's tests can drop without losing what they catch, proving it by breaking the game on purpose, and retiring a switch wired through vet, CI and the selector takes someone who can judge both the tests and the gate."
       },
       {
-        "hours": 4.0,
+        "hours": 5.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Reading system-call logs back to the test that made each call, across threads and interrupted lines, holding them to the selector's own rules, and failing safe where tracing is refused takes someone at home in Linux processes and CI."
+        "comment": "Reading system-call logs back to the test that made each call, across threads and interrupted lines, failing safe where tracing is refused, down to macOS's old bash, and carrying a skipped check from GitHub's machines to vet's verdict takes someone at home in Linux and CI."
       }
     ],
     "comment": null
@@ -55,18 +55,18 @@
   "url": "https://claude.ai/code/session_01DaohkFDgLA3oknh6vNhzkv",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T11:18:08.538Z",
-  "lastResponseAt": "2026-12-29T12:59:24.239Z",
+  "lastResponseAt": "2026-12-29T13:07:08.365Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 292,
+    "inputTokens": 307,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1351423,
-    "cacheReadTokens": 32180966,
-    "outputTokens": 190318,
-    "thinkingTokens": 59011,
-    "responses": 145,
-    "costUsd": 21.055105199999996
+    "cacheWrite1hTokens": 1380840,
+    "cacheReadTokens": 34274395,
+    "outputTokens": 202267,
+    "thinkingTokens": 62784,
+    "responses": 153,
+    "costUsd": 21.948166999999998
   },
   "subagents": {
     "inputTokens": 167,
@@ -80,24 +80,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 106526,
-      "cacheWrite5mTokens": 1667599,
-      "cacheWrite1hTokens": 1351423,
-      "cacheReadTokens": 49724805,
-      "outputTokens": 334282,
-      "thinkingTokens": 106797,
-      "responses": 247,
-      "costUsd": 36.211205
+      "inputTokens": 107080,
+      "cacheWrite5mTokens": 1668504,
+      "cacheWrite1hTokens": 1380840,
+      "cacheReadTokens": 52063590,
+      "outputTokens": 346250,
+      "thinkingTokens": 110570,
+      "responses": 256,
+      "costUsd": 37.163114
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 22813,
+      "inputTokens": 23445,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 158928,
-      "outputTokens": 7120,
+      "cacheReadTokens": 172172,
+      "outputTokens": 8025,
       "thinkingTokens": 0,
-      "responses": 25,
-      "costUsd": 0.017430580000000005
+      "responses": 27,
+      "costUsd": 0.018078720000000006
     }
   },
   "warnings": [],
@@ -255,26 +255,26 @@
           "Bash": 1
         },
         "estimatedTokens": 15542,
-        "estimatedUsd": 0.1972142
+        "estimatedUsd": 0.2220814
       },
       "billedUsd": 0.3003716
     }
   ],
   "telemetry": {
-    "events": 272,
-    "matched": 232,
-    "matchedTableUsd": 34.2365886,
-    "matchedEventUsd": 34.23658859999999,
+    "events": 283,
+    "matched": 240,
+    "matchedTableUsd": 35.129650399999996,
+    "matchedEventUsd": 35.129650399999996,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 9199,
+        "inputTokens": 9831,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 158928,
-        "outputTokens": 5993,
+        "cacheReadTokens": 172172,
+        "outputTokens": 6898,
         "thinkingTokens": 0,
-        "responses": 24,
-        "costUsd": 0.005505679999999999
+        "responses": 26,
+        "costUsd": 0.006153819999999999
       },
       "web_search_tool": {
         "inputTokens": 13614,
@@ -287,14 +287,14 @@
         "costUsd": 0.0119249
       },
       "prompt_suggestion": {
-        "inputTokens": 4312,
-        "cacheWrite5mTokens": 1707,
+        "inputTokens": 4851,
+        "cacheWrite5mTokens": 2612,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1933847,
-        "outputTokens": 367,
+        "cacheReadTokens": 2179203,
+        "outputTokens": 386,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.42501339999999993
+        "responses": 9,
+        "costUsd": 0.4838605999999999
       },
       "compact": {
         "inputTokens": 101755,
@@ -307,10 +307,10 @@
         "costUsd": 1.549603
       }
     },
-    "lastAt": "2026-12-29T12:59:26.310Z"
+    "lastAt": "2026-12-29T13:07:11.652Z"
   },
   "operatorWords": {
-    "chat": 122,
+    "chat": 131,
     "review": 63,
     "threads": 0
   },
@@ -322,10 +322,10 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 22,
+    ".md": 24,
+    ".sh": 11,
     ".yml": -15,
-    ".json": -1,
-    ".ts": 352,
-    ".sh": -10
+    ".json": 16,
+    ".ts": 354
   }
 }
