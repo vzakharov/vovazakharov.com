@@ -7,7 +7,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { worldDrawings } from '@/cube/features/paper';
 
 import { WakingCard } from '../../card';
-import { NightsAhead, NightsTable, zoneHere } from '../../nights';
+import { HOURS_AHEAD, NightsAhead, NightsTable, zoneHere } from '../../nights';
 import type { WithWakings } from '../../waking';
 import { COPY } from '../../words';
 import classes from './creatures-there.module.scss';
@@ -55,7 +55,9 @@ export function CreaturesThere({ wakings }: WithWakings) {
         </div>
       </section>
       <section className={classes['ahead']}>
-        <h2 className={classes['heading']}>{COPY.ahead}</h2>
+        <h2 className={classes['heading']}>
+          {fillSlots(COPY.ahead, { hours: HOURS_AHEAD })}
+        </h2>
         <NightsAhead wakings={there.map(({ waking }) => waking)} {...minute} />
       </section>
       <section className={classes['nights']}>

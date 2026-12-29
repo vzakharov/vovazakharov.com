@@ -6,5 +6,5 @@
 
 export { nightsFrom, stateOf } from './lib/nights';
 export { hourOf, left, zoneHere } from './lib/times';
-export { NightsAhead } from './ui/nights-ahead';
+export { HOURS_AHEAD, NightsAhead } from './ui/nights-ahead';
 export { NightsTable } from './ui/nights-table';

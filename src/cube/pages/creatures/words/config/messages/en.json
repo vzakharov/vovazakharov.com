@@ -22,7 +22,7 @@
     "stirring": "Stirring in the paper, and out until {back}",
     "asleep": "Stirs at {stirs}, out from {out} until {back}"
   },
-  "ahead": "The next 12 hours",
+  "ahead": "The next {hours} hours",
   "stirringKey": "Stirring in the paper",
   "outKey": "Out",
   "nights": "Their next nights",

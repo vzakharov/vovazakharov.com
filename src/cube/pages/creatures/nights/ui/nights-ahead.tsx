@@ -7,7 +7,7 @@ import { hourOf } from '../lib/times';
 import classes from './nights-ahead.module.scss';
 
 /** How many hours the strips show. */
-const HOURS = 12;
+export const HOURS_AHEAD = 12;
 /** More nights than any clock is fast enough to have in them. */
 const MOST_NIGHTS = 18;
 
@@ -16,7 +16,7 @@ type NightsAheadProps = AtEpoch & WithWakings;
 /** A strip for each creature with its nights in the hours from an instant on, and those hours under them all. */
 export function NightsAhead({ wakings, epochMs }: NightsAheadProps) {
   const share = (at: number): number =>
-    (100 * (at - epochMs)) / (HOURS * HOUR_MS);
+    (100 * (at - epochMs)) / (HOURS_AHEAD * HOUR_MS);
   const span = (from: number, to: number) => ({
     left: `${String(share(from))}%`,
     width: `${String(share(to) - share(from))}%`,
@@ -24,7 +24,7 @@ export function NightsAhead({ wakings, epochMs }: NightsAheadProps) {
   const hour = new Date(epochMs);
   hour.setMinutes(0, 0, 0);
   const marks = Array.from(
-    { length: HOURS },
+    { length: HOURS_AHEAD },
     (_, nth) => hour.getTime() + (nth + 1) * HOUR_MS,
   ).filter(
     (at) =>
