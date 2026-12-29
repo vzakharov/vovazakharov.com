@@ -54,9 +54,12 @@ const flowOf = (k: number) => network.stations[k * STATION + 4] ?? 0;
 /** Stations a segment leaves, toward the next. */
 const joined = new Set(network.segments);
 
+/** Metres between two reads across a valley: many to the narrowest channel here, some 300 m wide. */
+const SCAN = 10;
+
 /**
  * The lowest `shape` gives across station `k`'s course, out to its flood
- * either side, every two metres — wherever its channel meanders to — and
+ * either side, every `SCAN` metres — wherever its channel meanders to — and
  * the way across and how far along it, metres, that lowest lies.
  */
 function lowestAcross(
@@ -69,7 +72,7 @@ function lowestAcross(
   const way = unit(cross(p, sum(ahead, scaled(behind, -1))));
   const flood = floodOf(flowOf(k));
   let lowest = { height: Infinity, way, metres: 0 };
-  for (let metres = -flood; metres <= flood; metres += 2) {
+  for (let metres = -flood; metres <= flood; metres += SCAN) {
     const height = shape(unit(sum(p, scaled(way, metres / R))));
     if (height < lowest.height) lowest = { height, way, metres };
   }
@@ -202,9 +205,11 @@ describe('the rivers the land reads', () => {
       const shaped = carved(network, p, cone(p), 1e7);
       assert.ok(shaped < waterOf(k), `${shaped} over ${waterOf(k)}`);
       // Six shores out from the channel, wherever it meanders, is past the
-      // widest core, and inside the reach.
+      // widest core, and has to be inside the reach.
+      const beyond = 6 * shoreOf(flow) + 1;
+      if (beyond - floodOf(flow) > 2500) continue;
       const { way, metres } = lowestAcross(k, (at) => carved(network, at, 1e4));
-      const out = metres + 6 * shoreOf(flow) + 1;
+      const out = metres + beyond;
       if (out > 2500) continue;
       const beside = unit(sum(p, scaled(way, out / R)));
       const fine = carved(network, beside, cone(beside));

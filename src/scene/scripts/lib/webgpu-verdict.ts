@@ -222,8 +222,8 @@ export function rememberVerdict(key: string, verdict: Verdict): void {
 }
 
 /**
- * An empty page on `http://localhost`, which the probe needs because
- * `navigator.gpu` exists only in a secure context, and `about:blank` is none.
+ * An empty page on `http://localhost`, for a script that needs `navigator.gpu`:
+ * it exists only in a secure context, and `about:blank` is none.
  */
 export async function serveBlank(): Promise<{
   origin: string;
@@ -239,7 +239,7 @@ export async function serveBlank(): Promise<{
   const address = server.address();
   if (address === null || typeof address === 'string') {
     server.close();
-    throw new Error('The OS gave no port to serve the WebGPU probe on.');
+    throw new Error('The OS gave no port to serve the blank page on.');
   }
   return {
     origin: `http://localhost:${address.port}/`,

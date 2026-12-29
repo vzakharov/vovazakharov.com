@@ -1,3 +1,9 @@
+/**
+ * The flight of the meadow's insects, none of it drawn: where each goes next
+ * and when, the spots in the air it hovers at, and who flies in or leaves.
+ * Where on the screen a perch stands, and an insect on it, is `perch`'s.
+ */
+
 export {
   airAloftOf,
   airAlofts,

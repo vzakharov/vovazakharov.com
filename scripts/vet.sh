@@ -14,6 +14,7 @@
 #   scripts/vet.sh built          the checks that read the exports on disk
 #   scripts/vet.sh local          the checks that read the branch's history
 #   scripts/vet.sh probe          the game's probe build of vova
+#   scripts/vet.sh tests <k>/<n>  the k-th of n shards of the test suite
 #   scripts/vet.sh meadow <k>/<n> the k-th of n shards of the game's tests
 #   scripts/vet.sh play <screen> <plays>  those plays of the game, on that screen
 #
@@ -29,7 +30,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-  printf 'usage: scripts/vet.sh [build <site> | lint <k>/<n> | typecheck | source | built | local | probe | meadow <k>/<n> | play <screen> <plays>]\n' >&2
+  printf 'usage: scripts/vet.sh [build <site> | lint <k>/<n> | typecheck | source | built | local | probe | tests <k>/<n> | meadow <k>/<n> | play <screen> <plays>]\n' >&2
   exit 2
 }
 
@@ -115,7 +116,7 @@ dispatched() {
 phase="$1"
 case "$phase" in
   typecheck | source | built | local | probe) [ "$#" -eq 1 ] || usage ;;
-  build | lint | meadow) [ "$#" -eq 2 ] || usage ;;
+  build | lint | tests | meadow) [ "$#" -eq 2 ] || usage ;;
   play) [ "$#" -eq 3 ] || usage ;;
   *) usage ;;
 esac
@@ -149,10 +150,11 @@ case "$phase" in
   lint) logged typegen pnpm typegen && lint_shard "$2" ;;
   typecheck) logged typegen pnpm typegen && { pnpm -s typecheck || status=1; } ;;
   probe) logged probe env NEXT_PUBLIC_MUSHROOM_PROBE=1 pnpm build vova ;;
-  meadow) MEADOW_SHARD="$2" pnpm -s test:meadow || status=1 ;;
+  tests) TEST_SHARD="$2" pnpm -s test:all || status=1 ;;
+  meadow) TEST_SHARD="$2" pnpm -s test:meadow || status=1 ;;
   play) pnpm -s play:mushrooms --no-build --screens "$2" --plays "$3" || status=1 ;;
 esac
-if [[ "$phase" =~ ^(build|lint|typecheck|probe|meadow|play)$ ]]; then
+if [[ "$phase" =~ ^(build|lint|typecheck|probe|tests|meadow|play)$ ]]; then
   ((status)) && exit 1
   exit 0
 fi
@@ -183,6 +185,7 @@ built_checks=(
 # The checks that read the branch against its merge base, or the cost ledger.
 local_checks=(
   songs='src/music/scripts/vet-songs.sh'
+  board-marks='pnpm check:board-marks'
   squash='scripts/check-squash-message.sh'
   claude-md-size='scripts/check-claude-md-size.sh'
   estimates='python3 .claude/costs/check_estimates.py'
@@ -195,6 +198,7 @@ source_checks=(
   clusters='pnpm masd:clusters'
   cycles='pnpm check:cycles'
   poison='pnpm check:poison'
+  shaders='pnpm check:shaders'
   type-overlap='pnpm type-overlap'
   knip='pnpm knip'
   typography='pnpm check:typography'
@@ -204,7 +208,6 @@ source_checks=(
   papers-data='for report in research/*/code/report.py; do python3 "$report" --check || exit 1; done'
   music-masters='pnpm music:masters check'
   worker-cube='pnpm worker:cube --env="" --dry-run'
-  test='scripts/vet-test.sh'
   hearing='python3 src/kernel/scripts/lib/test_hearing.py'
   ctc='python3 src/kernel/scripts/lib/test_ctc.py'
   song-facts='python3 src/music/scripts/song-intake/test_song_facts.py'

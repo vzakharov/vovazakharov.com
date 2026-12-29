@@ -61,9 +61,9 @@ $wall-back: 80;
   -webkit-tap-highlight-color: transparent;
 }
 
-.hall *,
-.hall *::before,
-.hall *::after {
+:where(.hall) *,
+:where(.hall) *::before,
+:where(.hall) *::after {
   box-sizing: border-box;
 }
 

@@ -1,6 +1,7 @@
 /**
- * For `scripts/`, which run with no bundler: the graph behind this barrel
- * reaches no CSS, JSX or `server-only`.
+ * Every site's settings, looked up by id, with none taken for the one being
+ * built until `resolveSiteId` is asked; and the folders and canvas that a
+ * site's rendered files are made with.
  */
 
 export { CANVAS, PIXELS, SCALE } from './og-canvas.ts';

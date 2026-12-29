@@ -1,3 +1,9 @@
+/**
+ * What a walk and the page around it tell each other: what a press would do,
+ * what the player carries, their death. The walk itself is `walk`'s; what the
+ * hand can reach is worked out by `player`.
+ */
+
 export {
   drawn,
   type PillCopy,

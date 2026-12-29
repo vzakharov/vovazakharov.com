@@ -1,3 +1,9 @@
+/**
+ * The player's body and all it does indoors from frame to frame: walking,
+ * opening doors, taking things, striking matches. What a press comes to is
+ * `play`'s; how the hands look at it is `hands`'.
+ */
+
 export { ARM_REACH, bearing, canTouch, footAt } from './model/arm';
 export { radiusAt } from './model/body';
 export { type Cue, type Cued, NO_CUES } from './model/cue';

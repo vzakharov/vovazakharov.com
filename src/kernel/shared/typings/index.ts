@@ -1,11 +1,7 @@
 /**
- * The repo's shared base types — the single home for any member more than one
- * named type declares. `pnpm type-overlap` fails the run when two types
- * duplicate a member, and intersecting a base from here is the fix.
- *
- * Names follow the families in scripts/type-overlap-check.README.md; a base
- * whose declarers all sit in one module belongs in that module instead, which
- * is why this segment holds only what genuinely crosses slices.
+ * The one home of any member that types in more than one slice declare, which
+ * `pnpm type-overlap` holds. A base declared in one module alone stays there.
+ * Names follow the families in `scripts/type-overlap-check.README.md`.
  */
 
 import type { ReactNode } from 'react';

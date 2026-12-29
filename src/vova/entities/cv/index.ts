@@ -1,3 +1,9 @@
+/**
+ * The CV before it is laid out: its two framings, `cto` and `dev`, the words
+ * and the offer of each, the addresses they answer at, and the most pages its
+ * print may run to. The pages themselves are `pages/cv`.
+ */
+
 export {
   cvMessages,
   type CvPageCopy,

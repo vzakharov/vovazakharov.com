@@ -123,6 +123,30 @@ jobs:
           path: tmp/run-parallel/
           retention-days: 14
 
+  # The suite less the game's tests, sharded by file, or it alone would hold up
+  # the run.
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/3', '2/3', '3/3']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      # The tests that build throwaway repositories commit into them.
+      - name: Set a git identity
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - name: Tests, shard ${{ matrix.shard }}
+        run: ./scripts/vet.sh tests ${{ matrix.shard }}
+
   # The game's tests, sharded by file: whole, they take over half an hour.
   meadow:
     if: inputs.meadow

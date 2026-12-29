@@ -1,3 +1,9 @@
+/**
+ * The rules of a race, and a bot that plays for you. The same number and the
+ * same moves give the same race, moved on in whole ticks of 1/128 second.
+ * Whatever acts on a race changes it in place.
+ */
+
 export { COLUMNS, PACE, TICK } from './config/settings';
 export { play, type WithTaste } from './model/bot';
 export { sure } from './model/chance';

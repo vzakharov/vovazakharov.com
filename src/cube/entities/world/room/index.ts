@@ -1,3 +1,9 @@
+/**
+ * One room of the cube: its place on its floor, the rooms beside it, and where
+ * in it a thing is, in room sides from its own north-west corner. What stands
+ * in its walls is `wall`'s; the room as drawn, `place`'s.
+ */
+
 export type {
   EyeRaised,
   Gazing,
@@ -44,7 +50,7 @@ export {
   stepped,
   STEPS,
 } from './model/room';
-export { calledAs, roomNumber } from './model/room-number';
+export { roomNumber } from './model/room-number';
 export {
   type Joined,
   joinedTo,

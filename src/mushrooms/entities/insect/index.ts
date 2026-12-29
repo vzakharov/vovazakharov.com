@@ -1,3 +1,9 @@
+/**
+ * The meadow's insects, butterfly, fly and bee: their genes, how each flies,
+ * sits and drinks, and the paint. Where one goes next, and when, is
+ * `insects-fly`.
+ */
+
 export { PICTOGRAM_SEED } from './model/butterfly-genes';
 export type { Flier } from './model/flier';
 export { centreOf, framedOf, panOf } from './model/flight-frame';

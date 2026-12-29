@@ -1,3 +1,9 @@
+/**
+ * Everyone heard to speak in the cube: the visitor's wordless sounds, the
+ * building's announcements, callers on a telephone, a mannequin's screams. How
+ * words become sound is `speech`'s.
+ */
+
 export { mannequinCries } from './cries';
 export { lineFor } from './lines';
 export { type Moment, type Speaker, utter, voiceOf, wavOf } from './speaking';

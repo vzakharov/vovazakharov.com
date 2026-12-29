@@ -1,3 +1,9 @@
+/**
+ * What draws the cube's frames with WebGPU. The rooms come to it built by
+ * `room` and packed by `mesh`, each floor's shader from `floor`. A floor is
+ * prepared before anything on it is uploaded.
+ */
+
 export {
   createRenderer,
   doorwayOpening,

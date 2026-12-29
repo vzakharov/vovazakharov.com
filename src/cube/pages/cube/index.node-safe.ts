@@ -1,3 +1,9 @@
+/**
+ * What goes into a frame of `/cube` before it is drawn: its shaders, how the
+ * player's eye is, close to a machine or dying or still used to daylight, and
+ * the way to have one drawn at a set pose and instant.
+ */
+
 export { shaderOf } from './floor';
 export {
   absorbedAfter,

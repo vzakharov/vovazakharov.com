@@ -1,3 +1,9 @@
+/**
+ * The cube's inside as planted, the same for everyone. In room sides, x east, y
+ * up, z south; points on a hand in centimetres. Furnishing is `decor`'s, what
+ * goes on by itself `happenings`', what players changed `ledger`'s.
+ */
+
 export {
   armsHand,
   type Axes,
@@ -41,6 +47,7 @@ export {
   arrivedOn,
   boardFacets,
   type BoardShape,
+  calledAs,
   closedSides,
   descend,
   DROP,
@@ -91,7 +98,6 @@ export { portalLaw, portalsOf, squaresLedTo } from './portal';
 export {
   blended,
   box,
-  calledAs,
   type Cell,
   type DoorWall,
   type EastOrSouth,
@@ -204,6 +210,7 @@ export {
   floorsOf,
   fromHole,
   fromOtherSide,
+  furnishedRooms,
   type Hatched,
   holeMiddle,
   type HoleOf,
