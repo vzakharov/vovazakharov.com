@@ -83,7 +83,7 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 - Branch `claude/cube-pace-stopped-clock-i9b5kx`, everything pushed. The pace and the rehearsal's clock are as of `d8c90f055`; what came after under `src/` repairs `arcade` and `pack`, the last being `b88ab8d16`.
 - Draft PR https://github.com/vzakharov/vovazakharov.com/pull/345, no plan file, no issue. Squash proposal posted and tracked beside this file.
 - `/five-percent` posted three optional proposals there (review 6536924414), all unanswered and the operator's to answer.
-- On GitHub, https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626 played all nine: seven passed, `arcade` and `pack` failed. Replayed with their repairs: `pack` passed in run 52410015105, `arcade` in 52420301311, and its shots show a real game. `score`, which now shares `playedFor` with `arcade`, is being replayed in 52416975002 (where `arcade` is red for a cause fixed since).
+- On GitHub, https://github.com/vzakharov/vovazakharov.com/actions/runs/52404729626 played all nine: seven passed, `arcade` and `pack` failed. Replayed with their repairs: `pack` passed in run 52410015105, `arcade` in 52420301311, and its shots show a real game. `score`, which now shares `playedFor` with `arcade`, passed again in 52416975002 (where `arcade` is red for a cause fixed since). So all nine have played to their ends, their shots looked at.
 - Unit tests of both changed modules: 23 pass. `./scripts/vet.sh` has not run; it is `/finalize`'s.
 - Estimate: 3 h senior graphics-programmer and 3 h middle developer, whole job, this session's. Nothing worth splitting is left.
 
@@ -100,8 +100,7 @@ The rehearsals work again on `main`'s code, the slowed clock is checked too, and
 
 In line with "the other rehearsals that stop the clock get past it":
 
-1. Read how `score` ended in run 52416975002, look at its shots, and record it in the PR body's "Rehearsals on this branch" (`python3 scripts/pr-body.py pull|push 345`).
-2. Report the results to the operator, with the three proposals for them to answer. Then wait: `/finalize` is theirs to ask for.
+Nothing is left to do unasked. The operator has the results and the three proposals to answer, and `/finalize` is theirs to ask for.
 
 ## Last agent turn
 
