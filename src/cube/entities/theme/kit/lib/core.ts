@@ -64,8 +64,9 @@ struct Surf {
   /// Seconds into the hour of the clock every viewer shares, and which hour.
   time: f32,
   hour: u32,
-  /// The share of their light a restroom's lamps have left, 1 but while
-  /// they falter.
+  /// Whether the room's lamps are a drawing's to put out, and so never
+  /// stutter by themselves; and the share of their light it has left them.
+  haunted: bool,
   power: f32,
 };
 

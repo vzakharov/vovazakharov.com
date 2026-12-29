@@ -76,11 +76,12 @@ export function pinnedAt(
     const boards = sheets(hanging);
     if (boards.length === 0) return NONE_PINNED;
     const shown = boards.map(({ id }) => id).join(' ');
-    // The shaders take one restroom's: an eye hardly ever sees into two.
     const crying = hanging.find(({ left }) => left < 1);
-    if (crying === undefined) return { key: shown, boards, lamps: null };
+    // The shaders take one restroom's: an eye hardly ever sees into two.
+    const [haunted = null] = crying === undefined ? hanging : [crying];
+    const lamps = haunted && pick(haunted, 'room', 'left');
     // Paper that bulges is another shape at every instant.
-    const key = `${shown} ${epochMs}`;
-    return { key, boards, lamps: pick(crying, 'room', 'left') };
+    const key = crying === undefined ? shown : `${shown} ${epochMs}`;
+    return { key, boards, lamps };
   };
 }

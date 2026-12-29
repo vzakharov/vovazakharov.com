@@ -20,7 +20,7 @@ export type HandLit = { handLight: Glow | null };
 /** Both flames a frame is seen by: the nearest burning body's and the hand's. */
 type FlameLit = Firelit & HandLit;
 
-/** The lamps of a restroom in view that falter, and the share of their light they have `left`; null while none do. */
+/** The lamps of a restroom in view with a drawing up, and the share of their light it has `left` them; null where there is none. */
 export type Lamplit = { lamps: (InRoomOf & { left: number }) | null };
 
 /** What a frame is seen by: the light of its flames and its lamps, and how much of it the viewer notices. */
@@ -63,7 +63,7 @@ export function uniformsOf({
   data.set(fire, 32);
   if (handLight !== null) data.set([...handLight.off, handLight.bright], 36);
   data.set(
-    lamps === null ? [0, 0, 1] : [...columnAndRow(lamps.room), lamps.left],
+    lamps === null ? [-1, -1, 1] : [...columnAndRow(lamps.room), lamps.left],
     40,
   );
   return data;

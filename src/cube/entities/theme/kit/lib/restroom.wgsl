@@ -27,7 +27,7 @@ fn restroomLamps(s: Surf) -> Lamps {
       vec3f(0.018, 0.021, 0.019),
       2,
       vec2f(2.0 * CEILING_SQUARE - 0.06, CEILING_SQUARE - 0.06),
-      0.22,
+      select(0.22, 0.0, s.haunted),
     );
 }
 

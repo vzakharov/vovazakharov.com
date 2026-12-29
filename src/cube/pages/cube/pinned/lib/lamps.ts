@@ -12,7 +12,8 @@ const SAGS = 0.4;
 /**
  * How often they may go out besides, in seconds: once in each half of one, so
  * that no second has more than three flashes in it, as many as are safe for
- * whoever flashing light gives fits.
+ * whoever flashing light gives fits. It holds since nothing else puts them
+ * out: a restroom's own stutter stops while a drawing hangs there.
  */
 const OUT_EVERY = 0.5;
 /** The light left while they are out. */
