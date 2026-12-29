@@ -29,8 +29,14 @@ export type Emptied = {
   pens: ReadonlySet<string>;
 };
 
-/** A drawing on a restroom's wall: when it was pinned, in milliseconds since the epoch, and what has been done to it since. */
-export type Pinned = Tended & { pinnedAt: number };
+/** When a drawing was pinned, in milliseconds since the epoch. */
+type PinnedThen = { pinnedAt: number };
+
+/** What tells a drawing from every other that ever hung: the key of its restroom, and when it was pinned there. */
+export type PinnedThere = PinnedThen & { restroom: string };
+
+/** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
+export type Pinned = Tended & PinnedThen;
 
 /** When what is drawn on it was last changed, which no two drawings of one restroom share. */
 export const drawnWhen = ({ pinnedAt, redrawn }: Pinned): number =>

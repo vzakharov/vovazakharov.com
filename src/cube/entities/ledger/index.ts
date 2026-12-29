@@ -14,6 +14,7 @@ export {
   type InWorld,
   type Meddled,
   type Pinned,
+  type PinnedThere,
   type Purse,
   purseOf,
   UNALTERED,

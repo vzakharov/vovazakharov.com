@@ -1,7 +1,7 @@
 /**
- * What goes into a frame of `/cube` before it is drawn: its shaders, how the
- * player's eye is, close to a machine or dying or still used to daylight, and
- * the way to have one drawn at a set pose and instant.
+ * What goes into a frame of `/cube` before it is drawn: its shaders, the state
+ * of the player's eye, a pinned drawing and the pens that put it on its sheet,
+ * and the way to have a frame drawn at a set pose and instant.
  */
 
 export { shaderOf } from './floor';
@@ -17,6 +17,7 @@ export {
 } from './lens';
 export { centreOf, seatAt } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
+export { drawInk, drawSheet } from './paper';
 export { cryAt, firstOf, sheetId } from './pinned';
 export {
   type CubePlayHook,

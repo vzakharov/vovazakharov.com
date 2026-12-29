@@ -145,5 +145,13 @@ export const worldOf = (backend: string): string =>
     ? 'live'
     : (PREVIEW_BACKEND.exec(backend)?.[1] ?? 'local');
 
+/** The Worker that holds `world`, one of the names `worldOf` answers with. */
+export const backendOf = (world: string): string => {
+  if (world === 'live') return LIVE_BACKEND;
+  const slot = LIVE_BACKEND.replace('cube-backend', `cube-backend-${world}`);
+  if (!PREVIEW_BACKEND.test(slot)) throw new Error(`No world “${world}”`);
+  return slot;
+};
+
 /** The world this page is built for. */
 export const PAGE_WORLD = worldOf(CUBE_BACKEND);

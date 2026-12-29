@@ -1,4 +1,4 @@
-import type { Altered, Pinned } from '@/cube/entities/ledger';
+import type { Altered, Pinned, PinnedThere } from '@/cube/entities/ledger';
 
 import type { DrawingOf, WithDrawing } from '../../paper';
 
@@ -7,7 +7,7 @@ import type { DrawingOf, WithDrawing } from '../../paper';
  * world's: what the ledger would say of it, and what is drawn on it. Another
  * drawing hung there is one of another moment, as in the world.
  */
-export type StagedPin = Pinned & WithDrawing & { restroom: string };
+export type StagedPin = Pinned & WithDrawing & PinnedThere;
 
 /** `world` with the sheet `staged` in it, if any. */
 export function worldWith(world: Altered, staged?: StagedPin): Altered {
