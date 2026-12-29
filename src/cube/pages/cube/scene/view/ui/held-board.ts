@@ -2,10 +2,10 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { type Facet, looseKey, sheetBack } from '@/cube/entities/world';
+import { drawInk, drawSheet, drawSheetBack } from '@/cube/features/paper';
 
 import type { Boards } from '../../../mesh';
 import type { Stage } from '../../../painter';
-import { drawInk, drawSheet, drawSheetBack } from '../../../paper';
 import type { Mesh, Played } from '../../../room';
 import type { SheetInHands } from '../../../start';
 

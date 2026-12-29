@@ -16,7 +16,7 @@ import {
   ENTRIES,
   LEDGER_PATH,
 } from '@/cube/shared/backend-protocol';
-import { CREATURES } from '@/cube/features/happenings';
+import { CREATURES } from '@/cube/features/creatures';
 
 import { waitingIn } from './lib/drawings-waiting';
 import { painted } from './lib/painted';

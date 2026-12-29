@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { restroomTime } from '@/cube/entities/world';
+import { restroomTime, STIRS_BEFORE } from '@/cube/entities/world';
 
 import { nightsFrom } from './nights';
 
@@ -19,11 +19,10 @@ describe('the nights of a restroom', () => {
       const at = (epochMs: number) => restroomTime(pace, { epochMs });
       for (const { stirsAt, outAt, backAt } of nightsFrom(
         pace,
-        2,
         { epochMs: NOW },
         5,
       )) {
-        assert.ok(Math.abs(at(stirsAt).untilNight - 2) < 1e-6);
+        assert.ok(Math.abs(at(stirsAt).untilNight - STIRS_BEFORE) < 1e-6);
         assert.equal(at(outAt - 1000).throughNight, null);
         assert.ok((at(outAt + 1000).throughNight ?? 1) < 0.01);
         assert.ok((at(backAt - 1000).throughNight ?? 0) > 0.99);
@@ -35,7 +34,7 @@ describe('the nights of a restroom', () => {
   it('begin with the one going on, or else the next', () => {
     for (const pace of PACES) {
       for (let epochMs = NOW; epochMs < NOW + 200 * MINUTE; epochMs += MINUTE) {
-        const [first, second] = nightsFrom(pace, 2, { epochMs }, 2);
+        const [first, second] = nightsFrom(pace, { epochMs }, 2);
         assert.ok(first && second);
         assert.ok(first.backAt >= epochMs && first.backAt < second.stirsAt);
         const isNight = restroomTime(pace, { epochMs }).throughNight !== null;

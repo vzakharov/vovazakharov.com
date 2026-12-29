@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { backendOf, LEDGER_PATH } from '@/cube/shared/backend-protocol';
-import { CREATURES } from '@/cube/features/happenings';
+import { CREATURES } from '@/cube/features/creatures';
 
 import type { Tending } from '@/cube-backend/shared/tending';
 

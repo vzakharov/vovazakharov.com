@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { z } from 'zod';
 
-import type { DrawnThere } from '@/cube/pages/cube/index.node-safe';
+import type { DrawnThere } from '@/cube/features/paper';
 
 import type { Picture } from './sheet-pictures';
 

@@ -1,6 +1,5 @@
 import type { Altered, Pinned } from '@/cube/entities/ledger';
-
-import type { DrawingOf, DrawnThere } from '../../paper';
+import type { DrawingOf, DrawnThere } from '@/cube/features/paper';
 
 /**
  * A sheet a script hangs in the `restroom` of that key, in place of the

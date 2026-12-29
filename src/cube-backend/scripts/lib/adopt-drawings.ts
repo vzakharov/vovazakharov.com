@@ -6,7 +6,7 @@ import {
   ROOM_KEY,
 } from '@/cube/shared/backend-protocol';
 import { isPinnedThere } from '@/cube/entities/ledger';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 const SOLD = z.object({ room: ROOM_KEY });
 

@@ -15,10 +15,10 @@ import {
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
+import { awayNote, type WithDrawingOf } from '@/cube/features/paper';
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
-import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
@@ -46,7 +46,7 @@ type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
-type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
+type Hung = AtEpoch & InWorld & WithDrawingOf;
 
 /**
  * The drawings the world has hung in the restrooms of `clocks`, each at its

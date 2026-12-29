@@ -1,10 +1,6 @@
 /** Pinned sheets, painted as pictures. Runs in a browser, which `painted.ts` opens. */
 import { JOTTED_ON } from '@/cube/shared/backend-protocol';
-import {
-  drawInk,
-  type DrawnThere,
-  drawSheet,
-} from '@/cube/pages/cube/index.node-safe';
+import { drawInk, type DrawnThere, drawSheet } from '@/cube/features/paper';
 
 /** What a picture of a sheet is: its MIME type, and how many pixels it has to a unit of the sheet. */
 export type Picture = { type: 'image/png' | 'image/webp'; pixels: number };

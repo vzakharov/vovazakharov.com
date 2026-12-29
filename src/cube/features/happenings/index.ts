@@ -16,7 +16,6 @@ export {
   someoneAt,
   type WithBeing,
 } from './being';
-export { type Creature, CREATURES } from './creatures';
 export {
   type Afoot,
   type Gait,

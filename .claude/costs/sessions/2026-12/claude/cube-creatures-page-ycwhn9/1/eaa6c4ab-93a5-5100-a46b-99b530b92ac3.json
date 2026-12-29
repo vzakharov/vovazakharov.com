@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 16,
+    "inputTokens": 100,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 134983,
-    "cacheReadTokens": 1241665,
-    "outputTokens": 9860,
-    "thinkingTokens": 3765,
-    "responses": 9,
-    "costUsd": 1.5254610000000002
+    "cacheWrite1hTokens": 483498,
+    "cacheReadTokens": 10860723,
+    "outputTokens": 109229,
+    "thinkingTokens": 39175,
+    "responses": 52,
+    "costUsd": 8.225108600000004
   },
   "estimate": null,
   "orientation": {
@@ -34,18 +34,18 @@
   "url": "https://claude.ai/code/session_01WLCZ11MJcGuckmYej2fGCr",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T17:14:38.940Z",
-  "lastResponseAt": "2026-12-29T17:16:28.823Z",
+  "lastResponseAt": "2026-12-29T17:46:50.086Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 16,
+    "inputTokens": 100,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 134983,
-    "cacheReadTokens": 1241665,
-    "outputTokens": 9860,
-    "thinkingTokens": 3765,
-    "responses": 9,
-    "costUsd": 1.5254610000000002
+    "cacheWrite1hTokens": 483498,
+    "cacheReadTokens": 10860723,
+    "outputTokens": 109229,
+    "thinkingTokens": 39175,
+    "responses": 52,
+    "costUsd": 8.225108600000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,18 +59,48 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 16,
+      "inputTokens": 100,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 134983,
-      "cacheReadTokens": 1241665,
-      "outputTokens": 9860,
-      "thinkingTokens": 3765,
-      "responses": 9,
-      "costUsd": 1.5254610000000002
+      "cacheWrite1hTokens": 483498,
+      "cacheReadTokens": 10860723,
+      "outputTokens": 109229,
+      "thinkingTokens": 39175,
+      "responses": 52,
+      "costUsd": 8.225108600000004
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-29T17:24:03.076Z",
+      "trigger": "auto",
+      "compactedFrom": 366945,
+      "summaryChars": 20451,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "sites/vova/public/legal/privacy.md",
+        "endedAt": "2026-12-29T17:45:20.879Z",
+        "contextTokens": 246500,
+        "spend": {
+          "inputTokens": 49,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 177505,
+          "cacheReadTokens": 4409977,
+          "outputTokens": 45736,
+          "thinkingTokens": 12682,
+          "responses": 24,
+          "costUsd": 3.2169513999999992
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 59,
@@ -87,5 +117,7 @@
     "PRRC_kwDOQXZBKM8AAAABL0_djw": 24
   },
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 307
+  }
 }
