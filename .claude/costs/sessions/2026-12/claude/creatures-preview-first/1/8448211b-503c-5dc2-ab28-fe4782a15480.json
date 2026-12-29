@@ -1,0 +1,116 @@
+{
+  "total": {
+    "inputTokens": 65,
+    "cacheWrite5mTokens": 249752,
+    "cacheWrite1hTokens": 249171,
+    "cacheReadTokens": 7036131,
+    "outputTokens": 53959,
+    "thinkingTokens": 9372,
+    "responses": 34,
+    "costUsd": 5.728794199999999
+  },
+  "estimate": {
+    "at": "2026-12-29T17:37:33.639Z",
+    "subjectLine": "feat: three creatures out of the preview world's drawings",
+    "parts": [
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "each drawing needs its own reading and a whole night of behaviour nobody has a template for"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "three stateless creatures whose every pose is a pure function of clock and place, plus the seam they plug into"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "odd hand-drawn proportions have to survive becoming solids under the game's light"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "briefing makers blind, judging against drawings, landing on a shared branch and a preview"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T17:17:23.249Z",
+    "contextTokens": 120020,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48706,
+      "cacheReadTokens": 58208,
+      "outputTokens": 643,
+      "thinkingTokens": 150,
+      "responses": 1,
+      "costUsd": 0.41415759999999996
+    }
+  },
+  "sessionId": "8448211b-503c-5dc2-ab28-fe4782a15480",
+  "branch": "claude/creatures-preview-first",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Follow src/cube/features/happenings/creatures/RUNBOOK.md for the drawings of `preview`.",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzy64HZkgkN64zMobtc",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T17:17:15.255Z",
+  "lastResponseAt": "2026-12-29T17:37:43.168Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 57,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 249171,
+    "cacheReadTokens": 6955198,
+    "outputTokens": 51982,
+    "thinkingTokens": 9188,
+    "responses": 30,
+    "costUsd": 4.424275599999999
+  },
+  "subagents": {
+    "inputTokens": 8,
+    "cacheWrite5mTokens": 249752,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 80933,
+    "outputTokens": 1977,
+    "thinkingTokens": 184,
+    "responses": 4,
+    "costUsd": 1.3045186
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 65,
+      "cacheWrite5mTokens": 249752,
+      "cacheWrite1hTokens": 249171,
+      "cacheReadTokens": 7036131,
+      "outputTokens": 53959,
+      "thinkingTokens": 9372,
+      "responses": 34,
+      "costUsd": 5.728794199999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 1,
+    ".ts": 709
+  }
+}
