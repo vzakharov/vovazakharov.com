@@ -1,37 +1,36 @@
 Proposed squash body:
 
 ```
-The review of #335 found that hiding a drawing spent its player's money,
-that a restroom's drawing could be painted while you were already
-looking at it, that faulty lamps flashed fast enough to be a danger to
-some people, that one toilet was drawn twice, and that the privacy page
-explained the machinery rather than what is kept.
+Follow-up to the review of #335, and the way from here to the creatures
+that are to climb out of players' drawings.
 
-Hiding a drawing is now a pause: the reserved cubles stay reserved, and
-a note hangs in its place that it has gone on vacation. Retiring one, which left it on the wall for good with nothing in it,
-is gone: a creature that has to be retired will go back to its player's
-inventory with a note about it and a gift, which docs/drawn-creatures
-now says and the first such creature will need.
+Hiding a drawing is now a pause. It used to leave a bare wall and spend
+its player's 999 cubles; now they stay reserved, and a note hangs in its
+place: "gon out, backson". Retiring one, which left it on the wall for
+good with nothing in it, is gone until a creature needs it.
 
 A pinned sheet is painted in the worker, all of it, from the moment you
 stand in a room next to its restroom: a full one takes up to 1.3 s,
-longer than a door takes to open, so starting at the door would
-sometimes be late. The page's own thread paints none of it any more, and
-a sheet of your own stays in your hands until the one on the wall is
-ready.
+longer than a door takes to open. The page's own thread paints none of
+it, and a sheet of your own stays in your hands until the one on the
+wall is ready.
 
 No faulty light in the cube flashes more than three times a second.
 Lamps used to reach six, and the mall's and the arcade's neon were
-faster still. Each keeps a rhythm of its own, so two in view may add up
-to more: the limit is a lamp's, not the screen's.
+faster still. The limit is each light's, not the screen's.
 
-The toilet on a restroom's door and the one on the map are one shape, so
-the door has got the map's rounder bowl. The privacy page is about half
-as long and says what is kept, who sees it and how to delete it.
+The toilet on a restroom's door and the one on the map are one shape.
+The privacy page is about half as long and says what is kept, who sees
+it and how to delete it.
 
-The runbook for making creatures of what players draw is in
-src/cube/features/happenings/creatures, with `pnpm drawings:waiting` to
-list the drawings nothing has been made of. No creature exists yet.
+The runbook for making creatures is in
+src/cube/features/happenings/creatures. Its runs land on a `creatures`
+branch and are played on a preview before anything reaches main, so a
+preview now hangs copies of the drawings its creatures climb out of,
+whichever world those are from, and `pnpm artifact:wake` builds the page
+of when each is out. A drawing with a creature has its cubles written
+off as the server first wakes with that creature's code, and stays, as
+nobody's, when its player deletes their data. No creature exists yet.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

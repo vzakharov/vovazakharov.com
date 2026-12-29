@@ -2,7 +2,7 @@ items:
   - id: z-restrooms
     type: zone
     updated: [2026-12-26T19:03:00.000Z, agent:cube]
-    box: [10450, 15800, 3306, 2220, purple]
+    box: [10450, 15800, 3306, 2350, purple]
     icon: 🚽
     text: 'Restrooms, and drawings pinned in their stalls. Still to come: the drawings coming alive'
   - id: restroom-img-first-pen
@@ -137,8 +137,15 @@ items:
     text: 'Whom may a creature kill? Only whoever made a monster of it: its maker, if the drawing asks for that in so many words, or a player who did it harm, the way people set mannequins alight. “That wrongdoer becomes a valid target,” said Vova. Everybody else it can only frighten'
   - id: restroom-next
     type: sticky
-    updated: [2026-12-29T13:00:01.000Z, agent:cube]
+    updated: [2026-12-29T13:20:01.000Z, agent:cube]
     fresh: true
     box: [11790, 17720, 380, yellow]
     icon: 📖
-    text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview'
+    text: 'Next: the creatures themselves. There’s a runbook for making them now, and it gives no example of one, or every creature would come out like it. A new Claude session tries it out on what Vova and his sons drew on the preview, and he plays each one before it goes on the site'
+  - id: restroom-img-note
+    type: image
+    updated: [2026-12-29T13:20:00.000Z, agent:cube]
+    fresh: true
+    box: [12200, 17720, 626]
+    src: images/restroom-note.webp
+    text: 'When a creature breaks something, its drawing is taken down until that’s mended, and this hangs there instead. Vova wanted “a gone on vacation note”, then remembered Christopher Robin’s: “how about ‘gon out. backson’?”'
