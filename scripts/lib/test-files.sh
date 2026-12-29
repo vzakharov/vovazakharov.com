@@ -34,13 +34,21 @@ test_files() {
     done
 }
 
+# Reads the lines on stdin into the caller's `files`. Not `mapfile`, which the
+# bash 3.2 macOS ships lacks.
+read_files() {
+  local file
+  files=()
+  while IFS= read -r file; do files+=("$file"); done
+}
+
 # The tests the changed paths on stdin reach. Fails with the selection, whose
 # flags it takes, and with no merge base.
 affected_tests() {
-  local base tests
+  local base files
   base="$(merge_base_with_default)" || return 1
-  mapfile -t tests < <(test_files)
-  node "$SELECTION" "$@" --base "$base" "${tests[@]}"
+  read_files < <(test_files)
+  node "$SELECTION" "$@" --base "$base" "${files[@]}"
 }
 
 # `TEST_SHARD`'s part (`<k>/<n>`) of the lines on stdin; all of them with none set.
@@ -54,9 +62,9 @@ shard() {
 # forbids it, a run already under strace — it says so and runs them unwatched.
 run_tests() {
   local files status=0
-  mapfile -t files < <(printf '%s\n' "$@" | shard)
+  read_files < <(printf '%s\n' "$@" | shard)
   # Handed no file, Node would look for tests itself.
-  if [ -z "${files[*]}" ]; then exit 0; fi
+  if [ "${#files[@]}" -eq 0 ]; then exit 0; fi
   if ! "${WATCH[@]}" -o /dev/null true 2>/dev/null; then
     unwatched
     exec "${RUNNER[@]}" "${files[@]}"
