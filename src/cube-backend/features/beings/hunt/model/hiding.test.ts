@@ -119,16 +119,15 @@ function leastTurn(quarry: Location, bodies: readonly Location[]): number {
 describe('several revenants of one player', () => {
   it('stand each in a room of its own, no two in one look', () => {
     const shown: number[] = [];
-    const [one, , , other] = PLACES;
-    assert.ok(one !== undefined && other !== undefined);
     const packs = [
       ...PLACES.flatMap((room) =>
         [false, true].map((isOwn) => gathered(room, 2, { isOwn })),
       ),
       ...fives,
       // Ten want more rooms than five and nothing else, so two places do.
-      gathered(one, 10, { isOwn: true }),
-      gathered(other, 10),
+      ...PLACES.filter((_, at) => at % 3 === 0).map((room, at) =>
+        gathered(room, 10, { isOwn: at === 0 }),
+      ),
     ];
     for (const { stage, quarry, now } of packs) {
       const bodies = placesAt(stage, now);

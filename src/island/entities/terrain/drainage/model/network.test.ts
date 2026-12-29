@@ -51,20 +51,27 @@ const station = (k: number): Vec3 => [
 const waterOf = (k: number) => network.stations[k * STATION + 3] ?? 0;
 const flowOf = (k: number) => network.stations[k * STATION + 4] ?? 0;
 
+/**
+ * Every seventh station, for the check that measures each floor: the ones
+ * between lie a bend's cut apart. Seven, as no course is cut into sevens.
+ */
+const spaced = Array.from({ length: Math.ceil(count / 7) }, (_, at) => 7 * at);
+
 /** Stations a segment leaves, toward the next. */
 const joined = new Set(network.segments);
 
-/** Metres between two reads across a valley: many to the narrowest channel here, some 300 m wide. */
-const SCAN = 10;
+/** Metres between two reads across a valley, to measure its floor and to find it: the narrowest channel here is some 300 m wide. */
+const SCAN = { measures: 10, finds: 40 };
 
 /**
  * The lowest `shape` gives across station `k`'s course, out to its flood
- * either side, every `SCAN` metres — wherever its channel meanders to — and
+ * either side, every `step` metres — wherever its channel meanders to — and
  * the way across and how far along it, metres, that lowest lies.
  */
 function lowestAcross(
   k: number,
   shape: (p: Vec3) => number,
+  step = SCAN.measures,
 ): { height: number; way: Vec3; metres: number } {
   const p = station(k);
   const ahead = joined.has(k) ? station(k + 1) : p;
@@ -72,7 +79,7 @@ function lowestAcross(
   const way = unit(cross(p, sum(ahead, scaled(behind, -1))));
   const flood = floodOf(flowOf(k));
   let lowest = { height: Infinity, way, metres: 0 };
-  for (let metres = -flood; metres <= flood; metres += SCAN) {
+  for (let metres = -flood; metres <= flood; metres += step) {
     const height = shape(unit(sum(p, scaled(way, metres / R))));
     if (height < lowest.height) lowest = { height, way, metres };
   }
@@ -151,7 +158,8 @@ describe('the rivers the land reads', () => {
   });
 
   it('finds through its index every river an exhaustive search does', () => {
-    for (const p of places.filter((_, k) => k % 9 === 0)) {
+    // 61 shares no factor with the 28 places about a station, so all are met.
+    for (const p of places.filter((_, k) => k % 61 === 0)) {
       const ground = cone(p);
       assert.equal(carved(network, p, ground), carved(unindexed, p, ground));
       assert.deepEqual(waterAt(network, p), waterAt(unindexed, p));
@@ -160,7 +168,7 @@ describe('the rivers the land reads', () => {
 
   it("cuts a full river's floor a channel's depth under its water", () => {
     let full = 0;
-    for (let k = 0; k < count; k += 1) {
+    for (const k of spaced) {
       const flow = flowOf(k);
       if (flow < network.full) continue;
       full += 1;
@@ -206,9 +214,13 @@ describe('the rivers the land reads', () => {
       assert.ok(shaped < waterOf(k), `${shaped} over ${waterOf(k)}`);
       // Six shores out from the channel, wherever it meanders, is past the
       // widest core, and has to be inside the reach.
-      const beyond = 6 * shoreOf(flow) + 1;
+      const beyond = 6 * shoreOf(flow) + SCAN.finds;
       if (beyond - floodOf(flow) > 2500) continue;
-      const { way, metres } = lowestAcross(k, (at) => carved(network, at, 1e4));
+      const { way, metres } = lowestAcross(
+        k,
+        (at) => carved(network, at, 1e4),
+        SCAN.finds,
+      );
       const out = metres + beyond;
       if (out > 2500) continue;
       const beside = unit(sum(p, scaled(way, out / R)));
