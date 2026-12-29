@@ -4,8 +4,9 @@ import { describe, it } from 'node:test';
 
 import { mulberry32 } from '@/kernel/shared/lib/mulberry32';
 
+import { calledAs } from '../../place';
 import { cellsFrom, type Room, roomNumber } from '../../room';
-import { calledAs, planted } from '../../wall';
+import { planted } from '../../wall';
 import { numbered, roomsOn } from './doorways.test-kit';
 import { laidBy, maze } from './maze';
 import { DEEPEST_FLOOR, fixedDiceOf } from './maze-dice';

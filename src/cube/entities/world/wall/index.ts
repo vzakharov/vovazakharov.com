@@ -10,7 +10,6 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-export { calledAs } from './model/called-as';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
