@@ -1,6 +1,7 @@
 import type {
   CarriedPen,
   Entry,
+  Hung,
   Ledger,
   Matchbox,
   Sheet,
@@ -34,6 +35,12 @@ type PinnedThen = { pinnedAt: number };
 
 /** What tells a drawing from every other that ever hung: the key of its restroom, and when it was pinned there. */
 export type PinnedThere = PinnedThen & { restroom: string };
+
+/** Whether `hung` is that very drawing. */
+export const isPinnedThere = (
+  { restroom, pinnedAt }: PinnedThere,
+  { room, receipt }: Hung,
+): boolean => restroom === room && pinnedAt === receipt.at;
 
 /** A drawing on a restroom's wall: when it was pinned, and what has been done to it since. */
 export type Pinned = Tended & PinnedThen;

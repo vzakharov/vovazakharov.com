@@ -17,6 +17,7 @@ import {
   type Seated,
   type Seating,
 } from '@/cube/shared/backend-protocol';
+import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Gifted,
   type Left,
@@ -220,6 +221,9 @@ type Standing = {
   old?: Old;
 };
 
+/** A world's `creatures`, which a test gives it before it wakes again. */
+type Made = { creatures: readonly PinnedThere[] };
+
 /**
  * A world over SQL in memory, its clock at noon until moved, a find in
  * every room. `restart` is the object waking with nothing but its SQL.
@@ -233,6 +237,7 @@ export function standing({
 }: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url), old);
   const clock = { now: NOON };
+  const made: Made = { creatures: [] };
   const ignited: Lit[] = [];
   const { sink, lines } = recorder();
   let deed: ((reach: Reach) => void) | null = null;
@@ -264,7 +269,8 @@ export function standing({
         const pen = pens(room);
         return pen && { ...pen, room, at: [0.4, 0, 0.5], yaw: 0, as: 'pen' };
       },
-      givesFreely: !isLive,
+      isPreview: !isLive,
+      ...made,
       log: logger(sink, {}),
       clock: () => clock.now,
       wake: (at) => {
@@ -277,6 +283,7 @@ export function standing({
     sealed(secret, bearerOf(id), new Date(clock.now));
   return {
     clock,
+    made,
     ignited,
     lines,
     page,

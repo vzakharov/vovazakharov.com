@@ -58,16 +58,20 @@ export function tendingFor(
   return { ...named, fate: FATED[ask] };
 }
 
-/** Has the server at `backend` do what is `asked`, signed at `now` under its `secret`; throws of anything short of done. */
-export async function tended(
+/** What the server at `backend` answers anybody at `path`; throws where it does not. */
+export async function told(backend: string, path: string): Promise<unknown> {
+  const answer = await fetch(`${backend}${path}`);
+  if (!answer.ok) throw new Error(`${path} answered ${answer.status}`);
+  return answer.json();
+}
+
+/** Has the server at `backend` do `tending`, signed at `now` under its `secret`; throws of anything short of done. */
+export async function sent(
   backend: string,
   secret: string,
-  asked: AskedFor,
+  tending: Tending,
   now: Date,
 ): Promise<void> {
-  const ledger = await fetch(`${backend}${LEDGER_PATH}`);
-  if (!ledger.ok) throw new Error(`The ledger answered ${ledger.status}`);
-  const tending = tendingFor(ENTRIES.parse(await ledger.json()), asked);
   const token = await signedTending(secret, tending, now);
   const answer = await fetch(`${backend}${DRAWING_PATH}`, {
     method: 'POST',
@@ -75,4 +79,15 @@ export async function tended(
     body: JSON.stringify({ token }),
   });
   if (!answer.ok) throw new Error(`${answer.status}: ${await answer.text()}`);
+}
+
+/** Has the server at `backend` do what is `asked`, as `sent` does. */
+export async function tended(
+  backend: string,
+  secret: string,
+  asked: AskedFor,
+  now: Date,
+): Promise<void> {
+  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  await sent(backend, secret, tendingFor(entries, asked), now);
 }

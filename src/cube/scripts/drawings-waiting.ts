@@ -98,6 +98,6 @@ for (const [nth, { room, receipt, redrawn }] of waiting.entries()) {
     `restroom ${room}, pinned at ${String(receipt.at)}${since}: ${path.relative(REPO_ROOT, file)}`,
   );
 }
-for (const { folder, restroom } of bereft) {
-  say(`creatures/${folder} has lost its drawing in ${restroom}`);
+for (const { name, restroom } of bereft) {
+  say(`${name} has lost its drawing in ${restroom}`);
 }

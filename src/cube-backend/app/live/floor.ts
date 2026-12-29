@@ -8,6 +8,7 @@ import {
   type Taxed,
 } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Find,
   holesOf,
@@ -42,8 +43,10 @@ export type Rules = {
   lyingIn: (setting: Setting) => Find | null;
   /** What pen did. */
   penIn: (setting: Setting) => LyingPen | null;
-  /** Whether cubles are given here for the asking. */
-  givesFreely: boolean;
+  /** Whether this is a world to try things in: cubles are given for the asking, and copies of other worlds' drawings hang. */
+  isPreview: boolean;
+  /** Every creature made, by the drawing it climbs out of. */
+  creatures: readonly PinnedThere[];
 };
 
 /** The world as an order finds it, and what it may do there. */

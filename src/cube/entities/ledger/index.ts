@@ -12,6 +12,7 @@ export {
   type Held,
   type Holdings,
   type InWorld,
+  isPinnedThere,
   type Meddled,
   type Pinned,
   type PinnedThere,

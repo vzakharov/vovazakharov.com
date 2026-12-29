@@ -1,6 +1,41 @@
-import type { Tending } from '@/cube-backend/shared/tending';
+import { type Hung, NOBODYS_ID, thingOf } from '@/cube/shared/backend-protocol';
+
+import type { Adopted, Tending } from '@/cube-backend/shared/tending';
 
 import type { Floor } from './floor';
+
+/**
+ * Has a copy of `adopted` hang in the restroom of key `room` in place of `hung`,
+ * an earlier copy or nothing, or takes `hung` down where `adopted` is null. Only
+ * in a preview, and never in place of what a player pinned there or in a room
+ * one bought.
+ */
+function adopts(
+  { ledger, altered, isPreview, write }: Floor,
+  room: string,
+  hung: Hung | null,
+  adopted: Adopted | null,
+): boolean {
+  if (!isPreview || altered().sold.has(room)) return false;
+  if (hung !== null && hung.from === undefined) return false;
+  if (adopted === null && hung === null) return false;
+  ledger.dropDrawn(room);
+  if (adopted === null) {
+    write({ about: 'undone', thing: thingOf({ about: 'drawing', room }) });
+    return true;
+  }
+  const { strokes, pinnedAt, from, redrawn } = adopted;
+  ledger.keepDrawn(room, strokes);
+  write({
+    about: 'drawing',
+    room,
+    receipt: { by: NOBODYS_ID, paid: 0, at: pinnedAt },
+    reserved: 0,
+    from,
+    redrawn,
+  });
+  return true;
+}
 
 /**
  * Does to a drawing at `now` what `tending` says, and answers whether it did:
@@ -10,12 +45,15 @@ import type { Floor } from './floor';
  * Runs inside one transaction.
  */
 export function tends(
-  { ledger, write }: Floor,
+  floor: Floor,
   { room, seq, ...change }: Tending,
   now: number,
 ): boolean {
+  const { ledger, write } = floor;
   const hung = ledger.pinnedIn(room);
-  if (hung?.seq !== seq) return false;
+  if ((hung?.seq ?? null) !== seq) return false;
+  if ('adopted' in change) return adopts(floor, room, hung, change.adopted);
+  if (hung === null) return false;
   if ('strokes' in change) {
     ledger.redraw(room, change.strokes);
     // Later than its last strokes even within one moment: pages tell them apart by it.

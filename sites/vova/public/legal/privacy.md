@@ -34,7 +34,7 @@ The cube is one world for everybody, so what lasts in it is public under your pl
 
 Your body in the cube is public too, while you are there and after you leave, when it stays standing where you left it. If you are signed in, it wears a badge with your cube name, which is made up from your player ID and is also on the rooms you bought and beside your scores. Anybody who knows that name can find your player ID on the list, with everything under it. It stops there: nothing public leads from the ID to your real name, your email address or your Google account. To walk about with no name on you, stay signed out.
 
-A drawing you pin is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at new drawings and makes a creature for the cube after each one, which goes into the repository with a picture of your drawing. It is given nothing about you that isn’t public here. A drawing that is obscene, or gives away somebody’s real phone number or address, may be changed or hidden. The server then keeps the original and shows it to nobody.
+A drawing you pin is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at new drawings and makes a creature for the cube after each one, which goes into the repository with a picture of your drawing. It is given nothing about you that isn’t public here. While that creature is being tried out, a copy of your drawing, without your ID, may hang on a test copy of this site. A drawing that is obscene, or gives away how to reach a real person (a phone number, an address, an email, a social media account), may be changed or hidden. The server then keeps the original and shows it to nobody.
 
 The server also keeps a little about your ID that it doesn’t publish: when you were given cubles, when you last paid the cube’s tax on teleporting, and what is going on with you in the game, such as a death you have yet to see.
 
@@ -60,12 +60,13 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window takes you out of the world: your cubles, your rooms, your scores, your drawings, the creatures made after them and your body. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, your settings, your drawings and the place where you last stood from the browser you do it in, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
+“Delete my data” in the cube’s account window takes you out of the world: your cubles, your rooms, your scores, your body, and every drawing of yours that no creature has come out of. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, your settings, your drawings and the place where you last stood from the browser you do it in, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
 
 What stays after that:
 
+- A drawing a creature has come out of, and the creature. Your ID is taken off the drawing, so nothing says it was yours, and if it was changed, the original is deleted.
 - The account record, because it is what stops a retired key from being used again and keeps a ban in place.
-- Your old ID on the public list, with nothing under it, and the earlier versions of the list, the creatures and the pictures in the repository. Nobody can make that ID again, so they lead to no one anybody can name.
+- Your old ID on the public list, with nothing under it, and the earlier versions of the list and the pictures in the repository. Nobody can make that ID again, so they lead to no one anybody can name.
 - What another browser you had signed in from keeps, until you clear the site’s data there.
 
 Use that button rather than deleting the cube’s data in Google Drive’s own settings. Once your key is gone and you are signed in nowhere, neither you nor the server can tell which player ID was yours, and everything under it stays in the world for good.

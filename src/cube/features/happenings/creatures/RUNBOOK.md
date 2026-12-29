@@ -89,8 +89,9 @@ is the mannequins' way, and nobody else's.
 
 ## What is past the bar
 
-Slurs, pornography and their like, and a real person's phone number or address.
-What is only rude, crude or gory hangs as it is and is made something of.
+Slurs, pornography and their like, and whatever leads to a real person: a phone
+number, an address, an email, a social media account. What is only rude, crude
+or gory hangs as it is and is made something of.
 
 **It is redrawn, not taken down, and as a joke at the obscenity's expense**:
 lines go, bend into something else or are added, in the pens the sheet already

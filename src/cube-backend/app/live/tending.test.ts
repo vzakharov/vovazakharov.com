@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Entry } from '@/cube/shared/backend-protocol';
+import { type Hung, NOBODYS_ID } from '@/cube/shared/backend-protocol';
 import { priceOf, roomKey } from '@/cube/entities/world';
 
 import {
@@ -18,9 +18,7 @@ import {
   pin,
   restroom,
 } from './jotting.test-kit';
-import { DEEP } from './world.test-kit';
-
-type Hung = Extract<Entry, { about: 'drawing' }>;
+import { DEEP, LOT, ownerOf, standing } from './world.test-kit';
 
 const PAID = priceOf('drawing', restroom.n);
 
@@ -118,5 +116,91 @@ describe('tending a drawing', () => {
     world.forget(ANNA);
     assert.equal(world.drawnIn(HERE), null);
     assert.deepEqual(world.kept('drawn'), []);
+  });
+});
+
+describe('a copy of another world’s drawing', () => {
+  const adopted = { from: 'live', pinnedAt: 5000, strokes: DRAWING };
+  const adopt = { room: HERE, seq: null, adopted };
+
+  it('hangs in a preview as that very drawing, nobody’s, and comes down again', () => {
+    const world = standing();
+    assert.ok(world.tend(adopt));
+    assert.deepEqual(world.drawnIn(HERE), DRAWING);
+    const [hung] = world.entries();
+    assert.partialDeepStrictEqual(hung, {
+      about: 'drawing',
+      room: HERE,
+      receipt: { by: NOBODYS_ID, paid: 0, at: 5000 },
+      reserved: 0,
+      from: 'live',
+    });
+    assert.equal(world.tend(adopt), false);
+    const { seq = null } = hung ?? {};
+    const redrawn = { ...adopted, redrawn: 6000, strokes: DOT };
+    assert.ok(world.tend({ ...adopt, seq, adopted: redrawn }));
+    assert.deepEqual(world.drawnIn(HERE), DOT);
+    const later = world.entries()[0]?.seq ?? null;
+    assert.ok(world.tend({ ...adopt, seq: later, adopted: null }));
+    assert.equal(world.drawnIn(HERE), null);
+    assert.partialDeepStrictEqual(world.entries(), [{ about: 'undone' }]);
+  });
+
+  it('hangs neither on the live site, nor over a player’s, nor in a room one bought', async () => {
+    assert.equal(standing({ isLive: true }).tend(adopt), false);
+    const { world, hung, asItIs } = await pinned();
+    const before = hung();
+    assert.equal(world.tend({ ...asItIs(), adopted }), false);
+    assert.equal(world.tend({ ...asItIs(), adopted: null }), false);
+    assert.deepEqual(hung(), before);
+    const other = standing();
+    await ownerOf(other, ANNA, 0);
+    assert.equal(other.tend({ ...adopt, room: roomKey(LOT) }), false);
+  });
+});
+
+/** The world of `pinned`, awake again with a creature of its drawing. */
+async function alive() {
+  const { world, anna, ...its } = await pinned();
+  const { receipt } = its.hung();
+  world.made.creatures = [{ restroom: HERE, pinnedAt: receipt.at }];
+  world.restart();
+  return { world, receipt, ...its };
+}
+
+describe('a drawing a creature climbs out of', () => {
+  it('has its cubles written off as the world wakes, and no other has', async () => {
+    const { world, receipt, hung } = await alive();
+    assert.equal(hung().reserved, 0);
+    assert.deepEqual(hung().receipt, receipt);
+    const other = await pinned();
+    other.world.made.creatures = [{ restroom: HERE, pinnedAt: receipt.at + 1 }];
+    other.world.restart();
+    assert.equal(other.hung().reserved, PAID);
+    assert.equal(world.entries().length, other.world.entries().length);
+  });
+
+  it('stays when its player deletes their data, as nobody’s', async () => {
+    const { world, receipt, hung } = await alive();
+    world.forget(ANNA);
+    assert.deepEqual(hung().receipt, { ...receipt, by: NOBODYS_ID });
+    assert.deepEqual(world.drawnIn(HERE), DRAWING);
+    assert.ok(
+      world
+        .entries()
+        .every(
+          (entry) =>
+            entry.about === 'undone' || !JSON.stringify(entry).includes(ANNA),
+        ),
+    );
+  });
+
+  it('then keeps only the strokes it is shown with', async () => {
+    const { world, asItIs } = await alive();
+    assert.ok(world.tend({ ...asItIs(), strokes: DOT }));
+    world.forget(ANNA);
+    assert.deepEqual(world.drawnIn(HERE), DOT);
+    assert.ok(world.tend({ ...asItIs(), strokes: null }));
+    assert.deepEqual(world.drawnIn(HERE), DOT);
   });
 });

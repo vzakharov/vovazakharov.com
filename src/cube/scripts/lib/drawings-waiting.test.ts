@@ -6,22 +6,25 @@ import type { Creature } from '@/cube/features/happenings';
 
 import { waitingIn } from './drawings-waiting';
 
+/** What may have become of a drawing since it was pinned. */
+type Since = { fate?: 'hidden'; from?: string };
+
 const by = base64url(new Uint8Array(32).fill(1));
 const drawing = (
   seq: number,
   room: string,
   at: number,
-  fate?: 'hidden',
+  since: Since = {},
 ): Entry => ({
   seq,
   about: 'drawing',
   room,
   receipt: { by, paid: 999, at },
   reserved: 999,
-  fate,
+  ...since,
 });
 const creature = (restroom: string, pinnedAt: number): Creature => ({
-  folder: 'somebody',
+  name: 'somebody',
   hangsIn: 'live',
   restroom,
   pinnedAt,
@@ -32,14 +35,15 @@ const LEDGER: readonly Entry[] = [
   { seq: 1, about: 'find', room: '20/3/3' },
   drawing(2, '20/9/9', 200),
   drawing(3, '20/3/3', 100),
-  drawing(4, '27/1/1', 50, 'hidden'),
+  drawing(4, '27/1/1', 50, { fate: 'hidden' }),
+  drawing(6, '27/5/5', 40, { from: 'preview2' }),
   { seq: 5, about: 'undone', thing: 'drawing/7/1/1' },
 ];
 const roomsOf = (creatures: readonly Creature[], world = 'live') =>
   waitingIn(world, LEDGER, creatures).waiting.map(({ room }) => room);
 
 describe('the drawings waiting for a creature', () => {
-  it('are those that hang and are shown, the oldest first', () => {
+  it('are those that players pinned there and are shown, the oldest first', () => {
     assert.deepEqual(roomsOf([]), ['20/3/3', '20/9/9']);
   });
 

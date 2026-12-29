@@ -2,12 +2,12 @@
  * Does something to one drawing pinned in a restroom of the cube, or takes it
  * back, with no build and no deploy: every open page hears of it at once.
  *
- *   BACKEND=<url> CUBE_SECRET=… ROOM=20/3/3 ASK=hide pnpm tend:drawing
+ *   WORLD=preview2 CUBE_SECRET=… ROOM=20/3/3 ASK=hide pnpm tend:drawing
  *
- * `ASK` is one of:
+ * `WORLD` is `live` or a preview slot's, and `ASK` one of:
  *
- * - `hide`: a note hangs in its place, that it is on vacation; its restroom
- *   stays taken, and its player's cubles stay held;
+ * - `hide`: a note that it has gone out hangs in its place; its restroom stays
+ *   taken, and its player's cubles stay held;
  * - `let-be`: it is shown again;
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;
@@ -19,13 +19,15 @@
  */
 import { z } from 'zod';
 
+import { backendOf } from '@/cube/shared/backend-protocol';
+
 import { tended } from './lib/tend-drawing';
 
 import { say } from '@/kernel/scripts/lib/say';
 
-const { BACKEND, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES } = z
+const { WORLD, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES } = z
   .object({
-    BACKEND: z.url(),
+    WORLD: z.string(),
     CUBE_SECRET: z.string().min(1),
     ROOM: z.string(),
     ASK: z.string(),
@@ -35,7 +37,7 @@ const { BACKEND, CUBE_SECRET, ROOM, ASK, PINNED_AT, STROKES } = z
   .parse(process.env);
 
 await tended(
-  BACKEND,
+  backendOf(WORLD),
   CUBE_SECRET,
   { room: ROOM, ask: ASK, pinnedAt: PINNED_AT, strokes: STROKES },
   new Date(),

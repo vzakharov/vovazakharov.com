@@ -222,7 +222,7 @@ export async function readied(
     }
     case 'free': {
       return ({ account }) => {
-        if (!floor.givesFreely) return 'not-here';
+        if (!floor.isPreview) return 'not-here';
         credited(floor, account, order.count);
         return null;
       };
