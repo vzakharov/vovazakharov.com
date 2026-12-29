@@ -15,11 +15,10 @@ sometimes be late. The page's own thread paints none of it any more, and
 a sheet of your own stays in your hands until the one on the wall is
 ready.
 
-No light that fails in the cube flashes more than three times a second.
-Lamps used to reach six, and the mall's and the arcade's neon eleven.
-The page rolls one flash each half second, and every lamp, sign and
-crying restroom that fails does so at that moment, so several in view
-never add up to more.
+No faulty light in the cube flashes more than three times a second.
+Lamps used to reach six, and the mall's and the arcade's neon were
+faster still. Each keeps a rhythm of its own, so two in view may add up
+to more: the limit is a lamp's, not the screen's.
 
 The toilet on a restroom's door and the one on the map are one shape, so
 the door has got the map's rounder bowl. The privacy page is about half

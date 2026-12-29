@@ -1,11 +1,9 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { type AtEpoch, clockAt } from '@/cube/shared/lib/clock';
-import { flashAt } from '@/cube/shared/lib/flashes';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+import { FLASH_EVERY } from '@/cube/shared/lib/flashes';
 import type { RestroomPace } from '@/cube/entities/world';
 
 import { strainingAt } from './cry';
@@ -20,6 +18,8 @@ const Lamps = roll.struct({
     roll.key({ nth: roll.int }),
     roll.struct({
       comes: roll.uniform(0, 1),
+      from: roll.uniform(0, 1),
+      lasts: roll.uniform(0.05, 0.2),
       goes: roll.uniform(0.55, 1),
     }),
   ),
@@ -30,8 +30,9 @@ const word = pathHash('0');
 /**
  * The share of the light left to the lamps of the restroom the drawing of id
  * `sheet` hangs in, its clock running at `pace`: they sag as the voice strains
- * and at the clock's flashes go out, the oftener the harder it does. All of it
- * while there is no cry.
+ * and go out besides, the oftener the harder it does, once in `FLASH_EVERY`
+ * seconds at most. A restroom's own stutter would add to that, so the shaders
+ * stop it while a drawing hangs there. All of it while there is no cry.
  */
 export function lampsLeft(
   sheet: string,
@@ -40,13 +41,14 @@ export function lampsLeft(
 ): number {
   const straining = strainingAt(sheet, pace, at);
   if (straining === null) return 1;
-  const { cry, strained, fierce } = straining;
+  const { cry, intoCry, strained, fierce } = straining;
   const hard = strained * fierce;
   const sagging = 1 - SAGS * hard;
-  const flash = flashAt(clockAt(at.epochMs));
-  if (flash === null) return sagging;
-  const { comes, goes } = rollWith(Lamps, (path) =>
+  const nth = Math.floor(intoCry / FLASH_EVERY);
+  const { comes, from, lasts, goes } = rollWith(Lamps, (path) =>
     word(`cube/lamps/${sheet}/${String(cry.sinceEpoch)}/${path}`),
-  ).out.at(pick(flash, 'nth'));
-  return comes < hard ? lerp(sagging, LEFT, goes) : sagging;
+  ).out.at({ nth });
+  const since = intoCry - nth * FLASH_EVERY - from * (FLASH_EVERY - lasts);
+  const isOut = comes < hard && since >= 0 && since < lasts;
+  return isOut ? lerp(sagging, LEFT, goes) : sagging;
 }

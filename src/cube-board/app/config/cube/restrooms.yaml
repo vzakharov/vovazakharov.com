@@ -128,7 +128,7 @@ items:
     fresh: true
     box: [12610, 17470, 380, blue]
     icon: 💡
-    text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now all the light that fails on a floor fails at the same moment, three times a second at most'
+    text: 'Faulty lamps used to flash up to six times a second, and neon signs faster still, which can give some people a seizure. “Let’s make all not faster than 3,” said Vova. So now each keeps to three flashes a second at most, still in a rhythm of its own'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T00:32:01.000Z, agent:cube]

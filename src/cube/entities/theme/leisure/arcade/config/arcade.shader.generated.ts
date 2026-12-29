@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, FALTERING, FINISH, GRADE, LIGHT, STUFF } from '../../../kit';
 import { SHAPE } from '../../shape';
 
 export const ARCADE_SHADER = wgsl(
@@ -76,7 +76,7 @@ fn tubed(s: Surf) -> Material {
   let run = 1.25;
   let word = hashOf(bitcast<u32>(i32(floor(s.uv.x / run))), 228u);
   let luck = unitOf(word);
-  let trying = select(1.0, 0.0, falters(s, word, 0.9));
+  let trying = 1.0 - faltering(s.time, s.hour, word, 0.9);
   // No tube is hung where a doorway may cut one.
   let live =
     select(select(1.0, trying, luck < 0.2), 0.0, luck < 0.08) * uncut(s, run);
@@ -172,6 +172,7 @@ fn themeLens(l: Lens) -> vec3f {
   FINISH,
   STUFF,
   LIGHT,
+  FALTERING,
   GRADE,
   SHAPE,
 );

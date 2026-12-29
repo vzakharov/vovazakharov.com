@@ -5,7 +5,8 @@ import package::gpu::shared::shader::hash::{mix32, hashOf, unitOf, valueNoise, f
 import package::cube::entities::theme::kit::lib::finish::{band, plaster, tiling, damp};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::leisure::shape::lib::shape::{inside, stroke, roundBox, oneOf};
-import package::cube::entities::theme::kit::lib::light::{lampGlow, falters};
+import package::cube::entities::theme::kit::lib::light::lampGlow;
+import package::cube::entities::theme::kit::lib::faltering::faltering;
 
 fn stone(uv: vec2f, own: f32) -> vec3f {
   let cloud = fbm(uv * 1.3 + own * 17.0, 246u, 3);
@@ -68,7 +69,7 @@ fn shuttered(s: Surf) -> Material {
   let open = unitOf(word) < 0.2;
   let shop = select(vec3f(0.0), vec3f(1.6, 1.25, 0.8), open);
   let luck = unitOf(mix32(word));
-  let trying = select(1.0, 0.0, falters(s, word, 0.9));
+  let trying = 1.0 - faltering(s.time, s.hour, word, 0.9);
   let live = select(select(1.0, trying, luck < 0.22), 0.0, luck < 0.1);
   let tint =
     oneOf(

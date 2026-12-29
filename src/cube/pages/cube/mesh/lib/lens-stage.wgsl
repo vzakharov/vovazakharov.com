@@ -23,9 +23,8 @@ struct Uniforms {
   /// frame, and its strength, 0 where there is none.
   glow: vec4f,
   /// The restroom with a player's drawing up, by its column and row as a
-  /// `Surf` has them, both below 0 where there is none, in `z` the share of
-  /// their light its lamps have left, and in `w` the clock's flash, 0 between
-  /// two.
+  /// `Surf` has them, both below 0 where there is none, and in `z` the share of
+  /// their light its lamps have left.
   lamps: vec4f,
 }
 

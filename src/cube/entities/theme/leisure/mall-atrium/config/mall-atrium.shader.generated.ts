@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, LIGHT, STUFF } from '../../../kit';
+import { CORE, FALTERING, FINISH, LIGHT, STUFF } from '../../../kit';
 import { SHAPE } from '../../shape';
 
 export const MALL_ATRIUM_SHADER = wgsl(
@@ -70,7 +70,7 @@ fn shuttered(s: Surf) -> Material {
   let open = unitOf(word) < 0.2;
   let shop = select(vec3f(0.0), vec3f(1.6, 1.25, 0.8), open);
   let luck = unitOf(mix32(word));
-  let trying = select(1.0, 0.0, falters(s, word, 0.9));
+  let trying = 1.0 - faltering(s.time, s.hour, word, 0.9);
   let live = select(select(1.0, trying, luck < 0.22), 0.0, luck < 0.1);
   let tint =
     oneOf(
@@ -159,4 +159,5 @@ fn themeMaterial(s: Surf) -> Material {
   STUFF,
   SHAPE,
   LIGHT,
+  FALTERING,
 );

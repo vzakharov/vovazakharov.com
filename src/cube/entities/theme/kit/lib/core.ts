@@ -69,9 +69,6 @@ struct Surf {
   /// their light it leaves them, 1 where none hangs.
   haunted: bool,
   power: f32,
-  /// The moment failing light may fail at, as the word what fails at it is
-  /// rolled from; 0 between two of them.
-  flash: u32,
 };
 
 /// Metres from the point to its room's sides, in closedAt's order: east,

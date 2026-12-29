@@ -4,6 +4,7 @@
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { CORE } from './core';
+import { FALTERING } from './faltering.shader.generated';
 
 export const LIGHT = wgsl(
   'cube/entities/theme/kit/lib/light',
@@ -27,15 +28,9 @@ struct Lamps {
 const SPELL_SECONDS = 4u;
 const HOUR_SPELLS = 3600u / SPELL_SECONDS;
 
-/// Whether the light rolled from \`word\`, one that fails at a share \`often\` of
-/// the clock's flashes, is failing right now.
-fn falters(s: Surf, word: u32, often: f32) -> bool {
-  return s.flash != 0u && unitOf(hashOf(word, s.flash)) < often;
-}
-
 /// The lamps of the room \`by\` rooms east and south of the point's right
 /// now, 0 to 1, \`lit\` being whether they work. A stuttering room's fits
-/// come in four-second spells on the shared clock, so two viewers see the
+/// come in spells on the shared clock, so two viewers see the
 /// same flash, and are rolled from its place on the floor, so every room
 /// around it sees them too.
 fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
@@ -48,7 +43,7 @@ fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
   if (unitOf(hashOf(word ^ 0x77u, spell)) >= 0.35) {
     return lit;
   }
-  return select(lit, 0.75 - 0.6 * lit, falters(s, word, 0.8));
+  return mix(lit, 0.75 - 0.6 * lit, faltering(s.time, s.hour, word, 0.8));
 }
 
 /// The side a room one step away lies through: 0 east, 1 south, 2 west, 3 north.
@@ -321,5 +316,6 @@ fn roomLight(s: Surf, m: Material, lamps: Lamps) -> vec3f {
 }
 `,
   CORE,
+  FALTERING,
   HASH,
 );

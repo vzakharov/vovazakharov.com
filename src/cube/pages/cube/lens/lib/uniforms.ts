@@ -2,7 +2,6 @@
 
 import type { SeenOnScreen } from '@/nature/shared/lib/seen';
 
-import { flashAt } from '@/cube/shared/lib/flashes';
 import type { Vignetted } from '@/cube/entities/theme';
 import type { InRoomOf } from '@/cube/entities/world';
 import type { Glow } from '@/cube/features/player';
@@ -67,7 +66,6 @@ export function uniformsOf({
     lamps === null ? [-1, -1, 1] : [...columnAndRow(lamps.room), lamps.left],
     40,
   );
-  data[43] = flashAt({ hour, seconds })?.rolled ?? 0;
   return data;
 }
 
