@@ -197,8 +197,10 @@ describe('test-selection: the ground under every test', () => {
       write(dir, { [file]: text });
       const vet = await affected(dir);
       assert.equal(vet.status, 0, vet.stderr);
-      assert.match(vet.stderr, /every test runs, since (\S+) changed/);
-      assert.ok(vet.stderr.includes(`since ${file} changed`), vet.stderr);
+      assert.ok(
+        vet.stderr.includes(`every test runs, since ${file} changed`),
+        vet.stderr,
+      );
 
       const hand = await run(dir, 'scripts/test-changed.sh');
       assert.equal(hand.status, 0, hand.stderr);

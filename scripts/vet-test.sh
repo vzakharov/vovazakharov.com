@@ -43,11 +43,7 @@ esac
 if [ "$set_of_tests" = meadow ]; then
   picked="$(grep -E "$MEADOW" <<<"$picked")"
 elif [ "${VET_MEADOW:-}" != 1 ]; then
-  skipped="$(grep -cE "$MEADOW" <<<"$picked")"
-  picked="$(grep -vE "$MEADOW" <<<"$picked")"
-  if [ "$skipped" -gt 0 ]; then
-    printf 'vet-test: %d of the meadow'\''s tests are skipped; VET_MEADOW=1 runs them.\n' "$skipped"
-  fi
+  picked="$(without_meadow 'VET_MEADOW=1' <<<"$picked")"
 fi
 
 if [ -z "$picked" ]; then

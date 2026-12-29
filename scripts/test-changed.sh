@@ -29,11 +29,7 @@ fi
 picked="$(affected_tests --ignore-ground <<<"$changed")" || exit 1
 
 if ! grep -qE "$MEADOW" <<<"$changed"; then
-  skipped="$(grep -cE "$MEADOW" <<<"$picked")"
-  picked="$(grep -vE "$MEADOW" <<<"$picked")"
-  if [ "$skipped" -gt 0 ]; then
-    printf 'test-changed: %d of the meadow'\''s tests are skipped; `pnpm test:meadow` runs them.\n' "$skipped"
-  fi
+  picked="$(without_meadow '`pnpm test:meadow`' <<<"$picked")"
 fi
 
 if [ -z "$picked" ]; then

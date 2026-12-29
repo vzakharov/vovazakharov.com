@@ -38,6 +38,18 @@ affected_tests() {
   node "$SELECTION" "$@" --base "$base" "${tests[@]}"
 }
 
+# The tests on stdin less the meadow's, saying on stderr how many that leaves out
+# and that `$1` runs them.
+without_meadow() {
+  local tests skipped
+  tests="$(cat)"
+  skipped="$(grep -cE "$MEADOW" <<<"$tests")"
+  if [ "$skipped" -gt 0 ]; then
+    printf '%s: %d of the meadow'\''s tests are skipped; %s runs them.\n' "$(basename "$0" .sh)" "$skipped" "$1" >&2
+  fi
+  grep -vE "$MEADOW" <<<"$tests"
+}
+
 # Runs the files named. None at all is the caller's to handle: Node would then
 # look for tests itself. `TEST_SHARD` (`<k>/<n>`), when set, takes the k-th of n
 # shards of them; node reads it only ahead of the files.

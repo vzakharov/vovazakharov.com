@@ -139,7 +139,7 @@ describe('the mushroom meadow’s tests', { concurrency: true }, () => {
     const dir = repo(WITH_MEADOW, CHANGED);
     const without = await run(dir, VET, ['affected']);
     assert.deepEqual(executed(without), ['a']);
-    assert.match(without.stdout, /1 of the meadow's tests are skipped/);
+    assert.match(without.stderr, /1 of the meadow's tests are skipped/);
 
     const asked = await run(dir, VET, ['affected'], { VET_MEADOW: '1' });
     assert.deepEqual(executed(asked).toSorted(), ['a', 'meadow']);
