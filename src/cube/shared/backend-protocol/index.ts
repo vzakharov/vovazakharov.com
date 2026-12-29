@@ -10,6 +10,7 @@ export {
   DRAWING_PATH,
   drawingPathOf,
   drawingRoomOf,
+  FATES,
   type Inked,
   JOTTED_ON,
   MOST_JOTTED,
@@ -17,7 +18,12 @@ export {
   type PenKind,
   pointsIn,
   type Stroke,
+<<<<<<< HEAD
   strokesSchema,
+=======
+  STROKES,
+  type Tended,
+>>>>>>> origin/main
 } from './drawing';
 export {
   type CarriedPen,
@@ -67,6 +73,7 @@ export {
   PRESENCE_SOCKET,
   presenceSchema,
   type Pushed,
+  ROOM_KEY,
   SCREAM_CARRIES,
   wayThroughSchema,
 } from './presence';

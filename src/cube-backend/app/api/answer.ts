@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
@@ -24,6 +26,7 @@ import {
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
 import { markOf, opened, sealed } from '@/cube-backend/shared/session';
+import { type Tending, tendingIn } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import type { Forgotten } from '../live/asked';
@@ -45,14 +48,22 @@ export type Answering = Serving & {
   googleSecret: string | null;
   /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
+<<<<<<< HEAD
   /** The drawing in the restroom of a room key, as the JSON of a `Drawing`, `null` where none hangs. */
+=======
+  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where there is nothing to show. */
+>>>>>>> origin/main
   drawn: (room: string) => Promise<string>;
+  /** Has the world do something to a drawing; false where it is not as it was then. */
+  tend: (tending: Tending) => Promise<boolean>;
   /** Has the world forget a player who deleted their data. */
   forget: (forgotten: Forgotten) => Promise<void>;
   /** Empties the world of all that was done in it; null where it is no preview's. */
   reset: (() => Promise<void>) | null;
   now: Date;
 };
+
+const TEND_REQUEST = z.object({ token: z.string() });
 
 /** The pages that may call the Worker from a browser. */
 export const ORIGINS = new Set([
@@ -185,6 +196,28 @@ const drawing = async (
   context: Answering,
 ): Promise<Response> => asJson(await context.drawn(drawingRoomOf(url)));
 
+/**
+ * `POST /drawing`: does to a drawing what `token`, a `signedTending`, says. A
+ * 409 where it was changed since that was signed, or has been done already.
+ */
+async function tend(request: Request, context: Answering): Promise<Response> {
+  const { token } = TEND_REQUEST.parse(await request.json());
+  const tending = await tendingIn(context.secret, token, context.now);
+  if (tending === null) throw new UnverifiedError('Not signed, or too late');
+  const isDone = await context.tend(tending);
+  const what =
+    'fate' in tending
+      ? pick(tending, 'room', 'fate')
+      : { ...pick(tending, 'room'), isRedrawn: tending.strokes !== null };
+  context.log.info('tended', { ...what, isDone });
+  return isDone
+    ? new Response(null, { status: 204 })
+    : Response.json(
+        { error: 'The drawing is not as it was when this was signed' },
+        { status: 409 },
+      );
+}
+
 /** The answer at an address nothing is at. */
 const missing = (headers: Record<string, string> = {}): Response =>
   Response.json({ error: 'Not found' }, { status: 404, headers });
@@ -206,6 +239,7 @@ const ROUTES: Record<
   [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,
+  [`POST ${DRAWING_PATH}`]: tend,
   [`POST ${RESET_PATH}`]: reset,
 };
 

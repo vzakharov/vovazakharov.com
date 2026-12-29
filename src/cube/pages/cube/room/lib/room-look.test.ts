@@ -6,26 +6,19 @@ import {
   maze,
   mazeDoored,
   opens,
-  restroomsOf,
+  restroomsFrom,
   type Room,
   STEPS,
   traits,
 } from '@/cube/entities/world';
 
-import { cellOf, roomLooks } from './room-look';
+import { roomLooks } from './room-look';
 
 const NONE = [false, false, false, false] as const;
 
 const SEED = '8675309';
 const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
 const rolled = traits(SEED);
-
-describe('cellOf', () => {
-  it('keeps the low six bits of the column, and of the row a byte up', () => {
-    assert.equal(cellOf({ n: 9, x: 5n, y: 3n }), 5 | (3 << 8));
-    assert.equal(cellOf({ n: 60, x: (1n << 40n) + 65n, y: 64n }), 1);
-  });
-});
 
 describe('roomLooks', () => {
   const eye: Room = { n: 4, x: 2n, y: 5n };
@@ -81,9 +74,11 @@ describe('roomLooks', () => {
 
   it('lights every restroom, on the floor where most rooms’ lamps fail', () => {
     const n = 26;
-    const restrooms = restroomsOf(maze({ seed: SEED, maze: 0 }), n, 40).map(
-      ({ room }) => room,
-    );
+    const restrooms = restroomsFrom(
+      maze({ seed: SEED, maze: 0 }),
+      { n, x: 0n, y: 0n },
+      40,
+    ).map(({ room }) => room);
     assert.ok(
       restrooms.some((room) => rolled.room.at(room).lamp < themeOf(n).dark),
     );

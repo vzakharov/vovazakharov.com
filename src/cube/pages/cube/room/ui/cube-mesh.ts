@@ -49,7 +49,12 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { type Cctv, cctvsIn, type PinSpot } from '@/cube/features/decor';
+import {
+  type Cctv,
+  cctvsIn,
+  type PinSpot,
+  type RestroomClock,
+} from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
@@ -132,8 +137,8 @@ export type Viewed = RoomsInView & Afar;
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques` and `pinned`, those and the drawings hanging at an instant, the
- * settings of the rooms whose happenings it shows, and the cameras hung and the
- * arcade machines standing in them.
+ * settings of the rooms whose happenings it shows, and the cameras and the
+ * restrooms' clocks hung and the arcade machines standing in them.
  */
 export type Mesh = Viewed &
   WithMachines &
@@ -147,6 +152,7 @@ export type Mesh = Viewed &
     pinned: ReturnType<typeof pinnedAt>;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
+    clocks: readonly RestroomClock[];
   };
 
 /** Drawn from a mesh. */
@@ -298,6 +304,7 @@ export async function build(
   const pens = byRoom(held, ({ pen }) => pen);
   const known = byRoom(held, ({ setting }) => setting);
   const pins = byRoom(held, ({ pin }) => pin);
+  const clocks = held.flatMap(({ clock }) => clock ?? []);
   /** The quads of what is `lying` in each room, but in those it is `gone` from. */
   const left = (
     lying: ReadonlyMap<string, Find | LyingPen>,
@@ -346,7 +353,7 @@ export async function build(
       ...hintBoards(rolled, pose, full, paper),
     ],
     plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
-    pinned: pinnedAt(pose, settings, pins, paper),
+    pinned: pinnedAt(pose, clocks, pins, paper),
     // A frame whose door is another, or none, sees this one's leaf shut.
     leaf: (door) =>
       opened === null
@@ -367,6 +374,7 @@ export async function build(
       standingIn(setting, stood.cabinets, pose, lookOf),
     ),
     cctvs: cctvsIn(walls, lots, full.near),
+    clocks,
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),

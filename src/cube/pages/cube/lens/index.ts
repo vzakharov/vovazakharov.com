@@ -35,6 +35,7 @@ export {
 export {
   createUniforms,
   type HandLit,
+  type Lamplit,
   type SeenBy,
   uniformsOf,
 } from './lib/uniforms';

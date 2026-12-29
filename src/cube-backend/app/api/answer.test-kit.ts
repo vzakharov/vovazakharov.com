@@ -4,6 +4,7 @@ import { recorder } from '@/backend/shared/log/index.test-only';
 import { base64url, sessionSchema } from '@/cube/shared/backend-protocol';
 
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
+import type { Tending } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
@@ -38,6 +39,13 @@ export function worker({ isPreview = false } = {}) {
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
   const forgotten: Forgotten[] = [];
+  const tended: Tending[] = [];
+  /** Does what it is told once, as the world does by the `seq` it moves on. */
+  const tend = async (tending: Tending): Promise<boolean> => {
+    const isNews = tended.every(({ seq }) => seq !== tending.seq);
+    if (isNews) await Promise.resolve(tended.push(tending));
+    return isNews;
+  };
   const resets = { times: 0 };
   const reset = async (): Promise<void> => {
     await Promise.resolve((resets.times += 1));
@@ -73,6 +81,7 @@ export function worker({ isPreview = false } = {}) {
         ask,
         ledger,
         drawn,
+        tend,
         forget,
         now: NOW,
         log,
@@ -80,6 +89,11 @@ export function worker({ isPreview = false } = {}) {
       },
     );
   const signIn = async (key: string) =>
+<<<<<<< HEAD
     sessionSchema.parse(await (await call('/session', { token, key })).json());
   return { records, call, signIn, lines, forgotten, away, resets };
+=======
+    SESSION.parse(await (await call('/session', { token, key })).json());
+  return { records, call, signIn, lines, forgotten, tended, away, resets };
+>>>>>>> origin/main
 }

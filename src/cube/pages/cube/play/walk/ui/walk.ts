@@ -348,7 +348,10 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
-      if (!abroad.isOut()) hearing?.rooms(heard, near, player.pose, nowMs);
+      const { drawings } = link.altered();
+      if (!abroad.isOut()) {
+        hearing?.rooms(heard, near, drawings, player.pose, nowMs);
+      }
     },
     now,
     onError: setFailure,

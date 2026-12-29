@@ -11,9 +11,13 @@ type Seated = { seat: Room };
 /** What the rooms seen from `seat` hold is wanted, but for those `known`, by `roomKey`. */
 export type ViewAsked = Seated & { known: readonly string[] };
 
-/** The answer to one question, or why there is none: each is answered in the order asked. */
+/** The answer to one question. */
 export type LaidAhead =
   /** The square's walls as `wallsToTell` has them. */
   | (GridSquare & { kinds: Uint8Array<ArrayBuffer> })
-  | (Seated & { held: readonly RoomHeld[] })
-  | { failed: string };
+  | (Seated & { held: readonly RoomHeld[] });
+
+export type MazeAhead = {
+  question: SquareAsked | ViewAsked;
+  answer: LaidAhead;
+};

@@ -20,14 +20,14 @@ const BAND = 7.0;
 /// A square of the ceiling: a lamp panel is two of them.
 const CEILING_SQUARE = 0.625;
 
-fn restroomLamps() -> Lamps {
+fn restroomLamps(s: Surf) -> Lamps {
   return
     Lamps(
-      vec3f(1.12, 1.24, 1.14),
+      s.power * vec3f(1.12, 1.24, 1.14),
       vec3f(0.018, 0.021, 0.019),
       2,
       vec2f(2.0 * CEILING_SQUARE - 0.06, CEILING_SQUARE - 0.06),
-      0.22,
+      select(0.22, 0.0, s.haunted),
     );
 }
 
@@ -122,7 +122,7 @@ fn restroomCeiling(s: Surf) -> Material {
       * (1.0 - 0.4 * holes)
       * mix(vec3f(1.0), vec3f(0.72, 0.56, 0.34), 0.5 * leak + 0.5 * rim);
   let bar = vec3f(0.42, 0.43, 0.42);
-  let lamp = lampGlow(s, restroomLamps());
+  let lamp = lampGlow(s, restroomLamps(s));
   let ribs = 0.86 + 0.14 * cos(s.p.z * 310.0) * cos(s.p.x * 310.0);
   return
     embossed(
@@ -156,7 +156,7 @@ fn restroomSlab(s: Surf) -> Material {
 /// up: the lamps, then the tiles across the room with their band, then the
 /// floor, each running into the next and all of it sliding as the eye moves.
 fn restroomMirror(s: Surf) -> Material {
-  let lamps = restroomLamps();
+  let lamps = restroomLamps(s);
   let ray = reflect(s.view, s.normal);
   let across =
     dot(abs(s.normal), select(s.p, ROOM - s.p, s.normal > vec3f(0.0)));
@@ -211,5 +211,5 @@ fn restroomMaterial(s: Surf) -> Material {
 }
 
 fn restroomLight(s: Surf, m: Material) -> vec3f {
-  return roomLight(s, m, restroomLamps());
+  return roomLight(s, m, restroomLamps(s));
 }
