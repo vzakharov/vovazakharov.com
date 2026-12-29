@@ -1,37 +1,32 @@
 Proposed squash body:
 
 ```
-A drawing pinned in a restroom stall was the end of its story: the
-cubles stayed reserved and nothing came of it. Now it is a haunted
-paper with something in it that wants out. And a restroom may be behind
-any door: one dead end in a hundred is one, on every floor, where they
-used to stand on sixteen floors nobody was told about. The drawings
-pinned already move to the nearest new restroom of their floor.
+A drawing pinned in one of the cube's restrooms hung there and did
+nothing, though the sheet promises that something in it wants out. Now
+each restroom has nights of its own, and what is drawn twitches and
+cries through them. It does not get out yet: the creatures, and the
+runbook by which a Claude session makes one of each drawing, wait on
+the shelf in docs/drawn-creatures.
 
 Every restroom has a clock on its wall that runs 10 to 32 times too
-fast, each with a look and a rate of its own, and some run backwards,
-the oftener the deeper. As its evening nears, the lines of the drawing
-twitch; at nightfall they leave the sheet, and the creature walks the
-rooms around until dawn, one body in one place for every player, a pure
-function of place, clock and ledger. A drawing nobody has made a
-creature of yet twitches and cannot get out. A creature kills only the
-one who drew it, and only where the paper asks for that in words. The
-game holds to whom and how often; how is written with each creature,
-after what is on its paper.
+fast, at its own rate, from its own hour and with looks of its own.
+Some run backwards, the more often the deeper the floor. From two hours
+before nightfall by that clock until dawn the lines of a pinned drawing
+jerk in fits, and out of it comes a voice that has not settled whose it
+is: synthesized anew each time, out of a throat that keeps changing,
+and the same for everybody in the room.
 
-Creatures are code, a folder each, written by an agent that is told in
-one line to follow the runbook beside them. It looks at every drawing
-still waiting, makes a creature of each, shoots its night, and brings
-them all to one pull request ready to merge, adding to the open one
-rather than opening a second.
+Restrooms used to be found only in schools, pools, metros and their
+like. Now one dead end in a hundred is one on every floor, and the
+first four floors, being small, have none. The server moves drawings
+already pinned to the nearest restroom of their floor, and no room
+anybody owns has become one.
 
-A creature is switched off by a word in the ledger, with no deploy:
-retired leaves the drawing on the wall, hidden takes it down. A shared
-test holds a retired creature's world equal to one where it was never
-made. The same switch puts new strokes on the wall, which is how an
-obscene drawing is redrawn. The server writes the reserved cubles off
-once it carries the creature's code, and the privacy page says what
-becomes of a drawing.
+A pinned drawing can be retired, hidden or redrawn by a signed request,
+from a script or a GitHub workflow, and open pages follow with no
+deploy. Hiding one also writes off the cubles its player had reserved
+for it. The privacy page says that a model looks at drawings and what
+may become of them.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

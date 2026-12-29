@@ -110,3 +110,17 @@ items:
     box: [11134, 17470, 626]
     src: images/restroom-twitch.webp
     text: 'One second of a pinned drawing at night, by its restroom’s clock. The lines start to twitch about two hours before dark, and the paper and the pin don’t move. Nothing gets out of it yet'
+  - id: restroom-cries
+    type: sticky
+    updated: [2026-12-29T00:32:00.000Z, agent:cube]
+    fresh: true
+    box: [11790, 17470, 380, purple]
+    icon: 🫁
+    text: 'While they twitch, they cry out. Vova asked for “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. So no two cries are alike, and at times there are more vocal cords in there than anybody needs'
+  - id: restroom-next
+    type: sticky
+    updated: [2026-12-29T00:32:01.000Z, agent:cube]
+    fresh: true
+    box: [12200, 17470, 380, yellow]
+    icon: 📦
+    text: 'Shelved: the creatures themselves. A runbook comes first, and a new Claude session that follows it makes a creature of every drawing still waiting. Then Vova decides whether they go on the site. The plan waits in docs/drawn-creatures/'

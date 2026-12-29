@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 632,
+    "inputTokens": 650,
     "cacheWrite5mTokens": 473503,
-    "cacheWrite1hTokens": 3046620,
-    "cacheReadTokens": 83629568,
-    "outputTokens": 590780,
-    "thinkingTokens": 192257,
-    "responses": 344,
-    "costUsd": 55.2845166
+    "cacheWrite1hTokens": 3163125,
+    "cacheReadTokens": 86059895,
+    "outputTokens": 597582,
+    "thinkingTokens": 193489,
+    "responses": 352,
+    "costUsd": 56.838734
   },
   "estimate": {
-    "at": "2026-12-28T23:00:10.098Z",
+    "at": "2026-12-29T00:30:31.159Z",
     "subjectLine": "feat: give restrooms their own time, and their drawings a night",
     "parts": [
       {
@@ -24,6 +24,12 @@
         "grade": "senior",
         "role": "technical-artist",
         "comment": "A rolled family of wall clocks, round, square and digital, each readable at a glance, and a drawing that twitches as if alive: both are judged by eye, over several rounds"
+      },
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "A voice for something that is nobody yet has to be synthesized, never twice the same and still out of a throat: a source, its faults and a mouth designed from nothing and settled by ear over several listenings"
       },
       {
         "hours": 5.0,
@@ -72,18 +78,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyfd8GS7vxCnW7fANb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T21:40:48.227Z",
-  "lastResponseAt": "2026-12-29T00:30:21.575Z",
+  "lastResponseAt": "2026-12-29T00:31:36.865Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 582,
+    "inputTokens": 600,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3046620,
-    "cacheReadTokens": 78772145,
-    "outputTokens": 553648,
-    "thinkingTokens": 173994,
-    "responses": 315,
-    "costUsd": 51.20267699999999
+    "cacheWrite1hTokens": 3163125,
+    "cacheReadTokens": 81202472,
+    "outputTokens": 560450,
+    "thinkingTokens": 175226,
+    "responses": 323,
+    "costUsd": 52.756894399999986
   },
   "subagents": {
     "inputTokens": 50,
@@ -97,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 632,
+      "inputTokens": 650,
       "cacheWrite5mTokens": 473503,
-      "cacheWrite1hTokens": 3046620,
-      "cacheReadTokens": 83629568,
-      "outputTokens": 590780,
-      "thinkingTokens": 192257,
-      "responses": 344,
-      "costUsd": 55.2845166
+      "cacheWrite1hTokens": 3163125,
+      "cacheReadTokens": 86059895,
+      "outputTokens": 597582,
+      "thinkingTokens": 193489,
+      "responses": 352,
+      "costUsd": 56.838734
     }
   },
   "warnings": [],
@@ -409,12 +415,43 @@
         }
       },
       "rereads": {
-        "calls": 2,
+        "calls": 3,
         "byTool": {
-          "Read": 2
+          "Read": 3
         },
-        "estimatedTokens": 13415,
-        "estimatedUsd": 0.18244400000000002
+        "estimatedTokens": 94621,
+        "estimatedUsd": 0.850873
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T00:31:21.618Z",
+      "trigger": "auto",
+      "compactedFrom": 356345,
+      "summaryChars": 23108,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/cube-drawn-beings-jwawb1/squash-message.md",
+        "endedAt": "2026-12-29T00:31:24.086Z",
+        "contextTokens": 165427,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -429,7 +466,7 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 58,
-    ".md": 264,
+    ".md": 248,
     ".json": 509,
     ".ts": 3505,
     ".sql": 52,
