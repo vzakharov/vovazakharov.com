@@ -19,7 +19,15 @@ import {
   type WallMounted,
 } from '../../room';
 import { type Placed, wallsIn } from '../../setting';
-import { type Doored, doorSides, opens } from '../../wall';
+import {
+  CORNERS,
+  type Doored,
+  doorSides,
+  opens,
+  STRAIGHT,
+  turnedCorner,
+} from '../../wall';
+import { besideOpening, sideAfter, WAYS_ROUND } from './wayside';
 
 /**
  * Where a board hangs: on a wall, or, `onPost`, on a post standing at `at`,
@@ -87,13 +95,11 @@ function mountedOn([dx, dy]: Step, onPost: boolean): SignMount {
   };
 }
 
-/** How far in from an opening a board beside it hangs: 80 cm on floor 1, in the way through it, where nothing stands. */
-const BESIDE = 0.16;
-
 /**
  * Where a board hangs just inside `room`, on the wall to one side of its
- * `opening`: a whole wall before half of one, then the one seen on the way
- * through the room before. Null where neither side has a wall by it.
+ * `opening`: the better place of the two `besideOpening` gives, then the one
+ * seen on the way through the room before, then the first in the order of
+ * `STEPS`. Null where neither side has any.
  */
 function insideOf(
   walls: Doored,
@@ -101,40 +107,36 @@ function insideOf(
   sides: readonly Side[],
   opening: Side,
 ): SignMount | null {
+  const { slants = STRAIGHT } = walls;
+  const from = CORNERS.find((side) => sides[side] === opening);
+  if (from === undefined) return null;
+  const within = wallsIn(walls, room);
   const before = stepped(room, opening.step);
-  const at = sides.indexOf(opening);
-  const [best] = sides
-    .flatMap(({ step, is, stands: [left, right] }, index) => {
-      const turns = (index - at + 4) % 4;
-      const isThere = (turns === 1 && left) || (turns === 3 && right);
-      const across = sides[(index + 2) % 4];
-      if (is !== 'wall' || !isThere || across === undefined) return [];
-      const isSeen = opens(walls, before, across.step);
-      const rank = (left && right ? 2 : 0) + (isSeen ? 1 : 0);
-      return [{ step, rank }];
-    })
-    .toSorted((a, b) => b.rank - a.rank);
-  if (best === undefined) return null;
-  const { at: middle, ...flat } = mountedOn(best.step, false);
-  const [dx, dy] = opening.step;
-  const along = 0.5 - BESIDE;
-  return {
-    ...flat,
-    at: { u: middle.u + dx * along, v: middle.v + dy * along },
-  };
+  const [best] = WAYS_ROUND.flatMap((way) => {
+    const side = sideAfter(from, way);
+    if (sides[side]?.is !== 'wall') return [];
+    const beside = besideOpening(slants, within, room, side, way);
+    if (beside === null) return [];
+    const { fitness, ...mount } = beside;
+    const isSeen = opens(walls, before, STEPS[turnedCorner(side, 2)]);
+    return [{ mount, side, fitness: 2 * fitness + (isSeen ? 1 : 0) }];
+  }).toSorted((a, b) => b.fitness - a.fitness || a.side - b.side);
+  return best === undefined ? null : { ...best.mount, onPost: false };
 }
 
 /**
- * Where a room's board hangs, facing in from across `opening`: the first
+ * Where the board of `room` hangs, facing in from across `opening`: the first
  * plain wall clockwise from the side opposite it that is whole, or with no
  * `opening` from the east; with none, the first wall holding a door, whose
- * doorway is clear of a board's middle; with neither, `half` of a wall if
- * there is one, or else on a post in from that first side.
+ * doorway is clear of a board's middle; with neither, just inside the first
+ * opening that has a wall by it, or else, no wall being left at all, on a post
+ * in from that first side.
  */
 function farSide(
+  walls: Doored,
+  room: Room,
   sides: readonly Side[],
-  opening: Side | undefined,
-  half: SignMount | null,
+  opening?: Side,
 ): SignMount {
   // STEPS run clockwise, so two on from a step is the one across from it.
   const start = opening === undefined ? 0 : (sides.indexOf(opening) + 2) % 4;
@@ -144,7 +146,12 @@ function farSide(
     turn.find(({ is }) => is === 'door');
   if (wall !== undefined) return mountedOn(wall.step, false);
   const [across = { step: STEPS[0] }] = turn;
-  return half ?? mountedOn(across.step, true);
+  const [beside] = turn.flatMap((side) =>
+    side.is === 'open' || side.is === 'bought'
+      ? (insideOf(walls, room, sides, side) ?? [])
+      : [],
+  );
+  return beside ?? mountedOn(across.step, true);
 }
 
 /**
@@ -163,21 +170,12 @@ export function mountInside(
     sides.find(({ is }) => is === 'bought');
   const inside =
     opening === undefined ? null : insideOf(walls, room, sides, opening);
-  return inside ?? farSide(sides, opening, null);
+  return inside ?? farSide(walls, room, sides, opening);
 }
 
 /** Where the board of `room` hangs that is read from its middle, whichever way one looks. */
-export function wallMount(walls: Doored, room: Room): SignMount {
-  const sides = sidesOf(walls, room);
-  const halves = sides
-    .filter(({ is }) => is === 'open')
-    .map((opening) => insideOf(walls, room, sides, opening));
-  return farSide(
-    sides,
-    undefined,
-    halves.find((half) => half !== null) ?? null,
-  );
-}
+export const wallMount = (walls: Doored, room: Room): SignMount =>
+  farSide(walls, room, sidesOf(walls, room));
 
 /**
  * How far a board stands off its wall's face or its post, in room sides:

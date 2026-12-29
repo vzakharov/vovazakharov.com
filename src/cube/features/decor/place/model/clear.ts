@@ -2,13 +2,17 @@ import { ROOM_DOORWAY, type WallSide } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Sides } from '@/cube/shared/lib/sides';
 import {
+  box,
   HOLE_SIDE,
   holeMiddle,
+  pastGaps,
+  type Room,
   type Setting,
   WALL_HALF,
+  type WallMounted,
 } from '@/cube/entities/world';
 
-import { type Bounds, boxed, column, turnedBounds } from './bounds';
+import { type Bounds, boundsOf, boxed, column, turnedBounds } from './bounds';
 
 /** A side of a room, and the wall on it: 0 east, 1 south, 2 west, 3 north. */
 export type RoomSide = 0 | 1 | 2 | 3;
@@ -24,6 +28,9 @@ export const HUNG = { from: 0.18, to: 0.42, least: 1 / 3, most: 2 / 3 };
 
 /** How far out from a wall something still stands in front of what hangs on it. */
 const IN_FRONT = 0.1;
+
+/** How wide what hangs just past a gap in a wall is, with some to spare. */
+const HUNG_WIDE = 0.1;
 
 /** A room's inside: wall face to wall face, floor to ceiling. */
 export const INSIDE = boxed(
@@ -99,6 +106,25 @@ const BOARD = boxed(
   [1, HUNG.to, HUNG.most],
 );
 
+/** What is in front of a board hung at `mount`, on a slanted wall as well, in `room`. */
+function inFrontOf({ at, facing }: WallMounted, room: Room): Bounds {
+  const [alongU, alongV] = [facing.v * HUNG_WIDE, -facing.u * HUNG_WIDE];
+  const deep = WALL_HALF + IN_FRONT;
+  return boundsOf(
+    box(
+      [at.u - alongU / 2, HUNG.from, at.v - alongV / 2],
+      [
+        [alongU, 0, alongV],
+        [0, HUNG.to - HUNG.from, 0],
+        [facing.u * deep, 0, facing.v * deep],
+      ],
+      room,
+      'trim',
+    ),
+    true,
+  );
+}
+
 /** What lies past a slanted wall across the south-east corner, the wall's own half included. */
 const PAST: Bounds = (() => {
   const { least, most } = column(0.5 - WALL_HALF, 0.5 - WALL_HALF, 1, 1);
@@ -126,11 +152,11 @@ function clearAlong(
  * Everything of `setting`'s room that nothing may stand in: the walkway
  * along each open side and each half of a wall that is gone, what lies past
  * each slanted wall, the way through each door and floor 1's doorway, round
- * the hole and the shelf, and in front of where each whole wall's boards
- * hang — but in a restroom, on whose walls none do.
+ * the hole and the shelf, and in front of where boards hang, on each whole wall
+ * and past each gap in one — but in a restroom, on whose walls none do.
  */
 export function clearZones(setting: Setting): Bounds[] {
-  const { hole, room, cuts } = setting;
+  const { hole, room, cuts, isRestroom } = setting;
   const round = (x: number, z: number, reach: number): Bounds =>
     column(x - reach, z - reach, x + reach, z + reach);
   const shelf = shelfSpot(setting);
@@ -144,6 +170,9 @@ export function clearZones(setting: Setting): Bounds[] {
       ? []
       : [round(holeMiddle(hole).u, holeMiddle(hole).v, HOLE_SIDE / 2 + REACH)]),
     ...(shelf === null ? [] : [round(shelf[0], shelf[1], REACH)]),
+    ...(isRestroom
+      ? []
+      : pastGaps(setting).map((mount) => inFrontOf(mount, room))),
     ...waysIn(setting),
     ...(room.n === 1 ? [threshold(ROOM_DOORWAY.wall, WALKWAY)] : []),
   ];

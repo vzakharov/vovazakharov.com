@@ -45,6 +45,8 @@ import {
   type Hooks,
   pillPromptOf,
   reaching,
+  signedBy,
+  signFrom,
   type Walk,
   walkDeath,
 } from '../../reach';
@@ -149,14 +151,15 @@ export function walk(
   };
   const { isDoor, slants } = ways;
   /** What the room of `whose` offers the hand besides its pill and doors. */
-  const aroundAt = (whose: Player, known: Known): Around =>
-    isAcross(slants, whose.pose)
+  const aroundAt = (whose: Player, known: Known): Around => ({
+    ...(isAcross(slants, whose.pose)
       ? NONE_AROUND
       : {
-          sign: known.signOf(whose.pose),
-          phone: phone.ringing(whose.pose, now()),
           ...hand.around(whose, known, now() / 1000),
-        };
+          phone: phone.ringing(whose.pose, now()),
+        }),
+    sign: signFrom(whose.pose, known),
+  });
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => asleep?.woken() ?? false,
@@ -287,7 +290,7 @@ export function walk(
             // A press answers one thing: a phone, the sign here, or what play opens.
             const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
-              pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+              pressed && faced?.at === 'sign' ? signedBy(pose, known) : null;
             if (pressed && isFree(was, faced) && arcade.take(pose)) {
               unreach();
               setFloor(pose.n);
@@ -329,12 +332,12 @@ export function walk(
             }
             const next = aroundAt(player, known);
             const aim = aimAt(player, here, next);
-            reach(moved, known.signOf(moved), aim);
+            reach(moved, signedBy(moved, known), aim);
             hand.follow(player, { aim, target: targetOf(player, next) });
             phone.follow(moved, now());
             setHandsUp(match !== null || found !== null);
             setBoxOut(boxOut(match));
-            if (pressedSign !== null && standing) offer(pose, pressedSign);
+            if (pressedSign !== null && standing) offer(pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);
             const tellsRun = tellRun(moved.n, input.shifted(), seconds);

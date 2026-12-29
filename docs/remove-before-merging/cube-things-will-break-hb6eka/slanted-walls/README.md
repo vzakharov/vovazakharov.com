@@ -16,7 +16,9 @@
 - **Rooms already sold change shape like any other**, and nothing here can take
   one away.
 - **The "for sale" sign hangs on the wall just inside the entrance**, in every
-  dead end. Never on a post: too obtrusive.
+  dead end. Never on a post: too obtrusive. Where the wall there slants, it
+  hangs on that.
+- **One "property of" plaque** for any number of adjoining rooms of one player.
 - **The map draws the real outlines** too.
 - **"Things will break"** is in `src/cube/CLAUDE.md` on this branch and ships
   with this work, without a PR of its own.

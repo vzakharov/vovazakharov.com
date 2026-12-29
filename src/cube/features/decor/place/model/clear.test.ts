@@ -188,4 +188,21 @@ describe('a slanted wall', () => {
     assert.ok(isIn(westRight, [0.2, 0.01, 0.2]));
     assert.ok(!isIn(westRight, [0.2, 0.01, 0.8]));
   });
+
+  it('keeps clear before a board just past the gap, at its height alone', () => {
+    // On the half of the east wall that is left, and on a slanted wall instead.
+    const half = halved(without(SHUT, 0), SHUT);
+    const slanted = clearZones({
+      ...shutRoom(HOLED, NO_DOORS),
+      ...slantedWalls(SHUT, 0),
+      halves: [without(SHUT, 0), without(SHUT, 0)],
+    });
+    for (const [zones, x, z] of [
+      [half, 0.93, 0.66],
+      [slanted, 0.85, 0.57],
+    ] as const) {
+      assert.ok(isIn(zones, [x, 0.3, z]));
+      assert.ok(!isIn(zones, [x, 0.1, z]));
+    }
+  });
 });

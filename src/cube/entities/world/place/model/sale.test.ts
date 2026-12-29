@@ -86,7 +86,7 @@ const on = (
 ): SignMount => ({ at: { u, v }, facing: { u: fu, v: fv }, onPost });
 
 /** How far in from an opening a sign beside it hangs. */
-const IN = 0.5 - (0.5 - 0.16);
+const IN = 0.16;
 
 /** Floor 2's ends in the planted world: its landing room and its holed one. */
 const isEnd = (r: Room): boolean => ['2/0/1', '2/1/0'].includes(roomKey(r));

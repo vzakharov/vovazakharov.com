@@ -1,3 +1,4 @@
+export { signedBy, signFrom } from './lib/signed-by';
 export {
   drawn,
   type PillCopy,

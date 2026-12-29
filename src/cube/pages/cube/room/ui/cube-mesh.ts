@@ -85,10 +85,10 @@ import { roomLooks } from '../lib/room-look';
 type LookOf = (room: Room) => RoomLook;
 
 /**
- * The sign of a room on the eye's floor, null where the room has none or the
- * scene has not resolved it yet.
+ * The sign of each room on the eye's floor, null where it has none or the scene
+ * has not resolved it yet.
  */
-type SignOf = (room: Room) => Sign | null;
+export type WithSigns = { signOf: (room: Room) => Sign | null };
 
 /** The setting of each room drawn, null where the scene has not resolved it yet. */
 export type Settings = { settingOf: (room: Room) => Setting | null };
@@ -99,12 +99,12 @@ export type Settings = { settingOf: (room: Room) => Setting | null };
  * it, taken or not, the place for a drawing in it, taken or not, and its
  * setting.
  */
-type KnownOfRooms = Settings & {
-  signOf: SignOf;
-  lyingIn: (room: Room) => Find | null;
-  penIn: (room: Room) => LyingPen | null;
-  pinIn: (room: Room) => PinSpot | null;
-};
+type KnownOfRooms = Settings &
+  WithSigns & {
+    lyingIn: (room: Room) => Find | null;
+    penIn: (room: Room) => LyingPen | null;
+    pinIn: (room: Room) => PinSpot | null;
+  };
 
 /** What a frame knows: of its rooms, and which portals are near them. */
 export type Known = KnownOfRooms & NearPortals;

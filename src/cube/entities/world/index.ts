@@ -57,6 +57,7 @@ export {
   lotMount,
   type Lots,
   lotSign,
+  pastGaps,
   pillOn,
   type Plaque,
   plaqueQuads,

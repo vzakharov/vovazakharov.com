@@ -22,10 +22,12 @@ Everything else follows at one grid point at a time, from the four rooms that
 meet there:
 
 - **Taken**: both neighbours of a room are cut and in line, so the line crosses
-  that room's corner too. The corner goes to the corridor. A restroom keeps its
-  corners.
-- **Opened**: a sealed corner whose point no other wall reaches goes to the room
-  behind it.
+  that room's corner too. A restroom keeps its corners.
+- **Opened**: a sealed corner whose point no other wall reaches is open to the
+  rooms behind it.
+- **Whose it is**: a corner taken or opened goes to one of the two rooms that
+  share a side with the one that lost it: to a dead end, or else to the first of
+  them clockwise. So a room's floor is always one piece.
 - **Gone**: the halves of the walls around a taken or an opened corner, and the
   half of a wall that would be left with a free end. A point with no wall left
   loses its pillar.
@@ -65,8 +67,12 @@ All built, with their tests, and looked at on twenty-six floors.
    went to: the offer on the wall, the owned floor's mark, the map's border, the
    room a player is told they are in.
 6. **Signs** — in every dead end the sign hangs on the wall just inside the
-   entrance, never on a post. Sold rooms' signs move with it: the place kept in
-   the ledger still loads but is no longer read.
+   entrance, never on a post. In a room with more ways in it hangs on a slanted
+   wall where the straight one by the entrance is gone, and on a post only where
+   the room has no wall at all. Sold rooms' signs move with it: the place kept
+   in the ledger still loads but is no longer read. Of the rooms one player
+   bought that open into one another, only the last, by the way in, says whose
+   they are.
 7. **Furniture and happenings** — nothing stands in a cut corner or hangs on a
    half wall that is gone; what crosses a room keeps clear of the slants.
 8. **Light and patterns** — a room's light stops at the slant, corner shading

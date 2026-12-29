@@ -16,6 +16,7 @@ export {
   type Setting,
   settingOf,
   squareWalls,
+  type WallsIn,
   wallsIn,
 } from './model/setting';
 export { type RolledTraits, traits } from './model/traits';

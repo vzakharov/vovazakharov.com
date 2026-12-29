@@ -8,6 +8,7 @@ export {
   NOTHING_KNOWN,
   type RoomsInView,
   type Selling,
+  type WithSigns,
 } from './ui/cube-mesh';
 export { cctvQuadsIn, type Heard } from './ui/going-on';
 export {

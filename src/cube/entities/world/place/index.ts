@@ -33,3 +33,4 @@ export {
 } from './model/sale';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
 export { HOLE_SIDE } from './model/slab';
+export { pastGaps } from './model/wayside';
