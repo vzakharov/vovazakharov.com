@@ -39,7 +39,13 @@ hashing. Where that quarter is a cut corner, the hole is in the room's opposite
 quarter, or the first whole one after it. The map draws the slants by the rule
 alone, so it gives nothing away.
 
+**The way back.** The repository variable `CUBE_SLANTS` set to `off`, and a
+deploy, make every wall straight again and put the holes back under their old
+corners. The "for sale" sign by the entrance is the one thing that stays.
+
 ## Steps
+
+Built, with their tests: 1 to 8. Left: 9, then 10.
 
 1. **The model** — `entities/world/wall/model/`: `slant.ts` (which rooms are
    cut, what each corner of a room is, which half walls stand, which points are

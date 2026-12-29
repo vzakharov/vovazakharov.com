@@ -1,15 +1,30 @@
 Proposed squash body:
 
 ```
-The cube changes while people are in it, and designing a change to its
-maze raised the question of whether rooms already bought should keep
-their old shape. They should not: that things break is part of what the
-game is, so nothing in the world is held back for its owner.
+The cube's maze is full of staircases: rooms that turn left, then right,
+then left again. On the map such a run reads as one diagonal way, and
+walked through it was a string of corners. Its walls now slant, from the
+middle of one wall to the middle of the next, so the run is one corridor
+aslant.
 
-The rules for the cube's world now open with that one. A change to the
-world reaches every room at once, bought ones included. The rule stops
-at the world: a page still loads every entry the ledger holds, however
-old.
+Which walls slant follows from the maze alone, a few rooms at a time, so
+every player and the server see the same ones, and none is added for
+looks. A corner cut off goes to the corridor, or to the room behind it
+where nothing else shuts it in; half walls left with a free end are
+gone, and a corner shut in on all sides stays shut. Sight, light, the
+floors' patterns, collisions, thrown things, beings' ways, furniture,
+happenings and the map all keep to the slants. A floor's hole never lies
+under one: it is then in the opposite quarter of its room.
+
+Rooms change shape under their owners, for that things break is part of
+the game, and it is now the first rule of the cube's world: a change
+reaches every room at once, bought ones included, while a page still
+loads every entry the ledger holds. A dead end stays for sale with a
+bite taken out of it, at the same price, and its sign hangs on the wall
+just inside the way in rather than on a post.
+
+The repository variable CUBE_SLANTS set to `off`, and a deploy, make
+every wall straight again; only the signs stay where they moved.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
