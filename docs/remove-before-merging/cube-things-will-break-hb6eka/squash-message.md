@@ -14,8 +14,8 @@ of the one bought first, or while neither is, of a dead end. Half walls
 left with a free end are gone, and a corner shut in on all sides stays
 shut. Sight, light, the floors' patterns, collisions, thrown things,
 beings' ways, furniture, happenings and the map all keep to the slants.
-A floor's hole never lies under one: it is then in the opposite quarter
-of its room.
+A floor's hole never lies under one: it is then in another quarter of
+its room, most often the opposite one.
 
 Rooms change shape under their owners, for that things break is part of
 the game, and it is now the first rule of the cube's world: a change
