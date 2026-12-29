@@ -3,7 +3,7 @@ import './page.css';
 
 import { restroomTime } from '@/cube/entities/world';
 
-import { type Night, nightsFrom, SHOWN, type Waking } from './nights';
+import { type Night, nightsFrom, shownSchema, type Waking } from './nights';
 
 const HOUR_MS = 3_600_000;
 /** How many hours the strips show, and how many nights the tables do. */
@@ -15,7 +15,7 @@ function byId(id: string): HTMLElement {
   return element;
 }
 
-const { stirs, host, wakings } = SHOWN.parse(
+const { stirs, host, wakings } = shownSchema.parse(
   JSON.parse(byId('shown').textContent),
 );
 

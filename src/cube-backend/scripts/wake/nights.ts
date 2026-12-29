@@ -9,7 +9,7 @@ import {
 } from '@/cube/entities/world';
 
 /** One creature as the page shows it: how its restroom's clock runs, its drawing's picture beside the page, and the address that puts one before it. */
-const WAKING = z.object({
+const wakingSchema = z.object({
   name: z.string(),
   whatItIs: z.string(),
   restroom: z.string(),
@@ -22,16 +22,16 @@ const WAKING = z.object({
   link: z.url(),
 });
 
-export type Waking = z.infer<typeof WAKING>;
+export type Waking = z.infer<typeof wakingSchema>;
 
 /** What the page is built with: how many hours of its clock before nightfall a drawing `stirs`, the host its links lead to, and the creatures. */
-export const SHOWN = z.object({
+export const shownSchema = z.object({
   stirs: z.number(),
   host: z.string(),
-  wakings: z.array(WAKING),
+  wakings: z.array(wakingSchema),
 });
 
-export type Shown = z.infer<typeof SHOWN>;
+export type Shown = z.infer<typeof shownSchema>;
 
 /** A night of a creature's, in milliseconds since the epoch: when its drawing stirs, when it is out, and when it is back on the paper. */
 export type Night = { stirsAt: number; outAt: number; backAt: number };
