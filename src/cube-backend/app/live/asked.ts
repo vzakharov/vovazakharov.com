@@ -63,13 +63,8 @@ export const ledgerOf =
     (await asked(namespace, ray, LEDGER_PATH)).text();
 
 /**
-<<<<<<< HEAD
- * The drawing in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of a `Drawing`, `null` where none hangs.
-=======
  * What is drawn in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of `STROKES`, `null` where there is nothing to show.
->>>>>>> origin/main
+ * the JSON of a `Drawing`, `null` where there is nothing to show.
  */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>

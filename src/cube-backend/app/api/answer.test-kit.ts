@@ -89,11 +89,6 @@ export function worker({ isPreview = false } = {}) {
       },
     );
   const signIn = async (key: string) =>
-<<<<<<< HEAD
     sessionSchema.parse(await (await call('/session', { token, key })).json());
-  return { records, call, signIn, lines, forgotten, away, resets };
-=======
-    SESSION.parse(await (await call('/session', { token, key })).json());
   return { records, call, signIn, lines, forgotten, tended, away, resets };
->>>>>>> origin/main
 }

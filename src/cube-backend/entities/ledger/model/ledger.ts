@@ -214,12 +214,8 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     /** What is drawn in the restroom of key `room` for anybody to see, null where nothing is. */
     drawnIn: (room: string): Drawing | null => {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
-<<<<<<< HEAD
-      return row === undefined ? null : strokesSchema.parse(row.strokes);
-=======
       if (row === undefined || pinnedIn(room)?.fate === 'hidden') return null;
-      return STROKES.parse(row.redrawn ?? row.strokes);
->>>>>>> origin/main
+      return strokesSchema.parse(row.redrawn ?? row.strokes);
     },
 
     /** Drops the drawing in the restroom of key `room`. */

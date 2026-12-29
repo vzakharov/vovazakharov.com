@@ -48,11 +48,7 @@ export type Answering = Serving & {
   googleSecret: string | null;
   /** The whole ledger, as the JSON `entriesSchema` reads. */
   ledger: () => Promise<string>;
-<<<<<<< HEAD
-  /** The drawing in the restroom of a room key, as the JSON of a `Drawing`, `null` where none hangs. */
-=======
-  /** What is drawn in the restroom of a room key, as the JSON of `STROKES`, `null` where there is nothing to show. */
->>>>>>> origin/main
+  /** What is drawn in the restroom of a room key, as the JSON of a `Drawing`, `null` where there is nothing to show. */
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;
@@ -63,7 +59,7 @@ export type Answering = Serving & {
   now: Date;
 };
 
-const TEND_REQUEST = z.object({ token: z.string() });
+const tendRequestSchema = z.object({ token: z.string() });
 
 /** The pages that may call the Worker from a browser. */
 export const ORIGINS = new Set([
@@ -201,7 +197,7 @@ const drawing = async (
  * 409 where it was changed since that was signed, or has been done already.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
-  const { token } = TEND_REQUEST.parse(await request.json());
+  const { token } = tendRequestSchema.parse(await request.json());
   const tending = await tendingIn(context.secret, token, context.now);
   if (tending === null) throw new UnverifiedError('Not signed, or too late');
   const isDone = await context.tend(tending);

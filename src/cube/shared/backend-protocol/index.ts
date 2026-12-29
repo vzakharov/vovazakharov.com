@@ -18,12 +18,8 @@ export {
   type PenKind,
   pointsIn,
   type Stroke,
-<<<<<<< HEAD
   strokesSchema,
-=======
-  STROKES,
   type Tended,
->>>>>>> origin/main
 } from './drawing';
 export {
   type CarriedPen,
@@ -73,7 +69,7 @@ export {
   PRESENCE_SOCKET,
   presenceSchema,
   type Pushed,
-  ROOM_KEY,
+  roomKeySchema,
   SCREAM_CARRIES,
   wayThroughSchema,
 } from './presence';

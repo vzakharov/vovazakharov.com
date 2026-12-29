@@ -22,15 +22,11 @@ import { planted, type Setting } from '@/cube/entities/world';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { TENDING } from '@/cube-backend/shared/tending';
+import { tendingSchema } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-<<<<<<< HEAD
-import { FORGOTTEN_PATH, forgottenSchema, PREVIEW } from './asked';
-=======
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW, TENDED_PATH } from './asked';
->>>>>>> origin/main
+import { FORGOTTEN_PATH, forgottenSchema, PREVIEW, TENDED_PATH } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -130,7 +126,9 @@ export class LiveCube {
     if (pathname === DRAWING_PATH)
       return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === TENDED_PATH)
-      return Response.json(world.tend(TENDING.parse(await request.json())));
+      return Response.json(
+        world.tend(tendingSchema.parse(await request.json())),
+      );
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = forgottenSchema.parse(await request.json());
       world.forget(marks, account);

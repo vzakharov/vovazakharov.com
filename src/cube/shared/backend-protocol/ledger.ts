@@ -2,17 +2,10 @@ import { z } from 'zod';
 
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
-<<<<<<< HEAD
-import { withInkSchema } from './drawing';
+import { tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
 import { bytes32Schema, type Unnumbered } from './wire';
-=======
-import { TENDED, WITH_INK } from './drawing';
-import { ROOM_KEY } from './presence';
-import { MACHINE, SEED, SENTENCE } from './seat';
-import { BYTES_32, type Unnumbered } from './wire';
->>>>>>> origin/main
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -145,14 +138,9 @@ export const entrySchema = z.discriminatedUnion('about', [
     beat: beatSchema,
     receipt: receiptSchema,
   }),
-<<<<<<< HEAD
   ofRoomSchema.extend({ about: z.literal('pen'), receipt: receiptSchema }),
   ofRoomSchema.extend({
-=======
-  OF_ROOM.extend({ about: z.literal('pen'), receipt: RECEIPT }),
-  OF_ROOM.extend({
-    ...TENDED.shape,
->>>>>>> origin/main
+    ...tendedSchema.shape,
     about: z.literal('drawing'),
     receipt: receiptSchema,
     reserved: cublesSchema,
