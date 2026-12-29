@@ -1,11 +1,13 @@
 /**
- * The file walk and import resolution the import-graph scripts share, so no two
- * of them disagree on where an import lands. Every path is relative to the
- * working directory, which is the repository root or a test's tree.
+ * The file walk, import parser and import resolution the import-graph scripts
+ * share, so no two of them disagree on what a file imports or where an import
+ * lands. Every path is relative to the working directory, which is the
+ * repository root or a test's tree.
  */
 
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 
 export const SOURCE = /\.tsx?$/;
 
@@ -49,10 +51,80 @@ export function resolveImport(
   return undefined;
 }
 
-/** The source file a resolved path loads, if it exists. */
-export function sourceFile(base: string): string | undefined {
+/** Every path that would answer an import of `base`, the one that wins first. */
+export function importCandidates(base: string): string[] {
   const stem = base.replace(SOURCE, '');
-  return [base, `${stem}.ts`, `${stem}.tsx`, path.join(stem, 'index.ts')].find(
+  return [base, `${stem}.ts`, `${stem}.tsx`, path.join(stem, 'index.ts')];
+}
+
+/** The source file a resolved path loads, if it exists. */
+export const sourceFile = (base: string): string | undefined =>
+  importCandidates(base).find(
     (candidate) => SOURCE.test(candidate) && existsSync(candidate),
   );
+
+type ParsedModule = {
+  /** The directive prologue: `use client` and its like. */
+  directives: string[];
+  /** What it loads when it runs, as written: a type-only import is erased. */
+  specifiers: string[];
+  /** Whether some `import()` names its module by an expression. */
+  computedImport: boolean;
+};
+
+const parsed = new Map<string, ParsedModule>();
+
+/** Reads a TypeScript or JavaScript file's directives and imports, once. */
+export function parseModule(file: string): ParsedModule {
+  const cached = parsed.get(file);
+  if (cached !== undefined) return cached;
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const directives: string[] = [];
+  for (const statement of source.statements) {
+    if (
+      !ts.isExpressionStatement(statement) ||
+      !ts.isStringLiteral(statement.expression)
+    ) {
+      break;
+    }
+    directives.push(statement.expression.text);
+  }
+  const specifiers: string[] = [];
+  for (const statement of source.statements) {
+    const value = ts.isImportDeclaration(statement)
+      ? statement.importClause?.isTypeOnly !== true
+      : ts.isExportDeclaration(statement) && !statement.isTypeOnly;
+    const specifier =
+      ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)
+        ? statement.moduleSpecifier
+        : undefined;
+    if (value && specifier !== undefined && ts.isStringLiteral(specifier)) {
+      specifiers.push(specifier.text);
+    }
+  }
+  let computedImport = false;
+  const findDynamic = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
+    ) {
+      const [argument] = node.arguments;
+      if (argument !== undefined && ts.isStringLiteralLike(argument)) {
+        specifiers.push(argument.text);
+      } else {
+        computedImport = true;
+      }
+    }
+    ts.forEachChild(node, findDynamic);
+  };
+  findDynamic(source);
+
+  const result = { directives, specifiers, computedImport };
+  parsed.set(file, result);
+  return result;
 }

@@ -123,6 +123,7 @@
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
     "gray-matter": "^4.0.3",
+    "hast-util-from-html": "^2.1.0",
     "hast-util-to-html": "9.0.5",
     "hast-util-to-jsx-runtime": "^2.3.6",
     "lucide-react": "^0.554.0",

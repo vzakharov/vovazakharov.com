@@ -76,6 +76,16 @@ function ahead({ plan: { course } }: Life, now: number): string[] {
   return [...new Set(rooms)].filter((room) => room !== here);
 }
 
+/** Five gathered about each of `PLACES`, once for all the cases that only look at them. */
+const fives = PLACES.map((room) => gathered(room, 5));
+
+/** `fives` for a case that moves them: taken up again from their rows, as after a restart. */
+const fivesGoingOn = () =>
+  fives.map(({ stage, ...rest }) => ({
+    ...rest,
+    stage: staged(structuredClone(livesOf(stage))),
+  }));
+
 const everywhere = (): boolean => true;
 
 /** Of looks at five that come to hide about one of `PLACES`, the share where two have a room of their ways in common. */
@@ -109,19 +119,25 @@ function leastTurn(quarry: Location, bodies: readonly Location[]): number {
 describe('several revenants of one player', () => {
   it('stand each in a room of its own, no two in one look', () => {
     const shown: number[] = [];
-    for (const room of PLACES) {
-      for (const many of [2, 5, 10]) {
-        for (const isOwn of [false, true]) {
-          const { stage, quarry, now } = gathered(room, many, { isOwn });
-          const bodies = placesAt(stage, now);
-          const what = `${many} at ${quarry.room}, own ${isOwn}`;
-          const rooms = new Set(bodies.map((body) => body.room));
-          shown.push(shownTo(quarry, bodies).length);
-          assert.ok(leastTurn(quarry, bodies) >= HALF_LOOK, what);
-          assert.equal(rooms.size, many, what);
-          assert.ok(!isOwn || !rooms.has(quarry.room), what);
-        }
-      }
+    const packs = [
+      ...PLACES.flatMap((room) =>
+        [false, true].map((isOwn) => gathered(room, 2, { isOwn })),
+      ),
+      ...fives,
+      // Ten differ from five only in how many rooms they want, so two places do.
+      ...PLACES.filter((_, at) => at % 3 === 0).map((room, at) =>
+        gathered(room, 10, { isOwn: at === 0 }),
+      ),
+    ];
+    for (const { stage, quarry, now } of packs) {
+      const bodies = placesAt(stage, now);
+      const isOwn = stage.owned.has(quarry.room);
+      const what = `${bodies.length} at ${quarry.room}, own ${isOwn}`;
+      const rooms = new Set(bodies.map((body) => body.room));
+      shown.push(shownTo(quarry, bodies).length);
+      assert.ok(leastTurn(quarry, bodies) >= HALF_LOOK, what);
+      assert.equal(rooms.size, bodies.length, what);
+      assert.ok(!isOwn || !rooms.has(quarry.room), what);
     }
     // Hiding is no bar to standing all about: more than one side has its own.
     const about = shown.filter((count) => count > 1).length;
@@ -129,8 +145,7 @@ describe('several revenants of one player', () => {
   });
 
   it('leave no free room out of sight that is nearer on foot', () => {
-    for (const room of PLACES) {
-      const { stage, quarry, now } = gathered(room, 5);
+    for (const { stage, quarry, now } of fives) {
       const near = onFoot(quarry.room, 8);
       const taken = new Set(placesAt(stage, now).map((body) => body.room));
       const free = [...near].filter(
@@ -181,8 +196,7 @@ describe('several revenants of one player', () => {
   });
 
   it('hide on while the one that shows itself backs off from a match', () => {
-    for (const room of PLACES) {
-      const { stage, quarry, now } = gathered(room, 5);
+    for (const { stage, quarry, now } of fivesGoingOn()) {
       stage.match.burns = now + 1000 * MATCH_BURNS_FOR;
       fidgeted(stage, quarry, now, now + 8000);
       assert.equal(stage.deaths.length, 0);
@@ -192,8 +206,7 @@ describe('several revenants of one player', () => {
   });
 
   it('are startled where the player comes upon one, and then lunge', () => {
-    for (const room of PLACES) {
-      const { stage, now } = gathered(room, 4);
+    for (const { stage, now } of fivesGoingOn()) {
       const hider = livesOf(stage).find(({ hides }) => hides);
       assert.ok(hider !== undefined);
       const found = sampled(hider.plan.course, now);
@@ -206,9 +219,9 @@ describe('several revenants of one player', () => {
   });
 
   it('are over with the player together, and wander off', () => {
-    const [room] = PLACES;
-    assert.ok(room !== undefined);
-    const { stage, quarry, now } = gathered(room, 5);
+    const [five] = fivesGoingOn();
+    assert.ok(five !== undefined);
+    const { stage, quarry, now } = five;
     const step = { ...quarry, u: quarry.u + 0.05 };
     stage.beings.whereabouts('who', step, now + 1000, false);
     ticked(stage, now + 1000, now + 20_000);

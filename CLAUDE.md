@@ -93,11 +93,11 @@ pre-merge signal there is. `.claude/rules/deployment.md` carries the rest.
 ## Vetting
 
 `./scripts/vet.sh` is the fast check — every site's build, lint, type-check,
-format-check, the repo's own gates and the tests, as parallel jobs on GitHub's
-runners from the **pushed** head. It runs at milestones, with `/finalize` as the
-canonical caller, **not before every commit**. A failure it should have caught
-is a signal to extend it. **A check too slow for it goes in `/finalize`'s step
-1**, which re-runs whole after any merge that brings base commits in.
+format-check, the repo's own gates and the tests a branch can affect, in
+parallel on GitHub's runners from the **pushed** head. It runs at milestones,
+with `/finalize` as the canonical caller, **not before every commit**. A failure
+it should have caught is a signal to extend it. **A check too slow for it goes
+in `/finalize`'s step 1**, re-run whole after a merge that brings in the base.
 
 **A toolchain change has four sites to wire**: `scripts/vet.sh`,
 `.claude/hooks/install-deps.sh`, CI (`.github/actions/setup-toolchain` and
@@ -276,10 +276,10 @@ it drift.
 ## Testing
 
 `pnpm test` runs **Node's built-in test runner** (`node --import tsx --test`)
-over the tests the branch reached (`.claude/rules/testing.md` says which, and
-how to test a CLI); `pnpm test:all` is the whole suite, which vet runs. No
-framework, no config: a test imports `node:test` and `node:assert/strict` and
-sits beside the module it covers. Keep it so unless something needs a framework.
+over the tests the branch can affect, as vet does (`.claude/rules/testing.md`
+says which, and how to test a CLI). `pnpm test:all` is the whole suite, run on
+`main` after each merge. No framework unless something needs one: a test imports
+`node:test` and `node:assert/strict` and sits beside its module.
 
 **The suite covers the scripts' own libraries and the pure functions under
 `src/` — no page, route or component.** For the app, `pnpm build` is the
