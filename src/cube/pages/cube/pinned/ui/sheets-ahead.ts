@@ -1,4 +1,5 @@
-import { openAsking } from './asked-worker';
+import { openAsking } from '@/cube/shared/web-worker';
+
 import { paintSheet, type SheetLevels, type SheetPinned } from './pinned-sheet';
 import type { SheetsAhead } from './sheets-ahead-protocol';
 

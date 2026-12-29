@@ -28,21 +28,12 @@ import {
 import {
   build,
   type Building,
-  cctvQuadsIn,
   type Mesh,
   type Meshed,
   type RoomsInView,
-<<<<<<< HEAD:src/cube/pages/cube/ui/portal-view.ts
-} from './cube-mesh';
-import { turningIn } from './going-on';
-import { readyAhead } from './maze-ahead';
-import type { Through } from './portal-pass';
-import type { Renderer } from './renderer';
-import type { WithVisitors } from './visitors';
-=======
+  turningIn,
 } from '../../../room';
 import type { WithVisitors } from '../../contract';
->>>>>>> origin/main:src/cube/pages/cube/scene/view/ui/portal-view.ts
 
 /** What the rooms through a portal door are built by and uploaded to. */
 type Showing = Building & {

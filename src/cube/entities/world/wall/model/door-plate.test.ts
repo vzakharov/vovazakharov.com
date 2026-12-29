@@ -10,14 +10,7 @@ import { maze } from '../../maze';
 import { isInnerWall, minus, roomKey } from '../../room';
 import { restroomPlate } from './door';
 import { planted } from './planted';
-<<<<<<< HEAD:src/cube/entities/world/model/door-plate.test.ts
-import { minus } from './quad';
 import { restroomsFrom } from './restroom';
-import { roomKey } from './room';
-import { isInnerWall } from './wall-frame';
-=======
-import { restroomsOf } from './restroom';
->>>>>>> origin/main:src/cube/entities/world/wall/model/door-plate.test.ts
 
 const rolled = maze(planted);
 

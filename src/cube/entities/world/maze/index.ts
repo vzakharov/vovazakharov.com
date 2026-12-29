@@ -11,6 +11,7 @@ export { type Arm, cellsAt, type Edge } from './model/maze-arms';
 export type { GridSquare } from './model/maze-bends';
 export {
   DEEPEST_FLOOR,
+  depthOf,
   drawBelow,
   type Sown,
   sownSchema,

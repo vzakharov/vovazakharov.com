@@ -71,7 +71,14 @@ export {
   wayThrough,
 } from './model/portal';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { type Restroom, restroomBy, restroomsOf } from './model/restroom';
+export { type Restroom, restroomsFrom } from './model/restroom';
+export {
+  DAY_HOURS,
+  type RestroomPace,
+  restroomPace,
+  restroomTime,
+  whenItSays,
+} from './model/restroom-time';
 export {
   opens,
   parent,

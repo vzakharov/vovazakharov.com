@@ -12,17 +12,10 @@ import type {
 import type { Firelight } from '@/cube/features/happenings';
 import type { HeldSheet } from '@/cube/features/player';
 
-<<<<<<< HEAD:src/cube/pages/cube/lib/play.ts
-import type { WithDrawing } from './drawings';
-import type { MatchesPrompt } from './matches-prompt';
-import type { OutsideLens } from './outside-lens';
-import type { StagedPin } from './staged-pin';
-import type { HandLit } from './uniforms';
-=======
 import type { HandLit, OutsideLens } from '../../lens';
 import type { MatchesPrompt } from '../../matches';
 import type { WithDrawing } from '../../paper';
->>>>>>> origin/main:src/cube/pages/cube/start/lib/play.ts
+import type { StagedPin } from '../../pinned';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
 export const PLAY_QUERY = 'play';

@@ -1,19 +1,9 @@
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
-<<<<<<< HEAD:src/cube/entities/world/model/restroom.ts
-import { isPassable } from './doorways';
-import type { RolledMaze } from './maze';
-import { portalAt } from './portals';
-import {
-=======
-import { roomsAcross } from '@/cube/shared/lib/room-shape';
-
 import { isPassable, type RolledMaze } from '../../maze';
 import { portalAt } from '../../portal';
 import {
-  type Cell,
   type DoorWall,
->>>>>>> origin/main:src/cube/entities/world/wall/model/restroom.ts
   type InRoomOf,
   isRoom,
   isSameWall,

@@ -3,6 +3,7 @@
  * order asked: the kinds of a square of rooms' walls, or what the rooms seen
  * from one hold.
  */
+import { answerWith } from '@/cube/shared/web-worker';
 import { maze, roomKey, sight, wallsToTell } from '@/cube/entities/world';
 import { plantedWalls } from '@/cube/features/player';
 
@@ -16,7 +17,6 @@ import type {
   SquareAsked,
   ViewAsked,
 } from './maze-ahead-protocol';
-import { answerWith } from './worker-answers';
 
 function squareLaid({ n, at, ...world }: SquareAsked): LaidAhead {
   const rolled = maze(world);

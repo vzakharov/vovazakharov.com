@@ -4,14 +4,9 @@ import type { Badge } from '@/cube/features/happenings';
 import { floorsIn, type Scenery } from '../../mesh';
 import type { Stage } from '../../painter';
 import type { DrawingOf } from '../../paper';
+import { openSheets } from '../../pinned';
 import type { Mesh, Meshed } from './cube-mesh';
-<<<<<<< HEAD:src/cube/pages/cube/ui/performed.ts
 import { type Bearing, goingOn, type Heard, type Moment } from './going-on';
-import type { Stage } from './stage';
-import { openSheets } from './twitching-sheets';
-=======
-import { type Bearing, goingOn, type Heard } from './going-on';
->>>>>>> origin/main:src/cube/pages/cube/room/ui/performed.ts
 
 /** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
 export type Played = Meshed & { lenses: ReadonlySet<number> };

@@ -7,16 +7,15 @@ import {
   type RestroomClock,
 } from '@/cube/features/decor';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/pinned-board.ts
-import type { DrawingOf } from '../lib/drawings';
-import type { Scenery } from '../lib/mesh';
-import { sheetId, twitchAt, UNSTIRRED } from '../lib/twitch';
-import type { HungBoards } from './board-textures';
-import type { SheetHanging, Sheets } from './twitching-sheets';
-=======
-import type { Boards, HungBoards, Scenery } from '../../mesh';
-import { type DrawingOf, drawInk, drawSheet } from '../../paper';
->>>>>>> origin/main:src/cube/pages/cube/boards/ui/pinned-board.ts
+import type { HungBoards, Scenery } from '../../mesh';
+import type { DrawingOf } from '../../paper';
+import {
+  type SheetHanging,
+  sheetId,
+  type Sheets,
+  twitchAt,
+  UNSTIRRED,
+} from '../../pinned';
 
 const NONE_PINNED: HungBoards = { key: '', boards: [] };
 

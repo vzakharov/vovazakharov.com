@@ -119,7 +119,6 @@ items:
     box: [12938, 8690, 380, purple]
     icon: 🔢
     text: 'Rooms get their letters along one line that winds through the whole floor, B, C, D and so on, so DEX and DEZ are close. Two neighbours can still have very different letters. That told you where a border ran while borders were straight; the bent maze’s borders leave the line, so now it tells you nothing'
-    fresh: true
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]

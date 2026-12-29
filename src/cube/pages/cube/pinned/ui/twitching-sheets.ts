@@ -1,7 +1,7 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
+import type { Boards, Pictured } from '../../mesh';
 import { jerked, type Twitch } from '../lib/twitch';
-import type { Boards, Pictured } from './board-textures';
 import {
   DRAWN_TO,
   paintSheet,

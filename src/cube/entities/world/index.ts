@@ -29,6 +29,7 @@ export {
   CELL_SIDE,
   cellsAt,
   DEEPEST_FLOOR,
+  depthOf,
   distinctSquares,
   type Edge,
   type GridSquare,
@@ -53,162 +54,6 @@ export {
   type Eastward,
   endsOf,
   eyeInFrame,
-<<<<<<< HEAD
-  offTo,
-  type Placed,
-  placed,
-} from './model/frame';
-export { faces, HOLE_SIDE } from './model/geometry';
-export { grippingHand, handAxes, type WhichHand } from './model/grip';
-export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
-export {
-  BALL_AT,
-  HAND_LOOSE,
-  HAND_PINCH,
-  type HandPose,
-  heldBetween,
-  OVER_BALL,
-  PRESSING,
-} from './model/hand-shape';
-export { firstPortal, hintFacets, hintsSeen } from './model/hint';
-export {
-  floorsOf,
-  fromHole,
-  holeMiddle,
-  type HoleOf,
-  holeQuarter,
-  holesOf,
-  type InQuarter,
-  type Quarter,
-  under,
-  type World,
-} from './model/hole';
-export { jumpOdds } from './model/jump-odds';
-export { isLanding, landingsSeen } from './model/landing';
-export { loft } from './model/loft';
-export {
-  burningAt,
-  MATCH,
-  type MatchAt,
-  matchAt,
-  matchQuads,
-} from './model/match';
-export { type Drawn, MATCHBOX, matchboxQuads } from './model/matchbox';
-export { maze, type RolledMaze } from './model/maze';
-export { type Arm, cellsAt, type Edge } from './model/maze-arms';
-export type { GridSquare } from './model/maze-bends';
-export { DEEPEST_FLOOR, depthOf, type Sown } from './model/maze-dice';
-export { CELL_SIDE } from './model/maze-lens';
-export {
-  alongOf,
-  OPENINGS,
-  type Way,
-  wayAcross,
-  wayWithin,
-} from './model/maze-ways';
-export {
-  boardFacets,
-  type BoardShape,
-  type Hung,
-  type HungFlat,
-  type SignMount,
-} from './model/mount';
-export { ownPen, ownSheet } from './model/own';
-export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
-export { PEN_SHAPES } from './model/pen-build';
-export { FIRST_PEN, inkOf } from './model/pen-ink';
-export { pillQuads } from './model/pill';
-export { plant } from './model/plant';
-export { planted, plantedWord } from './model/planted';
-export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
-export {
-  type Beyond,
-  beyondOf,
-  carried,
-  farSideOf,
-  isBeyond,
-  isPortal,
-  maintenanceOf,
-  pastDoorway,
-  roomBeyond,
-  wayThrough,
-} from './model/portal';
-export { hasPortals, PORTALS } from './model/portal-counts';
-export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
-export { portalLaw, portalsOf, squaresLedTo } from './model/portals';
-export type {
-  EyeRaised,
-  Gazing,
-  GroundPose,
-  Heading,
-  InRoom,
-  Located,
-  Pose,
-  Posed,
-  Spotted,
-  Standing,
-  Stationed,
-  ThingAt,
-  WallMounted,
-} from './model/pose';
-export {
-  BOX_IN_MATCHES,
-  type Levy,
-  priceOf,
-  type Purchase,
-  taxOf,
-} from './model/price';
-export {
-  blended,
-  box,
-  face,
-  type Facet,
-  facet,
-  forward,
-  minus,
-  plus,
-  type Quad,
-  squared,
-  UP,
-  type WithQuads,
-} from './model/quad';
-export { type Restroom, restroomsFrom } from './model/restroom';
-export {
-  DAY_HOURS,
-  type RestroomPace,
-  restroomPace,
-  restroomTime,
-  whenItSays,
-} from './model/restroom-time';
-export {
-  type Cell,
-  type Floored,
-  type InRoomOf,
-  isRoom,
-  type Room,
-  roomAt,
-  roomKey,
-  type Sided,
-  type Step,
-  stepped,
-  STEPS,
-} from './model/room';
-export { calledAs, roomNumber } from './model/room-number';
-export {
-  opens,
-  parent,
-  ringsFrom,
-  seenFrom,
-  type Sight,
-  sight,
-  slabRooms,
-  straightSteps,
-  type View,
-  withBelow,
-} from './model/rooms';
-export {
-  endsOf,
-=======
   faces,
   firstPortal,
   hintFacets,
@@ -219,7 +64,6 @@ export {
   inPlace,
   type InSetting,
   isLanding,
->>>>>>> origin/main
   isSold,
   isViewers,
   landingsSeen,
@@ -350,6 +194,7 @@ export {
   type Beyond,
   beyondOf,
   carried,
+  DAY_HOURS,
   decodeAddress,
   type Doored,
   doorFrame,
@@ -390,8 +235,10 @@ export {
   portalsNear,
   type Quarter,
   type Restroom,
-  restroomBy,
-  restroomsOf,
+  type RestroomPace,
+  restroomPace,
+  restroomsFrom,
+  restroomTime,
   ringsFrom,
   roomBeyond,
   seenFrom,
@@ -409,6 +256,7 @@ export {
   wayAcross,
   wayThrough,
   wayWithin,
+  whenItSays,
   withBelow,
   withOpen,
   type World,

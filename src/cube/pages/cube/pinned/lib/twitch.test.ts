@@ -10,7 +10,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import type { RestroomPace } from '@/cube/entities/world';
 
-import { waveIn } from './ink.test-kit';
+import { waveIn } from '../../paper/index.test-only';
 import { firstOf, jerked, type Twitch, twitchAt } from './twitch';
 
 const SHEET = '3:1:-2/7';

@@ -17,6 +17,7 @@ export {
 } from './lens';
 export { centreOf, seatAt } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
+export { firstOf, sheetId, twitchAt } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,
@@ -24,11 +25,4 @@ export {
   PLAY_HOOK,
   PLAY_INSTANT,
   PLAY_QUERY,
-<<<<<<< HEAD
-} from './lib/play';
-export { centreOf, seatAt } from './lib/seat';
-export { shaderOf } from './lib/shader';
-export { firstOf, sheetId, twitchAt } from './lib/twitch';
-=======
 } from './start';
->>>>>>> origin/main

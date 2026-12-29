@@ -13,7 +13,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { drawnWhen, type Pinned } from '@/cube/entities/ledger';
 import { type RestroomPace, restroomTime } from '@/cube/entities/world';
 
-import { placesOf } from './ink-line';
+import { placesOf } from '../../paper';
 
 /** How many hours before its night, by its restroom's clock, a drawing first stirs. */
 const STIRS_BEFORE = 2;

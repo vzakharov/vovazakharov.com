@@ -1,4 +1,4 @@
-import { workerFailure } from '@/cube/shared/lib/worker-failure';
+import { workerFailure } from './worker-failure';
 
 /** What passes between a page and one of its workers: any question it is asked, and any answer. */
 export type Exchange = { question: unknown; answer: object };

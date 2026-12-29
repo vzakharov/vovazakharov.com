@@ -34,32 +34,13 @@ import {
   seenOutside,
   standsIn,
   viewProjection,
-<<<<<<< HEAD:src/cube/pages/cube/ui/cube-scene.ts
-} from '../lib/camera';
-import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
-import { litFrom } from '../lib/firelight';
-import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
-import { airAt } from '../lib/palette';
-import type { InsideSet, SheetInHands } from '../lib/play';
-import { widerOf } from '../lib/pushed-doors';
-import { shaderOf } from '../lib/shader';
-import { drawingsWith, worldWith } from '../lib/staged-pin';
-import type { HandLit } from '../lib/uniforms';
-import { isCovered } from './covered';
-import { build, NOTHING_KNOWN } from './cube-mesh';
-import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
-import { worldDrawings } from './drawn-in';
-import { fitCanvas } from './fit-canvas';
-import { heldOn } from './held-board';
-import { furnishRound, layAhead } from './maze-ahead';
-=======
 } from '../../../lens';
 import { furnishRound, layAhead, openPortalsNear } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { widerOf } from '../../../others';
 import { createRenderer, type Renderer } from '../../../painter';
 import { worldDrawings } from '../../../paper';
->>>>>>> origin/main:src/cube/pages/cube/scene/view/ui/cube-scene.ts
+import { drawingsWith, framesPainted, worldWith } from '../../../pinned';
 import {
   build,
   floorsFor,
@@ -74,13 +55,6 @@ import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';
 import { heldOn } from './held-board';
 import { createPortalView } from './portal-view';
-<<<<<<< HEAD:src/cube/pages/cube/ui/cube-scene.ts
-import { openPortalsNear } from './portals-near';
-import { keyedQuality } from './quality';
-import { createRenderer, type Renderer } from './renderer';
-import { framesPainted } from './twitching-sheets';
-=======
->>>>>>> origin/main:src/cube/pages/cube/scene/view/ui/cube-scene.ts
 
 /**
  * Draws the cube into `canvas` from `options.start`, every animation frame

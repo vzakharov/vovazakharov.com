@@ -1,5 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { openAsking } from '@/cube/shared/web-worker';
 import {
   type GridSquare,
   maze,
@@ -14,15 +15,8 @@ import {
 import { plantedWalls } from '@/cube/features/player';
 
 import { heldRooms, tellHeld } from '../lib/room-held';
-<<<<<<< HEAD:src/cube/pages/cube/ui/maze-ahead.ts
-import { roomsNext } from '../lib/rooms-about';
-import { squaresAbout } from '../lib/squares-about';
-import { openAsking } from './asked-worker';
-import type { MazeAhead } from './maze-ahead-protocol';
-=======
 import { roomsNext, squaresAbout } from '../lib/rooms-about';
-import type { LaidAhead, SquareAsked, ViewAsked } from './maze-ahead-protocol';
->>>>>>> origin/main:src/cube/pages/cube/maze/ui/maze-ahead.ts
+import type { MazeAhead } from './maze-ahead-protocol';
 
 const rolled = maze(planted);
 

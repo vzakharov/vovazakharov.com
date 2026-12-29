@@ -19,6 +19,7 @@ export {
   type BoardTextures,
   boardTexturesOn,
   type HungBoards,
+  type Pictured,
   type Texturing,
   type WithBoards,
 } from './ui/board-textures';
