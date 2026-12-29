@@ -105,7 +105,6 @@ export function charged(
   return null;
 }
 
-/** Has `account` have `cubles` more. */
 export function credited(
   { ledger, write }: Floor,
   account: string,

@@ -190,8 +190,9 @@ const PLATE_UP = [1.55, 1.62] as const;
 const GLYPH_INK = 0x22_24_28;
 
 /**
- * How big the `RESTROOM_SIGN` is on the number plate of a restroom's door, blank
- * on any other, in metres: so small that only one near the door makes it out.
+ * How big the `RESTROOM_SIGN` is on the number plate of a restroom's door,
+ * blank on any other, in metres: so small that only one near the door makes it
+ * out.
  */
 const GLYPH_SIDE = 0.06;
 
@@ -199,8 +200,7 @@ const GLYPH_SIDE = 0.06;
  * The leaf hung in `wall`'s doorway as `doorLook` has it, turned as `leaf` has
  * it, each quad in the frame of the room it stands in: painted wood with, on
  * each face, a chrome lever on its backplate by the free edge, a kick plate
- * and a number plate, a restroom's with the `RESTROOM_SIGN` on its
- * outer one.
+ * and a number plate, a restroom's with the `RESTROOM_SIGN` on its outer one.
  */
 export function doorLeaf(wall: DoorWall, leaf: Leaf): Quad[] {
   const { run, at, own } = wallFrame(wall);

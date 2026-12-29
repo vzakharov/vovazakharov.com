@@ -29,7 +29,7 @@ const hangs = (sheet: SheetUp, twitch = UNSTIRRED): SheetHanging => ({
   scenery: { data: new ArrayBuffer(0), ranges: [] },
 });
 
-/** A store of sheets whose pictures wait for `paint`: what was asked for, in turn, and how many are let go of. */
+/** A store of sheets whose pictures wait for `paint`: what is asked for and not painted yet, in turn, and what was let go of. */
 function sheetsBy() {
   const asked: Array<{ sheet: SheetPinned; done: () => void }> = [];
   const closed: SheetPinned[] = [];

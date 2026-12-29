@@ -69,7 +69,10 @@ export function openSheets(painted = paintAhead): Sheets {
     else letGo(levels);
   };
 
-  /** The pictures of `up`: it as it was drawn, those of `frames`, and no other. */
+  /**
+   * The pictures kept of `up`, it as it was drawn and those of `frames`: the
+   * missing are asked for, and all others let go of.
+   */
   const kept = (up: SheetUp, frames: Twitch['frames']): Pictures => {
     const pictures =
       sheets.get(up.id) ?? new Map<number | null, SheetLevels | null>();

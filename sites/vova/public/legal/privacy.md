@@ -26,7 +26,7 @@ What Google does with your sign-in is under [its own privacy policy](https://pol
 
 Your player ID is what the cube keeps your rooms and your cubles, its own play money, under. It is pseudonymous: it stands for you without naming you, and nothing in it leads back to your Google account.
 
-To recognize you when you sign in again, the server keeps an account record, filed under a code made from your Google account’s ID: fingerprints of your key and of any you retired, and whether the account is banned.
+To recognize you when you sign in again, the server keeps an account record, filed under a code made from your Google account’s ID: fingerprints of your key and of any that “Delete my data” retired, and whether the account is banned.
 
 ## What is public
 
@@ -34,9 +34,9 @@ The cube is one world for everybody, so what lasts in it is public under your pl
 
 Your body in the cube is public too, while you are there and after you leave, when it stays standing where you left it. If you are signed in, it wears a badge with your cube name, which is made up from your player ID and is also on the rooms you bought and beside your scores. Anybody who knows that name can find your player ID on the list, with everything under it. It stops there: nothing public leads from the ID to your real name, your email address or your Google account. To walk about with no name on you, stay signed out.
 
-A drawing you pin is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at new drawings and makes a creature after each one, which goes into the repository with a picture of your drawing. It is given nothing about you that isn’t public here. A drawing that is obscene, or gives away somebody’s real phone number or address, may be changed or hidden. The server then keeps the original and shows it to nobody.
+A drawing you pin is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at new drawings and makes a creature for the cube after each one, which goes into the repository with a picture of your drawing. It is given nothing about you that isn’t public here. A drawing that is obscene, or gives away somebody’s real phone number or address, may be changed or hidden. The server then keeps the original and shows it to nobody.
 
-The server also keeps a little about your ID that it doesn’t publish: when you were given cubles, when you last paid a tax, and what is going on with you in the game, such as a death you have yet to see.
+The server also keeps a little about your ID that it doesn’t publish: when you were given cubles, when you last paid the cube’s tax on teleporting, and what is going on with you in the game, such as a death you have yet to see.
 
 ## The arcade
 
@@ -52,7 +52,7 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 The site keeps your choice of light or dark theme in your browser. The cube and the arcade keep your map and settings there, the drawings you haven’t pinned, the place where you last stood, the games you played and your best scores. While you are signed in, they also keep your player ID, a session that lasts up to 30 days after your last visit, and the Google token that opens the cube’s folder in your Drive. Your map and settings are copied to that folder, and never to the cube’s server.
 
-Signing out removes the session and the token, and your map and settings once your Drive has them. The rest stays until you clear the site’s data in your browser.
+Signing out removes the session, the token and the place where you last stood, and your map and settings once your Drive has them. The rest stays until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -60,7 +60,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-“Delete my data” in the cube’s account window takes you out of the world: your cubles, your rooms, your scores, your drawings, the creatures made after them and your body. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, settings and drawings from that browser, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
+“Delete my data” in the cube’s account window takes you out of the world: your cubles, your rooms, your scores, your drawings, the creatures made after them and your body. It also deletes what the server kept about you without publishing it and the cube’s files in your Drive, cuts the cube off from your Google account, clears your map, your settings, your drawings and the place where you last stood from the browser you do it in, and signs you out everywhere. There is no getting any of it back, and your next sign-in starts you over with a new ID.
 
 What stays after that:
 

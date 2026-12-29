@@ -117,11 +117,11 @@ items:
     text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. The picture beside this keeps time with the voice, heave by heave'
   - id: restroom-ahead
     type: sticky
-    updated: [2026-12-29T10:00:02.000Z, agent:cube]
+    updated: [2026-12-29T10:15:00.000Z, agent:cube]
     fresh: true
     box: [12200, 17470, 380, green]
     icon: 🚪
-    text: 'A crowded drawing takes up to 1.3 seconds to paint. “Can we start painting before we see it?” said Vova, “just as we start opening the bathroom door”. A door opens in 0.9, so painting starts a room earlier, while you’re still on your way'
+    text: 'A crowded drawing takes up to 1.3 seconds to paint, longer than a door takes to open. “Can we start painting before we see it?” said Vova, so it starts a room earlier, while you’re still on your way'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T00:32:01.000Z, agent:cube]

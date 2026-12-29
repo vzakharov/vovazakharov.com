@@ -1,4 +1,3 @@
-/** A line across a shape: how far down it is, and where on it the shape starts and ends. */
 type Row = readonly [down: number, from: number, to: number];
 
 /**

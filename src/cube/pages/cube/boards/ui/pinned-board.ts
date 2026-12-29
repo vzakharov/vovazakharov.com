@@ -67,7 +67,6 @@ export function pinnedAt(
   });
   const beside = STEPS.map((step) => roomKey(stepped(pose, step)));
   return ({ world: { drawings }, epochMs, drawingOf }, sheets) => {
-    /** The sheet up in the restroom of key `key`, and whether it is retired. */
     const upIn = (key: string): (SheetUp & { isRetired: boolean }) | null => {
       const pinned = drawings.get(key);
       if (pinned === undefined || pinned.fate === 'hidden') return null;

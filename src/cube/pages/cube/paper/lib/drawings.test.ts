@@ -92,7 +92,7 @@ describe('openDrawings', () => {
     assert.equal(hung.get(ROOM), DRAWN);
   });
 
-  it("takes the player's own for that pinning's alone, and asks for another in its place", () => {
+  it("takes the player's own for that pinning alone, and asks for another in its place", () => {
     const { asked, hung, seen } = drawingsFrom();
     hung.set(ROOM, DRAWN);
     seen();
