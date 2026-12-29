@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 441,
+    "inputTokens": 498,
     "cacheWrite5mTokens": 555554,
-    "cacheWrite1hTokens": 1239120,
-    "cacheReadTokens": 50682981,
-    "outputTokens": 276372,
-    "thinkingTokens": 101445,
-    "responses": 230,
-    "costUsd": 28.103251399999987
+    "cacheWrite1hTokens": 1502551,
+    "cacheReadTokens": 58587572,
+    "outputTokens": 331198,
+    "thinkingTokens": 120247,
+    "responses": 261,
+    "costUsd": 32.8883656
   },
   "estimate": {
-    "at": "2026-12-29T11:37:32.254Z",
-    "subjectLine": "feat: land the restrooms' nights, then act on their review",
+    "at": "2026-12-29T12:00:13.812Z",
+    "subjectLine": "feat: land the restrooms' nights, act on their review, draft the runbook",
     "parts": [
       {
         "hours": 1.0,
@@ -32,16 +32,22 @@
         "comment": "Holding every faulty light on 41 floor themes to three flashes a second, each in a rhythm of its own, needs one shader function they all take, a test that runs it, then a look at rendered frames."
       },
       {
-        "hours": 2.0,
+        "hours": 3.0,
         "grade": "middle",
         "role": "developer",
-        "comment": "Refunding a hidden drawing's cubles, taking retiring out of the page, server and switch, and sharing one glyph between door and map are contained changes over tested code."
+        "comment": "Refunding a hidden drawing's cubles, taking retiring out of page, server and switch, sharing one glyph, and a command that lists and paints waiting drawings are contained changes over tested code."
       },
       {
         "hours": 1.0,
         "grade": "senior",
         "role": "copywriter",
         "comment": "A privacy page has to say less and still be true, which needs judgement of what a reader is owed."
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "The runbook sets what a creature must be, whom it may kill and how a night is judged, tightly enough for a session with nobody to ask and without suggesting what to make."
       }
     ],
     "comment": null
@@ -73,18 +79,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyEdUkJa76KXtYPPDR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-29T09:18:04.945Z",
-  "lastResponseAt": "2026-12-29T11:41:21.920Z",
+  "lastResponseAt": "2026-12-29T12:00:29.751Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 383,
+    "inputTokens": 440,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1239120,
-    "cacheReadTokens": 45594103,
-    "outputTokens": 230111,
-    "thinkingTokens": 77080,
-    "responses": 198,
-    "costUsd": 23.635532599999994
+    "cacheWrite1hTokens": 1502551,
+    "cacheReadTokens": 53498694,
+    "outputTokens": 284937,
+    "thinkingTokens": 95882,
+    "responses": 229,
+    "costUsd": 28.420646799999993
   },
   "subagents": {
     "inputTokens": 58,
@@ -98,14 +104,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 433,
+      "inputTokens": 490,
       "cacheWrite5mTokens": 466492,
-      "cacheWrite1hTokens": 1239120,
-      "cacheReadTokens": 50427403,
-      "outputTokens": 275867,
-      "thinkingTokens": 101281,
-      "responses": 226,
-      "costUsd": 27.849972599999987
+      "cacheWrite1hTokens": 1502551,
+      "cacheReadTokens": 58331994,
+      "outputTokens": 330693,
+      "thinkingTokens": 120083,
+      "responses": 257,
+      "costUsd": 32.635086799999996
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 8,
@@ -236,20 +242,52 @@
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 12,
         "byTool": {
-          "Read": 2,
+          "Read": 11,
           "Bash": 1
         },
-        "estimatedTokens": 8603,
-        "estimatedUsd": 0.081512
+        "estimatedTokens": 38481,
+        "estimatedUsd": 0.4799098
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T11:58:29.749Z",
+      "trigger": "auto",
+      "compactedFrom": 355300,
+      "summaryChars": 24232,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/features/happenings/creatures/RUNBOOK.md",
+        "endedAt": "2026-12-29T11:58:36.081Z",
+        "contextTokens": 144696,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "estimatedTokens": 777,
+        "estimatedUsd": 0.0066365999999999994
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 404,
+    "chat": 600,
     "review": 143,
     "threads": 0
   },
@@ -268,10 +306,10 @@
   "threadPosts": {},
   "branchLines": {
     ".yml": 0,
-    ".md": 438,
-    ".ts": 317,
-    ".yaml": 8,
-    ".wgsl": 20,
-    ".json": 11
+    ".md": 564,
+    ".json": 12,
+    ".ts": 567,
+    ".yaml": 9,
+    ".wgsl": 20
   }
 }
