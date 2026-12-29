@@ -37,7 +37,7 @@ const MOUNT = {
 };
 const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
 
-/** Two dead ends of the planted world, for sale, with one corner's floor between them. */
+/** Two dead ends of the planted world, both for sale, that share a corner's floor. */
 const CORNERED: readonly [Room, Room] = [
   { n: 42, x: 171n, y: 31n },
   { n: 42, x: 170n, y: 32n },

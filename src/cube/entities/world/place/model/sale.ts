@@ -31,8 +31,8 @@ import {
 } from './mount';
 
 /**
- * What a sign says: a room for sale, one for sale that adjoins a room the
- * viewer bought, a room the viewer bought, or one somebody else did.
+ * What a sign says: a room for sale, one for sale `nextTo` a room the viewer
+ * bought, a room the viewer bought, or one somebody else did.
  */
 const SIGN_KINDS = ['for-sale', 'buy-more', 'yours', 'theirs'] as const;
 export type SignKind = (typeof SIGN_KINDS)[number];
@@ -88,7 +88,7 @@ export function lotMount(
   return mountInside(walls, room, sides);
 }
 
-/** The rooms one walks into from `room` across nobody else's: those it opens onto, and those it shares a corner's floor with. */
+/** The rooms one walks straight into from `room`: those it opens onto, and those it shares a corner's floor with. */
 const nextTo = (walls: Doored, room: Room): Room[] => [
   ...STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),
@@ -98,8 +98,8 @@ const nextTo = (walls: Doored, room: Room): Room[] => [
 
 /**
  * Whether `room` is kept from the viewer: once a room it shares a corner's
- * floor with is bought, only that room's owner may buy it, their floor and its
- * own being one there.
+ * floor with is bought, only that room's owner may buy it, the corner being
+ * open to both.
  */
 function isKept(walls: Doored, lots: Lots, room: Room): boolean {
   const bought = throughCorners(walls.slants ?? STRAIGHT, room)
@@ -109,10 +109,9 @@ function isKept(walls: Doored, lots: Lots, room: Room): boolean {
 }
 
 /**
- * Whether `room`, a bought one, says whose it is: of its owner's rooms that one
- * walks through from it, itself among them, the last bought that has a wall for
- * a sign says it for all. Where none has a wall none says it, a post being no
- * place for it.
+ * Whether `room`, a bought one, says whose it is. Of its owner's rooms joined by
+ * `nextTo`, the last bought that has a wall for the sign says it for them all;
+ * a post is for a room for sale alone.
  */
 function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
   const { sold } = lots;
@@ -146,8 +145,7 @@ function tellsWhose(walls: Doored, lots: WithSold, room: Room): boolean {
  * from landing to hole can ever sell: its two ends never do, so each room
  * between keeps two openings on sale. `isEnd` is asked only of a room the walls
  * alone leave for sale. What is for sale, and where its sign hangs, is the same
- * for every viewer, but for a room that `isKept`, which has no sign to anyone
- * it is kept from.
+ * for every viewer, but for any a room `isKept` from, who see no sign in it.
  */
 export function lotSign(
   walls: Doored,

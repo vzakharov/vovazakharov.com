@@ -28,7 +28,6 @@ const lotsOf = (...bought: Array<readonly [Room, string]>): Lots => ({
   viewer: ME,
 });
 
-/** What `room`'s sign says; null where it has none. */
 const kindOf = (lots: Lots, room: Room) =>
   lotSign(walls, lots, room, noEnds)?.kind ?? null;
 
@@ -104,7 +103,6 @@ describe('a sign on a post', () => {
 /** Whether `room` has no wall to hang a sign on. */
 const isBare = (room: Room): boolean => lotMount(walls, lotsOf(), room).onPost;
 
-/** The rooms `room` opens onto. */
 const besideOf = (room: Room): Room[] =>
   STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),

@@ -125,9 +125,8 @@ export const standsOn = ({ cutsOf }: Slants, at: Spotted): Room =>
   cutPast(cutsOf(at), at)?.beyond ?? at;
 
 /**
- * The rooms `room` goes on into through a corner given to one of the two rooms
- * beside it: each is the other of the two, and meets `room` at a point of the
- * grid alone.
+ * The rooms `room` shares a corner's floor with: a corner given to one of the
+ * two rooms beside it is open to them both.
  */
 export const throughCorners = ({ cutsOf }: Slants, room: Room): Room[] =>
   CORNERS.filter((corner) => {
