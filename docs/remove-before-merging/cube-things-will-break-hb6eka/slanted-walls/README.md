@@ -21,8 +21,8 @@
 - **One "property of" plaque** for any number of rooms of one player that open
   into one another: in the last bought that doesn't need a post for it.
 - **The rooms beside a bought one are for its owner alone**, through an opening
-  or a shared open corner: whoever else bought one would lock them in. An
-  unsold room next door is the lesser evil.
+  or a shared open corner: whoever else bought one would lock them in. An unsold
+  room next door is the lesser evil.
 - **"Your rooms" shows as one home** the rooms that look adjoined, two that
   share an open corner among them.
 - **The map draws the real outlines** too.

@@ -27,7 +27,6 @@
    Agent: the ceiling is closed. Preview2's world had been failing since 28 December; explained why, pushed a fix that lets a preview's broken world be reset, published it to preview2, and gave the two commands to run: `await cube.resetWorld()`, then `await cube.giveCubles(10000)`. Offered to repair the world instead if there is anything on it they would miss.
 
 6. The keepalive's last wake parked the session. The operator then reset preview2, bought rooms there, and came back with screenshots of floor 42, seven messages while one turn ran:
-
    - "the border for a purchased "slanted" room doesn't look right"
    - "btw when I purchased an adjacent one, it painted correctly"
    - "also, let's only place one propery-of plaque for any number of adjacent purchased rooms", the plaque of the room bought first crossed out
