@@ -44,7 +44,7 @@ export function sensed(showerIn: ShowerIn, showerFloor: number): Senses {
   };
 }
 
-/** `senses` of a world where rooms are bought, `turnOf` answering as it stands at each call: whose a corner is goes by that. */
+/** `senses` with each corner whose it is by the rooms bought. Made once for a world's life, so `turnOf` answers by what is sold at each call. */
 export function amongBought(senses: Senses, turnOf: TurnOf): Senses {
   const { walls } = senses;
   const slants = boughtFirst(walls.slants, turnOf);

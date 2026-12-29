@@ -279,7 +279,7 @@ function watchedBy(
   return hunted?.n === at.n ? pointIn(at, hunted) : null;
 }
 
-/** `at` by the room whose floor it is on, which is the one its light and its walls are those of. */
+/** `at` by the room whose floor the maze has it on, in a bought corner too: the one it is lit as standing in. */
 function lit(at: Visitor): Visitor {
   const spot = onItsFloor(plantedWalls.slants, at);
   return { ...at, ...spot, room: roomKey(spot) };

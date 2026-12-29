@@ -71,7 +71,7 @@ const aslantOn = onceKnown((room: Cell, isLaid: IsLaid, n: number) => {
   return slants === undefined ? slants : aslantBy(slants, here);
 });
 
-/** A room is another object once any more are bought, so what is kept of it goes by the turns it was asked with. */
+/** Every `Bought` is made anew once any room is sold, so what is kept of one is never of older turns. */
 const boughtAslantOn = onceKnown(
   ({ x, y }: Bought, isLaid: IsLaid, n: number, turnOf: TurnOf) => {
     const slants = slantsAbout({ n, x, y }, isLaid);
@@ -81,7 +81,7 @@ const boughtAslantOn = onceKnown(
 
 /** A maze to draw, and the rooms bought in it. */
 export type MazeToDraw = Maze & {
-  /** What slanted walls make of a room somebody bought: all its buyer has. */
+  /** What slanted walls make of a room somebody bought, a shared corner being its own where it was bought first. */
   boughtAslantAt: AslantAt<Bought>;
   /** Whether all asked of it so far was laid. */
   isTold: () => boolean;

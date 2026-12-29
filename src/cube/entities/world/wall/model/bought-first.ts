@@ -15,7 +15,7 @@ export const turnsIn =
  * `slants` as the rooms bought have them: a corner open to both the rooms beside
  * it is the floor of the one bought first, so that a buyer has all of what they
  * see before them. Where neither is bought it is whose it was. The walls stand
- * as they did.
+ * as they did, so what asks only whether one is in the way may go by `slants`.
  */
 export function boughtFirst(slants: Slants, turnOf: TurnOf): Slants {
   const turn = (room: Room): number => turnOf(roomKey(room));
