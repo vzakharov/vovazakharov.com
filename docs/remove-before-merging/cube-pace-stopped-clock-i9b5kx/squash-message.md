@@ -23,12 +23,15 @@ The rehearsals can also be played on GitHub, by the workflow
 hour with no GPU and needs the same two ports, so one machine plays
 them in turn for hours, where the workflow gives each its own runner.
 
-Two rehearsals failed there for reasons of their own. The arcade's
-stood its watcher at a spot picked by hand, which since #339 bent the
-mazes is nearer to another machine than the player's: it now takes the
-first machine that both are offered. The pack's held an arrow key for
-less time than a slow machine takes over a frame, so the player never
-turned: it now holds the key until a frame is drawn.
+Two rehearsals failed there for reasons of their own. The pack's held
+an arrow key for less time than a slow machine takes over a frame, so
+the player never turned: it now holds the key until a frame is drawn.
+The arcade's stood its watcher at a spot picked by hand, which since
+#339 bent the mazes is nearer to another machine than the player's: it
+now takes the first machine that both are offered. It also went at full
+speed as the player left the machine, where a page that takes over ten
+seconds to draw a frame loses its connection, so the watcher never
+heard that the machine was free: it now stays slowed.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
