@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
+// test-reads: none -- only a temporary directory
+
 // A script's site is resolved as its modules load, so it is named before they do.
 process.env.NEXT_PUBLIC_SITE = 'vova';
 

@@ -6,6 +6,8 @@ import { describe, it, type TestContext } from 'node:test';
 
 import { withPageServer } from './page-server.ts';
 
+// test-reads: none -- only a temporary directory
+
 async function policyOf(
   t: TestContext,
   blockScripts?: boolean,

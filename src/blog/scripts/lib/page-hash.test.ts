@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { pageHash } from './page-hash.ts';
 
+// test-reads: none -- only a temporary directory
+
 const PAGE = `<!DOCTYPE html><html lang="en" class="font_a"><head>
 <meta name="description" content="A page"/>
 <link rel="stylesheet" href="/_next/static/chunks/a.css"/>
