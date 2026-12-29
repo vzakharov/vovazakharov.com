@@ -21,6 +21,7 @@ import { after } from 'node:test';
 
 // test-reads: scripts/test-changed.sh scripts/vet-test.sh
 // test-reads: scripts/lib/test-files.sh scripts/test-selection.ts
+// test-reads: scripts/test-opens.ts
 // test-reads: src/kernel/scripts/lib/changed-files.sh
 
 const ROOT = path.resolve(import.meta.dirname, '..');

@@ -209,15 +209,17 @@ Twenty things about that list are deliberate:
   file across the `tests` jobs, through `scripts/vet-test.sh affected`**;
   `.claude/rules/testing.md` says how they are picked, and how to ask for them
   all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
-  them the one the branch is read against. **A test the picking wrongly leaves
-  out shows only on `main`**, where `.github/workflows/suite.yml` runs them all
-  after each merge. The mushroom game's plays (`pnpm play:mushrooms`, every
-  screen in groups, hours in one container) sit commented out in `vet.yml` while
-  they are cut down, `vet.sh`'s `probe` and `play` phases running them by hand.
-  Seven Python suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`,
-  for `src/kernel/scripts/transcribe.py`'s pure half, which reads only its
-  fixtures; `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on
-  hand-built frames; `src/music/scripts/song-intake/test_song_facts.py`, for the
+  them the one the branch is read against. The tests run under `strace`, which
+  fails one opening a file the picking does not know it reads; **a test wrongly
+  left out all the same shows only on `main`**, where
+  `.github/workflows/suite.yml` runs them all after each merge. The mushroom
+  game's plays (`pnpm play:mushrooms`, every screen in groups, hours in one
+  container) sit commented out in `vet.yml` while they are cut down, `vet.sh`'s
+  `probe` and `play` phases running them by hand. Seven Python suites sit beside
+  it: `src/kernel/scripts/lib/test_hearing.py`, for
+  `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
+  `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
+  frames; `src/music/scripts/song-intake/test_song_facts.py`, for the
   spectrogram's measurements on synthetic signals — these two needing numpy on
   the system Python; and `scripts/five-percent-verdicts/test_tally.py` and
   `test_answered.py`, whose entry also runs `tally.py --check` over the
@@ -278,9 +280,9 @@ is unfinished until all four agree:
    lockfile once the toolchain is there.
 3. **CI**: `.github/actions/setup-toolchain` pins pnpm and Node for every
    workflow, and `.github/workflows/vet.yml` adds what only vet needs — Python
-   with numpy, a git identity for the tests that commit. A runner starts bare,
-   so a system dependency the container happens to carry is one that the vet run
-   lacks.
+   with numpy, `strace` and a git identity for the tests (`suite.yml` too). A
+   runner starts bare, so a system dependency the container happens to carry is
+   one that the vet run lacks.
 4. **The environment setup script** installs and pins the toolchain for remote
    sessions. No API, MCP tool or in-repo file stands behind it, so no agent can
    change it: **say in your report what the operator must add there**, or the

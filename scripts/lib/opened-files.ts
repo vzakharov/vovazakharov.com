@@ -7,9 +7,9 @@
 /** A log line: the process or thread it is about, and what it did. */
 const LINE = /^(\d+) +(.*)$/;
 /** A process or a thread started, ending on its number. */
-const STARTED = /^(?:<\.\.\. )?(?:v?fork|clone3?)\b.* = (\d+)$/;
+const STARTED = /^(?:<\.{3} )?(?:v?fork|clone3?)\b.* = (\d+)$/;
 /** A file opened, ending on its descriptor and, by `-y`, its full path. */
-const OPENED = /^(?:<\.\.\. )?(?:open|openat2?|creat)\b.* = \d+<(\/[^>]*)>/;
+const OPENED = /^(?:<\.{3} )?(?:open|openat2?|creat)\b.* = \d+<(\/[^>]*)>/;
 
 /**
  * The files each of `tests` opened, itself among them, all as full paths. The
@@ -40,12 +40,11 @@ export async function openedByTest(
   /** The runner's own child that `id` is, or descends from. */
   function childOf(id: string): string | undefined {
     if (underRunner.has(id)) return underRunner.get(id);
+    // Settled first, so a number the system handed out twice cannot loop.
     underRunner.set(id, undefined);
     const parent = startedBy.get(id);
-    const child =
-      parent === undefined || parent === runner
-        ? parent && id
-        : childOf(parent);
+    if (parent === undefined) return undefined;
+    const child = parent === runner ? id : childOf(parent);
     underRunner.set(id, child);
     return child;
   }

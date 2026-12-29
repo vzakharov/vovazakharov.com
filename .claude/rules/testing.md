@@ -38,9 +38,12 @@ in a comment after its imports, since no import shows it:
   points it at a temporary tree.
 - **Without one, a test that can read files runs on every branch**: slower,
   never wrong. The report's `undeclared:` names the file that lacks it.
-- **A declaration that leaves something out is the one mistake nothing catches
-  before the merge**, so list what the code opens, not what the test is about. A
-  name that matches no file fails the run.
+- **List what the code opens, not what the test is about.** The tests run under
+  `strace`, and the run fails on a file one opened that it neither imports nor
+  names; `scripts/test-opens.ts`'s header says what that cannot see. Where
+  `strace` cannot run — a Mac, a container that forbids it — the run warns and
+  goes on unchecked, as does `pnpm test <path>`, which never uses it.
+- A name that matches no file fails the run.
 
 # Splitting a test file
 

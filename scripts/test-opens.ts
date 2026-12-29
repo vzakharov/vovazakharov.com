@@ -51,10 +51,18 @@ function undeclared(test: string): string[] {
     .toSorted();
 }
 
+// A green run says it was watched, or it would read like one that was not.
+process.stderr.write(
+  `test-opens: strace saw what ${opened.size} of ${tests.length} test files opened\n`,
+);
+
 const unseen = tests.filter((test) => !opened.has(path.join(root, test)));
 if (unseen.length > 0) {
+  // On GitHub's runners, where a run's page shows it.
+  const prefix =
+    process.env['GITHUB_ACTIONS'] === 'true' ? '::warning::' : 'test-opens: ';
   process.stderr.write(
-    `test-opens: strace's log shows nothing of ${unseen.length} of ${tests.length} test files, so what they open went unchecked: ${unseen.join(' ')}\n`,
+    `${prefix}strace's log shows nothing of ${unseen.length} of ${tests.length} test files, so what they open went unchecked: ${unseen.join(' ')}\n`,
   );
 }
 

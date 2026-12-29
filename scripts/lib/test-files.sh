@@ -52,7 +52,7 @@ shard() {
 # (scripts/test-opens.ts). Where strace cannot run — no Linux, a container that
 # forbids it, a run already under strace — it says so and runs them unwatched.
 run_tests() {
-  local files log status=0
+  local files status=0
   mapfile -t files < <(printf '%s\n' "$@" | shard)
   # Handed no file, Node would look for tests itself.
   if [ -z "${files[*]}" ]; then exit 0; fi
@@ -60,10 +60,11 @@ run_tests() {
     unwatched
     exec node --import tsx --test "${files[@]}"
   fi
-  log="$(mktemp)"
-  "${WATCH[@]}" -o "$log" -- node --import tsx --test "${files[@]}" || status=$?
-  node "$OPENS" "$log" "${files[@]}" || status=1
-  rm -f "$log"
+  # Not `local`: the trap reads it after the function is gone.
+  WATCH_LOG="$(mktemp)"
+  trap 'rm -f "$WATCH_LOG"' EXIT
+  "${WATCH[@]}" -o "$WATCH_LOG" -- node --import tsx --test "${files[@]}" || status=$?
+  node "$OPENS" "$WATCH_LOG" "${files[@]}" || status=1
   exit "$status"
 }
 
