@@ -17,7 +17,7 @@ wall is ready.
 
 No faulty light in the cube flashes more than three times a second.
 Lamps used to reach six, and the mall's and the arcade's neon were
-faster still. The limit is each light's, not the screen's.
+faster still.
 
 The toilet on a restroom's door and the one on the map are one shape.
 The privacy page is about half as long and says what is kept, who sees

@@ -64,7 +64,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 What stays after that:
 
-- A drawing a creature has come out of, and the creature. Your ID is taken off the drawing, so nothing says it was yours, and if it was changed, the original is deleted.
+- A drawing a creature has come out of, and the creature. Your ID is taken off the drawing, and if it was changed, the original is deleted.
 - The account record, because it is what stops a retired key from being used again and keeps a ban in place.
 - Your old ID on the public list, with nothing under it, and the earlier versions of the list and the pictures in the repository. Nobody can make that ID again, so they lead to no one anybody can name.
 - What another browser you had signed in from keeps, until you clear the site’s data there.
