@@ -1,5 +1,6 @@
 import package::cube::entities::theme::kit::lib::core::{WALL, FLOOR, OWNED, CEILING, TRIM, ROOM, Surf, Material, glowing, Lens};
-import package::cube::entities::theme::edge::pattern::lib::pattern::{luma, ruled, slashed};
+import package::cube::entities::theme::edge::pattern::lib::pattern::{ruled, slashed};
+import package::cube::entities::theme::kit::lib::luma::luma;
 import package::cube::entities::theme::edge::screen::lib::screen::{shown, scanned};
 import package::cube::entities::theme::kit::lib::stuff::stuff;
 import package::cube::entities::theme::kit::lib::light::lampMask;

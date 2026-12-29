@@ -3,7 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { CORE, GRADE, LIGHT, STUFF } from '../../../kit';
+import { CORE, GRADE, LIGHT, LUMA, STUFF } from '../../../kit';
 import { PATTERN } from '../../pattern';
 import { SCREEN } from '../../screen';
 
@@ -74,6 +74,7 @@ fn themeLens(l: Lens) -> vec3f {
 `,
   CORE,
   PATTERN,
+  LUMA,
   SCREEN,
   STUFF,
   LIGHT,
