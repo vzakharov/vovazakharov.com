@@ -233,26 +233,6 @@ fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
   return sum;
 }
 
-<<<<<<< HEAD
-/// How much farther off a wall counts for a wall it meets at more than a right
-/// angle: the two shut in less of the corner between them, and it darkens less.
-const OBTUSE = 0.25;
-
-/// The dimming where surfaces meet: a floor or ceiling toward the walls
-/// that stand on it — its room's own, and those that end on its edges from
-/// the rooms beside, so the dimming runs on across an open edge — and a wall
-/// toward the floor, the ceiling and the walls it joins.
-fn cornerShade(s: Surf) -> f32 {
-  let reach = 0.7;
-  var near = 0.0;
-  if (abs(s.normal.y) > 0.5) {
-    near = min(toNearestWall(s), toWallBeside(s));
-  } else {
-    let slanted = isSlanted(s);
-    let joined =
-      toWalls(s) + select(vec2f(0.0, OBTUSE), vec2f(OBTUSE, 0.0), slanted);
-    near = min(min(s.p.y, ROOM.y - s.p.y), min(joined.x, joined.y));
-=======
 /// How far a corner dims what meets in it, in metres.
 const CORNER_REACH = 0.7;
 
@@ -263,39 +243,23 @@ fn cornerDim(near: f32) -> f32 {
 }
 
 /// How far a point of a floor or ceiling is from the walls that stand on it:
-/// its room's own, and those that end on its corners from the rooms beside, so
+/// its room's own, and those that end on its edges from the rooms beside, so
 /// that the dimming runs on across an open edge.
 fn wallsNear(s: Surf) -> f32 {
-  let toSide = toSides(s);
-  var near = CORNER_REACH;
-  for (var side = 0u; side < 4u; side++) {
-    if (closedAt(s, side)) {
-      near = min(near, toSide[side]);
-      continue;
-    }
-    for (var turn = 1u; turn < 4u; turn += 2u) {
-      let end = (side + turn) & 3u;
-      if (!closedAt(s, end) && wallBeside(s, side, turn == 1u)) {
-        near = min(near, length(vec2f(toSide[side], toSide[end])));
-      }
-    }
->>>>>>> origin/main
-  }
-  return near;
+  return min(toNearestWall(s), toWallBeside(s));
 }
 
+/// How much farther off a wall counts for a wall it meets at more than a right
+/// angle: the two shut in less of the corner between them, and it darkens less.
+const OBTUSE = 0.25;
+
 /// How far a point of a wall is from the floor, the ceiling and the walls the
-/// wall joins, which are the pair it does not run along.
+/// wall joins, which are those it does not run along.
 fn wallEndsNear(s: Surf) -> f32 {
-  let toSide = toSides(s);
-  var near = min(s.p.y, ROOM.y - s.p.y);
-  let first = select(0u, 1u, abs(s.normal.x) > abs(s.normal.z));
-  for (var side = first; side < 4u; side += 2u) {
-    if (closedAt(s, side)) {
-      near = min(near, toSide[side]);
-    }
-  }
-  return near;
+  let joined =
+    toWalls(s, normalize(s.normal.xz))
+      + select(vec2f(0.0, OBTUSE), vec2f(OBTUSE, 0.0), isSlanted(s));
+  return min(min(s.p.y, ROOM.y - s.p.y), min(joined.x, joined.y));
 }
 
 /// The dimming where surfaces meet: a floor or ceiling toward the walls, a wall

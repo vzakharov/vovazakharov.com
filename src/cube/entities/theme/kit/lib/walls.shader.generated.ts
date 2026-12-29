@@ -74,12 +74,15 @@ fn toHalves(s: Surf, side: u32, first: bool, second: bool) -> f32 {
   return length(vec2f(away[side], along - nearest));
 }
 
-/// Metres from the point to the nearest wall before it that its face does not
-/// run along: x to a straight one, y to a slanted one, NO_WALL for none.
-fn toWalls(s: Surf) -> vec2f {
+/// Metres from the point to the nearest wall before it that a face turned to
+/// \`facing\`, east and south, does not run along: x to a straight one, y to a
+/// slanted one, NO_WALL for none. No wall is left out for a face turned to
+/// neither, as a floor is.
+fn toWalls(s: Surf, facing: vec2f) -> vec2f {
   var near = vec2f(NO_WALL);
   for (var side = 0u; side < 4u; side++) {
-    if (abs(select(s.normal.x, s.normal.z, (side & 1u) == 1u)) > 0.8) {
+    // Above what a slanted wall has, which runs along no straight one.
+    if (abs(select(facing.x, facing.y, (side & 1u) == 1u)) > 0.72) {
       continue;
     }
     let first = halfStands(s, side, 0u);
@@ -89,7 +92,7 @@ fn toWalls(s: Surf) -> vec2f {
     }
   }
   for (var corner = 0u; corner < 4u; corner++) {
-    let along = abs(dot(s.normal.xz, vec2f(wayToward(corner))));
+    let along = abs(dot(facing, vec2f(wayToward(corner))));
     if (along < 1.2 && slantStands(s, corner)) {
       near.y = min(near.y, toSlant(s, s.square, corner));
     }
@@ -100,7 +103,7 @@ fn toWalls(s: Surf) -> vec2f {
 /// Metres from a floor's or a ceiling's point to the nearest wall it runs up
 /// to, NO_WALL in a room with none.
 fn toNearestWall(s: Surf) -> f32 {
-  let near = toWalls(s);
+  let near = toWalls(s, vec2f(0.0));
   return min(near.x, near.y);
 }
 
@@ -108,7 +111,7 @@ fn toNearestWall(s: Surf) -> f32 {
 /// slanted wall across it among them.
 fn toNearestSide(s: Surf) -> f32 {
   let away = toSides(s);
-  return min(min(min(away.x, away.y), min(away.z, away.w)), toWalls(s).y);
+  return min(min(min(away.x, away.y), min(away.z, away.w)), toWalls(s, vec2f(0.0)).y);
 }
 
 /// Metres from a floor's or a ceiling's point to the nearest wall that ends on
