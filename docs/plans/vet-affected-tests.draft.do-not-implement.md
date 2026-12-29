@@ -26,10 +26,10 @@ Replaying the last 50 merges on `main` through a prototype:
 The older merges count low, since files have moved since and the prototype reads
 today's imports. The eight latest have a median of 33 files.
 
-**The whole vet run will not drop to two minutes.** Once #347 shards the tests,
-the longest path is the vova build and the checks waiting on its export: 337 s
-in #347's own run. This plan takes the tests off that path; it does not shorten
-the build.
+**The whole vet run will not drop to two minutes.** With the tests sharded over
+three runners (#347), the longest path is the vova build and the checks waiting
+on its export: 337 s in #347's own run. This plan makes the test jobs short; it
+does not shorten the build.
 
 ## Our own selector, not vitest
 
@@ -85,7 +85,7 @@ how many, and which ran only for lack of a declaration.
 
 ## Steps
 
-The first four touch nothing #347 does.
+#347 is on `main`, so the branch starts by merging it in.
 
 1. **Shared parser.** Move `parse` from `poison-check.ts` into
    `scripts/lib/import-graph.ts`, `check:poison` unchanged in what it reports.
@@ -102,15 +102,15 @@ The first four touch nothing #347 does.
      the first from 14.6 s to 1.3 s here, all 21 cases passing.
    - `hiding` (one case is 70 of its 91 s) and `alight` (one is 39 of 45):
      repeated staging and samples, cut to what the claim needs.
-5. **After #347: wire it into vet.** `vet-test.sh` takes its files from the
-   selector, then shards them. The `tests` jobs ask GitHub for the merge base
-   and fetch that one commit, 0.7 s when tried, so the checkout stays shallow.
+5. **Wire it into vet.** `vet-test.sh` takes its files from the selector, then
+   shards them. The `tests` jobs ask GitHub for the merge base and fetch that
+   one commit, 0.7 s when tried, so the checkout stays shallow.
    `VET_TESTS=all ./scripts/vet.sh` runs the whole suite on request. The meadow
    stays on request, and the run says when a branch reaches it.
 6. **`pnpm test` uses the same selector**, with uncommitted and untracked files
    counted as now, and the meadow left to `pnpm test:meadow` unless the branch
    changes the game.
-7. **What is left of `network.test.ts`.** #347 takes it from 346 s to 57 s; its
+7. **What is left of `network.test.ts`.** #347 took it from 346 s to 57 s; its
    index check (23 s) and channel check (24 s) get the treatment of step 4.
 8. **The whole suite on `main`**: `.github/workflows/suite.yml`, on every push
    to `main`, beside the deploy and not blocking it.
@@ -125,24 +125,20 @@ The first four touch nothing #347 does.
 two, shown on a real dispatched run; and a full vet is green, which this branch
 gets by changing the runner.
 
-## Questions
+## Question
 
-1. **#347 is still a draft: wait for it?**
-   - **a. Build steps 1–4 now, wait for its merge before step 5 (recommended).**
-     It is green, and rewrites the same lines of the same three files.
-   - b. Stack this branch on #347's. No wait, but this PR cannot land first.
-   - c. Do not wait: shard here too, and one of the two PRs takes the conflict.
-2. **Where does the whole suite still run?**
-   - **a. On `main` after every merge, not holding the deploy (recommended).** A
-     wrong declaration is the one thing the selection cannot see, and this shows
-     it minutes after the merge, by GitHub's mail to whoever merged. The site
-     may be live with the break by then.
-   - b. The same, with the deploy waiting for it: nothing broken ships, but a
-     deploy takes three to four minutes longer, vova's six to eight becoming ten
-     or so. The cube's Worker deploys before the pages build, so all of it has
-     to wait, or the two go out of step when the suite is red.
-   - c. Nightly: a day of merges to search when it goes red.
-   - d. Nowhere but on request.
+**Where does the whole suite still run?**
+
+- **a. On `main` after every merge, not holding the deploy (recommended).** A
+  wrong declaration is the one thing the selection cannot see, and this shows it
+  minutes after the merge, by GitHub's mail to whoever merged. The site may be
+  live with the break by then.
+- b. The same, with the deploy waiting for it: nothing broken ships, but a
+  deploy takes three to four minutes longer, vova's six to eight becoming ten or
+  so. The cube's Worker deploys before the pages build, so all of it has to
+  wait, or the two go out of step when the suite is red.
+- c. Nightly: a day of merges to search when it goes red.
+- d. Nowhere but on request.
 
 ## DRY notes
 
