@@ -1,29 +1,64 @@
 import type { Vec3 } from '@/gpu/shared/view';
 
-import type { RoomBuild, Sides } from '@/cube/shared/lib/sides';
+import { type Sides, sidesBy } from '@/cube/shared/lib/sides';
 
-import { type Facet, type InRoomOf, type Room, STEPS } from '../../room';
+import {
+  type Facet,
+  type InRoomOf,
+  type Room,
+  STEPS,
+  wallAcross,
+} from '../../room';
 import {
   doorSides,
+  halfAt,
   type Laid,
   opens,
   type Quarter,
+  STRAIGHT,
+  turnedCorner,
   type Walls,
 } from '../../wall';
 import type { Placed } from './frame';
 import type { RolledTraits } from './traits';
 
+/** A room's walls as they are to whoever stands in it, side by side in the world's step order. */
+export type WallsIn = {
+  /** Which of its sides are closed walls. */
+  closed: Sides;
+  /**
+   * Which halves of those are there to stand against, the left one of each
+   * side as one facing it sees it, then the right: not one that is gone, which
+   * is open to walk through, nor one behind a slanted wall.
+   */
+  halves: readonly [left: Sides, right: Sides];
+  /**
+   * Which of its corners a slanted wall runs across, corner `c` being between
+   * side `c` and the one after it. Past the wall the floor is not the room's.
+   */
+  cuts: Sides;
+};
+
+/** Those of a room closed on the sides `closed` that no slanted wall touches. */
+export const squareWalls = (closed: Sides): WallsIn => ({
+  closed,
+  halves: [closed, closed],
+  cuts: [false, false, false, false],
+});
+
 /**
- * What a room offers whatever is set in it: its closed sides, which a thing
- * may stand against, and its open ones, which stay clear to walk through;
- * the hole in its floor, which stays clear too; and its own word.
+ * What a room offers whatever is set in it: its walls, which a thing may stand
+ * against, and its open sides, which stay clear to walk through; the hole in
+ * its floor, which stays clear too; and its own word.
  *
  * Things are set in the room's own frame — its side 1, x east, y up, z south
  * from the north-west corner of its floor, the ceiling at `CEILING_HEIGHT` — and
  * `inPlace` stands them in the eye's.
  */
 export type Setting = InRoomOf &
-  RoomBuild & {
+  WallsIn & {
+    /** Whether it is a restroom, fitted, tiled and lit as one whatever its floor is. */
+    isRestroom: boolean;
     /**
      * Which of its closed sides hold a door, whose doorway and the swing of
      * whose leaf stay clear.
@@ -49,6 +84,26 @@ export function closedSides(walls: Walls, room: Room): Sides {
   ];
 }
 
+/** `room`'s walls to whoever stands in it. */
+export function wallsIn(walls: Walls, room: Room): WallsIn {
+  const { slants = STRAIGHT } = walls;
+  const closed = closedSides(walls, room);
+  const across = slants.cutsOf(room);
+  const cuts = sidesBy((corner) => across.some((cut) => cut.corner === corner));
+  /** The halves that end `quarters` of a turn on from their side's own corner. */
+  const ending = (quarters: 0 | 3): Sides =>
+    sidesBy((side) => {
+      const corner = turnedCorner(side, quarters);
+      const wall = wallAcross(room, STEPS[side]);
+      return (
+        closed[side] &&
+        !cuts[corner] &&
+        slants.stands(wall, halfAt(side, corner))
+      );
+    });
+  return { closed, halves: [ending(3), ending(0)], cuts };
+}
+
 export const settingOf = (
   walls: Laid,
   rolled: RolledTraits,
@@ -58,7 +113,7 @@ export const settingOf = (
   const { grain } = rolled.room.at(room);
   return {
     room,
-    closed: closedSides(walls, room),
+    ...wallsIn(walls, room),
     doors: doorSides(walls, room),
     hole,
     grain,

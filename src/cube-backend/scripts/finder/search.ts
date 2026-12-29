@@ -17,6 +17,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  squareWalls,
   type Standing,
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
@@ -158,7 +159,7 @@ function stretchOf(senses: Senses, stood: Stood, now: number): Stretch | null {
  */
 const walledRound = ({ looks }: Senses, room: Room): Setting => ({
   room,
-  closed: [true, true, true, true],
+  ...squareWalls([true, true, true, true]),
   doors: [false, false, false, false],
   hole: null,
   isRestroom: false,

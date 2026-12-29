@@ -1,24 +1,23 @@
 export {
   againstWall,
   carriedQuads,
+  FIRST_SLANT,
   type Mapping,
   moved,
+  SLANT_LONG,
   unhidden,
   yawed,
 } from './lib/carry';
 export {
   type Bounds,
   boundsOf,
-  clearZones,
+  boxed,
   column,
   crowds,
   hangs,
-  HUNG,
-  INSIDE,
   isClear,
   overlap,
-  turned,
-  WALKWAY,
-  waysIn,
+  turnedBounds,
   within,
-} from './model/clear';
+} from './model/bounds';
+export { clearZones, HUNG, INSIDE, WALKWAY, waysIn } from './model/clear';

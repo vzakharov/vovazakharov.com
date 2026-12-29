@@ -94,10 +94,10 @@ export const STRAIGHT: Slants = {
   isBare: () => false,
 };
 
-/** Whether `at`, a point of a room, lies past the slanted wall across `corner`. */
-export function isPast({ u, v }: InRoom, corner: Corner): boolean {
+/** Whether `at`, a point of a room, lies past the slanted wall across `corner`, or less than `off` room sides short of it. */
+export function isPast({ u, v }: InRoom, corner: Corner, off = 0): boolean {
   const at = CORNER_AT[corner];
-  return Math.abs(u - at.u) + Math.abs(v - at.v) < 0.5;
+  return Math.abs(u - at.u) + Math.abs(v - at.v) < 0.5 + off * Math.SQRT2;
 }
 
 /** The room whose floor `at` is on: that of its square, or the one behind a slanted wall `at` lies past. */

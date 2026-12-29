@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 568,
+    "inputTokens": 623,
     "cacheWrite5mTokens": 283150,
-    "cacheWrite1hTokens": 2974977,
-    "cacheReadTokens": 69586759,
-    "outputTokens": 598026,
-    "thinkingTokens": 310262,
-    "responses": 287,
-    "costUsd": 51.09570980000003
+    "cacheWrite1hTokens": 3267294,
+    "cacheReadTokens": 76876543,
+    "outputTokens": 664025,
+    "thinkingTokens": 331067,
+    "responses": 316,
+    "costUsd": 56.21240260000004
   },
   "estimate": {
     "at": "2026-12-28T22:06:07.786Z",
@@ -58,7 +58,7 @@
   },
   "sessionId": "aecc6ba2-d25f-557d-bcaf-e82e5db938b0",
   "branch": "claude/cube-things-will-break-hb6eka",
-  "cwd": "/home/user/vovazakharov.com/tmp/slant/shots",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "So I have this idea but I don't know how and if we can make this feasible. There are certain places in the map (more of them now that our \"building squares\" are…",
   "prs": [
     346
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzae2YHU6MoVENA146",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T20:51:11.634Z",
-  "lastResponseAt": "2026-12-29T00:34:43.361Z",
+  "lastResponseAt": "2026-12-29T00:46:50.710Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 21.75078660000001,
   "ownTurns": {
-    "inputTokens": 514,
+    "inputTokens": 569,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2974977,
-    "cacheReadTokens": 66258472,
-    "outputTokens": 572654,
-    "thinkingTokens": 299528,
-    "responses": 261,
-    "costUsd": 48.50664640000003
+    "cacheWrite1hTokens": 3267294,
+    "cacheReadTokens": 73548256,
+    "outputTokens": 638653,
+    "thinkingTokens": 320333,
+    "responses": 290,
+    "costUsd": 53.62333920000004
   },
   "subagents": {
     "inputTokens": 54,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 568,
+      "inputTokens": 623,
       "cacheWrite5mTokens": 283150,
-      "cacheWrite1hTokens": 2974977,
-      "cacheReadTokens": 69586759,
-      "outputTokens": 598026,
-      "thinkingTokens": 310262,
-      "responses": 287,
-      "costUsd": 51.09570980000003
+      "cacheWrite1hTokens": 3267294,
+      "cacheReadTokens": 76876543,
+      "outputTokens": 664025,
+      "thinkingTokens": 331067,
+      "responses": 316,
+      "costUsd": 56.21240260000004
     }
   },
   "warnings": [],
@@ -390,14 +390,14 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 27,
+          "inputTokens": 49,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 181118,
-          "cacheReadTokens": 2882012,
-          "outputTokens": 16035,
-          "thinkingTokens": 2048,
-          "responses": 14,
-          "costUsd": 2.3461544
+          "cacheWrite1hTokens": 279374,
+          "cacheReadTokens": 6482634,
+          "outputTokens": 59218,
+          "thinkingTokens": 18103,
+          "responses": 26,
+          "costUsd": 4.716074800000001
         }
       },
       "rereads": {
@@ -407,11 +407,42 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-29T00:41:06.066Z",
+      "trigger": "auto",
+      "compactedFrom": 349616,
+      "summaryChars": 28677,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 33,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 194061,
+          "cacheReadTokens": 3689162,
+          "outputTokens": 22816,
+          "thinkingTokens": 4750,
+          "responses": 17,
+          "costUsd": 2.7467724000000002
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 4711,
+        "estimatedUsd": 0.0414568
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 546,
+    "chat": 557,
     "review": 0,
     "threads": 0
   },
@@ -421,6 +452,7 @@
     ".yml": 9,
     ".md": 179,
     ".json": 0,
-    ".ts": 1323
+    ".ts": 2089,
+    ".wgsl": 330
   }
 }

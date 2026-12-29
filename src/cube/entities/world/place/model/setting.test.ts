@@ -2,9 +2,22 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { maze } from '../../maze';
-import { face, type Room, STEPS } from '../../room';
-import { doorSides, mazeDoored, opens } from '../../wall';
-import { closedSides, inPlace, settingOf } from './setting';
+import { face, type Room, stepped, STEPS } from '../../room';
+import {
+  CORNERS,
+  doorSides,
+  mazeDoored,
+  opens,
+  STRAIGHT,
+  turnedCorner,
+} from '../../wall';
+import {
+  closedSides,
+  inPlace,
+  settingOf,
+  squareWalls,
+  wallsIn,
+} from './setting';
 import { traits } from './traits';
 
 const SEED = '8675309';
@@ -30,13 +43,68 @@ describe('closedSides', () => {
   });
 });
 
+describe('wallsIn', () => {
+  const rooms = Array.from({ length: 256 }, (_, at): Room => {
+    const [x, y] = [BigInt(at % 16), BigInt(Math.floor(at / 16))];
+    return { n: 5, x, y };
+  });
+
+  it('is square where the floor has no slanted walls', () => {
+    const straight = { ...walls, slants: STRAIGHT };
+    for (const at of rooms) {
+      const { closed, halves, cuts } = wallsIn(straight, at);
+      assert.deepEqual({ closed, halves, cuts }, squareWalls(closed));
+    }
+  });
+
+  it('cuts corners only between closed sides, whose halves beside them are not there', () => {
+    let cut = 0;
+    for (const at of rooms) {
+      const { closed, halves, cuts } = wallsIn(walls, at);
+      const [lefts, rights] = halves;
+      for (const side of CORNERS) {
+        const next = turnedCorner(side, 1);
+        assert.ok(closed[side] || (!lefts[side] && !rights[side]));
+        if (!cuts[side]) continue;
+        cut += 1;
+        assert.ok(closed[side] && closed[next]);
+        assert.ok(!rights[side] && !lefts[next]);
+      }
+    }
+    assert.ok(cut > 0);
+  });
+
+  it('is one wall from both rooms it parts, but where one of them has it behind a slanted wall', () => {
+    for (const at of rooms) {
+      for (const side of CORNERS) {
+        const over = stepped(at, STEPS[side]);
+        if (over.x < 0n || over.y < 0n || over.x > 15n || over.y > 15n) {
+          continue;
+        }
+        const [here, there] = [wallsIn(walls, at), wallsIn(walls, over)];
+        const [next, back, before] = [
+          turnedCorner(side, 1),
+          turnedCorner(side, 2),
+          turnedCorner(side, 3),
+        ];
+        if (!here.cuts[before] && !there.cuts[back]) {
+          assert.equal(here.halves[0][side], there.halves[1][back]);
+        }
+        if (!here.cuts[side] && !there.cuts[next]) {
+          assert.equal(here.halves[1][side], there.halves[0][back]);
+        }
+      }
+    }
+  });
+});
+
 describe('settingOf', () => {
   it('gives the room its walls, its doors, its hole and its own word', () => {
     const hole = { qx: 1, qy: 0 } as const;
     const { grain } = rolled.room.at(room);
     assert.deepEqual(settingOf(walls, rolled, room, hole), {
       room,
-      closed: closedSides(walls, room),
+      ...wallsIn(walls, room),
       doors: doorSides(walls, room),
       hole,
       grain,

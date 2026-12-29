@@ -10,14 +10,14 @@ import {
 
 import { looks } from './look';
 import type { Holed } from './player';
-import { plantedMaze } from './walls';
+import { plantedMaze, plantedWalls } from './walls';
 
 const plantedLook = looks(planted.seed);
 
 /** The planted world's shelf and look for `room`, whose hole is in `quarter`. */
 export const plantedHoledOf = (room: Room, quarter: Quarter): Holed => ({
   quarter,
-  shelf: shelfOf(plantedMaze, room, quarter),
+  shelf: shelfOf(plantedMaze, plantedWalls.slants, room, quarter),
   shrinkLook: plantedLook(room),
 });
 

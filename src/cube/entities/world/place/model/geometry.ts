@@ -67,7 +67,7 @@ export function faces(
       : walls(rolled, slants, pose, [view.overhead], opened)),
     ...walled.flatMap((room) => pillars(slants, pose, room, pillarOf(room.n))),
     ...walled.flatMap((room) =>
-      shelfSeen(rolled, pose, room, holeOf(room), taken),
+      shelfSeen(rolled, slants, pose, room, holeOf(room), taken),
     ),
   ];
 }

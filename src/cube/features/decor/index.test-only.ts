@@ -1,0 +1,1 @@
+export { boxed } from './place';
