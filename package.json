@@ -46,7 +46,6 @@
     "typecheck": "tsc --noEmit",
     "test": "scripts/test-changed.sh",
     "test:all": "scripts/vet-test.sh",
-    "test:meadow": "scripts/vet-test.sh meadow",
     "type-overlap": "tsx scripts/type-overlap-check.ts",
     "knip": "knip",
     "check:mantine-styles": "tsx src/shell/scripts/check-mantine-styles.ts",

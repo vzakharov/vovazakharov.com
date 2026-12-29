@@ -11,10 +11,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../src/kernel/scripts/lib/changed-file
 
 SELECTION="$(dirname "${BASH_SOURCE[0]}")/../test-selection.ts"
 
-# The mushroom game's layers, whose tests take minutes a file; its scripts' own
-# are quick and count with the rest.
-MEADOW='^src/mushrooms/(shared|entities|features|widgets|pages)/'
-
 # Every `*.test.ts` in the tree. The list comes from git rather than a glob so an
 # agent's scratch worktree or an ignored directory never joins the run.
 # `.claude/artifacts/` is a vendored project with its own toolchain and suite,
@@ -36,18 +32,6 @@ affected_tests() {
   base="$(merge_base_with_default)" || return 1
   mapfile -t tests < <(test_files)
   node "$SELECTION" "$@" --base "$base" "${tests[@]}"
-}
-
-# The tests on stdin less the meadow's, saying on stderr how many that leaves out
-# and that `$1` runs them.
-without_meadow() {
-  local tests skipped
-  tests="$(cat)"
-  skipped="$(grep -cE "$MEADOW" <<<"$tests")"
-  if [ "$skipped" -gt 0 ]; then
-    printf '%s: %d of the meadow'\''s tests are skipped; %s runs them.\n' "$(basename "$0" .sh)" "$skipped" "$1" >&2
-  fi
-  grep -vE "$MEADOW" <<<"$tests"
 }
 
 # Runs the files named, or `TEST_SHARD`'s part of them, a flag node reads only

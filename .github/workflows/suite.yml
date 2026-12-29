@@ -1,9 +1,9 @@
 name: Suite
 
-# Every test but the mushroom meadow's, on `main` after each merge: vet runs
-# only those a branch can affect, by what they import and declare they read, and
-# a wrong declaration shows nowhere else. The deploy does not wait for it, so a
-# red run may mean a live break; GitHub mails whoever merged.
+# Every test, on `main` after each merge: vet runs only those a branch can
+# affect, by what they import and declare they read, and a wrong declaration
+# shows nowhere else. The deploy does not wait for it, so a red run may mean a
+# live break; GitHub mails whoever merged.
 on:
   push:
     branches: [main]

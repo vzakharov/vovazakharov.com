@@ -17,8 +17,7 @@ and says in its header what counts as a change. Arguments replace the selection
 scripts — has vet run them all, and `pnpm test` only say so. The whole suite is
 `pnpm test:all`; don't start it by hand. `VET_TESTS=all ./scripts/vet.sh` has
 vet run it, and `.github/workflows/suite.yml` runs it on `main` after each
-merge. The mushroom meadow's half-hour tests stay out of all of these unless
-`VET_MEADOW=1` asks, or, for `pnpm test`, the branch changes the game.
+merge.
 
 # What a test reads
 

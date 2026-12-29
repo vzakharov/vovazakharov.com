@@ -211,18 +211,13 @@ Twenty things about that list are deliberate:
   all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
   them the one the branch is read against. **A test the picking wrongly leaves
   out shows only on `main`**, where `.github/workflows/suite.yml` runs them all
-  after each merge. The mushroom meadow's tests run only when `VET_MEADOW=1`
-  asks — they take over half an hour, and the game changes rarely — so a branch
-  that works on the game runs them by asking, or alone through
-  `pnpm test:meadow`; the bare run says how many the branch can affect. Asked,
-  it passes that on as `vet.yml`'s `meadow` input, which shards those tests
-  across runners. The game's plays (`pnpm play:mushrooms`, every screen in
-  groups, hours in one container) sit commented out there while they are cut
-  down, `vet.sh`'s `probe` and `play` phases running them by hand. Seven Python
-  suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`, for
-  `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
-  `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
-  frames; `src/music/scripts/song-intake/test_song_facts.py`, for the
+  after each merge. The mushroom game's plays (`pnpm play:mushrooms`, every
+  screen in groups, hours in one container) sit commented out in `vet.yml` while
+  they are cut down, `vet.sh`'s `probe` and `play` phases running them by hand.
+  Seven Python suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`,
+  for `src/kernel/scripts/transcribe.py`'s pure half, which reads only its
+  fixtures; `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on
+  hand-built frames; `src/music/scripts/song-intake/test_song_facts.py`, for the
   spectrogram's measurements on synthetic signals — these two needing numpy on
   the system Python; and `scripts/five-percent-verdicts/test_tally.py` and
   `test_answered.py`, whose entry also runs `tally.py --check` over the

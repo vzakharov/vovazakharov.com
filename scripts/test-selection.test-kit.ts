@@ -34,7 +34,6 @@ type Run = { status: number | null; stdout: string; stderr: string };
 export const named = (name: string): string =>
   `import { it } from 'node:test';\nit('${name}', () => {});\n`;
 
-export const PASSING = named('passes');
 export const FAILING = `import { it } from 'node:test';\nit('fails', () => { throw new Error('ran'); });\n`;
 
 /**
@@ -42,7 +41,7 @@ export const FAILING = `import { it } from 'node:test';\nit('fails', () => { thr
  * they start. `NODE_TEST_CONTEXT` would turn a nested runner's report into the
  * outer one's wire format.
  */
-const OUTER = ['MERGE_BASE', 'NODE_TEST_CONTEXT', 'TEST_SHARD', 'VET_MEADOW'];
+const OUTER = ['MERGE_BASE', 'NODE_TEST_CONTEXT', 'TEST_SHARD'];
 
 const made: string[] = [];
 
