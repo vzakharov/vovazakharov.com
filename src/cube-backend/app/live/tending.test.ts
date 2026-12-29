@@ -56,11 +56,13 @@ describe('tending a drawing', () => {
     assert.equal(hung().fate, undefined);
   });
 
-  it('hides it from everybody, its cubles written off and its restroom still taken', async () => {
-    const { world, hung, asItIs } = await pinned();
+  it('hides it from everybody, its cubles given back and its restroom still taken', async () => {
+    const { world, anna, hung, asItIs } = await pinned();
+    const left = anna.balance() ?? 0;
     assert.ok(world.tend({ ...asItIs(), fate: 'hidden' }));
     assert.equal(world.drawnIn(HERE), null);
     assert.equal(hung().reserved, 0);
+    assert.equal(anna.balance(), left + PAID);
     assert.equal(hung().receipt.paid, PAID);
     const next = await awaitNext(world);
     const boris = await holder(world, BORIS);
@@ -68,7 +70,10 @@ describe('tending a drawing', () => {
     assert.equal(await boris.ask(second), 'hung');
     assert.ok(world.tend({ ...asItIs(), fate: null }));
     assert.deepEqual(world.drawnIn(HERE), DRAWING);
+    // Shown again and hidden again, it gives nothing back twice.
+    assert.ok(world.tend({ ...asItIs(), fate: 'hidden' }));
     assert.equal(hung().reserved, 0);
+    assert.equal(anna.balance(), left + PAID);
   });
 
   it('shows other strokes in place of the player’s, and gives theirs back', async () => {

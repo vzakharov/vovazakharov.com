@@ -7,9 +7,9 @@
  * `ASK` is one of:
  *
  * - `retire`: it hangs still, and nothing comes out of it;
- * - `hide`: nobody is shown it, its restroom stays taken, and what its player's
- *   cubles were held for is written off;
- * - `let-be`: neither of the two, though what was written off stays so;
+ * - `hide`: nobody is shown it, its restroom stays taken, and its player gets
+ *   back the cubles held for what was to come out of it;
+ * - `let-be`: neither of the two, though what was given back stays so;
  * - `redraw`: `STROKES`, the JSON of a sheet's strokes, hang in place of its
  *   player's own, which nobody is shown from then on;
  * - `undo-redraw`: its player's own hang again.

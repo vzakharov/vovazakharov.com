@@ -105,6 +105,16 @@ export function charged(
   return null;
 }
 
+/** Has `account` have `cubles` more. */
+export function credited(
+  { ledger, write }: Floor,
+  account: string,
+  cubles: number,
+): void {
+  const pocket = ledger.pocketOf(account);
+  write({ ...pocket, balance: pocket.balance + cubles });
+}
+
 /**
  * Has `orderer` pay for a change of the world, and answers with the receipt for
  * its entry; or says why they cannot, and takes nothing.
