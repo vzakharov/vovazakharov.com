@@ -11,6 +11,8 @@ import { z } from 'zod';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
+// test-reads: none -- a verdict kept under tmp/
+
 /** What the probe resolves to when the device outlives its frames. */
 export const SURVIVED = 'ok';
 

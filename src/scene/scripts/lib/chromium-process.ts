@@ -10,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
+// test-reads: none -- a browser, only when run
+
 /** A reply to a command when it carries an `id`, an event when a `method`. */
 const Message = z.object({
   id: z.number().optional(),

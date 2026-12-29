@@ -24,12 +24,12 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
 import { z } from 'zod';
 
 import { TEST_FILE } from '../eslint/masd-graph.ts';
 import {
   appFiles,
+  parseModule,
   resolveImport,
   sourceFile,
   subdirectories,
@@ -39,76 +39,30 @@ import {
 const ROOT_KINDS = ['client', 'script'] as const;
 type RootKind = (typeof ROOT_KINDS)[number];
 
-type Parsed = { directives: string[]; serverOnly: boolean; imports: string[] };
+const imports = new Map<string, string[]>();
 
-const parsed = new Map<string, Parsed>();
-
-/** The file's directive prologue, whether it imports `server-only`, and the files its value imports load. */
-function parse(file: string): Parsed {
-  const cached = parsed.get(file);
+/** The source files `file`'s value imports load. */
+function importsOf(file: string): string[] {
+  const cached = imports.get(file);
   if (cached !== undefined) return cached;
-  const source = ts.createSourceFile(
-    file,
-    readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const directives: string[] = [];
-  for (const statement of source.statements) {
-    if (
-      !ts.isExpressionStatement(statement) ||
-      !ts.isStringLiteral(statement.expression)
-    ) {
-      break;
-    }
-    directives.push(statement.expression.text);
-  }
-  const specifiers: string[] = [];
-  for (const statement of source.statements) {
-    const value = ts.isImportDeclaration(statement)
-      ? statement.importClause?.isTypeOnly !== true
-      : ts.isExportDeclaration(statement) && !statement.isTypeOnly;
-    const specifier =
-      ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)
-        ? statement.moduleSpecifier
-        : undefined;
-    if (value && specifier !== undefined && ts.isStringLiteral(specifier)) {
-      specifiers.push(specifier.text);
-    }
-  }
-  const findDynamic = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword
-    ) {
-      const [argument] = node.arguments;
-      if (argument !== undefined && ts.isStringLiteralLike(argument)) {
-        specifiers.push(argument.text);
-      }
-    }
-    ts.forEachChild(node, findDynamic);
-  };
-  findDynamic(source);
-
-  const imports = new Set<string>();
-  for (const specifier of specifiers) {
+  const loaded = new Set<string>();
+  for (const specifier of parseModule(file).specifiers) {
     const resolved = resolveImport(file, specifier);
     const imported = resolved === undefined ? undefined : sourceFile(resolved);
-    if (imported !== undefined && imported !== file) imports.add(imported);
+    if (imported !== undefined && imported !== file) loaded.add(imported);
   }
-  const result = {
-    directives,
-    serverOnly: specifiers.includes('server-only'),
-    imports: [...imports],
-  };
-  parsed.set(file, result);
+  const result = [...loaded];
+  imports.set(file, result);
   return result;
 }
 
+const serverOnly = (file: string): boolean =>
+  parseModule(file).specifiers.includes('server-only');
+
 const POISONED: Record<RootKind, (file: string) => boolean> = {
   client: (file) =>
-    parse(file).serverOnly || path.basename(file) === 'index.no-browser.ts',
-  script: (file) => parse(file).serverOnly,
+    serverOnly(file) || path.basename(file) === 'index.no-browser.ts',
+  script: serverOnly,
 };
 
 /** Root → … → the first poisoned file it reaches, by a shortest chain. */
@@ -125,7 +79,7 @@ function poisonChain(root: string, kind: RootKind): string[] | undefined {
       }
       return chain;
     }
-    for (const imported of parse(current).imports) {
+    for (const imported of importsOf(current)) {
       if (parent.has(imported)) continue;
       parent.set(imported, current);
       queue.push(imported);
@@ -163,7 +117,7 @@ function scriptRoots(): string[] {
         : [],
     ),
   ];
-  const imported = new Set(files.flatMap((file) => parse(file).imports));
+  const imported = new Set(files.flatMap((file) => importsOf(file)));
   const exempt = reactServerEntries();
   return files.filter(
     (file) =>
@@ -173,7 +127,7 @@ function scriptRoots(): string[] {
 
 function clientRoots(): string[] {
   return appFiles().filter((file) =>
-    parse(file).directives.includes('use client'),
+    parseModule(file).directives.includes('use client'),
   );
 }
 

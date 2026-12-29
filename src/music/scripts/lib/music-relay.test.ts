@@ -14,6 +14,8 @@ import {
   splitParts,
 } from './music-relay.ts';
 
+// test-reads: none -- only a temporary directory
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'music-relay-'));
 
 after(() => {

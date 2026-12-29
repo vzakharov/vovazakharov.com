@@ -9,6 +9,8 @@ import ts from 'typescript';
 
 import rule from './no-export-namesake';
 
+// test-reads: none -- only a temporary directory
+
 /** Fixture files, keyed by path relative to the tree's root. */
 type Tree = Record<string, string>;
 

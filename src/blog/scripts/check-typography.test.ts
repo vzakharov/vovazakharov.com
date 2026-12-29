@@ -13,6 +13,8 @@ import { describe, it } from 'node:test';
 
 import { runTsxScript } from '@/kernel/scripts/lib/tsx-script';
 
+// test-reads: src/blog/scripts/check-typography.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'check-typography.ts');
 
 /** Markdown files, keyed by path relative to the scan root. */

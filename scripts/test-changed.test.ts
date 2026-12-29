@@ -1,160 +1,155 @@
 /**
- * End-to-end tests for `pnpm test`'s selection of what the branch changed.
- *
- * Each case builds a throwaway git repository in the OS temp directory — a
- * commit standing in for the default branch, then the branch's own changes —
- * and runs the real script with `cwd` there. The repository borrows this one's
- * `node_modules` by symlink so the runner's `--import tsx` resolves.
+ * What `pnpm test` and vet's `tests` do with the tests the selection picks:
+ * which they run, which they leave out, and what they do without a merge base.
+ * `test-selection.test.ts` covers the picking.
  */
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { describe, it } from 'node:test';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
-const SCRIPT = path.join(ROOT, 'scripts/test-changed.sh');
+import {
+  executed,
+  FAILING,
+  git,
+  named,
+  PASSING,
+  picked,
+  repo,
+  run,
+  type Tree,
+  write,
+} from './test-selection.test-kit.ts';
 
-/** Files keyed by path relative to the repository root. */
-type Tree = Record<string, string>;
+const BY_HAND = 'scripts/test-changed.sh';
+const VET = 'scripts/vet-test.sh';
 
-type Run = { status: number; stdout: string; stderr: string };
+const BASE: Tree = {
+  'lib/a.ts': 'export const a = 1;\n',
+  'lib/a.test.ts': `import './a';\n${named('a')}`,
+  'lib/b.test.ts': named('b'),
+  'lib/broken.ts': 'export const broken = 1;\n',
+  'lib/broken.test.ts': `import './broken';\n${FAILING}`,
+};
+const CHANGED: Tree = { 'lib/a.ts': 'export const a = 2;\n' };
 
-const PASSING = `import { it } from 'node:test';\nit('passes', () => {});\n`;
-const FAILING = `import { it } from 'node:test';\nit('fails', () => { throw new Error('ran'); });\n`;
+const MEADOW = 'src/mushrooms/entities/cap.test.ts';
+const WITH_MEADOW: Tree = {
+  'lib/a.ts': 'export const a = 1;\n',
+  'lib/a.test.ts': `import './a';\n${named('a')}`,
+  [MEADOW]: `import '../../../lib/a';\n${named('meadow')}`,
+};
 
-function write(dir: string, tree: Tree): void {
-  for (const [rel, source] of Object.entries(tree)) {
-    const full = path.join(dir, rel);
-    mkdirSync(path.dirname(full), { recursive: true });
-    writeFileSync(full, source);
+describe('what a run executes', { concurrency: true }, () => {
+  for (const [script, args] of [
+    [BY_HAND, []],
+    [VET, ['affected']],
+  ] as const) {
+    it(`${script} runs the tests the branch reaches and no other`, async () => {
+      const ran = await run(repo(BASE, CHANGED), script, args);
+      assert.equal(ran.status, 0, ran.stdout);
+      assert.deepEqual(executed(ran), ['a']);
+    });
+
+    it(`${script} fails when one of them fails`, async () => {
+      const dir = repo(BASE, { 'lib/broken.ts': 'export const broken = 2;\n' });
+      const ran = await run(dir, script, args);
+      assert.notEqual(ran.status, 0);
+      assert.deepEqual(picked(ran), ['lib/broken.test.ts']);
+    });
+
+    // Handed no file, Node would look for tests itself and run them all.
+    it(`${script} passes, running nothing, when the branch reaches none`, async () => {
+      const dir = repo(BASE, { 'README.md': 'Hello.\n' });
+      const ran = await run(dir, script, args);
+      assert.equal(ran.status, 0, ran.stdout);
+      assert.deepEqual(executed(ran), []);
+    });
+
+    it(`${script} fails when the selection does`, async () => {
+      const dir = repo(BASE, { 'lib/b.test.ts': '// test-reads: gone.ts\n' });
+      const ran = await run(dir, script, args);
+      assert.notEqual(ran.status, 0);
+      assert.deepEqual(executed(ran), []);
+    });
   }
-}
 
-function git(dir: string, ...args: string[]): void {
-  const { status, stderr } = spawnSync('git', args, {
-    cwd: dir,
-    encoding: 'utf8',
-  });
-  assert.equal(status, 0, stderr);
-}
-
-/** A repository whose `base` tree is the default branch and `branch` the work on top. */
-function repo(base: Tree, branch: Tree, { noBase = false } = {}): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'test-changed-'));
-  git(dir, 'init', '-q');
-  git(dir, 'config', 'user.email', 'test@example.com');
-  git(dir, 'config', 'user.name', 'test');
-  git(dir, 'config', 'commit.gpgsign', 'false');
-  symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
-  write(dir, { '.gitignore': 'node_modules\n', ...base });
-  git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', 'base');
-  if (!noBase) git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  write(dir, branch);
-  return dir;
-}
-
-function run(dir: string, ...args: string[]): Run {
-  // Under `node --test` this process carries the runner's child context, which
-  // would turn the nested runner's report into the parent's wire format.
-  const env = { ...process.env };
-  delete env['NODE_TEST_CONTEXT'];
-  const { error, status, stdout, stderr } = spawnSync(SCRIPT, args, {
-    cwd: dir,
-    encoding: 'utf8',
-    env,
-  });
-  assert.equal(error, undefined);
-  return { status: status ?? -1, stdout, stderr };
-}
-
-/** The file list the script prints before handing it to the runner. */
-function selected(stdout: string): string[] {
-  const lines = stdout.split('\n');
-  const start = lines.findIndex((line) => line.startsWith('test-changed: '));
-  const list = [];
-  for (const line of lines.slice(start + 1)) {
-    if (!line.startsWith('  ')) break;
-    list.push(line.trim());
-  }
-  return list;
-}
-
-describe('test-changed: selection', () => {
-  it('runs a changed test and the test beside a changed module, and nothing else', () => {
-    const dir = repo(
-      {
-        'lib/a.ts': 'export const a = 1;\n',
-        'lib/a.test.ts': PASSING,
-        'lib/b.test.ts': PASSING,
-        'lib/c.ts': 'export const c = 1;\n',
-        'lib/c.test.ts': FAILING,
-      },
-      {
-        'lib/a.ts': 'export const a = 2;\n',
-        'lib/b.test.ts': `${PASSING}// touched\n`,
-      },
-    );
-    const { status, stdout } = run(dir);
-    assert.equal(status, 0, stdout);
-    assert.deepEqual(selected(stdout), ['lib/a.test.ts', 'lib/b.test.ts']);
-  });
-
-  it('reaches an untracked test and a committed change alike', () => {
-    const dir = repo({ 'lib/a.ts': 'export const a = 1;\n' }, {});
-    write(dir, { 'lib/a.ts': 'export const a = 2;\n' });
+  it('counts committed and uncommitted work alike', async () => {
+    const dir = repo(BASE, CHANGED);
     git(dir, 'commit', '-qam', 'branch work');
-    write(dir, { 'lib/new.test.ts': PASSING, 'lib/a.test.ts': PASSING });
-    const { status, stdout } = run(dir);
-    assert.equal(status, 0, stdout);
-    assert.deepEqual(selected(stdout), ['lib/a.test.ts', 'lib/new.test.ts']);
+    write(dir, { 'lib/new.test.ts': named('new') });
+    const ran = await run(dir, BY_HAND);
+    assert.equal(ran.status, 0, ran.stdout);
+    assert.deepEqual(executed(ran).toSorted(), ['a', 'new']);
   });
 
-  it('fails when a selected test fails', () => {
-    const dir = repo(
-      { 'lib/c.ts': 'export const c = 1;\n', 'lib/c.test.ts': FAILING },
-      { 'lib/c.ts': 'export const c = 2;\n' },
+  it('takes arguments in place of the selection', async () => {
+    const dir = repo(BASE, CHANGED);
+    const ran = await run(dir, BY_HAND, ['lib/b.test.ts']);
+    assert.equal(ran.status, 0, ran.stdout);
+    assert.deepEqual(executed(ran), ['b']);
+  });
+
+  it('splits what it picked over the shards, an empty one passing', async () => {
+    const dir = repo(BASE, CHANGED);
+    const shards = await Promise.all(
+      ['1/2', '2/2'].map(async (shard) =>
+        run(dir, VET, ['affected'], { TEST_SHARD: shard }),
+      ),
     );
-    const { status, stdout } = run(dir);
-    assert.notEqual(status, 0);
-    assert.deepEqual(selected(stdout), ['lib/c.test.ts']);
+    assert.deepEqual(
+      shards.map(({ status }) => status),
+      [0, 0],
+    );
+    assert.deepEqual(
+      shards.flatMap((ran) => executed(ran)),
+      ['a'],
+    );
   });
 });
 
-describe('test-changed: edges', () => {
-  it('says so and exits 0 when the branch reaches no test', () => {
-    const dir = repo(
-      { 'lib/c.ts': 'export const c = 1;\n', 'lib/c.test.ts': FAILING },
-      { 'README.md': 'docs\n', 'lib/d.ts': 'export const d = 1;\n' },
-    );
-    const { status, stdout } = run(dir);
-    assert.equal(status, 0);
-    assert.match(stdout, /^test-changed: the branch reaches no test/);
+describe('a run with no merge base', { concurrency: true }, () => {
+  const sound: Tree = { ...BASE, 'lib/broken.test.ts': null };
+  const stranded = () => repo(BASE, sound, { noBase: true });
+
+  it('runs every test in vet, and says why', async () => {
+    const ran = await run(stranded(), VET, ['affected']);
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.match(ran.stdout, /no merge base .* every test runs/);
+    assert.deepEqual(executed(ran).toSorted(), ['a', 'b']);
   });
 
-  it('exits 1 naming `pnpm test:all` when there is no merge base', () => {
-    const dir = repo(
-      { 'lib/a.test.ts': PASSING },
-      { 'lib/a.test.ts': `${PASSING}// touched\n` },
-      { noBase: true },
-    );
-    const { status, stderr } = run(dir);
-    assert.equal(status, 1);
-    assert.match(stderr, /no merge base/);
-    assert.match(stderr, /pnpm test:all/);
+  it('fails by hand, naming `pnpm test:all`', async () => {
+    const ran = await run(stranded(), BY_HAND);
+    assert.equal(ran.status, 1);
+    assert.match(ran.stderr, /no merge base.*pnpm test:all/);
   });
 
-  it('passes explicit arguments straight to the runner', () => {
-    const dir = repo(
-      { 'lib/a.test.ts': PASSING, 'lib/c.test.ts': FAILING },
-      {},
-      { noBase: true },
-    );
-    const { status, stdout } = run(dir, 'lib/a.test.ts');
-    assert.equal(status, 0, stdout);
-    assert.doesNotMatch(stdout, /^test-changed:/m);
+  it('takes the one `MERGE_BASE` names', async () => {
+    const dir = stranded();
+    write(dir, { 'lib/a.ts': 'export const a = 2;\n' });
+    const head = git(dir, 'rev-parse', 'HEAD');
+    const ran = await run(dir, VET, ['affected'], { MERGE_BASE: head });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.deepEqual(executed(ran), ['a']);
+  });
+});
+
+describe('the mushroom meadow’s tests', { concurrency: true }, () => {
+  it('are left out, and counted, until VET_MEADOW=1 asks for them', async () => {
+    const dir = repo(WITH_MEADOW, CHANGED);
+    const without = await run(dir, VET, ['affected']);
+    assert.deepEqual(executed(without), ['a']);
+    assert.match(without.stdout, /1 of the meadow's tests are skipped/);
+
+    const asked = await run(dir, VET, ['affected'], { VET_MEADOW: '1' });
+    assert.deepEqual(executed(asked).toSorted(), ['a', 'meadow']);
+  });
+
+  it('run by hand once the branch changes the game', async () => {
+    const outside = await run(repo(WITH_MEADOW, CHANGED), BY_HAND);
+    assert.deepEqual(executed(outside), ['a']);
+
+    const game = repo(WITH_MEADOW, { [MEADOW]: PASSING });
+    assert.deepEqual(executed(await run(game, BY_HAND)), ['passes']);
   });
 });

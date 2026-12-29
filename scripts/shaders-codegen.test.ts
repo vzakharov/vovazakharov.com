@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+// test-reads: scripts/shaders-codegen.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'shaders-codegen.ts');
 const TSX = path.resolve(import.meta.dirname, '..', 'node_modules/.bin/tsx');
 const THEME = 'src/cube/entities/theme';

@@ -9,6 +9,8 @@ import ts from 'typescript';
 
 import rule, { MAX_COLUMNS, MAX_LINES } from './barrel-docstring';
 
+// test-reads: none -- only a temporary directory
+
 const LEAF = `
 export const add = (a: number, b: number) => a + b;
 export function sub(a: number, b: number) { return a - b; }

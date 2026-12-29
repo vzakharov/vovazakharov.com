@@ -12,6 +12,8 @@ import { describe, it } from 'node:test';
 
 import { runTsxScript } from '@/kernel/scripts/lib/tsx-script';
 
+// test-reads: src/music/scripts/check-song-titles.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'check-song-titles.ts');
 
 function run(frontmatter: string) {
