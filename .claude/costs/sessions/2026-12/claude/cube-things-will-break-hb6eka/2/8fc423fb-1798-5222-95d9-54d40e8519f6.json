@@ -1,0 +1,108 @@
+{
+  "total": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145411,
+    "cacheReadTokens": 4134011,
+    "outputTokens": 21615,
+    "thinkingTokens": 7747,
+    "responses": 25,
+    "costUsd": 2.4225742
+  },
+  "estimate": {
+    "at": "2026-12-29T09:33:47.199Z",
+    "subjectLine": "chore: publish the slanted walls to preview2 and find spots to see them",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Dispatching the preview and finding long diagonal runs in the maze takes someone at home in the world's code, to encode addresses that open right in them"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Each link has to be opened and looked at on the published page, and a ceiling missing at one exact angle told apart from the change"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-29T09:21:14.257Z",
+    "contextTokens": 142219,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63689,
+      "cacheReadTokens": 406716,
+      "outputTokens": 2663,
+      "thinkingTokens": 302,
+      "responses": 4,
+      "costUsd": 0.6441472
+    }
+  },
+  "sessionId": "8fc423fb-1798-5222-95d9-54d40e8519f6",
+  "branch": "claude/cube-things-will-break-hb6eka",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/cube-things-will-break-hb6eka",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxqKmCYjenoZq1aiCt",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-29T09:20:27.977Z",
+  "lastResponseAt": "2026-12-29T09:33:56.418Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145411,
+    "cacheReadTokens": 4134011,
+    "outputTokens": 21615,
+    "thinkingTokens": 7747,
+    "responses": 25,
+    "costUsd": 2.4225742
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 46,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 145411,
+      "cacheReadTokens": 4134011,
+      "outputTokens": 21615,
+      "thinkingTokens": 7747,
+      "responses": 25,
+      "costUsd": 2.4225742
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 37,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 9,
+    ".md": 190,
+    ".json": 0,
+    ".ts": 4804,
+    ".wgsl": 330,
+    ".tsx": 0
+  }
+}
