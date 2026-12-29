@@ -1,6 +1,7 @@
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import {
+  blended,
   minus,
   plus,
   type Quad,
@@ -24,7 +25,7 @@ import {
   skinOf,
   unitOf,
 } from './ink';
-import { mixedBy, type Stance } from './pose';
+import type { Stance } from './pose';
 
 /** The green pen's: the mug, its handle and its legs; and the blue pen's: the cat. */
 export const MUG_PENS: Pens = { fill: 0xe6_ea_d6, ink: 0x25_62_17 };
@@ -101,8 +102,8 @@ function handleOf(pose: Stance): Skin {
   const grips = Math.max(0, puff[2] - 1);
   const tipAt = bigEarTip(pose);
   const over = plus(tipAt, [0, 92, -72]);
-  const at = mixedBy(plus(hand, held), over, grips);
-  const corner = mixedBy(
+  const at = blended(plus(hand, held), over, grips);
+  const corner = blended(
     plus(upper, times(held, 0.6)),
     [0.4 * over[0], over[1], Math.min(-470, over[2] - 190)],
     grips,

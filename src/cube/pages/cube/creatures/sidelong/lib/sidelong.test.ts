@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import {
+  cross,
   dot,
   maze,
   mazeDoored,
@@ -84,12 +85,6 @@ const edgesOf = ({ corners: [a, b, c, d] }: Quad): Array<[Vec3, Vec3]> => [
   [b, c],
   [c, d],
   [d, a],
-];
-
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
 ];
 
 /** Whether the stretch from `from` to `to` goes through `quad`. */

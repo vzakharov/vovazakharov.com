@@ -1,5 +1,6 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import { nearestTurn } from '@/cube/shared/lib/turn';
 import {
   blended,
   type Eastward,
@@ -170,15 +171,11 @@ export function stanceOn({ stances }: Track, gone: number): Stance {
   return from;
 }
 
-/** `yaw` by whole turns the nearest to `beside`. */
-export const nearestYaw = (yaw: number, beside: number): number =>
-  yaw - 2 * Math.PI * Math.round((yaw - beside) / (2 * Math.PI));
-
 /** The yaw it goes to `to` at, the crown of its head first. */
 export const crownFirst = (from: Stance, to: Eastward): number =>
-  nearestYaw(
-    Math.atan2(to.south - from.south, to.east - from.east) + Math.PI / 2,
+  nearestTurn(
     from.yaw,
+    Math.atan2(to.south - from.south, to.east - from.east) + Math.PI / 2,
   );
 
 export const midway = (a: Vec3, b: Vec3, share: number, hop: Vec3): Vec3 =>

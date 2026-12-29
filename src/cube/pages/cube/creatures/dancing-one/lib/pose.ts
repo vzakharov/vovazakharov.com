@@ -1,5 +1,6 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import { shortTurn } from '@/cube/shared/lib/turn';
 import type { Vec3 } from '@/cube/entities/world';
 import { about, heading, turned } from '@/cube/features/happenings';
 
@@ -86,13 +87,9 @@ export const feetOn = (mark: Mark, held: Partial<Feet> = {}): Feet => ({
   ...held,
 });
 
-const TURN = 2 * Math.PI;
-
 /** The angle `share` of the way from `a` to `b`, the shorter way round. */
-export const yawBetween = (a: number, b: number, share: number): number => {
-  const off = b - a;
-  return a + share * (off - TURN * Math.round(off / TURN));
-};
+export const yawBetween = (a: number, b: number, share: number): number =>
+  a + share * shortTurn(b - a);
 
 const mixed = <Part extends string>(
   parts: readonly Part[],

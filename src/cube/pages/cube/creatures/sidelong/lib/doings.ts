@@ -212,9 +212,12 @@ const tugging = (t: number, lasts: number, by: number): Manner => {
   };
 };
 
+/** When the knot slips from its hold, as a share of a try. */
+const SLIPS = 0.7;
+
 /** Tries the knot; it slips, and it sits down hard and sulks. */
 const knot = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
-  const slips = 0.7 * lasts;
+  const slips = SLIPS * lasts;
   const by = Math.min(
     smooth(ramp(t, 0.6, 2.6)),
     1 - smooth(ramp(t, slips, slips + 0.35)),
@@ -288,13 +291,16 @@ const admire = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   };
 };
 
-/** In goes the head again, and the ends of the sack are pulled together over it. */
+/** When it begins to pull the sack to, as a share of the tying. */
+const DRAWN = 0.36;
+
+/** In goes the head again,and the ends of the sack are pulled together over it. */
 const retie = ({ secondsIn: t, secondsLong: lasts }: Instant): Manner => {
   const tied = 0.62 * lasts;
   const by = held(t, 0.3 * lasts, lasts - 0.6, 1.6);
   return {
     neck: 1 - smooth(ramp(t, 1.5, 0.4 * lasts)),
-    undone: 1 - smooth(ramp(t, 0.36 * lasts, tied)),
+    undone: 1 - smooth(ramp(t, DRAWN * lasts, tied)),
     left: { target: AT_KNOT.left, by },
     right: { target: AT_KNOT.right, by },
     flutter: 0.2 * held(t, tied, lasts - 0.5, 0.5) * wave(t, 0.35),
@@ -342,7 +348,7 @@ const NOISES: Readonly<Partial<Record<Doing, (lasts: number) => Noise[]>>> = {
     KNOCKS(lasts).map((comesAt) => ({ as: 'knock', loudness: 0.35, comesAt })),
   knot: (lasts) => [
     ...tugged(lasts),
-    { as: 'thud', loudness: 0.3, comesAt: 0.7 * lasts + 0.3 },
+    { as: 'thud', loudness: 0.3, comesAt: SLIPS * lasts + 0.3 },
   ],
   undo: (lasts) => [
     ...tugged(lasts),
@@ -350,7 +356,7 @@ const NOISES: Readonly<Partial<Record<Doing, (lasts: number) => Noise[]>>> = {
     { as: 'creak', loudness: 0.25, comesAt: lerp(GIVES, 1, 0.1) * lasts },
   ],
   retie: (lasts) => [
-    { as: 'rustle', loudness: 0.25, comesAt: 0.36 * lasts },
+    { as: 'rustle', loudness: 0.25, comesAt: DRAWN * lasts },
     { as: 'rustle', loudness: 0.25, comesAt: 0.55 * lasts },
   ],
 };

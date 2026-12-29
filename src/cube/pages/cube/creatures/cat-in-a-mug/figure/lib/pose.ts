@@ -1,6 +1,6 @@
-import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
+import { clamp01, smooth } from '@/scene/shared/lib/ease';
 
-import type { Vec3 } from '@/cube/entities/world';
+import { blended, type Vec3 } from '@/cube/entities/world';
 
 /**
  * How the cat and its mug hold themselves, every place in the drawing's own
@@ -52,13 +52,6 @@ export const AS_DRAWN: Stance = {
 /** Some of a pose, to be laid over another. */
 export type Gesture = Partial<Stance>;
 
-/** From `a` to `b` by `share`. */
-export const mixedBy = (a: Vec3, b: Vec3, share: number): Vec3 => [
-  lerp(a[0], b[0], share),
-  lerp(a[1], b[1], share),
-  lerp(a[2], b[2], share),
-];
-
 /** `pose` with each of `gestures` laid over it in turn, by its share: 0 not at all, 1 wholly. */
 export function gestured(
   pose: Stance,
@@ -69,19 +62,19 @@ export function gestured(
     if (share <= 0) continue;
     const over = { ...now, ...gesture };
     now = {
-      lean: mixedBy(now.lean, over.lean, share),
-      stance: mixedBy(now.stance, over.stance, share),
-      head: mixedBy(now.head, over.head, share),
-      nod: mixedBy(now.nod, over.nod, share),
-      ears: mixedBy(now.ears, over.ears, share),
-      eyes: mixedBy(now.eyes, over.eyes, share),
-      lower: mixedBy(now.lower, over.lower, share),
-      upper: mixedBy(now.upper, over.upper, share),
-      hand: mixedBy(now.hand, over.hand, share),
-      thumb: mixedBy(now.thumb, over.thumb, share),
-      bend: mixedBy(now.bend, over.bend, share),
-      paw: mixedBy(now.paw, over.paw, share),
-      puff: mixedBy(now.puff, over.puff, share),
+      lean: blended(now.lean, over.lean, share),
+      stance: blended(now.stance, over.stance, share),
+      head: blended(now.head, over.head, share),
+      nod: blended(now.nod, over.nod, share),
+      ears: blended(now.ears, over.ears, share),
+      eyes: blended(now.eyes, over.eyes, share),
+      lower: blended(now.lower, over.lower, share),
+      upper: blended(now.upper, over.upper, share),
+      hand: blended(now.hand, over.hand, share),
+      thumb: blended(now.thumb, over.thumb, share),
+      bend: blended(now.bend, over.bend, share),
+      paw: blended(now.paw, over.paw, share),
+      puff: blended(now.puff, over.puff, share),
     };
   }
   return now;

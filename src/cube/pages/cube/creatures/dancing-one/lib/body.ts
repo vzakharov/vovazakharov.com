@@ -1,6 +1,11 @@
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
-import type { Quad, Room, Vec3 } from '@/cube/entities/world';
+import {
+  blended,
+  type Quad,
+  type Room,
+  type Vec3,
+} from '@/cube/entities/world';
 
 import {
   BARE_PAPER,
@@ -98,13 +103,7 @@ function trousers(drafting: Drafting, body: Body): Quad[] {
     const rings = legRings(which, body);
     const [waist = [], ...rest] = rings;
     const [hem = [], over = []] = rest.toReversed();
-    const up = hem.map(
-      (corner, i): Vec3 => [
-        lerp(corner[0], over[i]?.[0] ?? 0, 0.12),
-        lerp(corner[1], over[i]?.[1] ?? 0, 0.12),
-        lerp(corner[2], over[i]?.[2] ?? 0, 0.12),
-      ],
-    );
+    const up = hem.map((corner, i) => blended(corner, over[i] ?? corner, 0.12));
     const seam = (i: number) => rings.flatMap((ring) => ring.slice(i, i + 1));
     return [
       ...tube(drafting, rings, BLUE_PAPER),
@@ -214,14 +213,9 @@ function sleeve(
     sleeved(cut, a, -deep, turn),
   ];
   const [shoulder, end] = [ring(over, under, 44), ring(high, low, 66)];
-  const up = end.map((corner, i): Vec3 => {
-    const back = shoulder[i] ?? corner;
-    return [
-      lerp(corner[0], back[0], 0.1),
-      lerp(corner[1], back[1], 0.1),
-      lerp(corner[2], back[2], 0.1),
-    ];
-  });
+  const up = end.map((corner, i) =>
+    blended(corner, shoulder[i] ?? corner, 0.1),
+  );
   const inside = centroid(shoulder);
   return [
     ...tube(drafting, [shoulder, end], GREEN_PAPER),

@@ -6,6 +6,7 @@ import type { Placed } from '@/scene/shared/lib/plane';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import { nearestTurn } from '@/cube/shared/lib/turn';
 import type { Heading, InRoom } from '@/cube/entities/world';
 
 /** How full of water the mug is, 0 to 1. */
@@ -137,16 +138,12 @@ function walkTakes(a: Standing, b: Standing, brimful: number): number {
   );
 }
 
-/** `yaw` told by the number nearest to `to` that means it. */
-const nearest = (yaw: number, to: number): number =>
-  yaw + 2 * PI * Math.round((to - yaw) / (2 * PI));
-
 /** The legs of the way from `a` to stand at `spot`: turned there, walked, turned to it, sidled up. */
 function wayTo(a: Standing, { at, via }: Spot): Standing[] {
   const [east, south] = [via.u - a.u, via.v - a.v];
   const isFar = Math.hypot(east, south) > 0.12;
-  const ahead = isFar ? nearest(Math.atan2(south, east), a.yaw) : a.yaw;
-  const yaw = nearest(at.yaw, ahead);
+  const ahead = isFar ? nearestTurn(a.yaw, Math.atan2(south, east)) : a.yaw;
+  const yaw = nearestTurn(ahead, at.yaw);
   return [
     ...(isFar ? [{ ...a, yaw: ahead }] : []),
     { ...via, yaw: ahead },
@@ -219,6 +216,9 @@ const homeward = (laid: Laid): Laid => ({
   back: STALL_SPOT.via,
 });
 
+/** Seconds the cat takes trying to get out of the mug. */
+const ESCAPING = 62;
+
 /** What it does in the one place there is for it. */
 const of = (
   does: keyof typeof HAUNTS,
@@ -256,7 +256,7 @@ function roundOf(
     (nth % 3 === 0) === isShutFirst ? of('knock', 98, 1) : of('offer', 92, 1);
   const ends =
     poured < 0.7 ? [of('pour', 48, 0), of('dry', 66, 0)] : [of('drink', 84, 0)];
-  const sequel: Errand = { ...rest, does: 'escape', staysFor: 62 };
+  const sequel: Errand = { ...rest, does: 'escape', staysFor: ESCAPING };
   return [
     ...(first < 0.6 ? [peek] : []),
     fill,
@@ -299,7 +299,7 @@ export function nightOf(night: number, lasts: number): Stretch[] {
     const next = done(laid, {
       does,
       spot,
-      staysFor: does === 'escape' ? 62 : 110,
+      staysFor: does === 'escape' ? ESCAPING : 110,
       brimful: 0,
     });
     if (!hasTime(next)) break;

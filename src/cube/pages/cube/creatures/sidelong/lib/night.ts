@@ -4,14 +4,10 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
+import { nearestTurn } from '@/cube/shared/lib/turn';
+
 import type { NightScene } from '../../scene';
-import {
-  crownFirst,
-  nearestYaw,
-  type Stance,
-  type Track,
-  track,
-} from './ground';
+import { crownFirst, type Stance, type Track, track } from './ground';
 
 /** What it goes about, besides going from one to the next. */
 const ERRANDS = ['wall', 'mirror', 'shut-door', 'mop', 'knot'] as const;
@@ -106,7 +102,7 @@ function wayTo(from: Stance, to: Stance): Stance[] {
     way.push({ ...at, yaw }, { ...stop, yaw });
     at = { ...stop, yaw };
   }
-  return [...way, { ...to, yaw: nearestYaw(to.yaw, at.yaw) }];
+  return [...way, { ...to, yaw: nearestTurn(at.yaw, to.yaw) }];
 }
 
 type Script = { beats: Beat[]; at: Stance; doneBy: number };
@@ -176,7 +172,7 @@ type Chances = ReturnType<
 function upTheWall(script: Script, { lasts, part }: Chances): Script {
   const foot = { ...WALL_FOOT, yaw: 0 };
   let now = crossing(script, foot);
-  const yaw = nearestYaw(0, now.at.yaw);
+  const yaw = nearestTurn(now.at.yaw, 0);
   now = going(now, [{ ...foot, yaw, south: UP_THE_WALL }]);
   const looks = 2 + Math.floor(3 * lasts);
   let look = 0;
