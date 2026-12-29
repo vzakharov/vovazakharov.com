@@ -50,9 +50,9 @@ without_meadow() {
   grep -vE "$MEADOW" <<<"$tests"
 }
 
-# Runs the files named. None at all is the caller's to handle: Node would then
-# look for tests itself. `TEST_SHARD` (`<k>/<n>`), when set, takes the k-th of n
-# shards of them; node reads it only ahead of the files.
+# Runs the files named, or `TEST_SHARD`'s part of them, a flag node reads only
+# ahead of the files. None at all is the caller's to handle: Node would then look
+# for tests itself.
 run_tests() {
   exec node --import tsx --test ${TEST_SHARD:+--test-shard="$TEST_SHARD"} "$@"
 }

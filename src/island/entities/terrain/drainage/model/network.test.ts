@@ -52,8 +52,9 @@ const waterOf = (k: number) => network.stations[k * STATION + 3] ?? 0;
 const flowOf = (k: number) => network.stations[k * STATION + 4] ?? 0;
 
 /**
- * Every seventh station, for the check that measures each floor: the ones
- * between lie a bend's cut apart. Seven, as no course is cut into sevens.
+ * Every seventh station, for the check that measures each floor: neighbours,
+ * only a bend's cut apart, repeat each other. A stretch between two cells holds
+ * a power of two of them, so sevens meet every place along one.
  */
 const spaced = Array.from({ length: Math.ceil(count / 7) }, (_, at) => 7 * at);
 

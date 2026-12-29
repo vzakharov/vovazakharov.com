@@ -207,21 +207,19 @@ Twenty things about that list are deliberate:
   libraries and the pure functions under `src/`; CLAUDE.md § "Testing" says what
   belongs in it next. **Vet runs the tests the branch can affect, sharded by
   file across the `tests` jobs, through `scripts/vet-test.sh affected`**;
-  `.claude/rules/testing.md` says how they are picked. Those jobs hold one
-  commit, so `.github/scripts/fetch-merge-base.sh` asks GitHub for the merge
-  base and fetches that commit alone, and with none to be had every test runs.
-  `VET_TESTS=all` asks for every test, `vet.yml`'s `tests` input. **A test the
-  picking wrongly leaves out shows on `main`**, where
-  `.github/workflows/suite.yml` runs them all after each merge, beside the
-  deploy. The mushroom meadow's tests run only when `VET_MEADOW=1` asks — they
-  take over half an hour, and the game changes rarely — so a branch that works
-  on the game runs them by asking, or alone through `pnpm test:meadow`; the bare
-  run says how many the branch can affect. Asked, it passes that on as
-  `vet.yml`'s `meadow` input, which shards those tests across runners. The
-  game's plays (`pnpm play:mushrooms`, every screen in groups, hours in one
-  container) sit commented out there while they are cut down, `vet.sh`'s `probe`
-  and `play` phases running them by hand. Seven Python suites sit beside it:
-  `src/kernel/scripts/lib/test_hearing.py`, for
+  `.claude/rules/testing.md` says how they are picked, and how to ask for them
+  all. Those jobs hold one commit, so `.github/scripts/fetch-merge-base.sh` gets
+  them the one the branch is read against. **A test the picking wrongly leaves
+  out shows only on `main`**, where `.github/workflows/suite.yml` runs them all
+  after each merge. The mushroom meadow's tests run only when `VET_MEADOW=1`
+  asks — they take over half an hour, and the game changes rarely — so a branch
+  that works on the game runs them by asking, or alone through
+  `pnpm test:meadow`; the bare run says how many the branch can affect. Asked,
+  it passes that on as `vet.yml`'s `meadow` input, which shards those tests
+  across runners. The game's plays (`pnpm play:mushrooms`, every screen in
+  groups, hours in one container) sit commented out there while they are cut
+  down, `vet.sh`'s `probe` and `play` phases running them by hand. Seven Python
+  suites sit beside it: `src/kernel/scripts/lib/test_hearing.py`, for
   `src/kernel/scripts/transcribe.py`'s pure half, which reads only its fixtures;
   `src/kernel/scripts/lib/test_ctc.py`, for the forced alignment on hand-built
   frames; `src/music/scripts/song-intake/test_song_facts.py`, for the

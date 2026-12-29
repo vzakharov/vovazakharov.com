@@ -76,10 +76,10 @@ function ahead({ plan: { course } }: Life, now: number): string[] {
   return [...new Set(rooms)].filter((room) => room !== here);
 }
 
-/** Five gathered about each of `PLACES`, once for every case that has them. */
+/** Five gathered about each of `PLACES`, once for all the cases that only look at them. */
 const fives = PLACES.map((room) => gathered(room, 5));
 
-/** Those of `fives`, each free to go on: taken up again from their rows, as after a restart. */
+/** `fives` for a case that moves them: taken up again from their rows, as after a restart. */
 const fivesGoingOn = () =>
   fives.map(({ stage, ...rest }) => ({
     ...rest,
@@ -124,7 +124,7 @@ describe('several revenants of one player', () => {
         [false, true].map((isOwn) => gathered(room, 2, { isOwn })),
       ),
       ...fives,
-      // Ten want more rooms than five and nothing else, so two places do.
+      // Ten differ from five only in how many rooms they want, so two places do.
       ...PLACES.filter((_, at) => at % 3 === 0).map((room, at) =>
         gathered(room, 10, { isOwn: at === 0 }),
       ),

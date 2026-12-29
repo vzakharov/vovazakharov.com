@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 51097,
-    "cacheWrite5mTokens": 228822,
+    "inputTokens": 51101,
+    "cacheWrite5mTokens": 246373,
     "cacheWrite1hTokens": 820863,
-    "cacheReadTokens": 25169235,
-    "outputTokens": 237092,
-    "thinkingTokens": 71690,
-    "responses": 138,
-    "costUsd": 17.439786499999997
+    "cacheReadTokens": 25627326,
+    "outputTokens": 244732,
+    "thinkingTokens": 76718,
+    "responses": 140,
+    "costUsd": 17.7719757
   },
   "estimate": {
     "at": "2026-12-29T01:19:04.595Z",
@@ -54,7 +54,7 @@
   "url": "https://claude.ai/code/session_01DaohkDhkUmDw8w9utJoRPw",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-28T23:26:21.407Z",
-  "lastResponseAt": "2026-12-29T01:53:17.435Z",
+  "lastResponseAt": "2026-12-29T01:54:17.621Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 5.526008200000001,
   "ownTurns": {
@@ -68,25 +68,25 @@
     "costUsd": 14.450855800000001
   },
   "subagents": {
-    "inputTokens": 28,
-    "cacheWrite5mTokens": 227349,
+    "inputTokens": 32,
+    "cacheWrite5mTokens": 244900,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2256661,
-    "outputTokens": 16283,
-    "thinkingTokens": 9612,
-    "responses": 15,
-    "costUsd": 1.9138492
+    "cacheReadTokens": 2714752,
+    "outputTokens": 23923,
+    "thinkingTokens": 14640,
+    "responses": 17,
+    "costUsd": 2.2460384
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 18559,
-      "cacheWrite5mTokens": 228822,
+      "inputTokens": 18563,
+      "cacheWrite5mTokens": 246373,
       "cacheWrite1hTokens": 820863,
-      "cacheReadTokens": 25085865,
-      "outputTokens": 231298,
-      "thinkingTokens": 71690,
-      "responses": 123,
-      "costUsd": 17.432802
+      "cacheReadTokens": 25543956,
+      "outputTokens": 238938,
+      "thinkingTokens": 76718,
+      "responses": 125,
+      "costUsd": 17.7649912
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 32538,
@@ -197,10 +197,10 @@
     }
   ],
   "telemetry": {
-    "events": 137,
-    "matched": 115,
-    "matchedTableUsd": 16.307363200000005,
-    "matchedEventUsd": 16.307363200000005,
+    "events": 140,
+    "matched": 118,
+    "matchedTableUsd": 16.696894200000003,
+    "matchedEventUsd": 16.696894200000003,
     "unseen": {
       "web_fetch_apply": {
         "inputTokens": 27460,
@@ -243,7 +243,7 @@
         "costUsd": 0.9280944
       }
     },
-    "lastAt": "2026-12-29T01:53:05.592Z"
+    "lastAt": "2026-12-29T01:54:17.729Z"
   },
   "operatorWords": {
     "chat": 670,
@@ -255,8 +255,8 @@
   "branchLines": {
     ".md": 432,
     ".staged": 434,
-    ".sh": 111,
+    ".sh": 115,
     ".yml": 63,
-    ".ts": 791
+    ".ts": 793
   }
 }

@@ -1,8 +1,8 @@
 #!/bin/bash
 # `pnpm test`: the tests the branch can affect, uncommitted and untracked work
-# included, picked as vet picks them (scripts/test-selection.ts). Two sets are
-# left to vet, being long: every test, which a change to the toolchain brings on
-# there, and the mushroom meadow's, unless the branch changes the game.
+# included, picked as vet picks them (scripts/test-selection.ts), less what takes
+# long: a change under every test is reported rather than run on them all, and the
+# mushroom meadow's tests run only when the branch changes the game.
 # Arguments replace the selection and go to the runner as they are
 # (`pnpm test src/basilisk/scripts/lib/docket.test.ts`).
 #

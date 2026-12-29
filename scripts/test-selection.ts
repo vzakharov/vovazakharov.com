@@ -38,7 +38,7 @@ import {
 } from './lib/import-graph.ts';
 import { globPattern, readsFiles, readsOf } from './lib/test-reads.ts';
 
-/** What a change to can break any test, whatever it imports. */
+/** A change to any of these can break any test, whatever it imports. */
 const GROUND = [
   /^pnpm-lock\.yaml$/,
   /^\.npmrc$/,
@@ -116,8 +116,8 @@ type Edges = {
 const edges = new Map<string, Edges>();
 
 /**
- * A file's imports. A path an import would try before or after the one it lands
- * on counts too: adding it, or removing it, moves the import.
+ * A file's imports, the paths each would try and not find included: a file
+ * added at one of those can take the import over.
  */
 function edgesOf(file: string): Edges {
   const cached = edges.get(file);
