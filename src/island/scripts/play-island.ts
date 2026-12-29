@@ -38,7 +38,7 @@ import {
 import { type Shot, shotsFor } from './lib/shot-sets';
 
 import { flag } from '@/kernel/scripts/lib/argv';
-import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
+import { withPageServer } from '@/kernel/scripts/lib/page-server';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, type Tab } from '@/scene/scripts/lib/cdp';
 import { median } from '@/scene/scripts/lib/median';
@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   };
   try {
     const only = flag('screens')?.split(',');
-    await withPrintOrigin(
+    await withPageServer(
       { serve: 'export', dir: VOVA_EXPORT },
       async (origin) =>
         playFrom(

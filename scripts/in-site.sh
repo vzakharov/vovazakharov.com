@@ -6,7 +6,7 @@
 # from `siteNextConfig` whatever the environment says.
 #
 #   scripts/in-site.sh <site> <command> [args...]
-#   scripts/in-site.sh basilisk tsx src/basilisk/scripts/render-pdf.ts --check
+#   scripts/in-site.sh basilisk tsx src/basilisk/scripts/render-pdf.ts --from-out --check
 #
 # An argument beginning `scripts/` or `src/` is resolved against the repository
 # root rather than the site directory, so a caller writes the path it would
