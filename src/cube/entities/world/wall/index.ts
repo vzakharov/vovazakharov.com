@@ -22,7 +22,6 @@ export {
   fromOtherSide,
   LEAF_HALF,
   leafLine,
-  restroomPlate,
 } from './model/door';
 export {
   type Doored,

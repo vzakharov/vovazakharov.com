@@ -1,14 +1,14 @@
 /**
  * Shoots restrooms of `/cube` at eye level, on the dev server: the door from
- * 5 m across the room before it and from 1 m off, where the plate beside it
- * reads, and standing open; then inside, from the doorway, from before the
+ * 5 m across the room before it and from 1 m off, where the toilet on it can be
+ * made out, and standing open; then inside, from the doorway, from before the
  * stall a drawing hangs in and from within it, away from that stall, and the
  * whole room from under its ceiling. A scribble of the script's own hangs there.
  *
  * The clock is shot across the room, and the rest comes in strips: the clock
  * close by at four of its hours, the clocks of eight restrooms of the floor, a
- * second and a half of a fit of the drawing's in the evening and at night, and
- * its lines going off the sheet and coming back.
+ * whole cry of the drawing's in the evening and at night, one at night with its
+ * paper seen from aside, and its lines going off the sheet and coming back.
  *
  * Each floor's restrooms are the first from its north-west corner. Chromium runs
  * WebGPU on SwiftShader, so the frames say what the scene draws, not how fast.
@@ -17,7 +17,7 @@
  *   pnpm restroom:cube --out <dir>          # frames there instead
  *   pnpm restroom:cube --floors 7,20        # those floors instead
  *   pnpm restroom:cube --rooms 4            # so many restrooms of each
- *   pnpm restroom:cube --views doorway,fit  # those views alone
+ *   pnpm restroom:cube --views doorway,cry  # those views alone
  *   pnpm restroom:cube --as jpg             # JPEGs instead of PNGs
  *   pnpm restroom:cube --wide 640           # smaller frames, and sooner
  */
@@ -49,10 +49,10 @@ import {
 } from '@/cube/features/decor';
 import { EYE_HEIGHT } from '@/cube/features/player';
 import {
+  cryAt,
   firstOf,
   PLAY_INSTANT,
   sheetId,
-  twitchAt,
 } from '@/cube/pages/cube/index.node-safe';
 
 import { type SheetFrame, VIEWPORT, withCubePage } from './lib/cube-page';
@@ -76,8 +76,8 @@ const CLOCKS = 8;
 
 const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 
-/** A strip of a fit: how many frames, how far apart in ms, and how many across. */
-const STRIP = { frames: 12, everyMs: 125, columns: 4 };
+/** A strip: how many frames of a cry, and how many of any across. */
+const STRIP = { frames: 12, columns: 4 };
 
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
@@ -183,18 +183,6 @@ function viewsOf(
   const open = { door: { ...door, toward, angle: Math.PI / 2 } } as const;
   const middle = { u: 0.5, v: 0.5 };
   const corridor = looking(room, before(entrance, -0.75, 0.12), entrance.at);
-  // The plate beside the door, and the point of the room it is in 5 m off it.
-  const along = DOORWAY_CUT.from - 0.015;
-  const plate = {
-    ...entrance,
-    at: door.isEast
-      ? { ...entrance.at, v: along }
-      : { ...entrance.at, u: along },
-  };
-  const far = before(plate, -0.92);
-  const across = door.isEast
-    ? { ...far, v: along - 0.4 }
-    : { ...far, u: along - 0.4 };
   // The corner across the room from the door, from which all of it is in view.
   const corner = {
     u: Math.min(0.95, Math.max(0.05, 1 - entrance.at.u)),
@@ -202,23 +190,27 @@ function viewsOf(
   };
   const atPin = looking(room, before(pin, 0.24), pin.at, 0.28);
   const upClose = looking(room, before(pin, 0.09), pin.at, 0.29, 0.29);
-  /** The first fit there is once the clock says it is `oclock`. */
-  const fitFrom = (oclock: number): SheetFrame[] => {
+  const aside = looking(room, before(pin, 0.075, 0.06), pin.at, 0.29, 0.28);
+  /** The first cry there is once the clock says it is `oclock`, from its start to its end, as an eye at `from` sees it. */
+  const cryFrom = (from: Pose, oclock: number): SheetFrame[] => {
     const { pinned } = hung();
     const id = sheetId(pinned.restroom, pinned);
-    const isIn = (epochMs: number): boolean =>
-      twitchAt(id, clock.pace, { epochMs }).shown !== null;
-    let from = whenSays(clock, oclock);
-    while (!isIn(from)) from += STRIP.everyMs;
+    let epochMs = whenSays(clock, oclock);
+    let cry = cryAt(id, clock.pace, { epochMs });
+    while (cry === null) {
+      epochMs += 1000;
+      cry = cryAt(id, clock.pace, { epochMs });
+    }
+    const { sinceEpoch, seconds } = cry;
     return Array.from({ length: STRIP.frames }, (_, i) => ({
-      staged: [upClose, hung()],
+      staged: [from, hung()],
       prompt: null,
-      epochMs: from + i * STRIP.everyMs,
+      epochMs: 1000 * (sinceEpoch + ((i + 0.5) * seconds) / STRIP.frames),
     }));
   };
   return {
-    corridor: one([looking(room, across, plate.at)]),
-    plate: one([looking(room, before(plate, -0.2), plate.at, 0.3)]),
+    corridor: one([looking(room, before(entrance, -0.92), entrance.at)]),
+    glyph: one([looking(room, before(entrance, -0.2), entrance.at, 0.3)]),
     open: one([corridor, open]),
     doorway: one([looking(room, before(entrance, 0.06), middle), hung()]),
     towards: one([looking(room, before(pin, 0.6), pin.at), hung()]),
@@ -229,8 +221,9 @@ function viewsOf(
     hours: [10.15, 12.4, 19.2, 2.7].map((oclock) =>
       clockAt(room, oclock, 0.16),
     ),
-    evening: fitFrom(19.6),
-    fit: fitFrom(23),
+    evening: cryFrom(upClose, 19.6),
+    cry: cryFrom(upClose, 23),
+    aside: cryFrom(aside, 23),
     leaving: [1, 0.8, 0.6, 0.4, 0.2, 0, 0.5, 1].map((left, nth) => ({
       staged: [upClose, hung(firstOf(SCRIBBLE, left), nth)],
       prompt: null,

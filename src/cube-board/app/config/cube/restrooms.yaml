@@ -37,10 +37,11 @@ items:
     text: 'Eight restrooms off eight floors. Vova, on the first frames: “restrooms should be colored differently, not all-purple”. There are 13 sets of colours now, and purple is one'
   - id: restroom-img-plate
     type: image
-    updated: [2026-12-25T09:30:01.000Z, agent:cube]
+    updated: [2026-12-29T01:55:00.000Z, agent:cube]
+    fresh: true
     box: [12446, 16430, 626]
     src: images/restroom-plate.webp
-    text: 'The plate, from a step away. From across the room it’s a speck'
+    text: 'A restroom’s door, from a step away. From across the room there’s a pale strip on it, like on any other door'
   - id: restroom-idea
     type: sticky
     updated: [2026-12-25T08:00:04.000Z, agent:cube]
@@ -62,10 +63,11 @@ items:
     text: 'Restrooms used to be only where you’d look for one: the school, the pool, the metro. “Kinda annoying for a player who has no idea,” said Vova, so now one dead end in every hundred is a restroom, whatever the floor. The first four have none'
   - id: restroom-mark
     type: sticky
-    updated: [2026-12-25T09:30:02.000Z, agent:cube]
+    updated: [2026-12-29T01:50:00.000Z, agent:cube]
+    fresh: true
     box: [11708, 16430, 380, yellow]
     icon: 🔎
-    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a small plate beside the door with a toilet on it, and you have to walk up to see that'
+    text: 'Vova: “restrooms should be marked, but inconspicuously”. The mark was on a plate beside the door; now it’s on the door itself, a toilet no bigger than a thumbnail, and you have to walk up to see that'
   - id: restroom-img-whiteboard
     type: image
     updated: [2026-12-25T14:00:00.000Z, agent:cube]
@@ -106,18 +108,18 @@ items:
     text: 'Every restroom has a clock now, and no two run alike: from 10 to 32 times too fast. “Some clocks have to go backwards, the more likely the lower the floor,” said Vova, so on the deepest floor every other one does'
   - id: restroom-img-twitch
     type: image
-    updated: [2026-12-28T23:20:01.000Z, agent:cube]
+    updated: [2026-12-29T01:30:00.000Z, agent:cube]
     fresh: true
     box: [11134, 17470, 626]
     src: images/restroom-twitch.webp
-    text: 'One second of a pinned drawing at night, by its restroom’s clock. The lines start to twitch about two hours before dark, and the paper and the pin don’t move. Nothing gets out of it yet'
+    text: 'One second of a pinned drawing at night, by its restroom’s clock. It starts about two hours before dark, and now the paper bulges with it, “as if something is trying to break out”. Nothing gets out yet'
   - id: restroom-cries
     type: sticky
-    updated: [2026-12-29T00:32:00.000Z, agent:cube]
+    updated: [2026-12-29T01:30:01.000Z, agent:cube]
     fresh: true
     box: [11790, 17470, 380, purple]
     icon: 🫁
-    text: 'While they twitch, they cry out. Vova asked for “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. So no two cries are alike, and at times there are more vocal cords in there than anybody needs'
+    text: 'They cry out, too: “ungodly sounds, in no fixed timbre or pitch or color — as if creature still deciding on what it’ll be”. No two cries are alike, and all are muffled by the paper. With every heave of the voice the lines jerk, the sheet bulges and the lamps go dim'
   - id: restroom-next
     type: sticky
     updated: [2026-12-29T00:32:01.000Z, agent:cube]
