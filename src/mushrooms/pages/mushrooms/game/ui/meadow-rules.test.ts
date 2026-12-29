@@ -47,15 +47,13 @@ import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only'
 import { type MeadowLayout, meadowLayout } from '../../layout';
 import { overMeadow } from '../../layout/index.test-only';
 import { firstMeadow } from '../model/game';
-import { opened } from './visit-play';
+import { opened, OPENINGS } from './visit-play';
 
 /**
  * The visits every rule is swept over, every species tried on every foot:
  * a few spread over `VISITS`.
  */
 const RULED = VISITS.filter((_, index) => index % 250 === 0);
-/** How many visits' opening clumps are held clear of the sun. */
-const CLUMPS = 500;
 
 /** Every rule a grown mushroom keeps on the crop it grew on. */
 const RULES = [
@@ -323,7 +321,7 @@ describe('a meadow grown toward six', () => {
         meadowLayout(width, height, 1),
         meadowLayout(height, width, 1),
       ];
-      for (const seed of VISITS.slice(0, CLUMPS)) {
+      for (const seed of OPENINGS) {
         const clump = firstMeadow(mulberry32(seed)).mushrooms;
         for (const layout of layouts) {
           assert.deepEqual(

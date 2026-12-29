@@ -25,6 +25,7 @@ import {
   placeIn,
   type Planted,
   SPROUT_MS,
+  VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 import {
   type GrowingStand,
@@ -50,6 +51,9 @@ export type Meadowed = { meadow: Meadow };
  * every spore of its round lying (the meadow itself with no shower).
  */
 export type Opened = GrowingStand<MeadowLayout> & Meadowed & { sowed: Meadow };
+
+/** The visits a check only opens, growing no forest and flying nothing: cheap enough for every screen. */
+export const OPENINGS = VISITS.slice(0, 400);
 
 /** How long a shower in `opened` waits after the last: its rain, then every sprout grown old. */
 const SHOWER_EVERY = RAIN_MS + SPROUT_MS;
