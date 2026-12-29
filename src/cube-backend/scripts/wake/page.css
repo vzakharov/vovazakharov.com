@@ -89,11 +89,19 @@ footer {
   padding-top: 0;
 }
 
-#sheets {
+#sheets,
+#lists {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
   gap: clamp(20px, 3vw, 40px);
+}
+
+#sheets {
   margin-top: 30px;
+}
+
+#lists {
+  row-gap: 32px;
 }
 
 article {
@@ -288,12 +296,6 @@ article a:focus-visible {
   white-space: nowrap;
 }
 
-#lists {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
-  gap: 32px clamp(20px, 3vw, 40px);
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -324,7 +326,7 @@ td:nth-child(2) {
   font-weight: 500;
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .row {
     grid-template-columns: 1fr;
   }

@@ -81,17 +81,28 @@ function saidOf({ stirsAt, outAt, backAt }: Night, now: number) {
   };
 }
 
-const SVG = 'http://www.w3.org/2000/svg';
+/** An SVG element of `tag` with `attributes`. */
+function svg<Tag extends keyof SVGElementTagNameMap>(
+  tag: Tag,
+  attributes: Readonly<Record<string, number | string>>,
+): SVGElementTagNameMap[Tag] {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes))
+    element.setAttribute(name, String(value));
+  return element;
+}
+
+/** The colour of a clock's rim, its ticks and its hour hand. */
+const PEN = 'var(--pen)';
 
 /** A line of a clock's face, straight up from its middle between two distances from it. */
-function stick(
+const stick = (
   from: number,
   to: number,
   width: number,
-  colour: string,
-): SVGLineElement {
-  const line = document.createElementNS(SVG, 'line');
-  const drawn = {
+  colour = PEN,
+): SVGLineElement =>
+  svg('line', {
     x1: 50,
     x2: 50,
     y1: 50 - from,
@@ -99,11 +110,7 @@ function stick(
     'stroke-width': width,
     stroke: colour,
     'stroke-linecap': 'round',
-  };
-  for (const [name, value] of Object.entries(drawn))
-    line.setAttribute(name, String(value));
-  return line;
-}
+  });
 
 const turned = (line: SVGLineElement, turn: number): void => {
   line.setAttribute('transform', `rotate(${String(360 * turn)} 50 50)`);
@@ -111,28 +118,27 @@ const turned = (line: SVGLineElement, turn: number): void => {
 
 /** A clock's face, and the way to set it to an hour. */
 function clockFace() {
-  const face = document.createElementNS(SVG, 'svg');
-  face.setAttribute('viewBox', '0 0 100 100');
-  face.setAttribute('class', 'clock');
-  face.setAttribute('role', 'img');
-  face.setAttribute('aria-label', 'The restroom’s own clock');
-  const rim = document.createElementNS(SVG, 'circle');
-  rim.setAttribute('cx', '50');
-  rim.setAttribute('cy', '50');
-  rim.setAttribute('r', '46');
-  rim.setAttribute('fill', '#fffdf4');
-  rim.setAttribute('stroke', '#23211c');
-  rim.setAttribute('stroke-width', '5');
+  const face = svg('svg', {
+    viewBox: '0 0 100 100',
+    class: 'clock',
+    role: 'img',
+    'aria-label': 'The restroom’s own clock',
+  });
+  const rim = svg('circle', {
+    cx: 50,
+    cy: 50,
+    r: 46,
+    fill: '#fffdf4',
+    stroke: PEN,
+    'stroke-width': 5,
+  });
   const ticks = Array.from({ length: 12 }, (_, hour) => {
     const isQuarter = hour % 3 === 0;
-    const mark = stick(41, isQuarter ? 31 : 36, isQuarter ? 4 : 2, '#23211c');
+    const mark = stick(41, isQuarter ? 31 : 36, isQuarter ? 4 : 2);
     turned(mark, hour / 12);
     return mark;
   });
-  const [hours, minutes] = [
-    stick(-4, 23, 6, '#23211c'),
-    stick(-6, 35, 3, '#c3222f'),
-  ];
+  const [hours, minutes] = [stick(-4, 23, 6), stick(-6, 35, 3, 'var(--out)')];
   face.append(rim, ...ticks, hours, minutes);
   return {
     face,
