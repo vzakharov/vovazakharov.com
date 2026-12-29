@@ -32,7 +32,7 @@ features/orders/
   order/      any order, readied: the switch over the six above, with rising and free cubles
 widgets/world/model/
               world, parts, players, figures, chronicle, reaching, forgetting
-            + mannequins.ts   what an order may light, over `happenings` and `beings`
+            + stirring.ts     what an order meets in the rooms: `happenings`, and `beings` it lights
               migrations/, and every test that stands a world up
 app/live/     live-cube.ts, socket.ts, waker.ts, asked.ts, index.ts, waker.test.ts
 ```
@@ -64,13 +64,13 @@ handed `lyingIn` and `penIn`, and as `sensed(showerIn, …)` hands beings their
 showers:
 
 - **`sheetIn`** — `happenings`' own function, passed as it is.
-- **`mannequinIn(setting)`** — answers, for a moment and the mannequins already
-  out, the beat of the one standing there and a call that sets it alight.
-  `widgets/world/model/mannequins.ts` works out its feet and yaw and calls
+- **`lightableIn(setting)`** — answers, for a moment and the mannequins already
+  out, the call that sets alight the one standing there, or null.
+  `widgets/world/model/stirring.ts` works out its feet and yaw and calls
   `beings.ignite`, so the order never sees `Lit`. The nearest portal is still
   found before the synchronous run, where it is now.
 
-`Floor` loses `ignite` and `settle`: the first goes behind `mannequinIn`, the
+`Floor` loses `ignite` and `settle`: the first goes behind `lightableIn`, the
 second belongs to the chronicle, which only `reaching.ts` asks for it. The
 constructor's `WorldParts` does not change, so neither does the test kit's
 `standing()`.
@@ -112,7 +112,9 @@ deployed object sees nothing. Three places name the path:
 
 `masd:clusters` gets a third kind of unit, a segment of an app layer. The search
 for a cluster is unchanged; three rules around it differ, because a cluster
-there moves down a layer rather than into a sub-slice beside the rest:
+there moves down a layer rather than into a sub-slice beside the rest. A fourth
+came of building it: a cluster counts only where some file but a barrel leads to
+its root, or a segment of wiring alone would be told to move down whole.
 
 - **A segment is one unit whatever its folders.** `sliceOf` stays as it is, so
   `check:masd` and the sub-slice checks are untouched; `slice-graph.ts` gets a
@@ -159,7 +161,7 @@ All three fit the cut as drawn. What differs is how each survives the move:
   `tending.ts` and `orders.ts`. It reads only the ledger, so it goes to
   `entities/ledger` with the first two.
 - **#349** (slanted walls) edits `orders.ts`, `arriving.ts`, `world.ts` and
-  `live-cube.ts`. Its `mannequinFeet(setting, …)` lands in `mannequins.ts`, its
+  `live-cube.ts`. Its `mannequinFeet(setting, …)` lands in `stirring.ts`, its
   `lotMount` in `orders/lots`, its change to `arrived` in `orders/taxes`.
 - **#334** (schema names) renames identifiers across files that move whole,
   which git carries over by itself, `Serving` and `parts.ts` apart.
