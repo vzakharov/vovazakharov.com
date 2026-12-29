@@ -12,15 +12,10 @@ From the operator's opening message, verbatim:
   or must always run."
 - "A change to the toolchain, lockfile, tsconfig or runner should run
   everything."
-- "Decide where the whole suite still runs, if anywhere, and put that choice to
-  the operator."
 - "`CLAUDE.md` is edited through a staged copy, per `.claude/rules/staging.md`."
 - "Done when a branch touching one leaf module vets its tests in a minute or
   two, the selection has tests of its own covering the traps above, and a full
   vet is green."
-
-**The plan has no go-ahead.** No source may be edited while its file is named
-`*.draft.do-not-implement.md`.
 
 ## 2. The conversation
 
@@ -40,93 +35,81 @@ From the operator's opening message, verbatim:
    > if it has merged; if it is still open, ask the operator whether to wait for
    > it.
 
-   _Condensed:_ how `vet-test.sh` and `test-changed.sh` work today, the latter
-   following no imports; measurements from run 52398671594 (`source` 798 s, its
-   tests about 745 s; `network.test.ts` 346 s, `hiding.test.ts` 100 s,
-   `barrel-docstring` 49 s, `alight.test.ts` 43 s; process startup estimated at
-   40% of the job); the traps — transitive imports through `@/` and barrels,
-   ignoring comment-only changes (PR 336 reaches 504 of 644 files otherwise),
+   _Condensed:_ how `vet-test.sh` and `test-changed.sh` worked, the latter
+   following no imports; measurements from run 52398671594; the traps —
+   transitive imports through `@/` and barrels, ignoring comment-only changes,
    undeclared reads and whether vitest shares that gap, run-everything triggers,
-   the one-commit checkout with no merge base; `timeout-minutes` for the jobs of
-   `vet.yml`, after `built` hung on `actions/checkout` for over 25 minutes in
-   run 52403311758; and the prose to update — `CLAUDE.md` § "Testing" and §
-   "Vetting", `.claude/rules/testing.md`, both scripts' headers.
+   the one-commit checkout with no merge base; "Decide where the whole suite
+   still runs, if anywhere, and put that choice to the operator."; timeouts for
+   the jobs of `vet.yml`, after `built` hung for over 25 minutes in run
+   52403311758; and the prose to update.
 
    **Agent**: planned it and handed off, no code. Proposed a selector of our own
-   over vitest, gave the replay of 50 merges, said the whole vet stays at five
-   to six minutes because of the vova build, and put two questions, each with a
-   recommendation: (1) wait for #347; (2) where the whole suite still runs.
-   Offered `/go claude/vet-affected-tests-7ffxa7` or "go ahead", unanswered
-   questions going with the recommendation. (verbatim in Last agent turn)
+   over vitest, and put two questions with a recommendation each: (1) wait for
+   #347; (2) where the whole suite still runs — a. on `main` after each merge,
+   not holding the deploy (recommended), b. holding it, c. nightly, d. on
+   request only. Then parked; #347 merged in the meantime, which settled (1).
 
-The operator has sent nothing since.
+2. **Operator**: "a works, let's go"
+
+   **Agent**: ran `/go` through all its steps: the selector, its tests, the
+   declarations, the slow tests, vet's wiring, `suite.yml`, the timeouts, the
+   prose, `/polish`, the plan's completion and the PR refresh. A line on the way
+   said the first full vet was green and that the quality passes were running.
+   The reply that closes this turn came after this file was written.
 
 ## 3. Intent
 
-Vet is the only gate before a merge that deploys, and most of its test time goes
+Vet is the only gate before a merge that deploys, and most of its test time went
 on tests the branch cannot break. The operator wants that time back without
-losing the gate: hence the traps, the tests for the selector itself, and the
-question about where the whole suite survives. They ruled nothing out.
+losing the gate.
 
 ## 4. Decisions
 
-The plan holds each with its reasons; these are what a reader might re-open.
+The completed plan holds the design's, each with its reasons. Beyond it:
 
-- **Our own selector, not vitest.** Its 5.1.2 source was read: `--changed` uses
-  the module graph and `forceRerunTriggers` only, and `watchTriggerPatterns` is
-  the watcher's.
-- **An undeclared read always runs its test**, rather than failing vet: a
-  forgotten comment costs seconds.
-- **`vet.sh` is not a run-everything trigger**, since most changes to it add an
-  unrelated check.
-- **Question 1 has answered itself**: #347 merged on 2026-12-29 at 00:39 UTC, as
-  6c89c7a11, and the task says to build on it if merged. It is out of the plan.
-- **Question 2 is open**, and is the plan's only one now. "2a" in the operator's
-  reply would mean the plan's **a**: on `main` after each merge, not holding the
-  deploy.
-- **Left out of the plan**: replacing `tsx`. Its `__name` wrapper slows hot
-  simulation tests (`alight` 36 → 20 s and `homing` 23 → 13 s with a loader that
-  only strips types), but a wider sample of 166 files did not finish under that
-  loader. The operator was told it would be its own project.
+- **`pnpm test` does not start the whole suite when a file under every test
+  changed.** It picks what the branch reaches otherwise and says vet will run
+  everything. The plan had not said; a whole suite in the container is what
+  `testing.md` asks nobody to start by hand.
+- **`.claude/artifacts/` is outside all of this**: `test_files` leaves that
+  vendored project out, so its `#src/` import alias, which the selector does not
+  follow, costs nothing.
+- **Left out**: replacing `tsx`, whose `__name` wrapper slows the hot simulation
+  tests. The operator was told it would be its own project.
 
 **Terms**: a _declaration_ is a `// test-reads:` comment naming what a file
 reads or spawns; the _merge base_ is the commit the branch forked from; the
-_meadow_ is the mushroom game, whose tests run only on request.
+_ground_ is what every test stands on, whose change runs them all; the _meadow_
+is the mushroom game, whose tests run only on request.
 
 ## 5. Errors and dead ends
 
-- **One process for many test files** (`--test-isolation=none`): 27 files fell
-  from 5.8 to 0.57 s of CPU, but 580 files in four shards hit a 105 s cap with
-  many failures. Dropped.
-- **`noLib` alone** takes `barrel-docstring` only from 14.6 to 10.7 s; it needs
-  `types: []` too, for 1.3 s.
-- **`ts.transpileModule` crashes on `.d.ts`**, so comment-only changes are
-  detected by comparing `ts.createPrinter({ removeComments: true })` output.
-- **`git show` per file is slow** over many merges; `git cat-file --batch` is
-  not.
-- The graph prototype met one computed `import()`, in
-  `scripts/lib/wesl/link.ts`, and two imports that resolve to nothing, of
-  `./migrations/migrations` in `src/cube-backend`.
-- No feedback from the operator so far.
+- **A seventh of the stations** was too few for the rivers' narrow-valley claim:
+  only 9 of 18,503 qualify. It checks every station, with a coarser scan.
+- **The rivers' channel check lost some sharpness**: a bed 30% too shallow
+  passes now, one half as deep fails.
+- **One process for many test files** (`--test-isolation=none`) failed many
+  tests at scale. Dropped.
+- **The first staged `CLAUDE.md` edit ran past its line allowance**; it is at
+  434 of 434, so any addition there needs a cut.
+- No corrective feedback from the operator.
 
 ## 6. State
 
-- **Branch** `claude/vet-affected-tests-7ffxa7`, forked from `main` at
-  47427213d, one merge behind it (#347). It holds the plan, the squash proposal
-  and this file; no source is changed.
+- **Branch** `claude/vet-affected-tests-7ffxa7`, level with `main`. The code is
+  final as of 9a297f682; later commits touch working files only.
 - **PR** https://github.com/vzakharov/vovazakharov.com/pull/348, a draft against
-  `main`. Its one comment is the squash proposal. No reviews.
-- **Plan** `docs/plans/vet-affected-tests.draft.do-not-implement.md`.
-- **No vet run was dispatched** for this branch, and nothing is running or
-  scheduled. The session is not subscribed to the PR.
-- **Estimate**, split from 11 h senior developer + 4 h senior
-  gameplay-programmer:
-  - this session: 4 h senior developer (choosing and checking the design), 1 h
-    senior gameplay-programmer (finding what makes the hunt's tests slow);
-  - the remainder: 7 h senior developer — a selector guarding the only pre-merge
-    gate, every trap needing a case, across shell, TypeScript and CI; 3 h senior
-    gameplay-programmer — cutting slow simulation tests without losing what they
-    prove takes someone who knows the hunt's and the rivers' rules.
+  `main`, body and squash proposal current. One review, `/five-percent`'s.
+- **Plan** `docs/plans/vet-affected-tests.completed.md`.
+- **Staged**: `CLAUDE.md`, for `/finalize` to swap in.
+- **Vet**: run 52427811712 was green on e2dc4ce03, every test run. Run
+  52430272820, on the final code, was still going when this was written.
+- **Not shown on a real run**: a leaf branch's short vet, which needs this
+  merged first; `VET_TESTS=all`, never dispatched; `suite.yml`, which runs on
+  `main` only.
+- **Estimate**: this session covers the whole job, 11 h senior developer + 4 h
+  senior gameplay-programmer.
 
 ### Watches
 
@@ -134,33 +117,23 @@ None.
 
 ## 7. Pointers
 
-- `scripts/lib/import-graph.ts` and `scripts/poison-check.ts` — the resolver and
-  the import parser the selector is built from.
-- `scripts/test-changed.sh`, its test, and `src/kernel/scripts/lib/changed-files.sh`
-  — today's selection and the one reader of the diff.
-- `scripts/vet-test.sh`, `scripts/vet.sh`, `.github/workflows/vet.yml` — read
-  them on `main`, as #347 rewrote them: `TEST_SHARD`, and `vet.sh tests <k>/<n>`
-  in a `tests` job of its own.
-- **Merge base for a one-commit checkout**:
-  `gh api repos/vzakharov/vovazakharov.com/compare/main...<sha> --jq .merge_base_commit.sha`,
-  then `git fetch --depth=1 origin <that sha>`.
-- **Slowest cases**: in `hiding.test.ts`, "stand each in a room of its own", 70
-  of 91 s; in `alight.test.ts`, "goes back into no portal it has just come out
-  of", 39 of 45 s; in `network.test.ts` after #347, the index check 23 s, the
-  channel floor 24 s, the valley 8 s.
-- **Open PRs touching the same files** when listed: #337 (`vet.yml`, `vet.sh`,
-  `stack.md`), #334 (`poison-check.ts`), #199 and #176 (staged `CLAUDE.md`),
-  #185, #132 and #101 (`vet.sh`, `stack.md`).
-- The prototypes (`graph.ts`, `replay.ts`, `strip-loader.mjs`) sat in this
-  container's `tmp/` and are not committed; the transcript has them.
+- `scripts/test-selection.ts` — the selector; its header states the rules.
+  `scripts/lib/test-reads.ts` and `scripts/lib/import-graph.ts` beside it.
+- `.claude/rules/testing.md` § "What a test reads" — the convention.
+- `.github/scripts/fetch-merge-base.sh`, `.github/workflows/suite.yml`.
 - **This session**: https://claude.ai/code/session_01DaohkDhkUmDw8w9utJoRPw
 
 ## 8. Next step
 
-Wait for the operator. The plan needs their go-ahead, and the question of where
-the whole suite still runs their answer, or their silence, which the last reply
-said goes with the recommendation. Once the go-ahead comes, `/go` carries it
-out, starting by merging `main` in.
+Wait for the operator: `/go` is done, and landing it is `/finalize`, theirs to
+ask for. Two things are theirs to answer, neither blocking:
+
+- `/five-percent`'s optional proposal, that vet watch under `strace` what each
+  picked file-reading test opens and fail one that names too little:
+  https://github.com/vzakharov/vovazakharov.com/pull/348#pullrequestreview-6538982809
+- whether `eslint/rules/barrel-docstring.test.ts` and
+  `eslint/rules/no-export-namesake.test.ts` should share a kit for the program
+  each builds; two users, most of the repetition older than this branch.
 
 ## Last agent turn
 
@@ -168,52 +141,68 @@ The agent's last turn before the relay, verbatim, appended by
 `scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
-````text
-Morning, Vova. This asks for a change, so it's rung 1, which means `/task`. Before that I'm checking the two PRs the work depends on.
+```text
+The go-ahead is in, so off we go: the watcher first, then the `/go` procedure.
 
-There's already an import graph in the tree, the one the poison check walks. I'll see whether it can carry this too.
+Flipping the plan first, with your go-ahead on the record, then merging `main` in.
 
-A useful finding: on #347's own run the three test shards took 131–216 s, and the longest path became the vova build plus the checks waiting on it, about 340 s. Now the per-file timings.
+Empty-shard check, then step 1: the shared parser.
 
-`.d.ts` files have no output to emit, and one `git show` per file is what made that slow. I'll strip comments with the printer and read every blob through a single `git cat-file --batch`.
+Now the selector itself. The declaration format gets a module of its own, since that's the part people will write by hand.
 
-Two slips of mine: a stray `cat` sat waiting on stdin, and this clone is shallow, so the oldest commit has no parent. I'll stop that command and rerun both, split into parallel parts.
+61 down to 7, and each of the 7 has an honest reason. Now the selector's own tests, one case per trap. They share a throwaway-repository kit with `test-changed.test.ts`.
 
-I have what the plan needs. #334 and #337, both out of draft, also touch files this will edit, so the plan's order accounts for them. Writing it now.
+All 25 pass. Next is `test-changed.test.ts`, which still expects the old selection.
 
-Before publishing I need to check one claim in question 2, that holding the deploy for the suite makes it longer. If both run side by side, that may be wrong, and it could flip my recommendation.
+Now the checks over this first chunk.
 
-Hi Vova. Vet runs all 644 test files because nothing tells it which ones a branch can break, so I've planned a selector that does. No code yet: two choices below are yours, and the plan is on a draft PR: https://github.com/vzakharov/vovazakharov.com/pull/348
+Node's own matcher does skip dot files, so my matcher stays. TypeScript doesn't know `RegExp.escape` yet, and one `replace` does the job more simply anyway.
 
-#336 merged while I was checking whether it had, which is the sort of service one expects from narrative causality. #347 is still an open draft.
+Clean. Committing the parser, the selector and the declarations, with `pnpm test` run through the new route first.
 
-**Write our own instead of using vitest.** I read vitest's source, and its `--changed` has the same gap you suspected: it can't see a file a test reads or a script it spawns. By default it also reruns everything whenever `package.json` changes. Moving to it would mean migrating every test file, while our repo already has most of the import-following code.
+Timing first, per configuration, so the cuts land where the time goes.
 
-**How tests get picked:**
-- A test runs if anything it imports, directly or through other files, has changed. Comment-only changes don't count.
-- A test that reads files or spawns scripts names them in a comment. If it doesn't, it always runs.
-- A change to the lockfile, tsconfig or test runner runs everything.
+Packs of ten take 50 of the 70 seconds. Before I thin that matrix I need to know what catches a break, so let me look at the code this case guards.
 
-**What to expect:** I replayed the last 50 merges through a prototype. The middle one reaches 36 test files, about 42 s of tests. #336 would have run 1.
+I'll measure rather than guess: break the hiding code five different ways and the portal rule once, each in its own scratch worktree, and see which configurations notice.
 
-**The whole vet will still take five to six minutes.** With the tests out of the way, it waits on the vova build.
+Packs of five already catch the two breaks that show. The question is what ten adds, so I'll run ten against the breaks five missed, with the own-room break made complete.
 
-**Slow tests:** the `barrel-docstring` test drops from 14.6 s to 1.3 s once it stops reloading TypeScript's own libraries for every case. Separately, `tsx` itself slows the heaviest simulation tests by about 40%. Replacing it would be its own project, so I left it out.
+Every break the old cases caught, the new ones catch; the one they miss, the old ones missed too (the test reads that constant itself). Next, the two lint-rule tests.
 
-**Questions**
-1. **Wait for #347?**
-   - a. Build the parts that don't touch its files now, then wait for it to merge (recommended). It's green and edits the same three vet files.
-   - b. Stack this branch on top of it.
-   - c. Don't wait, and sort out the conflict later.
-2. **Where does the whole suite still run?**
-   - a. On `main` after each merge, without holding the deploy (recommended). A break the selector missed shows up minutes later, but may already be live.
-   - b. The same, but the deploy waits for it, which adds three to four minutes.
-   - c. Nightly.
-   - d. Only on request.
+Both lint tests now run in 1.3 s with every case passing. Committing these, then measuring the river checks.
 
-To implement, start a new session with the command below, or just say "go ahead" here. Any question you leave unanswered goes with my recommendation.
+The valley check counts places that fit narrow conditions, and a seventh of the stations holds too few. Let me see how many there are.
 
+Nine among 18,503, so that check does need every station. But it scans only to find where the channel lies, and a 40 m step finds a 300 m channel just as well.
+
+From 57 s to 14 s on the machine #347 was measured against, and it finds 13 such valleys instead of 9. Same proof as before, asking the old version only where the new one misses.
+
+Parity: the new checks miss only what the old ones missed. One more, a bed 30% too shallow, since the 3% one slipped past both; then I'll commit and wire up vet.
+
+The floor lies a further dip below the bed, so 30% still clears the bar; that slack is in the assertion itself, the same before and after. Trying half the depth, on both versions.
+
+Both versions fail it at the same station with the same numbers. Commit, clear the scratch worktrees, and on to vet.
+
+Next, the vet wiring. The timeouts need real job durations behind them, so I'll pull those from recent runs first.
+
+The plan already has the timeouts from measured runs, so I'll take those numbers. Writing the wiring now.
+
+A simplification: the job can carry `VET_TESTS` from the input and let the merge-base step override it, with no expression per step. Then I'll try the script for real in a one-commit clone.
+
+The run is up. Meanwhile, the prose, starting with how staging `CLAUDE.md` works.
+
+Build, typecheck and the gates are passing so far. While the tests finish, I'll bring the plan in line with what was built.
+
+While the tests finish: this branch changes the runner, so its own vet can't show the short case. I'll stage that here in a worktree with one leaf module changed, run the way a `tests` job runs it.
+
+The shards take 4 to 17 s each, against minutes for the whole suite. Shard 1 came out red both times, though, so I'll find out why.
+
+Not the selection's fault: my edit made the staged `CLAUDE.md` three lines longer than its allowance, and the line-limit test caught it. I'll drop the scratch worktree and trim the paragraph.
+
+Still two lines over, so another trim.
+
+The first full vet is green, in about five and a half minutes: https://github.com/vzakharov/vovazakharov.com/actions/runs/52427811712. It ran every test, as it should, because this branch changes the runner itself. The merge base came through in the one-commit checkout.
+
+The quality passes are running now; after them come the PR text and a second vet on the final commit.
 ```
-/go claude/vet-affected-tests-7ffxa7
-```
-````
