@@ -18,6 +18,7 @@ import {
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 
+import { createBuilds } from '../lib/builds';
 import {
   acrossOf,
   FAR,
@@ -115,14 +116,12 @@ export function mountCube(
    */
   const meshKey = (target: Pose): string =>
     `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
-  /** The mesh drawn, the pose it was built for, and its turn among the builds begun. */
-  let built: (Played & { key: string; pose: Pose; turn: number }) | null = null;
+  /** The mesh drawn, and the pose it was built for. */
+  let built: (Played & { key: string; pose: Pose }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
   /** The rooms with nothing left lying in it. */
   let uploadedEmptied: Emptied | null = null;
-  let building: { key: string; done: Promise<void> } | null = null;
-  let begun = 0;
   let drawn = 0;
   let last = performance.now();
   let disposed = false;
@@ -146,14 +145,8 @@ export function mountCube(
   const search = openPortalsNear(planted, POINTS_WITHIN, onError);
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
-  const upload = async (
-    target: Pose,
-    key: string,
-    opened: Ajar | null,
-  ): Promise<void> => {
-    begun += 1;
-    const turn = begun;
-    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
+  const buildFor = createBuilds<Pose>(async (target, key) => {
+    const mesh = await build(target, copy, lots(), door, null, leadsAway());
     const off = takenKey();
     const emptied = emptiedNow();
     const scenery = mesh.faces(taken, emptied);
@@ -162,29 +155,20 @@ export function mountCube(
       renderer?.prepare(floors),
       target.n === 1 ? renderer?.prepareOutside() : null,
     ]);
-    if (disposed || renderer === null) return;
-    // Drawn over a mesh begun after it, a late one would stay: `building` still
-    // names that later mesh, so nothing would build it again.
-    if (built !== null && turn < built.turn) return;
-    renderer.own.upload(scenery);
-    uploadedTaken = off;
-    uploadedEmptied = emptied;
-    built = { key, pose: target, turn, mesh, lenses: new Set(floors) };
-    layAhead(mesh.rooms.values(), now()).catch(onError);
-    const own = mesh.settingOf(target);
-    if (own !== null) furnishRound(own).catch(onError);
-  };
+    return () => {
+      if (disposed || renderer === null) return;
+      renderer.own.upload(scenery);
+      uploadedTaken = off;
+      uploadedEmptied = emptied;
+      built = { key, pose: target, mesh, lenses: new Set(floors) };
+      layAhead(mesh.rooms.values(), now()).catch(onError);
+      const own = mesh.settingOf(target);
+      if (own !== null) furnishRound(own).catch(onError);
+    };
+  }, onError);
 
   /** The mesh build for `target`'s room: the one under way, or a new one. */
-  const rebuild = (target: Pose): { done: Promise<void> } => {
-    const key = meshKey(target);
-    if (building?.key !== key) {
-      const done = upload(target, key, door);
-      done.catch(onError);
-      building = { key, done };
-    }
-    return building;
-  };
+  const rebuild = (target: Pose) => buildFor(target, meshKey(target));
 
   // Until the eye's room has its own mesh, it is drawn in a neighbouring
   // floor's: one being left by a fall shows the floor below through its hole.
