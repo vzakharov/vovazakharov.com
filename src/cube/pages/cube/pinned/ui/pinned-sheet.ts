@@ -20,8 +20,11 @@ const BRASS = {
   under: 'rgb(0 0 0 / 28%)',
 };
 
-/** What is on a pinned sheet: the key of its restroom, whose paper it is, and what is drawn there. */
-export type SheetPinned = WithDrawing & { sheetOf: string };
+/** The key of the restroom a sheet is pinned in, whose paper it is. */
+export type WithSheetOf = { sheetOf: string };
+
+/** What is on a pinned sheet: whose paper it is, and what is drawn there. */
+export type SheetPinned = WithDrawing & WithSheetOf;
 
 /** A pinned sheet's picture for each level of its texture, the whole first. */
 export type SheetLevels = readonly ImageBitmap[];
@@ -49,7 +52,7 @@ function painted({ sheetOf, drawing }: SheetPinned, level: number) {
 
 /**
  * Paints `sheet` with a pin through it: a long drawing takes a second of a
- * phone's thread, so whatever is painted over and over is `paintAhead`'s.
+ * phone's thread, so the page has `paintAhead` do it elsewhere.
  */
 export const paintSheet = (sheet: SheetPinned): SheetLevels =>
   Array.from({ length: DRAWN_TO + 1 }, (_, level) => painted(sheet, level));

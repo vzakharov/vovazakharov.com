@@ -100,8 +100,10 @@ export {
 } from './model/portal';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { type Restroom, restroomsFrom } from './model/restroom';
+export { RESTROOM_SIGN } from './model/restroom-sign';
 export {
   DAY_HOURS,
+  NIGHT,
   type RestroomPace,
   restroomPace,
   restroomTime,

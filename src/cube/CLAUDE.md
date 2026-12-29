@@ -15,9 +15,9 @@ catches a breach of any of them:
   draws no text, and with it the ID photo on a badge. **A player's own drawing
   is theirs, not ours**: it is kept as the strokes their pens made, never as an
   image, and drawn anew from them on every page. The one exception is one that
-  is obscene or tells a real person's phone number or address, which hangs with
-  other strokes in place of theirs, put there by `pnpm tend:drawing`; what is
-  only crude hangs as it is.
+  is obscene or leads to a real person, by a phone number, an address, an email
+  or a social media account, which hangs with other strokes in place of theirs,
+  put there by `pnpm tend:drawing`; what is only crude hangs as it is.
 - **The same thing looks and sounds identical to two players at one point at one
   moment, on any machine.** The world's state is a pure function of place, the
   shared clock — a wave arrives for everyone at once — and the ledger, what
@@ -46,9 +46,10 @@ A purchase is an `Entry` of the one ledger
 repo; a page is built with the copy, and `overlaid` alone lays over it what the
 server tells. A deletion never takes an entry out: it writes `undone` over it,
 that the thing is as it was before anybody changed it. A mannequin still out has
-only its receipt taken off, its stand being empty until it is back. **The ledger
-is public**, and a purchase's receipt says who paid, how much and when. A
-signed-in player's badge tells whoever sees their body the name `shownId` makes
-of their public ID, and with it their entries. What else would tell on a player
-— where they stand, a death that waits for them, what a being is up to — stays
-in the server's own tables and never becomes an entry.
+only its receipt taken off, its stand being empty until it is back, and a
+drawing a creature climbs out of stays, as nobody's. **The ledger is public**,
+and a purchase's receipt says who paid, how much and when. A signed-in player's
+badge tells whoever sees their body the name `shownId` makes of their public ID,
+and with it their entries. What else would tell on a player — where they stand,
+a death that waits for them, what a being is up to — stays in the server's own
+tables and never becomes an entry.

@@ -1,17 +1,17 @@
 name: Tend a drawing in the cube
 
-# Retires, hides or redraws one drawing pinned in a restroom, or takes that
-# back, with no build and no deploy; src/cube-backend/scripts/tend-drawing.ts
-# carries the contract. Inputs reach it as environment variables alone, so none
+# Hides or redraws one drawing pinned in a restroom, or takes that back, with
+# no build and no deploy; src/cube-backend/scripts/tend-drawing.ts carries the
+# contract. Inputs reach it as environment variables alone, so none
 # of them is ever read by a shell.
 
 on:
   workflow_dispatch:
     inputs:
       world:
-        description: Whose wall it hangs on
+        description: The world it hangs in, the live site's or a preview slot's
         type: choice
-        options: [preview, live]
+        options: [preview, preview2, preview3, live]
         default: preview
       room:
         description: Its restroom, as the ledger has it (20/3/3)
@@ -20,8 +20,8 @@ on:
       ask:
         description: What to do to it
         type: choice
-        options: [retire, hide, let-be, redraw, undo-redraw]
-        default: retire
+        options: [hide, let-be, redraw, undo-redraw]
+        default: hide
       pinned_at:
         description: The moment its receipt gives; empty for whichever hangs there now
         type: string
@@ -49,7 +49,7 @@ jobs:
 
       - name: Tend the drawing
         env:
-          BACKEND: ${{ inputs.world == 'live' && vars.CUBE_BACKEND_URL || vars.CUBE_BACKEND_PREVIEW_URL }}
+          WORLD: ${{ inputs.world }}
           CUBE_SECRET: ${{ inputs.world == 'live' && secrets.CUBE_SECRET || secrets.CUBE_PREVIEW_SECRET }}
           ROOM: ${{ inputs.room }}
           ASK: ${{ inputs.ask }}

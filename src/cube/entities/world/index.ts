@@ -240,8 +240,12 @@ export {
   leafLine,
   maintenanceOf,
   mazeDoored,
+<<<<<<< HEAD
   offSlant,
   onItsFloor,
+=======
+  NIGHT,
+>>>>>>> origin/main
   OPENINGS,
   opens,
   outOfWalls,
@@ -254,6 +258,7 @@ export {
   portalsNear,
   type Quarter,
   type Restroom,
+  RESTROOM_SIGN,
   type RestroomPace,
   restroomPace,
   restroomsFrom,

@@ -79,7 +79,7 @@ const ENTRIES: readonly Entry[] = [
     room: '4/1/1',
     receipt: { by: ME, paid: 30, at: 8 },
     reserved: 30,
-    fate: 'retired',
+    fate: 'hidden',
     redrawn: 80,
   },
   {
@@ -118,7 +118,7 @@ describe('alteredBy', () => {
       drawings: new Map([
         ['3/0/1', untouched(6)],
         ['3/1/1', untouched(7)],
-        ['4/1/1', { pinnedAt: 8, fate: 'retired', redrawn: 80 }],
+        ['4/1/1', { pinnedAt: 8, fate: 'hidden', redrawn: 80 }],
         ['4/2/1', untouched(9)],
       ]),
     });

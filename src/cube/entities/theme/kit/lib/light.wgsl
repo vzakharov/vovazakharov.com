@@ -3,8 +3,13 @@
 // light is the same from either side of an open edge, and a room whose lamps
 // failed takes its neighbours' through its doorways.
 
+<<<<<<< HEAD
 import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, inRoom, isSlanted, cornerToward, wayOut, litAt, standsAt, NO_CORNER, slantOf, cutCorner, isCutAt, isGiven, givenThrough};
 import super::walls::{toWalls, toNearestWall, toWallBeside};
+=======
+import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, toSides, litOf, closedAt, litBeside, litAcross, wayAcross, wallBeside};
+import super::faltering::faltering;
+>>>>>>> origin/main
 import package::gpu::shared::shader::hash::{hashOf, unitOf};
 
 /// A floor's lamps: a square grid of panels in each room's ceiling.
@@ -21,11 +26,10 @@ struct Lamps {
   stutter: f32,
 }
 
-/// The shared clock's ticks in a second, in an hour, and in a stuttering
-/// room's four-second spell.
-const TICK_RATE = 12u;
-const HOUR_TICKS = TICK_RATE * 3600u;
-const SPELL_TICKS = TICK_RATE * 4u;
+/// How long a stuttering room's spells are, in seconds, and how many an hour
+/// has.
+const SPELL_SECONDS = 4u;
+const HOUR_SPELLS = 3600u / SPELL_SECONDS;
 
 /// The column and row on its floor, each modulo 64, of the room `by` rooms
 /// east and south of the point's.
@@ -34,22 +38,30 @@ fn placeOf(s: Surf, by: vec2i) -> vec2u {
 }
 
 /// The lamps of the room `by` rooms east and south of the point's right
+<<<<<<< HEAD
 /// now, 0 to 1. A stuttering room's fits come in four-second spells on the
 /// shared clock, so two viewers see the same flash, and are rolled from its
 /// place on the floor, so every room around it sees them too.
 fn lampLevel(s: Surf, by: vec2i, stutter: f32) -> f32 {
   let lit = litAt(s, by);
   let place = placeOf(s, by);
+=======
+/// now, 0 to 1, `lit` being whether they work. A stuttering room's fits
+/// come in spells on the shared clock, so two viewers see the
+/// same flash, and are rolled from its place on the floor, so every room
+/// around it sees them too.
+fn lampLevel(s: Surf, by: vec2i, lit: f32, stutter: f32) -> f32 {
+  let place = vec2u(vec2i(s.cell) + by) & vec2u(63u);
+>>>>>>> origin/main
   let word = hashOf(place.x | (place.y << 8u), 0x1au);
   if (unitOf(word) >= stutter) {
     return lit;
   }
-  let tick = u32(s.time * f32(TICK_RATE)) + s.hour * HOUR_TICKS;
-  if (unitOf(hashOf(word ^ 0x77u, tick / SPELL_TICKS)) >= 0.35) {
+  let spell = u32(s.time) / SPELL_SECONDS + s.hour * HOUR_SPELLS;
+  if (unitOf(hashOf(word ^ 0x77u, spell)) >= 0.35) {
     return lit;
   }
-  let fit = unitOf(hashOf(word, tick));
-  return select(lit, 0.75 - 0.6 * lit, fit < 0.3);
+  return mix(lit, 0.75 - 0.6 * lit, faltering(s.time, s.hour, word, 0.8));
 }
 
 /// The slanted wall that `at`, a point of the square `by` rooms from the

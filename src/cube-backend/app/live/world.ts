@@ -21,6 +21,7 @@ import {
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 
+import { comesAlive } from './alive';
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
@@ -76,7 +77,7 @@ export class World {
     );
     this.#beings = parts.beings(reach);
     this.#floor = {
-      ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'penIn', 'isPreview', 'creatures'),
       ...chronicleIn({
         after,
         ledger: this.#ledger,
@@ -102,6 +103,9 @@ export class World {
       }),
     };
     this.#record = recordingOn(this.#floor, parts);
+    commit(() => {
+      comesAlive(this.#floor);
+    });
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }
 
