@@ -120,8 +120,13 @@ how many, and which ran only for lack of a declaration.
     `.claude/rules/stack.md`, `src/mushrooms/CLAUDE.md`, both script headers.
 
 **Done when** a branch changing one leaf module vets its tests in a minute or
-two, shown on a real dispatched run; and a full vet is green, which this branch
-gets by changing the runner.
+two; and a full vet is green, which this branch gets by changing the runner.
+
+The first is shown in a container, running each `tests` shard's own command
+against a commit that changes one module: 18 test files for one of the hunt's,
+33 for one of the rivers', the slowest shard 17 s. **No dispatched run can show
+it before the merge**: a branch off this one carries its runner changes too, and
+so runs every test.
 
 ## Where the whole suite still runs
 
