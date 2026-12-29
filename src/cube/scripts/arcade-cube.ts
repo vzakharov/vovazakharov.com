@@ -16,7 +16,7 @@ import path from 'node:path';
 import type { Pose } from '@/cube/entities/world';
 import { absorbedAfter, seatAt } from '@/cube/pages/cube/index.node-safe';
 
-import { cabinetOf, standing } from './lib/cabinets';
+import { BEFORE_GLASS, cabinetOf, standing } from './lib/cabinets';
 import { PHONE, VIEWPORT, withCubePage } from './lib/cube-page';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -31,17 +31,14 @@ const NTH = Number(flag('nth') ?? 0);
 const TALL = Number(flag('tall') ?? VIEWPORT.height);
 const VIEW = { width: Math.round((TALL * 16) / 10), height: TALL };
 
-/** How far before a glass a body stands to look at it, in room sides. */
-const STANDS = 0.34;
-
 const lone = cabinetOf(Number(flag('lone') ?? 5), 0);
 const one = cabinetOf(FLOOR, NTH);
-const upright = standing(one, STANDS);
+const upright = standing(one, BEFORE_GLASS);
 const onPhone = PHONE.width / PHONE.height;
 
 const SHOTS = {
   room: standing(one, 0.75, 0.35),
-  stand: standing(one, STANDS, -0.3),
+  stand: standing(one, BEFORE_GLASS, -0.3),
   seat: seatAt(one, upright, VIEW.width / VIEW.height),
   lone: standing(lone, 0.6, 0.4),
 } satisfies Record<string, Pose>;

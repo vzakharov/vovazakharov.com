@@ -8,6 +8,8 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { runHeadless } from './headless-run.ts';
 
+// test-reads: none -- only a temporary directory
+
 /** Roomy for a stand-in that finishes, on a machine running every other check beside it. */
 const LIMIT_MS = 1000;
 

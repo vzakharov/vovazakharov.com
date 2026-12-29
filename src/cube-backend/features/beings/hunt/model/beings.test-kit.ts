@@ -161,12 +161,13 @@ export function ticked(
 }
 
 /**
- * How many portals the one being of `stage` goes `through` in `state`, and how
- * many of them straight `back` into the one it came out of last.
+ * How many portals the one being of `stage` goes `through` in `state`, up to
+ * `most`, and how many of them straight `back` into the one it came out of last.
  */
 export function passed(
   stage: Stage,
   state: Being['state'],
+  most = Infinity,
 ): { through: number; back: number } {
   let [through, back] = [0, 0];
   let was: Life | undefined;
@@ -185,7 +186,11 @@ export function passed(
         back += 1;
     }
     was = life;
-    return life === undefined || (through > 0 && life.being.state !== state);
+    return (
+      life === undefined ||
+      through >= most ||
+      (through > 0 && life.being.state !== state)
+    );
   });
   return { through, back };
 }

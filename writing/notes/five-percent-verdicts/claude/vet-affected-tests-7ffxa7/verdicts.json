@@ -1,0 +1,11 @@
+{
+  "pr": 348,
+  "verdicts": [
+    {
+      "comment": 5080989090,
+      "about": "Have vet trace what each picked test opens and fail an undeclared read",
+      "verdict": 0.2,
+      "why": "Neither taken nor turned down: the operator did not follow the proposal and asked for an example of the failure it guards against. It named the gap without showing a break getting through."
+    }
+  ]
+}

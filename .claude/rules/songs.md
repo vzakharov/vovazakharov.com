@@ -22,8 +22,8 @@ song body therefore opens without a `# `, and the page puts the locale's title
 in the `<h1>` — the same header slot a case study's lifted heading fills. Moving
 the case studies to the same shape is
 [#62](https://github.com/vzakharov/vovazakharov.com/issues/62); their titles
-feed `content:og` and `content:pdf`, which hash their sources, so the move costs
-a re-render of every card and PDF.
+feed `content:og`, which hashes its sources, so the move costs a re-render of
+every card.
 
 The top-level `title` is the song's own name: the one in the language it is sung
 in (or `titleLanguage`'s), the English one for an instrumental or a title in
