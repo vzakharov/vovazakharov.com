@@ -21,6 +21,24 @@ const config = {
     ],
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
+  overrides: [
+    {
+      files: ['**/*.module.scss'],
+      rules: {
+        // `.claude/rules/styling.md` § "SCSS" has why. The `*` sits right under
+        // `:where()`, in one selector, since this reads one rule at a time and
+        // cannot see what a nested `*` sits under.
+        'selector-disallowed-list': [
+          [/^(?!:where\([^()]*\)(?: \*\S*)?$).*(?:^|[^\s+>~] )\*/],
+          {
+            splitList: true,
+            message:
+              "A blanket `*` can beat another component's own style: write it flat, as `:where(.page) *`",
+          },
+        ],
+      },
+    },
+  ],
 };
 
 export default config;
