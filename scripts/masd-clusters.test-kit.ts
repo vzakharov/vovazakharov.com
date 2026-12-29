@@ -9,6 +9,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+// test-reads: scripts/masd-clusters.ts
+
 const SCRIPT = path.resolve(import.meta.dirname, 'masd-clusters.ts');
 const TSX = path.resolve(import.meta.dirname, '../node_modules/.bin/tsx');
 
