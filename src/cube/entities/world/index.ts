@@ -236,6 +236,7 @@ export {
   portalsNear,
   type Quarter,
   type Restroom,
+  RESTROOM_SIGN,
   type RestroomPace,
   restroomPace,
   restroomsFrom,
