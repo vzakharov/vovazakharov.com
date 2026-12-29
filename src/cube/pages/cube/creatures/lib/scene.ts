@@ -1,0 +1,15 @@
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { InSetting } from '@/cube/entities/world';
+import type { PinSpot } from '@/cube/features/decor';
+import type { Happening, Outing } from '@/cube/features/happenings';
+
+/** An instant of a creature's night: how far into it, its restroom, and the spot its sheet hangs at. */
+export type NightScene = Outing & AtEpoch & InSetting & { spot: PinSpot };
+
+/**
+ * What a creature shows and sounds like at an instant of its night, in its
+ * restroom's frame, in room sides: a pure function of the scene, `NOTHING`
+ * where it is all still on the paper. A quad past the restroom's walls names
+ * the restroom as its room still.
+ */
+export type CreatureAct = (scene: NightScene) => Happening;

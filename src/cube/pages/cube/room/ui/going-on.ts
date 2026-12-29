@@ -15,6 +15,7 @@ import {
   type RoomSound,
 } from '@/cube/features/happenings';
 
+import { creaturesOut } from '../../creatures';
 import type { Mesh } from './cube-mesh';
 
 /** A sound a room in view is making, and the room, in whose frame it is. */
@@ -40,8 +41,8 @@ export const turningIn = (
 ];
 
 /**
- * What goes on by itself in `mesh`'s rooms at a moment: the quads of that
- * moment, each in its room's frame, and the sounds.
+ * What goes on by itself in `mesh`'s rooms at a moment, the creatures out in its
+ * restrooms included: the quads of that moment, each in its room's frame, and the sounds.
  */
 export function goingOn(
   mesh: Mesh,
@@ -63,6 +64,17 @@ export function goingOn(
     );
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
+  }
+  for (const telling of mesh.clocks) {
+    const { room } = telling;
+    const [inside, spot] = [mesh.settingOf(room), mesh.pinIn(room)];
+    if (inside === null || spot === null) continue;
+    const out = creaturesOut(
+      { setting: inside, clock: telling, spot },
+      { world, epochMs },
+    );
+    quads.push(...out.quads);
+    for (const sound of out.sounds) heard.push({ ...sound, room });
   }
   quads.push(...turningIn(mesh, { epochMs }));
   return { quads, heard };
