@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 21:13 UTC on 2026-12-30.
+State checked at 21:18 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -90,6 +90,10 @@ State checked at 21:13 UTC on 2026-12-30.
    - Agent: checked first why `rooms` fails with the creatures (slow drawing, see
      § 5), merged #357 as `bffda8cde` at 21:07, updated the board's artifact,
      told #363 it is next.
+12. **Vova**: "I feel like the cube board is getting too much southward, let's
+   make it relatively uniform (no need to pack it on in a rectangle, but spread
+   it in a way that makes sense)", then "(in a new session)"
+   - Agent: started that session (§ 6), which shows Vova pictures before any PR.
 
 ## 3. Intent
 
@@ -140,8 +144,8 @@ each session when its turn comes, and spots collisions early.
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds this file and
 the session's cost row. `main` is at `bffda8cde` (#357). #334, #365, #364 and #357 are in. #357's
-Worker is deployed and its Suite is green; its site build was still running at
-21:12.
+Worker is deployed and its Suite is green; its site went live at
+21:15, the three drawings hanging in the live ledger (floors 58, 38, 21).
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
   seconds, scores of any length kept — finalized
@@ -178,6 +182,11 @@ Worker is deployed and its Suite is green; its site build was still running at
   `features/account/model/account.ts`. Ahead of #363 if ready first. A
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
+- **The board's layout** — Cube board: spread the layout evenly,
+  `session_01WLCYzxfpWDUSn4kzJr7nij`, started 21:16, no PR yet. It moves whole
+  zones by a table, to be replayed on the branches that also change the board
+  (#363, #361, #362, #367, #369) before they take `main` in: tell each at its
+  turn. Merges as a `chore:`, on Vova's word.
 - **#370** rehearsals on a rented graphics card — a plan, waits for three answers
   from Vova; the lasting cure for the slow ones. Run GPU-heavy scripts on vast.ai
   when it can pay for it, `session_01WLCYzyUHkpia9V1CjvTShm`.
