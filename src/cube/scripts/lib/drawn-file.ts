@@ -6,7 +6,10 @@ const penOf = ({ kind, ink }: Inked): string => `${kind}/${String(ink)}`;
 
 /** `0xRRGGBB`, as the code writes a colour. */
 const inkOf = (ink: number): string =>
-  `0x${ink.toString(16).padStart(6, '0').replaceAll(/..(?!$)/g, '$&_')}`;
+  `0x${ink
+    .toString(16)
+    .padStart(6, '0')
+    .replaceAll(/..(?!$)/g, '$&_')}`;
 
 /** `name`, in kebab-case, as the code writes a constant. */
 const constantOf = (name: string): string =>
@@ -23,7 +26,9 @@ export async function drawnFile(
   drawing: Drawing,
   parts: readonly string[] = [],
 ): Promise<string> {
-  const pens = [...new Map(drawing.map((line) => [penOf(line), line])).values()];
+  const pens = [
+    ...new Map(drawing.map((line) => [penOf(line), line])).values(),
+  ];
   const penNamed = (line: Inked): string =>
     `PEN_${String(1 + pens.findIndex((pen) => penOf(pen) === penOf(line)))}`;
   const inks = pens.map(

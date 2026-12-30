@@ -213,7 +213,10 @@ async function tend(request: Request, context: Answering): Promise<Response> {
   return isDone
     ? new Response(null, { status: 204 })
     : Response.json(
-        { error: 'The drawing is not as it was when this was signed, or its strokes are in the code' },
+        {
+          error:
+            'The drawing is not as it was when this was signed, or its strokes are in the code',
+        },
         { status: 409 },
       );
 }

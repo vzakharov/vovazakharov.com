@@ -132,12 +132,11 @@ export function strolledBy(
   asked: StrollAsked,
   barred: ReadonlySet<string>,
 ): Visit[] {
-  const steps = errandsOf(rolled, asked, barred).flatMap(
-    ({ way, stay }) =>
-      way.map((enters, nth) => ({
-        enters,
-        stays: nth === way.length - 1 ? stay : 0,
-      })),
+  const steps = errandsOf(rolled, asked, barred).flatMap(({ way, stay }) =>
+    way.map((enters, nth) => ({
+      enters,
+      stays: nth === way.length - 1 ? stay : 0,
+    })),
   );
   const { speed, outFor } = asked;
   const perRoom = CROSSES / speed;

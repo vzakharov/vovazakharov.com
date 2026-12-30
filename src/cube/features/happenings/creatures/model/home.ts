@@ -14,7 +14,6 @@ import {
 /** Whatever has a home of its own: `keepsTo` is the one restroom it knows its way about, for as long as it knows only one. */
 export type Homed = Named & { keepsTo?: string };
 
-
 /** The highest floor a creature may live on: a higher one has hardly a restroom to choose from. */
 const HIGHEST = 10;
 

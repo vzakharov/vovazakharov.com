@@ -98,4 +98,3 @@ describe('tending a drawing', () => {
     assert.deepEqual(world.kept('drawn'), []);
   });
 });
-
