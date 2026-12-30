@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 20:06 UTC on 2026-12-30.
+State checked at 20:55 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -133,15 +133,18 @@ and Suite are green.
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** `creatures` → `main` — attested at `85e8c3801` on `d68d070a1`, ready,
   linear, none awaiting an answer, board cards and squash text in place, **not
-  merged**. Four rehearsals are not green, all on slow drawing: `arcade`,
-  `refuge` and `cube` failed, `attack` was cut off at 90 minutes. `main` fails
-  `arcade`, `pack` and `refuge` too, and `cube` is playing there (52824826883).
-  By `finalize/merge.md` that stands an agent's merge down, so **Vova decides**:
-  the button on GitHub, or an explicit word to merge over those four. Creatures
-  preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
-- **#363** cubons → `creatures` — board cards in; told to run the rename script,
-  joined `f95066606`, vet green on `b1b9575b8`, `drawing` playing; waits for #357. Cubons build and questions,
-  `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
+  merged, and not to be until `rooms` is explained**: code with the creatures in
+  it passed `rooms` once in seven, `main` once in one (52830004764), and two more
+  are playing on `main` (52837513738, 52837516814). Its session is looking for
+  the cause. Red on `main` as well, by slow drawing: `arcade`, `refuge`, `cube`;
+  `attack` is cut off at 90 minutes, as before #349. By `finalize/merge.md` red
+  rehearsals stand an agent's merge down, so **Vova decides**: the button on
+  GitHub, or an explicit word to merge over them. Creatures preview feedback,
+  `session_01WLCYzzW4wBfgL8BoQXNNg8`.
+- **#363** cubons → `creatures` — attested at `675125515` with `85e8c3801` in it;
+  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. Waits for
+  #357. Holds migration 0015. Cubons build and questions,
+  `session_01WLCYzxB7ce1YsBX97xnppS`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
   `session_01WLCYzvx3mz8FqEtArmR5Vy`.
@@ -164,7 +167,10 @@ and Suite are green.
   `features/account/model/account.ts`. After #357, ahead of #363 if ready. A
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
-- **#368** plan for live talk — draft, waits for Vova's go-ahead; talk is on the R
+- **#370** rehearsals on a rented graphics card — a plan, waits for three answers
+  from Vova; the lasting cure for the slow ones. Run GPU-heavy scripts on vast.ai
+  when it can pay for it, `session_01WLCYzyUHkpia9V1CjvTShm`.
+- **#368** live talk — draft, being built; talk is on the R
   key, since cubons hold C. Mic through Cube Voice,
   `session_01WLCZ11MG8VrpwUMPETiGBC`. Goes after #357, #363, #361 and #362.
 
