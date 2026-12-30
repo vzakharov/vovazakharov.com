@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 125,
+    "cacheWrite5mTokens": 275497,
+    "cacheWrite1hTokens": 266570,
+    "cacheReadTokens": 12679072,
+    "outputTokens": 62575,
+    "thinkingTokens": 21161,
+    "responses": 67,
+    "costUsd": 7.2978593999999966
+  },
+  "estimate": {
+    "at": "2026-12-30T04:24:54.665Z",
+    "subjectLine": "feat: show long, thin arcade boards close up; merge the board-size fix",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Which boards are followed by the camera is a view and layout call: it takes knowing every reader of the board's size and judging the result on real machines, on several kinds of screen."
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Thousands of machines have to be compared before and after to show that no other look and no game's rules moved, and a finished branch checked before its release."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:17:12.525Z",
+    "contextTokens": 138454,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 77510,
+      "cacheReadTokens": 666899,
+      "outputTokens": 3229,
+      "thinkingTokens": 1028,
+      "responses": 6,
+      "costUsd": 0.8180958000000002
+    }
+  },
+  "sessionId": "0d6c0dcb-42a8-55d4-a6ef-523c1e68e339",
+  "branch": "claude/arcade-long-boards-close-up-xpi8ba",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/adoring-newton-xpi8ba — PR 352 is ready to merge, the close-up view for long boards is undecided",
+  "prs": [
+    359
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:16:30.563Z",
+  "lastResponseAt": "2026-12-30T04:30:21.748Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 75,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 266570,
+    "cacheReadTokens": 8910071,
+    "outputTokens": 39272,
+    "thinkingTokens": 11581,
+    "responses": 40,
+    "costUsd": 4.700314199999999
+  },
+  "subagents": {
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 275497,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 3769001,
+    "outputTokens": 23303,
+    "thinkingTokens": 9580,
+    "responses": 27,
+    "costUsd": 2.5975452000000003
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 125,
+      "cacheWrite5mTokens": 275497,
+      "cacheWrite1hTokens": 266570,
+      "cacheReadTokens": 12679072,
+      "outputTokens": 62575,
+      "thinkingTokens": 21161,
+      "responses": 67,
+      "costUsd": 7.2978593999999966
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 57,
+    "review": 39,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhhQqQQ": 9,
+    "PRRC_kwDOQXZBKM8AAAABL04-cg": 5,
+    "PRRC_kwDOQXZBKM8AAAABL05OeQ": 25
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 122,
+    ".json": 17,
+    ".ts": 15
+  }
+}
