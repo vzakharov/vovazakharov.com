@@ -204,9 +204,9 @@ slow walk; the other two stay as they are, in their old restrooms.
 - **The creature opens doors itself**, by its own timetable, and the frame draws
   whichever door is open the widest.
 - **The climb**: a line leaves the sheet at the second the code gives its part,
-  and the figure shows the part from that same second. The head swells out of the
-  paper and looks round, the paws take hold of the sheet's edge, and the mug is
-  hauled out after them.
+  and the figure shows the part from that same second. The head swells out of
+  the paper and looks round, the paws take hold of the sheet's edge, and the mug
+  is hauled out after them.
 - **The cat away**: it offers its water, drinks what nobody wanted, naps, tries
   to get out of the mug, looks round corners, and fills up at any restroom it
   has an errand in.

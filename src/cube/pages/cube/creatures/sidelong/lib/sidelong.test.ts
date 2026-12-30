@@ -51,7 +51,7 @@ const at = (since: number, night = 0): NightScene => ({
   night,
   sinceDusk: since,
   untilDawn: LASTS - since,
-  offPaper: Math.min(1, since / 24, (LASTS - since) / 24),
+  climbedFor: Math.min(since, LASTS - since, creature.climbTakes),
   epochMs: (FALLS + since) * 1000,
   setting,
   spot,

@@ -13,7 +13,7 @@ import {
   traits,
 } from '@/cube/entities/world';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
-import { CLIMBS, CREATURES, type Happening } from '@/cube/features/happenings';
+import { CREATURES, type Happening } from '@/cube/features/happenings';
 
 import { bodyQuads, FULL_SIZE, onBody } from './body';
 import { dancingOne, homeBy, played, programme } from './dancing-one';
@@ -22,6 +22,7 @@ import type { Pair } from './pose';
 
 const creature = CREATURES.find(({ name }) => name === 'dancing-one');
 if (creature === undefined) throw new Error('It was never made');
+const { climbTakes } = creature;
 const rolled = maze(planted);
 const [restroom] = restroomsFrom(rolled, roomAt(creature.restroom), 1);
 if (restroom === undefined) throw new Error('It has no restroom');
@@ -37,13 +38,12 @@ const DAWNS = 1_798_300_000;
 
 const seen = (since: number): Happening => {
   const left = LASTS - since;
-  const out = Math.min(1, since / CLIMBS, left / CLIMBS);
   return dancingOne({
     creature,
     night: NIGHT,
     sinceDusk: since,
     untilDawn: left,
-    offPaper: out,
+    climbedFor: Math.min(since, left, climbTakes),
     setting,
     spot,
     epochMs: 1000 * (DAWNS - left),
@@ -51,7 +51,7 @@ const seen = (since: number): Happening => {
 };
 
 const home = homeBy(spot);
-const out = LASTS - 2 * CLIMBS;
+const out = LASTS - 2 * climbTakes;
 const at = (t: number) => played({ sec: t, outOf: out }, NIGHT, home);
 
 /** The instants from `from` to `to`, `every` so many seconds. */
@@ -152,8 +152,8 @@ describe('the dancing one', async () => {
 
   await it('comes out where it then stands, and goes in from where it was left', () => {
     for (const [climbing, stood] of [
-      [CLIMBS - 1e-4, CLIMBS],
-      [LASTS - CLIMBS + 1e-4, LASTS - CLIMBS],
+      [climbTakes - 1e-4, climbTakes],
+      [LASTS - climbTakes + 1e-4, LASTS - climbTakes],
     ] as const) {
       const [a, b] = [seen(climbing).quads, seen(stood).quads];
       assert.equal(a.length, b.length);
@@ -167,7 +167,7 @@ describe('the dancing one', async () => {
 
   await it('is heard alike on every frame of a step, and at every step anew', () => {
     const heard = new Map<string, number[]>();
-    for (const since of times(CLIMBS, 500, 0.1)) {
+    for (const since of times(climbTakes, 500, 0.1)) {
       const now = DAWNS - (LASTS - since);
       for (const { cue, sinceEpoch } of seen(since).sounds) {
         const age = now - sinceEpoch;

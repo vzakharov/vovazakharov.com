@@ -18,14 +18,20 @@ export {
 } from './being';
 export {
   asDrawing,
-  CLIMBS,
+  type Climbing,
   type Creature,
   CREATURES,
   homeOf,
   madeOf,
-  type OffPaper,
+  type NightOut,
   type Outing,
   outingOf,
+  type Stay,
+  staysOf,
+  type StrollAsked,
+  strollIn,
+  strollOf,
+  type Visit,
 } from './creatures';
 export {
   type Afoot,

@@ -13,7 +13,7 @@ import {
   traits,
 } from '@/cube/entities/world';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
-import { CLIMBS, CREATURES } from '@/cube/features/happenings';
+import { CREATURES } from '@/cube/features/happenings';
 
 import type { NightScene } from '../../../scene';
 import { CAT_PENS, MUG_PENS } from '../../figure';
@@ -44,7 +44,7 @@ const sceneAt = (night: number, since: number): NightScene => {
     night,
     sinceDusk: since,
     untilDawn: left,
-    offPaper: Math.min(1, since / CLIMBS, left / CLIMBS),
+    climbedFor: Math.min(since, left, creature.climbTakes),
     epochMs: 1_798_190_400_000 + 1000 * since,
     setting,
     spot,
@@ -154,8 +154,8 @@ await describe('the cat in a mug', async () => {
 
   await it('walks clear of all there is in the room', () => {
     for (const since of [
-      ...seconds(CLIMBS, COMING_TAKES, 0.31),
-      ...seconds(COMING_TAKES, LASTS - CLIMBS, 2.3),
+      ...seconds(creature.climbTakes, COMING_TAKES, 0.31),
+      ...seconds(COMING_TAKES, LASTS - creature.climbTakes, 2.3),
     ]) {
       const own = itsOwn(362_046, since);
       const whole = boxOf(own);

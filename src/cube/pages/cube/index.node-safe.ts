@@ -19,7 +19,7 @@ export {
 export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
 export { drawInk, type DrawnThere, drawSheet, type WithDrawing } from './paper';
-export { cryAt, firstOf, sheetId, STIRS_BEFORE, worldWith } from './pinned';
+export { cryAt, sheetId, stillOn, STIRS_BEFORE, worldWith } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,

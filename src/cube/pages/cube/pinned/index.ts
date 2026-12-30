@@ -12,7 +12,7 @@ export { leavingAt, leftId, stillOn } from './lib/leaving';
 export { drawingsMade } from './lib/made-drawings';
 export { raised } from './lib/raised';
 export { drawingsWith, type StagedPin, worldWith } from './lib/staged-pin';
-export { firstOf, sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
+export { sheetId, twitchAt, UNSTIRRED } from './lib/twitch';
 export { criesHeard } from './ui/cries';
 export {
   openSheets,

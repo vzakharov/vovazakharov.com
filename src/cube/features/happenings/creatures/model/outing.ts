@@ -1,5 +1,3 @@
-import { ramp } from '@/scene/shared/lib/ease';
-
 import type { Tended } from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
@@ -11,17 +9,17 @@ import {
 
 import { type Creature, CREATURES, type OfCreature } from './made';
 
-/** Seconds a creature takes to climb out of its drawing at nightfall, and to climb back in before dawn. */
-export const CLIMBS = 24;
-
 const HOUR = 3600;
 
-/** How much of a creature is off its paper: 0 on it, 1 from the end of its climb out to the start of its climb back. */
-export type OffPaper = { offPaper: number };
+/**
+ * How far a creature is out of its paper: how many seconds of its climb out it
+ * has `climbedFor`, all of them for as long as it is off the paper, and before
+ * dawn back down to 0, its climb in being the one out run backwards.
+ */
+export type Climbing = OfCreature & { climbedFor: number };
 
 /** A creature's night out, as it stands at an instant. */
-export type Outing = OffPaper &
-  OfCreature &
+export type Outing = Climbing &
   OfNight & {
     /** Seconds since the night fell, and until it is over. */
     sinceDusk: number;
@@ -55,9 +53,6 @@ export function outingOf(
   const lasts = (NIGHT.hours * HOUR) / pace.speedup;
   const sinceDusk = throughNight * lasts;
   const untilDawn = lasts - sinceDusk;
-  const offPaper = Math.min(
-    ramp(sinceDusk, 0, CLIMBS),
-    ramp(untilDawn, 0, CLIMBS),
-  );
-  return { creature, night, sinceDusk, untilDawn, offPaper };
+  const climbedFor = Math.min(sinceDusk, untilDawn, creature.climbTakes);
+  return { creature, night, sinceDusk, untilDawn, climbedFor };
 }

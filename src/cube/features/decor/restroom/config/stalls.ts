@@ -167,12 +167,16 @@ const besidePan = ({ block, prism }: Tools, vary: Vary, x: number): Quad[] =>
         prism([x, 0.13, 0.1], 0.01, 0.24, 'plastic', PORCELAIN),
       ].flat();
 
+const isRoomy = (stall: Stall): boolean => longOf(stall) > 1.2;
+
+/** Where along the wall the middle of a stall's pan is, in metres: off the way in where the stall is wide. */
+export const panAlong = (stall: Stall): number =>
+  isRoomy(stall) ? stall.from + stall.to - stall.door.midway : midwayOf(stall);
+
 /** What stands in one stall: a pan, paper and what is by them, and rails in a roomy one. */
 function stallInside(tools: Tools, stall: Stall): Quad[] {
-  const { from, to, vary, door, isForDrawing } = stall;
-  // The pan is off the way in where the stall is wide.
-  const isRoomy = longOf(stall) > 1.2;
-  const at = isRoomy ? from + to - door.midway : midwayOf(stall);
+  const { from, to, vary, isForDrawing } = stall;
+  const at = panAlong(stall);
   const bar = (a: Vec3, b: Vec3) => tools.beam(a, b, 0.032, 'metal', PLATED);
   return [
     shifted(toilet(tools, vary, isForDrawing || vary(2) < 0.6), [at, 0, 0]),
@@ -182,7 +186,7 @@ function stallInside(tools: Tools, stall: Stall): Quad[] {
       0.72,
     ]),
     besidePan(tools, vary, at + 0.3),
-    isRoomy
+    isRoomy(stall)
       ? [
           bar([to - 0.06, 0.75, 0.2], [to - 0.06, 0.75, 0.95]),
           bar([at - 0.36, 0.95, 0.05], [at + 0.36, 0.95, 0.05]),

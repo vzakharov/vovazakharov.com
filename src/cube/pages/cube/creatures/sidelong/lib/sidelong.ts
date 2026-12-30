@@ -12,7 +12,6 @@ import {
 } from '@/cube/entities/world';
 import {
   about,
-  CLIMBS,
   NOTHING,
   type RoomSound,
   shown,
@@ -65,9 +64,14 @@ const onTiles = ({ spot }: NightScene): Frame => {
   };
 };
 
+/** How far off the paper it is, of 1. */
+const offPaperIn = ({ creature, climbedFor }: NightScene): number =>
+  climbedFor / creature.climbTakes;
+
 /** Coming off the paper, or back onto it: from flat in the sheet's middle, as it is drawn, to standing out of the wall, whole. */
 function comingOff(scene: NightScene): Standing {
-  const { offPaper: out, sinceDusk: since } = scene;
+  const { sinceDusk: since } = scene;
+  const out = offPaperIn(scene);
   const tiles = onTiles(scene);
   const onPaper = SHEET_SIZE.long / (PICTURE.tall * PIXEL_OUT);
   const grown = smooth(ramp(out, 0.3, 1));
@@ -217,8 +221,8 @@ const lengthOf = ({ sinceDusk: since, untilDawn: left }: NightScene): number =>
 
 /** What of the night is spent on its feet: from landing in its stall to springing out of it. */
 export const afootIn = (scene: NightScene) => ({
-  from: CLIMBS + GETS_DOWN,
-  to: lengthOf(scene) - CLIMBS - GETS_BACK,
+  from: scene.creature.climbTakes + GETS_DOWN,
+  to: lengthOf(scene) - scene.creature.climbTakes - GETS_BACK,
 });
 
 /** The stretch of its night it is in, null while it is on or by the wall its sheet hangs on. */
@@ -232,12 +236,13 @@ export function beatOf(scene: NightScene): Beat | null {
 }
 
 function standingOf(scene: NightScene, beat: Beat | null): Standing {
-  const { sinceDusk: since, offPaper: out } = scene;
+  const { sinceDusk: since, climbedFor, creature } = scene;
+  const { climbTakes } = creature;
   if (beat !== null) return onItsFeet(beat, since - beat.beginsAt);
-  if (out < 1) return comingOff(scene);
+  if (climbedFor < climbTakes) return comingOff(scene);
   const { from, to } = afootIn(scene);
   if (since < from) {
-    const t = since - CLIMBS;
+    const t = since - climbTakes;
     const springs = DOWN.hangs + DOWN.crouches;
     const lands = springs + DOWN.springs;
     if (t >= lands) {
@@ -273,9 +278,9 @@ function soundsOf(
   beat: Beat | null,
   source: Vec3,
 ): RoomSound[] {
-  const { sinceDusk: since, epochMs } = scene;
+  const { sinceDusk: since, epochMs, creature } = scene;
   const { from, to } = afootIn(scene);
-  const total = to + GETS_BACK + CLIMBS;
+  const total = to + GETS_BACK + creature.climbTakes;
   const noises: Noise[] = [
     // Paper, as it works itself off its sheet and back on.
     ...[3, 8, 13, 18].flatMap((after): Noise[] => [
@@ -283,7 +288,7 @@ function soundsOf(
       { as: 'rustle', loudness: 0.2, comesAt: total - after - 1 },
     ]),
     { as: 'thud', loudness: 0.35, comesAt: from - DOWN.lands },
-    { as: 'thud', loudness: 0.25, comesAt: total - CLIMBS - BACK.holds },
+    { as: 'thud', loudness: 0.25, comesAt: to + BACK.crouches + BACK.springs },
     ...(beat === null || 'track' in beat
       ? []
       : noisesOf(beat.doing, beat.spans).map((noise) => ({
@@ -312,8 +317,8 @@ const STAYS_OPEN = 0.3;
  * world is upright.
  */
 export const sidelong: CreatureAct = (scene) => {
-  const { offPaper: out, sinceDusk: since, setting } = scene;
-  if (out <= 0) return NOTHING;
+  const { climbedFor, sinceDusk: since, setting } = scene;
+  if (climbedFor <= 0) return NOTHING;
   const beat = beatOf(scene);
   const {
     ground,

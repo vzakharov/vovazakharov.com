@@ -2,17 +2,24 @@ import type { PinnedThere } from '@/cube/entities/ledger';
 
 import { CAT_IN_A_MUG } from '../config/cat-in-a-mug';
 import { DANCING_ONE } from '../config/dancing-one';
+import {
+  CAT_IN_A_MUG_HABITS,
+  DANCING_ONE_HABITS,
+  SIDELONG_HABITS,
+} from '../config/habits';
 import { SIDELONG } from '../config/sidelong';
 import type { Drawn } from './drawn';
+import type { Habits } from './habits';
 import type { Homed } from './home';
 
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
- * out of, the restroom a player pinned that in and when, and what the creature
- * is, in a sentence.
+ * out of, the restroom a player pinned that in and when, its habits, and what
+ * the creature is, in a sentence.
  */
 export type Creature = Homed &
-  PinnedThere & {
+  PinnedThere &
+  Habits & {
     lines: Drawn;
     whatItIs: string;
   };
@@ -25,6 +32,7 @@ export const CREATURES: readonly Creature[] = [
   {
     name: 'sidelong',
     lines: SIDELONG,
+    ...SIDELONG_HABITS,
     restroom: '26/57/43',
     pinnedAt: 1_798_197_216_259,
     keepsTo: '26/57/43',
@@ -34,6 +42,7 @@ export const CREATURES: readonly Creature[] = [
   {
     name: 'dancing-one',
     lines: DANCING_ONE,
+    ...DANCING_ONE_HABITS,
     restroom: '22/35/64',
     pinnedAt: 1_798_190_598_944,
     keepsTo: '22/35/64',
@@ -43,9 +52,9 @@ export const CREATURES: readonly Creature[] = [
   {
     name: 'cat-in-a-mug',
     lines: CAT_IN_A_MUG,
+    ...CAT_IN_A_MUG_HABITS,
     restroom: '22/36/25',
     pinnedAt: 1_798_190_325_888,
-    keepsTo: '22/36/25',
     whatItIs:
       'A mug with a cat in it, which it holds by the ear, that fills itself at the basin all night and goes about looking for somebody thirsty.',
   },

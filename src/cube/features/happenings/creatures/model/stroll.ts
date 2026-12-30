@@ -1,4 +1,4 @@
-import type { Named, Ranged, WithSpeed } from '@/kernel/shared/typings';
+import type { Named, Ranged } from '@/kernel/shared/typings';
 
 import { lerp } from '@/scene/shared/lib/ease';
 
@@ -19,29 +19,28 @@ import {
   type World,
 } from '@/cube/entities/world';
 
-/** How a creature strolls: `speed` in room sides a second, and the seconds it stays where it went to. */
-type Strolling = WithSpeed & { stays: Ranged };
+import type { Strolling } from './habits';
 
-/** One night's stroll: whose it is, the restroom it sets out from and comes back to, and the seconds between. */
-export type StrollAsked = Named &
-  OfNight &
-  Strolling & {
-    hangsIn: Room;
-    outFor: number;
-  };
+/** A night of whoever has a drawing in the restroom `hangsIn`, which it sets out from and comes back to. */
+export type FromHome = OfNight & { hangsIn: Room };
 
-/**
- * A room a stroll is in, `from` when `to` when in seconds since it set out,
- * and the walls it comes in and goes on by. Between those two instants, how it
- * crosses the room is the creature's own.
- */
-export type Visit = InRoomOf &
+/** One night's stroll: whose it is, and the seconds between setting out and coming back. */
+export type StrollAsked = Named & FromHome & Strolling & { outFor: number };
+
+/** A room a creature is in for a while, and the walls it `enters` and `leaves` it by. */
+export type Visiting<By> = InRoomOf &
   Ranged & {
-    enters: Passing;
-    leaves: Passing;
+    enters: By;
+    leaves: By;
     /** Whether this is where it was going, and it stays a while. */
     isErrand: boolean;
   };
+
+/**
+ * A room a stroll is in, `from` when `to` when in seconds since it set out.
+ * Between those two instants, how it crosses the room is the creature's own.
+ */
+export type Visit = Visiting<Passing>;
 
 /** Room sides walked to cross a room, from wall to wall, turns and all. */
 const CROSSES = 1.1;

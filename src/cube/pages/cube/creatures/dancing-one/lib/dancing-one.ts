@@ -6,7 +6,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Vec3 } from '@/cube/entities/world';
 import type { PinSpot } from '@/cube/features/decor';
-import { CLIMBS, NOTHING, shown } from '@/cube/features/happenings';
+import { NOTHING, shown } from '@/cube/features/happenings';
 
 import type { CreatureAct } from '../../scene';
 import { bodyQuads, FULL_SIZE, SHEET_FOOT } from './body';
@@ -258,18 +258,20 @@ function blinking(since: number): number {
  * want of paper under it, and the feet, who can.
  */
 export const dancingOne: CreatureAct = ({
+  creature: { climbTakes },
+  climbedFor,
   setting: { room },
   spot,
   night,
   sinceDusk: since,
   untilDawn: left,
-  offPaper: out,
   epochMs,
 }) => {
-  if (out <= 0) return NOTHING;
+  if (climbedFor <= 0) return NOTHING;
+  const out = climbedFor / climbTakes;
   const home = homeBy(spot);
-  const lasts = since + left - 2 * CLIMBS;
-  const t = Math.min(lasts, Math.max(0, since - CLIMBS));
+  const lasts = since + left - 2 * climbTakes;
+  const t = Math.min(lasts, Math.max(0, since - climbTakes));
   const { body, feet, struck, written } =
     out < 1
       ? { ...home, written: 0 }
@@ -327,7 +329,7 @@ export const dancingOne: CreatureAct = ({
     ...feetQuads(room, run, FEET_PIXEL * (out < 1 ? first.size : 1)),
   ];
   // By the clock everybody has, to the hundredth, so that each is one sound on every frame.
-  const wholly = epochMs / 1000 - since + CLIMBS;
+  const wholly = epochMs / 1000 - since + climbTakes;
   const sounds = struck.flatMap(
     ({ landsAt: at, cue, loudness, source }: Struck) =>
       t >= at && t < at + RINGS_FOR

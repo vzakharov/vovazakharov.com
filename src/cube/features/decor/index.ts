@@ -5,7 +5,10 @@
  */
 
 export {
+  type Basin,
   clockHandQuads,
+  type Fitted,
+  fittedIn,
   isInStall,
   type PacedRoom,
   pinnedFacets,

@@ -217,7 +217,11 @@ const LEAVES: Readonly<Record<Part, readonly [number, number]>> = {
 };
 
 /** Where the points of each part of `being` are in the room, those still on the paper flat on it. */
-function placing({ at, offFloor }: Being, { spot, offPaper: out }: NightScene) {
+function placing(
+  { at, offFloor }: Being,
+  { spot, climbedFor, creature }: NightScene,
+) {
+  const out = climbedFor / creature.climbTakes;
   const turn = heading(at.yaw);
   const stands: Placing = (point) =>
     plus([at.u, offFloor, at.v], turn(times(point, PER_PIXEL.out)));
