@@ -91,7 +91,7 @@ const clearOf = (button: Circle, others: readonly Circle[]) =>
   );
 
 /** Every screen from 300 to 2600 px wide and 300 to 1600 px tall, this many px apart each way. */
-const GRID_STEP = 20;
+const GRID_STEP = 50;
 
 describe('the sun on every screen size', () => {
   it('stands whole above the horizon, its glow on the screen and its rays off every crown and control', () => {

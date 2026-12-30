@@ -4,8 +4,8 @@
     {
       "comment": 5080989090,
       "about": "Have vet trace what each picked test opens and fail an undeclared read",
-      "verdict": 0.2,
-      "why": "Neither taken nor turned down: the operator did not follow the proposal and asked for an example of the failure it guards against. It named the gap without showing a break getting through."
+      "verdict": 0.9,
+      "why": "Taken whole: \"yes let's implement it\", with one condition the proposal had left out, that a system without the tracing API gets a warning and not a failure. It took an example of the failure and an account of how the tracing works to get there."
     }
   ]
 }
