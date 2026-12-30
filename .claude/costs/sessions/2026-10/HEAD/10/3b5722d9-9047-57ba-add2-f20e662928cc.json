@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 486,
+    "inputTokens": 495,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1364610,
-    "cacheReadTokens": 63550095,
-    "outputTokens": 219115,
-    "thinkingTokens": 61215,
-    "responses": 252,
-    "costUsd": 28.011143000000004
+    "cacheWrite1hTokens": 1381546,
+    "cacheReadTokens": 65154564,
+    "outputTokens": 224896,
+    "thinkingTokens": 62457,
+    "responses": 257,
+    "costUsd": 28.583180800000008
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-30T21:15:26.404Z",
+  "lastResponseAt": "2026-12-30T21:16:37.654Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 8.8663206,
   "ownTurns": {
-    "inputTokens": 486,
+    "inputTokens": 495,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1364610,
-    "cacheReadTokens": 63550095,
-    "outputTokens": 219115,
-    "thinkingTokens": 61215,
-    "responses": 252,
-    "costUsd": 28.011143000000004
+    "cacheWrite1hTokens": 1381546,
+    "cacheReadTokens": 65154564,
+    "outputTokens": 224896,
+    "thinkingTokens": 62457,
+    "responses": 257,
+    "costUsd": 28.583180800000008
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 486,
+      "inputTokens": 495,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1364610,
-      "cacheReadTokens": 63550095,
-      "outputTokens": 219115,
-      "thinkingTokens": 61215,
-      "responses": 252,
-      "costUsd": 28.011143000000004
+      "cacheWrite1hTokens": 1381546,
+      "cacheReadTokens": 65154564,
+      "outputTokens": 224896,
+      "thinkingTokens": 62457,
+      "responses": 257,
+      "costUsd": 28.583180800000008
     }
   },
   "warnings": [],
@@ -208,13 +208,13 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 220,
+    "chat": 259,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 246
+    ".md": 255
   }
 }
