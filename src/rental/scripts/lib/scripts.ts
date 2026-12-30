@@ -50,7 +50,7 @@ const isListed = (name: string): name is keyof typeof SCRIPTS =>
 
 export const scriptSchema = z
   .string()
-  .refine(isListed, 'not a script a rented card is lent to');
+  .refine(isListed, `not one of: ${Object.keys(SCRIPTS).join(', ')}`);
 
 /** What a dispatch carries a script's arguments as. */
 export const argsSchema = z

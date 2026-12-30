@@ -108,8 +108,8 @@ async function startLocal(
 
 /**
  * Starts Chromium on the rented machine `ssh` reaches. Its DevTools port comes
- * here, and everything it loads goes by a proxy back to here, so `localhost` in
- * a page is this machine's. It runs for as long as the connection's stdin stays
+ * here, and what it loads from `localhost` goes by a proxy back to here, so that
+ * is this machine's in a page too. It runs for as long as the connection's stdin stays
  * open.
  */
 async function startRented(
@@ -137,8 +137,8 @@ async function startRented(
   const all = [
     `--remote-debugging-port=${String(there)}`,
     `--proxy-server=socks5://${back}`,
-    // Localhost included, which Chromium otherwise never sends to a proxy.
-    '--proxy-bypass-list=<-loopback>',
+    // Localhost alone goes by the proxy: the last rule that fits decides.
+    '--proxy-bypass-list=*;<-loopback>',
     ...flags,
   ];
   chrome.stdin.write(`${all.join('\n')}\n\n`);

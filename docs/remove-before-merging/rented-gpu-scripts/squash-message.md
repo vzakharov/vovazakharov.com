@@ -11,9 +11,9 @@ and Chrome reaches the site through the same connection, so the scripts,
 the site and the keys stay on the GitHub runner. `time:cube` is new: it
 times the cube's frames by the card's own clock, for one or two commits.
 
-A run rents only when the monthly limit, the account's credit and the
-offers all allow it, and draws in software otherwise. The limit starts
-at zero. A shutdown alarm is armed before the single order, the machine
+A run rents one card, under $0.50 an hour and for half an hour at most,
+when the Vast credit and the offers allow it, and draws in software
+otherwise. A shutdown alarm is armed before the single order, the machine
 is confirmed gone after every run, and each run names the renderer that
 drew it, with the reason when that was software.
 

@@ -20,9 +20,9 @@ the site and the cube's Worker stay on the GitHub runner, and only Chrome runs
 on the rental, joined by SSH. The scripts themselves do not change.
 
 - Commands reach Chrome through a forwarded port.
-- Chrome reaches the site through a reverse SOCKS proxy over the same SSH
-  connection, so `http://localhost:3000` in the page is the runner's. The proxy
-  is held to `localhost`, so the rented machine sees nothing else of the runner.
+- Chrome reaches `localhost` alone through a reverse SOCKS proxy over the same
+  SSH connection, so `http://localhost:3000` in the page is the runner's. What
+  else a page loads comes to the rental directly, and the proxy refuses it.
 
 Tried in this container with a local `sshd` as the rental: the page loads,
 `localhost` still counts as a secure context there, WebGPU is offered, and an
@@ -103,10 +103,12 @@ local runs as well.
   machine with the later cleanup step, so this guards against accidents, not
   against a hostile branch; the dispatch rule is what keeps those out.
 - Each run makes its own SSH key and throws it away; `ISLAND_SSH_KEY` is unused.
-- The Island and these runs share one concurrency group, so one rental at most.
+- These runs have a concurrency group of their own: GitHub drops a waiting job
+  when another joins its group, so a shared one could drop Vova's flight. Either
+  one declines to rent while the other has a machine.
 - The script is picked from a list in the code. Its arguments travel as a JSON
   array in an environment variable, never pasted into a shell line.
-- The log gets fixed sentences only, by the `FlightError` rule already there.
+- The log gets fixed sentences only, by the `PublicError` rule, the Island's.
 
 ## The work, in order
 
@@ -114,12 +116,12 @@ local runs as well.
    - `scripts/lib/`: `runtime.ts` and `vast.ts` moved from `island-backend`, the
      address and boot-waiting half of its `desktop.ts`, and the Worker deploy
      from `flight.ts`. Label prefix, host kinds and limits become parameters.
-   - `entities/lease/`: `release()` moved from the Island's room, and a Durable
-     Object that is only a lease and its alarm. `backends/rental/` serves it.
+   - `shared/lease/`: `release()` moved from the Island's room; `app/live/`: a
+     Durable Object that is only a lease and its alarm. `backends/rental/`
+     serves it.
    - The Island's tests pass unchanged but for import paths.
-2. **The 403 after a deploy**, fixed for both: a deploy counts as live after
-   several good answers in a row, and `POST /lease` is retried on 403 alone,
-   which means the request never reached the lease.
+2. **The 403 after a deploy**, fixed for both: any request to the lease is
+   retried on 403 alone, which means it never reached the lease.
 3. **Credit and the decision**, pure functions with tests for every reason to
    fall back.
 4. **`browser.sh`** for the rental: installs Chrome, runs it with the flags it
@@ -148,7 +150,7 @@ One session, one PR: none of these parts is useful alone.
   the credit. GitHub offers a new workflow only once it is on `main`.
 - **Paid**: `time:cube`, then `rehearse:tax` against its 31 minutes. The clocks
   of the two machines are compared first, since a rehearsal sets the page's
-  clock from the runner's; more than 100 ms apart fails the run.
+  clock from the runner's; more than 100 ms apart falls back to software.
 
 ## Vova's answers
 

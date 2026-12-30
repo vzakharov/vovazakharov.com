@@ -3,7 +3,8 @@ run-name: Rehearsals · ${{ inputs.only || 'all' }}
 
 # The cube's rehearsals, each on a runner of its own: with no GPU one takes up to
 # an hour, and any two would want the same ports. Dispatched by hand, since what
-# they are for is their shots, which somebody has to look at.
+# they are for is their shots, which somebody has to look at. `pnpm on:gpu` plays
+# one on a rented card instead.
 on:
   workflow_dispatch:
     inputs:

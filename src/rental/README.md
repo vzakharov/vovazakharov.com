@@ -1,0 +1,57 @@
+# Renting a card
+
+What rents a graphics card on Vast for half an hour at most, and lends its
+browser to our drawing scripts. The Island's flights rent through the same code
+with a launcher and a Worker of their own ([island-backend](../island-backend)).
+
+```sh
+pnpm on:gpu check                          # could a card be had now? rents nothing
+pnpm on:gpu time:cube --against origin/main
+pnpm on:gpu rehearse:tax
+```
+
+It runs the **pushed** `HEAD`, waits, and leaves what the script wrote in
+`tmp/gpu/<run>/`. The scripts it takes are listed in
+[`scripts.ts`](scripts/lib/scripts.ts).
+
+**Read what drew it before reading anything else of a run.** `renderer.json`
+there, the run's summary page and the script's own first line all name it. With
+no card to be had, the script runs in software and the reason is given. A run
+never changes renderer halfway: a card lost midway fails it.
+
+## What it spends
+
+The credit on the Vast account is the only limit across runs, and an agent may
+start one without asking, so **send a script when a real card changes the answer
+or saves a long wait**, not by habit. One run is one card under $0.50 an hour
+for 30 minutes at most, installation included, so $0.25 plus traffic at the
+worst. A script that needs longer on a card fails when the time is up.
+
+It falls back rather than wait: when the credit does not cover two such runs or
+cannot be read, when no eligible card is on offer, when a flight or another run
+has one, or when the card's browser does not prove fit to draw with.
+
+## How a rental ends
+
+- **A Worker's alarm destroys the machine**, whatever becomes of GitHub. It is
+  armed before the only order is placed, and keeps asking until Vast lists the
+  machine no more. Each lease is a Durable Object named by its rental's label,
+  so **the label must not change**.
+- **The workflow destroys it too**, in a step that always runs and fails unless
+  the removal is confirmed. If that step fails, look at
+  [Vast Instances](https://cloud.vast.ai/instances) for `gpu-run-<run ID>-…`.
+
+## Where the secrets are
+
+In the GitHub environment `island-flight`, as
+[the Island's setup](../island-backend/README.md#one-time-setup) lists them.
+`VAST_API_KEY` also needs `user_read` here, to read the credit. The code that
+holds them is always `main`'s; a branch's code runs in steps given none. The two
+do share a runner, so this guards against accidents and not against a hostile
+branch, which the rule on who may dispatch keeps out.
+
+The rented machine gets no key and no repository. Chrome alone runs there,
+started over SSH with a key made for the run. Its pages' `localhost` is the
+runner's, through the same connection, and nothing else of the runner is in
+reach. The log is public: what goes wrong is told in the fixed words of a
+`PublicError`, never in a provider's.
