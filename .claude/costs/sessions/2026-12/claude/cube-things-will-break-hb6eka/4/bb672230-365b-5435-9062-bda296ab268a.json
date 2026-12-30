@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 157131,
+    "cacheReadTokens": 2214619,
+    "outputTokens": 12102,
+    "thinkingTokens": 2109,
+    "responses": 14,
+    "costUsd": 1.9421278000000002
+  },
+  "estimate": {
+    "at": "2026-12-30T09:49:21.688Z",
+    "subjectLine": "chore: merge main into the slanted walls, orders.ts split included",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "main cut the file the branch edits into parts, so each edit has to be carried to the part that took it, one of them where git saw no conflict"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the merged tree has to be verified again before anybody lands it"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T09:47:07.356Z",
+    "contextTokens": 140347,
+    "spend": {
+      "inputTokens": 7,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 75549,
+      "cacheReadTokens": 280869,
+      "outputTokens": 2034,
+      "thinkingTokens": 177,
+      "responses": 3,
+      "costUsd": 0.7012738000000001
+    }
+  },
+  "sessionId": "bb672230-365b-5435-9062-bda296ab268a",
+  "branch": "claude/cube-things-will-break-hb6eka",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-things-will-break-hb6eka",
+  "prs": [
+    349
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzz3M6YUTYYxhYVMTGs",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T09:46:43.495Z",
+  "lastResponseAt": "2026-12-30T09:49:36.176Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 29,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 157131,
+    "cacheReadTokens": 2214619,
+    "outputTokens": 12102,
+    "thinkingTokens": 2109,
+    "responses": 14,
+    "costUsd": 1.9421278000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 29,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 157131,
+      "cacheReadTokens": 2214619,
+      "outputTokens": 12102,
+      "thinkingTokens": 2109,
+      "responses": 14,
+      "costUsd": 1.9421278000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 9,
+    ".json": 35,
+    ".ts": 6094,
+    ".yaml": 140,
+    ".md": 4,
+    ".wgsl": 382,
+    ".tsx": 2
+  }
+}
