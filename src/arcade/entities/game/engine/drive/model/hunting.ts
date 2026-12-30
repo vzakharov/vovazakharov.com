@@ -15,7 +15,7 @@ import {
   chance,
   type Game,
   HEADING,
-  isShut,
+  isShutAt,
   kindOf,
   LEFT,
   mark,
@@ -26,7 +26,6 @@ import {
   placeOf,
   real,
   stepsTo,
-  tileAt,
   towards,
   whole,
   type World,
@@ -153,7 +152,7 @@ function isInSight(
   const looks = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 3);
   for (let n = 1; n < looks; n += 1) {
     const cell = cellAt(game, x + (dx * n) / looks, y + (dy * n) / looks);
-    if (cell === OFF || isShut(game, tileAt(world, cell))) return false;
+    if (isShutAt(game, world, cell)) return false;
   }
   return true;
 }

@@ -10,13 +10,12 @@ import {
   type Game,
   HEADING,
   HOST,
-  isShut,
+  isShutAt,
   kindOf,
   mark,
   NOBODY,
   OFF,
   placeOf,
-  tileAt,
   towards,
   whole,
   type World,
@@ -58,7 +57,7 @@ function cornerOf(game: Game, world: World, nth: number): number {
       isEast ? wide - far : far,
       isLow ? tall - far : far,
     );
-    if (cell !== OFF && !isShut(game, tileAt(world, cell))) return cell;
+    if (!isShutAt(game, world, cell)) return cell;
   }
   return OFF;
 }
@@ -125,7 +124,7 @@ export function postOf(
   let post = own;
   for (let far = 1; far <= pack.standoff; far += 1) {
     const cell = cellAt(game, x + dx * far, y + dy * far);
-    if (cell === OFF || isShut(game, tileAt(world, cell))) break;
+    if (isShutAt(game, world, cell)) break;
     post = cell;
   }
   return post;

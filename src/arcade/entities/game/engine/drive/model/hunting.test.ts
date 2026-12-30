@@ -126,6 +126,19 @@ const nearestOf = (game: Game, world: World): number =>
 const farthestOf = (game: Game, world: World): number =>
   Math.max(...huntersOf(world).map((body) => apart(game, world, body, PLAYER)));
 
+/** Runs `world` on by `ticks` of a player who keeps still. */
+function keepStill(game: Game, world: World, ticks: number): void {
+  for (let n = 0; n < ticks; n += 1) tick(game, world, 0, TELL_NOBODY);
+}
+
+/** Has a player keep still until somebody gets to them, which is to be within 40 seconds. */
+function assertGotTo(game: Game, world: World, where: string): void {
+  for (let n = 0; n < 40 * TICKS && nearestOf(game, world) >= 1; n += 1) {
+    keepStill(game, world, 1);
+  }
+  assert.ok(nearestOf(game, world) < 1, where);
+}
+
 /** Puts every hunter down in one spot, on its way nowhere. */
 function gatherAt(world: World, x: number, y: number): void {
   for (const body of huntersOf(world)) {
@@ -169,7 +182,7 @@ describe('those who hunt the player', () => {
       const game = gameOf(huntingGround(gait, 'open', 4));
       const world = begin(game, 1);
       gatherAt(world, 3.5, 3.5);
-      for (let n = 0; n < 2 * TICKS; n += 1) tick(game, world, 0, TELL_NOBODY);
+      keepStill(game, world, 2 * TICKS);
       for (const [one, other] of pairsOf(huntersOf(world))) {
         const far = Math.sqrt(apart(game, world, one, other));
         assert.ok(far > 0.5, `${gait}: ${String(far)}`);
@@ -181,14 +194,7 @@ describe('those who hunt the player', () => {
     for (const pack of PACKS) {
       for (const gait of GAITS) {
         const game = gameOf(huntingGround(gait, 'open', 1, pack));
-        const world = begin(game, 1);
-        for (let n = 0; n < 40 * TICKS && nearestOf(game, world) >= 1; n += 1) {
-          tick(game, world, 0, TELL_NOBODY);
-        }
-        assert.ok(
-          nearestOf(game, world) < 1,
-          `${gait} ${pack.sides.join(' ')}`,
-        );
+        assertGotTo(game, begin(game, 1), `${gait} ${pack.sides.join(' ')}`);
       }
     }
   });
@@ -201,13 +207,9 @@ describe('those who hunt the player', () => {
       const world = begin(game, 1);
       // Whoever has the player on its way to its side goes for them.
       gatherAt(world, 2.5, 2.5);
-      for (let n = 0; n < waves.gather - 1; n += 1) {
-        tick(game, world, 0, TELL_NOBODY);
-      }
+      keepStill(game, world, waves.gather - 1);
       assert.ok(nearestOf(game, world) > STEADY.pounce ** 2, gait);
-      for (let n = 0; n < waves.rush; n += 1) {
-        tick(game, world, 0, TELL_NOBODY);
-      }
+      keepStill(game, world, waves.rush);
       assert.ok(farthestOf(game, world) < STEADY.pounce ** 2, gait);
     }
   });
@@ -222,13 +224,7 @@ describe('those who hunt the player', () => {
           (body) => (steps[cellOf(game, world, body)] ?? NO_WAY) < NO_WAY,
         );
         if (!canCome) continue;
-        for (let n = 0; n < 40 * TICKS && nearestOf(game, world) >= 1; n += 1) {
-          tick(game, world, 0, TELL_NOBODY);
-        }
-        assert.ok(
-          nearestOf(game, world) < 1,
-          `${gait} ${plan} ${String(seed)}`,
-        );
+        assertGotTo(game, world, `${gait} ${plan} ${String(seed)}`);
       }
     }
   });
@@ -240,7 +236,7 @@ describe('those who hunt the player', () => {
         const world = begin(game, 1);
         setMark(world, PLAYER, HEADING, facing);
         gatherAt(world, 2.5, 2.5);
-        while (nearestOf(game, world) > 4) tick(game, world, 0, TELL_NOBODY);
+        while (nearestOf(game, world) > 4) keepStill(game, world, 1);
         const ways = huntersOf(world).map((body) =>
           headingOf(...towards(game, world, PLAYER, body)),
         );
@@ -259,11 +255,9 @@ describe('those who hunt the player', () => {
     for (const gait of GAITS) {
       const game = gameOf(huntingGround(gait, 'open', 3));
       const world = begin(game, 1);
-      while (nearestOf(game, world) > 16) {
-        tick(game, world, 0, TELL_NOBODY);
-      }
+      while (nearestOf(game, world) > 16) keepStill(game, world, 1);
       world.whole[AT.scared] = 3 * TICKS;
-      for (let n = 0; n < 2 * TICKS; n += 1) tick(game, world, 0, TELL_NOBODY);
+      keepStill(game, world, 2 * TICKS);
       const far = nearestOf(game, world);
       assert.ok(far > 25, `${gait}: ${String(far)}`);
     }

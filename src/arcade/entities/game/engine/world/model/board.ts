@@ -113,6 +113,10 @@ export function isOpen(
 export const isShut = ({ solid, tiles }: Game, kind: KindId): boolean =>
   kind !== NOTHING && solid[kind] === 1 && tiles[kind]?.blinks === undefined;
 
+/** Whether `cell` is off the board, or what lies there is in the way for good. */
+export const isShutAt = (game: Game, world: World, cell: number): boolean =>
+  cell === OFF || isShut(game, tileAt(world, cell));
+
 /** A number of `cell`'s own, for `AT.walls` to be made of. */
 function stampOf(cell: number): number {
   const spread = Math.imul(cell + 1, 0x9e_37_79_b1);

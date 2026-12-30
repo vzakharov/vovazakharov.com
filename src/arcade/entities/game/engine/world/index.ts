@@ -11,7 +11,7 @@ export {
   gapAcross,
   gapAlong,
   isOpen,
-  isShut,
+  isShutAt,
   isSolid,
   lay,
   OFF,

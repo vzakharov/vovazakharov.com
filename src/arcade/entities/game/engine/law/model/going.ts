@@ -5,7 +5,7 @@ import {
   type Game,
   gapAcross,
   gapAlong,
-  isShut,
+  isShutAt,
   kindOf,
   NO_WAY,
   OFF,
@@ -13,7 +13,6 @@ import {
   real,
   rowOf,
   stepsTo,
-  tileAt,
   type World,
   X,
   Y,
@@ -51,7 +50,7 @@ function caughtBy(
   const isPast = Math.abs(stepX === 0 ? offX : offY) > spare;
   if (!isPast || (stepX === 0 && stepY === 0)) return null;
   const corner = cellBeside(game, here, asideX, asideY);
-  if (corner !== OFF && !isShut(game, tileAt(world, corner))) return null;
+  if (!isShutAt(game, world, corner)) return null;
   return stepX === 0 ? [offX, 0] : [0, offY];
 }
 
