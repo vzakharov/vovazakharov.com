@@ -48,9 +48,9 @@ export const playedFor = async (
 };
 
 /**
- * Has the world, its clock stopped, go on a drawn frame of `page` at a time
- * until `isSo`, or fails with `missing`: what falls due by that clock comes no
- * sooner on a slow machine.
+ * Moves the world's clock, otherwise stopped, a step for each frame `page`
+ * draws until `isSo`, or fails with `missing`: what falls due by that clock
+ * comes no sooner on a slow machine.
  */
 export const steppedTo = async (
   { hurry, worldNow }: Clocked,
