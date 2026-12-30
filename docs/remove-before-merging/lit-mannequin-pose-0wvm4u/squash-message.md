@@ -12,11 +12,18 @@ wall that stands there, or a slanted wall across the corner. So the ways
 open from a point to a room fit in a byte. A point now works that byte
 out once for each room around it, and each lamp there looks up one bit.
 Rooms too far for any of their lamps to reach, or shut off whole, are
-passed over before their lamps are asked about, and the dimming in the
-corners is not worked out where no wall is near.
+passed over before their lamps are asked about. The picture is the same,
+and the scene's pass takes 1.56 ms on that card, which wins back about
+60% of what the slanted walls cost.
 
-The picture is the same. The scene's pass takes 1.56 ms on that card,
-which wins back about 60% of what the slanted walls cost.
+The slanted walls also had to be allowed for twice in working out where
+a mannequin set alight starts running from: once in the server, when a
+player pays to light one, and once in the script that looks for good
+moments to. `mannequinLocation` in the cube's `happenings` now answers
+for both, and a test holds it to where the pages draw the mannequin. It
+is there and not with the backend's `beings`, which take the answer,
+because they may not import `happenings`. A lit mannequin behaves as it
+did.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
