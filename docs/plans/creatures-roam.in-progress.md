@@ -227,8 +227,10 @@ line is what peels off the paper and turns into the part.
   over the pan and out through the door of the stall.
 - **Away**: the feet lead and the big one follows, dancing all the way, under
   the lintel with its trousers bent; a number on the free floor of each room.
-  The two that need a restroom, `shutIn` and `mirrors`, stay in the first and
-  the last of the night.
+- **The knocking at the stall opens every night**, right after they are out: the
+  small one shuts itself in, the big one knocks. The operator is fond of it, so
+  whoever comes to watch is sure to see it. The mirrors are for the way home,
+  and both are done in any restroom a stroll leads through.
 - The words stay on the sheet, as the clue they are: `title.ts` goes.
 - **In the evening**: the night's first song trying to start under the paper,
   and losing the beat.
