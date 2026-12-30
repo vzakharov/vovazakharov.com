@@ -269,12 +269,16 @@ export {
   type Sight,
   sight,
   slabRooms,
+<<<<<<< HEAD
   type Slanted,
   slantLine,
   type Slants,
   SLANTS_TOLD_BY,
   standsOn,
   STRAIGHT,
+=======
+  STIRS_BEFORE,
+>>>>>>> origin/main
   straightSteps,
   type Suite,
   suiteOf,

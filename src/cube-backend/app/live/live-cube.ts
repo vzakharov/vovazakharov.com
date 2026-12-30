@@ -19,18 +19,18 @@ import {
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
-import { CREATURES, SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
+import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { TENDING } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
+import { migrations, World } from '@/cube-backend/widgets/world';
 
 import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW, TENDED_PATH } from './asked';
-import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
-import { World } from './world';
 
 declare const WebSocketPair: typeof Pair;
 

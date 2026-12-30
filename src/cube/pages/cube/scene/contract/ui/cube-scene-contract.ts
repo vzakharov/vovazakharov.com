@@ -11,11 +11,11 @@ import type {
   Whereabouts,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
+import type { WithHung } from '@/cube/features/paper';
 
 import type { WithArcade } from '../../../arcade';
 import type { OutsideLens } from '../../../lens';
 import type { Drawing } from '../../../painter';
-import type { WithHung } from '../../../paper';
 import type { Building, Heard, Known } from '../../../room';
 import type { AtHand, ScenePlay } from '../../../start';
 import type { Hinting } from '../../quality';

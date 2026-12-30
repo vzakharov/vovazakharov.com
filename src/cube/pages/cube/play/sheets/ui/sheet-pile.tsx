@@ -4,8 +4,8 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import type { Sized } from '@/kernel/shared/typings';
 
 import { sheetKey } from '@/cube/entities/world';
+import { drawInk, drawSheet } from '@/cube/features/paper';
 
-import { drawInk, drawSheet } from '../../../paper';
 import type { Pile } from '../lib/piles';
 import { PaintedCanvas } from './painted-canvas';
 import classes from './sheet-pile.module.scss';

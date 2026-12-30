@@ -1,0 +1,26 @@
+.clock {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  stroke: var(--pen);
+  stroke-linecap: round;
+  stroke-width: 2;
+
+  circle {
+    fill: #fffdf4;
+    stroke-width: 5;
+  }
+}
+
+.quarter {
+  stroke-width: 4;
+}
+
+.hours {
+  stroke-width: 6;
+}
+
+.minutes {
+  stroke: var(--out);
+  stroke-width: 3;
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { NOBODYS_ID } from '@/cube/shared/backend-protocol';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 import { adoptingIn, wallsOf } from './adopt-drawings';
 
