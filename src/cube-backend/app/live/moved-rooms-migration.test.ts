@@ -6,7 +6,6 @@ import { migratedOver } from './migration.test-kit';
 const ANNA = 'A'.repeat(43);
 const BORIS = 'B'.repeat(43);
 
-/** A room of Anna's. */
 const annas = (room: string) => ({
   about: 'room',
   room,

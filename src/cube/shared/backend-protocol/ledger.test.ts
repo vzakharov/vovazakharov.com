@@ -51,7 +51,7 @@ describe('an entry', () => {
     assert.deepEqual(without, ['player', 'scores', 'undone']);
   });
 
-  it('loads with what no entry says any more, less that', () => {
+  it('drops what it does not know, so that an old one still loads', () => {
     const sale = {
       seq: 4,
       about: 'room',
