@@ -6,8 +6,8 @@ and one of them left its sheet by sliding off it. They are now part of
 the maze: each climbs out in a way of its own, spends the night walking
 as far as it can be back from by dawn, and goes home.
 
-A night is a timetable of rooms, rolled from the maze, the creature's
-name and its restroom's clock, so everybody finds the same creature in
+A night is a timetable of rooms, rolled anew every night from the maze,
+the creature's name and its restroom's clock, so everybody finds it in
 the same room and nothing is stored. It is laid ahead, in a worker, by
 the mannequins' router, which `cube` and `cube-backend` now share. How a
 room is crossed is each creature's own: the cat walks, the dancing one
@@ -19,12 +19,12 @@ A creature's strokes are in the code beside it, and the ledger says only
 which restroom they hang in. The server hangs what is missing as it
 wakes, in every world: where it was pinned, if that was in this one, or
 else in a restroom rolled for it. Copying drawings between worlds is
-gone with that, and the privacy page says that such a drawing stays in
-the public repository.
+gone. A drawing is pinned under CC0, which a screen asks for first, as
+one that becomes a creature stays in the public repository.
 
-What is trying to get out in the evening has its creature's own voice.
-Sounds follow a creature through walls, the mug is heard filling, and
-the dancing one has music that comes from no place at all.
+What is trying to get out in the evening has its creature's own voice,
+the mug is heard filling, and the dancing one has a jukebox that plays
+from no place at all, no two of its songs alike.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
