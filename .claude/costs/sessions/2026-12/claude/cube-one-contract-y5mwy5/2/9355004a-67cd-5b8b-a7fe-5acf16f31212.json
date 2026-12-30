@@ -1,0 +1,97 @@
+{
+  "total": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 84944,
+    "cacheReadTokens": 1174702,
+    "outputTokens": 5538,
+    "thinkingTokens": 1637,
+    "responses": 10,
+    "costUsd": 1.0253324
+  },
+  "estimate": {
+    "at": "2026-12-30T04:19:56.205Z",
+    "subjectLine": "refactor: give what the cube's page and server share one home",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Four bounded moves into an existing contract, with tests that hold both sides to it across several slices."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:20:34.780Z",
+    "contextTokens": 144875,
+    "spend": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 83119,
+      "cacheReadTokens": 1031654,
+      "outputTokens": 5079,
+      "thinkingTokens": 1637,
+      "responses": 9,
+      "costUsd": 0.9729348
+    }
+  },
+  "sessionId": "9355004a-67cd-5b8b-a7fe-5acf16f31212",
+  "branch": "claude/cube-one-contract-y5mwy5",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-one-contract-y5mwy5",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ11F9He8T2nDaS5drNP",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:19:39.920Z",
+  "lastResponseAt": "2026-12-30T04:20:34.780Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 84944,
+    "cacheReadTokens": 1174702,
+    "outputTokens": 5538,
+    "thinkingTokens": 1637,
+    "responses": 10,
+    "costUsd": 1.0253324
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 84944,
+      "cacheReadTokens": 1174702,
+      "outputTokens": 5538,
+      "thinkingTokens": 1637,
+      "responses": 10,
+      "costUsd": 1.0253324
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 20,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 166
+  }
+}
