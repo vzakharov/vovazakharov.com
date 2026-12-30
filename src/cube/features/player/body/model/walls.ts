@@ -17,7 +17,7 @@ export const plantedWalls = mazeDoored(plantedMaze);
 /** What the planted world's rooms are like. */
 export const plantedTraits = traits(planted.seed);
 
-/** The planted world's room `room`, with `hole` in its floor. */
+/** The planted world's `room`, with `hole` in its floor: left out, the room is told as having none, though it may. */
 export const plantedSetting = (
   room: Room,
   hole: Setting['hole'] = null,

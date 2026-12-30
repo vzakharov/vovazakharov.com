@@ -1,7 +1,7 @@
 /**
  * The window where a player signs in, sees their account and leaves it, and
- * what any screen that asks them to sign in shows: its words, Google's button,
- * that it is all public. What signing in does is `account`'s.
+ * the words and the button any other screen asks them to sign in with. What
+ * signing in does is `account`'s.
  */
 
 export { type AccountWorded } from './config/account-copy';

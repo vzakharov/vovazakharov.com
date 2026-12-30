@@ -259,9 +259,9 @@ plan sits under `docs/plans/` again.
 
 ## DRY notes
 
-- **Reused as it is**: `drawSheet` and `drawInk` for the wall, the twitching and
-  every picture of a drawing outside the game; `/polish`, `/pr`, `/sync-branch`
-  and `/preview` for a run's landing.
+- **Reused as it is**: `drawInkedSheet` for the wall, the twitching and every
+  picture of a drawing outside the game; `/polish`, `/pr`, `/sync-branch` and
+  `/preview` for a run's landing.
 - **Shared, with one home**: the restroom's time in `entities/world`, read by
   the wall, the paper, the creatures, the server and the page of their nights;
   `PinnedThere` and `isPinnedThere` in `entities/ledger`, by which a drawing and

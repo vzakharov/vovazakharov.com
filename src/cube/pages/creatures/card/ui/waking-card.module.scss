@@ -44,7 +44,8 @@
   canvas {
     display: block;
     width: 100%;
-    // The sheet's own proportions.
+
+    // The sheet's own proportions, `JOTTED_ON`'s, which Sass cannot read.
     aspect-ratio: 7 / 10;
     box-shadow:
       0 0 0 1px rgb(0 0 0 / 7%),

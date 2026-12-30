@@ -7,7 +7,7 @@ import classes from './public-line.module.scss';
 
 export const PRIVACY_PATH = '/legal/privacy';
 
-/** Its section “What you do in the cube is public”. */
+/** The anchor is a heading's of `privacy.md`: rewording that one breaks this link. */
 const PUBLIC_PATH = `${PRIVACY_PATH}#what-you-do-in-the-cube-is-public`;
 
 /**
