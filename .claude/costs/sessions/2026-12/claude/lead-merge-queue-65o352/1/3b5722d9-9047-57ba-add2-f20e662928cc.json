@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 276,
+    "inputTokens": 283,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 839796,
-    "cacheReadTokens": 36457118,
-    "outputTokens": 134225,
-    "thinkingTokens": 34441,
-    "responses": 141,
-    "costUsd": 16.695395599999994
+    "cacheWrite1hTokens": 845859,
+    "cacheReadTokens": 37828853,
+    "outputTokens": 137087,
+    "thinkingTokens": 34604,
+    "responses": 145,
+    "costUsd": 17.075514599999998
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-30T17:40:49.050Z",
+  "lastResponseAt": "2026-12-30T17:50:06.937Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 8.8663206,
   "ownTurns": {
-    "inputTokens": 276,
+    "inputTokens": 283,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 839796,
-    "cacheReadTokens": 36457118,
-    "outputTokens": 134225,
-    "thinkingTokens": 34441,
-    "responses": 141,
-    "costUsd": 16.695395599999994
+    "cacheWrite1hTokens": 845859,
+    "cacheReadTokens": 37828853,
+    "outputTokens": 137087,
+    "thinkingTokens": 34604,
+    "responses": 145,
+    "costUsd": 17.075514599999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 276,
+      "inputTokens": 283,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 839796,
-      "cacheReadTokens": 36457118,
-      "outputTokens": 134225,
-      "thinkingTokens": 34441,
-      "responses": 141,
-      "costUsd": 16.695395599999994
+      "cacheWrite1hTokens": 845859,
+      "cacheReadTokens": 37828853,
+      "outputTokens": 137087,
+      "thinkingTokens": 34604,
+      "responses": 145,
+      "costUsd": 17.075514599999998
     }
   },
   "warnings": [],
@@ -154,6 +154,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 210
+    ".md": 215
   }
 }
