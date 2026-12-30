@@ -57,7 +57,7 @@ Three limits that got in the way of honest players go, in one PR. A new message 
 ## 7. Pointers
 
 - `src/cube-backend/features/orders/scores/model/following.ts`: the follower. `src/cube-backend/entities/presence/model/seats.ts`: who hands it plays.
-- `src/cube/shared/backend-protocol/presence.ts`: the message limit. `ledger.ts` beside it: `GIFTS`.
+- `src/cube/shared/backend-protocol/presence.ts`: the message limit. `src/cube-backend/entities/ledger/model/ledger.ts`: `GIFTS`.
 - `src/cube-backend/app/live/socket.test.ts` and `src/cube/pages/cube/scene/contract/ui/visitors-pace.test.ts`: tests that build messages by hand.
 - `src/cube-board/app/config/cube/arcades.yaml`: the board card.
 - This session: https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL
