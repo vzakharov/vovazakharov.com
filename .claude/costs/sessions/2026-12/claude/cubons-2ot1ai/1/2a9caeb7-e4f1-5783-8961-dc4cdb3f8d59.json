@@ -1,0 +1,342 @@
+{
+  "total": {
+    "inputTokens": 473,
+    "cacheWrite5mTokens": 431857,
+    "cacheWrite1hTokens": 2143832,
+    "cacheReadTokens": 55108641,
+    "outputTokens": 407832,
+    "thinkingTokens": 155546,
+    "responses": 230,
+    "costUsd": 38.49020120000001
+  },
+  "estimate": {
+    "at": "2026-12-30T05:35:13.651Z",
+    "subjectLine": "feat: cubons, gifts of one free drawing that players pass on by link",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what redeeming, sharing and holding a gift does to scarcity, to flight from what hunts and to the shared world has to be settled rule by rule"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "server orders, link sign-in, a ledger others can read, a thing held in the hands and an untaxed trip all meet and must hold under races"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "a paper thing seen from close up, a rolled palette that always draws well and the waived tag"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "a newcomer learns what a gift is from a line or two"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:58:43.287Z",
+    "contextTokens": 144962,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62150,
+      "cacheReadTokens": 273655,
+      "outputTokens": 1834,
+      "thinkingTokens": 80,
+      "responses": 3,
+      "costUsd": 0.588643
+    }
+  },
+  "sessionId": "2a9caeb7-e4f1-5783-8961-dc4cdb3f8d59",
+  "branch": "claude/cubons-2ot1ai",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "how much did the initial creatures run (#357) cost across all subagents? I saw smth like 44 in API costs, which means a dollar-ish in subscription costs, so I w…",
+  "prs": [
+    363
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzwyNvJAXozuDqLvzv5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:58:24.144Z",
+  "lastResponseAt": "2026-12-30T07:30:22.660Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 447,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 2143832,
+    "cacheReadTokens": 53328059,
+    "outputTokens": 386604,
+    "thinkingTokens": 142428,
+    "responses": 218,
+    "costUsd": 35.5501358
+  },
+  "subagents": {
+    "inputTokens": 26,
+    "cacheWrite5mTokens": 431857,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1780582,
+    "outputTokens": 21228,
+    "thinkingTokens": 13118,
+    "responses": 12,
+    "costUsd": 2.9400654
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 473,
+      "cacheWrite5mTokens": 431857,
+      "cacheWrite1hTokens": 2143832,
+      "cacheReadTokens": 55108641,
+      "outputTokens": 407832,
+      "thinkingTokens": 155546,
+      "responses": 230,
+      "costUsd": 38.49020120000001
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T05:36:10.147Z",
+      "trigger": "auto",
+      "compactedFrom": 357169,
+      "summaryChars": 24137,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 263626,
+          "cacheReadTokens": 1449111,
+          "outputTokens": 21229,
+          "thinkingTokens": 16142,
+          "responses": 7,
+          "costUsd": 2.8234582
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 6
+        },
+        "estimatedTokens": 24560,
+        "estimatedUsd": 0.22059779999999998
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T05:40:32.600Z",
+      "trigger": "auto",
+      "compactedFrom": 348094,
+      "summaryChars": 30286,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/plans/cubons.draft.do-not-implement.md",
+        "endedAt": "2026-12-30T05:40:43.149Z",
+        "contextTokens": 165433,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 13,
+        "byTool": {
+          "Read": 13
+        },
+        "estimatedTokens": 47449,
+        "estimatedUsd": 0.5265534
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T05:48:40.823Z",
+      "trigger": "auto",
+      "compactedFrom": 362746,
+      "summaryChars": 25651,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 46,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 271988,
+          "cacheReadTokens": 5019994,
+          "outputTokens": 52493,
+          "thinkingTokens": 9276,
+          "responses": 21,
+          "costUsd": 4.2299468000000005
+        }
+      },
+      "rereads": {
+        "calls": 27,
+        "byTool": {
+          "Read": 27
+        },
+        "estimatedTokens": 84260,
+        "estimatedUsd": 0.8647336000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T05:59:45.084Z",
+      "trigger": "auto",
+      "compactedFrom": 357419,
+      "summaryChars": 25605,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 18,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 279853,
+          "cacheReadTokens": 2320208,
+          "outputTokens": 37434,
+          "thinkingTokens": 24337,
+          "responses": 9,
+          "costUsd": 3.4516176000000005
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T06:05:07.515Z",
+      "trigger": "auto",
+      "compactedFrom": 350416,
+      "summaryChars": 29809,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 62,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 279437,
+          "cacheReadTokens": 7981672,
+          "outputTokens": 77682,
+          "thinkingTokens": 23099,
+          "responses": 31,
+          "costUsd": 5.3857184
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T06:17:00.272Z",
+      "trigger": "auto",
+      "compactedFrom": 361750,
+      "summaryChars": 29362,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 108,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 283333,
+          "cacheReadTokens": 15040153,
+          "outputTokens": 71995,
+          "thinkingTokens": 20187,
+          "responses": 54,
+          "costUsd": 6.715026600000002
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "estimatedTokens": 13954,
+        "estimatedUsd": 0.24682159999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T06:57:04.547Z",
+      "trigger": "auto",
+      "compactedFrom": 352190,
+      "summaryChars": 24332,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/entities/ledger/model/altered.ts",
+        "endedAt": "2026-12-30T07:30:11.140Z",
+        "contextTokens": 142044,
+        "spend": {
+          "inputTokens": 116,
+          "cacheWrite5mTokens": 405372,
+          "cacheWrite1hTokens": 200801,
+          "cacheReadTokens": 10945402,
+          "outputTokens": 55494,
+          "thinkingTokens": 20495,
+          "responses": 55,
+          "costUsd": 6.9326924
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 3229,
+        "estimatedUsd": 0.03487320000000001
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 697,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 38,
+    ".md": 509,
+    ".ts": 12183,
+    ".json": 573,
+    ".sql": 27,
+    ".js": 4,
+    ".html": -56,
+    ".css": -337,
+    ".yaml": 15,
+    ".tsx": 493,
+    ".scss": 244
+  }
+}
