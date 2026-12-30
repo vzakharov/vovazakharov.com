@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 70,
+    "inputTokens": 86,
     "cacheWrite5mTokens": 203228,
-    "cacheWrite1hTokens": 181909,
-    "cacheReadTokens": 6054984,
-    "outputTokens": 28764,
-    "thinkingTokens": 8271,
-    "responses": 36,
-    "costUsd": 4.2579688
+    "cacheWrite1hTokens": 192319,
+    "cacheReadTokens": 8289453,
+    "outputTokens": 34079,
+    "thinkingTokens": 8859,
+    "responses": 45,
+    "costUsd": 4.8945066
   },
   "estimate": {
     "at": "2026-12-30T09:49:21.688Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzz3M6YUTYYxhYVMTGs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:46:43.495Z",
-  "lastResponseAt": "2026-12-30T10:01:15.416Z",
+  "lastResponseAt": "2026-12-30T10:09:30.156Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 45,
+    "inputTokens": 61,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 181909,
-    "cacheReadTokens": 4274002,
-    "outputTokens": 17283,
-    "thinkingTokens": 3985,
-    "responses": 23,
-    "costUsd": 2.6559123999999996
+    "cacheWrite1hTokens": 192319,
+    "cacheReadTokens": 6508471,
+    "outputTokens": 22598,
+    "thinkingTokens": 4573,
+    "responses": 32,
+    "costUsd": 3.2924501999999993
   },
   "subagents": {
     "inputTokens": 25,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 70,
+      "inputTokens": 86,
       "cacheWrite5mTokens": 203228,
-      "cacheWrite1hTokens": 181909,
-      "cacheReadTokens": 6054984,
-      "outputTokens": 28764,
-      "thinkingTokens": 8271,
-      "responses": 36,
-      "costUsd": 4.2579688
+      "cacheWrite1hTokens": 192319,
+      "cacheReadTokens": 8289453,
+      "outputTokens": 34079,
+      "thinkingTokens": 8859,
+      "responses": 45,
+      "costUsd": 4.8945066
     }
   },
   "warnings": [],
@@ -94,10 +94,16 @@
   "telemetry": null,
   "operatorWords": {
     "chat": 30,
-    "review": 0,
+    "review": 45,
     "threads": 0
   },
-  "reviewPosts": {},
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhcMrXg": 9,
+    "PRR_kwDOQXZBKM8AAAABhhR_Ug": 9,
+    "PRR_kwDOQXZBKM8AAAABhhddng": 9,
+    "PRR_kwDOQXZBKM8AAAABhkgavw": 9,
+    "PRR_kwDOQXZBKM8AAAABhrwTLw": 9
+  },
   "threadPosts": {},
   "branchLines": {
     ".yml": 9,
