@@ -101,6 +101,13 @@ State checked at 21:18 UTC on 2026-12-30.
    "hm, why? that branch is not merged yet, why not continue from there?"
    - Agent: agreed, since #366 has to be attested again on the new `main` anyway;
      told the session to put the lamp fix on #366's branch, one PR for both.
+15. **Vova**, on whether "Take me there" leads to Anna or to Boris: "why would we
+   want to go to Anna if she isn't doing anything with the coupon? the purpose of
+   "going there" is to see how they draw a creature and hang it, and maybe help
+   them. I imagine, if Anna passed hers, we just don't need to be told anything
+   when Boris uses it (Anna does)"
+   - Agent: passed it to the cubons' session as settled (only the latest giver is
+     told), and asked Vova when: at the taking, or once the taker redeems it.
 
 ## 3. Intent
 
@@ -164,8 +171,9 @@ Worker is deployed and its Suite is green; its site went live at
   has nothing left to do; archive it once Vova is happy with the live creatures.
 - **#363** cubons → `main` — attested at `6094d7089` on `main`, vet green;
   `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Next to
-  merge**, once Vova says whether "Take me there" leads to who took the cubon
-  (Anna) or who has it now (Boris). Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
+  merge**, after a change: only the latest giver is told of a taken cubon. Open
+  with Vova: whether the button comes at the taking or once it is redeemed. A new
+  head, vet and attestation follow the answer. Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
