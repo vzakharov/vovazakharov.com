@@ -18,7 +18,7 @@ const HELD = [
     number: '85',
     strangeness: 0,
     text: 'gather by touch against hunters with power and bags as walk in solid #538492',
-    verdicts: 3_280_456_082,
+    verdicts: 1_790_948_696,
   },
   {
     number: '50',

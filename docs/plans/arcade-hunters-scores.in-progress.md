@@ -1,7 +1,3 @@
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Arcade: hunters that spread out, a new address, initials, and a list of your scores
 
 The ask, in the operator's words:

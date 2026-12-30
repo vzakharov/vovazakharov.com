@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 264,
+    "inputTokens": 322,
     "cacheWrite5mTokens": 516262,
-    "cacheWrite1hTokens": 788350,
-    "cacheReadTokens": 27706491,
-    "outputTokens": 142382,
-    "thinkingTokens": 51304,
-    "responses": 139,
-    "costUsd": 16.87394046999999
+    "cacheWrite1hTokens": 991864,
+    "cacheReadTokens": 34620510,
+    "outputTokens": 186061,
+    "thinkingTokens": 64815,
+    "responses": 168,
+    "costUsd": 20.758668269999998
   },
   "estimate": {
     "at": "2026-12-30T05:27:00.600Z",
@@ -67,18 +67,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T05:27:19.228Z",
+  "lastResponseAt": "2026-12-30T05:42:42.882Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 12.882634599999994,
   "ownTurns": {
-    "inputTokens": 170,
+    "inputTokens": 228,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 788350,
-    "cacheReadTokens": 20896336,
-    "outputTokens": 95795,
-    "thinkingTokens": 32527,
-    "responses": 90,
-    "costUsd": 12.402647199999992
+    "cacheWrite1hTokens": 991864,
+    "cacheReadTokens": 27810355,
+    "outputTokens": 139474,
+    "thinkingTokens": 46038,
+    "responses": 119,
+    "costUsd": 16.287374999999997
   },
   "subagents": {
     "inputTokens": 94,
@@ -92,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 258,
+      "inputTokens": 316,
       "cacheWrite5mTokens": 455880,
-      "cacheWrite1hTokens": 788350,
-      "cacheReadTokens": 27657059,
-      "outputTokens": 137234,
-      "thinkingTokens": 49582,
-      "responses": 136,
-      "costUsd": 16.86332379999999
+      "cacheWrite1hTokens": 991864,
+      "cacheReadTokens": 34571078,
+      "outputTokens": 180913,
+      "thinkingTokens": 63093,
+      "responses": 165,
+      "costUsd": 20.748051599999997
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6,
@@ -173,6 +173,35 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T05:33:43.276Z",
+      "trigger": "auto",
+      "compactedFrom": 352489,
+      "summaryChars": 18597,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/arcade/entities/game/engine/play/model/hunting.test.ts",
+        "endedAt": "2026-12-30T05:35:09.543Z",
+        "contextTokens": 186186,
+        "spend": {
+          "inputTokens": 11,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 117935,
+          "cacheReadTokens": 720068,
+          "outputTokens": 6002,
+          "thinkingTokens": 2736,
+          "responses": 5,
+          "costUsd": 1.2075776
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
@@ -189,6 +218,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 153
+    ".md": 151
   }
 }

@@ -1,16 +1,11 @@
 import { type Drive, type KindId, lapsOf, orderedIn } from '../../../design';
 import {
   AT,
-  cellBeside,
   cellOf,
-  columnOf,
   countOf,
   type Game,
-  gapAcross,
-  gapAlong,
   GOT,
   HUE,
-  isShut,
   isVying,
   kindOf,
   mark,
@@ -19,10 +14,7 @@ import {
   NO_WAY,
   NOBODY,
   OFF,
-  onward,
   PLAYER,
-  real,
-  rowOf,
   setMark,
   stepsTo,
   tileAt,
@@ -30,9 +22,8 @@ import {
   WAY,
   whole,
   type World,
-  X,
-  Y,
 } from '../../world';
+import { type Going, goingTo } from './going';
 
 /** Whether `body` is one of the order that the aim is. */
 const isOrdered = (
@@ -206,42 +197,6 @@ export function lapOf({ design }: Game, world: World): Nth | null {
 }
 
 /**
- * The way back to the middle of its cell for `body`, where a corner of the
- * wall is between some of it and the next one: `own` and `next` are how far
- * the middles of the two are from it. Null where nothing catches it.
- */
-function caughtBy(
-  game: Game,
-  world: World,
-  body: number,
-  own: readonly [number, number],
-  next: readonly [number, number],
-): readonly [number, number] | null {
-  const here = cellOf(game, world, body);
-  const spare = 0.5 - (game.bodies[kindOf(world, body)]?.halfWidth ?? 0);
-  const [offX, offY] = own;
-  const [stepX, stepY] = [
-    Math.round(next[0] - offX),
-    Math.round(next[1] - offY),
-  ];
-  // Past its own cell on the side away from the middle.
-  const [asideX, asideY] =
-    stepX === 0 ? [-Math.sign(offX), stepY] : [stepX, -Math.sign(offY)];
-  const isPast = Math.abs(stepX === 0 ? offX : offY) > spare;
-  if (!isPast || (stepX === 0 && stepY === 0)) return null;
-  const corner = cellBeside(game, here, asideX, asideY);
-  if (corner !== OFF && !isShut(game, tileAt(world, corner))) return null;
-  return stepX === 0 ? [offX, 0] : [0, offY];
-}
-
-/**
- * Where one who vies should go now, across and down from where it is; and
- * whether it is wedged against a corner, which it gets off by going just that way,
- * however it points.
- */
-type Going = { way: readonly [number, number]; isWedged: boolean };
-
-/**
  * How `body`, who vies, should go now for what it is after, looking `far`
  * steps ahead; null where there is nothing to get to.
  */
@@ -264,16 +219,5 @@ export function vie(
   if (here === to && !isTile) {
     return { way: towards(game, world, body, wanted), isWedged: false };
   }
-  const steps = stepsTo(game, world, to);
-  if ((steps[here] ?? NO_WAY) >= NO_WAY) return null;
-  const gapTo = (cell: number): readonly [number, number] => [
-    gapAcross(game, real(world, body, X), columnOf(game, cell) + 0.5),
-    gapAlong(game, real(world, body, Y), rowOf(game, cell) + 0.5),
-  ];
-  const next = onward(game, world, steps, here, 1);
-  const caught = caughtBy(game, world, body, gapTo(here), gapTo(next));
-  return {
-    way: caught ?? gapTo(onward(game, world, steps, here, far)),
-    isWedged: caught !== null,
-  };
+  return goingTo(game, world, body, to, far);
 }

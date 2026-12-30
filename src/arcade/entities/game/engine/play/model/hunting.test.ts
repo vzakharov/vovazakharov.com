@@ -1,0 +1,196 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { headingOf, HEADINGS } from '@/arcade/shared/headings';
+
+import {
+  type BoardGait,
+  bodyOf,
+  type Design,
+  type Plan,
+  stockOf,
+  TICKS,
+  tileOf,
+} from '../../../design';
+import { LAMPS } from '../../../design/index.test-only';
+import {
+  apart,
+  AT,
+  cellOf,
+  type Game,
+  gameOf,
+  HEADING,
+  kindOf,
+  LEFT,
+  nearest,
+  NO_WAY,
+  PLAYER,
+  setMark,
+  setReal,
+  stepsTo,
+  TELL_NOBODY,
+  towards,
+  whole,
+  type World,
+  X,
+  Y,
+} from '../../world';
+import { begin } from './begin';
+import { fumble } from './fumble.test-kit';
+import { tick } from './tick';
+
+const HUNTER = 3;
+const GAITS = ['cells', 'free'] as const;
+const PLANS = ['open', 'maze', 'rooms', 'pillars', 'blocks'] as const;
+
+/** A place where `count` hunters do nobody any harm, so that it goes on for good. */
+const huntingGround = (gait: BoardGait, plan: Plan, count: number): Design => ({
+  ...LAMPS,
+  board: { wide: 25, tall: 19, plan, wall: 1 },
+  kinds: [
+    bodyOf({
+      role: 'you',
+      gait,
+      speed: 6,
+      stock: stockOf(1, { place: 'centre' }),
+    }),
+    tileOf({ role: 'ground', solid: true, stock: stockOf(0) }),
+    tileOf({ role: 'quarry', stock: stockOf(1) }),
+    bodyOf({
+      role: 'foe',
+      gait,
+      drive: { do: 'chase', whom: 0 },
+      speed: 4,
+      stock: stockOf(count, { place: 'far' }),
+    }),
+  ],
+  rules: [],
+  leads: [],
+});
+
+const huntersOf = (world: World): number[] =>
+  Array.from({ length: whole(world, AT.bodies) }, (_, body) => body).filter(
+    (body) => kindOf(world, body) === HUNTER,
+  );
+
+/** Every two of `bodies`. */
+const pairsOf = (bodies: readonly number[]): Array<[number, number]> =>
+  bodies.flatMap((one, n) =>
+    bodies.slice(n + 1).map((other): [number, number] => [one, other]),
+  );
+
+/** Which share of all pairs of hunters are in one spot, over `ticks` of a player who runs about. */
+function shareInOneSpot(game: Game, world: World, ticks: number): number {
+  let [pairs, merged] = [0, 0];
+  for (let n = 0; n < ticks; n += 8) {
+    fumble(game, world, 8, n);
+    for (const [one, other] of pairsOf(huntersOf(world))) {
+      pairs += 1;
+      if (apart(game, world, one, other) < 0.25) merged += 1;
+    }
+  }
+  return merged / pairs;
+}
+
+/** How far the nearest hunter is from the player, squared. */
+const nearestOf = (game: Game, world: World): number =>
+  apart(game, world, nearest(game, world, PLAYER, HUNTER), PLAYER);
+
+/** Puts every hunter down in one spot, on its way nowhere. */
+function gatherAt(world: World, x: number, y: number): void {
+  for (const body of huntersOf(world)) {
+    setReal(world, body, X, x);
+    setReal(world, body, Y, y);
+    setReal(world, body, LEFT, 0);
+  }
+}
+
+/** How many headings are between two. */
+const gapOf = (one: number, other: number): number => {
+  const apartBy = Math.abs(one - other);
+  return Math.min(apartBy, HEADINGS - apartBy);
+};
+
+const everyGround = GAITS.flatMap((gait) =>
+  PLANS.map((plan) => [gait, plan] as const),
+);
+
+describe('those who hunt the player', () => {
+  it('are never long in one spot, though they are after the same one', () => {
+    for (const [gait, plan] of everyGround) {
+      const game = gameOf(huntingGround(gait, plan, 5));
+      const share = shareInOneSpot(game, begin(game, 1), 40 * TICKS);
+      assert.ok(share < 0.08, `${gait} ${plan}: ${String(share)}`);
+    }
+  });
+
+  it('part when they begin in the very same spot', () => {
+    for (const gait of GAITS) {
+      const game = gameOf(huntingGround(gait, 'open', 4));
+      const world = begin(game, 1);
+      gatherAt(world, 3.5, 3.5);
+      for (let n = 0; n < 2 * TICKS; n += 1) tick(game, world, 0, TELL_NOBODY);
+      for (const [one, other] of pairsOf(huntersOf(world))) {
+        const far = Math.sqrt(apart(game, world, one, other));
+        assert.ok(far > 0.5, `${gait}: ${String(far)}`);
+      }
+    }
+  });
+
+  it('get to one who keeps still, whatever walls are in between', () => {
+    for (const [gait, plan] of everyGround) {
+      for (let seed = 1; seed <= 6; seed += 1) {
+        const game = gameOf({ ...huntingGround(gait, plan, 3), seed });
+        const world = begin(game, 1);
+        const steps = stepsTo(game, world, cellOf(game, world, PLAYER));
+        const canCome = huntersOf(world).some(
+          (body) => (steps[cellOf(game, world, body)] ?? NO_WAY) < NO_WAY,
+        );
+        if (!canCome) continue;
+        for (let n = 0; n < 40 * TICKS && nearestOf(game, world) >= 1; n += 1) {
+          tick(game, world, 0, TELL_NOBODY);
+        }
+        assert.ok(
+          nearestOf(game, world) < 1,
+          `${gait} ${plan} ${String(seed)}`,
+        );
+      }
+    }
+  });
+
+  it('come from well apart, though they set off together', () => {
+    for (const gait of GAITS) {
+      for (const facing of [0, 8, 16, 24]) {
+        const game = gameOf(huntingGround(gait, 'open', 4));
+        const world = begin(game, 1);
+        setMark(world, PLAYER, HEADING, facing);
+        gatherAt(world, 2.5, 2.5);
+        while (nearestOf(game, world) > 4) tick(game, world, 0, TELL_NOBODY);
+        const ways = huntersOf(world).map((body) =>
+          headingOf(...towards(game, world, PLAYER, body)),
+        );
+        const widest = Math.max(
+          ...pairsOf(ways).map(([one, other]) => gapOf(one, other)),
+        );
+        assert.ok(
+          widest >= HEADINGS / 8,
+          `${gait} ${String(facing)}: ${ways.join(' ')}`,
+        );
+      }
+    }
+  });
+
+  it('run from them while scared', () => {
+    for (const gait of GAITS) {
+      const game = gameOf(huntingGround(gait, 'open', 3));
+      const world = begin(game, 1);
+      while (nearestOf(game, world) > 16) {
+        tick(game, world, 0, TELL_NOBODY);
+      }
+      world.whole[AT.scared] = 3 * TICKS;
+      for (let n = 0; n < 2 * TICKS; n += 1) tick(game, world, 0, TELL_NOBODY);
+      const far = nearestOf(game, world);
+      assert.ok(far > 25, `${gait}: ${String(far)}`);
+    }
+  });
+});

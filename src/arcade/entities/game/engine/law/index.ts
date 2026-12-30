@@ -7,6 +7,7 @@
 export { hasPlayer, isLost, isWon, measureOf, progressOf } from './model/aims';
 export { carry, dropAll } from './model/carrying';
 export { die } from './model/effects';
+export { gapTo, type Going, goingTo } from './model/going';
 export { closeTrail, flood, LOOK, stir } from './model/matter';
 export { meet, meetAll } from './model/meeting';
 export {
