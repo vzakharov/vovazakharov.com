@@ -97,6 +97,10 @@ State checked at 21:18 UTC on 2026-12-30.
 13. **Vova**, on "May I tell Diagonal pathways to open a draft pull request with
    the lamp fix?": "start a new one, that one's gone cold"
    - Agent: started it, with leave to open the draft PR and none to merge (§ 6).
+14. **Vova**, on the brief's "Don't touch PR #366 or the old session's branch":
+   "hm, why? that branch is not merged yet, why not continue from there?"
+   - Agent: agreed, since #366 has to be attested again on the new `main` anyway;
+     told the session to put the lamp fix on #366's branch, one PR for both.
 
 ## 3. Intent
 
@@ -169,12 +173,11 @@ Worker is deployed and its Suite is green; its site went live at
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
-- **#366** one place for a lit mannequin's start — finalized at `6cb640f48`, a
-  refactor that publishes nothing, clean with `creatures`. Mergeable any time.
-  Diagonal pathways, `session_01WLCYzz3M6YUTYYxhYVMTGs`.
-- **The lighting fix for #349's slowdown** — Lamp fix: draw the cube's light
-  faster, `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18, opens a draft PR,
-  `perf(vova):`, and overlaps neither #363 nor #366. On a rented RTX
+- **#366** the lighting fix for #349's slowdown, together with one place for a
+  lit mannequin's start — Lamp fix: draw the cube's light faster,
+  `session_01WLCYzy3JLJdiZbTb4W5uUr`, started 21:18 and took #366 over. The old
+  attestation (`6cb640f48`) goes stale with its first push. Becomes
+  `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a rented RTX
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. The draft is
   `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` and
@@ -200,7 +203,7 @@ Worker is deployed and its Suite is green; its site went live at
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
-Archived: Cube one contract; Cube follow-ups.
+Archived: Cube one contract; Cube follow-ups; Diagonal pathways.
 
 **The cube board's copy on this account**:
 https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
