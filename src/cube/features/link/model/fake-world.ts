@@ -1,23 +1,16 @@
 import { z } from 'zod';
 
 import {
-<<<<<<< ours
   base64url,
   type Entry,
   newsSchema,
   overlaid,
-=======
-  type Entry,
-  newsSchema,
-  overlaid,
   PRESENCE_SOCKET,
->>>>>>> theirs
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
 import { openWorld } from './world';
 
-<<<<<<< ours
 export const idOf = (byte: number): string =>
   base64url(new Uint8Array(32).fill(byte));
 
@@ -33,8 +26,6 @@ export const WELCOME_NEWS = {
   taken: [],
 };
 
-=======
->>>>>>> theirs
 const saidSchema = z.looseObject({ ask: z.number().optional() });
 
 /** The server's end of the socket the page last opened. */
@@ -44,11 +35,8 @@ class FakeSocket extends EventTarget {
   static opened = 0;
   readyState = 0;
   readonly said: Array<z.infer<typeof saidSchema>> = [];
-<<<<<<< ours
-=======
   /** Every message in full, pings among them. */
   readonly sent: string[] = [];
->>>>>>> theirs
 
   constructor() {
     super();
@@ -57,11 +45,6 @@ class FakeSocket extends EventTarget {
   }
 
   send(text: string): void {
-<<<<<<< ours
-    if (text !== 'ping') {
-      this.said.push(saidSchema.parse(JSON.parse(text)));
-    }
-=======
     this.sent.push(text);
     if (text === PRESENCE_SOCKET.ping) this.#hear(PRESENCE_SOCKET.pong);
     else this.said.push(saidSchema.parse(JSON.parse(text)));
@@ -70,7 +53,6 @@ class FakeSocket extends EventTarget {
   /** Has the page hear `data`. */
   #hear(data: string): void {
     this.dispatchEvent(new MessageEvent('message', { data }));
->>>>>>> theirs
   }
 
   close(): void {
@@ -87,18 +69,11 @@ class FakeSocket extends EventTarget {
     this.#hear(JSON.stringify(news));
   }
 
-<<<<<<< ours
   /** Answers what the page said last, with `more` where there is any, and says what that was. */
   answer(more: object = {}): object {
     const { ask, ...said } = this.said.at(-1) ?? {};
     this.tell(newsSchema.parse({ news: 'answer', ask, ...more }));
     return said;
-=======
-  /** Answers what the page said last. */
-  answer(denied?: string): void {
-    const { ask } = this.said.at(-1) ?? {};
-    this.tell(newsSchema.parse({ news: 'answer', ask, denied }));
->>>>>>> theirs
   }
 }
 

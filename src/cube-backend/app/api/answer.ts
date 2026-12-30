@@ -11,10 +11,7 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
-<<<<<<< ours
-=======
   FORGET_PATH,
->>>>>>> theirs
   forgetRequestSchema,
   GOOGLE_PATH,
   googleRequestSchema,
@@ -22,13 +19,9 @@ import {
   type Refusal,
   type refusalSchema,
   RESET_PATH,
-<<<<<<< ours
-  sessionRequestSchema,
-=======
   SESSION_PATH,
   sessionRequestSchema,
   type sessionSchema,
->>>>>>> theirs
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -68,7 +61,7 @@ export type Answering = Serving & {
   drawn: (room: string) => Promise<string>;
   /** Has the world do something to a drawing; false where it is not as it was then. */
   tend: (tending: Tending) => Promise<boolean>;
-  /** Whether a claim on a cubon still gets anybody it, by the claim's text, as the JSON of `CLAIMABLE`. */
+  /** Whether a claim on a cubon still gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
   claimable: (claim: string) => Promise<string>;
   /** Has the world give a player cubons, or says why it would not. */
   grant: (granting: Granting) => Promise<GrantRefusal | null>;
@@ -79,12 +72,8 @@ export type Answering = Serving & {
   now: Date;
 };
 
-<<<<<<< ours
 /** Something signed for the server to do. */
 const signedRequestSchema = z.object({ token: z.string() });
-=======
-const tendRequestSchema = z.object({ token: z.string() });
->>>>>>> theirs
 
 /** The pages that may call the Worker from a browser. */
 export const ORIGINS = new Set([
@@ -263,13 +252,7 @@ function toldOf(tending: Tending) {
  * where the code has its strokes.
  */
 async function tend(request: Request, context: Answering): Promise<Response> {
-<<<<<<< ours
   const tending = await signedIn(tendingIn, request, context);
-=======
-  const { token } = tendRequestSchema.parse(await request.json());
-  const tending = await tendingIn(context.secret, token, context.now);
-  if (tending === null) throw new UnverifiedError('Not signed, or too late');
->>>>>>> theirs
   const isDone = await context.tend(tending);
   context.log.info('tended', { ...toldOf(tending), isDone });
   return isDone

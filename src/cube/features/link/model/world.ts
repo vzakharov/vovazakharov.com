@@ -5,10 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Asked,
   commandSchema,
-<<<<<<< ours
   type Cubon,
-=======
->>>>>>> theirs
   type Denial,
   type Filming,
   type Ledger,
@@ -163,11 +160,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     asks += 1;
     const number = asks;
     const said = commandSchema.parse({ ...command, ask: number });
-<<<<<<< ours
     const settling: Settling = Promise.withResolvers();
-=======
-    const settling = Promise.withResolvers<Denial | null>();
->>>>>>> theirs
     asked.set(number, settling);
     if (!socket.send(said)) {
       asked.delete(number);

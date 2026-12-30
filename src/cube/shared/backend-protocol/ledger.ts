@@ -3,10 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
-<<<<<<< ours
 import { cubonIdSchema, cubonSchema } from './cubon';
-=======
->>>>>>> theirs
 import { PIN_LICENCE, tendedSchema, withInkSchema } from './drawing';
 import { roomKeySchema } from './presence';
 import { machineSchema, seedSchema, sentenceSchema } from './seat';
@@ -97,7 +94,6 @@ const boughtSchema = ofRoomSchema.extend({ receipt: receiptSchema.optional() });
 export const sheetSchema = z.object({ room: roomKeySchema, beat: beatSchema });
 
 export type Sheet = z.infer<typeof sheetSchema>;
-<<<<<<< ours
 
 /**
  * A sheet of paper a player carries. One a cubon was redeemed for has that
@@ -110,8 +106,6 @@ const carriedSheetSchema = sheetSchema.extend({
 });
 
 export type CarriedSheet = z.infer<typeof carriedSheetSchema>;
-=======
->>>>>>> theirs
 
 /** A pen a player carries, known by the room it was found in. */
 const carriedPenSchema = withInkSchema.extend({ room: roomKeySchema });
@@ -143,22 +137,13 @@ export type Hung = z.infer<typeof hungDrawingSchema>;
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
-<<<<<<< ours
- * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
+ * `Hung` has it; a `player`'s balance, their matchboxes, in the order
  * they found or refilled them, their pens, their haunted sheets and their
  * cubons, in the order they came by them; the best `scores` recorded at an
  * arcade machine in one game, for another the machine comes to hold has its own,
  * each under the public ID of the player who won it; or a thing `undone`, as it
  * was before anybody changed it, `thing` being what `thingOf` answers for the
  * entry it replaces.
-=======
- * `Hung` has it; a `player`'s balance, their matchboxes, in the order
- * they found or refilled them, their pens and their haunted sheets, in the order
- * they found them; the best `scores` recorded at an arcade machine in one game,
- * for another the machine comes to hold has its own, each under the public ID of
- * the player who won it; or a thing `undone`, as it was before anybody changed
- * it, `thing` being what `thingOf` answers for the entry it replaces.
->>>>>>> theirs
  *
  * Every entry is published in the repository, so there is one for each thing
  * players change and none for what leaves the world as it was: a trip, a
@@ -187,12 +172,8 @@ export const entrySchema = z.discriminatedUnion('about', [
     balance: cublesSchema,
     matchboxes: z.array(carriedBoxSchema),
     pens: z.array(carriedPenSchema).optional(),
-<<<<<<< ours
     hauntedSheets: z.array(carriedSheetSchema).optional(),
     cubons: z.array(cubonSchema).optional(),
-=======
-    hauntedSheets: z.array(sheetSchema).optional(),
->>>>>>> theirs
   }),
   writtenSchema.extend({
     ...scoredSchema.shape,

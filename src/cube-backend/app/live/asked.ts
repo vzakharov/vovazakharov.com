@@ -10,10 +10,7 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   bytes32Schema,
-<<<<<<< ours
   claimPathOf,
-=======
->>>>>>> theirs
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
@@ -68,7 +65,6 @@ async function asked(
   return response;
 }
 
-<<<<<<< ours
 /** What it answers at `path` once told `what`. */
 const told = async (
   namespace: DurableObjectNamespace,
@@ -78,10 +74,7 @@ const told = async (
 ): Promise<WorkerResponse> =>
   asked(namespace, ray, path, { method: 'POST', body: JSON.stringify(what) });
 
-/** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
-=======
 /** The whole ledger of the world of `namespace`, as the JSON `entriesSchema` reads. */
->>>>>>> theirs
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
@@ -104,7 +97,7 @@ export const tendsIn =
     return z.boolean().parse(await answer.json());
   };
 
-/** Whether a claim on a cubon of the world of `namespace` gets anybody it, by the claim's text, as the JSON of `CLAIMABLE`. */
+/** Whether a claim on a cubon of the world of `namespace` gets anybody it, by the claim's text, as the JSON `claimableSchema` reads. */
 export const claimableIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (claim: string): Promise<string> =>

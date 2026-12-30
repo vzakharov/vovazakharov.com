@@ -94,19 +94,19 @@ const rectSchema = z.object({
   height: z.number(),
 });
 
-/** Resolves once a sheet is up in the hands of the player of `page`, to be drawn on: on its way it takes no ink. */
-export async function sheetIsUp(page: PlayerPage): Promise<void> {
-  await once(
-    async () =>
-      isSo(
-        page,
-        `(() => {
-          const ink = document.querySelector('dialog[open] canvas');
-          return ink !== null && getComputedStyle(ink).visibility === 'visible';
-        })()`,
-      ),
-    'The sheet never came up',
+/** Whether a sheet is up in the hands of the player of `page`, to be drawn on: on its way it takes no ink. */
+export const isSheetUp = async (page: PlayerPage): Promise<boolean> =>
+  isSo(
+    page,
+    `(() => {
+      const ink = document.querySelector('dialog[open] canvas');
+      return ink !== null && getComputedStyle(ink).visibility === 'visible';
+    })()`,
   );
+
+/** Resolves once `isSheetUp`, with hands there to hold the sheet. */
+export async function sheetIsUp(page: PlayerPage): Promise<void> {
+  await once(async () => isSheetUp(page), 'The sheet never came up');
   assert.ok(
     await isSo(
       page,

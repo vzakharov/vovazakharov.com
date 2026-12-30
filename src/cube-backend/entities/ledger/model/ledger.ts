@@ -15,20 +15,14 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
-<<<<<<< ours
-=======
   DAILY_GIFT,
->>>>>>> theirs
   type Death,
   deathSchema,
   doerOf,
   type Drawing,
   type Entry,
   entrySchema,
-<<<<<<< ours
-=======
   FIRST_GIFT,
->>>>>>> theirs
   type Gift,
   GIFT_DAYS,
   GIFTED_TO,
