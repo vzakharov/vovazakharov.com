@@ -3,7 +3,7 @@
   "titleIn": "Your account",
   "titleOut": "Your account in the cube",
   "why": "Sign in to change things in the world, and to have your map on every device.",
-  "public": "Everything you do in the cube signed in is {public}, even if not under your name.",
+  "public": "Everything you do in the cube while signed in is {public}, even if not under your name.",
   "publicLink": "public",
   "driveLate": "Your Google Drive is behind with your map and settings. The cube tries again every few minutes.",
   "driveShut": "Your map and settings are kept in this browser only. Sign in with Google again to keep them in your Google Drive too.",
