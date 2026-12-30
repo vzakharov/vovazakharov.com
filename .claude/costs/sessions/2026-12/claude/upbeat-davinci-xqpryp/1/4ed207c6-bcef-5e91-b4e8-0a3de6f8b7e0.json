@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2269,
+    "inputTokens": 2275,
     "cacheWrite5mTokens": 2394164,
-    "cacheWrite1hTokens": 11595242,
-    "cacheReadTokens": 273249984,
-    "outputTokens": 1948129,
-    "thinkingTokens": 737009,
-    "responses": 1095,
-    "costUsd": 198.35440879999996
+    "cacheWrite1hTokens": 11598527,
+    "cacheReadTokens": 274100911,
+    "outputTokens": 1948747,
+    "thinkingTokens": 737226,
+    "responses": 1098,
+    "costUsd": 198.56325819999998
   },
   "estimate": {
     "at": "2026-12-30T14:28:22.714Z",
@@ -64,7 +64,7 @@
   },
   "sessionId": "4ed207c6-bcef-5e91-b4e8-0a3de6f8b7e0",
   "branch": "claude/upbeat-davinci-xqpryp",
-  "cwd": "/home/user/vovazakharov.com/tmp/wt",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take creatures — three creatures are on preview slot 3 and in draft #357, waiting for Vova to play them okay, first: this is hella fun. first thought as …",
   "prs": [
     357,
@@ -73,18 +73,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T03:34:14.660Z",
-  "lastResponseAt": "2026-12-30T14:32:48.397Z",
+  "lastResponseAt": "2026-12-30T15:18:37.583Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 2029,
+    "inputTokens": 2035,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 11595242,
-    "cacheReadTokens": 251437878,
-    "outputTokens": 1763769,
-    "thinkingTokens": 680084,
-    "responses": 986,
-    "costUsd": 178.33300759999986
+    "cacheWrite1hTokens": 11598527,
+    "cacheReadTokens": 252288805,
+    "outputTokens": 1764387,
+    "thinkingTokens": 680301,
+    "responses": 989,
+    "costUsd": 178.54185699999988
   },
   "subagents": {
     "inputTokens": 240,
@@ -98,14 +98,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 2269,
+      "inputTokens": 2275,
       "cacheWrite5mTokens": 2394164,
-      "cacheWrite1hTokens": 11595242,
-      "cacheReadTokens": 273249984,
-      "outputTokens": 1948129,
-      "thinkingTokens": 737009,
-      "responses": 1095,
-      "costUsd": 198.35440879999996
+      "cacheWrite1hTokens": 11598527,
+      "cacheReadTokens": 274100911,
+      "outputTokens": 1948747,
+      "thinkingTokens": 737226,
+      "responses": 1098,
+      "costUsd": 198.56325819999998
     }
   },
   "warnings": [],
@@ -1357,7 +1357,7 @@
           "Read": 1
         },
         "estimatedTokens": 1807,
-        "estimatedUsd": 0.023129600000000004
+        "estimatedUsd": 0.0242138
       },
       "billedUsd": null
     }
