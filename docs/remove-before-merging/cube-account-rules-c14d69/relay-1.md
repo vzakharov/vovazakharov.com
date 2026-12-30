@@ -16,8 +16,7 @@
 
   for the two other fixes, do them here as well"
   - Agent: both fixes are on #369. Reported them, then the gap the polish pass found: after a deletion that failed at Google Drive, starting over keeps the old player's map, the new player inherits it, and a retried deletion now leaves it there while saying the data is deleted. Recommended clearing the map on starting over after a deletion, and when a sign-in makes a new key because only the key was deleted, but not for somebody who merely lost their key. Asked: "Should I make starting over after a deletion clear the old player's map from Google Drive, in #369?"
-  - Agent, later: `tax` played through on GitHub and the tag is in both shots; asked the same question again.
-  - Agent, on a keepalive wake: nothing new, still waiting for that yes or no. (verbatim in Last agent turn)
+  - Agent, later: `tax` played through on GitHub and the tag is in both shots; asked the same question again. (verbatim in Last agent turn)
 
 No answer has come yet.
 
