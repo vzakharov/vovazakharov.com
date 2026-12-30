@@ -17,7 +17,7 @@ const FRACTION = 0.123_456_789_012_345_6;
 
 const { strokes, points } = MOST_JOTTED;
 
-/** The longest there is of each message that has no short bound, and what reads it. */
+/** The longest of each message that may run long, and the schema that reads it. */
 const LONGEST: Record<string, [z.ZodType, object]> = {
   movement: [
     MOVEMENT,

@@ -105,7 +105,7 @@ export class Seats {
       if (play === null) return;
       const pressCount = play.presses.length + presses.length;
       if (until < play.until || !isKeepable({ ticks: until, pressCount })) {
-        // It goes on for its player alone.
+        // The play goes on for its player alone.
         taken.play = null;
         this.#tell(taken, { seat: 'taken', machine });
         return;

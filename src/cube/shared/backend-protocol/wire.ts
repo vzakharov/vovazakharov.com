@@ -32,7 +32,6 @@ export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
  */
 const SIGNED = z.object({ token: z.string().min(1) });
 
-/** Where a player has their data deleted. */
 export const FORGET_PATH = '/forget';
 
 /**
@@ -41,7 +40,6 @@ export const FORGET_PATH = '/forget';
  */
 export const FORGET_REQUEST = SIGNED.extend({ session: z.string().optional() });
 
-/** Where a player has a session opened. */
 export const SESSION_PATH = '/session';
 
 /**

@@ -44,7 +44,7 @@ import { SESSION_MS } from '@/cube-backend/shared/session';
 
 import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
 
-/** A player is given that many gifts at most in any `GIFT_DAYS` days. */
+/** The most gifts a player is given in any `GIFT_DAYS` days. */
 const GIFTS = 15;
 
 const HOUR_MS = 60 * 60 * 1000;

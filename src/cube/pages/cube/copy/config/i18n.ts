@@ -7,7 +7,6 @@ import { formatCubles } from '@/cube/entities/cuble/index.node-safe';
 
 import MESSAGES from './messages/en.json';
 
-/** `message` with the amounts of the gifts it tells of. */
 const withGifts = (message: string): string =>
   message
     .replace('{first}', formatCubles(FIRST_GIFT))
@@ -16,7 +15,6 @@ const withGifts = (message: string): string =>
 
 const { offer, menu } = MESSAGES;
 
-/** All that `/cube` says, its account window's words aside. */
 export const COPY = {
   ...MESSAGES,
   offer: {

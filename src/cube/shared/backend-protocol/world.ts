@@ -136,7 +136,7 @@ export const FIRST_GIFT = 400;
 export const DAILY_GIFT = 100;
 /** The most a gift may leave a player with: short of any room above floor 10. */
 export const GIFTED_TO = 400;
-/** The days in any of which together a player is given only so many gifts. */
+/** The most gifts a player may have is counted over any this many days in a row. */
 export const GIFT_DAYS = 30;
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */

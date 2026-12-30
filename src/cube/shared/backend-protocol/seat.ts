@@ -48,12 +48,11 @@ export const LONGEST_PLAY = 60 * 60 * 30;
 /** The most presses kept of one play: an hour's, at nine a second. */
 export const MOST_KEPT = 1 << 15;
 
-/** How long a play has run, and how many presses it has taken. */
 type Played = Ticked & { pressCount: number };
 
 /**
  * Whether the world keeps a play whole, to tell it over again and to judge its
- * score by. One it does not goes on for its player alone.
+ * score by: one told of up to `LONGEST_PLAY` may have run on past it.
  */
 export const isKeepable = ({ ticks, pressCount }: Played): boolean =>
   ticks < LONGEST_PLAY && pressCount <= MOST_KEPT;

@@ -45,7 +45,7 @@ type Going = {
   isPlaying?: boolean;
 };
 
-/** All a page says over its socket while its body is moved by `input`, and when, in milliseconds from the first. */
+/** All a page says over its socket while its body is moved by `input`, and when, in milliseconds from the start. */
 function saidOver({ input, seconds, isPlaying = false }: Going) {
   const pass = clockHeld();
   const { world, server } = stoodUp(null);
