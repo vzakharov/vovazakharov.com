@@ -1,4 +1,4 @@
-import { isVast } from '@/arcade/entities/game';
+import { isSeenInPart } from '@/arcade/entities/game';
 
 import { type Box, clamp, frame, type Span, type Spot } from '../../canvas';
 import { INK } from '../../colour';
@@ -72,7 +72,7 @@ function partOf(kit: Kit): FlatOf {
   const { field, cell: whole } = kit.layout;
   const larger = kit.rolls.among(
     'larger',
-    isVast(kit.design.board) ? [1, 1.25, 1.5] : [1.5, 1.75, 2],
+    isSeenInPart(kit.design.board) ? [1, 1.25, 1.5] : [1.5, 1.75, 2],
   );
   const cell = {
     wide: Math.round(whole.wide * larger),

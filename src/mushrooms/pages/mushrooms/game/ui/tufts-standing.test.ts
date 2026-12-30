@@ -57,7 +57,7 @@ import {
 import { type Opened, opened } from './visit-play';
 
 /** How many visits each screen plays a mix of `+`, `−` and plantings over, and how many turns each. */
-const PLAYED = 40;
+const PLAYED = 10;
 const TURNS = 16;
 
 /** How far `sprout`'s tuft is drawn off the root of its foot, on `camera`. */

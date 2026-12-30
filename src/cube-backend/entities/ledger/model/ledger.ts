@@ -347,3 +347,14 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 }
 
 export type ServerLedger = ReturnType<typeof ledgerIn>;
+
+/** The world's own ledger. */
+export type WithLedger = { ledger: ServerLedger };
+
+export type WithWrite = {
+  /** Writes an entry, and has whoever it concerns told of it once it has held. */
+  write: (writing: Writing) => void;
+};
+
+/** The ledger, and the one way to change what it tells of, inside one transaction. */
+export type OpenLedger = WithLedger & WithWrite;
