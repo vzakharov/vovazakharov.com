@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 33,
-    "cacheWrite5mTokens": 150600,
-    "cacheWrite1hTokens": 163274,
-    "cacheReadTokens": 2068126,
-    "outputTokens": 20001,
-    "thinkingTokens": 7198,
-    "responses": 16,
-    "costUsd": 2.8729691999999996
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 151295,
+    "cacheWrite1hTokens": 180712,
+    "cacheReadTokens": 3124200,
+    "outputTokens": 22698,
+    "thinkingTokens": 7355,
+    "responses": 21,
+    "costUsd": 3.281138999999999
   },
   "estimate": {
     "at": "2026-12-30T09:18:03.240Z",
@@ -48,43 +48,45 @@
   "branch": "claude/rehearsals-tax-race",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Take this as a task, per the repository's `task` skill (`.claude/skills/task/SKILL.md`): three follow-ups to https://github.com/vzakharov/vovazakharov.com/pull/…",
-  "prs": [],
+  "prs": [
+    364
+  ],
   "url": "https://claude.ai/code/session_01WLCYzxKfonDWahpCEk1tg5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:16:22.125Z",
-  "lastResponseAt": "2026-12-30T09:21:01.057Z",
+  "lastResponseAt": "2026-12-30T09:21:28.903Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 20,
+    "inputTokens": 27,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 163274,
-    "cacheReadTokens": 1412835,
-    "outputTokens": 15622,
-    "thinkingTokens": 5496,
-    "responses": 9,
-    "costUsd": 1.9012789999999997
+    "cacheWrite1hTokens": 180712,
+    "cacheReadTokens": 2318309,
+    "outputTokens": 17692,
+    "thinkingTokens": 5616,
+    "responses": 13,
+    "costUsd": 2.2633057999999995
   },
   "subagents": {
-    "inputTokens": 13,
-    "cacheWrite5mTokens": 150600,
+    "inputTokens": 15,
+    "cacheWrite5mTokens": 151295,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 655291,
-    "outputTokens": 4379,
-    "thinkingTokens": 1702,
-    "responses": 7,
-    "costUsd": 0.9716902000000001
+    "cacheReadTokens": 805891,
+    "outputTokens": 5006,
+    "thinkingTokens": 1739,
+    "responses": 8,
+    "costUsd": 1.0178332
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 33,
-      "cacheWrite5mTokens": 150600,
-      "cacheWrite1hTokens": 163274,
-      "cacheReadTokens": 2068126,
-      "outputTokens": 20001,
-      "thinkingTokens": 7198,
-      "responses": 16,
-      "costUsd": 2.8729691999999996
+      "inputTokens": 42,
+      "cacheWrite5mTokens": 151295,
+      "cacheWrite1hTokens": 180712,
+      "cacheReadTokens": 3124200,
+      "outputTokens": 22698,
+      "thinkingTokens": 7355,
+      "responses": 21,
+      "costUsd": 3.281138999999999
     }
   },
   "warnings": [],
