@@ -23,15 +23,6 @@ const CARRIED_BOX = z.object({
 
 export type Matchbox = z.infer<typeof CARRIED_BOX>;
 
-const POINT = z.object({ u: z.number(), v: z.number() });
-
-/** Where a room's sign hung when the room was bought, which only old entries say and nothing reads: where it hangs is `lotMount`'s to say. */
-const MOUNT = z.object({
-  at: POINT,
-  facing: POINT,
-  onPost: z.boolean(),
-});
-
 /** Whole, and never below nothing. */
 export const CUBLES = z.number().int().nonnegative();
 
@@ -147,11 +138,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     about: z.literal('find'),
     matches: z.number().int().positive().optional(),
   }),
-  BOUGHT.extend({
-    ...LOT.shape,
-    about: z.literal('room'),
-    mount: MOUNT.optional(),
-  }),
+  BOUGHT.extend({ ...LOT.shape, about: z.literal('room') }),
   BOUGHT.extend({
     about: z.literal('mannequin'),
     beat: BEAT.nullable(),

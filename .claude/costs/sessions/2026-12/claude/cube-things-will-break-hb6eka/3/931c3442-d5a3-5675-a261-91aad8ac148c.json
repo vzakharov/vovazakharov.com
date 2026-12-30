@@ -1,0 +1,149 @@
+{
+  "total": {
+    "inputTokens": 178,
+    "cacheWrite5mTokens": 236625,
+    "cacheWrite1hTokens": 531732,
+    "cacheReadTokens": 20603939,
+    "outputTokens": 107116,
+    "thinkingTokens": 38950,
+    "responses": 90,
+    "costUsd": 11.700800800000001
+  },
+  "estimate": {
+    "at": "2026-12-30T04:30:05.459Z",
+    "subjectLine": "fix: the map goes by who bought first, sales stop recording signs",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Whose a shared corner is runs through the map's drawing, sight and visited rooms, with per-room caches a sale must reset: judgement, not typing"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "Making one ledger field optional and dropping it from the order, the page and the fixtures is routine schema work"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "Landing a 300-file branch again: re-verify against a moved main, look at the map before and after, and check the attestation"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:21:13.134Z",
+    "contextTokens": 144173,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 76965,
+      "cacheReadTokens": 408389,
+      "outputTokens": 2971,
+      "thinkingTokens": 772,
+      "responses": 4,
+      "costUsd": 0.7568578000000001
+    }
+  },
+  "sessionId": "931c3442-d5a3-5675-a261-91aad8ac148c",
+  "branch": "claude/cube-things-will-break-hb6eka",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-things-will-break-hb6eka",
+  "prs": [
+    349
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzwWvwNeJWZFX795owe",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:20:28.974Z",
+  "lastResponseAt": "2026-12-30T05:48:59.858Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 134,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 531732,
+    "cacheReadTokens": 16493341,
+    "outputTokens": 77955,
+    "thinkingTokens": 24912,
+    "responses": 69,
+    "costUsd": 9.112160199999998
+  },
+  "subagents": {
+    "inputTokens": 44,
+    "cacheWrite5mTokens": 236625,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4110598,
+    "outputTokens": 29161,
+    "thinkingTokens": 14038,
+    "responses": 21,
+    "costUsd": 2.5886406000000006
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 178,
+      "cacheWrite5mTokens": 236625,
+      "cacheWrite1hTokens": 531732,
+      "cacheReadTokens": 20603939,
+      "outputTokens": 107116,
+      "thinkingTokens": 38950,
+      "responses": 90,
+      "costUsd": 11.700800800000001
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T04:35:41.759Z",
+      "trigger": "auto",
+      "compactedFrom": 354710,
+      "summaryChars": 13385,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "writing/notes/five-percent-verdicts/claude/cube-things-will-break-hb6eka/verdicts.json",
+        "endedAt": "2026-12-30T04:36:28.421Z",
+        "contextTokens": 168812,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 95702,
+          "cacheReadTokens": 208164,
+          "outputTokens": 4445,
+          "thinkingTokens": 2991,
+          "responses": 2,
+          "costUsd": 0.8961648000000001
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 22169,
+        "estimatedUsd": 0.3087578
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 50,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 9,
+    ".json": 29,
+    ".ts": 6110,
+    ".yaml": 140,
+    ".md": 4,
+    ".wgsl": 382,
+    ".tsx": 2
+  }
+}

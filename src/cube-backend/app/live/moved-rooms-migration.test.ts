@@ -5,18 +5,12 @@ import { migratedOver } from './migration.test-kit';
 
 const ANNA = 'A'.repeat(43);
 const BORIS = 'B'.repeat(43);
-const EAST = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 
-/** A room of Anna's whose sign hangs on its east wall. */
+/** A room of Anna's. */
 const annas = (room: string) => ({
   about: 'room',
   room,
   owner: ANNA,
-  mount: EAST,
   receipt: { by: ANNA, paid: 99, at: 5 },
 });
 
@@ -37,11 +31,7 @@ describe('the migration of rooms bought in the maze before', () => {
       find,
     );
     assert.deepEqual(found, { ...find, seq: 2 });
-    assert.ok(moved?.about === 'room');
-    const { mount, ...lot } = moved;
-    const { mount: _, ...old } = annas('10/104/116');
-    assert.deepEqual(lot, { ...old, room: '10/105/116', seq: 3 });
-    assert.notDeepEqual(mount, EAST);
+    assert.deepEqual(moved, { ...annas('10/105/116'), seq: 3 });
     const thing = 'room/10/104/116';
     assert.deepEqual(gone, { about: 'undone', thing, seq: 4 });
     assert.deepEqual(rest, []);
