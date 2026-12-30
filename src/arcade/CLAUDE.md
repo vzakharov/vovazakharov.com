@@ -28,7 +28,6 @@ follows holds for all of it, and no checker catches a breach:
 - **The language has a version, `LANGUAGE_VERSION`.** Under one major part an
   old sentence plays as it always did; the minor part grows with the words and
   with what machines come to hold. `version.test.ts` beside it tells which part
-  a change to the language or the engine needs. Raising the minor part has every
-  browser look for its machines' games again; raising the major part costs
+  a change to the language or the engine needs. Raising the major part costs
   players the games their recorded scores were won in, unless the old engine is
   kept to play them.
