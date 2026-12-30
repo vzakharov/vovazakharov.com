@@ -32,7 +32,7 @@ import {
   settledBy,
 } from '@/cube-backend/features/orders';
 
-import { comesAlive } from './alive';
+import { comesAlive, drawnThere } from './alive';
 import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
@@ -154,7 +154,7 @@ export class World {
 
   /** What is drawn in the restroom of key `room` for anybody to see; null where nothing is. */
   drawnIn(room: string): Drawing | null {
-    return this.#ledger.drawnIn(room);
+    return drawnThere(this.#ledger, this.#parts.creatures, room);
   }
 
   /** `tends` one of the drawings, and answers whether it did. */

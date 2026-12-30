@@ -1,5 +1,5 @@
 import type { Chip } from '../../board';
-import type { Note } from './note';
+import type { Note } from '../../tune';
 
 /** Which of two notes on one channel has it. */
 const RANKS: Record<Note['part'], number> = {

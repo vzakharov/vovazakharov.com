@@ -2,13 +2,16 @@ import type { Named } from '@/kernel/shared/typings';
 
 /** The one-shot cues the sound bench listens to, each as it is mixed for a whole body. */
 import { GROUNDS, LADDERS } from '@/cube/shared/lib/acoustics';
+import { CREATURES } from '@/cube/features/creatures';
 import {
   samplesOf,
   type SoundCue,
+  tapRunning,
   voicedOf,
   whole,
 } from '@/cube/features/sound';
-import { lineFor, undecided, utter, voiceOf } from '@/cube/features/voice';
+import { lineFor, utter, voiceOf } from '@/cube/features/voice';
+import { cryTaken } from '@/cube/pages/cube/index.node-safe';
 
 const RATE = 48_000;
 /** The rate voices are made at. */
@@ -51,14 +54,28 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
   ),
 ];
 
-/** A drawing's cries, each a little longer than the last. */
+/** The cries of a drawing nobody knows, and of each creature shut in its own, each a little longer than the last. */
 const cries = (): Take[] =>
-  Array.from({ length: 6 }, (_, nth) => {
-    const { samples } = whole(undecided(nth, 2.5 + nth, VOICE_RATE));
-    return { name: `cry-${String(nth + 1)}`, samples, takenAt: VOICE_RATE };
-  });
+  [null, ...CREATURES].flatMap((creature) =>
+    Array.from({ length: creature === null ? 6 : 3 }, (_, nth) => {
+      const cry = cryTaken(creature, nth + 1);
+      const { samples } = whole(cry(nth, 2.5 + nth, VOICE_RATE));
+      return {
+        name: `cry-${creature === null ? '' : `${creature.name}-`}${String(nth + 1)}`,
+        samples,
+        takenAt: VOICE_RATE,
+      };
+    }),
+  );
 
-/** Every cue at its mix level, three seeds each, the waking groan and the cries. */
+/** A tap filling a basin, and the basin a mug. */
+function tap(): Take {
+  const running = { brims: 21, over: 27, shuts: 53, still: 57 };
+  const { samples } = whole(tapRunning(running, 1, VOICE_RATE));
+  return { name: 'tap', samples, takenAt: VOICE_RATE };
+}
+
+/** Every cue at its mix level, three seeds each, the waking groan, the tap and the cries. */
 export function cueTakes(): Take[] {
   const cues = CUES.flatMap(([name, cue]) =>
     [1, 2, 3].map((seed) => {
@@ -81,5 +98,5 @@ export function cueTakes(): Take[] {
     ),
     takenAt: VOICE_RATE,
   }));
-  return [...cues, ...groans, ...cries()];
+  return [...cues, ...groans, tap(), ...cries()];
 }

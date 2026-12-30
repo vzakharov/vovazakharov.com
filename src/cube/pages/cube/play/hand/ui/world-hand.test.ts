@@ -17,6 +17,7 @@ import type { Aim, Player } from '@/cube/features/player';
 import type { MatchesPrompt } from '../../../matches';
 import {
   AT_NOTHING,
+  DEEP,
   handAt,
   handOver,
   holding,
@@ -293,9 +294,10 @@ describe('worldHand with a match in the hands', () => {
 
 describe('worldHand of a player who owes a tax', () => {
   it('says it with the price of what is in reach, unless the purse runs to the price alone', () => {
-    const price = priceOf('find', 1, BOX_IN_MATCHES + 2);
+    const price = priceOf('find', DEEP.n, BOX_IN_MATCHES + 2);
+    const deep = lies('matchbox', 2, DEEP);
     const taxOf = (balance: number) => {
-      const { line, tag, press } = atMatches(owing(holding(balance)));
+      const { line, tag, press } = atMatches(owing(holding(balance)), deep);
       assert.deepEqual(line(), { says: 'take' });
       assert.equal(press(), true);
       return tag();
