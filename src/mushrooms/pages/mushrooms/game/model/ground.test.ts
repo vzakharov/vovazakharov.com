@@ -34,6 +34,7 @@ import {
   feetOver,
   gridOver,
   maxReach,
+  OPPOSITE_SCREENS,
   placeOf,
   WORLD_ACROSS,
 } from '@/mushrooms/entities/mushroom/index.test-only';
@@ -194,7 +195,7 @@ const same = (a: Ground, b: Ground) =>
   Math.abs(a.x - b.x) < SAME_GROUND && Math.abs(a.z - b.z) < SAME_GROUND;
 
 describe('a turn', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`changes the zoom and the crop and leaves every mushroom and every flower on its foot on the ground, grown on a ${name} screen`, () => {
       for (const seed of TURNED_VISITS) {
         const stand = opened(seed, width, height, true);

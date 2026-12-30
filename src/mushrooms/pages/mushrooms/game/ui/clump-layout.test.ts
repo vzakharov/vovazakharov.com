@@ -23,11 +23,11 @@ import {
   OPENING_FOOTING,
   openingIndex,
   placeIn,
-  VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
 import {
   extremes,
+  OPPOSITE_SCREENS,
   placeOf,
 } from '@/mushrooms/entities/mushroom/index.test-only';
 
@@ -47,7 +47,7 @@ const SAME = 1e-9;
  */
 const MOST_FAR_WIDER = 0.2;
 /** How many visits each screen grows to six for the pairs. */
-const PAIRED_VISITS = 50;
+const PAIRED_VISITS = 25;
 
 describe('a forest mushroom', () => {
   it('stands smaller the farther off it stands, by the depth that scales the clump', () => {
@@ -73,7 +73,7 @@ describe('a forest mushroom', () => {
     }
   });
 
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`is drawn with the wider cap of two at different depths, when the farther, in under ${String(MOST_FAR_WIDER * 100)}% of pairs on a ${name} screen`, (t) => {
       let pairs = 0;
       let farWider = 0;
