@@ -1,6 +1,6 @@
 import {
   CUBE_BACKEND,
-  ENTRIES,
+  entriesSchema,
   LEDGER_PATH,
   overlaid,
 } from '@/cube/shared/backend-protocol';
@@ -17,7 +17,7 @@ const ASKS_EVERY = 60_000;
 async function wakingNow(): Promise<Waking[] | null> {
   const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
   if (answer?.ok !== true) return null;
-  const entries = ENTRIES.parse(await answer.json());
+  const entries = entriesSchema.parse(await answer.json());
   const hung = [...alteredBy(overlaid(new Map(), entries)).drawings];
   const there = CREATURES.flatMap((creature) => {
     const own = hung.find(([, pinned]) => madeOf(pinned) === creature);

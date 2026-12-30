@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+<<<<<<< ours
 import { cubonIdSchema, cubonSchema } from './cubon';
+=======
+>>>>>>> theirs
 import { PIN_LICENCE, strokesSchema } from './drawing';
 import { cublesSchema, entriesSchema, sheetSchema } from './ledger';
 import { locationSchema, roomKeySchema } from './presence';
@@ -51,11 +54,14 @@ export const commandSchema = z.discriminatedUnion('do', [
     strokes: strokesSchema,
     licence: z.literal(PIN_LICENCE),
   }),
+<<<<<<< ours
   numberedSchema.extend({ do: z.literal('share'), cubon: cubonSchema }),
   numberedSchema.extend({ do: z.literal('claim'), claim: z.string() }),
   numberedSchema.extend({ do: z.literal('follow'), cubon: cubonIdSchema }),
   numberedSchema.extend({ do: z.literal('heard'), cubon: cubonIdSchema }),
   numberedSchema.extend({ do: z.literal('redeem'), cubon: cubonIdSchema }),
+=======
+>>>>>>> theirs
   numberedSchema.extend({ do: z.literal('go'), room: roomKeySchema }),
   numberedSchema.extend({ do: z.literal('back') }),
   numberedSchema.extend({ do: z.literal('risen') }),
@@ -152,8 +158,11 @@ const owedSchema = taxedSchema.extend({
   waitsMs: z.number().nonnegative(),
   /** Where the player is brought back to if they would rather not pay; null for the island. */
   back: locationSchema.nullable(),
+<<<<<<< ours
   /** Whether it is never to be taken, the way back being all that waits. */
   isWaived: z.boolean().optional(),
+=======
+>>>>>>> theirs
 });
 
 /** A tax that is yet to be taken. */
@@ -166,12 +175,26 @@ const giftSchema = z.object({
 
 /** Cubles given for showing up, `isFirst` where it was the first time ever. */
 export type Gift = z.infer<typeof giftSchema>;
+<<<<<<< ours
 
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
 
 /** The IDs of the cubons others have taken from a player that they have yet to hear of. */
 const takenSchema = z.object({ taken: cubonIdSchema.array() });
+=======
+
+/** What a player is given on the first day ever, and on a later one. */
+export const FIRST_GIFT = 400;
+export const DAILY_GIFT = 100;
+/** The most a gift may leave a player with: short of any room above floor 10. */
+export const GIFTED_TO = 400;
+/** The most gifts a player may have is counted over any this many days in a row. */
+export const GIFT_DAYS = 30;
+
+/** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
+const sinsSchema = z.object({ sins: z.number().int().nonnegative() });
+>>>>>>> theirs
 
 /** Where somebody left: in the cube, or out on the island. */
 export const lastPlaceSchema = z.union([locationSchema, z.literal('ashore')]);
@@ -191,7 +214,7 @@ const leavingSchema = z.object({
 export type Leaving = z.infer<typeof leavingSchema>;
 
 /**
- * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
+ * What the world tells a page, a body's `Presence` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
  * go to that player alone, as do their `sins` and what is `taken` from them
  * whenever those change, any tax they have paid, and the one they are `owed`
@@ -221,13 +244,19 @@ export const newsSchema = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
+<<<<<<< ours
     ...takenSchema.shape,
+=======
+>>>>>>> theirs
     ...leavingSchema.shape,
   }),
   z.object({ news: z.literal('entries'), entries: entriesSchema }),
   z.object({ news: z.literal('death'), death: deathSchema }),
   sinsSchema.extend({ news: z.literal('sins') }),
+<<<<<<< ours
   takenSchema.extend({ news: z.literal('taken') }),
+=======
+>>>>>>> theirs
   z.object({ news: z.literal('owed'), owed: owedSchema.nullable() }),
   taxedSchema.extend({ news: z.literal('taxed') }),
 ]);

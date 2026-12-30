@@ -1,7 +1,7 @@
 import {
   type Drawing,
   drawingPathOf,
-  STROKES,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 
 /** What the server at `backend` answers anybody at `path`; throws where it does not. */
@@ -15,4 +15,5 @@ export async function told(backend: string, path: string): Promise<unknown> {
 export const shownIn = async (
   backend: string,
   room: string,
-): Promise<Drawing> => STROKES.parse(await told(backend, drawingPathOf(room)));
+): Promise<Drawing> =>
+  strokesSchema.parse(await told(backend, drawingPathOf(room)));

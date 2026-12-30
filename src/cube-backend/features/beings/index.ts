@@ -8,8 +8,8 @@ export {
   distance,
   endOf,
   headingTo,
-  LIFE,
   type Life,
+  lifeSchema,
   sampled,
   sensed,
 } from './course';

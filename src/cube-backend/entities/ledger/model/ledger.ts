@@ -15,13 +15,23 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
+<<<<<<< ours
+=======
+  DAILY_GIFT,
+>>>>>>> theirs
   type Death,
   deathSchema,
   doerOf,
   type Drawing,
   type Entry,
   entrySchema,
+<<<<<<< ours
+=======
+  FIRST_GIFT,
+>>>>>>> theirs
   type Gift,
+  GIFT_DAYS,
+  GIFTED_TO,
   type Hung,
   locationSchema,
   POCKET_PREFIX,
@@ -49,14 +59,8 @@ import {
   waiting,
 } from './table';
 
-/** What a player is given on the first day ever, and on a later one. */
-const FIRST_GIFT = 400;
-const DAILY_GIFT = 100;
-/** The most a gift may leave a player with: short of any room above floor 10. */
-const GIFTED_TO = 400;
-/** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
+/** The most gifts a player is given in any `GIFT_DAYS` days. */
 const GIFTS = 15;
-const GIFT_DAYS = 30;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

@@ -5,7 +5,7 @@ import { base64url, base64urlBytes } from '@/cube/shared/backend-protocol';
 import { isKeyed, keyed } from './keyed';
 
 /** When a token stops being good, in milliseconds since the epoch, beside its claims. */
-const EXPIRING = z.object({ exp: z.number() });
+const expiringSchema = z.object({ exp: z.number() });
 
 /**
  * A token saying `claims` until `until`: them in base64url JSON and their HMAC
@@ -37,6 +37,6 @@ export async function claimsIn(
   if (body === undefined || mac === undefined) return null;
   if (!(await isKeyed(mac, secret, label, body))) return null;
   const text = new TextDecoder().decode(base64urlBytes(body));
-  const { exp, ...claims } = EXPIRING.loose().parse(JSON.parse(text));
+  const { exp, ...claims } = expiringSchema.loose().parse(JSON.parse(text));
   return exp <= now.getTime() ? null : claims;
 }

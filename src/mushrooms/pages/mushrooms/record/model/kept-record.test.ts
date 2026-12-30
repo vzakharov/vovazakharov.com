@@ -9,7 +9,7 @@ import { grownOn } from '@/mushrooms/entities/mushroom/index.node-safe';
 import { type Action, type Meadow, opened, reduce } from '../../game';
 import { ALL_TEN, play } from '../../game/index.test-only';
 import { settled } from './keeping';
-import { type Kept, KEPT_VERSION, KeptSchema, readKept } from './kept-record';
+import { type Kept, KEPT_VERSION, keptSchema, readKept } from './kept-record';
 
 // test-reads: src/mushrooms/pages/mushrooms/record/model/kept-record.schema.json
 
@@ -100,10 +100,10 @@ describe('readKept', () => {
   });
 });
 
-describe('KeptSchema', () => {
+describe('keptSchema', () => {
   it('keeps the shape pinned for its version', () => {
     // `undefined` is the schema's only type JSON Schema cannot express; it reads as `{}`.
-    const shape = z.toJSONSchema(KeptSchema, { unrepresentable: 'any' });
+    const shape = z.toJSONSchema(keptSchema, { unrepresentable: 'any' });
     const pinned: unknown = JSON.parse(
       readFileSync(new URL('kept-record.schema.json', import.meta.url), 'utf8'),
     );

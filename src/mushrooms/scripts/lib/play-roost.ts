@@ -9,11 +9,12 @@ import { z } from 'zod';
 
 import {
   type Controls,
-  Insects,
-  ShownInsect,
-  State,
+  insectsSchema,
+  shownInsectSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FRAME_MS, type Page } from './mushroom-probe-drive.ts';
+import type { Insect } from './play-fliers.ts';
 
 /** Frames a released butterfly is left to fly in before the sun's tap. */
 const FLY_IN = 240;
@@ -30,16 +31,14 @@ const SHUT = 0.15;
 /** Margin round the butterfly's drawn span in its close frame, as a share of it. */
 const MARGIN = 1.6;
 
-type Insect = z.infer<typeof Insects>[number];
-
 /** Releases a butterfly and lets it fly in; its id, or `undefined` where none came. */
 export async function releaseButterfly(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
 ): Promise<string | undefined> {
   await page.tap(controls.releases.butterfly);
   await page.step(FLY_IN);
-  const insects = await page.evaluate('__probe.insects()', Insects);
+  const insects = await page.evaluate('__probe.insects()', insectsSchema);
   return insects.findLast(({ kind }) => kind === 'butterfly')?.id;
 }
 
@@ -51,9 +50,9 @@ export async function shootRoosting(
   note: (line: string) => void,
 ): Promise<void> {
   const now = async () =>
-    (await page.evaluate('__probe.state()', State)).clock * 1000;
+    (await page.evaluate('__probe.state()', stateSchema)).clock * 1000;
   const flier = async () =>
-    (await page.evaluate('__probe.insects()', Insects)).find(
+    (await page.evaluate('__probe.insects()', insectsSchema)).find(
       (each) => each.id === id,
     );
   const sitting = async (looked: number): Promise<Insect | undefined> => {
@@ -84,7 +83,7 @@ export async function shootRoosting(
   );
   const shown = await page.evaluate(
     `__probe.insect(${JSON.stringify(id)})`,
-    ShownInsect,
+    shownInsectSchema,
   );
   if (shown) {
     const half = Math.max(shown.span, 24) * MARGIN;

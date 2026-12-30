@@ -39,6 +39,7 @@ import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
 import { saidSchema, type WorldParts } from './parts';
+<<<<<<< ours
 import {
   type Guest,
   leftBy,
@@ -47,6 +48,9 @@ import {
   type Player,
   stranger,
 } from './players';
+=======
+import { carrying, type Guest, leftBy, type Player } from './players';
+>>>>>>> theirs
 import { reachIn } from './reaching';
 import { REDEEMABLE } from './redeemable';
 import { stirringOver } from './stirring';

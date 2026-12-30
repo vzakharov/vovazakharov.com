@@ -29,20 +29,20 @@ const HELD_IN = 'version.sentences.json';
 const TAKE_ANEW = `FINGERPRINTS=anew pnpm test ${HERE}/version.test.ts`;
 
 /** The fingerprints of a sentence's designs and of a play of them. */
-const PRINTS = z.object({
+const printsSchema = z.object({
   design: z.number().int(),
   play: z.number().int(),
 });
-type Prints = z.infer<typeof PRINTS>;
+type Prints = z.infer<typeof printsSchema>;
 
-const HELD = z.object({
+const heldSchema = z.object({
   version: z.object({ major: z.number().int(), minor: z.number().int() }),
   /** Null for one whose fingerprints are yet to be taken. */
-  sentences: z.record(z.string(), PRINTS.nullable()),
+  sentences: z.record(z.string(), printsSchema.nullable()),
 });
 
 const file = new URL(HELD_IN, import.meta.url);
-const held = HELD.parse(JSON.parse(readFileSync(file, 'utf8')));
+const held = heldSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
 
 const hash = pathHash('0');
 

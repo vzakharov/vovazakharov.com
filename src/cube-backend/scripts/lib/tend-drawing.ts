@@ -70,6 +70,10 @@ export async function tended(
   now: Date,
 ): Promise<void> {
   const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
+<<<<<<< ours
   const token = await signedTending(secret, tendingFor(entries, asked), now);
   await sent(backend, DRAWING_PATH, token);
+=======
+  await sent(backend, secret, tendingFor(entries, asked), now);
+>>>>>>> theirs
 }

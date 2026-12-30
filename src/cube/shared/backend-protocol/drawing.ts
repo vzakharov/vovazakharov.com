@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ROOM_KEY } from './presence';
+import { roomKeySchema } from './presence';
 
 /**
  * The sheet a player jots on, in the whole units a drawing's points are counted
@@ -23,19 +23,19 @@ export const PEN_KINDS = [
 export type PenKind = (typeof PEN_KINDS)[number];
 
 /** Drawn, or drawing, with one kind of pen, a ballpoint where none is named, in one colour, `0xRRGGBB`. */
-export const WITH_INK = z.object({
+export const withInkSchema = z.object({
   kind: z.enum(PEN_KINDS).default('ballpoint'),
   ink: z.number().int().min(0).max(0xff_ff_ff),
 });
 
-export type Inked = z.infer<typeof WITH_INK>;
+export type Inked = z.infer<typeof withInkSchema>;
 
 /**
  * One pass of a pen: the points it went through, `x0, y0, x1, y1, …`; a dot is
  * one point. It keeps its own `kind` and `ink`, which no later change to what
  * pens a room holds may touch.
  */
-const STROKE = WITH_INK.extend({
+const strokeSchema = withInkSchema.extend({
   points: z
     .array(z.number().int().min(0).max(JOTTED_ON.tall))
     .min(2)
@@ -47,7 +47,7 @@ const STROKE = WITH_INK.extend({
     ),
 });
 
-export type Stroke = z.infer<typeof STROKE>;
+export type Stroke = z.infer<typeof strokeSchema>;
 
 /** How many points `strokes` go through, all of them together. */
 export const pointsIn = (strokes: readonly Stroke[]): number =>
@@ -57,8 +57,8 @@ export const pointsIn = (strokes: readonly Stroke[]): number =>
  * What a player drew, as their pens went and never as an image, in the order it
  * was drawn.
  */
-export const STROKES = z
-  .array(STROKE)
+export const strokesSchema = z
+  .array(strokeSchema)
   .min(1)
   .max(MOST_JOTTED.strokes)
   .refine(
@@ -66,7 +66,7 @@ export const STROKES = z
     'Too many points',
   );
 
-export type Drawing = z.infer<typeof STROKES>;
+export type Drawing = z.infer<typeof strokesSchema>;
 
 /**
  * The licence whoever pins a drawing has agreed to, by its SPDX name: they give
@@ -86,17 +86,17 @@ export const FATES = ['hidden'] as const;
  * strokes were last changed, in milliseconds since the epoch, and the `creature`
  * that climbs out of it, by the name it goes by in the code.
  */
-export const TENDED = z.object({
+export const tendedSchema = z.object({
   fate: z.enum(FATES).optional(),
   redrawn: z.number().int().positive().optional(),
   creature: z.string().min(1).optional(),
 });
 
-export type Tended = z.infer<typeof TENDED>;
+export type Tended = z.infer<typeof tendedSchema>;
 
 /**
- * Where the Worker answers anybody with the `STROKES` that hang in the restroom
- * `room` names, null where there are none to show, and where it is told what to
+ * Where the Worker answers anybody with the `Drawing` that hangs in the restroom
+ * `room` names, null where there is none to show, and where it is told what to
  * do to one of them by whoever can sign for it.
  */
 export const DRAWING_PATH = '/drawing';
@@ -107,4 +107,4 @@ export const drawingPathOf = (room: string): string =>
 
 /** The key of the restroom that `url`, a `drawingPathOf`, asks about. */
 export const drawingRoomOf = (url: string): string =>
-  ROOM_KEY.parse(new URL(url).searchParams.get('room'));
+  roomKeySchema.parse(new URL(url).searchParams.get('room'));

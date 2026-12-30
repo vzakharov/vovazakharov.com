@@ -1,7 +1,15 @@
 import { logger } from '@/backend/shared/log';
 import { recorder } from '@/backend/shared/log/index.test-only';
 
+<<<<<<< ours
 import { base64url, sessionSchema } from '@/cube/shared/backend-protocol';
+=======
+import {
+  base64url,
+  SESSION_PATH,
+  sessionSchema,
+} from '@/cube/shared/backend-protocol';
+>>>>>>> theirs
 
 import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubon-seals';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
@@ -105,6 +113,7 @@ export function worker({ isPreview = false } = {}) {
       },
     );
   const signIn = async (key: string) =>
+<<<<<<< ours
     sessionSchema.parse(await (await call('/session', { token, key })).json());
   return {
     records,
@@ -117,4 +126,10 @@ export function worker({ isPreview = false } = {}) {
     away,
     resets,
   };
+=======
+    sessionSchema.parse(
+      await (await call(SESSION_PATH, { token, key })).json(),
+    );
+  return { records, call, signIn, lines, forgotten, tended, away, resets };
+>>>>>>> theirs
 }

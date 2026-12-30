@@ -1,5 +1,5 @@
 import {
-  ENTRIES,
+  entriesSchema,
   type Entry,
   pocketOwnerOf,
   thingOf,
@@ -7,7 +7,7 @@ import {
 
 /** The entries in `text`, which throws where it is no ledger. */
 export const entriesIn = (text: string): Entry[] =>
-  ENTRIES.parse(JSON.parse(text));
+  entriesSchema.parse(JSON.parse(text));
 
 /** `entries` as a file: a line each, by what they are about, so a diff reads. */
 export function filed(entries: readonly Entry[]): string {

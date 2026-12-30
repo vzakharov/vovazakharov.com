@@ -25,12 +25,16 @@ import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
+<<<<<<< ours
 import { grantingSchema } from '@/cube-backend/shared/cubon-seals';
+=======
+>>>>>>> theirs
 import { tendingSchema } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 import { migrations, World } from '@/cube-backend/widgets/world';
 
+<<<<<<< ours
 import {
   FORGOTTEN_PATH,
   forgottenSchema,
@@ -38,6 +42,9 @@ import {
   PREVIEW,
   TENDED_PATH,
 } from './asked';
+=======
+import { FORGOTTEN_PATH, forgottenSchema, PREVIEW, TENDED_PATH } from './asked';
+>>>>>>> theirs
 import { admit } from './socket';
 import { waker } from './waker';
 
@@ -166,12 +173,15 @@ export class LiveCube {
       return Response.json(
         world.tend(tendingSchema.parse(await request.json())),
       );
+<<<<<<< ours
     if (pathname === GRANTED_PATH)
       return Response.json(
         world.cubons.grant(grantingSchema.parse(await request.json())),
       );
     if (pathname === CUBON_PATH)
       return Response.json(await world.cubons.claimable(claimOf(request.url)));
+=======
+>>>>>>> theirs
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = forgottenSchema.parse(await request.json());
       world.forget(marks, account);

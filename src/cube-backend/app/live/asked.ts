@@ -10,7 +10,10 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   bytes32Schema,
+<<<<<<< ours
   claimPathOf,
+=======
+>>>>>>> theirs
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
@@ -65,6 +68,7 @@ async function asked(
   return response;
 }
 
+<<<<<<< ours
 /** What it answers at `path` once told `what`. */
 const told = async (
   namespace: DurableObjectNamespace,
@@ -75,6 +79,9 @@ const told = async (
   asked(namespace, ray, path, { method: 'POST', body: JSON.stringify(what) });
 
 /** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
+=======
+/** The whole ledger of the world of `namespace`, as the JSON `entriesSchema` reads. */
+>>>>>>> theirs
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
@@ -82,7 +89,7 @@ export const ledgerOf =
 
 /**
  * What is drawn in a restroom of the world of `namespace`, by the room's key, as
- * the JSON of `STROKES`, `null` where there is nothing to show.
+ * the JSON of a `Drawing`, `null` where there is nothing to show.
  */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>

@@ -12,11 +12,11 @@ import { account } from './table';
  * keeps a ban and refuses a second key. Its table row parses into it, the
  * JSON Drizzle reads back being checked for the list of keys it must be.
  */
-export const RECORD = createSelectSchema(account, {
+export const recordSchema = createSelectSchema(account, {
   retired: z.array(z.string()),
 }).omit({ id: true });
 
-export type AccountRecord = z.infer<typeof RECORD>;
+export type AccountRecord = z.infer<typeof recordSchema>;
 
 export const EMPTY_RECORD: AccountRecord = {
   current: null,

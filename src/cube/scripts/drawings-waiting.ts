@@ -15,7 +15,7 @@ import path from 'node:path';
 
 import {
   backendOf,
-  ENTRIES,
+  entriesSchema,
   LEDGER_PATH,
 } from '@/cube/shared/backend-protocol';
 
@@ -36,7 +36,7 @@ const ASKED_WORLD = flag('world') ?? 'live';
 const BACKEND = backendOf(ASKED_WORLD);
 
 const { waiting, unlicensed } = waitingIn(
-  ENTRIES.parse(await told(BACKEND, LEDGER_PATH)),
+  entriesSchema.parse(await told(BACKEND, LEDGER_PATH)),
 );
 const sheets = await Promise.all(
   waiting.map(async ({ room, receipt, redrawn }) => ({
