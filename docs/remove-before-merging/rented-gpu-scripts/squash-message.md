@@ -13,8 +13,9 @@ times the cube's frames by the card's own clock, for one or two commits.
 
 A run rents one card, under $0.50 an hour and for half an hour at most,
 when the Vast credit and the offers allow it, and draws in software
-otherwise. A shutdown alarm is armed before the single order, the machine
-is confirmed gone after every run, and each run names the renderer that
+otherwise. There is no spending limit beyond the credit itself. A
+shutdown alarm is armed before the single order, the machine is
+confirmed gone after every run, and each run names the renderer that
 drew it, with the reason when that was software.
 
 The renting code is an app of its own, `rental`, which the Island's
