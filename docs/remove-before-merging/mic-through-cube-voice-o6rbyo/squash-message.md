@@ -11,9 +11,9 @@ without keeping them.
 
 A bubble over the speaker's head writes the same speech in signs that
 look the way they sound: a mouth drawn as the lips that make it, a hum
-as a smooth wave, a hiss as a jagged one. Nothing recognizes words, so it
-writes any language. The speaker sees their own signs instead of hearing
-themselves, since a late echo trips the tongue.
+as a smooth wave, a hiss as a jagged one. Nothing recognizes words, so
+it writes any language. The speaker sees their own signs instead of
+hearing themselves, since a late echo trips the tongue.
 
 Only signed-in players talk, so that a mute has somebody to stick to;
 everybody hears. One person can be muted, which takes away their bubble
