@@ -48,7 +48,7 @@ const HELD = [
     number: '57',
     strangeness: 0.5,
     text: 'hunt by shoot as walk in blocks #567745 heat 1.27',
-    verdicts: 880_426_196,
+    verdicts: 2_149_181_007,
   },
   {
     number: '78',
