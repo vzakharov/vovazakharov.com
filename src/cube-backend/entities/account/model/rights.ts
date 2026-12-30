@@ -1,9 +1,7 @@
-import type { z } from 'zod';
-
 import {
   base64urlBytes,
   digest,
-  type erasureSchema,
+  type Erasure,
   type Refusal,
 } from '@/cube/shared/backend-protocol';
 
@@ -47,20 +45,19 @@ export async function admitted(
   };
 }
 
-/** What a deletion leaves of the account. */
-type Retired = z.infer<typeof erasureSchema> & {
+type Retired = Erasure & {
   /** The marks of every key the record has retired. */
   marks: string[];
 };
 
 /**
  * Retires the key that `session` was opened with, and no other: an account
- * begun anew since holds the key of another player, which stays. A session
- * opened with no key of that account's is refused before anything is retired:
- * its player picked another account in Google's window. One no longer good
- * throws rather than pass for none: with none, as for a player whose key is
- * gone, the Google account alone is enough to retire the key it holds, and
- * nobody can say what in the world was theirs.
+ * begun anew since holds another player's. With no session, as for a player
+ * whose key is gone, the Google account alone is enough to retire the key it
+ * holds, and nobody can say what in the world was theirs, so a session no
+ * longer good throws rather than pass for none. One opened with no key of that
+ * account's is refused before anything is retired: its player picked another
+ * account in Google's window.
  */
 export async function retired(
   { ask, secret }: WithAccounts,

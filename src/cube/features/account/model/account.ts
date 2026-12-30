@@ -1,6 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { random32, type Refusal } from '@/cube/shared/backend-protocol';
+import {
+  type Erasure,
+  random32,
+  type Refusal,
+} from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 import type { Identity, Opener } from '@/cube/entities/player';
 
@@ -39,7 +43,7 @@ export type SignInStep =
    * under it to go too; `isBegunAnew`, where their Google account has another
    * player by now, whom none of it touched.
    */
-  | { at: 'erased'; player: string | null; isBegunAnew: boolean }
+  | ({ at: 'erased'; player: string | null } & Erasure)
   | { at: 'failed'; message: string; intent: Intent };
 
 /**
@@ -252,8 +256,8 @@ async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
 /**
  * Has the Worker forget `player`, then deletes all they keep, from their Drive
  * and from this browser, and signs them out. In that order, a failure at any
- * of it can be tried again whole. The Drive folder stays where the account has
- * been begun anew, being the new player's.
+ * of it can be tried again whole. An account begun anew keeps its Drive folder,
+ * the new player's key being in it.
  */
 async function erase(
   { pass: { bearer: token } }: Grant,

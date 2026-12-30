@@ -97,8 +97,9 @@ alts with no quota to tune).
     first caller.
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
     `{ publicId, session }` or 403 `{ reason }`; `POST /forget`
-    `{ token, session? }` → 204, or 403 where the session is of another Google
-    account. The session is `{ publicId, mark, exp }` sealed with
+    `{ token, session? }` → `{ isBegunAnew }`, true where the account has a new
+    player by then, whose key and Drive files stay, or 403 where the session is
+    of another Google account. The session is `{ publicId, mark, exp }` sealed with
     HMAC(S, "session"), good for 30 days, `mark` telling which P it was opened
     with; the world reads it at every hello, and `/forget` with it. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.

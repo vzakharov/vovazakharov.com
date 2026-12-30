@@ -106,9 +106,9 @@ function refused(reason: Refusal, { log }: Answering): Response {
 }
 
 /**
- * `POST /forget`: retires the key that `session` was opened with, ends every
+ * `POST /forget`: retires a key of the token's Google account, ends every
  * session opened with it, and leaves nothing in the world of the player whose
- * `session` it is. Whether the account may is `retired`'s to say.
+ * `session` it is. Which key, and whether it may, is `retired`'s to say.
  */
 async function forget(request: Request, context: Answering): Promise<Response> {
   const body = forgetRequestSchema.parse(await request.json());

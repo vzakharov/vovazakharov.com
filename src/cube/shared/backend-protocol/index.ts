@@ -96,6 +96,7 @@ export {
 export { shownId } from './shown-id';
 export {
   bytes32Schema,
+  type Erasure,
   erasureSchema,
   FORGET_PATH,
   forgetRequestSchema,

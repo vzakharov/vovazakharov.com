@@ -96,7 +96,7 @@ const BROWSER = {
 for (const [name, value] of Object.entries(BROWSER))
   Object.defineProperty(globalThis, name, { value, configurable: true });
 
-/** Google with the player's folder full, and before it the Worker, answering `/forget` with `status`. */
+/** Google with the player's folder full, and before it the Worker, answering `/forget` as `forgetting` has it. */
 export function services() {
   const google = fakeGoogle();
   google.folder.set('local-kept.json', '{}').set('local-cube.json', '{}');

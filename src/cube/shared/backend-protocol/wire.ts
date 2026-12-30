@@ -44,10 +44,12 @@ export const forgetRequestSchema = signedSchema.extend({
 });
 
 /**
- * What a deletion leaves of the account: whether it has been begun anew since
- * that player's key was retired, the key in its Drive being another player's.
+ * What came of a deletion: whether the account has been begun anew since the
+ * deleted player's key was retired, the key in its Drive being another's.
  */
 export const erasureSchema = z.object({ isBegunAnew: z.boolean() });
+
+export type Erasure = z.infer<typeof erasureSchema>;
 
 export const SESSION_PATH = '/session';
 

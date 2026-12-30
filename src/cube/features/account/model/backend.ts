@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
+  type Erasure,
   erasureSchema,
   FORGET_PATH,
   type forgetRequestSchema,
@@ -50,7 +51,7 @@ export async function opened(
  */
 export async function forgotten(
   request: z.input<typeof forgetRequestSchema>,
-): Promise<z.infer<typeof erasureSchema> | null> {
+): Promise<Erasure | null> {
   const allowed = request.session === undefined ? [] : [403];
   const response = await posted(FORGET_PATH, request, allowed);
   return response.ok ? erasureSchema.parse(await response.json()) : null;
