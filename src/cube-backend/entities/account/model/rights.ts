@@ -23,7 +23,7 @@ const addressOf = async (secret: string, googleId: string): Promise<string> =>
   keyed(secret, 'account', googleId);
 
 /**
- * Whom the holder of `googleId` is with the cube key `key`, once their record
+ * Who the holder of `googleId` is with the cube key `key`, once their record
  * admits it, or why it does not. The public ID is
  * HMAC(S, "id" ‖ googleId ‖ key), under which the ledger keeps all that is
  * theirs, so one made otherwise is a stranger to it.
@@ -49,9 +49,9 @@ export async function admitted(
  * world is to forget: the marks of every key the record ever held, and the
  * player whose `session` it is. A session opened with no key of that account's
  * is refused before anything is retired: its player picked another account in
- * Google's window. One no longer good throws `UnverifiedError`, rather than
- * passing for none. With none, as for a player whose key is gone, the Google
- * account alone is enough, and nobody can say what in the world was theirs.
+ * Google's window. One no longer good throws rather than pass for none: with
+ * none, as for a player whose key is gone, the Google account alone is enough,
+ * and nobody can say what in the world was theirs.
  */
 export async function retired(
   { ask, secret }: WithAccounts,
