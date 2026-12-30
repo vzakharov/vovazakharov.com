@@ -12,14 +12,8 @@ import {
   settingOf,
   traits,
 } from '@/cube/entities/world';
+import { CREATURES, homeOf, staysOf, strollIn, strollOf } from '@/cube/features/creatures';
 import { equipped } from '@/cube/features/decor';
-import {
-  CREATURES,
-  homeOf,
-  staysOf,
-  strollIn,
-  strollOf,
-} from '@/cube/features/happenings';
 
 import { floorOf } from './floor';
 import { type Goer, goingOver } from './goings';

@@ -1,4 +1,5 @@
 export {
+  type Waking,
   type WakingAt,
   wakingOf,
   type WithWaking,

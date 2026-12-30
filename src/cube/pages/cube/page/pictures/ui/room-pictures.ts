@@ -12,11 +12,7 @@ import { litFrom, viewProjection } from '../../../lens';
 import { openPortalsNear, readyAhead } from '../../../maze';
 import { airAt } from '../../../mesh';
 import { createRenderer, type Stage } from '../../../painter';
-<<<<<<< HEAD
-import { worldDrawings } from '../../../paper';
 import { drawingsMade } from '../../../pinned';
-=======
->>>>>>> origin/creatures
 import {
   build,
   type Building,

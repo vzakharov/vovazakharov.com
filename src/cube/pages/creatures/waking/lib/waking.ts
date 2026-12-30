@@ -15,7 +15,7 @@ import { plantedWalls } from '@/cube/features/player';
 
 import { standAtPin } from './stand-at-pin';
 
-/** A creature as the page shows it: how the clock of its restroom runs, and the address of the cube that puts one before its drawing. */
+/** A creature as the page shows it: the `restroom` its drawing hangs in, how the clock there runs, and the address of the cube that puts one before the drawing. */
 export type Waking = Creature & PacedRoom & WithLink;
 
 export type WithWaking = { waking: Waking };
@@ -24,8 +24,10 @@ export type WakingAt = AtEpoch & WithWaking;
 
 export type WithWakings = { wakings: readonly Waking[] };
 
-export async function wakingOf(creature: Creature): Promise<Waking> {
-  const { restroom } = creature;
+export async function wakingOf(
+  creature: Creature,
+  restroom: string,
+): Promise<Waking> {
   const room = roomAt(restroom);
   const setting = settingOf(plantedWalls, traits(planted.seed), room, null);
   const clock = restroomClockIn(setting);
@@ -37,6 +39,7 @@ export async function wakingOf(creature: Creature): Promise<Waking> {
   });
   return {
     ...creature,
+    restroom,
     room,
     ...pick(clock, 'pace'),
     href: `/cube#${address}`,

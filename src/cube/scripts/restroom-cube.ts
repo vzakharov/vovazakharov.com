@@ -40,13 +40,13 @@ import {
   type WallMounted,
   whenItSays,
 } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import {
   clockHandQuads,
   pinSpotIn,
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-import { CREATURES } from '@/cube/features/happenings';
 import {
   cryAt,
   PLAY_INSTANT,

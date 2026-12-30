@@ -3,23 +3,15 @@ import { useEffect, useRef } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import type { AtEpoch } from '@/cube/shared/lib/clock';
-
 import { hourOf, left, nightsFrom, stateOf } from '../../nights';
+import type { WakingAt } from '../../waking';
 import { COPY, Place } from '../../words';
 import { ClockFace } from './clock-face';
-import { PinnedSheet, type PinnedSheetProps } from './pinned-sheet';
+import { PinnedSheet } from './pinned-sheet';
 import classes from './waking-card.module.scss';
 
-type WakingCardProps = PinnedSheetProps & AtEpoch;
-
 /** A creature's card: how things stand with it at an instant, its drawing, and the way to it. */
-export function WakingCard({
-  waking,
-  pinned,
-  drawingOf,
-  epochMs,
-}: WakingCardProps) {
+export function WakingCard({ waking, epochMs }: WakingAt) {
   const { name, whatItIs, room, pace, href } = waking;
   const cardRef = useRef<HTMLElement>(null);
   // The browser looks for what the URL names before there is any card.
@@ -71,7 +63,7 @@ export function WakingCard({
         <div className={classes['now']}>{told.now}</div>
         <div className={classes['next']}>{told.next}</div>
       </div>
-      <PinnedSheet {...{ waking, pinned, drawingOf }} />
+      <PinnedSheet {...{ waking }} />
       <Link {...{ href }}>{COPY.go}</Link>
     </article>
   );

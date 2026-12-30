@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { NOBODYS_ID } from '@/cube/shared/backend-protocol';
 import { roomKey } from '@/cube/entities/world';
-import { asDrawing, type Creature, homeOf } from '@/cube/features/happenings';
+import { asDrawing, type Creature, homeOf } from '@/cube/features/creatures';
 
 import { rolled } from './floor';
 import {

@@ -6,7 +6,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { type Altered, isPinnedThere } from '@/cube/entities/ledger';
 import { roomKey } from '@/cube/entities/world';
-import { asDrawing, homeOf, madeOf } from '@/cube/features/happenings';
+import { asDrawing, homeOf, madeOf } from '@/cube/features/creatures';
 
 import { type Floor, rolled } from './floor';
 

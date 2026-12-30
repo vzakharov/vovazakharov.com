@@ -10,7 +10,6 @@ import {
   UP,
   type Vec3,
 } from '@/cube/entities/world';
-import { CLIMBS } from '@/cube/features/creatures';
 import {
   about,
   NOTHING,

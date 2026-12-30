@@ -37,17 +37,9 @@ run lands on `creatures`, and never merges anything into `main`.
 6. **Land them**: a card for each on the cube board, `/polish`, `/pr` into
    `creatures`, `creatures` brought up to `main` again, vet, squash-merge.
 7. **Publish `creatures`** to the preview slot `.claude/skills/preview/SKILL.md`
-<<<<<<< HEAD:src/cube/features/happenings/creatures/RUNBOOK.md
    picks. Every creature's drawing hangs there by itself.
 8. **Open `/cube/creatures` on that slot**: every creature has a card there,
    `#<its name>`, with its drawing, how long until it is out and the way to it.
-=======
-   picks. That hangs there a copy of every drawing its creatures climb out of,
-   whichever world it is from.
-8. **Open `/cube/creatures` on that slot**: every creature that is there has a
-   card, `#<its name>`, with its drawing, how long until it is out and the way
-   to its restroom. One with no card has no drawing hanging in that world.
->>>>>>> origin/creatures:src/cube/features/creatures/RUNBOOK.md
 9. **Put into the pull request into `main`** what it takes to read and play
    them: the slot, and for each creature the link to its card, its drawing and
    frames of its night.

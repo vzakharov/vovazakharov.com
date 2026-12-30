@@ -12,12 +12,8 @@ import {
   settingOf,
   traits,
 } from '@/cube/entities/world';
-import { CLIMBS, CREATURES } from '@/cube/features/creatures';
+import { CREATURES } from '@/cube/features/creatures';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
-<<<<<<< HEAD
-import { CREATURES } from '@/cube/features/happenings';
-=======
->>>>>>> origin/creatures
 
 import type { NightScene } from '../../../scene';
 import { CAT_PENS, MUG_PENS } from '../../figure';

@@ -10,17 +10,13 @@ import {
   stepped,
   STEPS,
 } from '@/cube/entities/world';
-import { madeOf, outingOf } from '@/cube/features/creatures';
+import { type Creature, madeOf, outingOf } from '@/cube/features/creatures';
 import {
   pinnedFacets,
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
-<<<<<<< HEAD
-import { type Creature, madeOf, outingOf } from '@/cube/features/happenings';
-=======
 import { awayNote, type WithDrawingOf } from '@/cube/features/paper';
->>>>>>> origin/creatures
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';

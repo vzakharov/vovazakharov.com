@@ -1,9 +1,4 @@
 import type { Entry, Hung } from '@/cube/shared/backend-protocol';
-<<<<<<< HEAD
-=======
-import { isPinnedThere } from '@/cube/entities/ledger';
-import type { Creature } from '@/cube/features/creatures';
->>>>>>> origin/creatures
 
 /**
  * The drawings of a ledger's `entries` that nothing climbs out of and nobody has

@@ -18,10 +18,6 @@ import {
   ENTRIES,
   LEDGER_PATH,
 } from '@/cube/shared/backend-protocol';
-<<<<<<< HEAD
-=======
-import { CREATURES } from '@/cube/features/creatures';
->>>>>>> origin/creatures
 
 import { waitingIn } from './lib/drawings-waiting';
 import { drawnFile } from './lib/drawn-file';

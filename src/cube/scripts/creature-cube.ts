@@ -34,12 +34,8 @@ import {
   traits,
   whenItSays,
 } from '@/cube/entities/world';
-import { CREATURES } from '@/cube/features/creatures';
+import { asDrawing, CREATURES, homeOf } from '@/cube/features/creatures';
 import { furnish, pinSpotIn, restroomClockIn } from '@/cube/features/decor';
-<<<<<<< HEAD
-import { asDrawing, CREATURES, homeOf } from '@/cube/features/happenings';
-=======
->>>>>>> origin/creatures
 import {
   creaturesOut,
   PLAY_INSTANT,

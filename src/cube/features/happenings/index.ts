@@ -17,27 +17,6 @@ export {
   type WithBeing,
 } from './being';
 export {
-<<<<<<< HEAD
-  asDrawing,
-  type Climbing,
-  type Creature,
-  CREATURES,
-  homeOf,
-  madeOf,
-  type NightOut,
-  type Outing,
-  outingOf,
-  type Stay,
-  stayAt,
-  staysOf,
-  type StrollAsked,
-  strollIn,
-  strollOf,
-  type Visit,
-} from './creatures';
-export {
-=======
->>>>>>> origin/creatures
   type Afoot,
   type Gait,
   IDLING,

@@ -25,8 +25,8 @@ import {
   roomKey,
   type SignMount,
 } from '@/cube/entities/world';
+import type { Creature } from '@/cube/features/creatures';
 import {
-  type Creature,
   mannequinIn,
   SHOWER_FLOOR,
   showerIn,

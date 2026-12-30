@@ -26,7 +26,7 @@ import {
   taxOf,
   traits,
 } from '@/cube/entities/world';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
