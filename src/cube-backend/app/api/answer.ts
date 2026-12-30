@@ -9,10 +9,7 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
-<<<<<<< HEAD
   FORGET_PATH,
-=======
->>>>>>> origin/main
   forgetRequestSchema,
   GOOGLE_PATH,
   googleRequestSchema,
@@ -20,13 +17,9 @@ import {
   type Refusal,
   type refusalSchema,
   RESET_PATH,
-<<<<<<< HEAD
   SESSION_PATH,
   sessionRequestSchema,
   type sessionSchema,
-=======
-  sessionRequestSchema,
->>>>>>> origin/main
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
