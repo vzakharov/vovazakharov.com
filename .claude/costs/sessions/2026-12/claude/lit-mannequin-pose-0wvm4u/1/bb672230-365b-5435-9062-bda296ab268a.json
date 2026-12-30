@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 153,
-    "cacheWrite5mTokens": 375490,
-    "cacheWrite1hTokens": 277602,
-    "cacheReadTokens": 16269376,
-    "outputTokens": 62709,
-    "thinkingTokens": 19022,
-    "responses": 78,
-    "costUsd": 8.606933199999999
+    "inputTokens": 165,
+    "cacheWrite5mTokens": 380354,
+    "cacheWrite1hTokens": 378100,
+    "cacheReadTokens": 17498277,
+    "outputTokens": 68225,
+    "thinkingTokens": 20136,
+    "responses": 85,
+    "costUsd": 9.791385399999998
   },
   "estimate": {
     "at": "2026-12-30T10:19:57.520Z",
@@ -49,48 +49,81 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/merge claude/cube-things-will-break-hb6eka",
   "prs": [
-    349
+    349,
+    366
   ],
   "url": "https://claude.ai/code/session_01WLCYzz3M6YUTYYxhYVMTGs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:46:43.495Z",
-  "lastResponseAt": "2026-12-30T10:22:17.606Z",
+  "lastResponseAt": "2026-12-30T10:23:36.450Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 108,
+    "inputTokens": 115,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 277602,
-    "cacheReadTokens": 13316013,
-    "outputTokens": 40317,
-    "thinkingTokens": 9183,
-    "responses": 55,
-    "costUsd": 5.690790600000001
+    "cacheWrite1hTokens": 378100,
+    "cacheReadTokens": 14021068,
+    "outputTokens": 43870,
+    "thinkingTokens": 10012,
+    "responses": 59,
+    "costUsd": 6.7068736000000015
   },
   "subagents": {
-    "inputTokens": 45,
-    "cacheWrite5mTokens": 375490,
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 380354,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2953363,
-    "outputTokens": 22392,
-    "thinkingTokens": 9839,
-    "responses": 23,
-    "costUsd": 2.9161426
+    "cacheReadTokens": 3477209,
+    "outputTokens": 24355,
+    "thinkingTokens": 10124,
+    "responses": 26,
+    "costUsd": 3.0845118
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 153,
-      "cacheWrite5mTokens": 375490,
-      "cacheWrite1hTokens": 277602,
-      "cacheReadTokens": 16269376,
-      "outputTokens": 62709,
-      "thinkingTokens": 19022,
-      "responses": 78,
-      "costUsd": 8.606933199999999
+      "inputTokens": 165,
+      "cacheWrite5mTokens": 380354,
+      "cacheWrite1hTokens": 378100,
+      "cacheReadTokens": 17498277,
+      "outputTokens": 68225,
+      "thinkingTokens": 20136,
+      "responses": 85,
+      "costUsd": 9.791385399999998
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T10:23:10.050Z",
+      "trigger": "auto",
+      "compactedFrom": 348872,
+      "summaryChars": 13949,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/lit-mannequin-pose-0wvm4u/squash-message.md",
+        "endedAt": "2026-12-30T10:23:31.814Z",
+        "contextTokens": 163940,
+        "spend": {
+          "inputTokens": 3,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 95148,
+          "cacheReadTokens": 203567,
+          "outputTokens": 1975,
+          "thinkingTokens": 407,
+          "responses": 2,
+          "costUsd": 0.8414094000000001
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 23747,
+        "estimatedUsd": 0.19450919999999997
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 76,
@@ -106,6 +139,6 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".ts": 38
+    ".ts": 28
   }
 }
