@@ -84,8 +84,8 @@ wildcard survives the change untouched.
 ### Which host holds the zone
 
 **Ask the nameservers, not the registrar.** The domains are registered at
-Porkbun, but one whose nameservers are elsewhere is answered from there, and a
-record written at Porkbun is then one nobody reads:
+Porkbun, but nobody reads a record written there for one whose nameservers are
+elsewhere:
 
 ```bash
 curl -sS -H 'accept: application/dns-json' \
@@ -95,8 +95,7 @@ curl -sS -H 'accept: application/dns-json' \
 For a subdomain, ask about the registered domain above it.
 
 - **`*.ns.porkbun.com`** — § "On Porkbun".
-- **`*.ns.cloudflare.com`** — § "On Cloudflare". `vovazakharov.com` is there,
-  and with it every subdomain, the preview slots' included.
+- **`*.ns.cloudflare.com`** — § "On Cloudflare".
 - **Anything else** — § "Where the host is out of reach".
 
 ### On Porkbun
@@ -133,8 +132,8 @@ says whether the call worked.
 
 ### On Cloudflare
 
-A session's Cloudflare credential may list a zone and still not reach its
-records, so read them before planning to write any:
+The session's proxy adds the credential, so the calls carry none. It may list a
+zone and still not reach its records, so read them before planning to write any:
 
 ```bash
 zone=$(curl -sS 'https://api.cloudflare.com/client/v4/zones?name=<domain>' |
@@ -143,11 +142,11 @@ curl -sS "https://api.cloudflare.com/client/v4/zones/$zone/dns_records" |
   jq '.errors, .result'
 ```
 
-Error `10000`, `Authentication error`, is a token without the DNS permission:
-the next section's route, in Cloudflare's dashboard. **Every record at GitHub's
-addresses is "DNS only"**, `"proxied": false` in the API, where the dashboard
-offers proxied by default: a proxied name answers with Cloudflare's addresses,
-and GitHub gives it no certificate.
+Error `10000`, `Authentication error`, means the credential lacks the DNS
+permission, so the records go the next section's way, through Cloudflare's
+dashboard. **Every record this step writes is "DNS only"**, `"proxied": false`
+in the API, though the dashboard offers proxied by default: a proxied name
+answers with Cloudflare's addresses, and GitHub gives it no certificate.
 
 ### Where the host is out of reach
 
@@ -155,7 +154,7 @@ Hand the table over and say which records to delete. The operator does it at the
 DNS host, named in the ask, and nothing else in this skill proceeds until they
 report back.
 
-### Verify from here, on either route
+### Verify from here, whichever host
 
 **There is no `dig` or `nslookup` in the container**, and `dig +short` missing
 returns empty rather than failing, which reads exactly like "DNS not set":
