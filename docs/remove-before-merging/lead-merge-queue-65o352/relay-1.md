@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 17:27 UTC on 2026-12-30.
+State checked at 17:51 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -90,7 +90,7 @@ each session when its turn comes, and spots collisions early.
 - **The join, for #363 after a rebase of `creatures`**: a commit with the new
   `creatures` tree and two parents, the old `creatures` head that #363 already
   contains and the new one, merged into #363. It gave 15 conflicts instead of
-  76, with no force-push. The old head to use next time is `6ff8796d2`.
+  76, with no force-push. The old head to use next time is `f95066606`.
 - **#334 went first**, since its session was out of reach and catching up again
   would have cost it more than it costs #365.
 - **The lead does the merges Vova asked it for**, rather than passing the word on
@@ -120,11 +120,11 @@ and Suite are green.
   seconds, scores of any length kept — draft, being finalized, clean on `main`.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
-- **#357** `creatures` → `main` — draft, `6ff8796d2`; its session was told to run
-  the rename script, rebase onto `d68d070a1`, vet and report. Creatures preview
+- **#357** `creatures` → `main` — draft, `f95066606`, rebased onto `d68d070a1`,
+  vet green, clean with #367; its `drawing` rehearsal is still playing. Creatures preview
   feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
-- **#363** cubons → `creatures` — adding its board cards, then waits for the
-  rebased `creatures`. Cubons build and questions,
+- **#363** cubons → `creatures` — board cards in; told to run the rename script,
+  join `f95066606` over `6ff8796d2`, vet and attest. Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
@@ -138,13 +138,17 @@ and Suite are green.
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. It has asked Vova whether to
   put the fix on a branch from `main` and open a draft PR.
-- **#364's session**, Cube follow-ups, `session_01WLCYzxKfonDWahpCEk1tg5`, may
-  start on the account rules now that #334 is in.
+- **#369** account rules into their entity — draft, moves code only, after #363;
+  the same session times the slow `attack` rehearsal. Cube: account rules into
+  their entity, and the slow attack rehearsal,
+  `session_01WLCZ113SaQ32mPgWeL9frh`.
+- **#368** plan for live talk — draft, waits for Vova's go-ahead; talk is on the R
+  key, since cubons hold C. Mic through Cube Voice,
+  `session_01WLCZ11MG8VrpwUMPETiGBC`. Goes after #357, #363, #361 and #362.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
-`session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question; Mic
-through Cube Voice, `session_01WLCZ11MG8VrpwUMPETiGBC`, is an experiment.
-Archived: Cube one contract.
+`session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
+Archived: Cube one contract; Cube follow-ups.
 
 **The cube board's copy on this account**:
 https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
@@ -182,8 +186,9 @@ Nothing of this session's is running but the board's own comment wake.
   `index.html` and only the changed images.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#367** → merge with `/merge #367` once attested and Vova has said so.
-- **`creatures` rebased and reported** → tell Cubons build and questions to join
-  again; the old head to use is `6ff8796d2`.
+- **#357** → its session finalizes once `drawing` passes; the merge needs Vova's
+  word. Should `creatures` be rebased again, the old head for #363 is
+  `f95066606`.
 - **The lighting fix**, once it has a finalized PR → to the front of the queue.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
   script applies to both at their turn.
