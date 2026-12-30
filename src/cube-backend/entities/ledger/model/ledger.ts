@@ -16,13 +16,17 @@ import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import {
+  DAILY_GIFT,
   DEATH,
   type Death,
   doerOf,
   type Drawing,
   ENTRY,
   type Entry,
+  FIRST_GIFT,
   type Gift,
+  GIFT_DAYS,
+  GIFTED_TO,
   type Hung,
   LOCATION,
   POCKET_PREFIX,
@@ -40,14 +44,8 @@ import { SESSION_MS } from '@/cube-backend/shared/session';
 
 import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
 
-/** What a player is given on the first day ever, and on a later one. */
-const FIRST_GIFT = 400;
-const DAILY_GIFT = 100;
-/** The most a gift may leave a player with: short of any room above floor 10. */
-const GIFTED_TO = 400;
-/** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
+/** A player is given that many gifts at most in any `GIFT_DAYS` days. */
 const GIFTS = 15;
-const GIFT_DAYS = 30;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

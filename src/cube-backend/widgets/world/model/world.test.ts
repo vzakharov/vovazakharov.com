@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Asked } from '@/cube/shared/backend-protocol';
+import { type Asked, FIRST_GIFT } from '@/cube/shared/backend-protocol';
 import { BOX_IN_MATCHES, priceOf, taxOf } from '@/cube/entities/world';
 
 import {
   BOX_OF_TWO,
   deathIn,
   DEEP,
-  FIRST_GIFT,
   idOf,
   light,
   LOT,

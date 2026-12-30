@@ -176,8 +176,8 @@
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
-    "short": "Not enough cubles. You get 100 on every day you come by with 300 or less.",
-    "nobody": "Buying takes cubles. Sign in, and you get 400 to start with.",
+    "short": "Not enough cubles. You get {daily} on every day you come by with {most} or less.",
+    "nobody": "Buying takes cubles. Sign in, and you get {first} to start with.",
     "close": "Close",
     "signIn": "Sign in"
   },
@@ -189,7 +189,7 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, and with it you can change the game’s world for good: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get 400 to start with, and 100 more on every day you come by with 300 or less.",
+      "Signing in with Google gives you an account, and with it you can change the game’s world for good: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get {first} to start with, and {daily} more on every day you come by with {most} or less.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",

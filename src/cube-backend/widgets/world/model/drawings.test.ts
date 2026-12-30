@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Inked } from '@/cube/shared/backend-protocol';
+import { FIRST_GIFT, type Inked } from '@/cube/shared/backend-protocol';
 import { priceOf, type Room, roomKey } from '@/cube/entities/world';
 
 import { WIRE_S } from '@/cube-backend/features/orders/index.test-only';
@@ -26,7 +26,7 @@ import {
   restroom,
   SHEET,
 } from './drawings.test-kit';
-import { DEEP, FIRST_GIFT, standing } from './world.test-kit';
+import { DEEP, standing } from './world.test-kit';
 
 describe('picking a sheet up', () => {
   it('takes it from the room for everybody, and puts it in the hand that paid', async () => {

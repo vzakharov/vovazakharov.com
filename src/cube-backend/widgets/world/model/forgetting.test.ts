@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { pocketOwnerOf } from '@/cube/shared/backend-protocol';
+import { FIRST_GIFT, pocketOwnerOf } from '@/cube/shared/backend-protocol';
 import { roomKey } from '@/cube/entities/world';
 
 import {
@@ -9,7 +9,6 @@ import {
   burning,
   deathIn,
   DEEP,
-  FIRST_GIFT,
   idOf,
   living,
   LOT,

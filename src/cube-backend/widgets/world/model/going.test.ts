@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
+import { FIRST_GIFT } from '@/cube/shared/backend-protocol';
 import { type Room, taxOf } from '@/cube/entities/world';
 
 import type { Beings } from '@/cube-backend/features/beings';
@@ -9,7 +10,6 @@ import {
   burns,
   deathIn,
   DEEP,
-  FIRST_GIFT,
   IDLE,
   idOf,
   living,

@@ -18,6 +18,7 @@ import {
 import {
   ARCADE_KEY,
   type Denial,
+  FIRST_GIFT,
   LONGEST_PLAY,
   SCORE_PRICE,
   thingOf,
@@ -27,7 +28,6 @@ import { roomKey } from '@/cube/entities/world';
 import {
   deathIn,
   DEEP,
-  FIRST_GIFT,
   idOf,
   ownerOf,
   type Page,

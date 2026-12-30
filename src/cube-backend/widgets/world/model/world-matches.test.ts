@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  FIRST_GIFT,
   MATCH_BURNS_FOR,
   MATCHBOX_HOLDS,
 } from '@/cube/shared/backend-protocol';
@@ -18,7 +19,6 @@ import {
   BOX,
   BOX_OF_TWO,
   DEEP,
-  FIRST_GIFT,
   idOf,
   light,
   mannequinOn,

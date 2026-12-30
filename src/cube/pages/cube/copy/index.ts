@@ -1,1 +1,1 @@
-export { default as COPY } from './config/messages/en.json';
+export { COPY } from './config/i18n';
