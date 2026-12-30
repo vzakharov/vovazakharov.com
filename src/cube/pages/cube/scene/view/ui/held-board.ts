@@ -2,7 +2,7 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { type Facet, looseKey, sheetBack } from '@/cube/entities/world';
-import { drawInk, drawSheet, drawSheetBack } from '@/cube/features/paper';
+import { drawInkedSheet, drawSheetBack } from '@/cube/features/paper';
 
 import type { Boards } from '../../../mesh';
 import type { Stage } from '../../../painter';
@@ -47,8 +47,7 @@ export function heldOn(stage: Stage) {
       {
         id: `held/${name}/${String(changes)}`,
         image: painted((context, sized) => {
-          drawSheet(context, sized, name);
-          drawInk(context, drawing, sized);
+          drawInkedSheet(context, sized, name, drawing);
         }),
         scenery: held(facets),
       },

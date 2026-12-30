@@ -36,6 +36,8 @@ export {
   type Papered,
   plantedHoled,
   plantedHoledOf,
+  plantedSetting,
+  plantedTraits,
   plantedWalls,
   type Player,
   type Said,

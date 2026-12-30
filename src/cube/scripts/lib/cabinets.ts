@@ -1,20 +1,9 @@
 /** Where the arcade machines stand, and a body before one, for the scripts that go up to them. */
 import { themeOf } from '@/cube/entities/theme';
-import {
-  maze,
-  mazeDoored,
-  planted,
-  type Pose,
-  type Room,
-  settingOf,
-  traits,
-} from '@/cube/entities/world';
+import type { Pose, Room } from '@/cube/entities/world';
 import { type Cabinet, equipped } from '@/cube/features/decor';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedSetting } from '@/cube/features/player';
 import { centreOf, seatAt, takenFrom } from '@/cube/pages/cube/index.node-safe';
-
-const walls = mazeDoored(maze(planted));
-const rolled = traits(planted.seed);
 
 /** How far before a glass a body stands to look at it, in room sides. */
 export const BEFORE_GLASS = 0.34;
@@ -29,7 +18,7 @@ function* cabinetsByRoom(n: number): Generator<readonly Cabinet[]> {
   for (let at = 0n; at < across * across; at += 1n) {
     const [x, y] = [(side - across) / 2n + (at % across), at / across];
     const room: Room = { n, x, y: (side - across) / 2n + y };
-    const setting = settingOf(walls, rolled, room, null);
+    const setting = plantedSetting(room);
     yield equipped(setting, themeOf(n)).cabinets;
   }
 }

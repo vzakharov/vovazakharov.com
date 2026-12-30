@@ -12,10 +12,13 @@ import {
   type Room,
   roomKey,
   type Setting,
-  settingOf,
   type Whereabouts,
 } from '@/cube/entities/world';
-import { type Cue, plantedWalls } from '@/cube/features/player';
+import {
+  type Cue,
+  plantedSetting,
+  plantedTraits,
+} from '@/cube/features/player';
 import {
   BEACH,
   bearingOf,
@@ -36,7 +39,6 @@ import {
 } from '@/cube/features/voice';
 
 import { FIRST_ROOM } from '../../../lens';
-import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, showersNear } from '../../../others';
 import { criesHeard, cryingNear } from '../../../pinned';
 import type { Heard } from '../../../room';
@@ -130,8 +132,7 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
 }
 
 /** `room` as it stands, but for its hole, which neither a shower nor a phone asks for. */
-const settingAt = (room: Room): Setting =>
-  settingOf(plantedWalls, rolledTraits, room, null);
+const settingAt = (room: Room): Setting => plantedSetting(room);
 
 /**
  * The cube's ear for `canvas`: silent until the first press on it or key
@@ -182,7 +183,7 @@ export function hear(
 
   const say = (moment: Moment, at: Whereabouts): void => {
     const { n, x, y } = isOutside(at) ? FIRST_ROOM : at;
-    const { grain } = rolledTraits.room.at({ n, x, y });
+    const { grain } = plantedTraits.room.at({ n, x, y });
     const line = lineFor(moment, n, grain);
     scape.play(utter(line, voiceOf('visitor', n), VOICE_RATE), VOICE_RATE);
   };

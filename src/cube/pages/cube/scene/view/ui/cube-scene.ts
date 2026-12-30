@@ -4,6 +4,7 @@ import { asError } from '@/kernel/shared/lib/error-class';
 import { heldTiming, pacedLoop } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
+import { fitCanvas } from '@/cube/shared/lib/fit-canvas';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import type { Emptied } from '@/cube/entities/ledger';
 import {
@@ -49,7 +50,7 @@ import {
   performedOn,
   type Played,
 } from '../../../room';
-import { fitCanvas, isCovered } from '../../../screen';
+import { isCovered } from '../../../screen';
 import type { InsideSet, SheetInHands } from '../../../start';
 import type { CubeOptions, CubeScene, OutsideEye } from '../../contract';
 import { keyedQuality } from '../../quality';

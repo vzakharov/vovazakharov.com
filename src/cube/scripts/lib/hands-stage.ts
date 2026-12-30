@@ -12,9 +12,13 @@ import {
 } from '@/cube/entities/world';
 import { findIn, lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
-import { EYE_HEIGHT, labelWelcome } from '@/cube/features/player';
+import {
+  EYE_HEIGHT,
+  labelWelcome,
+  plantedTraits,
+} from '@/cube/features/player';
 
-import { roomTraits, SEARCHED_FROM, settingsOn } from './planted-rooms';
+import { SEARCHED_FROM, settingsOn } from './planted-rooms';
 
 /** How many rooms a side a floor is searched over, at most. */
 const SEARCHED = 60;
@@ -93,7 +97,7 @@ export function mannequinOn(n: number) {
 /** A room of floor `n` whose lamps are dead, like those of every room it opens to. */
 export function unlitOn(n: number): Room {
   const isUnlit = (room: Room) =>
-    roomTraits.room.at(room).lamp < themeOf(n).dark;
+    plantedTraits.room.at(room).lamp < themeOf(n).dark;
   for (const { room, closed } of settingsOn(n, SEARCHED)) {
     const { x, y } = room;
     const beside = [

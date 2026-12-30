@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import {
-  CUBE_BACKEND,
-  ENTRIES,
-  LEDGER_PATH,
-  overlaid,
-} from '@/cube/shared/backend-protocol';
+import { ENTRIES, LEDGER_PATH, overlaid } from '@/cube/shared/backend-protocol';
+import { asked } from '@/cube/shared/lib/asked';
 import { type Altered, alteredBy } from '@/cube/entities/ledger';
 
 /** How often the world is asked again, in ms. */
@@ -16,10 +12,8 @@ export type Hanging = Altered['drawings'] | 'unreachable';
 
 /** What hangs in the world now; null while it is out of reach. */
 async function hangingNow(): Promise<Altered['drawings'] | null> {
-  const answer = await fetch(`${CUBE_BACKEND}${LEDGER_PATH}`).catch(() => null);
-  if (answer?.ok !== true) return null;
-  const entries = ENTRIES.parse(await answer.json());
-  return alteredBy(overlaid(new Map(), entries)).drawings;
+  const entries = await asked(LEDGER_PATH, ENTRIES);
+  return entries && alteredBy(overlaid(new Map(), entries)).drawings;
 }
 
 /** What hangs in the world, kept up to date; null until it is first known. An answer that makes no sense throws. */

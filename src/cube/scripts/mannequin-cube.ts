@@ -29,10 +29,10 @@ import {
   POSE_HELD,
   type StoodIn,
 } from '@/cube/features/happenings';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedSetting } from '@/cube/features/player';
 
 import { type Timed, withCubePage } from './lib/cube-page';
-import { plantedSetting, rolledMaze, SEARCHED_FROM } from './lib/planted-rooms';
+import { rolledMaze, SEARCHED_FROM } from './lib/planted-rooms';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';

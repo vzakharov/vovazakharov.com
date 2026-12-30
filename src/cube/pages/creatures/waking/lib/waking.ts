@@ -2,16 +2,10 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithLink } from '@/kernel/shared/typings';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import {
-  encodeAddress,
-  planted,
-  roomAt,
-  settingOf,
-  traits,
-} from '@/cube/entities/world';
+import { encodeAddress, planted, roomAt } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
 import { type PacedRoom, restroomClockIn } from '@/cube/features/decor';
-import { plantedWalls } from '@/cube/features/player';
+import { plantedSetting } from '@/cube/features/player';
 
 import { standAtPin } from './stand-at-pin';
 
@@ -27,7 +21,7 @@ export type WithWakings = { wakings: readonly Waking[] };
 export async function wakingOf(creature: Creature): Promise<Waking> {
   const { restroom } = creature;
   const room = roomAt(restroom);
-  const setting = settingOf(plantedWalls, traits(planted.seed), room, null);
+  const setting = plantedSetting(room);
   const clock = restroomClockIn(setting);
   if (clock === null) throw new Error(`${restroom} is no restroom`);
   const address = await encodeAddress(planted, {

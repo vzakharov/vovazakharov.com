@@ -30,15 +30,12 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
   type InRoom,
   maze,
-  mazeDoored,
   planted,
   type Pose,
   type Restroom,
   restroomsFrom,
   type Room,
   roomKey,
-  settingOf,
-  traits,
   type WallMounted,
   whenItSays,
 } from '@/cube/entities/world';
@@ -48,7 +45,7 @@ import {
   type RestroomClock,
   restroomClockIn,
 } from '@/cube/features/decor';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedSetting } from '@/cube/features/player';
 import {
   cryAt,
   firstOf,
@@ -81,8 +78,6 @@ const WIDE = Number(flag('wide') ?? VIEWPORT.width);
 const STRIP = { frames: 12, columns: 4 };
 
 const rolled = maze(planted);
-const walls = mazeDoored(rolled);
-const traitsHere = traits(planted.seed);
 
 /**
  * The middle of `restroom`'s doorway in its room's frame and the way in from
@@ -152,7 +147,7 @@ function placeOf(clock: RestroomClock): WallMounted {
 
 /** The clock of the restroom `room`, seen from `out` room sides before it when it says it is `oclock`. */
 function clockAt(room: Room, oclock: number, out: number): SheetFrame {
-  const clock = restroomClockIn(settingOf(walls, traitsHere, room, null));
+  const clock = restroomClockIn(plantedSetting(room));
   if (clock === null) throw new Error(`${roomKey(room)} is no restroom`);
   const place = placeOf(clock);
   return {
@@ -168,7 +163,7 @@ function viewsOf(
 ): Readonly<Record<string, readonly SheetFrame[]>> {
   const { room, door } = restroom;
   const entrance = entranceOf(restroom);
-  const setting = settingOf(walls, traitsHere, room, null);
+  const setting = plantedSetting(room);
   const [pin, clock] = [pinSpotIn(setting), restroomClockIn(setting)];
   if (pin === null || clock === null)
     throw new Error(`${roomKey(room)} is no restroom`);
