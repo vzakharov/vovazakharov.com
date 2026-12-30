@@ -73,10 +73,11 @@ items:
     text: 'One player to a machine. Whoever stands near sees and hears the game a moment behind. Nobody sends them a picture: their browser plays the same game with the same presses'
   - id: arcade-scores
     type: sticky
-    updated: [2026-12-25T19:00:13.000Z, agent:cube]
+    updated: [2026-12-30T17:21:31.000Z, agent:cube]
+    fresh: true
     box: [16344, 8440, 380, green]
     icon: 🏆
-    text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays your whole game over before it believes you. Every table starts empty, and only real players’ names go on it'
+    text: 'Playing is free. A place on the machine’s table costs 9 cubles, and the server plays along from your first coin, so it knows your score before you ask. It used to give up on games over an hour, which was hard on whoever was best at them. Every table starts empty, and only real players’ names go on it'
   - id: arcade-english
     type: sticky
     updated: [2026-12-25T19:00:14.000Z, agent:cube]
