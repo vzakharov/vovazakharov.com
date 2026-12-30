@@ -7,8 +7,8 @@ import type { WithOptionalChildren } from '@/kernel/shared/typings';
 
 import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
+import { roomLeft, type WithDrawing } from '@/cube/features/paper';
 
-import { roomLeft, type WithDrawing } from '../../../paper';
 import { cover } from '../../../screen';
 import { JotterPens, type WithNamedPens } from '../../pens';
 import type { Going, SheetShown } from '../../sheets';

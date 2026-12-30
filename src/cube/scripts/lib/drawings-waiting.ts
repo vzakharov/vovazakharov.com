@@ -1,6 +1,6 @@
 import type { Entry, Hung } from '@/cube/shared/backend-protocol';
 import { isPinnedThere } from '@/cube/entities/ledger';
-import type { Creature } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
 
 /**
  * What a run that makes creatures has to see to in `world`, whose ledger

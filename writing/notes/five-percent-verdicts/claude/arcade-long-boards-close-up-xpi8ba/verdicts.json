@@ -1,0 +1,17 @@
+{
+  "pr": 359,
+  "verdicts": [
+    {
+      "comment": 5094315044,
+      "about": "leave LANGUAGE_VERSION at 1.1, since browsers keep no card's words",
+      "verdict": 1,
+      "why": "A plain yes, taken whole: the version stays at 1.1, and the rule in version.ts no longer asks for a new minor part when only a card's words change."
+    },
+    {
+      "comment": 5094315050,
+      "about": "draw a long board's corner map at two dots a cell",
+      "verdict": 0,
+      "why": "A plain no, with no reason given, to a choice put to the operator as a matter of taste: easier to read, but more of the screen taken."
+    }
+  ]
+}

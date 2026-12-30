@@ -15,11 +15,14 @@ import {
   type PinSpot,
   type RestroomClock,
 } from '@/cube/features/decor';
+<<<<<<< HEAD
 import { madeOf, outingOf } from '@/cube/features/happenings';
+=======
+import { awayNote, type WithDrawingOf } from '@/cube/features/paper';
+>>>>>>> origin/main
 
 import type { Lamplit } from '../../lens';
 import type { HungBoards, Scenery } from '../../mesh';
-import { awayNote, type DrawingOf } from '../../paper';
 import {
   bulgeAt,
   lampsLeft,
@@ -50,7 +53,7 @@ type PinnedUp = HungBoards & Lamplit & { shownIn: readonly string[] };
 const NONE_PINNED: PinnedUp = { key: '', boards: [], shownIn: [], lamps: null };
 
 /** An instant of a world: what players have done to it, and the drawings hung there. */
-type Hung = AtEpoch & InWorld & { drawingOf: DrawingOf };
+type Hung = AtEpoch & InWorld & WithDrawingOf;
 
 /** The sheet `up` as its creature leaves it: blank paper, its lines on it in the frames it is left or come back to in. */
 const leftBy = ({ id, sheet }: Up): SheetUp => ({

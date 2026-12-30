@@ -5,7 +5,7 @@
  */
 
 export { bulgeAt } from './lib/bulge';
-export { cryAt, STIRS_BEFORE } from './lib/cry';
+export { cryAt } from './lib/cry';
 export { cryingNear } from './lib/crying-near';
 export { lampsLeft } from './lib/lamps';
 export { leavingAt, leftId, stillOn } from './lib/leaving';

@@ -12,8 +12,8 @@ import {
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { drawnWhen, type Pinned } from '@/cube/entities/ledger';
 import type { RestroomPace } from '@/cube/entities/world';
+import { placesOf } from '@/cube/features/paper';
 
-import { placesOf } from '../../paper';
 import { stirAt, strainingAt } from './cry';
 
 /** For how long a frame of a drawing's twitching stays, in ms. */

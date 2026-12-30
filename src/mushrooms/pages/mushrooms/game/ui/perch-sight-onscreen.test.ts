@@ -38,6 +38,7 @@ import {
   SPROUT_MS,
   VIEWPORTS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 import {
   airAlofts,
   onscreenOf,
@@ -246,13 +247,8 @@ function isSameSeat(a: ShelterSeat, b: ShelterSeat): boolean {
   return a.id === b.id && a.seat === b.seat;
 }
 
-/** The screens the shelters are judged on: the widest and the narrowest the game is played on most. */
-const SHELTER_SCREENS = VIEWPORTS.filter(
-  ([name]) => name === 'tablet' || name === 'phone',
-);
-
 describe('the shelters', () => {
-  for (const [name, width, height] of SHELTER_SCREENS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`sit under the domes in reach drawn as wide as a butterfly, two to most, placed over its foot, on a ${name} screen`, () => {
       const stand = opened(3, width, height, true);
       const { layout, mushrooms } = stand;

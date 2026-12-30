@@ -19,8 +19,9 @@ import {
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 import { planted, type Setting } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
-import { CREATURES, SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
+import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { TENDING } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
