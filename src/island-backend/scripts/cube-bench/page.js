@@ -5,7 +5,7 @@
   // Gone before React compares the page with what it expects of it.
   document.currentScript.remove();
   const { poses, frames, longestMs } = globalThis.__plan;
-  const bench = { scene: [], ends: [], errors: [], grab: null, timed: false, info: '' };
+  const bench = { scene: [], ends: [], errors: [], owners: [], doing: 'loading', grab: null, timed: false, info: '' };
 
   const tell = (path, body) => fetch(path, { method: 'POST', body });
   const say = (what) => tell('/told', JSON.stringify(what));
@@ -35,7 +35,8 @@
         }))
       : [];
     // The page opens a second device, for the pictures of its rooms.
-    const own = { device, slots, canvas: null };
+    const own = { device, slots, canvas: null, submits: 0, scenes: 0 };
+    bench.owners.push(own);
     owners.set(device.queue, own);
     const encoder = device.createCommandEncoder;
     device.createCommandEncoder = (...given) => {
@@ -97,6 +98,8 @@
     const own = owners.get(this);
     const isScene = list.some((buffer) => scenes.has(buffer));
     submit.call(this, list);
+    own.submits += 1;
+    if (isScene) own.scenes += 1;
     for (const buffer of list) {
       const slot = reads.get(buffer);
       if (!slot) continue;
@@ -126,6 +129,27 @@
     }
   };
 
+  // Two frames on their way to the screen at most. Nothing else holds the page
+  // back where the browser waits for no display, and what is timed or pictured
+  // would be a frame asked for long before.
+  const frame = globalThis.requestAnimationFrame.bind(globalThis);
+  const dropped = new Set();
+  let asked = 0;
+  let last = Promise.resolve();
+  let before = last;
+  globalThis.requestAnimationFrame = (callback) => {
+    const id = ++asked;
+    frame(async () => {
+      await before;
+      if (dropped.delete(id)) return;
+      callback(performance.now());
+      before = last;
+      last = Promise.all(bench.owners.map(({ device }) => device.queue.onSubmittedWorkDone())).catch(() => {});
+    });
+    return id;
+  };
+  globalThis.cancelAnimationFrame = (id) => dropped.add(id);
+
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const until = async (isTrue, ms, what) => {
     const from = performance.now();
@@ -134,6 +158,14 @@
       await sleep(50);
     }
   };
+
+  // What a page that got stuck was doing.
+  const { beatMs } = globalThis.__plan;
+  if (beatMs)
+    setInterval(() => {
+      const devices = bench.owners.map(({ submits, scenes, slots }) => [submits, scenes, slots.length]);
+      say({ beat: bench.doing, devices, timed: bench.scene.length, errors: bench.errors.slice(0, 3) });
+    }, beatMs);
 
   const run = async () => {
     await until(() => typeof globalThis.__cubePlay?.ready === 'function', 120_000, 'the page');
@@ -150,8 +182,10 @@
     const play = globalThis.__cubePlay;
     for (const [index, { n, middle, yaw }] of poses.entries()) {
       const x = BigInt(middle);
+      bench.doing = `pose ${index}`;
       await play.setPose({ n, x, y: x, u: 0.3, v: 0.35, eyeAbove: globalThis.__plan.eye, scale: 1, yaw, elevation: -0.1 });
-      await sleep(400);
+      bench.doing = `timing ${index}`;
+      await sleep(globalThis.__plan.settleMs);
       bench.scene.length = 0;
       bench.ends.length = 0;
       const from = performance.now();
@@ -170,6 +204,7 @@
         errors: bench.errors.splice(0),
       });
       if (globalThis.__plan.pictures) {
+        bench.doing = `picture ${index}`;
         const shot = await Promise.race([new Promise((resolve) => (bench.grab = resolve)), sleep(globalThis.__plan.patienceMs)]);
         if (shot) {
           const { width, height, row, format, pixels } = shot;

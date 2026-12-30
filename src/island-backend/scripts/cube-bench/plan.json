@@ -6,6 +6,10 @@
   "frames": 150,
   "longestMs": 2500,
   "patienceMs": 20000,
+  "beatMs": 30000,
+  "settleMs": 1000,
+  "pictured": 2,
+  "shrink": 4,
   "show": [0, 4],
   "poses": [
     { "n": 3, "middle": "2", "yaw": 0.7 },

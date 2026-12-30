@@ -41,7 +41,7 @@ missing: set = set()
 
 def say(**what) -> None:
     with lock:
-        print(json.dumps(what), flush=True)
+        print(json.dumps({"at": round(time.monotonic() - STARTED), **what}), flush=True)
 
 
 def address(index: int) -> str:
@@ -68,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
         root = HERE / "sites" / BUILDS[self.build]
         if path == "/cube":
             round_ = VISITS[visit][0]
-            plan = {**PLAN, "pictures": round_ == 0}
+            plan = {**PLAN, "pictures": round_ < PLAN["pictured"]}
             opening = f"<script>globalThis.__plan = {json.dumps(plan)};\n{(HERE / 'page.js').read_text()}</script>"
             page = (root / "cube.html").read_text().replace("<head>", "<head>" + opening, 1)
             self.answer(page.encode(), "text/html; charset=utf-8")
@@ -109,24 +109,34 @@ class Handler(BaseHTTPRequestHandler):
                 over.set()
 
 
+def difference(other: bytes, packed: bytes) -> object:
+    """How many of a picture's bytes differ, by how much at most, or 0."""
+    if other == packed:
+        return 0
+    if len(other) != len(packed):
+        return "another size"
+    off = [abs(a - b) for a, b in zip(other, packed) if a != b]
+    return {"bytes": len(off), "of": len(packed), "over 2": sum(by > 2 for by in off), "most": max(off)}
+
+
 def keep(pose: int, build: int, asked: dict, body: bytes) -> None:
     """Holds a frame's picture, and says how it differs from the build before it."""
     width, height, row = (int(asked[key]) for key in ("width", "height", "row"))
     packed = b"".join(body[y * row : y * row + width * 4] for y in range(height))
     bright = sum(packed[1::4 * 97]) / max(1, len(packed[1::4 * 97]))
+    own = pictures.get((pose, build))
     pictures[pose, build] = (width, height, asked["format"], packed)
     told = {"picture": BUILDS[build], "pose": pose, "green": round(bright, 1)}
     if (pose, build - 1) in pictures and BUILDS[build] == "draft":
-        other = pictures[pose, build - 1][3]
-        if other == packed:
-            told["differs"] = 0
-        elif len(other) == len(packed):
-            off = [abs(a - b) for a, b in zip(other, packed) if a != b]
-            told |= {"differs": len(off), "of": len(packed), "most": max(off)}
+        told["from main"] = difference(pictures[pose, build - 1][3], packed)
+    if own:
+        told["from its last"] = difference(own[3], packed)
     say(**told)
+    if PLAN.get("keep"):
+        pathlib.Path(f"{BUILDS[build]}-{pose}-{VISITS[visit][0]}.png").write_bytes(base64.b64decode(small(pictures[pose, build], 1)))
 
 
-def small(picture: tuple, by: int = 4) -> str:
+def small(picture: tuple, by: int) -> str:
     """A picture at a `by`th of its size, as a PNG in base64."""
     width, height, format_, packed = picture
     order = (2, 1, 0) if format_.startswith("bgra") else (0, 1, 2)
@@ -168,6 +178,6 @@ for pose, where in enumerate(PLAN["poses"]):
     say(summary=pose, floor=where["n"], yaw=where["yaw"], **row)
 for pose in PLAN["show"]:
     if (pose, len(BUILDS) - 1) in pictures:
-        png = small(pictures[pose, len(BUILDS) - 1])
+        png = small(pictures[pose, len(BUILDS) - 1], PLAN["shrink"])
         for at in range(0, len(png), 8000):
-            say(png=png[at : at + 8000], pose=pose, at=at)
+            say(png=png[at : at + 8000], pose=pose)
