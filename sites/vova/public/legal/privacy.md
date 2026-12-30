@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-29
+date: 2026-12-30
 author: vova
 ---
 
@@ -21,6 +21,12 @@ That name is made from your ID, and your body wears it on a badge, also after yo
 A drawing you pin up in the cube is there for everybody, so don’t put on it what you wouldn’t want seen. Claude, an AI model made by [Anthropic](https://www.anthropic.com/legal/privacy), looks at it and makes a creature for the cube after it, and the creature and a picture of the drawing go into the repository. Claude is given nothing about you that isn’t public. A copy of the drawing may also hang on a test version of this site.
 
 If a drawing is obscene, or gives away how to reach a real person, I may change or hide it. The server then keeps the original and shows it to nobody.
+
+## When you talk
+
+Signed in, you can talk to the players near you while you hold a key or a button, and your microphone is open only for as long as you hold it. Your browser asks you before the first time. The sound never leaves your browser: the page writes it down there in signs of the cube’s own, which say how each sound is made, how high it is and how loud. Only the signs go to the cube’s server. It passes them on to the players near you, and stores none of them.
+
+The signs are no recording, but they follow what you say closely enough that somebody patient could make out some of it, and whoever sees them can keep a video of their screen. So talk there as you would in a public place.
 
 ## Signing in with Google
 
