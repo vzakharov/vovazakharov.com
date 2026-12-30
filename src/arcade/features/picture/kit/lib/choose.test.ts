@@ -56,16 +56,21 @@ describe('the view a machine has of its board', () => {
     ]);
   });
 
-  it('is of a part of a board larger than a glass, whatever hardware is asked for', () => {
-    const vast = crowdedOn(48, 36);
-    assert.deepEqual([...viewsFor(vast)].toSorted(), [
-      'chase',
-      'cockpit',
-      'near',
-    ]);
-    for (const chip of CHIP_NAMES) {
-      const { view } = chosen(vast, rollsOf('1'), { chip });
-      assert.notEqual(view, 'above', chip);
-    }
-  });
+  for (const [what, wide, tall] of [
+    ['larger than a glass', 48, 36],
+    ['long and thin', 64, 12],
+  ] as const) {
+    it(`is of a part of a board ${what}, whatever hardware is asked for`, () => {
+      const design = crowdedOn(wide, tall);
+      assert.deepEqual([...viewsFor(design)].toSorted(), [
+        'chase',
+        'cockpit',
+        'near',
+      ]);
+      for (const chip of CHIP_NAMES) {
+        const { view } = chosen(design, rollsOf('1'), { chip });
+        assert.notEqual(view, 'above', chip);
+      }
+    });
+  }
 });

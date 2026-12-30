@@ -2,6 +2,12 @@
   "pr": 352,
   "verdicts": [
     {
+      "comment": 5085469391,
+      "about": "have the picture go by a board's sides, so long thin boards are shown close up",
+      "verdict": 1,
+      "why": "Taken whole, as a change of its own: the operator asked how it looks, saw three machines before and after, and answered \"start a new /task for the closeup view\"."
+    },
+    {
       "comment": 5085469404,
       "about": "show OUT OF ORDER on a machine whose game fails to be made",
       "verdict": 0,
