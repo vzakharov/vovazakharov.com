@@ -1,0 +1,106 @@
+{
+  "total": {
+    "inputTokens": 74,
+    "cacheWrite5mTokens": 295954,
+    "cacheWrite1hTokens": 188469,
+    "cacheReadTokens": 5846456,
+    "outputTokens": 37659,
+    "thinkingTokens": 10598,
+    "responses": 38,
+    "costUsd": 4.9102891999999985
+  },
+  "estimate": {
+    "at": "2026-12-30T09:18:03.240Z",
+    "subjectLine": "test: stop the clock while a rehearsal reads the tax",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Two browser rehearsals race a world clock shared by a Worker and its pages; finding which steps may stand still and which need the clock to go takes someone who knows the game's timing."
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Each rehearsal plays 10 to 35 minutes on a slow runner and its shots have to be looked at one by one."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T09:17:21.236Z",
+    "contextTokens": 190348,
+    "spend": {
+      "inputTokens": 9,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 110916,
+      "cacheReadTokens": 426320,
+      "outputTokens": 3908,
+      "thinkingTokens": 681,
+      "responses": 4,
+      "costUsd": 1.0507879999999998
+    }
+  },
+  "sessionId": "83fcd11d-d94f-58ae-ab40-eacec06bb776",
+  "branch": "claude/rehearsals-tax-race",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Take this as a task, per the repository's `task` skill (`.claude/skills/task/SKILL.md`): three follow-ups to https://github.com/vzakharov/vovazakharov.com/pull/…",
+  "prs": [
+    364
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzxKfonDWahpCEk1tg5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T09:16:22.125Z",
+  "lastResponseAt": "2026-12-30T09:24:12.730Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 32,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 188469,
+    "cacheReadTokens": 3048948,
+    "outputTokens": 19928,
+    "thinkingTokens": 5724,
+    "responses": 16,
+    "costUsd": 2.516229599999999
+  },
+  "subagents": {
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 295954,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2797508,
+    "outputTokens": 17731,
+    "thinkingTokens": 4874,
+    "responses": 22,
+    "costUsd": 2.3940596000000003
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 74,
+      "cacheWrite5mTokens": 295954,
+      "cacheWrite1hTokens": 188469,
+      "cacheReadTokens": 5846456,
+      "outputTokens": 37659,
+      "thinkingTokens": 10598,
+      "responses": 38,
+      "costUsd": 4.9102891999999985
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 22,
+    ".ts": 18
+  }
+}
