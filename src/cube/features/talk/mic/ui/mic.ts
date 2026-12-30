@@ -4,7 +4,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 import type { Talking } from '@/cube/shared/backend-protocol';
 import { workerFailure } from '@/cube/shared/web-worker';
 
-import type { Dictated } from '../model/scribe';
+import type { Dictated } from '../../scribe';
 import { tap } from './tap';
 
 /**

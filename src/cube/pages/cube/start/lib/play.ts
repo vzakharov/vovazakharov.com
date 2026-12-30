@@ -12,6 +12,7 @@ import type {
 import type { Firelight } from '@/cube/features/happenings';
 import type { WithDrawing } from '@/cube/features/paper';
 import type { HeldSheet } from '@/cube/features/player';
+import type { Inked } from '@/cube/features/talk';
 
 import type { HandLit, OutsideLens } from '../../lens';
 import type { MatchesPrompt } from '../../matches';
@@ -33,6 +34,8 @@ export const PLAY_INSTANT = Date.UTC(2026, 10, 1, 12);
 type Among = {
   /** Quads, each in its own room's frame. */
   moving?: readonly Quad[];
+  /** Ink, each line in its own room's frame. */
+  ink?: readonly Inked[];
 };
 
 /**

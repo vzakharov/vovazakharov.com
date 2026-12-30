@@ -36,6 +36,9 @@ export const SECRET = anyId();
 
 export const STARTS_IN_MS = 180_000;
 
+/** The pages' size. A small one draws the faster on a machine with no GPU. */
+const VIEWPORT = { width: 800, height: 500 };
+
 /** The middle of the page, where only the canvas draws. */
 const MIDDLE = { x: 200, y: 150, width: 400, height: 200, scale: 1 };
 
@@ -139,6 +142,14 @@ export function playerPage(
     drawn,
     shown,
     ...pick(tab, 'evaluate', 'send'),
+    /** Has the page drawn at `detail` of its pixels a side: the fewer, the faster. */
+    drawAt: async (detail: number): Promise<void> => {
+      await tab.send('Emulation.setDeviceMetricsOverride', {
+        ...VIEWPORT,
+        deviceScaleFactor: detail,
+        mobile: false,
+      });
+    },
     /** Opens the cube anew with the player at `pose`. */
     standAt: async (pose: Pose): Promise<void> => {
       const at = await encodeAddress(planted, {

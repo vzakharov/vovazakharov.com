@@ -30,9 +30,6 @@ import {
 } from '@/scene/scripts/lib/cdp';
 import type { Browser } from '@/scene/scripts/lib/chromium-process';
 
-/** The pages' size. A small one draws the faster on a machine with no GPU. */
-const VIEWPORT = { width: 800, height: 500 };
-
 /** Runs `command` as a process group of its own, saying what it said in `log`. */
 function started(command: string, args: string[], cwd: string, log: string) {
   const out = fs.openSync(log, 'w');
@@ -195,15 +192,11 @@ export async function rehearsed(
           const tab = await openTab(chromium, (message) => {
             failed.reject(new Error(`A page failed: ${message}`));
           });
-          await tab.send('Emulation.setDeviceMetricsOverride', {
-            ...VIEWPORT,
-            deviceScaleFactor: 1,
-            mobile: false,
-          });
           tabs.push(tab);
           const id = anyId();
           const page = playerPage(tab, id, () => clock);
           pages.push(page);
+          await page.drawAt(1);
           return page;
         },
       }),

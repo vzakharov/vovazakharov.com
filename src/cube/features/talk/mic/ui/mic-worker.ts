@@ -1,5 +1,5 @@
 /** Writes what the page's microphone hears, off the page's own thread. */
-import { type Dictated, scribe } from '../model/scribe';
+import { type Dictated, scribe } from '../../scribe';
 
 const dictate = scribe();
 

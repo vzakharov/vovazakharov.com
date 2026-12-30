@@ -16,7 +16,7 @@ import path from 'node:path';
 
 import type { Talked } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import type { Vec3 } from '@/cube/entities/world';
+import type { Pose, Vec3 } from '@/cube/entities/world';
 import { lineFor, utter, voiceOf, wavOf } from '@/cube/features/voice';
 
 import { framesIn, FROM, once } from './lib/rehearsal-cues';
@@ -31,6 +31,15 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = framesIn('talk');
 const TALK_FLOOR = Number(flag('floor') ?? '10');
 const RATE = 48_000;
+/**
+ * How finely the pages are drawn while anybody talks, and for a frame. Speech
+ * goes as fast as it is said, and a page that draws slower than the world asks
+ * after it is taken for gone.
+ */
+const TALKING = 0.1;
+const SHOT = 0.6;
+/** How long after the key is let go a frame shows the bubble gone and the signs still in the air, in milliseconds. */
+const POPPED_MS = 420;
 
 /** Where the two stand in their room, and how far aside whoever looks from behind. */
 const TALKS = { u: 0.36, v: 0.5 };
@@ -57,6 +66,26 @@ const signed = async (page: PlayerPage, count: number): Promise<void> =>
     `${String(count)} signs were never told of`,
   );
 
+/** Has `page` drawn small again, and the large frames still on their way out of the way. */
+const shrunk = async (page: PlayerPage): Promise<void> => {
+  await page.drawAt(TALKING);
+  await page.drawn(8);
+};
+
+/** Resolves once `page` has word of another player standing in its rooms. */
+const met = async (page: PlayerPage): Promise<void> =>
+  once(async () => {
+    const bodies = (await page.heard()).filter((said) => 'pose' in said);
+    return (bodies.at(-1)?.pose ?? null) !== null;
+  }, 'The two never met');
+
+/** Has `page` opened with its player at `pose`, where it is shot from. */
+const stands = async (page: PlayerPage, pose: Pose): Promise<void> => {
+  await page.drawAt(SHOT);
+  await page.standAt(pose);
+  await shrunk(page);
+};
+
 const kept = fs.mkdtempSync(path.join(os.tmpdir(), 'cube-talk-'));
 const microphone = path.join(kept, 'said.wav');
 fs.writeFileSync(
@@ -80,30 +109,39 @@ await rehearsed(
       await send('Emulation.setFocusEmulationEnabled', { enabled: true });
     });
     const before = eyeOn(room, LOOKS.u, LOOKS.v, headAt(TALKS));
-    await talks.standAt(eyeOn(room, TALKS.u, TALKS.v, headAt(LOOKS)));
-    await looks.standAt(before);
+    await stands(talks, eyeOn(room, TALKS.u, TALKS.v, headAt(LOOKS)));
+    await stands(looks, before);
 
-    /** Shoots both pages at one instant. */
-    const shoot = async (what: string): Promise<void> => {
-      await hurry(worldNow(), 0);
-      await inTurn([talks, looks], async (page) => page.drawn(3));
-      await talks.shoot(path.join(FRAMES, `talk-${what}-own.jpg`));
-      await looks.shoot(path.join(FRAMES, `talk-${what}-seen.jpg`));
+    /**
+     * Shoots both pages at one instant, `later` than now. The microphone does
+     * not stop with the clock, so no more of that press is heard after.
+     */
+    const shoot = async (what: string, later = 0): Promise<void> => {
+      await hurry(worldNow() + later, 0);
+      const whose = [
+        { page: talks, name: 'own' },
+        { page: looks, name: 'seen' },
+      ];
+      await inTurn(whose, async ({ page, name }) => {
+        await page.drawAt(SHOT);
+        await page.drawn(6);
+        await page.shoot(path.join(FRAMES, `talk-${what}-${name}.jpg`));
+        await shrunk(page);
+      });
       await hurry(worldNow(), 1);
+      await inTurn([talks, looks], met);
     };
 
     await shoot('met');
     await talks.hold('KeyR');
-    await signed(looks, 6);
-    await shoot('begun');
-    await signed(looks, 30);
+    await signed(looks, 25);
     await shoot('full');
     await talks.release('KeyR');
     await once(
       async () => (await talkTo(looks)).at(-1)?.talk === 'hush',
       'The key was never told to be let go',
     );
-    await shoot('hushed');
+    await shoot('hushed', POPPED_MS);
 
     const told = await talkTo(looks);
     const signs = told.flatMap((said) =>
@@ -115,7 +153,8 @@ await rehearsed(
       'the signs of one press come in order',
     );
 
-    await looks.standAt(eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
+    await stands(looks, eyeOn(room, BEHIND.u, BEHIND.v, headAt(TALKS)));
+    await inTurn([talks, looks], met);
     await talks.hold('KeyR');
     await signed(looks, 25);
     await shoot('behind');

@@ -8,3 +8,4 @@ export { type Drawn, type Inked, talkDrawn, type Talker } from './bubble';
 export { unrolled } from './ink';
 export { lastOf, momentOf, straight, type Talk, talkAfter } from './line';
 export { type Mic, type MicTrouble, openMic } from './mic';
+export { type Dictated, scribe } from './scribe';
