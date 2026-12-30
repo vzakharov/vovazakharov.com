@@ -8,6 +8,7 @@ import { priceOf, sheetKey } from '@/cube/entities/world';
 import { useTold } from '@/cube/widgets/session';
 
 import { TaxToo, type WithAndTax, type WithDenials } from '../../../sale';
+import { agreement, PinConsent } from '../../consent';
 import type { WithJotterCopy } from '../../pens';
 import {
   jottedOn,
@@ -17,9 +18,7 @@ import {
   useJotted,
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
-import { agreement } from './agreed';
 import { Jotter } from './jotter';
-import { PinConsent } from './pin-consent';
 import classes from './sheet-in-hand.module.scss';
 
 type SheetInHandProps = WithAndTax &
