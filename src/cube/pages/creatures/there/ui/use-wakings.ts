@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 import {
   CUBE_BACKEND,
   ENTRIES,
@@ -9,6 +7,7 @@ import {
 import { alteredBy } from '@/cube/entities/ledger';
 import { CREATURES, madeOf } from '@/cube/features/creatures';
 
+import { usePolled } from '../../polling';
 import { type Waking, wakingOf } from '../../waking';
 
 /** How often the world is asked again, in ms. */
@@ -27,32 +26,15 @@ async function wakingNow(): Promise<Waking[] | null> {
   return Promise.all(there);
 }
 
+type Known = readonly Waking[] | 'unreachable';
+
+/** Out of reach for a while, what the world last said stands. */
+const stillThere = async (last: Known | null): Promise<Known> =>
+  (await wakingNow()) ?? last ?? 'unreachable';
+
 /**
  * The creatures there are in the world, kept up to date: null until that is
  * first known, `unreachable` where the world has never answered. An answer that
  * makes no sense throws.
  */
-export function useWakings(): readonly Waking[] | 'unreachable' | null {
-  const [wakings, setWakings] = useState<ReturnType<typeof useWakings>>(null);
-  const [broken, setBroken] = useState<Error | null>(null);
-  useEffect(() => {
-    let isLeft = false;
-    const ask = (): void => {
-      wakingNow()
-        .then((now) => {
-          if (isLeft) return;
-          // Out of reach for a while, what it last said stands.
-          setWakings((last) => now ?? last ?? 'unreachable');
-        })
-        .catch(setBroken);
-    };
-    ask();
-    const timer = setInterval(ask, ASKS_EVERY);
-    return () => {
-      isLeft = true;
-      clearInterval(timer);
-    };
-  }, []);
-  if (broken !== null) throw broken;
-  return wakings;
-}
+export const useWakings = (): Known | null => usePolled(stillThere, ASKS_EVERY);

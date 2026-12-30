@@ -38,6 +38,7 @@ import {
   voiceOf,
 } from '@/cube/features/voice';
 import { createJukebox } from '@/cube/widgets/jukebox';
+import { strolled } from '@/cube/widgets/strolls';
 
 import {
   bandsOut,
@@ -49,7 +50,6 @@ import { FIRST_ROOM } from '../../../lens';
 import { rolledTraits } from '../../../maze';
 import { beingsHeard, type Body, reachOf, showersNear } from '../../../others';
 import { cryingNear } from '../../../pinned';
-import { strolled } from '../../../strolls';
 import { type Telephone, telephone } from '../../telephone';
 import { lastingHeard } from './lasting';
 

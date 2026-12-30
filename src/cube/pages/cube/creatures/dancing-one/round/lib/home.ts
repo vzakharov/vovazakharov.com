@@ -1,7 +1,7 @@
 import type { InRoom, Setting } from '@/cube/entities/world';
-import type { PinSpot } from '@/cube/features/decor';
+import type { Floor, PinSpot } from '@/cube/features/decor';
 
-import { facingYaw, type Floor } from '../../../roam';
+import { facingYaw } from '../../../roam';
 import type { Mark } from '../../figure';
 import { type Both, groundsIn, SIZES } from './sizes';
 

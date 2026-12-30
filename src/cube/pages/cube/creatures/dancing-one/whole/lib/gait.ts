@@ -2,9 +2,10 @@ import { clamp, lerp, smooth, smoothstep } from '@/scene/shared/lib/ease';
 
 import type { InRoom } from '@/cube/entities/world';
 import type { IntoNight } from '@/cube/features/creatures';
+import type { Floor } from '@/cube/features/decor';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import type { Floor, Standing } from '../../../roam';
+import type { Standing } from '../../../roam';
 import {
   type Body,
   bodyBetween,

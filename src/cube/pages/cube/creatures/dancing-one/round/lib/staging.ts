@@ -1,7 +1,7 @@
 import type { InRoom, Setting, WallMounted } from '@/cube/entities/world';
-import { fittedIn } from '@/cube/features/decor';
+import { fittedIn, type Floor, reaching } from '@/cube/features/decor';
 
-import { facingYaw, type Floor, reaching } from '../../../roam';
+import { facingYaw } from '../../../roam';
 import type { Mark, Pair } from '../../figure';
 import {
   type Chanced,

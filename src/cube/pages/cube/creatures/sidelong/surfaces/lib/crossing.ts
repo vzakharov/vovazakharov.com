@@ -2,8 +2,9 @@ import type { Placed } from '@/scene/shared/lib/plane';
 
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { type InRoom, minus, type Vec3 } from '@/cube/entities/world';
+import { cellMiddle, cellOf, CELLS } from '@/cube/features/decor';
 
-import { cellMiddle, cellOf, CELLS, costOf } from '../../../roam';
+import { costOf } from '../../../roam';
 import { type Bared, rowsOf } from './bared';
 import {
   type Face,

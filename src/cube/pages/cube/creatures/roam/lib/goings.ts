@@ -4,9 +4,8 @@ import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
 import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
 import type { InRoom } from '@/cube/entities/world';
+import type { Elbowed, Floor } from '@/cube/features/decor';
 
-import type { Floor } from './floor';
-import type { Elbowed } from './reach';
 import type { Spot, Standing } from './spots';
 import type { Threshold } from './thresholds';
 import { walkable, type Way, wayOver } from './ways';

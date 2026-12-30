@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type Heading,
   type InRoom,
@@ -19,11 +18,9 @@ import {
   strollIn,
   strollOf,
 } from '@/cube/features/creatures';
-import { equipped } from '@/cube/features/decor';
+import { freePlace, groundIn } from '@/cube/features/decor';
 
-import { floorOf } from './floor';
 import { type Goer, goingOver } from './goings';
-import { freePlace } from './reach';
 import { type Threshold, thresholdOf } from './thresholds';
 
 const rolled = maze(planted);
@@ -51,10 +48,9 @@ const rooms = staysOf(
 ).flatMap(({ room, enters, leaves }) => {
   if (enters === null || leaves === null) return [];
   const setting = settingOf(walls, rolledTraits, room, null);
-  const { quads } = equipped(setting, themeOf(room.n));
   return [
     {
-      floor: floorOf({ setting, quads, tall: 0.22 }),
+      floor: groundIn(setting, { tall: 0.22 }),
       from: thresholdOf(enters, true),
       to: thresholdOf(leaves, false),
     },

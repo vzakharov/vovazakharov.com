@@ -1,8 +1,13 @@
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import type { Heading, InRoom } from '@/cube/entities/world';
-
-import { cellMiddle, cellOf, CELLS, type Floor, type Measured } from './floor';
+import {
+  cellMiddle,
+  cellOf,
+  CELLS,
+  type Floor,
+  type Measured,
+} from '@/cube/features/decor';
 
 /** How much dearer a step is hard against a thing, and right through one: dear enough to go round the whole room for, and no more, so that there is always a way. */
 const SQUEEZING = 12;

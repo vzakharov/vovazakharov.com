@@ -4,9 +4,14 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import type { InRoom, Setting, Vec3 } from '@/cube/entities/world';
-import { equipped } from '@/cube/features/decor';
+import {
+  CELLS,
+  cleared,
+  equipped,
+  type Floor,
+  offPillars,
+} from '@/cube/features/decor';
 
-import { CELLS, cleared, type Floor, offPillars } from '../../../roam';
 import {
   type Face,
   heightOver,

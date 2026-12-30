@@ -5,6 +5,19 @@
  */
 
 export {
+  cellMiddle,
+  cellOf,
+  CELLS,
+  cleared,
+  type Elbowed,
+  type Floor,
+  freePlace,
+  groundIn,
+  type Measured,
+  offPillars,
+  reaching,
+} from './ground';
+export {
   type Basin,
   clockHandQuads,
   type Fitted,

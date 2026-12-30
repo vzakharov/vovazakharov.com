@@ -4,16 +4,10 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { InRoom, InSetting, OfNight } from '@/cube/entities/world';
 import type { Climber, Stay } from '@/cube/features/creatures';
+import { type Floor, freePlace } from '@/cube/features/decor';
 import type { WithBeats } from '@/cube/widgets/jukebox';
 
-import {
-  type End,
-  type Floor,
-  freePlace,
-  type Going,
-  routed,
-  thresholdOf,
-} from '../../../roam';
+import { type End, type Going, routed, thresholdOf } from '../../../roam';
 import { bodyOn, feetOn, type Mark, type Pair } from '../../figure';
 import {
   diceOf,

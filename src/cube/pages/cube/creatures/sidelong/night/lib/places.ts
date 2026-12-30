@@ -6,9 +6,9 @@ import {
   WALL_HALF,
   type WallMounted,
 } from '@/cube/entities/world';
-import { fittedIn } from '@/cube/features/decor';
+import { type Elbowed, fittedIn } from '@/cube/features/decor';
 
-import { type Elbowed, facingYaw, spotBy } from '../../../roam';
+import { facingYaw, spotBy } from '../../../roam';
 import type { Doing } from '../../acts';
 import { baredIn, type Face, type Perch, WALLS } from '../../surfaces';
 

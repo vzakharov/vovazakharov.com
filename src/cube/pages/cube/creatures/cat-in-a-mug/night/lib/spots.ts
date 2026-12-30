@@ -7,14 +7,14 @@ import {
   type Basin,
   type Fitted,
   fittedIn,
+  type Floor,
+  freePlace,
+  groundIn,
   type PinSpot,
 } from '@/cube/features/decor';
 
 import {
   facingYaw,
-  type Floor,
-  freePlace,
-  groundIn,
   type Spot,
   spotBy,
   type Threshold,

@@ -1,8 +1,7 @@
 import type { WithTall } from '@/kernel/shared/typings';
 
 import type { Setting } from '@/cube/entities/world';
-
-import { type Elbowed, type Floor, groundIn } from '../../../roam';
+import { type Elbowed, type Floor, groundIn } from '@/cube/features/decor';
 
 /** The two of them, one thing told of each. */
 export type Both<Of> = { body: Of; feet: Of };

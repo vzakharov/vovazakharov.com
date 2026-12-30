@@ -5,8 +5,11 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   encodeAddress,
   planted,
+  type Room,
   roomAt,
+  type Setting,
   settingOf,
+  type Standing,
   traits,
 } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
@@ -24,24 +27,29 @@ export type WakingAt = AtEpoch & WithWaking;
 
 export type WithWakings = { wakings: readonly Waking[] };
 
+/** The address of the cube that puts one where `at` says. */
+export async function cubeAt(at: Standing): Promise<string> {
+  const address = await encodeAddress(planted, { hatch: null, fell: 1, at });
+  return `/cube#${address}`;
+}
+
+/** A room of the planted world as anyone finds it whom nothing has been changed for. */
+export const plantedRoom = (room: Room): Setting =>
+  settingOf(plantedWalls, traits(planted.seed), room, null);
+
 export async function wakingOf(
   creature: Creature,
   restroom: string,
 ): Promise<Waking> {
   const room = roomAt(restroom);
-  const setting = settingOf(plantedWalls, traits(planted.seed), room, null);
+  const setting = plantedRoom(room);
   const clock = restroomClockIn(setting);
   if (clock === null) throw new Error(`${restroom} is no restroom`);
-  const address = await encodeAddress(planted, {
-    hatch: null,
-    fell: 1,
-    at: standAtPin(setting),
-  });
   return {
     ...creature,
     restroom,
     room,
     ...pick(clock, 'pace'),
-    href: `/cube#${address}`,
+    href: await cubeAt(standAtPin(setting)),
   };
 }

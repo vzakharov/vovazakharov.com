@@ -4,13 +4,12 @@ import { smoothstep } from '@/scene/shared/lib/ease';
 
 import type { InRoom, Setting } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/creatures';
-import { fittedIn, pinSpotIn } from '@/cube/features/decor';
+import { fittedIn, groundIn, pinSpotIn } from '@/cube/features/decor';
 
 import {
   type End,
   type Going,
   goingOver,
-  groundIn,
   type Spot,
   type Stepped,
   thresholdOf,

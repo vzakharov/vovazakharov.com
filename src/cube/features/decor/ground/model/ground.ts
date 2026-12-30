@@ -2,8 +2,8 @@ import type { WithTall } from '@/kernel/shared/typings';
 
 import { themeOf } from '@/cube/entities/theme';
 import type { Setting } from '@/cube/entities/world';
-import { equipped } from '@/cube/features/decor';
 
+import { equipped } from '../../room';
 import { type Floor, floorOf } from './floor';
 
 const known = new WeakMap<Setting, Map<number, Floor>>();
