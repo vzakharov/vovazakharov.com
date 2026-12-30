@@ -1,0 +1,11 @@
+{
+  "pr": 351,
+  "verdicts": [
+    {
+      "comment": 5086016954,
+      "about": "Cut app/api too: what an account may do moves from answer.ts to entities/account",
+      "verdict": 0.9,
+      "why": "Taken without a change, in the session: “merge this one, then start a new task for 2&3”, this being half of item 2 there. No reason of the operator's own was given."
+    }
+  ]
+}

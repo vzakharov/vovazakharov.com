@@ -5,8 +5,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
-  base64urlBytes,
-  digest,
   DRAWING_PATH,
   drawingRoomOf,
   FORGET_PATH,
@@ -23,20 +21,18 @@ import {
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
-import { keyed } from '@/cube-backend/shared/crypto';
 import {
   granted,
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
-import {
-  markOf,
-  opened,
-  sealed,
-  type Serving,
-} from '@/cube-backend/shared/session';
+import { sealed } from '@/cube-backend/shared/session';
 import { type Tending, tendingIn } from '@/cube-backend/shared/tending';
-import type { AskAccount } from '@/cube-backend/entities/account';
+import {
+  admitted,
+  retired,
+  type WithAccounts,
+} from '@/cube-backend/entities/account/index.node-safe';
 
 import type { Forgotten } from '../live/asked';
 
@@ -44,8 +40,7 @@ import type { Forgotten } from '../live/asked';
  * What answering a request reads beyond the request itself, its `log` the
  * request's own, to which answering adds the route.
  */
-export type Answering = Serving & {
-  ask: AskAccount;
+export type Answering = WithAccounts & {
   /** The cube's client secret at Google; null where the deploy put none. */
   googleSecret: string | null;
   /** The whole ledger, as the JSON `entriesSchema` reads. */
@@ -84,38 +79,20 @@ function corsOf(request: Request): Record<string, string> {
   };
 }
 
-/** The account record's address, A = HMAC(S, "account" ‖ googleId). */
-const addressOf = async (secret: string, googleId: string): Promise<string> =>
-  keyed(secret, 'account', googleId);
-
 /**
- * `POST /session`: admits the cube key at the Google account's record, and
- * answers with the public ID HMAC(S, "id" ‖ googleId ‖ key) and a session.
+ * `POST /session`: signs the token's Google account in with the cube key, and
+ * answers with its player's public ID and a session.
  */
 async function session(
   request: Request,
   context: Answering,
 ): Promise<Response> {
   const { token, key } = sessionRequestSchema.parse(await request.json());
-  const googleId = await verifiedGoogleId(token);
-  const bytes = base64urlBytes(key);
-  const hash = await digest(bytes);
-  const { refusal } = await context.ask(
-    await addressOf(context.secret, googleId),
-    {
-      command: 'admit',
-      hash,
-    },
-  );
-  if (refusal !== null) return refused(refusal, context);
-  const publicId = await keyed(context.secret, 'id', googleId, bytes);
+  const bearer = await admitted(context, await verifiedGoogleId(token), key);
+  if (typeof bearer === 'string') return refused(bearer, context);
   const opening: z.input<typeof sessionSchema> = {
-    publicId,
-    session: await sealed(
-      context.secret,
-      { publicId, mark: await markOf(context.secret, hash) },
-      context.now,
-    ),
+    ...pick(bearer, 'publicId'),
+    session: await sealed(context.secret, bearer, context.now),
   };
   return Response.json(opening);
 }
@@ -128,32 +105,16 @@ function refused(reason: Refusal, { log }: Answering): Response {
 }
 
 /**
- * `POST /forget`: retires the key the Google account's record holds, ends every
+ * `POST /forget`: retires the key of the token's Google account, ends every
  * session opened with it, and leaves nothing in the world of the player whose
- * `session` it is. A session opened with no key of that account's is refused
- * before anything is deleted: its player picked another account in Google's
- * window. With no session, as for a player whose key is gone, the token alone
- * authorises it, and nobody can say what in the world was theirs.
+ * `session` it is, as far as `retired` allows.
  */
 async function forget(request: Request, context: Answering): Promise<Response> {
   const body = forgetRequestSchema.parse(await request.json());
-  const { secret, now } = context;
   const googleId = await verifiedGoogleId(body.token);
-  const bearer =
-    body.session === undefined ? null : await opened(secret, body.session, now);
-  if (body.session !== undefined && bearer === null)
-    throw new UnverifiedError('The session is good no more');
-  const address = await addressOf(secret, googleId);
-  const marksAfter = async (command: 'keys' | 'retire'): Promise<string[]> => {
-    const { keys } = await context.ask(address, { command });
-    return Promise.all(keys.map(async (hash) => markOf(secret, hash)));
-  };
-  if (bearer !== null && !(await marksAfter('keys')).includes(bearer.mark))
-    return refused('other', context);
-  await context.forget({
-    marks: await marksAfter('retire'),
-    account: bearer?.publicId ?? null,
-  });
+  const forgotten = await retired(context, googleId, body.session, context.now);
+  if (typeof forgotten === 'string') return refused(forgotten, context);
+  await context.forget(forgotten);
   return new Response(null, { status: 204 });
 }
 
