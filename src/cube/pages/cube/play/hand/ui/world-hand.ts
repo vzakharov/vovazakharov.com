@@ -66,7 +66,7 @@ const roomOf = ({ n, x, y }: Room): Room => ({ n, x, y });
  */
 export function worldHand(
   link: WorldLink,
-  { show, signIn, jot, drawn, hang }: Handing,
+  { show, signIn, jot, toPin, drawn, hang }: Handing,
 ) {
   const { altered, took } = ownWorld(link);
   /** What it has asked for and not been told of, by `thingKey`. */
@@ -156,7 +156,7 @@ export function worldHand(
    * and one with it is told that the world is out of reach.
    */
   const goesAhead = (at: Pressed, player: Player): boolean => {
-    const asked = offeredTo(link, player, at);
+    const asked = offeredTo(link, player, at, toPin);
     if (asked === null) return true;
     if (link.purse() !== null) return asked.why === null;
     if (link.isSignedIn()) refuse('away');
@@ -174,7 +174,8 @@ export function worldHand(
       if (why === 'short') return { says: why };
       if (why !== null) return { says: 'refused', why };
       if (tag.on === 'arson') return { says: 'light' };
-      return { says: tag.on === 'pin' ? 'pin' : 'take' };
+      const isPinned = tag.on === 'pin' || tag.on === 'cubon';
+      return { says: isPinned ? 'pin' : 'take' };
     }
     if (told !== null) return told;
     if (match === null || aimed) return null;
@@ -270,7 +271,7 @@ export function worldHand(
       if (said !== null && performance.now() > said.until) said = null;
       // The arson's stays up until its act is over.
       if (act?.act !== 'lighting') {
-        offered = act === null ? offeredTo(link, player, at) : null;
+        offered = act === null ? offeredTo(link, player, at, toPin) : null;
       }
       const line = lineOf(player, at.aim !== null);
       const tag = offered?.tag ?? strikingTag(link, player);

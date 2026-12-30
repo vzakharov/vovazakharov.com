@@ -274,6 +274,7 @@ const HAVING = {
     ink: inkOf(kind, 0.76),
   })),
   sheets: [0, 1, 2].map((beat) => ({ room: '9/2/5', beat })),
+  cubons: [],
 };
 
 /** The row a number key brings up with a box in the hands, and on a phone the buttons by them. */

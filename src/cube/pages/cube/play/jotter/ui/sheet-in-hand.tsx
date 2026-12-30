@@ -4,7 +4,8 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { Cubles } from '@/cube/entities/cuble';
-import { priceOf, sheetKey } from '@/cube/entities/world';
+import { sheetKey } from '@/cube/entities/world';
+import { pensFor, pinPriceOf } from '@/cube/features/cubons';
 import { useTold } from '@/cube/widgets/session';
 
 import { TaxToo, type WithAndTax, type WithDenials } from '../../../sale';
@@ -18,6 +19,7 @@ import {
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
 import { Jotter } from './jotter';
+import { PaperButton } from './paper-button';
 import { PinConsent } from './pin-consent';
 import classes from './sheet-in-hand.module.scss';
 
@@ -52,9 +54,14 @@ export function SheetInHand({
   const jotted = useJotted();
   /** The sheet whose pinning waits for its player to agree to it; another one out is another question. */
   const [asked, setAsked] = useState<SheetOut | null>(null);
-  const sheets = purse?.sheets;
+  const { sheets, pens: ownPens } = purse ?? {};
   const piles = useMemo(() => pilesOf(sheets ?? [], jotted), [sheets, jotted]);
-  const name = out === null ? null : sheetKey(out.sheet);
+  const sheet = out?.sheet ?? null;
+  const name = sheet === null ? null : sheetKey(sheet);
+  const pens = useMemo(
+    () => (sheet === null ? [] : pensFor(sheet, ownPens ?? [])),
+    [sheet, ownPens],
+  );
 
   // Pinned from another page, or its player signed out: there is no sheet to hold.
   const isGone =
@@ -64,22 +71,24 @@ export function SheetInHand({
   }, [isGone, onClose]);
 
   if (out === null || purse === null || name === null || isGone) return null;
-  const { sheet, pinIn, isLeaving } = out;
+  const { pinIn, isLeaving } = out;
   const drawing = jottedOn(name);
-  const price = pinIn === null ? null : priceOf('drawing', pinIn.n);
+  const price = pinIn === null ? null : pinPriceOf(out.sheet, pinIn.n);
   const isShort = price !== null && purse.balance < price;
+  const isTooHigh = pinIn !== null && price === null;
   const shown = price !== null && (
     <>
-      <Cubles sum={price} label={cubles} />
+      {price === 0 ? copy.free : <Cubles sum={price} label={cubles} />}
       <TaxToo {...{ price, cubles, andTax }} />
     </>
   );
   return (
     <>
       <Jotter
+        {...pick(out, 'sheet')}
         {...{
-          sheet,
           drawing,
+          pens,
           piles,
           copy,
           how,
@@ -88,27 +97,25 @@ export function SheetInHand({
           onSwap,
           onClose,
         }}
-        {...pick(purse, 'pens')}
         onDraw={(drawn) => {
           jottings.draw(name, drawn);
         }}
       >
-        {isShort && (
+        {(isShort || isTooHigh) && (
           <p className={classes['why']} aria-live="polite">
-            {denials.short}
+            {denials[isShort ? 'short' : 'too-high']}
           </p>
         )}
         {price !== null && (
-          <button
-            type="button"
-            className={classes['pin']}
+          <PaperButton
+            isMain
             disabled={isShort || drawing.length === 0}
             onClick={() => {
               setAsked(out);
             }}
           >
             {fillSlots(copy.pin, { price: shown })}
-          </button>
+          </PaperButton>
         )}
       </Jotter>
       {price !== null && asked === out && (

@@ -37,6 +37,10 @@ export type Owing = Owed & { falls: number };
 /** What the player is to pay for where they have turned up, while they may still go back; else null. */
 type WithOwed = { owed: Owing | null };
 
+/** The tax that whatever the player does next takes from them; null for none, a waived one too. */
+export const dueIn = ({ owed }: WithOwed): Owing | null =>
+  owed?.isWaived === true ? null : owed;
+
 /** What the player owns, as the world has told it. */
 export type Owned = {
   purse: Purse | null;

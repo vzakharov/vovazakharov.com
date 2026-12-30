@@ -1,0 +1,58 @@
+.quiet,
+.main {
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.quiet {
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 75%);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  @media (width <= 560px) {
+    padding-inline: 10px;
+  }
+
+  &:hover:enabled,
+  &:focus-visible {
+    color: rgb(255 255 255 / 100%);
+  }
+
+  &:disabled {
+    color: rgb(255 255 255 / 30%);
+  }
+}
+
+.main {
+  padding: 8px 20px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 8%);
+  color: rgb(255 255 255 / 95%);
+  font-weight: 600;
+
+  &:hover:enabled,
+  &:focus-visible {
+    border-color: rgb(255 255 255 / 90%);
+    background: rgb(255 255 255 / 16%);
+  }
+
+  &:disabled {
+    border-color: rgb(255 255 255 / 20%);
+    color: rgb(255 255 255 / 40%);
+  }
+}

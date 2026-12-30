@@ -1,10 +1,11 @@
 import type {
   CarriedPen,
+  CarriedSheet,
+  Cubon,
   Entry,
   Hung,
   Ledger,
   Matchbox,
-  Sheet,
   Tended,
   WithSold,
 } from '@/cube/shared/backend-protocol';
@@ -118,14 +119,16 @@ export function alteredBy(ledger: Ledger): Altered {
  * What a player has about them: their cubles, those of them `reserved` for
  * drawings that are yet to come alive, which nothing else can be paid with and
  * `balance` leaves out, their matchboxes in the order they found or refilled
- * them, and their pens and sheets of paper in the order they found them.
+ * them, their pens and sheets of paper in the order they found them, and the
+ * cubons they were given.
  */
 export type Held = {
   balance: number;
   reserved: number;
   matchboxes: readonly Matchbox[];
   pens: readonly CarriedPen[];
-  sheets: readonly Sheet[];
+  sheets: readonly CarriedSheet[];
+  cubons: readonly Cubon[];
 };
 
 /** Rooms bought, by `roomKey`, each where its sign hung. */
@@ -149,6 +152,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
+    cubons: own?.cubons ?? [],
     holdings: new Map(
       entries
         .filter(isAbout('room'))

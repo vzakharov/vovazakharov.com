@@ -2,6 +2,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 
 import type { Priced } from '@/cube/shared/backend-protocol';
 import { Cubles, type WithCubles } from '@/cube/entities/cuble';
+import { dueIn } from '@/cube/features/link';
 import { useTold } from '@/cube/widgets/session';
 
 import { taxToo } from '../lib/tax-too';
@@ -24,8 +25,7 @@ export const AndTax = ({
 
 /** The tax that a press costing `price` takes from the player as well, if it does. */
 export function TaxToo({ price, ...worded }: WithAndTax & Priced) {
-  const { owed, purse } = useTold();
-  return (
-    <AndTax tax={taxToo(owed, purse?.balance ?? null, price)} {...worded} />
-  );
+  const told = useTold();
+  const balance = told.purse?.balance ?? null;
+  return <AndTax tax={taxToo(dueIn(told), balance, price)} {...worded} />;
 }

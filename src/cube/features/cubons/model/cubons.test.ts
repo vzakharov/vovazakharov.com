@@ -7,11 +7,13 @@ import {
   isCheapest,
   maze,
   planted,
+  priceOf,
   restroomsFrom,
   roomKey,
 } from '@/cube/entities/world';
 
 import { pensFor, pensOf } from './pens';
+import { pinPriceOf } from './price';
 import { BROUGHT_TO, restroomOf } from './room';
 
 const CUBONS = Array.from({ length: 200 }, (_, nth) => `run-${String(nth)}`);
@@ -43,6 +45,17 @@ describe('the pens of a cubon', () => {
   it('are for its own sheet, which no other pen draws on', () => {
     assert.deepEqual(pensFor(SHEET, [PEN]), [PEN]);
     assert.deepEqual(pensFor({ ...SHEET, cubon: 'one' }, [PEN]), pensOf('one'));
+  });
+});
+
+describe('the pinning of a cubon’s sheet', () => {
+  it('is paid for wherever a drawing costs the least, and good nowhere else', () => {
+    const gift = { ...SHEET, cubon: 'one' };
+    for (let n = 1; n <= 30; n += 1) {
+      assert.equal(pinPriceOf(SHEET, n), priceOf('drawing', n));
+      assert.equal(pinPriceOf(gift, n), isCheapest(n) ? 0 : null);
+    }
+    assert.deepEqual([pinPriceOf(gift, 9), pinPriceOf(gift, 10)], [null, 0]);
   });
 });
 

@@ -10,8 +10,8 @@ export type Refusal = Denial | 'away';
 
 /**
  * What a press would charge for, and how much. The `welcome` and the
- * `first-pen` are gifts, and to `strike` a match costs nothing either, but for
- * the tax it may take.
+ * `first-pen` are gifts, a `cubon` pays for the drawing on its sheet, and to
+ * `strike` a match costs nothing either, but for the tax it may take.
  */
 export type Charge = Priced & {
   on:
@@ -23,7 +23,8 @@ export type Charge = Priced & {
     | 'haunted-sheet'
     | PenKind
     | 'first-pen'
-    | 'pin';
+    | 'pin'
+    | 'cubon';
 };
 
 /** A price tag: a charge, with the `tax` the press would take as well, if any; or a tax just paid. */

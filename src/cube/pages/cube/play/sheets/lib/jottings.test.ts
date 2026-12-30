@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Drawing, Sheet } from '@/cube/shared/backend-protocol';
+import type {
+  CarriedSheet,
+  Drawing,
+  Sheet,
+} from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 
 import { refusing, storageOf } from '../../../start/index.test-only';
@@ -119,6 +123,9 @@ function page() {
   return jottings;
 }
 
+/** The sheet of a cubon. */
+const GIFT: CarriedSheet = { ...sheet(0), cubon: '1f3a5c7e' };
+
 describe('a player’s sheets', () => {
   it('are one pile of the blank ones after each that is drawn on', () => {
     assert.deepEqual(pilesOf([A, B, C, D], page().jotted()), [
@@ -149,10 +156,29 @@ describe('a player’s sheets', () => {
 
   it('have one that is drawn on out to be pinned, if any is', () => {
     const { jotted, draw } = page();
-    assert.equal(sheetToPin([A, B, C], jotted()), B);
-    assert.equal(sheetToPin([B, D], jotted()), D);
+    const toPin = (sheets: Sheet[]) => sheetToPin(sheets, jotted(), () => true);
+    assert.equal(toPin([A, B, C]), B);
+    assert.equal(toPin([B, D]), D);
     draw(sheetKey(B), []);
-    assert.equal(sheetToPin([A, B, C], jotted()), C);
-    assert.equal(sheetToPin([], jotted()), null);
+    assert.equal(toPin([A, B, C]), C);
+    assert.equal(toPin([]), null);
+  });
+
+  it('have a cubon’s in a pile of its own, blank as it may be', () => {
+    assert.deepEqual(pilesOf([A, GIFT, C], page().jotted()), [
+      { top: GIFT, sheets: 1, drawing: [] },
+      { top: C, sheets: 2, drawing: [] },
+    ]);
+  });
+
+  it('have one that can be pinned there out before any that cannot', () => {
+    const { jotted } = page();
+    const toPin = (...good: CarriedSheet[]) =>
+      sheetToPin([B, C, GIFT], jotted(), (own) => good.includes(own));
+    assert.equal(toPin(GIFT), GIFT);
+    assert.equal(toPin(C, GIFT), GIFT);
+    assert.equal(toPin(B, C), B);
+    // With none that can, the one it would have been anyway.
+    assert.equal(toPin(), B);
   });
 });

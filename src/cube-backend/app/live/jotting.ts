@@ -2,14 +2,13 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Command, Drawing, Inked } from '@/cube/shared/backend-protocol';
 import {
-  isCheapest,
   purchaseOfPen,
   type Room,
   roomAt,
   roomKey,
   sheetKey,
 } from '@/cube/entities/world';
-import { pensFor } from '@/cube/features/cubons';
+import { pensFor, pinPriceOf } from '@/cube/features/cubons';
 import { sheetIn } from '@/cube/features/happenings';
 
 import {
@@ -118,11 +117,12 @@ export async function pinning(
     );
     if (own === undefined) return 'no-sheet';
     if (!isDrawnWith(pensFor(own, pens), strokes)) return 'no-pen';
-    const isFree = own.cubon !== undefined;
-    if (isFree && !isCheapest(room.n)) return 'too-high';
-    const receipt = isFree
-      ? { by: account, paid: 0, at: epochMs }
-      : bought(floor, orderer, ['drawing', room.n]);
+    const price = pinPriceOf(own, room.n);
+    if (price === null) return 'too-high';
+    const receipt =
+      price === 0
+        ? { by: account, paid: 0, at: epochMs }
+        : bought(floor, orderer, ['drawing', room.n]);
     if (typeof receipt === 'string') return receipt;
     const others = hauntedSheets.filter((each) => each !== own);
     write({ ...ledger.pocketOf(account), hauntedSheets: others });

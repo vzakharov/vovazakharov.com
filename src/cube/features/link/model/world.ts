@@ -5,6 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Asked,
   COMMAND,
+  type Cubon,
   type Denial,
   type Filming,
   type Ledger,
@@ -20,7 +21,14 @@ import {
 } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/entities/player';
 
-import { lastSeq, signedOut, telling, type Told, toldFrom } from '../lib/told';
+import {
+  dueIn,
+  lastSeq,
+  signedOut,
+  telling,
+  type Told,
+  toldFrom,
+} from '../lib/told';
 import type { WorldLink } from './world-link';
 import { worldSocket } from './world-socket';
 
@@ -37,7 +45,10 @@ type Account = {
   subscribe: (told: () => void) => () => void;
 };
 
-type Settling = PromiseWithResolvers<Denial | null>;
+/** What the world answers to something asked of it: that it is done, or why it is not. */
+type Answer = Extract<News, { news: 'answer' }>;
+
+type Settling = PromiseWithResolvers<Answer>;
 
 /** What a page says and hears of the arcade machines. */
 export type Seats = {
@@ -74,6 +85,8 @@ export type World = WorldLink &
     standsAt: () => Location | null;
     /** Calls `seen` with every body told of; answers with the way to stop. */
     onPresence: (seen: (presence: Presence) => void) => () => void;
+    /** Has the world make a claim on `cubon`, the player's own, for whoever they send it to; throws as `ask` does. */
+    share: (cubon: Cubon) => Promise<Answer>;
     /** The player has watched their death through: it is told of no more, here or there. */
     rise: () => void;
     /** The page has said the day's gift is in. */
@@ -138,18 +151,23 @@ export function openWorld(account: Account, baked: Ledger): World {
     for (const listener of listeners) listener();
   }
 
-  /** Says `command` and answers once the world has. */
-  const ask = async (command: Asked): Promise<Denial | null> => {
+  /** Says `command`, and has what the world answers to it. */
+  const answerTo = async (command: Asked): Promise<Answer> => {
     asks += 1;
     const number = asks;
     const said = COMMAND.parse({ ...command, ask: number });
-    const settling = Promise.withResolvers<Denial | null>();
+    const settling: Settling = Promise.withResolvers();
     asked.set(number, settling);
     if (!socket.send(said)) {
       asked.delete(number);
       throw new Error('The world is out of reach');
     }
     return settling.promise;
+  };
+
+  const ask = async (command: Asked): Promise<Denial | null> => {
+    const { denied } = await answerTo(command);
+    return denied ?? null;
   };
 
   const hello = async (): Promise<void> => {
@@ -194,7 +212,7 @@ export function openWorld(account: Account, baked: Ledger): World {
 
   function learn(news: News): void {
     if (news.news === 'answer') {
-      asked.get(news.ask)?.resolve(news.denied ?? null);
+      asked.get(news.ask)?.resolve(news);
       asked.delete(news.ask);
       return;
     }
@@ -218,9 +236,10 @@ export function openWorld(account: Account, baked: Ledger): World {
     altered: () => told.altered,
     isSignedIn: () => account.identity() !== null,
     purse: () => told.purse,
-    owed: () => told.owed,
+    owed: () => dueIn(told),
     death: () => told.death,
     ask,
+    share: async (cubon) => answerTo({ do: 'share', cubon }),
     onChange: (listener) => heardBy(listeners, listener),
     tend: () => {
       if (!away) socket.tend();
@@ -231,10 +250,14 @@ export function openWorld(account: Account, baked: Ledger): World {
       asks += 1;
       const isOut = socket.send({ ...movement, ask: asks });
       if (isOut) {
-        const settling = Promise.withResolvers<Denial | null>();
+        const settling: Settling = Promise.withResolvers();
         asked.set(asks, settling);
-        // Lost with the connection, it is asked again on the next.
-        settling.promise.then(onMet).catch(() => null);
+        settling.promise
+          .then(() => {
+            onMet();
+          })
+          // Lost with the connection, it is asked again on the next.
+          .catch(() => null);
       }
       return isOut;
     },
