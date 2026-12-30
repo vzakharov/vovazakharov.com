@@ -120,7 +120,7 @@ const mannequinYaw = (
         doorwayMiddle(setting.room, portal),
       );
 
-/** Where the mannequin in `setting`'s room stands and which way it faces, as a body's: where it runs from once alight. */
+/** Where the mannequin in `setting`'s room runs from once set alight: its stand, facing as it does there. */
 export function mannequinLocation(
   setting: Setting,
   chance: Run['chance'],
