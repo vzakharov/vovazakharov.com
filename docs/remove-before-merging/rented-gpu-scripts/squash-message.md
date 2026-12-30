@@ -1,8 +1,4 @@
-Proposed squash title/body:
-
-```
-chore: run GPU-heavy scripts on a rented card, or in software without one (#370)
-```
+Proposed squash body:
 
 ```
 A cloud container has no graphics card, so the cube draws in software
