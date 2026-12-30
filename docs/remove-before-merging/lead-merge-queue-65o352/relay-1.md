@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 18:29 UTC on 2026-12-30.
+State checked at 19:05 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -130,12 +130,12 @@ and Suite are green.
   at `6fcf408ef`, waits for #357 to land; it takes `main` in once after that.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
-- **#357** `creatures` → `main` — draft, `f95066606`, rebased onto `d68d070a1`,
-  vet green, clean with #367; **next to land**, being finalized. `pack` failed on it with
-  "The mannequin never burnt", unexplained: its session was asked to run `pack` on
-  `main` too. `score` may fail with "The page draws nothing", the slow drawing
-  since #349: one rerun, then Vova decides. **Needs Vova's word.** Creatures preview
-  feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
+- **#357** `creatures` → `main` — draft, `c9bf6cc78`, on `d68d070a1`, clean with
+  #367; **next to land**, being finalized. **Needs Vova's word.** `main` fails
+  `pack` and `arcade` as well, so neither is the creatures' fault. `pack` had two
+  faults of its own, fixed on `creatures`; `arcade` fails on slow drawing and is
+  being replayed. Still slow → named in the attestation, and Vova decides.
+  Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
 - **#363** cubons → `creatures` — board cards in; told to run the rename script,
   joined `f95066606`, vet green on `b1b9575b8`, `drawing` playing; waits for #357. Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
@@ -145,16 +145,21 @@ and Suite are green.
 - **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
   Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
   change the privacy page.
-- **#366** one place for a lit mannequin's start — draft, clean, not vetted or
-  finalized. Diagonal pathways, `session_01WLCYzz3M6YUTYYxhYVMTGs`.
+- **#366** one place for a lit mannequin's start — finalized at `6cb640f48`, a
+  refactor that publishes nothing, clean with `creatures`. Behind #357.
+  Diagonal pathways, `session_01WLCYzz3M6YUTYYxhYVMTGs`.
 - **The lighting fix for #349's slowdown** — the same session. On a rented RTX
   3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
   byte for byte the same. Vova sees 50–55 fps live. It has asked Vova whether to
-  put the fix on a branch from `main` and open a draft PR.
-- **#369** account rules into their entity — draft, moves code only, after #363;
-  the same session times the slow `attack` rehearsal. Cube: account rules into
-  their entity, and the slow attack rehearsal,
-  `session_01WLCZ113SaQ32mPgWeL9frh`.
+  put the fix on a branch from `main` and open a draft PR. The draft is
+  `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` passed and
+  `arcade` and `score` are playing (run 52813513394).
+- **#369** account rules into their entity, plus two fixes at Vova's ask, one of
+  them stopping an old key from deleting the player who came after it — draft,
+  `fix(vova)`, publishes; conflicts with `creatures` in
+  `features/account/model/account.ts`. After #357, ahead of #363 if ready. A
+  proposal there waits for Vova. Cube: account rules into their entity, and the
+  slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
 - **#368** plan for live talk — draft, waits for Vova's go-ahead; talk is on the R
   key, since cubons hold C. Mic through Cube Voice,
   `session_01WLCZ11MG8VrpwUMPETiGBC`. Goes after #357, #363, #361 and #362.
