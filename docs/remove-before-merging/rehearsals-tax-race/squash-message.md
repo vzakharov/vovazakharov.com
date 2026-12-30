@@ -9,10 +9,10 @@ sheet up found the tax already taken, and failed. GitHub's runners are
 at times that slow.
 
 Both rehearsals now stop the clock before the player arrives. Hands move
-by the same clock, so where a step waits for them it goes on a tenth of
-a second for each frame the page draws (`steppedTo`): the tax's ten
-seconds are counted in frames, and a slow machine spends no more of them
-than a fast one.
+by the same clock, and an open page reports its player's place by it, so
+where a step waits for either it goes on a tenth of a second for each
+frame the page draws (`steppedTo`): the tax's ten seconds are counted in
+frames, and a slow machine spends no more of them than a fast one.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
