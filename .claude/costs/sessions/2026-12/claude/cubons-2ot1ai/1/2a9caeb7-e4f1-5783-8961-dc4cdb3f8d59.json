@@ -1,0 +1,188 @@
+{
+  "total": {
+    "inputTokens": 76,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 676053,
+    "cacheReadTokens": 7886391,
+    "outputTokens": 65658,
+    "thinkingTokens": 36707,
+    "responses": 38,
+    "costUsd": 8.299166199999998
+  },
+  "estimate": {
+    "at": "2026-12-30T05:35:13.651Z",
+    "subjectLine": "feat: cubons, gifts of one free drawing that players pass on by link",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what redeeming, sharing and holding a gift does to scarcity, to flight from what hunts and to the shared world has to be settled rule by rule"
+      },
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "server orders, link sign-in, a ledger others can read, a thing held in the hands and an untaxed trip all meet and must hold under races"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "a paper thing seen from close up, a rolled palette that always draws well and the waived tag"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "a newcomer learns what a gift is from a line or two"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T04:58:43.287Z",
+    "contextTokens": 144962,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62150,
+      "cacheReadTokens": 273655,
+      "outputTokens": 1834,
+      "thinkingTokens": 80,
+      "responses": 3,
+      "costUsd": 0.588643
+    }
+  },
+  "sessionId": "2a9caeb7-e4f1-5783-8961-dc4cdb3f8d59",
+  "branch": "claude/cubons-2ot1ai",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "how much did the initial creatures run (#357) cost across all subagents? I saw smth like 44 in API costs, which means a dollar-ish in subscription costs, so I w…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwyNvJAXozuDqLvzv5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T04:58:24.144Z",
+  "lastResponseAt": "2026-12-30T05:41:34.422Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 76,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 676053,
+    "cacheReadTokens": 7886391,
+    "outputTokens": 65658,
+    "thinkingTokens": 36707,
+    "responses": 38,
+    "costUsd": 8.299166199999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 76,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 676053,
+      "cacheReadTokens": 7886391,
+      "outputTokens": 65658,
+      "thinkingTokens": 36707,
+      "responses": 38,
+      "costUsd": 8.299166199999998
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T05:36:10.147Z",
+      "trigger": "auto",
+      "compactedFrom": 357169,
+      "summaryChars": 24137,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 263626,
+          "cacheReadTokens": 1449111,
+          "outputTokens": 21229,
+          "thinkingTokens": 16142,
+          "responses": 7,
+          "costUsd": 2.8234582
+        }
+      },
+      "rereads": {
+        "calls": 6,
+        "byTool": {
+          "Read": 6
+        },
+        "estimatedTokens": 24560,
+        "estimatedUsd": 0.22059779999999998
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T05:40:32.600Z",
+      "trigger": "auto",
+      "compactedFrom": 348094,
+      "summaryChars": 30286,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/plans/cubons.draft.do-not-implement.md",
+        "endedAt": "2026-12-30T05:40:43.149Z",
+        "contextTokens": 165433,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 15502,
+        "estimatedUsd": 0.1271164
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 697,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": -9,
+    ".md": 427,
+    ".ts": 9180,
+    ".json": 262,
+    ".sql": 24,
+    ".js": 2,
+    ".html": -56,
+    ".css": -337,
+    ".yaml": 15,
+    ".scss": 68,
+    ".tsx": 103
+  }
+}
