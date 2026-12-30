@@ -155,3 +155,17 @@ items:
     box: [15606, 10110, 380, gray]
     icon: 🛠️
     text: 'Not built: games for two, and an idea of Vova’s, a computer in a room of your own that loads any game somebody has a score in'
+  - id: arcade-pack
+    type: sticky
+    updated: [2026-12-30T17:25:00.000Z, agent:cube]
+    box: [16016, 10110, 380, orange]
+    icon: 👻
+    text: 'Hunters used to end up on one spot and look like one monster. Vova: “check out pacman ghost behavior”. So each comes at you from a side of its own, and the dice decide which. Some packs wait, then all come at once'
+    fresh: true
+  - id: arcade-own
+    type: sticky
+    updated: [2026-12-30T17:25:01.000Z, agent:cube]
+    box: [16426, 10110, 380, green]
+    icon: 🎟️
+    text: 'Sign in at vovazakharov.com/cube/arcade, and “Your games” lists every table you’re on, and the floor it’s on. You sign them in three consonants, as in the old arcades: Som Nahmen is SNM'
+    fresh: true
