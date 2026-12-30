@@ -5,7 +5,7 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
-import type { World } from './world';
+import type { World } from '@/cube-backend/widgets/world';
 
 const TIMEOUT_MS = 30_000;
 const MAX_MESSAGE = 64 * 1024;
