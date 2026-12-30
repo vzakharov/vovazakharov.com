@@ -1,15 +1,14 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # Creatures climb out as an act, and roam the maze
 
 The review of the first three creatures (`sidelong`, `dancing-one`,
 `cat-in-a-mug`), taken as one task whose pull request goes into `creatures`, not
 `main`. An elephant of four bites: the drawings and the homes first, then one
 creature a bite.
+
+**The bites follow one another with no pause for review**: "don't stop for my
+approval in-between slices, keep working (do deploy to preview at reasonable
+milestones though -- without waiting for it to deploy)". Each ends folded into
+this plan and published to a preview slot, and the next begins at once.
 
 ## The ask, verbatim
 
@@ -54,6 +53,19 @@ creature a bite.
 
 > I don't think we have to codify all of the above in the skill
 
+And on the plan:
+
+> we don't want these to be the same rooms every night though, right?
+
+> we also need to add a consent screen before the act of pinning up ascribing a
+> certain license to said UGC. which one, we need to think about, but let's
+> start with the most lenient possible (no attribution etc.), because we
+> obviously can't put a name under a creation when we don't even know that name
+
+> [the music] shouldn't sound chiptune though (but reuse what can be). Ideally,
+> we have new music genres, harmonies, etc. rolled every night, maybe several
+> times a night (a jukebox with a different song every time)
+
 And what stays as it is: `sidelong`'s "sack", really its own hands locked over
 its head; the dancing one's "feet", really notes above it; and the look of a
 literal drawing walking about, "the weirder the better".
@@ -74,10 +86,8 @@ and 60, at three speeds, 72 nights in all:
 So **a night is laid once, ahead, in a worker**, and any instant of it is then a
 lookup. Not measured: a phone, and furniture.
 
-What it cannot do is chance. A floor is up to millions of rooms wide, so a
-creature 25 rooms from a random restroom is met by whoever goes looking, and by
-hardly anybody else. The link to a creature therefore has to lead to where it is
-now (bite 4).
+A floor is up to millions of rooms wide, so a creature is met through its link
+on `/cube/creatures`, which therefore has to lead to where it is now (bite 4).
 
 ## Standing decisions
 
@@ -85,7 +95,8 @@ now (bite 4).
 
 - **A stroll is a timetable**: which room the creature is in from when to when,
   and by which wall it comes and goes. Errands are rolled one after another, and
-  each is taken only if the way home from it still fits the night.
+  each is taken only if the way home from it still fits the night. Every night
+  rolls its own, so no two take a creature to the same rooms.
 - **How it crosses a room is the creature's own code**, worked out when that
   room is near an eye and fitted to the timetable's instants. That is where the
   three differ, and it keeps furniture out of the laying.
@@ -131,6 +142,11 @@ now (bite 4).
   the next roll where that one is taken. Nobody's name is on an entry it makes.
 - **The three get such rolled restrooms**, and a migration takes their old
   sheets down in the preview worlds.
+- **A drawing is pinned under CC0**, the most lenient licence there is: whoever
+  drew it gives up every right to it, and nobody has to be named. A screen asks
+  for that before the sheet goes up, and the server refuses to hang one without
+  it. The entry says so, and a run makes creatures only of drawings whose entry
+  does, for only those may go into a public repository.
 
 **Everything contradicted changes with it**: in the runbook, "never far from
 it", `hangsIn`, the copies and what may enter the repository, with a line on
@@ -160,11 +176,15 @@ proves them at its slow walk.
   time, on the beat, and the big one dances out after them.
 - Away: it dances from room to room, a number in some of them. The title it
   writes on the floor goes, and `title.ts` with it.
-- The music is composed by the arcade's own composer (`scoreOf`), at the beat of
-  the feet, 0.11 s a step, and is in the same bar for everybody. It comes from
-  nowhere: no direction, no walls, louder the nearer it is.
-- In the evening: the same tune, trying to start under the paper and losing the
-  beat.
+- **The music is a jukebox**: song after song all night, each of a genre, a
+  mode, harmonies, a tempo and players rolled for it, and no two alike. The feet
+  keep each song's beat in place of their own fixed one. What a song is made of
+  comes from the arcade's composer (`scoreOf`) where that fits; its sound does
+  not, being a chip's, and is played on instruments of its own.
+- It comes from nowhere: no direction, no walls, louder the nearer it is, and in
+  the same bar for everybody.
+- In the evening: the night's first song, trying to start under the paper and
+  losing the beat.
 
 **4. `sidelong`, and the way to them all.**
 
@@ -210,14 +230,20 @@ beside its line in `CREATURES`, until its own bite frees its act from it.
   yes, the pattern is common, in seven places. One `mixing({ field: how })` in
   `cube/shared/lib` makes the blend from a list of fields, and all seven use it.
   The thread gets its reply with the commit.
+- **Consent**: with a sheet in hand at the pin, a screen says what pinning it
+  means and links to CC0, and only agreeing pins it. The order to the server
+  carries the licence, and so does the entry. `drawings:waiting` lists a drawing
+  without one apart, as not to be made anything of.
 - **The privacy page** says that the strokes of a drawing a creature is made of
   go into the public repository for good, and hang without a name wherever the
-  cube runs. The wording is the operator's to approve.
+  cube runs, and that pinning gives up the rights to it. The wording is the
+  operator's to approve, as the screen's is.
 
 Tests: a world wakes with all three hung, and wakes again changing nothing; a
 taken restroom sends a creature to its next roll; a drawing pinned in its own
 world stays; a page that does not know the field still reads the ledger; a
-hidden creature leaves the world deep-equal to one without it, as now.
+hidden creature leaves the world deep-equal to one without it, as now; an order
+to pin without the licence is refused and costs nothing.
 
 ## DRY notes
 
@@ -238,16 +264,13 @@ hidden creature leaves the world deep-equal to one without it, as now.
 - **Not merged with the mannequins' `threaded` and `sampled`**: a course is one
   body's line at eye height, which none of these three keeps to.
 
-## Open question
+## Other branches
 
-**What lands first?** Bite 1 touches files that
 [vzakharov/vovazakharov.com#354](https://github.com/vzakharov/vovazakharov.com/pull/354)
-moves. Option a is in force unless answered otherwise, and a `/go` given while
-that pull request is still open is answer b.
-
-- a. It is merged into `main` before bite 1 starts, and `creatures` is brought
-  up to `main`. This is the order its own notes ask for. **Recommended.**
-- b. Bite 1 starts at once, and whichever lands second sorts out the conflict.
+is about to land on `main` and moves files that bite 1 changes. Until it does,
+the bite goes through what it does not touch: `mixing` and the consent. Then
+`main` is merged into `creatures`, `creatures` into this branch, and the rest
+follows.
 
 [vzakharov/vovazakharov.com#351](https://github.com/vzakharov/vovazakharov.com/pull/351)
 moves the server files this bite changes, and already conflicts with `main`, so
