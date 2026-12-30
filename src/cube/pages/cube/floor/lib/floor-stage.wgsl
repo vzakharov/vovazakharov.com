@@ -18,6 +18,10 @@ import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 /// and south of the room's own.
 fn squareOf(s: Surf, at: vec2f) -> vec2i {
   let off = at - 0.5 * ROOM.xz;
+  // The farthest in that a slanted wall's face is taken for the next square's.
+  if (s.around == 0u || max(abs(off.x), abs(off.y)) < 0.5 * ROOM.x - 0.2) {
+    return vec2i(0);
+  }
   for (var side = 0u; side < 4u; side++) {
     let way = wayOut(side);
     if (!isGiven(s, way) || givenThrough(s, way) != (side ^ 2u)) {
