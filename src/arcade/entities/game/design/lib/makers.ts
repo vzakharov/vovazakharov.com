@@ -43,12 +43,16 @@ export const tileOf = (rest: Being & Partial<Tile>): Tile => ({
   ...rest,
 });
 
-/** The most cells a board has that a glass shows the whole of. */
-const SHOWN_WHOLE = 32 * 32;
+/** The most cells along a side of a board that a glass shows the whole of. */
+const SHOWN_WHOLE = 32;
 
-/** Whether a board is more than a glass shows, so that whoever is there sees only what is about them. */
+/** Whether a board has cells enough for more than usual to be laid on it. The rules go by this, so that another measure would give other games. */
 export const isVast = ({ wide, tall }: Span): boolean =>
-  wide * tall > SHOWN_WHOLE;
+  wide * tall > SHOWN_WHOLE ** 2;
+
+/** Whether whoever is on a board sees only what is about them: on any vast one, and on one long and thin, which shown whole would be a strip. */
+export const isSeenInPart = ({ wide, tall }: Span): boolean =>
+  Math.max(wide, tall) > SHOWN_WHOLE;
 
 /** How many bodies there are in the order that the aim is; 1 where it is none. */
 export const orderedIn = ({ aim, kinds }: Design): number =>
