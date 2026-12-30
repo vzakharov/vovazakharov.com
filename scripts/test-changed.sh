@@ -1,9 +1,8 @@
 #!/bin/bash
 # `pnpm test`: the tests the branch can affect, uncommitted and untracked work
-# included, picked as vet picks them (scripts/test-selection.ts), less what takes
-# long: a change under every test is reported rather than run on them all, and the
-# mushroom meadow's tests run only when the branch changes the game.
-# Arguments replace the selection and go to the runner as they are
+# included, picked as vet picks them (scripts/test-selection.ts), except that a
+# change under every test is reported rather than run on them all. Arguments
+# replace the selection and go to the runner as they are
 # (`pnpm test src/basilisk/scripts/lib/docket.test.ts`).
 #
 # The whole suite is `pnpm test:all` (scripts/vet-test.sh).
@@ -16,7 +15,7 @@ set -uo pipefail
 source "$(dirname "$0")/lib/test-files.sh"
 
 if [ "$#" -gt 0 ]; then
-  run_tests "$@"
+  exec "${RUNNER[@]}" "$@"
 fi
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -28,13 +27,8 @@ fi
 
 picked="$(affected_tests --ignore-ground <<<"$changed")" || exit 1
 
-if ! grep -qE "$MEADOW" <<<"$changed"; then
-  picked="$(without_meadow '`pnpm test:meadow`' <<<"$picked")"
-fi
-
 if [ -z "$picked" ]; then
   printf 'test-changed: the branch reaches no test; `pnpm test:all` runs the whole suite.\n'
   exit 0
 fi
-mapfile -t files <<<"$picked"
-run_tests "${files[@]}"
+run_tests <<<"$picked"
