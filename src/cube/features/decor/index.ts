@@ -19,6 +19,7 @@ export {
   offPillars,
   reaching,
 } from './ground';
+export { SLANT_LONG } from './place';
 export {
   type Basin,
   clockHandQuads,

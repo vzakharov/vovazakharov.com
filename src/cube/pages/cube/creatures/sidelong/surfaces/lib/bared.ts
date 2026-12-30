@@ -16,6 +16,7 @@ import {
   equipped,
   type Floor,
   offPillars,
+  SLANT_LONG,
 } from '@/cube/features/decor';
 
 import {
@@ -57,7 +58,7 @@ function standing(
   wall: Face,
   { halves: [lefts, rights], cuts }: Setting,
 ): Ranged | null {
-  if (cuts[ACROSS.indexOf(wall)] === true) return { from: 0, to: Math.SQRT1_2 };
+  if (cuts[ACROSS.indexOf(wall)] === true) return { from: 0, to: SLANT_LONG };
   const side = ALONG.indexOf(wall);
   const [left, right] = [lefts[side] === true, rights[side] === true];
   return left || right ? { from: left ? 0 : 0.5, to: right ? 1 : 0.5 } : null;

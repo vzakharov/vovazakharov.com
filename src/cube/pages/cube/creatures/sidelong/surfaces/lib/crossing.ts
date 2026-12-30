@@ -82,20 +82,30 @@ const LEVELS: readonly Face[] = ['floor', 'ceiling'];
 const beside = (face: Face, { walls }: Bared): readonly Face[] =>
   isWall(face) ? LEVELS : walls;
 
-/** How much room there is about a place of a face: off what stands there, and off every edge of that but those with the `crossed`. Less than nothing where the face is not there. */
-export function roomAbout(
+/** How far a place of a face is from the nearest edge of that, those with the `crossed` aside. */
+function offEdges(
   bared: Bared,
   { face, at }: FacePlace,
   crossed: ReadonlySet<Face> = new Set(),
 ): number {
-  if (!bared.has(face, at)) return -1;
   const point = pointOn(PLANES[face], at);
   return Math.min(
-    bared.on(face)?.clearAt(at) ?? 0,
     ...beside(face, bared)
       .filter((next) => !crossed.has(next))
       .map((next) => heightOver(PLANES[next], point)),
   );
+}
+
+/** How much room there is about a place of a face: off what stands there, and off every edge of that but those with the `crossed`. Less than nothing where the face is not there. */
+export function roomAbout(
+  bared: Bared,
+  place: FacePlace,
+  crossed?: ReadonlySet<Face>,
+): number {
+  const { face, at } = place;
+  if (!bared.has(face, at)) return -1;
+  const clear = bared.on(face)?.clearAt(at) ?? 0;
+  return Math.min(clear, offEdges(bared, place, crossed));
 }
 
 /** What a step on each cell costs one so wide, in cells of open ceiling, each told once it is asked for. */
@@ -104,13 +114,10 @@ function pricing(bared: Bared, girth: number): (cell: number) => number {
   return (cell) => {
     const told = known[cell] ?? Infinity;
     if (told >= 0) return told;
-    const { face, at } = placeOf(cell);
+    const place = placeOf(cell);
+    const { face, at } = place;
     const clear = bared.on(face)?.clear[cell % TO_A_FACE];
-    const point = pointOn(PLANES[face], at);
-    const off = Math.min(
-      BESIDE_EDGE,
-      ...beside(face, bared).map((next) => heightOver(PLANES[next], point)),
-    );
+    const off = Math.min(BESIDE_EDGE, offEdges(bared, place));
     const cost =
       clear === undefined || !bared.has(face, at)
         ? Infinity
