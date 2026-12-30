@@ -17,10 +17,11 @@ import {
 
 import {
   type Controls,
-  Eye,
-  InsectPoints,
-  Insects,
-  Point,
+  eyeSchema,
+  insectPointsSchema,
+  insectsSchema,
+  type Point,
+  pointSchema,
 } from './mushroom-probe-answers.ts';
 import { type Expect, FPS, grow, type Page } from './mushroom-probe-drive.ts';
 import {
@@ -44,7 +45,7 @@ const PERCH_LOOKS = 24;
 
 export async function playInsects(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
@@ -61,7 +62,7 @@ export async function playInsects(
     expectPassedOn,
   } = fliersOn(page, expect);
   /** What a tap at `point` reaches (`topAt`), and where, for a failure to name. */
-  const reaches = async (point: z.infer<typeof Point> | null) =>
+  const reaches = async (point: Point | null) =>
     point === null
       ? 'nothing: it is not drawn'
       : `${String((await topsAt([point]))[0])} at (${point.x.toFixed(0)}, ${point.y.toFixed(0)})`;
@@ -225,7 +226,7 @@ export async function playInsects(
     const drawn = await shown(onCapToTap.id);
     const middle = await page.evaluate(
       `__probe.capMiddle(${JSON.stringify(tappedCap)})`,
-      Point,
+      pointSchema,
     );
     const candidates = drawn ? [middle, pick(drawn, 'x', 'y')] : [middle];
     const tops = await topsAt(candidates);
@@ -238,9 +239,7 @@ export async function playInsects(
     return candidates[index];
   };
   /** Steps until a tap over the cap reaches the butterfly, while another flies over it. */
-  const findOver = async (
-    looks: number,
-  ): Promise<z.infer<typeof Point> | undefined> => {
+  const findOver = async (looks: number): Promise<Point | undefined> => {
     const point = await overButterfly();
     if (point !== undefined || looks === 0) return point;
     await page.step(2);
@@ -285,7 +284,7 @@ export async function playInsects(
   const capId = firstRest.to.id;
   const capAt = await page.evaluate(
     `__probe.mushroom(${JSON.stringify(capId)}, true)`,
-    Point.nullable(),
+    pointSchema.nullable(),
   );
   if (capAt === null) {
     expect(false, `no tap on ${capId}'s cap reaches it`);
@@ -345,13 +344,13 @@ export async function playFollow(
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const eye = async () => page.evaluate('__probe.eye()', Eye);
+  const eye = async () => page.evaluate('__probe.eye()', eyeSchema);
   /** Every insect drawn, but one leaving: how far from the anchor it is drawn, and how far its perch stands (`Infinity` for a perch no longer placed). */
   const reaches = async () => {
     const anchor = perchAnchorOf(await eye());
-    const insects = await page.evaluate('__probe.insects()', Insects);
-    const drawn = await page.evaluate('__probe.drawnAt()', InsectPoints);
-    const bound = await page.evaluate('__probe.boundAt()', InsectPoints);
+    const insects = await page.evaluate('__probe.insects()', insectsSchema);
+    const drawn = await page.evaluate('__probe.drawnAt()', insectPointsSchema);
+    const bound = await page.evaluate('__probe.boundAt()', insectPointsSchema);
     return insects.flatMap(({ id, to }) => {
       const [at, perch] = [drawn[id], bound[id]];
       if (!at || to.kind === 'away') return [];

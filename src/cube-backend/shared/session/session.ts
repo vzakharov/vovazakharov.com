@@ -1,20 +1,20 @@
 import { z } from 'zod';
 
-import { BYTES_32 } from '@/cube/shared/backend-protocol';
+import { bytes32Schema } from '@/cube/shared/backend-protocol';
 
 import { claimsIn, keyed, signed } from '@/cube-backend/shared/crypto';
 
 /** How long a session lasts from the last time its player showed up. */
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
-const BEARER = z.object({
-  publicId: BYTES_32,
+const bearerSchema = z.object({
+  publicId: bytes32Schema,
   /** `markOf` the cube key it was opened with, by which it can be ended. */
-  mark: BYTES_32,
+  mark: bytes32Schema,
 });
 
 /** Whom a session is for. */
-export type Bearer = z.infer<typeof BEARER>;
+export type Bearer = z.infer<typeof bearerSchema>;
 
 /**
  * What a session carries of the cube key hashing to `hash`. It is made of the
@@ -47,5 +47,5 @@ export async function opened(
   now: Date,
 ): Promise<Bearer | null> {
   const claims = await claimsIn(secret, 'session', session, now);
-  return BEARER.safeParse(claims).data ?? null;
+  return bearerSchema.safeParse(claims).data ?? null;
 }

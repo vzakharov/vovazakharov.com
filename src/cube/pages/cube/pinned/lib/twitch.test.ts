@@ -6,7 +6,7 @@ import {
   type Drawing,
   JOTTED_ON,
   pointsIn,
-  STROKES,
+  strokesSchema,
 } from '@/cube/shared/backend-protocol';
 import { waveIn } from '@/cube/features/paper/index.test-only';
 
@@ -95,7 +95,7 @@ await test('a jerked drawing is the same strokes a little out of place, and on t
   for (const frame of frames) {
     const drawn = jerked(SHEET, DRAWING, frame);
     seen.add(JSON.stringify(drawn));
-    assert.deepEqual(STROKES.parse(drawn), drawn);
+    assert.deepEqual(strokesSchema.parse(drawn), drawn);
     assert.deepEqual(
       drawn.map(({ kind, ink, points }) => [kind, ink, points.length]),
       DRAWING.map(({ kind, ink, points }) => [kind, ink, points.length]),

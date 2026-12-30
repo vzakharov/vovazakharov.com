@@ -23,7 +23,7 @@ import type {
 import {
   githubApi,
   repoEndpoint,
-  shaReply,
+  shaReplySchema,
   sleep,
   uploadBlob,
 } from './music-github.ts';
@@ -133,7 +133,7 @@ ${script}
 `;
 }
 
-const runsReply = z.object({
+const runsReplySchema = z.object({
   workflow_runs: z.array(
     z.object({
       head_sha: z.string(),
@@ -144,14 +144,14 @@ const runsReply = z.object({
   ),
 });
 
-type Run = z.infer<typeof runsReply>['workflow_runs'][number];
+type Run = z.infer<typeof runsReplySchema>['workflow_runs'][number];
 
 /** The relay run on `relaySha`, once it has completed. */
 function awaitRun(repo: string, relayBranch: string, relaySha: string): Run {
   const deadline = Date.now() + RUN_TIMEOUT_MS;
 
   for (;;) {
-    const run = runsReply
+    const run = runsReplySchema
       .parse(
         githubApi(
           'GET',
@@ -198,7 +198,7 @@ export function relayCommit(
 
   for (const { content, sha } of files) uploadBlob(repo, content, sha);
 
-  const tree = shaReply.parse(
+  const tree = shaReplySchema.parse(
     githubApi('POST', repoEndpoint(repo, 'git/trees'), {
       tree: files.map(({ path, sha }) => ({
         path,
@@ -208,7 +208,7 @@ export function relayCommit(
       })),
     }),
   ).sha;
-  const relayCommitSha = shaReply.parse(
+  const relayCommitSha = shaReplySchema.parse(
     githubApi('POST', repoEndpoint(repo, 'git/commits'), {
       message: `chore: relay ${commit.slice(0, 12)} to ${branch}`,
       tree,
@@ -234,7 +234,7 @@ export function relayCommit(
   }
 
   const landed = z
-    .object({ object: shaReply })
+    .object({ object: shaReplySchema })
     .parse(githubApi('GET', repoEndpoint(repo, `git/ref/heads/${branch}`)))
     .object.sha;
 

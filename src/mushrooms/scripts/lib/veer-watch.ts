@@ -82,8 +82,8 @@ export const VEER = `(() => {
   window.__veer = veer;
 })()`;
 
-const Kind = z.enum(INSECT_KINDS);
-export const Sample = z.object({
+const kindSchema = z.enum(INSECT_KINDS);
+const sampleSchema = z.object({
   frame: z.number(),
   now: z.number(),
   heading: z.number(),
@@ -91,7 +91,7 @@ export const Sample = z.object({
   eyeX: z.number(),
   eyeY: z.number(),
   id: z.string(),
-  kind: Kind,
+  kind: kindSchema,
   legs: z.number(),
   from: z.string(),
   to: z.string(),
@@ -122,8 +122,8 @@ export const Sample = z.object({
     })
     .nullable(),
 });
-export type Sample = z.infer<typeof Sample>;
-export const Samples = z.array(Sample);
+export type Sample = z.infer<typeof sampleSchema>;
+export const samplesSchema = z.array(sampleSchema);
 
 const SEATS = new Set(['cap', 'flower']);
 

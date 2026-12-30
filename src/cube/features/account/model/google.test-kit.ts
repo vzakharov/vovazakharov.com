@@ -3,7 +3,7 @@ import { mock } from 'node:test';
 import { z } from 'zod';
 
 import { unpack } from '@/cube/shared/console';
-import { KEPT_COPY } from '@/cube/shared/keeping';
+import { keptCopySchema } from '@/cube/shared/keeping';
 
 import { DRIVE_SCOPE } from './google';
 
@@ -13,7 +13,7 @@ export const TOKEN = 'drive-token';
 /** The refresh token the fake Google honours, until it is told to withdraw it. */
 export const REFRESH = 'refresh-token';
 
-const ASKED = z.object({
+const askedSchema = z.object({
   refresh: z.string().optional(),
   code: z.string().optional(),
 });
@@ -35,7 +35,7 @@ export async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
   const text = folder.get('local-kept.json');
   if (text === undefined) return [];
   const { kept } = z.object({ kept: z.string() }).parse(JSON.parse(text));
-  const { seen } = KEPT_COPY.parse(await unpack(kept));
+  const { seen } = keptCopySchema.parse(await unpack(kept));
   return seen.map(({ x }) => Number(x)).toSorted((a, b) => a - b);
 }
 
@@ -50,7 +50,7 @@ export function fakeGoogle(): FakeGoogle {
   const { folder, changes } = google;
 
   const granted = async (request: Request): Promise<Response> => {
-    const { code } = ASKED.parse(await request.json());
+    const { code } = askedSchema.parse(await request.json());
     const { isHonoured } = google;
     return isHonoured
       ? Response.json({

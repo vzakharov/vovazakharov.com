@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** A game somebody has played here. */
-const Played = z.object({
+const playedSchema = z.object({
   /** Its sentence. */
   text: z.string().min(1),
   title: z.string(),
@@ -13,7 +13,7 @@ const Played = z.object({
   /** The cabinets of the cube it has been played at, each by its floor, its room and its number there. */
   places: z.array(z.string()).optional(),
 });
-export type Played = z.infer<typeof Played>;
+export type Played = z.infer<typeof playedSchema>;
 
 /** How many games are kept, the latest first; a feat is never dropped for a newer game. */
 const KEPT = 60;
@@ -25,7 +25,7 @@ export function gamesFrom(raw: unknown): Played[] {
     .catch([])
     .parse(raw)
     .flatMap((one) => {
-      const { success, data } = Played.safeParse(one);
+      const { success, data } = playedSchema.safeParse(one);
       return success ? [data] : [];
     });
 }

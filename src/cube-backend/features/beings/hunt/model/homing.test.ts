@@ -6,7 +6,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { CLEANS_FOR, type Location } from '@/cube/shared/backend-protocol';
 import { roomAt, roomKey } from '@/cube/entities/world';
 
-import { distance, LIFE, type Life } from '../../course';
+import { distance, type Life, lifeSchema } from '../../course';
 import {
   lungingAt,
   NOW,
@@ -128,7 +128,7 @@ describe('a being that is over with its quarry', () => {
   it('goes to the middle of its room where its row knows no more', () => {
     const { home, ...life } = revenantAt(KILLS, KILLS);
     const { room, beat } = home;
-    const row = LIFE.parse({
+    const row = lifeSchema.parse({
       ...life,
       home: { room, beat },
       plan: { ...life.plan, next: { do: 'home' } },

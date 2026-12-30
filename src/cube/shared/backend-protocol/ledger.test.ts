@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import {
   doerOf,
-  ENTRY,
   type Entry,
+  entrySchema,
   isOfScores,
   type Ledger,
   overlaid,
@@ -44,7 +44,7 @@ const undone = (thing: string) => ({ about: 'undone', thing }) as const;
 
 describe('an entry', () => {
   it('has a receipt wherever one player changed the world', () => {
-    const without = ENTRY.options.flatMap(({ shape }) =>
+    const without = entrySchema.options.flatMap(({ shape }) =>
       'receipt' in shape ? [] : [shape.about.value],
     );
     // A table of scores is several players’, each named beside their own.
@@ -60,7 +60,7 @@ describe('an entry', () => {
     } as const;
     // Where the room's sign hung, as the first sales say.
     const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
-    assert.deepEqual(ENTRY.parse({ ...sale, mount }), sale);
+    assert.deepEqual(entrySchema.parse({ ...sale, mount }), sale);
   });
 });
 

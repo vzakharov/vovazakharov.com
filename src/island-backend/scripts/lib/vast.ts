@@ -31,8 +31,8 @@ const minContainerCores = 3.5;
 const limit = 0.5;
 /** How long a rental lasts, which its offer must cover. */
 export const seconds = FLIGHT_MS / 1000;
-const id = z.number().int().positive();
-export const hourly = z.number().positive().lt(limit);
+const idSchema = z.number().int().positive();
+export const hourlySchema = z.number().positive().lt(limit);
 
 /** The country code ending Vast's `Germany, DE`. */
 function country(location: string) {
@@ -43,7 +43,7 @@ function country(location: string) {
  * An offer worth renting. The search asks Vast for the same things, and this
  * holds it to them, since an order spends money on whatever it is given.
  */
-const eligible = z.object({
+const eligibleSchema = z.object({
   verification: z.literal('verified'),
   rentable: z.literal(true),
   rented: z.literal(false),
@@ -57,30 +57,30 @@ const eligible = z.object({
   disk_space: z.number(),
   reliability: z.number().gte(minReliability),
   duration: z.number().gte(seconds),
-  id,
-  dph_total: hourly,
+  id: idSchema,
+  dph_total: hourlySchema,
 });
 
-const vmCriteria = eligible.extend({
+const vmCriteriaSchema = eligibleSchema.extend({
   vms_enabled: z.literal(true),
   is_vm_deverified: z.literal(false).nullish(),
 });
-const container = eligible.extend({
+const containerSchema = eligibleSchema.extend({
   // libx264 and Chrome shared just under four CPU cores in the trial.
   cpu_cores_effective: z.number().gte(minContainerCores),
 });
 
-export type Offer = z.infer<typeof eligible> & { host: Host };
+export type Offer = z.infer<typeof eligibleSchema> & { host: Host };
 
 /** The cheapest eligible offer, one outside the UK if there is any. */
 export function choose(
   offers: unknown[],
   host: Host = 'vm',
 ): Offer | undefined {
-  const criteria = host === 'vm' ? vmCriteria : container;
+  const criteriaSchema = host === 'vm' ? vmCriteriaSchema : containerSchema;
   const matches = offers
     .flatMap((item) => {
-      const result = criteria.safeParse(item);
+      const result = criteriaSchema.safeParse(item);
       return result.success && result.data.disk_space >= targets[host].disk
         ? [{ ...result.data, host }]
         : [];
@@ -92,22 +92,24 @@ export function choose(
   );
 }
 
-const done = z.object({ success: z.literal(true) });
+const doneSchema = z.object({ success: z.literal(true) });
 /** Every instance the account has: an answer with more pages to come is refused. */
-const list = done.extend({
+const listSchema = doneSchema.extend({
   next_token: z.literal('').nullish(),
-  instances: z.array(z.looseObject({ id, label: z.string().nullable() })),
+  instances: z.array(
+    z.looseObject({ id: idSchema, label: z.string().nullable() }),
+  ),
 });
-const orderResult = done.extend({ new_contract: id });
+const orderResultSchema = doneSchema.extend({ new_contract: idSchema });
 /** Vast lists what it found, or answers with the only offer itself. */
-const found = z.object({
+const foundSchema = z.object({
   offers: z.union([
     z.array(z.unknown()),
-    z.looseObject({ id }).transform((offer) => [offer]),
+    z.looseObject({ id: idSchema }).transform((offer) => [offer]),
   ]),
 });
 /** What the `state` file below holds. */
-const rental = z.object({ label: z.string() });
+const vastRentalSchema = z.object({ label: z.string() });
 
 /**
  * The Vast account: `key` opens it, `state` is the file that remembers the
@@ -130,7 +132,7 @@ export function vast(
         url: `${root}/v1/instances/`,
         token,
       },
-      list,
+      listSchema,
     );
     return all;
   }
@@ -168,7 +170,7 @@ export function vast(
         method: 'POST',
         body,
       },
-      found,
+      foundSchema,
     );
     return choose(offers, host);
   }
@@ -226,7 +228,7 @@ export function vast(
         method: 'PUT',
         body,
       },
-      orderResult,
+      orderResultSchema,
     );
     return new_contract;
   }
@@ -237,7 +239,9 @@ export function vast(
    */
   async function cleanup(runId: string) {
     if (!existsSync(state)) return;
-    const { label } = rental.parse(JSON.parse(readFileSync(state, 'utf8')));
+    const { label } = vastRentalSchema.parse(
+      JSON.parse(readFileSync(state, 'utf8')),
+    );
     if (
       !/^island-\d+-[\da-f]{24}$/.test(label) ||
       !label.startsWith(`island-${runId}-`)
@@ -291,7 +295,7 @@ export function vast(
         method: 'POST',
         body: { ssh_key: publicKey },
       },
-      done,
+      doneSchema,
     );
   }
   return { instances, search, order, attach, cleanup };

@@ -2,11 +2,11 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
-  type FORGET_REQUEST,
-  REFUSAL,
+  type forgetRequestSchema,
   type Refusal,
-  SESSION,
-  type SESSION_REQUEST,
+  refusalSchema,
+  type sessionRequestSchema,
+  sessionSchema,
 } from '@/cube/shared/backend-protocol';
 
 /** The Worker's answer to `body` at `path`; throws on a failure, bar one `allowed` for the caller to read. */
@@ -30,13 +30,13 @@ export async function posted(
  * it turns the key away.
  */
 export async function opened(
-  request: z.input<typeof SESSION_REQUEST>,
-): Promise<z.infer<typeof SESSION> | Refusal> {
+  request: z.input<typeof sessionRequestSchema>,
+): Promise<z.infer<typeof sessionSchema> | Refusal> {
   const response = await posted('/session', request, [403]);
   const body: unknown = await response.json();
   return response.status === 403
-    ? REFUSAL.parse(body).reason
-    : SESSION.parse(body);
+    ? refusalSchema.parse(body).reason
+    : sessionSchema.parse(body);
 }
 
 /**
@@ -45,7 +45,7 @@ export async function opened(
  * not that account's.
  */
 export async function forgotten(
-  request: z.input<typeof FORGET_REQUEST>,
+  request: z.input<typeof forgetRequestSchema>,
 ): Promise<boolean> {
   const allowed = request.session === undefined ? [] : [403];
   const { ok } = await posted('/forget', request, allowed);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ROOM_KEY } from './presence';
+import { roomKeySchema } from './presence';
 
 /**
  * The key of every machine at the arcade, which stands in no room: a game there
@@ -17,28 +17,28 @@ export const roomOfMachine = (machine: string): string | null =>
   machine === ARCADE_KEY ? null : machine.slice(0, machine.lastIndexOf('/'));
 
 /** A machine to play at: at the arcade, or in a room, by its key and which of that room's it is. */
-export const MACHINE = z.union([
+export const machineSchema = z.union([
   z.literal(ARCADE_KEY),
   z
     .string()
     .regex(/\/\d{1,2}$/)
-    .refine((key) => ROOM_KEY.safeParse(roomOfMachine(key)).success),
+    .refine((key) => roomKeySchema.safeParse(roomOfMachine(key)).success),
 ]);
 
-const AT_MACHINE = z.object({ machine: MACHINE });
+const atMachineSchema = z.object({ machine: machineSchema });
 
-export type AtMachine = z.infer<typeof AT_MACHINE>;
+export type AtMachine = z.infer<typeof atMachineSchema>;
 
 /** The seed of a play's luck. */
-export const SEED = z.number().int().nonnegative();
+export const seedSchema = z.number().int().nonnegative();
 
 /** The sentence of a game, as the arcade spells it. */
-export const SENTENCE = z.string().min(1).max(2000);
+export const sentenceSchema = z.string().min(1).max(2000);
 
 /** What a play is thrown from. */
-const COIN = z.object({ seed: SEED, text: SENTENCE });
+const coinSchema = z.object({ seed: seedSchema, text: sentenceSchema });
 
-export type Coin = z.infer<typeof COIN>;
+export type Coin = z.infer<typeof coinSchema>;
 
 /** How many ticks a play is told of for: an hour's. */
 export const LONGEST_PLAY = 60 * 60 * 30;
@@ -50,7 +50,7 @@ export const MOST_AT_ONCE = 4096;
  * The presses of a play since the last told of, as the arcade packs them, and
  * how many ticks it has run `until` now by them all.
  */
-const PRESSED = z.object({
+const pressedSchema = z.object({
   presses: z
     .array(
       z
@@ -63,21 +63,21 @@ const PRESSED = z.object({
   until: z.number().int().nonnegative().max(LONGEST_PLAY),
 });
 
-export type Pressed = z.infer<typeof PRESSED>;
+export type Pressed = z.infer<typeof pressedSchema>;
 
 /**
  * What a page says of its player at an arcade machine: they `take` one in the
  * room they stand in, or at the arcade while they stand in none, put a `coin`
  * in it, `press` its panel, and `leave` it, as they do by walking off.
  */
-export const SEATING = z.discriminatedUnion('seat', [
-  AT_MACHINE.extend({ seat: z.literal('take') }),
-  COIN.extend({ seat: z.literal('coin') }),
-  PRESSED.extend({ seat: z.literal('press') }),
+export const seatingSchema = z.discriminatedUnion('seat', [
+  atMachineSchema.extend({ seat: z.literal('take') }),
+  coinSchema.extend({ seat: z.literal('coin') }),
+  pressedSchema.extend({ seat: z.literal('press') }),
   z.object({ seat: z.literal('leave') }),
 ]);
 
-export type Seating = z.infer<typeof SEATING>;
+export type Seating = z.infer<typeof seatingSchema>;
 
 /**
  * What a page is told of the machines in the rooms it watches: one is `taken`,
@@ -85,12 +85,12 @@ export type Seating = z.infer<typeof SEATING>;
  * each `press`; or it is `free`, or out of sight. `refused` answers a page that
  * may not take one, and that page alone.
  */
-export const SEATED = z.discriminatedUnion('seat', [
-  AT_MACHINE.extend({ seat: z.literal('taken') }),
-  AT_MACHINE.extend({ ...COIN.shape, seat: z.literal('coin') }),
-  AT_MACHINE.extend({ ...PRESSED.shape, seat: z.literal('press') }),
-  AT_MACHINE.extend({ seat: z.literal('free') }),
-  AT_MACHINE.extend({ seat: z.literal('refused') }),
+export const seatedSchema = z.discriminatedUnion('seat', [
+  atMachineSchema.extend({ seat: z.literal('taken') }),
+  atMachineSchema.extend({ ...coinSchema.shape, seat: z.literal('coin') }),
+  atMachineSchema.extend({ ...pressedSchema.shape, seat: z.literal('press') }),
+  atMachineSchema.extend({ seat: z.literal('free') }),
+  atMachineSchema.extend({ seat: z.literal('refused') }),
 ]);
 
-export type Seated = z.infer<typeof SEATED>;
+export type Seated = z.infer<typeof seatedSchema>;

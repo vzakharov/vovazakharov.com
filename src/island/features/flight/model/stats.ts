@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** What the host tells its guests of its own work, once a second. */
-export const hostStats = z.object({
+export const hostStatsSchema = z.object({
   fps: z.number(),
   capture: z.number().optional(),
   encoded: z.number().optional(),
@@ -11,7 +11,7 @@ export const hostStats = z.object({
   limit: z.string().max(32).optional(),
   encoder: z.string().max(80).optional(),
 });
-export type HostStats = z.infer<typeof hostStats>;
+export type HostStats = z.infer<typeof hostStatsSchema>;
 
 /** Separate severe delivery gaps from a slow host or local compositor. */
 export function playbackGap(
@@ -29,7 +29,7 @@ export function playbackGap(
 }
 
 // The optional counters vary by browser. Never turn missing samples into zero.
-const counters = z.object({
+const countersSchema = z.object({
   id: z.string(),
   timestamp: z.number(),
   kind: z.literal('video'),
@@ -43,7 +43,7 @@ const counters = z.object({
   encoderImplementation: z.string().optional(),
   qualityLimitationReason: z.string().optional(),
 });
-type Counters = z.infer<typeof counters>;
+type Counters = z.infer<typeof countersSchema>;
 
 /**
  * What happened per second between two samples of the same stream, or nothing
@@ -83,7 +83,7 @@ export function videoRates(
   return async () => {
     const report = await peer.getStats();
     for (const entry of report.values()) {
-      const parsed = counters.safeParse(entry);
+      const parsed = countersSchema.safeParse(entry);
       if (!parsed.success || parsed.data.type !== direction) continue;
       const sample = rates(previous, parsed.data);
       previous = parsed.data;

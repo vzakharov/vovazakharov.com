@@ -13,10 +13,10 @@ import { z } from 'zod';
 
 import {
   type Controls,
-  Flower,
-  Point,
-  Pose,
-  State,
+  flowerSchema,
+  pointSchema,
+  poseSchema,
+  stateSchema,
 } from './mushroom-probe-answers.ts';
 import type { Expect, Page } from './mushroom-probe-drive.ts';
 import { playBuzzers } from './play-buzzers.ts';
@@ -25,11 +25,11 @@ import { playFollow, playInsects } from './play-insects.ts';
 
 export async function playMeadow(
   page: Page,
-  controls: z.infer<typeof Controls>,
+  controls: Controls,
   expect: Expect,
   note: (line: string) => void,
 ): Promise<void> {
-  const state = async () => page.evaluate('__probe.state()', State);
+  const state = async () => page.evaluate('__probe.state()', stateSchema);
   await page.step(30);
   await page.shoot('0-open');
   const opening = await state();
@@ -62,7 +62,7 @@ export async function playMeadow(
   if (target !== undefined) {
     const at = await page.evaluate(
       `__probe.mushroom(${JSON.stringify(target)})`,
-      Point.nullable(),
+      pointSchema.nullable(),
     );
     if (at === null)
       expect(false, "no tap on the mushroom to select's cap reaches it");
@@ -85,7 +85,7 @@ export async function playMeadow(
   await page.step(20);
   const pose = await page.evaluate(
     `__probe.pose(${JSON.stringify(target)})`,
-    Pose,
+    poseSchema,
   );
   expect(
     pose !== null &&
@@ -129,7 +129,7 @@ export async function playMeadow(
   );
   await page.shoot('5-refused');
 
-  const flower = await page.evaluate('__probe.flower()', Flower);
+  const flower = await page.evaluate('__probe.flower()', flowerSchema);
   if (flower) {
     await page.tap(controls.plus);
     await page.step(30);
