@@ -1,0 +1,83 @@
+{
+  "total": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 129074,
+    "cacheReadTokens": 1265139,
+    "outputTokens": 12037,
+    "thinkingTokens": 5817,
+    "responses": 9,
+    "costUsd": 1.5264398000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 129074,
+      "cacheReadTokens": 1265139,
+      "outputTokens": 12037,
+      "thinkingTokens": 5817,
+      "responses": 9,
+      "costUsd": 1.5264398000000001
+    }
+  },
+  "sessionId": "fce70f78-8146-5c19-ab66-984e5ec85698",
+  "branch": "claude/cube-board-layout",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Vova asked for this in the lead session (https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu), and asked that it be done in a new session. Vova's words: \"I …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxfpWDUSn4kzJr7nij",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T21:17:02.129Z",
+  "lastResponseAt": "2026-12-30T21:19:10.016Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 20,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 129074,
+    "cacheReadTokens": 1265139,
+    "outputTokens": 12037,
+    "thinkingTokens": 5817,
+    "responses": 9,
+    "costUsd": 1.5264398000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 20,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 129074,
+      "cacheReadTokens": 1265139,
+      "outputTokens": 12037,
+      "thinkingTokens": 5817,
+      "responses": 9,
+      "costUsd": 1.5264398000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
