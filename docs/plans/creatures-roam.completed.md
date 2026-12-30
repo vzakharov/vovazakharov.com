@@ -232,7 +232,6 @@ what they did, where they did it, until each one's own bite.
 
 ## Left
 
-- The quality passes, the cards on the cube board, and the pull request's text.
 - The words of the pinning screen and of the privacy page are the operator's to
   approve.
 - Slanted walls

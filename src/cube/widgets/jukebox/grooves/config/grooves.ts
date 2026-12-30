@@ -200,7 +200,7 @@ export const GROOVES = {
       hat: 'x.x.x.x.x.x.x.x.',
     },
     more: { tambourine: '..x...x...x...x.', shaker: 'x-x-x-x-x-x-x-x-' },
-    fill: { tom: '....x.x.x.x.x.x.', crash: '................' },
+    fill: { tom: '....x.x.x.x.x.x.' },
     basses: ['R.R.R.R.R.R.R.R.', 'R.R.R.R.5.5.R.A.', 'R.O.R.O.R.O.R.O.'],
     comps: ['X...............', 'x.x.x.x.x.x.x.x.', '..x...x...x...x.'],
     busy: { from: 0.2, to: 0.5 },
