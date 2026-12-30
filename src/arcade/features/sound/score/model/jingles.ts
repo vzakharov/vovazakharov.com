@@ -1,9 +1,14 @@
 import type { Rolls } from '@/arcade/shared/rolls';
+import {
+  foldedInto,
+  type Ground,
+  type Line,
+  type Motif,
+  pitchAt,
+  stepsOf,
+} from '@/arcade/entities/theme';
 
-import { pitchAt } from '../lib/scale';
-import type { Line, Motif } from './motif';
-import { foldedInto, type Ground, type Note, type Passage, sung } from './note';
-import { stepsOf } from './rhythm';
+import { type Note, type Passage, sung } from '../../tune';
 
 /** What a machine plays once: a coin, a round's start, a win, the end, and time running out. */
 export type Jingle = 'coin' | 'start' | 'won' | 'lost' | 'hurry';

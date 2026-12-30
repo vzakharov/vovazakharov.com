@@ -1,8 +1,7 @@
 import type { Rolls } from '@/arcade/shared/rolls';
+import { type Metre, startsOf, stepsOf } from '@/arcade/entities/theme';
 
-import type { Metre } from '../config/metres';
 import { type Note, struck } from './note';
-import { startsOf, stepsOf } from './rhythm';
 
 /** How a machine drums: what one bar has in it, and what the last of a passage breaks into. */
 export type Beat = {

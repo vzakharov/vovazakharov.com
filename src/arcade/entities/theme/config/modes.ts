@@ -32,6 +32,7 @@ export const MODE_NAMES = [
   'insen',
 ] as const;
 export type ModeName = (typeof MODE_NAMES)[number];
+export type InMode = { mode: ModeName };
 
 export const MODES: Record<ModeName, Mode> = {
   major: {

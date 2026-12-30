@@ -1,7 +1,15 @@
-import { BASSES, type BassName } from '../config/kinds';
-import { chordOver, pitchAt } from '../lib/scale';
-import { type Bars, foldedInto, type Note, sung } from './note';
-import { endToEnd, startsOf, stepsOf } from './rhythm';
+import {
+  type Bars,
+  chordOver,
+  endToEnd,
+  foldedInto,
+  pitchAt,
+  startsOf,
+  stepsOf,
+} from '@/arcade/entities/theme';
+
+import { BASSES, type BassName } from '../config/players';
+import { type Note, sung } from './note';
 
 /** The lowest pitch a cabinet has anything to say to. */
 const LOWEST = 38;

@@ -41,6 +41,7 @@ export {
 export { type Running, tapLasts, tapRunning } from './repertoire';
 export {
   air,
+  bufferOf,
   createSoundscape,
   type Ears,
   hum,

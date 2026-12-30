@@ -2,10 +2,10 @@ import type { Named } from '@/kernel/shared/typings';
 
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, Happening, KindId } from '@/arcade/entities/game';
+import type { Scale } from '@/arcade/entities/theme';
 
 import type { Loud } from '../../band';
 import type { Chip, Row, Track, Wave } from '../../board';
-import type { Scale } from '../../score';
 import { type Manner, mannered } from '../lib/strokes';
 import { askOf, isCommonIn, marksOf } from './ask';
 import { cryOf } from './cries';

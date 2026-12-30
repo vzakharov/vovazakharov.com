@@ -40,3 +40,7 @@ export function nearest(
   }
   return degree;
 }
+
+/** `pitch` by whole octaves into the one that `from` begins. */
+export const foldedInto = (pitch: number, from: number): number =>
+  from + ((((pitch - from) % 12) + 12) % 12);

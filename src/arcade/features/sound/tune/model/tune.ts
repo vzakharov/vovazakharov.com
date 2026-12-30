@@ -2,118 +2,55 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Stepped } from '@/arcade/shared/steps';
+import {
+  bestTheme,
+  chordsOf,
+  FORMS,
+  graced,
+  type Ground,
+  isSound,
+  pitchAt,
+  type Roots,
+  type Scale,
+  stepsOf,
+  type Temper,
+  type WithMotif,
+} from '@/arcade/entities/theme';
 
-import { type BassName, type Dress, DRESSES } from '../config/kinds';
-import type { Temper } from '../config/modes';
-import { FORMS, LEAVINGS, TELLINGS } from '../config/plans';
-import { isSound, pitchAt } from '../lib/scale';
+import { type BassName, type Dress, DRESSES } from '../config/players';
 import { bassOf } from './bass';
 import { type Beat, beatOf, drummed } from './beat';
-import { hardship } from './critic';
 import { dressed } from './dress';
-import { chordsOf } from './harmony';
-import { graced, melodyOf } from './melody';
-import { drawn, type Line, type WithMotif } from './motif';
-import {
-  type Bars,
-  type Ground,
-  type Looping,
-  type Note,
-  type Pace,
-  type Passage,
-  sung,
-} from './note';
-import { barOf, paletteOf, stepsOf } from './rhythm';
+import { type Looping, type Note, type Pace, type Passage, sung } from './note';
 
 /** The kinds of score that are a tune, whole or in part. */
 export type TuneKind = 'tune' | 'groove' | 'round' | 'drift';
 
-/** A tune's two halves, before anything is set under them. */
-type Theme = WithMotif & Record<'tells' | 'leaves', Bars & { line: Line }>;
-
-/** How many themes are tried for each that is kept. */
-const TRIES = 16;
-
-/** The degree a tune keeps about. */
-const ABOUT = 3;
-
 /** The longest a loop may take to come round, in seconds. */
 const LONGEST = 88;
 
-const joined = (one: readonly number[], other: readonly number[]): number[] => [
-  ...one,
-  ...other,
-];
-
-function themeOf(
-  { scale, metre }: Ground,
-  kind: TuneKind,
-  busy: number,
-  rolls: Rolls,
-): Theme {
-  const leans = rolls.among('leans', [0, 0.1, 0.25, 0.4]);
-  const palette = paletteOf(rolls.under('palette'), busy);
-  const bar = (name: string) => barOf(metre, palette, rolls.under(name), leans);
-  const spans = bar('says');
-  const motif = {
-    says: drawn(spans, rolls.under('says')),
-    answers: drawn(
-      rolls.happens('answers alike', 0.5) ? spans : bar('answers'),
-      rolls.under('answers'),
-    ),
+/** The chords of a tune of `kind`: out and home, then away from there and wanting back. */
+const rootsBy =
+  (scale: Scale, kind: TuneKind) =>
+  (rolls: Rolls): Roots => {
+    const away = [3, 5, 2, 4].filter((root) => isSound(scale, root));
+    const from = away.length === 0 ? 0 : rolls.among('away', away);
+    const four = (name: string, first: number, rest: 'home' | 'open') =>
+      chordsOf(scale, 4, { opensOn: first, rest }, rolls.under(name));
+    // A round's halves lie over each other, so they are on the same chords.
+    const homeward = four('homeward', 0, 'home');
+    const outer = four('leaving', from, 'open');
+    return {
+      tells: [
+        ...(kind === 'round' ? homeward : four('outward', 0, 'open')),
+        ...homeward,
+      ],
+      leaves: [
+        ...outer,
+        ...(kind === 'round' ? outer : four('returning', from, 'open')),
+      ],
+    };
   };
-  const away = [3, 5, 2, 4].filter((root) => isSound(scale, root));
-  const from = away.length === 0 ? 0 : rolls.among('away', away);
-  const four = (name: string, first: number, rest: 'home' | 'open') =>
-    chordsOf(scale, 4, { opensOn: first, rest }, rolls.under(name));
-  // A round's halves lie over each other, so they are on the same chords.
-  const homeward = four('homeward', 0, 'home');
-  const tells = joined(
-    kind === 'round' ? homeward : four('outward', 0, 'open'),
-    homeward,
-  );
-  const outer = four('leaving', from, 'open');
-  const leaves = joined(
-    outer,
-    kind === 'round' ? outer : four('returning', from, 'open'),
-  );
-  const sungOver = (
-    chords: readonly number[],
-    plan: Parameters<typeof melodyOf>[1],
-  ) => {
-    const bars = { scale, metre, chords };
-    return { ...bars, line: melodyOf(motif, plan, bars, ABOUT) };
-  };
-  return {
-    motif,
-    tells: sungOver(tells, rolls.among('telling', Object.values(TELLINGS))),
-    leaves: sungOver(leaves, rolls.among('leaving', Object.values(LEAVINGS))),
-  };
-}
-
-/** The theme easiest to sing back of a few by dice. */
-function* bestTheme(
-  ground: Ground,
-  kind: TuneKind,
-  busy: number,
-  rolls: Rolls,
-): Stepped<Theme> {
-  const bar = stepsOf(ground.metre);
-  const tried = (n: number) =>
-    themeOf(ground, kind, busy, rolls.under(`try/${String(n)}`));
-  const hardOf = ({ tells, leaves }: Theme): number =>
-    hardship(tells.line, ground.scale, bar) +
-    0.6 * hardship(leaves.line, ground.scale, bar);
-  let best = tried(0);
-  let least = hardOf(best);
-  for (let n = 1; n < TRIES; n += 1) {
-    const theme = tried(n);
-    const hard = hardOf(theme);
-    if (hard < least) [best, least] = [theme, hard];
-    yield;
-  }
-  return best;
-}
 
 /** What is set under a tune, and how it changes from one half to the other. */
 type Setting = {
@@ -181,8 +118,9 @@ export function* tuneOf(
   rolls: Rolls,
 ): Stepped<Material> {
   const { scale, metre, pace } = ground;
-  const busy = busyOf(kind, temper, rolls);
-  const theme = yield* bestTheme(ground, kind, busy, rolls);
+  const busyness = busyOf(kind, temper, rolls);
+  const asked = { busyness, rootsBy: rootsBy(scale, kind) };
+  const theme = yield* bestTheme(ground, asked, rolls);
   const setting = settingOf(kind, ground, temper, rolls.under('setting'));
   const steps = 8 * stepsOf(metre);
 

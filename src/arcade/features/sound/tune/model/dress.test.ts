@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { rollsOf } from '@/arcade/shared/rolls';
+import {
+  METRES,
+  MODES,
+  pitchAt,
+  stepsOf,
+  type Tone,
+} from '@/arcade/entities/theme';
 
-import { METRES } from '../config/metres';
-import { MODES } from '../config/modes';
-import { pitchAt } from '../lib/scale';
 import { dressed } from './dress';
-import type { Tone } from './motif';
-import { stepsOf } from './rhythm';
 
 /** Eight bars on every root there is, a tune of one long tone a bar over them. */
 function under(dress: Parameters<typeof dressed>[0], scaleDegree: number) {

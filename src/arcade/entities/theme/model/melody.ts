@@ -11,8 +11,8 @@ import {
   type Scale,
   type WithDegree,
 } from '../lib/scale';
+import type { Bars } from './ground';
 import { type Line, type Motif, type Tone, turnedBy } from './motif';
-import type { Bars } from './note';
 import { endToEnd, type Span, stepsOf, stressOf } from './rhythm';
 
 /** What a bar of a tune comes from, the degree that was sung last, and is over. */

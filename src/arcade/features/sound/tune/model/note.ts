@@ -1,8 +1,7 @@
+import type { Span } from '@/arcade/entities/theme';
+
 import type { Hit, Loud, Voicing } from '../../band';
 import type { Singing } from '../../board';
-import type { Metre } from '../config/metres';
-import type { Scaled } from '../lib/scale';
-import type { Span } from './rhythm';
 
 /** How a note is sounded, whatever sounds it. */
 type Way = Loud & {
@@ -26,12 +25,6 @@ export type Passage = {
 
 /** Passages played round. */
 export type Looping = { loop: readonly Passage[] };
-
-/** What a machine's music is on: its scale and its bar. */
-export type Ground = Scaled & { metre: Metre };
-
-/** That, under so many bars, a chord each, by its root's degree. */
-export type Bars = Ground & { chords: readonly number[] };
 
 export const sung = (
   part: Singing,
@@ -62,7 +55,3 @@ export const struck = (
   loudShare,
   stirredBy,
 });
-
-/** `pitch` by whole octaves into the one that `from` begins. */
-export const foldedInto = (pitch: number, from: number): number =>
-  from + ((((pitch - from) % 12) + 12) % 12);

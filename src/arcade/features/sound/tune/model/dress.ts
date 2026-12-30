@@ -1,10 +1,21 @@
 import type { Rolls } from '@/arcade/shared/rolls';
+import {
+  type Bars,
+  chordOver,
+  foldedInto,
+  isTone,
+  type Line,
+  nearest,
+  pitchAt,
+  roundTo,
+  type Span,
+  startsOf,
+  stepsOf,
+  stressOf,
+} from '@/arcade/entities/theme';
 
-import type { Dress } from '../config/kinds';
-import { chordOver, isTone, nearest, pitchAt, roundTo } from '../lib/scale';
-import type { Line } from './motif';
-import { type Bars, foldedInto, type Note, sung } from './note';
-import { type Span, startsOf, stepsOf, stressOf } from './rhythm';
+import type { Dress } from '../config/players';
+import { type Note, sung } from './note';
 
 /** Where chords are set, over a tune's bass; an octave lower where the tune is as low as that. */
 const MIDDLE = 55;
