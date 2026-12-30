@@ -3,11 +3,9 @@ import type { ReactNode } from 'react';
 import { cx } from '@/kernel/shared/lib/class-names';
 import type { Clickable } from '@/kernel/shared/typings';
 
-import { GoogleMark } from '@/cube/widgets/account-window';
-
 import type { COPY } from '../../../copy';
 import type { WithDenials } from '../../../sale';
-import { keyed, type WithOnShown } from '../../prompts';
+import { Capped, keyed, type WithOnShown } from '../../prompts';
 import classes from './cubon-line.module.scss';
 import type { Unclaimed } from './use-claim';
 
@@ -25,7 +23,7 @@ export type CubonTelling = Clickable & WithOnShown & { said: CubonSaid };
 
 /**
  * A line about cubons over the walk, on a card of its own, which goes by itself.
- * One that leads somewhere is pressed, or its key is, and an offer, which only
+ * One that leads somewhere is a button as a whole, and an offer, which only
  * whoever signs in can take, is up for long enough to think about.
  */
 export function CubonLine({
@@ -53,7 +51,7 @@ export function CubonLine({
   }
   const pressed = ((): ReactNode => {
     if (said.says !== 'sent')
-      return keyed(copy.offered, { google: <GoogleMark /> });
+      return keyed(copy.offered, { signIn: <Capped>{copy.signIn}</Capped> });
     const { count } = said;
     return count > 1 ? keyed(copy.sentMany, { count }) : keyed(copy.sent);
   })();

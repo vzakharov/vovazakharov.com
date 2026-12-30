@@ -107,9 +107,8 @@ export function useCubons({
   const newest = news?.sent.at(-1) ?? cubons.at(-1);
   const press = useCallback((): void => {
     if (isOut) close();
-    else if (isFree && isOffered) signIn();
     else if (isFree && newest !== undefined) open(newest);
-  }, [isOut, close, isFree, isOffered, signIn, newest, open]);
+  }, [isOut, close, isFree, newest, open]);
   useKeyPress(KEY, press);
 
   /** Takes the player to the wall their cubon, now a sheet of paper, is good at. */
@@ -139,7 +138,11 @@ export function useCubons({
       keptCubons.tellTaken(still);
     };
   })();
-  const line: CubonTelling | null = said && { said, onClick: press, onShown };
+  const onClick = (): void => {
+    if (!isOffered) press();
+    else if (isFree) signIn();
+  };
+  const line: CubonTelling | null = said && { said, onClick, onShown };
   const held: CubonHeld | null = out && {
     cubon: out,
     onRedeemed,

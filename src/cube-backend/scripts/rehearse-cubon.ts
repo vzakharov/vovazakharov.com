@@ -51,6 +51,13 @@ const FRAMES = framesIn('cubon');
 /** Where whoever is granted a cubon stands: a room of floor 20, as good as any. */
 const HOME = roomAt('20/3/3');
 
+/** Clicks the line of `page`'s that says `words`. */
+const pressed = async (page: PlayerPage, words: string): Promise<unknown> =>
+  page.evaluate(
+    `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.includes(${JSON.stringify(words)})).click()`,
+    z.unknown(),
+  );
+
 /** Resolves once `page` says `line`, which goes by itself, and keeps it up till the page is next shot. */
 const passes = async (page: PlayerPage, line: string): Promise<void> =>
   once(
@@ -166,10 +173,10 @@ async function passed({ player }: Rig): Promise<void> {
   say('somebody not signed in opens it');
   const stall = restroomOf(maze(planted), shared, NOBODYS);
   await taker.open(claiming, true);
-  await passes(taker, 'to sign in');
+  await passes(taker, 'to use it');
   await taker.shown();
   await shoot('offered', taker);
-  await taker.press('KeyC');
+  await pressed(taker, 'sent you a cubon');
   await once(
     async () =>
       isSo(taker, `document.querySelector('[role="dialog"]') !== null`),
@@ -263,10 +270,7 @@ async function tapped({ player }: Rig): Promise<void> {
   await grant(page, '3', 1);
   await passes(page, 'Somebody has sent you a cubon');
   await shoot('sent-to-a-phone', page);
-  await page.evaluate(
-    `[...document.querySelectorAll('button')].find(({ textContent }) => textContent.includes('sent you a cubon')).click()`,
-    z.unknown(),
-  );
+  await pressed(page, 'sent you a cubon');
   await isOut(page);
   await page.drawn(10);
   await shoot('in-the-hands-of-a-phone', page);
