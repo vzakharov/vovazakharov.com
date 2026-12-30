@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import type { Drawing } from '@/cube/shared/backend-protocol';
 import {
   type Cut,
@@ -8,26 +7,16 @@ import {
   sheetBack,
   WHOLE_SHEET,
 } from '@/cube/entities/world';
-
-import type { Boards } from '../../../mesh';
-import type { Stage } from '../../../painter';
 import {
   drawInk,
   drawSheet,
   drawSheetBack,
   type Paints,
   type Print,
-} from '../../../paper';
-=======
-import type { Sized } from '@/kernel/shared/typings';
-
-import { type Drawing, JOTTED_ON } from '@/cube/shared/backend-protocol';
-import { type Facet, looseKey, sheetBack } from '@/cube/entities/world';
-import { drawInk, drawSheet, drawSheetBack } from '@/cube/features/paper';
+} from '@/cube/features/paper';
 
 import type { Boards } from '../../../mesh';
 import type { Stage } from '../../../painter';
->>>>>>> origin/claude/creatures-roam-xqpryp
 import type { Mesh, Played } from '../../../room';
 import type { SheetInHands } from '../../../start';
 

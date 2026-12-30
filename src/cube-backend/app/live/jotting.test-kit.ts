@@ -9,7 +9,8 @@ import {
   PIN_LICENCE,
 } from '@/cube/shared/backend-protocol';
 import { priceOf, restroomsFrom, roomKey } from '@/cube/entities/world';
-import { type Creature, sheetIn } from '@/cube/features/happenings';
+import type { Creature } from '@/cube/features/creatures';
+import { sheetIn } from '@/cube/features/happenings';
 
 import { rolled, settingAt } from './floor';
 import { DEEP, idOf, NOON, standing } from './world.test-kit';

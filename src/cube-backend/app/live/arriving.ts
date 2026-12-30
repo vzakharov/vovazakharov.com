@@ -101,15 +101,10 @@ const goingBack =
   };
 
 /**
-<<<<<<< HEAD
  * What `readied` has of an `order` of `account`'s, the way back, and all that is
  * done with a cubon. Whoever has done anything else where they turned up has
- * come to stay, and pays for it at once.
-=======
- * What `readied` has of `order`, and the way back. Whoever has done anything
- * else where they turned up has come to stay, and pays for it at once, unless
- * what they did cost them so much that the tax `isTaxWaived`.
->>>>>>> origin/claude/creatures-roam-xqpryp
+ * come to stay, and pays for it at once, unless what they did cost them so much
+ * that the tax `isTaxWaived`.
  */
 export async function readiedWhere(
   order: Errand,
@@ -124,19 +119,12 @@ export async function readiedWhere(
   if (order.do === 'redeem') return redeeming(order, floor);
   const ready = await readied(order, floor);
   return (orderer) => {
-<<<<<<< HEAD
-    const answer = ready(orderer);
-    if (answer === null) settled(floor, orderer.account, orderer.epochMs);
-    return answer;
-=======
-    const { account, epochMs } = orderer;
     const balance = (): number => floor.ledger.pocketOf(account).balance;
     const had = balance();
     const denied = ready(orderer);
     if (denied !== null) return denied;
     if (isTaxWaived(had - balance())) forgiven(floor, account);
-    else settled(floor, account, epochMs);
+    else settled(floor, account, orderer.epochMs);
     return null;
->>>>>>> origin/claude/creatures-roam-xqpryp
   };
 }

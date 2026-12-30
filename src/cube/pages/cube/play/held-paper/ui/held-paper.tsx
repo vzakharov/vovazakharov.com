@@ -6,8 +6,8 @@ import { cx } from '@/kernel/shared/lib/class-names';
 import type { LabeledBlock } from '@/kernel/shared/typings';
 
 import { SHEET_SIZE, WHOLE_SHEET } from '@/cube/entities/world';
+import type { WithPrinted } from '@/cube/features/paper';
 
-import type { WithPrinted } from '../../../paper';
 import { cover } from '../../../screen';
 import type { Going, PaperOut } from '../../sheets';
 import classes from './held-paper.module.scss';

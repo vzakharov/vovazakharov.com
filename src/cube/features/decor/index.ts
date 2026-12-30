@@ -5,9 +5,6 @@
  */
 
 export {
-<<<<<<< HEAD
-  arrivedInStall,
-=======
   cellMiddle,
   cellOf,
   CELLS,
@@ -22,7 +19,7 @@ export {
   reaching,
 } from './ground';
 export {
->>>>>>> origin/claude/creatures-roam-xqpryp
+  arrivedInStall,
   type Basin,
   clockHandQuads,
   type Fitted,

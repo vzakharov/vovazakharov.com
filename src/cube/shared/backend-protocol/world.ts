@@ -14,7 +14,6 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
-<<<<<<< HEAD
  * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
  * answer carries, and `claim` takes the cubon of another player's claim;
  * `follow` asks which room a cubon somebody has `taken` from them is in by
@@ -25,13 +24,6 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * has watched their death through; `free` gives cubles, where the server's
  * world is a preview. `record` puts the score of the play they were last at on
  * the machine they sit at, whether it was lost or got up from.
-=======
- * have agreed to. `go` takes the player to a room of theirs, wherever they
- * are, and `back` to where they were before a tax still `owed`. `risen` says
- * the player has watched their death through; `free` gives cubles, where the
- * server's world is a preview. `record` puts the score of the play they were
- * last at on the machine they sit at, whether it was lost or got up from.
->>>>>>> origin/claude/creatures-roam-xqpryp
  */
 export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({

@@ -122,17 +122,10 @@ export type CarriedPen = z.infer<typeof CARRIED_PEN>;
 /**
  * A drawing pinned in a restroom, what has become of it since, and how many of
  * the cubles paid for it are only `reserved`: all of them until a creature climbs
-<<<<<<< HEAD
- * out of it, and none from then on. What is drawn on a creature's is in the code
- * as the creature is, so it outlives its player's data as nobody's, and where no
- * player pinned it the server hangs it as nobody's too. One pinned before its
- * player was asked for a `licence` has none. One pinned for nothing has the
- * `cubon` that paid for it.
-=======
  * out of it, and none from then on. A creature's, its lines being in the code,
  * hangs as nobody's once its player's data is gone, or where no player pinned
- * it. One pinned before its player was asked for a `licence` has none.
->>>>>>> origin/claude/creatures-roam-xqpryp
+ * it. One pinned before its player was asked for a `licence` has none. One
+ * pinned for nothing has the `cubon` that paid for it.
  */
 const HUNG_DRAWING = OF_ROOM.extend({
   ...TENDED.shape,

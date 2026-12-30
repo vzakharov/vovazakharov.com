@@ -250,12 +250,8 @@
       "gives": "So by pinning it up you give it away. Under {licence} you let go of every right to it: anybody may use it for anything, without asking you and without naming you. You cannot take that back.",
       "licence": "CC0",
       "own": "Pin up only what you drew yourself.",
-<<<<<<< HEAD
-      "agree": "Agree & pin it up: {price}",
-=======
       "remember": "Don’t ask me again",
-      "agree": "Give it away and pin it up: {price}",
->>>>>>> origin/claude/creatures-roam-xqpryp
+      "agree": "Agree & pin it up: {price}",
       "decline": "Not yet"
     },
     "full": "The sheet is full."

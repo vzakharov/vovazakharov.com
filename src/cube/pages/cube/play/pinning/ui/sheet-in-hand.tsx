@@ -9,12 +9,9 @@ import { pensFor, pinPriceOf } from '@/cube/features/cubons';
 import { useTold } from '@/cube/widgets/session';
 
 import { TaxToo, type WithAndTax, type WithDenials } from '../../../sale';
-<<<<<<< HEAD:src/cube/pages/cube/play/pinning/ui/sheet-in-hand.tsx
+import { agreement, PinConsent } from '../../consent';
 import { PaperButton } from '../../held-paper';
 import { Jotter } from '../../jotter';
-=======
-import { agreement, PinConsent } from '../../consent';
->>>>>>> origin/claude/creatures-roam-xqpryp:src/cube/pages/cube/play/jotter/ui/sheet-in-hand.tsx
 import type { WithJotterCopy } from '../../pens';
 import {
   jottedOn,
@@ -24,11 +21,6 @@ import {
   useJotted,
 } from '../../sheets';
 import { pilesOf } from '../../sheets/index.node-safe';
-<<<<<<< HEAD:src/cube/pages/cube/play/pinning/ui/sheet-in-hand.tsx
-import { PinConsent } from './pin-consent';
-=======
-import { Jotter } from './jotter';
->>>>>>> origin/claude/creatures-roam-xqpryp:src/cube/pages/cube/play/jotter/ui/sheet-in-hand.tsx
 import classes from './sheet-in-hand.module.scss';
 
 type SheetInHandProps = WithAndTax &
@@ -79,15 +71,11 @@ export function SheetInHand({
   }, [isGone, onClose]);
 
   if (out === null || purse === null || name === null || isGone) return null;
-<<<<<<< HEAD:src/cube/pages/cube/play/pinning/ui/sheet-in-hand.tsx
   const { pinIn, isLeaving } = out;
-=======
-  const { sheet, pinIn, isLeaving } = out;
   const pin = (): void => {
     onPin();
     onClose();
   };
->>>>>>> origin/claude/creatures-roam-xqpryp:src/cube/pages/cube/play/jotter/ui/sheet-in-hand.tsx
   const drawing = jottedOn(name);
   const price = pinIn === null ? null : pinPriceOf(out.sheet, pinIn.n);
   const isShort = price !== null && purse.balance < price;

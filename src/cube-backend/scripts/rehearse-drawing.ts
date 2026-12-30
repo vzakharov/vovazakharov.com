@@ -260,31 +260,18 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
-<<<<<<< HEAD
   await reads(page, 'to pin');
-=======
-  await reads('to pin');
   await hurry(worldNow(), 0);
->>>>>>> origin/claude/creatures-roam-xqpryp
   await page.drawn(2);
   await shoot('the-place');
   await hurry(worldNow(), SLOWLY);
   await page.press('KeyE');
-<<<<<<< HEAD
   await sheetIsUp(page);
-  await once(
-    async () =>
-      isSo(page, `${PIN_BUTTON}?.textContent.includes('+ tax') === true`),
-    'No tax was shown on the button that pins',
-=======
-  await sheetIsUp();
   await hurry(worldNow(), 0);
-  const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>
-      isSo(page, `${pinning}?.textContent.includes('+ tax') === false`),
+      isSo(page, `${PIN_BUTTON}?.textContent.includes('+ tax') === false`),
     'The button that pins never came up without a tax',
->>>>>>> origin/claude/creatures-roam-xqpryp
   );
   assert.ok((await newsOf(page, 'owed')).at(-1)?.owed, 'no tax was owed');
   await page.drawn(2);
@@ -300,15 +287,7 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
     await isSo(page, `document.querySelector('dialog[open] canvas') !== null`),
     'the sheet went with the question',
   );
-<<<<<<< HEAD
   await answer('Agree');
-  await once(
-    async () => (await newsOf(page, 'taxed')).length === 1,
-    'Pinning never took the tax',
-  );
-=======
-  await answer('Give it away');
->>>>>>> origin/claude/creatures-roam-xqpryp
   await hurry(worldNow(), 1);
   await sheetIsAway();
   await page.drawn(4);

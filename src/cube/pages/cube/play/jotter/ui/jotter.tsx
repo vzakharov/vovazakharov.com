@@ -9,12 +9,7 @@ import type { Drawing } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
 import { roomLeft, type WithDrawing } from '@/cube/features/paper';
 
-<<<<<<< HEAD
-import { roomLeft, type WithDrawing } from '../../../paper';
 import { HeldPaper, PaperButton } from '../../held-paper';
-=======
-import { cover } from '../../../screen';
->>>>>>> origin/claude/creatures-roam-xqpryp
 import { JotterPens, type WithNamedPens } from '../../pens';
 import type { Going, SheetShown } from '../../sheets';
 import type { WithPiles } from '../../sheets/index.node-safe';

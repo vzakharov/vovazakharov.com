@@ -14,33 +14,15 @@ import {
   HERE,
   holder,
   hungIn,
-<<<<<<< HEAD
-  ONE,
-=======
   littered,
-  PEN,
+  ONE,
   pin,
->>>>>>> origin/claude/creatures-roam-xqpryp
   pinned,
 } from './jotting.test-kit';
 import { standing } from './world.test-kit';
 
-<<<<<<< HEAD
-const HOME = roomKey(homeOf(rolled, ONE, () => false));
-=======
-const ONE: Creature = {
-  name: 'one',
-  lines: { nose: { ...PEN, points: [5, 5, 9, 9] } },
-  climbTakes: 10,
-  leaves: { nose: 5 },
-  strolls: null,
-  whatItIs: 'One.',
-  restroom: HERE,
-  pinnedAt: 5000,
-};
 const homeRoom = homeOf(rolled, ONE, () => false);
 const HOME = roomKey(homeRoom);
->>>>>>> origin/claude/creatures-roam-xqpryp
 
 /** A world awake with `creatures`. */
 function awake(...creatures: Creature[]) {

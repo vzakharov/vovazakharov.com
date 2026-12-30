@@ -72,11 +72,8 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export {
   type Restroom,
-<<<<<<< HEAD
-  restroomRolled,
-=======
   restroomIn,
->>>>>>> origin/claude/creatures-roam-xqpryp
+  restroomRolled,
   restroomsFrom,
   restroomSomewhere,
 } from './model/restroom';

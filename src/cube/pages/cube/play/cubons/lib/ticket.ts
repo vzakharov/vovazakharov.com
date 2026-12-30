@@ -18,8 +18,7 @@ import {
   sheetKey,
   TICKET,
 } from '@/cube/entities/world';
-
-import { drawSheet, type Paints, type Print } from '../../../paper';
+import { drawSheet, type Paints, type Print } from '@/cube/features/paper';
 
 const NUMBER_LONG = 5;
 

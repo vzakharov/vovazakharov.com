@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { heldNow, playerNow, subscribe } from '@/cube/features/account';
+import { onErased, playerNow } from '@/cube/features/account';
 
 import { NOTHING_KEPT, openKeptCubons } from '../lib/kept-cubons';
 
@@ -8,11 +8,7 @@ import { NOTHING_KEPT, openKeptCubons } from '../lib/kept-cubons';
 export const keptCubons = openKeptCubons(() => localStorage, playerNow);
 
 // The privacy page promises that deleting a player's data takes this too.
-subscribe(() => {
-  const { step } = heldNow();
-  if (step.at === 'erased' && step.player !== null)
-    keptCubons.forget(step.player);
-});
+onErased(keptCubons.forget);
 
 export const useKeptCubons = () =>
   useSyncExternalStore(

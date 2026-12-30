@@ -4,8 +4,8 @@ import type { Sized, WithOptionalClassName } from '@/kernel/shared/typings';
 
 import type { Sheet } from '@/cube/shared/backend-protocol';
 import { sheetKey } from '@/cube/entities/world';
+import { drawInk, drawSheet, type WithDrawing } from '@/cube/features/paper';
 
-import { drawInk, drawSheet, type WithDrawing } from '../../../paper';
 import { PaintedCanvas } from './painted-canvas';
 
 type SheetPictureProps = WithOptionalClassName & WithDrawing & { sheet: Sheet };

@@ -102,7 +102,7 @@ export function restroomsFrom(
 }
 
 /** A place on a floor, as two rolls of `roll.wide()`, whatever the floor's size. */
-export type Somewhere = { across: bigint; down: bigint };
+type Somewhere = { across: bigint; down: bigint };
 
 /**
  * The restroom nearest south of `somewhere` on floor `n`: any part of the floor

@@ -10,15 +10,11 @@ import type {
   Quad,
 } from '@/cube/entities/world';
 import type { Firelight } from '@/cube/features/happenings';
-import type { WithDrawing } from '@/cube/features/paper';
+import type { WithDrawing, WithPrinted } from '@/cube/features/paper';
 import type { HeldSheet } from '@/cube/features/player';
 
 import type { HandLit, OutsideLens } from '../../lens';
 import type { MatchesPrompt } from '../../matches';
-<<<<<<< HEAD
-import type { WithDrawing, WithPrinted } from '../../paper';
-=======
->>>>>>> origin/claude/creatures-roam-xqpryp
 import type { StagedPin } from '../../pinned';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
