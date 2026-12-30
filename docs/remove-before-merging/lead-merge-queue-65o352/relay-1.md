@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 21:18 UTC on 2026-12-30.
+State checked at 23:50 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -56,8 +56,7 @@ State checked at 21:18 UTC on 2026-12-30.
 3. **Vova**: "thinking about the name for the game, which one do you like more:
    "into the cube" or "down the cube"?"
    - Agent: "Down the Cube", because the floors halve going down, and for its
-     echo of "down the rabbit hole"; neither name checked for being taken
-     (verbatim in Last agent turn).
+     echo of "down the rabbit hole"; neither name checked for being taken.
 4. **Vova**: "can you merge the schemas one from here, the other account's one is
    idle"
    - Agent: merged #334 as `a57cd7c6d` at 16:33; told #364's and #365's sessions
@@ -113,6 +112,12 @@ State checked at 21:18 UTC on 2026-12-30.
    link in the /creatures page said)"
    - Agent: the link leads to its next stop, 12 minutes ahead then. Offered to
      have it lead just ahead of it on its way when the stop is over a minute off.
+     No answer yet, and no session has this work.
+
+   The agent's next replies answered notifications: #363 is parked on Vova's
+   answer (22:39, asked again); #366 took the lamp fix in (22:47); then, at
+   22:55, #366 is ready, checked against the gate, and Vova is asked for the word
+   to merge it (verbatim in Last agent turn).
 
 ## 3. Intent
 
@@ -127,7 +132,8 @@ each session when its turn comes, and spots collisions early.
 - **`creatures` stays linear on top of `main`**, at Vova's word as the creatures
   session reports it: rebased, never merged into. The lead asked for one more
   rebase only, after #334, because each one makes #363 join histories again.
-- **#363 goes next, then #367**, which takes `main` in once, after #363.
+- **#366 goes next, being ready, then #363, then #367**, which takes `main` in
+  once, after #363. #366 shares no file with either.
 - **The join, for #363 after a rebase of `creatures`**: a commit with the new
   `creatures` tree and two parents, the old `creatures` head that #363 already
   contains and the new one, merged into #363. It gave 15 conflicts instead of
@@ -168,15 +174,15 @@ Worker is deployed and its Suite is green; its site went live at
 
 - **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
   seconds, scores of any length kept — finalized
-  at `6fcf408ef`, then parked, so its head is past that; waits for #357 to land,
+  at `6fcf408ef`, then parked, so its head is past that; waits for #363 to land,
   then takes `main` in and is finalized again. A message wakes its session.
   `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
   `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
 - **#357** — merged. Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`,
   has nothing left to do; archive it once Vova is happy with the live creatures.
 - **#363** cubons → `main` — attested at `6094d7089` on `main`, vet green;
-  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Next to
-  merge**, after a change: only the latest giver is told of a taken cubon. Open
+  `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Second in
+  line**, after a change: only the latest giver is told of a taken cubon. Open
   with Vova: whether the button comes at the taking or once it is redeemed. The
   settled part is in at `00ab99b2c`, not vetted; its session is parked
   (`relay-2.md` on its branch) and a message with Vova's answer wakes it, unless
@@ -195,13 +201,11 @@ Worker is deployed and its Suite is green; its site went live at
   finalized at `83c89943c` and checked against the gate at 22:55: only Vova's
   word is missing. `attack` hit its 90-minute limit, no failure reported, as it
   did without the fix. #371 is closed. The picture is the same as `main`'s in
-  21 views, and `rooms` and `refuge` passed with it. Becomes
-  `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a rented RTX
-  3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
-  byte for byte the same. Vova sees 50–55 fps live. The draft is
-  `16376bfae1` on `claude/wizardly-hypatia-0wvm4u`, where `pack` and
-  `arcade` passed, `refuge` failed ("The camera showed nothing") and `score` was
-  cut off at 90 minutes: it draws faster but does not turn the rehearsals green.
+  21 views, and `rooms` and `refuge` passed with it. A
+  `perf(vova):`, publishes, overlaps nothing in #363. **Needs Vova's word.** On a
+  rented RTX 3080, ms per frame: 1.27 before #349, 2.05 now, 1.56 with an earlier
+  draft of the fix; the final code is untimed on a card. The old draft branch
+  `claude/wizardly-hypatia-0wvm4u` stays untouched.
 - **#369** account rules into their entity, plus two fixes at Vova's ask, one of
   them stopping an old key from deleting the player who came after it — draft,
   `fix(vova)`, publishes; conflicts with `creatures` in
@@ -209,20 +213,29 @@ Worker is deployed and its Suite is green; its site went live at
   proposal there waits for Vova. Cube: account rules into their entity, and the
   slow attack rehearsal, `session_01WLCZ113SaQ32mPgWeL9frh`.
 - **The board's layout** — Cube board: spread the layout evenly,
-  `session_01WLCYzxfpWDUSn4kzJr7nij`, started 21:16, no PR yet. It moves whole
+  `session_01WLCYzxfpWDUSn4kzJr7nij`, started 21:16, no PR yet: its
+  pictures wait for Vova's verdict in that session. It moves whole
   zones by a table, to be replayed on the branches that also change the board
   (#363, #361, #362, #367, #369) before they take `main` in: tell each at its
   turn. Merges as a `chore:`, on Vova's word.
-- **#370** rehearsals on a rented graphics card — a plan, waits for three answers
-  from Vova; the lasting cure for the slow ones. Run GPU-heavy scripts on vast.ai
-  when it can pay for it, `session_01WLCYzyUHkpia9V1CjvTShm`.
+- **#370** GPU-heavy scripts on a rented vast.ai card, in software when there is
+  none — built, a draft with a squash proposal, parked by its session at 22:50.
+  Its body states no spending limit beyond the Vast credit, under $0.50 an hour
+  and half an hour a run; no real rental tried, and none may start without
+  Vova's go-ahead. A `chore:`, publishes nothing. Run GPU-heavy scripts on
+  vast.ai when it can pay for it, `session_01WLCYzyUHkpia9V1CjvTShm`.
+- **#372** DNS work goes to the host the nameservers name — draft with a squash
+  proposal, `docs:`, publishes nothing, touches no cube code, so it fits any gap.
+  Cloudflare PR deployments and infrastructure,
+  `session_01WLCYzzDbVVowyLXVvm6gjk`, which the lead has not written to.
 - **#368** live talk — draft, being built; talk is on the R
   key, since cubons hold C. Mic through Cube Voice,
   `session_01WLCZ11MG8VrpwUMPETiGBC`. Goes after #363, #361 and #362.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question.
-Archived: Cube one contract; Cube follow-ups; Diagonal pathways.
+Archived: Voice resynthesis pipeline; Creatures cost and pricing strategy; Cube
+one contract; Cube follow-ups; Diagonal pathways.
 
 **The cube board's copy on this account**:
 https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
@@ -234,7 +247,13 @@ login before the line is changed.
 Estimate: this session 3 h, senior, producer. The remainder for the successor:
 1 h, senior, producer — passing on Vova's words, calling each branch at its turn.
 
-Nothing of this session's is running but the board's own comment wake.
+### Watches
+
+- https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR — the board's copy; its
+  comment wake is off while parked.
+
+Nothing of this session's is running. `tmp/wt-m` in its container is a worktree
+of `main` at `bffda8cde`, holding nothing unpushed.
 
 ## 7. Pointers
 
@@ -259,17 +278,24 @@ Nothing of this session's is running but the board's own comment wake.
   (`items`) and fold them back first, then `publish_files` with `local.html` as
   `index.html` and only the changed images.
 - **Before every merge**, look whether the PR's board files say what it changes.
-- **#363** → merge once its session reports it attested on `main` and Vova has
-  said so. Then tell **#367** to take `main` in, vet and attest again, and ask
-  Vova for its word. **#366** now carries the lamp
-  fix, publishes, and fits any gap once finalized, on Vova's word.
-- **The lighting fix**, once it has a finalized PR → to the front of the queue.
+- **#366** → first. On Vova's word, merge it by the gate in
+  `.claude/skills/finalize/merge.md`, `main` still at `bffda8cde` and the head
+  still `83c89943c`; then archive its session and name it to Vova. Its `attack`
+  time-out was put to Vova with the ask.
+- **#363** → send its session Vova's answer on the button's timing (agent and
+  session both recommend: a plain line at the taking, the button once the cubon
+  is redeemed). It builds that, takes `main` in, vets and attests; then ask Vova
+  for the word. After it lands, tell **#367** to take `main` in (its pins need
+  `licence: PIN_LICENCE`), vet and attest again, and ask for its word.
+- **The sidelong's link** → on Vova's yes, a session of its own or the creatures
+  one; publishes.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
   script applies to both at their turn. **#369** after them.
 
-Asked and unanswered, none of it blocking: fix the `/five-percent` gap in muthur
-first (agent: yes); what to do with #318, #293, #230, #185 and #155; the old
-address of the board's copy.
+Asked and unanswered, none of it blocking: whether starting over after a deletion
+clears the old player's map from Google Drive (#369); the game's name; whether to
+fix the `/five-percent` gap in muthur first (agent: yes); what to do with #318,
+#293, #230, #185 and #155; the old address of the board's copy.
 
 ## Last agent turn
 
@@ -278,5 +304,7 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-[Creatures preview feedback](https://claude.ai/code/session_01WLCYzzW4wBfgL8BoQXNNg8) ([#357](https://github.com/vzakharov/vovazakharov.com/pull/357)) has finished its rebase with a green check, and only its drawing rehearsal is still running. I've called [Cubons build and questions](https://claude.ai/code/session_01WLCYzxB7ce1YsBX97xnppS) ([#363](https://github.com/vzakharov/vovazakharov.com/pull/363)) to catch up with it.
+[Lamp fix: draw the cube's light faster](https://claude.ai/code/session_01WLCYzy3JLJdiZbTb4W5uUr) is ready to merge as [#366](https://github.com/vzakharov/vovazakharov.com/pull/366), and I've checked it against the merge rules. It wins back about 60% of the speed the slanted walls cost; that was timed on an earlier draft, and the final code hasn't been timed on a real graphics card. The `attack` rehearsal ran out its 90 minutes without reporting a failure, as it also did without the fix. It needs a longer limit or a shorter film, whichever dies first.
+
+May I merge the lamp fix, pull request 366, into main, which puts it live on vovazakharov.com?
 ```
