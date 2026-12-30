@@ -1,0 +1,141 @@
+{
+  "total": {
+    "inputTokens": 68,
+    "cacheWrite5mTokens": 175722,
+    "cacheWrite1hTokens": 386706,
+    "cacheReadTokens": 6649899,
+    "outputTokens": 70058,
+    "thinkingTokens": 21025,
+    "responses": 35,
+    "costUsd": 6.7036698
+  },
+  "estimate": {
+    "at": "2026-12-30T16:52:31.982Z",
+    "subjectLine": "fix: keep plays of any length, lift the gift limit, ease the pace limit",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Following every play in the shared object needs a fair, bounded scheduler and care for reconnects and memory, beside two small protocol changes and their tests"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "What late watchers see of a very long play, and that a score of any length is kept, are rules of the game"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T16:48:46.961Z",
+    "contextTokens": 200052,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 125301,
+      "cacheReadTokens": 546472,
+      "outputTokens": 3259,
+      "thinkingTokens": 128,
+      "responses": 5,
+      "costUsd": 1.1769224
+    }
+  },
+  "sessionId": "80f4acb3-3650-5d2e-830a-57183564c5d1",
+  "branch": "claude/cube-365-review-wlczfu",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Please make the three changes Vova asked for in review of #365, which has just landed on main as 8515cc9ab. They go into one PR that follows it. This is a chang…",
+  "prs": [
+    367
+  ],
+  "url": "https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T16:48:13.830Z",
+  "lastResponseAt": "2026-12-30T17:11:48.841Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 58,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 386706,
+    "cacheReadTokens": 6091291,
+    "outputTokens": 64099,
+    "thinkingTokens": 18666,
+    "responses": 29,
+    "costUsd": 5.5941182000000005
+  },
+  "subagents": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 175722,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 558608,
+    "outputTokens": 5959,
+    "thinkingTokens": 2359,
+    "responses": 6,
+    "costUsd": 1.1095516
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 68,
+      "cacheWrite5mTokens": 175722,
+      "cacheWrite1hTokens": 386706,
+      "cacheReadTokens": 6649899,
+      "outputTokens": 70058,
+      "thinkingTokens": 21025,
+      "responses": 35,
+      "costUsd": 6.7036698
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T16:58:55.109Z",
+      "trigger": "auto",
+      "compactedFrom": 354630,
+      "summaryChars": 13973,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-30T17:11:48.841Z",
+        "contextTokens": 168214,
+        "spend": {
+          "inputTokens": 27,
+          "cacheWrite5mTokens": 175722,
+          "cacheWrite1hTokens": 102527,
+          "cacheReadTokens": 1689575,
+          "outputTokens": 14090,
+          "thinkingTokens": 3898,
+          "responses": 14,
+          "costUsd": 2.318649
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 8727,
+        "estimatedUsd": 0.0820338
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 9,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhubyOw": 9
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 382,
+    ".ts": 508,
+    ".tsx": 2
+  }
+}
