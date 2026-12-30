@@ -9,22 +9,21 @@ import { cubonNews, openKeptCubons } from './kept-cubons';
 
 const A: Cubon = { id: 'run-0', passed: 0 };
 const B: Cubon = { id: 'run-1', passed: 3 };
-const BLANK = { room: '20/3/3', beat: 0 };
 
-const holding = (cubons: Cubon[], ...redeemed: Cubon[]): Held => ({
+const holding = (cubons: Cubon[]): Held => ({
   balance: 0,
   reserved: 0,
   matchboxes: [],
   pens: [],
   cubons,
-  sheets: [BLANK, ...redeemed.map(({ id }) => ({ ...BLANK, cubon: id }))],
+  sheets: [],
 });
 
 /** A page of `player`'s on `storage`, and what it has to tell them. */
 function pageOn(storage: Parameters<typeof openKeptCubons>[0], player = 'me') {
   const kept = openKeptCubons(storage, () => player);
-  const news = (...held: Parameters<typeof holding>) =>
-    cubonNews(holding(...held), kept.kept());
+  const news = (cubons: Cubon[], ...beside: Cubon[]) =>
+    cubonNews(cubons, kept.kept(), new Set(beside.map(({ id }) => id)));
   return { ...kept, news };
 }
 
@@ -49,22 +48,19 @@ describe('what a player is told of their cubons', () => {
     const storage = storageOf();
     const { tell, share, news } = pageOn(() => storage);
     tell(holding([A, B]));
-    assert.equal(news([B]).isTaken, false);
+    assert.equal(news([B], A).isTaken, false);
     share(A);
     share(A);
     assert.equal(news([A, B]).isTaken, false);
-    assert.equal(pageOn(() => storage).news([B]).isTaken, true);
+    assert.equal(pageOn(() => storage).news([B], A).isTaken, true);
     tell(holding([B]));
-    assert.equal(news([B]).isTaken, false);
+    assert.equal(news([B], A).isTaken, false);
   });
 
-  it('is nothing of one they redeemed themselves, shared or not', () => {
-    const { tell, share, news } = pageOn(() => storageOf());
+  it('is nothing of one they shared here and redeemed themselves elsewhere', () => {
+    const { share, news } = pageOn(() => storageOf());
     share(A);
-    assert.equal(news([], A).isTaken, false);
-    tell(holding([], A));
-    // Its drawing hangs by now.
-    assert.equal(news([]).isTaken, false);
+    assert.equal(news([], B).isTaken, false);
   });
 
   it('lasts until the page closes where the browser keeps nothing, and goes with the player', () => {

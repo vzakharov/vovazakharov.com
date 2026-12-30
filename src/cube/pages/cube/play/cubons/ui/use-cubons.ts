@@ -1,7 +1,14 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from 'react';
 
 import type { Cubon } from '@/cube/shared/backend-protocol';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
+import { cubonsBeside } from '@/cube/entities/ledger';
 import { roomAt } from '@/cube/entities/world';
 import { useTold, world } from '@/cube/widgets/session';
 
@@ -55,11 +62,16 @@ export function useCubons({
   signIn,
   signedIn,
 }: Around) {
-  const { purse, isCaughtUp } = useTold();
+  const { ledger, player, purse, isCaughtUp } = useTold();
   const cubons = purse?.cubons ?? NONE;
   const kept = useKeptCubons();
+  const beside = useMemo(
+    () => cubonsBeside(ledger, player ?? ''),
+    [ledger, player],
+  );
   /** Null till the world has said what they have, or with nobody signed in. */
-  const news = purse === null || !isCaughtUp ? null : cubonNews(purse, kept);
+  const news =
+    purse === null || !isCaughtUp ? null : cubonNews(cubons, kept, beside);
   /** The ID of the one that is out, and of one to be out once the player is free to hold it. */
   const [shown, setShown] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);

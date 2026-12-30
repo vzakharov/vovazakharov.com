@@ -11,6 +11,9 @@ const keyOf = (player: string): string => `cube.cubons/${player}`;
 /** A cubon as it is while one player has it: back with them another time, it is another. */
 const nameOf = ({ id, passed }: Cubon): string => `${id}/${String(passed)}`;
 
+/** The ID of the cubon `name` names. */
+const idIn = (name: string): string => name.slice(0, name.lastIndexOf('/'));
+
 const KEPT = z.object({
   /** Those the player has been told they have. */
   told: z.array(z.string()),
@@ -35,18 +38,18 @@ type CubonNews = {
 const isHeld = (name: string, { cubons }: Held): boolean =>
   cubons.some((cubon) => nameOf(cubon) === name);
 
-/** Whether its player has redeemed the cubon `name` names, and not pinned its sheet yet. */
-const isRedeemed = (name: string, { sheets }: Held): boolean =>
-  sheets.some(
-    ({ cubon }) => cubon !== undefined && name.startsWith(`${cubon}/`),
-  );
-
-/** What to tell a player of what they have, given what was `kept`. */
-export const cubonNews = (held: Held, { told, shared }: KeptOf): CubonNews => ({
-  sent: held.cubons.filter((cubon) => !told.includes(nameOf(cubon))),
-  isTaken: shared.some(
-    (name) => !isHeld(name, held) && !isRedeemed(name, held),
-  ),
+/**
+ * What to tell a player of the `cubons` they have, given what was `kept` and
+ * the IDs of those others have, `beside`. One they shared may be gone with
+ * nobody having taken it: they redeemed it themselves, in another browser.
+ */
+export const cubonNews = (
+  cubons: Held['cubons'],
+  { told, shared }: KeptOf,
+  beside: ReadonlySet<string>,
+): CubonNews => ({
+  sent: cubons.filter((cubon) => !told.includes(nameOf(cubon))),
+  isTaken: shared.some((name) => beside.has(idIn(name))),
 });
 
 /**

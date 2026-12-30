@@ -143,6 +143,21 @@ export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
 
+/** The IDs of the cubons `ledger` says others than the player of public ID `player` have, or have a sheet for. */
+export const cubonsBeside = (
+  ledger: Ledger,
+  player: string,
+): ReadonlySet<string> =>
+  new Set(
+    [...ledger.values()]
+      .filter(isAbout('player'))
+      .filter((entry) => entry.player !== player)
+      .flatMap(({ cubons = [], hauntedSheets = [] }) => [
+        ...cubons.map(({ id }) => id),
+        ...hauntedSheets.flatMap(({ cubon }) => cubon ?? []),
+      ]),
+  );
+
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {
   const entries = [...ledger.values()];

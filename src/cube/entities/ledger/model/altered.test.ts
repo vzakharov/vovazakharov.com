@@ -10,7 +10,13 @@ import {
   overlaid,
 } from '@/cube/shared/backend-protocol';
 
-import { alteredBy, type Pinned, purseOf, UNALTERED } from './altered';
+import {
+  alteredBy,
+  cubonsBeside,
+  type Pinned,
+  purseOf,
+  UNALTERED,
+} from './altered';
 
 const ME = 'm'.repeat(43);
 const OTHER = 'o'.repeat(43);
@@ -155,6 +161,23 @@ describe('alteredBy', () => {
 
   it('leaves the world as rolled where the ledger is empty', () => {
     assert.deepEqual(alteredBy(new Map()), UNALTERED);
+  });
+});
+
+describe('cubonsBeside', () => {
+  it('is those others have, and those they have a sheet for, and none of the player’s own', () => {
+    const redeemed: Entry = {
+      seq: 20,
+      about: 'player',
+      player: OTHER,
+      balance: 0,
+      matchboxes: [],
+      hauntedSheets: [SHEET, { ...SHEET, beat: 78, cubon: 'run-1' }],
+      cubons: [{ id: 'run-2', passed: 1 }],
+    };
+    const ledger = overlaid(LEDGER, [redeemed]);
+    assert.deepEqual(cubonsBeside(ledger, ME), new Set(['run-1', 'run-2']));
+    assert.deepEqual(cubonsBeside(ledger, OTHER), new Set([CUBON.id]));
   });
 });
 

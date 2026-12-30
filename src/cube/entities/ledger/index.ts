@@ -7,6 +7,7 @@
 export {
   type Altered,
   alteredBy,
+  cubonsBeside,
   drawnWhen,
   type Emptied,
   type Held,

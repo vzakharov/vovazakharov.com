@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 635,
+    "inputTokens": 691,
     "cacheWrite5mTokens": 569398,
-    "cacheWrite1hTokens": 2449851,
-    "cacheReadTokens": 75165415,
-    "outputTokens": 504104,
-    "thinkingTokens": 188286,
-    "responses": 309,
-    "costUsd": 47.56350100000003
+    "cacheWrite1hTokens": 2719401,
+    "cacheReadTokens": 82151358,
+    "outputTokens": 561942,
+    "thinkingTokens": 204841,
+    "responses": 337,
+    "costUsd": 52.27407360000006
   },
   "estimate": {
     "at": "2026-12-30T05:35:13.651Z",
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwyNvJAXozuDqLvzv5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:58:24.144Z",
-  "lastResponseAt": "2026-12-30T08:23:49.515Z",
+  "lastResponseAt": "2026-12-30T08:39:46.726Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 557,
+    "inputTokens": 613,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2449851,
-    "cacheReadTokens": 67590429,
-    "outputTokens": 446406,
-    "thinkingTokens": 160965,
-    "responses": 271,
-    "costUsd": 42.04724180000001
+    "cacheWrite1hTokens": 2719401,
+    "cacheReadTokens": 74576372,
+    "outputTokens": 504244,
+    "thinkingTokens": 177520,
+    "responses": 299,
+    "costUsd": 46.757814400000036
   },
   "subagents": {
     "inputTokens": 78,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 635,
+      "inputTokens": 691,
       "cacheWrite5mTokens": 569398,
-      "cacheWrite1hTokens": 2449851,
-      "cacheReadTokens": 75165415,
-      "outputTokens": 504104,
-      "thinkingTokens": 188286,
-      "responses": 309,
-      "costUsd": 47.56350100000003
+      "cacheWrite1hTokens": 2719401,
+      "cacheReadTokens": 82151358,
+      "outputTokens": 561942,
+      "thinkingTokens": 204841,
+      "responses": 337,
+      "costUsd": 52.27407360000006
     }
   },
   "warnings": [],
@@ -323,19 +323,19 @@
       "compactedFrom": 350582,
       "summaryChars": 20159,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-30T08:25:00.880Z",
+        "contextTokens": 297289,
         "spend": {
-          "inputTokens": 56,
+          "inputTokens": 58,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 228343,
-          "cacheReadTokens": 5910128,
-          "outputTokens": 38825,
-          "thinkingTokens": 12713,
-          "responses": 26,
-          "costUsd": 3.7854936
+          "cacheWrite1hTokens": 230687,
+          "cacheReadTokens": 6202888,
+          "outputTokens": 39997,
+          "thinkingTokens": 12889,
+          "responses": 27,
+          "costUsd": 3.8862456
         }
       },
       "rereads": {
@@ -345,11 +345,42 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T08:29:45.013Z",
+      "trigger": "auto",
+      "compactedFrom": 357694,
+      "summaryChars": 22417,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "writing/notes/five-percent-verdicts/claude/cubons-2ot1ai/verdicts.json",
+        "endedAt": "2026-12-30T08:38:43.235Z",
+        "contextTokens": 272161,
+        "spend": {
+          "inputTokens": 36,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 205360,
+          "cacheReadTokens": 4004592,
+          "outputTokens": 42191,
+          "thinkingTokens": 10032,
+          "responses": 18,
+          "costUsd": 3.2877623999999996
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 761,
+    "chat": 819,
     "review": 0,
     "threads": 0
   },
@@ -358,14 +389,14 @@
   "branchLines": {
     ".yml": 38,
     ".md": 546,
-    ".ts": 12216,
+    ".ts": 12230,
     ".json": 573,
     ".sql": 27,
     ".js": 4,
     ".html": -56,
     ".css": -337,
     ".yaml": 15,
-    ".tsx": 493,
-    ".scss": 243
+    ".tsx": 506,
+    ".scss": 248
   }
 }
