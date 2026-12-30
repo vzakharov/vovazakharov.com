@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135552,
+    "cacheReadTokens": 3770716,
+    "outputTokens": 12724,
+    "thinkingTokens": 3561,
+    "responses": 24,
+    "costUsd": 2.0932312000000004
+  },
+  "estimate": {
+    "at": "2026-12-30T09:05:02.747Z",
+    "subjectLine": "refactor: land the cube cut and hand its follow-ups to a new task",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Proving that the drawings-wake change and the moved code agree takes someone who knows both sides of the Durable Object"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T09:04:46.435Z",
+    "contextTokens": 129269,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 59155,
+      "cacheReadTokens": 286143,
+      "outputTokens": 1571,
+      "thinkingTokens": 125,
+      "responses": 3,
+      "costUsd": 0.5619206
+    }
+  },
+  "sessionId": "e31de8e1-3259-5b5e-b901-bf391e1a2cfb",
+  "branch": "claude/cube-live-slices-tm3u3l",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-live-slices-tm3u3l",
+  "prs": [
+    351
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzyRHg1R4wBpbDPeuUa",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T09:04:27.569Z",
+  "lastResponseAt": "2026-12-30T09:12:59.121Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 135552,
+    "cacheReadTokens": 3770716,
+    "outputTokens": 12724,
+    "thinkingTokens": 3561,
+    "responses": 24,
+    "costUsd": 2.0932312000000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 48,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 135552,
+      "cacheReadTokens": 3770716,
+      "outputTokens": 12724,
+      "thinkingTokens": 3561,
+      "responses": 24,
+      "costUsd": 2.0932312000000004
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 20,
+    "review": 96,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhh6Spg": 9,
+    "PRR_kwDOQXZBKM8AAAABhrrkPg": 9,
+    "PRRC_kwDOQXZBKM8AAAABL0yohQ": 60,
+    "PRRC_kwDOQXZBKM8AAAABL0zuew": 18
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 37,
+    ".prettierignore": 0,
+    ".ts": 371,
+    ".sql": 0,
+    ".json": 0,
+    ".js": 0
+  }
+}
