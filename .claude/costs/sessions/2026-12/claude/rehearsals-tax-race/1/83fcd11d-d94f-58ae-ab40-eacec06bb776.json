@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 154,
+    "inputTokens": 162,
     "cacheWrite5mTokens": 454862,
-    "cacheWrite1hTokens": 283032,
-    "cacheReadTokens": 16583279,
-    "outputTokens": 66650,
-    "thinkingTokens": 15621,
-    "responses": 80,
-    "costUsd": 9.1888378
+    "cacheWrite1hTokens": 360967,
+    "cacheReadTokens": 17236124,
+    "outputTokens": 70738,
+    "thinkingTokens": 15735,
+    "responses": 84,
+    "costUsd": 10.0246788
   },
   "estimate": {
     "at": "2026-12-30T09:18:03.240Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxKfonDWahpCEk1tg5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T09:16:22.125Z",
-  "lastResponseAt": "2026-12-30T11:13:32.260Z",
+  "lastResponseAt": "2026-12-30T12:09:44.649Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 96,
+    "inputTokens": 104,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 283032,
-    "cacheReadTokens": 12777906,
-    "outputTokens": 39987,
-    "thinkingTokens": 8827,
-    "responses": 49,
-    "costUsd": 5.6199612000000005
+    "cacheWrite1hTokens": 360967,
+    "cacheReadTokens": 13430751,
+    "outputTokens": 44075,
+    "thinkingTokens": 8941,
+    "responses": 53,
+    "costUsd": 6.455802200000001
   },
   "subagents": {
     "inputTokens": 58,
@@ -79,18 +79,48 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 154,
+      "inputTokens": 162,
       "cacheWrite5mTokens": 454862,
-      "cacheWrite1hTokens": 283032,
-      "cacheReadTokens": 16583279,
-      "outputTokens": 66650,
-      "thinkingTokens": 15621,
-      "responses": 80,
-      "costUsd": 9.1888378
+      "cacheWrite1hTokens": 360967,
+      "cacheReadTokens": 17236124,
+      "outputTokens": 70738,
+      "thinkingTokens": 15735,
+      "responses": 84,
+      "costUsd": 10.0246788
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-30T12:09:10.922Z",
+      "trigger": "auto",
+      "compactedFrom": 350931,
+      "summaryChars": 12238,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/rehearsals-tax-race/relay-1.md",
+        "endedAt": "2026-12-30T12:09:15.242Z",
+        "contextTokens": 130756,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 59461,
+          "cacheReadTokens": 58677,
+          "outputTokens": 234,
+          "thinkingTokens": 0,
+          "responses": 1,
+          "costUsd": 0.49211140000000003
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 27,
@@ -100,6 +130,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 117,
     ".ts": 21
   }
 }
