@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 15:50–15:55 UTC on 2026-12-30.
+State checked at 16:45 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -13,7 +13,7 @@ State checked at 15:50–15:55 UTC on 2026-12-30.
   branch.
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. **None has been given** for any PR below.
+  word. Given so far: #334 (merged), #364 and #365. None for anything else.
 - No PR without Vova asking for one; this branch has none. No force-push or
   history rewriting on another session's branch. GitHub scope is this repo only.
 
@@ -34,8 +34,7 @@ State checked at 15:50–15:55 UTC on 2026-12-30.
    - Agent: reissued the table with session names and links, and saved the
      preference (`11719b387`).
 
-   Vova has written nothing here since. The agent's later replies answered
-   notifications, in order:
+   The agent's next replies answered notifications, in order:
    - 10:23–11:06: #365 and #364 finalized, #366 opened; asked for "merge" on 365
      and then 364.
    - 12:00: the slanted walls (#349, live) look much slower to draw; asked Vova
@@ -45,8 +44,21 @@ State checked at 15:50–15:55 UTC on 2026-12-30.
      talking to that session directly.)
    - 14:07: #358 is in `creatures`; proposed moving #334 up to third.
    - 14:28: `creatures` was rebased onto `main`; sent #363 a way to catch up.
-   - 14:52: #363 caught up; #365 and #364 still wait for "merge" (verbatim in
-     Last agent turn).
+   - 14:52: #363 caught up; #365 and #364 still wait for "merge".
+   - 15:55: parked; recommended #334, #364, #365, saying that #365 would have to
+     catch up with #334 before it publishes.
+3. **Vova**: "thinking about the name for the game, which one do you like more:
+   "into the cube" or "down the cube"?"
+   - Agent: "Down the Cube", because the floors halve going down, and for its
+     echo of "down the rabbit hole"; neither name checked for being taken
+     (verbatim in Last agent turn).
+4. **Vova**: "can you merge the schemas one from here, the other account's one is
+   idle"
+   - Agent: merged #334 as `a57cd7c6d` at 16:33; told #364's and #365's sessions
+     to catch up.
+5. **Vova**, while that was going on: "okay now let's do 364+365"
+   - Agent: told both sessions, and that the merges are done from here once each
+     is attested on its new head.
 
 ## 3. Intent
 
@@ -65,8 +77,14 @@ each session when its turn comes, and spots collisions early.
   `creatures` tree and two parents, the old `creatures` head that #363 already
   contains and the new one, merged into #363. It gave 15 conflicts instead of
   76, with no force-push. The old head to use next time is `6ff8796d2`.
-- **Order proposed to Vova at 14:07: #365, #364, #334, then the rest. The facts
-  have moved since**, see § 8.
+- **#334 went first**, since its session was out of reach and catching up again
+  would have cost it more than it costs #365.
+- **The lead does the merges Vova asked it for**, rather than passing the word on
+  to a session as an order. #364 and #365 share no file, so whichever is attested
+  first goes first.
+- **Vova's word on #365 was given knowing it had to take in the renames.** A
+  conflict about names alone is inside it; one that made the session choose what
+  the code does goes back to Vova before the merge.
 - #349's slowdown is not #365's fault: its `score` rehearsal failed the same way
   on `main`, and passed once on #365.
 
@@ -82,23 +100,24 @@ each session when its turn comes, and spots collisions early.
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds the preference
 line in `.claude/voice/operators/vzakharov.md`, this file and the session's cost
-row. `main` is at `9781ebcd3`, unmoved since 10:09 UTC.
+row. `main` is at `a57cd7c6d` (#334), its Suite green; it published nothing.
 
-Finalized, clean against `main`, waiting only for Vova's "merge":
+Vova has said to merge both of these:
 
-- **#334** renames every zod schema — `bd0f1d310`, attested 15:03 UTC against
-  today's `main`. `refactor:`, so it publishes nothing. Its session is on Vova's
-  other account and parked.
-- **#364** rehearsals stop the clock while reading the tax — `33d177c12`,
-  attested at `5ceb0c23d`; the one commit after that is its parked summary.
-  `test:`, publishes nothing. Cube follow-ups,
+- **#364** rehearsals stop the clock while reading the tax — `bfa51819a`, which
+  holds today's `main`; vet green. Its session is waiting for the `drawing` and
+  `tax` rehearsals it started at 16:35 (they took 46 minutes last time) and
+  attests after them. `test:`, publishes nothing. Cube follow-ups,
   `session_01WLCYzxKfonDWahpCEk1tg5`.
-- **#365** offers to keep an arcade score only if the cube can — `302d20525`.
-  `fix(vova):`, publishes vovazakharov.com. Cube one contract,
-  `session_01WLCYzyoHFSTqybXYXsW1JF`.
+- **#365** offers to keep an arcade score only if the cube can — `302d20525`,
+  12 files in conflict with `main`; its session is running the rename script and
+  finalizing again. `fix(vova):`, publishes vovazakharov.com. Cube one contract,
+  `session_01WLCYzyoHFSTqybXYXsW1JF`. It was asked to report its attested head,
+  whether any conflict needed a choice about behaviour, and whether vet passed
+  the first time.
 
-Trial merges: #334 meets #365 in 12 files, `creatures` in 11, #364 in none.
-#365 meets `creatures` in none, #364 meets it in 1.
+Conflicts with today's `main`: `creatures` 11 files, #363 19, #361 3, #362 3,
+#366 none.
 
 The rest:
 
@@ -154,25 +173,13 @@ artifact watch.
 
 ## 8. Next step
 
-"I want you to dispatch the merging order": check the state again, then put the
-order to Vova with a recommendation, and pass on each "merge" Vova gives.
+"okay now let's do 364+365": merge each with `/merge #<n>` as its session reports
+it attested on its current head. Then, as things land:
 
-**The order to recommend has changed: #334, #364, #365.** #334 was finalized at
-15:03, after the last order went to Vova. It publishes nothing, and its session
-is out of reach from this account, so making it catch up once more is the
-costliest option. If #365 goes first, #334 has to resolve 12 files and vet
-again; if #334 goes first, #365 does that, and its session is here and the
-rename script is there for that. Once Vova says so, any session here can land it
-with `/merge #334`.
-
-Then, as things land:
-
-- **#334** → tell Cube one contract to run the rename script on #365, merge
-  `main` and finalize again; tell Creatures preview feedback to run it and rebase
-  `creatures` once, after #364 and #365 are in too, then Cubons build and
+- **Both in** → tell Creatures preview feedback to run #334's rename script on
+  `creatures` and rebase it once; when that is pushed, tell Cubons build and
   questions to join again. Tell Arcade oversize boards and Cube creatures page
-  review it applies to them at their turn. Its account rules were what one of
-  #364's two optional moves waited for.
+  review that the script applies to them at their turn.
 - **#365** → start a session for Vova's three answers on its threads: remove the
   gift limit (the constant to null, in code and texts), 300 messages in ten
   seconds instead of 30 in one, keep the score of an hour-long play.
@@ -194,5 +201,16 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-[Cubons build and questions](https://claude.ai/code/session_01WLCYzxB7ce1YsBX97xnppS) has caught up with `creatures`: [#363](https://github.com/vzakharov/vovazakharov.com/pull/363) no longer conflicts and is marked ready for review, though vet is still running on it. The front of the queue hasn't changed: PRs 365 and 364 are both ready and waiting for your "merge".
+**"Down the Cube"**, and it isn't close.
+
+- **It's what the game is.** Each floor is half the size of the one above, so down is both the direction and the problem. "Into the cube" is over once you've climbed the ladder, with 66 floors still to go.
+- **It's slightly wrong, in a good way.** You go down a hole, a well or a drain; nobody goes down a cube. An English ear hears "down the rabbit hole" and trips on the last word, which is where the curiosity starts. Shrinking on the way is very Alice, too.
+- **It brings friends.** "Down the tubes" means going to ruin, and it nearly rhymes. "To down" something also means to swallow it in one go, which suits a game that hands out pills of uncertain provenance.
+- **"Into the ..." is a crowded shelf:** Into the Breach, Into the Woods, Into the Wild. It sounds like a title, but it could belong to anybody.
+
+The case against: "Into the Cube" is instantly clear, while "Down the Cube" may look like a non-native slip to someone who sees it cold. Any picture or tagline that shows the descent fixes that. The game already has a good one in its own description: "a maze of floors, each half the size of the one above".
+
+There's also a small joke in the opening: the first thing you do in "Down the Cube" is climb *up* a ladder. I'd leave that exactly as it is.
+
+I'm going by ear here and haven't checked whether another game already uses either name.
 ```
