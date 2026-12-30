@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  CLAIMABLE,
+  claimableSchema,
   claimPathOf,
   CUBON_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -68,7 +68,7 @@ describe('GET /cubon', () => {
     const { call } = worker();
     const says = async (claim: string) => {
       const answer = await call(claimPathOf(claim), null, { method: 'GET' });
-      return CLAIMABLE.parse(await answer.json());
+      return claimableSchema.parse(await answer.json());
     };
     assert.deepEqual(await says(GOOD_CLAIM), { isGood: true });
     assert.deepEqual(await says('spent'), { isGood: false });

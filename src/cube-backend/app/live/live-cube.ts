@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { SECRET } from '@/backend/shared/auth';
+import { secretSchema } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
 import {
@@ -25,15 +25,15 @@ import { CREATURES } from '@/cube/features/creatures';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { GRANTING } from '@/cube-backend/shared/cubon-seals';
-import { TENDING } from '@/cube-backend/shared/tending';
+import { grantingSchema } from '@/cube-backend/shared/cubon-seals';
+import { tendingSchema } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 import { migrations, World } from '@/cube-backend/widgets/world';
 
 import {
-  FORGOTTEN,
   FORGOTTEN_PATH,
+  forgottenSchema,
   GRANTED_PATH,
   PREVIEW,
   TENDED_PATH,
@@ -44,8 +44,8 @@ import { waker } from './waker';
 declare const WebSocketPair: typeof Pair;
 
 /** The Worker's bindings the object reads. */
-const ENV = z.object({
-  CUBE_SECRET: SECRET,
+const envSchema = z.object({
+  CUBE_SECRET: secretSchema,
   WORLD: z.string().optional(),
 });
 
@@ -75,7 +75,7 @@ export class LiveCube {
   #woken: Promise<PromiseSettledResult<Awake>>;
 
   constructor(state: DurableObjectState, env: unknown) {
-    const { CUBE_SECRET: secret, WORLD: kind } = ENV.parse(env);
+    const { CUBE_SECRET: secret, WORLD: kind } = envSchema.parse(env);
     this.#state = state;
     this.#secret = secret;
     this.#isPreview = kind === PREVIEW;
@@ -163,15 +163,17 @@ export class LiveCube {
     if (pathname === DRAWING_PATH)
       return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === TENDED_PATH)
-      return Response.json(world.tend(TENDING.parse(await request.json())));
+      return Response.json(
+        world.tend(tendingSchema.parse(await request.json())),
+      );
     if (pathname === GRANTED_PATH)
       return Response.json(
-        world.cubons.grant(GRANTING.parse(await request.json())),
+        world.cubons.grant(grantingSchema.parse(await request.json())),
       );
     if (pathname === CUBON_PATH)
       return Response.json(await world.cubons.claimable(claimOf(request.url)));
     if (pathname === FORGOTTEN_PATH) {
-      const { marks, account } = FORGOTTEN.parse(await request.json());
+      const { marks, account } = forgottenSchema.parse(await request.json());
       world.forget(marks, account);
       return new Response(null, { status: 204 });
     }

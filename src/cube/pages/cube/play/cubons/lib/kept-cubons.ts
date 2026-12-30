@@ -11,13 +11,13 @@ const keyOf = (player: string): string => `cube.cubons/${player}`;
 /** A cubon as it is while one player has it: back with them another time, it is another. */
 const nameOf = ({ id, passed }: Cubon): string => `${id}/${String(passed)}`;
 
-const KEPT = z.object({
+const keptSchema = z.object({
   /** Those the player has been told they have, each by its name. */
   told: z.array(z.string()),
 });
 
 /** What a browser keeps of a player's cubons. */
-type KeptOf = z.infer<typeof KEPT>;
+type KeptOf = z.infer<typeof keptSchema>;
 
 export const NOTHING_KEPT: KeptOf = { told: [] };
 
@@ -48,7 +48,7 @@ export function openKeptCubons(
     if (had !== undefined) return had;
     const read = stored((storage) => {
       const text = storage.getItem(keyOf(player));
-      return text === null ? null : KEPT.safeParse(JSON.parse(text)).data;
+      return text === null ? null : keptSchema.safeParse(JSON.parse(text)).data;
     }, null);
     const now = read ?? NOTHING_KEPT;
     known.set(player, now);

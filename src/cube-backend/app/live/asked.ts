@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { rayHeaders } from '@/backend/shared/log';
 
 import {
-  BYTES_32,
+  bytes32Schema,
   claimPathOf,
   drawingPathOf,
   LEDGER_PATH,
@@ -36,12 +36,12 @@ export const TENDED_PATH = '/tended';
 export const GRANTED_PATH = '/granted';
 
 /** The marks of the cube keys retired, and whose they were, null where nobody can say. */
-export const FORGOTTEN = z.object({
-  marks: z.array(BYTES_32),
-  account: BYTES_32.nullable(),
+export const forgottenSchema = z.object({
+  marks: z.array(bytes32Schema),
+  account: bytes32Schema.nullable(),
 });
 
-export type Forgotten = z.infer<typeof FORGOTTEN>;
+export type Forgotten = z.infer<typeof forgottenSchema>;
 
 /** The one world of `namespace`. */
 export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>

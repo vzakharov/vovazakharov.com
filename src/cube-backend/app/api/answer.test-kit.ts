@@ -1,7 +1,7 @@
 import { logger } from '@/backend/shared/log';
 import { recorder } from '@/backend/shared/log/index.test-only';
 
-import { base64url, SESSION } from '@/cube/shared/backend-protocol';
+import { base64url, sessionSchema } from '@/cube/shared/backend-protocol';
 
 import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubon-seals';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
@@ -9,8 +9,8 @@ import type { Tending } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
-  ANSWER,
   answered,
+  answerSchema,
   EMPTY_RECORD,
 } from '@/cube-backend/entities/account/index.test-only';
 
@@ -76,7 +76,7 @@ export function worker({ isPreview = false } = {}) {
   const ask: AskAccount = async (address, command) => {
     const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
-    return ANSWER.parse(await Response.json(after.answer).json());
+    return answerSchema.parse(await Response.json(after.answer).json());
   };
   const call = async (
     path: string,
@@ -105,7 +105,7 @@ export function worker({ isPreview = false } = {}) {
       },
     );
   const signIn = async (key: string) =>
-    SESSION.parse(await (await call('/session', { token, key })).json());
+    sessionSchema.parse(await (await call('/session', { token, key })).json());
   return {
     records,
     call,

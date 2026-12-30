@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Inked, STROKES } from '@/cube/shared/backend-protocol';
+import { type Inked, strokesSchema } from '@/cube/shared/backend-protocol';
 import { hex, luminance } from '@/cube/shared/lib/colour';
 import {
   isCheapest,
@@ -27,7 +27,7 @@ describe('the pens of a cubon', () => {
     for (const cubon of CUBONS) {
       const pens = pensOf(cubon);
       const strokes = pens.map((pen) => ({ ...pen, points: [1, 1] }));
-      assert.deepEqual(STROKES.parse(strokes), strokes);
+      assert.deepEqual(strokesSchema.parse(strokes), strokes);
       assert.equal(new Set(pens.map(({ ink }) => ink)).size, 8);
       const last = pens.at(-1);
       assert.ok(last?.kind === 'ballpoint');

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import {
   CUBON_PATH,
-  ENTRIES,
+  entriesSchema,
   type Entry,
   LEDGER_PATH,
   shownId,
@@ -18,13 +18,13 @@ import { told } from '@/cube/scripts/lib/told';
 const MOST = 20;
 
 /** What is asked for, as text from outside: `to` is a player by public ID or by the name they are shown by, and `run` what no other asking has. */
-const ASKED_FOR = z.object({
+const askedForSchema = z.object({
   to: z.string().trim().min(1),
   count: z.coerce.number().int().min(1).max(MOST),
   run: z.string().min(1),
 });
 
-type AskedFor = z.input<typeof ASKED_FOR>;
+type AskedFor = z.input<typeof askedForSchema>;
 
 /** The public ID of the player `to` is of, among those `entries` tell of; throws where that is nobody, or several. */
 function recipientIn(entries: readonly Entry[], to: string): string {
@@ -50,7 +50,7 @@ export function grantingFor(
   entries: readonly Entry[],
   asked: AskedFor,
 ): Granting {
-  const { to, count, run } = ASKED_FOR.parse(asked);
+  const { to, count, run } = askedForSchema.parse(asked);
   return {
     to: recipientIn(entries, to),
     cubons: Array.from({ length: count }, (_, nth) => `${run}-${String(nth)}`),
@@ -64,7 +64,7 @@ export async function granted(
   asked: AskedFor,
   now: Date,
 ): Promise<Granting> {
-  const entries = ENTRIES.parse(await told(backend, LEDGER_PATH));
+  const entries = entriesSchema.parse(await told(backend, LEDGER_PATH));
   const granting = grantingFor(entries, asked);
   await sent(backend, CUBON_PATH, await signedGrant(secret, granting, now));
   return granting;

@@ -7,8 +7,8 @@
 export {
   GRANT_REFUSALS,
   grantIn,
-  GRANTING,
   type Granting,
+  grantingSchema,
   type GrantRefusal,
   signedGrant,
 } from './granting';

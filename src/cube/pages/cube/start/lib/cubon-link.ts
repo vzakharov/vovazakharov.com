@@ -1,7 +1,7 @@
 import { memo } from '@/dice/shared/lib/memo';
 
 import {
-  CLAIMABLE,
+  claimableSchema,
   claimIn,
   claimPathOf,
   CUBE_BACKEND,
@@ -37,7 +37,7 @@ async function askedOf(claim: string): Promise<boolean> {
     () => null,
   );
   if (answer?.ok !== true) return true;
-  return CLAIMABLE.parse(await answer.json()).isGood;
+  return claimableSchema.parse(await answer.json()).isGood;
 }
 
 /** Whether `claim` still gets anybody its cubon. */

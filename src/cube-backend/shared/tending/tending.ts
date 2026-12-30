@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { FATES, ROOM_KEY, STROKES } from '@/cube/shared/backend-protocol';
+import {
+  FATES,
+  roomKeySchema,
+  strokesSchema,
+} from '@/cube/shared/backend-protocol';
 
 import { tellingOf } from '@/cube-backend/shared/crypto';
 
@@ -9,8 +13,8 @@ import { tellingOf } from '@/cube-backend/shared/crypto';
  * read it. The ledger numbers every change anew, so one signed tending is good
  * for one drawing, as it then was, once.
  */
-const AS_IT_WAS = z.strictObject({
-  room: ROOM_KEY,
+const asItWasSchema = z.strictObject({
+  room: roomKeySchema,
   seq: z.number().int().positive(),
 });
 
@@ -18,15 +22,15 @@ const AS_IT_WAS = z.strictObject({
  * One thing to do to a drawing: give it a fate, or show other strokes in place
  * of its player's. Null takes either back.
  */
-export const TENDING = z.union([
-  AS_IT_WAS.extend({ fate: z.enum(FATES).nullable() }),
-  AS_IT_WAS.extend({ strokes: STROKES.nullable() }),
+export const tendingSchema = z.union([
+  asItWasSchema.extend({ fate: z.enum(FATES).nullable() }),
+  asItWasSchema.extend({ strokes: strokesSchema.nullable() }),
 ]);
 
-export type Tending = z.infer<typeof TENDING>;
+export type Tending = z.infer<typeof tendingSchema>;
 
 /** A `Tending` as it is signed for the server that is to do it, and as that reads it. */
 export const { sign: signedTending, read: tendingIn } = tellingOf(
   'tending',
-  TENDING,
+  tendingSchema,
 );
