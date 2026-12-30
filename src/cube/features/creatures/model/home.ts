@@ -22,15 +22,19 @@ const Homes = roll.over(
   }),
 );
 
+/** Who is at home on `homeFloor`, or, with none, on whichever floor is rolled. */
+export type Homed = { homeFloor?: number };
+
 /**
  * The restroom the drawing of the creature called `name` hangs in wherever no
- * player has pinned it: any of the maze, the same in every world of it, and the
- * next one rolled where that `isTaken`, by its key. Finding one walks a floor's
- * rooms by the hundred, so whoever asks keeps the answer.
+ * player has pinned it: any of the maze, or of its `homeFloor`, the same in
+ * every world, and the next one rolled where that `isTaken`, by its key.
+ * Finding one walks a floor's rooms by the hundred, so whoever asks keeps the
+ * answer.
  */
 export function homeOf(
   rolled: RolledMaze,
-  { name }: Named,
+  { name, homeFloor }: Named & Homed,
   isTaken: (restroom: string) => boolean,
 ): Room {
   const homes = rollWith(Homes, (path) =>
@@ -38,7 +42,8 @@ export function homeOf(
   );
   for (let nth = 0; ; nth += 1) {
     const { floor, ...somewhere } = homes.at({ nth });
-    const found = restroomSomewhere(rolled, HIGHEST + floor, somewhere);
+    const n = homeFloor ?? HIGHEST + floor;
+    const found = restroomSomewhere(rolled, n, somewhere);
     if (found !== null && !isTaken(roomKey(found.room))) return found.room;
   }
 }

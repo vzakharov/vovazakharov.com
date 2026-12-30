@@ -37,6 +37,11 @@ describe('the home of a creature', () => {
     assert.ok(Math.max(...floors) > 50);
   });
 
+  it('is on its own floor where it has one', () => {
+    const somebody = { name: 'somebody-0', homeFloor: 58 };
+    assert.equal(homeOf(rolled, somebody, free).n, 58);
+  });
+
   it('is another where that one is taken', () => {
     const [first] = homes;
     assert.ok(first);

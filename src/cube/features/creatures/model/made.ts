@@ -12,14 +12,16 @@ import {
 import { SIDELONG } from '../config/sidelong';
 import type { Drawn } from './drawn';
 import type { Habits } from './habits';
+import type { Homed } from './home';
 
 /**
  * A creature: the `name` its code goes by, in kebab-case, the drawing it climbs
- * out of, the restroom a player pinned that in and when, its habits, and what
- * the creature is, in a sentence.
+ * out of, the restroom a player pinned that in and when, the floor it is at
+ * home on elsewhere, its habits, and what the creature is, in a sentence.
  */
 export type Creature = Named &
   PinnedThere &
+  Homed &
   Habits & {
     lines: Drawn;
     whatItIs: string;
@@ -35,6 +37,7 @@ export const CREATURES: readonly Creature[] = [
     lines: SIDELONG,
     ...SIDELONG_HABITS,
     restroom: '26/57/43',
+    homeFloor: 58,
     pinnedAt: 1_798_197_216_259,
     whatItIs:
       'Six thin legs under a box, its long neck folded into a tied sack so that its grinning face lies on its side: it has only ever seen the world sideways, climbs the wall to have it upright, and once a night gets the knot undone and stands its head up.',
