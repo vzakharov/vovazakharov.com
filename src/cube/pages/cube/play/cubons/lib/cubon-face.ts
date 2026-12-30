@@ -77,14 +77,14 @@ function dashed(from: Point, to: Point): Polyline[] {
 
 /** How far in from the paper's edge it is to be cut. */
 const EDGE = 52;
-const DOODLE_CORNERS: readonly Point[] = [
+const CUT_CORNERS: readonly Point[] = [
   [EDGE, EDGE],
   [wide - EDGE, EDGE],
   [wide - EDGE, tall - EDGE],
   [EDGE, tall - EDGE],
 ];
-const TO_CUT = DOODLE_CORNERS.flatMap((from, i) =>
-  dashed(from, DOODLE_CORNERS[(i + 1) % DOODLE_CORNERS.length] ?? from),
+const TO_CUT = CUT_CORNERS.flatMap((from, i) =>
+  dashed(from, CUT_CORNERS[(i + 1) % CUT_CORNERS.length] ?? from),
 );
 
 /** How far a corner of the cube is from its middle. */

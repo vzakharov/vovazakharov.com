@@ -46,10 +46,11 @@ consent screen it reuses.
 
 ## What holds it together
 
-- **A link's secret is an HMAC** under the server's secret, over the giver, the
-  cubon's ID and how many times it has been passed on. The ledger publishes all
-  three, and none of them gives the seal away. Counting the passes kills an old
-  link even when a cubon comes back to somebody who shared it before.
+- **A link's secret is an HMAC** under the server's secret, over the cubon's ID
+  and how many times it has been passed on. The ledger publishes both, and
+  neither gives the seal away. The link names its giver as well, who has to hold
+  the cubon still. Counting the passes kills an old link even when a cubon comes
+  back to somebody who shared it before.
 - **A transfer is one commit** that takes the cubon from the giver and gives it
   to the claimer, so two claims at once leave one winner.
 - **A waived tax stays a due** like any other, with nothing to levy, so the way

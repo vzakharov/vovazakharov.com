@@ -5,6 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type CarriedPen,
+  type Cubon,
   type Entry,
   overlaid,
 } from '@/cube/shared/backend-protocol';
@@ -20,6 +21,7 @@ const MOUNT = {
 };
 const SHEET = { room: '20/9/9', beat: 77 };
 const PEN: CarriedPen = { room: '20/5/5', kind: 'ballpoint', ink: 0x80_10_20 };
+const CUBON: Cubon = { id: 'run-0', passed: 2 };
 
 /** A table of scores with one of each of `players` on it. */
 const scoresOn = (machine: string, ...players: string[]): Entry => ({
@@ -53,6 +55,7 @@ const ENTRIES: readonly Entry[] = [
     matchboxes: [{ room: '9/1/2', matches: 3 }],
     pens: [PEN],
     hauntedSheets: [SHEET],
+    cubons: [CUBON],
   },
   {
     seq: 7,
@@ -163,6 +166,7 @@ describe('purseOf', () => {
       matchboxes: [{ room: '9/1/2', matches: 3 }],
       pens: [PEN],
       sheets: [SHEET],
+      cubons: [CUBON],
       holdings: new Map([['9/1/2', MOUNT]]),
       deeds: new Map([
         ['3/0/1', [{ about: 'drawing' }]],
@@ -183,6 +187,7 @@ describe('purseOf', () => {
       matchboxes: [],
       pens: [],
       sheets: [],
+      cubons: [],
       holdings: new Map(),
       deeds: new Map(),
     });
