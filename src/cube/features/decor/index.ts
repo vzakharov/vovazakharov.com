@@ -5,6 +5,7 @@
  */
 
 export {
+  arrivedInStall,
   type Basin,
   clockHandQuads,
   type Fitted,

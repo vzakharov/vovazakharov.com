@@ -42,6 +42,8 @@ async function posted(
       ledger: untouched,
       drawn: untouched,
       tend: untouched,
+      claimable: untouched,
+      grant: untouched,
       forget: untouched,
       reset: null,
       now: new Date(),

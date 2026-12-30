@@ -12,8 +12,10 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
 import {
+  claimableIn,
   drawnIn,
   forgetsIn,
+  grantsIn,
   ledgerOf,
   PREVIEW,
   resetsIn,
@@ -53,6 +55,8 @@ export const worker = {
       ledger: ledgerOf(env.LIVE, ray),
       drawn: drawnIn(env.LIVE, ray),
       tend: tendsIn(env.LIVE, ray),
+      claimable: claimableIn(env.LIVE, ray),
+      grant: grantsIn(env.LIVE, ray),
       forget: forgetsIn(env.LIVE, ray),
       reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LISTED, type WithScore } from '@/arcade/shared/scores';
 
 import { base64url } from './base64url';
+import { CUBON, CUBON_ID } from './cubon';
 import { PIN_LICENCE, TENDED, WITH_INK } from './drawing';
 import { ROOM_KEY } from './presence';
 import { MACHINE, SEED, SENTENCE } from './seat';
@@ -103,6 +104,16 @@ export const SHEET = z.object({ room: ROOM_KEY, beat: BEAT });
 
 export type Sheet = z.infer<typeof SHEET>;
 
+/**
+ * A sheet of paper a player carries. One a cubon was redeemed for has that
+ * `cubon`: it is drawn on with the pens the cubon came with, and pinned for
+ * nothing. It is known by the restroom its player was brought to and no beat of
+ * that room's.
+ */
+const CARRIED_SHEET = SHEET.extend({ cubon: CUBON_ID.optional() });
+
+export type CarriedSheet = z.infer<typeof CARRIED_SHEET>;
+
 /** A pen a player carries, known by the room it was found in. */
 const CARRIED_PEN = WITH_INK.extend({ room: ROOM_KEY });
 
@@ -133,8 +144,8 @@ export type Hung = z.infer<typeof HUNG_DRAWING>;
  * lingering act of that `beat`; the last `haunted-sheet` picked up in a room,
  * and the beat it lay there in; a room's `pen`, once taken; a `drawing`, as
  * `HUNG_DRAWING` has it; a `player`'s balance, their matchboxes, in the order
- * they found or refilled them, their pens and their haunted sheets, in the order
- * they found them; the best `scores` recorded at an arcade machine in one game,
+ * they found or refilled them, their pens, their haunted sheets and their
+ * cubons, in the order they came by them; the best `scores` recorded at an arcade machine in one game,
  * for another the machine comes to hold has its own, each under the public ID of
  * the player who won it; or a thing `undone`, as it was before anybody changed
  * it, `thing` being what `thingOf` answers for the entry it replaces.
@@ -166,7 +177,8 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
     pens: z.array(CARRIED_PEN).optional(),
-    hauntedSheets: z.array(SHEET).optional(),
+    hauntedSheets: z.array(CARRIED_SHEET).optional(),
+    cubons: z.array(CUBON).optional(),
   }),
   WRITTEN.extend({
     ...SCORED.shape,

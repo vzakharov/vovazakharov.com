@@ -265,6 +265,12 @@
     "not-here": "Not in this world.",
     "no-score": "That score cannot be kept.",
     "no-place": "The machine has better scores by now.",
+    "no-cubon": "That cubon is not yours any more.",
+    "claimed": "Somebody has taken this cubon already.",
+    "own-cubon": "This one is already yours. Send it to somebody.",
+    "one-cubon": "You have a cubon as it is. Leave some for the others.",
+    "one-sheet": "You still have a sheet to draw on from the last cubon.",
+    "too-high": "A cubon is good from floor 10 down. Up here the walls cost more.",
     "away": "The world is out of reach. Try again in a moment."
   }
 }

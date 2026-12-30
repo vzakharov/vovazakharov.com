@@ -37,7 +37,16 @@ import {
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { drawn, entry, gift, place, retired, taxed, waiting } from './table';
+import {
+  drawn,
+  entry,
+  gift,
+  granted,
+  place,
+  retired,
+  taxed,
+  waiting,
+} from './table';
 
 /** What a player is given on the first day ever, and on a later one. */
 const FIRST_GIFT = 400;
@@ -146,6 +155,18 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   return {
     write,
     pocketOf,
+
+    /** Whether `account` is of a player who has ever signed in. */
+    isKnown: (account: string): boolean => pocketHeld(account) !== null,
+
+    /** Whether the cubon of ID `cubon` was ever granted to anybody. */
+    isGranted: (cubon: string): boolean =>
+      db.select().from(granted).where(eq(granted.cubon, cubon)).get() !==
+      undefined,
+
+    keepGranted: (cubon: string): void => {
+      db.insert(granted).values({ cubon }).run();
+    },
 
     /** The best scores recorded in the game a machine holds, best first. */
     bestAt: (at: ScoredAt): readonly Recorded[] => {

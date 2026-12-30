@@ -1,11 +1,13 @@
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { restroomScheme } from '@/cube/entities/theme';
 import {
+  arrivedOn,
   boardFacets,
   type Facet,
   type HungFlat,
   type InRoom,
   type Placed,
+  type Pose,
   type Quad,
   type Room,
   type Setting,
@@ -126,6 +128,18 @@ export function pinSpotIn(setting: Setting): PinSpot | null {
     stall: footprint(stall, bank.deep),
   };
 }
+
+/** How far from the place for a drawing whoever is brought before it stands, in room sides: a metre, well within reach of it. */
+const BROUGHT_WITHIN = 0.2;
+
+/** A whole body brought into the stall of `room` that `spot` is in, looking at the place for a drawing. */
+export const arrivedInStall = (room: Room, { at, facing }: PinSpot): Pose => ({
+  ...arrivedOn(room.n),
+  ...room,
+  u: at.u + facing.u * BROUGHT_WITHIN,
+  v: at.v + facing.v * BROUGHT_WITHIN,
+  yaw: Math.atan2(-facing.v, -facing.u),
+});
 
 /** A sheet of paper hung at `spot` of `room`, which is placed at `place` in the eye's frame. */
 export const pinnedFacets = (

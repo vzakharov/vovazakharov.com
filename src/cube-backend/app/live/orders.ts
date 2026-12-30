@@ -181,7 +181,7 @@ const going =
 
 /** Works out what `order` needs known before it can be carried out on `floor`. */
 export async function readied(
-  order: Exclude<Errand, { do: 'back' }>,
+  order: Exclude<Errand, { do: 'back' | 'share' | 'claim' | 'redeem' }>,
   floor: Floor,
 ): Promise<Ready> {
   switch (order.do) {

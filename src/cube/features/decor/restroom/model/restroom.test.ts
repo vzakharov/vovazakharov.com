@@ -9,6 +9,7 @@ import {
   planted,
   type Quad,
   restroomsFrom,
+  roomKey,
   type Setting,
   settingOf,
   traits,
@@ -28,7 +29,12 @@ import {
 } from '../../place';
 import { clockHandQuads, type RestroomClock, restroomClockIn } from './clock';
 import { restroomPlan } from './plan';
-import { isInStall, pinSpotIn, restroomThings } from './restroom';
+import {
+  arrivedInStall,
+  isInStall,
+  pinSpotIn,
+  restroomThings,
+} from './restroom';
 
 const FLOORS = [7, 10, 20, 27, 58];
 
@@ -173,6 +179,18 @@ describe('pinSpotIn', () => {
       assert.ok(isInStall(spot, before(1.4)));
       assert.ok(!isInStall(spot, before(1.7)));
       assert.ok(!isInStall(spot, { u: 0.5, v: 0.5 }));
+    }
+  });
+
+  it('is what whoever is brought into the stall looks at', () => {
+    for (const setting of restrooms) {
+      const { before: _, ...spot } = spotOf(setting);
+      const pose = arrivedInStall(setting.room, spot);
+      assert.ok(isInStall(spot, pose));
+      assert.equal(roomKey(pose), roomKey(setting.room));
+      const [du, dv] = [spot.at.u - pose.u, spot.at.v - pose.v];
+      const ahead = du * Math.cos(pose.yaw) + dv * Math.sin(pose.yaw);
+      assert.ok(Math.abs(ahead - Math.hypot(du, dv)) < 1e-9);
     }
   });
 

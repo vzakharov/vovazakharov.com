@@ -3,6 +3,7 @@ import { recorder } from '@/backend/shared/log/index.test-only';
 
 import { base64url, SESSION } from '@/cube/shared/backend-protocol';
 
+import type { Granting, GrantRefusal } from '@/cube-backend/shared/cubons';
 import { GOOD_TOKEN as token } from '@/cube-backend/shared/google/index.test-only';
 import type { Tending } from '@/cube-backend/shared/tending';
 import type { AskAccount } from '@/cube-backend/entities/account';
@@ -27,6 +28,11 @@ export const DOT = [[7, 7]];
 const drawn = async (room: string): Promise<string> =>
   Response.json(room === '20/3/3' ? DOT : null).text();
 
+/** A world where one claim is good. */
+export const GOOD_CLAIM = 'good';
+const claimable = async (claim: string): Promise<string> =>
+  Response.json({ isGood: claim === GOOD_CLAIM }).text();
+
 export const keyOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
 
@@ -45,6 +51,14 @@ export function worker({ isPreview = false } = {}) {
     const isNews = tended.every(({ seq }) => seq !== tending.seq);
     if (isNews) await Promise.resolve(tended.push(tending));
     return isNews;
+  };
+  const granted: Granting[] = [];
+  /** Grants a cubon once, as the world does by its ID. */
+  const grant = async (granting: Granting): Promise<GrantRefusal | null> => {
+    const ids = new Set(granted.flatMap(({ cubons }) => cubons));
+    if (granting.cubons.some((id) => ids.has(id))) return 'twice';
+    await Promise.resolve(granted.push(granting));
+    return null;
   };
   const resets = { times: 0 };
   const reset = async (): Promise<void> => {
@@ -82,6 +96,8 @@ export function worker({ isPreview = false } = {}) {
         ledger,
         drawn,
         tend,
+        claimable,
+        grant,
         forget,
         now: NOW,
         log,
@@ -90,5 +106,15 @@ export function worker({ isPreview = false } = {}) {
     );
   const signIn = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, signIn, lines, forgotten, tended, away, resets };
+  return {
+    records,
+    call,
+    signIn,
+    lines,
+    forgotten,
+    tended,
+    granted,
+    away,
+    resets,
+  };
 }

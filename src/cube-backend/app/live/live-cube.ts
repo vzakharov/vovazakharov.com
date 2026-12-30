@@ -13,6 +13,8 @@ import { SECRET } from '@/backend/shared/auth';
 import { errorFields, logger } from '@/backend/shared/log';
 
 import {
+  claimOf,
+  CUBON_PATH,
   DRAWING_PATH,
   drawingRoomOf,
   LEDGER_PATH,
@@ -22,11 +24,18 @@ import { planted, type Setting } from '@/cube/entities/world';
 import { lyingIn, penLyingIn, welcomeIn } from '@/cube/features/decor';
 import { CREATURES, SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
+import { GRANTING } from '@/cube-backend/shared/cubons';
 import { TENDING } from '@/cube-backend/shared/tending';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { FORGOTTEN, FORGOTTEN_PATH, PREVIEW, TENDED_PATH } from './asked';
+import {
+  FORGOTTEN,
+  FORGOTTEN_PATH,
+  GRANTED_PATH,
+  PREVIEW,
+  TENDED_PATH,
+} from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -128,6 +137,12 @@ export class LiveCube {
       return Response.json(world.drawnIn(drawingRoomOf(request.url)));
     if (pathname === TENDED_PATH)
       return Response.json(world.tend(TENDING.parse(await request.json())));
+    if (pathname === GRANTED_PATH)
+      return Response.json(
+        world.cubons.grant(GRANTING.parse(await request.json())),
+      );
+    if (pathname === CUBON_PATH)
+      return Response.json(await world.cubons.claimable(claimOf(request.url)));
     if (pathname === FORGOTTEN_PATH) {
       const { marks, account } = FORGOTTEN.parse(await request.json());
       world.forget(marks, account);

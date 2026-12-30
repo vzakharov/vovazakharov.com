@@ -11,7 +11,7 @@ import { asDrawing, homeOf, madeOf } from '@/cube/features/happenings';
 import { type Floor, rolled } from './floor';
 
 /** Whether the restroom of a key is somebody's by now, or has a drawing. */
-const isTakenIn =
+export const isTakenIn =
   ({ sold, drawings }: Altered) =>
   (key: string): boolean =>
     sold.has(key) || drawings.has(key);

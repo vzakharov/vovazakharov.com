@@ -28,14 +28,26 @@ import {
 } from '@/cube/entities/world';
 import type { Creature } from '@/cube/features/happenings';
 
+import type { Seals } from '@/cube-backend/shared/cubons';
 import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
 
 import type { Chronicle } from './chronicle';
-import type { Carry, WithLedger } from './players';
+import type { Carry, WithLedger, WithPast } from './players';
 
-/** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
-export type Due = AtEpoch & { levy: Levy; climbs: boolean; back: Place };
+/**
+ * A tax on turning up somewhere: whether the next `climbs` for it, where its
+ * player may go back to instead, and whether it `isWaived`, never to be taken.
+ */
+export type Tax = {
+  levy: Levy;
+  climbs: boolean;
+  back: Place;
+  isWaived?: boolean;
+};
+
+/** A tax that falls due at `epochMs`. */
+export type Due = Tax & AtEpoch;
 
 /** What holds in this world whatever players do. */
 export type Rules = {
@@ -61,20 +73,23 @@ export type Floor = Rules &
     struck: Map<string, AtEpoch & { box: string }>;
     /** What each account is to pay for where it has turned up. */
     owed: Map<string, Due>;
+    seals: Seals;
   };
 
 /** How long past its end a thing still counts, in seconds, to allow for the wire. */
 export const WIRE_S = 5;
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
-type Orderer = WithPlace & AtEpoch & { account: string };
+type Orderer = WithPlace & WithPast & AtEpoch & { account: string };
+
+/** What an order comes to: null once done, or what it had made for whoever gave it; denied, it has changed nothing. */
+export type Answered = Denial | { claim: string } | null;
 
 /**
  * An order with all that must be hashed for it known, so that checking it and
  * carrying it out is one synchronous run, which no other order comes between.
- * Null once done; denied, it has changed nothing.
  */
-export type Ready = (orderer: Orderer) => Denial | null;
+export type Ready = (orderer: Orderer) => Answered;
 
 export const rolled = maze(planted);
 export const doored = mazeDoored(rolled);

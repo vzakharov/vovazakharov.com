@@ -8,20 +8,35 @@ import type {
   Seated,
 } from '@/cube/shared/backend-protocol';
 
-import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
+import type {
+  Place,
+  ServerLedger,
+  WithPlace,
+} from '@/cube-backend/entities/ledger';
 import type { Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
 
 import type { WithAfter } from './commits';
 
+/**
+ * Whoever has signed in where their page already stood: `was` is where they had
+ * been before that, null once they walk on, and for anybody else.
+ */
+export type WithPast = { was: Place | null };
+
+/** One socket. */
+type Line = WithId & {
+  send: (event: News | Presence | Seated) => void;
+  /** Closes its socket, once the world is done with it. */
+  leave: () => void;
+  /** Its body, told of by its `id`, and what that does at an arcade machine. */
+  body: ReturnType<Seats['join']>;
+};
+
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
-export type Guest = WithPlace &
-  WithId & {
-    send: (event: News | Presence | Seated) => void;
-    /** Closes its socket, once the world is done with it. */
-    leave: () => void;
-    /** Its body, told of by its `id`, and what that does at an arcade machine. */
-    body: ReturnType<Seats['join']>;
+export type Guest = Line &
+  WithPlace &
+  WithPast & {
     /** Whether it said hello, and so is told what changes. */
     greeted: boolean;
     account: string | null;
@@ -40,6 +55,26 @@ export type Player = WithPlace & {
   /** Whether a death waits for them, their body gone until they rise. */
   dead: boolean;
 };
+
+/** Whoever is on a socket just opened, and has yet to say anything. */
+export const stranger = (line: Line): Guest => ({
+  ...line,
+  greeted: false,
+  account: null,
+  mark: null,
+  at: null,
+  was: null,
+  closed: false,
+});
+
+/** A player none of whose pages has said where they are. */
+export const newcomer = (dead: boolean): Player => ({
+  guests: new Set(),
+  mover: null,
+  at: null,
+  keptAt: 0,
+  dead,
+});
 
 /** The world's own ledger. */
 export type WithLedger = { ledger: ServerLedger };

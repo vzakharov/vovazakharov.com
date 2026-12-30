@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CUBON, CUBON_ID } from './cubon';
 import { PIN_LICENCE, STROKES } from './drawing';
 import { CUBLES, ENTRIES, MOUNT, SHEET } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
@@ -13,8 +14,12 @@ import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
  * mannequin. `pick` pockets `what` a room has for drawing: the sheet of paper
  * that is blowing through it or the pen that lies there. `pin` hangs `sheet`,
  * one of theirs, in a restroom with `strokes` on it, under the `licence` they
- * have agreed to. `go` takes the player to a room of theirs, wherever they
- * are, and `back` to where they were before a tax still `owed`. `risen` says the player has watched their death through;
+ * have agreed to. `share` has a claim made on a `cubon` of theirs, which its
+ * answer carries, and `claim` takes the cubon of another player's claim.
+ * `redeem` has a cubon of theirs be a sheet of paper, and them in a restroom
+ * with it. `go` takes the player to a room of theirs, wherever they are, and
+ * `back` to where they were before a tax still `owed`. `risen` says the player
+ * has watched their death through;
  * `free` gives cubles, where the server's world is a preview. `record` puts the
  * score of the play they were last at on the machine they sit at, whether it
  * was lost or got up from.
@@ -41,6 +46,9 @@ export const COMMAND = z.discriminatedUnion('do', [
     strokes: STROKES,
     licence: z.literal(PIN_LICENCE),
   }),
+  NUMBERED.extend({ do: z.literal('share'), cubon: CUBON }),
+  NUMBERED.extend({ do: z.literal('claim'), claim: z.string() }),
+  NUMBERED.extend({ do: z.literal('redeem'), cubon: CUBON_ID }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
@@ -80,6 +88,16 @@ const DENIALS = [
   'no-score',
   /** The machine has as many better scores as it holds. */
   'no-place',
+  'no-cubon',
+  /** Whoever gave the cubon away holds it no more. */
+  'claimed',
+  'own-cubon',
+  /** A link gives a cubon to nobody who has one. */
+  'one-cubon',
+  /** A cubon's sheet is still to be pinned. */
+  'one-sheet',
+  /** The restroom is on a floor where a cubon's sheet is not good. */
+  'too-high',
 ] as const;
 
 export type Denial = (typeof DENIALS)[number];
@@ -122,6 +140,8 @@ const OWED = TAXED.extend({
   waitsMs: z.number().nonnegative(),
   /** Where the player is brought back to if they would rather not pay; null for the island. */
   back: LOCATION.nullable(),
+  /** Whether it is never to be taken, the way back being all that waits. */
+  isWaived: z.boolean().optional(),
 });
 
 /** A tax that is yet to be taken. */
@@ -163,6 +183,8 @@ export const NEWS = z.discriminatedUnion('news', [
     news: z.literal('answer'),
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
+    /** The `claimText` a `share` asked for. */
+    claim: z.string().optional(),
   }),
   SINS.extend({
     news: z.literal('welcome'),

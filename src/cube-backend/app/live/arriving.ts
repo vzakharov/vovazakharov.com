@@ -1,8 +1,4 @@
-import {
-  type Location,
-  type Owed,
-  TAX_WAITS,
-} from '@/cube/shared/backend-protocol';
+import type { Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
   type Levy,
@@ -15,7 +11,9 @@ import {
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { type Due, type Floor, levied, type Ready, taxedBy } from './floor';
+import { claiming, redeeming, sharing } from './cubons';
+import { forgiven, owes, settled } from './dues';
+import type { Floor, Ready } from './floor';
 import { type Errand, readied } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
@@ -56,49 +54,6 @@ function isStray(was: Room, room: Room): boolean {
   return straightSteps(lifted(was, n), lifted(room, n)) <= STRAYS;
 }
 
-/** What a page is told of `due` at `now`. */
-const toldOf = ({ levy, epochMs, back }: Due, now: number): Owed => ({
-  ...taxedBy(levy),
-  waitsMs: Math.max(0, epochMs - now),
-  back: back.ashore ? null : back.pose,
-});
-
-/** What `account` is to pay for where it has turned up, as a page that says hello at `now` is told. */
-export function owedBy(
-  { owed }: Floor,
-  account: string,
-  now: number,
-): Owed | null {
-  const due = owed.get(account);
-  return due === undefined ? null : toldOf(due, now);
-}
-
-/** Has `account` owe nothing, and be told so. */
-function forgiven({ owed, tell }: Floor, account: string): void {
-  if (owed.delete(account)) tell(account, { news: 'owed', owed: null });
-}
-
-/** Has `account` pay at `now` what it is to pay, if anything: nothing, once it is short of it. */
-function settled(floor: Floor, account: string, now: number): void {
-  const { owed, ledger, tell } = floor;
-  const due = owed.get(account);
-  if (due === undefined) return;
-  owed.delete(account);
-  const isPaid = levied(floor, account, due.levy);
-  if (!isPaid) tell(account, { news: 'owed', owed: null });
-  else if (due.climbs) ledger.keepTax(account, now);
-}
-
-/** Has everybody pay whose tax has fallen due by `now`; answers with when the next one does, null for never. */
-export function settledBy(floor: Floor, now: number): number | null {
-  let next: number | null = null;
-  for (const [account, { epochMs }] of floor.owed) {
-    if (epochMs <= now) settled(floor, account, now);
-    else next = Math.min(next ?? epochMs, epochMs);
-  }
-  return next;
-}
-
 /**
  * Has `account` owe the tax on turning up in the room of `key` by its address,
  * which is taken `TAX_WAITS` later: until then they may go back.
@@ -116,7 +71,7 @@ export function arrived(
   key: string,
   now: number,
 ): void {
-  const { ledger, altered, owed, tell } = floor;
+  const { ledger, altered, owed } = floor;
   const room = roomAt(key);
   if (was !== null && isStray(roomAt(was.pose.room), room)) return;
   const last = owed.get(account);
@@ -130,14 +85,7 @@ export function arrived(
   const lately = isHome ? 0 : ledger.taxesPaid(account, now);
   const levy: Levy = { on: 'teleportation', lately };
   if (ledger.pocketOf(account).balance < taxOf(levy)) return;
-  const due = {
-    levy,
-    climbs: !isHome,
-    epochMs: now + 1000 * TAX_WAITS,
-    back: was,
-  };
-  owed.set(account, due);
-  tell(account, { news: 'owed', owed: toldOf(due, now) });
+  owes(floor, account, { levy, climbs: !isHome, back: was }, now);
 }
 
 /** Has a player who has turned up somewhere be back where they were, and owe nothing for it. */
@@ -152,18 +100,22 @@ const goingBack =
   };
 
 /**
- * What `readied` has of `order`, and the way back. Whoever has done anything
- * else where they turned up has come to stay, and pays for it at once.
+ * What `readied` has of `order`, the way back, and all that is done with a
+ * cubon. Whoever has done anything else where they turned up has come to stay,
+ * and pays for it at once.
  */
 export async function readiedWhere(
   order: Errand,
   floor: Floor,
 ): Promise<Ready> {
   if (order.do === 'back') return goingBack(floor);
+  if (order.do === 'share') return sharing(order, floor);
+  if (order.do === 'claim') return claiming(order, floor);
+  if (order.do === 'redeem') return redeeming(order, floor);
   const ready = await readied(order, floor);
   return (orderer) => {
-    const denied = ready(orderer);
-    if (denied === null) settled(floor, orderer.account, orderer.epochMs);
-    return denied;
+    const answer = ready(orderer);
+    if (answer === null) settled(floor, orderer.account, orderer.epochMs);
+    return answer;
   };
 }

@@ -6,6 +6,18 @@
 
 export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
+  type Claim,
+  CLAIMABLE,
+  type Claimable,
+  claimIn,
+  claimOf,
+  claimPathOf,
+  claimText,
+  type Cubon,
+  CUBON_ID,
+  CUBON_PATH,
+} from './cubon';
+export {
   type Drawing,
   DRAWING_PATH,
   drawingPathOf,
@@ -24,6 +36,7 @@ export {
 } from './drawing';
 export {
   type CarriedPen,
+  type CarriedSheet,
   doerOf,
   ENTRIES,
   ENTRY,

@@ -10,11 +10,17 @@ import { rayHeaders } from '@/backend/shared/log';
 
 import {
   BYTES_32,
+  claimPathOf,
   drawingPathOf,
   LEDGER_PATH,
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
 
+import {
+  GRANT_REFUSALS,
+  type Granting,
+  type GrantRefusal,
+} from '@/cube-backend/shared/cubons';
 import type { Tending } from '@/cube-backend/shared/tending';
 
 /** What the Worker's `WORLD` is where the world is one to try things in. */
@@ -25,6 +31,9 @@ export const FORGOTTEN_PATH = '/forgotten';
 
 /** Where it is told a `Tending` whose signature is good, and answers whether it did it. */
 export const TENDED_PATH = '/tended';
+
+/** Where it is told a `Granting` whose signature is good, and answers why it did not do it, null where it did. */
+export const GRANTED_PATH = '/granted';
 
 /** The marks of the cube keys retired, and whose they were, null where nobody can say. */
 export const FORGOTTEN = z.object({
@@ -80,6 +89,26 @@ export const tendsIn =
       body: JSON.stringify(tending),
     });
     return z.boolean().parse(await answer.json());
+  };
+
+/** Whether a claim on a cubon of the world of `namespace` gets anybody it, by the claim's text, as the JSON of `CLAIMABLE`. */
+export const claimableIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (claim: string): Promise<string> =>
+    (await asked(namespace, ray, claimPathOf(claim))).text();
+
+/** Has the world of `namespace` give a player cubons, or says why not. */
+export const grantsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (granting: Granting): Promise<GrantRefusal | null> => {
+    const answer = await asked(namespace, ray, GRANTED_PATH, {
+      method: 'POST',
+      body: JSON.stringify(granting),
+    });
+    return z
+      .enum(GRANT_REFUSALS)
+      .nullable()
+      .parse(await answer.json());
   };
 
 /** Has the world of `namespace` forget a player, as `World.forget` does. */
