@@ -32,8 +32,8 @@ export type Rules = {
   lyingIn: (setting: Setting) => Find | null;
   /** What pen did. */
   penIn: (setting: Setting) => LyingPen | null;
-  /** Whether cubles are given here for the asking. */
-  givesFreely: boolean;
+  /** Whether this is a world to try things in: cubles are given for the asking, and copies of other worlds' drawings hang. */
+  isPreview: boolean;
 };
 
 /** What goes on in the rooms by itself, as an order meets with it. */

@@ -4,6 +4,7 @@
  * what players order, and what that costs them, is `orders`'.
  */
 
+export { credited } from './model/crediting';
 export { gifted } from './model/gift';
 export {
   ledgerIn,
@@ -14,5 +15,4 @@ export {
   type WithPlace,
   type WithWrite,
 } from './model/ledger';
-export { tends } from './model/tending';
 export { undoes } from './model/undoing';

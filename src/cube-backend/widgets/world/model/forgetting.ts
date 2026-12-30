@@ -3,8 +3,8 @@ import type { Beings } from '@/cube-backend/features/beings';
 import type { Floor } from '@/cube-backend/features/orders';
 
 /**
- * Has nothing be left of `account` at `now`: all they changed is as it was
- * before, and the beings they set alight go home. Runs inside one transaction.
+ * Has nothing be left of `account` at `now`: `undoes` all they changed, and the
+ * beings they set alight go home. Runs inside one transaction.
  */
 export function forgets(
   floor: Floor,

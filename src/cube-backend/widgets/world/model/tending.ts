@@ -1,8 +1,7 @@
 import { type Hung, NOBODYS_ID, thingOf } from '@/cube/shared/backend-protocol';
 
 import type { Adopted, Tending } from '@/cube-backend/shared/tending';
-
-import type { OpenLedger } from './ledger';
+import type { Floor } from '@/cube-backend/features/orders';
 
 /**
  * Has a copy of `adopted` hang in the restroom of key `room` in place of `hung`,
@@ -44,11 +43,7 @@ function adopts(
  * Runs inside one transaction.
  */
 export function tends(
-<<<<<<< HEAD:src/cube-backend/entities/ledger/model/tending.ts
-  { ledger, write }: OpenLedger,
-=======
   floor: Floor,
->>>>>>> origin/main:src/cube-backend/app/live/tending.ts
   { room, seq, ...change }: Tending,
   now: number,
 ): boolean {

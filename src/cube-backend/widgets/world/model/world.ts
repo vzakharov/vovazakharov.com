@@ -18,7 +18,6 @@ import {
   ledgerIn,
   type Place,
   type ServerLedger,
-  tends,
 } from '@/cube-backend/entities/ledger';
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
@@ -33,20 +32,15 @@ import {
   settledBy,
 } from '@/cube-backend/features/orders';
 
-<<<<<<< HEAD:src/cube-backend/widgets/world/model/world.ts
-import { chronicleIn, type Tell } from './chronicle';
-=======
 import { comesAlive } from './alive';
-import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
-import { chronicleIn } from './chronicle';
-import { type Commits, commitsIn } from './commits';
->>>>>>> origin/main:src/cube-backend/app/live/world.ts
+import { chronicleIn, type Tell } from './chronicle';
 import { type Figures, figuresIn } from './figures';
 import { forgets } from './forgetting';
 import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
 import { reachIn } from './reaching';
 import { stirringOver } from './stirring';
+import { tends } from './tending';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -92,23 +86,10 @@ export class World {
     );
     this.#beings = parts.beings(reach);
     this.#floor = {
-<<<<<<< HEAD:src/cube-backend/widgets/world/model/world.ts
-      ...pick(parts, 'lyingIn', 'penIn', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'penIn', 'isPreview'),
       ...pick(chronicle, 'altered', 'write'),
       ...stirringOver(this.#beings),
       ledger,
-=======
-      ...pick(parts, 'lyingIn', 'penIn', 'isPreview', 'creatures'),
-      ...chronicleIn({
-        after,
-        ledger: this.#ledger,
-        tell: (account, news) => {
-          this.#tell(account, news);
-        },
-      }),
-      ...pick(this.#beings, 'ignite'),
-      ledger: this.#ledger,
->>>>>>> origin/main:src/cube-backend/app/live/world.ts
       struck: new Map(),
       owed: new Map(),
       tell: (account, news) => {
@@ -126,7 +107,7 @@ export class World {
     };
     this.#record = recordingOn(this.#floor, parts);
     commit(() => {
-      comesAlive(this.#floor);
+      comesAlive(this.#floor, parts.creatures);
     });
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
   }

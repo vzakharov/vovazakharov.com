@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 18,
+    "inputTokens": 38,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 115700,
-    "cacheReadTokens": 963689,
-    "outputTokens": 5952,
-    "thinkingTokens": 1587,
-    "responses": 8,
-    "costUsd": 1.2374498
+    "cacheWrite1hTokens": 195617,
+    "cacheReadTokens": 3035623,
+    "outputTokens": 23155,
+    "thinkingTokens": 7308,
+    "responses": 18,
+    "costUsd": 2.6353126000000007
   },
   "estimate": null,
   "orientation": {
@@ -34,18 +34,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111CdkMZtpzfA8MsMy",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:17:56.960Z",
-  "lastResponseAt": "2026-12-30T04:18:58.902Z",
+  "lastResponseAt": "2026-12-30T04:23:49.531Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 18,
+    "inputTokens": 38,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 115700,
-    "cacheReadTokens": 963689,
-    "outputTokens": 5952,
-    "thinkingTokens": 1587,
-    "responses": 8,
-    "costUsd": 1.2374498
+    "cacheWrite1hTokens": 195617,
+    "cacheReadTokens": 3035623,
+    "outputTokens": 23155,
+    "thinkingTokens": 7308,
+    "responses": 18,
+    "costUsd": 2.6353126000000007
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,21 +59,21 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 18,
+      "inputTokens": 38,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 115700,
-      "cacheReadTokens": 963689,
-      "outputTokens": 5952,
-      "thinkingTokens": 1587,
-      "responses": 8,
-      "costUsd": 1.2374498
+      "cacheWrite1hTokens": 195617,
+      "cacheReadTokens": 3035623,
+      "outputTokens": 23155,
+      "thinkingTokens": 7308,
+      "responses": 18,
+      "costUsd": 2.6353126000000007
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 19,
+    "chat": 30,
     "review": 0,
     "threads": 0
   },
@@ -82,7 +82,7 @@
   "branchLines": {
     ".md": 239,
     ".prettierignore": 0,
-    ".ts": 365,
+    ".ts": 795,
     ".sql": 0,
     ".json": 0,
     ".js": 0

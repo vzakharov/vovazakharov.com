@@ -1,6 +1,8 @@
 import type { Command } from '@/cube/shared/backend-protocol';
 import { roomAt } from '@/cube/entities/world';
 
+import { credited } from '@/cube-backend/entities/ledger';
+
 import { picking, pinning } from '../../drawings';
 import { type Floor, levied, type Ready } from '../../floor';
 import { buying, going } from '../../lots';
@@ -51,9 +53,8 @@ async function workedOut(
     }
     case 'free': {
       return ({ account }) => {
-        if (!floor.givesFreely) return 'not-here';
-        const pocket = floor.ledger.pocketOf(account);
-        floor.write({ ...pocket, balance: pocket.balance + order.count });
+        if (!floor.isPreview) return 'not-here';
+        credited(floor, account, order.count);
         return null;
       };
     }

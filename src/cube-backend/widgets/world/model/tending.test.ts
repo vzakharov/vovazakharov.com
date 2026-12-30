@@ -17,15 +17,8 @@ import {
   littered,
   pin,
   restroom,
-<<<<<<< HEAD:src/cube-backend/widgets/world/model/tending.test.ts
 } from './drawings.test-kit';
-import { DEEP } from './world.test-kit';
-
-type Hung = Extract<Entry, { about: 'drawing' }>;
-=======
-} from './jotting.test-kit';
 import { DEEP, LOT, ownerOf, standing } from './world.test-kit';
->>>>>>> origin/main:src/cube-backend/app/live/tending.test.ts
 
 const PAID = priceOf('drawing', restroom.n);
 
