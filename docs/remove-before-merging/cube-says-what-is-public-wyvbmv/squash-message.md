@@ -12,8 +12,11 @@ beside the game. The page says what does hold: nothing public leads
 from an ID to a person, and the ID can't be worked back to one, but
 what players tell about themselves can lead others to it. Its part on
 drawings asks only that nobody draw what they wouldn't want seen. The
-note a player finds where their drawing is hidden is down to its first
-two lines, "gon out, backson".
+window that deletes a player's data says that old copies of the public
+list stay, but that without the deleted key nobody can tell which ID was
+theirs, unless they gave it away themselves. The note a player finds
+where their drawing is hidden is down to its first two lines, "gon out,
+backson".
 
 The creatures page and the cube had each written out how to paint a
 sheet with its drawing, fit a canvas to the screen, ask the cube's
