@@ -2,10 +2,12 @@ import type { z } from 'zod';
 
 import {
   CUBE_BACKEND,
+  FORGET_PATH,
   type FORGET_REQUEST,
   REFUSAL,
   type Refusal,
   SESSION,
+  SESSION_PATH,
   type SESSION_REQUEST,
 } from '@/cube/shared/backend-protocol';
 
@@ -32,7 +34,7 @@ export async function posted(
 export async function opened(
   request: z.input<typeof SESSION_REQUEST>,
 ): Promise<z.infer<typeof SESSION> | Refusal> {
-  const response = await posted('/session', request, [403]);
+  const response = await posted(SESSION_PATH, request, [403]);
   const body: unknown = await response.json();
   return response.status === 403
     ? REFUSAL.parse(body).reason
@@ -48,6 +50,6 @@ export async function forgotten(
   request: z.input<typeof FORGET_REQUEST>,
 ): Promise<boolean> {
   const allowed = request.session === undefined ? [] : [403];
-  const { ok } = await posted('/forget', request, allowed);
+  const { ok } = await posted(FORGET_PATH, request, allowed);
   return ok;
 }

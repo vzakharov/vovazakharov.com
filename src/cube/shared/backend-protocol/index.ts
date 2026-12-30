@@ -96,6 +96,7 @@ export {
 export { shownId } from './shown-id';
 export {
   BYTES_32,
+  FORGET_PATH,
   FORGET_REQUEST,
   GOOGLE_CLIENT_ID,
   GOOGLE_GRANT,
@@ -105,6 +106,7 @@ export {
   type Refusal,
   REFUSALS,
   SESSION,
+  SESSION_PATH,
   SESSION_REQUEST,
   SIGNED_IN_PATH,
 } from './wire';

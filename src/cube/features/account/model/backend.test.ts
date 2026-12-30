@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 
+import { FORGET_PATH, SESSION_PATH } from '@/cube/shared/backend-protocol';
+
 import { forgotten, opened } from './backend';
 
 const REQUEST = { token: 'drive-token', key: 'k'.repeat(43) };
@@ -36,7 +38,7 @@ describe('opened', () => {
   it('posts the token and key to /session, and answers with the session', async () => {
     const sent = worker(() => Response.json(SESSION));
     assert.deepEqual(await opened(REQUEST), SESSION);
-    assert.deepEqual(sent, [{ path: '/session', body: REQUEST }]);
+    assert.deepEqual(sent, [{ path: SESSION_PATH, body: REQUEST }]);
   });
 
   it('answers with the reason a key is refused', async () => {
@@ -54,7 +56,7 @@ describe('forgotten', () => {
   it('posts the token and session to /forget', async () => {
     const sent = worker(() => new Response(null, { status: 204 }));
     assert.equal(await forgotten(FORGET), true);
-    assert.deepEqual(sent, [{ path: '/forget', body: FORGET }]);
+    assert.deepEqual(sent, [{ path: FORGET_PATH, body: FORGET }]);
   });
 
   it('is false where the session is of another Google account', async () => {

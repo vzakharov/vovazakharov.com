@@ -32,13 +32,22 @@ export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
  */
 const SIGNED = z.object({ token: z.string().min(1) });
 
+/** Where a player has their data deleted. */
+export const FORGET_PATH = '/forget';
+
 /**
  * `POST /forget`: the Google account, and the session of the player whose data
  * is deleted, where the page has one.
  */
 export const FORGET_REQUEST = SIGNED.extend({ session: z.string().optional() });
 
-/** `POST /session`: the Google account, and the cube key its Drive holds. */
+/** Where a player has a session opened. */
+export const SESSION_PATH = '/session';
+
+/**
+ * `POST /session`: the Google account, and the cube key its Drive holds,
+ * answered with a `SESSION`, or a `REFUSAL` and a 403.
+ */
 export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
 
 /** Where the page has Google's tokens made, which takes the client's secret. */

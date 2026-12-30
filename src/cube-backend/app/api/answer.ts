@@ -9,12 +9,16 @@ import {
   digest,
   DRAWING_PATH,
   drawingRoomOf,
+  FORGET_PATH,
   FORGET_REQUEST,
   GOOGLE_PATH,
   GOOGLE_REQUEST,
   LEDGER_PATH,
+  type REFUSAL,
   type Refusal,
   RESET_PATH,
+  type SESSION,
+  SESSION_PATH,
   SESSION_REQUEST,
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
@@ -105,20 +109,22 @@ async function session(
   );
   if (refusal !== null) return refused(refusal, context);
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
-  return Response.json({
+  const opening: z.input<typeof SESSION> = {
     publicId,
     session: await sealed(
       context.secret,
       { publicId, mark: await markOf(context.secret, hash) },
       context.now,
     ),
-  });
+  };
+  return Response.json(opening);
 }
 
 /** Turns a key or a session away for `reason`, and logs it. */
 function refused(reason: Refusal, { log }: Answering): Response {
   log.info('refused', { reason });
-  return Response.json({ reason }, { status: 403 });
+  const refusal: z.input<typeof REFUSAL> = { reason };
+  return Response.json(refusal, { status: 403 });
 }
 
 /**
@@ -235,8 +241,8 @@ const ROUTES: Record<
   string,
   (request: Request, context: Answering) => Promise<Response>
 > = {
-  'POST /session': session,
-  'POST /forget': forget,
+  [`POST ${SESSION_PATH}`]: session,
+  [`POST ${FORGET_PATH}`]: forget,
   [`POST ${GOOGLE_PATH}`]: google,
   [`GET ${LEDGER_PATH}`]: ledger,
   [`GET ${DRAWING_PATH}`]: drawing,
