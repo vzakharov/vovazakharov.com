@@ -231,7 +231,7 @@
     "pin": "Pin it here for good: {price}",
     "consent": {
       "title": "Before it goes up",
-      "hangs": "This drawing will hang here for everybody to see. Whatever lives in it may climb out one night, and then it is part of the game and of its public source code.",
+      "hangs": "This drawing will hang here for everybody to see and, as much as we hate spoilers, might turn into something else too. Once pinned, it becomes part of the game and of its public source code.",
       "gives": "So by pinning it up you give it away. Under {licence} you let go of every right to it: anybody may use it for anything, without asking you and without naming you. You cannot take that back.",
       "licence": "CC0",
       "own": "Pin up only what you drew yourself.",
