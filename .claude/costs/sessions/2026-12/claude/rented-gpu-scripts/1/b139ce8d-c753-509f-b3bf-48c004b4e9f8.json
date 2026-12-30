@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 47,
+    "inputTokens": 54,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 268522,
-    "cacheReadTokens": 6232258,
-    "outputTokens": 32127,
-    "thinkingTokens": 10199,
-    "responses": 25,
-    "costUsd": 4.037355599999999
+    "cacheWrite1hTokens": 279785,
+    "cacheReadTokens": 7581869,
+    "outputTokens": 34849,
+    "thinkingTokens": 10226,
+    "responses": 29,
+    "costUsd": 4.451849799999999
   },
   "estimate": {
     "at": "2026-12-30T18:20:13.082Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyUHkpia9V1CjvTShm",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T18:12:20.828Z",
-  "lastResponseAt": "2026-12-30T18:33:18.997Z",
+  "lastResponseAt": "2026-12-30T19:28:53.924Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 47,
+    "inputTokens": 54,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 268522,
-    "cacheReadTokens": 6232258,
-    "outputTokens": 32127,
-    "thinkingTokens": 10199,
-    "responses": 25,
-    "costUsd": 4.037355599999999
+    "cacheWrite1hTokens": 279785,
+    "cacheReadTokens": 7581869,
+    "outputTokens": 34849,
+    "thinkingTokens": 10226,
+    "responses": 29,
+    "costUsd": 4.451849799999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 47,
+      "inputTokens": 54,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 268522,
-      "cacheReadTokens": 6232258,
-      "outputTokens": 32127,
-      "thinkingTokens": 10199,
-      "responses": 25,
-      "costUsd": 4.037355599999999
+      "cacheWrite1hTokens": 279785,
+      "cacheReadTokens": 7581869,
+      "outputTokens": 34849,
+      "thinkingTokens": 10226,
+      "responses": 29,
+      "costUsd": 4.451849799999999
     }
   },
   "warnings": [],
@@ -100,6 +100,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 219
+    ".md": 341
   }
 }
