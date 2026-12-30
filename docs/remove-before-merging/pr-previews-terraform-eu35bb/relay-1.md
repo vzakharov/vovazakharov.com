@@ -24,19 +24,26 @@ None were stated in this session.
    being the better move. Named what previews will not do, the likely cost, and
    one stale doc. Put no question to Vova. (verbatim in Last agent turn)
 
-No message from Vova has followed. The keepalive's last wake parked the session.
+   The keepalive's last wake then parked the session.
+
+2. **Vova**, verbatim:
+
+   > Ok let’s just fix the docs for now
+
+   **Agent**: took it as the stale DNS docs and nothing else, fixed them without
+   a plan, and opened a draft PR.
 
 ## Intent
 
 A URL per PR to test on, launched by hand by agents at first and automatic later
 if the experience and the cost allow; and an opinion on whether the GitHub and
-Cloudflare setup now deserves Terraform. Both were asked as questions (rung 2 of
-CLAUDE.md § "Plan mode & questions in web sessions"): nothing was ordered built,
-and nothing was changed.
+Cloudflare setup now deserves Terraform. Both were asked as questions, and the
+one change ordered from the answer is the docs fix: "for now" leaves the
+previews open, neither ordered nor turned down.
 
 ## Decisions
 
-Recommendations the agent made; Vova has accepted none of them yet.
+The first six are recommendations Vova has not taken up; the last is built.
 
 - **Worker Previews (`wrangler preview`) over the alternatives.** Aliased
   Version URLs are not generated for a Worker that implements a Durable Object,
@@ -66,6 +73,9 @@ Recommendations the agent made; Vova has accepted none of them yet.
   file would hold secrets while this repository is public. Revisit when a second
   person manages the infra, or with several databases, buckets or access rules
   on Cloudflare.
+- **The docs send an agent to the nameservers, not to a list of which domain is
+  where**: a list is what went stale. The registrar and the DNS host differ for
+  `vovazakharov.com` alone today, Porkbun and Cloudflare.
 
 **Slot** means one of the three shared preview hosts `preview.yml` publishes to;
 **receiver**, a repository that holds nothing but one built site.
@@ -83,12 +93,14 @@ Recommendations the agent made; Vova has accepted none of them yet.
 ## State
 
 - Branch `claude/pr-previews-terraform-eu35bb`, renamed from
-  `claude/inspiring-ptolemy-eu35bb` before its first commit. It holds this
-  summary alone, on top of `main` at bffda8cde. No PR, no plan file.
-- Nothing is running or waiting: no CI, no PR subscription, no scheduled
-  check-in, no artifact published or watched.
-- The session's estimate is 3 h senior architect, for the answer; none of the
-  building is in it.
+  `claude/inspiring-ptolemy-eu35bb` before its first commit, on top of `main` at
+  bffda8cde. No plan file.
+- https://github.com/vzakharov/vovazakharov.com/pull/372, a draft holding the
+  docs fix, polished, its squash proposal posted. Not vetted: that is
+  `/finalize`'s.
+- No PR subscription, no scheduled check-in, no artifact published or watched.
+- The session's estimate is 3 h senior architect for the answer and 1 h middle
+  developer for the docs; none of building the previews is in it.
 
 ## Pointers
 
@@ -100,9 +112,8 @@ Recommendations the agent made; Vova has accepted none of them yet.
   `src/backend/shared/http/socket-refusal.ts` — the origin checks.
 - `src/cube/features/account/model/google.ts` — sign-in, its redirect address
   built from the page's own origin.
-- `.claude/rules/deployment.md` and `.claude/skills/stand-up-site/SKILL.md`
-  § "Step 2" — both send DNS work to Porkbun, while `vovazakharov.com` answers
-  from Cloudflare's nameservers; the other five domains are on Porkbun's.
+- `.claude/skills/stand-up-site/SKILL.md` § "Step 2" — where DNS records go,
+  and how to tell; `.claude/rules/deployment.md` points at it.
 - Cloudflare's docs, as Markdown:
   `curl -sL https://developers.cloudflare.com/workers/previews/index.md`, and
   `configuration/`, `resources/`, `custom-domains/`, `examples/` beside it. The
@@ -123,8 +134,8 @@ Recommendations the agent made; Vova has accepted none of them yet.
 
 ## Next step
 
-Wait for the operator: both questions are answered and nothing was ordered. If
-Vova asks for the previews to be built, that is a change to the codebase and
+Wait for the operator: the draft PR is theirs to review, and `/finalize` lands
+it. If Vova asks for the previews to be built, that is a change of its own and
 goes to `/task`, with "launched manually by agents" as its scope.
 
 ## Last agent turn
