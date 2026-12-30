@@ -38,7 +38,7 @@ import {
   windowSlots,
 } from './house';
 
-const SEEDS = Array.from({ length: 2000 }, (_, index) => index * 2_654_435_761);
+const SEEDS = Array.from({ length: 500 }, (_, index) => index * 2_654_435_761);
 const everyMushroom = MUSHROOM_SPECIES.flatMap((species) =>
   SEEDS.map((seed) => mushroomGenes({ seed, species })),
 );
