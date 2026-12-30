@@ -9,7 +9,7 @@ export {
   figure,
   mannequin,
   mannequinFeet,
-  mannequinYaw,
+  mannequinLocation,
   type OnStand,
   onStand,
   POINTS_WITHIN,

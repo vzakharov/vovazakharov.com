@@ -1,15 +1,12 @@
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type InSetting,
   portalNear,
   PORTALS,
   roomAt,
-  roomKey,
 } from '@/cube/entities/world';
 import {
   type lightableIn,
-  mannequinFeet,
-  mannequinYaw,
+  mannequinLocation,
   POINTS_WITHIN,
   SHOWER_FLOOR,
 } from '@/cube/features/happenings';
@@ -47,24 +44,9 @@ const nothing = (): void => undefined;
 export function litFrom({ setting, plan }: Stood, { rolled }: Senses): Lit {
   const { room } = setting;
   const { beat, chance } = plan;
-  const [u, , v] = mannequinFeet(setting, chance);
-  return {
-    room,
-    beat,
-    feet: {
-      room: roomKey(room),
-      u,
-      v,
-      eyeAbove: EYE_HEIGHT,
-      scale: 1,
-      yaw: mannequinYaw(
-        setting,
-        chance,
-        portalNear(rolled, room, POINTS_WITHIN),
-      ),
-    },
-    by: 'whoever',
-  };
+  const portal = portalNear(rolled, room, POINTS_WITHIN);
+  const feet = mannequinLocation(setting, chance, portal);
+  return { room, beat, feet, by: 'whoever' };
 }
 
 /** Whether one who follows it through the portal at `epochMs`, `portal` seconds from the match, can. */

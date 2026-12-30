@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 125,
+    "cacheWrite5mTokens": 203228,
+    "cacheWrite1hTokens": 265215,
+    "cacheReadTokens": 13765271,
+    "outputTokens": 50760,
+    "thinkingTokens": 13372,
+    "responses": 64,
+    "costUsd": 6.906614200000001
+  },
+  "estimate": {
+    "at": "2026-12-30T09:49:21.688Z",
+    "subjectLine": "chore: merge main into the slanted walls, orders.ts split included",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "main cut the file the branch edits into parts, so each edit has to be carried to the part that took it, one of them where git saw no conflict"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the merged tree has to be verified again before anybody lands it"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T09:47:07.356Z",
+    "contextTokens": 140347,
+    "spend": {
+      "inputTokens": 7,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 75549,
+      "cacheReadTokens": 280869,
+      "outputTokens": 2034,
+      "thinkingTokens": 177,
+      "responses": 3,
+      "costUsd": 0.7012738000000001
+    }
+  },
+  "sessionId": "bb672230-365b-5435-9062-bda296ab268a",
+  "branch": "claude/lit-mannequin-pose-0wvm4u",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/cube-things-will-break-hb6eka",
+  "prs": [
+    349
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzz3M6YUTYYxhYVMTGs",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T09:46:43.495Z",
+  "lastResponseAt": "2026-12-30T10:19:56.070Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 100,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 265215,
+    "cacheReadTokens": 11984289,
+    "outputTokens": 39279,
+    "thinkingTokens": 9086,
+    "responses": 51,
+    "costUsd": 5.3045578
+  },
+  "subagents": {
+    "inputTokens": 25,
+    "cacheWrite5mTokens": 203228,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1780982,
+    "outputTokens": 11481,
+    "thinkingTokens": 4286,
+    "responses": 13,
+    "costUsd": 1.6020564
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 125,
+      "cacheWrite5mTokens": 203228,
+      "cacheWrite1hTokens": 265215,
+      "cacheReadTokens": 13765271,
+      "outputTokens": 50760,
+      "thinkingTokens": 13372,
+      "responses": 64,
+      "costUsd": 6.906614200000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 76,
+    "review": 45,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABhcMrXg": 9,
+    "PRR_kwDOQXZBKM8AAAABhhR_Ug": 9,
+    "PRR_kwDOQXZBKM8AAAABhhddng": 9,
+    "PRR_kwDOQXZBKM8AAAABhkgavw": 9,
+    "PRR_kwDOQXZBKM8AAAABhrwTLw": 9
+  },
+  "threadPosts": {},
+  "branchLines": {}
+}
