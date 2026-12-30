@@ -114,14 +114,13 @@ And from the cube's own rules:
 2. **Listen**, in the worker: the spike's `streamed.js` in TypeScript. It looks
    up to 100 ms ahead.
 3. **Write**, in the same worker: the numbers become signs.
-4. **Send the signs**, each as soon as it is told from the last, about 50 ms
-   after it begins, and about 20 bytes a second in all. A sign lasts until the
-   next one begins, so its length is never sent. Letting the key go is a message
-   of its own, and the world says the same for whoever leaves or drops off with
-   the key down, so no bubble is left hanging. The world gives them to everyone
-   watching the speaker's room through `Rooms.tell`, as it does a step or a
-   move. Whoever sees it runs the line a fixed third of a second behind the
-   mouth, in step with the voice, so that a late message does not stop it.
+4. **Send the signs**, each told from the last at most 160 ms after it begins,
+   gathered into about twelve messages a second. A sign lasts until the next one
+   begins, so its length is never sent. Letting the key go is a message of its
+   own; whoever leaves takes their bubble with them. The world gives them to
+   everyone watching the speaker's room through `Rooms.tell`, as it does a step
+   or a move. Whoever sees it runs the line about a third of a second behind the
+   mouth, so that a late message does not stop it.
 5. **Send the numbers** every 100 ms, only while the world says that somebody
    hears: ten frames at a byte a number, as base64url, about 1.5 KB a second.
    They go to those listeners alone. Ten messages a second fit under the
@@ -135,57 +134,45 @@ From mouth to ear I expect 0.3 to 0.4 seconds, an estimate and not a
 measurement. The second bite measures it. Turning somebody on mid-sentence
 starts from the next message, so the first word is lost.
 
-## This bite
+## Eaten so far
 
-**Signs**: whoever is near sees a player talk.
+**Signs.** Whoever is near sees a player talk; nobody hears them.
 
-- **`src/cube/features/talk`**, a new slice. Its sub-slice `listening` turns
-  samples into curves and `writing` cuts curves into signs, both in a worker;
-  `model/signs.ts` is the one table of the 17. The neighbouring `voice` slice
-  makes speech up; `talk` passes on a player's own.
-- **`src/cube/shared/backend-protocol/talk.ts`**: what a page says and what it
-  is told, both strict about length, modelled on `seat.ts`.
-- **`src/cube-backend/widgets/world`**: one more branch in `hear`. It refuses a
-  player who is signed out, one in no shared room, and more signs than time has
-  passed for, so that nobody floods a room.
-- **The bubble**: `pages/cube/boards` draws the oval, the tail and each sign
-  once, as it does badges, and a bubble is a few quads fixed to the talker's
-  facing: a printed face, a cardboard back and an edge about two centimetres
-  thick. The back and the edge are drawn once, their ridges, crease and tape
-  rolled from the talker's id. It reaches half a metre from the head, so where a
-  wall stands that close on the talker's right it hangs on their left. It hides
-  behind walls like any body.
-- **The line on it**: one pure function gives, from the signs and the moment,
-  where each sign begins and ends on the spiral, how far the trace runs, how big
-  the bubble is and how far gone what is let go of. `moving.js` in the working
-  files draws the film from such a function, and tests hold it: the speed never
-  changes, a sign is as long as its sound, nothing comes apart inside while the
-  key is held, and silence alone never pops it. The line is one ribbon laid
-  along the spiral once. The shader draws each sign on it from where it begins
-  and ends, so speech uploads a few numbers a sign and no textures. Dots and
-  scraps are instances too, a fixed number per bubble. The outline keeps its
-  thickness while the bubble grows.
-- **Your own line of signs** along the bottom of the screen while you hold the
-  key.
-- **The key, the touch button and the hint** that names it, and what the page
-  says when there is no mic, when it is refused, or when the player is signed
-  out.
-- **`sites/vova/public/legal/privacy.md`**: what is measured, that the sound
-  itself never leaves the page, and that the signs pass through the server and
-  are not kept.
+- **`src/cube/features/talk`** holds the whole of it. `mic` opens the microphone
+  while the key is held and has a worker write down what it hears (`scribe`):
+  `listening` turns samples into the curves of the cube's mouth, `writing` cuts
+  curves into `signs`, the one table of the 17. `line` is the spiral and what a
+  page knows of a press, `ink` the strokes and the dots they come apart into,
+  `drawing` the bubble's page, and `bubble` hangs that page in a room as a card.
+  The curves the second bite sends are `Heard`, which `listening` gives out ten
+  milliseconds at a time.
+- **On the wire** a page says `Talking` and is told `Talked`
+  (`backend-protocol/talk.ts`). The world passes it on
+  (`presence/model/talking.ts`), refusing a player who is signed out or in no
+  shared room, and signs that come faster than time.
+- **In the rooms** the card is lit faces among a body's own, and its ink a
+  program of its own, one for every floor (`pages/cube/painter/ink`), which
+  draws each stroke as a soft-edged strip that takes light away. A bubble
+  between a wall and its talker's head swings over the head to the other side
+  and never leaps. From across the room a card is drawn with neither ridges nor
+  creases.
+- **On the player's own screen** (`pages/cube/play/talk`) are their own line of
+  signs, the button on a touch screen, and what the page says when it cannot be
+  done. A guest who holds the key is asked to sign in. The worker starts for
+  every signed-in player on a floor players share, so that the first word is not
+  lost to the second it takes to get ready.
+- **Two scripts look at it**: `pnpm talk:cube` shoots stills of the bubble from
+  all round, and `pnpm rehearse:talk` has one page talk to another through a
+  world of their own, with the cube's own announcement for a microphone.
 
-**Tests**: the listener on a synthetic sentence the cube itself says, whose
-curves are known; the cutter on the same, whole and live; the wire there and
-back; the relay (signed out, out of range, flooding). No recording of anybody
-goes into the repository. A `rehearse:talk` script joins two pages to a local
-world, one with a fake mic, and takes a picture of the bubble.
+The bubble has no loudspeaker yet, and so no tape behind.
 
-**Done when** you have watched somebody talk, from a laptop and from a phone, on
-a preview, and the bubble is neither in the way nor too small to notice.
+A vowel held for several seconds fades, being taken for the room's own hum.
 
 ## Rest of the elephant
 
-- **Hearing.** The loudspeaker on the bubble's shoulder and the sound behind it.
+- **Hearing.** The loudspeaker on the bubble's shoulder, the tape that holds it
+  on from behind, and the sound behind it.
   - `talk/saying`: the numbers packed for the wire and said at the other end.
   - `src/sound/shared/speech`: `utter.ts` levels a line by its highest peak,
     which needs the whole line. Beside it goes a mouth that is fed frames and
@@ -227,12 +214,9 @@ stranger by them.
   other does not.
 - **Reused as they are**: `Rooms.tell` for the relay, `Outlet` and `placedFrom`
   for a moving source, `reachOf` for walls, `seedOf` for the roll, `MOUTH` for
-  the height it comes from, `openAsking` and the worker pattern, `base64url`,
-  and `Boards` for the signs.
-- **The Fourier transform moves rather than being written again.** The island
-  has one, `island/entities/terrain/world/spectrum/model/fft.ts`, which the cube
-  may not import. It and its test go down to `kernel/shared/lib/fft.ts`, and the
-  spike's own is dropped.
+  the height it comes from, `openAsking` and `base64url`.
+- **The Fourier transform is the island's**, moved down to where the cube can
+  reach it.
 - **The spike's Python and page are not ported.** They stay under
   `docs/remove-before-merging/` for comparison and go at `/finalize`.
 - **The signs' table is one constant** holding each sign's mouth, sound and

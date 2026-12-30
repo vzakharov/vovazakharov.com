@@ -12,21 +12,18 @@ faint flat trace between them, and come apart into dots outside. The
 bubble grows as they fill it and pops when the key is let go, leaving
 the last signs to crumble in the air. It is a piece of cardboard that
 faces where its talker does: printed in front, a corrugated edge from
-the side, and plain brown box held together with tape behind.
+the side and plain brown box behind.
 
-Hearing is a choice made one person at a time. Every voice starts off,
-with a crossed-out speaker on the bubble; turned on, it has the cube's
-own mouth say that person's speech from where they stand, now and on
-later visits. So nobody hears a stranger they did not ask for, and there
-is nothing to mute.
+The microphone is open only while the key is held, and its sound never
+leaves the page, which works out from it what the speaker's mouth is
+doing. The signs alone go out; the server checks that they keep to the
+time that has passed, tells those near and keeps nothing, and the
+privacy policy says so. The speaker sees the same signs along the bottom
+of their screen, and a line there says why nothing happens when nothing
+does. Only signed-in players talk, so a banned one cannot.
 
-The page works out from the mic what the speaker's mouth is doing. The
-sound of the mic never leaves it. The signs do, and the numbers behind
-the sound do only while somebody near listens; the server passes both on
-without keeping them, and the privacy policy says so. The speaker sees
-their own signs instead of hearing themselves, since a late echo trips
-the tongue, and sees whether anyone listens. Only signed-in players
-talk, so a banned one cannot.
+Nobody hears anybody yet: a voice is to be turned on one person at a
+time, said by the cube's own mouth from where they stand.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
