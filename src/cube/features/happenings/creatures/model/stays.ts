@@ -31,7 +31,7 @@ export function staysOf(
   { hangsIn, nightLasts }: NightOut,
   visits: readonly Visit[],
 ): Stay[] {
-  const home = { room: hangsIn, isErrand: true };
+  const home = { room: hangsIn, isErrand: true, isRestroom: true };
   const [first, last] = [visits[0], visits.at(-1)];
   if (strolls === null || first === undefined || last === undefined) {
     return [{ ...home, from: 0, to: nightLasts, enters: null, leaves: null }];
@@ -47,4 +47,11 @@ export function staysOf(
     })),
     { ...home, from: back, to: nightLasts, enters: last.leaves, leaves: null },
   ];
+}
+
+/** Where in its `stays` a creature is `sinceDusk` seconds into the night: the last of them to have begun. */
+export function stayAt(stays: readonly Stay[], sinceDusk: number): Stay {
+  const [first] = stays;
+  if (first === undefined) throw new Error('A night with nowhere in it');
+  return stays.findLast(({ from }) => sinceDusk >= from) ?? first;
 }

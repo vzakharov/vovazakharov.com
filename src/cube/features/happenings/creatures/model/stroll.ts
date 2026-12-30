@@ -10,6 +10,7 @@ import {
   isRoom,
   type OfNight,
   type Passing,
+  restroomIn,
   type RolledMaze,
   type Room,
   roomBeyond,
@@ -34,6 +35,7 @@ export type Visiting<By> = InRoomOf &
     leaves: By;
     /** Whether this is where it was going, and it stays a while. */
     isErrand: boolean;
+    isRestroom: boolean;
   };
 
 /**
@@ -149,13 +151,15 @@ export function strolledBy(
     const next = steps[nth + 1];
     if (next === undefined) break;
     const to = nth === rooms - 1 ? outFor : now + perRoom + stays * eased;
+    const room = roomBeyond(enters);
     visits.push({
-      room: roomBeyond(enters),
+      room,
       from: now,
       to,
       enters,
       leaves: next.enters,
       isErrand: stays > 0,
+      isRestroom: restroomIn(rolled, room) !== null,
     });
     now = to;
   }
@@ -179,7 +183,3 @@ export async function strollIn(
   // A floor has one hole, so the second stroll is the last.
   return strollIn(world, rolled, asked, new Set([...barred, ...holed]));
 }
-
-/** The visit of a stroll it is on `t` seconds after it set out; null before that, and once it is home. */
-export const visitAt = (visits: readonly Visit[], t: number): Visit | null =>
-  visits.find(({ from, to }) => t >= from && t < to) ?? null;

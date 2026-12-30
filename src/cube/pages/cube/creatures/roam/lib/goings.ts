@@ -1,0 +1,248 @@
+import type { WithSpeed } from '@/kernel/shared/typings';
+
+import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
+
+import { nearestTurn, shortTurn } from '@/cube/shared/lib/turn';
+import type { InRoom } from '@/cube/entities/world';
+
+import type { Floor } from './floor';
+import type { Spot, Standing } from './spots';
+import type { Threshold } from './thresholds';
+import { walkable, type Way, wayOver } from './ways';
+
+/** What a way through a room starts or ends at. */
+export type End = Spot | Threshold;
+
+/** How one gets about: how much room it wants on either side, and how fast it goes, in room sides a second. */
+export type Goer = WithSpeed & { girth: number };
+
+/** One who goes somewhere, at an instant. */
+export type Stepped = Standing & {
+  /** How far this leg of the way has come, and how much of its turning if it is one, in radians. */
+  gone: number;
+  turned: number;
+  /** Which way it goes from the way it looks, in radians to the right. */
+  way: number;
+  /** At how much of its full speed. */
+  pace: number;
+};
+
+/** A leg of a way: the seconds it takes if nothing presses, and how one stands `share` of the way through it. */
+type Leg = { takes: number; at: (share: number) => Stepped };
+
+/** A way from one end to another in the time there is, as one stands `t` seconds into it. */
+export type Going = { at: (t: number) => Stepped };
+
+const LEAST_TAKES = 1.5;
+/** Seconds a radian of turning on the spot takes. */
+const TURNS_IN = 1.2;
+/** Seconds it takes to get up to speed, and as many to stop. */
+const GATHERS = 1.6;
+/** Nearer than this it goes without turning to where it is going, in room sides. */
+const SIDLED = 0.12;
+/** How much slower than it likes it goes, where there is time, before it would rather stand still a while. */
+const DAWDLES = 1.25;
+/** Seconds it is not worth standing still for. */
+const A_MOMENT = 4;
+
+const isThreshold = (end: End): end is Threshold => 'on' in end;
+
+const isSame = (a: InRoom, b: InRoom): boolean =>
+  Math.hypot(b.u - a.u, b.v - a.v) < 1e-6;
+
+const still = (at: Standing): Stepped => ({
+  ...at,
+  gone: 0,
+  turned: 0,
+  way: 0,
+  pace: 0,
+});
+
+/** Standing still at `at` for `takes` seconds. */
+const resting = (at: Standing, takes: number): Leg => ({
+  takes,
+  at: () => still(at),
+});
+
+/** Turning where it stands, from `at` to `yaw`, the way of the lesser turn. */
+function turning(at: Standing, yaw: number): Leg {
+  const angle = nearestTurn(at.yaw, yaw) - at.yaw;
+  const size = Math.abs(angle);
+  return {
+    takes: size < 0.02 ? 0 : Math.max(LEAST_TAKES, TURNS_IN * size),
+    at: (share) => {
+      const eased = smooth(share);
+      return {
+        ...still(at),
+        yaw: at.yaw + angle * eased,
+        turned: eased * size,
+        pace: 4 * share * (1 - share),
+      };
+    },
+  };
+}
+
+/** Going from `at` to `to` without a turn. */
+function sidling(at: Standing, to: InRoom, speed: number): Leg {
+  const [east, south] = [to.u - at.u, to.v - at.v];
+  const off = Math.hypot(east, south);
+  return {
+    takes: off < 1e-4 ? 0 : Math.max(LEAST_TAKES, off / speed + 1),
+    at: (share) => {
+      const eased = smooth(share);
+      return {
+        ...still(at),
+        u: lerp(at.u, to.u, eased),
+        v: lerp(at.v, to.v, eased),
+        gone: eased * off,
+        way: Math.atan2(south, east) - at.yaw,
+        pace: 4 * share * (1 - share),
+      };
+    },
+  };
+}
+
+/** Walking `path` from so far along it to so far. */
+function walking(path: Way, from: number, to: number, speed: number): Leg {
+  const spans = to - from;
+  const takes =
+    spans > speed * GATHERS
+      ? spans / speed + GATHERS
+      : 2 * Math.sqrt((spans * GATHERS) / speed);
+  const gathers = Math.min(0.5, GATHERS / Math.max(takes, 1e-6));
+  return {
+    takes: spans < 1e-4 ? 0 : takes,
+    at: (share) => {
+      const near = Math.min(share, 1 - share);
+      const slow =
+        near < gathers ? (near * near) / (2 * gathers) : near - gathers / 2;
+      const done = slow / (1 - gathers);
+      const gone = spans * (share < 0.5 ? done : 1 - done);
+      return {
+        ...still(path.at(from + gone)),
+        gone,
+        pace: Math.min(1, near / gathers),
+      };
+    },
+  };
+}
+
+/** The leg of `legs`, one after another, that `t` falls in, and how one stands then. */
+function through(legs: readonly Leg[], t: number): Stepped {
+  let left = Math.max(0, t);
+  for (const [nth, { takes, at }] of legs.entries()) {
+    if (left < takes || nth === legs.length - 1) {
+      return at(takes === 0 ? 1 : clamp01(left / takes));
+    }
+    left -= takes;
+  }
+  throw new Error('A way of no legs');
+}
+
+/** `legs` in `lasts` seconds: hurried where that is too few, and where it is too many slowed and with `rest`s for what is left. */
+function timed(
+  legs: ReadonlyArray<Leg | { rests: Standing; share: number }>,
+  lasts: number,
+): Leg[] {
+  const takes = legs.reduce(
+    (sum, leg) => sum + ('takes' in leg ? leg.takes : 0),
+    0,
+  );
+  const most = lasts / Math.max(takes, 1e-6);
+  const spare = lasts - DAWDLES * takes;
+  const slowed = spare < A_MOMENT && takes > 0 ? most : Math.min(most, DAWDLES);
+  const rest = Math.max(0, lasts - slowed * takes);
+  return legs
+    .map((leg) =>
+      'takes' in leg
+        ? { ...leg, takes: leg.takes * slowed }
+        : resting(leg.rests, rest * leg.share),
+    )
+    .filter((leg) => leg.takes > 0);
+}
+
+/**
+ * The way over `floor` from `from` to `to` for one of such a `gait`, in the
+ * `lasts` seconds there are. It never stands still on a threshold, where a door
+ * may be waiting, but at a spot it goes from or to, or in the middle of a room
+ * it only crosses.
+ */
+export function goingOver(
+  floor: Floor,
+  [from, to]: readonly [End, End],
+  gait: Goer,
+  lasts: number,
+): Going {
+  if (isThreshold(from) && isThreshold(to) && isSame(from.on, to.on)) {
+    // Out again by the way it came in: it turns round just inside.
+    const yaw = Math.atan2(from.inwards.v, from.inwards.u);
+    const turns = { at: { ...from.inside, yaw }, via: from.inside };
+    const half = lasts / 2;
+    const into = goingOver(floor, [from, turns], gait, half);
+    const back = goingOver(floor, [turns, to], gait, half);
+    return { at: (t) => (t < half ? into.at(t) : back.at(t - half)) };
+  }
+  const { girth, speed } = gait;
+  const [sets, comes] = [
+    isThreshold(from) ? from.inside : from.via,
+    isThreshold(to) ? to.inside : to.via,
+  ];
+  const [starts, ends] = [
+    isThreshold(from) ? [from.on] : [],
+    isThreshold(to) ? [to.on] : [],
+  ];
+  const isBeside =
+    !isThreshold(from) &&
+    !isThreshold(to) &&
+    Math.hypot(comes.u - sets.u, comes.v - sets.v) < SIDLED;
+  const legs: Array<Leg | { rests: Standing; share: number }> = [];
+  let at: Standing;
+  if (isThreshold(from)) {
+    at = { ...from.on, yaw: Math.atan2(from.inwards.v, from.inwards.u) };
+  } else {
+    at = { ...from.at };
+    const share = isThreshold(to) ? 1 : 0.5;
+    legs.push({ rests: at, share }, sidling(at, sets, speed));
+    at = { ...at, ...sets };
+  }
+  if (isBeside) {
+    legs.push(sidling(at, comes, speed));
+    at = { ...at, ...comes };
+  } else {
+    const path = walkable([
+      ...starts,
+      ...wayOver(floor, sets, comes, girth),
+      ...ends,
+    ]);
+    const { spans } = path;
+    const [first, half, last] = [
+      path.at(0),
+      path.at(spans / 2),
+      path.at(spans),
+    ];
+    if (!isThreshold(from)) legs.push(turning(at, first.yaw));
+    if (isThreshold(from) && isThreshold(to)) {
+      legs.push(
+        walking(path, 0, spans / 2, speed),
+        { rests: half, share: 1 },
+        walking(path, spans / 2, spans, speed),
+      );
+    } else legs.push(walking(path, 0, spans, speed));
+    at = last;
+  }
+  if (!isThreshold(to)) {
+    const yaw = nearestTurn(at.yaw, to.at.yaw);
+    const share = isThreshold(from) ? 1 : 0.5;
+    legs.push(turning(at, yaw), sidling({ ...at, yaw }, to.at, speed), {
+      rests: { ...to.at, yaw },
+      share,
+    });
+  }
+  const all = timed(legs, lasts);
+  return {
+    at: (t) => {
+      const stepped = through(all, t);
+      return { ...stepped, yaw: shortTurn(stepped.yaw) };
+    },
+  };
+}

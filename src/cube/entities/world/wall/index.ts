@@ -72,6 +72,7 @@ export {
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export {
   type Restroom,
+  restroomIn,
   restroomsFrom,
   restroomSomewhere,
   type Somewhere,

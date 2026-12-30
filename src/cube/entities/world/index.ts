@@ -243,6 +243,7 @@ export {
   type Quarter,
   type Restroom,
   RESTROOM_SIGN,
+  restroomIn,
   type RestroomPace,
   restroomPace,
   restroomsFrom,

@@ -15,7 +15,7 @@ import {
   STEPS,
 } from '@/cube/entities/world';
 
-import { type StrollAsked, strolledBy, strollIn, visitAt } from './stroll';
+import { type StrollAsked, strolledBy, strollIn } from './stroll';
 
 const rolled = maze(planted);
 const walls = mazeDoored(rolled);
@@ -86,9 +86,6 @@ describe('a stroll', () => {
         now = to;
       }
       assert.equal(now, night.outFor);
-      assert.equal(visitAt(visits, -0.1), null);
-      assert.equal(visitAt(visits, night.outFor), null);
-      assert.equal(visitAt(visits, 0), visits[0]);
     }
   });
 

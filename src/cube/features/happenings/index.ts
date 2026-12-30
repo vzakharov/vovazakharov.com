@@ -27,6 +27,7 @@ export {
   type Outing,
   outingOf,
   type Stay,
+  stayAt,
   staysOf,
   type StrollAsked,
   strollIn,

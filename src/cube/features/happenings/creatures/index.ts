@@ -8,5 +8,11 @@ export { asDrawing } from './model/drawn';
 export { homeOf } from './model/home';
 export { type Creature, CREATURES } from './model/made';
 export { type Climbing, madeOf, type Outing, outingOf } from './model/outing';
-export { type NightOut, type Stay, staysOf, strollOf } from './model/stays';
+export {
+  type NightOut,
+  type Stay,
+  stayAt,
+  staysOf,
+  strollOf,
+} from './model/stays';
 export { type StrollAsked, strollIn, type Visit } from './model/stroll';
