@@ -242,7 +242,8 @@ Nothing of this session's is running but the board's own comment wake.
 - **Before every merge**, look whether the PR's board files say what it changes.
 - **#363** → merge once its session reports it attested on `main` and Vova has
   said so. Then tell **#367** to take `main` in, vet and attest again, and ask
-  Vova for its word. **#366** publishes nothing and fits any gap, on Vova's word.
+  Vova for its word. **#366** now carries the lamp
+  fix, publishes, and fits any gap once finalized, on Vova's word.
 - **The lighting fix**, once it has a finalized PR → to the front of the queue.
 - **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
   script applies to both at their turn. **#369** after them.
