@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 156,
+    "inputTokens": 232,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 530915,
-    "cacheReadTokens": 19185896,
-    "outputTokens": 75901,
-    "thinkingTokens": 23258,
-    "responses": 80,
-    "costUsd": 9.603143199999996
+    "cacheWrite1hTokens": 799888,
+    "cacheReadTokens": 29441016,
+    "outputTokens": 125320,
+    "thinkingTokens": 32778,
+    "responses": 119,
+    "costUsd": 14.794635199999997
   },
   "estimate": {
     "at": "2026-12-30T15:48:47.402Z",
@@ -39,25 +39,25 @@
     }
   },
   "sessionId": "3b5722d9-9047-57ba-add2-f20e662928cc",
-  "branch": "HEAD",
+  "branch": "claude/lead-merge-queue-65o352",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "I want you as the lead on all current work for the repo; present yourself to the following sessions. It's mostly slowed down by a \"queue\" of mergees to main, so…",
   "prs": [],
   "url": "https://claude.ai/code/session_01WLCYzzCfftRqx9qqeiPViu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T10:11:54.817Z",
-  "lastResponseAt": "2026-12-30T16:45:39.763Z",
+  "lastResponseAt": "2026-12-30T17:25:39.767Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 8.8663206,
   "ownTurns": {
-    "inputTokens": 156,
+    "inputTokens": 232,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 530915,
-    "cacheReadTokens": 19185896,
-    "outputTokens": 75901,
-    "thinkingTokens": 23258,
-    "responses": 80,
-    "costUsd": 9.603143199999996
+    "cacheWrite1hTokens": 799888,
+    "cacheReadTokens": 29441016,
+    "outputTokens": 125320,
+    "thinkingTokens": 32778,
+    "responses": 119,
+    "costUsd": 14.794635199999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 156,
+      "inputTokens": 232,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 530915,
-      "cacheReadTokens": 19185896,
-      "outputTokens": 75901,
-      "thinkingTokens": 23258,
-      "responses": 80,
-      "costUsd": 9.603143199999996
+      "cacheWrite1hTokens": 799888,
+      "cacheReadTokens": 29441016,
+      "outputTokens": 125320,
+      "thinkingTokens": 32778,
+      "responses": 119,
+      "costUsd": 14.794635199999997
     }
   },
   "warnings": [],
@@ -111,20 +111,49 @@
           "Read": 1
         },
         "estimatedTokens": 4633,
-        "estimatedUsd": 0.047656
+        "estimatedUsd": 0.0606284
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-30T17:17:22.396Z",
+      "trigger": "auto",
+      "compactedFrom": 349706,
+      "summaryChars": 13908,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 51,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 232443,
+          "cacheReadTokens": 5613903,
+          "outputTokens": 38719,
+          "thinkingTokens": 7549,
+          "responses": 25,
+          "costUsd": 3.7569086
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 108,
+    "chat": 165,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 202
+    ".md": 220
   }
 }

@@ -1,6 +1,6 @@
 # Relay 1 — lead session: the order PRs merge to `main`
 
-State checked at 16:45 UTC on 2026-12-30.
+State checked at 17:27 UTC on 2026-12-30.
 
 ## 1. Standing constraints
 
@@ -13,7 +13,11 @@ State checked at 16:45 UTC on 2026-12-30.
   branch.
 - **A merge needs Vova's own word for that PR**, said to its session or quoted
   by the lead. A message from another session or a notification is never that
-  word. Given so far: #334 (merged), #364 and #365. None for anything else.
+  word. Given so far: #334, #365 and #364, all merged. None for anything else.
+- Vova, verbatim: "one thing to track throughout: sessions must not forget to
+  update the cube board where applicable. let them not bother with building the
+  artifact, to avoid conflicts -- but you can do this on every merge to main,
+  from the version on main (wherever the board is updated after such merge)".
 - No PR without Vova asking for one; this branch has none. No force-push or
   history rewriting on another session's branch. GitHub scope is this repo only.
 
@@ -58,7 +62,16 @@ State checked at 16:45 UTC on 2026-12-30.
      to catch up.
 5. **Vova**, while that was going on: "okay now let's do 364+365"
    - Agent: told both sessions, and that the merges are done from here once each
-     is attested on its new head.
+     is attested on its new head. #365 merged as `8515cc9ab` (live), #364 as
+     `d68d070a1`; a session started for Vova's three answers on #365, which
+     opened #367. Asked for "merge" on #367, its optional idea about latecomers
+     left out.
+6. **Vova**: the board quote in § 1, whole.
+   - Agent: told #367, #363, #362 and #361 what the board needs of each, and
+     made this account's copy of the board from `main`, the recorded one opening
+     nothing here.
+7. **Vova**, while that was going on: "who's the closest to merge now?"
+   - Agent: #364, merged in the same turn; then #367.
 
 ## 3. Intent
 
@@ -100,61 +113,50 @@ each session when its turn comes, and spots collisions early.
 
 This branch: `claude/lead-merge-queue-65o352`, no PR. It holds the preference
 line in `.claude/voice/operators/vzakharov.md`, this file and the session's cost
-row. `main` is at `a57cd7c6d` (#334), its Suite green; it published nothing.
+row. `main` is at `d68d070a1` (#364). #334, #365 and #364 are in; #365's deploy
+and Suite are green.
 
-Vova has said to merge both of these:
-
-- **#364** rehearsals stop the clock while reading the tax — `bfa51819a`, which
-  holds today's `main`; vet green. Its session is waiting for the `drawing` and
-  `tax` rehearsals it started at 16:35 (they took 46 minutes last time) and
-  attests after them. `test:`, publishes nothing. Cube follow-ups,
-  `session_01WLCYzxKfonDWahpCEk1tg5`.
-- **#365** offers to keep an arcade score only if the cube can — `302d20525`,
-  12 files in conflict with `main`; its session is running the rename script and
-  finalizing again. `fix(vova):`, publishes vovazakharov.com. Cube one contract,
-  `session_01WLCYzyoHFSTqybXYXsW1JF`. It was asked to report its attested head,
-  whether any conflict needed a choice about behaviour, and whether vet passed
-  the first time.
-
-Conflicts with today's `main`: `creatures` 11 files, #363 19, #361 3, #362 3,
-#366 none.
-
-The rest:
-
-- **#361** sign-in says what you do is public — draft, conflicts with `main`,
+- **#367** Vova's three answers on #365: no gift limit, 300 messages in ten
+  seconds, scores of any length kept — draft, being finalized, clean on `main`.
+  `fix(vova):`, publishes. **Needs Vova's word.** Cube one contract, part two,
+  `session_01WLCZ113pA24Yo7e1yHYcCL`. Its board card `arcade-scores` changes.
+- **#357** `creatures` → `main` — draft, `6ff8796d2`; its session was told to run
+  the rename script, rebase onto `d68d070a1`, vet and report. Creatures preview
+  feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
+- **#363** cubons → `creatures` — adding its board cards, then waits for the
+  rebased `creatures`. Cubons build and questions,
+  `session_01WLCYzxB7ce1YsBX97xnppS`. Holds migration 0015.
+- **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
   `session_01WLCYzvx3mz8FqEtArmR5Vy`.
-- **#362** arcade hunters, move to `/cube/arcade` — draft, conflicts with
-  `main`. Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this
-  and #361 change the privacy page.
+- **#362** arcade hunters, move to `/cube/arcade` — draft, 5 files in conflict.
+  Arcade oversize boards, `session_01WLCYzw6ndPKv5izxmtQbrX`. Both this and #361
+  change the privacy page.
 - **#366** one place for a lit mannequin's start — draft, clean, not vetted or
-  finalized. Fits any gap. Diagonal pathways,
-  `session_01WLCYzz3M6YUTYYxhYVMTGs`.
-- **#357** `creatures` → `main` — draft, `6ff8796d2`, vet green, #358 inside.
-  Creatures preview feedback, `session_01WLCYzzW4wBfgL8BoQXNNg8`.
-- **#363** cubons → `creatures` — ready for review, `06187494c`, vet green,
-  clean. Cubons build and questions, `session_01WLCYzxB7ce1YsBX97xnppS`, which
-  took over from the archived Creatures cost and pricing strategy. Holds
-  migration 0015.
-- **The lighting fix for #349's slowdown** — Diagonal pathways. Time per frame
-  without a graphics card, floor 3 / floor 20: 1729 / 1366 ms before #349, 3892
-  / 3537 on `main`, 2748 / 2099 with the draft. No PR. It is blocked on Vova
-  sending it a go-ahead for one paid run on a rented graphics card (under $0.50
-  an hour, 30 minutes at most); its last reply there holds the exact message to
-  send back.
+  finalized. Diagonal pathways, `session_01WLCYzz3M6YUTYYxhYVMTGs`.
+- **The lighting fix for #349's slowdown** — the same session. On a rented RTX
+  3080, ms per frame: 1.3 before #349, 2.1 now, 1.6 with the draft, the picture
+  byte for byte the same. Vova sees 50–55 fps live. It has asked Vova whether to
+  put the fix on a branch from `main` and open a draft PR.
+- **#364's session**, Cube follow-ups, `session_01WLCYzxKfonDWahpCEk1tg5`, may
+  start on the account rules now that #334 is in.
 
 Outside the queue: 🔄 muthur → vovazakharov.com,
 `session_01WLCYzzMUFhBtGViRV1Hvv9`, waits on the `/five-percent` question; Mic
-through cube voice synthesis, `session_01WLCYzvskZYqNxgn4UEZTSv`, is an
-experiment with nothing to merge.
+through Cube Voice, `session_01WLCZ11MG8VrpwUMPETiGBC`, is an experiment.
+Archived: Cube one contract.
 
-Estimate: this session 3 h, senior, producer — reading each session's state,
-ordering the landings, briefing every owner, tracing the failing rehearsal to
-#349. The remainder for the successor: 1 h, senior, producer — passing on
-Vova's words, calling each branch at its turn, starting the follow-up sessions.
+**The cube board's copy on this account**:
+https://claude.ai/artifact/WHqj35rgBpwz7SGu751BYR (slug
+`ed32f2fc-09ed-473b-b308-f51939393c06`), private, built from `8515cc9ab`.
+`copies.json` on `main` still names `1edzhi8PVtpPTV37ChDbbc` for this account's
+key, which answers "not found" here; Vova is asked whether it lives under another
+login before the line is changed.
 
-Nothing of this session's is running: no PR subscription, no scheduled task, no
-artifact watch.
+Estimate: this session 3 h, senior, producer. The remainder for the successor:
+1 h, senior, producer — passing on Vova's words, calling each branch at its turn.
+
+Nothing of this session's is running but the board's own comment wake.
 
 ## 7. Pointers
 
@@ -173,26 +175,25 @@ artifact watch.
 
 ## 8. Next step
 
-"okay now let's do 364+365": merge each with `/merge #<n>` as its session reports
-it attested on its current head. Then, as things land:
-
-- **Both in** → tell Creatures preview feedback to run #334's rename script on
-  `creatures` and rebase it once; when that is pushed, tell Cubons build and
-  questions to join again. Tell Arcade oversize boards and Cube creatures page
-  review that the script applies to them at their turn.
-- **#365** → start a session for Vova's three answers on its threads: remove the
-  gift limit (the constant to null, in code and texts), 300 messages in ten
-  seconds instead of 30 in one, keep the score of an hour-long play.
-- **#364** → start a session for its two optional moves (`tends`, which waits
-  for the creatures to reach `main`, and the account rules).
+- **After every merge to `main`**, compare `src/cube-board` and `src/board`
+  before and after it. Changed → worktree of `main`, `pnpm board build
+  src/cube-board/app/config/cube.yaml`, look for live edits in the copy's `db`
+  (`items`) and fold them back first, then `publish_files` with `local.html` as
+  `index.html` and only the changed images.
+- **Before every merge**, look whether the PR's board files say what it changes.
+- **#367** → merge with `/merge #367` once attested and Vova has said so.
+- **`creatures` rebased and reported** → tell Cubons build and questions to join
+  again; the old head to use is `6ff8796d2`.
 - **The lighting fix**, once it has a finalized PR → to the front of the queue.
-- **#361 or #362**, whichever Vova has looked at, then the other.
+- **#361 or #362**, whichever Vova has looked at, then the other; #334's rename
+  script applies to both at their turn.
 - **#357**, then **#363**, unless Vova wants #363 inside `creatures` first: that
   is Vova's to settle, and has not been asked in a reply yet.
 
-Asked and unanswered, none of it blocking: does the live cube stutter on Vova's
-machines; fix the `/five-percent` gap in muthur first (agent: yes); what to do
-with #318, #293, #230, #185 and #155.
+Asked and unanswered, none of it blocking: fix the `/five-percent` gap in muthur
+first (agent: yes); what to do with #318, #293, #230, #185 and #155; the old
+address of the board's copy.
+
 
 ## Last agent turn
 
@@ -201,16 +202,9 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-**"Down the Cube"**, and it isn't close.
+All three of your answers on #365 are built in [#367](https://github.com/vzakharov/vovazakharov.com/pull/367) by [Cube one contract, part two](https://claude.ai/code/session_01WLCZ113pA24Yo7e1yHYcCL), and I've told it to finalize now. #364 has one rehearsal passed and one still running.
 
-- **It's what the game is.** Each floor is half the size of the one above, so down is both the direction and the problem. "Into the cube" is over once you've climbed the ladder, with 66 floors still to go.
-- **It's slightly wrong, in a good way.** You go down a hole, a well or a drain; nobody goes down a cube. An English ear hears "down the rabbit hole" and trips on the last word, which is where the curiosity starts. Shrinking on the way is very Alice, too.
-- **It brings friends.** "Down the tubes" means going to ruin, and it nearly rhymes. "To down" something also means to swallow it in one go, which suits a game that hands out pills of uncertain provenance.
-- **"Into the ..." is a crowded shelf:** Into the Breach, Into the Woods, Into the Wild. It sounds like a title, but it could belong to anybody.
+There's one optional idea on #367 for you. Anyone who walks up to a game that's been going for about an hour sees the player but a blank machine; sending them the game as it stands would fix that. I'd leave it for later, since it needs a way to save and restore a game midway, and few people will ever see it.
 
-The case against: "Into the Cube" is instantly clear, while "Down the Cube" may look like a non-native slip to someone who sees it cold. Any picture or tagline that shows the descent fixes that. The game already has a good one in its own description: "a maze of floors, each half the size of the one above".
-
-There's also a small joke in the opening: the first thing you do in "Down the Cube" is climb *up* a ladder. I'd leave that exactly as it is.
-
-I'm going by ear here and haven't checked whether another game already uses either name.
+May I merge PR 367 once it's finalized, which publishes to the live site and the cube's server, and leave the latecomers idea out of it?
 ```
