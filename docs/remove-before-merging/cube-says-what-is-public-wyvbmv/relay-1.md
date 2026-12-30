@@ -73,15 +73,16 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 ## 6. State
 
 - **#354** — merged as 3cd63f65b5 on 2026-12-30. The deploy and `main`'s test suite both passed. Opened in a browser, https://vovazakharov.com/cube/creatures shows its text for a world with no creatures and logs no errors. Its branch was left on GitHub.
-- **#361** — https://github.com/vzakharov/vovazakharov.com/pull/361, draft, base `main`, branch `claude/cube-says-what-is-public-wyvbmv`, no conflicts. The last commit before this file is d5dfb97ba, and it held everything in `main` as of 3cd63f65b5. The description, the QA checklist and the squash proposal are up to date with it.
+- **#361** — https://github.com/vzakharov/vovazakharov.com/pull/361, draft, base `main`, branch `claude/cube-says-what-is-public-wyvbmv`. It holds everything in `main` as of 3cd63f65b5 and nothing newer. The description, the QA checklist and the squash proposal are up to date with it.
 - **Checked on #361**: `tsc`, and `pnpm test` over the affected tests (432 passed), both on the merged code. ESLint and Prettier last ran on 70d4ebf193, before the merges. The full vet run has not been made, and it is `/finalize`'s.
 - **No feedback waits for an answer on #361.** Two optional `/five-percent` proposals there are the operator's to take or leave. He was told of both, the first with a recommendation to take it:
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663139 — show the line to signed-in players too, and call the "Account" name "Your cube name".
   - https://github.com/vzakharov/vovazakharov.com/pull/361#discussion_r5094663148 — move `walls.ts` from `features/player/body` into `entities/world`.
   - Once he answers either, it needs a row in `writing/notes/five-percent-verdicts/claude/cube-says-what-is-public-wyvbmv/verdicts.json`, per `.claude/skills/five-percent/verdicts.md`.
 - **Around it**: "Creatures preview feedback" (session_01WLCYzzW4wBfgL8BoQXNNg8, #358) had syncing `main` once #354 landed on its list.
-- **`main` has moved since**, by #351 and #349 (9781ebcd3 as of 2026-12-30 10:15 UTC). A trial merge into this branch conflicts in one file, `src/cube/pages/cube/room/ui/cube-mesh.ts`. It has not been merged in, on purpose: see the next item.
-- **A merge queue**, from a message sent here by another session, "Lead" (session_01WLCYzzCfftRqx9qqeiPViu). It says the operator asked it to lead the work and set the order PRs land in, and that what he says directly wins over it. He has not said so in this session. The order: #365, #364, **#361**, #362, #334 with nothing else landing around it, #358 into `creatures`, #357, #363. #361 goes ahead of #362 because both change the privacy page. It asks this branch not to merge `main` in until it writes that the turn has come, says the operator hasn't looked at #361 yet, and says the merge needs his word.
+- **`main` has moved since**, by #351, #349, #334 and #365 (8515cc9ab as of 2026-12-30 17:25 UTC), so GitHub shows #361 as conflicting. A trial merge conflicts in `src/cube/pages/cube/room/ui/cube-mesh.ts`, `src/cube/features/paper/ui/drawn-in.ts` and `src/cube/pages/creatures/there/ui/use-hanging.ts`. It has not been merged in, on purpose: see the merge queue below.
+- **The cube board** (`src/cube-board/app/config/cube/`) is up to date with #361: `a-start-menu` in `accounts.yaml` has a new picture and text and is the one card marked `fresh: true`. `main` marks cards of its own in `maze.yaml` and `slants.yaml`, which come off again after merging it, per `.claude/rules/boards.md`. Lead says the operator asked every session to keep the board's files current and not to publish the board, which Lead does from `main`.
+- **A merge queue**, from a message sent here by another session, "Lead" (session_01WLCYzzCfftRqx9qqeiPViu). It says the operator asked it to lead the work and set the order PRs land in, and that what he says directly wins over it. He has not said so in this session. The order it gave: #365 and #334 (both merged since), #364, **#361**, #362, #358 into `creatures`, #357, #363. #361 goes ahead of #362 because both change the privacy page. It asks this branch not to merge `main` in until it writes that the turn has come, says the operator hasn't looked at #361 yet, and says the merge needs his word.
 - Nothing is running or waiting: no watcher, no dev server, no PR subscription, no scheduled check-in.
 - **Estimate**, this session's, covering all of the above: 1.5 h senior producer + 4 h middle developer + 1.5 h senior copywriter. Nothing was split off for a successor.
 
@@ -95,9 +96,9 @@ He wants what he asked for in the order he asked for it, and one PR to look at, 
 
 ## 8. Next step
 
-Wait for the operator. His last request, "alright then let's merge 354 first", is done. The "first" suggests #361 comes after it, but he has not asked for that merge. When he does, it is `/merge` on #361's branch, and the merge deploys the live site. `main` has to come in first, with the conflict in § 6, and resolving one stands the merge gate down, so expect to report back once before it lands.
+Wait for the operator. His last request, "alright then let's merge 354 first", is done. The "first" suggests #361 comes after it, but he has not asked for that merge. When he does, it is `/merge` on #361's branch, and the merge deploys the live site. `main` has to come in first, with the conflicts in § 6, and resolving any stands the merge gate down, so expect to report back once before it lands.
 
-Until then don't merge `main` in: #361 is third in the queue in § 6. A message from "Lead" that the turn has come is the cue for `/sync-branch`, not for the merge, which stays the operator's to ask for. His direct word overrides the queue. An answer to either optional proposal is `/handle`.
+Until then don't merge `main` in: #361 comes after #364 in the queue in § 6. A message from "Lead" that the turn has come is the cue for `/sync-branch`, not for the merge, which stays the operator's to ask for. His direct word overrides the queue. An answer to either optional proposal is `/handle`.
 
 ## Last agent turn
 
