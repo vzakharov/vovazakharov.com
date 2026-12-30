@@ -3,7 +3,7 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { CORE, FINISH, STUFF } from '../../../kit';
+import { CORE, FINISH, STUFF, WALLS } from '../../../kit';
 import { HOUSEHOLD } from '../../household';
 
 export const GUEST_ROOM_SHADER = wgsl(
@@ -131,6 +131,7 @@ fn themeMaterial(s: Surf) -> Material {
 }
 `,
   CORE,
+  WALLS,
   HASH,
   FINISH,
   STUFF,

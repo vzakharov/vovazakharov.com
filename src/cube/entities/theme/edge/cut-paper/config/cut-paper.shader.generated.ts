@@ -20,21 +20,27 @@ const PAPERS =
     vec3f(0.85, 0.32, 0.34),
   );
 
-/// The room's paper for its face number \`face\`, 0 to 3: four different
-/// papers of the six, so no two faces of a room run together.
+/// How far on from a room's first paper each of its faces' is, in two rooms.
+const SPREADS =
+  array<array<u32, 5>, 2>(
+    array<u32, 5>(0u, 2u, 3u, 5u, 1u),
+    array<u32, 5>(0u, 1u, 3u, 4u, 2u),
+  );
+
+/// The room's paper for its face number \`face\`, 0 to 4: five different papers
+/// of the six, so no two faces of a room run together.
 fn paperOf(s: Surf, face: u32) -> vec3f {
   let roll = hashOf(s.seed, 0x57u);
-  let spread =
-    select(vec4u(0u, 2u, 3u, 5u), vec4u(0u, 1u, 3u, 4u), (roll & 64u) != 0u);
-  return PAPERS[(roll + spread[face]) % 6u];
+  return PAPERS[(roll + SPREADS[(roll >> 6u) & 1u][face]) % 6u];
 }
 
 fn themeMaterial(s: Surf) -> Material {
   switch s.kind {
     case WALL: {
-      // The two walls that face each other across a room share a paper.
-      return
-        matte(paperOf(s, select(2u, 3u, abs(s.normal.x) > abs(s.normal.z))));
+      // The two walls that face each other across a room share a paper, and
+      // so do all the slanted ones.
+      let wall = wallOf(s);
+      return matte(paperOf(s, select(3u - (wall & 1u), 4u, wall >= 4u)));
     }
     case FLOOR, OWNED: {
       return matte(paperOf(s, 0u));

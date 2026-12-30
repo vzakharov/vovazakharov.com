@@ -20,11 +20,11 @@ import {
 import type { PinnedThere } from '@/cube/entities/ledger';
 import {
   type Gifted,
+  type InRoom,
   type Left,
   priceOf,
   type Room,
   roomKey,
-  type SignMount,
 } from '@/cube/entities/world';
 import {
   mannequinIn,
@@ -146,10 +146,13 @@ function pageOn(join: World['join']) {
       const watched = { pose: within(room), watch: [roomKey(room)], ask: asks };
       await guest.hear(JSON.stringify(watched));
     },
-    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`. */
-    arrive: async (room: Room, begunIn = room): Promise<void> =>
+    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`, in its middle or at `spot`. */
+    arrive: async (room: Room, begunIn = room, spot?: InRoom): Promise<void> =>
       guest.hear(
-        JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
+        JSON.stringify({
+          pose: { ...within(room), ...spot },
+          arrived: roomKey(begunIn),
+        }),
       ),
     /** Has its player do something at an arcade machine. */
     sit: async (said: Seating): Promise<void> =>
@@ -345,13 +348,8 @@ export async function burning(id: string, parts?: Standing) {
   return { world, page, room, beat };
 }
 
-/** The planted world's one room for sale on floor 2, and the board it is sold by. */
+/** The planted world's one room for sale on floor 2. */
 export const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 
 /** A page of the player of public ID `id`, new here, who has just bought `LOT` and has `left` cubles. */
 export async function ownerOf(
@@ -366,7 +364,7 @@ export async function ownerOf(
     count: priceOf('room', LOT.n) - FIRST_GIFT + left,
   });
   const room = roomKey(LOT);
-  assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
+  assert.equal(await page.ask({ do: 'buy', room }), null);
   assert.equal(page.balance(), left);
   return page;
 }

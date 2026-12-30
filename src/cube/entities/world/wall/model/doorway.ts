@@ -14,9 +14,11 @@ import {
   wallAcross,
   wallFrame,
 } from '../../room';
+import { type Slanted, STRAIGHT } from './corner';
 import { doorFrame, type Facing } from './door';
 import { isPortal } from './portal';
 import { restroomIn } from './restroom';
+import { slantsOf, type WithRestrooms } from './slant';
 import { eastKind, southKind } from './wall-kinds';
 import { mazeWalls, type Walls } from './walls';
 
@@ -24,8 +26,8 @@ export type Doors = { isDoor: (wall: DoorWall) => boolean };
 
 export type Doored = Walls & Doors;
 
-/** A floor's walls and doors, and which of its rooms are restrooms. */
-export type Laid = Doored & { isRestroom: (room: Room) => boolean };
+/** A floor's walls and doors, which of its rooms are restrooms, and where its walls slant. */
+export type Laid = Doored & WithRestrooms & Slanted;
 
 /** `room`'s four walls in the order of `STEPS` — east, south, west, north. */
 export function wallsAround(
@@ -49,18 +51,30 @@ export function doorSides({ isDoor }: Doors, room: Room): RoomSides {
  * `rolled`'s walls and doors, a portal's among them: a wall touching a room
  * outside its floor is no door.
  */
-export const mazeDoored = (rolled: RolledMaze): Laid => ({
-  isRestroom: (room) => restroomIn(rolled, room) !== null,
-  ...mazeWalls(rolled),
-  isDoor: (wall) => {
+export function mazeDoored(rolled: RolledMaze): Laid {
+  const walls = mazeWalls(rolled);
+  const isDoor: Doors['isDoor'] = (wall) => {
     const { n, x, y, isEast } = wall;
     return (
       isInnerWall(wall) &&
       ((isEast ? eastKind : southKind)(rolled, n, x, y) === 'door' ||
         isPortal(wall, rolled))
     );
-  },
-});
+  };
+  const isRestroom: Laid['isRestroom'] = (room) =>
+    restroomIn(rolled, room) !== null;
+  const hasDoor = (room: Room): boolean =>
+    doorSides({ isDoor }, room).includes(true);
+  return {
+    ...walls,
+    isDoor,
+    isRestroom,
+    slants:
+      process.env.NEXT_PUBLIC_CUBE_SLANTS === 'off'
+        ? STRAIGHT
+        : slantsOf(walls, { hasDoor, isRestroom }),
+  };
+}
 
 /** The faces of a doorway's wall drawn: `near` into its west or north room, `far` into the other. */
 export type Sides = { near: boolean; far: boolean };
@@ -93,6 +107,7 @@ export function withOpen(walls: Walls, door: DoorWall | null): Walls {
   const is = (n: number, x: bigint, y: bigint, isEast: boolean) =>
     isSameWall(door, { n, x, y, isEast });
   return {
+    ...walls,
     isOpenEast: (n, x, y) => is(n, x, y, true) || walls.isOpenEast(n, x, y),
     isOpenSouth: (n, x, y) => is(n, x, y, false) || walls.isOpenSouth(n, x, y),
   };

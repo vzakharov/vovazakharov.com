@@ -12,6 +12,7 @@ import {
   restroomsFrom,
   type Setting,
   settingOf,
+  squareWalls,
   traits,
 } from '@/cube/entities/world';
 
@@ -29,7 +30,7 @@ const MORE_GRAINS = 4 * GRAINS;
 
 const shut = (grain: number): Setting => ({
   room: { n: 4, x: 3n, y: 5n },
-  closed: [true, true, true, true],
+  ...squareWalls([true, true, true, true]),
   doors: [false, false, false, false],
   hole: null,
   grain,

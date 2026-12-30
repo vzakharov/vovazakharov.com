@@ -1,11 +1,17 @@
-import type { Sized } from '@/kernel/shared/typings';
-
-import type { Cornered, Square } from '@/scene/shared/lib/plane';
+import type { Square } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import type { Step } from '@/cube/entities/world';
 
-import { isLeftTo, lesserOf, type Shown, type Trod, type Way } from './shown';
+import { type Box, litBehind, type LitShape, slopeAt } from './lit-shape';
+import {
+  goneFrom,
+  isLeftTo,
+  lesserOf,
+  type Shown,
+  type Trod,
+  type Way,
+} from './shown';
 
 /**
  * How far from its middle a room is lit when only the paths are, as a share of
@@ -32,8 +38,6 @@ export const DOORWAY_DRAWN = {
   from: LIT_THROUGH_DOOR.to - (DOORWAY_CUT.to - DOORWAY_CUT.from),
 };
 
-export type Box = Cornered & Sized;
-
 /** What lies between `from` and `to` of a side from a room's middle on `step`, as wide as `across` of the wall there; either may run past the room. */
 export function reach(
   { left, top, side }: Square,
@@ -58,20 +62,61 @@ export function reach(
 export const isLitThrough = (way: Way): way is Way & { beyond: Trod } =>
   way.passing === 'open' && way.beyond !== null;
 
+/** How far off a wall the light of a room that only the paths are lit in stops. */
+const LIT_OFF = 1 / 2 - LIT_TO;
+
+/** How far along a wall from its middle light starts that a slanted wall ends there against, as far off that one as off any. */
+const OFF_SLANT = LIT_OFF * Math.SQRT2;
+
+/**
+ * The stretch of a wall that light lies along where either half of it is gone:
+ * clear of the slanted wall at its middle, and on past the corner, which no wall
+ * comes to.
+ */
+const BY_HALF = [
+  { from: -LIT_OFF, to: 1 / 2 - OFF_SLANT },
+  { from: 1 / 2 + OFF_SLANT, to: 1 + LIT_OFF },
+] as const;
+
+/** Where the light of a room stops at the slanted walls across its corners, as far off as at any other. */
+export const litWithin = ({ less }: Shown): LitShape['within'] =>
+  less.map((cut) => slopeAt(cut, LIT_OFF));
+
 /**
  * What of the rooms `shown` stood in, or only seen, is lit when only the paths
- * through them are: the middle of each, and the way between the middles of two
- * open to each other, narrower through a door.
+ * through them are: the middle of each, the corners slanted walls add to it,
+ * and the way between the middles of two open to each other, narrower through a
+ * door or past half a wall.
  */
-export function* litIn(shown: readonly Shown[], trod: Trod): Generator<Box> {
-  for (const { at, trod: known, ways } of shown) {
-    if (known === trod) yield reach(at, [1, 0], [-LIT_TO, LIT_TO]);
+export function* litIn(
+  shown: readonly Shown[],
+  trod: Trod,
+): Generator<LitShape> {
+  const rooms = new Map(shown.map((room) => [room.key, room]));
+  for (const room of shown) {
+    const { at, trod: known, ways, more } = room;
+    const within = litWithin(room);
+    if (known === trod) {
+      yield { ...reach(at, [1, 0], [-LIT_TO, LIT_TO]), within };
+      for (const cut of more) yield litBehind(cut, LIT_OFF);
+    }
     for (const way of ways) {
+      const { step: on, beyond: past } = way;
+      if (past !== null && lesserOf(known, past) === trod) {
+        for (const half of goneFrom(way)) {
+          const across = BY_HALF[half];
+          yield { ...reach(at, on, [LIT_TO, 1 / 2], { across }), within };
+        }
+      }
       if (isLeftTo(way) || !isLitThrough(way)) continue;
-      const { step, drawn, beyond } = way;
+      const { step, drawn, beyond, next } = way;
       if (lesserOf(known, beyond) !== trod) continue;
       const across = drawn === null ? MIDDLE : LIT_THROUGH_DOOR;
-      yield reach(at, step, [-LIT_TO, 1 + LIT_TO], { across });
+      const beside = rooms.get(next);
+      yield {
+        ...reach(at, step, [-LIT_TO, 1 + LIT_TO], { across }),
+        within: [...within, ...(beside === undefined ? [] : litWithin(beside))],
+      };
     }
   }
 }

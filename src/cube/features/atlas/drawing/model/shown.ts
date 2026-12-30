@@ -1,11 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Sized, WithKey } from '@/kernel/shared/typings';
 
-import type { Square } from '@/scene/shared/lib/plane';
-
 import {
   type Cell,
   type DoorWall,
+  type Half,
+  HALVES,
   type Shut,
   type Sided,
   stepped,
@@ -22,12 +22,25 @@ import {
   sideKey,
   squareOf,
 } from '../../chart';
+import type { AcrossCorner, AslantAt } from './aslant';
+import type { CutCorner, OnCanvas } from './lit-shape';
 
 /** What the maze has at a side of a room: nothing, or what shuts it. */
 export type Stands = Shut | 'portal' | 'nothing';
 
 /** What stands at a side; undefined until the maze is laid there. */
 export type StandsAt = (side: DoorWall) => Stands | undefined;
+
+/** Whether each half of a wall is there: the one at its north or west end, and the other. */
+export type Halves = readonly [boolean, boolean];
+export const BOTH_HALVES: Halves = [true, true];
+
+/** What the maze has on a floor, as far as it is laid: where it is not, all walls are straight and whole. */
+export type Maze = {
+  standsAt: StandsAt;
+  halvesAt: (wall: DoorWall) => Halves;
+  aslantAt: AslantAt;
+};
 
 /** How well a room is known, the better drawn over the worse. */
 export const TROD = ['seen', 'walked'] as const;
@@ -98,12 +111,16 @@ type Looked = {
   drawn: Drawn | null;
 };
 
-/** What a map shows of an edge of a room, and how well the room beyond is known, null for one it leaves out. */
-export type Way = Onward & Looked & { beyond: Trod | null };
+/** What a map shows of an edge of a room, what of a wall there is left, and how well the room beyond is known, null for one it leaves out. */
+export type Way = Onward & Looked & { halves: Halves; beyond: Trod | null };
 
 /** Whether an edge is left to the room beyond it, which has it too: each is drawn once, from the room west or north of it where both are shown. */
 export const isLeftTo = ({ step: [dx, dy], beyond }: Way): boolean =>
   dx + dy < 0 && beyond !== null;
+
+/** The halves of the wall at an edge that are not there, floor lying open between the rooms in their place. */
+export const goneFrom = ({ halves }: Way): Half[] =>
+  HALVES.filter((half) => !halves[half]);
 
 /** What `known` has of the side `key`, where the maze has `stands`; nothing drawn while that is not laid. */
 function lookedAt(
@@ -187,17 +204,30 @@ export function shownAs(
 /** Whatever is of a room, by how well that is known. */
 export type WithTrod = { trod: Trod };
 
-/** A room as a map shows it, by its key: where it is on the canvas, and its four edges. */
-export type Shown = WithTrod & WithKey & { at: Square; ways: readonly Way[] };
+/**
+ * A room as a map shows it, by its key: where it is on the canvas, its four
+ * edges, and the corners slanted walls take from it, `less`, or add to it,
+ * `more`, as far as they were looked at. One it has `more` of draws the wall
+ * across it where it `isAlone` there, the map leaving out that wall's own room.
+ */
+export type Shown = WithTrod &
+  WithKey &
+  OnCanvas & {
+    ways: readonly Way[];
+    less: readonly CutCorner[];
+    more: ReadonlyArray<CutCorner & { isAlone: boolean }>;
+  };
 
-/** The rooms of `known` that may show on a canvas of `size`, in a maze that has at a side what `standsAt` says. */
+/** The rooms of `known` that may show on a canvas of `size`, in `maze` as it is laid there. */
 export function shownIn(
   known: Known,
   view: MapView,
   size: Sized,
-  standsAt: StandsAt,
+  { standsAt, halvesAt, aslantAt }: Maze,
 ): Shown[] {
   const { n, side: across } = view;
+  const isMet = ({ joins }: AcrossCorner): boolean =>
+    joins.every((key) => known.sides.has(key));
   const shown: Shown[] = [];
   for (const [key, room] of known.rooms) {
     const at = squareOf(view, size, room);
@@ -205,13 +235,37 @@ export function shownIn(
     if (!isShown(resized(at, 3 * across), size)) continue;
     const trod = shownAs(n, known, key, standsAt);
     if (trod === null) continue;
-    const ways = edgesOf(n, room).map(({ step, side, key: on, next }) => ({
-      step,
-      next,
-      ...lookedAt(known, on, () => standsAt(side)),
-      beyond: shownAs(n, known, next, standsAt),
-    }));
-    shown.push({ key, at, trod, ways });
+    const ways = edgesOf(n, room).map(({ step, side, key: on, next }) => {
+      const looked = lookedAt(known, on, () => standsAt(side));
+      return {
+        step,
+        next,
+        ...looked,
+        halves: looked.drawn === 'wall' ? halvesAt(side) : BOTH_HALVES,
+        beyond: shownAs(n, known, next, standsAt),
+      };
+    });
+    const { less, more } = aslantAt(room);
+    shown.push({
+      key,
+      at,
+      trod,
+      ways,
+      less: less
+        .filter((cut) => isMet(cut))
+        .map(({ corner }) => ({ at, corner })),
+      more: more
+        .filter((cut) => isMet(cut))
+        .map(({ corner, of, east, south }) => ({
+          at: {
+            left: at.left + east * across,
+            top: at.top + south * across,
+            side: across,
+          },
+          corner,
+          isAlone: shownAs(n, known, of, standsAt) === null,
+        })),
+    });
   }
   return shown;
 }

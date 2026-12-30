@@ -4,7 +4,13 @@ import { aimOf, NONE_AROUND } from '@/cube/features/player';
 import type { Known } from '../../../room';
 import type { CubeScene } from '../../../scene';
 import { type CubePlayHook, PLAY_HOOK, PLAY_INSTANT } from '../../../start';
-import { drawn, type Reaching, type Scripted } from '../../reach';
+import {
+  drawn,
+  type Reaching,
+  type Scripted,
+  signedBy,
+  signFrom,
+} from '../../reach';
 
 /**
  * A walk driven by the play hook rather than the controls: its clock stopped
@@ -19,14 +25,15 @@ export function scripted({ reach, unreach, offer }: Reaching) {
   let out = false;
   return {
     now: (): number => frozen,
-    onFrame: (pose: Pose, _seconds: number, { signOf }: Known) => {
+    onFrame: (pose: Pose, _seconds: number, known: Known) => {
       if (out) unreach();
       else {
-        const sign = signOf(pose);
+        const signed = signedBy(pose, known);
+        const sign = signFrom(pose, known);
         const aim = aimOf(pose, { ...NONE_AROUND, shelf: null, sign });
-        reach(pose, sign, aim);
-        if (pressed !== null && aim?.at === 'sign' && sign !== null) {
-          offer(pose, sign);
+        reach(pose, signed, aim);
+        if (pressed !== null && aim?.at === 'sign' && signed !== null) {
+          offer(signed);
         }
       }
       pressed?.resolve();

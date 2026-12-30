@@ -68,6 +68,9 @@ it('takes nobody a cuble short, and nobody dead', async () => {
   assert.equal(anna.balance(), 0);
 });
 
+/** How far in from its opening a room's board hangs. */
+const IN = 0.5 - (0.5 - 0.16);
+
 it('tells the beings once where the player is now, at the board of their room', async () => {
   const heard: Array<Parameters<Beings['whereabouts']>> = [];
   const world = standing({
@@ -89,7 +92,8 @@ it('tells the beings once where the player is now, at the board of their room', 
     [
       [
         [ANNA, '2/1/1', false],
-        [0.5, 0.5, 0],
+        // To the south wall, just inside the way in from the west.
+        [0.5, 0.5, Math.atan2(1 - 0.5, IN - 0.5)],
       ],
     ],
   );

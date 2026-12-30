@@ -1,5 +1,5 @@
 import type { Sides } from '@/cube/shared/lib/sides';
-import type { Setting } from '@/cube/entities/world';
+import { type Setting, squareWalls } from '@/cube/entities/world';
 
 import type { PortalsNear } from './staging';
 
@@ -17,7 +17,7 @@ export const settingOf = (
   hole: Setting['hole'] = null,
 ): Setting => ({
   room: { n: 7, x: 3n, y: 5n },
-  closed,
+  ...squareWalls(closed),
   doors: OPEN,
   hole,
   grain,

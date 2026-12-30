@@ -1,9 +1,31 @@
-import { type Owed, TAX_WAITS } from '@/cube/shared/backend-protocol';
-import { type Levy, roomAt, taxOf } from '@/cube/entities/world';
+import { pick } from '@/kernel/shared/lib/collections';
+import type { WithKey } from '@/kernel/shared/typings';
+
+import {
+  type Location,
+  type Owed,
+  TAX_WAITS,
+} from '@/cube/shared/backend-protocol';
+import {
+  boughtFirst,
+  type Levy,
+  roomAt,
+  roomKey,
+  standsOn,
+  taxOf,
+  turnsIn,
+} from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { type Due, type Floor, levied, type Ready, taxedBy } from '../../floor';
+import {
+  doored,
+  type Due,
+  type Floor,
+  levied,
+  type Ready,
+  taxedBy,
+} from '../../floor';
 import { isStray } from './straying';
 
 /** What a page is told of `due` at `now`. */
@@ -49,9 +71,12 @@ export function settledBy(floor: Floor, now: number): number | null {
   return next;
 }
 
+/** A walk begun by an address: the key of the room it names, and where the walk is by now. */
+type Begun = WithKey & { stood: Location };
+
 /**
- * Has `account` owe the tax on turning up in the room of `key` by its address,
- * which is taken `TAX_WAITS` later: until then they may go back.
+ * Has `account` owe the tax on turning up in the room `begun` names, by its
+ * address. It is taken `TAX_WAITS` later: until then they may go back.
  *
  * It is the page that says a walk began at an address, once, on the first
  * movement of it that goes out, so a socket opened again, a sign-in, a fall, a
@@ -63,10 +88,11 @@ export function arrived(
   floor: Floor,
   account: string,
   was: Place | null,
-  key: string,
+  begun: Begun,
   now: number,
 ): void {
   const { ledger, altered, owed, tell } = floor;
+  const { key, stood } = begun;
   const room = roomAt(key);
   if (was !== null && isStray(roomAt(was.pose.room), room)) return;
   const last = owed.get(account);
@@ -76,7 +102,12 @@ export function arrived(
   }
   settled(floor, account, now);
   if (room.n === 1 || was === null) return;
-  const isHome = altered().sold.get(key)?.owner === account;
+  const spot = { ...room, ...pick(stood, 'u', 'v') };
+  const isThere = stood.room === key;
+  const { sold } = altered();
+  const slants = boughtFirst(doored.slants, turnsIn({ sold }));
+  const home = isThere ? roomKey(standsOn(slants, spot)) : key;
+  const isHome = sold.get(home)?.owner === account;
   const lately = isHome ? 0 : ledger.taxesPaid(account, now);
   const levy: Levy = { on: 'teleportation', lately };
   if (ledger.pocketOf(account).balance < taxOf(levy)) return;

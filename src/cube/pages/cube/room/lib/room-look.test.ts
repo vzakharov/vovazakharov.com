@@ -3,18 +3,16 @@ import { describe, it } from 'node:test';
 
 import { roomFlags, themeOf } from '@/cube/entities/theme';
 import {
+  type Lots,
   maze,
   mazeDoored,
-  opens,
   restroomsFrom,
   type Room,
-  STEPS,
+  roomAt,
   traits,
 } from '@/cube/entities/world';
 
 import { roomLooks } from './room-look';
-
-const NONE = [false, false, false, false] as const;
 
 const SEED = '8675309';
 const walls = mazeDoored(maze({ seed: SEED, maze: 0 }));
@@ -22,8 +20,20 @@ const rolled = traits(SEED);
 
 describe('roomLooks', () => {
   const eye: Room = { n: 4, x: 2n, y: 5n };
-  const own = new Set(['4/2/5', '4/3/5', '4/2/6']);
-  const lookOf = roomLooks(eye, walls, rolled, (key) => own.has(key));
+  const nobodys: Lots = { sold: new Map(), viewer: null };
+  const lots: Lots = {
+    sold: new Map(
+      [
+        ['anna', '4/2/5'],
+        ['anna', '4/3/5'],
+        ['anna', '4/2/6'],
+        ['boris', '4/3/6'],
+        ['boris', '4/4/6'],
+      ].map(([owner = '', key = ''], seq) => [key, { owner, seq }]),
+    ),
+    viewer: 'anna',
+  };
+  const lookOf = roomLooks(eye, walls, rolled, lots);
 
   it('stands a room where the eye’s frame has it', () => {
     assert.deepEqual(lookOf(eye).origin, [0, 0, 0]);
@@ -41,33 +51,22 @@ describe('roomLooks', () => {
     assert.notEqual(lookOf(eye).seed, lookOf({ n: 4, x: 3n, y: 5n }).seed);
   });
 
-  it('has which rooms around it are of its suite over where it stands', () => {
-    assert.equal(lookOf(eye).cell, 0b0000_0011_0000_0101_0000_0010);
-    const east = lookOf({ n: 4, x: 3n, y: 5n });
-    assert.equal(east.cell >> 16, 0b0010_0100);
-  });
-
-  it('flags the walls the maze closes', () => {
-    const closed = STEPS.reduce(
-      (bits, step, side) => bits | (opens(walls, eye, step) ? 0 : 1 << side),
-      0,
-    );
-    assert.equal(lookOf(eye).flags & 0b1111, closed);
+  it('has which rooms around it are its buyer’s, and whether they are the viewer’s, over where it stands', () => {
+    assert.equal(lookOf(eye).cell, 0b1_0000_0011_0011_0000_0101_0000_0010);
+    const boughtBits = (key: string) => lookOf(roomAt(key)).cell >> 16;
+    assert.equal(boughtBits('4/3/5'), 0b1_0010_0100_0100);
+    assert.equal(boughtBits('4/3/6'), 0b0_0000_0001_0001);
+    assert.equal(boughtBits('4/4/5'), 0);
   });
 
   it('lights the one room of a floor none of whose lamps fail', () => {
     assert.equal(themeOf(1).dark, 0);
-    const whole = roomLooks({ n: 1, x: 0n, y: 0n }, walls, rolled, () => false);
+    const whole = roomLooks({ n: 1, x: 0n, y: 0n }, walls, rolled, nobodys);
     assert.equal(
       whole({ n: 1, x: 0n, y: 0n }).flags,
       roomFlags({
-        closed: [true, true, true, true],
-        lampsOn: true,
-        litBeside: NONE,
-        litAcross: NONE,
-        waysAcross: [NONE, NONE],
-        wallsBeside: [NONE, NONE],
-        isRestroom: false,
+        isLit: (east, south) => east === 0 && south === 0,
+        scheme: null,
       }),
     );
   });
@@ -83,9 +82,12 @@ describe('roomLooks', () => {
       restrooms.some((room) => rolled.room.at(room).lamp < themeOf(n).dark),
     );
     for (const room of restrooms) {
-      const flags = roomLooks(room, walls, rolled, () => false)(room).flags;
-      assert.equal(flags & (1 << 4), 1 << 4);
-      assert.equal(flags & (1 << 29), 1 << 29);
+      const flags = roomLooks(room, walls, rolled, nobodys)(room).flags;
+      const lit = roomFlags({
+        isLit: (east, south) => east === 0 && south === 0,
+        scheme: 0,
+      });
+      assert.equal(flags & lit, lit);
     }
   });
 });

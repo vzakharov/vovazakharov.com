@@ -9,13 +9,11 @@ const idOf = (byte: number): string => base64url(new Uint8Array(32).fill(byte));
 const ME = { id: idOf(1), session: 'mine' };
 const YOU = idOf(2);
 
-const MOUNT = { at: { u: 1, v: 0.5 }, facing: { u: -1, v: 0 }, onPost: false };
 const sold = (seq: number, room: string, owner: string): Entry => ({
   about: 'room',
   seq,
   room,
   owner,
-  mount: MOUNT,
 });
 const purse = (seq: number, balance: number): Entry => ({
   about: 'player',
@@ -210,7 +208,7 @@ describe('the page’s end of the world', () => {
 
   it('answers each ask by its own number, with a denial or none', async () => {
     const { world, server } = await welcomed();
-    const buying = world.ask({ do: 'buy', room: '3/0/0', mount: MOUNT });
+    const buying = world.ask({ do: 'buy', room: '3/0/0' });
     const taking = world.ask({ do: 'take', room: '3/0/0' });
     const [first, second] = server.said.slice(-2).map(({ ask }) => ask);
     server.tell({ news: 'answer', ask: second, denied: 'no-match' });

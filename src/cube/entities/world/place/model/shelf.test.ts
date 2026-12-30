@@ -4,14 +4,17 @@ import { describe, it } from 'node:test';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
 import { maze, type RolledMaze } from '../../maze';
-import type { Room } from '../../room';
+import { type Room, wallAcross } from '../../room';
 import { PILL_LENGTH } from '../../thing/index.test-only';
 import {
   eastKind,
   holeQuarter,
+  mazeDoored,
   plant,
   type Quarter,
+  type Slants,
   southKind,
+  STRAIGHT,
 } from '../../wall';
 import { counterRandom } from '../../wall/index.test-only';
 import { pillOn, type Shelf, shelfFaces, shelfOf, takenIn } from './shelf';
@@ -28,10 +31,20 @@ function isPlain(rolled: RolledMaze, room: Room, dx: bigint, dy: bigint) {
   return southKind(rolled, n, x, dy < 0n ? by : y) === 'wall';
 }
 
-/** What the rule says of `room`'s shelf, from its plain walls alone. */
-function expected(rolled: RolledMaze, room: Room, { qx, qy }: Quarter) {
-  const xWall = isPlain(rolled, room, qx === 0 ? -1n : 1n, 0n);
-  const yWall = isPlain(rolled, room, 0n, qy === 0 ? -1n : 1n);
+/** What the rule says of `room`'s shelf, from its plain walls and which halves of them stand. */
+function expected(
+  rolled: RolledMaze,
+  { stands }: Slants,
+  room: Room,
+  { qx, qy }: Quarter,
+) {
+  const [dx, dy] = [qx === 0 ? -1 : 1, qy === 0 ? -1 : 1] as const;
+  const xWall =
+    isPlain(rolled, room, BigInt(dx), 0n) &&
+    stands(wallAcross(room, [dx, 0]), qy);
+  const yWall =
+    isPlain(rolled, room, 0n, BigInt(dy)) &&
+    stands(wallAcross(room, [0, dy]), qx);
   if (xWall) return 'x-wall';
   return yWall ? 'y-wall' : 'post';
 }
@@ -51,6 +64,7 @@ describe('shelfOf', () => {
   it('mounts each planted hole room’s shelf by the wall predicate', async () => {
     const { world, answers } = await plant(FLOORS, counterRandom());
     const rolled = maze(world);
+    const { slants } = mazeDoored(rolled);
     const rooms = answers.map((landing, index) => ({
       n: index + 1,
       x: landing.x >> 1n,
@@ -62,17 +76,19 @@ describe('shelfOf', () => {
     for (const [index, room] of rooms.entries()) {
       const quarter = quarters[index];
       assert.ok(quarter);
-      const shelf = shelfOf(rolled, room, quarter);
-      assert.equal(shelf.mount, expected(rolled, room, quarter));
+      const shelf = shelfOf(rolled, slants, room, quarter);
+      assert.equal(shelf.mount, expected(rolled, slants, room, quarter));
       assertPlaced(shelf, quarter);
     }
   });
 
   it('follows the rule in every room and quarter of a floor, each mount met', () => {
     const rolled = maze({ seed: '8675309', maze: 0 });
+    const { slants } = mazeDoored(rolled);
     const n = 5;
     const side = roomsAcross(n);
     const met = new Set<string>();
+    let moved = 0;
     for (let y = 0n; y < side; y += 1n) {
       for (let x = 0n; x < side; x += 1n) {
         for (const quarter of [
@@ -82,14 +98,17 @@ describe('shelfOf', () => {
           { qx: 1, qy: 1 },
         ] as const) {
           const room = { n, x, y };
-          const shelf = shelfOf(rolled, room, quarter);
-          assert.equal(shelf.mount, expected(rolled, room, quarter));
+          const shelf = shelfOf(rolled, slants, room, quarter);
+          const mount = expected(rolled, slants, room, quarter);
+          assert.equal(shelf.mount, mount);
+          if (mount !== expected(rolled, STRAIGHT, room, quarter)) moved += 1;
           assertPlaced(shelf, quarter);
           met.add(shelf.mount);
         }
       }
     }
     assert.deepEqual([...met].toSorted(), ['post', 'x-wall', 'y-wall']);
+    assert.ok(moved > 0, 'some off a half that gave way to a slanted wall');
   });
 });
 

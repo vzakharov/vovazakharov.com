@@ -13,7 +13,7 @@ import type {
 import type { Charting } from '@/cube/features/atlas';
 import type { WithHung } from '@/cube/features/paper';
 
-import type { Arcade } from '../../../arcade';
+import type { WithArcade } from '../../../arcade';
 import type { OutsideLens } from '../../../lens';
 import type { Drawing } from '../../../painter';
 import type { Building, Heard, Known } from '../../../room';
@@ -68,8 +68,8 @@ export type CubeOptions = Building &
   WithOffHook &
   WithVisitors &
   WithHung &
+  WithArcade &
   Clocked & {
-    arcade: Arcade;
     start: Pose;
     onFrame: FrameHook;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */

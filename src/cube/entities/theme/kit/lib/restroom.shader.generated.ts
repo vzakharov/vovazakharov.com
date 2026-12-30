@@ -176,7 +176,7 @@ fn restroomMirror(s: Surf) -> Material {
     vec3f(0.8, 0.84, 0.84)
       * (0.92 + 0.1 * brushed)
       * (1.0 - 0.5 * smoothstep(0.55, 0.75, worn));
-  let level = lampsBeside(s, vec2i(0), lamps.stutter);
+  let level = lampLevel(s, vec2i(0), lamps.stutter);
   let glare = 0.12 * panelsMirrored(s, s.normal, 0.22, lamps);
   return
     Material(

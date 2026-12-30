@@ -13,15 +13,48 @@ export const FLOOR_STAGE = wgsl(
 @group(1) @binding(0) var board: texture_2d<f32>;
 @group(1) @binding(1) var boardSampler: sampler;
 
+/// The square of the floor \`at\` is in, metres in its room's frame: rooms east
+/// and south of the room's own.
+fn squareOf(s: Surf, at: vec2f) -> vec2i {
+  let off = at - 0.5 * ROOM.xz;
+  for (var side = 0u; side < 4u; side++) {
+    let way = wayOut(side);
+    if (!isGiven(s, way) || givenThrough(s, way) != (side ^ 2u)) {
+      continue;
+    }
+    let corner = cutCorner(s, way);
+    let facing = wayToward(corner);
+    let past = dot(off, vec2f(way)) - 0.5 * ROOM.x;
+    if (isSlanted(s) && dot(s.normal.xz, vec2f(facing)) > 1.2) {
+      // A slanted wall's face ends a little short of the square's edge or past
+      // it, and still is where the most of the wall is; in line with one of the
+      // room's own, the two part at that edge.
+      let isInLine = isCutAt(s, vec2i(0), corner ^ 2u);
+      if (past > select(-0.2, 0.0, isInLine)) {
+        return way;
+      }
+    } else if (past > 0.0 && dot(off, vec2f(facing + way)) > 0.0) {
+      return way;
+    }
+  }
+  return vec2i(0);
+}
+
 fn surfOf(in: Varying) -> Surf {
   var s: Surf;
   s.kind = in.kind;
   s.normal = normalize(in.normal);
-  s.p = in.local * ROOM.x;
-  s.cell = vec2u(in.cell, in.cell >> 8u) & vec2u(63u);
+  s.walls = in.walls;
+  s.around = in.around;
+  let at = in.local * ROOM.x;
+  s.square = squareOf(s, at.xz);
+  s.p = at - vec3f(f32(s.square.x), 0.0, f32(s.square.y)) * ROOM.x;
+  s.cell = (vec2u(in.cell, in.cell >> 8u) + vec2u(s.square)) & vec2u(63u);
   let wide = vec2f(s.cell) * ROOM.xz + s.p.xz;
   if (abs(s.normal.y) > 0.5) {
     s.uv = wide;
+  } else if (isSlanted(s)) {
+    s.uv = vec2f(alongSlant(wide, wallOf(s)) - 0.5 * SLANT_LONG, s.p.y);
   } else if (abs(s.normal.x) > abs(s.normal.z)) {
     s.uv = vec2f(wide.y, s.p.y);
   } else {
