@@ -1,25 +1,34 @@
-import { pick } from '@/kernel/shared/lib/collections';
+import type { Ranged } from '@/kernel/shared/typings';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
-import type { InRoom, Setting, Vec3 } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Setting,
+  type Vec3,
+  WALL_HALF,
+} from '@/cube/entities/world';
 import {
   CELLS,
   cleared,
   equipped,
   type Floor,
   offPillars,
+  offSlants,
 } from '@/cube/features/decor';
 
 import {
+  ACROSS_CORNERS,
+  ALONG_SIDES,
   type Face,
   heightOver,
   isWall,
-  nthWall,
   placeUnder,
   type Plane,
   PLANES,
+  pointOn,
+  WALLS,
 } from './faces';
 
 /** How far off a face it reaches, standing on that, in room sides. */
@@ -29,12 +38,30 @@ const TALL = 0.2;
 export const rowsOf = (face: Face): number =>
   isWall(face) ? Math.floor(CEILING_HEIGHT * CELLS) : CELLS;
 
-/** The faces of a room, each as it is to be got about on; null for a side that is open. */
+/** The faces of a room, each as it is to be got about on. */
 export type Bared = {
+  /** Null for a wall the room does not have. */
   on: (face: Face) => Floor | null;
-  /** Which of its sides are closed, in the order of `WALLS`. */
-  closed: Setting['closed'];
+  /** Whether a place of a face is there: before the slanted wall, and on no half of a wall that is gone. */
+  has: (face: Face, at: InRoom) => boolean;
+  /** The walls the room has, whole or by half. */
+  walls: readonly Face[];
 };
+
+const SIDES: readonly Face[] = ALONG_SIDES;
+const CORNERS: readonly Face[] = ACROSS_CORNERS;
+
+/** From where to where along a wall it stands, null where it does not. */
+function standing(
+  wall: Face,
+  { halves: [lefts, rights], cuts }: Setting,
+): Ranged | null {
+  if (cuts[CORNERS.indexOf(wall)] === true)
+    return { from: 0, to: Math.SQRT1_2 };
+  const side = SIDES.indexOf(wall);
+  const [left, right] = [lefts[side] === true, rights[side] === true];
+  return left || right ? { from: left ? 0 : 0.5, to: right ? 1 : 0.5 } : null;
+}
 
 /** A point of the room as a plane has it: over it, off it, down it. */
 function seenFrom(plane: Plane, point: Vec3): Vec3 {
@@ -62,21 +89,25 @@ function doorwayIn(plane: Plane): Vec3[] {
   });
 }
 
-function bare(face: Face, setting: Setting): Floor | null {
+function bare(face: Face, setting: Setting, along: Ranged | null): Floor {
   const plane = PLANES[face];
-  const side = nthWall(face);
-  if (side !== -1 && setting.closed[side] !== true) return null;
   const { quads } = equipped(setting, themeOf(setting.room.n));
   const solids = quads.map(({ corners }) =>
     corners.map((corner) => seenFrom(plane, corner)),
   );
   return cleared({
     solids:
-      setting.doors[side] === true ? [...solids, doorwayIn(plane)] : solids,
+      setting.doors[SIDES.indexOf(face)] === true
+        ? [...solids, doorwayIn(plane)]
+        : solids,
     tall: TALL,
     rowsDown: rowsOf(face),
-    // A wall is not gone over from but by the floor and the ceiling.
-    within: ({ u, v }: InRoom) => offPillars({ u, v: isWall(face) ? 0 : v }),
+    within: (at: InRoom) => {
+      if (along === null) return offPillars(at);
+      // A wall is not gone over from but by the floor and the ceiling.
+      const inside = Math.min(at.u - along.from, along.to - at.u);
+      return offPillars({ u: Math.max(0, inside), v: 0 });
+    },
   });
 }
 
@@ -86,15 +117,38 @@ const known = new WeakMap<Setting, Bared>();
 export function baredIn(setting: Setting): Bared {
   const found = known.get(setting);
   if (found !== undefined) return found;
-  const faces = new Map<Face, Floor | null>();
+  const walls = new Map<Face, Ranged>();
+  for (const wall of WALLS) {
+    const along = standing(wall, setting);
+    if (along !== null) walls.set(wall, along);
+  }
+  const faces = new Map<Face, Floor>();
   const bared: Bared = {
-    ...pick(setting, 'closed'),
+    walls: [...walls.keys()],
     on: (face) => {
       const told = faces.get(face);
       if (told !== undefined) return told;
-      const floor = bare(face, setting);
+      const along = walls.get(face) ?? null;
+      if (isWall(face) && along === null) return null;
+      const floor = bare(face, setting, along);
       faces.set(face, floor);
       return floor;
+    },
+    has: (face, at) => {
+      const { u, v } = at;
+      if (isWall(face)) {
+        const along = walls.get(face);
+        return (
+          along !== undefined &&
+          Math.min(u - along.from, along.to - u, v, CEILING_HEIGHT - v) >= 0
+        );
+      }
+      const [east, , south] = pointOn(PLANES[face], at);
+      return (
+        Math.min(u, v, 1 - u, 1 - v) >= 0 &&
+        // By an edge, the middle of a cell may be a little way into the wall.
+        offSlants({ u: east, v: south }, setting) >= -WALL_HALF
+      );
     },
   };
   known.set(setting, bared);

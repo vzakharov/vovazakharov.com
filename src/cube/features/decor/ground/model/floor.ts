@@ -3,8 +3,11 @@ import type { WithTall } from '@/kernel/shared/typings';
 import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import {
+  beforeSlant,
+  CORNERS,
   type InRoom,
   type InSetting,
+  type Setting,
   type Vec3,
   WALL_HALF,
   type WithQuads,
@@ -172,7 +175,23 @@ export function cleared({
 export const offPillars = ({ u, v }: InRoom): number =>
   Math.hypot(Math.min(u, 1 - u), Math.min(v, 1 - v)) - PILLAR;
 
-/** The floor of a room as one who walks it finds it, with everything that is `standing` there in the way. */
+/** How far a place is in front of the slanted wall of a room with such `cuts`, less than nothing past it; without end where there is none. */
+export const offSlants = (
+  at: InRoom,
+  { cuts }: Pick<Setting, 'cuts'>,
+): number =>
+  Math.min(
+    ...CORNERS.filter((corner) => cuts[corner]).map(
+      (corner) => beforeSlant(at, corner) - WALL_HALF,
+    ),
+  );
+
+/**
+ * The floor of a room as one who walks it finds it, with everything that is
+ * `standing` there in the way. A gap where half a wall is gone is as good as
+ * the wall: whoever goes by this floor leaves the room by its open sides and
+ * its doors.
+ */
 export function floorOf({ setting, quads, tall }: Furnished): Floor {
   const [east, south, west, north] = setting.closed;
   return cleared({
@@ -182,6 +201,7 @@ export function floorOf({ setting, quads, tall }: Furnished): Floor {
     within: (at) =>
       Math.min(
         offPillars(at),
+        offSlants(at, setting),
         ...(east ? [1 - WALL_HALF - at.u] : []),
         ...(south ? [1 - WALL_HALF - at.v] : []),
         ...(west ? [at.u - WALL_HALF] : []),

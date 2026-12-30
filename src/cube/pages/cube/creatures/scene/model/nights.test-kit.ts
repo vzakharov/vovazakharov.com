@@ -1,7 +1,10 @@
+import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
+  CORNERS,
   cross,
   dot,
+  face,
   maze,
   mazeDoored,
   minus,
@@ -12,6 +15,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  slantLine,
   traits,
   type Vec3,
 } from '@/cube/entities/world';
@@ -42,6 +46,14 @@ export function inside(room: Room): Setting {
   return setting;
 }
 
+/** The slanted wall of a room, along the middle of it, if it has one. */
+const slantIn = ({ room, cuts }: Setting): Quad[] =>
+  CORNERS.filter((corner) => cuts[corner]).map((corner) => {
+    const [{ u, v }, to] = slantLine(corner);
+    const over: Vec3 = [to.u - u, 0, to.v - v];
+    return face([u, 0, v], over, [0, CEILING_HEIGHT, 0], room, 'wall');
+  });
+
 /** A night of a creature out of a restroom of nobody's choice. */
 export type RolledNight = {
   creature: Creature;
@@ -49,7 +61,7 @@ export type RolledNight = {
   nightLasts: number;
   stays: readonly Stay[];
   inside: (room: Room) => Setting;
-  /** What there is to run into in a room: its faces, what lies flat on the floor left out. */
+  /** What there is to run into in a room, any slanted wall included: its faces, what lies flat on the floor left out. */
   solidsIn: (room: Room) => Quad[];
   sceneAt: (since: number) => NightScene;
 };
@@ -81,10 +93,13 @@ export async function nightsOut(
         nightLasts,
         stays,
         inside,
-        solidsIn: (room) =>
-          equipped(inside(room), themeOf(room.n)).quads.filter(({ corners }) =>
+        solidsIn: (room) => {
+          const setting = inside(room);
+          const { quads } = equipped(setting, themeOf(room.n));
+          return [...quads, ...slantIn(setting)].filter(({ corners }) =>
             corners.some(([, up]) => up > 0.01),
-          ),
+          );
+        },
         sceneAt: (since) => {
           const left = nightLasts - since;
           return {
