@@ -50,6 +50,18 @@ describe('an entry', () => {
     // A table of scores is several players’, each named beside their own.
     assert.deepEqual(without, ['player', 'scores', 'undone']);
   });
+
+  it('about a room sold may say where its sign hung, as an old one does', () => {
+    const sale = {
+      seq: 4,
+      about: 'room',
+      room: '9/1/2',
+      owner: PLAYER,
+    } as const;
+    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
+    for (const entry of [sale, { ...sale, mount }])
+      assert.deepEqual(ENTRY.parse(entry), entry);
+  });
 });
 
 describe('overlaid', () => {
@@ -119,11 +131,10 @@ describe('doerOf', () => {
     const [find, pocket] = REPO;
     assert.ok(find?.about === 'find' && pocket !== undefined);
     const receipt = { by: PLAYER, paid: 7, at: 1 };
-    const mount = { at: { u: 0, v: 0 }, facing: { u: 0, v: 1 }, onPost: false };
     assert.deepEqual(
       [
         pocket,
-        { about: 'room', room: '9/1/2', owner: PLAYER, mount } as const,
+        { about: 'room', room: '9/1/2', owner: PLAYER } as const,
         { ...find, receipt },
         find,
         undone(thingOf(pocket)),

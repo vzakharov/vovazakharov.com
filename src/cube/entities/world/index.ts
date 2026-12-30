@@ -76,7 +76,6 @@ export {
   type Signed,
   signFacets,
   type SignKind,
-  type SignMount,
   signPost,
   signsSeen,
   type WayOut,

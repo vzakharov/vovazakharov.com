@@ -20,7 +20,6 @@ export {
   type BoardShape,
   type Hung,
   type HungFlat,
-  type SignMount,
 } from './model/mount';
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {

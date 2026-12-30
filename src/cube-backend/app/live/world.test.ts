@@ -30,12 +30,7 @@ const ANNA = idOf(1);
 const BORIS = idOf(2);
 
 const PRICE = priceOf('room', LOT.n);
-const MOUNT = {
-  at: { u: 0, v: 0 },
-  facing: { u: 1, v: 0 },
-  onPost: false,
-};
-const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
+const buy = { do: 'buy', room: '2/1/1' } as const;
 
 /** Two dead ends of the planted world, both for sale, that share a corner's floor. */
 const CORNERED: readonly [Room, Room] = [
@@ -214,8 +209,7 @@ describe('buying a room', () => {
     const [sale] = heard?.entries ?? [];
     assert.ok(sale?.about === 'room');
     assert.equal(sale.owner, answers[0] === null ? ANNA : BORIS);
-    // The wall the world hangs it on, not the one the page named.
-    assert.deepEqual(sale.mount.facing, { u: 0, v: -1 });
+    assert.equal(sale.room, buy.room);
     assert.equal(nobody.news('entries').length, 1);
   });
 

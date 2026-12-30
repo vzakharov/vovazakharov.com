@@ -22,7 +22,7 @@ import {
   TAX,
   waited,
 } from './arriving.test-kit';
-import { deathIn, LOT, MOUNT, ownerOf, standing } from './world.test-kit';
+import { deathIn, LOT, ownerOf, standing } from './world.test-kit';
 
 /** What a new page of the same player's has paid for beginning in `room`. */
 async function comingTo(world: ReturnType<typeof standing>, room: Room) {
@@ -186,9 +186,7 @@ async function buyer() {
   return {
     buys: async (room: Room): Promise<void> => {
       await anna.stand(room);
-      const key = roomKey(room);
-      const order = { do: 'buy', room: key, mount: MOUNT } as const;
-      assert.equal(await anna.ask(order), null);
+      assert.equal(await anna.ask({ do: 'buy', room: roomKey(room) }), null);
     },
     paying: async (room: Room, spot: InRoom): Promise<number> => {
       await stays(world, anna, FAR);

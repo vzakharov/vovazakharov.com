@@ -25,7 +25,6 @@ import {
   priceOf,
   type Room,
   roomKey,
-  type SignMount,
 } from '@/cube/entities/world';
 import {
   mannequinIn,
@@ -349,13 +348,8 @@ export async function burning(id: string, parts?: Standing) {
   return { world, page, room, beat };
 }
 
-/** The planted world's one room for sale on floor 2, and the board it is sold by. */
+/** The planted world's one room for sale on floor 2. */
 export const LOT: Room = { n: 2, x: 1n, y: 1n };
-export const MOUNT: SignMount = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 
 /** A page of the player of public ID `id`, new here, who has just bought `LOT` and has `left` cubles. */
 export async function ownerOf(
@@ -370,7 +364,7 @@ export async function ownerOf(
     count: priceOf('room', LOT.n) - FIRST_GIFT + left,
   });
   const room = roomKey(LOT);
-  assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
+  assert.equal(await page.ask({ do: 'buy', room }), null);
   assert.equal(page.balance(), left);
   return page;
 }

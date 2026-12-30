@@ -1,5 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
 import {
   type Command,
   type Denial,
@@ -70,9 +68,7 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
     if (sign === null) return 'nothing-there';
     const receipt = bought(floor, orderer, ['room', room.n]);
     if (typeof receipt === 'string') return receipt;
-    // The world's own mount, whatever the page's was worked out from.
-    const mount = pick(sign, 'at', 'facing', 'onPost');
-    write({ about: 'room', room: key, owner: account, mount, receipt });
+    write({ about: 'room', room: key, owner: account, receipt });
     return null;
   };
 }
