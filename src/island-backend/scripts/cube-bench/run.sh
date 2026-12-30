@@ -44,7 +44,7 @@ browser=$!
 for _ in {1..4}; do
   sleep 25
   kill -0 "$server" 2>/dev/null || break
-  nvidia-smi --query-gpu=clocks.graphics,utilization.gpu,temperature.gpu --format=csv,noheader
+  nvidia-smi --query-gpu=clocks.gr,utilization.gpu,temperature.gpu --format=csv,noheader || true
 done
 wait "$server"
 kill "$browser" 2>/dev/null || true
