@@ -99,19 +99,25 @@ fn slotOf(by: vec2i) -> u32 {
   return u32(by.y * 3 + by.x + 4);
 }
 
+/// The bit of the walls' word that the halves along a line start from, the
+/// line told as standsAt is.
+fn lineAt(axis: u32, line: u32) -> u32 {
+  return axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u;
+}
+
 /// Whether half a wall stands between two of the nine rooms: on a line
 /// crossed going east (\`axis\` 0) or south (1), the room's own west or north
 /// side (\`line\` 0) or its east or south one (1), \`at\` halves along it from
 /// the far end of the room before the point's.
 fn standsAt(s: Surf, axis: u32, line: u32, at: u32) -> bool {
-  return extractBits(s.walls, axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u + at, 1u) == 1u;
+  return extractBits(s.walls, lineAt(axis, line) + at, 1u) == 1u;
 }
 
 /// Which halves stand of the wall along one room's side of such a line, the
 /// room \`along\` rooms along it from the point's: 1 for the first half, 2 for
 /// the other, 3 for the whole wall.
 fn halvesAt(s: Surf, axis: u32, line: u32, along: i32) -> u32 {
-  return extractBits(s.walls, axis * ${String(ONE_WAY)}u + line * ${String(ALONG)}u + 2u * u32(along + 1), 2u);
+  return extractBits(s.walls, lineAt(axis, line) + 2u * u32(along + 1), 2u);
 }
 
 /// The slanted wall of the room \`by\` rooms away, 0 for none: read with the

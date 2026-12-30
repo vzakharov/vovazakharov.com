@@ -117,11 +117,16 @@ fn wayAlong(start: vec2f, lines: vec2f, to: vec2f) -> u32 {
   return select(0u, 4u, crossed.y < crossed.x) | (halves.x << 1u) | halves.y;
 }
 
+/// Whether the way that wayAlong numbers is one of `ways`.
+fn isOpen(ways: u32, start: vec2f, lines: vec2f, to: vec2f) -> bool {
+  return extractBits(ways, wayAlong(start, lines, to), 1u) == 1u;
+}
+
 /// Whether no wall stands between the point and a place under the same
 /// ceiling: `to` east and south of the point, in the square `by` rooms from
 /// its room, past that square's slanted wall `past`.
 fn reaches(s: Surf, by: vec2i, to: vec2f, past: u32) -> bool {
   let ways = waysTo(s, by);
-  let way = wayAlong(inRoom(s).xz, toLines(s, by), to);
-  return extractBits(select(ways.y, ways.x, past == NO_CORNER), way, 1u) == 1u;
+  let open = select(ways.y, ways.x, past == NO_CORNER);
+  return isOpen(open, inRoom(s).xz, toLines(s, by), to);
 }

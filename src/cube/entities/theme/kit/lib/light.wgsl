@@ -3,9 +3,9 @@
 // light is the same from either side of an open edge, and a room whose lamps
 // failed takes its neighbours' through its doorways.
 
-import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, toSides, inRoom, isSlanted, cornerToward, wayOut, litAt, NO_CORNER, cutCorner, isCutAt, isGiven, givenThrough};
-import super::walls::{toWalls, toNearestWall, toWallBeside};
-import super::light_ways::{pastSlant, waysTo, toLines, wayAlong, reaches};
+import super::core::{Surf, Material, Mirror, mirroring, ROOM, PLASTIC, repeated, inRoom, isSlanted, cornerToward, wayOut, litAt, NO_CORNER, cutCorner, isCutAt, isGiven, givenThrough};
+import super::walls::{toWalls, toEdge, toNearestWall, toWallBeside};
+import super::light_ways::{pastSlant, waysTo, toLines, isOpen, reaches};
 import super::faltering::faltering;
 import package::gpu::shared::shader::hash::{hashOf, unitOf};
 
@@ -164,13 +164,7 @@ fn lampReach(s: Surf, normal: vec3f, gloss: f32, lamps: Lamps) -> vec3f {
               open = ways.y;
             }
           }
-          if
-            (level <= 0.0 || extractBits(
-              open,
-              wayAlong(at.xz, lines, to.xz),
-              1u,
-            ) == 0u)
-          {
+          if (level <= 0.0 || !isOpen(open, at.xz, lines, to.xz)) {
             continue;
           }
           let shine = level * span * span;
@@ -211,9 +205,7 @@ fn cornerDim(near: f32) -> f32 {
 /// its room's own, and those that end on its edges from the rooms beside, so
 /// that the dimming runs on across an open edge.
 fn wallsNear(s: Surf) -> f32 {
-  let away = toSides(s);
-  let edge = min(min(away.x, away.y), min(away.z, away.w));
-  if (edge > CORNER_REACH && cutCorner(s, s.square) == NO_CORNER) {
+  if (toEdge(s) > CORNER_REACH && cutCorner(s, s.square) == NO_CORNER) {
     return CORNER_REACH;
   }
   return min(toNearestWall(s), toWallBeside(s));

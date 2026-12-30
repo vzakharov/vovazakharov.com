@@ -14,12 +14,16 @@ import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 @group(1) @binding(0) var board: texture_2d<f32>;
 @group(1) @binding(1) var boardSampler: sampler;
 
+/// How far short of its square's edge a slanted wall's face is taken for the
+/// next square's, in metres.
+const FACE_SHORT = 0.2;
+
 /// The square of the floor `at` is in, metres in its room's frame: rooms east
 /// and south of the room's own.
 fn squareOf(s: Surf, at: vec2f) -> vec2i {
   let off = at - 0.5 * ROOM.xz;
-  // The farthest in that a slanted wall's face is taken for the next square's.
-  if (s.around == 0u || max(abs(off.x), abs(off.y)) < 0.5 * ROOM.x - 0.2) {
+  let inset = 0.5 * ROOM.x - max(abs(off.x), abs(off.y));
+  if (s.around == 0u || inset > FACE_SHORT) {
     return vec2i(0);
   }
   for (var side = 0u; side < 4u; side++) {
@@ -35,7 +39,7 @@ fn squareOf(s: Surf, at: vec2f) -> vec2i {
       // it, and still is where the most of the wall is; in line with one of the
       // room's own, the two part at that edge.
       let isInLine = isCutAt(s, vec2i(0), corner ^ 2u);
-      if (past > select(-0.2, 0.0, isInLine)) {
+      if (past > select(-FACE_SHORT, 0.0, isInLine)) {
         return way;
       }
     } else if (past > 0.0 && dot(off, vec2f(facing + way)) > 0.0) {

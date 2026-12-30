@@ -111,15 +111,16 @@ fn toNearestWall(s: Surf) -> f32 {
   return min(near.x, near.y);
 }
 
+/// Metres from the point to the nearest edge of its square, wall or not.
+fn toEdge(s: Surf) -> f32 {
+  let away = toSides(s);
+  return min(min(away.x, away.y), min(away.z, away.w));
+}
+
 /// Metres from the point to the nearest edge of its square, wall or not, a
 /// slanted wall across it among them.
 fn toNearestSide(s: Surf) -> f32 {
-  let away = toSides(s);
-  return
-    min(
-      min(min(away.x, away.y), min(away.z, away.w)),
-      toWalls(s, vec2f(0.0)).y,
-    );
+  return min(toEdge(s), toWalls(s, vec2f(0.0)).y);
 }
 
 /// Metres from a floor's or a ceiling's point to the nearest wall that ends on
