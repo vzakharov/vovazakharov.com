@@ -177,8 +177,10 @@ Worker is deployed and its Suite is green; its site went live at
 - **#363** cubons → `main` — attested at `6094d7089` on `main`, vet green;
   `cubon` and `cube` were cut off at 90 minutes and `rooms` failed. **Next to
   merge**, after a change: only the latest giver is told of a taken cubon. Open
-  with Vova: whether the button comes at the taking or once it is redeemed. A new
-  head, vet and attestation follow the answer. Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
+  with Vova: whether the button comes at the taking or once it is redeemed. The
+  settled part is in at `00ab99b2c`, not vetted; its session is parked
+  (`relay-2.md` on its branch) and a message with Vova's answer wakes it, unless
+  Vova starts a successor there. Then a new vet and attestation. Holds migration 0015. **Needs Vova's word.** Cubons build and questions,
   `session_01WLCYzxB7ce1YsBX97xnppS`.
 - **#361** sign-in says what you do is public — draft, 3 files in conflict,
   needs Vova's look. Cube creatures page review,
