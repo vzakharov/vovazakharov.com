@@ -1,0 +1,17 @@
+{
+  "pr": 353,
+  "verdicts": [
+    {
+      "comment": 5085972575,
+      "about": "Run the game's slow tests on the ordinary phone as a third screen",
+      "verdict": 0.2,
+      "why": "Put off without a reason: \"don't bother for now\". The operator had asked for the tests to be cut, calling every screen size overkill, and left this one out even knowing of a break the two screens miss."
+    },
+    {
+      "comment": 5086034704,
+      "about": "Have vet.sh print a passing run's warnings, so a skipped check shows",
+      "verdict": 1.0,
+      "why": "Taken as proposed, with a bare \"yes\" and nothing to change."
+    }
+  ]
+}
