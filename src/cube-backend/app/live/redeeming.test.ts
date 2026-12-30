@@ -8,7 +8,6 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { restroomsFrom, type Room, roomKey } from '@/cube/entities/world';
 import { pensOf } from '@/cube/features/cubons';
-import type { Creature } from '@/cube/features/happenings';
 
 import { FAR, known, LEFT, paidBy, TAX, waited } from './arriving.test-kit';
 import {
@@ -22,7 +21,7 @@ import {
   THERE_KEY,
 } from './cubons.test-kit';
 import { rolled } from './floor';
-import { DOT, hungIn } from './jotting.test-kit';
+import { DOT, hungIn, ONE } from './jotting.test-kit';
 import { DEEP, NOON, standing, within } from './world.test-kit';
 
 const redeem = { do: 'redeem', cubon: ID } as const;
@@ -130,17 +129,7 @@ describe('pinning the sheet of a cubon', () => {
     await anna.ask(redeem);
     await anna.stand(THERE);
     assert.equal(await anna.ask(pinIn(THERE)), null);
-    const creature: Creature = {
-      name: 'one',
-      lines: { nose: { kind: 'pencil', ink: 0, points: [5, 5, 9, 9] } },
-      climbTakes: 10,
-      leaves: { nose: 5 },
-      strolls: null,
-      whatItIs: 'One.',
-      restroom: THERE_KEY,
-      pinnedAt: NOON,
-    };
-    world.made.creatures = [creature];
+    world.made.creatures = [{ ...ONE, restroom: THERE_KEY, pinnedAt: NOON }];
     world.restart();
     assert.partialDeepStrictEqual(hungIn(world)[0], {
       creature: 'one',

@@ -143,6 +143,19 @@ export type Holdings = ReadonlyMap<string, About<'room'>['mount']>;
 /** All a player has: what they have about them, the rooms they bought, and what they left in rooms. */
 export type Purse = Held & { holdings: Holdings; deeds: Deeds };
 
+/** The entry of the pocket of the player of public ID `player`, undefined for one who has never had anything. */
+const pocketIn = (
+  entries: readonly Entry[],
+  player: string,
+): About<'player'> | undefined =>
+  entries.filter(isAbout('player')).find((own) => own.player === player);
+
+/** The drawings the player of public ID `player` pinned. */
+const hungBy = (entries: readonly Entry[], player: string): Hung[] =>
+  entries
+    .filter(isAbout('drawing'))
+    .filter(({ receipt }) => receipt.by === player);
+
 /**
  * The IDs of the cubons that are with the player of public ID `player` by
  * `ledger`, whatever has become of each: one they can still redeem, a sheet of
@@ -153,15 +166,8 @@ export function cubonsWith(
   player: string,
 ): ReadonlySet<string> {
   const entries = [...ledger.values()];
-  const { cubons = [], hauntedSheets = [] } =
-    entries.filter(isAbout('player')).find((own) => own.player === player) ??
-    {};
-  const spent = [
-    ...hauntedSheets,
-    ...entries
-      .filter(isAbout('drawing'))
-      .filter((hung) => hung.receipt.by === player),
-  ];
+  const { cubons = [], hauntedSheets = [] } = pocketIn(entries, player) ?? {};
+  const spent = [...hauntedSheets, ...hungBy(entries, player)];
   return new Set([
     ...cubons.map(({ id }) => id),
     ...spent.flatMap(({ cubon }) => cubon ?? []),
@@ -171,15 +177,13 @@ export function cubonsWith(
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {
   const entries = [...ledger.values()];
-  const own = entries
-    .filter(isAbout('player'))
-    .find((entry) => entry.player === player);
+  const own = pocketIn(entries, player);
   return {
     balance: own?.balance ?? 0,
-    reserved: entries
-      .filter(isAbout('drawing'))
-      .filter(({ receipt }) => receipt.by === player)
-      .reduce((sum, { reserved }) => sum + reserved, 0),
+    reserved: hungBy(entries, player).reduce(
+      (sum, { reserved }) => sum + reserved,
+      0,
+    ),
     matchboxes: own?.matchboxes ?? [],
     pens: own?.pens ?? [],
     sheets: own?.hauntedSheets ?? [],
