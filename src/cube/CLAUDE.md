@@ -30,9 +30,10 @@ catches a breach of any of them:
   the world — a footprint, a moved object, a ball kicked across a floor — except
   by purchase: a room, matches, a pen or a sheet of paper taken, a drawing
   pinned, a mannequin set alight for the fine, a score kept on an arcade
-  machine. What a player's body does is theirs alone (their pose, their hands,
-  what they swallowed); the world is as it was for whoever comes next. Whatever
-  is sold is a `Payable` with its base price in
+  machine. A cubon pays for one drawing in place of cubles; it is a gift, put in
+  a player's pocket by `pnpm grant:cubon`. What a player's body does is theirs
+  alone (their pose, their hands, what they swallowed); the world is as it was
+  for whoever comes next. Whatever is sold is a `Payable` with its base price in
   `entities/world/thing/model/price.ts`, dearer the higher the floor; what costs
   the same on every floor is a tax, on getting somewhere, never on a thing, with
   its rate in the same file. A score is the one thing sold at one price

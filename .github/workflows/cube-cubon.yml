@@ -1,0 +1,47 @@
+name: Give a player of the cube cubons
+
+# Puts cubons, each good for one drawing pinned for nothing, in a player's
+# pocket, with no build and no deploy; src/cube-backend/scripts/grant-cubon.ts
+# carries the contract. Inputs reach it as environment variables alone, so none
+# of them is ever read by a shell. The run's ID names the cubons, so running it
+# again gives nothing more.
+
+on:
+  workflow_dispatch:
+    inputs:
+      world:
+        description: The world they play in, the live site's or a preview slot's
+        type: choice
+        options: [preview, preview2, preview3, live]
+        default: preview
+      to:
+        description: Who gets them, by the name on their badge or by public ID
+        type: string
+        required: true
+      count:
+        description: How many, 20 at most
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Grant the cubons
+        env:
+          WORLD: ${{ inputs.world }}
+          CUBE_SECRET: ${{ inputs.world == 'live' && secrets.CUBE_SECRET || secrets.CUBE_PREVIEW_SECRET }}
+          TO: ${{ inputs.to }}
+          COUNT: ${{ inputs.count }}
+          RUN: ${{ github.run_id }}
+        run: pnpm grant:cubon
