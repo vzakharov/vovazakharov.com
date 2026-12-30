@@ -116,6 +116,7 @@ export function CubeCanvas({
     denials,
     goOn,
     isFree: free && !paused && !isVeiled,
+    isIndoors: floor !== null,
   });
   const { paper, inventory, viewer, openOffer, sale, cubons } = windows;
   const {
@@ -306,7 +307,7 @@ export function CubeCanvas({
           told={toldCopy}
           {...{ boxes, presses, out }}
         >
-          {isRead && isBare && cubons.line !== null && (
+          {isBare && !paused && cubons.line !== null && (
             <CubonLine {...cubons.line} {...{ denials }} copy={hints.cubon} />
           )}
         </HungLines>

@@ -25,6 +25,7 @@ export type OverWalk = {
   goOn: (start: Start) => void;
   /** Whether the body answers the controls, with nothing in the way of what is brought out. */
   isFree: boolean;
+  isIndoors: boolean;
 };
 
 type Around = OverWalk &
@@ -46,7 +47,14 @@ function tellAll(): void {
  * say of them, and the one a link has brought. `CUBON_KEY` brings one out
  * wherever they stand, the newest first, unless something else holds the body.
  */
-export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
+export function useCubons({
+  hold,
+  goOn,
+  isFree,
+  isIndoors,
+  signIn,
+  signedIn,
+}: Around) {
   const { purse, isCaughtUp } = useTold();
   const cubons = purse?.cubons ?? NONE;
   const kept = useKeptCubons();
@@ -104,7 +112,9 @@ export function useCubons({ hold, goOn, isFree, signIn, signedIn }: Around) {
   };
 
   const said = ((): CubonSaid | null => {
+    // Said wherever they are: a link that gets them nothing leaves whoever is new here on the shore.
     if (why !== null) return { says: 'unclaimed', why };
+    if (!isIndoors) return null;
     if (isOffered) return { says: 'offered' };
     if (news === null || due !== null) return null;
     if (news.sent.length > 0) return { says: 'sent', count: news.sent.length };

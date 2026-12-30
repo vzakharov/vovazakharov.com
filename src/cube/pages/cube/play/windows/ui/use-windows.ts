@@ -22,6 +22,7 @@ export function useWindows({
   isHeld,
   denials,
   isFree,
+  isIndoors,
   goOn,
 }: WindowsProps) {
   const paper = useSheet(hold, isHeld);
@@ -42,6 +43,7 @@ export function useWindows({
   const cubons = useCubons({
     hold,
     goOn,
+    isIndoors,
     isFree: isFree && isUncovered && !isAccountOpen && !isSheetOut,
     signIn: account.open,
     signedIn: account.close,
