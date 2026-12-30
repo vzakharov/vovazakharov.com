@@ -61,26 +61,39 @@ Settled with the operator:
    **E**, or tap it, and that person is heard; the same again turns them off.
 6. **A standard comic book bubble, and a small one**: white, one black outline,
    a stub of a tail curling to the talker. It is about one and a half of their
-   heads wide and never over two, with two lines of signs. It hangs beside the
-   head, its foot level with the crown, so that it covers neither the body nor
-   much of the room, with the loudspeaker small on its far shoulder.
+   heads wide when full and never over two. It hangs beside the head, its foot
+   level with the crown, so that it covers neither the body nor much of the
+   room, with the loudspeaker small on its far shoulder.
 7. **The bubble is a thing in the room, cut out of cardboard.** It faces
    wherever its talker faces, on their right, and turns with them. Whoever they
    talk to reads it squarely. From the side it is the edge of the board, with
    the wave showing between two brown sheets. From behind it is plain brown box,
    ridged and creased, the loudspeaker's disc held on with parcel tape, and no
    sign shows. It shrinks with distance as its talker does.
+8. **What is said is one line, unrolled from the middle of the bubble in a
+   spiral.** New sounds come up in the middle and push the rest along. Each sign
+   stands on the line with its top outwards, so it is upside down along the
+   bottom. The line leaves over the bubble's top, clear of the talker's face,
+   and a sign comes apart into tiny dots only once it is wholly outside.
+9. **Silence is on the line too, as a flat trace.** Between words it is a short
+   dash. After the last word it goes on unrolling and pushes the words out. Once
+   nothing but silence is left, about two and a half seconds later, the bubble
+   pops into scraps of cardboard.
+10. **The bubble starts small and grows as the line fills it**, held by the tip
+    of its tail. Whoever speaks again after a pop starts a new one.
 
-A bubble that size holds about seven signs, which is a second of speech. It is
-there to show that somebody talks and how, not to be read back.
+The bubble is full after about two and a half seconds of talk and then holds
+about twenty-five signs, each on show for nearly three seconds. A lone "hello"
+fills it with silence and pops like any other. It is there to show that somebody
+talks and how, not to be read back.
 
 Two recommendations of mine, taken until you say otherwise:
 
-8. **The choice to hear somebody lasts until it is undone**, over visits and on
-   every device.
-9. **Whoever talks sees whether anyone hears them.** The same loudspeaker stands
-   by their own line of signs, crossed out until somebody near has it on. Nobody
-   is told who.
+11. **The choice to hear somebody lasts until it is undone**, over visits and on
+    every device.
+12. **Whoever talks sees whether anyone hears them.** The same loudspeaker
+    stands by their own line of signs, crossed out until somebody near has it
+    on. Nobody is told who.
 
 And from the cube's own rules:
 
@@ -135,10 +148,17 @@ starts from the next message, so the first word is lost.
   once, as it does badges, and a bubble is a few quads fixed to the talker's
   facing: a printed face, a cardboard back and an edge about two centimetres
   thick. The back and the edge are drawn once, their ridges, crease and tape
-  rolled from the talker's id. Speech uploads nothing to the GPU. It reaches
-  half a metre from the head, so where a wall stands that close on the talker's
-  right it hangs on their left. It fades some seconds after the last sign and
-  hides behind walls like any body.
+  rolled from the talker's id. It reaches half a metre from the head, so where a
+  wall stands that close on the talker's right it hangs on their left. It hides
+  behind walls like any body.
+- **The line on it**: one pure function gives, from the signs and the moment,
+  where each sign stands on the spiral, how far the trace runs, how big the
+  bubble is and when it pops. `moving.js` in the working files draws the film
+  from such a function, and tests hold it: nothing overlaps, nothing comes apart
+  inside, the pop comes when the last sign is out. Each sign is one instance
+  moved along the line and the trace is one ribbon, so speech uploads no
+  textures. Dots and scraps are instances too, a fixed number per bubble. The
+  outline keeps its thickness while the bubble grows.
 - **Your own line of signs** along the bottom of the screen while you hold the
   key.
 - **The key, the touch button and the hint** that names it, and what the page
