@@ -1,0 +1,95 @@
+{
+  "total": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 161703,
+    "cacheReadTokens": 1465786,
+    "outputTokens": 16389,
+    "thinkingTokens": 7485,
+    "responses": 10,
+    "costUsd": 1.9146452
+  },
+  "estimate": {
+    "at": "2026-12-30T21:16:40.788Z",
+    "subjectLine": "docs: answer on per-PR previews and Terraform for our infra",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "weighing Cloudflare's new previews against the slots, sign-in and the Workers' limits, and the case for Terraform, takes someone who has run both"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-30T21:14:20.282Z",
+    "contextTokens": 139079,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48959,
+      "cacheReadTokens": 160893,
+      "outputTokens": 1366,
+      "thinkingTokens": 52,
+      "responses": 2,
+      "costUsd": 0.45118660000000005
+    }
+  },
+  "sessionId": "4feefdc2-f9be-517e-a602-25d1501e77e7",
+  "branch": "claude/inspiring-ptolemy-eu35bb",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "2 devops questions: can we do smth on cloudflare like railway has with pr deployments? any pr can get its own url we can test on. we can start with its launched…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzDbVVowyLXVvm6gjk",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-30T21:13:53.067Z",
+  "lastResponseAt": "2026-12-30T21:16:56.572Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 161703,
+    "cacheReadTokens": 1465786,
+    "outputTokens": 16389,
+    "thinkingTokens": 7485,
+    "responses": 10,
+    "costUsd": 1.9146452
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 21,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 161703,
+      "cacheReadTokens": 1465786,
+      "outputTokens": 16389,
+      "thinkingTokens": 7485,
+      "responses": 10,
+      "costUsd": 1.9146452
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 95,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
