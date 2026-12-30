@@ -42,12 +42,11 @@ import {
 } from '@/cube/features/decor';
 import { sheetIn } from '@/cube/features/happenings';
 
-import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once, steppedTo } from './lib/rehearsal-cues';
 import { entered, entriesOf, newsOf } from './lib/rehearsal-heard';
 import { SECRET } from './lib/rehearsal-page';
 import { eyeBy, eyeOn, nthIn, settingsOf } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
-import { SLOWLY } from './lib/rehearsal-stage';
 import { BODY, drawnOn, FACE } from './lib/rehearsal-strokes';
 import { tended } from './lib/tend-drawing';
 
@@ -110,7 +109,8 @@ const eyeAtSpot = (away: number) =>
     [spot.at.u, spot.hungAt, spot.at.v],
   );
 
-await rehearsed(async ({ hurry, player, worldNow }) => {
+await rehearsed(async (rig) => {
+  const { hurry, player, worldNow } = rig;
   await hurry(FROM, 1);
   const page = await player();
   const shoot = async (what: string, by = page): Promise<void> =>
@@ -129,19 +129,17 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
         }),
       missing,
     );
+  const isSheetUp = async (): Promise<boolean> =>
+    isSo(
+      page,
+      `(() => {
+        const ink = document.querySelector('dialog[open] canvas');
+        return ink !== null && getComputedStyle(ink).visibility === 'visible';
+      })()`,
+    );
   /** Resolves once the sheet is up in the player's hands, to be drawn on. */
   const sheetIsUp = async (): Promise<void> => {
-    await once(
-      async () =>
-        isSo(
-          page,
-          `(() => {
-            const ink = document.querySelector('dialog[open] canvas');
-            return ink !== null && getComputedStyle(ink).visibility === 'visible';
-          })()`,
-        ),
-      'The sheet never came up',
-    );
+    await once(isSheetUp, 'The sheet never came up');
     assert.ok(
       await isSo(
         page,
@@ -273,15 +271,16 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sized(false);
 
   // In the stall, by the place for it, a press brings out the sheet with the
-  // price under it, and the tax for turning up there from the lab, which waits
-  // on a slow clock.
+  // price under it, and the tax for turning up there from the lab, which falls
+  // due by a clock that goes only while the hands move.
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), 0);
   await page.standAt(eyeAtSpot(0.2));
   await reads('to pin');
   await page.drawn(2);
   await shoot('the-place');
   await page.press('KeyE');
+  await steppedTo(rig, page, isSheetUp, 'The sheet never came to be pinned');
   await sheetIsUp();
   const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
@@ -292,7 +291,9 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await page.drawn(2);
   await shoot('to-be-pinned');
   await page.evaluate(`${pinning}.click()`, z.unknown());
-  await once(
+  await steppedTo(
+    rig,
+    page,
     async () => (await newsOf(page, 'taxed')).length === 1,
     'Pinning never took the tax',
   );
