@@ -43,7 +43,7 @@ export type Coin = z.infer<typeof coinSchema>;
 /** How many presses one message carries: about half of `SOCKET_LIMITS.characters`, as people press. */
 export const MOST_AT_ONCE = 4096;
 
-/** What a press is less than, as the arcade packs it: one over three hundred hours after the last is not told of. */
+/** What a press is less than, as the arcade packs it: some six hundred hours after the last. It keeps a message within `SOCKET_LIMITS.characters`. */
 export const PRESS_BELOW = 2 ** 31;
 
 /**
@@ -75,9 +75,9 @@ export type Seating = z.infer<typeof seatingSchema>;
 
 /**
  * What a page is told of the machines in the rooms it watches: one is `taken`,
- * with no play on it to be shown; or a play begins there with a `coin`, and goes on by
- * each `press`; or it is `free`, or out of sight. `refused` answers a page that
- * may not take one, and that page alone.
+ * with no play on it to be shown; or a play begins there with a `coin`, and
+ * goes on by each `press`; or it is `free`, or out of sight. `refused` answers
+ * a page that may not take one, and that page alone.
  */
 export const seatedSchema = z.discriminatedUnion('seat', [
   atMachineSchema.extend({ seat: z.literal('taken') }),

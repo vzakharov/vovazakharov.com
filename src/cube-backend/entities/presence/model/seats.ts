@@ -17,7 +17,7 @@ import { floorOf, type Rooms, type Send } from './rooms';
 /** The most presses a play is kept with, to tell it over again: an hour's, at nine a second. */
 export const MOST_KEPT = 1 << 15;
 
-/** What runs a play along with its player, of which the seats know only when. */
+/** What runs a play along with its player. */
 export type Following = {
   /** Takes in what was pressed since the last of it. */
   press: (pressed: Pressed) => void;
