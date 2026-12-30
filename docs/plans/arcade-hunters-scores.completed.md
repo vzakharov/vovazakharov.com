@@ -48,8 +48,8 @@ every foe that is after something else:
   straight in for some more. A pack whose first does not go straight for its
   prey always has them, so that whoever keeps still is caught.
 
-The card tells of a pack in waves, since a player can use them. The engine
-(`engine/drive/`) sends each to its side:
+The card tells of a pack in waves where all of it holds back, since a player can
+use that. The engine (`engine/drive/`) sends each to its side:
 
 - **By the ways that are open.** Where walls are between, the way is by
   `stepsTo`'s counts rather than as the crow flies, for cells and for those who

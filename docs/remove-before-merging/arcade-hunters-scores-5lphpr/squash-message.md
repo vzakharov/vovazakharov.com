@@ -7,9 +7,9 @@ side of its own, as the ghosts of Pac-Man do. The sides are rolled for
 each game rather than fixed: at the player, ahead, behind, from the
 flank, across from the first hunter or from a corner, with how far off
 they are, how near a hunter pounces, and whether the pack comes in
-waves, which the game's card then says. Hunters go round walls by the
-open ways, and two of a kind no longer settle in one spot, whomever they
-chase.
+waves; the game's card says so where the whole pack holds back. Hunters
+go round walls by the open ways, and two of a kind no longer settle in
+one spot, whomever they chase.
 
 Old sentences play otherwise for it, so the language is at version 2.0
 and score tables start afresh. The one table there was, of two scores,
