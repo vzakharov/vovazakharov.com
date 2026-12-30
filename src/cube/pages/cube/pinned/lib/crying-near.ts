@@ -8,12 +8,13 @@ import {
   roomKey,
   type Setting,
 } from '@/cube/entities/world';
+import { madeOf } from '@/cube/features/creatures';
 import {
   type PacedRoom,
   pinSpotIn,
   restroomClockIn,
 } from '@/cube/features/decor';
-import { type FromRoom, madeOf } from '@/cube/features/happenings';
+import type { FromRoom } from '@/cube/features/happenings';
 import { LAWS } from '@/cube/features/sound';
 
 import { around } from '../../others';

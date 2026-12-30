@@ -1,7 +1,8 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { InSetting } from '@/cube/entities/world';
+import type { Outing } from '@/cube/features/creatures';
 import type { PinSpot } from '@/cube/features/decor';
-import type { Happening, Outing } from '@/cube/features/happenings';
+import type { Happening } from '@/cube/features/happenings';
 
 /** A restroom as it stands, and the spot in it a sheet hangs at. */
 export type SheetThere = InSetting & { spot: PinSpot };

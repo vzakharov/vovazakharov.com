@@ -1,5 +1,5 @@
 import type { Drawing } from '@/cube/shared/backend-protocol';
-import type { OffPaper } from '@/cube/features/happenings';
+import type { OffPaper } from '@/cube/features/creatures';
 
 import { firstOf, type Twitch, UNSTIRRED } from './twitch';
 

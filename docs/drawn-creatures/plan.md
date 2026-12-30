@@ -8,16 +8,10 @@ to follow it, by hand or on a nightly schedule, writes the creature for each new
 drawing and brings them all to one pull request, to be played on a preview and
 then merged.
 
-<<<<<<< HEAD
 The clocks, the twitching and the cries are on the site. The runbook,
-`src/cube/features/happenings/creatures/RUNBOOK.md`, has had its first run, on
+`src/cube/features/creatures/RUNBOOK.md`, has had its first run, on
 the drawings of `preview`: its creatures are on the branch `creatures`, to be
 played and merged or not.
-=======
-The clocks, the twitching and the cries are on the site, and the runbook is
-drafted: `src/cube/features/creatures/RUNBOOK.md`. Trying it out, and
-the creatures, are what is left.
->>>>>>> origin/main
 
 ## The ask, verbatim
 

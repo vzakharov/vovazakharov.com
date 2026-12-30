@@ -5,8 +5,9 @@ import { clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Vec3 } from '@/cube/entities/world';
+import { CLIMBS } from '@/cube/features/creatures';
 import type { PinSpot } from '@/cube/features/decor';
-import { CLIMBS, NOTHING, shown } from '@/cube/features/happenings';
+import { NOTHING, shown } from '@/cube/features/happenings';
 
 import type { CreatureAct } from '../../scene';
 import { bodyQuads, FULL_SIZE, SHEET_FOOT } from './body';

@@ -19,8 +19,8 @@ import {
   type Vec3,
   WALL_HALF,
 } from '@/cube/entities/world';
+import { CREATURES } from '@/cube/features/creatures';
 import { furnish, pinSpotIn } from '@/cube/features/decor';
-import { CREATURES } from '@/cube/features/happenings';
 
 import type { NightScene } from '../../scene';
 import { stanceOn } from './ground';

@@ -16,19 +16,6 @@ export {
   someoneAt,
   type WithBeing,
 } from './being';
-<<<<<<< HEAD
-export {
-  CLIMBS,
-  type Creature,
-  CREATURES,
-  madeOf,
-  type OfCreature,
-  type OffPaper,
-  type Outing,
-  outingOf,
-} from './creatures';
-=======
->>>>>>> origin/main
 export {
   type Afoot,
   type Gait,

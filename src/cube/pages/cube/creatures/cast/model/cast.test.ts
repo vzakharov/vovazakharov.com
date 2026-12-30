@@ -14,8 +14,9 @@ import {
   traits,
   whenItSays,
 } from '@/cube/entities/world';
+import { type Creature, CREATURES } from '@/cube/features/creatures';
 import { pinSpotIn, restroomClockIn } from '@/cube/features/decor';
-import { type Creature, CREATURES, NOTHING } from '@/cube/features/happenings';
+import { NOTHING } from '@/cube/features/happenings';
 
 import { creaturesOut } from './cast';
 

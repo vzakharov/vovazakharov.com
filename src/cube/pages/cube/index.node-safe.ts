@@ -18,12 +18,7 @@ export {
 } from './lens';
 export { centreOf, seatAt, takenFrom } from './machines';
 export { dyingAt, eyeOf, stagedDeath } from './others';
-<<<<<<< HEAD
-export { drawInk, type DrawnThere, drawSheet, type WithDrawing } from './paper';
-export { cryAt, firstOf, sheetId, STIRS_BEFORE, worldWith } from './pinned';
-=======
-export { cryAt, firstOf, sheetId } from './pinned';
->>>>>>> origin/main
+export { cryAt, firstOf, sheetId, worldWith } from './pinned';
 export {
   type CubePlayHook,
   type InsideSet,
