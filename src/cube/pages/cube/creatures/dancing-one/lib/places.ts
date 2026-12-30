@@ -2,6 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
+import { yawBetween } from '@/cube/shared/lib/turn';
+
 import { onBody } from './body';
 import {
   floorOf,
@@ -12,7 +14,7 @@ import {
   taps,
   TO_DOOR,
 } from './numbers';
-import { bodyOn, type Feet, feetOn, moved, yawBetween } from './pose';
+import { bodyOn, type Feet, feetOn, moved } from './pose';
 import {
   dancing,
   during,

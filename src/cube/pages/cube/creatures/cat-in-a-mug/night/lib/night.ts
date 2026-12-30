@@ -6,6 +6,7 @@ import type { Placed } from '@/scene/shared/lib/plane';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import { mixing } from '@/cube/shared/lib/mixing';
 import { nearestTurn } from '@/cube/shared/lib/turn';
 import type { Heading, InRoom } from '@/cube/entities/world';
 
@@ -318,6 +319,8 @@ export function nightOf(night: number, lasts: number): Stretch[] {
   }).plan;
 }
 
+const standingBetween = mixing(['u', 'v', 'yaw'], lerp);
+
 /** Where it stands at `t` of a walk, how far it has come, and how much of the walk's own speed it is at. */
 export function strolled(
   { path, from, to }: Stretch & { does: 'walk' },
@@ -327,9 +330,7 @@ export function strolled(
   const share = clamp01((t - from) / (to - from));
   const eased = smooth(share);
   return {
-    u: lerp(a.u, b.u, eased),
-    v: lerp(a.v, b.v, eased),
-    yaw: lerp(a.yaw, b.yaw, eased),
+    ...standingBetween(a, b, eased),
     gone: eased * Math.hypot(b.u - a.u, b.v - a.v),
     turned: eased * Math.abs(b.yaw - a.yaw),
     pace: 4 * share * (1 - share),

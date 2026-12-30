@@ -7,7 +7,7 @@ import {
   CLEANS_FOR,
   POSES_FOR,
 } from '@/cube/shared/backend-protocol';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { shortTurn, yawBetween } from '@/cube/shared/lib/turn';
 import {
   blended,
   type InRoomOf,
@@ -255,7 +255,7 @@ function stoodAt(someone: Someone, being: Being, epochMs: number, age: number) {
   }
   return {
     feet: blended(feet, poses.feet, share),
-    yaw: share === 1 ? poses.yaw : yaw + share * shortTurn(poses.yaw - yaw),
+    yaw: share === 1 ? poses.yaw : yawBetween(yaw, poses.yaw, share),
     stance: eased(stance, poses.stance, share),
     share,
   };

@@ -1,5 +1,6 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
+import { mixing } from '@/cube/shared/lib/mixing';
 import { nearestTurn } from '@/cube/shared/lib/turn';
 import {
   blended,
@@ -150,6 +151,8 @@ export const track = (stances: readonly Stance[]): Track => ({
     .reduce((sum, to, nth) => sum + stepOf(stances[nth] ?? to, to), 0),
 });
 
+const stanceBetween = mixing(['east', 'south', 'yaw'], lerp);
+
 /** Where on `track` it is `gone` along it, held to its ends. */
 export function stanceOn({ stances }: Track, gone: number): Stance {
   let left = gone;
@@ -158,12 +161,7 @@ export function stanceOn({ stances }: Track, gone: number): Stance {
   for (const to of stances.slice(1)) {
     const long = stepOf(from, to);
     if (left < long) {
-      const share = Math.max(0, left) / long;
-      return {
-        east: lerp(from.east, to.east, share),
-        south: lerp(from.south, to.south, share),
-        yaw: lerp(from.yaw, to.yaw, share),
-      };
+      return stanceBetween(from, to, Math.max(0, left) / long);
     }
     left -= long;
     from = to;

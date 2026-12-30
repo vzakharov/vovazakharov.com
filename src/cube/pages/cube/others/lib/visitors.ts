@@ -11,7 +11,8 @@ import {
   type Presence,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { mixing } from '@/cube/shared/lib/mixing';
+import { yawBetween } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
@@ -110,16 +111,14 @@ export type Track = Badged & {
 /** What comes with a move: the footfall it made, counted, the being it is, and the badge it wears. */
 type Moving = WithBeing & Badged & { step?: Presence['step'] };
 
+const visitorBetween = mixing(['u', 'v', 'eyeAbove', 'scale'], lerp);
+
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
   if (share === 1) return to;
   return {
-    ...to,
-    u: lerp(from.u, to.u, share),
-    v: lerp(from.v, to.v, share),
-    yaw: from.yaw + share * shortTurn(to.yaw - from.yaw),
-    eyeAbove: lerp(from.eyeAbove, to.eyeAbove, share),
-    scale: lerp(from.scale, to.scale, share),
+    ...visitorBetween(from, to, share),
+    yaw: yawBetween(from.yaw, to.yaw, share),
   };
 }
 

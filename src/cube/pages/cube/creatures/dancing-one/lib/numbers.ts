@@ -1,5 +1,6 @@
 import { clamp01, lerp, smoothstep } from '@/scene/shared/lib/ease';
 
+import { yawBetween } from '@/cube/shared/lib/turn';
 import type { Vec3 } from '@/cube/entities/world';
 
 import {
@@ -10,7 +11,6 @@ import {
   feetOn,
   moved,
   type Pair,
-  yawBetween,
 } from './pose';
 import {
   dancing,

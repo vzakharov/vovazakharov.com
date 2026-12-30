@@ -1,36 +1,42 @@
 import { clamp01, smooth } from '@/scene/shared/lib/ease';
 
+import { mixing } from '@/cube/shared/lib/mixing';
 import { blended, type Vec3 } from '@/cube/entities/world';
+
+/** What there is of the cat and its mug to hold, three numbers each. */
+const PARTS = [
+  /** The mug bowed forward, rocked to its right and twisted, in radians. */
+  'lean',
+  /** The mug raised on its legs, sat down (0 to 1), and its legs set apart. */
+  'stance',
+  /** How far the cat's head is from where it is drawn. */
+  'head',
+  /** The head bowed, turned to the right and rocked to the right, in radians. */
+  'nod',
+  /** The small ear and the big, from -1 laid back by way of 0 as drawn to 1 pricked, and how far the big one is pulled out. */
+  'ears',
+  /** How open the eyes are, and where they look: to the right, and up. */
+  'eyes',
+  /** The mug's arm, its handle: its `lower` and `upper` corner, its hand, and the way the thumb points. */
+  'lower',
+  'upper',
+  'hand',
+  'thumb',
+  /** The cat's arm: its bend, and its paw. */
+  'bend',
+  'paw',
+  /** How big its fur stands (1 as drawn), how thin the mug holds its breath (1 not at all), and what the mug's hand keeps to: 0 nothing, 1 the cat's head, 2 the very tip of its big ear. */
+  'puff',
+] as const;
 
 /**
  * How the cat and its mug hold themselves, every place in the drawing's own
  * pixels, x forward out of the picture, y up from the soles and z to their
- * right, which is the picture's left. Whatever changes is three numbers.
+ * right, which is the picture's left.
  */
-export type Stance = {
-  /** The mug bowed forward, rocked to its right and twisted, in radians. */
-  lean: Vec3;
-  /** The mug raised on its legs, sat down (0 to 1), and its legs set apart. */
-  stance: Vec3;
-  /** How far the cat's head is from where it is drawn. */
-  head: Vec3;
-  /** The head bowed, turned to the right and rocked to the right, in radians. */
-  nod: Vec3;
-  /** The small ear and the big, from -1 laid back by way of 0 as drawn to 1 pricked, and how far the big one is pulled out. */
-  ears: Vec3;
-  /** How open the eyes are, and where they look: to the right, and up. */
-  eyes: Vec3;
-  /** The mug's arm, its handle: its `lower` and `upper` corner, its hand, and the way the thumb points. */
-  lower: Vec3;
-  upper: Vec3;
-  hand: Vec3;
-  thumb: Vec3;
-  /** The cat's arm: its bend, and its paw. */
-  bend: Vec3;
-  paw: Vec3;
-  /** How big its fur stands (1 as drawn), how thin the mug holds its breath (1 not at all), and what the mug's hand keeps to: 0 nothing, 1 the cat's head, 2 the very tip of its big ear. */
-  puff: Vec3;
-};
+export type Stance = Record<(typeof PARTS)[number], Vec3>;
+
+const stanceBetween = mixing(PARTS, blended);
 
 /** As they are drawn, the mug's hand to the cat's big ear and the cat's paw on the mug's belly. */
 export const AS_DRAWN: Stance = {
@@ -60,22 +66,7 @@ export function gestured(
   let now = pose;
   for (const [share, gesture] of gestures) {
     if (share <= 0) continue;
-    const over = { ...now, ...gesture };
-    now = {
-      lean: blended(now.lean, over.lean, share),
-      stance: blended(now.stance, over.stance, share),
-      head: blended(now.head, over.head, share),
-      nod: blended(now.nod, over.nod, share),
-      ears: blended(now.ears, over.ears, share),
-      eyes: blended(now.eyes, over.eyes, share),
-      lower: blended(now.lower, over.lower, share),
-      upper: blended(now.upper, over.upper, share),
-      hand: blended(now.hand, over.hand, share),
-      thumb: blended(now.thumb, over.thumb, share),
-      bend: blended(now.bend, over.bend, share),
-      paw: blended(now.paw, over.paw, share),
-      puff: blended(now.puff, over.puff, share),
-    };
+    now = stanceBetween(now, { ...now, ...gesture }, share);
   }
   return now;
 }

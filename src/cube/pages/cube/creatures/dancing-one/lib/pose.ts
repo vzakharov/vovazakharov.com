@@ -1,6 +1,7 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { mixing } from '@/cube/shared/lib/mixing';
+import { yawBetween } from '@/cube/shared/lib/turn';
 import type { Vec3 } from '@/cube/entities/world';
 import { about, heading, turned } from '@/cube/features/happenings';
 
@@ -87,33 +88,18 @@ export const feetOn = (mark: Mark, held: Partial<Feet> = {}): Feet => ({
   ...held,
 });
 
-/** The angle `share` of the way from `a` to `b`, the shorter way round. */
-export const yawBetween = (a: number, b: number, share: number): number =>
-  a + share * shortTurn(b - a);
+const ON_FEET = [...STANCE, ...LIMBS];
+const bodyMixed = mixing([...ON_FEET, ...BEARING], lerp);
+const feetMixed = mixing([...ON_FEET, ...CARRIAGE], lerp);
 
-const mixed = <Part extends string>(
-  parts: readonly Part[],
-  a: Readonly<Record<Part, number>>,
-  b: Readonly<Record<Part, number>>,
-  share: number,
-): Record<Part, number> => {
-  const out: Record<Part, number> = { ...a };
-  for (const part of parts) {
-    out[part] =
-      part === 'yaw'
-        ? yawBetween(a[part], b[part], share)
-        : lerp(a[part], b[part], share);
-  }
-  return out;
-};
-
-const BODY = [...STANCE, ...LIMBS, ...BEARING];
-const FEET = [...STANCE, ...LIMBS, ...CARRIAGE];
-
-export const bodyBetween = (a: Body, b: Body, share: number): Body =>
-  mixed(BODY, a, b, share);
-export const feetBetween = (a: Feet, b: Feet, share: number): Feet =>
-  mixed(FEET, a, b, share);
+export const bodyBetween = (a: Body, b: Body, share: number): Body => ({
+  ...bodyMixed(a, b, share),
+  yaw: yawBetween(a.yaw, b.yaw, share),
+});
+export const feetBetween = (a: Feet, b: Feet, share: number): Feet => ({
+  ...feetMixed(a, b, share),
+  yaw: yawBetween(a.yaw, b.yaw, share),
+});
 
 /** `held` with `parts` added to its limbs. */
 export const moved = <Held extends Limbs>(
