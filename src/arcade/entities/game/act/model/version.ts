@@ -4,11 +4,13 @@
  *
  * - `minor` grows when every sentence said before still gives the same game to
  *   the bit, whatever else changed: there are new words; or a machine comes to
- *   hold another game, by other odds or another critic, or to say other words
- *   of the same one.
+ *   hold another game, by other odds or another critic. Every browser then
+ *   looks for its machines' games again.
  * - `major` grows, and `minor` begins again at 0, when a sentence said before
  *   plays otherwise or cannot be read.
  *
+ * What a machine's card says asks for neither: it is written anew on each visit.
+ *
  * `version.test.ts` tells whether the sentences ask for either.
  */
-export const LANGUAGE_VERSION = { major: 1, minor: 2 };
+export const LANGUAGE_VERSION = { major: 1, minor: 1 };

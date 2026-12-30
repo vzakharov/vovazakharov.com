@@ -14,9 +14,9 @@ the whole of such a board at once. Its card says that there is more
 than one sees, where it has room to.
 
 The rules still go by the count of cells, so every game and every
-recorded score stays as it is. LANGUAGE_VERSION goes to 1.2, since some
-cards say other words; browsers look for the machines' games once more
-and find the same ones.
+recorded score stays as it is. LANGUAGE_VERSION stays too: what a card
+says no longer asks for a new one, since a browser writes the cards anew
+on each visit and keeps only the games it has found.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
