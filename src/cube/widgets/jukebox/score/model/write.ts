@@ -9,13 +9,12 @@ import {
   type Theme,
 } from '@/arcade/entities/theme';
 
+import type { Part } from '../../band';
+import { type Groove, GROOVES } from '../../grooves';
 import {
-  type Groove,
-  GROOVES,
   HARMONIES,
   type Harmony,
   metreOf,
-  type Part,
   type Section,
   type Song,
 } from '../../songs';

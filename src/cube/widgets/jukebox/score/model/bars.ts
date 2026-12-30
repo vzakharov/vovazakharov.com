@@ -1,8 +1,8 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Scaled, Span } from '@/arcade/entities/theme';
 
-import type { InstrumentName, Piece } from '../../band';
-import type { FromBar, Paced, Part } from '../../songs';
+import type { InstrumentName, Part, Piece } from '../../band';
+import type { FromBar, Paced } from '../../songs';
 import { DESK, KIT, type Placed } from '../config/desk';
 
 /** Something a band plays, at a second of its song. */

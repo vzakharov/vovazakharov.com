@@ -1,7 +1,6 @@
 import type { Loud } from '@/sound/shared/signal';
 
-import type { InstrumentName, Piece } from '../../band';
-import type { Part } from '../../songs';
+import type { InstrumentName, Part, Piece } from '../../band';
 
 /** How loud somebody is on the desk, and where between the ears, from -1 to 1. */
 export type Placed = Loud & { rightwards: number };

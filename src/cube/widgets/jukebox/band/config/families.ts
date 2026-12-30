@@ -1,4 +1,4 @@
-import type { InstrumentName } from '../../band';
+import type { InstrumentName } from '../lib/sampled';
 
 /** What there is to play in a band, drums aside. */
 export type Part = 'bass' | 'comp' | 'lead' | 'second' | 'answer' | 'pad';

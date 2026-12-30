@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { stepsOf } from '@/arcade/entities/theme';
 
-import { FAMILIES } from '../config/bands';
-import { type Groove, GROOVES } from '../config/grooves';
+import { FAMILIES } from '../../band';
+import { type Groove, GROOVES } from '../../grooves';
 import { beatsOf } from './beats';
 import { metreOf, songsOf } from './song';
 

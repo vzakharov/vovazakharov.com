@@ -1,7 +1,7 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
 import { PIECES } from '../../band';
-import type { Drumming } from '../../songs';
+import type { Drumming } from '../../grooves';
 import type { Pen } from './bars';
 
 /** What a letter of a rhythm asks for: how hard, and how many times over. */

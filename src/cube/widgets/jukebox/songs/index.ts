@@ -4,8 +4,6 @@
  * Their notes are `score`'s.
  */
 
-export type { Part } from './config/bands';
-export { type Drumming, type Groove, GROOVES } from './config/grooves';
 export {
   CHORD_COLOURS,
   type ChordColour,

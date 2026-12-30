@@ -1,11 +1,16 @@
 import { DRUMS, type Piece } from '../config/drums';
-import { type InstrumentName, INSTRUMENTS } from '../config/instruments';
+import { PLUCKED } from '../config/plucked';
+import { STRUCK_AND_HELD } from '../config/struck-and-held';
 import { evened } from './bodies';
 import { drumBeat, type Tuning } from './drum';
 import { heldNote } from './held';
 import type { Voice } from './kinds';
 import { pluckedNote } from './plucked';
 import { struckNote } from './struck';
+
+/** What a player of the band may have in their hands. */
+const INSTRUMENTS = { ...STRUCK_AND_HELD, ...PLUCKED } as const;
+export type InstrumentName = keyof typeof INSTRUMENTS;
 
 /** Seconds of a held note that are made: one longer than that is taken up again. */
 export const HELD_FOR = 4;

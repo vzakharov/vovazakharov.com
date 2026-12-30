@@ -2,6 +2,14 @@ import { levelled } from '@/sound/shared/signal';
 
 import type { Ringing } from './kinds';
 
+/** The box of a violin, however it is played. */
+export const FIDDLE = [
+  [290, 0.8, 80],
+  [480, 1, 120],
+  [1100, 0.7, 400],
+  [2600, 1.1, 700],
+] as const satisfies readonly Ringing[];
+
 /** How much a body adds to what sounds in it at `hertz`. */
 export function bodyAt(body: readonly Ringing[], hertz: number): number {
   let gain = 1;

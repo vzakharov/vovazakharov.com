@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 
 import { METRES, stepsOf } from '@/arcade/entities/theme';
 
-import { type Groove, GROOVES } from './grooves';
+import type { Groove } from './groove';
+import { GROOVES } from './grooves';
 
 describe('GROOVES', () => {
   for (const [name, groove] of Object.entries<Groove>(GROOVES)) {

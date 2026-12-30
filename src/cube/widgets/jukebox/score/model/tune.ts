@@ -6,7 +6,7 @@ import {
   type Scale,
 } from '@/arcade/entities/theme';
 
-import type { Part } from '../../songs';
+import type { Part } from '../../band';
 import { SINGS_UP } from '../config/desk';
 import type { Bars, Forced, Handed, Pen } from './bars';
 

@@ -10,16 +10,17 @@ import {
   stepsOf,
 } from '@/arcade/entities/theme';
 
-import type { InstrumentName, Tuning } from '../../band';
 import {
   FAMILIES,
   type FamilyName,
+  type InstrumentName,
   type Part,
   type Touch,
   TOUCHES,
-} from '../config/bands';
+  type Tuning,
+} from '../../band';
+import { type Groove, type GrooveName, GROOVES } from '../../grooves';
 import { FORMS, type Stretch, type Telling } from '../config/forms';
-import { type Groove, type GrooveName, GROOVES } from '../config/grooves';
 import {
   type ChordColour,
   HARMONIES,
