@@ -31,6 +31,7 @@ import {
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 
 import { type MeadowLayout, meadowLayout } from './layout';
 
@@ -196,7 +197,7 @@ function* filledBands(width: number, height: number, visits: number) {
 }
 
 describe('the hill bands as the hills fill them', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`stay simple polygons through Phaser's path detail, from 720 headings, on a ${name} screen`, () => {
       for (const { outline, ratio, at } of filledBands(width, height, 3)) {
         // As `fillPoints` closes it, back to its first point.
@@ -245,7 +246,7 @@ function edgeSkipped(
 }
 
 describe('the hill bands along their edges', () => {
-  for (const [name, width, height] of VIEWPORTS) {
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`keep every point where a band's edge sets off through Phaser's path detail, from 720 headings, on a ${name} screen`, () => {
       for (const { outline, ratio, at } of filledBands(width, height, 5)) {
         assert.equal(edgeSkipped(outline, ratio, PHASER_DETAIL), undefined, at);

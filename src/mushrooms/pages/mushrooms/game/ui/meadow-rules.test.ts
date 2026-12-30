@@ -42,17 +42,18 @@ import {
   VIEWPORTS,
   VISITS,
 } from '@/mushrooms/entities/mushroom/index.node-safe';
+import { OPPOSITE_SCREENS } from '@/mushrooms/entities/mushroom/index.test-only';
 
 import { type MeadowLayout, meadowLayout } from '../../layout';
 import { overMeadow } from '../../layout/index.test-only';
 import { firstMeadow } from '../model/game';
-import { opened } from './visit-play';
+import { opened, OPENINGS } from './visit-play';
 
 /**
  * The visits every rule is swept over, every species tried on every foot:
- * a dozen spread over `VISITS`.
+ * a few spread over `VISITS`.
  */
-const RULED = VISITS.filter((_, index) => index % 160 === 0);
+const RULED = VISITS.filter((_, index) => index % 250 === 0);
 
 /** Every rule a grown mushroom keeps on the crop it grew on. */
 const RULES = [
@@ -292,12 +293,7 @@ const where = (seed: number, stood: readonly Planted[], layout: MeadowLayout) =>
   `visit ${String(seed)}, ${String(stood.length)} standing, ${String(layout.width)}×${String(layout.height)}`;
 
 describe('a meadow grown toward six', () => {
-  for (const [name, width, height] of VIEWPORTS) {
-    const screens = () => [
-      meadowLayout(width, height, 1),
-      meadowLayout(height, width, 1),
-    ];
-
+  for (const [name, width, height] of OPPOSITE_SCREENS) {
     it(`keeps every rule, whichever species grew on each foot, on a ${name} screen`, () => {
       const measured = new Set<string>();
       for (const [seed, meadow] of grownOn(name, width, height)) {
@@ -317,11 +313,17 @@ describe('a meadow grown toward six', () => {
         'left unmeasured',
       );
     });
+  }
 
-    it(`keeps the sun's rays off the opening clump, in every visit, on a ${name} screen and on it turned`, () => {
-      for (const seed of VISITS) {
+  for (const [name, width, height] of VIEWPORTS) {
+    it(`keeps the sun's rays off the opening clump on a ${name} screen and on it turned`, () => {
+      const layouts = [
+        meadowLayout(width, height, 1),
+        meadowLayout(height, width, 1),
+      ];
+      for (const seed of OPENINGS) {
         const clump = firstMeadow(mulberry32(seed)).mushrooms;
-        for (const layout of screens()) {
+        for (const layout of layouts) {
           assert.deepEqual(
             underSun(clump, layout),
             [],

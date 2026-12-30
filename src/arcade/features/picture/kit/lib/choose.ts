@@ -1,5 +1,5 @@
 import type { Rolls } from '@/arcade/shared/rolls';
-import { type Design, isVast, turnsItself } from '@/arcade/entities/game';
+import { type Design, isSeenInPart, turnsItself } from '@/arcade/entities/game';
 
 import type { ChipName } from '../../hardware';
 
@@ -56,7 +56,7 @@ const viewsAlong = ({ laws, control }: Design): Weighed<Vantage> => {
 /** What suits `design`: a view must leave the stick meaning what it says. */
 function viewsOf(design: Design): Weighed<Vantage> {
   const { laws, control, board } = design;
-  if (isVast(board)) return viewsAlong(design);
+  if (isSeenInPart(board)) return viewsAlong(design);
   const isFlat = laws.pull === 'none' && laws.turnsEvery === 0;
   const isRound = laws.edges === 'tube' || laws.edges === 'wrap';
   const turnsBody = turnsItself(control);
@@ -130,6 +130,6 @@ export function chosen(design: Design, rolls: Rolls, fixed: Fixed): Chosen {
   const chips = chipsOf(design, thrown);
   const chip = fixed.chip ?? rolls.weighed('chip', chips);
   const isAble = chips.some(([one, weight]) => one === chip && weight > 0);
-  const usual = isVast(design.board) ? 'near' : 'above';
+  const usual = isSeenInPart(design.board) ? 'near' : 'above';
   return { chip, view: isAble ? thrown : (fixed.view ?? usual) };
 }
