@@ -273,8 +273,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await sized(false);
 
   // In the stall, by the place for it, a press brings out the sheet with the
-  // price under it, and the tax for turning up there from the lab, which waits
-  // on a slow clock.
+  // price under it. The tax for turning up there from the lab waits on a slow
+  // clock, and beside such a price it is neither shown nor taken.
   await page.standAt(eyeBy(pen.room, pen.found.at, AT_HAND));
   await hurry(worldNow(), SLOWLY);
   await page.standAt(eyeAtSpot(0.2));
@@ -286,8 +286,8 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   const pinning = `[...document.querySelectorAll('dialog[open] button')].find(({ textContent }) => textContent.includes('for good'))`;
   await once(
     async () =>
-      isSo(page, `${pinning}?.textContent.includes('+ tax') === true`),
-    'No tax was shown on the button that pins',
+      isSo(page, `${pinning}?.textContent.includes('+ tax') === false`),
+    'The button that pins never came up without a tax',
   );
   await page.drawn(2);
   await shoot('to-be-pinned');
@@ -309,9 +309,10 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   );
   await answer('Give it away');
   await once(
-    async () => (await newsOf(page, 'taxed')).length === 1,
-    'Pinning never took the tax',
+    async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,
+    'Pinning never had the tax let go of',
   );
+  assert.deepEqual(await newsOf(page, 'taxed'), []);
   await hurry(worldNow(), 1);
   await sheetIsAway();
   await page.drawn(4);

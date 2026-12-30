@@ -5,6 +5,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
+  isTaxWaived,
   type Levy,
   parent,
   type Room,
@@ -153,7 +154,8 @@ const goingBack =
 
 /**
  * What `readied` has of `order`, and the way back. Whoever has done anything
- * else where they turned up has come to stay, and pays for it at once.
+ * else where they turned up has come to stay, and pays for it at once, unless
+ * what they did cost them so much that the tax `isTaxWaived`.
  */
 export async function readiedWhere(
   order: Errand,
@@ -162,8 +164,13 @@ export async function readiedWhere(
   if (order.do === 'back') return goingBack(floor);
   const ready = await readied(order, floor);
   return (orderer) => {
+    const { account, epochMs } = orderer;
+    const balance = (): number => floor.ledger.pocketOf(account).balance;
+    const had = balance();
     const denied = ready(orderer);
-    if (denied === null) settled(floor, orderer.account, orderer.epochMs);
-    return denied;
+    if (denied !== null) return denied;
+    if (isTaxWaived(had - balance())) forgiven(floor, account);
+    else settled(floor, account, epochMs);
+    return null;
   };
 }

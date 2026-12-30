@@ -162,6 +162,7 @@ export {
   type Gifted,
   inkOf,
   isOpenable,
+  isTaxWaived,
   type Left,
   type Levy,
   looseKey,
