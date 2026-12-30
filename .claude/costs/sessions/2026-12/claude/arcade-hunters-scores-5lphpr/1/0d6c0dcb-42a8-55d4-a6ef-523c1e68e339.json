@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 259,
+    "inputTokens": 262,
     "cacheWrite5mTokens": 516262,
-    "cacheWrite1hTokens": 774948,
-    "cacheReadTokens": 26835705,
-    "outputTokens": 138964,
-    "thinkingTokens": 50978,
-    "responses": 136,
-    "costUsd": 16.524187269999988
+    "cacheWrite1hTokens": 787273,
+    "cacheReadTokens": 27411452,
+    "outputTokens": 141247,
+    "thinkingTokens": 51168,
+    "responses": 138,
+    "costUsd": 16.78360866999999
   },
   "estimate": {
-    "at": "2026-12-30T04:24:54.665Z",
-    "subjectLine": "feat: show long, thin arcade boards close up; merge the board-size fix",
+    "at": "2026-12-30T05:27:00.600Z",
+    "subjectLine": "feat: arcade hunters that spread out, long boards close up, own scores",
     "parts": [
       {
         "hours": 2.0,
@@ -20,10 +20,22 @@
         "comment": "Which boards are followed by the camera is a view and layout call: it takes knowing every reader of the board's size and judging the result on real machines, on several kinds of screen."
       },
       {
-        "hours": 1.0,
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Hunters need targets of their own, ways round walls and a rule that parts them, in an engine exact to the bit, without making the generated games unwinnable."
+      },
+      {
+        "hours": 2.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A page moves with its shared links intact, and gains a list of the player's scores fed live from the cube's ledger, for wide screens and phones, plus initials on every score table."
+      },
+      {
+        "hours": 1.5,
         "grade": "middle",
         "role": "qa",
-        "comment": "Thousands of machines have to be compared before and after to show that no other look and no game's rules moved, and a finished branch checked before its release."
+        "comment": "Thousands of machines compared before and after for the long boards, hunters' games measured the same way, and the page and the old address checked in a browser."
       }
     ],
     "comment": null
@@ -49,23 +61,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/adoring-newton-xpi8ba — PR 352 is ready to merge, the close-up view for long boards is undecided",
   "prs": [
-    359
+    359,
+    362
   ],
   "url": "https://claude.ai/code/session_01WLCYzw6ndPKv5izxmtQbrX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T04:16:30.563Z",
-  "lastResponseAt": "2026-12-30T05:26:44.201Z",
+  "lastResponseAt": "2026-12-30T05:27:08.157Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 12.882634599999994,
   "ownTurns": {
-    "inputTokens": 165,
+    "inputTokens": 168,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 774948,
-    "cacheReadTokens": 20025550,
-    "outputTokens": 92377,
-    "thinkingTokens": 32201,
-    "responses": 87,
-    "costUsd": 12.052893999999993
+    "cacheWrite1hTokens": 787273,
+    "cacheReadTokens": 20601297,
+    "outputTokens": 94660,
+    "thinkingTokens": 32391,
+    "responses": 89,
+    "costUsd": 12.312315399999992
   },
   "subagents": {
     "inputTokens": 94,
@@ -79,14 +92,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 253,
+      "inputTokens": 256,
       "cacheWrite5mTokens": 455880,
-      "cacheWrite1hTokens": 774948,
-      "cacheReadTokens": 26786273,
-      "outputTokens": 133816,
-      "thinkingTokens": 49256,
-      "responses": 133,
-      "costUsd": 16.513570599999987
+      "cacheWrite1hTokens": 787273,
+      "cacheReadTokens": 27362020,
+      "outputTokens": 136099,
+      "thinkingTokens": 49446,
+      "responses": 135,
+      "costUsd": 16.77299199999999
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 6,
@@ -175,5 +188,7 @@
     "PRR_kwDOQXZBKM8AAAABhrspWw": 20
   },
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 126
+  }
 }
