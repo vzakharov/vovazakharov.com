@@ -107,10 +107,9 @@ async function startLocal(
 }
 
 /**
- * Starts Chromium on the rented machine `ssh` reaches. Its DevTools port comes
- * here, and what it loads from `localhost` goes by a proxy back to here, so that
- * is this machine's in a page too. It runs for as long as the connection's stdin stays
- * open.
+ * Starts Chromium on the rented machine `ssh` reaches, its DevTools port
+ * forwarded here and its pages' `localhost` proxied back to this machine. It
+ * runs for as long as the connection's stdin stays open.
  */
 async function startRented(
   ssh: readonly string[],

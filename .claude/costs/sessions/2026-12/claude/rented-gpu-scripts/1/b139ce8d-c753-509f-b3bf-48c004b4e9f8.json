@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 195,
-    "cacheWrite5mTokens": 254230,
+    "inputTokens": 200,
+    "cacheWrite5mTokens": 266557,
     "cacheWrite1hTokens": 818830,
-    "cacheReadTokens": 26657532,
-    "outputTokens": 172837,
-    "thinkingTokens": 45843,
-    "responses": 104,
-    "costUsd": 16.610816399999997
+    "cacheReadTokens": 27427437,
+    "outputTokens": 176827,
+    "thinkingTokens": 46205,
+    "responses": 107,
+    "costUsd": 16.906252399999996
   },
   "estimate": {
     "at": "2026-12-30T21:35:18.448Z",
@@ -54,7 +54,7 @@
   "url": "https://claude.ai/code/session_01WLCYzyUHkpia9V1CjvTShm",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-30T18:12:20.828Z",
-  "lastResponseAt": "2026-12-30T21:47:30.622Z",
+  "lastResponseAt": "2026-12-30T21:49:25.292Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 4.825277,
   "ownTurns": {
@@ -68,25 +68,25 @@
     "costUsd": 14.451254999999996
   },
   "subagents": {
-    "inputTokens": 22,
-    "cacheWrite5mTokens": 254230,
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 266557,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1932317,
-    "outputTokens": 25093,
-    "thinkingTokens": 8489,
-    "responses": 12,
-    "costUsd": 2.1595614
+    "cacheReadTokens": 2702222,
+    "outputTokens": 29083,
+    "thinkingTokens": 8851,
+    "responses": 15,
+    "costUsd": 2.4549974
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 195,
-      "cacheWrite5mTokens": 254230,
+      "inputTokens": 200,
+      "cacheWrite5mTokens": 266557,
       "cacheWrite1hTokens": 818830,
-      "cacheReadTokens": 26657532,
-      "outputTokens": 172837,
-      "thinkingTokens": 45843,
-      "responses": 104,
-      "costUsd": 16.610816399999997
+      "cacheReadTokens": 27427437,
+      "outputTokens": 176827,
+      "thinkingTokens": 46205,
+      "responses": 107,
+      "costUsd": 16.906252399999996
     }
   },
   "warnings": [],
@@ -168,7 +168,7 @@
     ".md": 269,
     ".yml": 189,
     ".gitignore": 3,
-    ".ts": 1891,
+    ".ts": 1926,
     ".jsonc": 11,
     ".sh": 63
   }

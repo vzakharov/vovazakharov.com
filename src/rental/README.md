@@ -15,9 +15,9 @@ It runs the **pushed** `HEAD`, waits, and leaves what the script wrote in
 [`scripts.ts`](scripts/lib/scripts.ts).
 
 **Read what drew it before reading anything else of a run.** `renderer.json`
-there, the run's summary page and the script's own first line all name it. With
-no card to be had, the script runs in software and the reason is given. A run
-never changes renderer halfway: a card lost midway fails it.
+there, the run's summary page and the script's own log all name it. With no card
+to be had, the script runs in software and the reason is given. A run never
+changes renderer halfway: a card lost midway fails it.
 
 ## What it spends
 
@@ -35,11 +35,13 @@ has one, or when the card's browser does not prove fit to draw with.
 
 - **A Worker's alarm destroys the machine**, whatever becomes of GitHub. It is
   armed before the only order is placed, and keeps asking until Vast lists the
-  machine no more. Each lease is a Durable Object named by its rental's label,
-  so **the label must not change**.
+  machine no more.
 - **The workflow destroys it too**, in a step that always runs and fails unless
   the removal is confirmed. If that step fails, look at
   [Vast Instances](https://cloud.vast.ai/instances) for `gpu-run-<run ID>-…`.
+
+Both know the machine by its label alone, so **never relabel one in Vast's
+console**: it would count as gone and bill on.
 
 ## Where the secrets are
 

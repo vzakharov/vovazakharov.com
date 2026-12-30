@@ -170,9 +170,10 @@ const tiled = (images: readonly string[], columns: number): string => `
   })()`;
 
 /**
- * Runs `script` against `/cube?play` on the dev server, in the Chromium that
- * `launch` starts for WebGPU, on SwiftShader unless a card is rented. Prints the adapter, and fails on any error the page reported. A
- * `viewport` smaller than the usual one draws the faster for it.
+ * Runs `script` against `/cube?play` on the dev server, in a Chromium that draws
+ * on SwiftShader unless a card is rented. Prints the adapter, and fails on any
+ * error the page reported. A `viewport` smaller than the usual one draws the
+ * faster for it.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,

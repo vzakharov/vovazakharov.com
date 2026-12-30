@@ -203,15 +203,9 @@ const CARD_FLAGS: readonly string[] = [
 ];
 
 /**
- * Starts Chromium and says on stderr what draws in it: the card of a rented
- * machine where the run has one (`rentedBrowser`), and otherwise the software
- * rasterizer, which is what a container without a GPU can draw a canvas game
- * with. It takes any `flags`, a rented one passing over `WEBGPU_FLAGS`. Here, with
- * `WEBGPU_FLAGS` among them, each of `chromiumCandidates()` is tried on every
- * one of `ANGLES`, and the first whose screenshot shows a WebGPU canvas wins; it
- * throws when none does. A passed-over `PUPPETEER_EXECUTABLE_PATH` is named on
- * stderr and the verdict cached under `tmp/` for as long as the winner's version
- * stands, since a browser updates in place.
+ * Starts Chromium with `flags` and says on stderr what draws in it: a rented
+ * machine's card where the run has one (`rentedBrowser`), which passes over
+ * `WEBGPU_FLAGS`, and otherwise the software rasterizer.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   const ssh = rentedBrowser();
@@ -229,6 +223,13 @@ async function launchHere(flags: readonly string[]): Promise<Browser> {
     : start(findChromium(), flags);
 }
 
+/**
+ * Tries each of `chromiumCandidates()` on every one of `ANGLES`, and keeps the
+ * first whose screenshot shows a WebGPU canvas; throws when none does. A
+ * passed-over `PUPPETEER_EXECUTABLE_PATH` is named on stderr, and the verdict
+ * cached under `tmp/` for as long as the winner's version stands, since a
+ * browser updates in place.
+ */
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
   const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
