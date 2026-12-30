@@ -8,7 +8,7 @@ import type { Pen } from './bars';
 const STRIKES: Partial<Record<string, readonly [hard: number, times: number]>> =
   { X: [1, 1], x: [0.7, 1], '-': [0.32, 1], 2: [0.6, 2], 3: [0.55, 3] };
 
-/** What is struck in a bar of a song, the `bar`th; `fill` takes the place of the rhythm from its middle on. */
+/** What is struck in the `nthBar` of a song; `fill` takes the place of the rhythm from its middle on. */
 type Bar = { nthBar: number; rhythm: Drumming; fill: Drumming | null };
 
 /** A bar of drums. */

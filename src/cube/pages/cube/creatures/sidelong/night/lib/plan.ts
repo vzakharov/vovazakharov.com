@@ -31,7 +31,7 @@ const LASTING: Readonly<
   retie: [18, 0, 0],
 };
 
-/** What it does of its own accord anywhere, and once it has stood its head up it leaves the knot alone. */
+/** What it does of its own accord, anywhere. */
 const OF_ITS_OWN = [
   'gaze',
   'tap',

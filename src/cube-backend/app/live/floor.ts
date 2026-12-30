@@ -45,7 +45,6 @@ export type Rules = {
   penIn: (setting: Setting) => LyingPen | null;
   /** Whether this is a world to try things in: cubles are given for the asking. */
   isPreview: boolean;
-  /** Every creature made. */
   creatures: readonly Creature[];
 };
 

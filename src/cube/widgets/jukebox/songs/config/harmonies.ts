@@ -1,9 +1,6 @@
 import type { ModeName } from '@/arcade/entities/theme';
 
-/**
- * How many notes a chord is of, each a third over the last: three, four or
- * five; `open` is without its third, `sixth` and `hung` have one in its place.
- */
+/** The notes of a chord, in degrees over its root. */
 export const CHORD_COLOURS = {
   triad: [0, 2, 4],
   seventh: [0, 2, 4, 6],

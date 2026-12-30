@@ -23,7 +23,7 @@ export function openingOf(night: number) {
   return { song, rate: RATE, fromSample: 0, count: TUNE_LASTS * RATE };
 }
 
-/** A `piece` made of an opening, in one ear. */
+/** What is taped of an opening, as one ear hears it. */
 export const tuneOf = ([left, right]: Stereo): Sampled => ({
   samples: Float32Array.from(
     left,

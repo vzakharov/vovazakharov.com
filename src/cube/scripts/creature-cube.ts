@@ -1,13 +1,14 @@
 /**
- * Films a night of a creature of `CREATURES` in the restroom of `/cube` it hangs
- * in where nobody has pinned it, on the dev server: a strip of
- * frames, read left to right and top to bottom, or each a picture of its own.
+ * Films a night of a creature of `CREATURES` out of the restroom of `/cube` it
+ * hangs in where nobody has pinned it, on the dev server: a strip of frames,
+ * read left to right and top to bottom, or each a picture of its own.
  *
  * An instant is a number of seconds after its night falls, or before it ends
- * where it is negative, or a share of that night, as `50%`. An eye is in the room
- * the creature is in just then: `u,v,up` in room sides, or one of `follow`, a
- * few steps off it, `corner`, under the ceiling, and in the restroom `door`, just
- * inside the doorway, and `pin`, before the sheet. Elsewhere those two follow it.
+ * where it is negative, or a share of that night, as `50%`. An eye is in the
+ * room the creature is in just then: `u,v,up` in room sides, or one of `follow`,
+ * a few steps off it, `corner`, under the ceiling, and in the restroom `door`,
+ * just inside the doorway, and `pin`, before the sheet; elsewhere those two are
+ * `follow`.
  *
  *   pnpm creature:cube <name>                         # 12 frames of it all, from the door
  *   pnpm creature:cube <name> --at 4,8,12,50%,-10     # those instants

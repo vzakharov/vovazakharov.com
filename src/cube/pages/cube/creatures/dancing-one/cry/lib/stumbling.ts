@@ -16,10 +16,9 @@ const LOUDEST = 0.55;
 const LOOKS_EVERY = 0.01;
 
 /**
- * The music of a tune by somebody who has no room to
- * get it going: with every heave of the cry of `seed` it starts from the top,
- * comes up to speed and to pitch as that strains, and runs down with it, as a
- * record does under a hand.
+ * A tune by somebody who has no room to get it going: with every heave of the
+ * cry of `seed` it starts from the top, comes up to speed and to pitch as that
+ * strains, and runs down with it, as a record does under a hand.
  */
 export function stumbling(
   { samples: tune, rate: made }: Sampled & Rated,

@@ -1,7 +1,7 @@
 /**
- * The songs the dancing one's jukebox has for a night, each by what kind of
- * music it is of, who plays it and when, and the beats they are danced to.
- * Their notes are `score`'s.
+ * The songs the jukebox has for a night, each by what kind of music it is of,
+ * who plays it and when, and the beats they are danced to. Their notes are
+ * `score`'s.
  */
 
 export {

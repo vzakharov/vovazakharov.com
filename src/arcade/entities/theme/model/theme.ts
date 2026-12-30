@@ -95,7 +95,7 @@ export type Theme = WithMotif & Halves<Bars & { line: Line }>;
 /** How many notes there are to a tune, from 0 for few to 1. */
 export type Busy = { busyness: number };
 
-/** What a theme is to be like: how busy, from 0 to 1, and over which chords, by dice. */
+/** What a theme is to be like, and over which chords, by dice. */
 export type ThemeAsked = Busy & { rootsBy: (rolls: Rolls) => Roots };
 
 /** How many themes are tried for each that is kept. */

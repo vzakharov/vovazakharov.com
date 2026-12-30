@@ -17,7 +17,7 @@ import { type Knock, type Rung, struck } from './struck';
 
 const LOUDEST = 0.55;
 
-/** The five resonances of a cat's throat in hertz, its mouth shut, wide open and closing on the `ow`, and how wide each is. */
+/** The resonances of a cat's throat in hertz, its mouth shut, wide open and closing on the `ow`, and how wide each is. */
 const THROAT = [
   { shut: 620, open: 1350, closing: 760, width: 150 },
   { shut: 2900, open: 2350, closing: 1450, width: 190 },
