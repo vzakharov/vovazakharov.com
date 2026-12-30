@@ -1,5 +1,7 @@
 @use '../../../../../../../styles/passing';
 
+$border: 1px solid rgb(35 33 29 / 70%);
+
 // A line on the card a cubon is, inside the border one has, over the guide that
 // shows a first-time player where to drag.
 .line {
@@ -20,7 +22,7 @@
   // What nothing is pressed on is as wide as it is worded.
   &:not(:has(button)) {
     padding: 13px 21px;
-    outline: 1px solid rgb(35 33 29 / 70%);
+    outline: $border;
     outline-offset: -6px;
   }
 
@@ -28,7 +30,7 @@
     display: block;
     width: 100%;
     padding: 8px 14px;
-    border: 1px solid rgb(35 33 29 / 70%);
+    border: $border;
     background: none;
     color: inherit;
     font: inherit;

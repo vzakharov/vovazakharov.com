@@ -5,7 +5,6 @@
  */
 
 export { PaintedCanvas } from './ui/painted-canvas';
-export { SheetPicture } from './ui/sheet-picture';
 export { SheetPile } from './ui/sheet-pile';
 export { jottedOn, jottings, useJotted } from './ui/use-jotted';
 export {

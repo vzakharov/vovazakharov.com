@@ -6,7 +6,6 @@ import {
   bounds,
   LATIN,
   mapped,
-  measure,
   paintStrokes,
   placedAt,
   type Polyline,
@@ -68,12 +67,7 @@ function lettered(
   weight: number,
   spaced: number,
 ): Lettered {
-  const set: Polyline[] = [];
-  let pen = 0;
-  for (const char of text) {
-    set.push(...placedAt(strokes(char, LATIN), 1, pen));
-    pen += measure(char, LATIN) + spaced;
-  }
+  const set = strokes(text, LATIN, spaced);
   const [left, , right] = bounds(set);
   return [placedAt(set, cap, (-(left + right) / 2) * cap), weight * cap];
 }

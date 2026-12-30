@@ -23,6 +23,18 @@ const longOf = (facets: readonly Facet[]): number =>
     0,
   );
 
+/** Each of `strips` begins where the one before it ends, what is printed on it included. */
+function assertMeet(strips: readonly Facet[]): void {
+  for (const [i, { corners, printed }] of strips.entries()) {
+    const next = strips[i + 1];
+    if (next === undefined) continue;
+    assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
+    assert.ok(apart(corners[2], next.corners[1]) < 1e-9);
+    assert.deepEqual(printed?.[3], next.printed?.[0]);
+    assert.deepEqual(printed?.[2], next.printed?.[1]);
+  }
+}
+
 /** The way across what is printed on `facet` and the way up it, as it is held. */
 function printedWays({ corners, printed }: Facet): readonly [Vec3, Vec3] {
   assert.ok(printed !== undefined);
@@ -60,12 +72,7 @@ describe('sheetFacets', () => {
   it('bends in strips that meet, as long as it is flat, its ends away from the eye', () => {
     const strips = sheetFacets(HELD, 1, ROOM, 1);
     assert.ok(strips.length > 4);
-    for (const [i, { corners, printed }] of strips.entries()) {
-      const next = strips[i + 1];
-      if (next === undefined) continue;
-      assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
-      assert.deepEqual(printed?.[3], next.printed?.[0]);
-    }
+    assertMeet(strips);
     assert.ok(Math.abs(longOf(strips) - SHEET_SIZE.long) < 1e-4);
     const ahead = strips.map(({ corners: [a] }) => a[0]);
     assert.ok((ahead[0] ?? 0) > HELD.centred[0]);
@@ -102,13 +109,7 @@ describe('a ticket', () => {
 
   it('is in strips that meet, bent or not', () => {
     for (const bend of [0, 0.8]) {
-      const strips = sheetFacets(HELD, 1, ROOM, bend, TICKET);
-      for (const [i, { corners }] of strips.entries()) {
-        const next = strips[i + 1];
-        if (next === undefined) continue;
-        assert.ok(apart(corners[3], next.corners[0]) < 1e-9);
-        assert.ok(apart(corners[2], next.corners[1]) < 1e-9);
-      }
+      assertMeet(sheetFacets(HELD, 1, ROOM, bend, TICKET));
     }
   });
 });

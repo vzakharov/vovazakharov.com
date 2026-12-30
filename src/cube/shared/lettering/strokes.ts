@@ -3,16 +3,16 @@ import { glyphIn, type Script } from './script';
 
 /**
  * `text` on one line as pen strokes in em units — cap height 1, baseline
- * y = 0, starting at x = 0 — written in `script`. Lower case is written as
- * capitals.
+ * y = 0, starting at x = 0 — written in `script`, its letters `spaced` further
+ * apart than they stand of themselves. Lower case is written as capitals.
  */
-export function strokes(text: string, script: Script): Polyline[] {
+export function strokes(text: string, script: Script, spaced = 0): Polyline[] {
   const set: Polyline[] = [];
   let pen = 0;
   for (const char of text) {
     const { lines, advance } = glyphIn(char, script);
     set.push(...placedAt(lines, 1, pen));
-    pen += advance;
+    pen += advance + spaced;
   }
   return set;
 }
